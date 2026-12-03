@@ -118,23 +118,23 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     // away). DC types the traits local as a reference, which is adopted
     // above and is byte-neutral.
     // Complete adds this shooting predicate. Infer bool from canShoot
-    // and the independently proven bool getAdjustedAttack formal, rather
+    // and the independently proven bool get_adjusted_attack formal, rather
     // than materializing an unsigned byte and normalizing it again at
     // the call. VC6 restores the retail call prefix (97.01 -> 97.20).
-    bool shooting = this_army->canShoot(NULL);
-    int attack = this_army->getAdjustedAttack(NULL, shooting);
-    int defense = this_army->getAdjustedDefense(NULL, true);
+    bool shooting = this_army->can_shoot(NULL);
+    int attack = this_army->get_adjusted_attack(NULL, shooting);
+    int defense = this_army->get_adjusted_defense(NULL, true);
     if (shooting) {
-        attack = max(attack, this_army->getAdjustedAttack(NULL, false));
+        attack = max(attack, this_army->get_adjusted_attack(NULL, false));
     }
 
     Widgets.reserve(NWIDGETS);
 
-    create_background_widget(this_army->getController());
+    create_background_widget(this_army->get_controller());
 
     // DC line 70 calls army::GetName; its canonical inline definition owns
     // the singular/plural lookup and invalid-type fallback.
-    create_name_widget(this_army->getName());
+    create_name_widget(this_army->GetName());
 
     create_portrait_widget(stackTraits->m_sprite_name,
                            static_cast<TTownType>(stackTraits->townType), this_army->numTroops); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
@@ -142,16 +142,16 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     create_defense_widget(typeTraits.defenseSkill, defense);
     create_shots_widget(*stackTraits, typeTraits.numShots,
                         stackTraits->numShots);
-    create_damage_widget(*stackTraits, this_army->getController());
+    create_damage_widget(*stackTraits, this_army->get_controller());
     create_hitpoints_widget(typeTraits.hitPoints, stackTraits->hitPoints);
     create_hitpoints_left_widget(stackTraits->hitPoints
                                  - this_army->residualDamage);
-    create_speed_widget(typeTraits.speed, this_army->getSpeed());
+    create_speed_widget(typeTraits.speed, this_army->GetSpeed());
 
-    create_morale_widget(this_army->getMorale(0));
+    create_morale_widget(this_army->GetMorale(0));
 
-    int side = this_army->getOwningSide();
-    hero* thisHero = this_army->getOwner();
+    int side = this_army->get_owning_side();
+    hero* thisHero = this_army->get_owner();
     const town* ourTown = NULL;
     hero* enemyHero = gpCombatManager->Heroes[1 - side];
     armyGroup* group = gpCombatManager->ArmyGroups[side];
@@ -189,7 +189,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
         enemyHero, enemies, gpCombatManager->m_magicTerrain,
         groupAlignments);
 
-    create_luck_widget(this_army->getLuck(0));
+    create_luck_widget(this_army->GetLuck(0));
     luck_help += group->get_luck_description(
         ArmyType, luck, thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain);
@@ -208,7 +208,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     // when it is this side's turn and the stack still has its spell,
     // otherwise the creature's special-ability blurb.
     if (show_ok
-            && this_army->getControllingSide()
+            && this_army->get_controlling_side()
                    == gpCombatManager->currControl
             && this_army->armyType == eCreatureFaerieDragon
             && stackTraits->m_hasSpell > 0
@@ -983,7 +983,7 @@ void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
     for (int xp = 0; xp < NSPELLS; ++xp) {
         if (spell < this_army->SpellInfluenceQueue.size()) {
             Influence[xp] = this_army->SpellInfluenceQueue[spell];
-            Duration[xp] = this_army->getSpellTime(Influence[xp]);
+            Duration[xp] = this_army->get_spell_time(Influence[xp]);
             Widgets.push_back(new iconWidget(
                 widgetX, 186, 48, 36, widgetId,
                 DATA_COMPGEN(0x006700a4, viewArmySpellIcons, "spellint.def"),

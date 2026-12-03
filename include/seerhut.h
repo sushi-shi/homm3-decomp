@@ -163,7 +163,7 @@ public:
     // DC TSeerHut::SetRandomName (seerhut.cpp:139) survives as this static
     // member declaration. Complete defines no body: TSeerHut::read writes
     // its revised name selection in place (see src/seerhut.cpp). Removing
-    // the declaration shifts C1 handles in its 64 includers (army::doAttack
+    // the declaration shifts C1 handles in its 64 includers (army::do_attack
     // 99.9616 -> 99.9232%, armyGroup::get_morale_description byte movement).
     static void setRandomName(TSeerHut& thisHut);
     // Dreamcast supplies the surviving public name/signature; retail's

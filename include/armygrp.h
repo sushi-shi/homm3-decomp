@@ -732,7 +732,7 @@ enum ESpellTraitFlags {
     SPELL_FLAG_DURATION = 0x4,
     // Exactly the eleven creature-effect rows past the 70 spells
     // (Paralyze .. Acid Breath): Anti-Magic neither cancels them
-    // (army::setSpellInfluence) nor blocks them (SpellCastWorkChance).
+    // (army::SetSpellInfluence) nor blocks them (SpellCastWorkChance).
     SPELL_FLAG_CREATURE_EFFECT = 0x8,
     SPELL_TARGET_ALWAYS_SINGLE = 0x10,
     SPELL_TARGET_MASS_AT_ADVANCED = 0x20,
@@ -753,7 +753,7 @@ enum ESpellTraitFlags {
     // A mind spell (Dreamcast IsMindSpell, spelldefs.h's IsMindSpell).
     SPELL_FLAG_MIND = 0x400,
     // A beneficial spell a Caliph (Master Genie) may cast on an ally
-    // (isValidCaliphSpell): the shields, protections, Anti-Magic, Magic
+    // (is_valid_caliph_spell): the shields, protections, Anti-Magic, Magic
     // Mirror, Cure, Bless .. Fortune, Slayer, Frenzy and Counterstrike.
     SPELL_FLAG_CALIPH_SPELL = 0x800,
     // No effect on a siege weapon: get_spell_work_chance returns 0 for a

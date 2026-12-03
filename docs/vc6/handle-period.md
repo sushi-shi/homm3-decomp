@@ -102,7 +102,7 @@ or is folded into each access.
   unpatched k=0 output.
 * Disabling record reuse instead (`0x211d2`: esi=0, so every record gets a
   fresh key) also removes all variation in `initialize` and in army's
-  `doAttack`.
+  `do_attack`.
 * Neutralizing `hashOperand` changes nothing for `initialize_game_data`.
 
 The patched census in §4 extends the first test to every game unit.
@@ -138,7 +138,7 @@ a small amount such as +30 or +12 gave an unrelated new assembly. The
 presumed cause is collision with neighbouring handles, so the selective
 tests use 65536+k.
 
-army's `doAttack` has three address constants: `gText` (bucket 25), and two
+army's `do_attack` has three address constants: `gText` (bucket 25), and two
 string literals in buckets 12 and 40. It also has about 25 constant buckets.
 Its alternate class appears at k = 7, 20..23 and 48..51. Those are the
 offsets that put the bucket-40 or the bucket-12 literal into buckets 60..63
@@ -233,7 +233,7 @@ includes `rmg`.
 
   | kind of difference | class pairs | example |
   | --- | ---: | --- |
-  | same instructions, different order (scheduling only) | 7 | `GetCommand`, `doAttack`, `transmitSaveGame`, `giveArtifact` |
+  | same instructions, different order (scheduling only) | 7 | `GetCommand`, `do_attack`, `transmitSaveGame`, `giveArtifact` |
   | different order and different registers, same length | 10 | `AI_enter_town`, `onKeyPress`, `onKillFocus`, `initialize_spells`, `oldmain` |
   | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `DoCombat`, `update@recruitUnit`, `create_artifact_widgets` |
 
@@ -261,7 +261,7 @@ includes `rmg`.
     similarity):
     * `game::transmitSaveGame`: 98.61 at k=5 against 98.50 at k=0. Its
       ledger has CUR 97.4042 below MAX 97.4264.
-    * army's `doAttack`: 99.23 at k=7 against 99.04.
+    * army's `do_attack`: 99.23 at k=7 against 99.04.
 
 ## 5. Matching use
 
@@ -341,7 +341,7 @@ breaks them, and so does a new local, block or literal in an earlier body.
 a declaration offset ([unstable-state.md](unstable-state.md)). Among the
 period-64 functions, `initialize_game_data` is the only regression that
 recovers. `transmitSaveGame` (CUR 97.4042 < MAX 97.4264) and army's
-`doAttack` have a better non-zero class, but not retail.
+`do_attack` have a better non-zero class, but not retail.
 * `transmitSaveGame`'s relevant handles include 13 string literals, most
   of them first used inside the function itself.
 * Its better class needs k ≡ 5..18 and other windows. Locals, blocks or

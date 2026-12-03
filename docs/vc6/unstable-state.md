@@ -331,7 +331,7 @@ the build's objdiff. Seven rows have no body in our object (six generated
 Only 35 of the 244 compared functions respond to phase or offset at all
 (25 to phase, 10 to offset, 2 to both). No non-exact function has an
 assembly above MAX at its current phase under any offset: the offset axis
-only moves CUR between MAX and lower classes (`AI_enter_town`, `doAttack`,
+only moves CUR between MAX and lower classes (`AI_enter_town`, `do_attack`,
 `transmitSaveGame`, `writeMapHeader`, `oldmain`, ...).
 
 * **Phase 1 needed, ours 0:** `loadSeerHutTextColumn`. Defining its unit's

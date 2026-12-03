@@ -1870,7 +1870,7 @@ Dreamcast also initializes the adjacent-cell local before the wide-creature
 branch. Restoring that lifetime reaches 100%, including retail's earlier
 facing load. Replacing `GetAdjacentCellIndex`'s explicit bounds guards with
 its DC-proven `ValidHex` call leaves the caller bytes unchanged. Complete's
-`isEnemy` call remains: retail proves that revision of the enemy criterion.
+`is_enemy` call remains: retail proves that revision of the enemy criterion.
 
 
 ### A do/while scope can retain invariant table stores inside the loop
@@ -1919,7 +1919,7 @@ returns the player/human logical expression. Retail distinguishes that final
 full-EAX result from its earlier AL constant returns. Restoring only the guard
 scopes scores 74.6377%; only the logical return scores 79.2391%. Restoring both
 reaches 100%: VC6 merges the repeated guards while preserving the machine-arm
-return blocks. The canonical `getControllingSide()` call replaces the flattened
+return blocks. The canonical `get_controlling_side()` call replaces the flattened
 hypnotize expression without changing the exact bytes. Neither individual
 score dip disproved the recovered source structure.
 
@@ -2080,7 +2080,7 @@ helper chain reaches 89.6300%, then removing the `CompleteDraw` pin reaches
 `get_cure_value` (0x439c30) reaches 100% after restoring `army::~army` as an
 ordinary definition in `army.cpp` and reading the top-creature damage before
 forming the healing sum. Retail places the destructor at 0x43d400, immediately
-after `army::army()` and before `army::playSample`. The earlier COMDAT pairing
+after `army::army()` and before `army::play_sample`. The earlier COMDAT pairing
 correctly identified its member teardown, but attributed it to `ai_tactical`
 because that object happened to emit an implicit copy.
 
@@ -2352,7 +2352,7 @@ scope pair (see docs/matching/dc-line-tables.md, "Braced bodies").
 - `combatManager::find_spell_target` keeps the Dreamcast named result (173,
   still saved). The braced Sacrifice arms that took it to 177 have no
   Dreamcast scope pair and were reverted in the round-6 audit;
-  `ValidSpellTarget`, `InitiateSpell` and `castSpell` returned to 73.65%,
+  `ValidSpellTarget`, `InitiateSpell` and `cast_spell` returned to 73.65%,
   90.79% and their pre-cliff values.
 - The sell-artifact `ComputeTradeRatios` keeps its Dreamcast market-value
   row; its braces were unsupported and reverted, so the sell handler's first
@@ -2371,7 +2371,7 @@ candidate site to C2's divisor even when it expands to nothing new:
   retained `vector::_Destroy` call (94.33% -> 99.94%).
 - Passing a local `SLimitData` by value to `UpdateCombatArea` moved
   retail's register allocation in the missile animators (99.98% -> 95.14%),
-  while the same call on `m_extent` raised `army::attackWall`
+  while the same call on `m_extent` raised `army::attack_wall`
   (89.90% -> 90.91%). Measure each site; a by-value temporary is a real
   codegen fact, not budget noise.
 
@@ -3106,7 +3106,7 @@ and the seven-argument coordinate `ScrollTo` is a fixed-viewport stub
 like the extent one. Every extra expansion level in that chain costs the
 missile animators the budget for their final bitmap Draw's `getMap`.
 Together these reproduce the three combatManager missile animators,
-army::animateMissile, army::attackWall, PowEffect, DrawFrame and
+army::animate_missile, army::attack_wall, PowEffect, DrawFrame and
 updateMouseGrid (91-98.5% under the CE chain); earthquake rises
 89.14 -> 91.21% and Fly is unchanged. Defining the stub in the class body
 rather than with the other out-of-class Windows definitions perturbs

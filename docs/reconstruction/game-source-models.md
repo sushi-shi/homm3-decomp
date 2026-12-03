@@ -607,7 +607,7 @@ at a caller's closing source line is not enough to declare it implicit.
 DC `cast_mass_damage_spell` (`0x2ac58`, lines 747..760) is one body with two
 source calls, not caller-specific copies. Crucially, line 758 overwrites the
 running damage value with `take_damage`'s returned capped value; line 759
-subtracts that value from total combat value. Both retail `castSpell` expansions
+subtracts that value from total combat value. Both retail `cast_spell` expansions
 at `0x425bd0` corroborate this assignment (ESI/EDI from EAX). The old cloned,
 fenced loops carried the uncapped sum to the next creature, which changes
 behavior when accumulated damage exceeds a stack's total. Separate vector
@@ -635,7 +635,7 @@ unpinned corner is `f236fbd6dcc860f3c9c8c5da`; production matches its 75 raw
 ai_combat sections / 443 relocation destinations and the complete ai_player
 object. Both old mass fences and the false helper clone are removed.
 
-The remaining castSpell difference is a real nested-boundary mismatch, not
+The remaining cast_spell difference is a real nested-boundary mismatch, not
 the old allocator-only diagnosis. Its first mass expansion expands
 `get_spell_damage` where retail calls it and retains `take_damage` where retail
 expands it. The resulting extra branches/frame slot explain the source diff's
@@ -1451,7 +1451,7 @@ historical peaks survive. Ownership remains 4,784 definitions with zero
 violations, and the existing 200 inline-depth pins are unchanged.
 
 Post-adoption source/call inspection confirms the four obstacle count-insert
-calls. `castSpell` still has a 0x80 frame against retail's 0x94 and different
+calls. `cast_spell` still has a 0x80 frame against retail's 0x94 and different
 shared spell-effect tails. The filter's first remaining difference is the
 vector-base load before its first allocation and the append argument's stack
 slot (-0x24 versus -0x20). `openSmackerVideo` now retains both early sound-service
@@ -1564,7 +1564,7 @@ object matches its reproduced refinement object across 434 sections and
 54 sections and 238 relocation destinations, with function locations checked.
 
 Five CUR rows improve. Two unchanged-source rows move with the four required
-map-header declarations: `army::doAttack` 99.9424% -> 99.9040%, and
+map-header declarations: `army::do_attack` 99.9424% -> 99.9040%, and
 `advManager::DoCombat` 98.5379% -> 98.1758%. Their MAX and HIST remain held.
 `CEnterNameEdit::onKillFocus` returns from 99.8710% to exact. All 4,752 ledger
 rows and all historical peaks survive; no unchanged-source MAX is lowered.
@@ -1672,7 +1672,7 @@ interface remains visible in the source carcass, not counted as a retail match.
 
 A separate emission audit found that 0x46aeb0 was incorrectly claimed as
 `objecttype`'s `vector<TImageInfo>::insert(ptr, count, const&)`. Its actual
-retail callers are `combatManager::PlaceObstacle` (0x466010) and `castSpell`
+retail callers are `combatManager::PlaceObstacle` (0x466010) and `cast_spell`
 (0x59fe30), operating on the manager's TObstacle vector. The function also
 precedes cmbtmgr's native `_Ucopy`/`_Ufill` cluster. Both cmbtmgr and spells
 already emit the native TObstacle specialization: all **740 retail bytes**

@@ -15,13 +15,13 @@ int army::FindPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlim
         return 0;
     int moves;
     if (!gpCombatManager->InPlacementPhase && !bMoveUnlimited)
-        moves = getSpeed();
+        moves = GetSpeed();
     else
         moves = 99;
     // Dreamcast path.cpp:36/40 names these two army header helpers.
-    if (getSpellTime(eSpellBind))
+    if (get_spell_time(eSpellBind))
         moves = 0;
-    int group = getControllingSide();
+    int group = get_controlling_side();
     return gpSearchArray->FindCombatPath(this, group, fpTargetCellIndex,
         gpCombatManager->InPlacementPhase, moves, -1);
 }
@@ -33,7 +33,7 @@ unsigned char army::ValidPath(int destIndex, unsigned char bLiteralTest)
 {
     if (!combatManager::ValidHex(destIndex))
         return 0;
-    if (!FindPath(destIndex, getSpeed(), 0, bLiteralTest))
+    if (!FindPath(destIndex, GetSpeed(), 0, bLiteralTest))
         return 0;
     targetCellIndex = destIndex;
     return 1;
@@ -45,7 +45,7 @@ MAC_ADDRESS(0x13cee8, 0xa8)
 unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
 {
     int testCellIndex;
-    unsigned char twoHex = static_cast<unsigned char>(is(creatureDoubleWide));
+    unsigned char twoHex = static_cast<unsigned char>(Is(creatureDoubleWide));
     unsigned bit = 1;
     unsigned mask = twoHex ? 0
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
@@ -66,7 +66,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
     if (!combatManager::ValidHex(currIndex))
         return 0;
     int other = currIndex;
-    if (is(creatureDoubleWide)) {
+    if (Is(creatureDoubleWide)) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER) {
             *testCellIndex = GetAdjacentCellIndex(currIndex,
                 facing ? COMBAT_DIRECTION_NORTHEAST : COMBAT_DIRECTION_NORTHWEST);
@@ -104,7 +104,7 @@ int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIn
                 return 1;
             break;
         case ATTACK_CRITERIA_ENEMY:
-            if (hc->HasArmy() && isEnemy(hc->get_army()))
+            if (hc->HasArmy() && is_enemy(hc->get_army()))
                 return 1;
             break;
         case ATTACK_CRITERIA_OCCUPIED:
@@ -138,14 +138,14 @@ long army::get_adjacent_hex(long hex, long direction) const
 {
     // Dreamcast path.cpp:271 calls OffsetToFront(-1) for the double-wide
     // adjustment.
-    if (is(creatureDoubleWide)) {
+    if (Is(creatureDoubleWide)) {
         if (facing == FACING_ATTACKER) {
             if (direction >= COMBAT_DIRECTION_SOUTHWEST)
-                hex += offsetToFront(-1);
+                hex += OffsetToFront(-1);
         } else if ((direction >= COMBAT_DIRECTION_NORTHEAST
                     && direction <= COMBAT_DIRECTION_SOUTHEAST)
                    || direction >= COMBAT_DIRECTION_COUNT) {
-            hex += offsetToFront(-1);
+            hex += OffsetToFront(-1);
         }
     }
     return GetAdjacentCellIndex(hex, direction);

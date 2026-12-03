@@ -419,7 +419,7 @@ byte/dword workaround without pretending DC proves Complete's flag loop.
 `TViewArmyWindow::ArmyType` is an enum in DC CodeView; `Upgrade` and the third
 constructor's `army_type` parameter remain int. Restoring the field type
 removes three local union definitions and one redundant declarator from the
-remaining upgrade union. The battle constructor calls `army::getName` (DC
+remaining upgrade union. The battle constructor calls `army::GetName` (DC
 line 70) and appends both help strings (98/107); the group constructor calls
 `GetArmyName(m_armyType, 2)` (159) and retains its own help-string assignments.
 These are canonical helper/operator boundaries, not pasted lookup code.
@@ -710,7 +710,7 @@ claim migrates the initializer's existing RVA with 100% CUR/MAX/HIST.
 Full shared-header verification also matters: the overall build remains 96.39%
 linked / 96.13% whole executable, but two unchanged-source callers move slightly.
 `CEnterNameEdit::onKeyPress` is 100% → 99.8868% (two spill slots exchanged), and
-`army::doAttack` is 99.9424% → 99.9040% (address-register allocation). Their MAX
+`army::do_attack` is 99.9424% → 99.9040% (address-register allocation). Their MAX
 and HIST remain intact; the full build reports no source-caused MAX reset.
 This is measured collateral, not a loss-free or whole-TU exactness claim.
 Both states of the focused header-only control reproduce: restoring only the
@@ -1050,7 +1050,7 @@ choose_melee, do_general_melee and two-side get_enchantment_value become exact.
 get_resurrection_value's initial min-wrapper dip is recovered to 100% with a
 named capped value. Real residuals remain: initialize_creatures is 83.4275%
 against its old 91.9548% HIST, its retained `_Unguarded_partition` body is
-currently absent, and corrected/unpinned castSpell is 86.7910% against the
+currently absent, and corrected/unpinned cast_spell is 86.7910% against the
 incorrect-dataflow version's 93.0273% HIST. No body/claim disappearance is
 hidden by the banked-RVA gate. The seer signed-loop correction costs one
 additional small MAX reset, 83.2252% → 82.9730%; its old HIST is retained.

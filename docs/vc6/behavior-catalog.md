@@ -121,7 +121,7 @@ change is the inliner's save gate ([inliner.md](inliner.md): a file-`static`
 body is saved at any size, an external one only below 175), so a caller that
 expands a large body is the retail evidence for `static` or `inline`.
 - evidence: ten Dreamcast-global helpers that carried `static` for this
-  reason (`set_town_help`, `set_hero_help`, `set_pyramid_help`, `addItem`,
+  reason (`set_town_help`, `set_hero_help`, `set_pyramid_help`, `add_item`,
   `ExitNormalDialog`, `SetDefaultSystemOptions`, `ShowStatus`,
   `SiegeMonsterToSiegeArtifact`, `IsValidHuman`, `updateTurnDuration`):
   external again, all eight units keep every function's bytes, and the only

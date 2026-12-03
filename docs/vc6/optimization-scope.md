@@ -321,7 +321,7 @@ reader/error-construction family also finds no gain. Retail's alternating
 two expanded/two retained trailer reads remain unresolved; neither family
 is adopted, and the exact helpers keep their original source expressions.
 
-AI castSpell (0x425bd0) closes from 86.7910% when its pasted resurrection
+AI cast_spell (0x425bd0) closes from 86.7910% when its pasted resurrection
 valuation loop returns to the ordinary, const get_summoning_value helper
 called at DC1033. This reduces the caller's expansion budget and restores
 both unrelated mass-damage call decisions. The full restoration also keeps

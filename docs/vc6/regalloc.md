@@ -819,7 +819,7 @@ out of scope.
 
 ### 6d. Preserve the name forwarder; inspect its nested budget
 
-`army::getName()` delegates to the canonical `GetArmyName` lookup. Both
+`army::GetName()` delegates to the canonical `GetArmyName` lookup. Both
 inline declarations and that source call are proven by Dreamcast Army.h
 810/815. The drawing caller's higher score after bypassing the wrapper was
 an inlining diagnostic, not evidence that the original source bypassed it.
@@ -1663,7 +1663,7 @@ still unresolved, so this is not a byte-exact result.
 ### Materialize call-argument values before diagnosing register rotation
 
 `combatManager::markMoat` (0x421590) reached 100% by naming the moat damage
-before each `getLossCombatValue` call. Retail loads the defending town before
+before each `get_loss_combat_value` call. Retail loads the defending town before
 `killsOnly`; the local lets VC6 reproduce that scheduling and assign
 estimate/attacks/hex to ESI/EDI/EBX. The inline table expression scored 79.9375%
 with the same CFG. Caching only the town pointer reached 91.625%; changing the
@@ -1678,7 +1678,7 @@ mana reaches 94.5232%; materializing the complete base damage before
 retail's ESI spell-offset lifetime and its reloads of the army parameter.
 Dreamcast ai_tactical.cpp:2035-2037 separates the mana-cost call and mana
 read; the retail damage calculation precedes its argument loads. Restoring
-`army::is`, `SpellIsAvailable`, the const signature, and the ordinary
+`army::Is`, `SpellIsAvailable`, the const signature, and the ordinary
 `get_duration` helper is byte-flat before these two statement changes.
 The exact padded 704-byte function has SHA-256
 `9c8c35382ab8b583231581f37408868f3409ae471d6f8b03eadcdc18ddff6fcf`.

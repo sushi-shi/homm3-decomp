@@ -130,9 +130,9 @@ callee's parameter or the written field fixes.
 | `EDialogReturnType` | Reuse | `DIALOG_RETURN_OK/CANCEL` for button ids 0x7802/0x7801 (the handlers already test those names) and `DIALOG_RETURN_TIMEOUT` for the 9999 dialog return. |
 | `EWindowDrawIds` | Reuse | `0xffff0001, 0xffff` (and `-0xffff, 0xffff`) draw ranges. Not used for `TSubWindow`'s inverted `m_lowId(0xffff)`/`m_highId(0xffff0001)` empty-range initializer. |
 | `EWindowMetrics` | Reuse | The 800x600 desktop extent and the 1600-byte pitch (`WINDOW_SCREEN_WIDTH * 2`) in `bitmapBorder::zBufferDraw`. Not applied to unrelated 800/600 values. |
-| `creature_seqid` | Reuse | `army::playAnimation(sequence, ...)` and `m_currFrameType` in `fly.cpp`. |
+| `creature_seqid` | Reuse | `army::PlayAnimation(sequence, ...)` and `m_currFrameType` in `fly.cpp`. |
 | `ECombatDirection`, `EFacing` | Reuse | `path.cpp`'s literal direction and facing values; `(direction + 3) % COMBAT_DIRECTION_COUNT`. The `8`-direction count for two-hex creatures has no name and stays. |
-| `ESpellId` for `getSpellTime` | Reuse | `getSpellTime` indexes `m_spellInfluence` by spell id; `72` = `SPELL_BIND` in `path.cpp`. 23 other literal call sites (ai, findpath) are not reviewed. |
+| `ESpellId` for `get_spell_time` | Reuse | `get_spell_time` indexes `m_spellInfluence` by spell id; `72` = `SPELL_BIND` in `path.cpp`. 23 other literal call sites (ai, findpath) are not reviewed. |
 | `baseManager::STATUS_*` | Reuse | `exec.cpp` and `inputmgr.cpp` status stores and tests. |
 | `ENetMessageRecipient` | Reuse | `TransmitRemoteData(..., 0x7f, ...)` = `NET_MESSAGE_RECIPIENT_ALL` in `systemoptionswindow`; 17 other sites not reviewed. |
 | `MUSIC_TYPE_MIDI_ID` as the hero-speed base | Retire use | Unrelated button that happens to be one below `HERO_SPEED_WALK_ID`; the base is spelled `HERO_SPEED_WALK_ID - 1`. |
@@ -142,7 +142,7 @@ callee's parameter or the written field fixes.
 
 Remaining leads: the same table-driven domains still have 1,319 literal
 sites in exact functions of unreviewed files (see the code review), and
-`getSpellTime`/`TransmitRemoteData` call sites outside the reviewed files.
+`get_spell_time`/`TransmitRemoteData` call sites outside the reviewed files.
 Validation for every row: `homm3 build --fast` on the owning units in each
 image that compiles them, no MAX change.
 

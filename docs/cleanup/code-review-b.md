@@ -163,7 +163,7 @@ clean. Reapply them on top of main:
   `CAMPAIGN_ID`/`STANDARD_ID`/`RESET_ID`. `update()`'s comment loses
   `field_58`/`field_54` and the stale "text indices are raw" sentence.
   Check which of these the other lane already made.
-- drawing, findpath: this lane's `getSpellTime` names duplicate the other
+- drawing, findpath: this lane's `get_spell_time` names duplicate the other
   lane's; nothing else is pending.
 
 ## Header proposals (for the header pass)
@@ -246,7 +246,7 @@ Not applied:
   (non-exact): `window.h` is not visible in smackmgr.cpp, and the first
   try failed to compile.
 - drawing `getPrimarySkill(0)` (ballista attack): it is four lines from
-  the other lane's `getSpellTime` edit, so it is left to avoid a rebase
+  the other lane's `get_spell_time` edit, so it is left to avoid a rebase
   conflict.
 - findpath `LowerDoor` 0x5f/0x5e are the moat gate hexes, but naming them
   through the table would add a load.
@@ -270,13 +270,13 @@ spells: domain pass only, diff reviewed. philai: not reached (the
 domain pass finds nothing in its exact functions).
 
 Adopted (exact functions only; the skip list is CUR or MAX below 100):
-- army: spell ids for `m_spellInfluence[...]`, `cancelIndividualSpell`
-  and `getHeroSpellBonus`; `creature_seqid` for `playAnimation` (walk and
+- army: spell ids for `m_spellInfluence[...]`, `CancelIndividualSpell`
+  and `getHeroSpellBonus`; `creature_seqid` for `PlayAnimation` (walk and
   turn sequences); `TSpellEffectID` for `spellEffect` 74/80/1 (81 is
   enumerated `eSpellEffectPoof` although Complete's row 81 is AcidBreath,
-  so it stays a number); `AI_ORDER_NONE/SHOOT` in `goBerserk` (the
+  so it stays a number); `AI_ORDER_NONE/SHOOT` in `GoBerserk` (the
   `EAIOrder` comment names it as a witness); `ePriSkillAttack`;
-  `CREATURE_PIKEMAN/HALBERDIER`; the screen copy in `setupAnimation`.
+  `CREATURE_PIKEMAN/HALBERDIER`; the screen copy in `SetupAnimation`.
 - armygrp: split-window entry ids; creature flag bits and `eSchoolFire`
   in `get_spell_work_chance` (plus two fall-through markers);
   `CREATURE_NONE`; `TOWN_TYPE_COUNT` for the alignment loop.
@@ -295,8 +295,8 @@ Adopted (exact functions only; the skip list is CUR or MAX below 100):
   `gQuickViewText`; `TSeerReward::getRewardType`'s picture kinds;
   viewwrld's TU-local click constant 13 replaced by
   `widget::WIDGET_DESELECT` (as viewarmywindow already spells it).
-- Comments: stale descriptions corrected (`rangeAttack`'s "faithful
-  artifacts" no longer match the `hasArmy` guard; `simpleMove`/`attackHex`
+- Comments: stale descriptions corrected (`range_attack`'s "faithful
+  artifacts" no longer match the `hasArmy` guard; `simple_move`/`attack_hex`
   clear the attack target, not a grid identity; `GetArmyMorale`;
   `DDSetFullScreenStatus`), `field_0`/`field_c`/`field_38` spellings
   replaced, an orphaned obscureCell note moved to
@@ -328,7 +328,7 @@ Not applied:
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `army.cpp` `doAttack(army*, int)` | `m_spellInfluence[59]` is `SPELL_BERSERK` | non-exact (99.96) |
+| `army.cpp` `do_attack(army*, int)` | `m_spellInfluence[59]` is `SPELL_BERSERK` | non-exact (99.96) |
 | `viewarmywindow.cpp` battle constructor | `CAdvPopup(..., 0x12)`, justify 0 | non-exact (99.02) |
 | `seerhut.cpp` `showSkillRequirementsDialog` | `0x1f + i` is `RES_PRIMARY_SKILL_ATTACK + i` | inlined into a lever body (`type_skill_quest::doProgressDialog`) |
 | `ai_combat.cpp` `AI_auto_combat`, `AI_value_of_combat` | `attackerLuck`/`defenderLuck` hold combat modifiers | DC names (`attacker_luck`) |
@@ -428,8 +428,8 @@ Not applied:
 | --- | --- | --- |
 | `overview.cpp` `SetupNewOverviewType` | `195 + (type != n)` as `OVERVIEW_SELECT_HEROES_ID + (...)` | lowers the function 100 -> 94.05% (enum + bool); reverted |
 | `overview.cpp` `game::Overview`, `windowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
-| `spells.cpp` `castSpell` | `NormalDialog(..., 1, ...)`, `getSpellTime(60)`, `spellEffect(1, ...)`, `WidgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
-| `spells.cpp` `ShowSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `castSpell` |
+| `spells.cpp` `cast_spell` | `NormalDialog(..., 1, ...)`, `get_spell_time(60)`, `spellEffect(1, ...)`, `WidgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
+| `spells.cpp` `ShowSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `cast_spell` |
 | `spells.cpp` | `m_nextAction = 0`, `m_numArmies >= 20`, the 799/555 combat clamps, `m_flags & 0x20070/0x100/0x8` | no name for that value |
 | `spells.cpp` `AbleToSummonElemental` | `m_summonedElemental[side] == -1` | `int` field; `CREATURE_NONE` not fixed by its type |
 | `spells.cpp` `MirrorImage` | `m_facing == 0/1` | `EFacing`'s names (`FACING_ATTACKER = 0`) read the other way round from `SummonElemental`'s `m_facing = 1 - side`; left numeric |
@@ -468,7 +468,7 @@ continuation runs are realigned. No MAX change in those four units.
 
 ai (read whole; `AICheckRetreat`, 98.49%, untouched): `m_nextAction`
 6/7/10/12 use the `EAIOrder` names (0/2/3/8/9 have none);
-`getSpellTime` slots 59/60/62/70/72 are `SPELL_BERSERK/HYPNOTIZE/BLIND/
+`get_spell_time` slots 59/60/62/70/72 are `SPELL_BERSERK/HYPNOTIZE/BLIND/
 STONE/BIND`; `get_best_spell_value(SPELL_VALUE_DAMAGE)`; the bool predicates
 return `false`/`true`; `simulateCombat`'s offset-named locals are named
 after their fields; stale `field_NN` and army.h notes fixed. Bug marked:
@@ -1106,7 +1106,7 @@ Consistency pass, the part that is done (each in its own commit):
 - `hero::HERO_FLAG_*` for the 38 visit-bit tests in SetRolloverText,
   QuickInfo (advmgr) and AI_value_of_event, value_of_idol (philai); non-exact,
   scores unchanged.
-- `SPELL_BERSERK` in army's doAttack; `TOWN_DWELLING_SLOTS` in ai_player's
+- `SPELL_BERSERK` in army's do_attack; `TOWN_DWELLING_SLOTS` in ai_player's
   calculate_demand and value_of_hiring; non-exact, scores unchanged.
 - The Recanter's Cloak copies in ai_combat.cpp and spells.cpp: lane A
   retired both file constants on main (the sites spell
@@ -1119,7 +1119,7 @@ Consistency pass, not done:
 - The other "not applied: non-exact" items of batches 1-12 whose functions
   now have CUR equal to MAX: combatresultswindow's constructor (justify,
   window and icon flags, `CREATURE_NONE`), viewarmywindow's battle
-  constructor, `castSpell` in spells, overview's `windowHandler`,
+  constructor, `cast_spell` in spells, overview's `windowHandler`,
   campaignbrief's handler, philai's `getPrimarySkill` arguments, advmgr's
   `DoAdvCommand` (`0xea5f`) and `QuickInfo` (`NormalDialog` type 4), kb's
   `EarlySetup`, the non-exact game.cpp and customcampaign bodies beyond
@@ -1189,7 +1189,7 @@ kept CUR = MAX to the last digit):
 | --- | --- | --- |
 | combatresultswindow constructor | `font::*_JUSTIFIED` (14), `WINDOW_FLAG_SHADOWED`, `iconWidget::ICON_STYLE_PLAIN` (3), `CREATURE_NONE` (3) | 99.860664 |
 | viewarmywindow battle constructor | `WINDOW_FLAG_SAVE_BACKGROUND \| WINDOW_FLAG_SHADOWED` (as its siblings), `font::LEFT_JUSTIFIED`; its 97.20% note dated | 99.01849 |
-| spells `castSpell` | `NORMAL_DIALOG_DEFAULT`, `TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID` with `WIDGET_DIMMED \| WIDGET_UPDATE`, `eSpellEffectLightningBolt`, `getSpellTime(SPELL_HYPNOTIZE)` | 99.98393 |
+| spells `cast_spell` | `NORMAL_DIALOG_DEFAULT`, `TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID` with `WIDGET_DIMMED \| WIDGET_UPDATE`, `eSpellEffectLightningBolt`, `get_spell_time(SPELL_HYPNOTIZE)` | 99.98393 |
 | overview `windowHandler` | `WINDOW_SCREEN_WIDTH/HEIGHT` (2) | 98.29183 |
 | campaignbrief constructor, `CampaignBriefHandler` | `NORMAL_DIALOG_DEFAULT` (2), `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT` for four `static_cast<font::TColor>`, justify (7), `WINDOW_SCREEN_*` (2); `NORMAL_DIALOG_POPUP` (3) | 99.81708, 91.02702 |
 | philai `get_skill_value` | `ePriSkillAttack/Power/Knowledge` (13) | 99.94382 |
@@ -1222,7 +1222,7 @@ Not applied (this batch):
   adventure map's ten (K, U, Q, Z, M, O, H, E). combatresultswindow's
   `set_hotkey(28/1)` and viewarmywindow's 1/28/U/D: `inputmgr.h` is not
   reachable from those TUs (C2065; includes are lane C's).
-- `castSpell`'s `traits->m_flags & 4` and the 0x20070/0x100/0x8 spell
+- `cast_spell`'s `traits->m_flags & 4` and the 0x20070/0x100/0x8 spell
   flags (no `ESpellTraitFlags` names); `GetText(145/144)` in the inlined
   `ShowSpellCastFailure` (no `GENERAL_TEXT_*` names).
 - campaignbrief's 235..239 and 243 widget bounds; `DoAdvCommand`'s

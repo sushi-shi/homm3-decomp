@@ -72,7 +72,7 @@ Across all 20 MAX decreases, 18 have unchanged CUR, one has lower CUR
 (`armyGroup::get_morale_description`) and one has slightly higher CUR
 (`type_monster_quest::setDefaultText`).
 
-Two existing functions gained MAX 100% (`army::doAttack` and
+Two existing functions gained MAX 100% (`army::do_attack` and
 `swapManager::SetRolloverText`). The two new inventory entries are retail's
 campaign difficulty arrow callbacks at 0x457f70 and 0x457fc0, both 73 bytes and
 both exact. They replace the unresolved shared callback declaration, which

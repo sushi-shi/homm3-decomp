@@ -173,7 +173,7 @@ attributed the residual to register allocation. Dreamcast line 864 calls
 `is_last_action`. Restoring that call raises 86.6781% to 94.2671% and removes
 the scan's success label. The helper's existing inline status is unchanged.
 
-`castSpell` calls the restored ordinary, const `spells_not_required` member.
+`cast_spell` calls the restored ordinary, const `spells_not_required` member.
 Its early returns expand into the same shared assignment block that the copied
 body had represented with `healing_only_done`; the caller remains exact.
 
@@ -375,7 +375,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | `type_AI_spellcaster::should_attack_now` | 86.6781% | **94.2671%** |
 | `game::load` | 60.5547% | **76.9004%** |
 | `game::save` | 76.9208% | **96.5761%** |
-| `army::doAttack` | 98.8868% | **99.9424%** |
+| `army::do_attack` | 98.8868% | **99.9424%** |
 | `recruitUnit::Update` | 94.1574% | **99.9898%** |
 | Combat options handler | 83.3598% | **85.9186%** |
 | Sell-creature rollover | 90.2612% | **100%** |
@@ -405,7 +405,7 @@ retail targets or an accepted loss of the canonical helper:
 
 - Recruitment's DC lines 538/542 contain a `sprintf` in each availability arm.
   Restoring both calls raises `update` from the collateral 94.1574% to 99.9898%.
-- Initializing `doAttack`'s secondary target before the reset call, as retail
+- Initializing `do_attack`'s secondary target before the reset call, as retail
   does, and retaining an explicit final `else` raises 98.8868% to 99.9424%.
 - Name-entry's DC line 1824 calls ordinary `onNameChange`. That missing member
   owns the player lookup, focus reset, preference stores and widget refresh.
@@ -449,7 +449,7 @@ reset and popup ownership changes are retained. Against the isolated audit,
 13 current scores rise and 16 fall; those are separate from the destination
 comparison. The movement includes `DoAdvCommand` at 80.8250% (destination
 77.1728%, audit 84.9679%), `game::load` at 78.2645% (destination 64.2804%, audit
-76.9004%) and `army::doAttack` at 99.9040% (destination 98.8868%, audit 99.9424%).
+76.9004%) and `army::do_attack` at 99.9040% (destination 98.8868%, audit 99.9424%).
 The earlier isolated percentages describe their own compiler context.
 
 One integration-specific loss was recovered: `CEnterNameEdit::onKeyPress`
@@ -476,7 +476,7 @@ label syntactically begins a terminal return.
 | Function or group | Removed | Retained source form |
 | --- | ---: | --- |
 | Army-group luck and terrain-description helpers | 6 | Default `break`, per-arm adjustments and returns; preserve out-of-range town behavior |
-| `combatManager::IsWinner` | 3 | Canonical `army::is` calls, first-scan result, guarded opponent scan |
+| `combatManager::IsWinner` | 3 | Canonical `army::Is` calls, first-scan result, guarded opponent scan |
 | `combatManager::HexIsBlocked` | 2 | Ordinary `DoorCanBeLowered`, const `hexcell::HasArmy`, positive bridge guard and outer `else` |
 | `combatManager::automate_catapult` | 1 | Selected-target result before fallback selection |
 | `advManager::DoTreasureDialog` | 2 | Choice result with the gold arm first and the separate explicit-gold return |
@@ -492,7 +492,7 @@ lines 4675/4680/4686 prove the current-side check and two `HasArmy` calls.
 The latter's own const-this record corrects the existing accessor declaration.
 Restoring these canonical boundaries is neutral, and the structured caller
 reproduces all 128 retail bytes without a new inline declaration or pin.
-Likewise, `IsWinner` restores five original `army::is` calls and the first
+Likewise, `IsWinner` restores five original `army::Is` calls and the first
 scan's failure result. Its fully structured source reproduces all 188 bytes.
 
 Partial switch recovery also matters. The neutral terrain cases still need a
@@ -518,7 +518,7 @@ Relative to `2f737f67`, 4,748 current scores are unchanged and four improve:
 
 | Function | Before | Current |
 | --- | ---: | ---: |
-| `army::doAttack` | 99.9040% | **99.9424%** |
+| `army::do_attack` | 99.9040% | **99.9424%** |
 | `armyGroup::get_morale_description` | 93.0566% | **93.1409%** |
 | `advManager::DoTreasureDialog` | 83.0357% | **94.4643%** |
 | `oldmain` | 77.4155% | **78.4499%** |
@@ -865,8 +865,8 @@ inlining control, dummy operation or release-budget adjustment.
 | Function | Removed | Adopted source form | Compiled bytes / references | Unchanged score |
 | --- | ---: | --- | ---: | ---: |
 | `advManager::GetSoundId` | 2 | Trigger/object switch and terrain switch are opposite arms; switch breaks reach the invalid tail | 1504 / 101 | 96.9031% |
-| `army::setLuck` | 1 | Clover switch in a single do scope; neutral towns continue | 224 / 7 | 100% |
-| `army::setMorale` | 2 | Holy switch scope and full Evil Fog conditional scope | 316 / 13 | 100% |
+| `army::SetLuck` | 1 | Clover switch in a single do scope; neutral towns continue | 224 / 7 | 100% |
+| `army::SetMorale` | 2 | Holy switch scope and full Evil Fog conditional scope | 316 / 13 | 100% |
 | `armyGroup::GetArmyMorale` | 2 | Holy switch scope and full Evil Fog/elemental scope | 460 / 17 | 96.5625% |
 | `armyGroup::GetArmyLuck` | 1 | Clover switch scope with neutral continue and original default | 240 / 7 | 100% |
 | `applyMoraleMagicTerrain` | 1 | Ordinary helper keeps the good-town adjustment after a do/continue switch | 2108 / 126 | 93.1409% |

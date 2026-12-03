@@ -742,132 +742,132 @@ public:
     // candidate temporarily scores lower: C1XX assigns member handles from
     // this stream before C2 optimizes any individual function.
     army();
-    void init(int armyId, int newNumTroops, const hero* owner, int side,
+    void Init(int armyId, int newNumTroops, const hero* owner, int side,
               int inIndex, int iGridIndex, int iOrigPos);
     void initialize(TCreatureType type, long number, const hero* owner,
                     long new_group, long new_index, long new_grid_index);
-    void initClean();
-    void loadResources();
-    void resetRound();
-    void endWalk();
+    void InitClean();
+    void LoadResources();
+    void ResetRound();
+    void EndWalk();
     // Original Walk@@QAAXH_N0 and WalkTo@@QAA_NH_N publics prove
     // bool flags/results. FlyTo/TeleportTo retain int results (QAAHH_N).
-    void walk(int direction, bool end_walk, bool initial_walk);
-    bool walkTo(int destIndex, bool restore_facing);
+    void Walk(int direction, bool end_walk, bool initial_walk);
+    bool WalkTo(int destIndex, bool restore_facing);
     int Fly(int destIndex);
     int FlyTo(int destIndex, bool restore_facing);
     int Teleport(int destIndex);
     int TeleportTo(int destIndex, bool restore_facing);
-    long adjustDamage(army* enemy, long base_damage, bool bIsShot,
+    long adjust_damage(army* enemy, long base_damage, bool bIsShot,
                        bool simulated, long distance,
                        long* fire_damage) const;
-    void adjustHitpoints();
+    void adjust_hitpoints();
     // Original attack_hex@@QAA_NH_N; the facing restoration is boolean.
-    bool attackHex(int hex, bool restore_facing);
+    bool attack_hex(int hex, bool restore_facing);
 
 private:
     // Original public ?do_attack@army@@AAA_NPAV1@H@Z: private bool.
     // Keep this overload in its attested LF_FIELDLIST position.
-    bool doAttack(army* armyToAttack, int direction);
+    bool do_attack(army* armyToAttack, int direction);
 
 public:
-    void doAttack(int direction);
+    void do_attack(int direction);
 
     // LF_FIELDLIST 0x205b entries 115..227. Overloads share one roster
     // entry; Complete-only additions are kept adjacent to the closest shared
     // family without changing the attested relative order below.
-    void doMultiHeadAttack(unsigned attackMask, int* damage, int* killed,
+    void do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
                               long* fire_damage);
 
 private:
     // Original public ?range_attack@army@@AAAXPAV1@@Z: one private volley.
-    void rangeAttack(army* armyToAttack);
+    void range_attack(army* armyToAttack);
 
 public:
-    void rangeAttack();
-    void attackWall(int iTargetGridIndex);
+    void range_attack();
+    void AttackWall(int iTargetGridIndex);
     // Original Turn@@QAAX_N.
-    void turn(bool play_animation);
-    bool needToTurn(int direction) const;
-    bool canCastResurrect(long hex) const;
-    bool canCastResurrect() const;
-    bool canCastSpell(long hex) const;
-    bool canRetaliate(const army& attacker) const;
-    bool canShoot(const army* excluded) const;
-    void castCaliphSpell(long hex);
-    void castResurrect(long hex);
-    void castDemonicResurrect(long hex);
+    void Turn(bool play_animation);
+    bool NeedToTurn(int direction) const;
+    bool can_cast_resurrect(long hex) const;
+    bool can_cast_resurrect() const;
+    bool can_cast_spell(long hex) const;
+    bool can_retaliate(const army& attacker) const;
+    bool can_shoot(const army* excluded) const;
+    void cast_caliph_spell(long hex);
+    void cast_resurrect(long hex);
+    void cast_demonic_resurrect(long hex);
     void castFaerieDragonSpell(long hex);
-    bool checkSpecialAttack(army* target);
-    void castSpell(long hex);
+    bool check_special_attack(army* target);
+    void cast_spell(long hex);
     // Complete retains this ordinary destructor in Army code at 0x43d400,
     // immediately after army(). Its body owns the member cleanup; callers
     // such as get_cure_value keep the call. DC attributes it to an ai.cpp use site.
     ~army();
     void chooseFaerieDragonSpell();
     unsigned char castEnchanterSpell();
-    bool checkObstacleAttacks(bool is_walking);
-    void clearAIValues();
-    void considerAttack(const army* enemy, long value,
+    bool check_obstacle_attacks(bool is_walking);
+    void clear_AI_values();
+    void consider_attack(const army* enemy, long value,
                          long attack_distance);
-    bool enemyIsAdjacent(const army* excluded) const;
+    bool enemy_is_adjacent(const army* excluded) const;
     unsigned GetAttackMask(int currIndex, int criteria,
                            int iLiteralTargetIndex) const;
-    long getAdjustedAttack(const army* enemy,
+    long get_adjusted_attack(const army* enemy,
                              bool ranged_attack) const;
-    long getAdjustedDefense(const army* enemy,
+    long get_adjusted_defense(const army* enemy,
                               bool frenzy_included) const;
-    long getAIExpectedDamage() const;
-    const army* getAITarget() const;
-    long getAITargetValue() const;
-    long getAITargetTime(long speed) const;
-    long getAITargetTime() const;
-    long getAIPossibleTargets() const;
-    long getAttackModifier(const army* enemy,
+    long get_AI_expected_damage() const;
+    const army* get_AI_target() const;
+    long get_AI_target_value() const;
+    long get_AI_target_time(long speed) const;
+    long get_AI_target_time() const;
+    long get_AI_possible_targets() const;
+    long get_attack_modifier(const army* enemy,
                              bool ranged_attack) const;
-    long getAverageDamage(const army& enemy, bool ranged_attack,
+    long get_average_damage(const army& enemy, bool ranged_attack,
                             long amount, bool limit_damage,
                             long distance) const;
-    double getAverageDamage() const;
+    double get_average_damage() const;
     long getEstimatedDamage(const army* target, long amount,
                               bool ranged, long distance) const;
-    void getBerserkTargets(std::vector<army*>& armies) const;
-    int getOwningSide() const;
+    void get_berserk_targets(std::vector<army*>& armies) const;
+    int get_owning_side() const;
     void markForEffect();
-    int getControllingSide() const;
-    hero* getOwner() const;
-    hero* getController() const;
-    inline double getDefenseDamageModifier(
+    int get_controlling_side() const;
+    hero* get_owner() const;
+    hero* get_controller() const;
+    inline double get_defense_damage_modifier(
         unsigned char ranged_attack) const;
-    long getDefenseModifier() const;
-    long getClockwise(long direction) const;
-    long getCounterClockwise(long direction) const;
-    float getFireShieldStrength() const;
-    long getLossCombatValue(long lowest_attack, long lowest_defense,
+    long get_defense_modifier() const;
+    long get_clockwise(long direction) const;
+    long get_counter_clockwise(long direction) const;
+    float get_fire_shield_strength() const;
+    long get_loss_combat_value(long lowest_attack, long lowest_defense,
                                bool ranged, long damage,
                                bool kills_only) const;
-    long getResurrectionSize(const army* target) const;
-    int getSecondGridIndex() const;
-    long getTotalCombatValue(long lowest_attack,
+    long get_resurrection_size(const army* target) const;
+    int get_second_grid_index() const;
+    long get_total_combat_value(long lowest_attack,
                                 long lowest_defense) const;
-    long getTotalHitPoints(bool simulated) const;
-    double getUnitCombatValue(long lowest_attack, long lowest_defense,
+    long get_total_hit_points(bool simulated) const;
+    double get_unit_combat_value(long lowest_attack, long lowest_defense,
                                  bool ranged,
                                  const army* excluded) const;
-    long getValidCaliphSpells(const army* target) const;
+    long get_valid_caliph_spells(const army* target) const;
     int GetBestDirection(int currIndex, int destIndex, int currMask);
-    bool isAdjacent(const army& other_army) const;
-    bool isAdjacent(int arg) const;
-    bool isEnemy(const army* arg) const;
-    bool isInAura() const;
+    bool is_adjacent(const army& other_army) const;
+    bool is_adjacent(int arg) const;
+    bool is_enemy(const army* arg) const;
+    bool is_in_aura() const;
     // Original move_to@@QAA_NH_N.
-    bool moveTo(int hex, bool restore_facing);
-    void newTurn();
-    void setAIExpectedDamage(long arg);
+    bool move_to(int hex, bool restore_facing);
+    void new_turn();
+    void set_AI_expected_damage(long arg);
     int FindPath(int fpTargetCellIndex, int maxMoves,
                  unsigned char bMoveUnlimited,
                  unsigned char bLiteralTarget);
-    void setRetaliationCount();
+    void set_retaliation_count();
     int ValidAttack(int currIndex, int direction, int criteria,
                     int iLiteralIndex, int* testCellIndex) const;
     void resetPath();
@@ -875,83 +875,83 @@ public:
     // Original ValidFlight@@QBA_NH_N.
     bool ValidFlight(int destIndex, bool bLiteralTest) const;
     int validRange(int destIndex);
-    inline long damageEnemy(army* enemy, int* iDamage, int* iKilled,
+    inline long DamageEnemy(army* enemy, int* iDamage, int* iKilled,
                             bool bIsShot);
-    int damage(int damage);
-    int computeBaseDamage(unsigned char simulate_only) const;
-    int computeAttackerDamageBonuses(int base_damage,
+    int Damage(int damage);
+    int ComputeBaseDamage(unsigned char simulate_only) const;
+    int ComputeAttackerDamageBonuses(int base_damage,
                                      bool is_shooting,
                                      army* defender,
                                      bool simulate_only,
                                      long distance) const;
-    inline int computeDefenderDamageBonuses(int base_damage) const;
-    double computeAttackerDamageReduction(const army* defender,
+    inline int ComputeDefenderDamageBonuses(int base_damage) const;
+    double ComputeAttackerDamageReduction(const army* defender,
                                           bool is_shooting) const;
-    double computeDefenderDamageReduction(
+    double ComputeDefenderDamageReduction(
         bool is_shooting) const;
     int computeAttackerBonus(int baseDamage, bool isShooting,
                                army* defender, bool announce,
                                long distance) const;
-    void cancelSpellType(int iSpellType);
-    void decrementSpellRounds();
-    void goBerserk();
-    void cure(int level, int iSpellPower, const hero* casting_hero);
-    int canFit(int destIndex, int bAllowShifting,
+    void CancelSpellType(int iSpellType);
+    void DecrementSpellRounds();
+    void GoBerserk();
+    void Cure(int level, int iSpellPower, const hero* casting_hero);
+    int CanFit(int destIndex, int bAllowShifting,
                int* iNewDestIndex) const;
-    void drawToBuffer(int x, int y, int bNumBoxOnly);
-    void playAnimation(int sequence, int nframes, int start_frame);
-    void setupAnimation();
-    unsigned long strength();
-    bool isActive() const;
-    inline void checkLuck();
-    void setSpellInfluence(int spell, int power, int mastery,
+    void DrawToBuffer(int x, int y, int bNumBoxOnly);
+    void PlayAnimation(int sequence, int nframes, int start_frame);
+    void SetupAnimation();
+    unsigned long Strength();
+    bool IsActive() const;
+    inline void CheckLuck();
+    void SetSpellInfluence(int spell, int power, int mastery,
                            const hero* castingHero);
-    void cancelIndividualSpell(int spell);
-    void cancelAllSpells();
-    int bottomY() const;
-    int midY() const;
-    int topY() const;
-    int leftX() const;
-    int rightX() const;
-    int frontX() const;
-    int midX() const;
-    bool is(unsigned attribute) const;
-    bool isInAreaHighlight() const;
-    int offsetToFront(int direction) const;
-    void processDeath(int bFadeElementals);
-    int otherArmyAdjacent(int OAgroup, int OAindex);
+    void CancelIndividualSpell(int spell);
+    void CancelAllSpells();
+    int BottomY() const;
+    int MidY() const;
+    int TopY() const;
+    int LeftX() const;
+    int RightX() const;
+    int FrontX() const;
+    int MidX() const;
+    bool Is(unsigned attribute) const;
+    bool is_in_area_highlight() const;
+    int OffsetToFront(int direction) const;
+    void ProcessDeath(int bFadeElementals);
+    int OtherArmyAdjacent(int OAgroup, int OAindex);
     int GetAdjacentCellIndex(int currIndex, int direction) const;
     long get_adjacent_hex(long hex, long direction) const;
     long get_adjacent_hex(long direction) const;
-    long getAttackDirection(long our_hex, const army* enemy,
+    long get_attack_direction(long our_hex, const army* enemy,
                               long enemy_hex) const;
-    inline long getAttackDirection(long our_hex, const army* enemy) const;
-    long getAttackDirection(const army* enemy) const;
-    long getMultiHeadDirections(long our_hex, const army* enemy,
+    inline long get_attack_direction(long our_hex, const army* enemy) const;
+    long get_attack_direction(const army* enemy) const;
+    long get_multi_head_directions(long our_hex, const army* enemy,
                                    long enemy_hex) const;
-    long getSpellTime(int spell) const;
-    TSkillMastery getSpellLevel(int spell) const;
-    bool setInsideAreaEffect(unsigned char arg);
-    void playSample(TSampleID id);
-    void stopSample(TSampleID id);
-    void waitSample(TSampleID which);
-    void addAura();
-    void removeAura();
-    void removeBinding();
-    bool cannotAttack() const;
-    inline const char* getName() const;
-    inline const char* getName(int count) const;
-    bool isIncapacitated() const;
-    void setLuck(const hero* ownerHero, const armyGroup* ownerGroup,
+    long get_spell_time(int spell) const;
+    TSkillMastery get_spell_level(int spell) const;
+    bool set_inside_area_effect(unsigned char arg);
+    void play_sample(TSampleID id);
+    void stop_sample(TSampleID id);
+    void WaitSample(TSampleID which);
+    void add_aura();
+    void remove_aura();
+    void remove_binding();
+    bool cannot_attack() const;
+    inline const char* GetName() const;
+    inline const char* GetName(int count) const;
+    bool IsIncapacitated() const;
+    void SetLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                  const town* ownerTown, const hero* otherHero,
                  const armyGroup* otherGroup, int magicTerrain);
-    int getLuck(unsigned char apply_limits) const;
-    void setMorale(const hero* ownerHero, const armyGroup* ownerGroup,
+    int GetLuck(unsigned char apply_limits) const;
+    void SetMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                    const town* ownerTown, const hero* otherHero,
                    const armyGroup* otherGroup, int magicTerrain,
                    unsigned char groupAlignments);
-    int getMorale(unsigned char apply_limits) const;
-    int getSpeed() const;
+    int GetMorale(unsigned char apply_limits) const;
+    int GetSpeed() const;
 
     int getMagicMirrorChance() const;
 
@@ -962,22 +962,22 @@ public:
     friend class combatManager;
 
 private:
-    void attackWall(TWallTargetId wall, long levelsDestroyed);
-    void attackWall(TWallTargetId wall,
+    void attack_wall(TWallTargetId wall, long levelsDestroyed);
+    void attack_wall(TWallTargetId wall,
                      const type_ballistics_traits& ballistics);
 
-    void animateMissile(army* armyToAttack);
-    void doFireShield(long damageAmount);
-    void doPostAttack(army* target, int iDamage, int iKilled,
+    void animate_missile(army* armyToAttack);
+    void do_fire_shield(long damage);
+    void do_post_attack(army* target, int iDamage, int iKilled,
                         int total_life);
     void doHydraAttack(int direction);
     // DC find_flyer_attack_cell parameters are start/target and target.
     bool find_flyer_attack_cell(int start, int target) const;
     bool find_flyer_attack_cell(int target) const;
-    bool leavesNoBody() const;
+    bool LeavesNoBody() const;
     // Original simple_move@@AAA_NH_N: private, bool result and flag.
-    bool simpleMove(int hex, bool restore_facing);
-    double computeKarma() const;
+    bool simple_move(int hex, bool restore_facing);
+    double ComputeKarma() const;
 
     // LF_FIELDLIST entries 237..249. The established source aliases preserve
     // retail layout while the gate records the Dreamcast names.
@@ -990,7 +990,7 @@ private:
     std::vector<army*> aura_clients;      // +0x514
     std::vector<army*> aura_sources;      // +0x524
     // The combat AI's per-stack target record, in the original Dreamcast
-    // spellings. considerAttack keeps the best enemy, its value and the
+    // spellings. consider_attack keeps the best enemy, its value and the
     // attack DISTANCE in hexes; getAITargetTime divides that distance by
     // the stack's speed to get turns.
     int AI_expected_damage;               // +0x534
@@ -1022,7 +1022,7 @@ SIZE(army, 0x548);
 
     // E:\gamedcs\Army.h:718
 DC_ADDRESS(0x027c78, 0x24)
-inline bool army::canCastResurrect() const
+inline bool army::can_cast_resurrect() const
     {
         return (armyType == eCreatureArchangel
                 || armyType == eCreaturePitLord)
@@ -1031,14 +1031,14 @@ inline bool army::canCastResurrect() const
 
     // E:\gamedcs\Army.h:724
 DC_ADDRESS(0x0429c0, 0x34)
-inline int army::getMorale(unsigned char apply_limits) const
+inline int army::GetMorale(unsigned char apply_limits) const
     {
         return apply_limits ? limit(-3, iMorale, 3) : iMorale;
     }
 
     // E:\gamedcs\Army.h:730
 DC_ADDRESS(0x0429f4, 0x34)
-inline int army::getLuck(unsigned char apply_limits) const
+inline int army::GetLuck(unsigned char apply_limits) const
     {
         return apply_limits ? limit(-3, iLuck, 3) : iLuck;
     }
@@ -1046,7 +1046,7 @@ inline int army::getLuck(unsigned char apply_limits) const
     // E:\gamedcs\Army.h:736
 VA(0x00445cd0, 0x38)  // anchor-caller + exact header-inline body
 DC_ADDRESS(0x027c9c, 0x30)
-inline int army::offsetToFront(int direction) const
+inline int army::OffsetToFront(int direction) const
     {
         if (direction >= 0 && direction <= 2)
             return 1;
@@ -1060,7 +1060,7 @@ inline int army::offsetToFront(int direction) const
     // clears target, value, possibleTargets and time in this order, leaving
     // expectedDamage intact.
 DC_ADDRESS(0x027ccc, 0x16)
-inline void army::clearAIValues()
+inline void army::clear_AI_values()
     {
         AI_target = NULL;
         AI_target_value = 0;
@@ -1070,7 +1070,7 @@ inline void army::clearAIValues()
 
     // E:\gamedcs\Army.h:760
 DC_ADDRESS(0x04c9ec, 0x20)
-inline bool army::needToTurn(int direction) const
+inline bool army::NeedToTurn(int direction) const
     {
         return direction < COMBAT_DIRECTION_COUNT && (facing == 0) != (direction >= 3);
     }
@@ -1080,49 +1080,49 @@ inline bool army::needToTurn(int direction) const
     // Native DC public ?Is@army@@QBA_NI@Z proves bool despite the debug
     // type record lowering that result to the unsigned-char primitive.
 DC_ADDRESS(0x027ce4, 0xe)
-inline bool army::is(unsigned attribute) const
+inline bool army::Is(unsigned attribute) const
     {
         return (sMonInfo.attributes & attribute) != 0;
     }
 
     // E:\gamedcs\Army.h:770
 DC_ADDRESS(0x027cf4, 0x8)
-inline long army::getAIExpectedDamage() const
+inline long army::get_AI_expected_damage() const
     {
         return AI_expected_damage;
     }
 
     // E:\gamedcs\Army.h:775
 DC_ADDRESS(0x027cfc, 0x8)
-inline const army* army::getAITarget() const
+inline const army* army::get_AI_target() const
     {
         return AI_target;
     }
 
     // E:\gamedcs\Army.h:780
 DC_ADDRESS(0x027d04, 0x8)
-inline long army::getAITargetValue() const
+inline long army::get_AI_target_value() const
     {
         return AI_target_value;
     }
 
     // E:\gamedcs\Army.h:785
 DC_ADDRESS(0x027d0c, 0x28)
-inline long army::getAITargetTime() const
+inline long army::get_AI_target_time() const
     {
-        return getAITargetTime(getSpeed());
+        return get_AI_target_time(GetSpeed());
     }
 
     // E:\gamedcs\Army.h:790
 DC_ADDRESS(0x027d34, 0x8)
-inline long army::getAIPossibleTargets() const
+inline long army::get_AI_possible_targets() const
     {
         return AI_possible_targets;
     }
 
     // E:\gamedcs\Army.h:795
 DC_ADDRESS(0x027d3c, 0x8)
-inline int army::getOwningSide() const
+inline int army::get_owning_side() const
     {
         return group;
     }
@@ -1133,23 +1133,23 @@ inline int army::getOwningSide() const
 // so that call is a return after the if, not a conditional-expression arm.
 VA(0x00440140, 0x1F)  // anchor-callee + body identity, retail-only slot
 DC_ADDRESS(0x027d44, 0x30)
-inline int army::getControllingSide() const
+inline int army::get_controlling_side() const
     {
         if (spellInfluence[60])
-            return 1 - getOwningSide();
-        return getOwningSide();
+            return 1 - get_owning_side();
+        return get_owning_side();
     }
 
     // E:\gamedcs\Army.h:810
 DC_ADDRESS(0x04ca0c, 0x20)
-inline const char* army::getName() const
+inline const char* army::GetName() const
     {
         return GetArmyName(armyType, numTroops);
     }
 
     // E:\gamedcs\Army.h:815
 DC_ADDRESS(0x04ca2c, 0x18)
-inline const char* army::getName(int count) const
+inline const char* army::GetName(int count) const
     {
         return GetArmyName(armyType, count);
     }
@@ -1164,14 +1164,14 @@ inline const char* army::getName(int count) const
     // records (ai, spells, findpath, path, command, viewarmywindow) and to
     // Complete-only code.
 DC_ADDRESS(0x027d74, 0x12)
-inline long army::getSpellTime(int spell) const
+inline long army::get_spell_time(int spell) const
     {
         return spellInfluence[spell];
     }
 
     // E:\gamedcs\Army.h:825
 DC_ADDRESS(0x042a28, 0x12)
-inline TSkillMastery army::getSpellLevel(int spell) const
+inline TSkillMastery army::get_spell_level(int spell) const
     {
         return TSkillMastery(spell_level[spell]);
     }
@@ -1179,21 +1179,21 @@ inline TSkillMastery army::getSpellLevel(int spell) const
     // E:\gamedcs\Army.h:830
     // Native DC public ?IsActive@army@@QBA_NXZ proves the bool result.
 DC_ADDRESS(0x027d88, 0x14)
-inline bool army::isActive() const
+inline bool army::IsActive() const
     {
         return armyType >= 0 && numTroops > 0;
     }
 
     // E:\gamedcs\Army.h:835
 DC_ADDRESS(0x158180, 0x20)
-inline bool army::isInAura() const
+inline bool army::is_in_aura() const
     {
         return aura_sources.size() > 0;
     }
 
 VA(0x0041f380, 0x27)  // anchor-callee
 DC_ADDRESS(0x027d9c, 0x3a)
-inline bool army::isIncapacitated() const
+inline bool army::IsIncapacitated() const
     {
         return spellInfluence[62] || spellInfluence[70]
                || spellInfluence[74];
@@ -1201,9 +1201,9 @@ inline bool army::isIncapacitated() const
 
     // E:\gamedcs\Army.h:847
 DC_ADDRESS(0x027dd8, 0x44)
-inline bool army::canRetaliate(const army& attacker) const
+inline bool army::can_retaliate(const army& attacker) const
     {
-        return !attacker.is(creatureFreeAttack) && !spellInfluence[70]
+        return !attacker.Is(creatureFreeAttack) && !spellInfluence[70]
                && retaliationCount > 0;
     }
 
@@ -1212,9 +1212,9 @@ inline bool army::canRetaliate(const army& attacker) const
 // Dreamcast's final Psychic/Magic Elemental pair with First Aid Tent and
 // Ammo Cart.
 DC_ADDRESS(0x027e1c, 0x54)
-inline bool army::cannotAttack() const
+inline bool army::cannot_attack() const
     {
-        return isIncapacitated() || is(creatureImmobilized)
+        return IsIncapacitated() || Is(creatureImmobilized)
                || armyType == eCreatureFirstAidTent
                || armyType == eCreatureAmmoCart;
     }
@@ -1228,21 +1228,21 @@ inline long army::get_adjacent_hex(long direction) const
 
     // E:\gamedcs\Army.h:869
 DC_ADDRESS(0x04ca44, 0x1c)
-inline long army::getAttackDirection(const army* enemy) const
+inline long army::get_attack_direction(const army* enemy) const
     {
-        return getAttackDirection(gridIndex, enemy);
+        return get_attack_direction(gridIndex, enemy);
     }
 
     // E:\gamedcs\Army.h:875
 DC_ADDRESS(0x04ca60, 0x1c)
-inline bool army::leavesNoBody() const
+inline bool army::LeavesNoBody() const
     {
-        return is(creatureSummoned | creatureSacrificed);
+        return Is(creatureSummoned | creatureSacrificed);
     }
 
     // E:\gamedcs\Army.h:881
 DC_ADDRESS(0x0872f4, 0xa)
-inline bool army::isInAreaHighlight() const
+inline bool army::is_in_area_highlight() const
     {
         return is_area_effect_target;
     }
@@ -1276,7 +1276,7 @@ extern int g_walkingTo;
 extern int g_walkingTo2;
 extern int g_walkingYMod;
 
-bool isValidCaliphSpell(SpellID spell, const army* target);
+bool is_valid_caliph_spell(SpellID spell, const army* target);
 // 0x447a80 (1065 B), the worker is_valid_caliph_spell tail-jumps to
 // and army::can_cast_spell (0x4476c0) also calls. It opens by
 // rejecting a target that already carries the spell

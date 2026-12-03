@@ -121,7 +121,7 @@ SIZE(SBolt, 0x78);
 // straight into the framebuffer as a raw 16-bit pixel. No roster names
 // the members; each is named for the colour table its DrawBolt arm reads
 // (g_boltSpectrumColors forwards and backwards, g_boltGreenSpanColors,
-// g_boltWhiteSpanColors) and its producers: army::animateMissile's ray
+// g_boltWhiteSpanColors) and its producers: army::animate_missile's ray
 // shooters pick GREEN for the Arch Mage and WHITE for the beholders and
 // the psychic and magic elementals, and ChainLightning (0x5a6360) pushes
 // 0x131. 0x12d has no arm and no producer, so it stays ordinal.
@@ -914,7 +914,7 @@ public:
     int iBackgroundFrame;  // +0x13434
     // Per-army "this dead stack leaves no body" latch, twenty bytes per
     // side. army's death path raises it, with bSomeCreaturesVanish, only
-    // when leavesNoBody(); otherwise the stack becomes a corpse in its hex.
+    // when LeavesNoBody(); otherwise the stack becomes a corpse in its hex.
     // Both of MakeCreaturesVanish's walks test it - the first to raise the
     // matching +0x14000 effect byte (or an arrow-tower latch), the second
     // to clear the stack's hexcell occupancy. Twenty per side against
@@ -1286,12 +1286,12 @@ public:
     // Native ?SetCombatGrid@combatManager@@QAAXHHH_N@Z: draw flag is bool.
     void SetCombatGrid(int bCombatShowEntireGrid, int bCombatShowMouseHex, int iCombatGridLevel,
                        bool draw_it_now);  // 0x479fc0
-    // Complete adds the arrow-tower early return in army::rangeAttack
+    // Complete adds the arrow-tower early return in army::range_attack
     // (0x440160), directly calling KeepAttack (0x465ad0). DC lacks that
     // arm but records KeepAttack private. This narrow friendship is a
     // retail-supported source hypothesis: bytes do not distinguish it from
     // an unrecorded inline wrapper, and no original friend syntax survives.
-    friend void army::rangeAttack();
+    friend void army::range_attack();
 
 private:
     // Dreamcast KeepAttack takes TArcherID. Complete instead receives the
@@ -1632,7 +1632,7 @@ public:
     static long get_distance(long start, long stop);
     // DC ?ValidSpellTargetArmy@combatManager@@QBA_NHHPBVarmy@@_N1@Z
     // returns native bool; T_UCHAR is its lowered debug representation.
-    // Complete's creatureSpell is an integer: castSpell also forwards the
+    // Complete's creatureSpell is an integer: cast_spell also forwards the
     // artifact caster value 2, and SpellCastWorkChance distinguishes == 1.
     bool ValidSpellTargetArmy(SpellID spellId, int castingSide,
                               const army* targetArmy,
@@ -2035,7 +2035,7 @@ extern const long g_castleWallGateTargets[5];   // 0x63abe0
 // is a fixed-viewport stub like the extent one instead of building and
 // forwarding a rectangle. Each extra expansion level costs the missile
 // animators (ShootBallisticMissile, ShootAnimatedMissile, ShootMissile,
-// army::animateMissile and attackWall, PowEffect, DrawFrame,
+// army::animate_missile and attackWall, PowEffect, DrawFrame,
 // updateMouseGrid) the budget for their final bitmap Draw's getMap. Defining
 // the stub in the class body instead perturbs events.cpp's DoCombat.
 inline void combatManager::UpdateCombatArea(int x, int y, int width, int height)

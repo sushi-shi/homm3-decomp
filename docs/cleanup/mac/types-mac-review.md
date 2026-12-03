@@ -72,7 +72,7 @@ comparison of that worker function.
 ## #201: changed target unavailable
 
 All 56 scored army comparisons are unchanged. The edited two-argument
-`army::doAttack` at Windows `0x00441610` cannot be scored: the baseline report
+`army::do_attack` at Windows `0x00441610` cannot be scored: the baseline report
 says `anonymous TOC literal '@2861' has 0 reviewed payload matches`.
 It remains unavailable in the candidate. Thus the PR has no observed scored
 Mac regression, but the edited target itself is not Mac-validated.

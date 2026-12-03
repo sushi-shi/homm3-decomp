@@ -142,7 +142,7 @@ long AI_get_attack_damage(const army& current_army, long our_hits, const army& e
 {
     long troops = (current_army.sMonInfo.hitPoints + our_hits - 1)
                   / current_army.sMonInfo.hitPoints;
-    return current_army.getAverageDamage(enemy, ranged, troops, true, distance);
+    return current_army.get_average_damage(enemy, ranged, troops, true, distance);
 }
 
 // E:\gamedcs\ai_tactical.cpp:215. Inlined three times in simulate_attack;
@@ -174,17 +174,17 @@ MAC_ADDRESS(0x03d0dc, 0x19c)
 void type_AI_combat_parameters::simulate_attack(const army& current_army, long& our_hits, const army& enemy, long& enemy_hits, bool ranged, long distance) const
 {
     if (ranged)
-        ranged = current_army.canShoot(NULL);
+        ranged = current_army.can_shoot(NULL);
     simulate_single_attack(current_army, our_hits, enemy, enemy_hits, ranged, distance);
     if (our_hits == 0 || enemy_hits <= 0 || ranged)
         return;
-    if (enemy.canRetaliate(current_army)
+    if (enemy.can_retaliate(current_army)
             && (gpGame->sSetup.difficulty > 0 || gpCombatManager->IsHuman[our_group])) {
         simulate_single_attack(enemy, enemy_hits, current_army, our_hits, false, 0);
         if (our_hits == 0 || enemy_hits == 0)
             return;
     }
-    if (current_army.is(creatureTwoAttacks))
+    if (current_army.Is(creatureTwoAttacks))
         simulate_single_attack(current_army, our_hits, enemy, enemy_hits, false, 0);
 }
 
@@ -197,22 +197,22 @@ long type_AI_combat_parameters::get_simple_attack_effect(const army& current_arm
     long enemyHits;
 
     if (ranged)
-        ranged = current_army.canShoot(NULL);
+        ranged = current_army.can_shoot(NULL);
     if (simulated) {
-        our_total -= current_army.getAIExpectedDamage();
+        our_total -= current_army.get_AI_expected_damage();
         if (our_total <= 0)
             return 0;
-        enemy_total -= enemy.getAIExpectedDamage();
+        enemy_total -= enemy.get_AI_expected_damage();
         if (enemy_total <= 0)
             return 0;
     }
     ourHits = our_total;
     enemyHits = enemy_total;
     simulate_attack(current_army, ourHits, enemy, enemyHits, ranged, distance);
-    long value = enemy.getLossCombatValue(lowest_attack, lowest_defense, ranged,
+    long value = enemy.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
                                               enemy_total - enemyHits, kills_only);
     if (our_total > ourHits)
-        value -= current_army.getLossCombatValue(lowest_attack, lowest_defense,
+        value -= current_army.get_loss_combat_value(lowest_attack, lowest_defense,
                                                      ranged, our_total - ourHits, false);
     return value;
 }
@@ -222,8 +222,8 @@ DC_ADDRESS(0x03ca94, 0x4e)
 MAC_ADDRESS(0x03d380, 0x7c)
 long type_AI_combat_parameters::get_simple_attack_effect(const army& current_army, const army& enemy, bool ranged, long distance) const
 {
-    long ourTotal = current_army.getTotalHitPoints(false);
-    long enemyTotal = enemy.getTotalHitPoints(false);
+    long ourTotal = current_army.get_total_hit_points(false);
+    long enemyTotal = enemy.get_total_hit_points(false);
     return get_simple_attack_effect(current_army, ourTotal, enemy, enemyTotal, ranged, distance);
 }
 
@@ -235,12 +235,12 @@ long type_AI_combat_parameters::get_ranged_attack_value(const army& current_army
     long value = get_simple_attack_effect(current_army, enemy, true, 0);
     if (!gpGame->sSetup.difficulty && !gpCombatManager->IsHuman[our_group])
         return value;
-    if (enemy.isIncapacitated())
+    if (enemy.IsIncapacitated())
         return value / 10;
-    return (!enemy.cannotAttack()
-                    && enemy.getAITarget() != NULL
-                    && enemy.getAITargetTime() <= 5)
-            ? value / enemy.getAITargetTime()
+    return (!enemy.cannot_attack()
+                    && enemy.get_AI_target() != NULL
+                    && enemy.get_AI_target_time() <= 5)
+            ? value / enemy.get_AI_target_time()
             : value / 5;
 }
 
@@ -249,19 +249,19 @@ DC_ADDRESS(0x03cba0, 0xea)
 MAC_ADDRESS(0x03d5d8, 0x144)
 long type_AI_combat_parameters::get_exchange_effect(const army& current_army, const army& enemy, long distance) const
 {
-    bool ranged = current_army.canShoot(NULL);
-    long ourHits = current_army.getTotalHitPoints(simulated);
-    long enemyHits = enemy.getTotalHitPoints(simulated);
+    bool ranged = current_army.can_shoot(NULL);
+    long ourHits = current_army.get_total_hit_points(simulated);
+    long enemyHits = enemy.get_total_hit_points(simulated);
     long ourLeft = ourHits;
     long enemyLeft = enemyHits;
     simulate_attack(current_army, ourLeft, enemy, enemyLeft, ranged, distance);
     if (enemyLeft > 0)
         simulate_attack(enemy, enemyLeft, current_army, ourLeft, ranged, 0);
-    long value = enemy.getLossCombatValue(lowest_attack, lowest_defense, ranged,
+    long value = enemy.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
                                               enemyHits - enemyLeft,
                                               kills_only && !simulated);
     if (ourHits > ourLeft)
-        value -= current_army.getLossCombatValue(lowest_attack, lowest_defense, ranged,
+        value -= current_army.get_loss_combat_value(lowest_attack, lowest_defense, ranged,
                                                      ourHits - ourLeft,
                                                      kills_only && !simulated);
     return value;
@@ -292,9 +292,9 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
                 continue;
             if (ourArmy->armyType == eCreatureArrowTower)
                 continue;
-            bool ranged = ourArmy->canShoot(NULL);
-            long attack = ourArmy->getAttackModifier(NULL, ranged);
-            long defense = ourArmy->getDefenseModifier();
+            bool ranged = ourArmy->can_shoot(NULL);
+            long attack = ourArmy->get_attack_modifier(NULL, ranged);
+            long defense = ourArmy->get_defense_modifier();
             if (first || lowest_attack > attack)
                 lowest_attack = attack;
             if (first || lowest_defense > defense)
@@ -343,15 +343,15 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
     : estimate(data)
 {
     attacker = attack_army;
-    speed = attack_army->getSpeed();
+    speed = attack_army->GetSpeed();
     enemy = enemy_army;
     best_value = 0;
     best_attack_time = 0;
     enemy_attacks = enemy_attack_array;
     search_array = search_data;
     best_hex = -1;
-    long enemyHits = enemy_army->getTotalHitPoints(data.simulated);
-    long ourHits = attack_army->getTotalHitPoints(data.simulated);
+    long enemyHits = enemy_army->get_total_hit_points(data.simulated);
+    long ourHits = attack_army->get_total_hit_points(data.simulated);
     enemyHits -= AI_get_attack_damage(*attack_army, ourHits, *enemy_army, false, 0);
     if (enemyHits < 0)
         enemyHits = 0;
@@ -377,22 +377,22 @@ long type_AI_attack_hex_chooser::get_hex_attack_value(long hex, long& checked)
         army* neighbor = gpCombatManager->cell[index].get_army();
         if (!neighbor)
             continue;
-        if (neighbor->getOwningSide() == gpCombatManager->currControl)
+        if (neighbor->get_owning_side() == gpCombatManager->currControl)
             continue;
         if (neighbor == attacker)
             continue;
         if (checked & (1 << neighbor->index))
             continue;
         checked |= 1 << neighbor->index;
-        if (!neighbor->canShoot(attacker))
+        if (!neighbor->can_shoot(attacker))
             continue;
-        long hits = neighbor->getTotalHitPoints(estimate.simulated);
+        long hits = neighbor->get_total_hit_points(estimate.simulated);
         if (hits == 0)
             continue;
-        combatValue = neighbor->getUnitCombatValue(
+        combatValue = neighbor->get_unit_combat_value(
                            estimate.lowest_attack, estimate.lowest_defense, true,
                            attacker);
-        combatValue -= neighbor->getUnitCombatValue(
+        combatValue -= neighbor->get_unit_combat_value(
                            estimate.lowest_attack, estimate.lowest_defense, false, NULL);
         long share = static_cast<long>(combatValue * static_cast<double>(hits)
                                        / static_cast<double>(neighbor->sMonInfo.hitPoints));
@@ -438,7 +438,7 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
 {
     // DC records enemy_value, direction, checked and attack_time at
     // procedure scope. Both bonus helpers take the enemy's stored combat
-    // side, not the getOwningSide accessor.
+    // side, not the get_owning_side accessor.
     long threat;
     long direction;
     long checked;
@@ -461,24 +461,24 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
         long value = get_hex_attack_value(hex, checked);
         if (gpGame->sSetup.difficulty > 0
                 || gpCombatManager->IsHuman[estimate.get_group()]) {
-            if (attacker->is(creatureMultiHeaded))
+            if (attacker->Is(creatureMultiHeaded))
                 value += get_multi_head_bonus(gpCombatManager->currControl,
                                               attacker, hex, our_strength,
                                               enemy, enemy->gridIndex,
                                               estimate);
-            if (attacker->is(creatureHasExtendedAttack))
+            if (attacker->Is(creatureHasExtendedAttack))
                 value += get_breath_bonus(gpCombatManager->currControl,
                                           attacker, hex, our_strength,
                                           enemy, enemy->gridIndex,
                                           estimate);
-            if (enemy->canRetaliate(*attacker)) {
-                if (enemy->is(creatureMultiHeaded))
+            if (enemy->can_retaliate(*attacker)) {
+                if (enemy->Is(creatureMultiHeaded))
                     value -= get_multi_head_bonus(enemy->group,
                                                   enemy,
                                                   enemy->gridIndex,
                                                   retaliation_strength,
                                                   attacker, hex, estimate);
-                if (enemy->is(creatureHasExtendedAttack))
+                if (enemy->Is(creatureHasExtendedAttack))
                     value -= get_breath_bonus(enemy->group,
                                               enemy,
                                               enemy->gridIndex,
@@ -487,8 +487,8 @@ void type_AI_attack_hex_chooser::check_adjacent_hexes(long enemy_hex, long start
             }
         }
         threat = enemy_attacks[hex];
-        if (attacker->is(creatureDoubleWide)) {
-            long otherHex = hex + attacker->offsetToFront(-1);
+        if (attacker->Is(creatureDoubleWide)) {
+            long otherHex = hex + attacker->OffsetToFront(-1);
             value += get_hex_attack_value(otherHex, checked);
             threat = min(enemy_attacks[otherHex], threat);
         }
@@ -527,7 +527,7 @@ MAC_ADDRESS(0x03ccf4, 0x184)
 static long get_multi_head_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
     long alreadyChecked = 1 << enemy->index;
-    long validDirections = our_army->getMultiHeadDirections(our_hex, enemy, enemy_hex);
+    long validDirections = our_army->get_multi_head_directions(our_hex, enemy, enemy_hex);
     long value = 0;
     for (long i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
         if ((validDirections & (1 << i)) == 0)
@@ -538,15 +538,15 @@ static long get_multi_head_bonus(long our_group, const army* our_army, long our_
         army* target = gpCombatManager->cell[hex].get_army();
         if (target == NULL)
             continue;
-        if (target->getOwningSide() == our_group)
+        if (target->get_owning_side() == our_group)
             continue;
         if (alreadyChecked & (1 << target->index))
             continue;
-        long damage = our_army->getAverageDamage(*target, false, troop_count, true, 0);
+        long damage = our_army->get_average_damage(*target, false, troop_count, true, 0);
         if (estimate.simulated)
             damage = min(static_cast<int>(damage),
-                           static_cast<int>(target->getTotalHitPoints(true)));
-        value += target->getLossCombatValue(estimate.lowest_attack,
+                           static_cast<int>(target->get_total_hit_points(true)));
+        value += target->get_loss_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense, false, damage, false);
         alreadyChecked |= 1 << target->index;
     }
@@ -559,7 +559,7 @@ DC_ADDRESS(0x03c708, 0x108)
 MAC_ADDRESS(0x03ce78, 0x160)
 static long get_breath_bonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
-    long direction = our_army->getAttackDirection(our_hex, enemy, enemy_hex);
+    long direction = our_army->get_attack_direction(our_hex, enemy, enemy_hex);
     long breathHex = our_army->get_adjacent_hex(our_hex, direction);
     long hex = our_army->GetAdjacentCellIndex(breathHex, direction);
     if (!gpCombatManager->ValidHex(hex))
@@ -567,14 +567,14 @@ static long get_breath_bonus(long our_group, const army* our_army, long our_hex,
     army* target = gpCombatManager->cell[hex].get_army();
     if (target == NULL || target == enemy)
         return 0;
-    long damage = our_army->getAverageDamage(*target, false, troop_count, true, 0);
+    long damage = our_army->get_average_damage(*target, false, troop_count, true, 0);
     if (estimate.simulated)
         damage = min(static_cast<int>(damage),
-                       static_cast<int>(target->getTotalHitPoints(true)));
-    long value = target->getLossCombatValue(estimate.lowest_attack,
+                       static_cast<int>(target->get_total_hit_points(true)));
+    long value = target->get_loss_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense, false, damage,
                                                estimate.kills_only);
-    if (target->getOwningSide() == our_group)
+    if (target->get_owning_side() == our_group)
         return -value;
     return value;
 }
@@ -588,15 +588,15 @@ unsigned char type_AI_attack_hex_chooser::find_attack_hex()
     best_value = 0;
     best_hex = -1;
     check_adjacent_hexes(enemy->gridIndex, 0, COMBAT_DIRECTION_COUNT);
-    if (enemy->is(creatureDoubleWide))
-        check_adjacent_hexes(enemy->getSecondGridIndex(), 0,
+    if (enemy->Is(creatureDoubleWide))
+        check_adjacent_hexes(enemy->get_second_grid_index(), 0,
                            COMBAT_DIRECTION_COUNT);
-    if (attacker->is(creatureDoubleWide)) {
+    if (attacker->Is(creatureDoubleWide)) {
         long hex = enemy->gridIndex;
-        long offset = -attacker->offsetToFront(-1);
-        if (enemy->is(creatureDoubleWide)
-                && offset == enemy->offsetToFront(-1))
-            hex = enemy->getSecondGridIndex();
+        long offset = -attacker->OffsetToFront(-1);
+        if (enemy->Is(creatureDoubleWide)
+                && offset == enemy->OffsetToFront(-1))
+            hex = enemy->get_second_grid_index();
         if (offset < 0) {
             long second = gpCombatManager->gAdjacentIndex[hex][4];
             if (gpCombatManager->ValidHex(second))
@@ -739,9 +739,9 @@ unsigned char type_AI_spellcaster::is_last_action() const
     const army* current = gpCombatManager->get_current_army();
     for (long j = 0; j < gpCombatManager->numArmies[our_group]; j++) {
         const army* other = &gpCombatManager->Armies[our_group][j];
-        if (other->is(creatureSiegeWeapon | creatureImmobilized) || other->isIncapacitated())
+        if (other->Is(creatureSiegeWeapon | creatureImmobilized) || other->IsIncapacitated())
             continue;
-        if (other->is(creatureDone))
+        if (other->Is(creatureDone))
             continue;
         if (other != current)
             return 0;
@@ -751,7 +751,7 @@ unsigned char type_AI_spellcaster::is_last_action() const
 
 VA(0x00436c60, 0x1C4)
 DC_ADDRESS(0x03d838, 0x132)
-MAC_ADDRESS(0x03e600, 0x1d4) // MAC_ABSTRACTION_FROM(tokens1:aa0e7a89ae41,95.7265): isIncapacitated now reads durations through getSpellTime; native Mac 0x3e738 expands spell slots 62/70/74.
+MAC_ADDRESS(0x03e600, 0x1d4) // MAC_ABSTRACTION_FROM(tokens1:aa0e7a89ae41,95.7265): IsIncapacitated now reads durations through get_spell_time; native Mac 0x3e738 expands spell slots 62/70/74.
 unsigned char type_AI_spellcaster::should_attack_now(const army& enemy) const
 {
     if (estimate.kills_only)
@@ -759,17 +759,17 @@ unsigned char type_AI_spellcaster::should_attack_now(const army& enemy) const
     if (is_last_action())
         return 1;
     const army* current = gpCombatManager->get_current_army();
-    if (current->getOwningSide() == our_group && current->getAITarget() == &enemy
-        && current->getAITargetTime() == 1
-        && !current->canShoot(NULL)
-        && !current->is(creatureFreeAttack))
+    if (current->get_owning_side() == our_group && current->get_AI_target() == &enemy
+        && current->get_AI_target_time() == 1
+        && !current->can_shoot(NULL)
+        && !current->Is(creatureFreeAttack))
         return 1;
     if ((enemy_can_attack & (1 << enemy.index)) == 0)
         return 0;
     long total = gpCombatManager->numArmies[our_group];
     for (long j = 0; j < total; j++) {
         const army* ourArmy = &gpCombatManager->Armies[our_group][j];
-        if (ourArmy->is(creatureImmobilized) || ourArmy->isIncapacitated())
+        if (ourArmy->Is(creatureImmobilized) || ourArmy->IsIncapacitated())
             continue;
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
@@ -783,10 +783,10 @@ unsigned char type_AI_spellcaster::should_attack_now(const army& enemy) const
 
 VA(0x00436e30, 0x125)
 DC_ADDRESS(0x03d96c, 0x110)
-MAC_ADDRESS(0x03e7d4, 0x234) // MAC_ABSTRACTION_FROM(tokens1:8acf25749253,18.4397): isIncapacitated now reads durations through getSpellTime; native Mac 0x3e930 expands spell slots 62/70/74.
+MAC_ADDRESS(0x03e7d4, 0x234) // MAC_ABSTRACTION_FROM(tokens1:8acf25749253,18.4397): IsIncapacitated now reads durations through get_spell_time; native Mac 0x3e930 expands spell slots 62/70/74.
 long type_AI_spellcaster::get_damage_value(SpellID spell, long base_damage, const hero* target_hero, const army* target) const
 {
-    if (target->is(creatureImmobilized) || target->armyType == eCreatureArrowTower)
+    if (target->Is(creatureImmobilized) || target->armyType == eCreatureArrowTower)
         return 0;
     long damage = gpCombatManager->ModifySpellDamage(base_damage, spell, current_hero,
                                                      target_hero, target, 0);
@@ -796,12 +796,12 @@ long type_AI_spellcaster::get_damage_value(SpellID spell, long base_damage, cons
                                              creatureCast) * damage);
     if (value <= 0)
         return 0;
-    long capped = min(target->getTotalHitPoints(false), value);
-    value = target->getLossCombatValue(estimate.lowest_attack, estimate.lowest_defense,
-                                          target->canShoot(NULL), capped,
+    long capped = min(target->get_total_hit_points(false), value);
+    value = target->get_loss_combat_value(estimate.lowest_attack, estimate.lowest_defense,
+                                          target->can_shoot(NULL), capped,
                                           estimate.kills_only);
-    if (target->cannotAttack()) {
-        long total = target->getTotalCombatValue(estimate.lowest_attack,
+    if (target->cannot_attack()) {
+        long total = target->get_total_combat_value(estimate.lowest_attack,
                                                     estimate.lowest_defense);
         if (total > value)
             value = value * 2 - total;
@@ -868,7 +868,7 @@ long type_AI_spellcaster::get_area_effect_value(SpellID spell, long base_damage,
     gpCombatManager->mark_area_effect(spell, hex, mastery, targets);
     for (long i = targets.size(); i-- > 0; ) {
         army* target = targets[i];
-        if (target->getOwningSide() == our_group)
+        if (target->get_owning_side() == our_group)
             friendlyDamage += get_damage_value(spell, base_damage, current_hero, target);
         else
             enemyDamage += get_damage_value(spell, base_damage, enemy_hero, target);
@@ -917,13 +917,13 @@ long type_AI_spellcaster::get_chain_lightning_value(long power, TSkillMastery ma
     long damage = akSpellTraits[eSpellChainLightning].m_mastery_bonus[mastery]
                   + akSpellTraits[eSpellChainLightning].m_power_factor * power;
     while (count--) {
-        if (target->getOwningSide() == our_group)
+        if (target->get_owning_side() == our_group)
             friendlyDamage += get_damage_value(eSpellChainLightning, damage,
                                                 current_hero, target);
         else
             enemyDamage += get_damage_value(eSpellChainLightning, damage,
                                              enemy_hero, target);
-        gpCombatManager->ArmyEffected[target->getOwningSide()][target->index] = true;
+        gpCombatManager->ArmyEffected[target->get_owning_side()][target->index] = true;
         long hex = gpCombatManager->GetNextChainLightningTarget(target, 0);
         if (!gpCombatManager->ValidHex(hex))
             break;
@@ -942,7 +942,7 @@ void type_AI_spellcaster::consider_chain_lightning(type_spell_choice& choice) co
     for (long i = 0; i < gpCombatManager->numArmies[targetSide]; ++i) {
         army* target = &gpCombatManager->Armies[targetSide][i];
         long creatureCast = is_creature_spell != 0;
-        if (!target->is(creatureImmobilized)
+        if (!target->Is(creatureImmobilized)
                 && gpCombatManager->ValidSpellTargetArmy(eSpellChainLightning,
                                                    our_group, target, true,
                                                    creatureCast)) {
@@ -983,7 +983,7 @@ long type_AI_spellcaster::get_age_value(const army* enemy, type_enchant_data cas
 {
     if (win_likely)
         return 0;
-    return enemy->getTotalCombatValue(estimate.lowest_attack,
+    return enemy->get_total_combat_value(estimate.lowest_attack,
                                          estimate.lowest_defense) / 3;
 }
 
@@ -995,15 +995,15 @@ long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     const army* enemy, long old_damage, long duration, double increase) const
 {
     long newDamage = static_cast<long>(old_damage * increase);
-    long enemyHits = enemy->getTotalHitPoints(false);
+    long enemyHits = enemy->get_total_hit_points(false);
     if (newDamage > enemyHits) {
         newDamage = enemyHits;
         increase = static_cast<double>(enemyHits) / old_damage;
     }
     if (newDamage <= old_damage)
         return 0;
-    double modifier = get_duration(duration, our_army->is(creatureDone));
-    double total = static_cast<double>(our_army->getTotalCombatValue(
+    double modifier = get_duration(duration, our_army->Is(creatureDone));
+    double total = static_cast<double>(our_army->get_total_combat_value(
         estimate.lowest_attack, estimate.lowest_defense));
     return static_cast<long>((sqrt(increase) - 1.0) * total * modifier);
 }
@@ -1013,7 +1013,7 @@ MAC_ADDRESS(0x03f278, 0x9c)
 long type_AI_spellcaster::get_attack_boost_value(const army* our_army,
     const army* enemy, long duration, double increase) const
 {
-    long old_damage = our_army->getAverageDamage(*enemy, our_army->canShoot(NULL),
+    long old_damage = our_army->get_average_damage(*enemy, our_army->can_shoot(NULL),
         our_army->numTroops, true, 0);
     return get_attack_boost_value(our_army, enemy, old_damage, duration, increase);
 }
@@ -1023,10 +1023,10 @@ DC_ADDRESS(0x03e17c, 0x104)
 MAC_ADDRESS(0x03f314, 0xe8)
 long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_data caster) const
 {
-    const army* target = our_army->getAITarget();
-    if (target == NULL || our_army->getAITargetTime() > 1)
+    const army* target = our_army->get_AI_target();
+    if (target == NULL || our_army->get_AI_target_time() > 1)
         return 0;
-    double average = our_army->getAverageDamage();
+    double average = our_army->get_average_damage();
     long blessed = akSpellTraits[eSpellBless].m_mastery_bonus[caster.mastery]
                    + our_army->sMonInfo.damageHighBound;
     double increase = blessed / average;
@@ -1062,18 +1062,18 @@ DC_ADDRESS(0x03e280, 0x13a)
 MAC_ADDRESS(0x03f3fc, 0x174)  // anchor-vtable
 long type_AI_spellcaster::get_frenzy_value(const army* our_army, type_enchant_data caster) const
 {
-    const army* enemy = our_army->getAITarget();
-    if (enemy == NULL || our_army->getAITargetTime() > 1)
+    const army* enemy = our_army->get_AI_target();
+    if (enemy == NULL || our_army->get_AI_target_time() > 1)
         return 0;
-    bool ranged = our_army->canShoot(NULL);
-    long our_hits = our_army->getTotalHitPoints(false);
-    long enemy_hits = enemy->getTotalHitPoints(false);
+    bool ranged = our_army->can_shoot(NULL);
+    long our_hits = our_army->get_total_hit_points(false);
+    long enemy_hits = enemy->get_total_hit_points(false);
     long oldDamage = AI_get_attack_damage(*our_army, our_hits, *enemy, ranged, 0);
     estimate.simulate_attack(*our_army, our_hits, *enemy, enemy_hits, ranged, 0);
     if (our_hits == 0)
         return 0;
     long newDamage = AI_get_attack_damage(*our_army, our_hits, *enemy, ranged, 0);
-    if (ranged && our_army->is(creatureTwoAttacks))
+    if (ranged && our_army->Is(creatureTwoAttacks))
         newDamage /= 2;
     double combined;
     double increase = (combined = newDamage + oldDamage) / oldDamage;
@@ -1089,7 +1089,7 @@ long type_AI_spellcaster::get_attack_skill_value(const army* our_army, const arm
         return 0;
     army testArmy = *our_army;
     testArmy.sMonInfo.attackSkill += bonus;
-    bool ranged = our_army->canShoot(NULL);
+    bool ranged = our_army->can_shoot(NULL);
     double oldDamage = our_army->getEstimatedDamage(enemy, 100, ranged, 0);
     double newDamage = testArmy.getEstimatedDamage(enemy, 100, ranged, 0);
     double increase = newDamage / oldDamage;
@@ -1101,10 +1101,10 @@ DC_ADDRESS(0x03e4a0, 0x6a)
 MAC_ADDRESS(0x03fc4c, 0xd0)
 long type_AI_spellcaster::get_blood_lust_value(const army* our_army, type_enchant_data caster) const
 {
-    if (!our_army->canShoot(NULL)) {
-        const army* target = our_army->getAITarget();
+    if (!our_army->can_shoot(NULL)) {
+        const army* target = our_army->get_AI_target();
         if (target != NULL
-                && our_army->getAITargetTime() <= 1) {
+                && our_army->get_AI_target_time() <= 1) {
             long bonus = akSpellTraits[eSpellBloodLust].m_mastery_bonus[caster.mastery];
             return get_attack_skill_value(our_army, target, caster.duration, bonus);
         }
@@ -1117,14 +1117,14 @@ DC_ADDRESS(0x03e50c, 0x14c)
 MAC_ADDRESS(0x03fd1c, 0x14c)
 long type_AI_spellcaster::get_mirth_value(const army* our_army, type_enchant_data caster) const
 {
-    if (our_army->is(creatureNoMorale))
+    if (our_army->Is(creatureNoMorale))
         return 0;
     long change = akSpellTraits[eSpellMirth].m_mastery_bonus[caster.mastery];
-    double effect = AI_value_of_morale(our_army->getMorale(1), change);
+    double effect = AI_value_of_morale(our_army->GetMorale(1), change);
     if (effect == 0.0)
         return 0;
-    double scale = get_duration(caster.duration, our_army->is(creatureDone));
-    double total = static_cast<double>(our_army->getTotalCombatValue(estimate.lowest_attack,
+    double scale = get_duration(caster.duration, our_army->Is(creatureDone));
+    double total = static_cast<double>(our_army->get_total_combat_value(estimate.lowest_attack,
                                                                         estimate.lowest_defense));
     return static_cast<long>(total * scale * effect);
 }
@@ -1134,7 +1134,7 @@ DC_ADDRESS(0x03e658, 0x224)
 MAC_ADDRESS(0x03fe68, 0x1e8)
 long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data caster) const
 {
-    if (enemy->is(creatureNoMorale))
+    if (enemy->Is(creatureNoMorale))
         return 0;
     if ((enemy_can_attack & (1 << enemy->index)) == 0)
         return 0;
@@ -1143,7 +1143,7 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
     if (win_likely)
         return 0;
     long change = akSpellTraits[eSpellSorrow].m_mastery_bonus[caster.mastery];
-    double effect = -AI_value_of_morale(enemy->getMorale(1), -change);
+    double effect = -AI_value_of_morale(enemy->GetMorale(1), -change);
     if (effect == 0.0)
         return 0;
     if (caster.check_resistance) {
@@ -1151,8 +1151,8 @@ long type_AI_spellcaster::get_sorrow_value(const army* enemy, type_enchant_data 
         effect = effect * gpCombatManager->SpellCastWorkChance(eSpellSorrow, our_group, enemy,
                                                                false, true, creatureCast);
     }
-    double scale = get_duration(caster.duration, enemy->is(creatureDone));
-    double total = static_cast<double>(enemy->getTotalCombatValue(estimate.lowest_attack,
+    double scale = get_duration(caster.duration, enemy->Is(creatureDone));
+    double total = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
                                                                      estimate.lowest_defense));
     return static_cast<long>(total * scale * effect);
 }
@@ -1169,12 +1169,12 @@ DC_ADDRESS(0x03e87c, 0x15c)
 MAC_ADDRESS(0x040050, 0x1a0)
 long type_AI_spellcaster::get_fortune_value(const army* our_army, type_enchant_data caster) const
 {
-    const army* target = our_army->getAITarget();
-    if (target == NULL || our_army->getAITargetTime() > 1)
+    const army* target = our_army->get_AI_target();
+    if (target == NULL || our_army->get_AI_target_time() > 1)
         return 0;
     long bonus = akSpellTraits[eSpellFortune].m_mastery_bonus[caster.mastery];
-    long luck = our_army->getLuck(0);
-    long damage = our_army->getAverageDamage(*target, our_army->canShoot(NULL),
+    long luck = our_army->GetLuck(0);
+    long damage = our_army->get_average_damage(*target, our_army->can_shoot(NULL),
                                                our_army->numTroops, false, 0);
     long strikes;
     long value = 0;
@@ -1208,10 +1208,10 @@ DC_ADDRESS(0x03e9d8, 0x236)
 MAC_ADDRESS(0x0401f0, 0x1d0)
 long type_AI_spellcaster::get_defense_boost_value(const army* our_army, const army* enemy, long duration, double increase) const
 {
-    long damage = enemy->getAverageDamage(*our_army, enemy->canShoot(NULL),
+    long damage = enemy->get_average_damage(*our_army, enemy->can_shoot(NULL),
                                             enemy->numTroops, false, 0);
     long reduced = static_cast<long>(static_cast<double>(damage) / increase);
-    long hits = our_army->getTotalHitPoints(false);
+    long hits = our_army->get_total_hit_points(false);
     if (damage > hits) {
         increase = static_cast<double>(hits) / static_cast<double>(reduced);
         damage = hits;
@@ -1219,7 +1219,7 @@ long type_AI_spellcaster::get_defense_boost_value(const army* our_army, const ar
     if (reduced >= damage)
         return 0;
     if (win_likely) {
-        if (our_army->getAIExpectedDamage() + our_army->residualDamage
+        if (our_army->get_AI_expected_damage() + our_army->residualDamage
                 < our_army->sMonInfo.hitPoints)
             return 0;
     }
@@ -1228,7 +1228,7 @@ long type_AI_spellcaster::get_defense_boost_value(const army* our_army, const ar
             + our_army->residualDamage < our_army->sMonInfo.hitPoints)
         return 0;
     double scale = get_duration(duration, 0);
-    return static_cast<long>(scale * our_army->getTotalCombatValue(estimate.lowest_attack,
+    return static_cast<long>(scale * our_army->get_total_combat_value(estimate.lowest_attack,
         estimate.lowest_defense) * (sqrt(increase) - 1.0));
 }
 
@@ -1242,7 +1242,7 @@ long type_AI_spellcaster::get_defense_skill_value(const army* our_army, long dur
         return 0;
     army testArmy = *our_army;
     testArmy.sMonInfo.defenseSkill += bonus;
-    bool ranged = enemy->canShoot(NULL);
+    bool ranged = enemy->can_shoot(NULL);
     double oldDamage = enemy->getEstimatedDamage(our_army, 100, ranged, 0);
     double newDamage = enemy->getEstimatedDamage(&testArmy, 100, ranged, 0);
     double increase = oldDamage / newDamage;
@@ -1260,7 +1260,7 @@ long type_AI_spellcaster::get_disease_value(const army* enemy, type_enchant_data
         return 0;
     if (estimate.kills_only)
         return 0;
-    double total = static_cast<double>(enemy->getTotalCombatValue(estimate.lowest_attack,
+    double total = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
                                                                      estimate.lowest_defense));
     long value = static_cast<long>((total - total * 0.9)
                                    * static_cast<double>(caster.duration));
@@ -1279,11 +1279,11 @@ MAC_ADDRESS(0x040ad4, 0xcc)
 long type_AI_spellcaster::get_prayer_value(const army* our_army, type_enchant_data caster) const
 {
     long bonus = akSpellTraits[eSpellPrayer].m_mastery_bonus[caster.mastery];
-    const army* target = our_army->getAITarget();
+    const army* target = our_army->get_AI_target();
     long value = get_defense_skill_value(our_army, caster.duration, bonus);
     value += get_speed_value(our_army, bonus, caster.duration);
     if (target != NULL
-            && our_army->getAITargetTime() == 1)
+            && our_army->get_AI_target_time() == 1)
         value += get_attack_skill_value(our_army, target, caster.duration, bonus);
     return value;
 }
@@ -1293,10 +1293,10 @@ DC_ADDRESS(0x03ef24, 0x6a)
 MAC_ADDRESS(0x040ba0, 0xd0)
 long type_AI_spellcaster::get_precision_value(const army* our_army, type_enchant_data caster) const
 {
-    if (our_army->canShoot(NULL)) {
-        const army* target = our_army->getAITarget();
+    if (our_army->can_shoot(NULL)) {
+        const army* target = our_army->get_AI_target();
         if (target != NULL
-                && our_army->getAITargetTime() <= 1) {
+                && our_army->get_AI_target_time() <= 1) {
             long bonus = akSpellTraits[eSpellPrecision].m_mastery_bonus[caster.mastery];
             return get_attack_skill_value(our_army, target, caster.duration, bonus);
         }
@@ -1341,12 +1341,12 @@ DC_ADDRESS(0x03f158, 0xb0)
 MAC_ADDRESS(0x040e18, 0xe8)
 long type_AI_spellcaster::get_slayer_value(const army* our_army, type_enchant_data caster) const
 {
-    const army* enemy = our_army->getAITarget();
-    if (enemy != NULL && our_army->getAITargetTime() <= 1) {
-        if (enemy->is(creatureKing1)
-                || (enemy->is(creatureKing2)
+    const army* enemy = our_army->get_AI_target();
+    if (enemy != NULL && our_army->get_AI_target_time() <= 1) {
+        if (enemy->Is(creatureKing1)
+                || (enemy->Is(creatureKing2)
                     && caster.mastery >= eMasteryAdvanced)
-                || (enemy->is(creatureKing3)
+                || (enemy->Is(creatureKing3)
                     && caster.mastery >= eMasteryExpert)) {
             return get_attack_skill_value(our_army, enemy, caster.duration,
                                           akSpellTraits[eSpellSlayer]
@@ -1377,12 +1377,12 @@ long type_AI_spellcaster::get_disruptive_ray_value(const army* enemy, type_encha
     long count = combat->numArmies[our_group];
     long i;
     for (i = 0; i < count; i++)
-        if (stacks[i].getAITarget() == enemy)
+        if (stacks[i].get_AI_target() == enemy)
             break;
     if (i == count)
         return 0;
     long bonus = akSpellTraits[eSpellDisruptingRay].m_mastery_bonus[caster.mastery];
-    double total = static_cast<double>(enemy->getTotalCombatValue(estimate.lowest_attack,
+    double total = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
                                                                      estimate.lowest_defense));
     long value = static_cast<long>(
         total - total * sqrt(1.0 - static_cast<double>(bonus) * 0.05));
@@ -1401,9 +1401,9 @@ MAC_ADDRESS(0x041114, 0x114)
 long type_AI_spellcaster::get_weakness_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) != 0 && !estimate.kills_only) {
-        const army* target = enemy->getAITarget();
+        const army* target = enemy->get_AI_target();
         if (target != NULL
-                && enemy->getAITargetTime() <= 1) {
+                && enemy->get_AI_target_time() <= 1) {
             long capped = min(
                 static_cast<int>(akSpellTraits[eSpellWeakness]
                                      .m_mastery_bonus[caster.mastery]),
@@ -1424,7 +1424,7 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
     if (estimate.kills_only)
         return 0;
     long change = akSpellTraits[eSpellMisfortune].m_mastery_bonus[caster.mastery];
-    double effect = -AI_value_of_luck(enemy->getLuck(1), -change);
+    double effect = -AI_value_of_luck(enemy->GetLuck(1), -change);
     if (effect == 0.0)
         return 0;
     if (caster.check_resistance) {
@@ -1432,8 +1432,8 @@ long type_AI_spellcaster::get_misfortune_value(const army* enemy, type_enchant_d
         effect = effect * gpCombatManager->SpellCastWorkChance(eSpellMisfortune, our_group, enemy,
                                                                false, true, creatureCast);
     }
-    double scale = get_duration(caster.duration, enemy->is(creatureDone));
-    double total = static_cast<double>(enemy->getTotalCombatValue(estimate.lowest_attack,
+    double scale = get_duration(caster.duration, enemy->Is(creatureDone));
+    double total = static_cast<double>(enemy->get_total_combat_value(estimate.lowest_attack,
                                                                      estimate.lowest_defense));
     return static_cast<long>(total * scale * effect);
 }
@@ -1447,14 +1447,14 @@ long type_AI_spellcaster::get_blind_value(const army* enemy, type_enchant_data c
         return 0;
     if (win_likely)
         return 0;
-    long value = enemy->getTotalCombatValue(estimate.lowest_attack,
+    long value = enemy->get_total_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense);
     if (value >= estimate.awake_enemy_value) {
         long bonus = akSpellTraits[eSpellBlind].m_mastery_bonus[caster.mastery];
         value = static_cast<long>((0.5 - sqrt(static_cast<double>(bonus) / 400.0))
                                   * static_cast<double>(value));
     } else {
-        double scale = get_duration(caster.duration, enemy->is(creatureDone));
+        double scale = get_duration(caster.duration, enemy->Is(creatureDone));
         value = static_cast<long>(static_cast<double>(value) * scale);
     }
     if (caster.check_resistance) {
@@ -1472,7 +1472,7 @@ DC_ADDRESS(0x03f9d0, 0x52)
 MAC_ADDRESS(0x0415c0, 0x8c)
 long type_AI_spellcaster::get_move_order_change_value(const army* our_army) const
 {
-    const army* enemy = our_army->getAITarget();
+    const army* enemy = our_army->get_AI_target();
     if (enemy == NULL)
         return 0;
     long ourValue = estimate.get_exchange_effect(*our_army, *enemy, 0);
@@ -1508,44 +1508,44 @@ DC_ADDRESS(0x03fa24, 0x1fa)
 MAC_ADDRESS(0x04164c, 0x330)  // anchor-vtable
 long type_AI_spellcaster::get_muck_and_mire_value(const army* enemy, type_enchant_data caster) const
 {
-    if (enemy->getAITarget() == NULL)
+    if (enemy->get_AI_target() == NULL)
         return 0;
     if (win_likely)
         return 0;
-    long time = enemy->getAITargetTime();
+    long time = enemy->get_AI_target_time();
     if (time > estimate.rounds_left)
         return 0;
     long turns = caster.duration;
-    if (enemy->is(creatureDone))
+    if (enemy->Is(creatureDone))
         turns--;
     if (turns == 0)
         return 0;
     long value = 0;
-    long speed = enemy->getSpeed();
+    long speed = enemy->GetSpeed();
     long newSpeed = akSpellTraits[eSpellSlow].m_mastery_bonus[caster.mastery] * speed / 100;
     if (newSpeed < 1)
         newSpeed = 1;
     if (time == 1) {
         const army* ourArmy = &gpCombatManager->Armies[our_group][0];
         for (long j = 0; j < gpCombatManager->numArmies[our_group]; j++, ourArmy++) {
-            if (ourArmy->getAITarget() != enemy || ourArmy->cannotAttack())
+            if (ourArmy->get_AI_target() != enemy || ourArmy->cannot_attack())
                 continue;
-            if (ourArmy->getSpeed() > speed)
+            if (ourArmy->GetSpeed() > speed)
                 continue;
-            if (ourArmy->getSpeed() <= newSpeed)
+            if (ourArmy->GetSpeed() <= newSpeed)
                 continue;
             long effect = get_move_order_change_value(ourArmy);
             if (effect > value)
                 value = effect;
         }
     }
-    if (!enemy->canShoot(NULL)) {
-        long newTime = enemy->getAITargetTime(newSpeed);
+    if (!enemy->can_shoot(NULL)) {
+        long newTime = enemy->get_AI_target_time(newSpeed);
         newTime -= time;
         if (newTime > turns)
             newTime = turns;
         if (newTime > 0) {
-            long total = enemy->getTotalCombatValue(estimate.lowest_attack,
+            long total = enemy->get_total_combat_value(estimate.lowest_attack,
                                                        estimate.lowest_defense);
             newTime += time;
             if (newTime > estimate.rounds_left + 1)
@@ -1571,9 +1571,9 @@ long type_AI_spellcaster::get_poison_value(const army* enemy, type_enchant_data 
     if (win_likely)
         return 0;
     long damage = (enemy->sMonInfo.hitPoints - enemy->residualDamage) / 2;
-    return enemy->getLossCombatValue(estimate.lowest_attack,
+    return enemy->get_loss_combat_value(estimate.lowest_attack,
                                         estimate.lowest_defense,
-                                        enemy->canShoot(NULL), damage,
+                                        enemy->can_shoot(NULL), damage,
                                         estimate.kills_only);
 }
 
@@ -1582,25 +1582,25 @@ DC_ADDRESS(0x03fc80, 0x138)
 MAC_ADDRESS(0x041a08, 0x16c)
 long type_AI_spellcaster::get_speed_value(const army* our_army, long increase, long duration) const
 {
-    if (our_army->getAITarget() == NULL)
+    if (our_army->get_AI_target() == NULL)
         return 0;
     if (win_likely)
         return 0;
     long turns = duration;
-    if (our_army->is(creatureDone))
+    if (our_army->Is(creatureDone))
         turns = duration - 1;
     if (turns == 0)
         return 0;
     long value = 0;
-    long oldSpeed = our_army->getSpeed();
+    long oldSpeed = our_army->GetSpeed();
     long newSpeed = our_army->origSpeed + increase;
-    long oldTime = our_army->getAITargetTime();
-    long newTime = our_army->getAITargetTime(newSpeed);
+    long oldTime = our_army->get_AI_target_time();
+    long newTime = our_army->get_AI_target_time(newSpeed);
     if (newTime > estimate.rounds_left)
         return 0;
     if (newTime == 1) {
-        const army* target = our_army->getAITarget();
-        if (target->getSpeed() >= oldSpeed && target->getSpeed() < newSpeed) {
+        const army* target = our_army->get_AI_target();
+        if (target->GetSpeed() >= oldSpeed && target->GetSpeed() < newSpeed) {
             value = get_move_order_change_value(our_army);
             if (value < 0)
                 value = 0;
@@ -1609,7 +1609,7 @@ long type_AI_spellcaster::get_speed_value(const army* our_army, long increase, l
     if (newTime < oldTime) {
         if (oldTime > estimate.rounds_left + 1)
             oldTime = estimate.rounds_left + 1;
-        long total = our_army->getTotalCombatValue(estimate.lowest_attack,
+        long total = our_army->get_total_combat_value(estimate.lowest_attack,
                                                       estimate.lowest_defense);
         value += (estimate.rounds_left - newTime + 1) * total / estimate.rounds_left
                  - (estimate.rounds_left - oldTime + 1) * total / estimate.rounds_left;
@@ -1627,7 +1627,7 @@ long type_AI_spellcaster::get_haste_value(const army* our_army, type_enchant_dat
 }
 
 // DC's ranged byte record is a lowered bool; canShoot's bool result goes
-// straight to getLossCombatValue's bool parameter.
+// straight to get_loss_combat_value's bool parameter.
 VA(0x004396e0, 0x2BC)
 DC_ADDRESS(0x03fde4, 0x27c)
 MAC_ADDRESS(0x041bd8, 0x2d8)
@@ -1638,12 +1638,12 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
         return 0;
     if (win_likely)
         return 0;
-    if (our_army->is(creatureClone))
+    if (our_army->Is(creatureClone))
         return 0;
     long power = gpCombatManager->iSideSpellPower[enemy_group];
     long value = 0;
-    bool ranged = our_army->canShoot(NULL);
-    long ourHits = our_army->getTotalHitPoints(false);
+    bool ranged = our_army->can_shoot(NULL);
+    long ourHits = our_army->get_total_hit_points(false);
     armyGroup* group = gpCombatManager->ArmyGroups[enemy_group];
     TSkillMastery mastery;  // DC records enemy_mastery at procedure scope.
     for (long i = 0; i < kNumSpells; i++) {
@@ -1678,14 +1678,14 @@ long type_AI_spellcaster::get_protection_value(const army* our_army,
         long blocked = static_cast<long>(
             gpCombatManager->SpellCastWorkChance(i, enemy_group, our_army, false, true, 0)
             * (damage - reduction));
-        long loss = our_army->getLossCombatValue(estimate.lowest_attack,
+        long loss = our_army->get_loss_combat_value(estimate.lowest_attack,
                                                     estimate.lowest_defense,
                                                     ranged, blocked, false);
         if (loss > value)
             value = loss;
     }
     return static_cast<long>(static_cast<double>(value)
-        * get_duration(duration, our_army->is(creatureDone)));
+        * get_duration(duration, our_army->Is(creatureDone)));
 }
 
 VA(0x004399a0, 0x29)
@@ -1753,7 +1753,7 @@ long type_AI_spellcaster::get_cancel_value(army* currentArmy, unsigned char badS
     long value = 0;
     for (long spell = eSpellFirstCombatSpell;
          spell < kNumSpellsAndCreatureEffects; spell++) {
-        long duration = currentArmy->getSpellTime(spell);
+        long duration = currentArmy->get_spell_time(spell);
         if (duration == 0)
             continue;
         if (badSpellsOnly) {
@@ -1767,11 +1767,11 @@ long type_AI_spellcaster::get_cancel_value(army* currentArmy, unsigned char badS
         if (valueOf == NULL)
             continue;
         type_enchant_data caster(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                                 currentArmy->getSpellLevel(spell),
+                                 currentArmy->get_spell_level(spell),
                                  duration, duration);
         caster.check_resistance = 0;
-        currentArmy->cancelIndividualSpell(spell);
-        long ours = currentArmy->getOwningSide() == our_group;
+        currentArmy->CancelIndividualSpell(spell);
+        long ours = currentArmy->get_owning_side() == our_group;
         long bad = akSpellTraits[spell].m_karma < 0;
         if (bad == ours)
             value += (enemy_caster->*valueOf)(currentArmy, caster);
@@ -1803,15 +1803,15 @@ long type_AI_spellcaster::get_cure_value(const army* our_army, type_enchant_data
     int healed = min(mastery + akSpellTraits[eSpellCure].m_power_factor * caster.power,
                        damage);
     if (win_likely) {
-        if (our_army->residualDamage + our_army->getAIExpectedDamage()
+        if (our_army->residualDamage + our_army->get_AI_expected_damage()
                 < our_army->sMonInfo.hitPoints)
             healed = 0;
     }
     if (healed > 0)
         value = static_cast<long>(
-            our_army->getUnitCombatValue(estimate.lowest_attack,
+            our_army->get_unit_combat_value(estimate.lowest_attack,
                                             estimate.lowest_defense,
-                                            our_army->canShoot(NULL), NULL)
+                                            our_army->can_shoot(NULL), NULL)
             * healed / our_army->sMonInfo.hitPoints + value);
     return value;
 }
@@ -1872,17 +1872,17 @@ long type_AI_spellcaster::get_counterstroke_value(const army* our_army, type_enc
     const army* target = melee_enemies[our_army->index].enemy;
     if (target == NULL)
         return 0;
-    long ourHits = our_army->getTotalHitPoints(false);
-    ourHits -= target->getAverageDamage(*our_army, false, target->numTroops, true, 0);
+    long ourHits = our_army->get_total_hit_points(false);
+    ourHits -= target->get_average_damage(*our_army, false, target->numTroops, true, 0);
     if (ourHits <= 0)
         return 0;
-    long enemyHits = target->getTotalHitPoints(false);
-    long totalDamage = our_army->getAverageDamage(*target, false, our_army->numTroops, true, 0);
+    long enemyHits = target->get_total_hit_points(false);
+    long totalDamage = our_army->get_average_damage(*target, false, our_army->numTroops, true, 0);
     long newDamage = AI_get_attack_damage(*our_army, ourHits, *target, false, 0);
     if (newDamage > enemyHits)
         newDamage = enemyHits;
     totalDamage += newDamage * mult;
-    if (our_army->is(creatureTwoAttacks) && !our_army->is(creatureShootingArmy))
+    if (our_army->Is(creatureTwoAttacks) && !our_army->Is(creatureShootingArmy))
         totalDamage += newDamage;
     long combined = newDamage * extra + totalDamage;
     double increase = static_cast<double>(combined) / static_cast<double>(totalDamage);
@@ -1905,13 +1905,13 @@ long type_AI_spellcaster::get_fire_shield_value(const army* our_army, type_encha
     if (amount <= 0)
         return 0;
     const army* target = melee_enemies[our_army->index].enemy;
-    if (!target || target->is(creatureImmuneToFireSpells))
+    if (!target || target->Is(creatureImmuneToFireSpells))
         return 0;
-    long reflected = target->getAverageDamage(*our_army, false,
+    long reflected = target->get_average_damage(*our_army, false,
         target->numTroops, true, 0);
     reflected = reflected * amount / 100;
-    reflected = min(reflected, our_army->getTotalHitPoints(false));
-    long oldDamage = our_army->getAverageDamage(*target, false,
+    reflected = min(reflected, our_army->get_total_hit_points(false));
+    long oldDamage = our_army->get_average_damage(*target, false,
         our_army->numTroops, true, 0);
     long combined = count * reflected + oldDamage;
     double increase = static_cast<double>(combined)
@@ -1924,20 +1924,20 @@ DC_ADDRESS(0x040928, 0xde)
 MAC_ADDRESS(0x043b74, 0xf0)
 long type_AI_spellcaster::get_traitor_value(const army* enemy, const army* target) const
 {
-    bool ranged = enemy->canShoot(NULL);
-    if (target->getOwningSide() == our_group)
+    bool ranged = enemy->can_shoot(NULL);
+    if (target->get_owning_side() == our_group)
         return 0;
-    long enemyHits = enemy->getTotalHitPoints(false);
+    long enemyHits = enemy->get_total_hit_points(false);
     long enemyDamage = enemyHits;
-    long targetHits = target->getTotalHitPoints(false);
+    long targetHits = target->get_total_hit_points(false);
     long targetDamage = targetHits;
     estimate.simulate_attack(*enemy, enemyHits, *target, targetHits, ranged, 0);
     enemyDamage -= enemyHits;
     targetDamage -= targetHits;
-    long value = enemy->getLossCombatValue(estimate.lowest_attack, estimate.lowest_defense,
+    long value = enemy->get_loss_combat_value(estimate.lowest_attack, estimate.lowest_defense,
                                               ranged, enemyDamage,
                                               estimate.kills_only);
-    return value + target->getLossCombatValue(estimate.lowest_attack, estimate.lowest_defense,
+    return value + target->get_loss_combat_value(estimate.lowest_attack, estimate.lowest_defense,
                                                  ranged, targetDamage,
                                                  estimate.kills_only);
 }
@@ -1950,7 +1950,7 @@ long type_AI_spellcaster::get_berserk_value(const army* enemy, type_enchant_data
     std::vector<army*> targets;
     if (win_likely)
         return 0;
-    enemy->getBerserkTargets(targets);
+    enemy->get_berserk_targets(targets);
     if (targets.size() == 0)
         return 0;
     long total = 0;
@@ -1966,13 +1966,13 @@ DC_ADDRESS(0x040ac0, 0xf6)
 MAC_ADDRESS(0x043d40, 0x228)
 long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_data caster) const
 {
-    if (win_likely || enemy->cannotAttack())
+    if (win_likely || enemy->cannot_attack())
         return 0;
     long total = 0;
     const army* enemyRow = gpCombatManager->Armies[enemy_group];
     long turns = min(g_hypnotizeTurns[caster.mastery],
                        estimate.rounds_left);
-    if (enemy->is(creatureDone))
+    if (enemy->Is(creatureDone))
         turns--;
     if (turns == 0)
         return 0;
@@ -1981,7 +1981,7 @@ long type_AI_spellcaster::get_hypnotize_value(const army* enemy, type_enchant_da
     for (; count-- > 0; enemyRow++) {
         if (enemyRow == enemy)
             continue;
-        if (enemyRow->is(creatureImmobilized))
+        if (enemyRow->Is(creatureImmobilized))
             continue;
         if (!gpCombatManager->cell[enemyRow->gridIndex].bValidMove)
             continue;
@@ -1999,16 +1999,16 @@ void type_AI_spellcaster::consider_single_enchantment(type_spell_choice& choice,
     const army* best = NULL;
     for (long i = 0; i < gpCombatManager->numArmies[group]; i++) {
         const army* target = &gpCombatManager->Armies[group][i];
-        if (target->cannotAttack())
+        if (target->cannot_attack())
             continue;
         long creatureCast = is_creature_spell != 0;
         if (!gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, true,
                                              creatureCast))
             continue;
-        if (target->getSpellTime(choice.spell))
+        if (target->get_spell_time(choice.spell))
             continue;
         long value = (this->*valueFunc)(target, choice);
-        if (target->getSpellTime(eSpellMagicMirror)
+        if (target->get_spell_time(eSpellMagicMirror)
                 && group != our_group && value > 0
                 && choice.spell != eSpellDispel)
             value = (50 - target->getMagicMirrorChance()) * value * 2 / 100;
@@ -2051,9 +2051,9 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
     long value = 0;
     for (long i = 0; i < gpCombatManager->numArmies[group]; i++) {
         const army* target = &gpCombatManager->Armies[group][i];
-        if (target->cannotAttack())
+        if (target->cannot_attack())
             continue;
-        if (target->getSpellTime(choice.spell))
+        if (target->get_spell_time(choice.spell))
             continue;
         long creatureCast = is_creature_spell != 0;
         if (gpCombatManager->ValidSpellTargetArmy(choice.spell, our_group, target, true,
@@ -2086,22 +2086,22 @@ void type_AI_spellcaster::consider_enchantment(type_spell_choice& choice, long g
 // in one short-circuit expression.
 VA(0x0043aa60, 0x235)
 DC_ADDRESS(0x040ec0, 0x15c)
-MAC_ADDRESS(0x044410, 0x218)  // anchor-callee // MAC_ABSTRACTION_FROM(tokens1:d3c7e499796f,32.4627): isIncapacitated now reads durations through getSpellTime; native Mac 0x44568 expands spell slots 62/70/74.
+MAC_ADDRESS(0x044410, 0x218)  // anchor-callee // MAC_ABSTRACTION_FROM(tokens1:d3c7e499796f,32.4627): IsIncapacitated now reads durations through get_spell_time; native Mac 0x44568 expands spell slots 62/70/74.
 void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
 {
     unsigned char moved = 0;
     const army* ourArmy = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++ourArmy) {
-        if (ourArmy->is(creatureImmobilized))
+        if (ourArmy->Is(creatureImmobilized))
             continue;
-        if (ourArmy->is(creatureDone))
+        if (ourArmy->Is(creatureDone))
             continue;
         long creatureCast = is_creature_spell != 0;
         if (!gpCombatManager->ValidSpellTargetArmy(eSpellTeleport, our_group, ourArmy, true,
                                              creatureCast))
             continue;
-        if (ourArmy->canShoot(NULL))
+        if (ourArmy->can_shoot(NULL))
             continue;
         moved = 1;
         long before = gpCombatManager->choose_melee_action(ourArmy, false, false, our_group);
@@ -2118,7 +2118,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
         choice.second_target_hex = gpCombatManager->giNextActionExtra;
         choice.cast_now =
             ourArmy == gpCombatManager->get_current_army()
-            || ourArmy->isIncapacitated()
+            || ourArmy->IsIncapacitated()
             || is_last_action();
     }
     if (moved) {
@@ -2143,7 +2143,7 @@ void type_AI_spellcaster::consider_teleport(type_spell_choice& choice) const
 // value.
 
 // The trailing choice.cast_now is consider_teleport's test once more,
-// here with win_likely standing in for its isIncapacitated call.
+// here with win_likely standing in for its IsIncapacitated call.
 
 // DC lines 2674-2675 call get_current_army and is_last_action in one
 // short-circuit expression. The existing healable count is clamped through
@@ -2164,9 +2164,9 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
         if (gpCombatManager->find_resurrection_target(
                 choice.spell, our_group, hex, false)
                 != ourArmy) {
-            if (!ourArmy->is(creatureDoubleWide))
+            if (!ourArmy->Is(creatureDoubleWide))
                 continue;
-            hex = ourArmy->getSecondGridIndex();
+            hex = ourArmy->get_second_grid_index();
             if (gpCombatManager->find_resurrection_target(
                     choice.spell, our_group, hex, false)
                     != ourArmy)
@@ -2189,9 +2189,9 @@ void type_AI_spellcaster::consider_resurrect(type_spell_choice& choice) const
                 && choice.mastery < eMasteryAdvanced && win_likely)
             continue;
         long value = static_cast<long>(
-            ourArmy->getUnitCombatValue(estimate.lowest_attack,
+            ourArmy->get_unit_combat_value(estimate.lowest_attack,
                                             estimate.lowest_defense,
-                                            ourArmy->canShoot(NULL), NULL)
+                                            ourArmy->can_shoot(NULL), NULL)
             * healable);
         if (estimate.awake_friendly_value > estimate.awake_enemy_value && estimate.rounds_left <= 1)
             value += value;
@@ -2227,7 +2227,7 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
     const army* victim = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++victim) {
-        if (victim->is(creatureImmobilized))
+        if (victim->Is(creatureImmobilized))
             continue;
         if (victim == healed_army)
             continue;
@@ -2248,10 +2248,10 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice, const ar
         if (healed < 1)
             continue;
         long value = static_cast<long>(
-            healed_army->getUnitCombatValue(estimate.lowest_attack,
+            healed_army->get_unit_combat_value(estimate.lowest_attack,
                                                estimate.lowest_defense,
-                                               victim->canShoot(NULL), NULL) * healed);
-        value -= victim->getTotalCombatValue(estimate.lowest_attack,
+                                               victim->can_shoot(NULL), NULL) * healed);
+        value -= victim->get_total_combat_value(estimate.lowest_attack,
                                                 estimate.lowest_defense);
         if (value <= 0)
             continue;
@@ -2287,9 +2287,9 @@ void type_AI_spellcaster::consider_sacrifice(type_spell_choice& choice) const
             choice.spell, our_group, candidateTargetHex, false);
 
         if (target != candidateHealedArmy) {
-            if (!candidateHealedArmy->is(creatureDoubleWide))
+            if (!candidateHealedArmy->Is(creatureDoubleWide))
                 continue;
-            candidateTargetHex = candidateHealedArmy->getSecondGridIndex();
+            candidateTargetHex = candidateHealedArmy->get_second_grid_index();
             target = gpCombatManager->find_resurrection_target(
                 choice.spell, our_group, candidateTargetHex, false);
             if (target != candidateHealedArmy)
@@ -2305,15 +2305,15 @@ MAC_ADDRESS(0x044cb0, 0xe4)
 long type_AI_spellcaster::get_clone_value(const army* our_army, type_enchant_data caster) const
 {
     if (!win_likely) {
-        if (!our_army->is(creatureDone)) {
-            const army* target = our_army->getAITarget();
+        if (!our_army->Is(creatureDone)) {
+            const army* target = our_army->get_AI_target();
             if (target != NULL
-                    && our_army->getAITargetTime() <= 1) {
-                long damage = our_army->getAverageDamage(*target, our_army->canShoot(NULL),
+                    && our_army->get_AI_target_time() <= 1) {
+                long damage = our_army->get_average_damage(*target, our_army->can_shoot(NULL),
                                                            our_army->numTroops, true, 0);
-                return target->getLossCombatValue(estimate.lowest_attack,
+                return target->get_loss_combat_value(estimate.lowest_attack,
                                                      estimate.lowest_defense,
-                                                     target->canShoot(NULL), damage,
+                                                     target->can_shoot(NULL), damage,
                                                      estimate.kills_only);
             }
         }
@@ -2327,15 +2327,15 @@ MAC_ADDRESS(0x044d94, 0x1f8)
 long type_AI_spellcaster::get_curse_value(const army* enemy, type_enchant_data caster) const
 {
     if ((enemy_can_attack & (1 << enemy->index)) != 0 && !estimate.kills_only && !win_likely) {
-        long value = enemy->getTotalCombatValue(estimate.lowest_attack,
+        long value = enemy->get_total_combat_value(estimate.lowest_attack,
                                                    estimate.lowest_defense);
-        double oldAverage = enemy->getAverageDamage();
+        double oldAverage = enemy->get_average_damage();
         double newAverage = enemy->sMonInfo.damageLowBound - akSpellTraits[eSpellCurse].m_mastery_bonus[caster.mastery];
         if (newAverage < 1.0)
             newAverage = 1.0;
         double decrease = newAverage / oldAverage;
         value = static_cast<long>(value - sqrt(decrease) * value);
-        double scale = get_duration(caster.duration, enemy->is(creatureDone));
+        double scale = get_duration(caster.duration, enemy->Is(creatureDone));
         value = static_cast<long>(value * scale);
         if (caster.check_resistance) {
             long creatureCast = is_creature_spell != 0;
@@ -2353,15 +2353,15 @@ DC_ADDRESS(0x041890, 0x1e2)
 MAC_ADDRESS(0x044f8c, 0x1e0)
 long type_AI_spellcaster::get_forgetfulness_value(const army* enemy, type_enchant_data caster) const
 {
-    if (enemy->canShoot(NULL)) {
-        if (!enemy->is(creatureClone) && !estimate.kills_only && !win_likely) {
-            double damage = enemy->getUnitCombatValue(estimate.lowest_attack,
+    if (enemy->can_shoot(NULL)) {
+        if (!enemy->Is(creatureClone) && !estimate.kills_only && !win_likely) {
+            double damage = enemy->get_unit_combat_value(estimate.lowest_attack,
                                                          estimate.lowest_defense, true, NULL);
-            damage -= enemy->getUnitCombatValue(estimate.lowest_attack,
+            damage -= enemy->get_unit_combat_value(estimate.lowest_attack,
                                                    estimate.lowest_defense, false, NULL);
-            double hits = enemy->getTotalHitPoints(false);
+            double hits = enemy->get_total_hit_points(false);
             long value = static_cast<long>(hits * damage / enemy->sMonInfo.hitPoints);
-            double scale = get_duration(caster.duration, enemy->is(creatureDone));
+            double scale = get_duration(caster.duration, enemy->Is(creatureDone));
             value = static_cast<long>(value * scale);
             if (caster.check_resistance) {
                 long creatureCast = is_creature_spell != 0;
@@ -2485,7 +2485,7 @@ type_AI_spellcaster::TEnchantValue type_AI_spellcaster::get_enchantment_function
 // minimum is for.
 VA(0x0043b8f0, 0x224)
 DC_ADDRESS(0x041c30, 0x22c)
-MAC_ADDRESS(0x045674, 0x330) // MAC_ABSTRACTION_FROM(tokens1:ef626e7189f7,20.2206): isIncapacitated now reads durations through getSpellTime; native Mac 0x45858 expands spell slots 62/70/74.
+MAC_ADDRESS(0x045674, 0x330) // MAC_ABSTRACTION_FROM(tokens1:ef626e7189f7,20.2206): IsIncapacitated now reads durations through get_spell_time; native Mac 0x45858 expands spell slots 62/70/74.
 void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
 {
     if (our_group == 1)
@@ -2507,7 +2507,7 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
     const army* enemy = gpCombatManager->Armies[enemy_group];
     long count = gpCombatManager->numArmies[enemy_group];
     for (; count-- > 0; ++enemy) {
-        if (enemy->is(creatureImmobilized))
+        if (enemy->Is(creatureImmobilized))
             continue;
         if (enemy->armyType == eCreatureArrowTower)
             continue;
@@ -2522,22 +2522,22 @@ void type_AI_spellcaster::consider_earthquake(type_spell_choice& choice) const
     long remaining = gpCombatManager->numArmies[our_group];
     for (; remaining-- > 0; ++ourArmy) {
         // Immobilization is tested before the three spell influences; the
-        // broader cannotAttack helper covers the remaining cases.
-        if (ourArmy->is(creatureImmobilized) || ourArmy->cannotAttack())
+        // broader cannot_attack helper covers the remaining cases.
+        if (ourArmy->Is(creatureImmobilized) || ourArmy->cannot_attack())
             continue;
-        const army* target = ourArmy->getAITarget();
+        const army* target = ourArmy->get_AI_target();
         if (target == NULL) {
             if (lowest > 0)
-                value += ourArmy->getTotalCombatValue(estimate.lowest_attack,
+                value += ourArmy->get_total_combat_value(estimate.lowest_attack,
                                                           estimate.lowest_defense);
             continue;
         }
-        if (!ourArmy->canShoot(NULL))
+        if (!ourArmy->can_shoot(NULL))
             continue;
         if (!gpCombatManager->ShotIsThroughWall(ourArmy, ourArmy->gridIndex,
                                                 target->gridIndex))
             continue;
-        value += ourArmy->getTotalCombatValue(estimate.lowest_attack,
+        value += ourArmy->get_total_combat_value(estimate.lowest_attack,
                                                   estimate.lowest_defense)
                  * damage / (total * 3);
     }
@@ -2634,19 +2634,19 @@ void type_AI_spellcaster::consider_spell(type_spell_choice& choice) const
 // pointer.
 VA(0x0043bf20, 0x119)
 DC_ADDRESS(0x0420ac, 0xc4)
-MAC_ADDRESS(0x045c80, 0x190)  // anchor-global // MAC_ABSTRACTION_FROM(tokens1:153aae567bb6,36.0000): isIncapacitated now reads durations through getSpellTime; native Mac 0x45cc4 expands spell slots 62/70/74.
+MAC_ADDRESS(0x045c80, 0x190)  // anchor-global // MAC_ABSTRACTION_FROM(tokens1:153aae567bb6,36.0000): IsIncapacitated now reads durations through get_spell_time; native Mac 0x45cc4 expands spell slots 62/70/74.
 void type_AI_spellcaster::set_melee_enemies()
 {
     const army* ourArmy = &gpCombatManager->Armies[our_group][0];
     memset(melee_enemies, 0, sizeof(melee_enemies));
     for (long i = 0; i < gpCombatManager->numArmies[our_group]; i++) {
-        if (ourArmy->cannotAttack() || ourArmy->getSpellTime(eSpellHypnotize))
+        if (ourArmy->cannot_attack() || ourArmy->get_spell_time(eSpellHypnotize))
             continue;
-        const army* target = ourArmy->getAITarget();
-        if (!target || ourArmy->canShoot(NULL) || ourArmy->getAITargetTime() > 1)
+        const army* target = ourArmy->get_AI_target();
+        if (!target || ourArmy->can_shoot(NULL) || ourArmy->get_AI_target_time() > 1)
             continue;
         melee_enemies[i].enemy = target;
-        long damage = target->getAverageDamage(*ourArmy, false, target->numTroops, false, 0);
+        long damage = target->get_average_damage(*ourArmy, false, target->numTroops, false, 0);
         melee_enemies[i].damage = damage;
         melee_enemies[i].total_damage = damage;
         melee_enemies[i].count = 1;
@@ -2672,7 +2672,7 @@ MAC_ADDRESS(0x045e94, 0xa0)
 void type_AI_spellcaster::add_enemy(type_AI_enemy_data& sum, const army* our_army,
                                  const army* enemy, bool ranged)
 {
-    long damage = enemy->getAverageDamage(*our_army, ranged, enemy->numTroops, false, 0);
+    long damage = enemy->get_average_damage(*our_army, ranged, enemy->numTroops, false, 0);
     sum.count++;
     sum.total_damage += damage;
     if (damage > sum.damage) {
@@ -2704,27 +2704,27 @@ void type_AI_spellcaster::find_enemy_attacks()
     set_melee_enemies();
     const army* ourArmy = &gpCombatManager->Armies[our_group][0];
     for (long i = 0; i < gpCombatManager->numArmies[our_group]; i++, ourArmy++) {
-        if (ourArmy->is(creatureImmobilized))
+        if (ourArmy->Is(creatureImmobilized))
             continue;
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
         army* enemy = &gpCombatManager->Armies[enemy_group][0];
         const army* meleeEnemy = melee_enemies[i].enemy;
         for (long j = 0; j < gpCombatManager->numArmies[enemy_group]; j++, enemy++) {
-            if (enemy->cannotAttack())
+            if (enemy->cannot_attack())
                 continue;
-            if (enemy->getSpellTime(eSpellHypnotize))
+            if (enemy->get_spell_time(eSpellHypnotize))
                 continue;
             if (enemy->armyType == eCreatureArrowTower)
                 continue;
-            if (enemy->getTotalHitPoints(true) == 0)
+            if (enemy->get_total_hit_points(true) == 0)
                 continue;
-            if (enemy->canShoot(NULL)) {
+            if (enemy->can_shoot(NULL)) {
                 add_enemy(ranged_enemies[i], ourArmy, enemy, true);
             } else {
                 if (enemy == meleeEnemy)
                     continue;
-                if ((enemy->getAIPossibleTargets() & (1 << i)) == 0)
+                if ((enemy->get_AI_possible_targets() & (1 << i)) == 0)
                     continue;
                 can_be_attacked |= 1 << j;
                 add_enemy(melee_enemies[i], ourArmy, enemy, false);
@@ -2740,7 +2740,7 @@ DC_ADDRESS(0x0423f4, 0xd0)
 MAC_ADDRESS(0x046178, 0xd8)
 long type_AI_spellcaster::get_ogre_mage_value(const army* target) const
 {
-    if (target->getSpellTime(eSpellBloodLust))
+    if (target->get_spell_time(eSpellBloodLust))
         return 0;
     TSkillMastery mastery = eMasteryAdvanced;
     if (spellIsExpertOnMagicTerrain(eSpellBloodLust,
@@ -2761,7 +2761,7 @@ long type_AI_spellcaster::get_caliph_value(const army* target) const
     long total = 0;
     long count = 0;
     for (long spell = eSpellFirstCombatSpell; spell < kNumSpells; spell++) {
-        if (!isValidCaliphSpell(spell, target))
+        if (!is_valid_caliph_spell(spell, target))
             continue;
         TSkillMastery mastery = eMasteryAdvanced;
         if (spellIsExpertOnMagicTerrain(spell,
@@ -2811,7 +2811,7 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
     case eSpellChainLightning:
         if (target) {
             long creatureCast = is_creature_spell != 0;
-            if (!target->is(creatureImmobilized)
+            if (!target->Is(creatureImmobilized)
                     && gpCombatManager->ValidSpellTargetArmy(
                         eSpellChainLightning, our_group, target, true,
                         creatureCast)) {
@@ -2844,11 +2844,11 @@ void type_AI_spellcaster::check_simulation()
     const army* enemy = gpCombatManager->Armies[enemy_group];
     long count = gpCombatManager->numArmies[enemy_group];
     for (; count-- > 0; ++enemy) {
-        if (enemy->is(creatureImmobilized))
+        if (enemy->Is(creatureImmobilized))
             continue;
-        if (enemy->getTotalHitPoints(true) <= 0)
+        if (enemy->get_total_hit_points(true) <= 0)
             continue;
-        if (enemy->is(creatureSiegeWeapon))
+        if (enemy->Is(creatureSiegeWeapon))
             continue;
         win_likely = 0;
         return;
@@ -2868,11 +2868,11 @@ unsigned char type_AI_spellcaster::spells_not_required() const
     const army* ourArmy = gpCombatManager->Armies[our_group];
     long count = gpCombatManager->numArmies[our_group];
     for (; count-- > 0; ++ourArmy) {
-        if (ourArmy->is(creatureImmobilized))
+        if (ourArmy->Is(creatureImmobilized))
             continue;
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
-        if (ourArmy->getAIExpectedDamage() + ourArmy->residualDamage
+        if (ourArmy->get_AI_expected_damage() + ourArmy->residualDamage
                 >= ourArmy->sMonInfo.hitPoints)
             return 0;
     }

@@ -611,7 +611,7 @@ void type_AI_combat_data::get_mass_damage_value(
 }
 
 // E:\gamedcs\ai_combat.cpp:747
-// Original cast_mass_damage_spell: one ordinary helper, two castSpell calls.
+// Original cast_mass_damage_spell: one ordinary helper, two cast_spell calls.
 // Line 758 assigns take_damage's return to the running value, which then
 // subtracts that capped value. Separate subscripts across get_spell_damage.
 // Original bug: `value` is never reset per creature, so each stack takes
@@ -739,7 +739,7 @@ void type_AI_combat_data::cast_enchantment(type_spell_choice& choice, type_AI_co
 // The const receiver and reference choice are positive CodeView facts.
 // DC912 dispatches 38/39 to resurrection and 60/66..69 to no-op exits;
 // 924 scans downward, 926 gets the value, 927 compares strictly, and
-// 929/930 store value before target. Inlined in castSpell.
+// 929/930 store value before target. Inlined in cast_spell.
 DC_ADDRESS(0x02afb8, 0x7e)
 MAC_ADDRESS(0x027a6c, 0xb8)
 void type_AI_combat_data::get_summoning_value(type_spell_choice& choice) const

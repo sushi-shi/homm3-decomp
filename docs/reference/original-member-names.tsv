@@ -79,7 +79,7 @@ army	m_expectedMoveOrder	expected_move_order	normalized	renamed	DC CodeView memb
 army	m_facing	facing	normalized	renamed	DC CodeView member list of army	include/army.h:297	70	10	
 army	m_fireShieldStrength	fire_shield_strength	normalized	renamed	DC CodeView member list of army	include/army.h:649	2	1	
 army	m_forgetfulnessLevel	forgetfulness_level	normalized	renamed	DC CodeView member list of army	include/army.h:686	2	1	
-army	m_gridIndex	gridIndex	normalized	renamed	DC CodeView member list of army	include/army.h:287	193	10	local/param gridIndex in army::init; references other gridIndex in army::init
+army	m_gridIndex	gridIndex	normalized	renamed	DC CodeView member list of army	include/army.h:287	193	10	local/param gridIndex in army::Init; references other gridIndex in army::Init
 army	m_hitByCreature	hitByCreature	normalized	renamed	DC CodeView member list of army	include/army.h:400	6	2	
 army	m_imageHeight	image_height	normalized	renamed	DC CodeView member list of army	include/army.h:505	5	1	
 army	m_isAreaEffectTarget	is_area_effect_target	normalized	renamed	DC CodeView member list of army	include/army.h:969	6	2	

@@ -69,7 +69,7 @@ inline void Dispose(resource* kill) { kill->dispose(); }
 // Original: ResourceManager::Dispose(sample*), DC resourcemanager.cpp:2196.
 // DC releases a ds_engine cache entry; Complete's sample owns its sound
 // data and inherits reference-counted resource disposal. Inlined in
-// castSpell (spells.cpp), the null guard and virtual call. Header
+// cast_spell (spells.cpp), the null guard and virtual call. Header
 // visibility and inline linkage are inferred for Complete, not a DC-proven
 // explicit qualifier (all three DC overload flags are zero).
 DC_ADDRESS(0x1225c0, 0x1c)

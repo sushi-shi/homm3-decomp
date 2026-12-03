@@ -23,7 +23,7 @@ doesn't model this channel.
   call-site conversion.
 - **It's usually neutral.** The 2026-10-07 DC-bool interface sweep changed the
   decorated names of about 340 functions with no Windows MAX movement apart
-  from real type effects. Earlier, retyping `army::is` was byte-neutral
+  from real type effects. Earlier, retyping `army::Is` was byte-neutral
   tree-wide.
 
 - **Original spellings alone don't reproduce retail.** On 2026-10-08, every

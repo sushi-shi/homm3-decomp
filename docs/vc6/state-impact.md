@@ -113,7 +113,7 @@ A function's relevant handles are those of data symbols that appear as
 **immediate operands** in its code. The pseudo table hashes only those
 operands; memory displacements are not hashed. This object-level rule
 selected exactly the 22 symbols that the C2 trace logged for
-`initialize_game_data` and the 3 for `doAttack`. For example:
+`initialize_game_data` and the 3 for `do_attack`. For example:
 
 Where each of the 18 functions' address constants are created:
 
@@ -123,7 +123,7 @@ Where each of the 18 functions' address constants are created:
 | `combatManager::GetCommand` | `wallTargets` (`cmbtmgr.h`) |
 | `CEnterNameEdit::onEnter`/`onKeyPress`/`onKillFocus` | `gConfig` (`prefs.h`, the first include); `basic_string::_Nullstr`'s local static (instantiated at the end of the TU) |
 | `AI_enter_town`, `town::initialize_spells` | `bitNumber` (and `gSpellLimits`) (`town.h`) |
-| `doAttack`, `monsters_sell_out`, `recruitUnit::Update` | `gText` (`kb.h`) plus string literals |
+| `do_attack`, `monsters_sell_out`, `recruitUnit::Update` | `gText` (`kb.h`) plus string literals |
 | `transmitSaveGame`, `oldmain`, `loadTemplates`, `writeMapHeader`, `create_artifact_widgets` | mostly string literals (created at first use, often in the function itself) |
 | `DoCombat` | five globals from `remote.h`, `events.h`, `cmbtmgr.h`, `advmgr.h` |
 | `giveArtifact`, `TRmgQuestCreatureDef::generate` | template statics, vtables, exception-info symbols (end of TU / unit) |

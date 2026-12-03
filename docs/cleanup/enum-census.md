@@ -417,7 +417,7 @@ Job 2 of round 18 (native respellings; each one commit):
 Left: Dreamcast `INVALID_HEX_INDEX`, `NUM_SIDES`, `MAX_COMBAT_ARMIES`,
 `MAX_WALL_LEVELS`, `LOWER_WALL_RIGHT_GRIDINDEX`,
 `BASE_COMBAT_ANIMATION_PERIOD` (generic literal sites, unmatched);
-`army::doAttack`'s `DP_ATTACKING` (CUR below MAX); game.h `GuardFlags[8]`
+`army::do_attack`'s `DP_ATTACKING` (CUR below MAX); game.h `GuardFlags[8]`
 is per `EKeyColor` (`KEY_COLOR_COUNT`) but game.h does not include
 keycolor.h; per-player `[8]` arrays in headers shared with h3maped
 (advmgr.h `flagIcons`) wait for one `kNumPlayers` owner.

@@ -15,7 +15,7 @@ Workers tested each downloaded PR delta in their own SSD cleanup context, not co
 | [#197](https://github.com/sushi-shi/homm3-decomp/pull/197) | 141 → 141 (four units) | 135 → 135 | 80 → 80 | 0 / 0 | Available pairs preserved; DoQuestLog unavailable due g_questLogWindow. |
 | [#198](https://github.com/sushi-shi/homm3-decomp/pull/198) | 108 → 108 (two units) | 127 → 127 | 48 → 48 | 0 / 0 | upgradeCellExtraInfo improves 33.3791 → 77.0604%; other available pairs unchanged. |
 | [#199](https://github.com/sushi-shi/homm3-decomp/pull/199) | 79 → 79 | 80 → 80 | 38 → 38 | 0 / 0 | Available siblings preserved; edited newMap unavailable (TOC literal). |
-| [#201](https://github.com/sushi-shi/homm3-decomp/pull/201) | 56 → 56 | 36 → 36 | 20 → 20 | 0 / 0 | Available siblings preserved; edited doAttack unavailable (TOC literal). |
+| [#201](https://github.com/sushi-shi/homm3-decomp/pull/201) | 56 → 56 | 36 → 36 | 20 → 20 | 0 / 0 | Available siblings preserved; edited do_attack unavailable (TOC literal). |
 | [#202](https://github.com/sushi-shi/homm3-decomp/pull/202) | 20 → 20 | 16 → 16 | 17 → 17 | 0 / 0 | Available siblings preserved; edited constructor unavailable in both states, so changed-target Mac preservation remains unverified. |
 | [#203](https://github.com/sushi-shi/homm3-decomp/pull/203) | 58 → 58 | 56 → 56 | 32 → 32 | 0 / 0 | Available siblings preserved; edited ProcessHover unavailable in both states. |
 | [#205](https://github.com/sushi-shi/homm3-decomp/pull/205) | 67 → 67 | 37 → 37 | 26 → 26 | 1 / 0 | value_of_adding_army 23.3805668 → 18.9484127%; supported helper recovery needs a separate preservation decision. |
@@ -66,7 +66,7 @@ Reviewed heads: #205 `f79ca22a26db43077d6ddb28082cc654717d0629`; #206 `6fd55e1fc
 
 Reviewed heads: #196 `626f09a97e2b8701a02de09df11e41b38cdc9e31`; #201 `fc20da881727bab5a12716363840058cf3e5cf5f`; #207 `d1c7d737633bdf41a06d94ed9925292742e48752`. These and #205/#206 were tested at cleanup commit `ebb23b1a84590ea4aa9b54db7a8e586f45a380f3`.
 
-#196's `waitEndSampleThread` (`0x0059a6b0`) has no Mac claim and is absent from the report; its three available soundmgr siblings are preserved. #201's two-argument `army::doAttack` (`0x00441610`) remains unavailable because anonymous TOC literal `@2861` lacks a reviewed payload match.
+#196's `waitEndSampleThread` (`0x0059a6b0`) has no Mac claim and is absent from the report; its three available soundmgr siblings are preserved. #201's two-argument `army::do_attack` (`0x00441610`) remains unavailable because anonymous TOC literal `@2861` lacks a reviewed payload match.
 
 #207's three Windows-exact targets remain unavailable: `finish` (`0x005795a0`, unreviewed `g_singleSelectionWindow`), `getHeaders` (`0x00582b40`, unresolved `g_fileSpec` payload), and `setNewPlayerSlot` (`0x0058e700`, unresolved `g_gameContextFeatures` payload). The collateral Windows gain in `onMapFileNameMsg` (`0x00589710`) also lacks a Mac comparison due an unresolved setup-options assignment relocation. Its Mac-only `getHeaderDirectory` helper is not a scored row. The same comment-only patch-context adaptation used in the Windows run retained all original code hunks.
 

@@ -88,7 +88,7 @@ bool combatManager::automate_catapult()
     }
 
     long count;
-    hero* controller = currentArmy->getController();
+    hero* controller = currentArmy->get_controller();
     TSkillMastery skill = controller->getSecondarySkill(
         eSecSkillSiegeBallistics);
     if (!is_computer_action()) {
@@ -170,7 +170,7 @@ MAC_ADDRESS(0x0820fc, 0x1b8)  // anchor-callee: Main's other automate callee (no
 bool combatManager::automate_first_aid_tent()
 {
     const army* currentArmy = get_current_army();
-    int side = currentArmy->getControllingSide();
+    int side = currentArmy->get_controlling_side();
 
     if (currentArmy->armyType != eCreatureFirstAidTent)
         return false;
@@ -179,7 +179,7 @@ bool combatManager::automate_first_aid_tent()
     int bestDamage = 0;
     for (int i = 0; i < numArmies[side]; ++i) {
         army* target = &Armies[side][i];
-        if (target->is(creatureSiegeWeapon | creatureImmobilized))
+        if (target->Is(creatureSiegeWeapon | creatureImmobilized))
             continue;
         if (target->residualDamage == 0)
             continue;
@@ -201,7 +201,7 @@ bool combatManager::automate_first_aid_tent()
     }
 
     if (!is_computer_action()) {
-        if (currentArmy->getController()->getSecondarySkill(
+        if (currentArmy->get_controller()->getSecondarySkill(
                 eSecSkillFirstAid) > 0)
             return false;
     }
@@ -237,7 +237,7 @@ void combatManager::do_animations()
 }
 
 // Mac retains this helper and calls it from main, ProcessCombatMsg and
-// resetRound; Dreamcast's older source has the equivalent statements at
+// ResetRound; Dreamcast's older source has the equivalent statements at
 // those call sites.
 MAC_ADDRESS(0x082384, 0x78)
 void combatManager::finishCreaturePlacement()
@@ -347,8 +347,8 @@ int combatManager::main(message& msg)
 
     if (gbThisNetHasControl) {
         army* currentArmy = get_current_army();
-        if (currentArmy->getSpellTime(eSpellBerserk)) {
-            currentArmy->goBerserk();
+        if (currentArmy->get_spell_time(eSpellBerserk)) {
+            currentArmy->GoBerserk();
             if (CheckWin(&msg))
                 return MESSAGE_DISPATCH_FORWARD;
         }
@@ -375,9 +375,9 @@ process_action:
 // despite their lowered CodeView byte records. DC517/539 assign each flag
 // from one && expression; DC566..569 choose targetGroup with if/else;
 // DC573-578 clears one flag before DC580's final writes (Mac 0x82bac..0x82be0
-// agrees). The turn test is not army::needToTurn: DC, Mac and retail all
+// agrees). The turn test is not army::NeedToTurn: DC, Mac and retail all
 // inline (m_facing == 0) == (targetIndex <= 2) with no direction < 6 guard,
-// while needToTurn's own DC body keeps the guard and >= 3/inequality form.
+// while NeedToTurn's own DC body keeps the guard and >= 3/inequality form.
 // DC reuses attack_angle's register and retail its slot for the final
 // nearest-direction loop, so that loop indexes by attackAngle (91.37 -> 100).
 VA(0x00474690, 0x36B)
@@ -407,7 +407,7 @@ void combatManager::SetCombatDirections(int hex)
     currentArmy->indexToAttack = -1;
 
     gpSearchArray->SeedCombatPosition(currentArmy, currControl,
-                                     currentArmy->getSpeed(), false, -1);
+                                     currentArmy->GetSpeed(), false, -1);
 
     { for (int i = 0; i < COMBAT_ATTACK_ANGLE_COUNT; i++) {
             m_combatDirections[0][i] = 0;
@@ -422,11 +422,11 @@ void combatManager::SetCombatDirections(int hex)
         if (!ValidHex(firstHex))
             continue;
         firstIsValid = cell[firstHex].bValidMove
-                && currentArmy->canFit(firstHex, 0, NULL)
+                && currentArmy->CanFit(firstHex, 0, NULL)
                 && !gpSearchArray->is_moat(firstHex);
-        if (firstIsValid && currentArmy->is(creatureDoubleWide)
+        if (firstIsValid && currentArmy->Is(creatureDoubleWide)
                 && gpSearchArray->is_moat(
-                    firstHex + currentArmy->offsetToFront(-1)))
+                    firstHex + currentArmy->OffsetToFront(-1)))
             firstIsValid = false;
 
         targetGroup = (targetIndex + 3) % 6;
@@ -435,16 +435,16 @@ void combatManager::SetCombatDirections(int hex)
             m_combatDirections[0][attackAngle] = targetGroup + const_attack_northeast;
         }
 
-        if (!currentArmy->is(creatureDoubleWide))
+        if (!currentArmy->Is(creatureDoubleWide))
             continue;
 
-        secondHex = firstHex - currentArmy->offsetToFront(-1);
+        secondHex = firstHex - currentArmy->OffsetToFront(-1);
         secondIsValid = cell[secondHex].bValidMove
-                && currentArmy->canFit(secondHex, 0, NULL)
+                && currentArmy->CanFit(secondHex, 0, NULL)
                 && !gpSearchArray->is_moat(secondHex);
-        if (secondIsValid && currentArmy->is(creatureDoubleWide)
+        if (secondIsValid && currentArmy->Is(creatureDoubleWide)
                 && gpSearchArray->is_moat(
-                    secondHex + currentArmy->offsetToFront(-1)))
+                    secondHex + currentArmy->OffsetToFront(-1)))
             secondIsValid = false;
 
         if (!firstIsValid && !secondIsValid)
@@ -704,7 +704,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
     if (IsQuickCombat())
         return true;
 
-    hero* owner = currentArmy->getController();
+    hero* owner = currentArmy->get_controller();
     switch (currentArmy->armyType) {
     case eCreatureBallista:
     case eCreatureArrowTower:
@@ -747,7 +747,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
         break;
     }
 
-    int side = currentArmy->getControllingSide();
+    int side = currentArmy->get_controlling_side();
     int player = iPlayer[side];
     return player == -1 || !gpGame->isHuman(player);
 }
@@ -973,27 +973,27 @@ int combatManager::ProcessCombatMsg(message& msg)
                 } else if (ValidHex(gridIndex)) {
                     if (cell[gridIndex].HasArmy()) {
                         army* stack = cell[gridIndex].get_army();
-                        hero* owner = stack->getOwner();
+                        hero* owner = stack->get_owner();
                         switch (gConfig.iCombatViewArmy) {
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
                             break;
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE:
-                            if (stack->getOwningSide() == 0) {
+                            if (stack->get_owning_side() == 0) {
                                 mainWindow->m_creatureSubWindows[0]->Update(*stack,
                                                                             owner);
                                 mainWindow->m_creatureSubWindows[0]->Show();
-                            } else if (stack->getOwningSide() == 1) {
+                            } else if (stack->get_owning_side() == 1) {
                                 mainWindow->m_creatureSubWindows[1]->Update(*stack,
                                                                             owner);
                                 mainWindow->m_creatureSubWindows[1]->Show();
                             }
                             break;
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT:
-                            if (stack->getOwningSide() == 0) {
+                            if (stack->get_owning_side() == 0) {
                                 mainWindow->m_creatureSubWindows[2]->Update(*stack,
                                                                             owner);
                                 mainWindow->m_creatureSubWindows[2]->Show();
-                            } else if (stack->getOwningSide() == 1) {
+                            } else if (stack->get_owning_side() == 1) {
                                 mainWindow->m_creatureSubWindows[3]->Update(*stack,
                                                                             owner);
                                 mainWindow->m_creatureSubWindows[3]->Show();
@@ -1167,7 +1167,7 @@ void combatManager::ResetRound()
             // DC 1788 tests creatureType at +0x34; gridIndex is the distinct
             // field at +0x38.
             if (stack->armyType != eCreatureNone)
-                stack->resetRound();
+                stack->ResetRound();
         }
     }
 
@@ -1218,7 +1218,7 @@ void combatManager::auto_resolve_combat()
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
             if (stack->numTroops > 0
-                    && !stack->is(creatureSiegeWeapon)
+                    && !stack->Is(creatureSiegeWeapon)
                     && stack->origPos >= 0) {
                 stack->numTroops =
                     localArmies[side].numTroops[stack->origPos];
@@ -1353,7 +1353,7 @@ int combatManager::GetCommand(int newIndex)
 
     if (fortificationLevel >= eFortificationCastle
             && newIndex == UPPER_TOWER_GRIDINDEX) {
-        if (currentArmy->is(creatureCatapult) && currControl == 0
+        if (currentArmy->Is(creatureCatapult) && currControl == 0
                 && !InPlacementPhase
                 && valid_wall_target(eTargetUpperTower)) {
             currentArmy->indexToAttack = newIndex;
@@ -1365,7 +1365,7 @@ int combatManager::GetCommand(int newIndex)
 
     if (fortificationLevel >= eFortificationCitadel
             && newIndex == MAIN_BUILDING_GRIDINDEX) {
-        if (currentArmy->is(creatureCatapult) && currControl == 0
+        if (currentArmy->Is(creatureCatapult) && currControl == 0
                 && !InPlacementPhase
                 && valid_wall_target(eTargetMainBuilding)) {
             currentArmy->indexToAttack = newIndex;
@@ -1386,21 +1386,21 @@ int combatManager::GetCommand(int newIndex)
             && currentArmy->armyType != eCreatureCatapult) {
         long targetSide;
         army* target = tcell->get_army();
-        targetSide = target->getOwningSide();
+        targetSide = target->get_owning_side();
 
         if (InPlacementPhase)
             return SELECT_ARMY_INFO;
         if (target == currentArmy)
             return SELECT_ARMY_INFO;
         if (currentArmy->armyType == eCreatureFaerieDragon
-                && currentArmy->canCastSpell(newIndex))
+                && currentArmy->can_cast_spell(newIndex))
             return SELECT_CREATURE_SPELL;
-        if (targetSide == currControl && currentArmy->canCastSpell(newIndex))
+        if (targetSide == currControl && currentArmy->can_cast_spell(newIndex))
             return SELECT_CREATURE_SPELL;
         if (targetSide == currControl
                 && currentArmy->armyType == eCreatureFirstAidTent
                 && target->residualDamage > 0
-                && !target->is(creatureSiegeWeapon))
+                && !target->Is(creatureSiegeWeapon))
             return SELECT_FIRST_AID;
         if (targetSide == currControl)
             return SELECT_ARMY_INFO;
@@ -1408,7 +1408,7 @@ int combatManager::GetCommand(int newIndex)
         currentArmy->groupToAttack = tcell->armyGroup;
         currentArmy->indexToAttack = tcell->armyIndex;
 
-        if (currentArmy->canShoot(NULL)) {
+        if (currentArmy->can_shoot(NULL)) {
             if (currentArmy->armyType == eCreatureArrowTower)
                 return SELECT_SPECIAL_ATTACK;
             if (ShotIsThroughWall(currentArmy, currentArmy->gridIndex,
@@ -1426,7 +1426,7 @@ int combatManager::GetCommand(int newIndex)
         return SELECT_NULL;
     }
 
-    if (currentArmy->is(creatureCatapult)
+    if (currentArmy->Is(creatureCatapult)
             && fortificationLevel > eFortificationNone
             && currControl == 0
             && !InPlacementPhase) {
@@ -1445,17 +1445,17 @@ int combatManager::GetCommand(int newIndex)
         }
     }
 
-    if (!InPlacementPhase && currentArmy->canCastResurrect(newIndex))
+    if (!InPlacementPhase && currentArmy->can_cast_resurrect(newIndex))
         return SELECT_CREATURE_SPELL;
 
     if (!InPlacementPhase
-            || !is_outside_placement_boundry(currentArmy->getOwningSide(),
+            || !is_outside_placement_boundry(currentArmy->get_owning_side(),
                                              newIndex)) {
         gpSearchArray->SeedCombatPosition(currentArmy, currControl,
                                           currentArmy->sMonInfo.speed,
                                           InPlacementPhase, -1);
         if (cell[newIndex].bValidMove || cell[newIndex].front_move)
-            return (currentArmy->is(creatureFlyingArmy)) ? SELECT_FLY
+            return (currentArmy->Is(creatureFlyingArmy)) ? SELECT_FLY
                                                          : SELECT_MOVE;
     }
 
@@ -1536,8 +1536,8 @@ void combatManager::DoCommand(int command)
     case SELECT_FLY:
         giNextAction = COMBAT_ACTION_ARMY_MOVE;
         giNextActionGridIndex = lastCellIndex;
-        if (currentArmy->is(creatureDoubleWide) && cell[lastCellIndex].front_move)
-            giNextActionGridIndex = lastCellIndex - currentArmy->offsetToFront(-1);
+        if (currentArmy->Is(creatureDoubleWide) && cell[lastCellIndex].front_move)
+            giNextActionGridIndex = lastCellIndex - currentArmy->OffsetToFront(-1);
         giNextActionExtra = -1;
         break;
 
@@ -1871,8 +1871,8 @@ long combatManager::get_surrender_cost()
 
     for (int slot = 0; slot < 20; ++slot) {
         army* currentArmy = &Armies[currControl][slot];
-        if (currentArmy->isActive()
-            && !currentArmy->is(creatureSummoned)
+        if (currentArmy->IsActive()
+            && !currentArmy->Is(creatureSummoned)
             && currentArmy->numTroops
                 > currentArmy->numTroopsBattleResurrected) {
             cost += (currentArmy->numTroops
@@ -1916,7 +1916,7 @@ void combatManager::CheckChangeSelector()
 
     UpdateGrid(0, 1);
     m_lastMovedArmy = currentArmy;
-    if (!currentArmy->is(creatureImmobilized)
+    if (!currentArmy->Is(creatureImmobilized)
             && currentArmy->currFrameType != cs_wait) {
         currentArmy->currFrameType = cs_wait;
         currentArmy->currFrameIndex = 0;
@@ -1934,8 +1934,8 @@ void combatManager::TurnOffSelector(bool draw_it)
 
     if (draw_it) {
         ResetLimitCreature();
-        if (!m_lastMovedArmy->is(creatureImmobilized))
-            MarkCreatureEffect(m_lastMovedArmy->getOwningSide(),
+        if (!m_lastMovedArmy->Is(creatureImmobilized))
+            MarkCreatureEffect(m_lastMovedArmy->get_owning_side(),
                                m_lastMovedArmy->index);
     }
 
@@ -1984,7 +1984,7 @@ void combatManager::CheckChangeHighlighter(int current_index)
             currentArmy->currFrameIndex = 0;
         }
         int slot = currentArmy->index;
-        MarkCreatureEffect(currentArmy->getOwningSide(), slot);
+        MarkCreatureEffect(currentArmy->get_owning_side(), slot);
     }
 
     DrawFrame(true, true, false, 0, true, false);
@@ -2085,7 +2085,7 @@ void combatManager::CheckGetAIMove()
             if (Heroes[1 - currControl] && Heroes[currControl]) {
                 for (int slot = 0; slot < 20; ++slot) {
                     army* currentArmy = &Armies[currControl][slot];
-                    if (currentArmy->isActive()) {
+                    if (currentArmy->IsActive()) {
                         combatValue +=
                             akCreatureTypeTraits[currentArmy->armyType].cost[GOLD]
                             * currentArmy->numTroops;
@@ -2288,15 +2288,15 @@ unsigned char combatManager::process_move_then_attack(message& msg)
     ResetCyclingCreatures();
     currentArmy->joustBonus = 0;
     if (giNextActionExtra != -1 && oldGridIndex != giNextActionExtra) {
-        if (currentArmy->moveTo(giNextActionExtra, false)) {
-            if (!currentArmy->is(creatureImmobilized))
-                currentArmy->attackHex(giNextActionGridIndex, false);
+        if (currentArmy->move_to(giNextActionExtra, false)) {
+            if (!currentArmy->Is(creatureImmobilized))
+                currentArmy->attack_hex(giNextActionGridIndex, false);
         }
     } else {
-        if (!currentArmy->is(creatureImmobilized))
-            currentArmy->attackHex(giNextActionGridIndex, false);
+        if (!currentArmy->Is(creatureImmobilized))
+            currentArmy->attack_hex(giNextActionGridIndex, false);
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-        currentArmy->checkObstacleAttacks(false);
+        currentArmy->check_obstacle_attacks(false);
     }
 
     currentArmy->sMonInfo.attributes |= creatureDone;
@@ -2305,15 +2305,15 @@ unsigned char combatManager::process_move_then_attack(message& msg)
             && (currentArmy->armyType == eCreatureHarpy
                 || currentArmy->armyType
                        == eCreatureHarpyHag)
-            && !currentArmy->is(creatureImmobilized)
-            && !currentArmy->isIncapacitated()) {
-        currentArmy->moveTo(oldGridIndex, false);
+            && !currentArmy->Is(creatureImmobilized)
+            && !currentArmy->IsIncapacitated()) {
+        currentArmy->move_to(oldGridIndex, false);
     }
 
     if (oldFacing != currentArmy->facing
-            && !currentArmy->is(creatureImmobilized)) {
-        currentArmy->setupAnimation();
-        currentArmy->turn(true);
+            && !currentArmy->Is(creatureImmobilized)) {
+        currentArmy->SetupAnimation();
+        currentArmy->Turn(true);
     }
 
     if (CheckWin(&msg)) {
@@ -2337,7 +2337,7 @@ void combatManager::process_first_aid(army* current_army)
         army* targetArmy = cell[giNextActionGridIndex].get_army();
         int maximum = SRandom(
             1, static_cast<int>(
-                   current_army->getController()->getFirstAidFactor()
+                   current_army->get_controller()->getFirstAidFactor()
                    * 25.0f));
         int result = targetArmy->residualDamage;
         result = min(maximum, result);
@@ -2349,8 +2349,8 @@ void combatManager::process_first_aid(army* current_army)
                 DATA_COMPGEN(0x00660a94, regenerSampleName,
                              "Regener.wav"));
             std::string text = format_string(
-                g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->getName(),
-                targetArmy->getName(), result);
+                g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->GetName(),
+                targetArmy->GetName(), result);
             mainWindow->combat_message(text.c_str(), true, false);
             SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
             WaitEndSample(sample, -1);
@@ -2435,7 +2435,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_MOVE:
         any_action_taken = 1;
         ResetCyclingCreatures();
-        currentArmy->moveTo(giNextActionGridIndex, true);
+        currentArmy->move_to(giNextActionGridIndex, true);
         currentArmy->joustBonus = 0;
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
@@ -2451,7 +2451,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_SHOOT_ATTACK:
         any_action_taken = 1;
         ResetCyclingCreatures();
-        currentArmy->attackHex(giNextActionGridIndex, true);
+        currentArmy->attack_hex(giNextActionGridIndex, true);
         currentArmy->sMonInfo.attributes |= creatureDone;
         if (CheckWin(&msg)) {
             gbProcessingCombatAction = 0;
@@ -2461,7 +2461,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         if (currentArmy->armyType != eCreatureArrowTower) {
             CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
             memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-            currentArmy->checkObstacleAttacks(false);
+            currentArmy->check_obstacle_attacks(false);
         }
         returnValue = 1;
         ResetCycleTimers();
@@ -2470,7 +2470,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
     case COMBAT_ACTION_ARMY_CAST_SPELL:
         any_action_taken = 1;
         ResetCyclingCreatures();
-        currentArmy->castSpell(giNextActionGridIndex);
+        currentArmy->cast_spell(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         returnValue = 1;
@@ -2515,9 +2515,9 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         break;
 
     case COMBAT_ACTION_ARMY_DEFENSE:
-        if (!currentArmy->is(creatureDone | creatureDefending)) {
+        if (!currentArmy->Is(creatureDone | creatureDefending)) {
             currentArmy->sMonInfo.attributes |= creatureDone;
-            if (InPlacementPhase || currentArmy->is(creatureSiegeWeapon))
+            if (InPlacementPhase || currentArmy->Is(creatureSiegeWeapon))
                 currentArmy->DefendBonus = 0;
             else {
                 std::string message;
@@ -2527,18 +2527,18 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
                 if (currentArmy->numTroops == 1)
                     message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT],
-                                            currentArmy->getName(),
+                                            currentArmy->GetName(),
                                             currentArmy->DefendBonus);
                 else
                     message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT],
-                                            currentArmy->getName(),
+                                            currentArmy->GetName(),
                                             currentArmy->DefendBonus);
                 mainWindow->combat_message(message.c_str(), true, false);
             }
             currentArmy->sMonInfo.defenseSkill += currentArmy->DefendBonus;
         }
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-        currentArmy->checkObstacleAttacks(false);
+        currentArmy->check_obstacle_attacks(false);
         returnValue = 1;
         break;
 
@@ -2548,21 +2548,21 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
             std::string message;
             if (currentArmy->numTroops == 1)
                 message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_ONE_FORMAT],
-                                        currentArmy->getName());
+                                        currentArmy->GetName());
             else
                 message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_MANY_FORMAT],
-                                        currentArmy->getName());
+                                        currentArmy->GetName());
             mainWindow->combat_message(message.c_str(), true, false);
         }
         memset(m_obstacleAttackVisited, 0, COMBAT_GRID_CELLS);
-        currentArmy->checkObstacleAttacks(false);
+        currentArmy->check_obstacle_attacks(false);
         returnValue = 1;
         break;
 
     case COMBAT_ACTION_CATAPULT_SHOOT:
         ResetCyclingCreatures();
         any_action_taken = 1;
-        currentArmy->attackWall(giNextActionGridIndex);
+        currentArmy->AttackWall(giNextActionGridIndex);
         currentArmy->sMonInfo.attributes |= creatureDone;
         CheckApplyGoodMorale(currArmyGroup, currArmyIndex);
         returnValue = 1;
@@ -2609,7 +2609,7 @@ void combatManager::ResetCyclingCreatures()
     for (int side = 0; side < 2; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
-            if (!stack->is(creatureImmobilized)
+            if (!stack->Is(creatureImmobilized)
                     && stack->currFrameType == cs_fidget) {
                 cyclingCreatures++;
                 MarkCreatureEffect(side, slot);
@@ -2622,7 +2622,7 @@ void combatManager::ResetCyclingCreatures()
         for (int side = 0; side < 2; side++) {
             for (int slot = 0; slot < numArmies[side]; slot++) {
                 army* stack = &Armies[side][slot];
-                if (!stack->is(creatureImmobilized)) {
+                if (!stack->Is(creatureImmobilized)) {
                     stack->currFrameType = cs_wait;
                     stack->currFrameIndex = 0;
                     stack->iLastFidgetTime = GameTime::Get();
@@ -2718,7 +2718,7 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
             break;
         }
         if (stack->numTroops == 0
-                && stack->is(creatureImmobilized) && stack->is(creatureSummoned)) {
+                && stack->Is(creatureImmobilized) && stack->Is(creatureSummoned)) {
             slot = candidate;
             replaced = 1;
             break;
@@ -2728,9 +2728,9 @@ army* combatManager::AddArmy(int iSide, int iMonType, int iMonQty,
         return NULL;
 
     army* newArmy = &Armies[iSide][slot];
-    newArmy->init(iMonType, iMonQty, Heroes[iSide], iSide, slot, iGridIndex,
+    newArmy->Init(iMonType, iMonQty, Heroes[iSide], iSide, slot, iGridIndex,
                   -1);
-    newArmy->loadResources();
+    newArmy->LoadResources();
     newArmy->sMonInfo.attributes |= iSetAttributes;
     if (!replaced)
         numArmies[iSide]++;

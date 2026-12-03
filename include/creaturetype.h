@@ -14,7 +14,7 @@
 extern const TCreatureType g_creatureGenerator1Types[];
 
 // Complete Mac expands this four-valued town classifier in armyGroup's
-// morale/luck getters and descriptions and army::setMorale/setLuck. Examples:
+// morale/luck getters and descriptions and army::SetMorale/SetLuck. Examples:
 // 0x58c24..58c68, 0x59fa0..59fe4, 0x49c60..49ca4. Cross-TU Windows
 // expansions support a shared header body. The inline qualifier is inferred:
 // CodeWarrior retains the ordinary definition but expands the inline spelling

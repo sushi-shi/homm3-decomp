@@ -34,9 +34,9 @@ Other reuses were made by hand where the field or callee proves the domain:
 `WINDOW_SCREEN_WIDTH/HEIGHT` for the 800x600 desktop extent,
 `MESSAGE_MODIFIER_RIGHT`/`MESSAGE_MODIFIER_MASK`, `widget::WIDGET_*`
 status and command values, `baseManager::STATUS_ACTIVE/SUSPENDED`,
-`DIALOG_RETURN_TIMEOUT`, `creature_seqid` for `army::playAnimation` and
+`DIALOG_RETURN_TIMEOUT`, `creature_seqid` for `army::PlayAnimation` and
 `m_currFrameType`, `ECombatDirection`/`EFacing` in `path.cpp`,
-`SPELL_BIND` for `getSpellTime`, `ETileDirection` in `computeAdjacentDirs`,
+`SPELL_BIND` for `get_spell_time`, `ETileDirection` in `computeAdjacentDirs`,
 `BINKNOSKIP`, the FeelitAPI stiffness and clip masks, and window-local ids
 that already existed in the owning header.
 
@@ -402,7 +402,7 @@ only by these enumerator renames; its CUR held.
 ### Other adopted changes
 
 - Comments: stale field_NN, DC-era global spellings and wrong roles
-  (ai_tactical check_simulation's flag bits, castSpell, teleport and
+  (ai_tactical check_simulation's flag bits, cast_spell, teleport and
   resurrect notes; mapcell's hero, shipyard, placement and event notes;
   hero's skill-award and class-name notes); score narration removed from
   functions that are now exact (mapcell readBlackBox, readObject; hero

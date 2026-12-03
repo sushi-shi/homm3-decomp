@@ -94,7 +94,7 @@ public:
     long lowest_defense;  // +0x04
     // Bool inference: killsOnly is written only 0/1; simulated is written
     // 0 or native bool choose-action parameters. Retail forwards both fields
-    // unchanged to native bool getLossCombatValue/getTotalHitPoints parameters.
+    // unchanged to native bool get_loss_combat_value/get_total_hit_points parameters.
     // The lowered DC member byte types alone do not distinguish bool/uchar.
     bool kills_only;  // +0x08
     bool simulated;  // +0x09

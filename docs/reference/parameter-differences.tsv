@@ -2,7 +2,6 @@
 # their names (lane D parameter pass, 2026-12-03). difference: count = the parameter counts differ; types = a
 # positional pair's types differ (compared up to const/volatile, bool against unsigned char and spelled-out
 # default allocators). Leads for the matching work: the Dreamcast signature is the older build's.
-# deferred: a rename waiting for another rename (noted in the reason).
 function	definition	dc_offset	difference	dreamcast_parameters	our_parameters
 BinkManager::OpenBink	src/binkmanager.cpp:123	0x50a84	count		int id, int x, int y, int w, int h, int loop, bool useDirtyRects
 BinkManager::SetPixelFormat	src/binkmanager.cpp:52	0x50a80	count		unsigned long redMask, unsigned long greenMask, unsigned long blueMask
@@ -120,10 +119,9 @@ AI_visit_university	src/philai.cpp:1829	0x113cbc	types	hero *current_hero, Newma
 AppCommand	src/kbwin.cpp:267	0xe8014	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
 AppInit	src/kbwin.cpp:73	0xe7d20	types	void *hInst, void *hPrev, int sw	HINSTANCE instance, HINSTANCE previousInstance, int sw
 AppWndProc	src/kbwin.cpp:119	0xe7e38	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
-army::doFireShield	src/army.cpp:1472	0x464e0	deferred	int damage	int damageAmount (takes damage once army::damage becomes Damage: the body calls the method)
-army::setLuck	src/army.cpp:455	0x44318	types	const hero *ownerHero, const armyGroup *ownerGroup, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground	const hero * ownerHero, const armyGroup * ownerGroup, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, int magicTerrain
-army::setMorale	src/army.cpp:490	0x443b4	count	const hero *ownerHero, const armyGroup *ownerGroup, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground	const hero * ownerHero, const armyGroup * ownerGroup, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, int magicTerrain, unsigned char groupAlignments
-army::setSpellInfluence	src/army.cpp:3048	0x499e8	types	int spell, int power, TSkillMastery mastery, const hero *casting_hero	int spell, int power, int mastery, const hero * castingHero
+army::SetLuck	src/army.cpp:455	0x44318	types	const hero *ownerHero, const armyGroup *ownerGroup, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground	const hero * ownerHero, const armyGroup * ownerGroup, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, int magicTerrain
+army::SetMorale	src/army.cpp:490	0x443b4	count	const hero *ownerHero, const armyGroup *ownerGroup, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground	const hero * ownerHero, const armyGroup * ownerGroup, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, int magicTerrain, unsigned char groupAlignments
+army::SetSpellInfluence	src/army.cpp:3048	0x499e8	types	int spell, int power, TSkillMastery mastery, const hero *casting_hero	int spell, int power, int mastery, const hero * castingHero
 armyGroup::GetArmyLuck	src/armygrp.cpp:992	0x4f2e8	types	int index, const hero *ownerHero, const town *ownerTown, unsigned char on_cursed_ground, unsigned char apply_limits	int index, const hero * ownerHero, const town * ownerTown, int mode, unsigned char applyLimits
 armyGroup::GetArmyMorale	src/armygrp.cpp:924	0x4f160	count	int index, const hero *ownerHero, const town *ownerTown, unsigned char on_cursed_ground, unsigned char apply_limits	int index, const hero * ownerHero, const town * ownerTown, int mode, unsigned char groupAlignments, unsigned char applyLimits
 armyGroup::get_luck_description	src/armygrp.cpp:1326	0x4fab4	types	<no type> __$ReturnUdt, int luck, const hero *our_hero, const town *our_town, const hero *enemy_hero, const armyGroup *enemy_group, unsigned char on_cursed_ground	TCreatureType creature, int luck, const hero * ourHero, const town * ourTown, const hero * enemyHero, const armyGroup * enemyGroup, int magicTerrain

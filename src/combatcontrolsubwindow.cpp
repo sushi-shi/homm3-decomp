@@ -667,11 +667,11 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         const TCreatureTypeTraits& normalTraits =
             akCreatureTypeTraits[info.armyType];
 
-        bool canShoot = info.canShoot(NULL);
-        long attack = info.getAdjustedAttack(NULL, canShoot);
-        int defense = info.getAdjustedDefense(NULL, true);
+        bool canShoot = info.can_shoot(NULL);
+        long attack = info.get_adjusted_attack(NULL, canShoot);
+        int defense = info.get_adjusted_defense(NULL, true);
         if (canShoot)
-            attack = max(attack, info.getAdjustedAttack(NULL, false));
+            attack = max(attack, info.get_adjusted_attack(NULL, false));
 
         sprintf(buffer, "%d(%d)", normalTraits.attackSkill, attack);
         m_attackText->setText(buffer);
@@ -689,8 +689,8 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         sprintf(buffer, "%d", info.sMonInfo.hitPoints);
         m_speedText->setText(buffer);
 
-        m_moraleIcon->SetIconFrame(info.getMorale(1) + 3);
-        m_luckIcon->SetIconFrame(info.getLuck(1) + 3);
+        m_moraleIcon->SetIconFrame(info.GetMorale(1) + 3);
+        m_luckIcon->SetIconFrame(info.GetLuck(1) + 3);
 
         int count = info.numTroopsToShowOverride;
         if (count == -1)

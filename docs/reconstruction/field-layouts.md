@@ -542,7 +542,7 @@ batches. At that checkpoint, these scores differed from the 332-entry start:
 | TRmgGenerator::writeMapHeader | 95.6987% | 95.7066% |
 
 At that pre-merge checkpoint, every other current score agreed, no identities
-were missing, and 3,729 functions were exact. The temporary army::doAttack recovery in batch seven returned
+were missing, and 3,729 functions were exact. The temporary army::do_attack recovery in batch seven returned
 to its starting 98.8868% during the popup correction. These measurements check
 current reproduction separately from MAX/history retention.
 
@@ -615,7 +615,7 @@ branch has nine current-score differences:
 | advManager::DrawAdvObj | 87.9441% | 87.7661% |
 | advManager::DrawAdvObjShadow | 85.2335% | 85.1872% |
 | army copy constructor | 66.4292% | 100% |
-| army::doAttack | 98.9251% | 98.8868% |
+| army::do_attack | 98.9251% | 98.8868% |
 | game::processOnMapTowns | 80.3907% | 94.3642% |
 | TRmgGenerator::writeMapHeader | 94.1017% | 93.2864% |
 | GameSelectionHeadersStruct constructor | 79.2582% | 73.1483% |
@@ -888,10 +888,10 @@ layout comparison before/after shows every remaining member offset and
 sizeof(game) unchanged; header syntax passes. These gaps are now supplied
 by compiler alignment rather than represented as unknown member storage.
 
-One full checkpoint passed. The only score change is army::doAttack,
+One full checkpoint passed. The only score change is army::do_attack,
 98.8868% to 98.9251%, recovering its incoming-branch score. All other
 current scores are unchanged, with 3,755 exact. The historical 99.9962%
-MAX for doAttack remains a separate unreproduced peak.
+MAX for do_attack remains a separate unreproduced peak.
 309 starting declarations are handled; 23 remain.
 
 
