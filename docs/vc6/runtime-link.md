@@ -253,6 +253,24 @@ object is the same when the `.pch` is created and when it is reused):
   applied: the precompiled prefix that keeps `lineplacement.h` out while
   deferring the masks past the guard is still open, and `rmg`, `rmg_terrain`
   and `objecttype` need theirs.
+- The linked trial's exact setup, for re-measuring once `link-diff` pairs
+  across a deferred header-inline body: a `game_o2_mt_gr_windows_yx` profile
+  (`game_o2_mt_gr_windows` plus `/YX`, no `/Fp`: `cc_wrap` supplies the
+  per-object file) on `rmg_river`, `rmg_road` and `rmg_voronoi`;
+  `#include "terrain.h"` appended as the last line of each unit's leading
+  include block (after `tiles.h` in river and road, after `rmg.h` in
+  voronoi), no `#pragma hdrstop`; `widget.cpp` without its `terrain.h`
+  include. In the same build `rmg`, `rmg_terrain` and `objecttype` with
+  `terrain.h` appended (before `<iostream>` in objecttype, after `town.h` in
+  rmg, after `tiles.h` in rmg_terrain) and `/YX` put their masks after
+  `usesBitmapIcon` (rmg; retail: four around `TRmgTreasureGroup::tryAddObject`,
+  six after), after `pickTransitionTile` (rmg_terrain; retail: after
+  `~TRmgTerrainPainter`) and after the slot-traits classes (objecttype;
+  retail: after `~ctype<char>`, before the `<iostream>` pair).
+- Open: whether the deferred copies of header-inline bodies under `/YX`
+  are what raises code-unplaced (they may lose their retail identity), and
+  whether the pairer should look past a header-inline body placed between
+  a unit's guard and its masks (both handed to the link-diff owner).
 
 So these six objects, all sources the game shares with the map editor,
 were compiled against a precompiled header that held `terrain.h` (and, for
