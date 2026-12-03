@@ -86,7 +86,7 @@ void TSplitWindow::updateSplitArmy(unsigned char bUpdate)
 VA(0x004496c0, 0xC3)
 DC_ADDRESS(0x04db88, 0x2e)
 MAC_ADDRESS(0x0565dc, 0x50)
-void splitSliderCallback(int state, heroWindow*)
+void splitSliderCallback(int state, heroWindow* parent_window)
 {
     g_splitWindow->m_destinationTroops =
         g_splitWindow->m_minimumTransfer + state;

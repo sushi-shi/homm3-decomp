@@ -2541,7 +2541,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 VA(0x0057C7D0, 0x1B)
 DC_ADDRESS(0x13035c, 0x1e)
 MAC_ADDRESS(0x16ec50, 0x28)
-static void sliderChatWindow(int state, heroWindow*)
+static void sliderChatWindow(int state, heroWindow* parent_window)
 {
     g_singleSelectionWindow->onChatWindowSlider(state);
 }
@@ -2550,7 +2550,7 @@ static void sliderChatWindow(int state, heroWindow*)
 VA(0x0057C7F0, 0x194)
 DC_ADDRESS(0x13037c, 0x60)
 MAC_ADDRESS(0x16ec78, 0x28)
-static void sliderDuration(int state, heroWindow*)
+static void sliderDuration(int state, heroWindow* parent_window)
 {
     g_singleSelectionWindow->onDurationSlider(state);
 }
@@ -2559,7 +2559,7 @@ static void sliderDuration(int state, heroWindow*)
 VA(0x0057C990, 0x1C)
 DC_ADDRESS(0x1303dc, 0x1e)
 MAC_ADDRESS(0x16eca0, 0x28)
-static void sliderFileMenu(int state, heroWindow*)
+static void sliderFileMenu(int state, heroWindow* parent_window)
 {
     g_singleSelectionWindow->onFileMenuSlider(state);
 }
@@ -2640,7 +2640,7 @@ CChatWidget::~CChatWidget()
 VA(0x0057CC00, 0xF5)
 DC_ADDRESS(0x149054, 0x2c)
 MAC_ADDRESS(0x186624, 0x2c)
-void CSingleSelectionChatEdit::sendChat(const char* sChat, int)
+void CSingleSelectionChatEdit::sendChat(const char* sChat, int toWho)
 {
     g_singleSelectionWindow->sendChat(NET_BROADCAST_DPID, sChat);
 }

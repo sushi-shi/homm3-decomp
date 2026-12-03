@@ -543,7 +543,7 @@ int combatManager::validAttackHex(int hex)
 // 21..22 pair as a signed range (jl/jg) rather than DC's two equalities.
 DC_ADDRESS(0x06bea4, 0x18)
 MAC_ADDRESS(0x082e98, 0x24)
-int combatManager::getPointer(int inCombatCommand, int /* iHexIndex */)
+int combatManager::getPointer(int inCombatCommand, int iHexIndex)
 {
     if (inCombatCommand >= SELECT_ENEMY_TENT
             && inCombatCommand <= const_select_tower_info)

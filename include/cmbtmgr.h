@@ -2080,7 +2080,8 @@ inline bool combatManager::scrollTo(SLimitData, bool, bool, bool)
 // The seven-coordinate facade of DC drawing.cpp:679/680; its Windows body is
 // the same fixed-viewport stub.
 DC_ADDRESS(0x084248, 0x60)
-inline bool combatManager::scrollTo(int, int, int, int, bool, bool, bool)
+inline bool combatManager::scrollTo(int x, int y, int width, int height, bool draw,
+                                    bool doscroll_x, bool doscroll_y)
 {
     return false;
 }

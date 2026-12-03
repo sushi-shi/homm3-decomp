@@ -4755,7 +4755,7 @@ long type_antimorale_artifact::getValue(const hero* owner, unsigned char, unsign
 VA(0x00432ba0, 0x78)
 DC_ADDRESS(0x036c90, 0x142)
 MAC_ADDRESS(0x0379e0, 0xe4)
-long type_antiluck_artifact::getValue(const hero* owner, unsigned char, unsigned char exact) const
+long type_antiluck_artifact::getValue(const hero* owner, unsigned char equipped, unsigned char exact) const
 {
     long army = owner->heroArmy.getAIValue();
     long result = static_cast<long>(aiValueOfLuck(0, 2) * army);
@@ -4809,7 +4809,7 @@ VA(0x00432d70, 0x219)
 DC_ADDRESS(0x03704c, 0x148)
 MAC_ADDRESS(0x037d54, 0x278)  // MAC_ABSTRACTION_FROM(tokens1:948ededbbe52,51.5823): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 long type_creature_growth_artifact::getValue(const hero* owner,
-                                             unsigned char,
+                                             unsigned char equipped,
                                              unsigned char exact) const
 {
     long value = 0;
