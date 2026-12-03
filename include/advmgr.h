@@ -945,10 +945,10 @@ private:
     EBottomViewType BottomViewOverride;  // +0x398
 
 public:
-    unsigned long m_bottomViewDeadline;  // +0x39c
-    int m_bottomViewResourceType;  // +0x3a0
-    int m_bottomViewResourceQuantity;  // +0x3a4
-    std::string m_bottomViewMessage;  // +0x3a8
+    unsigned long BottomViewOverrideEndTime;  // +0x39c
+    int BottomViewResource;  // +0x3a0
+    int BottomViewResourceQty;  // +0x3a4
+    std::string BottomViewText;  // +0x3a8
 
     advManager();
     virtual int open(int newPriority);

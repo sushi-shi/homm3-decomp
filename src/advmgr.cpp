@@ -7005,7 +7005,7 @@ void advManager::overrideBottomView(advManager::EBottomViewType view, int time)
                 break;
             }
         }
-        m_bottomViewDeadline = GameTime::get() + time;
+        BottomViewOverrideEndTime = GameTime::get() + time;
     }
 }
 
@@ -7022,7 +7022,7 @@ void advManager::updBottomView(bool forceUpdate, bool drawWindow, unsigned char 
     if (BottomViewOverride == BVTYPE_HOLD)
         return;
 
-    unsigned long deadline = m_bottomViewDeadline;
+    unsigned long deadline = BottomViewOverrideEndTime;
     if (GameTime::isPast(deadline))
         BottomViewOverride = BVTYPE_NONE;
 
@@ -7106,9 +7106,9 @@ DC_ADDRESS(0x019098, 0x62)
 MAC_ADDRESS(0x016990, 0x8c)  // anchor-global
 void advManager::bvResMsg(const char* msg, int resType, int resQty)
 {
-    m_bottomViewResourceType = resType;
-    m_bottomViewResourceQuantity = resQty;
-    m_bottomViewMessage = msg;
+    BottomViewResource = resType;
+    BottomViewResourceQty = resQty;
+    BottomViewText = msg;
     overrideBottomView(BVTYPE_RESOURCE_MESSAGE, -1);
     gpAdvManager->updBottomView(true, true, true);
     advWindow->updateResourceDisplay(true, true);
@@ -7125,8 +7125,8 @@ bool advManager::updBottomViewResMsg(bool forceUpdate)
     clearBottomView();
     m_bottomViewType = BVTYPE_RESOURCE_MESSAGE;
     advWindow->setBottomView(new TBottomViewResourceMessage(
-        advWindow, m_bottomViewResourceType, m_bottomViewResourceQuantity,
-        &m_bottomViewMessage));
+        advWindow, BottomViewResource, BottomViewResourceQty,
+        &BottomViewText));
     return true;
 }
 
@@ -7136,7 +7136,7 @@ DC_ADDRESS(0x019194, 0x3c)
 MAC_ADDRESS(0x016ab0, 0x74)  // anchor-global
 void advManager::bvMessage(const char* msg)
 {
-    m_bottomViewMessage = msg;
+    BottomViewText = msg;
     overrideBottomView(BVTYPE_MESSAGE, -1);
     gpAdvManager->updBottomView(true, true, true);
 }
@@ -7152,7 +7152,7 @@ bool advManager::updBottomViewMessage(bool forceUpdate)
     clearBottomView();
     m_bottomViewType = BVTYPE_MESSAGE;
     advWindow->setBottomView(
-        new TBottomViewMessage(advWindow, &m_bottomViewMessage));
+        new TBottomViewMessage(advWindow, &BottomViewText));
     return true;
 }
 
