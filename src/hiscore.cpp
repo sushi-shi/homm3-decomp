@@ -607,24 +607,24 @@ THighScoreWindow::THighScoreWindow()
         DATA_COMPGEN(0x0067f514, highScoreStandardButton, "HiScSta.def"),
         0, 1, false, KEYCODE_S, 2));
 
-    memset(m_creatureFrames, 0, sizeof(m_creatureFrames));
+    memset(CreatureFrames, 0, sizeof(CreatureFrames));
     for (i = 0; i < 11; ++i) {
-        m_creatures[1][i] = new iconWidget(
+        Creatures[1][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, STANDARD_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, 1),
             0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
-        m_creatures[1][i]->hide();
-        Widgets.push_back(m_creatures[1][i]);
+        Creatures[1][i]->hide();
+        Widgets.push_back(Creatures[1][i]);
     }
     for (i = 0; i < 11; ++i) {
-        m_creatures[0][i] = new iconWidget(
+        Creatures[0][i] = new iconWidget(
             649, 26 + 50 * i, 64, 64, CAMPAIGN_CREATURE_1_ID + i,
             highScoreCreatureImageName(i, 0),
             0, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN);
-        m_creatures[0][i]->hide();
-        Widgets.push_back(m_creatures[0][i]);
+        Creatures[0][i]->hide();
+        Widgets.push_back(Creatures[0][i]);
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -634,13 +634,13 @@ THighScoreWindow::THighScoreWindow()
             memError();
     }
 
-    m_hiScoreBack[0] = ResourceManager::GetBitmap816(
+    hiScoreBack[0] = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x0067f504, highScoreBackground0, "hiscore2.pcx"));
-    m_hiScoreBack[1] = ResourceManager::GetBitmap816(
+    hiScoreBack[1] = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x0067f4f8, highScoreBackground1, "hiscore.pcx"));
 
     for (i = 0; i < 11; ++i) {
-        g_highScoreWindow->m_creatures[g_highScoreWindow->m_isStandard][i]
+        g_highScoreWindow->Creatures[g_highScoreWindow->m_isStandard][i]
             ->show();
     }
 }
@@ -663,8 +663,8 @@ DC_ADDRESS(0x0d8424, 0x76)
 MAC_ADDRESS(0x10b74c, 0xd4)
 THighScoreWindow::~THighScoreWindow()
 {
-    ResourceManager::Dispose(m_hiScoreBack[1]);
-    ResourceManager::Dispose(m_hiScoreBack[0]);
+    ResourceManager::Dispose(hiScoreBack[1]);
+    ResourceManager::Dispose(hiScoreBack[0]);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
@@ -691,7 +691,7 @@ void THighScoreWindow::update()
         getWidget(CAMPAIGN_ID)->sendMessage(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
 
-    m_hiScoreBack[m_isStandard]->Draw(x, y, width, height,
+    hiScoreBack[m_isStandard]->Draw(x, y, width, height,
                                    gpWindowManager->screenBitmap, 0, 0,
                                    false);
 
@@ -784,11 +784,11 @@ MAC_ADDRESS(0x10bc94, 0xe8)
 static void updateCreatures()
 {
     for (int row = 0; row < 11; ++row) {
-        g_highScoreWindow->m_creatures[g_highScoreWindow->m_isStandard][row]
+        g_highScoreWindow->Creatures[g_highScoreWindow->m_isStandard][row]
             ->hide();
-        g_highScoreWindow->m_creatures[!g_highScoreWindow->m_isStandard][row]
+        g_highScoreWindow->Creatures[!g_highScoreWindow->m_isStandard][row]
             ->hide();
-        g_highScoreWindow->m_creatures[g_highScoreWindow->m_isStandard][row]
+        g_highScoreWindow->Creatures[g_highScoreWindow->m_isStandard][row]
             ->show();
     }
     g_highScoreWindow->update();
@@ -844,12 +844,12 @@ static int highScoreWindowHandler(message& msg)
             writeHighScores();
 
             for (int reset = 0; reset < 11; ++reset) {
-                g_highScoreWindow->m_creatures[1][reset]->setSprite(
+                g_highScoreWindow->Creatures[1][reset]->setSprite(
                     highScoreCreatureImageName(reset, 1));
-                g_highScoreWindow->m_creatures[1][reset]->setIconFrame(0);
-                g_highScoreWindow->m_creatures[0][reset]->setSprite(
+                g_highScoreWindow->Creatures[1][reset]->setIconFrame(0);
+                g_highScoreWindow->Creatures[0][reset]->setSprite(
                     highScoreCreatureImageName(reset, 0));
-                g_highScoreWindow->m_creatures[0][reset]->setIconFrame(0);
+                g_highScoreWindow->Creatures[0][reset]->setIconFrame(0);
             }
             }
             break;
@@ -871,9 +871,9 @@ static int highScoreWindowHandler(message& msg)
         g_highScoreWindow->m_lastServe = now;
         for (int frame = 0; frame < 11; ++frame) {
             int& frameNumber = g_highScoreWindow
-                ->m_creatureFrames[g_highScoreWindow->m_isStandard][frame];
+                ->CreatureFrames[g_highScoreWindow->m_isStandard][frame];
             iconWidget*& creature = g_highScoreWindow
-                ->m_creatures[g_highScoreWindow->m_isStandard][frame];
+                ->Creatures[g_highScoreWindow->m_isStandard][frame];
             ++frameNumber;
             if (frameNumber >= creature->Sprite->GetNumFrames(0))
                 frameNumber = 0;

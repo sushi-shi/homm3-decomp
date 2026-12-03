@@ -140,8 +140,8 @@ public:
         CAMPAIGN_CREATURE_1_ID = 1015
     };
 
-    iconWidget* m_creatures[2][11];
-    int m_creatureFrames[2][11];
+    iconWidget* Creatures[2][11];
+    int CreatureFrames[2][11];
 
 private:
     unsigned char m_isStandard;
@@ -159,7 +159,7 @@ public:
 private:
     int m_creatureFrame;
     unsigned long m_lastServe;
-    Bitmap816* m_hiScoreBack[2];
+    Bitmap816* hiScoreBack[2];
 };
 SIZE(THighScoreWindow, 0x110);
 
