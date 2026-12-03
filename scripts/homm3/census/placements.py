@@ -541,6 +541,36 @@ def prefer_firm_data(data_names, firm_data, order_sources=None) -> bool:
     return changed
 
 
+def fitted_data_start(addends, retail_targets, target):
+    """The start of a datum that one body references through several DIR32
+    fields: `addends` are the compiled fields' addends (offsets into the
+    datum), `retail_targets` the addresses retail's absolute fields inside
+    the same function reach, and `target` the start one field proposes.
+    A body whose bytes differ from retail's may hold another element at a
+    field's offset (h3maped's hasMatchingDiagonalNeighbour reaches
+    firstDiagonalOffsets+0x10 where retail stores to +0x4), so the start
+    that the most addends land on wins when it alone does better than
+    `target`; otherwise `target` stands."""
+    addends = set(addends)
+    retail_targets = set(retail_targets)
+    if len(addends) < 2:
+        return target
+
+    def fit(start):
+        return sum(1 for a in addends if start + a in retail_targets)
+
+    scores = defaultdict(int)
+    for start in {value - a for value in retail_targets for a in addends}:
+        scores[start] = fit(start)
+    if not scores:
+        return target
+    best = max(scores.values())
+    leaders = [start for start, score in scores.items() if score == best]
+    if len(leaders) == 1 and best > fit(target):
+        return leaders[0]
+    return target
+
+
 def home_unit(name, units, unit_bodies, size, retail):
     """The unit whose copy of `name` sits at an address of census `size`
     whose bytes `retail(n)` returns: the first of `units` (the definers, in
@@ -835,6 +865,14 @@ def derive(log=print, want_suggestions=False):
                 out[a] = b
         return out
 
+    def retail_targets(rva):
+        """The addresses retail's absolute fields inside the function at
+        `rva` reach."""
+        lo = bisect.bisect_left(absolute, rva)
+        hi = bisect.bisect_left(absolute, rva + functions[rva])
+        return {value - base for value in (word(site) for site in absolute[lo:hi])
+                if value is not None}
+
     def divergence(body, relocs, rva):
         """The first offset where a placed body's fixed bytes leave retail's:
         past it a relocation's offset need not name the same instruction in
@@ -952,6 +990,15 @@ def derive(log=print, want_suggestions=False):
                     elif ref in tables:
                         moved += place_table(ref, target, f"vtable {ref} stored by {referrer(name, rva)}")
                     elif ref in data_definers and kind == DIR32:
+                        if diverged < len(body):
+                            fitted = fitted_data_start(
+                                (struct.unpack_from("<i", body, other)[0]
+                                 for other, (other_ref, other_kind) in relocs.items()
+                                 if other_ref == ref and other_kind == DIR32),
+                                retail_targets(rva), target)
+                            if fitted != target:
+                                at += " (start fitted to the function's absolute fields)"
+                                target = fitted
                         propose_data(ref, target, f"referenced by {referrer(name, rva)} at {at}",
                                      by_order_of=name if by_order else None)
             if not moved and not follow_data():
