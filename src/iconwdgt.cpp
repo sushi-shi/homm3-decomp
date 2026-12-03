@@ -18,11 +18,11 @@
 DC_ADDRESS(0x0d92fc, 0x54)
 iconWidget::iconWidget() : widget(0, 0, 0, 0, 0, 0)
 {
-    m_sprite = NULL;
-    m_frame = 0;
-    m_seqId = 0;
-    m_backColor = 0;
-    m_isFlipped = false;
+    Sprite = NULL;
+    Frame = 0;
+    seqId = 0;
+    BackColor = 0;
+    IsFlipped = false;
 }
 
 VA_COMPGEN(0x004ea6f0, 0x21, SCALAR_DELETING_DTOR, iconWidget)
@@ -34,13 +34,13 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
                        int frame, int sequence, bool flipped,
                        unsigned backColor, int style)
     : widget(x, y, w, h, id, style),
-      m_frame(frame),
-      m_seqId(sequence),
-      m_isFlipped(flipped),
-      m_backColor(static_cast<unsigned short>(backColor)),
-      m_postPostWalkSequence(cs_wait)
+      Frame(frame),
+      seqId(sequence),
+      IsFlipped(flipped),
+      BackColor(static_cast<unsigned short>(backColor)),
+      PostPostWalkSequence(cs_wait)
 {
-    m_sprite = image ? ResourceManager::GetSprite(image) : NULL;
+    Sprite = image ? ResourceManager::GetSprite(image) : NULL;
 }
 
 // Original: iconWidget::initialize; iconwdgt.cpp:75
@@ -52,12 +52,12 @@ void iconWidget::initialize(int x, int y, int w, int h, int id,
     unsigned int backColor, int style, unsigned char focusable)
 {
     widget::initialize(x, y, w, h, id, style);
-    m_sprite = ResourceManager::GetSprite(image);
-    m_frame = frame;
-    m_seqId = sequence;
-    m_isFlipped = flipped != 0;
-    m_backColor = static_cast<unsigned short>(backColor);
-    m_postPostWalkSequence = cs_wait;
+    Sprite = ResourceManager::GetSprite(image);
+    Frame = frame;
+    seqId = sequence;
+    IsFlipped = flipped != 0;
+    BackColor = static_cast<unsigned short>(backColor);
+    PostPostWalkSequence = cs_wait;
 }
 
 VA(0x004ea7b0, 0x55)
@@ -65,8 +65,8 @@ DC_ADDRESS(0x0d9464, 0x3e)
 MAC_ADDRESS(0x10c498, 0x7c)
 iconWidget::~iconWidget()
 {
-    if (m_sprite)
-        ResourceManager::Dispose(m_sprite);
+    if (Sprite)
+        ResourceManager::Dispose(Sprite);
 }
 
 // E:\gamedcs\iconwdgt.cpp:119
@@ -111,7 +111,7 @@ int iconWidget::main(message& msg)
                 setIconSequence(msg.m_extra & 0xFFFF);
                 return 1;
             case WIDGET_SET_ICON_COLOR:
-                m_backColor = static_cast<unsigned short>(msg.m_extra);
+                BackColor = static_cast<unsigned short>(msg.m_extra);
                 return 1;
             case WIDGET_SET_PALETTE:
                 setPalette(msg.m_extraText);
@@ -203,7 +203,7 @@ DC_ADDRESS(0x0d96bc, 0x12)
 MAC_ADDRESS(0x10c858, 0xc)
 int iconWidget::getRealWidth() const
 {
-    return m_sprite->GetWidth();
+    return Sprite->GetWidth();
 }
 
 VA(0x004eab30, 0x7)
@@ -211,7 +211,7 @@ DC_ADDRESS(0x0d96d0, 0x12)
 MAC_ADDRESS(0x10c864, 0xc)
 int iconWidget::getRealHeight() const
 {
-    return m_sprite->GetHeight();
+    return Sprite->GetHeight();
 }
 
 // The creature path is the one with real arithmetic: it centres on the
@@ -230,87 +230,87 @@ void iconWidget::draw() const
 
     switch (style) {
     case ICON_STYLE_PLAIN:
-        switch (m_sprite->get_resType()) {
+        switch (Sprite->get_resType()) {
         case RType_sprite:
-            m_sprite->Draw(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped, true);
+            Sprite->Draw(seqId, Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, true);
             break;
         case RType_creature:
-            m_sprite->DrawCreature(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
-                m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped, 0);
+            Sprite->DrawCreature(seqId, Frame, 0, 0, Sprite->GetWidth(),
+                Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, 0);
             break;
         case RType_advobj:
-            m_sprite->DrawAdvObj(m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped);
+            Sprite->DrawAdvObj(Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
         case RType_hero:
-            m_sprite->DrawHero(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
-                m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped);
+            Sprite->DrawHero(seqId, Frame, 0, 0, Sprite->GetWidth(),
+                Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
         case RType_tileset:
-            m_sprite->DrawTile(m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped, false);
+            Sprite->DrawTile(Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, false);
             break;
         case RType_pointer:
-            m_sprite->DrawPointer(m_frame, gpWindowManager->screenBitmap,
-                drawX, drawY, m_isFlipped);
+            Sprite->DrawPointer(Frame, gpWindowManager->screenBitmap,
+                drawX, drawY, IsFlipped);
             break;
         case RType_interface:
-            m_sprite->DrawInterface(m_frame, 0, 0, m_sprite->GetWidth(),
-                m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped);
+            Sprite->DrawInterface(Frame, 0, 0, Sprite->GetWidth(),
+                Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
         case RType_combat_hero:
-            m_sprite->DrawCombatHero(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
-                m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped);
+            Sprite->DrawCombatHero(seqId, Frame, 0, 0, Sprite->GetWidth(),
+                Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
         }
         break;
 
     case ICON_STYLE_CENTERED:
-        if (m_sprite->GetWidth() < width)
-            drawX += (width - m_sprite->GetWidth()) / 2;
-        if (m_sprite->GetHeight() + 2 < height)
-            drawY += height - m_sprite->GetHeight() - 2;
-        switch (m_sprite->get_resType()) {
+        if (Sprite->GetWidth() < width)
+            drawX += (width - Sprite->GetWidth()) / 2;
+        if (Sprite->GetHeight() + 2 < height)
+            drawY += height - Sprite->GetHeight() - 2;
+        switch (Sprite->get_resType()) {
         case RType_sprite:
-            m_sprite->Draw(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped, true);
+            Sprite->Draw(seqId, Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, true);
             break;
         case RType_creature:
-            m_sprite->DrawCreature(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
-                m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped, 0);
+            Sprite->DrawCreature(seqId, Frame, 0, 0, Sprite->GetWidth(),
+                Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, 0);
             break;
         case RType_advobj:
-            m_sprite->DrawAdvObj(m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped);
+            Sprite->DrawAdvObj(Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
         case RType_hero:
-            m_sprite->DrawHero(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
-                m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped);
+            Sprite->DrawHero(seqId, Frame, 0, 0, Sprite->GetWidth(),
+                Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
         case RType_tileset:
-            m_sprite->DrawTile(m_frame, 0, 0, m_sprite->GetWidth(), m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped, false);
+            Sprite->DrawTile(Frame, 0, 0, Sprite->GetWidth(), Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped, false);
             break;
         case RType_pointer:
-            m_sprite->DrawPointer(m_frame, gpWindowManager->screenBitmap,
-                drawX, drawY, m_isFlipped);
+            Sprite->DrawPointer(Frame, gpWindowManager->screenBitmap,
+                drawX, drawY, IsFlipped);
             break;
         case RType_interface:
-            m_sprite->DrawInterface(m_frame, 0, 0, m_sprite->GetWidth(),
-                m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped);
+            Sprite->DrawInterface(Frame, 0, 0, Sprite->GetWidth(),
+                Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
         case RType_combat_hero:
-            m_sprite->DrawCombatHero(m_seqId, m_frame, 0, 0, m_sprite->GetWidth(),
-                m_sprite->GetHeight(),
-                gpWindowManager->screenBitmap, drawX, drawY, m_isFlipped);
+            Sprite->DrawCombatHero(seqId, Frame, 0, 0, Sprite->GetWidth(),
+                Sprite->GetHeight(),
+                gpWindowManager->screenBitmap, drawX, drawY, IsFlipped);
             break;
         }
         break;
@@ -325,9 +325,9 @@ void iconWidget::draw() const
 
         sx = 0;
         sy = 0;
-        sw = m_sprite->GetWidth();
-        sh = m_sprite->GetHeight();
-        offX = width / 2 - m_sprite->GetCroppedWidth(cs_wait, 0) / 2 - m_sprite->GetCroppedX(cs_wait, 0);
+        sw = Sprite->GetWidth();
+        sh = Sprite->GetHeight();
+        offX = width / 2 - Sprite->GetCroppedWidth(cs_wait, 0) / 2 - Sprite->GetCroppedX(cs_wait, 0);
         offY = height - 275;
         if (offX < 0) {
             sx = -offX;
@@ -343,7 +343,7 @@ void iconWidget::draw() const
             sw = width - offX;
         if (offY + sh > height)
             sh = height - offY;
-        m_sprite->DrawCreature(m_seqId, m_frame, sx, sy, sw, sh,
+        Sprite->DrawCreature(seqId, Frame, sx, sy, sw, sh,
             gpWindowManager->screenBitmap, offX + drawX, offY + drawY, false, 0);
         break;
     }
@@ -356,7 +356,7 @@ DC_ADDRESS(0x0d9c7c, 0x28)
 MAC_ADDRESS(0x10cf60, 0x50)
 void iconWidget::setIconFrame(int newFrame)
 {
-    m_frame = newFrame % m_sprite->GetNumFrames(m_seqId);
+    Frame = newFrame % Sprite->GetNumFrames(seqId);
 }
 
 // E:\gamedcs\iconwdgt.cpp:444
@@ -366,8 +366,8 @@ DC_ADDRESS(0x0d9ca4, 0x8)
 MAC_ADDRESS(0x10cfb0, 0x10)
 void iconWidget::setIconSequence(int newSequence)
 {
-    m_seqId = newSequence;
-    m_frame = 0;
+    seqId = newSequence;
+    Frame = 0;
 }
 
 // E:\gamedcs\iconwdgt.cpp:452
@@ -377,7 +377,7 @@ void iconWidget::setPalette(const char* paletteName)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(paletteName);
     if (newPalette) {
-        m_sprite->SetPalette(newPalette->Palette);
+        Sprite->SetPalette(newPalette->Palette);
         ResourceManager::Dispose(newPalette);
     }
 }
@@ -387,9 +387,9 @@ DC_ADDRESS(0x0d9ce0, 0x84)
 MAC_ADDRESS(0x10d020, 0x54)
 void iconWidget::setPlayerPaletteColors(int whichPlayer)
 {
-    ::setPlayerPaletteColors(m_sprite->GetPalette(), whichPlayer);
+    ::setPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
     // DC 465 calls the non-const GetPalette24 reference accessor.
-    ::setPlayerPaletteColors(m_sprite->GetPalette24(), whichPlayer);
+    ::setPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
 }
 
 VA(0x004eb030, 0x22)
@@ -397,9 +397,9 @@ DC_ADDRESS(0x0d9d64, 0x2a)
 MAC_ADDRESS(0x10d074, 0x5c)
 void iconWidget::setSprite(const char* newSprite)
 {
-    if (m_sprite)
-        ResourceManager::Dispose(m_sprite);
-    m_sprite = ResourceManager::GetSprite(newSprite);
+    if (Sprite)
+        ResourceManager::Dispose(Sprite);
+    Sprite = ResourceManager::GetSprite(newSprite);
 }
 
 VA(0x004eb060, 0x1EB)
@@ -407,15 +407,15 @@ DC_ADDRESS(0x0d9d90, 0x158)
 MAC_ADDRESS(0x10d0d0, 0x210)
 void iconWidget::nextRandomFrame()
 {
-    if (m_frame + 1 < m_sprite->GetNumFrames(m_seqId)) {
-        setIconFrame(m_frame + 1);
+    if (Frame + 1 < Sprite->GetNumFrames(seqId)) {
+        setIconFrame(Frame + 1);
         return;
     }
     int chosen;
-    if (m_seqId == cs_prewalk) {
+    if (seqId == cs_prewalk) {
         chosen = cs_walk;
-    } else if (m_seqId == cs_postwalk) {
-        chosen = m_postPostWalkSequence;
+    } else if (seqId == cs_postwalk) {
+        chosen = PostPostWalkSequence;
     } else {
         do {
             const struct {
@@ -443,13 +443,13 @@ void iconWidget::nextRandomFrame()
                     break;
             }
             chosen = sequenceList[pick].m_sequenceId;
-        } while (m_sprite->GetNumFrames(chosen) <= 0);
-        if (chosen == cs_walk && m_seqId != cs_walk
-            && m_sprite->GetNumFrames(cs_prewalk) > 0) {
+        } while (Sprite->GetNumFrames(chosen) <= 0);
+        if (chosen == cs_walk && seqId != cs_walk
+            && Sprite->GetNumFrames(cs_prewalk) > 0) {
             chosen = cs_prewalk;
-        } else if (chosen != cs_walk && m_seqId == cs_walk
-                   && m_sprite->GetNumFrames(cs_postwalk) > 0) {
-            m_postPostWalkSequence = chosen;
+        } else if (chosen != cs_walk && seqId == cs_walk
+                   && Sprite->GetNumFrames(cs_postwalk) > 0) {
+            PostPostWalkSequence = chosen;
             chosen = cs_postwalk;
         }
     }
@@ -461,8 +461,8 @@ DC_ADDRESS(0x0d9ee8, 0xac)
 MAC_ADDRESS(0x10d2e0, 0x190)
 void iconWidget::nextRandomSiegeEngineFrame()
 {
-    if (m_frame + 1 < m_sprite->GetNumFrames(m_seqId)) {
-        setIconFrame(m_frame + 1);
+    if (Frame + 1 < Sprite->GetNumFrames(seqId)) {
+        setIconFrame(Frame + 1);
         return;
     }
     int chosen;
@@ -485,6 +485,6 @@ void iconWidget::nextRandomSiegeEngineFrame()
                 break;
         }
         chosen = sequenceList[pick].m_sequenceId;
-    } while (m_sprite->GetNumFrames(chosen) <= 0);
+    } while (Sprite->GetNumFrames(chosen) <= 0);
     setIconSequence(chosen);
 }

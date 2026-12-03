@@ -170,7 +170,7 @@ DC_ADDRESS(0x055448, 0x64)
 MAC_ADDRESS(0x05f6c0, 0xe4)
 void TBottomViewNewTurn::animate()
 {
-    if (m_frame == m_icon->m_sprite->GetNumFrames(0) - 1)
+    if (m_frame == m_icon->Sprite->GetNumFrames(0) - 1)
         return;
 
     unsigned long lastStep = m_lastStepTime;
@@ -933,7 +933,7 @@ void TBottomViewEnemyTurn::animate()
     if (GameTime::elapsedSince(lastStep) < m_frameDelay)
         return;
 
-    int numFrames = m_hourGlass->m_sprite->GetNumFrames(0);
+    int numFrames = m_hourGlass->Sprite->GetNumFrames(0);
 
     m_lastStepTime = GameTime::get();
 
@@ -975,7 +975,7 @@ void TBottomViewEnemyTurn::animate()
         m_step++;
 
     m_frame++;
-    if (m_frame >= m_sand->m_sprite->GetNumFrames(0))
+    if (m_frame >= m_sand->Sprite->GetNumFrames(0))
         m_frame = 0;
 
     m_hourGlass->setIconFrame(m_step);

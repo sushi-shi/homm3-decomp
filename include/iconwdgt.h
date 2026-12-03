@@ -32,12 +32,12 @@ public:
     // and SPRITE_FRAME (72) fall to the default, which is why both tables
     // carry a default at index 1 and index 8.
 
-    CSprite* m_sprite;
-    int m_frame;
-    int m_seqId;
-    bool m_isFlipped;
-    int m_postPostWalkSequence;
-    unsigned short m_backColor;
+    CSprite* Sprite;
+    int Frame;
+    int seqId;
+    bool IsFlipped;
+    int PostPostWalkSequence;
+    unsigned short BackColor;
 
     iconWidget();
     void initialize(int x, int y, int w, int h, int id, const char* image,

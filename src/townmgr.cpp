@@ -4279,7 +4279,7 @@ int TBlacksmithWindow::windowHandler(message& msg)
     if (elapsed >= 0) {
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
-        m_machineIcon->setIconFrame(m_machineIcon->m_frame + 1);
+        m_machineIcon->setIconFrame(m_machineIcon->Frame + 1);
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     }
     return 1;
@@ -4509,7 +4509,7 @@ int TShipWindow::windowHandler(message& msg)
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         m_boatFrame++;
-        if (m_boatFrame >= m_boatIcon->m_sprite->GetNumFrames(7))
+        if (m_boatFrame >= m_boatIcon->Sprite->GetNumFrames(7))
             m_boatFrame = 0;
         m_boatIcon->setIconFrame(m_boatFrame);
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
