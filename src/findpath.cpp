@@ -33,7 +33,7 @@ MAC_ADDRESS(0x0c4594, 0xc8)
 searchArray::searchArray()
 {
     cellData = NULL;
-    m_isMoatSlowed = NULL;
+    bIsMoatSlowed = NULL;
     danger_zones = NULL;
     maxQueueCount = 0;
     pay_transition_costs = 0;
@@ -70,7 +70,7 @@ void searchArray::init()
     valid_rectangle.bottom = MAP_HEIGHT;
     cellData = new pathCell[gpGame->getNumMapLevels() * MAP_HEIGHT
             * MAP_WIDTH * 2];
-    m_isMoatSlowed = new bool[COMBAT_GRID_CELLS];
+    bIsMoatSlowed = new bool[COMBAT_GRID_CELLS];
 }
 
 VA(0x004b1500, 0x2F)
@@ -80,10 +80,10 @@ void searchArray::close()
 {
     if (cellData)
         delete[] cellData;
-    if (m_isMoatSlowed)
-        delete[] m_isMoatSlowed;
+    if (bIsMoatSlowed)
+        delete[] bIsMoatSlowed;
     cellData = NULL;
-    m_isMoatSlowed = NULL;
+    bIsMoatSlowed = NULL;
 }
 
 // Dreamcast findpath.cpp:116 calls FindPath.h get_cell; inlined.
@@ -990,7 +990,7 @@ DC_ADDRESS(0x0a0804, 0x16a)
 MAC_ADDRESS(0x0c6a08, 0x1d0)
 void searchArray::setMoat(const army* currentArmy)
 {
-    memset(m_isMoatSlowed, 0, COMBAT_GRID_CELLS);
+    memset(bIsMoatSlowed, 0, COMBAT_GRID_CELLS);
     if (currentArmy->is(creatureFlyingArmy))
         return;
     if (currentArmy->armyType == eCreatureArchDevil)
@@ -999,15 +999,15 @@ void searchArray::setMoat(const army* currentArmy)
         return;
     if (gpCombatManager->bMoatOn) {
         { for (int hex = 0; hex < 11; ++hex) {
-            m_isMoatSlowed[g_moatHexes[hex]] = true;
+            bIsMoatSlowed[g_moatHexes[hex]] = true;
             if (gpCombatManager->moatIsWide)
-                m_isMoatSlowed[g_innerMoatHexes[hex]] = true;
+                bIsMoatSlowed[g_innerMoatHexes[hex]] = true;
         } }
         if (gpCombatManager->iDoorStatus != DOOR_UP
                 || currentArmy->getControllingSide() == 1) {
-            m_isMoatSlowed[g_moatHexes[5]] = false;
+            bIsMoatSlowed[g_moatHexes[5]] = false;
             if (gpCombatManager->moatIsWide)
-                m_isMoatSlowed[g_innerMoatHexes[5]] = false;
+                bIsMoatSlowed[g_innerMoatHexes[5]] = false;
         }
     }
     { for (int cell = 0; cell < COMBAT_GRID_CELLS; ++cell) {
@@ -1015,12 +1015,12 @@ void searchArray::setMoat(const army* currentArmy)
             const combatManager::TObstacle* obstacle =
                 &gpCombatManager->getObstacle(gpCombatManager->cell[cell].obstacleIndex);
             if (obstacle->isVisible(currentArmy->getOwningSide()))
-                m_isMoatSlowed[cell] = true;
+                bIsMoatSlowed[cell] = true;
         }
     } }
-    m_isMoatSlowed[currentArmy->gridIndex] = false;
+    bIsMoatSlowed[currentArmy->gridIndex] = false;
     if (currentArmy->is(creatureDoubleWide))
-        m_isMoatSlowed[currentArmy->getSecondGridIndex()] = false;
+        bIsMoatSlowed[currentArmy->getSecondGridIndex()] = false;
 }
 
 // E:\gamedcs\findpath.cpp:1136. DC 1143/1165 test the result vector's own
@@ -1307,8 +1307,8 @@ DC_ADDRESS(0x0a10b0, 0x12)
 MAC_ADDRESS(0x0c772c, 0x18)
 void searchArray::lowerDoor()
 {
-    m_isMoatSlowed[0x5f] = false;
-    m_isMoatSlowed[0x5e] = false;
+    bIsMoatSlowed[0x5f] = false;
+    bIsMoatSlowed[0x5e] = false;
 }
 
 // Dreamcast findpath.cpp:1436 calls get_hex before computing the time.

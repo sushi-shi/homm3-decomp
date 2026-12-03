@@ -201,7 +201,7 @@ public:
     // FindCombatPath does the neighbour's `+/- 1` in 16-bit arithmetic. Its
     // raw-byte return and the 0/1 setters identify a bool map.
     DC_ADDRESS(0x028018, 0xa)
-    bool isMoat(short hex) const { return m_isMoatSlowed[hex]; }
+    bool isMoat(short hex) const { return bIsMoatSlowed[hex]; }
 
     // E:\\gamedcs\\findpath.h:247. Inlined in move_hero and
     // AI_choose_destination. ?limit_was_reached@searchArray@@QBA_NXZ proves
@@ -311,7 +311,7 @@ private:
     // One byte per combat hex, indexed by a SIGN-EXTENDED hex
     // (`movsx edx, si; cmp byte [edx + eax], 0` in move_toward
     // 0x41f580) - a map, as the dtor's `delete` already implied.
-    bool* m_isMoatSlowed;
+    bool* bIsMoatSlowed;
     // +0x6c. `long*` (not void*) from get_danger_value's `[ecx + edx*4]`
     // load - the danger map is one signed word per cell.
     long* danger_zones;
