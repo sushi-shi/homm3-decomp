@@ -222,6 +222,14 @@ object is the same when the `.pch` is created and when it is reused):
   destructor, `type_random_map`'s deleting destructor) move as well and the
   breaks rise to 22: retail's precompiled part ended before those headers.
 
+- In the tree (2026-12-03, per-object `/Fp`): `rmg_river` on the game
+  flags plus `/YX`, with `<string>` and `terrain.h` ahead of a
+  `#pragma hdrstop` before `rmg.h`, still emits its ten masks first, ahead
+  of its own initializer and code; retail runs them after the unit's guard.
+  So `<string>` ahead of the masks is not enough in a real unit; what else
+  the original precompiled part held before `terrain.h` is the open
+  question, and the profile stays unchanged until it is answered.
+
 So these six objects, all sources the game shares with the map editor,
 were compiled against a precompiled header that held `terrain.h` (and, for
 `objecttype`, `<iostream>` after it) but not `rmg.h`; every other object
