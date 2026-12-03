@@ -253,7 +253,7 @@ The canonical `hero::getPrimarySkill` (0x5bde40) demonstrates that identical
 retained helper bytes do not imply identical expanded callers. Its signed-byte
 temporary and direct `m_stats[skill]` expressions both emit the exact 49-byte
 body. The latter closes `type_spellvalue::type_spellvalue` (64.3242% to exact)
-and `swapManager::update` (89.3496% to exact), and restores the exact retained
+and `swapManager::Update` (89.3496% to exact), and restores the exact retained
 `_Unguarded_partition<type_monster_data>` body in `ai_combat`. In the first
 caller, the source change switches the two insertion-sort inline decisions
 into retail's order; in the second, it restores register allocation. DC

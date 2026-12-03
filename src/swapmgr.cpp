@@ -107,7 +107,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
         m_receiveButton = new button(
             0x15f, 0xbd, 0x62, 0x30, kSwapReceiveFromAlly,
             "trrecb.def", 0, 1, false, 0, 2);
-        updateArrows();
+        UpdateArrows();
     } else {
         if (heroes[1]->playerOwner != gpGame->getLocalPlayerGamePos()) {
             Widgets.push_back(new bitmapBorder(
@@ -696,7 +696,7 @@ TSwapWindow::~TSwapWindow()
 VA(0x005ae430, 0xCB)
 DC_ADDRESS(0x15c384, 0xec)
 MAC_ADDRESS(0x1a5c4c, 0x12c)
-void TSwapWindow::updateArrows()
+void TSwapWindow::UpdateArrows()
 {
     if (!m_leftArrow)
         return;
@@ -705,7 +705,7 @@ void TSwapWindow::updateArrows()
 
     if (g_swapManager->m_givingToAlly)
     {
-        if (g_swapManager->isLeftHero())
+        if (g_swapManager->IsLeftHero())
         {
             m_leftArrow->hide();
             m_rightArrow->show();
@@ -719,7 +719,7 @@ void TSwapWindow::updateArrows()
     }
     else
     {
-        if (g_swapManager->isLeftHero())
+        if (g_swapManager->IsLeftHero())
         {
             m_leftArrow->show();
             m_rightArrow->hide();
@@ -773,7 +773,7 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
         && gpGame->isHuman(rightHero->playerOwner))
     {
         m_humanPlayerTrade = 1;
-        if (isLeftHero())
+        if (IsLeftHero())
             m_givingToAlly = 1;
         else
             m_givingToAlly = 0;
@@ -785,7 +785,7 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
 VA(0x005ae5b0, 0x19B)
 DC_ADDRESS(0x15c534, 0x114)
 MAC_ADDRESS(0x1a5eb4, 0x2c0)
-void swapManager::reset()
+void swapManager::Reset()
 {
     message msg;
 
@@ -824,7 +824,7 @@ void swapManager::reset()
 // in Complete; the window draw boundary and return value remain shared.
 DC_ADDRESS(0x15c648, 0x24)
 MAC_ADDRESS(0x1a6174, 0x64)
-int swapManager::drawSwapWin()
+int swapManager::DrawSwapWin()
 {
     m_parent->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                          heroWindow::MAX_WIDGET_ID);
@@ -850,7 +850,7 @@ int swapManager::open(int newPriority)
     if (!m_parent)
         memError();
 
-    reset();
+    Reset();
 
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -916,10 +916,10 @@ int swapManager::open(int newPriority)
         }
     }
 
-    updateBackpack(0);
-    updateBackpack(1);
+    UpdateBackpack(0);
+    UpdateBackpack(1);
     gpAdvManager->disableButtons();
-    update();
+    Update();
 
     gpWindowManager->AddWindow(m_parent, -1, true);
     KBChangeMenu(gDefaultMenu);
@@ -957,7 +957,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        int otherPlayer = g_swapManager->getOtherHero()->playerOwner;
+        int otherPlayer = g_swapManager->GetOtherHero()->playerOwner;
         if (gpGame->getGamePosFromDPID(pNetMsg->m_dpidFrom)
             == otherPlayer)
             m_field0c = 1;
@@ -966,7 +966,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
     }
 
     case RS_HERO_UPDATE:
-        g_swapManager->handleHeroUpdateMsg(pNetMsg);
+        g_swapManager->HandleHeroUpdateMsg(pNetMsg);
         break;
 
     case RS_TRADE_REQUEST_DONE:
@@ -984,7 +984,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         break;
 
     case RS_GIVE_ME_STUFF:
-        g_swapManager->onGiveMeStuffMsg();
+        g_swapManager->OnGiveMeStuffMsg();
         break;
 
     default:
@@ -1022,7 +1022,7 @@ void swapManager::close()
 VA(0x005aedc0, 0x140)
 DC_ADDRESS(0x15cadc, 0x1ee)
 MAC_ADDRESS(0x1a67d8, 0x204)
-void swapManager::drawSelector()
+void swapManager::DrawSelector()
 {
     int x = 0;
     int y = 0;
@@ -1084,7 +1084,7 @@ void swapManager::drawSelector()
 // E:\gamedcs\swapmgr.cpp:914
 DC_ADDRESS(0x15cccc, 0x5e)
 MAC_ADDRESS(0x1a69dc, 0xc4)
-inline void swapManager::updateArtifactWidget(long id, TArtifact artifact)
+inline void swapManager::update_artifact_widget(long id, TArtifact artifact)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -1108,7 +1108,7 @@ inline void swapManager::updateArtifactWidget(long id, TArtifact artifact)
 VA(0x005aef00, 0x24C)
 DC_ADDRESS(0x15cd2c, 0x8e)
 MAC_ADDRESS(0x1a6aa0, 0x17c)
-void swapManager::updateSlot(int iHero, TArtifactSlot slot)
+void swapManager::UpdateSlot(int iHero, TArtifactSlot slot)
 {
     int artifact = m_heroes[iHero]->getArtifact(TArtifactSlot(slot)).type;
     if (artifact == eArtifactNone)
@@ -1141,22 +1141,22 @@ void swapManager::updateSlot(int iHero, TArtifactSlot slot)
     {
         int converted;
         converted = artifact;
-        updateArtifactWidget(
+        update_artifact_widget(
             kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
             TArtifact(converted));
         converted = 0x90;
-        updateArtifactWidget(
+        update_artifact_widget(
             kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
             TArtifact(converted));
     }
     else
     {
-        updateArtifactWidget(
+        update_artifact_widget(
             kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
             eArtifactNone);
         int converted;
         converted = artifact;
-        updateArtifactWidget(
+        update_artifact_widget(
             kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
             TArtifact(converted));
     }
@@ -1166,7 +1166,7 @@ void swapManager::updateSlot(int iHero, TArtifactSlot slot)
 // UpdateSlot walk; inlined into both callers.
 DC_ADDRESS(0x15cdbc, 0x64)
 MAC_ADDRESS(0x1a6c1c, 0x70)
-void swapManager::updateAllSlots()
+void swapManager::update_all_slots()
 {
     for (int hero = 0; hero < 2; ++hero)
         for (int slot = const_first_artifact_slot;
@@ -1175,7 +1175,7 @@ void swapManager::updateAllSlots()
             // Complete adds ordinal 18 to Dreamcast's public TArtifactSlot
             // domain; keep the proved callee ABI and make that revision
             // boundary explicit instead of flattening UpdateSlot to int.
-            updateSlot(hero, static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
+            UpdateSlot(hero, static_cast<TArtifactSlot>(slot) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
 }
 
 // E:\gamedcs\swapmgr.cpp:977
@@ -1183,7 +1183,7 @@ void swapManager::updateAllSlots()
 // in UpdateBackpack, with the parameterized subscript.
 DC_ADDRESS(0x15ce20, 0x84)
 MAC_ADDRESS(0x1a6c8c, 0x108)
-void swapManager::updateBackpackItem(int iHero, int i)
+void swapManager::UpdateBackpackItem(int iHero, int i)
 {
     message msg;
     type_artifact artifact = m_heroes[iHero]->getBackpack(i);
@@ -1210,13 +1210,13 @@ void swapManager::updateBackpackItem(int iHero, int i)
 VA(0x005af150, 0x157)
 DC_ADDRESS(0x15cea4, 0xb0)
 MAC_ADDRESS(0x1a6d94, 0x160)
-void swapManager::updateBackpack(int iHero)
+void swapManager::UpdateBackpack(int iHero)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
 
     for (int i = 0; i < 5; ++i)
-        updateBackpackItem(iHero, i);
+        UpdateBackpackItem(iHero, i);
 
     msg.codeX = (m_heroes[iHero]->getLastBackpackIndex() + 1 > 5)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
@@ -1240,7 +1240,7 @@ void swapManager::updateBackpack(int iHero)
 VA(0x005af2b0, 0x2DD)
 DC_ADDRESS(0x15cf54, 0x1fc)
 MAC_ADDRESS(0x1a6ef4, 0x2b0)
-void swapManager::handleMonster(int iHero, int iMonster, int bRightMouse, bool bShift)
+void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift)
 {
     if (bRightMouse)
     {
@@ -1253,7 +1253,7 @@ void swapManager::handleMonster(int iHero, int iMonster, int bRightMouse, bool b
     if (m_armySelectionPending)
     {
         if (m_heroes[iHero]->heroArmy.m_armies[iMonster] != eCreatureNone
-            && canModHero(iHero))
+            && CanModHero(iHero))
         {
             m_sourceHeroIndex = iHero;
             m_destinationHeroIndex = -1;
@@ -1274,14 +1274,14 @@ void swapManager::handleMonster(int iHero, int iMonster, int bRightMouse, bool b
             }
         }
         else
-            reset();
+            Reset();
         return;
     }
 
     m_destinationHeroIndex = iHero;
     m_destinationArmySlot = iMonster;
     if (m_sourceHeroIndex == iHero && m_sourceArmySlot == iMonster)
-        viewMon();
+        ViewMon();
     else if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
     {
         if ((g_splitArmyMode || bShift)
@@ -1290,15 +1290,15 @@ void swapManager::handleMonster(int iHero, int iMonster, int bRightMouse, bool b
                        == m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[m_sourceArmySlot]))
         {
             g_splitArmyMode = 0;
-            if (canModHero(m_destinationHeroIndex))
+            if (CanModHero(m_destinationHeroIndex))
                 m_heroes[m_sourceHeroIndex]->heroArmy.splitArmy(
                     m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy, m_destinationArmySlot, 1, 1);
         }
         else
-            swapMons();
+            SwapMons();
     }
 
-    reset();
+    Reset();
 }
 
 // E:\gamedcs\swapmgr.cpp:1106
@@ -1311,7 +1311,7 @@ void swapManager::handleMonster(int iHero, int iMonster, int bRightMouse, bool b
 VA(0x005af590, 0x3F7)
 DC_ADDRESS(0x15d150, 0x190)
 MAC_ADDRESS(0x1a71a4, 0x450)  // Main roster/callees + full retail body
-void swapManager::handleArtifactClick(long side, long id, bool right_click)
+void swapManager::handle_artifact_click(long side, long id, bool right_click)
 {
     TArtifactSlot slot =
         static_cast<TArtifactSlot>(id) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -1337,8 +1337,8 @@ void swapManager::handleArtifactClick(long side, long id, bool right_click)
                                 oldArtifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             ourHero->disassembleCombinationArtifact(slot);
-                            this->update();
-                            drawSwapWin();
+                            this->Update();
+                            DrawSwapWin();
                         }
                         return;
                     }
@@ -1349,8 +1349,8 @@ void swapManager::handleArtifactClick(long side, long id, bool right_click)
                                 oldArtifact.type)
                             == DIALOG_RETURN_ACCEPT) {
                             ourHero->assembleCombinationArtifact(targetCombo, slot);
-                            this->update();
-                            drawSwapWin();
+                            this->Update();
+                            DrawSwapWin();
                         }
                         return;
                     }
@@ -1372,14 +1372,14 @@ void swapManager::handleArtifactClick(long side, long id, bool right_click)
             return;
         }
 
-        if (canModHero(side)) {
+        if (CanModHero(side)) {
             g_heroScreenDraggedArtifact = oldArtifact;
             ourHero->removeArtifact(slot);
-            this->update();
+            this->Update();
             gpMouseManager->SetPointer(
                 g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
-            reset();
+            Reset();
         }
         return;
     }
@@ -1406,20 +1406,20 @@ void swapManager::handleArtifactClick(long side, long id, bool right_click)
         if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
             ourHero->offerCombinationArtifactAssembly(slot);
         g_heroScreenDraggedArtifact.type = eArtifactNone;
-        this->update();
+        this->Update();
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
-        reset();
-    } else if (canModHero(side)) {
+        Reset();
+    } else if (CanModHero(side)) {
         ourHero->removeArtifact(slot);
         ourHero->equipArtifact(g_heroScreenDraggedArtifact, slot);
         if (gpGame->m_gameVersion >= GAME_VERSION_SOD)
             ourHero->offerCombinationArtifactAssembly(slot);
         g_heroScreenDraggedArtifact = oldArtifact;
-        this->update();
+        this->Update();
         gpMouseManager->SetPointer(
             g_heroScreenDraggedArtifact.type,
             mouseManager::ARTIFACT_SET);
-        reset();
+        Reset();
     }
 }
 
@@ -1427,21 +1427,21 @@ void swapManager::handleArtifactClick(long side, long id, bool right_click)
 VA(0x005af990, 0x251)
 DC_ADDRESS(0x15d2e0, 0x160)
 MAC_ADDRESS(0x1a75f4, 0x1a8)  // roster bracket + body/callees
-void swapManager::handleBackpackClick(long side, long id, bool right_click)
+void swapManager::handle_backpack_click(long side, long id, bool right_click)
 {
     hero* ourHero = m_heroes[side];
     type_artifact oldArtifact = ourHero->getBackpack(id);
 
     if (g_heroScreenDraggedArtifact.type == eArtifactNone) {
-        if (oldArtifact.type != eArtifactNone && canModHero(side)) {
+        if (oldArtifact.type != eArtifactNone && CanModHero(side)) {
             if (right_click) {
                 ourHero->viewArtifact(oldArtifact, right_click);
                 return;
             }
             g_heroScreenDraggedArtifact = oldArtifact;
             ourHero->removeBackpackArtifact(id);
-            updateBackpack(side);
-            updateAllSlots();
+            UpdateBackpack(side);
+            update_all_slots();
             gpMouseManager->SetPointer(
                 g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
@@ -1457,8 +1457,8 @@ void swapManager::handleBackpackClick(long side, long id, bool right_click)
             return;
         }
         g_heroScreenDraggedArtifact.type = eArtifactNone;
-        updateBackpack(side);
-        updateAllSlots();
+        UpdateBackpack(side);
+        update_all_slots();
         gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
 }
@@ -1466,10 +1466,10 @@ void swapManager::handleBackpackClick(long side, long id, bool right_click)
 VA(0x005afbf0, 0x17A)
 DC_ADDRESS(0x15d440, 0x6a)
 MAC_ADDRESS(0x1a779c, 0x144)
-void swapManager::sendHeroUpdate()
+void swapManager::SendHeroUpdate()
 {
     if (gbRemoteOn && m_humanPlayerTrade && m_givingToAlly) {
-        int otherPlayer = getOtherHero()->playerOwner;
+        int otherPlayer = GetOtherHero()->playerOwner;
         if (!m_netMsgHandler->getAbortPopupMsg()) {
             hero* leftHero = m_heroes[0];
             hero* rightHero = m_heroes[1];
@@ -1483,7 +1483,7 @@ void swapManager::sendHeroUpdate()
 // inlined into both exits of Main.
 DC_ADDRESS(0x15de34, 0xc)
 MAC_ADDRESS(0x1a8714, 0x18)
-inline int swapManager::exitSwapManager(message& msg)
+inline int swapManager::ExitSwapManager(message& msg)
 {
     msg.id = MESSAGE_EXECUTIVE;
     msg.codeX = EXECUTIVE_COMMAND_RETURN_RESULT;
@@ -1494,7 +1494,7 @@ inline int swapManager::exitSwapManager(message& msg)
 // dispatcher has no corresponding instructions at Main's attested call site;
 // keep the source boundary while recording that proven revision removal.
 DC_ADDRESS(0x15de40, 0x4c8)
-inline void swapManager::swapSide()
+inline void swapManager::swap_side()
 {
 }
 
@@ -1541,9 +1541,9 @@ int swapManager::main(message& msg)
     {
         if (gbRemoteOn)
         {
-            transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner, false, true);
+            transmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
         }
-        return exitSwapManager(msg);
+        return ExitSwapManager(msg);
     }
 
     if (gbRemoteOn)
@@ -1551,9 +1551,9 @@ int swapManager::main(message& msg)
         m_netMsgHandler->checkHandleNet(0, NULL);
         if (static_cast<CSwapMgrNetMsgHandler*>(m_netMsgHandler)->m_field0c)
         {
-            if (isLeftHero())
+            if (IsLeftHero())
             {
-                transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner, false, true);
+                transmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
             }
             exitFlag = 1;
         }
@@ -1566,9 +1566,9 @@ int swapManager::main(message& msg)
         case MESSAGE_RIGHT_BUTTON_DOWN:
             if (!rightMouse)
             {
-                reset();
-                this->update();
-                drawSwapWin();
+                Reset();
+                this->Update();
+                DrawSwapWin();
             }
             break;
 
@@ -1577,13 +1577,13 @@ int swapManager::main(message& msg)
             {
             case widget::WIDGET_DESELECT:
                 if (!rightMouse)
-                    onWidgetDeselect(msg, exitFlag);
+                    OnWidgetDeselect(msg, exitFlag);
                 break;
 
             case widget::WIDGET_END_DIALOG:
                 if (gbRemoteOn && m_humanPlayerTrade)
                 {
-                    transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner,
+                    transmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner,
                                        false, true);
                 }
                 exitFlag = 1;
@@ -1649,23 +1649,23 @@ int swapManager::main(message& msg)
 
                 case kSwapRolloverHeroLeft:
                     if (g_heroScreenDraggedArtifact.type == eArtifactNone
-                        && isLeftHero() && m_givingToAlly)
+                        && IsLeftHero() && m_givingToAlly)
                     {
                         heroView(m_heroes[0]->id, 1, 0, 0);
-                        drawSwapWin();
-                        reset();
-                        sendHeroUpdate();
+                        DrawSwapWin();
+                        Reset();
+                        SendHeroUpdate();
                     }
                     break;
 
                 case kSwapRolloverHeroRight:
                     if (g_heroScreenDraggedArtifact.type == eArtifactNone
-                        && isRightHero() && m_givingToAlly)
+                        && IsRightHero() && m_givingToAlly)
                     {
                         heroView(m_heroes[1]->id, 1, 0, 0);
-                        drawSwapWin();
-                        reset();
-                        sendHeroUpdate();
+                        DrawSwapWin();
+                        Reset();
+                        SendHeroUpdate();
                     }
                     break;
 
@@ -1688,10 +1688,10 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLeftArtifact16:
                 case kSwapRolloverLeftArtifact17:
                 case kSwapRolloverLeftArtifact18:
-                    handleArtifactClick(
+                    handle_artifact_click(
                         0, msg.codeY - kSwapRolloverLeftArtifact0,
                         rightMouse);
-                    sendHeroUpdate();
+                    SendHeroUpdate();
                     break;
 
                 case kSwapRolloverRightArtifact0:
@@ -1713,10 +1713,10 @@ int swapManager::main(message& msg)
                 case kSwapRolloverRightArtifact16:
                 case kSwapRolloverRightArtifact17:
                 case kSwapRolloverRightArtifact18:
-                    handleArtifactClick(
+                    handle_artifact_click(
                         1, msg.codeY - kSwapRolloverRightArtifact0,
                         rightMouse);
-                    sendHeroUpdate();
+                    SendHeroUpdate();
                     break;
 
                 case kSwapRolloverLeftBackpack0:
@@ -1724,10 +1724,10 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLeftBackpack2:
                 case kSwapRolloverLeftBackpack3:
                 case kSwapRolloverLeftBackpack4:
-                    handleBackpackClick(
+                    handle_backpack_click(
                         0, msg.codeY - kSwapRolloverLeftBackpack0,
                         rightMouse);
-                    sendHeroUpdate();
+                    SendHeroUpdate();
                     break;
 
                 case kSwapRolloverRightBackpack0:
@@ -1735,11 +1735,11 @@ int swapManager::main(message& msg)
                 case kSwapRolloverRightBackpack2:
                 case kSwapRolloverRightBackpack3:
                 case kSwapRolloverRightBackpack4:
-                    handleBackpackClick(
+                    handle_backpack_click(
                         1, msg.codeY - kSwapRolloverRightBackpack0,
                         rightMouse);
-                    sendHeroUpdate();
-                    swapSide();
+                    SendHeroUpdate();
+                    swap_side();
                     break;
 
                 case kSwapRolloverLeftArmy0:
@@ -1752,10 +1752,10 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
-                        handleMonster(
+                        HandleMonster(
                             0, msg.codeY - kSwapRolloverLeftArmy0,
                             rightMouse, shift);
-                        sendHeroUpdate();
+                        SendHeroUpdate();
                     }
                     break;
 
@@ -1769,10 +1769,10 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
-                        handleMonster(
+                        HandleMonster(
                             0, msg.codeY - kSwapRolloverLeftArmyCount0,
                             rightMouse, shift);
-                        sendHeroUpdate();
+                        SendHeroUpdate();
                     }
                     break;
 
@@ -1786,10 +1786,10 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
-                        handleMonster(
+                        HandleMonster(
                             1, msg.codeY - kSwapRolloverRightArmy0,
                             rightMouse, shift);
-                        sendHeroUpdate();
+                        SendHeroUpdate();
                     }
                     break;
 
@@ -1803,10 +1803,10 @@ int swapManager::main(message& msg)
                     if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
                     {
-                        handleMonster(
+                        HandleMonster(
                             1, msg.codeY - kSwapRolloverRightArmyCount0,
                             rightMouse, shift);
-                        sendHeroUpdate();
+                        SendHeroUpdate();
                     }
                     break;
 
@@ -1995,9 +1995,9 @@ int swapManager::main(message& msg)
 
                 if (!rightMouse && msg.codeY != kSwapNoRefreshWidget)
                 {
-                    this->update();
-                    drawSwapWin();
-                    drawSelector();
+                    this->Update();
+                    DrawSwapWin();
+                    DrawSelector();
                 }
                 break;
             }
@@ -2008,7 +2008,7 @@ int swapManager::main(message& msg)
             if (msg.codeY == gpWindowManager->lastHover)
                 return MESSAGE_DISPATCH_CONSUME;
             gpWindowManager->lastHover = msg.codeY;
-            setRolloverText(msg.codeY);
+            SetRolloverText(msg.codeY);
             break;
         }
     }
@@ -2016,11 +2016,11 @@ int swapManager::main(message& msg)
     if (chatMan.chatChanged() || chatMan.hasOldChat())
     {
         chatMan.updateWidget(m_parent->m_chatText, true, 20);
-        onChatUpdate();
+        OnChatUpdate();
     }
 
     if (exitFlag == 1)
-        return exitSwapManager(msg);
+        return ExitSwapManager(msg);
     return MESSAGE_DISPATCH_CONSUME;
 }
 
@@ -2036,7 +2036,7 @@ int swapManager::main(message& msg)
 VA(0x005b08b0, 0x4EF)
 DC_ADDRESS(0x15e308, 0x552)
 MAC_ADDRESS(0x1a872c, 0x5a8)  // retail byte table + DC statement roster
-void swapManager::setRolloverText(int codeY)
+void swapManager::SetRolloverText(int codeY)
 {
     if (m_parent->m_chatEdit->focus)
         return;
@@ -2223,7 +2223,7 @@ void swapManager::setRolloverText(int codeY)
 // order.
 DC_ADDRESS(0x15e85c, 0x5e)
 MAC_ADDRESS(0x1a8cd4, 0xa0)
-void swapManager::viewMon()
+void swapManager::ViewMon()
 {
     gpGame->viewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
                      NULL, 0x77, 0x14,
@@ -2233,7 +2233,7 @@ void swapManager::viewMon()
 VA(0x005b0da0, 0x141)
 DC_ADDRESS(0x15e8bc, 0x142)
 MAC_ADDRESS(0x1a8d74, 0x1ac)
-void swapManager::swapMons()
+void swapManager::SwapMons()
 {
     int nonemptyTroops = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot)
@@ -2256,7 +2256,7 @@ void swapManager::swapMons()
         if (source->getNumArmies() == 1
             && destination->m_armies[m_destinationArmySlot] == eCreatureNone)
             return;
-        if (!canModHero(m_destinationHeroIndex)
+        if (!CanModHero(m_destinationHeroIndex)
             && destination->m_armies[m_destinationArmySlot] != eCreatureNone)
             return;
     }
@@ -2267,7 +2267,7 @@ void swapManager::swapMons()
 VA(0x005b0ef0, 0x1D4)
 DC_ADDRESS(0x15ea00, 0x190)
 MAC_ADDRESS(0x1a8f20, 0x2a4)  // body/callee corroborates
-void swapManager::update()
+void swapManager::Update()
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -2328,17 +2328,17 @@ void swapManager::update()
         }
     }
 
-    updateAllSlots();
+    update_all_slots();
 }
 
 // E:\gamedcs\swapmgr.cpp:2140. The older build retains this refresh
 // boundary; Complete inlines it at Main's chat-refresh site.
 DC_ADDRESS(0x15eb90, 0x1a)
 MAC_ADDRESS(0x1a91c4, 0x34)
-inline void swapManager::onChatUpdate()
+inline void swapManager::OnChatUpdate()
 {
-    drawSwapWin();
-    update();
+    DrawSwapWin();
+    Update();
 }
 
 // E:\gamedcs\swapmgr.cpp:2147
@@ -2346,7 +2346,7 @@ inline void swapManager::onChatUpdate()
 // UpdateBackpack(0/1), Update, DrawSwapWin helper order; inlined.
 DC_ADDRESS(0x15ebac, 0xaa)
 MAC_ADDRESS(0x1a91f8, 0x7a0)
-void swapManager::handleHeroUpdateMsg(CNetMsg* pNetMsg)
+void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
 {
     CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(pNetMsg);
     gpGame->heroPool[update->m_leftHero.id] = update->m_leftHero;
@@ -2354,10 +2354,10 @@ void swapManager::handleHeroUpdateMsg(CNetMsg* pNetMsg)
 
     if (!m_netMsgHandler->isInPopup())
     {
-        updateBackpack(0);
-        updateBackpack(1);
-        this->update();
-        drawSwapWin();
+        UpdateBackpack(0);
+        UpdateBackpack(1);
+        this->Update();
+        DrawSwapWin();
     }
 }
 
@@ -2368,58 +2368,58 @@ void swapManager::handleHeroUpdateMsg(CNetMsg* pNetMsg)
 VA(0x005b10d0, 0x2A8)
 DC_ADDRESS(0x15ec58, 0x1a0)
 MAC_ADDRESS(0x1a9998, 0x234)  // switch ids/callees + ret 8
-void swapManager::onWidgetDeselect(message& msg, int& exitFlag)
+void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
 {
     switch (msg.codeY)
     {
     case kSwapLeftBackpackLeft:
         m_heroes[0]->rotateBackpackLeft();
-        updateBackpack(0);
-        drawSwapWin();
-        sendHeroUpdate();
+        UpdateBackpack(0);
+        DrawSwapWin();
+        SendHeroUpdate();
         break;
 
     case kSwapRightBackpackLeft:
         m_heroes[1]->rotateBackpackLeft();
-        updateBackpack(1);
-        drawSwapWin();
-        sendHeroUpdate();
+        UpdateBackpack(1);
+        DrawSwapWin();
+        SendHeroUpdate();
         break;
 
     case kSwapLeftBackpackRight:
         m_heroes[0]->rotateBackpackRight();
-        updateBackpack(0);
-        drawSwapWin();
-        sendHeroUpdate();
+        UpdateBackpack(0);
+        DrawSwapWin();
+        SendHeroUpdate();
         break;
 
     case kSwapRightBackpackRight:
         m_heroes[1]->rotateBackpackRight();
-        updateBackpack(1);
-        drawSwapWin();
-        sendHeroUpdate();
+        UpdateBackpack(1);
+        DrawSwapWin();
+        SendHeroUpdate();
         break;
 
     case kSwapLeftQuestLog:
-        if (isLeftHero())
+        if (IsLeftHero())
             DoQuestLog(g_netLocalGamePos);
         break;
 
     case kSwapRightQuestLog:
-        if (isRightHero())
+        if (IsRightHero())
             DoQuestLog(g_netLocalGamePos);
         break;
 
     case kSwapSplitLeft:
     case kSwapSplitRight:
         g_splitArmyMode = 1;
-        this->update();
-        drawSwapWin();
-        drawSelector();
+        this->Update();
+        DrawSwapWin();
+        DrawSelector();
         break;
 
     case kSwapReceiveFromAlly:
-        onReceiveFromAlly();
+        OnReceiveFromAlly();
         break;
 
     case kSwapTradeRequestDone:
@@ -2427,7 +2427,7 @@ void swapManager::onWidgetDeselect(message& msg, int& exitFlag)
             && g_currentPlayer->isLocalHuman()
             && m_humanPlayerTrade)
         {
-            transmitRemoteData(&CTradeRequestDoneMsg(), getOtherHero()->playerOwner, false, true);
+            transmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
         }
         exitFlag = 1;
         break;
@@ -2439,7 +2439,7 @@ void swapManager::onWidgetDeselect(message& msg, int& exitFlag)
 VA(0x005b1380, 0x1C)
 DC_ADDRESS(0x15edf8, 0x2a)
 MAC_ADDRESS(0x1a9bcc, 0x4c)
-inline bool swapManager::isLeftHero()
+inline bool swapManager::IsLeftHero()
 {
     if (m_heroes[0]->playerOwner == gpGame->getLocalPlayerGamePos())
         return true;
@@ -2450,7 +2450,7 @@ inline bool swapManager::isLeftHero()
 // Original public ?IsRightHero@swapManager@@QAA_NXZ proves bool; keep inline placement.
 DC_ADDRESS(0x15ee24, 0x2a)
 MAC_ADDRESS(0x1a9c18, 0x4c)
-inline bool swapManager::isRightHero()
+inline bool swapManager::IsRightHero()
 {
     if (m_heroes[1]->playerOwner == gpGame->getLocalPlayerGamePos())
         return true;
@@ -2460,25 +2460,25 @@ inline bool swapManager::isRightHero()
 // E:\gamedcs\swapmgr.cpp:2251
 DC_ADDRESS(0x15ee50, 0x22)
 MAC_ADDRESS(0x1a9c64, 0x40)
-inline hero* swapManager::getOtherHero()
+inline hero* swapManager::GetOtherHero()
 {
-    if (isLeftHero())
+    if (IsLeftHero())
         return m_heroes[1];
     return m_heroes[0];
 }
 
 // Original: swapManager::GetOurHero; swapmgr.cpp:2259
 DC_ADDRESS(0x15ee74, 0x22)
-hero* swapManager::getOurHero()
+hero* swapManager::GetOurHero()
 {
-    if (isLeftHero())
+    if (IsLeftHero())
         return m_heroes[0];
     return m_heroes[1];
 }
 
 DC_ADDRESS(0x15ee98, 0x82)
 MAC_ADDRESS(0x1a9ca4, 0x110)
-bool swapManager::canModHero(int hero)
+bool swapManager::CanModHero(int hero)
 {
     // Complete lowers this helper as false guards followed by one true tail in
     // handle_backpack_click, HandleMonster and SwapMons; the older Dreamcast
@@ -2499,14 +2499,14 @@ bool swapManager::canModHero(int hero)
 // E:\gamedcs\swapmgr.cpp:2287
 DC_ADDRESS(0x15ef1c, 0x44)
 MAC_ADDRESS(0x1a9db4, 0x90)
-void swapManager::onReceiveFromAlly()
+void swapManager::OnReceiveFromAlly()
 {
     m_givingToAlly = 0;
-    m_parent->updateArrows();
-    drawSwapWin();
+    m_parent->UpdateArrows();
+    DrawSwapWin();
 
     // DC line 2294 is one ctor/GetOtherHero/transmit statement, with no locals.
-    transmitRemoteData(&CGiveMeStuffMsg(), getOtherHero()->playerOwner, false, true);
+    transmitRemoteData(&CGiveMeStuffMsg(), GetOtherHero()->playerOwner, false, true);
 }
 
 // E:\gamedcs\swapmgr.cpp:2298
@@ -2514,9 +2514,9 @@ void swapManager::onReceiveFromAlly()
 // dispatcher arm.
 DC_ADDRESS(0x15ef60, 0x70)
 MAC_ADDRESS(0x1a9e44, 0x40)
-void swapManager::onGiveMeStuffMsg()
+void swapManager::OnGiveMeStuffMsg()
 {
     m_givingToAlly = 1;
-    m_parent->updateArrows();
-    drawSwapWin();
+    m_parent->UpdateArrows();
+    DrawSwapWin();
 }

@@ -27,20 +27,20 @@ public:
 class TSwapWindow : public heroWindow {
 public:
     // Role-derived names: ctor 0x5aaa80 creates the transcript/edit controls,
-    // trarrowl/trarrowr bitmaps, and kSwapReceiveFromAlly button. updateArrows
+    // trarrowl/trarrowr bitmaps, and kSwapReceiveFromAlly button. UpdateArrows
     // 0x5ae430 switches the arrows; the manager feeds chatText to CChatManager.
     textWidget* m_chatText;  // +0x4c  chat transcript consumed by CChatManager
     CSwapManagerChatEdit* m_chatEdit;  // +0x50, rollover suppressed while focused
     bitmapBorder* m_leftArrow;  // +0x54  left-army count arrow
     bitmapBorder* m_rightArrow;  // +0x58  right-army count arrow
     // 0x5ae500 sets this for a network trade between distinct human owners;
-    // sendHeroUpdate and canModHero use it for the two-player handshake.
+    // SendHeroUpdate and CanModHero use it for the two-player handshake.
     button* m_receiveButton;        // +0x5c  transfer control
     int m_field60;       // +0x60  Complete-only tail (allocation extent proof)
 
     TSwapWindow(hero** heroes);
     virtual ~TSwapWindow();
-    void updateArrows();
+    void UpdateArrows();
 
 };
 SIZE(TSwapWindow, 0x64);
@@ -240,7 +240,7 @@ public:
     hero* m_heroes[2];         // +0x40 / +0x44
 
 public:
-    // Two-stage army selection. swapMons 0x5b0da0 indexes the source and
+    // Two-stage army selection. SwapMons 0x5b0da0 indexes the source and
     // destination heroes and their respective army slots with these four
     // words, then combines or swaps the stacks. Role-derived names.
     int m_sourceHeroIndex;            // +0x48  selection state (all -1 at construction)
@@ -248,15 +248,15 @@ public:
     int m_sourceArmySlot;            // +0x50
     int m_destinationArmySlot;            // +0x54
     // Ctor 0x5ae530 and reset 0x5ae5c6 store -1 (awaiting source stack).
-    // handleMonster tests it at 0x5af2fc, clears it at 0x5af3af when the
+    // HandleMonster tests it at 0x5af2fc, clears it at 0x5af3af when the
     // source is selected, and then accepts the destination at 0x5af40b.
-    // drawSelector paints the selected stack only when this word is zero.
+    // DrawSelector paints the selected stack only when this word is zero.
     int m_armySelectionPending;            // +0x58
     // 0x5ae500 sets this for a network trade between distinct human owners;
-    // sendHeroUpdate and canModHero use it for the two-player handshake.
+    // SendHeroUpdate and CanModHero use it for the two-player handshake.
     unsigned char m_humanPlayerTrade;  // +0x5c  two-human cross-owner network trade
-    // Role-derived name: receive-from-ally clears this, GiveMeStuff sets it. updateArrows points away from our
-    // hero while set; canModHero prevents editing during the receiving phase.
+    // Role-derived name: receive-from-ally clears this, GiveMeStuff sets it. UpdateArrows points away from our
+    // hero while set; CanModHero prevents editing during the receiving phase.
     unsigned char m_givingToAlly;  // +0x5d  default 1; giver/receiver phase in a human trade
     // +0x5e, +0x5f pad
     // Open saves the installed handler before allocating CSwapMgrNetMsgHandler;
@@ -266,41 +266,41 @@ public:
 
     swapManager(hero* leftHero, hero* rightHero);
 public:
-    void reset();
+    void Reset();
     virtual int open(int newPriority);  // baseManager vtable slot 0
     virtual void close();               // slot 1
     virtual int main(message& msg);     // slot 2
-    int drawSwapWin();
-    inline bool isLeftHero();
-    inline bool isRightHero();
-    inline hero* getOtherHero();
-    hero* getOurHero();
-    void drawSelector();
-    void sendHeroUpdate();
-    int exitSwapManager(message& msg);
-    void swapSide();
-    void onChatUpdate();
-    void updateArtifactWidget(long id, TArtifact artifact);
-    void updateSlot(int iHero, TArtifactSlot slot);
-    void updateAllSlots();
-    void updateBackpackItem(int iHero, int i);
-    void updateBackpack(int iHero);
+    int DrawSwapWin();
+    inline bool IsLeftHero();
+    inline bool IsRightHero();
+    inline hero* GetOtherHero();
+    hero* GetOurHero();
+    void DrawSelector();
+    void SendHeroUpdate();
+    int ExitSwapManager(message& msg);
+    void swap_side();
+    void OnChatUpdate();
+    void update_artifact_widget(long id, TArtifact artifact);
+    void UpdateSlot(int iHero, TArtifactSlot slot);
+    void update_all_slots();
+    void UpdateBackpackItem(int iHero, int i);
+    void UpdateBackpack(int iHero);
 private:
     // Original AAAXHHH_N / AAAXJJ_N publics prove private Boolean flags.
-    void handleMonster(int iHero, int iMonster, int bRightMouse, bool bShift);
-    void handleArtifactClick(long side, long id, bool right_click);
-    void handleBackpackClick(long side, long id, bool right_click);
+    void HandleMonster(int iHero, int iMonster, int bRightMouse, bool bShift);
+    void handle_artifact_click(long side, long id, bool right_click);
+    void handle_backpack_click(long side, long id, bool right_click);
 
 public:
-    void swapMons();
-    void viewMon();
-    void setRolloverText(int codeY);
-    void update();
-    void handleHeroUpdateMsg(CNetMsg* pNetMsg);
-    void onWidgetDeselect(message& msg, int& exitFlag);
-    void onReceiveFromAlly();
-    void onGiveMeStuffMsg();
-    bool canModHero(int hero);
+    void SwapMons();
+    void ViewMon();
+    void SetRolloverText(int codeY);
+    void Update();
+    void HandleHeroUpdateMsg(CNetMsg* pNetMsg);
+    void OnWidgetDeselect(message& msg, int& exitFlag);
+    void OnReceiveFromAlly();
+    void OnGiveMeStuffMsg();
+    bool CanModHero(int hero);
 };
 
 #endif  /* HOMM3_SWAPMGR_H */
