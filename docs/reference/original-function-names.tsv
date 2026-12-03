@@ -539,7 +539,7 @@ VictoryConditionStruct	checkForTotalResources	CheckForTotalResources	0x18ff84	re
 VictoryConditionStruct	checkForTownCaptureWin	CheckForTownCaptureWin	0x19037c	renamed	claim	VictoryConditionStruct::CheckForTownCaptureWin	src/victorylossconditions.cpp:323
 VictoryConditionStruct	checkForUpgradedTown	CheckForUpgradedTown	0x190038	renamed	claim	VictoryConditionStruct::CheckForUpgradedTown	src/victorylossconditions.cpp:195
 VictoryConditionStruct	isGrailTarget	IsGrailTarget	0x1902c4	renamed	claim	VictoryConditionStruct::IsGrailTarget	src/victorylossconditions.cpp:299
-VictoryConditionStruct	isGrailTarget	IsGrailTarget	0x1902c4	renamed	claim	VictoryConditionStruct::IsGrailTarget	src/victorylossconditions.cpp:299
+VictoryConditionStruct	isGrailTarget	IsGrailTarget		renamed	overload	VictoryConditionStruct::IsGrailTarget	src/victorylossconditions.cpp:299
 VictoryConditionStruct	isTownCaptureTarget	IsTownCaptureTarget	0x190340	renamed	claim	VictoryConditionStruct::IsTownCaptureTarget	src/victorylossconditions.cpp:310
 advManager	animateMove	animate_move	0x7a7f4	renamed	claim	advManager::animate_move	src/cursor.cpp:328
 advManager	checkAdjacentMon	CheckAdjacentMon	0x7bbbc	renamed	claim	advManager::CheckAdjacentMon	src/cursor.cpp:727
@@ -985,7 +985,7 @@ combatManager	hasRangedAdvantage	has_ranged_advantage	0x25df8	renamed	claim	comb
 combatManager	highlightHex	HighlightHex	0x6bde0,0x6be08	renamed	claim	combatManager::HighlightHex	src/command.cpp:514
 combatManager	highlightHex	HighlightHex	0x6bde0,0x6be08	renamed	claim	combatManager::HighlightHex	src/command.cpp:514
 combatManager	isComputerAction	is_computer_action	0x6bebc	renamed	claim	combatManager::is_computer_action	src/command.cpp:657
-combatManager	isComputerAction	is_computer_action	0x6bebc	renamed	claim	combatManager::is_computer_action	src/command.cpp:657
+combatManager	isComputerAction	is_computer_action		renamed	overload	combatManager::is_computer_action	src/command.cpp:657
 combatManager	isOutsidePlacementBoundry	is_outside_placement_boundry	0x6d508	renamed	claim	combatManager::is_outside_placement_boundry	src/command.cpp:1267
 combatManager	markEnemyAttacks	mark_enemy_attacks	0x256a0	renamed	claim	combatManager::mark_enemy_attacks	src/ai.cpp:1073
 combatManager	markFirewalls	mark_firewalls	0x26600	renamed	claim	combatManager::mark_firewalls	src/ai.cpp:1645
@@ -1020,8 +1020,8 @@ combatManager	spellEffect	SpellEffect	0x86ea0,0x8703c	renamed	claim	combatManage
 combatManager	turnOffHighlighter	TurnOffHighlighter	0x6ed18	renamed	claim	combatManager::TurnOffHighlighter	src/command.cpp:1994
 combatManager	turnOffSelector	TurnOffSelector	0x6eb18	renamed	claim	combatManager::TurnOffSelector	src/command.cpp:1928
 combatManager	updateCombatArea	UpdateCombatArea	0x83e58	renamed	claim	combatManager::UpdateCombatArea	src/drawing.cpp:472
-combatManager	updateCombatArea	UpdateCombatArea	0x83e58	renamed	claim	combatManager::UpdateCombatArea	src/drawing.cpp:472
-combatManager	updateCombatArea	UpdateCombatArea	0x83e58	renamed	claim	combatManager::UpdateCombatArea	src/drawing.cpp:472
+combatManager	updateCombatArea	UpdateCombatArea		renamed	overload	combatManager::UpdateCombatArea	src/drawing.cpp:472
+combatManager	updateCombatArea	UpdateCombatArea		renamed	overload	combatManager::UpdateCombatArea	src/drawing.cpp:472
 combatManager	updateGrid	UpdateGrid	0x84420	renamed	claim	combatManager::UpdateGrid	src/drawing.cpp:636
 combatManager	updateMouseGrid	UpdateMouseGrid	0x849c4,0x84dac	renamed	claim	combatManager::UpdateMouseGrid	src/drawing.cpp:806
 combatManager	updateMouseGrid	UpdateMouseGrid	0x849c4,0x84dac	renamed	claim	combatManager::UpdateMouseGrid	src/drawing.cpp:806
@@ -1676,8 +1676,8 @@ combatManager	findAnimateDeadTarget	find_animate_dead_target	0x153400	renamed	cl
 combatManager	findDemonicResurrectionTarget	find_demonic_resurrection_target	0x1532f8	renamed	claim	combatManager::find_demonic_resurrection_target	src/spells.cpp:2536
 combatManager	findResurrectionTarget	find_resurrection_target	0x153158,0x42a3c	renamed	claim	combatManager::find_resurrection_target	include/cmbtmgr.h:1702
 combatManager	findResurrectionTarget	find_resurrection_target	0x153158,0x42a3c	renamed	claim	combatManager::find_resurrection_target	include/cmbtmgr.h:1702
-combatManager	findResurrectionTarget	find_resurrection_target	0x153158,0x42a3c	renamed	claim	combatManager::find_resurrection_target	include/cmbtmgr.h:1702
-combatManager	findResurrectionTarget	find_resurrection_target	0x153158,0x42a3c	renamed	claim	combatManager::find_resurrection_target	include/cmbtmgr.h:1702
+combatManager	findResurrectionTarget	find_resurrection_target		renamed	overload	combatManager::find_resurrection_target	include/cmbtmgr.h:1702
+combatManager	findResurrectionTarget	find_resurrection_target		renamed	overload	combatManager::find_resurrection_target	include/cmbtmgr.h:1702
 combatManager	findSpellTarget	find_spell_target	0x152dec	renamed	claim	combatManager::find_spell_target	src/spells.cpp:2342
 combatManager	freeArmies	FreeArmies	0x5e3d8	renamed	claim	combatManager::FreeArmies	src/cmbtmgr.cpp:957
 combatManager	freeIcons	FreeIcons	0x5dfb4	renamed	claim	combatManager::FreeIcons	src/cmbtmgr.cpp:797
@@ -1688,8 +1688,8 @@ combatManager	getCurrentArmy	get_current_army	0x1581b8,0x27efc	renamed	claim	com
 combatManager	getCurrentArmy	get_current_army	0x1581b8,0x27efc	renamed	claim	combatManager::get_current_army	include/cmbtmgr.h:1721
 combatManager	getDistance	get_distance	0x1536d4,0x62e4c	renamed	claim	combatManager::get_distance	src/cmbtmgr.cpp:3453
 combatManager	getDistance	get_distance	0x1536d4,0x62e4c	renamed	claim	combatManager::get_distance	src/cmbtmgr.cpp:3453
-combatManager	getDistance	get_distance	0x1536d4,0x62e4c	renamed	claim	combatManager::get_distance	src/cmbtmgr.cpp:3453
-combatManager	getDistance	get_distance	0x1536d4,0x62e4c	renamed	claim	combatManager::get_distance	src/cmbtmgr.cpp:3453
+combatManager	getDistance	get_distance		renamed	overload	combatManager::get_distance	src/cmbtmgr.cpp:3453
+combatManager	getDistance	get_distance		renamed	overload	combatManager::get_distance	src/cmbtmgr.cpp:3453
 combatManager	getFailureReason	get_failure_reason	0x151b44	renamed	claim	combatManager::get_failure_reason	src/spells.cpp:1852
 combatManager	getGridIndex	GetGridIndex	0x5f058	renamed	claim	combatManager::GetGridIndex	src/cmbtmgr.cpp:1405
 combatManager	getHexIndex	GetHexIndex	0x63a44	renamed	claim	combatManager::GetHexIndex	include/cmbtmgr.h:1752
@@ -1758,7 +1758,7 @@ combatManager	resurrect	Resurrect	0x156840,0x156a68	renamed	claim	combatManager:
 combatManager	rowIsOdd	RowIsOdd	0x63a50	renamed	claim	combatManager::RowIsOdd	include/cmbtmgr.h:1758
 combatManager	scrollTo	ScrollTo	0x841d4,0x84248	renamed	claim	combatManager::ScrollTo	include/cmbtmgr.h:371
 combatManager	scrollTo	ScrollTo	0x841d4,0x84248	renamed	claim	combatManager::ScrollTo	include/cmbtmgr.h:371
-combatManager	scrollTo	ScrollTo	0x841d4,0x84248	renamed	claim	combatManager::ScrollTo	include/cmbtmgr.h:371
+combatManager	scrollTo	ScrollTo		renamed	overload	combatManager::ScrollTo	include/cmbtmgr.h:371
 combatManager	setMassSpellInfluence	SetMassSpellInfluence	0x155a20	renamed	claim	combatManager::SetMassSpellInfluence	src/spells.cpp:3806
 combatManager	setNextArmy	SetNextArmy	0x5f934	renamed	claim	combatManager::SetNextArmy	src/cmbtmgr.cpp:1708
 combatManager	setupAdjacencyArray	SetupAdjacencyArray	0x5e9ac	renamed	claim	combatManager::SetupAdjacencyArray	src/cmbtmgr.cpp:1171
@@ -2574,7 +2574,7 @@ game	getRandomLithExit	get_random_lith_exit	0xbb3e0	renamed	claim	game::get_rand
 game	getRandomMonster	GetRandomMonster	0xb4b58	renamed	claim	game::GetRandomMonster	src/game.cpp:7746
 game	getRandomNumTroops	GetRandomNumTroops	0xb1f1c	renamed	claim	game::GetRandomNumTroops	src/game.cpp:6839
 game	getRandomSpell	GetRandomSpell	0xb4e04	renamed	claim	game::GetRandomSpell	src/game.cpp:7857
-game	getRandomSpell	GetRandomSpell	0xb4e04	renamed	claim	game::GetRandomSpell	src/game.cpp:7857
+game	getRandomSpell	GetRandomSpell		renamed	overload	game::GetRandomSpell	src/game.cpp:7857
 game	getRandomWhirlpool	get_random_whirlpool	0xbb45c	renamed	claim	game::get_random_whirlpool	src/game.cpp:10003
 game	getStartingHeroId	GetStartingHeroId	0xa68d8	renamed	claim	game::GetStartingHeroId	src/game.cpp:1955
 game	getTeam	GetTeam	0x37fbc	renamed	claim	game::GetTeam	include/game.h:1511
@@ -2618,7 +2618,7 @@ game	makeTerrainVisible	MakeTerrainVisible	0xb5f80	renamed	claim	game::MakeTerra
 game	matchUndergroundGates	match_underground_gates	0xac63c	renamed	claim	game::match_underground_gates	src/game.cpp:4289
 game	mineTypesOwned	MineTypesOwned	0xa6274	renamed	claim	game::MineTypesOwned	src/game.cpp:1758
 game	newMap	NewMap	0xaada4	renamed	claim	game::NewMap	src/game.cpp:3690
-game	newMap	NewMap	0xaada4	renamed	claim	game::NewMap	src/game.cpp:3690
+game	newMap	NewMap		renamed	overload	game::NewMap	src/game.cpp:3690
 game	nextPlayer	NextPlayer	0xb1fd0	renamed	claim	game::NextPlayer	src/game.cpp:6883
 game	onSameTeam	OnSameTeam	0x1febc	renamed	claim	game::OnSameTeam	include/game.h:1441
 game	perDay	PerDay	0xb3858	renamed	claim	game::PerDay	src/game.cpp:7222
