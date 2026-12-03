@@ -162,7 +162,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 
     if (g_turnDuration.isOn()
@@ -179,7 +179,7 @@ DC_ADDRESS(0x0e8c2c, 0x38)
 MAC_ADDRESS(0x11adf4, 0x68)
 TLevelUpWindow::~TLevelUpWindow()
 {
-    deleteWidgets();
+    delete_widgets();
 }
 
 // E:\gamedcs\levelupwindow.cpp:170
@@ -214,12 +214,12 @@ int TLevelUpWindow::windowHandler(message& msg)
         case KEYCODE_2: {
             if (g_levelUpWindow->right_skill == -1)
                 break;
-            widget* leftBorder = g_levelUpWindow->getWidget(SKILLBORDER_1_ID);
+            widget* leftBorder = g_levelUpWindow->GetWidget(SKILLBORDER_1_ID);
             leftBorder->set_visible(false);
-            widget* rightBorder = g_levelUpWindow->getWidget(SKILLBORDER_2_ID);
+            widget* rightBorder = g_levelUpWindow->GetWidget(SKILLBORDER_2_ID);
             rightBorder->set_visible(true);
             g_levelUpWindow->Selected = SKILLICON_2_ID;
-            widget* accept = g_levelUpWindow->getWidget(LEVELUP_ACCEPT_ID);
+            widget* accept = g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
             accept->enable(1);
             g_levelUpWindow->drawWindow(true,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -229,15 +229,15 @@ int TLevelUpWindow::windowHandler(message& msg)
         case KEYCODE_1: {
             if (g_levelUpWindow->left_skill == -1)
                 break;
-            widget* leftBorder = g_levelUpWindow->getWidget(SKILLBORDER_1_ID);
+            widget* leftBorder = g_levelUpWindow->GetWidget(SKILLBORDER_1_ID);
             leftBorder->set_visible(true);
             if (g_levelUpWindow->right_skill != -1) {
                 widget* rightBorder =
-                    g_levelUpWindow->getWidget(SKILLBORDER_2_ID);
+                    g_levelUpWindow->GetWidget(SKILLBORDER_2_ID);
                 rightBorder->set_visible(false);
             }
             g_levelUpWindow->Selected = SKILLICON_1_ID;
-            widget* accept = g_levelUpWindow->getWidget(LEVELUP_ACCEPT_ID);
+            widget* accept = g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
             accept->enable(1);
             g_levelUpWindow->drawWindow(true,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -279,15 +279,15 @@ int TLevelUpWindow::windowHandler(message& msg)
             case SKILLICON_1_ID:
             case SKILLBORDER_1_ID: {
                 widget* rightBorder =
-                    g_levelUpWindow->getWidget(SKILLBORDER_2_ID);
+                    g_levelUpWindow->GetWidget(SKILLBORDER_2_ID);
                 widget* leftBorder =
-                    g_levelUpWindow->getWidget(SKILLBORDER_1_ID);
+                    g_levelUpWindow->GetWidget(SKILLBORDER_1_ID);
                 leftBorder->set_visible(true);
                 if (rightBorder)
                     rightBorder->set_visible(false);
                 g_levelUpWindow->Selected = SKILLICON_1_ID;
                 widget* accept =
-                    g_levelUpWindow->getWidget(LEVELUP_ACCEPT_ID);
+                    g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
                 accept->enable(1);
                 g_levelUpWindow->drawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -297,14 +297,14 @@ int TLevelUpWindow::windowHandler(message& msg)
             case SKILLICON_2_ID:
             case SKILLBORDER_2_ID: {
                 widget* leftBorder =
-                    g_levelUpWindow->getWidget(SKILLBORDER_1_ID);
+                    g_levelUpWindow->GetWidget(SKILLBORDER_1_ID);
                 leftBorder->set_visible(false);
                 widget* rightBorder =
-                    g_levelUpWindow->getWidget(SKILLBORDER_2_ID);
+                    g_levelUpWindow->GetWidget(SKILLBORDER_2_ID);
                 rightBorder->set_visible(true);
                 g_levelUpWindow->Selected = SKILLICON_2_ID;
                 widget* accept =
-                    g_levelUpWindow->getWidget(LEVELUP_ACCEPT_ID);
+                    g_levelUpWindow->GetWidget(LEVELUP_ACCEPT_ID);
                 accept->enable(1);
                 g_levelUpWindow->drawWindow(true,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

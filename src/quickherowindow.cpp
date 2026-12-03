@@ -190,7 +190,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
 
     for (widget** it = widgets.begin(); it != widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 }
 

@@ -183,7 +183,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     // each iteration, then DC123..126 register the widget or call MemError.
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -191,81 +191,81 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     // DC 130..136 send the status bits directly: the Dreamcast compiler
     // never expands widget::set_visible (all 51 DC uses call dc 0x56df8) and
     // none comes from this compiland. Retail pushes both constants ahead of
-    // each getWidget call, as a direct send does; the set_visible spelling
+    // each GetWidget call, as a direct send does; the set_visible spelling
     // pushed after it (76.55 -> 98.31).
     int widgetId;
     for (widgetId = MUSIC_VOLUME_0_ID; widgetId <= MUSIC_VOLUME_9_ID; ++widgetId)
-        getWidget(widgetId)->send_message(
+        GetWidget(widgetId)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->send_message(
+    GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->send_message(
+    GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
 
     for (widgetId = EFFECTS_VOLUME_0_ID; widgetId <= EFFECTS_VOLUME_9_ID;
          ++widgetId)
-        getWidget(widgetId)->send_message(
+        GetWidget(widgetId)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->send_message(
+    GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->send_message(
+    GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
 
     for (widgetId = HERO_SPEED_WALK_ID; widgetId <= HERO_SPEED_JUMP_ID; ++widgetId)
-        getWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
+        GetWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(gConfig.walkSpeed[1] + HERO_SPEED_BASE_ID)->send_message(
+    GetWidget(gConfig.walkSpeed[1] + HERO_SPEED_BASE_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     for (widgetId = AI_SPEED_CANTER_ID; widgetId <= AI_SPEED_NONE_ID; ++widgetId)
-        getWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
+        GetWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(gConfig.walkSpeed[0]
+    GetWidget(gConfig.walkSpeed[0]
             + AI_SPEED_BASE_ID)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
-    getWidget(SHOW_PATH_ID)->send_message(widget::WIDGET_SET_ICON_FRAME,
+    GetWidget(SHOW_PATH_ID)->send_message(widget::WIDGET_SET_ICON_FRAME,
         gConfig.ShowRoute);
 
     if (!gpGame->is_tutorial) {
-        getWidget(MOVE_REMINDER_ID)->send_message(
+        GetWidget(MOVE_REMINDER_ID)->send_message(
             widget::WIDGET_SET_ICON_FRAME, gConfig.MoveReminder);
-        getWidget(QUICK_COMBAT_ID)->send_message(
+        GetWidget(QUICK_COMBAT_ID)->send_message(
             widget::WIDGET_SET_ICON_FRAME, gConfig.QuickCombat);
     } else {
-        getWidget(MOVE_REMINDER_ID)->send_message(
+        GetWidget(MOVE_REMINDER_ID)->send_message(
             widget::WIDGET_SET_ICON_FRAME, 0);
-        getWidget(MOVE_REMINDER_ID)->send_message(
+        GetWidget(MOVE_REMINDER_ID)->send_message(
             widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
-        getWidget(MOVE_REMINDER_ID)->send_message(
+        GetWidget(MOVE_REMINDER_ID)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_ACTIVE);
-        getWidget(QUICK_COMBAT_ID)->send_message(
+        GetWidget(QUICK_COMBAT_ID)->send_message(
             widget::WIDGET_SET_ICON_FRAME, 0);
-        getWidget(QUICK_COMBAT_ID)->send_message(
+        GetWidget(QUICK_COMBAT_ID)->send_message(
             widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
-        getWidget(QUICK_COMBAT_ID)->send_message(
+        GetWidget(QUICK_COMBAT_ID)->send_message(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_ACTIVE);
     }
 
-    getWidget(VIDEO_SUBTITLES_ID)->send_message(
+    GetWidget(VIDEO_SUBTITLES_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.VideoSubtitles);
-    getWidget(TOWN_OUTLINES_ID)->send_message(
+    GetWidget(TOWN_OUTLINES_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.TownOutlines);
-    getWidget(ANIMATE_SPELLBOOK_ID)->send_message(
+    GetWidget(ANIMATE_SPELLBOOK_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
 
     for (widgetId = WINDOW_SCROLL_SLOW; widgetId <= WINDOW_SCROLL_FAST;
          ++widgetId)
-        getWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
+        GetWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(gConfig.WindowScrollSpeed
+    GetWidget(gConfig.WindowScrollSpeed
             + WINDOW_SCROLL_SLOW)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     for (widgetId = VIDEO_QUALITY_LOW; widgetId <= VIDEO_QUALITY_HIGH; ++widgetId)
-        getWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
+        GetWidget(widgetId)->send_message(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)->send_message(
+    GetWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)->send_message(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     UpdateSystemOptions(true);
@@ -408,9 +408,9 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     {
                         gConfig.PreferBink = id - VIDEO_QUALITY_LOW;
                         for (int i = VIDEO_QUALITY_LOW; i <= VIDEO_QUALITY_HIGH; ++i)
-                            getWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
+                            GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
                                                       widget::WIDGET_DIMMED);
-                        getWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)
+                        GetWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)
                             ->send_message(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;
@@ -424,9 +424,9 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     {
                         gConfig.WindowScrollSpeed = id - WINDOW_SCROLL_SLOW;
                         for (int i = WINDOW_SCROLL_SLOW; i <= WINDOW_SCROLL_FAST; ++i)
-                            getWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
+                            GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
                                                       widget::WIDGET_DIMMED);
-                        getWidget(gConfig.WindowScrollSpeed +
+                        GetWidget(gConfig.WindowScrollSpeed +
                                   WINDOW_SCROLL_SLOW)
                             ->send_message(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
@@ -442,9 +442,9 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     {
                         gConfig.walkSpeed[1] = id - HERO_SPEED_BASE_ID;
                         for (int i = HERO_SPEED_WALK_ID; i <= HERO_SPEED_JUMP_ID; ++i)
-                            getWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
+                            GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
                                                       widget::WIDGET_DIMMED);
-                        getWidget(gConfig.walkSpeed[1]
+                        GetWidget(gConfig.walkSpeed[1]
                                   + HERO_SPEED_BASE_ID)
                             ->send_message(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
@@ -463,9 +463,9 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             gConfig.walkSpeed[0] ==
                             AI_SPEED_BLACKOUT_VALUE;
                         for (int i = AI_SPEED_CANTER_ID; i <= AI_SPEED_NONE_ID; ++i)
-                            getWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
+                            GetWidget(i)->send_message(widget::WIDGET_CLEAR_STATUS,
                                                       widget::WIDGET_DIMMED);
-                        getWidget(gConfig.walkSpeed[0] +
+                        GetWidget(gConfig.walkSpeed[0] +
                                   AI_SPEED_BASE_ID)
                             ->send_message(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
@@ -494,12 +494,12 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         }
                         gConfig.musicOn = id - MUSIC_VOLUME_0_ID;
                         for (int i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
-                            getWidget(i)->send_message(
+                            GetWidget(i)->send_message(
                                 widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-                        getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
+                        GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
                             ->send_message(
                                 widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-                        getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
+                        GetWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
                         save = gpSoundManager->m_playSounds;
                         gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
@@ -532,12 +532,12 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         gConfig.soundOn = id - EFFECTS_VOLUME_0_ID;
                         gConfig.lastSoundVolume = gConfig.soundOn;
                         for (int i = EFFECTS_VOLUME_0_ID; i <= EFFECTS_VOLUME_9_ID; ++i)
-                            getWidget(i)->send_message(
+                            GetWidget(i)->send_message(
                                 widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-                        getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
+                        GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
                             ->send_message(
                                 widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-                        getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
+                        GetWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
                         save = gpSoundManager->m_playSounds;
                         gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
@@ -550,7 +550,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
 
                     case SHOW_PATH_ID:
                         gConfig.ShowRoute ^= MESSAGE_DISPATCH_CONSUME;
-                        getWidget(SHOW_PATH_ID)
+                        GetWidget(SHOW_PATH_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.ShowRoute);
                         prefsChanged = true;
@@ -558,7 +558,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         break;
                     case MOVE_REMINDER_ID:
                         gConfig.MoveReminder ^= MESSAGE_DISPATCH_CONSUME;
-                        getWidget(MOVE_REMINDER_ID)
+                        GetWidget(MOVE_REMINDER_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.MoveReminder);
                         prefsChanged = true;
@@ -566,7 +566,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         break;
                     case QUICK_COMBAT_ID:
                         gConfig.QuickCombat ^= MESSAGE_DISPATCH_CONSUME;
-                        getWidget(QUICK_COMBAT_ID)
+                        GetWidget(QUICK_COMBAT_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.QuickCombat);
                         prefsChanged = true;
@@ -574,7 +574,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         break;
                     case TOWN_OUTLINES_ID:
                         gConfig.TownOutlines ^= MESSAGE_DISPATCH_CONSUME;
-                        getWidget(TOWN_OUTLINES_ID)
+                        GetWidget(TOWN_OUTLINES_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.TownOutlines);
                         prefsChanged = true;
@@ -582,7 +582,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         break;
                     case VIDEO_SUBTITLES_ID:
                         gConfig.VideoSubtitles ^= MESSAGE_DISPATCH_CONSUME;
-                        getWidget(VIDEO_SUBTITLES_ID)
+                        GetWidget(VIDEO_SUBTITLES_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.VideoSubtitles);
                         prefsChanged = true;
@@ -590,7 +590,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         break;
                     case ANIMATE_SPELLBOOK_ID:
                         gConfig.AnimateSpellBook ^= MESSAGE_DISPATCH_CONSUME;
-                        getWidget(ANIMATE_SPELLBOOK_ID)
+                        GetWidget(ANIMATE_SPELLBOOK_ID)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.AnimateSpellBook);
                         prefsChanged = true;
@@ -633,17 +633,17 @@ void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
     message msg;
     msg.id = MESSAGE_WIDGET;
     if (bFirstUpdate && gbRemoteOn) {
-        getWidget(TMainMenu::RESTART_ID)->enable(0);
+        GetWidget(TMainMenu::RESTART_ID)->enable(0);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_ACTIVE;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
         msg.codeY = TMainMenu::LOAD_GAME_ID;
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DIMMED_NODRAW;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_ACTIVE;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
     }
     if (!bFirstUpdate)
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

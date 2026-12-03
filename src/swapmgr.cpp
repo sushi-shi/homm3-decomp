@@ -665,7 +665,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -796,27 +796,27 @@ void swapManager::reset()
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = kSwapSplitLeft;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeY = kSwapSplitRight;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = kSwapRolloverMoraleLeft;
     msg.extra = limit(-3, m_heroes[0]->getMorale(NULL, false, true), 3) + 3;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeY = kSwapRolloverMoraleRight;
     msg.extra = limit(-3, m_heroes[1]->getMorale(NULL, false, true), 3) + 3;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeY = kSwapRolloverLuckLeft;
     msg.extra = limit(-3, m_heroes[0]->getLuck(NULL, false, true), 3) + 3;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeY = kSwapRolloverLuckRight;
     msg.extra = limit(-3, m_heroes[1]->getLuck(NULL, false, true), 3) + 3;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 }
 
 // E:\gamedcs\swapmgr.cpp:655
@@ -857,19 +857,19 @@ int swapManager::open(int newPriority)
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->getLocalPlayerGamePos();
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = kSwapSplitLeft;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
     msg.codeY = kSwapSplitRight;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     for (int hero = 0; hero < 2; hero++) {
         // DC line 698 is one portrait-update statement; the portrait pointer
         // goes directly to the four-argument overload.
-        m_parent->broadcastMessage(
+        m_parent->BroadcastMessage(
             MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, hero + 1,
             reinterpret_cast<int>(
                 akHeroTraits[m_heroes[hero]->portrait].m_large_portrait_name));
@@ -880,23 +880,23 @@ int swapManager::open(int newPriority)
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = hero + 87;
         msg.m_extraText = gText;
-        m_parent->broadcastMessage(msg);
+        m_parent->BroadcastMessage(msg);
 
         if (m_heroes[hero]->experience < 10000)
             sprintf(gText, "%d", m_heroes[hero]->experience);
         else
             sprintf(gText, "%dk", m_heroes[hero]->experience / 1000);
         msg.codeY = hero + 81;
-        m_parent->broadcastMessage(msg);
+        m_parent->BroadcastMessage(msg);
 
         sprintf(gText, "%d", m_heroes[hero]->mana);
         msg.codeY = hero + 83;
-        m_parent->broadcastMessage(msg);
+        m_parent->BroadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = kSwapRolloverSpecialtyLeft + hero;
         msg.extra = m_heroes[hero]->id;
-        m_parent->broadcastMessage(msg);
+        m_parent->BroadcastMessage(msg);
 
         for (int skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
             if (skillIndex < m_heroes[hero]->numSSs) {
@@ -906,12 +906,12 @@ int swapManager::open(int newPriority)
                 msg.extra = m_heroes[hero]->getSecondarySkill(
                                   TSecondarySkill(skill))
                     + 3 * skill + 2;
-                m_parent->broadcastMessage(msg);
+                m_parent->BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
                 msg.extra = widget::WIDGET_DRAWN;
-                m_parent->broadcastMessage(msg);
+                m_parent->BroadcastMessage(msg);
             }
         }
     }
@@ -1098,11 +1098,11 @@ inline void swapManager::updateArtifactWidget(long id, TArtifact artifact)
     {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.extra = artifact;
-        m_parent->broadcastMessage(msg);
+        m_parent->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 }
 
 VA(0x005aef00, 0x24C)
@@ -1200,11 +1200,11 @@ void swapManager::updateBackpackItem(int iHero, int i)
     {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.extra = artifact.type;
-        m_parent->broadcastMessage(msg);
+        m_parent->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 }
 
 VA(0x005af150, 0x157)
@@ -1222,19 +1222,19 @@ void swapManager::updateBackpack(int iHero)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = kSwapLeftBackpackLeft + iHero;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeY = kSwapLeftBackpackRight + iHero;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeX = (m_heroes[iHero]->getLastBackpackIndex() + 1 <= 5)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_ACTIVE;
     msg.codeY = kSwapLeftBackpackLeft + iHero;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 
     msg.codeY = kSwapLeftBackpackRight + iHero;
-    m_parent->broadcastMessage(msg);
+    m_parent->BroadcastMessage(msg);
 }
 
 VA(0x005af2b0, 0x2DD)
@@ -2211,7 +2211,7 @@ void swapManager::setRolloverText(int codeY)
         int m_payload;
     } converted;
     converted.m_pointer = gText;
-    m_parent->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+    m_parent->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                              0x7b, converted.m_payload);
     m_parent->drawWindow(false, 0x7a, 0x7b);
     gpWindowManager->updateScreen(4, 0x242, 0x2d4, 0x12);
@@ -2283,7 +2283,7 @@ void swapManager::update()
             sprintf(gText,
                     DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
                     m_heroes[side]->getPrimarySkill(i));
-            m_parent->broadcastMessage(msg);
+            m_parent->BroadcastMessage(msg);
         }
 
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
@@ -2298,11 +2298,11 @@ void swapManager::update()
             {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.extra = widget::WIDGET_DRAWN;
-                m_parent->broadcastMessage(msg);
+                m_parent->BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.extra = m_heroes[side]->heroArmy.m_armies[i] + 2;
             }
-            m_parent->broadcastMessage(msg);
+            m_parent->BroadcastMessage(msg);
         }
 
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
@@ -2317,14 +2317,14 @@ void swapManager::update()
             {
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.extra = widget::WIDGET_DRAWN;
-                m_parent->broadcastMessage(msg);
+                m_parent->BroadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 sprintf(gText,
                         DATA_COMPGEN(0x00660a1c, swapDecimalFormat, "%d"),
                         m_heroes[side]->heroArmy.numTroops[i]);
                 msg.m_extraText = gText;
             }
-            m_parent->broadcastMessage(msg);
+            m_parent->BroadcastMessage(msg);
         }
     }
 

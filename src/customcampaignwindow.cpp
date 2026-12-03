@@ -115,7 +115,7 @@ TCustomCampaignWindow::TCustomCampaignWindow()
 
     m_firstVisible = 0;
     m_selected = 0;
-    addWidgetsToMessageStream();
+    AddWidgetsToMessageStream();
     loadCampaignList();
     m_lastClickTime = GameTime::Get();
 }
@@ -130,7 +130,7 @@ TCustomCampaignWindow::~TCustomCampaignWindow()
         if (m_campaignHeaders[i])
             delete m_campaignHeaders[i];
     }
-    deleteWidgets();
+    delete_widgets();
 }
 
 VA(0x00482fd0, 0x264)

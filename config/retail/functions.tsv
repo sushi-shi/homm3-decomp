@@ -23,7 +23,7 @@
 #   0x48d20 army TResourceHandle<sample> default constructor (ICF-folded),
 #           passed to the vector iterators at 0x43d289/0x47b4b7/0x4e6822
 #   0x7b7b0 creaturetype TAutoStrPtr destructor, pushed by the array cleanups
-#   0x1ff500 heroWindow::heroWindowHandler, address taken by doModal
+#   0x1ff500 heroWindow::HeroWindowHandler, address taken by doModal
 #   local-static _atexit callbacks registered by their claimed parents:
 #   0x4a4c0 0x7b7c0 0x7b7e0 0x7b800 0xe6ce0 0xe6d00 0xe6d20 0xe6d40
 #   0x114050 0x114a10 0x116060 0x149790 0x1b45e0 0x1b6df0 0x1b6fc0

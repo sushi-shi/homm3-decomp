@@ -652,10 +652,10 @@ int combatManager::open(int newPriority)
     if (InPlacementPhase && !isQuickCombat()) {
         currControl = BattleTacticsAdvantage <= 0;
         if (!gpGame->isLocalHuman(iPlayer[currControl])) {
-            mainWindow->widgetSetStatus(
+            mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-            mainWindow->widgetSetStatus(
+            mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
         }

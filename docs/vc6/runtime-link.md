@@ -105,7 +105,7 @@ The trading dialogs retain their own separate window coordinates.
 
 `widget::onSleepChange` describes the retail-only virtual slot 12; its empty
 out-of-line definition and button's qualified base call remain intact. Removing
-the redundant `emptyText` local keeps `CHeroWindowEx::processHover` exact, as do
+the redundant `emptyText` local keeps `CHeroWindowEx::ProcessHover` exact, as do
 the corrected `heroWindowManager::open` and renamed button override.
 
 Relative to the linked implementation above, this cleanup changes exact MAX

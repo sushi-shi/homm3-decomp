@@ -324,7 +324,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }

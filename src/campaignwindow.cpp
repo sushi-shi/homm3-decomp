@@ -70,7 +70,7 @@ MAC_ADDRESS(0x069d8c, 0x60)
 void TCampaignWindow::HideText()
 {
     for (int line = PREVIEW_FIRST_ID; line <= PREVIEW_LAST_ID; ++line) {
-        widget* text = getWidget(line);
+        widget* text = GetWidget(line);
         if (text)
             text->hide();
     }
@@ -256,7 +256,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -388,7 +388,7 @@ static int CampaignWindowHandler(message& msg)
                     &g_campaignPreviews[hoverID
                         - TCampaignWindow::CAMPAIGN_FIRST_ID];
                 g_campaignWindow->HideText();
-                g_campaignWindow->getWidget(hoverID
+                g_campaignWindow->GetWidget(hoverID
                         - g_campaignWindow->m_firstCampaign
                         - (TCampaignWindow::CAMPAIGN_FIRST_ID
                            - TCampaignWindow::PREVIEW_FIRST_ID))->show();
@@ -404,10 +404,10 @@ static int CampaignWindowHandler(message& msg)
             }
 
             if (hoverID == DIALOG_RETURN_CANCEL)
-                g_campaignWindow->getWidget(DIALOG_RETURN_CANCEL)->send_message(
+                g_campaignWindow->GetWidget(DIALOG_RETURN_CANCEL)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             else
-                g_campaignWindow->getWidget(DIALOG_RETURN_CANCEL)->send_message(
+                g_campaignWindow->GetWidget(DIALOG_RETURN_CANCEL)->send_message(
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
             g_campaignWindow->drawWindow(false,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

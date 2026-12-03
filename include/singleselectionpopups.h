@@ -74,7 +74,7 @@ public:
     void Add(widget* w)
     {
         Widgets.push_back(w);
-        addWidget(w, -1);
+        AddWidget(w, -1);
     }
 
     VA(0x00575430, 0x8f)

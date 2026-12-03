@@ -278,12 +278,12 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
                               ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
     Widgets.push_back(rollover);
 
-    addWidgetsToMessageStream();
-    setFocus(field1->id);
+    AddWidgetsToMessageStream();
+    SetFocus(field1->id);
     field1->SetAutoDraw(1);
     field2->SetAutoDraw(1);
-    getWidget(OKAY_ID)->set_help_text(gMPHelp[2].Rollover, NULL, false);
-    getWidget(BACK_ID)->set_help_text(gMPHelp[3].Rollover, NULL, false);
+    GetWidget(OKAY_ID)->set_help_text(gMPHelp[2].Rollover, NULL, false);
+    GetWidget(BACK_ID)->set_help_text(gMPHelp[3].Rollover, NULL, false);
 }
 
 // DC keeps this source helper out of line and OnWidgetDeselect calls it;
@@ -302,7 +302,7 @@ inline unsigned char CMPInputDlg::onOK()
 DC_ADDRESS(0x10286c, 0x24)
 inline void CMPInputDlg::disableOK()
 {
-    getWidget(OKAY_ID)->enable(0);
+    GetWidget(OKAY_ID)->enable(0);
 }
 
 // The CHotSeatDlg helpers DC keeps out of line (GetPlayerCount,
@@ -332,7 +332,7 @@ int CHotSeatDlg::getPlayerCount()
 DC_ADDRESS(0x102d4c, 0x3c)
 void CHotSeatDlg::updateOK()
 {
-    getWidget(OKAY_ID)->enable(getPlayerCount() > 1);
+    GetWidget(OKAY_ID)->enable(getPlayerCount() > 1);
 }
 
 // Original: DeleteTempSaveGame; multiplayerwindow.cpp:872
@@ -485,8 +485,8 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", 0x800);
     Widgets.push_back(splash);
 
-    addWidgetsToMessageStream();
-    setFocus(playerName->id);
+    AddWidgetsToMessageStream();
+    SetFocus(playerName->id);
     gameSlider->setResolution(0);
 
     pSessions = new CHeroSessions;
@@ -498,7 +498,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     currentIndex = 0;
     currentGame = 0;
 
-    setHelpText(gMultiSelectionHelp + 1, ONLINE_ID, GAMENAME_1_ID, false);
+    SetHelpText(gMultiSelectionHelp + 1, ONLINE_ID, GAMENAME_1_ID, false);
     gameSlider->set_help_text(gMultiSelectionHelp[22].Rollover,
                               gMultiSelectionHelp[22].RightClick, false);
     cancel->set_help_text(gMultiSelectionHelp[24].Rollover,
@@ -550,7 +550,7 @@ TMultiPlayerWindow::~TMultiPlayerWindow()
 {
     g_multiPlayerWindow = NULL;
     GameState->dispose();
-    deleteWidgets();
+    delete_widgets();
     pSessions->Destroy();
     delete pSessions;
 }
@@ -600,7 +600,7 @@ void TMultiPlayerWindow::goMainMenu()
     online->show();
     userNameHeader->hide();
     sessNameHeader->hide();
-    widget* w = getWidget(IP_ADDRESS);
+    widget* w = GetWidget(IP_ADDRESS);
     if (w)
         w->hide();
     pSessions->Destroy();
@@ -1154,7 +1154,7 @@ MAC_ADDRESS(0x219b98, 0x40)  // ; m_nextEdit/status/id + parent SetFocus
 void CMPEdit::onNextEdit()
 {
     if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
-        parentWindow->setFocus(m_nextEdit->id);
+        parentWindow->SetFocus(m_nextEdit->id);
 }
 
 VA(0x00510870, 0x1B)
@@ -1163,7 +1163,7 @@ MAC_ADDRESS(0x219bd8, 0x40)  // ; m_prevEdit/status/id + parent SetFocus
 void CMPEdit::onPrevEdit()
 {
     if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
-        parentWindow->setFocus(m_prevEdit->id);
+        parentWindow->SetFocus(m_prevEdit->id);
 }
 
 VA(0x00510890, 0x10)
@@ -1179,7 +1179,7 @@ DC_ADDRESS(0x102718, 0x44)
 MAC_ADDRESS(0x21c320, 0x78)
 CMPInputDlg::~CMPInputDlg()
 {
-    deleteWidgets();
+    delete_widgets();
 }
 
 VA(0x005108f0, 0x72)
@@ -1220,9 +1220,9 @@ void CMPInputDlg::updateOK()
 {
     if (field1->status & widget::WIDGET_ACTIVE) {
         if (!strlen(field1->GetText()))
-            getWidget(OKAY_ID)->enable(0);
+            GetWidget(OKAY_ID)->enable(0);
         else
-            getWidget(OKAY_ID)->enable(1);
+            GetWidget(OKAY_ID)->enable(1);
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
 }
@@ -1366,7 +1366,7 @@ bool TMultiPlayerWindow::onJoin()
         dlg.field1->enable(0);
         dlg.field1->setText(sessName);
         dlg.drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        dlg.setFocus(dlg.field2->id);
+        dlg.SetFocus(dlg.field2->id);
         dlg.field1->set_help_text(gMPHelp[6].Rollover, NULL, false);
         dlg.field2->set_help_text(gMPHelp[5].Rollover, NULL, false);
         dlg.doModal(false);
@@ -1446,13 +1446,13 @@ bool TMultiPlayerWindow::onTCP()
     join->enable(0);
 
     if (getIPAddress(ipAddress)) {
-        if (!getWidget(IP_ADDRESS)) {
+        if (!GetWidget(IP_ADDRESS)) {
             char addressText[256];
             textWidget* ipWidget = new textWidget(
                 0, 16, width, 50, NULL, "bigfont.fnt", font::PRIMARY,
                 IP_ADDRESS, font::CENTER_JUSTIFIED, 0, 8);
             Widgets.push_back(ipWidget);
-            addWidget(ipWidget, -1);
+            AddWidget(ipWidget, -1);
             sprintf(addressText, g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_FORMAT), ipAddress);
             ipWidget->setText(addressText);
         }
@@ -1620,15 +1620,15 @@ CHotSeatDlg::CHotSeatDlg()
                                 font::CENTER_JUSTIFIED, 32, 8);
     Widgets.push_back(m_rollover);
 
-    addWidgetsToMessageStream();
+    AddWidgetsToMessageStream();
     edit[0]->setText(g_multiPlayerWindow->playerName->GetText());
-    setFocus(edit[0]->id);
+    SetFocus(edit[0]->id);
     for (j = 0; j < 8; j++)
         edit[j]->SetAutoDraw(1);
-    widget* w = getWidget(OKAY_ID);
+    widget* w = GetWidget(OKAY_ID);
     w->set_help_text(gMPHelp[2].Rollover, NULL, false);
     w->enable(0);
-    w = getWidget(BACK_ID);
+    w = GetWidget(BACK_ID);
     w->set_help_text(gMPHelp[3].Rollover, NULL, false);
 }
 
@@ -1637,7 +1637,7 @@ DC_ADDRESS(0x102c28, 0x44)
 MAC_ADDRESS(0x21cc6c, 0x78)
 CHotSeatDlg::~CHotSeatDlg()
 {
-    deleteWidgets();
+    delete_widgets();
 }
 
 VA(0x00512420, 0x4D)

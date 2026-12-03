@@ -8370,13 +8370,13 @@ void game::setupAdjacentMons()
 MAC_ADDRESS(0x0e1910, 0xc4)
 static void setComputerScreenWidgetsEnabled(unsigned char enabled)
 {
-    gpAdvManager->advWindow->getWidget(
+    gpAdvManager->advWindow->GetWidget(
         TAdventureMapWindow::CAST_SPELL_ID)->enable(enabled);
-    gpAdvManager->advWindow->getWidget(
+    gpAdvManager->advWindow->GetWidget(
         TAdventureMapWindow::MOVE_ID)->enable(enabled);
-    gpAdvManager->advWindow->getWidget(
+    gpAdvManager->advWindow->GetWidget(
         TAdventureMapWindow::SLEEP_ID)->enable(enabled);
-    gpAdvManager->advWindow->getWidget(
+    gpAdvManager->advWindow->GetWidget(
         TAdventureMapWindow::END_TURN_ID)->enable(enabled);
 }
 

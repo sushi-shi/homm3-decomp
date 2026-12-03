@@ -239,7 +239,7 @@ MAC_ADDRESS(0x10c110, 0x40)
 void CHighScoreEdit::onNextEdit()
 {
     if (m_nextEdit && (m_nextEdit->status & widget::WIDGET_ACTIVE))
-        parentWindow->setFocus(m_nextEdit->id);
+        parentWindow->SetFocus(m_nextEdit->id);
 }
 
 // Original: CHighScoreEdit::OnPrevEdit; hiscore.cpp:239
@@ -248,7 +248,7 @@ MAC_ADDRESS(0x10c150, 0x40)
 void CHighScoreEdit::onPrevEdit()
 {
     if (m_prevEdit && (m_prevEdit->status & widget::WIDGET_ACTIVE))
-        parentWindow->setFocus(m_prevEdit->id);
+        parentWindow->SetFocus(m_prevEdit->id);
 }
 
 // Original: CHighScoreEdit::SetFocus; hiscore.cpp:252
@@ -297,8 +297,8 @@ inline CHSInputDlg::CHSInputDlg(int maxChars1)
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
     Widgets.push_back(rollover);
 
-    addWidgetsToMessageStream();
-    setFocus(field1->id);
+    AddWidgetsToMessageStream();
+    SetFocus(field1->id);
     field1->setFocus(true);
     field1->SetAutoDraw(1);
 }
@@ -513,7 +513,7 @@ DC_ADDRESS(0x0d914c, 0x44)
 MAC_ADDRESS(0x10af38, 0x78)
 CHSInputDlg::~CHSInputDlg()
 {
-    deleteWidgets();
+    delete_widgets();
 }
 
 VA(0x004e9790, 0x53)
@@ -629,7 +629,7 @@ THighScoreWindow::THighScoreWindow()
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -679,16 +679,16 @@ DC_ADDRESS(0x0d849c, 0x3ac)
 MAC_ADDRESS(0x10b820, 0x474)
 void THighScoreWindow::Update()
 {
-    getWidget(STANDARD_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
+    GetWidget(STANDARD_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
                                   widget::WIDGET_HIGHLIGHTED);
-    getWidget(CAMPAIGN_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
+    GetWidget(CAMPAIGN_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
                                   widget::WIDGET_HIGHLIGHTED);
 
     if (bIsStandard)
-        getWidget(STANDARD_ID)->send_message(widget::WIDGET_SET_STATUS,
+        GetWidget(STANDARD_ID)->send_message(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
     else
-        getWidget(CAMPAIGN_ID)->send_message(widget::WIDGET_SET_STATUS,
+        GetWidget(CAMPAIGN_ID)->send_message(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
 
     hiScoreBack[bIsStandard]->Draw(x, y, width, height,

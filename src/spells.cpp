@@ -870,7 +870,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         bSpellsCast[currControl] = 1;
         if (gpGame->isHuman(iPlayer[currControl]) && !DebugNoSpellLimit
             && !isQuickCombat())
-            mainWindow->widgetSetStatus(
+            mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     }

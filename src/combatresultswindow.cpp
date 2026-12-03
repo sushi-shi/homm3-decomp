@@ -396,7 +396,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }

@@ -80,7 +80,7 @@ TMainMenu::TMainMenu()
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -88,8 +88,8 @@ TMainMenu::TMainMenu()
     if (g_lobbyLaunched) {
         if (g_dPlay && g_dPlay->isHost()) {
             // DC mainmenu.cpp:102/103 calls widget::hide at both sites.
-            getWidget(HIGH_SCORE_ID)->hide();
-            getWidget(CREDITS_ID)->hide();
+            GetWidget(HIGH_SCORE_ID)->hide();
+            GetWidget(CREDITS_ID)->hide();
         }
         g_lastDiskSpaceCheck = GameTime::Get();
     }
@@ -262,13 +262,13 @@ static int MainMenuHandler(message& msg)
             lastImHoverId = hoverID;
             for (int id = TMainMenu::NEW_GAME_ID;
                  id <= TMainMenu::QUIT_ID; ++id) {
-                widget* w = mainMenu->getWidget(id);
+                widget* w = mainMenu->GetWidget(id);
                 if (w)
                     w->send_message(widget::WIDGET_CLEAR_STATUS,
                                     widget::WIDGET_HIGHLIGHTED);
             }
             if (hoverID != -1) {
-                mainMenu->getWidget(hoverID)->send_message(
+                mainMenu->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }
         }

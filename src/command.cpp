@@ -2162,23 +2162,23 @@ void combatManager::getControl()
             static_cast<type_combat_sub_window*>(
                 mainWindow->m_controlSubWindow)->disableAllButtons();
             if (autoCombatOn && IsHuman[currControl]) {
-                mainWindow->widgetClearStatus(
+                mainWindow->WidgetClearStatus(
                     0x7d4, 0x1000);
-                mainWindow->widgetSetStatus(
+                mainWindow->WidgetSetStatus(
                     0x7d4, 0x10);
             }
         } else if (iPlayer[currControl] >= zero
                 && gpGame->isLocalHuman(iPlayer[currControl])) {
-            mainWindow->broadcastMessage(
+            mainWindow->BroadcastMessage(
                 MESSAGE_WIDGET, 0x0d,
                 0x7d0, iPlayer[currControl]);
 
             if (!Heroes[1 - currControl] || !Heroes[currControl]
                     || (combatTown && currControl == 1))
-                mainWindow->widgetSetStatus(
+                mainWindow->WidgetSetStatus(
                     0x7d1, 0x1000);
             else
-                mainWindow->widgetClearStatus(
+                mainWindow->WidgetClearStatus(
                     0x7d1, 0x1000);
 
             if (!Heroes[currControl]
@@ -2186,57 +2186,57 @@ void combatManager::getControl()
                         && (combatTown->townType != TOWN_STRONGHOLD
                             || !combatTown->hasBuilding(
                                 SPECIAL_BUILDING_ID, true))))
-                mainWindow->widgetSetStatus(
+                mainWindow->WidgetSetStatus(
                     0x7d2, 0x1000);
             else
-                mainWindow->widgetClearStatus(
+                mainWindow->WidgetClearStatus(
                     0x7d2, 0x1000);
 
-            mainWindow->widgetClearStatus(
+            mainWindow->WidgetClearStatus(
                 0x7d3, 0x1000);
-            mainWindow->widgetClearStatus(
+            mainWindow->WidgetClearStatus(
                 0x7d4, 0x10);
 
             if (IsHuman[0] && IsHuman[1])
-                mainWindow->widgetSetStatus(
+                mainWindow->WidgetSetStatus(
                     0x7d4, 0x1000);
             else
-                mainWindow->widgetClearStatus(
+                mainWindow->WidgetClearStatus(
                     0x7d4, 0x1000);
 
             if (InPlacementPhase) {
-                mainWindow->widgetClearStatus(
+                mainWindow->WidgetClearStatus(
                     0x8fc, 0x1000);
-                mainWindow->widgetClearStatus(
+                mainWindow->WidgetClearStatus(
                     0x7802, 0x1000);
             } else {
-                mainWindow->widgetClearStatus(
+                mainWindow->WidgetClearStatus(
                     0x7d6, 0x1000);
-                mainWindow->widgetClearStatus(
+                mainWindow->WidgetClearStatus(
                     0x7d7, 0x1000);
 
                 if ((!bSpellsCast[currControl] || DebugNoSpellLimit)
                         && Heroes[currControl]
                         && Heroes[currControl]->isWieldingArtifact(zero)
                         && !InPlacementPhase)
-                    mainWindow->widgetClearStatus(
+                    mainWindow->WidgetClearStatus(
                         0x7d8, 0x1000);
                 else
-                    mainWindow->widgetSetStatus(
+                    mainWindow->WidgetSetStatus(
                         0x7d8, 0x1000);
 
                 if (isInSecondPhase() || InPlacementPhase)
-                    mainWindow->widgetSetStatus(
+                    mainWindow->WidgetSetStatus(
                         0x7d9, 0x1000);
                 else
-                    mainWindow->widgetClearStatus(
+                    mainWindow->WidgetClearStatus(
                         0x7d9, 0x1000);
 
                 if (InPlacementPhase)
-                    mainWindow->widgetSetStatus(
+                    mainWindow->WidgetSetStatus(
                         0x7d9, 0x1000);
                 else
-                    mainWindow->widgetClearStatus(
+                    mainWindow->WidgetClearStatus(
                         0x7da, 0x1000);
             }
 

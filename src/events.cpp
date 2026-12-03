@@ -4419,7 +4419,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             {
                 type_sacrifice_window sacrificeWindow(
                     current_hero, gpGame->getLocalPlayerGamePos());
-                sacrificeWindow.centerWindow(-1, -1);
+                sacrificeWindow.CenterWindow(-1, -1);
                 sacrificeWindow.doModal(0);
                 reseed(0, 0);
             }
@@ -4600,7 +4600,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
             gpMouseManager->ShowPointer(1);
             THillFortWindow hillFortWindow;
-            hillFortWindow.centerWindow(-1, -1);
+            hillFortWindow.CenterWindow(-1, -1);
             hillFortWindow.DoModal();
         }
         gpGame->setInfoFlag(HillFortInfo, g_netLocalGamePos);
@@ -4956,7 +4956,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             {
                 type_university_window universityWindow(
                     current_hero, cell->getUniversity(), 0);
-                universityWindow.centerWindow(-1, -1);
+                universityWindow.CenterWindow(-1, -1);
                 universityWindow.doModal(0);
             }
             gpGame->setInfoFlag(UniversityInfo, g_netLocalGamePos);

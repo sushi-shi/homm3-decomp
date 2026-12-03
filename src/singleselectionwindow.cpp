@@ -439,7 +439,7 @@ TRandomMapProgress::TRandomMapProgress(int totalSteps)
     m_widgets.push_back(captionWidget);
 
     for (unsigned int i = 0; i < m_widgets.size(); i++)
-        m_window->addWidget(m_widgets[i], -1);
+        m_window->AddWidget(m_widgets[i], -1);
     gpWindowManager->addWindow(m_window, -1, true);
     updateProgressBar();
     gpWindowManager->updateScreen();
@@ -2505,7 +2505,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -2558,17 +2558,17 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     if (gbRemoteOn && !saveGameMode) {
         turnChatOn(false);
         if (!isHost())
-            getWidget(186)->enable(0);
+            GetWidget(186)->enable(0);
     }
 
-    setHelpText(gSingleSelectionHelp + 4, 104, 345, false);
+    SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
     for (i = 0; i < kNumPlayers; ++i) {
         g_newMapStartingBonus[i] = 3;
         g_startingHeroOverrides[i] = eHeroNone;
     }
 
     if (saveGameMode) {
-        setFocus(160);
+        SetFocus(160);
         saveGameEdit->SetAutoDraw(1);
         if (SelectionHeaders.size() == 0)
             setCurrentMap(-1, false);
@@ -2576,7 +2576,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     }
     if (saveGameMode || loadMode) {
         for (int i = 107; i <= 111; ++i)
-            getWidget(i)->enable(0);
+            GetWidget(i)->enable(0);
     }
 }
 
@@ -2951,27 +2951,27 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         return;
     int i;
     for (i = 0x119; i <= 0x11c; ++i)
-        widgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     switch (m_randomMapOptions.m_mapSize) {
     case MAP_DIMENSION_SMALL:
-        widgetSetStatus(0x119, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x119, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_MEDIUM:
-        widgetSetStatus(0x11a, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x11a, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_LARGE:
-        widgetSetStatus(0x11b, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x11b, widget::WIDGET_HIGHLIGHTED);
         break;
     case MAP_DIMENSION_EXTRA_LARGE:
-        widgetSetStatus(0x11c, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x11c, widget::WIDGET_HIGHLIGHTED);
         break;
     }
     if (m_randomMapOptions.m_mapLevels == 1)
-        widgetClearStatus(0x11d, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(0x11d, widget::WIDGET_HIGHLIGHTED);
     else
-        widgetSetStatus(0x11d, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x11d, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x11f; i <= 0x127; ++i)
-        widgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     int minHumanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
     int maxHumanPlayerCount = m_randomMapOptions.m_humanPlayerCount;
     if (m_randomMapOptions.m_humanPlayerCount == -1) {
@@ -2979,62 +2979,62 @@ void TSingleSelectionWindow::updateRandomMapOptionWidgets()
         maxHumanPlayerCount = kNumPlayers;
     }
     if (m_randomMapOptions.m_humanPlayerCount == -1)
-        widgetSetStatus(0x127, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x127, widget::WIDGET_HIGHLIGHTED);
     else
-        widgetSetStatus(m_randomMapOptions.m_humanPlayerCount + 0x11e,
+        WidgetSetStatus(m_randomMapOptions.m_humanPlayerCount + 0x11e,
                         widget::WIDGET_HIGHLIGHTED);
     for (i = 0x129; i <= 0x131; ++i)
-        widgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x12a; i < maxHumanPlayerCount + 0x129; ++i)
-        widgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
+        WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= 0x130; ++i)
-        widgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
+        WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int humanTeamCount = m_randomMapOptions.m_humanTeamCount;
     if (humanTeamCount == -1)
-        widgetSetStatus(0x131, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x131, widget::WIDGET_HIGHLIGHTED);
     else {
         int selectedFilter = min(maxHumanPlayerCount, humanTeamCount);
-        widgetSetStatus(selectedFilter + 0x129, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(selectedFilter + 0x129, widget::WIDGET_HIGHLIGHTED);
     }
     for (i = 0x133; i <= 0x13b; ++i)
-        widgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x134; i <= 0x13b - minHumanPlayerCount; ++i)
-        widgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
+        WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= 0x13a; ++i)
-        widgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
+        WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int computerPlayerCount = m_randomMapOptions.m_computerPlayerCount;
     int maxComputerPlayerCount = std::min(kNumPlayers - minHumanPlayerCount, computerPlayerCount);
     if (computerPlayerCount == -1) {
         maxComputerPlayerCount = kNumPlayers - minHumanPlayerCount;
-        widgetSetStatus(0x13b, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x13b, widget::WIDGET_HIGHLIGHTED);
     } else {
-        widgetSetStatus(maxComputerPlayerCount + 0x133, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(maxComputerPlayerCount + 0x133, widget::WIDGET_HIGHLIGHTED);
     }
     for (i = 0x13d; i <= 0x144; ++i)
-        widgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     for (i = 0x13e; i < maxComputerPlayerCount + 0x13d; ++i)
-        widgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
+        WidgetClearStatus(i, widget::WIDGET_DIMMED_NODRAW);
     for (; i <= 0x143; ++i)
-        widgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
+        WidgetSetStatus(i, widget::WIDGET_DIMMED_NODRAW);
     int computerTeamCount = m_randomMapOptions.m_computerTeamCount;
     if (computerTeamCount == -1)
-        widgetSetStatus(0x144, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x144, widget::WIDGET_HIGHLIGHTED);
     else
-        widgetSetStatus(min(maxComputerPlayerCount, computerTeamCount) + 0x13d,
+        WidgetSetStatus(min(maxComputerPlayerCount, computerTeamCount) + 0x13d,
                         widget::WIDGET_HIGHLIGHTED);
     for (i = 0x146; i <= 0x149; ++i)
-        widgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_randomMapOptions.m_waterContent == RMG_WATER_RANDOM)
-        widgetSetStatus(0x149, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x149, widget::WIDGET_HIGHLIGHTED);
     else
-        widgetSetStatus(m_randomMapOptions.m_waterContent + 0x146,
+        WidgetSetStatus(m_randomMapOptions.m_waterContent + 0x146,
                         widget::WIDGET_HIGHLIGHTED);
     for (i = 0x14b; i <= 0x14e; ++i)
-        widgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
+        WidgetClearStatus(i, widget::WIDGET_HIGHLIGHTED);
     if (m_randomMapOptions.m_monsterStrength == -1)
-        widgetSetStatus(0x14e, widget::WIDGET_HIGHLIGHTED);
+        WidgetSetStatus(0x14e, widget::WIDGET_HIGHLIGHTED);
     else
-        widgetSetStatus(m_randomMapOptions.m_monsterStrength + 0x14b,
+        WidgetSetStatus(m_randomMapOptions.m_monsterStrength + 0x14b,
                         widget::WIDGET_HIGHLIGHTED);
 }
 
@@ -3047,14 +3047,14 @@ void TSingleSelectionWindow::setupLoadGameMode()
     durationIndex = gpGame->sSetup.turnDuration;
 
     if (gbRemoteOn) {
-        getWidget(105)->hide();
+        GetWidget(105)->hide();
         if (isHost()) {
             setNewPlayerSlot(&g_thisNetPlayerInfo);
         } else {
             gpGame->setupOrigData();
             scenarioOptionsStarted = 1;
             if (chatShowing)
-                getWidget(179)->hide();
+                GetWidget(179)->hide();
 
             CNewPlayerMsg msg(&g_thisNetPlayerInfo, gameVersion);
             transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -3109,14 +3109,14 @@ void TSingleSelectionWindow::setupNewGameMode()
     durationIndex = 10;
 
     if (gbRemoteOn) {
-        getWidget(105)->hide();
+        GetWidget(105)->hide();
         if (isHost()) {
             setNewPlayerSlot(&g_thisNetPlayerInfo);
         } else {
             gpGame->setupOrigData();
             scenarioOptionsStarted = 1;
             if (chatShowing)
-                getWidget(179)->hide();
+                GetWidget(179)->hide();
 
             CNewPlayerMsg msg(&g_thisNetPlayerInfo, gameVersion);
             transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -3163,7 +3163,7 @@ DC_ADDRESS(0x135da8, 0xd8)
 MAC_ADDRESS(0x177f64, 0x90)
 void TSingleSelectionWindow::showWidget(int id)
 {
-    widget* pWidget = getWidget(id);
+    widget* pWidget = GetWidget(id);
     if (!pWidget)
         return;
     pWidget->show();
@@ -3186,7 +3186,7 @@ void TSingleSelectionWindow::updateMainWindow()
     showWidget(111);
     showWidget(186);
     if (SelectionHeaders.size() == 0 && loadMode)
-        getWidget(186)->enable(0);
+        GetWidget(186)->enable(0);
 }
 
 VA(0x0057FEB0, 0x57A)
@@ -3204,63 +3204,63 @@ void TSingleSelectionWindow::toggleRandomMapOptions()
     turnOffScenarioOptions();
     turnOffAdvancedOptions();
 
-    getWidget(103)->show();
-    getWidget(280)->show();
-    getWidget(281)->show();
-    getWidget(282)->show();
-    getWidget(283)->show();
-    getWidget(284)->show();
-    getWidget(285)->show();
-    getWidget(286)->show();
-    getWidget(287)->show();
-    getWidget(288)->show();
-    getWidget(289)->show();
-    getWidget(290)->show();
-    getWidget(291)->show();
-    getWidget(292)->show();
-    getWidget(293)->show();
-    getWidget(294)->show();
-    getWidget(295)->show();
-    getWidget(296)->show();
-    getWidget(297)->show();
-    getWidget(298)->show();
-    getWidget(299)->show();
-    getWidget(300)->show();
-    getWidget(301)->show();
-    getWidget(302)->show();
-    getWidget(303)->show();
-    getWidget(304)->show();
-    getWidget(305)->show();
-    getWidget(306)->show();
-    getWidget(307)->show();
-    getWidget(308)->show();
-    getWidget(309)->show();
-    getWidget(310)->show();
-    getWidget(311)->show();
-    getWidget(312)->show();
-    getWidget(313)->show();
-    getWidget(314)->show();
-    getWidget(315)->show();
-    getWidget(316)->show();
-    getWidget(317)->show();
-    getWidget(318)->show();
-    getWidget(319)->show();
-    getWidget(320)->show();
-    getWidget(321)->show();
-    getWidget(322)->show();
-    getWidget(323)->show();
-    getWidget(324)->show();
-    getWidget(325)->show();
-    getWidget(326)->show();
-    getWidget(327)->show();
-    getWidget(328)->show();
-    getWidget(329)->show();
-    getWidget(330)->show();
-    getWidget(331)->show();
-    getWidget(332)->show();
-    getWidget(333)->show();
-    getWidget(334)->show();
-    getWidget(335)->show();
+    GetWidget(103)->show();
+    GetWidget(280)->show();
+    GetWidget(281)->show();
+    GetWidget(282)->show();
+    GetWidget(283)->show();
+    GetWidget(284)->show();
+    GetWidget(285)->show();
+    GetWidget(286)->show();
+    GetWidget(287)->show();
+    GetWidget(288)->show();
+    GetWidget(289)->show();
+    GetWidget(290)->show();
+    GetWidget(291)->show();
+    GetWidget(292)->show();
+    GetWidget(293)->show();
+    GetWidget(294)->show();
+    GetWidget(295)->show();
+    GetWidget(296)->show();
+    GetWidget(297)->show();
+    GetWidget(298)->show();
+    GetWidget(299)->show();
+    GetWidget(300)->show();
+    GetWidget(301)->show();
+    GetWidget(302)->show();
+    GetWidget(303)->show();
+    GetWidget(304)->show();
+    GetWidget(305)->show();
+    GetWidget(306)->show();
+    GetWidget(307)->show();
+    GetWidget(308)->show();
+    GetWidget(309)->show();
+    GetWidget(310)->show();
+    GetWidget(311)->show();
+    GetWidget(312)->show();
+    GetWidget(313)->show();
+    GetWidget(314)->show();
+    GetWidget(315)->show();
+    GetWidget(316)->show();
+    GetWidget(317)->show();
+    GetWidget(318)->show();
+    GetWidget(319)->show();
+    GetWidget(320)->show();
+    GetWidget(321)->show();
+    GetWidget(322)->show();
+    GetWidget(323)->show();
+    GetWidget(324)->show();
+    GetWidget(325)->show();
+    GetWidget(326)->show();
+    GetWidget(327)->show();
+    GetWidget(328)->show();
+    GetWidget(329)->show();
+    GetWidget(330)->show();
+    GetWidget(331)->show();
+    GetWidget(332)->show();
+    GetWidget(333)->show();
+    GetWidget(334)->show();
+    GetWidget(335)->show();
 
     updateGameVars();
     m_inFilterOptions = 1;
@@ -3359,7 +3359,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 
     if (isHost()) {
         updateAllyEnemyFlags(true);
-        widget* w = getWidget(186);
+        widget* w = GetWidget(186);
         w->enable(1);
         w->draw();
     }
@@ -3404,8 +3404,8 @@ void TSingleSelectionWindow::setupScenarioOptions(unsigned char randomMaps)
         sortMaps(2, false, false);
     }
 
-    getWidget(101)->show();
-    getWidget(361)->show();
+    GetWidget(101)->show();
+    GetWidget(361)->show();
     for (int i = 0; i < g_scenarioListVisibleRows; ++i)
         showWidget(i + 142);
 
@@ -3545,12 +3545,12 @@ void TSingleSelectionWindow::setupAdvancedOptions()
     durationSlider->show();
     if (!loadMode)
         durationSlider->enable(isHost());
-    getWidget(102)->show();
-    getWidget(339)->show();
-    getWidget(340)->show();
-    getWidget(m_townHeadingId)->show();
-    getWidget(343)->show();
-    getWidget(344)->show();
+    GetWidget(102)->show();
+    GetWidget(339)->show();
+    GetWidget(340)->show();
+    GetWidget(m_townHeadingId)->show();
+    GetWidget(343)->show();
+    GetWidget(344)->show();
     durationSlider->setState(durationIndex);
     durationSlider->setState(durationIndex);
 
@@ -3583,26 +3583,26 @@ void TSingleSelectionWindow::setupAdvancedOptions()
         if (loadMode && gpGame->playerDead[i])
             continue;
 
-        typeText = getWidget(i + 199);
-        handicapButton = getWidget(i + 207);
-        nameText = getWidget(i + 345);
-        flagButton = getWidget(i + 263);
-        heroDetail = getWidget(i + 362);
-        townDetail = getWidget(i + 370);
-        bonusDetail = getWidget(i + 378);
+        typeText = GetWidget(i + 199);
+        handicapButton = GetWidget(i + 207);
+        nameText = GetWidget(i + 345);
+        flagButton = GetWidget(i + 263);
+        heroDetail = GetWidget(i + 362);
+        townDetail = GetWidget(i + 370);
+        bonusDetail = GetWidget(i + 378);
         if (!isMultiPlayer())
-            nameEdit = static_cast<textEntryWidget*>(getWidget(i + 353));
-        townPrev = getWidget(i + 215);
-        townNext = getWidget(i + 223);
+            nameEdit = static_cast<textEntryWidget*>(GetWidget(i + 353));
+        townPrev = GetWidget(i + 215);
+        townNext = GetWidget(i + 223);
 
         townPrev->y = nextColor * 50 + 133;
         townNext->y = nextColor * 50 + 133;
         flagButton->y = nextColor * 50 - y + 130;
 
-        widget* heroPrev = getWidget(i + 231);
-        widget* bonusPrev = getWidget(i + 247);
-        widget* heroNext = getWidget(i + 239);
-        widget* bonusNext = getWidget(i + 255);
+        widget* heroPrev = GetWidget(i + 231);
+        widget* bonusPrev = GetWidget(i + 247);
+        widget* heroNext = GetWidget(i + 239);
+        widget* bonusNext = GetWidget(i + 255);
         bonusPrev->y = nextColor * 50 + 133;
         heroPrev->y = nextColor * 50 + 133;
         bonusNext->y = nextColor * 50 + 133;
@@ -3668,22 +3668,22 @@ DC_ADDRESS(0x136bf4, 0x2a0)
 MAC_ADDRESS(0x179660, 0x1ac)
 void TSingleSelectionWindow::turnOffScenarioOptions()
 {
-    getWidget(101)->hide();
-    getWidget(361)->hide();
+    GetWidget(101)->hide();
+    GetWidget(361)->hide();
     for (int i = 0; i < g_scenarioListVisibleRows; ++i)
-        getWidget(i + 142)->hide();
+        GetWidget(i + 142)->hide();
     fileSlider->hide();
-    getWidget(137)->hide();
-    getWidget(138)->hide();
-    getWidget(139)->hide();
-    getWidget(140)->hide();
-    getWidget(141)->hide();
-    getWidget(190)->hide();
-    getWidget(191)->hide();
-    getWidget(192)->hide();
-    getWidget(193)->hide();
-    getWidget(194)->hide();
-    getWidget(195)->hide();
+    GetWidget(137)->hide();
+    GetWidget(138)->hide();
+    GetWidget(139)->hide();
+    GetWidget(140)->hide();
+    GetWidget(141)->hide();
+    GetWidget(190)->hide();
+    GetWidget(191)->hide();
+    GetWidget(192)->hide();
+    GetWidget(193)->hide();
+    GetWidget(194)->hide();
+    GetWidget(195)->hide();
     inScenarioOptions = 0;
 }
 
@@ -3697,31 +3697,31 @@ void TSingleSelectionWindow::turnOffAdvancedOptions()
     if (saveGameMode)
         return;
     if (!isMultiPlayer())
-        setFocus(-1);
-    getWidget(102)->hide();
+        SetFocus(-1);
+    GetWidget(102)->hide();
     durationSlider->hide();
     for (int i = 0; i < kNumPlayers; ++i) {
-        getWidget(i + 199)->hide();
-        getWidget(i + 207)->hide();
-        getWidget(i + 345)->hide();
-        getWidget(i + 263)->hide();
+        GetWidget(i + 199)->hide();
+        GetWidget(i + 207)->hide();
+        GetWidget(i + 345)->hide();
+        GetWidget(i + 263)->hide();
         if (!isMultiPlayer())
-            getWidget(i + 353)->hide();
-        getWidget(i + 215)->hide();
-        getWidget(i + 223)->hide();
-        getWidget(i + 231)->hide();
-        getWidget(i + 239)->hide();
-        getWidget(i + 247)->hide();
-        getWidget(i + 255)->hide();
-        getWidget(i + 362)->hide();
-        getWidget(i + 370)->hide();
-        getWidget(i + 378)->hide();
+            GetWidget(i + 353)->hide();
+        GetWidget(i + 215)->hide();
+        GetWidget(i + 223)->hide();
+        GetWidget(i + 231)->hide();
+        GetWidget(i + 239)->hide();
+        GetWidget(i + 247)->hide();
+        GetWidget(i + 255)->hide();
+        GetWidget(i + 362)->hide();
+        GetWidget(i + 370)->hide();
+        GetWidget(i + 378)->hide();
     }
-    getWidget(339)->hide();
-    getWidget(340)->hide();
-    getWidget(m_townHeadingId)->hide();
-    getWidget(343)->hide();
-    getWidget(344)->hide();
+    GetWidget(339)->hide();
+    GetWidget(340)->hide();
+    GetWidget(m_townHeadingId)->hide();
+    GetWidget(343)->hide();
+    GetWidget(344)->hide();
     m_players.m_playerPos = -1;
     inAdvancedOptions = 0;
 }
@@ -3736,63 +3736,63 @@ void TSingleSelectionWindow::hideRandomMapOptions()
     if (saveGameMode || (loadMode && !isMultiPlayer()))
         return;
 
-    getWidget(103)->hide();
-    getWidget(280)->hide();
-    getWidget(281)->hide();
-    getWidget(282)->hide();
-    getWidget(283)->hide();
-    getWidget(284)->hide();
-    getWidget(285)->hide();
-    getWidget(286)->hide();
-    getWidget(287)->hide();
-    getWidget(288)->hide();
-    getWidget(289)->hide();
-    getWidget(290)->hide();
-    getWidget(291)->hide();
-    getWidget(292)->hide();
-    getWidget(293)->hide();
-    getWidget(294)->hide();
-    getWidget(295)->hide();
-    getWidget(296)->hide();
-    getWidget(297)->hide();
-    getWidget(298)->hide();
-    getWidget(299)->hide();
-    getWidget(300)->hide();
-    getWidget(301)->hide();
-    getWidget(302)->hide();
-    getWidget(303)->hide();
-    getWidget(304)->hide();
-    getWidget(305)->hide();
-    getWidget(306)->hide();
-    getWidget(307)->hide();
-    getWidget(308)->hide();
-    getWidget(309)->hide();
-    getWidget(310)->hide();
-    getWidget(311)->hide();
-    getWidget(312)->hide();
-    getWidget(313)->hide();
-    getWidget(314)->hide();
-    getWidget(315)->hide();
-    getWidget(316)->hide();
-    getWidget(317)->hide();
-    getWidget(318)->hide();
-    getWidget(319)->hide();
-    getWidget(320)->hide();
-    getWidget(321)->hide();
-    getWidget(322)->hide();
-    getWidget(323)->hide();
-    getWidget(324)->hide();
-    getWidget(325)->hide();
-    getWidget(326)->hide();
-    getWidget(327)->hide();
-    getWidget(328)->hide();
-    getWidget(329)->hide();
-    getWidget(330)->hide();
-    getWidget(331)->hide();
-    getWidget(332)->hide();
-    getWidget(333)->hide();
-    getWidget(334)->hide();
-    getWidget(335)->hide();
+    GetWidget(103)->hide();
+    GetWidget(280)->hide();
+    GetWidget(281)->hide();
+    GetWidget(282)->hide();
+    GetWidget(283)->hide();
+    GetWidget(284)->hide();
+    GetWidget(285)->hide();
+    GetWidget(286)->hide();
+    GetWidget(287)->hide();
+    GetWidget(288)->hide();
+    GetWidget(289)->hide();
+    GetWidget(290)->hide();
+    GetWidget(291)->hide();
+    GetWidget(292)->hide();
+    GetWidget(293)->hide();
+    GetWidget(294)->hide();
+    GetWidget(295)->hide();
+    GetWidget(296)->hide();
+    GetWidget(297)->hide();
+    GetWidget(298)->hide();
+    GetWidget(299)->hide();
+    GetWidget(300)->hide();
+    GetWidget(301)->hide();
+    GetWidget(302)->hide();
+    GetWidget(303)->hide();
+    GetWidget(304)->hide();
+    GetWidget(305)->hide();
+    GetWidget(306)->hide();
+    GetWidget(307)->hide();
+    GetWidget(308)->hide();
+    GetWidget(309)->hide();
+    GetWidget(310)->hide();
+    GetWidget(311)->hide();
+    GetWidget(312)->hide();
+    GetWidget(313)->hide();
+    GetWidget(314)->hide();
+    GetWidget(315)->hide();
+    GetWidget(316)->hide();
+    GetWidget(317)->hide();
+    GetWidget(318)->hide();
+    GetWidget(319)->hide();
+    GetWidget(320)->hide();
+    GetWidget(321)->hide();
+    GetWidget(322)->hide();
+    GetWidget(323)->hide();
+    GetWidget(324)->hide();
+    GetWidget(325)->hide();
+    GetWidget(326)->hide();
+    GetWidget(327)->hide();
+    GetWidget(328)->hide();
+    GetWidget(329)->hide();
+    GetWidget(330)->hide();
+    GetWidget(331)->hide();
+    GetWidget(332)->hide();
+    GetWidget(333)->hide();
+    GetWidget(334)->hide();
+    GetWidget(335)->hide();
     m_inFilterOptions = 0;
 }
 
@@ -4739,7 +4739,7 @@ void TSingleSelectionWindow::doModal(bool fade)
             || (loadMode != 0 && isMultiPlayer()))
         durationSlider->setState(11);
     gpWindowManager->doDialogDraw(this,
-        heroWindow::heroWindowHandler, ::update, 0);
+        heroWindow::HeroWindowHandler, ::update, 0);
 }
 
 // DC SetHumanSlot: refresh the game vars, clear every seat and the
@@ -5004,10 +5004,10 @@ void TSingleSelectionWindow::updateAllyEnemyFlags(bool update)
 
     widget* flag;
     for (int i = 0; i < kNumPlayers; ++i) {
-        flag = getWidget(i + 120);
+        flag = GetWidget(i + 120);
         flag->send_message(widget::WIDGET_CLEAR_STATUS,
                            widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        flag = getWidget(i + 112);
+        flag = GetWidget(i + 112);
         flag->send_message(widget::WIDGET_CLEAR_STATUS,
                            widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
 
@@ -5015,17 +5015,17 @@ void TSingleSelectionWindow::updateAllyEnemyFlags(bool update)
             continue;
 
         if (gpGame->onSameTeam(i, playerPos)) {
-            flag = getWidget(allyCount + 112);
+            flag = GetWidget(allyCount + 112);
             flag->send_message(widget::WIDGET_SET_STATUS,
                                widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-            getWidget(allyCount + 112)->send_message(
+            GetWidget(allyCount + 112)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++allyCount;
         } else {
-            flag = getWidget(enemyCount + 120);
+            flag = GetWidget(enemyCount + 120);
             flag->send_message(widget::WIDGET_SET_STATUS,
                                widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-            getWidget(enemyCount + 120)->send_message(
+            GetWidget(enemyCount + 120)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++enemyCount;
         }
@@ -5080,7 +5080,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
                 msg.extra = 4;
                 break;
             }
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
             m_descriptionWidget->setText(gpGame->sMapHeader.Description.c_str());
         } else {
             m_descriptionWidget->setText("");
@@ -5140,7 +5140,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
             msg.extra = 4;
             break;
         }
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
         if (isHost())
             updateAllyEnemyFlags(bUpdate);
         if (gbRemoteOn && !saveGameMode && isHost()
@@ -5150,7 +5150,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
         }
     }
     if (isHost()) {
-        widget* w = getWidget(186);
+        widget* w = GetWidget(186);
         if (w) {
             if (!loadMode && !saveGameMode
                     && gpGame->sMapHeader.iVersion
@@ -5174,16 +5174,16 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
         if (mapChanged) {
             drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         } else {
-            widget* temp = getWidget(101);
+            widget* temp = GetWidget(101);
             if (temp->status & widget::WIDGET_ACTIVE) {
                 temp->draw();
-                getWidget(361)->draw();
+                GetWidget(361)->draw();
                 drawWindow(false, 137, 141);
                 drawWindow(false, 190, 195);
                 drawWindow(false, fileSlider->id, fileSlider->id);
             }
             if (saveGameMode) {
-                getWidget(388)->draw();
+                GetWidget(388)->draw();
                 saveGameEdit->draw();
             }
         }
@@ -5196,7 +5196,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
             if (!player)
                 player = m_players.getCompPlayerInPos(i);
             player->m_handicap = gpGame->sSetup.handicap[i];
-            widget* w = getWidget(207 + i);
+            widget* w = GetWidget(207 + i);
             if (w) {
                 int saveStatus = w->status;
                 w->status |= widget::WIDGET_ACTIVE;
@@ -5262,7 +5262,7 @@ void TSingleSelectionWindow::setFilter(int size)
         msg.extra = 4;
         break;
     }
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
     fileSlider->setResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     setCurrentMap(SelectionHeaders.size() > 0 ? 0 : -1, false);
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -5288,11 +5288,11 @@ void TSingleSelectionWindow::setDifficultyHiLite()
     select.extra = widget::WIDGET_HIGHLIGHTED;
     for (int i = SSW_DIFFICULTY_FIRST; i <= SSW_DIFFICULTY_LAST; ++i) {
         select.codeY = i;
-        getWidget(i)->main(select);
+        GetWidget(i)->main(select);
     }
     select.codeX = widget::WIDGET_SET_STATUS;
     select.codeY = SSW_DIFFICULTY_FIRST + gpGame->sSetup.difficulty;
-    broadcastMessage(select);
+    BroadcastMessage(select);
 }
 
 // Generates a map after resolving any random filter rungs. Its single
@@ -5879,7 +5879,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             if (player) {
                 player->m_handicap =
                     static_cast<signed char>((player->m_handicap + 1) % 3);
-                widget* w = getWidget(msg->codeY);
+                widget* w = GetWidget(msg->codeY);
                 if (w) {
                     int saveStatus = w->status;
                     w->status |= widget::WIDGET_ACTIVE;
@@ -6173,7 +6173,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
         notifyNoSaved = 0;
         normalDialog(g_generalText->GetText(GENERAL_TEXT_NO_SAVED_GAMES),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        getWidget(186)->enable(0);
+        GetWidget(186)->enable(0);
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->update();
     }
@@ -6276,21 +6276,21 @@ int TSingleSelectionWindow::windowHandler(message& msg)
             if (id != g_lastImHoverId) {
                 if (id >= SSW_PLAYER_POS_FIRST && id <= SSW_PLAYER_POS_LAST) {
                     if (g_lastImHoverId != -1) {
-                        widget* previous = getWidget(g_lastImHoverId);
+                        widget* previous = GetWidget(g_lastImHoverId);
                         previous->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                         drawHeroAdvancedOption(
                             g_lastImHoverId - SSW_PLAYER_POS_FIRST, 1, -1);
                     }
                     if (isHost()) {
-                        widget* hovered = getWidget(id);
+                        widget* hovered = GetWidget(id);
                         hovered->send_message(
                             widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
                         drawHeroAdvancedOption(id - SSW_PLAYER_POS_FIRST, 1, -1);
                     }
                     g_lastImHoverId = id;
                 } else if (g_lastImHoverId != -1) {
-                    widget* previous = getWidget(g_lastImHoverId);
+                    widget* previous = GetWidget(g_lastImHoverId);
                     previous->send_message(
                         widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                     drawHeroAdvancedOption(g_lastImHoverId - SSW_PLAYER_POS_FIRST, 1, -1);
@@ -6895,7 +6895,7 @@ bool TSingleSelectionWindow::onGameHeaderInfoEndMsg(CNetMsg* pNetMsg)
     currentMap = currentIndex = 0;
     receivingMaps = false;
     if (chatShowing)
-        getWidget(179)->show();
+        GetWidget(179)->show();
     fileSlider->setResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     if (SelectionHeaders.size() > 0)
         updateGameVars();
@@ -7454,7 +7454,7 @@ void TSingleSelectionWindow::onNewHostMsg(CNetMsg* pNetMsg)
     netPlayerHandler = 0;
     receivingMaps = 1;
     if (chatShowing) {
-        widget* chatBox = getWidget(179);
+        widget* chatBox = GetWidget(179);
         chatBox->hide();
     }
     currentIndex = 0;
@@ -7484,12 +7484,12 @@ void TSingleSelectionWindow::onNameClick(int pos)
 {
     if (isMultiPlayer())
         return;
-    setFocus(-1);
+    SetFocus(-1);
     CNetPlayerHandlerPlayer* player = getThisPlayer();
     if (player->m_playerPos != pos)
         return;
 
-    textWidget* w = static_cast<textWidget*>(getWidget(pos + 353));
+    textWidget* w = static_cast<textWidget*>(GetWidget(pos + 353));
     int colorPos = calcPosition(pos);
     if (w) {
         Panels[pos]->Draw(w->x - 57, w->y - 128 - colorPos * 50,
@@ -7498,11 +7498,11 @@ void TSingleSelectionWindow::onNameClick(int pos)
                           128 + colorPos * 50, true);
         w->setText(player->sName);
         w->show();
-        w = static_cast<textWidget*>(getWidget(pos + 345));
+        w = static_cast<textWidget*>(GetWidget(pos + 345));
         if (w)
             w->hide();
         w->setText(player->sName);
-        setFocus(pos + 353);
+        SetFocus(pos + 353);
     }
 }
 
@@ -7530,13 +7530,13 @@ void TSingleSelectionWindow::onPlayerPosClick(int pos)
             }
         }
     } else {
-        setFocus(-1);
+        SetFocus(-1);
         CNetPlayerHandlerPlayer* player = getThisPlayer();
         if (mp->PlayerSlotAttributes[pos].m_canBeHuman
                 && player->m_playerPos != pos) {
             if (player->m_playerPos != -1) {
                 button* b = static_cast<button*>(
-                    getWidget(player->m_playerPos + 263));
+                    GetWidget(player->m_playerPos + 263));
                 b->send_message(
                     widget::WIDGET_CLEAR_STATUS,
                     widget::WIDGET_HIGHLIGHTED);
@@ -7585,7 +7585,7 @@ void TSingleSelectionWindow::onUpdatePlayerPosMsg(CNetMsg* pNetMsg)
         if (!p)
             p = m_players.getCompPlayerInPos(i);
         if (p) {
-            getWidget(p->m_playerPos + 207)->send_message(
+            GetWidget(p->m_playerPos + 207)->send_message(
                 widget::WIDGET_SET_TEXT, int(HandiText[p->m_handicap]));
         }
     }
@@ -7706,7 +7706,7 @@ bool TSingleSelectionWindow::onBeginGame()
         }
     }
 
-    widget* beginButton = getWidget(186);
+    widget* beginButton = GetWidget(186);
     if (beginButton && (beginButton->status & widget::WIDGET_DISABLED))
         return 0;
 
@@ -7916,18 +7916,18 @@ MAC_ADDRESS(0x1841f4, 0x190)
 void TSingleSelectionWindow::turnChatOn(bool update)
 {
     chatToggle->SetText(g_generalText->GetText(GENERAL_TEXT_HIDE_CHAT));
-    getWidget(105)->hide();
+    GetWidget(105)->hide();
     m_descriptionWidget->hide();
-    getWidget(181)->show();
-    getWidget(180)->show();
-    getWidget(336)->show();
-    getWidget(179)->show();
-    getWidget(389)->show();
+    GetWidget(181)->show();
+    GetWidget(180)->show();
+    GetWidget(336)->show();
+    GetWidget(179)->show();
+    GetWidget(389)->show();
     updateNameLists();
     nameList1->show();
     nameList2->show();
     chatShowing = 1;
-    setFocus(chatEdit->id);
+    SetFocus(chatEdit->id);
     if (update) {
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->update();
@@ -7940,16 +7940,16 @@ MAC_ADDRESS(0x184384, 0x184)
 void TSingleSelectionWindow::turnChatOff(unsigned char update)
 {
     chatToggle->SetText(g_generalText->GetText(GENERAL_TEXT_SHOW_CHAT));
-    getWidget(105)->show();
+    GetWidget(105)->show();
     m_descriptionWidget->show();
-    getWidget(181)->hide();
-    getWidget(180)->hide();
-    getWidget(336)->hide();
-    getWidget(179)->hide();
-    getWidget(389)->hide();
+    GetWidget(181)->hide();
+    GetWidget(180)->hide();
+    GetWidget(336)->hide();
+    GetWidget(179)->hide();
+    GetWidget(389)->hide();
     nameList1->hide();
     nameList2->hide();
-    setFocus(-1);
+    SetFocus(-1);
     chatShowing = 0;
     if (update) {
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -8184,13 +8184,13 @@ MAC_ADDRESS(0x184d94, 0xbc)
 void TSingleSelectionWindow::onNameChange(int gamePos, const char* newName)
 {
     CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(gamePos);
-    setFocus(-1);
+    SetFocus(-1);
     if (player) {
         strcpy(player->sName, newName);
         strcpy(gConfig.cNetName, newName);
         WritePrefs();
     }
-    textWidget* w = static_cast<textWidget*>(getWidget(gamePos + 345));
+    textWidget* w = static_cast<textWidget*>(GetWidget(gamePos + 345));
     w->setText(player->sName);
     drawHeroAdvancedOption(gamePos, 1, -1);
 }
@@ -8205,7 +8205,7 @@ void TSingleSelectionWindow::updateNames()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
         CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(i);
-        textWidget* name = static_cast<textWidget*>(getWidget(i + 345));
+        textWidget* name = static_cast<textWidget*>(GetWidget(i + 345));
         if (!player)
             name->setText(g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
         else
@@ -8252,13 +8252,13 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
 {
     if (position == -1)
         position = calcPosition(playerPos);
-    getWidget(playerPos + 263)->draw();
+    GetWidget(playerPos + 263)->draw();
     Panels[playerPos]->Draw(0, 0, Panels[0]->GetWidth(),
                                  Panels[0]->GetHeight(),
                                  gpWindowManager->screenBitmap, 57,
                                  position * 50 + 128, true);
-    getWidget(playerPos + 199)->draw();
-    getWidget(playerPos + 207)->draw();
+    GetWidget(playerPos + 199)->draw();
+    GetWidget(playerPos + 207)->draw();
     CNetPlayerHandlerPlayer* p = m_players.getPlayerInPos(playerPos);
     if (p == NULL)
         p = m_players.getCompPlayerInPos(playerPos);
@@ -8314,8 +8314,8 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
                 -1);
     } else {
         TTownType town = getDisplayTown(playerPos);
-        widget* left = getWidget(playerPos + 215);
-        widget* rite = getWidget(playerPos + 223);
+        widget* left = GetWidget(playerPos + 215);
+        widget* rite = GetWidget(playerPos + 223);
         if (canChooseTown(playerPos)) {
             left->enable(1);
             rite->enable(1);
@@ -8345,8 +8345,8 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
         int face = getDisplayFace(playerPos);
-        left = getWidget(playerPos + 231);
-        rite = getWidget(playerPos + 239);
+        left = GetWidget(playerPos + 231);
+        rite = GetWidget(playerPos + 239);
         unsigned char canChooseHero = this->canChooseHero(playerPos);
         if (canChooseHero) {
             left->enable(1);
@@ -8391,8 +8391,8 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         }
-        left = getWidget(playerPos + 247);
-        rite = getWidget(playerPos + 255);
+        left = GetWidget(playerPos + 247);
+        rite = GetWidget(playerPos + 255);
         int bonus = p->m_startBonusIndex;
         int frame;
         switch (bonus) {
@@ -8449,11 +8449,11 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
             rite->hide();
         }
     }
-    widget* nameText = getWidget(playerPos + 345);
+    widget* nameText = GetWidget(playerPos + 345);
     nameText->show();
     nameText->draw();
     if (!isMultiPlayer())
-        getWidget(playerPos + 353)->draw();
+        GetWidget(playerPos + 353)->draw();
     if (update)
         gpWindowManager->updateScreen(13, position * 50 + 127, 382, 54);
 }

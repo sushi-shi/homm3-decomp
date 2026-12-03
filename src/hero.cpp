@@ -476,7 +476,7 @@ static const int g_fifthLevelSpell = 5;
 // HeroView's two remaining bare numbers. The hero screen's "dismiss"
 // result is the dismiss button's id, which windowHandler stores as the
 // dialogReturn; it is the only one that reaches hero::deallocate. 6 is the
-// text bank setWinText loads for this window.
+// text bank SetWinText loads for this window.
 static const int g_dialogReturnDismissHero = THeroScreenWindow::DISMISS_ID;
 static const int g_heroScreenWinText = 6;
 // hero::initialize's start-level override: one campaign/scenario pair
@@ -494,7 +494,7 @@ static const int g_startLevelBonus = 5;
 // spelling is borrowed.
 static const int g_vialOfDragonBloodBonus = 5;
 
-void setWinText(heroWindow* win, int winId);
+void SetWinText(heroWindow* win, int winId);
 
 VA(0x004d71a0, 0x71)
 DC_ADDRESS(0x0ca728, 0x96)
@@ -1577,7 +1577,7 @@ void THeroScreenWindow::heroMessageUpdate(char* cText)
     // Complete adds one equipped-artifact widget; the status ids move by one.
     msg.codeY = STATUS_BAR_ID;
     msg.m_extraText = cText;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
     drawWindow(true, STATUS_BAR_BORDER_ID, STATUS_BAR_ID);
 }
 
@@ -1627,47 +1627,47 @@ void hero::updateArmies()
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = slot + 0x36;
             msg.extra = widget::WIDGET_DRAWN;
-            g_heroScreenWindow->broadcastMessage(msg);
+            g_heroScreenWindow->BroadcastMessage(msg);
             msg.codeY = slot + 0x3d;
-            g_heroScreenWindow->broadcastMessage(msg);
+            g_heroScreenWindow->BroadcastMessage(msg);
             if (g_heroScreenArmyStripLive)
                 msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = slot + 0x44;
-            g_heroScreenWindow->broadcastMessage(msg);
+            g_heroScreenWindow->BroadcastMessage(msg);
             continue;
         }
 
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = slot + 0x36;
         msg.extra = heroArmy.m_armies[slot] + 2;
-        g_heroScreenWindow->broadcastMessage(msg);
+        g_heroScreenWindow->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
-        g_heroScreenWindow->broadcastMessage(msg);
+        g_heroScreenWindow->BroadcastMessage(msg);
 
         sprintf(gText, "%d", heroArmy.numTroops[slot]);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = slot + 0x3d;
         msg.m_extraText = gText;
-        g_heroScreenWindow->broadcastMessage(msg);
+        g_heroScreenWindow->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
-        g_heroScreenWindow->broadcastMessage(msg);
+        g_heroScreenWindow->BroadcastMessage(msg);
 
         int widgetId = slot + 0x44;
         if (giHeroScreenSrcIndex == slot) {
             if (g_heroScreenArmyStripLive)
-                g_heroScreenWindow->widgetClearStatus(widgetId,
+                g_heroScreenWindow->WidgetClearStatus(widgetId,
                                                       widget::WIDGET_DRAWN);
             else
-                g_heroScreenWindow->widgetSetStatus(widgetId,
+                g_heroScreenWindow->WidgetSetStatus(widgetId,
                                                     widget::WIDGET_DRAWN);
         } else if (g_heroScreenArmyStripLive && giHeroScreenSrcIndex >= 0 &&
                    heroArmy.m_armies[slot] == heroArmy.m_armies[giHeroScreenSrcIndex]) {
-            g_heroScreenWindow->widgetSetStatus(widgetId,
+            g_heroScreenWindow->WidgetSetStatus(widgetId,
                                                 widget::WIDGET_DRAWN);
         } else {
-            g_heroScreenWindow->widgetClearStatus(widgetId,
+            g_heroScreenWindow->WidgetClearStatus(widgetId,
                                                   widget::WIDGET_DRAWN);
         }
     }
@@ -2290,11 +2290,11 @@ void updateArtifactSlot(long id, TArtifact artifact)
     } else {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.extra = artifact;
-        g_heroScreenWindow->broadcastMessage(msg);
+        g_heroScreenWindow->BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.extra = widget::WIDGET_DRAWN;
     }
-    g_heroScreenWindow->broadcastMessage(msg);
+    g_heroScreenWindow->BroadcastMessage(msg);
 }
 
 VA(0x004daf90, 0x23A)
@@ -2385,18 +2385,18 @@ void updateBackpack()
                        : widget::WIDGET_SET_STATUS;
     arrows.extra = widget::WIDGET_DIMMED_NODRAW;
     arrows.codeY = 0x4d;
-    g_heroScreenWindow->broadcastMessage(arrows);
+    g_heroScreenWindow->BroadcastMessage(arrows);
     arrows.codeY = 0x4e;
-    g_heroScreenWindow->broadcastMessage(arrows);
+    g_heroScreenWindow->BroadcastMessage(arrows);
 
     arrows.codeX = g_currentHero->getLastBackpackIndex() + 1 > 5
                        ? widget::WIDGET_SET_STATUS
                        : widget::WIDGET_CLEAR_STATUS;
     arrows.extra = widget::WIDGET_ACTIVE;
     arrows.codeY = 0x4d;
-    g_heroScreenWindow->broadcastMessage(arrows);
+    g_heroScreenWindow->BroadcastMessage(arrows);
     arrows.codeY = 0x4e;
-    g_heroScreenWindow->broadcastMessage(arrows);
+    g_heroScreenWindow->BroadcastMessage(arrows);
 }
 
 VA(0x004db350, 0x86)
@@ -4226,7 +4226,7 @@ THeroScreenWindow::THeroScreenWindow()
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -4264,7 +4264,7 @@ void THeroScreenWindow::updateHeroLocator(int iWhich)
 {
     playerData* localPlayer = gpGame->getLocalPlayer();
     if (iWhich >= localPlayer->numHeroes) {
-        widgetClearStatus(iWhich + HERO_LOCATOR_0_ID, widget::WIDGET_ACTIVE);
+        WidgetClearStatus(iWhich + HERO_LOCATOR_0_ID, widget::WIDGET_ACTIVE);
         return;
     }
 
@@ -4277,12 +4277,12 @@ void THeroScreenWindow::updateHeroLocator(int iWhich)
         int m_value;
     } portraitMessage;
     portraitMessage.m_pointer = portraitName;
-    broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
+    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
                      iWhich + HERO_LOCATOR_0_ID, portraitMessage.m_value);
 
     if (m_topHero + iWhich == g_heroScreenHeroPosition) {
-        widgetSetStatus(0x8a, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_Y, 0x8a,
+        WidgetSetStatus(0x8a, widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_Y, 0x8a,
                          0x57 + 54 * iWhich);
     }
 }
@@ -4292,7 +4292,7 @@ DC_ADDRESS(0x0d2d24, 0x32)
 MAC_ADDRESS(0x1020b0, 0x5c)
 void THeroScreenWindow::updateHeroLocators()
 {
-    widgetClearStatus(0x8a,
+    WidgetClearStatus(0x8a,
                       widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
     for (int locator = 0; locator < 8; locator++)
         updateHeroLocator(locator);
@@ -4311,19 +4311,19 @@ void hero::updateStats()
     for (int i = 0; i < kNumPrimarySkills; i++) {
         sprintf(gText, "%d", g_currentHero->getPrimarySkill(i));
         msg.codeY = i + 0x2e;
-        g_heroScreenWindow->broadcastMessage(msg);
+        g_heroScreenWindow->BroadcastMessage(msg);
     }
 
     int luckFrame = limit(-3, getLuck(NULL, false, true), 3) + 3;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 0x75;
     msg.extra = luckFrame;
-    g_heroScreenWindow->broadcastMessage(msg);
+    g_heroScreenWindow->BroadcastMessage(msg);
 
     int moraleFrame = limit(-3, getMorale(NULL, false, true), 3) + 3;
     msg.codeY = 0x74;
     msg.extra = moraleFrame;
-    g_heroScreenWindow->broadcastMessage(msg);
+    g_heroScreenWindow->BroadcastMessage(msg);
 }
 
 VA(0x004e1800, 0x24F)
@@ -4342,7 +4342,7 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     g_heroScreenWindow = new THeroScreenWindow();
     if (!g_heroScreenWindow)
         memError();
-    setWinText(g_heroScreenWindow, g_heroScreenWinText);
+    SetWinText(g_heroScreenWindow, g_heroScreenWinText);
 
     if (g_currentPlayer->isLocalHuman()
         && g_currentPlayer->m_currHeroId == g_currentHero->id) {
@@ -4402,23 +4402,23 @@ void THeroScreenWindow::setupHeroView()
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->getLocalPlayerGamePos();
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     strcpy(gText, g_currentHero->name);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0x1;
     msg.m_extraText = gText;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     sprintf(gText,
             (*g_generalText)[GENERAL_TEXT_HERO_LEVEL_CLASS_FORMAT],
             g_currentHero->Level, g_currentHero->getClassName());
     msg.codeY = 0x8c;
     msg.m_extraText = gText;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     if (castleOpen) {
-        widgetClearStatus(0x8a, widget::WIDGET_DRAWN);
+        WidgetClearStatus(0x8a, widget::WIDGET_DRAWN);
     } else {
         updateHeroLocators();
     }
@@ -4427,17 +4427,17 @@ void THeroScreenWindow::setupHeroView()
     msg.extra = widget::WIDGET_DRAWN;
     for (int slotIcon = 0; slotIcon < armyGroup::ARMY_GROUP_SLOT_COUNT; slotIcon++) {
         msg.codeY = slotIcon + ARMY_SLOT_0_ID;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
     }
 
     if (!noDismiss && !castleOpen &&
         (localPlayer->numTowns || localPlayer->numHeroes != 1)) {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, DISMISS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     } else {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
     }
 
@@ -4447,7 +4447,7 @@ void THeroScreenWindow::setupHeroView()
     } portraitMessage;
     portraitMessage.m_pointer =
         akHeroTraits[g_currentHero->portrait].m_large_portrait_name;
-    broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, PORTRAIT_ID,
+    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE, PORTRAIT_ID,
                      portraitMessage.m_value);
 
     g_currentHero->updateStats();
@@ -4455,51 +4455,51 @@ void THeroScreenWindow::setupHeroView()
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = SPECIALTY_ICON_ID;
     msg.extra = g_currentHero->id;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     sprintf(gText, g_heroSpecificAbilities[g_currentHero->id].m_shortText);
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = SPECIALTY_TEXT_ID;
     msg.m_extraText = gText;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     sprintf(gText, "%d", g_currentHero->experience);
     msg.codeY = EXPERIENCE_TEXT_ID;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     if (g_currentHero->formation & hero::GroupedFormation) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = FORMATION_TIGHT_ID;
         msg.extra = widget::WIDGET_HIGHLIGHTED;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.codeY = FORMATION_LOOSE_ID;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
     } else {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = FORMATION_LOOSE_ID;
         msg.extra = widget::WIDGET_HIGHLIGHTED;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.codeY = FORMATION_TIGHT_ID;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
     }
 
     if (g_currentHero->hasSecondarySkill(eSecSkillBattleTactics)) {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
         if (g_currentHero->formation & hero::PlacementFormation)
-            broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
+            BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                              widget::WIDGET_HIGHLIGHTED);
         else
-            broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
+            BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
                              widget::WIDGET_HIGHLIGHTED);
     } else {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
                          widget::WIDGET_HIGHLIGHTED);
     }
 
@@ -4508,7 +4508,7 @@ void THeroScreenWindow::setupHeroView()
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MANA_TEXT_ID;
     msg.m_extraText = gText;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 0x8d;
@@ -4516,7 +4516,7 @@ void THeroScreenWindow::setupHeroView()
         msg.extra = 8;
     else
         msg.extra = g_currentHero->playerOwner;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     g_currentHero->updateArmies();
 
@@ -4528,41 +4528,41 @@ void THeroScreenWindow::setupHeroView()
             msg.codeY = i + SKILL_ICON_FIRST_ID;
             msg.extra = skill * 3
                 + g_currentHero->SSLevel[skill] + 2;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             strcpy(gText, akSSkillTraits[skill].m_name);
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = i + SKILL_NAME_FIRST_ID;
             msg.m_extraText = gText;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             strcpy(gText,
                    gSecondarySkillLevels[
                        g_currentHero->SSLevel[skill] - 1]);
             msg.codeY = i + SKILL_LEVEL_FIRST_ID;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = i + SKILL_ICON_FIRST_ID;
             msg.extra = widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
             msg.codeY = i + SKILL_NAME_FIRST_ID;
             msg.extra = widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
             msg.codeY = i + SKILL_LEVEL_FIRST_ID;
             msg.extra = widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
         } else {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = i + SKILL_ICON_FIRST_ID;
             msg.extra = widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
             msg.codeY = i + SKILL_NAME_FIRST_ID;
             msg.extra = widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
             msg.codeY = i + SKILL_LEVEL_FIRST_ID;
             msg.extra = widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
         }
     }
 
@@ -4572,22 +4572,22 @@ void THeroScreenWindow::setupHeroView()
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.codeY = SPLIT_ID;
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     if (!g_currentPlayer->isLocalHuman()) {
-        getWidget(ARMY_SLOT_0_ID)->enable(0);
-        getWidget(ARMY_SLOT_1_ID)->enable(0);
-        getWidget(ARMY_SLOT_2_ID)->enable(0);
-        getWidget(ARMY_SLOT_3_ID)->enable(0);
-        getWidget(ARMY_SLOT_4_ID)->enable(0);
-        getWidget(ARMY_SLOT_5_ID)->enable(0);
-        getWidget(ARMY_SLOT_6_ID)->enable(0);
-        getWidget(SPLIT_ID)->enable(0);
-        getWidget(DISMISS_ID)->enable(0);
-        getWidget(FORMATION_LOOSE_ID)->enable(0);
-        getWidget(FORMATION_TIGHT_ID)->enable(0);
-        getWidget(TACTICS_ID)->enable(0);
-        getWidget(EXIT_ID)->enable(1);
+        GetWidget(ARMY_SLOT_0_ID)->enable(0);
+        GetWidget(ARMY_SLOT_1_ID)->enable(0);
+        GetWidget(ARMY_SLOT_2_ID)->enable(0);
+        GetWidget(ARMY_SLOT_3_ID)->enable(0);
+        GetWidget(ARMY_SLOT_4_ID)->enable(0);
+        GetWidget(ARMY_SLOT_5_ID)->enable(0);
+        GetWidget(ARMY_SLOT_6_ID)->enable(0);
+        GetWidget(SPLIT_ID)->enable(0);
+        GetWidget(DISMISS_ID)->enable(0);
+        GetWidget(FORMATION_LOOSE_ID)->enable(0);
+        GetWidget(FORMATION_TIGHT_ID)->enable(0);
+        GetWidget(TACTICS_ID)->enable(0);
+        GetWidget(EXIT_ID)->enable(1);
     }
 }
 

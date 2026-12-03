@@ -86,7 +86,7 @@ int heroWindow::open(int newPriority, bool update)
     if (status & VISIBLE)
         return 3;
     if (type & SAVEBACK) {
-        if (saveBackground())
+        if (SaveBackground())
             return 3;
     }
     priority = newPriority;
@@ -118,11 +118,11 @@ MAC_ADDRESS(0x20b158, 0x78)
 void heroWindow::close(unsigned char update)
 {
     if ((type & SAVEBACK) && (status & VISIBLE))
-        restoreBackground(update);
+        RestoreBackground(update);
     widget* current = tailWidget;
     while (current) {
         widget* prev = current->prevWidget;
-        removeWidget(current);
+        RemoveWidget(current);
         current = prev;
     }
     status = 0;
@@ -148,7 +148,7 @@ void heroWindow::handleWidgetHover(widget* current)
 VA(0x005fecb0, 0xA5)
 DC_ADDRESS(0x197324, 0x8e)
 MAC_ADDRESS(0x20b1dc, 0x124)
-void heroWindow::addWidget(widget* newWidget, int newPriority)
+void heroWindow::AddWidget(widget* newWidget, int newPriority)
 {
     widget* current = tailWidget;
     if (newPriority == -1) {
@@ -183,7 +183,7 @@ void heroWindow::addWidget(widget* newWidget, int newPriority)
 VA(0x005fed60, 0x7A)
 DC_ADDRESS(0x1973b4, 0x76)
 MAC_ADDRESS(0x20b300, 0xe8)
-void heroWindow::removeWidget(widget* killWidget)
+void heroWindow::RemoveWidget(widget* killWidget)
 {
     if (!killWidget)
         return;
@@ -218,13 +218,13 @@ void heroWindow::removeWidget(widget* killWidget)
 // The recorded release body only unlinks matching widgets; the source-line
 // gap after RemoveWidget does not establish a missing delete statement.
 DC_ADDRESS(0x19742c, 0x54)
-void heroWindow::removeAndDeleteWidget(int inID)
+void heroWindow::RemoveAndDeleteWidget(int inID)
 {
     widget* current = headWidget;
     while (current) {
         widget* next = current->nextWidget;
         if (current->id == inID)
-            removeWidget(current);
+            RemoveWidget(current);
         current = next;
     }
 }
@@ -238,12 +238,12 @@ void heroWindow::removeAndDeleteWidget(int inID)
 VA(0x005fede0, 0x5E)
 DC_ADDRESS(0x197480, 0xb0)
 MAC_ADDRESS(0x20b3e8, 0xc4)  // linkorder bracket; widget Main-slot calls byte-proven
-int heroWindow::broadcastMessage(message& msg)
+int heroWindow::BroadcastMessage(message& msg)
 {
     int result = 0;
     widget* current = tailWidget;
     if (focusId != -1) {
-        widget* focused = getWidget(focusId);
+        widget* focused = GetWidget(focusId);
         if (focused) {
             result = focused->main(msg);
             if (result)
@@ -262,38 +262,38 @@ int heroWindow::broadcastMessage(message& msg)
 VA(0x005fee40, 0x8C)
 DC_ADDRESS(0x197530, 0x40)
 MAC_ADDRESS(0x20b4ac, 0x58)
-int heroWindow::broadcastMessage(int id, int codeX, int codeY, int extra)
+int heroWindow::BroadcastMessage(int id, int codeX, int codeY, int extra)
 {
     message msg;
     msg.id = id;
     msg.codeX = codeX;
     msg.codeY = codeY;
     msg.extra = extra;
-    return broadcastMessage(msg);
+    return BroadcastMessage(msg);
 }
 
 VA(0x005feed0, 0x8E)
 DC_ADDRESS(0x197570, 0x1a)
 MAC_ADDRESS(0x20b504, 0x30)
-int heroWindow::widgetSetStatus(int id, int status)
+int heroWindow::WidgetSetStatus(int id, int status)
 {
-    return broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
+    return BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
                             id, status);
 }
 
 VA(0x005fef60, 0x8E)
 DC_ADDRESS(0x19758c, 0x1a)
 MAC_ADDRESS(0x20b534, 0x30)
-int heroWindow::widgetClearStatus(int id, int status)
+int heroWindow::WidgetClearStatus(int id, int status)
 {
-    return broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
+    return BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                             id, status);
 }
 
 VA(0x005feff0, 0x22)
 DC_ADDRESS(0x1975a8, 0x30)
 MAC_ADDRESS(0x20b564, 0x28)
-widget* heroWindow::getWidget(int id)
+widget* heroWindow::GetWidget(int id)
 {
     widget* current = tailWidget;
     while (current) {
@@ -333,7 +333,7 @@ void heroWindow::drawWindow(bool update, int iLowID, int iHighID)
 VA(0x005ff100, 0xBD)
 DC_ADDRESS(0x19776c, 0x70)
 MAC_ADDRESS(0x20b6d0, 0xc0)
-int heroWindow::saveBackground()
+int heroWindow::SaveBackground()
 {
     if (type & DROP_SHADOW)
         background = new Bitmap16Bit(width + 8, height + 8);
@@ -346,7 +346,7 @@ int heroWindow::saveBackground()
 VA(0x005ff1c0, 0x7E)
 DC_ADDRESS(0x1977dc, 0x98)
 MAC_ADDRESS(0x20b790, 0xe0)
-void heroWindow::restoreBackground(unsigned char update)
+void heroWindow::RestoreBackground(unsigned char update)
 {
     if (!background)
         return;
@@ -366,7 +366,7 @@ void heroWindow::restoreBackground(unsigned char update)
 // Complete's CenterWindow, with desktop 800x600 clipping. No standalone
 // MoveWindow address is claimed.
 DC_ADDRESS(0x197874, 0x106)
-void heroWindow::moveWindow(int deltaX, int deltaY)
+void heroWindow::MoveWindow(int deltaX, int deltaY)
 {
     int startX = x;
     int startY = y;
@@ -403,14 +403,14 @@ void heroWindow::moveWindow(int deltaX, int deltaY)
 // X then Y at 814/815, and the drawing arm is an else scope ending at 852.
 // DC 798/799 copy the defaulted centerX/centerY into fresh registers before
 // the 803..809 clamps, so the clamps and stores work on newX/newY (as
-// moveWindow names its targets). Retail's lone `mov edi, eax` copy of the
+// MoveWindow names its targets). Retail's lone `mov edi, eax` copy of the
 // defaulted Y is that second local; restoring the pair closes the former
 // whole-body EBX/EDI role swap (92.88 -> 100). Clamping the parameters in
 // place, with any default/clamp/store order or brace shape, stays at 92.88.
 VA(0x005ff240, 0x162)
 DC_ADDRESS(0x19797c, 0x152)
 MAC_ADDRESS(0x20b870, 0x1b0)  // anchor-global
-void heroWindow::centerWindow(int centerX, int centerY)
+void heroWindow::CenterWindow(int centerX, int centerY)
 {
     int startX = x;
     int startY = y;
@@ -483,7 +483,7 @@ widget* heroWindow::findWidgetPtr(int mx, int my) const
 
 // Original: heroWindow::EnableAllWidgets; window.cpp:893
 DC_ADDRESS(0x197bdc, 0x2a)
-void heroWindow::enableAllWidgets(unsigned char enable)
+void heroWindow::EnableAllWidgets(unsigned char enable)
 {
     widget* current = headWidget;
     while (current) {
@@ -497,23 +497,23 @@ DC_ADDRESS(0x197c08, 0x1a)
 MAC_ADDRESS(0x20bb48, 0x3c)
 void heroWindow::doModal(bool fadeIn)
 {
-    gpWindowManager->doDialog(this, heroWindowHandler, fadeIn);
+    gpWindowManager->doDialog(this, HeroWindowHandler, fadeIn);
 }
 
 VA(0x005ff490, 0x6C)
 DC_ADDRESS(0x197c24, 0x50)
 MAC_ADDRESS(0x20bb84, 0x98)
-void heroWindow::setFocus(int id)
+void heroWindow::SetFocus(int id)
 {
     if (focusId != -1) {
-        widget* current = getWidget(focusId);
+        widget* current = GetWidget(focusId);
         focusId = -1;
         if (current)
             current->onKillFocus();
     }
     focusId = id;
     if (id != -1) {
-        widget* current = getWidget(id);
+        widget* current = GetWidget(id);
         if (current)
             current->onSetFocus();
     }
@@ -526,7 +526,7 @@ void heroWindow::setFocus(int id)
 VA(0x005ff500, 0xC)
 DC_ADDRESS(0x197c74, 0x18)
 MAC_ADDRESS(0x20bc1c, 0x34)
-int heroWindow::heroWindowHandler(message& msg)
+int heroWindow::HeroWindowHandler(message& msg)
 {
     return msg.window->handleMessage(msg);
 }
@@ -534,7 +534,7 @@ int heroWindow::heroWindowHandler(message& msg)
 VA(0x005ff510, 0x60)
 DC_ADDRESS(0x197c8c, 0x48)
 MAC_ADDRESS(0x20bc50, 0x7c)
-void heroWindow::deleteWidgets()
+void heroWindow::delete_widgets()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -546,11 +546,11 @@ void heroWindow::deleteWidgets()
 VA(0x005ff570, 0x32)
 DC_ADDRESS(0x197cd4, 0x72)
 MAC_ADDRESS(0x20bccc, 0x74)
-void heroWindow::addWidgetsToMessageStream()
+void heroWindow::AddWidgetsToMessageStream()
 {
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -593,7 +593,7 @@ VA_COMPGEN(0x005ff6b0, 0x21, SCALAR_DELETING_DTOR, CHeroWindowEx)
 VA(0x005ff6e0, 0xAE)
 DC_ADDRESS(0x197d9c, 0xba)
 MAC_ADDRESS(0x20beb0, 0x130)
-unsigned char CHeroWindowEx::processHover(int mouseX, int mouseY)
+unsigned char CHeroWindowEx::ProcessHover(int mouseX, int mouseY)
 {
     textWidget* rollover = getRolloverWidget();
     if (!rollover)
@@ -626,7 +626,7 @@ DC_ADDRESS(0x197e58, 0x5a)
 MAC_ADDRESS(0x20bfe0, 0xb4)
 unsigned char CHeroWindowEx::processRightSelect(int id)
 {
-    widget* current = getWidget(id);
+    widget* current = GetWidget(id);
     if (!current)
         return 0;
     const char* text = current->get_rclick_text();
@@ -654,7 +654,7 @@ int CHeroWindowEx::windowHandler(message& msg)
         if (processRightSelect(msg.codeY))
             return 1;
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        if (processHover(msg.mouseX, msg.mouseY))
+        if (ProcessHover(msg.mouseX, msg.mouseY))
             return 1;
     } else if (msg.id == MESSAGE_WIDGET
                && msg.codeX == widget::WIDGET_DESELECT) {
@@ -692,11 +692,11 @@ textWidget* CHeroWindowEx::getRolloverWidget()
 VA(0x005ff8e0, 0x75)
 DC_ADDRESS(0x197f50, 0x88)
 MAC_ADDRESS(0x20c1a8, 0x7c)
-void CHeroWindowEx::setHelpText(THelpText* pHelpText, int start, int stop,
+void CHeroWindowEx::SetHelpText(THelpText* pHelpText, int start, int stop,
                                 bool copyText)
 {
     for (int i = start; i < stop; i++) {
-        widget* current = getWidget(i);
+        widget* current = GetWidget(i);
         if (current)
             current->set_help_text(pHelpText[i - start].Rollover,
                                    pHelpText[i - start].RightClick, copyText);
@@ -706,7 +706,7 @@ void CHeroWindowEx::setHelpText(THelpText* pHelpText, int start, int stop,
 VA(0x005ff960, 0xC3)
 DC_ADDRESS(0x197fd8, 0x158)
 MAC_ADDRESS(0x20c224, 0x200)
-unsigned char initializeWinSetupText()
+unsigned char InitializeWinSetupText()
 {
     TTextResource* textResource = ResourceManager::GetText(
         DATA_COMPGEN(0x0068c838, winSetupTextName, "jktext.txt"));
@@ -758,7 +758,7 @@ unsigned char initializeWinSetupText()
 VA(0x005ffa30, 0xC1)
 DC_ADDRESS(0x198130, 0x7c)
 MAC_ADDRESS(0x20c424, 0xa0)
-void setWinText(heroWindow* win, int winId)
+void SetWinText(heroWindow* win, int winId)
 {
     message msg;
     msg.id = 0;
@@ -775,7 +775,7 @@ void setWinText(heroWindow* win, int winId)
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = gWinSetup[i].m_widgetId;
             msg.m_extraText = gWinSetup[i].m_text;
-            win->broadcastMessage(msg);
+            win->BroadcastMessage(msg);
         }
     }
 }

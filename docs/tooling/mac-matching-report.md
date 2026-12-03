@@ -832,7 +832,7 @@ compiles the canonical body as a named 1388-byte MWOB hunk with 46 references.
 It is still a proposal: the view lacks canonical inline widget methods and
 the installed MSL pointer-vector hierarchy, while Mac retail calls a
 combined high-score image helper with no identified source owner. The
-button/icon constructors, addWidget and data TOC identities also need
+button/icon constructors, AddWidget and data TOC identities also need
 review. No Mac byte score is claimed for this unadmitted body.
 
 `TCampaignBrief::UpdateAllyEnemyFlags` is admitted at Mac code

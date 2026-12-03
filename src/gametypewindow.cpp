@@ -83,7 +83,7 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
     if (first != Widgets.end()) {
         for (widget** it = first; it != Widgets.end(); ++it) {
             if (*it)
-                addWidget(*it, -1);
+                AddWidget(*it, -1);
             else
                 memError();
         }
@@ -171,23 +171,23 @@ static int GameTypeWindowHandler(message& msg)
             if (!gbNoCDRom) {
                 for (int id = TGameTypeWindow::SINGLE_ID;
                      id <= TGameTypeWindow::QUIT_ID; ++id) {
-                    g_gameTypeWindow->getWidget(id)->send_message(
+                    g_gameTypeWindow->GetWidget(id)->send_message(
                         widget::WIDGET_CLEAR_STATUS,
                         widget::WIDGET_HIGHLIGHTED);
                 }
             } else {
-                g_gameTypeWindow->getWidget(
+                g_gameTypeWindow->GetWidget(
                     TGameTypeWindow::MULTIPLAYER_ID)->send_message(
                         widget::WIDGET_CLEAR_STATUS,
                         widget::WIDGET_HIGHLIGHTED);
-                g_gameTypeWindow->getWidget(
+                g_gameTypeWindow->GetWidget(
                     TGameTypeWindow::QUIT_ID)->send_message(
                         widget::WIDGET_CLEAR_STATUS,
                         widget::WIDGET_HIGHLIGHTED);
             }
 
             if (hoverID != -1) {
-                g_gameTypeWindow->getWidget(hoverID)->send_message(
+                g_gameTypeWindow->GetWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }
         }

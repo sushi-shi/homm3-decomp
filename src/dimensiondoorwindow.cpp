@@ -28,7 +28,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -172,7 +172,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }

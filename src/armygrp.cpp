@@ -72,12 +72,12 @@ void TSplitWindow::updateSplitArmy(unsigned char bUpdate)
     sprintf(gText, "%d", m_sourceTroops);
     msg.codeY = SPLIT_WIDGET_SOURCE_ENTRY;
     msg.m_extraText = gText;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     sprintf(gText, "%d", m_destinationTroops);
     msg.codeY = SPLIT_WIDGET_DESTINATION_ENTRY;
     msg.m_extraText = gText;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     if (bUpdate)
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -160,7 +160,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -200,7 +200,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->getLocalPlayerGamePos();
-    g_splitWindow->broadcastMessage(msg);
+    g_splitWindow->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
     msg.codeY = 6;
@@ -212,7 +212,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
         g_splitWindow->m_sourceMustKeep = 0;
         msg.extra = g_splitWindow->m_totalTroops + 1;
     }
-    g_splitWindow->broadcastMessage(msg);
+    g_splitWindow->BroadcastMessage(msg);
 
     if (inDestRestricted && ag->getNumArmies() == 1)
         g_splitWindow->m_minimumTransfer = 1;
@@ -222,7 +222,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     msg.codeX = widget::WIDGET_SET_SLIDER_STATE;
     msg.extra = g_splitWindow->m_destinationTroops
         - g_splitWindow->m_minimumTransfer;
-    g_splitWindow->broadcastMessage(msg);
+    g_splitWindow->BroadcastMessage(msg);
 
     g_splitWindow->m_destinationEntry->setFocus(true);
     g_splitWindow->updateSplitArmy(0);
@@ -271,7 +271,7 @@ void TSplitWindow::setRolloverText(int codeY)
         break;
     }
 
-    broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
+    BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8, int(gText));
     drawWindow(false, 7, 8);
     gpWindowManager->updateScreen(x + 8, y + 0x138, 0x11a, 0x11);
 }
@@ -292,7 +292,7 @@ int TSplitWindow::windowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
             msg.codeX = widget::WIDGET_GET_TEXT;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             switch (msg.codeY) {
             case SPLIT_WIDGET_SOURCE_ENTRY:

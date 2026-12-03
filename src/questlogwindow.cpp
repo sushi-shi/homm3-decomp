@@ -107,7 +107,7 @@ TQuestLogWindow::TQuestLogWindow()
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -152,7 +152,7 @@ void TQuestLogWindow::UpdateQuestLocator(int i)
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = i + 1;
         msg.m_extraText = gText;
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
     }
 }
 
@@ -212,7 +212,7 @@ void DoQuestLog(int player)
     msg.codeY = TQuestLogWindow::QUEST_LOG_SLIDER_ID;
     msg.extra = g_questLogWindow->m_seerHutLogList.size()
         - (TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS - 1);
-    g_questLogWindow->broadcastMessage(msg);
+    g_questLogWindow->BroadcastMessage(msg);
 
     g_questLogWindow->UpdateQuestLocators();
     g_questLogWindow->doModal(false);

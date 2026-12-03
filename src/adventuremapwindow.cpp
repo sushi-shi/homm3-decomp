@@ -436,7 +436,7 @@ TAdventureMapWindow::TAdventureMapWindow()
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -644,7 +644,7 @@ TAdventureMapWindow::~TAdventureMapWindow()
     if (ResourceDisplay)
         delete ResourceDisplay;
     clearBottomView();
-    deleteWidgets();
+    delete_widgets();
 }
 
 VA(0x00402b90, 0x24)
@@ -791,7 +791,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
         if (msg->codeY >= HERO_LOCATOR_0_ID)
             slot = msg->codeY - HERO_LOCATOR_0_ID;
 
-        widget* portrait = getWidget(msg->codeY);
+        widget* portrait = GetWidget(msg->codeY);
         if (!portrait)
             return 0;
 
@@ -808,7 +808,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
     case TOWN_2_ID:
     case TOWN_3_ID:
     case TOWN_4_ID: {
-        widget* portrait = getWidget(msg->codeY);
+        widget* portrait = GetWidget(msg->codeY);
         if (!portrait)
             return 0;
 
@@ -937,7 +937,7 @@ generic_help:
 
         // The text pointer goes as the integer payload; broadcastMessage owns
         // the actual message object.
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
         drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
         gpWindowManager->updateScreen(x + RolloverWidget->x,
@@ -1002,14 +1002,14 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
         updateHeroLocator(i, false, false);
 
     if (!topHero)
-        widgetSetStatus(HERO_UP_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(HERO_UP_ID, widget::WIDGET_DIMMED);
     else
-        widgetClearStatus(HERO_UP_ID, widget::WIDGET_DIMMED);
+        WidgetClearStatus(HERO_UP_ID, widget::WIDGET_DIMMED);
 
     if (player->numHeroes <= topHero + NUM_HERO_BUTTONS)
-        widgetSetStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
     else
-        widgetClearStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
+        WidgetClearStatus(HERO_DOWN_ID, widget::WIDGET_DIMMED);
 
     if (drawWin) {
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1053,14 +1053,14 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
         updateTownLocator(i, false, false);
 
     if (!topTown)
-        widgetSetStatus(TOWN_UP_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(TOWN_UP_ID, widget::WIDGET_DIMMED);
     else
-        widgetClearStatus(TOWN_UP_ID, widget::WIDGET_DIMMED);
+        WidgetClearStatus(TOWN_UP_ID, widget::WIDGET_DIMMED);
 
     if (player->numTowns <= topTown + NUM_TOWN_BUTTONS)
-        widgetSetStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
     else
-        widgetClearStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
+        WidgetClearStatus(TOWN_DOWN_ID, widget::WIDGET_DIMMED);
 
     if (drawWin) {
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1069,7 +1069,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
             int townId = player->towns[topTown + i];
             if (townId != -1 && !gbAllBlack
                 && townId == player->currTown) {
-                broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+                BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                                  TOWN_0_ID + i, 1);
                 drawWindow(false, TOWN_0_ID + i, TOWN_0_ID + i);
                 break;
@@ -1106,24 +1106,24 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
     int heroId = player->heroes[topHero + which];
     if (heroId != -1 && !gbAllBlack) {
         hero* thisHero = gpGame->getHero(heroId);
-        widgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
+        WidgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
         m_heroPortraits[which]->SetImage(
             akHeroTraits[thisHero->portrait].m_small_portrait_name);
-        widgetSetStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+        WidgetSetStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             HERO_MOVEMENT_0_ID + which, thisHero->getMobilityFrame());
-        widgetSetStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+        WidgetSetStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             HERO_MANA_0_ID + which, thisHero->getManaFrame());
     } else {
         m_heroPortraits[which]->SetImage("hpsxxx.pcx");
-        widgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+        WidgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             HERO_MOVEMENT_0_ID + which, 0);
-        widgetClearStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+        WidgetClearStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             HERO_MANA_0_ID + which, 0);
-        widgetClearStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
+        WidgetClearStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
     }
 
     m_heroLocators[which]->set_visible(
@@ -1155,20 +1155,20 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
     int townId = player->towns[topTown + which];
 
     if (which < player->numTowns && !gbAllBlack) {
-        widgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+        WidgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             TOWN_0_ID + which, gpGame->getTown(townId)->getPortraitFrame(true));
     } else {
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             TOWN_0_ID + which, 0);
-        widgetClearStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
+        WidgetClearStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
     }
 
     if (drawWinSect) {
         drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
         if (which < player->numTowns && !gbAllBlack
             && townId == player->currTown) {
-            broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+            BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + which, 1);
             drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
         }
@@ -1189,7 +1189,7 @@ void TAdventureMapWindow::highlightLocators(bool update)
         int townId = player->towns[topTown + i];
         if (townId != -1 && !gbAllBlack
             && townId == player->currTown) {
-            broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
+            BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + i, 1);
             drawWindow(update, TOWN_0_ID + i, TOWN_0_ID + i);
             break;
@@ -1238,7 +1238,7 @@ void TAdventureMapWindow::updateQuestLogButton(bool update)
         }
     }
 
-    widget* questButton = getWidget(QUEST_LOG_ID);
+    widget* questButton = GetWidget(QUEST_LOG_ID);
     if (questButton) {
         questButton->enable(enabled);
         questButton->draw();
@@ -1259,7 +1259,7 @@ void TAdventureMapWindow::updateSleepButton(const hero* thisHero)
     if (!g_currentPlayer->isLocalHuman())
         enabled = 0;
 
-    broadcastMessage(MESSAGE_WIDGET,
+    BroadcastMessage(MESSAGE_WIDGET,
         enabled ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS,
         SLEEP_ID, widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
@@ -1276,7 +1276,7 @@ void TAdventureMapWindow::updateSpellButton(const hero* this_hero)
         enabled = 1;
     }
 
-    broadcastMessage(MESSAGE_WIDGET,
+    BroadcastMessage(MESSAGE_WIDGET,
         enabled ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS,
         CAST_SPELL_ID, widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
@@ -1306,13 +1306,13 @@ bool TAdventureMapWindow::setElevationToggleImage(int level)
     DATA(0x0065f234) static int previousLevel = -1;
     if (level != previousLevel) {
         previousLevel = level;
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
             ELEVATION_TOGGLE_ID, reinterpret_cast<int>(g_aszElevationIcons[level]));
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
             ELEVATION_TOGGLE_ID, gpGame->getLocalPlayerGamePos());
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW,
             ELEVATION_TOGGLE_ID, 0);
-        widgetSetStatus(ELEVATION_TOGGLE_ID, widget::WIDGET_UPDATE);
+        WidgetSetStatus(ELEVATION_TOGGLE_ID, widget::WIDGET_UPDATE);
         return true;
     }
     return false;
@@ -1331,15 +1331,15 @@ void TAdventureMapWindow::setSleepImage(int image)
     DATA(0x0065f240) static int previousImage = -1;
     if (image != previousImage) {
         previousImage = image;
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_NAME,
             SLEEP_ID, reinterpret_cast<int>(g_aszSleepIcons[image]));
-        broadcastMessage(MESSAGE_WIDGET,
+        BroadcastMessage(MESSAGE_WIDGET,
             widget::WIDGET_SET_PLAYER_PALETTE_COLORS, SLEEP_ID,
             gpGame->getLocalPlayerGamePos());
-        broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW, SLEEP_ID, 0);
-        widgetSetStatus(SLEEP_ID, widget::WIDGET_UPDATE);
+        BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_DRAW, SLEEP_ID, 0);
+        WidgetSetStatus(SLEEP_ID, widget::WIDGET_UPDATE);
 
-        button* sleepButton = static_cast<button*>(getWidget(SLEEP_ID));
+        button* sleepButton = static_cast<button*>(GetWidget(SLEEP_ID));
         sleepButton->clear_hotkeys();
         sleepButton->set_hotkey(g_aiSleepHotkeys[image]);
     }
@@ -1392,7 +1392,7 @@ DC_ADDRESS(0x001238, 0x22)
 MAC_ADDRESS(0x003c94, 0x4c)
 void TAdventureMapWindow::setAdvWinButtonPalette(int id, int player)
 {
-    widget* w = gpAdvManager->advWindow->getWidget(id);
+    widget* w = gpAdvManager->advWindow->GetWidget(id);
     if (w)
         static_cast<button*>(w)->SetPlayerPaletteColors(player);
 }

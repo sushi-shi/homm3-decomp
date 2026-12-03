@@ -660,7 +660,7 @@ int advManager::open(int newPriority)
     }
     gpWindowManager->addWindow(advWindow, 0, true);
     if (gpGame->getNumMapLevels() < 2)
-        advWindow->widgetSetStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
+        advWindow->WidgetSetStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
                                      widget::WIDGET_DIMMED);
 
     // DC names the shared counters i/j. The cache itself is retail-only;
@@ -2371,7 +2371,7 @@ void advManager::drawRolloverText(char* text)
         int m_value;
     } extra;
     extra.m_pointer = text;
-    advWindow->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
+    advWindow->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   TAdventureMapWindow::ROLLOVER_ID,
                                   extra.m_value);
     advWindow->drawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
@@ -8372,11 +8372,11 @@ MAC_ADDRESS(0x019a20, 0x78)
 void advManager::checkDimNextHeroBut()
 {
     if (g_currentPlayer->isLocalHuman() && g_currentPlayer->hasMobileHero())
-        advWindow->widgetClearStatus(
+        advWindow->WidgetClearStatus(
             TAdventureMapWindow::NEXT_HERO_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
     else
-        advWindow->widgetSetStatus(
+        advWindow->WidgetSetStatus(
             TAdventureMapWindow::NEXT_HERO_ID,
             widget::WIDGET_UPDATE | widget::WIDGET_DIMMED);
 }
@@ -8826,33 +8826,33 @@ void advManager::disableButtons()
 {
     if (gpAdvManager->status != baseManager::STATUS_ACTIVE)
         return;
-    advWindow->widgetClearStatus(TAdventureMapWindow::KINGDOM_OVERVIEW_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::KINGDOM_OVERVIEW_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::QUEST_LOG_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::QUEST_LOG_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::SLEEP_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::SLEEP_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::MOVE_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::MOVE_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::CAST_SPELL_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::CAST_SPELL_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::ADVENTURE_OPTIONS_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::ADVENTURE_OPTIONS_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::SYSTEM_OPTIONS_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::SYSTEM_OPTIONS_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::NEXT_HERO_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::NEXT_HERO_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::END_TURN_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::END_TURN_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::HERO_UP_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::HERO_UP_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::HERO_DOWN_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::HERO_DOWN_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::TOWN_UP_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::TOWN_UP_ID,
                                  widget::WIDGET_ACTIVE);
-    advWindow->widgetClearStatus(TAdventureMapWindow::TOWN_DOWN_ID,
+    advWindow->WidgetClearStatus(TAdventureMapWindow::TOWN_DOWN_ID,
                                  widget::WIDGET_ACTIVE);
 }
 
@@ -8863,33 +8863,33 @@ void advManager::enableButtons()
 {
     if (gpAdvManager->status != baseManager::STATUS_ACTIVE)
         return;
-    advWindow->widgetSetStatus(TAdventureMapWindow::KINGDOM_OVERVIEW_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::KINGDOM_OVERVIEW_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::ELEVATION_TOGGLE_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::QUEST_LOG_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::QUEST_LOG_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::SLEEP_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::SLEEP_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::MOVE_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::MOVE_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::CAST_SPELL_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::CAST_SPELL_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::ADVENTURE_OPTIONS_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::ADVENTURE_OPTIONS_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::SYSTEM_OPTIONS_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::SYSTEM_OPTIONS_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::NEXT_HERO_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::NEXT_HERO_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::END_TURN_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::END_TURN_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::HERO_UP_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::HERO_UP_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::HERO_DOWN_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::HERO_DOWN_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::TOWN_UP_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::TOWN_UP_ID,
                                widget::WIDGET_ACTIVE);
-    advWindow->widgetSetStatus(TAdventureMapWindow::TOWN_DOWN_ID,
+    advWindow->WidgetSetStatus(TAdventureMapWindow::TOWN_DOWN_ID,
                                widget::WIDGET_ACTIVE);
 }
 

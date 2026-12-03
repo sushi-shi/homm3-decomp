@@ -48,7 +48,7 @@ type_bottom_view_window::~type_bottom_view_window()
          it != Widgets.end(); ++it) {
         widget* item = *it;
         if (item) {
-            ParentWindow->removeWidget(item);
+            ParentWindow->RemoveWidget(item);
             delete item;
         }
     }

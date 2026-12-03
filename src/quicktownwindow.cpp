@@ -141,7 +141,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     initialize_army_display(thisTown->getArmy(), view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 }
 
@@ -162,7 +162,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
     initialize_army_display(this_garrison->garrisonArmy, view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 }
 

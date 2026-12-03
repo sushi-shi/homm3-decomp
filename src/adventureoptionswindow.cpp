@@ -87,21 +87,21 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
         widget** it = Widgets.begin();
         do {
             if (*it)
-                addWidget(*it, -1);
+                AddWidget(*it, -1);
             else
                 memError();
         } while (++it != Widgets.end());
     }
 
     if (gpGame->getCurrHeroId() == -1) {
-        widget* dig = getWidget(DIG_ID);
+        widget* dig = GetWidget(DIG_ID);
         dig->enable(0);
     }
 
     if (!g_currentPlayer->isLocalHuman()) {
-        widget* turn = getWidget(REPLAY_ID);
+        widget* turn = GetWidget(REPLAY_ID);
         turn->enable(0);
-        widget* dig = getWidget(DIG_ID);
+        widget* dig = GetWidget(DIG_ID);
         dig->enable(0);
     }
 }

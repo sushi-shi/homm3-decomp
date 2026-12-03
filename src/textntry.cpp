@@ -352,7 +352,7 @@ int textEntryWidget::main(message& msg)
                         // `message setFocus` and its default construction.
                         message setFocus;
                         if (parentWindow)
-                            parentWindow->setFocus(id);
+                            parentWindow->SetFocus(id);
                     }
                     msg.id = MESSAGE_WIDGET;
                     msg.codeX = WIDGET_SELECT;

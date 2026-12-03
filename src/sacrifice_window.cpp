@@ -311,7 +311,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -700,7 +700,7 @@ DC_ADDRESS(0x125824, 0x88)
 MAC_ADDRESS(0x158d5c, 0x148)
 type_sacrifice_window::~type_sacrifice_window()
 {
-    deleteWidgets();
+    delete_widgets();
 }
 
 // Dreamcast emits convert_with_commas, update_artifact_widget and
@@ -1640,7 +1640,7 @@ void type_sacrifice_window::creatureClick(
             TViewArmyWindow viewArmyWindow(
                 creatureType, 0x77, 0x20,
                 static_cast<unsigned char>(!right_click));
-            viewArmyWindow.centerWindow(-1, -1);
+            viewArmyWindow.CenterWindow(-1, -1);
             if (right_click)
                 viewArmyWindow.QuickView();
             else
@@ -1872,7 +1872,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
 
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         update(0, i);
-    addWidgetsToMessageStream();
+    AddWidgetsToMessageStream();
 }
 
 VA(0x00565f60, 0xC2)
@@ -1885,7 +1885,7 @@ type_skeleton_window::~type_skeleton_window()
         // The preceding dereference and Complete release are unguarded.
         ResourceManager::Dispose(static_cast<resource*>(death_samples[i]));
     }
-    deleteWidgets();
+    delete_widgets();
 }
 
 // Original: type_skeleton_window::unselect; source line 2144
@@ -1990,7 +1990,7 @@ void type_skeleton_window::creatureClick(
             TViewArmyWindow viewArmyWindow(
                 creatureType, 0x77, 0x20,
                 static_cast<unsigned char>(!right_click));
-            viewArmyWindow.centerWindow(-1, -1);
+            viewArmyWindow.CenterWindow(-1, -1);
             if (right_click)
                 viewArmyWindow.QuickView();
             else

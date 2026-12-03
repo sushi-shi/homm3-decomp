@@ -137,7 +137,7 @@ unsigned char TDialogBox::setup(int winX, int winY,
     endID = id - 1;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -189,7 +189,7 @@ unsigned char CTextDialog::setup(const char* cText, font* pFont)
         cText, pFont->get_Name(), font::PRIMARY, -1,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(pTextWidget);
-    addWidget(pTextWidget, -1);
+    AddWidget(pTextWidget, -1);
     return 1;
 }
 

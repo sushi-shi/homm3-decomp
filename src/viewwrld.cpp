@@ -1367,7 +1367,7 @@ TViewWorldWindow::TViewWorldWindow()
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -1377,7 +1377,7 @@ TViewWorldWindow::TViewWorldWindow()
     msg.codeY = MAGNIFY_MID_ID;
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_HIGHLIGHTED;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 
     m_undergroundButton->send_message(
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
@@ -1663,13 +1663,13 @@ void TViewWorldWindow::update_view_world(message& msg)
         msg2.codeY = i + MAGNIFY_FAR_ID;
         msg2.codeX = widget::WIDGET_CLEAR_STATUS;
         msg2.extra = widget::WIDGET_HIGHLIGHTED;
-        broadcastMessage(msg2);
+        BroadcastMessage(msg2);
     }
     msg2.id = MESSAGE_WIDGET;
     msg2.codeY = msg.codeY;
     msg2.codeX = widget::WIDGET_SET_STATUS;
     msg2.extra = widget::WIDGET_HIGHLIGHTED;
-    broadcastMessage(msg2);
+    BroadcastMessage(msg2);
 
     type_point center(origin.x + g_viewHalfWidth,
                       origin.y + g_viewHalfHeight, origin.z);

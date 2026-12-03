@@ -78,7 +78,7 @@ hand-applied names:
 | recruit status and creature-frame ids | `RECRUIT_STATUS_ID`, `RECRUIT_CREATURE_0_ID` |
 | Miles preferences 15/33/34 | `DIG_USE_WAVEOUT`, `DIG_USE_MSS_MIXER`, `DIG_DS_FRAGMENT_SIZE` (Mss.h) |
 | `ConvertVolume(..., 100)` | `VOLUME_TYPE_100` |
-| copied extents | `sizeof` of the field (the two `REG_SZ` writes, `setWinText`'s table bound) |
+| copied extents | `sizeof` of the field (the two `REG_SZ` writes, `SetWinText`'s table bound) |
 
 ## Files fully reviewed (first worker; the Coverage table above supersedes this)
 
@@ -428,7 +428,7 @@ Not applied:
 | --- | --- | --- |
 | `overview.cpp` `SetupNewOverviewType` | `195 + (type != n)` as `OVERVIEW_SELECT_HEROES_ID + (...)` | lowers the function 100 -> 94.05% (enum + bool); reverted |
 | `overview.cpp` `game::Overview`, `windowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
-| `spells.cpp` `castSpell` | `normalDialog(..., 1, ...)`, `getSpellTime(60)`, `spellEffect(1, ...)`, `widgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
+| `spells.cpp` `castSpell` | `normalDialog(..., 1, ...)`, `getSpellTime(60)`, `spellEffect(1, ...)`, `WidgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
 | `spells.cpp` `showSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `castSpell` |
 | `spells.cpp` | `m_nextAction = 0`, `m_numArmies >= 20`, the 799/555 combat clamps, `m_flags & 0x20070/0x100/0x8` | no name for that value |
 | `spells.cpp` `ableToSummonElemental` | `m_summonedElemental[side] == -1` | `int` field; `CREATURE_NONE` not fixed by its type |

@@ -2204,12 +2204,12 @@ int eventWindowHandler(message& msg)
             if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
                 || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
                 widget* first =
-                    getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_1);
+                    getCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_1);
                 first->set_visible(true);
                 widget* second =
-                    getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_2);
+                    getCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
                 second->set_visible(false);
-                getCurrentNormalDialog()->getWidget(DIALOG_RETURN_OK)->enable(1);
+                getCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_1;
                 getCurrentNormalDialog()->drawWindow(
                     true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -2220,12 +2220,12 @@ int eventWindowHandler(message& msg)
             if (giNormalDialogMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL
                 || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
                 widget* first =
-                    getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_1);
+                    getCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_1);
                 first->set_visible(false);
                 widget* second =
-                    getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_2);
+                    getCurrentNormalDialog()->GetWidget(DIALOG_RETURN_CHOICE_2);
                 second->set_visible(true);
-                getCurrentNormalDialog()->getWidget(DIALOG_RETURN_OK)->enable(1);
+                getCurrentNormalDialog()->GetWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_2;
                 getCurrentNormalDialog()->drawWindow(
                     true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -3436,7 +3436,7 @@ static unsigned char loadGameData()
         return 0;
     if (!initializeTentColorText())
         return 0;
-    if (!initializeWinSetupText())
+    if (!InitializeWinSetupText())
         return 0;
     if (!initializeArrayText())
         return 0;
@@ -4714,7 +4714,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
     if (localPlayer) {
         for (int id = g_normalDialogWindow->beginID;
              id <= g_normalDialogWindow->endID; ++id) {
-            g_normalDialogWindow->broadcastMessage(
+            g_normalDialogWindow->BroadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, id,
                 gpGame->getLocalPlayerGamePos());
         }
@@ -4923,7 +4923,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
     }
 
     for (int widgetIndex = 0; widgetIndex < widgets.size(); ++widgetIndex)
-        g_normalDialogWindow->addWidget(widgets[widgetIndex], -1);
+        g_normalDialogWindow->AddWidget(widgets[widgetIndex], -1);
 
     mouseManager::EPointerSet oldSet = gpMouseManager->GetSet();
     int oldFrame = gpMouseManager->GetFrame();

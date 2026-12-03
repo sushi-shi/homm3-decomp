@@ -80,7 +80,7 @@ void TCampaignBrief::Select(int which)
 {
     if (m_scenarios[which].m_available) {
         ClearSelected();
-        getWidget(MAP_SELECTED_1_ID + which)->show();
+        GetWidget(MAP_SELECTED_1_ID + which)->show();
         m_selectedScenario = which;
         ResetMapAndDescription(which);
 
@@ -110,10 +110,10 @@ void TCampaignBrief::Select(int which)
             msg.extra = 4;
             break;
         }
-        broadcastMessage(msg);
+        BroadcastMessage(msg);
 
         if (!m_campaign->m_scenarios[which]->getStartOptionCount()) {
-            widget* ok = getWidget(DIALOG_RETURN_OK);
+            widget* ok = GetWidget(DIALOG_RETURN_OK);
             if (ok)
                 ok->enable(1);
         }
@@ -177,7 +177,7 @@ void TCampaignBrief::ResetMapAndDescription(int which)
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MAP_NAME_ID;
     msg.m_extraText = m_scenarios[which].Name.c_str();
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
     m_scroller->setText(m_scenarios[which].Description.c_str());
 }
 
@@ -189,7 +189,7 @@ void TCampaignBrief::ClearSelected()
 {
     for (int i = 0; i < m_campaign->getScenarioCount(); i++) {
         if (m_scenarios[i].m_available)
-            getWidget(MAP_SELECTED_1_ID + i)->hide();
+            GetWidget(MAP_SELECTED_1_ID + i)->hide();
     }
 }
 
@@ -236,7 +236,7 @@ int g_campaignBriefPlayerSlot;
 // then the scenario's forwarding player query with the briefing choice as its
 // argument. Mac 0x645b8 retains the vector storage call that one accessor
 // level leaves behind (direct m_scenarios[] expands it: Mac 20.63%), and
-// 0x6468c/0x646c8 compute each widget ID once (r25) before the two getWidget
+// 0x6468c/0x646c8 compute each widget ID once (r25) before the two GetWidget
 // calls, which the two branch locals reproduce. Mac 24.03 -> 99.27% (the
 // rest is the frame size); Windows 99.7917 -> 99.8958 because the forwarding
 // query evaluates the briefing choice before the scenario lookup and keeps
@@ -259,18 +259,18 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
     int allyFlag = 0;
     int i = 0;
     for (; i < kNumPlayers; i++) {
-        getWidget(i + ENEMY_FLAG1_ID)->hide();
-        getWidget(i + ALLY_FLAG1_ID)->hide();
+        GetWidget(i + ENEMY_FLAG1_ID)->hide();
+        GetWidget(i + ALLY_FLAG1_ID)->hide();
         if (gpGame->sSetup.playerPos[i] >= 0) {
             if (gpGame->onSameTeam(i, g_campaignBriefPlayerSlot)) {
                 int id = ALLY_FLAG1_ID + allyFlag;
-                getWidget(id)->show();
-                getWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
+                GetWidget(id)->show();
+                GetWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
                 allyFlag++;
             } else {
                 int id = ENEMY_FLAG1_ID + enemyFlag;
-                getWidget(id)->show();
-                getWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
+                GetWidget(id)->show();
+                GetWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
                 enemyFlag++;
             }
         }
@@ -518,7 +518,7 @@ void TCampaignBrief::updateDifficultyButtons()
 // home of its own: it shares [ebp-0x20] with the push_back temporaries,
 // while a function-scope `w` costs a separate slot. Mac agrees: the flag
 // pointer lives at 0x2a4(r1), touched only by this loop, while the later
-// getWidget results stay in registers, so CodeWarrior sees two variables
+// GetWidget results stay in registers, so CodeWarrior sees two variables
 // (DC's older body reuses `w`). The availability mask is 32 bytes, one per
 // MAP_*_1_ID..MAP_*_32_ID region (DC's RoE record has 8): retail places
 // it between the map header (ebp-0x38c) and the file-name temporary
@@ -800,7 +800,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -812,7 +812,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     if (bViewFromGame) {
         for (int buttonIndex = 0; buttonIndex < 3; ++buttonIndex) {
-            w = getWidget(232 + buttonIndex);
+            w = GetWidget(232 + buttonIndex);
             // DC 970 calls widget::set_visible here.
             if (w)
                 w->set_visible(buttonIndex == gpGame->sCampaign.briefing_choice);
@@ -824,7 +824,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
          ++drawIndex) {
         if (m_campaign->getScenario(drawIndex)->hasMap()) {
             if (gpGame->sCampaign.m_mapScores[drawIndex].m_completed) {
-                w = getWidget(MAP_CONQUERED_1_ID + drawIndex);
+                w = GetWidget(MAP_CONQUERED_1_ID + drawIndex);
                 mx = w->getRealWidth();
                 w->width = mx;
                 my = w->getRealHeight();
@@ -833,7 +833,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                                MAP_CONQUERED_1_ID + drawIndex);
             }
             if (m_scenarios[drawIndex].isAvailable()) {
-                w = getWidget(MAP_SELECTED_1_ID + drawIndex);
+                w = GetWidget(MAP_SELECTED_1_ID + drawIndex);
                 mx = w->getRealWidth();
                 w->width = mx;
                 my = w->getRealHeight();
@@ -843,7 +843,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                 // set_visible(0) sends DRAWN alone (4, 6).
                 w->hide();
 
-                w = getWidget(MAP_ENABLED_1_ID + drawIndex);
+                w = GetWidget(MAP_ENABLED_1_ID + drawIndex);
                 mx = w->getRealWidth();
                 w->width = mx;
                 my = w->getRealHeight();
@@ -1042,14 +1042,14 @@ static int CampaignBriefHandler(message& msg)
                 ++i) {
                 if (brief->m_scenarios[i].m_available) {
                     if (g_campaignBriefFlashLeft & 1) {
-                        brief->getWidget(
+                        brief->GetWidget(
                             TCampaignBrief::MAP_SELECTED_1_ID + i)->hide();
-                        brief->getWidget(
+                        brief->GetWidget(
                             TCampaignBrief::MAP_ENABLED_1_ID + i)->hide();
                     } else {
-                        brief->getWidget(
+                        brief->GetWidget(
                             TCampaignBrief::MAP_SELECTED_1_ID + i)->show();
-                        brief->getWidget(
+                        brief->GetWidget(
                             TCampaignBrief::MAP_ENABLED_1_ID + i)->show();
                     }
                 }
@@ -1073,7 +1073,7 @@ static int CampaignBriefHandler(message& msg)
             || id == TCampaignBrief::CHOICE_2_HIGHLIGHT_ID
             || id == TCampaignBrief::CHOICE_3_HIGHLIGHT_ID
             || (id >= 235 && id <= 239)) {
-            widget* w = brief->getWidget(id);
+            widget* w = brief->GetWidget(id);
             if (w) {
                 normalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1210,7 +1210,7 @@ static int CampaignBriefHandler(message& msg)
             for (int i = 0; i < 3; ++i) {
                 brief->m_startBonusBorders[i]->set_visible(i == choice);
             }
-            widget* ok = brief->getWidget(DIALOG_RETURN_OK);
+            widget* ok = brief->GetWidget(DIALOG_RETURN_OK);
             if (ok)
                 ok->enable(1);
             brief->UpdateAllyEnemyFlags();

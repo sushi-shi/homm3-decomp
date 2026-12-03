@@ -106,7 +106,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
     msg.extra = gpGame->getLocalPlayerGamePos();
-    g_castleWindow->broadcastMessage(msg);
+    g_castleWindow->BroadcastMessage(msg);
 
     for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
         g_castleBuildOrder[i] = g_townSpecStructScreen[currTown->townType][i];
@@ -256,7 +256,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_ICON_FIRST_ID + i;
         msg.extra = g_castleBuildOrder[i];
-        g_castleWindow->broadcastMessage(msg);
+        g_castleWindow->BroadcastMessage(msg);
     }
 
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -264,7 +264,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.m_extraText =
             GetBuildingName(currTown->townType, g_castleBuildOrder[i]);
-        g_castleWindow->broadcastMessage(msg);
+        g_castleWindow->BroadcastMessage(msg);
     }
 
     for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
@@ -280,16 +280,16 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
             msg.extra = widget::WIDGET_DRAWN;
-            g_castleWindow->broadcastMessage(msg);
+            g_castleWindow->BroadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.extra = state;
-            g_castleWindow->broadcastMessage(msg);
+            g_castleWindow->BroadcastMessage(msg);
         } else {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
             msg.extra = widget::WIDGET_DRAWN;
             // Mac retains this clear-status call at 0:0x6d498.
-            g_castleWindow->broadcastMessage(msg);
+            g_castleWindow->BroadcastMessage(msg);
         }
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = CASTLE_BUILD_FRAME_FIRST_ID + i;
@@ -301,7 +301,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             msg.extra = 2;
         else
             msg.extra = 3;
-        g_castleWindow->broadcastMessage(msg);
+        g_castleWindow->BroadcastMessage(msg);
     }
 }
 
@@ -458,7 +458,7 @@ int THallWindow::windowHandler(message& msg)
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = CASTLE_ROLLOVER_TEXT_ID;
             msg.m_extraText = gText;
-            gpTownManager->dialogWindow->broadcastMessage(msg);
+            gpTownManager->dialogWindow->BroadcastMessage(msg);
             gpTownManager->dialogWindow->drawWindow(
                 false, CASTLE_ROLLOVER_DRAW_FIRST_ID, CASTLE_ROLLOVER_TEXT_ID);
             gpWindowManager->updateScreen(8, 0x22c, 0x2de, 0x12);

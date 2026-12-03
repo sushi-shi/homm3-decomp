@@ -116,7 +116,7 @@ int heroWindowManager::main(message& msg)
     for (heroWindow* w = tailWindow; w; w = w->prevWindow) {
         if (w->m_sleepCount > 0)
             continue;
-        result = w->broadcastMessage(msg);
+        result = w->BroadcastMessage(msg);
         if (result > 0 && result <= MESSAGE_DISPATCH_FORWARD)
             break;
     }
@@ -271,7 +271,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                         if (dialogWindow
                             && (msg.id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
-                            int result = dialogWindow->broadcastMessage(msg);
+                            int result = dialogWindow->BroadcastMessage(msg);
                             if (result == MESSAGE_DISPATCH_CONSUME)
                                 continue;
                             if (result == MESSAGE_DISPATCH_FORWARD
@@ -365,7 +365,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                         if (dialogWindow
                             && (msg.id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
-                            if (dialogWindow->broadcastMessage(msg)
+                            if (dialogWindow->BroadcastMessage(msg)
                                     == MESSAGE_DISPATCH_FORWARD
                                 && msg.id == MESSAGE_WIDGET
                                 && msg.codeX == widget::WIDGET_END_DIALOG) {

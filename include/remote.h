@@ -357,7 +357,7 @@ MAC_ADDRESS(0x004000, 0xd4)
 inline int CGameChatEdit::onEscape(message msg)
 {
     activated = 0;
-    parentWindow->setFocus(-1);
+    parentWindow->SetFocus(-1);
     setFocus(false);
     return CChatEdit::onEscape(msg);
 }
@@ -368,7 +368,7 @@ DC_ADDRESS(0x003178, 0x34)
 MAC_ADDRESS(0x0040d4, 0x68)
 inline void CGameChatEdit::sendChatCleanup()
 {
-    parentWindow->setFocus(-1);
+    parentWindow->SetFocus(-1);
     setFocus(false);
     activated = 0;
     draw();
@@ -382,7 +382,7 @@ inline void CGameChatEdit::activate()
 {
     activated = 1;
     setFocus(true);
-    parentWindow->setFocus(id);
+    parentWindow->SetFocus(id);
     draw();
     updateScreen();
 }

@@ -117,7 +117,7 @@ TCampaignSetWindow::TCampaignSetWindow()
         campaignSetExitHandler, 0, 1));
     plate->set_hotkey(KEYCODE_ESCAPE);
 
-    addWidgetsToMessageStream();
+    AddWidgetsToMessageStream();
 }
 
 VA_COMPGEN(0x00457200, 0x21, SCALAR_DELETING_DTOR, TCampaignSetWindow)
@@ -126,7 +126,7 @@ VA(0x00457230, 0x4E)
 MAC_ADDRESS(0x21e5d0, 0x68)
 TCampaignSetWindow::~TCampaignSetWindow()
 {
-    deleteWidgets();
+    delete_widgets();
 }
 
 // The five plate callbacks. Each answers a right-click with its own help
@@ -238,7 +238,7 @@ void TCampaignSetWindow::doModal()
 {
     gpSoundManager->StartMP3(
         DATA_COMPGEN(0x00660e08, campaignSetMusic, "MainMenu"), 0, 1);
-    gpWindowManager->doDialog(this, heroWindowHandler, 0);
+    gpWindowManager->doDialog(this, HeroWindowHandler, 0);
 }
 
 VA(0x004574d0, 0xC4)
@@ -254,11 +254,11 @@ int TCampaignSetWindow::handleMessage(message& msg)
         if (hovered != g_campaignSetHoverId) {
             hoverChanged = 1;
             if (g_campaignSetHoverId != -1)
-                getWidget(g_campaignSetHoverId)
+                GetWidget(g_campaignSetHoverId)
                     ->send_message(widget::WIDGET_CLEAR_STATUS,
                                  widget::WIDGET_HIGHLIGHTED);
             if (hovered != -1)
-                getWidget(hovered)->send_message(widget::WIDGET_SET_STATUS,
+                GetWidget(hovered)->send_message(widget::WIDGET_SET_STATUS,
                                                  widget::WIDGET_HIGHLIGHTED);
             g_campaignSetHoverId = hovered;
         }

@@ -94,29 +94,29 @@ public:
         MAX_WIDGET_ID = 0xffff
     };
     heroWindow(int winX, int winY, int winWidth, int winHeight, unsigned winType);
-    void centerWindow(int centerX, int centerY);
-    void moveWindow(int deltaX, int deltaY);
-    void enableAllWidgets(unsigned char enable);
-    void removeAndDeleteWidget(int inID);
-    int broadcastMessage(message& msg);
-    int broadcastMessage(int id, int codeX, int codeY, int extra);
-    int widgetSetStatus(int id, int status);
-    int widgetClearStatus(int id, int status);
+    void CenterWindow(int centerX, int centerY);
+    void MoveWindow(int deltaX, int deltaY);
+    void EnableAllWidgets(unsigned char enable);
+    void RemoveAndDeleteWidget(int inID);
+    int BroadcastMessage(message& msg);
+    int BroadcastMessage(int id, int codeX, int codeY, int extra);
+    int WidgetSetStatus(int id, int status);
+    int WidgetClearStatus(int id, int status);
     widget* findWidgetPtr(int mx, int my) const;
     int findWidget(int mx, int my) const;
-    void addWidget(widget* newWidget, int newPriority);
-    void removeWidget(widget* killWidget);
-    widget* getWidget(int id);
-    void setFocus(int id);
+    void AddWidget(widget* newWidget, int newPriority);
+    void RemoveWidget(widget* killWidget);
+    widget* GetWidget(int id);
+    void SetFocus(int id);
 
 protected:
     // DC: protected STATIC (no vfptr slot). /Gr makes it fastcall, which
     // is exactly the TDialogHandler shape DoModal hands to DoDialog.
-    static int heroWindowHandler(message& msg);
+    static int HeroWindowHandler(message& msg);
 
 private:
-    int saveBackground();
-    void restoreBackground(unsigned char update);
+    int SaveBackground();
+    void RestoreBackground(unsigned char update);
 
 public:
     void sleepAllWidgets(unsigned char sleep);
@@ -135,8 +135,8 @@ public:
     virtual void doModal(bool fadeIn);
 
 protected:
-    void deleteWidgets();
-    virtual void addWidgetsToMessageStream();
+    void delete_widgets();
+    virtual void AddWidgetsToMessageStream();
 
 public:
     // Slot 8 is NOT pure - 0x5ff5f0 is a real heroWindow body in
@@ -203,17 +203,17 @@ public:
         return windowHandler(msg);
     }
     virtual int windowHandler(message& msg);                            // slot 9
-    virtual unsigned char processHover(int mouseX, int mouseY);         // slot 10
+    virtual unsigned char ProcessHover(int mouseX, int mouseY);         // slot 10
     virtual unsigned char processRightSelect(int id);                   // slot 11
     // Original SetHelpText@@QAAXPAUTHelpText@@HH_N forwards a bool.
-    void setHelpText(THelpText* pHelpText, int start, int stop, bool copyText);
+    void SetHelpText(THelpText* pHelpText, int start, int stop, bool copyText);
 
 protected:
     virtual int onWidgetDeselect(int id, bool& bExitFlag);  // slot 12
     virtual textWidget* getRolloverWidget();                            // slot 13
 };
 
-unsigned char initializeWinSetupText();
-void setWinText(heroWindow* win, int winId);
+unsigned char InitializeWinSetupText();
+void SetWinText(heroWindow* win, int winId);
 
 #endif  /* HOMM3_WINDOW_H */

@@ -119,7 +119,7 @@ type_combat_sub_window::type_combat_sub_window(
     }
 
     if (gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1])
-        parent->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
+        parent->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
                                 widget::WIDGET_DIMMED_NODRAW);
 }
 
@@ -134,7 +134,7 @@ type_combat_sub_window::~type_combat_sub_window()
          it != Widgets.end(); ++it) {
         widget* item = *it;
         if (item) {
-            ParentWindow->removeWidget(item);
+            ParentWindow->RemoveWidget(item);
             delete item;
         }
     }
@@ -243,19 +243,19 @@ DC_ADDRESS(0x064f68, 0x64)
 MAC_ADDRESS(0x077fc4, 0xdc)
 void type_combat_sub_window::disableAllButtons()
 {
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_0_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_0_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_1_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_1_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_2_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_2_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_3_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
     ParentWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                              heroWindow::MAX_WIDGET_ID);
@@ -322,9 +322,9 @@ DC_ADDRESS(0x065478, 0x28)
 MAC_ADDRESS(0x078934, 0x50)
 void TCombatPlacementSubWindow::disableAllButtons()
 {
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    ParentWindow->widgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
+    ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
     type_combat_sub_window::disableAllButtons();
 }

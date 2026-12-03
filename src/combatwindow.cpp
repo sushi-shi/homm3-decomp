@@ -121,16 +121,16 @@ TCombatWindow::TCombatWindow(unsigned char do_placement)
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
 
     if (do_placement) {
         m_controlSubWindow = new TCombatPlacementSubWindow(this);
-        widgetSetStatus(COMBAT_RIGHT_COMMAND_0_ID, widget::WIDGET_DIMMED);
-        widgetSetStatus(COMBAT_RIGHT_COMMAND_1_ID, widget::WIDGET_DIMMED);
-        widgetSetStatus(COMBAT_RIGHT_COMMAND_2_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(COMBAT_RIGHT_COMMAND_0_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(COMBAT_RIGHT_COMMAND_1_ID, widget::WIDGET_DIMMED);
+        WidgetSetStatus(COMBAT_RIGHT_COMMAND_2_ID, widget::WIDGET_DIMMED);
     } else {
         m_controlSubWindow = new TCombatControlSubWindow(this);
     }
@@ -162,7 +162,7 @@ int CCombatChatEdit::onKeyPress(message* msg)
         g_combatWindow->OnChatActivate(1);
         activated = 1;
         setFocus(true);
-        parentWindow->setFocus(id);
+        parentWindow->SetFocus(id);
         draw();
         gpWindowManager->updateScreen(
             x + parentWindow->x, y + parentWindow->y, width, height);
@@ -184,7 +184,7 @@ void CCombatChatEdit::sendChat(const char* sChat, int toWho)
 
     activated = 0;
     ::sendChat(chatString.c_str(), toWho);
-    parentWindow->setFocus(-1);
+    parentWindow->SetFocus(-1);
     setFocus(false);
 
     g_combatWindow->OnChatActivate(0);
@@ -196,7 +196,7 @@ MAC_ADDRESS(0x081634, 0x78)
 int CCombatChatEdit::onEscape(message msg)
 {
     activated = 0;
-    parentWindow->setFocus(-1);
+    parentWindow->SetFocus(-1);
     setFocus(false);
     draw();
 

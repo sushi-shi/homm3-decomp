@@ -1440,7 +1440,7 @@ void CAnimatedDlg::drawWindow(bool update, int iLowID, int iHighIDtrue)
     if (!m_palUpdated) {
         if (gpGame->getLocalPlayer()) {
             for (int id = beginID; id <= endID; ++id)
-                broadcastMessage(
+                BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                     id, gpGame->getLocalPlayerGamePos());
         }

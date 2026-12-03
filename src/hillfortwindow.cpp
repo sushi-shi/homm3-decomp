@@ -176,7 +176,7 @@ THillFortWindow::THillFortWindow()
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -320,37 +320,37 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = portraitId;
             msg.extra = s.m_type + 2;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = numId;
             msg.m_extraText = s.m_countText;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = goldCostId;
             msg.m_extraText = s.m_goldCost;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             if (s.m_resourceIndex == -1) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = resIconId;
                 msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-                broadcastMessage(msg);
+                BroadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = resIconId;
                 msg.extra = s.m_resourceIndex;
-                broadcastMessage(msg);
+                BroadcastMessage(msg);
 
                 msg.id = MESSAGE_WIDGET;
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = resCostId;
                 msg.m_extraText = s.m_resourceCost;
-                broadcastMessage(msg);
+                BroadcastMessage(msg);
             }
 
             TCreatureType stateType = s.m_type;
@@ -366,38 +366,38 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             msg.codeX = widget::WIDGET_SET_ICON_NAME;
             msg.codeY = buttonId;
             msg.m_extraText = g_aszUpgradeIcons[s.m_state];
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
         } else {
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = portraitId;
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = numId;
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = goldIconId;
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = resIconId;
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = buttonId;
             msg.extra = DrawDimmedButtons ? widget::WIDGET_DIMMED
                                           : widget::WIDGET_DIMMED_NODRAW;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
         }
     }
 
@@ -410,20 +410,20 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
             msg.m_extraText = totalCostText;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
         } else {
             strcpy(totalCostText, "");
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
             msg.m_extraText = totalCostText;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = totalID - (TOTAL_RES_COST_1_ID - TOTAL_RES_ICON_1_ID);
             msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-            broadcastMessage(msg);
+            BroadcastMessage(msg);
         }
     }
 
@@ -438,7 +438,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
     msg.codeX = widget::WIDGET_SET_ICON_NAME;
     msg.codeY = UPGRADE_ALL_BUTTON_ID;
     msg.m_extraText = g_aszUpgradeAllIcons[UpgradeAllButtonState];
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 }
 
 VA(0x004e8500, 0x18F)
@@ -542,7 +542,7 @@ void THillFortWindow::HandleClick(message& msg)
             if (creature == eCreatureNone)
                 break;
             TViewArmyWindow viewArmy(creature, 0x77, 0x20, !rightClick);
-            viewArmy.centerWindow(-1, -1);
+            viewArmy.CenterWindow(-1, -1);
             if (rightClick)
                 viewArmy.QuickView();
             else
@@ -654,7 +654,7 @@ static int HillFortWindowHandler(message& msg)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = THillFortWindow::ROLLOVER_ID;
-        g_hillFortWindow->broadcastMessage(msg);
+        g_hillFortWindow->BroadcastMessage(msg);
         g_hillFortWindow->drawWindow(true, THillFortWindow::ROLLOVER_ID,
                                      THillFortWindow::ROLLOVER_ID);
         return MESSAGE_DISPATCH_CONSUME;
@@ -684,7 +684,7 @@ static void UpdateHillFort(unsigned char bFirstUpdate)
         msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
         msg.codeY = THillFortWindow::BACKGROUND_ID;
         msg.extra = gpGame->getLocalPlayerGamePos();
-        g_hillFortWindow->broadcastMessage(msg);
+        g_hillFortWindow->BroadcastMessage(msg);
     } else {
         g_hillFortWindow->Recalculate(1);
         g_hillFortWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,

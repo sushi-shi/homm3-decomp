@@ -121,8 +121,8 @@ int type_text_scroller::open(int newPriority, heroWindow* parent)
         return result;
 
     for (unsigned int i = 0; i < m_lineImages.size(); i++)
-        parent->addWidget(m_lineImages[i], priority + i + 1);
-    parent->addWidget(m_textSlider, priority + m_lineImages.size() + 1);
+        parent->AddWidget(m_lineImages[i], priority + i + 1);
+    parent->AddWidget(m_textSlider, priority + m_lineImages.size() + 1);
 
     if (m_textLines.size() <= m_lineImages.size()) {
         m_textSlider->setState(0);

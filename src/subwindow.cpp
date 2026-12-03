@@ -63,14 +63,14 @@ void TSubWindow::AddWidget(widget* newWidget, int newPriority)
         FirstWidgetID = newWidget->id;
     if (newWidget->id > LastWidgetID)
         LastWidgetID = newWidget->id;
-    ParentWindow->addWidget(newWidget, newPriority);
+    ParentWindow->AddWidget(newWidget, newPriority);
 }
 
 // Original: TSubWindow::RemoveWidget; subwindow.cpp:111
 DC_ADDRESS(0x158ebc, 0x12)
 void TSubWindow::RemoveWidget(widget* killWidget)
 {
-    ParentWindow->removeWidget(killWidget);
+    ParentWindow->RemoveWidget(killWidget);
 }
 
 VA(0x005aa4f0, 0x63)

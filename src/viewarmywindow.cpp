@@ -229,7 +229,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -334,7 +334,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -346,7 +346,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
                          TCreatureType(upgrade), ArmySize, cost);
         for (int i = 0; i < NUM_RESOURCES; i++) {
             if (g_currentPlayer->resources[i] < cost[i]) {
-                widgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
+                WidgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
                 break;
             }
         }
@@ -400,7 +400,7 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
         else
             memError();
     }
@@ -473,10 +473,10 @@ void TViewArmyWindow::DoModal()
         GameTime::Get() + VIEW_ARMY_DELAY;
 
     if (!g_currentPlayer->isLocalHuman()) {
-        widget* action = getWidget(UPGRADE_ID);
+        widget* action = GetWidget(UPGRADE_ID);
         if (action)
             action->enable(0);
-        action = getWidget(DISMISS_ID);
+        action = GetWidget(DISMISS_ID);
         if (action)
             action->enable(0);
     }

@@ -363,7 +363,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     Widgets.push_back(new button(
         631, 450, 30, 46, 111, "gspbut7.def", 0, 1, false, 0, 2));
 
-    addWidgetsToMessageStream();
+    AddWidgetsToMessageStream();
     UpdateAllyEnemyFlags();
 
     int mapSizeFrame;
@@ -380,7 +380,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // ordinary member boundary; retail expands its five-widget/message body
     // here. Keep the declaration non-inline and let VC6 choose this caller.
     SetDifficultyHiLite();
-    setHelpText(gSingleSelectionHelp + 4, 104, 345, false);
+    SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
     // Retail +0xccd saves the duration slider in [ebp-0x10]; +0x205c
     // reloads that same object for Enable(false), after SetHelpText.
     durationSlider->enable(0);
@@ -540,22 +540,22 @@ void CScenarioInfoDlg::UpdateAllyEnemyFlags()
     int nextAlly = SCENARIO_INFO_ALLY_FIRST_ID;
 
     for (; i < kNumPlayers; ++i) {
-        flag = getWidget(i + SCENARIO_INFO_ENEMY_FIRST_ID);
+        flag = GetWidget(i + SCENARIO_INFO_ENEMY_FIRST_ID);
         flag->hide();
-        flag = getWidget(i + SCENARIO_INFO_ALLY_FIRST_ID);
+        flag = GetWidget(i + SCENARIO_INFO_ALLY_FIRST_ID);
         flag->hide();
 
         if (gpGame->sSetup.playerPos[i] >= 0) {
             if (gpGame->onSameTeam(i, localPlayer)) {
-                flag = getWidget(nextAlly);
+                flag = GetWidget(nextAlly);
                 flag->show();
-                getWidget(nextAlly)->send_message(
+                GetWidget(nextAlly)->send_message(
                     widget::WIDGET_SET_ICON_FRAME, i);
                 ++nextAlly;
             } else {
-                flag = getWidget(nextEnemy);
+                flag = GetWidget(nextEnemy);
                 flag->show();
-                getWidget(nextEnemy)->send_message(
+                GetWidget(nextEnemy)->send_message(
                     widget::WIDGET_SET_ICON_FRAME, i);
                 ++nextEnemy;
             }
@@ -573,13 +573,13 @@ void CScenarioInfoDlg::SetDifficultyHiLite()
     message msg;
 
     for (int i = 107; i <= 111; ++i)
-        getWidget(i)->enable(0);
+        GetWidget(i)->enable(0);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.codeY = gpGame->sSetup.difficulty + 107;
     msg.extra = widget::WIDGET_HIGHLIGHTED;
-    broadcastMessage(msg);
+    BroadcastMessage(msg);
 }
 
 VA(0x005699C0, 0x320)
@@ -627,7 +627,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
         int heroId = gpGame->sSetup.startingHero[playerPosition];
         if (heroId != -1) {
             CScenarioPlayerInfoWidget* row =
-                static_cast<CScenarioPlayerInfoWidget*>(getWidget(
+                static_cast<CScenarioPlayerInfoWidget*>(GetWidget(
                     playerPosition + SCENARIO_INFO_PLAYER_ROW_FIRST_ID));
             hero* startingHero = gpGame->getHero(heroId);
             CHeroDlg dlg(false);
