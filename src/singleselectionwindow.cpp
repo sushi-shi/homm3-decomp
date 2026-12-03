@@ -183,7 +183,7 @@ struct TSortMapsByLoss {
 
 class CSetFilterMsg : public CNetMsg {
 public:
-    int m_size;  // +0x14
+    int m_filterSize;  // +0x14
 
     // SetFilter expands this ctor at its host-broadcast site.
     CSetFilterMsg(int size);
@@ -994,7 +994,7 @@ DC_ADDRESS(0x147da4, 0x30)
 CSetFilterMsg::CSetFilterMsg(int size)
     : CNetMsg(RS_SET_FILTER, sizeof(CSetFilterMsg))
 {
-    m_size = size;
+    m_filterSize = size;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:663
@@ -6502,7 +6502,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* netMsg, bool& cancel)
     }
     case RS_SET_FILTER: {
         CSetFilterMsg* msg = static_cast<CSetFilterMsg*>(netMsg);
-        setFilter(msg->m_size);
+        setFilter(msg->m_filterSize);
         break;
     }
     case RS_REQUEST_HERO_FACE:
