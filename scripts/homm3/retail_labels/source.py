@@ -3394,12 +3394,22 @@ def run(only_units: list[str] | None = None,
         problems.append(
             f"{len(no_ir)} TU(s) clang could not read, so their claims keep "
             f"the lexical declarator join: {', '.join(sorted(no_ir))}")
-    if only_units is None and FRAGMENTS.is_dir():
-        for stale in sorted(FRAGMENTS.glob("*.tsv")):
+    # A fragment whose unit is no longer one of the image's sources is stale
+    # whichever units were asked for: kept, its claims would collide with the
+    # unit that now owns its addresses (duplicate-rva claims).
+    pruned.extend(prune_stale_fragments(FRAGMENTS, known))
+    return changed, pruned, problems
+
+
+def prune_stale_fragments(directory: Path, known: set[str]) -> list[str]:
+    """Delete the fragments of units outside `known`; return their stems."""
+    pruned = []
+    if directory.is_dir():
+        for stale in sorted(directory.glob("*.tsv")):
             if stale.stem not in known:
                 stale.unlink()
                 pruned.append(stale.stem)
-    return changed, pruned, problems
+    return pruned
 
 
 MACRO_SITE_RE = re.compile(
