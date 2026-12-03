@@ -221,11 +221,11 @@ public:
         ROLLOVER_ID = 507
     };
 
-    CMPInputEdit* m_field1;  // +0x50
-    CMPInputEdit* m_field2;  // +0x54
-    textWidget* m_header1;   // +0x58
-    textWidget* m_header2;   // +0x5c
-    textWidget* m_rollover;  // +0x60
+    CMPInputEdit* field1;  // +0x50
+    CMPInputEdit* field2;  // +0x54
+    textWidget* header1;   // +0x58
+    textWidget* header2;   // +0x5c
+    textWidget* rollover;  // +0x60
 
     // DC OnHost/OnJoin retain calls to this source constructor, while
     // Complete expands it only in OnSearch. Standard inline gives VC6 those
@@ -251,37 +251,37 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
                                        "MuDialog.pcx", 0x800));
 
-    m_field1 = new CMPInputEdit(17, 66, 198, 23, maxChars1, "", "smalfont.fnt",
+    field1 = new CMPInputEdit(17, 66, 198, 23, maxChars1, "", "smalfont.fnt",
                               font::WHITE, 0, NULL, 0, FIELD1_ID, 0x100, 0, 7, 5);
-    m_field2 = new CMPInputEdit(17, 115, 198, 23, maxChars2, "", "smalfont.fnt",
+    field2 = new CMPInputEdit(17, 115, 198, 23, maxChars2, "", "smalfont.fnt",
                               font::WHITE, 0, NULL, 0, FIELD2_ID, 0x100, 0, 7, 5);
-    m_field1->setNextEdit(m_field2);
-    m_field2->setNextEdit(m_field1);
-    m_field1->setPrevEdit(m_field2);
-    m_field2->setPrevEdit(m_field1);
+    field1->setNextEdit(field2);
+    field2->setNextEdit(field1);
+    field1->setPrevEdit(field2);
+    field2->setPrevEdit(field1);
 
-    m_header1 = new textWidget(17, 43, 198, 18, "", "smalfont.fnt", font::WHITE,
+    header1 = new textWidget(17, 43, 198, 18, "", "smalfont.fnt", font::WHITE,
                              -1, font::CENTER_JUSTIFIED, 0, 8);
-    m_header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
+    header2 = new textWidget(17, 92, 198, 18, "", "smalfont.fnt", font::WHITE,
                              -1, font::CENTER_JUSTIFIED, 0, 8);
 
-    Widgets.push_back(m_field1);
-    Widgets.push_back(m_field2);
-    Widgets.push_back(m_header1);
-    Widgets.push_back(m_header2);
+    Widgets.push_back(field1);
+    Widgets.push_back(field2);
+    Widgets.push_back(header1);
+    Widgets.push_back(header2);
     Widgets.push_back(new button(26, 143, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
                                  false, 28, 2));
     Widgets.push_back(new button(142, 143, 64, 32, BACK_ID, "mubcanc.def", 0, 1,
                                  false, 1, 2));
 
-    m_rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
+    rollover = new textWidget(8, 186, 216, 18, NULL, "smalfont.fnt", font::PRIMARY,
                               ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
-    Widgets.push_back(m_rollover);
+    Widgets.push_back(rollover);
 
     addWidgetsToMessageStream();
-    setFocus(m_field1->id);
-    m_field1->setAutoDraw(1);
-    m_field2->setAutoDraw(1);
+    setFocus(field1->id);
+    field1->setAutoDraw(1);
+    field2->setAutoDraw(1);
     getWidget(OKAY_ID)->setHelpText(g_mpHelp[2].m_text, NULL, false);
     getWidget(BACK_ID)->setHelpText(g_mpHelp[3].m_text, NULL, false);
 }
@@ -291,8 +291,8 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
 DC_ADDRESS(0x1027b4, 0x38)
 inline unsigned char CMPInputDlg::onOK()
 {
-    if (m_field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(m_field1->getText()))
+    if (field1->status & widget::WIDGET_ACTIVE) {
+        if (!strlen(field1->getText()))
             return 0;
     }
     return 1;
@@ -1093,20 +1093,20 @@ bool TMultiPlayerWindow::onHost()
     strcpy(gConfig.m_networkDefaultName, playerName->getText());
 
     CMPInputDlg sessDlg(20, 20);
-    sessDlg.m_field1->setText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
-    sessDlg.m_header1->setText(g_mpHelp[6].m_text);
-    sessDlg.m_header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
-    sessDlg.m_field1->setHelpText(g_mpHelp[4].m_text, NULL, false);
-    sessDlg.m_field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
+    sessDlg.field1->setText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
+    sessDlg.header1->setText(g_mpHelp[6].m_text);
+    sessDlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
+    sessDlg.field1->setHelpText(g_mpHelp[4].m_text, NULL, false);
+    sessDlg.field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
     sessDlg.doModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
 
-    const char* password = sessDlg.m_field2->getText();
+    const char* password = sessDlg.field2->getText();
     if (!strlen(password))
         password = NULL;
-    if (!hostSession(sessDlg.m_field1->getText(), password))
+    if (!hostSession(sessDlg.field1->getText(), password))
         return false;
     return true;
 }
@@ -1210,7 +1210,7 @@ DC_ADDRESS(0x1027ec, 0x6)
 MAC_ADDRESS(0x21cec4, 0x8)
 textWidget* CMPInputDlg::getRolloverWidget()
 {
-    return m_rollover;
+    return rollover;
 }
 
 VA(0x00510980, 0x5D)
@@ -1218,8 +1218,8 @@ DC_ADDRESS(0x1027f4, 0x78)
 MAC_ADDRESS(0x219ae0, 0xb8)
 void CMPInputDlg::updateOK()
 {
-    if (m_field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(m_field1->getText()))
+    if (field1->status & widget::WIDGET_ACTIVE) {
+        if (!strlen(field1->getText()))
             getWidget(OKAY_ID)->enable(0);
         else
             getWidget(OKAY_ID)->enable(1);
@@ -1361,18 +1361,18 @@ bool TMultiPlayerWindow::onJoin()
     const char* password = NULL;
     CMPInputDlg dlg(20, 20);
     if (session->IsPasswordProtected()) {
-        dlg.m_header1->setText(g_mpHelp[6].m_text);
-        dlg.m_header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
-        dlg.m_field1->enable(0);
-        dlg.m_field1->setText(sessName);
+        dlg.header1->setText(g_mpHelp[6].m_text);
+        dlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
+        dlg.field1->enable(0);
+        dlg.field1->setText(sessName);
         dlg.drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
-        dlg.setFocus(dlg.m_field2->id);
-        dlg.m_field1->setHelpText(g_mpHelp[6].m_text, NULL, false);
-        dlg.m_field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
+        dlg.setFocus(dlg.field2->id);
+        dlg.field1->setHelpText(g_mpHelp[6].m_text, NULL, false);
+        dlg.field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
         dlg.doModal(false);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
             return false;
-        password = dlg.m_field2->getText();
+        password = dlg.field2->getText();
     }
 
     if (joinSession(session, password))
@@ -1489,10 +1489,10 @@ DC_ADDRESS(0x10196c, 0x294)
 bool TMultiPlayerWindow::OnSearch()
 {
     CMPInputDlg searchDlg(20, 20);
-    searchDlg.m_header1->setText(g_generalText->GetText(GENERAL_TEXT_NETWORK_HOST_ADDRESS_PROMPT));
-    searchDlg.m_header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD_OPTIONAL));
-    searchDlg.m_field1->setHelpText(g_mpHelp[7].m_text, NULL, false);
-    searchDlg.m_field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
+    searchDlg.header1->setText(g_generalText->GetText(GENERAL_TEXT_NETWORK_HOST_ADDRESS_PROMPT));
+    searchDlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD_OPTIONAL));
+    searchDlg.field1->setHelpText(g_mpHelp[7].m_text, NULL, false);
+    searchDlg.field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
     searchDlg.disableOK();
     searchDlg.doModal(false);
 
@@ -1500,7 +1500,7 @@ bool TMultiPlayerWindow::OnSearch()
         return false;
 
     remoteCleanup();
-    if (!initRemote(MP_TCP, searchDlg.m_field1->getText(), NULL)) {
+    if (!initRemote(MP_TCP, searchDlg.field1->getText(), NULL)) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
