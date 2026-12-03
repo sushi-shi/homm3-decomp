@@ -152,7 +152,7 @@ caller-level result does not establish absence of every unreferenced stub.
 The committed ledger has 34 CUR≠MAX rows. Five have scored Mac pairs; two of
 them are already exact on Mac (`updateButtons`, `initialize_game_data`).
 
-Case study: `VictoryConditionStruct::checkForArtifactWin` (0x5f1610) went from
+Case study: `VictoryConditionStruct::CheckForArtifactWin` (0x5f1610) went from
 Mac 41.4% to 96.8%. Every step was a source fact visible in the Mac code:
 
 1. `pieces.erase(it);` discards the result.
@@ -230,7 +230,7 @@ VictoryConditionStruct (9) and TAdventureMapWindow (7).
 
 We applied the TAdventureMapWindow and VictoryConditionStruct groups, then
 ran a whole-tree Windows fast build. Every change was Windows-neutral except
-`isGrailTarget`'s bool return (100 → 90.1). Mac `adventuremapwindow` went
+`IsGrailTarget`'s bool return (100 → 90.1). Mac `adventuremapwindow` went
 from 16 to 17 exact pairs. `highlightLocators` went from 76 to 91 of 93
 identical shape instructions; the remaining two differences are glue TOC
 reloads.

@@ -4387,7 +4387,7 @@ void THeroScreenWindow::setupHeroView()
     int noDismiss = g_heroScreenNoDismiss;
     if (g_currentHero->obscuresTown())
         noDismiss = 1;
-    if (gpGame->sMapHeader.m_lossCondition.checkForDefeatedHeroLoss(g_currentHero))
+    if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedHeroLoss(g_currentHero))
         noDismiss = 1;
 
     playerData* localPlayer = gpGame->getLocalPlayer();
@@ -5228,7 +5228,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
             akArtifactTraits[artifact.type].m_comboType] = true;
 
     if (checkEnd
-        && gpGame->sMapHeader.m_victoryCondition.checkForArtifactWin()) {
+        && gpGame->sMapHeader.m_victoryCondition.CheckForArtifactWin()) {
         checkEndGame(0);
     }
     return 1;

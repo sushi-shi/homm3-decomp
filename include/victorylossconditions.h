@@ -84,29 +84,29 @@ public:
     DC_ADDRESS(0x0bccdc, 0x1e)
     VictoryConditionStruct()
       : Type(eVCNone), GameWon(0), playerWinner(-1) {}
-    int appliesToPlayer(long player_id) const;
+    int applies_to_player(long player_id) const;
     // 0x5f1b10, CheckForTotalResources' twin. advManager::DoEvent
     // (0x4aaaa0) calls the pair back to back on the same
     // `gpGame->mapHeader.victoryCondition`, each followed by its own
     // CheckEndGame(0).
-    unsigned char checkForTotalCreatures();
-    unsigned char checkForTotalResources();
-    unsigned char checkForUpgradedTown();
-    bool checkForHeroDefeatWin(int winning_player, const hero* loser);
-    bool isTownCaptureTarget(town* thisTown);
-    unsigned char checkForTownCaptureWin();
+    unsigned char CheckForTotalCreatures();
+    unsigned char CheckForTotalResources();
+    unsigned char CheckForUpgradedTown();
+    bool CheckForHeroDefeatWin(int winning_player, const hero* loser);
+    bool IsTownCaptureTarget(town* thisTown);
+    unsigned char CheckForTownCaptureWin();
     // `?CheckForDefeatedMonsterWin@VictoryConditionStruct@@QAA_NPBVhero@@
     // Utype_point@@@Z` fixes the whole signature - public, bool, a const
-    bool checkForDefeatedMonsterWin(const hero* thisHero,
+    bool CheckForDefeatedMonsterWin(const hero* thisHero,
                                     const type_point monster_loc);
-    unsigned char checkForFlaggedGeneratorWin();
-    unsigned char checkForFlaggedMineWin();
-    unsigned char checkForArtifactTransportWin(const hero* thisHero,
+    unsigned char CheckForFlaggedGeneratorWin();
+    unsigned char CheckForFlaggedMineWin();
+    unsigned char CheckForArtifactTransportWin(const hero* thisHero,
                                                const type_point town_loc);
-    unsigned char isGrailTarget(town* thisTown);
+    unsigned char IsGrailTarget(town* thisTown);
     // Shared comparison expanded in Mac 0x1fdf0c and retained 0x1fe124.
     // Callers own the point lifetimes; no instance state is needed here.
-    static unsigned char isGrailTarget(const type_point& thisTownLoc,
+    static unsigned char IsGrailTarget(const type_point& thisTownLoc,
                                        const type_point& grailTownLoc,
                                        const type_point& anyTownLoc)
     {
@@ -115,8 +115,8 @@ public:
         return 0;
     }
     unsigned char checkForTimeSurvival();
-    bool checkForArtifactWin();
-    unsigned char checkForGrailBuildingWin();
+    bool CheckForArtifactWin();
+    unsigned char CheckForGrailBuildingWin();
 };
 SIZE(VictoryConditionStruct, 0x4C);
 
@@ -142,11 +142,11 @@ public:
     DC_ADDRESS(0x0bccfc, 0x22)
     LossConditionStruct()
       : Type(eLCNone), GameLost(false), playerLoser(-1) {}
-    bool checkForDefeatedHeroLoss(const hero* loser);
+    bool CheckForDefeatedHeroLoss(const hero* loser);
     unsigned char heroKilled(const hero* loser);
-    bool checkForDefeatedTownLoss(int old_owner,
+    bool CheckForDefeatedTownLoss(int old_owner,
                                            const town* lost_town);
-    bool checkForTimeLimitExpired();
+    bool CheckForTimeLimitExpired();
     void recordLoss(signed char player);
 };
 SIZE(LossConditionStruct, 0x24);

@@ -1867,7 +1867,7 @@ void aiEnterTown(hero* current_hero, town* current_town)
         && current_town->isLegalBuilding(HOLY_GRAIL_ID)) {
         current_hero->removeArtifact(eArtifactHolyGrail);
         current_town->buildBuilding(HOLY_GRAIL_ID, true, true);
-        if (gpGame->sMapHeader.m_victoryCondition.checkForGrailBuildingWin())
+        if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
             checkEndGame(0);
     }
 
@@ -2931,7 +2931,7 @@ static int valueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
     value += purchaseValue;
 
     if (static_cast<unsigned char>(
-            gpGame->sMapHeader.m_victoryCondition.appliesToPlayer(
+            gpGame->sMapHeader.m_victoryCondition.applies_to_player(
                 g_netLocalGamePos))
         && gpGame->sMapHeader.m_victoryCondition.Type
                == eVCFlagAllCreatureGenerators
@@ -3397,7 +3397,7 @@ static long valueOfTown(const hero* current_hero, int x, int y, int z, short mov
 
     if (victory.Type == eVCTransportArtifact
         && static_cast<unsigned char>(
-               victory.appliesToPlayer(g_netLocalGamePos))
+               victory.applies_to_player(g_netLocalGamePos))
         && victory.TownX == currentTown->mapX
         && victory.TownY == currentTown->mapY
         && victory.TownZ == currentTown->mapZ

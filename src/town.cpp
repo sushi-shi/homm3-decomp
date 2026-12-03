@@ -1018,7 +1018,7 @@ type_building_id town::buildBuilding(int buildingId,
     {
         gpGame->convertObject(gpGame->worldMap.cell(mapX, mapY, mapZ));
     }
-    if (gpGame->sMapHeader.m_victoryCondition.checkForUpgradedTown())
+    if (gpGame->sMapHeader.m_victoryCondition.CheckForUpgradedTown())
         checkEndGame(0);
 
     if (townType == TOWN_TOWER) {
@@ -1503,7 +1503,7 @@ static void initializeBuildings(town* current_town, const TownExtra* town_setup)
     __int64 disabledBuildings = 0;
     if (gpGame->sMapHeader.m_victoryCondition.Type
             == eVCBuildHolyGrailStruct
-        && !gpGame->sMapHeader.m_victoryCondition.isGrailTarget(current_town))
+        && !gpGame->sMapHeader.m_victoryCondition.IsGrailTarget(current_town))
         disabledBuildings = bitNumber[HOLY_GRAIL_ID];
 
     current_town->boatX = -1;

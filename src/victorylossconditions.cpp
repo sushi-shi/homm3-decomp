@@ -18,7 +18,7 @@ inline void LossConditionStruct::recordLoss(signed char player)
 VA(0x005f15a0, 0x63)
 DC_ADDRESS(0x18fdc4, 0x34)
 MAC_ADDRESS(0x1fd30c, 0xc0)
-int VictoryConditionStruct::appliesToPlayer(long player_id) const
+int VictoryConditionStruct::applies_to_player(long player_id) const
 {
     if (!AppliesToComputer) {
         int team = gpGame->getTeam(player_id);
@@ -49,7 +49,7 @@ static const int g_angelicAllianceSecondMap = 9;
 VA(0x005f1610, 0x4FE)
 DC_ADDRESS(0x18fdf8, 0x9e)
 MAC_ADDRESS(0x1fd3cc, 0x44c)  // MAC_ABSTRACTION_FROM(tokens1:db1ab8f0ef7c,61.2100): the DC-braced separate guards keep the Windows out_of_range expansion inside bitset::test (retail +0x4c1, exact); Mac joins them into one shared failure exit.
-bool VictoryConditionStruct::checkForArtifactWin()
+bool VictoryConditionStruct::CheckForArtifactWin()
 {
     SCampaign& campaign = gpGame->sCampaign;
     if ((campaign.iCurrentCampaign == g_armorOfTheDamnedCampaign
@@ -148,7 +148,7 @@ bool VictoryConditionStruct::checkForArtifactWin()
 VA(0x005f1b10, 0x169)
 DC_ADDRESS(0x18fe98, 0xea)
 MAC_ADDRESS(0x1fd818, 0x1e4)
-unsigned char VictoryConditionStruct::checkForTotalCreatures()
+unsigned char VictoryConditionStruct::CheckForTotalCreatures()
 {
     if (Type == eVCAccumulateCreature) {
         long total = 0;
@@ -175,7 +175,7 @@ unsigned char VictoryConditionStruct::checkForTotalCreatures()
 VA(0x005f1c80, 0xB9)
 DC_ADDRESS(0x18ff84, 0xb4)
 MAC_ADDRESS(0x1fd9fc, 0x130)
-unsigned char VictoryConditionStruct::checkForTotalResources()
+unsigned char VictoryConditionStruct::CheckForTotalResources()
 {
     if (Type == eVCAccumulateResource
         && g_currentPlayer
@@ -194,7 +194,7 @@ unsigned char VictoryConditionStruct::checkForTotalResources()
 VA(0x005f1d40, 0x1A4)
 DC_ADDRESS(0x190038, 0xec)
 MAC_ADDRESS(0x1fdb2c, 0x298)
-unsigned char VictoryConditionStruct::checkForUpgradedTown()
+unsigned char VictoryConditionStruct::CheckForUpgradedTown()
 {
     if (Type != eVCUpgradeTown) {
         return 0;
@@ -243,7 +243,7 @@ unsigned char VictoryConditionStruct::checkForUpgradedTown()
 VA(0x005f1ef0, 0x203)
 DC_ADDRESS(0x190124, 0x120)
 MAC_ADDRESS(0x1fddc4, 0x2d0)
-unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
+unsigned char VictoryConditionStruct::CheckForGrailBuildingWin()
 {
     if (Type != eVCBuildHolyGrailStruct) {
         return 0;
@@ -262,7 +262,7 @@ unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
                     gpGame->player[player].towns[j]);
                 type_point thisTownLoc = thisTown->getLocation();
                 bool hasGrail = false;
-                if (isGrailTarget(thisTownLoc, grailTownLoc, anyTownLoc))
+                if (IsGrailTarget(thisTownLoc, grailTownLoc, anyTownLoc))
                     hasGrail = thisTown->hasBuilding(HOLY_GRAIL_ID, true);
                 if (hasGrail) {
                     playerWinner = thisTown->playerOwner;
@@ -280,7 +280,7 @@ unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
 VA(0x005f2100, 0x53)
 DC_ADDRESS(0x190244, 0x80)
 MAC_ADDRESS(0x1fe094, 0x90)
-bool VictoryConditionStruct::checkForHeroDefeatWin(
+bool VictoryConditionStruct::CheckForHeroDefeatWin(
     const int winning_player, const hero* loser)
 {
     if (Type == eVCDefeatHero
@@ -298,18 +298,18 @@ bool VictoryConditionStruct::checkForHeroDefeatWin(
 VA(0x005f2160, 0xFD)
 DC_ADDRESS(0x1902c4, 0x7a)
 MAC_ADDRESS(0x1fe124, 0x184)
-unsigned char VictoryConditionStruct::isGrailTarget(town* thisTown)
+unsigned char VictoryConditionStruct::IsGrailTarget(town* thisTown)
 {
     type_point any_town_loc(-1, -1, -1);
     type_point grail_town_loc(TownX, TownY, TownZ);
     type_point this_town_loc = thisTown->getLocation();
-    return isGrailTarget(this_town_loc, grail_town_loc, any_town_loc);
+    return IsGrailTarget(this_town_loc, grail_town_loc, any_town_loc);
 }
 
 VA(0x005f2260, 0x34)
 DC_ADDRESS(0x190340, 0x3a)
 MAC_ADDRESS(0x1fe2a8, 0x6c)
-bool VictoryConditionStruct::isTownCaptureTarget(town* thisTown)
+bool VictoryConditionStruct::IsTownCaptureTarget(town* thisTown)
 {
     if (Type != eVCCaptureTown)
         return false;
@@ -322,7 +322,7 @@ bool VictoryConditionStruct::isTownCaptureTarget(town* thisTown)
 VA(0x005f22a0, 0xE6)
 DC_ADDRESS(0x19037c, 0x8e)
 MAC_ADDRESS(0x1fe314, 0x154)
-unsigned char VictoryConditionStruct::checkForTownCaptureWin()
+unsigned char VictoryConditionStruct::CheckForTownCaptureWin()
 {
     if (Type != eVCCaptureTown) {
         return 0;
@@ -346,7 +346,7 @@ unsigned char VictoryConditionStruct::checkForTownCaptureWin()
 VA(0x005f2390, 0x267)
 DC_ADDRESS(0x19040c, 0x7a)
 MAC_ADDRESS(0x1fe468, 0x3a8)
-bool VictoryConditionStruct::checkForDefeatedMonsterWin(
+bool VictoryConditionStruct::CheckForDefeatedMonsterWin(
     const hero* thisHero, const type_point monster_loc)
 {
     if (Type == eVCDefeatAllMonsters) {
@@ -381,7 +381,7 @@ bool VictoryConditionStruct::checkForDefeatedMonsterWin(
 VA(0x005f2600, 0x117)
 DC_ADDRESS(0x190488, 0xb0)
 MAC_ADDRESS(0x1fe810, 0x194)
-unsigned char VictoryConditionStruct::checkForFlaggedGeneratorWin()
+unsigned char VictoryConditionStruct::CheckForFlaggedGeneratorWin()
 {
     if (Type != eVCFlagAllCreatureGenerators) {
         return 0;
@@ -405,7 +405,7 @@ unsigned char VictoryConditionStruct::checkForFlaggedGeneratorWin()
 VA(0x005f2720, 0xEB)
 DC_ADDRESS(0x190538, 0xe6)
 MAC_ADDRESS(0x1fe9a4, 0x190)
-unsigned char VictoryConditionStruct::checkForFlaggedMineWin()
+unsigned char VictoryConditionStruct::CheckForFlaggedMineWin()
 {
     if (Type != eVCFlagAllMines) {
         return 0;
@@ -444,7 +444,7 @@ unsigned char VictoryConditionStruct::checkForTimeSurvival()
 VA(0x005f2860, 0x1DE)
 DC_ADDRESS(0x190620, 0xb2)
 MAC_ADDRESS(0x1feba0, 0x2bc)
-unsigned char VictoryConditionStruct::checkForArtifactTransportWin(
+unsigned char VictoryConditionStruct::CheckForArtifactTransportWin(
     const hero* thisHero, const type_point town_loc)
 {
     if (Type != eVCTransportArtifact) {
@@ -520,7 +520,7 @@ static const int g_map11 = 11;
 VA(0x005f2a40, 0x3C8)
 DC_ADDRESS(0x1906d4, 0x78)
 MAC_ADDRESS(0x1fee5c, 0x448)  // anchor-global
-bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
+bool LossConditionStruct::CheckForDefeatedHeroLoss(const hero* loser)
 {
     if (gbInCampaign) {
         int map;
@@ -641,7 +641,7 @@ VA(0x005f2e10, 0x2F)
 MAC_ADDRESS(0x1ff2a4, 0x60)
 unsigned char LossConditionStruct::heroKilled(const hero* loser)
 {
-    if (checkForDefeatedHeroLoss(loser)) {
+    if (CheckForDefeatedHeroLoss(loser)) {
         Type = eLCLoseHero;
         HeroID = loser->id;
         GameLost = true;
@@ -657,7 +657,7 @@ unsigned char LossConditionStruct::heroKilled(const hero* loser)
 VA(0x005f2e40, 0xD9)
 DC_ADDRESS(0x19074c, 0x70)
 MAC_ADDRESS(0x1ff304, 0x140)
-bool LossConditionStruct::checkForDefeatedTownLoss(
+bool LossConditionStruct::CheckForDefeatedTownLoss(
     const int old_owner, const town* lost_town)
 {
     if (Type != eLCLoseTown)
@@ -676,7 +676,7 @@ DC_ADDRESS(0x1907bc, 0xa0)
 MAC_ADDRESS(0x1ff444, 0x78)
 // Original DC public ?CheckForTimeLimitExpired@LossConditionStruct@@QAA_NXZ
 // proves bool despite the lowered byte debug primitive.
-bool LossConditionStruct::checkForTimeLimitExpired()
+bool LossConditionStruct::CheckForTimeLimitExpired()
 {
     if (Type == eLCTimeExpires) {
         // The full unsigned calendar expression; getCurrentTurn() returns a

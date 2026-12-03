@@ -4762,7 +4762,7 @@ void townManager::handleHallClick()
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 townHero->removeArtifact(eArtifactHolyGrail);
                 buildObj(HOLY_GRAIL_ID);
-                if (gpGame->sMapHeader.m_victoryCondition.checkForGrailBuildingWin())
+                if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
                     checkEndGame(0);
                 return;
             }

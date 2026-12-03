@@ -6628,8 +6628,8 @@ void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         player[newPlayerOwner].numTowns++;
 
         if (check_end_game
-            && sMapHeader.m_victoryCondition.isTownCaptureTarget(thisTown)
-            && sMapHeader.m_victoryCondition.checkForTownCaptureWin())
+            && sMapHeader.m_victoryCondition.IsTownCaptureTarget(thisTown)
+            && sMapHeader.m_victoryCondition.CheckForTownCaptureWin())
             ::checkEndGame(0);
 
         setVisibility(townPool[townId].mapX, townPool[townId].mapY,
@@ -6674,7 +6674,7 @@ void game::claimMine(int mineId, int newPlayerOwner, type_action_type action_typ
         setVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
 
-    if (action_type && sMapHeader.m_victoryCondition.checkForFlaggedMineWin())
+    if (action_type && sMapHeader.m_victoryCondition.CheckForFlaggedMineWin())
         checkEndGame(0);
 }
 
@@ -6694,7 +6694,7 @@ void game::claimGenerator(int generatorId, int newPlayerOwner)
                       newPlayerOwner, 3, 0);
     }
 
-    if (sMapHeader.m_victoryCondition.checkForFlaggedGeneratorWin())
+    if (sMapHeader.m_victoryCondition.CheckForFlaggedGeneratorWin())
         checkEndGame(0);
 }
 
@@ -6891,11 +6891,11 @@ void game::nextPlayer()
     int giCurPlayerSave;
     bool weekSave;
 
-    sMapHeader.m_victoryCondition.checkForArtifactWin();
-    sMapHeader.m_victoryCondition.checkForTotalCreatures();
-    sMapHeader.m_victoryCondition.checkForTotalResources();
-    sMapHeader.m_victoryCondition.checkForUpgradedTown();
-    sMapHeader.m_victoryCondition.checkForGrailBuildingWin();
+    sMapHeader.m_victoryCondition.CheckForArtifactWin();
+    sMapHeader.m_victoryCondition.CheckForTotalCreatures();
+    sMapHeader.m_victoryCondition.CheckForTotalResources();
+    sMapHeader.m_victoryCondition.CheckForUpgradedTown();
+    sMapHeader.m_victoryCondition.CheckForGrailBuildingWin();
     checkEndGame(0);
     if (gbGameOver)
         return;
@@ -6946,7 +6946,7 @@ void game::nextPlayer()
                 weekSave = true;
                 perDay();
                 if (gbRemoteOn) {
-                    sMapHeader.m_lossCondition.checkForTimeLimitExpired();
+                    sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
                     ::checkEndGame(0);
                     if (gbGameOver)
                         return;
@@ -7284,7 +7284,7 @@ void game::perDay()
         }
     }
 
-    if (sMapHeader.m_victoryCondition.checkForTotalResources())
+    if (sMapHeader.m_victoryCondition.CheckForTotalResources())
         checkEndGame(0);
 
     for (i = 0; i < kNumHeroes; ++i) {
@@ -9397,8 +9397,8 @@ void game::doNewTurn()
     if (!g_currentPlayer->isLocalHuman())
         return;
 
-    sMapHeader.m_lossCondition.checkForTimeLimitExpired();
-    sMapHeader.m_victoryCondition.checkForTotalResources();
+    sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
+    sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.checkForTimeSurvival();
     checkEndGame(0);
     checkForTimeEvent();

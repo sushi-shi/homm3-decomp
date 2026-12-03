@@ -78,7 +78,7 @@ first budget test, turns H into O's exact bytes for 5 of the 21:
 | --- | --- |
 | customcampaign `SCampaign::completeCurrentMap` | `game::getHero` 41 |
 | rmg `placeZoneTreasures`, `placeKeyTentGuard`, `assembleTreasureGroup` | `TRmgMap::getMapItem(int,int)` 41 |
-| victorylossconditions `checkForArtifactWin` | `game::getHero` 41 and root 910 |
+| victorylossconditions `CheckForArtifactWin` | `game::getHero` 41 and root 910 |
 
 A cost changes when the source of that callee, or of a declaration the
 function uses, changes. In customcampaign and victorylossconditions, the
@@ -105,7 +105,7 @@ bytes for 7:
 | customcampaign `completeCurrentMap` | root-cost 1052..1056 |
 | customcampaign `ScenarioStruct::read` | cost of a `bitset_iterator` comparison or `bitset::reference` conversion = 41 |
 | rmg `placeZoneTreasures`, `placeKeyTentGuard`, `assembleTreasureGroup` | cost[`getMapItem(int,int)`] = 41 |
-| victorylossconditions `checkForArtifactWin` | root-cost 915..916 |
+| victorylossconditions `CheckForArtifactWin` | root-cost 915..916 |
 
 The other 14 are explained by dependency source:
 

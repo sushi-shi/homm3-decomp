@@ -712,7 +712,7 @@ not establish an unreachable register assignment.
 
 ## Check a byte return before duplicating the surrounding tail
 
-`LossConditionStruct::checkForDefeatedHeroLoss` (0x5f2a40) used a duplicated
+`LossConditionStruct::CheckForDefeatedHeroLoss` (0x5f2a40) used a duplicated
 ordinary-loss tail to compensate for poor block placement. Deleting just the
 duplicate measured 10.6676%, which had been taken as a reason to keep it.
 Retail instead rejects other loss types and returns the hero-id comparison
@@ -1051,7 +1051,7 @@ object to conceal that conversion from the source-quality metric.
 
 ## A final Boolean branch can determine earlier return merging
 
-`LossConditionStruct::checkForDefeatedHeroLoss` (`0x5f2a40`) reaches 100%
+`LossConditionStruct::CheckForDefeatedHeroLoss` (`0x5f2a40`) reaches 100%
 with an explicit final hero-ID test and constant true/false returns. Returning
 the same equality through a `bool` local leaves 17 return blocks versus
 retail's 19, places the ordinary loss-type guard midway through the campaign

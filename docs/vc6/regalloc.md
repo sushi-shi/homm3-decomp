@@ -1982,7 +1982,7 @@ and destructor audit coverage gap remain explicit.
 
 ### Distinct object identities can retain identical code and data
 
-LossConditionStruct::checkForDefeatedHeroLoss at 0x5f2a40 retained a mutable
+LossConditionStruct::CheckForDefeatedHeroLoss at 0x5f2a40 retained a mutable
 hero alias and const_cast after hero::hasArtifact had recovered its const
 member declaration. DC victorylossconditions.cpp:463 proves the const hero*
 loser parameter. Using that parameter directly removes the obsolete cast

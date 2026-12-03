@@ -90,11 +90,11 @@ dropped a function) and **dead** (no remaining caller; removed).
 | `heroWindowManager::invalidateHover` | DC winmgr.cpp:66..89, constructor stores |
 | `CSprite::replacePalette` | DC CSprite.h:263/265, inside `SetPalette(TPalette16&)` |
 
-Folding `recordLoss` moves `checkForDefeatedTownLoss` 100 -> 99.84: the
+Folding `recordLoss` moves `CheckForDefeatedTownLoss` 100 -> 99.84: the
 target point and the `getLocation()` temporary exchange stack homes. Named
 locals, a returned `true`, the store order, `const`, a braced guard and an
 explicit cast all keep 99.84; the store order costs more (97.97).
-`recordLoss` was restored on 2026-10-10 (checkForDefeatedTownLoss 100 again):
+`recordLoss` was restored on 2026-10-10 (CheckForDefeatedTownLoss 100 again):
 an exact Windows shape is kept even where the Dreamcast build disagrees.
 
 ## Dead

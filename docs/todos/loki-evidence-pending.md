@@ -302,7 +302,7 @@ are image VAs; scores are CUR from full builds.
 ### Era differences (RoE versus Complete)
 
 - **`hero::giveArtifact` (0x4e3070), 96.54.** Loki 0x081294c8 (99 bytes):
-  equip or backpack, then `checkForArtifactWin` and `checkEndGame(0)`. No
+  equip or backpack, then `CheckForArtifactWin` and `checkEndGame(0)`. No
   combination-artifact path.
 - **`advManager::quickInfo` (0x4137c0), 93.13.** Loki 0x08065d68 builds its
   text through twelve rollover helpers it shares with `setRolloverText`

@@ -581,7 +581,7 @@ braces around a single-statement `if` body add 2 to the enclosing
 function's `cb` (so 4 to a small caller's initial budget), with no
 instruction change. getHero's DC `else return &m_heroes[which];` arm raised
 its inline cost, and each expanded getHero site now spends that much more
-of its caller's budget. That moved checkForArtifactWin's final
+of its caller's budget. That moved CheckForArtifactWin's final
 bitset::test site from 181 to 177 and completeCurrentMap's garrison
 push_back from 64 to 63. A DC-scoped braced guard restored the first; the
 second still lacks a source-backed change.
@@ -3177,7 +3177,7 @@ previously scored Mac pairs remain available with unchanged scores.
 
 ## Separate admission guards can recover a nested exception constructor
 
-`VictoryConditionStruct::checkForArtifactWin` (`0x5f1610`) reached 100%
+`VictoryConditionStruct::CheckForArtifactWin` (`0x5f1610`) reached 100%
 by spelling its ordinary wrong-condition, null-player and disabled-player
 rejections as separate guards. A joined short-circuit guard produced the
 same game-path instructions but left `out_of_range`'s constructor as a call
