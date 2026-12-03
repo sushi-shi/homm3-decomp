@@ -109,13 +109,13 @@ enum EArmySpellCancelType {
 // Dreamcast's field list names this type in army's unconditional private
 // attack_wall overload.
 struct type_ballistics_traits {
-    signed char m_chanceToHitMainBuilding;
-    signed char m_chanceToHitTower;
-    signed char m_chanceToHitDrawbridge;
-    signed char m_chanceToHitWall;
+    signed char chance_to_hit_main_building;
+    signed char chance_to_hit_tower;
+    signed char chance_to_hit_drawbridge;
+    signed char chance_to_hit_wall;
     // Shots per bombardment: AttackWall reads it as the trip count of
     // the loop that calls attack_wall.
-    signed char m_shots;                // +0x4
+    signed char shots;                // +0x4
     // The cumulative rolls that decide how many levels one hit
     // takes off: attack_wall subtracts [0] and then [1] from a single
     // Random(1, 100) and stops at the first non-positive remainder, so

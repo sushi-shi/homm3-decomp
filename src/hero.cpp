@@ -597,11 +597,11 @@ unsigned char initializeBallisticsTable()
         const TSpreadsheetResource::TStringVector& values =
             resource->GetRow(i + 2);
         int column = 2;
-        g_ballisticsTraits[i].m_chanceToHitMainBuilding = atoi(values[column++]);
-        g_ballisticsTraits[i].m_chanceToHitTower = atoi(values[column++]);
-        g_ballisticsTraits[i].m_chanceToHitDrawbridge = atoi(values[column++]);
-        g_ballisticsTraits[i].m_chanceToHitWall = atoi(values[column++]);
-        g_ballisticsTraits[i].m_shots = atoi(values[column++]);
+        g_ballisticsTraits[i].chance_to_hit_main_building = atoi(values[column++]);
+        g_ballisticsTraits[i].chance_to_hit_tower = atoi(values[column++]);
+        g_ballisticsTraits[i].chance_to_hit_drawbridge = atoi(values[column++]);
+        g_ballisticsTraits[i].chance_to_hit_wall = atoi(values[column++]);
+        g_ballisticsTraits[i].shots = atoi(values[column++]);
         int level;
         for (level = 0; level < 3; ++level)
             g_ballisticsTraits[i].m_levelChance[level] =

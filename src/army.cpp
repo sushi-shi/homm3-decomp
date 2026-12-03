@@ -3565,7 +3565,7 @@ void army::attackWall(int targetGridIndex)
         break;
     }
     const type_ballistics_traits& ballistics = g_constBallisticsTraits[level];
-    long shots = ballistics.m_shots;
+    long shots = ballistics.shots;
     for (long i = 0; i < shots; i++) {
         attackWall(wall, ballistics);
         if (i + 1 < shots && !gpCombatManager->validWallTarget(wall)) {
@@ -3599,19 +3599,19 @@ void army::attackWall(TWallTargetId wall,
     switch (wall) {
     case eTargetUpperTower:
     case eTargetLowerTower:
-        chance = ballistics.m_chanceToHitTower;
+        chance = ballistics.chance_to_hit_tower;
         break;
 
     case eTargetMainBuilding:
-        chance = ballistics.m_chanceToHitMainBuilding;
+        chance = ballistics.chance_to_hit_main_building;
         break;
 
     case eTargetGate:
-        chance = ballistics.m_chanceToHitDrawbridge;
+        chance = ballistics.chance_to_hit_drawbridge;
         break;
 
     default:
-        chance = ballistics.m_chanceToHitWall;
+        chance = ballistics.chance_to_hit_wall;
         break;
     }
     if (sRandom(1, 100) > chance) {
