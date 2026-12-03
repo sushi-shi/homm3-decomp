@@ -197,7 +197,8 @@ it. That is not a second source inside the unit: it is how VC6 emits
 initializers that came out of a precompiled header.
 
 Measured with the pinned compiler and the game flags plus `/YX` (the
-object is the same when the `.pch` is created and when it is reused):
+object is the same when the `.pch` is created and when it is reused);
+the rule that produces these measurements is in the next section:
 
 - A header's dynamic initializers keep their `.CRT$XCU` position (first),
   but their code is merged into the unit's functions further down. On a
@@ -307,6 +308,100 @@ masks open its code. The Dreamcast roster has a module
 project-wide precompiled header existed; whether the other game objects
 used one (with `terrain.h` after it) is open. The build profile for the
 six units has not been changed.
+
+### The back end merges two streams by offset
+
+Measured 2026-12-03 by keeping the compiler's intermediate files (the front
+end C1XX writes `<tmp>ex`, `gl`, `sy` and `in` into the Wine prefix's temp
+directory and the back end C2 reads them; a hard link taken while the
+compile runs survives their deletion). `gl` holds one record per function:
+its name, the offset of its body in the `ex` stream, the offset of its
+symbols in `sy` and a flag byte. That explains every observation of the
+previous section, and turns the placement of a precompiled initializer into
+arithmetic.
+
+- **The front end writes a function's body where the function is defined**,
+  an in-class member's at the class, a header's dynamic initializer at the
+  header, a deleting destructor where its vtable is first needed, and the
+  bodies of template members at the end of the source, in instantiation
+  order. Without a precompiled header there is one stream and the back end
+  walks it in order: it compiles what must exist, skips an inline body until
+  a compiled function has referred to it, and then compiles it at once.
+  That is "an inline function follows its first caller".
+- **With a precompiled header there are two streams.** Everything up to the
+  end of the precompiled region is in the `.pch`; the temporary `ex` holds
+  only what follows and its offsets start again at 0. `gl` names the `.pch`
+  and marks its functions (flag bit 0); their offsets stay those of the
+  precompiled stream. **The back end takes both in ONE ascending order of
+  offset.** A precompiled function that must exist (a dynamic initializer,
+  or an inline body already referred to) is compiled just before the first
+  function of the source's own stream whose offset is larger. A precompiled
+  inline body that is first referred to after its offset was passed follows
+  that caller, as without the header. Bodies do not change; the object is
+  the same whether the `.pch` was written or reused by that compile.
+  Check: a header of two inline classes, one inline function and two
+  initializers at offsets 1019, 1347, 1444, 1594, 1830, 2110 and 2233, and
+  sixty 78-byte functions. `A::fa` (1019), referred to by the third function,
+  comes out between the functions at 948 and 1026; the initializers between
+  2040 and 2118 and between 2196 and 2274; `B::fb` (1594), first referred to
+  by the function at 2352, directly behind that one.
+- So what counts is **bytes of function bodies**, not text: the Windows and
+  C headers add nothing, the standard C++ headers add their non-template
+  classes (`<string>` with `<istream>` 40.9 KB, `<vector>` 17.6 KB for
+  `vector<bool>`, `<strstream>` 7.0 KB, `<math.h>` 5.0 KB), a game header
+  adds its in-class bodies (`mapcell.h` 14.3 KB, `rmg.h` 14.2 KB, `hero.h`
+  7.5 KB, `objecttype.h` 4.0 KB). And headers read AFTER the precompiled
+  region push the source's own functions to higher offsets, which is why the
+  same headers gave two different positions in the earlier probes.
+- **What `/YX` precompiles.** The region is the source's leading run of
+  preprocessor lines and ends at its first declaration: `using namespace`,
+  a forward `class X;`, an `extern`, a `typedef` or a `const` between two
+  includes ends it there; `#define`, `#undef`, `#pragma warning`, `#pragma
+  pack`, `#if`/`#endif` do not. And an existing `.pch` is REUSED whenever
+  its list of headers is a prefix of the source's includes; the rest of the
+  includes are then compiled into the source's own stream. It is written
+  anew only when it is not a prefix. With one `.pch` for a project (the
+  Developer Studio default) the precompiled part of a source can therefore
+  be shorter than its own leading block, by the source compiled before it.
+- An in-class member of a class template is written at the end of the
+  source with the other template bodies, so `/YX` does not move it; a
+  non-template class of a standard header (`ctype<char>`, `logic_error`,
+  `strstreambuf`) is an ordinary precompiled inline.
+
+Tools, in ignored `build/layoutC/yx/` of the layout lane: `run.py DIR
+[flags]` compiles a probe and keeps the intermediate files, `gl.py` reads the
+records, `chk.py DIR` joins an object's section order with the offsets,
+`retail.py UNIT DIR` adds retail addresses, `cum.py UNIT` and `flat.py SRC`
+measure the bytes each include adds.
+
+What retail's six objects require, in bytes of precompiled function bodies
+ahead of `terrain.h`'s first mask (K), with the source's own offsets taken
+from this tree:
+
+| object | retail position of the masks | K |
+| --- | --- | --- |
+| `objecttype` | behind `ctype<char>`'s members, ahead of `??_GTObjectSlotTraits`, `<iostream>`'s pair, `strstreambuf`, all of it between `basic_istream::ipfx` and `bitset<48>::flip` | 61,402 to about 62,800; `objecttype.h`, `<iostream>`, `<strstream>` next in that order |
+| `rmg` | four, `TRmgTreasureGroup::tryAddObject`, six | 79,480 to 79,640 when the whole block is precompiled; then `objecttype.h` and `terrainplacement.h` at once (`TTerrainPlacementOp::TAbstractMap`'s destructor lands 5.7 to 6.7 KB behind the first mask, at 0x5361a0), and `type_random_map::getMapItem` 21.3 to 22.0 KB behind it (0x5378e0, with `lineplacement.h`'s two `TAbstractMap` deleting destructors behind it) |
+| `rmg_terrain` | behind `~TRmgTerrainPainter`, ahead of the template tail | 88,400 to 113,500 |
+| `rmg_river`, `rmg_road` | behind the trailing guard | above 59,400 (the source's whole stream) |
+| `rmg_voronoi` | behind the last template body, ahead of the guard | 61,000 to 68,000, with `rmg.h`'s `TRmgVector` operators not precompiled or ahead of offset 8,700 |
+
+In `objecttype`, `rmg` and `rmg_terrain` the masks stand directly ahead of
+`objecttype.h`'s bodies, so in these sources `terrain.h` was read at the top
+of that header or just before it. `objecttype` is applied (2026-12-03): the
+masks and `<iostream>`'s pair are at retail's place and pair with it (the
+deleting destructor is not, see objecttype.cpp). `rmg_terrain` reaches `objecttype.h` only
+through `rmg_terrain.h`, so no line of the source can carry the include (K
+would be 43 KB ahead of that header and 121 KB behind it); with the include
+inside `objecttype.h` K is 96.5 KB and the masks land right. `rmg` needs K
+22.1 KB lower than this tree's headers give (101.7 KB), that is `objecttype.h`
+reached ahead of about 22 KB of game-header bodies (`mapcell.h`, `struct.h`,
+`town.h`, `widget.h` together are 21,977) and 6 to 7 KB more between
+`terrainplacement.h` and `type_random_map`; the window is 160 bytes wide,
+several header orders satisfy it, and none is applied. The obstacle to
+putting the include into `objecttype.h` is `kbwin`: it reaches that header
+through `game.h` and `advmgr_objects.h` and runs no masks in retail, so one
+of those two includes is not original.
 
 ## Library data rows in link-diff are not source
 

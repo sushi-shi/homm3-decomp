@@ -84,7 +84,11 @@ and `objnames` if it is an object of its own (0x41b500; the guard at
 `rmg_voronoi` run the mask run first but hold its code late (see
 runtime-link, "A precompiled header defers its initializers"). They are
 not split objects. `objecttype`'s precompiled part also held `<iostream>`
-after `terrain.h`.
+after `terrain.h`. Where the masks land is arithmetic over the bytes of
+function bodies ahead of `terrain.h` in the precompiled part; the table of
+what each of the six objects requires is in runtime-link, "The back end
+merges two streams by offset". `objecttype`, `rmg_river`, `rmg_road` and
+`rmg_voronoi` compile that way; `rmg` and `rmg_terrain` do not yet.
 
 ## Seer hut: two objects
 

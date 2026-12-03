@@ -17,23 +17,43 @@
 // befriended in ObjectType.h), sits just before the reader. Retail keeps no
 // ostream code here, so /OPT:REF dropped the unreferenced writer; with it
 // restored the compiled initializer is byte-identical to 0x51b830.
+//
+// Include order. The game compiled this source with an automatic precompiled
+// header (/YX) that held this whole block, and VC6's back end emits a
+// precompiled function where the source's own stream reaches that function's
+// offset in the precompiled one (docs/vc6/runtime-link.md, "The back end
+// merges two streams by offset"). Retail's run 0x515f50..0x51676f is
+// ctype<char>'s members, the ten terrain.h masks (0x516190),
+// ??_GTObjectSlotTraits (0x516560), <iostream>'s two initializers (0x516590,
+// 0x5165c0), strstreambuf's constructor and istrstream's destructors,
+// between basic_istream::ipfx and bitset<48>::flip. So the block read
+// terrain.h, then objecttype.h with the slot-traits destructor's body in it,
+// then <iostream>, then <strstream>, and it held between 61,402 and about
+// 62,800 bytes of function bodies ahead of terrain.h: <string>, <map> and
+// <vector> give 60,971, and exceptions.h (1,013) stands here for the 430 to
+// 1,850 more, whose original source is not known. The map editor compiles
+// this source without a precompiled header and runs the masks first
+// (h3maped 0x48fde5).
 #include <assert.h>
-#include <iostream>
 #include <map>
 #include <stdlib.h>
 #include <string>
-#include <strstream>
 #include <vector>
 #include <yvals.h>
 
+#include "exceptions.h"
+#include "terrain.h"
+
 #include "objecttype.h"
+
+#include <iostream>
+#include <strstream>
 
 #include "UniqueSet.h"
 #include "advmgr_objects.h"
 #if !defined(HOMM3_TARGET_MAC)
 #include "editor/RawStream.h"
 #endif
-#include "exceptions.h"
 #include "resourcemanager.h"
 #include "textresource.h"
 
@@ -63,11 +83,16 @@ const unsigned int kNumObjectTypeReserved = 16;
 // The base destructor is an inline function: retail emits no body of its own
 // for it (the 7-byte store of the base vptr at 0x514530 is the derived
 // classes' implicit destructors, folded) and its deleting destructor
-// (0x516560) lies with the template and header-inline bodies behind the
-// unit's own functions, not beside an out-of-line definition; Loki keeps it
-// among the vague-linkage bodies (0x837bce0). Written here; in the class in
-// objecttype.h it compiles to the same object, but that header reaches 41
-// units and shifts their declaration count.
+// (0x516560) follows the terrain.h masks and precedes <iostream>'s
+// initializers: the place of objecttype.h in this source's precompiled
+// stream (see the include block), so the original body was in that header;
+// Loki keeps it among the vague-linkage bodies (0x837bce0). It is written
+// here all the same: in objecttype.h (in the class or behind it) this object
+// is right at that spot too, but the header reaches 41 units and the extra
+// body moves the exact advManager::receiveHeroTownData (events) to 99.98%
+// (measured 2026-12-03; the declaration-count effect, behavior-catalog C15).
+// Here its deleting destructor is emitted behind the first slot-traits
+// constructor instead, one order break.
 MAC_ADDRESS(0x224728, 0x48)
 inline TObjectSlotTraits::~TObjectSlotTraits()
 {

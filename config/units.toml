@@ -940,7 +940,7 @@ flags = "game_o2_mt_gr_windows"
 [[unit]]
 unit = "objecttype"
 source = "src/objecttype.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "gzfile"

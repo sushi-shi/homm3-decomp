@@ -1109,7 +1109,8 @@ build build/objdiff/base/objecttype.obj: cl src/objecttype.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /YX
   unit = objecttype
 build objecttype: phony build/objdiff/base/objecttype.obj
 build build/objdiff/base/gzfile.obj: cl src/gzfile.cpp | $

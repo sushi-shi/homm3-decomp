@@ -251,6 +251,14 @@ VC6 defers the out-of-line copies of inline-expanded functions to the end of
 the TU (retail: `initialize_game_data` FIRST at 0x4eb730, then the kept
 statics in source order); the one-pass inliner needs every body before its
 caller, so definitions keep DC source order.
+The rule behind it (measured 2026-12-03 on the compiler's intermediate files,
+[runtime-link](runtime-link.md), "The back end merges two streams by offset"):
+the front end writes each body at its definition, and the back end walks that
+stream in order, skipping an inline body until a compiled function has referred
+to it. Under a precompiled header (`/YX`, `/Yc`, `/Yu`) the precompiled bodies
+keep the offsets of their own stream and are merged with the source's by
+offset, which moves header-inline bodies and header initializers down the
+object or to its end.
 - evidence: `src/initialize.cpp:13-19`
 - status: explained
 - probe: `a03_deferred_emission.cpp` (PASS — an address-taken static defined
