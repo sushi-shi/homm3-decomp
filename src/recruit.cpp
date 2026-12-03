@@ -449,7 +449,7 @@ int recruitUnit::open(int newPriority)
 }
 
 // This body is what types townManager's +0x13c: it calls
-// TResourceDisplay::update through the member.
+// TResourceDisplay::Update through the member.
 VA(0x005502d0, 0x8C)
 DC_ADDRESS(0x119ce4, 0x80)
 MAC_ADDRESS(0x14f300, 0xcc)
@@ -463,7 +463,7 @@ void recruitUnit::close()
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     if (type == RECRUIT_SOURCE_TOWN && updateNeeded && bInTownMainScreen) {
         gpTownManager->resetStrips();
-        gpTownManager->townBank->update(true, false);
+        gpTownManager->townBank->Update(true, false);
     }
     status = 0;
     kbChangeMenu(g_recruitSavedMenu);

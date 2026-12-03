@@ -8484,7 +8484,7 @@ void game::waitForPlayer(char* cText, int iPlayer)
     gpAdvManager->advWindow->updateTownLocators(0, true, false);
     gpAdvManager->advWindow->updateQuestLogButton(true);
     gpAdvManager->advWindow->updateButtons(true, false);
-    gpAdvManager->advWindow->ResourceDisplay->clear();
+    gpAdvManager->advWindow->ResourceDisplay->Clear();
     showHeroesLogo();
     gpWindowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);

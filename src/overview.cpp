@@ -1130,7 +1130,7 @@ void game::overview()
     setWinText(g_overWin, 9);
 
     overviewBank = new TResourceDisplay(g_overWin, 1);
-    overviewBank->update(1, 0);
+    overviewBank->Update(1, 0);
 
     signed char res[NUM_RESOURCES];
     memset(res, 0, sizeof(res));
@@ -1709,7 +1709,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                         memError();
                     gpExec->doDialog(recruit);
                     delete recruit;
-                    overviewBank->update(true, false);
+                    overviewBank->Update(true, false);
                     setupDynamicStuff(1, 1);
                 }
                 break;
@@ -1731,7 +1731,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                         memError();
                     gpExec->doDialog(recruit);
                     delete recruit;
-                    overviewBank->update(true, false);
+                    overviewBank->Update(true, false);
                     setupDynamicStuff(1, 1);
                 }
                 break;

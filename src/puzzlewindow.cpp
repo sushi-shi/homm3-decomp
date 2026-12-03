@@ -262,7 +262,7 @@ int TPuzzleWindow::updatePuzzle(int full)
         }
     }
 
-    puzzleResourceBar->update(true, false);
+    puzzleResourceBar->Update(true, false);
     return piecesNotFound;
 }
 

@@ -59,8 +59,8 @@ public:
 
     TResourceDisplay(heroWindow* parent, bool is_small);
     virtual ~TResourceDisplay();
-    void update(bool drawRequested, bool update);
-    void clear();
+    void Update(bool drawRequested, bool update);
+    void Clear();
 };
 SIZE(TResourceDisplay, 0x78);
 

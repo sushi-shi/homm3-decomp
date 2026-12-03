@@ -119,7 +119,7 @@ TResourceDisplay::~TResourceDisplay()
 VA(0x00558f20, 0xF3)
 DC_ADDRESS(0x120fa0, 0x112)
 MAC_ADDRESS(0x151acc, 0x158)  // anchor-global
-void TResourceDisplay::update(bool drawRequested, bool update)
+void TResourceDisplay::Update(bool drawRequested, bool update)
 {
     int playerPos = giCurWatchPlayer;
     playerData& player = gpGame->player[playerPos];
@@ -145,7 +145,7 @@ void TResourceDisplay::update(bool drawRequested, bool update)
 VA(0x00559020, 0xA4)
 DC_ADDRESS(0x1210b4, 0x138)
 MAC_ADDRESS(0x151c24, 0x110)
-void TResourceDisplay::clear()
+void TResourceDisplay::Clear()
 {
     BackgroundWidget->setPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)

@@ -1697,7 +1697,7 @@ MAC_ADDRESS(0x1e3208, 0x3c)
 void CTownNetMsgHandler::handleGiftMsg(CNetMsg* pNetMsg)
 {
     CAdvMgrNetMsgHandler::handleGiftMsg(pNetMsg);
-    m_resourceDisplay->update(true, true);
+    m_resourceDisplay->Update(true, true);
 }
 
 // The town page's bottom info row: the hall icon, the fort icon and the
@@ -1893,7 +1893,7 @@ void townManager::setupTown(bool fade)
         if (loadedTownType != -1)
             unloadTown();
 
-        townBank->update(true, false);
+        townBank->Update(true, false);
         sprintf(gText, "%sBack.pcx", g_townBackgroundPrefix[currTown->townType]);
         panorama = new bitmapBorder16(0, 0, 800, 374, 147, gText, 0x800);
         numObjects = 0;
@@ -3469,7 +3469,7 @@ void townManager::createPopupBank(heroWindow* parent)
         townPopupBank = NULL;
     }
     townPopupBank = new TResourceDisplay(parent, true);
-    townPopupBank->update(true, false);
+    townPopupBank->Update(true, false);
     // Complete's two callers also install the popup resource bar into the
     // active network handler; the older DC helper has no subscription step.
     if (pNetMsgHandler)
@@ -5016,7 +5016,7 @@ int townManager::main(message& msg)
                     setupWell(castleWin);
                     castleWin->CastleBank =
                         new TResourceDisplay(castleWin, true);
-                    castleWin->CastleBank->update(true, false);
+                    castleWin->CastleBank->Update(true, false);
                     castleWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                           heroWindow::MAX_WIDGET_ID);
                     glTimers[0] = GameTime::get() + 100;
@@ -5050,7 +5050,7 @@ int townManager::main(message& msg)
                         DIALOG_RETURN_CLOSE, 0x4008);
                     if (gpGame->getBoatsBuilt() < 0x40) {
                         doShipyard(currTown->townType);
-                        townBank->update(true, true);
+                        townBank->Update(true, true);
                         if (gpWindowManager->dialogReturn
                             == DIALOG_RETURN_OK) {
                             if (gpGame->createBoat(
@@ -5066,7 +5066,7 @@ int townManager::main(message& msg)
                                 gpGame->player[
                                     gpGame->getLocalPlayerGamePos()]
                                     .resources[0] -= 10;
-                                townBank->update(true, true);
+                                townBank->Update(true, true);
                             }
                         }
                     } else {
@@ -5086,7 +5086,7 @@ int townManager::main(message& msg)
                 else if (g_currentPlayer->isLocalHuman()
                            && currTown->playerOwner == g_netLocalGamePos) {
                     doMarketplace();
-                    townBank->update(true, true);
+                    townBank->Update(true, true);
                     resetStrips();
                 }
                 break;
@@ -5107,7 +5107,7 @@ int townManager::main(message& msg)
                 else {
                     doBlacksmith(currTown->occupyingHero,
                                  currTown->townType);
-                    townBank->update(true, true);
+                    townBank->Update(true, true);
                 }
                 break;
             case EXTRA_0_ID:
@@ -5116,12 +5116,12 @@ int townManager::main(message& msg)
                 } else switch (currTown->townType) {
                 case TOWN_STRONGHOLD:
                     doFreelancersGuild(currTown);
-                    townBank->update(true, true);
+                    townBank->Update(true, true);
                     resetStrips();
                     break;
                 case TOWN_CONFLUX:
                     doUniversity();
-                    townBank->update(true, true);
+                    townBank->Update(true, true);
                     break;
                 default: {
                     showBuildingInfo(code, 0);
@@ -5148,7 +5148,7 @@ int townManager::main(message& msg)
                         break;
                     case TOWN_STRONGHOLD:
                         doBlacksmith(currTown->occupyingHero, 0);
-                        townBank->update(true, true);
+                        townBank->Update(true, true);
                         break;
                     case TOWN_NECROPOLIS:
                         doSkeletonTransformer();
@@ -5198,7 +5198,7 @@ int townManager::main(message& msg)
                     case TOWN_DUNGEON:
                     case TOWN_CONFLUX:
                         doArtifactMerchants();
-                        townBank->update(true, true);
+                        townBank->Update(true, true);
                         resetStrips();
                         break;
                     default:
@@ -5600,7 +5600,7 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
                                  && (!destStrip->m_thisHero
                                      || destStrip->m_group->getNumArmies() > 1),
                              false);
-            townBank->update(true, true);
+            townBank->Update(true, true);
         }
         resetStrips();
         break;
@@ -5793,7 +5793,7 @@ void townManager::redrawTownScreen()
     {
         creature = TCreatureType(srcStrip->m_group->m_armies[srcIndex]);
     }
-    townBank->update(true, false);
+    townBank->Update(true, false);
     garrisonStrip->drawIcons(0, creature);
     heroStrip->drawIcons(0, creature);
     updateTownInfo();
@@ -7637,7 +7637,7 @@ void TCastleWindow::recruit(int i)
             memError();
         gpExec->doDialog(g_recruitUnit);
         delete g_recruitUnit;
-        CastleBank->update(true, true);
+        CastleBank->Update(true, true);
         sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                 gpTownManager->currTown->population[dwelling]);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, i + 0x21,
@@ -7749,7 +7749,7 @@ int TCastleWindow::windowHandler(message& msg)
                     memError();
                 gpExec->doDialog(g_recruitUnit);
                 delete g_recruitUnit;
-                CastleBank->update(true, true);
+                CastleBank->Update(true, true);
                 sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                         gpTownManager->currTown->summoningPopulation);
                 broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
@@ -8264,7 +8264,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
     }
 
     m_resourceDisplay = new TResourceDisplay(this, true);
-    m_resourceDisplay->update(false, false);
+    m_resourceDisplay->Update(false, false);
 }
 
 // 0x4baba0 (claimed in src/game.cpp), which has no header declaration of

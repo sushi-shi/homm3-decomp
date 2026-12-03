@@ -1359,7 +1359,7 @@ void TAdventureMapWindow::clearBottomView()
 // E:\gamedcs\adventuremapwindow.cpp:1253
 // DC public ?UpdateResourceDisplay@TAdventureMapWindow@@QAAX_N0@Z
 // proves native bools despite the lowered T_UCHAR formal records. Both this
-// forwarding interface and TResourceDisplay::update keep that ABI. Complete
+// forwarding interface and TResourceDisplay::Update keep that ABI. Complete
 // has the !draw reset and unconditional two-argument Update only; DC1257's
 // update guard and DC1261's UpdateScreen call are port-specific.
 VA(0x00403f00, 0x1E)
@@ -1369,7 +1369,7 @@ void TAdventureMapWindow::updateResourceDisplay(bool draw, bool update)
 {
     if (!draw)
         update = false;
-    ResourceDisplay->update(draw, update);
+    ResourceDisplay->Update(draw, update);
 }
 
 VA(0x00403f20, 0x3F)
