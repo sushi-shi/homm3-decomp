@@ -48,7 +48,7 @@ public:
     // Dreamcast m_hFile: void* (HANDLE), retail +4. The zero-handle
     // guards in winfile.cpp reuse EAX without an integer alias.
     // Before normalization (Dreamcast): m_hFile.
-    void* m_file;
+    void* m_hFile;
 
     File();
     ~File();
@@ -80,7 +80,7 @@ public:
 
 protected:
     char m_lastError[256];
-    unsigned char m_open;
+    unsigned char open;
 
     void updateError(char* errorText);  // dc 0x1984d8, no retail body
 
@@ -92,8 +92,8 @@ private:
     DC_ADDRESS(0x198864, 0xc)
     void init()
     {
-        m_file = NULL;
-        m_open = FALSE;
+        m_hFile = NULL;
+        open = FALSE;
     }
 };
 SIZE(File, 268);

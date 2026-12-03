@@ -39,26 +39,26 @@ VA(0x005ffb40, 0x15)
 DC_ADDRESS(0x198468, 0x34)
 File::~File()
 {
-    if (m_file)
-        CloseHandle(m_file);
+    if (m_hFile)
+        CloseHandle(m_hFile);
 }
 
 VA(0x005ffb60, 0xB)
 DC_ADDRESS(0x19849c, 0xa)
 bool File::IsOpen()
 {
-    return m_file != NULL;
+    return m_hFile != NULL;
 }
 
 VA(0x005ffb70, 0x20)
 DC_ADDRESS(0x1984a8, 0x26)
 bool File::Close()
 {
-    if (!m_file)
+    if (!m_hFile)
         return false;
 
-    CloseHandle(m_file);
-    m_file = NULL;
+    CloseHandle(m_hFile);
+    m_hFile = NULL;
     return true;
 }
 
@@ -92,17 +92,17 @@ bool File::Open(const char* filename, FileMode mode)
     File::Close();
 
     if (Exists(filename)) {
-        m_file = CreateFileA(filename, mode, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+        m_hFile = CreateFileA(filename, mode, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                               FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
     } else {
         if (mode == modeRead)
             return false;
-        m_file = CreateFileA(filename, mode, FILE_SHARE_READ, NULL, CREATE_NEW,
+        m_hFile = CreateFileA(filename, mode, FILE_SHARE_READ, NULL, CREATE_NEW,
                               FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
     }
 
-    if (m_file == INVALID_HANDLE_VALUE) {
-        m_file = NULL;
+    if (m_hFile == INVALID_HANDLE_VALUE) {
+        m_hFile = NULL;
         return false;
     }
     return true;
@@ -114,10 +114,10 @@ unsigned long File::write(void* data, unsigned long dBytes)
 {
     unsigned long dBytesWritten;
 
-    if (!m_file)
+    if (!m_hFile)
         return 0;
 
-    return WriteFile(m_file, data, dBytes, &dBytesWritten, NULL) ? dBytesWritten : 0;
+    return WriteFile(m_hFile, data, dBytes, &dBytesWritten, NULL) ? dBytesWritten : 0;
 }
 
 VA(0x005ffc80, 0x30)
@@ -126,64 +126,64 @@ unsigned long File::read(void* data, unsigned long dBytes)
 {
     unsigned long dBytesRead;
 
-    if (!m_file)
+    if (!m_hFile)
         return 0;
 
-    return ReadFile(m_file, data, dBytes, &dBytesRead, NULL) ? dBytesRead : 0;
+    return ReadFile(m_hFile, data, dBytes, &dBytesRead, NULL) ? dBytesRead : 0;
 }
 
 VA(0x005ffcb0, 0x16)
 DC_ADDRESS(0x198610, 0x20)
 unsigned long File::seekEnd()
 {
-    if (!m_file)
+    if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_file, 0, NULL, FILE_END);
+    return SetFilePointer(m_hFile, 0, NULL, FILE_END);
 }
 
 VA(0x005ffcd0, 0x16)
 DC_ADDRESS(0x198630, 0x20)
 unsigned long File::seekBegin()
 {
-    if (!m_file)
+    if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_file, 0, NULL, FILE_BEGIN);
+    return SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
 }
 
 VA(0x005ffcf0, 0x21)
 DC_ADDRESS(0x198650, 0x1e)
 unsigned long File::seekCur(int seekAmt)
 {
-    if (!m_file)
+    if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_file, seekAmt, NULL, FILE_CURRENT);
+    return SetFilePointer(m_hFile, seekAmt, NULL, FILE_CURRENT);
 }
 
 VA(0x005ffd20, 0x4E)
 DC_ADDRESS(0x198670, 0x74)
 unsigned long File::seek(unsigned long dBytesToSeek, unsigned long dStart)
 {
-    if (!m_file)
+    if (!m_hFile)
         return 0;
 
     if (dStart == 0)
-        return SetFilePointer(m_file, dBytesToSeek, NULL, FILE_BEGIN);
+        return SetFilePointer(m_hFile, dBytesToSeek, NULL, FILE_BEGIN);
 
-    SetFilePointer(m_file, dStart, NULL, FILE_BEGIN);
-    return SetFilePointer(m_file, dBytesToSeek, NULL, FILE_CURRENT);
+    SetFilePointer(m_hFile, dStart, NULL, FILE_BEGIN);
+    return SetFilePointer(m_hFile, dBytesToSeek, NULL, FILE_CURRENT);
 }
 
 VA(0x005ffd70, 0x16)
 DC_ADDRESS(0x1986e4, 0x20)
 unsigned long File::getPosition()
 {
-    if (!m_file)
+    if (!m_hFile)
         return 0;
 
-    return SetFilePointer(m_file, 0, NULL, FILE_CURRENT);
+    return SetFilePointer(m_hFile, 0, NULL, FILE_CURRENT);
 }
 
 VA(0x005ffd90, 0x32)
@@ -193,7 +193,7 @@ unsigned long File::getLength()
     unsigned long dPosition;
     unsigned long dLength;
 
-    if (!m_file)
+    if (!m_hFile)
         return 0;
 
     dPosition = getPosition();
