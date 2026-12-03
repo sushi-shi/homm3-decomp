@@ -814,7 +814,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
                         msg.codeX = widget::WIDGET_CLEAR_STATUS;
                         msg.codeY = rowWidgetId + item
                             + OVERVIEW_HERO_ARTIFACT_FIRST_ID;
-                        msg.m_extra = widget::WIDGET_DRAWN;
+                        msg.extra = widget::WIDGET_DRAWN;
                         g_overWin->broadcastMessage(msg);
                     }
                 }
@@ -917,7 +917,7 @@ void game::setupNewOverviewType(int whichType, bool update)
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
-    msg.m_extra = widget::WIDGET_DIMMED;
+    msg.extra = widget::WIDGET_DIMMED;
     g_overWin->broadcastMessage(msg);
 
     msg.codeY = 195 + (g_overviewType != 0);
@@ -983,16 +983,16 @@ void TOverviewWindow::updateFlaggableIcon(int i)
 
     if (g_overviewFlaggableTop + i >= m_flaggableItems.size()) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
         broadcastMessage(msg);
         m_flaggableCountWidgets[i]->hide();
     } else {
         msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
         broadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_extra = m_flaggableItems[g_overviewFlaggableTop + i].m_itemType;
+        msg.extra = m_flaggableItems[g_overviewFlaggableTop + i].m_itemType;
         broadcastMessage(msg);
 
         m_flaggableCountWidgets[i]->setText(
@@ -1121,7 +1121,7 @@ void game::overview()
 
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     g_overWin->broadcastMessage(msg);
 
     msg.codeY = 197;
@@ -1224,11 +1224,11 @@ static void updateArtifacts(int slot)
         artifact = currHero->getArtifact(TArtifactSlot(
             (g_overviewHeroArtifactPage[heroNumber] * (kNumArtifactSlots / 2)
                 + i) % kNumArtifactSlots));
-        msg.m_extra = artifact.type;
+        msg.extra = artifact.type;
         g_overWin->broadcastMessage(msg);
         msg.codeX = artifact.type == eArtifactNone
             ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
         g_overWin->broadcastMessage(msg);
     }
     g_overWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -1259,7 +1259,7 @@ static void updateBackpack(int slot)
         msg.codeY = i + slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID;
         artifact = currHero->getBackpack(
             (g_overviewBackpackStart[heroNumber] + i) % lastBackpackIndex);
-        msg.m_extra = artifact.type;
+        msg.extra = artifact.type;
         g_overWin->broadcastMessage(msg);
 
         if (artifact.type == eArtifactNone)

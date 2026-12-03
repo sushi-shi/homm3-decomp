@@ -134,12 +134,12 @@ int widget::main(message& msg)
         case WIDGET_SET_STATUS:
             if (msg.codeY != id)
                 break;
-            if (msg.m_extra == WIDGET_DIMMED_NODRAW) {
+            if (msg.extra == WIDGET_DIMMED_NODRAW) {
                 status |= WIDGET_DIMMED;
                 return 1;
             }
-            status |= msg.m_extra;
-            if (msg.m_extra == WIDGET_DISABLED)
+            status |= msg.extra;
+            if (msg.extra == WIDGET_DISABLED)
                 return 1;
             if (status & WIDGET_DIMMED) {
                 draw();
@@ -154,8 +154,8 @@ int widget::main(message& msg)
         case WIDGET_CLEAR_STATUS: {
             if (msg.codeY != id)
                 break;
-            short flags = msg.m_extra;
-            if (msg.m_extra == WIDGET_DIMMED_NODRAW) {
+            short flags = msg.extra;
+            if (msg.extra == WIDGET_DIMMED_NODRAW) {
                 status &= ~WIDGET_DIMMED;
                 return 1;
             }
@@ -170,17 +170,17 @@ int widget::main(message& msg)
         case WIDGET_SET_X:
             if (msg.codeY != id)
                 break;
-            x = msg.m_extra;
+            x = msg.extra;
             return 1;
         case WIDGET_SET_Y:
             if (msg.codeY != id)
                 break;
-            y = msg.m_extra;
+            y = msg.extra;
             return 1;
         case WIDGET_SET_WIDTH:
             if (msg.codeY != id)
                 break;
-            width = msg.m_extra;
+            width = msg.extra;
             return 1;
         }
         break;
@@ -197,7 +197,7 @@ int widget::sendMessage(widget::ECommands command, int extra)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = command;
     msg.codeY = id;
-    msg.m_extra = extra;
+    msg.extra = extra;
     msg.window = parentWindow;
     return main(msg);
 }

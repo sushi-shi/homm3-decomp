@@ -5037,7 +5037,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     mapChanged = currentMap != map || saveGameMode;
     currentMap = map;
@@ -5049,19 +5049,19 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             switch (gpGame->sMapHeader.Size) {
             case MAP_DIMENSION_SMALL:
-                msg.m_extra = 0;
+                msg.extra = 0;
                 break;
             case MAP_DIMENSION_MEDIUM:
-                msg.m_extra = 1;
+                msg.extra = 1;
                 break;
             case MAP_DIMENSION_LARGE:
-                msg.m_extra = 2;
+                msg.extra = 2;
                 break;
             case MAP_DIMENSION_EXTRA_LARGE:
-                msg.m_extra = 3;
+                msg.extra = 3;
                 break;
             default:
-                msg.m_extra = 4;
+                msg.extra = 4;
                 break;
             }
             broadcastMessage(msg);
@@ -5109,19 +5109,19 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         switch (m_currentHeader->m_header.Size) {
         case MAP_DIMENSION_SMALL:
-            msg.m_extra = 0;
+            msg.extra = 0;
             break;
         case MAP_DIMENSION_MEDIUM:
-            msg.m_extra = 1;
+            msg.extra = 1;
             break;
         case MAP_DIMENSION_LARGE:
-            msg.m_extra = 2;
+            msg.extra = 2;
             break;
         case MAP_DIMENSION_EXTRA_LARGE:
-            msg.m_extra = 3;
+            msg.extra = 3;
             break;
         default:
-            msg.m_extra = 4;
+            msg.extra = 4;
             break;
         }
         broadcastMessage(msg);
@@ -5231,19 +5231,19 @@ void TSingleSelectionWindow::setFilter(int size)
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     switch (filterSize) {
     case MAP_DIMENSION_SMALL:
-        msg.m_extra = 0;
+        msg.extra = 0;
         break;
     case MAP_DIMENSION_MEDIUM:
-        msg.m_extra = 1;
+        msg.extra = 1;
         break;
     case MAP_DIMENSION_LARGE:
-        msg.m_extra = 2;
+        msg.extra = 2;
         break;
     case MAP_DIMENSION_EXTRA_LARGE:
-        msg.m_extra = 3;
+        msg.extra = 3;
         break;
     default:
-        msg.m_extra = 4;
+        msg.extra = 4;
         break;
     }
     broadcastMessage(msg);
@@ -5269,7 +5269,7 @@ void TSingleSelectionWindow::setDifficultyHiLite()
     select.window = NULL;
     select.id = MESSAGE_WIDGET;
     select.codeX = widget::WIDGET_CLEAR_STATUS;
-    select.m_extra = widget::WIDGET_HIGHLIGHTED;
+    select.extra = widget::WIDGET_HIGHLIGHTED;
     for (int i = SSW_DIFFICULTY_FIRST; i <= SSW_DIFFICULTY_LAST; ++i) {
         select.codeY = i;
         getWidget(i)->main(select);

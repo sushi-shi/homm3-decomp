@@ -104,7 +104,7 @@ void strip::drawNumber(int i)
     msg.m_extraText = gText;
     m_win->broadcastMessage(msg);
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_DRAWN;
+    msg.extra = widget::WIDGET_DRAWN;
     m_win->broadcastMessage(msg);
 }
 
@@ -119,7 +119,7 @@ void strip::drawOwner(int frame)
     if (m_pos == 0) {
         if (m_iconFrame == -1) {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_extra = widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_DRAWN;
             msg.codeY = STRIP_TOP_OWNER_FRAME_ID;
             m_win->broadcastMessage(msg);
             msg.codeY = STRIP_TOP_PORTRAIT_ID;
@@ -127,14 +127,14 @@ void strip::drawOwner(int frame)
         } else if (m_icons == STRIP_PORTRAIT_FRAME_SET) {
             msg.codeY = STRIP_TOP_OWNER_FRAME_ID;
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-            msg.m_extra = frame;
+            msg.extra = frame;
             m_win->broadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_STATUS;
-            msg.m_extra = widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_DRAWN;
             m_win->broadcastMessage(msg);
             msg.codeY = STRIP_TOP_PORTRAIT_ID;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_extra = widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_DRAWN;
             m_win->broadcastMessage(msg);
         } else {
             msg.codeY = STRIP_TOP_PORTRAIT_ID;
@@ -142,23 +142,23 @@ void strip::drawOwner(int frame)
             msg.m_extraText = akHeroTraits[frame].m_large_portrait_name;
             m_win->broadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_STATUS;
-            msg.m_extra = widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_DRAWN;
             m_win->broadcastMessage(msg);
             msg.codeY = STRIP_TOP_OWNER_FRAME_ID;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_extra = widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_DRAWN;
             m_win->broadcastMessage(msg);
         }
         msg.codeY = STRIP_TOP_OWNER_SELECTOR_ID;
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
         m_win->broadcastMessage(msg);
         return;
     }
     msg.codeY = STRIP_BOTTOM_PORTRAIT_ID;
     if (m_iconFrame == -1) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
         m_win->broadcastMessage(msg);
     } else {
         // SET_IMAGE is written before the portrait loads, with both
@@ -167,12 +167,12 @@ void strip::drawOwner(int frame)
         msg.m_extraText = akHeroTraits[frame].m_large_portrait_name;
         m_win->broadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
         m_win->broadcastMessage(msg);
     }
     msg.codeY = STRIP_BOTTOM_OWNER_SELECTOR_ID;
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
-    msg.m_extra = widget::WIDGET_DRAWN;
+    msg.extra = widget::WIDGET_DRAWN;
     m_win->broadcastMessage(msg);
 }
 
@@ -189,7 +189,7 @@ void strip::drawMonster(int i, int frame)
         msg.codeY = i + STRIP_BOTTOM_ICON_ID;
     if (frame == 0) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
         m_win->broadcastMessage(msg);
         if (m_pos == 0)
             msg.codeY = i + STRIP_TOP_NUMBER_ID;
@@ -198,10 +198,10 @@ void strip::drawMonster(int i, int frame)
         m_win->broadcastMessage(msg);
     } else {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_extra = frame;
+        msg.extra = frame;
         m_win->broadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
         m_win->broadcastMessage(msg);
     }
     if (m_pos == 0)
@@ -209,7 +209,7 @@ void strip::drawMonster(int i, int frame)
     else
         msg.codeY = i + STRIP_BOTTOM_SELECTOR_ID;
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
-    msg.m_extra = widget::WIDGET_DRAWN;
+    msg.extra = widget::WIDGET_DRAWN;
     m_win->broadcastMessage(msg);
 }
 
@@ -235,6 +235,6 @@ void strip::drawSelector(int i)
             msg.codeY = i + (STRIP_BOTTOM_SELECTOR_ID - 1);
     }
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_DRAWN;
+    msg.extra = widget::WIDGET_DRAWN;
     m_win->broadcastMessage(msg);
 }

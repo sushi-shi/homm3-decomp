@@ -635,14 +635,14 @@ void TSystemOptionsWindow::updateSystemOptions(bool firstUpdate)
     if (firstUpdate && gbRemoteOn) {
         getWidget(TMainMenu::RESTART_ID)->enable(0);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_ACTIVE;
+        msg.extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
         msg.codeY = TMainMenu::LOAD_GAME_ID;
         msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+        msg.extra = widget::WIDGET_DIMMED_NODRAW;
         broadcastMessage(msg);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_ACTIVE;
+        msg.extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
     }
     if (!firstUpdate)

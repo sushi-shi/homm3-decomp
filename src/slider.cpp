@@ -326,14 +326,14 @@ int slider::main(message& msg)
         switch (msg.codeX) {
         case WIDGET_SET_SLIDER_STATE:
             if (msg.codeY == id) {
-                setState(msg.m_extra);
+                setState(msg.extra);
                 handled = true;
                 break;
             }
             break;
         case WIDGET_SET_SLIDER_RESOLUTION:
             if (msg.codeY == id) {
-                setResolution(msg.m_extra);
+                setResolution(msg.extra);
                 return 1;
             }
             break;

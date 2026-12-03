@@ -208,7 +208,7 @@ void doQuestLog(int player)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
     msg.codeY = TQuestLogWindow::QUEST_LOG_SLIDER_ID;
-    msg.m_extra = g_questLogWindow->m_seerHutLogList.size()
+    msg.extra = g_questLogWindow->m_seerHutLogList.size()
         - (TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS - 1);
     g_questLogWindow->broadcastMessage(msg);
 

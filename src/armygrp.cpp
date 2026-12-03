@@ -199,7 +199,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     g_splitWindow->broadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
@@ -207,10 +207,10 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     if ((inSrcRestricted && getNumArmies() == 1)
         || (inDestRestricted && ag->getNumArmies() == 1)) {
         g_splitWindow->m_sourceMustKeep = 1;
-        msg.m_extra = g_splitWindow->m_totalTroops;
+        msg.extra = g_splitWindow->m_totalTroops;
     } else {
         g_splitWindow->m_sourceMustKeep = 0;
-        msg.m_extra = g_splitWindow->m_totalTroops + 1;
+        msg.extra = g_splitWindow->m_totalTroops + 1;
     }
     g_splitWindow->broadcastMessage(msg);
 
@@ -220,7 +220,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
         g_splitWindow->m_minimumTransfer = 0;
 
     msg.codeX = widget::WIDGET_SET_SLIDER_STATE;
-    msg.m_extra = g_splitWindow->m_destinationTroops
+    msg.extra = g_splitWindow->m_destinationTroops
         - g_splitWindow->m_minimumTransfer;
     g_splitWindow->broadcastMessage(msg);
 

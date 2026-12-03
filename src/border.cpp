@@ -207,13 +207,13 @@ int coloredBorderFrame::main(message& msg)
         switch (msg.codeX) {
         case WIDGET_SET_COLOR:
             if (msg.codeY == id) {
-                color = msg.m_extra & 0xFFFF;
+                color = msg.extra & 0xFFFF;
                 return 1;
             }
             break;
         case WIDGET_SET_COLORIZE:
             if (msg.codeY == id) {
-                colorize = msg.m_extra != 0;
+                colorize = msg.extra != 0;
                 return 1;
             }
             break;
@@ -345,7 +345,7 @@ int bitmapBorder::main(message& msg)
             setImage(msg.m_extraText);
             return 1;
         case WIDGET_SET_PLAYER_PALETTE_COLORS:
-            setPlayerPaletteColors(msg.m_extra);
+            setPlayerPaletteColors(msg.extra);
             return 1;
         }
     }

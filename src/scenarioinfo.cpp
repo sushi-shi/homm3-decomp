@@ -578,7 +578,7 @@ void CScenarioInfoDlg::setDifficultyHiLite()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.codeY = gpGame->sSetup.difficulty + 107;
-    msg.m_extra = widget::WIDGET_HIGHLIGHTED;
+    msg.extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg);
 }
 

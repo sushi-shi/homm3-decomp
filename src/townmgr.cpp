@@ -1374,7 +1374,7 @@ void TTownScreenWindow::updateTownLocator(int i)
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
@@ -1382,21 +1382,21 @@ void TTownScreenWindow::updateTownLocator(int i)
     msg.codeY = i + 0x9b;
     if (i >= player->numTowns) {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_extra = 0;
+        msg.extra = 0;
         broadcastMessage(msg);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_ACTIVE;
+        msg.extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
         return;
     }
 
     int townId = player->towns[i + topTown];
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_ACTIVE;
+    msg.extra = widget::WIDGET_ACTIVE;
     broadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.m_extra = gpGame->getTown(townId)->getPortraitFrame(true);
+    msg.extra = gpGame->getTown(townId)->getPortraitFrame(true);
     broadcastMessage(msg);
 
     if (i + topTown != g_currentTownIndex)
@@ -1404,11 +1404,11 @@ void TTownScreenWindow::updateTownLocator(int i)
 
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.codeY = 0xa3;
-    msg.m_extra = widget::WIDGET_DRAWN;
+    msg.extra = widget::WIDGET_DRAWN;
     broadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_Y;
-    msg.m_extra = (i << 5) + 0x1ae;
+    msg.extra = (i << 5) + 0x1ae;
     broadcastMessage(msg);
 }
 
@@ -1718,7 +1718,7 @@ void townManager::updateTownInfo()
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
@@ -1729,7 +1729,7 @@ void townManager::updateTownInfo()
         frame = 2;
     else if (currTown->isCapitol())
         frame = 3;
-    msg.m_extra = frame;
+    msg.extra = frame;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 0x9e;
     townWindow->broadcastMessage(msg);
@@ -1741,7 +1741,7 @@ void townManager::updateTownInfo()
         frame = 1;
     else if (currTown->hasBuilding(CASTLE_CASTLE_ID, false))
         frame = 2;
-    msg.m_extra = frame;
+    msg.extra = frame;
     msg.codeY = 0x9f;
     townWindow->broadcastMessage(msg);
 
@@ -1852,7 +1852,7 @@ void townManager::setupTown(bool fade)
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
@@ -1872,18 +1872,18 @@ void townManager::setupTown(bool fade)
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 150;
-    msg.m_extra = currTown->getPortraitFrame(false);
+    msg.extra = currTown->getPortraitFrame(false);
     townWindow->broadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+    msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = 154;
     townWindow->broadcastMessage(msg);
 
     gpGame->getLocalPlayer();
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 148;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     townWindow->broadcastMessage(msg);
 
     if (!fade)
@@ -2788,7 +2788,7 @@ void TThievesGuildWindow::setRolloverText(int codeY)
     message textMessage;
     textMessage.m_extraText = gText;
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x29,
-                     textMessage.m_extra);
+                     textMessage.extra);
     drawWindow(false, 0x28, 0x29);
     gpWindowManager->updateScreen(x + 8, y + 0x22c, 0x2e0, 0x12);
 }
@@ -3364,7 +3364,7 @@ void TMageGuildWindow::setRolloverText(int codeY)
     message textMessage;
     textMessage.m_extraText = gText;
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 3,
-                     textMessage.m_extra);
+                     textMessage.extra);
     drawWindow(false, 2, 3);
     gpWindowManager->updateScreen(8, 0x22c, 0x2e0, 0x12);
 }
@@ -3720,17 +3720,17 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = BACKGROUND_ID;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     broadcastMessage(msg);
 
     gpTownManager->divideStatus = 0;
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+    msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = DIVIDE_BUTTON_ID;
     broadcastMessage(msg);
 
@@ -4165,12 +4165,12 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     broadcastMessage(msg);
 
     hero* visitor = gpGame->getHero(gpTownManager->currTown->occupyingHero);
@@ -4178,10 +4178,10 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
         || visitor->hasArtifact(g_blacksmithArtifacts[m_townType].type)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = DIALOG_RETURN_OK;
-        msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+        msg.extra = widget::WIDGET_DIMMED_NODRAW;
         broadcastMessage(msg);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_ACTIVE;
+        msg.extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
     }
 
@@ -4238,7 +4238,7 @@ void TBlacksmithWindow::setRolloverText(int id)
     message textMessage;
     textMessage.m_extraText = gText;
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
-                     textMessage.m_extra);
+                     textMessage.extra);
     drawWindow(false, 7, 8);
     gpWindowManager->updateScreen(x + 8, y + 0x16b, 0x138, 0x11);
 }
@@ -4414,10 +4414,10 @@ TShipWindow::TShipWindow(int townType)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = DIALOG_RETURN_OK;
-        msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+        msg.extra = widget::WIDGET_DIMMED_NODRAW;
         broadcastMessage(msg);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_ACTIVE;
+        msg.extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
     }
 }
@@ -4469,7 +4469,7 @@ void TShipWindow::setRolloverText(int codeY)
     message textMessage;
     textMessage.m_extraText = gText;
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 8,
-                     textMessage.m_extra);
+                     textMessage.extra);
     drawWindow(false, 7, 8);
     gpWindowManager->updateScreen(x + 8, y + 0x16b, 0x138, 0x11);
 }
@@ -5778,7 +5778,7 @@ void townManager::redrawTownScreen()
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -6108,7 +6108,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 1;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     window->broadcastMessage(msg);
 
     CSprite* resourceIcon = ResourceManager::GetSprite("Resource.def");
@@ -6138,7 +6138,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
     objToBuild = -1;
     if (quickView) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         msg.codeY = DIALOG_RETURN_OK;
         window->broadcastMessage(msg);
         msg.codeY = 8;
@@ -6154,7 +6154,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
         if (infoOnly) {
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = DIALOG_RETURN_OK;
-            msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+            msg.extra = widget::WIDGET_DIMMED_NODRAW;
             window->broadcastMessage(msg);
         }
         window->doModal(false);
@@ -6421,7 +6421,7 @@ void townManager::setupMage(heroWindow* mageWin)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     mageWin->broadcastMessage(msg);
 
     for (int level = 0; level < 5; level++) {
@@ -6443,19 +6443,19 @@ void townManager::setupMage(heroWindow* mageWin)
                             ? widget::WIDGET_CLEAR_STATUS
                             : widget::WIDGET_SET_STATUS;
             msg.codeY = 10 + level * 6 + slot;
-            msg.m_extra = widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_DRAWN;
             mageWin->broadcastMessage(msg);
 
             if (state == MAGE_SLOT_EMPTY) {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = 10 + level * 6 + slot;
-                msg.m_extra = state;
+                msg.extra = state;
                 mageWin->broadcastMessage(msg);
             }
 
             if (state) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_extra = widget::WIDGET_DRAWN;
+                msg.extra = widget::WIDGET_DRAWN;
                 msg.codeY = 40 + level * 6 + slot;
                 mageWin->broadcastMessage(msg);
             } else {
@@ -6463,9 +6463,9 @@ void townManager::setupMage(heroWindow* mageWin)
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 if (currTown->townType == TOWN_CONFLUX
                     && (currTown->hasBuilding(HOLY_GRAIL_ID, true)))
-                    msg.m_extra = 70;
+                    msg.extra = 70;
                 else
-                    msg.m_extra = currTown->townSpells[level][slot];
+                    msg.extra = currTown->townSpells[level][slot];
                 mageWin->broadcastMessage(msg);
             }
         }
@@ -6681,7 +6681,7 @@ int TTavernWindow::windowHandler(message& msg)
                 if (recruitId != -1) {
                     msg.codeX = widget::WIDGET_SET_STATUS;
                     msg.codeY = m_selectedRecruit + 8;
-                    msg.m_extra = widget::WIDGET_DRAWN;
+                    msg.extra = widget::WIDGET_DRAWN;
                     broadcastMessage(msg);
 
                     msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -6791,12 +6791,12 @@ static unsigned char doTavern()
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     g_tavernWindow->broadcastMessage(msg);
 
     msg.m_extraText = gText;
@@ -6862,7 +6862,7 @@ static unsigned char doTavern()
             && gpTownManager->currTown->occupyingHero != -1)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = TTavernWindow::HIRE_BUTTON_ID;
-        msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+        msg.extra = widget::WIDGET_DIMMED_NODRAW;
         g_tavernWindow->broadcastMessage(msg);
     }
 
@@ -7849,7 +7849,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     wellWin->broadcastMessage(msg);
 
     int i;
@@ -7860,7 +7860,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
             currentDwellingIDOff[i] = i;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = i + 1;
-        msg.m_extra = DWELLING_0_ID + currentDwellingIDOff[i];
+        msg.extra = DWELLING_0_ID + currentDwellingIDOff[i];
         wellWin->broadcastMessage(msg);
     }
 
@@ -7908,11 +7908,11 @@ void townManager::setupWell(TCastleWindow* wellWin)
         sprintf(gText, "%d", monInfo.attackSkill);
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x29, textMessage.m_extra);
+                                  i + 0x29, textMessage.extra);
         sprintf(gText, "%d", monInfo.defenseSkill);
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x31, textMessage.m_extra);
+                                  i + 0x31, textMessage.extra);
         sprintf(gText, "%d", monInfo.damageLowBound);
         if (monInfo.damageLowBound != monInfo.damageHighBound) {
             char damageText[40];
@@ -7921,21 +7921,21 @@ void townManager::setupWell(TCastleWindow* wellWin)
         }
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x69, textMessage.m_extra);
+                                  i + 0x69, textMessage.extra);
         sprintf(gText, "%d", monInfo.hitPoints);
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x71, textMessage.m_extra);
+                                  i + 0x71, textMessage.extra);
         sprintf(gText, "%d", monInfo.speed);
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                  i + 0x79, textMessage.m_extra);
+                                  i + 0x79, textMessage.extra);
         if (currTown->hasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
             int growth = currTown->getGrowthRate(currentDwellingIDOff[i]);
             sprintf(gText, "%d", growth);
             textMessage.m_extraText = gText;
             wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
-                                      i + 0x81, textMessage.m_extra);
+                                      i + 0x81, textMessage.extra);
         }
     }
 
@@ -7945,11 +7945,11 @@ void townManager::setupWell(TCastleWindow* wellWin)
         sprintf(gText, "%d", monInfo.attackSkill);
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x30,
-                                  textMessage.m_extra);
+                                  textMessage.extra);
         sprintf(gText, "%d", monInfo.defenseSkill);
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x38,
-                                  textMessage.m_extra);
+                                  textMessage.extra);
         sprintf(gText, "%d", monInfo.damageLowBound);
         if (monInfo.damageLowBound != monInfo.damageHighBound) {
             char damageText[40];
@@ -7958,15 +7958,15 @@ void townManager::setupWell(TCastleWindow* wellWin)
         }
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x70,
-                                  textMessage.m_extra);
+                                  textMessage.extra);
         sprintf(gText, "%d", monInfo.hitPoints);
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x78,
-                                  textMessage.m_extra);
+                                  textMessage.extra);
         sprintf(gText, "%d", monInfo.speed);
         textMessage.m_extraText = gText;
         wellWin->broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, 0x80,
-                                  textMessage.m_extra);
+                                  textMessage.extra);
     }
 }
 
@@ -8136,7 +8136,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
         strcpy(gText, g_playerFlagSprites[playerIndex]);
         msg.m_extraText = gText;
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_IMAGE,
-                         column + 0x384, msg.m_extra);
+                         column + 0x384, msg.extra);
 
         if (iThievesGuilds < 1)
             goto nextPlayer;

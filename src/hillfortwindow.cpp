@@ -250,7 +250,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
 
     hero* currHero = gpGame->getCurrHero();
@@ -319,7 +319,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
             msg.codeY = portraitId;
-            msg.m_extra = s.m_type + 2;
+            msg.extra = s.m_type + 2;
             broadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
@@ -338,12 +338,12 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
             if (s.m_resourceIndex == -1) {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = resIconId;
-                msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+                msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = resIconId;
-                msg.m_extra = s.m_resourceIndex;
+                msg.extra = s.m_resourceIndex;
                 broadcastMessage(msg);
 
                 msg.id = MESSAGE_WIDGET;
@@ -371,31 +371,31 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = portraitId;
-            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = numId;
-            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = goldIconId;
-            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = resIconId;
-            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
 
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = buttonId;
-            msg.m_extra = drawDimmedButtons ? widget::WIDGET_DIMMED
+            msg.extra = drawDimmedButtons ? widget::WIDGET_DIMMED
                                           : widget::WIDGET_DIMMED_NODRAW;
             broadcastMessage(msg);
         }
@@ -422,7 +422,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = totalID - (TOTAL_RES_COST_1_ID - TOTAL_RES_ICON_1_ID);
-            msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
             broadcastMessage(msg);
         }
     }
@@ -683,7 +683,7 @@ static void updateHillFort(unsigned char firstUpdate)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
         msg.codeY = THillFortWindow::BACKGROUND_ID;
-        msg.m_extra = gpGame->getLocalPlayerGamePos();
+        msg.extra = gpGame->getLocalPlayerGamePos();
         g_hillFortWindow->broadcastMessage(msg);
     } else {
         g_hillFortWindow->recalculate(1);

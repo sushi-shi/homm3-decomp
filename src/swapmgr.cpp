@@ -794,7 +794,7 @@ void swapManager::reset()
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+    msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = kSwapSplitLeft;
     m_parent->broadcastMessage(msg);
 
@@ -803,19 +803,19 @@ void swapManager::reset()
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = kSwapRolloverMoraleLeft;
-    msg.m_extra = limit(-3, m_heroes[0]->getMorale(NULL, false, true), 3) + 3;
+    msg.extra = limit(-3, m_heroes[0]->getMorale(NULL, false, true), 3) + 3;
     m_parent->broadcastMessage(msg);
 
     msg.codeY = kSwapRolloverMoraleRight;
-    msg.m_extra = limit(-3, m_heroes[1]->getMorale(NULL, false, true), 3) + 3;
+    msg.extra = limit(-3, m_heroes[1]->getMorale(NULL, false, true), 3) + 3;
     m_parent->broadcastMessage(msg);
 
     msg.codeY = kSwapRolloverLuckLeft;
-    msg.m_extra = limit(-3, m_heroes[0]->getLuck(NULL, false, true), 3) + 3;
+    msg.extra = limit(-3, m_heroes[0]->getLuck(NULL, false, true), 3) + 3;
     m_parent->broadcastMessage(msg);
 
     msg.codeY = kSwapRolloverLuckRight;
-    msg.m_extra = limit(-3, m_heroes[1]->getLuck(NULL, false, true), 3) + 3;
+    msg.extra = limit(-3, m_heroes[1]->getLuck(NULL, false, true), 3) + 3;
     m_parent->broadcastMessage(msg);
 }
 
@@ -856,11 +856,11 @@ int swapManager::open(int newPriority)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     m_parent->broadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+    msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = kSwapSplitLeft;
     m_parent->broadcastMessage(msg);
     msg.codeY = kSwapSplitRight;
@@ -895,7 +895,7 @@ int swapManager::open(int newPriority)
 
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = kSwapRolloverSpecialtyLeft + hero;
-        msg.m_extra = m_heroes[hero]->id;
+        msg.extra = m_heroes[hero]->id;
         m_parent->broadcastMessage(msg);
 
         for (int skillIndex = 0; skillIndex < kNumSecSkillsPerHero; ++skillIndex) {
@@ -903,14 +903,14 @@ int swapManager::open(int newPriority)
                 int skill = m_heroes[hero]->getNthSS(skillIndex);
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
-                msg.m_extra = m_heroes[hero]->getSecondarySkill(
+                msg.extra = m_heroes[hero]->getSecondarySkill(
                                   TSecondarySkill(skill))
                     + 3 * skill + 2;
                 m_parent->broadcastMessage(msg);
             } else {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
                 msg.codeY = kSwapRolloverLeftSkill0 + hero * 8 + skillIndex;
-                msg.m_extra = widget::WIDGET_DRAWN;
+                msg.extra = widget::WIDGET_DRAWN;
                 m_parent->broadcastMessage(msg);
             }
         }
@@ -1092,15 +1092,15 @@ inline void swapManager::updateArtifactWidget(long id, TArtifact artifact)
     if (artifact == eArtifactNone)
     {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
     }
     else
     {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_extra = artifact;
+        msg.extra = artifact;
         m_parent->broadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
     }
     m_parent->broadcastMessage(msg);
 }
@@ -1194,15 +1194,15 @@ void swapManager::updateBackpackItem(int hero, int i)
     if (artifact.type == eArtifactNone)
     {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
     }
     else
     {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-        msg.m_extra = artifact.type;
+        msg.extra = artifact.type;
         m_parent->broadcastMessage(msg);
         msg.codeX = widget::WIDGET_SET_STATUS;
-        msg.m_extra = widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_DRAWN;
     }
     m_parent->broadcastMessage(msg);
 }
@@ -1220,7 +1220,7 @@ void swapManager::updateBackpack(int hero)
 
     msg.codeX = (m_heroes[hero]->getLastBackpackIndex() + 1 > 5)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_DIMMED_NODRAW;
+    msg.extra = widget::WIDGET_DIMMED_NODRAW;
     msg.codeY = kSwapLeftBackpackLeft + hero;
     m_parent->broadcastMessage(msg);
 
@@ -1229,7 +1229,7 @@ void swapManager::updateBackpack(int hero)
 
     msg.codeX = (m_heroes[hero]->getLastBackpackIndex() + 1 <= 5)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_ACTIVE;
+    msg.extra = widget::WIDGET_ACTIVE;
     msg.codeY = kSwapLeftBackpackLeft + hero;
     m_parent->broadcastMessage(msg);
 
@@ -2292,15 +2292,15 @@ void swapManager::update()
             if (m_heroes[side]->heroArmy.m_armies[i] == eCreatureNone)
             {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_extra = widget::WIDGET_DRAWN;
+                msg.extra = widget::WIDGET_DRAWN;
             }
             else
             {
                 msg.codeX = widget::WIDGET_SET_STATUS;
-                msg.m_extra = widget::WIDGET_DRAWN;
+                msg.extra = widget::WIDGET_DRAWN;
                 m_parent->broadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-                msg.m_extra = m_heroes[side]->heroArmy.m_armies[i] + 2;
+                msg.extra = m_heroes[side]->heroArmy.m_armies[i] + 2;
             }
             m_parent->broadcastMessage(msg);
         }
@@ -2311,12 +2311,12 @@ void swapManager::update()
             if (m_heroes[side]->heroArmy.m_armies[i] == eCreatureNone)
             {
                 msg.codeX = widget::WIDGET_CLEAR_STATUS;
-                msg.m_extra = widget::WIDGET_DRAWN;
+                msg.extra = widget::WIDGET_DRAWN;
             }
             else
             {
                 msg.codeX = widget::WIDGET_SET_STATUS;
-                msg.m_extra = widget::WIDGET_DRAWN;
+                msg.extra = widget::WIDGET_DRAWN;
                 m_parent->broadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 sprintf(gText,

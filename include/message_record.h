@@ -21,7 +21,7 @@ public:
     int mouseX;
     int mouseY;
     union {
-        int m_extra;
+        int extra;
         const char* m_extraText;
     };
     heroWindow* window;
@@ -47,7 +47,7 @@ public:
         qualifier = 0;
         mouseX = 0;
         mouseY = 0;
-        m_extra = 0;
+        extra = 0;
         window = NULL;
     }
 };

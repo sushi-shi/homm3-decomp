@@ -164,7 +164,7 @@ int button::main(message& msg)
             setText(msg.m_extraText);
             return 1;
         case widget::WIDGET_SET_PLAYER_PALETTE_COLORS:
-            setPlayerPaletteColors(msg.m_extra);
+            setPlayerPaletteColors(msg.extra);
             return 1;
         }
         break;

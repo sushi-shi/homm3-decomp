@@ -268,7 +268,7 @@ int heroWindow::broadcastMessage(int id, int codeX, int codeY, int extra)
     msg.id = id;
     msg.codeX = codeX;
     msg.codeY = codeY;
-    msg.m_extra = extra;
+    msg.extra = extra;
     return broadcastMessage(msg);
 }
 
@@ -767,7 +767,7 @@ void setWinText(heroWindow* win, int winId)
     msg.qualifier = 0;
     msg.mouseX = 0;
     msg.mouseY = 0;
-    msg.m_extra = 0;
+    msg.extra = 0;
     msg.window = NULL;
     for (unsigned i = 0; i < sizeof(g_winSetup) / sizeof(g_winSetup[0]); ++i) {
         if (g_winSetup[i].m_windowId == winId) {

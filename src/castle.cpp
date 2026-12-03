@@ -105,7 +105,7 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     g_castleWindow->broadcastMessage(msg);
 
     for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
@@ -255,7 +255,7 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_ICON_FIRST_ID + i;
-        msg.m_extra = g_castleBuildOrder[i];
+        msg.extra = g_castleBuildOrder[i];
         g_castleWindow->broadcastMessage(msg);
     }
 
@@ -279,28 +279,28 @@ void townManager::setupCastle(heroWindow* inCasWin, int isReset)
         if (state != -1) {
             msg.codeX = widget::WIDGET_SET_STATUS;
             msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
-            msg.m_extra = widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_DRAWN;
             g_castleWindow->broadcastMessage(msg);
             msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-            msg.m_extra = state;
+            msg.extra = state;
             g_castleWindow->broadcastMessage(msg);
         } else {
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
             msg.codeY = CASTLE_BUILD_BUTTON_FIRST_ID + i;
-            msg.m_extra = widget::WIDGET_DRAWN;
+            msg.extra = widget::WIDGET_DRAWN;
             // Mac retains this clear-status call at 0:0x6d498.
             g_castleWindow->broadcastMessage(msg);
         }
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = CASTLE_BUILD_FRAME_FIRST_ID + i;
         if (!state)
-            msg.m_extra = 0;
+            msg.extra = 0;
         else if (state == -1)
-            msg.m_extra = 1;
+            msg.extra = 1;
         else if (currTown->canEverBuild(g_castleBuildOrder[i]))
-            msg.m_extra = 2;
+            msg.extra = 2;
         else
-            msg.m_extra = 3;
+            msg.extra = 3;
         g_castleWindow->broadcastMessage(msg);
     }
 }

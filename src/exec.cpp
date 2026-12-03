@@ -260,7 +260,7 @@ void executive::mainLoop()
                                     done = 1;
                                     break;
                                 case EXECUTIVE_COMMAND_RETURN_RESULT:
-                                    dialogReturn = msg.m_extra;
+                                    dialogReturn = msg.extra;
                                     done = 1;
                                     break;
                                 case EXECUTIVE_COMMAND_REMOVE_MANAGER:

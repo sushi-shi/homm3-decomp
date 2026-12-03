@@ -105,19 +105,19 @@ int iconWidget::main(message& msg)
                 setSprite(msg.m_extraText);
                 return 1;
             case WIDGET_SET_ICON_FRAME:
-                setIconFrame(msg.m_extra & 0xFFFF);
+                setIconFrame(msg.extra & 0xFFFF);
                 return 1;
             case WIDGET_SET_ICON_SEQUENCE:
-                setIconSequence(msg.m_extra & 0xFFFF);
+                setIconSequence(msg.extra & 0xFFFF);
                 return 1;
             case WIDGET_SET_ICON_COLOR:
-                BackColor = static_cast<unsigned short>(msg.m_extra);
+                BackColor = static_cast<unsigned short>(msg.extra);
                 return 1;
             case WIDGET_SET_PALETTE:
                 setPalette(msg.m_extraText);
                 return 1;
             case WIDGET_SET_PLAYER_PALETTE_COLORS:
-                setPlayerPaletteColors(msg.m_extra);
+                setPlayerPaletteColors(msg.extra);
                 return 1;
             }
         }

@@ -92,19 +92,19 @@ void TCampaignBrief::select(int which)
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         switch (m_scenarios[which].Size) {
         case MAP_DIMENSION_SMALL:
-            msg.m_extra = 0;
+            msg.extra = 0;
             break;
         case MAP_DIMENSION_MEDIUM:
-            msg.m_extra = 1;
+            msg.extra = 1;
             break;
         case MAP_DIMENSION_LARGE:
-            msg.m_extra = 2;
+            msg.extra = 2;
             break;
         case MAP_DIMENSION_EXTRA_LARGE:
-            msg.m_extra = 3;
+            msg.extra = 3;
             break;
         default:
-            msg.m_extra = 4;
+            msg.extra = 4;
             break;
         }
         broadcastMessage(msg);

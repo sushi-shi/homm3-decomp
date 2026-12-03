@@ -345,7 +345,7 @@ int recruitUnit::open(int newPriority)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     g_recruitWindow->broadcastMessage(msg);
 
     const char* creatureName = getArmyName(monsterType, 2);
@@ -375,37 +375,37 @@ int recruitUnit::open(int newPriority)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = RECRUIT_COST_RESOURCE_ICON_ID;
-        msg.m_extra = altResource;
+        msg.extra = altResource;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = RECRUIT_TOTAL_RESOURCE_ICON_ID;
-        msg.m_extra = altResource;
+        msg.extra = altResource;
         g_recruitWindow->broadcastMessage(msg);
     } else {
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.codeY = RECRUIT_COST_RESOURCE_ICON_ID;
-        msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.codeY = RECRUIT_TOTAL_RESOURCE_ICON_ID;
-        msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;
-        msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         g_recruitWindow->broadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.codeY = RECRUIT_TOTAL_RESOURCE_ID;
-        msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         g_recruitWindow->broadcastMessage(msg);
     }
 
@@ -643,31 +643,31 @@ void recruitUnit::update(bool newMonster, long slot)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = RECRUIT_CREATURE_0_ID;
-    msg.m_extra = g_systemPalette->Palette[31];
+    msg.extra = g_systemPalette->Palette[31];
     g_recruitWindow->broadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = RECRUIT_CREATURE_1_ID;
-    msg.m_extra = g_systemPalette->Palette[31];
+    msg.extra = g_systemPalette->Palette[31];
     g_recruitWindow->broadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = RECRUIT_CREATURE_2_ID;
-    msg.m_extra = g_systemPalette->Palette[31];
+    msg.extra = g_systemPalette->Palette[31];
     g_recruitWindow->broadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = RECRUIT_CREATURE_3_ID;
-    msg.m_extra = g_systemPalette->Palette[31];
+    msg.extra = g_systemPalette->Palette[31];
     g_recruitWindow->broadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_COLOR;
     msg.codeY = selectedPosition + RECRUIT_CREATURE_0_ID;
-    msg.m_extra = g_systemPalette->Palette[36];
+    msg.extra = g_systemPalette->Palette[36];
     g_recruitWindow->broadcastMessage(msg);
 }
 
@@ -1199,7 +1199,7 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     recruitWindow->broadcastMessage(msg);
 
     recruitWindow->addWidget(new textWidget(0, 20, 161, 20,
@@ -1274,19 +1274,19 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
         msg.codeY = RECRUIT_COST_RESOURCE_ICON_ID;
-        msg.m_extra = altResource;
+        msg.extra = altResource;
         recruitWindow->broadcastMessage(msg);
     } else {
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.codeY = RECRUIT_COST_RESOURCE_ICON_ID;
-        msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         recruitWindow->broadcastMessage(msg);
 
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.codeY = RECRUIT_COST_RESOURCE_ID;
-        msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+        msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         recruitWindow->broadcastMessage(msg);
     }
 

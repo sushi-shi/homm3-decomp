@@ -1376,7 +1376,7 @@ TViewWorldWindow::TViewWorldWindow()
     msg.id = MESSAGE_WIDGET;
     msg.codeY = MAGNIFY_MID_ID;
     msg.codeX = widget::WIDGET_SET_STATUS;
-    msg.m_extra = widget::WIDGET_HIGHLIGHTED;
+    msg.extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg);
 
     m_undergroundButton->sendMessage(
@@ -1662,13 +1662,13 @@ void TViewWorldWindow::updateViewWorld(message& msg)
         msg2.id = MESSAGE_WIDGET;
         msg2.codeY = i + MAGNIFY_FAR_ID;
         msg2.codeX = widget::WIDGET_CLEAR_STATUS;
-        msg2.m_extra = widget::WIDGET_HIGHLIGHTED;
+        msg2.extra = widget::WIDGET_HIGHLIGHTED;
         broadcastMessage(msg2);
     }
     msg2.id = MESSAGE_WIDGET;
     msg2.codeY = msg.codeY;
     msg2.codeX = widget::WIDGET_SET_STATUS;
-    msg2.m_extra = widget::WIDGET_HIGHLIGHTED;
+    msg2.extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg2);
 
     type_point center(origin.x + g_viewHalfWidth,

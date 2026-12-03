@@ -111,13 +111,13 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.m_extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->getLocalPlayerGamePos();
     broadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.codeY = SELECTOR_ID;
-    msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+    msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
     broadcastMessage(msg);
 
     exitCommand = -1;
@@ -152,7 +152,7 @@ void TTownGateWindow::updateTownLocator(int i)
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = TOWN_0_ID + i;
-    msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
+    msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
 
     if (topTown + i >= Towns.size()) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -169,21 +169,21 @@ void TTownGateWindow::updateTownLocator(int i)
         const town* whichTown = gpGame->getTown(Towns[topTown + i]);
         if ((whichTown->hasBuilding(EXTRA_1_ID, true) || adventure_spell)
             && whichTown->occupyingHero < 0) {
-            msg.m_extra = font::PRIMARY;
+            msg.extra = font::PRIMARY;
             if (topTown + i == selectedTown) {
                 broadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = SELECTOR_ID;
-                msg.m_extra = widget::WIDGET_DRAWN;
+                msg.extra = widget::WIDGET_DRAWN;
                 broadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_Y;
-                msg.m_extra = 25 * i + 151;
+                msg.extra = 25 * i + 151;
             }
         } else {
-            msg.m_extra = font::PRIMARY_HIGHLIGHT;
+            msg.extra = font::PRIMARY_HIGHLIGHT;
             broadcastMessage(msg);
             msg.codeX = widget::WIDGET_CLEAR_STATUS;
-            msg.m_extra = widget::WIDGET_ACTIVE;
+            msg.extra = widget::WIDGET_ACTIVE;
         }
     }
 
@@ -201,7 +201,7 @@ void TTownGateWindow::updateTownLocators()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_CLEAR_STATUS;
     msg.codeY = SELECTOR_ID;
-    msg.m_extra = widget::WIDGET_DRAWN;
+    msg.extra = widget::WIDGET_DRAWN;
     broadcastMessage(msg);
 
     for (int i = 0; i < NUM_TOWN_ENTRIES; ++i)
@@ -219,7 +219,7 @@ void TTownGateWindow::doModal()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
     msg.codeY = SLIDER_ID;
-    msg.m_extra = Towns.size() - (NUM_TOWN_ENTRIES - 1);
+    msg.extra = Towns.size() - (NUM_TOWN_ENTRIES - 1);
     broadcastMessage(msg);
 
     updateTownLocators();

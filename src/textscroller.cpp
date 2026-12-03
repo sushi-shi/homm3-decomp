@@ -162,10 +162,10 @@ int type_text_scroller::main(message& msg)
         case WIDGET_CLEAR_STATUS:
             for (unsigned int i = 0; i < m_lineImages.size(); i++)
                 m_lineImages[i]->sendMessage(
-                    static_cast<widget::ECommands>(msg.codeX), msg.m_extra);
+                    static_cast<widget::ECommands>(msg.codeX), msg.extra);
             if (m_textLines.size() > m_lineImages.size())
                 m_textSlider->sendMessage(
-                    static_cast<widget::ECommands>(msg.codeX), msg.m_extra);
+                    static_cast<widget::ECommands>(msg.codeX), msg.extra);
             break;
         }
     }

@@ -366,7 +366,7 @@ int textEntryWidget::main(message& msg)
             switch (msg.codeX) {
                 case WIDGET_SET_TEXT_LEN:
                     if (msg.codeY == id) {
-                        bufferSize = static_cast<unsigned short>(msg.m_extra);
+                        bufferSize = static_cast<unsigned short>(msg.extra);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;

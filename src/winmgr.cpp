@@ -141,7 +141,7 @@ int heroWindowManager::broadcastMessage(int msgId, int msgCodeX, int msgCodeY, i
     msg.id = msgId;
     msg.codeX = msgCodeX;
     msg.codeY = msgCodeY;
-    msg.m_extra = msgExtra;
+    msg.extra = msgExtra;
     return main(msg);
 }
 
@@ -260,7 +260,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                     msg.qualifier = 0;
                     msg.mouseX = 0;
                     msg.mouseY = 0;
-                    msg.m_extra = 0;
+                    msg.extra = 0;
                     msg.window = NULL;
                     while (!endFlag) {
                         pollSound();
@@ -349,7 +349,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                     msg.qualifier = 0;
                     msg.mouseX = 0;
                     msg.mouseY = 0;
-                    msg.m_extra = 0;
+                    msg.extra = 0;
                     msg.window = NULL;
                     dialogDrawFunction(msg);
                     if (fadeIn)
