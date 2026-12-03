@@ -298,10 +298,10 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
         g_sacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].m_text, NULL, true);
     Widgets.push_back(newWidget);
 
-    m_rolloverText = new textWidget(
+    rollover_widget = new textWidget(
         8, 567, 584, 18, "", "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_rolloverText);
+    Widgets.push_back(rollover_widget);
 
     int townType = akHeroClassTraits[current_hero->hero_class].m_townType;
     can_sacrifice_artifacts =
@@ -1711,9 +1711,9 @@ MAC_ADDRESS(0x15b6e0, 0x8c)
 void type_sacrifice_window::handleWidgetHover(widget* currentWidget)
 {
     if (!currentWidget->getHelpText())
-        m_rolloverText->setText("");
+        rollover_widget->setText("");
     else
-        m_rolloverText->setText(currentWidget->getHelpText());
+        rollover_widget->setText(currentWidget->getHelpText());
     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 

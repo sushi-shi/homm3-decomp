@@ -154,7 +154,7 @@ public:
     // (textWidget::SetText) through it - the same rollover pointer
     // type_skeleton_window keeps at +0x60 and type_university_window at
     // +0x70. Offsets either side of it are unchanged.
-    textWidget* m_rolloverText;
+    textWidget* rollover_widget;
     // The two mode switches DoModal picks between. Located by an exhaustive
     // order-map of the Dreamcast roster over the segment between the
     // destructor and DoModal: set_artifact_mode 0x562a20, set_creature_mode
