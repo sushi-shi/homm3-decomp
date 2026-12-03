@@ -105,22 +105,22 @@ TGameTypeWindow::~TGameTypeWindow()
 }
 
 // DC GameTypeWindowHandler is a (static) procedure of this file.
-static int gameTypeWindowHandler(message& msg);
+static int GameTypeWindowHandler(message& msg);
 
 VA(0x004d5910, 0x2C)
 DC_ADDRESS(0x0c94f8, 0x2c)
 MAC_ADDRESS(0x0f15e8, 0x58)
-void TGameTypeWindow::doModal()
+void TGameTypeWindow::DoModal()
 {
     gpSoundManager->startMP3(
         DATA_COMPGEN(0x00660e08, gameTypeMainMenuMusic, "MainMenu"), 0, 1);
-    gpWindowManager->doDialog(this, gameTypeWindowHandler, 0);
+    gpWindowManager->doDialog(this, GameTypeWindowHandler, 0);
 }
 
 VA(0x004d5940, 0x220)
 DC_ADDRESS(0x0c9524, 0x230)
 MAC_ADDRESS(0x0f1640, 0x2c0)
-static int gameTypeWindowHandler(message& msg)
+static int GameTypeWindowHandler(message& msg)
 {
     unsigned char exitFlag = 0;
     unsigned char redraw = 0;

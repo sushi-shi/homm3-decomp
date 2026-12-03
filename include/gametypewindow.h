@@ -36,7 +36,7 @@ public:
 
     TGameTypeWindow(bool loadGameMode);
     virtual ~TGameTypeWindow();
-    void doModal();
+    void DoModal();
 
 private:
     void update(unsigned char loadGameMode);
