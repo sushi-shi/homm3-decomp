@@ -364,7 +364,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         631, 450, 30, 46, 111, "gspbut7.def", 0, 1, false, 0, 2));
 
     addWidgetsToMessageStream();
-    updateAllyEnemyFlags();
+    UpdateAllyEnemyFlags();
 
     int mapSizeFrame;
     switch (gpGame->sMapHeader.Size) {
@@ -379,7 +379,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // SOURCE-SHAPE RATCHET: Dreamcast scenarioinfo.cpp:661 retains this
     // ordinary member boundary; retail expands its five-widget/message body
     // here. Keep the declaration non-inline and let VC6 choose this caller.
-    setDifficultyHiLite();
+    SetDifficultyHiLite();
     setHelpText(gSingleSelectionHelp + 4, 104, 345, false);
     // Retail +0xccd saves the duration slider in [ebp-0x10]; +0x205c
     // reloads that same object for Enable(false), after SetHelpText.
@@ -531,7 +531,7 @@ int CScenarioInfoDlg::onWidgetDeselect(int id, bool& bExitFlag)
 VA(0x005698c0, 0xF2)
 DC_ADDRESS(0x12ab20, 0x108)
 MAC_ADDRESS(0x160548, 0x158)
-void CScenarioInfoDlg::updateAllyEnemyFlags()
+void CScenarioInfoDlg::UpdateAllyEnemyFlags()
 {
     int localPlayer = gpGame->getLocalPlayerGamePos();
     widget* flag;
@@ -568,7 +568,7 @@ void CScenarioInfoDlg::updateAllyEnemyFlags()
 // Complete's constructor (the five-widget/message sequence).
 DC_ADDRESS(0x12af90, 0x74)
 MAC_ADDRESS(0x160be0, 0xc4)
-void CScenarioInfoDlg::setDifficultyHiLite()
+void CScenarioInfoDlg::SetDifficultyHiLite()
 {
     message msg;
 
