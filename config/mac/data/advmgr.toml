@@ -58,7 +58,7 @@ mac_section = 1
 mac_offset = 0x43264
 mac_size = 9
 sha256 = "a44b63833a040b00a29c6720aa7ea3941ad55b90c43c8be00b2176e1e4348957"
-evidence = "Retail relocation evidence and the canonical soundmgr.h comment identify the nine terrain-to-music bytes at 0x678330. Mac setHeroContext at 0+0x18764 loads TOC 1+0x714 -> initialized table 1+0x43264 and indexes it by m_lastTerrain before switchAmbientMusic. Its complete nine-byte payload is 08 07 03 04 05 09 0a 06 02, identical to the documented Windows table; loader pointer and payload hash are pinned."
+evidence = "Retail relocation evidence and the canonical soundmgr.h comment identify the nine terrain-to-music bytes at 0x678330. Mac setHeroContext at 0+0x18764 loads TOC 1+0x714 -> initialized table 1+0x43264 and indexes it by m_lastTerrain before SwitchAmbientMusic. Its complete nine-byte payload is 08 07 03 04 05 09 0a 06 02, identical to the documented Windows table; loader pointer and payload hash are pinned."
 
 [[data]]
 retail_va = 0x006994e0

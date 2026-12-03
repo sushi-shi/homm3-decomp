@@ -12,7 +12,7 @@ class ds_memsample;
 // channel/volume/loop at +0x28/+0x2c/+0x30, allocates data at +0x20, stores
 // its byte count at +0x24, and clears the handle at +0x1c.
 struct MemorySampleStructure {
-    // Miles handle assigned by soundManager::memorySample.
+    // Miles handle assigned by soundManager::MemorySample.
     ds_memsample* memHSample;
     void* m_data;
     // NH3API size (size_t); retail getSize 0x566e90 adds this byte count

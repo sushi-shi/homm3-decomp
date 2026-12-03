@@ -767,7 +767,7 @@ Immersion placeholders are now resolved.
 The incoming receiveSaveGame reconstruction provides a consumer beyond the
 sound-manager initializer. Retail 0x4cbdb7 sign-extends the byte at +0x80,
 saves it in EBP-0x60, and 0x4cc6f6..0x4cc716 passes it to
-switchAmbientMusic unless it is -1, restoring music after the transfer.
+SwitchAmbientMusic unless it is -1, restoring music after the transfer.
 This corroborates NH3API's currentTerrainMusic name. The field becomes
 m_currentTerrainMusic, retaining the proven signed-char width; NH3API's
 int32 width is not adopted. Declaration, initializer, and game consumer

@@ -378,7 +378,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     button::click_sample->memSample.memLooping =
                         MESSAGE_DISPATCH_CONSUME;
                     button::click_sample->memSample.memCindex = 3;
-                    gpSoundManager->memorySample(button::click_sample);
+                    gpSoundManager->MemorySample(button::click_sample);
                 }
                 break;
             }
@@ -503,7 +503,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
                         save = gpSoundManager->m_playSounds;
                         gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
-                        gpSoundManager->adjustMusicVolumes();
+                        gpSoundManager->AdjustMusicVolumes();
                         gpSoundManager->m_playSounds = save;
                         prefsChanged = true;
                         bPrefsChanged = 1;
@@ -541,7 +541,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->send_message(widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
                         save = gpSoundManager->m_playSounds;
                         gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
-                        gpSoundManager->adjustSoundVolumes();
+                        gpSoundManager->AdjustSoundVolumes();
                         gpSoundManager->m_playSounds = save;
                         prefsChanged = true;
                         bPrefsChanged = 1;

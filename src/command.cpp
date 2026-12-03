@@ -1650,7 +1650,7 @@ void combatManager::showEagleEye(int winning_group, int dialog_timeout)
         if (rewards.size() == VICTORY_DIALOG_PAGE_SIZE
             || x == EagleEyeSpellLearned[winning_group].end()) {
             msg += DATA_COMPGEN(0x006603ec, saveExtensionDot, ".");
-            launchSample(
+            launch_sample(
                 format_string(DATA_COMPGEN(0x00670268, pickupSampleFormat,
                                            "pickup%02d.82M"),
                               SRandom(1, 7))
@@ -1682,7 +1682,7 @@ void combatManager::showLootedArtifacts(
         artifact++;
         if (artifact == looted_artifacts.end()
             || rewards.size() == VICTORY_DIALOG_PAGE_SIZE) {
-            launchSample(
+            launch_sample(
                 format_string(DATA_COMPGEN(0x00670268, pickupSampleFormat,
                                            "pickup%02d.82M"),
                               SRandom(1, 7))
@@ -1838,7 +1838,7 @@ void combatManager::doVictory(int winningGroup)
             TCombatResultsWindow resultsWindow(
                 Heroes[0], Heroes[1], winningGroup, winningGroup,
                 combatTown != NULL, experience);
-            gpSoundManager->startMP3(
+            gpSoundManager->StartMP3(
                 g_combatResultMusic[g_combatResult], 1, 1);
             resultsWindow.DoModal();
         }
@@ -1852,7 +1852,7 @@ void combatManager::doVictory(int winningGroup)
         TCombatResultsWindow resultsWindow(
             Heroes[0], Heroes[1], lastAliveSideIndex, winningGroup,
             combatTown != NULL, 0);
-        gpSoundManager->startMP3(
+        gpSoundManager->StartMP3(
             g_combatResultMusic[g_combatResult], 1, 1);
         resultsWindow.DoModal();
     }
@@ -2345,7 +2345,7 @@ void combatManager::processFirstAid(army* current_army)
         current_army->sMonInfo.attributes |= creatureDone;
 
         if (!isQuickCombat()) {
-            SAMPLE2 sample = loadPlaySample(
+            SAMPLE2 sample = LoadPlaySample(
                 DATA_COMPGEN(0x00660a94, regenerSampleName,
                              "Regener.wav"));
             std::string text = format_string(
@@ -2353,7 +2353,7 @@ void combatManager::processFirstAid(army* current_army)
                 targetArmy->getName(), result);
             mainWindow->combat_message(text.c_str(), true, false);
             spellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
-            waitEndSample(sample, -1);
+            WaitEndSample(sample, -1);
         }
     }
 }

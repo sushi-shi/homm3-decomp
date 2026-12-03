@@ -286,7 +286,7 @@ int button::Select(message& msg)
         click_sample->memSample.memVolume = 0x40;
         click_sample->memSample.memLooping = 1;
         click_sample->memSample.memCindex = 3;
-        gpSoundManager->memorySample(click_sample);
+        gpSoundManager->MemorySample(click_sample);
         gpSoundManager->m_playSounds = saved;
     }
     draw();

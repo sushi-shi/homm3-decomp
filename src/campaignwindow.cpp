@@ -310,7 +310,7 @@ DC_ADDRESS(0x05bd68, 0x2c)
 MAC_ADDRESS(0x06ad48, 0x58)
 void TCampaignWindow::DoModal()
 {
-    gpSoundManager->startMP3("MainMenu", 0, 1);
+    gpSoundManager->StartMP3("MainMenu", 0, 1);
     gpWindowManager->doDialog(this, CampaignWindowHandler, 0);
 }
 

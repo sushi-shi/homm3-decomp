@@ -112,7 +112,7 @@ DC_ADDRESS(0x0c94f8, 0x2c)
 MAC_ADDRESS(0x0f15e8, 0x58)
 void TGameTypeWindow::DoModal()
 {
-    gpSoundManager->startMP3(
+    gpSoundManager->StartMP3(
         DATA_COMPGEN(0x00660e08, gameTypeMainMenuMusic, "MainMenu"), 0, 1);
     gpWindowManager->doDialog(this, GameTypeWindowHandler, 0);
 }

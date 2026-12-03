@@ -230,7 +230,7 @@ int army::Fly(int destIndex)
 
     if (!gpCombatManager->isQuickCombat()) {
         playSample(POST_WALK_SAMPLE);
-        gpSoundManager->stopSample(armySample[WALK_SAMPLE]->memSample.memHSample);
+        gpSoundManager->StopSample(armySample[WALK_SAMPLE]->memSample.memHSample);
         playAnimation(cs_postwalk, -1, 0);
         playAnimation(cs_wait, 1, 0);
         IsMoving = 0;

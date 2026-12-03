@@ -785,7 +785,7 @@ void CChatManager::playChatSample(sample* preferred)
     if (preferred) {
         int soundWasEnabled = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
-        m_chatMemSample = gpSoundManager->memorySample(preferred);
+        m_chatMemSample = gpSoundManager->MemorySample(preferred);
         gpSoundManager->m_playSounds = soundWasEnabled;
     }
 }

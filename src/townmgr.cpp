@@ -1949,7 +1949,7 @@ void townManager::setupTown(bool fade)
     }
 
     townWindow->updateTownLocators();
-    gpSoundManager->startMP3(g_townMusic[currTown->townType], 0, 1);
+    gpSoundManager->StartMP3(g_townMusic[currTown->townType], 0, 1);
     newStrips();
 
     loadedTownType = currTown->townType;
@@ -6351,7 +6351,7 @@ void townManager::buildObj(int buildingId)
 
         drawTown(0, 1, true);
 
-        sample = loadPlaySample("buildtwn.82M");
+        sample = LoadPlaySample("buildtwn.82M");
         gpWindowManager->fizzleForwardX(boxX, boxY, boxW, boxH, -1);
         cycleOutline(builtIndex, boxX, boxY, boxW, boxH);
     } else {
@@ -6369,7 +6369,7 @@ void townManager::buildObj(int buildingId)
 
         drawTown(0, 1, true);
 
-        sample = loadPlaySample("buildtwn.82M");
+        sample = LoadPlaySample("buildtwn.82M");
         gpWindowManager->fizzleForwardX(objects[builtIndex]->x,
                                         objects[builtIndex]->y,
                                         objects[builtIndex]->w,
@@ -6379,7 +6379,7 @@ void townManager::buildObj(int buildingId)
                      objects[builtIndex]->h);
     }
 
-    waitEndSample(sample, -1);
+    WaitEndSample(sample, -1);
     pollSound();
     g_outlinedTownObjectId = -1;
     objToBuild = -1;
@@ -6909,14 +6909,14 @@ void townManager::doTownTavern()
     if (!heroStrip)
         memError();
 
-    SAMPLE2 sample = loadPlaySample("buildtwn.82M");
+    SAMPLE2 sample = LoadPlaySample("buildtwn.82M");
     divideStatus = 0;
     townWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
     garrisonStrip->DrawIcons(0, eCreatureNone);
     heroStrip->DrawIcons(0, eCreatureNone);
     gpWindowManager->fizzleForwardX(0xf1, 0x1e3, 0x1ee, 0x40, -1);
-    waitEndSample(sample, -1);
+    WaitEndSample(sample, -1);
     currTown->applySpecialBuildingEffect(
         gpGame->getHero(currTown->occupyingHero));
 }

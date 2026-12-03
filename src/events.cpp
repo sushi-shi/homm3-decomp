@@ -5030,7 +5030,7 @@ void advManager::doEvent(NewmapCell* eventCell, type_point point)
     advWindow->updateResourceDisplay(true, true);
 
     if (!gpSoundManager->MP3Playing)
-        gpSoundManager->resumeStream();
+        gpSoundManager->ResumeStream();
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
         checkEndGame(0);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalResources())
@@ -5366,7 +5366,7 @@ void advManager::eventSound(int eventID, int extraInfo)
 
     if (sampleName.size())
         // Mac uses channel 2 here; Windows retail passes 3.
-        launchSample(sampleName.c_str(), -1, 3);
+        launch_sample(sampleName.c_str(), -1, 3);
 }
 
 // Original: advManager::RecruitEvent; events.cpp:5568
@@ -5880,7 +5880,7 @@ void advManager::fizzleCenter(int whichSound)
         return;
     }
     // Mac uses channel 2 here; Windows retail passes 3.
-    launchSample(gText, -1, 3);
+    launch_sample(gText, -1, 3);
     gpMouseManager->HidePointer();
     gpWindowManager->saveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
     completeDraw(false);
@@ -6339,7 +6339,7 @@ combatFinished:
     if (gpCombatManager->SkeletonsCreated > 0 && winner == 0
         && gpGame->isLocalHuman(leftPlayer)) {
         sprintf(gText, "pickup%02d.82M", SRandom(1, 7));
-        SAMPLE2 sample = loadPlaySample(gText);
+        SAMPLE2 sample = LoadPlaySample(gText);
         if (gpCombatManager->SkeletonsCreated == 1) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_ONE_FORMAT),
                     GetArmyName(gpCombatManager->skeleton_type, 1));
@@ -6354,7 +6354,7 @@ combatFinished:
                      gpCombatManager->SkeletonsCreated),
             -1, 0, -1, 15000, -1, 0);
         gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures();
-        clearMemSample(sample);
+        ClearMemSample(sample);
     }
 
     if (bFinishHeroes) {

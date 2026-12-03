@@ -1738,8 +1738,8 @@ int TViewWorldWindow::windowHandler(message& msg)
     if (handled)
         return handled;
 
-    if (!gpSoundManager->musicPlaying())
-        gpSoundManager->switchAmbientMusic(
+    if (!gpSoundManager->MusicPlaying())
+        gpSoundManager->SwitchAmbientMusic(
             giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
 
     if (msg.id == MESSAGE_KEY_DOWN) {

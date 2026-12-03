@@ -6853,7 +6853,7 @@ void startAITheme()
 
     sprintf(tempName, DATA_COMPGEN(0x00677eac, aiThemeFormat, "AITheme%d"),
             Random(1, 3) - 1);
-    gpSoundManager->startMP3(tempName, 0, 1);
+    gpSoundManager->StartMP3(tempName, 0, 1);
 }
 
 VA(0x004c6f80, 0x4F)
@@ -8475,8 +8475,8 @@ void game::waitForPlayer(char* cText, int iPlayer)
         gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, 9999999);
 
     gpSoundManager->m_playSounds = 1;
-    gpSoundManager->stopMP3();
-    SAMPLE2 sample2 = loadPlaySample(
+    gpSoundManager->StopMP3();
+    SAMPLE2 sample2 = LoadPlaySample(
         DATA_COMPGEN(0x00677ec8, newWeekSample, "NewWeek.wav"));
 
     gpAdvManager->completeDraw(true);
@@ -8492,7 +8492,7 @@ void game::waitForPlayer(char* cText, int iPlayer)
     gbAllBlack = 0;
     normalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer,
                  -1, 0, -1, 0, -1, 0);
-    waitEndSample(sample2, -1);
+    WaitEndSample(sample2, -1);
 
     gpAdvManager->advWindow->updateHeroLocators(0, true, false);
     gpAdvManager->advWindow->updateTownLocators(0, true, false);
@@ -8734,7 +8734,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     unsigned long diffSize = 0;
     int changeSounds = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
-    gpSoundManager->switchAmbientMusic(-1);
+    gpSoundManager->SwitchAmbientMusic(-1);
     gpSoundManager->m_playSounds = changeSounds;
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
@@ -9050,7 +9050,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     int changeSounds = gpSoundManager->m_currentTerrainMusic;
     char soundWasEnabled = gpSoundManager->m_playSounds;
     gpSoundManager->m_playSounds = 1;
-    gpSoundManager->switchAmbientMusic(-1);
+    gpSoundManager->SwitchAmbientMusic(-1);
     gpSoundManager->m_playSounds = soundWasEnabled;
 
     unsigned char* data = new unsigned char[iFileSize];
@@ -9370,7 +9370,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     if (changeSounds != -1) {
         char restoreSoundWasEnabled = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
-        gpSoundManager->switchAmbientMusic(changeSounds);
+        gpSoundManager->SwitchAmbientMusic(changeSounds);
         gpSoundManager->m_playSounds = restoreSoundWasEnabled;
     }
 
@@ -9489,7 +9489,7 @@ void game::doNewTurn()
 
     turnOffAIMusic();
     // Mac uses channel 2 here; Windows retail passes 3.
-    launchSample(sample, 30000, 3);
+    launch_sample(sample, 30000, 3);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gpAdvManager->advWindow->setBackgroundAnimation(1);
     normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,

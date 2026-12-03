@@ -337,7 +337,7 @@ static int CombatOptionsWindowHandler(message& msg)
                 button::click_sample->memSample.memVolume = 0x40;
                 button::click_sample->memSample.memLooping = 1;
                 button::click_sample->memSample.memCindex = 3;
-                gpSoundManager->memorySample(button::click_sample);
+                gpSoundManager->MemorySample(button::click_sample);
             }
             return MESSAGE_DISPATCH_CONSUME;
         }
@@ -421,7 +421,7 @@ static int CombatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->getWidget(gConfig.musicOn
                             + TCombatOptionsWindow::MUSIC_VOLUME_0_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
-                    gpSoundManager->adjustMusicVolumes();
+                    gpSoundManager->AdjustMusicVolumes();
                     prefsChanged = 1;
                     g_combatOptionsWindow->bPrefsChanged = 1;
                     break;
@@ -457,7 +457,7 @@ static int CombatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->getWidget(gConfig.soundOn
                             + TCombatOptionsWindow::EFFECTS_VOLUME_0_ID)->send_message(
                         widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
-                    gpSoundManager->adjustSoundVolumes();
+                    gpSoundManager->AdjustSoundVolumes();
                     prefsChanged = 1;
                     g_combatOptionsWindow->bPrefsChanged = 1;
                     break;

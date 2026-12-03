@@ -766,7 +766,7 @@ int advManager::open(int newPriority)
     }
     CurrentBottomView = BVTYPE_NONE;
     overrideBottomView(BVTYPE_NONE, -1);
-    gpSoundManager->adjustSoundVolumes();
+    gpSoundManager->AdjustSoundVolumes();
     gpGame->resetAllPlayerVisibility();
     setInitialMapOrigin();
     redrawAdvScreen(1, 0);
@@ -838,10 +838,10 @@ void advManager::close()
     int j;
     clearBottomView();
     if (g_townViewActive == 0) {
-        gpSoundManager->switchAmbientMusic(-1);
-        gpSoundManager->stopAllSamples(1);
+        gpSoundManager->SwitchAmbientMusic(-1);
+        gpSoundManager->StopAllSamples(1);
     } else {
-        gpSoundManager->stopAllSamples(0);
+        gpSoundManager->StopAllSamples(0);
     }
 
     if (gAdvDisposeLevel <= 0) {
@@ -1035,7 +1035,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
             if (currHero->isFlying(false))
                 sampleToPlay = cursorSamples[10];
             sampleToPlay->memSample.memLooping = 0;
-            g_walkSample = gpSoundManager->memorySample(sampleToPlay);
+            g_walkSample = gpSoundManager->MemorySample(sampleToPlay);
         }
 
         seedTo(currHero->getTarget());
@@ -1117,7 +1117,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
 
             forceNewHover();
             gpMouseManager->ShowPointer(true);
-            gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+            gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
             checkDimHero();
         }
@@ -1193,7 +1193,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
         updateRadar(true, true, false, false, false);
         completeDraw(false);
         this->updateScreen(0, 0);
-        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+        gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
         break;
     }
     }
@@ -1260,7 +1260,7 @@ int advManager::main(message& msg)
         unsigned long ambientStamp = giForceSwitchMusic;
         if (ambientStamp && GameTime::ElapsedSince(ambientStamp) > 6000) {
             giForceSwitchMusic = 0;
-            gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+            gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
             setEnvironmentOrigin(getMapCenter(), 1);
         }
@@ -1575,7 +1575,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
                                    &foughtBattle, false);
             advWindow->updateHeroLocator(-1, true, true);
             gpMouseManager->ShowPointer(true);
-            gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+            gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
             if (peventCell) {
                 stopCursor(true);
@@ -3960,7 +3960,7 @@ int advManager::processSearch(int x, int y, int z)
     }
 
     if (g_currentPlayer->IsHuman())
-        digSample = loadPlaySample(DATA_COMPGEN(
+        digSample = LoadPlaySample(DATA_COMPGEN(
             0x00660378, processSearchDigSample, "DIGSOUND.82M"));
 
     gpGame->insertObject(x, y, z, TERRAIN_HOLE, -1, -1);
@@ -3982,7 +3982,7 @@ int advManager::processSearch(int x, int y, int z)
             if (g_currentPlayer->IsHuman()) {
                 iWhichPlayerFoundGrail = g_netLocalGamePos;
                 // Mac uses channel 2 here; Windows retail passes 3.
-                launchSample(DATA_COMPGEN(
+                launch_sample(DATA_COMPGEN(
                                   0x00660360, processSearchGrailSample,
                                   "UltimateArtifact.wav"),
                               -1, 3);
@@ -3998,7 +3998,7 @@ int advManager::processSearch(int x, int y, int z)
                                  .getDescription().c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
-                gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+                gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
             }
 
             currHero->giveArtifact(grail, 1, 1);
@@ -4010,7 +4010,7 @@ int advManager::processSearch(int x, int y, int z)
     }
 
     if (g_currentPlayer->IsHuman())
-        waitEndSample(digSample, -1);
+        WaitEndSample(digSample, -1);
 
     for (player = 0; player < kNumPlayers; player++) {
         if (!gpGame->playerDead[player])
@@ -7668,7 +7668,7 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     int ground = getCell(point)->GroundSet;
     if (ground != lastTerrain) {
         lastTerrain = ground;
-        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[ground]);
+        gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[ground]);
     }
 
     gpInputManager->ForceMouseMove();
@@ -7792,7 +7792,7 @@ void advManager::setHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
 
     if (cell->GroundSet != lastTerrain && draw_changes) {
         lastTerrain = cell->GroundSet;
-        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+        gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 
     if (!bHeroMoving && draw_changes) {
@@ -7889,7 +7889,7 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
         if (soundArray[i].soundId != invalid_sound) {
             if (reset) {
-                gpSoundManager->stopSample(
+                gpSoundManager->StopSample(
                     loopedSample[soundArray[i].soundId]->memSample.memHSample);
                 soundArray[i].soundId = invalid_sound;
                 soundArray[i].priority = 0x7f;
@@ -7928,13 +7928,13 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
         if (soundArray[i].soundId != invalid_sound
             && soundArray[i].priority > 5) {
-            gpSoundManager->stopSample(
+            gpSoundManager->StopSample(
                 loopedSample[soundArray[i].soundId]->memSample.memHSample);
             soundArray[i].soundId = invalid_sound;
         }
         if (soundArray[i].soundId != invalid_sound
             && (touchedSounds & (1 << soundArray[i].soundId))) {
-            gpSoundManager->modifySample(
+            gpSoundManager->ModifySample(
                 loopedSample[soundArray[i].soundId]->memSample.memHSample, 100,
                 g_soundVolumes[soundArray[i].priority]);
         }
@@ -8222,7 +8222,7 @@ void advManager::insertSound(int x, int y, int z, int soundPriority,
         return;
 
     if (soundArray[best].soundId != invalid_sound)
-        gpSoundManager->stopSample(
+        gpSoundManager->StopSample(
             loopedSample[soundArray[best].soundId]->memSample.memHSample);
 
     soundArray[best].soundId = idNum;
@@ -8233,7 +8233,7 @@ void advManager::insertSound(int x, int y, int z, int soundPriority,
     loopedSample[idNum]->memSample.memVolume = g_soundVolumes[soundPriority];
     loopedSample[idNum]->memSample.memLooping = 0;
     loopedSample[idNum]->memSample.memCindex = 3;
-    gpSoundManager->memorySample(loopedSample[idNum]);
+    gpSoundManager->MemorySample(loopedSample[idNum]);
     touchedSounds ^= 1 << soundArray[best].soundId;
 }
 
@@ -8622,7 +8622,7 @@ void advManager::setInitialMapOrigin()
     type_point center = getMapCenter();
 
     lastTerrain = getCell(center)->GroundSet;
-    gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+    gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     setEnvironmentOrigin(center, 1);
     reseed(0, 0);
 
@@ -8637,7 +8637,7 @@ void popupPlayerTurnInfo()
     if (IsIconic(hwndApp))
         ShowWindow(hwndApp, SW_RESTORE);
 
-    gpSoundManager->stopMP3();
+    gpSoundManager->StopMP3();
     SetForegroundWindow(hwndApp);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
@@ -8645,7 +8645,7 @@ void popupPlayerTurnInfo()
         gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, -1);
 
     gpSoundManager->m_playSounds = 1;
-    SAMPLE2 sample2 = loadPlaySample("SysMsg.wav");
+    SAMPLE2 sample2 = LoadPlaySample("SysMsg.wav");
 
     if (!g_goSolo) {
         char text[256];
@@ -8665,13 +8665,13 @@ void popupPlayerTurnInfo()
                 SetForegroundWindow(hwndApp);
                 Sleep(500);
                 // Windows replays the notification after a timed-out dialog
-                // (Mac has only the initial loadPlaySample call).
-                sample2 = loadPlaySample("SysMsg.wav");
+                // (Mac has only the initial LoadPlaySample call).
+                sample2 = LoadPlaySample("SysMsg.wav");
             }
         } while (dialogReturn == DIALOG_RETURN_TIMEOUT
                  && !g_turnDuration.isExpired());
 
-        clearMemSample(sample2);
+        ClearMemSample(sample2);
     }
 }
 
@@ -9011,7 +9011,7 @@ void advManager::viewPuzzle()
     int pos = gpGame->getLocalPlayerGamePos();
     gpGame->setupPuzzlePieces(pos, 0);
     TPuzzleWindow puzzle(gpGame->getPlayerAlignment(pos));
-    SAMPLE2 sample2 = loadPlaySample("Obelisk.wav");
+    SAMPLE2 sample2 = LoadPlaySample("Obelisk.wav");
     puzzle.UpdatePuzzle(1);
     drawAdventureMapGems();
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -9033,11 +9033,11 @@ void advManager::viewPuzzle()
     }
 
     puzzle.doModal(false);
-    clearMemSample(sample2);
+    ClearMemSample(sample2);
 
     if (!g_inViewWorld) {
         redrawAdvScreen(1, 0);
-        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+        gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
         setEnvironmentOrigin(getMapCenter(), 1);
     }
 }

@@ -164,7 +164,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
             memError();
     }
 
-    gpSoundManager->stopAllSamples(1);
+    gpSoundManager->StopAllSamples(1);
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         puzzlePieces[i] = get_puzzle_bitmap(puzWhich, i);

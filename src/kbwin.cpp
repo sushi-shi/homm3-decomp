@@ -192,7 +192,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             if (active) {
                 if (g_appDeactivated) {
                     g_musicWasPlaying = 0;
-                    gpSoundManager->resumeStream();
+                    gpSoundManager->ResumeStream();
                     gpSoundManager->resumeSamples();
                     if (!gbRemoteOn)
                         VideoResume();
@@ -200,7 +200,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                     g_appDeactivated = 0;
                 }
             } else {
-                if (gpSoundManager->musicPlaying() || gpSoundManager->MP3Playing)
+                if (gpSoundManager->MusicPlaying() || gpSoundManager->MP3Playing)
                     g_musicWasPlaying = 1;
                 gpSoundManager->pauseSamples();
                 if (!gbRemoteOn)

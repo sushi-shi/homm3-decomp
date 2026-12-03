@@ -1881,7 +1881,7 @@ MAC_ADDRESS(0x15c320, 0xd8)
 type_skeleton_window::~type_skeleton_window()
 {
     for (unsigned int i = 0; i < death_samples.size(); i++) {
-        gpSoundManager->stopSample(death_samples[i]->memSample.memHSample);
+        gpSoundManager->StopSample(death_samples[i]->memSample.memHSample);
         // The preceding dereference and Complete release are unguarded.
         ResourceManager::Dispose(static_cast<resource*>(death_samples[i]));
     }
@@ -2223,7 +2223,7 @@ int type_skeleton_window::sacrifice(message& msg)
                     akCreatureTypeTraits[creatureType].cSamplePrefix);
             sample* newSample = ResourceManager::GetSample(gText);
             window->death_samples.push_back(newSample);
-            gpSoundManager->memorySample(newSample);
+            gpSoundManager->MemorySample(newSample);
             window->armies[1]->armies[i] = g_deathCreature[creatureType];
             window->update(1, i);
         }

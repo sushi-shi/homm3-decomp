@@ -114,7 +114,7 @@ DC_ADDRESS(0x0ea5ec, 0x2c)
 MAC_ADDRESS(0x11cc78, 0x58)
 void TMainMenu::DoModal()
 {
-    gpSoundManager->startMP3("MainMenu", 0, 1);
+    gpSoundManager->StartMP3("MainMenu", 0, 1);
     gpWindowManager->doDialog(this, MainMenuHandler, 0);
 }
 

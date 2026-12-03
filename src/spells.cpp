@@ -716,13 +716,13 @@ bool combatManager::checkLandmine(long hex, army* current_army,
     SAMPLE2 sample;
 
     if (!isQuickCombat()) {
-        sample = loadPlaySample(
+        sample = LoadPlaySample(
             DATA_COMPGEN(0x00688410, landMineSoundName, "landkill.wav"));
         current_army->bShowPowEffect = 1;
     }
     powEffect(eSpellEffectLandMineExplosion, 1);
     if (!isQuickCombat())
-        waitEndSample(sample, -1);
+        WaitEndSample(sample, -1);
 
     if (current_army->numTroops > 0 && is_walking)
         current_army->playSample(army::TSampleID(0));
@@ -968,7 +968,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
 
     if (spellWorks) {
         if (!isQuickCombat())
-            launchSample(traits->m_sample, -1, 3);
+            launch_sample(traits->m_sample, -1, 3);
 
         switch (spellId) {
     // DC 814/819/823 and 890/895/899 record the picker assignment,
@@ -998,7 +998,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
 
             ds_memsample* placeSample;
             if (!isQuickCombat())
-                placeSample = gpSoundManager->memorySample(sample2b);
+                placeSample = gpSoundManager->MemorySample(sample2b);
 
             spellEffect(traits->m_effect, hex, 100, true);
 
@@ -1017,7 +1017,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             drawFrame(true, false, false, 0, true, false);
 
             if (!isQuickCombat())
-                gpSoundManager->waitSample(placeSample, -1);
+                gpSoundManager->WaitSample(placeSample, -1);
         }
         showSpellMessage(isMonsterSpell, spellId, NULL);
         // DC 860/936 names ResourceManager::Dispose. Complete Mac
@@ -1052,7 +1052,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
 
             ds_memsample* placeSample;
             if (!isQuickCombat())
-                placeSample = gpSoundManager->memorySample(sample2b);
+                placeSample = gpSoundManager->MemorySample(sample2b);
 
             spellEffect(traits->m_effect, hex, 100, true);
 
@@ -1071,7 +1071,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             drawFrame(true, false, false, 0, true, false);
 
             if (!isQuickCombat())
-                gpSoundManager->waitSample(placeSample, -1);
+                gpSoundManager->WaitSample(placeSample, -1);
         }
         showSpellMessage(isMonsterSpell, spellId, NULL);
         // DC 860/936 names ResourceManager::Dispose. Complete Mac
@@ -1166,7 +1166,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         int deaths = target->damage(damage);
         SAMPLE2 iceraySample;
         if (!isQuickCombat()) {
-            iceraySample = loadPlaySample(
+            iceraySample = LoadPlaySample(
                 DATA_COMPGEN(0x00688480, iceRaySampleName,
                              "IceRayEx.wav"));
             target->bShowPowEffect = 1;
@@ -1174,7 +1174,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         powEffect(traits->m_effect, 1);
         if (!isQuickCombat()) {
             damageMessage(traits->m_name, 1, damage, target, deaths);
-            waitEndSample(iceraySample, -1);
+            WaitEndSample(iceraySample, -1);
         }
         checkRebirth();
         break;
@@ -1829,18 +1829,18 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                                         manaRecovered);
                 }
                 mainWindow->combat_message(msg.c_str(), true, false);
-                SAMPLE2 drainSample = loadPlaySample(DATA_COMPGEN(
+                SAMPLE2 drainSample = LoadPlaySample(DATA_COMPGEN(
                     0x00688430, magicChannelDrainSampleName,
                     "MagChDrn.wav"));
                 spellEffect(eSpellEffectMagicChannel_Spew,
                             currControl ? 16 : 0, 100, false);
-                SAMPLE2 fillSample = loadPlaySample(DATA_COMPGEN(
+                SAMPLE2 fillSample = LoadPlaySample(DATA_COMPGEN(
                     0x00688420, magicChannelFillSampleName,
                     "MagChFil.wav"));
                 spellEffect(eSpellEffectMagicChannel_Suck,
                             currControl ? 0 : 16, 100, false);
-                waitEndSample(drainSample, -1);
-                waitEndSample(fillSample, -1);
+                WaitEndSample(drainSample, -1);
+                WaitEndSample(fillSample, -1);
             }
         }
     }
@@ -4181,7 +4181,7 @@ void combatManager::demonicResurrection(const army* caster, army* target)
 {
     SAMPLE2 sound;
     if (!isQuickCombat())
-        sound = loadPlaySample(
+        sound = LoadPlaySample(
             DATA_COMPGEN(0x00660af4, resurrectSampleName, "Resurect.wav"));
 
     removeCorpse(target);
@@ -4203,7 +4203,7 @@ void combatManager::demonicResurrection(const army* caster, army* target)
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_UNDEAD_RISE_ONE_FORMAT), raised,
                     demons->getName(raised));
         mainWindow->combat_message(gText, true, false);
-        waitEndSample(sound, -1);
+        WaitEndSample(sound, -1);
     }
 }
 
@@ -4339,7 +4339,7 @@ MAC_ADDRESS(0x198b78, 0x144)
 inline void combatManager::showSpellCastFailure(army* targetArmy, int spellId)
 {
     if (!isQuickCombat()) {
-        SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
+        SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
             0x00688440, magicResistanceSampleName, "MagicRes.wav"));
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_MAGIC_RESISTANCE_FORMAT),
                 targetArmy->getName(),
@@ -4347,7 +4347,7 @@ inline void combatManager::showSpellCastFailure(army* targetArmy, int spellId)
                                              : g_generalText->GetText(144));
         mainWindow->combat_message(gText, true, false);
         spellEffect(eSpellEffectMagicResistance, targetArmy, 100, false);
-        waitEndSample(sample, -1);
+        WaitEndSample(sample, -1);
     }
 }
 
@@ -4540,7 +4540,7 @@ void combatManager::earthquake(int level)
         const int frameDelay = static_cast<int>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
-        launchSample("WallHit.82m", -1, 3);
+        launch_sample("WallHit.82m", -1, 3);
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
             unsigned long frameTil = GameTime::Get() + frameDelay;
             drawFrame(false, false, true, 0, false, false);

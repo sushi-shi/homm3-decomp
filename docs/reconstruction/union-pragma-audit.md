@@ -377,7 +377,7 @@ This does not reclassify them as necessary. The assertion controls directly
 demonstrate why a pragma-deletion-only census cannot establish necessity.
 
 At that checkpoint the seven remaining auto-inline regions had bounded next actions:
-`convertVolume`, `checkDimNextHeroBut`, and `~CAnimatedDlg` have no leading
+`ConvertVolume`, `checkDimNextHeroBut`, and `~CAnimatedDlg` have no leading
 DC gap supporting an assertion; the destructor's sprite is explicitly
 optional. `AppCommand` is a four-byte DC platform stub and `stopMouseThread`
 is mostly PC-only teardown, so missing PC statements are not assertion proof.
@@ -387,7 +387,7 @@ is measured below.
 The empty `CNewPlayerUpdateTask` destructor has the previously measured
 untracked derived-destructor expansion, reviewed and removed below. These remain reconstruction debt,
 not candidates for invented checks or declarations merely to alter inlining.
-The later volume lifetime recovery below retires `convertVolume` without an
+The later volume lifetime recovery below retires `ConvertVolume` without an
 assertion or additional operation; the later task-destructor review leaves
 five auto-inline regions.
 
@@ -733,7 +733,7 @@ bytes of VC6's retail-proven uninitialized fill.
 
 ### Ordinary volume helper with read-only setting bindings
 
-`soundManager::convertVolume` at 0x5996c0 keeps its ordinary declaration,
+`soundManager::ConvertVolume` at 0x5996c0 keeps its ordinary declaration,
 original source order, duplicated setting/range/scale arms, and shared clamps.
 Each arm now binds the selected setting as a `const int&` rather than copying
 it. This is a supported lifetime hypothesis, not a claimed DC reference local:
@@ -745,8 +745,8 @@ The 12-state lifetime/guard family exhausts all options, gives five emitted
 identities and reproduces all five elites. The selected unfenced-reference
 form has the entire old object's section layout, bytes, function positions
 and 699 relocation destinations unchanged (110 sections). All four callers
-still call the retained exact body: `setMusicVolume`, `modifySample`,
-`memorySample`, and the PC `processStopAndPlayMP3` worker. In contrast, simple
+still call the retained exact body: `SetMusicVolume`, `ModifySample`,
+`MemorySample`, and the PC `ProcessStopAndPlayMP3` worker. In contrast, simple
 deletion with the old value locals expands it at all four named sites; their
 scores become 0%, 57.3125%, 81.0864%, and 83.8794%. Nested value guards also
 preserve the calls, but do not preserve the whole raw object as the reference

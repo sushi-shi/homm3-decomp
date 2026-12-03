@@ -114,7 +114,7 @@ void army::playSample(army::TSampleID id)
 {
     if (!gpCombatManager->isQuickCombat()
         && armySample[id]) {
-        gpSoundManager->memorySample(armySample[id]);
+        gpSoundManager->MemorySample(armySample[id]);
     }
 }
 
@@ -125,7 +125,7 @@ void army::stopSample(army::TSampleID id)
 {
     if (!gpCombatManager->isQuickCombat()
         && armySample[id]) {
-        gpSoundManager->stopSample(armySample[id]->memSample.memHSample);
+        gpSoundManager->StopSample(armySample[id]->memSample.memHSample);
     }
 }
 
@@ -169,7 +169,7 @@ inline void army::waitSample(army::TSampleID which)
 {
     if (!gpCombatManager->isQuickCombat()
         && armySample[which]) {
-        gpSoundManager->waitSample(armySample[which]->memSample.memHSample, -1);
+        gpSoundManager->WaitSample(armySample[which]->memSample.memHSample, -1);
     }
 }
 
@@ -927,7 +927,7 @@ void army::endWalk()
     if (!gpCombatManager->isQuickCombat()) {
         playSample(POST_WALK_SAMPLE);
         if (armySample[WALK_SAMPLE])
-            gpSoundManager->stopSample(
+            gpSoundManager->StopSample(
                 armySample[WALK_SAMPLE]->memSample.memHSample);
         playAnimation(cs_postwalk, -1, 0);
         playAnimation(cs_wait, 1, 0);
@@ -1125,7 +1125,7 @@ void army::rangeAttack(army* armyToAttack)
         long effect = akSpellTraits[eSpellFireball].m_effect;
         if (effect != -1
             && !gpCombatManager->isQuickCombat()) {
-            launchSample(akSpellTraits[eSpellFireball].m_sample, -1, 3);
+            launch_sample(akSpellTraits[eSpellFireball].m_sample, -1, 3);
             CSprite* spr =
                 ResourceManager::GetSprite(g_spellEffectTraits[effect]
                                                .m_name);
@@ -1185,7 +1185,7 @@ void army::rangeAttack(army* armyToAttack)
         long effect = akSpellTraits[eSpellDeathCloud].m_effect;
         if (effect != -1
             && !gpCombatManager->isQuickCombat()) {
-            launchSample(akSpellTraits[eSpellDeathCloud].m_sample, -1,
+            launch_sample(akSpellTraits[eSpellDeathCloud].m_sample, -1,
                           3);
             CSprite* spr =
                 ResourceManager::GetSprite(g_spellEffectTraits[effect]
@@ -1494,12 +1494,12 @@ void army::doFireShield(long damageAmount)
     int killed = damage(damageAmount);
     SAMPLE2 sample;
     if (!gpCombatManager->isQuickCombat())
-        sample = loadPlaySample(akSpellTraits[eSpellFireShield].m_sample);
+        sample = LoadPlaySample(akSpellTraits[eSpellFireShield].m_sample);
     gpCombatManager->powEffect(eSpellEffectFireShield, 0);
     gpCombatManager->damageMessage(akSpellTraits[eSpellFireShield].m_name, 1,
                                     damageAmount, this, killed);
     if (!gpCombatManager->isQuickCombat())
-        waitEndSample(sample, -1);
+        WaitEndSample(sample, -1);
 }
 
 // E:\gamedcs\army.cpp:1896
@@ -1559,11 +1559,11 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                 if (!gpCombatManager->isQuickCombat()) {
                     gpCombatManager->mainWindow->combat_message(
                         text.c_str(), true, false);
-                    SAMPLE2 sample = loadPlaySample(
+                    SAMPLE2 sample = LoadPlaySample(
                         DATA_COMPGEN(0x00660a40, drainLifeSampleName,
                                      "DrainLif.wav"));
                     gpCombatManager->spellEffect(eSpellEffectDrainLife, this, 100, false);
-                    waitEndSample(sample, -1);
+                    WaitEndSample(sample, -1);
                 }
             }
         }
@@ -1595,14 +1595,14 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                 if (!gpCombatManager->isQuickCombat()) {
                     gpCombatManager->mainWindow->combat_message(
                         text.c_str(), true, false);
-                    sample = loadPlaySample(
+                    sample = LoadPlaySample(
                         akSpellTraits[eSpellDeathStare].m_sample);
                     gpCombatManager->spellEffect(eSpellEffectDeathStare, target, 100, false);
                 }
                 target->damage(damage);
                 gpCombatManager->powEffect(eSpellEffectNone, 1);
                 if (!gpCombatManager->isQuickCombat())
-                    waitEndSample(sample, -1);
+                    WaitEndSample(sample, -1);
             }
         }
         break;
@@ -1625,7 +1625,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                             target->getName());
                         gpCombatManager->mainWindow->combat_message(
                             text.c_str(), true, false);
-                        sample = loadPlaySample(
+                        sample = LoadPlaySample(
                             DATA_COMPGEN(0x00660a30,
                                          lightningBoltSampleName,
                                          "LightBlt.wav"));
@@ -1638,7 +1638,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                     target->bShowPowEffect = 1;
                     gpCombatManager->powEffect(eSpellEffectLightning_Dust, 1);
                     if (!gpCombatManager->isQuickCombat())
-                        waitEndSample(sample, -1);
+                        WaitEndSample(sample, -1);
                 }
             }
         }
@@ -1672,7 +1672,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                 std::string text;
                 SAMPLE2 sample;
                 if (!gpCombatManager->isQuickCombat())
-                    sample = loadPlaySample(
+                    sample = LoadPlaySample(
                         akSpellTraits[eSpellAcidBreathDefense]
                             .m_sample);
                 long killed = target->damage(damage);
@@ -1682,7 +1682,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                 if (!gpCombatManager->isQuickCombat()) {
                     gpCombatManager->spellEffect(eSpellEffectAcidBreath, target,
                                                  100, false);
-                    waitEndSample(sample, -1);
+                    WaitEndSample(sample, -1);
                 }
                 gpCombatManager->powEffect(eSpellEffectNone, 1);
             }
@@ -2041,7 +2041,7 @@ inline void army::checkLuck()
     if (luck > 0 && SRandom(1, 24) <= min(luck, 3)) {
         iLuckStatus = 1;
         if (!gpCombatManager->isQuickCombat()) {
-            launchSample(DATA_COMPGEN(0x00660a20, goodLuckSampleName,
+            launch_sample(DATA_COMPGEN(0x00660a20, goodLuckSampleName,
                                        "goodluck.82m"),
                           -1, 3);
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_LUCK_FORMAT), getName());
@@ -2622,13 +2622,13 @@ int army::computeAttackerDamageBonuses(int base_damage,
                                          getName());
                 gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
-                SAMPLE2 sample = loadPlaySample(
+                SAMPLE2 sample = LoadPlaySample(
                     DATA_COMPGEN(0x00660a50, deathBlowSampleName,
                                  "Deathblo.wav"));
                 gpCombatManager->spellEffect(
                     eSpellEffectDeathBlow, defender, 100,
                     false);
-                waitEndSample(sample, -1);
+                WaitEndSample(sample, -1);
             }
         }
         break;
@@ -3703,7 +3703,7 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
     gpCombatManager->markCreatureEffect(group, index);
     gpCombatManager->computeMaxExtent();
     ds_memsample* shootSample =
-        gpSoundManager->memorySample(armySample[SHOOT_SAMPLE]);
+        gpSoundManager->MemorySample(armySample[SHOOT_SAMPLE]);
 
     const int numFrames = sMonFrameInfo.iAttackFrames <= 0
                            ? stdIcon->GetNumFrames(currFrameType)
@@ -3717,7 +3717,7 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
     currFrameIndex = 0;
     gpCombatManager->shootBallisticMissile(startX, startY, destX, destY,
                                            missileIcon);
-    ds_memsample* hitSample = gpSoundManager->memorySample(sample2b);
+    ds_memsample* hitSample = gpSoundManager->MemorySample(sample2b);
 
     CSprite* explosion = ResourceManager::GetSprite(
         levelsDestroyed == 0
@@ -3749,8 +3749,8 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
     }
     ResourceManager::Dispose(explosion);
     gpCombatManager->drawFrame(true, false, false, 0, true, false);
-    gpSoundManager->waitSample(shootSample, -1);
-    gpSoundManager->waitSample(hitSample, -1);
+    gpSoundManager->WaitSample(shootSample, -1);
+    gpSoundManager->WaitSample(hitSample, -1);
     if (sample2b)
         ResourceManager::Dispose(sample2b);
     cancelSpellType(ARMY_CANCEL_SPELLS_AFTER_ATTACK);
@@ -4131,7 +4131,7 @@ void army::newTurn()
             long amount = heal > 50 ? 50 : heal;
             residualDamage = heal - amount;
             if (!gpCombatManager->isQuickCombat()) {
-                SAMPLE2 sample = loadPlaySample(
+                SAMPLE2 sample = LoadPlaySample(
                     DATA_COMPGEN(0x00660a94, regenerSampleName,
                                  "Regener.wav"));
                 std::string text;
@@ -4148,7 +4148,7 @@ void army::newTurn()
                 gpCombatManager->spellEffect(
                     eSpellEffectRegenerate, this, 100,
                     false);
-                waitEndSample(sample, -1);
+                WaitEndSample(sample, -1);
             }
         }
     }
@@ -4193,13 +4193,13 @@ void army::resetRound()
             bSomeUnitsDamaged = 1;
             SAMPLE2 sample;
             if (!gpCombatManager->isQuickCombat()) {
-                sample = loadPlaySample(
+                sample = LoadPlaySample(
                     DATA_COMPGEN(0x00660aa0, poisonWaveName, "Poison.wav"));
                 gpCombatManager->showSpellMessage(1, eSpellPoison, this);
             }
             gpCombatManager->powEffect(eSpellEffectPoison, 1);
             if (!gpCombatManager->isQuickCombat())
-                waitEndSample(sample, -1);
+                WaitEndSample(sample, -1);
         }
     }
 
@@ -4357,11 +4357,11 @@ void army::castResurrect(long hex)
         return;
     SAMPLE2 sound;
     if (!gpCombatManager->isQuickCombat())
-        sound = loadPlaySample(DATA_COMPGEN(
+        sound = LoadPlaySample(DATA_COMPGEN(
             0x00660af4, resurrectSampleName, "Resurect.wav"));
     gpCombatManager->resurrect(target, numTroops * 100, false);
     if (!gpCombatManager->isQuickCombat())
-        waitEndSample(sound, -1);
+        WaitEndSample(sound, -1);
 }
 
 // Original: army::cast_demonic_resurrect; army.cpp:5419

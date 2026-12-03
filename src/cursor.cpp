@@ -71,7 +71,7 @@ void advManager::stopCursor(bool standEnd)
 
         cursorFrameCount = 0;
         if (g_walkSample)
-            gpSoundManager->stopSample(g_walkSample);
+            gpSoundManager->StopSample(g_walkSample);
         g_walkSample = NULL;
         newWalkSample = NULL;
     }
@@ -222,9 +222,9 @@ void advManager::drawCursorAlpha()
             if (bHeroMoving) {
                 cursorFrameCount = (cursorFrameCount + 1) % 8;
                 if (!cursorFrameCount && newWalkSample) {
-                    gpSoundManager->stopSample(g_walkSample);
+                    gpSoundManager->StopSample(g_walkSample);
                     g_walkSample =
-                        gpSoundManager->memorySample(newWalkSample);
+                        gpSoundManager->MemorySample(newWalkSample);
                     newWalkSample = NULL;
                 }
             } else {
@@ -631,7 +631,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     int ground = getCell(point)->GroundSet;
     if (ground != lastTerrain) {
         lastTerrain = ground;
-        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+        gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
         sample* walkSample = cursorSamples[
             getCell(curr->getLocation())->GroundSet];
@@ -642,8 +642,8 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
             newWalkSample = walkSample;
         } else {
             newWalkSample = NULL;
-            gpSoundManager->stopSample(g_walkSample);
-            g_walkSample = gpSoundManager->memorySample(walkSample);
+            gpSoundManager->StopSample(g_walkSample);
+            g_walkSample = gpSoundManager->MemorySample(walkSample);
         }
     }
 

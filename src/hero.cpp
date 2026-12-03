@@ -2069,7 +2069,7 @@ void hero::checkLevel()
 
             if (!gbInNewGameSetup && playerOwner >= 0 &&
                 gpGame->isLocalHuman(playerOwner)) {
-                launchSample("nwherolv.82m", -1, 3);
+                launch_sample("nwherolv.82m", -1, 3);
                 if (gbRemoteOn)
                     g_currentPlayer->isLocalHuman();
 

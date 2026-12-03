@@ -946,7 +946,7 @@ TCampaignBrief::~TCampaignBrief()
 {
     if (saveHeader) {
         gConfig.musicOn = oldVolume;
-        gpSoundManager->switchAmbientMusic(
+        gpSoundManager->SwitchAmbientMusic(
             giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
         backupGameHeaders(gpGame, saveHeader);
         delete saveHeader;
@@ -1116,11 +1116,11 @@ static int CampaignBriefHandler(message& msg)
         break;
 
     case TCampaignBrief::VIDEO_ID:
-        gpSoundManager->stopAllSamples(1);
+        gpSoundManager->StopAllSamples(1);
         gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
         brief->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                           heroWindow::MAX_WIDGET_ID);
-        gpSoundManager->stopAllSamples(1);
+        gpSoundManager->StopAllSamples(1);
         break;
 
     case TCampaignBrief::MAP_ENABLED_1_ID + 0:
@@ -1250,7 +1250,7 @@ static int CampaignBriefHandler(message& msg)
         giThisGamePos = gamePos;
         brief->m_campaign->startScenario(selected, choice);
         incProgressBar(true);
-        gpSoundManager->stopMP3();
+        gpSoundManager->StopMP3();
         incProgressBar(true);
         exitFlag = 1;
         break;

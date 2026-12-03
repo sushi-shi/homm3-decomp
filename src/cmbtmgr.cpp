@@ -590,7 +590,7 @@ int combatManager::open(int newPriority)
     int savedShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
     bCombatShowIt = 0;
-    gpSoundManager->stopAllSamples(1);
+    gpSoundManager->StopAllSamples(1);
     ResourceManager::del_Spr_from_Cache();  // DC cmbtmgr.cpp:599
 
     if (!isQuickCombat()) {
@@ -599,7 +599,7 @@ int combatManager::open(int newPriority)
                 DATA_COMPGEN(0x0066fee8, battleSampleFormat,
                              "battle%02d.wav"),
                 Random(1, 8) - 1);
-        sample = loadPlaySample(name);
+        sample = LoadPlaySample(name);
         gpWindowManager->fadeScreen(1, 4, 1);
     }
 
@@ -676,13 +676,13 @@ int combatManager::open(int newPriority)
         gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->ShowPointer(false);
         gpWindowManager->fadeScreen(0, 4, 0);
-        waitEndSample(sample, 10000);
+        WaitEndSample(sample, 10000);
 
         char music[100];
         sprintf(music,
                 DATA_COMPGEN(0x0066fedc, combatMusicFormat, "combat%02d"),
                 SRandom(1, 4));
-        gpSoundManager->startMP3(music, 0, 1);
+        gpSoundManager->StartMP3(music, 0, 1);
     }
 
     glTimers[8] = GameTime::Get();
@@ -958,7 +958,7 @@ DC_ADDRESS(0x05e3d8, 0x8c)
 MAC_ADDRESS(0x06f08c, 0x2c)
 void combatManager::freeArmies()
 {
-    gpSoundManager->stopAllSamples(1);
+    gpSoundManager->StopAllSamples(1);
 }
 
 // Original: combatManager::CheckNativeTerrain; cmbtmgr.cpp:1498
@@ -1492,13 +1492,13 @@ void combatManager::checkApplyGoodMorale(int group, int index)
         return;
     stack->sMonInfo.attributes = (stack->sMonInfo.attributes & ~creatureDone) | creatureMorale;
     if (!isQuickCombat()) {
-        SAMPLE2 sample = loadPlaySample(
+        SAMPLE2 sample = LoadPlaySample(
             DATA_COMPGEN(0x0066ff6c, goodMoraleSampleName, "GoodMrle.wav"));
         spellEffect(20, stack, 100, false);
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_MORALE_FORMAT),
             stack->getName());
         mainWindow->combat_message(gText, true, false);
-        waitEndSample(sample, -1);
+        WaitEndSample(sample, -1);
     }
     updateGrid(0, 1);
     drawFrame(true, false, false, 0, true, false);
@@ -1515,14 +1515,14 @@ int combatManager::checkApplyBadMorale(int group, int index)
             if (IsHuman[group] || SRandom(1, 4) != 1) {
                 stack->sMonInfo.attributes |= creatureDone;
                 if (!isQuickCombat()) {
-                    SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
+                    SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
                         0x0066ff7c, badMoraleSampleName, "BadMrle.wav"));
                     sprintf(gText,
                         g_generalText->GetText(GENERAL_TEXT_BAD_MORALE_FORMAT),
                         stack->getName());
                     mainWindow->combat_message(gText, true, false);
                     spellEffect(30, stack, 100, true);
-                    waitEndSample(sample, -1);
+                    WaitEndSample(sample, -1);
                 }
                 return 1;
             }
@@ -1556,7 +1556,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
 
     selected->sMonInfo.attributes |= creatureDone;
     if (!isQuickCombat()) {
-        SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
+        SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
             0x0066ff88, fearSampleName, "Fear.wav"));
         sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_COMBAT_FEAR_FORMAT),
@@ -1564,7 +1564,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
                 selected->getName());
         mainWindow->combat_message(gText, true, false);
         spellEffect(15, selected, 100, true);
-        waitEndSample(sample, -1);
+        WaitEndSample(sample, -1);
     }
     return 1;
 }
@@ -1751,7 +1751,7 @@ void combatManager::setNextArmy(int group, int index)
                 if (drained->mana < 0)
                     drained->mana = 0;
                 if (!isQuickCombat()) {
-                    SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
+                    SAMPLE2 sample = LoadPlaySample(DATA_COMPGEN(
                         0x0066ff94, manaDrainSampleName, "ManaDrai.wav"));
                     std::string result;
                     if (stack->numTroops == 1)
@@ -1769,7 +1769,7 @@ void combatManager::setNextArmy(int group, int index)
                     if (mainWindow)
                         mainWindow->combat_message(result.c_str(), true, false);
                     spellEffect(77, stack, 100, false);
-                    waitEndSample(sample, -1);
+                    WaitEndSample(sample, -1);
                 }
             }
             break;
@@ -1990,7 +1990,7 @@ void combatManager::keepAttack(int towerPos)
                 DATA_COMPGEN(0x0066ffa4, towerShotSampleFormat,
                              "%sshot.82m"),
                 akCreatureTypeTraits[archer->m_type].cSamplePrefix);
-        sample = loadPlaySample(gText);
+        sample = LoadPlaySample(gText);
 
         const int frames = info->iAttackFrames > 0
             ? info->iAttackFrames
@@ -2046,7 +2046,7 @@ void combatManager::keepAttack(int towerPos)
     drawFrame(true, false, false, 0, true, false);
 
     if (!isQuickCombat())
-        waitEndSample(sample, -1);
+        WaitEndSample(sample, -1);
 }
 
 VA(0x00465f20, 0xB2)
@@ -2567,7 +2567,7 @@ void combatManager::lowerDoor()
         return;
     }
 
-    SAMPLE2 sample = loadPlaySample(
+    SAMPLE2 sample = LoadPlaySample(
         DATA_COMPGEN(0x0066ffb0, drawbridgeSampleName, "drawbrg.82m"));
     Extent = combatManager::DrawbridgeLimits;
     for (int state = DOOR_UP; state >= DOOR_DOWN; state--) {
@@ -2575,7 +2575,7 @@ void combatManager::lowerDoor()
         drawFrame(true, false, true, 100, true, true);
     }
     gpSearchArray->lowerDoor();
-    waitEndSample(sample, -1);
+    WaitEndSample(sample, -1);
 }
 
 // E:\gamedcs\cmbtmgr.cpp:3400 The drawbridge animation alone,
@@ -2589,13 +2589,13 @@ void combatManager::raiseDoor()
         return;
     }
 
-    SAMPLE2 sample = loadPlaySample("drawbrg.82m");
+    SAMPLE2 sample = LoadPlaySample("drawbrg.82m");
     Extent = combatManager::DrawbridgeLimits;
     for (int state = DOOR_DOWN; state <= DOOR_UP; state++) {
         iDoorStatus = state;
         drawFrame(true, false, true, 100, true, true);
     }
-    waitEndSample(sample, -1);
+    WaitEndSample(sample, -1);
 }
 
 // E:\gamedcs\cmbtmgr.cpp:3426 The occupancy guards, then the animation;
@@ -3424,7 +3424,7 @@ void combatManager::checkRebirth()
 
             stack->sMonInfo.attributes |= creatureDone;
             if (!isQuickCombat())
-                launchSample(akSpellTraits[eSpellResurrection].m_sample,
+                launch_sample(akSpellTraits[eSpellResurrection].m_sample,
                               -1, 3);
             resurrect(stack, stack->sMonInfo.hitPoints * resurrected, false);
         }

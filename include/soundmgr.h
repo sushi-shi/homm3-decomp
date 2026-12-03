@@ -45,16 +45,16 @@ void __cdecl waitEndSampleThread(void* arglist);
 // the empty pair LoadPlaySample returns on either failure path.
 extern SAMPLE2 NULL_SAMPLE2;
 
-SAMPLE2 loadPlaySample(const char* cSampleName);
-void clearMemSample(SAMPLE2 sample2);
-void waitEndSample(SAMPLE2 sample2, int iMilliWait);
+SAMPLE2 LoadPlaySample(const char* cSampleName);
+void ClearMemSample(SAMPLE2 sample2);
+void WaitEndSample(SAMPLE2 sample2, int iMilliWait);
 
 namespace ResourceManager {
 sample* GetSample(const char* name);
 }
-SAMPLE2 loadPlaySample(const char* cSampleName);
-void waitEndSample(SAMPLE2 sample2, int iMilliWait);
-void launchSample(const char* sample_name, int max_time, int channel);
+SAMPLE2 LoadPlaySample(const char* cSampleName);
+void WaitEndSample(SAMPLE2 sample2, int iMilliWait);
+void launch_sample(const char* sample_name, int max_time, int channel);
 
 // The AIL_sample_status return domain. Only the three members this TU
 // compares against are modelled, and each one's ROLE is byte-proven -
@@ -124,7 +124,7 @@ public:
     ds_memsample* m_sampleHandles[14];
     int m_sampleNum;
     // NH3API currentTerrainMusic; retail receiveSaveGame 0x4cbdb7 reads
-    // +80 with MOVSX byte and later restores it through switchAmbientMusic.
+    // +80 with MOVSX byte and later restores it through SwitchAmbientMusic.
     // Keep the retail signed-byte width: NH3API's int32 declaration differs.
     signed char m_currentTerrainMusic;
     int m_playSounds;
@@ -152,28 +152,28 @@ public:
     // `new` this manager; the vftable at 0x63fe54 already carries the slot.
     virtual int main(message& msg);
     void initializeSamples();
-    ds_memsample* memorySample(sample* sPtr);
+    ds_memsample* MemorySample(sample* sPtr);
     int getSampleInfo(ds_memsample* inSample, short operation);
-    void switchAmbientMusic(int newMusicFileId);
-    void stopAllSamples(int bStopMusicToo);
-    void stopSample(ds_memsample* inSample);
-    void waitSample(ds_memsample* sample, int time);
-    void modifySample(ds_memsample* inSample, short sFunction, long value);
-    void adjustSoundVolumes();
-    void adjustMusicVolumes();
-    int musicPlaying();
-    void startMP3(const char* filename, int loopCount, unsigned char bStopSamples);
-    void stopMP3();
-    void resumeStream();          // 0x59ac00
+    void SwitchAmbientMusic(int newMusicFileId);
+    void StopAllSamples(int bStopMusicToo);
+    void StopSample(ds_memsample* inSample);
+    void WaitSample(ds_memsample* sample, int time);
+    void ModifySample(ds_memsample* inSample, short sFunction, long value);
+    void AdjustSoundVolumes();
+    void AdjustMusicVolumes();
+    int MusicPlaying();
+    void StartMP3(const char* filename, int loopCount, unsigned char bStopSamples);
+    void StopMP3();
+    void ResumeStream();          // 0x59ac00
     void resumeSamples();         // 0x599b90, name provisional
     void pauseSamples();          // 0x599c40, name provisional
     // WinCE defines the no-op service_sounds in SoundMgr.h:140. Complete's Miles
     // implementation is defined in soundmgr.cpp; see its platform evidence comment.
     void serviceSounds();
 
-    void setMusicVolume();                              // 0x5994b0
-    int convertVolume(int iVolumeValue, int iVolumeType);  // 0x5996c0
-    void threadStopMP3();                               // 0x59b080
+    void SetMusicVolume();                              // 0x5994b0
+    int ConvertVolume(int iVolumeValue, int iVolumeType);  // 0x5996c0
+    void ThreadStopMP3();                               // 0x59b080
 };
 
 // Retail .bss 0x699290: non-zero suppresses every sound path (a
@@ -241,9 +241,9 @@ struct MP3ResumePosition {
 extern MP3ResumePosition g_mp3ResumePositions[50];
 extern int g_mp3ResumePositionCount;
 
-void __cdecl processMP3Stop(void* nothing);
+void __cdecl ProcessMP3Stop(void* nothing);
 
-void __cdecl processStopAndPlayMP3(void* arglist);
+void __cdecl ProcessStopAndPlayMP3(void* arglist);
 
 // Retail .rdata/.data 0x684ae8: the nine terrain music base names
 // SwitchAmbientMusic hands to StartMP3, indexed [id - 2] for ids 2..10

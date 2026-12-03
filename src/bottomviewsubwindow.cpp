@@ -135,7 +135,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
         iconName = "NewDay.def";
         text = format_string("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_DAY],
             static_cast<unsigned short>(gpGame->day));
-        launchSample("newday.wav", 30000, 3);
+        launch_sample("newday.wav", 30000, 3);
     }
 
     m_icon = new iconWidget(0, 0, 175, 166, id++, iconName, 0, 0, false, 0,

@@ -77,7 +77,7 @@ hand-applied names:
 | `(TCreatureType)-1` | `CREATURE_NONE` |
 | recruit status and creature-frame ids | `RECRUIT_STATUS_ID`, `RECRUIT_CREATURE_0_ID` |
 | Miles preferences 15/33/34 | `DIG_USE_WAVEOUT`, `DIG_USE_MSS_MIXER`, `DIG_DS_FRAGMENT_SIZE` (Mss.h) |
-| `convertVolume(..., 100)` | `VOLUME_TYPE_100` |
+| `ConvertVolume(..., 100)` | `VOLUME_TYPE_100` |
 | copied extents | `sizeof` of the field (the two `REG_SZ` writes, `setWinText`'s table bound) |
 
 ## Files fully reviewed (first worker; the Coverage table above supersedes this)
@@ -124,7 +124,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | --- | --- |
 | `creature_bank.cpp` `initialize_creature_bank_traits` | the guard admits a 13-row sheet (two headers and one row per bank), but the loop reads one row per bank level: 2 + 11 * 4 |
 | `soundmgr.cpp` `soundManager::open` | the bit-depth downgrade tests for 8-bit output and stores 8 again, so 16-bit output never retries at 8 bits and a failing 8-bit device retries forever |
-| `soundmgr.cpp` `threadStopMP3` | appends to the 50-entry `g_mp3ResumePositions` with no bound check |
+| `soundmgr.cpp` `ThreadStopMP3` | appends to the 50-entry `g_mp3ResumePositions` with no bound check |
 | `misc.cpp` `ReadPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
 | `misc.cpp` `get_available_disk_space` | the 32-bit product wraps once 4 GiB or more is free |
 | `cursor.cpp` `validMove` | tests destY against `MAP_WIDTH` (harmless: maps are square); comment deferred |

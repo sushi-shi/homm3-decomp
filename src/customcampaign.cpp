@@ -2377,7 +2377,7 @@ VA(0x00488ee0, 0x1D)
 MAC_ADDRESS(0x097548, 0x44)
 void TCampaignBrief::CampaignHeaderStruct::startMusic()
 {
-    gpSoundManager->startMP3(g_campaignMusicTraits[m_campaignMusic].m_name, 0, 1);
+    gpSoundManager->StartMP3(g_campaignMusicTraits[m_campaignMusic].m_name, 0, 1);
 }
 
 // Mac retains this shared prerequisite check; both the start-option
@@ -2575,10 +2575,10 @@ void TCampaignBrief::MapTextStruct::play()
             }
 
             // Complete uses the Miles stream-status import here (Mac retains
-            // musicPlaying).
+            // MusicPlaying).
             if (!speechStarted && (mp3Started || m_audio == -1)
                 && speech) {
-                gpSoundManager->memorySample(speech);
+                gpSoundManager->MemorySample(speech);
                 speechStarted = 1;
             } else if (mp3Started) {
                 if (speech && !speechDone) {
@@ -2592,7 +2592,7 @@ void TCampaignBrief::MapTextStruct::play()
             } else if (music && AIL_stream_status(MP3stream)
                                     != AIL_STREAM_PLAYING) {
                 gConfig.musicOn /= 2;
-                gpSoundManager->startMP3(music, 0, 1);
+                gpSoundManager->StartMP3(music, 0, 1);
                 mp3Started = 1;
             }
 
@@ -2630,7 +2630,7 @@ void TCampaignBrief::MapTextStruct::play()
     } while (!finished);
 
     if (speech) {
-        gpSoundManager->stopSample(speech->memSample.memHSample);
+        gpSoundManager->StopSample(speech->memSample.memHSample);
         speech->dispose();
     }
     delete strip;
@@ -2642,7 +2642,7 @@ void TCampaignBrief::MapTextStruct::play()
 MAC_ADDRESS(0x097dbc, 0x64)
 void TCampaignBrief::CampaignHeaderStruct::playScenarioText(int which, bool epilogue)
 {
-    gpSoundManager->stopAllSamples(1);
+    gpSoundManager->StopAllSamples(1);
     m_scenarios[which]->playText(epilogue);
 }
 

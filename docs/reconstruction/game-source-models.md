@@ -208,8 +208,8 @@ callers. These references are source-lifetime hypotheses, not declarations
 proved by DC's empty optimized-local inventory.
 
 The unfenced value control `338a47b3bd2bded6fbade5ae` retains the same helper
-body but removes the named calls at setMusicVolume +0x1f, modifySample +0x9a,
-memorySample +0x15a and processStopAndPlayMP3 +0x25. The four bodies grow,
+body but removes the named calls at SetMusicVolume +0x1f, ModifySample +0x9a,
+MemorySample +0x15a and ProcessStopAndPlayMP3 +0x25. The four bodies grow,
 and their scores drop to 0%, 57.3125%, 81.0864%, and 83.8794%. Direct reads
 also expand the helper, with either guard form. Nested value/reference forms
 keep all four calls, but only the short-circuit reference form preserves the

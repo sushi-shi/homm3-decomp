@@ -95,7 +95,7 @@ void advManager::CastSpell(SpellID whichSpell)
         Identify(level);
         break;
     case eSpellViewEarth:
-        launchSample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
+        launch_sample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
                                    "view.wav"),
                       -1, 3);
         ViewWorld(eSpellViewEarth, level);
@@ -105,7 +105,7 @@ void advManager::CastSpell(SpellID whichSpell)
         Disguise(level);
         break;
     case eSpellViewAir:
-        launchSample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
+        launch_sample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
                                    "view.wav"),
                       -1, 3);
         ViewWorld(eSpellViewAir, level);
@@ -227,13 +227,13 @@ void advManager::SummonBoat(TSkillMastery level)
                               ((x - map_origin.x) + 3) * 32, ((y - map_origin.y) + 2) * 32);
         boatLimits.Clip(g_advMapViewLimits);
 
-        SAMPLE2 sample = loadPlaySample(traits.m_sample);
+        SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->saveFizzleSourceX(boatLimits);
         completeDraw(false);
         gpWindowManager->fizzleForwardX(boatLimits, -1);
         updateScreen(0, 0);
         reseed(0, 0);
-        waitEndSample(sample, -1);
+        WaitEndSample(sample, -1);
     } else if (gpGame->isLocalHuman(who->playerOwner)) {
         sprintf(gText,
                 (*g_generalText)[GENERAL_TEXT_SUMMON_BOAT_FAILED_FORMAT],
@@ -286,13 +286,13 @@ void advManager::SkuttleBoat(TSkillMastery level)
             32 * (theBoat.mapY - map_origin.y + 2));
         boatLimits.Clip(g_advMapViewLimits);
 
-        SAMPLE2 sample = loadPlaySample(traits.m_sample);
+        SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->saveFizzleSourceX(boatLimits);
         completeDraw(false);
         gpWindowManager->fizzleForwardX(boatLimits, -1);
         theBoat.allocated = 0;
         reseed(0, 0);
-        waitEndSample(sample, -1);
+        WaitEndSample(sample, -1);
     } else {
         if (gpGame->isLocalHuman(who->playerOwner)) {
             sprintf(gText,
@@ -506,14 +506,14 @@ MAC_ADDRESS(0x01e798, 0x138)
 void advManager::Identify(TSkillMastery level)
 {
     hero* who = gpGame->getCurrHero();
-    SAMPLE2 sample = loadPlaySample(akSpellTraits[eSpellVisions].m_sample);
+    SAMPLE2 sample = LoadPlaySample(akSpellTraits[eSpellVisions].m_sample);
     who->identifyLevel = level;
     if (gpGame->isLocalHuman(who->playerOwner)) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_VISIONS_CAST),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
     who->useSpell(who->getManaCost(eSpellVisions));
-    waitEndSample(sample, -1);
+    WaitEndSample(sample, -1);
 }
 
 // E:\gamedcs\advspells.cpp:629
@@ -529,11 +529,11 @@ void advManager::WaterWalk(TSkillMastery level)
     if (who->canWalkOnWater(false))
         return;
 
-    SAMPLE2 sample = loadPlaySample(traits->m_sample);
+    SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->walkOnWater(level);
     reseed(0, 0);
     who->useSpell(who->getManaCost(eSpellWaterWalk));
-    waitEndSample(sample, -1);
+    WaitEndSample(sample, -1);
 }
 
 // E:\gamedcs\advspells.cpp:654
@@ -543,10 +543,10 @@ MAC_ADDRESS(0x01e9f8, 0xc8)
 void advManager::Disguise(TSkillMastery level)
 {
     hero* who = gpGame->getCurrHero();
-    SAMPLE2 sample = loadPlaySample(akSpellTraits[eSpellDisguise].m_sample);
+    SAMPLE2 sample = LoadPlaySample(akSpellTraits[eSpellDisguise].m_sample);
     who->disguiseLevel = level;
     who->useSpell(who->getManaCost(eSpellDisguise));
-    waitEndSample(sample, -1);
+    WaitEndSample(sample, -1);
 }
 
 // E:\gamedcs\advspells.cpp:674
@@ -570,10 +570,10 @@ void advManager::Flight(TSkillMastery level)
         return;
     }
 
-    SAMPLE2 sample = loadPlaySample(traits->m_sample);
+    SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->fly(level);
     reseed(0, 0);
-    waitEndSample(sample, -1);
+    WaitEndSample(sample, -1);
 }
 
 // Its three parameters do three different jobs: bIsRemoteMove means another
@@ -609,7 +609,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
     SAMPLE2 teleportSample;
     teleportSample.playSample = NULL;
     if (draw_changes || g_currentPlayer->isLocalHuman()) {
-        teleportSample = loadPlaySample(sample_name);
+        teleportSample = LoadPlaySample(sample_name);
         completeDraw(false);
         if (draw_changes && !g_currentPlayer->isLocalHuman()) {
             if ((gConfig.BlackoutComputer == 0
@@ -654,7 +654,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
             gpAdvManager->redrawAdvScreen(0, 0);
             gpWindowManager->fizzleForwardX(8, 8, 0x250, 0x220, -1);
             if (teleportSample.playSample != NULL)
-                waitEndSample(teleportSample, -1);
+                WaitEndSample(teleportSample, -1);
         }
     } else {
         cursorVisible = 0;
@@ -671,7 +671,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
 
     if (newCell->GroundSet != lastTerrain && bShowIt) {
         lastTerrain = newCell->GroundSet;
-        gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
+        gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 
     reseed(0, 0);

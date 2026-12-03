@@ -142,7 +142,7 @@ mac_section = 1
 mac_offset = 0x528948
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Windows showCongrats reads retail soundManager pointer 0x6993c4 before startMP3; Mac reads TOC 1+0x738 -> pointer storage 1+0x528948 at 0x115e38. Canonical header extern is annotated; no owning definition is located. Four zero-filled BSS bytes bind external address only. Full ordinary KB object confirms source-owned gpSoundManager RW4 zero UDATA and indirect IL uses; strict same-TU binding validates the authored storage against native bytes."
+evidence = "Windows showCongrats reads retail soundManager pointer 0x6993c4 before StartMP3; Mac reads TOC 1+0x738 -> pointer storage 1+0x528948 at 0x115e38. Canonical header extern is annotated; no owning definition is located. Four zero-filled BSS bytes bind external address only. Full ordinary KB object confirms source-owned gpSoundManager RW4 zero UDATA and indirect IL uses; strict same-TU binding validates the authored storage against native bytes."
 
 [[data]]
 retail_va = 0x006993cc
@@ -309,7 +309,7 @@ mac_offset = 0x4a7d7
 mac_size = 13
 units = ["kb"]
 sha256 = "eea46e60d4844961d6df0dfea67e07fe822e1a06750589de73e686d45c27acaa"
-evidence = "Win Scenario NUL is canonical congratsMusicName DATA_COMPGEN at Windows 0x66c29c in src/kb.cpp. Mac showCongrats loads its pointer via TOC 1+0x2838 -> 1+0x4a7d7 at 0x115e40 immediately before startMP3. All 13 bytes including NUL are pinned."
+evidence = "Win Scenario NUL is canonical congratsMusicName DATA_COMPGEN at Windows 0x66c29c in src/kb.cpp. Mac showCongrats loads its pointer via TOC 1+0x2838 -> 1+0x4a7d7 at 0x115e40 immediately before StartMP3. All 13 bytes including NUL are pinned."
 
 [[constants]]
 mac_section = 1

@@ -879,7 +879,7 @@ void lostGame()
 {
     unsigned char done = 0;
     VideoOpen(34, 0, 0, 0, 0, 0, true, true);
-    gpSoundManager->startMP3("UltimateLose", 1, 1);
+    gpSoundManager->StartMP3("UltimateLose", 1, 1);
     for (int i = 0; i < 3; i++) {
         Sleep(500);
         gpSoundManager->serviceSounds();
@@ -918,7 +918,7 @@ void lostGame()
         gpSoundManager->serviceSounds();
         Sleep(100);
         // Complete calls the Miles stream-status import here (Mac calls
-        // musicPlaying).
+        // MusicPlaying).
         status = AIL_stream_status(MP3stream);
     } while (MP3stream && !done && status == AIL_STREAM_PLAYING);
 }
@@ -1374,7 +1374,7 @@ int oldmain()
             gpWindowManager->colorCyclingOn = 1;
             computeAdvNetControl();
             gbGameInitialized = 1;
-            gpSoundManager->stopAllSamples(1);
+            gpSoundManager->StopAllSamples(1);
 
             if (gbInCampaign
                 && gpGame->sCampaign.m_mapScores[gpGame->sCampaign.iCurMap]
@@ -1401,7 +1401,7 @@ int oldmain()
                     || command == TMainMenu::RESTART_ID
                     || g_runStartEventsOnEntry) {
                     g_runStartEventsOnEntry = 0;
-                    launchSample(
+                    launch_sample(
                         DATA_COMPGEN(0x00660c80, oldMainNewDaySample,
                                      "newday.wav"),
                         30000, 3);
@@ -1413,7 +1413,7 @@ int oldmain()
                 gpExec->MainLoop();
                 gpSoundManager->m_playSounds = 1;
                 g_goSolo = false;
-                gpSoundManager->stopAllSamples(1);
+                gpSoundManager->StopAllSamples(1);
                 gpExec->RemoveManager(gpAdvManager);
                 gpWindowManager->fadeScreen(1, 4, false);
 
@@ -1508,7 +1508,7 @@ int oldmain()
                 if (!gbShowHighScore)
                     gpWindowManager->colorCyclingOn = 1;
                 else
-                    gpSoundManager->startMP3(
+                    gpSoundManager->StartMP3(
                         DATA_COMPGEN(0x0066c29c, congratsMusicName,
                                      "Win Scenario"),
                         0, 1);
@@ -3733,7 +3733,7 @@ static void showCongrats(int hsType)
         strcpy(temp, (*g_generalText)[GENERAL_TEXT_CHEATER]);
     temp[0] = static_cast<char>(toupper(temp[0]));
     VideoOpen(0x23, 0, 0, 0, 0, 1, false, true);
-    gpSoundManager->startMP3(
+    gpSoundManager->StartMP3(
         DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, 1);
     congratsWait(hsType, temp, baseScore, score, dayz);
     VideoClose();
