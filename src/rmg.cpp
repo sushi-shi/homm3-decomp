@@ -407,10 +407,6 @@ int getRmgDistance(TRmgPoint first, TRmgPoint second)
 
 typedef std::set<TRmgPoint> TRmgPointSet;
 
-// Complete-only creature reward values: seven signed dwords at 0x6824e0.
-DATA(0x006824E0)
-int g_rmgCreatureValueByLevel[7] = {5000, 7000, 9000, 12000, 16000, 21000, 27000};
-
 // Vtable 0x640a74 slots 1/2 retain the shared empty/true bodies at
 // 0x5bc690/0x484620. These are real base-class defaults, not missing hooks.
 void type_object::releaseReservation() {}
@@ -540,13 +536,12 @@ void type_progress_bar::setTotal(int totalSteps)
 }
 
 namespace {
-
-DATA(0x006409A0)
-static const int g_rmgLandRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {2, 0, 3, 1};
-
-DATA(0x006409B0)
-static const int g_rmgSnowRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {7, 5, 4, 6};
-
+// Four six-entry tables drive Complete's guarded-zone connection strength.
+// Six dwords per row in the pinned Complete image; original names unknown.
+DATA(0x006823F0) int g_rmgGuardThresholdLow[RMG_GUARD_STRENGTH_COUNT] = {50000, 2500, 1500, 1000, 500, 0};
+DATA(0x00682408) int g_rmgGuardThresholdHigh[RMG_GUARD_STRENGTH_COUNT] = {50000, 7500, 7500, 7500, 5000, 5000};
+DATA(0x00682420) int g_rmgGuardScaleLow[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 6, 6};
+DATA(0x00682438) int g_rmgGuardScaleHigh[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 4, 6};
 // Terrain-indexed town preferences consumed by initialization 0x53bf85.
 // Nine four-entry rows read from the SHA-256-pinned retail image; a row ends
 // at eTownNeutral and the rest is zero fill. The unusual sentinel/version
@@ -564,7 +559,6 @@ int g_rmgTerrainTownChoices[9][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
     {TOWN_INFERNO, eTownNeutral, 0, 0},                           // lava
     {eTownNeutral, 0, 0, 0}                                       // water
 };
-
 // Town-alignment preference used by chooseTerrain 0x532ace..0x532ad5.
 // Nine dwords from the SHA-256-pinned Complete image; this is a distinct
 // RMG table, not armygrp's native-terrain table at 0x643698. Role-derived
@@ -574,6 +568,40 @@ static const int g_rmgTownNativeTerrains[9] = {
     eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava, eTerrainDirt,
     eTerrainDirt, eTerrainRough, eTerrainSwamp, eTerrainGrass
 };
+// Pinned retail 0x6408ec..0x64099f: decoration type ordinals, excluding
+// terrain holes, rivers and roads. The final six are the expansion
+// decorations, which the shared object type enum does not name. Role-derived
+// table name.
+DATA(0x006408EC)
+static const int g_rmgDecorationTypes[45] = {
+    TERRAIN_BRUSH, TERRAIN_BUSH, TERRAIN_CACTUS, TERRAIN_CANYON,
+    TERRAIN_CRATER, TERRAIN_DEAD_VEGETATION, TERRAIN_FLOWER,
+    TERRAIN_FROZEN_LAKE, TERRAIN_HEDGE, TERRAIN_HILL, TERRAIN_KELP,
+    TERRAIN_LAKE, TERRAIN_LAVA_FLOW, TERRAIN_LAVA_LAKE, TERRAIN_MUSHROOM,
+    TERRAIN_LOG, TERRAIN_MANDRAKE, TERRAIN_MOSS, TERRAIN_MOUND,
+    TERRAIN_MOUNTAIN, TERRAIN_OAK_TREE, TERRAIN_OUTCROPPING,
+    TERRAIN_PINE_TREE, TERRAIN_PLANT, TERRAIN_ROCK, TERRAIN_SAND_DUNE,
+    TERRAIN_SAND_PIT, TERRAIN_SHRUB, TERRAIN_SKULL, TERRAIN_STALAGMITE,
+    TERRAIN_STUMP, TERRAIN_TAR_PIT, TERRAIN_TREE, TERRAIN_VINE,
+    TERRAIN_VOLCANIC_VENT, TERRAIN_VOLCANO, TERRAIN_WILLOW_TREE,
+    TERRAIN_YUCCA_TREE, TERRAIN_REEF, RMG_OBJECT_DESERT_HILLS,
+    RMG_OBJECT_DIRT_HILLS, RMG_OBJECT_GRASS_HILLS, RMG_OBJECT_ROUGH_HILLS,
+    RMG_OBJECT_SUBTERRANEAN_ROCKS, RMG_OBJECT_SWAMP_FOLIAGE
+};
+DATA(0x006409A0)
+static const int g_rmgLandRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {2, 0, 3, 1};
+DATA(0x006409B0)
+static const int g_rmgSnowRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {7, 5, 4, 6};
+}  // namespace
+
+// After g_rmgTerrainTownChoices in retail .data (0x6824e0 behind 0x682450)
+// and before g_rmgDirectionCosines (0x682500), so the anonymous namespace
+// closes around it: it is the one external table of the run (rmg.h).
+// Complete-only creature reward values: seven signed dwords at 0x6824e0.
+DATA(0x006824E0)
+int g_rmgCreatureValueByLevel[7] = {5000, 7000, 9000, 12000, 16000, 21000, 27000};
+
+namespace {
 
 // Thirty-two radial directions used by the placement and boundary passes.
 // Direction k lies k * 11.25 degrees from east; y grows southward, so k turns
@@ -596,13 +624,6 @@ double g_rmgDirectionSines[RMG_RADIAL_DIRECTION_COUNT] = {
     0.0, -0.1951, -0.3827, -0.5556, -0.7071, -0.8315, -0.9239, -0.9807,
     -1.0, -0.9807, -0.9239, -0.8315, -0.7071, -0.5556, -0.3827, -0.1951
 };
-
-// Four six-entry tables drive Complete's guarded-zone connection strength.
-// Six dwords per row in the pinned Complete image; original names unknown.
-DATA(0x006823F0) int g_rmgGuardThresholdLow[RMG_GUARD_STRENGTH_COUNT] = {50000, 2500, 1500, 1000, 500, 0};
-DATA(0x00682408) int g_rmgGuardThresholdHigh[RMG_GUARD_STRENGTH_COUNT] = {50000, 7500, 7500, 7500, 5000, 5000};
-DATA(0x00682420) int g_rmgGuardScaleLow[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 6, 6};
-DATA(0x00682438) int g_rmgGuardScaleHigh[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4, 4, 6};
 
 DATA(0x00682700)
 static const char* g_rmgWaterNames[3] = {
@@ -3719,27 +3740,6 @@ void t_abstract_random_generator::addObject(type_object* object, TRmgMapPosition
     m_map.addObject(*object, position);
     m_objects.push_back(object);
 }
-
-// Pinned retail 0x6408ec..0x64099f: decoration type ordinals, excluding
-// terrain holes, rivers and roads. The final six are the expansion
-// decorations, which the shared object type enum does not name. Role-derived
-// table name.
-DATA(0x006408EC)
-static const int g_rmgDecorationTypes[45] = {
-    TERRAIN_BRUSH, TERRAIN_BUSH, TERRAIN_CACTUS, TERRAIN_CANYON,
-    TERRAIN_CRATER, TERRAIN_DEAD_VEGETATION, TERRAIN_FLOWER,
-    TERRAIN_FROZEN_LAKE, TERRAIN_HEDGE, TERRAIN_HILL, TERRAIN_KELP,
-    TERRAIN_LAKE, TERRAIN_LAVA_FLOW, TERRAIN_LAVA_LAKE, TERRAIN_MUSHROOM,
-    TERRAIN_LOG, TERRAIN_MANDRAKE, TERRAIN_MOSS, TERRAIN_MOUND,
-    TERRAIN_MOUNTAIN, TERRAIN_OAK_TREE, TERRAIN_OUTCROPPING,
-    TERRAIN_PINE_TREE, TERRAIN_PLANT, TERRAIN_ROCK, TERRAIN_SAND_DUNE,
-    TERRAIN_SAND_PIT, TERRAIN_SHRUB, TERRAIN_SKULL, TERRAIN_STALAGMITE,
-    TERRAIN_STUMP, TERRAIN_TAR_PIT, TERRAIN_TREE, TERRAIN_VINE,
-    TERRAIN_VOLCANIC_VENT, TERRAIN_VOLCANO, TERRAIN_WILLOW_TREE,
-    TERRAIN_YUCCA_TREE, TERRAIN_REEF, RMG_OBJECT_DESERT_HILLS,
-    RMG_OBJECT_DIRT_HILLS, RMG_OBJECT_GRASS_HILLS, RMG_OBJECT_ROUGH_HILLS,
-    RMG_OBJECT_SUBTERRANEAN_ROCKS, RMG_OBJECT_SWAMP_FOLIAGE
-};
 
 // Map-decoration caller 0x537a59 passes a position value and progress share.
 // The body uses base fields and virtual object insertion; ownership/name provisional.
