@@ -59,12 +59,18 @@ void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
 // byte/short extraction slots, as the value-returning reads do. Keep the
 // player mask as an addressable byte: retail tests its stack slot each
 // iteration. Passing the flag reads without `!= 0` is byte-identical.
-// Loki's operator>> is a friend and goes through every setter; this member
-// assigns the two unchecked flags directly and keeps the asserted setters.
-// Through the flag setters (three more sites after the loop) the player
-// setter's nested budget is 69 and its proxy assignment (cost 43) stays a
-// call (below 97.66); `.set` in the setter instead keeps retail's call but
-// not its hoisted mask address (97.66).
+// FLAGGED FOR CLEANUP (accepted for 100%): Loki's RoE operator>> (a friend)
+// goes through every setter, setBApplyToComputer included (RoE has no human
+// flag); this member assigns both flags directly. With Loki's subscript
+// setter, Complete's read() needs three fewer inline sites after the loop for
+// the player setter's proxy assignment to expand: through the three flag
+// setter calls its nested budget is (885 - 48) / 12 = 69, and operator[]
+// (41) leaves 28 for operator= (cost 43), which stays a call (below 97.66);
+// `.set` in the setter keeps retail's call but not its hoisted mask address
+// (97.66). Direct assignment is one way to remove the three sites. Not
+// tried: the flag setters defined out of line or after read(), or one
+// combined human/computer setter. A later pass should look for the original
+// spelling.
 VA(0x004c025c, 0x150)
 void TTimedEvent::read(TRawIStream* pIStream, int version)
 {
