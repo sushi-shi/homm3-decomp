@@ -242,10 +242,10 @@ void aiArrangeArmy(armyGroup& currentArmy);
 // find_all_destinations vectors these records.
 struct HeroDestination : public type_point {
 public:
-    long m_value;
-    long m_moveCost;
-    unsigned char m_isNearby;
-    unsigned char m_isCritical;
+    long value;
+    long move_cost;
+    unsigned char is_nearby;
+    unsigned char is_critical;
 
     // CodeView dc 0x380f0 marks this default constructor compiler-generated
     // (compgenx). The type_point base supplies its implicit construction.

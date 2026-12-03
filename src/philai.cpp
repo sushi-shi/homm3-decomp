@@ -655,7 +655,7 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
     if (currentHero->targetX < 0)
         currentHero->target_is_critical = 0;
     destination.x = -1;
-    destination.m_isNearby = 0;
+    destination.is_nearby = 0;
     rawValue = 0;
 
     long maxDistance = 1000;
@@ -681,7 +681,7 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
         rv = aiChooseDestination(currentHero, maxDistance, destination,
                                    rawValue, true, exploreMode);
         if (!((destination.x < 0
-               || (rv < 0 && !destination.m_isCritical))
+               || (rv < 0 && !destination.is_critical))
               && gpSearchArray->limitWasReached()
               && maxDistance < maximumDistance))
             break;
