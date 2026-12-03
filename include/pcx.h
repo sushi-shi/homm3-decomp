@@ -50,14 +50,14 @@
 #include "platform.h"
 
 struct PcxData {
-    int m_pcXvers;
-    unsigned int m_width;
-    unsigned int m_length;
-    int m_bpPixel;
-    int m_nplanes;
-    int m_bytesPerLine;
-    int m_palInt;
-    int m_vbitcount;
+    int PCXvers;
+    unsigned int width;
+    unsigned int length;
+    int BPPixel;
+    int Nplanes;
+    int BytesPerLine;
+    int PalInt;
+    int vbitcount;
 };
 
 struct imgdes {

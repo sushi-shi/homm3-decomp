@@ -71,22 +71,22 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
         if (file < 0)
             return -4;
         height = image->endy - image->sty + 1;
-        if (height > data.m_length)
-            height = data.m_length;
+        if (height > data.length)
+            height = data.length;
         width = image->endx - image->stx + 1;
-        if (width > data.m_width)
-            width = data.m_width;
+        if (width > data.width)
+            width = data.width;
         mode = victorPcxInvalidMode;
-        if (data.m_nplanes == victorPcxSinglePlane) {
-            if (data.m_bpPixel == victorIndexedColor)
+        if (data.Nplanes == victorPcxSinglePlane) {
+            if (data.BPPixel == victorIndexedColor)
                 mode = victorPcxIndexedMode;
-            else if (data.m_bpPixel == victorMonochrome)
+            else if (data.BPPixel == victorMonochrome)
                 mode = victorPcxMonochromeMode;
-            else if (data.m_bpPixel == victorFourBitColor)
+            else if (data.BPPixel == victorFourBitColor)
                 mode = victorPcxNibbleMode;
-        } else if (data.m_nplanes == victorPcxEgaPlanes && data.m_bpPixel == victorMonochrome) {
+        } else if (data.Nplanes == victorPcxEgaPlanes && data.BPPixel == victorMonochrome) {
             mode = victorPcxFourPlaneMode;
-        } else if (data.m_nplanes == victorPcxRgbPlanes && data.m_bpPixel == victorIndexedColor) {
+        } else if (data.Nplanes == victorPcxRgbPlanes && data.BPPixel == victorIndexedColor) {
             mode = victorPcxRgbMode;
         }
         status = mode;
@@ -96,7 +96,7 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
             consumed = 0;
             refillAt = 0;
             buffered = 0;
-            encodedRowBytes = data.m_bytesPerLine * data.m_nplanes;
+            encodedRowBytes = data.BytesPerLine * data.Nplanes;
             planesRemaining = victorPcxRgbPlanes;
             input = static_cast<unsigned char*>(malloc(victorPcxInputCapacity
                 + g_victorPcxScratchRows[mode - 1] * encodedRowBytes));
@@ -106,7 +106,7 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
                 decoded = input + victorPcxInputCapacity;
                 planeStart = input + victorPcxInputCapacity + encodedRowBytes;
                 plane = planeStart;
-                decodeBytes = mode == victorPcxRgbMode ? data.m_bytesPerLine : encodedRowBytes;
+                decodeBytes = mode == victorPcxRgbMode ? data.BytesPerLine : encodedRowBytes;
                 offset = (image->bmh->biHeight - image->sty - 1)
                     * image->buffwidth + (image->bmh->biBitCount * image->stx >> 3);
                 destination = image->ibuff + offset;
@@ -139,7 +139,7 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
                         } while (--pixels);
                         goto copyRow;
                     case victorPcxFourPlaneMode:
-                        victorUnpackFourPlanes(destination, decoded, data.m_bytesPerLine, width);
+                        victorUnpackFourPlanes(destination, decoded, data.BytesPerLine, width);
                         break;
                     case victorPcxMonochromeMode:
                         victorInsertBits(destination, decoded, image->stx, width);

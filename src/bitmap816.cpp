@@ -136,8 +136,8 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
     if (error)
         return 1;
 
-    Width = pdat.m_width;
-    Height = pdat.m_length;
+    Width = pdat.width;
+    Height = pdat.length;
     Pitch = Width;
     ImageSize = Width * Height;
     DataSize = ImageSize;
@@ -145,8 +145,8 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, pdat.m_width, pdat.m_length,
-               pdat.m_bpPixel * pdat.m_nplanes);
+    allocimage(&pcxfile, pdat.width, pdat.length,
+               pdat.BPPixel * pdat.Nplanes);
     loadpcx(filename, &pcxfile);
     flipimage(&pcxfile, &pcxfile);
 

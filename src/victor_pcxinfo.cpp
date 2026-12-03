@@ -27,18 +27,18 @@ int __stdcall pcxinfo(const char* filename, PcxData* data)
     _lread(file, &header, sizeof(header));
     if (header.m_manufacturer == victorPcxManufacturer
         && header.m_encoding == victorPcxRleEncoding) {
-        data->m_pcXvers = header.m_version;
-        data->m_width = header.m_maxX - header.m_minX + 1;
-        data->m_length = header.m_maxY - header.m_minY + 1;
-        data->m_nplanes = header.m_planes;
-        data->m_bytesPerLine = header.m_bytesPerLine;
-        data->m_palInt = header.m_paletteType;
-        data->m_bpPixel = header.m_bitsPerPixel;
-        data->m_vbitcount = data->m_bpPixel * data->m_nplanes;
+        data->PCXvers = header.m_version;
+        data->width = header.m_maxX - header.m_minX + 1;
+        data->length = header.m_maxY - header.m_minY + 1;
+        data->Nplanes = header.m_planes;
+        data->BytesPerLine = header.m_bytesPerLine;
+        data->PalInt = header.m_paletteType;
+        data->BPPixel = header.m_bitsPerPixel;
+        data->vbitcount = data->BPPixel * data->Nplanes;
         if ((header.m_bitsPerPixel == victorMonochrome
              && header.m_planes == victorPcxEgaPlanes)
             || header.m_bitsPerPixel == victorFourBitColor)
-            data->m_vbitcount = victorIndexedColor;
+            data->vbitcount = victorIndexedColor;
     } else {
         status = -16;
     }
@@ -63,10 +63,10 @@ int __stdcall victorReadPcxPalette(const char* filename, RGBQUAD* palette)
     int status = pcxinfo(filename, &data);
     if (status)
         return status;
-    if ((data.m_pcXvers == victorPcxVersionThree
-         || data.m_pcXvers == victorPcxVersionWithPalette)
-        && (data.m_bpPixel != victorIndexedColor || data.m_nplanes != victorPcxRgbPlanes)) {
-        colors = 1 << (data.m_bpPixel * data.m_nplanes);
+    if ((data.PCXvers == victorPcxVersionThree
+         || data.PCXvers == victorPcxVersionWithPalette)
+        && (data.BPPixel != victorIndexedColor || data.Nplanes != victorPcxRgbPlanes)) {
+        colors = 1 << (data.BPPixel * data.Nplanes);
         unsigned char* buffer = static_cast<unsigned char*>(calloc(770, 1));
         if (!buffer)
             return -14;

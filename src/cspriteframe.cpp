@@ -185,9 +185,9 @@ int CSpriteFrame::importPCXFile(const char* filename)
     if (error)
         return 1;
 
-    Width = pdat.m_width;
-    Height = pdat.m_length;
-    Pitch = pdat.m_width;
+    Width = pdat.width;
+    Height = pdat.length;
+    Pitch = pdat.width;
     DataSize = ImageSize = Width * Height;
     CroppedX = 0;
     CroppedY = 0;
@@ -197,8 +197,8 @@ int CSpriteFrame::importPCXFile(const char* filename)
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, pdat.m_width, pdat.m_length,
-               pdat.m_bpPixel * pdat.m_nplanes);
+    allocimage(&pcxfile, pdat.width, pdat.length,
+               pdat.BPPixel * pdat.Nplanes);
     loadpcx(filename, &pcxfile);
     flipimage(&pcxfile, &pcxfile);
     for (int y = 0; y < Height; ++y)
@@ -218,12 +218,12 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
     if (error)
         return 1;
 
-    Width = CroppedWidth = pdat.m_width;
-    Height = CroppedHeight = pdat.m_length;
-    Pitch = pdat.m_width;
+    Width = CroppedWidth = pdat.width;
+    Height = CroppedHeight = pdat.length;
+    Pitch = pdat.width;
     DataSize = ImageSize = Width * Height;
-    allocimage(&pcxfile, pdat.m_width, pdat.m_length,
-               pdat.m_bpPixel * pdat.m_nplanes);
+    allocimage(&pcxfile, pdat.width, pdat.length,
+               pdat.BPPixel * pdat.Nplanes);
     loadpcx(filename, &pcxfile);
     flipimage(&pcxfile, &pcxfile);
 
@@ -298,7 +298,7 @@ int CSpriteFrame::importCroppedPCXFile(const char* filename)
         source += pcxfile.buffwidth;
     }
     // DC retains the original PCX width as Pitch even after packing the crop.
-    Pitch = pdat.m_width;
+    Pitch = pdat.width;
     freeimage(&pcxfile);
     return 0;
 }

@@ -114,16 +114,16 @@ int Bitmap24Bit::importPCXFile(const char* filename)
     if (error)
         return 1;
 
-    m_width = pdat.m_width;
-    m_height = pdat.m_length;
+    m_width = pdat.width;
+    m_height = pdat.length;
     m_imageSize = m_width * m_height * 3;
     m_dataSize = m_imageSize;
     m_data = new unsigned char[m_imageSize];
     if (!m_data)
         return 2;
 
-    allocimage(&pcxfile, pdat.m_width, pdat.m_length,
-               pdat.m_bpPixel * pdat.m_nplanes);
+    allocimage(&pcxfile, pdat.width, pdat.length,
+               pdat.BPPixel * pdat.Nplanes);
     loadpcx(filename, &pcxfile);
     flipimage(&pcxfile, &pcxfile);
 

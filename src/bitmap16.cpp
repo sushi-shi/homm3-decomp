@@ -225,9 +225,9 @@ int Bitmap16Bit::importPCXFile(const char* filename)
     if (pcxinfo(filename, &pdat))
         return 1;
 
-    Width = pdat.m_width;
-    Height = pdat.m_length;
-    Pitch = pdat.m_width * 2;
+    Width = pdat.width;
+    Height = pdat.length;
+    Pitch = pdat.width * 2;
     ImageSize = Width * Height * 2;
     DataSize = ImageSize;
     map = new unsigned short[DataSize / 2];
@@ -235,8 +235,8 @@ int Bitmap16Bit::importPCXFile(const char* filename)
     if (!map)
         return 2;
 
-    allocimage(&pcxfile, pdat.m_width, pdat.m_length,
-               pdat.m_bpPixel * pdat.m_nplanes);
+    allocimage(&pcxfile, pdat.width, pdat.length,
+               pdat.BPPixel * pdat.Nplanes);
     loadpcx(filename, &pcxfile);
     flipimage(&pcxfile, &pcxfile);
     for (int y = 0; y < Height; ++y) {
