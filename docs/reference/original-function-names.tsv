@@ -1,6 +1,6 @@
 # Functions whose Dreamcast procedure name differs from the former project spelling only by case or underscores
 # (lane D item 1, 2026-12-03): renamed to the Dreamcast spelling. via: claim = the function's own DC_ADDRESS claim
-# (source = the Dreamcast procedure name at dc_offset); hierarchy = an override renamed with the claimed virtual function
+# (source = the Dreamcast procedure name at dc_offset); loki = an editor function whose Loki h3maped export proves it; hierarchy = an override renamed with the claimed virtual function
 # named by source; overload = an overload sibling of source renamed with it (one identifier in C++). definition = where
 # the definition was at the rename.
 scope	former_name	dreamcast_name	dc_offset	status	via	source	definition
@@ -10,3 +10,43 @@ scope	former_name	dreamcast_name	dc_offset	status	via	source	definition
 	spellTargetsASingleArmy	SpellTargetsASingleArmy	0x14e278	renamed	claim	SpellTargetsASingleArmy	src/spelldefs.cpp:109
 TQuickTownWindow	initializeArmyDisplay	initialize_army_display	0x118564	renamed	claim	TQuickTownWindow::initialize_army_display	src/quicktownwindow.cpp:188
 TQuickTownWindow	quickWindowWait	QuickWindowWait	0x1187f8	renamed	claim	TQuickTownWindow::QuickWindowWait	src/quicktownwindow.cpp:251
+	campaignWindowHandler	CampaignWindowHandler	0x5bd94	renamed	claim	CampaignWindowHandler	src/campaignwindow.cpp:321
+	canBuy	CanBuy	0x5c228	renamed	claim	CanBuy	src/castle.cpp:80
+	combatResultsWindowHandler	CombatResultsWindowHandler	0x692cc	renamed	claim	CombatResultsWindowHandler	src/combatresultswindow.cpp:455
+	gameTypeWindowHandler	GameTypeWindowHandler	0xc9524	renamed	claim	GameTypeWindowHandler	src/gametypewindow.cpp:121
+	getArmyName	GetArmyName	0x1ef94	renamed	claim	GetArmyName	include/creaturetype.h:56
+	getBuildingName	GetBuildingName	0x5c1d8	renamed	claim	GetBuildingName	src/castle.cpp:65
+	initializeCreatureAnimationTraits	InitializeCreatureAnimationTraits	0xfe764	renamed	claim	InitializeCreatureAnimationTraits	src/monframeinfo.cpp:122
+	initializeCreatureAnimationTraitsTable	InitializeCreatureAnimationTraitsTable	0xfe598	renamed	claim	InitializeCreatureAnimationTraitsTable	src/monframeinfo.cpp:32
+	initializeCreatureTypeTraits	InitializeCreatureTypeTraits	0x71b40	renamed	claim	InitializeCreatureTypeTraits	src/creaturetype.cpp:370
+	initializeSeerHutText	InitializeSeerHutText	0x12cd28	renamed	claim	InitializeSeerHutText	src/seerhuttext.cpp:79
+	mainMenuHandler	MainMenuHandler	0xea618	renamed	claim	MainMenuHandler	src/mainmenu.cpp:157
+	tLimit	t_limit	0x20d2c	renamed	claim	t_limit	include/includes.h:48
+CScenarioInfoDlg	setDifficultyHiLite	SetDifficultyHiLite	0x12af90	renamed	claim	CScenarioInfoDlg::SetDifficultyHiLite	src/scenarioinfo.cpp:569
+CScenarioInfoDlg	updateAllyEnemyFlags	UpdateAllyEnemyFlags	0x12ab20	renamed	claim	CScenarioInfoDlg::UpdateAllyEnemyFlags	src/scenarioinfo.cpp:532
+CTextDialog	exitDialog	ExitDialog	0x81f98	renamed	claim	CTextDialog::ExitDialog	src/dialogbox.cpp:217
+CTextDialog	updateText	UpdateText	0x81fb0	renamed	claim	CTextDialog::UpdateText	src/dialogbox.cpp:229
+TBottomViewEnemyTurn	sumMobility	sum_mobility	0x56bbc	renamed	claim	TBottomViewEnemyTurn::sum_mobility	src/bottomviewsubwindow.cpp:914
+TCampaignWindow	doModal	DoModal	0x5bd68	renamed	claim	TCampaignWindow::DoModal	src/campaignwindow.cpp:309
+TCampaignWindow	hideText	HideText	0x5b53c	renamed	claim	TCampaignWindow::HideText	src/campaignwindow.cpp:68
+TCombatResultsWindow	doModal	DoModal	0x69268	renamed	claim	TCombatResultsWindow::DoModal	src/combatresultswindow.cpp:447
+TFileVersionInfo	getProductVersion	GetProductVersion	0x147650	renamed	claim	TFileVersionInfo::GetProductVersion	include/u2dvers.h:23
+TFileVersionInfo	getVersionInfo	GetVersionInfo	0x18e3b8	renamed	claim	TFileVersionInfo::GetVersionInfo	src/u2dvers.cpp:31
+TGameTypeWindow	doModal	DoModal	0xc94f8	renamed	claim	TGameTypeWindow::DoModal	src/gametypewindow.cpp:111
+TMainMenu	doModal	DoModal	0xea5ec	renamed	claim	TMainMenu::DoModal	src/mainmenu.cpp:113
+TPickANumber	isAvailable	IsAvailable	0xfe374	renamed	claim	TPickANumber::IsAvailable	include/includes.h:89
+TPickRandomTownName	reset	Reset	0xbc7ec	renamed	claim	TPickRandomTownName::Reset	include/includes.h:110
+TQuickCreatureWindow	quickWindowWait	QuickWindowWait	0x117b8c	renamed	claim	TQuickCreatureWindow::QuickWindowWait	src/quickinfowindow.cpp:88
+TQuickHeroWindow	quickWindowWait	QuickWindowWait	0x117818	renamed	claim	TQuickHeroWindow::QuickWindowWait	src/quickherowindow.cpp:215
+TResourceDisplay	clear	Clear	0x1210b4	renamed	claim	TResourceDisplay::Clear	src/resourcedisplay.cpp:146
+TResourceDisplay	update	Update	0x120fa0	renamed	claim	TResourceDisplay::Update	src/resourcedisplay.cpp:120
+TSystemOptionsWindow	doModal	DoModal	0x160700	renamed	claim	TSystemOptionsWindow::DoModal	src/systemoptionswindow.cpp:312
+TSystemOptionsWindow	updateSystemOptions	UpdateSystemOptions	0x160ce8	renamed	claim	TSystemOptionsWindow::UpdateSystemOptions	src/systemoptionswindow.cpp:629
+baseManager	setStatus	SetStatus	0x15efd0	renamed	claim	baseManager::SetStatus	include/basemgr.h:32
+hexcell	getArmy	get_army	0xd6138	renamed	claim	hexcell::get_army	src/hexcell.cpp:26
+hexcell	getDeadArmy	get_dead_army	0xd6178	renamed	claim	hexcell::get_dead_army	src/hexcell.cpp:37
+hexcell	hasArmy	HasArmy	0x4cc68	renamed	claim	hexcell::HasArmy	include/hexcell.h:128
+textWidget	getText	GetText	0xd8d14	renamed	claim	textWidget::GetText	include/textwdgt.h:49
+textWidget	setColor	SetColor	0x1652f4	renamed	claim	textWidget::SetColor	include/textwdgt.h:53
+townManager	setupCastle	SetupCastle	0x5c278	renamed	claim	townManager::SetupCastle	src/castle.cpp:97
+	getArmyName	GetArmyName		renamed	loki	map editor inline; Loki h3maped GetArmyName__Fii	include/editor/Monster.h:75
