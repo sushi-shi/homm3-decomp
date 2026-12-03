@@ -68,8 +68,8 @@ public:
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void draw() const;
 private:
-    CSprite* m_background;
-    int m_backgroundFrame;
+    CSprite* Background;
+    int BackgroundFrame;
 };
 
 class Bitmap816;

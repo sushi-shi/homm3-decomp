@@ -207,7 +207,7 @@ void textWidget::dim() const
 // Original: iconBackedTextWidget::iconBackedTextWidget; textwdgt.cpp:266
 DC_ADDRESS(0x165038, 0x58)
 iconBackedTextWidget::iconBackedTextWidget()
-    : m_background(NULL), m_backgroundFrame(0)
+    : Background(NULL), BackgroundFrame(0)
 {
 }
 
@@ -219,8 +219,8 @@ iconBackedTextWidget::iconBackedTextWidget(
     int style)
     : textWidget(x, y, w, h, text, fontName, color, id, justify, 0, style)
 {
-    m_background = ResourceManager::GetSprite(backName);
-    m_backgroundFrame = 0;
+    Background = ResourceManager::GetSprite(backName);
+    BackgroundFrame = 0;
 }
 
 // Original: iconBackedTextWidget::zBufferDraw; textwdgt.cpp:295
@@ -233,8 +233,8 @@ void iconBackedTextWidget::draw() const
 {
     int drawX = x + parentWindow->x;
     int drawY = y + parentWindow->y;
-    m_background->DrawInterface(m_backgroundFrame, 0, 0,
-        m_background->GetWidth(), m_background->GetHeight(),
+    Background->DrawInterface(BackgroundFrame, 0, 0,
+        Background->GetWidth(), Background->GetHeight(),
         gpWindowManager->screenBitmap, drawX, drawY, false);
     textWidget::draw();
 }
