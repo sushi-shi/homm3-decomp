@@ -138,7 +138,7 @@ const int g_savedMapCoordinateNone = 0xff;
 // bytes prove the remap, not the two heroes' identities.
 const int g_savedHeroNone = 0xff;
 // The byte a map or save stores for no victory or loss condition
-// (VICTORY_CONDITION_NONE, LOSS_CONDITION_NONE).
+// (eVCNone, eLCNone).
 const int g_savedConditionNone = 0xff;
 const int g_savedHeroPre25First = 0x80;
 const int g_savedHeroPre25Second = 0x81;
@@ -3564,9 +3564,9 @@ MAC_ADDRESS(0x0d513c, 0x960)  // order-map + whole-function identity
 void game::validateVictoryLossConditions(bool checkMapLocations)
 {
     int i;
-    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_ARTIFACT
-        || sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_BUILD_GRAIL
-        || sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_TRANSPORT_ARTIFACT) {
+    if (sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
+        || sMapHeader.m_victoryCondition.Type == eVCBuildHolyGrailStruct
+        || sMapHeader.m_victoryCondition.Type == eVCTransportArtifact) {
         int numLivingPlayers = 0;
         for (i = 0; i < NUM_PLAYERS; ++i) {
             if (!playerDead[i])
@@ -3605,13 +3605,13 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         }
     }
 
-    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO)
+    if (sMapHeader.m_victoryCondition.Type == eVCDefeatHero)
         sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
 
     if (!checkMapLocations)
         return;
 
-    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO) {
+    if (sMapHeader.m_victoryCondition.Type == eVCDefeatHero) {
         type_point vcheroLoc(sMapHeader.m_victoryCondition.HeroX, sMapHeader.m_victoryCondition.HeroY,
                             sMapHeader.m_victoryCondition.HeroZ);
         sMapHeader.m_victoryCondition.HeroID = -1;
@@ -3620,7 +3620,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                                    heroPool[i].mapZ);
             if (vcheroLoc == poolheroLoc) {
                 if (isHumanTeam(heroPool[i].playerOwner)) {
-                    sMapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
+                    sMapHeader.m_victoryCondition.Type = eVCNone;
                 } else {
                     sMapHeader.m_victoryCondition.HeroID = i;
                 }
@@ -3628,14 +3628,14 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
             }
         }
         if (sMapHeader.m_victoryCondition.HeroID == -1)
-            sMapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
+            sMapHeader.m_victoryCondition.Type = eVCNone;
     }
 
-    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_MONSTER) {
+    if (sMapHeader.m_victoryCondition.Type == eVCDefeatMonster) {
         const NewmapCell* thisCell = worldMap.cell(
             sMapHeader.m_victoryCondition.MonsterX, sMapHeader.m_victoryCondition.MonsterY, sMapHeader.m_victoryCondition.MonsterZ);
         if (thisCell->type != MONSTER || !thisCell->is_trigger) {
-            sMapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
+            sMapHeader.m_victoryCondition.Type = eVCNone;
             sMapHeader.m_victoryCondition.CreatureType = eCreatureNone;
             sMapHeader.m_victoryCondition.AllowNormalVictory = 1;
         } else {
@@ -3643,14 +3643,14 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         }
     }
 
-    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_CAPTURE_TOWN) {
+    if (sMapHeader.m_victoryCondition.Type == eVCCaptureTown) {
         town* thisTown = getTown(getTownId(
             sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
         if (isHumanTeam(getTeam(thisTown->playerOwner)))
-            sMapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
+            sMapHeader.m_victoryCondition.Type = eVCNone;
     }
 
-    if (sMapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_HERO) {
+    if (sMapHeader.m_lossCondition.Type == eLCLoseHero) {
         type_point lcheroLoc(sMapHeader.m_lossCondition.HeroX, sMapHeader.m_lossCondition.HeroY, sMapHeader.m_lossCondition.HeroZ);
         sMapHeader.m_lossCondition.HeroID = -1;
         for (i = 0; i < kNumHeroes; ++i) {
@@ -3664,7 +3664,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                 }
                 if (numHumanTeams > 1
                     || isComputerTeam(getTeam(heroPool[i].playerOwner))) {
-                    sMapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
+                    sMapHeader.m_lossCondition.Type = eLCNone;
                 } else {
                     sMapHeader.m_lossCondition.HeroID = i;
                 }
@@ -3672,10 +3672,10 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
             }
         }
         if (sMapHeader.m_lossCondition.HeroID == -1)
-            sMapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
+            sMapHeader.m_lossCondition.Type = eLCNone;
     }
 
-    if (sMapHeader.m_lossCondition.Type == LOSS_CONDITION_LOSE_TOWN) {
+    if (sMapHeader.m_lossCondition.Type == eLCLoseTown) {
         town* thisTown = getTown(getTownId(
             sMapHeader.m_lossCondition.TownX, sMapHeader.m_lossCondition.TownY, sMapHeader.m_lossCondition.TownZ));
         int numHumanTeams = 0;
@@ -3686,7 +3686,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         if (numHumanTeams > 1
             || isComputerTeam(getTeam(thisTown->playerOwner))
             || thisTown->playerOwner == -1)
-            sMapHeader.m_lossCondition.Type = LOSS_CONDITION_NONE;
+            sMapHeader.m_lossCondition.Type = eLCNone;
     }
 }
 
@@ -5325,7 +5325,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
     m_victoryCondition.AppliesToComputer = charBuffer != 0;
 
     switch (type) {
-    case VICTORY_CONDITION_ARTIFACT: {
+    case eVCAquireArtifact: {
         if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             int intBuffer;
             infile->read(&intBuffer, sizeof(char));
@@ -5340,7 +5340,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
     }
 
-    case VICTORY_CONDITION_TOTAL_CREATURES: {
+    case eVCAccumulateCreature: {
         if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             int intBuffer;
             infile->read(&intBuffer, sizeof(char));
@@ -5358,7 +5358,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
     }
 
-    case VICTORY_CONDITION_TOTAL_RESOURCES: {
+    case eVCAccumulateResource: {
         {
             char resource;
             infile->read(&resource, sizeof(resource));
@@ -5372,7 +5372,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
     }
 
-    case VICTORY_CONDITION_UPGRADE_TOWN: {
+    case eVCUpgradeTown: {
         {
             int intBuffer;
             infile->read(&intBuffer, sizeof(char));
@@ -5392,7 +5392,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
     }
 
-    case VICTORY_CONDITION_BUILD_GRAIL: {
+    case eVCBuildHolyGrailStruct: {
         int intBuffer;
         infile->read(&intBuffer, sizeof(char));
         m_victoryCondition.TownX = intBuffer & 0xff;
@@ -5409,7 +5409,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
     }
 
-    case VICTORY_CONDITION_DEFEAT_HERO: {
+    case eVCDefeatHero: {
         int intBuffer;
         infile->read(&intBuffer, sizeof(char));
         m_victoryCondition.HeroX = intBuffer & 0xff;
@@ -5420,7 +5420,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
     }
 
-    case VICTORY_CONDITION_CAPTURE_TOWN: {
+    case eVCCaptureTown: {
         int intBuffer;
         infile->read(&intBuffer, sizeof(char));
         m_victoryCondition.TownX = intBuffer & 0xff;
@@ -5431,7 +5431,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
     }
 
-    case VICTORY_CONDITION_DEFEAT_MONSTER: {
+    case eVCDefeatMonster: {
         int intBuffer;
         infile->read(&intBuffer, sizeof(char));
         m_victoryCondition.MonsterX = intBuffer & 0xff;
@@ -5442,19 +5442,19 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
     }
 
-    case VICTORY_CONDITION_FLAG_ALL_GENERATORS:
-    case VICTORY_CONDITION_FLAG_ALL_MINES:
-    case VICTORY_CONDITION_DEFEAT_ALL_MONSTERS:
+    case eVCFlagAllCreatureGenerators:
+    case eVCFlagAllMines:
+    case eVCDefeatAllMonsters:
         break;
 
-    case VICTORY_CONDITION_SURVIVE_TIME: {
+    case eVCSurviveTime: {
         int intBuffer;
         infile->read(&intBuffer, sizeof(intBuffer));
         m_victoryCondition.m_numDays = intBuffer;
         break;
     }
 
-    case VICTORY_CONDITION_TRANSPORT_ARTIFACT: {
+    case eVCTransportArtifact: {
         int intBuffer;
         infile->read(&intBuffer, sizeof(char));
         m_victoryCondition.ArtifactNum =
@@ -5494,13 +5494,13 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         return -1;
 
     switch (type) {
-    case VICTORY_CONDITION_ARTIFACT: {
+    case eVCAquireArtifact: {
         char artifact = m_victoryCondition.ArtifactNum;
         outfile->write(&artifact, sizeof(artifact));
         return 0;
     }
 
-    case VICTORY_CONDITION_TOTAL_CREATURES: {
+    case eVCAccumulateCreature: {
         char creature = m_victoryCondition.CreatureType;
         outfile->write(&creature, sizeof(creature));
         intBuffer = m_victoryCondition.NumCreatures;
@@ -5510,7 +5510,7 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
     }
 
-    case VICTORY_CONDITION_TOTAL_RESOURCES:
+    case eVCAccumulateResource:
         charBuffer = m_victoryCondition.ResourceType;
         count = outfile->write(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
@@ -5521,7 +5521,7 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
             return -1;
         break;
 
-    case VICTORY_CONDITION_UPGRADE_TOWN: {
+    case eVCUpgradeTown: {
         char townValue = m_victoryCondition.TownX;
         outfile->write(&townValue, sizeof(townValue));
         townValue = m_victoryCondition.TownY;
@@ -5539,7 +5539,7 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         break;
     }
 
-    case VICTORY_CONDITION_BUILD_GRAIL: {
+    case eVCBuildHolyGrailStruct: {
         char grailTown = m_victoryCondition.TownX;
         outfile->write(&grailTown, sizeof(grailTown));
         grailTown = m_victoryCondition.TownY;
@@ -5549,13 +5549,13 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         return 0;
     }
 
-    case VICTORY_CONDITION_DEFEAT_HERO: {
+    case eVCDefeatHero: {
         char heroId = m_victoryCondition.HeroID;
         outfile->write(&heroId, sizeof(heroId));
         return 0;
     }
 
-    case VICTORY_CONDITION_CAPTURE_TOWN: {
+    case eVCCaptureTown: {
         char capturedTown = m_victoryCondition.TownX;
         outfile->write(&capturedTown, sizeof(capturedTown));
         capturedTown = m_victoryCondition.TownY;
@@ -5565,7 +5565,7 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         return 0;
     }
 
-    case VICTORY_CONDITION_DEFEAT_MONSTER: {
+    case eVCDefeatMonster: {
         char monster = m_victoryCondition.MonsterX;
         outfile->write(&monster, sizeof(monster));
         monster = m_victoryCondition.MonsterY;
@@ -5575,13 +5575,13 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         return 0;
     }
 
-    case VICTORY_CONDITION_SURVIVE_TIME: {
+    case eVCSurviveTime: {
         int days = m_victoryCondition.m_numDays;
         outfile->write(&days, sizeof(days));
         return 0;
     }
 
-    case VICTORY_CONDITION_TRANSPORT_ARTIFACT: {
+    case eVCTransportArtifact: {
         char transport = m_victoryCondition.ArtifactNum;
         outfile->write(&transport, sizeof(transport));
         transport = m_victoryCondition.TownX;
@@ -5615,14 +5615,14 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
     m_victoryCondition.AppliesToComputer = readValue<char>(infile) != 0;
 
     switch (type) {
-    case VICTORY_CONDITION_ARTIFACT: {
+    case eVCAquireArtifact: {
         unsigned char artifact = readValue<unsigned char>(infile);
         m_victoryCondition.ArtifactNum =
             static_cast<TArtifact>(artifact); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         return 0;
     }
 
-    case VICTORY_CONDITION_TOTAL_CREATURES: {
+    case eVCAccumulateCreature: {
         unsigned char creature = readValue<unsigned char>(infile);
         m_victoryCondition.CreatureType = TCreatureType(creature);
         count = readLittleEndianValue(infile, intBuffer);
@@ -5632,7 +5632,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         return 0;
     }
 
-    case VICTORY_CONDITION_TOTAL_RESOURCES: {
+    case eVCAccumulateResource: {
         count = readValue(infile, charBuffer);
         if (count < sizeof(charBuffer))
             return -1;
@@ -5644,7 +5644,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         return 0;
     }
 
-    case VICTORY_CONDITION_UPGRADE_TOWN: {
+    case eVCUpgradeTown: {
         unsigned char townValue = readValue<unsigned char>(infile);
         m_victoryCondition.TownX = townValue;
         townValue = readValue<unsigned char>(infile);
@@ -5659,7 +5659,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         return 0;
     }
 
-    case VICTORY_CONDITION_BUILD_GRAIL: {
+    case eVCBuildHolyGrailStruct: {
         unsigned char grailTown = readValue<unsigned char>(infile);
         m_victoryCondition.TownX = grailTown;
         if (m_victoryCondition.TownX == g_savedMapCoordinateNone)
@@ -5675,12 +5675,12 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         return 0;
     }
 
-    case VICTORY_CONDITION_DEFEAT_HERO: {
+    case eVCDefeatHero: {
         m_victoryCondition.HeroID = loadHeroId(infile, saveVersion);
         return 0;
     }
 
-    case VICTORY_CONDITION_CAPTURE_TOWN: {
+    case eVCCaptureTown: {
         unsigned char capturedTown = readValue<unsigned char>(infile);
         m_victoryCondition.TownX = capturedTown;
         capturedTown = readValue<unsigned char>(infile);
@@ -5690,7 +5690,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         return 0;
     }
 
-    case VICTORY_CONDITION_DEFEAT_MONSTER: {
+    case eVCDefeatMonster: {
         unsigned char monster = readValue<unsigned char>(infile);
         m_victoryCondition.MonsterX = monster;
         monster = readValue<unsigned char>(infile);
@@ -5700,12 +5700,12 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         return 0;
     }
 
-    case VICTORY_CONDITION_SURVIVE_TIME: {
+    case eVCSurviveTime: {
         m_victoryCondition.m_numDays = readLittleEndianValue<int>(infile);
         return 0;
     }
 
-    case VICTORY_CONDITION_TRANSPORT_ARTIFACT: {
+    case eVCTransportArtifact: {
         unsigned char transport = readValue<unsigned char>(infile);
         m_victoryCondition.ArtifactNum =
             static_cast<TArtifact>(transport); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
@@ -5730,7 +5730,7 @@ int NewSMapHeader::readLossCondition(char type, TAbstractFile* infile)
     short shortValue;
     int value;
     switch (type) {
-    case LOSS_CONDITION_LOSE_TOWN:
+    case eLCLoseTown:
         infile->read(&value, sizeof(char));
         m_lossCondition.TownX = value & 0xff;
         infile->read(&value, sizeof(char));
@@ -5739,7 +5739,7 @@ int NewSMapHeader::readLossCondition(char type, TAbstractFile* infile)
         m_lossCondition.TownZ = value & 0xff;
         return 0;
 
-    case LOSS_CONDITION_LOSE_HERO:
+    case eLCLoseHero:
         infile->read(&value, sizeof(char));
         m_lossCondition.HeroX = value & 0xff;
         infile->read(&value, sizeof(char));
@@ -5748,7 +5748,7 @@ int NewSMapHeader::readLossCondition(char type, TAbstractFile* infile)
         m_lossCondition.HeroZ = value & 0xff;
         return 0;
 
-    case LOSS_CONDITION_TIME_LIMIT:
+    case eLCTimeExpires:
         if (infile->read(&shortValue, sizeof(shortValue))
             < sizeof(shortValue))
             return -1;
@@ -5770,17 +5770,17 @@ int NewSMapHeader::saveLossCondition(char type, TAbstractFile* outfile)
 {
     short shortBuffer;
     switch (type) {
-    case LOSS_CONDITION_LOSE_TOWN:
+    case eLCLoseTown:
         writeValue<char>(outfile, m_lossCondition.TownX);
         writeValue<char>(outfile, m_lossCondition.TownY);
         writeValue<char>(outfile, m_lossCondition.TownZ);
         break;
 
-    case LOSS_CONDITION_LOSE_HERO:
+    case eLCLoseHero:
         writeValue<short>(outfile, m_lossCondition.HeroID);
         break;
 
-    case LOSS_CONDITION_TIME_LIMIT:
+    case eLCTimeExpires:
         shortBuffer = m_lossCondition.NumDays;
         DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
         if (outfile->write(&shortBuffer, sizeof(shortBuffer))
@@ -5800,7 +5800,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
 {
     short timeLimit;
     switch (type) {
-    case LOSS_CONDITION_LOSE_TOWN: {
+    case eLCLoseTown: {
         int value;
         infile->read(&value, sizeof(char));
         m_lossCondition.TownX = value & 0xff;
@@ -5811,7 +5811,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
         return 0;
     }
 
-    case LOSS_CONDITION_LOSE_HERO:
+    case eLCLoseHero:
         if (saveVersion == g_saveVersionLossHeroCoordinates) {
             int value;
             infile->read(&value, sizeof(char));
@@ -5826,7 +5826,7 @@ int NewSMapHeader::loadLossCondition(char type, TAbstractFile* infile,
             return 0;
         }
 
-    case LOSS_CONDITION_TIME_LIMIT:
+    case eLCTimeExpires:
         if (infile->read(&timeLimit, sizeof(timeLimit)) < sizeof(timeLimit))
             return -1;
         m_lossCondition.NumDays = timeLimit;
@@ -6034,21 +6034,21 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
         switch (gpGame->sCampaign.m_currentCampaign) {
         case g_campaignVictoryOverrideFirst:
             if (campaignMap == GAME_SCENARIO_2) {
-                m_victoryCondition.Type = VICTORY_CONDITION_DEFEAT_ALL_MONSTERS;
+                m_victoryCondition.Type = eVCDefeatAllMonsters;
                 m_victoryCondition.AllowNormalVictory = 0;
             }
             break;
 
         case g_campaignVictoryOverrideSecond:
             if (campaignMap == GAME_SCENARIO_2) {
-                m_victoryCondition.Type = VICTORY_CONDITION_SURVIVE_TIME;
+                m_victoryCondition.Type = eVCSurviveTime;
                 m_victoryCondition.m_numDays = g_campaignVictoryOverrideDays;
             }
             break;
 
         case g_campaignVictoryOverrideThird:
             if (campaignMap == GAME_SCENARIO_0) {
-                m_victoryCondition.Type = VICTORY_CONDITION_DEFEAT_ALL_MONSTERS;
+                m_victoryCondition.Type = eVCDefeatAllMonsters;
                 m_victoryCondition.AllowNormalVictory = 1;
             }
             break;
@@ -6165,9 +6165,9 @@ void game::applyMapHeaderAvailability()
             m_heroPoolMap[it->first] = it->second.m_players;
     }
 
-    if (sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_ARTIFACT
+    if (sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
         || sMapHeader.m_victoryCondition.Type
-               == VICTORY_CONDITION_TRANSPORT_ARTIFACT) {
+               == eVCTransportArtifact) {
         m_artifactDisabled[sMapHeader.m_victoryCondition.ArtifactNum] = 1;
     }
 }
@@ -6307,7 +6307,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
     if (outfile->write(&charBuffer, sizeof(charBuffer))
         < sizeof(charBuffer))
         return -1;
-    if (m_victoryCondition.Type != VICTORY_CONDITION_NONE)
+    if (m_victoryCondition.Type != eVCNone)
         saveVictoryCondition(charBuffer, outfile);
 
     charBuffer = m_lossCondition.Type;
@@ -6315,7 +6315,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
         < sizeof(charBuffer))
         return -1;
 
-    if (m_lossCondition.Type != LOSS_CONDITION_NONE)
+    if (m_lossCondition.Type != eLCNone)
         saveLossCondition(charBuffer, outfile);
 
     charBuffer = numTeams;

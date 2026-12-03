@@ -1645,7 +1645,7 @@ static int valueOfCastleUpgrade(town* currentTown, int* extraCost)
 {
     long value = 0;
     if (gpGame->sMapHeader.m_victoryCondition.Type
-            == VICTORY_CONDITION_UPGRADE_TOWN
+            == eVCUpgradeTown
         && gpGame->sMapHeader.m_victoryCondition.TownX == currentTown->mapX
         && gpGame->sMapHeader.m_victoryCondition.TownY == currentTown->mapY
         && gpGame->sMapHeader.m_victoryCondition.TownZ == currentTown->mapZ
@@ -1711,7 +1711,7 @@ static long valueOfHall(town* currentTown, type_building_id building)
     if (currentTown->threatening_heroes > 0)
         return -1;
     if (gpGame->sMapHeader.m_victoryCondition.Type
-            == VICTORY_CONDITION_UPGRADE_TOWN
+            == eVCUpgradeTown
         && gpGame->sMapHeader.m_victoryCondition.TownX == currentTown->mapX
         && gpGame->sMapHeader.m_victoryCondition.TownY == currentTown->mapY
         && gpGame->sMapHeader.m_victoryCondition.TownZ == currentTown->mapZ
@@ -2910,7 +2910,7 @@ static void checkHolyGrail(
             + point.x])
         return;
     if (gpGame->sMapHeader.m_victoryCondition.Type
-        == VICTORY_CONDITION_BUILD_GRAIL) {
+        == eVCBuildHolyGrailStruct) {
         // Windows0x42f4f4 and Mac0x31edc/0x31ee0
         // store the five-million victory objective value.
         point.value = 5000000;
@@ -5091,8 +5091,8 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
     const std::vector<type_artifact_effect*>& effects =
         g_constArtifactEffects[artifact.type];
     signed char victoryType = gpGame->sMapHeader.m_victoryCondition.Type;
-    if ((victoryType == VICTORY_CONDITION_ARTIFACT
-         || victoryType == VICTORY_CONDITION_TRANSPORT_ARTIFACT)
+    if ((victoryType == eVCAquireArtifact
+         || victoryType == eVCTransportArtifact)
         && gpGame->sMapHeader.m_victoryCondition.ArtifactNum
                == artifact.type) {
         value = 5000000;

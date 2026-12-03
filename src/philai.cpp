@@ -523,7 +523,7 @@ static unsigned char shouldGarrisonTown(const hero* currentHero,
                                           const town* currentTown)
 {
     VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
-    if (victory.Type == VICTORY_CONDITION_CAPTURE_TOWN) {
+    if (victory.Type == eVCCaptureTown) {
         int townId = gpGame->getTownId(victory.TownX, victory.TownY,
                                         victory.TownZ);
         if (townId >= 0 && townId == currentTown->id) {
@@ -2930,7 +2930,7 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
             gpGame->sMapHeader.m_victoryCondition.appliesToPlayer(
                 g_netLocalGamePos))
         && gpGame->sMapHeader.m_victoryCondition.Type
-               == VICTORY_CONDITION_FLAG_ALL_GENERATORS
+               == eVCFlagAllCreatureGenerators
         && !gpGame->onSameTeam(currentGenerator.getOwner(),
                                g_netLocalGamePos)
         && gpGame->getAlignment(currentGenerator.type[0]) != -1) {
@@ -3001,7 +3001,7 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
         townValue += 5000000 / gpGame->townPool.size();
 
     LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
-    if (loss.Type == LOSS_CONDITION_LOSE_TOWN
+    if (loss.Type == eLCLoseTown
         && loss.TownX == enemyTown->mapX
         && loss.TownY == enemyTown->mapY
         && loss.TownZ == enemyTown->mapZ)
@@ -3056,7 +3056,7 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
            + 1.0f));
 
     if (gpGame->sMapHeader.m_victoryCondition.Type
-            == VICTORY_CONDITION_FLAG_ALL_MINES)
+            == eVCFlagAllMines)
         value += 5000000 / gpGame->minePool.size();
     return value;
 }
@@ -3076,7 +3076,7 @@ static long valueOfMonsters(const hero* currentHero, NewmapCell* cell, type_poin
         return value;
 
     VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
-    if (victory.Type == VICTORY_CONDITION_DEFEAT_MONSTER
+    if (victory.Type == eVCDefeatMonster
         && victory.MonsterX == point.x
         && victory.MonsterY == point.y
         && victory.MonsterZ == point.z)
@@ -3378,7 +3378,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
     if (currentHero->hasArtifact(eArtifactHolyGrail)
         && currentTown->isLegalBuilding(HOLY_GRAIL_ID)
         && !currentTown->hasBuilding(HOLY_GRAIL_ID, false)) {
-        if (victory.Type == VICTORY_CONDITION_BUILD_GRAIL) {
+        if (victory.Type == eVCBuildHolyGrailStruct) {
             if (victory.TownX == currentTown->mapX
                 && victory.TownY == currentTown->mapY
                 && victory.TownZ == currentTown->mapZ) {
@@ -3391,7 +3391,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         }
     }
 
-    if (victory.Type == VICTORY_CONDITION_TRANSPORT_ARTIFACT
+    if (victory.Type == eVCTransportArtifact
         && static_cast<unsigned char>(
                victory.appliesToPlayer(g_netLocalGamePos))
         && victory.TownX == currentTown->mapX
@@ -3403,7 +3403,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
     }
 
     if (currentTown->threatening_heroes > 0) {
-        if (victory.Type == VICTORY_CONDITION_CAPTURE_TOWN
+        if (victory.Type == eVCCaptureTown
             && victory.TownX == currentTown->mapX
             && victory.TownY == currentTown->mapY
             && victory.TownZ == currentTown->mapZ) {
@@ -3433,7 +3433,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
                    < const_cast<hero*>(currentHero)
                          ->getPrimarySkillTotal())
         && shouldGarrisonTown(currentHero, currentTown)) {
-        if (victory.Type == VICTORY_CONDITION_CAPTURE_TOWN
+        if (victory.Type == eVCCaptureTown
             && victory.TownX == currentTown->mapX
             && victory.TownY == currentTown->mapY
             && victory.TownZ == currentTown->mapZ) {

@@ -4,61 +4,12 @@
 #include "va.h"
 
 #include "artifact.h"
+#include "conditiontype.h"
 #include "struct.h"
 #include "town.h"
 
 class hero;
 class town;
-
-// The condition types of VictoryConditionStruct::Type and
-// LossConditionStruct::Type: the map format's victory and loss ordinals.
-enum EVictoryConditionType {
-    // VictoryConditionStruct initializes m_type to -1; DC and Mac
-    // displayVCWinLoss both dispatch this empty condition separately. A
-    // map or save stores the byte 0xff.
-    VICTORY_CONDITION_NONE = -1,
-    // 0x5f1610 CheckForArtifactWin's main arm gates on `cmp Type,0`,
-    // the map-format acquire-artifact ordinal.
-    VICTORY_CONDITION_ARTIFACT = 0,
-    // 0x5f1b10 CheckForTotalCreatures gates on `cmp Type,1` and
-    // 0x5f1d40 CheckForUpgradedTown on `cmp Type,3`; the values agree
-    // with the map-format victory-condition ordinal (0 artifact,
-    // 1 creatures, 2 resources, 3 upgrade town, ...).
-    VICTORY_CONDITION_TOTAL_CREATURES = 1,
-    // ai_player.obj joins for purchase_building's two inlined helpers:
-    // value_of_castle_upgrade and value_of_hall both price the 5,000,000
-    // upgrade-town victory bonus behind `cmp Type,3`.
-    VICTORY_CONDITION_UPGRADE_TOWN = 3,
-    // town.obj joins for initialize_buildings' Grail-slot gate;
-    // ai_player.obj for find_all_destinations' fixed grail-spot value.
-    VICTORY_CONDITION_BUILD_GRAIL = 4,
-    // 0x5f2390 CheckForDefeatedMonsterWin dispatches on both: 7 is the
-    // map-format defeat-monster ordinal, 11 the engine's
-    // every-monster-dead sweep of the same routine.
-    VICTORY_CONDITION_DEFEAT_MONSTER = 7,
-    VICTORY_CONDITION_DEFEAT_ALL_MONSTERS = 11,
-    // Complete adds the survive-until victory immediately after the
-    // original map-format range. 0x5f2810 gates on `cmp Type,0xc`.
-    VICTORY_CONDITION_SURVIVE_TIME = 12,
-    // 0x5f2860 CheckForArtifactTransportWin and AI_get_value_of_artifact
-    // gate on `cmp Type,0xa`, the map-format transport-artifact ordinal.
-    VICTORY_CONDITION_TRANSPORT_ARTIFACT = 10,
-    VICTORY_CONDITION_TOTAL_RESOURCES = 2,
-    VICTORY_CONDITION_DEFEAT_HERO = 5,
-    VICTORY_CONDITION_CAPTURE_TOWN = 6,
-    VICTORY_CONDITION_FLAG_ALL_GENERATORS = 8,
-    VICTORY_CONDITION_FLAG_ALL_MINES = 9
-};
-
-enum ELossConditionType {
-    // LossConditionStruct initializes m_type to -1, the validation clears a
-    // condition it cannot keep to -1 and NewSMapHeader::save writes no
-    // payload for it; a map or save stores the byte 0xff.
-    LOSS_CONDITION_NONE = -1,
-    LOSS_CONDITION_LOSE_TOWN = 0,
-    LOSS_CONDITION_LOSE_HERO = 1,
-    LOSS_CONDITION_TIME_LIMIT = 2
-};
 
 // Original DisplayVCWinLoss and CPlayerWonMsg publics use AAU: source struct.
 struct VictoryConditionStruct {
@@ -132,7 +83,7 @@ public:
     VA(0x004bc340, 0xE)  // anchor-caller (SavedGameHeader ctor)
     DC_ADDRESS(0x0bccdc, 0x1e)
     VictoryConditionStruct()
-      : Type(VICTORY_CONDITION_NONE), GameWon(0), playerWinner(-1) {}
+      : Type(eVCNone), GameWon(0), playerWinner(-1) {}
     int appliesToPlayer(long playerId) const;
     // 0x5f1b10, CheckForTotalResources' twin. advManager::DoEvent
     // (0x4aaaa0) calls the pair back to back on the same
@@ -190,7 +141,7 @@ public:
     VA(0x0045bac0, 0xE)  // retained retail body
     DC_ADDRESS(0x0bccfc, 0x22)
     LossConditionStruct()
-      : Type(LOSS_CONDITION_NONE), GameLost(false), playerLoser(-1) {}
+      : Type(eLCNone), GameLost(false), playerLoser(-1) {}
     bool checkForDefeatedHeroLoss(const hero* loser);
     unsigned char heroKilled(const hero* loser);
     bool checkForDefeatedTownLoss(int oldOwner,

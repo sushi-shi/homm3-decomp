@@ -2522,9 +2522,9 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
     switch (victoryCondition.Type) {
     // Dreamcast dispatches type+1 over -1..10; Mac Complete uses -1..12.
     // The sentinel exits through the common switch tail on both targets.
-    case VICTORY_CONDITION_NONE:
+    case eVCNone:
         break;
-    case VICTORY_CONDITION_ARTIFACT:
+    case eVCAquireArtifact:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2585,7 +2585,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_TOTAL_CREATURES:
+    case eVCAccumulateCreature:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2627,7 +2627,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_TOTAL_RESOURCES:
+    case eVCAccumulateResource:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2667,7 +2667,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_UPGRADE_TOWN:
+    case eVCUpgradeTown:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2703,7 +2703,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_BUILD_GRAIL:
+    case eVCBuildHolyGrailStruct:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2739,7 +2739,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_DEFEAT_HERO:
+    case eVCDefeatHero:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2754,7 +2754,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_CAPTURE_TOWN:
+    case eVCCaptureTown:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2780,7 +2780,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_DEFEAT_MONSTER:
+    case eVCDefeatMonster:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2816,7 +2816,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_DEFEAT_ALL_MONSTERS:
+    case eVCDefeatAllMonsters:
         if (victoryCondition.GameWon) {
             gameWon = 1;
             normalDialog(
@@ -2827,7 +2827,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_SURVIVE_TIME:
+    case eVCSurviveTime:
         if (victoryCondition.GameWon) {
             gameWon = 1;
             normalDialog(
@@ -2837,7 +2837,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_FLAG_ALL_GENERATORS:
+    case eVCFlagAllCreatureGenerators:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2867,7 +2867,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_FLAG_ALL_MINES:
+    case eVCFlagAllMines:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2897,7 +2897,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         }
         break;
 
-    case VICTORY_CONDITION_TRANSPORT_ARTIFACT:
+    case eVCTransportArtifact:
         if (victoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
                                    victoryCondition.playerWinner)) {
@@ -2986,7 +2986,7 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
     unsigned char showedEndMessage = 0;
 
     switch (lossCondition.Type) {
-    case LOSS_CONDITION_LOSE_TOWN:
+    case eLCLoseTown:
         if (lossCondition.GameLost) {
             if (gpGame->onSameTeam(localPos, lossCondition.playerLoser)) {
                 gameLost = 1;
@@ -3009,7 +3009,7 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
         }
         break;
 
-    case LOSS_CONDITION_LOSE_HERO:
+    case eLCLoseHero:
         if (lossCondition.GameLost) {
             if (gpGame->onSameTeam(localPos, lossCondition.playerLoser)) {
                 gameLost = 1;
@@ -3037,7 +3037,7 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
         }
         break;
 
-    case LOSS_CONDITION_TIME_LIMIT:
+    case eLCTimeExpires:
         if (lossCondition.GameLost) {
             if (remoteCheck)
                 gbGameOver = 1;
@@ -3101,7 +3101,7 @@ void checkEndGame(int forceWin)
         displayLCWinLoss(gpGame->sMapHeader.m_lossCondition, gameWon,
                          gameLost, false);
     }
-    if (gpGame->sMapHeader.m_victoryCondition.Type != VICTORY_CONDITION_NONE
+    if (gpGame->sMapHeader.m_victoryCondition.Type != eVCNone
         && !gpGame->sMapHeader.m_victoryCondition.AllowNormalVictory)
         standardVictoryAllowed = 0;
     if (gameLost) {

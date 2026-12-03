@@ -168,7 +168,7 @@ void game::getLossConditionText(char* text)
     LossConditionStruct& loss = sMapHeader.m_lossCondition;
     if (loss.Type != -1) {
         switch (loss.Type) {
-        case LOSS_CONDITION_LOSE_TOWN: {
+        case eLCLoseTown: {
             town* targetTown = getTown(getTownId(
                 loss.TownX, loss.TownY, loss.TownZ));
             const char* targetType;
@@ -180,12 +180,12 @@ void game::getLossConditionText(char* text)
                     targetTown->m_name.c_str());
             break;
         }
-        case LOSS_CONDITION_LOSE_HERO: {
+        case eLCLoseHero: {
             hero* targetHero = getHero(loss.HeroID);
             sprintf(text, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->name);
             break;
         }
-        case LOSS_CONDITION_TIME_LIMIT: {
+        case eLCTimeExpires: {
             int lossMonth = (loss.NumDays - 1) / 28 + 1;
             int lossWeek = (loss.NumDays - (lossMonth - 1) * 28 - 1) / 7 + 1;
             int dayOfWeek = (loss.NumDays - 1) % 7 + 1;
@@ -209,7 +209,7 @@ void game::getVictoryConditionText(char* text)
     VictoryConditionStruct& victory = sMapHeader.m_victoryCondition;
     if (victory.Type != -1) {
         switch (victory.Type) {
-        case VICTORY_CONDITION_CAPTURE_TOWN: {
+        case eVCCaptureTown: {
             town* targetTown = getTown(getTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
             const char* targetType;
@@ -221,12 +221,12 @@ void game::getVictoryConditionText(char* text)
                     targetTown->m_name.c_str());
             break;
         }
-        case VICTORY_CONDITION_DEFEAT_HERO: {
+        case eVCDefeatHero: {
             hero* targetHero = getHero(victory.HeroID);
             sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->name);
             break;
         }
-        case VICTORY_CONDITION_ARTIFACT:
+        case eVCAquireArtifact:
             if (victory.ArtifactNum == eArtifactHolyGrail) {
                 strcpy(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FIND_GRAIL]);
             } else {
@@ -234,17 +234,17 @@ void game::getVictoryConditionText(char* text)
                         akArtifactTraits[victory.ArtifactNum].m_name);
             }
             break;
-        case VICTORY_CONDITION_TOTAL_RESOURCES:
+        case eVCAccumulateResource:
             sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_RESOURCE_FORMAT], victory.NumResources,
                     g_resourceNames[victory.ResourceType]);
             break;
-        case VICTORY_CONDITION_UPGRADE_TOWN: {
+        case eVCUpgradeTown: {
             town* targetTown = getTown(getTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
             sprintf(text, (*g_generalText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->m_name.c_str());
             break;
         }
-        case VICTORY_CONDITION_BUILD_GRAIL: {
+        case eVCBuildHolyGrailStruct: {
             type_point townLoc(victory.TownX, victory.TownY, victory.TownZ);
             type_point anyTownLoc(-1, -1, -1);
             if (townLoc != anyTownLoc) {
@@ -257,7 +257,7 @@ void game::getVictoryConditionText(char* text)
             }
             break;
         }
-        case VICTORY_CONDITION_DEFEAT_MONSTER: {
+        case eVCDefeatMonster: {
             int monsterX = victory.MonsterX;
             int monsterY = victory.MonsterY;
             int monsterZ = victory.MonsterZ;
@@ -301,17 +301,17 @@ void game::getVictoryConditionText(char* text)
             }
             break;
         }
-        case VICTORY_CONDITION_TOTAL_CREATURES:
+        case eVCAccumulateCreature:
             sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_CREATURES_FORMAT], victory.NumCreatures,
                     akCreatureTypeTraits[victory.CreatureType].m_plural_name);
             break;
-        case VICTORY_CONDITION_FLAG_ALL_GENERATORS:
+        case eVCFlagAllCreatureGenerators:
             strcpy(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_DWELLINGS]);
             break;
-        case VICTORY_CONDITION_FLAG_ALL_MINES:
+        case eVCFlagAllMines:
             strcpy(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES]);
             break;
-        case VICTORY_CONDITION_TRANSPORT_ARTIFACT: {
+        case eVCTransportArtifact: {
             town* targetTown = getTown(getTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
             sprintf(text, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],

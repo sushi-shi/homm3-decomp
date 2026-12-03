@@ -98,7 +98,7 @@ bool VictoryConditionStruct::checkForArtifactWin()
         return false;
     }
 
-    if (Type != VICTORY_CONDITION_ARTIFACT) {
+    if (Type != eVCAquireArtifact) {
         return false;
     }
     if (!g_currentPlayer)
@@ -150,7 +150,7 @@ DC_ADDRESS(0x18fe98, 0xea)
 MAC_ADDRESS(0x1fd818, 0x1e4)
 unsigned char VictoryConditionStruct::checkForTotalCreatures()
 {
-    if (Type == VICTORY_CONDITION_TOTAL_CREATURES) {
+    if (Type == eVCAccumulateCreature) {
         long total = 0;
         if (g_currentPlayer && !gpGame->playerDead[g_netLocalGamePos]) {
             if (gpGame->isHumanAlly(g_netLocalGamePos) || AppliesToComputer) {
@@ -177,7 +177,7 @@ DC_ADDRESS(0x18ff84, 0xb4)
 MAC_ADDRESS(0x1fd9fc, 0x130)
 unsigned char VictoryConditionStruct::checkForTotalResources()
 {
-    if (Type == VICTORY_CONDITION_TOTAL_RESOURCES
+    if (Type == eVCAccumulateResource
         && g_currentPlayer
         && !gpGame->playerDead[g_netLocalGamePos]) {
         if (gpGame->isHumanAlly(g_netLocalGamePos) || AppliesToComputer) {
@@ -196,7 +196,7 @@ DC_ADDRESS(0x190038, 0xec)
 MAC_ADDRESS(0x1fdb2c, 0x298)
 unsigned char VictoryConditionStruct::checkForUpgradedTown()
 {
-    if (Type != VICTORY_CONDITION_UPGRADE_TOWN) {
+    if (Type != eVCUpgradeTown) {
         return 0;
     }
     if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
@@ -245,7 +245,7 @@ DC_ADDRESS(0x190124, 0x120)
 MAC_ADDRESS(0x1fddc4, 0x2d0)
 unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
 {
-    if (Type != VICTORY_CONDITION_BUILD_GRAIL) {
+    if (Type != eVCBuildHolyGrailStruct) {
         return 0;
     }
     if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
@@ -283,7 +283,7 @@ MAC_ADDRESS(0x1fe094, 0x90)
 bool VictoryConditionStruct::checkForHeroDefeatWin(
     const int winningPlayer, const hero* loser)
 {
-    if (Type == VICTORY_CONDITION_DEFEAT_HERO
+    if (Type == eVCDefeatHero
         && loser
         && g_currentPlayer
         && !gpGame->playerDead[g_netLocalGamePos]
@@ -311,7 +311,7 @@ DC_ADDRESS(0x190340, 0x3a)
 MAC_ADDRESS(0x1fe2a8, 0x6c)
 bool VictoryConditionStruct::isTownCaptureTarget(town* thisTown)
 {
-    if (Type != VICTORY_CONDITION_CAPTURE_TOWN)
+    if (Type != eVCCaptureTown)
         return false;
 
     if (thisTown->id != gpGame->getTownId(TownX, TownY, TownZ))
@@ -324,7 +324,7 @@ DC_ADDRESS(0x19037c, 0x8e)
 MAC_ADDRESS(0x1fe314, 0x154)
 unsigned char VictoryConditionStruct::checkForTownCaptureWin()
 {
-    if (Type != VICTORY_CONDITION_CAPTURE_TOWN) {
+    if (Type != eVCCaptureTown) {
         return 0;
     }
     if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
@@ -349,7 +349,7 @@ MAC_ADDRESS(0x1fe468, 0x3a8)
 bool VictoryConditionStruct::checkForDefeatedMonsterWin(
     const hero* thisHero, const type_point monsterLoc)
 {
-    if (Type == VICTORY_CONDITION_DEFEAT_ALL_MONSTERS) {
+    if (Type == eVCDefeatAllMonsters) {
         type_point pos;
         for (pos.z = 0; pos.z < gpGame->getNumMapLevels(); ++pos.z) {
             for (pos.y = 0; pos.y < MAP_HEIGHT; ++pos.y) {
@@ -365,7 +365,7 @@ bool VictoryConditionStruct::checkForDefeatedMonsterWin(
         GameWon = 1;
         return true;
     }
-    if (Type == VICTORY_CONDITION_DEFEAT_MONSTER
+    if (Type == eVCDefeatMonster
         && g_currentPlayer
         && !gpGame->playerDead[g_netLocalGamePos]) {
         type_point pos(MonsterX, MonsterY, MonsterZ);
@@ -383,7 +383,7 @@ DC_ADDRESS(0x190488, 0xb0)
 MAC_ADDRESS(0x1fe810, 0x194)
 unsigned char VictoryConditionStruct::checkForFlaggedGeneratorWin()
 {
-    if (Type != VICTORY_CONDITION_FLAG_ALL_GENERATORS) {
+    if (Type != eVCFlagAllCreatureGenerators) {
         return 0;
     }
     if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
@@ -407,7 +407,7 @@ DC_ADDRESS(0x190538, 0xe6)
 MAC_ADDRESS(0x1fe9a4, 0x190)
 unsigned char VictoryConditionStruct::checkForFlaggedMineWin()
 {
-    if (Type != VICTORY_CONDITION_FLAG_ALL_MINES) {
+    if (Type != eVCFlagAllMines) {
         return 0;
     }
     if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
@@ -430,7 +430,7 @@ VA(0x005f2810, 0x45)
 MAC_ADDRESS(0x1feb34, 0x6c)  // hd-crossbuild
 unsigned char VictoryConditionStruct::checkForTimeSurvival()
 {
-    if (Type == VICTORY_CONDITION_SURVIVE_TIME) {
+    if (Type == eVCSurviveTime) {
         short days = gpGame->getCurrentTurn();
         if (days > m_numDays) {
             GameWon = 1;
@@ -447,7 +447,7 @@ MAC_ADDRESS(0x1feba0, 0x2bc)
 unsigned char VictoryConditionStruct::checkForArtifactTransportWin(
     const hero* thisHero, const type_point townLoc)
 {
-    if (Type != VICTORY_CONDITION_TRANSPORT_ARTIFACT) {
+    if (Type != eVCTransportArtifact) {
         return 0;
     }
     if (!g_currentPlayer || gpGame->playerDead[g_netLocalGamePos])
@@ -630,7 +630,7 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
             break;
         }
     }
-    if (Type != LOSS_CONDITION_LOSE_HERO)
+    if (Type != eLCLoseHero)
         return false;
     if (loser->id == HeroID)
         return true;
@@ -642,7 +642,7 @@ MAC_ADDRESS(0x1ff2a4, 0x60)
 unsigned char LossConditionStruct::heroKilled(const hero* loser)
 {
     if (checkForDefeatedHeroLoss(loser)) {
-        Type = LOSS_CONDITION_LOSE_HERO;
+        Type = eLCLoseHero;
         HeroID = loser->id;
         GameLost = true;
         return 1;
@@ -660,7 +660,7 @@ MAC_ADDRESS(0x1ff304, 0x140)
 bool LossConditionStruct::checkForDefeatedTownLoss(
     const int oldOwner, const town* lostTown)
 {
-    if (Type != LOSS_CONDITION_LOSE_TOWN)
+    if (Type != eLCLoseTown)
         return false;
 
     type_point target(TownX, TownY, TownZ);
@@ -678,7 +678,7 @@ MAC_ADDRESS(0x1ff444, 0x78)
 // proves bool despite the lowered byte debug primitive.
 bool LossConditionStruct::checkForTimeLimitExpired()
 {
-    if (Type == LOSS_CONDITION_TIME_LIMIT) {
+    if (Type == eLCTimeExpires) {
         // The full unsigned calendar expression; getCurrentTurn() returns a
         // short and would narrow it.
         int days = (static_cast<unsigned short>(gpGame->month) * 4

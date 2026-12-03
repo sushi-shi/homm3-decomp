@@ -13,6 +13,7 @@
 
 #include "armygrp.h"
 #include "artifact_type.h"
+#include "conditiontype.h"
 #include "editor/GameResource.h"
 #include "editor/MapObjectRef.h"
 
@@ -286,33 +287,6 @@ public:
 private:
     TArtifact _m_artifact;
     TMapObjectRef _m_townRef;
-};
-
-// The kinds as the map file numbers them (GameMap.cpp's readers assert
-// "vcData.m_type >= eVCNone && vcData.m_type < kNumVictoryConditionTypes"
-// and the loss counterpart against -1..10 and -1..2).
-enum TVictoryConditionType {
-    eVCNone = -1,
-    eVCAquireArtifact,
-    eVCAccumulateCreature,
-    eVCAccumulateResource,
-    eVCUpgradeTown,
-    eVCBuildHolyGrailStruct,
-    eVCDefeatHero,
-    eVCCaptureTown,
-    eVCDefeatMonster,
-    eVCFlagAllCreatureGenerators,
-    eVCFlagAllMines,
-    eVCTransportArtifact,
-    kNumVictoryConditionTypes
-};
-
-enum TLossConditionType {
-    eLCNone = -1,
-    eLCLoseTown,
-    eLCLoseHero,
-    eLCTimeExpires,
-    kNumLossConditionTypes
 };
 
 class TLCLoseTown;

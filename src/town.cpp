@@ -1502,7 +1502,7 @@ static void initializeBuildings(town* currentTown, const TownExtra* townSetup)
 
     __int64 disabledBuildings = 0;
     if (gpGame->sMapHeader.m_victoryCondition.Type
-            == VICTORY_CONDITION_BUILD_GRAIL
+            == eVCBuildHolyGrailStruct
         && !gpGame->sMapHeader.m_victoryCondition.isGrailTarget(currentTown))
         disabledBuildings = bitNumber[HOLY_GRAIL_ID];
 

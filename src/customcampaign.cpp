@@ -1769,7 +1769,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
     }
 
     if (gpGame->sMapHeader.m_lossCondition.Type
-            == LOSS_CONDITION_LOSE_HERO) {
+            == eLCLoseHero) {
         type_point lossHero(gpGame->sMapHeader.m_lossCondition.HeroX,
                             gpGame->sMapHeader.m_lossCondition.HeroY,
                             gpGame->sMapHeader.m_lossCondition.HeroZ);

@@ -247,7 +247,7 @@ bool combatManager::aiCheckRetreat()
     if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
         || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar)))
         return false;
-    if (gpGame->sMapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO
+    if (gpGame->sMapHeader.m_victoryCondition.Type == eVCDefeatHero
         && gpGame->sMapHeader.m_victoryCondition.HeroID
            == Heroes[currControl]->id)
         return false;
