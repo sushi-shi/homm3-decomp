@@ -1119,7 +1119,7 @@ std::string TCampaignStartCrossoverOption::getText(void* campaignRecord,
 
     NewSMapHeader mapHeader;
     campaign->loadScenario(source, &mapHeader);
-    const char* mapName = mapHeader.m_mapName.c_str();
+    const char* mapName = mapHeader.Name.c_str();
     return formatString(
         g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT),
         mapName);

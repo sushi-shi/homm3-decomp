@@ -3716,7 +3716,7 @@ static void showCongrats(int hsType)
         dayz = gpGame->getCurrentTurn();
         rating = static_cast<int>(
             g_mapScoreDifficultyFactor[gpGame->m_setup.difficulty] * 100.0f);
-        landName = gpGame->m_mapHeader.m_mapName.c_str();
+        landName = gpGame->m_mapHeader.Name.c_str();
     } else {
         score = gpGame->m_campaign.getScore();
         baseScore = score;

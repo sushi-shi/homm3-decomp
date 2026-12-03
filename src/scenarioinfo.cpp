@@ -194,11 +194,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     LossConditionStruct* lc = &gpGame->m_mapHeader.m_lossCondition;
 
     Widgets.push_back(new textWidget(
-        419, 39, 324, 30, mapHeader.m_mapName.c_str(),
+        419, 39, 324, 30, mapHeader.Name.c_str(),
         "bigfont.fnt", font::HEADING_HIGHLIGHT, 100,
         font::LEFT_JUSTIFIED, 0, 8));
     Widgets.push_back(new CScrollTextWidget(
-        mapHeader.m_mapDescription.c_str(), 419, 149, 319, 115,
+        mapHeader.Description.c_str(), 419, 149, 319, 115,
         "smalfont.fnt", font::WHITE, slider::BLUE));
 
     // Retail +0x6c0/+0x743 passes justify=5 for the difficulty labels;

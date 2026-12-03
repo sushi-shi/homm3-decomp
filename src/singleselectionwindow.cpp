@@ -4121,9 +4121,9 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
     header->m_setup = *setup;
     memcpy(header->m_heroAvailability, gpGame->m_heroAvailability,
            sizeof(header->m_heroAvailability));
-    strncpy(header->m_title, header->m_header.m_mapName.c_str(),
+    strncpy(header->m_title, header->m_header.Name.c_str(),
             sizeof(header->m_title) - 1);
-    strncpy(header->m_description, header->m_header.m_mapDescription.c_str(),
+    strncpy(header->m_description, header->m_header.Description.c_str(),
             sizeof(header->m_description) - 1);
 
     if (dir[0])
@@ -4400,7 +4400,7 @@ MAC_ADDRESS(0x17b964, 0xe8)
 const char* TSingleSelectionWindow::getFileName(int which)
 {
     if (which == -1)
-        return gpGame->m_mapHeader.m_mapName.c_str();
+        return gpGame->m_mapHeader.Name.c_str();
     if (loadMode == 0 && saveGameMode == 0)
         return SelectionHeaders[which].m_setup.m_filename;
     const char* name;
@@ -5065,7 +5065,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool update)
                 break;
             }
             broadcastMessage(msg);
-            m_descriptionWidget->setText(gpGame->m_mapHeader.m_mapDescription.c_str());
+            m_descriptionWidget->setText(gpGame->m_mapHeader.Description.c_str());
         } else {
             m_descriptionWidget->setText("");
         }

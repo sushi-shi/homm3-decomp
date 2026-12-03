@@ -173,9 +173,9 @@ void TCampaignBrief::resetMapAndDescription(int which)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = MAP_NAME_ID;
-    msg.m_extraText = m_scenarios[which].m_mapName.c_str();
+    msg.m_extraText = m_scenarios[which].Name.c_str();
     broadcastMessage(msg);
-    m_scroller->setText(m_scenarios[which].m_mapDescription.c_str());
+    m_scroller->setText(m_scenarios[which].Description.c_str());
 }
 
 // E:\gamedcs\campaignbrief.cpp:452. Inlined in Select, as is
@@ -731,7 +731,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
 
     Widgets.push_back(new textWidget(
                     481, 213, 281 - (viewFromGame ? 64 : 0), 32,
-                    m_scenarios[m_selectedScenario].m_mapName.c_str(),
+                    m_scenarios[m_selectedScenario].Name.c_str(),
                     DATA_COMPGEN(0x00660b24, campaignBriefBigFont, "bigfont.fnt"),
                     font::HEADING_HIGHLIGHT, MAP_NAME_ID,
                     font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -741,7 +741,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                     font::PRIMARY_HIGHLIGHT, CAMPAIGN_DESCRIPTION_ID,
                     font::LEFT_JUSTIFIED, 0, 8));
     m_scroller = new type_text_scroller(
-        m_scenarios[m_selectedScenario].m_mapDescription.c_str(),
+        m_scenarios[m_selectedScenario].Description.c_str(),
         481, 278, 277, 108,
         DATA_COMPGEN(0x0065f2f8, campaignBriefSmallFont, "smalfont.fnt"),
         font::WHITE, slider::BLUE);

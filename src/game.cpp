@@ -5955,8 +5955,8 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     char padding[g_mapHeaderPaddingSize];
     int count;
 
-    m_mapName.erase();
-    m_mapDescription.erase();
+    Name.erase();
+    Description.erase();
 
     if (infile->read(&iVersion, sizeof(iVersion)) < sizeof(iVersion))
         return -1;
@@ -5964,7 +5964,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     if (iVersion != MAP_FORMAT_SHADOW_OF_DEATH
         && iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        m_mapName = g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL);
+        Name = g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL);
         return -1;
     }
 
@@ -5982,10 +5982,10 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
 
     // DC game.cpp:6563/6569 stores each string-read result in count;
     // the next recorded source lines test that result separately.
-    count = readString(infile, m_mapName);
+    count = readString(infile, Name);
     if (count < 0)
         return -1;
-    count = readString(infile, m_mapDescription);
+    count = readString(infile, Description);
     if (count < 0)
         return -1;
 
@@ -6229,9 +6229,9 @@ int NewSMapHeader::save(TAbstractFile* outfile)
         < sizeof(boolBuffer))
         return -1;
 
-    if (game::saveString(outfile, m_mapName) < 0)
+    if (game::saveString(outfile, Name) < 0)
         return -1;
-    if (game::saveString(outfile, m_mapDescription) < 0)
+    if (game::saveString(outfile, Description) < 0)
         return -1;
 
     enumBuffer = iDifficulty;
@@ -6391,10 +6391,10 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
         return -1;
     HasTwoLayers = boolBuffer != 0;
 
-    count = game::loadString(infile, m_mapName);
+    count = game::loadString(infile, Name);
     if (count < 0)
         return -1;
-    count = game::loadString(infile, m_mapDescription);
+    count = game::loadString(infile, Description);
     if (count < 0)
         return -1;
 

@@ -438,8 +438,8 @@ SIZE(CMapHeaderData::TPlayerSlotAttributes, 0x44);
 // Shared method order is recorded by both DC class lists (0x2459/0x6d46).
 class NewSMapHeader : public CMapHeaderData {
 public:
-    std::string m_mapName;
-    std::string m_mapDescription;
+    std::string Name;
+    std::string Description;
     std::bitset<156> m_availableHeroes;
     int get(const char* path, const char* filename, int campaignMap);
     // Complete's scenario reader consumes the abstract stream and the
@@ -475,8 +475,8 @@ public:
         maxNumHumanPlayers = 0;
         lastTownNameAssigned = 0;
         mapHasNotBeenSaved = 0;
-        m_mapName = "";
-        m_mapDescription = "";
+        Name = "";
+        Description = "";
     }
 
     // Compiler-generated (Dreamcast's standalone COMDAT sits at the
@@ -488,8 +488,8 @@ public:
     void assignData(CMapHeaderData* data, char* name, char* description)
     {
         static_cast<CMapHeaderData&>(*this) = *data;
-        m_mapName = name;
-        m_mapDescription = description;
+        Name = name;
+        Description = description;
     }
 };
 SIZE(NewSMapHeader, 0x304);
