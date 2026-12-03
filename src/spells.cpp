@@ -459,7 +459,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         giNextAction = creatureSpell == 1 ? COMBAT_ACTION_ARMY_CAST_SPELL
                                       : COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
-        if (spellTargetsASingleArmy(spellToCast, mastery)) {
+        if (SpellTargetsASingleArmy(spellToCast, mastery)) {
             updateSpellTargetFromMouse();
             gpWindowManager->doDialog(NULL, handleCastSpell, 0);
             if (!giNextAction)
@@ -879,7 +879,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     turnOffHighlighter(true);
 
     army* target;
-    if (validHex(targetIndex) && spellTargetsASingleArmy(spellId, mastery)) {
+    if (validHex(targetIndex) && SpellTargetsASingleArmy(spellId, mastery)) {
         // CastSpell -> find_spell_target: Dreamcast line 696
         // records the helper call and retail +0x276 retains its REL32.
         // VC6 still expands both source calls; Complete Mac retains them.

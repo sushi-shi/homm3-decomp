@@ -723,7 +723,7 @@ SIZE(TSpellTraits, 136);
 // TSpellTraits::m_flags bits: one enum for the one field. It sits beside
 // the record, not in spelldefs.h, so that every reader of akSpellTraits
 // sees it. Names are behavior-derived; the three target values and their
-// mastery thresholds are byte-proven by spellTargetsASingleArmy.
+// mastery thresholds are byte-proven by SpellTargetsASingleArmy.
 enum ESpellTraitFlags {
     // A spell with a duration (every enchantment and curse, and the
     // creature effects that last): combatManager::castSpell adds the
@@ -750,7 +750,7 @@ enum ESpellTraitFlags {
     // mark_area_highlights owns the rollover preview: retail tests the
     // two bits as one value before also admitting Berserk explicitly.
     SPELL_TARGET_MARK_AREA = SPELL_TARGET_AREA | SPELL_FLAG_DAMAGE,
-    // A mind spell (Dreamcast IsMindSpell, spelldefs.h's isMindSpell).
+    // A mind spell (Dreamcast IsMindSpell, spelldefs.h's IsMindSpell).
     SPELL_FLAG_MIND = 0x400,
     // A beneficial spell a Caliph (Master Genie) may cast on an ally
     // (isValidCaliphSpell): the shields, protections, Anti-Magic, Magic
@@ -794,7 +794,7 @@ enum ESpellTraitFlags {
 // end is this pointer cell (0x685450 + 81*136 == 0x687f58).
 extern const TSpellTraits (&akSpellTraits)[81];
 
-unsigned char spellTargetsASingleArmy(int spell, int sslevel);
+unsigned char SpellTargetsASingleArmy(int spell, int sslevel);
 
 // The special-ground MODE GetArmyMorale/GetArmyLuck dispatch on (the
 // dword param with sentinels 2..5): cursed ground zeroes the stat,

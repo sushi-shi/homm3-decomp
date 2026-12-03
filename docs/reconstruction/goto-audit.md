@@ -568,7 +568,7 @@ jumps, with three labels syntactically beginning a terminal return.
 
 | Function or group | Removed | Retained source form |
 | --- | ---: | --- |
-| `getSpellWorkChance` | 7 | Separate canonical artifact calls, corrected switch routing and shared hero resistance; header `isMindSpell` |
+| `getSpellWorkChance` | 7 | Separate canonical artifact calls, corrected switch routing and shared hero resistance; header `IsMindSpell` |
 | `border::main` | 3 | Negative inactive-widget arm with dispatch in `else`, positive mouse-hit and selected scopes |
 | `iconWidget::main` | 5 | Positive mouse-hit and selected scopes, direct zero exits and ordinary `setPalette` |
 | `searchArray::findCombatPath` | 3 | Direction index propagates the successful scan through ordinary breaks |

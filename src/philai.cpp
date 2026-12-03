@@ -2395,7 +2395,7 @@ long type_spellvalue::getEnchantmentValue(SpellID spell, TSkillMastery mastery,
     long times_castable) const
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
-    unsigned char coversWholeArmy = !spellTargetsASingleArmy(spell, mastery);
+    unsigned char coversWholeArmy = !SpellTargetsASingleArmy(spell, mastery);
     long totalDuration = duration * times_castable;
     if (coversWholeArmy) {
         times_castable = list.size();

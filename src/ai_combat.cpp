@@ -640,7 +640,7 @@ DC_ADDRESS(0x02ace4, 0x72)
 MAC_ADDRESS(0x027678, 0xa8)
 void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, const hero* casting_hero) const
 {
-    unsigned char mass = !spellTargetsASingleArmy(choice.spell, choice.mastery);
+    unsigned char mass = !SpellTargetsASingleArmy(choice.spell, choice.mastery);
     for (long i = creatures.size(); i-- > 0; ) {
         const type_monster_data& monster = creatures[i];
         long value = monster.getEnchantmentValue(choice, casting_hero, current_hero);
@@ -697,7 +697,7 @@ MAC_ADDRESS(0x027880, 0xd8)
 void type_AI_combat_data::castEnchantment(type_spell_choice& choice, const hero* casting_hero, unsigned char increase)
 {
     long value;
-    if (spellTargetsASingleArmy(choice.spell, choice.mastery)) {
+    if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
         value = creatures[choice.target_hex].getEnchantmentValue(choice, casting_hero, current_hero);
         creatures[choice.target_hex].castEnchantment(value, increase);
         return;

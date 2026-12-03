@@ -100,13 +100,13 @@ TSpellTraits g_spellTraitsImp[kNumSpellsAndCreatureEffects] = {
 
 DATA(0x00687f58) const TSpellTraits (&akSpellTraits)[kNumSpellsAndCreatureEffects] = g_spellTraitsImp;
 
-static void initializeSpellTraits(
+static void InitializeSpellTraits(
     int id, const std::vector<char*, std::allocator<char*> >& resource);
 
 VA(0x0059e060, 0x30)
 DC_ADDRESS(0x14e278, 0x50)
 MAC_ADDRESS(0x18e73c, 0x7c)
-unsigned char spellTargetsASingleArmy(int spell, int sslevel)
+unsigned char SpellTargetsASingleArmy(int spell, int sslevel)
 {
     unsigned int flags = akSpellTraits[spell].m_flags;
     unsigned int result;
@@ -138,12 +138,12 @@ unsigned char InitializeSpellTraitsTable()
     int spell = 0;
     int row = 5;
     for (; spell < 10; ++spell, ++row)
-        initializeSpellTraits(spell, resource->GetRow(row));
+        InitializeSpellTraits(spell, resource->GetRow(row));
 
     row += 3;
     int count = 60;
     while (count--) {
-        initializeSpellTraits(spell, resource->GetRow(row));
+        InitializeSpellTraits(spell, resource->GetRow(row));
         ++spell;
         ++row;
     }
@@ -151,7 +151,7 @@ unsigned char InitializeSpellTraitsTable()
     row += 3;
     count = 11;
     while (count--) {
-        initializeSpellTraits(spell, resource->GetRow(row));
+        InitializeSpellTraits(spell, resource->GetRow(row));
         ++spell;
         ++row;
     }
@@ -191,7 +191,7 @@ private:
 VA(0x0059e150, 0x35F)
 DC_ADDRESS(0x14e39c, 0x362)
 MAC_ADDRESS(0x18e8f4, 0x3a4)
-static void initializeSpellTraits(
+static void InitializeSpellTraits(
     int id, const std::vector<char*, std::allocator<char*> >& resource)
 {
     assert(id >= 0 && id < kNumSpellsAndCreatureEffects);

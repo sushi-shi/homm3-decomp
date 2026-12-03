@@ -135,7 +135,7 @@ likely unblock it.
   from these constants. Complete reads a `.rdata` `TPoint` at 0x640278
   (`g_noTriggerCell`). The constants could still name the 8 and 6 in
   setImageName's `bit < 48` and `[6]` arrays: not tried.
-- **`initializeSpellTraits`.** RoE's `SSpellTraits` is 132 bytes with
+- **`InitializeSpellTraits`.** RoE's `SSpellTraits` is 132 bytes with
   `m_townProbability[8]`. That is not Complete's record.
 
 ## Port-only differences (never for the game)

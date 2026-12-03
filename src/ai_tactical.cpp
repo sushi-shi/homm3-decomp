@@ -2043,7 +2043,7 @@ DC_ADDRESS(0x040dc8, 0xf6)
 MAC_ADDRESS(0x044234, 0x1dc)
 void type_AI_spellcaster::considerEnchantment(type_spell_choice& choice, long group) const
 {
-    if (spellTargetsASingleArmy(choice.spell, choice.mastery)) {
+    if (SpellTargetsASingleArmy(choice.spell, choice.mastery)) {
         considerSingleEnchantment(choice, group);
         return;
     }
@@ -2747,7 +2747,7 @@ long type_AI_spellcaster::getOgreMageValue(const army* target) const
                                    gpCombatManager->m_magicTerrain))
         mastery = eMasteryExpert;
     type_spell_choice choice(eSpellBloodLust, mastery, 6, 6);
-    if (spellTargetsASingleArmy(eSpellBloodLust, mastery))
+    if (SpellTargetsASingleArmy(eSpellBloodLust, mastery))
         return getBloodLustValue(target, choice);
     considerEnchantment(choice, our_group);
     return choice.value;
@@ -2772,7 +2772,7 @@ long type_AI_spellcaster::getCaliphValue(const army* target) const
         if (valueOf != NULL) {
             type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                                       mastery, 6, 6);
-            if (spellTargetsASingleArmy(spell, mastery)) {
+            if (SpellTargetsASingleArmy(spell, mastery)) {
                 total += (this->*valueOf)(target, choice);
             } else {
                 considerEnchantment(choice, our_group);

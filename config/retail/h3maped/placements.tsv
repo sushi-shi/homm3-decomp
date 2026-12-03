@@ -2294,11 +2294,11 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b7399	0xb	func	?hasText@TQuestLocation@@$4PPPPPPPM@7BE_NXZ	SeersHut	external	vtable ??_7TSeersHut@@6BTGameObject@@@ stored by ??0TSeersHut@@QAE@ABV0@@Z slot 6
 0x000b73a4	0xb	func	?exportText@TQuestLocation@@$4PPPPPPPM@7BEXPAV?$basic_ostream@DU?$char_traits@D@std@@@std@@W4EGameVersion@@@Z	SeersHut	external	vtable ??_7TSeersHut@@6BTGameObject@@@ stored by ??0TSeersHut@@QAE@ABV0@@Z slot 7
 0x000b9221	0x8a	func	?InitializeSpellTraitsTable@@YAEXZ	spelldefs	external	masked body (138 bytes, 6 relocations) unique at a census start
-0x000b92ab	0x290	func	?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	spelldefs	internal	masked body (656 bytes, 43 relocations) unique at a census start
+0x000b92ab	0x290	func	?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z	spelldefs	internal	masked body (656 bytes, 43 relocations) unique at a census start
 0x000b953b	0x6	func	??0?$bitset@$09@std@@QAE@XZ	objecttype	external	referenced by ??0TObjectType@@QAE@XZ at +0x41; ICF-folded with 4 identical bodies
-0x000b9541	0x17	func	__h3cg$spelldefs$static_dtor$spellDescriptions	spelldefs	external	referenced by ?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x22c
-0x000b9558	0x14	func	__h3cg$spelldefs$static_dtor$abbreviatedSpellNames	spelldefs	external	referenced by ?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xa9
-0x000b956c	0x14	func	__h3cg$spelldefs$static_dtor$spellNames	spelldefs	external	referenced by ?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x41
+0x000b9541	0x17	func	__h3cg$spelldefs$static_dtor$spellDescriptions	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x22c
+0x000b9558	0x14	func	__h3cg$spelldefs$static_dtor$abbreviatedSpellNames	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0xa9
+0x000b956c	0x14	func	__h3cg$spelldefs$static_dtor$spellNames	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x41
 0x000ba868	0x8f	func	??0TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@QAE@EEHIPBUTRmgTerrainPatternEntry@@@Z	rmg_terrain	external	masked body (143 bytes, 2 relocations) unique at a census start
 0x000ba8f7	0xa	func	?hasSpecialTiles@TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEEXZ	rmg_terrain	external	vtable of TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156 (RTTI) slot 1
 0x000ba901	0x1c	func	??_GTNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156@@UAEPAXI@Z	rmg_terrain	external	vtable of TNormalTerrainTypeTraits@?%C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp1837512156 (RTTI) slot 0; ICF-folded with 1 identical bodies
@@ -3822,7 +3822,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x0018f098	0x7	data	??_C@_06JCBO@?$CL?$CFd?5?$CFs?$AA@	SeersHutPropsDlg	external	referenced by 0x000b7680 at +0x18
 0x0018f0a0	0x6	data	??_C@_05JKGE@?$CFs?5?$CFs?$AA@	SeersHutPropsDlg	external	referenced by 0x000b76a9 at +0x22
 0x0018f1b8	0xd	data	??_C@_0N@KMFH@skilllev?4txt?$AA@	SkillMasteryTraits	external	referenced by ?InitializeSkillMasteryTraitsTable@@YAXXZ at +0x3a
-0x0018fa18	0x2b08	data	?g_spellTraitsImp@@3PAUTSpellTraits@@A	spelldefs	external	referenced by ?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x13
+0x0018fa18	0x2b08	data	?g_spellTraitsImp@@3PAUTSpellTraits@@A	spelldefs	external	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x13
 0x00192520	0x4	data	?akSpellTraits@@3AAY0FB@$$CBUTSpellTraits@@A	spelldefs	external	referenced by ?generate@type_black_box_spells_def@@UAEPAVtype_object@@PAUTRmgObjectPropertiesRef@@PAVtype_random_map_generator@@PAUTRmgZone@@@Z at +0x49
 0x00192524	0x9	data	??_C@_08OBBL@Acid?4wav?$AA@	spelldefs	external	referenced by ?g_spellTraitsImp@@3PAUTSpellTraits@@A at +0x2a84
 0x00192530	0xd	data	??_C@_0N@PMGE@Deathstr?4wav?$AA@	spelldefs	external	referenced by ?g_spellTraitsImp@@3PAUTSpellTraits@@A at +0x29fc
@@ -4086,10 +4086,10 @@ rva	size	kind	name	unit	linkage	evidence
 0x001a2a8c	0x3a0	data	?g_rmgZoneObjectLimits@@3PAHA	rmg	external	referenced by ??0type_random_map_generator@@QAE@HHHHHHHHHPAVtype_progress_bar@@H@Z at +0x1f7
 0x001a2ee8	0x50	data	?g_rmgRiverPatternTable@@3UTRmgLinePatternTable@@A	rmg_river	external	referenced by ?getPatternTable@TRiverOp@@UAEPAUTRmgLinePatternTable@@H@Z at +0x1
 0x001a2f80	0x50	data	?g_rmgRoadPatternTable@@3UTRmgLinePatternTable@@A	rmg_road	external	referenced by ?getPatternTable@TRoadOp@@UAEPAUTRmgLinePatternTable@@H@Z at +0x1
-0x001a310c	0x1	data	_?$S22@?1??initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	spelldefs	internal	referenced by ?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1a
-0x001a3110	0x144	data	_?spellNames@?1??initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x37
-0x001a3254	0x510	data	_?spellDescriptions@?BC@??initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAY03VTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x222
-0x001a3764	0x144	data	_?abbreviatedSpellNames@?1??initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?initializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x9f
+0x001a310c	0x1	data	_?$S22@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4EA	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x1a
+0x001a3110	0x144	data	_?spellNames@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x37
+0x001a3254	0x510	data	_?spellDescriptions@?BC@??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAY03VTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x222
+0x001a3764	0x144	data	_?abbreviatedSpellNames@?1??InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z@4PAVTAutoStrPtr@?A0xb0b78fb9ab01eae7@@A	spelldefs	internal	referenced by ?InitializeSpellTraits@@YAXHABV?$vector@PADV?$allocator@PAD@std@@@std@@@Z at +0x9f
 0x001a391c	0x8	data	_?firstDiagonalOffsets@?1??hasMatchingDiagonalNeighbour@TRmgTerrainPainter@@QAEEABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z@4PAY01V?$TPoint@H@@A	rmg_terrain	internal	referenced by ?hasMatchingDiagonalNeighbour@TRmgTerrainPainter@@QAEEABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z at +0x24
 0x001a3924	0x1	data	_?$S79@?1??hasDifferentOuterAxisNeighbour@TRmgTerrainPainter@@QAEEABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z@4EA	rmg_terrain	internal	referenced by ?hasDifferentOuterAxisNeighbour@TRmgTerrainPainter@@QAEEABV?$TPoint@I@@ABUTRmgTerrainFlip@@@Z at +0x8
 0x001a3925	0x1	data	_?$S75@?1??selectTerrainTransition@@YAHPBHPAUTRmgTerrainFlip@@@Z@4EA	rmg_terrain	internal	referenced by ?selectTerrainTransition@@YAHPBHPAUTRmgTerrainFlip@@@Z at +0x9

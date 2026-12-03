@@ -504,7 +504,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType target_army_type, const he
             && casting_hero->isWieldingArtifact(eArtifactOrbOfVulnerability))
         && !(target_hero
             && target_hero->isWieldingArtifact(eArtifactOrbOfVulnerability))) {
-        if (isMindSpell(spell)) {
+        if (IsMindSpell(spell)) {
             if ((attrs & creatureImmuneToMindSpells)
                 || (target_hero
                     && target_hero->isWieldingArtifact(eArtifactBadgeOfCourage)))
