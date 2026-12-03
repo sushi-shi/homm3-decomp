@@ -98,7 +98,7 @@ void advManager::CastSpell(SpellID whichSpell)
         launchSample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
                                    "view.wav"),
                       -1, 3);
-        viewWorld(eSpellViewEarth, level);
+        ViewWorld(eSpellViewEarth, level);
         who->useSpell(who->getManaCost(eSpellViewEarth));
         break;
     case eSpellDisguise:
@@ -108,7 +108,7 @@ void advManager::CastSpell(SpellID whichSpell)
         launchSample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
                                    "view.wav"),
                       -1, 3);
-        viewWorld(eSpellViewAir, level);
+        ViewWorld(eSpellViewAir, level);
         who->useSpell(who->getManaCost(eSpellViewAir));
         break;
     case eSpellFly:

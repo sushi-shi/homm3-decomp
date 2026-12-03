@@ -1464,7 +1464,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_V:
-        viewWorld(0, eMasteryNone);
+        ViewWorld(0, eMasteryNone);
         break;
 
     case KEYCODE_N:
@@ -9076,7 +9076,7 @@ void advManager::doAdventureOptions()
 
     switch (gpWindowManager->dialogReturn) {
     case TAdventureOptionsWindow::VIEW_WORLD_ID:
-        viewWorld(0, eMasteryNone);
+        ViewWorld(0, eMasteryNone);
         break;
     case TAdventureOptionsWindow::VIEW_PUZZLE_ID:
         viewPuzzle();

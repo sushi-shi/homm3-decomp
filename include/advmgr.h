@@ -1267,15 +1267,15 @@ public:
     void drawArrow(int srcX, int srcY, int z, int destX, int destY);
     void drawArrowShadow(int srcX, int srcY, int z, int destX, int destY);
     void drawShroud(int srcX, int srcY, int z, int destX, int destY);
-    void vwDrawGround(int srcX, int srcY, int z, int destX, int destY);
-    void vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY);
-    void vwDrawRoad(int srcX, int srcY, int z, int destX, int destY);
-    void vwDrawRiver(int srcX, int srcY, int z, int destX, int destY);
-    void vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX,
+    void VWDrawGround(int srcX, int srcY, int z, int destX, int destY);
+    void VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY);
+    void VWDrawRoad(int srcX, int srcY, int z, int destX, int destY);
+    void VWDrawRiver(int srcX, int srcY, int z, int destX, int destY);
+    void VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX,
                             int destY);
-    void vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY);
-    void vwDrawShroud(int srcX, int srcY, int z, int destX, int destY);
-    void vwDrawSymbols(int srcX, int srcY, int z, int destX, int destY);
+    void VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY);
+    void VWDrawShroud(int srcX, int srcY, int z, int destX, int destY);
+    void VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY);
     bool scanForHeroOrBoat(int srcX, int srcY, int z, unsigned short type,
                            TDrawParts (&parts)[6]);
     // Original CompleteDraw publics encode _N for these draw latches.
@@ -1289,7 +1289,7 @@ public:
     void setEnvironmentOrigin(type_point point, int reset);
     // HeroView (0x4e1800) calls this on the dismiss path.
     void fizzleCenter(int whichSound);
-    void vwCompleteDraw(int startX, int startY, int z, int drawwidth,
+    void VWCompleteDraw(int startX, int startY, int z, int drawwidth,
                         int drawheight);
 
 private:
@@ -1337,16 +1337,16 @@ public:
     void drawBoatPartShadow(int part, TDrawParts& boatParts, int baseX,
                             int baseY, int tilex, int tiley, int tilew,
                             int tileh);
-    void vwDrawHeroPart(int part, TDrawParts& heroParts, int baseX,
+    void VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX,
                         int baseY, int tilex, int tiley, int tilew,
                         int tileh);
-    void vwDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX,
+    void VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX,
                               int baseY, int tilex, int tiley, int tilew,
                               int tileh);
-    void vwDrawBoatPart(int part, TDrawParts& boatParts, int baseX,
+    void VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX,
                         int baseY, int tilex, int tiley, int tilew,
                         int tileh);
-    void vwDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX,
+    void VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX,
                               int baseY, int tilex, int tiley, int tilew,
                               int tileh);
     void drawAdventureMapGems();
@@ -1422,7 +1422,7 @@ public:
     void enableButtons();
     int mouseInScrollZone();
     void processMapChangeNew(class CMapChange* change);
-    void viewWorld(int iWhatToDraw, TSkillMastery level);
+    void ViewWorld(int iWhatToDraw, TSkillMastery level);
     int inMapArea(int x, int y);
     type_point get_mouse_map_point() const;
     unsigned short* getRouteArrayPtr(int x, int y, int z);

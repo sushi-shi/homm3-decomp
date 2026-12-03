@@ -69,8 +69,8 @@ they rarely explain a wall on their own.
 
 The six reached walls are:
 
-* `advManager::drawHeroPart` 0x40fe30, `vwDrawHeroPart` 0x5f7500 and
-  `vwDrawHeroPartShadow` 0x5f7900: one site each, the fifth getMap, +16.
+* `advManager::drawHeroPart` 0x40fe30, `VWDrawHeroPart` 0x5f7500 and
+  `VWDrawHeroPartShadow` 0x5f7900: one site each, the fifth getMap, +16.
 * `displayLCWinLoss` 0x4f2960: the LossConditionStruct constructor at two
   sites.
 * `NewfullMap::readBlackBox` 0x4ff6b0: the spell resize's
@@ -120,7 +120,7 @@ caller mass, callee bodies; see inliner.md). Forcing is not a fix.
 
 ### First result
 
-`advManager::vwDrawHeroPart` (0x5f7500, 95.31%) and `vwDrawHeroPartShadow`
+`advManager::VWDrawHeroPart` (0x5f7500, 95.31%) and `VWDrawHeroPartShadow`
 (0x5f7900) each reach retail **strictly** with one rule: expand the fifth
 `getMap` inside the fifth `drawHero` expansion. Its budget is 29 against
 cost 45, so the source target is +16 at the last `drawHero` site. That

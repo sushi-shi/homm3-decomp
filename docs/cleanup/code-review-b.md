@@ -312,8 +312,8 @@ Original bugs marked:
 | `ai_combat.cpp` `castMassDamageSpell` | the running `value` is not reset, so each stack also takes the previous stack's damage |
 | `viewarmywindow.cpp` `convertID2HelpID` | `SPEED_LABEL_ID` maps to row 7 (remaining health); `SPEED_ID` is 8 |
 | `seerhut.cpp` `TSeerReward::getValue` | the luck arm discards its value and falls into the resource arm |
-| `viewwrld.cpp` `vwDrawGround` | quirk: the entry guard already returned off-map, so the border arm never runs (and tests srcX against `MAP_HEIGHT`) |
-| `viewwrld.cpp` `TViewWorldWindow::updateRadar` | quirk: the upper clamps assume two radar pixels per tile (72x72); the origin clamps absorb it |
+| `viewwrld.cpp` `VWDrawGround` | quirk: the entry guard already returned off-map, so the border arm never runs (and tests srcX against `MAP_HEIGHT`) |
+| `viewwrld.cpp` `TViewWorldWindow::update_radar` | quirk: the upper clamps assume two radar pixels per tile (72x72); the origin clamps absorb it |
 | `drawing.cpp` `updateMouseGrid` | `offsetUsed[offset]` is read before the `offset < 19` bound |
 
 Retail quirks seen, not marked: `event_record` `type_record_hide_hero::replay`

@@ -299,7 +299,7 @@ desynchronization; 142,197 bodies, of which 84,624 carry gl records, and
 every recorded cost equals the tuple count. Unrecorded bodies are inline
 functions the unit never references (C2 never sees their cost). Every `cb`
 the budget-trace lane read out of C2 agrees: TViewArmyWindow's group
-constructor 1075, vwDrawShroud 497, vwDrawAdvObjShadow 946,
+constructor 1075, VWDrawShroud 497, VWDrawAdvObjShadow 946,
 displayLCWinLoss 523, calculateDemand 1132, aiAttemptMove 1097,
 hero::initialize 848, readTownData 1243, NewSMapHeader::load 1436,
 CScenarioInfoDlg 4346, getMoraleDescription 1281, getLuckDescription 650,
@@ -524,10 +524,10 @@ chosen. Results for the 2026-10-10 cb windows:
 | displayLCWinLoss (0x4f2960) | 81.85 | 100 | none: landed, see below |
 | hero::initialize(short) (0x4d8720) | 97.36 | 99.97 | one commuted `[base+index]` in the inlined `_Eos` |
 | CScenarioInfoDlg() (0x567290) | 99.46 | 99.92 | vptr store scheduling in an inlined widget constructor |
-| vwDrawShroud (0x5f9940) | 88.36 | 97.92 | lookup and hflip reuse parameter homes; retail gives them locals (frame 0x10) |
+| VWDrawShroud (0x5f9940) | 88.36 | 97.92 | lookup and hflip reuse parameter homes; retail gives them locals (frame 0x10) |
 | calculateDemand (0x428740) | 93.40 | 97.43 | 16-bit growth sum and register allocation |
 | readTownData (0x5019f0) | 98.47 | 98.47 | already in its window; the alignment-byte slot |
-| vwDrawAdvObjShadow (0x5f8be0) | 87.65 | 87.04 (lower) | the "incomplete" window does not reproduce |
+| VWDrawAdvObjShadow (0x5f8be0) | 87.65 | 87.04 (lower) | the "incomplete" window does not reproduce |
 | aiAttemptMove (0x42fee0) | 87.70 | 77.01 (lower) | the "incomplete" window does not reproduce |
 
 displayLCWinLoss landed with evidenced zero-code statements only. DC
@@ -1824,7 +1824,7 @@ selection helper and its scopes rather than flattening it to avoid the dip.
 
 ### Preserve the value-returning wrapper around min/max
 
-`TViewWorldWindow::updateRadar` (0x5fc8f0) stopped at 80.75% with four
+`TViewWorldWindow::update_radar` (0x5fc8f0) stopped at 80.75% with four
 16-bit selected-operand loads where retail uses DWORD loads before inserting
 10-bit coordinate fields. The local clamp templates returned references to
 by-value parameters. Those templates had collapsed two distinct interfaces.
@@ -1835,7 +1835,7 @@ Using the existing `homm3_minmax.h` wrappers restores both the operand stack
 homes and value-returning boundary, reaching 100% with all 17 CFG blocks exact.
 The earlier cast/type-width probes targeted the consequence of the wrong
 wrapper signature. Restoring the DC-proven `drawWindow()` call is byte-neutral;
-its ordinary body expands while `vwCompleteDraw` remains a call.
+its ordinary body expands while `VWCompleteDraw` remains a call.
 
 
 ### Separate input/output cursors can identify a missing transform

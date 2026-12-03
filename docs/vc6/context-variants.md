@@ -139,7 +139,7 @@ For the reachable walls, the context the source must recreate is:
 
 | wall | context giving retail |
 | --- | --- |
-| `vwDrawHeroPart` 0x5f7500, `vwDrawHeroPartShadow` 0x5f7900 | root cost >= 657 (captured 649) |
+| `VWDrawHeroPart` 0x5f7500, `VWDrawHeroPartShadow` 0x5f7900 | root cost >= 657 (captured 649) |
 | `advManager::drawHeroPart` 0x40fe30 | root cost >= 719 (captured 707) |
 | `displayLCWinLoss` 0x4f2960 | `LossConditionStruct` constructor cost <= 40 |
 | `CNewPlayerUpdateProc::finish` 0x5795a0 | `CNetMsg` constructor cost 58 |
@@ -149,7 +149,7 @@ For the reachable walls, the context the source must recreate is:
 | `loadSeerHutTextColumn` 0x56c120 | phase=1 |
 
 The root-cost rows match the inline-forcing deficit derived independently
-in [decision-forcing.md](decision-forcing.md): vwDrawHeroPart needs +16
+in [decision-forcing.md](decision-forcing.md): VWDrawHeroPart needs +16
 budget, which is +8 root cost.
 
 ## The tool
