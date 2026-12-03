@@ -63,22 +63,22 @@ struct TNormalDialogInfo {
     // Two rows of four icons at most (calculateNormalDialogSize).
     enum { NORMAL_DIALOG_ICON_COUNT = 8 };
 
-    std::string m_dialogText;
-    int m_x;
-    int m_y;
-    int m_width;
-    int m_height;
-    int m_textWidgetX;
-    int m_textWidgetY;
-    int m_textWidgetWidth;
-    int m_textWidgetHeight;
+    std::string dialog_text;
+    int x;
+    int y;
+    int width;
+    int height;
+    int text_widget_x;
+    int text_widget_y;
+    int text_widget_width;
+    int text_widget_height;
     bool m_textExpansion;
     // The compiler supplies the three-byte alignment gap before icons.
     // Retail's implicit record copy skips it on both x86 and PowerPC.
-    type_dialog_icon m_icons[NORMAL_DIALOG_ICON_COUNT];
+    type_dialog_icon icons[NORMAL_DIALOG_ICON_COUNT];
     EMBType m_mbType;
     int m_special;
-    int m_timeout;
+    int timeout;
 };
 SIZE(TNormalDialogInfo, 0x2a0);
 
