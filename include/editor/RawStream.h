@@ -124,14 +124,20 @@ inline TRawOStream& operator<<(TRawOStream& stream, const std::string& value)
 
 // A bit set as the map format packs it: (N + 7) / 8 bytes, bit 0 of byte 0
 // first (the map's artifact and hero masks, a hero's spells: h3maped
-// 0x433db5, 0x434288).
+// 0x433db5, 0x434288). Loki's bodies (RawStream.h, readBitset<9> at
+// 0x0837b920) assign through the subscript proxy and test the const
+// subscript, as the campaign editor's copy does; the proxy form lifts the
+// map's stream constructor (94.79 -> 95.46) and keeps every out-of-line
+// instance exact. Loki's bitset pointer formal (the campaign editor's) is not
+// used here: it takes TTown's stream constructor to 99.25 and the object
+// type reader to 85.79.
 template <size_t N>
 void readBitset(TRawIStream& stream, std::bitset<N>& bits)
 {
     unsigned char aByte[(N + 7) / 8];
     stream >> aByte;
     for (size_t i = 0; i < N; i++)
-        bits.set(i, (aByte[i / 8] & (1 << (i % 8))) != 0);
+        bits[i] = (aByte[i / 8] & (1 << (i % 8))) != 0;
 }
 
 template <size_t N>
@@ -140,7 +146,7 @@ void writeBitset(TRawOStream& stream, const std::bitset<N>& bits)
     unsigned char aByte[(N + 7) / 8];
     std::fill_n(aByte, sizeof(aByte), 0);
     for (size_t i = 0; i < N; i++)
-        if (bits.test(i))
+        if (bits[i])
             aByte[i / 8] |= 1 << (i % 8);
     stream << aByte;
 }
