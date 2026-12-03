@@ -287,8 +287,8 @@ class hero : public type_obscuring_object {
 
 public:
     enum {
-        CLASS_NAME_OVERRIDE_HERO_ID = 27,
-        CUSTOM_NAME_CAMPAIGN_PORTRAIT = 156,
+        // The first portrait row past the heroes' own (a campaign hero's).
+        CUSTOM_NAME_CAMPAIGN_PORTRAIT = kNumHeroes,
         PRIMARY_STAT_DIALOG_TYPE = 1,
         PRIMARY_STAT_QUICK_DIALOG_TYPE = 4,
         PRIMARY_STAT_DIALOG_Y = 28,
@@ -299,16 +299,7 @@ public:
     // top of the Dreamcast TArtifactSlot roster's eighteen.
     // hero::canEquipArtifactInEmptySlot (0x4e2550) refuses it outright while the
     // engine gate reports a pre-SoD game.
-    enum { EQUIPPED_SLOT_SOD_MISC = 18 };
-    // Two more equipped positions WindowHandler special-cases by INDEX
-    // (`if (slot == 0x11)` opens the spellbook, `if (slot == 0x10)`
-    // refuses the fourth war-machine position with general text 313).
-    // The spellings are the Dreamcast TArtifactSlot roster's; the values
-    // are retail's own compares.
-    enum {
-        EQUIPPED_SLOT_WAR_MACHINE_4 = 16,
-        EQUIPPED_SLOT_SPELLBOOK = 17
-    };
+    enum { EQUIPPED_SLOT_SOD_MISC = kNumArtifactSlots };
     // hero::Deallocate's domain. The
     // availability byte's 0x40 rung is the "sits in a tavern recruit
     // pool" sentinel game::Load memsets the whole array with; two

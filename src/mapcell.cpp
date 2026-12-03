@@ -2993,7 +2993,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
         // The fourth war-machine position is never serialized: every hero
         // starts with the catapult in it.
-        heroData->artifacts[hero::EQUIPPED_SLOT_WAR_MACHINE_4] =
+        heroData->artifacts[eArtifactSlotWarMachine4] =
             type_artifact(eArtifactCatapult);
     }
 

@@ -3774,9 +3774,9 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     if (gbInCampaign && sCampaign.m_currentCampaign == CAMPAIGN_YOG) {
         hero* campaignHero = getHero(eHeroSolmyr);
-        if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).type
+        if (campaignHero->getArtifact(eArtifactSlotSpellbook).type
             != eArtifactNone)
-            campaignHero->removeArtifact(hero::EQUIPPED_SLOT_SPELLBOOK);
+            campaignHero->removeArtifact(eArtifactSlotSpellbook);
         if (sCampaign.iCurMap == GAME_SCENARIO_2) {
             type_artifact alliance(eArtifactAngelicAlliance);
             campaignHero->giveArtifact(alliance, 0, 0);
@@ -5280,7 +5280,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
                     type_artifact(static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             }
 
-            heroRecord->artifacts[hero::EQUIPPED_SLOT_WAR_MACHINE_4] =
+            heroRecord->artifacts[eArtifactSlotWarMachine4] =
                 type_artifact(eArtifactCatapult);
         }
 

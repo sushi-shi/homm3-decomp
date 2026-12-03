@@ -1087,7 +1087,7 @@ void hero::initialize(short index)
                akHeroTraits[index].m_2ndSkillLevel);
     }
     if (akHeroTraits[index].m_startsWithSpellbook) {
-        equipped[EQUIPPED_SLOT_SPELLBOOK].type = TArtifact(eArtifactSpellbook);
+        equipped[eArtifactSlotSpellbook].type = TArtifact(eArtifactSpellbook);
     }
     if (akHeroTraits[index].m_startingSpell != -1)
         addSpell(akHeroTraits[index].m_startingSpell);
@@ -1096,7 +1096,7 @@ void hero::initialize(short index)
                 akHeroClassTraits[hero_class].m_aggression /
                 static_cast<float>(random(100, 125));
 
-    equipped[EQUIPPED_SLOT_WAR_MACHINE_4].type = eArtifactCatapult;
+    equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
     MEMSET(heroArmy.m_armies, eCreatureNone, sizeof(heroArmy.m_armies), i);
     targetY = -1;
     targetX = -1;
@@ -1258,7 +1258,7 @@ VA(0x004d8f70, 0x3E)
 MAC_ADDRESS(0x0f4a74, 0x84)
 const char* hero::getClassName()
 {
-    if (id == CLASS_NAME_OVERRIDE_HERO_ID && gbInCampaign &&
+    if (id == eHeroGem && gbInCampaign &&
         gpGame->sCampaign.m_currentCampaign == CAMPAIGN_GEM)
         return g_generalText->GetText(GENERAL_TEXT_SORCERESS_CLASS_NAME);
     return akHeroClassTraits[hero_class].m_name;
@@ -2702,12 +2702,12 @@ static void handleArtifactClick(long code, unsigned char rightMouse)
                 } else {
                     g_currentHero->viewArtifact(oldArtifact, rightMouse);
                 }
-            } else if (slot == hero::EQUIPPED_SLOT_SPELLBOOK) {
+            } else if (slot == eArtifactSlotSpellbook) {
                 TSpellbookWindow spellBookWindow(
                     *g_currentHero, NULL, TSpellbookWindow::eContextNeither,
                     g_currentHero->getSpecialTerrain());
                 spellBookWindow.doModal(false);
-            } else if (slot == hero::EQUIPPED_SLOT_WAR_MACHINE_4) {
+            } else if (slot == eArtifactSlotWarMachine4) {
                 normalDialog(
                     g_generalText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 3, -1, 0, -1,
@@ -4932,7 +4932,7 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
     if (artifact.type == eArtifactTitansThunder
         && equipped[eArtifactSlotSpellbook].type == eArtifactNone) {
         type_artifact spellbook(eArtifactSpellbook);
-        equipArtifact(spellbook, EQUIPPED_SLOT_SPELLBOOK);
+        equipArtifact(spellbook, eArtifactSlotSpellbook);
     }
 
     bool updateSpells = false;

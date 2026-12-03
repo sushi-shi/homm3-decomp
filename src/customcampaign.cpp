@@ -1512,9 +1512,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 currentHero->addSpell(spell);
         }
         if (!m_retainArtifacts
-            && sourceHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).type
+            && sourceHero->getArtifact(eArtifactSlotSpellbook).type
                 == eArtifactSpellbook
-            && currentHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).type
+            && currentHero->getArtifact(eArtifactSlotSpellbook).type
                 == eArtifactNone) {
             type_artifact spellbook(eArtifactSpellbook);
             currentHero->equipArtifact(spellbook, -1);
