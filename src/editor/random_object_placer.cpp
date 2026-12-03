@@ -6,8 +6,8 @@
 // generator objects; with bReplaceObjects it first removes the objects that
 // lie wholly in the obstacle area, then decorates. Every name here except
 // the RTTI class names is provisional. The generator's headers clash with
-// MFC's CObject, so this object does without stdafx.h; terrain.h supplies
-// the ten terrain masks every editor object initializes.
+// MFC's CObject, so this object does without stdafx.h; rmg.h reads
+// terrain.h, whose ten terrain masks every editor object initializes.
 #include <algorithm>
 #include <string.h>
 #include <utility>
@@ -16,7 +16,6 @@
 #include "objecttype.h"
 #include "objnames.h"
 #include "rmg.h"
-#include "terrain.h"
 #include "editor/random_object_placer.h"
 
 // Retail evaluates the map dimensions before setting up the base-constructor
