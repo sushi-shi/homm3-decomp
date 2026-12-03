@@ -28,14 +28,14 @@ extern const float g_afUpgradeCostFactor[7];
 //   * Recalculate 0x4e7eb0 walks the slot row with `lea ebx,[this+0x90]` /
 //     `add ebx,0x50` and touches every member below through it, and clears
 //     totalCost with `lea edi,[this+0x27c]` / `mov ecx,7` / `rep stosd`.
-static void updateHillFort(unsigned char update);
+static void UpdateHillFort(unsigned char update);
 // DC HillFortWindowHandler is (static) too; the class befriends it. Retail
 // /Gr passes the message by reference in ECX, matching DoDialog.
-static int hillFortWindowHandler(message& msg);
+static int HillFortWindowHandler(message& msg);
 
 class THillFortWindow : public heroWindow {
     // Recovered UpdateHillFort calls this window's private Recalculate.
-    friend void updateHillFort(unsigned char update);
+    friend void UpdateHillFort(unsigned char update);
 public:
     // Dreamcast THillFortWindow::EWidgetIDs (fieldlist 0x5200), verbatim.
     // Retail corroborates the anchors: the constructor builds 0xc8/0xc9/
@@ -149,7 +149,7 @@ public:
 
     THillFortWindow();
     virtual ~THillFortWindow();
-    void doModal();
+    void DoModal();
 
 private:
     TUpgradeSlot slot[armyGroup::ARMY_GROUP_SLOT_COUNT];   // +0x4c
@@ -160,22 +160,22 @@ private:
 public:
     // DC free HillFortWindowHandler (0xd7458) calls these private methods;
     // retail 0x4e8850 retains the same callback relationship.
-    friend int hillFortWindowHandler(message& msg);
+    friend int HillFortWindowHandler(message& msg);
 
 private:
     int convertID2HelpID(int id) const;
-    void handleClick(message& msg);
-    void recalculate(unsigned char DrawDimmedButtons);
-    void upgradeSlot(int which, unsigned char show_message);
+    void HandleClick(message& msg);
+    void Recalculate(unsigned char DrawDimmedButtons);
+    void UpgradeSlot(int which, unsigned char show_message);
 private:
     // DC fieldlist 0x5209 marks these helpers private; the callback calls them.
-    friend int hillFortWindowHandler(message& msg);
+    friend int HillFortWindowHandler(message& msg);
     // Original: UpgradeAll, hillfortwindow.cpp:500.
-    void upgradeAll();
+    void UpgradeAll();
 
     // Original: GetCreatureType, HillFortWindow.h:170; const receiver proven.
     DC_ADDRESS(0x0d7764, 0x10)
-    TCreatureType getCreatureType(int slotnum) const { return slot[slotnum].m_type; }
+    TCreatureType GetCreatureType(int slotnum) const { return slot[slotnum].m_type; }
 };
 SIZE(THillFortWindow, 0x2a0);
 

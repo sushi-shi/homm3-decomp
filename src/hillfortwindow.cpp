@@ -26,7 +26,7 @@
 #include "winmgr.h"
 
 // Original file-static UpdateHillFort; definition follows the handler.
-static void updateHillFort(unsigned char bFirstUpdate);
+static void UpdateHillFort(unsigned char bFirstUpdate);
 
 // Retail's constructor stores the active dialog here and its destructor
 // clears the same slot before the widget-vector teardown.
@@ -181,7 +181,7 @@ THillFortWindow::THillFortWindow()
             memError();
     }
 
-    updateHillFort(1);
+    UpdateHillFort(1);
 }
 
 VA_COMPGEN(0x004e7de0, 0x21, SCALAR_DELETING_DTOR, THillFortWindow)
@@ -212,16 +212,16 @@ int THillFortWindow::convertID2HelpID(int id) const
 VA(0x004e7e90, 0x1F)
 DC_ADDRESS(0x0d6bb0, 0x22)
 MAC_ADDRESS(0x109310, 0x48)
-void THillFortWindow::doModal()
+void THillFortWindow::DoModal()
 {
-    recalculate(0);
-    gpWindowManager->doDialog(this, hillFortWindowHandler, 0);
+    Recalculate(0);
+    gpWindowManager->doDialog(this, HillFortWindowHandler, 0);
 }
 
 // E:\gamedcs\hillfortwindow.cpp:192
 DC_ADDRESS(0x0d6bd4, 0x22)
 MAC_ADDRESS(0x109358, 0xb0)
-inline bool canAfford(const long* cost, const long* playerRes)
+inline bool CanAfford(const long* cost, const long* playerRes)
 {
     for (int i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > playerRes[i])
@@ -241,7 +241,7 @@ inline bool canAfford(const long* cost, const long* playerRes)
 VA(0x004e7eb0, 0x64D)
 DC_ADDRESS(0x0d6bf8, 0x52a)
 MAC_ADDRESS(0x109408, 0x734)  // source/call order + DoModal/handler call sites
-void THillFortWindow::recalculate(unsigned char DrawDimmedButtons)
+void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
 {
     message msg;
     msg.id = 0;
@@ -356,7 +356,7 @@ void THillFortWindow::recalculate(unsigned char DrawDimmedButtons)
             TCreatureType stateType = s.m_type;
             if (!gpGame->isBaseCreature(stateType)) {
                 s.m_state = UPGRADE_STATE_NONE;
-            } else if (canAfford(s.m_cost, g_currentPlayer->resources)) {
+            } else if (CanAfford(s.m_cost, g_currentPlayer->resources)) {
                 s.m_state = UPGRADE_STATE_AFFORDABLE;
             } else {
                 s.m_state = UPGRADE_STATE_TOO_EXPENSIVE;
@@ -427,7 +427,7 @@ void THillFortWindow::recalculate(unsigned char DrawDimmedButtons)
         }
     }
 
-    if (canAfford(totalCost, g_currentPlayer->resources) && upgradeAllValid)
+    if (CanAfford(totalCost, g_currentPlayer->resources) && upgradeAllValid)
         UpgradeAllButtonState = UPGRADE_STATE_AFFORDABLE;
     else if (allUpgraded)
         UpgradeAllButtonState = UPGRADE_STATE_NONE;
@@ -444,7 +444,7 @@ void THillFortWindow::recalculate(unsigned char DrawDimmedButtons)
 VA(0x004e8500, 0x18F)
 DC_ADDRESS(0x0d7124, 0x134)
 MAC_ADDRESS(0x109b3c, 0x260)
-void THillFortWindow::upgradeSlot(int which, unsigned char show_message)
+void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
 {
     switch (slot[which].m_state) {
     case UPGRADE_STATE_NONE:
@@ -481,7 +481,7 @@ void THillFortWindow::upgradeSlot(int which, unsigned char show_message)
 // calls. Inlined in the handler.
 DC_ADDRESS(0x0d7258, 0x9c)
 MAC_ADDRESS(0x109d9c, 0x11c)
-void THillFortWindow::upgradeAll()
+void THillFortWindow::UpgradeAll()
 {
     switch (UpgradeAllButtonState) {
     case UPGRADE_STATE_NONE:
@@ -494,7 +494,7 @@ void THillFortWindow::upgradeAll()
         break;
     case UPGRADE_STATE_AFFORDABLE:
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
-            upgradeSlot(i, 0);
+            UpgradeSlot(i, 0);
         break;
     }
 }
@@ -502,7 +502,7 @@ void THillFortWindow::upgradeAll()
 VA(0x004e8690, 0x1B8)
 DC_ADDRESS(0x0d72f4, 0x162)
 MAC_ADDRESS(0x109eb8, 0x210)
-void THillFortWindow::handleClick(message& msg)
+void THillFortWindow::HandleClick(message& msg)
 {
     unsigned char rightClick =
         (static_cast<unsigned int>(msg.qualifier) >> 9) & 1;
@@ -538,7 +538,7 @@ void THillFortWindow::handleClick(message& msg)
     case CREATURE_PORTRAIT_7_ID:
         {
             int creature =
-                g_hillFortWindow->getCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
+                g_hillFortWindow->GetCreatureType(msg.codeY - CREATURE_PORTRAIT_1_ID);
             if (creature == eCreatureNone)
                 break;
             TViewArmyWindow viewArmy(creature, 0x77, 0x20, !rightClick);
@@ -556,7 +556,7 @@ void THillFortWindow::handleClick(message& msg)
 VA(0x004e8850, 0x369)
 DC_ADDRESS(0x0d7458, 0x294)
 MAC_ADDRESS(0x10a0c8, 0x32c)  // DoModal address-take
-static int hillFortWindowHandler(message& msg)
+static int HillFortWindowHandler(message& msg)
 {
     pollSound();
     bool closeWindow = false;
@@ -566,7 +566,7 @@ static int hillFortWindowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
         case widget::WIDGET_RIGHT_SELECT:
-            g_hillFortWindow->handleClick(msg);
+            g_hillFortWindow->HandleClick(msg);
             break;
         case widget::WIDGET_DESELECT:
             if (msg.codeY == DIALOG_RETURN_OK) {
@@ -581,13 +581,13 @@ static int hillFortWindowHandler(message& msg)
                 case THillFortWindow::UPGRADE_BUTTON_5_ID:
                 case THillFortWindow::UPGRADE_BUTTON_6_ID:
                 case THillFortWindow::UPGRADE_BUTTON_7_ID:
-                    g_hillFortWindow->upgradeSlot(
+                    g_hillFortWindow->UpgradeSlot(
                         msg.codeY - THillFortWindow::UPGRADE_BUTTON_1_ID, 1);
                     refreshWindow = true;
                     break;
 
                 case THillFortWindow::UPGRADE_ALL_BUTTON_ID:
-                    g_hillFortWindow->upgradeAll();
+                    g_hillFortWindow->UpgradeAll();
                     refreshWindow = true;
                     break;
 
@@ -595,7 +595,7 @@ static int hillFortWindowHandler(message& msg)
                     break;
                 }
                 if (refreshWindow)
-                    updateHillFort(0);
+                    UpdateHillFort(0);
             }
             break;
         }
@@ -627,7 +627,7 @@ static int hillFortWindowHandler(message& msg)
         case THillFortWindow::CREATURE_PORTRAIT_6_ID:
         case THillFortWindow::CREATURE_PORTRAIT_7_ID:
             msg.m_extraText = akCreatureTypeTraits[
-                g_hillFortWindow->getCreatureType(
+                g_hillFortWindow->GetCreatureType(
                     hoverID - THillFortWindow::CREATURE_PORTRAIT_1_ID)].m_plural_name;
             break;
 
@@ -640,7 +640,7 @@ static int hillFortWindowHandler(message& msg)
         case THillFortWindow::UPGRADE_BUTTON_7_ID:
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_UPGRADE_FORMAT],
                     akCreatureTypeTraits[
-                        g_hillFortWindow->getCreatureType(
+                        g_hillFortWindow->GetCreatureType(
                             hoverID - THillFortWindow::UPGRADE_BUTTON_1_ID)].m_plural_name);
             msg.m_extraText = gText;
             break;
@@ -676,7 +676,7 @@ static int hillFortWindowHandler(message& msg)
 // and the handler's post-upgrade block; it has no retail body.
 DC_ADDRESS(0x0d76ec, 0x78)
 MAC_ADDRESS(0x10a3f4, 0xb4)
-static void updateHillFort(unsigned char bFirstUpdate)
+static void UpdateHillFort(unsigned char bFirstUpdate)
 {
     if (bFirstUpdate) {
         message msg;
@@ -686,7 +686,7 @@ static void updateHillFort(unsigned char bFirstUpdate)
         msg.extra = gpGame->getLocalPlayerGamePos();
         g_hillFortWindow->broadcastMessage(msg);
     } else {
-        g_hillFortWindow->recalculate(1);
+        g_hillFortWindow->Recalculate(1);
         g_hillFortWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                      heroWindow::MAX_WIDGET_ID);
     }

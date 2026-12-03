@@ -714,7 +714,7 @@ their retail code remains authoritative.
 | `applyLuckMagicTerrain` | 1 | Neutral-town return inside the existing ordinary helper | Caller 92.3623% |
 | `drawShroud` | 2 | One breakable cloud scope followed by the star fallback | 100% |
 | `powEffect` | 1 | Positive attack-threshold arm with `else continue` | 96.2927% |
-| `hillFortWindowHandler` | 1 | OK arm owns the existing message stores and forward return | 91.9430% |
+| `HillFortWindowHandler` | 1 | OK arm owns the existing message stores and forward return | 91.9430% |
 | `hasMultipleAdjSimilarSpans` | 1 | Initial all-matching scan returns false directly | 100% |
 | `slider::main` | 1 | Widget-state handled result after the inner switch | 100% |
 | System-options handler | 1 | Default widget command returns consumed directly | 94.3957% |

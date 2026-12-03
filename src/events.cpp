@@ -4601,7 +4601,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             gpMouseManager->showPointer(1);
             THillFortWindow hillFortWindow;
             hillFortWindow.centerWindow(-1, -1);
-            hillFortWindow.doModal();
+            hillFortWindow.DoModal();
         }
         gpGame->setInfoFlag(HillFortInfo, g_netLocalGamePos);
         break;
