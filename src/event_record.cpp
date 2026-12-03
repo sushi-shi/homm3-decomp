@@ -398,9 +398,9 @@ type_record_hide_boat::type_record_hide_boat(boat* currentBoat,
 {
     m_currentBoat = currentBoat;
     m_occupied = occupied;
-    m_previousOccupied = m_currentBoat->m_occupied;
+    m_previousOccupied = m_currentBoat->occupied;
     m_occupyingHero = occupyingHero;
-    m_previousOccupyingHero = m_currentBoat->m_occupyingHero;
+    m_previousOccupyingHero = m_currentBoat->occupying_hero;
 }
 
 VA(0x0049acc0, 0x27)
@@ -451,7 +451,7 @@ MAC_ADDRESS(0x0bff70, 0x11c)
 bool type_record_hide_boat::save(TAbstractFile* outfile)
 {
     type_event_record::save(outfile);
-    if (outfile->write(&m_currentBoat->m_id, 1) != 1)
+    if (outfile->write(&m_currentBoat->id, 1) != 1)
         return false;
     writeValue<unsigned char>(outfile, m_previousOccupied);
     writeValue<unsigned char>(outfile, m_occupied);
@@ -465,8 +465,8 @@ DC_ADDRESS(0x08cf64, 0x2e)
 MAC_ADDRESS(0x0c008c, 0x78)
 void type_record_hide_boat::replay(bool draw)
 {
-    m_currentBoat->m_occupied = m_occupied;
-    m_currentBoat->m_occupyingHero = m_occupyingHero;
+    m_currentBoat->occupied = m_occupied;
+    m_currentBoat->occupying_hero = m_occupyingHero;
     m_currentBoat->restoreCell();
     if (draw) {
         gpAdvManager->completeDraw(false);
@@ -482,8 +482,8 @@ DC_ADDRESS(0x08cf94, 0x12)
 MAC_ADDRESS(0x0c0104, 0x44)
 void type_record_hide_boat::undo()
 {
-    m_currentBoat->m_occupied = m_previousOccupied;
-    m_currentBoat->m_occupyingHero = m_previousOccupyingHero;
+    m_currentBoat->occupied = m_previousOccupied;
+    m_currentBoat->occupying_hero = m_previousOccupyingHero;
     m_currentBoat->obscureCell();
 }
 
@@ -494,7 +494,7 @@ MAC_ADDRESS(0x0c0148, 0x94)
 inline type_record_show_boat::type_record_show_boat(boat* currentBoat,
                                                     type_point location)
     : type_record_hide_boat(currentBoat, 0,
-                            currentBoat->m_occupyingHero)
+                            currentBoat->occupying_hero)
 {
     m_previousLocation = currentBoat->getLocation();
     m_location = location;
@@ -547,7 +547,7 @@ DC_ADDRESS(0x08d14c, 0x8a)
 MAC_ADDRESS(0x0c03c4, 0xf8)
 void type_record_show_boat::replay(bool draw)
 {
-    m_currentBoat->m_occupied = m_occupied;
+    m_currentBoat->occupied = m_occupied;
     m_currentBoat->mapX = m_location.x;
     m_currentBoat->mapY = m_location.y;
     m_currentBoat->mapZ = m_location.z;
@@ -564,7 +564,7 @@ DC_ADDRESS(0x08d1d8, 0x46)
 MAC_ADDRESS(0x0c04bc, 0x78)
 void type_record_show_boat::undo()
 {
-    m_currentBoat->m_occupied = m_previousOccupied;
+    m_currentBoat->occupied = m_previousOccupied;
     m_currentBoat->restoreCell();
     m_currentBoat->mapX = m_previousLocation.x;
     m_currentBoat->mapY = m_previousLocation.y;

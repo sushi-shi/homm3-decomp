@@ -290,7 +290,7 @@ void advManager::skuttleBoat(TSkillMastery level)
         gpWindowManager->saveFizzleSourceX(boatLimits);
         completeDraw(false);
         gpWindowManager->fizzleForwardX(boatLimits, -1);
-        theBoat.m_allocated = 0;
+        theBoat.allocated = 0;
         reseed(0, 0);
         waitEndSample(sample, -1);
     } else {

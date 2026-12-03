@@ -97,20 +97,20 @@ void advManager::drawCursor(int cellX, int cellY)
             boat* currBoat = gpGame->getHeroBoat(curr->id, true);
 
             if (!getCell(curr->getLocation())->m_isBeachBorder) {
-                boatFrothIcons[currBoat->m_type]->DrawHero(
+                boatFrothIcons[currBoat->type]->DrawHero(
                     cursorSequence, cursorFrameCount,
                     cellX * 32, cellY * 32, 32, 32,
                     gpWindowManager->screenBitmap,
                     refX, refY, curr->getHflip());
             }
-            boatFlagIcons[currBoat->m_type][currBoat->m_playerOwner]
+            boatFlagIcons[currBoat->type][currBoat->playerOwner]
                 ->DrawHero(
                     cursorSequence,
                     (animCtr + cursorFrameCount) % 8,
                     cellX * 32, cellY * 32, 32, 32,
                     gpWindowManager->screenBitmap,
                     refX, refY, curr->getHflip());
-            boatIcons[currBoat->m_type]->DrawHero(
+            boatIcons[currBoat->type]->DrawHero(
                 cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
                 gpWindowManager->screenBitmap,
@@ -147,7 +147,7 @@ void advManager::drawCursorShadow(int cellX, int cellY)
     if (curr) {
         if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
             boat* currBoat = gpGame->getHeroBoat(curr->id, true);
-            boatIcons[currBoat->m_type]->DrawHeroShadow(
+            boatIcons[currBoat->type]->DrawHeroShadow(
                 cursorSequence, cursorFrameCount,
                 cellX * 32, cellY * 32, 32, 32,
                 gpWindowManager->screenBitmap,
@@ -194,13 +194,13 @@ void advManager::drawCursorAlpha()
 
             if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
                 boat* currBoat = gpGame->getHeroBoat(curr->id, true);
-                boatFlagIcons[currBoat->m_type][curr->playerOwner]->DrawHeroAlpha(
+                boatFlagIcons[currBoat->type][curr->playerOwner]->DrawHeroAlpha(
                     cursorSequence, (animCtr + cursorFrameCount) % 8,
                     clipx, clipy, 96 - rightClip - clipx,
                     64 - bottomClip - clipy,
                     gpWindowManager->screenBitmap, refX, refY,
                     curr->getHflip());
-                boatIcons[currBoat->m_type]->DrawHeroAlpha(
+                boatIcons[currBoat->type]->DrawHeroAlpha(
                     cursorSequence, cursorFrameCount, clipx, clipy,
                     96 - rightClip - clipx, 64 - bottomClip - clipy,
                     gpWindowManager->screenBitmap, refX, refY,
@@ -487,8 +487,8 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
         oldBoat->mapY = curr->mapY;
         oldBoat->mapZ = curr->mapZ;
         oldBoat->obscureCell();
-        oldBoat->m_facing = curr->facing;
-        oldBoat->m_occupied = 0;
+        oldBoat->facing = curr->facing;
+        oldBoat->occupied = 0;
         m_drawCursor = 0;
         becameBoat = 1;
         stopCursor(true);

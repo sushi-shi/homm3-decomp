@@ -1358,7 +1358,7 @@ DC_ADDRESS(0x0cc1e8, 0x38)
 MAC_ADDRESS(0x0f4d40, 0x54)
 hero_seqid boat::getStandSequence()
 {
-    switch (m_facing) {
+    switch (facing) {
     case MAP_DIRECTION_NORTH:
         return hs_stand_n;
     case MAP_DIRECTION_NORTHEAST:
@@ -1783,7 +1783,7 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
     }
 
     if (flags & HERO_FLAG_IN_BOAT) {
-        gpGame->getHeroBoat(id, true)->m_allocated = 0;
+        gpGame->getHeroBoat(id, true)->allocated = 0;
         flags &= ~HERO_FLAG_IN_BOAT;
     }
 
@@ -6035,9 +6035,9 @@ boat* hero::findSummonableBoat() const
     int closestDistance = 0;
     for (boat* candidate = gpGame->boatPool.begin();
          candidate != gpGame->boatPool.end(); candidate++) {
-        if (candidate->m_allocated && !candidate->m_occupied
-            && (candidate->m_playerOwner == g_netLocalGamePos
-                || candidate->m_playerOwner == -1)) {
+        if (candidate->allocated && !candidate->occupied
+            && (candidate->playerOwner == g_netLocalGamePos
+                || candidate->playerOwner == -1)) {
             int distance = abs(candidate->mapX - mapX) + abs(candidate->mapY - mapY);
             if (!result || distance <= closestDistance) {
                 result = candidate;

@@ -180,24 +180,24 @@ SIZE(type_obscuring_object, 0x18);
 // extent is now proven: sizeof is 0x28.
 class boat : public type_obscuring_object {
 public:
-    unsigned char m_allocated;  // +0x18
-    unsigned char m_id;  // +0x19
-    char m_type;  // +0x1a
-    signed char m_facing;  // +0x1b
-    char m_playerOwner;  // +0x1c
+    unsigned char allocated;  // +0x18
+    unsigned char id;  // +0x19
+    char type;  // +0x1a
+    signed char facing;  // +0x1b
+    char playerOwner;  // +0x1c
     char m_paddingBeforeOccupyingHero[3];
-    int m_occupyingHero;  // +0x20 (THeroID)
-    unsigned char m_occupied;  // +0x24
+    int occupying_hero;  // +0x20 (THeroID)
+    unsigned char occupied;  // +0x24
     char m_paddingAfterOccupied[3];
 
     DC_ADDRESS(0x0bcc18, 0x28)
-    boat() : m_allocated(0) {}
+    boat() : allocated(0) {}
 
     // Original: boat::GetHflip; Hero.h:190
     // Public ?GetHflip@boat@@QAA_NXZ proves bool despite the lowered T_UCHAR
     // debug record.
     DC_ADDRESS(0x01fb8c, 0x12)
-    bool getHflip() { return m_facing > MAP_DIRECTION_SOUTH; }
+    bool getHflip() { return facing > MAP_DIRECTION_SOUTH; }
     hero_seqid getStandSequence();
 
     // Hero.h:196 in Dreamcast; inlined in MoveHero, CreateBoat and the
@@ -205,7 +205,7 @@ public:
     DC_ADDRESS(0x01fba0, 0x28)
     void obscureCell()
     {
-        type_obscuring_object::obscureCell(BOAT, m_id);
+        type_obscuring_object::obscureCell(BOAT, id);
     }
 };
 SIZE(boat, 0x28);

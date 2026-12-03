@@ -925,35 +925,35 @@ int game::loadBoatPool(TAbstractFile* infile)
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        boatPool[x].m_allocated = charBuffer != 0;
+        boatPool[x].allocated = charBuffer != 0;
 
         count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
         if (count < sizeof(ucharBuffer))
             return -1;
-        boatPool[x].m_id = ucharBuffer;
+        boatPool[x].id = ucharBuffer;
 
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        boatPool[x].m_type = charBuffer;
+        boatPool[x].type = charBuffer;
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        boatPool[x].m_facing = charBuffer;
+        boatPool[x].facing = charBuffer;
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        boatPool[x].m_playerOwner = charBuffer;
+        boatPool[x].playerOwner = charBuffer;
 
         count = infile->read(&ushortBuffer, sizeof(ushortBuffer));
         if (count < sizeof(ushortBuffer))
             return -1;
-        boatPool[x].m_occupyingHero = ushortBuffer;
+        boatPool[x].occupying_hero = ushortBuffer;
 
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        boatPool[x].m_occupied = charBuffer != 0;
+        boatPool[x].occupied = charBuffer != 0;
         if (!boatPool[x].load(infile))
             return -1;
     }
@@ -978,33 +978,33 @@ int game::saveBoatPool(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < boatPool.size(); ++x) {
-        charBuffer = boatPool[x].m_allocated;
+        charBuffer = boatPool[x].allocated;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(char))
             return -1;
-        ucharBuffer = boatPool[x].m_id;
+        ucharBuffer = boatPool[x].id;
         count = writeScalar(outfile, ucharBuffer);
         if (count < sizeof(unsigned char))
             return -1;
-        charBuffer = boatPool[x].m_type;
+        charBuffer = boatPool[x].type;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(char))
             return -1;
-        charBuffer = boatPool[x].m_facing;
+        charBuffer = boatPool[x].facing;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(char))
             return -1;
-        charBuffer = boatPool[x].m_playerOwner;
+        charBuffer = boatPool[x].playerOwner;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(char))
             return -1;
 
-        ushortBuffer = boatPool[x].m_occupyingHero;
+        ushortBuffer = boatPool[x].occupying_hero;
         count = writeScalar(outfile, ushortBuffer);
         if (count < sizeof(unsigned short))
             return -1;
 
-        charBuffer = boatPool[x].m_occupied;
+        charBuffer = boatPool[x].occupied;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(char))
             return -1;
@@ -1888,7 +1888,7 @@ int game::getNewBoatId()
 {
     unsigned int i;
     for (i = 0; i < boatPool.size(); i++) {
-        if (!boatPool[i].m_allocated)
+        if (!boatPool[i].allocated)
             return i;
     }
 
@@ -1918,16 +1918,16 @@ int game::createBoat(int x, int y, int z, int owner, bool isRemoteMove, signed c
     }
 
     thisBoat.initialize();
-    thisBoat.m_type = type;
+    thisBoat.type = type;
     thisBoat.mapX = x;
     thisBoat.mapY = y;
     thisBoat.mapZ = z;
-    thisBoat.m_id = static_cast<unsigned char>(id);
-    thisBoat.m_allocated = 1;
-    thisBoat.m_facing = 2;
-    thisBoat.m_playerOwner = owner;
-    thisBoat.m_occupyingHero = -1;
-    thisBoat.m_occupied = 0;
+    thisBoat.id = static_cast<unsigned char>(id);
+    thisBoat.allocated = 1;
+    thisBoat.facing = 2;
+    thisBoat.playerOwner = owner;
+    thisBoat.occupying_hero = -1;
+    thisBoat.occupied = 0;
     thisBoat.obscureCell();
     return id;
 }
@@ -9511,7 +9511,7 @@ int game::getBoatsBuilt()
 {
     int count = 0;
     for (unsigned int i = 0; i < boatPool.size(); i++) {
-        if (boatPool[i].m_allocated)
+        if (boatPool[i].allocated)
             count++;
     }
     return count;
@@ -10107,7 +10107,7 @@ MAC_ADDRESS(0x0e6ba0, 0x54)
 boat* game::getHeroBoat(int id, bool occupied)
 {
     for (boat* i = boatPool.begin(); i != boatPool.end(); i++) {
-        if (i->m_allocated && i->m_occupyingHero == id && i->m_occupied == occupied)
+        if (i->allocated && i->occupying_hero == id && i->occupied == occupied)
             return i;
     }
     return NULL;

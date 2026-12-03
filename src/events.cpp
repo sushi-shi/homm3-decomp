@@ -1538,13 +1538,13 @@ void advManager::doEventBoat(hero* currentHero, NewmapCell* cell)
         advWindow->updateHeroLocator(-1, true, true);
     }
 
-    heroBoat->m_occupyingHero = currentHero->id;
-    heroBoat->m_occupied = 1;
+    heroBoat->occupying_hero = currentHero->id;
+    heroBoat->occupied = 1;
     char owner = currentHero->playerOwner;
-    heroBoat->m_playerOwner = owner;
+    heroBoat->playerOwner = owner;
     if (gpGame->isLocalHuman(owner)) {
         cursorType = BOAT;
-        cursorDirection = heroBoat->m_facing;
+        cursorDirection = heroBoat->facing;
         cursorBaseFrame = 0;
         cursorSequence = heroBoat->getStandSequence();
         m_drawCursor = 1;
