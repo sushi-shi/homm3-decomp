@@ -22,7 +22,8 @@ rule link
       homm3.build.link --out $out
   description = LINK $out
 build build.ninja: configure config/units.toml config/project.toml $
-    config/retail/source-paths.tsv | scripts/homm3/build/configure.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv | scripts/homm3/build/configure.py $
     scripts/homm3/core/retail_source.py $
     scripts/homm3/build/compilation_database.py scripts/homm3/core/clang.py $
     scripts/homm3/core/compiler_profile.py scripts/homm3/core/project.py $
@@ -30,1084 +31,1689 @@ build build.ninja: configure config/units.toml config/project.toml $
 build build/objdiff/base/adler32.obj: cl vendor/zlib-1.1.3/adler32.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = adler32
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\adler32.c' --compiled 967766400
 build adler32: phony build/objdiff/base/adler32.obj
 build build/objdiff/base/compress.obj: cl vendor/zlib-1.1.3/compress.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = compress
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\compress.c' --compiled 967766400
 build compress: phony build/objdiff/base/compress.obj
 build build/objdiff/base/crc32.obj: cl vendor/zlib-1.1.3/crc32.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = crc32
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\crc32.c' --compiled 967766400
 build crc32: phony build/objdiff/base/crc32.obj
 build build/objdiff/base/deflate.obj: cl vendor/zlib-1.1.3/deflate.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = deflate
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\deflate.c' --compiled 967766400
 build deflate: phony build/objdiff/base/deflate.obj
 build build/objdiff/base/gzio.obj: cl vendor/zlib-1.1.3/gzio.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = gzio
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\vendor\zlib-1.1.3\gzio.c' $
+      --compiled 967766400
 build gzio: phony build/objdiff/base/gzio.obj
 build build/objdiff/base/infblock.obj: cl vendor/zlib-1.1.3/infblock.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = infblock
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\infblock.c' --compiled 967766400
 build infblock: phony build/objdiff/base/infblock.obj
 build build/objdiff/base/infcodes.obj: cl vendor/zlib-1.1.3/infcodes.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = infcodes
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\infcodes.c' --compiled 967766400
 build infcodes: phony build/objdiff/base/infcodes.obj
 build build/objdiff/base/inffast.obj: cl vendor/zlib-1.1.3/inffast.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = inffast
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\inffast.c' --compiled 967766400
 build inffast: phony build/objdiff/base/inffast.obj
 build build/objdiff/base/inflate.obj: cl vendor/zlib-1.1.3/inflate.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = inflate
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\inflate.c' --compiled 967766400
 build inflate: phony build/objdiff/base/inflate.obj
 build build/objdiff/base/inftrees.obj: cl vendor/zlib-1.1.3/inftrees.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = inftrees
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\inftrees.c' --compiled 967766400
 build inftrees: phony build/objdiff/base/inftrees.obj
 build build/objdiff/base/infutil.obj: cl vendor/zlib-1.1.3/infutil.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = infutil
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\infutil.c' --compiled 967766400
 build infutil: phony build/objdiff/base/infutil.obj
 build build/objdiff/base/trees.obj: cl vendor/zlib-1.1.3/trees.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = trees
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\trees.c' --compiled 967766400
 build trees: phony build/objdiff/base/trees.obj
 build build/objdiff/base/uncompr.obj: cl vendor/zlib-1.1.3/uncompr.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = uncompr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\uncompr.c' --compiled 967766400
 build uncompr: phony build/objdiff/base/uncompr.obj
 build build/objdiff/base/zutil.obj: cl vendor/zlib-1.1.3/zutil.c | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /ML /Gr /TC /D_WINDOWS
   unit = zutil
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\vendor\zlib-1.1.3\zutil.c' --compiled 967766400
 build zutil: phony build/objdiff/base/zutil.obj
 build build/objdiff/base/misc.obj: cl src/misc.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = misc
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\misc.cpp' --compiled $
+      967766400
 build misc: phony build/objdiff/base/misc.obj
 build build/objdiff/base/armygrp.obj: cl src/armygrp.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = armygrp
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\armygrp.cpp' $
+      --compiled 967766400
 build armygrp: phony build/objdiff/base/armygrp.obj
 build build/objdiff/base/basemgr.obj: cl src/basemgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = basemgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\basemgr.cpp' $
+      --compiled 967766400
 build basemgr: phony build/objdiff/base/basemgr.obj
 build build/objdiff/base/button.obj: cl src/button.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = button
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\button.cpp' $
+      --compiled 967766400
 build button: phony build/objdiff/base/button.obj
 build build/objdiff/base/widget.obj: cl src/widget.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = widget
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\widget.cpp' $
+      --compiled 967766400
 build widget: phony build/objdiff/base/widget.obj
 build build/objdiff/base/window.obj: cl src/window.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = window
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\window.cpp' $
+      --compiled 967766400
 build window: phony build/objdiff/base/window.obj
 build build/objdiff/base/resource.obj: cl src/resource.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = resource
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\resource.cpp' $
+      --compiled 967766400
 build resource: phony build/objdiff/base/resource.obj
 build build/objdiff/base/border.obj: cl src/border.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = border
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\border.cpp' $
+      --compiled 967766400
 build border: phony build/objdiff/base/border.obj
 build build/objdiff/base/iconwdgt.obj: cl src/iconwdgt.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = iconwdgt
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\iconwdgt.cpp' $
+      --compiled 967766400
 build iconwdgt: phony build/objdiff/base/iconwdgt.obj
 build build/objdiff/base/textscroller.obj: cl src/textscroller.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = textscroller
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\textscroller.cpp' $
+      --compiled 967766400
 build textscroller: phony build/objdiff/base/textscroller.obj
 build build/objdiff/base/textwdgt.obj: cl src/textwdgt.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = textwdgt
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\textwdgt.cpp' $
+      --compiled 967766400
 build textwdgt: phony build/objdiff/base/textwdgt.obj
 build build/objdiff/base/textntry.obj: cl src/textntry.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = textntry
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\textntry.cpp' $
+      --compiled 967766400
 build textntry: phony build/objdiff/base/textntry.obj
 build build/objdiff/base/textresource.obj: cl src/textresource.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = textresource
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\textresource.cpp' $
+      --compiled 967766400
 build textresource: phony build/objdiff/base/textresource.obj
 build build/objdiff/base/hiscore.obj: cl src/hiscore.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = hiscore
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\hiscore.cpp' $
+      --compiled 967766400
 build hiscore: phony build/objdiff/base/hiscore.obj
 build build/objdiff/base/sample.obj: cl src/sample.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = sample
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\sample.cpp' $
+      --compiled 967766400
 build sample: phony build/objdiff/base/sample.obj
 build build/objdiff/base/font.obj: cl src/font.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = font
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\font.cpp' --compiled $
+      967766400
 build font: phony build/objdiff/base/font.obj
 build build/objdiff/base/exec.obj: cl src/exec.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = exec
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\exec.cpp' --compiled $
+      967766400
 build exec: phony build/objdiff/base/exec.obj
 build build/objdiff/base/inputmgr.obj: cl src/inputmgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = inputmgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\inputmgr.cpp' $
+      --compiled 967766400
 build inputmgr: phony build/objdiff/base/inputmgr.obj
 build build/objdiff/base/gamecontext.obj: cl src/gamecontext.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = gamecontext
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\gamecontext.cpp' $
+      --compiled 967766400
 build gamecontext: phony build/objdiff/base/gamecontext.obj
 build build/objdiff/base/findpath.obj: cl src/findpath.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = findpath
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\findpath.cpp' $
+      --compiled 967766400
 build findpath: phony build/objdiff/base/findpath.obj
 build build/objdiff/base/smackmgr.obj: cl src/smackmgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = smackmgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\smackmgr.cpp' $
+      --compiled 967766400
 build smackmgr: phony build/objdiff/base/smackmgr.obj
 build build/objdiff/base/path.obj: cl src/path.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = path
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\path.cpp' --compiled $
+      967766400
 build path: phony build/objdiff/base/path.obj
 build build/objdiff/base/monframeinfo.obj: cl src/monframeinfo.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = monframeinfo
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\monframeinfo.cpp' $
+      --compiled 967766400
 build monframeinfo: phony build/objdiff/base/monframeinfo.obj
 build build/objdiff/base/initialize.obj: cl src/initialize.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = initialize
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\initialize.cpp' $
+      --compiled 967766400
 build initialize: phony build/objdiff/base/initialize.obj
 build build/objdiff/base/winfile.obj: cl src/winfile.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = winfile
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\winfile.cpp' $
+      --compiled 967766400
 build winfile: phony build/objdiff/base/winfile.obj
 build build/objdiff/base/strip.obj: cl src/strip.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = strip
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\strip.cpp' $
+      --compiled 967766400
 build strip: phony build/objdiff/base/strip.obj
 build build/objdiff/base/winmgr.obj: cl src/winmgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = winmgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\winmgr.cpp' $
+      --compiled 967766400
 build winmgr: phony build/objdiff/base/winmgr.obj
 build build/objdiff/base/subwindow.obj: cl src/subwindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = subwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\subwindow.cpp' $
+      --compiled 967766400
 build subwindow: phony build/objdiff/base/subwindow.obj
 build build/objdiff/base/resourcedisplay.obj: cl src/resourcedisplay.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = resourcedisplay
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\resourcedisplay.cpp' $
+      --compiled 967766400
 build resourcedisplay: phony build/objdiff/base/resourcedisplay.obj
 build build/objdiff/base/resourcemanager.obj: cl src/resourcemanager.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = resourcemanager
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\resourcemanager.cpp' $
+      --compiled 967766400
 build resourcemanager: phony build/objdiff/base/resourcemanager.obj
 build build/objdiff/base/spells.obj: cl src/spells.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = spells
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\spells.cpp' $
+      --compiled 967766400
 build spells: phony build/objdiff/base/spells.obj
 build build/objdiff/base/creaturetype.obj: cl src/creaturetype.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = creaturetype
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\creaturetype.cpp' $
+      --compiled 967766400
 build creaturetype: phony build/objdiff/base/creaturetype.obj
 build build/objdiff/base/creature_bank.obj: cl src/creature_bank.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = creature_bank
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\creature_bank.cpp' $
+      --compiled 967766400
 build creature_bank: phony build/objdiff/base/creature_bank.obj
 build build/objdiff/base/u2dvers.obj: cl src/u2dvers.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = u2dvers
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\u2dvers.cpp' $
+      --compiled 967766400
 build u2dvers: phony build/objdiff/base/u2dvers.obj
 build build/objdiff/base/levelupwindow.obj: cl src/levelupwindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = levelupwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\levelupwindow.cpp' $
+      --compiled 967766400
 build levelupwindow: phony build/objdiff/base/levelupwindow.obj
 build build/objdiff/base/gametypewindow.obj: cl src/gametypewindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = gametypewindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\gametypewindow.cpp' $
+      --compiled 967766400
 build gametypewindow: phony build/objdiff/base/gametypewindow.obj
 build build/objdiff/base/global.obj: cl src/global.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = global
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\global.cpp' $
+      --compiled 967766400
 build global: phony build/objdiff/base/global.obj
 build build/objdiff/base/genericresource.obj: cl src/genericresource.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = genericresource
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\genericresource.cpp' $
+      --compiled 967766400
 build genericresource: phony build/objdiff/base/genericresource.obj
 build build/objdiff/base/bitmap8.obj: cl src/bitmap8.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = bitmap8
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\bitmap8.cpp' $
+      --compiled 967766400
 build bitmap8: phony build/objdiff/base/bitmap8.obj
 build build/objdiff/base/playvideo.obj: cl src/playvideo.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = playvideo
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\playvideo.cpp' $
+      --compiled 967766400
 build playvideo: phony build/objdiff/base/playvideo.obj
 build build/objdiff/base/quickinfowindow.obj: cl src/quickinfowindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = quickinfowindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\quickinfowindow.cpp' $
+      --compiled 967766400
 build quickinfowindow: phony build/objdiff/base/quickinfowindow.obj
 build build/objdiff/base/campaignmap.obj: cl src/campaignmap.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = campaignmap
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\campaignmap.cpp' $
+      --compiled 967766400
 build campaignmap: phony build/objdiff/base/campaignmap.obj
 build build/objdiff/base/campaignmovie.obj: cl src/campaignmovie.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = campaignmovie
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\campaignmovie.cpp' $
+      --compiled 967766400
 build campaignmovie: phony build/objdiff/base/campaignmovie.obj
 build build/objdiff/base/campaignwindow.obj: cl src/campaignwindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = campaignwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\campaignwindow.cpp' $
+      --compiled 967766400
 build campaignwindow: phony build/objdiff/base/campaignwindow.obj
 build build/objdiff/base/adventureoptionswindow.obj: cl $
     src/adventureoptionswindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = adventureoptionswindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\adventureoptionswindow.cpp' --compiled 967766400
 build adventureoptionswindow: phony $
     build/objdiff/base/adventureoptionswindow.obj
 build build/objdiff/base/kbwin.obj: cl src/kbwin.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = kbwin
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\kbwin.cpp' $
+      --compiled 967766400
 build kbwin: phony build/objdiff/base/kbwin.obj
 build build/objdiff/base/soundmgr.obj: cl src/soundmgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = soundmgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\soundmgr.cpp' $
+      --compiled 967766400
 build soundmgr: phony build/objdiff/base/soundmgr.obj
 build build/objdiff/base/unnamed_59b2c0.obj: cl src/unnamed_59b2c0.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = unnamed_59b2c0
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\unnamed_59b2c0.cpp' $
+      --compiled 967766400
 build unnamed_59b2c0: phony build/objdiff/base/unnamed_59b2c0.obj
 build build/objdiff/base/mousemgr.obj: cl src/mousemgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = mousemgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\mousemgr.cpp' $
+      --compiled 967766400
 build mousemgr: phony build/objdiff/base/mousemgr.obj
 build build/objdiff/base/castle.obj: cl src/castle.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = castle
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\castle.cpp' $
+      --compiled 967766400
 build castle: phony build/objdiff/base/castle.obj
 build build/objdiff/base/combatcontrolsubwindow.obj: cl $
     src/combatcontrolsubwindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = combatcontrolsubwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\combatcontrolsubwindow.cpp' --compiled 967766400
 build combatcontrolsubwindow: phony $
     build/objdiff/base/combatcontrolsubwindow.obj
 build build/objdiff/base/binkmanager.obj: cl src/binkmanager.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = binkmanager
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\binkmanager.cpp' $
+      --compiled 967766400
 build binkmanager: phony build/objdiff/base/binkmanager.obj
 build build/objdiff/base/townmgr.obj: cl src/townmgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = townmgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\townmgr.cpp' $
+      --compiled 967766400
 build townmgr: phony build/objdiff/base/townmgr.obj
 build build/objdiff/base/bitmap16.obj: cl src/bitmap16.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = bitmap16
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\bitmap16.cpp' $
+      --compiled 967766400
 build bitmap16: phony build/objdiff/base/bitmap16.obj
 build build/objdiff/base/bitmap24.obj: cl src/bitmap24.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = bitmap24
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\bitmap24.cpp' $
+      --compiled 967766400
 build bitmap24: phony build/objdiff/base/bitmap24.obj
 build build/objdiff/base/mainmenu.obj: cl src/mainmenu.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = mainmenu
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\mainmenu.cpp' $
+      --compiled 967766400
 build mainmenu: phony build/objdiff/base/mainmenu.obj
 build build/objdiff/base/campaignbrief.obj: cl src/campaignbrief.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = campaignbrief
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\campaignbrief.cpp' $
+      --compiled 967766400
 build campaignbrief: phony build/objdiff/base/campaignbrief.obj
 build build/objdiff/base/customcampaign.obj: cl src/customcampaign.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = customcampaign
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\customcampaign.cpp' $
+      --compiled 967766400
 build customcampaign: phony build/objdiff/base/customcampaign.obj
 build build/objdiff/base/customcampaignwindow.obj: cl $
     src/customcampaignwindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = customcampaignwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\customcampaignwindow.cpp' --compiled 967766400
 build customcampaignwindow: phony build/objdiff/base/customcampaignwindow.obj
 build build/objdiff/base/questlogwindow.obj: cl src/questlogwindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = questlogwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\questlogwindow.cpp' $
+      --compiled 967766400
 build questlogwindow: phony build/objdiff/base/questlogwindow.obj
 build build/objdiff/base/lodfile.obj: cl src/lodfile.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = lodfile
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\lodfile.cpp' $
+      --compiled 967766400
 build lodfile: phony build/objdiff/base/lodfile.obj
 build build/objdiff/base/towngatewindow.obj: cl src/towngatewindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = towngatewindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\towngatewindow.cpp' $
+      --compiled 967766400
 build towngatewindow: phony build/objdiff/base/towngatewindow.obj
 build build/objdiff/base/drawing.obj: cl src/drawing.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = drawing
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\drawing.cpp' $
+      --compiled 967766400
 build drawing: phony build/objdiff/base/drawing.obj
 build build/objdiff/base/dimensiondoorwindow.obj: cl $
     src/dimensiondoorwindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = dimensiondoorwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\dimensiondoorwindow.cpp' --compiled 967766400
 build dimensiondoorwindow: phony build/objdiff/base/dimensiondoorwindow.obj
 build build/objdiff/base/dpnetwin.obj: cl src/dpnetwin.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = dpnetwin
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\dpnetwin.cpp' $
+      --compiled 967766400
 build dpnetwin: phony build/objdiff/base/dpnetwin.obj
 build build/objdiff/base/wingraph.obj: cl src/wingraph.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = wingraph
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\WINGRAPH.CPP' $
+      --compiled 967766400
 build wingraph: phony build/objdiff/base/wingraph.obj
 build build/objdiff/base/csprite.obj: cl src/csprite.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = csprite
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\csprite.cpp' $
+      --compiled 967766400
 build csprite: phony build/objdiff/base/csprite.obj
 build build/objdiff/base/text.obj: cl src/text.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = text
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\text.cpp' --compiled $
+      967766400
 build text: phony build/objdiff/base/text.obj
 build build/objdiff/base/palette.obj: cl src/palette.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = palette
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\palette.cpp' $
+      --compiled 967766400
 build palette: phony build/objdiff/base/palette.obj
 build build/objdiff/base/army.obj: cl src/army.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = army
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\army.cpp' --compiled $
+      967766400
 build army: phony build/objdiff/base/army.obj
 build build/objdiff/base/adventuremapwindow.obj: cl $
     src/adventuremapwindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = adventuremapwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\adventuremapwindow.cpp' --compiled 967766400
 build adventuremapwindow: phony build/objdiff/base/adventuremapwindow.obj
 build build/objdiff/base/philai.obj: cl src/philai.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = philai
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\philai.cpp' $
+      --compiled 967766400
 build philai: phony build/objdiff/base/philai.obj
 build build/objdiff/base/cspriteframe.obj: cl src/cspriteframe.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = cspriteframe
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\cspriteframe.cpp' $
+      --compiled 967766400
 build cspriteframe: phony build/objdiff/base/cspriteframe.obj
 build build/objdiff/base/events.obj: cl src/events.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = events
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\events.cpp' $
+      --compiled 967766400
 build events: phony build/objdiff/base/events.obj
 build build/objdiff/base/kb.obj: cl src/kb.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = kb
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\kb.cpp' --compiled $
+      967766400
 build kb: phony build/objdiff/base/kb.obj
 build build/objdiff/base/bottomviewsubwindow.obj: cl $
     src/bottomviewsubwindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = bottomviewsubwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\bottomviewsubwindow.cpp' --compiled 967766400
 build bottomviewsubwindow: phony build/objdiff/base/bottomviewsubwindow.obj
 build build/objdiff/base/recruit.obj: cl src/recruit.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = recruit
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\recruit.cpp' $
+      --compiled 967766400
 build recruit: phony build/objdiff/base/recruit.obj
 build build/objdiff/base/hexcell.obj: cl src/hexcell.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = hexcell
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\hexcell.cpp' $
+      --compiled 967766400
 build hexcell: phony build/objdiff/base/hexcell.obj
 build build/objdiff/base/town.obj: cl src/town.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = town
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\town.cpp' --compiled $
+      967766400
 build town: phony build/objdiff/base/town.obj
 build build/objdiff/base/hero.obj: cl src/hero.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = hero
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\hero.cpp' --compiled $
+      967766400
 build hero: phony build/objdiff/base/hero.obj
 build build/objdiff/base/game.obj: cl src/game.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = game
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\game.cpp' --compiled $
+      967766400
 build game: phony build/objdiff/base/game.obj
 build build/objdiff/base/mapcell.obj: cl src/mapcell.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = mapcell
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\mapcell.cpp' $
+      --compiled 967766400
 build mapcell: phony build/objdiff/base/mapcell.obj
 build build/objdiff/base/cmbtmgr.obj: cl src/cmbtmgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = cmbtmgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\cmbtmgr.cpp' $
+      --compiled 967766400
 build cmbtmgr: phony build/objdiff/base/cmbtmgr.obj
 build build/objdiff/base/command.obj: cl src/command.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = command
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\command.cpp' $
+      --compiled 967766400
 build command: phony build/objdiff/base/command.obj
 build build/objdiff/base/advmgr.obj: cl src/advmgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = advmgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\advmgr.cpp' $
+      --compiled 967766400
 build advmgr: phony build/objdiff/base/advmgr.obj
 build build/objdiff/base/ai.obj: cl src/ai.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = ai
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\ai.cpp' --compiled $
+      967766400
 build ai: phony build/objdiff/base/ai.obj
 build build/objdiff/base/ai_combat.obj: cl src/ai_combat.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = ai_combat
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\ai_combat.cpp' $
+      --compiled 967766400
 build ai_combat: phony build/objdiff/base/ai_combat.obj
 build build/objdiff/base/ai_tactical.obj: cl src/ai_tactical.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = ai_tactical
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\ai_tactical.cpp' $
+      --compiled 967766400
 build ai_tactical: phony build/objdiff/base/ai_tactical.obj
 build build/objdiff/base/ai_player.obj: cl src/ai_player.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = ai_player
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\ai_player.cpp' $
+      --compiled 967766400
 build ai_player: phony build/objdiff/base/ai_player.obj
 build build/objdiff/base/fly.obj: cl src/fly.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = fly
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\fly.cpp' --compiled $
+      967766400
 build fly: phony build/objdiff/base/fly.obj
 build build/objdiff/base/quickherowindow.obj: cl src/quickherowindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = quickherowindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\quickherowindow.cpp' $
+      --compiled 967766400
 build quickherowindow: phony build/objdiff/base/quickherowindow.obj
 build build/objdiff/base/systemoptionswindow.obj: cl $
     src/systemoptionswindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = systemoptionswindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\systemoptionswindow.cpp' --compiled 967766400
 build systemoptionswindow: phony build/objdiff/base/systemoptionswindow.obj
 build build/objdiff/base/viewarmywindow.obj: cl src/viewarmywindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = viewarmywindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\viewarmywindow.cpp' $
+      --compiled 967766400
 build viewarmywindow: phony build/objdiff/base/viewarmywindow.obj
 build build/objdiff/base/viewwrld.obj: cl src/viewwrld.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = viewwrld
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\viewwrld.cpp' $
+      --compiled 967766400
 build viewwrld: phony build/objdiff/base/viewwrld.obj
 build build/objdiff/base/newgame.obj: cl src/newgame.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = newgame
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\newgame.cpp' $
+      --compiled 967766400
 build newgame: phony build/objdiff/base/newgame.obj
 build build/objdiff/base/advspells.obj: cl src/advspells.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = advspells
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\advspells.cpp' $
+      --compiled 967766400
 build advspells: phony build/objdiff/base/advspells.obj
 build build/objdiff/base/multiplayerwindow.obj: cl $
     src/multiplayerwindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = multiplayerwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\multiplayerwindow.cpp' --compiled 967766400
 build multiplayerwindow: phony build/objdiff/base/multiplayerwindow.obj
 build build/objdiff/base/singleselectionwindow.obj: cl $
     src/singleselectionwindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = singleselectionwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\singleselectionwindow.cpp' --compiled 967766400
 build singleselectionwindow: phony $
     build/objdiff/base/singleselectionwindow.obj
 build build/objdiff/base/diff.obj: cl src/diff.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = diff
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\diff.cpp' --compiled $
+      967766400
 build diff: phony build/objdiff/base/diff.obj
 build build/objdiff/base/artifact.obj: cl src/artifact.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = artifact
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\artifact.cpp' $
+      --compiled 967766400
 build artifact: phony build/objdiff/base/artifact.obj
 build build/objdiff/base/quicktownwindow.obj: cl src/quicktownwindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = quicktownwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\quicktownwindow.cpp' $
+      --compiled 967766400
 build quicktownwindow: phony build/objdiff/base/quicktownwindow.obj
 build build/objdiff/base/slider.obj: cl src/slider.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = slider
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\slider.cpp' $
+      --compiled 967766400
 build slider: phony build/objdiff/base/slider.obj
 build build/objdiff/base/combatresultswindow.obj: cl $
     src/combatresultswindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = combatresultswindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\combatresultswindow.cpp' --compiled 967766400
 build combatresultswindow: phony build/objdiff/base/combatresultswindow.obj
 build build/objdiff/base/combatoptionswindow.obj: cl $
     src/combatoptionswindow.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = combatoptionswindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\combatoptionswindow.cpp' --compiled 967766400
 build combatoptionswindow: phony build/objdiff/base/combatoptionswindow.obj
 build build/objdiff/base/combatwindow.obj: cl src/combatwindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = combatwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\combatwindow.cpp' $
+      --compiled 967766400
 build combatwindow: phony build/objdiff/base/combatwindow.obj
 build build/objdiff/base/spelldefs.obj: cl src/spelldefs.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = spelldefs
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\spelldefs.cpp' $
+      --compiled 967766400
 build spelldefs: phony build/objdiff/base/spelldefs.obj
 build build/objdiff/base/seerhuttext.obj: cl src/seerhuttext.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = seerhuttext
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\seerhuttext.cpp' $
+      --compiled 967766400
 build seerhuttext: phony build/objdiff/base/seerhuttext.obj
 build build/objdiff/base/scenarioinfo.obj: cl src/scenarioinfo.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = scenarioinfo
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\scenarioinfo.cpp' $
+      --compiled 967766400
 build scenarioinfo: phony build/objdiff/base/scenarioinfo.obj
 build build/objdiff/base/dialogbox.obj: cl src/dialogbox.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = dialogbox
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\dialogbox.cpp' $
+      --compiled 967766400
 build dialogbox: phony build/objdiff/base/dialogbox.obj
 build build/objdiff/base/puzzlewindow.obj: cl src/puzzlewindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = puzzlewindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\puzzlewindow.cpp' $
+      --compiled 967766400
 build puzzlewindow: phony build/objdiff/base/puzzlewindow.obj
 build build/objdiff/base/remote.obj: cl src/remote.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = remote
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\Remote.cpp' $
+      --compiled 967766400
 build remote: phony build/objdiff/base/remote.obj
 build build/objdiff/base/university_window.obj: cl $
     src/university_window.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = university_window
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\university_window.cpp' --compiled 967766400
 build university_window: phony build/objdiff/base/university_window.obj
 build build/objdiff/base/csequence.obj: cl src/csequence.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = csequence
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\csequence.cpp' $
+      --compiled 967766400
 build csequence: phony build/objdiff/base/csequence.obj
 build build/objdiff/base/cursor.obj: cl src/cursor.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = cursor
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\cursor.cpp' $
+      --compiled 967766400
 build cursor: phony build/objdiff/base/cursor.obj
 build build/objdiff/base/event_record.obj: cl src/event_record.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = event_record
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\event_record.cpp' $
+      --compiled 967766400
 build event_record: phony build/objdiff/base/event_record.obj
 build build/objdiff/base/singleselectionpopups.obj: cl $
     src/singleselectionpopups.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = singleselectionpopups
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\singleselectionpopups.cpp' --compiled 967766400
 build singleselectionpopups: phony $
     build/objdiff/base/singleselectionpopups.obj
 build build/objdiff/base/victorylossconditions.obj: cl $
     src/victorylossconditions.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = victorylossconditions
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\victorylossconditions.cpp' --compiled 967766400
 build victorylossconditions: phony $
     build/objdiff/base/victorylossconditions.obj
 build build/objdiff/base/bitmap816.obj: cl src/bitmap816.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /FIstring
   unit = bitmap816
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\bitmap816.cpp' $
+      --compiled 967766400
 build bitmap816: phony build/objdiff/base/bitmap816.obj
 build build/objdiff/base/search.obj: cl src/search.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = search
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\search.cpp' $
+      --compiled 967766400
 build search: phony build/objdiff/base/search.obj
 build build/objdiff/base/herodefs.obj: cl src/herodefs.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = herodefs
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\herodefs.cpp' $
+      --compiled 967766400
 build herodefs: phony build/objdiff/base/herodefs.obj
 build build/objdiff/base/overview.obj: cl src/overview.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = overview
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\overview.cpp' $
+      --compiled 967766400
 build overview: phony build/objdiff/base/overview.obj
 build build/objdiff/base/spellbookwindow.obj: cl src/spellbookwindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = spellbookwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\spellbookwindow.cpp' $
+      --compiled 967766400
 build spellbookwindow: phony build/objdiff/base/spellbookwindow.obj
 build build/objdiff/base/hillfortwindow.obj: cl src/hillfortwindow.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = hillfortwindow
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\hillfortwindow.cpp' $
+      --compiled 967766400
 build hillfortwindow: phony build/objdiff/base/hillfortwindow.obj
 build build/objdiff/base/dxplay.obj: cl src/dxplay.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = dxplay
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\dxplay.cpp' $
+      --compiled 967766400
 build dxplay: phony build/objdiff/base/dxplay.obj
 build build/objdiff/base/error.obj: cl src/error.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = error
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\error.cpp' $
+      --compiled 967766400
 build error: phony build/objdiff/base/error.obj
 build build/objdiff/base/swapmgr.obj: cl src/swapmgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = swapmgr
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\swapmgr.cpp' $
+      --compiled 967766400
 build swapmgr: phony build/objdiff/base/swapmgr.obj
 build build/objdiff/base/tradpost.obj: cl src/tradpost.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = tradpost
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\tradpost.cpp' $
+      --compiled 967766400
 build tradpost: phony build/objdiff/base/tradpost.obj
 build build/objdiff/base/seerhut.obj: cl src/seerhut.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = seerhut
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\seerhut.cpp' $
+      --compiled 967766400
 build seerhut: phony build/objdiff/base/seerhut.obj
 build build/objdiff/base/sacrifice_window.obj: cl src/sacrifice_window.cpp $
     | scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = sacrifice_window
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\Game\sacrifice_window.cpp' --compiled 967766400
 build sacrifice_window: phony build/objdiff/base/sacrifice_window.obj
 build build/objdiff/base/rmg.obj: cl src/rmg.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /YX
   unit = rmg
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\rmg.cpp' --compiled $
+      967766400
 build rmg: phony build/objdiff/base/rmg.obj
 build build/objdiff/base/random_object_placer.obj: cl $
     src/editor/random_object_placer.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = random_object_placer
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\src\editor\random_object_placer.cpp' --compiled 967766400
 build random_object_placer: phony build/objdiff/base/random_object_placer.obj
 build build/objdiff/base/rmg_river.obj: cl src/rmg_river.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /YX
   unit = rmg_river
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\rmg_river.cpp' $
+      --compiled 967766400
 build rmg_river: phony build/objdiff/base/rmg_river.obj
 build build/objdiff/base/rmg_road.obj: cl src/rmg_road.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /YX
   unit = rmg_road
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\rmg_road.cpp' $
+      --compiled 967766400
 build rmg_road: phony build/objdiff/base/rmg_road.obj
 build build/objdiff/base/rmg_voronoi.obj: cl src/rmg_voronoi.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /YX
   unit = rmg_voronoi
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\rmg_voronoi.cpp' $
+      --compiled 967766400
 build rmg_voronoi: phony build/objdiff/base/rmg_voronoi.obj
 build build/objdiff/base/rmg_support.obj: cl src/rmg_support.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = rmg_support
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\rmg_support.cpp' $
+      --compiled 967766400
 build rmg_support: phony build/objdiff/base/rmg_support.obj
 build build/objdiff/base/rmg_terrain.obj: cl src/rmg_terrain.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /YX
   unit = rmg_terrain
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\rmg_terrain.cpp' $
+      --compiled 967766400
 build rmg_terrain: phony build/objdiff/base/rmg_terrain.obj
 build build/objdiff/base/objnames.obj: cl src/objnames.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = objnames
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\objnames.cpp' $
+      --compiled 967766400
 build objnames: phony build/objdiff/base/objnames.obj
 build build/objdiff/base/forcefeedback.obj: cl src/forcefeedback.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml scripts/homm3/core/retail_source.py $
-    config/retail/source-paths.tsv
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = forcefeedback
   retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\ForceFeedback.cpp' $
@@ -1116,108 +1722,168 @@ build forcefeedback: phony build/objdiff/base/forcefeedback.obj
 build build/objdiff/base/objecttype.obj: cl src/objecttype.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
       /FInew /YX
   unit = objecttype
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\objecttype.cpp' $
+      --compiled 967766400
 build objecttype: phony build/objdiff/base/objecttype.obj
 build build/objdiff/base/gzfile.obj: cl src/gzfile.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = gzfile
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\gzfile.cpp' $
+      --compiled 967766400
 build gzfile: phony build/objdiff/base/gzfile.obj
 build build/objdiff/base/gzinflatebuf.obj: cl src/gzinflatebuf.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = gzinflatebuf
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\gzinflatebuf.cpp' $
+      --compiled 967766400
 build gzinflatebuf: phony build/objdiff/base/gzinflatebuf.obj
 build build/objdiff/base/netmsg.obj: cl src/netmsg.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = netmsg
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\netmsg.cpp' $
+      --compiled 967766400
 build netmsg: phony build/objdiff/base/netmsg.obj
 build build/objdiff/base/campaign.obj: cl src/campaign.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = campaign
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\campaign.cpp' $
+      --compiled 967766400
 build campaign: phony build/objdiff/base/campaign.obj
 build build/objdiff/base/campaignmusic.obj: cl src/campaignmusic.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = campaignmusic
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\campaignmusic.cpp' $
+      --compiled 967766400
 build campaignmusic: phony build/objdiff/base/campaignmusic.obj
 build build/objdiff/base/tiles.obj: cl src/tiles.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = tiles
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\tiles.cpp' $
+      --compiled 967766400
 build tiles: phony build/objdiff/base/tiles.obj
 build build/objdiff/base/victor.obj: cl src/victor.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /ML /Gd /D_WINDOWS /DNO_STRICT
   unit = victor
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\victor.cpp' $
+      --compiled 967766400
 build victor: phony build/objdiff/base/victor.obj
 build build/objdiff/base/victor_pcxinfo.obj: cl src/victor_pcxinfo.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /ML /Gd /D_WINDOWS /DNO_STRICT
   unit = victor_pcxinfo
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\victor_pcxinfo.cpp' $
+      --compiled 967766400
 build victor_pcxinfo: phony build/objdiff/base/victor_pcxinfo.obj
 build build/objdiff/base/victor_locks.obj: cl src/victor_locks.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /ML /Gd /D_WINDOWS /DNO_STRICT
   unit = victor_locks
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\victor_locks.cpp' $
+      --compiled 967766400
 build victor_locks: phony build/objdiff/base/victor_locks.obj
 build build/objdiff/base/victor_flip.obj: cl src/victor_flip.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /ML /Gd /D_WINDOWS /DNO_STRICT
   unit = victor_flip
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\victor_flip.cpp' $
+      --compiled 967766400
 build victor_flip: phony build/objdiff/base/victor_flip.obj
 build build/objdiff/base/victor_loadpcx.obj: cl src/victor_loadpcx.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /ML /Gd /D_WINDOWS /DNO_STRICT
   unit = victor_loadpcx
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\victor_loadpcx.cpp' $
+      --compiled 967766400
 build victor_loadpcx: phony build/objdiff/base/victor_loadpcx.obj
 build build/objdiff/base/victor_bits.obj: cl src/victor_bits.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /ML /Gd /D_WINDOWS /DNO_STRICT
   unit = victor_bits
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\src\victor_bits.cpp' $
+      --compiled 967766400
 build victor_bits: phony build/objdiff/base/victor_bits.obj
 build build/objdiff/base/victor_pcx_kernels.obj: cl $
     src/victor_pcx_kernels.cpp | scripts/homm3/core/cc_wrap.py $
     scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
-    config/units.toml config/project.toml
+    config/units.toml config/project.toml $
+    scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
+    config/retail/compile-paths.tsv config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Og- /ML /Gd /D_WINDOWS /DNO_STRICT
   unit = victor_pcx_kernels
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp $
+      2\src\victor_pcx_kernels.cpp' --compiled 967766400
 build victor_pcx_kernels: phony build/objdiff/base/victor_pcx_kernels.obj
 build build/objdiff/base/log.obj: cl src/log.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv config/retail/compile-paths.tsv $
+    config/retail/include-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = log
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\log.cpp' --compiled $
+      967766400
 build log: phony build/objdiff/base/log.obj
 build build/mac/obj/adler32.o: mwcc vendor/zlib-1.1.3/adler32.c | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
