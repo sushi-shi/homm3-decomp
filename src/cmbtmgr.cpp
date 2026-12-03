@@ -924,7 +924,7 @@ void combatManager::loadArmies(unsigned char is_surrounded)
         if (side == 1 && fortificationLevel >= eFortificationCitadel) {
             int numArchers;
             int archerLevel;
-            combatTown->calcNumLevelArchers(&numArchers, &archerLevel);
+            combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
             Armies[1][placed].init(eCreatureArrowTower, numArchers,
                                    combatHero, side, placed,
                                    MAIN_BUILDING_GRIDINDEX, -1);
@@ -1015,17 +1015,17 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
         m_turnSinceLastEnchanter[i] = 30000;
     }
     if (rightTown) {
-        if (rightTown->hasBuilding(CASTLE_FORT_ID, false)) {
+        if (rightTown->HasBuilding(CASTLE_FORT_ID, false)) {
             fortificationLevel = eFortificationFort;
             moatIsWide = 0;
             bMoatOn = 0;
-        } else if (rightTown->hasBuilding(CASTLE_CITADEL_ID, false)) {
+        } else if (rightTown->HasBuilding(CASTLE_CITADEL_ID, false)) {
             fortificationLevel = eFortificationCitadel;
             bMoatOn = rightTown->townType != TOWN_TOWER
                          && (rightTown->townType != TOWN_STRONGHOLD
                              || gpGame->m_gameVersion >= 2);
             moatIsWide = rightTown->townType == TOWN_FORTRESS;
-        } else if (rightTown->hasBuilding(CASTLE_CASTLE_ID, false)) {
+        } else if (rightTown->HasBuilding(CASTLE_CASTLE_ID, false)) {
             fortificationLevel = eFortificationCastle;
             bMoatOn = rightTown->townType != TOWN_TOWER
                          && (rightTown->townType != TOWN_STRONGHOLD
@@ -1092,28 +1092,28 @@ void combatManager::initNonVisualVars()
         if (combatTown) {
             switch (combatTown->townType) {
             case TOWN_TOWER:
-                if (combatTown->hasBuilding(HOLY_GRAIL_ID, false))
+                if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
                     Heroes[1]->mana = static_cast<short>(
                         Heroes[1]->mana + 150);
                 break;
             case TOWN_INFERNO:
-                if (combatTown->hasBuilding(EXTRA_0_ID, true))
+                if (combatTown->HasBuilding(EXTRA_0_ID, true))
                     Heroes[1]->adjustPrimarySkill(ePriSkillPower, 2);
                 break;
             case TOWN_DUNGEON:
-                if (combatTown->hasBuilding(HOLY_GRAIL_ID, false))
+                if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
                     Heroes[1]->adjustPrimarySkill(ePriSkillPower, 12);
                 break;
             case TOWN_STRONGHOLD:
-                if (combatTown->hasBuilding(HOLY_GRAIL_ID, false))
+                if (combatTown->HasBuilding(HOLY_GRAIL_ID, false))
                     Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 20);
                 break;
             case TOWN_FORTRESS:
-                if (combatTown->hasBuilding(EXTRA_0_ID, true))
+                if (combatTown->HasBuilding(EXTRA_0_ID, true))
                     Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 2);
-                if (combatTown->hasBuilding(EXTRA_1_ID, true))
+                if (combatTown->HasBuilding(EXTRA_1_ID, true))
                     Heroes[1]->adjustPrimarySkill(ePriSkillDefense, 2);
-                if (combatTown->hasBuilding(HOLY_GRAIL_ID, true)) {
+                if (combatTown->HasBuilding(HOLY_GRAIL_ID, true)) {
                     Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 10);
                     Heroes[1]->adjustPrimarySkill(ePriSkillDefense, 10);
                 }
@@ -1302,7 +1302,7 @@ void combatManager::determineCombatTerrain()
 
     int terrain;
     if (combatTown) {
-        terrain = combatTown->getNativeTerrain();
+        terrain = combatTown->GetNativeTerrain();
     } else if ((Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
             || (Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT))
             || (EventCell->getMapObject() == SHIPWRECK
@@ -2055,7 +2055,7 @@ void combatManager::chooseArrowTowerAction()
 {
     int numArchers;
     int archerLevel;
-    combatTown->calcNumLevelArchers(&numArchers, &archerLevel);
+    combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
     if (getCurrentArmy()->gridIndex != MAIN_BUILDING_GRIDINDEX)
         numArchers = (numArchers + 1) / 2;
 

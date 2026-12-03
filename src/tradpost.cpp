@@ -1349,7 +1349,7 @@ static void CountMarkets()
     g_marketCount = 0;
     for (int i = 0; i < g_currentPlayer->numTowns; ++i) {
         town* currentTown = gpGame->getTown(g_currentPlayer->towns[i]);
-        if (currentTown->hasBuilding(MARKETPLACE_ID, true))
+        if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++g_marketCount;
     }
     if (g_marketCount > 10)
@@ -1910,7 +1910,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
         g_marketSource == MARKET_SOURCE_FREELANCER ||
         (gpTownManager->currTown->townType != TOWN_TOWER &&
          gpTownManager->currTown->townType != TOWN_DUNGEON) ||
-        !gpTownManager->currTown->hasBuilding(17, false)) {
+        !gpTownManager->currTown->HasBuilding(17, false)) {
         SetWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);
     } else {
         SetWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
@@ -1919,7 +1919,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
     if (g_marketSource == MARKET_SOURCE_TRADING_POST || g_marketHero == NULL ||
         g_marketSource == MARKET_SOURCE_FREELANCER ||
         gpTownManager->currTown->townType != TOWN_STRONGHOLD ||
-        !gpTownManager->currTown->hasBuilding(21, false)) {
+        !gpTownManager->currTown->HasBuilding(21, false)) {
         SetWidgetOff(MARKET_TAB_SELL_CREATURE_ID);
     } else {
         SetWidgetOn(MARKET_TAB_SELL_CREATURE_ID);
@@ -2103,7 +2103,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
         && g_marketSource != MARKET_SOURCE_FREELANCER
         && (gpTownManager->currTown->townType == TOWN_TOWER
             || gpTownManager->currTown->townType == TOWN_DUNGEON)
-        && gpTownManager->currTown->hasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
+        && gpTownManager->currTown->HasBuilding(ARTIFACT_MERCHANTS_ID, false)) {
         SetWidgetOn(MARKET_TAB_BUY_ARTIFACT_ID);
     } else {
         SetWidgetOff(MARKET_TAB_BUY_ARTIFACT_ID);

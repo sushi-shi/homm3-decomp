@@ -519,7 +519,7 @@ static int g_townArmyCoords[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
 // second pick the other commutative register form (retail copies the
 // cached mask and loads the bit into ecx/esi, the exact TQuickTownWindow
 // shape). Byte-flat probes: DC braces on both ladders, unbraced
-// hasBuilding, swapped mask operands, `hallLevel = 0` split from its
+// HasBuilding, swapped mask operands, `hallLevel = 0` split from its
 // declaration, a const town receiver (labels only, 98.76); the sibling's
 // `else hallLevel = 0` ladder is worse (98.23).
 
@@ -622,7 +622,7 @@ static int g_townArmyCoords[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
 // for all three hall tests and copies twice in the fort chain. With the
 // hall chain testing the fort ids instead it compiles to retail's hall
 // form exactly (99.75% with the wrong bits); see "Which AND operand a
-// hasBuilding chain overwrites" in docs/vc6/regalloc.md.
+// HasBuilding chain overwrites" in docs/vc6/regalloc.md.
 VA(0x004521f0, 0x8D4)
 DC_ADDRESS(0x055df4, 0x5c4)
 MAC_ADDRESS(0x060788, 0xcac)  // anchor-vtable 0x63bb34 + advManager::UpdBottomViewTown
@@ -637,16 +637,16 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     town* which = gpGame->getCurrTown();
 
     Widgets.push_back(new iconWidget(3, 2, 58, 64, 0x7d1, "itpt.def",
-        which->getPortraitFrame(false), 0, false, 0, 0x10));
+        which->GetPortraitFrame(false), 0, false, 0, 0x10));
     Widgets.push_back(new textWidget(66, 1, 107, 16, which->m_name.c_str(),
         "smalfont.fnt", font::WHITE, 0x7d2, 0, 0, 8));
 
     int hallLevel = 0;
-    if (which->hasBuilding(HALL_TOWN_ID, false))
+    if (which->HasBuilding(HALL_TOWN_ID, false))
         hallLevel = 1;
-    else if (which->hasBuilding(HALL_CITY_ID, false))
+    else if (which->HasBuilding(HALL_CITY_ID, false))
         hallLevel = 2;
-    else if (which->hasBuilding(HALL_CAPITOL_ID, false))
+    else if (which->HasBuilding(HALL_CAPITOL_ID, false))
         hallLevel = 3;
 
     std::string townSizeName = gTownSizeNames[hallLevel];
@@ -655,11 +655,11 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         hallLevel, 0, false, 0, 0x10));
 
     int fortLevel;
-    if (which->hasBuilding(CASTLE_FORT_ID, false))
+    if (which->HasBuilding(CASTLE_FORT_ID, false))
         fortLevel = 0;
-    else if (which->hasBuilding(CASTLE_CITADEL_ID, false))
+    else if (which->HasBuilding(CASTLE_CITADEL_ID, false))
         fortLevel = 1;
-    else if (which->hasBuilding(CASTLE_CASTLE_ID, false))
+    else if (which->HasBuilding(CASTLE_CASTLE_ID, false))
         fortLevel = 2;
     else
         fortLevel = 3;
@@ -671,8 +671,8 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         Widgets.push_back(new bitmapBorder(149, 76, 22, 30, 0x7d8,
             "townqkgh.pcx", 0x800));
 
-    if (which->hasBuilding(MARKETPLACE_SILO_ID, true)) {
-        int* income = which->getSiloIncome();
+    if (which->HasBuilding(MARKETPLACE_SILO_ID, true)) {
+        int* income = which->get_silo_income();
         EGameResource resource[3];
         int found = 0;
         for (resource[0] = WOOD; resource[0] <= GOLD;
@@ -693,18 +693,18 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
         }
     }
 
-    sprintf(gText, "%d", which->getGoldIncome(true));
+    sprintf(gText, "%d", which->get_gold_income(true));
     Widgets.push_back(new textWidget(144, 54, 28, 12, gText, "tiny.fnt",
         font::WHITE, 0x7d6, 1, 0, 8));
 
-    int numArmies = which->getArmy().GetNumArmies();
+    int numArmies = which->get_army().GetNumArmies();
     if (numArmies > 0) {
         int id = 0x7d9;
         // DC lines 452/457/476 distinguish army slots from packed display
         // positions. Keep the two-dimensional army_pos table's row boundary.
         int displaySlot = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            int creature = which->getArmy().m_armies[i];
+            int creature = which->get_army().m_armies[i];
             if (creature == -1)
                 continue;
 
@@ -713,10 +713,10 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
                 32, 32, id++, "cprsmall.def", creature + 2, 0, false, 0, 0x10));
 
             std::ostrstream quantityText;
-            if (which->getArmy().numTroops[i] < 10000)
-                quantityText << which->getArmy().numTroops[i] << std::ends;
+            if (which->get_army().numTroops[i] < 10000)
+                quantityText << which->get_army().numTroops[i] << std::ends;
             else
-                quantityText << which->getArmy().numTroops[i] / 1000 << "k"
+                quantityText << which->get_army().numTroops[i] / 1000 << "k"
                               << std::ends;
 
             Widgets.push_back(new textWidget(g_townArmyCoords[displaySlot][0],
@@ -771,11 +771,11 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
 
     for (i = 0; i < g_currentPlayer->numTowns; i++) {
         town* which = gpGame->getTown(g_currentPlayer->towns[i]);
-        if (which->hasBuilding(HALL_CAPITOL_ID, true))
+        if (which->HasBuilding(HALL_CAPITOL_ID, true))
             townCount[3]++;
-        else if (which->hasBuilding(HALL_CITY_ID, true))
+        else if (which->HasBuilding(HALL_CITY_ID, true))
             townCount[2]++;
-        else if (which->hasBuilding(HALL_TOWN_ID, true))
+        else if (which->HasBuilding(HALL_TOWN_ID, true))
             townCount[1]++;
         else
             townCount[0]++;

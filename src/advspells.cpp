@@ -461,7 +461,7 @@ void advManager::TownGate(TSkillMastery level)
         type_point heroLoc = who->getLocation();
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->onSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
-                type_point townLoc = gpGame->getTown(i)->getLocation();
+                type_point townLoc = gpGame->getTown(i)->get_location();
                 if (heroLoc.DistanceSquared(townLoc)
                     < closestDistance2) {
                     closestDistance2
@@ -486,14 +486,14 @@ void advManager::TownGate(TSkillMastery level)
         return;
     }
 
-    TeleportTo(who, destination->getLocation(), traits.m_sample, false, true, false);
-    destination->giveSpells(NULL);
+    TeleportTo(who, destination->get_location(), traits.m_sample, false, true, false);
+    destination->GiveSpells(NULL);
     who->currMobility -= cost;
     who->currMobility = ::max(who->currMobility, 0);
     who->useSpell(who->getManaCost(eSpellTownPortal));
     advWindow->UpdateHeroLocator(-1, true, true);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(
-            who, destination->getLocation())) {
+            who, destination->get_location())) {
         checkEndGame(0);
     }
 }

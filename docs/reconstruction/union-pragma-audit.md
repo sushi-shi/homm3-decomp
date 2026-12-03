@@ -816,7 +816,7 @@ Full builds refresh retail delinking, generated labels, CUR/MAX/HIST and gates;
 
 “Exact” here uses the repository's existing report metric (relocation-name
 comparison disabled), not a claim that every symbol identity is resolved.
-Named-call review still finds the pre-existing const/non-const `town::getArmy`
+Named-call review still finds the pre-existing const/non-const `town::get_army`
 overload discrepancy in the neutral-town routine and `__chkstk` versus
 `__alloca_probe` in the puzzle AI routine. The deletion work does not resolve
 or hide those earlier boundary/label questions; unclaimed puzzle data labels

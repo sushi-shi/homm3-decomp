@@ -1127,7 +1127,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
         demobilizeCurrHero(false, true);
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         newTown = currHero->getObscuredTown();  // DC 1398, Mac 0x8920 call it directly
-        newTown->view(0);
+        newTown->View(0);
         eventCell = NULL;
         break;
 
@@ -1142,8 +1142,8 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                 // Before normalization: currTown.
                 town* viewedTown = gpGame->getTown(viewingPlayer->currTown);
                 // DC 1420 stores the town cell in eventCell before 1423 clears it.
-                eventCell = getCell(viewedTown->getLocation());
-                viewedTown->view(0);
+                eventCell = getCell(viewedTown->get_location());
+                viewedTown->View(0);
                 eventCell = NULL;
             }
         }
@@ -1780,7 +1780,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
             demobilizeCurrHero(false, true);
             gpMouseManager->ShowPointer(true);
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-            gpGame->getTown(giOverviewReturnActionExtra)->view(1);
+            gpGame->getTown(giOverviewReturnActionExtra)->View(1);
             fadeOut = 0;
         } else if (gbLowMemory) {
             setEnvironmentOrigin(getMapCenter(), 1);
@@ -3846,7 +3846,7 @@ int advManager::processHover(int mouseX, int mouseY)
                         currentTown = gpGame->getTown(currCell->m_extraInfo);
                         if (currCell->is_trigger
                             && !gpGame->onSameTeam(currentTown->playerOwner, g_netLocalGamePos)
-                            && currentTown->hasGarrison())
+                            && currentTown->HasGarrison())
                             new_cursor = ADV_SWORD_POINTER;
                         else
                             new_cursor = getNormalCursor(currCell);
@@ -7292,7 +7292,7 @@ void advManager::townQuickView(int townId, int x, int y,
 
     int player = gpGame->getLocalPlayerGamePos();
     const town* const thisTown = gpGame->getTown(townId);
-    TSkillMastery identifyLevel = getIdentifyLevel(thisTown->getLocation());
+    TSkillMastery identifyLevel = getIdentifyLevel(thisTown->get_location());
 
     if (DebugViewAll && thisTown->playerOwner != g_netLocalGamePos) {
         std::string msg;
@@ -7309,14 +7309,14 @@ void advManager::townQuickView(int townId, int x, int y,
 
         long i;
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (thisTown->getArmy().m_armies[i] != eCreatureNone) {
+            if (thisTown->get_army().m_armies[i] != eCreatureNone) {
                 if (!first)
                     msg += ", ";
                 first = 0;
                 msg += format_string(
-                    "%i %s", thisTown->getArmy().numTroops[i],
-                    GetArmyName(thisTown->getArmy().m_armies[i],
-                                thisTown->getArmy().numTroops[i]));
+                    "%i %s", thisTown->get_army().numTroops[i],
+                    GetArmyName(thisTown->get_army().m_armies[i],
+                                thisTown->get_army().numTroops[i]));
             }
         }
 
@@ -7325,8 +7325,8 @@ void advManager::townQuickView(int townId, int x, int y,
         first = 1;
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
             type_building_id building = type_building_id(i);
-            if (thisTown->hasBuilding(building, false)
-                    && thisTown->isLegalBuilding(building)) {
+            if (thisTown->HasBuilding(building, false)
+                    && thisTown->is_legal_building(building)) {
                 if (!first)
                     msg += ", ";
                 first = 0;
@@ -7663,7 +7663,7 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     type_point point = getMapCenter();
     setEnvironmentOrigin(point, 1);
 
-    point = currTown->getLocation();
+    point = currTown->get_location();
 
     int ground = getCell(point)->GroundSet;
     if (ground != lastTerrain) {

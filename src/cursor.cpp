@@ -549,7 +549,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             if (!gpGame->onSameTeam(
                     gpGame->getTown(destCell->m_extraInfo)->playerOwner,
                     g_netLocalGamePos)
-                && gpGame->getTown(destCell->m_extraInfo)->hasGarrison())
+                && gpGame->getTown(destCell->m_extraInfo)->HasGarrison())
                 return handle_stop_on_trigger(
                     curr, destCell, bIsRemoteMove, standEnd,
                     bFoughtBattle, curMoveCost, nextMoveMinCost);

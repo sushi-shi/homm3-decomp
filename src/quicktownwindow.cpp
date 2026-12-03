@@ -31,7 +31,7 @@ DATA(0x006823b8) static int g_quickTownArmyPositions[armyGroup::ARMY_GROUP_SLOT_
 
 // E:\gamedcs\quicktownwindow.cpp:39
 // DC 0x117fda loads HasBuilding into r11 for all seven hall, silo and fort
-// tests. The capitol test is represented by isCapitol's nested call.
+// tests. The capitol test is represented by IsCapitol's nested call.
 VA(0x00530120, 0x67D)
 DC_ADDRESS(0x117e48, 0x570)
 MAC_ADDRESS(0x14be1c, 0xa90)  // townqvbk/itpt literals + town helpers
@@ -51,7 +51,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
 
     Widgets.push_back(new iconWidget(
         12, 13, 58, 64, PORTRAIT_ID, "itpt.def",
-        thisTown->getPortraitFrame(false), 0, false, 0,
+        thisTown->GetPortraitFrame(false), 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
@@ -60,11 +60,11 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
 
     std::string townSizeName;
     int hallLevel;
-    if (thisTown->hasBuilding(HALL_TOWN_ID, false))
+    if (thisTown->HasBuilding(HALL_TOWN_ID, false))
         hallLevel = 1;
-    else if (thisTown->hasBuilding(HALL_CITY_ID, false))
+    else if (thisTown->HasBuilding(HALL_CITY_ID, false))
         hallLevel = 2;
-    else if (thisTown->isCapitol())
+    else if (thisTown->IsCapitol())
         hallLevel = 3;
     else
         hallLevel = 0;
@@ -81,8 +81,8 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
                 0x800));
         }
 
-        if (thisTown->hasBuilding(MARKETPLACE_SILO_ID, true)) {
-            int* siloIncome = thisTown->getSiloIncome();
+        if (thisTown->HasBuilding(MARKETPLACE_SILO_ID, true)) {
+            int* siloIncome = thisTown->get_silo_income();
             // DC resource is sp+0x5c, the loop counter slot: DC85
             // increments count, DC86 stores through resource[count] and
             // DC88 reloads resource[0], so the loop counter is part of the
@@ -117,7 +117,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
             }
         }
 
-        sprintf(gText, "%d", thisTown->getGoldIncome(true));
+        sprintf(gText, "%d", thisTown->get_gold_income(true));
         Widgets.push_back(new textWidget(
             153, 65, 27, 11, gText, "tiny.fnt", font::WHITE,
             GOLD_PER_DAY_ID, font::CENTER_JUSTIFIED, 0, 8));
@@ -126,11 +126,11 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
     // DC116/118/120 reuses HasBuilding through r11 with ids 7/8/9 and
     // checkIncluded=0.
     int castleLevel;
-    if (thisTown->hasBuilding(CASTLE_FORT_ID, false))
+    if (thisTown->HasBuilding(CASTLE_FORT_ID, false))
         castleLevel = 0;
-    else if (thisTown->hasBuilding(CASTLE_CITADEL_ID, false))
+    else if (thisTown->HasBuilding(CASTLE_CITADEL_ID, false))
         castleLevel = 1;
-    else if (thisTown->hasBuilding(CASTLE_CASTLE_ID, false))
+    else if (thisTown->HasBuilding(CASTLE_CASTLE_ID, false))
         castleLevel = 2;
     else
         castleLevel = 3;
@@ -138,7 +138,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", castleLevel,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-    initialize_army_display(thisTown->getArmy(), view_level);
+    initialize_army_display(thisTown->get_army(), view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             AddWidget(*it, -1);

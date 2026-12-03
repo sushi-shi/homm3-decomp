@@ -34,7 +34,7 @@ public:
 };
 
 // Complete's computer-owner purchase wrapper, defined at 0x526d20 in
-// philai.cpp. town::buyBuilding calls it before charging the resource row.
+// philai.cpp. town::buy_building calls it before charging the resource row.
 // No original name is known; retain the ordinal until source evidence exists.
 void tradePlayerResources(int playerId, int* costs, int flag);
 

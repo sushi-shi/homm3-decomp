@@ -208,7 +208,7 @@ header) rather than per-function source.
      needs review.
    - Expression shapes: `getIconIndex` uses `?:` (55.6 → 100);
      `getRouteArrayPtr` computes `x + y*W + z*W*H` (40.4 → 100);
-     `town::getBuildCost` has a separate `cost` local (50 → 100);
+     `town::get_build_cost` has a separate `cost` local (50 → 100);
      `valueOfPowerSchool` writes the `&` operands in the other order (85 → 100).
    - Class layout: CodeWarrior places the vptr where the first virtual
      function is declared. Moving `TProgressSink`'s data members after its

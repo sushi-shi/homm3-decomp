@@ -302,7 +302,7 @@ void type_town_threat_checker::markTowns(hero* enemy_hero,
     for (int townIndex = 0; townIndex < player.numTowns; ++townIndex) {
         town* ourTown = gpGame->getTown(player.towns[townIndex]);
         if (!isMarked(ourTown)) {
-            type_point location = ourTown->getLocation();
+            type_point location = ourTown->get_location();
             if (search_array->get_cell(location, false)->visited
                 && canTakeTown(enemy_hero, ourTown)) {
                 enemy_hero->bounty = 5000000 / player.numTowns;
@@ -318,8 +318,8 @@ MAC_ADDRESS(0x02abe0, 0x238)
 static unsigned char canTakeTown(const hero* attacking_hero, const town* defending_town)
 {
     armyGroup attackingArmy = attacking_hero->heroArmy;
-    armyGroup defendingArmy = defending_town->getArmy();
-    NewmapCell* cell = gpGame->getCell(defending_town->getLocation());
+    armyGroup defendingArmy = defending_town->get_army();
+    NewmapCell* cell = gpGame->getCell(defending_town->get_location());
     type_AI_combat_data attacker(attacking_hero, &attackingArmy, 1.25, NULL,
                                  defending_town, cell);
     type_AI_combat_data defender(NULL, &defendingArmy, 0.75, attacking_hero, NULL,
@@ -382,7 +382,7 @@ void type_garrison_purchaser::markTown(town* our_town) const
     playerData* player = &gpGame->player[current_player_id];
     unsigned char hasAngelicAlliance = player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.setSubtractMode(false);
-    purchaser.doPurchase(&our_town->getArmy(), 3, NULL, player->resources,
+    purchaser.doPurchase(&our_town->get_army(), 3, NULL, player->resources,
                           true, hasAngelicAlliance);
 }
 
@@ -474,11 +474,11 @@ void type_AI_player::calculateDemand()
          buildingTownIndex++) {
         town* currentTown = gpGame->getTown(
             player->towns[buildingTownIndex]);
-        build_mask = currentTown->getBuildableMask();
+        build_mask = currentTown->get_buildable_mask();
         int building;
         for (building = 0; building < MAX_BUILDING_TYPE; building++) {
             if (bitNumber[building] & build_mask) {
-                build_cost = currentTown->getBuildCostArray(
+                build_cost = currentTown->get_build_cost_array(
                     type_building_id(building));
                 int buildResource;
                 for (buildResource = 0; buildResource < NUM_RESOURCES; buildResource++)
@@ -504,7 +504,7 @@ void type_AI_player::calculateDemand()
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             creature.amount = currentTown->population[dwelling];
             if (gpGame->day >= 5) {
-                creature.amount += currentTown->getGrowthRate(dwelling);
+                creature.amount += currentTown->get_growth_rate(dwelling);
             }
             if (creature.amount > 0) {
                 creature.type = gDwellingType[currentTown->townType][dwelling];
@@ -538,7 +538,7 @@ void type_AI_player::calculateDemand()
          marketTownIndex++) {
         town* currentTown = gpGame->getTown(
             player->towns[marketTownIndex]);
-        if (currentTown->isLegalBuilding(MARKETPLACE_ID))
+        if (currentTown->is_legal_building(MARKETPLACE_ID))
             markets++;
     }
     markets = limit(1, markets, 10);
@@ -604,7 +604,7 @@ void type_AI_player::endTurn()
 
     for (short townIndex = 0; townIndex < player->numTowns; townIndex++) {
         town* currentTown = gpGame->getTown(player->towns[townIndex]);
-        if (currentTown->hasBuilding(MARKETPLACE_ID, true)) {
+        if (currentTown->HasBuilding(MARKETPLACE_ID, true)) {
             for (short playerId = 0; playerId < kNumPlayers; playerId++) {
                 if (!gpGame->playerDead[playerId]
                     && playerId != team
@@ -914,7 +914,7 @@ static long sumPlayerDwellings(long player_id)
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         town* currentTown = gpGame->getTown(player->towns[townIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-            long growth = currentTown->getGrowthRate(dwelling);
+            long growth = currentTown->get_growth_rate(dwelling);
             if (growth > 0) {
                 TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
                 value += akCreatureTypeTraits[creature].AI_value * growth;
@@ -941,7 +941,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
         town* currentTown = gpGame->getTown(player->towns[i]);
         short dwelling;
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-            short growth = currentTown->getGrowthRate(dwelling);
+            short growth = currentTown->get_growth_rate(dwelling);
             if (growth > 0) {
                 TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
                 GetMonsterCost(creature, resources);
@@ -1117,7 +1117,7 @@ bool type_AI_player::canTradeResources(const int* cost, int* supply,
     // Retail keeps markets/canBuildMarket in EDI/BL and spills player; ours
     // spills the first two. Flat: bool flag, int/unsigned markets, the
     // currentTown declaration outside the loop, flag-first declarations, an
-    // `else if (flag && canBuild)` arm. Player-first falls to 84.54%.
+    // `else if (flag && can_build)` arm. Player-first falls to 84.54%.
     long markets = 0;
     unsigned char canBuildMarket = 0;
     playerData* player = &gpGame->player[team];
@@ -1132,10 +1132,10 @@ bool type_AI_player::canTradeResources(const int* cost, int* supply,
         // Mac 0x2e64c/0x2e66c retains distinct market increments;
         // DC lines 1489/1491/1492 support the separate acquisitions.
         // Nested/short-circuit/continue variants all score 86.5669% in VC6.
-        if (currentTown->hasBuilding(MARKETPLACE_ID, true))
+        if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++markets;
         else if (canBuildMarket) {
-            if (currentTown->canBuild(MARKETPLACE_ID))
+            if (currentTown->can_build(MARKETPLACE_ID))
                 ++markets;
         }
     }
@@ -1207,7 +1207,7 @@ bool type_AI_player::canTradeResources(const int* cost, int* supply,
 
 VA(0x0042ab40, 0xD1)
 DC_ADDRESS(0x0309d4, 0x9a)
-MAC_ADDRESS(0x02e9a4, 0x124)  // MAC_ABSTRACTION_FROM(tokens1:fd4723e15545,94.1781): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x02e9a4, 0x124)  // MAC_ABSTRACTION_FROM(tokens1:fd4723e15545,94.1781): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 bool type_AI_player::buildMarkets(int* supply)
 {
     playerData* player = &gpGame->player[team];
@@ -1216,11 +1216,11 @@ bool type_AI_player::buildMarkets(int* supply)
         return false;
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         town* currentTown = gpGame->getTown(player->towns[townIndex]);
-        if (!currentTown->hasBuilding(MARKETPLACE_ID, true)
-            && currentTown->canBuild(MARKETPLACE_ID)) {
+        if (!currentTown->HasBuilding(MARKETPLACE_ID, true)
+            && currentTown->can_build(MARKETPLACE_ID)) {
             if (!CanBuy(currentTown, MARKETPLACE_ID))
                 return built;
-            currentTown->buyBuilding(MARKETPLACE_ID);
+            currentTown->buy_building(MARKETPLACE_ID);
             built = true;
         }
     }
@@ -1236,7 +1236,7 @@ void type_AI_player::doResourceTrade(int* supply)
     playerData* player = &gpGame->player[team];
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         town* currentTown = gpGame->getTown(player->towns[townIndex]);
-        if (currentTown->hasBuilding(MARKETPLACE_ID, true))
+        if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++marketCount;
     }
 
@@ -1291,7 +1291,7 @@ DC_ADDRESS(0x02f998, 0x24)
 MAC_ADDRESS(0x02d634, 0x40)
 static long valueOfSilo(town* current_town, playerData* player)
 {
-    return 7 * aiResourceCost(player, current_town->getSiloIncome());
+    return 7 * aiResourceCost(player, current_town->get_silo_income());
 }
 
 // E:\gamedcs\ai_player.cpp:1147
@@ -1397,7 +1397,7 @@ static long valueOfBuilding(town* current_town, type_building_id building,
                 && current_town->threatening_heroes)
                 // Mac valueOfBuilding calls the mutable getArmy at 0x1b6fdc;
                 // Windows folds both overload bodies at 0x5c1460.
-                return current_town->getArmy().get_AI_value() / 20;
+                return current_town->get_army().get_AI_value() / 20;
             break;
         }
         return 0;
@@ -1427,11 +1427,11 @@ static __int64 getRequirements(const town* current_town,
     __int64 requirements = 0;
     while (building < MAX_BUILDING_TYPE) {
         if (prerequisites & bitNumber[building]) {
-            if (!current_town->isLegalBuilding(H3_ENUM_DECODE(type_building_id, building)))
+            if (!current_town->is_legal_building(H3_ENUM_DECODE(type_building_id, building)))
                 return 0;
             requirements |= bitNumber[building];
             prerequisites |= gHierarchyMask[current_town->townType][building];
-            prerequisites &= ~current_town->getBuildingMask();
+            prerequisites &= ~current_town->get_building_mask();
             prerequisites &= ~requirements;
             building = H3_ENUM_DECODE(type_building_id, 0);
         } else {
@@ -1450,7 +1450,7 @@ static void getFullCost(const town* current_town, int* result,
 {
     for (int k = 0; k < MAX_BUILDING_TYPE; ++k) {
         if (requirements & bitNumber[k]) {
-            int* costs = current_town->getBuildCostArray(
+            int* costs = current_town->get_build_cost_array(
                 H3_ENUM_DECODE(type_building_id, k));
             for (int i = 0; i < NUM_RESOURCES; ++i)
                 result[i] += costs[i];
@@ -1532,15 +1532,15 @@ bool type_AI_player::purchaseBuilding(
     for (short townIndex = 0; townIndex < player->numTowns;
          ++townIndex) {
         town* currentTown = gpGame->getTown(player->towns[townIndex]);
-        buildMask = currentTown->getBuildableMask();
+        buildMask = currentTown->get_buildable_mask();
         if (gpGame->townAlreadyBuiltOn(currentTown->id))
             continue;
 
         memset(extraCosts, 0, sizeof(extraCosts));
         int building;
         for (building = 0; building < MAX_BUILDING_TYPE; ++building) {
-            if (!currentTown->isLegalBuilding(H3_ENUM_DECODE(type_building_id, building))
-                || currentTown->hasBuilding(building, true)
+            if (!currentTown->is_legal_building(H3_ENUM_DECODE(type_building_id, building))
+                || currentTown->HasBuilding(building, true)
                 || building == HOLY_GRAIL_ID) {
                 basicValue[building] = -1;
                 continue;
@@ -1580,7 +1580,7 @@ bool type_AI_player::purchaseBuilding(
     if (!bestTown)
         return false;
 
-    bestTown->getBuildCost(H3_ENUM_DECODE(type_building_id, bestBuilding), cost);
+    bestTown->get_build_cost(H3_ENUM_DECODE(type_building_id, bestBuilding), cost);
     tradeResources(cost, 1);
     if (gpGame->townAlreadyBuiltOn(bestTown->id))
         return false;
@@ -1596,7 +1596,7 @@ bool type_AI_player::purchaseBuilding(
                 return false;
         }
     }
-    if (!bestTown->buyBuilding(H3_ENUM_DECODE(type_building_id, bestBuilding)))
+    if (!bestTown->buy_building(H3_ENUM_DECODE(type_building_id, bestBuilding)))
         return false;
     calculateDemand();
     return true;
@@ -1613,7 +1613,7 @@ static long valueOfDwelling(town* current_town, short dwelling, bool* prohibited
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
     long growth = traits.growthRate;
     if (gpGame->day >= 5)
-        growth = current_town->getCastleGrowthBonus(creature) + 2 * growth;
+        growth = current_town->get_castle_growth_bonus(creature) + 2 * growth;
     for (int i = 0; i < NUM_RESOURCES; i++)
         extra_cost[i] += traits.cost[i] * growth;
     return traits.AI_value * growth;
@@ -1629,7 +1629,7 @@ static long valueOfDwellingUpgrade(town* current_town, short dwelling, int* extr
     TCreatureType upgraded = gDwellingType[current_town->townType][dwelling];
     long amount = current_town->population[baseDwelling];
     if (gpGame->day >= 5)
-        amount += current_town->getGrowthRate(baseDwelling);
+        amount += current_town->get_growth_rate(baseDwelling);
     const TCreatureTypeTraits& baseTraits = akCreatureTypeTraits[creature];
     const TCreatureTypeTraits& upgradedTraits = akCreatureTypeTraits[upgraded];
     for (int i = 0; i < NUM_RESOURCES; i++)
@@ -1649,13 +1649,13 @@ static int valueOfCastleUpgrade(town* current_town, int* extra_cost)
         && gpGame->sMapHeader.m_victoryCondition.TownX == current_town->mapX
         && gpGame->sMapHeader.m_victoryCondition.TownY == current_town->mapY
         && gpGame->sMapHeader.m_victoryCondition.TownZ == current_town->mapZ
-        && !current_town->hasBuilding(
+        && !current_town->HasBuilding(
             CASTLE_FORT_ID + gpGame->sMapHeader.m_victoryCondition.CastleLevel,
             true))
         value = 5000000;
     if (gpGame->day >= 5) {
         for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
-            if (current_town->getGrowthRate(dwelling) > 0) {
+            if (current_town->get_growth_rate(dwelling) > 0) {
                 int creature = gDwellingType[current_town->townType][dwelling];
                 const TCreatureTypeTraits* traits =
                     akCreatureTypeTraits + creature;
@@ -1673,7 +1673,7 @@ DC_ADDRESS(0x02f9bc, 0xcc)
 MAC_ADDRESS(0x02d674, 0x124)
 static long valueOfHorde(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
 {
-    type_horde_effect* horde = current_town->getHordeEffect(building);
+    type_horde_effect* horde = current_town->get_horde_effect(building);
     TCreatureType creature = horde->creature;
     if (prohibited[creature])
         return -1;
@@ -1688,10 +1688,10 @@ DC_ADDRESS(0x02fa88, 0xa2)
 MAC_ADDRESS(0x02d798, 0x17c)
 static long valueOfHordeUpgrade(town* current_town, type_building_id building, bool* prohibited, int* extra_cost)
 {
-    type_horde_effect* horde = current_town->getHordeEffect(building);
+    type_horde_effect* horde = current_town->get_horde_effect(building);
     if (!horde)
         return -1;
-    if (current_town->hasBuilding(building - 1, false))
+    if (current_town->HasBuilding(building - 1, false))
         return -1;
     TCreatureType creature = horde->creature;
     if (prohibited[creature])
@@ -1797,13 +1797,13 @@ void type_AI_player::buyCreatures(hero* current_hero, town* current_town)
 
     unsigned char alliance = gpGame->player[current_hero->playerOwner]
         .hasGivenArtifact(eArtifactAngelicAlliance);
-    purchaser.doSwap(current_hero, &current_town->getArmy(),
+    purchaser.doSwap(current_hero, &current_town->get_army(),
                      garrisonHero, alliance);
 
     purchaser.setSubtractMode(false);
     purchaser.doPurchase(&current_hero->heroArmy,
                           current_hero->getMorale(NULL, false, true),
-                          &current_town->getArmy(), player->resources,
+                          &current_town->get_army(), player->resources,
                           true, alliance);
 
     // DC ai_player.cpp:1869/1873 has two early exits; 1893 records short
@@ -1836,7 +1836,7 @@ void type_AI_player::buyCreatures(hero* current_hero, town* current_town)
     long funds[NUM_RESOURCES];
     long bestValue = 0;
     type_building_id bestBuilding;
-    __int64 buildMask = current_town->getBuildableMask();
+    __int64 buildMask = current_town->get_buildable_mask();
     short morale = current_hero->getMorale(NULL, false, true);
     __int64* maskPtr = &buildMask;
     for (int building = DWELLING_0_ID;
@@ -1844,7 +1844,7 @@ void type_AI_player::buyCreatures(hero* current_hero, town* current_town)
         if (*maskPtr & bitNumber[building]) {
             creature = gDwellingType[current_town->townType][building - DWELLING_0_ID];
             traits = &akCreatureTypeTraits[creature];
-            int* cost = current_town->getBuildCostArray(
+            int* cost = current_town->get_build_cost_array(
                 static_cast<type_building_id>(building));
             unsigned char affordable = 1;
             // Mac 0:0x2f4ec increments and sign-extends this index before
@@ -1859,7 +1859,7 @@ void type_AI_player::buyCreatures(hero* current_hero, town* current_town)
                 purchaser.set(creature, &amount);
                 long value = purchaser.getPurchaseValue(
                     &current_hero->heroArmy, morale,
-                    &current_town->getArmy(),
+                    &current_town->get_army(),
                     funds, alliance);
                 if (value > bestValue) {
                     bestValue = value;
@@ -1870,13 +1870,13 @@ void type_AI_player::buyCreatures(hero* current_hero, town* current_town)
     }
     if (bestValue > 0) {
         int* cost =
-            current_town->getBuildCostArray(bestBuilding);
-        current_town->buildBuilding(bestBuilding, true, true);
+            current_town->get_build_cost_array(bestBuilding);
+        current_town->BuildBuilding(bestBuilding, true, true);
         for (int resource = 0; resource < NUM_RESOURCES; ++resource)
             player->resources[resource] -= cost[resource];
         purchaser.set(current_town);
         purchaser.doPurchase(&current_hero->heroArmy, morale,
-                              &current_town->getArmy(), player->resources,
+                              &current_town->get_army(), player->resources,
                               true, alliance);
     }
 }
@@ -1891,7 +1891,7 @@ void type_AI_player::buyMageGuild(hero* current_hero, town* current_town)
 
     if (building >= 5
         || building >= current_hero->SSLevel[eSecSkillWisdom] + 2
-        || !current_town->canBuild(building))
+        || !current_town->can_build(building))
         return;
 
     if ((current_hero->getPrimarySkill(ePriSkillPower) < 3
@@ -1911,18 +1911,18 @@ void type_AI_player::buyMageGuild(hero* current_hero, town* current_town)
             int otherLevel = otherTown->mageLevel;
             if (otherLevel > building
                 && otherLevel < current_hero->SSLevel[eSecSkillWisdom] + 2
-                && otherTown->canBuild(otherTown->mageLevel))
+                && otherTown->can_build(otherTown->mageLevel))
                 return;
         }
     }
 
     int cost[NUM_RESOURCES];
-    current_town->getBuildCost(type_building_id(building), cost);
+    current_town->get_build_cost(type_building_id(building), cost);
     tradeResources(cost, 1);
     // Dreamcast ai_player.cpp:2011 calls game::TownAlreadyBuiltOn here.
     if (CanBuy(current_town, building)
         && !gpGame->townAlreadyBuiltOn(current_town->id))
-        current_town->buyBuilding(type_building_id(building));
+        current_town->buy_building(type_building_id(building));
 }
 
 // Original: move_creatures; ai_player.cpp:2022
@@ -3897,8 +3897,8 @@ static inline void checkGatePurchase(type_point point)
     int townId = gpGame->getTownId(point.x, point.y, point.z);
     if (townId >= 0) {
         town* currentTown = gpGame->getTown(townId);
-        if (!currentTown->hasBuilding(EXTRA_1_ID, true))
-            currentTown->buyBuilding(EXTRA_1_ID);
+        if (!currentTown->HasBuilding(EXTRA_1_ID, true))
+            currentTown->buy_building(EXTRA_1_ID);
     }
 }
 
@@ -4154,7 +4154,7 @@ static unsigned char getMapShipyard(const playerData* player, long x,
 // E:\gamedcs\ai_player.cpp:4607
 VA(0x00430f80, 0x1d2)
 DC_ADDRESS(0x035910, 0xfe)
-MAC_ADDRESS(0x035f7c, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:ecd84a2fe231,100.0000): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x035f7c, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:ecd84a2fe231,100.0000): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void aiBuildShip(const hero* our_hero, long x, long y, long z)
 {
     if (our_hero->belongsToHuman() && !g_goSolo)
@@ -4165,8 +4165,8 @@ void aiBuildShip(const hero* our_hero, long x, long y, long z)
     if (!shipyardTown) {
         if (!getMapShipyard(player, x, y, z))
             return;
-    } else if (!shipyardTown->hasBuilding(DOCK_ID, true)
-               && !shipyardTown->buyBuilding(DOCK_ID)) {
+    } else if (!shipyardTown->HasBuilding(DOCK_ID, true)
+               && !shipyardTown->buy_building(DOCK_ID)) {
         return;
     }
 
@@ -4180,7 +4180,7 @@ void aiBuildShip(const hero* our_hero, long x, long y, long z)
 
 VA(0x00431160, 0x1f3)
 DC_ADDRESS(0x035a10, 0xb6)
-MAC_ADDRESS(0x0360c8, 0x12c)  // MAC_ABSTRACTION_FROM(tokens1:43a2ba7d1807,51.3158): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x0360c8, 0x12c)  // MAC_ABSTRACTION_FROM(tokens1:43a2ba7d1807,51.3158): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 long aiGetShipCost(const hero* our_hero, type_point point)
 {
     const playerData* player = &gpGame->player[our_hero->playerOwner];
@@ -4192,8 +4192,8 @@ long aiGetShipCost(const hero* our_hero, type_point point)
     if (!shipyardTown) {
         if (!getMapShipyard(player, point.x, point.y, point.z))
             return -200000;
-    } else if (!shipyardTown->hasBuilding(DOCK_ID, true)) {
-        shipyardTown->getBuildCost(DOCK_ID, cost);
+    } else if (!shipyardTown->HasBuilding(DOCK_ID, true)) {
+        shipyardTown->get_build_cost(DOCK_ID, cost);
     }
 
     cost[WOOD] += 10;
@@ -4264,7 +4264,7 @@ static long valueOfHiring(town* current_town, hero* candidate,
 
 VA(0x00431800, 0x3c2)
 DC_ADDRESS(0x0354bc, 0x32e)
-MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x03590c, 0x528)  // MAC_ABSTRACTION_FROM(tokens1:a1e94b485a5a,25.3030): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 static bool considerHiring(long player_id, hero* candidate)
 {
     playerData& player = gpGame->player[player_id];
@@ -4296,13 +4296,13 @@ static bool considerHiring(long player_id, hero* candidate)
         if (currentTown->occupyingHero >= 0)
             continue;
         long value = total;
-        if (!currentTown->hasBuilding(TAVERN_ID, true)) {
-            if (!currentTown->canBuild(TAVERN_ID))
+        if (!currentTown->HasBuilding(TAVERN_ID, true)) {
+            if (!currentTown->can_build(TAVERN_ID))
                 continue;
             if (!CanBuy(currentTown, TAVERN_ID))
                 continue;
             value -= aiResourceCost(
-                player_id, currentTown->getBuildCostArray(TAVERN_ID));
+                player_id, currentTown->get_build_cost_array(TAVERN_ID));
         }
         value += valueOfHiring(currentTown, candidate, currentSearchArray);
         if (value > bestValue) {
@@ -4313,8 +4313,8 @@ static bool considerHiring(long player_id, hero* candidate)
     if (bestTown == NULL)
         return false;
 
-    if (!bestTown->hasBuilding(TAVERN_ID, true)) {
-        if (!bestTown->buyBuilding(TAVERN_ID))
+    if (!bestTown->HasBuilding(TAVERN_ID, true)) {
+        if (!bestTown->buy_building(TAVERN_ID))
             return false;
         if (player.resources[GOLD] < gHeroGoldCost)
             return false;
@@ -4369,7 +4369,7 @@ static long valueOfHiring(town* current_town, hero* candidate,
     short playerId = current_town->playerOwner;
     playerData* player = &gpGame->player[current_town->playerOwner];
     armyGroup heroArmy = candidate->heroArmy;
-    armyGroup townArmy = current_town->getArmy();
+    armyGroup townArmy = current_town->get_army();
     type_AI_creature_purchaser purchaser(playerId, current_town);
 
     candidate->turnExperienceToRVRatio = 0;
@@ -4807,7 +4807,7 @@ long type_income_artifact::getValue(const hero* owner, unsigned char,
 
 VA(0x00432d70, 0x219)
 DC_ADDRESS(0x03704c, 0x148)
-MAC_ADDRESS(0x037d54, 0x278)  // MAC_ABSTRACTION_FROM(tokens1:948ededbbe52,51.5823): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x037d54, 0x278)  // MAC_ABSTRACTION_FROM(tokens1:948ededbbe52,51.5823): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 long type_creature_growth_artifact::getValue(const hero* owner,
                                              unsigned char equipped,
                                              unsigned char exact) const
@@ -4821,13 +4821,13 @@ long type_creature_growth_artifact::getValue(const hero* owner,
             return 0;
 
         town* currentTown = gpGame->getTown(townId);
-        if (!currentTown->hasBuilding(DWELLING_0_ID + m_bonus, true))
+        if (!currentTown->HasBuilding(DWELLING_0_ID + m_bonus, true))
             return 0;
         if (currentTown->garrisonHero != owner->id)
             return 1;
 
         int dwelling = m_bonus;
-        if (currentTown->hasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
+        if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
             dwelling += TOWN_DWELLING_COUNT;
         TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
         return akCreatureTypeTraits[creature].AI_value * m_growthBonus;
@@ -4835,10 +4835,10 @@ long type_creature_growth_artifact::getValue(const hero* owner,
 
     for (int i = 0; i < player.numTowns; ++i) {
         town* currentTown = gpGame->getTown(player.towns[i]);
-        if (!currentTown->hasBuilding(DWELLING_0_ID + m_bonus, true))
+        if (!currentTown->HasBuilding(DWELLING_0_ID + m_bonus, true))
             continue;
         int dwelling = m_bonus;
-        if (currentTown->hasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
+        if (currentTown->HasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
             dwelling += TOWN_DWELLING_COUNT;
         TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
         value = max(
@@ -4915,7 +4915,7 @@ long type_angelic_alliance_artifact::getValue(
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         const armyGroup& townArmy =
             static_cast<const town*>(
-                gpGame->getTown(player->towns[townIndex]))->getArmy();
+                gpGame->getTown(player->towns[townIndex]))->get_army();
         for (int townSlot = 0;
              townSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
              ++townSlot) {
@@ -4991,19 +4991,19 @@ long type_statue_of_legion_artifact::getValue(
         const town* currentTown =
             gpGame->getTown(player->towns[townIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_COUNT; ++dwelling) {
-            if (!(currentTown->getBuildingMask()
+            if (!(currentTown->get_building_mask()
                   & bitNumber[DWELLING_0_ID + dwelling])) {
                 continue;
             }
 
             int dwellingSlot = dwelling;
-            if (currentTown->getBuildingMask()
+            if (currentTown->get_building_mask()
                 & bitNumber[DWELLING_0_UPG_ID + dwelling]) {
                 dwellingSlot += TOWN_DWELLING_COUNT;
             }
             TCreatureType creature = gDwellingType[currentTown->townType][dwellingSlot];
             long growth = akCreatureTypeTraits[creature].growthRate;
-            growth += currentTown->getCastleGrowthBonus(creature);
+            growth += currentTown->get_castle_growth_bonus(creature);
             total += akCreatureTypeTraits[creature].AI_value * growth / 2;
         }
     }

@@ -5140,10 +5140,10 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
             return;
         }
         if (human_player)
-            thisTown->view(0);
+            thisTown->View(0);
         else
             aiEnterTown(currentHero, thisTown);
-    } else if (!thisTown->getArmy().HasCreatures()
+    } else if (!thisTown->get_army().HasCreatures()
                && (thisTown->occupyingHero < 0
                    || thisTown->occupyingHero == currentHero->id)) {
         if (thisTown->garrisonHero > -1) {
@@ -5151,7 +5151,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
             thisTown->garrisonHero = -1;
         }
         gpGame->claimTown(thisTown->id, g_netLocalGamePos, false, true);
-        thisTown->destroyExtraCapitol();
+        thisTown->destroy_extra_capitol();
         gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(oldOwner,
                                                                  thisTown);
         checkEndGame(0);
@@ -5167,7 +5167,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
             return;
         }
         if (human_player)
-            thisTown->view(0);
+            thisTown->View(0);
         else
             aiEnterTown(currentHero, thisTown);
     } else {
@@ -5184,14 +5184,14 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
                 checkEndGame(0);
                 return;
             }
-            defender->heroArmy.merge_armies(thisTown->getArmy());
+            defender->heroArmy.merge_armies(thisTown->get_army());
             defendingArmy = &defender->heroArmy;
         } else {
             if (thisTown->garrisonHero < 0)
                 defender = NULL;
             else
                 defender = gpGame->getHero(thisTown->garrisonHero);
-            defendingArmy = &thisTown->getArmy();
+            defendingArmy = &thisTown->get_army();
         }
 
         if (doCombat(point, currentHero, &currentHero->heroArmy,
@@ -5199,7 +5199,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
                      -1, true, false) == 0) {
             thisTown->garrisonHero = -1;
             gpGame->claimTown(thisTown->id, g_netLocalGamePos, false, true);
-            thisTown->destroyExtraCapitol();
+            thisTown->destroy_extra_capitol();
             if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedTownLoss(
                     oldOwner, thisTown))
                 checkEndGame(0);
@@ -5211,7 +5211,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
         }
     }
 
-    thisTown->giveSpells(NULL);
+    thisTown->GiveSpells(NULL);
     currentHero->checkLevel();
     gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures();
     gpGame->sMapHeader.m_victoryCondition.CheckForTotalResources();

@@ -404,10 +404,10 @@ int town::save(TAbstractFile* outfile)
 VA(0x005bd700, 0x47)
 DC_ADDRESS(0x165d5c, 0x46)
 MAC_ADDRESS(0x1b2878, 0x74)
-int town::getPortraitFrame(bool is_small) const
+int town::GetPortraitFrame(bool is_small) const
 {
     int frame;
-    if (hasBuilding(CASTLE_FORT_ID, true))
+    if (HasBuilding(CASTLE_FORT_ID, true))
         frame = townType * 2;
     else
         frame = townType * 2 + 18;
@@ -422,7 +422,7 @@ int town::getPortraitFrame(bool is_small) const
 VA(0x005bd750, 0x188)
 DC_ADDRESS(0x165da4, 0xfc)
 MAC_ADDRESS(0x1b28ec, 0x29c)
-void town::setSummoningGenerator()
+void town::SetSummoningGenerator()
 {
     std::vector<int> generators;
     generator thisGenerator;
@@ -464,10 +464,10 @@ VA(0x005bd8e0, 0x551)
 DC_ADDRESS(0x165ea0, 0x568)
 MAC_ADDRESS(0x1b2b88, 0x700)
 // The bitset proxy is compared with zero rather than negated.
-void town::applySpecialBuildingEffect(hero* townHero)
+void town::ApplySpecialBuildingEffect(hero* townHero)
 {
     if (townType == TOWN_DUNGEON && ManaVortexFull
-        && hasBuilding(EXTRA_0_ID, false)) {
+        && HasBuilding(EXTRA_0_ID, false)) {
         int maxMana = townHero->getMaxMana() * 2;
         if (townHero->mana < maxMana) {
             if (gpGame->isLocalHuman(playerOwner))
@@ -479,7 +479,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
         }
     }
 
-    if (townType == TOWN_CASTLE && hasBuilding(EXTRA_0_ID, false)
+    if (townType == TOWN_CASTLE && HasBuilding(EXTRA_0_ID, false)
         && !(townHero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         townHero->flags |= hero::HERO_FLAG_VISITED_STABLES;
         townHero->maxMobility += g_stablesMovementBonus;
@@ -490,7 +490,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
                          -1, 0);
     }
 
-    if (townType == TOWN_TOWER && hasBuilding(EXTRA_2_ID, false)
+    if (townType == TOWN_TOWER && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->adjustPrimarySkill(ePriSkillKnowledge, 1);
@@ -501,7 +501,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
                 -1, 0, -1, 0, -1, 0);
     }
 
-    if (townType == TOWN_INFERNO && hasBuilding(EXTRA_2_ID, false)
+    if (townType == TOWN_INFERNO && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->adjustPrimarySkill(ePriSkillPower, 1);
@@ -512,7 +512,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
                 -1, 0, -1, 0, -1, 0);
     }
 
-    if (townType == TOWN_DUNGEON && hasBuilding(EXTRA_2_ID, false)
+    if (townType == TOWN_DUNGEON && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         int experience = static_cast<int>(
             townHero->getExperienceBonusFactor() * 1000.0f);
@@ -525,7 +525,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
         townHero->giveExperience(experience, 1, true);
     }
 
-    if (townType == TOWN_STRONGHOLD && hasBuilding(EXTRA_2_ID, false)
+    if (townType == TOWN_STRONGHOLD && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         if (gpGame->isLocalHuman(townHero->playerOwner))
             normalDialog(
@@ -536,7 +536,7 @@ void town::applySpecialBuildingEffect(hero* townHero)
         townHero->adjustPrimarySkill(ePriSkillAttack, 1);
     }
 
-    if (townType == TOWN_FORTRESS && hasBuilding(SPECIAL_BUILDING_ID, false)
+    if (townType == TOWN_FORTRESS && HasBuilding(SPECIAL_BUILDING_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         if (gpGame->isLocalHuman(townHero->playerOwner))
             normalDialog(
@@ -576,7 +576,7 @@ town::town()
 VA(0x005bdf60, 0x76)
 DC_ADDRESS(0x1664b0, 0x9c)
 MAC_ADDRESS(0x1b3358, 0xbc)
-void town::initializeHordes()
+void town::initialize_hordes()
 {
     for (short typeIndex = 0; typeIndex < kNumTownTypes; typeIndex++) {
         for (short entry = 0; entry < 4; entry += 2) {
@@ -605,15 +605,15 @@ void town::initializeHordes()
 VA(0x005bdfe0, 0x4E)
 DC_ADDRESS(0x16654c, 0x54)
 MAC_ADDRESS(0x1b3414, 0x4c)
-int town::hasGarrison()
+int town::HasGarrison()
 {
-    return occupyingHero >= 0 || getArmy().HasCreatures();
+    return occupyingHero >= 0 || get_army().HasCreatures();
 }
 
 VA(0x005be030, 0x1D3)
 DC_ADDRESS(0x1665a0, 0xe8)
 MAC_ADDRESS(0x1b3460, 0x204)
-void town::giveSpells(hero* forceHero) const
+void town::GiveSpells(hero* forceHero) const
 {
     if (!forceHero && occupyingHero == -1 && garrisonHero == -1)
         return;
@@ -634,9 +634,9 @@ void town::giveSpells(hero* forceHero) const
 
         if (currentHero) {
             if (currentHero->isWieldingArtifact(eArtifactSpellbook)) {
-                if (hasBuilding(MAGE_GUILD_ID, true)) {
+                if (HasBuilding(MAGE_GUILD_ID, true)) {
                     if (townType == TOWN_CONFLUX
-                        && (hasBuilding(HOLY_GRAIL_ID, true))) {
+                        && (HasBuilding(HOLY_GRAIL_ID, true))) {
                         for (int spell = 0; spell < kNumSpells; ++spell) {
                             if (!SpellDisabledMask.test(spell)
                                 && akSpellTraits[spell].m_level
@@ -667,7 +667,7 @@ void town::giveSpells(hero* forceHero) const
 VA(0x005be210, 0xC0)
 DC_ADDRESS(0x166688, 0x98)
 MAC_ADDRESS(0x1b3664, 0x104)
-void town::view(int bAlreadyFaded)
+void town::View(int bAlreadyFaded)
 {
     int threshold = giHighMemBuffer + 0x514;
     g_townViewActive = 1;
@@ -697,7 +697,7 @@ void town::view(int bAlreadyFaded)
 VA(0x005be2d0, 0xB3)
 DC_ADDRESS(0x166720, 0x10c)
 MAC_ADDRESS(0x1b3768, 0x134)
-void town::deallocate()
+void town::Deallocate()
 {
     playerData* player = &gpGame->player[playerOwner];
     int slot = -1;
@@ -721,7 +721,7 @@ void town::deallocate()
 VA(0x005be390, 0xB7)
 DC_ADDRESS(0x16682c, 0x38)
 MAC_ADDRESS(0x1b389c, 0x74)
-void town::removeGarrisonHero()
+void town::remove_garrison_hero()
 {
     if (garrisonHero < 0)
         return;
@@ -729,7 +729,7 @@ void town::removeGarrisonHero()
     int player = playerOwner;
     occupyingHero = garrisonHero;
     garrisonHero = -1;
-    placeInMap(pGarrisonHero->id, player, false);
+    PlaceInMap(pGarrisonHero->id, player, false);
 }
 
 // E:\gamedcs\town.cpp:1111
@@ -743,7 +743,7 @@ void town::removeGarrisonHero()
 VA(0x005be450, 0x1AC)
 DC_ADDRESS(0x166864, 0xea)
 MAC_ADDRESS(0x1b3910, 0x1ac)  // anchor-global
-void town::swapHeroes()
+void town::SwapHeroes()
 {
     town* currentTown = this;
     hero* pGarrisonHero = gpGame->getHero(currentTown->garrisonHero);
@@ -775,14 +775,14 @@ void town::swapHeroes()
 
     // Dreamcast town.cpp:1143 retains the ordinary town::PlaceInMap call.
     int player = currentTown->playerOwner;
-    currentTown->placeInMap(pGarrisonHero->id, player, false);
+    currentTown->PlaceInMap(pGarrisonHero->id, player, false);
 }
 
 // The array access and the DC-attested bitset reference assignment.
 VA(0x005be600, 0x32A)
 DC_ADDRESS(0x166950, 0x214)
 MAC_ADDRESS(0x1b3abc, 0x298)
-void town::initializeSpells(const TownExtra* townSetup)
+void town::initialize_spells(const TownExtra* townSetup)
 {
     std::bitset<kNumSpells> prohibited;
     for (int spell = 0; spell < kNumSpells; ++spell) {
@@ -834,22 +834,22 @@ void town::initializeSpells(const TownExtra* townSetup)
 
     int guildLevel;
     for (guildLevel = 5; guildLevel > 0; --guildLevel) {
-        if (hasBuilding(guildLevel - 1, false))
+        if (HasBuilding(guildLevel - 1, false))
             break;
     }
     mageLevel = static_cast<signed char>(guildLevel);
-    setSpellsAvailable();
+    set_spells_available();
 }
 
 // E:\gamedcs\town.cpp:1206
 DC_ADDRESS(0x166b64, 0xa4)
 MAC_ADDRESS(0x1b3d54, 0xe8)
-void town::setSpellsAvailable()
+void town::set_spells_available()
 {
     memset(maxTownSpellAvailable, 0, sizeof(maxTownSpellAvailable));
     for (int level = 1; level <= mageLevel; level++) {
         int count = gSpellLimits[level - 1];
-        if (townType == TOWN_TOWER && hasBuilding(EXTRA_1_ID, true))
+        if (townType == TOWN_TOWER && HasBuilding(EXTRA_1_ID, true))
             count++;
         while (count > 0
                && townSpells[level - 1][count - 1] == -1)
@@ -865,7 +865,7 @@ void town::setSpellsAvailable()
 VA(0x005be930, 0x330)
 DC_ADDRESS(0x166c08, 0x2ce)
 MAC_ADDRESS(0x1b3e3c, 0x3a0)  // body (built-mask OR) + order-map
-type_building_id town::createBuilding(type_building_id building)
+type_building_id town::create_building(type_building_id building)
 {
     // Dreamcast CodeView names this short local `dwelling`.
     short dwelling;
@@ -878,14 +878,14 @@ type_building_id town::createBuilding(type_building_id building)
         if (building == g_hordeBuildings[slot]) {
             populationMask &= ~bitNumber[DWELLING_0_ID + dwelling];
             if (dwelling < TOWN_DWELLING_COUNT
-                && hasBuilding(DWELLING_0_UPG_ID + dwelling, false)) {
+                && HasBuilding(DWELLING_0_UPG_ID + dwelling, false)) {
                 populationMask &= ~bitNumber[building];
                 populationMask &= ~bitNumber[DWELLING_0_UPG_ID + dwelling];
                 built = g_hordeBuildings[slot + 1];
                 populationMask |= bitNumber[built];
             }
         }
-        if (hasBuilding(g_hordeBuildings[slot], false)) {
+        if (HasBuilding(g_hordeBuildings[slot], false)) {
             if (building == DWELLING_0_UPG_ID + dwelling) {
                 populationMask &= ~bitNumber[building];
                 populationMask &= ~bitNumber[g_hordeBuildings[slot]];
@@ -910,16 +910,16 @@ type_building_id town::createBuilding(type_building_id building)
         || townType == TOWN_CONFLUX) {
         switch (building) {
         case HALL_VILLAGE_ID:
-            createBuilding(EXTRA_2_ID);
+            create_building(EXTRA_2_ID);
             break;
         case HALL_TOWN_ID:
-            createBuilding(EXTRA_3_ID);
+            create_building(EXTRA_3_ID);
             break;
         case HALL_CITY_ID:
-            createBuilding(EXTRA_4_ID);
+            create_building(EXTRA_4_ID);
             break;
         case HALL_CAPITOL_ID:
-            createBuilding(EXTRA_5_ID);
+            create_building(EXTRA_5_ID);
             break;
         }
     }
@@ -929,9 +929,9 @@ type_building_id town::createBuilding(type_building_id building)
 VA(0x005bec60, 0x173)
 DC_ADDRESS(0x166ed8, 0xf0)
 MAC_ADDRESS(0x1b41dc, 0x1c8)
-void town::destroyExtraCapitol()
+void town::destroy_extra_capitol()
 {
-    if (isCapitol() && playerOwner >= 0) {
+    if (IsCapitol() && playerOwner >= 0) {
         playerData* player = &gpGame->player[playerOwner];
         int townCount = player->numTowns;
 
@@ -939,7 +939,7 @@ void town::destroyExtraCapitol()
             const signed char& townId = player->towns[slot];
             if (townId != id) {
                 town* otherTown = gpGame->getTown(townId);
-                if (otherTown->isCapitol()) {
+                if (otherTown->IsCapitol()) {
                     populationMask &= ~bitNumber[HALL_CAPITOL_ID];
                     populationMask |= bitNumber[HALL_CITY_ID];
                     full_building_mask &= ~bitNumber[HALL_CAPITOL_ID];
@@ -955,8 +955,8 @@ void town::destroyExtraCapitol()
 }
 
 // FLAGGED FOR CLEANUP: a duplicated helper. This repeats
-// town::updateFullBuildingMask with its first statement split in two, to
-// change buildBuilding's register allocation (100%). Calling the canonical
+// town::update_full_building_mask with its first statement split in two, to
+// change BuildBuilding's register allocation (100%). Calling the canonical
 // helper scores 99.5794%; Dreamcast shows one statement before the loop
 // (town.cpp:2087), so the split has no source support.
 struct BuildBuildingMaskAccess : town
@@ -965,14 +965,14 @@ struct BuildBuildingMaskAccess : town
     {
         BuildBuildingMaskAccess* access =
             static_cast<BuildBuildingMaskAccess*>(t);
-        // Retail's inlined updateFullBuildingMask clears the full mask and
+        // Retail's inlined update_full_building_mask clears the full mask and
         // then ORs in the population mask; that keeps the populationMask
         // high word in ebx across the expansion. A plain 64-bit copy leaves
         // the low word there instead (twelve differing instruction rows).
         access->full_building_mask = 0;
         access->full_building_mask |= access->populationMask;
         for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-            if (access->hasBuilding(i, false)) {
+            if (access->HasBuilding(i, false)) {
                 access->full_building_mask |=
                     town::included_buildings[access->townType][i];
             }
@@ -984,14 +984,14 @@ struct BuildBuildingMaskAccess : town
 VA(0x005bede0, 0x427)
 DC_ADDRESS(0x166fc8, 0x202)
 MAC_ADDRESS(0x1b43ac, 0x420)  // anchor-global
-type_building_id town::buildBuilding(int buildingId,
+type_building_id town::BuildBuilding(int buildingId,
                                      bool SetBuiltFlag,
                                      bool apply_special_effect)
 {
     type_building_id built;
-    unsigned char hadFort = isCastle();
-    unsigned char hadCapitol = isCapitol();
-    built = createBuilding(type_building_id(buildingId));
+    unsigned char hadFort = IsCastle();
+    unsigned char hadCapitol = IsCapitol();
+    built = create_building(type_building_id(buildingId));
 
     if (SetBuiltFlag && buildingId != DOCK_WITH_BOAT_ID) {
         if (gpGame->sSetup.difficulty >= 2
@@ -1006,15 +1006,15 @@ type_building_id town::buildBuilding(int buildingId,
 
     if (buildingId <= MAGE_GUILD5_ID) {
         mageLevel = buildingId + 1;
-        setSpellsAvailable();
+        set_spells_available();
     }
     if (townType == TOWN_TOWER && buildingId == EXTRA_1_ID) {
-        setSpellsAvailable();
+        set_spells_available();
     }
-    giveSpells(NULL);
+    GiveSpells(NULL);
 
-    if ((isCapitol() && !hadCapitol)
-        || (isCastle() && !hadFort))
+    if ((IsCapitol() && !hadCapitol)
+        || (IsCastle() && !hadFort))
     {
         gpGame->convertObject(gpGame->worldMap.cell(mapX, mapY, mapZ));
     }
@@ -1036,11 +1036,11 @@ type_building_id town::buildBuilding(int buildingId,
 
     if (garrisonHero != -1 && apply_special_effect) {
         hero* pGarrisonHero = gpGame->getHero(garrisonHero);
-        applySpecialBuildingEffect(pGarrisonHero);
+        ApplySpecialBuildingEffect(pGarrisonHero);
     }
     if (occupyingHero != -1 && apply_special_effect) {
         hero* visitingHero = gpGame->getHero(occupyingHero);
-        applySpecialBuildingEffect(visitingHero);
+        ApplySpecialBuildingEffect(visitingHero);
     }
     return built;
 }
@@ -1048,20 +1048,20 @@ type_building_id town::buildBuilding(int buildingId,
 VA(0x005bf210, 0x1A5)
 DC_ADDRESS(0x1671cc, 0xa6)
 MAC_ADDRESS(0x1b47cc, 0x17c)
-void town::updateShipyard()
+void town::update_shipyard()
 {
-    if (hasBuilding(DOCK_ID, true)) {
+    if (HasBuilding(DOCK_ID, true)) {
         type_point point(boatX, boatY, mapZ);
 
         NewmapCell* cell = gpGame->getCell(point);
         if (!cell->is_trigger
             || (cell->type != BOAT && cell->type != HERO)) {
-            if (hasBuilding(DOCK_WITH_BOAT_ID, false)) {
+            if (HasBuilding(DOCK_WITH_BOAT_ID, false)) {
                 populationMask &= ~bitNumber[DOCK_WITH_BOAT_ID];
-                updateFullBuildingMask();
+                update_full_building_mask();
             }
-        } else if (!(hasBuilding(DOCK_WITH_BOAT_ID, true))) {
-            createBuilding(DOCK_WITH_BOAT_ID);
+        } else if (!(HasBuilding(DOCK_WITH_BOAT_ID, true))) {
+            create_building(DOCK_WITH_BOAT_ID);
             return;
         }
     }
@@ -1070,13 +1070,13 @@ void town::updateShipyard()
 VA(0x005bf3c0, 0x11E)
 DC_ADDRESS(0x167274, 0x102)
 MAC_ADDRESS(0x1b4948, 0x224)
-bool town::buyBuilding(type_building_id building)
+bool town::buy_building(type_building_id building)
 {
     if (playerOwner < 0)
         return false;
-    if (!canBuild(building))
+    if (!can_build(building))
         return false;
-    int* costs = getBuildCostArray(building);
+    int* costs = get_build_cost_array(building);
     playerData* player = &gpGame->player[playerOwner];
     if (!player->IsHuman()) {
         tradePlayerResources(playerOwner, costs, 1);
@@ -1089,14 +1089,14 @@ bool town::buyBuilding(type_building_id building)
     }
     for (int paid = 0; paid < NUM_RESOURCES; paid++)
         player->resources[paid] -= costs[paid];
-    buildBuilding(building, true, true);
+    BuildBuilding(building, true, true);
     return true;
 }
 
 VA(0x005bf4e0, 0xC)
 DC_ADDRESS(0x167378, 0xe)
 MAC_ADDRESS(0x1b4b6c, 0x14)
-bool town::canBuildDock() const
+bool town::CanBuildDock() const
 {
     return boatX != TOWN_DOCK_SITE_NONE;
 }
@@ -1105,13 +1105,13 @@ bool town::canBuildDock() const
 VA(0x005bf4f0, 0x7A)
 DC_ADDRESS(0x167388, 0x52)
 MAC_ADDRESS(0x1b4b80, 0xa0)
-void town::calcNumLevelArchers(int* numArchers, int* archerLevel)
+void town::CalcNumLevelArchers(int* numArchers, int* archerLevel)
 {
     *archerLevel = 10;
     int level = 4;
     for (int building = 0; building < MAX_BUILDING_TYPE; building++) {
-        if (isLegalBuilding(type_building_id(building))
-                && hasBuilding(building, false))
+        if (is_legal_building(type_building_id(building))
+                && HasBuilding(building, false))
             level++;
     }
     *numArchers = level;
@@ -1122,11 +1122,11 @@ void town::calcNumLevelArchers(int* numArchers, int* archerLevel)
 VA(0x005bf570, 0x86)
 DC_ADDRESS(0x1673dc, 0x7c)
 MAC_ADDRESS(0x1b4c20, 0x8c)
-long town::getCastleGrowthBonus(TCreatureType creature) const
+long town::get_castle_growth_bonus(TCreatureType creature) const
 {
-    return hasBuilding(CASTLE_CASTLE_ID, false)
+    return HasBuilding(CASTLE_CASTLE_ID, false)
         ? akCreatureTypeTraits[creature].growthRate
-        : hasBuilding(CASTLE_CITADEL_ID, false)
+        : HasBuilding(CASTLE_CITADEL_ID, false)
             ? akCreatureTypeTraits[creature].growthRate / 2 : 0;
 }
 
@@ -1135,18 +1135,18 @@ long town::getCastleGrowthBonus(TCreatureType creature) const
 VA(0x005bf600, 0xC6)
 DC_ADDRESS(0x167458, 0x7c)
 MAC_ADDRESS(0x1b4cac, 0x130)
-short town::getGoldIncome(bool include_silo) const
+short town::get_gold_income(bool include_silo) const
 {
     short income = 500;
-    if (hasBuilding(HALL_TOWN_ID, false))
+    if (HasBuilding(HALL_TOWN_ID, false))
         income = 1000;
-    if (hasBuilding(HALL_CITY_ID, false))
+    if (HasBuilding(HALL_CITY_ID, false))
         income = 2000;
-    if (isCapitol())
+    if (IsCapitol())
         income = 4000;
-    if (include_silo && hasBuilding(MARKETPLACE_SILO_ID, false))
-        income += getSiloIncome()[GOLD];
-    if (hasBuilding(HOLY_GRAIL_ID, true))
+    if (include_silo && HasBuilding(MARKETPLACE_SILO_ID, false))
+        income += get_silo_income()[GOLD];
+    if (HasBuilding(HOLY_GRAIL_ID, true))
         income += 5000;
     return income;
 }
@@ -1156,12 +1156,12 @@ short town::getGoldIncome(bool include_silo) const
 VA(0x005bf6d0, 0x97)
 DC_ADDRESS(0x1674d4, 0x70)
 MAC_ADDRESS(0x1b4ddc, 0x14c)
-type_building_id town::getHorde(long dwelling) const
+type_building_id town::get_horde(long dwelling) const
 {
-    if (!hasBuilding(DWELLING_0_ID + dwelling, true))
+    if (!HasBuilding(DWELLING_0_ID + dwelling, true))
         return MAX_BUILDING_TYPE;
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
-        if (hasBuilding(g_hordeBuildings[slot], true)) {
+        if (HasBuilding(g_hordeBuildings[slot], true)) {
             if (s_constHordeEffects[townType][slot].dwelling == dwelling)
                 return g_hordeBuildings[slot];
         }
@@ -1174,13 +1174,13 @@ type_building_id town::getHorde(long dwelling) const
 VA(0x005bf770, 0x9E)
 DC_ADDRESS(0x167544, 0x8e)
 MAC_ADDRESS(0x1b4f28, 0x138)
-long town::getHordeBonus(long dwelling) const
+long town::get_horde_bonus(long dwelling) const
 {
-    if (!hasBuilding(DWELLING_0_ID + dwelling, true))
+    if (!HasBuilding(DWELLING_0_ID + dwelling, true))
         return 0;
     long bonus = 0;
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
-        if (hasBuilding(g_hordeBuildings[slot], true)) {
+        if (HasBuilding(g_hordeBuildings[slot], true)) {
             if (s_constHordeEffects[townType][slot].dwelling == dwelling)
                 bonus = s_constHordeEffects[townType][slot].bonus;
         }
@@ -1188,7 +1188,7 @@ long town::getHordeBonus(long dwelling) const
     return bonus;
 }
 
-// Mac getAssembledLegionBonus calls getCastleGrowthBonus; inlined here.
+// Mac getAssembledLegionBonus calls get_castle_growth_bonus; inlined here.
 VA(0x005bf810, 0xE2)
 MAC_ADDRESS(0x1b5060, 0xc0)
 long town::getAssembledLegionBonus(long dwelling) const
@@ -1197,7 +1197,7 @@ long town::getAssembledLegionBonus(long dwelling) const
     if (playerOwner >= 0 && gpGame->player[playerOwner].hasGivenArtifact(eArtifactStatueOfLegion)) {
         TCreatureType creature = gDwellingType[townType][dwelling];
         long growth = akCreatureTypeTraits[creature].growthRate;
-        bonus = getCastleGrowthBonus(creature);
+        bonus = get_castle_growth_bonus(creature);
         bonus += growth;
         bonus /= 2;
     }
@@ -1210,7 +1210,7 @@ long town::getAssembledLegionBonus(long dwelling) const
 VA(0x005bf900, 0x258)
 DC_ADDRESS(0x1675d4, 0x172)
 MAC_ADDRESS(0x1b5120, 0x2f4)
-long town::getLegionBonus(long dwelling) const
+long town::get_legion_bonus(long dwelling) const
 {
     game* currentGame = gpGame;
     int tier = dwelling % TOWN_DWELLING_COUNT + 1;
@@ -1224,7 +1224,7 @@ long town::getLegionBonus(long dwelling) const
     if (occupyingHero >= 0) {
         visitingHero = currentGame->getHero(occupyingHero);
     } else {
-        NewmapCell* cell = currentGame->getCell(getLocation());
+        NewmapCell* cell = currentGame->getCell(get_location());
         if (cell->type == HERO)
             visitingHero = currentGame->getHero(cell->m_extraInfo);
     }
@@ -1276,35 +1276,35 @@ long town::getLegionBonus(long dwelling) const
 VA(0x005bfb60, 0x266)
 DC_ADDRESS(0x167748, 0xfe)
 MAC_ADDRESS(0x1b5414, 0x1fc)
-short town::getGrowthRate(short dwelling) const
+short town::get_growth_rate(short dwelling) const
 {
     long dwellingIndex = dwelling;
-    if (!hasBuilding(DWELLING_0_ID + dwellingIndex, true))
+    if (!HasBuilding(DWELLING_0_ID + dwellingIndex, true))
         return 0;
     if (dwelling < TOWN_DWELLING_COUNT
-        && hasBuilding(DWELLING_0_UPG_ID + dwellingIndex, true))
+        && HasBuilding(DWELLING_0_UPG_ID + dwellingIndex, true))
         return 0;
 
     TCreatureType creature = gDwellingType[townType][dwellingIndex];
     short growth = akCreatureTypeTraits[creature].growthRate;
-    growth += getCastleGrowthBonus(creature);
+    growth += get_castle_growth_bonus(creature);
 
     if (playerOwner >= 0) {
         growth += getAssembledLegionBonus(dwellingIndex);
-        growth += getLegionBonus(dwellingIndex);
+        growth += get_legion_bonus(dwellingIndex);
     }
 
     for (short slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
-        // Retail retains this hasBuilding call; DC also names the helper.
-        if (hasBuilding(g_hordeBuildings[slot], true)
+        // Retail retains this HasBuilding call; DC also names the helper.
+        if (HasBuilding(g_hordeBuildings[slot], true)
             && s_constHordeEffects[townType][slot].dwelling == dwelling) {
             growth += s_constHordeEffects[townType][slot].bonus;
             break;
         }
     }
 
-    growth += getGeneratorBonus(dwellingIndex);
-    if (hasBuilding(HOLY_GRAIL_ID, true))
+    growth += get_generator_bonus(dwellingIndex);
+    if (HasBuilding(HOLY_GRAIL_ID, true))
         growth += growth / 2;
     return growth;
 }
@@ -1312,11 +1312,11 @@ short town::getGrowthRate(short dwelling) const
 VA(0x005bfdd0, 0x74)
 DC_ADDRESS(0x167848, 0xb6)
 MAC_ADDRESS(0x1b5610, 0xc8)
-void town::increasePopulation(TCreatureType bonus_creature,
+void town::increase_population(TCreatureType bonus_creature,
                                TCreatureType alternate_bonus, long bonus_amount)
 {
     for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
-        short growth = getGrowthRate(dwelling);
+        short growth = get_growth_rate(dwelling);
         if (growth > 0) {
             TCreatureType creature =
                 gDwellingType[townType][dwelling];
@@ -1332,7 +1332,7 @@ void town::increasePopulation(TCreatureType bonus_creature,
 VA(0x005bfe50, 0x55)
 DC_ADDRESS(0x167900, 0x56)
 MAC_ADDRESS(0x1b56d8, 0x100)
-void town::changeGeneratorBonus(TCreatureType creature, long change)
+void town::change_generator_bonus(TCreatureType creature, long change)
 {
     int slot;
     for (slot = 0; slot < TOWN_DWELLING_SLOTS; slot++) {
@@ -1351,9 +1351,9 @@ void town::changeGeneratorBonus(TCreatureType creature, long change)
 const char* GetBuildingName(int townType, int buildingId);
 
 // DC retains vector-reference parameters; both native caller ABIs agree.
-static void showBuildingRewards(const town* this_town,
+static void show_building_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards);
-static void showCreatureRewards(const town* this_town,
+static void show_creature_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards);
 
 // The reward dialog flushes in batches of eight rows (the extended
@@ -1363,7 +1363,7 @@ static const int g_rewardDialogBatch = 8;
 VA(0x005c0220, 0x1DA)
 DC_ADDRESS(0x167958, 0x132)
 MAC_ADDRESS(0x1b57d8, 0x198)
-static void showBuildingRewards(const town* this_town,
+static void show_building_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards)
 {
     std::string text;
@@ -1390,7 +1390,7 @@ static void showBuildingRewards(const town* this_town,
 VA(0x005c0400, 0x26F)
 DC_ADDRESS(0x167a8c, 0x1b0)
 MAC_ADDRESS(0x1b5970, 0x220)  // anchor-caller (give_event_reward)
-static void showCreatureRewards(const town* this_town,
+static void show_creature_rewards(const town* this_town,
                            std::vector<type_dialog_resource>& rewards)
 {
     std::string msg;
@@ -1424,10 +1424,10 @@ static void showCreatureRewards(const town* this_town,
 VA(0x005bfeb0, 0x369)
 DC_ADDRESS(0x167c3c, 0x32c)
 MAC_ADDRESS(0x1b5b90, 0x3f4)  // anchor-callgraph + arity (ret 4)
-void town::giveEventReward(const TTownEvent& thisEvent)
+void town::give_event_reward(const TTownEvent& thisEvent)
 {
     __int64 grantable = 0;
-    __int64 mask = getBuildingMask();
+    __int64 mask = get_building_mask();
     int i;
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (thisEvent.BuildBuildings & bitNumber[i])
@@ -1449,20 +1449,20 @@ void town::giveEventReward(const TTownEvent& thisEvent)
     type_dialog_resource reward;
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (grantable & bitNumber[i]) {
-            buildBuilding(i, false, true);
+            BuildBuilding(i, false, true);
             reward.resource = townType + RES_BUILDING_TT_0;
             reward.qualifier = i;
             rewards.push_back(reward);
             if (rewards.size() == g_rewardDialogBatch)
-                showBuildingRewards(this, rewards);
+                show_building_rewards(this, rewards);
         }
     }
     if (rewards.size() > 0)
-        showBuildingRewards(this, rewards);
+        show_building_rewards(this, rewards);
 
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
         if (thisEvent.generatorBonuses[i] != 0) {
-            if (hasBuilding(DWELLING_0_UPG_ID + i, true)) {
+            if (HasBuilding(DWELLING_0_UPG_ID + i, true)) {
                 population[i + TOWN_DWELLING_COUNT] +=
                     thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
@@ -1470,7 +1470,7 @@ void town::giveEventReward(const TTownEvent& thisEvent)
                     | static_cast<unsigned short>(
                           gDwellingType[townType][i + TOWN_DWELLING_COUNT]);
                 rewards.push_back(reward);
-            } else if (hasBuilding(DWELLING_0_ID + i, true)) {
+            } else if (HasBuilding(DWELLING_0_ID + i, true)) {
                 population[i] += thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
                 reward.qualifier = (thisEvent.generatorBonuses[i] << 16)
@@ -1480,25 +1480,25 @@ void town::giveEventReward(const TTownEvent& thisEvent)
             }
         }
         if (rewards.size() == g_rewardDialogBatch)
-            showCreatureRewards(this, rewards);
+            show_creature_rewards(this, rewards);
     }
     if (rewards.size() > 0)
-        showCreatureRewards(this, rewards);
+        show_creature_rewards(this, rewards);
 }
 
 // The shipyard helper is defined later in this source file.
-static unsigned char checkShipyardSquare(town* current_town, long x, long y);
+static unsigned char check_shipyard_square(town* current_town, long x, long y);
 
 VA(0x005c08c0, 0x3CE)
 DC_ADDRESS(0x167ff4, 0x33c)
 MAC_ADDRESS(0x1b604c, 0x440)
 // DC locals: disabled_buildings and built_mask.
-static void initializeBuildings(town* current_town, const TownExtra* town_setup)
+static void initialize_buildings(town* current_town, const TownExtra* town_setup)
 {
     int i;
     memset(current_town->population, 0, sizeof(current_town->population));
-    current_town->setMask(0);
-    current_town->createBuilding(HALL_VILLAGE_ID);
+    current_town->set_mask(0);
+    current_town->create_building(HALL_VILLAGE_ID);
 
     __int64 disabledBuildings = 0;
     if (gpGame->sMapHeader.m_victoryCondition.Type
@@ -1509,9 +1509,9 @@ static void initializeBuildings(town* current_town, const TownExtra* town_setup)
     current_town->boatX = -1;
     current_town->boatY = -1;
     if (!(gTownEligibleBuildMask[current_town->townType] & bitNumber[DOCK_ID])
-        || (!checkShipyardSquare(current_town, current_town->mapX - 1,
+        || (!check_shipyard_square(current_town, current_town->mapX - 1,
                                    current_town->mapY + 2)
-            && !checkShipyardSquare(current_town, current_town->mapX + 1,
+            && !check_shipyard_square(current_town, current_town->mapX + 1,
                                       current_town->mapY + 2)))
         disabledBuildings |= bitNumber[DOCK_ID];
 
@@ -1526,7 +1526,7 @@ static void initializeBuildings(town* current_town, const TownExtra* town_setup)
             disabledBuildings |= bitNumber[HORDE_UPG_ID];
         if (disabledBuildings & bitNumber[HORDE_2_ID])
             disabledBuildings |= bitNumber[HORDE_2_UPG_ID];
-        current_town->setLegalBuildings(disabledBuildings);
+        current_town->set_legal_buildings(disabledBuildings);
 
         __int64 builtMask = 0;
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
@@ -1537,29 +1537,29 @@ static void initializeBuildings(town* current_town, const TownExtra* town_setup)
         }
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
             if ((builtMask & bitNumber[i])
-                && !current_town->isLegalBuilding(type_building_id(i)))
+                && !current_town->is_legal_building(type_building_id(i)))
                 builtMask &= ~bitNumber[i];
         }
         for (i = 0; i < MAX_BUILDING_TYPE; i++) {
             if (builtMask & bitNumber[i])
-                current_town->createBuilding(type_building_id(i));
+                current_town->create_building(type_building_id(i));
         }
         return;
     }
 
-    current_town->setLegalBuildings(disabledBuildings);
+    current_town->set_legal_buildings(disabledBuildings);
     if (town_setup->HasFort)
-        current_town->createBuilding(CASTLE_FORT_ID);
+        current_town->create_building(CASTLE_FORT_ID);
     if (current_town->playerOwner >= 0) {
-        current_town->createBuilding(TAVERN_ID);
-        if (current_town->hasBuilding(CASTLE_FORT_ID, false)) {
-            current_town->createBuilding(DWELLING_0_ID);
+        current_town->create_building(TAVERN_ID);
+        if (current_town->HasBuilding(CASTLE_FORT_ID, false)) {
+            current_town->create_building(DWELLING_0_ID);
             if (Random(1, 100) <= 30)
-                current_town->createBuilding(DWELLING_1_ID);
+                current_town->create_building(DWELLING_1_ID);
         }
     } else {
-        current_town->createBuilding(DWELLING_0_ID);
-        current_town->createBuilding(DWELLING_1_ID);
+        current_town->create_building(DWELLING_0_ID);
+        current_town->create_building(DWELLING_1_ID);
     }
 }
 
@@ -1569,16 +1569,16 @@ static void initializeBuildings(town* current_town, const TownExtra* town_setup)
 // creature IDs directly. DC initialize_army names the mutable get_army body
 // at every site, including the troop-count read at town.cpp:2025. DC proves
 // both initializers are file-static, in the source order
-// initializeBuildings, initializeArmy, town::initialize.
+// initialize_buildings, initialize_army, town::initialize.
 DC_ADDRESS(0x168330, 0xfc)
 MAC_ADDRESS(0x1b648c, 0x1ac)
-static void initializeArmy(town* current_town, const TownExtra* town_setup)
+static void initialize_army(town* current_town, const TownExtra* town_setup)
 {
     if (town_setup->bCustomArmies) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            current_town->getArmy().numTroops[slot] =
+            current_town->get_army().numTroops[slot] =
                 town_setup->townArmy.numTroops[slot];
-            if (current_town->getArmy().numTroops[slot] > 0) {
+            if (current_town->get_army().numTroops[slot] > 0) {
                 int troop = town_setup->townArmy.m_armies[slot];
                 if (troop <= -2) {
                     int tier = (-2 - troop) / 2;
@@ -1586,21 +1586,21 @@ static void initializeArmy(town* current_town, const TownExtra* town_setup)
                         tier += TOWN_DWELLING_COUNT;
                     troop = gDwellingType[current_town->townType][tier];
                 }
-                current_town->getArmy().m_armies[slot] = troop;
+                current_town->get_army().m_armies[slot] = troop;
             } else {
-                current_town->getArmy().m_armies[slot] = -1;
+                current_town->get_army().m_armies[slot] = -1;
             }
         }
     } else {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
-            current_town->getArmy().m_armies[slot] = -1;
-            current_town->getArmy().numTroops[slot] = 0;
+            current_town->get_army().m_armies[slot] = -1;
+            current_town->get_army().numTroops[slot] = 0;
         }
         if (current_town->playerOwner < 0) {
             for (int tier = 0; tier < 4; tier++) {
                 if (Random(1, 100) <= g_townInitArmyChance[tier]) {
                     int creature = gDwellingType[current_town->townType][tier];
-                    current_town->getArmy().Add(creature,
+                    current_town->get_army().Add(creature,
                         Random(g_townInitArmyLow[tier], g_townInitArmyHigh[tier]),
                         -1);
                 }
@@ -1618,11 +1618,11 @@ void town::initialize(const TownExtra* town_setup)
     playerOwner = -1;
     memset(generator_bonus, 0, sizeof(generator_bonus));
     gpGame->claimTown(id, town_setup->playerOwner, false, false);
-    initializeArmy(this, town_setup);
-    initializeBuildings(this, town_setup);
-    updateFullBuildingMask();
+    initialize_army(this, town_setup);
+    initialize_buildings(this, town_setup);
+    update_full_building_mask();
     SpellDisabledMask = town_setup->SpellDisabledMask;
-    initializeSpells(town_setup);
+    initialize_spells(town_setup);
 }
 
 // The whole +0xc flags word is read before bits 8 and 12 are tested: the
@@ -1630,7 +1630,7 @@ void town::initialize(const TownExtra* town_setup)
 VA(0x005c0c90, 0x89)
 DC_ADDRESS(0x167f68, 0x8a)
 MAC_ADDRESS(0x1b5f84, 0xc8)
-static unsigned char checkShipyardSquare(town* current_town, long x, long y)
+static unsigned char check_shipyard_square(town* current_town, long x, long y)
 {
     if (x >= 0) {
         if (x < MAP_WIDTH) {
@@ -1662,11 +1662,11 @@ static unsigned char checkShipyardSquare(town* current_town, long x, long y)
 // if body at line 2090.
 DC_ADDRESS(0x168494, 0x6e)
 MAC_ADDRESS(0x1b66f4, 0x104)
-void town::updateFullBuildingMask()
+void town::update_full_building_mask()
 {
     full_building_mask = populationMask;
     for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-        if (hasBuilding(i, false)) {
+        if (HasBuilding(i, false)) {
             full_building_mask |= included_buildings[townType][i];
         }
     }
@@ -1679,17 +1679,17 @@ void town::updateFullBuildingMask()
 VA(0x005c0d20, 0x13D)
 DC_ADDRESS(0x168504, 0x158)
 MAC_ADDRESS(0x1b67f8, 0x19c)  // anchor-global
-bool town::canBuild(short building_id) const
+bool town::can_build(short building_id) const
 {
     if (!gpGame->townAlreadyBuiltOn(id)) {
-        if (isLegalBuilding(type_building_id(building_id))) {
+        if (is_legal_building(type_building_id(building_id))) {
             if (building_id == DOCK_ID)
-                return canBuildDock();
+                return CanBuildDock();
             if (building_id == HALL_CAPITOL_ID)
                 return !gpGame->player[playerOwner].hasCapitol();
             char thisTownType = townType;
             __int64 requirements = gHierarchyMask[thisTownType][building_id];
-            __int64 buildingMask = getBuildingMask();
+            __int64 buildingMask = get_building_mask();
             if (gpGame->is_tutorial && building_id == DWELLING_2_ID
                 && thisTownType == TOWN_CASTLE)
                 requirements &= ~bitNumber[BLACKSMITH_ID];
@@ -1707,15 +1707,15 @@ DC_ADDRESS(0x16865c, 0xb6)
 MAC_ADDRESS(0x1b6994, 0xf8)
 // Complete reads the full dword parameter and its exact symbol encodes int;
 // Dreamcast's older interface records short building_id.
-bool town::canEverBuild(int buildingId) const
+bool town::can_ever_build(int buildingId) const
 {
-    if (isLegalBuilding(type_building_id(buildingId))) {
+    if (is_legal_building(type_building_id(buildingId))) {
         if (buildingId == DOCK_ID)
-            return canBuildDock();
+            return CanBuildDock();
         if (!(buildingId == HALL_CAPITOL_ID
               && gpGame->player[playerOwner].hasCapitol())) {
             __int64 requirements = gHierarchyMask[townType][buildingId];
-            if (((getBuildingMask() | legal_buildings) & requirements) == requirements)
+            if (((get_building_mask() | legal_buildings) & requirements) == requirements)
                 return true;
         }
     }
@@ -1727,9 +1727,9 @@ bool town::canEverBuild(int buildingId) const
 VA(0x005c0f20, 0x156)
 DC_ADDRESS(0x168714, 0x18a)
 MAC_ADDRESS(0x1b6a8c, 0x180)
-__int64 town::getBuildableMask() const
+__int64 town::get_buildable_mask() const
 {
-    __int64 activeMask = getBuildingMask();
+    __int64 activeMask = get_building_mask();
     __int64 mask = 0;
     for (int building = 0; building < MAX_BUILDING_TYPE; building++) {
         __int64 requirements = gHierarchyMask[townType][building];
@@ -1741,7 +1741,7 @@ __int64 town::getBuildableMask() const
             mask |= bitNumber[building];
     }
     mask &= legal_buildings;
-    if (!canBuildDock())
+    if (!CanBuildDock())
         mask &= ~bitNumber[DOCK_ID];
     if (gpGame->player[playerOwner].hasCapitol())
         mask &= ~bitNumber[HALL_CAPITOL_ID];
@@ -1751,7 +1751,7 @@ __int64 town::getBuildableMask() const
 VA(0x005c1080, 0x64)
 DC_ADDRESS(0x1688a0, 0x4e)
 MAC_ADDRESS(0x1b6c0c, 0x68)
-int* town::getBuildCostArray(type_building_id building) const
+int* town::get_build_cost_array(type_building_id building) const
 {
     if (building < SPECIAL_BUILDING_ID)
         return s_neutralBuildingCosts[building];
@@ -1763,20 +1763,20 @@ int* town::getBuildCostArray(type_building_id building) const
 VA(0x005c10f0, 0x8A)
 DC_ADDRESS(0x1688f0, 0x1e)
 MAC_ADDRESS(0x1b6c74, 0x40)
-void town::getBuildCost(type_building_id building, int* resources) const
+void town::get_build_cost(type_building_id building, int* resources) const
 {
-    memcpy(resources, getBuildCostArray(building),
+    memcpy(resources, get_build_cost_array(building),
            NUM_RESOURCES * sizeof(int));
 }
 
 VA(0x005c1180, 0xA9)
 DC_ADDRESS(0x168910, 0x5e)
 MAC_ADDRESS(0x1b6cb4, 0xb4)
-short town::getBuildCost(type_building_id building, EGameResource* types,
+short town::get_build_cost(type_building_id building, EGameResource* types,
                          int* amounts) const
 {
     short count = 0;
-    const int* costs = getBuildCostArray(building);
+    const int* costs = get_build_cost_array(building);
     memset(amounts, 0, NUM_RESOURCES * sizeof(int));
     for (short resource = 0; resource < NUM_RESOURCES; resource++) {
         if (costs[resource] > 0) {
@@ -1790,7 +1790,7 @@ short town::getBuildCost(type_building_id building, EGameResource* types,
 VA(0x005c1230, 0x46)
 DC_ADDRESS(0x168970, 0x6a)
 MAC_ADDRESS(0x1b6d68, 0x60)
-type_horde_effect* town::getHordeEffect(type_building_id building) const
+type_horde_effect* town::get_horde_effect(type_building_id building) const
 {
     short slot;
     for (slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
@@ -1805,7 +1805,7 @@ type_horde_effect* town::getHordeEffect(type_building_id building) const
 VA(0x005c1280, 0x15)
 DC_ADDRESS(0x1689dc, 0x10)
 MAC_ADDRESS(0x1b6dc8, 0x18)
-int* town::getSiloIncome() const
+int* town::get_silo_income() const
 {
     return g_siloIncome[townType];
 }
@@ -1813,7 +1813,7 @@ int* town::getSiloIncome() const
 VA(0x005c12a0, 0x39)
 DC_ADDRESS(0x1689ec, 0x22)
 MAC_ADDRESS(0x1b6de0, 0x40)
-bool town::isLegalBuilding(type_building_id building) const
+bool town::is_legal_building(type_building_id building) const
 {
     return (bitNumber[building] & legal_buildings) != 0;
 }
@@ -1821,16 +1821,16 @@ bool town::isLegalBuilding(type_building_id building) const
 // Original: town::set_legal_buildings; town.cpp:2291
 DC_ADDRESS(0x168a10, 0x3e)
 MAC_ADDRESS(0x1b6e20, 0x38)
-void town::setLegalBuildings(__int64 disabled_buildings)
+void town::set_legal_buildings(__int64 disabled_buildings)
 {
     legal_buildings = gTownEligibleBuildMask[townType] & ~disabled_buildings;
 }
 
 // Original: town::is_disabled; town.cpp:2300
 DC_ADDRESS(0x168a50, 0x48)
-bool town::isDisabled(type_building_id building) const
+bool town::is_disabled(type_building_id building) const
 {
-    if (isLegalBuilding(building))
+    if (is_legal_building(building))
         return false;
     return (gTownEligibleBuildMask[townType] & bitNumber[building]) != 0;
 }
@@ -1852,8 +1852,8 @@ void town::hire(hero* new_hero, long player_id)
     }
 
     player->resources[GOLD] -= gHeroGoldCost;
-    placeInMap(heroId, player_id, true);
-    giveSpells(NULL);
+    PlaceInMap(heroId, player_id, true);
+    GiveSpells(NULL);
     gpGame->replaceRecruit(player_id, recruitSlot);
 }
 
@@ -1861,16 +1861,16 @@ void town::hire(hero* new_hero, long player_id)
 VA(0x005c13b0, 0x83)
 DC_ADDRESS(0x168b54, 0x4c)
 MAC_ADDRESS(0x1b6f1c, 0x88)
-void town::placeInMap(int heroId, long playerId, bool resetFlags)
+void town::PlaceInMap(int heroId, long playerId, bool resetFlags)
 {
     hero* newHero = gpGame->getHero(heroId);
-    newHero->placeInMap(playerId, getLocation(), resetFlags);
+    newHero->placeInMap(playerId, get_location(), resetFlags);
 }
 
 VA(0x005c1440, 0xC)
 DC_ADDRESS(0x168ba0, 0x16)
 MAC_ADDRESS(0x1b6fa4, 0x1c)
-TTerrainType town::getNativeTerrain() const
+TTerrainType town::GetNativeTerrain() const
 {
     return townManager::getNativeTerrain(townType);
 }
@@ -1878,7 +1878,7 @@ TTerrainType town::getNativeTerrain() const
 VA(0x005c1450, 0xC)
 DC_ADDRESS(0x168bb8, 0x16)
 MAC_ADDRESS(0x1b6fc0, 0x1c)
-const char* town::getTypeName() const
+const char* town::GetTypeName() const
 {
     return townManager::getTownTypeName(townType);
 }
@@ -1888,7 +1888,7 @@ const char* town::getTypeName() const
 // const overload; both fold to one retail body (Mac keeps them separate).
 DC_ADDRESS(0x168bd0, 0x28)
 MAC_ADDRESS(0x1b6fdc, 0x44)
-armyGroup& town::getArmy()
+armyGroup& town::get_army()
 {
     if (garrisonHero < 0)
         return town_army;
@@ -1898,7 +1898,7 @@ armyGroup& town::getArmy()
 VA(0x005c1460, 0x38)
 DC_ADDRESS(0x168bf8, 0x28)
 MAC_ADDRESS(0x1b7020, 0x44)
-const armyGroup& town::getArmy() const
+const armyGroup& town::get_army() const
 {
     if (garrisonHero < 0)
         return town_army;
@@ -1908,7 +1908,7 @@ const armyGroup& town::getArmy() const
 VA(0x005c14a0, 0x19)
 DC_ADDRESS(0x168c20, 0x1c)
 MAC_ADDRESS(0x1b7064, 0x28)
-int town::upgradedDwellingID(int id)
+int town::UpgradedDwellingID(int id)
 {
     if (id == HORDE_ID)
         return HORDE_UPG_ID;
@@ -1922,7 +1922,7 @@ int town::upgradedDwellingID(int id)
 // `resource` is bound by REFERENCE.
 DC_ADDRESS(0x168d50, 0xac)
 MAC_ADDRESS(0x1b71e4, 0xa4)
-static void initializeBuildingCosts(int* costs,
+static void InitializeBuildingCosts(int* costs,
                                     const std::vector<char*>& resource)
 {
     costs[0] = atoi(resource[0]);
@@ -1948,7 +1948,7 @@ int town::s_dwellingCosts[kNumTownTypes][14][NUM_RESOURCES];
 VA(0x005c14c0, 0x1F6)
 DC_ADDRESS(0x168c3c, 0x112)
 MAC_ADDRESS(0x1b708c, 0x158)
-bool town::initializeBuildingCostsTables()
+bool town::InitializeBuildingCostsTables()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00688fb4, townBuildingSpreadsheetName, "building.txt"));
@@ -1959,7 +1959,7 @@ bool town::initializeBuildingCostsTables()
     for (int type = 0; type < kNumTownTypes; ++type) {
         row += 2;
         for (int special = 0; special < 9; ++special) {
-            initializeBuildingCosts(s_specialBuildingCosts[type][special],
+            InitializeBuildingCosts(s_specialBuildingCosts[type][special],
                                     sheet->GetRow(row));
             ++row;
         }
@@ -1967,7 +1967,7 @@ bool town::initializeBuildingCostsTables()
 
     row += 3;
     for (int neutral = 0; neutral < SPECIAL_BUILDING_ID; ++neutral) {
-        initializeBuildingCosts(s_neutralBuildingCosts[neutral], sheet->GetRow(row));
+        InitializeBuildingCosts(s_neutralBuildingCosts[neutral], sheet->GetRow(row));
         ++row;
     }
 
@@ -1975,7 +1975,7 @@ bool town::initializeBuildingCostsTables()
     for (int dwellingType = 0; dwellingType < kNumTownTypes; ++dwellingType) {
         row += 2;
         for (int dwelling = 0; dwelling < 14; ++dwelling) {
-            initializeBuildingCosts(s_dwellingCosts[dwellingType][dwelling],
+            InitializeBuildingCosts(s_dwellingCosts[dwellingType][dwelling],
                                     sheet->GetRow(row));
             ++row;
         }

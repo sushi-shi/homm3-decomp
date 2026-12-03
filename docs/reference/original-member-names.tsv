@@ -832,9 +832,9 @@ TNormalDialogInfo	m_x	x	normalized	renamed	DC CodeView member list of TNormalDia
 TNormalDialogInfo	m_y	y	normalized	renamed	DC CodeView member list of TNormalDialogInfo	include/kb.h:68	7	1	
 town	m_builtThisTurn	builtThisTurn	normalized	renamed	DC CodeView member list of town	include/town.h:414	12	4	
 town	m_fullBuildingMask	full_building_mask	normalized	renamed	DC CodeView member list of town	include/town.h:506	17	2	
-town	m_garrisonHeroId	garrisonHero	documented	renamed	"Before normalization (Dreamcast)" note include/town.h:439	include/town.h:440	98	13	local/param garrisonHero in town::buildBuilding; local/param garrisonHero in town::getLegionBonus; local/param garrisonHero in town::removeGarrisonHero; local/param garrisonHero in town::swapHeroes; references other garrisonHero in town::buildBuilding; references other garrisonHero in town::getLegionBonus (+2 more)
+town	m_garrisonHeroId	garrisonHero	documented	renamed	"Before normalization (Dreamcast)" note include/town.h:439	include/town.h:440	98	13	local/param garrisonHero in town::BuildBuilding; local/param garrisonHero in town::get_legion_bonus; local/param garrisonHero in town::remove_garrison_hero; local/param garrisonHero in town::SwapHeroes; references other garrisonHero in town::BuildBuilding; references other garrisonHero in town::get_legion_bonus (+2 more)
 town	m_generatorBonus	generator_bonus	normalized	renamed	DC CodeView member list of town	include/town.h:499	10	2	
-town	m_id	id	normalized	renamed	DC CodeView member list of town	include/town.h:409	32	10	local/param id in town::upgradedDwellingID; references other id in town::upgradedDwellingID
+town	m_id	id	normalized	renamed	DC CodeView member list of town	include/town.h:409	32	10	local/param id in town::UpgradedDwellingID; references other id in town::UpgradedDwellingID
 town	m_legalBuildings	legal_buildings	normalized	renamed	DC CodeView member list of town	include/town.h:507	10	1	
 town	m_mageLevel	mageLevel	normalized	renamed	DC CodeView member list of town	include/town.h:448	12	4	
 town	m_manaVortexFull	ManaVortexFull	normalized	renamed	DC CodeView member list of town	include/town.h:451	6	2	
@@ -848,7 +848,7 @@ town	m_populationMask	populationMask	normalized	renamed	DC CodeView member list 
 town	m_summoningPopulation	summoningPopulation	normalized	renamed	DC CodeView member list of town	include/town.h:471	14	3	
 town	m_summoningType	summoningType	normalized	renamed	DC CodeView member list of town	include/town.h:465	33	3	
 town	m_threateningHeroes	threatening_heroes	normalized	renamed	DC CodeView member list of town	include/town.h:417	16	3	
-town	m_type	townType	documented	renamed	"Before normalization (Dreamcast)" note include/town.h:420	include/town.h:421	262	19	local/param townType in town::canBuild; local/param townType in town::initializeHordes; references other townType in town::canBuild; references other townType in town::initializeHordes
+town	m_type	townType	documented	renamed	"Before normalization (Dreamcast)" note include/town.h:420	include/town.h:421	262	19	local/param townType in town::can_build; local/param townType in town::initialize_hordes; references other townType in town::can_build; references other townType in town::initialize_hordes
 town	m_visitingHeroId	occupyingHero	documented	renamed	"Before normalization (Dreamcast)" note include/town.h:443	include/town.h:444	85	12	
 TownExtra	m_buildingBuiltMask	BuildingBuiltMask	normalized	renamed	DC CodeView member list of TownExtra	include/game.h:570	2	2	
 TownExtra	m_buildingDisabledMask	BuildingDisabledMask	normalized	renamed	DC CodeView member list of TownExtra	include/game.h:571	2	2	

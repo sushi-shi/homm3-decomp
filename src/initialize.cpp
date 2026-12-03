@@ -286,5 +286,5 @@ void initialize_game_data()
 {
     create_building_masks();
     create_included_masks();
-    town::initializeHordes();
+    town::initialize_hordes();
 }

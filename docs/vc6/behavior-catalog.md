@@ -180,7 +180,7 @@ over-inlines.
   depth-2 leaf either — the one-pass inliner folds leaves into callers'
   stored bodies bottom-up, measured on an f→g→h chain)
 
-A concrete proxy-expression control: in `town::applySpecialBuildingEffect`
+A concrete proxy-expression control: in `town::ApplySpecialBuildingEffect`
 (`0x5bd8e0`), `!bitset[index]` keeps the first Dinkumware bit-test call while
 `bitset[index] == 0` expands it as retail does. `== false` emits the same exact
 Windows body: 55 CFG blocks and 30 calls agree, raising 97.4786% to 100%.

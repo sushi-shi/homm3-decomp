@@ -499,34 +499,34 @@ protected:
     __int64 legal_buildings;
 
 public:
-    void applySpecialBuildingEffect(hero* townHero);
+    void ApplySpecialBuildingEffect(hero* townHero);
     // Original ?CanBuildDock@town@@QBA_NXZ proves bool; the DC
     // byte primitive is lowered, as for the other building predicates.
-    bool canBuildDock() const;
+    bool CanBuildDock() const;
 
     // DC Town.h:299 / :305 header inlines, declaration-only here
     // (?get_building_mask@town@@QBA_JXZ kept out of line by the DC linker in
     // ai_player.obj, ?get_generator_bonus@town@@QBAJJ@Z in townmgr.obj),
     // declared with IsCastle/IsCapitol below: four DC-attested members.
     // DC Town.h:299/300 returns full_building_mask (+0x150 in DC);
-    // Complete's is at +0x158. Inlined in getBuildableMask.
+    // Complete's is at +0x158. Inlined in get_buildable_mask.
     DC_ADDRESS(0x037f50, 0x12)
-    __int64 getBuildingMask() const { return full_building_mask; }
-    long getCastleGrowthBonus(TCreatureType creature) const;
+    __int64 get_building_mask() const { return full_building_mask; }
+    long get_castle_growth_bonus(TCreatureType creature) const;
 
     // DC Town.h:305-306 returns generatorBonus[dwelling].
     // set_bonus_display calls this header helper; inlined.
     DC_ADDRESS(0x181404, 0x12)
-    const long& getGeneratorBonus(long dwelling) const { return generator_bonus[dwelling]; }
+    const long& get_generator_bonus(long dwelling) const { return generator_bonus[dwelling]; }
     // Original ?get_gold_income@town@@QBAF_N@Z proves bool includeSilo.
-    short getGoldIncome(bool include_silo) const;
+    short get_gold_income(bool include_silo) const;
     // Original ?get_horde@town@@QBA?AW4type_building_id@@J@Z proves enum return.
-    type_building_id getHorde(long dwelling) const;
-    long getHordeBonus(long dwelling) const;
+    type_building_id get_horde(long dwelling) const;
+    long get_horde_bonus(long dwelling) const;
     long getAssembledLegionBonus(long dwelling) const;
     // 0x5bf900. Per-tier artifact growth contributed by the two heroes
     // associated with this town.
-    long getLegionBonus(long dwelling) const;
+    long get_legion_bonus(long dwelling) const;
 
     // DC Town.h:311, selected in advmgr.obj. Line 312
     // calls the canonical three-short type_point constructor with mapX/Y/Z
@@ -534,11 +534,11 @@ public:
     // The CodeView constructor call stands; canTakeTown does not need a
     // second helper definition.
     DC_ADDRESS(0x01fdac, 0x68)
-    type_point getLocation() const
+    type_point get_location() const
     {
         return type_point(mapX, mapY, mapZ);
     }
-    void calcNumLevelArchers(int* numArchers, int* archerLevel);
+    void CalcNumLevelArchers(int* numArchers, int* archerLevel);
 
     // Town.h:325-327 records the active-mask guard then the built-mask
     // return. DC HasBuilding (Town.h:324-328) reads the active mask itself,
@@ -554,7 +554,7 @@ public:
     // nine and sixty exact callers.
     VA(0x004305a0, 0x66)  // hd-crossbuild + exact body/callers x18
     DC_ADDRESS(0x01fe14, 0x98)
-    bool hasBuilding(int buildingId, bool check_included) const
+    bool HasBuilding(int buildingId, bool check_included) const
     {
         if (check_included) {
             return (full_building_mask & bitNumber[buildingId]) != 0;
@@ -564,74 +564,74 @@ public:
 
     // Original: town::set_mask; Town.h:331
     DC_ADDRESS(0x168dfc, 0x28)
-    void setMask(__int64 new_mask)
+    void set_mask(__int64 new_mask)
     {
         populationMask = new_mask;
-        updateFullBuildingMask();
+        update_full_building_mask();
     }
 
     // E:\gamedcs\Town.h:337. Public ?IsCastle@town@@QBA_NXZ proves bool;
-    // the DC T_UCHAR return record is lowered, as for hasBuilding.
+    // the DC T_UCHAR return record is lowered, as for HasBuilding.
     DC_ADDRESS(0x0bcc40, 0x74)
-    bool isCastle() const
+    bool IsCastle() const
     {
-        return hasBuilding(CASTLE_FORT_ID, false)
-            || hasBuilding(CASTLE_CITADEL_ID, false)
-            || hasBuilding(CASTLE_CASTLE_ID, false);
+        return HasBuilding(CASTLE_FORT_ID, false)
+            || HasBuilding(CASTLE_CITADEL_ID, false)
+            || HasBuilding(CASTLE_CASTLE_ID, false);
     }
 
     // E:\gamedcs\Town.h:342. Public ?IsCapitol@town@@QBA_NXZ likewise
     // proves native bool.
     DC_ADDRESS(0x0bccb4, 0x28)
-    bool isCapitol() const
+    bool IsCapitol() const
     {
-        return hasBuilding(HALL_CAPITOL_ID, false);
+        return HasBuilding(HALL_CAPITOL_ID, false);
     }
-    void setSummoningGenerator();
-    int getPortraitFrame(bool is_small) const;
+    void SetSummoningGenerator();
+    int GetPortraitFrame(bool is_small) const;
     town();
     // Original town publics prove _N returns for can_build, can_ever_build,
     // buy_building, is_legal_building, is_disabled and InitializeBuildingCostsTables.
     // Preserve retail parameter ABI: native can_ever_build used an older short.
-    bool canBuild(short building_id) const;
-    bool canEverBuild(int buildingId) const;
+    bool can_build(short building_id) const;
+    bool can_ever_build(int buildingId) const;
     // 0x5bfe50.
-    void changeGeneratorBonus(TCreatureType creature, long change);
+    void change_generator_bonus(TCreatureType creature, long change);
     // 0x5be930. Installs the requested building and returns the resulting ID.
-    type_building_id createBuilding(type_building_id building);
-    bool buyBuilding(type_building_id building);
-    void destroyExtraCapitol();
-    void getBuildCost(type_building_id building, int* resources) const;
-    short getBuildCost(type_building_id building, EGameResource* types,
+    type_building_id create_building(type_building_id building);
+    bool buy_building(type_building_id building);
+    void destroy_extra_capitol();
+    void get_build_cost(type_building_id building, int* resources) const;
+    short get_build_cost(type_building_id building, EGameResource* types,
                          int* amounts) const;
-    int* getBuildCostArray(type_building_id building) const;
-    __int64 getBuildableMask() const;
+    int* get_build_cost_array(type_building_id building) const;
+    __int64 get_buildable_mask() const;
     // 0x5bfb60. Weekly base, castle, artifact, horde, generator, and Grail
     // growth for one dwelling slot.
-    short getGrowthRate(short dwelling) const;
-    type_horde_effect* getHordeEffect(type_building_id building) const;
-    int* getSiloIncome() const;
+    short get_growth_rate(short dwelling) const;
+    type_horde_effect* get_horde_effect(type_building_id building) const;
+    int* get_silo_income() const;
     // 0x5bfeb0 (dc 0x167c3c) and 0x5c0670 (dc 0x16842c).
-    void giveEventReward(const TTownEvent& thisEvent);
+    void give_event_reward(const TTownEvent& thisEvent);
     // 0x5bfdd0.
-    void increasePopulation(TCreatureType bonus_creature,
+    void increase_population(TCreatureType bonus_creature,
                              TCreatureType alternate_bonus, long bonus_amount);
     void initialize(const TownExtra* town_setup);
-    bool isLegalBuilding(type_building_id building) const;
-    void setLegalBuildings(__int64 disabled_buildings);
-    bool isDisabled(type_building_id building) const;
+    bool is_legal_building(type_building_id building) const;
+    void set_legal_buildings(__int64 disabled_buildings);
+    bool is_disabled(type_building_id building) const;
     // Dreamcast's LF_FIELDLIST puts these immediately before update_shipyard,
     // in this order. BuildBuilding calls both, and retail inlines both into
     // that owner.
-    void setSpellsAvailable();
-    void updateFullBuildingMask();
+    void set_spells_available();
+    void update_full_building_mask();
     // 0x5bf210. Keeps the dock-with-boat pseudo-building synchronized
     // with the object occupying the town's dock square.
-    void updateShipyard();
-    int hasGarrison();
+    void update_shipyard();
+    int HasGarrison();
     // 0x5bede0. DC signature; buy_building is the only claimed caller
     // and it pushes exactly these three.
-    type_building_id buildBuilding(int buildingId, bool SetBuiltFlag,
+    type_building_id BuildBuilding(int buildingId, bool SetBuiltFlag,
                                    bool apply_special_effect);
     int load(TAbstractFile* infile, int saveVersion);
     // 0x5bd2f0. game::Save's town-pool loop is its only consumer: it
@@ -646,40 +646,40 @@ public:
     // with `GiveSpells(NULL)` right after PlaceInMap; hire needs its
     // direct town-spell handoff, and advManager::TownEvent closes every
     // successful visit with it.
-    void giveSpells(hero* forceHero) const;
+    void GiveSpells(hero* forceHero) const;
     // DoAdvCommand's two town arms call it, one on
     // gpGame->GetTown(currTownId) and one on the town the current hero
     // obscures.
     // 0x5be210. Enters the shared town manager and restores the visiting
     // hero as the adventure-map context on return.
-    void view(int bAlreadyFaded);
+    void View(int bAlreadyFaded);
     // 0x5be450. Exchanges the garrison and visiting heroes.
-    void swapHeroes();
+    void SwapHeroes();
     // 0x5be600. Rolls and publishes the five Mage Guild spell rows.
-    void initializeSpells(const TownExtra* townSetup);
+    void initialize_spells(const TownExtra* townSetup);
     // DC public ?included_buildings@town@@2PAY0CM@_JA (44-slot __int64
     // rows). Retail .bss 0x6a8bb8, nine 0x160-stride rows to 0x6a9818
     // (the DC build carries eight); filled by initialize.cpp's
     // create_included_masks. Definition + DATA claim in src/town.cpp.
     static __int64 included_buildings[9][MAX_BUILDING_TYPE];
     // ?get_army@town@@QAAAAVarmyGroup@@XZ / ...QBAABVarmyGroup@@XZ;
-    const class armyGroup& getArmy() const;
+    const class armyGroup& get_army() const;
     // DC town.cpp:2375 proves the ordinary non-const reference twin. Its
     // Complete callers share the const twin's retained address 0x5c1460.
-    class armyGroup& getArmy();
+    class armyGroup& get_army();
     // 0x5be2d0. Removes this town from its owner's roster and marks
     // both this record and gpGame->towns[id] unowned.
-    void deallocate();
+    void Deallocate();
     // Original ?PlaceInMap@town@@QAAXW4THeroID@@J_N@Z proves
     // the bool flag; Complete retains its independently modeled int heroId.
-    void placeInMap(int heroId, long playerId, bool resetFlags);
-    static void initializeHordes();
-    static bool initializeBuildingCostsTables();
-    const char* getTypeName() const;
-    TTerrainType getNativeTerrain() const;
+    void PlaceInMap(int heroId, long playerId, bool resetFlags);
+    static void initialize_hordes();
+    static bool InitializeBuildingCostsTables();
+    const char* GetTypeName() const;
+    TTerrainType GetNativeTerrain() const;
     // The garrisoned hero steps out onto the town tile (0x5be390).
-    void removeGarrisonHero();
-    static int upgradedDwellingID(int id);
+    void remove_garrison_hero();
+    static int UpgradedDwellingID(int id);
 
 protected:
     // Retail .data

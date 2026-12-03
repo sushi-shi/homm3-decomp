@@ -290,7 +290,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                 27, row * 116 + 30, 58, 64,
                 rowWidgetId + OVERVIEW_TOWN_EXIT_ID,
-                "itpt.def", currTown->getPortraitFrame(false),
+                "itpt.def", currTown->GetPortraitFrame(false),
                 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
                 memError();
@@ -298,11 +298,11 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curIcon++;
 
             lookup = 0;
-            if (currTown->hasBuilding(HALL_TOWN_ID, false))
+            if (currTown->HasBuilding(HALL_TOWN_ID, false))
                 lookup = 1;
-            else if (currTown->hasBuilding(HALL_CITY_ID, false))
+            else if (currTown->HasBuilding(HALL_CITY_ID, false))
                 lookup = 2;
-            else if (currTown->hasBuilding(HALL_CAPITOL_ID, false))
+            else if (currTown->HasBuilding(HALL_CAPITOL_ID, false))
                 lookup = 3;
 
             iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
@@ -315,11 +315,11 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curIcon++;
 
             lookup = 3;
-            if (currTown->hasBuilding(CASTLE_FORT_ID, false))
+            if (currTown->HasBuilding(CASTLE_FORT_ID, false))
                 lookup = 0;
-            else if (currTown->hasBuilding(CASTLE_CITADEL_ID, false))
+            else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false))
                 lookup = 1;
-            else if (currTown->hasBuilding(CASTLE_CASTLE_ID, false))
+            else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
                 lookup = 2;
 
             iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
@@ -331,7 +331,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
-            sprintf(gText, "%d", currTown->getGoldIncome(true));
+            sprintf(gText, "%d", currTown->get_gold_income(true));
             textWidgetDynamic[row * 70 + curText] = new textWidget(
                 180, row * 116 + 77, 62, 20, gText, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 68,
@@ -355,9 +355,9 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             }
 
             for (item = 0; item < armyGroup::ARMY_GROUP_SLOT_COUNT; item++) {
-                if (currTown->getArmy()
+                if (currTown->get_army()
                             .m_armies[item] != eCreatureNone
-                        && currTown->getArmy()
+                        && currTown->get_army()
                                .numTroops[item] > 0) {
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         monsterX[item] + 336,
@@ -365,7 +365,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         32, 32,
                         rowWidgetId + item + OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID,
                         "cprsmall.def",
-                        currTown->getArmy()
+                        currTown->get_army()
                                 .m_armies[item] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
@@ -375,7 +375,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     curIcon++;
 
                     sprintf(gText, "%d",
-                            currTown->getArmy()
+                            currTown->get_army()
                                 .numTroops[item]);
                     textWidgetDynamic[row * 70 + curText] = new textWidget(
                         monsterX[item] + 347,
@@ -451,11 +451,11 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             curText++;
 
             for (item = 0; item < TOWN_DWELLING_COUNT; item++) {
-                if (!currTown->hasBuilding(DWELLING_0_ID + item, true))
+                if (!currTown->HasBuilding(DWELLING_0_ID + item, true))
                     continue;
 
                 lookup = item;
-                if (currTown->hasBuilding(
+                if (currTown->HasBuilding(
                         DWELLING_0_UPG_ID + item, true))
                     lookup = item + TOWN_DWELLING_COUNT;
 
@@ -473,7 +473,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 curIcon++;
 
                 sprintf(gText, "+%d",
-                        currTown->getGrowthRate(lookup));
+                        currTown->get_growth_rate(lookup));
                 textWidgetDynamic[row * 70 + curText] = new textWidget(
                     offsetToMon * 37 + 81, row * 116 + 123,
                     28, 11, gText, "tiny.fnt", font::PRIMARY,
@@ -508,9 +508,9 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             }
 
             if (currTown->townType == TOWN_DUNGEON
-                    && currTown->hasBuilding(EXTRA_1_ID, true)) {
+                    && currTown->HasBuilding(EXTRA_1_ID, true)) {
                 if (currTown->summoningType == eCreatureNone)
-                    currTown->setSummoningGenerator();
+                    currTown->SetSummoningGenerator();
                 if (currTown->summoningType != eCreatureNone) {
                     iconWidgetDynamic[row * 70 + curIcon] = new iconWidget(
                         offsetToMon * 37 + 78, row * 116 + 102,
@@ -1636,7 +1636,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 int armySlot = codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID;
                 hero* garrison = gpGame->getHero(currTown->garrisonHero);
                 gpGame->viewArmy(
-                    currTown->getArmy(),
+                    currTown->get_army(),
                     armySlot, NULL, currTown, 119, 20,
                     !garrison || garrison->heroArmy.GetNumArmies() > 1,
                     bRightMouse);
@@ -1722,7 +1722,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                                      &currTown->summoningPopulation);
                 } else {
                     recruitUnit* recruit = new recruitUnit(
-                        &currTown->getArmy(),
+                        &currTown->get_army(),
                         1, currTown->summoningType,
                         &currTown->summoningPopulation,
                         eCreatureNone, NULL, eCreatureNone, NULL,
@@ -2338,7 +2338,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID + 6:
                 sprintf(gText, g_heroScreen[1],
-                        GetArmyName(currTown->getArmy().m_armies[
+                        GetArmyName(currTown->get_army().m_armies[
                             codeY
                             - OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID],
                                     2));
@@ -2352,7 +2352,7 @@ void TOverviewWindow::DoRollover(int codeY)
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 5:
             case OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID + 6:
                 sprintf(gText, g_heroScreen[1],
-                        GetArmyName(currTown->getArmy().m_armies[
+                        GetArmyName(currTown->get_army().m_armies[
                             codeY - OVERVIEW_TOWN_GARRISON_ARMY_FIRST_ID],
                                     2));
                 break;

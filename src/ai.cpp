@@ -209,12 +209,12 @@ bool combatManager::failed_siege()
 // adopted. Byte-flat: swapped multiply or sum operands, an int value, an
 // implicit numerator or denominator conversion, `*= 1.1`, positive
 // isActive/artifact arms instead of continue, `m_armies[side] + i`;
-// `threshold > ratio` 98.33. Earlier measurements: hasBuilding nesting
-// getBuildingMask() (not in DC) or a named __int64 per arm matched the
+// `threshold > ratio` 98.33. Earlier measurements: HasBuilding nesting
+// get_building_mask() (not in DC) or a named __int64 per arm matched the
 // multiply (96.01; DC lines 326/327 are single statements), a bool
 // besiegedTownOnly, block-local surrenderCost/combatValue/fightValues,
 // raw isActive fields, a named attribute word, `== 0` spelling and a
-// braceless hasBuilding were byte-flat.
+// braceless HasBuilding were byte-flat.
 // 2026-11-28 ratio spellings (compile-m: one assembly over all 64 handle
 // offsets, so TU state does not reach either residual): the quotient tested
 // inline 97.99, `return ratio < threshold` 79.02, a double ratio 98.74, a
@@ -258,7 +258,7 @@ bool combatManager::AICheckRetreat()
     long numTowns = player->numTowns;
     for (long i = 0; i < numTowns; i++) {
         town* currentTown = gpGame->getTown(player->towns[i]);
-        if (currentTown->hasBuilding(TAVERN_ID, true)) {
+        if (currentTown->HasBuilding(TAVERN_ID, true)) {
             count++;
             if (combatTown == currentTown)
                 besiegedTownOnly = 1;
@@ -270,7 +270,7 @@ bool combatManager::AICheckRetreat()
         return false;
     if (combatTown && sideFV == 1
         && (combatTown->townType != TOWN_STRONGHOLD
-            || !combatTown->hasBuilding(SPECIAL_BUILDING_ID, true)))
+            || !combatTown->HasBuilding(SPECIAL_BUILDING_ID, true)))
         return false;
     if (failed_siege())
         return true;
@@ -1358,7 +1358,7 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
     if (fortificationLevel >= eFortificationCitadel) {
         int numArchers;
         int archerLevel;
-        combatTown->calcNumLevelArchers(&numArchers, &archerLevel);
+        combatTown->CalcNumLevelArchers(&numArchers, &archerLevel);
         if (wallLevel[14] > 0)
             shooterValue[1] += akCreatureTypeTraits[eCreatureArcher].AI_value
                                 * numArchers;

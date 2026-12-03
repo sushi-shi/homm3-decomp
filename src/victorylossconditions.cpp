@@ -160,7 +160,7 @@ unsigned char VictoryConditionStruct::CheckForTotalCreatures()
                         ->heroArmy.get_creature_total(CreatureType);
                 for (i = 0; i < g_currentPlayer->numTowns; ++i)
                     total += gpGame->getTown(g_currentPlayer->towns[i])
-                        ->getArmy().get_creature_total(CreatureType);
+                        ->get_army().get_creature_total(CreatureType);
                 if (total >= NumCreatures) {
                     playerWinner = static_cast<signed char>(g_netLocalGamePos);
                     GameWon = 1;
@@ -212,24 +212,24 @@ unsigned char VictoryConditionStruct::CheckForUpgradedTown()
 
     switch (HallLevel) {
     case VICTORY_HALL_TOWN:
-        hallOk = checkedTown->hasBuilding(HALL_TOWN_ID, true);
+        hallOk = checkedTown->HasBuilding(HALL_TOWN_ID, true);
         break;
     case VICTORY_HALL_CITY:
-        hallOk = checkedTown->hasBuilding(HALL_CITY_ID, true);
+        hallOk = checkedTown->HasBuilding(HALL_CITY_ID, true);
         break;
     case VICTORY_HALL_CAPITOL:
-        hallOk = checkedTown->hasBuilding(HALL_CAPITOL_ID, true);
+        hallOk = checkedTown->HasBuilding(HALL_CAPITOL_ID, true);
         break;
     }
     switch (CastleLevel) {
     case VICTORY_CASTLE_FORT:
-        castleOk = checkedTown->hasBuilding(CASTLE_FORT_ID, true);
+        castleOk = checkedTown->HasBuilding(CASTLE_FORT_ID, true);
         break;
     case VICTORY_CASTLE_CITADEL:
-        castleOk = checkedTown->hasBuilding(CASTLE_CITADEL_ID, true);
+        castleOk = checkedTown->HasBuilding(CASTLE_CITADEL_ID, true);
         break;
     case VICTORY_CASTLE_CASTLE:
-        castleOk = checkedTown->hasBuilding(CASTLE_CASTLE_ID, true);
+        castleOk = checkedTown->HasBuilding(CASTLE_CASTLE_ID, true);
         break;
     }
     if (hallOk && castleOk) {
@@ -260,10 +260,10 @@ unsigned char VictoryConditionStruct::CheckForGrailBuildingWin()
             for (int j = 0; j < gpGame->player[player].numTowns; ++j) {
                 town* thisTown = gpGame->getTown(
                     gpGame->player[player].towns[j]);
-                type_point thisTownLoc = thisTown->getLocation();
+                type_point thisTownLoc = thisTown->get_location();
                 bool hasGrail = false;
                 if (IsGrailTarget(thisTownLoc, grailTownLoc, anyTownLoc))
-                    hasGrail = thisTown->hasBuilding(HOLY_GRAIL_ID, true);
+                    hasGrail = thisTown->HasBuilding(HOLY_GRAIL_ID, true);
                 if (hasGrail) {
                     playerWinner = thisTown->playerOwner;
                     GameWon = 1;
@@ -302,7 +302,7 @@ unsigned char VictoryConditionStruct::IsGrailTarget(town* thisTown)
 {
     type_point any_town_loc(-1, -1, -1);
     type_point grail_town_loc(TownX, TownY, TownZ);
-    type_point this_town_loc = thisTown->getLocation();
+    type_point this_town_loc = thisTown->get_location();
     return IsGrailTarget(this_town_loc, grail_town_loc, any_town_loc);
 }
 
@@ -664,7 +664,7 @@ bool LossConditionStruct::CheckForDefeatedTownLoss(
         return false;
 
     type_point target(TownX, TownY, TownZ);
-    if (target == lost_town->getLocation()) {
+    if (target == lost_town->get_location()) {
         recordLoss(static_cast<signed char>(old_owner));
         return GameLost;
     }

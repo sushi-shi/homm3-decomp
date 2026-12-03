@@ -41,7 +41,7 @@ was introduced:
 | `game::perDay` | 100%, 80/80 CFG blocks | Admitted; 98.98%, 15/15 calls |
 | `hero::getLuckDescription` | 100%, 110/110 CFG blocks | Admitted; 90.15%, 64/64 calls |
 | `NewfullMap::loadMapObjects` | 100%, 61/61 CFG blocks | Bounded proposal; MAPCELL view incomplete |
-| `town::canBuild` | 100%, 15/15 CFG blocks | Admitted; 27.18% with current shared source |
+| `town::can_build` | 100%, 15/15 CFG blocks | Admitted; 27.18% with current shared source |
 | `recruitUnit::recruitUnit(hero*,...)` | 100%, 6/6 CFG blocks | **Exact, 192/192 bytes** |
 | `recruitUnit::recruitUnit(armyGroup*,...)` | 100%, 6/6 CFG blocks | **Exact, 196/196 bytes** |
 | `type_skill_quest::doProposalDialog` | 100%, 12/12 CFG blocks | **Exact, 84/84 bytes** |
@@ -576,15 +576,15 @@ with 6/6 CFG blocks and both calls aligned. The admitted Mac span matches all
 vtable binding covers both constructors; the hero-constructor Mac control
 remains exact.
 
-`showCreatureRewards` has a bounded TOWN Mac pair at
+`show_creature_rewards` has a bounded TOWN Mac pair at
 0:0x1b5970..0x1b5b90. Its first candidate matches 125/544 bytes (22.98%)
 with 540 candidate bytes. Both sides have 19 direct calls; one lookup uses
 different, byte-identical vector accessor instantiations at distinct Mac
 addresses. Windows remains 99.06%, with the known hidden-return-slot setup
 order residual. These are scored counterparts, not exact Mac matches.
 
-`town::initializeSpells` initially rose from Windows 82.46% to 99.96212%
-after restoring the canonical `hasBuilding` and `setSpellsAvailable` calls
+`town::initialize_spells` initially rose from Windows 82.46% to 99.96212%
+after restoring the canonical `HasBuilding` and `set_spells_available` calls
 and a natural bitset proxy assignment. The admitted Mac body is at
 0:0x1b3abc..0x1b3d54. Restoring the second Dreamcast-supported guild-loop
 proxy raised Mac from 18.52% to 21.54%. Assigning the guild level to its
@@ -599,7 +599,7 @@ remaining loop and temporary-lifetime differences. The nested `_Tidy` sits
 one byte above VC6's observed inlining budget (72 against 71). A counted-loop
 Mac probe regressed the comparison and was reverted.
 
-`town::buildBuilding` now passes the town owner directly to the canonical
+`town::BuildBuilding` now passes the town owner directly to the canonical
 `game::isHumanAlly` helper, as Dreamcast line 1352 and the Mac retail body
 show. The previous caller pre-mapped the owner to a team even though the
 helper performs that mapping, changing the semantics and compiled control
@@ -618,9 +618,9 @@ test recovered Windows 99.58% with 72/72 CFG blocks and 18/18 calls. The
 retained Mac pair currently scores 39.98% with 14/14 calls. The Mac-positive
 combined probe remains a documented port/compiler lead, not the shared source.
 
-`town::canBuild` is now Windows 100% in a focused build after restoring the
-four Dreamcast-named helpers `townAlreadyBuiltOn`, `isLegalBuilding`,
-`canBuildDock` and `getBuildingMask`, plus the typed `buildingMask` local.
+`town::can_build` is now Windows 100% in a focused build after restoring the
+four Dreamcast-named helpers `townAlreadyBuiltOn`, `is_legal_building`,
+`CanBuildDock` and `get_building_mask`, plus the typed `buildingMask` local.
 Mac retail independently retains the legal-building and dock helper calls.
 Its body is bounded and admitted at 0:0x1b67f8..0x1b6994. The TOWN Mac
 declaration view now compiles it with all three retained calls and three data
@@ -664,7 +664,7 @@ declaration view were restored.
 
 The adjacent `hero::getLuckDescription` rose from Windows 83.81% to 100%
 after restoring the Dreamcast-named `TTextResource::operator[]` and
-`town::hasBuilding` calls and spelling the Mac-confirmed format newline as
+`town::HasBuilding` calls and spelling the Mac-confirmed format newline as
 an explicit LF byte. Its focused VC6 result has 110/110 exact CFG blocks,
 51/51 named calls and no instruction differences; Dreamcast audit findings
 are zero. The Mac body is independently bounded and admitted at
@@ -721,7 +721,7 @@ skill-byte and by-value maximum operations, but the current Mac declaration
 view cannot compile its artifact types; it remains reference-only.
 
 `aiPlayer::purchaseBuilding` now uses the Dreamcast-named
-`game::townAlreadyBuiltOn` and `town::hasBuilding` helpers at all three
+`game::townAlreadyBuiltOn` and `town::HasBuilding` helpers at all three
 reviewed sites. A focused Windows build raised it from 84.31% to 84.78%,
 with exact CFG blocks rising from 8 to 30 out of 102; Dreamcast audit
 findings fell to zero. The independently located Mac body at

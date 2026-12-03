@@ -172,7 +172,7 @@ void game::GetLossConditionText(char* rText)
             town* targetTown = getTown(getTownId(
                 loss.TownX, loss.TownY, loss.TownZ));
             const char* targetType;
-            if (targetTown->isCastle())
+            if (targetTown->IsCastle())
                 targetType = g_generalText->GetText(GENERAL_TEXT_CASTLE_LOWERCASE);
             else
                 targetType = g_generalText->GetText(GENERAL_TEXT_ATTACK_TARGET_TOWN);
@@ -213,7 +213,7 @@ void game::GetVictoryConditionText(char* rText)
             town* targetTown = getTown(getTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
             const char* targetType;
-            if (targetTown->isCastle())
+            if (targetTown->IsCastle())
                 targetType = (*g_generalText)[GENERAL_TEXT_CASTLE_LOWERCASE];
             else
                 targetType = (*g_generalText)[GENERAL_TEXT_ATTACK_TARGET_TOWN];

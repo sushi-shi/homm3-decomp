@@ -21,7 +21,7 @@ The sweep compiled every unit at `-O1`..`-O4` with the same source
 Six units reproduce more retail bodies at a lower level. With those
 overrides the profile scores 705 exact pairs. Two pairs that were exact at
 `-O3` are not under their unit's best level: THeroScreenWindow::exitDialog
-(hero, 50% at `-O1`) and town::buildBuilding (99.72% at `-O4`). The
+(hero, 50% at `-O1`) and town::BuildBuilding (99.72% at `-O4`). The
 checkpoint that adopted the profile banked 58 lower rows of unchanged source
 as profile exceptions. History agrees with two of
 them: hero was first calibrated at `-O1` on its leaf functions and patrol

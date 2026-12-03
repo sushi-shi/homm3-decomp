@@ -398,7 +398,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             town* garrison = gpGame->getTown(player->towns[townIndex]);
             if (garrison->townType == faction) {
-                garrison->getArmy().Add(creature, m_count, -1);
+                garrison->get_army().Add(creature, m_count, -1);
                 return;
             }
         }
@@ -416,7 +416,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
     }
     for (i = 0; i < player->numTowns; ++i) {
         town* garrison = gpGame->getTown(player->towns[i]);
-        if (garrison->getArmy().Add(m_creature, m_count, -1) != 0)
+        if (garrison->get_army().Add(m_creature, m_count, -1) != 0)
             return;
     }
 }
@@ -512,7 +512,7 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
         && m_building == 0) {
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             town* each = gpGame->getTown(player->towns[townIndex]);
-            each->buildBuilding(m_building, false, false);
+            each->BuildBuilding(m_building, false, false);
         }
         return;
     }
@@ -526,8 +526,8 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
     if (target == NULL)
         target = gpGame->getTown(player->towns[0]);
     if (m_building >= g_buildingBonusFirstUpgrade)
-        target->buildBuilding(m_building - g_buildingBonusUpgradeStride, false, false);
-    target->buildBuilding(m_building, false, false);
+        target->BuildBuilding(m_building - g_buildingBonusUpgradeStride, false, false);
+    target->BuildBuilding(m_building, false, false);
 }
 
 VA(0x004847a0, 0x3C)

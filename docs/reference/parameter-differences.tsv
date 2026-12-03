@@ -267,11 +267,11 @@ t_limit	include/includes.h:49	0x20d2c	types	const int &min, const int &value, co
 textEntryWidget::textEntryWidget	src/textntry.cpp:71	0x1629e8	types	int textEntryWidgetX, int textEntryWidgetY, int textEntryWidgetWidth, int textEntryWidgetHeight, int textStringSize, char *textString, char *textFontName, int color, unsigned int justification, char *backgroundIconName, int textBackgroundFrame, int textEntryWidgetId, int textEntryWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textEntryWidgetId, int textEntryWidgetStyle, int readType, int insetX, int insetY
 textWidget::textWidget	src/textwdgt.cpp:35	0x164c80	count	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, const char *textString, const char *textFontName, font::TColor color, int textWidgetId, unsigned int justify, int back_color, int textWidgetStyle, unsigned char focusable	int textWidgetX, int textWidgetY, int w, int h, const char * text, const char * fontName, font::TColor color, int textWidgetId, unsigned int justify, int backColor, int textWidgetStyle
 textWidget::zBufferDraw	src/textwdgt.cpp:172	0x164f7c	count		unsigned short * zBuffer, int id
-town::canEverBuild	src/town.cpp:1710	0x16865c	types	short building_id	int buildingId
-town::getLocation	include/town.h:537	0x1fdac	count	<no type> __$ReturnUdt	
-town::initializeSpells	src/town.cpp:785	0x166950	count		const TownExtra * townSetup
+town::can_ever_build	src/town.cpp:1710	0x16865c	types	short building_id	int buildingId
+town::get_location	include/town.h:537	0x1fdac	count	<no type> __$ReturnUdt	
+town::initialize_spells	src/town.cpp:785	0x166950	count		const TownExtra * townSetup
 town::load	src/town.cpp:169	0x165628	count	void *infile	TAbstractFile * infile, int saveVersion
-town::placeInMap	src/town.cpp:1864	0x168b54	types	THeroID hero_id, long player_id, unsigned char reset_flags	int heroId, long playerId, bool resetFlags
+town::PlaceInMap	src/town.cpp:1864	0x168b54	types	THeroID hero_id, long player_id, unsigned char reset_flags	int heroId, long playerId, bool resetFlags
 type_AI_creature_purchaser::doPurchase	src/ai_player.cpp:2529	0x32288	count	armyGroup *new_army, short new_morale, armyGroup *new_adjacent_army, long *new_funds, unsigned char allow_trade	armyGroup * newArmy, short newMorale, armyGroup * newAdjacentArmy, long *const newFunds, bool allowTrade, unsigned char newHasAngelicAlliance
 type_AI_creature_purchaser::getPurchaseValue	src/ai_player.cpp:2562	0x322f8	count	const armyGroup *new_army, short new_morale, const armyGroup *new_adjacent_army, const long *new_funds	const armyGroup * newArmy, short newMorale, const armyGroup * newAdjacentArmy, const long *const newFunds, unsigned char newHasAngelicAlliance
 type_AI_creature_swapper::doSwap	src/ai_player.cpp:2106	0x31808	count	hero *current_hero, armyGroup *source_army, hero *second_hero	hero * currentHero, armyGroup * sourceArmy, hero * secondHero, unsigned char newHasAngelicAlliance

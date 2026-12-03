@@ -777,7 +777,7 @@ early return. The early path provides the discriminating ABI evidence.
 
 ## An explicit zero contribution can preserve a separate return path
 
-`town::getLegionBonus` (0x5bf810) reached 100% from 81.7262% by calculating
+`town::get_legion_bonus` (0x5bf810) reached 100% from 81.7262% by calculating
 fortification growth as `growth`, `growth / 2`, or an explicit zero before
 adding base growth and halving the result. VC6 keeps the contribution in
 EAX and base growth in EDI, and duplicates the common tail into each arm.

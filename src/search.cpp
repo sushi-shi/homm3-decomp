@@ -243,10 +243,10 @@ void searchArray::board_boat(const hero* current_hero, pathCell& cell)
 // into the barrier; the normal search only routes through built gates.
 // A town with a visiting hero cannot receive. DC records const pathCell&.
 // DC lines 352-354 copy the destination town's x/y/z into the new cell's
-// point field by field rather than through town::getLocation.
+// point field by field rather than through town::get_location.
 VA(0x0056a850, 0x27E)
 DC_ADDRESS(0x12b988, 0x240)
-MAC_ADDRESS(0x16202c, 0x35c)  // exhaustive search.obj order-map MAC_ABSTRACTION_FROM(tokens1:599c6f83f8ff,39.8402): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x16202c, 0x35c)  // exhaustive search.obj order-map MAC_ABSTRACTION_FROM(tokens1:599c6f83f8ff,39.8402): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void searchArray::enter_town(const hero* current_hero, long start_town,
                              const pathCell& path_cell, long limit,
                              type_search_type search_type)
@@ -258,7 +258,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         return;
     long barrierValue = 0;
     int gates = 0;
-    int* cost = ourTown->getBuildCostArray(EXTRA_1_ID);
+    int* cost = ourTown->get_build_cost_array(EXTRA_1_ID);
     playerData* player = current_hero->getPlayer();
     if (search_type == const_AI_search) {
         gates = 2;
@@ -270,8 +270,8 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
             }
         }
     }
-    if (!ourTown->hasBuilding(EXTRA_1_ID, true)) {
-        if (!ourTown->canBuild(EXTRA_1_ID))
+    if (!ourTown->HasBuilding(EXTRA_1_ID, true)) {
+        if (!ourTown->can_build(EXTRA_1_ID))
             return;
         if (!gates)
             return;
@@ -289,8 +289,8 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         if (otherTown->occupyingHero >= 0)
             continue;
         newCell = path_cell;
-        if (!otherTown->hasBuilding(EXTRA_1_ID, true)) {
-            if (!otherTown->canBuild(EXTRA_1_ID))
+        if (!otherTown->HasBuilding(EXTRA_1_ID, true)) {
+            if (!otherTown->can_build(EXTRA_1_ID))
                 continue;
             if (!gates)
                 continue;
@@ -501,7 +501,7 @@ void searchArray::check_town_portal(const hero* current_hero,
         for (i = 0; i < player->numTowns; i++) {
             town* currentTown = gpGame->getTown(player->towns[i]);
             if (currentTown->occupyingHero < 0)
-                destinations.push_back(currentTown->getLocation());
+                destinations.push_back(currentTown->get_location());
         }
     } else {
         town* closestTown = NULL;
@@ -522,7 +522,7 @@ void searchArray::check_town_portal(const hero* current_hero,
             return;
         if (closestTown->occupyingHero >= 0)
             return;
-        destinations.push_back(closestTown->getLocation());
+        destinations.push_back(closestTown->get_location());
     }
     pathCell newCell;
     int cost = current_hero->getSpellLevel(eSpellTownPortal) == eMasteryExpert

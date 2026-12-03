@@ -281,7 +281,7 @@ Its opening sweep reads the flag for four constant tests: `0 vs 0`, then
 three times `1 vs 0`. Measured: forcing reads 16, 17 and 18 to 0 reproduces
 retail. Forcing any one of them alone does not.
 
-The tests come from the inlined `town::hasBuilding(id, checkIncluded)`
+The tests come from the inlined `town::HasBuilding(id, checkIncluded)`
 calls with a literal `true`/`1` argument. Its body begins with
 `if (checkIncluded)`, so each call gives the opening sweep a compare with a
 known outcome.
@@ -289,7 +289,7 @@ known outcome.
 Two explanations fit retail. Either all 13 predecessors skipped the global
 optimizer, which is implausible for ordinary AI code. Or retail's source did
 not present those three tests as compare-and-branch tuples with a known
-outcome at that point. Examples would be a `hasBuilding` whose flag test
+outcome at that point. Examples would be a `HasBuilding` whose flag test
 compiles differently, or a call whose argument is not a literal. That
 second explanation is a hypothesis, and it is a source lead rather than a
 reason to rearrange compile order.

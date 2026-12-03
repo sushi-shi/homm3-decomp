@@ -719,7 +719,7 @@ class townManager : public baseManager {
 public:
 
     // Original: townManager::SetTown; TownMgr.h:686
-    // Inlined in town::view (Complete's +0x38 field).
+    // Inlined in town::View (Complete's +0x38 field).
     DC_ADDRESS(0x168e24, 0x6)
     void setTown(town* townToView) { currTown = townToView; }
 

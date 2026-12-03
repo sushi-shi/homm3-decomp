@@ -314,15 +314,15 @@ void type_AI_combat_data::check_wall_archery_penalty(const town* enemy_town)
     wall_speed_limit = 0;
     if (enemy_town == NULL)
         return;
-    if (enemy_town->hasBuilding(CASTLE_FORT_ID, false)) {
+    if (enemy_town->HasBuilding(CASTLE_FORT_ID, false)) {
         wall_archery_penalty = 1;
         wall_speed_limit = 4;
     }
-    if (enemy_town->hasBuilding(CASTLE_CITADEL_ID, false)) {
+    if (enemy_town->HasBuilding(CASTLE_CITADEL_ID, false)) {
         wall_archery_penalty = 1;
         wall_speed_limit = 5;
     }
-    if (enemy_town->hasBuilding(CASTLE_CASTLE_ID, false)) {
+    if (enemy_town->HasBuilding(CASTLE_CASTLE_ID, false)) {
         wall_archery_penalty = 1;
         wall_speed_limit = 6;
     }

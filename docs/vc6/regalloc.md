@@ -438,9 +438,9 @@ Its 800 bytes including padding hash to
 `6455c63fd9654a29164f437b046f79695dbbfe16fac31218d43edc97f897499d`;
 the paired traces are in `storage-class-trace/{debug,late-counter-debug}/`.
 
-#### Which AND operand a hasBuilding chain overwrites (2026-11-28)
+#### Which AND operand a HasBuilding chain overwrites (2026-11-28)
 
-An else-if chain of `town::hasBuilding(id, false)` tests keeps the 64-bit
+An else-if chain of `town::HasBuilding(id, false)` tests keeps the 64-bit
 built mask in two registers and ANDs each test's `bitNumber[id]` with it.
 VC6 emits one of three forms per test:
 
@@ -492,14 +492,14 @@ are not comparable). A separate earlier `if` on bit 15 or 16 does not do it
 function compiled earlier in the unit. Retail's hall form therefore looks
 like its hall tests being present twice in the function's IL before the
 fort chain, which no evidenced source supplies yet. Without effect: int `0` for the flag argument, unbraced arms
-(Dreamcast's form), the hasBuilding body variants listed beside the helper
+(Dreamcast's form), the HasBuilding body variants listed beside the helper
 in `include/town.h`, and the first-function phase flag (83.38% for
 SetupCastle).
 
 #### Destructive operands can constrain wide getter results (2026-10-05)
 
 The mage-guild handler (`0x005ce370`, 96.8650%) distinguishes operand
-selection from register preference. Its nested `getBuildingMask` result
+selection from register preference. Its nested `get_building_mask` result
 splits into two kind-4 locals. The local binding walk at `0x323c8` already
 receives them in EDI/EDX; the nearby EAX/EDX expression pair belongs to the
 preceding division, not the getter's return ABI.
@@ -520,10 +520,10 @@ preserving the column without a spill.
 
 This rules out scratch-register rotation as the immediate cause. The named
 inline-result creation at `0x19d6e` proves the wide local belongs to
-`getBuildingMask`. Lowering at `0x56033` preserves source-operand order;
+`get_building_mask`. Lowering at `0x56033` preserves source-operand order;
 the table operand already precedes the getter result at its caller
 `0x28610` and at the earlier function walker. Reversing the commutative
-operands in `hasBuilding` leaves this handler and both retained helper-owner
+operands in `HasBuilding` leaves this handler and both retained helper-owner
 units byte-identical: two states, one object identity, with unchanged-source
 and opposite-corner reproduction controls. Operand spelling alone does not
 change the destructive result selection.

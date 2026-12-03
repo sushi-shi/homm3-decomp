@@ -963,7 +963,7 @@ void townObject::draw(int incFrame, bool drawHotspots)
     if (visible) {
         town* currTown = gpTownManager->currTown;
         if (currTown->townType == TOWN_DUNGEON && objId == EXTRA_0_ID) {
-            if (currTown->hasBuilding(MAGE_GUILD5_ID, false)) {
+            if (currTown->HasBuilding(MAGE_GUILD5_ID, false)) {
                 objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
                               objIcon->GetWidth(), objIcon->GetHeight(),
                               gpWindowManager->screenBitmap, x, y, false, true);
@@ -993,7 +993,7 @@ void townObject::draw(int incFrame, bool drawHotspots)
         } else {
             if (currTown->townType == TOWN_CASTLE
                 && (objId == DOCK_ID || objId == DOCK_WITH_BOAT_ID)) {
-                if (currTown->hasBuilding(CASTLE_CITADEL_ID, true))
+                if (currTown->HasBuilding(CASTLE_CITADEL_ID, true))
                     currFrame = 1;
                 else
                     currFrame = 0;
@@ -1083,21 +1083,21 @@ void townManager::setupExtraStuff()
 {
     if (g_buildAllBuildings) {
         for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-            if (!(currTown->hasBuilding(i, true))
+            if (!(currTown->HasBuilding(i, true))
                 && (gTownEligibleBuildMask[currTown->townType] & bitNumber[i]))
-                currTown->buildBuilding(i, false, true);
+                currTown->BuildBuilding(i, false, true);
         }
     } else {
         switch (currTown->townType) {
         case TOWN_CASTLE:
         case TOWN_FORTRESS:
-            currTown->createBuilding(EXTRA_2_ID);
+            currTown->create_building(EXTRA_2_ID);
             break;
         case TOWN_STRONGHOLD:
-            currTown->createBuilding(EXTRA_3_ID);
+            currTown->create_building(EXTRA_3_ID);
             break;
         case TOWN_CONFLUX:
-            currTown->createBuilding(EXTRA_1_ID);
+            currTown->create_building(EXTRA_1_ID);
             break;
         }
     }
@@ -1396,7 +1396,7 @@ void TTownScreenWindow::updateTownLocator(int i)
     BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.extra = gpGame->getTown(townId)->getPortraitFrame(true);
+    msg.extra = gpGame->getTown(townId)->GetPortraitFrame(true);
     BroadcastMessage(msg);
 
     if (i + topTown != g_currentTownIndex)
@@ -1462,14 +1462,14 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
 
     int i;
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
-        if (currTown->hasBuilding(DWELLING_0_ID + i, true)) {
+        if (currTown->HasBuilding(DWELLING_0_ID + i, true)) {
             int slot = i;
-            if (currTown->hasBuilding(DWELLING_0_UPG_ID + i, true))
+            if (currTown->HasBuilding(DWELLING_0_UPG_ID + i, true))
                 slot = i + TOWN_DWELLING_COUNT;
 
             creature = gDwellingType[currTown->townType][slot];
             long growth = akCreatureTypeTraits[creature].growthRate;
-            offsetToMon = currTown->getGrowthRate(slot) - growth;
+            offsetToMon = currTown->get_growth_rate(slot) - growth;
             const char* name = GetArmyName(creature, 1);
 
             helpText = format_string((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
@@ -1479,12 +1479,12 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                 rightText += format_string((*g_generalText)[GENERAL_TEXT_BASIC_GROWTH_FORMAT],
                                             growth);
 
-                if (currTown->getCastleGrowthBonus(creature) > 0) {
+                if (currTown->get_castle_growth_bonus(creature) > 0) {
                     const char* buildingName;
-                    if (currTown->hasBuilding(CASTLE_CASTLE_ID, false))
+                    if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
                         buildingName = GetBuildingName(currTown->townType,
                                                        CASTLE_CASTLE_ID);
-                    else if (currTown->hasBuilding(CASTLE_CITADEL_ID, false))
+                    else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false))
                         buildingName = GetBuildingName(currTown->townType,
                                                        CASTLE_CITADEL_ID);
                     else
@@ -1493,8 +1493,8 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                     rightText += format_string(
                         DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
                         buildingName,
-                        currTown->getCastleGrowthBonus(creature));
-                    offsetToMon -= currTown->getCastleGrowthBonus(creature);
+                        currTown->get_castle_growth_bonus(creature));
+                    offsetToMon -= currTown->get_castle_growth_bonus(creature);
                 }
 
                 if (currTown->playerOwner >= 0) {
@@ -1505,12 +1505,12 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                             akArtifactTraits[0x85].m_name, legionBonus);
                         offsetToMon -= legionBonus;
                     }
-                    long generatorBonus = currTown->getLegionBonus(slot);
+                    long generatorBonus = currTown->get_legion_bonus(slot);
                     if (generatorBonus > 0) {
                         // Tier n's growth artifact, eArtifactLegsOfLegion
                         // (0x76) .. eArtifactHeadOfLegion (0x7a) in DC
                         // enum order. The dispatch domain is the dwelling
-                        // INDEX (tier - 1, town::getLegionBonus's dwelling%7+1
+                        // INDEX (tier - 1, town::get_legion_bonus's dwelling%7+1
                         // read backwards).
                         int artifact = -1;
                         switch (i) {
@@ -1537,22 +1537,22 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                     }
                 }
 
-                if (currTown->getHordeBonus(slot) > 0) {
-                    int hordeBuilding = currTown->getHorde(slot);
+                if (currTown->get_horde_bonus(slot) > 0) {
+                    int hordeBuilding = currTown->get_horde(slot);
                     rightText += format_string(
                         DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
                         GetBuildingName(currTown->townType, hordeBuilding),
-                        currTown->getHordeBonus(slot));
-                    offsetToMon -= currTown->getHordeBonus(slot);
+                        currTown->get_horde_bonus(slot));
+                    offsetToMon -= currTown->get_horde_bonus(slot);
                 }
 
-                if (currTown->getGeneratorBonus(slot) > 0) {
+                if (currTown->get_generator_bonus(slot) > 0) {
                     rightText += format_string((*g_generalText)[GENERAL_TEXT_EXTERNAL_DWELLINGS_FORMAT],
-                                                currTown->getGeneratorBonus(slot));
-                    offsetToMon -= currTown->getGeneratorBonus(slot);
+                                                currTown->get_generator_bonus(slot));
+                    offsetToMon -= currTown->get_generator_bonus(slot);
                 }
 
-                if (offsetToMon > 0 && currTown->hasBuilding(HOLY_GRAIL_ID, true))
+                if (offsetToMon > 0 && currTown->HasBuilding(HOLY_GRAIL_ID, true))
                     rightText += format_string(
                         DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
                         GetBuildingName(currTown->townType, HOLY_GRAIL_ID),
@@ -1564,7 +1564,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                                                     rightText.c_str(), 1);
             growth_bonus_icon[count]->set_visible(1);
             sprintf(gText, DATA_COMPGEN(0x006817c0, plusDecimalFormat, "+%d"),
-                    currTown->getGrowthRate(slot));
+                    currTown->get_growth_rate(slot));
             growth_bonus_text[count]->setText(gText);
             growth_bonus_text[count]->set_help_text(helpText.c_str(),
                                                     rightText.c_str(), 1);
@@ -1575,9 +1575,9 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
     }
 
     if (currTown->townType == TOWN_DUNGEON
-        && currTown->hasBuilding(EXTRA_1_ID, false)) {
+        && currTown->HasBuilding(EXTRA_1_ID, false)) {
         if (currTown->summoningType == eCreatureNone)
-            currTown->setSummoningGenerator();
+            currTown->SetSummoningGenerator();
         if (currTown->summoningType != eCreatureNone) {
             const char* name = GetArmyName(currTown->summoningType, 1);
 
@@ -1669,10 +1669,10 @@ int townManager::open(int newPriority)
     gpInputManager->Flush();
 
     if (currTown->garrisonHero != -1)
-        currTown->applySpecialBuildingEffect(
+        currTown->ApplySpecialBuildingEffect(
             gpGame->getHero(currTown->garrisonHero));
     if (currTown->occupyingHero != -1)
-        currTown->applySpecialBuildingEffect(
+        currTown->ApplySpecialBuildingEffect(
             gpGame->getHero(currTown->occupyingHero));
 
     if (gbRemoteOn) {
@@ -1723,11 +1723,11 @@ void townManager::updateTownInfo()
     msg.id = MESSAGE_WIDGET;
 
     int frame = 0;
-    if (currTown->hasBuilding(HALL_TOWN_ID, false))
+    if (currTown->HasBuilding(HALL_TOWN_ID, false))
         frame = 1;
-    else if (currTown->hasBuilding(HALL_CITY_ID, false))
+    else if (currTown->HasBuilding(HALL_CITY_ID, false))
         frame = 2;
-    else if (currTown->isCapitol())
+    else if (currTown->IsCapitol())
         frame = 3;
     msg.extra = frame;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -1735,18 +1735,18 @@ void townManager::updateTownInfo()
     townWindow->BroadcastMessage(msg);
 
     frame = 3;
-    if (currTown->hasBuilding(CASTLE_FORT_ID, false))
+    if (currTown->HasBuilding(CASTLE_FORT_ID, false))
         frame = 0;
-    else if (currTown->hasBuilding(CASTLE_CITADEL_ID, false))
+    else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false))
         frame = 1;
-    else if (currTown->hasBuilding(CASTLE_CASTLE_ID, false))
+    else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false))
         frame = 2;
     msg.extra = frame;
     msg.codeY = 0x9f;
     townWindow->BroadcastMessage(msg);
 
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-            currTown->getGoldIncome(true));
+            currTown->get_gold_income(true));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 0xa0;
     msg.m_extraText = gText;
@@ -1857,7 +1857,7 @@ void townManager::setupTown(bool fade)
     msg.id = MESSAGE_WIDGET;
 
     g_turnDuration.pause();
-    currTown->updateShipyard();
+    currTown->update_shipyard();
 
     sprintf(gText, gpGame->getTownName(currTown->id));
     msg.codeX = widget::WIDGET_SET_TEXT;
@@ -1872,7 +1872,7 @@ void townManager::setupTown(bool fade)
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     msg.codeY = 150;
-    msg.extra = currTown->getPortraitFrame(false);
+    msg.extra = currTown->GetPortraitFrame(false);
     townWindow->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_STATUS;
@@ -1906,7 +1906,7 @@ void townManager::setupTown(bool fade)
                 if (!objects[numObjects])
                     memError();
                 if (objects[numObjects]->objBorder) {
-                    if (!(currTown->hasBuilding(objToLoad, false))) {
+                    if (!(currTown->HasBuilding(objToLoad, false))) {
                         objects[numObjects]->objBorder->status
                             &= ~widget::WIDGET_ACTIVE;
                         objects[numObjects]->visible = 0;
@@ -1926,7 +1926,7 @@ void townManager::setupTown(bool fade)
             objToLoad = g_townBuildOrder[currTown->townType][i];
             if (objToLoad != -1) {
                 if (objects[numObjects]->objBorder) {
-                    if (!(currTown->hasBuilding(objToLoad, false))) {
+                    if (!(currTown->HasBuilding(objToLoad, false))) {
                         objects[numObjects]->objBorder->status
                             &= ~widget::WIDGET_ACTIVE;
                         objects[numObjects]->visible = 0;
@@ -1961,7 +1961,7 @@ void townManager::setupTown(bool fade)
     currIndex = -2;
 
     for (int slot = 0; slot < TOWN_DWELLING_COUNT; slot++) {
-        if (currTown->hasBuilding(DWELLING_0_UPG_ID + slot, true))
+        if (currTown->HasBuilding(DWELLING_0_UPG_ID + slot, true))
             currentDwellingIDOff[slot] = slot + TOWN_DWELLING_COUNT;
         else
             currentDwellingIDOff[slot] = slot;
@@ -1984,7 +1984,7 @@ void townManager::setupTown(bool fade)
 // its empty arm draws no group at all.
 VA(0x005c6e10, 0x29B)
 DC_ADDRESS(0x16c0e4, 0x1f4)
-MAC_ADDRESS(0x1befc0, 0x308)  // MAC_ABSTRACTION_FROM(tokens1:dfa462667662,13.7887): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x1befc0, 0x308)  // MAC_ABSTRACTION_FROM(tokens1:dfa462667662,13.7887): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void townManager::newStrips()
 {
     if (currTown->garrisonHero != -1) {
@@ -2001,7 +2001,7 @@ void townManager::newStrips()
         garrisonStrip = new strip(
             0xf1, 0x183, 0, 0xa1,
             currTown->playerOwner, currTown->playerOwner, NULL,
-            &currTown->getArmy(),
+            &currTown->get_army(),
             0x64, 0, townWindow);
         if (!garrisonStrip)
             memError();
@@ -2016,8 +2016,8 @@ void townManager::newStrips()
             0x7c, 0, townWindow);
         if (!heroStrip)
             memError();
-        if (currTown->hasBuilding(MAGE_GUILD_ID, true))
-            currTown->giveSpells(NULL);
+        if (currTown->HasBuilding(MAGE_GUILD_ID, true))
+            currTown->GiveSpells(NULL);
     } else {
         heroStrip = new strip(
             0xf1, 0x1e3, 1, 0xa2, -1,
@@ -2437,26 +2437,26 @@ void townManager::setCommandAndText(message& msg)
                    ->get_help_text());
         break;
     case TTownScreenWindow::HALL_ICON_ID:
-        if (currTown->hasBuilding(HALL_VILLAGE_ID, false)) {
+        if (currTown->HasBuilding(HALL_VILLAGE_ID, false)) {
     case HALL_VILLAGE_ID:
             strcpy(townText, g_townCommand[20]);
-        } else if (currTown->hasBuilding(HALL_TOWN_ID, false)) {
+        } else if (currTown->HasBuilding(HALL_TOWN_ID, false)) {
     case HALL_TOWN_ID:
             strcpy(townText, g_townCommand[22]);
-        } else if (currTown->hasBuilding(HALL_CITY_ID, false)) {
+        } else if (currTown->HasBuilding(HALL_CITY_ID, false)) {
             strcpy(townText, g_townCommand[23]);
         } else {
             strcpy(townText, g_townCommand[24]);
         }
         break;
     case TTownScreenWindow::CASTLE_ICON_ID:
-        if (currTown->hasBuilding(CASTLE_FORT_ID, false)) {
+        if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
     case CASTLE_FORT_ID:
             strcpy(townText, g_townCommand[28]);
-        } else if (currTown->hasBuilding(CASTLE_CITADEL_ID, false)) {
+        } else if (currTown->HasBuilding(CASTLE_CITADEL_ID, false)) {
     case CASTLE_CITADEL_ID:
             strcpy(townText, g_townCommand[29]);
-        } else if (currTown->hasBuilding(CASTLE_CASTLE_ID, false)) {
+        } else if (currTown->HasBuilding(CASTLE_CASTLE_ID, false)) {
             strcpy(townText, g_townCommand[18]);
         } else {
             strcpy(townText, "");
@@ -3346,7 +3346,7 @@ void TMageGuildWindow::setRolloverText(int codeY)
         int level = cell / 6;
         int slot = cell % 6;
         if (thisTown->townType == TOWN_CONFLUX
-            && (thisTown->hasBuilding(HOLY_GRAIL_ID, true))) {
+            && (thisTown->HasBuilding(HOLY_GRAIL_ID, true))) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
                     GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID));
         } else if (slot >= thisTown->maxTownSpellAvailable[level]) {
@@ -3392,8 +3392,8 @@ void TMageGuildWindow::setRolloverText(int codeY)
 
 // Both natives put the widget operation before hover; DC 4691 and 4706
 // return immediately for an invalid spell column and unchanged hover (Mac
-// 0x1c937c/0x1c93a4 preserves those early exits). Keep getBuildingMask
-// inside hasBuilding and the pre-Grail division/remainder order observed at
+// 0x1c937c/0x1c93a4 preserves those early exits). Keep get_building_mask
+// inside HasBuilding and the pre-Grail division/remainder order observed at
 // Mac 0x1c91c4..0x1c91f4. DC 4686 encloses the spell locals in the
 // valid-slot branch; retain that scope.
 // Failed probe (measured before the body matched): repeating the manager
@@ -3425,7 +3425,7 @@ int TMageGuildWindow::windowHandler(message& msg)
                 level = slot / 6;
                 int column = slot % 6;
                 if (thisTown->townType == TOWN_CONFLUX
-                    && thisTown->hasBuilding(HOLY_GRAIL_ID, true)) {
+                    && thisTown->HasBuilding(HOLY_GRAIL_ID, true)) {
                     normalDialog(
                         format_string(
                             g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
@@ -4575,10 +4575,10 @@ MAC_ADDRESS(0x1cf7c4, 0x12c)
 void townManager::doPortalOfSummoning()
 {
     if (currTown->summoningType == eCreatureNone)
-        currTown->setSummoningGenerator();
+        currTown->SetSummoningGenerator();
 
     if (currTown->summoningType != eCreatureNone) {
-        g_recruitUnit = new recruitUnit(&currTown->getArmy(), 1,
+        g_recruitUnit = new recruitUnit(&currTown->get_army(), 1,
                                         currTown->summoningType,
                                         &currTown->summoningPopulation,
                                         eCreatureNone, NULL, eCreatureNone, NULL,
@@ -4711,11 +4711,11 @@ void townManager::doSkeletonTransformer()
         hero* visitor = gpGame->getHero(currTown->occupyingHero);
         transformGroup = &visitor->heroArmy;
     } else
-        transformGroup = &currTown->getArmy();
+        transformGroup = &currTown->get_army();
 
     if (srcStrip) {
         if (srcStrip == garrisonStrip) {
-            transformGroup = &currTown->getArmy();
+            transformGroup = &currTown->get_army();
         }
     }
 
@@ -4754,9 +4754,9 @@ void townManager::handleHallClick()
         townHero = gpGame->getHero(currTown->garrisonHero);
 
     if (townHero && townHero->hasArtifact(eArtifactHolyGrail)
-        && !(currTown->hasBuilding(HOLY_GRAIL_ID, false))
+        && !(currTown->HasBuilding(HOLY_GRAIL_ID, false))
         && g_currentPlayer->isLocalHuman()) {
-        if (currTown->isLegalBuilding(HOLY_GRAIL_ID)) {
+        if (currTown->is_legal_building(HOLY_GRAIL_ID)) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -4794,7 +4794,7 @@ int exitTownManager(message& msg)
 }
 
 // Original: townManager::SwapHeroes, townmgr.cpp:6778.
-// Mac 0x1d20a8 calls town::swapHeroes (0x1b3910).
+// Mac 0x1d20a8 calls town::SwapHeroes (0x1b3910).
 DC_ADDRESS(0x176b88, 0x66)
 MAC_ADDRESS(0x1d207c, 0x74)
 void townManager::swapHeroes()
@@ -4802,7 +4802,7 @@ void townManager::swapHeroes()
     if (!g_currentPlayer->isLocalHuman())
         return;
 
-    currTown->swapHeroes();
+    currTown->SwapHeroes();
     delete heroStrip;
     heroStrip = NULL;
     delete garrisonStrip;
@@ -4839,7 +4839,7 @@ void townManager::drawTown(int update, int incFrame, bool drawHotspots)
 // Retail 0x5d3bd0 retains doSkeletonTransformer (depth-1 site, budget 8377;
 // the helper's callee cost must exceed C1's 175 save limit, see its comment).
 // Locals keep their DC CodeView names (cTemp, thisPlayer, msgReceived,
-// infowin). Residual: the hall- and castle-icon hasBuilding chains swap
+// infowin). Residual: the hall- and castle-icon HasBuilding chains swap
 // retail's two 64-bit AND register forms (unchanged by those names, by a
 // function-top `building`; a ternary chain drops to 99.06%), and the
 // resource-border help row resolves as g_spellEffectTraits+0xa4 in retail.
@@ -4847,7 +4847,7 @@ void townManager::drawTown(int update, int incFrame, bool drawHotspots)
 // destination: copied while a later test still needs it (hall tests one and
 // two here), loaded or overwritten otherwise. Ours makes the bit the
 // destination in the hall chain and copies the mask in the castle chain's
-// first test. hasBuilding with an unbraced arm, an implicit bool return, an
+// first test. HasBuilding with an unbraced arm, an implicit bool return, an
 // if/else pair of `return true` tests (its own body 99.41%) or one
 // conditional return leaves both chains unchanged.
 // E:\gamedcs\townmgr.cpp:5854
@@ -5000,7 +5000,7 @@ int townManager::main(message& msg)
                     goto building_popup;
                 else {
                     handleMageGuildClick();
-                    currTown->giveSpells(NULL);
+                    currTown->GiveSpells(NULL);
                     redrawTownScreen();
                 }
                 break;
@@ -5316,11 +5316,11 @@ building_popup:
             case TTownScreenWindow::HALL_ICON_ID:
                 if (rclick) {
                     int building;
-                    if (currTown->hasBuilding(HALL_VILLAGE_ID, false))
+                    if (currTown->HasBuilding(HALL_VILLAGE_ID, false))
                         building = HALL_VILLAGE_ID;
-                    else if (currTown->hasBuilding(HALL_TOWN_ID, false))
+                    else if (currTown->HasBuilding(HALL_TOWN_ID, false))
                         building = HALL_TOWN_ID;
-                    else if (currTown->hasBuilding(HALL_CITY_ID, false))
+                    else if (currTown->HasBuilding(HALL_CITY_ID, false))
                         building = HALL_CITY_ID;
                     else
                         building = HALL_CAPITOL_ID;
@@ -5332,13 +5332,13 @@ building_popup:
                 break;
             case TTownScreenWindow::CASTLE_ICON_ID:
                 if (rclick) {
-                    if (currTown->hasBuilding(CASTLE_FORT_ID, false)) {
+                    if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
                         strcpy(cTemp, getBuildingInfo(currTown,
                                                      CASTLE_FORT_ID, 1, 1));
                         normalDialog(cTemp, 4, -1, -1,
                                      currTown->townType + 0x16,
                                      CASTLE_FORT_ID, -1, 0, -1, 0, -1, 0);
-                    } else if (currTown->hasBuilding(CASTLE_CITADEL_ID,
+                    } else if (currTown->HasBuilding(CASTLE_CITADEL_ID,
                                                        false)) {
                         strcpy(cTemp,
                                getBuildingInfo(currTown,
@@ -5347,7 +5347,7 @@ building_popup:
                                      currTown->townType + 0x16,
                                      CASTLE_CITADEL_ID, -1, 0, -1, 0,
                                      -1, 0);
-                    } else if (currTown->hasBuilding(CASTLE_CASTLE_ID,
+                    } else if (currTown->HasBuilding(CASTLE_CASTLE_ID,
                                                        false)) {
                         strcpy(cTemp,
                                getBuildingInfo(currTown,
@@ -5726,7 +5726,7 @@ void townManager::moveHeroToGarrison()
 // TOWN_COMMAND_MOVE_HERO_FROM_GARRISON arm reaches: the garrison hero comes
 // OUT onto the town square. It refuses twice - the acting player is already
 // at the eight-hero cap, or the garrison would be left with no troops at
-// all - and only then calls town::removeGarrisonHero and rebuilds the two
+// all - and only then calls town::remove_garrison_hero and rebuilds the two
 // strips.
 VA(0x005d5220, 0x1E7)
 DC_ADDRESS(0x176cf8, 0x1b8)
@@ -5746,13 +5746,13 @@ void townManager::moveHeroFromGarrison()
         return;
     }
 
-    if (currTown->getArmy().GetNumArmies() == 0) {
+    if (currTown->get_army().GetNumArmies() == 0) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_NEEDS_ARMY),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
 
-    currTown->removeGarrisonHero();
+    currTown->remove_garrison_hero();
     delete heroStrip;
     heroStrip = NULL;
     delete garrisonStrip;
@@ -5915,7 +5915,7 @@ TBuyBuildWindow::~TBuyBuildWindow()
 // missing) becomes the rollover text.
 // DC calls a text lookup for both lines; Complete keeps getText. Its
 // is_legal_building check is older game logic: Complete retains a call to
-// canEverBuild, which also checks dock,
+// can_ever_build, which also checks dock,
 // capitol and hierarchy conditions.
 
 // The line start is reset after the heading, as in Mac.
@@ -5932,7 +5932,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
         mask &= ~bitNumber[BLACKSMITH_ID];
 
     // DC line 7281 retains this header helper.
-    mask &= ~currentTown->getBuildingMask();
+    mask &= ~currentTown->get_building_mask();
 
     for (int i = 0; i < MAX_BUILDING_TYPE; ++i) {
         if ((bitNumber[i] & mask) != 0 && i != HORDE_ID && i != HORDE_2_ID)
@@ -5973,13 +5973,13 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
         }
     }
     if (building == DOCK_ID) {
-        if (!gpTownManager->currTown->canBuildDock()) {
+        if (!gpTownManager->currTown->CanBuildDock()) {
             m_rolloverText->setText(g_hallInfo[1]);
             return;
         }
     }
 
-    if (!gpTownManager->currTown->canEverBuild(building)) {
+    if (!gpTownManager->currTown->can_ever_build(building)) {
         m_rolloverText->setText(g_hallInfo[2]);
         return;
     }
@@ -6097,7 +6097,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int bQuickView)
     int amounts[NUM_RESOURCES];
     int i;
 
-    int numResources = currTown->getBuildCost(
+    int numResources = currTown->get_build_cost(
         (type_building_id)buildingId, resources, amounts);
 
     TBuyBuildWindow* window = new TBuyBuildWindow(0xca, 0x28, buildingId);
@@ -6296,15 +6296,15 @@ DC_ADDRESS(0x179b28, 0x34a)
 MAC_ADDRESS(0x1d3ddc, 0x5e8)  // linkorder(dc row after CycleOutline) + arity(ret 4) + BuildBuilding/CycleOutline edges
 void townManager::buildObj(int buildingId)
 {
-    if (currTown->hasBuilding(buildingId, true))
+    if (currTown->HasBuilding(buildingId, true))
         return;
 
     drawTown(1, 1, false);
 
-    type_building_id newBuilding = currTown->buildBuilding(buildingId, true, true);
+    type_building_id newBuilding = currTown->BuildBuilding(buildingId, true, true);
 
     for (int j = 0; j < numObjects; j++) {
-        if (currTown->hasBuilding(objects[j]->objId, false)) {
+        if (currTown->HasBuilding(objects[j]->objId, false)) {
             objects[j]->visible = 1;
             objects[j]->objBorder->status |= widget::WIDGET_ACTIVE;
         } else {
@@ -6359,7 +6359,7 @@ void townManager::buildObj(int buildingId)
         // object by ten frames once that extra is standing.
         if (currTown->townType == TOWN_DUNGEON
             && newBuilding == MAGE_GUILD5_ID
-            && (currTown->hasBuilding(EXTRA_0_ID, false)))
+            && (currTown->HasBuilding(EXTRA_0_ID, false)))
             objects[19]->currFrame += 10;
 
         gpWindowManager->SaveFizzleSourceX(objects[builtIndex]->x,
@@ -6390,7 +6390,7 @@ void townManager::buildObj(int buildingId)
                                           | widget::WIDGET_DIMMED);
 
     for (int q = 0; q < TOWN_DWELLING_COUNT; q++) {
-        if (currTown->hasBuilding(DWELLING_0_ID + TOWN_DWELLING_COUNT + q, true))
+        if (currTown->HasBuilding(DWELLING_0_ID + TOWN_DWELLING_COUNT + q, true))
             currentDwellingIDOff[q] = q + TOWN_DWELLING_COUNT;
         else
             currentDwellingIDOff[q] = q;
@@ -6413,7 +6413,7 @@ void townManager::buildObj(int buildingId)
 // its own spell.
 VA(0x005d6ef0, 0x1BD)
 DC_ADDRESS(0x179e74, 0x1a8)
-MAC_ADDRESS(0x1d43c4, 0x2bc)  // MAC_ABSTRACTION_FROM(tokens1:4683f38cbe85,16.7143): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x1d43c4, 0x2bc)  // MAC_ABSTRACTION_FROM(tokens1:4683f38cbe85,16.7143): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void townManager::setupMage(heroWindow* mageWin)
 {
     message msg;
@@ -6428,11 +6428,11 @@ void townManager::setupMage(heroWindow* mageWin)
         for (int slot = 0; slot < 6; slot++) {
             int state = gSpellLimits[level];
             if (currTown->townType == TOWN_TOWER
-                && (currTown->hasBuilding(EXTRA_1_ID, true)))
+                && (currTown->HasBuilding(EXTRA_1_ID, true)))
                 state++;
             int storage;
             storage = level;
-            if (!currTown->isLegalBuilding(type_building_id(storage)))
+            if (!currTown->is_legal_building(type_building_id(storage)))
                 state = 0;
             if (slot < currTown->maxTownSpellAvailable[level])
                 state = 0;
@@ -6462,7 +6462,7 @@ void townManager::setupMage(heroWindow* mageWin)
                 msg.codeY = 40 + level * 6 + slot;
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 if (currTown->townType == TOWN_CONFLUX
-                    && (currTown->hasBuilding(HOLY_GRAIL_ID, true)))
+                    && (currTown->HasBuilding(HOLY_GRAIL_ID, true)))
                     msg.extra = 70;
                 else
                     msg.extra = currTown->townSpells[level][slot];
@@ -6917,7 +6917,7 @@ void townManager::doTownTavern()
     heroStrip->DrawIcons(0, eCreatureNone);
     gpWindowManager->FizzleForwardX(0xf1, 0x1e3, 0x1ee, 0x40, -1);
     WaitEndSample(sample, -1);
-    currTown->applySpecialBuildingEffect(
+    currTown->ApplySpecialBuildingEffect(
         gpGame->getHero(currTown->occupyingHero));
 }
 
@@ -6947,7 +6947,7 @@ void townManager::doTownGate()
         int townId = player->towns[i];
         town* otherTown = gpGame->getTown(townId);
         if (otherTown != currTown && otherTown->townType == TOWN_INFERNO
-            && (otherTown->hasBuilding(EXTRA_1_ID, true))
+            && (otherTown->HasBuilding(EXTRA_1_ID, true))
             && otherTown->occupyingHero < 0)
             gateWindow->AddTown(townId);
     }
@@ -6964,7 +6964,7 @@ void townManager::doTownGate()
 
         changeTown(true);
 
-        currTown->applySpecialBuildingEffect(
+        currTown->ApplySpecialBuildingEffect(
             gpGame->getHero(currTown->occupyingHero));
     } else {
         redrawTownScreen();
@@ -6978,8 +6978,8 @@ void townManager::moveHero(town* fromTown, town* toTown)
 {
     int heroId = fromTown->occupyingHero;
     hero* movingHero = gpGame->getHero(heroId);
-    gpAdvManager->TeleportTo(movingHero, toTown->getLocation(), NULL, false, false, false);
-    toTown->giveSpells(NULL);
+    gpAdvManager->TeleportTo(movingHero, toTown->get_location(), NULL, false, false, false);
+    toTown->GiveSpells(NULL);
 }
 
 // The compiland's largest body: the fort page, eight dwelling rows of
@@ -7019,11 +7019,11 @@ void townManager::moveHero(town* fromTown, town* toTown)
 // retained calls then name ??ATTextResource where the target labels the
 // folded body GetText (99.94 by name only). Left for the owner's decision.
 // Two edits each remove enough units to close this root (measured 100%):
-// town::hasBuilding as one conditional return (cb 62 -> 54), and dropping
+// town::HasBuilding as one conditional return (cb 62 -> 54), and dropping
 // the del_Spr_from_Cache call (4 root units plus the empty body's 12).
 // The first is refuted elsewhere: that helper form lowers hero::getLuck,
-// hero::getMoraleDescription, aiEnterTown, town::buildBuilding and
-// town::giveEventReward, which all need cb 62. The second is applied:
+// hero::getMoraleDescription, aiEnterTown, town::BuildBuilding and
+// town::give_event_reward, which all need cb 62. The second is applied:
 // removing all 31 such calls in the image changes no other function's bytes.
 // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): Dreamcast's
 // del_Spr_from_Cache() call is omitted (99.97% with it); it reads as a
@@ -7041,12 +7041,12 @@ TCastleWindow::TCastleWindow()
     Widgets.reserve(156);
 
     if (gpTownManager->currTown->townType == TOWN_DUNGEON
-        && (gpTownManager->currTown->hasBuilding(EXTRA_1_ID, false))
+        && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
         && gpTownManager->currTown->summoningType == -1)
-        gpTownManager->currTown->setSummoningGenerator();
+        gpTownManager->currTown->SetSummoningGenerator();
 
     if (gpTownManager->currTown->townType == TOWN_DUNGEON
-        && (gpTownManager->currTown->hasBuilding(EXTRA_1_ID, false))
+        && (gpTownManager->currTown->HasBuilding(EXTRA_1_ID, false))
         && gpTownManager->currTown->summoningType != -1) {
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0, "TPCastl8.pcx", 0x800));
         use8 = 1;
@@ -7055,9 +7055,9 @@ TCastleWindow::TCastleWindow()
         use8 = 0;
     }
 
-    if (gpTownManager->currTown->hasBuilding(CASTLE_FORT_ID, false))
+    if (gpTownManager->currTown->HasBuilding(CASTLE_FORT_ID, false))
         castleType = CASTLE_FORT_ID;
-    else if (gpTownManager->currTown->hasBuilding(CASTLE_CITADEL_ID, false))
+    else if (gpTownManager->currTown->HasBuilding(CASTLE_CITADEL_ID, false))
         castleType = CASTLE_CITADEL_ID;
     else
         castleType = CASTLE_CASTLE_ID;
@@ -7571,7 +7571,7 @@ void TCastleWindow::setRolloverText(message& msg)
         strcpy(gText, g_castleInfo[(msg.codeY - 0x39) / 8]);
     } else if (msg.codeY >= 0x11 && msg.codeY <= 0x17) {
         int dwelling = gpTownManager->currentDwellingIDOff[msg.codeY - 0x11];
-        if (gpTownManager->currTown->hasBuilding(DWELLING_0_ID + dwelling, true)) {
+        if (gpTownManager->currTown->HasBuilding(DWELLING_0_ID + dwelling, true)) {
             sprintf(gText, "%s %s", (*g_generalText)[GENERAL_TEXT_RECRUIT_TITLE],
                     GetArmyName(
                         gDwellingType[gpTownManager->currTown->townType]
@@ -7631,7 +7631,7 @@ MAC_ADDRESS(0x1e0f00, 0x148)  // anchor-callee(recruitUnit ctor 0x551560) + arit
 void TCastleWindow::recruit(int i)
 {
     int dwelling = gpTownManager->currentDwellingIDOff[i];
-    if (gpTownManager->currTown->hasBuilding(DWELLING_0_ID + dwelling, true)) {
+    if (gpTownManager->currTown->HasBuilding(DWELLING_0_ID + dwelling, true)) {
         g_recruitUnit = new recruitUnit(gpTownManager->currTown, dwelling, 1);
         if (!g_recruitUnit)
             memError();
@@ -7741,7 +7741,7 @@ int TCastleWindow::windowHandler(message& msg)
             case ROW_STAT_LABEL_5_ID + ROW_SUMMONING_OFFSET:
             case ROW_STAT_LABEL_6_ID + ROW_SUMMONING_OFFSET:
                 g_recruitUnit = new recruitUnit(
-                    &gpTownManager->currTown->getArmy(), 1,
+                    &gpTownManager->currTown->get_army(), 1,
                     gpTownManager->currTown->summoningType,
                     &gpTownManager->currTown->summoningPopulation,
                     eCreatureNone, NULL, eCreatureNone, NULL, eCreatureNone, NULL);
@@ -7854,7 +7854,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
 
     int i;
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
-        if (currTown->hasBuilding(DWELLING_0_ID + TOWN_DWELLING_COUNT + i, true))
+        if (currTown->HasBuilding(DWELLING_0_ID + TOWN_DWELLING_COUNT + i, true))
             currentDwellingIDOff[i] = i + TOWN_DWELLING_COUNT;
         else
             currentDwellingIDOff[i] = i;
@@ -7872,7 +7872,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
         msg.codeY = i + 9;
         msg.m_extraText = gText;
         wellWin->BroadcastMessage(msg);
-        if (currTown->hasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
+        if (currTown->HasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
             sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                     currTown->population[currentDwellingIDOff[i]]);
             msg.codeY = i + 0x21;
@@ -7930,8 +7930,8 @@ void townManager::setupWell(TCastleWindow* wellWin)
         textMessage.m_extraText = gText;
         wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
                                   i + 0x79, textMessage.extra);
-        if (currTown->hasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
-            int growth = currTown->getGrowthRate(currentDwellingIDOff[i]);
+        if (currTown->HasBuilding(DWELLING_0_ID + currentDwellingIDOff[i], true)) {
+            int growth = currTown->get_growth_rate(currentDwellingIDOff[i]);
             sprintf(gText, "%d", growth);
             textMessage.m_extraText = gText;
             wellWin->BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
@@ -8221,15 +8221,15 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
         for (i = 0; i < gpGame->player[playerIndex].numTowns; i++) {
             town* t = gpGame->getTown(gpGame->player[playerIndex].towns[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
-                if (t->getArmy().m_armies[index2] != -1
-                    && t->getArmy().numTroops[index2] > 0
-                    && akCreatureTypeTraits[t->getArmy().m_armies[index2]]
+                if (t->get_army().m_armies[index2] != -1
+                    && t->get_army().numTroops[index2] > 0
+                    && akCreatureTypeTraits[t->get_army().m_armies[index2]]
                                .AI_value
                            > iBestMonsterValue) {
-                    iBestMonster = t->getArmy().m_armies[index2];
+                    iBestMonster = t->get_army().m_armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
-                        t->getArmy().m_armies[index2]].AI_value;
-                    g_creatureArmies[column] = t->getArmy();
+                        t->get_army().m_armies[index2]].AI_value;
+                    g_creatureArmies[column] = t->get_army();
                     g_creatureWidgetMap1[column] = index2;
                 }
             }
@@ -8327,8 +8327,8 @@ void getCategoryStats(int whichCat, long* value, signed char* index)
                 }
                 for (int t = 0; t < gpGame->player[i].numTowns; t++) {
                     town* thisTown = gpGame->getTown(gpGame->player[i].towns[t]);
-                    if (thisTown->hasGarrison())
-                        strength += AI_approximate_strength(NULL, thisTown->getArmy());
+                    if (thisTown->HasGarrison())
+                        strength += AI_approximate_strength(NULL, thisTown->get_army());
                 }
                 value[i] = strength;
                 break;

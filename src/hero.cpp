@@ -3020,7 +3020,7 @@ std::string hero::getMoraleDescription() const
         for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.towns[i]);
             // Dreamcast hero.cpp:2989 names town::HasBuilding here.
-            if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
+            if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == TOWN_CASTLE) {
                 // An explicit LF preserves Mac retail's 0a byte; CodeWarrior
                 // interprets an ordinary \n escape as Mac CR here.
@@ -3150,7 +3150,7 @@ std::string hero::getLuckDescription() const
         for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.towns[i]);
             // Dreamcast hero.cpp:3149 names town::HasBuilding here.
-            if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
+            if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == TOWN_RAMPART) {
                 // An explicit LF, as in the shared Mac Grail format.
                 result += format_string(
@@ -5154,7 +5154,7 @@ bool hero::addToBackpack(const type_artifact& artifact, long slot)
 // yield a 752-byte candidate (retail 752) with all 17 named calls aligned.
 // Moving player acquisition before the scan falls to 85.0445%. A header
 // isHuman body removes its retained game body and expands
-// town::buyBuilding's retained call.
+// town::buy_building's retained call.
 // Prompt copy and destructor order agree on Mac; retain their lifetime.
 // Original public ?GiveArtifact@hero@@QAAXABUtype_artifact@@H_N@Z proves
 // the artifact reference independently of the older return/flag contracts.
@@ -5349,7 +5349,7 @@ int hero::getLuck(const hero* otherHero, bool on_cursed_ground,
         playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.towns[i]);
-            if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
+            if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true) &&
                 ownedTown->townType == TOWN_RAMPART) {
                 luck += 2;
                 break;
@@ -5396,7 +5396,7 @@ int hero::getMorale(const hero* otherHero, bool on_cursed_ground,
         playerData& player = *getPlayer();
         for (int i = 0; i < player.numTowns; i++) {
             town* ownedTown = gpGame->getTown(player.towns[i]);
-            if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
+            if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true) &&
                 ownedTown->townType == TOWN_CASTLE) {
                 morale += 2;
                 break;
@@ -5449,9 +5449,9 @@ float hero::getNecromancyFactor(unsigned char apply_limit) const
             for (int i = 0; i < player.numTowns; i++) {
                 town* ownedTown = gpGame->getTown(player.towns[i]);
                 if (ownedTown->townType == TOWN_NECROPOLIS) {
-                    if (ownedTown->hasBuilding(EXTRA_0_ID, true))
+                    if (ownedTown->HasBuilding(EXTRA_0_ID, true))
                         factor += 0.1f;
-                    if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true))
+                    if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true))
                         factor += 0.2f;
                 }
             }
@@ -5744,7 +5744,7 @@ int hero::getMobility(bool sea_movement) const
 
         for (unsigned int t = 0; t < gpGame->townPool.size(); t++) {
             if (gpGame->townPool[t].townType == TOWN_CASTLE &&
-                gpGame->townPool[t].hasBuilding(SPECIAL_BUILDING_ID, false))
+                gpGame->townPool[t].HasBuilding(SPECIAL_BUILDING_ID, false))
                 mobility += move_constants.m_lighthouseBonus;
         }
 

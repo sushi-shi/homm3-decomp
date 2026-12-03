@@ -67,7 +67,7 @@ mac_section = 1
 mac_offset = 0x42c20
 mac_size = 36
 sha256 = "460b1201ba3e70f8a733516438e928f5de0459c64ff4d7348859000f1b1f604d"
-evidence = "Mac convertObject at code0+0xe0d88 indexes TOC 1+0xbd4 -> 1+0x42c20 in the isCapitol branch. All nine loader-relocated strings are faction AVC...z0.def Capitol graphics, matching DATA g_townCapitolObjectDefs[9]. External address binding only."
+evidence = "Mac convertObject at code0+0xe0d88 indexes TOC 1+0xbd4 -> 1+0x42c20 in the IsCapitol branch. All nine loader-relocated strings are faction AVC...z0.def Capitol graphics, matching DATA g_townCapitolObjectDefs[9]. External address binding only."
 
 [[data]]
 retail_va = 0x00677a30
@@ -77,7 +77,7 @@ mac_section = 1
 mac_offset = 0x42b84
 mac_size = 36
 sha256 = "8396baa8dd329a9a19370f35952379968f629954565b5e40ec08bc3bd3583167"
-evidence = "Mac convertObject at code0+0xe0e2c indexes TOC 1+0xbd0 -> 1+0x42b84 in the isCastle branch. All nine loader-relocated strings are faction AVC...x0.def Fort graphics, matching DATA g_townFortObjectDefs[9]. External address binding only."
+evidence = "Mac convertObject at code0+0xe0e2c indexes TOC 1+0xbd0 -> 1+0x42b84 in the IsCastle branch. All nine loader-relocated strings are faction AVC...x0.def Fort graphics, matching DATA g_townFortObjectDefs[9]. External address binding only."
 
 [[data]]
 retail_va = 0x00677a0c

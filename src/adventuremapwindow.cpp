@@ -919,7 +919,7 @@ town_rollover: {
                 const char* townName = mapTown->m_name.c_str();
                 sprintf(gText, DATA_COMPGEN(
                     0x0065f3d4, adventureTownRolloverFormat, "%s, %s"),
-                    townName, mapTown->getTypeName());
+                    townName, mapTown->GetTypeName());
                 rolloverText = gText;
                 break;
             }
@@ -1157,7 +1157,7 @@ void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
     if (which < player->numTowns && !gbAllBlack) {
         WidgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
-            TOWN_0_ID + which, gpGame->getTown(townId)->getPortraitFrame(true));
+            TOWN_0_ID + which, gpGame->getTown(townId)->GetPortraitFrame(true));
     } else {
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             TOWN_0_ID + which, 0);

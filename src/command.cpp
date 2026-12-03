@@ -2126,7 +2126,7 @@ void combatManager::CheckGetAIMove()
 // E:\gamedcs\command.cpp:3131
 VA(0x004782d0, 0x5B5)
 DC_ADDRESS(0x06f198, 0x45c)
-MAC_ADDRESS(0x08674c, 0x5ac)  // exhaustive command order-map + body MAC_ABSTRACTION_FROM(tokens1:839c88458f96,27.4105): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
+MAC_ADDRESS(0x08674c, 0x5ac)  // exhaustive command order-map + body MAC_ABSTRACTION_FROM(tokens1:839c88458f96,27.4105): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void combatManager::GetControl()
 {
     lastCellIndex = -1;
@@ -2184,7 +2184,7 @@ void combatManager::GetControl()
             if (!Heroes[currControl]
                     || (currControl == 1 && combatTown
                         && (combatTown->townType != TOWN_STRONGHOLD
-                            || !combatTown->hasBuilding(
+                            || !combatTown->HasBuilding(
                                 SPECIAL_BUILDING_ID, true))))
                 mainWindow->WidgetSetStatus(
                     0x7d2, 0x1000);
@@ -2776,7 +2776,7 @@ void combatManager::ViewCastleBallista(int bIsQuickInfo)
     std::string msg;
     int numArchers;
     int skill;
-    combatTown->calcNumLevelArchers(&numArchers, &skill);
+    combatTown->CalcNumLevelArchers(&numArchers, &skill);
     msg = get_tower_string(eWallSectionMainBuilding,
                            numArchers, skill);
     if (fortificationLevel >= eFortificationCastle) {

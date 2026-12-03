@@ -234,7 +234,7 @@ includes `rmg`.
   | kind of difference | class pairs | example |
   | --- | ---: | --- |
   | same instructions, different order (scheduling only) | 7 | `GetCommand`, `doAttack`, `transmitSaveGame`, `giveArtifact` |
-  | different order and different registers, same length | 10 | `aiEnterTown`, `onKeyPress`, `onKillFocus`, `initializeSpells`, `oldmain` |
+  | different order and different registers, same length | 10 | `aiEnterTown`, `onKeyPress`, `onKillFocus`, `initialize_spells`, `oldmain` |
   | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `doCombat`, `update@recruitUnit`, `create_artifact_widgets` |
 
   None of the differences was stack-displacement-only, inlining or call
@@ -252,7 +252,7 @@ includes `rmg`.
     | `GetCommand` | +14 |
     | `CEnterNameEdit::onKeyPress` | ±15 |
     | `monstersSellOut` | +26 / -13 |
-    | `town::initializeSpells` | +26 / -29 |
+    | `town::initialize_spells` | +26 / -29 |
     | `TRmgQuestCreatureDef::generate` | -11 |
 
   * In 1 function, `initialize_game_data`, retail is a **non-zero** class (§5).

@@ -3390,7 +3390,7 @@ static unsigned char loadGameData()
         return 0;
     if (!InitializeSSkillTraitsTable())
         return 0;
-    if (!town::initializeBuildingCostsTables())
+    if (!town::InitializeBuildingCostsTables())
         return 0;
     if (!initializeVCDescriptions())
         return 0;
