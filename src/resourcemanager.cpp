@@ -121,7 +121,16 @@ struct TResourceLODSlot {
     const char* m_archiveName;
     LODFile m_file;
 
-    TResourceLODSlot(const char* name);
+    // Defined in the class: retail emits it (0x5591e0) between the slot
+    // table's initializer (0x559150) and that initializer's cleanup stub
+    // (0x559200), where VC6 puts an in-class body behind its first caller;
+    // the implicit destructor (0x559220) follows the stub. Both editors keep
+    // the same order.
+    VA(0x005591e0, 0x1A)
+    TResourceLODSlot(const char* name)
+        : m_archiveName(name)
+    {
+    }
 };
 SIZE(TResourceLODSlot, 0x190);
 
@@ -141,7 +150,8 @@ int ResourceManager::t_lod_file_adapter::read(void* data, int size)
 // Definition order from retail's initializer table: the LOD slots (0x559150),
 // the resource path (0x559230), the sound descriptors (0x5592b0), the archive
 // contexts (0x559320) and the cache (0x559400) follow the two adapter reads,
-// with TResourceLODSlot's constructor (0x5591e0) behind the slot table. Both
+// with TResourceLODSlot's in-class constructor (0x5591e0) emitted behind the
+// slot table's initializer. Both
 // editors keep the same order (h3maped 0x4dacc0, 0x4dadb0, 0x4dae40, 0x4daec0,
 // 0x4dafe0).
 DATA(0x0069d870)
@@ -155,12 +165,6 @@ TResourceLODSlot g_resourceLodSlots[8] = {
     DATA_COMPGEN(0x00682e98, resourceAbPBitmapArchiveName, "h3abp_bm.lod"),
     DATA_COMPGEN(0x00682e88, resourceAbPSpriteArchiveName, "h3abp_sp.lod")
 };
-
-VA(0x005591e0, 0x1A)
-TResourceLODSlot::TResourceLODSlot(const char* name)
-    : m_archiveName(name)
-{
-}
 
 // The archive-array cleanup takes this implicit destructor's address.
 VA_COMPGEN(0x00559220, 0x8, IMPLICIT_DTOR, TResourceLODSlot)

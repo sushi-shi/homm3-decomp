@@ -784,7 +784,6 @@ public:
         m_pNetMsg = NULL;
         m_waitForDPID = 0;
     }
-    virtual int handleMessage(message& msg);  // slot 3
 
     // DC Wait (0x1476dc, source line 437) takes only the dpid and reads
     // general text 534 after randomizing the creature. Complete's two
@@ -808,6 +807,23 @@ public:
         setup(text, medFont,
               akCreatureTypeTraits[creature].m_sprite_name, 0);
         doModal(false);
+    }
+
+    // Defined in the class, as Dreamcast's line table has it (ctor 429, Wait
+    // 437, handle_message 454, the class's end 465): retail emits it
+    // (0x5891b0) behind handleNetMsg, the first function to need the vtable,
+    // and ahead of the deleting destructor (0x589200); an out-of-line
+    // definition behind handleNetMsg would follow the destructors.
+    VA(0x005891b0, 0x45)
+    DC_ADDRESS(0x1477b0, 0x78)
+    MAC_ADDRESS(0x186528, 0x88)
+    virtual int handleMessage(message& msg)  // slot 3
+    {
+        int ret = CAnimatedDlg::handleMessage(msg);
+        m_pNetMsg = GetRemoteData(true, NULL);
+        if (m_pNetMsg && m_pNetMsg->m_dpidFrom == m_waitForDPID)
+            return exitDialog(msg);
+        return ret;
     }
 
     CNetMsg* m_pNetMsg;         // +0x78
@@ -6566,18 +6582,6 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
 
     destroyMsg(pNetMsg);
     return false;
-}
-
-VA(0x005891b0, 0x45)
-DC_ADDRESS(0x1477b0, 0x78)
-MAC_ADDRESS(0x186528, 0x88)
-int CHostWaitDlg::handleMessage(message& msg)
-{
-    int ret = CAnimatedDlg::handleMessage(msg);
-    m_pNetMsg = GetRemoteData(true, NULL);
-    if (m_pNetMsg && m_pNetMsg->m_dpidFrom == m_waitForDPID)
-        return exitDialog(msg);
-    return ret;
 }
 
 VA_COMPGEN(0x00589200, 0x21, SCALAR_DELETING_DTOR, CHostWaitDlg)  // dc 0x147828
