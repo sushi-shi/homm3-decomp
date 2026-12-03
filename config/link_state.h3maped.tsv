@@ -7,7 +7,7 @@ rich	31
 imports	408
 rsrc	0
 code-exact	234
-code-order	501
+code-order	524
 code-unplaced	647
 code-absent	367
 data	69
@@ -15,6 +15,8 @@ data-unplaced	2335
 bss-conflicts	0
 untranslated	56
 code-nonexact	24860
+code-nonexact-size	79196
+code-nonexact-aligned	3518
 initializers	2
 retail-code	1236494
 retail-data	431022
