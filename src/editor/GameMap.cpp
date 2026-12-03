@@ -68,6 +68,17 @@ namespace {
 // artifact enum has no enumerator for it).
 const unsigned int kArtifactVialOfDragonBlood = 127;
 
+// The reserved bytes after the map's header, which the reader skips.
+// Retail's 31-byte buffer shares its stack slot with the stream
+// constructor's later TRumor temporary (its lifetime ends at the read), so
+// it is a helper's local, expanded at the constructor's site; the name is
+// ours.
+void readMapReserved(TRawIStream& stream)
+{
+    signed char aReserved[kNumMapReserved];
+    stream >> aReserved;
+}
+
 VA(0x0041e799, 0x92)
 bool isBeachBorder(const TGameMap::TLayer& layer, const TTilePoint& loc)
 {
@@ -1123,12 +1134,13 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // edition's availability flag is the new-map constructor's member pointer,
 // chosen once before both loops: retail computes its offset (setge + 0x38)
 // there and keeps it in the version parameter's slot (95.46 -> 96.75).
-// The team loop counter is signed (retail jl). Residual: with a root cost
-// 95..107 tuples heavier in the replay, retail expands the default TRumor's
-// first string constructor (a _Tidy call), the team info's and the loss
-// holder's _TProperties get() splits; and the 31-byte reserved array shares
-// its slot with the TRumor temporary (its scope ends early, as in save; the
-// frame is 0x20 smaller). Failed probes: Loki's in-place timed-event count
+// The header's reserved bytes go through readMapReserved: retail's buffer
+// shares its slot with the later TRumor temporary, the frame of an
+// expanded helper's local (96.75 -> 97.82). The team loop counter is signed
+// (retail jl). Residual: with a heavier root cost in the replay, retail
+// expands the default TRumor's first string constructor (a _Tidy call), the
+// team info's and the loss holder's _TProperties get() splits. Failed
+// probes: Loki's in-place timed-event count
 // (92.98: the count is no longer copied), calling
 // setVictoryCondition/setLossCondition (92.39), team-info writes through the
 // holder instead of a reference (93.24), subscript writes to the disabled
@@ -1142,8 +1154,7 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     assert(pStreamBuf != NULL);
     TRawIStream stream(pStreamBuf);
     TGameMapHeader header(stream, fileVersion);
-    signed char aReserved[kNumMapReserved];
-    stream >> aReserved;
+    readMapReserved(stream);
     _m_size = TSize(find(_s_akDimension, _s_akDimension + s_kNumSizes, header.m_dimension) - _s_akDimension);
     assert((int)_m_size >= (int)0 && (int)_m_size < (int)s_kNumSizes);
     _m_bTwoLayer = header.m_bTwoLayer;
@@ -2276,7 +2287,11 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 // a pos store at its return slot, and the timed-event count's store order (a
 // named size_type count matches it). Temporary condition visitors, a by-value
 // main-town reference, implicit resize default arguments and naming the last
-// or destination iterator score lower.
+// or destination iterator score lower. A writer twin of readMapReserved
+// (fill_n and the write in a one-argument helper) is vetoed here (13/9,
+// EH allowance spent) and stays a call (99.04 -> 98.14); with memset it
+// expands but calls the library memset (98.56). A bare block around the
+// reserved write leaves the frame 4 bytes short of retail's.
 VA(0x00423b20, 0xc10)
 void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
 {
