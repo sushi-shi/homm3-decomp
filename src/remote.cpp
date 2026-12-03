@@ -2555,7 +2555,7 @@ void CGameTransferDlg::calcDimensions(const char* text, font* currentFont,
     winWidth = 160;
     winX = 320;
     winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
-    m_smack.setup(winX + 15, winY + 15, m_sending, 1);
+    smack.setup(winX + 15, winY + 15, m_sending, 1);
 }
 
 // E:\gamedcs\remote.cpp:1293

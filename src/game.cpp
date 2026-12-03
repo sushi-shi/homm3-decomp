@@ -8846,7 +8846,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                               adventureRolloverEmptyText, ""),
                   medFont);
         dlg.open(0, true);
-        transferSmack = &dlg.m_smack;
+        transferSmack = &dlg.smack;
     }
 
     bool useGuaranteed = false;
@@ -9095,7 +9095,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
                               adventureRolloverEmptyText, ""),
                   medFont);
         dlg.open(0, true);
-        transferSmack = &dlg.m_smack;
+        transferSmack = &dlg.smack;
     }
     transferSmack->start();
 

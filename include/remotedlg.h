@@ -245,7 +245,7 @@ class CGameTransferDlg : public CTextDialog {
 public:
     // Public in DC field list 0x4e47; TransmitSaveGame selects this member
     // when the progress window, rather than the adventure view, owns it.
-    CGameTransferSmack m_smack;  // +0x58
+    CGameTransferSmack smack;  // +0x58
     CGameTransferDlg(unsigned char sending);
     virtual void calcDimensions(const char* text, font* currentFont,
                                 int& winX, int& winY,
