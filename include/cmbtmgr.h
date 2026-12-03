@@ -342,17 +342,6 @@ enum EAIOrder {
 // here because the Dreamcast-proven TWallTarget inline below uses it.
 DATA(0x0063bd00) extern const unsigned char g_castleWallColumns[];
 
-// The combat-hero sprite state is stored as an int rather than as a
-// CodeView enum. One is the timed idle fidget; the two event-driven states
-// have no surviving public names, so their source-facing names keep the
-// retail ordinals explicit.
-enum CombatHeroFrameType {
-    COMBAT_HERO_FRAME_IDLE = 0,
-    COMBAT_HERO_FRAME_FIDGET = 1,
-    COMBAT_HERO_FRAME_EVENT_2 = 2,
-    COMBAT_HERO_FRAME_EVENT_3 = 3
-};
-
 class combatManager : public baseManager {
 public:
     // Original public CombatSpeedMod[3] (DC ?CombatSpeedMod@combatManager@@2QBMB).

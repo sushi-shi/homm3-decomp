@@ -1839,11 +1839,11 @@ void combatManager::cycleCombatScreen()
         if (!cmbtHero[side])
             continue;
 
-        if (cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_EVENT_2
-                || cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_EVENT_3
-                || cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_FIDGET) {
+        if (cmbtHeroFrameType[side] == chs_defeat
+                || cmbtHeroFrameType[side] == chs_victory
+                || cmbtHeroFrameType[side] == chs_fidget) {
             bHeroEffect[side] = 1;
-        } else if (cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_IDLE
+        } else if (cmbtHeroFrameType[side] == chs_stand
                    && !DohPlayedThisRound[side] && PlayDoh[side]) {
             int player = iPlayer[currControl];
             if (player != -1 && gpGame->isLocalHuman(player)) {
@@ -1851,16 +1851,16 @@ void combatManager::cycleCombatScreen()
                 PlayDoh[side] = 0;
                 DohPlayedThisRound[side] = 1;
                 if (cmbtHero[side]->GetNumFrames(
-                        COMBAT_HERO_FRAME_EVENT_2) > 0) {
+                        chs_defeat) > 0) {
                     nextCmbtHeroFrameType[side] =
-                        COMBAT_HERO_FRAME_EVENT_2;
+                        chs_defeat;
                     bHeroEffect[side] = 1;
                 }
             } else {
                 PlayYeah[side] = 0;
                 PlayDoh[side] = 0;
             }
-        } else if (cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_IDLE
+        } else if (cmbtHeroFrameType[side] == chs_stand
                    && !YeahPlayedThisRound[side] && PlayYeah[side]) {
             int player = iPlayer[currControl];
             if (player != -1 && gpGame->isLocalHuman(player)) {
@@ -1868,20 +1868,20 @@ void combatManager::cycleCombatScreen()
                 PlayDoh[side] = 0;
                 YeahPlayedThisRound[side] = 1;
                 if (cmbtHero[side]->GetNumFrames(
-                        COMBAT_HERO_FRAME_EVENT_3) > 0) {
+                        chs_victory) > 0) {
                     bHeroEffect[side] = 1;
                     nextCmbtHeroFrameType[side] =
-                        COMBAT_HERO_FRAME_EVENT_3;
+                        chs_victory;
                 }
             } else {
                 PlayYeah[side] = 0;
                 PlayDoh[side] = 0;
             }
-        } else if (cmbtHeroFrameType[side] == COMBAT_HERO_FRAME_IDLE
+        } else if (cmbtHeroFrameType[side] == chs_stand
                    && GameTime::elapsedSince(
                           cmbtHeroLastFidgetTime[side]) > 4500) {
             bHeroEffect[side] = 1;
-            nextCmbtHeroFrameType[side] = COMBAT_HERO_FRAME_FIDGET;
+            nextCmbtHeroFrameType[side] = chs_fidget;
         }
     }
 
@@ -1931,7 +1931,7 @@ void combatManager::cycleCombatScreen()
             if (cmbtHeroFrameIndex[side]
                     >= cmbtHero[side]->GetNumFrames(
                            cmbtHeroFrameType[side])) {
-                cmbtHeroFrameType[side] = COMBAT_HERO_FRAME_IDLE;
+                cmbtHeroFrameType[side] = chs_stand;
                 cmbtHeroFrameIndex[side] = 0;
                 cmbtHeroLastFidgetTime[side] = GameTime::get();
             }

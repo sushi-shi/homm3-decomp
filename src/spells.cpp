@@ -864,7 +864,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 akHeroTraits[castingHero->id].m_sex].m_castY - 19;
         }
 
-        cmbtHeroFrameType[currControl] = 4;
+        cmbtHeroFrameType[currControl] = chs_cast;
         for (int frame = 0;
              frame < g_combatHeroSprites[akHeroClassTraits[castingHero->hero_class].m_townType][
                 akHeroTraits[castingHero->id].m_sex].m_castFrame; frame++) {
@@ -1729,7 +1729,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             cmbtHeroFrameIndex[currControl] = frame;
             drawFrame(true, false, false, 100, true, true);
         }
-        cmbtHeroFrameType[currControl] = 0;
+        cmbtHeroFrameType[currControl] = chs_stand;
         cmbtHeroFrameIndex[currControl] = 0;
         drawFrame(true, false, false, 0, true, false);
     }

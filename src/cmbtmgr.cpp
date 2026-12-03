@@ -774,7 +774,7 @@ void combatManager::loadIcons()
     }
 
     for (int side = 0; side < 2; side++) {
-        cmbtHeroFrameType[side] = 0;
+        cmbtHeroFrameType[side] = chs_stand;
         cmbtHeroFrameIndex[side] = 0;
         if (Heroes[side]) {
             cmbtHero[side] = ResourceManager::GetSprite(
