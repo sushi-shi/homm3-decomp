@@ -27,7 +27,7 @@
 VA(0x0056a0d0, 0x282)
 DC_ADDRESS(0x12b2e0, 0x110)
 MAC_ADDRESS(0x161498, 0x41c)  // anchor-global
-int searchArray::buildPath(const hero* current_hero, long limit)
+int searchArray::BuildPath(const hero* current_hero, long limit)
 {
     type_point source(current_hero->mapX, current_hero->mapY, current_hero->mapZ);
     type_point dest(current_hero->targetX, current_hero->targetY,
@@ -136,7 +136,7 @@ bool check_adjacent_monster(const hero* current_hero,
 VA(0x0056a400, 0x32F)
 DC_ADDRESS(0x12b4a8, 0x34c)
 MAC_ADDRESS(0x161998, 0x3e4)  // exhaustive search.obj order-map
-void searchArray::enterLith(const hero* current_hero,
+void searchArray::enter_lith(const hero* current_hero,
                              const std::vector<type_point>& list,
                              long cell_type, long excluded,
                              pathCell& entry_point, long limit,
@@ -202,7 +202,7 @@ void searchArray::enterLith(const hero* current_hero,
 VA(0x0056a730, 0x111)
 DC_ADDRESS(0x12b7f4, 0x10c)
 MAC_ADDRESS(0x161d7c, 0x1b8)
-void searchArray::enterGate(const pathCell& cell, const NewmapCell* map_cell,
+void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                              long limit)
 {
     type_point exitPoint = gpGame->getUndergroundGateExit(map_cell);
@@ -224,7 +224,7 @@ void searchArray::enterGate(const pathCell& cell, const NewmapCell* map_cell,
 // Inlined in enter_trigger's boat arm.
 DC_ADDRESS(0x12b900, 0x88)
 MAC_ADDRESS(0x161f34, 0xf8)
-void searchArray::boardBoat(const hero* current_hero, pathCell& cell)
+void searchArray::board_boat(const hero* current_hero, pathCell& cell)
 {
     if (pay_transition_costs && !cell.in_boat) {
         cell.cost += cell.move_left;
@@ -247,7 +247,7 @@ void searchArray::boardBoat(const hero* current_hero, pathCell& cell)
 VA(0x0056a850, 0x27E)
 DC_ADDRESS(0x12b988, 0x240)
 MAC_ADDRESS(0x16202c, 0x35c)  // exhaustive search.obj order-map MAC_ABSTRACTION_FROM(tokens1:599c6f83f8ff,39.8402): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-void searchArray::enterTown(const hero* current_hero, long start_town,
+void searchArray::enter_town(const hero* current_hero, long start_town,
                              const pathCell& path_cell, long limit,
                              type_search_type search_type)
 {
@@ -309,7 +309,7 @@ void searchArray::enterTown(const hero* current_hero, long start_town,
 VA(0x0056aad0, 0x68)
 DC_ADDRESS(0x12bbc8, 0x74)
 MAC_ADDRESS(0x162388, 0x104)
-bool searchArray::enterHostileTrigger(const hero* current_hero,
+bool searchArray::enter_hostile_trigger(const hero* current_hero,
                                               pathCell& cell)
 {
     if (cell != cell.monster) {
@@ -410,7 +410,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
             return false;
         if (search_type < const_AI_search)
             return false;
-        boardBoat(current_hero, cell);
+        board_boat(current_hero, cell);
         return true;
     case UNDERGROUND_GATE:
         if (search_type < const_AI_enemy_search)
@@ -418,25 +418,25 @@ bool searchArray::enter_trigger(const hero* current_hero,
         if (cell.cost > 0
             && check_adjacent_monster(current_hero, cell, search_type))
             return false;
-        enterGate(cell, mapCell, limit);
+        enter_gate(cell, mapCell, limit);
         return false;
     case LITH_ONEWAY_ENTRANCE:
         if (search_type < const_AI_enemy_search)
             return false;
-        enterLith(current_hero, gpGame->getLithExits(mapCell->objectIndex),
+        enter_lith(current_hero, gpGame->getLithExits(mapCell->objectIndex),
                    LITH_ONEWAY_EXIT, -1, cell, limit, search_type);
         return false;
     case LITH_TWOWAY:
         if (search_type < const_AI_enemy_search)
             return false;
-        enterLith(current_hero, gpGame->getLiths(mapCell->objectIndex),
+        enter_lith(current_hero, gpGame->getLiths(mapCell->objectIndex),
                    LITH_TWOWAY, mapCell->m_extraInfo, cell, limit,
                    search_type);
         return false;
     case WHIRLPOOL:
         if (search_type < const_AI_enemy_search)
             return false;
-        enterLith(current_hero, gpGame->getWhirlpools(), WHIRLPOOL,
+        enter_lith(current_hero, gpGame->getWhirlpools(), WHIRLPOOL,
                    mapCell->m_extraInfo, cell, limit, search_type);
         return false;
     case TOWN:
@@ -444,7 +444,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
             return false;
         if (check_adjacent_monster(current_hero, cell, search_type))
             return false;
-        enterTown(current_hero, mapCell->m_extraInfo, cell, limit,
+        enter_town(current_hero, mapCell->m_extraInfo, cell, limit,
                    search_type);
         return true;
     }
@@ -456,7 +456,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
 // SeedPosition calls it; inlined at the only call site.
 DC_ADDRESS(0x12bedc, 0x104)
 MAC_ADDRESS(0x1629ec, 0x22c)
-static unsigned char checkSummonBoat(const hero* current_hero)
+static unsigned char check_summon_boat(const hero* current_hero)
 {
     if (!current_hero->canSummonBoat())
         return 0;
@@ -484,7 +484,7 @@ static unsigned char checkSummonBoat(const hero* current_hero)
 VA(0x0056b050, 0x3E7)
 DC_ADDRESS(0x12bfe0, 0x38c)
 MAC_ADDRESS(0x162c18, 0x45c)
-void searchArray::checkTownPortal(const hero* current_hero,
+void searchArray::check_town_portal(const hero* current_hero,
                                     const pathCell& start_cell,
                                     long maxMobility)
 {
@@ -544,7 +544,7 @@ void searchArray::checkTownPortal(const hero* current_hero,
     }
 }
 
-// Mac retains this helper between checkTownPortal and seedPosition, which
+// Mac retains this helper between check_town_portal and SeedPosition, which
 // calls it; inlined in the start-town-negative arm. The older Dreamcast
 // build does not give this Complete helper a name.
 MAC_ADDRESS(0x163074, 0x12c)
@@ -569,7 +569,7 @@ void searchArray::enterStartTrigger(const hero* currentHero,
 VA(0x0056b440, 0x8EC)
 DC_ADDRESS(0x12c36c, 0x728)
 MAC_ADDRESS(0x1631a0, 0xbac)  // exhaustive search.obj order-map
-void searchArray::seedPosition(hero* current_hero, type_point start,
+void searchArray::SeedPosition(hero* current_hero, type_point start,
                                type_point target, int maxMobility,
                                bool is_boat,
                                type_search_type search_type,
@@ -612,7 +612,7 @@ void searchArray::seedPosition(hero* current_hero, type_point start,
                        <= current_hero->mana)
                 can_cast_teleport = 1;
 
-            can_summon_boat = checkSummonBoat(current_hero);
+            can_summon_boat = check_summon_boat(current_hero);
 
             if (current_hero->isWieldingArtifact(eArtifactAngelWings)) {
                 can_cast_flight = 1;
@@ -704,14 +704,14 @@ void searchArray::seedPosition(hero* current_hero, type_point start,
             int startTown = gpGame->getTownId(
                 cell.x, cell.y, cell.z);
             if (startTown >= 0) {
-                enterTown(current_hero, startTown, cell, maxMobility,
+                enter_town(current_hero, startTown, cell, maxMobility,
                            search_type);
             } else {
                 enterStartTrigger(current_hero, &cell, maxMobility, search_type);
             }
         }
         if (search_type == const_AI_search)
-            checkTownPortal(current_hero, cell, maxMobility);
+            check_town_portal(current_hero, cell, maxMobility);
     }
 
     pathCell nextCell;

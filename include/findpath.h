@@ -27,7 +27,7 @@ enum type_search_type {
 };
 
 // A movement allowance no path exhausts: buildPath's limit and
-// seedPosition's mobility when a route must not be cut short
+// SeedPosition's mobility when a route must not be cut short
 // (the route shown for a hero, the AI's treasure scan, a walking hero's
 // path in doAdvCommand). No native name survives.
 enum EPathMobilityLimit {
@@ -100,7 +100,7 @@ extern int MAP_HEIGHT;
 // uninitialized by the ctor - Init fills it.
 class searchArray {
 private:
-    void boardBoat(const hero* current_hero, pathCell& cell);
+    void board_boat(const hero* current_hero, pathCell& cell);
     unsigned char validMoveAdjacent(const army* current_army, int hex);
     unsigned char validMoveAdjacent(const army* current_army, const army& enemy);
     unsigned int maxQueueCount;
@@ -150,13 +150,13 @@ public:
                          * MAP_WIDTH + point.x];
     }
     long getDangerValue(type_point point) const;  // 0x42ed30 (ai_player.obj)
-    void seedPosition(hero* current_hero, type_point start,
+    void SeedPosition(hero* current_hero, type_point start,
                       type_point target, int maxMobility,
                       bool is_boat,
                       type_search_type search_type,
                       int iCurTempMobility,
                       bool bSeedContinuation);
-    int buildPath(const hero* current_hero, long limit);
+    int BuildPath(const hero* current_hero, long limit);
 
     // E:\gamedcs\FindPath.h:211-213: vector::clear.
     DC_ADDRESS(0x0200e8, 0x20)
@@ -242,7 +242,7 @@ private:
     // retail eliminates it at the first, already-checked caller site.
     bool checkEnemyArmies(long hex, long cost, long current_group,
                           long destination);
-    void checkTownPortal(const hero* current_hero,
+    void check_town_portal(const hero* current_hero,
                            const pathCell& start_cell, long maxMobility);
     void enterStartTrigger(const hero* currentHero,
                            const pathCell* startCell, long maxMobility,
@@ -250,18 +250,18 @@ private:
     // 0x4b1530. Empties the three vectors, then zeroes the cellData rows
     // inside the valid rectangle for every (z, fly-plane) combination.
     void clear(long fly_level, long start_z, long stop_z);
-    void enterGate(const pathCell& cell, const NewmapCell* map_cell,
+    void enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                     long limit);
-    bool enterHostileTrigger(const hero* current_hero,
+    bool enter_hostile_trigger(const hero* current_hero,
                                      pathCell& cell);
     // search.obj 0x56a400 / 0x56a730, the lith-family and underground
     // gate seeders; both parameter lists are the DC roster's
     // (search.cpp:155 and :244).
-    void enterLith(const hero* current_hero,
+    void enter_lith(const hero* current_hero,
                     const std::vector<type_point>& list, long cell_type,
                     long excluded, pathCell& entry_point, long limit,
                     type_search_type search_type);
-    void enterTown(const hero* current_hero, long start_town,
+    void enter_town(const hero* current_hero, long start_town,
                     const pathCell& path_cell, long limit,
                     type_search_type search_type);
     bool enter_trigger(const hero* current_hero, pathCell& cell,

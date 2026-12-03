@@ -272,7 +272,7 @@ void type_town_threat_checker::checkTowns()
                 type_point start = enemyHero->getLocation();
                 type_point target(-1, -1, -1);
                 enemyHero->bounty = 0;
-                gpSearchArray->seedPosition(
+                gpSearchArray->SeedPosition(
                     enemyHero, start, target, mobility,
                     (enemyHero->flags >> 18) & 1,
                     const_AI_enemy_search, mobility, 0);
@@ -2821,7 +2821,7 @@ static void markDangerZones(const hero* our_hero, hero* enemy_hero,
         checkDoMain(0, 0);
         type_point start = enemy_hero->getLocation();
         type_point target(-1, -1, -1);
-        gpSearchArray->seedPosition(
+        gpSearchArray->SeedPosition(
             enemy_hero, start, target, mobility,
             (enemy_hero->flags >> 18) & 1,
             const_AI_enemy_search, mobility, 0);
@@ -2963,7 +2963,7 @@ static void markStrategicMap(
         rect.bottom = min(static_cast<long>(point.y) + 6, MAP_HEIGHT);
         currentSearchArray.setRectangle(rect);
         gpAdvManager->advWindow->animateBottomView(0);
-        currentSearchArray.seedPosition(
+        currentSearchArray.SeedPosition(
             current_hero, point, type_point(-1, -1, -1), 500,
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
             PATH_UNLIMITED_MOBILITY, 0);
@@ -3446,7 +3446,7 @@ static long markDestinations(hero* current_hero, long max_distance,
     heroDanger = search_array->getDangerValue(
         current_hero->getLocation());
     gpAdvManager->advWindow->animateBottomView(0);
-    search_array->seedPosition(current_hero, current_hero->getLocation(),
+    search_array->SeedPosition(current_hero, current_hero->getLocation(),
                                type_point(-1, -1, -1),
                                max_distance,
                                (current_hero->flags >> 18) & 1, search_type,
@@ -3488,7 +3488,7 @@ static long markDestinations(hero* current_hero, long max_distance,
 
         targetCell = gpAdvManager->getCell(point);
         gpAdvManager->advWindow->animateBottomView(0);
-        friendlySearch.seedPosition(
+        friendlySearch.SeedPosition(
             friendly, point, type_point(-1, -1, -1),
             friendly->maxMobility,
             targetCell->GroundSet == eTerrainWater, const_AI_allied_search,
@@ -3694,7 +3694,7 @@ static void buildPath(hero* current_hero, searchArray* search_array,
                       HeroDestination& destination)
 {
     path.clear();
-    gpSearchArray->buildPath(current_hero, 99999);
+    gpSearchArray->BuildPath(current_hero, 99999);
     long i = gpSearchArray->getPathSteps();
     if (i == 0) {
         current_hero->currMobility = 0;

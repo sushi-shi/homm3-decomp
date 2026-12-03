@@ -84,7 +84,7 @@ hand-applied names:
 
 creature_bank, castle (SetupCastle non-exact), slider, mousemgr,
 puzzlewindow (match_puzzle non-exact), victorylossconditions, window,
-search (seedPosition non-exact), spellbookwindow, misc
+search (SeedPosition non-exact), spellbookwindow, misc
 (readPrefsFromRegistry non-exact), soundmgr, combatresultswindow (the
 constructor is non-exact), winmgr, recruit.
 
@@ -113,7 +113,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
       names `gbRemoteOn`).
     - winmgr's fadeToBlack comment (winmgr.cpp:1707) moved from above
       `nextFlashFrame` to `fadeToBlack`.
-    - A truncated fragment in seedPosition merged.
+    - A truncated fragment in SeedPosition merged.
     - misc's over-long comment line reflowed.
   - Two intentional fall-throughs in `enter_trigger` marked.
 - Original bugs marked (below).
@@ -823,7 +823,7 @@ Proposals for lane A (headers, enum and constant names):
    `BOAT` (8) and `HERO` (34) of `TAdventureObjectType`: `setHeroContext`
    picks between them by `HERO_FLAG_IN_BOAT`, `DoEventBoat` stores 8 on
    boarding and `DoEventAnchor` 34 on landing, and `seedTo` passes
-   `m_cursorType == 8` as `seedPosition`'s in-boat argument. The header
+   `m_cursorType == 8` as `SeedPosition`'s in-boat argument. The header
    note says no name covers the domain.
 2. `advmgr.h` `ADVENTURE_ANIMATION_MAX_ELAPSED` (180) is the animation
    interval: `updateScreen` advances the timer by `max(180, elapsed)` and

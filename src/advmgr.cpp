@@ -1040,7 +1040,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
 
         seedTo(currHero->getTarget());
 
-        gpSearchArray->buildPath(
+        gpSearchArray->BuildPath(
             currHero,
             (currHero->isFlying(false) || currHero->canWalkOnWater(false))
                 ? currHero->currMobility
@@ -8267,7 +8267,7 @@ void advManager::showRoute(int bUpdateScreen, int bReseed, int bChangeButton)
     }
 
     seedTo(curr->getTarget());
-    steps = gpSearchArray->buildPath(curr, 59999);
+    steps = gpSearchArray->BuildPath(curr, 59999);
     if (gpSearchArray->getPathSteps() > 0 && steps > 0) {
         memset(pRouteArray, 0,
                gpGame->getNumMapLevels() * MAP_WIDTH * MAP_HEIGHT
@@ -8398,7 +8398,7 @@ void advManager::seedTo(type_point target)
     type_point start = currentHero->getLocation();
 
     if (!seedingValid) {
-        gpSearchArray->seedPosition(currentHero, start, target,
+        gpSearchArray->SeedPosition(currentHero, start, target,
                                     PATH_UNLIMITED_MOBILITY,
                                     cursorType == BOAT,
                                     const_normal_search,
@@ -8406,7 +8406,7 @@ void advManager::seedTo(type_point target)
     } else {
         if (fullySeeded)
             return;
-        gpSearchArray->seedPosition(currentHero, start, target,
+        gpSearchArray->SeedPosition(currentHero, start, target,
                                     PATH_UNLIMITED_MOBILITY,
                                     cursorType == BOAT,
                                     const_normal_search,

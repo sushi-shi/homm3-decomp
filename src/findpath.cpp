@@ -690,7 +690,7 @@ void searchArray::testPossibleDirections(const hero* current_hero, pathCell& sou
         if (destCell->is_trigger && search_type >= const_AI_search
                 && (destCell->type == HERO || destCell->type == GARRISON
                     || destCell->type == MONSTER)
-                && !enterHostileTrigger(current_hero, dest)) {
+                && !enter_hostile_trigger(current_hero, dest)) {
             flyingRequired = 1;
             dest.can_stop = 0;
         } else if (!flyingRequired && !teleportRequired

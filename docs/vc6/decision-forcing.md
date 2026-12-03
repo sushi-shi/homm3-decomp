@@ -193,7 +193,7 @@ partially:
 * `displayVCWinLoss` 0x4f15e0: 0.9868 -> 0.9927
 * `initiateSpell` 0x59ec50: 0.9532 -> 0.9699
 * `onSearch` 0x511660: 0.8618 -> 0.8815
-* `seedPosition` 0x56b440: 0.9611 -> 0.9652
+* `SeedPosition` 0x56b440: 0.9611 -> 0.9652
 
 Of the rest, 86 showed no veto gain and 30 had no merges. `reg-reach` on
 `doEventShrine` 0x4a5610 forced two of 27 colorings, 0.8562 -> 0.8746

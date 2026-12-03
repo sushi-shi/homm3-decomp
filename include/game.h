@@ -1713,7 +1713,7 @@ public:
     // DC Game.h:1197. The Dreamcast keeps this header helper as a row;
     // retail expands the map's byte flag plus one at both cheat loops.
     // DC game.h:1405, dc 0x12cabc: const reference to the whirlpool list.
-    // searchArray::enterTrigger passes its address to enterLith in retail.
+    // searchArray::enterTrigger passes its address to enter_lith in retail.
     inline const std::vector<type_point>& getLiths(long color) const;
     inline const std::vector<type_point>& getLithExits(long color) const;
     inline const std::vector<type_point>& getWhirlpools() const;
