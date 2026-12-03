@@ -22,7 +22,7 @@ executables.
 
 Weighted by size over 1,999,585 bytes of code. CUR 4,699 exact (99.73%), HIST 4,715 exact (99.78%).
 
-**Linked executable vs retail:** code 96.6% (78,037 of 2,328,058 bytes differ or are misplaced; 99.7% leaving aside the inside of non-exact functions), data 99.3% (2,551 of 358,684 initialized bytes), resources exact; 272 code-order breaks, 257 import differences, 35 unpaired static initializers, 164 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 96.6% (78,037 of 2,328,058 bytes differ or are misplaced; 99.7% leaving aside the inside of non-exact functions), data 99.3% (2,552 of 358,684 initialized bytes), resources exact; 272 code-order breaks, 257 import differences, 35 unpaired static initializers, 164 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
