@@ -87,18 +87,18 @@ bool CDPlay::Init()
 
 VA(0x00496d70, 0x33)
 DC_ADDRESS(0x08a120, 0x34)
-bool CDPlay::InitConnection(CDPlayConnection* connection)
+bool CDPlay::InitConnection(CDPlayConnection* pConnection)
 {
     if (!m_lpDP)
         return false;
-    m_hRes = m_lpDP->InitializeConnection(connection->pConnection, 0);
+    m_hRes = m_lpDP->InitializeConnection(pConnection->pConnection, 0);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00496db0, 0xB0)
 DC_ADDRESS(0x08a154, 0x4)
-bool CDPlay::HostSession(char* sessionName, unsigned long flags,
+bool CDPlay::HostSession(char* sessionName, unsigned long dwFlags,
                                   unsigned long maxPlayers, char* password)
 {
     if (!m_lpDP)
@@ -106,7 +106,7 @@ bool CDPlay::HostSession(char* sessionName, unsigned long flags,
     DPSESSIONDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
-    desc.dwFlags = flags;
+    desc.dwFlags = dwFlags;
     desc.dwMaxPlayers = maxPlayers;
     desc.lpszSessionNameA = sessionName;
     if (password)
@@ -123,16 +123,16 @@ bool CDPlay::HostSession(char* sessionName, unsigned long flags,
 
 VA(0x00496e60, 0xB8)
 DC_ADDRESS(0x08a158, 0x4)
-bool CDPlay::JoinSession(GUID* sessionGuid, char* password)
+bool CDPlay::JoinSession(GUID* lpSessionGuid, char* pPassword)
 {
     if (!m_lpDP)
         return false;
     DPSESSIONDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
-    desc.lpszPasswordA = password;
-    if (sessionGuid)
-        desc.guidInstance = *sessionGuid;
+    desc.lpszPasswordA = pPassword;
+    if (lpSessionGuid)
+        desc.guidInstance = *lpSessionGuid;
     if (memcmp(&m_guid, &GUID_NULL, sizeof(GUID)) != 0)
         desc.guidApplication = m_guid;
     m_hRes = m_lpDP->Open(&desc, DPOPEN_JOIN);
@@ -164,16 +164,16 @@ DPSESSIONDESC2* CDPlay::getCurrSession()
 
 VA(0x00496f90, 0x22)
 DC_ADDRESS(0x08a1d0, 0x28)
-bool CDPlay::UpdateSessionDesc(DPSESSIONDESC2* sessionDesc)
+bool CDPlay::UpdateSessionDesc(DPSESSIONDESC2* lpSessionDesc)
 {
-    m_hRes = m_lpDP->SetSessionDesc(sessionDesc, 0);
+    m_hRes = m_lpDP->SetSessionDesc(lpSessionDesc, 0);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00496fc0, 0x72)
 DC_ADDRESS(0x08a1f8, 0x94)
-unsigned long CDPlay::createPlayer(char* playerName, void* data, unsigned long size, void* event)
+unsigned long CDPlay::createPlayer(char* sPlayerName, void* lpData, unsigned long dwSize, void* hEvent)
 {
     if (!m_lpDP)
         return 0;
@@ -182,11 +182,11 @@ unsigned long CDPlay::createPlayer(char* playerName, void* data, unsigned long s
     memset(&dpName, 0, sizeof(dpName));
     unsigned long idPlayer;
     dpName.dwSize = sizeof(DPNAME);
-    dpName.lpszShortNameA = playerName;
+    dpName.lpszShortNameA = sPlayerName;
     if (m_isHost)
         flags = DPPLAYER_SERVERPLAYER;
     m_hRes = m_lpDP->CreatePlayer(
-        &idPlayer, &dpName, event, data, size, flags);
+        &idPlayer, &dpName, hEvent, lpData, dwSize, flags);
     return m_hRes >= 0 ? idPlayer : 0;
 }
 
@@ -203,7 +203,7 @@ bool CDPlay::DestroyPlayer(unsigned long playerId)
 
 VA(0x00497070, 0x66)
 DC_ADDRESS(0x08a2bc, 0x5e)
-unsigned long CDPlay::CreateGroup(char* groupName, void* groupData, unsigned long groupDataSize, bool stagingArea)
+unsigned long CDPlay::CreateGroup(char* sGroupName, void* pGroupData, unsigned long dwGroupDataSize, bool stagingArea)
 {
     if (!m_lpDP)
         return 0;
@@ -211,29 +211,29 @@ unsigned long CDPlay::CreateGroup(char* groupName, void* groupData, unsigned lon
     DPNAME dpName;
     dpName.dwSize = sizeof(DPNAME);
     dpName.dwFlags = 0;
-    dpName.lpszShortNameA = groupName;
-    dpName.lpszLongNameA = groupName;
+    dpName.lpszShortNameA = sGroupName;
+    dpName.lpszLongNameA = sGroupName;
     if (stagingArea)
         flags = DPGROUP_STAGINGAREA;
     unsigned long idGroup;
-    m_hRes = m_lpDP->CreateGroup(&idGroup, &dpName, groupData, groupDataSize, flags);
+    m_hRes = m_lpDP->CreateGroup(&idGroup, &dpName, pGroupData, dwGroupDataSize, flags);
     return m_hRes >= 0 ? idGroup : 0;
 }
 
 VA(0x004970e0, 0x62)
 DC_ADDRESS(0x08a31c, 0x5c)
-unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* groupName, void* groupData, unsigned long dataSize, bool stagingArea)
+unsigned long CDPlay::CreateGroupInGroup(unsigned long dpidParent, char* sGroupName, void* pGroupData, unsigned long dataSize, bool stagingArea)
 {
     unsigned long flags = 0;
     DPNAME dpName;
     dpName.dwSize = sizeof(DPNAME);
     dpName.dwFlags = 0;
-    dpName.lpszShortNameA = groupName;
-    dpName.lpszLongNameA = groupName;
+    dpName.lpszShortNameA = sGroupName;
+    dpName.lpszLongNameA = sGroupName;
     if (stagingArea)
         flags = DPGROUP_STAGINGAREA;
     unsigned long idGroup;
-    m_hRes = m_lpDP->CreateGroupInGroup(dpidParent, &idGroup, &dpName, groupData, dataSize, flags);
+    m_hRes = m_lpDP->CreateGroupInGroup(dpidParent, &idGroup, &dpName, pGroupData, dataSize, flags);
     return m_hRes >= 0 ? idGroup : 0;
 }
 
@@ -258,12 +258,12 @@ bool CDPlay::DeleteGroupFromGroup(unsigned long dpidParent, unsigned long dpidGr
 
 VA(0x004971b0, 0x94)
 DC_ADDRESS(0x08a3cc, 0x46)
-bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* connectionArray)
+bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
 {
     if (!m_lpDP)
         return false;
-    m_pConnectionArray = connectionArray;
-    connectionArray->destroy(1);
+    m_pConnectionArray = pConnectionArray;
+    pConnectionArray->destroy(1);
     m_hRes = m_lpDP->EnumConnections(NULL, enumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAY);
     bool ok = m_hRes >= 0;
@@ -292,64 +292,64 @@ bool CDPlay::CloseSession()
 
 VA(0x004972c0, 0x71)
 DC_ADDRESS(0x08a484, 0x44)
-bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* groupArray, _GUID* guidInstance, unsigned long flags)
+bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
-    m_pGroupArray = groupArray;
-    groupArray->destroy(1);
-    m_hRes = m_lpDP->EnumGroups(guidInstance, enumGroupsCallback, this, flags);
+    m_pGroupArray = pGroupArray;
+    pGroupArray->destroy(1);
+    m_hRes = m_lpDP->EnumGroups(lpGuidInstance, enumGroupsCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00497340, 0x71)
 DC_ADDRESS(0x08a4c8, 0x44)
-bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* playerArray, _GUID* guidInstance, unsigned long flags)
+bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
-    m_pPlayerArray = playerArray;
-    playerArray->destroy(1);
-    m_hRes = m_lpDP->EnumPlayers(guidInstance, enumPlayersCallback, this, flags);
+    m_pPlayerArray = pPlayerArray;
+    pPlayerArray->destroy(1);
+    m_hRes = m_lpDP->EnumPlayers(lpGuidInstance, enumPlayersCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x004973c0, 0x75)
 DC_ADDRESS(0x08a50c, 0x4c)
-bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* playerArray, unsigned long dpidGroup, _GUID* guidInstance, unsigned long flags)
+bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
-    m_pPlayerArray = playerArray;
-    playerArray->destroy(1);
-    m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, guidInstance, enumPlayersCallback, this, flags);
+    m_pPlayerArray = pPlayerArray;
+    pPlayerArray->destroy(1);
+    m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, enumPlayersCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00497440, 0xB5)
 DC_ADDRESS(0x08a558, 0x84)
-bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* sessionArray, unsigned long timeOut, unsigned long flags)
+bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned long timeOut, unsigned long dwFlags)
 {
     if (!m_lpDP)
         return false;
-    m_pSessionArray = sessionArray;
+    m_pSessionArray = pSessionArray;
     m_pSessionArray->destroy(1);
     DPSESSIONDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
     desc.guidApplication = m_guid;
-    m_hRes = m_lpDP->EnumSessions(&desc, timeOut, enumSession, this, flags);
+    m_hRes = m_lpDP->EnumSessions(&desc, timeOut, enumSession, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00497500, 0x53)
 DC_ADDRESS(0x08a5dc, 0x46)
-bool CDPlay::SendChat(char* msg, unsigned long idFrom, unsigned long idTo)
+bool CDPlay::SendChat(char* sMsg, unsigned long idFrom, unsigned long idTo)
 {
     if (!m_lpDP)
         return false;
     DPCHAT chat;
     chat.dwSize = sizeof(DPCHAT);
     chat.dwFlags = 0;
-    chat.lpszMessageA = msg;
+    chat.lpszMessageA = sMsg;
     m_hRes = m_lpDP->SendChatMessage(idFrom, idTo, 0, &chat);
     bool ok = m_hRes >= 0;
     return ok;
@@ -357,41 +357,41 @@ bool CDPlay::SendChat(char* msg, unsigned long idFrom, unsigned long idTo)
 
 VA(0x00497560, 0x48)
 DC_ADDRESS(0x08a624, 0x54)
-bool CDPlay::Send(void* data, unsigned long size, unsigned long idFrom, unsigned long idTo, bool guaranteed)
+bool CDPlay::Send(void* lpData, unsigned long dwSize, unsigned long idFrom, unsigned long idTo, bool guaranteed)
 {
     if (!m_lpDP)
         return false;
     unsigned long flags = DPSEND_GUARANTEED;
     if (!guaranteed)
         flags = 0;
-    m_hRes = m_lpDP->Send(idFrom, idTo, flags, data, size);
+    m_hRes = m_lpDP->Send(idFrom, idTo, flags, lpData, dwSize);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x004975b0, 0xF3)
 DC_ADDRESS(0x08a678, 0xcc)
-bool CDPlay::Receive(unsigned long* fromID, unsigned long* toID, CDPlayMsg* msg, unsigned long flags)
+bool CDPlay::Receive(unsigned long* pFromID, unsigned long* pToID, CDPlayMsg* pMsg, unsigned long dwFlags)
 {
     if (!m_lpDP)
         return false;
-    unsigned long buffSize = msg->dataSize;
-    m_hRes = m_lpDP->Receive(fromID, toID, flags, msg->pData, &buffSize);
+    unsigned long buffSize = pMsg->dataSize;
+    m_hRes = m_lpDP->Receive(pFromID, pToID, dwFlags, pMsg->pData, &buffSize);
     for (;;) {
         if (m_hRes == DPERR_NOMESSAGES)
             return false;
         if (m_hRes != DPERR_BUFFERTOOSMALL)
             break;
-        msg->AllocSize(buffSize);
+        pMsg->AllocSize(buffSize);
         if (m_hRes != DPERR_BUFFERTOOSMALL)
             break;
-        m_hRes = m_lpDP->Receive(fromID, toID, flags, msg->pData, &buffSize);
+        m_hRes = m_lpDP->Receive(pFromID, pToID, dwFlags, pMsg->pData, &buffSize);
     }
     if (m_hRes < 0)
         return false;
-    if (!*fromID)
-        return ReceiveSystemMsg(*toID, msg);
-    return ReceiveMsg(*fromID, *toID, msg);
+    if (!*pFromID)
+        return ReceiveSystemMsg(*pToID, pMsg);
+    return ReceiveMsg(*pFromID, *pToID, pMsg);
 }
 
 VA(0x004976b0, 0xDC)
@@ -420,21 +420,21 @@ bool CDPlay::FlushReceiveQueue()
 
 VA(0x004977c0, 0x144)
 DC_ADDRESS(0x08a7e0, 0x48)
-bool CDPlay::AddSessionEnum(const DPSESSIONDESC2* dpSessionDesc, unsigned long flags)
+bool CDPlay::AddSessionEnum(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long dwFlags)
 {
-    if (flags & DPESC_TIMEDOUT)
+    if (dwFlags & DPESC_TIMEDOUT)
         return false;
-    CDPlaySession* session = new CDPlaySession(dpSessionDesc);
+    CDPlaySession* session = new CDPlaySession(lpDPSessionDesc);
     m_pSessionArray->add(session);
     return true;
 }
 
 VA(0x00497910, 0x180)
 DC_ADDRESS(0x08a828, 0x1a2)
-bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* msg)
+bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* pMsg)
 {
-    DPMSG_GENERIC* generic = static_cast<DPMSG_GENERIC*>(static_cast<void*>(msg->pData));
-    unsigned long messageType = msg->getId();
+    DPMSG_GENERIC* generic = static_cast<DPMSG_GENERIC*>(static_cast<void*>(pMsg->pData));
+    unsigned long messageType = pMsg->getId();
     switch (messageType) {
     case DPLAY_SYSMSG_ADDGROUPTOGROUP:
         return SysMsgAddGroupToGroup(static_cast<DPMSG_ADDGROUPTOGROUP*>(static_cast<void*>(generic)), toID);
@@ -470,35 +470,35 @@ bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* msg)
 
 VA(0x00497a90, 0x6B)
 DC_ADDRESS(0x08a9cc, 0x46)
-bool CDPlay::AddGroupEnum(unsigned long dpid, const DPNAME* name, unsigned long flags)
+bool CDPlay::AddGroupEnum(unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags)
 {
-    CDPlayGroup* group = new CDPlayGroup(name->lpszShortNameA, dpid);
+    CDPlayGroup* group = new CDPlayGroup(lpName->lpszShortNameA, dpid);
     m_pGroupArray->add(group);
     return true;
 }
 
 VA(0x00497b00, 0x6B)
 DC_ADDRESS(0x08aa14, 0x46)
-bool CDPlay::AddPlayerEnum(unsigned long dpid, const DPNAME* name, unsigned long flags)
+bool CDPlay::AddPlayerEnum(unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags)
 {
-    CDPlayPlayer* player = new CDPlayPlayer(name->lpszShortNameA, dpid);
+    CDPlayPlayer* player = new CDPlayPlayer(lpName->lpszShortNameA, dpid);
     m_pPlayerArray->add(player);
     return true;
 }
 
 VA(0x00497b70, 0xDF)
 DC_ADDRESS(0x08aa5c, 0x78)
-bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* connection, unsigned long connectionSize, const DPNAME* name, unsigned long flags)
+bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags)
 {
-    CDPlayConnection* conn = new CDPlayConnection(lpguidSP, connectionSize,
-        connection, name->lpszShortNameA);
+    CDPlayConnection* conn = new CDPlayConnection(lpguidSP, dwConnectionSize,
+        lpConnection, lpName->lpszShortNameA);
     m_pConnectionArray->add(conn);
     return true;
 }
 
 VA(0x00497c50, 0x57B)
 DC_ADDRESS(0x08aad4, 0x468)
-void CDPlay::getErrorDesc(long error, char* descriptionOut)
+void CDPlay::getErrorDesc(long error, char* sDesc)
 {
     const char* description =
         DATA_COMPGEN(0x006776a0, dplayUnknownErrorText, "Unknown error?");
@@ -677,12 +677,12 @@ void CDPlay::getErrorDesc(long error, char* descriptionOut)
         break;
     }
 
-    strcpy(descriptionOut, description);
+    strcpy(sDesc, description);
 }
 
 VA(0x004981d0, 0x8)
 DC_ADDRESS(0x08af3c, 0xa)
-bool CDPlay::SysMsgHost(DPMSG_GENERIC* sysMsg, unsigned long toID)
+bool CDPlay::SysMsgHost(DPMSG_GENERIC* pSysMsg, unsigned long toID)
 {
     m_isHost = true;
     return true;
@@ -690,7 +690,7 @@ bool CDPlay::SysMsgHost(DPMSG_GENERIC* sysMsg, unsigned long toID)
 
 VA(0x004981e0, 0x5)
 DC_ADDRESS(0x08af48, 0x4)
-bool CDPlay::SysMsgCreatePlayerOrGroup(DPMSG_CREATEPLAYERORGROUP* sysMsg, unsigned long toID)
+bool CDPlay::SysMsgCreatePlayerOrGroup(DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID)
 {
     return true;
 }
@@ -699,7 +699,7 @@ bool CDPlay::SysMsgCreatePlayerOrGroup(DPMSG_CREATEPLAYERORGROUP* sysMsg, unsign
 // Shares the return-true CreatePlayerOrGroup body.
 DC_ADDRESS(0x08af4c, 0x4)
 bool CDPlay::SysMsgDestroyPlayerOrGroup(
-    DPMSG_DESTROYPLAYERORGROUP* sysMsg, unsigned long toID)
+    DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID)
 {
     return true;
 }
@@ -724,24 +724,24 @@ bool CDPlay::DeletePlayerFromGroup(unsigned long groupId, unsigned long playerId
 
 VA(0x00498250, 0x4D)
 DC_ADDRESS(0x08b098, 0x40)
-bool CDPlay::SetPlayerName(unsigned long playerId, char* shortName, char* longName, unsigned long flags)
+bool CDPlay::SetPlayerName(unsigned long playerId, char* sShort, char* sLong, unsigned long dwFlags)
 {
-    char* longValue = longName;
+    char* longValue = sLong;
     if (!longValue)
-        longValue = shortName;
+        longValue = sShort;
     DPNAME dpName;
     dpName.dwSize = sizeof(DPNAME);
     dpName.dwFlags = 0;
-    dpName.lpszShortNameA = shortName;
+    dpName.lpszShortNameA = sShort;
     dpName.lpszLongNameA = longValue;
-    m_hRes = m_lpDP->SetPlayerName(playerId, &dpName, flags);
+    m_hRes = m_lpDP->SetPlayerName(playerId, &dpName, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x004982a0, 0x115)
 DC_ADDRESS(0x08b0d8, 0xd8)
-bool CDPlay::GetPlayerName(unsigned long playerId, char* shortName, int maxShort, char* longName, int maxLong)
+bool CDPlay::GetPlayerName(unsigned long playerId, char* sShort, int maxShort, char* sLong, int maxLong)
 {
     CDPlayMsg name;
     unsigned long size = 0;
@@ -753,39 +753,39 @@ bool CDPlay::GetPlayerName(unsigned long playerId, char* shortName, int maxShort
     m_hRes = m_lpDP->GetPlayerName(playerId, dpName, &size);
     if (m_hRes < 0)
         return false;
-    if (shortName) {
+    if (sShort) {
         if (dpName->lpszShortNameA)
-            strncpy(shortName, dpName->lpszShortNameA, maxShort);
+            strncpy(sShort, dpName->lpszShortNameA, maxShort);
         else
-            shortName[0] = 0;
+            sShort[0] = 0;
     }
-    if (longName) {
+    if (sLong) {
         if (dpName->lpszLongNameA)
-            strncpy(longName, dpName->lpszLongNameA, maxLong);
+            strncpy(sLong, dpName->lpszLongNameA, maxLong);
         else
-            longName[0] = 0;
+            sLong[0] = 0;
     }
     return true;
 }
 
 VA(0x004983c0, 0x2C)
 DC_ADDRESS(0x08b1b0, 0x30)
-bool CDPlay::SetGroupData(unsigned long groupId, void* data, unsigned long dataSize, unsigned long flags)
+bool CDPlay::SetGroupData(unsigned long groupId, void* pData, unsigned long dwDataSize, unsigned long dwFlags)
 {
-    m_hRes = m_lpDP->SetGroupData(groupId, data, dataSize, flags);
+    m_hRes = m_lpDP->SetGroupData(groupId, pData, dwDataSize, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x004983f0, 0xB1)
 DC_ADDRESS(0x08b1e0, 0xa4)
-void* CDPlay::getGroupData(unsigned long groupId, unsigned long* pdwSize, unsigned long flags)
+void* CDPlay::getGroupData(unsigned long groupId, unsigned long* pdwSize, unsigned long dwFlags)
 {
     void* buf = NULL;
     unsigned long dataSize = 0;
     if (pdwSize)
         dataSize = *pdwSize;
-    m_hRes = m_lpDP->GetGroupData(groupId, NULL, &dataSize, flags);
+    m_hRes = m_lpDP->GetGroupData(groupId, NULL, &dataSize, dwFlags);
     if (m_hRes < 0) {
         if (m_hRes != DPERR_BUFFERTOOSMALL)
             return NULL;
@@ -793,7 +793,7 @@ void* CDPlay::getGroupData(unsigned long groupId, unsigned long* pdwSize, unsign
         if (dataSize == 0)
             return NULL;
         buf = ::operator new(dataSize);
-        m_hRes = m_lpDP->GetGroupData(groupId, buf, &dataSize, flags);
+        m_hRes = m_lpDP->GetGroupData(groupId, buf, &dataSize, dwFlags);
         if (m_hRes < 0) {
             ::operator delete(buf);
             return NULL;
@@ -806,24 +806,24 @@ void* CDPlay::getGroupData(unsigned long groupId, unsigned long* pdwSize, unsign
 
 VA(0x004984b0, 0x4D)
 DC_ADDRESS(0x08b284, 0x40)
-bool CDPlay::SetGroupName(unsigned long groupId, char* shortName, char* longName, unsigned long flags)
+bool CDPlay::SetGroupName(unsigned long groupId, char* sShort, char* sLong, unsigned long dwFlags)
 {
-    char* longValue = longName;
+    char* longValue = sLong;
     if (!longValue)
-        longValue = shortName;
+        longValue = sShort;
     DPNAME dpName;
     dpName.dwSize = sizeof(DPNAME);
     dpName.dwFlags = 0;
-    dpName.lpszShortNameA = shortName;
+    dpName.lpszShortNameA = sShort;
     dpName.lpszLongNameA = longValue;
-    m_hRes = m_lpDP->SetGroupName(groupId, &dpName, flags);
+    m_hRes = m_lpDP->SetGroupName(groupId, &dpName, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00498500, 0x115)
 DC_ADDRESS(0x08b2c4, 0xf6)
-bool CDPlay::GetGroupName(unsigned long groupId, char* shortName, int maxShort, char* longName, int maxLong)
+bool CDPlay::GetGroupName(unsigned long groupId, char* sShort, int maxShort, char* sLong, int maxLong)
 {
     CDPlayMsg name;
     unsigned long size = 0;
@@ -835,39 +835,39 @@ bool CDPlay::GetGroupName(unsigned long groupId, char* shortName, int maxShort, 
     m_hRes = m_lpDP->GetGroupName(groupId, dpName, &size);
     if (m_hRes < 0)
         return false;
-    if (shortName) {
+    if (sShort) {
         if (dpName->lpszShortNameA)
-            strncpy(shortName, dpName->lpszShortNameA, maxShort);
+            strncpy(sShort, dpName->lpszShortNameA, maxShort);
         else
-            shortName[0] = 0;
+            sShort[0] = 0;
     }
-    if (longName) {
+    if (sLong) {
         if (dpName->lpszLongNameA)
-            strncpy(longName, dpName->lpszLongNameA, maxLong);
+            strncpy(sLong, dpName->lpszLongNameA, maxLong);
         else
-            longName[0] = 0;
+            sLong[0] = 0;
     }
     return true;
 }
 
 VA(0x00498620, 0x2C)
 DC_ADDRESS(0x08b3bc, 0x30)
-bool CDPlay::SetPlayerData(unsigned long playerId, void* data, unsigned long dataSize, unsigned long flags)
+bool CDPlay::SetPlayerData(unsigned long playerId, void* pData, unsigned long dwDataSize, unsigned long dwFlags)
 {
-    m_hRes = m_lpDP->SetPlayerData(playerId, data, dataSize, flags);
+    m_hRes = m_lpDP->SetPlayerData(playerId, pData, dwDataSize, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00498650, 0xB1)
 DC_ADDRESS(0x08b3ec, 0xa8)
-void* CDPlay::getPlayerData(unsigned long playerId, unsigned long* pdwSize, unsigned long flags)
+void* CDPlay::getPlayerData(unsigned long playerId, unsigned long* pdwSize, unsigned long dwFlags)
 {
     void* buf = NULL;
     unsigned long dataSize = 0;
     if (pdwSize)
         dataSize = *pdwSize;
-    m_hRes = m_lpDP->GetPlayerData(playerId, NULL, &dataSize, flags);
+    m_hRes = m_lpDP->GetPlayerData(playerId, NULL, &dataSize, dwFlags);
     if (m_hRes < 0) {
         if (m_hRes != DPERR_BUFFERTOOSMALL)
             return NULL;
@@ -875,7 +875,7 @@ void* CDPlay::getPlayerData(unsigned long playerId, unsigned long* pdwSize, unsi
         if (dataSize == 0)
             return NULL;
         buf = ::operator new(dataSize);
-        m_hRes = m_lpDP->GetPlayerData(playerId, buf, &dataSize, flags);
+        m_hRes = m_lpDP->GetPlayerData(playerId, buf, &dataSize, dwFlags);
         if (m_hRes < 0) {
             ::operator delete(buf);
             return NULL;
@@ -888,7 +888,7 @@ void* CDPlay::getPlayerData(unsigned long playerId, unsigned long* pdwSize, unsi
 
 VA(0x00498710, 0x8C)
 DC_ADDRESS(0x08b494, 0x88)
-unsigned char* CDPlay::getPlayerAddress(unsigned long dpid, unsigned long* sizeOut)
+unsigned char* CDPlay::getPlayerAddress(unsigned long dpid, unsigned long* pSize)
 {
     unsigned long size = 0;
     if (!m_lpDP)
@@ -896,8 +896,8 @@ unsigned char* CDPlay::getPlayerAddress(unsigned long dpid, unsigned long* sizeO
     m_hRes = m_lpDP->GetPlayerAddress(dpid, NULL, &size);
     if (size == 0)
         return NULL;
-    if (sizeOut)
-        *sizeOut = size;
+    if (pSize)
+        *pSize = size;
     unsigned char* buf = static_cast<unsigned char*>(::operator new(size));
     m_hRes = m_lpDP->GetPlayerAddress(dpid, buf, &size);
     if (m_hRes < 0) {
@@ -1004,18 +1004,18 @@ bool CDPlayLobby::Init()
 
 VA(0x00498ae0, 0x8C)
 DC_ADDRESS(0x08b614, 0x88)
-DPLCONNECTION* CDPlayLobby::getConnectionSettings(unsigned long appId, unsigned long* sizeOut)
+DPLCONNECTION* CDPlayLobby::getConnectionSettings(unsigned long dwAppId, unsigned long* pSize)
 {
     unsigned long size = 0;
     if (!m_lpLobby)
         return NULL;
-    m_hRes = m_lpLobby->GetConnectionSettings(appId, NULL, &size);
-    if (sizeOut)
-        *sizeOut = size;
+    m_hRes = m_lpLobby->GetConnectionSettings(dwAppId, NULL, &size);
+    if (pSize)
+        *pSize = size;
     if (size == 0)
         return NULL;
     DPLCONNECTION* buf = static_cast<DPLCONNECTION*>(::operator new(size));
-    m_hRes = m_lpLobby->GetConnectionSettings(appId, buf, &size);
+    m_hRes = m_lpLobby->GetConnectionSettings(dwAppId, buf, &size);
     if (m_hRes < 0) {
         ::operator delete(buf);
         return NULL;
@@ -1057,20 +1057,20 @@ bool CDPlayLobby::TestLobbied()
 
 VA(0x00498be0, 0x31)
 DC_ADDRESS(0x08b6a0, 0x3a)
-bool CDPlayLobby::SetConnectionSettings(unsigned long appId, DPLCONNECTION* connection)
+bool CDPlayLobby::SetConnectionSettings(unsigned long dwAppId, DPLCONNECTION* pConnection)
 {
     if (!m_lpLobby)
         return false;
-    m_hRes = m_lpLobby->SetConnectionSettings(0, appId, connection);
+    m_hRes = m_lpLobby->SetConnectionSettings(0, dwAppId, pConnection);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00498c20, 0x29)
 DC_ADDRESS(0x08b6dc, 0x2c)
-bool CDPlayLobby::SetGroupConnectionSettings(unsigned long dpidGroup, DPLCONNECTION* connection)
+bool CDPlayLobby::SetGroupConnectionSettings(unsigned long dpidGroup, DPLCONNECTION* pConnection)
 {
-    m_hRes = m_lpDP->SetGroupConnectionSettings(0, dpidGroup, connection);
+    m_hRes = m_lpDP->SetGroupConnectionSettings(0, dpidGroup, pConnection);
     bool ok = m_hRes >= 0;
     return ok;
 }
@@ -1118,12 +1118,12 @@ bool CDPlayLobby::Connect()
 // are claimed.
 DC_ADDRESS(0x08b808, 0x5c)
 bool CDPlayLobby::SendStandardLobbyMsg(
-    unsigned long appId, void* data, unsigned long size)
+    unsigned long dwAppId, void* pData, unsigned long dwSize)
 {
     if (!m_lpLobby)
         return false;
     m_hRes = m_lpLobby->SendLobbyMessage(
-        DPLMSG_STANDARD, appId, data, size);
+        DPLMSG_STANDARD, dwAppId, pData, dwSize);
     if (m_hRes < 0)
         return false;
     return true;
@@ -1132,12 +1132,12 @@ bool CDPlayLobby::SendStandardLobbyMsg(
 // Original: CDPlayLobby::SendLobbyMsg; dxplay.cpp:1490
 DC_ADDRESS(0x08b864, 0x42)
 bool CDPlayLobby::SendLobbyMsg(
-    unsigned long appId, void* data, unsigned long size)
+    unsigned long dwAppId, void* pData, unsigned long dwSize)
 {
     if (!m_lpLobby)
         return false;
     m_hRes = m_lpLobby->SendLobbyMessage(
-        0, appId, data, size);
+        0, dwAppId, pData, dwSize);
     if (m_hRes < 0)
         return false;
     return true;
@@ -1147,35 +1147,35 @@ bool CDPlayLobby::SendLobbyMsg(
 // DC1511..1521 retries after growing CDPlayMsg's buffer. DC1525/1526
 // dispatches SYSTEM/STANDARD messages and negates the handler result.
 DC_ADDRESS(0x08b8a8, 0xa6)
-bool CDPlayLobby::ReceiveLobbyMsg(unsigned long appId, CDPlayMsg* msg)
+bool CDPlayLobby::ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
 {
     unsigned long flags;
     if (!m_lpLobby)
         return false;
     do {
         m_hRes = m_lpLobby->ReceiveLobbyMessage(
-            0, appId, &flags, msg->pData, &msg->dataSize);
+            0, dwAppId, &flags, pMsg->pData, &pMsg->dataSize);
         if (m_hRes == DPERR_BUFFERTOOSMALL)
-            msg->AllocSize(msg->dataSize);
+            pMsg->AllocSize(pMsg->dataSize);
         else if (m_hRes < 0)
             return false;
     } while (m_hRes == DPERR_BUFFERTOOSMALL);
     if (flags == DPLMSG_SYSTEM || flags == DPLMSG_STANDARD)
-        return !HandleSystemLobbyMsg(appId, msg);
+        return !HandleSystemLobbyMsg(dwAppId, pMsg);
     return true;
 }
 
 VA(0x00498d80, 0x3C9)
 DC_ADDRESS(0x08b950, 0x4)
 CDPlayConnection* CDPlayLobby::createTCPIPConnection(
-    char* ipAddress, char* name, CDPlayConnection* append)
+    char* sIPAddress, char* sName, CDPlayConnection* pConnAppend)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
     unsigned long addressSize = 0;
     CAutoArray<CDPlayAddressElement> addresses;
     unsigned long count = 0;
-    if (append) {
-        if (!EnumAddress(append->pConnection, append->size, &addresses))
+    if (pConnAppend) {
+        if (!EnumAddress(pConnAppend->pConnection, pConnAppend->size, &addresses))
             return NULL;
         while (count < addresses.getCount()) {
             CDPlayAddressElement* element = addresses.get(count);
@@ -1189,10 +1189,10 @@ CDPlayConnection* CDPlayLobby::createTCPIPConnection(
     elements[count].dwDataSize = sizeof(GUID);
     elements[count].lpData = const_cast<GUID*>(&DPSPGUID_TCPIP);
     ++count;
-    if (ipAddress) {
+    if (sIPAddress) {
         elements[count].guidDataType = DPAID_INet;
-        elements[count].dwDataSize = strlen(ipAddress) + 1;
-        elements[count].lpData = ipAddress;
+        elements[count].dwDataSize = strlen(sIPAddress) + 1;
+        elements[count].lpData = sIPAddress;
         ++count;
     }
     m_hRes = m_lpLobby->CreateCompoundAddress(
@@ -1207,21 +1207,21 @@ CDPlayConnection* CDPlayLobby::createTCPIPConnection(
         return NULL;
     }
     CDPlayConnection* connection = new CDPlayConnection(
-        &DPSPGUID_TCPIP, addressSize, address, name);
+        &DPSPGUID_TCPIP, addressSize, address, sName);
     ::operator delete(address);
     return connection;
 }
 
 VA(0x00499150, 0x356)
 DC_ADDRESS(0x08b954, 0x4)
-CDPlayConnection* CDPlayLobby::createIPXConnection(char* name, CDPlayConnection* connAppend)
+CDPlayConnection* CDPlayLobby::createIPXConnection(char* sName, CDPlayConnection* pConnAppend)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
     unsigned long addressSize = 0;
     unsigned long count = 0;
     CAutoArray<CDPlayAddressElement> addresses;
-    if (connAppend) {
-        if (!EnumAddress(connAppend->pConnection, connAppend->size, &addresses))
+    if (pConnAppend) {
+        if (!EnumAddress(pConnAppend->pConnection, pConnAppend->size, &addresses))
             return NULL;
         while (count < addresses.getCount()) {
             CDPlayAddressElement* elem = addresses.get(count);
@@ -1244,14 +1244,14 @@ CDPlayConnection* CDPlayLobby::createIPXConnection(char* name, CDPlayConnection*
         ::operator delete(address);
         return NULL;
     }
-    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_IPX, addressSize, address, name);
+    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_IPX, addressSize, address, sName);
     ::operator delete(address);
     return conn;
 }
 
 VA(0x004994b0, 0x24E)
 DC_ADDRESS(0x08b958, 0x4)
-CDPlayConnection* CDPlayLobby::createModemConnection(char* name, char* phoneNbr, char* modemString)
+CDPlayConnection* CDPlayLobby::createModemConnection(char* sName, char* sPhoneNbr, char* sModemString)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
     unsigned long addressSize = 0;
@@ -1259,16 +1259,16 @@ CDPlayConnection* CDPlayLobby::createModemConnection(char* name, char* phoneNbr,
     elements[0].dwDataSize = sizeof(GUID);
     elements[0].lpData = const_cast<GUID*>(&DPSPGUID_MODEM);
     unsigned long count = 1;
-    if (modemString) {
+    if (sModemString) {
         elements[1].guidDataType = DPAID_Modem;
-        elements[1].dwDataSize = strlen(modemString) + 1;
-        elements[1].lpData = modemString;
+        elements[1].dwDataSize = strlen(sModemString) + 1;
+        elements[1].lpData = sModemString;
         count = 2;
     }
-    if (phoneNbr) {
+    if (sPhoneNbr) {
         elements[count].guidDataType = DPAID_Phone;
-        elements[count].dwDataSize = strlen(phoneNbr) + 1;
-        elements[count].lpData = phoneNbr;
+        elements[count].dwDataSize = strlen(sPhoneNbr) + 1;
+        elements[count].lpData = sPhoneNbr;
         ++count;
     }
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &addressSize);
@@ -1280,14 +1280,14 @@ CDPlayConnection* CDPlayLobby::createModemConnection(char* name, char* phoneNbr,
         ::operator delete(address);
         return NULL;
     }
-    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_MODEM, addressSize, address, name);
+    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_MODEM, addressSize, address, sName);
     ::operator delete(address);
     return conn;
 }
 
 VA(0x00499700, 0x1F4)
 DC_ADDRESS(0x08b95c, 0x4)
-CDPlayConnection* CDPlayLobby::createSerialConnection(char* name, _DPCOMPORTADDRESS* comPortInfo)
+CDPlayConnection* CDPlayLobby::createSerialConnection(char* sName, _DPCOMPORTADDRESS* comPortInfo)
 {
     DPCOMPOUNDADDRESSELEMENT elements[10];
     unsigned long addressSize = 0;
@@ -1310,7 +1310,7 @@ CDPlayConnection* CDPlayLobby::createSerialConnection(char* name, _DPCOMPORTADDR
         ::operator delete(address);
         return NULL;
     }
-    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_SERIAL, addressSize, address, name);
+    CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_SERIAL, addressSize, address, sName);
     ::operator delete(address);
     return conn;
 }
@@ -1318,19 +1318,19 @@ CDPlayConnection* CDPlayLobby::createSerialConnection(char* name, _DPCOMPORTADDR
 // Original: CDPlayLobby::HandleSystemLobbyMsg; dxplay.cpp:1802
 // Shares the return-true body.
 DC_ADDRESS(0x08b960, 0x4)
-bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long appId, CDPlayMsg* msg)
+bool CDPlayLobby::HandleSystemLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg)
 {
     return true;
 }
 
 VA(0x00499900, 0x97)
 DC_ADDRESS(0x08b964, 0x4)
-bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* connectionArray)
+bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
 {
     if (!m_lpDP)
         return false;
-    m_pConnectionArray = connectionArray;
-    connectionArray->destroy(1);
+    m_pConnectionArray = pConnectionArray;
+    pConnectionArray->destroy(1);
     m_hRes = m_lpDP->EnumConnections(&m_guid, enumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAYLOBBY);
     bool ok = m_hRes >= 0;
@@ -1339,63 +1339,63 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* connectionA
 
 VA(0x004999a0, 0x75)
 DC_ADDRESS(0x08b968, 0x48)
-bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* groupArray, unsigned long dpidParent, unsigned long flags)
+bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsigned long dpidParent, unsigned long dwFlags)
 {
-    m_pGroupArray = groupArray;
-    groupArray->destroy(1);
-    m_hRes = m_lpDP->EnumGroupsInGroup(dpidParent, NULL, enumGroupsCallback, this, flags);
+    m_pGroupArray = pGroupArray;
+    pGroupArray->destroy(1);
+    m_hRes = m_lpDP->EnumGroupsInGroup(dpidParent, NULL, enumGroupsCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00499a20, 0x72)
 DC_ADDRESS(0x08b9b0, 0x46)
-bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* playerArray, unsigned long dpidGroup, unsigned long flags)
+bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, unsigned long dwFlags)
 {
-    m_pPlayerArray = playerArray;
-    playerArray->destroy(1);
-    m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, NULL, enumPlayersCallback, this, flags);
+    m_pPlayerArray = pPlayerArray;
+    pPlayerArray->destroy(1);
+    m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, NULL, enumPlayersCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00499aa0, 0x78)
 DC_ADDRESS(0x08b9f8, 0x70)
-bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* playerArray, unsigned long dpidGroup, _GUID* guidInstance, unsigned long flags)
+bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
-    m_pPlayerArray = playerArray;
-    playerArray->destroy(1);
-    m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, guidInstance, enumPlayersCallback, this,
-                                      flags | DPENUMPLAYERS_SESSION);
+    m_pPlayerArray = pPlayerArray;
+    pPlayerArray->destroy(1);
+    m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, enumPlayersCallback, this,
+                                      dwFlags | DPENUMPLAYERS_SESSION);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00499b20, 0x89)
 DC_ADDRESS(0x08ba68, 0x46)
-bool CDPlayLobby::EnumAddress(void* conn, unsigned long size, CAutoArray<CDPlayAddressElement>* array)
+bool CDPlayLobby::EnumAddress(void* pConn, unsigned long size, CAutoArray<CDPlayAddressElement>* pArray)
 {
-    m_pAddressArray = array;
-    array->destroy(1);
-    m_hRes = m_lpLobby->EnumAddress(EnumAddressCallback, conn, size, this);
+    m_pAddressArray = pArray;
+    pArray->destroy(1);
+    m_hRes = m_lpLobby->EnumAddress(EnumAddressCallback, pConn, size, this);
     bool ok = m_hRes >= 0;
     return ok;
 }
 
 VA(0x00499bb0, 0xAA)
 DC_ADDRESS(0x08bab0, 0x4c)
-bool CDPlayLobby::AddAddressEnum(const GUID* guid, unsigned long dataSize, const void* data)
+bool CDPlayLobby::AddAddressEnum(const GUID* guid, unsigned long dataSize, const void* pData)
 {
-    CDPlayAddressElement* element = new CDPlayAddressElement(guid, data, dataSize);
+    CDPlayAddressElement* element = new CDPlayAddressElement(guid, pData, dataSize);
     m_pAddressArray->add(element);
     return true;
 }
 
 VA(0x00499c60, 0x1B8)
 DC_ADDRESS(0x08bafc, 0xa6)
-bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* ipAddress)
+bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
 {
-    ipAddress[0] = 0;
+    sIPAddress[0] = 0;
     unsigned long size;
     unsigned char* buf = getPlayerAddress(dpid, &size);
     if (!buf)
@@ -1405,12 +1405,12 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* ipAddress)
     for (unsigned long i = 0; i < addresses.getCount(); ++i) {
         CDPlayAddressElement* elem = addresses.get(i);
         if (memcmp(&elem->m_guid, &DPAID_INet, sizeof(GUID)) == 0) {
-            strcpy(ipAddress, elem->m_pData);
+            strcpy(sIPAddress, elem->m_pData);
             break;
         }
     }
     ::operator delete(buf);
-    if (!ipAddress[0])
+    if (!sIPAddress[0])
         return false;
     return true;
 }
@@ -1424,30 +1424,30 @@ int __stdcall EnumAddressCallback(const GUID& guidDataType, unsigned long dwData
 
 VA(0x00499e50, 0x1F)
 DC_ADDRESS(0x08bbc4, 0x18)
-int __stdcall enumSession(const DPSESSIONDESC2* dpSessionDesc, unsigned long* lpdwTimeOut, unsigned long flags, void* context)
+int __stdcall enumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(context)->AddSessionEnum(dpSessionDesc, flags);
+    return static_cast<CDPlay*>(lpContext)->AddSessionEnum(lpDPSessionDesc, dwFlags);
 }
 
 VA(0x00499e70, 0x2B)
 DC_ADDRESS(0x08bbdc, 0x30)
-int __stdcall enumConnectionsCallback(const GUID* lpguidSP, void* connection, unsigned long connectionSize, const DPNAME* name, unsigned long flags, void* context)
+int __stdcall enumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(context)->AddConnectionEnum(lpguidSP, connection, connectionSize, name, flags);
+    return static_cast<CDPlay*>(lpContext)->AddConnectionEnum(lpguidSP, lpConnection, dwConnectionSize, lpName, dwFlags);
 }
 
 VA(0x00499ea0, 0x23)
 DC_ADDRESS(0x08bc0c, 0x1c)
-int __stdcall enumGroupsCallback(unsigned long dpid, unsigned long playerType, const DPNAME* name, unsigned long flags, void* context)
+int __stdcall enumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(context)->AddGroupEnum(dpid, name, flags);
+    return static_cast<CDPlay*>(lpContext)->AddGroupEnum(dpid, lpName, dwFlags);
 }
 
 VA(0x00499ed0, 0x23)
 DC_ADDRESS(0x08bc28, 0x5c)
-int __stdcall enumPlayersCallback(unsigned long dpid, unsigned long playerType, const DPNAME* name, unsigned long flags, void* context)
+int __stdcall enumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext)
 {
-    return static_cast<CDPlay*>(context)->AddPlayerEnum(dpid, name, flags);
+    return static_cast<CDPlay*>(lpContext)->AddPlayerEnum(dpid, lpName, dwFlags);
 }
 #if 0  // @carcass -- located @stub bodies, PROVEN, in retail RVA order
 

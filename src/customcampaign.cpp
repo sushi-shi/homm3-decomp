@@ -247,13 +247,13 @@ int TStreamBufFile::write(const void* data, int size)
 VA(0x00483f50, 0x26)
 DC_ADDRESS(0x0a8ba0, 0xcc)
 MAC_ADDRESS(0x091c5c, 0xdc)
-int heroPower(hero* candidate)
+int heroPower(hero* this_hero)
 {
-    int primary = candidate->getPrimarySkillTotal();
+    int primary = this_hero->getPrimarySkillTotal();
     int skills = 0;
     // DC game.cpp:3281 reads the array in place.
     for (int skill = 0; skill < g_crossoverSecondarySkills; ++skill)
-        skills += candidate->SSLevel[skill];
+        skills += this_hero->SSLevel[skill];
     // DC line 3284 adds sec_skill to pri_skill.
     return primary + skills;
 }

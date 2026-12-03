@@ -73,12 +73,12 @@ bool army::findFlyerAttackCell(int target) const
 VA(0x004b46c0, 0x2F9)
 DC_ADDRESS(0x0a1430, 0xe4)
 MAC_ADDRESS(0x0c8070, 0x14c)
-bool army::validFlight(int destIndex, bool literalTest) const
+bool army::validFlight(int destIndex, bool bLiteralTest) const
 {
     if (!combatManager::validHex(destIndex))
         return false;
 
-    if (literalTest || groupToAttack == -1 || indexToAttack == -1) {
+    if (bLiteralTest || groupToAttack == -1 || indexToAttack == -1) {
         if (combatManager::getDistance(gridIndex, destIndex) > getSpeed()
                 && !gpCombatManager->InPlacementPhase)
             return false;
@@ -100,7 +100,7 @@ bool army::validFlight(int destIndex, bool literalTest) const
 VA(0x004b49c0, 0x76)
 DC_ADDRESS(0x0a1514, 0x7c)
 MAC_ADDRESS(0x0c81bc, 0xe4)
-int army::flyTo(int destIndex, bool restoreFacing)
+int army::flyTo(int destIndex, bool restore_facing)
 {
     if (combatManager::validHex(destIndex)) {
         int oldFacing = facing;
@@ -108,7 +108,7 @@ int army::flyTo(int destIndex, bool restoreFacing)
         removeBinding();
         fly(destIndex);
         addAura();
-        if (facing != oldFacing && restoreFacing)
+        if (facing != oldFacing && restore_facing)
             this->turn(true);
         playAnimation(cs_wait, 1, 0);
         checkObstacleAttacks(false);
@@ -243,7 +243,7 @@ int army::fly(int destIndex)
 VA(0x004b4e90, 0x76)
 DC_ADDRESS(0x0a19a0, 0xdc)
 MAC_ADDRESS(0x0c887c, 0xe4)
-int army::teleportTo(int destIndex, bool restoreFacing)
+int army::teleportTo(int destIndex, bool restore_facing)
 {
     if (combatManager::validHex(destIndex)) {
         int oldFacing = facing;
@@ -251,7 +251,7 @@ int army::teleportTo(int destIndex, bool restoreFacing)
         removeBinding();
         teleport(destIndex);
         addAura();
-        if (facing != oldFacing && restoreFacing)
+        if (facing != oldFacing && restore_facing)
             this->turn(true);
         playAnimation(cs_wait, 1, 0);
         checkObstacleAttacks(false);

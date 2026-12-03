@@ -10,6 +10,6 @@ enum ECursorMoveTuning {
     CURSOR_TILE_PIXELS = 32
 };
 
-void sendMapChange(CMapChange* mapChange);  // 0x482390, dc 0x7c9f8
+void sendMapChange(CMapChange* pMapChange);  // 0x482390, dc 0x7c9f8
 
 #endif  /* HOMM3_CURSOR_H */

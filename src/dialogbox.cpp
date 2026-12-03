@@ -152,10 +152,10 @@ MAC_COMPGEN_ADDRESS(0x0a23a8, 0x60, IMPLICIT_DTOR, CTextDialog)
 
 // Original: CTextDialog::CTextDialog; dialogbox.cpp:139
 DC_ADDRESS(0x081d8c, 0x74)
-CTextDialog::CTextDialog(const char* text, font* currentFont, unsigned winType)
+CTextDialog::CTextDialog(const char* cText, font* pFont, unsigned winType)
     : TDialogBox(winType), pTextWidget(NULL)
 {
-    setup(text, currentFont);
+    setup(cText, pFont);
 }
 
 VA(0x004907e0, 0x31)
@@ -170,14 +170,14 @@ CTextDialog::CTextDialog(unsigned winType)
 VA(0x00490820, 0x26B)
 DC_ADDRESS(0x081e38, 0xc8)
 MAC_ADDRESS(0x0a20f4, 0x17c)
-unsigned char CTextDialog::setup(const char* text, font* currentFont)
+unsigned char CTextDialog::setup(const char* cText, font* pFont)
 {
     int winX;
     int winY;
     int winWidth;
     int winHeight;
 
-    calcDimensions(text, currentFont, winX, winY, winWidth, winHeight);
+    calcDimensions(cText, pFont, winX, winY, winWidth, winHeight);
     x = winX;
     y = winY;
     width = winWidth;
@@ -186,7 +186,7 @@ unsigned char CTextDialog::setup(const char* text, font* currentFont)
 
     pTextWidget = new textWidget(
         20, 40, winWidth - 40, winHeight - 40,
-        text, currentFont->get_Name(), font::PRIMARY, -1,
+        cText, pFont->get_Name(), font::PRIMARY, -1,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(pTextWidget);
     addWidget(pTextWidget, -1);
@@ -196,16 +196,16 @@ unsigned char CTextDialog::setup(const char* text, font* currentFont)
 VA(0x00490a90, 0x8C)
 DC_ADDRESS(0x081f00, 0x98)
 MAC_ADDRESS(0x0a2270, 0xd4)
-void CTextDialog::calcDimensions(const char* text, font* currentFont,
+void CTextDialog::calcDimensions(const char* cText, font* pFont,
                                  int& winX, int& winY,
                                  int& winWidth, int& winHeight)
 {
-    int lines = currentFont->LineLength(text, 344);
-    winHeight = currentFont->fs.height;
+    int lines = pFont->LineLength(cText, 344);
+    winHeight = pFont->fs.height;
     winHeight *= lines;
-    winWidth = currentFont->LongestLineWidth(text);
+    winWidth = pFont->LongestLineWidth(cText);
     if (winWidth > 344)
-        winWidth = currentFont->LongestWrappedLineWidth(text, 344);
+        winWidth = pFont->LongestWrappedLineWidth(cText, 344);
 
     winWidth = ((winWidth + EDGE_SIZE - 1) & ~(EDGE_SIZE - 1)) + 40;
     winHeight += 40;
@@ -228,8 +228,8 @@ int CTextDialog::exitDialog(message& msg)
 VA(0x00490b50, 0x17)
 DC_ADDRESS(0x081fb0, 0x50)
 MAC_ADDRESS(0x0a2370, 0x38)
-void CTextDialog::updateText(const char* newText)
+void CTextDialog::updateText(const char* cNewText)
 {
     if (pTextWidget)
-        pTextWidget->setText(newText);
+        pTextWidget->setText(cNewText);
 }

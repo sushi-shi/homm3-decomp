@@ -564,7 +564,7 @@ protected:
 public:
     char m_paddingAfterTownId[3];
     generator();
-    void initialize(long newOwner);
+    void initialize(long new_owner);
 
     // Dreamcast's generator-event xref records three calls to get_owner;
     // inlined in retail.
@@ -916,20 +916,20 @@ public:
     // gpGame->players[townToView->owner] with the town it is showing,
     // and branches on the byte result - the arity and the return type
     // both.
-    bool addGarrisonHero(town* ourTown);
+    bool addGarrisonHero(town* our_town);
     int buildingsOwned(int townType, int buildingId, int mageLevel);
     bool hasMobileHero();
     int nextHero();
     int nextTown();
-    int numOfGivenArtifact(int whichArtifact) const;
+    int numOfGivenArtifact(int iWhichArtifact) const;
     int findHero(int id) const;
     int findTown(int id) const;
     // ?IsHuman@playerData@@QBA_NXZ / ?IsLocalHuman@playerData@@QBA_NXZ
     bool isLocalHuman() const;
     char* getName();
-    void setName(char* newName);
-    void assignNetInfo(CNetPlayerInfo* netPlayerInfo);
-    void getNetInfo(CNetPlayerInfo* netPlayerInfo);
+    void setName(char* cNewName);
+    void assignNetInfo(CNetPlayerInfo* pNetPlayerInfo);
+    void getNetInfo(CNetPlayerInfo* pNetPlayerInfo);
     void clearNetInfo();
     // 0x4b9f40 (claimed in src/game.cpp). town::can_build,
     // can_ever_build and get_buildable_mask all call it on
@@ -937,7 +937,7 @@ public:
     bool hasCapitol();
     void init();
     bool hasGivenArtifact(int artifact);
-    void guessGrailLocation(long playerId);  // 0x4bae50
+    void guessGrailLocation(long player_id);  // 0x4bae50
 };
 #pragma pack(pop)
 SIZE(playerData, 360);
@@ -1179,7 +1179,7 @@ public:
     int getNewBoatId();  // 0x4bb170
     // Original CreateBoat public encodes _NC: bool remote move, signed type.
     int createBoat(int x, int y, int z, int owner,
-                   bool isRemoteMove, signed char type);  // 0x4bb250
+                   bool bIsRemoteMove, signed char type);  // 0x4bb250
     THeroID getNewHeroId(int playerPos, THeroClass excluded,
                         bool preferAlignment,
                         THeroClass preferredClass);  // 0x4bb5e0
@@ -1192,9 +1192,9 @@ public:
     void rehomeCampaignHeroSetup(int heroId);  // 0x486110
     // DC game.cpp:10132
     type_point getPuzzleOrigin() const;  // 0x4cea70
-    void setRandomHeroArmies(int heroId, int cheat,
+    void setRandomHeroArmies(int iHero, int bCheat,
                              bool minimal);  // 0x4c9730
-    TArtifact getRandomArtifactId(int artifactClass);  // 0x4c94d0
+    TArtifact getRandomArtifactId(int ArtifactClass);  // 0x4c94d0
     void setupTowns();
     void checkHeroConsistency();
     int getRandomNumTroops(int whichMon);
@@ -1208,20 +1208,20 @@ public:
     ESpellId getRandomSpell(std::bitset<5> spellLevels);  // 0x4c95a0
     ESpellId getRandomSpell(int level);
     boat* getHeroBoat(int id, bool occupied);  // 0x4ce900
-    int getHeroId(type_point heroLocation);
+    int getHeroId(type_point hero_location);
     int getMineId(int x, int y, int z);
     int getGarrisonId(int x, int y, int z);
     int heroIdToHeroPos(playerData* pPlayer, int id);
     int townIdToTownPos(playerData* pPlayer, int id);
     int getTownId(int x, int y, int z);  // 0x4bb870
-    int mineTypesOwned(int whichPlayer, int mineType);  // 0x4bae70
+    int mineTypesOwned(int iWhichPlayer, int iMineType);  // 0x4bae70
     int getGeneratorId(int x, int y, int z);  // 0x4bb900
     int getBoatsBuilt();  // 0x4cce30
     // 0x4baf00, its link-order neighbour. countOnly stops at the piece
     // count; otherwise the shared puzzlePiecesRemoved bitset is re-rolled.
     int setupPuzzlePieces(int whichPlayer, int countOnly);
-    void giveArmy(armyGroup* thisMonInfo, int monType,
-                  int monNum, int slot);  // 0x4ca340
+    void giveArmy(armyGroup* thisMonInfo, int iMonType,
+                  int iMonNum, int slot);  // 0x4ca340
     int experienceValueOfStack(const armyGroup* whichGroup,
                                const hero* whichHero);  // 0x4ca3b0
     void insertObject(int x, int y, int z, int objType,
@@ -1244,15 +1244,15 @@ public:
     void claimShipyard(type_point location, int newPlayerOwner);  // 0x4c6a30
     // Original ClaimTown public ends in _N0: both latches are bool.
     void claimTown(int townId, int newPlayerOwner,
-                   bool isRemoteMove,
-                   bool checkEndGame);  // 0x4c61e0
+                   bool bIsRemoteMove,
+                   bool check_end_game);  // 0x4c61e0
     void claimMine(int mineId, int newPlayerOwner,
-                   type_action_type actionType);  // 0x4c66e0
+                   type_action_type action_type);  // 0x4c66e0
     void claimGenerator(int generatorId, int newPlayerOwner);  // 0x4c67b0
     void claimGarrison(int garrisonId, int newPlayerOwner);  // 0x4c6960
-    void recordClaimMine(long id, long newOwner);  // 0x49bf90
+    void recordClaimMine(long id, long new_owner);  // 0x49bf90
 
-    void recordClaimTown(long id, long newOwner);
+    void recordClaimTown(long id, long new_owner);
     static int __fastcall saveString(TAbstractFile* outfile, std::string& s);
     // DC game.cpp:2492/2531 and the class method records explicitly
     // declare static loadString/saveString with a string reference.
@@ -1269,11 +1269,11 @@ private:
 public:
     bool isHumanAlly(int player_number) const;
     // event_record.obj owns 0x49d6c0's body.
-    void clearEventRecords(char playerId);
+    void clearEventRecords(char player_id);
     type_point getUndergroundGateExit(const NewmapCell* cell) const;
     bool getRandomLithExit(long color, type_point& result) const;
     bool getRandomLith(const std::vector<type_point>& points,
-                                  type_point& result, long cellType,
+                                  type_point& result, long cell_type,
                                   long excluded) const;  // 0x4cdb80
     bool getRandomLith(long color, long excluded,
                                   type_point& result) const;
@@ -1283,7 +1283,7 @@ public:
     // built with `new`, two vtable stores and the cell's +0x00/+0x22/+0x24
     // copied into it, reached with the cell and the point on the stack.
     void recordEraseObject(NewmapCell* cell, type_point point);  // 0x49c390
-    void recordShowBoat(boat* currentBoat, type_point point);  // 0x49c900
+    void recordShowBoat(boat* current_boat, type_point point);  // 0x49c900
     void calculateProduction();
     short getBaseMapScore() const;
     short getCurrentTurn() const;
@@ -1293,11 +1293,11 @@ public:
     void perMonth();
     void setVisibility(const int startX, const int startY, const int z,
                        const int whichPlayer, int range,
-                       unsigned char remoteMove);  // 0x49cdd0
+                       unsigned char remote_move);  // 0x49cdd0
     // event_record.cpp:1189 in the DC roster (dc 0x8e54c), the negative
     // twin of SetVisibility above and the same five parameters in the same
     // order. DoEventCoverOfDarkness is its caller.
-    void resetVisibility(int startX, int startY, int z,
+    void resetVisibility(int start_x, int start_y, int z,
                          int whichPlayer, int range);
     void resetAllPlayerVisibility();
     void turnOnAIMusic();  // 0x4c6f80
@@ -1307,12 +1307,12 @@ public:
     void showComputerScreen();
     // Open hands it the formatted turn banner and the acting game position
     // when the protocol is hotseat.
-    void waitForPlayer(char* text, int playerId);  // 0x4ca840
-    int transmitSaveGame(int toWho, int thisPlayerDead,
+    void waitForPlayer(char* cText, int iPlayer);  // 0x4ca840
+    int transmitSaveGame(int iToWho, int thisPlayerDead,
                          bool inGame, bool makeOrig);
     // DC game.cpp:10587 names the received-save body. Retail's transmit-init
     // handlers independently prove the five arguments and 0x4cbd40 entry.
-    int receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
+    int receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         unsigned char inGame, unsigned char isDiff);
     void doNewTurn();
     void showHeroesLogo();
@@ -1338,9 +1338,9 @@ private:
     int saveHeroPool(TAbstractFile* outfile);
 
 public:
-    int loadGame(const char* filename, int isOrigData, int isQuickLoad);
-    bool saveGame(const char* filename, bool determineSuffix,
-                  bool campaignWinMode, bool compressIt, bool xferFile);
+    int loadGame(const char* filename, int bIsOrigData, int bIsQuickLoad);
+    bool saveGame(const char* filename, bool bDetermineSuffix,
+                  bool bCampaignWinMode, bool compressIt, bool xferFile);
 
 private:
     int load(TAbstractFile* infile);  // 0x4bcda0
@@ -1356,9 +1356,9 @@ private:
 
 public:
     // 0x4bf780 (dc 0xaa7e0).
-    void validateVictoryLossConditions(bool checkMapLocations);
+    void validateVictoryLossConditions(bool check_map_locations);
     void giveTroopsToNeutralTowns();
-    void giveTroopsToNeutralTown(int townId);  // 0x4bf570
+    void giveTroopsToNeutralTown(int iTownId);  // 0x4bf570
     void setupOrigData();
     void newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion);
@@ -1414,7 +1414,7 @@ public:
     // The random-object pass and the monster roll it drives. Both bodies
     // are claimed in game.cpp.
     TCreatureType getRandomMonster(int minLevel, int maxLevel);  // 0x4c92c0
-    int computeDailyGold(int whichPlayer, bool includeSilo);
+    int computeDailyGold(int iWhichPlayer, bool include_silo);
     void cancelComputerScreen();
     void makeTerrainVisible(int whichPlayer, unsigned short visMask);
     // 0x4c9990. town::destroy_extra_capitol calls it, and
@@ -1427,10 +1427,10 @@ public:
     // retail's own `ret` immediate - 0xc, 0xc, 0xc, 8.
     void recordHideBoat(boat* currentBoat, unsigned char occupied,
                           int occupyingHero);  // 0x49c560
-    void recordMove(hero* who, int direction,
+    void recordMove(hero* current_hero, int direction,
                      type_point destination);  // 0x49cd50
-    void recordPlayerDeath(char playerId);
-    void recordTeleport(hero* who, type_point destination);  // 0x49cf50
+    void recordPlayerDeath(char player_id);
+    void recordTeleport(hero* current_hero, type_point destination);  // 0x49cf50
     void showLuckInfo(hero* thisHero, int mbType);
     void showMoraleInfo(hero* thisHero, int mbType);
     void recordHideHero(hero* who, char newOwner,
@@ -1581,7 +1581,7 @@ public:
     }
     void playRecordedEvents();
     unsigned char replayAvailable() const;
-    int getNumThievesGuilds(int whichPlayer);
+    int getNumThievesGuilds(int iWhichPlayer);
 
 private:
     // Original AAA_N publics prove private bool results for both helpers.
@@ -1597,9 +1597,9 @@ private:
 
 public:
     // Original DC ViewArmy public ends HH_N3@Z: both UI flags are bool.
-    void viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
-                  const town* thisTown, int x, int y,
-                  bool showDismiss, bool isQuickView);
+    void viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
+                  const town* this_town, int x, int y,
+                  bool show_dismiss, bool isQuickView);
     void overview();
 
     // Original Game.h:973/974/979 separates the null and valid return paths.

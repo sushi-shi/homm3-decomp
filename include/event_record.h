@@ -78,7 +78,7 @@ public:
     // Retail's record_move (0x49cd50) expands this: the hero, its CURRENT
     // facing byte snapshotted into restore_flag, the step direction, the
     // hero's own map point into source and the caller's into destination.
-    type_record_move_hero(hero* who, char direction, type_point destination);
+    type_record_move_hero(hero* who, char _direction, type_point _destination);
 
     DC_ADDRESS(0x08ec60, 0x6c)
     type_record_move_hero() {}
@@ -98,7 +98,7 @@ public:
     // record_teleport (0x49cf50) reads hero+0x47 TWICE - once at the call
     // site for this argument and once inside the base body for
     // restore_flag - which is what proves the facing is forwarded here.
-    type_record_teleport(hero* who, type_point destination);
+    type_record_teleport(hero* who, type_point _destination);
 
     DC_ADDRESS(0x08ed18, 0x3c)
     type_record_teleport() {}
@@ -120,7 +120,7 @@ public:
     virtual void replay(bool draw) OVERRIDE;
     virtual void undo() OVERRIDE;
 
-    type_record_claim_mine(long id, char newOwner);
+    type_record_claim_mine(long _id, char _owner);
 
     DC_ADDRESS(0x08eda0, 0x3c)
     type_record_claim_mine() {}
@@ -134,7 +134,7 @@ public:
 // towns[id].owner; undo restores old_owner from the following byte.
 class type_record_claim_town : public type_record_claim_mine {
 public:
-    type_record_claim_town(long id, char newOwner);
+    type_record_claim_town(long _id, char _new_owner);
 
     DC_ADDRESS(0x08ee28, 0x3c)
     type_record_claim_town() {}
@@ -191,7 +191,7 @@ public:
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
     virtual void undo() OVERRIDE;
-    type_record_show_boat(boat* currentBoat, type_point location);
+    type_record_show_boat(boat* _current_boat, type_point _location);
 
     DC_ADDRESS(0x08ef38, 0x6c)
     type_record_show_boat() {}
@@ -211,8 +211,8 @@ public:
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
     virtual void undo() OVERRIDE;
-    type_record_erase(type_point location, long objectId,
-                      unsigned long extraInfo, long objectIndex);
+    type_record_erase(type_point _location, long _object_id,
+                      unsigned long _extra_info, long _object_index);
 
     DC_ADDRESS(0x08eff0, 0x54)
     type_record_erase() {}
@@ -258,8 +258,8 @@ public:
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
     virtual void undo() OVERRIDE;
-    type_record_show_hero(hero* who, char newOwner, type_point location,
-                          unsigned char onBoat);
+    type_record_show_hero(hero* _hero, char _owner, type_point _location,
+                          unsigned char _is_boat);
 
     DC_ADDRESS(0x08f118, 0x6c)
     type_record_show_hero() {}
@@ -280,7 +280,7 @@ public:
 
     DC_ADDRESS(0x08f1d0, 0x3c)
     type_record_player_death() {}
-    type_record_player_death(char playerId);
+    type_record_player_death(char _player_id);
     virtual void undo() OVERRIDE;
 
     // Retail replay sign-extends this serialized byte for both the player-name
@@ -308,7 +308,7 @@ public:
     // (dc 0x8f258). Neither survives as a retail body - the carve leaves no
     // row between save (0x49bdf0) and replay (0x49be60) - so Complete
     // expanded both into game::SetVisibility / game::ResetVisibility.
-    void addChange(int x, int y, int z, short oldValue, short newValue);
+    void addChange(int x, int y, int z, short old_value, short new_value);
 
     // E:\gamedcs\event_record.h:319
     DC_ADDRESS(0x08f258, 0x18)

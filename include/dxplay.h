@@ -299,55 +299,55 @@ public:
     CDPlay();
     virtual ~CDPlay();
     virtual bool Init();
-    virtual bool InitConnection(CDPlayConnection* connection);
+    virtual bool InitConnection(CDPlayConnection* pConnection);
     virtual bool HostSession(char* sessionName,
-        unsigned long flags, unsigned long maxPlayers, char* password);
-    virtual bool JoinSession(GUID* sessionGuid, char* password);
+        unsigned long dwFlags, unsigned long maxPlayers, char* password);
+    virtual bool JoinSession(GUID* lpSessionGuid, char* pPassword);
     virtual bool StartSession(unsigned long groupId);
     virtual bool CloseSession();
-    virtual unsigned long createPlayer(char* playerName, void* data,
-        unsigned long size, void* event);
+    virtual unsigned long createPlayer(char* sPlayerName, void* lpData,
+        unsigned long dwSize, void* hEvent);
     virtual bool DestroyPlayer(unsigned long playerId);
-    virtual unsigned long CreateGroup(char* groupName, void* groupData,
-        unsigned long groupDataSize, bool stagingArea);
+    virtual unsigned long CreateGroup(char* sGroupName, void* pGroupData,
+        unsigned long dwGroupDataSize, bool stagingArea);
     virtual bool DestroyGroup(unsigned long groupId);
     virtual bool DeleteGroupFromGroup(unsigned long dpidParent,
         unsigned long dpidGroup);
-    virtual bool SetGroupName(unsigned long groupId, char* shortName,
-        char* longName, unsigned long flags);
-    virtual bool SetGroupData(unsigned long groupId, void* data,
-        unsigned long dataSize, unsigned long flags);
+    virtual bool SetGroupName(unsigned long groupId, char* sShort,
+        char* sLong, unsigned long dwFlags);
+    virtual bool SetGroupData(unsigned long groupId, void* pData,
+        unsigned long dwDataSize, unsigned long dwFlags);
     virtual bool SetPlayerName(unsigned long playerId,
-        char* shortName, char* longName, unsigned long flags);
-    virtual bool SetPlayerData(unsigned long playerId, void* data,
-        unsigned long dataSize, unsigned long flags);
+        char* sShort, char* sLong, unsigned long dwFlags);
+    virtual bool SetPlayerData(unsigned long playerId, void* pData,
+        unsigned long dwDataSize, unsigned long dwFlags);
     virtual void* getGroupData(unsigned long groupId, unsigned long* pdwSize,
-        unsigned long flags);
-    virtual bool GetGroupName(unsigned long groupId, char* shortName,
-        int maxShort, char* longName, int maxLong);
+        unsigned long dwFlags);
+    virtual bool GetGroupName(unsigned long groupId, char* sShort,
+        int maxShort, char* sLong, int maxLong);
     virtual void* getPlayerData(unsigned long playerId, unsigned long* pdwSize,
-        unsigned long flags);
+        unsigned long dwFlags);
     virtual bool GetPlayerName(unsigned long playerId,
-        char* shortName, int maxShort, char* longName, int maxLong);
+        char* sShort, int maxShort, char* sLong, int maxLong);
     virtual unsigned long CreateGroupInGroup(unsigned long dpidParent,
-        char* groupName, void* groupData, unsigned long dataSize,
+        char* sGroupName, void* pGroupData, unsigned long dataSize,
         bool stagingArea);
     virtual bool AddPlayerToGroup(unsigned long groupId,
         unsigned long playerId);
     virtual bool DeletePlayerFromGroup(unsigned long groupId,
         unsigned long playerId);
-    virtual bool UpdateSessionDesc(DPSESSIONDESC2* sessionDesc);
+    virtual bool UpdateSessionDesc(DPSESSIONDESC2* lpSessionDesc);
     virtual DPSESSIONDESC2* getCurrSession();
     virtual bool EnumConnections(
-        CAutoArray<CDPlayConnection>* connectionArray);
-    virtual bool EnumSessions(CAutoArray<CDPlaySession>* sessionArray,
-        unsigned long timeOut, unsigned long flags);
+        CAutoArray<CDPlayConnection>* pConnectionArray);
+    virtual bool EnumSessions(CAutoArray<CDPlaySession>* pSessionArray,
+        unsigned long timeOut, unsigned long dwFlags);
     virtual bool EnumGroups(CAutoArray<CDPlayGroup>* groups,
-        GUID* instance, unsigned long flags);
+        GUID* instance, unsigned long dwFlags);
     virtual bool EnumPlayers(CAutoArray<CDPlayPlayer>* players,
-        GUID* instance, unsigned long flags);
+        GUID* instance, unsigned long dwFlags);
     virtual bool EnumGroupPlayers(CAutoArray<CDPlayPlayer>* players,
-        unsigned long groupId, GUID* instance, unsigned long flags);
+        unsigned long groupId, GUID* instance, unsigned long dwFlags);
 
     VA(0x00496c70, 0x21)
     DC_ADDRESS(0x08bee8, 0x1c)
@@ -366,13 +366,13 @@ public:
     // E:\gamedcs\dxplay.h:375
     DC_ADDRESS(0x101d98, 0x6)
     long getLastError() { return m_hRes; }
-    virtual bool Send(void* data, unsigned long size,
+    virtual bool Send(void* lpData, unsigned long dwSize,
         unsigned long idFrom, unsigned long idTo, bool guaranteed);
-    virtual bool SendChat(char* msg, unsigned long idFrom,
+    virtual bool SendChat(char* sMsg, unsigned long idFrom,
         unsigned long idTo);
-    virtual bool Receive(unsigned long* fromID, unsigned long* toID,
-        CDPlayMsg* msg, unsigned long flags);
-    virtual void getErrorDesc(long error, char* descriptionOut);
+    virtual bool Receive(unsigned long* pFromID, unsigned long* pToID,
+        CDPlayMsg* pMsg, unsigned long dwFlags);
+    virtual void getErrorDesc(long error, char* sDesc);
 
     VA(0x00496cb0, 0x4)
     DC_ADDRESS(0x08bf0c, 0x8)
@@ -382,7 +382,7 @@ public:
     }
     virtual bool FlushReceiveQueue();
     virtual unsigned char* getPlayerAddress(
-        unsigned long dpid, unsigned long* sizeOut);
+        unsigned long dpid, unsigned long* pSize);
     virtual bool GetCaps(DPCAPS* dpCaps, bool guaranteed);
     // Native publics use AAK0: two unsigned-long output references.
     virtual bool GetSendQueueSize(
@@ -412,7 +412,7 @@ protected:
         return true;
     }
     virtual bool ReceiveSystemMsg(
-        unsigned long toID, CDPlayMsg* msg);
+        unsigned long toID, CDPlayMsg* pMsg);
 
     VA(0x00496cd0, 0x5)
     DC_ADDRESS(0x08bf18, 0x4)
@@ -503,11 +503,11 @@ protected:
         return true;
     }
     virtual bool SysMsgHost(
-        DPMSG_GENERIC* sysMsg, unsigned long toID);
+        DPMSG_GENERIC* pSysMsg, unsigned long toID);
     virtual bool SysMsgCreatePlayerOrGroup(
-        DPMSG_CREATEPLAYERORGROUP* sysMsg, unsigned long toID);
+        DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID);
     virtual bool SysMsgDestroyPlayerOrGroup(
-        DPMSG_DESTROYPLAYERORGROUP* sysMsg, unsigned long toID);
+        DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID);
 
 public:
     // The DirectPlay enum trampolines are file-scope callbacks that forward to
@@ -515,25 +515,25 @@ public:
     // reordering (vtable slots 58-61 are unchanged).
     // DC free enum callbacks 0x8bbc4..0x8bc28 call the protected virtuals;
     // retail 0x499e50..0x499ed0 preserves their address-taken stdcall ABI.
-    friend int __stdcall enumSession(const DPSESSIONDESC2* dpSessionDesc, unsigned long* lpdwTimeOut, unsigned long flags, void* context);
-    friend int __stdcall enumConnectionsCallback(const GUID* lpguidSP, void* connection, unsigned long connectionSize, const DPNAME* name, unsigned long flags, void* context);
-    friend int __stdcall enumGroupsCallback(unsigned long dpid, unsigned long playerType, const DPNAME* name, unsigned long flags, void* context);
-    friend int __stdcall enumPlayersCallback(unsigned long dpid, unsigned long playerType, const DPNAME* name, unsigned long flags, void* context);
+    friend int __stdcall enumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall enumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall enumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall enumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
 
 protected:
     // The DirectPlay enum trampolines are file-scope callbacks that forward to
     // these virtuals through the lpContext object; keep them reachable without
     // reordering (vtable slots 58-61 are unchanged).
     virtual bool AddGroupEnum(
-        unsigned long dpid, const DPNAME* name, unsigned long flags);
+        unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags);
     virtual bool AddPlayerEnum(
-        unsigned long dpid, const DPNAME* name, unsigned long flags);
+        unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags);
     virtual bool AddSessionEnum(
-        const DPSESSIONDESC2* dpSessionDesc, unsigned long flags);
+        const DPSESSIONDESC2* lpDPSessionDesc, unsigned long dwFlags);
     virtual bool AddConnectionEnum(
-        const GUID* lpguidSP, void* connection,
-        unsigned long connectionSize, const DPNAME* name,
-        unsigned long flags);
+        const GUID* lpguidSP, void* lpConnection,
+        unsigned long dwConnectionSize, const DPNAME* lpName,
+        unsigned long dwFlags);
 
 };
 SIZE(CDPlay, 0x58);
@@ -550,43 +550,43 @@ public:
         char* appName, char* fileName, char* commandLine,
         GUID appGuid, char* executableName);
     CDPlayConnection* createTCPIPConnection(
-        char* ipAddress, char* name, CDPlayConnection* append);
+        char* sIPAddress, char* sName, CDPlayConnection* pConnAppend);
     CDPlayConnection* createIPXConnection(
-        char* name, CDPlayConnection* connAppend);
+        char* sName, CDPlayConnection* pConnAppend);
     CDPlayConnection* createModemConnection(
-        char* name, char* phoneNbr, char* modemString);
+        char* sName, char* sPhoneNbr, char* sModemString);
     CDPlayConnection* createSerialConnection(
-        char* name, struct _DPCOMPORTADDRESS* comportInfo);
+        char* sName, struct _DPCOMPORTADDRESS* comportInfo);
     DPLCONNECTION* getConnectionSettings(
-        unsigned long appId, unsigned long* sizeOut);
+        unsigned long dwAppId, unsigned long* pSize);
     bool SetConnectionSettings(
-        unsigned long appId, DPLCONNECTION* connection);
+        unsigned long dwAppId, DPLCONNECTION* pConnection);
     bool Connect();
-    bool SendStandardLobbyMsg(unsigned long appId, void* data,
-                                       unsigned long size);
-    bool SendLobbyMsg(unsigned long appId, void* data, unsigned long size);
-    bool ReceiveLobbyMsg(unsigned long appId, CDPlayMsg* msg);
+    bool SendStandardLobbyMsg(unsigned long dwAppId, void* pData,
+                                       unsigned long dwSize);
+    bool SendLobbyMsg(unsigned long dwAppId, void* pData, unsigned long dwSize);
+    bool ReceiveLobbyMsg(unsigned long dwAppId, CDPlayMsg* pMsg);
     bool TestLobbied();
     virtual bool EnumLobbyConnections(
-        CAutoArray<CDPlayConnection>* connectionArray);
+        CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool SetGroupConnectionSettings(
-        unsigned long dpidGroup, DPLCONNECTION* connection);
+        unsigned long dpidGroup, DPLCONNECTION* pConnection);
     virtual DPLCONNECTION* getGroupConnectionSettings(
         unsigned long dpidGroup);
     virtual bool EnumGroupsInGroup(
-        CAutoArray<CDPlayGroup>* groupArray,
-        unsigned long dpidParent, unsigned long flags);
+        CAutoArray<CDPlayGroup>* pGroupArray,
+        unsigned long dpidParent, unsigned long dwFlags);
     virtual bool EnumGroupPlayers(
-        CAutoArray<CDPlayPlayer>* playerArray,
-        unsigned long dpidGroup, unsigned long flags);
+        CAutoArray<CDPlayPlayer>* pPlayerArray,
+        unsigned long dpidGroup, unsigned long dwFlags);
     virtual bool EnumGroupPlayersRemote(
         CAutoArray<CDPlayPlayer>* players, unsigned long groupId,
-        GUID* instance, unsigned long flags);
+        GUID* instance, unsigned long dwFlags);
     virtual bool EnumAddress(
-        void* conn, unsigned long size,
-        CAutoArray<CDPlayAddressElement>* array);
+        void* pConn, unsigned long size,
+        CAutoArray<CDPlayAddressElement>* pArray);
     virtual bool GetIPAddress(
-        unsigned long dpid, char* ipAddress);
+        unsigned long dpid, char* sIPAddress);
 
 public:
     // Reachable by the EnumAddress file-scope callback (vtable slot unchanged).
@@ -598,10 +598,10 @@ protected:
     IDirectPlayLobby3A* m_lpLobby;  // +0x58
     CAutoArray<CDPlayAddressElement>* m_pAddressArray;  // +0x5c
     virtual bool HandleSystemLobbyMsg(
-        unsigned long appId, CDPlayMsg* msg);
+        unsigned long dwAppId, CDPlayMsg* pMsg);
     // Reachable by the EnumAddress file-scope callback (vtable slot unchanged).
     virtual bool AddAddressEnum(
-        const GUID* guid, unsigned long dataSize, const void* data);
+        const GUID* guid, unsigned long dataSize, const void* pData);
 
 };
 SIZE(CDPlayLobby, 0x60);

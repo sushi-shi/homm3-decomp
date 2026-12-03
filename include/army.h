@@ -746,9 +746,9 @@ public:
     void walk(int direction, bool end_walk, bool initial_walk);
     bool walkTo(int destIndex, bool restore_facing);
     int fly(int destIndex);
-    int flyTo(int destIndex, bool restoreFacing);
+    int flyTo(int destIndex, bool restore_facing);
     int teleport(int destIndex);
-    int teleportTo(int destIndex, bool restoreFacing);
+    int teleportTo(int destIndex, bool restore_facing);
     long adjustDamage(army* enemy, long base_damage, bool bIsShot,
                        bool simulated, long distance,
                        long* fire_damage) const;
@@ -864,7 +864,7 @@ public:
     void resetPath();
     unsigned char validPath(int destIndex, unsigned char literalTest);
     // Original ValidFlight@@QBA_NH_N.
-    bool validFlight(int destIndex, bool literalTest) const;
+    bool validFlight(int destIndex, bool bLiteralTest) const;
     int validRange(int destIndex);
     inline long damageEnemy(army* enemy, int* iDamage, int* iKilled,
                             bool bIsShot);

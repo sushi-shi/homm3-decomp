@@ -962,7 +962,7 @@ public:
     // DoAdvCommand's route walker hands the trigger cell straight to this
     // dispatcher.
     void doEvent(NewmapCell* eventCell, type_point point);
-    void doAIEvent(NewmapCell* cell, class hero* currentHero,
+    void doAIEvent(NewmapCell* cell, class hero* current_hero,
                    type_point point);
     void deactivateCurrTown(bool waitingPlayer);
     void demobilizeCurrHero(bool waitingPlayer, bool draw_changes);
@@ -983,7 +983,7 @@ public:
                            int numGroups3);
     void doWhirlpool(class hero* who);
     bool doSystemOptions();
-    void heroLoses(class hero* who, int vanishSound);
+    void heroLoses(class hero* who, int vanish_sound);
     void insertSound(int x, int y, int z, int soundPriority, int soundsType);
     void eraseAndFizzle(NewmapCell* eventCell, type_point point,
                         int fizzleSound);
@@ -1006,7 +1006,7 @@ public:
     // cursor.obj's adjacent-monster sweep (0x481900), an advManager member
     // the Dreamcast defines in cursor.cpp. DoEventAnchor passes a local it
     // never reads back.
-    void checkAdjacentMon(int* foughtBattle);
+    void checkAdjacentMon(int* bFoughtBattle);
     void setInitialMapOrigin();
     // 0x4ad470. `ret 0x28` against the Dreamcast's TEN parameters is the arity
     // screen, the 5425/2540 size ratio sits in
@@ -1015,11 +1015,11 @@ public:
     // matched. Both retail call sites fill the left/right pairs in the
     // DC's own order.
     int doCombat(type_point point, class hero* leftHero,
-                 armyGroup* leftArmyGroup, long rightPlayer,
+                 armyGroup* leftArmyGroup, long iRightPlayer,
                  class town* rightTown, class hero* rightHero,
-                 armyGroup* rightArmyGroup, int seed,
-                 bool finishHeroes,
-                 bool alternateLayout);
+                 armyGroup* rightArmyGroup, int iSeed,
+                 bool bFinishHeroes,
+                 bool alternate_layout);
     int doNetCombat(class CNetMsg* netMsg);
     void sendHeroTownData(type_point point, hero* leftHero,
                           armyGroup* leftArmyGroup, long right_player,
@@ -1039,55 +1039,55 @@ private:
     bool updBottomViewNewTurn(bool force_update);
     bool updBottomViewResMsg(bool force_update);
     bool updBottomViewMessage(bool force_update);
-    void doEventAnchor(class hero* currentHero, bool humanPlayer);
-    void doEventArena(class hero* currentHero, NewmapCell* cell,
-                      bool humanPlayer);
-    void doEventArtifact(class hero* currentHero, NewmapCell* cell,
-                         type_point point, bool humanPlayer);
+    void doEventAnchor(class hero* current_hero, bool human_player);
+    void doEventArena(class hero* current_hero, NewmapCell* cell,
+                      bool human_player);
+    void doEventArtifact(class hero* current_hero, NewmapCell* cell,
+                         type_point point, bool human_player);
     void doArtifactSkillRequirement(class hero* currentHero,
                                     NewmapCell* cell, type_point point,
                                     int skill, const char* dialogText,
                                     bool humanPlayer);
-    void doEventFreeArtifact(class hero* currentHero, NewmapCell* cell,
-                             type_point point, bool humanPlayer);
-    void fightForArtifact(class hero* currentHero, NewmapCell* cell,
-                          type_point point, bool humanPlayer);
-    void doCustomArtifact(class hero* currentHero, NewmapCell* cell,
-                          type_point point, bool humanPlayer);
-    void giveArtifact(class hero* currentHero, type_point point,
-                      bool humanPlayer);
-    void payForArtifact(class hero* currentHero, NewmapCell* cell,
-                        type_point point, const char* dialogText,
-                        short goldCost, short resourceCost,
-                        bool humanPlayer);
+    void doEventFreeArtifact(class hero* current_hero, NewmapCell* cell,
+                             type_point point, bool human_player);
+    void fightForArtifact(class hero* current_hero, NewmapCell* cell,
+                          type_point point, bool human_player);
+    void doCustomArtifact(class hero* current_hero, NewmapCell* cell,
+                          type_point point, bool human_player);
+    void giveArtifact(class hero* current_hero, type_point point,
+                      bool human_player);
+    void payForArtifact(class hero* current_hero, NewmapCell* cell,
+                        type_point point, const char* dialog_text,
+                        short gold_cost, short resource_cost,
+                        bool human_player);
     // The movement-only map event shares Pandora's Box's record and reward
     // machinery but does not prompt for acceptance.
-    void handleMapEvent(class hero* currentHero, NewmapCell* cell,
-                        type_point point, bool humanPlayer);
-    void doEventBlackBox(class hero* currentHero, NewmapCell* cell,
-                         type_point point, bool humanPlayer);
+    void handleMapEvent(class hero* current_hero, NewmapCell* cell,
+                        type_point point, bool human_player);
+    void doEventBlackBox(class hero* current_hero, NewmapCell* cell,
+                         type_point point, bool human_player);
     // DC's original GiveBlackBoxReward symbol decorates both its result and
     // human_player as _N (bool); primitive 0x20 alone is ambiguous.
-    bool giveBlackBoxReward(const char* text, class hero* currentHero,
+    bool giveBlackBoxReward(const char* text, class hero* current_hero,
                             NewmapCell* cell, type_point point,
-                            bool humanPlayer, class BlackBoxData* blackBox);
-    void doEventBoat(class hero* currentHero, NewmapCell* cell);
+                            bool human_player, class BlackBoxData* BlackBox);
+    void doEventBoat(class hero* current_hero, NewmapCell* cell);
     void doEventBorderGuard(type_point point, NewmapCell* cell,
-                            unsigned char humanPlayer);
+                            unsigned char human_player);
     void doEventBorderGate(type_point point, NewmapCell* cell,
                            unsigned char humanPlayer);
-    void doEventBorderTent(NewmapCell* cell, unsigned char humanPlayer);
-    void doEventBouy(class hero* currentHero, NewmapCell* cell,
-                     unsigned char humanPlayer);
+    void doEventBorderTent(NewmapCell* cell, unsigned char human_player);
+    void doEventBouy(class hero* current_hero, NewmapCell* cell,
+                     unsigned char human_player);
     // The campfire (jump-table arm 0x0c). FOUR arguments and `ret 0x10`:
     // the map point rides along for EraseAndFizzle, which erases the object
     // the hero just stepped on.
-    void doEventCampfire(class hero* currentHero, NewmapCell* cell,
-                         type_point point, bool humanPlayer);
-    void doEventCloverField(class hero* currentHero, NewmapCell* cell,
-                            unsigned char humanPlayer);
+    void doEventCampfire(class hero* current_hero, NewmapCell* cell,
+                         type_point point, bool human_player);
+    void doEventCloverField(class hero* current_hero, NewmapCell* cell,
+                            unsigned char human_player);
     void doEventCoverOfDarkness(NewmapCell* cell, type_point point,
-                                bool humanPlayer);
+                                bool human_player);
     // 0x4abdc0, located by do_event_dragon_city, which is its only
     // reconstructed caller: retail pushes FIVE arguments in exactly the
     // Dreamcast's parameter order (hero, cell, text, point, human_player)
@@ -1098,43 +1098,43 @@ private:
     // cText parameter as char*. The retail pointer ABI is unchanged; the
     // unused parameter and string-literal callers do not prove constness.
     int creatureBankEvent(class hero* who, NewmapCell* cell,
-                          char* text, type_point point,
-                          unsigned char humanPlayer);
-    void doEventCreatureBank(class hero* currentHero, NewmapCell* cell,
-                             type_point point, bool humanPlayer);
+                          char* cText, type_point point,
+                          unsigned char human_player);
+    void doEventCreatureBank(class hero* current_hero, NewmapCell* cell,
+                             type_point point, bool human_player);
     // The creature dwelling (jump-table arms 0x11 and 0x14 share the one
     // call). Four parameters and `ret 0x10`, the DC's own order (0x4a18b0).
-    void doEventCreatureGenerator(class hero* currentHero, NewmapCell* cell,
-                                  type_point point, bool humanPlayer);
-    void doEventDefenseTower(class hero* currentHero, NewmapCell* cell,
-                             bool humanPlayer);
-    void doEventDragonCity(class hero* currentHero, NewmapCell* cell,
-                              type_point point, bool humanPlayer);
-    void doEventFaerieRing(class hero* currentHero, NewmapCell* cell,
-                           unsigned char humanPlayer);
-    void doEventFlotsam(class hero* currentHero, NewmapCell* cell,
-                        type_point point, bool humanPlayer);
+    void doEventCreatureGenerator(class hero* current_hero, NewmapCell* cell,
+                                  type_point point, bool human_player);
+    void doEventDefenseTower(class hero* current_hero, NewmapCell* cell,
+                             bool human_player);
+    void doEventDragonCity(class hero* current_hero, NewmapCell* cell,
+                              type_point point, bool human_player);
+    void doEventFaerieRing(class hero* current_hero, NewmapCell* cell,
+                           unsigned char human_player);
+    void doEventFlotsam(class hero* current_hero, NewmapCell* cell,
+                        type_point point, bool human_player);
     void doEventFountain(class hero* currentHero, ExtraInfoUnion* cell,
                          bool humanPlayer);
-    void doEventFountainOfYouth(class hero* currentHero, NewmapCell* cell,
-                                bool humanPlayer);
-    void doEventGarden(class hero* currentHero, NewmapCell* cell,
-                       bool humanPlayer);
-    void doEventIdol(class hero* currentHero, NewmapCell* cell,
-                     bool humanPlayer);
+    void doEventFountainOfYouth(class hero* current_hero, NewmapCell* cell,
+                                bool human_player);
+    void doEventGarden(class hero* current_hero, NewmapCell* cell,
+                       bool human_player);
+    void doEventIdol(class hero* current_hero, NewmapCell* cell,
+                     bool human_player);
     // The two objects that pay a resource out of the cell's own packed
     // record. Both take ExtraInfoUnion for the same reason the war school
     // and the two mills do: nothing but the +0x00 dword is ever touched.
     void doEventLeanTo(class hero* currentHero, ExtraInfoUnion* cell,
                        bool humanPlayer);
-    void doEventLibrary(class hero* currentHero, NewmapCell* cell,
-                        bool humanPlayer);
-    void doEventLighthouse(NewmapCell* cell, unsigned char humanPlayer);
+    void doEventLibrary(class hero* current_hero, NewmapCell* cell,
+                        bool human_player);
+    void doEventLighthouse(NewmapCell* cell, unsigned char human_player);
     // The School of Magic (jump-table arm 0x2f). FOUR arguments and
     // `ret 0x10` - the map point rides along because the AI arm appraises
     // the tile with AI_value_of_event before it will pay.
-    void doEventMagicSchool(class hero* currentHero, NewmapCell* cell,
-                            type_point point, bool humanPlayer);
+    void doEventMagicSchool(class hero* current_hero, NewmapCell* cell,
+                            type_point point, bool human_player);
     // The two mana refills. Both take the union pointer for the same
     // reason as the mills: only the +0x00 dword is ever touched, and the
     // well's whole use of it is a single `cell->value = 0`.
@@ -1142,122 +1142,122 @@ private:
                             bool humanPlayer);
     void doEventMagicWell(class hero* currentHero, ExtraInfoUnion* cell,
                           bool humanPlayer);
-    void doEventMercenaryCamp(class hero* currentHero, NewmapCell* cell,
-                              bool humanPlayer);
-    void doEventMermaid(class hero* currentHero, NewmapCell* cell,
-                        unsigned char humanPlayer);
-    void doEventMine(NewmapCell* cell, class hero* currentHero,
+    void doEventMercenaryCamp(class hero* current_hero, NewmapCell* cell,
+                              bool human_player);
+    void doEventMermaid(class hero* current_hero, NewmapCell* cell,
+                        unsigned char human_player);
+    void doEventMine(NewmapCell* cell, class hero* current_hero,
                      type_point point, bool human);
     void doEventMysticalGarden(class hero* currentHero, ExtraInfoUnion* cell,
                                bool humanPlayer);
-    void doEventOasis(class hero* currentHero, NewmapCell* cell,
-                      bool humanPlayer);
-    void doEventPyramid(class hero* currentHero, NewmapCell* cell,
-                          type_point point, bool humanPlayer);
-    void doEventPowerSchool(class hero* currentHero, NewmapCell* cell,
-                            bool humanPlayer);
-    void doEventRallyFlag(class hero* currentHero, NewmapCell* cell,
-                          bool humanPlayer);
-    void doEventRefugeeCamp(class hero* currentHero, NewmapCell* cell,
-                            bool humanPlayer);
-    void doEventResource(NewmapCell* cell, class hero* currentHero,
-                         type_point point, bool humanPlayer);
-    void doCustomResource(NewmapCell* cell, class hero* currentHero,
-                          type_point point, bool humanPlayer);
-    void doEventScholar(class hero* currentHero, NewmapCell* cell,
-                        type_point point, bool humanPlayer);
-    void doEventSeaChest(class hero* currentHero, NewmapCell* cell,
-                         type_point point, bool humanPlayer);
+    void doEventOasis(class hero* current_hero, NewmapCell* cell,
+                      bool human_player);
+    void doEventPyramid(class hero* current_hero, NewmapCell* cell,
+                          type_point point, bool human_player);
+    void doEventPowerSchool(class hero* current_hero, NewmapCell* cell,
+                            bool human_player);
+    void doEventRallyFlag(class hero* current_hero, NewmapCell* cell,
+                          bool human_player);
+    void doEventRefugeeCamp(class hero* current_hero, NewmapCell* cell,
+                            bool human_player);
+    void doEventResource(NewmapCell* cell, class hero* current_hero,
+                         type_point point, bool human_player);
+    void doCustomResource(NewmapCell* cell, class hero* current_hero,
+                          type_point point, bool human_player);
+    void doEventScholar(class hero* current_hero, NewmapCell* cell,
+                        type_point point, bool human_player);
+    void doEventSeaChest(class hero* current_hero, NewmapCell* cell,
+                         type_point point, bool human_player);
     void doEventSkeleton(class hero* currentHero, ExtraInfoUnion* cell,
                          bool humanPlayer);
     // The shipwreck survivor (jump-table arm 0x56). FOUR arguments and
     // `ret 0x10` - the point is EraseAndFizzle's again.
-    void doEventSurvivor(class hero* currentHero, NewmapCell* cell,
-                         type_point point, bool humanPlayer);
+    void doEventSurvivor(class hero* current_hero, NewmapCell* cell,
+                         type_point point, bool human_player);
     // The three shrine tiers share one handler.  Dreamcast publishes the
     // complete five-argument signature; retail's `ret 0x14` agrees and its
     // cell reads include both the packed spell lane and the visit mask.
-    void doEventShrine(class hero* currentHero, NewmapCell* cell,
+    void doEventShrine(class hero* current_hero, NewmapCell* cell,
                        const char* prompt, GlobalInfoFlags type,
-                       bool humanPlayer);
+                       bool human_player);
     // The Sirens (jump-table arm 0x5c), same three-parameter `ret 0xc`
     // shape as the stables below and the cell equally unused.
-    void doEventSiren(class hero* currentHero, NewmapCell* cell,
-                      bool humanPlayer);
-    void doEventSpellScroll(class hero* currentHero, NewmapCell* cell,
-                            type_point point, bool humanPlayer);
+    void doEventSiren(class hero* current_hero, NewmapCell* cell,
+                      bool human_player);
+    void doEventSpellScroll(class hero* current_hero, NewmapCell* cell,
+                            type_point point, bool human_player);
     // The spell scroll (jump-table arm 0x5d) and the customised-cell
     // handler it delegates to. Both are the Dreamcast's own four-argument
     // signatures with `ret 0x10`; DoCustomSpellScroll (0x4a5a80) is a
     // PRIVATE member.
-    void doCustomSpellScroll(class hero* currentHero, NewmapCell* cell,
-                             type_point point, bool humanPlayer);
-    void doEventStables(class hero* currentHero, NewmapCell* cell,
-                        bool humanPlayer);
-    void doEventTemple(class hero* currentHero, NewmapCell* cell,
-                       bool humanPlayer);
-    void doEventTrainingGrounds(class hero* currentHero, NewmapCell* cell,
-                                bool humanPlayer);
+    void doCustomSpellScroll(class hero* current_hero, NewmapCell* cell,
+                             type_point point, bool human_player);
+    void doEventStables(class hero* current_hero, NewmapCell* cell,
+                        bool human_player);
+    void doEventTemple(class hero* current_hero, NewmapCell* cell,
+                       bool human_player);
+    void doEventTrainingGrounds(class hero* current_hero, NewmapCell* cell,
+                                bool human_player);
     // The treasure chest (jump-table arm 0x65) and the payout dialog it
     // hands its two amounts to. Both are the Dreamcast's own signatures -
     // the chest four arguments and `ret 0x10`, the dialog a PRIVATE
     // `(hero*, int, bool)` at 0x4a6440.
-    void doTreasureDialog(class hero* currentHero, int amount,
-                          bool humanPlayer);
-    void doEventTreasure(class hero* currentHero, NewmapCell* cell,
-                         type_point point, bool humanPlayer);
+    void doTreasureDialog(class hero* current_hero, int amount,
+                          bool human_player);
+    void doEventTreasure(class hero* current_hero, NewmapCell* cell,
+                         type_point point, bool human_player);
     void doEventTreeOfKnowledge(class hero* currentHero,
                                 ExtraInfoUnion* cell, bool humanPlayer);
-    void doEventUndeadLair(class hero* currentHero, NewmapCell* cell,
-                              const char* questionText,
-                              const char* emptyText,
-                              const char* rewardText,
-                              unsigned long visitedFlag,
+    void doEventUndeadLair(class hero* current_hero, NewmapCell* cell,
+                              const char* question_text,
+                              const char* empty_text,
+                              const char* reward_text,
+                              unsigned long visited_flag,
                               type_point point);
     void doEventWagon(class hero* currentHero, ExtraInfoUnion* cell,
                       bool humanPlayer);
-    void doEventWanderingMonster(NewmapCell* cell, class hero* currentHero,
-                                 type_point point, bool humanPlayer);
-    void doWanderingMonsterResult(NewmapCell* cell, class hero* currentHero,
-                                  type_point point, bool humanPlayer);
+    void doEventWanderingMonster(NewmapCell* cell, class hero* current_hero,
+                                 type_point point, bool human_player);
+    void doWanderingMonsterResult(NewmapCell* cell, class hero* current_hero,
+                                  type_point point, bool human_player);
     void doEventWarSchool(class hero* currentHero, ExtraInfoUnion* cell,
                           bool humanPlayer);
     void doEventWarriorTomb(class hero* currentHero, ExtraInfoUnion* cell,
                                bool humanPlayer);
     void doEventWaterWheel(class hero* currentHero, ExtraInfoUnion* cell,
                               bool humanPlayer);
-    void doEventWateringHole(class hero* currentHero, NewmapCell* cell,
-                                bool humanPlayer);
-    void doEventWhirlpool(class hero* currentHero, NewmapCell* cell,
-                            unsigned char humanPlayer);
+    void doEventWateringHole(class hero* current_hero, NewmapCell* cell,
+                                bool human_player);
+    void doEventWhirlpool(class hero* current_hero, NewmapCell* cell,
+                            unsigned char human_player);
     void doEventWindmill(class hero* currentHero, ExtraInfoUnion* cell,
                            bool humanPlayer);
     void doEventWitchHut(class hero* currentHero, ExtraInfoUnion* cell,
                             bool humanPlayer);
-    void monstersFight(class hero* currentHero, NewmapCell* cell,
-                        type_point point, bool humanPlayer);
-    void monstersFlee(class hero* currentHero, NewmapCell* cell,
-                       type_point point, bool humanPlayer);
-    void monstersGiveReward(class hero* currentHero, NewmapCell* cell,
-                              bool humanPlayer);
-    bool monstersJoin(class hero* currentHero, NewmapCell* cell,
-                       type_point point, bool wantToFight,
-                       bool humanPlayer);
-    bool monstersSellOut(class hero* currentHero, NewmapCell* cell,
-                           type_point point, bool wantToFight,
-                           bool humanPlayer);
+    void monstersFight(class hero* current_hero, NewmapCell* cell,
+                        type_point point, bool human_player);
+    void monstersFlee(class hero* current_hero, NewmapCell* cell,
+                       type_point point, bool human_player);
+    void monstersGiveReward(class hero* current_hero, NewmapCell* cell,
+                              bool human_player);
+    bool monstersJoin(class hero* current_hero, NewmapCell* cell,
+                       type_point point, bool want_to_fight,
+                       bool human_player);
+    bool monstersSellOut(class hero* current_hero, NewmapCell* cell,
+                           type_point point, bool want_to_fight,
+                           bool human_player);
 
 public:
-    void receiveHeroTownData(class CCombatInitMsg* combatInitMsg,
-                             int* fromWho, type_point& point,
+    void receiveHeroTownData(class CCombatInitMsg* pCombatInitMsg,
+                             int* iFromWho, type_point& point,
                              hero** leftHero,
                              armyGroup** leftArmyGroup,
-                             int* rightPlayer, town** rightTown,
+                             int* right_player, town** rightTown,
                              hero** rightHero,
-                             armyGroup** rightArmyGroup, int* seed,
-                             signed char* winner,
-                             unsigned char* retreatWin,
-                             unsigned char* combatSurrender);
+                             armyGroup** rightArmyGroup, int* iSeed,
+                             signed char* iWinner,
+                             unsigned char* bRetreatWin,
+                             unsigned char* bCombatSurrender);
     void drawGround(int srcX, int srcY, int z, int destX, int destY);
     void drawUnderlay(int srcX, int srcY, int z, int destX, int destY);
     void drawRoad(int srcX, int srcY, int z, int destX, int destY);
@@ -1296,16 +1296,16 @@ private:
     // human_player is spelled bool: the body forwards it dword-wide to a
     // dozen bool-parameter handlers, and an unsigned char here makes VC6
     // renormalize (`test dl,dl / setne al`) at every one of those sites.
-    void dispatchEvent(class hero* currentHero, NewmapCell* cell,
-                       type_point point, bool humanPlayer);
+    void dispatchEvent(class hero* current_hero, NewmapCell* cell,
+                       type_point point, bool human_player);
     // Three callees of the monolith pair (0x4a2800, 0x4a8230, 0x4a8390);
     // events.cpp records how each was located.
-    void doEventHero(class hero* currentHero, NewmapCell* cell,
-                       type_point point, bool humanPlayer);
-    void doEventLithOneWay(class hero* currentHero, NewmapCell* cell,
-                               bool humanPlayer);
-    void doEventLithTwoWay(class hero* currentHero, NewmapCell* cell,
-                               bool humanPlayer);
+    void doEventHero(class hero* current_hero, NewmapCell* cell,
+                       type_point point, bool human_player);
+    void doEventLithOneWay(class hero* current_hero, NewmapCell* cell,
+                               bool human_player);
+    void doEventLithTwoWay(class hero* current_hero, NewmapCell* cell,
+                               bool human_player);
 
 public:
 
@@ -1324,8 +1324,8 @@ public:
     // Keep the source call and let VC6 make that per-build inline decision.
     void startCursor(int direction);
     void stopCursor(bool standEnd);
-    void drawCursor(int cellX, int cellY);
-    void drawCursorShadow(int cellX, int cellY);
+    void drawCursor(int CellX, int CellY);
+    void drawCursorShadow(int CellX, int CellY);
     void drawCursorAlpha();
     void drawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY,
                       int tilex, int tiley, int tilew, int tileh);
@@ -1432,15 +1432,15 @@ private:
     void garrisonQuickView(int id, int x, int y);
     type_adventure_cursor getGarrisonCursor(NewmapCell* currCell);
     type_adventure_cursor getNormalCursor(NewmapCell* currCell);
-    static int getForceModifier(float strengthRatio);
-    static int getLikeModifier(class hero* currentHero,
+    static int getForceModifier(float strength_ratio);
+    static int getLikeModifier(class hero* current_hero,
                                  enum TCreatureType creature);
 
 public:
     void animateMove(class hero* curr, int direction, int xInc, int yInc);
-    int validMove(const class hero* currentHero, int direction, int withEvent,
-                  bool normalMoveOnly);
-    int validMoveWithEvent(class hero* who, int direction);
+    int validMove(const class hero* currHero, int direction, int bWithEvent,
+                  bool normal_move_only);
+    int validMoveWithEvent(class hero* thisHero, int direction);
     // cursor.obj's 0x4805e0 (cursor.cpp:570, dc 0x7aa54). `ret 0x1c` =
     // seven stack arguments over the thiscall `this`, which is the DC
     // parameter count exactly, and the retail call site pushes them in
@@ -1448,9 +1448,9 @@ public:
     // is `i == 0`, and both `int*` slots are read back immediately
     // after the call as the no-move / fought-battle verdicts.
     NewmapCell* moveHero(int direction, bool standEnd,
-                         type_point& triggerPoint, int* noMove,
-                         bool computerMove, int* foughtBattle,
-                         bool isRemoteMove);
+                         type_point& trigger_point, int* bNoMove,
+                         bool bComputerMove, int* bFoughtBattle,
+                         bool bIsRemoteMove);
     int getMoveShowIt(class hero* currHero, int direction);
     void onMoveHero(class CMapChange* change);
     void onTeleportHero(class CMapChange* change);
@@ -1473,17 +1473,17 @@ private:
     // playerData::IsLocalHuman's bool result unwidened.
     void doEventShipyard(NewmapCell* cell, type_point point,
                          unsigned char human_player);
-    void doEventPrison(class hero* currentHero, NewmapCell* cell,
-                       type_point point, bool humanPlayer);
+    void doEventPrison(class hero* current_hero, NewmapCell* cell,
+                       type_point point, bool human_player);
     NewmapCell* endMoveHero(class hero* curr, NewmapCell* returnCell,
-                              bool isRemoteMove, long origX,
-                              long origY, bool standEnd,
-                              int* foughtBattle);
+                              bool bIsRemoteMove, long iOrigX,
+                              long iOrigY, bool standEnd,
+                              int* bFoughtBattle);
     NewmapCell* handleStopOnTrigger(class hero* curr,
                                        NewmapCell* destCell,
-                                       bool isRemoteMove,
+                                       bool bIsRemoteMove,
                                        bool standEnd,
-                                       int* foughtBattle,
+                                       int* bFoughtBattle,
                                        long curMoveCost,
                                        long nextMoveMinCost);
 };

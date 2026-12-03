@@ -1145,10 +1145,10 @@ public:
     // Native LF_FIELDLIST entries 146..147, 149..159 keep the effect, door,
     // projectile and line-of-sight declarations together. Preserve the
     // current Complete signatures and the canonical effect-marking body.
-    void spellEffect(int effect, int hex, int delay,
-                     bool leaveLastFrame);          // 0x496a10
-    void spellEffect(int effect, army* targetArmy, int delay,
-                     bool doWince);
+    void spellEffect(int effect, int hex, int iDelay,
+                     bool leave_last_frame);          // 0x496a10
+    void spellEffect(int effect, army* target_army, int iDelay,
+                     bool bDoWince);
     DC_ADDRESS(0x04cc74, 0x18)
     void markCreatureEffect(int group, int index)
     {
@@ -1232,7 +1232,7 @@ private:
 public:
     void updateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
                          unsigned char forceUpdate);
-    void updateMouseGrid(int newMouseGridIndex, int allowDuringAction);
+    void updateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
     // Preserve DC UpdateCombatArea's extent and coordinate facade. The
     // Windows fixed-viewport definitions, the extent's const-reference
     // parameter and their platform evidence are below. The coordinate
@@ -1245,10 +1245,10 @@ public:
     // 197..212). Keep even the helpers which Complete inlines away: their
     // declaration order and source boundaries are compiler-state evidence.
     void drawFrame(bool update,
-                   bool limitCreatureEffect,
-                   bool limitDraw, int delay,
-                   bool refreshBackground,
-                   bool doDelayTil);
+                   bool bLimitCreatureEffect,
+                   bool bLimitDraw, int iDelay,
+                   bool bRefreshBackground,
+                   bool bDoDelayTil);
     int drawArcher(const CSprite* sprite, int sequence, int frame,
                    int x, int y, SLimitData* limits,
                    bool isFlipped, unsigned char colorRow);
@@ -1267,18 +1267,18 @@ public:
     void cycleCombatScreen();
     int drawCreature(const CSprite* sprite, int sequence, int frame,
                      int x, int y, struct SLimitData* limitData,
-                     int id, bool isFlipped, int color);
+                     int id, bool isFlipped, int iColor);
     int drawCreatureAlpha(const CSprite* sprite, int sequence, int frame,
-                          int x, int y, SLimitData* limits,
-                          bool isFlipped, int color);
+                          int x, int y, SLimitData* psLimitData,
+                          bool isFlipped, int iColor);
     int drawCombatHero(const CSprite* sprite, int sequence, int frame,
-                       int x, int y, SLimitData* limits,
+                       int x, int y, SLimitData* psLimitData,
                        bool isFlipped);
     int drawSpriteObject(const CSprite* sprite, int frame, int x, int y,
                          bool isFlipped);
     int drawSpellEffect(const CSprite* sprite, int frame, int x, int y,
                         bool isFlipped, bool isAlpha);
-    int drawWall(const Bitmap816* image, int x, int y, int width, int height,
+    int drawWall(const Bitmap816* image, int x, int y, int w, int h,
                  int dx, int dy);
     int drawObject(const Bitmap816* image, int x, int y);
     int drawObstacle(const hexcell& c);
@@ -1286,13 +1286,13 @@ public:
     void drawOccupant(int index, int iDrawPriority, int bNumBoxOnly);
     void drawDeadOccupants(int index);
     void drawWallAt(int hex_index, int dx);
-    void drawObstacleAt(int hexIndex);
+    void drawObstacleAt(int hex_index);
     int drawCreatureAndHeroSubwindows();
 
 private:
     void computeExtent(const CSprite* sprite, int sequence, int frame,
-                       int x, int y, SLimitData* limits, int isFlipped,
-                       bool saveBiggestExtent);
+                       int x, int y, SLimitData* psLimitData, int isFlipped,
+                       bool SaveBiggestExtent);
 
 public:
     // Dreamcast's spells.cpp helper. CastSpell calls this boundary while
@@ -1466,7 +1466,7 @@ private:
     bool shouldStayInCastle(
         type_AI_combat_parameters* estimate);
     bool showCreatureSpellError(char* buffer,
-                                   const army* currentArmy);
+                                   const army* current_army);
     void showEagleEye(int winning_group, int dialog_timeout);
     void showLootedArtifacts(std::vector<type_artifact>& looted_artifacts,
                                int dialog_timeout);

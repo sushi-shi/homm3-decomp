@@ -32,16 +32,16 @@ SIZE(TDialogBox, 0x54);
 
 class CTextDialog : public TDialogBox {
 public:
-    CTextDialog(const char* text, font* currentFont, unsigned winType);
+    CTextDialog(const char* cText, font* pFont, unsigned winType);
     CTextDialog(unsigned winType);
 
     int exitDialog(message& msg);
-    virtual unsigned char setup(const char* text, font* currentFont);
-    virtual void updateText(const char* newText);
+    virtual unsigned char setup(const char* cText, font* pFont);
+    virtual void updateText(const char* cNewText);
 
 protected:
     textWidget* pTextWidget;
-    virtual void calcDimensions(const char* text, font* currentFont,
+    virtual void calcDimensions(const char* cText, font* pFont,
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);
 };

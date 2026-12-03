@@ -46,17 +46,17 @@ font::~font()
 // nested highlight stay.
 DC_ADDRESS(0x0a1ce4, 0x30)
 MAC_ADDRESS(0x0c8e10, 0x3c)
-int font::GetColor(font::TColor colorScheme, bool highlighted)
+int font::GetColor(font::TColor color_scheme, bool highlighted)
 {
     int color;
-    if (!(colorScheme & CUSTOM_COLOR)) {
-        color = colorScheme + 9;
-        if (highlighted && (colorScheme == PRIMARY || colorScheme == WHITE
-                            || colorScheme == HEADING)) {
+    if (!(color_scheme & CUSTOM_COLOR)) {
+        color = color_scheme + 9;
+        if (highlighted && (color_scheme == PRIMARY || color_scheme == WHITE
+                            || color_scheme == HEADING)) {
             color++;
         }
     } else {
-        color = colorScheme & ~CUSTOM_COLOR;
+        color = color_scheme & ~CUSTOM_COLOR;
     }
     return color;
 }
@@ -65,11 +65,11 @@ int font::GetColor(font::TColor colorScheme, bool highlighted)
 VA(0x004b5180, 0x16)
 DC_ADDRESS(0x0a1d14, 0x44)
 MAC_ADDRESS(0x0c8e4c, 0x24)  // anchor-global
-void font::SetPalette(const TPalette16& newPalette)
+void font::SetPalette(const TPalette16& new_palette)
 {
     // DC82 calls the reference copy assignment; Complete calls the pointer
     // assignment, which copies palette data through that canonical overload.
-    Palette = &newPalette;
+    Palette = &new_palette;
 }
 
 VA(0x004b51a0, 0xA9)
@@ -129,7 +129,7 @@ VA(0x004b5260, 0x22E)
 DC_ADDRESS(0x0a1e5c, 0x240)
 MAC_ADDRESS(0x0c8f90, 0x2a8)
 void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
-                             int x, int y, font::TColor colorScheme, int clipX,
+                             int x, int y, font::TColor color_scheme, int clipX,
                              int clipY, int clipWidth, int clipHeight,
                              int cursorPos)
 {
@@ -154,7 +154,7 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
         count--;
     }
 
-    const int color = GetColor(colorScheme, false);
+    const int color = GetColor(color_scheme, false);
 
     if (count == 0 && cursorPos != -1) {
         DrawCursor(bitmap, x, y, color, clipX, clipY,
@@ -173,7 +173,7 @@ void font::DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap,
         } else {
             if (x + GetCharacterWidth(c) > clipX + clipWidth)
                 break;
-            switch (colorScheme) {
+            switch (color_scheme) {
             case PRIMARY:
             case WHITE:
             case HEADING:
@@ -227,7 +227,7 @@ DC_ADDRESS(0x0a2108, 0x316)
 MAC_ADDRESS(0x0c9238, 0x3c8)  // anchor-global
 void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
                              int y, int boxWidth, int boxHeight,
-                             font::TColor colorScheme, unsigned justification,
+                             font::TColor color_scheme, unsigned justification,
                              int cursorPos)
 {
     int currY;
@@ -244,7 +244,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
     pos = 0;
     if (limit == 0) {
         if (cursorPos != -1) {
-            DrawCursor(bitmap, x, y, GetColor(colorScheme, false),
+            DrawCursor(bitmap, x, y, GetColor(color_scheme, false),
                        x, y, boxWidth, boxHeight, false);
         }
         return;
@@ -334,7 +334,7 @@ void font::DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x,
             break;
         }
         DrawStringExecute(str + lineStart, pos - lineStart, bitmap, x + currX,
-                          y + currY, colorScheme, x, y, boxWidth, boxHeight,
+                          y + currY, color_scheme, x, y, boxWidth, boxHeight,
                           cursorPos);
         currY += fs.height;
         ++pos;

@@ -125,10 +125,10 @@ public:
          unsigned char* d);  // retail 0x4b5070
     virtual ~font();
     virtual unsigned int getSize() const;
-    void SetPalette(const TPalette16& newPalette);
+    void SetPalette(const TPalette16& new_palette);
     void DrawCharacter(int c, Bitmap16Bit* bmp, int x, int y, int color) const;
     void DrawString(const char* text, Bitmap16Bit* bitmap, int x, int y, TColor color);
-    void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x, int y, int boxWidth, int boxHeight, font::TColor colorScheme, unsigned justification, int cursorPos);
+    void DrawBoundedString(const char* str, Bitmap16Bit* bitmap, int x, int y, int boxWidth, int boxHeight, font::TColor color_scheme, unsigned justification, int cursorPos);
     int LineLength(const char* str, int boxWidth) const;
     int LineWidth(const char* text) const;
     int LongestLineWidth(const char* str) const;
@@ -142,7 +142,7 @@ public:
     long get_string_width(const char* arg) const;
 
 private:
-    void DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor colorScheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos);
+    void DrawStringExecute(const char* text, int count, Bitmap16Bit* bitmap, int x, int y, font::TColor color_scheme, int clipX, int clipY, int clipWidth, int clipHeight, int cursorPos);
 
 public:
     // Retail 0x4b5b90, font.obj's tail. The `fs.abc[' ']` triple it reads
@@ -154,7 +154,7 @@ public:
 
 private:
     // Original GetColor, font.cpp:56; ordinary member.
-    int GetColor(font::TColor colorScheme, bool highlighted);
+    int GetColor(font::TColor color_scheme, bool highlighted);
 };
 
 // Retail .bss 0x698a08, a loaded `font*` that four bodies read (0x4514b1

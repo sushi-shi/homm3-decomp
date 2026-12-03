@@ -90,7 +90,7 @@ void searchArray::close()
 VA(0x004b1530, 0x20F)
 DC_ADDRESS(0x09ef20, 0x112)
 MAC_ADDRESS(0x0c48e0, 0x198)
-void searchArray::clear(long flyLevel, long startZ, long stopZ)
+void searchArray::clear(long fly_level, long start_z, long stop_z)
 {
     queue.clear();
     result.clear();
@@ -102,8 +102,8 @@ void searchArray::clear(long flyLevel, long startZ, long stopZ)
 
     type_point point;
     point.x = static_cast<short>(valid_rectangle.left);
-    for (point.z = static_cast<short>(startZ); point.z < stopZ; point.z++) {
-        for (long fly = 0; fly <= flyLevel; fly++) {
+    for (point.z = static_cast<short>(start_z); point.z < stop_z; point.z++) {
+        for (long fly = 0; fly <= fly_level; fly++) {
             for (point.y = static_cast<short>(valid_rectangle.top); point.y < valid_rectangle.bottom;
                     point.y++) {
                 pathCell* row = getCell(point, fly != 0);
@@ -220,26 +220,26 @@ int minimumTerrainCost(const NewmapCell* cell, int pointsLeft,
 VA(0x004b18c0, 0x1A2)
 DC_ADDRESS(0x09f184, 0x120)
 MAC_ADDRESS(0x0c4cc8, 0x204)
-int getTerrainCost(hero* currentHero, type_point start, int direction, int moveLeft)
+int getTerrainCost(hero* current_hero, type_point start, int direction, int move_left)
 {
     const int destX = start.x + normalDirTable[direction].m_x;
     const int destY = start.y + normalDirTable[direction].m_y;
     NewmapCell* from = gpGame->getCell(start);
     type_point to(destX, destY, start.z);
     NewmapCell* dest = gpGame->getCell(to);
-    long flying = currentHero->flightLevel;
-    long waterWalking = currentHero->waterWalkLevel;
-    if (currentHero->isWieldingArtifact(eArtifactAngelWings))
+    long flying = current_hero->flightLevel;
+    long waterWalking = current_hero->waterWalkLevel;
+    if (current_hero->isWieldingArtifact(eArtifactAngelWings))
         flying = eMasteryExpert;
-    if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation))
+    if (current_hero->isWieldingArtifact(eArtifactBootsOfLevitation))
         waterWalking = eMasteryExpert;
-    if (currentHero->flags & hero::HERO_FLAG_IN_BOAT)
+    if (current_hero->flags & hero::HERO_FLAG_IN_BOAT)
         waterWalking = flying = eMasteryInvalid;
-    long mastery = currentHero->getSecondarySkill(eSecSkillPathfinding);
-    return calcTerrainCost(from, direction, moveLeft, mastery,
+    long mastery = current_hero->getSecondarySkill(eSecSkillPathfinding);
+    return calcTerrainCost(from, direction, move_left, mastery,
                            dest->RoadSet, flying, waterWalking,
-                           currentHero->heroArmy.getNativeTerrain(),
-                           currentHero->heroArmy.getCreatureTotal(
+                           current_hero->heroArmy.getNativeTerrain(),
+                           current_hero->heroArmy.getCreatureTotal(
                                eCreatureNomad) > 0);
 }
 
@@ -259,12 +259,12 @@ int getTerrainCost(hero* currentHero, type_point start, int direction, int moveL
 VA(0x004b1a70, 0x88D)
 DC_ADDRESS(0x09f2a4, 0x472)
 MAC_ADDRESS(0x0c4ecc, 0x65c)  // anchor-bracket
-void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
-                            int direction, int moveCost, int limit,
-                            long barrierValue, type_point monster,
+void searchArray::pushPoint(const pathCell& old_cell, pathCell& point,
+                            int direction, int move_cost, int limit,
+                            long barrier_value, type_point monster,
                             int isTrigger)
 {
-    long cost = oldCell.cost + moveCost;
+    long cost = old_cell.cost + move_cost;
     long adjustedCost = point.adjusted_cost - point.cost + cost;
 
     if (!point.isValid())
@@ -273,13 +273,13 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
             || point.y < valid_rectangle.top || point.y >= valid_rectangle.bottom)
         return;
 
-    point.last_point = oldCell;
-    point.last_can_stop = oldCell.can_stop;
+    point.last_point = old_cell;
+    point.last_can_stop = old_cell.can_stop;
     if (point.dimension_door) {
         if (point.can_stop && isTrigger)
             return;
-        if (!oldCell.can_stop) {
-            point.last_point = oldCell.last_point;
+        if (!old_cell.can_stop) {
+            point.last_point = old_cell.last_point;
             point.last_can_stop = 1;
         }
         long deltaX = point.x - point.last_point.x;
@@ -299,7 +299,7 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
     if (danger_zones != NULL) {
         danger = getDangerCell(danger_zones, point);
         if (cost > this_turns_movement) {
-            danger = min(oldCell.danger_value, danger);
+            danger = min(old_cell.danger_value, danger);
             // The "unreachable" sentinel the danger map carries; every
             // producer that vetoes a square outright writes a value at or
             // below it.
@@ -311,10 +311,10 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
     pathCell* cell = getCell(point, !point.can_stop);
 
     unsigned char cheaper = 0;
-    long key = barrierValue;
+    long key = barrier_value;
     long comparisonKey;
     if (cost > this_turns_movement)
-        key = danger + barrierValue;
+        key = danger + barrier_value;
 
     if (cell->visited) {
         comparisonKey = cell->barrier_value;
@@ -370,7 +370,7 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
     point.direction = direction;
     point.cost = static_cast<unsigned short>(cost);
     point.adjusted_cost = static_cast<unsigned short>(adjustedCost);
-    point.barrier_value = barrierValue;
+    point.barrier_value = barrier_value;
     point.danger_value = danger;
     point.m_isTrigger = isTrigger;
     point.monster = monster;
@@ -510,18 +510,18 @@ void searchArray::pushPoint(const pathCell& oldCell, pathCell& point,
 VA(0x004b2300, 0xA94)
 DC_ADDRESS(0x09f718, 0xbb0)
 MAC_ADDRESS(0x0c552c, 0xf80)  // anchor-callee
-void searchArray::testPossibleDirections(const hero* currentHero, pathCell& source,
-                                         long turnMobility, long maxMobility,
-                                         bool adjacentMonster,
-                                         type_point monsterLocation,
-                                         TSkillMastery pathfinding,
-                                         type_search_type searchType,
-                                         TTerrainType nativeTerrain)
+void searchArray::testPossibleDirections(const hero* current_hero, pathCell& source,
+                                         long turn_mobility, long maxMobility,
+                                         bool adjacent_monster,
+                                         type_point monster_location,
+                                         TSkillMastery iPathfinding,
+                                         type_search_type search_type,
+                                         TTerrainType native_terrain)
 {
     const NewmapCell* const srcCell = gpAdvManager->getCell(source);
     TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->GroundSet);
     unsigned char hasNomad =
-        currentHero->heroArmy.getCreatureTotal(eCreatureNomad) > 0;
+        current_hero->heroArmy.getCreatureTotal(eCreatureNomad) > 0;
 
     pathCell dest;
 
@@ -531,8 +531,8 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
         dest.y = source.y + normalDirTable[direction].m_y;
         if (!dest.isValid())
             continue;
-        if (adjacentMonster) {
-            if (dest != monsterLocation)
+        if (adjacent_monster) {
+            if (dest != monster_location)
                 continue;
         }
 
@@ -555,15 +555,15 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             cost = 0;
             dest.adjusted_cost += 100;
         } else if (source.in_boat) {
-            cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                   pathfinding, 0, -1, -1, -1, hasNomad);
+            cost = calcTerrainCost(srcCell, direction, turn_mobility,
+                                   iPathfinding, 0, -1, -1, -1, hasNomad);
         } else {
-            cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                   pathfinding, destCell->RoadSet,
+            cost = calcTerrainCost(srcCell, direction, turn_mobility,
+                                   iPathfinding, destCell->RoadSet,
                                    dest.flying ? flight_level : -1,
                                    dest.water_walking ? water_walk_level
                                                            : -1,
-                                   nativeTerrain, hasNomad);
+                                   native_terrain, hasNomad);
         }
 
         if (cost <= source.move_left) {
@@ -576,9 +576,9 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             else
                 dest.move_left = land_movement;
             if (dest.flying || dest.water_walking)
-                cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                       pathfinding, destCell->RoadSet,
-                                       -1, -1, nativeTerrain, hasNomad);
+                cost = calcTerrainCost(srcCell, direction, turn_mobility,
+                                       iPathfinding, destCell->RoadSet,
+                                       -1, -1, native_terrain, hasNomad);
             dest.flying = 0;
             dest.water_walking = 0;
         }
@@ -589,7 +589,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
         }
 
         if (!(getMapExtra(dest) & g_curPlayerBit)
-                && searchType != const_AI_enemy_search) {
+                && search_type != const_AI_enemy_search) {
             if (g_currentPlayer->IsHuman()
                     || (!(getMapExtra(source) & g_curPlayerBit)
                         && g_currentPlayer->numTowns > 0)) {
@@ -599,7 +599,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
         }
 
         if (destCell->type == SANCTUARY && destCell->is_trigger
-                && searchType == const_AI_enemy_search) {
+                && search_type == const_AI_enemy_search) {
             flyingRequired = 1;
             dest.can_stop = 0;
         }
@@ -662,7 +662,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             }
             if (destCell->type == ANCHOR_POINT) {
                 if (dest.can_stop
-                        && searchType >= const_AI_search) {
+                        && search_type >= const_AI_search) {
                     if (source.move_left < cost)
                         cost = source.move_left + sea_movement;
                     else
@@ -681,22 +681,22 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
         if (destCell->type == HERO && destCell->is_trigger) {
             hero* other = gpGame->getHero(destCell->m_extraInfo);
             if (other->obscuredIsTrigger() && other->getObscuredType() == SANCTUARY
-                    && other->playerOwner != currentHero->playerOwner) {
+                    && other->playerOwner != current_hero->playerOwner) {
                 flyingRequired = 1;
                 dest.can_stop = 0;
             }
         }
 
-        if (destCell->is_trigger && searchType >= const_AI_search
+        if (destCell->is_trigger && search_type >= const_AI_search
                 && (destCell->type == HERO || destCell->type == GARRISON
                     || destCell->type == MONSTER)
-                && !enterHostileTrigger(currentHero, dest)) {
+                && !enterHostileTrigger(current_hero, dest)) {
             flyingRequired = 1;
             dest.can_stop = 0;
         } else if (!flyingRequired && !teleportRequired
-                   && searchType >= const_AI_search
-                   && check_adjacent_monster(currentHero, dest,
-                                             searchType)) {
+                   && search_type >= const_AI_search
+                   && check_adjacent_monster(current_hero, dest,
+                                             search_type)) {
             flyingRequired = 1;
             dest.can_stop = 0;
         }
@@ -710,7 +710,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 continue;
             dest.dimension_door = 1;
             dest.adjusted_cost += 500;
-            cost = currentHero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
+            cost = current_hero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
                 ? 200 : 300;
         }
 
@@ -724,18 +724,18 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             dest.adjusted_cost += 500;
             if (can_cast_teleport) {
                 dest.dimension_door = 1;
-                cost = currentHero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
+                cost = current_hero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
                     ? 200 : 300;
             } else {
                 if (source.in_boat)
                     continue;
                 dest.flying = 1;
-                cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                       pathfinding, destCell->RoadSet,
+                cost = calcTerrainCost(srcCell, direction, turn_mobility,
+                                       iPathfinding, destCell->RoadSet,
                                        flight_level,
                                        dest.water_walking
                                            ? water_walk_level : -1,
-                                       nativeTerrain, hasNomad);
+                                       native_terrain, hasNomad);
                 dest.move_left = land_movement - cost;
             }
         }
@@ -751,12 +751,12 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 boatCell.in_boat = 1;
                 boatCell.can_stop = 1;
                 long boatCost = calcTerrainCost(srcCell, direction,
-                                                 turnMobility, pathfinding,
+                                                 turn_mobility, iPathfinding,
                                                  0, -1, -1, -1, hasNomad);
                 boatCell.adjusted_cost += 500;
                 if (!(can_summon_boat && !source.magic_forbidden))
                     boatCell.barrier_value +=
-                        aiGetShipCost(currentHero, boatCell);
+                        aiGetShipCost(current_hero, boatCell);
                 if (pay_transition_costs) {
                     if (source.move_left < boatCost)
                         boatCost = source.move_left + land_movement;
@@ -779,28 +779,28 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             if (can_cast_teleport) {
                 dest.adjusted_cost += 500;
                 dest.dimension_door = 1;
-                cost = currentHero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
+                cost = current_hero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
                     ? 200 : 300;
             } else if (flight_level <= water_walk_level) {
-                if (!currentHero->isWieldingArtifact(eArtifactBootsOfLevitation))
+                if (!current_hero->isWieldingArtifact(eArtifactBootsOfLevitation))
                     dest.adjusted_cost += 500;
                 dest.water_walking = 1;
-                cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                       pathfinding, destCell->RoadSet,
+                cost = calcTerrainCost(srcCell, direction, turn_mobility,
+                                       iPathfinding, destCell->RoadSet,
                                        dest.flying ? flight_level : -1,
-                                       water_walk_level, nativeTerrain,
+                                       water_walk_level, native_terrain,
                                        hasNomad);
                 dest.move_left = land_movement - cost;
             } else {
-                if (!currentHero->isWieldingArtifact(eArtifactAngelWings))
+                if (!current_hero->isWieldingArtifact(eArtifactAngelWings))
                     dest.adjusted_cost += 500;
                 dest.flying = 1;
-                cost = calcTerrainCost(srcCell, direction, turnMobility,
-                                       pathfinding, destCell->RoadSet,
+                cost = calcTerrainCost(srcCell, direction, turn_mobility,
+                                       iPathfinding, destCell->RoadSet,
                                        flight_level,
                                        dest.water_walking
                                            ? water_walk_level : -1,
-                                       nativeTerrain, hasNomad);
+                                       native_terrain, hasNomad);
                 dest.move_left = land_movement - cost;
             }
         }
@@ -824,7 +824,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
 // The two ordinary predicates test reachable, non-moat hexes next to either
 // half of an enemy; no standalone retail body.
 DC_ADDRESS(0x0a02c8, 0xc6)
-unsigned char searchArray::validMoveAdjacent(const army* currentArmy, int hex)
+unsigned char searchArray::validMoveAdjacent(const army* current_army, int hex)
 {
     for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
         int adjacent = gpCombatManager->gAdjacentIndex[hex][i];
@@ -832,8 +832,8 @@ unsigned char searchArray::validMoveAdjacent(const army* currentArmy, int hex)
             && gpCombatManager->cell[adjacent].bValidMove
             && !isMoat(adjacent))
             return 1;
-        if (currentArmy->is(creatureDoubleWide)) {
-            adjacent -= currentArmy->offsetToFront(-1);
+        if (current_army->is(creatureDoubleWide)) {
+            adjacent -= current_army->offsetToFront(-1);
             if (combatManager::validHex(adjacent)
                 && gpCombatManager->cell[adjacent].bValidMove
                 && !isMoat(adjacent))
@@ -845,13 +845,13 @@ unsigned char searchArray::validMoveAdjacent(const army* currentArmy, int hex)
 
 // Original: searchArray::valid_move_adjacent; findpath.cpp:905
 DC_ADDRESS(0x0a0390, 0x6c)
-unsigned char searchArray::validMoveAdjacent(const army* currentArmy,
+unsigned char searchArray::validMoveAdjacent(const army* current_army,
                                             const army& enemy)
 {
-    if (validMoveAdjacent(currentArmy, enemy.gridIndex))
+    if (validMoveAdjacent(current_army, enemy.gridIndex))
         return 1;
     if (enemy.is(creatureDoubleWide)
-        && validMoveAdjacent(currentArmy, enemy.getSecondGridIndex()))
+        && validMoveAdjacent(current_army, enemy.getSecondGridIndex()))
         return 1;
     return 0;
 }
@@ -868,36 +868,36 @@ VA(0x004b2da0, 0x24B)
 DC_ADDRESS(0x0a03fc, 0x232)
 MAC_ADDRESS(0x0c64ac, 0x2c0)  // anchor-global
 // Original SeedCombatPosition@@QAAXPBVarmy@@JJ_NJ: placement is bool.
-void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, long limit, bool inPlacementPhase, long baseSpeed)
+void searchArray::seedCombatPosition(const army* thisArmy, long current_group, long limit, bool in_placement_phase, long base_speed)
 {
     if (cellData == NULL)
         init();
-    if (inPlacementPhase) {
-        baseSpeed = 1000;
+    if (in_placement_phase) {
+        base_speed = 1000;
         limit = 1000;
     } else {
-        if (baseSpeed < 0)
-            baseSpeed = thisArmy->getSpeed();
+        if (base_speed < 0)
+            base_speed = thisArmy->getSpeed();
         if (thisArmy->getSpellTime(eSpellBind))
             limit = 0;
     }
-    findCombatPath(thisArmy, currentGroup, -1, inPlacementPhase, limit,
-                   baseSpeed);
+    findCombatPath(thisArmy, current_group, -1, in_placement_phase, limit,
+                   base_speed);
 
     for (long i = 0; i < COMBAT_GRID_CELLS; i++) {
         const pathCell* cell = getHex(i);
-        if (cell->visited && static_cast<long>(cell->cost) <= baseSpeed
+        if (cell->visited && static_cast<long>(cell->cost) <= base_speed
                 && cell->flight_cost == 0
-                && (!inPlacementPhase
+                && (!in_placement_phase
                     || !gpCombatManager->isOutsidePlacementBoundry(
-                            currentGroup, i))) {
+                            current_group, i))) {
             gpCombatManager->cell[i].bValidMove = 1;
             if (thisArmy->is(creatureDoubleWide) && !thisArmy->is(creatureSiegeWeapon)) {
                 long second = i + thisArmy->offsetToFront(-1);
                 if (!gpCombatManager->inInvisibleColumn(second)) {
-                    if (inPlacementPhase
+                    if (in_placement_phase
                             && gpCombatManager->isOutsidePlacementBoundry(
-                                    currentGroup, second))
+                                    current_group, second))
                         gpCombatManager->cell[i].bValidMove = 0;
                     else
                         gpCombatManager->cell[second].front_move = 1;
@@ -906,9 +906,9 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
         }
     }
 
-    if (thisArmy->canShoot(NULL) && !inPlacementPhase
+    if (thisArmy->canShoot(NULL) && !in_placement_phase
             && thisArmy->armyType != eCreatureCatapult) {
-        long other = 1 - currentGroup;
+        long other = 1 - current_group;
         const army* enemy = gpCombatManager->Armies[other];
         for (long j = 0; j < gpCombatManager->numArmies[other]; j++, enemy++) {
             if (!enemy->is(creatureImmobilized)
@@ -926,7 +926,7 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
 VA(0x004b2ff0, 0x298)
 DC_ADDRESS(0x0a0630, 0x1d2)
 MAC_ADDRESS(0x0c676c, 0x29c)
-void searchArray::markTeleport(const army* currentArmy, long currentGroup)
+void searchArray::markTeleport(const army* current_army, long current_group)
 {
     if (cellData == NULL)
         init();
@@ -935,8 +935,8 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
         pathCell* cell = getHex(hex);
         cell->x = static_cast<short>(hex);
         if (!gpCombatManager->inInvisibleColumn(hex)
-                && currentArmy->canFit(hex, 0, NULL)
-                && gpCombatManager->isValidTeleport(currentArmy, hex)) {
+                && current_army->canFit(hex, 0, NULL)
+                && gpCombatManager->isValidTeleport(current_army, hex)) {
             gpCombatManager->cell[hex].bValidMove = 1;
             cell->flight_cost = 0;
             cell->cost = 1;
@@ -947,15 +947,15 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
         }
     }
 
-    long otherGroup = 1 - currentGroup;
+    long otherGroup = 1 - current_group;
     for (long enemyGroup = 0; enemyGroup < 2; ++enemyGroup) {
-        if (enemyGroup == currentGroup)
+        if (enemyGroup == current_group)
             continue;
         const army* enemy = &gpCombatManager->Armies[enemyGroup][0];
         for (long enemyIndex = 0;
                 enemyIndex < gpCombatManager->numArmies[otherGroup];
                 ++enemyIndex, ++enemy) {
-            if (enemy == currentArmy
+            if (enemy == current_army
                     || enemy->is(creatureImmobilized)
                     || enemy->armyType == eCreatureArrowTower)
                 continue;
@@ -988,14 +988,14 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
 VA(0x004b3290, 0x16F)
 DC_ADDRESS(0x0a0804, 0x16a)
 MAC_ADDRESS(0x0c6a08, 0x1d0)
-void searchArray::setMoat(const army* currentArmy)
+void searchArray::setMoat(const army* current_army)
 {
     memset(bIsMoatSlowed, 0, COMBAT_GRID_CELLS);
-    if (currentArmy->is(creatureFlyingArmy))
+    if (current_army->is(creatureFlyingArmy))
         return;
-    if (currentArmy->armyType == eCreatureArchDevil)
+    if (current_army->armyType == eCreatureArchDevil)
         return;
-    if (currentArmy->armyType == eCreatureDevil)
+    if (current_army->armyType == eCreatureDevil)
         return;
     if (gpCombatManager->bMoatOn) {
         { for (int hex = 0; hex < 11; ++hex) {
@@ -1004,7 +1004,7 @@ void searchArray::setMoat(const army* currentArmy)
                 bIsMoatSlowed[g_innerMoatHexes[hex]] = true;
         } }
         if (gpCombatManager->iDoorStatus != DOOR_UP
-                || currentArmy->getControllingSide() == 1) {
+                || current_army->getControllingSide() == 1) {
             bIsMoatSlowed[g_moatHexes[5]] = false;
             if (gpCombatManager->moatIsWide)
                 bIsMoatSlowed[g_innerMoatHexes[5]] = false;
@@ -1014,13 +1014,13 @@ void searchArray::setMoat(const army* currentArmy)
         if (gpCombatManager->cell[cell].attributes & hexcell::IS_QUICKSAND) {
             const combatManager::TObstacle* obstacle =
                 &gpCombatManager->getObstacle(gpCombatManager->cell[cell].obstacleIndex);
-            if (obstacle->isVisible(currentArmy->getOwningSide()))
+            if (obstacle->isVisible(current_army->getOwningSide()))
                 bIsMoatSlowed[cell] = true;
         }
     } }
-    bIsMoatSlowed[currentArmy->gridIndex] = false;
-    if (currentArmy->is(creatureDoubleWide))
-        bIsMoatSlowed[currentArmy->getSecondGridIndex()] = false;
+    bIsMoatSlowed[current_army->gridIndex] = false;
+    if (current_army->is(creatureDoubleWide))
+        bIsMoatSlowed[current_army->getSecondGridIndex()] = false;
 }
 
 // E:\gamedcs\findpath.cpp:1136. DC 1143/1165 test the result vector's own
@@ -1028,23 +1028,23 @@ void searchArray::setMoat(const army* currentArmy)
 // destination check at 1147.
 DC_ADDRESS(0x0a0970, 0xd4)
 MAC_ADDRESS(0x0c6bd8, 0x170)
-bool searchArray::buildCombatPath(const army* currentArmy,
-                                 int startHex, int endHex, int destination)
+bool searchArray::buildCombatPath(const army* current_army,
+                                 int start_hex, int end_hex, int destination)
 {
     if (!combatManager::validHex(destination))
         return false;
-    if (currentArmy->groupToAttack != -1) {
+    if (current_army->groupToAttack != -1) {
         if (result.size() == 0)
             return false;
-    } else if (endHex != destination) {
+    } else if (end_hex != destination) {
         return false;
     }
 
-    while (endHex != startHex) {
-        pathCell* stepCell = getHex(endHex);
+    while (end_hex != start_hex) {
+        pathCell* stepCell = getHex(end_hex);
         result.push_back(stepCell);
-        endHex = currentArmy->getAdjacentCellIndex(
-            endHex, oppositeDirection(stepCell->direction));
+        end_hex = current_army->getAdjacentCellIndex(
+            end_hex, oppositeDirection(stepCell->direction));
     }
     return result.size() > 0;
 }
@@ -1069,14 +1069,14 @@ void searchArray::markEnemy(long hex, long cost)
 DC_ADDRESS(0x0a0a8c, 0x8c)
 MAC_ADDRESS(0x0c6da0, 0xd8)
 bool searchArray::checkEnemyArmies(long hex, long cost,
-                                  long currentGroup, long destination)
+                                  long current_group, long destination)
 {
     if (!combatManager::validHex(hex))
         return false;
     const army* enemy = gpCombatManager->cell[hex].getArmy();
     if (enemy == NULL)
         return false;
-    if (enemy->getOwningSide() == currentGroup)
+    if (enemy->getOwningSide() == current_group)
         return false;
 
     markEnemy(enemy->gridIndex, cost);
@@ -1104,26 +1104,26 @@ VA(0x004b3400, 0x787)
 DC_ADDRESS(0x0a0b18, 0x43a)
 MAC_ADDRESS(0x0c6e78, 0x720)  // anchor-global
 // Original FindCombatPath@@QAA_NPBVarmy@@JJ_NJJ proves bool result/placement.
-bool searchArray::findCombatPath(const army* currentArmy,
-                                          long currentGroup, long destination,
-                                          bool inPlacementPhase,
-                                          long limit, long baseSpeed)
+bool searchArray::findCombatPath(const army* current_army,
+                                          long current_group, long destination,
+                                          bool in_placement_phase,
+                                          long limit, long base_speed)
 {
-    if (currentArmy == NULL)
+    if (current_army == NULL)
         return false;
 
     unsigned char siegePressure = 0;
     if (gpCombatManager->combatTown != NULL
-            && gpCombatManager->isComputerAction(currentArmy)) {
-        if (currentGroup == 1
+            && gpCombatManager->isComputerAction(current_army)) {
+        if (current_group == 1
                 || gpCombatManager->iDoorStatus != DOOR_UP)
             siegePressure = 1;
-        if (currentArmy->getTotalHitPoints(false)
+        if (current_army->getTotalHitPoints(false)
                 <= g_moatDamage[
                         gpCombatManager->combatTown->townType] * 4)
             siegePressure = 1;
         if (siegePressure
-                && currentArmy->getTotalHitPoints(false)
+                && current_army->getTotalHitPoints(false)
                     > g_moatDamage[
                             gpCombatManager->combatTown->townType] * 40)
             siegePressure = 0;
@@ -1134,19 +1134,19 @@ bool searchArray::findCombatPath(const army* currentArmy,
         gpCombatManager->cell[clearHex].front_move = 0;
     }
 
-    if (inPlacementPhase) {
-        baseSpeed = limit = 1000;
+    if (in_placement_phase) {
+        base_speed = limit = 1000;
     } else {
-        if (baseSpeed < 0)
-            baseSpeed = currentArmy->getSpeed();
-        if (baseSpeed == 0 || currentArmy->getSpellTime(eSpellBind))
+        if (base_speed < 0)
+            base_speed = current_army->getSpeed();
+        if (base_speed == 0 || current_army->getSpellTime(eSpellBind))
             limit = 0;
     }
 
-    long startHex = currentArmy->gridIndex;
+    long startHex = current_army->gridIndex;
     if (cellData == NULL)
         init();
-    setMoat(currentArmy);
+    setMoat(current_army);
 
     int bestDistance = 800;
     int bestHex = -1;
@@ -1158,7 +1158,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
     queue.clear();
     memset(cellData, 0, COMBAT_GRID_CELLS * sizeof(pathCell));
 
-    pushCombatPoint(startHex, currentArmy->facing ? 1 : 4, 0, 0, limit);
+    pushCombatPoint(startHex, current_army->facing ? 1 : 4, 0, 0, limit);
 
     while (queue.size() > 0) {
         pc = queue.back();
@@ -1183,17 +1183,17 @@ bool searchArray::findCombatPath(const army* currentArmy,
         long adjacent;
         long direction;
         for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
-            adjacent = currentArmy->getAdjacentCellIndex(hex, direction);
+            adjacent = current_army->getAdjacentCellIndex(hex, direction);
             if (!combatManager::validHex(adjacent))
                 continue;
 
             int flightCost = 0;
             unsigned char moat = 0;
-            if (!currentArmy->is(creatureDoubleWide)) {
+            if (!current_army->is(creatureDoubleWide)) {
                 moat = isMoat(adjacent);
             } else {
-                long front = pc.x + currentArmy->offsetToFront(-1);
-                long tail = adjacent + currentArmy->offsetToFront(-1);
+                long front = pc.x + current_army->offsetToFront(-1);
+                long tail = adjacent + current_army->offsetToFront(-1);
                 if (isMoat(adjacent) && adjacent != front)
                     moat = 1;
                 if (isMoat(tail) && tail != hex)
@@ -1201,31 +1201,31 @@ bool searchArray::findCombatPath(const army* currentArmy,
             }
 
             int step = 1;
-            if (moat && baseSpeed > 0)
-                step = baseSpeed - cost % baseSpeed;
+            if (moat && base_speed > 0)
+                step = base_speed - cost % base_speed;
 
-            if (!currentArmy->canFit(adjacent, 0, NULL)
+            if (!current_army->canFit(adjacent, 0, NULL)
                     || (siegePressure && moat)) {
                 long enemyCost = pc.cost;
                 unsigned char blocked = 0;
                 if (isMoat(pc.x))
-                    enemyCost += baseSpeed;
-                if (limit <= baseSpeed) {
+                    enemyCost += base_speed;
+                if (limit <= base_speed) {
                     if (isMoat(pc.x))
                         blocked = 1;
-                    if (currentArmy->is(creatureDoubleWide)
+                    if (current_army->is(creatureDoubleWide)
                             && isMoat(static_cast<short>(
                                     pc.x
-                                    + (currentArmy->offsetToFront(-1)))))
+                                    + (current_army->offsetToFront(-1)))))
                         blocked = 1;
                 }
                 if (enemyCost <= limit && !blocked) {
-                    if (checkEnemyArmies(adjacent, enemyCost, currentGroup,
+                    if (checkEnemyArmies(adjacent, enemyCost, current_group,
                                          destination)
-                            || (currentArmy->is(creatureDoubleWide)
+                            || (current_army->is(creatureDoubleWide)
                                 && checkEnemyArmies(adjacent
-                                    + currentArmy->offsetToFront(-1),
-                                    enemyCost, currentGroup, destination))) {
+                                    + current_army->offsetToFront(-1),
+                                    enemyCost, current_group, destination))) {
                         pathCell* reached = getHex(adjacent);
                         reached->x = static_cast<short>(adjacent);
                         reached->direction = direction;
@@ -1234,12 +1234,12 @@ bool searchArray::findCombatPath(const army* currentArmy,
                         break;
                     }
                 }
-                if (!(currentArmy->is(creatureFlyingArmy)
-                        || currentArmy->armyType == eCreatureDevil
-                        || currentArmy->armyType == eCreatureArchDevil))
+                if (!(current_army->is(creatureFlyingArmy)
+                        || current_army->armyType == eCreatureDevil
+                        || current_army->armyType == eCreatureArchDevil))
                     continue;
                 flightCost = pc.flight_cost + 1;
-                if (flightCost >= currentArmy->getSpeed())
+                if (flightCost >= current_army->getSpeed())
                     continue;
             }
             pushCombatPoint(adjacent, direction, pc.cost + step, flightCost,
@@ -1253,14 +1253,14 @@ bool searchArray::findCombatPath(const army* currentArmy,
         }
     }
 
-    return buildCombatPath(currentArmy, startHex, bestHex,
+    return buildCombatPath(current_army, startHex, bestHex,
                              destination);
 }
 
 VA(0x004b3bb0, 0x35C)
 DC_ADDRESS(0x0a0f54, 0x15c)
 MAC_ADDRESS(0x0c7598, 0x194)
-void searchArray::pushCombatPoint(int index, int direction, int cost, int flightCost, int limit)
+void searchArray::pushCombatPoint(int index, int direction, int cost, int flight_cost, int limit)
 {
     if (!combatManager::validHex(index))
         return;
@@ -1292,7 +1292,7 @@ void searchArray::pushCombatPoint(int index, int direction, int cost, int flight
     currentPathCell.y = 0;
     currentPathCell.direction = direction;
     currentPathCell.cost = cost;
-    currentPathCell.flight_cost = flightCost;
+    currentPathCell.flight_cost = flight_cost;
 
     if (middle < queue.size()) {
         queue.insert(queue.begin() + middle, currentPathCell);
@@ -1315,10 +1315,10 @@ void searchArray::lowerDoor()
 VA(0x004b3f20, 0x41)
 DC_ADDRESS(0x0a10c4, 0x78)
 MAC_ADDRESS(0x0c7744, 0x64)
-long searchArray::getTravelTime(const army* currentArmy, long hex) const
+long searchArray::getTravelTime(const army* current_army, long hex) const
 {
     pathCell* cell = getHex(hex);
-    long speed = currentArmy->getSpeed();
+    long speed = current_army->getSpeed();
     long turns = (cell->cost + speed - 1) / speed;
 
     if (turns < 1)
