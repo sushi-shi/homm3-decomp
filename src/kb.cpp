@@ -619,7 +619,7 @@ void creditsWait()
                                    font::CENTER_JUSTIFIED
                                        | font::VERT_CENTER_JUSTIFIED,
                                    -1);
-    gpInputManager->flush();
+    gpInputManager->Flush();
     if (videoNeedsUpdate())
         videoDrawRects();
     int endOffset = 580;
@@ -628,7 +628,7 @@ void creditsWait()
             break;
         pollSound();
         process1WindowsMessage();
-        msg = gpInputManager->getEvent();
+        msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_RIGHT_BUTTON_DOWN:
@@ -837,7 +837,7 @@ void playFramedVideo(int videoId, const char* frameName)
     frame->Draw(0, 0, frame->GetWidth(), frame->GetHeight(),
                 gpWindowManager->screenBitmap, 0, 0, false);
     videoNextFrame();
-    gpInputManager->flush();
+    gpInputManager->Flush();
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
 
@@ -847,7 +847,7 @@ void playFramedVideo(int videoId, const char* frameName)
 
         bool done = false;
         process1WindowsMessage();
-        message msg = gpInputManager->getEvent();
+        message msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             if (msg.codeX == KEYCODE_F4)
@@ -884,14 +884,14 @@ void lostGame()
         Sleep(500);
         gpSoundManager->serviceSounds();
     }
-    gpInputManager->flush();
+    gpInputManager->Flush();
     if (videoNeedsUpdate())
         videoDrawRects();
     while (1) {
         if (!videoPlaying())
             break;
         process1WindowsMessage();
-        message msg = gpInputManager->getEvent();
+        message msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             if (msg.codeX == KEYCODE_F4)
@@ -3556,7 +3556,7 @@ void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
     int i;
     int x;
 
-    gpInputManager->flush();
+    gpInputManager->Flush();
     videoDrawCurrentFrame();
     for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
         x = i * 160;
@@ -3597,7 +3597,7 @@ void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
     while (!smk && videoPlaying()) {
         pollSound();
         process1WindowsMessage();
-        msg = gpInputManager->getEvent();
+        msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_LEFT_BUTTON_DOWN:
         case MESSAGE_LEFT_BUTTON_UP:

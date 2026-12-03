@@ -272,10 +272,10 @@ int combatManager::main(message& msg)
                     && msg.id != MESSAGE_RIGHT_BUTTON_DOWN
                     && msg.id != MESSAGE_RIGHT_BUTTON_UP
                     && msg.id != MESSAGE_NONE)
-                msg = gpInputManager->getEvent();
+                msg = gpInputManager->GetEvent();
 
             if (msg.id != MESSAGE_NONE) {
-                gpInputManager->flush();
+                gpInputManager->Flush();
                 autoCombatOn = 0;
                 getControl();
             }
@@ -914,7 +914,7 @@ int combatManager::processCombatMsg(message& msg)
                 && isComputerAction())
             break;
 
-        msgTemp = gpInputManager->peekEvent();
+        msgTemp = gpInputManager->PeekEvent();
         if (msgTemp.id == MESSAGE_MOUSE_MOVE)
             break;
 
@@ -2133,7 +2133,7 @@ void combatManager::getControl()
     lastCommand = -99;
 
     if (!autoCombatOn && !g_goSolo)
-        gpInputManager->flush();
+        gpInputManager->Flush();
 
     if (status == STATUS_ACTIVE
             && !isQuickCombat())
@@ -2267,7 +2267,7 @@ void combatManager::resetMouse()
         lastCellIndex = -1;
         if (mainWindow)
             mainWindow->clearCombatMessages();
-        gpInputManager->forceMouseMove();
+        gpInputManager->ForceMouseMove();
         return;
     }
 

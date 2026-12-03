@@ -2066,7 +2066,7 @@ static int handleCastSpell(message& msg)
     gpCombatManager->doAnimations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        if (gpInputManager->peekEvent().id == MESSAGE_MOUSE_MOVE)
+        if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
         long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
         if (hex != g_castSpellIndexToCastOn)
@@ -2119,7 +2119,7 @@ static int handleCastWallSpell(message& msg)
     gpCombatManager->doAnimations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
-        if (gpInputManager->peekEvent().id == MESSAGE_MOUSE_MOVE)
+        if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
         long hex = gpCombatManager->getGridIndex(msg.codeX, msg.codeY);
         if (hex == g_castWallIndexToCastOn)

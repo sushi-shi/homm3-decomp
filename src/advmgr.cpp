@@ -1059,7 +1059,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
             }
 
             gpMouseManager->hidePointer();
-            gpInputManager->flush();
+            gpInputManager->Flush();
 
             // Before normalization: bBreak.
             unsigned char interrupted = 0;
@@ -1080,7 +1080,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
 
                 if (!currHero->isFlying(true) && !currHero->canWalkOnWater(true)) {
                     process1WindowsMessage();
-                    msg = gpInputManager->getEvent();
+                    msg = gpInputManager->GetEvent();
                     while (msg.id) {
                         if (msg.id == MESSAGE_KEY_DOWN
                             || msg.id == MESSAGE_LEFT_BUTTON_DOWN
@@ -1091,7 +1091,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                             break;
                         }
                         process1WindowsMessage();
-                        msg = gpInputManager->getEvent();
+                        msg = gpInputManager->GetEvent();
                     }
                     if (interrupted)
                         break;
@@ -1879,7 +1879,7 @@ void advManager::processRadarSelect(const message* msg)
     message event;
     do {
         process1WindowsMessage();
-        event = gpInputManager->getEvent();
+        event = gpInputManager->GetEvent();
         dragMsg = event;
         while (event.id != MESSAGE_LEFT_BUTTON_UP) {
             if (!event.id)
@@ -1887,7 +1887,7 @@ void advManager::processRadarSelect(const message* msg)
             if (event.id == MESSAGE_MOUSE_MOVE)
                 dragMsg = event;
             process1WindowsMessage();
-            event = gpInputManager->getEvent();
+            event = gpInputManager->GetEvent();
         }
 
         if (dragMsg.id == MESSAGE_MOUSE_MOVE) {
@@ -7671,7 +7671,7 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
         gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[ground]);
     }
 
-    gpInputManager->forceMouseMove();
+    gpInputManager->ForceMouseMove();
     lastHoverX = 0;
 }
 
@@ -7796,7 +7796,7 @@ void advManager::setHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     }
 
     if (!bHeroMoving && draw_changes) {
-        gpInputManager->forceMouseMove();
+        gpInputManager->ForceMouseMove();
         lastHoverX = 0;
     }
 }

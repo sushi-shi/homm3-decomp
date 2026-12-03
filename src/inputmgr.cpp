@@ -17,7 +17,7 @@
 
 VA(0x004ec0e0, 0x1AB)
 DC_ADDRESS(0x0dc894, 0x20c)
-int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
+int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
     message* e;
 
@@ -38,7 +38,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lP
         break;
     }
     if (e->id != 0) {
-        int quals = gpInputManager->getCurrQuals();
+        int quals = gpInputManager->GetCurrQuals();
         e->qualifier = quals;
         gpInputManager->iTail++;
         gpInputManager->iTail %= 64;
@@ -62,7 +62,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lP
 
 VA(0x004ec290, 0x1CC)
 DC_ADDRESS(0x0dcaa0, 0x1ac)
-int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
+int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
     message* e;
     int x;
@@ -117,7 +117,7 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lPara
         e->mouseY = y;
     }
     if (e->id != 0) {
-        int quals = gpInputManager->getCurrQuals();
+        int quals = gpInputManager->GetCurrQuals();
         e->qualifier = quals;
         gpInputManager->iTail++;
         gpInputManager->iTail %= 64;
@@ -156,7 +156,7 @@ int inputManager::open(int kFilter)
     iTail = 0;
     iHead = 0;
     keyboardFilter = kFilter;
-    makeScanCodeTable();
+    MakeScanCodeTable();
     id = 4;
     priority = -1;
     status = STATUS_ACTIVE;
@@ -188,7 +188,7 @@ int inputManager::main(message& msg)
 VA(0x004ec570, 0x18)
 DC_ADDRESS(0x0dda54, 0x20)
 MAC_ADDRESS(0x10e1b0, 0x38)
-void inputManager::flush()
+void inputManager::Flush()
 {
     process1WindowsMessage();
     iTail = 0;
@@ -198,7 +198,7 @@ void inputManager::flush()
 VA(0x004ec590, 0xAE)
 DC_ADDRESS(0x0dda74, 0x19e)
 MAC_ADDRESS(0x10e1e8, 0x15c)
-message inputManager::getEvent()
+message inputManager::GetEvent()
 {
     message localEvent;
 
@@ -207,7 +207,7 @@ message inputManager::getEvent()
         localEvent = iBuffer[iHead];
         iHead = (iHead + 1) % 64;
         if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
-            asciiConvert(&localEvent);
+            AsciiConvert(&localEvent);
     } else {
         localEvent.id = 0;
         localEvent.codeY = 0;
@@ -220,7 +220,7 @@ message inputManager::getEvent()
 VA(0x004ec640, 0xAD)
 DC_ADDRESS(0x0ddc14, 0xf2)
 MAC_ADDRESS(0x10e344, 0x154)
-message inputManager::peekEvent()
+message inputManager::PeekEvent()
 {
     message localEvent;
 
@@ -229,7 +229,7 @@ message inputManager::peekEvent()
         localEvent = iBuffer[iHead];
         iHead = iHead % 64;
         if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
-            asciiConvert(&localEvent);
+            AsciiConvert(&localEvent);
     } else {
         localEvent.id = 0;
         localEvent.codeY = 0;
@@ -242,11 +242,11 @@ message inputManager::peekEvent()
 // Original: inputManager::GetCurrQuals; inputmgr.cpp:970
 // DC973..978 and the retained keyboard/mouse bridges use the same three
 // GetKeyState queries in control/alt/shift order; inlined in
-// keyboardMessageHandler, mouseMessageHandler and forceMouseMove. The
+// KeyboardMessageHandler, MouseMessageHandler and ForceMouseMove. The
 // member does not read its receiver.
 DC_ADDRESS(0x0ddd08, 0x42)
 MAC_ADDRESS(0x10e498, 0x80)
-int inputManager::getCurrQuals()
+int inputManager::GetCurrQuals()
 {
     int quals = 0;
     if (GetKeyState(VK_CONTROL) & 0x8000)
@@ -263,10 +263,10 @@ int inputManager::getCurrQuals()
 // at +0x950 and tests it in GetEvent/PeekEvent. No retained setter VA or
 // new call site is asserted for this ordinary source API.
 DC_ADDRESS(0x0ddd4c, 0x12)
-void inputManager::setKeyCodeType(int newType)
+void inputManager::SetKeyCodeType(int newType)
 {
     keyCodeType = newType;
-    flush();
+    Flush();
 }
 
 // Mac copies the pretranslated message codeY field to codeX; Complete's
@@ -274,7 +274,7 @@ void inputManager::setKeyCodeType(int newType)
 VA(0x004ec6f0, 0x1C6)
 DC_ADDRESS(0x0ddd60, 0x114)
 MAC_ADDRESS(0x10e55c, 0xc)
-void inputManager::asciiConvert(message* msg)
+void inputManager::AsciiConvert(message* msg)
 {
     if ((msg->codeX >= KEYCODE_F1 && msg->codeX <= KEYCODE_F10)
         || msg->codeX == KEYCODE_F11 || msg->codeX == KEYCODE_F12)
@@ -311,7 +311,7 @@ void inputManager::asciiConvert(message* msg)
 
 VA(0x004ec8c0, 0x340)
 DC_ADDRESS(0x0dde74, 0x1d0)
-void inputManager::makeScanCodeTable()
+void inputManager::MakeScanCodeTable()
 {
     for (unsigned index = 0; index < 128; index++)
         scanCodeTable[index] = static_cast<short>(index << 8);
@@ -409,7 +409,7 @@ void inputManager::makeScanCodeTable()
 VA(0x004ecc00, 0xCA)
 DC_ADDRESS(0x0de044, 0xa4)
 MAC_ADDRESS(0x10e568, 0xe8)
-void inputManager::forceMouseMove()
+void inputManager::ForceMouseMove()
 {
     message* e;
     int quals;
@@ -422,7 +422,7 @@ void inputManager::forceMouseMove()
     gpMouseManager->mouseCoords(e->codeX, e->codeY);
     e->mouseX = e->codeX;
     e->mouseY = e->codeY;
-    quals = getCurrQuals();
+    quals = GetCurrQuals();
     e->qualifier = quals;
     iTail = (iTail + 1) % 64;
     if (iHead == iTail)

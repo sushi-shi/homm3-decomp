@@ -1102,13 +1102,13 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
             gpWindowManager->screenBitmap->GetHeight(),
             gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
         aborted = 0;
-        gpInputManager->flush();
+        gpInputManager->Flush();
         while (1) {
             if (SmackManager::g_playingSmack.m_smack == NULL)
                 break;
             pollSound();
             process1WindowsMessage();
-            message msg = gpInputManager->getEvent();
+            message msg = gpInputManager->GetEvent();
             switch (msg.id) {
                 case MESSAGE_KEY_DOWN:
                     if (msg.codeX == KEYCODE_F4)

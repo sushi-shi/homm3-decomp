@@ -290,7 +290,7 @@ int slider::main(message& msg)
                 }
             }
             process1WindowsMessage();
-            msg = gpInputManager->getEvent();
+            msg = gpInputManager->GetEvent();
             if (msg.id == MESSAGE_LEFT_BUTTON_UP)
                 break;
         }

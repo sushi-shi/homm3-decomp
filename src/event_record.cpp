@@ -1343,7 +1343,7 @@ void game::playRecordedEvents()
             && recorded_events[j]->getPlayerId() != savedPlayer;
         recorded_events[j]->replay(draw);
 
-        msg = gpInputManager->getEvent();
+        msg = gpInputManager->GetEvent();
         if (msg.id != MESSAGE_NONE) {
             if (msg.id == MESSAGE_KEY_DOWN
                 || msg.id == MESSAGE_LEFT_BUTTON_DOWN

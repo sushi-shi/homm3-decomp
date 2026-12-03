@@ -231,8 +231,8 @@ hexcell::limits	include/hexcell.h:118	0x87300	count	<no type> __$ReturnUdt
 iconBackedTextWidget::zBufferDraw	src/textwdgt.cpp:228	0x165110	count		unsigned short * zBuffer, int id
 iconWidget::iconWidget	src/iconwdgt.cpp:33	0xd9350	count	int x, int y, int w, int h, int id, const char *image, int frame, int sequence, unsigned char flipped, unsigned int back_color, int style, unsigned char focusable	int x, int y, int w, int h, int id, const char * image, int frame, int sequence, bool flipped, unsigned int backColor, int style
 iconWidget::zBufferDraw	src/iconwdgt.cpp:184	0xd96e4	count		unsigned short * zBuffer, int id
-inputManager::getEvent	src/inputmgr.cpp:201	0xdda74	count	message *__$ReturnUdt	
-inputManager::peekEvent	src/inputmgr.cpp:223	0xddc14	count	message *__$ReturnUdt	
+inputManager::GetEvent	src/inputmgr.cpp:201	0xdda74	count	message *__$ReturnUdt	
+inputManager::PeekEvent	src/inputmgr.cpp:223	0xddc14	count	message *__$ReturnUdt	
 kbChangeMenu	src/kbwin.cpp:327	0xe801c	count		HMENU newMenu
 loadObjectVector	src/game.cpp:2605	0xc1950	types	void *infile, std::vector<generator,std::allocator<generator> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
 loadObjectVector	src/game.cpp:2605	0xc1b6c	types	void *infile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector

@@ -687,7 +687,7 @@ int combatManager::open(int newPriority)
 
     glTimers[8] = GameTime::get();
     resetCycleTimers();
-    gpInputManager->flush();
+    gpInputManager->Flush();
     resetMouse();
 
     combatCommand = 0;

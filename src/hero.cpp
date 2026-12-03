@@ -3465,13 +3465,13 @@ int THeroScreenWindow::windowHandler(message& msg)
         && (msg.codeX == KEYCODE_LEFT_SHIFT
             || msg.codeX == KEYCODE_RIGHT_SHIFT)) {
         gpWindowManager->lastHover = -1;
-        gpInputManager->forceMouseMove();
+        gpInputManager->ForceMouseMove();
     }
     if (msg.id == MESSAGE_KEY_DOWN
         && (msg.codeX == KEYCODE_LEFT_SHIFT
             || msg.codeX == KEYCODE_RIGHT_SHIFT)) {
         gpWindowManager->lastHover = -1;
-        gpInputManager->forceMouseMove();
+        gpInputManager->ForceMouseMove();
     }
     if (msg.id != MESSAGE_WIDGET)
         return MESSAGE_DISPATCH_CONSUME;

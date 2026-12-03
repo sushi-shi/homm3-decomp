@@ -1614,7 +1614,7 @@ DC_ADDRESS(0x16b718, 0x2ca)
 MAC_ADDRESS(0x1be22c, 0x2f4)
 int townManager::open(int newPriority)
 {
-    gpInputManager->flush();
+    gpInputManager->Flush();
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:2733
     startMouseThread();
     gpGame->checkHeroConsistency();
@@ -1666,7 +1666,7 @@ int townManager::open(int newPriority)
     id = 0x800;
     priority = newPriority;
     strcpy(cMgrName, "townManager");
-    gpInputManager->flush();
+    gpInputManager->Flush();
 
     if (currTown->garrisonHero != -1)
         currTown->applySpecialBuildingEffect(

@@ -7046,7 +7046,7 @@ void game::nextPlayer()
         gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, -1);
     } else {
         setNoDialogMenus(1);
-        gpInputManager->flush();
+        gpInputManager->Flush();
         g_mapVisibilityBit = g_curPlayerBit;
         giCurWatchPlayer = g_netLocalGamePos;
 

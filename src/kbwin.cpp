@@ -152,7 +152,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
             return 0;
         case WM_KEYDOWN:
         case WM_KEYUP:
-            if (keyboardMessageHandler(window, message, messageParam, messageData) == 0)
+            if (KeyboardMessageHandler(window, message, messageParam, messageData) == 0)
                 return 0;
             break;
         case WM_MOUSEMOVE:
@@ -162,7 +162,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
         case WM_RBUTTONDOWN:
         case WM_RBUTTONUP:
         case WM_RBUTTONDBLCLK:
-            if (mouseMessageHandler(window, message, messageParam, messageData) == 0)
+            if (MouseMessageHandler(window, message, messageParam, messageData) == 0)
                 return 0;
             break;
         case WM_CLOSE:

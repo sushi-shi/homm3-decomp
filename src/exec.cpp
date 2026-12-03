@@ -237,10 +237,10 @@ void executive::MainLoop()
 
     if (!headManager)
         return;
-    gpInputManager->flush();
+    gpInputManager->Flush();
     while (!done) {
         process1WindowsMessage();
-        msg = gpInputManager->getEvent();
+        msg = gpInputManager->GetEvent();
         dispatch = 1;
         currentManager = headManager;
         if (!currentManager)

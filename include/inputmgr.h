@@ -142,8 +142,8 @@ public:
     int keyboardFilter;
     int keyCodeType;
     int extendFlag;
-    void makeScanCodeTable();
-    void asciiConvert(message* msg);
+    void MakeScanCodeTable();
+    void AsciiConvert(message* msg);
     int currWidgetID;
     int prevDialog;
 
@@ -152,12 +152,12 @@ public:
     virtual int open(int kFilter);        // slot 0, 0x4ec4d0
     virtual void close();                 // slot 1, 0x4ec540
     virtual int main(message& msg);       // slot 2, 0x4ec560
-    void flush();
-    message getEvent();
-    message peekEvent();
-    int getCurrQuals();
-    void setKeyCodeType(int newType);
-    void forceMouseMove();
+    void Flush();
+    message GetEvent();
+    message PeekEvent();
+    int GetCurrQuals();
+    void SetKeyCodeType(int newType);
+    void ForceMouseMove();
 };
 
 // Retail .bss 0x6994e0 (DC ?gpInputManager@@3PAVinputManager@@A).
@@ -165,7 +165,7 @@ DATA(0x006994e0) extern inputManager* gpInputManager;
 
 // The Windows-message bridges (inputmgr.cpp bodies; kbwin's
 // AppWndProc forwards the keyboard/mouse arms through them).
-int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam);  // 0x4ec0e0
-int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam);     // 0x4ec290
+int KeyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam);  // 0x4ec0e0
+int MouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam);     // 0x4ec290
 
 #endif  /* HOMM3_INPUTMGR_H */

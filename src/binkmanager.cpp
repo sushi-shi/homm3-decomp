@@ -336,13 +336,13 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
         g_playingBink.m_screen = gpWindowManager->screenBitmap->GetMap(
             g_playingBink.m_x, g_playingBink.m_y);
         aborted = 0;
-        gpInputManager->flush();
+        gpInputManager->Flush();
         while (1) {
             if (g_playingBink.m_bink == NULL)
                 break;
             pollSound();
             process1WindowsMessage();
-            message msg = gpInputManager->getEvent();
+            message msg = gpInputManager->GetEvent();
             switch (msg.id) {
                 case MESSAGE_KEY_DOWN:
                     if (msg.codeX == KEYCODE_F4)

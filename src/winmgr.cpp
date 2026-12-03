@@ -250,7 +250,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                 try {
                     if (fadeIn)
                         gpWindowManager->fadeScreen(0, 4, 0);
-                    gpInputManager->flush();
+                    gpInputManager->Flush();
                     message msg;
                     dialogReturn = -1;
                     endFlag = 0;
@@ -265,7 +265,7 @@ int heroWindowManager::doDialog(heroWindow* dialogWindow,
                     while (!endFlag) {
                         pollSound();
                         process1WindowsMessage();
-                        msg = gpInputManager->getEvent();
+                        msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->main(msg);
                         if (dialogWindow
@@ -354,12 +354,12 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                     dialogDrawFunction(msg);
                     if (fadeIn)
                         gpWindowManager->fadeScreen(0, 4, 0);
-                    gpInputManager->flush();
+                    gpInputManager->Flush();
                     dialogReturn = -1;
                     while (!endFlag) {
                         pollSound();
                         process1WindowsMessage();
-                        msg = gpInputManager->getEvent();
+                        msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
                         gpMouseManager->main(msg);
                         if (dialogWindow
@@ -393,7 +393,7 @@ int heroWindowManager::doDialogDraw(heroWindow* dialogWindow,
                 }
                 if (dialogWindow)
                     removeWindow(dialogWindow);
-                gpInputManager->flush();
+                gpInputManager->Flush();
             } catch (...) {
                 sleepAllWindows(0);
                 throw;
@@ -430,7 +430,7 @@ void heroWindowManager::doQuickView(heroWindow* window)
                     message msg;
                     pollSound();
                     process1WindowsMessage();
-                    msg = gpInputManager->getEvent();
+                    msg = gpInputManager->GetEvent();
                     unsigned char done =
                         msg.id == MESSAGE_RIGHT_BUTTON_UP
                         || msg.id == MESSAGE_LEFT_BUTTON_DOWN
@@ -535,7 +535,7 @@ void heroWindowManager::screenShot()
     char name[16];
     sprintf(name, "SHOT%04d.PCX", g_currScreenShot);
     ++g_currScreenShot;
-    gpInputManager->flush();
+    gpInputManager->Flush();
 }
 
 // Original: heroWindowManager::SaveFizzleSource; winmgr.cpp:1085

@@ -2489,7 +2489,7 @@ void TCampaignBrief::MapTextStruct::play()
     else
         speech = ResourceManager::GetSample(speechName);
 
-    gpInputManager->flush();
+    gpInputManager->Flush();
     gpWindowManager->updateScreen(0, 0, 800, 600);
 
     unsigned char textDone;
@@ -2616,7 +2616,7 @@ void TCampaignBrief::MapTextStruct::play()
                 finished = 1;
         }
 
-        message msg = gpInputManager->getEvent();
+        message msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
             if (msg.codeX != g_campaignSkipKey)

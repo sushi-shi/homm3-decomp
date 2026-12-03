@@ -263,7 +263,7 @@ int textEntryWidget::onKeyPress(message* msg)
             break;
 
         default:
-            gpInputManager->asciiConvert(msg);
+            gpInputManager->AsciiConvert(msg);
             if (msg->codeX == KEYCODE_ASCII_BACKSPACE) {
                 if (cursorIndex > 0) {
                     strcpy(temp, &core[cursorIndex]);
