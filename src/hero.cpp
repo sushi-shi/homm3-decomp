@@ -1170,8 +1170,8 @@ void hero::initialize(const HeroExtra* setup)
         patrolX = kPatrolNone;
     }
 
-    if (setup->m_hasCustomName) {
-        strncpy(name, setup->m_nameBuffer, sizeof(name));
+    if (setup->bCustomName) {
+        strncpy(name, setup->Name, sizeof(name));
         name[sizeof(name) - 1] = 0;
     }
     if (setup->bCustomPortraitNumber)

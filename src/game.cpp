@@ -298,7 +298,7 @@ void HeroExtra::reset(int heroId)
     m_objRef = 0;
     location = type_point(-1, -1, -1);
     PatrolRadius = -1;
-    m_hasCustomName = 0;
+    bCustomName = 0;
     m_customExperience = 0;
     bCustomPortraitNumber = 0;
     bCustomSecondarySkills = 0;
@@ -5208,10 +5208,10 @@ bool game::loadMap(TAbstractFile* mapFile)
                 setupRecord->PortraitNumber = headerRecord->m_portrait;
             }
             if (!headerRecord->m_name.empty()) {
-                setupRecord->m_hasCustomName = 1;
-                strncpy(setupRecord->m_nameBuffer, headerRecord->m_name.c_str(),
-                        sizeof(setupRecord->m_nameBuffer));
-                setupRecord->m_nameBuffer[sizeof(setupRecord->m_nameBuffer) - 1] = 0;
+                setupRecord->bCustomName = 1;
+                strncpy(setupRecord->Name, headerRecord->m_name.c_str(),
+                        sizeof(setupRecord->Name));
+                setupRecord->Name[sizeof(setupRecord->Name) - 1] = 0;
             }
         }
         readMapHeroSetups(mapFile, m_mapHeader.iVersion);

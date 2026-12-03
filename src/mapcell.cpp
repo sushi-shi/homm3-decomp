@@ -2908,8 +2908,8 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     // Complete has one customName guard, stores 1, then copies with strcpy;
     // DC's bounded copy and isRandomHero guard are DC-only.
     if (customName) {
-        heroData->m_hasCustomName = 1;
-        strcpy(heroData->m_nameBuffer, tempText);
+        heroData->bCustomName = 1;
+        strcpy(heroData->Name, tempText);
     }
 
     if (customExperience) {

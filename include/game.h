@@ -158,8 +158,8 @@ public:
     char Owner;  // +0x00
     int id;  // +0x04
     int m_objRef;  // +0x08 - copied to hero::m_order (+0x1e)
-    unsigned char m_hasCustomName;  // +0x0c
-    char m_nameBuffer[13];  // +0x0d - Complete strcpy destination
+    unsigned char bCustomName;  // +0x0c
+    char Name[13];  // +0x0d - Complete strcpy destination
     unsigned char m_customExperience;  // +0x1a
     int Experience;  // +0x1c
     unsigned char bCustomPortraitNumber;  // +0x20
