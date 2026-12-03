@@ -1031,7 +1031,7 @@ DC_ADDRESS(0x11cc2c, 0xe6)
 MAC_ADDRESS(0x212248, 0x59c)
 int CChatEdit::onKeyPress(message* msg)
 {
-    int key = getCharPressed(msg);
+    int key = GetCharPressed(msg);
     switch (key) {
         case KEYCODE_ENTER:
             return onEnter(*msg);
@@ -1081,7 +1081,7 @@ int CChatEdit::onFunctionKey(message msg, int toWho)
 {
     if (Text.size() > 0)
         sendChat(GetText(), toWho);
-    setupDisplayString(
+    SetupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
     updateScreen();
     return 1;
@@ -1094,7 +1094,7 @@ int CChatEdit::onEnter(message msg)
 {
     if (Text.size() > 0)
         sendChat(GetText(), NET_MESSAGE_RECIPIENT_ALL);
-    setupDisplayString(
+    SetupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
     updateScreen();
     return 1;
@@ -1105,7 +1105,7 @@ DC_ADDRESS(0x11cdb0, 0x2a)
 MAC_ADDRESS(0x2128dc, 0x4c)
 int CChatEdit::onEscape(message msg)
 {
-    setupDisplayString(
+    SetupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
     updateScreen();
     return 1;

@@ -300,7 +300,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars1)
     addWidgetsToMessageStream();
     setFocus(field1->id);
     field1->setFocus(true);
-    field1->setAutoDraw(1);
+    field1->SetAutoDraw(1);
 }
 
 // DC360/362 rejects an active empty field, then DC366 returns success.

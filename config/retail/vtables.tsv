@@ -564,7 +564,7 @@ rva	function_count	class
 # ??_7 site paired in order: 0x5b9fb0 ??0type_text_scroller@@QAE@PBDHHHH0W4TColor@font@@W4EGraphics@slider@@@Z; 0x5ba3b0 ??1type_text_scroller@@UAE@XZ
 0x242d0c	13	type_text_scroller
 0x242d40	19	textEntryWidget
-# ??_7 site paired in order: 0x5bbac0 ?setAutoDraw@textEntryWidget@@UAEXE@Z
+# ??_7 site paired in order: 0x5bbac0 ?SetAutoDraw@textEntryWidget@@UAEXE@Z
 0x242d8c	3	CTextEntrySave
 0x242d98	3	TTextResource
 0x242da4	3	TSpreadsheetResource

@@ -91,18 +91,18 @@ public:
     virtual ~textEntryWidget();
     virtual int main(message& msg);
     virtual void draw() const;
-    void setupDisplayString(char* cCore, unsigned short inCursorIndex);
-    char getCharPressed(message* msg);
+    void SetupDisplayString(char* cCore, unsigned short inCursorIndex);
+    char GetCharPressed(message* msg);
     virtual void onSetFocus();
     virtual void onKillFocus();
     virtual void setText(const char* new_text);
     virtual void setFocus(bool state);
     virtual int onKeyPress(message* msg);
     virtual unsigned char ignoreKey(message* msg);
-    virtual void setAutoDraw(unsigned char b);
+    virtual void SetAutoDraw(unsigned char b);
 
 protected:
-    virtual void saveBackground() const;  // slot 18, retail 0x5bba70
+    virtual void SaveBackground() const;  // slot 18, retail 0x5bba70
 
 };
 // No SIZE() assert: the class rides std::string, whose extent differs

@@ -37,7 +37,7 @@ public:
 
     // E:\gamedcs\textntry.cpp:44
     DC_ADDRESS(0x163750, 0x2c)
-    void save(int x, int y)
+    void Save(int x, int y)
     {
         m_saved = 1;
         Grab(gpWindowManager->screenBitmap, x, y);
@@ -45,7 +45,7 @@ public:
 
     // E:\gamedcs\textntry.cpp:50
     DC_ADDRESS(0x16377c, 0xa)
-    unsigned char isSaved() { return m_saved; }
+    unsigned char IsSaved() { return m_saved; }
 };
 
 // Original: textEntryWidget::textEntryWidget; textntry.cpp:60
@@ -134,7 +134,7 @@ void textEntryWidget::setFocus(bool state)
 VA(0x005baba0, 0xA4)
 DC_ADDRESS(0x162bbc, 0x6e)
 MAC_ADDRESS(0x1afaa0, 0xa4)
-char textEntryWidget::getCharPressed(message* msg)
+char textEntryWidget::GetCharPressed(message* msg)
 {
     char pressed = 0;
 
@@ -274,7 +274,7 @@ int textEntryWidget::onKeyPress(message* msg)
                 }
             } else if (strlen(core) + 1 < bufferSize && msg->codeX) {
                 strcpy(save, core);
-                char pressed = getCharPressed(msg);
+                char pressed = GetCharPressed(msg);
                 if (pressed) {
                     strcpy(temp, Text.c_str());
                     Text = core;
@@ -294,7 +294,7 @@ int textEntryWidget::onKeyPress(message* msg)
             break;
     }
 
-    setupDisplayString(core, cursorIndex);
+    SetupDisplayString(core, cursorIndex);
     if (autoDraw) {
         draw();
         gpWindowManager->updateScreen(xLoc, yLoc, width, height);
@@ -414,8 +414,8 @@ void textEntryWidget::draw() const
             gpWindowManager->screenBitmap,
             x + parentWindow->x, y + parentWindow->y, false);
     } else if (saveBack) {
-        if (!saveBack->isSaved())
-            saveBackground();
+        if (!saveBack->IsSaved())
+            SaveBackground();
         else
             saveBack->Draw(0, 0, textWidth, textHeight,
                 gpWindowManager->screenBitmap,
@@ -454,7 +454,7 @@ void textEntryWidget::draw() const
 VA(0x005bb660, 0x2E7)
 DC_ADDRESS(0x1633d8, 0x202)
 MAC_ADDRESS(0x1b0510, 0x230)
-void textEntryWidget::setupDisplayString(char* cCore, unsigned short inCursorIndex)
+void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorIndex)
 {
     if (GameTime::isPast(glTimers[0])) {
         cursorFlashOn = static_cast<signed char>(1 - cursorFlashOn);
@@ -530,16 +530,16 @@ void textEntryWidget::onKillFocus()
 VA(0x005bba70, 0x44)
 DC_ADDRESS(0x163650, 0x2a)
 MAC_ADDRESS(0x1b0830, 0x70)
-void textEntryWidget::saveBackground() const
+void textEntryWidget::SaveBackground() const
 {
     if (saveBack)
-        saveBack->save(x + parentWindow->x, y + parentWindow->y);
+        saveBack->Save(x + parentWindow->x, y + parentWindow->y);
 }
 
 VA(0x005bbac0, 0x82)
 DC_ADDRESS(0x16367c, 0x90)
 MAC_ADDRESS(0x1b08a0, 0x8c)
-void textEntryWidget::setAutoDraw(unsigned char b)
+void textEntryWidget::SetAutoDraw(unsigned char b)
 {
     autoDraw = b;
     if (b && !textBack && !saveBack)

@@ -2366,7 +2366,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
                     "smalfont.fnt", font::PRIMARY, font::LEFT_JUSTIFIED,
                     NULL, 0, 353 + i, 0x100, 0, 7, 5);
                 edit->hide();
-                edit->setAutoDraw(1);
+                edit->SetAutoDraw(1);
                 Widgets.push_back(edit);
             }
         }
@@ -2569,7 +2569,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     if (saveGameMode) {
         setFocus(160);
-        saveGameEdit->setAutoDraw(1);
+        saveGameEdit->SetAutoDraw(1);
         if (SelectionHeaders.size() == 0)
             setCurrentMap(-1, false);
         updateAllyEnemyFlags(false);
@@ -2688,7 +2688,7 @@ DC_ADDRESS(0x1491e0, 0x58)
 MAC_ADDRESS(0x1869d0, 0x88)
 int CEnterNameEdit::onKeyPress(message* msg)
 {
-    if (getCharPressed(msg) == KEYCODE_ENTER)
+    if (GetCharPressed(msg) == KEYCODE_ENTER)
         return onEnter();
     return textEntryWidget::onKeyPress(msg);
 }

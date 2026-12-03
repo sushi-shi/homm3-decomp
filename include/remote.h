@@ -343,7 +343,7 @@ inline int CGameChatEdit::onKeyPress(message* msg)
     if (activated)
         return CChatEdit::onKeyPress(msg);
 
-    if (getCharPressed(msg) == KEYCODE_TAB) {
+    if (GetCharPressed(msg) == KEYCODE_TAB) {
         activate();
         return 1;
     }

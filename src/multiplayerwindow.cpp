@@ -280,8 +280,8 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
 
     addWidgetsToMessageStream();
     setFocus(field1->id);
-    field1->setAutoDraw(1);
-    field2->setAutoDraw(1);
+    field1->SetAutoDraw(1);
+    field2->SetAutoDraw(1);
     getWidget(OKAY_ID)->setHelpText(gMPHelp[2].Rollover, NULL, false);
     getWidget(BACK_ID)->setHelpText(gMPHelp[3].Rollover, NULL, false);
 }
@@ -514,7 +514,7 @@ DC_ADDRESS(0x101e98, 0x50)
 MAC_ADDRESS(0x21d044, 0x74)
 int CMultiPlayerWindowEdit::onKeyPress(message* msg)
 {
-    if (getCharPressed(msg) == KEYCODE_ENTER)
+    if (GetCharPressed(msg) == KEYCODE_ENTER)
         return 0;
 
     int result = textEntryWidget::onKeyPress(msg);
@@ -1624,7 +1624,7 @@ CHotSeatDlg::CHotSeatDlg()
     edit[0]->setText(g_multiPlayerWindow->playerName->GetText());
     setFocus(edit[0]->id);
     for (j = 0; j < 8; j++)
-        edit[j]->setAutoDraw(1);
+        edit[j]->SetAutoDraw(1);
     widget* w = getWidget(OKAY_ID);
     w->setHelpText(gMPHelp[2].Rollover, NULL, false);
     w->enable(0);

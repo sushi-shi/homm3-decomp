@@ -97,7 +97,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 | `kbwin.cpp:85`, `:277` | C-style casts `(HBRUSH)(COLOR_WINDOW + 1)`, `(DLGPROC)appAbout` | the only spelling is `reinterpret_cast`, which the cleanliness ratchet forbids; the board does not count these two |
 | `combatwindow.cpp:421`/`:459` | `combatMessage` dereferences `m_controlSubWindow` before its later null test | retail behaviour |
 | `customcampaignwindow.cpp:200` | loop bound `size() + m_firstVisible` should read `- m_firstVisible`; harmless because the slider caps the origin | retail behaviour |
-| `textntry.cpp:479` | `setupDisplayString` copies into `char shown[300]` where `draw` uses 600 | retail behaviour; overflow only past 299 characters |
+| `textntry.cpp:479` | `SetupDisplayString` copies into `char shown[300]` where `draw` uses 600 | retail behaviour; overflow only past 299 characters |
 | `exec.cpp:71` | `doDialog` saves at most 20 managers without a bound check | retail behaviour |
 | `combatoptionswindow.cpp:330` | `msg.m_id != MESSAGE_KEY_DOWN &&` is redundant before `== MESSAGE_WIDGET` | not tested; compare spelling can change VC6 output |
 | `systemoptionswindow.cpp:461` | AI speed maps through `HERO_SPEED_GALLOP_ID` as base, as the header's `AI_SPEED_BLACKOUT_VALUE` does | needs a header-owned base name; batch with the header |

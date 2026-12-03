@@ -158,7 +158,7 @@ int CCombatChatEdit::onKeyPress(message* msg)
     if (activated)
         return CChatEdit::onKeyPress(msg);
 
-    if (getCharPressed(msg) == KEYCODE_TAB) {
+    if (GetCharPressed(msg) == KEYCODE_TAB) {
         g_combatWindow->onChatActivate(1);
         activated = 1;
         setFocus(true);
