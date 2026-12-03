@@ -24,8 +24,7 @@ enum type_speed_catagory {
     const_fast = 2,
     const_average = 3,
     const_slow = 4,
-    const_max_catagories = 5,
-    SPEED_CATAGORY_SHOOTER = const_ranged
+    const_max_catagories = 5
 };
 
 // type_monster_data - PROVEN 72-byte record (0x48 stride: every

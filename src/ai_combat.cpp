@@ -983,7 +983,7 @@ long type_AI_combat_data::getAttack(type_speed_catagory speedLimit, unsigned cha
     for (long i = creatures.size(); i-- > 0; ) {
         if (creatures[i].m_catagory > speedLimit)
             continue;
-        if (!shootersBlocked && creatures[i].m_catagory == SPEED_CATAGORY_SHOOTER)
+        if (!shootersBlocked && creatures[i].m_catagory == const_ranged)
             value = static_cast<long>(creatures[i].m_number * creatures[i].m_value
                                       * creatures[i].m_rangedModifier + value);
         else
@@ -1099,7 +1099,7 @@ bool type_AI_combat_data::chooseMelee(
     for (index = creatures.size(); index-- > 0; ) {
         if (creatures[index].m_catagory > currentRound)
             continue;
-        if (creatures[index].m_catagory == SPEED_CATAGORY_SHOOTER)
+        if (creatures[index].m_catagory == const_ranged)
             continue;
         if (creatures[index].m_number > 0)
             break;
