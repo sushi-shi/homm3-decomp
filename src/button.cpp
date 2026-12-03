@@ -50,12 +50,12 @@ MAC_ADDRESS(0x062ab8, 0xb0)
 button::button()
     : widget(0, 0, 0, 0, 0, 0)
 {
-    m_buttonIcon = NULL;
-    m_normalFrame = 0;
-    m_selectedFrame = 0;
-    m_disabledFrame = 2;
+    buttonIcon = NULL;
+    normalFrame = 0;
+    selectedFrame = 0;
+    disabled_frame = 2;
     m_highlightedFrame = 3;
-    m_endDialog = 0;
+    endDialog = 0;
 }
 
 // E:\gamedcs\button.cpp:51 - button::`scalar deleting destructor'
@@ -65,7 +65,7 @@ VA_COMPGEN(0x00455ec0, 0x21, SCALAR_DELETING_DTOR, button)
 // E:\gamedcs\button.cpp:69
 // Complete drops DC's trailing focus parameter. The DC publics encode
 // native bool (_N) for end throughout the constructor/initialize forwarding
-// chain, unlike the lowered CodeView byte; m_endDialog and its ==1
+// chain, unlike the lowered CodeView byte; endDialog and its ==1
 // predicate stay unchanged.
 VA(0x00455ef0, 0x1F7)
 DC_ADDRESS(0x057130, 0xbc)
@@ -73,13 +73,13 @@ MAC_ADDRESS(0x062c6c, 0x12c)  // linkorder bracket; GetSprite/widget-ctor callee
 button::button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style)
     : widget(x, y, w, h, id, style)
 {
-    m_disabledFrame = 2;
-    m_normalFrame = normal;
-    m_selectedFrame = selected;
+    disabled_frame = 2;
+    normalFrame = normal;
+    selectedFrame = selected;
     m_highlightedFrame = 3;
-    m_endDialog = end;
-    m_hotKeyCodes.push_back(hotkey);
-    m_buttonIcon = ResourceManager::GetSprite(image);
+    endDialog = end;
+    hotKeyCodes.push_back(hotkey);
+    buttonIcon = ResourceManager::GetSprite(image);
 }
 
 VA(0x004560f0, 0x9A)
@@ -87,7 +87,7 @@ DC_ADDRESS(0x0571ec, 0x48)
 MAC_ADDRESS(0x062d98, 0x9c)
 inline button::~button()
 {
-    ResourceManager::Dispose(m_buttonIcon);
+    ResourceManager::Dispose(buttonIcon);
 }
 
 // E:\gamedcs\button.cpp:104..111. Original name: SetPalette.
@@ -99,7 +99,7 @@ void button::setPalette(const char* paletteName)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(paletteName);
     if (newPalette) {
-        m_buttonIcon->SetPalette(newPalette->Palette);
+        buttonIcon->SetPalette(newPalette->Palette);
         ResourceManager::Dispose(newPalette);
     }
 }
@@ -115,13 +115,13 @@ void button::initialize(int x, int y, int w, int h, int id,
                         bool end, int hotkey, int style)
 {
     widget::initialize(x, y, w, h, id, style);
-    m_disabledFrame = 2;
-    m_normalFrame = normal;
+    disabled_frame = 2;
+    normalFrame = normal;
     m_highlightedFrame = 3;
-    m_selectedFrame = selected;
-    m_endDialog = end;
-    m_hotKeyCodes.push_back(hotkey);
-    m_buttonIcon = ResourceManager::GetSprite(image);
+    selectedFrame = selected;
+    endDialog = end;
+    hotKeyCodes.push_back(hotkey);
+    buttonIcon = ResourceManager::GetSprite(image);
 }
 
 // E:\gamedcs\button.cpp:131
@@ -156,9 +156,9 @@ int button::main(message& msg)
             setPalette(msg.m_extraText);
             return 1;
         case widget::WIDGET_SET_ICON_NAME:
-            if (m_buttonIcon)
-                ResourceManager::Dispose(m_buttonIcon);
-            m_buttonIcon = ResourceManager::GetSprite(msg.m_extraText);
+            if (buttonIcon)
+                ResourceManager::Dispose(buttonIcon);
+            buttonIcon = ResourceManager::GetSprite(msg.m_extraText);
             return 1;
         case widget::WIDGET_SET_TEXT:
             setText(msg.m_extraText);
@@ -176,8 +176,8 @@ int button::main(message& msg)
             break;
         if (status & WIDGET_DIMMED)
             break;
-        for (key = 0; key < m_hotKeyCodes.size(); key++) {
-            if (m_hotKeyCodes[key] == msg.codeX)
+        for (key = 0; key < hotKeyCodes.size(); key++) {
+            if (hotKeyCodes[key] == msg.codeX)
                 return select(msg);
         }
         return 0;
@@ -189,8 +189,8 @@ int button::main(message& msg)
             break;
         if (status & WIDGET_DIMMED)
             break;
-        for (key = 0; key < m_hotKeyCodes.size(); key++) {
-            if (m_hotKeyCodes[key] == msg.codeX)
+        for (key = 0; key < hotKeyCodes.size(); key++) {
+            if (hotKeyCodes[key] == msg.codeX)
                 return deselect(msg);
         }
         return 0;
@@ -312,7 +312,7 @@ int button::deselect(message& msg)
     gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y, width, height);
     msg.id = MESSAGE_WIDGET;
     msg.codeY = id;
-    if (m_endDialog == 1)
+    if (endDialog == 1)
         msg.codeX = widget::WIDGET_END_DIALOG;
     else
         msg.codeX = widget::WIDGET_DESELECT;
@@ -328,14 +328,14 @@ int button::deselect(message& msg)
 DC_ADDRESS(0x057910, 0x12)
 int button::getRealWidth() const
 {
-    return m_buttonIcon->GetWidth();
+    return buttonIcon->GetWidth();
 }
 
 // E:\gamedcs\button.cpp:435
 DC_ADDRESS(0x057924, 0x12)
 int button::getRealHeight() const
 {
-    return m_buttonIcon->GetHeight();
+    return buttonIcon->GetHeight();
 }
 
 // E:\gamedcs\button.cpp:441
@@ -356,19 +356,19 @@ void button::draw() const
 {
     if (!(status & WIDGET_DRAWN))
         return;
-    int frame = m_normalFrame;
-    int frameCount = m_buttonIcon->GetNumFrames(0);
+    int frame = normalFrame;
+    int frameCount = buttonIcon->GetNumFrames(0);
     if ((status & WIDGET_HIGHLIGHTED) && !(status & WIDGET_SELECTED)) {
         frame = m_highlightedFrame;
     } else if (!(status & (WIDGET_DIMMED | WIDGET_DISABLED))) {
         if (status & WIDGET_SELECTED)
-            frame = m_selectedFrame;
+            frame = selectedFrame;
     } else {
-        frame = m_disabledFrame;
+        frame = disabled_frame;
     }
     if (frame >= frameCount)
         frame = 0;
-    m_buttonIcon->DrawInterface(frame, 0, 0, m_buttonIcon->GetWidth(), m_buttonIcon->GetHeight(),
+    buttonIcon->DrawInterface(frame, 0, 0, buttonIcon->GetWidth(), buttonIcon->GetHeight(),
                               gpWindowManager->screenBitmap,
                               x + parentWindow->x, y + parentWindow->y,
                               false);
@@ -388,8 +388,8 @@ DC_ADDRESS(0x057a28, 0x32)
 MAC_ADDRESS(0x0637e8, 0x54)  // anchor-global
 void button::setPlayerPaletteColors(int whichPlayer)
 {
-    ::setPlayerPaletteColors(m_buttonIcon->GetPalette(), whichPlayer);
-    ::setPlayerPaletteColors(m_buttonIcon->GetPalette24(), whichPlayer);
+    ::setPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
+    ::setPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
 }
 
 // Complete-only (DC's widget has no 13th virtual): slot 12 of the three
@@ -457,7 +457,7 @@ void textButton::draw() const
         drawX = x + parent->x + 1;
     else
         drawX = x + parent->x;
-    m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
+    m_font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
                             drawX, drawY, width, height, font::TColor(color),
                             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                             -1);

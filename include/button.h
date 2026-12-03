@@ -47,14 +47,14 @@ public:
     friend class textButton;
 
 private:
-    CSprite* m_buttonIcon;
-    int m_normalFrame;
-    int m_selectedFrame;
-    int m_disabledFrame;
+    CSprite* buttonIcon;
+    int normalFrame;
+    int selectedFrame;
+    int disabled_frame;
     int m_highlightedFrame;
-    unsigned char m_endDialog;
-    std::vector<int> m_hotKeyCodes;
-    std::string m_text;
+    unsigned char endDialog;
+    std::vector<int> hotKeyCodes;
+    std::string Text;
 
 public:
     // homm2 BUTTON.cpp's REPEAT_DELAY_TICKS, verbatim value.
@@ -75,12 +75,12 @@ public:
     // Dreamcast homes SetText and set_hotkey in Button.h itself; the
     // wrapper is inlined at its call sites.
     DC_ADDRESS(0x057da4, 0x18)
-    void setText(const char* newText) { m_text = newText; }
+    void setText(const char* newText) { Text = newText; }
 
     // Dreamcast button.h:99 (one store); used in the six loops of
     // TSingleSelectionWindow::CreateFilterWidgets.
     DC_ADDRESS(0x0669f4, 0x6)
-    void setDisabledFrame(long frame) { m_disabledFrame = frame; }
+    void setDisabledFrame(long frame) { disabled_frame = frame; }
     // The later private highlight frame has no Dreamcast field; its outside
     // writer (TSingleSelectionWindow::createRandomMapOptionWidgets) takes the same
     // setter form beside setDisabledFrame. Project name.
@@ -90,13 +90,13 @@ public:
     DC_ADDRESS(0x002e10, 0x20)
     void setHotkey(int code)
     {
-        m_hotKeyCodes.push_back(code);
+        hotKeyCodes.push_back(code);
     }
 
     // Dreamcast button.h:120-122: the separate vector<int>::clear wrapper.
     // TAdvMenu::SetSleepImage retains this call in its source line table.
     DC_ADDRESS(0x002e30, 0x18)
-    void clearHotkeys() { m_hotKeyCodes.clear(); }
+    void clearHotkeys() { hotKeyCodes.clear(); }
     virtual int main(message& msg);  // slot 2, retail 0x456190
 
     virtual int getRealWidth() const;  // slot 6, folded retail 0x4eab20
@@ -124,7 +124,7 @@ public:
     // DC assigns the inherited Text string directly, distinct from
     // button::SetText; inlined in TurnChatOn/Off.
     DC_ADDRESS(0x14762c, 0x24)
-    void setText(const char* newText) { m_text = newText; }
+    void setText(const char* newText) { Text = newText; }
 
     virtual void draw() const;    // slot 4, retail 0x456ca0
 
