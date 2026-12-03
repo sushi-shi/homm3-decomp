@@ -84,7 +84,7 @@ exact targets remain unavailable:
 
 | Target | Windows VA | Baseline coverage limitation |
 | --- | --- | --- |
-| `CNewPlayerUpdateProc::finish` | `0x005795a0` | unreviewed UDATA symbol `g_singleSelectionWindow` |
+| `CNewPlayerUpdateProc::Finish` | `0x005795a0` | unreviewed UDATA symbol `g_singleSelectionWindow` |
 | `TSingleSelectionWindow::GetHeaders` | `0x00582b40` | TOC symbol `g_fileSpec` needs one nonrelocatable emitted data payload |
 | `TSingleSelectionWindow::SetNewPlayerSlot` | `0x0058e700` | TOC symbol `g_gameContextFeatures` needs one nonrelocatable emitted data payload |
 

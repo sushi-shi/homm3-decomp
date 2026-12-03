@@ -507,7 +507,7 @@ rva	function_count	class
 0x241ab8	10	CTeamAlignmentDlg
 # ??_7 site paired in order: 0x576f00 ??0TRandomMapProgress@@QAE@H@Z; 0x5770c0 ??1TRandomMapProgress@@UAE@XZ
 0x241b14	3	TRandomMapProgress
-# ??_7 site paired in order: 0x578010 ?HandleRequests@CNewPlayerUpdateProc@@QAEXXZ; 0x578a90 ?tick@CNewPlayerUpdateProc@@UAEXXZ (+2 more)
+# ??_7 site paired in order: 0x578010 ?HandleRequests@CNewPlayerUpdateProc@@QAEXXZ; 0x578a90 ?Tick@CNewPlayerUpdateProc@@UAEXXZ (+2 more)
 0x241b20	2	CGameHeaderInfoMsg
 # ??_7 site paired in order: 0x579960 ??0TSingleSelectionWindow@@QAE@H@Z
 0x241b28	25	CSingleSelectionChatEdit

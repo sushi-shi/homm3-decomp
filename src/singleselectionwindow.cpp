@@ -208,7 +208,7 @@ public:
     // align the following integer payload to a four-byte boundary.
     char m_paddingBeforeMapSize[3];
     // The window's RandomMapOptions, as flat fields: an array or a nested
-    // RandomMapOptions here lowers CNewPlayerUpdateProc::finish (which
+    // RandomMapOptions here lowers CNewPlayerUpdateProc::Finish (which
     // inlines SendSetupInfo) from 100% to 87%.
     int m_mapSize;              // +0x1e4
     int m_mapLevels;            // +0x1e8
@@ -293,9 +293,9 @@ public:
     bool IsFinished();
     void headerRequested(unsigned char flag, int number);
     void HeaderConfirmed();
-    virtual void go();       // slot 0, 0x5789f0
-    virtual void tick();     // slot 1, 0x578a90
-    virtual void finish();   // slot 2, 0x5795a0
+    virtual void Go();       // slot 0, 0x5789f0
+    virtual void Tick();     // slot 1, 0x578a90
+    virtual void Finish();   // slot 2, 0x5795a0
     void RequestConfirmation();
     void HandleRequests();       // retail 0x578010
 
@@ -315,9 +315,9 @@ public:
 class t_map_list_update : public CNewPlayerUpdateProc {
 public:
     t_map_list_update(unsigned long dpid);
-    virtual void go();       // slot 0, 0x577d70
-    virtual void tick();     // slot 1, 0x577de0
-    virtual void finish();   // slot 2, 0x578930
+    virtual void Go();       // slot 0, 0x577d70
+    virtual void Tick();     // slot 1, 0x577de0
+    virtual void Finish();   // slot 2, 0x578930
 };
 
 // The per-lobby set of header-transfer jobs: eight slots, ticked from
@@ -1508,7 +1508,7 @@ int CNetPlayerHandler::GetPlayerCount(bool assignedOnly)
 
 VA(0x00577d70, 0x6C)
 MAC_ADDRESS(0x16f300, 0x68)  // anchor-vtable t_map_list_update vtbl 0x641d38 slot0; Complete-only 0x43b header-count msg from the +0x1044/+0x1048 pair
-void t_map_list_update::go()
+void t_map_list_update::Go()
 {
     TSingleSelectionWindow* win = g_singleSelectionWindow;
     CTransferHeaderInfoInitMsg msg(
@@ -1547,7 +1547,7 @@ DC_ADDRESS(0x148384, 0x24)
 void CNewPlayerUpdateProc::HeaderConfirmed()
 {
     m_finished = 1;
-    finish();
+    Finish();
 }
 
 // DC keeps this source helper out of Tick; inlined at the base-Tick call
@@ -1568,7 +1568,7 @@ inline void CNewPlayerUpdateProc::RequestConfirmation()
 // one initial count guard, bounded loop and request/confirmation boundaries.
 VA(0x00577DE0, 0x228)
 MAC_ADDRESS(0x16f368, 0x49c)  // anchor-vtable vtbl 0x641d38 slot1 - the slot WindowHandler's inlined Man::Tick dispatches; Complete-only override shaped from the Dreamcast base Tick at 0x148130
-void t_map_list_update::tick()
+void t_map_list_update::Tick()
 {
     if (GameTime::ElapsedSince(m_lastSendTime) < 75)
         return;
@@ -1635,7 +1635,7 @@ VA_COMPGEN(0x00578760, 0x1CE, IMPLICIT_DTOR, CGameHeaderInfoMsg)
 
 VA(0x00578930, 0xB2)
 MAC_ADDRESS(0x16fe24, 0xf0)
-void t_map_list_update::finish()
+void t_map_list_update::Finish()
 {
     CGameHeaderInfoEndMsg endMsg;
     TransmitRemoteDataDPID(&endMsg, m_dpid, false, true);
@@ -1651,7 +1651,7 @@ void t_map_list_update::finish()
 VA(0x005789F0, 0x9E)
 DC_ADDRESS(0x1480cc, 0x64)
 MAC_ADDRESS(0x16ff14, 0xac)
-void CNewPlayerUpdateProc::go()
+void CNewPlayerUpdateProc::Go()
 {
     CGameHeaderInfoInitMsgEx initMsg(
         g_singleSelectionWindow->gameVersion,
@@ -1669,7 +1669,7 @@ void CNewPlayerUpdateProc::go()
 VA(0x00578A90, 0x370)
 DC_ADDRESS(0x148130, 0x208)
 MAC_ADDRESS(0x16ffc0, 0x68c)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot1
-void CNewPlayerUpdateProc::tick()
+void CNewPlayerUpdateProc::Tick()
 {
     if (GameTime::ElapsedSince(m_lastSendTime) < 75)
         return;
@@ -1740,7 +1740,7 @@ void CNewPlayerUpdateMan::Tick()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
         if (m_procs[i]) {
-            m_procs[i]->tick();
+            m_procs[i]->Tick();
             if (m_procs[i]->IsFinished()) {
                 delete m_procs[i];
                 m_procs[i] = NULL;
@@ -1973,7 +1973,7 @@ public:
 VA(0x005795A0, 0x2CA)
 DC_ADDRESS(0x1484c8, 0x1b0)
 MAC_ADDRESS(0x170950, 0x240)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot2
-void CNewPlayerUpdateProc::finish()
+void CNewPlayerUpdateProc::Finish()
 {
     CGameHeaderInfoEndMsg endMsg;
     TransmitRemoteDataDPID(&endMsg, m_dpid, false, true);
@@ -7114,7 +7114,7 @@ void CNewPlayerUpdateMan::NewPlayer(unsigned long dpid)
     int index = GetFirstAvailable();
     if (index != -1) {
         m_procs[index] = new CNewPlayerUpdateProc(dpid);
-        m_procs[index]->go();
+        m_procs[index]->Go();
     }
 }
 
@@ -7125,7 +7125,7 @@ void CNewPlayerUpdateMan::requestMapHeaders(unsigned long dpid)
     int index = GetFirstAvailable();
     if (index != -1) {
         m_procs[index] = new t_map_list_update(dpid);
-        m_procs[index]->go();
+        m_procs[index]->Go();
     }
 }
 

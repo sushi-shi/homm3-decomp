@@ -142,7 +142,7 @@ For the reachable walls, the context the source must recreate is:
 | `VWDrawHeroPart` 0x5f7500, `VWDrawHeroPartShadow` 0x5f7900 | root cost >= 657 (captured 649) |
 | `advManager::DrawHeroPart` 0x40fe30 | root cost >= 719 (captured 707) |
 | `DisplayLCWinLoss` 0x4f2960 | `LossConditionStruct` constructor cost <= 40 |
-| `CNewPlayerUpdateProc::finish` 0x5795a0 | `CNetMsg` constructor cost 58 |
+| `CNewPlayerUpdateProc::Finish` 0x5795a0 | `CNetMsg` constructor cost 58 |
 | `NewfullMap::readBlackBox` 0x4ff6b0 | spell-vector `size`/`copy`/`_Destroy` cost <= 40 |
 | `NewfullMap::Save` 0x4fdf40 | `vector<BlackBoxData>::operator[]` cost 41..42 |
 | `AI_enter_town` 0x5253d0 | phase=0 (the preceding function's kind) |
