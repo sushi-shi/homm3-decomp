@@ -16,9 +16,18 @@
 #include "smackmgr.h"
 #include "terrain.h"
 
+DATA(0x00684aa8) int g_soundSampleRate = 44100;
+DATA(0x00684aac) int g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
+DATA(0x00684ab0) int g_soundOutputChannels = 2;
+// Mac 21873c..2187dc builds groups {0}, {1..4}, {5..12}; this Windows
+// table has an extra singleton group. The four/eight-channel groups are
+// therefore categories 1/2 on Mac and 2/3 here (e.g. spell launchSample).
+// Open updates the final group's m_last at 0x684ae0 after allocating handles.
+DATA(0x00684ab8) SoundChannelRange g_soundChannels[4] = {
+    { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, 14, 6 }
+};
 // Retail initial data; dimensions follow the typed table consumers.
 DATA(0x00684ae8) const char* g_terrainMusic[9] = { "Water", "Grass", "Snow", "Swamp", "Lava", "Sand", "Dirt", "Rough", "Underground" };
-
 // Shared Miles state. All handles and playback flags begin cleared.
 DATA(0x0069fea0) short g_ailDriverState[14];
 DATA(0x006a3258) int g_sampleWasPlaying[14];
@@ -31,13 +40,6 @@ DATA(0x006a3394) char g_waitingStream[260];
 DATA(0x0069fe90) int g_currentLoop;
 // Original DC name: waitingLoop; StartMP3 publishes the requested loop count.
 DATA(0x0069fe9c) int g_waitingLoop;
-// Mac 21873c..2187dc builds groups {0}, {1..4}, {5..12}; this Windows
-// table has an extra singleton group. The four/eight-channel groups are
-// therefore categories 1/2 on Mac and 2/3 here (e.g. spell launchSample).
-// Open updates the final group's m_last at 0x684ae0 after allocating handles.
-DATA(0x00684ab8) SoundChannelRange g_soundChannels[4] = {
-    { 0, 1, 0 }, { 1, 2, 1 }, { 2, 6, 2 }, { 6, 14, 6 }
-};
 
 
 // Number of live asynchronous sample waiters. WaitEndSampleThread increments
@@ -46,9 +48,6 @@ DATA(0x00684ab8) SoundChannelRange g_soundChannels[4] = {
 DATA(0x006a3254) int g_sampleWorkerCount;
 DATA(0x0069fec0) MP3ResumePosition g_mp3ResumePositions[50];
 DATA(0x006a3498) int g_mp3ResumePositionCount;
-DATA(0x00684aa8) int g_soundSampleRate = 44100;
-DATA(0x00684aac) int g_soundBitsPerSample = SOUND_BITS_PER_SAMPLE_16;
-DATA(0x00684ab0) int g_soundOutputChannels = 2;
 DATA(0x0069fe80) PCMWAVEFORMAT g_soundWaveFormat;
 
 VA(0x005994b0, 0x210)

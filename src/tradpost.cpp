@@ -1300,6 +1300,23 @@ DATA(0x006aaac0) static int g_giveQuantity;
 DATA(0x006aaa9c) static int g_marketWindowX;
 DATA(0x006aaaa0) static int g_marketWindowY;
 
+// Both retail rows start with the zero sentinel before their seven values.
+// Windows folds the +1 index into +2-byte addresses; Mac keeps the +2 load.
+DATA(0x0068c480) static unsigned short g_marketValues[8] = {
+    0, 250, 500, 250, 500, 500, 500, 1
+};
+DATA(0x0068c490) static unsigned short g_artifactMarketValues[8] = {
+    0, 125, 250, 125, 250, 250, 250, 1
+};
+// The resource-column row Y coordinates the Trade/Give/Buy Updates stamp on
+// each value widget (WIDGET_SET_Y). Provisional name.
+// Both retail tables contain 230,230,230,309,309,309,388,497; the Mac
+// resource-column loop loads them from section 1+0x583e0. Both images
+// place g_creatureRowY exactly 32 bytes later, and the eighth word, 497, is
+// the Y of the constructors' bottom text widgets (textWidget at y 497).
+DATA(0x0068c4a0) static int g_resourceValueWidgetY[8] = {
+    230, 230, 230, 309, 309, 309, 388, 497
+};
 // Two single-use tables the sell-creature Update reads: the per-army-row Y
 // coordinates it stamps on each populated creature widget (WIDGET_SET_Y) and
 // the char* caption it copies into the left-column label. Referenced only by
@@ -1312,27 +1329,9 @@ DATA(0x0068c4c0) static int g_creatureRowY[8] = {
 };
 // 0x6a54ec aliases g_specialBuildingNames[6][4], not independent storage.
 
-// The resource-column row Y coordinates the Trade/Give/Buy Updates stamp on
-// each value widget (WIDGET_SET_Y). Provisional name.
-// Both retail tables contain 230,230,230,309,309,309,388,497; the Mac
-// resource-column loop loads them from section 1+0x583e0. Both images
-// place g_creatureRowY exactly 32 bytes later, and the eighth word, 497, is
-// the Y of the constructors' bottom text widgets (textWidget at y 497).
-DATA(0x0068c4a0) static int g_resourceValueWidgetY[8] = {
-    230, 230, 230, 309, 309, 309, 388, 497
-};
 // The former subtitle cell at 0x6a542c is g_specialBuildingNames[2][0]:
 // 0x6a53d4 + 22*sizeof(char*). Both retail builds use that table entry;
 // it is not separately allocated market storage.
-
-// Both retail rows start with the zero sentinel before their seven values.
-// Windows folds the +1 index into +2-byte addresses; Mac keeps the +2 load.
-DATA(0x0068c480) static unsigned short g_marketValues[8] = {
-    0, 250, 500, 250, 500, 500, 500, 1
-};
-DATA(0x0068c490) static unsigned short g_artifactMarketValues[8] = {
-    0, 125, 250, 125, 250, 250, 250, 1
-};
 
 // Freelancer-guild captions read quick-view entry 213: Windows
 // 0x6a7d40 = 0x6a79ec + 213*sizeof(char*), Mac base +0x354.

@@ -65,9 +65,24 @@ DATA(0x0068333c) static char g_newGameFileName[260] = "NEWGAME.gm1";
 // Initial contents recovered from the pinned Complete image.
 DATA(0x0069fc2c) char g_saveGameName[351];
 
+// The five per-difficulty score ratings DrawBasicMapInfo formats as
+// "%d%%" - .data (non-const in retail), values read from the image.
+// External linkage is retail-proven by scenarioinfo.obj's rating label.
+DATA(0x00683440) int g_difficultyRatingPercent[5] = {
+    80, 100, 130, 160, 200
+};
 // Dreamcast names the selected row's difficulty mirror `lastDiff`.
 DATA(0x00683454) int g_lastDiff = 1;
-
+// The disk-list pattern table selected by GetFileSpecNbr. The declaration
+// order explains the reverse literal run at 0x683474..0x683494. Dreamcast
+// publishes it as the external global fileSpec (`?fileSpec@@3PAPAGA`).
+DATA(0x00683458) const char* g_fileSpec[5] = {
+    DATA_COMPGEN(0x00683494, mapFileSpec, "*.h3m"),
+    DATA_COMPGEN(0x0068348c, savedGameFileSpec, "*.gm?"),
+    DATA_COMPGEN(0x00683484, campaignGameFileSpec, "*.cgm"),
+    DATA_COMPGEN(0x0068347c, tutorialMapFileSpec, "*.tut"),
+    DATA_COMPGEN(0x00683474, tutorialGameFileSpec, "*.tgm")
+};
 
 // The setup/lobby record ids live on Dreamcast's one eRS_Messages ladder.
 // singleselectionwindow.cpp opens their scoped netmsg.h view before its shared
@@ -1050,24 +1065,6 @@ DATA(0x0069fdc8) static int g_scenarioListVisibleRows;
 DATA(0x0068346c) static int g_otherImHoverId = -1;
 // Original DC lastIMHoverID; tracks the hovered hero-face row.
 DATA(0x00683470) static int g_lastImHoverId = -1;
-
-// The five per-difficulty score ratings DrawBasicMapInfo formats as
-// "%d%%" - .data (non-const in retail), values read from the image.
-// External linkage is retail-proven by scenarioinfo.obj's rating label.
-DATA(0x00683440) int g_difficultyRatingPercent[5] = {
-    80, 100, 130, 160, 200
-};
-
-// The disk-list pattern table selected by GetFileSpecNbr. The declaration
-// order explains the reverse literal run at 0x683474..0x683494. Dreamcast
-// publishes it as the external global fileSpec (`?fileSpec@@3PAPAGA`).
-DATA(0x00683458) const char* g_fileSpec[5] = {
-    DATA_COMPGEN(0x00683494, mapFileSpec, "*.h3m"),
-    DATA_COMPGEN(0x0068348c, savedGameFileSpec, "*.gm?"),
-    DATA_COMPGEN(0x00683484, campaignGameFileSpec, "*.cgm"),
-    DATA_COMPGEN(0x0068347c, tutorialMapFileSpec, "*.tut"),
-    DATA_COMPGEN(0x00683474, tutorialGameFileSpec, "*.tgm")
-};
 
 // E:\gamedcs\singleselectionwindow.cpp:773
 class CBadVersionMsg : public CNetMsg {

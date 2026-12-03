@@ -55479,35 +55479,35 @@ site_rva	value	channel	detail	target_class	ctx	disposition
 0x281898	0x6822f8	data	.data	data	-	kept
 0x28189c	0x6822f4	data	.data	data	-	kept
 0x2818a0	0x6822f0	data	.data	data	-	kept
-0x2818b4	0x490047	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	code	-	rejected-scalar-fields
-0x2818b8	0x6b0066	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
+0x2818b4	0x490047	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	code	-	rejected-scalar-fields
+0x2818b8	0x6b0066	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
 0x281934	0x4d0093	data	.data	code-isolated	-	review-isolated-interior
 0x28195c	0x440091	data	.data	code-isolated	-	review-isolated-interior
 0x281970	0x62003e	data	.data	code-isolated	-	review-isolated-interior
-0x2819c4	0x650008	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
+0x2819c4	0x650008	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
 0x281a38	0x4d003c	data	.data	code-isolated	-	review-isolated-interior
 0x281aa0	0x570143	data	.data	code-isolated	-	review-isolated-interior
 0x281af8	0x520051	data	.data	code-isolated	-	review-isolated-interior
-0x281b54	0x6501d7	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
-0x281b64	0x650037	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
+0x281b54	0x6501d7	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
+0x281b64	0x650037	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
 0x281b80	0x540011	data	.data	code-isolated	-	review-isolated-interior
-0x281b88	0x670195	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
+0x281b88	0x670195	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
 0x281bb8	0x5f003a	data	.data	code-isolated	-	review-isolated-interior
-0x281c2c	0x420123	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	code	-	rejected-scalar-fields
-0x281c30	0x6201e2	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	code	-	rejected-scalar-fields
-0x281c74	0x540040	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	code	-	rejected-scalar-fields
-0x281c78	0x64005f	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
+0x281c2c	0x420123	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	code	-	rejected-scalar-fields
+0x281c30	0x6201e2	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	code	-	rejected-scalar-fields
+0x281c74	0x540040	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	code	-	rejected-scalar-fields
+0x281c78	0x64005f	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
 0x281cec	0x4b0008	data	.data	code-isolated	-	review-isolated-interior
 0x281d18	0x40010b	data	.data	unmapped	-	dropped-unmapped
 0x281d38	0x470032	data	.data	code-isolated	-	review-isolated-interior
 0x281dcc	0x550113	data	.data	code-isolated	-	review-isolated-interior
-0x281df8	0x580048	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	code	-	rejected-scalar-fields
-0x281dfc	0x69005b	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
+0x281df8	0x580048	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	code	-	rejected-scalar-fields
+0x281dfc	0x69005b	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
 0x281e68	0x620146	data	.data	code-isolated	-	review-isolated-interior
 0x281e8c	0x41018f	data	.data	code-isolated	-	review-isolated-interior
-0x281eb0	0x570031	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	code	-	rejected-scalar-fields
-0x281eb4	0x64005e	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
-0x281eb8	0x690066	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAUTPuzzleCoordinates@@A	data	-	rejected-scalar-fields
+0x281eb0	0x570031	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	code	-	rejected-scalar-fields
+0x281eb4	0x64005e	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
+0x281eb8	0x690066	data	.data; source puzzlewindow:?g_puzzleCoordinates@@3PAY11DA@FA	data	-	rejected-scalar-fields
 0x281f38	0x5000ca	data	.data	code-isolated	-	review-isolated-interior
 0x281f54	0x5a00f6	data	.data	code-isolated	-	review-isolated-interior
 0x2822f0	0x656c45	data	.data; source puzzlewindow:??_C@_03PIAE@Ele?$AA@	data	-	rejected-literal-bytes

@@ -52,20 +52,6 @@ static int handleGetTeleportDestination(message& msg);
 static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex);
 static int updateSpellTarget(long hex);
 
-// Retail .data 0x688334/0x688338, both initialised to -1 and each with
-// exactly FOUR references in the whole image, all eight of them inside
-// HandleGetTeleportDestination - so both are file-scope statics of this
-// TU. Names are provisional, from that one consumer: 0x688334 holds the
-// destination the pointer is currently standing on (the hex, or -1 when
-// the cell under the cursor is not a legal landing), and the left-click
-// arm hands exactly it to the pending order; 0x688338 is the hover
-// cache the mouse-move arm compares against first so a stationary
-// pointer does not re-issue the message every frame.
-DATA(0x00688334)
-static long g_teleportDestinationHex = -1;
-DATA(0x00688338)
-static long g_teleportHoverHex = -1;
-
 // Retail .bss 0x6a3cac, and every reference to it in the image is inside
 // spells.obj - two in the 0x59ec50 body that drives a cast and one in
 // SpellTargetMessage - so it is a file-scope static of this TU. Name
@@ -2194,6 +2180,19 @@ DATA(0x0068832c)
 static long g_castTeleportArmyHex = -1;
 DATA(0x00688330)
 static long g_castTeleportPreviousHex = -1;
+// Retail .data 0x688334/0x688338, both initialised to -1 and each with
+// exactly FOUR references in the whole image, all eight of them inside
+// HandleGetTeleportDestination - so both are file-scope statics of this
+// TU. Names are provisional, from that one consumer: 0x688334 holds the
+// destination the pointer is currently standing on (the hex, or -1 when
+// the cell under the cursor is not a legal landing), and the left-click
+// arm hands exactly it to the pending order; 0x688338 is the hover
+// cache the mouse-move arm compares against first so a stationary
+// pointer does not re-issue the message every frame.
+DATA(0x00688334)
+static long g_teleportDestinationHex = -1;
+DATA(0x00688338)
+static long g_teleportHoverHex = -1;
 
 VA(0x005a3570, 0x184)
 DC_ADDRESS(0x152a14, 0x166)

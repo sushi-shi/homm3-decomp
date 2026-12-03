@@ -18,6 +18,11 @@
 #include "soundmgr.h"
 #include "winmgr.h"
 
+// DC's PixelFormat, one complete SDK object. GetPixelFormat writes all
+// 32 bytes; its masks are members, not separate mousemgr-owned globals.
+DATA(0x0068c850) DDPIXELFORMAT g_pixelFormat = {
+    sizeof(DDPIXELFORMAT), DDPF_RGB
+};
 // Private desktop metrics, written as one consecutive triple by
 // GetDesktopInfo's three GetDeviceCaps calls (BITSPIXEL, HORZRES, VERTRES)
 // and read back by the two six-byte accessors below. Descriptive names from
@@ -45,12 +50,6 @@ DATA(0x006aacd4) static unsigned char g_inDirectDrawError;
 // are not independent globals. DirectDraw surface creation/recovery updates
 // the same object's reference.
 DATA(0x006aac70) Bitmap16Bit g_initWin(0, 0);
-
-// DC's PixelFormat, one complete SDK object. GetPixelFormat writes all
-// 32 bytes; its masks are members, not separate mousemgr-owned globals.
-DATA(0x0068c850) DDPIXELFORMAT g_pixelFormat = {
-    sizeof(DDPIXELFORMAT), DDPF_RGB
-};
 
 // The two player-colour painters, the first rows of wingraph.obj. Both copy
 // the LAST 32 palette entries - the player-colour range - out of the

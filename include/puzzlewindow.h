@@ -55,12 +55,13 @@ extern short g_puzzlePieceOrder[][TPuzzleWindow::PUZZLE_PIECE_COUNT];
 // Retail UpdatePuzzle (0x52c6c0) and AI_attempt_puzzle_guess (0x52c9b0)
 // read signed words at 2 * (puzzle * 96 + piece). DC UpdatePuzzle also
 // reads word coordinates (its scaling differs); these are short tables,
-// not byte buffers requiring pointer reinterpretation.
-struct TPuzzleCoordinates {
-    short m_x[TPuzzleWindow::PUZZLE_PIECE_COUNT];
-    short m_y[TPuzzleWindow::PUZZLE_PIECE_COUNT];
-};
-extern TPuzzleCoordinates g_puzzleCoordinates[9];
+// not byte buffers requiring pointer reinterpretation. Each town's row is
+// 48 X words then 48 Y words. A plain short array, not a struct: retail puts
+// it at 0x6818a4, four bytes past an eight-aligned start behind the 36-byte
+// g_puzzleFilePrefixes in the same .data, where VC6 would place any class of
+// eight bytes or more on eight (docs/vc6/data-layout.md).
+enum { PUZZLE_COORDINATE_X = 0, PUZZLE_COORDINATE_Y = 1 };
+extern short g_puzzleCoordinates[9][2][TPuzzleWindow::PUZZLE_PIECE_COUNT];
 extern const char* g_puzzleFilePrefixes[];
 // 0x6822c8: five doubles - 1.1, 0.5, 0.25, 0.0, 0.0 - read from the
 // image, indexed by SGameSetupOptions::difficulty and compared against

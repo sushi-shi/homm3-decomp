@@ -28,6 +28,14 @@
 #include "textwdgt.h"
 #include "winmgr.h"
 
+// The file-name pointer and the threshold/creature pairs are both
+// hiscore.obj-owned retail data.  The latter is deliberately only declared:
+// this TU needs the first two signed shorts of each four-byte record, while
+// admitting all 117 private table rows would add no code identity evidence.
+DATA(0x0067f1f0)
+static const char* g_highScoreFileName =
+    DATA_COMPGEN(0x0067f4d0, highScoreFileName, "HiScore.dat");
+DATA(0x0067f1f4) static int g_highScoreRanks[2] = { -1, -1 };
 // Initial contents recovered from the pinned Complete image.
 DATA(0x0067f1fc) short g_highScoreCreatureTable[118][2] = {
     { 4, 42 },
@@ -149,7 +157,6 @@ DATA(0x0067f1fc) short g_highScoreCreatureTable[118][2] = {
     { 397, 83 },
     { 32767, 13 }
 };
-
 // Retail keeps a second threshold/creature table directly after the first:
 // 62 descending score thresholds and a {-1, -1} terminator (0x67f3d4 up to
 // the "HiScore.dat" literal at 0x67f4d0). No retail instruction or datum
@@ -219,15 +226,6 @@ DATA(0x0067f3d4) short g_highScoreCreatureTableDescending[63][2] = {
     { 0, 117 },
     { -1, -1 }
 };
-
-// The file-name pointer and the threshold/creature pairs are both
-// hiscore.obj-owned retail data.  The latter is deliberately only declared:
-// this TU needs the first two signed shorts of each four-byte record, while
-// admitting all 117 private table rows would add no code identity evidence.
-DATA(0x0067f1f0)
-static const char* g_highScoreFileName =
-    DATA_COMPGEN(0x0067f4d0, highScoreFileName, "HiScore.dat");
-DATA(0x0067f1f4) static int g_highScoreRanks[2] = { -1, -1 };
 
 DATA(0x006991c0) THighScoreWindow* g_highScoreWindow;
 
