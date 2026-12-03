@@ -2088,8 +2088,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     // DC2073 names push_back; retain the canonical append rather than the
     // earlier insert(end(), ...) spelling chosen only for its inline depth.
     Widgets.push_back(tempBack);
-    tempBack->m_image->Draw(0, 0, tempBack->m_image->GetWidth(),
-        tempBack->m_image->GetHeight(), gpWindowManager->screenBitmap,
+    tempBack->borderBitmap->Draw(0, 0, tempBack->borderBitmap->GetWidth(),
+        tempBack->borderBitmap->GetHeight(), gpWindowManager->screenBitmap,
         tempBack->x + x, tempBack->y + y, false);
 
     tempBack = new bitmapBorder(3, 6, 575, 585, 101,

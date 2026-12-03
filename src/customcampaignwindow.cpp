@@ -61,7 +61,7 @@ TCustomCampaignWindow::TCustomCampaignWindow()
         DATA_COMPGEN(0x00675594, customCampaignBackground, "CamCust.pcx"),
         0x800);
     Widgets.push_back(border);
-    border->m_image->Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
+    border->borderBitmap->Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                           gpWindowManager->screenBitmap, 0, 0, false);
 
     textWidget* title = new textWidget(

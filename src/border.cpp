@@ -230,9 +230,9 @@ bitmapBorder::bitmapBorder(int x, int y, int w, int h, int id,
 {
     initialize(x, y, w, h, id, style);
     if (image)
-        m_image = ResourceManager::GetBitmap816(image);
+        borderBitmap = ResourceManager::GetBitmap816(image);
     else
-        m_image = NULL;
+        borderBitmap = NULL;
 }
 
 VA_COMPGEN(0x00450360, 0x21, SCALAR_DELETING_DTOR, bitmapBorder)
@@ -242,8 +242,8 @@ DC_ADDRESS(0x054860, 0x3c)
 MAC_ADDRESS(0x05e83c, 0x7c)
 bitmapBorder::~bitmapBorder()
 {
-    if (m_image)
-        ResourceManager::Dispose(m_image);
+    if (borderBitmap)
+        ResourceManager::Dispose(borderBitmap);
 }
 
 VA(0x004503f0, 0x55)
@@ -251,8 +251,8 @@ DC_ADDRESS(0x05489c, 0x60)
 MAC_ADDRESS(0x05e8b8, 0x7c)
 void bitmapBorder::zBufferDraw(unsigned short* zBuffer, int id) const
 {
-    if (m_image)
-        m_image->zBufferDraw(0, 0, width, height, zBuffer,
+    if (borderBitmap)
+        borderBitmap->zBufferDraw(0, 0, width, height, zBuffer,
             x + parentWindow->x, y + parentWindow->y,
             WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
             WINDOW_SCREEN_WIDTH * 2, id);
@@ -263,8 +263,8 @@ DC_ADDRESS(0x0548fc, 0x4a)
 MAC_ADDRESS(0x05e934, 0x70)
 void bitmapBorder::draw() const
 {
-    if (m_image)
-        m_image->Draw(0, 0, width, height, gpWindowManager->screenBitmap,
+    if (borderBitmap)
+        borderBitmap->Draw(0, 0, width, height, gpWindowManager->screenBitmap,
             x + parentWindow->x, y + parentWindow->y, true);
 }
 
@@ -274,10 +274,10 @@ DC_ADDRESS(0x054988, 0x38)
 MAC_ADDRESS(0x05e9dc, 0x6c)
 void bitmapBorder::setPalette(const char* paletteName)
 {
-    if (m_image) {
+    if (borderBitmap) {
         TPalette16* newPalette = ResourceManager::GetPalette(paletteName);
         if (newPalette) {
-            m_image->SetPalette(newPalette->Palette);
+            borderBitmap->SetPalette(newPalette->Palette);
             ResourceManager::Dispose(newPalette);
         }
     }
@@ -288,8 +288,8 @@ DC_ADDRESS(0x054948, 0x20)
 MAC_ADDRESS(0x05e9a4, 0x1c)
 int bitmapBorder::getRealWidth() const
 {
-    if (m_image)
-        return m_image->GetWidth();
+    if (borderBitmap)
+        return borderBitmap->GetWidth();
     return 0;
 }
 
@@ -298,8 +298,8 @@ DC_ADDRESS(0x054968, 0x20)
 MAC_ADDRESS(0x05e9c0, 0x1c)
 int bitmapBorder::getRealHeight() const
 {
-    if (m_image)
-        return m_image->GetHeight();
+    if (borderBitmap)
+        return borderBitmap->GetHeight();
     return 0;
 }
 
@@ -308,12 +308,12 @@ DC_ADDRESS(0x0549c0, 0x2a)
 MAC_ADDRESS(0x05ea48, 0x74)
 void bitmapBorder::setImage(const char* bitmapName)
 {
-    if (m_image != NULL) {
-        if (strcmp(m_image->get_Name(), bitmapName) == 0)
+    if (borderBitmap != NULL) {
+        if (strcmp(borderBitmap->get_Name(), bitmapName) == 0)
             return;
-        ResourceManager::Dispose(m_image);
+        ResourceManager::Dispose(borderBitmap);
     }
-    m_image = ResourceManager::GetBitmap816(bitmapName);
+    borderBitmap = ResourceManager::GetBitmap816(bitmapName);
 }
 
 VA(0x00450520, 0x2D)
@@ -321,8 +321,8 @@ DC_ADDRESS(0x0549ec, 0x34)
 MAC_ADDRESS(0x05eabc, 0x50)
 void bitmapBorder::setPlayerPaletteColors(int whichPlayer)
 {
-    ::setPlayerPaletteColors(m_image->GetPalette().m_colors.m_data, whichPlayer);
-    ::setPlayerPaletteColors(m_image->GetPalette24(), whichPlayer);
+    ::setPlayerPaletteColors(borderBitmap->GetPalette().m_colors.m_data, whichPlayer);
+    ::setPlayerPaletteColors(borderBitmap->GetPalette24(), whichPlayer);
 }
 
 VA(0x00450550, 0x132)
