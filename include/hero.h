@@ -416,6 +416,17 @@ public:
     unsigned char patrolY;  // +0x45
     signed char patrolRadius;  // +0x46
     unsigned char facing;  // +0x47
+    // The bits of formation: Dreamcast CodeView hero::Formation. Bit 0,
+    // GroupedFormation, is the tight formation: the hero screen's
+    // WindowHandler clears it for FORMATION_LOOSE_ID and sets it for
+    // FORMATION_TIGHT_ID. Bit 1, PlacementFormation (`test byte
+    // [hero+0x48],2`), is the tactics toggle: TACTICS_ID flips it, and
+    // SetupHeroView highlights that button from it while the hero has
+    // Battle Tactics.
+    enum Formation {
+        GroupedFormation = 1,
+        PlacementFormation = 2
+    };
     unsigned char formation;  // +0x48 (DC name)
     // +0x49. ProcessHover uses this full signed DWORD as the movement
     // allowance for each later day when converting a path cost to turns.
@@ -1358,13 +1369,6 @@ public:
     };
     // The "no army slot selected" sentinel gHeroScreenArmySlot carries.
     enum { HERO_SCREEN_NO_ARMY_SLOT = -1 };
-    // Bit 1 of hero::formation (`test byte [hero+0x48],2`): the tactics
-    // toggle. TACTICS_ID flips it, and SetupHeroView highlights that button
-    // from it while the hero has Battle Tactics.
-    enum { HERO_FORMATION_TACTICS = 2 };
-    // Bit 0 of the same field. WindowHandler's WIDGET_DESELECT arms clear
-    // it for FORMATION_LOOSE_ID and set it for FORMATION_TIGHT_ID.
-    enum { HERO_FORMATION_TIGHT = 1 };
     // Constructor-initialized hero-list scroll origin. Locator i displays
     // localPlayer->heroes[topHero + i].
     int m_topHero;  // +0x60

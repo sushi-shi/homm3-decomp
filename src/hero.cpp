@@ -2582,7 +2582,7 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
         break;
 
     case TACTICS_ID:
-        if (g_currentHero->formation & HERO_FORMATION_TACTICS)
+        if (g_currentHero->formation & hero::PlacementFormation)
             strcpy(gText, g_heroScreen[25]);
         else
             strcpy(gText, g_heroScreen[26]);
@@ -3506,17 +3506,17 @@ int THeroScreenWindow::windowHandler(message& msg)
             drawWindow(true, 0xffff0001, 0xffff);
             break;
         case FORMATION_LOOSE_ID:
-            g_currentHero->formation &= ~HERO_FORMATION_TIGHT;
+            g_currentHero->formation &= ~hero::GroupedFormation;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
         case FORMATION_TIGHT_ID:
-            g_currentHero->formation |= HERO_FORMATION_TIGHT;
+            g_currentHero->formation |= hero::GroupedFormation;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
         case TACTICS_ID:
-            g_currentHero->formation ^= HERO_FORMATION_TACTICS;
+            g_currentHero->formation ^= hero::PlacementFormation;
             setupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
@@ -4467,7 +4467,7 @@ void THeroScreenWindow::setupHeroView()
     msg.codeY = EXPERIENCE_TEXT_ID;
     broadcastMessage(msg);
 
-    if (g_currentHero->formation & HERO_FORMATION_TIGHT) {
+    if (g_currentHero->formation & hero::GroupedFormation) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = FORMATION_TIGHT_ID;
         msg.extra = widget::WIDGET_HIGHLIGHTED;
@@ -4490,7 +4490,7 @@ void THeroScreenWindow::setupHeroView()
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, TACTICS_ID,
                          widget::WIDGET_DIMMED_NODRAW);
-        if (g_currentHero->formation & HERO_FORMATION_TACTICS)
+        if (g_currentHero->formation & hero::PlacementFormation)
             broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, TACTICS_ID,
                              widget::WIDGET_HIGHLIGHTED);
         else
