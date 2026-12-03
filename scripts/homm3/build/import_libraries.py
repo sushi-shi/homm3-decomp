@@ -191,13 +191,38 @@ def stub_sources(dll: str, hints: dict[str, int], data_exports: set[str]) -> tup
 
 # ------------------------------------------------------------------- verify --
 
+def long_hint_name(body: bytes) -> tuple[int, str] | None:
+    """(hint, import name) of a long-format import member, from its
+    `.idata$6` section; None for any other member."""
+    from homm3.compare.canonicalize import CoffObject
+    if len(body) < 20 or struct.unpack_from("<H", body)[0] != 0x14C:
+        return None
+    try:
+        obj = CoffObject(body)
+    except (ValueError, struct.error):
+        return None
+    for section in obj.sections:
+        if section.name == ".idata$6" and section.raw_size > 2:
+            data = body[section.raw_offset:section.raw_offset + section.raw_size]
+            hint, = struct.unpack_from("<H", data)
+            return hint, data[2:].split(b"\0", 1)[0].decode("latin-1")
+    return None
+
+
 def verify_library(library: Path, dll: str, hints: dict[str, int]) -> None:
     """Fail unless every retail import is a member of `dll` whose import
     name is the retail string and whose hint is retail's."""
     from homm3.verify.library_code import archive_members
     got = {}
-    for _name, body in archive_members(library):
+    for member, body in archive_members(library):
         if body[:4] != b"\0\0\xff\xff":
+            # an old long-format member (LINK 5): its .idata$6 holds the hint
+            # and the import name, and the member is named for its DLL
+            hint_name = long_hint_name(body)
+            if hint_name is not None and member.lower() == dll.lower():
+                hint, name = hint_name
+                if name in hints:
+                    got[name] = hint
             continue
         _version, _machine, _stamp, _size, hint, flags = struct.unpack_from("<HHHHIIHH", body)[2:]
         symbol, owner = body[20:].split(b"\0")[:2]
