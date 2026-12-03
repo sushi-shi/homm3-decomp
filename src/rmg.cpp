@@ -669,8 +669,16 @@ TRmgMapItem::TRmgMapItem()
     clear();
 }
 
-VA_COMPGEN(0x00530EE0, 0x26, IMPLICIT_DTOR, TRmgMapItem)
-MAC_COMPGEN_ADDRESS(0x22d02c, 0x84, IMPLICIT_DTOR, TRmgMapItem)
+// The destructor is written out: retail has it directly behind the
+// constructor (0x530e90, 0x530ee0) and ahead of clear (0x530f10), where an
+// implicit one, emitted behind its first caller, cannot be (that caller, the
+// vector deleting destructor 0x531050, follows type_random_map's
+// constructor); Mac has it in the same place (0x22d02c).
+VA(0x00530EE0, 0x26)
+MAC_ADDRESS(0x22d02c, 0x84)
+TRmgMapItem::~TRmgMapItem()
+{
+}
 
 // buildZoneBoundaries unwinds its local template through the connection
 // vector at +0xc4; the trivial vector destructor folds with the byte vector.
@@ -729,6 +737,25 @@ void TRmgMapItem::clear()
     m_tileData = tileData;
 }
 
+
+// The one-level view constructor is written out, ahead of the allocating
+// one: retail emits the class's deleting destructor (0x530f80) BEFORE the
+// three-argument constructor (0x530fb0) and behind TRmgMapItem::clear
+// (0x530f10), so a body in between was the first to need the vtable, and Mac
+// keeps this constructor's body in exactly that place (0x22d320, between
+// clear and the three-argument constructor). VC6 expands it at its eight
+// callers and /OPT:REF drops the unreferenced body, so retail has no bytes
+// for it. Mac stores its fourth argument as the level count; all callers
+// pass 1 through the default.
+MAC_ADDRESS(0x22d320, 0x74)
+type_random_map::type_random_map(TRmgMapItem* items, int width, int height, int levels)
+{
+    m_mapItems = items;
+    m_mapWidth = width;
+    m_mapHeight = height;
+    m_numberLevels = levels;
+    m_ownsMapItems = 0;
+}
 
 // The allocation uses the initialized dimensions. Both forms emit the exact
 // retained map constructor, but using its parameters instead over-inlines
@@ -1272,6 +1299,16 @@ void TRmgMapItem::setRoad(int roadType, int frame,
     m_tileData.m_roadFlipY = flipY;
 }
 
+// Written out, ahead of the adapter's members: retail emits the class's
+// deleting destructor (0x532320) and destructor (0x532350) here, behind
+// type_random_map::getFrame and ahead of setTile, so a constructor body in
+// this place was the first to need the vtable. VC6 expands it at its caller
+// (paintRoad) and /OPT:REF drops the body.
+type_road_map::type_road_map(type_random_map* map)
+{
+    m_map = map;
+}
+
 VA(0x00532360, 0x6E)
 MAC_ADDRESS(0x22ece0, 0x6c)
 void type_road_map::setTile(
@@ -1353,6 +1390,13 @@ void TRmgMapItem::setRiver(int riverType, int frame,
     m_tile.m_riverFrame = frame;
     m_tileData.m_riverFlipX = flipX;
     m_tileData.m_riverFlipY = flipY;
+}
+
+// Written out like the road adapter's: retail emits the class's deleting
+// destructor (0x5324e0) and destructor (0x532510) here, behind
+// type_road_map::getTerrain and ahead of setTile.
+type_river_map::type_river_map(type_random_map* newMap) : m_map(newMap)
+{
 }
 
 // Mac 0x22f09c..0x22f0c0 walks one point (-0x20/-0x1c) through both

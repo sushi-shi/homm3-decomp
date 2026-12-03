@@ -1093,6 +1093,8 @@ struct TRmgMapItem {
     int getZone() const { return m_zoneState.m_zone; }
 
     TRmgMapItem();
+    // Written out in rmg.cpp, behind the constructor.
+    ~TRmgMapItem();
     void clear();
     void write(TAbstractFile* outfile);
     // Retained cell writer 0x546940; four scalar inputs, terrain fields only.
@@ -1320,14 +1322,8 @@ public:
     // argument (r7) as numberLevels and all eight view callers pass 1, so
     // the level count defaults to a single plane; Windows folds it into
     // the expanded body.
-    inline type_random_map(TRmgMapItem* items, int width, int height, int levels = 1)
-    {
-        m_mapItems = items;
-        m_mapWidth = width;
-        m_mapHeight = height;
-        m_numberLevels = levels;
-        m_ownsMapItems = 0;
-    }
+    // Written out in rmg.cpp, ahead of the three-argument constructor.
+    type_random_map(TRmgMapItem* items, int width, int height, int levels = 1);
 
     virtual ~type_random_map();
 
@@ -1449,7 +1445,8 @@ class type_road_map : public TRoadOp::TAbstractMap {
 public:
     type_random_map* m_map;
 
-    type_road_map(type_random_map* map) { m_map = map; }
+    // Written out in rmg.cpp, ahead of setTile.
+    type_road_map(type_random_map* map);
     virtual void setTile(const TTilePoint& point, const TRmgTerrainTile& tile);
     virtual void setLineType(const TTilePoint& point, int value);
     virtual TTilePoint getSize();
@@ -1466,7 +1463,8 @@ class type_river_map : public TRiverOp::TAbstractMap {
 public:
     type_random_map* m_map;
 
-    inline type_river_map(type_random_map* newMap) : m_map(newMap) {}
+    // Written out in rmg.cpp, ahead of setTile.
+    type_river_map(type_random_map* newMap);
 
     virtual void setTile(
         const TTilePoint& point, const TRmgTerrainTile& tile);
