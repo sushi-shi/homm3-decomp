@@ -78,14 +78,14 @@ public:
     // inline, or leaving it undeclared, drops the call and blocks every
     // body that frees a strip.
     ~strip();
-    void draw(TCreatureType divide_creature);
-    void drawIcons(unsigned char update, TCreatureType divide_creature);
+    void Draw(TCreatureType divide_creature);
+    void DrawIcons(unsigned char update, TCreatureType divide_creature);
 
 protected:
-    void drawNumber(int i);
-    void drawOwner(int frame);
-    void drawMonster(int i, int frame);
-    void drawSelector(int i);
+    void DrawNumber(int i);
+    void DrawOwner(int frame);
+    void DrawMonster(int i, int frame);
+    void DrawSelector(int i);
 };
 SIZE(strip, 0x78);
 

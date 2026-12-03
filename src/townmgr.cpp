@@ -3972,8 +3972,8 @@ int type_garrison_base_window::windowHandler(message& msg)
                 TCreatureType creature = TCreatureType(
                     mgr->srcStrip->m_group->m_armies[mgr->srcIndex]);
                 mgr->divideStatus = 1;
-                gpTownManager->garrisonStrip->draw(creature);
-                gpTownManager->heroStrip->draw(creature);
+                gpTownManager->garrisonStrip->Draw(creature);
+                gpTownManager->heroStrip->Draw(creature);
                 return 1;
             }
             break;
@@ -5476,8 +5476,8 @@ building_popup:
                 divideStatus = 1;
                 TCreatureType creatureType =
                     TCreatureType(srcStrip->m_group->m_armies[srcIndex]);
-                garrisonStrip->draw(creatureType);
-                heroStrip->draw(creatureType);
+                garrisonStrip->Draw(creatureType);
+                heroStrip->Draw(creatureType);
                 break;
             }
             case DIALOG_RETURN_CLOSE:
@@ -5569,8 +5569,8 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
         garrisonStrip->m_current = -2;
         heroStrip->m_current = -2;
         srcStrip->m_current = srcIndex;
-        garrisonStrip->draw(eCreatureNone);
-        heroStrip->draw(eCreatureNone);
+        garrisonStrip->Draw(eCreatureNone);
+        heroStrip->Draw(eCreatureNone);
         if (srcStrip->m_owner == g_netLocalGamePos && currIndex > -1)
             gpWindowManager->broadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
@@ -5794,8 +5794,8 @@ void townManager::redrawTownScreen()
         creature = TCreatureType(srcStrip->m_group->m_armies[srcIndex]);
     }
     townBank->Update(true, false);
-    garrisonStrip->drawIcons(0, creature);
-    heroStrip->drawIcons(0, creature);
+    garrisonStrip->DrawIcons(0, creature);
+    heroStrip->DrawIcons(0, creature);
     updateTownInfo();
     townWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
@@ -5813,8 +5813,8 @@ void townManager::resetStrips()
     if (destStrip)
         destStrip->m_current = -2;
     divideStatus = 0;
-    heroStrip->draw(eCreatureNone);
-    garrisonStrip->draw(eCreatureNone);
+    heroStrip->Draw(eCreatureNone);
+    garrisonStrip->Draw(eCreatureNone);
     destStrip = NULL;
     srcStrip = NULL;
     destIndex = -2;
@@ -6913,8 +6913,8 @@ void townManager::doTownTavern()
     divideStatus = 0;
     townWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
-    garrisonStrip->drawIcons(0, eCreatureNone);
-    heroStrip->drawIcons(0, eCreatureNone);
+    garrisonStrip->DrawIcons(0, eCreatureNone);
+    heroStrip->DrawIcons(0, eCreatureNone);
     gpWindowManager->fizzleForwardX(0xf1, 0x1e3, 0x1ee, 0x40, -1);
     waitEndSample(sample, -1);
     currTown->applySpecialBuildingEffect(

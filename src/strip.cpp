@@ -35,7 +35,7 @@ strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
     m_group = groupToDraw;
     m_current = -2;
     m_win = inWin;
-    drawIcons(update, eCreatureNone);
+    DrawIcons(update, eCreatureNone);
 }
 
 // Original: strip::~strip; strip.cpp:70
@@ -48,9 +48,9 @@ strip::~strip()
 VA(0x005a9d80, 0x30)
 DC_ADDRESS(0x1588e8, 0x28)
 MAC_ADDRESS(0x19aff0, 0x50)
-void strip::draw(TCreatureType divide_creature)
+void strip::Draw(TCreatureType divide_creature)
 {
-    drawIcons(1, divide_creature);
+    DrawIcons(1, divide_creature);
     gpWindowManager->updateScreen(m_x, m_y, 494, 64);
 }
 
@@ -59,31 +59,31 @@ void strip::draw(TCreatureType divide_creature)
 VA(0x005a9db0, 0x2A2)
 DC_ADDRESS(0x158910, 0xf0)
 MAC_ADDRESS(0x19b040, 0x15c)
-void strip::drawIcons(unsigned char update, TCreatureType divide_creature)
+void strip::DrawIcons(unsigned char update, TCreatureType divide_creature)
 {
     int i;
 
-    drawOwner(m_iconFrame);
+    DrawOwner(m_iconFrame);
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         if (m_group == NULL) {
-            drawMonster(i, 0);
+            DrawMonster(i, 0);
         } else {
             int type = m_group->m_armies[i];
             if (type != eCreatureNone && m_group->numTroops[i] > 0) {
-                drawMonster(i, type + 2);
+                DrawMonster(i, type + 2);
                 sprintf(gText, "%d", m_group->numTroops[i]);
-                drawNumber(i);
+                DrawNumber(i);
                 if (divide_creature == type && i != m_current)
-                    drawSelector(i + 1);
+                    DrawSelector(i + 1);
             } else {
-                drawMonster(i, 0);
+                DrawMonster(i, 0);
                 if (divide_creature != eCreatureNone)
-                    drawSelector(i + 1);
+                    DrawSelector(i + 1);
             }
         }
     }
     if (divide_creature == eCreatureNone && m_current > -2)
-        drawSelector(m_current + 1);
+        DrawSelector(m_current + 1);
     if (update)
         m_win->drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
@@ -92,7 +92,7 @@ void strip::drawIcons(unsigned char update, TCreatureType divide_creature)
 // DC125 constructs message, 126 sets its id; inlined in DrawIcons.
 DC_ADDRESS(0x158a00, 0x80)
 MAC_ADDRESS(0x19b19c, 0xa8)
-void strip::drawNumber(int i)
+void strip::DrawNumber(int i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -112,7 +112,7 @@ void strip::drawNumber(int i)
 VA(0x005aa060, 0x1CE)
 DC_ADDRESS(0x158a80, 0x180)
 MAC_ADDRESS(0x19b244, 0x24c)  // linkorder + body: akHeroTraits[frame] portrait via WIDGET_SET_IMAGE, owner widgets 100/122/123 (pos==0) and 124/125;
-void strip::drawOwner(int frame)
+void strip::DrawOwner(int frame)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -179,7 +179,7 @@ void strip::drawOwner(int frame)
 VA(0x005aa230, 0xEE)
 DC_ADDRESS(0x158c00, 0xba)
 MAC_ADDRESS(0x19b490, 0x13c)
-void strip::drawMonster(int i, int frame)
+void strip::DrawMonster(int i, int frame)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -219,7 +219,7 @@ void strip::drawMonster(int i, int frame)
 // zero for the owner's selector widget.
 DC_ADDRESS(0x158cbc, 0x78)
 MAC_ADDRESS(0x19b5cc, 0xac)
-void strip::drawSelector(int i)
+void strip::DrawSelector(int i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
