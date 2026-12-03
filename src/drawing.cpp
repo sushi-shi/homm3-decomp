@@ -151,8 +151,8 @@ static std::string getEstimatedDamage(const army* currentArmy,
                                         bool ranged,
                                         long distance)
 {
-    long low = currentArmy->m_monInfo.damageLowBound * currentArmy->numTroops;
-    long high = currentArmy->m_monInfo.damageHighBound * currentArmy->numTroops;
+    long low = currentArmy->sMonInfo.damageLowBound * currentArmy->numTroops;
+    long high = currentArmy->sMonInfo.damageHighBound * currentArmy->numTroops;
     std::string result;
 
     if (currentArmy->getSpellTime(eSpellBless)
@@ -223,7 +223,7 @@ bool combatManager::showCreatureSpellError(
             return false;
         }
 
-        if (!currentArmy->m_monInfo.m_hasSpell) {
+        if (!currentArmy->sMonInfo.m_hasSpell) {
             if (currentArmy->numTroops == 1) {
                 sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CASTER_OUT_OF_SPELL_POINTS_ONE_FORMAT),
                         currentArmy->getName());
@@ -328,7 +328,7 @@ void combatManager::combatMessage(int command)
     long distance;
     switch (command) {
     case SELECT_NULL:
-        if (currentArmy->is(creatureShootingArmy) && currentArmy->m_monInfo.numShots == 0
+        if (currentArmy->is(creatureShootingArmy) && currentArmy->sMonInfo.numShots == 0
                 && targetArmy)
             strcpy(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_NO_SHOTS_LEFT));
         else
@@ -364,13 +364,13 @@ void combatManager::combatMessage(int command)
         long expectedDamage = aiGetAttackDamage(*(currentArmy), currentHits, *(targetArmy), true, distance);
         if (!gConfig.iCombatViewArmy) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
-        } else if (currentArmy->m_monInfo.numShots == 1) {
+        } else if (currentArmy->sMonInfo.numShots == 1) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT), targetArmy->getName(),
                     getEstimatedDamage(currentArmy, targetArmy, true,
                                          distance).c_str());
         } else {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT), targetArmy->getName(),
-                    currentArmy->m_monInfo.numShots,
+                    currentArmy->sMonInfo.numShots,
                     getEstimatedDamage(currentArmy, targetArmy, true,
                                          distance).c_str());
         }
@@ -1293,7 +1293,7 @@ void combatManager::drawOccupant(int index, int drawPriority,
     int row = gridY(index);
     army* occupant = hex.getArmy();
     if (drawPriority != COMBAT_DRAW_PRIORITY_ANY
-            && drawPriority != occupant->m_drawPriority)
+            && drawPriority != occupant->iDrawPriority)
         return;
     if (occupant->LetsPretendImNotHere)
         return;
@@ -1817,8 +1817,8 @@ void combatManager::cycleCombatScreen()
                     && (stack->currFrameType == cs_fidget
                         || (stack->currFrameType == cs_wait
                             && stack->stdIcon->GetNumFrames(cs_fidget) > 0
-                            && GameTime::elapsedSince(stack->m_lastFidgetTime)
-                                > stack->m_monFrameInfo.m_fidgetFrequency))) {
+                            && GameTime::elapsedSince(stack->iLastFidgetTime)
+                                > stack->sMonFrameInfo.m_fidgetFrequency))) {
                 markCreatureEffect(side, slot);
                 cyclingCreatures = 1;
                 cycleMonster[side][slot] = 1;
@@ -1900,20 +1900,20 @@ void combatManager::cycleCombatScreen()
                     continue;
                 }
 
-                if (stack->m_monFrameInfo.m_fidgetFrequency
+                if (stack->sMonFrameInfo.m_fidgetFrequency
                         && safeRandom(0, 100) >= 8)
                     stack->currFrameIndex++;
                 if (stack->currFrameIndex
                         >= stack->stdIcon->GetNumFrames(cs_fidget)) {
                     stack->currFrameType = cs_wait;
                     stack->currFrameIndex = 0;
-                    stack->m_lastFidgetTime = GameTime::get();
-                    if (stack->m_monFrameInfo.m_fidgetFrequency > 0) {
-                        stack->m_lastFidgetTime = static_cast<unsigned long>(
-                            stack->m_lastFidgetTime
+                    stack->iLastFidgetTime = GameTime::get();
+                    if (stack->sMonFrameInfo.m_fidgetFrequency > 0) {
+                        stack->iLastFidgetTime = static_cast<unsigned long>(
+                            stack->iLastFidgetTime
                             + (safeRandom(
-                                   0, stack->m_monFrameInfo.m_fidgetFrequency) * 0.5
-                               - stack->m_monFrameInfo.m_fidgetFrequency * 0.25));
+                                   0, stack->sMonFrameInfo.m_fidgetFrequency) * 0.5
+                               - stack->sMonFrameInfo.m_fidgetFrequency * 0.25));
                     }
                 }
             }
@@ -1968,7 +1968,7 @@ void combatManager::spellEffect(int effect, army* targetArmy, int delay,
         doWince = false;
 
     if (loadSpellEffect(effect))
-        targetArmy->m_showPowEffect = 1;
+        targetArmy->bShowPowEffect = 1;
 
     int frame = 0;
     if (doWince) {
@@ -1994,7 +1994,7 @@ void combatManager::spellEffect(int effect, army* targetArmy, int delay,
         drawFrame(true, false, false, delay, true, true);
         frame++;
     }
-    targetArmy->m_showPowEffect = 0;
+    targetArmy->bShowPowEffect = 0;
     drawFrame(true, false, false, delay, true, true);
 }
 

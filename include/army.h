@@ -221,23 +221,23 @@ public:
     // CSprite::GetNumFrames and raises iDrawPriority to at least 5; its
     // animation loop then drives all five. CastSpell's shared post-cast
     // walk independently writes bShowAttackFrames and iDrawPriority.
-    unsigned char m_showAttackFrames;     // +0x00
+    unsigned char bShowAttackFrames;     // +0x00
     // The retained copy constructor (0x437a00) proves these five
     // animation-state bytes and the byte at +0x0c are independent
     // members: retail copies each one and leaves their alignment bytes
     // untouched, so no pad is spelled after them.
-    unsigned char m_showRangeFrames;      // +0x01
-    signed char m_showAttackFrameType;    // +0x02
-    signed char m_nextFrameType;          // +0x03
-    signed char m_remainingFramesToPlay;  // +0x04
+    unsigned char bShowRangeFrames;      // +0x01
+    signed char iShowAttackFrameType;    // +0x02
+    signed char iNextFrameType;          // +0x03
+    signed char iRemainingFramesToPlay;  // +0x04
     // DC army.iDrawPriority (members.csv army@8), UNSHIFTED in this band
     // exactly like groupToAttack 16/+0x10 below. army::Walk
     // (0x43f0b0) writes three literals into it - 3 for a step to
     // direction 0 or 5, 7 for a step to 2 or 3, and 4 once the stack has
     // been re-placed in the grid - i.e. the draw order a moving stack
     // takes against the row it is entering.
-    int m_drawPriority;                   // +0x08
-    unsigned char m_showTroopCount;              // +0x0c
+    int iDrawPriority;                   // +0x08
+    unsigned char bShowTroopCount;              // +0x0c
     // The stack this one is moving to attack, as a (side, slot) pair, -1
     // for none: ValidAttack (0x523bb0) compares the target hexcell's
     // armySide/armySlot against it and ValidFlight looks the enemy up
@@ -259,16 +259,16 @@ public:
     // 100/+0x64. ResetRound (0x447120) raises the first when the round's
     // poison bites and counts the second down, sending the stack to
     // ProcessDeath the moment it reaches zero.
-    unsigned char m_showPowEffect;  // +0x20
+    unsigned char bShowPowEffect;  // +0x20
     // DC army.iMirrorSourceIndex / army.iMirrorDestIndex (members.csv
     // army@36 and @40, the same unshifted low run bShowPowEffect 32 and
     // iRoundsLeftBeforeVanish 44 already pair). InitClean (0x43d5c0)
     // resets both to -1 out of the same `or eax,-1` it uses for
     // iPostPowSpellToCast, originalIndex and numTroopsToShowOverride,
     // which is what fixes them as ints rather than the pad.
-    int m_mirrorSourceIndex;        // +0x24
-    int m_mirrorDestIndex;          // +0x28
-    int m_roundsLeftBeforeVanish;   // +0x2c
+    int iMirrorSourceIndex;        // +0x24
+    int iMirrorDestIndex;          // +0x28
+    int iRoundsLeftBeforeVanish;   // +0x2c
     // DC army.IsMoving (members.csv army@48, which is retail +0x30 -
     // the whole DC run 48..100 lands on retail 0x30..0x64 unshifted).
     // army::Fly (0x4b4a40) raises it for the duration of the flight
@@ -322,10 +322,10 @@ public:
     // its expected extra damage to it and compares against hitPoints to
     // decide whether a boost saves a creature (get_defense_boost_value
     // 0x4387c0). Name provisional.
-    int m_topCreatureDamage;        // +0x58
+    int residualDamage;        // +0x58
     // Original army-group slot, restored by combatManager::UpdateArmyGroup
     // when it writes surviving stacks back after combat.
-    int m_originalIndex;            // +0x5c (DC origPos)
+    int origPos;            // +0x5c (DC origPos)
     // The stack's size at the START of the combat, so that
     // origNumTroops - numTroops is the count this side destroyed:
     // CalculateGainedExperience (0x46a350) multiplies exactly that
@@ -340,7 +340,7 @@ public:
     // Unmodified speed: get_speed_value (0x439550) adds the spell's
     // increase to it and re-times the stack against the result, while
     // GetSpeed() returns the modified value.
-    int m_baseSpeed;                // +0x64
+    int origSpeed;                // +0x64
     // DC army.origWalkCycleTime (members.csv army@104), the slot the
     // iLuckStatus note below always placed here. Proven by
     // CancelIndividualSpell (0x444510): its HASTE and SLOW arms both
@@ -357,7 +357,7 @@ public:
     // once per head it lands, between the Damage call and the
     // fire-shield test, so the luck roll is spent by the first head and
     // the rest of the sweep swings plain.
-    int m_luckStatus;               // +0x70
+    int iLuckStatus;               // +0x70
     // +0x74 is an EMBEDDED copy of the creature's traits row - the
     // Dreamcast roster's `TCreatureTypeTraits sMonInfo` at 116. The
     // retail offsets agree with the DC record field for field: +0x84 is
@@ -383,7 +383,7 @@ public:
     // changes VC6's member-handle population).
     // -> sMonInfo.hasSpell        (+0xdc, row +0x68)
     // -> sMonInfo.wanderingLow/wanderingHigh (+0xe0/+0xe4)
-    TCreatureTypeTraits m_monInfo;  // +0x74 .. +0xe8, 116 B
+    TCreatureTypeTraits sMonInfo;  // +0x74 .. +0xe8, 116 B
     // Named from the Dreamcast member table: DC army@212 is show_fire_shield
     // against this band's already-anchored +20 shift
     // (DC hitByCreature 220 = retail +0xf0, six lines below).
@@ -391,10 +391,10 @@ public:
     // byte on the head it burned, and only when adjust_damage handed
     // back a non-zero fire component.
     unsigned char show_fire_shield;  // +0xe8
-    // Damage sets m_someUnitsDamaged on every hit and m_allUnitsKilled when the
+    // Damage sets bSomeUnitsDamaged on every hit and bAllUnitsKilled when the
     // stack becomes empty.
-    unsigned char m_someUnitsDamaged; // +0xe9
-    unsigned char m_allUnitsKilled;   // +0xea
+    unsigned char bSomeUnitsDamaged; // +0xe9
+    unsigned char bAllUnitsKilled;   // +0xea
     // DC army.iPostPowSpellToCast (members.csv army@216, a SpellID -
     // retail sits a flat +0x14 above the DC record from hitByCreature
     // onward, so DC 216 lands on +0xec). PowEffect's post-animation
@@ -405,7 +405,7 @@ public:
     // out of the same shared `or eax,-1` it uses for originalIndex and
     // the iMirror pair, which is a second and independent witness that
     // +0xec is a dword field and not pad.
-    int m_postPowSpellToCast;         // +0xec
+    int iPostPowSpellToCast;         // +0xec
     unsigned char hitByCreature;  // +0xf0
     // The stack's own place in combatManager::Armies, the original
     // Dreamcast (group, index) pair that groupToAttack/indexToAttack
@@ -429,7 +429,7 @@ public:
     // reset rewrites it from GameTime, and the name is independently
     // corroborated by set_inside_area_effect (0x43efe0), whose whole
     // animation arm is about the cs_fidget sequence.
-    unsigned long m_lastFidgetTime; // +0xfc
+    unsigned long iLastFidgetTime; // +0xfc
     // The per-frame DRAW OFFSET a stack is currently displaced by,
     // byte-proven by MirrorImage (0x5a6c70): it sets the pair from the
     // difference between the source hex's and the clone's own hexcell
@@ -451,7 +451,7 @@ public:
     // `mov eax,[esi+0x108] / test eax,eax` and
     // `mov dword ptr [esi+0x108],1` - where a char field would emit
     // `mov al` / `mov byte ptr`.
-    int m_powSequenceComplete;      // +0x108
+    int bPowSequenceComplete;      // +0x108
     // +0x10c, the DC roster's `yModify` (army@248, a char*) - retail
     // sits a flat +0x14 above the DC record from hitByCreature onward,
     // the same shift group/index already carry (DC group 224 ->
@@ -490,7 +490,7 @@ public:
     // frame count.
     // -> sMonFrameInfo.iAttackStartCycleTime   (+0x15c, row +0x4c)
     // -> sMonFrameInfo.iFlightPixelSpan        (+0x160, row +0x50)
-    SMonFrameInfo m_monFrameInfo;  // +0x110 .. +0x164, 84 B
+    SMonFrameInfo sMonFrameInfo;  // +0x110 .. +0x164, 84 B
     // DC army.stdIcon (members.csv army@336). army::Fly asks it for the
     // walk sequence's frame count through CSprite::GetNumFrames, which
     // is what fixes the type: the retail expansion is that inline's
@@ -585,8 +585,8 @@ public:
     // Curse. Proven by that body alone - the amounts row is offset
     // from the rounds row by one slot against the morale/luck pair
     // below, so no array relation is asserted here.
-    int m_blessAmount;              // +0x458
-    int m_curseAmount;              // +0x45c
+    int blessFactor;              // +0x458
+    int curseFactor;              // +0x45c
     // DC army.antiMagicSpellLevel (members.csv army@1084, the slot
     // before bloodlustBonus 1088/+0x464 on the same +0x24 shift).
     // PROVEN FROM BOTH SIDES:
@@ -602,8 +602,8 @@ public:
     int antiMagicSpellLevel;      // +0x460
     // The two attack amounts get_adjusted_attack pairs with the
     // Bloodlust and Precision round counters above.
-    int m_bloodlustAmount;          // +0x464
-    int m_precisionAmount;          // +0x468
+    int bloodlustBonus;          // +0x464
+    int precisionBonus;          // +0x468
     // Three more of the DC amounts run (members.csv army@1096/1100/1108
     // weaknessPenalty / toughskinBonus / prayerBonus, on the same +0x24
     // shift slayerLevel 1128/+0x48c below anchors), each byte-proven by
@@ -616,10 +616,10 @@ public:
     int toughskinBonus;           // +0x470
     int disruptiverayPenalty;     // +0x474
     int prayerBonus;              // +0x478
-    int m_moraleBonus;              // +0x47c
-    int m_moralePenalty;            // +0x480
-    int m_luckBonus;                // +0x484
-    int m_luckPenalty;              // +0x488
+    int mirthBonus;              // +0x47c
+    int sorrowPenalty;            // +0x480
+    int fortuneBonus;                // +0x484
+    int misfortunePenalty;              // +0x488
     // Slayer's mastery level: get_adjusted_attack admits creature bit 7
     // at any level, bit 8 from 2 up and bit 9 from 3 up.
     int slayerLevel;              // +0x48c
@@ -642,7 +642,7 @@ public:
     // `get_adjusted_defense(enemy, 0) * this + attack`. It is also what
     // makes get_adjusted_defense's own Frenzy early-out consistent -
     // the defense is spent, not counted twice.
-    float m_frenzyFactor;           // +0x498
+    float frenzyAdjust;           // +0x498
     // The damage this stack still does while it is shaking off a blind:
     // ComputeAttackerDamageReduction (0x443b90) multiplies the whole
     // reduction by it whenever residualBlindness (+0x4c0) is up. DC name
@@ -676,8 +676,8 @@ public:
     float protectionFromEarthFactor; // +0x4b4
     // The two damage multipliers ComputeDefenderDamageReduction pairs
     // with shieldRounds and airShieldRounds above.
-    float m_shieldFactor;           // +0x4b8
-    float m_airShieldFactor;        // +0x4bc
+    float shieldDamageFactor;           // +0x4b8
+    float airShieldDamageFactor;        // +0x4bc
     // The two "still recovering" flags ComputeAttackerDamageReduction
     // pairs at its tail: residualBlindness scales the attack by
     // blindFactor (+0x49c), residualParalyze by Blind's own advanced
@@ -694,7 +694,7 @@ public:
     // belongs to is left open.
     int forgetfulness_level;       // +0x4c4
     // Slow's speed multiplier, applied by GetSpeed while slowRounds is up.
-    float m_slowFactor;             // +0x4c8
+    float slowPenalty;             // +0x4c8
     // The tail of the DC amounts run on the +0x20 shift this band
     // carries (DC 1188 forgetfulness_level -> +0x4c4 and DC 1192
     // slowPenalty -> +0x4c8 anchor it): 1196 tailwindBonus, 1200
@@ -734,7 +734,7 @@ public:
     // this stream before C2 optimizes any individual function.
     army();
     void init(int armyId, int newNumTroops, const hero* owner, int side,
-              int inIndex, int iGridIndex, int origPos);
+              int inIndex, int iGridIndex, int iOrigPos);
     void initialize(TCreatureType type, long number, const hero* owner,
                     long newGroup, long newIndex, long newGridIndex);
     void initClean();
@@ -1017,7 +1017,7 @@ inline bool army::canCastResurrect() const
     {
         return (armyType == eCreatureArchangel
                 || armyType == eCreaturePitLord)
-               && m_monInfo.m_hasSpell > 0;
+               && sMonInfo.m_hasSpell > 0;
     }
 
     // E:\gamedcs\Army.h:724
@@ -1073,7 +1073,7 @@ inline bool army::needToTurn(int direction) const
 DC_ADDRESS(0x027ce4, 0xe)
 inline bool army::is(unsigned attribute) const
     {
-        return (m_monInfo.attributes & attribute) != 0;
+        return (sMonInfo.attributes & attribute) != 0;
     }
 
     // E:\gamedcs\Army.h:770

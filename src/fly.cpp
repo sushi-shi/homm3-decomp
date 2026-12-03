@@ -164,9 +164,9 @@ int army::fly(int destIndex)
     long spanY = gpCombatManager->cell[destIndex].refY - startY;
     int ttlLoops = static_cast<int>(
         sqrt(static_cast<double>(spanX * spanX + spanY * spanY)));
-    if (m_monFrameInfo.m_flightPixelSpan > 0)
-        ttlLoops = (ttlLoops + m_monFrameInfo.m_flightPixelSpan / 2)
-                    / m_monFrameInfo.m_flightPixelSpan;
+    if (sMonFrameInfo.m_flightPixelSpan > 0)
+        ttlLoops = (ttlLoops + sMonFrameInfo.m_flightPixelSpan / 2)
+                    / sMonFrameInfo.m_flightPixelSpan;
     else
         ttlLoops = 1;
 
@@ -188,7 +188,7 @@ int army::fly(int destIndex)
         float x = static_cast<float>(startX);
         float y = static_cast<float>(startY);
         const int flyPeriod = static_cast<long>(
-            static_cast<float>(m_monFrameInfo.m_walkCycleTime)
+            static_cast<float>(sMonFrameInfo.m_walkCycleTime)
             * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(numFlapFrames));
 

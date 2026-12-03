@@ -103,7 +103,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
 {
     // The stack's OWN traits row is the copy embedded in army at +0x74
     // (army.h's sMonInfo slice); the table row is the unmodified one.
-    const TCreatureTypeTraits* stackTraits = &thisArmy->m_monInfo;
+    const TCreatureTypeTraits* stackTraits = &thisArmy->sMonInfo;
     const TCreatureTypeTraits& typeTraits =
         akCreatureTypeTraits[thisArmy->armyType];
 
@@ -145,7 +145,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     createDamageWidget(*stackTraits, thisArmy->getController());
     createHitpointsWidget(typeTraits.hitPoints, stackTraits->hitPoints);
     createHitpointsLeftWidget(stackTraits->hitPoints
-                                 - thisArmy->m_topCreatureDamage);
+                                 - thisArmy->residualDamage);
     createSpeedWidget(typeTraits.speed, thisArmy->getSpeed());
 
     createMoraleWidget(thisArmy->getMorale(0));

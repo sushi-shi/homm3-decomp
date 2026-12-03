@@ -140,8 +140,8 @@ MAC_ADDRESS(0x03cfd8, 0x44)
 // Original DC public ?AI_get_attack_damage@@YAJABVarmy@@J0_NJ@Z.
 long aiGetAttackDamage(const army& currentArmy, long ourHits, const army& enemy, bool ranged, long distance)
 {
-    long troops = (currentArmy.m_monInfo.hitPoints + ourHits - 1)
-                  / currentArmy.m_monInfo.hitPoints;
+    long troops = (currentArmy.sMonInfo.hitPoints + ourHits - 1)
+                  / currentArmy.sMonInfo.hitPoints;
     return currentArmy.getAverageDamage(enemy, ranged, troops, true, distance);
 }
 
@@ -355,8 +355,8 @@ type_AI_attack_hex_chooser::type_AI_attack_hex_chooser(const army* attack_army, 
     enemyHits -= aiGetAttackDamage(*attack_army, ourHits, *enemy_army, false, 0);
     if (enemyHits < 0)
         enemyHits = 0;
-    retaliation_strength = (enemy_army->m_monInfo.hitPoints + enemyHits - 1) / enemy_army->m_monInfo.hitPoints;
-    our_strength = (attack_army->m_monInfo.hitPoints + ourHits - 1) / attack_army->m_monInfo.hitPoints;
+    retaliation_strength = (enemy_army->sMonInfo.hitPoints + enemyHits - 1) / enemy_army->sMonInfo.hitPoints;
+    our_strength = (attack_army->sMonInfo.hitPoints + ourHits - 1) / attack_army->sMonInfo.hitPoints;
 }
 
 // E:\gamedcs\ai_tactical.cpp:511
@@ -395,7 +395,7 @@ long type_AI_attack_hex_chooser::getHexAttackValue(long hex, long& checked)
         combatValue -= neighbor->getUnitCombatValue(
                            estimate.lowest_attack, estimate.lowest_defense, false, NULL);
         long share = static_cast<long>(combatValue * static_cast<double>(hits)
-                                       / static_cast<double>(neighbor->m_monInfo.hitPoints));
+                                       / static_cast<double>(neighbor->sMonInfo.hitPoints));
         if (share < 1)
             share = 1;
         value += share;
@@ -1028,7 +1028,7 @@ long type_AI_spellcaster::getBlessValue(const army* ourArmy, type_enchant_data c
         return 0;
     double average = ourArmy->getAverageDamage();
     long blessed = akSpellTraits[eSpellBless].m_mastery_bonus[caster.mastery]
-                   + ourArmy->m_monInfo.damageHighBound;
+                   + ourArmy->sMonInfo.damageHighBound;
     double increase = blessed / average;
     return getAttackBoostValue(ourArmy, target, caster.duration, increase);
 }
@@ -1088,7 +1088,7 @@ long type_AI_spellcaster::getAttackSkillValue(const army* ourArmy, const army* e
     if (win_likely)
         return 0;
     army testArmy = *ourArmy;
-    testArmy.m_monInfo.attackSkill += bonus;
+    testArmy.sMonInfo.attackSkill += bonus;
     bool ranged = ourArmy->canShoot(NULL);
     double oldDamage = ourArmy->getEstimatedDamage(enemy, 100, ranged, 0);
     double newDamage = testArmy.getEstimatedDamage(enemy, 100, ranged, 0);
@@ -1219,13 +1219,13 @@ long type_AI_spellcaster::getDefenseBoostValue(const army* ourArmy, const army* 
     if (reduced >= damage)
         return 0;
     if (win_likely) {
-        if (ourArmy->getAIExpectedDamage() + ourArmy->m_topCreatureDamage
-                < ourArmy->m_monInfo.hitPoints)
+        if (ourArmy->getAIExpectedDamage() + ourArmy->residualDamage
+                < ourArmy->sMonInfo.hitPoints)
             return 0;
     }
     if ((melee_enemies[ourArmy->index].total_damage
                 + ranged_enemies[ourArmy->index].total_damage) * estimate.rounds_left
-            + ourArmy->m_topCreatureDamage < ourArmy->m_monInfo.hitPoints)
+            + ourArmy->residualDamage < ourArmy->sMonInfo.hitPoints)
         return 0;
     double scale = getDuration(duration, 0);
     return static_cast<long>(scale * ourArmy->getTotalCombatValue(estimate.lowest_attack,
@@ -1241,7 +1241,7 @@ long type_AI_spellcaster::getDefenseSkillValue(const army* ourArmy, long duratio
     if (!enemy)
         return 0;
     army testArmy = *ourArmy;
-    testArmy.m_monInfo.defenseSkill += bonus;
+    testArmy.sMonInfo.defenseSkill += bonus;
     bool ranged = enemy->canShoot(NULL);
     double oldDamage = enemy->getEstimatedDamage(ourArmy, 100, ranged, 0);
     double newDamage = enemy->getEstimatedDamage(&testArmy, 100, ranged, 0);
@@ -1407,7 +1407,7 @@ long type_AI_spellcaster::getWeaknessValue(const army* enemy, type_enchant_data 
             long capped = min(
                 static_cast<int>(akSpellTraits[eSpellWeakness]
                                      .m_mastery_bonus[caster.mastery]),
-                static_cast<int>(enemy->m_monInfo.attackSkill));
+                static_cast<int>(enemy->sMonInfo.attackSkill));
             return getAttackSkillValue(enemy, target, caster.duration, capped);
         }
     }
@@ -1570,7 +1570,7 @@ long type_AI_spellcaster::getPoisonValue(const army* enemy, type_enchant_data ca
 {
     if (win_likely)
         return 0;
-    long damage = (enemy->m_monInfo.hitPoints - enemy->m_topCreatureDamage) / 2;
+    long damage = (enemy->sMonInfo.hitPoints - enemy->residualDamage) / 2;
     return enemy->getLossCombatValue(estimate.lowest_attack,
                                         estimate.lowest_defense,
                                         enemy->canShoot(NULL), damage,
@@ -1593,7 +1593,7 @@ long type_AI_spellcaster::getSpeedValue(const army* ourArmy, long increase, long
         return 0;
     long value = 0;
     long oldSpeed = ourArmy->getSpeed();
-    long newSpeed = ourArmy->m_baseSpeed + increase;
+    long newSpeed = ourArmy->origSpeed + increase;
     long oldTime = ourArmy->getAITargetTime();
     long newTime = ourArmy->getAITargetTime(newSpeed);
     if (newTime > estimate.rounds_left)
@@ -1799,12 +1799,12 @@ long type_AI_spellcaster::getCureValue(const army* ourArmy, type_enchant_data ca
     army currentArmy = *ourArmy;
     long value = getCancelValue(&currentArmy, 1);
     int mastery = caster.getMasteryValue();
-    int damage = ourArmy->m_topCreatureDamage;
+    int damage = ourArmy->residualDamage;
     int healed = min(mastery + akSpellTraits[eSpellCure].m_power_factor * caster.power,
                        damage);
     if (win_likely) {
-        if (ourArmy->m_topCreatureDamage + ourArmy->getAIExpectedDamage()
-                < ourArmy->m_monInfo.hitPoints)
+        if (ourArmy->residualDamage + ourArmy->getAIExpectedDamage()
+                < ourArmy->sMonInfo.hitPoints)
             healed = 0;
     }
     if (healed > 0)
@@ -1812,7 +1812,7 @@ long type_AI_spellcaster::getCureValue(const army* ourArmy, type_enchant_data ca
             ourArmy->getUnitCombatValue(estimate.lowest_attack,
                                             estimate.lowest_defense,
                                             ourArmy->canShoot(NULL), NULL)
-            * healed / ourArmy->m_monInfo.hitPoints + value);
+            * healed / ourArmy->sMonInfo.hitPoints + value);
     return value;
 }
 
@@ -1976,7 +1976,7 @@ long type_AI_spellcaster::getHypnotizeValue(const army* enemy, type_enchant_data
         turns--;
     if (turns == 0)
         return 0;
-    gpSearchArray->seedCombatPosition(enemy, m_side, enemy->m_monInfo.speed * turns, false, -1);
+    gpSearchArray->seedCombatPosition(enemy, m_side, enemy->sMonInfo.speed * turns, false, -1);
     long count = gpCombatManager->numArmies[m_enemySide];
     for (; count-- > 0; enemyRow++) {
         if (enemyRow == enemy)
@@ -2174,7 +2174,7 @@ void type_AI_spellcaster::considerResurrect(type_spell_choice& choice) const
         }
         long healable = (akSpellTraits[choice.spell].m_power_factor * choice.power
                          + akSpellTraits[choice.spell].m_mastery_bonus[choice.mastery])
-                        / ourArmy->m_monInfo.hitPoints;
+                        / ourArmy->sMonInfo.hitPoints;
         long dead = ourArmy->origNumTroops - ourArmy->numTroops;
         if (healable > dead) {
             if (dead < ourArmy->origNumTroops * 3 / 4) {
@@ -2238,7 +2238,7 @@ void type_AI_spellcaster::considerSacrifice(type_spell_choice& choice, const arm
         int resurrected = (choice.getMasteryValue()
                             + akCreatureTypeTraits[victim->armyType].hitPoints
                             + choice.power)
-                           * victim->numTroops / healedArmy->m_monInfo.hitPoints;
+                           * victim->numTroops / healedArmy->sMonInfo.hitPoints;
         int missing = healedArmy->origNumTroops - healedArmy->numTroops;
         if (resurrected > missing
                 && missing < healedArmy->origNumTroops * 3 / 4
@@ -2330,7 +2330,7 @@ long type_AI_spellcaster::getCurseValue(const army* enemy, type_enchant_data cas
         long value = enemy->getTotalCombatValue(estimate.lowest_attack,
                                                    estimate.lowest_defense);
         double oldAverage = enemy->getAverageDamage();
-        double newAverage = enemy->m_monInfo.damageLowBound - akSpellTraits[eSpellCurse].m_mastery_bonus[caster.mastery];
+        double newAverage = enemy->sMonInfo.damageLowBound - akSpellTraits[eSpellCurse].m_mastery_bonus[caster.mastery];
         if (newAverage < 1.0)
             newAverage = 1.0;
         double decrease = newAverage / oldAverage;
@@ -2360,7 +2360,7 @@ long type_AI_spellcaster::getForgetfulnessValue(const army* enemy, type_enchant_
             damage -= enemy->getUnitCombatValue(estimate.lowest_attack,
                                                    estimate.lowest_defense, false, NULL);
             double hits = enemy->getTotalHitPoints(false);
-            long value = static_cast<long>(hits * damage / enemy->m_monInfo.hitPoints);
+            long value = static_cast<long>(hits * damage / enemy->sMonInfo.hitPoints);
             double scale = getDuration(caster.duration, enemy->is(creatureDone));
             value = static_cast<long>(value * scale);
             if (caster.check_resistance) {
@@ -2872,8 +2872,8 @@ unsigned char type_AI_spellcaster::spellsNotRequired() const
             continue;
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
-        if (ourArmy->getAIExpectedDamage() + ourArmy->m_topCreatureDamage
-                >= ourArmy->m_monInfo.hitPoints)
+        if (ourArmy->getAIExpectedDamage() + ourArmy->residualDamage
+                >= ourArmy->sMonInfo.hitPoints)
             return 0;
     }
     return 1;

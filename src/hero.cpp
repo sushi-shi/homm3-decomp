@@ -6109,7 +6109,7 @@ long hero::modifySpellDamage(SpellID spell, int damage,
     value = getSorceryFactor() * value;
     if (targetArmy)
         value = static_cast<float>(
-                    getHeroSpellBonus(spell, targetArmy->m_monInfo.level,
+                    getHeroSpellBonus(spell, targetArmy->sMonInfo.level,
                                       static_cast<int>(value)))
                 + value;
     return static_cast<long>(value);

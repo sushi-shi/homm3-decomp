@@ -329,8 +329,8 @@ bool combatManager::aiCheckRetreat()
                         continue;
                     long value =
                         sideArmy->numTroops
-                        * sideArmy->m_monInfo.baseFightValue;
-                    if (!(sideArmy->m_monInfo.attributes & creatureDone))
+                        * sideArmy->sMonInfo.baseFightValue;
+                    if (!(sideArmy->sMonInfo.attributes & creatureDone))
                         value = static_cast<long>(value * 1.2);
                     combatValue += value;
                 }
@@ -674,10 +674,10 @@ static long getAttackValue(const army* currentArmy, const army* enemy,
     double combatValue = enemy->getUnitCombatValue(data.lowest_attack,
                                                    data.lowest_defense, false, NULL);
     if (data.kills_only) {
-        return ((enemyHitPoints % enemy->m_monInfo.hitPoints + damage)
-                / enemy->m_monInfo.hitPoints) * combatValue;
+        return ((enemyHitPoints % enemy->sMonInfo.hitPoints + damage)
+                / enemy->sMonInfo.hitPoints) * combatValue;
     }
-    return damage * combatValue / enemy->m_monInfo.hitPoints;
+    return damage * combatValue / enemy->sMonInfo.hitPoints;
 }
 
 VA(0x0041f3b0, 0x1C2)
@@ -1581,7 +1581,7 @@ bool combatManager::chooseSpellAction(const army* currentArmy, long* bestValue, 
         return false;
     if (!canCastSpells(estimate->getGroup(), false))
         return false;
-    if (currentArmy->m_monInfo.m_hasSpell == 0)
+    if (currentArmy->sMonInfo.m_hasSpell == 0)
         return false;
     switch (currentArmy->armyType) {
     case eCreatureArchangel:
@@ -1835,11 +1835,11 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
                     if (bestValue > score)
                         continue;
                     if (bestValue == score) {
-                        if (bestTarget->m_topCreatureDamage
-                                > enemy->m_topCreatureDamage)
+                        if (bestTarget->residualDamage
+                                > enemy->residualDamage)
                             continue;
-                        if (bestTarget->m_topCreatureDamage
-                                == enemy->m_topCreatureDamage) {
+                        if (bestTarget->residualDamage
+                                == enemy->residualDamage) {
                             const pathCell* held = gpSearchArray->getHex(bestHex);
                             const pathCell* offered
                                     = gpSearchArray->getHex(chooser.getBestHex());

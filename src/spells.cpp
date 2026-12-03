@@ -659,7 +659,7 @@ bool combatManager::checkLandmine(long hex, army* currentArmy,
     if (!isQuickCombat()) {
         sample = loadPlaySample(
             DATA_COMPGEN(0x00688410, landMineSoundName, "landkill.wav"));
-        currentArmy->m_showPowEffect = 1;
+        currentArmy->bShowPowEffect = 1;
     }
     powEffect(eSpellEffectLandMineExplosion, 1);
     if (!isQuickCombat())
@@ -1089,7 +1089,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                                         mastery, castingHero, otherHero,
                                         target, 1);
         int deaths = target->damage(damage);
-        target->m_showPowEffect = 1;
+        target->bShowPowEffect = 1;
         powEffect(traits->m_effect, 1);
         damageMessage(traits->m_name, 1, damage, target, deaths);
         checkRebirth();
@@ -1110,7 +1110,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             iceraySample = loadPlaySample(
                 DATA_COMPGEN(0x00688480, iceRaySampleName,
                              "IceRayEx.wav"));
-            target->m_showPowEffect = 1;
+            target->bShowPowEffect = 1;
         }
         powEffect(traits->m_effect, 1);
         if (!isQuickCombat()) {
@@ -1137,7 +1137,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                                         mastery, castingHero, otherHero,
                                         target, 1);
         int deaths = target->damage(damage);
-        target->m_showPowEffect = 1;
+        target->bShowPowEffect = 1;
         powEffect(traits->m_effect, 1);
         damageMessage(traits->m_name, 1, damage, target, deaths);
         checkRebirth();
@@ -1149,7 +1149,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                                         mastery, castingHero, otherHero,
                                         target, 1);
         int deaths = target->damage(damage);
-        target->m_showPowEffect = 1;
+        target->bShowPowEffect = 1;
         powEffect(traits->m_effect, 1);
         damageMessage(traits->m_name, 1, damage, target, deaths);
         checkRebirth();
@@ -1319,7 +1319,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         showSpellMessage(isMonsterSpell, spellId, target);
         if (isQuickCombat())
             break;
-        target->m_monInfo.attributes |= creatureGreyColoring;
+        target->sMonInfo.attributes |= creatureGreyColoring;
         resetLimitCreature();
         markCreatureEffect(target->group, target->index);
         computeMaxExtent();
@@ -1327,7 +1327,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             target->PaletteEffect = frame * 0.1;
             drawFrame(true, true, false, 100, true, true);
         }
-        target->m_monInfo.attributes &= ~creatureGreyColoring;
+        target->sMonInfo.attributes &= ~creatureGreyColoring;
         drawFrame(true, true, false, 0, true, false);
         break;
     }
@@ -1339,7 +1339,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             showSpellMessage(isMonsterSpell, spellId, target);
             if (isQuickCombat())
                 break;
-            target->m_monInfo.attributes |= creatureRedColoring;
+            target->sMonInfo.attributes |= creatureRedColoring;
             resetLimitCreature();
             markCreatureEffect(target->group, target->index);
             computeMaxExtent();
@@ -1351,7 +1351,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 target->PaletteEffect = frame * 0.1;
                 drawFrame(true, true, false, 100, true, true);
             }
-            target->m_monInfo.attributes &= ~creatureRedColoring;
+            target->sMonInfo.attributes &= ~creatureRedColoring;
         } else {
             setMassSpellInfluence(castingHero, spellId, mastery,
                                   power, currControl,
@@ -1363,7 +1363,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             for (int side = 0; side < 2; ++side) {
                 for (int index = 0; index < numArmies[side]; ++index) {
                     if (ArmyEffected[side][index]) {
-                        Armies[side][index].m_monInfo.attributes |= creatureRedColoring;
+                        Armies[side][index].sMonInfo.attributes |= creatureRedColoring;
                         markCreatureEffect(side, index);
                     }
                 }
@@ -1391,7 +1391,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             for (side = 0; side < 2; ++side) {
                 for (int index = 0; index < numArmies[side]; ++index) {
                     if (ArmyEffected[side][index])
-                        Armies[side][index].m_monInfo.attributes &= ~creatureRedColoring;
+                        Armies[side][index].sMonInfo.attributes &= ~creatureRedColoring;
                 }
             }
         }
@@ -1527,10 +1527,10 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 (akCreatureTypeTraits[sacrificeArmy->armyType].hitPoints
                  + traits->m_mastery_bonus[mastery] + power)
                 * sacrificeArmy->numTroops;
-            sacrificeArmy->damage(sacrificeArmy->m_monInfo.hitPoints
+            sacrificeArmy->damage(sacrificeArmy->sMonInfo.hitPoints
                                    * sacrificeArmy->numTroops);
-            sacrificeArmy->m_showPowEffect = 1;
-            sacrificeArmy->m_monInfo.attributes |= creatureSacrificed;
+            sacrificeArmy->bShowPowEffect = 1;
+            sacrificeArmy->sMonInfo.attributes |= creatureSacrificed;
             showSpellMessage(isMonsterSpell, spellId, sacrificeArmy);
             powEffect(eSpellEffectSacrifice_Slay, 1);
             resurrect(target, hitPointsResurrected, false);
@@ -1549,21 +1549,21 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                                  g_disruptingRayAngles,
                                  g_disruptingRaySprites);
         }
-        const int previousSkill = target->m_monInfo.defenseSkill;
-        target->m_monInfo.defenseSkill -= traits->m_mastery_bonus[mastery];
+        const int previousSkill = target->sMonInfo.defenseSkill;
+        target->sMonInfo.defenseSkill -= traits->m_mastery_bonus[mastery];
         if (castingHero) {
-            target->m_monInfo.defenseSkill -= castingHero->getHeroSpellBonus(
-                eSpellDisruptingRay, target->m_monInfo.level,
+            target->sMonInfo.defenseSkill -= castingHero->getHeroSpellBonus(
+                eSpellDisruptingRay, target->sMonInfo.level,
                 traits->m_mastery_bonus[mastery]);
         }
-        if (target->m_monInfo.defenseSkill < 0)
-            target->m_monInfo.defenseSkill = 0;
+        if (target->sMonInfo.defenseSkill < 0)
+            target->sMonInfo.defenseSkill = 0;
         spellEffect(traits->m_effect, target, 100, false);
         target->setSpellInfluence(spellId, power, mastery,
                                   castingHero);
         if (!isQuickCombat()) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
-                    previousSkill - target->m_monInfo.defenseSkill);
+                    previousSkill - target->sMonInfo.defenseSkill);
             mainWindow->combatMessage(gText, true, false);
         }
         break;
@@ -1670,20 +1670,20 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // CastSpell+0x2040 fixes the three-point reduction, zero clamp, dead
     // legacy sprintf and the temporary format_string message in this order.
     case eSpellAcidBreathDefense: {
-        int previousSkill = target->m_monInfo.defenseSkill;
-        target->m_monInfo.defenseSkill -= 3;
-        if (target->m_monInfo.defenseSkill < 0)
-            target->m_monInfo.defenseSkill = 0;
+        int previousSkill = target->sMonInfo.defenseSkill;
+        target->sMonInfo.defenseSkill -= 3;
+        if (target->sMonInfo.defenseSkill < 0)
+            target->sMonInfo.defenseSkill = 0;
         spellEffect(traits->m_effect, target, 100, false);
         if (!isQuickCombat()) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_DISRUPTING_RAY_FORMAT),
-                    previousSkill - target->m_monInfo.defenseSkill);
+                    previousSkill - target->sMonInfo.defenseSkill);
             mainWindow->combatMessage(
                 formatString(DATA_COMPGEN(
                                   0x00688450, acidBreathDefenseFormat,
                                   "Acid breath reduces the defense of the %s by %i"),
                               target->getName(),
-                              previousSkill - target->m_monInfo.defenseSkill)
+                              previousSkill - target->sMonInfo.defenseSkill)
                     .c_str(),
                 true, false);
         }
@@ -1710,9 +1710,9 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     for (int side = 0; side < 2; ++side) {
         for (int index = 0; index < numArmies[side]; ++index) {
             army* currentArmy = &Armies[side][index];
-            currentArmy->m_someUnitsDamaged = 0;
-            currentArmy->m_drawPriority = 4;
-            currentArmy->m_showAttackFrames = 0;
+            currentArmy->bSomeUnitsDamaged = 0;
+            currentArmy->iDrawPriority = 4;
+            currentArmy->bShowAttackFrames = 0;
             currentArmy->numTroopsToShowOverride = -1;
         }
     }
@@ -3029,7 +3029,7 @@ void combatManager::armageddon(int level, int power)
 
     { for (int side = 0; side < 2; side++) {
         { for (i = 0; i < numArmies[side]; i++)
-            Armies[side][i].m_showPowEffect = 0; }
+            Armies[side][i].bShowPowEffect = 0; }
     } }
 
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
@@ -3599,11 +3599,11 @@ done:
         // frame before the pointer comes back, so the stack is not
         // left frozen mid-swing behind the bolt.
         army* currentArmy = getCurrentArmy();
-        if (currentArmy->m_monFrameInfo.m_attackFrames) {
+        if (currentArmy->sMonFrameInfo.m_attackFrames) {
             long frames;
             CSprite* icon = currentArmy->stdIcon;
             frames = icon->GetNumFrames(currentArmy->currFrameType);
-            long frameDelay = currentArmy->m_monFrameInfo.m_attackStartCycleTime / frames;
+            long frameDelay = currentArmy->sMonFrameInfo.m_attackStartCycleTime / frames;
             while (currentArmy->currFrameIndex < frames) {
                 if (currentArmy->currFrameIndex == frames - 1)
                     drawFrame(false, true, false, frameDelay, true, true);
@@ -3779,7 +3779,7 @@ void combatManager::chainLightning(int index, int level, int power)
 
     { for (int side = 0; side < 2; side++) {
         { for (int i = 0; i < numArmies[side]; i++)
-            Armies[side][i].m_showPowEffect = ArmyEffected[side][i]; }
+            Armies[side][i].bShowPowEffect = ArmyEffected[side][i]; }
     } }
 
     long shownDamage = modifySpellDamage(
@@ -3879,7 +3879,7 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
             for (int i = 0; i < numArmies[side]; i++) {
                 army& stack = Armies[side][i];
                 if (effected[side][i] && m_powSprite)
-                    stack.m_showPowEffect = 1;
+                    stack.bShowPowEffect = 1;
                 if (showWince && effected[side][i]
                     && stack.currFrameType != cs_wince) {
                     if (stack.numTroops <= 0) {
@@ -3936,7 +3936,7 @@ void combatManager::showMassSpell(bool (&effected)[2][20],
         } }
         { for (int side = 0; side < 2; side++) {
             for (int i = 0; i < numArmies[side]; i++)
-                Armies[side][i].m_showPowEffect = 0;
+                Armies[side][i].bShowPowEffect = 0;
         } }
     }
 
@@ -4021,12 +4021,12 @@ void combatManager::mirrorImage(int targetIndex, int level)
                                                 source->numTroops, hex,
                                                 creatureClone, 0);
                                         army* mirror = cell[hex].getArmy();
-                                        mirror->m_monInfo.attributes |= creatureSummoned;
-                                        mirror->m_roundsLeftBeforeVanish =
+                                        mirror->sMonInfo.attributes |= creatureSummoned;
+                                        mirror->iRoundsLeftBeforeVanish =
                                             Heroes[currControl]->getSpellDurationBonus()
                                             + iSideSpellPower[currControl];
-                                        source->m_mirrorDestIndex = mirror->index;
-                                        mirror->m_mirrorSourceIndex = source->index;
+                                        source->iMirrorDestIndex = mirror->index;
+                                        mirror->iMirrorSourceIndex = source->index;
                                         long dx = cell[source->gridIndex].refX
                                             - cell[mirror->gridIndex].refX;
                                         long dy = cell[source->gridIndex].refY
@@ -4077,7 +4077,7 @@ void combatManager::mirrorImage(int targetIndex, int level)
 // exits both loops, while the picker-exhausted break falls through to the
 // column step.
 
-// The traits copy uses the canonical m_monInfo aggregate assignment. DC's
+// The traits copy uses the canonical sMonInfo aggregate assignment. DC's
 // col/row_picker/hex scopes and lines 4729..4739 support the nested search
 // with a found test inside the picker's lifetime; both loops are ordinary
 // while(1) loops.
@@ -4091,7 +4091,7 @@ void combatManager::summonElemental(SpellID spell, TCreatureType monType,
 {
     army summoned;
     summoned.initClean();
-    summoned.m_monInfo = akCreatureTypeTraits[monType];
+    summoned.sMonInfo = akCreatureTypeTraits[monType];
     int leftColumn = 1;
     int rightColumn = 15;
     summoned.group = currControl;
@@ -4188,11 +4188,11 @@ void combatManager::demonicResurrection(const army* caster, army* target)
     removeCorpse(target);
 
     long raised = caster->getResurrectionSize(target);
-    long origPosition = target->m_originalIndex;
+    long origPosition = target->origPos;
     army* demons = addArmy(caster->getControllingSide(),
                            eCreatureDemon, raised,
                            target->gridIndex, 0, 1);
-    demons->m_originalIndex = origPosition;
+    demons->origPos = origPosition;
     resetLimitCreature();
     if (!isQuickCombat()) {
         updateGrid(0, 1);
@@ -4242,12 +4242,12 @@ void combatManager::resurrect(army* targetArmy, long hitPointsResurrected,
     long total = hitPointsResurrected
                  + (oldCount == 0 ? 0 : targetArmy->getTotalHitPoints(false));
     targetArmy->numTroops =
-        (targetArmy->m_monInfo.hitPoints + total - 1) / targetArmy->m_monInfo.hitPoints;
-    targetArmy->m_topCreatureDamage =
-        targetArmy->numTroops * targetArmy->m_monInfo.hitPoints - total;
+        (targetArmy->sMonInfo.hitPoints + total - 1) / targetArmy->sMonInfo.hitPoints;
+    targetArmy->residualDamage =
+        targetArmy->numTroops * targetArmy->sMonInfo.hitPoints - total;
     if (targetArmy->numTroops > targetArmy->origNumTroops) {
         targetArmy->numTroops = targetArmy->origNumTroops;
-        targetArmy->m_topCreatureDamage = 0;
+        targetArmy->residualDamage = 0;
     }
 
     if (temporary) {
@@ -4284,7 +4284,7 @@ void combatManager::resurrect(army* targetArmy, long hitPointsResurrected,
         long deathFrames =
             targetArmy->stdIcon->GetNumFrames(cs_death);
         long frames = max(powFrames, deathFrames);
-        targetArmy->m_showPowEffect = 1;
+        targetArmy->bShowPowEffect = 1;
         playImmEffect(g_spellEffectTraits[effect].m_immName, 1);
         for (long i = 0; i < frames; i++) {
             m_powFrameIndex = i;
@@ -4300,8 +4300,8 @@ void combatManager::resurrect(army* targetArmy, long hitPointsResurrected,
         }
     }
 
-    targetArmy->m_monInfo.attributes &= ~creatureImmobilized;
-    targetArmy->m_showPowEffect = 0;
+    targetArmy->sMonInfo.attributes &= ~creatureImmobilized;
+    targetArmy->bShowPowEffect = 0;
     drawFrame(true, false, false, 0, true, false);
 }
 
@@ -4322,7 +4322,7 @@ inline void combatManager::resurrect(ESpellId spell, int targetHex,
             akSpellTraits[spell].m_mastery_bonus[mastery]
             + akSpellTraits[spell].m_power_factor * power;
         hitPointsResurrected += castingHero->getHeroSpellBonus(
-            spell, targetArmy->m_monInfo.level, hitPointsResurrected);
+            spell, targetArmy->sMonInfo.level, hitPointsResurrected);
         bool temporary =
             spell == eSpellResurrection && mastery < eMasteryAdvanced;
         resurrect(targetArmy, hitPointsResurrected, temporary);
@@ -4637,7 +4637,7 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
     if (target->is(creatureImmobilized) && spell != eSpellResurrection
         && spell != eSpellAnimateDead && spell != eSpellSacrifice)
         return 0.0f;
-    if (target->m_allUnitsKilled)
+    if (target->bAllUnitsKilled)
         return 0.0f;
     if (spell == eSpellSacrifice && !firstTarget
         && target->getControllingSide() != side)
@@ -4659,9 +4659,9 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
                 * akSpellTraits[eSpellHypnotize].m_power_factor
             + akSpellTraits[eSpellHypnotize].m_mastery_bonus[mastery];
         value += castingHero->getHeroSpellBonus(eSpellHypnotize,
-                                                 target->m_monInfo.level, value);
+                                                 target->sMonInfo.level, value);
         if (target->getSpellTime(eSpellMagicMirror)
-            || target->m_monInfo.hitPoints * target->numTroops > value)
+            || target->sMonInfo.hitPoints * target->numTroops > value)
             return 0.0f;
         break;
     }
@@ -4675,9 +4675,9 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
             return 0.0f;
         break;
     case eSpellClone:
-        if (target->is(creatureClone) || target->m_mirrorDestIndex != -1)
+        if (target->is(creatureClone) || target->iMirrorDestIndex != -1)
             return 0.0f;
-        if (target->m_monInfo.level + 1
+        if (target->sMonInfo.level + 1
             > akSpellTraits[eSpellClone].m_mastery_bonus[
                   castingHero->getSpellLevel(eSpellClone, m_magicTerrain)])
             return 0.0f;
@@ -4696,11 +4696,11 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
             value = iSideSpellPower[side] * akSpellTraits[spell].m_power_factor
                 + akSpellTraits[spell].m_mastery_bonus[mastery];
             value += castingHero->getHeroSpellBonus(spell,
-                                                     target->m_monInfo.level,
+                                                     target->sMonInfo.level,
                                                      value);
         }
         if (target->numTroops >= target->origNumTroops
-            || target->m_monInfo.hitPoints > value)
+            || target->sMonInfo.hitPoints > value)
             return 0.0f;
         break;
     }
@@ -4890,7 +4890,7 @@ void combatManager::showSpellMessage(int isMonsterSpell, SpellID spellId,
             long lost = static_cast<long>(
                             static_cast<float>(targetArmy->origHitPoints)
                             * targetArmy->poison_penalty + 0.95f)
-                - targetArmy->m_monInfo.hitPoints;
+                - targetArmy->sMonInfo.hitPoints;
             if (targetArmy->numTroops == 1)
                 message = formatString(g_generalText->GetText(GENERAL_TEXT_AGE_ONE_FORMAT),
                                         targetName, lost);

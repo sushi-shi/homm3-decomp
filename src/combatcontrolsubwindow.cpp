@@ -678,15 +678,15 @@ void TCombatCreatureSubWindow::update(const army& info, const hero* owner)
         sprintf(buffer, "%d(%d)", normalTraits.defenseSkill, defense);
         m_defenseText->setText(buffer);
 
-        if (info.m_monInfo.damageLowBound != info.m_monInfo.damageHighBound) {
-            sprintf(buffer, "%d-%d", info.m_monInfo.damageLowBound,
-                    info.m_monInfo.damageHighBound);
+        if (info.sMonInfo.damageLowBound != info.sMonInfo.damageHighBound) {
+            sprintf(buffer, "%d-%d", info.sMonInfo.damageLowBound,
+                    info.sMonInfo.damageHighBound);
         } else {
-            sprintf(buffer, "%d", info.m_monInfo.damageLowBound);
+            sprintf(buffer, "%d", info.sMonInfo.damageLowBound);
         }
         m_damageText->setText(buffer);
 
-        sprintf(buffer, "%d", info.m_monInfo.hitPoints);
+        sprintf(buffer, "%d", info.sMonInfo.hitPoints);
         m_speedText->setText(buffer);
 
         m_moraleIcon->setIconFrame(info.getMorale(1) + 3);

@@ -178,7 +178,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             if (stack.armyType != eCreatureNone &&
                     stack.armyType != eCreatureArrowTower) {
                 numMons++;
-                int value = stack.m_monInfo.AI_value;
+                int value = stack.sMonInfo.AI_value;
                 if (value > amount) {
                     amount = value;
                     type = TCreatureType(slot);
@@ -188,8 +188,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         Widgets.push_back(new textWidget(
             89, 37, 115, 20,
             numMons > 1
-                ? gpCombatManager->Armies[0][type].m_monInfo.m_plural_name
-                : gpCombatManager->Armies[0][type].m_monInfo.m_name,
+                ? gpCombatManager->Armies[0][type].sMonInfo.m_plural_name
+                : gpCombatManager->Armies[0][type].sMonInfo.m_name,
             "smalfont.fnt", font::WHITE, ATTACKER_NAME_ID, font::LEFT_JUSTIFIED,
             0, 8));
         Widgets.push_back(new iconWidget(
@@ -219,7 +219,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             if (stack.armyType != eCreatureNone &&
                     stack.armyType != eCreatureArrowTower) {
                 numMons++;
-                int value = stack.m_monInfo.AI_value;
+                int value = stack.sMonInfo.AI_value;
                 if (value > amount) {
                     amount = value;
                     type = TCreatureType(slot);
@@ -229,8 +229,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         Widgets.push_back(new textWidget(
             266, 37, 115, 20,
             numMons > 1
-                ? gpCombatManager->Armies[1][type].m_monInfo.m_plural_name
-                : gpCombatManager->Armies[1][type].m_monInfo.m_name,
+                ? gpCombatManager->Armies[1][type].sMonInfo.m_plural_name
+                : gpCombatManager->Armies[1][type].sMonInfo.m_name,
             "smalfont.fnt", font::WHITE, DEFENDER_NAME_ID, font::RIGHT_JUSTIFIED,
             0, 8));
         Widgets.push_back(new iconWidget(
