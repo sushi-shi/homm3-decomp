@@ -2396,17 +2396,17 @@ void SavedGameHeader::reset()
     version = 42;
     m_gameVersion = gpGame->m_gameVersion;
 
-    m_campaign = gpGame->m_campaign;
+    m_campaign = gpGame->sCampaign;
 
-    m_mapHeader = gpGame->m_mapHeader;
+    m_mapHeader = gpGame->sMapHeader;
 
     m_currentPlayer = g_netLocalGamePos;
-    m_mapSetup = gpGame->m_setup;
+    m_mapSetup = gpGame->sSetup;
     m_campaignGame = gbInCampaign;
-    m_fileName = gpGame->m_saveFileName;
+    m_fileName = gpGame->cGameFilename;
     m_difficultyRating = gpGame->difficultyRating;
     m_numDeadPlayers = gpGame->numDeadPlayers;
-    memcpy(m_deadPlayer, gpGame->m_playerDisabled, sizeof(m_deadPlayer));
+    memcpy(m_deadPlayer, gpGame->playerDead, sizeof(m_deadPlayer));
 
     int* human = m_humanPlayer;
     for (int i = 0; i < kNumPlayers; ++i)
