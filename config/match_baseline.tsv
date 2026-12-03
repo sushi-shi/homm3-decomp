@@ -2135,7 +2135,7 @@ game	?test@?$bitset@$07@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0xcfef0	-
 game	?test@?$bitset@$0BM@@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0xd17d0	-
 game	?test@?$bitset@$0IA@@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0xd4e50	-
 game	?test@?$bitset@$0JB@@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0xcfad0	-
-game	?transmitSaveGame@game@@QAEHHH_N0@Z	99.9778	100.0000	100.0000	0xcafd0	tokens1:c0a8d22d9a48
+game	?transmitSaveGame@game@@QAEHHH_N0@Z	100.0000	100.0000	100.0000	0xcafd0	tokens1:c0a8d22d9a48
 game	?turnOffAIMusic@game@@QAEXXZ	100.0000	100.0000	100.0000	0xc6fd0	tokens1:08c363fcdef4
 game	?turnOnAIMusic@game@@QAEXXZ	100.0000	100.0000	100.0000	0xc6f80	tokens1:5272fb8ce840
 game	?updateBonus@generator@@QAEXXZ	100.0000	100.0000	100.0000	0xb87a0	tokens1:98753da03dfe
@@ -2999,7 +2999,7 @@ puzzlewindow	?aiAttemptPuzzleGuess@@YI?AUtype_point@@J@Z	100.0000	100.0000	100.0
 puzzlewindow	?mark_puzzle@Bitmap816@@QAEXPAEJJ@Z	100.0000	100.0000	100.0000	0x12c8b0	tokens1:6ffe072775fb
 puzzlewindow	?matchPuzzle@@YI?AUtype_point@@JAAY1BD@BB@Utype_AI_puzzle_tile@@@Z	95.7966	95.7966	95.7966	0x12cf10	tokens1:2de803586668
 puzzlewindow	?test@?$bitset@$0DA@@std@@QBE_NI@Z	100.0000	100.0000	100.0000	0x1067e0	-
-puzzlewindow	?updatePuzzle@TPuzzleWindow@@QAEHH@Z	100.0000	100.0000	100.0000	0x12c6c0	tokens1:5dd9b00db497
+puzzlewindow	?updatePuzzle@TPuzzleWindow@@QAEHH@Z	100.0000	100.0000	100.0000	0x12c6c0	tokens1:337901f861a8
 puzzlewindow	?windowHandler@TPuzzleWindow@@UAEHAAVmessage@@@Z	100.0000	100.0000	100.0000	0x12c640	tokens1:80ae8d181c69
 questlogwindow	??0TQuestLogWindow@@QAE@XZ	100.0000	100.0000	100.0000	0x12d8c0	tokens1:015bc84462d4
 questlogwindow	??1TQuestLogWindow@@UAE@XZ	100.0000	100.0000	100.0000	0x12e1e0	tokens1:8630edba196d

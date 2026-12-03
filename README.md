@@ -16,13 +16,13 @@ executables.
 **Windows `HEROES3.EXE`: 99.75% matched (MAX)**
 
 - Functions exact: 4,708 / 4,785 (98.4%)
-- Linked executable: code 95.8%, data 97.5% of retail bytes in place
+- Linked executable: code 95.8%, data 98.0% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 1,999,585 bytes of code. CUR 4,698 exact (99.73%), HIST 4,715 exact (99.78%).
+Weighted by size over 1,999,585 bytes of code. CUR 4,699 exact (99.73%), HIST 4,715 exact (99.78%).
 
-**Linked executable vs retail:** code 95.8% (96,960 of 2,328,058 bytes differ or are misplaced; 99.0% leaving aside the inside of non-exact functions), data 97.5% (8,940 of 358,684 initialized bytes), resources exact; 288 code-order breaks, 257 import differences, 130 unpaired static initializers. Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 95.8% (96,739 of 2,328,058 bytes differ or are misplaced; 99.0% leaving aside the inside of non-exact functions), data 98.0% (7,173 of 358,684 initialized bytes), resources exact; 288 code-order breaks, 257 import differences, 130 unpaired static initializers. Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |

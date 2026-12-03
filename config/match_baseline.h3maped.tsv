@@ -2932,7 +2932,7 @@ MapDoc	?unfloatObject@TMapDoc@@QAEX_NII@Z	100.0000	100.0000	100.0000	0x5fb51	tok
 MapDoc	?write@TStreamBufFile@?%C:\Dev\Heroes 3 Exp 2\Editor\MapDoc.cpp166062000@@UAEHPBXH@Z	100.0000	100.0000	100.0000	0x5df8f	tokens1:d5350a7c29f4
 MapDoc	__h3cg$MapDoc$static_ctor$TMapDoc__s_kDefaultNewMapParams	100.0000	100.0000	100.0000	0x5ed13	-
 MapDoc	__h3cg$MapDoc$static_ctor$allMapDocs	100.0000	100.0000	100.0000	0x5d7fb	-
-MapDoc	__h3cg$MapDoc$static_dtor$TMapDoc__s_kDefaultNewMapParams	100.0000	100.0000	100.0000	0x5ed5b	-
+MapDoc	__h3cg$MapDoc$static_dtor$TMapDoc__s_kDefaultNewMapParams	98.3333	100.0000	100.0000	0x5ed5b	-
 MapDoc	__h3cg$MapDoc$static_dtor$allMapDocs	100.0000	100.0000	100.0000	0x5d81e	-
 MapEditWnd	??0TError@TMemoryDC@@QAE@ABV01@@Z	100.0000	100.0000	100.0000	0x5c5ff	-
 MapEditWnd	??0TMapEditWnd@@QAE@PAVCWnd@@PAVTController@TMapEditingWnd@@HPBVTGameMap@@PBVTGameMapMask@@_NW4TZoom@@44@Z	100.0000	100.0000	100.0000	0x695f2	tokens1:b506a0294c48
