@@ -368,7 +368,7 @@ in events, command and townmgr.
 
 ### System-options helper recovery and a nested reserve limit
 
-`TSystemOptionsWindow` now calls the complete ordinary `updateSystemOptions`
+`TSystemOptionsWindow` now calls the complete ordinary `UpdateSystemOptions`
 helper from its constructor and handler. Dreamcast records the first-update
 network path at 671..692 and later redraw at 696..697. Restoring that boundary
 and the pointer-registration loop raises the constructor from 96.3370% to
@@ -391,7 +391,7 @@ The verified trace then has root `cb=4457`, budget 8914, the same 58 sites,
 and nested budget 150. After `capacity` and `_Ucopy`, `_Destroy` fails at 48
 and `size` expands. All 231 blocks match, and all 6,268 function bytes outside
 relocation operands agree, with identical 299 relocation positions. The
-standard library and both real `updateSystemOptions` boundaries stay intact.
+standard library and both real `UpdateSystemOptions` boundaries stay intact.
 
 The sixteen-state family independently crosses the two coordinate bindings,
 member initialization placement and the registration widget binding. Eight

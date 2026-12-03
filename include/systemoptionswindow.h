@@ -40,12 +40,12 @@ class TSystemOptionsWindow : public CAdvPopup {
 public:
     TSystemOptionsWindow();
     virtual ~TSystemOptionsWindow();
-    void doModal();
+    void DoModal();
     virtual int windowHandler(message& msg);
 
     unsigned char bPrefsChanged;   // +0x60
 
-    void updateSystemOptions(bool bFirstUpdate);
+    void UpdateSystemOptions(bool bFirstUpdate);
 
 private:
     int quickCombatSave;           // +0x64

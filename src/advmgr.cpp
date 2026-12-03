@@ -9112,7 +9112,7 @@ bool advManager::doSystemOptions()
 
     {
         TSystemOptionsWindow systemOptionsWindow;
-        systemOptionsWindow.doModal();
+        systemOptionsWindow.DoModal();
     }
 
     switch (gpWindowManager->dialogReturn) {

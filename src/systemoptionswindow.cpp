@@ -268,7 +268,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     getWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
-    updateSystemOptions(true);
+    UpdateSystemOptions(true);
 }
 
 VA_COMPGEN(0x005b3010, 0x21, SCALAR_DELETING_DTOR, TSystemOptionsWindow)
@@ -311,7 +311,7 @@ int TSystemOptionsWindow::convertID2HelpID(int id) const
 VA(0x005b30b0, 0x8E)
 DC_ADDRESS(0x160700, 0x6e)
 MAC_ADDRESS(0x1ac964, 0xcc)
-void TSystemOptionsWindow::doModal()
+void TSystemOptionsWindow::DoModal()
 {
     bPrefsChanged = 0;
     heroWindow::doModal(false);
@@ -603,7 +603,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
 
                     if (prefsChanged)
                     {
-                        updateSystemOptions(false);
+                        UpdateSystemOptions(false);
                     }
                 }
                 break;
@@ -628,7 +628,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
 // proves bool firstUpdate; the lowered CodeView byte is not a byte contract.
 DC_ADDRESS(0x160ce8, 0xa8)
 MAC_ADDRESS(0x1ad0d4, 0x12c)
-void TSystemOptionsWindow::updateSystemOptions(bool bFirstUpdate)
+void TSystemOptionsWindow::UpdateSystemOptions(bool bFirstUpdate)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
