@@ -10066,7 +10066,7 @@ game::game()
     cartographerMask[0] = 1 << eTerrainWater;
     cartographerMask[1] = 0xbf;
     cartographerMask[2] = 1 << eTerrainSubterranean;
-    initializeGameData();
+    initialize_game_data();
     std::fill_n(rumourAllocInfo, sizeof(rumourAllocInfo), static_cast<char>(0));
     is_tutorial = false;
     bGrailAsked = 0;

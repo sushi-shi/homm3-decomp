@@ -113,13 +113,13 @@ A function's relevant handles are those of data symbols that appear as
 **immediate operands** in its code. The pseudo table hashes only those
 operands; memory displacements are not hashed. This object-level rule
 selected exactly the 22 symbols that the C2 trace logged for
-`initializeGameData` and the 3 for `doAttack`. For example:
+`initialize_game_data` and the 3 for `doAttack`. For example:
 
 Where each of the 18 functions' address constants are created:
 
 | function | address constants (creation point) |
 | --- | --- |
-| `initializeGameData` | `town::included_buildings`, `gTownEligibleBuildMask`, `gHierarchyMask` (`town.h`); 19 file statics (`initialize.cpp`) |
+| `initialize_game_data` | `town::included_buildings`, `gTownEligibleBuildMask`, `gHierarchyMask` (`town.h`); 19 file statics (`initialize.cpp`) |
 | `combatManager::getCommand` | `wallTargets` (`cmbtmgr.h`) |
 | `CEnterNameEdit::onEnter`/`onKeyPress`/`onKillFocus` | `gConfig` (`prefs.h`, the first include); `basic_string::_Nullstr`'s local static (instantiated at the end of the TU) |
 | `aiEnterTown`, `town::initializeSpells` | `bitNumber` (and `gSpellLimits`) (`town.h`) |
@@ -137,7 +137,7 @@ predictor reports it as unknown.
 count, so symbols created after the reordered includes keep their numbers.
 A reorder therefore shifts a function uniformly only when **all** its
 address constants are created inside the reordered headers. `getCommand`
-(one symbol, in `cmbtmgr.h`) qualifies. `initializeGameData` (file statics),
+(one symbol, in `cmbtmgr.h`) qualifies. `initialize_game_data` (file statics),
 the three `CEnterNameEdit` functions (the end-of-TU `_Nullstr` static) and
 every literal-heavy function do not: a reorder gives them a mixed shift.
 
@@ -169,9 +169,9 @@ function with the prediction. Each prediction was made before its compile.
 
 | unit | edit | predicted | result |
 | --- | --- | --- | --- |
-| initialize | `enum` of 12 enumerators at line 1 (+13 handles) | `initializeGameData` → offset class 13 (retail) | **changed as predicted**; 33 others unchanged as predicted |
+| initialize | `enum` of 12 enumerators at line 1 (+13 handles) | `initialize_game_data` → offset class 13 (retail) | **changed as predicted**; 33 others unchanged as predicted |
 | initialize | struct after the last function | no function changes | 34/34 as predicted |
-| initialize | swap `terrain.h` / `town.h` | `initializeGameData` mixed shift (−209 / 0): unknown | it did not change; 23 others as predicted |
+| initialize | swap `terrain.h` / `town.h` | `initialize_game_data` mixed shift (−209 / 0): unknown | it did not change; 23 others as predicted |
 | initialize | typedef between the headers and the file statics | mixed (0 / +1): unknown | it did not change; 33 as predicted |
 | drawing | swap `drawing.h` / `ai_tactical.h` | no function changes (no sensitive function moved) | 47/47 as predicted |
 | drawing | move `combatMessage` before `showCreatureSpellError` | SCE phase 0→1 | **changed as predicted** (the retail bytes); 46 unchanged |

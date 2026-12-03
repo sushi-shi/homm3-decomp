@@ -2,7 +2,7 @@
 
 Adding *k* handle-consuming declarations above a function can change its
 code. For any fixed edit point the effect repeats every 64 handles, so
-`initializeGameData` has six assemblies over k = 0..63, and the same six
+`initialize_game_data` has six assemblies over k = 0..63, and the same six
 recur up to k = 260 and beyond. This page explains where C2 turns handle
 numbers into that period, which handles matter, which source edits move
 them, how often it happens, and how to use it for matching.
@@ -56,7 +56,7 @@ The chain, static unless noted otherwise:
 2. **Release in bucket order.** `releaseUnusedPseudos` (`0x2cdf4`) walks
    buckets 0..63, newest entry first within a bucket. It releases the record
    of each pseudo whose count field (`use+0x14`) is below 1
-   (`releaseLiveRangeRecord`, `0x213c6`). In `initializeGameData` every
+   (`releaseLiveRangeRecord`, `0x213c6`). In `initialize_game_data` every
    pseudo is released.
    * Released records go onto a LIFO free list, `0xae038`.
    * They keep their numeric key: `+0x1c` is restored after the record is
@@ -66,7 +66,7 @@ The chain, static unless noted otherwise:
    and temporary. `getLiveRangeRecord` takes the free-list head first
    (`0x2125a`) and skips the key assignment, so each **variable's
    live-range number is a released pseudo's number, in reverse bucket
-   order**. Measured on `initializeGameData`:
+   order**. Measured on `initialize_game_data`:
    * at k=0 the first reused key is `0x22`, released from bucket 63;
    * at k=30 it is `0x2f`;
    * variables and temporaries have `sym+0x28 = 0` and are never hashed
@@ -85,7 +85,7 @@ The chain, static unless noted otherwise:
    These walks are order-sensitive: each accepted substitution changes the
    kill ranges for the temporaries visited after it.
 
-**Measured localisation.** For `initializeGameData` I dumped the IL in a
+**Measured localisation.** For `initialize_game_data` I dumped the IL in a
 form that does not depend on handle values at each of the 42 phase
 checkpoints of `optimizeFunction`. The dumps for k=0, k=30 and k=1024 are
 identical through checkpoint 23. They first differ after `allocateRegisters`:
@@ -103,7 +103,7 @@ or is folded into each access.
 * Disabling record reuse instead (`0x211d2`: esi=0, so every record gets a
   fresh key) also removes all variation in `initialize` and in army's
   `doAttack`.
-* Neutralizing `hashOperand` changes nothing for `initializeGameData`.
+* Neutralizing `hashOperand` changes nothing for `initialize_game_data`.
 
 The patched census in §4 extends the first test to every game unit.
 
@@ -116,7 +116,7 @@ integer constant depends on its value, which no declaration edit changes.
 None of the following is hashed: the function's own symbol, its parameters,
 locals, temporaries (all `sym+0x28 = 0`), callees, or types.
 
-Measured on `initializeGameData`, whose address constants are 22 data
+Measured on `initialize_game_data`, whose address constants are 22 data
 symbols:
 * `town::included_buildings` `0x2864`;
 * `gTownEligibleBuildMask` `0x28a4`;
@@ -187,12 +187,12 @@ follow [handle-order.md](handle-order.md); probe results are measured with
 * **Partial shifts.** The relevant handles are often created at different
   places: externs in headers, file statics at their definitions, literals at
   first use. An edit between those points moves only the later group and
-  changes their relative buckets as well. For `initializeGameData` the
+  changes their relative buckets as well. For `initialize_game_data` the
   creation points are:
   * `town.h:496`, the class static;
   * `town.h:600`/`606`, the two externs;
   * `initialize.cpp:21-180`, the file statics after the
-    `initializeGameData` prototype at line 9.
+    `initialize_game_data` prototype at line 9.
 
   The other lane's top-of-file and before-function sweeps both land before
   all 22 handles, which is why they give the same six classes.
@@ -200,7 +200,7 @@ follow [handle-order.md](handle-order.md); probe results are measured with
 **Real recompiles agree.** These were ordinary compiles, without the shim
 knob, of `initialize.cpp` with one item added before its includes:
 
-| added | handles | `initializeGameData` |
+| added | handles | `initialize_game_data` |
 | --- | --- | --- |
 | `enum { 12 enumerators };` | +13 | retail-exact |
 | `struct { int a, b, c, d, e; };` | +13 | retail-exact |
@@ -220,7 +220,7 @@ each, applied to every handle as a top-of-TU insert would. The census
 includes `rmg`.
 
 * **Rare.** Only **18 functions vary** (0.19%); `rmg` has 3 of them.
-  * 16 have 2 assemblies, `kb` `oldmain` has 5, and `initializeGameData`
+  * 16 have 2 assemblies, `kb` `oldmain` has 5, and `initialize_game_data`
     has 6.
   * Each class is one or a few contiguous k-windows, as §2 predicts. For
     example, `getCommand` uses class 1 at k = 14..34 and 36.
@@ -235,7 +235,7 @@ includes `rmg`.
   | --- | ---: | --- |
   | same instructions, different order (scheduling only) | 7 | `getCommand`, `doAttack`, `transmitSaveGame`, `giveArtifact` |
   | different order and different registers, same length | 10 | `aiEnterTown`, `onKeyPress`, `onKillFocus`, `initializeSpells`, `oldmain` |
-  | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initializeGameData`'s, `doCombat`, `update@recruitUnit`, `createArtifactWidgets` |
+  | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `doCombat`, `update@recruitUnit`, `createArtifactWidgets` |
 
   None of the differences was stack-displacement-only, inlining or call
   structure. Everything happens inside register allocation:
@@ -255,7 +255,7 @@ includes `rmg`.
     | `town::initializeSpells` | +26 / -29 |
     | `TRmgQuestCreatureDef::generate` | -11 |
 
-  * In 1 function, `initializeGameData`, retail is a **non-zero** class (§5).
+  * In 1 function, `initialize_game_data`, retail is a **non-zero** class (§5).
   * In 10 functions no class is retail; their residue lies elsewhere. Some
     of them have a class closer to retail than k=0 (instruction-stream
     similarity):
@@ -265,7 +265,7 @@ includes `rmg`.
 
 ## 5. Matching use
 
-**`initializeGameData` (0x4eb730) is offset-reachable.**
+**`initialize_game_data` (0x4eb730) is offset-reachable.**
 * Retail is the class at k ≡ 13..26 (mod 64), measured with a 64-offset
   replay and confirmed by real recompiles (§3). It is 100% today with
   +13..+26 handles placed before `town.h:496`, the creation point of the
@@ -295,7 +295,7 @@ includes `rmg`.
   enums (the remaining DC artifact, creature and building enumerators)
   moves the unit again; recheck with `compile-m initialize`.
 * 2026-10-09: folding the invented `message` dialog/input helpers removed six
-  handles (initializeGameData 100 -> 94.07; retail then needed +6..+19).
+  handles (initialize_game_data 100 -> 94.07; retail then needed +6..+19).
   Completing `type_building_id` with its 200 remaining Dreamcast
   enumerators (+200, i.e. +8) restores it. The same edits left
   `monstersSellOut` (retail k = 3..25 or 32..63) and `transmitSaveGame`
@@ -303,18 +303,18 @@ includes `rmg`.
   Dreamcast `e_looping_sound_id` names in advmgr.h (+50) restore both.
 * 2026-10-09: completing TCreatureType (the 57 ids the editors' town
   generator tables and the game's narrow ai.h/advmgr_objects.h rosters
-  named; those rosters fold into it) alone took initializeGameData to
+  named; those rosters fold into it) alone took initialize_game_data to
   94.07. Measured window above that +57: k = +5..+18 is retail, +3 gives
   97.04, +20..+26 96.06. The 16 artifact ids the game passes to its
   artifact predicates (+16, artifact_type.h) land inside it. The same
   edit moves `aiEnterTown` 99.9565 -> 99.9304 (MAX held): in philai's
   frame its retail-closer class needs at least 4 more handles, which
-  initializeGameData's window excludes.
+  initialize_game_data's window excludes.
 * 2026-10-09: Loki's `TObjectType::getImageNum` (objecttype.h, the map
   editor's object sprite table) moves `monstersSellOut` 100 -> 99.9517
   (MAX held). Measured after it: retail is k = 2..25 or 32..62, the
   current state k = 0 (the edit cost the two handles from k = 62).
-  `onKillFocus` and initializeGameData stay exact.
+  `onKillFocus` and initialize_game_data stay exact.
 * 2026-10-10 (re-audit under the MAX rule): remote.h loses the nine
   duplicate prototypes 6da218611 had kept only for their handles. CUR-only,
   MAX held: `onKillFocus` 99.87, `onKeyPress` 99.89, heroWindowManager's
@@ -339,7 +339,7 @@ breaks them, and so does a new local, block or literal in an earlier body.
 
 **Walls.** The other lane's 242 stable walls contain no function that needs
 a declaration offset ([unstable-state.md](unstable-state.md)). Among the
-period-64 functions, `initializeGameData` is the only regression that
+period-64 functions, `initialize_game_data` is the only regression that
 recovers. `transmitSaveGame` (CUR 97.4042 < MAX 97.4264) and army's
 `doAttack` have a better non-zero class, but not retail.
 * `transmitSaveGame`'s relevant handles include 13 string literals, most
@@ -356,7 +356,7 @@ recovers. `transmitSaveGame` (CUR 97.4042 < MAX 97.4264) and army's
 * The 1024-bucket `liveRangeTable` is keyed by live-range number, not by IL
   handle. Its order is affected only through the recycling in §1.
 * The operand-rank hash in regalloc.md §6n uses `sym+0x1c` of C2-created
-  expression symbols. It did not participate in `initializeGameData`.
+  expression symbols. It did not participate in `initialize_game_data`.
 
 ## 7. Method
 
@@ -389,7 +389,7 @@ The unforced replays reproduce the normal objects.
   order-sensitive substitution or a coloring tie; this was not measured
   per function.
 * Mixed partial shifts were measured only through the selective-set test on
-  `initializeGameData`, not swept over the corpus.
+  `initialize_game_data`, not swept over the corpus.
 * Interaction with the callee compile-order state found by the
   unstable-state lane (callee record `+0x14 & 0x800`). Reordering
   definitions moves handles **and** compile order (that state and the phase

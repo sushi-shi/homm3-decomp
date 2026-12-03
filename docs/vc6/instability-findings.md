@@ -67,7 +67,7 @@ it (a non-inlined call, its address taken, an EH unwind or a vtable).
     dynamic initializers before `show_creature_spell_error`.
   - Retail `readBlackBoxData` keeps the EH state stores, so its inline
     destructors were not compiled yet when it was.
-- **Concrete targets.** `initializeGameData` matches retail with 13–26 more
+- **Concrete targets.** `initialize_game_data` matches retail with 13–26 more
   handles (or 38–51 fewer) before `town.h:496`. Find the real declarations in
   the DC and Mac headers; do not pad.
 - **Fragile exact functions.** Six are exact only near offset 0, for example

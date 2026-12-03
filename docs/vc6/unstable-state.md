@@ -121,7 +121,7 @@ by decoding real captures with and without leading declarations.
 
 **Effect.** Periodic in the offset, with period 64.
 
-* `initializeGameData` takes 6 assemblies over offsets 0..63, and the same
+* `initialize_game_data` takes 6 assemblies over offsets 0..63, and the same
   6 recur up to offset 260.
 * The offset decides whether `&gHierarchyMask[i]` is hoisted into a
   register or folded into each access.
@@ -219,7 +219,7 @@ predicted variants is reported.
 * **Replay knobs against real compiles.**
   * Handle shift: real compiles with k leading `typedef`s equal the shift
     replays for every function of initialize, army, philai and advmgr at
-    k = 2, 13, 27, 48 (487 functions, 0 mismatches). `initializeGameData`
+    k = 2, 13, 27, 48 (487 functions, 0 mismatches). `initialize_game_data`
     matches at all 64 offsets at both placements.
   * Phase: the setter reproduces the real reorder for
     `showCreatureSpellError`.
@@ -229,7 +229,7 @@ predicted variants is reported.
   * Only drawing's has neither its own IL nor an inlined callee's IL
     changed semantically. Its MAX bytes are in the predicted set, at
     phase 1.
-  * `initializeGameData`'s MAX is also in the set, at decl-offset 27.
+  * `initialize_game_data`'s MAX is also in the set, at decl-offset 27.
   * The other 19 changed through dependency source and are correctly
     absent.
 * **Fuzz.** Totals over three passes on the 21 ground-truth units:
@@ -288,7 +288,7 @@ that scores higher than the current one:
 
 | function | current | best | state | verdict |
 | --- | ---: | ---: | --- | --- |
-| `initializeGameData` | 94.07 | 100 | offset 13..26 | real handles not yet identified |
+| `initialize_game_data` | 94.07 | 100 | offset 13..26 | real handles not yet identified |
 | `aiEnterTown` | 99.96 | 100 | phase 0 | no arrangement gives 0 (see below) |
 | `transmitSaveGame` | 97.40 | 97.43 (= MAX) | offset 5, 8, 9.. | lead only |
 | `aiCheckRetreat`, `purchaseBuilding`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `setupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
@@ -362,7 +362,7 @@ phase 0 mid-TU nor a callee prefix.
 * `compile-m` sweeps the three axes separately. Phase × offset is a full
   product; callee prefixes are swept at phase/offset as captured.
 * A global offset stands in for "declarations before any point". Mixed
-  offsets were probed only on `initializeGameData`'s 16×16 grid.
+  offsets were probed only on `initialize_game_data`'s 16×16 grid.
 * The phase sweep gives every function both values. In practice 0 needs the
   function compiled first (or a predecessor that leaves 0, which no
   function in the census did), so phase-0 variants are reachable but rare.

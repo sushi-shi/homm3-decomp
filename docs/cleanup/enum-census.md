@@ -203,7 +203,7 @@ as patches by the seventh worker, not verified by all-units builds; see
   artifact ids `TArtifact` lacks (43 of 144; Dreamcast names 0..126,
   NH3API the rest).
 - `TOWN_BUILDING_SLOTS` is a second name of `MAX_BUILDING_TYPE` (two of
-  its seven uses sit in `initializeGameData`, below its MAX).
+  its seven uses sit in `initialize_game_data`, below its MAX).
 
 ### Phase 2, batch 3 (2026-12-02)
 

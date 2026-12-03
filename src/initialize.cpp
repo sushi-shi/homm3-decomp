@@ -8,7 +8,7 @@
 // #include "initialize.h"
 VA(0x004eb730, 0x3D5)
 MAC_ADDRESS(0x10d9b0, 0x28)
-void initializeGameData();
+void initialize_game_data();
 
 // The nine town_buildings walks create_building_masks feeds to
 // create_requirement_masks, town types 0..8, then the ten include
@@ -184,7 +184,7 @@ static const int g_town8IncludeList[] = {
 VA(0x004ebb10, 0x5A)
 DC_ADDRESS(0x0dc368, 0x64)
 MAC_ADDRESS(0x10d630, 0x88)
-static void addToIncludedMask(const int* include_list, __int64* included_buildings)
+static void add_to_included_mask(const int* include_list, __int64* included_buildings)
 {
     do {
         int building = *include_list++;
@@ -200,14 +200,14 @@ static void addToIncludedMask(const int* include_list, __int64* included_buildin
 VA(0x004ebb70, 0xD8)
 DC_ADDRESS(0x0dc3cc, 0x7c)
 MAC_ADDRESS(0x10d6b8, 0xdc)
-static void createIncludedMask(const int* include_list, __int64* included_buildings)
+static void create_included_mask(const int* include_list, __int64* included_buildings)
 {
     const int* const commonList = g_commonIncludeList;
     MEMSET_LOCAL(included_buildings, 0,
                  MAX_BUILDING_TYPE * sizeof(included_buildings[0]),
                  MAX_BUILDING_TYPE, index);
-    addToIncludedMask(commonList, included_buildings);
-    addToIncludedMask(include_list, included_buildings);
+    add_to_included_mask(commonList, included_buildings);
+    add_to_included_mask(include_list, included_buildings);
 }
 
 // E:\gamedcs\initialize.cpp:538
@@ -218,17 +218,17 @@ static void createIncludedMask(const int* include_list, __int64* included_buildi
 // at 0x4eba42/0x4eba7d).
 DC_ADDRESS(0x0dc448, 0x5c)
 MAC_ADDRESS(0x10d794, 0x94)
-static void createIncludedMasks()
+static void create_included_masks()
 {
-    createIncludedMask(g_town0IncludeList, town::included_buildings[0]);
-    createIncludedMask(g_town1IncludeList, town::included_buildings[1]);
-    createIncludedMask(g_town3IncludeList, town::included_buildings[3]);
-    createIncludedMask(g_town2IncludeList, town::included_buildings[2]);
-    createIncludedMask(g_town4IncludeList, town::included_buildings[4]);
-    createIncludedMask(g_town5IncludeList, town::included_buildings[5]);
-    createIncludedMask(g_town6IncludeList, town::included_buildings[6]);
-    createIncludedMask(g_town7IncludeList, town::included_buildings[7]);
-    createIncludedMask(g_town8IncludeList, town::included_buildings[8]);
+    create_included_mask(g_town0IncludeList, town::included_buildings[0]);
+    create_included_mask(g_town1IncludeList, town::included_buildings[1]);
+    create_included_mask(g_town3IncludeList, town::included_buildings[3]);
+    create_included_mask(g_town2IncludeList, town::included_buildings[2]);
+    create_included_mask(g_town4IncludeList, town::included_buildings[4]);
+    create_included_mask(g_town5IncludeList, town::included_buildings[5]);
+    create_included_mask(g_town6IncludeList, town::included_buildings[6]);
+    create_included_mask(g_town7IncludeList, town::included_buildings[7]);
+    create_included_mask(g_town8IncludeList, town::included_buildings[8]);
 }
 
 VA(0x004ebc50, 0x99)
@@ -238,7 +238,7 @@ MAC_ADDRESS(0x10d828, 0xc4)
 // updates attributed to 582/583. Mac 10d87c/10d880 likewise loads and
 // advances before both updates. Keep the consumed entry local to the loop
 // body.
-static void createRequirementMasks(const int* town_buildings, __int64* requirements, __int64& legal_buildings)
+static void create_requirement_masks(const int* town_buildings, __int64* requirements, __int64& legal_buildings)
 {
     legal_buildings = 0;
     do {
@@ -259,32 +259,32 @@ static void createRequirementMasks(const int* town_buildings, __int64* requireme
 // calls to 0x4ebc50), then dropped as an unreferenced static.
 DC_ADDRESS(0x0dc534, 0xe0)
 MAC_ADDRESS(0x10d8ec, 0xc4)
-static void createBuildingMasks()
+static void create_building_masks()
 {
-    createRequirementMasks(g_town0Buildings, gHierarchyMask[0],
+    create_requirement_masks(g_town0Buildings, gHierarchyMask[0],
                              gTownEligibleBuildMask[0]);
-    createRequirementMasks(g_town1Buildings, gHierarchyMask[1],
+    create_requirement_masks(g_town1Buildings, gHierarchyMask[1],
                              gTownEligibleBuildMask[1]);
-    createRequirementMasks(g_town2Buildings, gHierarchyMask[2],
+    create_requirement_masks(g_town2Buildings, gHierarchyMask[2],
                              gTownEligibleBuildMask[2]);
-    createRequirementMasks(g_town3Buildings, gHierarchyMask[3],
+    create_requirement_masks(g_town3Buildings, gHierarchyMask[3],
                              gTownEligibleBuildMask[3]);
-    createRequirementMasks(g_town4Buildings, gHierarchyMask[4],
+    create_requirement_masks(g_town4Buildings, gHierarchyMask[4],
                              gTownEligibleBuildMask[4]);
-    createRequirementMasks(g_town5Buildings, gHierarchyMask[5],
+    create_requirement_masks(g_town5Buildings, gHierarchyMask[5],
                              gTownEligibleBuildMask[5]);
-    createRequirementMasks(g_town6Buildings, gHierarchyMask[6],
+    create_requirement_masks(g_town6Buildings, gHierarchyMask[6],
                              gTownEligibleBuildMask[6]);
-    createRequirementMasks(g_town7Buildings, gHierarchyMask[7],
+    create_requirement_masks(g_town7Buildings, gHierarchyMask[7],
                              gTownEligibleBuildMask[7]);
-    createRequirementMasks(g_town8Buildings, gHierarchyMask[8],
+    create_requirement_masks(g_town8Buildings, gHierarchyMask[8],
                              gTownEligibleBuildMask[8]);
 }
 
 DC_ADDRESS(0x0dc614, 0x20)
-void initializeGameData()
+void initialize_game_data()
 {
-    createBuildingMasks();
-    createIncludedMasks();
+    create_building_masks();
+    create_included_masks();
     town::initializeHordes();
 }

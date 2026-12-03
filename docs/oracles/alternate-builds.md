@@ -150,7 +150,7 @@ caller-level result does not establish absence of every unreferenced stub.
 ## Mac evidence for the unstable (CUR≠MAX) functions
 
 The committed ledger has 34 CUR≠MAX rows. Five have scored Mac pairs; two of
-them are already exact on Mac (`updateButtons`, `initializeGameData`).
+them are already exact on Mac (`updateButtons`, `initialize_game_data`).
 
 Case study: `VictoryConditionStruct::checkForArtifactWin` (0x5f1610) went from
 Mac 41.4% to 96.8%. Every step was a source fact visible in the Mac code:

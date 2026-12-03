@@ -826,7 +826,7 @@ separate, stronger check for the removals described as code-identical.
 Initial audit checkpoint: 4061/4752 exact functions, versus 4059 before cleanup;
 linked fuzzy score 96.29% versus 96.28%; whole-image score 96.03% versus 96.02%.
 All source/layout/claim/cleanliness/banked-row gates pass. Besides the six
-improving callers, shared-header collateral recovers `initializeGameData`
+improving callers, shared-header collateral recovers `initialize_game_data`
 (90.1620% → 100%) and `CEnterNameEdit::onKillFocus` (99.8710% → 100%).
 The only lower current score is unchanged-source header collateral in
 `TCampaignBrief::CampaignHeaderStruct::load`: 53.9868% → 53.9715%; its MAX/HIST
