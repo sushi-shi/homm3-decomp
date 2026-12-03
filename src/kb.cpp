@@ -503,8 +503,8 @@ int earlySetup()
     initMainClasses();
     unsigned char desktopOk = getDesktopInfo();
     readPrefs();
-    if (!gConfig.wc.m_fullScreen && !desktopOk) {
-        gConfig.wc.m_fullScreen = 1;
+    if (!gConfig.wc.bFullScreen && !desktopOk) {
+        gConfig.wc.bFullScreen = 1;
         writePrefs();
     }
     ResourceManager::SetPath(

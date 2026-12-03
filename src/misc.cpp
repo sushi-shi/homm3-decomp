@@ -97,8 +97,8 @@ void checkConfigFile()
     gConfig.AutoFirstAidTent &= 1;
     gConfig.AutoSave &= 1;
     gConfig.BlackoutComputer &= 1;
-    gConfig.wc.m_showMenu &= 1;
-    gConfig.wc.m_fullScreen &= 1;
+    gConfig.wc.bShowMenu &= 1;
+    gConfig.wc.bFullScreen &= 1;
     gbFirstTimeThrough &= 1;
     gConfig.bFirstInstall &= 1;
 
@@ -308,14 +308,14 @@ void setGameDefaults()
     gConfig.lastMusicVolume = 5;
     gConfig.soundOn = 5;
     gConfig.lastSoundVolume = 5;
-    gConfig.wc.m_x = 10;
-    gConfig.wc.m_y = 10;
+    gConfig.wc.winX = 10;
+    gConfig.wc.winY = 10;
     setDefaultSystemOptions();
     setDefaultCombatOptions();
     gConfig.AutoSave = 1;
     gConfig.BlackoutComputer = 0;
-    gConfig.wc.m_showMenu = 1;
-    gConfig.wc.m_fullScreen = 1;
+    gConfig.wc.bShowMenu = 1;
+    gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
     strcpy(gConfig.cNetName, "Player");
     generateUniqueSystemID();
@@ -532,16 +532,16 @@ static void readPrefsFromRegistry()
                 &gConfig.iCombatSpeed)), &cbData);
         RegQueryValueExA(key, g_prefMainGameShowMenu, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.m_showMenu)), &cbData);
+                &gConfig.wc.bShowMenu)), &cbData);
         RegQueryValueExA(key, g_prefMainGameX, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.m_x)), &cbData);
+                &gConfig.wc.winX)), &cbData);
         RegQueryValueExA(key, g_prefMainGameY, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.m_y)), &cbData);
+                &gConfig.wc.winY)), &cbData);
         RegQueryValueExA(key, g_prefMainGameFullScreen, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.wc.m_fullScreen)), &cbData);
+                &gConfig.wc.bFullScreen)), &cbData);
 
         cbData = 350;
         getcwd(appPath, sizeof(appPath));
@@ -565,14 +565,14 @@ static void readPrefsFromRegistry()
         strcpy(gcRegCDRomPath, gcRegAppPath);
         RegCloseKey(key);
 
-        if (gConfig.wc.m_x > getDesktopWidth() - 800)
-            gConfig.wc.m_x = getDesktopWidth() - 800;
-        if (gConfig.wc.m_y > getDesktopHeight() - 600)
-            gConfig.wc.m_y = getDesktopHeight() - 600;
-        if (gConfig.wc.m_x < 0)
-            gConfig.wc.m_x = 0;
-        if (gConfig.wc.m_y < 0)
-            gConfig.wc.m_y = 0;
+        if (gConfig.wc.winX > getDesktopWidth() - 800)
+            gConfig.wc.winX = getDesktopWidth() - 800;
+        if (gConfig.wc.winY > getDesktopHeight() - 600)
+            gConfig.wc.winY = getDesktopHeight() - 600;
+        if (gConfig.wc.winX < 0)
+            gConfig.wc.winX = 0;
+        if (gConfig.wc.winY < 0)
+            gConfig.wc.winY = 0;
 
     }
     checkConfigFile();
@@ -684,16 +684,16 @@ void writePrefsToRegistry()
                 &gConfig.iCombatSpeed)), 4);
         RegSetValueExA(key, g_prefMainGameShowMenu, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.m_showMenu)), 4);
+                &gConfig.wc.bShowMenu)), 4);
         RegSetValueExA(key, g_prefMainGameX, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.m_x)), 4);
+                &gConfig.wc.winX)), 4);
         RegSetValueExA(key, g_prefMainGameY, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.m_y)), 4);
+                &gConfig.wc.winY)), 4);
         RegSetValueExA(key, g_prefMainGameFullScreen, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.wc.m_fullScreen)), 4);
+                &gConfig.wc.bFullScreen)), 4);
         RegCloseKey(key);
     }
 }

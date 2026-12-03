@@ -18,10 +18,10 @@
 // Original DC windowConfig (type 0x3ee5), embedded as configStruct::wc.
 // Its four int fields own the main-game window's menu, position and mode.
 struct windowConfig {
-    int m_showMenu;
-    int m_x;
-    int m_y;
-    int m_fullScreen;
+    int bShowMenu;
+    int winX;
+    int winY;
+    int bFullScreen;
 };
 SIZE(windowConfig, 16);
 
