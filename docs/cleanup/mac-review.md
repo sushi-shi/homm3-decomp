@@ -20,7 +20,7 @@ Workers tested each downloaded PR delta in their own SSD cleanup context, not co
 | [#203](https://github.com/sushi-shi/homm3-decomp/pull/203) | 58 → 58 | 56 → 56 | 32 → 32 | 0 / 0 | Available siblings preserved; edited ProcessHover unavailable in both states. |
 | [#205](https://github.com/sushi-shi/homm3-decomp/pull/205) | 67 → 67 | 37 → 37 | 26 → 26 | 1 / 0 | value_of_adding_army 23.3805668 → 18.9484127%; supported helper recovery needs a separate preservation decision. |
 | [#206](https://github.com/sushi-shi/homm3-decomp/pull/206) | 69 → 69 | 37 → 37 | 34 → 34 | 1 / 0 | Hold: completeCurrentMap 68.2189542 → 67.8104575%; rehome target unchanged. |
-| [#207](https://github.com/sushi-shi/homm3-decomp/pull/207) | 49 → 49 | 83 → 83 | 20 → 20 | 0 / 0 | Available siblings preserved; three Windows targets and collateral onMapFileNameMsg unavailable. |
+| [#207](https://github.com/sushi-shi/homm3-decomp/pull/207) | 49 → 49 | 83 → 83 | 20 → 20 | 0 / 0 | Available siblings preserved; three Windows targets and collateral OnMapFileNameMsg unavailable. |
 | [#208](https://github.com/sushi-shi/homm3-decomp/pull/208) | 0 → 0 | 4 → 4 | 0 → 0 | 0 / 0 among available rows | No available linked comparison, including edited constructor; Mac preservation unverified. |
 | [#209](https://github.com/sushi-shi/homm3-decomp/pull/209) | 8 → 8 | 32 → 32 | 2 → 2 | 1 / 0 | Hold: edited update 35.7731958763 → 35.7216494845%; seven other scores unchanged. |
 | [#210](https://github.com/sushi-shi/homm3-decomp/pull/210) | 67 → 67 | 115 → 115 | 13 → 13 | 0 / 0 | Available siblings preserved; reset/initializeZones/placeZoneTreasures unavailable. |
@@ -68,7 +68,7 @@ Reviewed heads: #196 `626f09a97e2b8701a02de09df11e41b38cdc9e31`; #201 `fc20da881
 
 #196's `waitEndSampleThread` (`0x0059a6b0`) has no Mac claim and is absent from the report; its three available soundmgr siblings are preserved. #201's two-argument `army::do_attack` (`0x00441610`) remains unavailable because anonymous TOC literal `@2861` lacks a reviewed payload match.
 
-#207's three Windows-exact targets remain unavailable: `finish` (`0x005795a0`, unreviewed `g_singleSelectionWindow`), `getHeaders` (`0x00582b40`, unresolved `g_fileSpec` payload), and `setNewPlayerSlot` (`0x0058e700`, unresolved `g_gameContextFeatures` payload). The collateral Windows gain in `onMapFileNameMsg` (`0x00589710`) also lacks a Mac comparison due an unresolved setup-options assignment relocation. Its Mac-only `getHeaderDirectory` helper is not a scored row. The same comment-only patch-context adaptation used in the Windows run retained all original code hunks.
+#207's three Windows-exact targets remain unavailable: `finish` (`0x005795a0`, unreviewed `g_singleSelectionWindow`), `GetHeaders` (`0x00582b40`, unresolved `g_fileSpec` payload), and `SetNewPlayerSlot` (`0x0058e700`, unresolved `g_gameContextFeatures` payload). The collateral Windows gain in `OnMapFileNameMsg` (`0x00589710`) also lacks a Mac comparison due an unresolved setup-options assignment relocation. Its Mac-only `getHeaderDirectory` helper is not a scored row. The same comment-only patch-context adaptation used in the Windows run retained all original code hunks.
 
 Likewise #205's Mac-only `normalizeAlignment` helper is not a scored row. Its prior native body evidence remains useful but is not an independently measured helper preservation result. The full #205 candidate, rather than a split hunk, produced the reported regression; its cause has not been isolated here.
 

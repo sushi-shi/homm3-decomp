@@ -677,9 +677,9 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             if (gpGame->sSetup.alignment[playerPosition] != TOWN_CONFLUX)
                 frame = gpGame->sSetup.alignment[playerPosition];
             title = g_generalText->GetText(GENERAL_TEXT_RESOURCE_BONUS);
-            botTitle = getResourceBonusCaption(
+            botTitle = GetResourceBonusCaption(
                 gpGame->sSetup.alignment[playerPosition]);
-            description = getResourceBonusDescription(
+            description = GetResourceBonusDescription(
                 gpGame->sSetup.alignment[playerPosition]);
             break;
         case NEW_MAP_BONUS_RANDOM:

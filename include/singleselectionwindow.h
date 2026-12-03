@@ -13,8 +13,8 @@
 #include "rmg_request.h"
 #include "town.h"
 
-const char* getResourceBonusCaption(int townType);
-const char* getResourceBonusDescription(int townType);
+const char* GetResourceBonusCaption(int townType);
+const char* GetResourceBonusDescription(int townType);
 
 // The sort columns SortMaps' jump table dispatches (`how`), in the file
 // list's column order. Retail table 0x5852e0 routes 1 to Size and 3 to
@@ -299,7 +299,7 @@ public:
     // E:\gamedcs\SingleSelectionWindow.h:122
     DC_ADDRESS(0x1475dc, 0x12)
     // Native IsHuman public: QAA_NXZ (DC file 0x5fdce3).
-    bool isHuman()
+    bool IsHuman()
     {
         if (dpid)
             return true;
@@ -308,7 +308,7 @@ public:
 
     // E:\gamedcs\SingleSelectionWindow.h:130
     DC_ADDRESS(0x1475f0, 0x20)
-    void clear()
+    void Clear()
     {
         dpid = 0;
         m_playerPos = -1;
@@ -320,7 +320,7 @@ public:
     // SetupAdvancedOptions. Complete changes the three independent stores
     // from DC's hero/player/town order to town/player/hero.
     DC_ADDRESS(0x147610, 0x1a)
-    void resetAdvancedOptions()
+    void ResetAdvancedOptions()
     {
         m_townIndex = -1;
         m_playerPos = -1;
@@ -344,20 +344,20 @@ public:
     // Dreamcast singleselectionwindow.cpp:1005 (dc 0x1303fc); retail
     // expands it into the window constructor's member initialisation.
     CNetPlayerHandler();
-    int getNetPos(unsigned long dpid);
-    int getGamePos(unsigned long dpid);
-    bool deletePlayer(unsigned long dpid);
-    CNetPlayerHandlerPlayer* getPlayerInPos(int pos);
-    CNetPlayerHandlerPlayer* getCompPlayerInPos(int pos);
-    CNetPlayerHandlerPlayer* getPlayer(unsigned long dpid);
+    int GetNetPos(unsigned long dpid);
+    int GetGamePos(unsigned long dpid);
+    bool DeletePlayer(unsigned long dpid);
+    CNetPlayerHandlerPlayer* GetPlayerInPos(int pos);
+    CNetPlayerHandlerPlayer* GetCompPlayerInPos(int pos);
+    CNetPlayerHandlerPlayer* GetPlayer(unsigned long dpid);
     // Original native publics prove _N returns for these five predicates.
-    bool isFaceTaken(int face, int exclude);
-    bool addNewPlayer(CNetPlayerInfo* pNetPlayer);
-    bool playerExists(unsigned long dpid);
-    bool setNextPlayer(int pos);
-    bool setComputer(int pos);
-    int getUnassignedPlayerPos();
-    int getPlayerCount(bool assignedOnly);
+    bool IsFaceTaken(int face, int exclude);
+    bool AddNewPlayer(CNetPlayerInfo* pNetPlayer);
+    bool PlayerExists(unsigned long dpid);
+    bool SetNextPlayer(int pos);
+    bool SetComputer(int pos);
+    int GetUnassignedPlayerPos();
+    int GetPlayerCount(bool assignedOnly);
 };
 SIZE(CNetPlayerHandler, 0x7d0);
 
@@ -495,7 +495,7 @@ public:
     // 0x37f: a setup byte the duration slider snapshots into
     // CNewSetupInfoMsg and OnNewSetupInfoMsg writes back.
     // Role-derived: entering random-map options sets this flag;
-    // updateGameVars uses the synthesized localHeader when it is set.
+    // UpdateGameVars uses the synthesized localHeader when it is set.
     unsigned char m_randomMapSelected;
     textEntryWidget* saveGameEdit;  // 0x380
     // Dreamcast mode is a byte at +0x374 between saveGameEdit (+0x370)
@@ -653,7 +653,7 @@ public:
     // when chat is OFF and hides when it is ON, always addressed
     // directly, never through GetWidget.
     // Role-derived: construction creates a CScrollTextWidget here;
-    // updateGameVars (0x583580) fills it from the selected map description.
+    // UpdateGameVars (0x583580) fills it from the selected map description.
     // Retain the concrete type: ctor retail +0xb3c/+0xb3f binds the widget
     // vector insert to a converted pointer temporary at EBP+8, not this
     // member's address. All text accesses use this same scroller class.
@@ -663,30 +663,30 @@ public:
     TSingleSelectionWindow(int gameMode);
     virtual ~TSingleSelectionWindow();
     virtual void doModal(bool fade);
-    void updatePlayerPositions(bool updateCurPlayer);
+    void UpdatePlayerPositions(bool updateCurPlayer);
     virtual int windowHandler(message& msg);  // slot 9
-    void onNameSlider(int newIndex);
-    void onChatWindowSlider(int newIndex);
-    void onDurationSlider(int newIndex);
-    void onFileMenuSlider(int newIndex);
+    void OnNameSlider(int newIndex);
+    void OnChatWindowSlider(int newIndex);
+    void OnDurationSlider(int newIndex);
+    void OnFileMenuSlider(int newIndex);
     // DC publics retain native bool (_N), although lowered CV says UCHAR.
-    void updateAllyEnemyFlags(bool update);
+    void UpdateAllyEnemyFlags(bool update);
 
 private:
     virtual unsigned char processRightSelect(int id);  // slot 11
 
 public:
     virtual int exitDialog(message& msg);   // slot 14
-    int update();
-    const char* getMapName(int which);
-    const char* getFileName(int which);
-    void drawBasicMapInfo();
+    int Update();
+    const char* GetMapName(int which);
+    const char* GetFileName(int which);
+    void DrawBasicMapInfo();
     // Native DC public names prove _N returns for this network callback
     // family: OnGameTransmitInitMsg, OnNewSetupInfoMsg, OnNewPlayerMsg,
     // OnGameHeaderInfoInitMsg, OnGameHeaderInfoMsg, OnSetAsHostMsg,
     // OnBadVersionMsg, OnMapFileNameMsg and CheckMissingHeaders. Their
     // primitive 0x20 formal records are lowered bool storage.
-    bool onGameTransmitInitMsg(CNetMsg* pNetMsg);
+    bool OnGameTransmitInitMsg(CNetMsg* pNetMsg);
     void updateRandomMapOptionWidgets();
     void refreshRandomMapOptionWidgets();
     void toggleGeneratedMapList();
@@ -694,114 +694,114 @@ public:
     // re-seat OnNewPlayerMsg's non-advanced arm runs. Ordinal name.
     // DC SetHumanSlot (dc 0x13b22c, 0.84x): re-seat the human players
     // against the refreshed slot attributes.
-    void setHumanSlot();
-    bool handleNetMsg(CNetMsg* pNetMsg, bool& cancel);
-    void onSortMaps(int how);
-    bool onBeginGame();
-    void onPlayerPosClick(int pos);
-    int getThisPlayerGamePos();
-    void setDifficultyHiLite();
-    int onWidgetDeselect(message* msg, unsigned char* exitFlag,
+    void SetHumanSlot();
+    bool HandleNetMsg(CNetMsg* pNetMsg, bool& cancel);
+    void OnSortMaps(int how);
+    bool OnBeginGame();
+    void OnPlayerPosClick(int pos);
+    int GetThisPlayerGamePos();
+    void SetDifficultyHiLite();
+    int OnWidgetDeselect(message* msg, unsigned char* exitFlag,
                          unsigned char remoteClick);
-    bool canChooseTown(int gamePos);
-    bool canChooseHero(int gamePos);
-    bool hasMultipleTowns(int gamePos);
-    int getDisplayFace(int gamePos);
-    int getHeroInPos(int gamePos);
+    bool CanChooseTown(int gamePos);
+    bool CanChooseHero(int gamePos);
+    bool HasMultipleTowns(int gamePos);
+    int GetDisplayFace(int gamePos);
+    int GetHeroInPos(int gamePos);
     // Dreamcast names the enum return, and Complete's inlined nine-town
     // callers retain that enum-typed local and mask lowering.
-    TTownType getDisplayTown(int gamePos);
-    const char* getHeroName(int gamePos);
-    void onNameChange(int gamePos, const char* newName);
-    void updateNames();
-    bool highlightFile(char* filename);
-    void onNameClick(int pos);
+    TTownType GetDisplayTown(int gamePos);
+    const char* GetHeroName(int gamePos);
+    void OnNameChange(int gamePos, const char* newName);
+    void UpdateNames();
+    bool HighlightFile(char* filename);
+    void OnNameClick(int pos);
     // Native ?IsVersionCompatible@TSingleSelectionWindow@@QAA_NPBD@Z.
-    bool isVersionCompatible(const char* otherVersion);
+    bool IsVersionCompatible(const char* otherVersion);
     // Complete-only random-map helpers at 0x5879a0 and 0x5860e0. Their
     // provisional role names describe the byte-decoded caller contract.
     unsigned char generateRandomMap(const char* name);
-    void setCurrentMap(int map, bool bUpdate);
-    void drawHeroAdvancedOption(int playerPos, unsigned char update,
+    void SetCurrentMap(int map, bool bUpdate);
+    void DrawHeroAdvancedOption(int playerPos, unsigned char update,
                                 int position);
-    void onDeleteFile();
-    bool onNewSetupInfoMsg(CNetMsg* pNetMsg);
+    void OnDeleteFile();
+    bool OnNewSetupInfoMsg(CNetMsg* pNetMsg);
     bool assignPlayerToOpenHumanSlot(unsigned long dpid);
-    bool onNewPlayerMsg(CNetMsg* pNetMsg);
+    bool OnNewPlayerMsg(CNetMsg* pNetMsg);
     // DC ordinary OnPlayerDroppedMsg, line 6937; QAA_N return.
-    bool onPlayerDroppedMsg(CNetMsg* pNetMsg);
+    bool OnPlayerDroppedMsg(CNetMsg* pNetMsg);
     // DC ordinary OnNewMapHeaderInfo, source line 6968; QAA_N return.
-    bool onNewMapHeaderInfo(CNetMsg* pNetMsg);
-    bool onGameHeaderInfoInitMsg(CNetMsg* pNetMsg);
+    bool OnNewMapHeaderInfo(CNetMsg* pNetMsg);
+    bool OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg);
     void onGameHeaderInfoInitMsgEx(CNetMsg* netMsg);
-    void makeHeroFilter();
-    void sortMaps(int how, bool sendSortMsg, bool bUpdate);
-    bool onSetAsHostMsg(CNetMsg* pNetMsg);
-    bool onGameHeaderInfoMsg(CNetMsg* pNetMsg);
-    bool onGameHeaderInfoEndMsg(CNetMsg* pNetMsg);
-    bool onScrollMsg(CNetMsg* pNetMsg);
-    bool onBadVersionMsg(CNetMsg* pNetMsg);
-    void setFilter(int size);
-    void sendChat(unsigned long dpid, const char* cChat);
-    void receiveChat(unsigned long dpid, char* cChat,
+    void MakeHeroFilter();
+    void SortMaps(int how, bool sendSortMsg, bool bUpdate);
+    bool OnSetAsHostMsg(CNetMsg* pNetMsg);
+    bool OnGameHeaderInfoMsg(CNetMsg* pNetMsg);
+    bool OnGameHeaderInfoEndMsg(CNetMsg* pNetMsg);
+    bool OnScrollMsg(CNetMsg* pNetMsg);
+    bool OnBadVersionMsg(CNetMsg* pNetMsg);
+    void SetFilter(int size);
+    void SendChat(unsigned long dpid, const char* cChat);
+    void ReceiveChat(unsigned long dpid, char* cChat,
                      bool inPopup);
-    void displayChat();
-    void onRequestHeroFaceMsg(CNetMsg* pNetMsg,
+    void DisplayChat();
+    void OnRequestHeroFaceMsg(CNetMsg* pNetMsg,
                               bool inPopup);
-    void onRequestHeroFaceReplyMsg(CNetMsg* pNetMsg,
+    void OnRequestHeroFaceReplyMsg(CNetMsg* pNetMsg,
                                    bool inPopup);
-    void onPingMsg(CNetMsg* pNetMsg);
+    void OnPingMsg(CNetMsg* pNetMsg);
     // Native ?OnPingResponseMsg@TSingleSelectionWindow@@QAAXPAVCNetMsg@@_N@Z.
-    void onPingResponseMsg(CNetMsg* pNetMsg, bool inPopup);
-    void getHeroFace(int which, CNetPlayerHandlerPlayer* pPlayer);
-    void onSetAGRMsg(CNetMsg* pNetMsg, bool inPopup);
-    void onNewHostMsg(CNetMsg* pNetMsg);
-    void onUpdatePlayerPosMsg(CNetMsg* pNetMsg);
-    void checkFaces();
+    void OnPingResponseMsg(CNetMsg* pNetMsg, bool inPopup);
+    void GetHeroFace(int which, CNetPlayerHandlerPlayer* pPlayer);
+    void OnSetAGRMsg(CNetMsg* pNetMsg, bool inPopup);
+    void OnNewHostMsg(CNetMsg* pNetMsg);
+    void OnUpdatePlayerPosMsg(CNetMsg* pNetMsg);
+    void CheckFaces();
     // Always returns 1 (retail sets al on every exit); DC agrees.
-    bool onMapFileNameMsg(CNetMsg* pNetMsg);
-    bool onHeaderConfirmMsg(CNetMsg* pNetMsg);
-    bool onReqHeaderConfirmMsg(CNetMsg* pNetMsg);
-    bool onMapHeaderRequestMsg(CNetMsg* pNetMsg);
-    bool checkMissingHeaders(unsigned long dpidHost);
-    void turnOffScenarioOptions();
-    void turnOffAdvancedOptions();
-    bool onClickMsg(CNetMsg* pNetMsg);
-    void turnChatOn(bool update);
-    void turnChatOff(unsigned char update);
-    void onTownUpdateMsg(CNetMsg* pNetMsg, bool inPopup);
-    void updateNameLists();
-    void updateTown(int pos, TTownType town, unsigned char inPopup);
-    void setNewPlayerSlot(CNetPlayerInfo* playerInfo);
+    bool OnMapFileNameMsg(CNetMsg* pNetMsg);
+    bool OnHeaderConfirmMsg(CNetMsg* pNetMsg);
+    bool OnReqHeaderConfirmMsg(CNetMsg* pNetMsg);
+    bool OnMapHeaderRequestMsg(CNetMsg* pNetMsg);
+    bool CheckMissingHeaders(unsigned long dpidHost);
+    void TurnOffScenarioOptions();
+    void TurnOffAdvancedOptions();
+    bool OnClickMsg(CNetMsg* pNetMsg);
+    void TurnChatOn(bool update);
+    void TurnChatOff(unsigned char update);
+    void OnTownUpdateMsg(CNetMsg* pNetMsg, bool inPopup);
+    void UpdateNameLists();
+    void UpdateTown(int pos, TTownType town, unsigned char inPopup);
+    void SetNewPlayerSlot(CNetPlayerInfo* playerInfo);
     void removePlayer(unsigned long dpid);
-    void setupLoadGameMode();
-    void setupNewGameMode();
+    void SetupLoadGameMode();
+    void SetupNewGameMode();
     int getCommonGameVersion();
     // Retail 0x583580: copies the selected header's planes into
     // gpGame (+0x1f6a0 header band, +0x4df18 setup band) - the DC
     // UpdateGameVars role (dc 0x139090, void()). Called after the
     // header transfer completes.
-    void updateGameVars();
+    void UpdateGameVars();
     void applyHeaderToGame(GameSelectionHeadersStruct* header);
-    bool beginSavedGame();
-    bool beginNewGame();
-    void updateMainWindow();
+    bool BeginSavedGame();
+    bool BeginNewGame();
+    void UpdateMainWindow();
     // The disk header reader family around it, visible only to the
     // owning TU (the vectors gate): GetHeaders scans the picked
     // directory ("random_maps"/"games"/"maps" by mode) into the lists;
     // GetHeader fills one row's header temp from (dir, filename) -
     // retail widened DC's (cFilename, pHeader) with the dir argument
     // its chdir dance needs.
-    int getFileSpecNbr();
+    int GetFileSpecNbr();
     char* getHeaderDirectory();
     std::vector<GameSelectionHeadersStruct>* getSourceHeaders();
-    void getHeaders(std::vector<GameSelectionHeadersStruct>* headers);
+    void GetHeaders(std::vector<GameSelectionHeadersStruct>* headers);
     void setMapHeaders(
         std::vector<GameSelectionHeadersStruct>* list);
-    int getHeader(char* dir, char* filename,
+    int GetHeader(char* dir, char* filename,
                   GameSelectionHeadersStruct* header);
-    void setupScenarioOptions(unsigned char randomMaps);
-    void setupAdvancedOptions();
+    void SetupScenarioOptions(unsigned char randomMaps);
+    void SetupAdvancedOptions();
     void toggleRandomMapOptions();
     void createRandomMapOptionWidgets();
     // Complete-only member at 0x580430. Its body rebuilds the map header and
@@ -809,17 +809,17 @@ public:
     // resulting setup. The role name is provisional.
     void rebuildRandomMapPlayerSetup();
     // Native ?SendPlayerPositions@TSingleSelectionWindow@@QAA_NK@Z.
-    bool sendPlayerPositions(unsigned long dpidTo);
-    bool sendSetupInfo(unsigned long dpid);
-    bool isHost();
-    void sendPlayerFaces();
-    bool isMultiPlayer();
-    void showWidget(int id);
+    bool SendPlayerPositions(unsigned long dpidTo);
+    bool SendSetupInfo(unsigned long dpid);
+    bool IsHost();
+    void SendPlayerFaces();
+    bool IsMultiPlayer();
+    void ShowWidget(int id);
     void hideRandomMapOptions();
-    int calcPosition(int playerPos);
+    int CalcPosition(int playerPos);
 
 private:
-    CNetPlayerHandlerPlayer* getThisPlayer();
+    CNetPlayerHandlerPlayer* GetThisPlayer();
 };
 SIZE(TSingleSelectionWindow, 0x1970);
 

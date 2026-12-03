@@ -198,7 +198,7 @@ Important baseline exceptions and interactions:
   and bitset-reference bodies respectively. Caller score alone is misleading.
 - `singleselectionwindow.cpp:271`: removing auto-inline suppression improves
   `generateRandomMap` from 92.6386% to 97.9759%, but lowers
-  `setupScenarioOptions` from 100% to about 90.15%.
+  `SetupScenarioOptions` from 100% to about 90.15%.
 - `philai.cpp:817`: `value_of_bank` reaches 100%, but `AI_value_of_event` falls from
   about 98.03% to 97.46%.
 - `remote.cpp:1842`: a destructor reaches 100%, but an exact copy body
@@ -379,9 +379,9 @@ demonstrate why a pragma-deletion-only census cannot establish necessity.
 At that checkpoint the seven remaining auto-inline regions had bounded next actions:
 `ConvertVolume`, `CheckDimNextHeroBut`, and `~CAnimatedDlg` have no leading
 DC gap supporting an assertion; the destructor's sprite is explicitly
-optional. `AppCommand` is a four-byte DC platform stub and `stopMouseThread`
+optional. `AppCommand` is a four-byte DC platform stub and `StopMouseThread`
 is mostly PC-only teardown, so missing PC statements are not assertion proof.
-`CNewPlayerUpdateMan::headerRequested` now has its source-proven concrete-proc
+`CNewPlayerUpdateMan::HeaderRequested` now has its source-proven concrete-proc
 call and Complete's changed queue payload; its remaining caller dependency
 is measured below.
 The empty `CNewPlayerUpdateTask` destructor has the previously measured
@@ -396,12 +396,12 @@ five auto-inline regions.
 This stage removes five more depth overrides and four union definitions.
 Seven auto-inline-off regions remain; none is newly certified necessary.
 
-`CNewPlayerUpdateMan::headerRequested` at 0x5892b0 now calls the ordinary
+`CNewPlayerUpdateMan::HeaderRequested` at 0x5892b0 now calls the ordinary
 `CNewPlayerUpdateProc::headerRequested` defined in the original TU. DC line
 1496 names the call, and the earlier helper at 0x148348 owns queue insertion.
 Complete's retail expansion queues an eight-byte flag/number value instead
-of the older allocated integer. The adjacent `headerConfirmed` call and
-out-of-class ordinary `getProc` definition are restored from their DC
+of the older allocated integer. The adjacent `HeaderConfirmed` call and
+out-of-class ordinary `GetProc` definition are restored from their DC
 boundaries too. The 16-state family raises the manager from 88.6223% to
 100%, preserving every other tracked score in its TU. Deleting the manager's
 auto-inline override still expands it into `handleNetMsg`, lowering that
@@ -1177,8 +1177,8 @@ the override and union counts remain 213 and 63.
 
 ### Lobby map-header receive ownership
 
-`TSingleSelectionWindow::handleNetMsg` now calls the ordinary
-`onNewMapHeaderInfo` helper attested at DC line 6529 / definition line 6968.
+`TSingleSelectionWindow::HandleNetMsg` now calls the ordinary
+`OnNewMapHeaderInfo` helper attested at DC line 6529 / definition line 6968.
 Complete's later serialized receiver uses the already modeled
 `CNewMapHeaderInfoMsg`: construct, receive, call `setupOrigData`, and clean up.
 The former flattened arm omitted the receive entirely and pinned only a bare
@@ -1209,8 +1209,8 @@ directives, and **63 unions**. Relative to the user's 253/72 checkpoint,
 
 ### Lobby player helpers and dispatcher wall
 
-DC line 6488 proves two short-circuited ordinary `getThisPlayer` calls;
-line 6511 calls ordinary `onPlayerDroppedMsg`, whose definition at line 6937
+DC line 6488 proves two short-circuited ordinary `GetThisPlayer` calls;
+line 6511 calls ordinary `OnPlayerDroppedMsg`, whose definition at line 6937
 owns a `CNetPlayerInfo*` local and returns bool. Restoring those boundaries
 removes the two transfer-query pins and the drop arm's four-call pin. Complete
 adds the common-version recomputation after deletion and uses no-argument

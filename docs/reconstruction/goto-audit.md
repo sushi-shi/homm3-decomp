@@ -407,10 +407,10 @@ retail targets or an accepted loss of the canonical helper:
   Restoring both calls raises `update` from the collateral 94.1574% to 99.9898%.
 - Initializing `do_attack`'s secondary target before the reset call, as retail
   does, and retaining an explicit final `else` raises 98.8868% to 99.9424%.
-- Name-entry's DC line 1824 calls ordinary `onNameChange`. That missing member
+- Name-entry's DC line 1824 calls ordinary `OnNameChange`. That missing member
   owns the player lookup, focus reset, preference stores and widget refresh.
   Capturing the text before loading the window receiver restores `onKeyPress`
-  to 100% while retaining `hide`, `getText` and `onNameChange`. Passing the
+  to 100% while retaining `hide`, `getText` and `OnNameChange`. Passing the
   accessor directly remains at 99.8868%; all four header consumers were scored.
 
 Linked exact functions increase from **4,059 to 4,064**. Linked fuzzy match
@@ -455,7 +455,7 @@ The earlier isolated percentages describe their own compiler context.
 One integration-specific loss was recovered: `CEnterNameEdit::onKeyPress`
 initially scored 99.8868%. A new 12-state family (six distinct objects)
 reproduces 100% with the canonical `GetText()` call passed directly to
-`onNameChange`. The separate text local that was exact in the isolated tree
+`OnNameChange`. The separate text local that was exact in the isolated tree
 now changes two stack-slot operands. Every sibling keeps its score; retail
 CFG, instructions and the eight named calls agree in the adopted result.
 

@@ -326,7 +326,7 @@ image; none of these files or headers reaches the editor images.
 | `tradpost.h` | `MARKET_LEFT_PANEL_ID` (5), `MARKET_RIGHT_PANEL_ID` (7), `MARKET_LEFT_COUNT/LEFT_LABEL/RIGHT_LABEL/BUY_RIGHT_LABEL/TITLE_ID` (16..20) | `MARKET_DEAL_ID`, `MARKET_MAX_ID`, `MARKET_TAB_TRADE/GIVE/BUY_ARTIFACT/SELL_ARTIFACT/SELL_CREATURE_ID` | constructors (TPMrkB/TPMrkBu6/TPMrkBu1..5); handlers return id - 16 as the EMarketWindow |
 | `tradpost.h` | `EMarketWidgetCommand` 12/13/14 (13 called "activate") | removed; `widget::WIDGET_SELECT/DESELECT/RIGHT_SELECT` | duplicate domain of widget.h |
 | `singleselectionwindow.h` | `SSW_FILTER_PLAYERS/HUMANS/TEAMS/VERSION/CATEGORY/DURATION_*`, `SSW_FILTER_MAP_*`, `SSW_FILTER_OPTIONS`, `SSW_RANDOM_MAPS` | `SSW_RANDOM_MAP_HUMANS/HUMAN_TEAMS/COMPUTERS/COMPUTER_TEAMS/WATER/MONSTERS_*`, `SSW_RANDOM_MAP_SIZE_*`, `SSW_RANDOM_MAP_UNDERGROUND`, `SSW_RANDOM_MAP_OPTIONS`, `SSW_SHOW_RANDOM_MAPS` | the m_randomMapOptions field each arm writes; createRandomMapOptionWidgets |
-| `singleselectionwindow.cpp` | setupAdvancedOptions' thirteen widget pointers (playerName, townButton, heroIcon, ...) | the roles of their ids (typeText, flagButton, bonusPrev, ...) | constructor; DC records only i, nextColor, strNbr |
+| `singleselectionwindow.cpp` | SetupAdvancedOptions' thirteen widget pointers (playerName, townButton, heroIcon, ...) | the roles of their ids (typeText, flagButton, bonusPrev, ...) | constructor; DC records only i, nextColor, strNbr |
 
 `TTradeResourceWindow::Update` (non-exact, CUR = MAX 99.7801) changed only
 by the renamed enumerators; its CUR held.
@@ -335,14 +335,14 @@ by the renamed enumerators; its CUR held.
 
 - Widget commands, status masks and id bases by name across the six files
   (exact functions only); a second `WIDGET_CLEAR_STATUS`-as-status-mask case
-  (singleselectionwindow `updateAllyEnemyFlags`) spelled
+  (singleselectionwindow `UpdateAllyEnemyFlags`) spelled
   `WIDGET_ACTIVE | WIDGET_DRAWN`.
 - DirectPlay SDK names (dplay.h) for session flags, enumeration masks and
   the two HRESULTs in multiplayerwindow and singleselectionwindow.
 - singleselectionwindow: nine TU-local redeclarations whose owner headers
   are included were removed (random/SRand twice, ShowProgressBar,
   UnloadProgressBar, WritePrefs, ShutDown, PollSound, RemoteCleanup,
-  saveValid); this also returned `CEnterNameEdit::onKillFocus` to CUR 100
+  SaveValid); this also returned `CEnterNameEdit::onKillFocus` to CUR 100
   (MAX was already 100). town: the file-local `extended_dialog` prototype.
 - Comments: orphaned declaration notes, stale "@stub"/"carcass" and
   field_NN references, truncated sentences, and the selection-window
@@ -366,8 +366,8 @@ by the renamed enumerators; its CUR held.
 | `tradpost` give/sell-creature `update` | one `int widgetOff = 6` serves as the WIDGET_CLEAR_STATUS command and as the ACTIVE\|DRAWN mask | a single local in exact code; renaming or splitting is codegen-relevant |
 | `tradpost` `TSellCreatureWindow::Update` | the `resource` loop indexes army slots on its first side | retail (NUM_RESOURCES == ARMY_GROUP_SLOT_COUNT) |
 | `singleselectionwindow` | `GENERAL_TEXT_RANDOM_HERO` (523) also captions random towns and bonuses: the row is likely plain "Random" | textresource.h rename reaches every image; not measured |
-| `singleselectionwindow` | `getDisplayFace` reads the custom portrait it has just found to be -1 (getHeroInPos reads the hero id); random-town draw uses the random-hero bitmap's size; `beginSavedGame` repeats a two-line block; `onNameClick` null-tests then dereferences; `onBadVersionMsg` passes 20000 as the dialog x | retail; noted at the first site only |
-| `singleselectionwindow` `setNewPlayerSlot`, `getCommonGameVersion` | bare `{ for ... }` blocks | lever-like; untouched |
+| `singleselectionwindow` | `GetDisplayFace` reads the custom portrait it has just found to be -1 (GetHeroInPos reads the hero id); random-town draw uses the random-hero bitmap's size; `BeginSavedGame` repeats a two-line block; `OnNameClick` null-tests then dereferences; `OnBadVersionMsg` passes 20000 as the dialog x | retail; noted at the first site only |
+| `singleselectionwindow` `SetNewPlayerSlot`, `getCommonGameVersion` | bare `{ for ... }` blocks | lever-like; untouched |
 | `town` | hero `m_flags & 2` (stables visit); cell flags 0x100/0x1000; the 9/14 cost-table extents | EHeroFlags header batch; no names |
 
 ### Coverage after batch 4

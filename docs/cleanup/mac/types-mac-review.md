@@ -85,10 +85,10 @@ exact targets remain unavailable:
 | Target | Windows VA | Baseline coverage limitation |
 | --- | --- | --- |
 | `CNewPlayerUpdateProc::finish` | `0x005795a0` | unreviewed UDATA symbol `g_singleSelectionWindow` |
-| `TSingleSelectionWindow::getHeaders` | `0x00582b40` | TOC symbol `g_fileSpec` needs one nonrelocatable emitted data payload |
-| `TSingleSelectionWindow::setNewPlayerSlot` | `0x0058e700` | TOC symbol `g_gameContextFeatures` needs one nonrelocatable emitted data payload |
+| `TSingleSelectionWindow::GetHeaders` | `0x00582b40` | TOC symbol `g_fileSpec` needs one nonrelocatable emitted data payload |
+| `TSingleSelectionWindow::SetNewPlayerSlot` | `0x0058e700` | TOC symbol `g_gameContextFeatures` needs one nonrelocatable emitted data payload |
 
-The additionally improved Windows `onMapFileNameMsg` (`0x00589710`) also
+The additionally improved Windows `OnMapFileNameMsg` (`0x00589710`) also
 remains unavailable, with an unresolved `SGameSetupOptions::operator=`
 relocation. The Mac-only `getHeaderDirectory` helper is not a scored row in
 this report. Native disassembly previously supported its guarded-return

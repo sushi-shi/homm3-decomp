@@ -754,8 +754,8 @@ DATA(0x0068a9bc) short g_townObjectPositions[kNumTownTypes][MAX_BUILDING_TYPE][3
 DATA(0x006aa9d8) int castleOpen;
 DATA(0x006aaa5c) unsigned char g_buildAllBuildings;
 
-void startMouseThread();
-void stopMouseThread();
+void StartMouseThread();
+void StopMouseThread();
 // ai_combat.h owns this pair; this compiland needs nothing else out of it.
 // SetupThievesGuild and GetCategoryStats rank heroes with it.
 long AI_approximate_strength(const hero* current_hero);
@@ -1616,7 +1616,7 @@ int townManager::open(int newPriority)
 {
     gpInputManager->Flush();
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:2733
-    startMouseThread();
+    StartMouseThread();
     gpGame->checkHeroConsistency();
     PollSound();
 
@@ -1660,7 +1660,7 @@ int townManager::open(int newPriority)
 
     townBank = new TResourceDisplay(townWindow, false);
     SetupTown(true);
-    stopMouseThread();
+    StopMouseThread();
 
     status = STATUS_ACTIVE;
     id = 0x800;
@@ -1801,14 +1801,14 @@ MAC_ADDRESS(0x1be520, 0xac)
 void townManager::ChangeTown(bool fade)
 {
     ResourceManager::del_Spr_from_Cache();
-    startMouseThread();
+    StartMouseThread();
     SetupExtraStuff();
     SetupTown(fade);
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeY = -1;
     SetCommandAndText(msg);
-    stopMouseThread();
+    StopMouseThread();
 }
 
 // Putting a town on the screen. The page's five text/icon widgets are

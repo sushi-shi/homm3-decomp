@@ -292,7 +292,7 @@ that scores higher than the current one:
 | `AI_enter_town` | 99.96 | 100 | phase 0 | no arrangement gives 0 (see below) |
 | `transmitSaveGame` | 97.40 | 97.43 (= MAX) | offset 5, 8, 9.. | lead only |
 | `AICheckRetreat`, `purchase_building`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `SetupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
-| `TSingleSelectionWindow` ctor, `getHeaders` | 96.41, 94.69 | 96.90, 95.79 | callee prefix | reachability unconfirmed |
+| `TSingleSelectionWindow` ctor, `GetHeaders` | 96.41, 94.69 | 96.90, 95.79 | callee prefix | reachability unconfirmed |
 | `AI_AttemptMove`, `giveArtifact`, `type_quest::loadFromMap`, `type_skill_quest::doProgressDialog` | | +0.02..+1.03 | callee prefix with template members | reachability unconfirmed |
 
 **Phase 0 mid-TU.** Seven functions are closer to retail with phase 0, and
@@ -303,7 +303,7 @@ need 1, so loops do not explain it. This is open for the phase-flag
 mechanism.
 
 **The callee-prefix axis over-generates.** A captured site dump in
-singleselectionwindow shows bit `0x800` still clear at `getHeaders` for
+singleselectionwindow shows bit `0x800` still clear at `GetHeaders` for
 implicit members that the object compiles earlier: `~NewSMapHeader`,
 `??0GameSelectionHeadersStruct`, `~SavedGameHeader`. Meanwhile template
 members such as `~basic_string` do carry it in mapcell. "Compiled earlier"
@@ -346,10 +346,10 @@ only moves CUR between MAX and lower classes (`AI_enter_town`, `do_attack`,
   keeps a known-outcome compare from an inlined helper with constant
   arguments; read it as a source lead (that compare is not constant in the
   original at that point; §7a of [phase-flag.md](phase-flag.md)).
-* **Callee prefix only:** `addObject` (67.86 -> 75.52), `getHeaders`,
+* **Callee prefix only:** `addObject` (67.86 -> 75.52), `GetHeaders`,
   `loadFromMap`, `placeSeerHutForArtifact`, `AI_AttemptMove`,
   `doProgressDialog`, `TSingleSelectionWindow` ctor, `createRiverToOutlet`,
-  `carveBranchingPaths`, `loadTemplates`, `onMapFileNameMsg`, `loadMap`.
+  `carveBranchingPaths`, `loadTemplates`, `OnMapFileNameMsg`, `loadMap`.
   The axis over-generates (above), so each needs a real edit to show it.
 
 The extended `state-sweep` (header trials at both placements, 30 each, ten

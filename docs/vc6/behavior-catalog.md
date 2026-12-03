@@ -123,7 +123,7 @@ expands a large body is the retail evidence for `static` or `inline`.
 - evidence: ten Dreamcast-global helpers that carried `static` for this
   reason (`set_town_help`, `set_hero_help`, `set_pyramid_help`, `add_item`,
   `ExitNormalDialog`, `SetDefaultSystemOptions`, `ShowStatus`,
-  `SiegeMonsterToSiegeArtifact`, `IsValidHuman`, `updateTurnDuration`):
+  `SiegeMonsterToSiegeArtifact`, `IsValidHuman`, `UpdateTurnDuration`):
   external again, all eight units keep every function's bytes, and the only
   relocation to each emitted body is its own `.debug$F` record
 - status: explained

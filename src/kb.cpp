@@ -435,9 +435,9 @@ bool InitializeHeroClassTraitsTable();
 unsigned char initializeBallisticsTable();
 bool InitializeSSkillTraitsTable();
 bool InitializeArtifactTraitsTable();
-bool initializeVCDescriptions();
-bool initializeLCDescriptions();
-bool initializeTurnDurationText();
+bool InitializeVCDescriptions();
+bool InitializeLCDescriptions();
+bool InitializeTurnDurationText();
 unsigned char InitializeCreatureAnimationTraitsTable();
 bool InitializeArtifactEventText();
 bool InitializeRandomSignText();
@@ -3392,11 +3392,11 @@ static unsigned char LoadGameData()
         return 0;
     if (!town::InitializeBuildingCostsTables())
         return 0;
-    if (!initializeVCDescriptions())
+    if (!InitializeVCDescriptions())
         return 0;
-    if (!initializeLCDescriptions())
+    if (!InitializeLCDescriptions())
         return 0;
-    if (!initializeTurnDurationText())
+    if (!InitializeTurnDurationText())
         return 0;
     if (!InitializeExtraInfoText())
         return 0;

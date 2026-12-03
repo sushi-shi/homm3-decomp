@@ -19,8 +19,8 @@ TTownType pick_alignment(int legalAlignments,
 
 // Complete keeps these ordinary definitions in singleselectionwindow.cpp,
 // where the advanced-options handler expands the nine-town loops.
-TTownType pickPrevAlignment(int legalAlignments, TTownType type);
+TTownType pick_prev_alignment(int legalAlignments, TTownType type);
 
-TTownType pickNextAlignment(int legalAlignments, TTownType type);
+TTownType pick_next_alignment(int legalAlignments, TTownType type);
 
 #endif  /* HOMM3_NEWGAME_H */

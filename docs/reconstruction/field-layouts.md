@@ -547,7 +547,7 @@ to its starting 98.8868% during the popup correction. These measurements check
 current reproduction separately from MAX/history retention.
 
 The onKillFocus change exchanges two saved-local stack slots and the order of two
-independent register reloads inside the expanded `onEnter` call. The CFG and
+independent register reloads inside the expanded `OnEnter` call. The CFG and
 call sequence agree. A disposable Gruntz forest search (baseline plus 16
 variants, seed 20260906) found two islands; nine variants reproduced the
 relocation-masked retail function bytes. No compiler-state noise is retained,

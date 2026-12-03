@@ -357,7 +357,7 @@ values. Normal-form similarity, compiled against Loki:
   the dialog and tests the mirror as `duration && value >= random(1, 100)`
   (fields +0x214/+0x4a0), so it does not settle Complete's
   `getMagicMirrorChance`-before-`random` order (94.49).
-- **`get_skill_value` (86.50), `updateGameVars` (79.95):** era record strides
+- **`get_skill_value` (86.50), `UpdateGameVars` (79.95):** era record strides
   and RoE's header index indirection; Loki expands `applyHeaderToGame`
   (inline in RoE) where Mac keeps it out of line (0x17b0b0), so its
   inline-ness is not carried.

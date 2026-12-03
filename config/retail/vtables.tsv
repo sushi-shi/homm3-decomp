@@ -507,7 +507,7 @@ rva	function_count	class
 0x241ab8	10	CTeamAlignmentDlg
 # ??_7 site paired in order: 0x576f00 ??0TRandomMapProgress@@QAE@H@Z; 0x5770c0 ??1TRandomMapProgress@@UAE@XZ
 0x241b14	3	TRandomMapProgress
-# ??_7 site paired in order: 0x578010 ?handleRequests@CNewPlayerUpdateProc@@QAEXXZ; 0x578a90 ?tick@CNewPlayerUpdateProc@@UAEXXZ (+2 more)
+# ??_7 site paired in order: 0x578010 ?HandleRequests@CNewPlayerUpdateProc@@QAEXXZ; 0x578a90 ?tick@CNewPlayerUpdateProc@@UAEXXZ (+2 more)
 0x241b20	2	CGameHeaderInfoMsg
 # ??_7 site paired in order: 0x579960 ??0TSingleSelectionWindow@@QAE@H@Z
 0x241b28	25	CSingleSelectionChatEdit
@@ -525,13 +525,13 @@ rva	function_count	class
 0x241cac	15	TSingleSelectionWindow
 # ??_7 site paired in order: 0x579960 ??0TSingleSelectionWindow@@QAE@H@Z
 0x241ce8	4	CSingleSelectionNetMsgHandler
-# ??_7 site paired in order: 0x5887a0 ?handleNetMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@AA_N@Z
+# ??_7 site paired in order: 0x5887a0 ?HandleNetMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@AA_N@Z
 0x241cf8	14	CHostWaitDlg
-# ??_7 site paired in order: 0x5887a0 ?handleNetMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@AA_N@Z; 0x58c570 ?beginNewGame@TSingleSelectionWindow@@QAE_NXZ
+# ??_7 site paired in order: 0x5887a0 ?HandleNetMsg@TSingleSelectionWindow@@QAE_NPAVCNetMsg@@AA_N@Z; 0x58c570 ?BeginNewGame@TSingleSelectionWindow@@QAE_NXZ
 0x241d30	2	CNewMapHeaderInfoMsg
 # ??_7 site paired in order: 0x589240 ??0t_map_list_update@@QAE@K@Z
 0x241d38	3	t_map_list_update
-# ??_7 site paired in order: 0x58a280 ?newPlayer@CNewPlayerUpdateMan@@QAEXK@Z
+# ??_7 site paired in order: 0x58a280 ?NewPlayer@CNewPlayerUpdateMan@@QAEXK@Z
 0x241d44	3	CNewPlayerUpdateProc
 0x241d50	17	slider
 # ??_7 site paired in order: 0x59bdf0 ??0TSpellbookWindow@@QAE@ABVhero@@PBVarmyGroup@@W4TSpellContext@0@H@Z; 0x59c8f0 ??1TSpellbookWindow@@UAE@XZ

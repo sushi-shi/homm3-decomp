@@ -476,7 +476,7 @@ after their fields; stale `field_NN` and army.h notes fixed. Bug marked:
 and the defence floor. Not applied: the `? 8 : 6` direction counts (8 has
 no name, as in path.cpp), `m_wallLevel[5/13/14]`.
 
-campaignbrief (read whole; constructor, `select`, `updateAllyEnemyFlags`
+campaignbrief (read whole; constructor, `select`, `UpdateAllyEnemyFlags`
 and `CampaignBriefHandler` non-exact): the call-table domains in the two
 difficulty callbacks and `AddBonusIcons`; a leak note on `getCampaignName`
 (the loaded header is never deleted); the constructor comment's stale

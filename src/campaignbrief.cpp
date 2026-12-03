@@ -52,7 +52,7 @@ DATA(0x00660e14) static int g_lastIzHoverId = -1;
 DATA(0x00660e18) static int g_lastImHoverId = -1;
 DATA(0x00694db0) static unsigned long g_campaignBriefFlashTime;
 
-void backupGameHeaders(game* dest, game* src);
+void BackupGameHeaders(game* dest, game* src);
 
 // AddBonusIcons uses rows 7..11 of gSingleSelectionHelp (0x6a6cb8).
 // InitializeHelpText fills that shared table at 0x6a6c80.
@@ -60,7 +60,7 @@ void backupGameHeaders(game* dest, game* src);
 // Complete-only arrow callbacks. AddBonusIcons takes 0x457f70 for the
 // left arrow and 0x457fc0 for the right; each responds to left release.
 // Both have external linkage: retail links them in source order between
-// select and updateAllyEnemyFlags (as Mac does), where a file-static body
+// select and UpdateAllyEnemyFlags (as Mac does), where a file-static body
 // would follow its first address-taker, AddBonusIcons.
 int decreaseCampaignDifficulty(message& msg);
 int increaseCampaignDifficulty(message& msg);
@@ -568,7 +568,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     if (bViewFromGame) {
         saveHeader = new game;
-        backupGameHeaders(saveHeader, gpGame);
+        BackupGameHeaders(saveHeader, gpGame);
         m_selectedScenario = gpGame->sCampaign.iCurMap;
     } else {
         for (int i = 0; i < kNumPlayers; ++i)
@@ -948,7 +948,7 @@ TCampaignBrief::~TCampaignBrief()
         gConfig.musicOn = oldVolume;
         gpSoundManager->SwitchAmbientMusic(
             giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
-        backupGameHeaders(gpGame, saveHeader);
+        BackupGameHeaders(gpGame, saveHeader);
         delete saveHeader;
         saveHeader = NULL;
         gpAdvManager->RedrawAdvScreen(1, 0);
@@ -1004,7 +1004,7 @@ void TCampaignBrief::DoModal()
 // preserve those boundaries rather than flattening or pinning library calls.
 // Both scenario lookups go through the header's accessor: Mac 0x67cd8 and
 // 0x67fa4 retain the vector storage call one accessor level leaves, as in
-// updateAllyEnemyFlags (67 calls on both sides, against 65 with direct
+// UpdateAllyEnemyFlags (67 calls on both sides, against 65 with direct
 // m_scenarios[]). The hover lookup's retained call is the const storage
 // accessor (0x8100), which no spelling here reproduces yet. Windows 91.05 ->
 // 91.03%: the start path's NewSMapHeader constructor/destructor expansions

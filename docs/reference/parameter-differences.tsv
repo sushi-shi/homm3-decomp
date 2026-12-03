@@ -24,7 +24,7 @@ CMPInputEdit::CMPInputEdit	src/multiplayerwindow.cpp:159	0x102210	types	int text
 CMapFileNameMsg::CMapFileNameMsg	src/singleselectionwindow.cpp:923	0x147c78	count	int nbr, char *fileName, TTownType *townType, _FILETIME fileTime	unsigned char flag, int number, char * fileName, TTownType * townTypes, FileTime fileTime
 CMapHeaderRequestMsg::CMapHeaderRequestMsg	src/singleselectionwindow.cpp:946	0x147cec	count	int nbr	unsigned char flag, int number
 CMultiPlayerWindowEdit::CMultiPlayerWindowEdit	src/multiplayerwindow.cpp:53	0x101e00	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
-CNewPlayerUpdateMan::headerRequested	src/singleselectionwindow.cpp:6604	0x14886c	count	unsigned long dpid, int number	unsigned long dpid, unsigned char flag, int number
+CNewPlayerUpdateMan::HeaderRequested	src/singleselectionwindow.cpp:6604	0x14886c	count	unsigned long dpid, int number	unsigned long dpid, unsigned char flag, int number
 CObject::get_trigger	src/mapcell.cpp:1202	0xeda4c	count	<no type> __$ReturnUdt	
 CSaveGameEdit::CSaveGameEdit	src/singleselectionwindow.cpp:1910	0x14930c	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
 CSingleSelectionChatEdit::CSingleSelectionChatEdit	src/singleselectionwindow.cpp:1842	0x148f98	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, font::EJustify justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
@@ -81,12 +81,12 @@ TFileVersionInfo::GetProductVersion	include/u2dvers.h:24	0x147650	types	std::bas
 TResourceDisplay::Update	src/resourcedisplay.cpp:122	0x120fa0	count	unsigned char draw, unsigned char update, unsigned char inMap	bool drawRequested, bool update
 TSeerHut::load	src/seerhut.cpp:2604	0x12d8e4	count	void *infile	TAbstractFile * infile, int saveVersion
 TShipWindow::SetRightClickText	src/townmgr.cpp:4442	0x174654	count		int
-TSingleSelectionWindow::getHeader	src/singleselectionwindow.cpp:4095	0x1386c0	count	char *cFilename, GameSelectionHeadersStruct *pHeader	char * dir, char * filename, GameSelectionHeadersStruct * header
-TSingleSelectionWindow::getHeaders	src/singleselectionwindow.cpp:4021	0x137da8	count		std::vector<GameSelectionHeadersStruct> * headers
-TSingleSelectionWindow::onWidgetDeselect	src/singleselectionwindow.cpp:5489	0x13c79c	types	message &msg, unsigned char &bExitFlag, unsigned char remoteClick	message * msg, unsigned char * exitFlag, unsigned char remoteClick
-TSingleSelectionWindow::setNewPlayerSlot	src/singleselectionwindow.cpp:8711	0x13b178	types	unsigned long dpid	CNetPlayerInfo * playerInfo
-TSingleSelectionWindow::setupScenarioOptions	src/singleselectionwindow.cpp:3360	0x135f04	count		unsigned char randomMaps
-TSingleSelectionWindow::update	src/singleselectionwindow.cpp:4548	0x13a380	count	message &msg	
+TSingleSelectionWindow::GetHeader	src/singleselectionwindow.cpp:4095	0x1386c0	count	char *cFilename, GameSelectionHeadersStruct *pHeader	char * dir, char * filename, GameSelectionHeadersStruct * header
+TSingleSelectionWindow::GetHeaders	src/singleselectionwindow.cpp:4021	0x137da8	count		std::vector<GameSelectionHeadersStruct> * headers
+TSingleSelectionWindow::OnWidgetDeselect	src/singleselectionwindow.cpp:5489	0x13c79c	types	message &msg, unsigned char &bExitFlag, unsigned char remoteClick	message * msg, unsigned char * exitFlag, unsigned char remoteClick
+TSingleSelectionWindow::SetNewPlayerSlot	src/singleselectionwindow.cpp:8711	0x13b178	types	unsigned long dpid	CNetPlayerInfo * playerInfo
+TSingleSelectionWindow::SetupScenarioOptions	src/singleselectionwindow.cpp:3360	0x135f04	count		unsigned char randomMaps
+TSingleSelectionWindow::Update	src/singleselectionwindow.cpp:4548	0x13a380	count	message &msg	
 TSpellbookWindow::TSpellbookWindow	src/spellbookwindow.cpp:167	0x14be88	types	const hero &h, const armyGroup *g, TSpellbookWindow::TSpellContext context, unsigned char on_magic_plains	const hero & h, const armyGroup * g, TSpellbookWindow::TSpellContext context, int magicTerrain
 TSpellbookWindow::get_spell_description	src/spellbookwindow.cpp:130	0x14bcf4	count	<no type> __$ReturnUdt, SpellID spell, const hero *current_hero, unsigned char rollover	SpellID spell, const hero * currentHero, unsigned char rollover
 TTimedEvent::Load	src/mapcell.cpp:189	0xebbbc	count	void *infile	TAbstractFile * infile, int saveVersion
@@ -244,8 +244,8 @@ MinimumTerrainCost	src/findpath.cpp:209	0x9f154	count	const NewmapCell *cell, in
 mouseManager::RestoreUnderlying	src/mousemgr.cpp:478	0xff328	types	IDirectDrawSurface4 *surface, const tagRECT &dst_rect	IDirectDrawSurface * surface, const RECT & dstRect
 mouseManager::SaveAndDraw	src/mousemgr.cpp:457	0xff268	types	IDirectDrawSurface4 *dst_surface, IDirectDrawSurface4 *save_surface, const tagRECT &dst_rect, int x, int y	IDirectDrawSurface * dstSurface, IDirectDrawSurface * saveSurface, const RECT & dstRect, int x, int y
 pick_alignment	src/newgame.cpp:39	0x1034b4	types	unsigned char legal_alignments, unsigned char getFirstAvail	int legalAlignments, bool getFirstAvail
-pickNextAlignment	src/singleselectionwindow.cpp:5461	0x10380c	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
-pickPrevAlignment	src/singleselectionwindow.cpp:5446	0x1037f8	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
+pick_next_alignment	src/singleselectionwindow.cpp:5461	0x10380c	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
+pick_prev_alignment	src/singleselectionwindow.cpp:5446	0x1037f8	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
 playerData::load	src/game.cpp:1246	0xa51b0	count	void *infile	TAbstractFile * infile, int saveVersion
 ProcessStopAndPlayMP3	src/soundmgr.cpp:701	0x14b7f4	count		void * arglist
 QuickViewRecruit	src/recruit.cpp:1164	0x11b028	types	char MonType, short *numMon	TCreatureType monType, short * numMon

@@ -141,7 +141,7 @@ public:
         const TCampaignStartOption* getStartOptions() const { return m_options; }
         int getStartOptionCount() const;
         // Forwards to the owned option record like getStartOptionCount and
-        // getBonusText. updateAllyEnemyFlags' evaluation order needs the
+        // getBonusText. UpdateAllyEnemyFlags' evaluation order needs the
         // choice as this query's argument; the name is inferred.
         int getStartOptionPlayer(int choice) const;
 
@@ -271,7 +271,7 @@ public:
         // original helper name and class ownership remain inferred.
         int getScenarioCount() const { return m_scenarios.size(); }
         int getRegionMap() const { return m_regionMap; }
-        // Mac 0x645b8 (updateAllyEnemyFlags) retains the vector storage call
+        // Mac 0x645b8 (UpdateAllyEnemyFlags) retains the vector storage call
         // one accessor level around operator[] leaves. Name inferred.
         ScenarioStruct* getScenario(int which) { return m_scenarios[which]; }
 

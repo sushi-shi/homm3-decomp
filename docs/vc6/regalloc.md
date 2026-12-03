@@ -2333,10 +2333,10 @@ must refresh the affected consumers' targets after recompiling them, as well
 as the TUs that own renamed public symbols.
 
 `CEnterNameEdit::onKillFocus` (`0x57cee0`) had a real difference: the inlined
-`onEnter` expansion exchanged the stack slots for `this` and the player index,
+`OnEnter` expansion exchanged the stack slots for `this` and the player index,
 then reloaded EDI/ESI in the opposite order after `WritePrefs`. Calls and
 references agreed. Dreamcast lines 1831 and 1833 prove the existing two calls;
-Mac also supports the `onEnter` expansion followed by the base focus handler.
+Mac also supports the `OnEnter` expansion followed by the base focus handler.
 No function-body or helper change was warranted. The Dreamcast audit checked
 these anchors but reported a pre-existing Clang `std::min` coverage error.
 

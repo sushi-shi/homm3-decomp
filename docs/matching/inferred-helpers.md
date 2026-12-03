@@ -117,7 +117,7 @@ enumerators (generic and per-town aliases), and `e_looping_sound_id`
 replaces its 70 ordinal placeholders with the 122 Dreamcast names
 (`GetSoundId` now returns the named sounds).
 
-The CNetPlayerHandler accessors had made `onPlayerPosClick` exact by
-raising `isFaceTaken`'s cost. Dreamcast's own `isFaceTaken` shape
+The CNetPlayerHandler accessors had made `OnPlayerPosClick` exact by
+raising `IsFaceTaken`'s cost. Dreamcast's own `IsFaceTaken` shape
 (`continue` on the excluded seat, a nested face test, a function-scope
 `pPlayer`) supplies that cost and keeps it exact without them.

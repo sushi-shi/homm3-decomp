@@ -1804,15 +1804,15 @@ still differ. A helper with an extra buffer reference and the iterator reaches
 
 ### Early returns in a source helper can restore its nested scan
 
-`TSingleSelectionWindow::getHeroName` (0x58d1f0) flattened `getHeroInPos` and
+`TSingleSelectionWindow::GetHeroName` (0x58d1f0) flattened `GetHeroInPos` and
 reached 80.5798%. Restoring the call initially lowered it: with the recovered
-caller scopes and named map references, C2 gave `getPlayerInPos` budget 73
+caller scopes and named map references, C2 gave `GetPlayerInPos` budget 73
 against cost 75, leaving that scan out of line at 64.6117%.
 
-Dreamcast `getHeroInPos` lines 8151..8162 first handles generated/random
+Dreamcast `GetHeroInPos` lines 8151..8162 first handles generated/random
 heroes with two early returns, then returns the fixed hero or selected hero.
 The assignment/else chain had changed that source structure. Restoring the
-returns expands `getPlayerInPos` naturally and raises the caller to 88.12766%.
+returns expands `GetPlayerInPos` naturally and raises the caller to 88.12766%.
 Both map tree finds now stay out of line, as retail requires.
 
 The remaining difference was independent of inlining: retail's fallback names
@@ -1892,8 +1892,8 @@ The table's const anonymous aggregate and ordinary helper calls remain intact.
 
 ### Error-arm helpers can determine later vector expansion
 
-`TSingleSelectionWindow::onGameHeaderInfoInitMsg` (0x58a440) flattened both
-`CBadVersionMsg(version, text)` and `onBadVersionMsg`, although Dreamcast lines
+`TSingleSelectionWindow::OnGameHeaderInfoInitMsg` (0x58a440) flattened both
+`CBadVersionMsg(version, text)` and `OnBadVersionMsg`, although Dreamcast lines
 7031/7032 name those calls. Restoring the ordinary constructor alone raises
 81.3049% to 94.8089%; restoring only the handler gives 87.5488%. Together they
 reach 99.8008% and restore retail's later vector copy, erase and size calls.
@@ -3141,8 +3141,8 @@ artifact initializer shows (entries 8 bytes apart) and its game-context
 equivalent does not.
 
 How readers name the bitset matters as much: a `std::bitset` member adds
-access cost to every reader, and in `updateMainWindow` that changes its
-expansion into `onSetAsHostMsg` (100% to 25.5976%). Deriving the entry type
+access cost to every reader, and in `UpdateMainWindow` that changes its
+expansion into `OnSetAsHostMsg` (100% to 25.5976%). Deriving the entry type
 from the bitset leaves the readers' source and costs unchanged.
 
 ### Recover the shared operation after a string assignment

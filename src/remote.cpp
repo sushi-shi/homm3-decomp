@@ -36,8 +36,8 @@ DATA(0x0069ca50) CHotSeatMan* g_hotSeatMan;
 // remote.cpp's CHourGlass wrapper expands these two singleselectionwindow
 // helpers at each use. They stay file-local declarations because this is the
 // only remote consumer and widening the shared header would perturb its TUs.
-void startMouseThread();
-void stopMouseThread();
+void StartMouseThread();
+void StopMouseThread();
 
 // Definition order from retail's initializer table (0x5521c0, 0x552260,
 // 0x552290, 0x5522b0, all ahead of calc_crc_long): chat manager, log file,
@@ -2891,7 +2891,7 @@ MAC_ADDRESS(0x215d94, 0x44)
 void CHourGlass::Stop()
 {
     if (m_thread)
-        stopMouseThread();
+        StopMouseThread();
     else
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 }
@@ -2901,7 +2901,7 @@ MAC_ADDRESS(0x215dd8, 0x44)
 void CHourGlass::Start()
 {
     if (m_thread)
-        startMouseThread();
+        StartMouseThread();
     else
         gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 }

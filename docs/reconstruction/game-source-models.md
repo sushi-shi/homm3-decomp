@@ -334,7 +334,7 @@ DC's older helper retains only the final pointer restore, so its PC line gap
 is not used as assertion evidence. Context `34cdd1cea3463120d055` exhausts all
 36 states: six emitted-object identities and six reproduced elites. Every
 unfenced option raises generateRandomMap from 92.6386% to 97.9759% but drops
-setupScenarioOptions from 100% to 90.1470%. None is adopted. The caller's
+SetupScenarioOptions from 100% to 90.1470%. None is adopted. The caller's
 proven request/progress/path scope and the shared ordinary helper stay intact.
 
 The score-flat task-destructor deletion needs a separate untracked-body review.
@@ -1106,8 +1106,8 @@ The bounded wall below is superseded by [the exact dispatcher recovery](#lobby-d
 Its measurements remain valid for the frozen, partially flattened source.
 
 `generate-lobby-player-helpers-family.py` crossed three binary decisions:
-restore both ordinary `getThisPlayer` calls, restore ordinary bool
-`onPlayerDroppedMsg`, and remove the existing `HeaderRequested` auto-inline
+restore both ordinary `GetThisPlayer` calls, restore ordinary bool
+`OnPlayerDroppedMsg`, and remove the existing `HeaderRequested` auto-inline
 override. The first two recover positive DC facts at caller lines 6488/6511,
 with definitions at 7323/6937. Complete's dropped-player expansion adds version
 recomputation and uses no-argument `update`; its older DC `message junk` local
@@ -1141,7 +1141,7 @@ reject incompatible future source anchors.
 
 The passive trace reproduces **390,608 COFF bytes** outside the timestamp and
 all **2,720 dispatcher bytes**. Caller cost is 1791 and initial budget 3582.
-The two `getThisPlayer` expansions and the drop helper each expose `getPlayer`
+The two `GetThisPlayer` expansions and the drop helper each expose `getPlayer`
 at depth two: its cost 75 fits budgets **115, 114 and 118**. Retail keeps
 these three calls at **+0x141, +0x160 and +0x22a**. The remaining drop callees
 already stay out of line naturally: costs 61/138/122 exceed remaining budget
@@ -1175,7 +1175,7 @@ source completeness.
 
 ## Lobby dispatcher exact recovery
 
-`TSingleSelectionWindow::handleNetMsg` (`0x5887a0`, 2541 retail bytes) reaches
+`TSingleSelectionWindow::HandleNetMsg` (`0x5887a0`, 2541 retail bytes) reaches
 **100% from 85.9516%** using the recovered ordinary helper interfaces and
 natural VC6 inlining. All eleven remaining dispatcher depth-zero regions and
 the adjacent `HeaderRequested` auto-inline override are removed. This is a
@@ -1765,7 +1765,7 @@ changing their canonical source definitions or adding callers:
 
 | Retained body | Emitting consumer | Proof |
 | --- | --- | --- |
-| bitset<4>::test, 0x4cf960 | singleselectionwindow | Retail readMapPlayerSlot and setNewPlayerSlot share the 52-byte body and its _Xran call. |
+| bitset<4>::test, 0x4cf960 | singleselectionwindow | Retail readMapPlayerSlot and SetNewPlayerSlot share the 52-byte body and its _Xran call. |
 | bitset<4>::_Xran, 0x4d1850 | singleselectionwindow | The feature-test and advanced-options paths call it; all 203 instruction bytes agree outside relocations. |
 | bitset<70>::_Tidy, 0x4cfa10 | hero | Retail markArtifactSpells, loadMap and readTownData use the three-word fill/six-bit trim; all 37 bytes agree without relocations. |
 | ScenarioStruct deleting destructor, 0x488eb0 | campaignbrief | Its scenario delete loop emits the 33-byte wrapper shared by retail CampaignHeaderStruct::load and selectCampaign; both calls agree. |

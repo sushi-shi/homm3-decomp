@@ -235,13 +235,13 @@ losses**. The corrected #191 experiment's command loss is separately recorded.
 | #203 | `advmgr` | `ProcessHover` 99.7070 → 100 |
 | #205 | `ai_player` | `choose_weakest_army` 90.1357 → 100; `value_of_adding_army` 94.2397 → 100 |
 | #206 | `customcampaign` | `rehomeCampaignHeroSetup` 99.9526 → 100; `completeCurrentMap` 99.9847 → 100 |
-| #207 | `singleselectionwindow` | `finish` 87.0155 → 100; `getHeaders` 94.7119 → 100; `setNewPlayerSlot` 98.8866 → 100; collateral `onMapFileNameMsg` 91.1860 → 96.6777 (still non-exact) |
+| #207 | `singleselectionwindow` | `finish` 87.0155 → 100; `GetHeaders` 94.7119 → 100; `SetNewPlayerSlot` 98.8866 → 100; collateral `OnMapFileNameMsg` 91.1860 → 96.6777 (still non-exact) |
 | #208 | `systemoptionswindow` | Constructor 98.3461 → 100 |
 | #209 | `tradpost` | `TGiveResourceWindow::Update` 99.9819 → 100 |
 | #210 | `rmg` | `initializeZones` 96.6803 → 100; `placeZoneTreasures` 99.9892 → 100 |
 | #215 | Coordinator nine-unit context | `recenterZone` 95.5000 → 100 (game) |
 
-For #207, fresh baseline CUR for `getHeaders` was 94.6708, below its unchanged
+For #207, fresh baseline CUR for `GetHeaders` was 94.6708, below its unchanged
 94.7119 MAX; the control reproduced that CUR, and the candidate beats both.
 The candidate needed only an evidence-comment context adaptation before all
 six original PR hunks applied; no semantic hunk was omitted or rewritten.
