@@ -2946,7 +2946,7 @@ std::deque<CNetMsg*>::~deque()
 #if 0  // @carcass: claim-only - the definition lives in array.h
 
 VA(0x00558410, 0x7C)  // COMDAT pairing (ICF-folded CAutoArray<T>::Add)
-unsigned char CAutoArray<CDPlayPlayer>::add(CDPlayPlayer* element)
+unsigned char CAutoArray<CDPlayPlayer>::Add(CDPlayPlayer* element)
 {
     // @stub
 }

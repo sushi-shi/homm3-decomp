@@ -1458,25 +1458,25 @@ void CAutoArray<CDPlayAddressElement>::~CAutoArray<CDPlayAddressElement>()
 }
 
 VA(0x00499f60, 0x60)  // anchor-body: ret 4 (deleteData param at [ebp+8]) + Destroy loop, no vtable store; called from CreateTCPIPConnection
-void CAutoArray<CDPlayAddressElement>::destroy(unsigned char deleteData)
+void CAutoArray<CDPlayAddressElement>::Destroy(unsigned char deleteData)
 {
     // @stub
 }
 
 VA(0x00499fc0, 0x1D)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot2 (Get)
-CDPlayAddressElement* CAutoArray<CDPlayAddressElement>::get(unsigned long elementNbr)
+CDPlayAddressElement* CAutoArray<CDPlayAddressElement>::Get(unsigned long elementNbr)
 {
     // @stub
 }
 
 VA(0x00499fe0, 0x22)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot3 (Put)
-unsigned char CAutoArray<CDPlayAddressElement>::put(unsigned long elementNbr, CDPlayAddressElement* element)
+unsigned char CAutoArray<CDPlayAddressElement>::Put(unsigned long elementNbr, CDPlayAddressElement* element)
 {
     // @stub
 }
 
 VA(0x0049a010, 0x4)  // anchor-vtable CAutoArray<CDPlayAddressElement> slot6 (GetCount)
-unsigned long CAutoArray<CDPlayAddressElement>::getCount()
+unsigned long CAutoArray<CDPlayAddressElement>::GetCount()
 {
     // @stub
 }

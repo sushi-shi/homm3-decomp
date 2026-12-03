@@ -1693,7 +1693,7 @@ VA_COMPGEN(0x00512540, 0x21, SCALAR_DELETING_DTOR, CHotSeatDlg)
 #if 0  // @carcass: claim-only - definition lives in multiplayerwindow.h
 
 VA(0x00512570, 0x53)  // exact selected COMDAT
-void CAutoArray<CDPlaySession>::destroy(unsigned char deleteData)
+void CAutoArray<CDPlaySession>::Destroy(unsigned char deleteData)
 {
     // @stub
 }
@@ -1707,13 +1707,13 @@ void CAutoArray<CDPlaySession>::destroy(unsigned char deleteData)
 #if 0  // @carcass: claim-only - definitions live in multiplayerwindow.h
 
 VA(0x005125d0, 0x3A)  // exact selected COMDAT
-unsigned char CAutoArray<CDPlaySession>::deleteElement(unsigned long elementNbr)
+unsigned char CAutoArray<CDPlaySession>::Delete(unsigned long elementNbr)
 {
     // @stub
 }
 
 VA(0x00512610, 0x5B)  // exact selected COMDAT
-unsigned char CAutoArray<CDPlaySession>::insert(
+unsigned char CAutoArray<CDPlaySession>::Insert(
     unsigned long nextElementNbr, CDPlaySession* element)
 {
     // @stub
