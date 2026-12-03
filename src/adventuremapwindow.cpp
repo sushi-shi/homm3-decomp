@@ -1019,7 +1019,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
             if (heroId != -1 && !gbAllBlack
                 && heroId == player->m_currHeroId) {
                 m_heroLocators[i]->setVisible(true);
-                m_heroLocators[i]->setImage("hpsyyy.pcx");
+                m_heroLocators[i]->SetImage("hpsyyy.pcx");
                 m_heroLocators[i]->draw();
                 break;
             }
@@ -1107,7 +1107,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
     if (heroId != -1 && !gbAllBlack) {
         hero* thisHero = gpGame->getHero(heroId);
         widgetSetStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
-        m_heroPortraits[which]->setImage(
+        m_heroPortraits[which]->SetImage(
             akHeroTraits[thisHero->portrait].m_small_portrait_name);
         widgetSetStatus(HERO_MOVEMENT_0_ID + which, widget::WIDGET_ACTIVE);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
@@ -1116,7 +1116,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             HERO_MANA_0_ID + which, thisHero->getManaFrame());
     } else {
-        m_heroPortraits[which]->setImage("hpsxxx.pcx");
+        m_heroPortraits[which]->SetImage("hpsxxx.pcx");
         widgetClearStatus(HERO_0_ID + which, widget::WIDGET_ACTIVE);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
             HERO_MOVEMENT_0_ID + which, 0);
@@ -1136,7 +1136,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
         drawWindow(false, HERO_MANA_0_ID + which, HERO_MANA_0_ID + which);
         if (heroId != -1 && !gbAllBlack
             && heroId == player->m_currHeroId) {
-            m_heroLocators[which]->setImage("hpsyyy.pcx");
+            m_heroLocators[which]->SetImage("hpsyyy.pcx");
             m_heroLocators[which]->setVisible(true);
             m_heroLocators[which]->draw();
         }
@@ -1204,7 +1204,7 @@ void TAdventureMapWindow::highlightLocators(bool update)
         if (heroId != -1 && !gbAllBlack
             && heroId == player->m_currHeroId) {
             m_heroLocators[i]->setVisible(true);
-            m_heroLocators[i]->setImage("hpsyyy.pcx");
+            m_heroLocators[i]->SetImage("hpsyyy.pcx");
             m_heroLocators[i]->draw();
             break;
         }

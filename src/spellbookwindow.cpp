@@ -190,9 +190,9 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         DATA_COMPGEN(0x00684bcc, spellbookBackground, "Spelback.pcx"),
         0x800);
     if (h.playerOwner >= 0)
-        background->setPlayerPaletteColors(h.playerOwner);
+        background->SetPlayerPaletteColors(h.playerOwner);
     else
-        background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+        background->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     Widgets.push_back(background);
 
     int spellLevelWidgetsIndex = Widgets.size();

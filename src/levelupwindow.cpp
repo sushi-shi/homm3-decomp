@@ -55,7 +55,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
     bitmapBorder* bb = new bitmapBorder(
         0, 0, 385, 470, BACKGROUND_ID, "lvlupbkg.pcx", 0x800);
-    bb->setPlayerPaletteColors(thisHero->playerOwner);
+    bb->SetPlayerPaletteColors(thisHero->playerOwner);
     Widgets.push_back(bb);
 
     Widgets.push_back(new bitmapBorder(

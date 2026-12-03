@@ -72,9 +72,9 @@ public:
     virtual int getRealWidth() const;
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual int main(message& msg);
-    void setImage(const char* bitmap_name);
-    void setPalette(const char* palette_name);
-    void setPlayerPaletteColors(int whichPlayer);
+    void SetImage(const char* bitmap_name);
+    void SetPalette(const char* palette_name);
+    void SetPlayerPaletteColors(int whichPlayer);
 };
 
 class Bitmap16Bit;
@@ -90,7 +90,7 @@ public:
     virtual ~bitmapBorder16();
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void draw() const;
-    void draw2() const;
+    void Draw2() const;
     virtual int getRealWidth() const;
     virtual int getRealHeight() const;
     virtual int main(message& msg);  // slot 2, retail 0x450860
@@ -98,7 +98,7 @@ public:
     // site, /Ob2 expanded it there and /OPT:REF then dropped the orphaned
     // COMDAT. Its inlined `return` is what gives Main retail's single
     // `return 1` tail rather than a duplicated epilogue.
-    void setImage(const char* bitmap_name);
+    void SetImage(const char* bitmap_name);
 };
 
 // The free palette painters (declared for button.cpp in button.h;

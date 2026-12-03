@@ -437,7 +437,7 @@ void TCampaignBrief::updateBonusIcons()
         const char* name = scenario->getStartOptions()->getIconResourceName(activeCampaign, i);
         if (scenario->getStartOptions()->usesBitmapIcon(i)) {
             m_bitmapBonusImages[i]->show();
-            m_bitmapBonusImages[i]->setImage(name);
+            m_bitmapBonusImages[i]->SetImage(name);
             m_spriteBonusImages[i]->hide();
         } else {
             m_spriteBonusImages[i]->show();

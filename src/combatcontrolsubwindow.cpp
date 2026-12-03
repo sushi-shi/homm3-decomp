@@ -50,9 +50,9 @@ type_combat_sub_window::type_combat_sub_window(
         background_sprite_name, 0x800);
     int gamePos = gpCombatManager->iPlayer[gpCombatManager->currControl];
     if (gamePos >= 0)
-        background->setPlayerPaletteColors(gamePos);
+        background->SetPlayerPaletteColors(gamePos);
     else
-        background->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+        background->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     Widgets.push_back(background);
 
     // The hotkeys are scancodes: S, R, O, A, C, W, then D and SPACE.
@@ -440,8 +440,8 @@ void TCombatHeroSubWindow::update(const hero& info, const hero* otherHero,
     char buffer[64];
     hero& mutableInfo = const_cast<hero&>(info);
 
-    m_backgroundWidget->setPlayerPaletteColors(info.playerOwner);
-    m_portrait->setImage(akHeroTraits[info.portrait].m_large_portrait_name);
+    m_backgroundWidget->SetPlayerPaletteColors(info.playerOwner);
+    m_portrait->SetImage(akHeroTraits[info.portrait].m_large_portrait_name);
 
     sprintf(buffer, "%d", info.getPrimarySkill(0));
     m_attackText->setText(buffer);
@@ -659,7 +659,7 @@ void TCombatCreatureSubWindow::update(const army& info, const hero* owner)
 {
     char buffer[64];
 
-    m_backgroundWidget->setPlayerPaletteColors(
+    m_backgroundWidget->SetPlayerPaletteColors(
         owner != NULL ? owner->playerOwner : gpGame->getLocalPlayerGamePos());
 
     if (m_viewLevel == 1) {

@@ -61,9 +61,9 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
         0, 0, 194, 186, BACKGROUND_ID, "heroqvbk.pcx", 0x800);
     // Mac retains a call in each branch at 0:0x14a8d4 and 0:0x14a8ec.
     if (thisHero->playerOwner >= 0)
-        backgroundBorder->setPlayerPaletteColors(thisHero->playerOwner);
+        backgroundBorder->SetPlayerPaletteColors(thisHero->playerOwner);
     else
-        backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+        backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     widgets.push_back(backgroundBorder);
 
     widgets.push_back(new bitmapBorder(

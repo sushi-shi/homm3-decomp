@@ -42,7 +42,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
             0, 0, 0x31a, 0x16, 1000, "aresbar.pcx", 0x800);
     }
 
-    BackgroundWidget->setPlayerPaletteColors(
+    BackgroundWidget->SetPlayerPaletteColors(
         gpGame->getLocalPlayerGamePos());
     addWidget(BackgroundWidget, -1);
 
@@ -123,7 +123,7 @@ void TResourceDisplay::Update(bool drawRequested, bool update)
 {
     int playerPos = giCurWatchPlayer;
     playerData& player = gpGame->player[playerPos];
-    BackgroundWidget->setPlayerPaletteColors(playerPos);
+    BackgroundWidget->SetPlayerPaletteColors(playerPos);
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         sprintf(gText, "%d", player.resources[g_resourceDisplayOrder[i]]);
         ResourceWidgets[i]->setText(gText);
@@ -147,7 +147,7 @@ DC_ADDRESS(0x1210b4, 0x138)
 MAC_ADDRESS(0x151c24, 0x110)
 void TResourceDisplay::Clear()
 {
-    BackgroundWidget->setPlayerPaletteColors(giCurWatchPlayer);
+    BackgroundWidget->SetPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)
         ResourceWidgets[i]->setText("");
 

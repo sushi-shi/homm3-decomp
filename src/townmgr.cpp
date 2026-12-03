@@ -2602,7 +2602,7 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
 
     bitmapBorder* backgroundBorder = new bitmapBorder(0, 0, 800, 600, 0,
                                                 "TPRank.pcx", 0x800);
-    backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new iconWidget(317, 7, 66, 540, 700, "PRStrips.def",
@@ -4353,7 +4353,7 @@ TShipWindow::TShipWindow(int townType)
 
     bitmapBorder* backgroundBorder = new bitmapBorder(0, 0, width, height, 0,
                                                 "TPShip.pcx", 0x800);
-    backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new textWidget(0, 15, width, 30, NULL, "bigfont.fnt",
@@ -4826,7 +4826,7 @@ void townManager::drawTown(int update, int incFrame, bool drawHotspots)
         ZeroMemory(townWindow->zBuffer,
                    WINDOW_SCREEN_WIDTH * WINDOW_SCREEN_HEIGHT
                        * sizeof(townWindow->zBuffer[0]));
-    panorama->draw2();
+    panorama->Draw2();
     pollSound();
     for (int i = 0; i < numObjects; i++) {
         objects[i]->draw(incFrame, drawHotspots);

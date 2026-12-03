@@ -706,9 +706,9 @@ void TViewArmyWindow::createBackgroundWidget(const hero* this_hero)
     // changes the following widget insert/GetName schedules. These original
     // arms recover their retail instructions under VC6.
     if (this_hero != NULL && this_hero->playerOwner >= 0) {
-        plate->setPlayerPaletteColors(this_hero->playerOwner);
+        plate->SetPlayerPaletteColors(this_hero->playerOwner);
     } else {
-        plate->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+        plate->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     }
     Widgets.push_back(plate);
 }

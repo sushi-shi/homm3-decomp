@@ -137,7 +137,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     bitmapBorder* backgroundBorder =
         new bitmapBorder(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
                          "puzzle.pcx", 0x800);
-    backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new bitmapBorder(607, 3, 190, 71, -1,

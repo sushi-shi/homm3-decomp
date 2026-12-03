@@ -35,7 +35,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 289, 387, BACKGROUND_ID,
         "AdvOpts.pcx", 0x800);
-    backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     button* action = new button(

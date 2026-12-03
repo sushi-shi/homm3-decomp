@@ -56,7 +56,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", 0x800);
-    backgroundBorder->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new button(246, 298, 100, 48,

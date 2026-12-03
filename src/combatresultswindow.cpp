@@ -145,7 +145,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     Widgets.push_back(new bitmapBorder(
         0, 0, 470, 561, BACKGROUND_ID, "CPResult.pcx", 0x800));
-    static_cast<bitmapBorder*>(Widgets.back())->setPlayerPaletteColors(
+    static_cast<bitmapBorder*>(Widgets.back())->SetPlayerPaletteColors(
         gpGame->getLocalPlayerGamePos());
 
     Widgets.push_back(new textWidget(

@@ -272,7 +272,7 @@ void bitmapBorder::draw() const
 // Inlined in Main's SET_PALETTE arm.
 DC_ADDRESS(0x054988, 0x38)
 MAC_ADDRESS(0x05e9dc, 0x6c)
-void bitmapBorder::setPalette(const char* palette_name)
+void bitmapBorder::SetPalette(const char* palette_name)
 {
     if (borderBitmap) {
         TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
@@ -306,7 +306,7 @@ int bitmapBorder::getRealHeight() const
 VA(0x004504c0, 0x5B)
 DC_ADDRESS(0x0549c0, 0x2a)
 MAC_ADDRESS(0x05ea48, 0x74)
-void bitmapBorder::setImage(const char* bitmap_name)
+void bitmapBorder::SetImage(const char* bitmap_name)
 {
     if (borderBitmap != NULL) {
         if (strcmp(borderBitmap->get_Name(), bitmap_name) == 0)
@@ -319,7 +319,7 @@ void bitmapBorder::setImage(const char* bitmap_name)
 VA(0x00450520, 0x2D)
 DC_ADDRESS(0x0549ec, 0x34)
 MAC_ADDRESS(0x05eabc, 0x50)
-void bitmapBorder::setPlayerPaletteColors(int whichPlayer)
+void bitmapBorder::SetPlayerPaletteColors(int whichPlayer)
 {
     ::setPlayerPaletteColors(borderBitmap->GetPalette().m_colors.m_data, whichPlayer);
     ::setPlayerPaletteColors(borderBitmap->GetPalette24(), whichPlayer);
@@ -339,13 +339,13 @@ int bitmapBorder::main(message& msg)
     } else if (msg.id == MESSAGE_WIDGET && msg.codeY == id) {
         switch (msg.codeX) {
         case WIDGET_SET_PALETTE:
-            setPalette(msg.m_extraText);
+            SetPalette(msg.m_extraText);
             return 1;
         case WIDGET_SET_IMAGE:
-            setImage(msg.m_extraText);
+            SetImage(msg.m_extraText);
             return 1;
         case WIDGET_SET_PLAYER_PALETTE_COLORS:
-            setPlayerPaletteColors(msg.extra);
+            SetPlayerPaletteColors(msg.extra);
             return 1;
         }
     }
@@ -396,7 +396,7 @@ void bitmapBorder16::draw() const
 VA(0x00450810, 0x44)
 DC_ADDRESS(0x054bf0, 0x3a)
 MAC_ADDRESS(0x05ed8c, 0x78)
-void bitmapBorder16::draw2() const
+void bitmapBorder16::Draw2() const
 {
     if (borderBitmap16) {
         Bitmap16Bit* screen = gpWindowManager->screenBitmap;
@@ -427,7 +427,7 @@ int bitmapBorder16::getRealHeight() const
 // hi-colour loader. No VA: inlined into Main.
 DC_ADDRESS(0x054c6c, 0x2c)
 MAC_ADDRESS(0x05ee3c, 0x74)
-void bitmapBorder16::setImage(const char* bitmap_name)
+void bitmapBorder16::SetImage(const char* bitmap_name)
 {
     if (borderBitmap16 != NULL) {
         if (strcmp(borderBitmap16->get_Name(), bitmap_name) == 0)
@@ -458,7 +458,7 @@ int bitmapBorder16::main(message& msg)
         case WIDGET_SET_PALETTE:
             return 1;
         case WIDGET_SET_IMAGE:
-            setImage(msg.m_extraText);
+            SetImage(msg.m_extraText);
             return 1;
         }
     }

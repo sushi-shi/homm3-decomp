@@ -332,7 +332,7 @@ void type_sacrifice_window::createArtifactWidgets(
         0, 0, 600, 593, widget_id++,
         gpGame->m_gameVersion >= GAME_VERSION_SOD ? "AltrArt2.pcx" : "AltarArt.pcx",
         0x800);
-    backgroundBorder->setPlayerPaletteColors(cur_player);
+    backgroundBorder->SetPlayerPaletteColors(cur_player);
     Widgets.push_back(backgroundBorder);
     artifact_widgets.push_back(backgroundBorder);
 
@@ -492,7 +492,7 @@ void type_sacrifice_window::createCreatureWidgets(
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 593, widget_id++, "AltarMon.pcx", 0x800);
-    backgroundBorder->setPlayerPaletteColors(cur_player);
+    backgroundBorder->SetPlayerPaletteColors(cur_player);
     Widgets.push_back(backgroundBorder);
     creature_widgets.push_back(backgroundBorder);
 
@@ -1805,7 +1805,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 485, widgetId++, "SkTrnBk.pcx", 0x800);
-    backgroundBorder->setPlayerPaletteColors(
+    backgroundBorder->SetPlayerPaletteColors(
         gpGame->getLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
