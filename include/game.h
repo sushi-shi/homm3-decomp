@@ -209,7 +209,7 @@ SIZE(HeroExtra, 0x334);
 // the elemental schools: that operation belongs to the Conflux callers.
 struct type_university {
 public:
-    TSecondarySkill m_skills[4];
+    TSecondarySkill skills[4];
     type_university* initializeMagicSkills();
 };
 SIZE(type_university, 0x10);

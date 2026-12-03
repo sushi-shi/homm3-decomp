@@ -1839,7 +1839,7 @@ void aiVisitUniversity(hero* currentHero, type_university* university)
         long bestValue = 0;
 
         for (int i = 0; i < 4; i++) {
-            int skill = university->m_skills[i];
+            int skill = university->skills[i];
             if (traits.m_gainSecondarySkillChance[skill]
                 && currentHero->getSecondarySkill(TSecondarySkill(skill)) <= 0
                 && wantsSkill(currentHero, TSecondarySkill(skill), 1)) {
@@ -2090,7 +2090,7 @@ static long valueOfUniversity(const hero* currentHero,
         &akHeroClassTraits[currentHero->hero_class];
     long total = 0;
     for (int i = 0; i < 4; i++) {
-        int skill = university->m_skills[i];
+        int skill = university->skills[i];
         if (traits->m_gainSecondarySkillChance[skill]) {
             if (currentHero->getSecondarySkill(TSecondarySkill(skill)) <= 0) {
                 if (wantsSkill(currentHero, TSecondarySkill(skill), 1))

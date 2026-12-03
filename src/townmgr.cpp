@@ -4658,10 +4658,10 @@ VA(0x005d2d80, 0x1E)
 MAC_ADDRESS(0x1cfbcc, 0x24)
 type_university* type_university::initializeMagicSkills()
 {
-    m_skills[0] = eSecSkillSchoolOfFireMagic;
-    m_skills[1] = eSecSkillSchoolOfAirMagic;
-    m_skills[2] = eSecSkillSchoolOfWaterMagic;
-    m_skills[3] = eSecSkillSchoolOfEarthMagic;
+    skills[0] = eSecSkillSchoolOfFireMagic;
+    skills[1] = eSecSkillSchoolOfAirMagic;
+    skills[2] = eSecSkillSchoolOfWaterMagic;
+    skills[3] = eSecSkillSchoolOfEarthMagic;
     return this;
 }
 

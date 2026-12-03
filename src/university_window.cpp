@@ -141,11 +141,11 @@ type_university_window::type_university_window(
     selection_widgets.push_back(newWidget);
 
     for (int i = 0; i < 4; ++i) {
-        skills[i].m_skill = university->m_skills[i];
+        skills[i].m_skill = university->skills[i];
 
         skills[i].m_button = new type_university_skill_button(
             g_buttonPositions[i].x, g_buttonPositions[i].y, 44, 44,
-            widgetId++, "SecSkill.def", university->m_skills[i]);
+            widgetId++, "SecSkill.def", university->skills[i]);
         Widgets.push_back(skills[i].m_button);
         selection_widgets.push_back(skills[i].m_button);
 

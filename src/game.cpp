@@ -4153,7 +4153,7 @@ void game::randomizeUniversity(NewmapCell* cell)
             skill = TSecondarySkill(skill + 1);
         }
 
-        university.m_skills[i] = skill;
+        university.skills[i] = skill;
         availableSkills[skill] = false;
         --availableCount;
     }
