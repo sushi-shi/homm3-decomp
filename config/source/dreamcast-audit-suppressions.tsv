@@ -430,9 +430,9 @@ sacrifice_window.obj	0x123e8c	48a2035b25bc	10	Complete exact decorated symbol ?s
 sacrifice_window.obj	0x125aac	6edc9d1c1b1e	10	Complete exact decorated symbol ?update_offering@@YIXPAViconWidget@@PAVtextWidget@@PBUtype_artifact_offering@@@Z encodes const type_artifact_offering *; Dreamcast records const type_artifact_offering &, so this is a versioned ABI difference.
 sacrifice_window.obj	0x125b3c	48a2035b25bc	10	Complete exact decorated symbol ?update_slot@type_sacrifice_window@@AAEXJ@Z encodes long; Dreamcast records TArtifactSlot, so this is a versioned ABI difference.
 sacrifice_window.obj	0x1262e4	48a2035b25bc	10	Complete exact decorated symbol ?artifact_click@type_sacrifice_window@@QAEXJE@Z encodes long; Dreamcast records TArtifactSlot, so this is a versioned ABI difference.
-remote.obj	0x11b940	facaa7fe5777	10	Complete exact decorated symbol ?calcCrcLong@@YIKPBEI@Z encodes unsigned long; Dreamcast records int, so this is a versioned ABI difference.
-remote.obj	0x11b940	e03ace263ea8	10	Complete exact decorated symbol ?calcCrcLong@@YIKPBEI@Z encodes const unsigned char *; Dreamcast records unsigned char *, so this is a versioned ABI difference.
-remote.obj	0x11b940	13f075f0d481	10	Complete exact decorated symbol ?calcCrcLong@@YIKPBEI@Z encodes unsigned int; Dreamcast records int, so this is a versioned ABI difference.
+remote.obj	0x11b940	facaa7fe5777	10	Complete exact decorated symbol ?calc_crc_long@@YIKPBEI@Z encodes unsigned long; Dreamcast records int, so this is a versioned ABI difference.
+remote.obj	0x11b940	e03ace263ea8	10	Complete exact decorated symbol ?calc_crc_long@@YIKPBEI@Z encodes const unsigned char *; Dreamcast records unsigned char *, so this is a versioned ABI difference.
+remote.obj	0x11b940	13f075f0d481	10	Complete exact decorated symbol ?calc_crc_long@@YIKPBEI@Z encodes unsigned int; Dreamcast records int, so this is a versioned ABI difference.
 remote.obj	0x11cb48	a38f48419157	10	Complete exact decorated symbol ??0CChatEdit@@QAE@HHHHHPAD0W4TColor@font@@W4EJustify@2@0HHHHHH@Z encodes font::TColor; Dreamcast records int, so this is a versioned ABI difference.
 philai.obj	0x10d7b8	fe91c718634e	10	Complete exact decorated symbol ?getArtifactPurchasePrice@@YIJW4TArtifact@@JPAW4EGameResource@@@Z encodes EGameResource *; Dreamcast records EGameResource &, so this is a versioned ABI difference.
 philai.obj	0x112208	d1b5640f1c10	10	Complete exact decorated symbol ?aiRecruitRefugees@@YIXPAVhero@@W4TCreatureType@@PAF@Z encodes short *; Dreamcast records short &, so this is a versioned ABI difference.

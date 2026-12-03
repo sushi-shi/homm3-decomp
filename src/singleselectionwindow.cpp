@@ -1513,7 +1513,7 @@ void t_map_list_update::go()
     TSingleSelectionWindow* win = g_singleSelectionWindow;
     CTransferHeaderInfoInitMsg msg(
         win->m_transferHeaders.size());
-    transmitRemoteDataDPID(&msg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:1262
@@ -1556,10 +1556,10 @@ void CNewPlayerUpdateProc::headerConfirmed()
 DC_ADDRESS(0x1483a8, 0x50)
 inline void CNewPlayerUpdateProc::requestConfirmation()
 {
-    logFile.log(DATA_COMPGEN(0x006834d0, requestingConfirmLog,
+    logFile.Log(DATA_COMPGEN(0x006834d0, requestingConfirmLog,
                     "Requesting confirmation: %d"));
     CReqHeaderConfirmMsg msg;
-    transmitRemoteDataDPID(&msg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
 
 // Stream up to five header rows per throttle window at the joining
@@ -1580,7 +1580,7 @@ void t_map_list_update::tick()
             CMapFileNameMsg msg(
                 1, m_nextHeader, header.m_setup.m_filename,
                 header.m_setup.alignment, header.m_fileTime);
-            transmitRemoteDataDPID(&msg, m_dpid, true, false);
+            TransmitRemoteDataDPID(&msg, m_dpid, true, false);
             ++m_nextHeader;
             if (m_requests.size() > 0)
                 handleRequests();
@@ -1638,14 +1638,14 @@ MAC_ADDRESS(0x16fe24, 0xf0)
 void t_map_list_update::finish()
 {
     CGameHeaderInfoEndMsg endMsg;
-    transmitRemoteDataDPID(&endMsg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&endMsg, m_dpid, false, true);
 
     CSetFilterMsg filterMsg(g_singleSelectionWindow->filterSize);
-    transmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
 
     CScrollMsg scrollMsg(g_singleSelectionWindow->currentMap,
                          g_singleSelectionWindow->currentIndex);
-    transmitRemoteDataDPID(&scrollMsg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&scrollMsg, m_dpid, false, true);
 }
 
 VA(0x005789F0, 0x9E)
@@ -1657,7 +1657,7 @@ void CNewPlayerUpdateProc::go()
         g_singleSelectionWindow->gameVersion,
         g_singleSelectionWindow->m_headersA.size(),
         g_singleSelectionWindow->loadMode);
-    transmitRemoteDataDPID(&initMsg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&initMsg, m_dpid, false, true);
 }
 
 // The original 1024 header stream. Dreamcast CodeView proves the i local,
@@ -1687,7 +1687,7 @@ void CNewPlayerUpdateProc::tick()
                 CMapFileNameMsg msg(
                     0, m_nextHeader, header.m_setup.m_filename,
                     header.m_setup.alignment, header.m_fileTime);
-                transmitRemoteDataDPID(&msg, m_dpid, true, false);
+                TransmitRemoteDataDPID(&msg, m_dpid, true, false);
             }
 
             ++m_nextHeader;
@@ -1976,32 +1976,32 @@ MAC_ADDRESS(0x170950, 0x240)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d4
 void CNewPlayerUpdateProc::finish()
 {
     CGameHeaderInfoEndMsg endMsg;
-    transmitRemoteDataDPID(&endMsg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&endMsg, m_dpid, false, true);
 
     CSetFilterMsg filterMsg(g_singleSelectionWindow->filterSize);
-    transmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
 
     CScrollMsg scrollMsg(g_singleSelectionWindow->currentMap,
                          g_singleSelectionWindow->currentIndex);
-    transmitRemoteDataDPID(&scrollMsg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&scrollMsg, m_dpid, false, true);
 
     g_singleSelectionWindow->sendSetupInfo(m_dpid);
 
     if (g_singleSelectionWindow->inAdvancedOptions) {
         CClickMsg clickMsg(129);
-        transmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
+        TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
     } else {
         if (g_singleSelectionWindow->inScenarioOptions) {
             CClickMsg clickMsg(128);
-            transmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
+            TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
         } else if (g_singleSelectionWindow->m_inFilterOptions) {
             CClickMsg clickMsg(130);
-            transmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
+            TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
         }
     }
 
     CClickMsg clickMsg(gpGame->sSetup.difficulty + 107);
-    transmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
+    TransmitRemoteDataDPID(&clickMsg, m_dpid, false, true);
     g_singleSelectionWindow->sendPlayerPositions(m_dpid);
     g_singleSelectionWindow->checkFaces();
     g_singleSelectionWindow->sendPlayerFaces();
@@ -2071,9 +2071,9 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     }
 
     if (!loadMode && !saveGameMode && gbRemoteOn && g_dPlay)
-        g_dPlay->setNetMsgHandler(&netMsgHandler);
+        g_dPlay->SetNetMsgHandler(&netMsgHandler);
 
-    logFile.log(
+    logFile.Log(
         DATA_COMPGEN(0x00683688, selectionWindowIsHostLog,
                      "TSingleSelectionWindow::IsHost()=%d"),
         isHost());
@@ -2403,8 +2403,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             slider::BLUE, 0);
         chatSlider->setResolution(0);
         chatSlider->setState(0);
-        chatMan.updateWidget(chatWidget, false, 5);
-        chatMan.setPosition(-1);
+        chatMan.UpdateWidget(chatWidget, false, 5);
+        chatMan.SetPosition(-1);
 
         CSingleSelectionChatEdit* edit =
             new CSingleSelectionChatEdit(
@@ -3057,7 +3057,7 @@ void TSingleSelectionWindow::setupLoadGameMode()
                 GetWidget(179)->hide();
 
             CNewPlayerMsg msg(&g_thisNetPlayerInfo, gameVersion);
-            transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
 
             CAutoArray<CDPlayPlayer> playerArray;
             g_dPlay->EnumPlayers(&playerArray, NULL, 0);
@@ -3073,7 +3073,7 @@ void TSingleSelectionWindow::setupLoadGameMode()
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
         for (int i = 0; i < g_hotSeatMan->playerCount; ++i) {
-            CNetPlayerInfo player(g_hotSeatMan->getName(i), i + 1);
+            CNetPlayerInfo player(g_hotSeatMan->GetName(i), i + 1);
             setNewPlayerSlot(&player);
         }
         g_thisNetPlayerInfo.dpid = 1;
@@ -3119,7 +3119,7 @@ void TSingleSelectionWindow::setupNewGameMode()
                 GetWidget(179)->hide();
 
             CNewPlayerMsg msg(&g_thisNetPlayerInfo, gameVersion);
-            transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
 
             CAutoArray<CDPlayPlayer> playerArray;
             g_dPlay->EnumPlayers(&playerArray, NULL, 0);
@@ -3135,7 +3135,7 @@ void TSingleSelectionWindow::setupNewGameMode()
         }
     } else if (iMPNetProtocol == MP_HOTSEAT) {
         for (int i = 0; i < g_hotSeatMan->playerCount; ++i) {
-            CNetPlayerInfo player(g_hotSeatMan->getName(i), i + 1);
+            CNetPlayerInfo player(g_hotSeatMan->GetName(i), i + 1);
             setNewPlayerSlot(&player);
         }
         g_thisNetPlayerInfo.dpid = 1;
@@ -3397,7 +3397,7 @@ void TSingleSelectionWindow::setupScenarioOptions(unsigned char randomMaps)
                     getHeaders(&m_transferHeaders);
                 } else {
                     CNetMsg msg(RS_HEADERS_REQUEST, sizeof(CNetMsg));
-                    transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+                    TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
                 }
             }
         }
@@ -4964,7 +4964,7 @@ void TSingleSelectionWindow::sortMaps(int how, bool sendSortMsg,
     }
     if (gbRemoteOn != 0 && isHost() && sendSortMsg != 0) {
         CSortMapsMsg msg(how, sortDirection);
-        transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+        TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
     if (SelectionHeaders.size() != 0)
         updateGameVars();
@@ -4988,10 +4988,10 @@ void TSingleSelectionWindow::updateAllyEnemyFlags(bool update)
     if (saveGameMode || (loadMode && !isMultiPlayer()))
         return;
 
-    if (!flagBack->isSaved())
-        flagBack->save(456, 402);
+    if (!flagBack->IsSaved())
+        flagBack->Save(456, 402);
     else if (update)
-        flagBack->restore(0);
+        flagBack->Restore(0);
 
     if (saveGameMode) {
         playerPos = gpGame->getLocalPlayerGamePos();
@@ -5146,7 +5146,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
         if (gbRemoteOn && !saveGameMode && isHost()
                 && !m_randomMapSelected) {
             CScrollMsg scrollMsg(currentMap, currentIndex);
-            transmitRemoteDataDPID(&scrollMsg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&scrollMsg, NET_BROADCAST_DPID, false, true);
         }
     }
     if (isHost()) {
@@ -5269,7 +5269,7 @@ void TSingleSelectionWindow::setFilter(int size)
     update();
     if (gbRemoteOn != 0 && isHost()) {
         CSetFilterMsg filterMsg(size);
-        transmitRemoteDataDPID(&filterMsg, NET_BROADCAST_DPID, false, true);
+        TransmitRemoteDataDPID(&filterMsg, NET_BROADCAST_DPID, false, true);
     }
 }
 
@@ -5571,7 +5571,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
         case SSW_RANDOM_MAP_MONSTERS_ANY:
         case SSW_SHOW_RANDOM_MAPS: {
             CClickMsg netMsg(msg->codeY);
-            transmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             break;
         }
         }
@@ -5582,7 +5582,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
         msg->codeY = DIALOG_RETURN_CANCEL;
         *exitFlag = 1;
         if (isMultiPlayer() && !saveGameMode)
-            remoteCleanup();
+            RemoteCleanup();
         if (saveGameMode)
             memset(g_saveGameName, 0, sizeof(g_saveGameName));
         break;
@@ -5621,7 +5621,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             townType = pickPrevAlignment(legal, townType);
             thisPlayer->m_townIndex = townType;
             CTownUpdateMsg netMsg(i, townType);
-            transmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             updateTown(i,
                        static_cast<TTownType>(thisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                        0);
@@ -5650,7 +5650,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             townType = pickNextAlignment(legal, townType);
             thisPlayer->m_townIndex = townType;
             CTownUpdateMsg netMsg(i, townType);
-            transmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
             updateTown(i,
                        static_cast<TTownType>(thisPlayer->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                        0);
@@ -5668,7 +5668,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
     case SSW_HERO_PREV_LAST: {
         if (!isHost()) {
             CRequestHeroFaceMsg netMsg(-1);
-            transmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
         } else {
             int clickPos = msg->codeY - SSW_HERO_PREV_FIRST;
             CNetPlayerHandlerPlayer* thisPlayer =
@@ -5677,7 +5677,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
                 getHeroFace(-1, thisPlayer);
                 CRequestHeroFaceReplyMsg netMsg(
                     thisPlayer->m_playerPos, thisPlayer->m_heroIndex);
-                transmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+                TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
                 drawHeroAdvancedOption(clickPos, 1, -1);
             }
         }
@@ -5693,7 +5693,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
     case SSW_HERO_NEXT_LAST: {
         if (!isHost()) {
             CRequestHeroFaceMsg netMsg(1);
-            transmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
         } else {
             int clickPos = msg->codeY - SSW_HERO_NEXT_FIRST;
             CNetPlayerHandlerPlayer* thisPlayer =
@@ -5702,7 +5702,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
                 getHeroFace(1, thisPlayer);
                 CRequestHeroFaceReplyMsg netMsg(
                     thisPlayer->m_playerPos, thisPlayer->m_heroIndex);
-                transmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
+                TransmitRemoteDataDPID(&netMsg, NET_BROADCAST_DPID, false, true);
                 drawHeroAdvancedOption(clickPos, 1, -1);
             }
         }
@@ -5997,7 +5997,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
                 thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_GOLD;
             if (gbRemoteOn) {
                 CSetAGRMsg msg(i, thisPlayer->m_startBonusIndex);
-                transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+                TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
             }
             drawHeroAdvancedOption(i, 1, -1);
         }
@@ -6029,7 +6029,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
                 thisPlayer->m_startBonusIndex = NEW_MAP_BONUS_RANDOM;
             if (gbRemoteOn) {
                 CSetAGRMsg msg(i, thisPlayer->m_startBonusIndex);
-                transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+                TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
             }
             drawHeroAdvancedOption(i, 1, -1);
         }
@@ -6124,27 +6124,27 @@ int TSingleSelectionWindow::exitDialog(message& msg)
 {
     if (!loadMode && !saveGameMode) {
         if (gbRemoteOn)
-            g_dPlay->setNetMsgHandler(NULL);
+            g_dPlay->SetNetMsgHandler(NULL);
     }
 
     if (gbRemoteOn && !saveGameMode) {
-        chatMan.clearChat();
-        logFile.log(DATA_COMPGEN(0x0068385c, exitLobbyLog,
+        chatMan.ClearChat();
+        logFile.Log(DATA_COMPGEN(0x0068385c, exitLobbyLog,
             "Starting multiplayer game!!! Or maybe exiting??"));
         for (int i = 0; i < kNumPlayers; ++i) {
             CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(i);
             if (player)
-                logFile.log(DATA_COMPGEN(0x00683840, exitLobbySeatLog,
+                logFile.Log(DATA_COMPGEN(0x00683840, exitLobbySeatLog,
                                 "Player[%d]=[%s],dpid=[%d]"),
                             i, player->sName, player->dpid);
         }
         CNetPlayerHandlerPlayer* player = getThisPlayer();
         if (player)
-            logFile.log(DATA_COMPGEN(0x00683828, exitLobbySelfLog,
+            logFile.Log(DATA_COMPGEN(0x00683828, exitLobbySelfLog,
                             "THis player is at [%d]"),
                         player->m_playerPos);
         else
-            logFile.log(DATA_COMPGEN(0x0068380c, exitLobbyNoSelfLog,
+            logFile.Log(DATA_COMPGEN(0x0068380c, exitLobbyNoSelfLog,
                             "This player was not found"));
     }
 
@@ -6432,7 +6432,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         case RS_HEADERS_REQUEST:
             break;
         default:
-            destroyMsg(pNetMsg);
+            DestroyMsg(pNetMsg);
             return false;
         }
     }
@@ -6454,8 +6454,8 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     case RS_GAME_TRANSMIT_INIT: {
         netPlayerHandler = 1;
         if (getThisPlayer() && getThisPlayer()->m_playerPos == -1) {
-            destroyMsg(pNetMsg);
-            remoteCleanup();
+            DestroyMsg(pNetMsg);
+            RemoteCleanup();
             cancel = true;
             NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_HOST_LAUNCHED_WITHOUT_PLAYER),
@@ -6463,7 +6463,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
             return true;
         }
         if (onGameTransmitInitMsg(pNetMsg)) {
-            destroyMsg(pNetMsg);
+            DestroyMsg(pNetMsg);
             return true;
         }
     }
@@ -6479,7 +6479,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         break;
     case RS_SET_AS_HOST:
         if (gbNoCDRom) {
-            remoteCleanup();
+            RemoteCleanup();
             NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_HOST_LEFT_GAME_CD_REQUIRED),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -6503,7 +6503,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     case RS_GAME_HEADER_INFO_INIT:
         if (!onGameHeaderInfoInitMsg(pNetMsg)) {
             cancel = true;
-            destroyMsg(pNetMsg);
+            DestroyMsg(pNetMsg);
             return true;
         }
         break;
@@ -6580,7 +6580,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
         break;
     }
 
-    destroyMsg(pNetMsg);
+    DestroyMsg(pNetMsg);
     return false;
 }
 
@@ -6634,7 +6634,7 @@ void TSingleSelectionWindow::onPingMsg(CNetMsg* pNetMsg)
 {
     CPingResponseMsg response(static_cast<CPingMsg*>(pNetMsg)->m_pingTime,
                       RS_SETUP_PING_RESPONSE);
-    transmitRemoteDataDPID(&response, pNetMsg->m_dpidFrom, false, true);
+    TransmitRemoteDataDPID(&response, pNetMsg->m_dpidFrom, false, true);
 }
 
 // Original: TSingleSelectionWindow::OnPingResponseMsg;
@@ -6662,8 +6662,8 @@ bool TSingleSelectionWindow::checkMissingHeaders(unsigned long dpidHost)
     for (i = 0; i < m_headersA.size(); ++i) {
         if (m_headersA[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(0, i);
-            transmitRemoteDataDPID(&msg, dpidHost, false, true);
-            logFile.log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
+            TransmitRemoteDataDPID(&msg, dpidHost, false, true);
+            logFile.Log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
                             "Missing Header [%d]"),
                         i);
             missing = true;
@@ -6672,8 +6672,8 @@ bool TSingleSelectionWindow::checkMissingHeaders(unsigned long dpidHost)
     for (i = 0; i < m_transferHeaders.size(); ++i) {
         if (m_transferHeaders[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(1, i);
-            transmitRemoteDataDPID(&msg, dpidHost, false, true);
-            logFile.log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
+            TransmitRemoteDataDPID(&msg, dpidHost, false, true);
+            logFile.Log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
                             "Missing Header [%d]"),
                         i);
             missing = true;
@@ -6751,14 +6751,14 @@ bool TSingleSelectionWindow::onMapFileNameMsg(CNetMsg* pNetMsg)
             SelectionHeaders[mapFileNameMsg->m_nbr] = temp;
         } else {
             CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_nbr);
-            transmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
+            TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
         }
     } else {
 #if !defined(HOMM3_TARGET_MAC)
         chdir("..");
 #endif
         CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_nbr);
-        transmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
+        TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);
     }
     return true;
 }
@@ -6772,7 +6772,7 @@ bool TSingleSelectionWindow::onMapHeaderRequestMsg(CNetMsg* pNetMsg)
     CMapHeaderRequestMsg* pMsg = static_cast<CMapHeaderRequestMsg*>(pNetMsg);
     pNewPlayerUpdateMan->headerRequested(pNetMsg->m_dpidFrom,
                                          pMsg->m_flag, pMsg->m_nbr);
-    logFile.log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
+    logFile.Log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
                     "Header requested [%d] [%d] [%d]"),
                  pNetMsg->m_dpidFrom, pMsg->m_flag, pMsg->m_nbr);
     return true;
@@ -6785,7 +6785,7 @@ MAC_ADDRESS(0x1809f0, 0x68)
 bool TSingleSelectionWindow::onHeaderConfirmMsg(CNetMsg* pNetMsg)
 {
     pNewPlayerUpdateMan->headerConfirmed(pNetMsg->m_dpidFrom);
-    logFile.log(DATA_COMPGEN(0x006838c0, headerConfirmedLog,
+    logFile.Log(DATA_COMPGEN(0x006838c0, headerConfirmedLog,
                     "Header confirmed [%d]"), pNetMsg->m_dpidFrom);
     return true;
 }
@@ -6797,10 +6797,10 @@ MAC_ADDRESS(0x180ba4, 0x80)
 bool TSingleSelectionWindow::onReqHeaderConfirmMsg(CNetMsg* pNetMsg)
 {
     if (!checkMissingHeaders(pNetMsg->m_dpidFrom)) {
-        logFile.log(DATA_COMPGEN(0x006838ac, noMissingHeadersLog,
+        logFile.Log(DATA_COMPGEN(0x006838ac, noMissingHeadersLog,
                         "No Missing Headers"));
         // DC 6715 constructs and sends the temporary in one expression.
-        transmitRemoteDataDPID(&CHeaderConfirmMsg(), pNetMsg->m_dpidFrom,
+        TransmitRemoteDataDPID(&CHeaderConfirmMsg(), pNetMsg->m_dpidFrom,
                                false, true);
     }
     return true;
@@ -6812,7 +6812,7 @@ DC_ADDRESS(0x140670, 0x7c)
 MAC_ADDRESS(0x18128c, 0x50)
 inline void updateTurnDuration()
 {
-    g_turnDuration.setDuration(
+    g_turnDuration.SetDuration(
         g_turnDurationMinutes[gpGame->sSetup.turnDuration] * 60000);
 }
 
@@ -6828,7 +6828,7 @@ bool TSingleSelectionWindow::onPlayerDroppedMsg(CNetMsg* pNetMsg)
     m_commonGameContext = getCommonGameVersion();
     pNewPlayerUpdateMan->playerDropped(pNetMsg->m_dpidFrom);
     if (player)
-        chatMan.playerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->sName);
+        chatMan.PlayerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->sName);
     updateNameLists();
     displayChat();
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -6859,7 +6859,7 @@ bool TSingleSelectionWindow::sendPlayerPositions(
 {
     CUpdatePlayerPosMsg msg(m_players.m_humanPlayers,
                             m_players.m_computerPlayers);
-    transmitRemoteDataDPID(&msg, dpidTo, true, true);
+    TransmitRemoteDataDPID(&msg, dpidTo, true, true);
     return true;
 }
 
@@ -6881,7 +6881,7 @@ bool TSingleSelectionWindow::sendSetupInfo(
     msg.m_computerTeamCount = m_randomMapOptions.m_computerTeamCount;
     msg.m_waterContent = m_randomMapOptions.m_waterContent;
     msg.m_monsterStrength = m_randomMapOptions.m_monsterStrength;
-    transmitRemoteDataDPID(&msg, dpid, false, true);
+    TransmitRemoteDataDPID(&msg, dpid, false, true);
     return 1;
 }
 
@@ -7066,18 +7066,18 @@ MAC_ADDRESS(0x181694, 0x268)  // anchor-callee RS_NEW_PLAYER arm; owns the 'OnNe
 bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* pNetMsg)
 {
     CNewPlayerMsg* msg = static_cast<CNewPlayerMsg*>(pNetMsg);
-    logFile.log(DATA_COMPGEN(0x0068392c, onNewPlayerLog,
+    logFile.Log(DATA_COMPGEN(0x0068392c, onNewPlayerLog,
                              "OnNewPlayerMsg (%d)"),
                 msg->m_playerInfo.dpid);
     if (isHost()) {
         if (!isVersionCompatible(msg->m_version)) {
-            logFile.log(
+            logFile.Log(
                 DATA_COMPGEN(0x00683904, incompatibleVersionLog,
                              "New Player has incompatible version #%s"),
                 msg->m_version);
             const char* errText = (*g_generalText)[GENERAL_TEXT_NETWORK_VERSION_MISMATCH_FORMAT];
             CBadVersionMsg reply(gameVersion, errText);
-            transmitRemoteDataDPID(&reply, pNetMsg->m_dpidFrom, false, true);
+            TransmitRemoteDataDPID(&reply, pNetMsg->m_dpidFrom, false, true);
             return true;
         }
     }
@@ -7101,7 +7101,7 @@ bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* pNetMsg)
 #if defined(HOMM3_TARGET_MAC)
     makeHeroFilter();
 #endif
-    chatMan.playerEnterMsg((*g_generalText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
+    chatMan.PlayerEnterMsg((*g_generalText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
                    msg->m_playerInfo.sName);
     displayChat();
     return true;
@@ -7188,7 +7188,7 @@ bool TSingleSelectionWindow::onGameHeaderInfoMsg(CNetMsg* pNetMsg)
 {
     CGameHeaderInfoMsg msg;
     msg.readMessage(pNetMsg);
-    logFile.log(DATA_COMPGEN(0x00683940, recvGameHeaderLog,
+    logFile.Log(DATA_COMPGEN(0x00683940, recvGameHeaderLog,
                              "Rec'd game header [%d]"),
                 msg.m_nbr);
     if (msg.m_flag) {
@@ -7223,7 +7223,7 @@ DC_ADDRESS(0x141450, 0x68)
 MAC_ADDRESS(0x18266c, 0x38)
 inline void TSingleSelectionWindow::onChatWindowSlider(int newIndex)
 {
-    chatMan.setPosition(newIndex);
+    chatMan.SetPosition(newIndex);
     displayChat();
 }
 
@@ -7263,15 +7263,15 @@ inline void TSingleSelectionWindow::sendChat(
     if (strcmpi(cChat,
                  g_generalText->GetText(GENERAL_TEXT_CHAT_PING_COMMAND)) == 0) {
         CPingMsg msg(GameTime::Get(), RS_SETUP_PING);
-        transmitRemoteDataDPID(&msg, dpid, false, false);
+        TransmitRemoteDataDPID(&msg, dpid, false, false);
         return;
     }
 
-    chatMan.addChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
+    chatMan.AddChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
             g_thisNetPlayerInfo.sName, cChat);
     displayChat();
     CChatMsg msg(cChat);
-    transmitRemoteDataDPID(&msg, dpid, false, true);
+    TransmitRemoteDataDPID(&msg, dpid, false, true);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:7212
@@ -7284,7 +7284,7 @@ void TSingleSelectionWindow::receiveChat(
     CNetPlayerInfo* pPlayer = m_players.getPlayer(dpid);
     if (!pPlayer)
         return;
-    chatMan.addChat(
+    chatMan.AddChat(
             DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
             pPlayer->sName, cChat);
     if (!inPopup)
@@ -7297,9 +7297,9 @@ MAC_ADDRESS(0x18291c, 0x104)
 void TSingleSelectionWindow::displayChat()
 {
     if (gbRemoteOn) {
-        chatMan.updateWidget(chatWidget, false, 8);
-        chatSlider->setResolution(chatMan.getCount());
-        chatSlider->setState(chatMan.getPosition());
+        chatMan.UpdateWidget(chatWidget, false, 8);
+        chatSlider->setResolution(chatMan.GetCount());
+        chatSlider->setState(chatMan.GetPosition());
         if (chatShowing) {
             chatWidget->draw();
             chatSlider->draw();
@@ -7364,7 +7364,7 @@ void TSingleSelectionWindow::onRequestHeroFaceMsg(
         return;
     getHeroFace(msg->m_which, player);
     CRequestHeroFaceReplyMsg reply(player->m_playerPos, player->m_heroIndex);
-    transmitRemoteDataDPID(&reply, NET_BROADCAST_DPID, false, true);
+    TransmitRemoteDataDPID(&reply, NET_BROADCAST_DPID, false, true);
     onRequestHeroFaceReplyMsg(&reply, inPopup);
 }
 
@@ -7421,10 +7421,10 @@ DC_ADDRESS(0x141b98, 0x1c4)
 MAC_ADDRESS(0x182d78, 0x218)
 bool TSingleSelectionWindow::onSetAsHostMsg(CNetMsg* pNetMsg)
 {
-    chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+    chatMan.SystemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
     displayChat();
     CNewHostMsg msg(g_thisNetPlayerInfo.dpid);
-    transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+    TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     scenarioOptionsStarted = 0;
     inScenarioOptions = 0;
     notifyNoSaved = 0;
@@ -7472,7 +7472,7 @@ void TSingleSelectionWindow::onNewHostMsg(CNetMsg* pNetMsg)
     else
         sprintf(text, g_generalText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT),
                 DATA_COMPGEN(0x00683958, unknownHostName, "????????????"));
-    chatMan.systemMsg(text);
+    chatMan.SystemMsg(text);
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     update();
 }
@@ -7622,7 +7622,7 @@ void TSingleSelectionWindow::sendPlayerFaces()
         if (pPlayer->isHuman() && pPlayer->m_playerPos != -1) {
             CRequestHeroFaceReplyMsg msg(pPlayer->m_playerPos,
                                          pPlayer->m_heroIndex);
-            transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
     }
 }
@@ -7646,7 +7646,7 @@ bool TSingleSelectionWindow::onBeginGame()
         std::string name = getRandomMapName();
         if (gbRemoteOn) {
             CNetMsg msg(RS_GAME_TRANSMIT_PENDING, sizeof(CNetMsg));
-            transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+            TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
         }
         if (!generateRandomMap(name.c_str()))
             return 0;
@@ -7766,7 +7766,7 @@ bool TSingleSelectionWindow::beginSavedGame()
 
     if (gbRemoteOn) {
         CLaunchingGameMsg msg;
-        transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+        TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
 
     int monthType = giMonthType;
@@ -7833,7 +7833,7 @@ bool TSingleSelectionWindow::beginNewGame()
 
     if (gbRemoteOn) {
         CLaunchingGameMsg msg;
-        transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+        TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
 
     gpGame->setupOrigData();
@@ -8484,7 +8484,7 @@ MAC_ADDRESS(0x185d14, 0x98)
 bool TSingleSelectionWindow::onBadVersionMsg(CNetMsg* pNetMsg)
 {
     CBadVersionMsg* pMsg = static_cast<CBadVersionMsg*>(pNetMsg);
-    remoteCleanup();
+    RemoteCleanup();
     sprintf(gText, pMsg->m_errText, gameVersion, pMsg->m_version);
     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
@@ -8578,42 +8578,42 @@ CNetMsg* CSingleSelectionNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
     case RS_REQUEST_HERO_FACE:
         g_singleSelectionWindow->onRequestHeroFaceMsg(pNetMsg, true);
         msg = GetRemoteData(true, NULL);
-        destroyMsg(msg);
+        DestroyMsg(msg);
         return NULL;
     case RS_TOWN_UPDATE:
         g_singleSelectionWindow->onTownUpdateMsg(pNetMsg, true);
         msg = GetRemoteData(true, NULL);
-        destroyMsg(msg);
+        DestroyMsg(msg);
         return NULL;
     case RS_SETAGR:
         g_singleSelectionWindow->onSetAGRMsg(pNetMsg, true);
         msg = GetRemoteData(true, NULL);
-        destroyMsg(msg);
+        DestroyMsg(msg);
         return NULL;
     case RS_REQUEST_HERO_FACE_REPLY:
         g_singleSelectionWindow->onRequestHeroFaceReplyMsg(pNetMsg, true);
         msg = GetRemoteData(true, NULL);
-        destroyMsg(msg);
+        DestroyMsg(msg);
         return NULL;
     case RS_CHAT_MSG:
         g_singleSelectionWindow->receiveChat(
             pNetMsg->m_dpidFrom, static_cast<CChatMsg*>(pNetMsg)->m_sMsg, true);
         msg = GetRemoteData(true, NULL);
-        destroyMsg(msg);
+        DestroyMsg(msg);
         return NULL;
     case RS_SETUP_PING:
         g_singleSelectionWindow->onPingMsg(pNetMsg);
         msg = GetRemoteData(true, NULL);
-        destroyMsg(msg);
+        DestroyMsg(msg);
         return NULL;
     case RS_SETUP_PING_RESPONSE:
         g_singleSelectionWindow->onPingResponseMsg(pNetMsg, true);
         msg = GetRemoteData(true, NULL);
-        destroyMsg(msg);
+        DestroyMsg(msg);
         return NULL;
     default:
         if (m_wasCompressed)
-            destroyMsg(pNetMsg);
+            DestroyMsg(pNetMsg);
         return NULL;
     }
 }
@@ -8628,7 +8628,7 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     int i;
 
     if (!loadMode && !saveGameMode && gbRemoteOn && g_dPlay)
-        g_dPlay->setNetMsgHandler(NULL);
+        g_dPlay->SetNetMsgHandler(NULL);
 
     delete flagBack;
 

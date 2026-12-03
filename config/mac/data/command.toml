@@ -77,4 +77,4 @@ mac_section = 1
 mac_offset = 0x39fcc
 mac_size = 35
 sha256 = "e34f6786b70133d5417409deccd028781feb2a1a3c67db8e2158953a00584707"
-evidence = "combatManager::main loads TOC1+0x2240 at code0+0x825e0 before the retained CLogFile::log call at0x8260c. The complete 35-byte NUL-terminated format Received action [%d]--> [%d,%d,%d] equals the authored DATA_COMPGEN(0x670218) format and the emitted anonymous literal; no neighboring alignment byte is admitted."
+evidence = "combatManager::main loads TOC1+0x2240 at code0+0x825e0 before the retained CLogFile::Log call at0x8260c. The complete 35-byte NUL-terminated format Received action [%d]--> [%d,%d,%d] equals the authored DATA_COMPGEN(0x670218) format and the emitted anonymous literal; no neighboring alignment byte is admitted."

@@ -28,7 +28,7 @@ domain and the enclosing function is exact:
 | `NormalDialog`, `NormalDialogTimeOut` | `mbType` | `EMBType` (the five DC names only; the `ORDINAL_n` placeholders are not used) |
 | `new button(...)` | `id` `0x7801`/`0x7802` | `DIALOG_RETURN_CANCEL`/`DIALOG_RETURN_OK` |
 | `drawWindow`/`draw(update, low, high)` | `0xffff0001, 0xffff` | `WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH` |
-| `transmitRemoteData` | recipient `0x7f` | `NET_MESSAGE_RECIPIENT_ALL` |
+| `TransmitRemoteData` | recipient `0x7f` | `NET_MESSAGE_RECIPIENT_ALL` |
 
 Other reuses were made by hand where the field or callee proves the domain:
 `WINDOW_SCREEN_WIDTH/HEIGHT` for the 800x600 desktop extent,
@@ -171,7 +171,7 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
   `TSkillMastery` name. creaturetype: the upgraded-dwelling offset is
   `TOWN_DWELLING_COUNT`. cursor: the default stand sequence is `hs_stand_e`.
 - Removed redundant TU-local redeclarations whose owner header is already
-  included: `MemError` (hiscore), `remoteCleanup` (multiplayerwindow),
+  included: `MemError` (hiscore), `RemoteCleanup` (multiplayerwindow),
   `CheckEndGame` (town, with its stale "must not widen its include
   closure" comment; town.cpp includes kb.h).
 - mainmenu: the lever comment now names the lever instead of saying it
@@ -189,7 +189,7 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 | `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::CallManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::ReceiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
 | `include/campaignmovie.h`, `include/campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` (editors-lane proposal 4) | reverted with the same campaign headers: same two exact dips; the values have no game consumer, only campaign-editor ones |
 | `include/armygrp.h` | `kNumRoECreatureTypes = 118` (DC `kNumCreatureTypes`) for `quickherowindow.cpp:126` and `rmg.h`'s `RMG_ROE_CREATURE_TYPE_COUNT`/`RMG_CREATURE_TYPE_COUNT` | reverted: one new identifier in `armygrp.h`, as its own enum or inside `TCreatureType`, lowers exact CUR in `executive::CallManager` (100 -> 99.96%, reported as a MAX drop) and `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%), with smaller dips in command, events and adventuremapwindow |
-| `include/{remote,netmsg}.h` `destroyMsg`; `{advmgr,kb}.h` `getMapExtra`; `{forcefeedback,game}.h` `initImmMouse`/`playImmEffect`; `{misc,mapcell}.h` `random`; `{remote,adventuremapwindow}.h` `sendChat`; `{armygrp,spelldefs}.h` `SpellTargetsASingleArmy`; `{advmgr,smackmgr}.h` `VideoPause/Resume` | the same free function declared in two headers | the comments at several of them record include-set sensitivity; merging needs per-header include changes measured in all images |
+| `include/{remote,netmsg}.h` `DestroyMsg`; `{advmgr,kb}.h` `getMapExtra`; `{forcefeedback,game}.h` `initImmMouse`/`playImmEffect`; `{misc,mapcell}.h` `random`; `{remote,adventuremapwindow}.h` `sendChat`; `{armygrp,spelldefs}.h` `SpellTargetsASingleArmy`; `{advmgr,smackmgr}.h` `VideoPause/Resume` | the same free function declared in two headers | the comments at several of them record include-set sensitivity; merging needs per-header include changes measured in all images |
 | `include/army.h:869/873/969` (`resetPath`, `validRange`, `doHydraAttack`), `game.h:2143` (`TCheatCode::getCode`), `spellbookwindow.h:148` (`getPage`), `campaignbrief.h:482` | declared, never defined or called | no DC procedure matches; removing declarations is known to shift C1 handles (`seerhut.h`'s note), so left for a measured pass |
 | `events.cpp:757/1081/3619`, `dxplay.cpp:27..31`, `philai.cpp`, `kb.cpp`, `singleselectionwindow.cpp`, `advmgr.cpp` | TU-local redeclarations of header functions | dxplay's are needed (the header only has friend declarations); the rest are in non-exact or lever TUs or carry a documented reason |
 | `bitmap816.cpp:293` | `800, 600, 1600` screen extent and pitch | shared library unit without `window.h`; adding the include is an include-set change |
@@ -233,7 +233,7 @@ adopted after all, together with one home per duplicated declaration:
 | `artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (NH3API); hero.cpp's and rmg.cpp's file constants take it as initializer. |
 | `creaturetype.h`, `campaignmovie.h` | owner declarations of `InitializeCreatureTypeTraitsTable` and `initializeCampaignMovieTraitsTable`; kb.cpp's copy of the first goes. |
 | `campaignmovie.h`, `campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` for the campaign editor. |
-| `remote.h`/`netmsg.h`, `kb.h`/`advmgr.h`, `remote.h`/`adventuremapwindow.h`, `armygrp.h`/`spelldefs.h`, `smackmgr.h`/`advmgr.h` | one declaration each for `destroyMsg`, `getMapExtra`, `sendChat`, `SpellTargetsASingleArmy`, `VideoPause`/`VideoResume` (the first header named keeps it). |
+| `remote.h`/`netmsg.h`, `kb.h`/`advmgr.h`, `remote.h`/`adventuremapwindow.h`, `armygrp.h`/`spelldefs.h`, `smackmgr.h`/`advmgr.h` | one declaration each for `DestroyMsg`, `getMapExtra`, `sendChat`, `SpellTargetsASingleArmy`, `VideoPause`/`VideoResume` (the first header named keeps it). |
 | `game.h` | keeps the Immersion hooks (forcefeedback.h would drag the IFC SDK into five callers), with a corrected comment; `random` keeps both declarations (mapcell.h's `__fastcall` copy is what non-/Gr consumers need). |
 
 Still out: `kNumRoECreatureTypes` in `armygrp.h` and the `artifact.h`
@@ -276,8 +276,8 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
 
 | Site | Bug |
 | --- | --- |
-| `remote.cpp` `CChatManager::setMaxLines` | never stores its argument; the arrays are sized from the current `m_maxLines` |
-| `remote.cpp` `lobbyLaunchConnect` | `m_networkDefaultName[21] = 0` writes one past the `char[21]` field |
+| `remote.cpp` `CChatManager::SetMaxLines` | never stores its argument; the arrays are sized from the current `m_maxLines` |
+| `remote.cpp` `LobbyLaunchConnect` | `m_networkDefaultName[21] = 0` writes one past the `char[21]` field |
 | `remote.cpp` `CNetMsgHandler::checkHandleNet` | the abort-popup arm stores through `msgReceived` without the null test the other stores have |
 
 ### Findings not applied (batch 3)
@@ -293,8 +293,8 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
 | `cmbtmgr.cpp` `CombineGroups` (DC only, no retail RVA) | the inner loop has no break: one source stack is added to every empty destination slot (later adds pass the dismissed CREATURE_NONE) | DC behaviour; reported |
 | `cmbtmgr.cpp` `KeepAttack` | `archerIndex` uninitialised for a hex other than the three towers | retail; the comment there says so |
 | `cmbtmgr.cpp` | combat menu ids 0xb798.. (`APP_MENU_COMBAT_ORDINAL_*` placeholders), manager id 0x200, grid extents 11 rows | placeholders or no name |
-| `remote.cpp` `CChatManager` | 20 hard-coded beside the configurable `m_maxLines` (addChat, resumeTimeOuts, clearChat, lineCounts) | retail |
-| `remote.cpp` | `GetRemoteData(bool, bool*)` ignores its second argument; `CAnimatedDlg::drawWindow` draws the base window twice; `CWaitForRemoteBattleDlg::wait` neither reseeds nor skips the devils, unlike its two siblings; the transfer video 0x3f has no `EVideoId` name | retail |
+| `remote.cpp` `CChatManager` | 20 hard-coded beside the configurable `m_maxLines` (AddChat, ResumeTimeOuts, ClearChat, lineCounts) | retail |
+| `remote.cpp` | `GetRemoteData(bool, bool*)` ignores its second argument; `CAnimatedDlg::drawWindow` draws the base window twice; `CWaitForRemoteBattleDlg::Wait` neither reseeds nor skips the devils, unlike its two siblings; the transfer video 0x3f has no `EVideoId` name | retail |
 | `command.cpp` `automate_first_aid_tent` | the wight/wraith arm and the else arm are identical | retail shape |
 | `command.cpp` `GetControl`, `AddArmy`, `SetCombatDirections`, `checkSetMouseDirection` | `int zero` spelling with raw widget ids and status masks; bare loop blocks; FLAGGED volatile | lever code, untouched |
 | `command.cpp` | `m_winner = -1` is `COMBAT_WINNER_NONE` | the enum lives in events.h, not visible here |
@@ -341,7 +341,7 @@ by the renamed enumerators; its CUR held.
   the two HRESULTs in multiplayerwindow and singleselectionwindow.
 - singleselectionwindow: nine TU-local redeclarations whose owner headers
   are included were removed (random/SRand twice, ShowProgressBar,
-  UnloadProgressBar, WritePrefs, shutDown, PollSound, remoteCleanup,
+  UnloadProgressBar, WritePrefs, ShutDown, PollSound, RemoteCleanup,
   saveValid); this also returned `CEnterNameEdit::onKillFocus` to CUR 100
   (MAX was already 100). town: the file-local `extended_dialog` prototype.
 - Comments: orphaned declaration notes, stale "@stub"/"carcass" and

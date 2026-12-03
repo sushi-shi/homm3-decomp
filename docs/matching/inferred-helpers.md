@@ -64,7 +64,7 @@ dropped a function) and **dead** (no remaining caller; removed).
 | `game::getMineCount` | DC victorylossconditions.cpp:417 calls `vector<mine>::size` |
 | `hero::getTargetX/Y/Z`, `clearTarget` | DC events.cpp:6120/6121 and cursor.cpp:983 (whose object shows `hero.h` inline rows elsewhere) |
 | `TObjectType::getRecommendedTerrainCount` | Loki has `getRecommendedTerrainMask` (`0x8363ac0`, returns the member) and calls `bitset::count`/`operator[]` in the slot traits; replaced by that accessor |
-| `CNetPlayerHandlerPlayer::resetTownAndHero`, `getPlayerPos`, `setPlayerPos`, `getHeroIndex`; `CNetPlayerHandler::beginPlayerCycle` | DC singleselectionwindow.cpp:1007..1010, 1031..1070, 1081, 1182..1184 |
+| `CNetPlayerHandlerPlayer::resetTownAndHero`, `GetPlayerPos`, `setPlayerPos`, `getHeroIndex`; `CNetPlayerHandler::beginPlayerCycle` | DC singleselectionwindow.cpp:1007..1010, 1031..1070, 1081, 1182..1184 |
 | `TAdventureMapWindow::drawTownLocatorHighlight`, `showButtonImage` | Mac retail has no call at either caller (DC stubs) |
 | `type_AI_combat_parameters::getRestorationPriorityValue`, `type_AI_spellcaster::shouldRestoreNow` | DC ai_tactical.cpp:2665/2666, 2674 |
 | `type_spell_choice::initializeSelection` | DC ai_tactical.cpp:759..762 and 769..772 |

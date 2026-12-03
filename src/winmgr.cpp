@@ -437,10 +437,10 @@ void heroWindowManager::DoQuickView(heroWindow* window)
                         || msg.id == MESSAGE_LEFT_BUTTON_UP;
                     if (gbRemoteOn && g_dPlay) {
                         CNetMsgHandler* pump =
-                            g_dPlay->getNetMsgHandler();
+                            g_dPlay->GetNetMsgHandler();
                         if (pump) {
                             pump->checkHandleNet(1, NULL);
-                            if (pump->getAbortPopupMsg())
+                            if (pump->GetAbortPopupMsg())
                                 break;
                         }
                     }

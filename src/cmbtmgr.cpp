@@ -635,7 +635,7 @@ int combatManager::open(int newPriority)
     currControl = 1;
     currArmyGroup = 1;
     currArmyIndex = 0;
-    chatMan.pauseTimeOuts();
+    chatMan.PauseTimeOuts();
     bCombatShowIt = 1;
 
     if (IsQuickCombat()) {
@@ -708,7 +708,7 @@ int combatManager::open(int newPriority)
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 
-    chatMan.resumeTimeOuts();
+    chatMan.ResumeTimeOuts();
     netMsgHandlerPause = new CNetMsgHandlerPause();
     NextArmy(false);
     return 0;

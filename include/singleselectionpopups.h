@@ -84,10 +84,10 @@ public:
     {
         if (msg.id != MESSAGE_RIGHT_BUTTON_UP) {
             if (gbRemoteOn && g_dPlay) {
-                CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
+                CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
                 if (handler) {
                     handler->checkHandleNet(1, NULL);
-                    if (handler->getAbortPopupMsg()) {
+                    if (handler->GetAbortPopupMsg()) {
                         return ExitDialog(msg);
                     }
                 }

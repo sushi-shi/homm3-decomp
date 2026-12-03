@@ -550,7 +550,7 @@ carrier only where the cost the carrier supplies is at most that:
 | TCSLock (mousemgr) | 292..293 unrecorded | 41 > 40: exact | 39: CheckUpdate 96.73 | assert |
 | hero::giveSS | 4628..4631 | exact | checkLevel 51.95, setSS 3.8, initialize | assert |
 | hero::getHeroSpellBonus (2) | 6429..6430 | exact | modifySpellDamage 32.59 | asserts |
-| CDPlayHeroes::compressMsg | 426 only | exact | exact | removed: neither line table nor codegen needs it |
+| CDPlayHeroes::CompressMsg | 426 only | exact | exact | removed: neither line table nor codegen needs it |
 | type_AI_creature_purchaser::do_purchase (2) | 2627..2628 | buy_creatures 51.62, value_of_hiring 79.17 | | VERIFY: the cost is expression-dependent |
 | game::saveString | 2532 only | saveSignPool 6.5, saveRumours 27.56 | | VERIFY; nothing proves a statement |
 | DisplayLCWinLoss (2) | empty else scopes | below 568 | | VERIFY (above) |

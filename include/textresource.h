@@ -400,7 +400,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES = 325,
     GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT = 326,
     GENERAL_TEXT_RECRUIT_BACKPACK_FULL = 327,
-    // Role-based names: CWaitForReadyPlayersDlg::wait and the scenario
+    // Role-based names: CWaitForReadyPlayersDlg::Wait and the scenario
     // player-row hero selector. These describe consumers, not text quotes.
     GENERAL_TEXT_WAIT_FOR_READY_PLAYERS = 328,
     // The single-button dialog CDPlayHeroes::HandleLowLevelMsg (0x552e92)

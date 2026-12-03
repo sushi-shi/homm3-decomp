@@ -134,7 +134,7 @@ callee's parameter or the written field fixes.
 | `ECombatDirection`, `EFacing` | Reuse | `path.cpp`'s literal direction and facing values; `(direction + 3) % COMBAT_DIRECTION_COUNT`. The `8`-direction count for two-hex creatures has no name and stays. |
 | `ESpellId` for `getSpellTime` | Reuse | `getSpellTime` indexes `m_spellInfluence` by spell id; `72` = `SPELL_BIND` in `path.cpp`. 23 other literal call sites (ai, findpath) are not reviewed. |
 | `baseManager::STATUS_*` | Reuse | `exec.cpp` and `inputmgr.cpp` status stores and tests. |
-| `ENetMessageRecipient` | Reuse | `transmitRemoteData(..., 0x7f, ...)` = `NET_MESSAGE_RECIPIENT_ALL` in `systemoptionswindow`; 17 other sites not reviewed. |
+| `ENetMessageRecipient` | Reuse | `TransmitRemoteData(..., 0x7f, ...)` = `NET_MESSAGE_RECIPIENT_ALL` in `systemoptionswindow`; 17 other sites not reviewed. |
 | `MUSIC_TYPE_MIDI_ID` as the hero-speed base | Retire use | Unrelated button that happens to be one below `HERO_SPEED_WALK_ID`; the base is spelled `HERO_SPEED_WALK_ID - 1`. |
 | Vendor masks | Reuse | `BINKNOSKIP` (bink.h) for the Bink open flag; `FEELIT_FSTIFF_INNERANYWALL/OUTERANYWALL` and `FEELIT_FCLIP_NONE` (FeelitAPI.h, included by the active IFC.h; the `IMM_*` aliases are not visible there). |
 | RoE creature count 118 | Retain (lead) | DC `eCreatureCatapult` = 118 is the RoE `kNumCreatureTypes`. A game-level name belongs in `armygrp.h` beside `kNumCreatureTypes`; `RMG_ROE_CREATURE_TYPE_COUNT` (rmg.h) and the editor's `kNumRoECreatures` would then be duplicate domains to merge at that owner. Not done: `armygrp.h` is widely included and enum growth there is a known symbol-handle risk. |
@@ -142,7 +142,7 @@ callee's parameter or the written field fixes.
 
 Remaining leads: the same table-driven domains still have 1,319 literal
 sites in exact functions of unreviewed files (see the code review), and
-`getSpellTime`/`transmitRemoteData` call sites outside the reviewed files.
+`getSpellTime`/`TransmitRemoteData` call sites outside the reviewed files.
 Validation for every row: `homm3 build --fast` on the owning units in each
 image that compiles them, no MAX change.
 

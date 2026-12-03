@@ -409,9 +409,9 @@ rva	function_count	class
 0x240e30	25	CChatEdit
 # ??_7 site paired in order: 0x554a50 ??0CAnimatedDlg@@QAE@XZ; 0x554ab0 ??1CAnimatedDlg@@UAE@XZ (+4 more)
 0x240e94	14	CAnimatedDlg
-# ??_7 site paired in order: 0x554f10 ?waitForReadyToPlayMsg@@YIXXZ
+# ??_7 site paired in order: 0x554f10 ?WaitForReadyToPlayMsg@@YIXXZ
 0x240ecc	14	CWaitForReadyPlayersDlg
-# ??_7 site paired in order: 0x5554e0 ??1CWaitForReadyPlayersDlg@@UAE@XZ; 0x554f10 ?waitForReadyToPlayMsg@@YIXXZ (+4 more)
+# ??_7 site paired in order: 0x5554e0 ??1CWaitForReadyPlayersDlg@@UAE@XZ; 0x554f10 ?WaitForReadyToPlayMsg@@YIXXZ (+4 more)
 0x240f04	4	CNetMsgHandlerPause
 # ??_7 site paired in order: 0x5554e0 ??1CWaitForReadyPlayersDlg@@UAE@XZ; 0x5577f0 ??0CNetMsgHandler@@QAE@XZ (+3 more)
 0x240f14	4	CNetMsgHandler
@@ -421,7 +421,7 @@ rva	function_count	class
 0x240f40	14	CLevelPickWaitDlg
 # ??_7 site paired in order: 0x556f20 ??0CWaitForRemoteBattleDlg@@QAE@XZ
 0x240f78	14	CWaitForRemoteBattleDlg
-# ??_7 site paired in order: 0x5572e0 ??0CSaveScreen@@QAE@HH@Z; 0x557600 ?saveScreen@CGameTransferSmack@@QAEXXZ
+# ??_7 site paired in order: 0x5572e0 ??0CSaveScreen@@QAE@HH@Z; 0x557600 ?SaveScreen@CGameTransferSmack@@QAEXXZ
 0x240fb0	3	CSaveScreen
 # ??_7 site paired in order: 0x557720 ??0CGameTransferDlg@@QAE@E@Z
 0x240fbc	13	CGameTransferDlg

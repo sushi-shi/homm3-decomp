@@ -3296,7 +3296,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
                 if (gbRemoteOn && gpGame->player[color].IsHuman()) {
                     CGiftMsg m(gpGame->getLocalPlayerGamePos(),
                                g_selectedArtifact, g_rightAmount);
-                    transmitRemoteData(&m, color, false, true);
+                    TransmitRemoteData(&m, color, false, true);
                 }
                 updateFlag = 1;
                 g_leftDenominated = 1;

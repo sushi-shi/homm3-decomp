@@ -278,7 +278,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         && pNetMsg->m_subType <= RS_MAP_CHANGE_END) {
         gpAdvManager->ProcessMapChangeNew(
             static_cast<CMapChange*>(pNetMsg));
-        destroyMsg(pNetMsg);
+        DestroyMsg(pNetMsg);
         return NULL;
     }
 
@@ -300,7 +300,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
     }
     case RS_CHAT_MSG: {
         CChatMsg* msg = static_cast<CChatMsg*>(pNetMsg);
-        receiveChat(msg->m_sMsg, msg->m_from);
+        ReceiveChat(msg->m_sMsg, msg->m_from);
         break;
     }
     case RS_COMBAT_INIT:
@@ -321,7 +321,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             gpAdvManager->updBottomView(true, true, true);
         }
         if (g_currentPlayer->IsHuman()) {
-            chatMan.systemMsg(
+            chatMan.SystemMsg(
                 (*g_generalText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
                 g_currentPlayer->cName);
             g_playerTurn = g_netLocalGamePos;
@@ -335,7 +335,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        handlePlayerDrop(msg->m_gamePos);
+        HandlePlayerDrop(msg->m_gamePos);
         break;
     }
     case RS_PLAYER_DROP_UPDATE: {
@@ -345,12 +345,12 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         }
         CPlayerDropUpdateMsg* msg =
             static_cast<CPlayerDropUpdateMsg*>(pNetMsg);
-        onPlayerDropUpdateMsg(msg->m_dpidDropped);
+        OnPlayerDropUpdateMsg(msg->m_dpidDropped);
         break;
     }
     case RS_PLAYER_DEAD: {
         CPlayerDeadMsg* msg = static_cast<CPlayerDeadMsg*>(pNetMsg);
-        handlePlayerDead(msg->m_deadGuy, 1);
+        HandlePlayerDead(msg->m_deadGuy, 1);
         break;
     }
     case RS_PLAYER_WON:
@@ -358,14 +358,14 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        handlePlayerWon(pNetMsg);
+        HandlePlayerWon(pNetMsg);
         break;
     case RS_PLAYER_LOST:
         if (m_inPopup) {
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        handlePlayerLost(pNetMsg);
+        HandlePlayerLost(pNetMsg);
         break;
     case RS_SET_VISIBILITY: {
         CSetVisibilityMsg* msg = static_cast<CSetVisibilityMsg*>(pNetMsg);
@@ -405,7 +405,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         break;
     }
     case RS_PLAYER_ACTIVE:
-        chatMan.systemMsg(
+        chatMan.SystemMsg(
             (*g_generalText)[GENERAL_TEXT_ACTIVE_PLAYER_FORMAT],
             gpGame->getPlayerName(gpGame->getLocalPlayerGamePos()));
         break;
@@ -427,7 +427,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        handleNormalWinMsg(pNetMsg);
+        HandleNormalWinMsg(pNetMsg);
         break;
     default:
         pNetMsg = CNetMsgHandler::handleNetMsg(pNetMsg);
@@ -435,7 +435,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
     }
 
     if (pNetMsg)
-        destroyMsg(pNetMsg);
+        DestroyMsg(pNetMsg);
     return NULL;
 }
 
@@ -512,7 +512,7 @@ void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* pNetMsg)
     playerData* localPlayer = gpGame->getLocalPlayer();
     if (localPlayer) {
         localPlayer->resources[gift->m_resource] += gift->m_qty;
-        gpAdvManager->advWindow->UpdateResourceDisplay(!isInPopup(), true);
+        gpAdvManager->advWindow->UpdateResourceDisplay(!IsInPopup(), true);
     }
 }
 
@@ -803,7 +803,7 @@ int advManager::open(int newPriority)
 
     if (g_dPlay) {
         pNetMsgHandler = new CAdvMgrNetMsgHandler();
-        g_dPlay->setNetMsgHandler(pNetMsgHandler);
+        g_dPlay->SetNetMsgHandler(pNetMsgHandler);
     }
     if (g_currentPlayer->heroes[0] != -1)
         setHeroContext(g_currentPlayer->heroes[0], 0, false, true);
@@ -1164,9 +1164,9 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                 setEnvironmentOrigin(getMapCenter(), 1);
             if (gbRemoteOn && g_dPlay) {
                 // Before normalization: pNetMsgHandler.
-                CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
+                CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
                 if (handler)
-                    handler->setInPopup(0);
+                    handler->SetInPopup(0);
             }
             redrawAdvScreen(1, 0);
         }
@@ -1219,13 +1219,13 @@ int advManager::main(message& msg)
         return MESSAGE_DISPATCH_FORWARD;
     }
 
-    if (g_turnDuration.isExpired()) {
+    if (g_turnDuration.IsExpired()) {
         // Row 202 of the general text, the turn-timer expiry notice. No
         // surviving symbol names the row.
         NormalDialogTimeOut((*g_generalText)[GENERAL_TEXT_TURN_TIME_EXPIRED],
                             NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
                             -1, 0, -1, 0, -1, -1, 0);
-        g_turnDuration.clear();
+        g_turnDuration.Clear();
         gpGame->nextPlayer();
         return 0;
     }
@@ -4081,8 +4081,8 @@ void advManager::completeDraw(int start_x, int start_y, int z, bool bForceDraw, 
 
     if (gbRemoteOn) {
         CNetMsgHandler* messageHandler =
-            g_dPlay->getNetMsgHandler();
-        if (messageHandler && messageHandler->isInPopup()
+            g_dPlay->GetNetMsgHandler();
+        if (messageHandler && messageHandler->IsInPopup()
             && !g_completeDrawMessageBypass && !gbDrawingPuzzle)
             return;
     }
@@ -4177,14 +4177,14 @@ void advManager::completeDraw(int start_x, int start_y, int z, bool bForceDraw, 
 
         g_completeDrawFpsFrame = (g_completeDrawFpsFrame + 1)
                                 % COMPLETE_DRAW_FPS_FRAME_COUNT;
-        chatMan.clearChat();
-        chatMan.addChat(g_completeDrawFpsText);
+        chatMan.ClearChat();
+        chatMan.AddChat(g_completeDrawFpsText);
     }
 
     PollSound();
 
     if (!gbDrawingPuzzle) {
-        chatMan.updateWidget(advWindow->ChatTextWidget, true, 20);
+        chatMan.UpdateWidget(advWindow->ChatTextWidget, true, 20);
         advWindow->DrawChatText(false);
     }
 
@@ -5461,8 +5461,8 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int radar_h = advWindow->RadarWidget->height;
 
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {
-        CNetMsgHandler* pNetMsgHandler = g_dPlay->getNetMsgHandler();
-        if (pNetMsgHandler && pNetMsgHandler->isInPopup() && !g_completeDrawMessageBypass
+        CNetMsgHandler* pNetMsgHandler = g_dPlay->GetNetMsgHandler();
+        if (pNetMsgHandler && pNetMsgHandler->IsInPopup() && !g_completeDrawMessageBypass
             && !g_inViewWorld)
             return;
     }
@@ -7847,7 +7847,7 @@ bool saveGame(bool bCampaignWinMode)
         CHourGlass hourGlass(true);
         result = gpGame->saveGame(g_saveGameName, gpGame->is_tutorial,
                                   bCampaignWinMode, true, false);
-        hourGlass.stop();
+        hourGlass.Stop();
         if (gbRemoteOn) {
             g_netLocalGamePos = oldPos;
             g_currentPlayer = &gpGame->player[oldPos];
@@ -8669,7 +8669,7 @@ void popupPlayerTurnInfo()
                 sample2 = LoadPlaySample("SysMsg.wav");
             }
         } while (dialogReturn == DIALOG_RETURN_TIMEOUT
-                 && !g_turnDuration.isExpired());
+                 && !g_turnDuration.IsExpired());
 
         ClearMemSample(sample2);
     }
@@ -8705,8 +8705,8 @@ void advManager::startLocalPlayerTurn()
         gpSoundManager->m_playSounds = 0;
 
         CTurnUpdateMsg msg(gpGame->getLocalPlayerGamePos());
-        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
-        g_turnDuration.start();
+        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        g_turnDuration.Start();
         popupPlayerTurnInfo();
         g_playerTurn = gpGame->getLocalPlayerGamePos();
         g_weMoved = 1;
@@ -8749,7 +8749,7 @@ DC_ADDRESS(0x01d6ec, 0x118)
 MAC_ADDRESS(0x01a854, 0xcc)
 void advManager::loadRemote(unsigned char makeOrig)
 {
-    g_turnDuration.clear();
+    g_turnDuration.Clear();
     CHourGlass hourGlass(true);
 
     int monthType = giMonthType;
@@ -8766,7 +8766,7 @@ void advManager::loadRemote(unsigned char makeOrig)
     giWeekType = weekType;
     giWeekTypeExtra = weekTypeExtra;
 
-    hourGlass.stop();
+    hourGlass.Stop();
     startLocalPlayerTurn();
 }
 
@@ -9241,11 +9241,11 @@ CAdvPopup::CAdvPopup(int winX, int winY, int winWidth, int winHeight,
     m_savedPlayerState = 0;
 
     if (gbRemoteOn) {
-        CNetMsgHandler* netMsgHandler = g_dPlay->getNetMsgHandler();
+        CNetMsgHandler* netMsgHandler = g_dPlay->GetNetMsgHandler();
         if (netMsgHandler) {
-            if (netMsgHandler->isInPopup())
+            if (netMsgHandler->IsInPopup())
                 m_savedPlayerState = 1;
-            netMsgHandler->setInPopup(1);
+            netMsgHandler->SetInPopup(1);
         }
     }
 }
@@ -9262,9 +9262,9 @@ MAC_ADDRESS(0x01be60, 0x9c)
 CAdvPopup::~CAdvPopup()
 {
     if (gbRemoteOn) {
-        CNetMsgHandler* netMsgHandler = g_dPlay->getNetMsgHandler();
+        CNetMsgHandler* netMsgHandler = g_dPlay->GetNetMsgHandler();
         if (netMsgHandler)
-            netMsgHandler->setInPopup(m_savedPlayerState);
+            netMsgHandler->SetInPopup(m_savedPlayerState);
     }
 }
 
@@ -9296,16 +9296,16 @@ int CAdvPopup::windowHandler(message& msg)
     if (ret)
         return ret;
 
-    if (g_turnDuration.isExpired())
+    if (g_turnDuration.IsExpired())
         return exitDialog(msg);
 
     if (gbRemoteOn) {
         bool msgReceived = false;
-        CNetMsgHandler* pNetMsgHandler = g_dPlay->getNetMsgHandler();
+        CNetMsgHandler* pNetMsgHandler = g_dPlay->GetNetMsgHandler();
         if (pNetMsgHandler)
             pNetMsgHandler->checkHandleNet(1, &msgReceived);
         if (msgReceived) {
-            if (pNetMsgHandler->getAbortPopupMsg()) {
+            if (pNetMsgHandler->GetAbortPopupMsg()) {
                 return exitDialog(msg);
             }
         }

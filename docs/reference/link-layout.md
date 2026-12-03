@@ -115,7 +115,7 @@ Applied (each object's initializers now pair with retail's):
   (combat area, grid area, drawbridge, left hero, right hero, main
   building, upper tower; 0x462610..0x462730).
 - `remote`: `chatMan`, `logFile`, `g_thisNetPlayerInfo`,
-  `g_turnDuration` (0x5521c0..0x5522b0), all before `calcCrcLong`.
+  `g_turnDuration` (0x5521c0..0x5522b0), all before `calc_crc_long`.
 - `advmgr`: `g_advMapViewLimits` (0x405db0) after
   `initializeExtraInfoText`, before `ExtraInfoUnion::getBlackBox`.
 - `rmg`: `g_rmgDirections` (0x530da0) before `type_progress_bar`'s

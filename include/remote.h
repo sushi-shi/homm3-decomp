@@ -29,13 +29,13 @@ public:
     char names[MAX_PLAYERS][PLAYER_NAME_SIZE];
 
     DC_ADDRESS(0x101da8, 0x1c)
-    CHotSeatMan() { clear(); }
+    CHotSeatMan() { Clear(); }
 
     DC_ADDRESS(0x101dc4, 0x6)
-    void clear() { playerCount = 0; }
+    void Clear() { playerCount = 0; }
 
     DC_ADDRESS(0x101dcc, 0x34)
-    void addPlayer(const char* sName)
+    void AddPlayer(const char* sName)
     {
         if (playerCount < MAX_PLAYERS) {
             strcpy(names[playerCount], sName);
@@ -46,7 +46,7 @@ public:
     // E:\gamedcs\remote.h:207. The DC build retains this tiny accessor call;
     // inlined in the hot-seat loop.
     DC_ADDRESS(0x147478, 0x28)
-    char* getName(int player)
+    char* GetName(int player)
     {
         if (player >= playerCount)
             return NULL;
@@ -74,12 +74,12 @@ public:
     // Both release builds keep the logging hooks empty; they share the
     // no-argument return body.
     DC_ADDRESS(0x0e709c, 0x4)
-    void initLogFile() {}
+    void InitLogFile() {}
 
     // Original: CLogFile::Log; remote.h:249
     DC_ADDRESS(0x070ac4, 0x4)
     MAC_ADDRESS(0x082798, 0x1c)
-    void log(char* format, ...) {}
+    void Log(char* format, ...) {}
 
 protected:
     char m_logFileName[351];
@@ -95,42 +95,42 @@ class CDPlayHeroes : public CDPlayLobby {
 public:
     CDPlayHeroes();
     virtual ~CDPlayHeroes();
-    void destroyMsgQueue();
+    void DestroyMsgQueue();
     virtual bool SysMsgHost(DPMSG_GENERIC* pSysMsg, unsigned long toID);
     virtual bool SysMsgSessionLost(DPMSG_GENERIC* pSysMsg, unsigned long toID);
     virtual bool SysMsgDestroyPlayerOrGroup(
         DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID);
     virtual bool SysMsgCreatePlayerOrGroup(
         DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID);
-    bool pollRemote();
+    bool PollRemote();
     // Reached from the free GetRemoteData wrapper (with a literal 0) and
     // from CNetMsgHandler::CheckHandleNet (with the literal pair (1, 0)).
     // Native public: ?GetRemoteData@CDPlayHeroes@@QAAPAVCNetMsg@@_NPA_N@Z.
     CNetMsg* GetRemoteData(bool removeFromQueue, bool* wasCompressed);
-    bool transmitRemoteData(CNetMsg* pMsg, int toWho,
+    bool TransmitRemoteData(CNetMsg* pMsg, int toWho,
                             bool compressMsg, bool guaranteed);
-    bool transmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
+    bool TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                                 bool compressMsg, bool guaranteed);
     // DC remote.cpp:578. The free transmit wrappers stamp
     // their sender fields and optional compression, then call this retrying
     // DirectPlay sender with the final message buffer.
-    bool sendIt(CNetMsg* pMsg, unsigned long dpidTo, bool guaranteed);
-    void setNetMsgHandler(CNetMsgHandler* pNetMsgHandler);
-    CNetMsgHandler* getNetMsgHandler();
-    void handlePlayerDrop(unsigned long dpid);
-    void handleHostXFer();
-    void handleNewPlayer(unsigned long dpid, char* name, void* data, unsigned long size);
+    bool SendIt(CNetMsg* pMsg, unsigned long dpidTo, bool guaranteed);
+    void SetNetMsgHandler(CNetMsgHandler* pNetMsgHandler);
+    CNetMsgHandler* GetNetMsgHandler();
+    void HandlePlayerDrop(unsigned long dpid);
+    void HandleHostXFer();
+    void HandleNewPlayer(unsigned long dpid, char* name, void* data, unsigned long size);
 
 protected:
-    void queueMsg(CNetMsg* pNetMsg);
-    CNetMsg* compressMsg(CNetMsg* pNetMsg);
-    CNetMsg* uncompressMsg(CNetMsg* pNetMsg);
+    void QueueMsg(CNetMsg* pNetMsg);
+    CNetMsg* CompressMsg(CNetMsg* pNetMsg);
+    CNetMsg* UncompressMsg(CNetMsg* pNetMsg);
     bool HandleLowLevelMsg(CNetMsg* pNetMsg);
 
 public:
-    friend int transmitRemoteDataDPID(CNetMsg*, unsigned long,
+    friend int TransmitRemoteDataDPID(CNetMsg*, unsigned long,
                                       bool, bool);
-    friend int transmitRemoteData(CNetMsg*, int,
+    friend int TransmitRemoteData(CNetMsg*, int,
                                   bool, bool);
     CDPlayMsg dpMsg;  // +0x60
     std::deque<CNetMsg*> msgQueue;  // +0x68..+0x97
@@ -178,16 +178,16 @@ public:
             m_isSystem = 0;
         }
     };
-    void init();
-    void shutDown();
+    void Init();
+    void ShutDown();
     // CodeView defines these as variadic members (remote.cpp:857..990).
     // On x86 cdecl passes this before format on the stack; retail's caller
     // cleanup and [ebp+8]/[ebp+0xc]/[ebp+0x10] layout preserve that member ABI.
-    void __cdecl addChat(const char* cChatMsg, ...);
-    void __cdecl playerDropMsg(const char* cChatMsg, ...);
-    void __cdecl turnDurationMsg(const char* cChatMsg, ...);
-    void __cdecl systemMsg(const char* cChatMsg, ...);
-    void __cdecl playerEnterMsg(const char* cChatMsg, ...);
+    void __cdecl AddChat(const char* cChatMsg, ...);
+    void __cdecl PlayerDropMsg(const char* cChatMsg, ...);
+    void __cdecl TurnDurationMsg(const char* cChatMsg, ...);
+    void __cdecl SystemMsg(const char* cChatMsg, ...);
+    void __cdecl PlayerEnterMsg(const char* cChatMsg, ...);
 
 protected:
     CChatStr* msgArray;  // +0x00
@@ -225,24 +225,24 @@ public:
     // The sample pointer at +0x30 requires these three alignment bytes.
     char m_paddingBeforeChatSample[3];
 
-    void updateWidget(textWidget* widget, bool killOld, int numLines);
-    void pauseTimeOuts();
-    void resumeTimeOuts();
-    void clearChat();
+    void UpdateWidget(textWidget* widget, bool killOld, int numLines);
+    void PauseTimeOuts();
+    void ResumeTimeOuts();
+    void ClearChat();
 
     // DC remote.h:320-321; inlined in the lobby slider.
     DC_ADDRESS(0x1474a0, 0xc)
-    int getCount() { return msgCount; }
+    int GetCount() { return msgCount; }
 
     DC_ADDRESS(0x1474ac, 0xc)
-    int getPosition() { return position; }
-    void setPosition(int newPos);
-    void setMaxLines(int maxChatLines);
+    int GetPosition() { return position; }
+    void SetPosition(int newPos);
+    void SetMaxLines(int maxChatLines);
 
     DC_ADDRESS(0x087620, 0x20)
-    bool chatChanged() { return changed || chatKilled; }
-    unsigned char hasOldChat();
-    unsigned char hasChat();
+    bool ChatChanged() { return changed || chatKilled; }
+    unsigned char HasOldChat();
+    unsigned char HasChat();
 
 protected:
     sample* g_chatSample;  // +0x30
@@ -254,11 +254,11 @@ protected:
     // remote.cpp:1060/1065, DC 0x11c71c/0x11c738; the publics prove
     // protected access. AddChat calls the first canonical helper, while
     // KillOldChat calls the second. Retail expands these source calls.
-    int getNextFreeMsgNbr();
-    int getNextMsgNbr(int msgNbr);
-    void killOldChat();
-    void updateNewChat();
-    void updateWidgetText(int numLines, textWidget* widget);
+    int GetNextFreeMsgNbr();
+    int GetNextMsgNbr(int msgNbr);
+    void KillOldChat();
+    void UpdateNewChat();
+    void UpdateWidgetText(int numLines, textWidget* widget);
 
 };
 SIZE(CChatManager::CChatStr, 0x88);
@@ -295,10 +295,10 @@ public:
     virtual int onKeyPress(message* msg);  // slot 15
     virtual unsigned char ignoreKey(message* msg);  // slot 16
     virtual void updateScreen();  // slot 19
-    virtual int onEnter(message msg);  // slot 20
+    virtual int OnEnter(message msg);  // slot 20
     virtual int onEscape(message msg);  // slot 21
-    virtual int onFunctionKey(message msg, int toWho);  // slot 22
-    virtual bool isOpen();  // slot 23
+    virtual int OnFunctionKey(message msg, int toWho);  // slot 22
+    virtual bool IsOpen();  // slot 23
     virtual void sendChat(const char* text, int toWho) = 0;  // slot 24
 };
 
@@ -314,8 +314,8 @@ public:
                   int textInsetX, int textInsetY);
     virtual int onKeyPress(message* msg);
     virtual int onEscape(message msg);
-    virtual void sendChatCleanup();
-    virtual void activate();
+    virtual void SendChatCleanup();
+    virtual void Activate();
     unsigned char activated;
     char m_paddingAfterActivated[3];
 };
@@ -344,7 +344,7 @@ inline int CGameChatEdit::onKeyPress(message* msg)
         return CChatEdit::onKeyPress(msg);
 
     if (GetCharPressed(msg) == KEYCODE_TAB) {
-        activate();
+        Activate();
         return 1;
     }
     return 0;
@@ -366,7 +366,7 @@ inline int CGameChatEdit::onEscape(message msg)
 VA(0x00402280, 0x23)
 DC_ADDRESS(0x003178, 0x34)
 MAC_ADDRESS(0x0040d4, 0x68)
-inline void CGameChatEdit::sendChatCleanup()
+inline void CGameChatEdit::SendChatCleanup()
 {
     parentWindow->SetFocus(-1);
     setFocus(false);
@@ -378,7 +378,7 @@ inline void CGameChatEdit::sendChatCleanup()
 VA(0x004022b0, 0x2B)
 DC_ADDRESS(0x0031ac, 0x40)
 MAC_ADDRESS(0x00413c, 0x78)
-inline void CGameChatEdit::activate()
+inline void CGameChatEdit::Activate()
 {
     activated = 1;
     setFocus(true);
@@ -392,19 +392,19 @@ inline void CGameChatEdit::activate()
 class CTurnDuration {
 public:
     CTurnDuration();
-    void addTime(unsigned long howMuch);
+    void AddTime(unsigned long howMuch);
     // Original IsOn/IsExpired/IsClose publics encode _N bool returns;
     // byte primitive records describe the lowered representation.
-    bool isOn();
-    bool isExpired();
-    bool isClose(unsigned long howClose);
-    void start();
-    void clear();
-    void setDuration(unsigned long ms);
-    void checkForWarning();
-    void pause();
-    void resume();
-    friend void __cdecl CChatManager::turnDurationMsg(const char* cChatMsg, ...);
+    bool IsOn();
+    bool IsExpired();
+    bool IsClose(unsigned long howClose);
+    void Start();
+    void Clear();
+    void SetDuration(unsigned long ms);
+    void CheckForWarning();
+    void Pause();
+    void Resume();
+    friend void __cdecl CChatManager::TurnDurationMsg(const char* cChatMsg, ...);
 
 protected:
     unsigned long m_lastWarned;
@@ -429,15 +429,15 @@ public:
     // Native constructor public: QAA@_N@Z (DC file 0x610863).
     CHourGlass(bool thread);
     ~CHourGlass();
-    void start();
-    void stop();
+    void Start();
+    void Stop();
 
 protected:
     unsigned char m_thread;
 };
 SIZE(CHourGlass, 1);
 
-void destroyMsg(CNetMsg* pNetMsg);
+void DestroyMsg(CNetMsg* pNetMsg);
 
 // remote.h:537 in DC. This four-byte owner exists solely to release a
 // dequeued message on every return arm of the owning dispatcher.
@@ -455,11 +455,11 @@ public:
     ~CMessageKill()
     {
         if (m_pNetMsg)
-            destroyMsg(m_pNetMsg);
+            DestroyMsg(m_pNetMsg);
     }
 
     DC_ADDRESS(0x070aec, 0x4)
-    void setMessage(CNetMsg* pNetMsg) { m_pNetMsg = pNetMsg; }
+    void SetMessage(CNetMsg* pNetMsg) { m_pNetMsg = pNetMsg; }
 
 protected:
     CNetMsg* m_pNetMsg;
@@ -480,28 +480,28 @@ public:
     // and ?CheckHandleNet@CNetMsgHandler@@UAAPAVCNetMsg@@_NPA_N@Z prove the
     // bool flag, parameter and out-parameter.
     DC_ADDRESS(0x0201e8, 0x10)
-    bool isInPopup() { return m_inPopup; }
+    bool IsInPopup() { return m_inPopup; }
 
     // E:\gamedcs\remote.h:629
     VA(0x00557900, 0x4)
     DC_ADDRESS(0x0201f8, 0xc)
     MAC_ADDRESS(0x2155ec, 0x8)
-    virtual CNetMsg* getAbortPopupMsg()
+    virtual CNetMsg* GetAbortPopupMsg()
     {
         return m_pAbortPopupMsg;
     }
 
     VA(0x00555150, 0x1C)  // anchor-vtable (slot 2 call of 0x640f14)
     DC_ADDRESS(0x11f7e0, 0x2c)
-    void copy(CNetMsgHandler* pOtherNetMsgHandler)
+    void Copy(CNetMsgHandler* pOtherNetMsgHandler)
     {
-        m_inPopup = pOtherNetMsgHandler->isInPopup();
-        m_pAbortPopupMsg = pOtherNetMsgHandler->getAbortPopupMsg();
+        m_inPopup = pOtherNetMsgHandler->IsInPopup();
+        m_pAbortPopupMsg = pOtherNetMsgHandler->GetAbortPopupMsg();
     }
-    void setAbortPopupMsg(CNetMsg* pNetMsg);
+    void SetAbortPopupMsg(CNetMsg* pNetMsg);
 
     DC_ADDRESS(0x020204, 0x16)
-    void setInPopup(bool b) { m_inPopup = b; }
+    void SetInPopup(bool b) { m_inPopup = b; }
 
 protected:
     // A pure virtual may still have an out-of-line definition: the vtable
@@ -568,37 +568,37 @@ protected:
 };
 SIZE(CAdvMgrNetMsgHandler, 0x0c);
 
-void handlePlayerDrop(unsigned long dpid);
-void onPlayerDropUpdateMsg(unsigned long dpid);
-void handlePlayerDead(int deadGuy, unsigned char showMsg);
-void handlePlayerWon(CNetMsg* pNetMsg);
-void handlePlayerLost(CNetMsg* pNetMsg);
-void handleNormalWinMsg(CNetMsg* pNetMsg);
+void HandlePlayerDrop(unsigned long dpid);
+void OnPlayerDropUpdateMsg(unsigned long dpid);
+void HandlePlayerDead(int deadGuy, unsigned char showMsg);
+void HandlePlayerWon(CNetMsg* pNetMsg);
+void HandlePlayerLost(CNetMsg* pNetMsg);
+void HandleNormalWinMsg(CNetMsg* pNetMsg);
 
-unsigned char getQueueSize(int toWho, unsigned long& numMsgs, unsigned long& queueSize);
-void receiveChat(char* cChat, int fromWho);
+unsigned char GetQueueSize(int toWho, unsigned long& numMsgs, unsigned long& queueSize);
+void ReceiveChat(char* cChat, int fromWho);
 
-int transmitRemoteData(CNetMsg* pMsg, int toWho,
+int TransmitRemoteData(CNetMsg* pMsg, int toWho,
                        bool compressMsg, bool guaranteed);
-int transmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
+int TransmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed);
 // Native public: ?GetRemoteData@@YAPAVCNetMsg@@_NPA_N@Z.
 CNetMsg* GetRemoteData(bool bRemoveFromBuffer, bool* wasCompressed);
-unsigned long calcCrcLong(const unsigned char* buf, unsigned len);
+unsigned long calc_crc_long(const unsigned char* buf, unsigned len);
 // DC remote.cpp:1411, dc 0x11ce68; retail ReceiveSaveGame keeps this
 // cleanup boundary out of line on both fatal in-game receive paths.
 // Retail .bss 0x699510, Dreamcast's giEndSequence, in kb.obj's
 // name-ordered run (kb.cpp owns the definition). The kb.obj adjudicator
 // sets it beside gbGameOver on every terminal path; remote.cpp reads it.
 extern int giEndSequence;
-void remoteCleanup();
-void pollRemote();
-void sendChat(const char* cChat, int toWho);
-unsigned char lobbyLaunchConnect();
+void RemoteCleanup();
+void PollRemote();
+void SendChat(const char* cChat, int toWho);
+unsigned char LobbyLaunchConnect();
 // Dreamcast names this network-launch state directly; retail oldmain tests
 // it only while handling the missing-CD startup result.
 extern int giTCPHostStatus;
-bool testIfLobbyLaunched();
+bool TestIfLobbyLaunched();
 // Dreamcast publishes the owning remote.obj buffer and Complete's tutorial
 // setup copies its selected filename here before loading the map header.
 extern char gMapName[256];

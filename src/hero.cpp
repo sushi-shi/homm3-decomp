@@ -2076,7 +2076,7 @@ void hero::checkLevel()
                 if (skills[0] == eSecSkillNone) {
                     TLevelUpWindow window(this, stat, -1, -1);
                     if (gpGame->isMultiplayer() &&
-                        g_turnDuration.isExpired())
+                        g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
                     window.doModal(false);
                 } else if (skills[1] == eSecSkillNone) {
@@ -2084,7 +2084,7 @@ void hero::checkLevel()
                         this, stat,
                         skills[0] * 3 + 3 + SSLevel[skills[0]], -1);
                     if (gpGame->isMultiplayer() &&
-                        g_turnDuration.isExpired())
+                        g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
                     window.doModal(false);
                     giveSS(skills[0], 1);
@@ -2102,7 +2102,7 @@ void hero::checkLevel()
                             skills[0] * 3 + 3 + SSLevel[skills[0]],
                             skills[1] * 3 + 3 + SSLevel[skills[1]]);
                         if (gpGame->isMultiplayer() &&
-                            g_turnDuration.isExpired())
+                            g_turnDuration.IsExpired())
                             giDialogTimeout = 15000;
                         window.doModal(false);
                     }

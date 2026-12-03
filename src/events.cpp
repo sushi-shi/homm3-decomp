@@ -1633,7 +1633,7 @@ void advManager::DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
 
     if (gbRemoteOn) {
         CResetVisibilityMsg msg(point, g_netLocalGamePos, 20);
-        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
     gpGame->ResetVisibility(point.x, point.y, point.z, g_netLocalGamePos, 20);
     gpGame->resetAllPlayerVisibility();
@@ -4280,7 +4280,7 @@ void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
     if (exitCell->type == HERO) {
         if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 1);
-            transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
+            TransmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
@@ -4311,7 +4311,7 @@ void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
     if (exitCell->type == HERO) {
         if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 1);
-            transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
+            TransmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
@@ -4612,9 +4612,9 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn && g_dPlay
             && g_netLocalGamePos == gpGame->getLocalPlayerGamePos()) {
-            CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
+            CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
             if (handler)
-                handler->setInPopup(0);
+                handler->SetInPopup(0);
         }
         type_point savedOrigin = map_origin;
         demobilizeCurrHero(0, 1);
@@ -4727,7 +4727,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
-            transmitRemoteData(&message, 0x7f, 0, 1);
+            TransmitRemoteData(&message, 0x7f, 0, 1);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 20, 0);
@@ -4743,7 +4743,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
-            transmitRemoteData(&message, 0x7f, 0, 1);
+            TransmitRemoteData(&message, 0x7f, 0, 1);
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 20, 0);
@@ -4934,7 +4934,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (exitCell->type == HERO) {
             if (gbRemoteOn) {
                 CSetVisibilityMsg message(exitPoint, g_netLocalGamePos, 1);
-                transmitRemoteData(&message, 0x7f, 0, 1);
+                TransmitRemoteData(&message, 0x7f, 0, 1);
             }
             gpGame->SetVisibility(exitPoint.x, exitPoint.y, exitPoint.z,
                                   g_netLocalGamePos, 1, 0);
@@ -5110,7 +5110,7 @@ void advManager::HeroSwap(hero* leftHero, hero* rightHero)
         && rightHero->playerOwner != leftHero->playerOwner)
     {
         CTradeRequestMsg message(leftHero, rightHero);
-        transmitRemoteData(&message, rightHero->playerOwner, true, true);
+        TransmitRemoteData(&message, rightHero->playerOwner, true, true);
     }
 
     gpExec->DoDialog(manager);
@@ -6043,7 +6043,7 @@ unsigned char CCombatInitMsg::write(TAbstractFile* outfile) const
 DC_ADDRESS(0x09ce40, 0x70)
 inline CTurnDurationPause::CTurnDurationPause()
 {
-    g_turnDuration.pause();
+    g_turnDuration.Pause();
     if (g_goSolo) {
         gpGame->player[g_soloPos].isLocal = 1;
         gpGame->player[g_soloPos].isHuman = 1;
@@ -6057,7 +6057,7 @@ DC_ADDRESS(0x09ceb0, 0x74)
 MAC_ADDRESS(0x0bc600, 0xc0)
 inline CTurnDurationPause::~CTurnDurationPause()
 {
-    g_turnDuration.resume();
+    g_turnDuration.Resume();
     if (g_goSolo && g_netLocalGamePos == g_soloPos) {
         gpGame->player[g_soloPos].isLocal = 0;
         gpGame->player[g_soloPos].isHuman = 0;
@@ -6209,7 +6209,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                              iRightPlayer, 0, 0, 0);
             if (!gpGame->isHuman(leftPlayer)) {
                 CWaitForRemoteBattleDlg dlg;
-                dlg.wait(iRightPlayer);
+                dlg.Wait(iRightPlayer);
                 if (dlg.m_combatInitMsgReceived) {
                     int fromWho;
                     hero* tleftHero;
@@ -6295,10 +6295,10 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                 rightHero->checkLevel();
                 CHeroLevelUpdateMsg msg(rightHero->id, rightHero->numSSs,
                                         rightHero->SSLevel, rightHero->stats);
-                transmitRemoteData(&msg, g_netLocalGamePos, false, true);
+                TransmitRemoteData(&msg, g_netLocalGamePos, false, true);
             } else {
                 CLevelPickWaitDlg dlg2;
-                dlg2.waitForLevels(rightHero->playerOwner);
+                dlg2.WaitForLevels(rightHero->playerOwner);
                 if (dlg2.m_playerDropped)
                     rightHero->checkLevel();
             }

@@ -486,8 +486,8 @@ void CAdventurMapChatEdit::sendChat(const char* sChat, int toWho)
         gConfig.walkSpeed[1] = 4;
     }
 
-    ::sendChat(chatString.c_str(), toWho);
-    sendChatCleanup();
+    ::SendChat(chatString.c_str(), toWho);
+    SendChatCleanup();
 }
 
 // E:\gamedcs\adventuremapwindow.cpp:63

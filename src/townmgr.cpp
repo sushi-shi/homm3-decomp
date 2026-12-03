@@ -1679,8 +1679,8 @@ int townManager::open(int newPriority)
         CTownNetMsgHandler* handler =
             new CTownNetMsgHandler(townBank);
         pNetMsgHandler = handler;
-        pNetMsgHandlerSave = g_dPlay->getNetMsgHandler();
-        g_dPlay->setNetMsgHandler(pNetMsgHandler);
+        pNetMsgHandlerSave = g_dPlay->GetNetMsgHandler();
+        g_dPlay->SetNetMsgHandler(pNetMsgHandler);
     }
 
     return 0;
@@ -1856,7 +1856,7 @@ void townManager::SetupTown(bool fade)
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
-    g_turnDuration.pause();
+    g_turnDuration.Pause();
     currTown->update_shipyard();
 
     sprintf(gText, gpGame->getTownName(currTown->id));
@@ -1973,7 +1973,7 @@ void townManager::SetupTown(bool fade)
     RedrawTownScreen();
     if (fade)
         gpWindowManager->FadeScreen(0, 4, 0);
-    g_turnDuration.resume();
+    g_turnDuration.Resume();
 }
 
 // The garrison strip's icon set is 0xa1 when nobody is standing in the
@@ -2088,7 +2088,7 @@ void townManager::close()
     }
     gpWindowManager->FadeScreen(1, 4, 1);
     if (gbRemoteOn && pNetMsgHandler) {
-        g_dPlay->setNetMsgHandler(pNetMsgHandlerSave);
+        g_dPlay->SetNetMsgHandler(pNetMsgHandlerSave);
         delete pNetMsgHandler;
         pNetMsgHandler = NULL;
     }
@@ -4862,15 +4862,15 @@ int townManager::main(message& msg)
     bool msgReceived;
 
     gpSoundManager->serviceSounds();
-    if (g_turnDuration.isExpired())
+    if (g_turnDuration.IsExpired())
         return ExitTownManager(msg);
     if (gbRemoteOn) {
         msgReceived = 0;
-        CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
+        CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
         if (handler) {
             handler->checkHandleNet(1, &msgReceived);
             if (msgReceived) {
-                if (handler->getAbortPopupMsg())
+                if (handler->GetAbortPopupMsg())
                     return ExitTownManager(msg);
             }
         }

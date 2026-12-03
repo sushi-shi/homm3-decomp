@@ -968,7 +968,7 @@ void combatManager::DrawFrame(bool update,
         LimitToExtent = 1;
     }
 
-    if (chatMan.chatChanged()) {
+    if (chatMan.ChatChanged()) {
         bLimitCreatureEffect = bLimitDraw = LimitToExtent = 0;
         if (bBackgroundDrawn) {
             SaveScreenPostGrid->Draw(

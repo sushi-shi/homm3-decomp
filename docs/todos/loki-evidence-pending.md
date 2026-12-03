@@ -310,13 +310,13 @@ are image VAs; scores are CUR from full builds.
 - **`type_quest::load`/`loadFromMap`, the `setDefaultText` overrides.** SoD's
   quest classes: no type name, `__tf` or vtable in the image.
 - **RMG walls.** Armageddon's Blade's generator is absent.
-- **The DoCombat network payload.** Loki keeps DC's `destroyMsg` and five
+- **The DoCombat network payload.** Loki keeps DC's `DestroyMsg` and five
   deletes; Complete's `CWaitForRemoteBattleDlg` owns the payload by value.
 
 ### Shapes Loki confirms (no change)
 
 - **`DisplayLCWinLoss` (0x4f2960), 81.85:** Loki 0x081371d0 (callers
-  `CheckEndGame`, `handlePlayerLost`) keeps `SendPlayerLost` out of line
+  `CheckEndGame`, `HandlePlayerLost`) keeps `SendPlayerLost` out of line
   (0x08136288) and expands `onSameTeam` and `getTown`, as the source does.
   Its `CheckEndGame` (0x0813745c) keeps `check_player_loss` and `GetEnemyCount`
   as calls (0x08135c80, 0x08137090).

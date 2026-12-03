@@ -73,7 +73,7 @@ void CheckCombatCheatCode(std::string& chatString)
 }
 
 // DC139 calls CGameChatEdit's constructor. The vtable has 27 slots; slots
-// 25/26 are CGameChatEdit::sendChatCleanup and activate. The base owns
+// 25/26 are CGameChatEdit::SendChatCleanup and activate. The base owns
 // activated at +0x70 and its alignment.
 
 // Inlined into TCombatWindow. The canonical CGameChatEdit base owns the
@@ -183,7 +183,7 @@ void CCombatChatEdit::sendChat(const char* sChat, int toWho)
     }
 
     activated = 0;
-    ::sendChat(chatString.c_str(), toWho);
+    ::SendChat(chatString.c_str(), toWho);
     parentWindow->SetFocus(-1);
     setFocus(false);
 
@@ -481,7 +481,7 @@ MAC_ADDRESS(0x081208, 0x8c)
 void TCombatWindow::DrawChatText(unsigned char update)
 {
     if (m_chatWidget) {
-        chatMan.updateWidget(m_chatWidget, true, 20);
+        chatMan.UpdateWidget(m_chatWidget, true, 20);
         m_chatWidget->draw();
         if (update) {
             gpWindowManager->UpdateScreen(

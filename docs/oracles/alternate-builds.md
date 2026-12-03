@@ -131,7 +131,7 @@ the installer and temporary cabinets were removed after verification.
 
 The lobby path is not a Windows-body oracle. In all three checked Linux
 executables, the caller of the unique lobby-launch log string reaches a
-nine-byte false-return stub corresponding to `testIfLobbyLaunched`:
+nine-byte false-return stub corresponding to `TestIfLobbyLaunched`:
 
 | Binary | Call site | Stub |
 | :----- | :-------- | :--- |

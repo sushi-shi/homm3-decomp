@@ -165,8 +165,8 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             AddWidget(*it, -1);
     }
 
-    if (g_turnDuration.isOn()
-            && g_turnDuration.isClose(15000))
+    if (g_turnDuration.IsOn()
+            && g_turnDuration.IsClose(15000))
         giDialogTimeout = GameTime::Get() + 15000;
     if (g_goSolo)
         giDialogTimeout = GameTime::Get() + 2000;
@@ -191,7 +191,7 @@ int TLevelUpWindow::windowHandler(message& msg)
     if (!giDialogTimeout) {
         int result = CAdvPopup::windowHandler(msg);
         if (result) {
-            if (g_turnDuration.isExpired())
+            if (g_turnDuration.IsExpired())
                 gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
             return result;
         }

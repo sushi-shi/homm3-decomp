@@ -9,7 +9,7 @@ smaller differences or functions without a paired address.
 ## Recovered call
 
 `CDPlayHeroes::sysMsgDestroyPlayerOrGroup` at Windows `0x552920` now calls
-`handlePlayerDrop(message->m_dpId)` instead of repeating its logging, message
+`HandlePlayerDrop(message->m_dpId)` instead of repeating its logging, message
 construction and queue operation. Dreamcast `0x11bb4a` calls the named
 `HandlePlayerDrop` at `0x11c1f8`. Mac retains the helper at `0x21100c`.
 Windows expands it: the log at `0x552946` and message construction at

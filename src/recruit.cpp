@@ -746,17 +746,17 @@ DC_ADDRESS(0x11a30c, 0x970)
 MAC_ADDRESS(0x14fb54, 0xb8c)  // anchor-callee + switch-table bracket
 int recruitUnit::main(message& msg)
 {
-    if (g_turnDuration.isExpired()) {
+    if (g_turnDuration.IsExpired()) {
         return ExitRecruitUnit(msg);
     }
 
     if (gbRemoteOn) {
         bool msgReceived = 0;
-        CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
+        CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
         if (handler) {
             handler->checkHandleNet(1, &msgReceived);
             if (msgReceived) {
-                if (handler->getAbortPopupMsg())
+                if (handler->GetAbortPopupMsg())
                     return ExitRecruitUnit(msg);
             }
         }

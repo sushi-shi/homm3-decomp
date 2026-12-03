@@ -63,8 +63,8 @@ public:
     // Original DC DrawWindow@CAnimatedDlg@@UAAX_NHH@Z proves bool.
     virtual void drawWindow(bool update, int iLowID,
                             int iHighIDtrue);  // slot 5
-    void tickAnimation();
-    void drawSprite();
+    void TickAnimation();
+    void DrawSprite();
 
 protected:
     unsigned long m_lastTick;  // +0x58
@@ -73,7 +73,7 @@ protected:
     int m_spriteFrame;  // +0x64
     int m_seq;  // +0x68
 
-    void calcSpriteDimensions(CSprite* pSprite, int& maxWidth,
+    void CalcSpriteDimensions(CSprite* pSprite, int& maxWidth,
                               int& maxHeight, int& minY);
     const char* m_sSprite;  // +0x6c
     unsigned char m_palUpdated;  // +0x70
@@ -93,14 +93,14 @@ public:
     unsigned long lastMsg;  // +0x7c
     CNetMsgHandlerPause m_netMsgHandler;  // +0x80
     CWaitForReadyPlayersDlg();
-    void wait();
+    void Wait();
     virtual int handleMessage(message& msg);  // slot 3
-    bool allPlayersReady();
+    bool AllPlayersReady();
 
 protected:
     unsigned char playerReady[8];  // +0x90
 
-    int onPlayerDrop(CNetMsg* pNetMsg, message& msg);
+    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
 };
 SIZE(CWaitForReadyPlayersDlg, 0x98);
 
@@ -126,12 +126,12 @@ public:
     // remote player dropped mid-pick. Access-only change.
     unsigned char m_playerDropped;  // +0x8c
     CLevelPickWaitDlg();
-    void waitForLevels(int fromWho);
+    void WaitForLevels(int fromWho);
     virtual int handleMessage(message& msg);  // slot 3
 
 protected:
-    int onPlayerDrop(CNetMsg* pNetMsg, message& msg);
-    void onHeroLevelUpdate(CNetMsg* pNetMsg);
+    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
+    void OnHeroLevelUpdate(CNetMsg* pNetMsg);
 };
 SIZE(CLevelPickWaitDlg, 0x90);
 
@@ -148,11 +148,11 @@ public:
     int m_playerPos;  // +0x78
     CCombatInitMsg* m_pCombatInitMsg;
     CWaitForRemoteBattleDlg();
-    void wait(int playerPos);
+    void Wait(int playerPos);
     virtual int handleMessage(message& msg);  // slot 3
 
 protected:
-    int onPlayerDrop(CNetMsg* pNetMsg, message& msg);
+    int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
 
 public:
     // Public tail: advManager::DoCombat reads the received flag and
@@ -182,9 +182,9 @@ SIZE(CWaitForRemoteBattleDlg, 0xbd8);
 class CSaveScreen : public Bitmap16Bit {
 public:
     CSaveScreen(int w, int h);
-    void save(int x, int y);
-    void restore(unsigned char updateScreen);
-    unsigned char isSaved();
+    void Save(int x, int y);
+    void Restore(unsigned char updateScreen);
+    unsigned char IsSaved();
 
 protected:
     unsigned char screenSaved;  // +0x38
@@ -209,12 +209,12 @@ class CGameTransferSmack {
 public:
     CGameTransferSmack();
     ~CGameTransferSmack();
-    void setup(int x, int y, unsigned char sending, unsigned char drawText);
-    void start();
-    void setPercentage(float pct);
-    void stop();
-    void saveScreen();
-    void restoreScreen();
+    void Setup(int x, int y, unsigned char sending, unsigned char drawText);
+    void Start();
+    void SetPercentage(float pct);
+    void Stop();
+    void SaveScreen();
+    void RestoreScreen();
 
 protected:
     int m_x;  // +0x00
@@ -224,7 +224,7 @@ protected:
     unsigned char m_sending;  // +0x0d
     unsigned char m_drawText;  // +0x0e
     CSaveScreen* m_saveScreen;  // +0x10
-    void drawCurrentFrame();
+    void DrawCurrentFrame();
 };
 SIZE(CGameTransferSmack, 0x14);
 

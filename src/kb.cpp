@@ -388,8 +388,8 @@ void PollSound()
         }
         if (GameTime::IsPast(glTimers[5])) {
             glTimers[5] = GameTime::Get() + 60;
-            pollRemote();
-            g_turnDuration.checkForWarning();
+            PollRemote();
+            g_turnDuration.CheckForWarning();
         }
         gbInPollSound = 0;
     }
@@ -958,7 +958,7 @@ const int g_gameResultCampaignMapScored = 2;
 // include closure. advmgr.cpp owns SaveGame (E:\gamedcs\advmgr.cpp:9693)
 // and ShowCongrats is defined further down this file; both are declared
 // locally for the same reason.
-void waitForReadyToPlayMsg();
+void WaitForReadyToPlayMsg();
 bool saveGame(bool bCampaignWinMode);
 static void ShowCongrats(int hsType);
 
@@ -1117,9 +1117,9 @@ int oldmain()
     for (int i = 0; i < kNumPlayers; ++i)
         gpGame->player[i].init();
 
-    g_lobbyLaunched = testIfLobbyLaunched();
+    g_lobbyLaunched = TestIfLobbyLaunched();
     if (g_lobbyLaunched) {
-        logFile.log(DATA_COMPGEN(
+        logFile.Log(DATA_COMPGEN(
             0x0067f738, oldMainLobbyLaunchLog,
             "We were launched by a DirectPlay lobby!!!"));
     } else {
@@ -1127,7 +1127,7 @@ int oldmain()
             delete g_dPlay;
         g_dPlay = NULL;
     }
-    chatMan.init();
+    chatMan.Init();
 
     if (gbFirstTimeThrough && !gbNoCDRom) {
         gConfig.PreferBink = 0;
@@ -1207,8 +1207,8 @@ int oldmain()
             g_runStartEventsOnEntry = 1;
             gpWindowManager->UpdateScreen(0, 0, 800, 600);
             VideoPause();
-            if (!lobbyLaunchConnect()) {
-                remoteCleanup();
+            if (!LobbyLaunchConnect()) {
+                RemoteCleanup();
                 NormalDialog((*g_generalText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 unused = 1;
@@ -1391,10 +1391,10 @@ int oldmain()
                 UnloadProgressBar();
 
                 if (gbRemoteOn) {
-                    waitForReadyToPlayMsg();
+                    WaitForReadyToPlayMsg();
                     gpGame->getLocalPlayer()->quickCombat = gConfig.QuickCombat;
                     CCombatTypeMsg combatTypeMsg(gConfig.QuickCombat);
-                    transmitRemoteData(&combatTypeMsg, 0x7f, false, true);
+                    TransmitRemoteData(&combatTypeMsg, 0x7f, false, true);
                 }
 
                 if (command == TMainMenu::NEW_GAME_ID
@@ -1409,7 +1409,7 @@ int oldmain()
                     gpGame->checkForTownEvent();
                 }
 
-                g_turnDuration.start();
+                g_turnDuration.Start();
                 gpExec->MainLoop();
                 gpSoundManager->m_playSounds = 1;
                 g_goSolo = false;
@@ -1418,14 +1418,14 @@ int oldmain()
                 gpWindowManager->FadeScreen(1, 4, false);
 
                 if (gGameCommand != TMainMenu::RESTART_ID)
-                    remoteCleanup();
+                    RemoteCleanup();
                 if (g_lobbyLaunched)
                     unused = 1;
             }
         }
 
         if (campaignScored || gbGameOver) {
-            remoteCleanup();
+            RemoteCleanup();
             bShowIt = 1;
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             sprintf(gcWinText, (*g_generalText)[GENERAL_TEXT_CAMPAIGN_COMPLETE_FORMAT],
@@ -2043,7 +2043,7 @@ int NormalDialogHandler(message& msg)
 {
     if (gpAdvManager && gpAdvManager->advWindow)
         gpAdvManager->advWindow->animate_bottom_view(1);
-    if (!giDialogTimeout && g_turnDuration.isExpired()) {
+    if (!giDialogTimeout && g_turnDuration.IsExpired()) {
         if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
             giDialogTimeout = 15000 - GameTime::ElapsedSince(giNormalDialogStart);
         else
@@ -2052,10 +2052,10 @@ int NormalDialogHandler(message& msg)
     if (gbRemoteOn && !giDialogTimeout) {
         bool msgReceived = 0;
         if (g_dPlay) {
-            CNetMsgHandler* handler = g_dPlay->getNetMsgHandler();
+            CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
             if (handler) {
                 handler->checkHandleNet(1, &msgReceived);
-                if (msgReceived && handler->getAbortPopupMsg()) {
+                if (msgReceived && handler->GetAbortPopupMsg()) {
                     if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
                         giDialogTimeout =
                             15000 - GameTime::ElapsedSince(giNormalDialogStart);
@@ -2464,7 +2464,7 @@ void SendPlayerWon()
         CPlayerWonMsg msg(
             gpGame->sMapHeader.m_victoryCondition.playerWinner,
             gpGame->sMapHeader.m_victoryCondition);
-        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
 }
@@ -2483,7 +2483,7 @@ void SendPlayerLost()
     if (gbRemoteOn) {
         CPlayerLostMsg msg(gpGame->sMapHeader.m_lossCondition.playerLoser,
                            gpGame->sMapHeader.m_lossCondition);
-        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         gbGameOver = 1;
     }
 }
@@ -3121,7 +3121,7 @@ void CheckEndGame(int bForceWin)
         giEndSequence = 1;
         if (gbRemoteOn) {
             CNormalWinMsg winMsg(gpGame->getLocalPlayerGamePos());
-            transmitRemoteData(&winMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+            TransmitRemoteData(&winMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         NormalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3284,9 +3284,9 @@ void ShutDown(const char* cInExitMessage)
             delete gPlayerPalette24;
             gPlayerPalette24 = NULL;
         }
-        remoteCleanup();
+        RemoteCleanup();
         gpExec->ShutDownSystem();
-        chatMan.shutDown();
+        chatMan.ShutDown();
         DeleteAnimHeaders();
         DeleteSoundHeaders();
 
@@ -4027,7 +4027,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
             int nextPlayer = GetNextHumanPlayer(iDPGamePos);
             if (nextPlayer != -1) {
                 CPlayerDeadMsg deadMsg(iDPGamePos);
-                transmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false,
+                TransmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false,
                                    true);
                 if (iDPGamePos == g_netLocalGamePos) {
                     int i;
@@ -4070,11 +4070,11 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                 if (!gpGame->transmitSaveGame(nextPlayer, 0, true, false))
                     ShutDown(NULL);
             }
-            remoteCleanup();
+            RemoteCleanup();
         } else {
             CPlayerDeadMsg deadMsg(iDPGamePos);
-            transmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
-            handlePlayerDead(iDPGamePos, showMsg);
+            TransmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+            HandlePlayerDead(iDPGamePos, showMsg);
         }
     }
 }
@@ -4669,7 +4669,7 @@ MAC_ADDRESS(0x1181e0, 0x12f8)
 void DoNormalDialog(TNormalDialogInfo dialog_info)
 {
     if (!gbRemoteOn
-            && !g_turnDuration.isOn()
+            && !g_turnDuration.IsOn()
             && !g_goSolo)
         dialog_info.timeout = 0;
 
@@ -4679,12 +4679,12 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         giDialogTimeout = dialog_info.timeout;
 
     if (!giDialogTimeout) {
-        if (g_turnDuration.isClose(15000))
+        if (g_turnDuration.IsClose(15000))
             giDialogTimeout = GameTime::Get() + 15000;
 
         if (!giDialogTimeout && g_dPlay) {
-            CNetMsgHandler* netMsgHandler = g_dPlay->getNetMsgHandler();
-            if (netMsgHandler && netMsgHandler->getAbortPopupMsg())
+            CNetMsgHandler* netMsgHandler = g_dPlay->GetNetMsgHandler();
+            if (netMsgHandler && netMsgHandler->GetAbortPopupMsg())
                 giDialogTimeout = GameTime::Get() + 15000;
         }
     }

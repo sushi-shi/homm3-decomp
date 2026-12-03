@@ -6909,7 +6909,7 @@ void game::nextPlayer()
     }
 
     if (g_currentPlayer->isLocalHuman())
-        g_turnDuration.clear();
+        g_turnDuration.Clear();
     g_curHourGlassPhase = 0;
 
     if (g_currentPlayer->isLocalHuman() && gConfig.AutoSave) {
@@ -6986,7 +6986,7 @@ void game::nextPlayer()
 
     if (gbRemoteOn && !g_currentPlayer->IsHuman()) {
         CTurnUpdateMsg msg(g_netLocalGamePos);
-        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
     clear_event_records(static_cast<char>(g_netLocalGamePos));
 
@@ -7065,7 +7065,7 @@ void game::nextPlayer()
     }
 
     if (g_currentPlayer->isLocalHuman())
-        g_turnDuration.start();
+        g_turnDuration.Start();
     doNewTurn();
     if (g_currentPlayer->isLocalHuman())
         gpAdvManager->forceNewHover();
@@ -8439,8 +8439,8 @@ void game::showHeroesLogo()
     int y;
 
     if (gbRemoteOn && g_dPlay) {
-        pNetMsgHandler = g_dPlay->getNetMsgHandler();
-        if (pNetMsgHandler && pNetMsgHandler->isInPopup())
+        pNetMsgHandler = g_dPlay->GetNetMsgHandler();
+        if (pNetMsgHandler && pNetMsgHandler->IsInPopup())
             return;
     }
 
@@ -8805,7 +8805,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     unsigned char* data = new unsigned char[fileSize];
     read(handle, data, fileSize);
     close(handle);
-    int fullGameCRC = calcCrcLong(data, fileSize);
+    int fullGameCRC = calc_crc_long(data, fileSize);
 
     // DC 10269 initializes pConfirmMsg before msg; 10274 saves iReturn.
     // The later destroy-player sends (10418/10437) each construct their
@@ -8813,7 +8813,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     CNetMsg* pConfirmMsg = NULL;
     CGameTransmitInitMsg msg(fileSize, fullGameCRC, thisPlayerDead,
                              isDiff, makeOrig);
-    int iReturn = transmitRemoteData(&msg, iToWho, false, true);
+    int iReturn = TransmitRemoteData(&msg, iToWho, false, true);
     if (!iReturn)
         ShutDown(NULL);
 
@@ -8831,8 +8831,8 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     CGameTransferDlg dlg(1);
     CGameTransferSmack* transferSmack;
     if (inGame) {
-        smack.setup(622, 403, 1, 1);
-        smack.saveScreen();
+        smack.Setup(622, 403, 1, 1);
+        smack.SaveScreen();
         transferSmack = &smack;
     } else {
         dlg.setup(DATA_COMPGEN(0x00691210,
@@ -8845,12 +8845,12 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     bool useGuaranteed = false;
     if (g_lobbyLaunched || iMPNetProtocol == MP_TCP)
     {
-        logFile.log(DATA_COMPGEN(0x00677f88, xferGuaranteedLog,
+        logFile.Log(DATA_COMPGEN(0x00677f88, xferGuaranteedLog,
                                 "Using guaranteed!!"));
         useGuaranteed = true;
     }
 
-    transferSmack->start();
+    transferSmack->Start();
     while (!done) {
         current = data;
         bytesLeft = fileSize;
@@ -8863,13 +8863,13 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                 gameTransmitMainMsg->m_blockSize = GAME_TRANSMIT_PAYLOAD_SIZE;
             else
                 gameTransmitMainMsg->m_blockSize = bytesLeft;
-            transferSmack->setPercentage(static_cast<float>(curBlock)
+            transferSmack->SetPercentage(static_cast<float>(curBlock)
                                   / static_cast<float>(totalBlocks));
 
             gameTransmitMainMsg->m_blockNbr = curBlock;
             gameTransmitMainMsg->Update(current,
                                          gameTransmitMainMsg->m_blockSize);
-            transmitRemoteData(gameTransmitMainMsg, iToWho,
+            TransmitRemoteData(gameTransmitMainMsg, iToWho,
                                false, useGuaranteed);
 
             current += gameTransmitMainMsg->m_blockSize;
@@ -8877,13 +8877,13 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
             ++curBlock;
         }
 
-        logFile.log(DATA_COMPGEN(
+        logFile.Log(DATA_COMPGEN(
             0x00677f54, xferFinishedLog,
             "Finished sending data... Now handling requests.."));
         done = 1;
         CGameTransmitEndMsg endMsg(giMonthType, giMonthTypeExtra,
                                  giWeekType, giWeekTypeExtra, diffSize);
-        transmitRemoteData(&endMsg, iToWho, false, true);
+        TransmitRemoteData(&endMsg, iToWho, false, true);
     }
     done = 0;
 
@@ -8901,7 +8901,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         if (!pConfirmMsg && GameTime::ElapsedSince(dataTimeOutStart)
                 > GAME_TRANSMIT_TIMEOUT) {
             ++retryCount;
-            logFile.log(DATA_COMPGEN(
+            logFile.Log(DATA_COMPGEN(
                             0x00677f34, xferTimeoutLog,
                             "Timeout sending save game [%d]"),
                         retryCount);
@@ -8914,10 +8914,10 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                     if (inGame && iToWho != NET_MESSAGE_RECIPIENT_ALL) {
                         unsigned long killDPID = player[iToWho].dpid;
                         g_dPlay->DestroyPlayer(player[iToWho].dpid);
-                        handlePlayerDrop(player[iToWho].dpid);
+                        HandlePlayerDrop(player[iToWho].dpid);
                         player[iToWho].clearNetInfo();
                         g_playerDrop = 1;
-                        transmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
+                        TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                NET_BROADCAST_DPID, false, true);
                         return 0;
                     } else {
@@ -8927,9 +8927,9 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                                 unsigned long killDPID =
                                     player[i].dpid;
                                 g_dPlay->DestroyPlayer(player[i].dpid);
-                                handlePlayerDrop(player[i].dpid);
+                                HandlePlayerDrop(player[i].dpid);
                                 player[iToWho].clearNetInfo();
-                                transmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
+                                TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                        NET_BROADCAST_DPID, false, true);
                             }
                         }
@@ -8947,7 +8947,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                     CGameTransmitEndMsg resendEnd(
                         giMonthType, giMonthTypeExtra,
                         giWeekType, giWeekTypeExtra, diffSize);
-                    transmitRemoteData(&resendEnd, i, false, true);
+                    TransmitRemoteData(&resendEnd, i, false, true);
                 }
             }
         } else if (pConfirmMsg) {
@@ -8968,12 +8968,12 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                 else
                     gameTransmitMainMsg->m_blockSize = bytesLeft;
                 gameTransmitMainMsg->Update(current, gameTransmitMainMsg->m_blockSize);
-                logFile.log(DATA_COMPGEN(
+                logFile.Log(DATA_COMPGEN(
                                 0x00677f08, xferResendLog,
                                 "Transmitting resend %d size %d (offset=%d)"),
                             gameTransmitMainMsg->m_blockNbr,
                             gameTransmitMainMsg->m_blockSize, current - data);
-                transmitRemoteData(gameTransmitMainMsg, iToWho,
+                TransmitRemoteData(gameTransmitMainMsg, iToWho,
                                    false, true);
                 break;
             }
@@ -8984,21 +8984,21 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
 
             case RS_PLAYER_DROPPED:
                 if (getGamePosFromDPID(pConfirmMsg->m_dpidFrom) == iToWho) {
-                    handlePlayerDrop(pConfirmMsg->m_dpidFrom);
+                    HandlePlayerDrop(pConfirmMsg->m_dpidFrom);
                     g_playerDrop = 1;
                     delete[] data;
                     return 0;
                 }
-                handlePlayerDrop(pConfirmMsg->m_dpidFrom);
+                HandlePlayerDrop(pConfirmMsg->m_dpidFrom);
                 // A dropped broadcast peer owes no end confirmation;
                 // share the confirmation tail exactly as the retail switch does.
 
             case RS_GAME_XFER_CONFIRM_END:
-                logFile.log(DATA_COMPGEN(
+                logFile.Log(DATA_COMPGEN(
                                 0x00677ed4, xferConfirmLog,
                                 "Received game transmit end verification from [%d]"),
                             pConfirmMsg->m_dpidFrom);
-                transferSmack->setPercentage(1.0f);
+                transferSmack->SetPercentage(1.0f);
                 done = 1;
                 if (iToWho == NET_MESSAGE_RECIPIENT_ALL) {
                     playerDone[pConfirmMsg->m_from] = 1;
@@ -9014,7 +9014,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
 
             case RS_CHAT_MSG: {
                 CChatMsg* receivedMsg = static_cast<CChatMsg*>(pConfirmMsg);
-                receiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
+                ReceiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
                 if (inGame) {
                     gpAdvManager->completeDraw(false);
                     gpAdvManager->updateScreen(0, 0);
@@ -9025,9 +9025,9 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         }
     }
 
-    transferSmack->stop();
+    transferSmack->Stop();
     if (inGame)
-        transferSmack->restoreScreen();
+        transferSmack->RestoreScreen();
     else
         dlg.close(1);
     delete[] data;
@@ -9060,7 +9060,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     if (iFileSize % GAME_TRANSMIT_PAYLOAD_SIZE)
         ++totalBlocks;
 
-    logFile.log(DATA_COMPGEN(
+    logFile.Log(DATA_COMPGEN(
                     0x006780ac, xferReceivingSaveLog,
                     "Receiving save game from [%d]"),
                 iFromWho);
@@ -9080,8 +9080,8 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     unsigned long fromDPID = gpGame->player[iFromWho].dpid;
 
     if (inGame) {
-        smack.setup(622, 403, 0, 1);
-        smack.saveScreen();
+        smack.Setup(622, 403, 0, 1);
+        smack.SaveScreen();
         transferSmack = &smack;
     } else {
         dlg.setup(DATA_COMPGEN(0x00691210,
@@ -9090,7 +9090,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         dlg.open(0, true);
         transferSmack = &dlg.smack;
     }
-    transferSmack->start();
+    transferSmack->Start();
 
     while (!done) {
         PollSound();
@@ -9105,19 +9105,19 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 lastDataReceiveTime = GameTime::Get();
                 for (int i = 0; i < totalBlocks; ++i) {
                     if (!blockReceived[i]) {
-                        logFile.log(DATA_COMPGEN(
+                        logFile.Log(DATA_COMPGEN(
                                         0x0067808c,
                                         xferRequestResendBlockLog,
                                         "Requesting resend block [%d]"),
                                     i);
                         CGameTransmitReqMsg msg(i);
-                        transmitRemoteDataDPID(&msg, fromDPID, false, true);
+                        TransmitRemoteDataDPID(&msg, fromDPID, false, true);
                         waitingForRetransmit = 1;
                     }
                 }
             } else {
                 if (inGame) {
-                    remoteCleanup();
+                    RemoteCleanup();
                     NormalDialog(
                         g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
@@ -9126,9 +9126,9 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 } else {
                     unsigned long killDPID = player[iFromWho].dpid;
                     g_dPlay->DestroyPlayer(player[iFromWho].dpid);
-                    g_dPlay->handlePlayerDrop(player[iFromWho].dpid);
+                    g_dPlay->HandlePlayerDrop(player[iFromWho].dpid);
                     CDestroyPlayerMsg msg(killDPID);
-                    transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
+                    TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
                 }
                 delete[] data;
                 delete[] blockReceived;
@@ -9137,7 +9137,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         }
 
         if (netMsg) {
-            destroyMsg(netMsg);
+            DestroyMsg(netMsg);
             netMsg = NULL;
         }
         netMsg = GetRemoteData(true, NULL);
@@ -9154,19 +9154,19 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                        receivedMsg->GetData(), receivedMsg->m_blockSize);
 
                 if (!waitingForRetransmit) {
-                    transferSmack->setPercentage(
+                    transferSmack->SetPercentage(
                         static_cast<float>(receivedMsg->m_blockNbr)
                         / static_cast<float>(totalBlocks));
                     if (!(receivedMsg->m_blockNbr % 30)) {
                         CGameXferAckMsg msg;
-                        transmitRemoteDataDPID(
+                        TransmitRemoteDataDPID(
                             &msg, netMsg->m_dpidFrom, false, false);
                     }
                 }
 
                 blockReceived[receivedMsg->m_blockNbr] = 1;
                 if (waitingForRetransmit) {
-                    logFile.log(DATA_COMPGEN(
+                    logFile.Log(DATA_COMPGEN(
                                     0x00678070,
                                     xferReceivedResendBlockLog,
                                     "Received resend block [%d]"),
@@ -9174,7 +9174,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     done = 1;
                     for (int i = 0; i < totalBlocks; ++i) {
                         if (!blockReceived[i]) {
-                            logFile.log(DATA_COMPGEN(
+                            logFile.Log(DATA_COMPGEN(
                                             0x0067801c,
                                             xferStillWaitingBlockLog,
                                             "Still waiting for block #%d"),
@@ -9185,7 +9185,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     }
 
                     if (done) {
-                        logFile.log(DATA_COMPGEN(
+                        logFile.Log(DATA_COMPGEN(
                                         0x00678038,
                                         xferAllResendsDoneLog,
                                         "All resends are done.  Sending "
@@ -9193,10 +9193,10 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                                     netMsg->m_from);
                         waitingForRetransmit = 0;
                         CGameTransmitConfirmEndMsg msg;
-                        transmitRemoteDataDPID(
+                        TransmitRemoteDataDPID(
                             &msg, netMsg->m_dpidFrom, false, true);
                     } else {
-                        logFile.log(DATA_COMPGEN(
+                        logFile.Log(DATA_COMPGEN(
                             0x00678000, xferStillWaitingResendsLog,
                             "Still waiting for resend(s)"));
                     }
@@ -9207,20 +9207,20 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             case RS_GAME_TRANSMIT_END: {
                 CGameTransmitEndMsg* receivedMsg =
                     static_cast<CGameTransmitEndMsg*>(netMsg);
-                logFile.log(DATA_COMPGEN(
+                logFile.Log(DATA_COMPGEN(
                     0x00677fe4, xferReceivedEndLog,
                     "Received game transmit end."));
-                transferSmack->setPercentage(1.0f);
+                transferSmack->SetPercentage(1.0f);
 
                 for (int i = 0; i < totalBlocks; ++i) {
                     if (!blockReceived[i]) {
-                        logFile.log(DATA_COMPGEN(
+                        logFile.Log(DATA_COMPGEN(
                                         0x0067808c,
                                         xferRequestResendBlockLog,
                                         "Requesting resend block [%d]"),
                                     i);
                         CGameTransmitReqMsg msg(i);
-                        transmitRemoteDataDPID(
+                        TransmitRemoteDataDPID(
                             &msg, netMsg->m_dpidFrom, false, true);
                         waitingForRetransmit = 1;
                     }
@@ -9233,12 +9233,12 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 diffSize = receivedMsg->m_diffSize;
 
                 if (!waitingForRetransmit) {
-                    logFile.log(DATA_COMPGEN(
+                    logFile.Log(DATA_COMPGEN(
                         0x00677fc0, xferSendingDoneLog,
                         "Sending confirmation we are done!"));
                     done = 1;
                     CGameTransmitConfirmEndMsg msg;
-                    transmitRemoteDataDPID(
+                    TransmitRemoteDataDPID(
                         &msg, netMsg->m_dpidFrom, false, true);
                 }
                 break;
@@ -9246,23 +9246,23 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
             case RS_PLAYER_DROPPED:
                 if (getGamePosFromDPID(netMsg->m_dpidFrom) == iFromWho) {
-                    remoteCleanup();
+                    RemoteCleanup();
                     NormalDialog(
                         g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
                     return 0;
                 }
-                handlePlayerDrop(netMsg->m_dpidFrom);
+                HandlePlayerDrop(netMsg->m_dpidFrom);
                 break;
 
             case RS_SET_AS_HOST:
-                chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+                chatMan.SystemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
                 break;
 
             case RS_CHAT_MSG: {
                 CChatMsg* receivedMsg = static_cast<CChatMsg*>(netMsg);
-                receiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
+                ReceiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
                 if (inGame) {
                     gpAdvManager->completeDraw(false);
                     gpAdvManager->updateScreen(0, 0);
@@ -9271,12 +9271,12 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             }
             }
 
-            destroyMsg(netMsg);
+            DestroyMsg(netMsg);
             netMsg = NULL;
         }
     }
 
-    transferSmack->stop();
+    transferSmack->Stop();
     if (!inGame)
         dlg.close(1);
 
@@ -10226,7 +10226,7 @@ void game::resetGame(int difficulty, int campaignMap,
     g_buildAllBuildings = 0;
     setupOrigData();
     InitNewGame(difficulty, campaignMap, defaultMapHeader, NULL);
-    g_turnDuration.clear();
+    g_turnDuration.Clear();
     gbThisNetGotAdventureControl = 0;
     TSpellbookWindow::Reset();
     memset(GuardFlags, 0, sizeof(GuardFlags));

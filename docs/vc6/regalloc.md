@@ -1893,7 +1893,7 @@ CCombatChatEdit previously derived directly from CChatEdit and duplicated
 CGameChatEdit's activated field. Its tracked functions were exact, but its
 vtable omitted two inherited slots. DC combatwindow.cpp:139 calls the
 CGameChatEdit constructor, and retail vtable 0x63d4bc has 27 entries, with
-CGameChatEdit::sendChatCleanup and activate at slots 25 and 26.
+CGameChatEdit::SendChatCleanup and activate at slots 25 and 26.
 
 Restoring that base and keeping the single private class in combatwindow.cpp
 preserves the 0x74 layout and all 24 exact functions. The ordinary forwarding

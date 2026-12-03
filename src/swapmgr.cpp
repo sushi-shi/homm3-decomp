@@ -676,8 +676,8 @@ DC_ADDRESS(0x15f13c, 0x28)
 MAC_ADDRESS(0x1aa048, 0x48)
 void CSwapManagerChatEdit::sendChat(const char* sChat, int toWho)
 {
-    ::sendChat(sChat, toWho);
-    sendChatCleanup();
+    ::SendChat(sChat, toWho);
+    SendChatCleanup();
 }
 
 VA_COMPGEN(0x005ae390, 0x21, SCALAR_DELETING_DTOR, TSwapWindow)
@@ -937,9 +937,9 @@ int swapManager::open(int newPriority)
            DATA_COMPGEN(0x00688518, swapManagerName, "swapManager"));
 
     if (g_dPlay) {
-        m_previousNetMsgHandler = g_dPlay->getNetMsgHandler();
+        m_previousNetMsgHandler = g_dPlay->GetNetMsgHandler();
         m_netMsgHandler = new CSwapMgrNetMsgHandler;
-        g_dPlay->setNetMsgHandler(m_netMsgHandler);
+        g_dPlay->SetNetMsgHandler(m_netMsgHandler);
     }
     return 0;
 }
@@ -961,7 +961,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         if (gpGame->getGamePosFromDPID(pNetMsg->m_dpidFrom)
             == otherPlayer)
             m_field0c = 1;
-        handlePlayerDrop(pNetMsg->m_dpidFrom);
+        HandlePlayerDrop(pNetMsg->m_dpidFrom);
         break;
     }
 
@@ -979,7 +979,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         break;
 
     case RS_CHAT_MSG:
-        receiveChat(static_cast<CChatMsg*>(pNetMsg)->m_sMsg,
+        ReceiveChat(static_cast<CChatMsg*>(pNetMsg)->m_sMsg,
                     pNetMsg->m_from);
         break;
 
@@ -993,7 +993,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
     }
 
     if (pNetMsg)
-        destroyMsg(pNetMsg);
+        DestroyMsg(pNetMsg);
     return NULL;
 }
 
@@ -1012,7 +1012,7 @@ void swapManager::close()
     delete m_parent;
     status = 0;
     if (g_dPlay)
-        g_dPlay->setNetMsgHandler(m_previousNetMsgHandler);
+        g_dPlay->SetNetMsgHandler(m_previousNetMsgHandler);
     delete m_netMsgHandler;
     gpAdvManager->SetStatus(STATUS_ACTIVE);
     gpAdvManager->enableButtons();
@@ -1470,11 +1470,11 @@ void swapManager::SendHeroUpdate()
 {
     if (gbRemoteOn && m_humanPlayerTrade && m_givingToAlly) {
         int otherPlayer = GetOtherHero()->playerOwner;
-        if (!m_netMsgHandler->getAbortPopupMsg()) {
+        if (!m_netMsgHandler->GetAbortPopupMsg()) {
             hero* leftHero = m_heroes[0];
             hero* rightHero = m_heroes[1];
             CHeroUpdateMsg msg(leftHero, rightHero);
-            transmitRemoteData(&msg, otherPlayer, true, true);
+            TransmitRemoteData(&msg, otherPlayer, true, true);
         }
     }
 }
@@ -1537,11 +1537,11 @@ int swapManager::main(message& msg)
     else
         shift = false;
 
-    if (g_turnDuration.isExpired())
+    if (g_turnDuration.IsExpired())
     {
         if (gbRemoteOn)
         {
-            transmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+            TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
         }
         return ExitSwapManager(msg);
     }
@@ -1553,7 +1553,7 @@ int swapManager::main(message& msg)
         {
             if (IsLeftHero())
             {
-                transmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+                TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
             }
             exitFlag = 1;
         }
@@ -1583,7 +1583,7 @@ int swapManager::main(message& msg)
             case widget::WIDGET_END_DIALOG:
                 if (gbRemoteOn && m_humanPlayerTrade)
                 {
-                    transmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner,
+                    TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner,
                                        false, true);
                 }
                 exitFlag = 1;
@@ -2013,9 +2013,9 @@ int swapManager::main(message& msg)
         }
     }
 
-    if (chatMan.chatChanged() || chatMan.hasOldChat())
+    if (chatMan.ChatChanged() || chatMan.HasOldChat())
     {
-        chatMan.updateWidget(m_parent->m_chatText, true, 20);
+        chatMan.UpdateWidget(m_parent->m_chatText, true, 20);
         OnChatUpdate();
     }
 
@@ -2352,7 +2352,7 @@ void swapManager::HandleHeroUpdateMsg(CNetMsg* pNetMsg)
     gpGame->heroPool[update->m_leftHero.id] = update->m_leftHero;
     gpGame->heroPool[update->m_rightHero.id] = update->m_rightHero;
 
-    if (!m_netMsgHandler->isInPopup())
+    if (!m_netMsgHandler->IsInPopup())
     {
         UpdateBackpack(0);
         UpdateBackpack(1);
@@ -2427,7 +2427,7 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
             && g_currentPlayer->isLocalHuman()
             && m_humanPlayerTrade)
         {
-            transmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
+            TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
         }
         exitFlag = 1;
         break;
@@ -2506,7 +2506,7 @@ void swapManager::OnReceiveFromAlly()
     DrawSwapWin();
 
     // DC line 2294 is one ctor/GetOtherHero/transmit statement, with no locals.
-    transmitRemoteData(&CGiveMeStuffMsg(), GetOtherHero()->playerOwner, false, true);
+    TransmitRemoteData(&CGiveMeStuffMsg(), GetOtherHero()->playerOwner, false, true);
 }
 
 // E:\gamedcs\swapmgr.cpp:2298

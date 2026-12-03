@@ -33,7 +33,7 @@ do not hide the body behind an alternate free declaration.
 
 ## Empty variadic logging calls
 
-The release `CLogFile::log(char*, ...)` body is empty. In the live
+The release `CLogFile::Log(char*, ...)` body is empty. In the live
 `CDPlayHeroes::handleLowLevelMsg` trace its flags are `0xaa`, lacking the
 `0x40` body-saved bit required by C2's candidate collector. These calls never
 reach the inline-budget decision.

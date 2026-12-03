@@ -38,7 +38,7 @@ public:
     }
 
     // Mac retains this CDPlayPlayer instantiation of destroy;
-    // updateCurrentPlayers calls it explicitly, and the single-selection
+    // UpdateCurrentPlayers calls it explicitly, and the single-selection
     // setup modes reach it through their CAutoArray destructor. Delegating to
     // Destroy keeps Get(i) a virtual call (a destructor would devirtualize
     // it).

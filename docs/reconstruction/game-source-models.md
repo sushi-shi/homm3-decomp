@@ -261,8 +261,8 @@ TDialogBox instead of CTextDialog. The readiness caller and the separately
 emitted wait-dialog destructor keep their named calls and body bytes.
 
 Removing the animated-destructor fence makes the implicit wait-dialog
-destructor exact (86.3333% to 100%), but drops waitForReadyToPlayMsg from
-90.6522% to 75.0683% and removes the retained CNetMsgHandler::copy body.
+destructor exact (86.3333% to 100%), but drops WaitForReadyToPlayMsg from
+90.6522% to 75.0683% and removes the retained CNetMsgHandler::Copy body.
 The correction therefore does not itself justify deleting that override.
 `generate-animated-dtor-lifetime-family.py` followed the corrected parent with
 six real nullable-sprite bindings crossed with that fence. Context

@@ -734,7 +734,7 @@ void type_AI_player::make_gift(long player_id)
             } else if (gbRemoteOn) {
                 CGiftMsg msg(g_netLocalGamePos, displayedResource.resource,
                              displayedResource.qualifier);
-                transmitRemoteData(&msg, player_id, false, true);
+                TransmitRemoteData(&msg, player_id, false, true);
             }
         }
     }
@@ -757,7 +757,7 @@ void type_AI_player::make_gift(long player_id)
                 list.push_back(requestedResource);
             } else if (gbRemoteOn) {
                 CGiftRequestMsg msg(g_netLocalGamePos, requestedResource.resource);
-                transmitRemoteData(&msg, player_id, false, true);
+                TransmitRemoteData(&msg, player_id, false, true);
             }
         }
     }
@@ -776,7 +776,7 @@ void type_AI_player::make_gift(long player_id)
                 gColors[team]);
         }
         int timeout = 0;
-        if (g_turnDuration.isOn())
+        if (g_turnDuration.IsOn())
             timeout = 15000;
         extended_dialog(message.c_str(), list, -1, -1, timeout);
     }

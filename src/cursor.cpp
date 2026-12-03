@@ -431,7 +431,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     trigger_point.z = curr->mapZ;
 
     bShowIt = GetMoveShowIt(curr, direction);
-    if (pNetMsgHandler && pNetMsgHandler->isInPopup())
+    if (pNetMsgHandler && pNetMsgHandler->IsInPopup())
         bShowIt = 0;
 
     // Dreamcast's two line groups preserve this source lookup separately
@@ -1070,5 +1070,5 @@ MAC_ADDRESS(0x0919f0, 0x4c)
 void SendMapChange(CMapChange* pMapChange)
 {
     if (gbThisNetGotAdventureControl && gbRemoteOn)
-        transmitRemoteData(pMapChange, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        TransmitRemoteData(pMapChange, NET_MESSAGE_RECIPIENT_ALL, false, true);
 }

@@ -299,7 +299,7 @@ int combatManager::main(message& msg)
         // compression out-parameter.
         CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
                                bool* wasCompressed);
-        void receiveChat(char* chat, int fromWho);
+        void ReceiveChat(char* chat, int fromWho);
 
         CNetMsg* netMsg = GetRemoteData(true, NULL);
         if (netMsg) {
@@ -312,7 +312,7 @@ int combatManager::main(message& msg)
                 giNextActionExtra = combatMsg->m_nextActionExtra;
                 giNextActionGridIndex = combatMsg->m_nextActionGridIndex;
                 giNextActionGridIndex2 = combatMsg->m_nextActionGridIndex2;
-                logFile.log(
+                logFile.Log(
                     DATA_COMPGEN(0x00670218, receivedCombatActionLog,
                                  "Received action [%d]--> [%d,%d,%d]"),
                     giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
@@ -321,7 +321,7 @@ int combatManager::main(message& msg)
             }
 
             case RS_CHAT_MSG:
-                receiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
+                ReceiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
                             netMsg->m_from);
                 break;
 
@@ -333,8 +333,8 @@ int combatManager::main(message& msg)
             case RS_PLAYER_DROPPED:
                 if (HandleCombatPlayerDrop(
                         static_cast<CPlayerDropMsg*>(netMsg)->m_dpid, msg)) {
-                    killMsg.setMessage(NULL);
-                    netMsgHandlerPause->setAbortPopupMsg(netMsg);
+                    killMsg.SetMessage(NULL);
+                    netMsgHandlerPause->SetAbortPopupMsg(netMsg);
                     return MESSAGE_DISPATCH_FORWARD;
                 }
                 break;
@@ -893,7 +893,7 @@ int combatManager::ProcessCombatMsg(message& msg)
             case TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID:
                 m_lastMovedArmy = NULL;
                 if (gbRemoteOn) {
-                    transmitRemoteData(
+                    TransmitRemoteData(
                         &CEndPlacementPhaseMsg(),
                         iCombatControlNetPos[1 - currControl],
                         false, true);
@@ -1140,7 +1140,7 @@ void combatManager::ResetRound()
 
         if (gbRemoteOn) {
             CEndPlacementPhaseMsg msg;
-            transmitRemoteData(&msg,
+            TransmitRemoteData(&msg,
                                iCombatControlNetPos[1 - currControl],
                                false, true);
         }
@@ -2400,11 +2400,11 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         SRand(seed);
         CCombatMainMsg combatMsg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
                                  seed);
-        logFile.log(
+        logFile.Log(
             DATA_COMPGEN(0x00670278, sendingCombatActionLog,
                          "Sending action [%d]--> [%d,%d,%d]"),
             giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
-        if (!transmitRemoteData(&combatMsg,
+        if (!TransmitRemoteData(&combatMsg,
                                 iCombatControlNetPos[1 - currControl],
                                 false, true))
             ShutDown(NULL);
@@ -2801,7 +2801,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
         return false;
 
     if (gamePos != iPlayer[0] && gamePos != iPlayer[1]) {
-        handlePlayerDrop(dpid);
+        HandlePlayerDrop(dpid);
         return false;
     }
 

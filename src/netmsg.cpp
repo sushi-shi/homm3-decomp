@@ -140,7 +140,7 @@ unsigned char t_complex_net_message::sendToDPID(
     write(&outfile);
     CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.m_buffer));
     wire->m_size = outfile.m_position;
-    return transmitRemoteDataDPID(wire, dpid, compressMsg, guaranteed) != 0;
+    return TransmitRemoteDataDPID(wire, dpid, compressMsg, guaranteed) != 0;
 }
 
 VA(0x00512d40, 0xBA)
@@ -153,7 +153,7 @@ unsigned char t_complex_net_message::send(
     write(&outfile);
     CNetMsg* wire = static_cast<CNetMsg*>(static_cast<void*>(outfile.m_buffer));
     wire->m_size = outfile.m_position;
-    return transmitRemoteData(wire, toWho, compressMsg, guaranteed) != 0;
+    return TransmitRemoteData(wire, toWho, compressMsg, guaranteed) != 0;
 }
 
 VA(0x00512e00, 0xBF)

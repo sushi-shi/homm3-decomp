@@ -29,8 +29,8 @@
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x0069ca28) TMultiPlayerWindow* g_multiPlayerWindow;
 
-unsigned char initRemote(eNetGameType netGameType, const char* sUserName);
-unsigned char initConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
+unsigned char InitRemote(eNetGameType netGameType, const char* sUserName);
+unsigned char InitConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 
 // Original: AddHelp; multiplayerwindow.cpp:94
 DC_ADDRESS(0x0ffaac, 0x12)
@@ -754,7 +754,7 @@ bool TMultiPlayerWindow::OnModemHost()
     if (!HostSession(g_generalText->GetText(GENERAL_TEXT_MODEM_SESSION), NULL)) {
         ShowCursor(0);
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
-        remoteCleanup();
+        RemoteCleanup();
         return false;
     }
     ShowCursor(0);
@@ -768,8 +768,8 @@ DC_ADDRESS(0x1018ec, 0x7e)
 inline bool TMultiPlayerWindow::OnIPX()
 {
     iMPNetProtocol = MP_IPX;
-    if (::initRemote(MP_IPX, playerName->GetText()) &&
-        initConnection(NULL, NULL)) {
+    if (::InitRemote(MP_IPX, playerName->GetText()) &&
+        InitConnection(NULL, NULL)) {
         DPCAPS caps;
         g_dPlay->GetCaps(&caps, true);
         sessionRefreshTimeout = caps.dwTimeout + 100;
@@ -817,14 +817,14 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
     switch (id) {
     case BACK_ID:
         if (inSessionList) {
-            remoteCleanup();
+            RemoteCleanup();
             GoMainMenu();
             drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             Update();
         } else {
             bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
-            remoteCleanup();
+            RemoteCleanup();
         }
         break;
 
@@ -833,14 +833,14 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
         if (!OnIPX()) {
             bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
-            remoteCleanup();
+            RemoteCleanup();
         }
         break;
 
     case TCP_ID:
         GoSessionList();
         if (!OnTCP()) {
-            remoteCleanup();
+            RemoteCleanup();
             bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
@@ -849,7 +849,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
     case MODEM_ID:
         GoSessionList();
         if (!OnModem()) {
-            remoteCleanup();
+            RemoteCleanup();
             bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
@@ -858,7 +858,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
     case DIRECT_ID:
         GoSessionList();
         if (!OnDirect()) {
-            remoteCleanup();
+            RemoteCleanup();
             bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
@@ -874,11 +874,11 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
         if (!OnHost()) {
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
                 gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
-                remoteCleanup();
+                RemoteCleanup();
                 bExitFlag = true;
             } else {
                 if (hostJoinScreen) {
-                    remoteCleanup();
+                    RemoteCleanup();
                     GoMainMenu();
                     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                     Update();
@@ -894,7 +894,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
             bExitFlag = true;
         } else {
             if (hostJoinScreen) {
-                remoteCleanup();
+                RemoteCleanup();
                 GoMainMenu();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 Update();
@@ -976,7 +976,7 @@ bool TMultiPlayerWindow::JoinSession(CDPlaySession* pSession, const char* passwo
     return true;
 }
 
-// Mac calls initRemote, then its Mac transport setup; Windows hosts through
+// Mac calls InitRemote, then its Mac transport setup; Windows hosts through
 // DirectPlay in this method.
 VA(0x0050fab0, 0x106)
 DC_ADDRESS(0x100d0c, 0x10a)
@@ -1020,9 +1020,9 @@ bool TMultiPlayerWindow::InitRemote(eNetGameType netGameType, const char* sExtra
     DPCAPS dpCaps;
 
     iMPNetProtocol = netGameType;
-    if (!::initRemote(netGameType, playerName->GetText()))
+    if (!::InitRemote(netGameType, playerName->GetText()))
         return false;
-    if (!initConnection(const_cast<char*>(sExtra), comportInfo))
+    if (!InitConnection(const_cast<char*>(sExtra), comportInfo))
         return false;
 
     g_dPlay->GetCaps(&dpCaps, true);
@@ -1069,7 +1069,7 @@ bool TMultiPlayerWindow::OnDirectHost()
                 g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
-        remoteCleanup();
+        RemoteCleanup();
         return false;
     }
 
@@ -1313,7 +1313,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
         NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_NETWORK_GAME_NOT_FOUND),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        remoteCleanup();
+        RemoteCleanup();
         iMPNetProtocol = MP_SERIAL;
         return false;
     }
@@ -1499,7 +1499,7 @@ bool TMultiPlayerWindow::OnSearch()
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
         return false;
 
-    remoteCleanup();
+    RemoteCleanup();
     if (!InitRemote(MP_TCP, searchDlg.field1->GetText(), NULL)) {
         NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR),
@@ -1517,7 +1517,7 @@ bool TMultiPlayerWindow::OnSearch()
         NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_WAS_NOT_FOUND),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        remoteCleanup();
+        RemoteCleanup();
         InitRemote(MP_TCP, NULL, NULL);
         return false;
     }
@@ -1537,7 +1537,7 @@ bool TMultiPlayerWindow::OnSearch()
         g_dPlay->GetErrorDesc(lastError, sErr);
         NormalDialog(sErr, NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
-        remoteCleanup();
+        RemoteCleanup();
         InitRemote(MP_TCP, NULL, NULL);
         return false;
     }
@@ -1670,7 +1670,7 @@ unsigned char CHotSeatDlg::OnOK()
 
     for (int i = 0; i < 8; ++i) {
         if (strlen(edit[i]->GetText()))
-            g_hotSeatMan->addPlayer(edit[i]->GetText());
+            g_hotSeatMan->AddPlayer(edit[i]->GetText());
     }
 
     return 1;
