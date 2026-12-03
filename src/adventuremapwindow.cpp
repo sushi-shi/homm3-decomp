@@ -1288,14 +1288,6 @@ void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
 DATA(0x0065f22c)
 static const char* g_aszElevationIcons[2] = { "iam010.def", "iam003.def" };
 
-// The sleep button swaps both its DEF and its active keyboard command.
-// The two scancodes are the only contents of this retail .rdata row.
-DATA(0x0063a570)
-static const int g_aiSleepHotkeys[2] = { 44, 17 };
-
-DATA(0x0065f238)
-static const char* g_aszSleepIcons[2] = { "iam005.def", "iam011.def" };
-
 VA(0x00403c40, 0x78)
 DC_ADDRESS(0x001188, 0x4)
 MAC_ADDRESS(0x0039d8, 0xcc)
@@ -1317,6 +1309,19 @@ bool TAdventureMapWindow::SetElevationToggleImage(int level)
     }
     return false;
 }
+
+// The sleep button swaps both its DEF and its active keyboard command.
+// The two scancodes are the only contents of this retail .rdata row.
+// Defined here, between the two functions: retail's .data runs
+// g_aszElevationIcons (0x65f22c), SetElevationToggleImage's previousLevel
+// (0x65f234), g_aszSleepIcons (0x65f238), SetSleepImage's previousImage
+// (0x65f240), and a function's local static is emitted where the function
+// is compiled, between the file-scope objects defined around it.
+DATA(0x0063a570)
+static const int g_aiSleepHotkeys[2] = { 44, 17 };
+
+DATA(0x0065f238)
+static const char* g_aszSleepIcons[2] = { "iam005.def", "iam011.def" };
 
 // The older TAdvMenu::SetSleepImage at dc 0x2a74 calls clear_hotkeys and
 // set_hotkey on consecutive button.h source lines. Preserve both wrappers.

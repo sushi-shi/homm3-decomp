@@ -18,6 +18,13 @@
 // active dialog here and its destructor clears it after deleting the widgets.
 DATA(0x006972d8) static TGameTypeWindow* g_gameTypeWindow;
 
+// Defined ahead of g_lastImHoverId: retail's .data has the two background
+// names at 0x6780e8 and the hover id behind them at 0x6780f0.
+DATA(0x006780e8)
+static const char* g_gameTypeBackgrounds[2] = {
+    "newgame.pcx", "loadgame.pcx"
+};
+
 // Source-private, DC-attested local name; retail data contains the -1
 // initializer and this handler is its only image-wide consumer.
 DATA(0x006780f0) static int g_lastImHoverId = -1;
@@ -29,11 +36,6 @@ static const TGameTypeButtonRect g_gameTypeButtonRects[5] = {
     {541, 233, 211, 131},
     {545, 358, 205, 108},
     {582, 464, 127, 107}
-};
-
-DATA(0x006780e8)
-static const char* g_gameTypeBackgrounds[2] = {
-    "newgame.pcx", "loadgame.pcx"
 };
 
 // Original ??0TGameTypeWindow@@QAA@_N@Z proves the Boolean mode formal.
