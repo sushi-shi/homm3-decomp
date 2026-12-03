@@ -3,18 +3,18 @@
 # build of the image (and committed by `homm3 land`); not a gate.
 region	count
 headers	0
-rich	73
+rich	72
 imports	257
 rsrc	0
 code-exact	1400
 code-order	257
 code-unplaced	736
 code-absent	888
-data	1380
-data-unplaced	1115
+data	1384
+data-unplaced	349
 bss-conflicts	0
-untranslated	164
-code-nonexact	72006
+untranslated	46
+code-nonexact	72258
 initializers	1
 retail-code	2328058
 retail-data	358684
