@@ -1,0 +1,307 @@
+# Functions with a DC_ADDRESS claim whose parameters do not pair with the Dreamcast procedure's, so they keep
+# their names (lane D parameter pass, 2026-12-03). difference: count = the parameter counts differ; types = a
+# positional pair's types differ (compared up to const/volatile, bool against unsigned char and spelled-out
+# default allocators). Leads for the matching work: the Dreamcast signature is the older build's.
+# deferred: a rename waiting for another rename (noted in the reason).
+function	definition	dc_offset	difference	dreamcast_parameters	our_parameters
+BinkManager::openBink	src/binkmanager.cpp:123	0x50a84	count		int id, int x, int y, int w, int h, int loop, bool useDirtyRects
+BinkManager::setPixelFormat	src/binkmanager.cpp:52	0x50a80	count		unsigned long redMask, unsigned long greenMask, unsigned long blueMask
+CBitmapWidget::zBufferDraw	src/singleselectionpopups.cpp:265	0x12f1f8	count		unsigned short * zBuffer, int id
+CChatSlider::CChatSlider	src/singleselectionwindow.cpp:1753	0x148a48	types	int x, int y, int w, int h, int id, int num, void (__shcall *func)(int, heroWindow *), slider::EGraphics graf, int page	int x, int y, int w, int h, int id, int num, TSliderFunction func, EGraphics graphics, int page
+CCombatChatEdit::CCombatChatEdit	src/combatwindow.cpp:82	0x6a3ec	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, char * text, char * fontName, font::TColor color, font::EJustify justification, char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+CDPlayHeroes::handleNewPlayer	src/remote.cpp:522	0x11c228	count		unsigned long, char *, void *, unsigned long
+CDPlayLobby::RegisterApp	src/dxplay.cpp:965	0x8b60c	count	char *szAppName, char *szFile, char *szCmd, _GUID appGuid	char * appName, char * fileName, char * commandLine, GUID appGuid, char * executableName
+CEnterNameEdit::CEnterNameEdit	src/singleselectionwindow.cpp:1870	0x149124	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, font::EJustify justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+CGameHeaderInfoMsg::CGameHeaderInfoMsg	src/singleselectionwindow.cpp:1669	0x147940	count	int headerNbr, GameSelectionHeadersStruct *pHeader	unsigned char flag, int number, GameSelectionHeadersStruct * header
+CHighScoreEdit::CHighScoreEdit	src/hiscore.cpp:485	0xd8d2c	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, char * text, char * fontName, font::TColor color, font::EJustify justification, char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+CHotspotWidget::CHotspotWidget	src/singleselectionpopups.cpp:61	0x12de28	count	int xPos, int yPos, int w, int h, int widgetId, unsigned char focus	int xPos, int yPos, int w, int h, int widgetId
+CHotspotWidget::zBufferDraw	include/singleselectionpopups.h:127	0x12f010	count		unsigned short * zBuffer, int id
+CLogFile::log	include/remote.h:82	0x70ac4	count		char * format
+CMCDeadHero::CMCDeadHero	include/netmsg.h:771	0xd5964	types	signed char heroId, type_point point	int id, type_point location
+CMCRecruitHero::CMCRecruitHero	include/netmsg.h:788	0x9cc1c	types	signed char heroId, type_point point, int playerPos	int id, type_point location, int player
+CMCTeleportHero::CMCTeleportHero	include/netmsg.h:638	0x23170	types	signed char heroId, type_point point	int id, type_point location
+CMPEdit::CMPEdit	src/multiplayerwindow.cpp:1116	0x102014	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+CMPInputEdit::CMPInputEdit	src/multiplayerwindow.cpp:159	0x102210	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+CMapFileNameMsg::CMapFileNameMsg	src/singleselectionwindow.cpp:923	0x147c78	count	int nbr, char *fileName, TTownType *townType, _FILETIME fileTime	unsigned char flag, int number, char * fileName, TTownType * townTypes, FileTime fileTime
+CMapHeaderRequestMsg::CMapHeaderRequestMsg	src/singleselectionwindow.cpp:946	0x147cec	count	int nbr	unsigned char flag, int number
+CMultiPlayerWindowEdit::CMultiPlayerWindowEdit	src/multiplayerwindow.cpp:53	0x101e00	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+CNewPlayerUpdateMan::headerRequested	src/singleselectionwindow.cpp:6604	0x14886c	count	unsigned long dpid, int number	unsigned long dpid, unsigned char flag, int number
+CObject::getTrigger	src/mapcell.cpp:1202	0xeda4c	count	<no type> __$ReturnUdt	
+CSaveGameEdit::CSaveGameEdit	src/singleselectionwindow.cpp:1910	0x14930c	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+CSingleSelectionChatEdit::CSingleSelectionChatEdit	src/singleselectionwindow.cpp:1842	0x148f98	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, font::EJustify justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+CSpriteWidget::zBufferDraw	src/singleselectionpopups.cpp:197	0x12f0c4	count		unsigned short * zBuffer, int id
+CSwapManagerChatEdit::CSwapManagerChatEdit	src/swapmgr.cpp:62	0x15f0a4	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, char * text, char * fontName, font::TColor color, font::EJustify justification, char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
+ExtraInfoUnion::setPyramid	include/mapcell.h:1498	0x9c878	types	unsigned char guards, SpellID new_spell	bool guards, ESpellId newSpell
+ExtraInfoUnion::setSkeleton	include/mapcell.h:1556	0x9c8e4	types	short id, unsigned char has_treasure, short artifact	int id, bool hasTreasure, short artifact
+NewSMapHeader::get	src/game.cpp:6545	0xb0ea8	count	const char *filename	const char * path, const char * filename, int campaignMap
+NewSMapHeader::load	src/game.cpp:6371	0xb0754	count	void *infile	TAbstractFile * infile, int saveVersion
+NewSMapHeader::loadLossCondition	src/game.cpp:5798	0xaf488	count	char type, void *infile	char type, TAbstractFile * infile, int saveVersion
+NewSMapHeader::loadVictoryCondition	src/game.cpp:5607	0xaeb64	count	char type, void *infile	char type, TAbstractFile * infile, int saveVersion
+NewSMapHeader::read	src/game.cpp:5953	0xaf64c	count	void *infile	TAbstractFile * infile, int campaignMap
+NewfullMap::calcCellExtra	src/mapcell.cpp:4215	0xf3a24	types	NewmapCell &thisCell, unsigned char bSetExtraInfo	NewmapCell * thisCell, unsigned char setExtraInfo
+NewfullMap::calculateCellExtra	src/mapcell.cpp:4319	0xf42f0	types	NewmapCell &thisCell, unsigned char bSetExtraInfo	NewmapCell * thisCell, unsigned char setExtraInfo
+NewfullMap::generateHeightMap	src/mapcell.cpp:4101	0xf33fc	types	const CObject &obj, char (&map)[8][6]	const CObject * object, signed char[8][6] heightMap
+NewfullMap::load	src/mapcell.cpp:714	0xecb94	count	void *infile, int size, unsigned char two_layers	TAbstractFile * infile, int size, unsigned char twoLayers, int saveVersion
+NewfullMap::loadBlackBox	src/mapcell.cpp:1949	0xef158	count	void *infile, BlackBoxData &thisBox	TAbstractFile * infile, BlackBoxData & thisBox, int saveVersion
+NewfullMap::loadBlackBoxList	src/mapcell.cpp:1902	0xef0a0	count	void *infile	TAbstractFile * infile, int saveVersion
+NewfullMap::loadMapLayer	src/mapcell.cpp:1105	0xed688	count	void *infile, int size, int layer	TAbstractFile * infile, int size, int layer, int saveVersion
+NewfullMap::loadTimedEventList	src/mapcell.cpp:172	0xebb0c	count	void *infile	TAbstractFile * infile, int saveVersion
+NewfullMap::loadTownEventList	src/mapcell.cpp:285	0xebe3c	count	void *infile	TAbstractFile * infile, int saveVersion
+NewfullMap::read	src/mapcell.cpp:577	0xec8f4	count	void *infile, int size, unsigned char two_layers	TAbstractFile * infile, int size, unsigned char twoLayers, int mapVersion
+NewfullMap::readBlackBox	src/mapcell.cpp:1610	0xee56c	count	void *infile, BlackBoxData &thisBox	TAbstractFile * infile, BlackBoxData & thisBox, int mapVersion
+NewfullMap::readBlackBoxData	src/mapcell.cpp:1761	0xeea60	count	void *infile, CObject *blackboxObject	TAbstractFile * infile, CObject * blackboxObject, int mapVersion
+NewfullMap::readEventData	src/mapcell.cpp:2058	0xef5dc	count	void *infile, CObject *eventObject	TAbstractFile * infile, CObject * eventObject, int mapVersion
+NewfullMap::readGarrisonData	src/mapcell.cpp:3066	0xf151c	count	void *infile, CObject *garrisonObject	TAbstractFile * infile, CObject * garrisonObject, int mapVersion
+NewfullMap::readHeroData	src/mapcell.cpp:2815	0xf0df4	count	void *infile, CObject *heroObject	TAbstractFile * infile, CObject * heroObject, int mapVersion
+NewfullMap::readMapObjects	src/mapcell.cpp:3908	0xf2c20	count	void *infile	TAbstractFile * infile, int mapVersion
+NewfullMap::readObject	src/mapcell.cpp:3325	0xf16c8	count	void *infile, CObject &tempObject	TAbstractFile * infile, CObject * tempObject, int mapVersion
+NewfullMap::readTimedEventList	src/mapcell.cpp:46	0xeb73c	count	void *infile	TAbstractFile * infile, int saveVersion
+NewfullMap::readTownData	src/mapcell.cpp:2629	0xf094c	count	void *infile, CObject *townObject	TAbstractFile * infile, CObject * townObject, int mapVersion
+NewfullMap::save	src/mapcell.cpp:796	0xecdf8	types	void *outfile, int size, unsigned char two_layers	TAbstractFile * outfile, int size, unsigned char twoLayers
+NewfullMap::stampObject	src/mapcell.cpp:4133	0xf36b0	types	NewmapCell &thisCell, NewmapCell::TObjectCell &objCell	NewmapCell * thisCell, NewmapCell::TObjectCell * objectCell
+ResourceManager::GetPalette	src/resourcemanager.cpp:1028	0x121d90	count	const char *name, unsigned char ignore_cache	const char * name
+ResourceManager::GetSoundFile	src/resourcemanager.cpp:1397	0x1221fc	count	char *localName, void *&data, SoundHeaderStruct *&snd, int &size	const char * localName, std::auto_ptr<char> & data, int * size
+ResourceManager::Open	src/resourcemanager.cpp:652	0x12173c	count	unsigned char open_sprites, unsigned char open_bitmaps	bool openSprites, bool openBitmaps, int * errorCode
+ResourceManager::ReadFromBitmapResource	src/resourcemanager.cpp:1812	0x1224cc	count	void *data, int numBytes	LODFile * resource, void * data, int numBytes
+TAdventureMapWindow::doHeroKnob	src/adventuremapwindow.cpp:953	0x10dc	count		bool up
+TAdventureMapWindow::doTownKnob	src/adventuremapwindow.cpp:969	0x10e0	count		bool up
+TAdventureMapWindow::highlightLocators	src/adventuremapwindow.cpp:1183	0x10f4	count		bool update
+TAdventureMapWindow::setSleepImage	src/adventuremapwindow.cpp:1329	0x118c	count		int image
+TAdventureMapWindow::updateButtons	src/adventuremapwindow.cpp:1403	0x125c	count		bool draw, bool update
+TAdventureMapWindow::updateHeroLocator	src/adventuremapwindow.cpp:1088	0x10ec	count		int which, bool drawWinSect, bool update
+TAdventureMapWindow::updateHeroLocators	src/adventuremapwindow.cpp:985	0x10e4	count		int top, bool drawWin, bool update
+TAdventureMapWindow::updateQuestLogButton	src/adventuremapwindow.cpp:1217	0x1134	count		bool update
+TAdventureMapWindow::updateSleepButton	src/adventuremapwindow.cpp:1254	0x1138	count		const hero * thisHero
+TAdventureMapWindow::updateTownLocator	src/adventuremapwindow.cpp:1151	0x10f0	count		int which, bool drawWinSect, bool update
+TAdventureMapWindow::updateTownLocators	src/adventuremapwindow.cpp:1036	0x10e8	count		int top, bool drawWin, bool update
+TBuyBuildWindow::setPrerequisiteText	src/townmgr.cpp:5926	0x179090	types	const town *current_town, type_building_id buildingId	const town * currentTown, int building
+TBuyBuildWindow::setRightClickText	src/townmgr.cpp:6206	0x1799b8	count		int
+TCampaignWindow::TCampaignWindow	src/campaignwindow.cpp:134	0x5b570	count	int newCampaign	unsigned char newGame, int newCampaign
+TCombatControlSubWindow::setRolloverButtons	src/combatcontrolsubwindow.cpp:226	0x65270	count		long, long
+TFileVersionInfo::getProductVersion	include/u2dvers.h:24	0x147650	types	std::basic_string<char,std::char_traits<char>,std::allocator<char> > *product_version	std::string * productVersion
+TResourceDisplay::update	src/resourcedisplay.cpp:122	0x120fa0	count	unsigned char draw, unsigned char update, unsigned char inMap	bool drawRequested, bool update
+TSeerHut::load	src/seerhut.cpp:2604	0x12d8e4	count	void *infile	TAbstractFile * infile, int saveVersion
+TShipWindow::setRightClickText	src/townmgr.cpp:4442	0x174654	count		int
+TSingleSelectionWindow::getHeader	src/singleselectionwindow.cpp:4095	0x1386c0	count	char *cFilename, GameSelectionHeadersStruct *pHeader	char * dir, char * filename, GameSelectionHeadersStruct * header
+TSingleSelectionWindow::getHeaders	src/singleselectionwindow.cpp:4021	0x137da8	count		std::vector<GameSelectionHeadersStruct> * headers
+TSingleSelectionWindow::onWidgetDeselect	src/singleselectionwindow.cpp:5489	0x13c79c	types	message &msg, unsigned char &bExitFlag, unsigned char remoteClick	message * msg, unsigned char * exitFlag, unsigned char remoteClick
+TSingleSelectionWindow::setNewPlayerSlot	src/singleselectionwindow.cpp:8711	0x13b178	types	unsigned long dpid	CNetPlayerInfo * playerInfo
+TSingleSelectionWindow::setupScenarioOptions	src/singleselectionwindow.cpp:3360	0x135f04	count		unsigned char randomMaps
+TSingleSelectionWindow::update	src/singleselectionwindow.cpp:4548	0x13a380	count	message &msg	
+TSpellbookWindow::TSpellbookWindow	src/spellbookwindow.cpp:167	0x14be88	types	const hero &h, const armyGroup *g, TSpellbookWindow::TSpellContext context, unsigned char on_magic_plains	const hero & h, const armyGroup * g, TSpellbookWindow::TSpellContext context, int magicTerrain
+TSpellbookWindow::getSpellDescription	src/spellbookwindow.cpp:130	0x14bcf4	count	<no type> __$ReturnUdt, SpellID spell, const hero *current_hero, unsigned char rollover	SpellID spell, const hero * currentHero, unsigned char rollover
+TTimedEvent::Load	src/mapcell.cpp:189	0xebbbc	count	void *infile	TAbstractFile * infile, int saveVersion
+TTimedEvent::Read	src/mapcell.cpp:79	0xeb7d0	count	void *infile	TAbstractFile * infile, int saveVersion
+TTownEvent::load	src/mapcell.cpp:304	0xebeec	count	void *infile	TAbstractFile * infile, int saveVersion
+TTownEvent::read	src/mapcell.cpp:215	0xebc90	count	void *infile	TAbstractFile * infile, int mapVersion
+TViewArmyWindow::TViewArmyWindow	src/viewarmywindow.cpp:262	0x190e78	count	const armyGroup &group, int iarmy, const hero *this_hero, const town *this_town, int x0, int y0, int upgrade, unsigned char show_dismiss, unsigned char show_ok	armyGroup * group, int iarmy, const hero * thisHero, const town * thisTown, int x0, int y0, int upgrade, unsigned char showDismiss, unsigned char showOk, unsigned char groupAlignments
+WinMain	src/kbwin.cpp:38	0xe7c90	types	void *hInst, void *hPrev, unsigned short *szCmdLine, int sw	HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine, int sw
+addArtifact	src/ai_player.cpp:5284	0x37898	types	hero *our_hero, type_artifact artifact, long &base_value, hero *source_hero, TArtifactSlot source_slot, long *source_value, long best_change	hero * ourHero, type_artifact artifact, long * baseValue, hero * sourceHero, long sourceSlot, long * sourceValue, long bestChange
+advManager::doArtifactSkillRequirement	src/events.cpp:1013	0x90c58	types	hero *current_hero, NewmapCell *cell, type_point point, TSecondarySkill skill, const char *dialog_text, unsigned char human_player	hero * currentHero, NewmapCell * cell, type_point point, int skill, const char * dialogText, bool humanPlayer
+advManager::doEventFountain	src/events.cpp:1910	0x9312c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventLeanTo	src/events.cpp:2338	0x93b18	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventMagicSpring	src/events.cpp:2456	0x93f6c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventMagicWell	src/events.cpp:2494	0x94088	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventMysticalGarden	src/events.cpp:2618	0x944d4	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventSkeleton	src/events.cpp:3127	0x95650	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventTreeOfKnowledge	src/events.cpp:3537	0x964c4	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventWagon	src/events.cpp:3615	0x96784	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventWarSchool	src/events.cpp:4029	0x97628	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventWarriorTomb	src/events.cpp:4090	0x9784c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventWaterWheel	src/events.cpp:4137	0x97a9c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventWindmill	src/events.cpp:4191	0x97cac	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doEventWitchHut	src/events.cpp:4217	0x97dc8	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::doNetCombat	src/events.cpp:5915	0x9b788	types	CCombatInitMsg *pCombatInitMsg	CNetMsg * netMsg
+advManager::getMapCenter	include/advmgr.h:1315	0x1f000	count	<no type> __$ReturnUdt	
+advManager::get_mouse_map_point	src/advmgr.cpp:941	0x7a04	count	<no type> __$ReturnUdt	
+aiAttemptPuzzleGuess	src/puzzlewindow.cpp:468	0x115f64	count	<no type> __$ReturnUdt, long player	long player
+aiRecruitRefugees	src/philai.cpp:2745	0x112208	types	hero *current_hero, TCreatureType type, short &number	hero * currentHero, TCreatureType type, short * number
+aiVisitUniversity	src/philai.cpp:1829	0x113cbc	types	hero *current_hero, NewmapCell *cell	hero * currentHero, type_university * university
+appCommand	src/kbwin.cpp:267	0xe8014	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
+appInit	src/kbwin.cpp:73	0xe7d20	types	void *hInst, void *hPrev, int sw	HINSTANCE instance, HINSTANCE previousInstance, int sw
+appWndProc	src/kbwin.cpp:119	0xe7e38	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
+army::doFireShield	src/army.cpp:1472	0x464e0	deferred	int damage	int damageAmount (takes damage once army::damage becomes Damage: the body calls the method)
+army::setLuck	src/army.cpp:455	0x44318	types	const hero *ownerHero, const armyGroup *ownerGroup, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground	const hero * ownerHero, const armyGroup * ownerGroup, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, int magicTerrain
+army::setMorale	src/army.cpp:490	0x443b4	count	const hero *ownerHero, const armyGroup *ownerGroup, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground	const hero * ownerHero, const armyGroup * ownerGroup, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, int magicTerrain, unsigned char groupAlignments
+army::setSpellInfluence	src/army.cpp:3048	0x499e8	types	int spell, int power, TSkillMastery mastery, const hero *casting_hero	int spell, int power, int mastery, const hero * castingHero
+armyGroup::getArmyLuck	src/armygrp.cpp:992	0x4f2e8	types	int index, const hero *ownerHero, const town *ownerTown, unsigned char on_cursed_ground, unsigned char apply_limits	int index, const hero * ownerHero, const town * ownerTown, int mode, unsigned char applyLimits
+armyGroup::getArmyMorale	src/armygrp.cpp:924	0x4f160	count	int index, const hero *ownerHero, const town *ownerTown, unsigned char on_cursed_ground, unsigned char apply_limits	int index, const hero * ownerHero, const town * ownerTown, int mode, unsigned char groupAlignments, unsigned char applyLimits
+armyGroup::getLuckDescription	src/armygrp.cpp:1326	0x4fab4	types	<no type> __$ReturnUdt, int luck, const hero *our_hero, const town *our_town, const hero *enemy_hero, const armyGroup *enemy_group, unsigned char on_cursed_ground	TCreatureType creature, int luck, const hero * ourHero, const town * ourTown, const hero * enemyHero, const armyGroup * enemyGroup, int magicTerrain
+armyGroup::getMorale	src/armygrp.cpp:875	0x4f078	count	const hero *ownerHero, const town *ownerTown, const hero *otherHero, const armyGroup *otherGroup, unsigned char on_cursed_ground, unsigned char apply_limits	const hero * ownerHero, const town * ownerTown, const hero * otherHero, const armyGroup * otherGroup, bool onCursedGround, unsigned char groupAlignments, bool applyLimits
+armyGroup::getMoraleDescription	src/armygrp.cpp:1187	0x4f708	types	<no type> __$ReturnUdt, TCreatureType creature, int morale, const hero *ownerHero, const town *ownerTown, const hero *other_hero, const armyGroup *other_group, unsigned char on_cursed_ground	TCreatureType creature, int morale, const hero * ownerHero, const town * ownerTown, const hero * other_hero, const armyGroup * other_group, int magicTerrain, unsigned char groupAlignments
+bitmapBackedTextWidget::zBufferDraw	src/textwdgt.cpp:283	0x165254	count		unsigned short * zBuffer, int id
+bitmapBorder16::bitmapBorder16	src/border.cpp:358	0x54a98	count	int x, int y, int w, int h, int id, const char *image, int style, unsigned char focusable	int x, int y, int w, int h, int id, const char * image, int style
+bitmapBorder16::zBufferDraw	src/border.cpp:382	0x54ba4	count		unsigned short * zBuffer, int id
+bitmapBorder::bitmapBorder	src/border.cpp:228	0x547c0	count	int x, int y, int w, int h, int id, const char *image, int style, unsigned char focusable	int x, int y, int w, int h, int id, const char * image, int style
+border::border	src/border.cpp:25	0x54378	count	int x, int y, int w, int h, int id, int style, unsigned char focusable	int x, int y, int w, int h, int id, int style
+border::zBufferDraw	src/border.cpp:126	0x54594	count		unsigned short * zBuffer, int id
+button::button	src/button.cpp:73	0x57130	count	int x, int y, int w, int h, int id, const char *image, int normal, int selected, unsigned char end, int hotkey, int style, unsigned char focus	int x, int y, int w, int h, int id, const char * image, int normal, int selected, bool end, int hotkey, int style
+button::zBufferDraw	src/button.cpp:344	0x57938	count		unsigned short * zBuffer, int id
+calcCrcLong	src/remote.cpp:96	0x11b940	types	unsigned char *buffer, int len	const unsigned char * buf, unsigned int len
+calcTerrainCost	src/findpath.cpp:163	0x9f034	count	const NewmapCell *cell, int dir, int points_left, TSkillMastery iPathfinding, TRoadType end_road, TSkillMastery flying, TSkillMastery water_walking, TTerrainType native_terrain	const NewmapCell * cell, int dir, int pointsLeft, long pathfinding, long endRoad, long flying, long waterWalking, long nativeTerrain, unsigned char hasNomad
+checkMatch	src/puzzlewindow.cpp:532	0x115a70	types	long player, long first_x, long first_y, type_point origin, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, long firstX, long firstY, type_point origin, type_AI_puzzle_tile (&)[19][17] puzzleMap
+checkSpreadsheetResource	src/text.cpp:375	0x160ff8	count		const TSpreadsheetResource &, int, int, const char *
+checkTextResource	src/text.cpp:369	0x160ff4	count		const TTextResource &, int, const char *
+coloredBorder::zBufferDraw	src/border.cpp:144	0x54614	count		unsigned short * zBuffer, int id
+coloredBorderFrame::zBufferDraw	src/border.cpp:180	0x546d0	count		unsigned short * zBuffer, int id
+combatManager::areaEffect	src/spells.cpp:2855	0x153b60	types	int targetCell, int iSpellType, TSkillMastery mastery, int power	long targetCell, SpellID spellType, long mastery, long power
+combatManager::attemptShooterDefense	src/ai.cpp:1220	0x25b0c	types	const army *current_army, const searchArray *search_array, const type_AI_combat_parameters &estimate	const army * currentArmy, searchArray * currentSearchArray, const type_AI_combat_parameters * estimate
+combatManager::castSpell	src/spells.cpp:767	0x14f7dc	types	SpellID spellId, int targetIndex, unsigned char bIsMonsterSpell, int secondaryIndex, TSkillMastery monster_skill, long monster_power	SpellID spellId, int targetIndex, int isMonsterSpell, int secondaryIndex, TSkillMastery monsterSkill, long monsterPower
+combatManager::chooseDefenseHex	src/ai.cpp:1163	0x25998	types	const army *current_army, const army *client, long &best_hex, long &open_hexes, const searchArray *search_array	const army * currentArmy, const army * client, long * bestHex, long * openHexes, searchArray * currentSearchArray
+combatManager::chooseSpellAction	src/ai.cpp:1578	0x26464	types	const army *current_army, long &best_value, type_AI_combat_parameters &estimate	const army * currentArmy, long * bestValue, type_AI_combat_parameters * estimate
+combatManager::computeSpellDamage	src/spells.cpp:4358	0x156b94	types	SpellID id, int power, int spell_level, const hero *casting_hero, const hero *affected_hero, const army *target_army, unsigned char print_result	SpellID spell, long spellPower, long mastery, hero * castingHero, hero * targetHero, const army * target, unsigned char printResult
+combatManager::drawArcher	src/drawing.cpp:1328	0x85978	count	const CSprite *sprite, int sequence, int frame, int x, int y, SLimitData *psLimitData, unsigned char isFlipped	const CSprite * sprite, int sequence, int frame, int x, int y, SLimitData * limits, bool isFlipped, unsigned char colorRow
+combatManager::findAITargets	src/ai.cpp:2308	0x27888	types	long our_group, const army *current_army, unsigned char melee_only, const type_AI_combat_parameters &data, searchArray *search_array	long ourGroup, const army * currentArmy, unsigned char meleeOnly, const type_AI_combat_parameters * data, searchArray * currentSearchArray
+combatManager::findResurrectionTarget	include/cmbtmgr.h:1727	0x42a3c	types	SpellID spell, long group, long hex, unsigned char creature_spell	ESpellId spell, long group, long hex, bool creatureSpell
+combatManager::findResurrectionTarget	src/spells.cpp:2485	0x153158	types	int iArmyGroup, int targetIndex, unsigned char creature_spell	int side, int hex, long creatureSpell
+combatManager::findSpellTarget	src/spells.cpp:2345	0x152dec	types	SpellID spell, long side, long hex, unsigned char first_target, unsigned char creature_spell	ESpellId spell, long side, long hex, bool firstTarget, long creatureSpell
+combatManager::getFailureReason	src/spells.cpp:1797	0x151b44	count	<no type> __$ReturnUdt, SpellID spell, const char *msg, long hex	ESpellId spell, const char * msg, long hex
+combatManager::getTowerString	src/command.cpp:2752	0x70650	count	<no type> __$ReturnUdt, combatManager::TWallSection wall, long archers, long skill	TWallSection wall, long archers, long skill
+combatManager::hasValidSpellTarget	src/spells.cpp:2625	0x153580	types	SpellID spellId, TSkillMastery mastery, int casting_side, unsigned char first_target, unsigned char creature_spell	ESpellId spellId, TSkillMastery mastery, int castingSide, bool firstTarget, long creatureSpell
+combatManager::initiateSpell	src/spells.cpp:303	0x14ecbc	count	SpellID spellToCast	ESpellId spellToCast, int creatureSpell
+combatManager::keepAttack	src/cmbtmgr.cpp:1943	0x5feac	types	combatManager::TArcherID iTowerPos	int towerPos
+combatManager::markAreaEffect	src/spells.cpp:2813	0x153aec	types	SpellID spell, long target_hex, TSkillMastery mastery, std::vector<army *,std::allocator<army *> > &result	SpellID spell, long hex, long mastery, std::vector<army *> & targets
+combatManager::markBerserkAreaEffect	src/spells.cpp:2718	0x1537d8	types	long target_hex, TSkillMastery mastery, std::vector<long,std::allocator<long> > &result	long hex, long mastery, std::vector<long> & hexes
+combatManager::markBerserkAreaEffect	src/spells.cpp:2788	0x1539fc	types	long target_hex, TSkillMastery mastery, std::vector<army *,std::allocator<army *> > &result	long hex, long mastery, std::vector<army *> & targets
+combatManager::markFirewalls	src/ai.cpp:1649	0x26600	types	const army *current_army, long *enemy_attacks, type_AI_combat_parameters &estimate	const army * currentArmy, long * enemyAttacks, type_AI_combat_parameters * estimate
+combatManager::modifySpellDamage	src/spells.cpp:4386	0x156c30	types	int base_damage, int iSpellType, const hero *castingHero, const hero *affectedHero, const army *targetArmy, unsigned char print_result	long baseDamage, SpellID spellType, const hero * castingHero, const hero * affectedHero, const army * targetArmy, unsigned char printResult
+combatManager::modifySpellDamageForSpells	src/spells.cpp:4439	0x156dc4	types	int damage, int iSpellType, const army *targetArmy	long damage, SpellID spell, const army * target
+combatManager::placeLargeObstacle	src/cmbtmgr.cpp:2320	0x6091c	count	unsigned int terrain_mask	unsigned int terrainMask, unsigned int magicTerrainMask
+combatManager::resurrect	src/spells.cpp:4314	0x156a68	types	SpellID spell, int target_hex, int power, TSkillMastery mastery, const hero *casting_hero	ESpellId spell, int targetHex, int power, TSkillMastery mastery, const hero * castingHero
+combatManager::setMassSpellInfluence	src/spells.cpp:3811	0x155a20	types	const hero *casting_hero, int spell, TSkillMastery level, int power, int casting_side, unsigned char creature_spell	const hero * castingHero, SpellID spell, TSkillMastery level, long power, long castingSide, long creatureSpell
+combatManager::shotIsThroughWall	src/cmbtmgr.cpp:2654	0x61224	types	int group, int sourceIndex, int destIndex	const army * shooter, int sourceIndex, int destIndex
+combatManager::spellCastWorkChance	src/spells.cpp:4587	0x157354	types	int spellId, int casting_side, const army *target_army, unsigned char redirected, unsigned char first_target, unsigned char creature_spell	SpellID spell, long side, const army * target, bool redirected, bool firstTarget, long creatureSpell
+combatManager::spellCastWorks	src/spells.cpp:4737	0x157828	types	int spellId, int casting_side, const army *target_army, unsigned char redirected, unsigned char creature_spell	SpellID spell, long side, const army * target, bool redirected, long creatureSpell
+combatManager::updateMouseGrid	src/drawing.cpp:812	0x849c4	count	int iNewMouseGridIndex, std::vector<long,std::allocator<long> > &hexes	int newMouseGridIndex, std::vector<long> & hexes, unsigned char forceUpdate
+combatManager::validSpellTarget	src/spells.cpp:2407	0x152edc	types	SpellID spellId, TSkillMastery mastery, int targetIndex, int casting_side, unsigned char first_target, unsigned char creature_spell	ESpellId spellId, TSkillMastery mastery, int targetIndex, int castingSide, bool firstTarget, long creatureSpell
+combatManager::validSpellTargetArmy	src/spells.cpp:2471	0x153104	types	int spellId, int casting_side, const army *targetArmy, unsigned char first_target, unsigned char creature_spell	SpellID spellId, int castingSide, const army * targetArmy, bool firstTarget, long creatureSpell
+convertWithCommas	src/sacrifice_window.cpp:709	0x1258ac	count	<no type> __$ReturnUdt, long value	long value
+cppMax	include/DC_precompiledheaders.h:11	0x20d04	types	const int &_X, const int &_Y	const T & left, const T & right
+cppMin	include/DC_precompiledheaders.h:22	0x3b88	types	const int &_X, const int &_Y	const T & left, const T & right
+cppMin	include/DC_precompiledheaders.h:22	0x4d044	types	const double &_X, const double &_Y	const T & left, const T & right
+createAIPuzzleMap	src/puzzlewindow.cpp:442	0x115944	types	long player, unsigned char *visible, long puzzle_x, long puzzle_y, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, unsigned char * visible, long puzzleX, long puzzleY, type_AI_puzzle_tile (&)[19][17] puzzleMap
+createSkeletons	src/ai_combat.cpp:1215	0x2bd6c	types	const hero *current_hero, short amount, armyGroup &destination	const hero * currentHero, const armyGroup * deadArmy, armyGroup & destination
+ddBlit	src/wingraph.cpp:279	0x199170	types	IDirectDrawSurface4 *dst_surface, const tagRECT &udst_rect, IDirectDrawSurface4 *src_surface, const tagRECT &usrc_rect, unsigned long flags	IDirectDrawSurface * dstSurface, const tagRECT & dstRect, IDirectDrawSurface * srcSurface, const tagRECT & srcRect, unsigned long flags
+ddCreateSurface	src/wingraph.cpp:438	0x1992b0	count	unsigned long width, unsigned long height, int bPrimary, IDirectDrawSurface4 **oldsurface	unsigned long width, unsigned long height, int primary
+doFreelancersGuild	src/tradpost.cpp:1397	0x188518	count		town * currentTown
+doMonsterJoinDialog	src/townmgr.cpp:4096	0x1732a8	count	hero *inHero, armyGroup &monsters	hero * inHero, armyGroup * monsters, int flags
+findAttackHexes	src/ai.cpp:1057	0x25308	types	const army *our_army, long target_hex, long start, long stop, long limit_cost, const searchArray *search_array, std::vector<long,std::allocator<long> > &result	const army * ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray * currentSearchArray, std::vector<long> * result
+formatRounded	src/drawing.cpp:120	0x832d8	count	<no type> __$ReturnUdt, long amount, long high	long amount, long high
+formatString	src/misc.cpp:770	0xfe10c	count	<no type> __$ReturnUdt, const char *format	const char * format
+game::createTownHeroes	src/game.cpp:8249	0xb5cdc	count		THeroID * startingHeroIds
+game::getNewHeroId	src/game.cpp:2053	0xa6cd4	count	TTownType alignment, THeroClass excluded, unsigned char prefer_alignment	int playerPos, THeroClass excluded, bool preferAlignment, THeroClass preferredClass
+game::getPuzzleOrigin	src/game.cpp:10161	0xbc0c0	count	type_point *__$ReturnUdt	
+game::getRandomSpell	src/game.cpp:7866	0xb4e04	types	const int spell_level	const std::bitset<5> spellLevels
+game::getUndergroundGateExit	src/game.cpp:10020	0xbb490	count	type_point *__$ReturnUdt, const NewmapCell *cell	const NewmapCell * cell
+game::initNewGame	src/newgame.cpp:69	0x1034fc	count	NewSMapHeader *psMapHeaderDefault	int difficulty, int campaignMap, NewSMapHeader * mapHeader, TAbstractFile * infile
+game::loadGarrisonPool	src/game.cpp:821	0xa438c	count	void *infile	TAbstractFile * infile, int saveVersion
+game::loadHeroPool	src/game.cpp:1548	0xa5bf4	count	void *infile	TAbstractFile * infile, int saveVersion
+game::loadMap	src/game.cpp:5092	0xadb88	types	char *mapName	TAbstractFile * mapFile
+game::loadMinePool	src/game.cpp:721	0xa3e5c	count	void *infile	TAbstractFile * infile, int saveVersion
+game::loadPlayerData	src/game.cpp:1465	0xa5998	count	void *infile	TAbstractFile * infile, int saveVersion
+game::loadRecordedEvents	src/event_record.cpp:1398	0x8ead0	count	void *infile	TAbstractFile * infile, int version
+game::newMap	src/game.cpp:3699	0xaada4	count	char *MapName, THeroID *playerHeroFaces	TAbstractFile * mapFile, THeroID * playerHeroFaces, TCampaignBrief::ScenarioStruct * campaignContext, int gameVersion
+game::recordHideBoat	src/event_record.cpp:1099	0x8e108	count	boat *current_boat	boat * currentBoat, unsigned char occupied, int occupyingHero
+game::recordHideHero	src/event_record.cpp:1109	0x8e148	count	hero *current_hero, char old_owner	hero * who, char newOwner, unsigned char townGarrison
+game::recordShowHero	src/event_record.cpp:1127	0x8e1d0	types	hero *current_hero, char owner, type_point location, unsigned char is_boat	hero * who, signed char owner, type_point point, unsigned char reset
+game::setWeeklyRecruits	src/game.cpp:7381	0xb3e60	count	THeroID *recruits, TTownType alignment	int playerPos
+generator::grow	src/game.cpp:484	0xa3320	count		int unusedArg
+getAlignmentCount	src/newgame.cpp:24	0x103494	types	unsigned char legal_alignments	int legalAlignments
+getArtifactPurchasePrice	src/philai.cpp:1511	0x10d7b8	types	TArtifact artifact, long market_count, EGameResource &best_resource	TArtifact artifact, long marketCount, EGameResource * bestResource
+getCampaignName	src/campaignbrief.cpp:1279	0x5ab48	count	<no type> __$ReturnUdt	
+getEstimatedDamage	src/drawing.cpp:149	0x833b4	count	<no type> __$ReturnUdt, const army *currArmy, army *target, unsigned char ranged, long distance	const army * currentArmy, army * targetArmy, bool ranged, long distance
+getUpgradeCost	src/recruit.cpp:52	0x118adc	count	TCreatureType creature, long amount, long (&cost)[7]	TCreatureType creature, TCreatureType upgrade, long amount, long * cost
+hero::getBackpackError	src/hero.cpp:5073	0xd3c64	count	<no type> __$ReturnUdt, TArtifact artifact	TArtifact artifact
+hero::getHitPointBonus	src/hero.cpp:6160	0xd5508	count		int creatureType
+hero::getLuckDescription	src/hero.cpp:3058	0xce648	count	<no type> __$ReturnUdt	
+hero::getManaCost	src/hero.cpp:5946	0xd4f64	types	int iWhichSpell, const armyGroup *enemy, unsigned char is_on_magic_plains	int whichSpell, const armyGroup * enemy, int magicTerrain
+hero::getMoraleDescription	src/hero.cpp:2921	0xce260	count	<no type> __$ReturnUdt	
+hero::getSpellLevel	src/hero.cpp:5854	0xd4e4c	types	SpellID spell, unsigned char is_on_magic_plains	SpellID spell, int magicTerrain
+hero::getSpellSchoolLevel	src/hero.cpp:5865	0xd4e68	types	TSpellSchool school_mask, unsigned char is_on_magic_plains	TSpellSchool schoolMask, int magicTerrain
+hero::getTarget	include/hero.h:1127	0x1fd30	count	<no type> __$ReturnUdt	
+hero::giveArtifact	src/hero.cpp:5186	0xd3de4	types	const type_artifact &artifact, int bCheckEnd, unsigned char equip_it	const type_artifact & artifact, unsigned char announce, unsigned char checkEnd
+hero::initialize	src/hero.cpp:1153	0xb6c84	count	hero *current_hero, const HeroExtra *setup	const HeroExtra * setup
+hero::load	src/hero.cpp:812	0xcaf98	count	void *infile	TAbstractFile * infile, int saveVersion
+hero::luckIncreaseValue	src/philai.cpp:2727	0x111c78	count	const hero *current_hero, int value	int value
+hero::moraleIncreaseValue	src/philai.cpp:2710	0x111b7c	count	const hero *current_hero, int value	int value
+heroWindow::handleWidgetHover	src/window.cpp:144	0x197320	count		widget * current
+heroWindowManager::doDialog	src/winmgr.cpp:235	0x19ad18	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, int fadeIn
+heroWindowManager::doDialogDraw	src/winmgr.cpp:326	0x19aef4	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int (__shcall *dialogDrawFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, TDialogHandler dialogDrawFunction, int fadeIn
+hexcell::limits	include/hexcell.h:118	0x87300	count	<no type> __$ReturnUdt	
+iconBackedTextWidget::zBufferDraw	src/textwdgt.cpp:228	0x165110	count		unsigned short * zBuffer, int id
+iconWidget::iconWidget	src/iconwdgt.cpp:33	0xd9350	count	int x, int y, int w, int h, int id, const char *image, int frame, int sequence, unsigned char flipped, unsigned int back_color, int style, unsigned char focusable	int x, int y, int w, int h, int id, const char * image, int frame, int sequence, bool flipped, unsigned int backColor, int style
+iconWidget::zBufferDraw	src/iconwdgt.cpp:184	0xd96e4	count		unsigned short * zBuffer, int id
+inputManager::getEvent	src/inputmgr.cpp:201	0xdda74	count	message *__$ReturnUdt	
+inputManager::peekEvent	src/inputmgr.cpp:223	0xddc14	count	message *__$ReturnUdt	
+kbChangeMenu	src/kbwin.cpp:327	0xe801c	count		HMENU newMenu
+loadObjectVector	src/game.cpp:2605	0xc1950	types	void *infile, std::vector<generator,std::allocator<generator> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+loadObjectVector	src/game.cpp:2605	0xc1b6c	types	void *infile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+loadVector	src/game.cpp:2566	0xc184c	types	void *infile, std::vector<enum TArtifact,std::allocator<enum TArtifact> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+loadVector	src/game.cpp:2566	0xc19e8	types	void *infile, std::vector<type_point,std::allocator<type_point> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+loadVector	src/game.cpp:2566	0xc1a68	types	void *infile, std::vector<long,std::allocator<long> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+loadVector	src/game.cpp:2566	0xc1ae8	types	void *infile, std::vector<type_university,std::allocator<type_university> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+markSpells	src/hero.cpp:1469	0xcc360	count	unsigned char *spell_list, TSpellSchool school	TSpellSchool school
+matchPuzzle	src/puzzlewindow.cpp:591	0x115be8	count	<no type> __$ReturnUdt, long player, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, type_AI_puzzle_tile (&)[19][17] puzzleMap
+minimumTerrainCost	src/findpath.cpp:209	0x9f154	count	const NewmapCell *cell, int points_left, TSkillMastery iPathfinding, TSkillMastery flying, TSkillMastery water_walking	const NewmapCell * cell, int pointsLeft, long pathfinding, long flying, long waterWalking, unsigned char hasNomad
+mouseManager::restoreUnderlying	src/mousemgr.cpp:478	0xff328	types	IDirectDrawSurface4 *surface, const tagRECT &dst_rect	IDirectDrawSurface * surface, const RECT & dstRect
+mouseManager::saveAndDraw	src/mousemgr.cpp:457	0xff268	types	IDirectDrawSurface4 *dst_surface, IDirectDrawSurface4 *save_surface, const tagRECT &dst_rect, int x, int y	IDirectDrawSurface * dstSurface, IDirectDrawSurface * saveSurface, const RECT & dstRect, int x, int y
+pickAlignment	src/newgame.cpp:39	0x1034b4	types	unsigned char legal_alignments, unsigned char getFirstAvail	int legalAlignments, bool getFirstAvail
+pickNextAlignment	src/singleselectionwindow.cpp:5461	0x10380c	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
+pickPrevAlignment	src/singleselectionwindow.cpp:5446	0x1037f8	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
+playerData::load	src/game.cpp:1246	0xa51b0	count	void *infile	TAbstractFile * infile, int saveVersion
+processStopAndPlayMP3	src/soundmgr.cpp:701	0x14b7f4	count		void * arglist
+quickViewRecruit	src/recruit.cpp:1164	0x11b028	types	char MonType, short *numMon	TCreatureType monType, short * numMon
+resizeWindow	src/wingraph.cpp:1341	0x19a20c	count		int windowX, int windowY
+sample::sample	src/sample.cpp:14	0x129b3c	count	long channel, long volume, long loop	const char * newName, const void * src, long len, long channel, long volume, long loop
+saveObjectVector	src/game.cpp:2624	0xc1d38	types	void *outfile, std::vector<generator,std::allocator<generator> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+saveObjectVector	src/game.cpp:2624	0xc1f64	types	void *outfile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+saveVector	src/game.cpp:2587	0xc18cc	types	void *outfile, std::vector<enum TArtifact,std::allocator<enum TArtifact> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+saveVector	src/game.cpp:2587	0xc1dd4	types	void *outfile, std::vector<type_point,std::allocator<type_point> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+saveVector	src/game.cpp:2587	0xc1e58	types	void *outfile, std::vector<long,std::allocator<long> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+saveVector	src/game.cpp:2587	0xc1edc	types	void *outfile, std::vector<type_university,std::allocator<type_university> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+setMenus	src/kbwin.cpp:362	0xe8054	count		HMENU menu, int enabled
+slider::zBufferDraw	src/slider.cpp:469	0x14a6ac	count		unsigned short * zBuffer, int id
+splitArmy	src/ai_player.cpp:2781	0x325bc	types	armyGroup &current_army, short index, short limit, short open_slots	armyGroup * currentArmy, short index, short limit, short openSlots
+splitSlot	src/creature_bank.cpp:150	0x71218	types	armyGroup &army_group, long slot, long groups	armyGroup * currentArmyGroup, long slot, long groups
+tLimit	include/includes.h:49	0x20d2c	types	const int &min, const int &value, const int &max	const T & minimum, const T & value, const T & maximum
+textEntryWidget::textEntryWidget	src/textntry.cpp:71	0x1629e8	types	int textEntryWidgetX, int textEntryWidgetY, int textEntryWidgetWidth, int textEntryWidgetHeight, int textStringSize, char *textString, char *textFontName, int color, unsigned int justification, char *backgroundIconName, int textBackgroundFrame, int textEntryWidgetId, int textEntryWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textEntryWidgetX, int textEntryWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textEntryWidgetId, int textEntryWidgetStyle, int readType, int insetX, int insetY
+textWidget::textWidget	src/textwdgt.cpp:35	0x164c80	count	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, const char *textString, const char *textFontName, font::TColor color, int textWidgetId, unsigned int justify, int back_color, int textWidgetStyle, unsigned char focusable	int textWidgetX, int textWidgetY, int w, int h, const char * text, const char * fontName, font::TColor color, int textWidgetId, unsigned int justify, int backColor, int textWidgetStyle
+textWidget::zBufferDraw	src/textwdgt.cpp:172	0x164f7c	count		unsigned short * zBuffer, int id
+town::canEverBuild	src/town.cpp:1710	0x16865c	types	short building_id	int buildingId
+town::getLocation	include/town.h:537	0x1fdac	count	<no type> __$ReturnUdt	
+town::initializeSpells	src/town.cpp:785	0x166950	count		const TownExtra * townSetup
+town::load	src/town.cpp:169	0x165628	count	void *infile	TAbstractFile * infile, int saveVersion
+town::placeInMap	src/town.cpp:1864	0x168b54	types	THeroID hero_id, long player_id, unsigned char reset_flags	int heroId, long playerId, bool resetFlags
+type_AI_creature_purchaser::doPurchase	src/ai_player.cpp:2529	0x32288	count	armyGroup *new_army, short new_morale, armyGroup *new_adjacent_army, long *new_funds, unsigned char allow_trade	armyGroup * newArmy, short newMorale, armyGroup * newAdjacentArmy, long *const newFunds, bool allowTrade, unsigned char newHasAngelicAlliance
+type_AI_creature_purchaser::getPurchaseValue	src/ai_player.cpp:2562	0x322f8	count	const armyGroup *new_army, short new_morale, const armyGroup *new_adjacent_army, const long *new_funds	const armyGroup * newArmy, short newMorale, const armyGroup * newAdjacentArmy, const long *const newFunds, unsigned char newHasAngelicAlliance
+type_AI_creature_swapper::doSwap	src/ai_player.cpp:2106	0x31808	count	hero *current_hero, armyGroup *source_army, hero *second_hero	hero * currentHero, armyGroup * sourceArmy, hero * secondHero, unsigned char newHasAngelicAlliance
+type_AI_creature_swapper::getSwapValue	src/ai_player.cpp:2131	0x31864	count	const hero *current_hero, const armyGroup *source_army, const hero *second_hero	const hero * currentHero, const armyGroup * sourceArmy, const hero * secondHero, unsigned char newHasAngelicAlliance
+type_AI_spellcaster::getCancelValue	src/ai_tactical.cpp:1751	0x40248	types	army &current_army, unsigned char bad_spells_only	army * currentArmy, unsigned char badSpellsOnly
+type_artifact::getDescription	src/hero.cpp:2428	0xcd8b8	count	<no type> __$ReturnUdt	
+type_combat_sub_window::setRollover	src/combatcontrolsubwindow.cpp:160	0x64f60	count		const char *
+type_combat_sub_window::setRolloverButtons	src/combatcontrolsubwindow.cpp:165	0x64f64	count		long, long
+type_enchant_data::type_enchant_data	src/ai_tactical.cpp:619	0x3d524	types	SpellID new_spell, TSkillMastery new_mastery, long new_power, long new_duration	ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration
+type_event_record::load	src/event_record.cpp:45	0x8c678	count	void *infile	TAbstractFile * infile, int version
+type_event_record::replay	src/event_record.cpp:78	0x8c708	count		bool draw
+type_func_button::type_func_button	src/button.cpp:469	0x57c4c	types	long _x, long _y, long _width, long _height, long _id, const char *_image, int (__shcall *_handler)(message &), int _normal, int _selected	long _x, long _y, long w, long h, long _id, const char * image, handler_type newHandler, int normal, int selected
+type_func_button::type_func_button	src/button.cpp:480	0x57cdc	types	const type_icon_definition &def, int _id, int (__shcall *_handler)(message &)	const type_icon_definition & def, int _id, handler_type handler
+type_garrison_purchaser::type_garrison_purchaser	src/ai_player.cpp:354	0x2dfb8	types	long new_player	int newPlayer
+type_monster_join_window::type_monster_join_window	src/townmgr.cpp:4005	0x172f34	count	hero *inHero, armyGroup &monsters	hero * inHero, armyGroup * monsters, unsigned char flags
+type_obscuring_object::getLocation	include/hero.h:131	0x1fb2c	count	<no type> __$ReturnUdt	
+type_record_claim_mine::load	src/event_record.cpp:276	0x8cbb4	count	void *infile	TAbstractFile * infile, int version
+type_record_erase::load	src/event_record.cpp:608	0x8d2bc	count	void *infile	TAbstractFile * infile, int version
+type_record_hide_boat::load	src/event_record.cpp:425	0x8cedc	count	void *infile	TAbstractFile * infile, int version
+type_record_hide_hero::load	src/event_record.cpp:694	0x8d52c	count	void *infile	TAbstractFile * infile, int version
+type_record_move_hero::load	src/event_record.cpp:131	0x8c7ec	count	void *infile	TAbstractFile * infile, int version
+type_record_player_death::load	src/event_record.cpp:904	0x8daec	count	void *infile	TAbstractFile * infile, int version
+type_record_show_boat::load	src/event_record.cpp:522	0x8d070	count	void *infile	TAbstractFile * infile, int version
+type_record_show_hero::load	src/event_record.cpp:802	0x8d7ec	count	void *infile	TAbstractFile * infile, int version
+type_record_shroud::load	src/event_record.cpp:972	0x8dcd8	count	void *infile	TAbstractFile * infile, int version
+type_sacrifice_window::artifactClick	src/sacrifice_window.cpp:1019	0x1262e4	types	TArtifactSlot slot, unsigned char right_click	long slot, unsigned char rightClick
+type_sacrifice_window::pickUpArtifact	src/sacrifice_window.cpp:979	0x1261e4	types	type_artifact artifact, TArtifactSlot slot, unsigned char new_artifact	type_artifact artifact, long slot, unsigned char newArtifact
+type_spell_choice::type_spell_choice	src/ai_tactical.cpp:652	0x3d5b0	types	SpellID new_spell, TSkillMastery new_mastery, long new_power, long new_duration	ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration
+type_town_threat_checker::type_town_threat_checker	src/ai_player.cpp:250	0x2dd40	types	long new_player	int newPlayer
+type_university_window::type_university_window	src/university_window.cpp:99	0x18e790	count	hero *new_hero, const type_university *university	hero * newHero, const type_university * university, unsigned char townUniversity
+updateDfltMenu	src/kbwin.cpp:303	0xe8018	count		HMENU menu
+videoOpen	src/smackmgr.cpp:290	0x14ac3c	count		int id, int x, int y, int w, int h, int loop, bool autoDraw, bool advance
+videoSoundOnOff	src/smackmgr.cpp:237	0x14ac30	count		int on
