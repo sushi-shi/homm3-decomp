@@ -488,7 +488,7 @@ public:
     MAC_ADDRESS(0x2155ec, 0x8)
     virtual CNetMsg* getAbortPopupMsg()
     {
-        return m_abortPopupMsg;
+        return m_pAbortPopupMsg;
     }
 
     VA(0x00555150, 0x1C)  // anchor-vtable (slot 2 call of 0x640f14)
@@ -496,7 +496,7 @@ public:
     void copy(CNetMsgHandler* other)
     {
         m_inPopup = other->isInPopup();
-        m_abortPopupMsg = other->getAbortPopupMsg();
+        m_pAbortPopupMsg = other->getAbortPopupMsg();
     }
     void setAbortPopupMsg(CNetMsg* netMsg);
 
@@ -514,7 +514,7 @@ protected:
     bool m_inPopup;  // +0x04
     virtual CNetMsg* handleNetMsg(CNetMsg* netMsg) = 0;  // slot 3
     char m_paddingBeforeAbortPopupMsg[3];
-    CNetMsg* m_abortPopupMsg;  // +0x08
+    CNetMsg* m_pAbortPopupMsg;  // +0x08
 };
 SIZE(CNetMsgHandler, 0x0c);
 

@@ -2565,7 +2565,7 @@ MAC_ADDRESS(0x215484, 0x18)
 CNetMsgHandler::CNetMsgHandler()
 {
     m_inPopup = 0;
-    m_abortPopupMsg = NULL;
+    m_pAbortPopupMsg = NULL;
 }
 
 // CNetMsgHandler's scalar deleting destructor, with the small destructor
@@ -2582,14 +2582,14 @@ CNetMsg* CNetMsgHandler::checkHandleNet(bool inPopup,
     if (msgReceived)
         *msgReceived = 0;
     m_inPopup = inPopup;
-    if (m_abortPopupMsg) {
+    if (m_pAbortPopupMsg) {
         if (inPopup) {
             // Original bug: the only unguarded msgReceived store.
             *msgReceived = 1;
             return NULL;
         }
-        CNetMsg* abortMsg = m_abortPopupMsg;
-        m_abortPopupMsg = NULL;
+        CNetMsg* abortMsg = m_pAbortPopupMsg;
+        m_pAbortPopupMsg = NULL;
         return handleNetMsg(abortMsg);
     }
     CNetMsg* netMsg = GetRemoteData(true, NULL);
@@ -2613,7 +2613,7 @@ DC_ADDRESS(0x11efcc, 0x4)
 MAC_ADDRESS(0x2155f4, 0x8)
 void CNetMsgHandler::setAbortPopupMsg(CNetMsg* netMsg)
 {
-    m_abortPopupMsg = netMsg;
+    m_pAbortPopupMsg = netMsg;
 }
 
 VA(0x00557920, 0x157)
@@ -2624,7 +2624,7 @@ CNetMsg* CNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     switch (netMsg->m_subType) {
     case RS_SET_AS_HOST:
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         handleNewHost();

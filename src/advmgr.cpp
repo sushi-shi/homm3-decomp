@@ -270,7 +270,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     switch (netMsg->m_subType) {
     case RS_GAME_TRANSMIT_INIT: {
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         CGameTransmitInitMsg* msg =
@@ -290,7 +290,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     }
     case RS_COMBAT_INIT:
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         gpAdvManager->doNetCombat(netMsg);
@@ -317,7 +317,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         CPlayerDroppedMsg* msg = static_cast<CPlayerDroppedMsg*>(netMsg);
         if (m_inPopup
             && gpGame->getGamePosFromDPID(msg->m_dpidFrom) == g_playerTurn) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         handlePlayerDrop(msg->m_gamePos);
@@ -325,7 +325,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     }
     case RS_PLAYER_DROP_UPDATE: {
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         CPlayerDropUpdateMsg* msg =
@@ -340,14 +340,14 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     }
     case RS_PLAYER_WON:
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         handlePlayerWon(netMsg);
         break;
     case RS_PLAYER_LOST:
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         handlePlayerLost(netMsg);
@@ -383,7 +383,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     }
     case RS_TRADE_REQUEST: {
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         handleTradeRequestMsg(netMsg);
@@ -402,14 +402,14 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         break;
     case RS_SESSION_LOST:
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         netMsg = CNetMsgHandler::handleNetMsg(netMsg);
         break;
     case RS_NORMAL_WIN:
         if (m_inPopup) {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         handleNormalWinMsg(netMsg);

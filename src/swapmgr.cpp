@@ -954,7 +954,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     case RS_PLAYER_DROPPED: {
         if (m_inPopup)
         {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         int otherPlayer = g_swapManager->getOtherHero()->playerOwner;
@@ -972,7 +972,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     case RS_TRADE_REQUEST_DONE:
         if (m_inPopup)
         {
-            m_abortPopupMsg = netMsg;
+            m_pAbortPopupMsg = netMsg;
             return NULL;
         }
         m_field0c = 1;
