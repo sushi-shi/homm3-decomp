@@ -348,6 +348,90 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(link_diff.place_referenced(contribs, expected, candidate), 0)
         self.assertIsNone(d.retail)
 
+    def _eh_case(self, retail_states=1):
+        """A function whose bytes differ, its `.text$x` (one funclet, the
+        handler stub) and `.xdata$x` (FuncInfo, one unwind entry)."""
+        obj = _Obj()
+        code = obj.section(b"\x6a\xff\x68" + bytes(4) + b"\x64\xa1" + bytes(4) + b"\x90\xc3")
+        funclets = obj.section(b"\x8d\x4d\xcc\xe9" + bytes(4) + b"\xb8" + bytes(4) + b"\xe9"
+                               + bytes(4), ".text$x", _TEXT | _COMDAT)
+        tables = obj.section(struct.pack("<IIIII", 0x19930520, 1, 20, 0, 0)
+                             + struct.pack("<iI", -1, 0), ".xdata$x", _DATA | _COMDAT)
+        obj.reloc(code, 3, obj.symbol("$L2", funclets.index, 8, 6))
+        obj.reloc(funclets, 4, obj.symbol("??1T@@QAE@XZ"), typ=link_diff._REL_REL32)
+        info = obj.symbol("$T1", tables.index, 0, 3)
+        obj.reloc(funclets, 9, info)
+        obj.reloc(funclets, 14, obj.symbol("___CxxFrameHandler"), typ=link_diff._REL_REL32)
+        obj.reloc(tables, 8, info)
+        obj.reloc(tables, 24, obj.symbol("$L1", funclets.index, 0, 6))
+        f = obj.contribution("x.obj", code, candidate=0x401000, retail=0x1100, name="?f@@YAXXZ")
+        contribs = {("x.obj", 1): f, ("x.obj", 2): obj.contribution("x.obj", funclets),
+                    ("x.obj", 3): obj.contribution("x.obj", tables)}
+
+        def image(at, handler, info_at, offset, tail):
+            return {at: b"\x6a\xff\x68" + struct.pack("<I", 0x400000 + handler)
+                        + b"\x64\xa1" + bytes(4) + tail,
+                    handler - 8: b"\x8d\x4d" + offset + b"\xe9" + bytes(4) + b"\xb8"
+                                 + struct.pack("<I", 0x400000 + info_at) + b"\xe9" + bytes(4),
+                    info_at: struct.pack("<IIIII", 0x19930520, 1, 0x400000 + info_at + 20, 0, 0)
+                             + struct.pack("<iI", -1, 0x400000 + handler - 8) + bytes(8)}
+        candidate = _Memory(image(0x1000, 0x1808, 0x3000, b"\xcc", b"\x90\xc3"))
+        retail = image(0x1100, 0x1908, 0x3100, b"\xc8", b"\x91\xc3")
+        if retail_states != 1:
+            retail[0x3100] = retail[0x3100][:4] + struct.pack("<I", retail_states) \
+                + retail[0x3100][8:]
+        return contribs, _Memory(retail, sections=_LAYOUT), candidate
+
+    def test_exception_sections_of_a_differing_function_are_placed_by_structure(self):
+        contribs, expected, candidate = self._eh_case()
+        self.assertEqual(link_diff.place_handlers(contribs, expected, candidate), 1)
+        funclets, tables = contribs[("x.obj", 2)], contribs[("x.obj", 3)]
+        self.assertEqual((funclets.candidate, funclets.retail), (0x401800, 0x1900))
+        self.assertEqual((tables.candidate, tables.retail), (0x403000, 0x3100))
+        self.assertTrue(funclets.nonexact and not tables.nonexact)
+        # The funclet's frame offset differs (cc, c8): the function's own difference.
+        self.assertFalse(link_diff._same_bytes(funclets, expected, candidate))
+
+    def test_exception_sections_behind_eh_prolog(self):
+        # /O1: `mov eax, handler; call __EH_prolog` opens the function.
+        contribs, expected, candidate = self._eh_case()
+        f = contribs[("x.obj", 1)]
+        f.obj.raw[1] = b"\xb8" + bytes(4) + b"\xe8" + bytes(4) + b"\x90\xc3"
+        f.section.raw_size = 12
+        f.obj.relocations[0].site = 1
+        f.obj.reloc(f.section, 6, f.obj.symbol("__EH_prolog"), typ=link_diff._REL_REL32)
+        candidate.blocks[0x1000] = b"\xb8" + struct.pack("<I", 0x401808) + b"\xe8" + bytes(4) \
+            + b"\x90\xc3"
+        expected.blocks[0x1100] = b"\xb8" + struct.pack("<I", 0x401908) + b"\xe8" + bytes(4) \
+            + b"\x91\xc3"
+        self.assertEqual(link_diff.place_handlers(contribs, expected, candidate), 1)
+        self.assertEqual(contribs[("x.obj", 2)].retail, 0x1900)
+
+    def test_exception_sections_stay_unplaced_when_the_states_differ(self):
+        contribs, expected, candidate = self._eh_case(retail_states=2)
+        self.assertEqual(link_diff.place_handlers(contribs, expected, candidate), 0)
+        self.assertEqual([c.retail for c in contribs.values()], [0x1100, None, None])
+        self.assertIsNone(contribs[("x.obj", 2)].candidate)
+
+    def test_import_tables_and_stale_identities(self):
+        obj = _Obj()
+        descriptor = obj.contribution("kernel32:KERNEL32.dll", obj.section(bytes(20), ".idata$2"))
+        self.assertTrue(link_diff._import_table(descriptor))
+        self.assertFalse(link_diff._import_table(
+            obj.contribution("x.obj", obj.section(bytes(4), ".data", _DATA))))
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            objs = Path(tmp) / "base"
+            objs.mkdir()
+            table = Path(tmp) / "address_identities.tsv"
+            for name, when in (("rmg_river.obj", 200), ("widget.obj", 50), ("notes.txt", 300)):
+                (objs / name).write_bytes(b"")
+                os.utime(objs / name, (when, when))
+            self.assertEqual(link_diff.stale_objects(objs, table), [], "no table yet")
+            table.write_text("")
+            os.utime(table, (100, 100))
+            self.assertEqual(link_diff.stale_objects(objs, table), ["rmg_river"])
+
     def test_library_sections_are_placed_beside_their_placed_neighbours(self):
         # iostream.obj: a ten-byte initializer thunk, the body it calls and a
         # named function, one behind another; only the function has a row.

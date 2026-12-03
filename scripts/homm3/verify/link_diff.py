@@ -62,7 +62,9 @@ How a contribution gets its retail address, in this order:
   2. the initializer tables, for an image object's `_$E<n>`
      (`pair_initializers`);
   3. the layout of retail's own object, for a toolchain library member's
-     sections beside a placed one (`place_siblings`);
+     sections beside a placed one (`place_siblings`), and the exception
+     structure (prologue, handler stub, FuncInfo) for the funclets and
+     tables of a function whose own bytes differ (`place_handlers`);
   4. a reference: a relocated field of a placed contribution whose bytes
      agree with retail names a symbol, and the retail field says where
      that symbol is. Same object: `propagate`; another object:
@@ -544,6 +546,9 @@ class Contribution:
     retail: int | None = None        # RVA in retail
     name: str = ""
     mates: tuple[str, ...] = ()      # other names ICF folded onto this copy
+    #: part of a function whose bytes differ from retail's (its exception
+    #: funclets): what differs in it is `code-nonexact`
+    nonexact: bool = False
     #: `_same_bytes` at one placement: (candidate, retail, result)
     same: tuple | None = field(default=None, repr=False, compare=False)
 
@@ -905,6 +910,102 @@ def place_siblings(contribs: dict, expected: Pe, candidate: Pe, libraries) -> in
                         a.retail, moved = rva, True
                         placed += 1
     return placed
+
+
+_EH_PROLOGUE = re.compile(rb"\x6a\xff\x68(....)\x64\xa1\x00\x00\x00\x00", re.S)
+
+
+def place_handlers(contribs: dict, expected: Pe, candidate: Pe) -> int:
+    """Place the exception sections of functions whose bytes differ.
+
+    `propagate` follows the fields of byte-identical contributions only, so
+    the `.text$x` section (unwind funclets, then the handler stub) and the
+    `.xdata$x` section (FuncInfo, unwind map) of a non-exact function had no
+    address in either image: the candidate's bytes were not compared and
+    retail's funclets counted as code no candidate covers. Their structure
+    places them without the function's bytes: the prologue names the
+    handler (`push -1; push handler; mov eax, fs:0`, or under `/O1`
+    `mov eax, handler; call __EH_prolog` as its first bytes), the handler loads its
+    FuncInfo (`mov eax, FuncInfo; jmp __CxxFrameHandler`), and the object
+    says at which offsets of the two sections the handler and the FuncInfo
+    lie. Taken only when both images agree on the shape: the handler stub,
+    the FuncInfo's state and try-block counts, and the first funclet's
+    address in retail's unwind map (a function that differs in its states
+    has another funclet block, and its sections stay unplaced). What then
+    differs inside the funclets is the function's own difference
+    (`nonexact`). Returns the number of functions whose sections were placed."""
+    placed = 0
+    for c in list(contribs.values()):
+        if not c.code or c.uninitialized or c.candidate is None or c.retail is None \
+                or c.obj is None or _same_bytes(c, expected, candidate):
+            continue
+        raw = c.obj.section_bytes(c.section)
+        for reloc in _fields(c):
+            symbol = c.obj.symbols[reloc.symbol_index]
+            funclets = contribs.get((c.tag, symbol.section)) if symbol.section > 0 else None
+            if funclets is None or funclets.section.name != ".text$x":
+                continue
+            want = expected.read_at(c.retail, min(c.size, 64)) or b""
+            handler = None
+            if raw[max(reloc.site - 3, 0):reloc.site] == b"\x6a\xff\x68":
+                found = _EH_PROLOGUE.search(want)
+                handler = found[1] if found else None
+            elif reloc.site == 1 and raw[0] == 0xB8 and raw[5:6] == b"\xe8" \
+                    and want[:1] == b"\xb8" and want[5:6] == b"\xe8":
+                handler = want[1:5]       # /O1: mov eax, handler; call __EH_prolog
+            else:
+                continue
+            if handler and _place_handler(c, reloc, funclets, contribs, expected, candidate,
+                                          struct.unpack("<I", handler)[0] - expected.base):
+                placed += 1
+            break
+    return placed
+
+
+def _place_handler(c: Contribution, reloc, funclets: Contribution, contribs: dict,
+                   expected: Pe, candidate: Pe, handler: int) -> bool:
+    """`place_handlers` for one function: `handler` is the retail RVA its
+    prologue pushes, `reloc` the candidate's field that pushes its own."""
+    symbol = c.obj.symbols[reloc.symbol_index]
+    offset = symbol.value + _addend(c, reloc)         # of the stub in `.text$x`
+    body = c.obj.section_bytes(funclets.section)
+    stub = expected.read_at(handler, 10) or b""
+    load = next((r for r in _fields(funclets) if r.site == offset + 1), None)
+    if len(stub) < 10 or stub[0] != 0xB8 or stub[5] != 0xE9 or load is None \
+            or body[offset:offset + 1] != b"\xb8" or body[offset + 5:offset + 6] != b"\xe9":
+        return False
+    info_symbol = c.obj.symbols[load.symbol_index]
+    tables = contribs.get((c.tag, info_symbol.section)) if info_symbol.section > 0 else None
+    if tables is None or tables.uninitialized:
+        return False
+    at = info_symbol.value + _addend(funclets, load)   # of the FuncInfo in `.xdata$x`
+    info = struct.unpack("<I", stub[1:5])[0] - expected.base
+    want = expected.read_at(info, 16) or b""
+    got = c.obj.section_bytes(tables.section)[at:at + 16]
+    if len(want) < 16 or len(got) < 16 or want[4:8] != got[4:8] or want[12:16] != got[12:16]:
+        return False                      # other state or try-block counts
+    states, unwind = struct.unpack("<II", want[4:12])
+    entries = expected.read_at(unwind - expected.base, 8 * states) if states else b""
+    actions = [value for value in struct.unpack(f"<{len(entries or b'') // 4}I", entries or b"")[1::2]
+               if value]
+    base = handler - offset
+    if actions and min(actions) - expected.base != base:
+        return False
+    try:
+        mine = _target(c, reloc, candidate, c.candidate - candidate.base) - offset
+        theirs = struct.unpack("<I", candidate.read_at(mine + offset + 1, 4))[0] - candidate.base - at
+    except (TypeError, struct.error):
+        return False
+    for section, got_rva, want_rva in ((funclets, mine, base), (tables, theirs, info - at)):
+        if section.candidate not in (None, got_rva + candidate.base) \
+                or section.retail not in (None, want_rva) \
+                or not _holds(section, candidate, got_rva + candidate.base) \
+                or not _fits(section, expected, want_rva):
+            return False
+    for section, got_rva, want_rva in ((funclets, mine, base), (tables, theirs, info - at)):
+        section.candidate, section.retail = got_rva + candidate.base, want_rva
+    funclets.nonexact = True
+    return True
 
 
 def place_referenced(contribs: dict, expected: Pe, candidate: Pe) -> int:
@@ -1606,6 +1707,30 @@ def _align(mine: list[Contribution], pool: list[int], same: list[list[bool]],
             b += 1
 
 
+def _import_table(c: Contribution) -> bool:
+    """Whether `c` is a piece of the import tables LINK builds (an import
+    library's `.idata$2` descriptor, its null thunks): every field in it is
+    an image-relative address the layout moves, and the `imports` region
+    compares the tables by what they say."""
+    return c.section.name.startswith(".idata")
+
+
+def stale_objects(objs_dir: Path, identities: Path) -> list[str]:
+    """Objects compiled after `build/gen/address_identities.tsv` was written.
+
+    That table (homm3.delink.reloc_pairing) names unit-local bodies by their
+    symbols of the compile it saw: `_$E22` as the body of rmg_river's
+    pattern-table initializer, an anonymous namespace's fold-mates. A
+    recompile renumbers or respells them, and until `homm3 delink --unit`
+    has run for the unit the old row gives the new symbol of that name a
+    wrong retail address. Returns the units to delink, oldest table wins."""
+    if not identities.is_file() or not objs_dir.is_dir():
+        return []
+    written = identities.stat().st_mtime
+    return sorted(path.stem for path in objs_dir.iterdir()
+                  if path.suffix.lower() == ".obj" and path.stat().st_mtime > written)
+
+
 def ledger_scores() -> dict[int, float]:
     out = {}
     for line in (ROOT / _image_path("config/match_baseline.tsv")).read_text().splitlines():
@@ -1667,11 +1792,14 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     searched = [ROOT / folder for folder in (line.libpaths if line else ())]
     lib_dirs = [candidate_path.parent, *searched, msvc_dir() / "lib"]
     identities = Identities(lib_dirs)
+    details["stale"] = stale_objects(ROOT / _image_path("build/objdiff/base"),
+                                     ROOT / _image_path("build/gen/address_identities.tsv"))
     contribs = contributions(symbols, identities, ROOT / _image_path("build/objdiff/base"),
                              lib_dirs)
     place_candidate(contribs, candidate)
     counts["initializers"], details["initializers"] = pair_initializers(
         contribs, symbols, identities, expected, candidate)
+    place_handlers(contribs, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
     while place_referenced(contribs, expected, candidate) \
             + place_siblings(contribs, expected, candidate, identities.runtime_libraries):
@@ -1694,6 +1822,8 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     for c in sorted(linked, key=lambda c: (c.candidate, c.tag, c.section.index)):
         if c.uninitialized:
             continue                    # no bytes: placed for its references only
+        if _import_table(c):
+            continue                    # compared by the `imports` region
         if (c.candidate, c.retail) in seen:
             continue                                  # an ICF-folded twin
         seen.add((c.candidate, c.retail))
@@ -1721,7 +1851,7 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
         if not c.code:
             counts["data"] += diff
             details["data"].append(line)
-        elif scores.get(c.retail, 100.0) < 100.0:
+        elif scores.get(c.retail, 100.0) < 100.0 or c.nonexact:
             counts["code-nonexact"] += diff
             details["code-nonexact"].append(line)
         else:
@@ -1960,6 +2090,13 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 1
     report = measure(args.candidate)
+    stale = report.details.get("stale", [])
+    if stale:
+        print(f"[link-diff] WARNING {len(stale)} object(s) are newer than "
+              "build/gen/address_identities.tsv: their unit-local names (`_$E<n>`, "
+              "anonymous-namespace fold-mates) may carry another body's retail address. Run "
+              "`homm3 delink " + " ".join(f"--unit {unit}" for unit in stale[:8])
+              + (" ..." if len(stale) > 8 else "") + "` first.", file=sys.stderr)
     ceiling = read_ceiling()
     for name, count in report.counts.items():
         banked = name in GATED + TRACKED
