@@ -421,8 +421,8 @@ textButton::textButton(int x, int y, int w, int h, int id, const char* image, co
 {
     initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
     setText(text);
-    m_font = ResourceManager::GetFont(fontName);
-    m_textColor = newColor;
+    Font = ResourceManager::GetFont(fontName);
+    textColor = newColor;
 }
 
 // E:\gamedcs\button.cpp:519
@@ -431,7 +431,7 @@ DC_ADDRESS(0x057b5c, 0x3a)
 MAC_ADDRESS(0x063930, 0x74)  // anchor-global
 textButton::~textButton()
 {
-    ResourceManager::Dispose(m_font);
+    ResourceManager::Dispose(Font);
 }
 
 VA(0x00456ca0, 0x82)
@@ -443,7 +443,7 @@ void textButton::draw() const
         return;
     button::draw();
     short buttonStatus = status;
-    int color = m_textColor;
+    int color = textColor;
     if (buttonStatus & (WIDGET_DIMMED | WIDGET_DISABLED))
         color += 2;
     heroWindow* parent = parentWindow;
@@ -457,7 +457,7 @@ void textButton::draw() const
         drawX = x + parent->x + 1;
     else
         drawX = x + parent->x;
-    m_font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
+    Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
                             drawX, drawY, width, height, font::TColor(color),
                             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                             -1);

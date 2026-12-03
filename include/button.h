@@ -131,8 +131,8 @@ public:
     virtual ~textButton();  // retail 0x456bf0
 
 private:
-    font* m_font;
-    font::TColor m_textColor;
+    font* Font;
+    font::TColor textColor;
 };
 
 // DC gives only a forward ref. The dtor (retail 0x456db0) tears down
