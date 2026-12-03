@@ -2191,7 +2191,7 @@ static void set_tomb_help_text(
 // scored better (2026-09-06: SetRolloverText 96.0784 -> 96.8953, QuickInfo
 // 95.0826 -> 95.8819), but with the WINDMILL ternary below it lowers both
 // (2026-11-28: QuickInfo 95.11, SetRolloverText 95.55), so the if/else is
-// kept.
+// kept. DC 2965 calls the MapCell.h get_wheel_gold accessor for the test.
 DC_ADDRESS(0x00bc00, 0xac)
 MAC_ADDRESS(0x00bb48, 0x114)
 static void set_water_wheel_help_text(
@@ -2200,8 +2200,7 @@ static void set_water_wheel_help_text(
     strcpy(buffer, gQuickViewText[WATER_WHEEL]);
     if (cell->is_trigger && cell->PlayerKnowsCell(g_netLocalGamePos)) {
         strcat(buffer, separator);
-        short gold = (cell->m_extraInfo & 0x1f) * 500;
-        if (gold == 0)
+        if (cell->get_wheel_gold() == 0)
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         else
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
@@ -2210,13 +2209,13 @@ static void set_water_wheel_help_text(
 
 // Retail's WINDMILL keeps TWO complete strcat expansions (+0x1e8a, 0xf4 B),
 // each loading gpGeneralText itself and into a DIFFERENT register (ecx then
-// eax), which reads as if/else rather than a ternary.  The ternary spelling
-// measures best here with WATER_WHEEL as if/else (2026-11-28): QuickInfo
-// 98.21 -> 98.96 and SetRolloverText 98.14 -> 98.86 against the if/else that
-// commit 2bb943d19 introduced.  Base still reuses the dead cell register (ebx)
-// for amount where retail takes eax, so its visited load lands in eax (retail
-// ecx) and the WAGON/PYRAMID/WARRIOR_TOMB tails into these copies do not merge:
-// that register choice is the open residual.
+// eax): an if/else. DC 2987..2990 gives the same shape around the MapCell.h
+// get_windmill_amount accessor (its call at 2987, one strcat per arm). With
+// get_wheel_gold in WATER_WHEEL above this makes QuickInfo exact and
+// SetRolloverText 99.87% (2026-12-03; from 98.96 / 98.86 with the raw-field
+// ternary). Partial forms: get_windmill_amount in the ternary 98.87/98.96,
+// get_wheel_gold with the old ternary 98.59/98.63, this if/else with the raw
+// gold product 99.73/99.83.
 DC_ADDRESS(0x00bcac, 0xd8)
 MAC_ADDRESS(0x00bc5c, 0x114)
 static void set_windmill_help_text(
@@ -2225,11 +2224,10 @@ static void set_windmill_help_text(
     strcpy(buffer, gQuickViewText[WINDMILL]);
     if (cell->is_trigger && cell->PlayerKnowsCell(g_netLocalGamePos)) {
         strcat(buffer, separator);
-        unsigned long amount = cell->m_extraInfo >> 13;
-        strcat(buffer,
-               (amount & 0xf) == 0
-                   ? g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT)
-                   : g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
+        if (cell->get_windmill_amount() == 0)
+            strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
+        else
+            strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
     }
 }
 
@@ -2444,27 +2442,14 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero,
 //   the cases, and it is this file's, case for case; the arm indices follow
 //   ascending case value on both sides. The difference is per-arm size.
 //
-// Residual (the call streams agree; the rest is branch joins). Per arm, as
-// read from the tables at 96.95%: OBELISK -0x30, SIREN -0x11 and STABLES -5
-// (one cross-jump knot: retail keeps OBELISK's visited sprintf in the arm,
-// this build merges it into STABLES's copy); FOUNTAIN_OF_FORTUNE -0x18;
-// WINDMILL -30 with WAGON/WARRIOR_TOMB/WATER_WHEEL +7/+6/+7 (those three
-// cross-jump into WINDMILL's two blocks, and retail's entry points include
-// the gpGeneralText load); PYRAMID +0x11 (the same knot through
-// set_pyramid_help); MAGIC_SPRING and MYSTICAL_GARDEN -6 each (retail tests
-// the second guard as a one-bit field, `shr ebx,0xa / test bl,1`, which VC6
-// folds back to `test bh,4` from a shift spelling); NOTHING +6 (retail keeps
-// the special-terrain strcpy inline and shares the empty-string one); and
-// three small ones. QuickInfo shares the PYRAMID, WAGON, WARRIOR_TOMB,
-// WATER_WHEEL and WINDMILL rows (the same inlined helpers). In branch
-// count, this build has 184 conditionals before RET against retail's 188:
-// three are the retail-inlined QUEST_GUARD temporary destructor (retail
-// keeps the returned string in a dedicated [ebp-0x4c] EH local; this build
-// uses the outgoing [ebp-0x240] area and calls _Tidy), the fourth retail's
-// separate OBELISK visit test.
+// Exact (2026-12-03) once the special-terrain arm takes DC 3184..3187's
+// order (the empty text first, then gQuickViewText[special]) and the mill
+// helpers test through their DC accessors. Before that the build measured
+// 98.86% with cross-jump knots in OBELISK/SIREN/STABLES, WINDMILL and its
+// WAGON/WARRIOR_TOMB/WATER_WHEEL tails, PYRAMID and NOTHING.
 //
-// Failed probes (each lower or byte-flat): reversing the special-terrain
-// condition; binding the QUEST_GUARD string through a const reference (it
+// Earlier failed probes (each lower or byte-flat at the time; the reversed
+// special-terrain condition alone was one of them): binding the QUEST_GUARD string through a const reference (it
 // canonicalizes to the rejected named-string object); a one-call inline
 // helper around the QuestGuard copy; the real size() VERIFY (byte-flat);
 // OBELISK spelled longhand, testing `obeliskFlags[...] & playerBit`
@@ -2508,11 +2493,12 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     case EVENT:
     case HOLY_GRAIL: {
         TAdventureObjectType special = testCell->get_special_terrain();
-        if (special != NOTHING)
-            strcpy(gText, gQuickViewText[special]);
-        else
+        if (special == NOTHING) {
             strcpy(gText, DATA_COMPGEN(
                 0x00691210, rolloverEmptyText, ""));
+        } else {
+            strcpy(gText, gQuickViewText[special]);
+        }
         break;
     }
     case ARENA: {
@@ -5950,19 +5936,9 @@ void advManager::UpdateRadar(bool updateFlag, bool bPartialUpdate,
 // zCell now stays a call under cell(0, 0, 0) and expands under cell(point)
 // as in retail (98.04%).
 //
-// set_windmill_help_text's visited/unvisited line is a ternary again (2026-11-28):
-// QuickInfo 98.21 -> 98.96 and SetRolloverText 98.14 -> 98.86. Base now builds
-// one shared strcat tail where retail keeps two copies; the open residual is
-// amount in ebx (base reuses the dead cell register) where retail takes eax,
-// which moves the visited load and loses the WAGON/PYRAMID/WARRIOR_TOMB tail
-// merges (about 25 instructions; the epilogue is one byte later in base).
-// Failed probes at that state (QuickInfo CUR): WATER_WHEEL ternary 98.13 alone
-// and 95.11 with the WINDMILL ternary; WAGON, WARRIOR_TOMB and PYRAMID ternaries
-// 95.11, 95.11 and 94.97; WATER_WHEEL inverted if/else 98.35; WINDMILL inverted
-// if/else 98.74; WINDMILL inline amount 98.90 (folds to test dword [ebx]) or
-// 98.22 as if/else; WINDMILL get_windmill_amount 98.15 as if/else. Byte-flat at
-// 98.96: amount as int, unsigned char, a split load and shift, a nested guard,
-// unsigned short gold, and the get_wheel_gold accessor.
+// Exact since the two mill helpers test through their DC accessors
+// (get_wheel_gold, and get_windmill_amount as an if/else): see
+// set_windmill_help_text.
 VA(0x004137c0, 0x25A0)
 DC_ADDRESS(0x015fdc, 0x2c50)
 MAC_ADDRESS(0x0145e8, 0x1fe0)  // linkorder
