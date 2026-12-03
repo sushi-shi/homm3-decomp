@@ -2124,7 +2124,7 @@ as "a later address-taken local is missing from the source model", and look
 for an output argument, a reference parameter of an inline helper or a small
 aggregate near the end of the function. In `MainMenuHandler` neither
 Dreamcast nor Mac shows which local that was, so the exact form is kept off
-the main branch. `matchPuzzle` (0x52cf10, frame 0x80 against 0x84) does not
+the main branch. `match_puzzle` (0x52cf10, frame 0x80 against 0x84) does not
 respond to the same probe; its unshared pair is an inlined `max` argument
 copy and a later bitfield scratch.
 

@@ -114,7 +114,7 @@ advManager::doEventWitchHut	src/events.cpp:4217	0x97dc8	types	hero *current_hero
 advManager::doNetCombat	src/events.cpp:5915	0x9b788	types	CCombatInitMsg *pCombatInitMsg	CNetMsg * netMsg
 advManager::getMapCenter	include/advmgr.h:1315	0x1f000	count	<no type> __$ReturnUdt	
 advManager::get_mouse_map_point	src/advmgr.cpp:941	0x7a04	count	<no type> __$ReturnUdt	
-aiAttemptPuzzleGuess	src/puzzlewindow.cpp:468	0x115f64	count	<no type> __$ReturnUdt, long player	long player
+AI_attempt_puzzle_guess	src/puzzlewindow.cpp:468	0x115f64	count	<no type> __$ReturnUdt, long player	long player
 aiRecruitRefugees	src/philai.cpp:2745	0x112208	types	hero *current_hero, TCreatureType type, short &number	hero * currentHero, TCreatureType type, short * number
 aiVisitUniversity	src/philai.cpp:1829	0x113cbc	types	hero *current_hero, NewmapCell *cell	hero * currentHero, type_university * university
 appCommand	src/kbwin.cpp:267	0xe8014	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
@@ -139,7 +139,7 @@ button::button	src/button.cpp:73	0x57130	count	int x, int y, int w, int h, int i
 button::zBufferDraw	src/button.cpp:344	0x57938	count		unsigned short * zBuffer, int id
 calcCrcLong	src/remote.cpp:96	0x11b940	types	unsigned char *buffer, int len	const unsigned char * buf, unsigned int len
 calcTerrainCost	src/findpath.cpp:163	0x9f034	count	const NewmapCell *cell, int dir, int points_left, TSkillMastery iPathfinding, TRoadType end_road, TSkillMastery flying, TSkillMastery water_walking, TTerrainType native_terrain	const NewmapCell * cell, int dir, int pointsLeft, long pathfinding, long endRoad, long flying, long waterWalking, long nativeTerrain, unsigned char hasNomad
-checkMatch	src/puzzlewindow.cpp:532	0x115a70	types	long player, long first_x, long first_y, type_point origin, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, long firstX, long firstY, type_point origin, type_AI_puzzle_tile (&)[19][17] puzzleMap
+check_match	src/puzzlewindow.cpp:532	0x115a70	types	long player, long first_x, long first_y, type_point origin, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, long firstX, long firstY, type_point origin, type_AI_puzzle_tile (&)[19][17] puzzleMap
 checkSpreadsheetResource	src/text.cpp:375	0x160ff8	count		const TSpreadsheetResource &, int, int, const char *
 checkTextResource	src/text.cpp:369	0x160ff4	count		const TTextResource &, int, const char *
 coloredBorder::zBufferDraw	src/border.cpp:144	0x54614	count		unsigned short * zBuffer, int id
@@ -179,7 +179,7 @@ convertWithCommas	src/sacrifice_window.cpp:709	0x1258ac	count	<no type> __$Retur
 cppMax	include/DC_precompiledheaders.h:11	0x20d04	types	const int &_X, const int &_Y	const T & left, const T & right
 cppMin	include/DC_precompiledheaders.h:22	0x3b88	types	const int &_X, const int &_Y	const T & left, const T & right
 cppMin	include/DC_precompiledheaders.h:22	0x4d044	types	const double &_X, const double &_Y	const T & left, const T & right
-createAIPuzzleMap	src/puzzlewindow.cpp:442	0x115944	types	long player, unsigned char *visible, long puzzle_x, long puzzle_y, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, unsigned char * visible, long puzzleX, long puzzleY, type_AI_puzzle_tile (&)[19][17] puzzleMap
+create_AI_puzzle_map	src/puzzlewindow.cpp:442	0x115944	types	long player, unsigned char *visible, long puzzle_x, long puzzle_y, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, unsigned char * visible, long puzzleX, long puzzleY, type_AI_puzzle_tile (&)[19][17] puzzleMap
 createSkeletons	src/ai_combat.cpp:1215	0x2bd6c	types	const hero *current_hero, short amount, armyGroup &destination	const hero * currentHero, const armyGroup * deadArmy, armyGroup & destination
 ddBlit	src/wingraph.cpp:279	0x199170	types	IDirectDrawSurface4 *dst_surface, const tagRECT &udst_rect, IDirectDrawSurface4 *src_surface, const tagRECT &usrc_rect, unsigned long flags	IDirectDrawSurface * dstSurface, const tagRECT & dstRect, IDirectDrawSurface * srcSurface, const tagRECT & srcRect, unsigned long flags
 ddCreateSurface	src/wingraph.cpp:438	0x1992b0	count	unsigned long width, unsigned long height, int bPrimary, IDirectDrawSurface4 **oldsurface	unsigned long width, unsigned long height, int primary
@@ -241,7 +241,7 @@ loadVector	src/game.cpp:2566	0xc19e8	types	void *infile, std::vector<type_point,
 loadVector	src/game.cpp:2566	0xc1a68	types	void *infile, std::vector<long,std::allocator<long> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
 loadVector	src/game.cpp:2566	0xc1ae8	types	void *infile, std::vector<type_university,std::allocator<type_university> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
 markSpells	src/hero.cpp:1469	0xcc360	count	unsigned char *spell_list, TSpellSchool school	TSpellSchool school
-matchPuzzle	src/puzzlewindow.cpp:591	0x115be8	count	<no type> __$ReturnUdt, long player, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, type_AI_puzzle_tile (&)[19][17] puzzleMap
+match_puzzle	src/puzzlewindow.cpp:591	0x115be8	count	<no type> __$ReturnUdt, long player, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, type_AI_puzzle_tile (&)[19][17] puzzleMap
 minimumTerrainCost	src/findpath.cpp:209	0x9f154	count	const NewmapCell *cell, int points_left, TSkillMastery iPathfinding, TSkillMastery flying, TSkillMastery water_walking	const NewmapCell * cell, int pointsLeft, long pathfinding, long flying, long waterWalking, unsigned char hasNomad
 mouseManager::restoreUnderlying	src/mousemgr.cpp:478	0xff328	types	IDirectDrawSurface4 *surface, const tagRECT &dst_rect	IDirectDrawSurface * surface, const RECT & dstRect
 mouseManager::saveAndDraw	src/mousemgr.cpp:457	0xff268	types	IDirectDrawSurface4 *dst_surface, IDirectDrawSurface4 *save_surface, const tagRECT &dst_rect, int x, int y	IDirectDrawSurface * dstSurface, IDirectDrawSurface * saveSurface, const RECT & dstRect, int x, int y

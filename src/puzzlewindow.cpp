@@ -113,7 +113,7 @@ DATA(0x006822c8) double g_puzzleGuessThreshold[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 }
 // E:\gamedcs\puzzlewindow.cpp:103
 DC_ADDRESS(0x114f14, 0x2a)
 MAC_ADDRESS(0x14723c, 0x40)
-static Bitmap816* getPuzzleBitmap(long puzzle, long piece)
+static Bitmap816* get_puzzle_bitmap(long puzzle, long piece)
 {
     char pieceName[40];
     sprintf(pieceName, "puz%s%02d.pcx", g_puzzleFilePrefixes[puzzle], piece);
@@ -167,7 +167,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     gpSoundManager->stopAllSamples(1);
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
-        puzzlePieces[i] = getPuzzleBitmap(puzWhich, i);
+        puzzlePieces[i] = get_puzzle_bitmap(puzWhich, i);
     }
 
     puzzleResourceBar = new TResourceDisplay(this, false);
@@ -245,7 +245,7 @@ int TPuzzleWindow::windowHandler(message& msg)
 VA(0x0052c6c0, 0xAD)
 DC_ADDRESS(0x1153a8, 0x11c)
 MAC_ADDRESS(0x1479cc, 0xec)
-int TPuzzleWindow::updatePuzzle(int full)
+int TPuzzleWindow::UpdatePuzzle(int full)
 {
     int piecesNotFound = 0;
 
@@ -291,7 +291,7 @@ SIZE(type_AI_puzzle_tile, 0x10);
 // Inlined in AI_attempt_puzzle_guess's array loop.
 // E:\gamedcs\puzzlewindow.cpp:279. DC line281 clears visibility
 // immediately after object type. Mac retains this ordinary TU constructor
-// in matchPuzzle's first-tile local.
+// in match_puzzle's first-tile local.
 DC_ADDRESS(0x1154c4, 0x74)
 MAC_ADDRESS(0x147ab8, 0x70)
 type_AI_puzzle_tile::type_AI_puzzle_tile()
@@ -306,7 +306,7 @@ type_AI_puzzle_tile::type_AI_puzzle_tile()
     diggable = 1;
 }
 
-static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17]);
+static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17]);
 
 VA(0x0052c770, 0x140)
 DC_ADDRESS(0x115538, 0x184)
@@ -410,7 +410,7 @@ void Bitmap816::mark_puzzle(unsigned char* visible, long dest_x, long dest_y)
 // vtable, overriding the older DC callees.
 DC_ADDRESS(0x115838, 0x10a)
 MAC_ADDRESS(0x147f70, 0x148)
-static unsigned char markAIPuzzle(long player, unsigned char* visible)
+static unsigned char mark_AI_puzzle(long player, unsigned char* visible)
 {
     long puzzle;
     if (player < 0 || (puzzle = gpGame->sSetup.alignment[player]) == -1)
@@ -424,7 +424,7 @@ static unsigned char markAIPuzzle(long player, unsigned char* visible)
         if (puzzlePiecesRemoved[i])
             continue;
         int piece = g_puzzlePieceOrder[puzzle][i];
-        Bitmap816* bitmap = getPuzzleBitmap(puzzle, piece);
+        Bitmap816* bitmap = get_puzzle_bitmap(puzzle, piece);
         const short* xCoordinate = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_X];
         const short* yCoordinate = g_puzzleCoordinates[puzzle][PUZZLE_COORDINATE_Y];
         bitmap->mark_puzzle(visible, xCoordinate[piece] - 8,
@@ -439,7 +439,7 @@ static unsigned char markAIPuzzle(long player, unsigned char* visible)
 // Complete's tile dimensions are 19x17.
 DC_ADDRESS(0x115944, 0x12c)
 MAC_ADDRESS(0x1480b8, 0x190)
-static void createAIPuzzleMap(long player, unsigned char* visible,
+static void create_AI_puzzle_map(long player, unsigned char* visible,
                             long puzzleX, long puzzleY,
                             type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
@@ -465,20 +465,20 @@ static void createAIPuzzleMap(long player, unsigned char* visible,
 VA(0x0052c9b0, 0x55B)
 DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
-type_point aiAttemptPuzzleGuess(long player)
+type_point AI_attempt_puzzle_guess(long player)
 {
     int found = gpGame->setupPuzzlePieces(player, 1);
     double uncovered =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
     if (g_puzzleGuessThreshold[gpGame->sSetup.difficulty] <= uncovered) {
         unsigned char visible[17 * 19];
-        if (markAIPuzzle(player, visible)) {
+        if (mark_AI_puzzle(player, visible)) {
             type_point origin = gpGame->getPuzzleOrigin();
             type_AI_puzzle_tile puzzleMap[19][17];
 
-            createAIPuzzleMap(player, visible, origin.x, origin.y, puzzleMap);
+            create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzleMap);
 
-            type_point guess = matchPuzzle(player, puzzleMap);
+            type_point guess = match_puzzle(player, puzzleMap);
             if (guess.x < 0)
                 return guess;
 
@@ -529,7 +529,7 @@ type_point aiAttemptPuzzleGuess(long player)
 // zero immediately.
 DC_ADDRESS(0x115a70, 0x176)
 MAC_ADDRESS(0x148248, 0x240)
-static long checkMatch(long player, long firstX, long firstY,
+static long check_match(long player, long firstX, long firstY,
                         type_point origin,
                         type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
@@ -581,14 +581,14 @@ static long checkMatch(long player, long firstX, long firstY,
 // Windows 95.80%; residual is the ebx/edi assignment of the first scan loop.
 // Mac reference selectors remain a non-exact source lead.
 // Byte-flat for that ebx/edi swap: int scan counters, bool found, long
-// firstX/firstY, declaration moves, a separate inner x in checkMatch, DC's
-// point-first checkMatch prologue, and named tile references. Worse: extents
+// firstX/firstY, declaration moves, a separate inner x in check_match, DC's
+// point-first check_match prologue, and named tile references. Worse: extents
 // or ties/best initialised earlier/later, found or firstY assigned first,
 // and an unnamed `1 << player` (90.55).
 VA(0x0052cf10, 0x5B4)
 DC_ADDRESS(0x115be8, 0x37c)
 MAC_ADDRESS(0x148488, 0x574)  // anchor-caller AI_attempt_puzzle_guess +0x39d
-static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17])
+static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17])
 {
     type_AI_puzzle_tile first;
     unsigned char found = 0;
@@ -645,7 +645,7 @@ static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][
         for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
             for (point.x = rect.left; point.x < rect.right; ++point.x) {
                 int count =
-                    checkMatch(player, firstX, firstY, point, puzzleMap);
+                    check_match(player, firstX, firstY, point, puzzleMap);
                 if (count != 0 && count >= best && count * 2 >= best) {
                     ++ties;
                     if (count > best) {

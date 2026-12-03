@@ -9012,7 +9012,7 @@ void advManager::viewPuzzle()
     gpGame->setupPuzzlePieces(pos, 0);
     TPuzzleWindow puzzle(gpGame->getPlayerAlignment(pos));
     SAMPLE2 sample2 = loadPlaySample("Obelisk.wav");
-    puzzle.updatePuzzle(1);
+    puzzle.UpdatePuzzle(1);
     drawAdventureMapGems();
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
@@ -9024,7 +9024,7 @@ void advManager::viewPuzzle()
                    gpGame->ultimateX, gpGame->ultimateY);
         gpWindowManager->screenBitmap->Colorize(8, 8, 592, 544, 0.625f,
                                                 0.0f);
-        int revealed = puzzle.updatePuzzle(0);
+        int revealed = puzzle.UpdatePuzzle(0);
         drawAdventureMapGems();
         if (revealed != TPuzzleWindow::PUZZLE_PIECE_COUNT)
             gpWindowManager->fizzleForwardX(8, 8, 592, 544, 220);

@@ -38,7 +38,7 @@ public:
 
     TPuzzleWindow(int puzzlenum);
     virtual ~TPuzzleWindow();
-    int updatePuzzle(int full);
+    int UpdatePuzzle(int full);
     virtual int windowHandler(message& msg);
 
 private:
@@ -74,6 +74,6 @@ extern double g_puzzleGuessThreshold[];
 // The explicit Dreamcast return-buffer marker is represented by C++'s normal
 // by-value return. Retail's call from playerData::guess_grail_location has the
 // same hidden-result-pointer-in-ECX / player-in-EDX convention.
-type_point aiAttemptPuzzleGuess(long player);
+type_point AI_attempt_puzzle_guess(long player);
 
 #endif  /* HOMM3_PUZZLEWINDOW_H */

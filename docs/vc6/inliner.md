@@ -2187,7 +2187,7 @@ and its expansion in `fly` falls from 32.6234% to 29.7013%. Correct ordering
 restores both previous scores. Every other hero function is byte-flat,
 including the two parked hero register-allocation cases.
 
-`matchPuzzle` (`0x52cf10`) supplies a concrete argument-copy example.
+`match_puzzle` (`0x52cf10`) supplies a concrete argument-copy example.
 Dreamcast names two `RECT` locals and global by-value `min`/`max` calls.
 Direct internal selectors, explicit `long` conversions and extra caller
 locals had recreated only part of that expansion. Restoring the two objects,

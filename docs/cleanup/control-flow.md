@@ -39,7 +39,7 @@ declaration, ABI, scan order, or sentinel changes are retained.
 Percentages are rounded measured/projected MAX values in the named contexts.
 The trigger-return trial was initially banked in the worker's game report;
 the integration editor result supersedes that acceptance. The other rejected
-forms were restored before the worker checkpoint. `markAIPuzzle` was inspected
+forms were restored before the worker checkpoint. `mark_AI_puzzle` was inspected
 but not edited; its guarded alignment read remains a separate lead.
 
 | Owner | Evidence and intended cleanup |
@@ -49,7 +49,7 @@ but not edited; its guarded alignment read remains a separate lead.
 | `victorReadPcxPalette`, Windows `0x006043d0` | An accepted extended palette bypasses the header read. Preserve marker validation, the 16-color fallback, positive-handle condition, close/free behavior and conversion ordering when replacing the shared-copy jump. Retail-only library reconstruction. |
 | `loadpcx`, Windows `0x00603e00` | The nibble decode jumps to the indexed row copy; complete RGB planes also reach that copy while partial planes continue the enclosing loop. Preserve all three paths and the top-of-function C local declarations. |
 | `CSaveGameEdit::ignoreKey`, Windows `0x0057cfe0` | Period returns ignored in both shift states, but the existing `GetKeyState` call must remain. A source simplification must not silently remove that external call. |
-| `markAIPuzzle`, DC `0x115838` | The assignment occurs only for a nonnegative player. Any separation must preserve that short circuit and the `-1` to zero fallback. This helper is expanded by Windows callers. |
+| `mark_AI_puzzle`, DC `0x115838` | The assignment occurs only for a nonnegative player. Any separation must preserve that short circuit and the `-1` to zero fallback. This helper is expanded by Windows callers. |
 | `overview.cpp` generator listing | Windows assigns `CREATURE_GENERATOR_1` before the test; Mac compares. This is a documented platform difference, not permission to fix the Windows behavior by replacing `=` with `==`. |
 
 ## Validation

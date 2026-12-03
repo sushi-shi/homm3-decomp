@@ -83,7 +83,7 @@ hand-applied names:
 ## Files fully reviewed (first worker; the Coverage table above supersedes this)
 
 creature_bank, castle (SetupCastle non-exact), slider, mousemgr,
-puzzlewindow (matchPuzzle non-exact), victorylossconditions, window,
+puzzlewindow (match_puzzle non-exact), victorylossconditions, window,
 search (seedPosition non-exact), spellbookwindow, misc
 (readPrefsFromRegistry non-exact), soundmgr, combatresultswindow (the
 constructor is non-exact), winmgr, recruit.
@@ -128,7 +128,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `misc.cpp` `readPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
 | `misc.cpp` `getAvailableDiskSpace` | the 32-bit product wraps once 4 GiB or more is free |
 | `cursor.cpp` `validMove` | tests destY against `MAP_WIDTH` (harmless: maps are square); comment deferred |
-| `puzzlewindow.cpp` `matchPuzzle` | the Y bound uses `MAP_WIDTH` (already documented there) |
+| `puzzlewindow.cpp` `match_puzzle` | the Y bound uses `MAP_WIDTH` (already documented there) |
 | `winmgr.cpp` `fadeBlit` | clamps the height with `GetWidth` (already documented, DC line 1582) |
 
 ## Findings not applied

@@ -51,11 +51,11 @@ ordinary helper definitions in source order, branch-local origins/descriptors,
 and the canonical `getPointerPosition` / reference-parameter `mouseCoords`
 calls. No helper bodies are pasted into callers to regain inlining.
 
-`aiAttemptPuzzleGuess` owns a flat `unsigned char visible[17 * 19]`, matching
+`AI_attempt_puzzle_guess` owns a flat `unsigned char visible[17 * 19]`, matching
 DC's flat `unsigned char[156]` for its older 13×12 puzzle. Passing a pointer to
 the first subarray of a 17×19 nested array is no longer needed. The restored
 flat-owner change alone is byte-identical. The further matching pass restores
-the ordinary `markAIPuzzle` and `createAIPuzzleMap` helpers, including the latter's
+the ordinary `mark_AI_puzzle` and `create_AI_puzzle_map` helpers, including the latter's
 reference to the complete two-dimensional tile array; their bodies are no longer
 pasted into the caller. Complete retains its 19×17 tile dimensions.
 

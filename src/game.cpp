@@ -108,7 +108,7 @@ DATA(0x00697294) TTextResource* g_randomTavernText;
 DATA(0x0069d810) int g_playerTurn;
 DATA(0x0069ccc4) unsigned char g_curPlayerBit;
 
-type_point aiAttemptPuzzleGuess(long player);
+type_point AI_attempt_puzzle_guess(long player);
 
 // Hero-setup maps use the native Dinkumware <utility>/<xtree> definitions.
 // Retail retains the pair cleanup at 0x4c4df0 and the tree minimum, insert
@@ -1750,7 +1750,7 @@ DC_ADDRESS(0x0a6230, 0x44)
 MAC_ADDRESS(0x0cdcd8, 0x38)
 void playerData::guessGrailLocation(long player_id)
 {
-    type_point guess = aiAttemptPuzzleGuess(player_id);
+    type_point guess = AI_attempt_puzzle_guess(player_id);
     puzzle_guess = guess;
 }
 
