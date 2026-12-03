@@ -144,9 +144,9 @@ public:
     // DC CSprite.h:154 proves this non-const header accessor.
     // Inlined in Complete's dispose frame loop.
     DC_ADDRESS(0x122ba8, 0xe)
-    CSpriteFrame* GetFrame(int sequence, int frame)
+    CSpriteFrame* GetFrame(int seqnum, int framenum)
     {
-        return s[sequence]->f[frame];
+        return s[seqnum]->f[framenum];
     }
 
     // Original: CSprite::SetPixelFormat; CSprite.h:157
@@ -272,9 +272,9 @@ public:
     // expression. The preceding DC SpriteDataReload guard belongs to its
     // removed cache fields.
     DC_ADDRESS(0x01f1dc, 0x58)
-    int GetNumFrames(int seq) const
+    int GetNumFrames(int seqnum) const
     {
-        return IsValidSeq(seq) ? s[seq]->numFrames : 0;
+        return IsValidSeq(seqnum) ? s[seqnum]->numFrames : 0;
     }
 
     // E:\gamedcs\CSprite.h:294
@@ -369,11 +369,11 @@ public:
 
     // DC CSprite.h:393 forwards through the same four bitmap accessors.
     DC_ADDRESS(0x01f5c8, 0xb8)
-    void DrawTile(int framenum, int sx, int sy, int sw, int sh,
+    void DrawTile(int tilenum, int sx, int sy, int sw, int sh,
                   Bitmap16Bit* dst, int dx, int dy, bool hflip,
                   bool vflip) const
     {
-        DrawTile(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+        DrawTile(tilenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
                  dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
                  hflip, vflip);
     }
@@ -381,18 +381,18 @@ public:
     DC_ADDRESS(0x01f680, 0xb8)
     void DrawTileShadow(int framenum, int sx, int sy, int sw, int sh,
                         Bitmap16Bit* dst, int dx, int dy,
-                        bool hflip, bool vflip) const
+                        bool hFlipped, bool vFlipped) const
     {
         DrawTileShadow(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
-                       dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip, vflip);
+                       dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hFlipped, vFlipped);
     }
 
     DC_ADDRESS(0x01f738, 0xb8)
-    void DrawShroudTile(int framenum, int sx, int sy, int sw, int sh,
+    void DrawShroudTile(int tilenum, int sx, int sy, int sw, int sh,
                         Bitmap16Bit* dst, int dx, int dy,
                         bool hflip, bool vflip) const
     {
-        DrawShroudTile(framenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
+        DrawShroudTile(tilenum, sx, sy, sw, sh, dst->GetMap(0, 0), dx, dy,
                        dst->GetWidth(), dst->GetHeight(), dst->GetPitch(), hflip, vflip);
     }
 

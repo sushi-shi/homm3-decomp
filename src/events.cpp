@@ -3930,7 +3930,7 @@ int advManager::getForceModifier(float strengthRatio)
 }
 
 // `?AI_approximate_strength@@YIJPBVhero@@@Z`.
-long aiApproximateStrength(const hero* currentHero);
+long aiApproximateStrength(const hero* current_hero);
 
 // The Easy-difficulty bonus is the reason `setup.difficulty` is read at
 // all: on difficulty 0 a HUMAN player's diplomacy counts one grade

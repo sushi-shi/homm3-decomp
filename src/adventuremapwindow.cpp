@@ -192,7 +192,7 @@ public:
         char* textFontName, int colorIndex,
         font::EJustify justification,
         char* backgroundIconName, int backgroundFrame, int textWidgetId,
-        int textWidgetStyle, int readType, int textInsetX, int textInsetY);
+        int textWidgetStyle, int iReadType, int textInsetX, int textInsetY);
     virtual void sendChat(const char* text, int toWho);
 };
 
@@ -202,12 +202,12 @@ CAdventurMapChatEdit::CAdventurMapChatEdit(
     int textWidgetHeight, int textStringSize, char* textString,
     char* textFontName, int colorIndex, font::EJustify justification,
     char* backgroundIconName, int backgroundFrame, int textWidgetId,
-    int textWidgetStyle, int readType, int textInsetX, int textInsetY)
+    int textWidgetStyle, int iReadType, int textInsetX, int textInsetY)
     : CGameChatEdit(textWidgetX, textWidgetY, textWidgetWidth,
                     textWidgetHeight, textStringSize, textString,
                     textFontName, colorIndex, justification,
                     backgroundIconName, backgroundFrame, textWidgetId,
-                    textWidgetStyle, readType, textInsetX, textInsetY)
+                    textWidgetStyle, iReadType, textInsetX, textInsetY)
 {
 }
 
@@ -464,9 +464,9 @@ static void checkAdvCheatCode(std::string& chatString);
 VA(0x004022e0, 0x167)
 DC_ADDRESS(0x00330c, 0x108)
 MAC_ADDRESS(0x003e74, 0x118)  // anchor-string("gosolo") + anchor-callee(CheckAdvCheatCode)
-void CAdventurMapChatEdit::sendChat(const char* chat, int toWho)
+void CAdventurMapChatEdit::sendChat(const char* sChat, int toWho)
 {
-    std::string chatString = chat;
+    std::string chatString = sChat;
 
     if (!gpGame->isMultiplayer())
         checkAdvCheatCode(chatString);
@@ -650,9 +650,9 @@ TAdventureMapWindow::~TAdventureMapWindow()
 VA(0x00402b90, 0x24)
 DC_ADDRESS(0x000bf0, 0x2a)
 MAC_ADDRESS(0x0021f4, 0x4c)
-void TAdventureMapWindow::animateBottomView(unsigned char inBackground)
+void TAdventureMapWindow::animateBottomView(unsigned char in_background)
 {
-    if ((!inBackground || animate_in_background) && bottom_view)
+    if ((!in_background || animate_in_background) && bottom_view)
         bottom_view->animate();
 }
 
@@ -672,10 +672,10 @@ void TAdventureMapWindow::drawBottomView(unsigned char update)
 VA(0x00402c10, 0x3C)
 DC_ADDRESS(0x000c5c, 0x1e)
 MAC_ADDRESS(0x0022c0, 0x3c)
-void TAdventureMapWindow::setBottomView(type_bottom_view_window* newView)
+void TAdventureMapWindow::setBottomView(type_bottom_view_window* new_view)
 {
     clearBottomView();
-    bottom_view = newView;
+    bottom_view = new_view;
 }
 
 VA(0x00402c50, 0x218)
@@ -1267,11 +1267,11 @@ void TAdventureMapWindow::updateSleepButton(const hero* thisHero)
 VA(0x00403bf0, 0x4C)
 DC_ADDRESS(0x00113c, 0x4c)
 MAC_ADDRESS(0x003944, 0x94)
-void TAdventureMapWindow::updateSpellButton(const hero* thisHero)
+void TAdventureMapWindow::updateSpellButton(const hero* this_hero)
 {
     unsigned char enabled = 0;
-    if (g_currentPlayer->isLocalHuman() && thisHero) {
-        if (thisHero->playerOwner < 0)
+    if (g_currentPlayer->isLocalHuman() && this_hero) {
+        if (this_hero->playerOwner < 0)
             return;
         enabled = 1;
     }

@@ -56,11 +56,11 @@ public:
                    float valueAdjust);
 
     DC_ADDRESS(0x122b2c, 0x60)
-    void AdjustHSV(float hue, float hueAdjust, float saturationAdjust,
-                   float valueAdjust)
+    void AdjustHSV(float hue, float hue_adjust, float saturation_adjust,
+                   float value_adjust)
     {
-        AdjustHSV(0, 0, GetWidth(), GetHeight(), hue, hueAdjust,
-                  saturationAdjust, valueAdjust);
+        AdjustHSV(0, 0, GetWidth(), GetHeight(), hue, hue_adjust,
+                  saturation_adjust, value_adjust);
     }
 
 private:

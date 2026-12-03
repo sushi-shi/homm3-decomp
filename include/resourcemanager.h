@@ -64,7 +64,7 @@ resource* GetFromCache(const char* name);
 // destructor keeps only the member virtual calls), so their bodies are
 // visible here.
 DC_ADDRESS(0x122530, 0x90)
-inline void Dispose(resource* value) { value->dispose(); }
+inline void Dispose(resource* kill) { kill->dispose(); }
 
 // Original: ResourceManager::Dispose(sample*), DC resourcemanager.cpp:2196.
 // DC releases a ds_engine cache entry; Complete's sample owns its sound
@@ -73,14 +73,14 @@ inline void Dispose(resource* value) { value->dispose(); }
 // visibility and inline linkage are inferred for Complete, not a DC-proven
 // explicit qualifier (all three DC overload flags are zero).
 DC_ADDRESS(0x1225c0, 0x1c)
-inline void Dispose(sample* value)
+inline void Dispose(sample* sam)
 {
-    if (value)
-        value->dispose();
+    if (sam)
+        sam->dispose();
 }
 
 DC_ADDRESS(0x1225dc, 0xf6)
-inline void Dispose(CSprite* value) { value->dispose(); }
+inline void Dispose(CSprite* kill) { kill->dispose(); }
 
 // Older DC resourcemanager.cpp:2280 had the cache sweep.
 // Complete has no cache-sweep work in the selection teardown; the original

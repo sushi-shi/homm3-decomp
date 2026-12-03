@@ -73,8 +73,8 @@ long type_AI_creature_swapper::getSwapValue(
     const hero* currentHero, const armyGroup* sourceArmy,
     const hero* secondHero, unsigned char newHasAngelicAlliance);
 
-long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
-    const armyGroup& defendingArmy, const town* defendingTown,
+long aiValueOfCombat(const hero* attacking_hero, const hero* defending_hero,
+    const armyGroup& defending_army, const town* defending_town,
     NewmapCell* cell);
 static long valueOfReinforcing(hero* currentHero, town* currentTown,
                                  short moveCost);

@@ -554,9 +554,9 @@ public:
     // nine and sixty exact callers.
     VA(0x004305a0, 0x66)  // hd-crossbuild + exact body/callers x18
     DC_ADDRESS(0x01fe14, 0x98)
-    bool hasBuilding(int buildingId, bool checkIncluded) const
+    bool hasBuilding(int buildingId, bool check_included) const
     {
-        if (checkIncluded) {
+        if (check_included) {
             return (full_building_mask & bitNumber[buildingId]) != 0;
         }
         return (populationMask & bitNumber[buildingId]) != 0;
@@ -564,9 +564,9 @@ public:
 
     // Original: town::set_mask; Town.h:331
     DC_ADDRESS(0x168dfc, 0x28)
-    void setMask(__int64 newMask)
+    void setMask(__int64 new_mask)
     {
-        populationMask = newMask;
+        populationMask = new_mask;
         updateFullBuildingMask();
     }
 

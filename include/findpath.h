@@ -201,7 +201,7 @@ public:
     // FindCombatPath does the neighbour's `+/- 1` in 16-bit arithmetic. Its
     // raw-byte return and the 0/1 setters identify a bool map.
     DC_ADDRESS(0x028018, 0xa)
-    bool isMoat(short hex) const { return bIsMoatSlowed[hex]; }
+    bool isMoat(short index) const { return bIsMoatSlowed[index]; }
 
     // E:\\gamedcs\\findpath.h:247. Inlined in move_hero and
     // AI_choose_destination. ?limit_was_reached@searchArray@@QBA_NXZ proves
@@ -223,9 +223,9 @@ public:
     // Dreamcast FindPath.h:252. MoveHero brackets its move_hero call with
     // this setter; both calls inlined.
     DC_ADDRESS(0x114be4, 0x6)
-    void setDangerZones(long* dangerZoneMap)
+    void setDangerZones(long* danger_zone_map)
     {
-        danger_zones = dangerZoneMap;
+        danger_zones = danger_zone_map;
     }
 
     // E:\gamedcs\FindPath.h:257
@@ -320,9 +320,9 @@ private:
 // Original: get_danger_cell; E:\gamedcs\FindPath.h:265
 // CodeView proves a long& result referring to the existing map element.
 DC_ADDRESS(0x037e98, 0x54)
-inline long& getDangerCell(long* dangerZones, type_point point)
+inline long& getDangerCell(long* danger_zones, type_point point)
 {
-    return dangerZones[(point.z * MAP_HEIGHT + point.y) * MAP_WIDTH + point.x];
+    return danger_zones[(point.z * MAP_HEIGHT + point.y) * MAP_WIDTH + point.x];
 }
 
 // E:\gamedcs\FindPath.h:270

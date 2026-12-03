@@ -95,9 +95,9 @@ public:
     public:
 
         DC_ADDRESS(0x14d320, 0xa)
-        TSpellbookEntry(SpellID id, TSpellSchool school,
-                        TSkillMastery mastery)
-            : m_id(id), m_school(school), m_mastery(mastery)
+        TSpellbookEntry(SpellID id_, TSpellSchool school_,
+                        TSkillMastery mastery_)
+            : m_id(id_), m_school(school_), m_mastery(mastery_)
         {
         }
         bool operator<(const TSpellbookEntry& y) const;

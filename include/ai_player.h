@@ -54,7 +54,7 @@ public:
 
     // DC ai_player.h:263; inlined into AI_initialize (the team-word store).
     DC_ADDRESS(0x037dec, 0x4)
-    void init(short newTeam) { team = newTeam; }
+    void init(short new_team) { team = new_team; }
     static float getAttackBonus(short player);  // 0x428710
 
 protected:
@@ -88,11 +88,11 @@ public:
     void startTurn();  // 0x4297c0
 
     DC_ADDRESS(0x114bc4, 0x14)
-    static void setAttackBonuses(float computerBonus,
-                                   float humanBonus)
+    static void setAttackBonuses(float computer_bonus,
+                                   float human_bonus)
     {
-        s_attackComputerBonus = computerBonus;
-        s_attackHumanBonus = humanBonus;
+        s_attackComputerBonus = computer_bonus;
+        s_attackHumanBonus = human_bonus;
     }
 
 protected:
@@ -137,11 +137,11 @@ public:
 
     VA(0x004286b0, 0x21)  // DC signature/layout + retail stores;
     DC_ADDRESS(0x037e08, 0x16)
-    type_creature_source(TCreatureType newType, short* newAmount,
-                         bool isFree)
-        : type(newType), ptr(newAmount), is_free(isFree)
+    type_creature_source(TCreatureType new_type, short* new_amount,
+                         bool _is_free)
+        : type(new_type), ptr(new_amount), is_free(_is_free)
     {
-        number = *newAmount;
+        number = *new_amount;
     }
     TCreatureType type;
     short* ptr;

@@ -936,12 +936,12 @@ public:
     void setLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                  const town* ownerTown, const hero* otherHero,
                  const armyGroup* otherGroup, int magicTerrain);
-    int getLuck(unsigned char applyLimits) const;
+    int getLuck(unsigned char apply_limits) const;
     void setMorale(const hero* ownerHero, const armyGroup* ownerGroup,
                    const town* ownerTown, const hero* otherHero,
                    const armyGroup* otherGroup, int magicTerrain,
                    unsigned char groupAlignments);
-    int getMorale(unsigned char applyLimits) const;
+    int getMorale(unsigned char apply_limits) const;
     int getSpeed() const;
 
     int getMagicMirrorChance() const;
@@ -1022,16 +1022,16 @@ inline bool army::canCastResurrect() const
 
     // E:\gamedcs\Army.h:724
 DC_ADDRESS(0x0429c0, 0x34)
-inline int army::getMorale(unsigned char applyLimits) const
+inline int army::getMorale(unsigned char apply_limits) const
     {
-        return applyLimits ? limit(-3, iMorale, 3) : iMorale;
+        return apply_limits ? limit(-3, iMorale, 3) : iMorale;
     }
 
     // E:\gamedcs\Army.h:730
 DC_ADDRESS(0x0429f4, 0x34)
-inline int army::getLuck(unsigned char applyLimits) const
+inline int army::getLuck(unsigned char apply_limits) const
     {
-        return applyLimits ? limit(-3, iLuck, 3) : iLuck;
+        return apply_limits ? limit(-3, iLuck, 3) : iLuck;
     }
 
     // E:\gamedcs\Army.h:736

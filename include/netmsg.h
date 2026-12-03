@@ -360,7 +360,7 @@ public:
     }
 
     DC_ADDRESS(0x0bd184, 0x44)
-    void update(unsigned char* data, unsigned long blockSize)
+    void update(unsigned char* pData, unsigned long blockSize)
     {
         m_blockSize = blockSize;
         // DC netmsg.h:342 exposes this source local and its lifetime. The
@@ -369,7 +369,7 @@ public:
         unsigned char* temp =
             static_cast<unsigned char*>(static_cast<void*>(this))
             + sizeof(CGameTransmitMainMsg);
-        memcpy(temp, data, blockSize);
+        memcpy(temp, pData, blockSize);
         m_size = getSize();
     }
 
@@ -409,14 +409,14 @@ public:
     unsigned long m_diffSize;
 
     DC_ADDRESS(0x0bd20c, 0x4c)
-    CGameTransmitEndMsg(int monthType, int monthTypeExtra,
-                        int weekType, int weekTypeExtra,
+    CGameTransmitEndMsg(int iMonthType, int iMonthTypeExtra,
+                        int iWeekType, int iWeekTypeExtra,
                         unsigned long diffSize)
         : CNetMsg(RS_GAME_TRANSMIT_END, sizeof(CGameTransmitEndMsg)),
-          m_iMonthType(monthType),
-          m_iMonthTypeExtra(monthTypeExtra),
-          m_iWeekType(weekType),
-          m_iWeekTypeExtra(weekTypeExtra),
+          m_iMonthType(iMonthType),
+          m_iMonthTypeExtra(iMonthTypeExtra),
+          m_iWeekType(iWeekType),
+          m_iWeekTypeExtra(iWeekTypeExtra),
           m_diffSize(diffSize)
     {
     }
@@ -429,10 +429,10 @@ public:
     char m_sMsg[128];
 
     DC_ADDRESS(0x11f64c, 0x44)
-    CChatMsg(const char* text)
+    CChatMsg(const char* sMsg)
         : CNetMsg(RS_CHAT_MSG, 0)
     {
-        strncpy(m_sMsg, text, 127);
+        strncpy(m_sMsg, sMsg, 127);
         m_size = getSize();
     }
 
@@ -510,9 +510,9 @@ public:
     // its transmit sites: RS_PLAYER_DEAD, 0x18 bytes, the seat number at
     // +0x14.
     DC_ADDRESS(0x0e6f34, 0x28)
-    CPlayerDeadMsg(int gamePos)
+    CPlayerDeadMsg(int who)
         : CNetMsg(RS_PLAYER_DEAD, sizeof(CPlayerDeadMsg)),
-          m_deadGuy(gamePos) {}
+          m_deadGuy(who) {}
 };
 SIZE(CPlayerDeadMsg, 0x18);
 
@@ -655,11 +655,11 @@ public:
     int m_playerPos;
 
     DC_ADDRESS(0x08f2c8, 0x34)
-    CMCClaimMine(signed char id, int player)
+    CMCClaimMine(signed char mineId, int playerPos)
         : CMapChange(RS_CLAIM_MINE, sizeof(CMCClaimMine))
     {
-        m_mineId = id;
-        m_playerPos = player;
+        m_mineId = mineId;
+        m_playerPos = playerPos;
     }
 };
 SIZE(CMCClaimMine, 0x1c);
@@ -670,11 +670,11 @@ public:
     int m_playerPos;
 
     DC_ADDRESS(0x08f2fc, 0x34)
-    CMCClaimTown(signed char id, int player)
+    CMCClaimTown(signed char townId, int playerPos)
         : CMapChange(RS_CLAIM_TOWN, sizeof(CMCClaimTown))
     {
-        m_townId = id;
-        m_playerPos = player;
+        m_townId = townId;
+        m_playerPos = playerPos;
     }
 };
 SIZE(CMCClaimTown, 0x1c);
@@ -685,9 +685,9 @@ public:
     int m_playerPos;
 
     DC_ADDRESS(0x0bd258, 0x38)
-    CMCClaimGenerator(int id, int player)
+    CMCClaimGenerator(int generatorId, int playerPos)
         : CMapChange(RS_CLAIM_GENERATOR, sizeof(CMCClaimGenerator)),
-          m_generatorId(id), m_playerPos(player) {}
+          m_generatorId(generatorId), m_playerPos(playerPos) {}
 };
 
 class CMCClaimGarrison : public CMapChange {
@@ -699,9 +699,9 @@ public:
     // out-of-line copy is in game.obj.
     VA(0x004c23e0, 0x31)  // retained game.obj copy
     DC_ADDRESS(0x0bd290, 0x38)
-    CMCClaimGarrison(int id, int player)
+    CMCClaimGarrison(int garrisonId, int playerPos)
         : CMapChange(RS_CLAIM_GARRISON, sizeof(CMCClaimGarrison)),
-          m_garrisonId(id), m_playerPos(player)
+          m_garrisonId(garrisonId), m_playerPos(playerPos)
     {
     }
 };
@@ -749,10 +749,10 @@ public:
     // DC 0x9cbe6 calls the empty default point constructor, then copies
     // the location in the body.
     DC_ADDRESS(0x09cbd0, 0x4c)
-    CMCEraseObject(type_point location)
+    CMCEraseObject(type_point point)
         : CMapChange(RS_ERASE_OBJECT, sizeof(CMCEraseObject))
     {
-        m_point = location;
+        m_point = point;
     }
 };
 SIZE(CMCEraseObject, 0x18);
@@ -804,9 +804,9 @@ public:
     int m_playerPos;
 
     DC_ADDRESS(0x0e7024, 0x28)
-    CMCDeadPlayer(int player)
+    CMCDeadPlayer(int playerPos)
         : CMapChange(RS_DEAD_PLAYER, sizeof(CMCDeadPlayer)),
-          m_playerPos(player) {}
+          m_playerPos(playerPos) {}
 };
 SIZE(CMCDeadPlayer, 0x18);
 

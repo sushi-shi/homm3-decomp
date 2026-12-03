@@ -41,7 +41,7 @@ public:
     VA(0x0057C6D0, 0xAC)
     DC_ADDRESS(0x1473f8, 0x24)
     MAC_ADDRESS(0x005bcc, 0x4c)  // textWidget vtable slot 13 + DC header COMDAT
-    virtual void setText(const char* newText) { Text = newText; }
+    virtual void setText(const char* new_text) { Text = new_text; }
 
     // E:\gamedcs\TextWdgt.h:67, class-inline; DC emits this header helper
     // out of line, while Complete inlines the c_str() access into its
@@ -51,7 +51,7 @@ public:
 
     // E:\gamedcs\TextWdgt.h:78
     DC_ADDRESS(0x1652f4, 0x6)
-    void setColor(font::TColor newColor) { Color = newColor; }
+    void setColor(font::TColor new_color) { Color = new_color; }
 };
 
 class CSprite;

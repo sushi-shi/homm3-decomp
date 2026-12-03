@@ -73,21 +73,21 @@ public:
 
     // E:\gamedcs\dxplay.h:57
     DC_ADDRESS(0x08bca0, 0x8c)
-    CDPlaySession(const DPSESSIONDESC2* session)
+    CDPlaySession(const DPSESSIONDESC2* lpSession)
     {
-        if (session) {
-            dwFlags = session->dwFlags;
-            guidInstance = session->guidInstance;
-            guidApp = session->guidApplication;
-            maxPlayers = session->dwMaxPlayers;
-            playerCount = session->dwCurrentPlayers;
-            dwUser1 = session->dwUser1;
-            dwUser2 = session->dwUser2;
-            dwUser3 = session->dwUser3;
-            dwUser4 = session->dwUser4;
-            strcpy(sessionName, session->lpszSessionNameA);
-            if (session->lpszPasswordA)
-                strcpy(password, session->lpszPasswordA);
+        if (lpSession) {
+            dwFlags = lpSession->dwFlags;
+            guidInstance = lpSession->guidInstance;
+            guidApp = lpSession->guidApplication;
+            maxPlayers = lpSession->dwMaxPlayers;
+            playerCount = lpSession->dwCurrentPlayers;
+            dwUser1 = lpSession->dwUser1;
+            dwUser2 = lpSession->dwUser2;
+            dwUser3 = lpSession->dwUser3;
+            dwUser4 = lpSession->dwUser4;
+            strcpy(sessionName, lpSession->lpszSessionNameA);
+            if (lpSession->lpszPasswordA)
+                strcpy(password, lpSession->lpszPasswordA);
             else
                 password[0] = 0;
         }
@@ -128,13 +128,13 @@ public:
     unsigned long size;  // +0x94
 
     DC_ADDRESS(0x08bd2c, 0x64)
-    CDPlayConnection(const GUID* guid, unsigned long connSize, void* conn,
+    CDPlayConnection(const GUID* lpGuid, unsigned long connSize, void* lpConn,
         char* name)
     {
-        guidSP = *guid;
+        guidSP = *lpGuid;
         size = connSize;
         pConnection = new unsigned char[connSize];
-        memcpy(pConnection, conn, size);
+        memcpy(pConnection, lpConn, size);
         strcpy(sName, name);
     }
 
@@ -222,9 +222,9 @@ class CDPlayPlayer {
 public:
 
     DC_ADDRESS(0x08be48, 0x28)
-    CDPlayPlayer(char* name, unsigned long dpid)
+    CDPlayPlayer(char* sName, unsigned long dpid)
     {
-        strcpy(m_sName, name);
+        strcpy(m_sName, sName);
         m_dpid = dpid;
     }
 
@@ -250,8 +250,8 @@ class CDPlayGroup : public CDPlayPlayer {
 public:
 
     DC_ADDRESS(0x08be70, 0x1c)
-    CDPlayGroup(char* name, unsigned long dpid)
-        : CDPlayPlayer(name, dpid)
+    CDPlayGroup(char* sName, unsigned long dpid)
+        : CDPlayPlayer(sName, dpid)
     {
     }
 };
@@ -268,13 +268,13 @@ public:
     char* m_pData;  // +0x10
 
     DC_ADDRESS(0x08be8c, 0x44)
-    CDPlayAddressElement(const GUID* guid, const void* data,
+    CDPlayAddressElement(const GUID* lpGuid, const void* pData,
         unsigned long dataSize)
     {
-        m_guid = *guid;
+        m_guid = *lpGuid;
         m_size = dataSize;
         m_pData = new char[dataSize];
-        memcpy(m_pData, data, m_size);
+        memcpy(m_pData, pData, m_size);
     }
 
     DC_ADDRESS(0x08bed0, 0x18)
@@ -407,7 +407,7 @@ protected:
 
     VA(0x00496cc0, 0x5)
     DC_ADDRESS(0x08bf14, 0x4)
-    virtual bool ReceiveMsg(unsigned long from, unsigned long to, CDPlayMsg* msg)
+    virtual bool ReceiveMsg(unsigned long from, unsigned long to, CDPlayMsg* pMsg)
     {
         return true;
     }
@@ -416,7 +416,7 @@ protected:
 
     VA(0x00496cd0, 0x5)
     DC_ADDRESS(0x08bf18, 0x4)
-    virtual bool SysMsgAddGroupToGroup(DPMSG_ADDGROUPTOGROUP* sysMsg, unsigned long toID)
+    virtual bool SysMsgAddGroupToGroup(DPMSG_ADDGROUPTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -426,7 +426,7 @@ protected:
     // Original: CDPlay::SysMsgAddPlayerToGroup; dxplay.h:441
     DC_ADDRESS(0x08bf1c, 0x4)
     virtual bool SysMsgAddPlayerToGroup(
-        DPMSG_ADDPLAYERTOGROUP* message, unsigned long toId)
+        DPMSG_ADDPLAYERTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -434,7 +434,7 @@ protected:
     // Original: CDPlay::SysMsgChat; dxplay.h:442
     DC_ADDRESS(0x08bf20, 0x4)
     virtual bool SysMsgChat(
-        DPMSG_CHAT* message, unsigned long toId)
+        DPMSG_CHAT* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -442,7 +442,7 @@ protected:
     // Original: CDPlay::SysMsgDeleteGroupFromGroup; dxplay.h:443
     DC_ADDRESS(0x08bf24, 0x4)
     virtual bool SysMsgDeleteGroupFromGroup(
-        DPMSG_ADDGROUPTOGROUP* message, unsigned long toId)
+        DPMSG_ADDGROUPTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -450,7 +450,7 @@ protected:
     // Original: CDPlay::SysMsgDeletePlayerFromGroup; dxplay.h:444
     DC_ADDRESS(0x08bf28, 0x4)
     virtual bool SysMsgDeletePlayerFromGroup(
-        DPMSG_ADDPLAYERTOGROUP* message, unsigned long toId)
+        DPMSG_ADDPLAYERTOGROUP* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -458,7 +458,7 @@ protected:
     // Original: CDPlay::SysMsgSecureMessage; dxplay.h:445
     DC_ADDRESS(0x08bf2c, 0x4)
     virtual bool SysMsgSecureMessage(
-        DPMSG_SECUREMESSAGE* message, unsigned long toId)
+        DPMSG_SECUREMESSAGE* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -466,7 +466,7 @@ protected:
     // Original: CDPlay::SysMsgSessionLost; dxplay.h:446
     DC_ADDRESS(0x08bf30, 0x4)
     virtual bool SysMsgSessionLost(
-        DPMSG_GENERIC* message, unsigned long toId)
+        DPMSG_GENERIC* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -474,7 +474,7 @@ protected:
     // Original: CDPlay::SysMsgSetPlayerOrGroupData; dxplay.h:447
     DC_ADDRESS(0x08bf34, 0x4)
     virtual bool SysMsgSetPlayerOrGroupData(
-        DPMSG_SETPLAYERORGROUPDATA* message, unsigned long toId)
+        DPMSG_SETPLAYERORGROUPDATA* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -482,7 +482,7 @@ protected:
     // Original: CDPlay::SysMsgSetPlayerOrGroupName; dxplay.h:448
     DC_ADDRESS(0x08bf38, 0x4)
     virtual bool SysMsgSetPlayerOrGroupName(
-        DPMSG_SETPLAYERORGROUPNAME* message, unsigned long toId)
+        DPMSG_SETPLAYERORGROUPNAME* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -490,7 +490,7 @@ protected:
     // Original: CDPlay::SysMsgSetSessionDesc; dxplay.h:449
     DC_ADDRESS(0x08bf3c, 0x4)
     virtual bool SysMsgSetSessionDesc(
-        DPMSG_SETSESSIONDESC* message, unsigned long toId)
+        DPMSG_SETSESSIONDESC* pSysMsg, unsigned long toID)
     {
         return true;
     }
@@ -498,7 +498,7 @@ protected:
     // Original: CDPlay::SysMsgStartSession; dxplay.h:450
     DC_ADDRESS(0x08bf40, 0x4)
     virtual bool SysMsgStartSession(
-        DPMSG_STARTSESSION* message, unsigned long toId)
+        DPMSG_STARTSESSION* pSysMsg, unsigned long toID)
     {
         return true;
     }

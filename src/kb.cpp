@@ -957,7 +957,7 @@ const int g_gameResultCampaignMapScored = 2;
 // and ShowCongrats is defined further down this file; both are declared
 // locally for the same reason.
 void waitForReadyToPlayMsg();
-bool saveGame(bool campaignWinMode);
+bool saveGame(bool bCampaignWinMode);
 static void showCongrats(int hsType);
 
 static int doNewGame();

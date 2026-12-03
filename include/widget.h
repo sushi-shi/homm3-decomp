@@ -187,9 +187,9 @@ public:
     // send_message, Complete's is the nest counter below. Header-inline in
     // both builds; inlined in heroWindow's slot-8 body.
     DC_ADDRESS(0x002dec, 0x24)
-    void sleep(unsigned char on)
+    void sleep(unsigned char go_to_sleep)
     {
-        if (on) {
+        if (go_to_sleep) {
             if (m_sleepCount++ == 0)
                 onSleepChange(1);
         } else {

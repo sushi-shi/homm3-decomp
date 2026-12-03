@@ -487,11 +487,11 @@ public:
     // containers, so it is memberwise where DC game.h:312 used memcpy. DC
     // lines 314/315 preserve the two string operator= boundaries.
     DC_ADDRESS(0x14741c, 0x50)
-    void assignData(CMapHeaderData* data, char* name, char* description)
+    void assignData(CMapHeaderData* pData, char* sName, char* sDesc)
     {
-        static_cast<CMapHeaderData&>(*this) = *data;
-        Name = name;
-        Description = description;
+        static_cast<CMapHeaderData&>(*this) = *pData;
+        Name = sName;
+        Description = sDesc;
     }
 };
 SIZE(NewSMapHeader, 0x304);
@@ -1240,7 +1240,7 @@ public:
     // overrides GetStartingHeroId for human players.
     void createTownHeroes(THeroID* startingHeroIds);
     int getAlignment(int creature) const;
-    TTownType getPlayerAlignment(int playerId) const;
+    TTownType getPlayerAlignment(int player_id) const;
     void claimShipyard(type_point location, int newPlayerOwner);  // 0x4c6a30
     // Original ClaimTown public ends in _N0: both latches are bool.
     void claimTown(int townId, int newPlayerOwner,
@@ -1267,7 +1267,7 @@ private:
     int saveSignPool(TAbstractFile* outfile);  // 0x4b9270
 
 public:
-    bool isHumanAlly(int playerNum) const;
+    bool isHumanAlly(int player_number) const;
     // event_record.obj owns 0x49d6c0's body.
     void clearEventRecords(char playerId);
     type_point getUndergroundGateExit(const NewmapCell* cell) const;
@@ -1646,11 +1646,11 @@ public:
 
     VA(0x0042ba30, 0x24)  // hd-crossbuild + exact body/callers x5
     DC_ADDRESS(0x002f24, 0x28)
-    town* getTown(int townId)
+    town* getTown(int which)
     {
-        if (townId == -1)
+        if (which == -1)
             return NULL;
-        return &townPool[townId];
+        return &townPool[which];
     }
 
     // Original: game::GetTown; Game.h:1022
@@ -1670,15 +1670,15 @@ public:
     // Original: game::GetCurrTownId; game.h:1024
     DC_ADDRESS(0x01ff98, 0x14)
     int getCurrTownId() { return g_currentPlayer->currTown; }
-    bool townAlreadyBuiltOn(int townId) const;
+    bool townAlreadyBuiltOn(int id) const;
 
     // DC `game::GetTownName` (?GetTownName@game@@QBAPBDH@Z), inline-only. DC
     // retains the const GetTown overload, which indexes without the
     // non-const overload's -1 sentinel check.
     DC_ADDRESS(0x169c7c, 0x1c)
-    const char* getTownName(int townId) const
+    const char* getTownName(int iTownId) const
     {
-        return getTown(townId)->m_name.c_str();
+        return getTown(iTownId)->m_name.c_str();
     }
 
     // Original: game::GetMine; Game.h:1036
@@ -1941,9 +1941,9 @@ inline int SavedGameHeader::load(TAbstractFile* infile)
 // calls are GetTeam followed by IsHumanTeam; this wrapper takes a player,
 // not a team. No standalone Windows VA is claimed for the wrapper.
 DC_ADDRESS(0x037fd8, 0x28)
-inline bool game::isHumanAlly(int playerNum) const
+inline bool game::isHumanAlly(int player_number) const
 {
-    return isHumanTeam(getTeam(playerNum));
+    return isHumanTeam(getTeam(player_number));
 }
 
 // Complete's retained body and ClaimTown expansion prove the creature-domain
@@ -1963,10 +1963,10 @@ inline int game::getAlignment(int creature) const
 // ?get_alignment@game@@QBA?AW4TTownType@@H@Z proves the const member,
 // player-id parameter and town-type result.
 DC_ADDRESS(0x02000c, 0x58)
-inline TTownType game::getPlayerAlignment(int playerId) const
+inline TTownType game::getPlayerAlignment(int player_id) const
 {
-    return playerId >= 0
-        ? sSetup.alignment[playerId] : eTownNeutral;
+    return player_id >= 0
+        ? sSetup.alignment[player_id] : eTownNeutral;
 }
 
 // Game.h:1380; the out-of-line copy is ai_player.obj's, and DispatchEvent
@@ -2011,9 +2011,9 @@ inline const std::vector<type_point>& game::getWhirlpools() const
 // Dreamcast Game.h:1410 names this ordinary inline query; ai_player.obj
 // retains a copy and THallWindow inlines it.
 DC_ADDRESS(0x03803c, 0x28)
-inline bool game::townAlreadyBuiltOn(int townId) const
+inline bool game::townAlreadyBuiltOn(int id) const
 {
-    return townPool[townId].builtThisTurn != 0;
+    return townPool[id].builtThisTurn != 0;
 }
 
 // Mac expands this complete global operation in checkAdvCheatCode
@@ -2043,17 +2043,17 @@ public:
     TCheatCode();
 
     DC_ADDRESS(0x002f68, 0x1c)
-    TCheatCode(const char* value) { encode(value); }
+    TCheatCode(const char* _code) { encode(_code); }
 
     DC_ADDRESS(0x002f84, 0x1c)
-    bool compare(const char* value) const
+    bool compare(const char* arg) const
     {
-        return strcmpi(code, value) == 0;
+        return strcmpi(code, arg) == 0;
     }
     const char* getCode() const;
 
 private:
-    void encode(const char* value);
+    void encode(const char* _code);
     static const char* s_a;
     static const char* s_b;
     char code[200];
@@ -2064,15 +2064,15 @@ SIZE(TCheatCode, 200);
 VA(0x00402a30, 0xA1)
 DC_ADDRESS(0x002fa0, 0x88)
 MAC_ADDRESS(0x000958, 0xdc)
-inline void TCheatCode::encode(const char* value)
+inline void TCheatCode::encode(const char* _code)
 {
     int i;
-    for (i = 0; i < cppMin<int>(static_cast<int>(strlen(value)),
+    for (i = 0; i < cppMin<int>(static_cast<int>(strlen(_code)),
                                static_cast<int>(sizeof code) - 1); i++) {
-        if (isalpha(value[i]))
-            code[i] = s_b[tolower(value[i]) - 'a'];
+        if (isalpha(_code[i]))
+            code[i] = s_b[tolower(_code[i]) - 'a'];
         else
-            code[i] = value[i];
+            code[i] = _code[i];
     }
     code[i] = 0;
 }

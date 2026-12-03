@@ -585,16 +585,16 @@ VA(0x0041d930, 0x464)
 DC_ADDRESS(0x022b88, 0x45c)
 MAC_ADDRESS(0x01ec20, 0x4d4)
 void advManager::teleportTo(hero* who, type_point destination,
-                            const char* sampleName,
-                            bool isRemoteMove,
-                            bool drawChanges,
-                            bool isReplay)
+                            const char* sample_name,
+                            bool bIsRemoteMove,
+                            bool draw_changes,
+                            bool is_replay)
 {
     int oldShowIt = bShowIt;
-    if (!drawChanges)
+    if (!draw_changes)
         bShowIt = 0;
 
-    if (!isRemoteMove && !isReplay) {
+    if (!bIsRemoteMove && !is_replay) {
         CMCTeleportHero mapChange(who->id, destination);
         sendMapChange(&mapChange);
         gpGame->recordTeleport(who, destination);
@@ -604,14 +604,14 @@ void advManager::teleportTo(hero* who, type_point destination,
     getCell(who->getLocation());
 
     unsigned char wasMobilized = bCurHeroMobile;
-    setHeroContext(who->id, 0, false, drawChanges);
+    setHeroContext(who->id, 0, false, draw_changes);
 
     SAMPLE2 teleportSample;
     teleportSample.playSample = NULL;
-    if (drawChanges || g_currentPlayer->isLocalHuman()) {
-        teleportSample = loadPlaySample(sampleName);
+    if (draw_changes || g_currentPlayer->isLocalHuman()) {
+        teleportSample = loadPlaySample(sample_name);
         completeDraw(false);
-        if (drawChanges && !g_currentPlayer->isLocalHuman()) {
+        if (draw_changes && !g_currentPlayer->isLocalHuman()) {
             if ((gConfig.BlackoutComputer == 0
                  && mapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                                g_mapVisibilityBit))
@@ -627,7 +627,7 @@ void advManager::teleportTo(hero* who, type_point destination,
     if (bShowIt)
         hideRoute(1, 1, 1);
 
-    if (!isRemoteMove) {
+    if (!bIsRemoteMove) {
         if (bShowIt || g_currentPlayer->isLocalHuman()) {
             // The map view is 19x17 cells, so the origin lands nine left
             // and eight up from the arrival square.
@@ -645,10 +645,10 @@ void advManager::teleportTo(hero* who, type_point destination,
     who->mapZ = destination.z;
     gpGame->setVisibility(destination.x, destination.y, destination.z,
                           g_netLocalGamePos, who->getVisibility(),
-                          isRemoteMove);
+                          bIsRemoteMove);
 
     if ((bShowIt || g_currentPlayer->isLocalHuman())
-        && !isRemoteMove) {
+        && !bIsRemoteMove) {
         if (bShowIt) {
             gpWindowManager->saveFizzleSourceX(8, 8, 0x250, 0x220);
             gpAdvManager->redrawAdvScreen(0, 0);
@@ -658,12 +658,12 @@ void advManager::teleportTo(hero* who, type_point destination,
         }
     } else {
         cursorVisible = 0;
-        if (isRemoteMove)
+        if (bIsRemoteMove)
             who->obscureCell();
     }
 
     if (!wasMobilized)
-        demobilizeCurrHero(false, drawChanges);
+        demobilizeCurrHero(false, draw_changes);
 
     if (bShowIt) {
         setEnvironmentOrigin(getMapCenter(), 1);

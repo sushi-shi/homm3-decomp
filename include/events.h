@@ -58,8 +58,8 @@ public:
     ~CTurnDurationPause();
 };
 
-bool aiQuickCombat(hero* attackingHero, hero* defendingHero,
-                              armyGroup& defendingArmy, town* defendingTown,
+bool aiQuickCombat(hero* attacking_hero, hero* defending_hero,
+                              armyGroup& defending_army, town* defending_town,
                               NewmapCell* cell);
 // Original: AI_arrange_army_for_combat; ai_player.cpp:2952, dc 0x3285c.
 // The public wrapper consolidates, splits and arranges before DoCombat.

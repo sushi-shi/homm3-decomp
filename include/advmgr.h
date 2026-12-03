@@ -651,7 +651,7 @@ public:
     void updateHeroLocator(int which, bool drawWinSect, bool update);
     void updateTownLocator(int which, bool drawWinSect, bool update);
     void highlightLocators(bool update);
-    void updateSpellButton(const class hero* thisHero);
+    void updateSpellButton(const class hero* this_hero);
     void updateSleepButton(const class hero* thisHero);
     void updateQuestLogButton(bool update);
     bool setElevationToggleImage(int level);
@@ -666,7 +666,7 @@ public:
     void clearBottomView();
     void drawBottomView(unsigned char update);
     inline void setBackgroundAnimation(unsigned char enable);
-    void setBottomView(class type_bottom_view_window* newView);
+    void setBottomView(class type_bottom_view_window* new_view);
     void updateResourceDisplay(bool draw, bool update);
     static void setAdvWinButtonPalette(int id, int player);
     void drawChatText(bool update);
@@ -954,18 +954,18 @@ public:
     virtual int open(int newPriority);
     virtual void close();
     virtual int main(message& msg);
-    void updateScreen(int allowIntermediateMouse, int forceDraw);
+    void updateScreen(int bAllowIntermediateMouse, int bForceDraw);
     BlackBoxData* getBlackBox(const ExtraInfoUnion* cell) const;
     TreasureData* getTreasureData(NewmapCell* cell) const;
-    void redrawAdvScreen(unsigned char update, unsigned char forceSaveBorder);
-    NewmapCell* doAdvCommand(type_point& triggerPoint);
+    void redrawAdvScreen(unsigned char bUpdate, unsigned char bForceSaveBorder);
+    NewmapCell* doAdvCommand(type_point& trigger_point);
     // DoAdvCommand's route walker hands the trigger cell straight to this
     // dispatcher.
     void doEvent(NewmapCell* eventCell, type_point point);
     void doAIEvent(NewmapCell* cell, class hero* currentHero,
                    type_point point);
     void deactivateCurrTown(bool waitingPlayer);
-    void demobilizeCurrHero(bool waitingPlayer, bool drawChanges);
+    void demobilizeCurrHero(bool waitingPlayer, bool draw_changes);
     void deactivateCurrHero(bool waitingPlayer);
     void heroSwap(class hero* leftHero, class hero* rightHero);
     void generatorEvent(class hero* who, NewmapCell* eventCell,
@@ -987,20 +987,20 @@ public:
     void insertSound(int x, int y, int z, int soundPriority, int soundsType);
     void eraseAndFizzle(NewmapCell* eventCell, type_point point,
                         int fizzleSound);
-    int processSelect(const message& msg, type_point& triggerPoint,
+    int processSelect(const message& msg, type_point& trigger_point,
                       NewmapCell*& peventCell);
     int processDeSelect(const message& msg, bool& exitFlag,
-                        type_point& triggerPoint, NewmapCell*& peventCell);
+                        type_point& trigger_point, NewmapCell*& peventCell);
     int processKeyPress(const message& msg, bool& exitFlag,
-                        type_point& triggerPoint, NewmapCell*& peventCell);
+                        type_point& trigger_point, NewmapCell*& peventCell);
     void processRadarSelect(const message* msg);
-    void processMapSelect(const message& msg, type_point& triggerPoint,
+    void processMapSelect(const message& msg, type_point& trigger_point,
                           NewmapCell*& peventCell);
     // Original EraseObj public ends in _N: the recording latch is bool.
     void eraseObj(NewmapCell* thisCell, type_point point,
                   bool record);
     void overrideBottomView(EBottomViewType view, int time);
-    void hideRoute(int updateScreen, int removeTarget, int changeButton);
+    void hideRoute(int bUpdateScreen, int bRemoveTarget, int bChangeButton);
     void reseed(int targetX, int targetY);
     void checkDimNextHeroBut();
     // cursor.obj's adjacent-monster sweep (0x481900), an advManager member
@@ -1028,17 +1028,17 @@ public:
                           int toWhoNetPos, int iWinner,
                           unsigned char bRetreatWin,
                           unsigned char bCombatSurrender);
-    void bvResMsg(const char* msg, int resType, int resQty);
-    void bvMessage(const char* msg);
+    void bvResMsg(const char* cMsg, int iResType, int iResQty);
+    void bvMessage(const char* cMsg);
 
 private:
-    bool updBottomViewHero(bool forceUpdate);
-    bool updBottomViewTown(bool forceUpdate);
-    bool updBottomViewKingdom(bool forceUpdate);
-    bool updBottomViewEnemyTurn(bool forceUpdate);
-    bool updBottomViewNewTurn(bool forceUpdate);
-    bool updBottomViewResMsg(bool forceUpdate);
-    bool updBottomViewMessage(bool forceUpdate);
+    bool updBottomViewHero(bool force_update);
+    bool updBottomViewTown(bool force_update);
+    bool updBottomViewKingdom(bool force_update);
+    bool updBottomViewEnemyTurn(bool force_update);
+    bool updBottomViewNewTurn(bool force_update);
+    bool updBottomViewResMsg(bool force_update);
+    bool updBottomViewMessage(bool force_update);
     void doEventAnchor(class hero* currentHero, bool humanPlayer);
     void doEventArena(class hero* currentHero, NewmapCell* cell,
                       bool humanPlayer);
@@ -1279,10 +1279,10 @@ public:
     bool scanForHeroOrBoat(int srcX, int srcY, int z, unsigned short type,
                            TDrawParts (&parts)[6]);
     // Original CompleteDraw publics encode _N for these draw latches.
-    void completeDraw(int startX, int startY, int z,
-                      bool forceDraw,
-                      bool updateBottomView);
-    void completeDraw(bool forceDraw);
+    void completeDraw(int start_x, int start_y, int z,
+                      bool bForceDraw,
+                      bool bUpdateBottomView);
+    void completeDraw(bool bForceDraw);
     void eventSound(NewmapCell* cell);
     void eventSound(int eventID, int extraInfo);
     short recruitEvent(hero* who, TCreatureType creature, short available);
@@ -1355,28 +1355,28 @@ public:
     void updateRadar(type_point origin, bool updateFlag,
                      bool bPartialUpdate, bool view_mines,
                      bool view_heros, bool view_towns);
-    void updateRadar(bool updateFlag, bool partialUpdate, bool viewMines,
-                     bool viewHeroes, bool viewTowns);
+    void updateRadar(bool updateFlag, bool bPartialUpdate, bool view_mines,
+                     bool view_heroes, bool view_towns);
     void quickInfo(int cellX, int cellY, int z);
     void heroQuickView(int heroId, int x, int y,
-                       bool displayDropShadow);
+                       bool display_drop_shadow);
     void townQuickView(int townId, int x, int y,
-                       bool displayDropShadow);
+                       bool display_drop_shadow);
     void monsterQuickView(const NewmapCell* cell, int cellx, int celly);
     void setTownContext(int townId, bool waitingPlayer,
                         bool update);
-    void mobilizeCurrHero(int inMove, bool waitingPlayer,
-                          bool drawChanges);
-    void setHeroContext(int heroId, int inMove,
+    void mobilizeCurrHero(int bInMove, bool waitingPlayer,
+                          bool draw_changes);
+    void setHeroContext(int heroId, int bInMove,
                         bool waitingPlayer,
-                        bool drawChanges);
+                        bool draw_changes);
     void drawRolloverText(char* text);
     void setRolloverText(NewmapCell* testCell, int rx, int ry);
     void clearBottomView();
     void getCursorSampleSet(int walkSpeed);
-    void processMapSelect2(const message& msg, type_point& triggerPoint, NewmapCell*& eventCell);
+    void processMapSelect2(const message& msg, type_point& trigger_point, NewmapCell*& peventCell);
     NewmapCell* getCell(int x, int y, int z);
-    void checkLoadSample(e_looping_sound_id idNum);
+    void checkLoadSample(e_looping_sound_id id_num);
     void checkDimHero();
     void puzzleDraw(int startX, int startY, int z, int ultX, int ultY);
     unsigned short getRouteArray(int x, int y, int z);
@@ -1396,19 +1396,19 @@ public:
     void waterWalk(TSkillMastery level);
     void townGate(TSkillMastery level);
     // Original TeleportTo public ends in _N33: three bool latches.
-    void teleportTo(hero* who, type_point destination, const char* sampleName,
-                    bool isRemoteMove, bool drawChanges,
-                    bool isReplay);
+    void teleportTo(hero* who, type_point destination, const char* sample_name,
+                    bool bIsRemoteMove, bool draw_changes,
+                    bool is_replay);
     void doAdventureOptions();
     int processWaitingHover(int mouseX, int mouseY);
     int processHover(int mouseX, int mouseY);
     int processSearch(int x, int y, int z);
-    void updBottomView(bool forceUpdate, bool drawWindow,
-                       unsigned char update);
-    void showRoute(int updateScreen, int reseed, int changeButton);
+    void updBottomView(bool force_update, bool bDrawWindow,
+                       unsigned char bUpdate);
+    void showRoute(int bUpdateScreen, int bReseed, int bChangeButton);
     void seedTo(type_point target);
     void forceNewHover();
-    void screenScroll(int dir, int changeMouse);
+    void screenScroll(int iDir, int bChangeMouse);
     void checkScreenScroll();
     bool findAdjacentMonster(type_point point, type_point& result,
                              type_point excluded);
@@ -1416,7 +1416,7 @@ public:
     void startLocalPlayerTurn();
     int getCloudLookup(int srcX, int srcY, int z);
     void checkCastSpell();
-    void trimLoopingSounds(int maxSoundsAllowed);
+    void trimLoopingSounds(int iMaxSoundsAllowed);
     e_looping_sound_id getSoundId(int x, int y, int z);
     void disableButtons();
     void enableButtons();

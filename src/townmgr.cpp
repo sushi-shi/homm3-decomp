@@ -758,9 +758,9 @@ void startMouseThread();
 void stopMouseThread();
 // ai_combat.h owns this pair; this compiland needs nothing else out of it.
 // SetupThievesGuild and GetCategoryStats rank heroes with it.
-long aiApproximateStrength(const hero* currentHero);
-long aiApproximateStrength(const hero* currentHero,
-                             const armyGroup& currentArmy);
+long aiApproximateStrength(const hero* current_hero);
+long aiApproximateStrength(const hero* current_hero,
+                             const armyGroup& current_army);
 // The scoreboard's statistics pair, defined (with their claims) after
 // SetupThievesGuild in link order; declared here so the builder above
 // them can call both.

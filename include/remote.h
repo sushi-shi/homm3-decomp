@@ -35,10 +35,10 @@ public:
     void clear() { playerCount = 0; }
 
     DC_ADDRESS(0x101dcc, 0x34)
-    void addPlayer(const char* name)
+    void addPlayer(const char* sName)
     {
         if (playerCount < MAX_PLAYERS) {
-            strcpy(names[playerCount], name);
+            strcpy(names[playerCount], sName);
             ++playerCount;
         }
     }
@@ -65,9 +65,9 @@ public:
 
     // E:\gamedcs\remote.h:224
     DC_ADDRESS(0x11f7b4, 0x1c)
-    CLogFile(char* logFileName)
+    CLogFile(char* sLogFileName)
     {
-        strcpy(m_logFileName, logFileName);
+        strcpy(m_logFileName, sLogFileName);
     }
 
     // Original: CLogFile::InitLogFile; remote.h:235
@@ -307,11 +307,11 @@ public:
 // CChatEdit call followed by the +0x70 clear.
 class CGameChatEdit : public CChatEdit {
 public:
-    CGameChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-                  char* fontName, int colorIndex,
-                  font::EJustify justification, char* backgroundIcon,
-                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType,
-                  int insetX, int insetY);
+    CGameChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
+                  char* textFontName, int colorIndex,
+                  font::EJustify justification, char* backgroundIconName,
+                  int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType,
+                  int textInsetX, int textInsetY);
     virtual int onKeyPress(message* msg);
     virtual int onEscape(message msg);
     virtual void sendChatCleanup();
@@ -323,13 +323,13 @@ public:
 // E:\gamedcs\remote.h:441
 DC_ADDRESS(0x003028, 0xa0)
 inline CGameChatEdit::CGameChatEdit(
-    int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text, char* fontName,
-    int colorIndex, font::EJustify justification, char* backgroundIcon,
-    int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX,
-    int insetY)
-    : CChatEdit(textWidgetX, textWidgetY, w, h, textSize, text, fontName, colorIndex, justification,
-                backgroundIcon, backgroundFrame, textWidgetId, textWidgetStyle, readType,
-                insetX, insetY)
+    int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString, char* textFontName,
+    int colorIndex, font::EJustify justification, char* backgroundIconName,
+    int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX,
+    int textInsetY)
+    : CChatEdit(textWidgetX, textWidgetY, textWidgetWidth, textWidgetHeight, textStringSize, textString, textFontName, colorIndex, justification,
+                backgroundIconName, backgroundFrame, textWidgetId, textWidgetStyle, iReadType,
+                textInsetX, textInsetY)
 {
     activated = 0;
 }
@@ -447,7 +447,7 @@ class CMessageKill {
 public:
 
     DC_ADDRESS(0x070ac8, 0x6)
-    CMessageKill(CNetMsg* netMsg) : m_pNetMsg(netMsg) {}
+    CMessageKill(CNetMsg* pNetMsg) : m_pNetMsg(pNetMsg) {}
 
     VA(0x00474680, 0xC)
     DC_ADDRESS(0x070ad0, 0x1c)
@@ -459,7 +459,7 @@ public:
     }
 
     DC_ADDRESS(0x070aec, 0x4)
-    void setMessage(CNetMsg* netMsg) { m_pNetMsg = netMsg; }
+    void setMessage(CNetMsg* pNetMsg) { m_pNetMsg = pNetMsg; }
 
 protected:
     CNetMsg* m_pNetMsg;
@@ -493,10 +493,10 @@ public:
 
     VA(0x00555150, 0x1C)  // anchor-vtable (slot 2 call of 0x640f14)
     DC_ADDRESS(0x11f7e0, 0x2c)
-    void copy(CNetMsgHandler* other)
+    void copy(CNetMsgHandler* pOtherNetMsgHandler)
     {
-        m_inPopup = other->isInPopup();
-        m_pAbortPopupMsg = other->getAbortPopupMsg();
+        m_inPopup = pOtherNetMsgHandler->isInPopup();
+        m_pAbortPopupMsg = pOtherNetMsgHandler->getAbortPopupMsg();
     }
     void setAbortPopupMsg(CNetMsg* netMsg);
 
@@ -549,7 +549,7 @@ public:
     VA(0x00555180, 0x5)
     DC_ADDRESS(0x11f810, 0x4)
     MAC_ADDRESS(0x215e24, 0x8)
-    virtual CNetMsg* handleNetMsg(CNetMsg* netMsg)
+    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg)
     {
         return NULL;
     }
@@ -561,10 +561,10 @@ SIZE(CNetMsgHandlerPause, 0x10);
 // method names but no additional data members.
 class CAdvMgrNetMsgHandler : public CNetMsgHandler {
 protected:
-    virtual CNetMsg* handleNetMsg(CNetMsg* netMsg);
-    void handleGiftRequestMsg(CNetMsg* netMsg);
-    virtual void handleGiftMsg(CNetMsg* netMsg);
-    void handleTradeRequestMsg(CNetMsg* netMsg);
+    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg);
+    void handleGiftRequestMsg(CNetMsg* pNetMsg);
+    virtual void handleGiftMsg(CNetMsg* pNetMsg);
+    void handleTradeRequestMsg(CNetMsg* pNetMsg);
 };
 SIZE(CAdvMgrNetMsgHandler, 0x0c);
 

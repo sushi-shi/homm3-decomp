@@ -37,7 +37,7 @@ float valueOfExperience(const hero* currentHero, const armyGroup& currentArmy);
 VA(0x00423c80, 0x79)
 DC_ADDRESS(0x029978, 0xb8)
 MAC_ADDRESS(0x025ea0, 0xcc)
-long type_monster_data::getEnchantmentValue(type_spell_choice& choice, const hero* castingHero, const hero* targetHero) const
+long type_monster_data::getEnchantmentValue(type_spell_choice& choice, const hero* casting_hero, const hero* target_hero) const
 {
     if (total_value == 0)
         return 0;
@@ -45,7 +45,7 @@ long type_monster_data::getEnchantmentValue(type_spell_choice& choice, const her
     if (turns > 5)
         turns = 5;
     long spellValue = akSpellTraits[choice.spell].m_AI_value[choice.mastery];
-    float chance = getSpellWorkChance(choice.spell, type, castingHero, targetHero);
+    float chance = getSpellWorkChance(choice.spell, type, casting_hero, target_hero);
     return static_cast<long>(spellValue * turns * total_value * chance / 500.0);
 }
 
@@ -56,19 +56,19 @@ long type_monster_data::getEnchantmentValue(type_spell_choice& choice, const her
 // rewritten as the new total over that pre-image.
 DC_ADDRESS(0x029a30, 0x162)
 MAC_ADDRESS(0x025f6c, 0x10c)
-void type_monster_data::castEnchantment(long spellValue, unsigned char increase)
+void type_monster_data::castEnchantment(long spell_value, unsigned char increase)
 {
     double previous = total_value * combat_value_per_hit;
     // 64-bit local, not a long: retail spills the __alldiv result's
     // HIGH dword to a slot nothing ever reads (0x4258fa / 0x425a2c)
     // while consuming the low half straight out of eax.
     __int64 perCreature =
-        static_cast<__int64>(value) * spellValue / total_value;
+        static_cast<__int64>(value) * spell_value / total_value;
     if (increase) {
-        total_value += spellValue;
+        total_value += spell_value;
         value += static_cast<long>(perCreature);
     } else {
-        total_value -= spellValue;
+        total_value -= spell_value;
         value -= static_cast<long>(perCreature);
     }
     combat_value_per_hit = total_value / previous;
@@ -77,16 +77,16 @@ void type_monster_data::castEnchantment(long spellValue, unsigned char increase)
 VA(0x00423d00, 0xDA)
 DC_ADDRESS(0x029b94, 0x116)
 MAC_ADDRESS(0x026078, 0x15c)
-long type_monster_data::getResurrectionValue(type_spell_choice& choice, const hero* castingHero) const
+long type_monster_data::getResurrectionValue(type_spell_choice& choice, const hero* casting_hero) const
 {
     if (original_number <= number)
         return 0;
-    if (getSpellWorkChance(choice.spell, type, castingHero, castingHero) == 0.0)
+    if (getSpellWorkChance(choice.spell, type, casting_hero, casting_hero) == 0.0)
         return 0;
     long hitPoints = choice.getMasteryValue()
                  + akSpellTraits[choice.spell].m_power_factor * choice.power;
-    if (castingHero)
-        hitPoints += const_cast<hero*>(castingHero)->getHeroSpellBonus(
+    if (casting_hero)
+        hitPoints += const_cast<hero*>(casting_hero)->getHeroSpellBonus(
             choice.spell, akCreatureTypeTraits[type].level, hitPoints);
     long resurrected = min(static_cast<long>(hitPoints * combat_value_per_hit) / value,
                            original_number - number);
@@ -100,9 +100,9 @@ DC_ADDRESS(0x029cac, 0x32)
 MAC_ADDRESS(0x0261d4, 0x54)
 void type_monster_data::castResurrection(
     type_spell_choice& choice,
-    const hero* castingHero)
+    const hero* casting_hero)
 {
-    long resurrected = getResurrectionValue(choice, castingHero)
+    long resurrected = getResurrectionValue(choice, casting_hero)
                        / value;
     number += resurrected;
     total_value += resurrected * value;
@@ -111,17 +111,17 @@ void type_monster_data::castResurrection(
 VA(0x00423de0, 0xB1)
 DC_ADDRESS(0x029ce0, 0x10a)
 MAC_ADDRESS(0x026228, 0x140)
-long type_monster_data::getSpellDamage(SpellID spell, const hero* castingHero, const hero* targetHero, long damage) const
+long type_monster_data::getSpellDamage(SpellID spell, const hero* casting_hero, const hero* target_hero, long damage) const
 {
     if (total_value == 0)
         return 0;
-    damage = static_cast<long>(getSpellWorkChance(spell, type, castingHero, targetHero) * damage);
+    damage = static_cast<long>(getSpellWorkChance(spell, type, casting_hero, target_hero) * damage);
     if (damage == 0)
         return 0;
     damage = modifySpellDamage(damage, spell, type);
     if (damage == 0)
         return 0;
-    damage = const_cast<hero*>(castingHero)->modifySpellDamage(spell, damage, NULL);
+    damage = const_cast<hero*>(casting_hero)->modifySpellDamage(spell, damage, NULL);
     if (damage == 0)
         return 0;
     damage *= combat_value_per_hit;
@@ -147,14 +147,14 @@ long type_monster_data::takeDamage(long damage)
 VA(0x00423ee0, 0x233)
 DC_ADDRESS(0x029e2c, 0x12c)
 MAC_ADDRESS(0x0263b0, 0x218)
-type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* newArmy, double baseModifier, const hero* enemyHero, const town* enemyTown, NewmapCell* mapCell)
+type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* new_army, double base_modifier, const hero* _enemy_hero, const town* enemy_town, NewmapCell* map_cell)
 {
-    current_hero = const_cast<hero*>(newHero);
-    current_army = const_cast<armyGroup*>(newArmy);
-    checkWallArcheryPenalty(enemyTown);
-    enemy_hero = enemyHero;
+    current_hero = const_cast<hero*>(new_hero);
+    current_army = const_cast<armyGroup*>(new_army);
+    checkWallArcheryPenalty(enemy_town);
+    enemy_hero = _enemy_hero;
 
-    if (newHero == NULL)
+    if (new_hero == NULL)
         mana = 0;
     else
         mana = current_hero->mana;
@@ -168,8 +168,8 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
         can_cast_spells = 0;
 
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
-    if (mapCell != NULL) {
-        switch (mapCell->getSpecialTerrain()) {
+    if (map_cell != NULL) {
+        switch (map_cell->getSpecialTerrain()) {
         case MAGIC_PLAINS:
             m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
             break;
@@ -199,7 +199,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
     if (enemy_hero != NULL
         && enemy_hero->isWieldingArtifact(eArtifactOrbOfInhibition))
         can_cast_spells = 0;
-    initializeCreatures(baseModifier, enemy_hero);
+    initializeCreatures(base_modifier, enemy_hero);
 }
 
 // E:\gamedcs\ai_combat.cpp:221
@@ -209,20 +209,20 @@ type_AI_combat_data::type_AI_combat_data(const hero* newHero, const armyGroup* n
 VA(0x00424120, 0x66E)
 DC_ADDRESS(0x029f58, 0x518)
 MAC_ADDRESS(0x02662c, 0x48c)  // dc-callgraph unique
-void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* enemyHero)
+void type_AI_combat_data::initializeCreatures(double base_modifier, const hero* enemy_hero)
 {
     type_monster_data unit;
     long speedBonus;
     double hitPoints;
-    double forceModifier = baseModifier;
+    double forceModifier = base_modifier;
     double archeryModifier;
     long hitBonus;
 
     tactics_advantage = 0;
     if (current_hero)
         tactics_advantage = current_hero->getSecondarySkill(eSecSkillBattleTactics);
-    if (enemyHero) {
-        tactics_advantage -= enemyHero->getSecondarySkill(eSecSkillBattleTactics);
+    if (enemy_hero) {
+        tactics_advantage -= enemy_hero->getSecondarySkill(eSecSkillBattleTactics);
         if (tactics_advantage < 0)
             tactics_advantage = 0;
     }
@@ -230,15 +230,15 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
     if (current_hero) {
         long attack = current_hero->getPrimarySkill(ePriSkillAttack);
         long defense = current_hero->getPrimarySkill(ePriSkillDefense);
-        if (enemyHero) {
-            long enemyDefense = enemyHero->getPrimarySkill(ePriSkillDefense);
+        if (enemy_hero) {
+            long enemyDefense = enemy_hero->getPrimarySkill(ePriSkillDefense);
             attack -= min(attack, enemyDefense);
-            long enemyAttack = enemyHero->getPrimarySkill(ePriSkillAttack);
+            long enemyAttack = enemy_hero->getPrimarySkill(ePriSkillAttack);
             defense -= min(defense, enemyAttack);
         }
         forceModifier = sqrt(attack * 0.05 + 1.0)
                          * sqrt(defense * 0.05 + 1.0)
-                         * baseModifier;
+                         * base_modifier;
     }
 
     if (current_hero)
@@ -308,21 +308,21 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
 VA(0x00424790, 0xE5)
 DC_ADDRESS(0x02a470, 0xba)
 MAC_ADDRESS(0x026ab8, 0x138)
-void type_AI_combat_data::checkWallArcheryPenalty(const town* enemyTown)
+void type_AI_combat_data::checkWallArcheryPenalty(const town* enemy_town)
 {
     wall_archery_penalty = 0;
     wall_speed_limit = 0;
-    if (enemyTown == NULL)
+    if (enemy_town == NULL)
         return;
-    if (enemyTown->hasBuilding(CASTLE_FORT_ID, false)) {
+    if (enemy_town->hasBuilding(CASTLE_FORT_ID, false)) {
         wall_archery_penalty = 1;
         wall_speed_limit = 4;
     }
-    if (enemyTown->hasBuilding(CASTLE_CITADEL_ID, false)) {
+    if (enemy_town->hasBuilding(CASTLE_CITADEL_ID, false)) {
         wall_archery_penalty = 1;
         wall_speed_limit = 5;
     }
-    if (enemyTown->hasBuilding(CASTLE_CASTLE_ID, false)) {
+    if (enemy_town->hasBuilding(CASTLE_CASTLE_ID, false)) {
         wall_archery_penalty = 1;
         wall_speed_limit = 6;
     }
@@ -367,12 +367,12 @@ type_speed_catagory type_AI_combat_data::getCatagory(
 VA(0x00424880, 0xDB)
 DC_ADDRESS(0x02a588, 0xba)
 MAC_ADDRESS(0x026c54, 0x130)
-void type_AI_combat_data::adjustArmy(unsigned char dismissHero)
+void type_AI_combat_data::adjustArmy(unsigned char dismiss_hero)
 {
     if (total_combat_value == 0) {
         for (short i = 0; i != armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             current_army->dismiss(i);
-        if (current_hero && dismissHero)
+        if (current_hero && dismiss_hero)
             gpAdvManager->heroLoses(current_hero, 0);
         return;
     }
@@ -452,7 +452,7 @@ void type_AI_combat_data::getChainLightningValue(type_spell_choice& choice, cons
 VA(0x00424bf0, 0x123)
 DC_ADDRESS(0x02a7e4, 0x82)
 MAC_ADDRESS(0x026fac, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:71f41d05fd02,38.8298): DC 0x2a83c/0x2a83e reads both heroes directly; the getHero facade was inferred from an indistinguishable Mac load.
-void type_AI_combat_data::getAreaValue(type_spell_choice& choice, const type_AI_combat_data& defender, long damage, long extraTargets) const
+void type_AI_combat_data::getAreaValue(type_spell_choice& choice, const type_AI_combat_data& defender, long damage, long extra_targets) const
 {
     long targetIndex = defender.creatures[choice.target_hex].index;
     for (unsigned i = 0; i < defender.creatures.size(); i++) {
@@ -463,7 +463,7 @@ void type_AI_combat_data::getAreaValue(type_spell_choice& choice, const type_AI_
         if (value <= 0)
             continue;
         choice.value += value;
-        if (--extraTargets == 0)
+        if (--extra_targets == 0)
             break;
     }
 }
@@ -529,7 +529,7 @@ void type_AI_combat_data::castChainLightning(type_spell_choice& choice, type_AI_
 VA(0x00425100, 0x15A)
 DC_ADDRESS(0x02a9e8, 0x94)
 MAC_ADDRESS(0x027254, 0xc8)
-void type_AI_combat_data::castAreaEffect(type_spell_choice& choice, type_AI_combat_data& defender, long damage, long extraTargets) const
+void type_AI_combat_data::castAreaEffect(type_spell_choice& choice, type_AI_combat_data& defender, long damage, long extra_targets) const
 {
     long targetIndex = defender.creatures[choice.target_hex].index;
     for (unsigned i = 0; i < defender.creatures.size(); i++) {
@@ -540,7 +540,7 @@ void type_AI_combat_data::castAreaEffect(type_spell_choice& choice, type_AI_comb
         if (value <= 0)
             continue;
         defender.total_combat_value -= defender.creatures[i].takeDamage(value);
-        if (--extraTargets == 0)
+        if (--extra_targets == 0)
             break;
     }
 }
@@ -586,13 +586,13 @@ unsigned char type_AI_combat_data::hasCreature(TCreatureType creature) const
 VA(0x004253e0, 0x12F)
 DC_ADDRESS(0x02ab88, 0x90)
 MAC_ADDRESS(0x027498, 0xa0)
-long type_AI_combat_data::getMassDamageValue(type_spell_choice& choice, const hero* castingHero) const
+long type_AI_combat_data::getMassDamageValue(type_spell_choice& choice, const hero* casting_hero) const
 {
     long value = 0;
     long damage = choice.getMasteryValue()
                   + akSpellTraits[choice.spell].m_power_factor * choice.power;
     for (long i = creatures.size(); i-- > 0; )
-        value += creatures[i].getSpellDamage(choice.spell, castingHero, current_hero, damage);
+        value += creatures[i].getSpellDamage(choice.spell, casting_hero, current_hero, damage);
     return value;
 }
 
@@ -620,14 +620,14 @@ DC_ADDRESS(0x02ac58, 0x8a)
 MAC_ADDRESS(0x0275bc, 0xbc)
 void type_AI_combat_data::castMassDamageSpell(
     type_spell_choice& choice,
-    const hero* castingHero)
+    const hero* casting_hero)
 {
     long value = 0;
     long damage = choice.getMasteryValue()
                   + akSpellTraits[choice.spell].m_power_factor * choice.power;
     for (long i = creatures.size(); i-- > 0; ) {
         value += creatures[i].getSpellDamage(
-            choice.spell, castingHero, current_hero, damage);
+            choice.spell, casting_hero, current_hero, damage);
         value = creatures[i].takeDamage(value);
         total_combat_value -= value;
     }
@@ -638,12 +638,12 @@ void type_AI_combat_data::castMassDamageSpell(
 // below; the const signature is DC's.
 DC_ADDRESS(0x02ace4, 0x72)
 MAC_ADDRESS(0x027678, 0xa8)
-void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, const hero* castingHero) const
+void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, const hero* casting_hero) const
 {
     unsigned char mass = !spellTargetsASingleArmy(choice.spell, choice.mastery);
     for (long i = creatures.size(); i-- > 0; ) {
         const type_monster_data& monster = creatures[i];
-        long value = monster.getEnchantmentValue(choice, castingHero, current_hero);
+        long value = monster.getEnchantmentValue(choice, casting_hero, current_hero);
         if (mass) {
             choice.value += value;
         } else if (choice.value < value) {
@@ -694,16 +694,16 @@ void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, type_AI
 VA(0x004258a0, 0x269)
 DC_ADDRESS(0x02ae60, 0xa2)
 MAC_ADDRESS(0x027880, 0xd8)
-void type_AI_combat_data::castEnchantment(type_spell_choice& choice, const hero* castingHero, unsigned char increase)
+void type_AI_combat_data::castEnchantment(type_spell_choice& choice, const hero* casting_hero, unsigned char increase)
 {
     long value;
     if (spellTargetsASingleArmy(choice.spell, choice.mastery)) {
-        value = creatures[choice.target_hex].getEnchantmentValue(choice, castingHero, current_hero);
+        value = creatures[choice.target_hex].getEnchantmentValue(choice, casting_hero, current_hero);
         creatures[choice.target_hex].castEnchantment(value, increase);
         return;
     }
     for (long i = creatures.size(); i-- > 0; ) {
-        value = creatures[i].getEnchantmentValue(choice, castingHero, current_hero);
+        value = creatures[i].getEnchantmentValue(choice, casting_hero, current_hero);
         if (value > 0)
             creatures[i].castEnchantment(value, increase);
     }
@@ -921,17 +921,17 @@ long type_AI_combat_data::inflictCatagoryDamage(long damage,
 VA(0x00426170, 0x131)
 DC_ADDRESS(0x02b408, 0x19a)
 MAC_ADDRESS(0x027ff0, 0x140)
-long type_AI_combat_data::inflictMeleeDamage(long damage, long start, long speedLimit)
+long type_AI_combat_data::inflictMeleeDamage(long damage, long start, long speed_limit)
 {
     long sum = 0;
     unsigned i;
     for (i = 0; i < creatures.size(); i++)
-        if (creatures[i].catagory >= start && creatures[i].catagory <= speedLimit)
+        if (creatures[i].catagory >= start && creatures[i].catagory <= speed_limit)
             sum += creatures[i].total_value;
     for (i = 0; i < creatures.size(); i++) {
         if (creatures[i].catagory < start)
             continue;
-        if (creatures[i].catagory > speedLimit)
+        if (creatures[i].catagory > speed_limit)
             continue;
         long hits = creatures[i].total_value;
         if (hits <= 0)
@@ -962,14 +962,14 @@ void type_AI_combat_data::kill()
 VA(0x00426300, 0x8D)
 DC_ADDRESS(0x02b5ec, 0x38)
 MAC_ADDRESS(0x028250, 0x74)
-void type_AI_combat_data::inflictDamage(long damage, long blockerSpeed)
+void type_AI_combat_data::inflictDamage(long damage, long blocker_speed)
 {
     total_combat_value -= damage;
     if (total_combat_value <= 0) {
         kill();
         return;
     }
-    damage = inflictMeleeDamage(damage, 1, blockerSpeed);
+    damage = inflictMeleeDamage(damage, 1, blocker_speed);
     if (damage != 0)
         inflictMeleeDamage(damage, 0, 4);
 }
@@ -977,13 +977,13 @@ void type_AI_combat_data::inflictDamage(long damage, long blockerSpeed)
 VA(0x00426390, 0xBB)
 DC_ADDRESS(0x02b624, 0x196)
 MAC_ADDRESS(0x0282c4, 0xf4)
-long type_AI_combat_data::getAttack(type_speed_catagory speedLimit, unsigned char shootersBlocked) const
+long type_AI_combat_data::getAttack(type_speed_catagory speed_limit, unsigned char shooters_blocked) const
 {
     long value = 0;
     for (long i = creatures.size(); i-- > 0; ) {
-        if (creatures[i].catagory > speedLimit)
+        if (creatures[i].catagory > speed_limit)
             continue;
-        if (!shootersBlocked && creatures[i].catagory == const_ranged)
+        if (!shooters_blocked && creatures[i].catagory == const_ranged)
             value = static_cast<long>(creatures[i].number * creatures[i].value
                                       * creatures[i].ranged_modifier + value);
         else
@@ -1023,12 +1023,12 @@ void type_AI_combat_data::doRangedCombat(
 DC_ADDRESS(0x02b8cc, 0x3e)
 MAC_ADDRESS(0x028578, 0x8c)
 void type_AI_combat_data::doMeleeCombat(
-    type_speed_catagory attackerSpeed,
+    type_speed_catagory attacker_speed,
     type_AI_combat_data& defender)
 {
-    long ourAttack = getAttack(attackerSpeed, 0);
+    long ourAttack = getAttack(attacker_speed, 0);
     long theirAttack = defender.getAttack(const_slow, 1);
-    inflictDamage(theirAttack, attackerSpeed);
+    inflictDamage(theirAttack, attacker_speed);
     defender.inflictDamage(ourAttack, 0);
 }
 
@@ -1050,18 +1050,18 @@ void type_AI_combat_data::doMeleeCombat(
 // source boundary. The vector member keeps its own copy constructor.
 DC_ADDRESS(0x02c6b4, 0x54)
 inline type_AI_combat_data::type_AI_combat_data(
-    const type_AI_combat_data& other)
-    : creatures(other.creatures),
-      m_magicTerrain(other.m_magicTerrain),
-      mana(other.mana),
-      can_cast_spells(other.can_cast_spells),
-      total_combat_value(other.total_combat_value),
-      tactics_advantage(other.tactics_advantage),
-      current_hero(other.current_hero),
-      current_army(other.current_army),
-      enemy_hero(other.enemy_hero),
-      wall_archery_penalty(other.wall_archery_penalty),
-      wall_speed_limit(other.wall_speed_limit)
+    const type_AI_combat_data& __that)
+    : creatures(__that.creatures),
+      m_magicTerrain(__that.m_magicTerrain),
+      mana(__that.mana),
+      can_cast_spells(__that.can_cast_spells),
+      total_combat_value(__that.total_combat_value),
+      tactics_advantage(__that.tactics_advantage),
+      current_hero(__that.current_hero),
+      current_army(__that.current_army),
+      enemy_hero(__that.enemy_hero),
+      wall_archery_penalty(__that.wall_archery_penalty),
+      wall_speed_limit(__that.wall_speed_limit)
 {
 }
 
@@ -1093,11 +1093,11 @@ DC_ADDRESS(0x02bad8, 0x168)
 MAC_ADDRESS(0x0287ac, 0x2d0)
 bool type_AI_combat_data::chooseMelee(
     const type_AI_combat_data& enemy,
-    type_speed_catagory currentRound) const
+    type_speed_catagory current_round) const
 {
     long index;
     for (index = creatures.size(); index-- > 0; ) {
-        if (creatures[index].catagory > currentRound)
+        if (creatures[index].catagory > current_round)
             continue;
         if (creatures[index].catagory == const_ranged)
             continue;
@@ -1111,13 +1111,13 @@ bool type_AI_combat_data::chooseMelee(
     long bestIndex;
     long meleeRound;
     for (meleeRound = const_slow;
-         meleeRound >= currentRound;
+         meleeRound >= current_round;
          meleeRound--) {
         type_AI_combat_data localData(*this);
         type_AI_combat_data localEnemy(enemy);
 
         long round;
-        for (round = currentRound; round < meleeRound; round++) {
+        for (round = current_round; round < meleeRound; round++) {
             if (localData.getTotal() <= 0)
                 break;
             if (localEnemy.getTotal() <= 0)
@@ -1147,7 +1147,7 @@ bool type_AI_combat_data::chooseMelee(
             bestIndex = meleeRound;
         }
     }
-    return static_cast<short>(bestIndex) == currentRound;
+    return static_cast<short>(bestIndex) == current_round;
 }
 
 VA(0x00426bc0, 0x224)
@@ -1243,7 +1243,7 @@ void createSkeletons(const hero* currentHero, const armyGroup* deadArmy, armyGro
 VA(0x00426ee0, 0x1D8)
 DC_ADDRESS(0x02be54, 0x1b0)
 MAC_ADDRESS(0x028dfc, 0x204)  // anchor-global
-void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemyTown)
+void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy_town)
 {
     unsigned char retreated = 0;
     armyGroup* defeatedArmy = defender.getArmy();
@@ -1275,8 +1275,8 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
             if (!retreated && defeatedHero)
                 defeatedHero->transferArtifacts(current_hero);
 
-            if (enemyTown)
-                gpGame->claimTown(enemyTown->id, current_hero->playerOwner, false, true);
+            if (enemy_town)
+                gpGame->claimTown(enemy_town->id, current_hero->playerOwner, false, true);
         }
     } else if (current_hero) {
         current_hero->removeArtifact(eArtifactHolyGrail);
@@ -1306,18 +1306,18 @@ DC_ADDRESS(0x02c004, 0x13c)
 MAC_ADDRESS(0x029000, 0x158)  // anchor-global
 // Original DC public ?AI_quick_combat@@YA_NPAVhero@@0AAVarmyGroup@@PAVtown@@PAVNewmapCell@@@Z
 // proves bool: DoCombat consumes the result as a win/loss predicate.
-bool aiQuickCombat(hero* attackingHero, hero* defendingHero, armyGroup& defendingArmy, town* defendingTown, NewmapCell* cell)
+bool aiQuickCombat(hero* attacking_hero, hero* defending_hero, armyGroup& defending_army, town* defending_town, NewmapCell* cell)
 {
     float attackerModifier = random(75, 125) / 100.0f;
     float defenderModifier = random(75, 125) / 100.0f;
-    type_AI_combat_data attacker(attackingHero, &attackingHero->heroArmy,
-                                 attackerModifier, defendingHero,
-                                 defendingTown, cell);
-    type_AI_combat_data defender(defendingHero, &defendingArmy,
-                                 defenderModifier, attackingHero, NULL, cell);
+    type_AI_combat_data attacker(attacking_hero, &attacking_hero->heroArmy,
+                                 attackerModifier, defending_hero,
+                                 defending_town, cell);
+    type_AI_combat_data defender(defending_hero, &defending_army,
+                                 defenderModifier, attacking_hero, NULL, cell);
     attacker.simulateCombat(defender);
     if (attacker.getTotal() > 0) {
-        attacker.doAftermath(defender, defendingTown);
+        attacker.doAftermath(defender, defending_town);
         return true;
     }
     defender.doAftermath(attacker, NULL);
@@ -1329,98 +1329,98 @@ bool aiQuickCombat(hero* attackingHero, hero* defendingHero, armyGroup& defendin
 VA(0x00427210, 0x113)
 DC_ADDRESS(0x02c140, 0x13c)
 MAC_ADDRESS(0x029158, 0x144)  // anchor-global
-void aiAutoCombat(hero* attackingHero, hero* defendingHero, armyGroup& attackingArmy, armyGroup& defendingArmy, const town* defendingTown, NewmapCell* cell)
+void aiAutoCombat(hero* attacking_hero, hero* defending_hero, armyGroup& attacking_army, armyGroup& defending_army, const town* defending_town, NewmapCell* cell)
 {
     float attackerLuck = random(75, 125) / 100.0f;
     float defenderModifier = random(75, 125) / 100.0f;
-    type_AI_combat_data attacker(attackingHero, &attackingArmy,
-                                 attackerLuck, defendingHero,
-                                 defendingTown, cell);
-    type_AI_combat_data defender(defendingHero, &defendingArmy,
-                                 defenderModifier, attackingHero, NULL, cell);
+    type_AI_combat_data attacker(attacking_hero, &attacking_army,
+                                 attackerLuck, defending_hero,
+                                 defending_town, cell);
+    type_AI_combat_data defender(defending_hero, &defending_army,
+                                 defenderModifier, attacking_hero, NULL, cell);
     attacker.simulateCombat(defender);
     attacker.adjustArmy(0);
     defender.adjustArmy(0);
-    attackingHero->mana = static_cast<short>(attacker.getMana());
-    if (defendingHero)
-        defendingHero->mana = static_cast<short>(defender.getMana());
+    attacking_hero->mana = static_cast<short>(attacker.getMana());
+    if (defending_hero)
+        defending_hero->mana = static_cast<short>(defender.getMana());
 }
 
 VA(0x00427330, 0x318)
 DC_ADDRESS(0x02c27c, 0x36c)
 MAC_ADDRESS(0x02929c, 0x450)
-long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
-                        const armyGroup& defendingArmy,
-                        const town* defendingTown, NewmapCell* cell)
+long aiValueOfCombat(const hero* attacking_hero, const hero* defending_hero,
+                        const armyGroup& defending_army,
+                        const town* defending_town, NewmapCell* cell)
 {
-    armyGroup localArmy = attackingHero->heroArmy;
-    double aggression = attackingHero->getAggression();
-    armyGroup localDefender = defendingArmy;
+    armyGroup localArmy = attacking_hero->heroArmy;
+    double aggression = attacking_hero->getAggression();
+    armyGroup localDefender = defending_army;
     double defenderLuck = 1.25;
     unsigned char humanCombat = 0;
 
     if (gpGame->sMapHeader.m_victoryCondition.Type == eVCDefeatHero
-        && gpGame->sMapHeader.m_victoryCondition.HeroID == attackingHero->id)
+        && gpGame->sMapHeader.m_victoryCondition.HeroID == attacking_hero->id)
         aggression *= 0.5;
 
-    if (attackingHero
-        && attackingHero->belongsToHuman())
+    if (attacking_hero
+        && attacking_hero->belongsToHuman())
         humanCombat = 1;
-    if (defendingHero
-        && defendingHero->belongsToHuman())
+    if (defending_hero
+        && defending_hero->belongsToHuman())
         humanCombat = 1;
-    if ((defendingTown && defendingTown->playerOwner >= 0
-         && gpGame->isHuman(defendingTown->playerOwner))
+    if ((defending_town && defending_town->playerOwner >= 0
+         && gpGame->isHuman(defending_town->playerOwner))
         || humanCombat)
         defenderLuck = g_defenseEstimates[gpGame->sSetup.difficulty];
 
-    type_AI_combat_data attacker(attackingHero, &localArmy, aggression,
-                                 defendingHero, defendingTown, cell);
-    type_AI_combat_data defender(defendingHero, &localDefender,
-                                 defenderLuck, attackingHero, NULL, cell);
+    type_AI_combat_data attacker(attacking_hero, &localArmy, aggression,
+                                 defending_hero, defending_town, cell);
+    type_AI_combat_data defender(defending_hero, &localDefender,
+                                 defenderLuck, attacking_hero, NULL, cell);
     attacker.simulateCombat(defender);
     if (attacker.getTotal() == 0)
         return -1000000000;
 
     attacker.adjustArmy(1);
-    long experience = gpGame->experienceValueOfStack(&defendingArmy, NULL);
+    long experience = gpGame->experienceValueOfStack(&defending_army, NULL);
     float experienceValue = static_cast<float>(experience);
     experience = static_cast<long>(
         experienceValue
-        * const_cast<hero*>(attackingHero)->getExperienceBonusFactor());
+        * const_cast<hero*>(attacking_hero)->getExperienceBonusFactor());
     long value = static_cast<long>(
-        valueOfExperience(attackingHero, localArmy)
+        valueOfExperience(attacking_hero, localArmy)
         * experience);
 
     // DC1612 first computes get_creature_total for its short-amount helper.
     // Complete passes the whole defeated army to its species-aware helper.
-    createSkeletons(attackingHero, &defendingArmy, localArmy);
-    long originalValue = attackingHero->heroArmy.getAIValue();
+    createSkeletons(attacking_hero, &defending_army, localArmy);
+    long originalValue = attacking_hero->heroArmy.getAIValue();
     long armyLoss = originalValue - localArmy.getAIValue();
     value -= armyLoss;
     if (value < 0 && armyLoss * 4 < originalValue)
         value = 0;
 
-    if (defendingHero || defendingTown) {
+    if (defending_hero || defending_town) {
         short defenderPlayer = -1;
-        if (defendingHero)
-            defenderPlayer = defendingHero->playerOwner;
-        if (defendingTown)
-            defenderPlayer = defendingTown->playerOwner;
+        if (defending_hero)
+            defenderPlayer = defending_hero->playerOwner;
+        if (defending_town)
+            defenderPlayer = defending_town->playerOwner;
         value = static_cast<long>(
-            static_cast<float>(defendingArmy.getAIValue())
+            static_cast<float>(defending_army.getAIValue())
             * type_AI_player::getAttackBonus(defenderPlayer)
             + static_cast<float>(value));
 
-        if (defendingHero) {
+        if (defending_hero) {
             if (gpGame->sMapHeader.m_victoryCondition.Type
                     == eVCDefeatHero
-                && gpGame->sMapHeader.m_victoryCondition.HeroID == defendingHero->id
+                && gpGame->sMapHeader.m_victoryCondition.HeroID == defending_hero->id
                 && static_cast<unsigned char>(gpGame->sMapHeader.m_victoryCondition
                     .appliesToPlayer(g_netLocalGamePos)))
                 value += 5000000;
             if (gpGame->sMapHeader.m_lossCondition.Type == eLCLoseHero
-                && gpGame->sMapHeader.m_lossCondition.HeroID == defendingHero->id)
+                && gpGame->sMapHeader.m_lossCondition.HeroID == defending_hero->id)
                 value += 5000000;
         }
     }
@@ -1432,19 +1432,19 @@ long aiValueOfCombat(const hero* attackingHero, const hero* defendingHero,
 // Complete's retained evaluator has the same five-argument interface; this
 // overload has no independently identified retail body.
 DC_ADDRESS(0x02c5e8, 0x2c)
-long aiValueOfCombat(const hero* attackingHero, TCreatureType type, long size,
+long aiValueOfCombat(const hero* attacking_hero, TCreatureType type, long size,
                      NewmapCell* cell)
 {
     armyGroup monsters(type, size);
-    return aiValueOfCombat(attackingHero, NULL, monsters, NULL, cell);
+    return aiValueOfCombat(attacking_hero, NULL, monsters, NULL, cell);
 }
 
 VA(0x00427650, 0x33)
 DC_ADDRESS(0x02c614, 0x14)
 MAC_ADDRESS(0x0296ec, 0x24)
-long aiApproximateStrength(const hero* currentHero)
+long aiApproximateStrength(const hero* current_hero)
 {
-    return aiApproximateStrength(currentHero, currentHero->heroArmy);
+    return aiApproximateStrength(current_hero, current_hero->heroArmy);
 }
 
 // E:\gamedcs\ai_combat.cpp:1674
@@ -1452,12 +1452,12 @@ long aiApproximateStrength(const hero* currentHero)
 VA(0x00427690, 0x2F)
 DC_ADDRESS(0x02c628, 0x40)
 MAC_ADDRESS(0x029710, 0x80)  // corroborates (hd-crossbuild + ida)
-long aiApproximateStrength(const hero* currentHero, const armyGroup& currentArmy)
+long aiApproximateStrength(const hero* current_hero, const armyGroup& current_army)
 {
-    long value = currentArmy.getAIValue();
-    if (currentHero == NULL)
+    long value = current_army.getAIValue();
+    if (current_hero == NULL)
         return value;
-    return static_cast<long>(currentHero->getCombatValueModifier() * value);
+    return static_cast<long>(current_hero->getCombatValueModifier() * value);
 }
 
 VA_COMPGEN(0x004276c0, 0x87, VECTOR_COPY_CTOR, type_monster_data)

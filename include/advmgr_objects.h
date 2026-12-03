@@ -22,7 +22,7 @@ public:
     // Ordinary DC constructor; body stays in advmgr.cpp before its callers.
     type_cell_adjuster();
     ~type_cell_adjuster();
-    NewmapCell* getTriggerCell(NewmapCell* mapCell, int x, int y);
+    NewmapCell* getTriggerCell(NewmapCell* map_cell, int x, int y);
     void restoreCell();
 
 protected:

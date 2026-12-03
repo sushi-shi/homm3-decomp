@@ -825,14 +825,14 @@ public:
     // Original: CObject::CObject; MapCell.h:595
     // game::InsertObject expands this coordinate/type/extra-info overload.
     DC_ADDRESS(0x0bc868, 0x74)
-    CObject(unsigned char newX, unsigned char newY, unsigned char newZ,
-            unsigned short newType, unsigned long newExtraInfo)
+    CObject(unsigned char _x, unsigned char _y, unsigned char _z,
+            unsigned short _type, unsigned long _extraInfo)
     {
-        x = newX;
-        y = newY;
-        z = newZ;
-        TypeID = newType;
-        m_extraInfo = newExtraInfo;
+        x = _x;
+        y = _y;
+        z = _z;
+        TypeID = _type;
+        m_extraInfo = _extraInfo;
         frameOffset = static_cast<unsigned char>(random(0, 255));
     }
 };

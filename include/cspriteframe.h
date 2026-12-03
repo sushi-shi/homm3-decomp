@@ -237,12 +237,12 @@ public:
     DC_ADDRESS(0x0743dc, 0xa8)
     void DrawShroudTile(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
-                        TPalette16& pal, bool hflip,
-                        bool vflip) const
+                        TPalette16& pal, bool hFlipped,
+                        bool vFlipped) const
     {
-        DrawTile(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hflip, vflip);
+        DrawTile(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, pal, hFlipped, vFlipped);
         DrawTileShadow(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
-                       pal, hflip, vflip);
+                       pal, hFlipped, vFlipped);
     }
     // DC CSpriteFrame.h:198..200: canonical zero-flag wrapper.
     // DrawSpellEffect calls it at DC line 3792; inlined there, calling

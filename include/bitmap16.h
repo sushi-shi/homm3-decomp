@@ -150,11 +150,11 @@ public:
 
     VA(0x004f0010, 0x3B)  // COMDAT owner + anchor-callee the 0x44e2b0 raw Draw, body in bitmap16.h
     DC_ADDRESS(0x04ca8c, 0x90)
-    void Draw(int srcX, int srcY, int srcWidth, int srcHeight,
-              Bitmap16Bit* dst, int dstX, int dstY, bool alpha) const
+    void Draw(int sx, int sy, int sw, int sh,
+              Bitmap16Bit* dst, int dx, int dy, bool alpha) const
     {
-        Draw(srcX, srcY, srcWidth, srcHeight, dst->GetMap(0, 0),
-             dstX, dstY, dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
+        Draw(sx, sy, sw, sh, dst->GetMap(0, 0),
+             dx, dy, dst->GetWidth(), dst->GetHeight(), dst->GetPitch(),
              alpha);
     }
 
@@ -162,9 +162,9 @@ public:
     // overload calls GetMap/GetWidth/GetHeight/GetPitch and then the raw
     // six-argument Grab; inlined in ShootAnimatedMissile.
     DC_ADDRESS(0x04cb1c, 0x74)
-    void Grab(const Bitmap16Bit* src, int srcX, int srcY)
+    void Grab(const Bitmap16Bit* src, int sx, int sy)
     {
-        Grab(src->GetMap(0, 0), srcX, srcY, src->GetWidth(), src->GetHeight(),
+        Grab(src->GetMap(0, 0), sx, sy, src->GetWidth(), src->GetHeight(),
              src->GetPitch());
     }
     void Remap(int oldGreenBits);

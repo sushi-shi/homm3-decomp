@@ -70,18 +70,18 @@ public:
     type_speed_catagory catagory;  // +0x38
     long value;  // +0x3c
     long total_value;  // +0x40
-    long getSpellDamage(SpellID spell, const hero* castingHero,
-                          const hero* targetHero, long damage) const;
+    long getSpellDamage(SpellID spell, const hero* casting_hero,
+                          const hero* target_hero, long damage) const;
 
     long getEnchantmentValue(type_spell_choice& choice,
-                               const hero* castingHero,
-                               const hero* targetHero) const;
+                               const hero* casting_hero,
+                               const hero* target_hero) const;
     long getResurrectionValue(type_spell_choice& choice,
-                                const hero* castingHero) const;
+                                const hero* casting_hero) const;
     // Ordinary TU helper, expanded at both Complete call sites.
-    void castEnchantment(long spellValue, unsigned char increase);
+    void castEnchantment(long spell_value, unsigned char increase);
     void castResurrection(type_spell_choice& choice,
-                           const hero* castingHero);
+                           const hero* casting_hero);
     long takeDamage(long damage);
 
     DC_ADDRESS(0x02c698, 0xa)
@@ -163,41 +163,41 @@ public:
     unsigned char wall_archery_penalty;  // +0x30, natural padding at +0x31
     short wall_speed_limit;  // +0x32
 
-    type_AI_combat_data(const hero* newHero, const armyGroup* newArmy,
-                        double baseModifier, const hero* enemyHero,
-                        const town* enemyTown, NewmapCell* mapCell);
-    type_AI_combat_data(const type_AI_combat_data& other);
-    void adjustArmy(unsigned char dismissHero);
-    void doAftermath(type_AI_combat_data& defender, town* enemyTown);
+    type_AI_combat_data(const hero* new_hero, const armyGroup* new_army,
+                        double base_modifier, const hero* _enemy_hero,
+                        const town* enemy_town, NewmapCell* map_cell);
+    type_AI_combat_data(const type_AI_combat_data& __that);
+    void adjustArmy(unsigned char dismiss_hero);
+    void doAftermath(type_AI_combat_data& defender, town* enemy_town);
     void simulateCombat(type_AI_combat_data& defender);
 
 protected:
     void castAreaEffect(type_spell_choice& choice, type_AI_combat_data& defender,
-                          long damage, long extraTargets) const;
+                          long damage, long extra_targets) const;
     void castChainLightning(type_spell_choice& choice,
                               type_AI_combat_data& defender, long damage) const;
     void castDamageSpell(type_spell_choice& choice,
                            type_AI_combat_data& defender) const;
-    void castEnchantment(type_spell_choice& choice, const hero* castingHero,
+    void castEnchantment(type_spell_choice& choice, const hero* casting_hero,
                           unsigned char increase);
     void castEnchantment(type_spell_choice& choice, type_AI_combat_data& defender);
     void castMassDamageSpell(type_spell_choice& choice,
-                                const hero* castingHero);
+                                const hero* casting_hero);
     void getSummoningValue(type_spell_choice& choice) const;
     void castSummoning(type_spell_choice& choice);
     void castSpell(type_AI_combat_data& defender, type_speed_catagory round);
     void castSpells(type_AI_combat_data& defender, type_speed_catagory round);
-    void checkWallArcheryPenalty(const town* enemyTown);
+    void checkWallArcheryPenalty(const town* enemy_town);
     bool chooseMelee(const type_AI_combat_data& enemy,
-                      type_speed_catagory currentRound) const;
-    void doMeleeCombat(type_speed_catagory attackerSpeed,
+                      type_speed_catagory current_round) const;
+    void doMeleeCombat(type_speed_catagory attacker_speed,
                          type_AI_combat_data& defender);
     void doMeleeCombat(type_AI_combat_data& defender);
     void doGeneralMelee(type_AI_combat_data& defender);
     void doRangedCombat(type_AI_combat_data& defender);
     void getAreaValue(type_spell_choice& choice,
                         const type_AI_combat_data& defender,
-                        long damage, long extraTargets) const;
+                        long damage, long extra_targets) const;
     armyGroup* getArmy() const;
 
 public:
@@ -207,8 +207,8 @@ public:
     long getTotal() const;
 
 protected:
-    long getAttack(type_speed_catagory speedLimit,
-                    unsigned char shootersBlocked) const;
+    long getAttack(type_speed_catagory speed_limit,
+                    unsigned char shooters_blocked) const;
     void getDamageSpellValue(type_spell_choice& choice,
                                 const type_AI_combat_data& defender) const;
     type_speed_catagory getCatagory(TCreatureType creature, long speed) const;
@@ -216,14 +216,14 @@ protected:
                                    const type_AI_combat_data& defender,
                                    long damage) const;
     void getEnchantmentValue(type_spell_choice& choice,
-                               const hero* castingHero) const;
+                               const hero* casting_hero) const;
     void getEnchantmentValue(type_spell_choice& choice,
                                type_AI_combat_data& defender) const;
     long getFastestSpeed() const;
     long getFinalMeleeValue() const;
     hero* getHero() const;
     long getMassDamageValue(type_spell_choice& choice,
-                               const hero* castingHero) const;
+                               const hero* casting_hero) const;
     void getMassDamageValue(type_spell_choice& choice,
                                type_AI_combat_data& defender) const;
     long getNextChainLightningTarget(long excluded,
@@ -231,9 +231,9 @@ protected:
                                          long start, long damage) const;
     unsigned char hasCreature(TCreatureType creature) const;
     long inflictCatagoryDamage(long damage, type_speed_catagory catagory);
-    void inflictDamage(long damage, long blockerSpeed);
-    long inflictMeleeDamage(long damage, long start, long speedLimit);
-    void initializeCreatures(double baseModifier, const hero* enemyHero);
+    void inflictDamage(long damage, long blocker_speed);
+    long inflictMeleeDamage(long damage, long start, long speed_limit);
+    void initializeCreatures(double base_modifier, const hero* enemy_hero);
     void kill();
 };
 
@@ -262,22 +262,22 @@ inline hero* type_AI_combat_data::getHero() const
     return current_hero;
 }
 
-bool aiQuickCombat(hero* attackingHero, hero* defendingHero,
-                              armyGroup& defendingArmy, town* defendingTown,
+bool aiQuickCombat(hero* attacking_hero, hero* defending_hero,
+                              armyGroup& defending_army, town* defending_town,
                               NewmapCell* cell);
-void aiAutoCombat(hero* attackingHero, hero* defendingHero,
-                    armyGroup& attackingArmy, armyGroup& defendingArmy,
-                    const town* defendingTown, NewmapCell* cell);
-long aiValueOfCombat(const hero* attackingHero,
-                        const hero* defendingHero,
-                        const armyGroup& defendingArmy,
-                        const town* defendingTown,
+void aiAutoCombat(hero* attacking_hero, hero* defending_hero,
+                    armyGroup& attacking_army, armyGroup& defending_army,
+                    const town* defending_town, NewmapCell* cell);
+long aiValueOfCombat(const hero* attacking_hero,
+                        const hero* defending_hero,
+                        const armyGroup& defending_army,
+                        const town* defending_town,
                         NewmapCell* cell);
 
-long aiValueOfCombat(const hero* attackingHero, TCreatureType type, long size,
+long aiValueOfCombat(const hero* attacking_hero, TCreatureType type, long size,
                      NewmapCell* cell);
 
-long aiApproximateStrength(const hero* currentHero);
-long aiApproximateStrength(const hero* currentHero, const armyGroup& currentArmy);
+long aiApproximateStrength(const hero* current_hero);
+long aiApproximateStrength(const hero* current_hero, const armyGroup& current_army);
 
 #endif  /* HOMM3_AI_COMBAT_H */

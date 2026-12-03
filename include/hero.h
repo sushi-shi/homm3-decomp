@@ -221,9 +221,9 @@ public:
     // DC Hero.h:211-212 stores the artifact ID before the -1 payload,
     // including default construction.
     DC_ADDRESS(0x002e54, 0xa)
-    type_artifact(TArtifact id = eArtifactNone)
+    type_artifact(TArtifact artifact = eArtifactNone)
     {
-        type = id;
+        type = artifact;
         spell = -1;
     }
 
@@ -944,20 +944,20 @@ public:
     // the Hero.h:645/654 can_land call. Original IsFlying@hero@@QBA_N_N@Z:
     // Boolean result and terrain flag.
     DC_ADDRESS(0x01fbdc, 0x98)
-    bool isFlying(bool checkTerrain) const
+    bool isFlying(bool check_terrain) const
     {
         return !(flags & HERO_FLAG_IN_BOAT)
             && (flightLevel != eMasteryInvalid || isWieldingArtifact(eArtifactAngelWings))
-            && (!checkTerrain || !canLand());
+            && (!check_terrain || !canLand());
     }
 
     // Original CanWalkOnWater@hero@@QBA_N_N@Z has the same Boolean interface.
     DC_ADDRESS(0x01fc74, 0x98)
-    bool canWalkOnWater(bool checkTerrain) const
+    bool canWalkOnWater(bool check_terrain) const
     {
         return !(flags & HERO_FLAG_IN_BOAT)
             && (waterWalkLevel != eMasteryInvalid || isWieldingArtifact(eArtifactBootsOfLevitation))
-            && (!checkTerrain || !canLand());
+            && (!check_terrain || !canLand());
     }
 
     // E:\gamedcs\Hero.h:664. Dreamcast emits this header helper from
@@ -1046,10 +1046,10 @@ public:
 
     // E:\gamedcs\Hero.h:707
     DC_ADDRESS(0x023058, 0x34)
-    int getManaCost(int whichSpell) const
+    int getManaCost(int iWhichSpell) const
     {
         return getManaCost(
-            whichSpell, NULL,
+            iWhichSpell, NULL,
             getSpecialTerrain());
     }
 
@@ -1057,9 +1057,9 @@ public:
     // Complete's two-argument member accepts the terrain id so the four
     // expansion magic terrains remain distinct from Magic Plains.
     DC_ADDRESS(0x0d5914, 0x30)
-    TSkillMastery getSpellSchoolLevel(TSpellSchool schoolMask) const
+    TSkillMastery getSpellSchoolLevel(TSpellSchool school_mask) const
     {
-        return getSpellSchoolLevel(schoolMask, getSpecialTerrain());
+        return getSpellSchoolLevel(school_mask, getSpecialTerrain());
     }
 
     // E:\gamedcs\Hero.h:718

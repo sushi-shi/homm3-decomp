@@ -38,11 +38,11 @@ public:
 
     VA(0x004192b0, 0x44)  // anchor-callee
     DC_ADDRESS(0x01edb0, 0x6e)
-    type_point(short newX, short newY, short newZ)
+    type_point(short new_x, short new_y, short new_z)
     {
-        x = newX;
-        y = newY;
-        z = newZ;
+        x = new_x;
+        y = new_y;
+        z = new_z;
     }
     // DC S_PUB32 ?is_valid@type_point@@QBA_NXZ proves a const bool member.
     bool isValid() const;
@@ -125,12 +125,12 @@ public:
     int height() const { return iMaxY - iMinY + 1; }
 
     DC_ADDRESS(0x0872a8, 0x32)
-    bool intersects(const SLimitData& limits) const
+    bool intersects(const SLimitData& check_limits) const
     {
-        return iMinX <= limits.iMaxX
-            && iMaxX >= limits.iMinX
-            && iMinY <= limits.iMaxY
-            && iMaxY >= limits.iMinY;
+        return iMinX <= check_limits.iMaxX
+            && iMaxX >= check_limits.iMinX
+            && iMinY <= check_limits.iMaxY
+            && iMaxY >= check_limits.iMinY;
     }
 
     // Original: SLimitData::Contains; struct.h:293. Its native DC public
@@ -149,29 +149,29 @@ public:
     }
 
     DC_ADDRESS(0x02302c, 0x2c)
-    void clip(const SLimitData& limits)
+    void clip(const SLimitData& clip_limits)
     {
-        if (iMinX < limits.iMinX)
-            iMinX = limits.iMinX;
-        if (iMinY < limits.iMinY)
-            iMinY = limits.iMinY;
-        if (iMaxX > limits.iMaxX)
-            iMaxX = limits.iMaxX;
-        if (iMaxY > limits.iMaxY)
-            iMaxY = limits.iMaxY;
+        if (iMinX < clip_limits.iMinX)
+            iMinX = clip_limits.iMinX;
+        if (iMinY < clip_limits.iMinY)
+            iMinY = clip_limits.iMinY;
+        if (iMaxX > clip_limits.iMaxX)
+            iMaxX = clip_limits.iMaxX;
+        if (iMaxY > clip_limits.iMaxY)
+            iMaxY = clip_limits.iMaxY;
     }
 
     DC_ADDRESS(0x04c968, 0x2c)
-    void include(const SLimitData& limits)
+    void include(const SLimitData& include_limits)
     {
-        if (iMinX > limits.iMinX)
-            iMinX = limits.iMinX;
-        if (iMinY > limits.iMinY)
-            iMinY = limits.iMinY;
-        if (iMaxX < limits.iMaxX)
-            iMaxX = limits.iMaxX;
-        if (iMaxY < limits.iMaxY)
-            iMaxY = limits.iMaxY;
+        if (iMinX > include_limits.iMinX)
+            iMinX = include_limits.iMinX;
+        if (iMinY > include_limits.iMinY)
+            iMinY = include_limits.iMinY;
+        if (iMaxX < include_limits.iMaxX)
+            iMaxX = include_limits.iMaxX;
+        if (iMaxY < include_limits.iMaxY)
+            iMaxY = include_limits.iMaxY;
     }
 };
 SIZE(SLimitData, 0x10);
@@ -196,10 +196,10 @@ public:
 
     // E:\gamedcs\struct.h:346
     DC_ADDRESS(0x1473cc, 0x2c)
-    CNetPlayerInfo(char* name, unsigned long _dpid)
+    CNetPlayerInfo(char* _sName, unsigned long _dpid)
     {
         dpid = _dpid;
-        strcpy(sName, name);
+        strcpy(sName, _sName);
         m_version = g_videoGameState;
     }
 };
@@ -245,13 +245,13 @@ namespace GameTime {
     // `interval` on the left. DC struct.h:439 calls ElapsedSince before the
     // clamp/add at line442.
     DC_ADDRESS(0x04c994, 0x2c)
-    inline unsigned long nextFrameTime(unsigned long thisFrame,
+    inline unsigned long nextFrameTime(unsigned long this_frame,
                                        long interval)
     {
-        long lag = elapsedSince(thisFrame);
+        long lag = elapsedSince(this_frame);
         if (interval > lag)
             lag = interval;
-        return thisFrame + lag;
+        return this_frame + lag;
     }
 } // namespace GameTime
 

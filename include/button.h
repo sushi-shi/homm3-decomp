@@ -75,7 +75,7 @@ public:
     // Dreamcast homes SetText and set_hotkey in Button.h itself; the
     // wrapper is inlined at its call sites.
     DC_ADDRESS(0x057da4, 0x18)
-    void setText(const char* newText) { Text = newText; }
+    void setText(const char* new_text) { Text = new_text; }
 
     // Dreamcast button.h:99 (one store); used in the six loops of
     // TSingleSelectionWindow::CreateFilterWidgets.
@@ -124,7 +124,7 @@ public:
     // DC assigns the inherited Text string directly, distinct from
     // button::SetText; inlined in TurnChatOn/Off.
     DC_ADDRESS(0x14762c, 0x24)
-    void setText(const char* newText) { Text = newText; }
+    void setText(const char* new_text) { Text = new_text; }
 
     virtual void draw() const;    // slot 4, retail 0x456ca0
 

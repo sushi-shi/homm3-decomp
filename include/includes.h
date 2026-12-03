@@ -20,23 +20,23 @@ using namespace std;
 // E:\gamedcs\includes.h:97 The wrapper owns argument
 // copies, then dereferences the selector's returned argument address.
 DC_ADDRESS(0x01ef28, 0x34)
-inline int max(int left, int right)
+inline int max(int a, int b)
 {
-    return cppMax(left, right);
+    return cppMax(a, b);
 }
 
 // E:\gamedcs\includes.h:114
 DC_ADDRESS(0x002da4, 0x28)
-inline int min(int left, int right)
+inline int min(int a, int b)
 {
-    return cppMin(left, right);
+    return cppMin(a, b);
 }
 
 // Original: min; includes.h:117
 DC_ADDRESS(0x04c9c0, 0x2c)
-inline double min(double left, double right)
+inline double min(double a, double b)
 {
-    return cppMin(left, right);
+    return cppMin(a, b);
 }
 
 // E:\gamedcs\includes.h:124 CodeView types all three
@@ -60,9 +60,9 @@ inline const T& tLimit(const T& minimum, const T& value,
 
 // E:\gamedcs\includes.h:134
 DC_ADDRESS(0x01ef5c, 0x38)
-inline int limit(int minimum, int value, int maximum)
+inline int limit(int min, int value, int max)
 {
-    return tLimit(minimum, value, maximum);
+    return tLimit(min, value, max);
 }
 
 // The no-repeat random picker; retail's ctor/Pick pair byte-proves its
