@@ -53,9 +53,9 @@ DC_ADDRESS(0x16298c, 0x5c)
 textEntryWidget::textEntryWidget() : textWidget()
 {
     cursorIndex = 0;
-    m_maxLength = 0;
+    bufferSize = 0;
     textBack = NULL;
-    m_displayStart = 0;
+    displayOffset = 0;
     style = 0x100;
     focus = 0;
     autoDraw = 0;
@@ -80,23 +80,23 @@ textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int
     saveBack = NULL;
     if (backgroundIcon)
         textBack = ResourceManager::GetBitmap816(backgroundIcon);
-    m_displayStart = 0;
+    displayOffset = 0;
     textLines = 1;
-    m_maxLength = static_cast<unsigned short>(textSize);
+    bufferSize = static_cast<unsigned short>(textSize);
     Justify = justification;
     focus = 0;
     if (text)
         Text = text;
     if (readType == READ_TYPE_INSET) {
         attributes = 1;
-        m_boxX = static_cast<short>(this->x + insetX);
-        m_boxY = static_cast<short>(this->y + insetY);
+        textX = static_cast<short>(this->x + insetX);
+        textY = static_cast<short>(this->y + insetY);
         textWidth = static_cast<short>(this->width - insetX * 2);
         textHeight = static_cast<short>(this->height - insetY * 2);
     } else {
         attributes = 0;
-        m_boxX = this->x;
-        m_boxY = this->y;
+        textX = this->x;
+        textY = this->y;
         textWidth = this->width;
         textHeight = this->height;
     }
@@ -252,8 +252,8 @@ int textEntryWidget::onKeyPress(message* msg)
         case KEYCODE_KP_4:
             if (cursorIndex > 0) {
                 cursorIndex--;
-                if (cursorIndex < m_displayStart)
-                    m_displayStart = cursorIndex;
+                if (cursorIndex < displayOffset)
+                    displayOffset = cursorIndex;
             }
             break;
 
@@ -269,10 +269,10 @@ int textEntryWidget::onKeyPress(message* msg)
                     strcpy(temp, &core[cursorIndex]);
                     strcpy(&core[cursorIndex - 1], temp);
                     cursorIndex--;
-                    if (cursorIndex < m_displayStart)
-                        m_displayStart = cursorIndex;
+                    if (cursorIndex < displayOffset)
+                        displayOffset = cursorIndex;
                 }
-            } else if (strlen(core) + 1 < m_maxLength && msg->codeX) {
+            } else if (strlen(core) + 1 < bufferSize && msg->codeX) {
                 strcpy(save, core);
                 char pressed = getCharPressed(msg);
                 if (pressed) {
@@ -366,7 +366,7 @@ int textEntryWidget::main(message& msg)
             switch (msg.codeX) {
                 case WIDGET_SET_TEXT_LEN:
                     if (msg.codeY == id) {
-                        m_maxLength = static_cast<unsigned short>(msg.m_extra);
+                        bufferSize = static_cast<unsigned short>(msg.m_extra);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
@@ -424,27 +424,27 @@ void textEntryWidget::draw() const
 
     if (type == FIELD_68_SCROLLED) {
         char shown[600];
-        strcpy(shown, Text.substr(m_displayStart).c_str());
+        strcpy(shown, Text.substr(displayOffset).c_str());
         int len = strlen(shown);
         while (Font->LineWidth(shown) > textWidth)
             shown[--len] = 0;
         if (focus)
             Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
-                m_boxX + parentWindow->x, m_boxY + parentWindow->y,
+                textX + parentWindow->x, textY + parentWindow->y,
                 textWidth, textHeight, font::TColor(Color), Justify, cursorIndex);
         else
             Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
-                m_boxX + parentWindow->x, m_boxY + parentWindow->y,
+                textX + parentWindow->x, textY + parentWindow->y,
                 textWidth, textHeight, font::TColor(Color), Justify, -1);
     } else if (focus) {
         Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
-            m_boxX + parentWindow->x, m_boxY + parentWindow->y,
+            textX + parentWindow->x, textY + parentWindow->y,
             textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
             Justify, cursorIndex);
     } else {
         Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
-            m_boxX + parentWindow->x, m_boxY + parentWindow->y,
+            textX + parentWindow->x, textY + parentWindow->y,
             textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
             Justify, -1);
@@ -472,18 +472,18 @@ void textEntryWidget::setupDisplayString(char* core, unsigned short inCursorInde
     if (type == FIELD_68_SCROLLED) {
         char shown[300];
         for (;;) {
-            strcpy(shown, Text.substr(m_displayStart).c_str());
+            strcpy(shown, Text.substr(displayOffset).c_str());
             if (Font->LineWidth(shown) <= textWidth)
                 break;
-            shown[inCursorIndex - m_displayStart + 1] = 0;
+            shown[inCursorIndex - displayOffset + 1] = 0;
             if (Font->LineWidth(shown) <= textWidth)
                 break;
-            m_displayStart++;
+            displayOffset++;
         }
-        if (m_displayStart > 0) {
-            strcpy(shown, Text.substr(m_displayStart - 1).c_str());
+        if (displayOffset > 0) {
+            strcpy(shown, Text.substr(displayOffset - 1).c_str());
             if (Font->LineWidth(shown) <= textWidth)
-                m_displayStart--;
+                displayOffset--;
         }
     }
 }

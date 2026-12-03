@@ -44,13 +44,13 @@ public:
     Bitmap816* textBack;  // 0x50, ResourceManager::GetBitmap816
     CTextEntrySave* saveBack;  // 0x54
     unsigned short cursorIndex;  // 0x58, = Text.size() after every edit
-    unsigned short m_maxLength;  // 0x5a, the ctor's textStringSize
+    unsigned short bufferSize;  // 0x5a, the ctor's textStringSize
     // Before normalization (Dreamcast): textWidth.
     short textWidth;  // 0x5c, the inset text box
     // Before normalization (Dreamcast): textHeight.
     short textHeight;  // 0x5e
-    short m_boxX;  // 0x60
-    short m_boxY;  // 0x62
+    short textX;  // 0x60
+    short textY;  // 0x62
     short textLines;  // 0x64, ctor stores 1. OnKeyPress
                                  // compares it against
                                  // Font->LineLength(Text, boxWidth) and
@@ -65,7 +65,7 @@ public:
                                  // retail body anywhere in the image
                                  // writes it - scanned every 8/16/32-bit
                                  // store form at this displacement.
-    short m_displayStart;  // 0x6a, first shown character
+    short displayOffset;  // 0x6a, first shown character
     signed char cursorFlashOn;  // 0x6c, Dreamcast signed char, the caret blink phase: OnKeyPress
                                  // forces it to 1 on every keystroke and
                                  // SetupDisplayString toggles it

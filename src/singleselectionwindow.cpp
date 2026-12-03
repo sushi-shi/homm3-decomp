@@ -3600,7 +3600,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
         townDetail->y = nextColor * 50 + 130;
         if (!isMultiPlayer()) {
             nameEdit->y = nextColor * 50 + 130;
-            nameEdit->m_boxY = nextColor * 50 + 130;
+            nameEdit->textY = nextColor * 50 + 130;
         }
 
         if (gpGame->m_mapHeader.PlayerSlotAttributes[i].m_canBeHuman) {
