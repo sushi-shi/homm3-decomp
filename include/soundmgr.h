@@ -128,7 +128,7 @@ public:
     // Keep the retail signed-byte width: NH3API's int32 declaration differs.
     signed char m_currentTerrainMusic;
     int m_playSounds;
-    int m_changeSounds;
+    int bChangeSounds;
     unsigned char MP3Playing;
     CRITICAL_SECTION section_sound_call;
     CRITICAL_SECTION section_MP3_change;

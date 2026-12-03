@@ -125,7 +125,7 @@ soundManager::soundManager()
     memset(&m_samples, 0, sizeof(m_samples) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
     m_playSounds = 0;
     ds = NULL;
-    m_changeSounds = 0;
+    bChangeSounds = 0;
     InitializeCriticalSection(&section_sound_call);
     InitializeCriticalSection(&section_MP3_change);
     InitializeCriticalSection(&section_MP3_name_change);
