@@ -35,16 +35,6 @@ public:
         LAST_PLATE_ID = 103,
         LAST_PLATE_WITH_AB_ID = 104
     };
-    // The g_generalText rows each plate answers a right-click with. Retail
-    // folds them into the load offset (`[ecx + 0xb7c]` = GetText(735)); the
-    // values are those offsets divided by four. Names describe the plate.
-    enum ECampaignSetHelpText {
-        CAMPAIGN_SET_ARM_HELP = 725,
-        CAMPAIGN_SET_ROE_HELP = 726,
-        CAMPAIGN_SET_CUS_HELP = 727,
-        CAMPAIGN_SET_EXIT_HELP = 728,
-        CAMPAIGN_SET_SOD_HELP = 735
-    };
     TCampaignSetWindow();
     virtual ~TCampaignSetWindow();
     virtual int handleMessage(message& msg);

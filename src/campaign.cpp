@@ -138,7 +138,7 @@ static int campaignSetSodHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_SOD_HELP),
+            g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_SHADOW_OF_DEATH_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -158,7 +158,7 @@ static int campaignSetArmHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_ARM_HELP),
+            g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_ARMAGEDDONS_BLADE_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -178,7 +178,7 @@ static int campaignSetCusHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_CUS_HELP),
+            g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_CUSTOM_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -198,7 +198,7 @@ static int campaignSetExitHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_EXIT_HELP),
+            g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_EXIT_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -218,7 +218,7 @@ static int campaignSetRoeHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_generalText->GetText(TCampaignSetWindow::CAMPAIGN_SET_ROE_HELP),
+            g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_RESTORATION_OF_ERATHIA_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
