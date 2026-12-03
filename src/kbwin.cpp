@@ -101,15 +101,15 @@ static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
     windowRect.right = WINDOW_SCREEN_WIDTH;
     windowRect.bottom = WINDOW_SCREEN_HEIGHT;
     AdjustWindowRect(&windowRect, windowStyle, gConfig.wc.bFullScreen == 0);
-    g_hwndApp = CreateWindowExA(windowExStyle, g_appName, g_title, windowStyle,
+    hwndApp = CreateWindowExA(windowExStyle, g_appName, g_title, windowStyle,
         gConfig.wc.winX, gConfig.wc.winY,
         windowRect.right - windowRect.left, windowRect.bottom - windowRect.top,
         NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, instance, NULL);
-    if (!g_hwndApp)
+    if (!hwndApp)
         return 0;
     initGraphics();
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
-    initImmMouse(g_instance, g_hwndApp);
+    initImmMouse(g_instance, hwndApp);
     return 1;
 }
 
@@ -125,18 +125,18 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
             GdiSetBatchLimit(1);
             return 0;
         case WM_ACTIVATE:
-            if (window != g_hwndApp)
+            if (window != hwndApp)
                 break;
             if (gpMouseManager) {
                 unsigned char minimized = HIWORD(messageParam) != 0;
-                if ((IsIconic(g_hwndApp) != 0) != minimized)
+                if ((IsIconic(hwndApp) != 0) != minimized)
                     gpMouseManager->reset();
             }
             return 0;
         case WM_MOVE:
-            if (!g_hwndApp)
+            if (!hwndApp)
                 return 0;
-            g_appWindowStyle = GetWindowLongA(g_hwndApp, GWL_STYLE);
+            g_appWindowStyle = GetWindowLongA(hwndApp, GWL_STYLE);
             if (!(g_appWindowStyle & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
                 immMouseWindowMoved();
                 if (!gConfig.wc.bFullScreen) {
@@ -166,7 +166,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
                 return 0;
             break;
         case WM_CLOSE:
-            if (window == g_hwndApp && gameUnsaved()) {
+            if (window == hwndApp && gameUnsaved()) {
                 videoPause();
                 normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -185,7 +185,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
                 shutDown(NULL);
             return 0;
         case WM_ACTIVATEAPP: {
-            if (window != g_hwndApp)
+            if (window != hwndApp)
                 break;
             unsigned char active = messageParam != 0;
             gbForegroundApp = active;
@@ -244,13 +244,13 @@ void process1WindowsMessage()
             DispatchMessageA(&message);
             continue;
         }
-        if (IsIconic(g_hwndApp) && !gbRemoteOn) {
+        if (IsIconic(hwndApp) && !gbRemoteOn) {
             do {
                 if (GetMessageA(&message, NULL, 0, 0)) {
                     TranslateMessage(&message);
                     DispatchMessageA(&message);
                 }
-            } while (IsIconic(g_hwndApp) && !gbRemoteOn);
+            } while (IsIconic(hwndApp) && !gbRemoteOn);
         } else {
             break;
         }
@@ -279,7 +279,7 @@ LRESULT appCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
         case KBWIN_MENU_HELP:
             if (gConfig.wc.bFullScreen)
                 SetForegroundWindow(GetDesktopWindow());
-            WinHelpA(g_hwndApp,
+            WinHelpA(hwndApp,
                 DATA_COMPGEN(0x0067fa20, appCommandHelpFile, ".\\HEROES3.HLP"),
                 HELP_FINDER, 0);
             break;
@@ -333,12 +333,12 @@ void kbChangeMenu(HMENU newMenu)
     g_activeMenu = newMenu;
     if (!gConfig.wc.bFullScreen) {
         if (newMenu) {
-            SetMenu(g_hwndApp, newMenu);
-            DrawMenuBar(g_hwndApp);
+            SetMenu(hwndApp, newMenu);
+            DrawMenuBar(hwndApp);
         }
     } else {
-        SetMenu(g_hwndApp, NULL);
-        DrawMenuBar(g_hwndApp);
+        SetMenu(hwndApp, NULL);
+        DrawMenuBar(hwndApp);
     }
 }
 
@@ -434,7 +434,7 @@ void initVideo()
 }
 
 DATA(0x00699600)
-HWND g_hwndApp;
+HWND hwndApp;
 
 DATA(0x006995b4)
 HINSTANCE g_instance;

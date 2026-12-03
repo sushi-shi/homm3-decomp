@@ -19,7 +19,7 @@
 // Dreamcast publishes this exact name and the old 112-byte SDK type. Retail
 // oldmain addresses the same object at 0x694ce8.
 DATA(0x00694ce8)
-BINKSUMMARY g_binkSummary;
+BINKSUMMARY BinkSummary;
 
 // DC namespace globals SurfaceType, updateScreen, needsUpdate and PlayingBink.
 // Raw publics use namespace storage class `3` and `_N` for the three bools.
@@ -242,7 +242,7 @@ void BinkManager::nextBinkFrame()
                 BinkNextFrame(video);
             }
         } else {
-            BinkGetSummary(video, &g_binkSummary);
+            BinkGetSummary(video, &BinkSummary);
             BinkManager::closeBink();
             if (g_videoDescriptors[g_playingBink.m_id].m_fadeOnAbort)
                 gpWindowManager->fadeScreen(1, 4, 0);

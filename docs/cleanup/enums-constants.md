@@ -138,7 +138,7 @@ callee's parameter or the written field fixes.
 | `MUSIC_TYPE_MIDI_ID` as the hero-speed base | Retire use | Unrelated button that happens to be one below `HERO_SPEED_WALK_ID`; the base is spelled `HERO_SPEED_WALK_ID - 1`. |
 | Vendor masks | Reuse | `BINKNOSKIP` (bink.h) for the Bink open flag; `FEELIT_FSTIFF_INNERANYWALL/OUTERANYWALL` and `FEELIT_FCLIP_NONE` (FeelitAPI.h, included by the active IFC.h; the `IMM_*` aliases are not visible there). |
 | RoE creature count 118 | Retain (lead) | DC `eCreatureCatapult` = 118 is the RoE `kNumCreatureTypes`. A game-level name belongs in `armygrp.h` beside `kNumCreatureTypes`; `RMG_ROE_CREATURE_TYPE_COUNT` (rmg.h) and the editor's `kNumRoECreatures` would then be duplicate domains to merge at that owner. Not done: `armygrp.h` is widely included and enum growth there is a known symbol-handle risk. |
-| Adventure-object ids in `g_quickViewText[...]` | Reuse | `g_quickViewText` is indexed by object type; `33` = `GARRISON` in `quicktownwindow`. Other literal indices (215, 213, 83) are in unreviewed files. |
+| Adventure-object ids in `gQuickViewText[...]` | Reuse | `gQuickViewText` is indexed by object type; `33` = `GARRISON` in `quicktownwindow`. Other literal indices (215, 213, 83) are in unreviewed files. |
 
 Remaining leads: the same table-driven domains still have 1,319 literal
 sites in exact functions of unreviewed files (see the code review), and

@@ -324,19 +324,19 @@ void highScoreManager::resetHighScores()
 {
     memset(m_highScores, 0, sizeof(m_highScores));
     for (int i = 0; i < 11; ++i) {
-        strncpy(m_highScores[1][i].m_playerName, g_highScoreStandardDefault[i][0],
+        strncpy(m_highScores[1][i].m_playerName, gHighScoreStandardDefault[i][0],
                 sizeof(m_highScores[1][i].m_playerName));
-        strncpy(m_highScores[1][i].m_land, g_highScoreStandardDefault[i][1],
+        strncpy(m_highScores[1][i].m_land, gHighScoreStandardDefault[i][1],
                 sizeof(m_highScores[1][i].m_land));
-        m_highScores[1][i].m_days = atoi(g_highScoreStandardDefault[i][2]);
-        m_highScores[1][i].m_score = atoi(g_highScoreStandardDefault[i][3]);
+        m_highScores[1][i].m_days = atoi(gHighScoreStandardDefault[i][2]);
+        m_highScores[1][i].m_score = atoi(gHighScoreStandardDefault[i][3]);
 
-        strncpy(m_highScores[0][i].m_playerName, g_highScoreCampaignDefault[i][0],
+        strncpy(m_highScores[0][i].m_playerName, gHighScoreCampaignDefault[i][0],
                 sizeof(m_highScores[0][i].m_playerName));
-        strncpy(m_highScores[0][i].m_land, g_highScoreCampaignDefault[i][1],
+        strncpy(m_highScores[0][i].m_land, gHighScoreCampaignDefault[i][1],
                 sizeof(m_highScores[0][i].m_land));
-        m_highScores[0][i].m_days = atoi(g_highScoreCampaignDefault[i][2]);
-        m_highScores[0][i].m_score = atoi(g_highScoreCampaignDefault[i][3]);
+        m_highScores[0][i].m_days = atoi(gHighScoreCampaignDefault[i][2]);
+        m_highScores[0][i].m_score = atoi(gHighScoreCampaignDefault[i][3]);
     }
 }
 

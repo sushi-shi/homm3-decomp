@@ -73,7 +73,7 @@ void advManager::stopCursor(bool standEnd)
         if (g_walkSample)
             gpSoundManager->stopSample(g_walkSample);
         g_walkSample = NULL;
-        g_newWalkSample = NULL;
+        newWalkSample = NULL;
     }
     cursorTurning = 0;
 }
@@ -221,11 +221,11 @@ void advManager::drawCursorAlpha()
 
             if (bHeroMoving) {
                 cursorFrameCount = (cursorFrameCount + 1) % 8;
-                if (!cursorFrameCount && g_newWalkSample) {
+                if (!cursorFrameCount && newWalkSample) {
                     gpSoundManager->stopSample(g_walkSample);
                     g_walkSample =
-                        gpSoundManager->memorySample(g_newWalkSample);
-                    g_newWalkSample = NULL;
+                        gpSoundManager->memorySample(newWalkSample);
+                    newWalkSample = NULL;
                 }
             } else {
                 cursorFrameCount = 0;
@@ -639,9 +639,9 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
             walkSample = cursorSamples[10];
         walkSample->memSample.memLooping = 0;
         if (cursorFrameCount) {
-            g_newWalkSample = walkSample;
+            newWalkSample = walkSample;
         } else {
-            g_newWalkSample = NULL;
+            newWalkSample = NULL;
             gpSoundManager->stopSample(g_walkSample);
             g_walkSample = gpSoundManager->memorySample(walkSample);
         }

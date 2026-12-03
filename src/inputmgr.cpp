@@ -51,9 +51,9 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lP
             if (gpAdvManager == NULL || gpAdvManager->advWindow == NULL
                 || gpAdvManager->advWindow->chatEdit->focus == 0) {
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
-                    appCommand(g_hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
+                    appCommand(hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F4)
-                    appCommand(g_hwndApp, WM_COMMAND, KBWIN_MENU_FULLSCREEN, 0);
+                    appCommand(hwndApp, WM_COMMAND, KBWIN_MENU_FULLSCREEN, 0);
             }
         }
     }
@@ -87,11 +87,11 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lPara
         break;
     case WM_LBUTTONDOWN:
         e->id = MESSAGE_LEFT_BUTTON_DOWN;
-        SetCapture(g_hwndApp);
+        SetCapture(hwndApp);
         break;
     case WM_RBUTTONDOWN:
         e->id = MESSAGE_RIGHT_BUTTON_DOWN;
-        SetCapture(g_hwndApp);
+        SetCapture(hwndApp);
         break;
     case WM_RBUTTONDBLCLK:
         e->id = MESSAGE_RIGHT_BUTTON_DOWN;

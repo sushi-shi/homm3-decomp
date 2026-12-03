@@ -986,7 +986,7 @@ void army::walk(int direction, bool end_walk, bool initial_walk)
 // frames.
 VA(0x0043f2c0, 0x63B)
 DC_ADDRESS(0x0453c8, 0x4d8)
-MAC_ADDRESS(0x04afa0, 0x68c)  // MAC_ABSTRACTION_FROM(tokens1:1b8626a2ce74,31.8986): Windows recovery of the SLimitData/s_combatAreaLimits identities and DC's else-if missile chain; CW reallocates the restructured body (masked 255 -> 241 of 419).
+MAC_ADDRESS(0x04afa0, 0x68c)  // MAC_ABSTRACTION_FROM(tokens1:1b8626a2ce74,31.8986): Windows recovery of the SLimitData/CombatAreaLimits identities and DC's else-if missile chain; CW reallocates the restructured body (masked 255 -> 241 of 419).
 void army::animateMissile(army* armyToAttack)
 {
     if (gpCombatManager->isQuickCombat())
@@ -1030,7 +1030,7 @@ void army::animateMissile(army* armyToAttack)
         gpCombatManager->animateMagicArrow(startX, startY, armyToAttack);
     } else if (is(creatureShootsRay)) {
         GameTime::delay(static_cast<long>(
-            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 115.0f));
+            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 115.0f));
         long color;
         switch (armyType) {
         case eCreatureArchMage:
@@ -1068,9 +1068,9 @@ void army::animateMissile(army* armyToAttack)
         int y = startY - height / 2;
 
         Bitmap16Bit saved(width, height);
-        SLimitData updateArea = heroWindowManager::s_nullLimits;
+        SLimitData updateArea = heroWindowManager::NullLimits;
         const int missileperiod = static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
+            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
         long frame = 0;
         if (nframes > 0) {
@@ -1090,7 +1090,7 @@ void army::animateMissile(army* armyToAttack)
                                   targetX < startX, true);
                 // DC army.cpp:1326-1327: Include, then Clip.
                 updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
-                updateArea.clip(combatManager::s_combatAreaLimits);
+                updateArea.clip(combatManager::CombatAreaLimits);
                 // DC army.cpp:1335/1336 retains the extent calls.
                 if (!gpCombatManager->scrollTo(updateArea, true, true, true))
                     gpCombatManager->updateCombatArea(updateArea);
@@ -1881,7 +1881,7 @@ void army::doAttack(int direction)
     if (armyToAttack->numTroops > 0
         && armyToAttack->canRetaliate(*this) && !killed) {
         GameTime::delay(static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
+            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
         gpCombatManager->currControl = 1 - gpCombatManager->currControl;
         armyToAttack->doAttack(this, counterDirection);
         gpCombatManager->currControl = 1 - gpCombatManager->currControl;
@@ -1892,7 +1892,7 @@ void army::doAttack(int direction)
     if (is(creatureTwoAttacks) && armyToAttack->numTroops > 0 && !is(creatureShootingArmy)
         && !isIncapacitated() && numTroops > 0) {
         GameTime::delay(static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
+            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
         doAttack(armyToAttack, direction);
     }
     if (!armyToAttack->is(creatureImmobilized)) {
@@ -1972,7 +1972,7 @@ bool army::walkTo(int destIndex, bool restore_facing)
                 gpCombatManager->drawFrame(true, false, false, 0, true, false);
             }
             gpCombatManager->lowerDoor();
-            gpCombatManager->Extent = heroWindowManager::s_nullLimits;
+            gpCombatManager->Extent = heroWindowManager::NullLimits;
             initialWalk = true;
         }
         if (gpSearchArray->isMoat(static_cast<short>(nextCell))) {
@@ -3564,7 +3564,7 @@ void army::attackWall(int iTargetGridIndex)
         level = 2;
         break;
     }
-    const type_ballistics_traits& ballistics = g_constBallisticsTraits[level];
+    const type_ballistics_traits& ballistics = const_ballistics_traits[level];
     long shots = ballistics.shots;
     for (long i = 0; i < shots; i++) {
         attackWall(wall, ballistics);
@@ -3648,8 +3648,8 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
         return;
     }
 
-    const int destX = combatManager::s_wallTargets[wall].m_hitX;
-    const int destY = combatManager::s_wallTargets[wall].m_hitY;
+    const int destX = combatManager::wallTargets[wall].m_hitX;
+    const int destY = combatManager::wallTargets[wall].m_hitY;
 
     long startX;
     if (facing == 1)
@@ -3728,7 +3728,7 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
         destY - explosion->GetHeight() / 2,
         destX - explosion->GetWidth() / 2 + explosion->GetWidth() - 1,
         destY - explosion->GetHeight() / 2 + explosion->GetHeight() - 1);
-    gpCombatManager->Extent.clip(combatManager::s_combatAreaLimits);
+    gpCombatManager->Extent.clip(combatManager::CombatAreaLimits);
 
     for (long frame = 0; frame < explosion->GetNumFrames(0); frame++) {
         if (frame == combatManager::WALL_EXPLOSION_HIT_FRAME
@@ -3951,7 +3951,7 @@ void army::setupAnimation()
     if (gpCombatManager->isQuickCombat())
         return;
     hexcell* cell = &gpCombatManager->cell[gridIndex];
-    gpCombatManager->Extent = heroWindowManager::s_nullLimits;
+    gpCombatManager->Extent = heroWindowManager::NullLimits;
     gpCombatManager->SaveBiggestExtent = true;
     gpCombatManager->ComputeExtentOnly = 1;
     drawToBuffer(cell->refX, cell->refY, 0);
@@ -3986,11 +3986,11 @@ void army::playAnimation(int sequence, int nframes, int start_frame)
     if (sequence == cs_walk)
         frameDelay = static_cast<int>(
             static_cast<float>(sMonFrameInfo.iWalkCycleTime)
-            * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
+            * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(stdIcon->GetNumFrames(0)));
     else
         frameDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
+            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
 
     SLimitData bounds = gpCombatManager->Extent;
     for (currFrameIndex = start_frame;
@@ -4003,7 +4003,7 @@ void army::playAnimation(int sequence, int nframes, int start_frame)
             gpWindowManager->screenBitmap,
             frame.iMinX, frame.iMinY, false);
 
-        gpCombatManager->Extent = heroWindowManager::s_nullLimits;
+        gpCombatManager->Extent = heroWindowManager::NullLimits;
         gpCombatManager->SaveBiggestExtent = true;
         gpCombatManager->ComputeExtentOnly = 1;
         drawToBuffer(gpCombatManager->cell[gridIndex].refX,
@@ -4704,7 +4704,7 @@ void army::castSpell(long hex)
         break;
     }
     waitSample(SHOOT_SAMPLE);
-    gpCombatManager->Extent = heroWindowManager::s_nullLimits;
+    gpCombatManager->Extent = heroWindowManager::NullLimits;
     if (originalFacing != facing
         && !gpCombatManager->isQuickCombat())
         turn(true);

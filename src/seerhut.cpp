@@ -559,7 +559,7 @@ std::string type_skill_quest::skillRequirementText(
         if (skills[i] > 0) {
             requirements.push_back(formatString(
                 DATA_COMPGEN(0x00683220, skillRequirementFormat, "%s %i"),
-                g_statNames[i], m_requiredSkills[i]));
+                gStatNames[i], m_requiredSkills[i]));
         }
     }
     return joinTextList(requirements);
@@ -1409,7 +1409,7 @@ std::string type_resource_quest::getRequirementText()
         if (m_resources[i] > 0) {
             requirement = formatString(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                m_resources[i], g_resourceNames[i]);
+                m_resources[i], gResourceNames[i]);
             requirements.push_back(requirement);
         }
     }
@@ -1468,7 +1468,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
         if (playerResources[i] < m_resources[i]) {
             text = formatString(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                m_resources[i], g_resourceNames[i]);
+                m_resources[i], gResourceNames[i]);
             requirements.push_back(text);
 
             resource.resource = i;
@@ -1544,7 +1544,7 @@ void type_resource_quest::setDefaultText()
         if (m_resources[i] > 0) {
             requirement = formatString(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                m_resources[i], g_resourceNames[i]);
+                m_resources[i], gResourceNames[i]);
             requirements.push_back(requirement);
         }
     }
@@ -1704,7 +1704,7 @@ std::string type_belong_to_player_quest::getQuestDescription()
 {
     // Platform difference: Mac lowercases into a stack buffer; Windows keeps
     // a string and calls CRT tolower (setDefaultText likewise).
-    std::string requirement = g_colors[m_requiredOwner];
+    std::string requirement = gColors[m_requiredOwner];
     std::transform(requirement.begin(), requirement.end(),
                    requirement.begin(), ::tolower);
     return formatString(questTexts().m_text3.c_str(),
@@ -1756,7 +1756,7 @@ VA(0x00572940, 0x204)
 MAC_ADDRESS(0x169050, 0x168)
 void type_belong_to_player_quest::setDefaultText()
 {
-    std::string requirement = g_colors[m_requiredOwner];
+    std::string requirement = gColors[m_requiredOwner];
     std::transform(requirement.begin(), requirement.end(),
                    requirement.begin(), ::tolower);
     const TSeerHutQuestText& texts = questTexts();
@@ -1841,7 +1841,7 @@ MAC_ADDRESS(0x169504, 0x110)
 std::string TQuestGuard::getQuickInfoText(int player)
 {
     std::string text;
-    text = g_quickViewText[QUEST_GUARD];
+    text = gQuickViewText[QUEST_GUARD];
 
     if (playerHasInfo(player) && m_quest) {
         text += DATA_COMPGEN(0x006603b0, questGuardQuickInfoSeparator, "\n\n");
@@ -1856,7 +1856,7 @@ MAC_ADDRESS(0x169614, 0x110)
 std::string TQuestGuard::getRolloverText(int player)
 {
     std::string text;
-    text = g_quickViewText[QUEST_GUARD];
+    text = gQuickViewText[QUEST_GUARD];
 
     if (playerHasInfo(player) && m_quest) {
         text += DATA_COMPGEN(0x00660330, questGuardRolloverSeparator, " ");
@@ -2400,7 +2400,7 @@ MAC_ADDRESS(0x16a7cc, 0x150)
 std::string TSeerHut::getRolloverText(int player) const
 {
     if (!playerHasInfo(static_cast<unsigned char>(player)))
-        return g_quickViewText[SEER];
+        return gQuickViewText[SEER];
 
     std::string text;
     text = formatString(
@@ -2420,7 +2420,7 @@ MAC_ADDRESS(0x16a91c, 0x150)
 std::string TSeerHut::getQuickInfoText(int player) const
 {
     if (!playerHasInfo(static_cast<unsigned char>(player)))
-        return g_quickViewText[SEER];
+        return gQuickViewText[SEER];
 
     std::string text;
     text = formatString(

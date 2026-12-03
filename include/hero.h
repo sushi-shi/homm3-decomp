@@ -266,7 +266,7 @@ std::string readLengthPrefixedString(TAbstractFile* infile);
 // 0x6aa9d8, defined in townmgr.cpp. hero.obj reads it at 0x4db7d3,
 // 0x4dd9f1, 0x4dda8d, 0x4e1bad and 0x4e1c13; SetupHeroView treats it as
 // the "hero list is suppressed" latch.
-extern int g_castleOpen;
+extern int castleOpen;
 // movement.txt row 6 column 5 (0x698a94), the Stables bonus: three readers
 // fix the role. DoEventStables adds it to maxMovePoints and movePoints under
 // the flag-bit-1 guard, town.obj's 0x5bd8e0 makes the same pair of adds
@@ -1257,7 +1257,7 @@ public:
     int m_lighthouseBonus;
 };
 SIZE(type_movement_constants, 0x78);
-extern type_movement_constants g_moveConstants;
+extern type_movement_constants move_constants;
 
 // E:\gamedcs\hero.cpp:267
 std::bitset<kNumSpells> markArtifactSpells(int artifactId);

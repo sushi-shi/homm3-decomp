@@ -269,7 +269,7 @@ extern unsigned char g_oneUseEvents[];
 // AI_value_of_observatory indexes the same dword array with the trigger
 // cell's adventure-object type.
 DATA(0x006925ac)
-extern long g_aiEventVisibilityValues[];
+extern long AI_event_visibility_values[];
 
 long aiValueOfObservatory(struct type_point origin, long player_id, long range);
 
@@ -287,7 +287,7 @@ public:
 
 // Dreamcast names this table `const_artifact_effects`; retail indexes the
 // 144 vector objects directly with a 16-byte stride.
-extern std::vector<type_artifact_effect*> g_constArtifactEffects[kNumArtifacts];
+extern std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
 
 // Complete's 0x63ac7c sentinel stream selects the concrete effect class
 // created for each artifact. The numeric order is retail's jump table at

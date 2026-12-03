@@ -865,7 +865,7 @@ void advManager::payForArtifact(hero* current_hero, NewmapCell* cell,
         short artifact = cell->getArtifactIndex();
         if (resource_cost > 0) {
             char resourceName[50];
-            strcpy(resourceName, g_resourceNames[resourceType]);
+            strcpy(resourceName, gResourceNames[resourceType]);
             resourceName[0] = tolower(resourceName[0]);
             sprintf(gText, dialog_text,
                     akArtifactTraits[artifact].m_name,
@@ -2605,7 +2605,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
     }
 
     if (human)
-        normalDialog(g_mineEventText[currentMine->type],
+        normalDialog(gMineEventText[currentMine->type],
                      NORMAL_DIALOG_DEFAULT, -1, -1, currentMine->type,
                      -gMineCharacteristics[currentMine->type], -1, 0, -1, 0,
                      -1, 0);
@@ -2875,14 +2875,14 @@ void advManager::doEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
         if (cell->m_extraInfo == 0) {
             sprintf(gText,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_EMPTY_FORMAT],
-                    g_quickViewText[cell->type]);
+                    gQuickViewText[cell->type]);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             return;
         }
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
-                g_quickViewText[cell->type],
+                gQuickViewText[cell->type],
                 getArmyName(cell->objectIndex, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
@@ -2927,7 +2927,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* current_hero,
         current_hero->giveResource(type, amount);
         if (human_player) {
             char prompt[200];
-            strcpy(prompt, g_resourceNames[type]);
+            strcpy(prompt, gResourceNames[type]);
             prompt[0] = tolower(prompt[0]);
             sprintf(gText,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
@@ -2943,7 +2943,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* current_hero,
             normalDialog(treasure->Message.c_str(), NORMAL_DIALOG_DEFAULT,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         char prompt[52];
-        strcpy(prompt, g_resourceNames[type]);
+        strcpy(prompt, gResourceNames[type]);
         prompt[0] = tolower(prompt[0]);
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
@@ -2977,7 +2977,7 @@ void advManager::doEventResource(NewmapCell* cell, hero* current_hero,
 
     if (human_player) {
         char prompt[200];
-        strcpy(prompt, g_resourceNames[type]);
+        strcpy(prompt, gResourceNames[type]);
         prompt[0] = tolower(prompt[0]);
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
@@ -5530,7 +5530,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
                 result = formatString(
                     DATA_COMPGEN(0x006778a4, resourceQuantityFormat,
                                  "%d %s"),
-                    resource.qualifier, g_resourceNames[j]);
+                    resource.qualifier, gResourceNames[j]);
                 rewardStrings.push_back(result);
             }
         }
@@ -5924,9 +5924,9 @@ int advManager::doNetCombat(CNetMsg* netMsg)
     CCombatInitMsg combatInitMsg;
     combatInitMsg.readMessage(netMsg);
 
-    if (IsIconic(g_hwndApp))
-        ShowWindow(g_hwndApp, SW_RESTORE);
-    SetForegroundWindow(g_hwndApp);
+    if (IsIconic(hwndApp))
+        ShowWindow(hwndApp, SW_RESTORE);
+    SetForegroundWindow(hwndApp);
 
     int fromWho;
     type_point point;

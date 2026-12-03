@@ -649,7 +649,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     else if (which->hasBuilding(HALL_CAPITOL_ID, false))
         hallLevel = 3;
 
-    std::string townSizeName = g_townSizeNames[hallLevel];
+    std::string townSizeName = gTownSizeNames[hallLevel];
 
     Widgets.push_back(new iconWidget(67, 31, 34, 34, 0x7d3, "itmtls.def",
         hallLevel, 0, false, 0, 0x10));

@@ -7,7 +7,7 @@ class town;
 class garrison;
 class armyGroup;
 
-// The garrison constructor's quick-view label is g_quickViewText[GARRISON]
+// The garrison constructor's quick-view label is gQuickViewText[GARRISON]
 // (text.h; retail .bss 0x6a7a70), owned by the text-loading TU.
 
 // Both retail constructors initialize heroWindow directly, install vtable

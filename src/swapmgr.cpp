@@ -2013,9 +2013,9 @@ int swapManager::main(message& msg)
         }
     }
 
-    if (g_chatMan.chatChanged() || g_chatMan.hasOldChat())
+    if (chatMan.chatChanged() || chatMan.hasOldChat())
     {
-        g_chatMan.updateWidget(m_parent->m_chatText, true, 20);
+        chatMan.updateWidget(m_parent->m_chatText, true, 20);
         onChatUpdate();
     }
 
@@ -2045,19 +2045,19 @@ void swapManager::setRolloverText(int codeY)
     {
     case kSwapRolloverPrimaryIcon0: case kSwapRolloverPrimaryIcon1:
     case kSwapRolloverPrimaryIcon2: case kSwapRolloverPrimaryIcon3:
-        sprintf(gText, g_heroScreen[1], g_statNames[codeY - kSwapRolloverPrimaryIcon0]);
+        sprintf(gText, g_heroScreen[1], gStatNames[codeY - kSwapRolloverPrimaryIcon0]);
         break;
 
     case kSwapRolloverLeftPrimary0: case kSwapRolloverLeftPrimary1:
     case kSwapRolloverLeftPrimary2: case kSwapRolloverLeftPrimary3:
         sprintf(gText, g_heroScreen[1],
-                g_statNames[codeY - kSwapRolloverLeftPrimary0]);
+                gStatNames[codeY - kSwapRolloverLeftPrimary0]);
         break;
 
     case kSwapRolloverRightPrimary0: case kSwapRolloverRightPrimary1:
     case kSwapRolloverRightPrimary2: case kSwapRolloverRightPrimary3:
         sprintf(gText, g_heroScreen[1],
-                g_statNames[codeY - kSwapRolloverRightPrimary0]);
+                gStatNames[codeY - kSwapRolloverRightPrimary0]);
         break;
 
     case kSwapRolloverHeroLeft: case kSwapRolloverHeroRight:
@@ -2137,7 +2137,7 @@ void swapManager::setRolloverText(int codeY)
             int skill = m_heroes[0]->getNthSS(
                 codeY - kSwapRolloverLeftSkill0);
             sprintf(gText, g_heroScreen[21],
-                    g_secondarySkillLevels[
+                    gSecondarySkillLevels[
                         m_heroes[0]->getSecondarySkill(TSecondarySkill(skill)) - 1],
                     akSSkillTraits[skill].m_name);
         }
@@ -2151,7 +2151,7 @@ void swapManager::setRolloverText(int codeY)
             int skill = m_heroes[1]->getNthSS(
                 codeY - kSwapRolloverRightSkill0);
             sprintf(gText, g_heroScreen[21],
-                    g_secondarySkillLevels[
+                    gSecondarySkillLevels[
                         m_heroes[1]->getSecondarySkill(TSecondarySkill(skill)) - 1],
                     akSSkillTraits[skill].m_name);
         }

@@ -15,19 +15,19 @@
 // DC wingraph.cpp:235 names PixelFormat as _DDPIXELFORMAT; line 239 reads
 // its RGB mask members. Retail 0x6014f0 passes this complete 32-byte SDK
 // object at 0x68c850 to GetPixelFormat, then reads masks at +0x10/+0x14/+0x18.
-DATA(0x0068c850) extern DDPIXELFORMAT g_pixelFormat;
+DATA(0x0068c850) extern DDPIXELFORMAT PixelFormat;
 
 // Original InitWin; shared view of the locked DirectDraw back surface.
 class Bitmap16Bit;
-extern Bitmap16Bit g_initWin;
+extern Bitmap16Bit InitWin;
 
 DC_ADDRESS(0x0ff780, 0x60)
 inline unsigned rgBto16(int r, int g, int b)
 {
     unsigned color;
-    color = (r * g_pixelFormat.dwRBitMask / 255) & g_pixelFormat.dwRBitMask;
-    color |= (g * g_pixelFormat.dwGBitMask / 255) & g_pixelFormat.dwGBitMask;
-    color |= (b * g_pixelFormat.dwBBitMask / 255) & g_pixelFormat.dwBBitMask;
+    color = (r * PixelFormat.dwRBitMask / 255) & PixelFormat.dwRBitMask;
+    color |= (g * PixelFormat.dwGBitMask / 255) & PixelFormat.dwGBitMask;
+    color |= (b * PixelFormat.dwBBitMask / 255) & PixelFormat.dwBBitMask;
 
     return color;
 }

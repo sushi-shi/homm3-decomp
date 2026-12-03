@@ -6,7 +6,7 @@
 // tables (identical type*11 / type*14 strides) with a per-town-type
 // blacksmith column and the Rampart custom-building columns. text.cpp
 // defines them and text.h declares them (g_buildingInfoNeutral at
-// 0x6a7e24, g_buildingInfoSpecial, ...).
+// 0x6a7e24, gBuildingInfoSpecial, ...).
 
 // The .bss scratch GetBuildingInfo assembles its result into and returns.
 extern char g_infoText[];                       // 0x6aa820

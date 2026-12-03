@@ -3458,7 +3458,7 @@ void combatManager::doBolt(int bHandleResets, int iSourceX, int iSourceY,
 
     iDelay = static_cast<long>(
         static_cast<float>(iDelay)
-        * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]);
+        * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]);
     unsigned long delayTil = GameTime::get() + iDelay;
     int maxBolt = 1;
 
@@ -3759,7 +3759,7 @@ void combatManager::chainLightning(int index, int level, int power)
                     curX = destX;
                     curY = destY;
                     GameTime::delay(static_cast<long>(
-                        combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
+                        combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
                         * 100.0f));
                     drawFrame(true, false, false, 0, true, false);
                 }
@@ -4493,7 +4493,7 @@ void combatManager::earthquake(int level)
         gpMouseManager->hidePointer();
         SaveScreenPostGrid->Grab(gpWindowManager->screenBitmap, 0, 0);
         const int shakeDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
+            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         for (int pass = 0; pass < 3; ++pass) {
             for (int step = 0; step < 15; step++) {
                 unsigned long shakeTil = GameTime::get() + shakeDelay;
@@ -4539,7 +4539,7 @@ void combatManager::earthquake(int level)
     if (drawn != 0
         && !isQuickCombat()) {
         const int frameDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
+            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
         launchSample("WallHit.82m", -1, 3);
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {
@@ -4548,14 +4548,14 @@ void combatManager::earthquake(int level)
             for (int i = 0; i < kNumWallTargets; i++) {
                 if (counts[i] == 0)
                     continue;
-                long x = s_wallTargets[i].m_hitX;
-                long y = s_wallTargets[i].m_hitY;
+                long x = wallTargets[i].m_hitX;
+                long y = wallTargets[i].m_hitY;
                 Extent = SLimitData(
                     x - blast->GetWidth() / 2,
                     y - blast->GetHeight() / 2,
                     x - blast->GetWidth() / 2 + blast->GetWidth() - 1,
                     y - blast->GetHeight() / 2 + blast->GetHeight() - 1);
-                Extent.clip(combatManager::s_combatAreaLimits);
+                Extent.clip(combatManager::CombatAreaLimits);
                 if (frame == g_earthquakeImpactFrame) {
                     damageWall(H3_ENUM_DECODE(TWallTargetId, i), counts[i]);
                 }

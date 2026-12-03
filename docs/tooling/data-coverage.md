@@ -98,7 +98,7 @@ neither closure nor runnability. Unresolved symbols include 177 `__imp_` symbols
 functions must be distinguished before interpreting this as reconstruction debt.
 
 The five ignored duplicate definitions are `soundManager::serviceSounds`,
-`g_systemOptionsHelp`, `g_secondarySkillLevels`, `g_combatOptionsHelp` and
+`gSystemOptionsHelp`, `gSecondarySkillLevels`, `gCombatOptionsHelp` and
 `g_hallInfo`. Each needs ownership review before a real link can be trusted.
 The linker wrapper now preserves the full log and parses decorated C++ names;
 its previous first-word parser incorrectly reported only 288 distinct entries.

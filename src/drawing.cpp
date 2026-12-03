@@ -404,10 +404,10 @@ void combatManager::combatMessage(int command)
     case SELECT_ATTACK_WALL: {
         int wall;
         for (wall = 0; wall < kNumWallTargets; wall++) {
-            if (currentArmy->indexToAttack == s_wallTargets[wall].m_targetHex) {
+            if (currentArmy->indexToAttack == wallTargets[wall].m_targetHex) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT),
                         s_wallTraits[combatTown->townType]
-                                    [s_wallTargets[wall].m_wall].m_name);
+                                    [wallTargets[wall].m_wall].m_name);
                 break;
             }
         }
@@ -465,7 +465,7 @@ void combatManager::resetLimitCreature()
     bFlagEffect[0] = 0;
     bFlagEffect[1] = 0;
     memset(bArcherEffect, 0, sizeof bArcherEffect);
-    Extent = heroWindowManager::s_nullLimits;
+    Extent = heroWindowManager::NullLimits;
 }
 
 VA(0x00493780, 0x44)
@@ -476,10 +476,10 @@ void combatManager::updateCombatArea()
     if (!isQuickCombat()
             && bCombatShowIt) {
         gpWindowManager->updateScreen(
-            combatManager::s_combatAreaLimits.iMinX,
-            combatManager::s_combatAreaLimits.iMinY,
-            combatManager::s_combatAreaLimits.width(),
-            combatManager::s_combatAreaLimits.height());
+            combatManager::CombatAreaLimits.iMinX,
+            combatManager::CombatAreaLimits.iMinY,
+            combatManager::CombatAreaLimits.width(),
+            combatManager::CombatAreaLimits.height());
     }
 }
 
@@ -701,7 +701,7 @@ int combatManager::updateGrid(int bPostGridIsClean, int bSetupGrid)
 
             if (oldGrid) {
                 SLimitData updateLimits =
-                    heroWindowManager::s_nullLimits;
+                    heroWindowManager::NullLimits;
                 for (i = 0; i < COMBAT_GRID_CELLS; i++) {
                     if (iLastDrawGridShade[i] != iCurDrawGridShade[i]
                             || iCurDrawGridShade[i]) {
@@ -709,7 +709,7 @@ int combatManager::updateGrid(int bPostGridIsClean, int bSetupGrid)
                     }
                 }
 
-                updateLimits.clip(combatManager::s_gridAreaLimits);
+                updateLimits.clip(combatManager::GridAreaLimits);
 
                 SaveScreenPreGrid->Draw(
                     updateLimits.iMinX - 58,
@@ -872,7 +872,7 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
 
     SLimitData saveExtent = Extent;
     int saveLimitToExtent = LimitToExtent;
-    Extent = heroWindowManager::s_nullLimits;
+    Extent = heroWindowManager::NullLimits;
     LimitToExtent = 1;
 
     for (i = 0; i < oldHexes.size(); ++i) {
@@ -888,7 +888,7 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
                                   tcell.hexULY + 51));
     }
 
-    Extent.clip(combatManager::s_combatAreaLimits);
+    Extent.clip(combatManager::CombatAreaLimits);
     SaveScreenPostGrid->Draw(
         Extent.iMinX, Extent.iMinY,
         Extent.width(), Extent.height(),
@@ -968,7 +968,7 @@ void combatManager::drawFrame(bool update,
         LimitToExtent = 1;
     }
 
-    if (g_chatMan.chatChanged()) {
+    if (chatMan.chatChanged()) {
         bLimitCreatureEffect = bLimitDraw = LimitToExtent = 0;
         if (bBackgroundDrawn) {
             SaveScreenPostGrid->Draw(
@@ -1119,7 +1119,7 @@ void combatManager::drawFrame(bool update,
             glTimers[0],
             static_cast<long>(
                 iDelay
-                * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]));
+                * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]));
     }
 
     if (update) {
@@ -1128,7 +1128,7 @@ void combatManager::drawFrame(bool update,
             return;
         }
 
-        Extent.clip(combatManager::s_combatAreaLimits);
+        Extent.clip(combatManager::CombatAreaLimits);
         updateCombatArea(Extent);
     }
 
@@ -1451,7 +1451,7 @@ int combatManager::drawSpellEffect(const CSprite* sprite, int frame,
 {
     SLimitData limits(x, y, x + sprite->GetWidth() - 1,
                       y + sprite->GetHeight() - 1);
-    limits.clip(combatManager::s_combatAreaLimits);
+    limits.clip(combatManager::CombatAreaLimits);
 
     // DC drawing.cpp:1809 calls ScrollTo before extent accumulation; the
     // fixed-viewport helper emits no code.
@@ -1486,7 +1486,7 @@ int combatManager::drawSpriteObject(const CSprite* sprite, int frame,
     SLimitData limits(x, y, x + sprite->GetWidth() - 1,
                       y + sprite->GetHeight() - 1);
 
-    limits.clip(combatManager::s_combatAreaLimits);
+    limits.clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
         Extent.include(limits);
@@ -1556,7 +1556,7 @@ int combatManager::drawWall(const Bitmap816* image, int x, int y,
 {
     SLimitData limits(dx, dy, dx + w - 1, dy + h - 1);
 
-    limits.clip(combatManager::s_combatAreaLimits);
+    limits.clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
         Extent.include(limits);
@@ -1584,7 +1584,7 @@ int combatManager::drawObject(const Bitmap816* image, int x, int y)
                       x + image->GetWidth() - 1,
                       y + image->GetHeight() - 1);
 
-    limits.clip(combatManager::s_combatAreaLimits);
+    limits.clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
         Extent.include(limits);
@@ -1613,7 +1613,7 @@ int combatManager::drawMoatOverlay(int index)
         s_wallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
     SLimitData moatExtent(tcell.hexULX, tcell.hexULY + 36,
                            tcell.hexULX + 43, tcell.hexULY + 41);
-    moatExtent.clip(combatManager::s_combatAreaLimits);
+    moatExtent.clip(combatManager::CombatAreaLimits);
 
     Bitmap816* image = wallImages[WALL_TRAITS_ROW_MOAT][0];
     if (!image)
@@ -1733,7 +1733,7 @@ void combatManager::computeMaxExtent()
         }
     }
 
-    Extent.clip(combatManager::s_combatAreaLimits);
+    Extent.clip(combatManager::CombatAreaLimits);
 }
 
 VA(0x00495f50, 0x17c)
@@ -1763,7 +1763,7 @@ void combatManager::computeExtent(const CSprite* sprite, int sequence,
     psLimitData->iMaxY = y + sprite->GetCroppedY(sequence, frame)
         + sprite->GetCroppedHeight(sequence, frame) - 1;
 
-    psLimitData->clip(combatManager::s_combatAreaLimits);
+    psLimitData->clip(combatManager::CombatAreaLimits);
     if (SaveBiggestExtent)
         Extent.include(*psLimitData);
 }

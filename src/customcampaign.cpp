@@ -635,7 +635,7 @@ std::string TCampaignPrimarySkillBonus::getText() const
         if (m_skills[stat] > 0) {
             list += formatString(
                 DATA_COMPGEN(0x00677278, primarySkillBonusFormat, "+%d %s"),
-                m_skills[stat], g_statNames[stat]);
+                m_skills[stat], gStatNames[stat]);
             --remaining;
             if (remaining == 1)
                 list += g_generalText->GetText(GENERAL_TEXT_LIST_AND);
@@ -699,7 +699,7 @@ MAC_ADDRESS(0x092d3c, 0x80)
 std::string TCampaignSecondarySkillBonus::getText() const
 {
     return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SKILL_FORMAT),
-                         g_secondarySkillLevels[m_level - 1],
+                         gSecondarySkillLevels[m_level - 1],
                          akSSkillTraits[m_skill].m_name);
 }
 
@@ -777,7 +777,7 @@ std::string TCampaignResourceBonus::getText() const
     case CRYSTAL:
     case GEMS:
     case GOLD:
-        name = g_resourceNames[m_resource];
+        name = gResourceNames[m_resource];
         break;
     case kWoodAndOre:
         name = g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_WOOD_AND_ORE);
@@ -2589,7 +2589,7 @@ void TCampaignBrief::MapTextStruct::play()
                     if (speechDone)
                         speechEnd = GameTime::get();
                 }
-            } else if (music && AIL_stream_status(g_mp3Stream)
+            } else if (music && AIL_stream_status(MP3stream)
                                     != AIL_STREAM_PLAYING) {
                 gConfig.musicOn /= 2;
                 gpSoundManager->startMP3(music, 0, 1);

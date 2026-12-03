@@ -60,7 +60,7 @@ mac_section = 1
 mac_offset = 0x5502ec
 mac_size = 0x10
 sha256 = "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
-evidence = "The Mac dialog-icon primary-skill arm indexes a four-pointer table loaded from TOC 1+0xad0 at 0x116c0c and 0x116c48. The source-owned array is g_statNames; external address binding covers its four Mac pointer cells, not their runtime contents."
+evidence = "The Mac dialog-icon primary-skill arm indexes a four-pointer table loaded from TOC 1+0xad0 at 0x116c0c and 0x116c48. The source-owned array is gStatNames; external address binding covers its four Mac pointer cells, not their runtime contents."
 
 [[data]]
 retail_va = 0x00687f58
@@ -100,7 +100,7 @@ mac_section = 1
 mac_offset = 0x550300
 mac_size = 0x20
 sha256 = "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-evidence = "The ordinary setter uses canonical g_colors[8], defined by src/text.cpp at retail0x006a7df8; its earlier g_playerColorNames spelling was provisional. The Mac player-color arm indexes eight pointer cells at TOC 1+0x77c -> BSS 1+0x550300. The current full-TU object emits the same canonical g_colors IL reference; the source DATA definition owns its name and only external storage is bound."
+evidence = "The ordinary setter uses canonical gColors[8], defined by src/text.cpp at retail0x006a7df8; its earlier g_playerColorNames spelling was provisional. The Mac player-color arm indexes eight pointer cells at TOC 1+0x77c -> BSS 1+0x550300. The current full-TU object emits the same canonical gColors IL reference; the source DATA definition owns its name and only external storage is bound."
 
 [[data]]
 retail_va = 0x006a7570
@@ -110,7 +110,7 @@ mac_section = 1
 mac_offset = 0x5502dc
 mac_size = 0xc
 sha256 = "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b"
-evidence = "The Mac secondary-skill arm loads TOC 1+0xacc -> three-pointer BSS span 1+0x5502dc at 0x116d74 and indexes qualifier modulo three. The source-owned g_secondarySkillLevels extern supplies the Windows identity; external storage only."
+evidence = "The Mac secondary-skill arm loads TOC 1+0xacc -> three-pointer BSS span 1+0x5502dc at 0x116d74 and indexes qualifier modulo three. The source-owned gSecondarySkillLevels extern supplies the Windows identity; external storage only."
 
 [[data]]
 retail_va = 0x0067dcf0
@@ -326,4 +326,4 @@ mac_section = 1
 mac_offset = 0x550348
 mac_size = 0x20
 sha256 = "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-evidence = "Canonical src/text.cpp owns eight g_resourceNames pointers at retail 0x006a5e64; the seerhut consumer independently names the same address. Mac DisplayVCWinLoss loads TOC 1+0x780 -> zero-filled external table 1+0x550348 at 0x113214 and indexes its resource-name pointer at 0x1138cc. Eight pointer cells are address-bound without claiming initialized contents."
+evidence = "Canonical src/text.cpp owns eight gResourceNames pointers at retail 0x006a5e64; the seerhut consumer independently names the same address. Mac DisplayVCWinLoss loads TOC 1+0x780 -> zero-filled external table 1+0x550348 at 0x113214 and indexes its resource-name pointer at 0x1138cc. Eight pointer cells are address-bound without claiming initialized contents."

@@ -30,8 +30,8 @@ static int g_currScreenShot;
 // Original ScreenLimits/NullLimits, DC winmgr.cpp:54/56. Retail startup
 // 0x602110/0x602140 constructs these immediately before the manager ctor.
 // NullLimits is the empty accumulator copied by combat drawing callers.
-DATA(0x006aad00) const SLimitData heroWindowManager::s_screenLimits(0, 0, 799, 599);
-DATA(0x006aace8) const SLimitData heroWindowManager::s_nullLimits(799, 599, 0, 0);
+DATA(0x006aad00) const SLimitData heroWindowManager::ScreenLimits(0, 0, 799, 599);
+DATA(0x006aace8) const SLimitData heroWindowManager::NullLimits(799, 599, 0, 0);
 
 VA(0x00602170, 0x38)
 DC_ADDRESS(0x19a7ec, 0x54)
@@ -63,8 +63,8 @@ int heroWindowManager::open(int newPriority)
         memError();
 
     // DC winmgr.cpp:112 calls these four InitWin accessors.
-    screenBitmap->reference(g_initWin.GetWidth(), g_initWin.GetHeight(),
-                            g_initWin.GetPitch(), g_initWin.GetMap(0, 0));
+    screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
+                            InitWin.GetPitch(), InitWin.GetMap(0, 0));
     screenBitmap->FillRect(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0);
 
     RECT tempRect;

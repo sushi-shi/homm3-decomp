@@ -42,12 +42,12 @@ void stopMouseThread();
 // Definition order from retail's initializer table (0x5521c0, 0x552260,
 // 0x552290, 0x5522b0, all ahead of calcCrcLong): chat manager, log file,
 // this player's info, turn duration.
-DATA(0x0069d7b0) CChatManager g_chatMan(20);
+DATA(0x0069d7b0) CChatManager chatMan(20);
 
-DATA(0x0069d648) CLogFile g_logFile(
+DATA(0x0069d648) CLogFile logFile(
     DATA_COMPGEN(0x00682a3c, remoteGameLogName, "game.log"));
 
-VA_COMPGEN(0x00552260, 0x2A, STATIC_CTOR, g_logFile)
+VA_COMPGEN(0x00552260, 0x2A, STATIC_CTOR, logFile)
 
 DATA(0x0069d608) CNetPlayerInfo g_thisNetPlayerInfo;
 DATA(0x0069d630) CTurnDuration g_turnDuration;
@@ -217,7 +217,7 @@ bool CDPlayHeroes::pollRemote()
     if (m_hRes != DPLAY_RECEIVE_ERROR_NO_MESSAGES) {
         char description[256];
         getErrorDesc(m_hRes, description);
-        g_logFile.log(DATA_COMPGEN(0x00682a98, dplayReceiveErrorLog,
+        logFile.log(DATA_COMPGEN(0x00682a98, dplayReceiveErrorLog,
                                 "DPlay Receive error [%s]"),
                     description);
         return false;
@@ -238,7 +238,7 @@ DATA(0x0069d80c) bool g_lobbyLaunched;
 // correspondence; the names and types are the Dreamcast CodeView globals.
 // Retail-only byte armed when player-drop recovery resumes through
 // game::NextPlayer. No surviving symbol attests a semantic name.
-DATA(0x0069d804) unsigned char g_gameMode;
+DATA(0x0069d804) unsigned char GameMode;
 DATA(0x0069d80d) unsigned char g_playerDrop;
 DATA(0x0069d80e) unsigned char g_weMoved;
 DATA(0x00682a38) unsigned char g_followPlayerMode = 1;
@@ -261,7 +261,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
 #if defined(HOMM3_TARGET_MAC)
             // Mac retains a diagnostic call here; the Windows snapshot has
             // neither the call nor its string (docs/vc6/variadic-members.md).
-            g_logFile.log("Recieved RS_PING from %d", pNetMsg->m_dpidFrom);
+            logFile.log("Recieved RS_PING from %d", pNetMsg->m_dpidFrom);
 #endif
             transmitRemoteDataDPID(
                 &CPingResponseMsg(
@@ -288,7 +288,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
 #if defined(HOMM3_TARGET_MAC)
             // Same logging snapshot difference at Mac 0x210adc; both the call
             // and the RS_DESTROY_PLAYER format string are absent on Windows.
-            g_logFile.log("Recieved RS_DESTROY_PLAYER from %d [kill %d]",
+            logFile.log("Recieved RS_DESTROY_PLAYER from %d [kill %d]",
                           pNetMsg->m_dpidFrom, dpid);
 #endif
             if (dpid == g_thisNetPlayerInfo.dpid) {
@@ -468,10 +468,10 @@ bool CDPlayHeroes::sendIt(CNetMsg* pMsg, unsigned long dpidTo,
             || getLastError() == DPLAY_SEND_ERROR_INVALID_PARAMETER) {
             char errorDescription[256];
             getErrorDesc(getLastError(), errorDescription);
-            g_logFile.log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
+            logFile.log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
                                     "DPlay Send error [%s]"),
                         errorDescription);
-            g_logFile.log(DATA_COMPGEN(0x00682abc, invalidSendPlayerLog,
+            logFile.log(DATA_COMPGEN(0x00682abc, invalidSendPlayerLog,
                                     "Sending to invalid player? [%d]"),
                         dpidTo);
             if (getLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER) {
@@ -484,7 +484,7 @@ bool CDPlayHeroes::sendIt(CNetMsg* pMsg, unsigned long dpidTo,
         if (!sent) {
             char errorDescription[256];
             getErrorDesc(getLastError(), errorDescription);
-            g_logFile.log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
+            logFile.log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
                                     "DPlay Send error [%s]"),
                         errorDescription);
             GameTime::delay(200);
@@ -530,7 +530,7 @@ DC_ADDRESS(0x11c1f8, 0x30)
 MAC_ADDRESS(0x21100c, 0x7c)
 void CDPlayHeroes::handlePlayerDrop(unsigned long dpid)
 {
-    g_logFile.log(DATA_COMPGEN(0x00682a78, playerDroppedLog,
+    logFile.log(DATA_COMPGEN(0x00682a78, playerDroppedLog,
                             "********Player dropped---->[%d]"),
                 dpid);
     CPlayerDropMsg msg(dpid);
@@ -570,7 +570,7 @@ CNetMsgHandler* CDPlayHeroes::getNetMsgHandler()
 }
 
 // Original: CChatManager::CChatManager; remote.cpp:804
-// g_chatMan is constructed with 20 lines; Complete adds the Miles handle at
+// chatMan is constructed with 20 lines; Complete adds the Miles handle at
 // +0x28 between isSysMsg and the five sample stores.
 DC_ADDRESS(0x11c298, 0x7c)
 MAC_ADDRESS(0x2113a0, 0x7c)
@@ -979,7 +979,7 @@ void CChatManager::clearChat()
 }
 
 // Original bug: the new size is never stored; both arrays are sized from the
-// current maxLines (the constructor sets it first, so g_chatMan's 20 holds).
+// current maxLines (the constructor sets it first, so chatMan's 20 holds).
 VA(0x005540d0, 0x9C)
 DC_ADDRESS(0x11cabc, 0x68)
 MAC_ADDRESS(0x212058, 0xc0)
@@ -1148,7 +1148,7 @@ DC_ADDRESS(0x11ce14, 0x54)
 MAC_ADDRESS(0x21297c, 0xd4)
 unsigned char initRemote(eNetGameType iMPType, const char* sUserName)
 {
-    g_gameMode = static_cast<unsigned char>(iMPType);
+    GameMode = static_cast<unsigned char>(iMPType);
     g_followPlayerMode = 0;
     g_weMoved = 0;
 
@@ -1167,9 +1167,9 @@ DC_ADDRESS(0x11ce68, 0xcc)
 MAC_ADDRESS(0x212a50, 0x138)
 void remoteCleanup()
 {
-    g_gameMode = 0;
+    GameMode = 0;
     iMPNetProtocol = MP_SINGLE;
-    g_chatMan.clearChat();
+    chatMan.clearChat();
 
     if (gbRemoteOn) {
         if (g_dPlay) {
@@ -1242,9 +1242,9 @@ void sendChat(const char* cChat, int toWho)
     if (strcmpi(cChat,
                  g_generalText->GetText(GENERAL_TEXT_CHAT_PING_COMMAND)) == 0) {
         if (toWho == NET_MESSAGE_RECIPIENT_ALL) {
-            g_chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_CHAT_PING_ALL));
+            chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_CHAT_PING_ALL));
         } else {
-            g_chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_CHAT_PING_PLAYER_FORMAT),
+            chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_CHAT_PING_PLAYER_FORMAT),
                 gpGame->getPlayerName(toWho));
         }
 
@@ -1263,7 +1263,7 @@ void sendChat(const char* cChat, int toWho)
             recipientName = DATA_COMPGEN(
                 0x00682b54, chatUnknownRecipient, "???");
 
-        g_chatMan.addChat(
+        chatMan.addChat(
             DATA_COMPGEN(0x00682b44, chatNonHumanLineFormat,
                          "%s: (%s:%s) %s"),
             gpGame->getPlayerName(gpGame->getLocalPlayerGamePos()),
@@ -1277,7 +1277,7 @@ void sendChat(const char* cChat, int toWho)
             cChat);
         outgoingChat = transformedChat;
     } else {
-        g_chatMan.addChat(
+        chatMan.addChat(
             DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
             gpGame->getPlayerName(gpGame->getLocalPlayerGamePos()),
             cChat);
@@ -1292,7 +1292,7 @@ DC_ADDRESS(0x11d1c8, 0x22)
 MAC_ADDRESS(0x212f90, 0x48)
 void receiveChat(char* cChat, int fromWho)
 {
-    g_chatMan.addChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
+    chatMan.addChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
         gpGame->getPlayerName(fromWho), cChat);
 }
 
@@ -1559,7 +1559,7 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
                     return onPlayerDrop(netMsg, msg);
 
                 case RS_SET_AS_HOST:
-                    g_chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+                    chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
                     break;
 
                 case RS_SESSION_LOST:
@@ -1609,7 +1609,7 @@ unsigned char createDPlayObject()
         return 0;
 
     g_dPlay->setGuid(guidHeroes3);
-    g_logFile.log(DATA_COMPGEN(0x00682b58, remoteDPlayInitialized,
+    logFile.log(DATA_COMPGEN(0x00682b58, remoteDPlayInitialized,
                              "DPlay initialized"));
     return 1;
 }
@@ -1747,7 +1747,7 @@ VA(0x00555aa0, 0x443)  // anchor-IAT/vtable/data + dc-xref/order-map
 DC_ADDRESS(0x11d9ac, 0x210)
 unsigned char handleMPlayerLaunch()
 {
-    g_logFile.log(DATA_COMPGEN(0x00682c50, remoteMPlayerDetected,
+    logFile.log(DATA_COMPGEN(0x00682c50, remoteMPlayerDetected,
                             "Detected MPlayer launch."));
 
     giNumHumanPlayers = 1;
@@ -1755,7 +1755,7 @@ unsigned char handleMPlayerLaunch()
     iMPNetProtocol = MP_TCP;
 
     if (gbMPlayerHost) {
-        g_logFile.log(DATA_COMPGEN(0x00682c34, remoteMPlayerHost,
+        logFile.log(DATA_COMPGEN(0x00682c34, remoteMPlayerHost,
                                 "We are the MPlayer host."));
         if (!initConnection(
                 DATA_COMPGEN(0x00691210, remoteMPlayerEmptyAddress, ""), NULL))
@@ -1766,7 +1766,7 @@ unsigned char handleMPlayerLaunch()
                 4, 8, NULL))
             return 0;
     } else {
-        g_logFile.log(DATA_COMPGEN(0x00682c00, remoteMPlayerClient,
+        logFile.log(DATA_COMPGEN(0x00682c00, remoteMPlayerClient,
                                 "We are a MPlayer client. Host IP=%s"),
                     gcTCPAddress);
         if (!initConnection(gcTCPAddress, NULL))
@@ -1807,7 +1807,7 @@ unsigned char handleMPlayerLaunch()
         return 0;
 
     g_thisNetPlayerInfo.m_version = version;
-    g_logFile.log(DATA_COMPGEN(0x00682be0, remoteMPlayerConnected,
+    logFile.log(DATA_COMPGEN(0x00682be0, remoteMPlayerConnected,
                             "Successful MPlayer connection."));
     strcpy(g_thisNetPlayerInfo.sName,
            gConfig.cNetName);
@@ -1829,7 +1829,7 @@ unsigned char lobbyLaunchConnect()
         return 0;
     }
 
-    g_logFile.log(DATA_COMPGEN(0x00682d7c, lobbyGettingSettings,
+    logFile.log(DATA_COMPGEN(0x00682d7c, lobbyGettingSettings,
                             "Getting connection settings..."));
     DPLCONNECTION* connection =
         g_dPlay->getConnectionSettings(0, NULL);
@@ -1839,41 +1839,41 @@ unsigned char lobbyLaunchConnect()
     if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
             DPLAY_SESSION_MIGRATE_HOST | DPLAY_SESSION_KEEP_ALIVE;
-        g_logFile.log(DATA_COMPGEN(0x00682d68, lobbyIsHost,
+        logFile.log(DATA_COMPGEN(0x00682d68, lobbyIsHost,
                                 "We are the host...."));
     } else {
-        g_logFile.log(DATA_COMPGEN(0x00682d54, lobbyIsGuest,
+        logFile.log(DATA_COMPGEN(0x00682d54, lobbyIsGuest,
                                 "We are a guest...."));
     }
-    g_logFile.log(DATA_COMPGEN(0x00682d2c, lobbyMaxPlayers,
+    logFile.log(DATA_COMPGEN(0x00682d2c, lobbyMaxPlayers,
                             "CDPlayLobby::Connect - MaxPlayers: %d"),
                 connection->lpSessionDesc->dwMaxPlayers);
-    g_logFile.log(DATA_COMPGEN(0x00682d00, lobbyCurrentPlayers,
+    logFile.log(DATA_COMPGEN(0x00682d00, lobbyCurrentPlayers,
                             "CDPlayLobby::Connect - CurrentPlayers: %d"),
                 connection->lpSessionDesc->dwCurrentPlayers);
 
     if (!g_dPlay->SetConnectionSettings(0, connection)) {
-        g_logFile.log(DATA_COMPGEN(0x00682cdc, lobbySetSettingsError,
+        logFile.log(DATA_COMPGEN(0x00682cdc, lobbySetSettingsError,
                                 "Error setting connection settings!"));
         delete connection;
         return 0;
     }
 
     CHourGlass hourGlass(true);
-    g_logFile.log(DATA_COMPGEN(0x00682cc4, lobbyAttemptingConnect,
+    logFile.log(DATA_COMPGEN(0x00682cc4, lobbyAttemptingConnect,
                             "Attempting connect..."));
     if (!g_dPlay->Connect()) {
-        g_logFile.log(DATA_COMPGEN(0x00682ca0, lobbyConnectError,
+        logFile.log(DATA_COMPGEN(0x00682ca0, lobbyConnectError,
                                 "Error connecting to lobby session!"));
         char description[256];
         g_dPlay->getErrorDesc(g_dPlay->getLastError(), description);
-        g_logFile.log(DATA_COMPGEN(0x00682c90, lobbyLastError,
+        logFile.log(DATA_COMPGEN(0x00682c90, lobbyLastError,
                                 "Last error=[%s]"), description);
         delete connection;
         return 0;
     }
 
-    g_logFile.log(DATA_COMPGEN(0x00682c7c, lobbyConnected,
+    logFile.log(DATA_COMPGEN(0x00682c7c, lobbyConnected,
                             "Successful connect!"));
     strncpy(gConfig.cNetName,
             connection->lpPlayerName->lpszShortNameA, 21);
@@ -1881,7 +1881,7 @@ unsigned char lobbyLaunchConnect()
     // Original bug: the name field is char[21], so this terminator lands on
     // the byte after it in gConfig.
     gConfig.cNetName[21] = 0;
-    g_logFile.log(DATA_COMPGEN(0x00682c6c, lobbyUserName,
+    logFile.log(DATA_COMPGEN(0x00682c6c, lobbyUserName,
                             "Username=[%s]"),
                 gConfig.cNetName);
 
@@ -1972,10 +1972,10 @@ void handlePlayerDrop(unsigned long dpid)
     if (playerPos == -1)
         return;
 
-    g_logFile.log(DATA_COMPGEN(0x00682df8, handlingPlayerDropLog,
+    logFile.log(DATA_COMPGEN(0x00682df8, handlingPlayerDropLog,
                             "Handling player drop [%d]"),
                 dpid);
-    g_chatMan.playerDropMsg(
+    chatMan.playerDropMsg(
                   g_generalText->GetText(GENERAL_TEXT_PLAYER_DROPPED_FORMAT),
                   gpGame->player[playerPos].cName);
     updateCurrentPlayers();
@@ -1988,13 +1988,13 @@ void handlePlayerDrop(unsigned long dpid)
 
         if (g_dPlay->isHost()) {
             if (g_netLocalGamePos == gpGame->getLocalPlayerGamePos()) {
-                g_logFile.log(DATA_COMPGEN(
+                logFile.log(DATA_COMPGEN(
                                 0x00682dc8, hostWasLastPlayerLog,
                                 "Host [%d] was last player... time to recover..."),
                             g_thisNetPlayerInfo.dpid);
                 onPlayerDropUpdateMsg(dpid);
             } else {
-                g_logFile.log(DATA_COMPGEN(
+                logFile.log(DATA_COMPGEN(
                                 0x00682d9c, playerWasLastPlayerLog,
                                 "%d was last player... time to recover..."),
                             dpid);
@@ -2013,7 +2013,7 @@ DC_ADDRESS(0x11e0f4, 0xd8)
 MAC_ADDRESS(0x21405c, 0xe0)
 void handleNewHost()
 {
-    g_logFile.log(DATA_COMPGEN(0x00682e14, handleNewHostLog,
+    logFile.log(DATA_COMPGEN(0x00682e14, handleNewHostLog,
                             "HandleNewHost"));
     if (!gpGame->isHuman(g_playerTurn)) {
         g_netLocalGamePos = getPriorPlayer(g_netLocalGamePos);
@@ -2025,7 +2025,7 @@ void handleNewHost()
                 &msg, g_netLocalGamePos, false, true);
         }
     }
-    g_chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+    chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
 }
 
 // E:\gamedcs\remote.cpp:2317. Dreamcast supplies the public boundary and
@@ -2037,7 +2037,7 @@ DC_ADDRESS(0x11e1cc, 0x1d0)
 MAC_ADDRESS(0x21413c, 0x1d4)  // anchor-string + callgraph + dc-order-map
 void onPlayerDropUpdateMsg(unsigned long dpid)
 {
-    g_logFile.log(DATA_COMPGEN(0x00682e24, playerDropUpdateLog,
+    logFile.log(DATA_COMPGEN(0x00682e24, playerDropUpdateLog,
                             "OnPlayerDropUpdateMsg (%d)"),
                 dpid);
 
@@ -2329,7 +2329,7 @@ int CWaitForRemoteBattleDlg::handleMessage(message& msg)
                 return onPlayerDrop(netMsg, msg);
 
             case RS_SET_AS_HOST:
-                g_chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+                chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
                 break;
 
             case RS_SESSION_LOST:
@@ -2724,9 +2724,9 @@ void CTurnDuration::checkForWarning()
     if (timeLeft > 60000) {
         float minutes = timeLeft / 60000.0f;
         if (minutes >= 0.8 && minutes <= 1.2)
-            g_chatMan.turnDurationMsg((*g_generalText)[GENERAL_TEXT_TURN_ONE_MINUTE_REMAINING]);
+            chatMan.turnDurationMsg((*g_generalText)[GENERAL_TEXT_TURN_ONE_MINUTE_REMAINING]);
         else
-            g_chatMan.turnDurationMsg((*g_generalText)[GENERAL_TEXT_TURN_MINUTES_REMAINING_FORMAT], minutes);
+            chatMan.turnDurationMsg((*g_generalText)[GENERAL_TEXT_TURN_MINUTES_REMAINING_FORMAT], minutes);
     } else {
         // A 29-second remainder is announced as the 30-second mark. The
         // bound is a named local rather than an enumerator: a new type in
@@ -2736,9 +2736,9 @@ void CTurnDuration::checkForWarning()
         if (seconds == roundUpSeconds)
             seconds = 30;
         if (seconds == 1)
-            g_chatMan.turnDurationMsg((*g_generalText)[GENERAL_TEXT_TURN_ONE_SECOND_REMAINING]);
+            chatMan.turnDurationMsg((*g_generalText)[GENERAL_TEXT_TURN_ONE_SECOND_REMAINING]);
         else
-            g_chatMan.turnDurationMsg((*g_generalText)[GENERAL_TEXT_TURN_SECONDS_REMAINING_FORMAT], seconds);
+            chatMan.turnDurationMsg((*g_generalText)[GENERAL_TEXT_TURN_SECONDS_REMAINING_FORMAT], seconds);
     }
 
     m_lastWarned = currTime;

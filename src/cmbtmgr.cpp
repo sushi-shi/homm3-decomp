@@ -90,7 +90,7 @@ DATA(0x0063bd40) const TCombatHeroSprite g_combatHeroSprites[kNumTownTypes][2] =
     { { "CH014.DEF", 99, 58, 5 }, { "CH015.DEF", 95, 52, 5 } },
     { { "CH16.DEF", 99, 58, 5 }, { "CH17.DEF", 95, 52, 5 } }
 };
-DATA(0x0063be60) const combatManager::TWallTarget combatManager::s_wallTargets[kNumWallTargets] = {
+DATA(0x0063be60) const combatManager::TWallTarget combatManager::wallTargets[kNumWallTargets] = {
     { 255, -1, 586, 48, TWallSection(5) },
     { 29, 1, 564, 128, TWallSection(6) },
     { 62, 4, 520, 212, TWallSection(8) },
@@ -242,7 +242,7 @@ DATA(0x0063cf18) const combatManager::TObstacleInfo combatManager::s_wallObstacl
     { 0, 0, 4, 1, 3, 0, { 0, -16, -34, 0, 0, 0, 0, 0 }, "C07spF10.def" },
     { 0, 0, 3, 1, 1, 0, { 0, 0, 0, 0, 0, 0, 0, 0 }, "C07spF61.def" }
 };
-DATA(0x0063cf7c) const float combatManager::s_combatSpeedMod[3] = { 1.0f, 0.6299999952316284f, 0.4000000059604645f };
+DATA(0x0063cf7c) const float combatManager::CombatSpeedMod[3] = { 1.0f, 0.6299999952316284f, 0.4000000059604645f };
 DATA(0x0063cf88) const combatManager::TArcherTraits combatManager::s_archerTraits[kNumTownTypes] = {
     { static_cast<TCreatureType>(2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, 780, 238, 648, 566, 596, 80, "plcbowx.def" },
     { eCreatureWoodElf, 786, 240, 625, 563, 595, 81, "pelfx.def" },
@@ -496,15 +496,15 @@ DATA(0x0066d848) combatManager::TWallTraits combatManager::s_wallTraits[kNumTown
 // (DC cmbtmgr.cpp:80/83/86). Retail startup 0x462610/0x462640/0x462670
 // and the paired clipping/door callers identify each four-word aggregate.
 // Complete's grid starts at x=58; the older Dreamcast grid starts at x=53.
-DATA(0x00694f18) const SLimitData combatManager::s_combatAreaLimits(0, 0, 799, 555);
-DATA(0x00694ec8) const SLimitData combatManager::s_gridAreaLimits(58, 86, 740, 557);
-DATA(0x00694f30) const SLimitData combatManager::s_drawbridgeLimits(365, 211, 542, 380);
+DATA(0x00694f18) const SLimitData combatManager::CombatAreaLimits(0, 0, 799, 555);
+DATA(0x00694ec8) const SLimitData combatManager::GridAreaLimits(58, 86, 740, 557);
+DATA(0x00694f30) const SLimitData combatManager::DrawbridgeLimits(365, 211, 542, 380);
 // Retail's initializer table (0x462610..0x462730) runs these in the class's
 // declaration order: the hero limits before the building and tower ones.
-DATA(0x00694f08) const SLimitData combatManager::s_leftHeroLimits(0, 16, 57, 127);
-DATA(0x00694ef0) const SLimitData combatManager::s_rightHeroLimits(741, 16, 799, 127);
-DATA(0x00694ea8) const SLimitData combatManager::s_mainBuildingLimits(742, 160, 799, 337);
-DATA(0x00694ed8) const SLimitData combatManager::s_upperTowerLimits(564, 0, 651, 85);
+DATA(0x00694f08) const SLimitData combatManager::LeftHeroLimits(0, 16, 57, 127);
+DATA(0x00694ef0) const SLimitData combatManager::RightHeroLimits(741, 16, 799, 127);
+DATA(0x00694ea8) const SLimitData combatManager::MainBuildingLimits(742, 160, 799, 337);
+DATA(0x00694ed8) const SLimitData combatManager::UpperTowerLimits(564, 0, 651, 85);
 
 
 // Retail scalar state; startup initial values come from the pinned image.
@@ -635,7 +635,7 @@ int combatManager::open(int newPriority)
     currControl = 1;
     currArmyGroup = 1;
     currArmyIndex = 0;
-    g_chatMan.pauseTimeOuts();
+    chatMan.pauseTimeOuts();
     bCombatShowIt = 1;
 
     if (isQuickCombat()) {
@@ -708,7 +708,7 @@ int combatManager::open(int newPriority)
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;
     }
 
-    g_chatMan.resumeTimeOuts();
+    chatMan.resumeTimeOuts();
     netMsgHandlerPause = new CNetMsgHandlerPause();
     nextArmy(false);
     return 0;
@@ -1400,13 +1400,13 @@ DC_ADDRESS(0x05f058, 0x176)
 MAC_ADDRESS(0x0700d8, 0x2fc)
 int combatManager::getGridIndex(int x, int y) const
 {
-    if (combatManager::s_leftHeroLimits.contains(x, y))
+    if (combatManager::LeftHeroLimits.contains(x, y))
         return 252;
-    if (combatManager::s_rightHeroLimits.contains(x, y))
+    if (combatManager::RightHeroLimits.contains(x, y))
         return 253;
-    if (combatManager::s_mainBuildingLimits.contains(x, y))
+    if (combatManager::MainBuildingLimits.contains(x, y))
         return 254;
-    if (combatManager::s_upperTowerLimits.contains(x, y))
+    if (combatManager::UpperTowerLimits.contains(x, y))
         return 255;
 
     int px = x - 14;
@@ -1851,7 +1851,7 @@ MAC_ADDRESS(0x071778, 0xac)
 TWallTargetId combatManager::getTargetWallIndex(int grid_index)
 {
     for (int i = 0; i < kNumWallTargets; i++) {
-        if (combatManager::s_wallTargets[i].m_targetHex == grid_index)
+        if (combatManager::wallTargets[i].m_targetHex == grid_index)
             return TWallTargetId(i);
     }
     return TWallTargetId(-1);
@@ -1876,7 +1876,7 @@ void combatManager::damageWall(TWallTargetId target_wall, int damage)
         case eTargetMidUpperWall:
         case eTargetMidLowerWall:
         case eTargetLowerWall: {
-            int blockedHex = s_wallTargets[target_wall].getBlockedHex();
+            int blockedHex = wallTargets[target_wall].getBlockedHex();
             cell[blockedHex].attributes &= ~hexcell::IS_BLOCKED;
             break;
         }
@@ -1907,7 +1907,7 @@ void combatManager::damageWall(TWallTargetId target_wall, int damage)
         }
     }
 
-    int wallId = s_wallTargets[target_wall].m_wall;
+    int wallId = wallTargets[target_wall].m_wall;
     wallLevel[wallId] = strength;
     if (strength == 0)
         wall_frame[wallId] = 0;
@@ -2527,7 +2527,7 @@ void combatManager::makeCreaturesVanish()
         gpWindowManager->fizzleForwardX(
             x, y, width, height,
             static_cast<int>(
-                combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
+                combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
     }
 }
 
@@ -2563,7 +2563,7 @@ void combatManager::lowerDoor()
 
     SAMPLE2 sample = loadPlaySample(
         DATA_COMPGEN(0x0066ffb0, drawbridgeSampleName, "drawbrg.82m"));
-    Extent = combatManager::s_drawbridgeLimits;
+    Extent = combatManager::DrawbridgeLimits;
     for (int state = DOOR_UP; state >= DOOR_DOWN; state--) {
         iDoorStatus = state;
         drawFrame(true, false, true, 100, true, true);
@@ -2584,7 +2584,7 @@ void combatManager::raiseDoor()
     }
 
     SAMPLE2 sample = loadPlaySample("drawbrg.82m");
-    Extent = combatManager::s_drawbridgeLimits;
+    Extent = combatManager::DrawbridgeLimits;
     for (int state = DOOR_DOWN; state <= DOOR_UP; state++) {
         iDoorStatus = state;
         drawFrame(true, false, true, 100, true, true);
@@ -2809,9 +2809,9 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
 
     Bitmap16Bit saved(width, height);
     SLimitData updateArea;
-    updateArea = heroWindowManager::s_nullLimits;
+    updateArea = heroWindowManager::NullLimits;
     const int missilePeriod = static_cast<int>(
-        combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
+        combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
@@ -2830,7 +2830,7 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
         updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 3717
-        updateArea.clip(combatManager::s_combatAreaLimits);
+        updateArea.clip(combatManager::CombatAreaLimits);
         updateCombatArea(updateArea);
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
@@ -2846,7 +2846,7 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
 // from the inner angle break; unordered angles continue that loop.
 VA(0x00467db0, 0x46A)
 DC_ADDRESS(0x0619a8, 0x4b8)
-MAC_ADDRESS(0x0740cc, 0x588)  // MAC_ABSTRACTION_FROM(tokens1:4dc9747a4bbe,49.0113): Windows recovery of the SLimitData/s_combatAreaLimits identities and the DC sprite-angle loop; CW reallocates the body (masked 160 -> 109 of 354).
+MAC_ADDRESS(0x0740cc, 0x588)  // MAC_ABSTRACTION_FROM(tokens1:4dc9747a4bbe,49.0113): Windows recovery of the SLimitData/CombatAreaLimits identities and the DC sprite-angle loop; CW reallocates the body (masked 160 -> 109 of 354).
 void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
                                          int destY, int nsprites,
                                          const float* angles,
@@ -2906,10 +2906,10 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
     int y = startY - height / 2;
 
     Bitmap16Bit saved(width, height);
-    SLimitData updateArea = heroWindowManager::s_nullLimits;
+    SLimitData updateArea = heroWindowManager::NullLimits;
     drawFrame(false, false, false, 0, true, false);
     const int arrowDelay = static_cast<int>(
-        combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
+        combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
@@ -2929,7 +2929,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
                  true, true, true);  // DC 3865
         updateArea.include(SLimitData(
             x, y, x + width - 1, y + height - 1));
-        updateArea.clip(combatManager::s_combatAreaLimits);
+        updateArea.clip(combatManager::CombatAreaLimits);
         updateCombatArea(updateArea);  // DC 3874
         ++frame;
         if (frame >= missile->GetNumFrames(0))
@@ -2960,7 +2960,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
 // 3974/3978/3980).
 VA(0x00468220, 0x48F)
 DC_ADDRESS(0x061e60, 0x45c)
-MAC_ADDRESS(0x074654, 0x5c4)  // anchor-global; MAC_ABSTRACTION_FROM(tokens1:b764eb463ab5,65.8784): Windows recovery of the SLimitData/s_combatAreaLimits identities and DC 4016's scrollTo extent; CW reallocates the body (masked 214 -> 149 of 369).
+MAC_ADDRESS(0x074654, 0x5c4)  // anchor-global; MAC_ABSTRACTION_FROM(tokens1:b764eb463ab5,65.8784): Windows recovery of the SLimitData/CombatAreaLimits identities and DC 4016's scrollTo extent; CW reallocates the body (masked 214 -> 149 of 369).
 void combatManager::shootMissile(int startX, int startY, int destX, int destY,
                                  const float* angles, const CSprite* missile)
 {
@@ -3020,10 +3020,10 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
     }
 
     Bitmap16Bit saved(width, height);
-    SLimitData updateArea = heroWindowManager::s_nullLimits;
+    SLimitData updateArea = heroWindowManager::NullLimits;
     drawFrame(false, false, false, 0, true, false);
     const int arrowDelay = static_cast<int>(
-        combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
+        combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
     for (int step = 0; step < nframes; step++) {
         unsigned long nextFrameTime = GameTime::get() + arrowDelay;
@@ -3041,7 +3041,7 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
         updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 4016
-        updateArea.clip(combatManager::s_combatAreaLimits);
+        updateArea.clip(combatManager::CombatAreaLimits);
         updateCombatArea(updateArea);  // DC 4022
         GameTime::delayTil(nextFrameTime);
     }

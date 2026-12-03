@@ -39,7 +39,7 @@ enum { KBWIN_MENU_ENTRY_COUNT = 5 };
 
 // kbwin globals (DC attests hwndApp; the rest are retail-only .bss
 // slots named for their role - provisional).
-extern HWND g_hwndApp;                    // 0x699600
+extern HWND hwndApp;                    // 0x699600
 extern HINSTANCE g_instance;            // 0x6995b4
 extern unsigned char g_inMessageLoop;    // 0x6995b8
 extern HMENU g_currMenu;                  // 0x6995bc

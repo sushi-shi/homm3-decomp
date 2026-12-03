@@ -14,7 +14,7 @@ class type_combat_sub_window;
 class message;
 class Bitmap16Bit;
 
-// g_combatWindowHelp (text.h) holds eleven interleaved rollover/right-click
+// gCombatWindowHelp (text.h) holds eleven interleaved rollover/right-click
 // rows at retail 0x6a6968. The combat-window right-click handler consumes
 // the same table as the combat sub-window constructors.
 

@@ -885,9 +885,9 @@ extern const TCreatureTypeTraits (&akCreatureTypeTraits)[150];
 
 // CreatureBackgroundNames: neutral first, then the nine town alignments.
 // Index with alignment + 1 so neutral alignment -1 selects the first entry.
-extern const char* g_creatureBackgroundNames[10];
+extern const char* CreatureBackgroundNames[10];
 
-// GetArmySizeName's name table, g_armySizeNames (text.h; BSS at
+// GetArmySizeName's name table, gArmySizeNames (text.h; BSS at
 // 0x6a5bb8, runtime-filled from game text): nine threshold bands x three
 // name sets, 12-byte row stride proven by GetArmySizeName's nine reloc
 // targets. No Dreamcast/NH3API name survives for it.

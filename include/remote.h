@@ -86,7 +86,7 @@ protected:
 };
 SIZE(CLogFile, 351);
 
-extern CLogFile g_logFile;
+extern CLogFile logFile;
 
 // DC proves the CDPlayLobby base and names m_pNetMsgHandler. Retail proves the
 // pointer at +0xf0: its Dinkumware deque widens the derived state by eight
@@ -264,7 +264,7 @@ protected:
 SIZE(CChatManager::CChatStr, 0x88);
 SIZE(CChatManager, 0x44);
 
-extern CChatManager g_chatMan;
+extern CChatManager chatMan;
 
 enum ENetMessageRecipient {
     NET_MESSAGE_RECIPIENT_ALL = 0x7f

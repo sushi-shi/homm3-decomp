@@ -44,7 +44,7 @@ int viewArmyCastSpellHandler(message& msg);
 const int g_moraleHelpIndex = 9;
 const int g_luckHelpIndex = 10;
 
-// initializeHelpText fills fifteen rows at 0x6a7458. g_mineDescriptions
+// initializeHelpText fills fifteen rows at 0x6a7458. gMineDescriptions
 // begins immediately afterward at 0x6a74d0. Retail's OK_ID -> 15 mapping
 // below does not prove an additional help row; preserve that dispatch.
 
@@ -557,7 +557,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                 break;
             default:
                 if (helpID >= 0)
-                    text.assign(g_viewArmyHelp[helpID].RightClick);
+                    text.assign(gViewArmyHelp[helpID].RightClick);
                 break;
             }
             if (text.length() > 0)
@@ -636,7 +636,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                                     Duration[hoverID - AFFECTING_SPELLS_0_ID]);
                         rollover = gText;
                     } else {
-                        rollover = g_viewArmyHelp[helpID].Rollover;
+                        rollover = gViewArmyHelp[helpID].Rollover;
                     }
                 }
             } else {
@@ -739,7 +739,7 @@ void TViewArmyWindow::createPortraitWidget(const char* sprite_name,
 {
     Widgets.push_back(new bitmapBorder(
         21, 48, 100, 130, SPRITE_BACKGROUND_ID,
-        g_creatureBackgroundNames[town_type + 1],
+        CreatureBackgroundNames[town_type + 1],
         0x800));
 
     SpriteWidget = new iconWidget(
@@ -764,7 +764,7 @@ void TViewArmyWindow::createAttackWidget(int normal_attack_skill,
                                            int current_attack_skill)
 {
     Widgets.push_back(new textWidget(
-        154, 48, 122, 17, g_statNames[0], "smalfont.fnt",
+        154, 48, 122, 17, gStatNames[0], "smalfont.fnt",
         font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normal_attack_skill == current_attack_skill)
@@ -785,7 +785,7 @@ void TViewArmyWindow::createDefenseWidget(int normal_defense_skill,
                                             int current_defense_skill)
 {
     Widgets.push_back(new textWidget(
-        154, 66, 122, 17, g_statNames[1], "smalfont.fnt",
+        154, 66, 122, 17, gStatNames[1], "smalfont.fnt",
         font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     if (normal_defense_skill == current_defense_skill)

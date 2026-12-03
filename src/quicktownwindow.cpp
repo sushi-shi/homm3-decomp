@@ -68,7 +68,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         hallLevel = 3;
     else
         hallLevel = 0;
-    townSizeName = g_townSizeNames[hallLevel];
+    townSizeName = gTownSizeNames[hallLevel];
 
     if (view_level >= ViewAll) {
         Widgets.push_back(new iconWidget(
@@ -156,7 +156,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
     Widgets.push_back(new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "townqvbk.pcx", 0x800));
     Widgets.push_back(new textWidget(
-        77, 13, 110, 24, g_quickViewText[GARRISON], "smalfont.fnt",
+        77, 13, 110, 24, gQuickViewText[GARRISON], "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
     initializeArmyDisplay(this_garrison->garrisonArmy, view_level);

@@ -118,7 +118,7 @@ locals, temporaries (all `sym+0x28 = 0`), callees, or types.
 
 Measured on `initializeGameData`, whose address constants are 22 data
 symbols:
-* `town::s_includedBuildings` `0x2864`;
+* `town::included_buildings` `0x2864`;
 * `gTownEligibleBuildMask` `0x28a4`;
 * `gHierarchyMask` `0x28a5`;
 * the file statics `g_town0..8Buildings`, `g_commonIncludeList` and
@@ -278,7 +278,7 @@ includes `rmg`.
   * a class gaining methods totalling 13–26 handles (1 + parameters each);
   * the equivalent removal of 38–51 handles.
 
-  These must sit in the include chain before `town::s_includedBuildings`,
+  These must sit in the include chain before `town::included_buildings`,
   or inside `class town` before line 496.
 * Which declaration the original had is not decided by this evidence. The
   next step is to compare the DC/Mac declarations of the headers included

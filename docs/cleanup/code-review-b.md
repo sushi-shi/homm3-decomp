@@ -147,7 +147,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `slider.cpp` `select` | the horizontal knob is a literal 16 wide, the vertical one `m_knobStart` | retail behaviour |
 | `creature_bank.cpp` `splitSlot` | `m_armies[...] != -1` | `m_armies` is `int`; the creature domain is not fixed by its type |
 | `window.cpp`, `winmgr.cpp` | broadcast results 1..2, `open` returning 3, manager ids 16/32/0x40/0x4000 | no proven names |
-| `winmgr.cpp` | `s_screenLimits(0, 0, 799, 599)` | data initializer; left literal |
+| `winmgr.cpp` | `ScreenLimits(0, 0, 799, 599)` | data initializer; left literal |
 | `text.cpp` | loader loop bounds | deliberately the retail bounds (file comment) |
 
 ## Deferred (cursor, hiscore; after the other lane's landing)
@@ -292,7 +292,7 @@ Adopted (exact functions only; the skip list is CUR or MAX below 100):
   `widget::WIDGET_DIMMED`, `WIDGET_SET/CLEAR_STATUS` with
   `WIDGET_HIGHLIGHTED`; viewwrld's own widget ids; `WINDOW_SCREEN_*`;
   `GOLD` as the last resource index; `SEER`/`QUEST_GUARD` for
-  `g_quickViewText`; `TSeerReward::getRewardType`'s picture kinds;
+  `gQuickViewText`; `TSeerReward::getRewardType`'s picture kinds;
   viewwrld's TU-local click constant 13 replaced by
   `widget::WIDGET_DESELECT` (as viewarmywindow already spells it).
 - Comments: stale descriptions corrected (`rangeAttack`'s "faithful
@@ -693,7 +693,7 @@ Not applied:
 | `monsterQuickView` | `m_extraInfo & 0xfff`, `<< 15 >> 27`, `& 0x20000` | the monster cell fields have no accessor names here |
 | `insertSound`, `setEnvironmentOrigin` | priority sentinel `0x7f`, `memCindex = 3` | no names |
 | `checkScreenScroll` | the 70 ms scroll interval (four sites) | would need a new local |
-| `getMineHelpText` | `g_mineDescriptions[7]` (abandoned mine row) | no name |
+| `getMineHelpText` | `gMineDescriptions[7]` (abandoned mine row) | no name |
 | `screenScroll`, `processRadarSelect` | upper clamps `MAP_WIDTH - 10`, `MAP_HEIGHT - 9` | no name |
 
 Header proposals: `advmgr.h` `EHoverBounds::HOVER_SCREEN_WIDTH/HEIGHT`

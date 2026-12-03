@@ -173,7 +173,7 @@ DATA(0x0069e4f0) static std::string g_resourcePath;
 VA_COMPGEN_AT(h3maped, 0x004dadb0, 0x1d, STATIC_CTOR, g_resourcePath)
 VA_COMPGEN_AT(h3ccmped, 0x004442c0, 0x1d, STATIC_CTOR, g_resourcePath)
 
-DATA(0x00682e7c) HANDLE g_soundFileCd = INVALID_HANDLE_VALUE;
+DATA(0x00682e7c) HANDLE SoundFileCD = INVALID_HANDLE_VALUE;
 // The sound archive state is this object's: the game's handles sit in .data
 // just before its LOD-name literals (0x682e88), the header pointers in .bss
 // just before GreenBits (0x69d848..0x69d850) and the counts between BlueBits
@@ -184,9 +184,9 @@ DATA(0x00682e7c) HANDLE g_soundFileCd = INVALID_HANDLE_VALUE;
 // campaign archive. smackmgr's teardown proves the sentinel states: file
 // handles live in .data as INVALID_HANDLE_VALUE, header arrays in .bss as
 // null pointers.
-DATA(0x00682e80) HANDLE g_soundFile = INVALID_HANDLE_VALUE;
-DATA(0x0069d848) SoundHeaderStruct* g_soundHeader;
-DATA(0x0069d850) SoundHeaderStruct* g_soundHeaderCd;
+DATA(0x00682e80) HANDLE SoundFile = INVALID_HANDLE_VALUE;
+DATA(0x0069d848) SoundHeaderStruct* SoundHeader;
+DATA(0x0069d850) SoundHeaderStruct* SoundHeaderCD;
 DATA(0x00682e84) HANDLE g_soundFileCampaign = INVALID_HANDLE_VALUE;
 DATA(0x0069d84c) SoundHeaderStruct* g_soundHeaderCampaign;
 DATA(0x0069e5a8) int g_soundCount;
@@ -198,8 +198,8 @@ DATA(0x0069e500)
 TSoundHeaderDescriptor g_soundHeaderDescriptors[3] = {
     TSoundHeaderDescriptor(&g_soundHeaderCampaign, &g_soundCountCampaign,
                            &g_soundFileCampaign),
-    TSoundHeaderDescriptor(&g_soundHeader, &g_soundCount, &g_soundFile),
-    TSoundHeaderDescriptor(&g_soundHeaderCd, &g_soundCountCd, &g_soundFileCd)
+    TSoundHeaderDescriptor(&SoundHeader, &g_soundCount, &SoundFile),
+    TSoundHeaderDescriptor(&SoundHeaderCD, &g_soundCountCd, &SoundFileCD)
 };
 // The Libraries archive's CRT slot jumps over padding to this initializer.
 VA_COMPGEN_AT(h3maped, 0x004dae40, 0x61, STATIC_CTOR, g_soundHeaderDescriptors)

@@ -321,7 +321,7 @@ void mouseManager::update(bool bForceIt)
         POINT windowOrigin;
         windowOrigin.x = 0;
         windowOrigin.y = 0;
-        ClientToScreen(g_hwndApp, &windowOrigin);
+        ClientToScreen(hwndApp, &windowOrigin);
         OffsetRect(&frontRect, windowOrigin.x, windowOrigin.y);
 
         // Complete uses the v1 descriptor.
@@ -371,7 +371,7 @@ void mouseManager::update(bool bForceIt)
         POINT windowOrigin;
         windowOrigin.x = 0;
         windowOrigin.y = 0;
-        ClientToScreen(g_hwndApp, &windowOrigin);
+        ClientToScreen(hwndApp, &windowOrigin);
         OffsetRect(&frontWorkRect, windowOrigin.x, windowOrigin.y);
 
         // Complete uses the v1 descriptor.
@@ -445,7 +445,7 @@ void mouseManager::mouseCoords(int& x, int& y)
     POINT cursor;
     GetCursorPos(&cursor);
     cursor.x &= ~1;
-    ScreenToClient(g_hwndApp, &cursor);
+    ScreenToClient(hwndApp, &cursor);
     x = cursor.x;
     y = cursor.y;
 }
@@ -495,7 +495,7 @@ MAC_ADDRESS(0x2179e0, 0x54)
 void mouseManager::hidePointer()
 {
     TCSLock lock(&CriticalSection);
-    if (++iHideCount == 1 && !IsIconic(g_hwndApp))
+    if (++iHideCount == 1 && !IsIconic(hwndApp))
         update(true);
 }
 
@@ -510,7 +510,7 @@ void mouseManager::showPointer(bool force)
     if (iHideCount > 0 && --iHideCount == 0) {
         Busy++;
         getPointerPosition();
-        if (!IsIconic(g_hwndApp))
+        if (!IsIconic(hwndApp))
             update(true);
         Busy--;
     }
@@ -545,12 +545,12 @@ void mouseManager::checkUpdate()
     static unsigned long animateTime = GameTime::get() + 100;
     // DC 986..999 tests the off-screen case first (showSystemCursor(1)) and
     // keeps the on-screen reset in a separate else block.
-    if (IsIconic(g_hwndApp))
+    if (IsIconic(hwndApp))
         return;
     if (GameTime::isPast(updateTime) && !isBusy()) {
         updateTime = GameTime::nextFrameTime(updateTime, 33);
         update(false);
-        if (GetWindowThreadProcessId(g_hwndApp, NULL) == GetCurrentThreadId()) {
+        if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
             if (CurrentX < 0 || CurrentX >= 800
                 || CurrentY < 0 || CurrentY >= 600) {
                 if (!SystemPointerIsOn) {

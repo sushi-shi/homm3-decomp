@@ -25,7 +25,7 @@
 // initializer rather than an inferred enumeration. Dreamcast original:
 // gWinSetup, an external global of window.obj (`?gWinSetup@@3PAUSWinSetup@@A`).
 DATA(0x0068c710)
-SWinSetup g_winSetup[37] = {
+SWinSetup gWinSetup[37] = {
     { 0x06, 0x0067, NULL }, { 0x06, 0x0068, NULL },
     { 0x06, 0x0069, NULL }, { 0x06, 0x006a, NULL },
     { 0x06, 0x006b, NULL }, { 0x06, 0x006c, NULL },
@@ -719,37 +719,37 @@ unsigned char initializeWinSetupText()
 
     ++textLine;
     for (i = 0; i < 9; ++i, ++textLine, ++setup) {
-        g_winSetup[setup].m_text = textResource->GetText(textLine);
+        gWinSetup[setup].m_text = textResource->GetText(textLine);
     }
 
     ++textLine;
     for (i = 0; i < 1; ++i, ++textLine, ++setup) {
-        g_winSetup[setup].m_text = textResource->GetText(textLine);
+        gWinSetup[setup].m_text = textResource->GetText(textLine);
     }
 
     ++textLine;
     for (i = 0; i < 2; ++i, ++textLine, ++setup) {
-        g_winSetup[setup].m_text = textResource->GetText(textLine);
+        gWinSetup[setup].m_text = textResource->GetText(textLine);
     }
 
     ++textLine;
     for (i = 0; i < 20; ++i, ++textLine, ++setup) {
-        g_winSetup[setup].m_text = textResource->GetText(textLine);
+        gWinSetup[setup].m_text = textResource->GetText(textLine);
     }
 
     ++textLine;
     for (i = 0; i < 2; ++i, ++textLine, ++setup) {
-        g_winSetup[setup].m_text = textResource->GetText(textLine);
+        gWinSetup[setup].m_text = textResource->GetText(textLine);
     }
 
     ++textLine;
     for (i = 0; i < 2; ++i, ++textLine, ++setup) {
-        g_winSetup[setup].m_text = textResource->GetText(textLine);
+        gWinSetup[setup].m_text = textResource->GetText(textLine);
     }
 
     ++textLine;
     for (i = 0; i < 1; ++i, ++textLine, ++setup) {
-        g_winSetup[setup].m_text = textResource->GetText(textLine);
+        gWinSetup[setup].m_text = textResource->GetText(textLine);
     }
 
     return 1;
@@ -769,12 +769,12 @@ void setWinText(heroWindow* win, int winId)
     msg.mouseY = 0;
     msg.extra = 0;
     msg.window = NULL;
-    for (unsigned i = 0; i < sizeof(g_winSetup) / sizeof(g_winSetup[0]); ++i) {
-        if (g_winSetup[i].m_windowId == winId) {
+    for (unsigned i = 0; i < sizeof(gWinSetup) / sizeof(gWinSetup[0]); ++i) {
+        if (gWinSetup[i].m_windowId == winId) {
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
-            msg.codeY = g_winSetup[i].m_widgetId;
-            msg.m_extraText = g_winSetup[i].m_text;
+            msg.codeY = gWinSetup[i].m_widgetId;
+            msg.m_extraText = gWinSetup[i].m_text;
             win->broadcastMessage(msg);
         }
     }

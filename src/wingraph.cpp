@@ -20,7 +20,7 @@
 
 // DC's PixelFormat, one complete SDK object. GetPixelFormat writes all
 // 32 bytes; its masks are members, not separate mousemgr-owned globals.
-DATA(0x0068c850) DDPIXELFORMAT g_pixelFormat = {
+DATA(0x0068c850) DDPIXELFORMAT PixelFormat = {
     sizeof(DDPIXELFORMAT), DDPF_RGB
 };
 // Private desktop metrics, written as one consecutive triple by
@@ -49,7 +49,7 @@ DATA(0x006aacd4) static unsigned char g_inDirectDrawError;
 // Width/Height/Pitch/map at +0x24/+0x28/+0x2c/+0x30; those interior addresses
 // are not independent globals. DirectDraw surface creation/recovery updates
 // the same object's reference.
-DATA(0x006aac70) Bitmap16Bit g_initWin(0, 0);
+DATA(0x006aac70) Bitmap16Bit InitWin(0, 0);
 
 // The two player-colour painters, the first rows of wingraph.obj. Both copy
 // the LAST 32 palette entries - the player-colour range - out of the
@@ -65,7 +65,7 @@ DC_ADDRESS(0x198af4, 0x26)
 MAC_ADDRESS(0x20c684, 0x44)  // anchor-caller(bitmapBorder/button::SetPlayerPaletteColors) + dc-order-map
 void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
 {
-    memcpy(pPalette + 224, &g_playerPalette->Palette[whichPlayer * 32],
+    memcpy(pPalette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
            32 * sizeof(unsigned short));
 }
 
@@ -75,7 +75,7 @@ DC_ADDRESS(0x198b1c, 0x2a)
 MAC_ADDRESS(0x20c6c8, 0x44)  // anchor-caller(bitmapBorder::SetPlayerPaletteColors) + dc-order-map
 void setPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 {
-    memcpy(pal.Palette + 224 * 3, g_playerPalette24->Palette + whichPlayer * 32 * 3,
+    memcpy(pal.Palette + 224 * 3, gPlayerPalette24->Palette + whichPlayer * 32 * 3,
            32 * 3);
 }
 
@@ -121,7 +121,7 @@ static void ddSetupClipper()
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x81);
-        result = g_ddClipper->SetHWnd(0, g_hwndApp);
+        result = g_ddClipper->SetHWnd(0, hwndApp);
         if (result != DD_OK)
             ddsd(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -158,7 +158,7 @@ DC_ADDRESS(0x198d5c, 0x2d0)
 MAC_ADDRESS(0x20c80c, 0x290)  // anchor-caller(AppPaint, winmgr's five UpdateScreen/fade sites) + wingraph statics
 void robAppBlit(tagRECT* comb_rect)
 {
-    if (IsIconic(g_hwndApp))
+    if (IsIconic(hwndApp))
         return;
     if (!g_directDraw)
         return;
@@ -176,7 +176,7 @@ void robAppBlit(tagRECT* comb_rect)
     origin.x = 0;
     origin.y = 0;
     RECT screenRect = *comb_rect;
-    ClientToScreen(g_hwndApp, &origin);
+    ClientToScreen(hwndApp, &origin);
     OffsetRect(&screenRect, origin.x, origin.y);
 
     if (gpMouseManager->LastDraw.right > comb_rect->left
@@ -244,7 +244,7 @@ void robAppBlit(tagRECT* comb_rect)
             surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
             static_cast<unsigned short*>(surfaceDesc.lpSurface));
     }
-    g_initWin.reference(
+    InitWin.reference(
         surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
         static_cast<unsigned short*>(surfaceDesc.lpSurface));
 
@@ -374,7 +374,7 @@ static void ddRestoreFrontBuffer(tagRECT& dst_rect)
 {
     if (gConfig.wc.bFullScreen) {
         HRESULT result = g_directDraw->SetCooperativeLevel(
-            g_hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
+            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x157);
@@ -402,16 +402,16 @@ static void ddRestoreFrontBuffer(tagRECT& dst_rect)
         POINT origin;
         origin.x = 0;
         origin.y = 0;
-        ScreenToClient(g_hwndApp, &origin);
+        ScreenToClient(hwndApp, &origin);
         OffsetRect(&dst_rect, origin.x, origin.y);
         g_ddClipper->Release();
         g_ddClipper = NULL;
         gConfig.wc.bFullScreen = 1;
-        SetWindowLongA(g_hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLongA(g_hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
+        SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        SetWindowLongA(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
         kbChangeMenu(NULL);
         result = g_directDraw->SetCooperativeLevel(
-            g_hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
+            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x17e);
@@ -474,7 +474,7 @@ IDirectDrawSurface* ddCreateSurface(unsigned long width, unsigned long height,
                 surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
                 static_cast<unsigned short*>(surfaceDesc.lpSurface));
         }
-        g_initWin.reference(
+        InitWin.reference(
             surfaceDesc.dwWidth, surfaceDesc.dwHeight, surfaceDesc.lPitch,
             static_cast<unsigned short*>(surfaceDesc.lpSurface));
     }
@@ -1210,7 +1210,7 @@ void ddInitGraphics()
 
     if (gConfig.wc.bFullScreen) {
         result = g_directDraw->SetCooperativeLevel(
-            g_hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
+            hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             ddsd(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -1223,7 +1223,7 @@ void ddInitGraphics()
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0xa4);
     } else {
-        result = g_directDraw->SetCooperativeLevel(g_hwndApp, DDSCL_NORMAL);
+        result = g_directDraw->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
             ddsd(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -1232,12 +1232,12 @@ void ddInitGraphics()
     }
 
     ddCreatePrimary();
-    g_ddsPrimary->GetPixelFormat(&g_pixelFormat);
+    g_ddsPrimary->GetPixelFormat(&PixelFormat);
 
     ResourceManager::SetPixelFormat(
-        g_pixelFormat.dwRBitMask, g_pixelFormat.dwGBitMask, g_pixelFormat.dwBBitMask);
+        PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
     SmackManager::setPixelFormat(
-        g_pixelFormat.dwRBitMask, g_pixelFormat.dwGBitMask, g_pixelFormat.dwBBitMask);
+        PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
 
     ddSetupClipper();
 
@@ -1304,7 +1304,7 @@ static void ddCleanUpWinGraphics()
         ddReleaseMouseSurfaces();
 
         HRESULT result = g_directDraw->SetCooperativeLevel(
-            g_hwndApp, DDSCL_NORMAL);
+            hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
             ddsd(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -1343,7 +1343,7 @@ void resizeWindow(int windowX, int windowY)
     if (!gConfig.wc.bFullScreen) {
         RECT windowRect = {0, 0, 800, 600};
         AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
-        MoveWindow(g_hwndApp, windowX, windowY,
+        MoveWindow(hwndApp, windowX, windowY,
                    windowRect.right - windowRect.left,
                    windowRect.bottom - windowRect.top, 1);
         writePrefs();
@@ -1374,8 +1374,8 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
 
     unsigned char changed = 1;
     g_winGraphBusy = 1;
-    if (g_mp3Stream)
-        AIL_pause_stream(g_mp3Stream, 1);
+    if (MP3stream)
+        AIL_pause_stream(MP3stream, 1);
     videoPause();
     Sleep(100);
 
@@ -1400,11 +1400,11 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
     gConfig.wc.bFullScreen = status;
 
     if (gConfig.wc.bFullScreen) {
-        SetWindowLong(g_hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowLong(g_hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
+        SetWindowLong(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+        SetWindowLong(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
     } else {
-        SetWindowLong(g_hwndApp, GWL_STYLE, WINDOWED_WINDOW_STYLE);
-        SetWindowLong(g_hwndApp, GWL_EXSTYLE, 0);
+        SetWindowLong(hwndApp, GWL_STYLE, WINDOWED_WINDOW_STYLE);
+        SetWindowLong(hwndApp, GWL_EXSTYLE, 0);
     }
 
     ddInitGraphics();
@@ -1428,8 +1428,8 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
 
     kbChangeMenu(NULL);
     videoRealignBuffers();
-    if (g_mp3Stream)
-        AIL_pause_stream(g_mp3Stream, 0);
+    if (MP3stream)
+        AIL_pause_stream(MP3stream, 0);
     videoResume();
     Sleep(100);
     g_winGraphBusy = 0;

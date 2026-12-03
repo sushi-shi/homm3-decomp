@@ -76,7 +76,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         23, 151, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT2_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    sprintf(gText, "%s +1", g_statNames[gained_skill]);
+    sprintf(gText, "%s +1", gStatNames[gained_skill]);
     Widgets.push_back(new textWidget(
         23, 242, 339, 23, gText, "medfont.fnt", font::PRIMARY,
         TEXT3_ID, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
@@ -86,9 +86,9 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
 
     if (second_choice != -1) {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
-                g_secondarySkillLevels[first_choice % 3],
+                gSecondarySkillLevels[first_choice % 3],
                 akSSkillTraits[first_choice / 3 - 1].m_name,
-                g_secondarySkillLevels[second_choice % 3],
+                gSecondarySkillLevels[second_choice % 3],
                 akSSkillTraits[second_choice / 3 - 1].m_name);
         Widgets.push_back(new textWidget(
             23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
@@ -118,13 +118,13 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             222, 326, 44, 44, SKILLICON_2_ID, "secskill.def",
             second_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-        sprintf(gText, "%s\n%s", g_secondarySkillLevels[first_choice % 3],
+        sprintf(gText, "%s\n%s", gSecondarySkillLevels[first_choice % 3],
                 akSSkillTraits[first_choice / 3 - 1].m_name);
         Widgets.push_back(new textWidget(
             102, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
             TEXT6_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-        sprintf(gText, "%s\n%s", g_secondarySkillLevels[second_choice % 3],
+        sprintf(gText, "%s\n%s", gSecondarySkillLevels[second_choice % 3],
                 akSSkillTraits[second_choice / 3 - 1].m_name);
         Widgets.push_back(new textWidget(
             200, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,
@@ -132,7 +132,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     } else if (first_choice != -1) {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_LEVEL_UP_SINGLE_CHOICE_FORMAT],
-                g_secondarySkillLevels[first_choice % 3],
+                gSecondarySkillLevels[first_choice % 3],
                 akSSkillTraits[first_choice / 3 - 1].m_name);
         Widgets.push_back(new textWidget(
             23, 270, 339, 52, gText, "medfont.fnt", font::PRIMARY,
@@ -143,7 +143,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
         Widgets.push_back(new iconWidget(
             170, 326, 44, 44, SKILLICON_1_ID, "secskill.def",
             first_choice, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-        sprintf(gText, "%s\n%s", g_secondarySkillLevels[first_choice % 3],
+        sprintf(gText, "%s\n%s", gSecondarySkillLevels[first_choice % 3],
                 akSSkillTraits[first_choice / 3 - 1].m_name);
         Widgets.push_back(new textWidget(
             149, 375, 87, 40, gText, "smalfont.fnt", font::PRIMARY,

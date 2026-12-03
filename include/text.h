@@ -11,8 +11,8 @@ enum ECreditsTextIndex {
     CREDITS_TEXT_LEGAL = 2
 };
 
-extern const char* g_abbSecondarySkillLevels[3];
-extern const char* g_statNames[4];
+extern const char* gAbbSecondarySkillLevels[3];
+extern const char* gStatNames[4];
 // The fort page's lines: 0..5 one per cost column (the six hotspot bands
 // 0x39..0x68 divide by eight onto them), 6 the format the exit button
 // prints the fort's own name with.
@@ -33,22 +33,22 @@ extern const char* g_castleInfo[7];
 // sprintf a plural name into; 25 widget 50's line); 30 DoPortalOfSummoning's
 // "nothing left to summon" line; 31 DoBlacksmith's "you bought it" format.
 extern const char* g_townCommand[35];
-extern char* g_highScoreCampaignDefault[11][4];
-extern const char* g_neutralBuildingNames[19];
-extern const char* g_heroBio[163];
-extern const char* g_secondarySkillLevels[3];
-extern const char* g_quickViewText[232];
-extern char* g_highScoreStandardDefault[11][4];
+extern char* gHighScoreCampaignDefault[11][4];
+extern const char* gNeutralBuildingNames[19];
+extern const char* gHeroBio[163];
+extern const char* gSecondarySkillLevels[3];
+extern const char* gQuickViewText[232];
+extern char* gHighScoreStandardDefault[11][4];
 extern const char* g_heroScreen[33];
 extern const char* g_overviewText[16];
 // adventuremapwindow.obj's rollover/right-click rows: Dreamcast supplies the
 // name and THelpText row type; overview and town-screen readers of both
 // columns fix the 0x6a56e0 base.
-extern THelpText g_adventureWindowHelp[27];
-extern THelpText g_combatWindowHelp[11];
-extern THelpText g_recruitHelp[3];
-extern THelpText g_adventureOptionsHelp[7];
-extern THelpText g_viewArmyHelp[15];
+extern THelpText gAdventureWindowHelp[27];
+extern THelpText gCombatWindowHelp[11];
+extern THelpText gRecruitHelp[3];
+extern THelpText gAdventureOptionsHelp[7];
+extern THelpText gViewArmyHelp[15];
 // The tavern page's eight lines, DC public `?cTavernInfo@@3PAPBDA`; the
 // tavern's SetRolloverText is the only reader. Slots: 0 not enough gold, 1
 // the eight-hero cap (takes the cap as a vararg), 2 the town square is
@@ -57,57 +57,57 @@ extern THelpText g_viewArmyHelp[15];
 extern const char* g_tavernInfo[8];
 // The four primary-stat descriptions (0x6a7540); Dreamcast supplies the
 // name and type, and hero.obj's four indexed readers fix the address.
-extern const char* g_statDesc[4];
-extern const char* g_weekNames[15];
-extern const char* g_monthNames[10];
-extern THelpText g_campaignBriefHelp[62];
-extern THelpText g_singleSelectionHelp[245];
-extern THelpText g_multiSelectionHelp[25];
-extern THelpText g_mpHelp[8];
-extern THelpText g_mainMenuHelp[5];
-extern THelpText g_newGameHelp[5];
-extern THelpText g_spellbookHelp[11];
-extern THelpText g_giveResourceWindowHelp[5];
-extern THelpText g_resourceWindowHelp[6];
-extern THelpText g_sellArtifactWindowHelp[5];
-extern THelpText g_buyArtifactWindowHelp[5];
-extern THelpText g_sellCreatureWindowHelp[5];
-extern THelpText g_universityWindowHelp[4];
+extern const char* gStatDesc[4];
+extern const char* gWeekNames[15];
+extern const char* gMonthNames[10];
+extern THelpText gCampaignBriefHelp[62];
+extern THelpText gSingleSelectionHelp[245];
+extern THelpText gMultiSelectionHelp[25];
+extern THelpText gMPHelp[8];
+extern THelpText gMainMenuHelp[5];
+extern THelpText gNewGameHelp[5];
+extern THelpText gSpellbookHelp[11];
+extern THelpText gGiveResourceWindowHelp[5];
+extern THelpText gResourceWindowHelp[6];
+extern THelpText gSellArtifactWindowHelp[5];
+extern THelpText gBuyArtifactWindowHelp[5];
+extern THelpText gSellCreatureWindowHelp[5];
+extern THelpText gUniversityWindowHelp[4];
 extern const char* g_luckInfo[25];
 extern const char* g_moraleInfo[42];
-extern const char* g_ownedByColor[8];
-extern const char* g_armySizeNames[9][3];
+extern const char* gOwnedByColor[8];
+extern const char* gArmySizeNames[9][3];
 extern const char* g_directions[9];
 extern const char* g_rumourTerrainDescriptions[10];
-extern const char* g_constWiseTreePriceText[3];
+extern const char* const_wise_tree_price_text[3];
 extern const char* g_personality[4];
 extern const char* g_newTurn[8];
-extern const char* g_townNames[9][16];
+extern const char* gTownNames[9][16];
 
 // Other Arraytxt.txt and building-text destinations shared with their readers.
-extern const char* g_agrText[3];
+extern const char* AGRText[3];
 extern const char* g_difficulty[5];
-extern const char* g_handiText[3];
-extern const char* g_humanCpu[3];
-extern const char* g_newLoadSaveText[3];
-extern const char* g_colors[8];
+extern const char* HandiText[3];
+extern const char* HumanCPU[3];
+extern const char* NewLoadSaveText[3];
+extern const char* gColors[8];
 // The resource pile (0x4a4be0) strcpy's a resource's own name out of this
 // table and lower-cases its first letter before formatting the pickup line.
-extern const char* g_resourceNames[8];
-extern const char* g_buildingInfoSpecial[10][11];
+extern const char* gResourceNames[8];
+extern const char* gBuildingInfoSpecial[10][11];
 extern const char* g_buildingInfoNeutral[28];
-extern const char* g_dwellingNames[10][14];
-extern const char* g_dwellingInfo[10][14];
+extern const char* gDwellingNames[10][14];
+extern const char* gDwellingInfo[10][14];
 
 // DC public gSpecialBuildingNames has eleven text columns per row. Retail
 // InitializeSpecialBuildingText writes 110 pointers at 0x6a53d4 from
 // bldgspec.txt, proving ten rows; market entry points consume the
 // faction-specific building-name column when no visiting hero is present.
-extern const char* g_specialBuildingNames[10][11];
+extern const char* gSpecialBuildingNames[10][11];
 
 // DC gTownTypeNames; retail InitializeArrayText fills ten entries at
 // 0x6a74f0. The faction-name subtable starts at element one (0x6a74f4).
-extern const char* g_townTypeNames[10];
+extern const char* gTownTypeNames[10];
 
 unsigned char initializeGeneralText();               // 0x5b90f0
 unsigned char initializeCustomCampaignText();        // 0x5b9110

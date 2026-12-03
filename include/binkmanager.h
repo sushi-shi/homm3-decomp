@@ -20,7 +20,7 @@ SIZE(BINKRECT, 16);
 SIZE(BINK, 788);
 SIZE(BINKSUMMARY, 112);
 
-extern BINKSUMMARY g_binkSummary;
+extern BINKSUMMARY BinkSummary;
 
 // Raw DC publics encode namespace functions (`YA`) and globals (`3`),
 // unlike class-static `SA` functions and `2` data. The sole named type

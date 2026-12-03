@@ -207,7 +207,7 @@ class font;
 // scrolling text from Credits[0] and its closing line from Credits[1]
 // (retail .bss 0x6a7700 / 0x6a7704, defined in text.cpp) and draws the
 // latter with smallFont (.bss 0x698a08, one of the fonts ShutDown disposes).
-extern const char* g_credits[];
+extern const char* Credits[];
 // The last cell of the run (Calli10R.fnt): army::DrawToBuffer (0x43e140)
 // draws the troop-count box's number with it.
 extern font* caligFont;

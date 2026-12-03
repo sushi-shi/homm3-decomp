@@ -31,7 +31,7 @@ static int campaignBriefHandler(message& msg);
 // Temporary game snapshot made by the retail campaign-brief constructor.
 // Dreamcast names the same cross-TU cell `saveHeader`; UpdateGameVars hands
 // it back to BackupGameHeaders when the load-game row has no current file.
-DATA(0x0069fdc4) game* g_saveHeader;
+DATA(0x0069fdc4) game* saveHeader;
 
 // Complete keeps the current campaign-brief mode and construction-ready
 // latch in campaignbrief.obj.  The constructor, Select-family methods, and
@@ -54,7 +54,7 @@ DATA(0x00694db0) static unsigned long g_campaignBriefFlashTime;
 
 void backupGameHeaders(game* dest, game* src);
 
-// AddBonusIcons uses rows 7..11 of g_singleSelectionHelp (0x6a6cb8).
+// AddBonusIcons uses rows 7..11 of gSingleSelectionHelp (0x6a6cb8).
 // initializeHelpText fills that shared table at 0x6a6c80.
 
 // Complete-only arrow callbacks. AddBonusIcons takes 0x457f70 for the
@@ -359,8 +359,8 @@ void TCampaignBrief::addBonusIcons()
 
     for (i = 0; i < 5; ++i) {
         m_difficultyButtons[i]->setHelpText(
-            g_singleSelectionHelp[i + 7].Rollover,
-            g_singleSelectionHelp[i + 7].RightClick, false);
+            gSingleSelectionHelp[i + 7].Rollover,
+            gSingleSelectionHelp[i + 7].RightClick, false);
         m_difficultyButtons[i]->hide();
         Widgets.push_back(m_difficultyButtons[i]);
     }
@@ -564,8 +564,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     g_campaignBriefViewFromGame = bViewFromGame;
 
     if (bViewFromGame) {
-        g_saveHeader = new game;
-        backupGameHeaders(g_saveHeader, gpGame);
+        saveHeader = new game;
+        backupGameHeaders(saveHeader, gpGame);
         m_selectedScenario = gpGame->sCampaign.iCurMap;
     } else {
         for (int i = 0; i < kNumPlayers; ++i)
@@ -941,13 +941,13 @@ DC_ADDRESS(0x05a11c, 0x198)
 MAC_ADDRESS(0x0677d4, 0x164)
 TCampaignBrief::~TCampaignBrief()
 {
-    if (g_saveHeader) {
+    if (saveHeader) {
         gConfig.musicOn = oldVolume;
         gpSoundManager->switchAmbientMusic(
             giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
-        backupGameHeaders(gpGame, g_saveHeader);
-        delete g_saveHeader;
-        g_saveHeader = NULL;
+        backupGameHeaders(gpGame, saveHeader);
+        delete saveHeader;
+        saveHeader = NULL;
         gpAdvManager->redrawAdvScreen(1, 0);
     }
 
@@ -1093,7 +1093,7 @@ static int campaignBriefHandler(message& msg)
                         normalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
                                      -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        normalDialog(g_campaignBriefHelp[helpID].RightClick,
+                        normalDialog(gCampaignBriefHelp[helpID].RightClick,
                                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                      -1, 0, -1, 0, -1, 0);
                     }

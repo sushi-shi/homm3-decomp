@@ -73,7 +73,7 @@ DATA(0x00683440) int g_difficultyRatingPercent[5] = {
     80, 100, 130, 160, 200
 };
 // Dreamcast names the selected row's difficulty mirror `lastDiff`.
-DATA(0x00683454) int g_lastDiff = 1;
+DATA(0x00683454) int lastDiff = 1;
 // The disk-list pattern table selected by GetFileSpecNbr. The declaration
 // order explains the reverse literal run at 0x683474..0x683494. Dreamcast
 // publishes it as the external global fileSpec (`?fileSpec@@3PAPAGA`).
@@ -564,7 +564,7 @@ unsigned char saveValid(const char* filename)
 // E:\gamedcs\singleselectionwindow.cpp:268
 // Dreamcast publishes this original helper boundary.  Complete retains it
 // at 0x577530 and passes its first two game pointers in ECX/EDX under /Gr.
-DATA(0x0069fb0c) int g_saveCurPlayer;
+DATA(0x0069fb0c) int saveCurPlayer;
 
 VA(0x00577530, 0x20C)
 DC_ADDRESS(0x12f9c8, 0x3a0)
@@ -581,9 +581,9 @@ void backupGameHeaders(game* dest, game* src)
     dest->numDeadPlayers = src->numDeadPlayers;
 
     if (src == gpGame) {
-        g_saveCurPlayer = g_netLocalGamePos;
+        saveCurPlayer = g_netLocalGamePos;
     } else {
-        g_netLocalGamePos = g_saveCurPlayer;
+        g_netLocalGamePos = saveCurPlayer;
     }
 
     std::copy(src->player, src->player + kNumPlayers, dest->player);
@@ -1146,7 +1146,7 @@ DATA(0x0069fbe8) static TSingleSelectionWindow* g_singleSelectionWindow;
 // `?notifyNoSaved@@3_NA` and `?campaignMode@@3_NA`. The one-shot
 // empty-save-list notice: WindowHandler tests and clears it before showing
 // general-text row 686.
-DATA(0x0069fda0) unsigned char g_notifyNoSaved;
+DATA(0x0069fda0) unsigned char notifyNoSaved;
 // The eight-seat table SetHumanSlot consults in network load mode before
 // the plain unassigned fill.
 // DC publishes g_wasHuman as an int array (segment 3, offset 0x1704c).
@@ -1513,7 +1513,7 @@ void CNewPlayerUpdateProc::headerConfirmed()
 DC_ADDRESS(0x1483a8, 0x50)
 inline void CNewPlayerUpdateProc::requestConfirmation()
 {
-    g_logFile.log(DATA_COMPGEN(0x006834d0, requestingConfirmLog,
+    logFile.log(DATA_COMPGEN(0x006834d0, requestingConfirmLog,
                     "Requesting confirmation: %d"));
     CReqHeaderConfirmMsg msg;
     transmitRemoteDataDPID(&msg, m_dpid, false, true);
@@ -2022,20 +2022,20 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         saveGameMode = 1;
         textIndex = -1;
         memset(g_saveGameName, 0, sizeof(g_saveGameName));
-        g_saveHeader = new game;
-        backupGameHeaders(g_saveHeader, gpGame);
+        saveHeader = new game;
+        backupGameHeaders(saveHeader, gpGame);
         g_scenarioListVisibleRows = 16;
     }
 
     if (!loadMode && !saveGameMode && gbRemoteOn && g_dPlay)
         g_dPlay->setNetMsgHandler(&netMsgHandler);
 
-    g_logFile.log(
+    logFile.log(
         DATA_COMPGEN(0x00683688, selectionWindowIsHostLog,
                      "TSingleSelectionWindow::IsHost()=%d"),
         isHost());
 
-    g_notifyNoSaved = 0;
+    notifyNoSaved = 0;
     netPlayerHandler = 0;
     chatWidget = NULL;
     nameList1 = NULL;
@@ -2098,7 +2098,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     Widgets.push_back(tempBack);
 
     Widgets.push_back(new textWidget(
-        25, 23, 367, 23, g_newLoadSaveText[saveGameMode ? 2 : (loadMode ? 1 : 0)],
+        25, 23, 367, 23, NewLoadSaveText[saveGameMode ? 2 : (loadMode ? 1 : 0)],
         "medfont.fnt", font::HEADING_HIGHLIGHT, 361,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
@@ -2278,7 +2278,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             if (isMultiPlayer()) {
                 w = new textButton(
                     110, (133 + i * 50) + 18, 50, 24, 207 + i,
-                    tempName, g_handiText[0], "tiny.fnt",
+                    tempName, HandiText[0], "tiny.fnt",
                     0, 1, false, 0, 2, font::WHITE);
             } else {
                 w = new button(
@@ -2360,8 +2360,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             slider::BLUE, 0);
         chatSlider->setResolution(0);
         chatSlider->setState(0);
-        g_chatMan.updateWidget(chatWidget, false, 5);
-        g_chatMan.setPosition(-1);
+        chatMan.updateWidget(chatWidget, false, 5);
+        chatMan.setPosition(-1);
 
         CSingleSelectionChatEdit* edit =
             new CSingleSelectionChatEdit(
@@ -2518,7 +2518,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
             getWidget(186)->enable(0);
     }
 
-    setHelpText(g_singleSelectionHelp + 4, 104, 345, false);
+    setHelpText(gSingleSelectionHelp + 4, 104, 345, false);
     for (i = 0; i < kNumPlayers; ++i) {
         g_newMapStartingBonus[i] = 3;
         g_startingHeroOverrides[i] = eHeroNone;
@@ -3634,7 +3634,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
         else
             strNbr = 2;
         static_cast<textWidget*>(typeText)->setText(
-            g_humanCpu[strNbr]);
+            HumanCPU[strNbr]);
         ++nextColor;
     }
 
@@ -4062,7 +4062,7 @@ void TSingleSelectionWindow::setMapHeaders(
     SelectionHeaders = *list;
     currentMap = 0;
     if (SelectionHeaders.size() == 0 && loadMode)
-        g_notifyNoSaved = 1;
+        notifyNoSaved = 1;
 
     sortDirection = 0;
     sortWhich = 1;
@@ -4079,10 +4079,10 @@ void TSingleSelectionWindow::setMapHeaders(
                 g_mapFileName);
         if (saveGameMode && !b) {
             currentMap = -1;
-            backupGameHeaders(gpGame, g_saveHeader);
+            backupGameHeaders(gpGame, saveHeader);
         } else {
             setCurrentMap(currentMap, false);
-            g_lastDiff = SelectionHeaders[currentMap].m_setup.difficulty;
+            lastDiff = SelectionHeaders[currentMap].m_setup.difficulty;
             updateGameVars();
         }
     }
@@ -4222,7 +4222,7 @@ void TSingleSelectionWindow::applyHeaderToGame(
     gpGame->sMapHeader.assignData(&header->m_header, header->m_title,
                                  header->m_description);
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
-    gpGame->sSetup.difficulty = static_cast<signed char>(g_lastDiff);
+    gpGame->sSetup.difficulty = static_cast<signed char>(lastDiff);
     m_descriptionWidget->setText(header->m_description);
 }
 
@@ -4260,9 +4260,9 @@ void TSingleSelectionWindow::updateGameVars()
 
     if (currentMap == -1) {
         if (saveGameMode) {
-            backupGameHeaders(gpGame, g_saveHeader);
+            backupGameHeaders(gpGame, saveHeader);
             durationIndex = gpGame->sSetup.turnDuration;
-            g_lastDiff = gpGame->sSetup.difficulty;
+            lastDiff = gpGame->sSetup.difficulty;
         }
         return;
     }
@@ -5079,11 +5079,11 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
                    m_currentHeader->m_setup.m_filename);
             strtok(g_newGameFileName,
                    DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
-            g_lastDiff = m_currentHeader->m_setup.difficulty;
+            lastDiff = m_currentHeader->m_setup.difficulty;
         } else if (loadMode) {
             strcpy(g_newGameFileName,
                    m_currentHeader->m_setup.m_filename);
-            g_lastDiff = m_currentHeader->m_setup.difficulty;
+            lastDiff = m_currentHeader->m_setup.difficulty;
             durationIndex = m_currentHeader->m_setup.turnDuration;
             if (durationSlider)
                 durationSlider->setState(durationIndex);
@@ -5185,7 +5185,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
                 int saveStatus = w->status;
                 w->status |= widget::WIDGET_ACTIVE;
                 w->sendMessage(widget::WIDGET_SET_TEXT,
-                                int(g_handiText[player->m_handicap]));
+                                int(HandiText[player->m_handicap]));
                 w->status = saveStatus;
             }
         }
@@ -5700,7 +5700,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
     case SSW_DIFFICULTY_LAST:
         gpGame->sSetup.difficulty =
             static_cast<signed char>(msg->codeY - SSW_DIFFICULTY_FIRST);
-        g_lastDiff = gpGame->sSetup.difficulty;
+        lastDiff = gpGame->sSetup.difficulty;
         setDifficultyHiLite();
         sendSetupInfo(0);
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -5868,7 +5868,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
                     int saveStatus = w->status;
                     w->status |= widget::WIDGET_ACTIVE;
                     w->sendMessage(widget::WIDGET_SET_TEXT,
-                                    int(g_handiText[player->m_handicap]));
+                                    int(HandiText[player->m_handicap]));
                     w->status = saveStatus;
                 }
                 drawHeroAdvancedOption(pos, 1, -1);
@@ -6112,23 +6112,23 @@ int TSingleSelectionWindow::exitDialog(message& msg)
     }
 
     if (gbRemoteOn && !saveGameMode) {
-        g_chatMan.clearChat();
-        g_logFile.log(DATA_COMPGEN(0x0068385c, exitLobbyLog,
+        chatMan.clearChat();
+        logFile.log(DATA_COMPGEN(0x0068385c, exitLobbyLog,
             "Starting multiplayer game!!! Or maybe exiting??"));
         for (int i = 0; i < kNumPlayers; ++i) {
             CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(i);
             if (player)
-                g_logFile.log(DATA_COMPGEN(0x00683840, exitLobbySeatLog,
+                logFile.log(DATA_COMPGEN(0x00683840, exitLobbySeatLog,
                                 "Player[%d]=[%s],dpid=[%d]"),
                             i, player->sName, player->dpid);
         }
         CNetPlayerHandlerPlayer* player = getThisPlayer();
         if (player)
-            g_logFile.log(DATA_COMPGEN(0x00683828, exitLobbySelfLog,
+            logFile.log(DATA_COMPGEN(0x00683828, exitLobbySelfLog,
                             "THis player is at [%d]"),
                         player->m_playerPos);
         else
-            g_logFile.log(DATA_COMPGEN(0x0068380c, exitLobbyNoSelfLog,
+            logFile.log(DATA_COMPGEN(0x0068380c, exitLobbyNoSelfLog,
                             "This player was not found"));
     }
 
@@ -6153,8 +6153,8 @@ int TSingleSelectionWindow::windowHandler(message& msg)
     unsigned char redraw = 0;
     pollSound();
 
-    if (loadMode && g_notifyNoSaved) {
-        g_notifyNoSaved = 0;
+    if (loadMode && notifyNoSaved) {
+        notifyNoSaved = 0;
         normalDialog(g_generalText->GetText(GENERAL_TEXT_NO_SAVED_GAMES),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         getWidget(186)->enable(0);
@@ -6659,7 +6659,7 @@ bool TSingleSelectionWindow::checkMissingHeaders(unsigned long dpidHost)
         if (m_headersA[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(0, i);
             transmitRemoteDataDPID(&msg, dpidHost, false, true);
-            g_logFile.log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
+            logFile.log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
                             "Missing Header [%d]"),
                         i);
             missing = true;
@@ -6669,7 +6669,7 @@ bool TSingleSelectionWindow::checkMissingHeaders(unsigned long dpidHost)
         if (m_transferHeaders[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(1, i);
             transmitRemoteDataDPID(&msg, dpidHost, false, true);
-            g_logFile.log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
+            logFile.log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
                             "Missing Header [%d]"),
                         i);
             missing = true;
@@ -6768,7 +6768,7 @@ bool TSingleSelectionWindow::onMapHeaderRequestMsg(CNetMsg* pNetMsg)
     CMapHeaderRequestMsg* msg = static_cast<CMapHeaderRequestMsg*>(pNetMsg);
     pNewPlayerUpdateMan->headerRequested(pNetMsg->m_dpidFrom,
                                          msg->m_flag, msg->m_nbr);
-    g_logFile.log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
+    logFile.log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
                     "Header requested [%d] [%d] [%d]"),
                  pNetMsg->m_dpidFrom, msg->m_flag, msg->m_nbr);
     return true;
@@ -6781,7 +6781,7 @@ MAC_ADDRESS(0x1809f0, 0x68)
 bool TSingleSelectionWindow::onHeaderConfirmMsg(CNetMsg* pNetMsg)
 {
     pNewPlayerUpdateMan->headerConfirmed(pNetMsg->m_dpidFrom);
-    g_logFile.log(DATA_COMPGEN(0x006838c0, headerConfirmedLog,
+    logFile.log(DATA_COMPGEN(0x006838c0, headerConfirmedLog,
                     "Header confirmed [%d]"), pNetMsg->m_dpidFrom);
     return true;
 }
@@ -6793,7 +6793,7 @@ MAC_ADDRESS(0x180ba4, 0x80)
 bool TSingleSelectionWindow::onReqHeaderConfirmMsg(CNetMsg* pNetMsg)
 {
     if (!checkMissingHeaders(pNetMsg->m_dpidFrom)) {
-        g_logFile.log(DATA_COMPGEN(0x006838ac, noMissingHeadersLog,
+        logFile.log(DATA_COMPGEN(0x006838ac, noMissingHeadersLog,
                         "No Missing Headers"));
         // DC 6715 constructs and sends the temporary in one expression.
         transmitRemoteDataDPID(&CHeaderConfirmMsg(), pNetMsg->m_dpidFrom,
@@ -6824,7 +6824,7 @@ bool TSingleSelectionWindow::onPlayerDroppedMsg(CNetMsg* pNetMsg)
     m_commonGameContext = getCommonGameVersion();
     pNewPlayerUpdateMan->playerDropped(pNetMsg->m_dpidFrom);
     if (player)
-        g_chatMan.playerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->sName);
+        chatMan.playerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->sName);
     updateNameLists();
     displayChat();
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -7062,12 +7062,12 @@ MAC_ADDRESS(0x181694, 0x268)  // anchor-callee RS_NEW_PLAYER arm; owns the 'OnNe
 bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* pNetMsg)
 {
     CNewPlayerMsg* msg = static_cast<CNewPlayerMsg*>(pNetMsg);
-    g_logFile.log(DATA_COMPGEN(0x0068392c, onNewPlayerLog,
+    logFile.log(DATA_COMPGEN(0x0068392c, onNewPlayerLog,
                              "OnNewPlayerMsg (%d)"),
                 msg->m_playerInfo.dpid);
     if (isHost()) {
         if (!isVersionCompatible(msg->m_version)) {
-            g_logFile.log(
+            logFile.log(
                 DATA_COMPGEN(0x00683904, incompatibleVersionLog,
                              "New Player has incompatible version #%s"),
                 msg->m_version);
@@ -7097,7 +7097,7 @@ bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* pNetMsg)
 #if defined(HOMM3_TARGET_MAC)
     makeHeroFilter();
 #endif
-    g_chatMan.playerEnterMsg((*g_generalText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
+    chatMan.playerEnterMsg((*g_generalText)[GENERAL_TEXT_PLAYER_ENTERS_GAME_FORMAT],
                    msg->m_playerInfo.sName);
     displayChat();
     return true;
@@ -7184,7 +7184,7 @@ bool TSingleSelectionWindow::onGameHeaderInfoMsg(CNetMsg* pNetMsg)
 {
     CGameHeaderInfoMsg msg;
     msg.readMessage(pNetMsg);
-    g_logFile.log(DATA_COMPGEN(0x00683940, recvGameHeaderLog,
+    logFile.log(DATA_COMPGEN(0x00683940, recvGameHeaderLog,
                              "Rec'd game header [%d]"),
                 msg.m_nbr);
     if (msg.m_flag) {
@@ -7219,7 +7219,7 @@ DC_ADDRESS(0x141450, 0x68)
 MAC_ADDRESS(0x18266c, 0x38)
 inline void TSingleSelectionWindow::onChatWindowSlider(int newIndex)
 {
-    g_chatMan.setPosition(newIndex);
+    chatMan.setPosition(newIndex);
     displayChat();
 }
 
@@ -7263,7 +7263,7 @@ inline void TSingleSelectionWindow::sendChat(
         return;
     }
 
-    g_chatMan.addChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
+    chatMan.addChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
             g_thisNetPlayerInfo.sName, cChat);
     displayChat();
     CChatMsg msg(cChat);
@@ -7280,7 +7280,7 @@ void TSingleSelectionWindow::receiveChat(
     CNetPlayerInfo* player = m_players.getPlayer(dpid);
     if (!player)
         return;
-    g_chatMan.addChat(
+    chatMan.addChat(
             DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
             player->sName, cChat);
     if (!inPopup)
@@ -7293,9 +7293,9 @@ MAC_ADDRESS(0x18291c, 0x104)
 void TSingleSelectionWindow::displayChat()
 {
     if (gbRemoteOn) {
-        g_chatMan.updateWidget(chatWidget, false, 8);
-        chatSlider->setResolution(g_chatMan.getCount());
-        chatSlider->setState(g_chatMan.getPosition());
+        chatMan.updateWidget(chatWidget, false, 8);
+        chatSlider->setResolution(chatMan.getCount());
+        chatSlider->setState(chatMan.getPosition());
         if (chatShowing) {
             chatWidget->draw();
             chatSlider->draw();
@@ -7417,13 +7417,13 @@ DC_ADDRESS(0x141b98, 0x1c4)
 MAC_ADDRESS(0x182d78, 0x218)
 bool TSingleSelectionWindow::onSetAsHostMsg(CNetMsg* pNetMsg)
 {
-    g_chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+    chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
     displayChat();
     CNewHostMsg msg(g_thisNetPlayerInfo.dpid);
     transmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     scenarioOptionsStarted = 0;
     inScenarioOptions = 0;
-    g_notifyNoSaved = 0;
+    notifyNoSaved = 0;
     setupScenarioOptions(0);
     currentIndex = 0;
     durationIndex = gpGame->sSetup.turnDuration;
@@ -7468,7 +7468,7 @@ void TSingleSelectionWindow::onNewHostMsg(CNetMsg* pNetMsg)
     else
         sprintf(text, g_generalText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT),
                 DATA_COMPGEN(0x00683958, unknownHostName, "????????????"));
-    g_chatMan.systemMsg(text);
+    chatMan.systemMsg(text);
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     update();
 }
@@ -7582,7 +7582,7 @@ void TSingleSelectionWindow::onUpdatePlayerPosMsg(CNetMsg* pNetMsg)
             p = m_players.getCompPlayerInPos(i);
         if (p) {
             getWidget(p->m_playerPos + 207)->sendMessage(
-                widget::WIDGET_SET_TEXT, int(g_handiText[p->m_handicap]));
+                widget::WIDGET_SET_TEXT, int(HandiText[p->m_handicap]));
         }
     }
     if (!receivingMaps) {
@@ -8305,7 +8305,7 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         else
-            tinyFont->DrawBoundedString(g_agrText[bonus],
+            tinyFont->DrawBoundedString(AGRText[bonus],
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
     } else {
@@ -8418,7 +8418,7 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         else
-            tinyFont->DrawBoundedString(g_agrText[bonus],
+            tinyFont->DrawBoundedString(AGRText[bonus],
                 gpWindowManager->screenBitmap, 316, position * 50 + 162, 71, 16,
                 font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
         Resource->Draw(0, frame, 0, 0, Resource->GetWidth(),
@@ -8661,9 +8661,9 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     }
 
     if (saveGameMode) {
-        backupGameHeaders(gpGame, g_saveHeader);
-        delete g_saveHeader;
-        g_saveHeader = NULL;
+        backupGameHeaders(gpGame, saveHeader);
+        delete saveHeader;
+        saveHeader = NULL;
     }
 
     // Dreamcast line 4069 guards this cache cleanup; the Complete helper is empty.

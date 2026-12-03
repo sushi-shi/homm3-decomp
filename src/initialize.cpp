@@ -220,15 +220,15 @@ DC_ADDRESS(0x0dc448, 0x5c)
 MAC_ADDRESS(0x10d794, 0x94)
 static void createIncludedMasks()
 {
-    createIncludedMask(g_town0IncludeList, town::s_includedBuildings[0]);
-    createIncludedMask(g_town1IncludeList, town::s_includedBuildings[1]);
-    createIncludedMask(g_town3IncludeList, town::s_includedBuildings[3]);
-    createIncludedMask(g_town2IncludeList, town::s_includedBuildings[2]);
-    createIncludedMask(g_town4IncludeList, town::s_includedBuildings[4]);
-    createIncludedMask(g_town5IncludeList, town::s_includedBuildings[5]);
-    createIncludedMask(g_town6IncludeList, town::s_includedBuildings[6]);
-    createIncludedMask(g_town7IncludeList, town::s_includedBuildings[7]);
-    createIncludedMask(g_town8IncludeList, town::s_includedBuildings[8]);
+    createIncludedMask(g_town0IncludeList, town::included_buildings[0]);
+    createIncludedMask(g_town1IncludeList, town::included_buildings[1]);
+    createIncludedMask(g_town3IncludeList, town::included_buildings[3]);
+    createIncludedMask(g_town2IncludeList, town::included_buildings[2]);
+    createIncludedMask(g_town4IncludeList, town::included_buildings[4]);
+    createIncludedMask(g_town5IncludeList, town::included_buildings[5]);
+    createIncludedMask(g_town6IncludeList, town::included_buildings[6]);
+    createIncludedMask(g_town7IncludeList, town::included_buildings[7]);
+    createIncludedMask(g_town8IncludeList, town::included_buildings[8]);
 }
 
 VA(0x004ebc50, 0x99)

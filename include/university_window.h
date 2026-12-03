@@ -12,7 +12,7 @@ struct type_university;
 class type_university_window;
 
 // The university purchase callback reads the Basic entry of
-// g_secondarySkillLevels (text.h), the three-entry Basic/Advanced/Expert
+// gSecondarySkillLevels (text.h), the three-entry Basic/Advanced/Expert
 // display-name row, when composing its skill dialog.
 
 // Retail's two inlined constructor sites prove the iconWidget base followed

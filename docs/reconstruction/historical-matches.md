@@ -11,7 +11,7 @@ mask/count/type assignments were compiled as a source-shape matrix. The best
 score was 99.32%, but it moved the scalar stores ahead of both 64-bit mask
 assignments and contradicted the Dreamcast statement order. It was rejected.
 The Dreamcast public name `castleOpen` also proves a future semantic rename of
-`g_unnamed6aa9d8` to `g_castleOpen`; a disposable rename was byte-flat for the
+`g_unnamed6aa9d8` to `castleOpen`; a disposable rename was byte-flat for the
 constructor, so it was not misreported as a HIST recovery.
 
 A recovered example is `setElevationToggleImage`. Complete's

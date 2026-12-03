@@ -58,11 +58,11 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x0040a0c0 | anonymous TOC literal '@3502' has 0 reviewed payload matches |
 | advmgr | 0x0040a5d0 | TOC symbol 'giCurWatchPlayer' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0040abe0 | anonymous TOC literal '@3944' has 0 reviewed payload matches |
-| advmgr | 0x0040b150 | TOC symbol 'g_ownedByColor' needs one nonrelocatable emitted data payload |
+| advmgr | 0x0040b150 | TOC symbol 'gOwnedByColor' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0040d3f0 | TOC symbol 'g_constCreatureBankTraits' needs one nonrelocatable emitted data payload |
-| advmgr | 0x0040d670 | TOC symbol 'g_ownedByColor' needs one nonrelocatable emitted data payload |
+| advmgr | 0x0040d670 | TOC symbol 'gOwnedByColor' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0040d8d0 | unreviewed UDATA symbol 'g_globalInfoFlagNames' |
-| advmgr | 0x0040db00 | TOC symbol 'g_constWiseTreePriceText' needs one nonrelocatable emitted data payload |
+| advmgr | 0x0040db00 | TOC symbol 'const_wise_tree_price_text' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0040dcc0 | unreviewed UDATA symbol 'g_globalInfoFlagNames' |
 | advmgr | 0x0040deb0 | .processWaitingHover__10advManagerFii: unresolved relocation HUNK_XREF_24BIT '.isValid__10type_pointCFv' at 0xc8 |
 | advmgr | 0x0040e360 | .processHover__10advManagerFii: unresolved relocation HUNK_XREF_24BIT '.isValid__10type_pointCFv' at 0xfc |
@@ -91,7 +91,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x00419300 | external TOC symbol 'giDebugLevel' must have an IL reference and no emitted initializer |
 | advmgr | 0x004195c0 | unreviewed UDATA symbol 'g_lastMapScrollTime' |
 | advmgr | 0x00419820 | unreviewed UDATA symbol 'g_lastMapScrollTime' |
-| advmgr | 0x00419c80 | TOC symbol 'g_hwndApp' needs one nonrelocatable emitted data payload |
+| advmgr | 0x00419c80 | TOC symbol 'hwndApp' needs one nonrelocatable emitted data payload |
 | advmgr | 0x00419e00 | unreviewed UDATA symbol 'g_lastDebugState' |
 | advmgr | 0x0041a100 | TOC symbol 'giMonthTypeExtra' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0041a1e0 | TOC symbol 'giHighMemBuffer' needs one nonrelocatable emitted data payload |
@@ -109,11 +109,11 @@ PR197 preserves all available Mac scores and availability. The target function i
 | hero | 0x004d85f0 | TOC symbol '__defctor__13type_artifactFv' needs one nonrelocatable emitted data payload |
 | hero | 0x004d8720 | site-bounded Mac literal lacks one anonymous TOC reference |
 | hero | 0x004d8b30 | anonymous TOC literal '@2039' has 0 reviewed payload matches |
-| hero | 0x004d8fb0 | TOC symbol 'g_heroBio' needs one nonrelocatable emitted data payload |
+| hero | 0x004d8fb0 | TOC symbol 'gHeroBio' needs one nonrelocatable emitted data payload |
 | hero | 0x004d9110 | TOC symbol '@2226' needs one nonrelocatable emitted data payload |
 | hero | 0x004d9160 | TOC symbol '@2238' needs one nonrelocatable emitted data payload |
 | hero | 0x004d97f0 | external TOC symbol 'g_heroScreenArmyStripLive' must have an IL reference and no emitted initializer |
-| hero | 0x004d9990 | TOC symbol 'g_statDesc' needs one nonrelocatable emitted data payload |
+| hero | 0x004d9990 | TOC symbol 'gStatDesc' needs one nonrelocatable emitted data payload |
 | hero | 0x004d9b30 | anonymous TOC literal '@2649' has 0 reviewed payload matches |
 | hero | 0x004d9cc0 | anonymous TOC literal '@2649' has 0 reviewed payload matches |
 | hero | 0x004d9ec0 | TOC symbol 'gbSurrenderWin' needs one nonrelocatable emitted data payload |
@@ -150,7 +150,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | hero | 0x004e4840 | unreviewed named TOC data 'g_learningFactors' |
 | hero | 0x004e48b0 | unreviewed named TOC data 'g_intelligenceFactors' |
 | hero | 0x004e4920 | unreviewed named TOC data 'g_firstAidFactors' |
-| hero | 0x004e4990 | external TOC symbol 'g_moveConstants' must have an IL reference and no emitted initializer |
+| hero | 0x004e4990 | external TOC symbol 'move_constants' must have an IL reference and no emitted initializer |
 | hero | 0x004e5400 | anonymous TOC literal '@8004' has 0 reviewed payload matches |
 | hero | 0x004e5550 | .canSummonBoat__4heroCFv: unresolved relocation HUNK_XREF_24BIT '.__ct__10type_pointFsss' at 0x58 |
 | hero | 0x004e5760 | anonymous TOC literal '@8123' has 0 reviewed payload matches |
@@ -176,7 +176,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | swapmgr | 0x005af590 | TOC symbol 'g_heroScreenDraggedArtifact' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005af990 | TOC symbol 'g_heroScreenDraggedArtifact' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005afbf0 | .sendHeroUpdate__11swapManagerFv: unresolved relocation HUNK_XREF_24BIT '.__ct__14CHeroUpdateMsgFP4heroP4hero' at 0x7c |
-| swapmgr | 0x005afdf0 | TOC symbol 'g_chatMan' needs one nonrelocatable emitted data payload |
+| swapmgr | 0x005afdf0 | TOC symbol 'chatMan' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005b08b0 | anonymous TOC literal '@4579' has 0 reviewed payload matches |
 | swapmgr | 0x005b0ef0 | anonymous TOC literal '@4797' has 0 reviewed payload matches |
 | swapmgr | 0x005b10d0 | unreviewed UDATA symbol 'g_splitArmyMode' |

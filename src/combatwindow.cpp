@@ -294,7 +294,7 @@ unsigned char TCombatWindow::processRightSelect(const message& msg)
     if (helpID < 0)
         return 0;
 
-    const char* text = g_combatWindowHelp[helpID].RightClick;
+    const char* text = gCombatWindowHelp[helpID].RightClick;
     int width;
     int height;
     getQuickviewSize(text, &width, &height);
@@ -481,7 +481,7 @@ MAC_ADDRESS(0x081208, 0x8c)
 void TCombatWindow::drawChatText(unsigned char update)
 {
     if (m_chatWidget) {
-        g_chatMan.updateWidget(m_chatWidget, true, 20);
+        chatMan.updateWidget(m_chatWidget, true, 20);
         m_chatWidget->draw();
         if (update) {
             gpWindowManager->updateScreen(

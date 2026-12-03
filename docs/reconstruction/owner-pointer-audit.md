@@ -55,7 +55,7 @@ exposed two instances of the latter problem.
 | --- | --- | --- |
 | `CDiffFile::getBase`, inline in `makeDiff` (`0x491140`) | The earlier arithmetic pass replaced `m_data - 4` with the known `this` byte view. No further reverse member-owner arithmetic was identified. | 83.9244%, unchanged |
 | Immersion initialization (`0x4b6260`), window movement (`0x4b6950`), enclosure (`0x4b6a50`) | Replace two independent `LONG` globals with one SDK `POINT g_immWindowOrigin` at `0x696d70`. `ClientToScreen` receives the complete 8-byte owner; consumers use `x/y`. The API call and both retail field addresses prove the grouping. | All three remain 100% |
-| DirectDraw `g_pixelFormat`, `0x68c850` | Replace the 16-byte prefix plus three separate mask globals with one 32-byte SDK `DDPIXELFORMAT`. DC `wingraph.cpp:235/239` names `PixelFormat` and the SDK type. The retail initializer is `{32, DDPF_RGB, 0, ...}`; `GetPixelFormat` and mask consumers use the same owner. | All caller scores preserved; `drawBolt` improves 89.316536% → 94.90726% |
+| DirectDraw `PixelFormat`, `0x68c850` | Replace the 16-byte prefix plus three separate mask globals with one 32-byte SDK `DDPIXELFORMAT`. DC `wingraph.cpp:235/239` names `PixelFormat` and the SDK type. The retail initializer is `{32, DDPF_RGB, 0, ...}`; `GetPixelFormat` and mask consumers use the same owner. | All caller scores preserved; `drawBolt` improves 89.316536% → 94.90726% |
 | Mask-driven `TPalette16` constructor (`0x522810`) | Walk `paletteHiColor::m_data[256][3]` with a pointer to three-byte rows, not a byte pointer beyond row zero. DC `palette.cpp:95..109` supplies entry-wise RGB access. | 98.91549%, unchanged |
 | Six-field palette constructors (`0x5226d0`, `0x522770`) and `CSprite::ResetPalette` (`0x47bc00`) | Give the existing byte-oriented helper/constructor the complete `paletteHiColor` object representation. Keep their signatures, source calls and inlining decisions. | 94.854836%, 94.93651%, 100%, unchanged |
 | `CDiffFile::getData`, inline in `apply` (`0x490f60`) | Remove the fabricated one-byte tail. A diff is an allocated byte stream with a four-byte size header and variable records; derive its payload from the allocation/header base plus `sizeof(m_numBytes)`. DC `diff.cpp:58` independently returns `this + 4`; retail writes the same header. | 99.6429%, unchanged |
@@ -195,7 +195,7 @@ operations, or normalization exemptions were introduced.
 
 Retail comparison reports all 58 blocks exact and no divergent source statement.
 The raw name-sensitive view still reports existing spelling differences:
-palette/global labels, the former split mask labels versus `g_pixelFormat`
+palette/global labels, the former split mask labels versus `PixelFormat`
 at offsets `+0x10/+0x14/+0x18`, and the unclaimed retail `_sin`/`_cos` labels.
 The mask destinations remain `0x68c860/0x68c864/0x68c868`; these are not changed
 data dependencies or substituted callees.

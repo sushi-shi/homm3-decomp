@@ -158,7 +158,7 @@ struct GameSelectionHeadersStruct;
 
 // Difficulty mirror (DC lastDiff), teardown mode and constructor headings.
 // Retail addresses: 0x683454, 0x6989f0 and 0x6a8098 respectively.
-extern int g_lastDiff;
+extern int lastDiff;
 
 // Shared selection/scenario presentation tables. Retail scenarioinfo.obj
 // references the same addresses initialized and owned by

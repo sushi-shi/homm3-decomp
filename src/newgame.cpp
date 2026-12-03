@@ -236,7 +236,7 @@ void game::getVictoryConditionText(char* rText)
             break;
         case eVCAccumulateResource:
             sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_ACCUMULATE_RESOURCE_FORMAT], victory.NumResources,
-                    g_resourceNames[victory.ResourceType]);
+                    gResourceNames[victory.ResourceType]);
             break;
         case eVCUpgradeTown: {
             town* targetTown = getTown(getTownId(

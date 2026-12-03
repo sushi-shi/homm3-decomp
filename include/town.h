@@ -661,7 +661,7 @@ public:
     // rows). Retail .bss 0x6a8bb8, nine 0x160-stride rows to 0x6a9818
     // (the DC build carries eight); filled by initialize.cpp's
     // create_included_masks. Definition + DATA claim in src/town.cpp.
-    static __int64 s_includedBuildings[9][MAX_BUILDING_TYPE];
+    static __int64 included_buildings[9][MAX_BUILDING_TYPE];
     // ?get_army@town@@QAAAAVarmyGroup@@XZ / ...QBAABVarmyGroup@@XZ;
     const class armyGroup& getArmy() const;
     // DC town.cpp:2375 proves the ordinary non-const reference twin. Its
@@ -713,7 +713,7 @@ SIZE(town, 360);
 
 // DC public gTownSizeNames; retail 0x6a6294 is indexed by the four hall
 // levels in TQuickTownWindow. text.cpp owns the definition.
-extern const char* g_townSizeNames[4];
+extern const char* gTownSizeNames[4];
 
 // The three int[4] columns behind town::initialize's random starting
 // garrison (retail .data 0x688e84/0x688e94/0x688ea4): per dwelling
@@ -797,7 +797,7 @@ extern int g_siloIncome[kNumTownTypes][NUM_RESOURCES];
 // proves fourteen-entry rows. Retail has nine towns, with seven base dwelling
 // creatures followed by their seven upgrades in each row.
 DATA(0x006747b4)
-extern TCreatureType g_dwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
+extern TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS];
 
 // Retail .data 0x6782a4: ordinary spell counts for guild levels one
 // through five. initialize_spells generates one extra candidate per row so

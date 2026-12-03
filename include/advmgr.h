@@ -104,7 +104,7 @@ enum ECartographerType {
 
 // The refugee camp (0x4a4600) names the object it is standing on in both
 // of its dialogs from this table.
-extern const char* g_terrainNames[];
+extern const char* gTerrainNames[];
 extern int giCurWatchPlayer;
 extern int giDebugLevel;
 // Paired with giDebugLevel by every non-local adventure command gate.
@@ -124,7 +124,7 @@ extern const char* g_creatureGenerator4RolloverNames[];
 // InitializeMineNames copies the eight lines of minename.txt here. The mine
 // help-text helper indexes 0..6 by mine type and uses row 7 for an abandoned
 // mine, independently fixing both the extent and the table's consumer role.
-extern const char* g_mineDescriptions[8];
+extern const char* gMineDescriptions[8];
 // The two mine tables advManager::DoEventMine (0x4a39a0) reads, both
 // text.obj/game-side globals declared here because this is where the
 // adventure-object tables of the events TU already live.
@@ -141,7 +141,7 @@ extern const char* g_mineDescriptions[8];
 // and only the ROLE separates them: this one is an event dialog's text,
 // so it takes the event name. PROVISIONAL on that ground alone.
 extern int gMineCharacteristics[NUM_RESOURCES];
-extern const char* g_mineEventText[];
+extern const char* gMineEventText[];
 // Route-arrow frame selector, retail .data 0x6782ac: sixty-four signed
 // bytes read as [previous step direction][current step direction], both
 // in the eight-way order gStepDeltaX/gStepDeltaY use. ShowRoute adds 2 to
@@ -178,7 +178,7 @@ enum EAdvCommand {
 // Shared adventure state. Original names and retail evidence live beside
 // the owning definitions; configuration fields are accessed through gConfig.
 extern ds_memsample* g_walkSample;
-extern sample* g_newWalkSample;
+extern sample* newWalkSample;
 // Retail-only byte cleared after animateMove; original name and role unknown.
 extern unsigned char g_unnamed6968e8;
 extern int gbHitEvent;

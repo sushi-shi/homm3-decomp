@@ -197,7 +197,7 @@ extern PCMWAVEFORMAT g_soundWaveFormat;
 // Retail .bss 0x69fe78: the Miles stream handle. Named from the import
 // contract - it is the sole argument to AIL_stream_status and
 // AIL_service_stream everywhere it appears.
-extern HSTREAM g_mp3Stream;
+extern HSTREAM MP3stream;
 
 // Retail .bss 0x6a3258: a 14-entry side table parallel to
 // soundManager::sampleHandles. PauseSamples writes
@@ -223,12 +223,12 @@ extern SoundChannelRange g_soundChannels[4];  // 0x684ab8
 
 // Original DC currentStream / waitingStream. StartMP3 fills the pending name;
 // the worker promotes it to current, while ResumeStream requeues current.
-extern char g_currentStream[260];
-extern char g_waitingStream[260];
+extern char currentStream[260];
+extern char waitingStream[260];
 
 // Original DC currentLoop / waitingLoop, paired with the stream names above.
-extern int g_currentLoop;
-extern int g_waitingLoop;
+extern int currentLoop;
+extern int waitingLoop;
 
 // Retail .bss 0x69fec0: fifty 0x108-byte playback-position records. The
 // 260-byte name and trailing dword are forced by ThreadStopMP3's stride,

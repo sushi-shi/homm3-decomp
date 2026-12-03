@@ -4,7 +4,7 @@
 
 // The two sites of the Creature Generator 4 object class. When
 // generator::genClass is CREATURE_GENERATOR_4, genType selects the row
-// of g_creatureGenerator4Types: the four elementals, or the stone, iron,
+// of gCreatureGenerator4Types: the four elementals, or the stone, iron,
 // gold and diamond golems that mapcell.cpp's random-dwelling pass places as
 // type 1 for eCreatureStoneGolem.
 enum ECreatureGenerator4Type {

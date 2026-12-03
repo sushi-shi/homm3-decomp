@@ -68,12 +68,12 @@ const char* getBuildingName(int townType, int buildingId)
 {
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == MARKETPLACE_SILO_ID)
-            return g_specialBuildingNames[townType][10];
-        return g_neutralBuildingNames[buildingId];
+            return gSpecialBuildingNames[townType][10];
+        return gNeutralBuildingNames[buildingId];
     }
     if (buildingId < DWELLING_0_ID)
-        return g_specialBuildingNames[townType][buildingId - SPECIAL_BUILDING_ID];
-    return g_dwellingNames[townType][buildingId - DWELLING_0_ID];
+        return gSpecialBuildingNames[townType][buildingId - SPECIAL_BUILDING_ID];
+    return gDwellingNames[townType][buildingId - DWELLING_0_ID];
 }
 
 VA(0x00461130, 0x5C)
@@ -431,7 +431,7 @@ int THallWindow::windowHandler(message& msg)
                 case TResourceDisplay::GEMS_ID:
                 case TResourceDisplay::GOLD_ID:
                 case TResourceDisplay::DAY_ID:
-                    strcpy(gText, g_adventureWindowHelp[
+                    strcpy(gText, gAdventureWindowHelp[
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].Rollover);
                     break;
                 case TResourceDisplay::WOOD_ICON_ID:
@@ -441,7 +441,7 @@ int THallWindow::windowHandler(message& msg)
                 case TResourceDisplay::CRYSTAL_ICON_ID:
                 case TResourceDisplay::GEMS_ICON_ID:
                 case TResourceDisplay::GOLD_ICON_ID:
-                    strcpy(gText, g_adventureWindowHelp[
+                    strcpy(gText, gAdventureWindowHelp[
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
                     break;
                 case DIALOG_RETURN_CLOSE:
@@ -539,7 +539,7 @@ int THallWindow::windowHandler(message& msg)
                 case TResourceDisplay::CRYSTAL_ICON_ID:
                 case TResourceDisplay::GEMS_ICON_ID:
                 case TResourceDisplay::GOLD_ICON_ID:
-                    strcpy(gText, g_adventureWindowHelp[
+                    strcpy(gText, gAdventureWindowHelp[
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
                     if (quickView) {
                         normalDialog(gText, NORMAL_DIALOG_POPUP,
@@ -557,7 +557,7 @@ int THallWindow::windowHandler(message& msg)
                 case TResourceDisplay::GEMS_ID:
                 case TResourceDisplay::GOLD_ID:
                 case TResourceDisplay::DAY_ID:
-                    strcpy(gText, g_adventureWindowHelp[
+                    strcpy(gText, gAdventureWindowHelp[
                         g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].RightClick);
                     if (quickView) {
                         normalDialog(gText, NORMAL_DIALOG_POPUP,

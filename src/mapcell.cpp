@@ -3131,7 +3131,7 @@ void NewfullMap::resolveRandomDwellings()
             alignment = pickAlignment(dwelling.m_factionMask, false);
         }
 
-        TCreatureType creature = g_dwellingType[alignment][random(dwelling.m_minLevel, dwelling.m_maxLevel)];
+        TCreatureType creature = gDwellingType[alignment][random(dwelling.m_minLevel, dwelling.m_maxLevel)];
 
         int generatorType;
         if (creature == eCreatureStoneGolem) {
@@ -3669,8 +3669,8 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
                 DATA_COMPGEN(0x0067fb10, readObjectTypeMissingMask,
                              "Could not load mask file for %s! - Type: %s"),
                 tempObjectType.ImageName.c_str(),
-                g_quickViewText[tempObjectType.Type]);
-        MessageBoxA(g_hwndApp, gText, "Error!", 0);
+                gQuickViewText[tempObjectType.Type]);
+        MessageBoxA(hwndApp, gText, "Error!", 0);
     }
 
     memcpy(&tempObjectType.Type,
@@ -3839,9 +3839,9 @@ int NewfullMap::loadObjectType(TAbstractFile* infile,
 // position.  That is what the file-scope vector below is for, and why it is
 // CLEARED on entry rather than merely constructed empty.
 
-VA_COMPGEN(0x00504290, 0x2A, STATIC_DTOR, g_invalidPlacementList)
+VA_COMPGEN(0x00504290, 0x2A, STATIC_DTOR, InvalidPlacementList)
 DATA(0x00699690)
-std::vector<int> g_invalidPlacementList;
+std::vector<int> InvalidPlacementList;
 
 // Retail-only object-type lookup rebuild.  Each of the 232 adventure-object
 // classes owns a vector of type records.  Clear every record's resolved
@@ -3912,7 +3912,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
     int count;
     int x;
 
-    g_invalidPlacementList.clear();
+    InvalidPlacementList.clear();
     count = infile->read(&intBuffer, sizeof(intBuffer));
     if (count < sizeof(intBuffer)) {
         return -1;
@@ -3928,7 +3928,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         if (x == ObjectTypes.size() / 2)
             incProgressBar(true);
         if (count == READ_OBJECT_TYPE_DEFAULT_MASK)
-            g_invalidPlacementList.push_back(x);
+            InvalidPlacementList.push_back(x);
     }
 
     rebuildObjectTypeIndex();
@@ -3968,17 +3968,17 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         if (count < 0)
             return -1;
 
-        for (int v = 0; v < g_invalidPlacementList.size();
+        for (int v = 0; v < InvalidPlacementList.size();
              ++v) {
-            if (Objects[x].TypeID == g_invalidPlacementList[v]) {
+            if (Objects[x].TypeID == InvalidPlacementList[v]) {
                 sprintf(gText,
                         DATA_COMPGEN(0x0067fb48, readMapObjectsInvalidObject,
                                      "Invalid Object Referenced!\n\n"
                                      "x: %d y: %d z: %d - Type: %s"),
                         Objects[x].x, Objects[x].y, Objects[x].z,
-                        g_quickViewText[
+                        gQuickViewText[
                             ObjectTypes[Objects[x].TypeID].Type]);
-                MessageBoxA(g_hwndApp, gText,
+                MessageBoxA(hwndApp, gText,
                             DATA_COMPGEN(0x0067fb08,
                                          readMapObjectsErrorCaption, "Error!"),
                             0);

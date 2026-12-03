@@ -280,13 +280,13 @@ MAC_ADDRESS(0x0634bc, 0x124)  // linkorder bracket; MemorySample/UpdateScreen ca
 int button::select(message& msg)
 {
     status |= WIDGET_SELECTED;
-    if (s_clickSample) {
+    if (click_sample) {
         int saved = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
-        s_clickSample->memSample.memVolume = 0x40;
-        s_clickSample->memSample.memLooping = 1;
-        s_clickSample->memSample.memCindex = 3;
-        gpSoundManager->memorySample(s_clickSample);
+        click_sample->memSample.memVolume = 0x40;
+        click_sample->memSample.memLooping = 1;
+        click_sample->memSample.memCindex = 3;
+        gpSoundManager->memorySample(click_sample);
         gpSoundManager->m_playSounds = saved;
     }
     draw();
@@ -513,4 +513,4 @@ int type_func_button::main(message& msg)
 }
 
 DATA(0x00694da4)
-sample* button::s_clickSample;
+sample* button::click_sample;

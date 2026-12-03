@@ -94,8 +94,8 @@ DATA(0x0067f578) const char* townBuildingSpriteNames[kNumTownTypes] = {
 // Original DC name: giLimitPlayer; InterpretCommandLine initializes the AI player filter.
 DATA(0x006994f0) int giLimitPlayer;
 // Players.pal and game.pal results stored by oldmain, before any dialogs.
-DATA(0x006aaca8) TPalette16* g_playerPalette;
-DATA(0x006aacac) TPalette24* g_playerPalette24;
+DATA(0x006aaca8) TPalette16* gPlayerPalette;
+DATA(0x006aacac) TPalette24* gPlayerPalette24;
 DATA(0x006aacb0) TPalette16* g_systemPalette;
 
 // Retail scalar state; startup initial values come from the pinned image.
@@ -562,7 +562,7 @@ int earlySetup()
         }
     }
 
-    button::s_clickSample = ResourceManager::GetSample(
+    button::click_sample = ResourceManager::GetSample(
         DATA_COMPGEN(0x0067f5d4, buttonClickSampleName, "button.wav"));
     initVars();
     bEarlySetupDone = 1;
@@ -596,7 +596,7 @@ void creditsWait()
     message msg;
     font* creditsFont = ResourceManager::GetFont("Credits.fnt");
     int done = 0;
-    int textHeight = creditsFont->LineLength(g_credits[0], 328)
+    int textHeight = creditsFont->LineLength(Credits[0], 328)
         * creditsFont->fs.height;
     int yOffset = 0;
     int startOffset = 580;
@@ -613,7 +613,7 @@ void creditsWait()
     if (!credits)
         memError();
     credits->FillRect(0, 0, credits->GetWidth(), credits->GetHeight(), 1);
-    creditsFont->DrawBoundedString(g_credits[0], credits, 0, 0,
+    creditsFont->DrawBoundedString(Credits[0], credits, 0, 0,
                                    credits->GetWidth(), credits->GetHeight(),
                                    font::TColor(284),
                                    font::CENTER_JUSTIFIED
@@ -666,7 +666,7 @@ void creditsWait()
                                   screen->GetPitch(), true);
                     if (endOffset < 435)
                         smallFont->DrawBoundedString(
-                            g_credits[1], gpWindowManager->screenBitmap, 460, 10,
+                            Credits[1], gpWindowManager->screenBitmap, 460, 10,
                             328, 580, font::CHAT, font::BOTTOM_JUSTIFIED, -1);
                 } else {
                     done = 1;
@@ -778,7 +778,7 @@ DC_ADDRESS(0x0df840, 0x12)
 MAC_ADDRESS(0x10f0c4, 0x30)
 static void earlyShutdown(const char* cTitle, const char* cBody)
 {
-    MessageBoxA(g_hwndApp, cBody, cTitle, MB_ICONHAND);
+    MessageBoxA(hwndApp, cBody, cTitle, MB_ICONHAND);
     exit(0);
 }
 
@@ -917,8 +917,8 @@ void lostGame()
         Sleep(100);
         // Complete calls the Miles stream-status import here (Mac calls
         // musicPlaying).
-        status = AIL_stream_status(g_mp3Stream);
-    } while (g_mp3Stream && !done && status == AIL_STREAM_PLAYING);
+        status = AIL_stream_status(MP3stream);
+    } while (MP3stream && !done && status == AIL_STREAM_PLAYING);
 }
 
 // Complete's front-end keeps these process globals beside the multiplayer
@@ -1092,8 +1092,8 @@ int oldmain()
     kbChangeMenu(gDefaultMenu);
 
     g_systemPalette = ResourceManager::GetPalette("game.pal");
-    g_playerPalette = ResourceManager::GetPalette("Players.pal");
-    g_playerPalette24 = ResourceManager::GetPalette24("Players.pal");
+    gPlayerPalette = ResourceManager::GetPalette("Players.pal");
+    gPlayerPalette24 = ResourceManager::GetPalette24("Players.pal");
 
     tinyFont = ResourceManager::GetFont("tiny.fnt");
     smallFont = ResourceManager::GetFont("smalfont.fnt");
@@ -1117,7 +1117,7 @@ int oldmain()
 
     g_lobbyLaunched = testIfLobbyLaunched();
     if (g_lobbyLaunched) {
-        g_logFile.log(DATA_COMPGEN(
+        logFile.log(DATA_COMPGEN(
             0x0067f738, oldMainLobbyLaunchLog,
             "We were launched by a DirectPlay lobby!!!"));
     } else {
@@ -1125,26 +1125,26 @@ int oldmain()
             delete g_dPlay;
         g_dPlay = NULL;
     }
-    g_chatMan.init();
+    chatMan.init();
 
     if (gbFirstTimeThrough && !gbNoCDRom) {
         gConfig.PreferBink = 0;
         videoPlay(27, 0, 0, 800, 600);
 
         // Numerator first, as retail orders it; see the oldmain note.
-        float decompTime = static_cast<float>(g_binkSummary.TotalDecompTime * 100);
+        float decompTime = static_cast<float>(BinkSummary.TotalDecompTime * 100);
         giTestDecomp = static_cast<int>(
-            decompTime / static_cast<float>(g_binkSummary.TotalTime));
+            decompTime / static_cast<float>(BinkSummary.TotalTime));
         giTestBlit = static_cast<int>(
-            static_cast<float>(g_binkSummary.TotalBlitTime * 100)
-            / static_cast<float>(g_binkSummary.TotalTime));
+            static_cast<float>(BinkSummary.TotalBlitTime * 100)
+            / static_cast<float>(BinkSummary.TotalTime));
         giTestRead = static_cast<int>(
-            static_cast<float>(g_binkSummary.TotalReadTime * 100)
-            / static_cast<float>(g_binkSummary.TotalTime));
+            static_cast<float>(BinkSummary.TotalReadTime * 100)
+            / static_cast<float>(BinkSummary.TotalTime));
 
-        if (static_cast<float>(g_binkSummary.TotalTime)
+        if (static_cast<float>(BinkSummary.TotalTime)
                 <= static_cast<float>(
-                    1000 * (g_binkSummary.TotalFrames / g_binkSummary.FrameRate)
+                    1000 * (BinkSummary.TotalFrames / BinkSummary.FrameRate)
                     + 500)
             && giTestDecomp < 40
             && giTestBlit < 25
@@ -2161,7 +2161,7 @@ bool type_normal_dialog_frame::handleClick(bool down_click,
         case RES_PRIMARY_SKILL_DEFENSE:
         case RES_PRIMARY_SKILL_POWER:
         case RES_PRIMARY_SKILL_KNOWLEDGE:
-            normalDialog(g_statDesc[m_resource - RES_PRIMARY_SKILL_ATTACK],
+            normalDialog(gStatDesc[m_resource - RES_PRIMARY_SKILL_ATTACK],
                          NORMAL_DIALOG_POPUP, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             break;
@@ -2639,25 +2639,25 @@ bool displayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             if (bGameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_RESOURCE_COUNT_VICTORY_FORMAT),
                         VictoryCondition.NumResources,
-                        g_resourceNames[VictoryCondition.ResourceType]);
+                        gResourceNames[VictoryCondition.ResourceType]);
             } else {
                 if (remoteCheck) {
                     if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_RESOURCE_COUNT_VICTORY_FORMAT), names,
                                 VictoryCondition.NumResources,
-                                g_resourceNames[
+                                gResourceNames[
                                     VictoryCondition.ResourceType]);
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_RESOURCE_COUNT_VICTORY_FORMAT), names,
                                 VictoryCondition.NumResources,
-                                g_resourceNames[
+                                gResourceNames[
                                     VictoryCondition.ResourceType]);
                     }
                 } else {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_RESOURCE_COUNT_VICTORY_FORMAT),
                             VictoryCondition.NumResources,
-                            g_resourceNames[VictoryCondition.ResourceType]);
+                            gResourceNames[VictoryCondition.ResourceType]);
                 }
             }
             if (!remoteCheck)
@@ -3259,7 +3259,7 @@ void shutDown(const char* cInExitMessage)
         if (cInExitMessage) {
             if (gpWindowManager && gpWindowManager->screenBitmap)
                 setFullScreenStatus(0);
-            MessageBox(g_hwndApp, cInExitMessage,
+            MessageBox(hwndApp, cInExitMessage,
                        DATA_COMPGEN(0x0067f7f4, shutDownCaption,
                                     "Unexpected Program Termination"),
                        MB_ICONHAND);
@@ -3278,13 +3278,13 @@ void shutDown(const char* cInExitMessage)
             smallFont->dispose();
             smallFont = NULL;
         }
-        if (g_playerPalette24) {
-            delete g_playerPalette24;
-            g_playerPalette24 = NULL;
+        if (gPlayerPalette24) {
+            delete gPlayerPalette24;
+            gPlayerPalette24 = NULL;
         }
         remoteCleanup();
         gpExec->shutDownSystem();
-        g_chatMan.shutDown();
+        chatMan.shutDown();
         deleteAnimHeaders();
         deleteSoundHeaders();
 
@@ -3784,7 +3784,7 @@ int handleAppSpecificMenuCommands(int idItem)
 
     switch (idItem) {
     case APP_MENU_EXIT:
-        PostMessageA(g_hwndApp, WM_CLOSE, 0, 0);
+        PostMessageA(hwndApp, WM_CLOSE, 0, 0);
         break;
 
     case APP_MENU_FORCE_VICTORY:
@@ -3980,7 +3980,7 @@ DC_ADDRESS(0x0e514c, 0x50)
 void cleanUpMenus()
 {
     if (g_activeMenu) {
-        SetMenu(g_hwndApp, NULL);
+        SetMenu(hwndApp, NULL);
         if (gDefaultMenu)
             DestroyMenu(gDefaultMenu);
         if (gCombatMenu)
@@ -4197,7 +4197,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         break;
 
     case RES_COLOR:
-        m_text = g_colors[m_qualifier];
+        m_text = gColors[m_qualifier];
         m_spriteName = DATA_COMPGEN(
             0x006601fc, dialogPlayerCrestSprite, "crest58.def");
         m_spriteFrameIndex = m_qualifier;
@@ -4216,11 +4216,11 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
             m_text = formatString(
                 DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
                 static_cast<unsigned short>(m_qualifier),
-                g_statNames[m_spriteFrameIndex]);
+                gStatNames[m_spriteFrameIndex]);
         else
             m_text = formatString(
                 DATA_COMPGEN(0x00677278, dialogBonusFormat, "+%d %s"),
-                m_qualifier, g_statNames[m_spriteFrameIndex]);
+                m_qualifier, gStatNames[m_spriteFrameIndex]);
         break;
 
     case RES_MONSTER: {
@@ -4239,7 +4239,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     }
 
     case RES_SECONDARY_SKILL:
-        m_text = g_secondarySkillLevels[m_qualifier % 3];
+        m_text = gSecondarySkillLevels[m_qualifier % 3];
         m_text += DATA_COMPGEN(0x00660330, dialogSkillSeparator, " ");
         m_text += akSSkillTraits[m_qualifier / 3 - 1].m_name;
         m_spriteName = DATA_COMPGEN(

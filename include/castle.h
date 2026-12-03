@@ -8,7 +8,7 @@ class town;
 
 // The building-name tables the retail lookup 0x4610e0 reads (four .bss
 // string arrays keyed by (townType, buildingId), the dwelling ids 15 and
-// 17..29 taking stride-10 and stride-15 town rows; g_neutralBuildingNames
+// 17..29 taking stride-10 and stride-15 town rows; gNeutralBuildingNames
 // at 0x6a64e4 serves id < 15) are declared in text.h.
 
 // Dreamcast names this ten-entry hall-page text table. Complete retail

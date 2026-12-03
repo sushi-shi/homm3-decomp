@@ -153,7 +153,7 @@ bool combatManager::automateCatapult()
 
 issueCatapultOrder:
     giNextAction = g_combatActionAttackWall;
-    giNextActionGridIndex = s_wallTargets[target].m_targetHex;
+    giNextActionGridIndex = wallTargets[target].m_targetHex;
     giNextActionExtra = -1;
     return true;
 }
@@ -222,7 +222,7 @@ void combatManager::doAnimations()
     if (GameTime::isPast(glTimers[0])) {
         pollSound();
         long interval = static_cast<long>(
-            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
+            combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
         glTimers[0] =
             GameTime::nextFrameTime(glTimers[0], interval);
     }
@@ -311,7 +311,7 @@ int combatManager::main(message& msg)
                 giNextActionExtra = combatMsg->m_nextActionExtra;
                 giNextActionGridIndex = combatMsg->m_nextActionGridIndex;
                 giNextActionGridIndex2 = combatMsg->m_nextActionGridIndex2;
-                g_logFile.log(
+                logFile.log(
                     DATA_COMPGEN(0x00670218, receivedCombatActionLog,
                                  "Received action [%d]--> [%d,%d,%d]"),
                     giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
@@ -1433,7 +1433,7 @@ int combatManager::getCommand(int newIndex)
         // everywhere it is used.
         for (TWallTargetId wall = eTargetUpperTower; wall < kNumWallTargets;
                 wall = TWallTargetId(wall + 1)) {
-            if (newIndex == s_wallTargets[wall].m_targetHex) {
+            if (newIndex == wallTargets[wall].m_targetHex) {
                 if (validWallTarget(wall)) {
                     currentArmy->indexToAttack = newIndex;
                     currentArmy->groupToAttack = -1;
@@ -1458,7 +1458,7 @@ int combatManager::getCommand(int newIndex)
                                                          : SELECT_MOVE;
     }
 
-    if (newIndex == s_wallTargets[eTargetLowerTower].m_targetHex
+    if (newIndex == wallTargets[eTargetLowerTower].m_targetHex
             && fortificationLevel == eFortificationCastle)
         return const_select_tower_info;
     return SELECT_NULL;
@@ -1497,7 +1497,7 @@ int combatManager::rightClick(int newIndex)
         return 0;
     }
 
-    if (newIndex == s_wallTargets[eTargetMainBuilding].m_targetHex) {
+    if (newIndex == wallTargets[eTargetMainBuilding].m_targetHex) {
         viewCastleBallista(1);
         return 0;
     }
@@ -1510,8 +1510,8 @@ int combatManager::rightClick(int newIndex)
         return 0;
     }
     if (fortificationLevel == eFortificationCastle
-        && (newIndex == s_wallTargets[eTargetUpperTower].m_targetHex
-            || newIndex == s_wallTargets[eTargetLowerTower].m_targetHex))
+        && (newIndex == wallTargets[eTargetUpperTower].m_targetHex
+            || newIndex == wallTargets[eTargetLowerTower].m_targetHex))
         viewCastleBallista(1);
     return 0;
 }
@@ -2399,7 +2399,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         sRand(seed);
         CCombatMainMsg combatMsg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
                                  seed);
-        g_logFile.log(
+        logFile.log(
             DATA_COMPGEN(0x00670278, sendingCombatActionLog,
                          "Sending action [%d]--> [%d,%d,%d]"),
             giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);

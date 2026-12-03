@@ -322,7 +322,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         CScenarioPlayerInfoWidget* row = new CScenarioPlayerInfoWidget(
             TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
         row->setPlayerInfo(rowPosition, gpGame->player[i].cName,
-            g_handiText[gpGame->sSetup.handicap[i]], g_humanCpu[playerType],
+            HandiText[gpGame->sSetup.handicap[i]], HumanCPU[playerType],
             Panels[i], Flags[i], gpGame->sSetup.alignment[i],
             bonusSprite, gpGame->sSetup.startingBonus[i], startingHero);
         Widgets.push_back(row);
@@ -380,7 +380,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // ordinary member boundary; retail expands its five-widget/message body
     // here. Keep the declaration non-inline and let VC6 choose this caller.
     setDifficultyHiLite();
-    setHelpText(g_singleSelectionHelp + 4, 104, 345, false);
+    setHelpText(gSingleSelectionHelp + 4, 104, 345, false);
     // Retail +0xccd saves the duration slider in [ebp-0x10]; +0x205c
     // reloads that same object for Enable(false), after SetHelpText.
     durationSlider->enable(0);
@@ -425,7 +425,7 @@ void CScenarioPlayerInfoWidget::draw() const
                      windowX + 173, windowY + m_playerPosition * 50 + 124,
                      false, true);
     tinyFont->DrawBoundedString(
-        g_townTypeNames[m_townType + 1], gpWindowManager->screenBitmap,
+        gTownTypeNames[m_townType + 1], gpWindowManager->screenBitmap,
         windowX + 161, windowY + m_playerPosition * 50 + 156,
         71, 16, font::WHITE,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
@@ -480,7 +480,7 @@ void CScenarioPlayerInfoWidget::draw() const
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     } else {
         tinyFont->DrawBoundedString(
-            g_agrText[m_startingBonus], gpWindowManager->screenBitmap,
+            AGRText[m_startingBonus], gpWindowManager->screenBitmap,
             windowX + 313, windowY + m_playerPosition * 50 + 156,
             71, 16, font::WHITE,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);

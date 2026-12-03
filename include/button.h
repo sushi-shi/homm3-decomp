@@ -65,7 +65,7 @@ public:
     void initialize(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     // Dreamcast ?click_sample@button@@2PAVsample@@A; retail .bss
     // 0x694da4 (defined in button.cpp).
-    static sample* s_clickSample;
+    static sample* click_sample;
     void setPalette(const char* palette_name);
     button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     int select(message& msg);

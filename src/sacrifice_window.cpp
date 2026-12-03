@@ -295,7 +295,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
         exitClick, 0, 1);
     static_cast<type_func_button*>(newWidget)->setHotkey(KEYCODE_ENTER);
     newWidget->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].Rollover, NULL, true);
+        gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].Rollover, NULL, true);
     Widgets.push_back(newWidget);
 
     rollover_widget = new textWidget(
@@ -432,7 +432,7 @@ void type_sacrifice_window::createArtifactWidgets(
         279, 440, 44, 44, widget_id++, "artifact.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
     current_artifact_widget->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_ARTIFACT].Rollover, NULL, true);
+        gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_ARTIFACT].Rollover, NULL, true);
     Widgets.push_back(current_artifact_widget);
     artifact_widgets.push_back(current_artifact_widget);
 
@@ -442,7 +442,7 @@ void type_sacrifice_window::createArtifactWidgets(
         146, 520, 64, 32, widget_id++, "AltEmBk.def",
         emptyBackpackHandler, 0, 1);
     empty_backpack_button->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].Rollover, NULL, true);
+        gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].Rollover, NULL, true);
     Widgets.push_back(empty_backpack_button);
     artifact_widgets.push_back(empty_backpack_button);
 
@@ -450,7 +450,7 @@ void type_sacrifice_window::createArtifactWidgets(
         392, 520, 64, 32, widget_id++, "AltFill.def",
         allArtifacts, 0, 1);
     all_artifacts_button->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].Rollover, NULL, true);
+        gSacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].Rollover, NULL, true);
     Widgets.push_back(all_artifacts_button);
     artifact_widgets.push_back(all_artifacts_button);
 
@@ -458,7 +458,7 @@ void type_sacrifice_window::createArtifactWidgets(
         515, 421, 64, 32, widget_id++, "AltSacC.def",
         sacrificeCreatures, 0, 1);
     creatures_button->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_CREATURES_BUTTON].Rollover,
+        gSacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_CREATURES_BUTTON].Rollover,
         NULL, true);
     Widgets.push_back(creatures_button);
     artifact_widgets.push_back(creatures_button);
@@ -574,7 +574,7 @@ void type_sacrifice_window::createCreatureWidgets(
         145, 493, 66, 16, "", "smalfont.fnt",
         font::PRIMARY, widget_id++, font::CENTER_JUSTIFIED, 0, 8);
     current_creature.m_creatureCountText->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_CREATURE_AMOUNT].Rollover,
+        gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_CREATURE_AMOUNT].Rollover,
         NULL, true);
     Widgets.push_back(current_creature.m_creatureCountText);
     creature_widgets.push_back(current_creature.m_creatureCountText);
@@ -582,7 +582,7 @@ void type_sacrifice_window::createCreatureWidgets(
     current_creature.m_iconWidget = new type_army_slot_widget(
         149, 421, 58, 64, -1, widget_id++, "Twcrport.def", 1);
     current_creature.m_iconWidget->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_SOURCE_CREATURE].Rollover,
+        gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_SOURCE_CREATURE].Rollover,
         NULL, true);
     Widgets.push_back(current_creature.m_iconWidget);
     creature_widgets.push_back(current_creature.m_iconWidget);
@@ -592,7 +592,7 @@ void type_sacrifice_window::createCreatureWidgets(
         391, 493, 66, 16, "", "smalfont.fnt",
         font::PRIMARY, widget_id++, font::CENTER_JUSTIFIED, 0, 8);
     current_creature.m_experienceText->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_AMOUNT].Rollover,
+        gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_AMOUNT].Rollover,
         NULL, true);
     Widgets.push_back(current_creature.m_experienceText);
     creature_widgets.push_back(current_creature.m_experienceText);
@@ -600,7 +600,7 @@ void type_sacrifice_window::createCreatureWidgets(
     current_creature.m_selectionWidget = new type_army_slot_widget(
         395, 421, 58, 64, -2, widget_id++, "TwCrPort.def", 0);
     current_creature.m_selectionWidget->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_CREATURE].Rollover,
+        gSacrificeWindowHelp[SACRIFICE_HELP_CURRENT_OFFERING_CREATURE].Rollover,
         NULL, true);
     Widgets.push_back(current_creature.m_selectionWidget);
     creature_widgets.push_back(current_creature.m_selectionWidget);
@@ -610,7 +610,7 @@ void type_sacrifice_window::createCreatureWidgets(
         230, 479, 138, 16, widget_id++, 1, creatureSliderChange,
         slider::BROWN, 0, false);
     creature_slider->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_CREATURE_SLIDER].Rollover, NULL, true);
+        gSacrificeWindowHelp[SACRIFICE_HELP_CREATURE_SLIDER].Rollover, NULL, true);
     Widgets.push_back(creature_slider);
     creature_widgets.push_back(creature_slider);
 
@@ -618,7 +618,7 @@ void type_sacrifice_window::createCreatureWidgets(
         146, 520, 64, 32, widget_id++, "IrcBtns.def",
         maxCreatures, 0, 1);
     max_creatures_button->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].Rollover, NULL, true);
+        gSacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].Rollover, NULL, true);
     Widgets.push_back(max_creatures_button);
     creature_widgets.push_back(max_creatures_button);
 
@@ -626,7 +626,7 @@ void type_sacrifice_window::createCreatureWidgets(
         392, 520, 64, 32, widget_id++, "AltArmy.def",
         allCreatures, 0, 1);
     all_creatures_button->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].Rollover, NULL, true);
+        gSacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].Rollover, NULL, true);
     Widgets.push_back(all_creatures_button);
     creature_widgets.push_back(all_creatures_button);
 
@@ -634,7 +634,7 @@ void type_sacrifice_window::createCreatureWidgets(
         515, 421, 54, 32, widget_id++, "AltArt.def",
         sacrificeArtifacts, 0, 1);
     artifacts_button->setHelpText(
-        g_sacrificeWindowHelp[
+        gSacrificeWindowHelp[
             SACRIFICE_HELP_SACRIFICE_ARTIFACTS_BUTTON].Rollover,
         NULL, true);
     Widgets.push_back(artifacts_button);
@@ -661,7 +661,7 @@ long type_sacrifice_window::createCreatureIcons(
                 "smalfont.fnt", font::PRIMARY, widget_id++,
                 font::CENTER_JUSTIFIED, 0, 8);
             text_widgets[count]->setHelpText(
-                g_sacrificeWindowHelp[SACRIFICE_HELP_CREATURE_SLOT].Rollover,
+                gSacrificeWindowHelp[SACRIFICE_HELP_CREATURE_SLOT].Rollover,
                 NULL, true);
             Widgets.push_back(text_widgets[count]);
             creature_widgets.push_back(text_widgets[count]);
@@ -822,7 +822,7 @@ void type_sacrifice_window::setArtifactMode()
         current_hero->getNumberInBackpack(true) > 0);
     sacrifice_button->enable(0);
     sacrifice_button->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_ARTIFACTS].Rollover,
+        gSacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_ARTIFACTS].Rollover,
         NULL, true);
     all_artifacts_button->enable(
         current_hero->getNumberInBackpack(true) > 0
@@ -844,7 +844,7 @@ static void updateOffering(iconWidget* artifact_widget,
 
     if (offering.type == eArtifactNone) {
         artifact_widget->setHelpText(
-            g_sacrificeWindowHelp[SACRIFICE_HELP_EMPTY_ARTIFACT_OFFERING].Rollover,
+            gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_ARTIFACT_OFFERING].Rollover,
             NULL, true);
         value_widget->setVisible(false);
         value_widget->setHelpText(NULL, NULL, true);
@@ -852,7 +852,7 @@ static void updateOffering(iconWidget* artifact_widget,
         value_widget->setText(convertWithCommas(offering.value).c_str());
         value_widget->setVisible(true);
         value_widget->setHelpText(
-            g_sacrificeWindowHelp[SACRIFICE_HELP_ARTIFACT_OFFERING_VALUE].Rollover,
+            gSacrificeWindowHelp[SACRIFICE_HELP_ARTIFACT_OFFERING_VALUE].Rollover,
             NULL, true);
     }
 }
@@ -962,7 +962,7 @@ void type_sacrifice_window::setCreatureMode()
     creature_slider->enable(0);
     sacrifice_button->enable(0);
     sacrifice_button->setHelpText(
-        g_sacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_CREATURES].Rollover,
+        gSacrificeWindowHelp[SACRIFICE_HELP_SACRIFICE_CREATURES].Rollover,
         NULL, true);
     creature_name_widget->setVisible(false);
     all_creatures_button->enable(
@@ -1171,7 +1171,7 @@ int type_sacrifice_window::scrollBackpackLeft(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[
+            gSacrificeWindowHelp[
                 SACRIFICE_HELP_SCROLL_BACKPACK_LEFT].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -1197,7 +1197,7 @@ int type_sacrifice_window::scrollBackpackRight(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[
+            gSacrificeWindowHelp[
                 SACRIFICE_HELP_SCROLL_BACKPACK_RIGHT].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -1271,7 +1271,7 @@ int type_sacrifice_window::emptyBackpack(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].RightClick,
+            gSacrificeWindowHelp[SACRIFICE_HELP_EMPTY_BACKPACK].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1303,7 +1303,7 @@ int type_sacrifice_window::allArtifacts(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].RightClick,
+            gSacrificeWindowHelp[SACRIFICE_HELP_ALL_ARTIFACTS].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1338,7 +1338,7 @@ int type_sacrifice_window::sacrifice(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[
+            gSacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_ARTIFACTS].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -1402,7 +1402,7 @@ int type_sacrifice_window::sacrificeCreatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[
+            gSacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_CREATURES_BUTTON].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -1468,7 +1468,7 @@ int type_sacrifice_window::exitClick(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].RightClick,
+            gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1542,7 +1542,7 @@ int type_sacrifice_window::allCreatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].RightClick,
+            gSacrificeWindowHelp[SACRIFICE_HELP_ALL_CREATURES].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1571,7 +1571,7 @@ int type_sacrifice_window::maxCreatures(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].RightClick,
+            gSacrificeWindowHelp[SACRIFICE_HELP_MAX_CREATURES].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1595,7 +1595,7 @@ int type_sacrifice_window::sacrificeArtifacts(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(
-            g_sacrificeWindowHelp[
+            gSacrificeWindowHelp[
                 SACRIFICE_HELP_SACRIFICE_ARTIFACTS_BUTTON].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -1845,7 +1845,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
         146, 416, 64, 32, widgetId++, "AltArmy.def",
         allCreatures, 0, 1);
     all_creatures_button->setHelpText(
-        g_transformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].Rollover,
+        gTransformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].Rollover,
         NULL, true);
     Widgets.push_back(all_creatures_button);
 
@@ -1853,7 +1853,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
         269, 416, 64, 32, widgetId++, "AltSacr.def",
         sacrifice, 0, 1);
     sacrifice_button->setHelpText(
-        g_transformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].Rollover,
+        gTransformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].Rollover,
         NULL, true);
     sacrifice_button->enable(0);
     Widgets.push_back(sacrifice_button);
@@ -1862,7 +1862,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
         392, 416, 64, 32, widgetId++, "iCancel.def",
         exitClick, 0, 1);
     exitButton->setHelpText(
-        g_transformerWindowHelp[TRANSFORMER_HELP_EXIT].Rollover, NULL, true);
+        gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].Rollover, NULL, true);
     Widgets.push_back(exitButton);
 
     rollover_widget = new textWidget(
@@ -2144,7 +2144,7 @@ int type_skeleton_window::allCreatures(message& msg)
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
-            g_transformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].RightClick,
+            gTransformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -2174,7 +2174,7 @@ int type_skeleton_window::exitClick(message& msg)
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
-            g_transformerWindowHelp[TRANSFORMER_HELP_EXIT].RightClick,
+            gTransformerWindowHelp[TRANSFORMER_HELP_EXIT].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -2201,7 +2201,7 @@ int type_skeleton_window::sacrifice(message& msg)
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT
         && (msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         normalDialog(
-            g_transformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].RightClick,
+            gTransformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].RightClick,
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
     }

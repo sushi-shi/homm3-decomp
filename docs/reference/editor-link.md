@@ -78,7 +78,7 @@ kept from the game's line.
   retail's plain `.text` order exactly (LIBCPMT, LIBCMT, imports, CTL3D32S,
   `appmodul`, victor) and lowers code-order from 165 to 151.
 - Both editors link with no unresolved symbol. `creaturetype.cpp` defines
-  `g_dwellingType` and `g_creatureGenerator1Types` in all three images, as
+  `gDwellingType` and `g_creatureGenerator1Types` in all three images, as
   retail places them. `ResourcePropsGeneralPage.cpp` defines
   `akMapFileVersion` (0x541460, the first item in that object's `.rdata`)
   and includes `GameMap.h`, whose `extern` declaration gives the `const`

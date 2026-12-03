@@ -32,7 +32,7 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// 0x6a56e4 is g_adventureWindowHelp[0].RightClick, not another array.
+// 0x6a56e4 is gAdventureWindowHelp[0].RightClick, not another array.
 // Dreamcast's gQuickViewText belongs to the distinct object-name table.
 
 // Dreamcast Game.h names both substitution alphabets. Retail's encoder reads
@@ -823,7 +823,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
         if (helpID < 0)
             return 0;
 
-        const char* text = g_adventureWindowHelp[helpID].RightClick;
+        const char* text = gAdventureWindowHelp[helpID].RightClick;
         int width;
         int height;
         getQuickviewSize(text, &width, &height);
@@ -932,7 +932,7 @@ town_rollover: {
 generic_help:
             int helpID = convertID2HelpID(hoverID);
             if (helpID >= 0)
-                rolloverText = g_adventureWindowHelp[helpID].Rollover;
+                rolloverText = gAdventureWindowHelp[helpID].Rollover;
         }
 
         // The text pointer goes as the integer payload; broadcastMessage owns

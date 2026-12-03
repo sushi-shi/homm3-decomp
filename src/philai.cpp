@@ -273,11 +273,11 @@ static void upgradeCreatures(hero* current_hero, const town* current_town)
                 DWELLING_0_UPG_ID + dwelling, true))
             continue;
 
-        TCreatureType upgrade = g_dwellingType[current_town->townType][dwelling + TOWN_DWELLING_COUNT];
+        TCreatureType upgrade = gDwellingType[current_town->townType][dwelling + TOWN_DWELLING_COUNT];
 
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             if (current_hero->heroArmy.armies[slot]
-                    != g_dwellingType[current_town->townType][dwelling])
+                    != gDwellingType[current_town->townType][dwelling])
                 continue;
 
             // DC :232/:236 retains base_cost and upgrade_cost as pointers
@@ -2983,7 +2983,7 @@ static long valueOfEnemyTown(const hero* current_hero, const town* enemy_town, s
                 dwelling);
 
         if (population > 0) {
-            creature = g_dwellingType[enemy_town->townType][dwelling];
+            creature = gDwellingType[enemy_town->townType][dwelling];
             getMonsterCost(creature, creatureCost);
             long profit = akCreatureTypeTraits[creature].AI_value
                 - aiResourceCost(player, creatureCost);

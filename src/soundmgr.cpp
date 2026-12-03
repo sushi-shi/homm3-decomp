@@ -31,15 +31,15 @@ DATA(0x00684ae8) const char* g_terrainMusic[9] = { "Water", "Grass", "Snow", "Sw
 // Shared Miles state. All handles and playback flags begin cleared.
 DATA(0x0069fea0) short g_ailDriverState[14];
 DATA(0x006a3258) int g_sampleWasPlaying[14];
-DATA(0x0069fe78) HSTREAM g_mp3Stream;
+DATA(0x0069fe78) HSTREAM MP3stream;
 // Original DC name: currentStream; ResumeStream copies it into waitingStream.
-DATA(0x006a3290) char g_currentStream[260];
+DATA(0x006a3290) char currentStream[260];
 // Original DC name: waitingStream; StartMP3 publishes the requested filename.
-DATA(0x006a3394) char g_waitingStream[260];
+DATA(0x006a3394) char waitingStream[260];
 // Original DC name: currentLoop; ResumeStream and ProcessStopAndPlayMP3.
-DATA(0x0069fe90) int g_currentLoop;
+DATA(0x0069fe90) int currentLoop;
 // Original DC name: waitingLoop; StartMP3 publishes the requested loop count.
-DATA(0x0069fe9c) int g_waitingLoop;
+DATA(0x0069fe9c) int waitingLoop;
 
 
 // Number of live asynchronous sample waiters. WaitEndSampleThread increments
@@ -63,9 +63,9 @@ void soundManager::setMusicVolume()
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     EnterCriticalSection(&gpSoundManager->section_sound_call);
     if (vol != 0) {
-        if (g_mp3Stream) {
+        if (MP3stream) {
             if (MP3Playing)
-                AIL_set_stream_volume(g_mp3Stream, vol);
+                AIL_set_stream_volume(MP3stream, vol);
             else
                 resumeStream();
         } else if (gpCombatManager->status) {
@@ -277,10 +277,10 @@ void soundManager::close()
 
             EnterCriticalSection(&section_MP3_change);
             EnterCriticalSection(&section_sound_call);
-            if (g_mp3Stream) {
-                AIL_pause_stream(g_mp3Stream, 1);
-                AIL_close_stream(g_mp3Stream);
-                g_mp3Stream = NULL;
+            if (MP3stream) {
+                AIL_pause_stream(MP3stream, 1);
+                AIL_close_stream(MP3stream);
+                MP3stream = NULL;
             }
             for (int i = 0; i < m_sampleNum; ++i)
                 AIL_end_sample(m_sampleHandles[i]);
@@ -677,7 +677,7 @@ void soundManager::serviceSounds()
 {
     EnterCriticalSection(&section_sound_call);
     AIL_serve();
-    HSTREAM stream = g_mp3Stream;
+    HSTREAM stream = MP3stream;
     if (stream) {
         if (gpSoundManager->MP3Playing) {
             if (!g_shutDownDone)
@@ -703,7 +703,7 @@ void __cdecl processStopAndPlayMP3(void* arglist)
     EnterCriticalSection(&gpSoundManager->section_MP3_change);
     int volume = gpSoundManager->convertVolume(127, VOLUME_TYPE_101);
     EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
-    if (!g_waitingStream[0]) {
+    if (!waitingStream[0]) {
         LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
         LeaveCriticalSection(&gpSoundManager->section_MP3_change);
         _endthread();
@@ -713,44 +713,44 @@ void __cdecl processStopAndPlayMP3(void* arglist)
 
     gpSoundManager->threadStopMP3();
     EnterCriticalSection(&gpSoundManager->section_sound_call);
-    if (!g_shutDownDone && g_mp3Stream)
-        AIL_close_stream(g_mp3Stream);
-    g_mp3Stream = NULL;
+    if (!g_shutDownDone && MP3stream)
+        AIL_close_stream(MP3stream);
+    MP3stream = NULL;
     LeaveCriticalSection(&gpSoundManager->section_sound_call);
 
     EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
-    if (!g_waitingStream[0]) {
+    if (!waitingStream[0]) {
         LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
         LeaveCriticalSection(&gpSoundManager->section_MP3_change);
         _endthread();
         return;
     }
 
-    strcpy(g_currentStream, g_waitingStream);
-    g_currentLoop = g_waitingLoop;
+    strcpy(currentStream, waitingStream);
+    currentLoop = waitingLoop;
     char filename[100];
     sprintf(filename, DATA_COMPGEN(
-        0x00684b34, mp3PathFormat, "mp3\\%s.mp3"), g_waitingStream);
-    g_waitingStream[0] = 0;
+        0x00684b34, mp3PathFormat, "mp3\\%s.mp3"), waitingStream);
+    waitingStream[0] = 0;
     LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
 
     if (volume && !g_shutDownDone) {
         gpSoundManager->MP3Playing = 1;
         EnterCriticalSection(&gpSoundManager->section_sound_call);
-        g_mp3Stream = AIL_open_stream(gpSoundManager->ds, filename, 0);
-        if (g_mp3Stream && !g_shutDownDone && gbForegroundApp) {
+        MP3stream = AIL_open_stream(gpSoundManager->ds, filename, 0);
+        if (MP3stream && !g_shutDownDone && gbForegroundApp) {
             AIL_set_stream_volume(
-                g_mp3Stream, g_currentLoop ? volume : 0);
-            AIL_set_stream_loop_count(g_mp3Stream, g_currentLoop);
-            AIL_service_stream(g_mp3Stream, 1);
+                MP3stream, currentLoop ? volume : 0);
+            AIL_set_stream_loop_count(MP3stream, currentLoop);
+            AIL_service_stream(MP3stream, 1);
 
-            if (!g_currentLoop) {
+            if (!currentLoop) {
                 EnterCriticalSection(&gpSoundManager->section_MP3_change);
                 EnterCriticalSection(&gpSoundManager->section_sound_call);
                 for (int slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-                    if (strcmp(g_mp3ResumePositions[slot].m_name, g_currentStream) == 0) {
+                    if (strcmp(g_mp3ResumePositions[slot].m_name, currentStream) == 0) {
                         AIL_set_stream_position(
-                            g_mp3Stream, g_mp3ResumePositions[slot].m_position);
+                            MP3stream, g_mp3ResumePositions[slot].m_position);
                         break;
                     }
                 }
@@ -759,22 +759,22 @@ void __cdecl processStopAndPlayMP3(void* arglist)
             }
 
             if (!g_shutDownDone)
-                AIL_start_stream(g_mp3Stream);
+                AIL_start_stream(MP3stream);
 
-            if (!g_currentLoop) {
+            if (!currentLoop) {
                 float currentVolume = 0.0f;
                 for (int step = 1; step < 10; ++step) {
                     if (g_shutDownDone)
                         break;
                     currentVolume += static_cast<float>(volume) / 10.0f;
                     AIL_set_stream_volume(
-                        g_mp3Stream, static_cast<int>(currentVolume));
+                        MP3stream, static_cast<int>(currentVolume));
                     LeaveCriticalSection(&gpSoundManager->section_sound_call);
                     Sleep(100);
                     EnterCriticalSection(&gpSoundManager->section_sound_call);
                 }
                 if (!g_shutDownDone)
-                    AIL_set_stream_volume(g_mp3Stream, volume);
+                    AIL_set_stream_volume(MP3stream, volume);
             }
         }
         LeaveCriticalSection(&gpSoundManager->section_sound_call);
@@ -792,12 +792,12 @@ MAC_ADDRESS(0x219288, 0xf0)
 void soundManager::resumeStream()
 {
     EnterCriticalSection(&section_MP3_name_change);
-    if (g_currentStream[0] == 0 || g_shutDownDone) {
+    if (currentStream[0] == 0 || g_shutDownDone) {
         LeaveCriticalSection(&section_MP3_name_change);
         return;
     }
-    strcpy(g_waitingStream, g_currentStream);
-    g_waitingLoop = g_currentLoop;
+    strcpy(waitingStream, currentStream);
+    waitingLoop = currentLoop;
     LeaveCriticalSection(&section_MP3_name_change);
     EnterCriticalSection(&section_sound_call);
     AIL_serve();
@@ -822,11 +822,11 @@ void soundManager::startMP3(const char* filename, int loopCount, unsigned char b
         return;
 
     EnterCriticalSection(&section_MP3_name_change);
-    if (strcmp(filename, g_waitingStream) != 0) {
-        if (strcmp(filename, g_currentStream) == 0) {
+    if (strcmp(filename, waitingStream) != 0) {
+        if (strcmp(filename, currentStream) == 0) {
             LeaveCriticalSection(&section_MP3_name_change);
             EnterCriticalSection(&section_sound_call);
-            int streamStatus = AIL_stream_status(g_mp3Stream);
+            int streamStatus = AIL_stream_status(MP3stream);
             LeaveCriticalSection(&section_sound_call);
             if (streamStatus == AIL_STREAM_PLAYING)
                 return;
@@ -834,8 +834,8 @@ void soundManager::startMP3(const char* filename, int loopCount, unsigned char b
                 stopAllSamples(1);
             resumeStream();
         } else {
-            strcpy(g_waitingStream, filename);
-            g_waitingLoop = loopCount;
+            strcpy(waitingStream, filename);
+            waitingLoop = loopCount;
             LeaveCriticalSection(&section_MP3_name_change);
             if (bStopSamples)
                 stopAllSamples(0);
@@ -859,7 +859,7 @@ void soundManager::stopMP3()
 {
     EnterCriticalSection(&section_MP3_change);
     EnterCriticalSection(&section_sound_call);
-    if (g_mp3Stream && AIL_stream_status(g_mp3Stream) == AIL_STREAM_PLAYING) {
+    if (MP3stream && AIL_stream_status(MP3stream) == AIL_STREAM_PLAYING) {
         AIL_serve();
         Sleep(5);
         if (!g_shutDownDone)
@@ -875,24 +875,24 @@ void soundManager::threadStopMP3()
 {
     EnterCriticalSection(&section_MP3_change);
     EnterCriticalSection(&section_sound_call);
-    if (g_mp3Stream && MP3Playing && !g_shutDownDone) {
+    if (MP3stream && MP3Playing && !g_shutDownDone) {
         EnterCriticalSection(&gpSoundManager->section_MP3_name_change);
         EnterCriticalSection(&gpSoundManager->section_sound_call);
 
         int slot;
         for (slot = 0; slot < g_mp3ResumePositionCount; ++slot) {
-            if (strcmp(g_mp3ResumePositions[slot].m_name, g_currentStream) == 0) {
+            if (strcmp(g_mp3ResumePositions[slot].m_name, currentStream) == 0) {
                 g_mp3ResumePositions[slot].m_position =
-                    AIL_stream_position(g_mp3Stream);
+                    AIL_stream_position(MP3stream);
                 break;
             }
         }
         // Original bug: no bound check; a 51st distinct stream overruns the
         // 50-entry table.
         if (slot == g_mp3ResumePositionCount) {
-            strcpy(g_mp3ResumePositions[slot].m_name, g_currentStream);
+            strcpy(g_mp3ResumePositions[slot].m_name, currentStream);
             g_mp3ResumePositions[slot].m_position =
-                AIL_stream_position(g_mp3Stream);
+                AIL_stream_position(MP3stream);
             ++g_mp3ResumePositionCount;
         }
 
@@ -900,7 +900,7 @@ void soundManager::threadStopMP3()
         LeaveCriticalSection(&gpSoundManager->section_MP3_name_change);
 
         float originalVolume =
-            static_cast<float>(AIL_stream_volume(g_mp3Stream));
+            static_cast<float>(AIL_stream_volume(MP3stream));
         if (originalVolume != 0.0f) {
             float currentVolume = originalVolume;
             for (int step = 1; step < 10; ++step) {
@@ -908,14 +908,14 @@ void soundManager::threadStopMP3()
                     break;
                 currentVolume -= originalVolume / 10.0f;
                 AIL_set_stream_volume(
-                    g_mp3Stream, static_cast<int>(currentVolume));
+                    MP3stream, static_cast<int>(currentVolume));
                 LeaveCriticalSection(&section_sound_call);
                 Sleep(100);
                 EnterCriticalSection(&section_sound_call);
             }
         }
         if (!g_shutDownDone)
-            AIL_pause_stream(g_mp3Stream, 1);
+            AIL_pause_stream(MP3stream, 1);
     }
     MP3Playing = 0;
     LeaveCriticalSection(&section_sound_call);

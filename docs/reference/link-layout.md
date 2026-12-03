@@ -110,7 +110,7 @@ Applied (each object's initializers now pair with retail's):
 - `cmbtmgr`: the seven `SLimitData` statics in class declaration order
   (combat area, grid area, drawbridge, left hero, right hero, main
   building, upper tower; 0x462610..0x462730).
-- `remote`: `g_chatMan`, `g_logFile`, `g_thisNetPlayerInfo`,
+- `remote`: `chatMan`, `logFile`, `g_thisNetPlayerInfo`,
   `g_turnDuration` (0x5521c0..0x5522b0), all before `calcCrcLong`.
 - `advmgr`: `g_advMapViewLimits` (0x405db0) after
   `initializeExtraInfoText`, before `ExtraInfoUnion::getBlackBox`.
@@ -134,9 +134,9 @@ Not applied:
   (0x5591e0) right behind the slot table's initializer and ahead of the
   cleanup thunk (0x559200) and the destructor (0x559220); ours emits it
   after them, as an out-of-line definition does. An in-class constructor
-  has not been tried. `.data` has `g_soundFileCd` (0x682e7c) before
-  `g_soundFile` (0x682e80) and `g_soundFileCampaign` (0x682e84); ours
-  defines `g_soundFile` first.
+  has not been tried. `.data` has `SoundFileCD` (0x682e7c) before
+  `SoundFile` (0x682e80) and `g_soundFileCampaign` (0x682e84); ours
+  defines `SoundFile` first.
 - `artifact`: same order as retail; its two table initializers are claimed
   functions whose bytes differ.
 

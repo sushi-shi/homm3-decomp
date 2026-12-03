@@ -77,7 +77,7 @@ THillFortWindow::THillFortWindow()
         DATA_COMPGEN(0x0067f1e0, hillFortBackground, "APhlftBk.pcx"),
         0x800));
     Widgets.push_back(new textWidget(
-        0, 0x14, 0x28c, 0x15c, g_quickViewText[HILL_FORT],
+        0, 0x14, 0x28c, 0x15c, gQuickViewText[HILL_FORT],
         DATA_COMPGEN(0x00660b24, hillFortBigFont, "bigfont.fnt"),
         font::HEADING, TITLE_ID, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new bitmapBorder(

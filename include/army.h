@@ -138,7 +138,7 @@ SIZE(type_ballistics_traits, 8);
 // startup, immediately before the
 // experience ladder at 0x679c88 - so no DATA claim is made here.
 // army.cpp is the only located reader.
-extern const type_ballistics_traits (&g_constBallisticsTraits)[4];
+extern const type_ballistics_traits (&const_ballistics_traits)[4];
 
 // The army stride: the 0x548 stride and the 0x54cc array base in
 // combatManager are byte-proven by hexcell::get_army/get_dead_army

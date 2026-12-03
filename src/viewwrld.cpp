@@ -64,7 +64,7 @@ DATA(0x006aab7c)
 static int g_viewHalfHeight;
 DATA(0x006aab80)
 static int g_viewHalfWidth;
-DATA(0x006aab84) int g_scaleLine[32];
+DATA(0x006aab84) int scaleLine[32];
 DATA(0x006aac08)
 bool g_viewArtifacts;
 // Original DC name: eVWLevel. Unreferenced by retail and Dreamcast code; the
@@ -75,8 +75,8 @@ DATA(0x006aac14)
 bool g_viewTowns;
 DATA(0x006aac18) int g_vwCenterOffsetW;
 DATA(0x006aac1c) int g_vwCenterOffsetH;
-DATA(0x006aac20) CSprite* g_csVwIcons;
-DATA(0x006aac28) Bitmap16Bit* g_memoryBuffer;
+DATA(0x006aac20) CSprite* csVWIcons;
+DATA(0x006aac28) Bitmap16Bit* memoryBuffer;
 DATA(0x006aac30)
 bool g_viewHeroes;
 
@@ -185,7 +185,7 @@ inline void vwClipScaleToScreenBuffer(int destX, int destY)
         || destY >= ADVENTURE_VIEW_BOTTOM)
         return;
 
-    int mwidth = g_memoryBuffer->GetWidth();
+    int mwidth = memoryBuffer->GetWidth();
     int swidth = gpWindowManager->screenBitmap->GetWidth();
 
     int screenX = destX;
@@ -201,7 +201,7 @@ inline void vwClipScaleToScreenBuffer(int destX, int destY)
 
     unsigned short* screenBufferLineStart =
         gpWindowManager->screenBitmap->GetMap(screenX, screenY);
-    unsigned short* sourceBufferLineStart = g_memoryBuffer->GetMap(0, 0);
+    unsigned short* sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
     for (int y = 0; y < g_viewWorldScale; ++y) {
         if (destY + y < ADVENTURE_VIEW_TOP || destY + y >= ADVENTURE_VIEW_BOTTOM)
@@ -212,7 +212,7 @@ inline void vwClipScaleToScreenBuffer(int destX, int destY)
             if (destX + x >= ADVENTURE_VIEW_LEFT
                 && destX + x < ADVENTURE_VIEW_RIGHT) {
                 unsigned short* sourcePixel =
-                    sourceBufferLineStart + g_scaleLine[x];
+                    sourceBufferLineStart + scaleLine[x];
                 if (*sourcePixel)
                     *screenBuffer = *sourcePixel;
                 ++screenBuffer;
@@ -220,8 +220,8 @@ inline void vwClipScaleToScreenBuffer(int destX, int destY)
         }
         // The retained call in the river/road expansions precedes the
         // row-offset calculation; keep that evaluation order explicit.
-        sourceBufferLineStart = g_memoryBuffer->GetMap(0, 0);
-        sourceBufferLineStart += mwidth * g_scaleLine[y];
+        sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
+        sourceBufferLineStart += mwidth * scaleLine[y];
         screenBufferLineStart += swidth;
     }
 }
@@ -242,22 +242,22 @@ inline void vwScaleToScreenBuffer(int destX, int destY)
         return;
     }
 
-    int mwidth = g_memoryBuffer->GetWidth();
+    int mwidth = memoryBuffer->GetWidth();
     int swidth = gpWindowManager->screenBitmap->GetWidth();
     unsigned short* screenBufferLineStart =
         gpWindowManager->screenBitmap->GetMap(destX, destY);
-    unsigned short* sourceBufferLineStart = g_memoryBuffer->GetMap(0, 0);
+    unsigned short* sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
     for (int y = 0; y < g_viewWorldScale; ++y) {
         unsigned short* screenBuffer = screenBufferLineStart;
         for (int x = 0; x < g_viewWorldScale; ++x) {
-            unsigned short* sourcePixel = sourceBufferLineStart + g_scaleLine[x];
+            unsigned short* sourcePixel = sourceBufferLineStart + scaleLine[x];
             if (*sourcePixel)
                 *screenBuffer = *sourcePixel;
             ++screenBuffer;
         }
         sourceBufferLineStart =
-            g_memoryBuffer->GetMap(0, 0) + mwidth * g_scaleLine[y];
+            memoryBuffer->GetMap(0, 0) + mwidth * scaleLine[y];
         screenBufferLineStart += swidth;
     }
 }
@@ -285,7 +285,7 @@ void advManager::vwDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
                 tilex + (3 - heroCellY - 1) * 32,
                 tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-                g_memoryBuffer, 0, 0,
+                memoryBuffer, 0, 0,
                 currHero->getHflip());
         }
 
@@ -295,7 +295,7 @@ void advManager::vwDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
                                 ->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currHero->getHflip());
 
         boatIcons[currBoat->type]->DrawHero(
@@ -304,7 +304,7 @@ void advManager::vwDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currHero->getHflip());
     } else {
         flagIcons[currHero->playerOwner]->DrawHero(
@@ -312,7 +312,7 @@ void advManager::vwDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currHero->getHflip());
 
         cursorIcons[currHero->hero_class]->DrawHero(
@@ -321,7 +321,7 @@ void advManager::vwDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int 
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currHero->getHflip());
     }
 }
@@ -347,7 +347,7 @@ void advManager::vwDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
                     % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
                 tilex + (3 - heroCellY - 1) * 32,
                 tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-                g_memoryBuffer, 0, 0,
+                memoryBuffer, 0, 0,
                 currHero->getHflip());
         }
 
@@ -357,7 +357,7 @@ void advManager::vwDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
                                 ->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currHero->getHflip());
 
         boatIcons[currBoat->type]->DrawHeroShadow(
@@ -366,7 +366,7 @@ void advManager::vwDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
                 % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currHero->getHflip());
     } else {
         flagIcons[currHero->playerOwner]->DrawHeroShadow(
@@ -374,7 +374,7 @@ void advManager::vwDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currHero->getHflip());
 
         cursorIcons[currHero->hero_class]->DrawHeroShadow(
@@ -383,7 +383,7 @@ void advManager::vwDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX
                 % cursorIcons[currHero->hero_class]->GetNumFrames(hs_stand_n),
             tilex + (3 - heroCellY - 1) * 32,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currHero->getHflip());
     }
 }
@@ -405,7 +405,7 @@ void advManager::vwDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (2 - boatCellY) * 32,
             tiley - boatCellX * 32 + 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currBoat->getHflip());
     }
 
@@ -414,7 +414,7 @@ void advManager::vwDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int 
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
         tilex + (2 - boatCellY) * 32,
         tiley - boatCellX * 32 + 32, tilew, tileh,
-        g_memoryBuffer, 0, 0,
+        memoryBuffer, 0, 0,
         currBoat->getHflip());
 }
 
@@ -435,7 +435,7 @@ void advManager::vwDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
                 % boatFrothIcons[currBoat->type]->GetNumFrames(hs_stand_n),
             tilex + (2 - boatCellY) * 32,
             tiley - boatCellX * 32 + 32, tilew, tileh,
-            g_memoryBuffer, 0, 0,
+            memoryBuffer, 0, 0,
             currBoat->getHflip());
     }
 
@@ -444,7 +444,7 @@ void advManager::vwDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX
         animCtr % boatIcons[currBoat->type]->GetNumFrames(hs_stand_n),
         tilex + (2 - boatCellY) * 32,
         tiley - boatCellX * 32 + 32, tilew, tileh,
-        g_memoryBuffer, 0, 0,
+        memoryBuffer, 0, 0,
         currBoat->getHflip());
 }
 
@@ -475,28 +475,28 @@ void advManager::vwDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
     case RANDOM_ARTIFACT_3:
     case RANDOM_ARTIFACT_4:
         if (g_viewArtifacts || explored)
-            vwDrawSprite(g_csVwIcons, thisCell, 2, baseX, baseY + 8, z);
+            vwDrawSprite(csVWIcons, thisCell, 2, baseX, baseY + 8, z);
         break;
     case HERO:
     case RANDOM_HERO:
         if (g_viewHeroes || explored)
-            vwDrawSprite(g_csVwIcons, thisCell, 1, baseX, baseY + 8, z);
+            vwDrawSprite(csVWIcons, thisCell, 1, baseX, baseY + 8, z);
         break;
     case MINE:
         if (g_viewMines || explored)
-            vwDrawSprite(g_csVwIcons, thisCell, thisCell->objectIndex + 5,
+            vwDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 5,
                          baseX, baseY + 8, z);
         break;
     case RANDOM_RESOURCE:
     case RESOURCE:
         if (g_viewResources || explored)
-            vwDrawSprite(g_csVwIcons, thisCell, thisCell->objectIndex + 12,
+            vwDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 12,
                          baseX, baseY + 8, z);
         break;
     case RANDOM_TOWN:
     case TOWN:
         if (g_viewTowns || explored)
-            vwDrawSprite(g_csVwIcons, thisCell, 0, baseX, baseY + 8, z);
+            vwDrawSprite(csVWIcons, thisCell, 0, baseX, baseY + 8, z);
         break;
     }
 }
@@ -535,8 +535,8 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     unsigned char foundBoat =
         scanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
-    memset(g_memoryBuffer->GetMap(0, 0), 0,
-           g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+    memset(memoryBuffer->GetMap(0, 0), 0,
+           memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
     int drewSomething = 0;
 
     if (thisCell->ObjectCellList.size() > 0) {
@@ -587,7 +587,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                 % sprPtr->GetNumFrames(0),
                             (objType->Width - objCell->m_cellX - 1) * 32,
                             (objType->Height - objCell->m_cellY - 1) * 32,
-                            32, 32, g_memoryBuffer, 0, 0,
+                            32, 32, memoryBuffer, 0, 0,
                             g_systemPalette->Palette[64 + owner], false);
                     } else {
                         sprPtr->DrawAdvObj(
@@ -597,7 +597,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                 % sprPtr->GetNumFrames(0),
                             (objType->Width - objCell->m_cellX - 1) * 32,
                             (objType->Height - objCell->m_cellY - 1) * 32,
-                            32, 32, g_memoryBuffer, 0, 0, false);
+                            32, 32, memoryBuffer, 0, 0, false);
                     }
                 }
             }
@@ -802,8 +802,8 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         scanForHeroOrBoat(srcX, srcY, z, BOAT, boatParts);
 
     int drewSomething = 0;
-    ZeroMemory(g_memoryBuffer->GetMap(0, 0),
-               g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+    ZeroMemory(memoryBuffer->GetMap(0, 0),
+               memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     for (int numObj = 0; numObj < thisCell->ObjectCellList.size(); ++numObj) {
         NewmapCell::TObjectCell* objCell = &thisCell->ObjectCellList[numObj];
@@ -831,7 +831,7 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
                 % sprPtr->GetNumFrames(0),
             (objType->Width - objCell->m_cellX - 1) * 32,
             (objType->Height - objCell->m_cellY - 1) * 32,
-            32, 32, g_memoryBuffer, 0, 0, false);
+            32, 32, memoryBuffer, 0, 0, false);
     }
 
     // DC 874..895 and Mac 0x2051d4..0x205298 test both cursor rows and each
@@ -906,11 +906,11 @@ void advManager::vwDrawRiver(int srcX, int srcY, int z, int destX, int destY)
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
     int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
 
-    memset(g_memoryBuffer->GetMap(0, 0), 0,
-           g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+    memset(memoryBuffer->GetMap(0, 0), 0,
+           memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     riverTileset[thisCell->RiverSet]->DrawTile(
-        thisCell->RiverIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
+        thisCell->RiverIndex, 0, 0, 32, 32, memoryBuffer, 0, 0,
         thisCell->RiverFlippedHorizontal,
         thisCell->RiverFlippedVertical);
 
@@ -955,11 +955,11 @@ void advManager::vwDrawRoad(int srcX, int srcY, int z, int destX, int destY)
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
     int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
 
-    memset(g_memoryBuffer->GetMap(0, 0), 0,
-           g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+    memset(memoryBuffer->GetMap(0, 0), 0,
+           memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     roadTileset[thisCell->RoadSet]->DrawTile(
-        thisCell->RoadIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
+        thisCell->RoadIndex, 0, 0, 32, 32, memoryBuffer, 0, 0,
         thisCell->RoadFlippedHorizontal,
         thisCell->RoadFlippedVertical);
 
@@ -1032,10 +1032,10 @@ void advManager::vwDrawShroud(int srcX, int srcY, int z, int destX, int destY)
             lookup = getCloudLookup(srcX, srcY, z);
         }
         if (!lookup) {
-            ZeroMemory(g_memoryBuffer->GetMap(0, 0),
-                   g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+            ZeroMemory(memoryBuffer->GetMap(0, 0),
+                   memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
             starTileset->DrawShroudTile(
-                ((srcX * 85 ^ srcY * 85) / 64) & 3, 0, 0, 32, 32, g_memoryBuffer,
+                ((srcX * 85 ^ srcY * 85) / 64) & 3, 0, 0, 32, 32, memoryBuffer,
                 0, 0, false, false);
             vwScaleToScreenBuffer(baseX, baseY + 8);
             return;
@@ -1061,10 +1061,10 @@ void advManager::vwDrawShroud(int srcX, int srcY, int z, int destX, int destY)
         return;
     }
 
-    ZeroMemory(g_memoryBuffer->GetMap(0, 0),
-           g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+    ZeroMemory(memoryBuffer->GetMap(0, 0),
+           memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
     cloudIcons->DrawShroudTile(
-        lookup - 1, 0, 0, 32, 32, g_memoryBuffer, 0, 0, hflip, false);
+        lookup - 1, 0, 0, 32, 32, memoryBuffer, 0, 0, hflip, false);
     vwScaleToScreenBuffer(baseX, baseY + 8);
 }
 
@@ -1090,8 +1090,8 @@ void advManager::vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
     int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
 
-    memset(g_memoryBuffer->GetMap(0, 0), 0,
-           g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+    memset(memoryBuffer->GetMap(0, 0), 0,
+           memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
     int drewSomething = 0;
 
@@ -1115,7 +1115,7 @@ void advManager::vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                         % sprPtr->GetNumFrames(0),
                     (objType->Width - objCell->m_cellX - 1) * 32,
                     (objType->Height - objCell->m_cellY - 1) * 32,
-                    32, 32, g_memoryBuffer, 0, 0, false);
+                    32, 32, memoryBuffer, 0, 0, false);
             }
         }
     }
@@ -1173,19 +1173,19 @@ void advManager::vwDrawGround(int srcX, int srcY, int z, int destX, int destY)
         if (frame == -1)
             frame = (srcX + 16) % 4 + 4 * ((srcY + 16) % 4);
 
-        memset(g_memoryBuffer->GetMap(0, 0), 0,
-               g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+        memset(memoryBuffer->GetMap(0, 0), 0,
+               memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
         borderTileset->DrawTile(
-            frame, 0, 0, 32, 32, g_memoryBuffer, 0, 0, false, false);
+            frame, 0, 0, 32, 32, memoryBuffer, 0, 0, false, false);
 
         vwScaleToScreenBuffer(baseX, baseY + 8);
     } else {
-        memset(g_memoryBuffer->GetMap(0, 0), 0,
-               g_memoryBuffer->GetHeight() * g_memoryBuffer->GetPitch());
+        memset(memoryBuffer->GetMap(0, 0), 0,
+               memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
 
         groundTileset[thisCell->GroundSet]->DrawTile(
-            thisCell->GroundIndex, 0, 0, 32, 32, g_memoryBuffer, 0, 0,
+            thisCell->GroundIndex, 0, 0, 32, 32, memoryBuffer, 0, 0,
             thisCell->m_flags0011 & 1,
             (thisCell->m_flags0011 >> 1) & 1);
 
@@ -1399,8 +1399,8 @@ DC_ADDRESS(0x195ac4, 0x84)
 MAC_ADDRESS(0x208d70, 0xe8)
 TViewWorldWindow::~TViewWorldWindow()
 {
-    delete g_memoryBuffer;
-    ResourceManager::Dispose(g_csVwIcons);
+    delete memoryBuffer;
+    ResourceManager::Dispose(csVWIcons);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -1505,8 +1505,8 @@ void advManager::viewWorld(int iWhatToDraw, TSkillMastery level)
 
     g_viewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
     g_viewWorldScale = 11;
-    g_csVwIcons = ResourceManager::GetSprite("VWsymbol.def");
-    g_memoryBuffer = new Bitmap16Bit(64, 64);
+    csVWIcons = ResourceManager::GetSprite("VWsymbol.def");
+    memoryBuffer = new Bitmap16Bit(64, 64);
     gpAdvManager->demobilizeCurrHero(false, true);
     gpWindowManager->colorCyclingOn = 0;
     giCycleType = 2;
@@ -1546,7 +1546,7 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     viewable_height = 544 / g_viewWorldScale;
     float skipLevel = 32.0f / g_viewWorldScaleFloat;
     for (i = 0; i < g_viewWorldScale; i++)
-        g_scaleLine[i] = ftol(static_cast<float>(i) * skipLevel);
+        scaleLine[i] = ftol(static_cast<float>(i) * skipLevel);
 
     if (viewable_width > MAP_WIDTH)
         viewable_width = MAP_WIDTH;

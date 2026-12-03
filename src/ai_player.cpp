@@ -230,7 +230,7 @@ static type_AI_initializer g_aiInitializer;
 DATA(0x00693718)
 unsigned char g_oneUseEvents[ADVENTURE_OBJECT_TRAIT_COUNT];
 DATA(0x006925ac)
-long g_aiEventVisibilityValues[ADVENTURE_OBJECT_TRAIT_COUNT];
+long AI_event_visibility_values[ADVENTURE_OBJECT_TRAIT_COUNT];
 
 // Retail and Dreamcast both make this an 8-byte strategy object: a
 // three-slot vptr followed by the current player id. start_turn inlines
@@ -507,7 +507,7 @@ void type_AI_player::calculateDemand()
                 creature.amount += currentTown->getGrowthRate(dwelling);
             }
             if (creature.amount > 0) {
-                creature.type = g_dwellingType[currentTown->townType][dwelling];
+                creature.type = gDwellingType[currentTown->townType][dwelling];
                 creatures[creature.type].amount += creature.amount;
             }
         }
@@ -630,7 +630,7 @@ void type_AI_player::endTurn()
             msg += formatString(
                 "Warning!  AI player has %i %s.\n",
                 player->resources[warningResource],
-                g_resourceNames[warningResource]);
+                gResourceNames[warningResource]);
         }
     }
     if (msg.length() > 0)
@@ -743,7 +743,7 @@ void type_AI_player::makeGift(long player_id)
     if (gpGame->player[player_id].isLocalHuman()) {
         message = formatString(
             g_generalText->GetText(GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT),
-            g_colors[team]);
+            gColors[team]);
         extendedDialog(message.c_str(), list, -1, -1, 0);
     }
 
@@ -767,13 +767,13 @@ void type_AI_player::makeGift(long player_id)
             message = formatString(
                 g_generalText->GetText(
                     GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT),
-                g_colors[team],
-                g_resourceNames[list[0].resource]);
+                gColors[team],
+                gResourceNames[list[0].resource]);
         } else {
             message = formatString(
                 g_generalText->GetText(
                     GENERAL_TEXT_AI_MULTIPLE_RESOURCE_REQUEST_FORMAT),
-                g_colors[team]);
+                gColors[team]);
         }
         int timeout = 0;
         if (g_turnDuration.isOn())
@@ -873,7 +873,7 @@ void type_AI_player::calculateReserve()
         dwelling = 0;
         for (; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             if (currentTown->population[dwelling] > 0) {
-                creature_info.type = g_dwellingType[currentTown->townType][dwelling];
+                creature_info.type = gDwellingType[currentTown->townType][dwelling];
                 short amount = currentTown->population[dwelling];
                 creature_info.amount = amount;
                 short value = amount * akCreatureTypeTraits[creature_info.type].AI_value;
@@ -916,7 +916,7 @@ static long sumPlayerDwellings(long player_id)
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             long growth = currentTown->getGrowthRate(dwelling);
             if (growth > 0) {
-                TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
+                TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
                 value += akCreatureTypeTraits[creature].AI_value * growth;
             }
         }
@@ -943,7 +943,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
         for (dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             short growth = currentTown->getGrowthRate(dwelling);
             if (growth > 0) {
-                TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
+                TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
                 getMonsterCost(creature, resources);
                 for (short resource = 0; resource < NUM_RESOURCES; ++resource) {
                     income[resource] -= resources[resource] * growth;
@@ -1607,7 +1607,7 @@ DC_ADDRESS(0x02f4b0, 0x96)
 MAC_ADDRESS(0x02cc84, 0x138)
 static long valueOfDwelling(town* current_town, short dwelling, bool* prohibited, int* extra_cost)
 {
-    TCreatureType creature = g_dwellingType[current_town->townType][dwelling];
+    TCreatureType creature = gDwellingType[current_town->townType][dwelling];
     if (prohibited[creature])
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
@@ -1625,8 +1625,8 @@ MAC_ADDRESS(0x02cdbc, 0x190)
 static long valueOfDwellingUpgrade(town* current_town, short dwelling, int* extra_cost)
 {
     short baseDwelling = dwelling - TOWN_DWELLING_COUNT;
-    TCreatureType creature = g_dwellingType[current_town->townType][baseDwelling];
-    TCreatureType upgraded = g_dwellingType[current_town->townType][dwelling];
+    TCreatureType creature = gDwellingType[current_town->townType][baseDwelling];
+    TCreatureType upgraded = gDwellingType[current_town->townType][dwelling];
     long amount = current_town->population[baseDwelling];
     if (gpGame->day >= 5)
         amount += current_town->getGrowthRate(baseDwelling);
@@ -1640,7 +1640,7 @@ static long valueOfDwellingUpgrade(town* current_town, short dwelling, int* extr
 
 VA(0x0042b670, 0x111)
 DC_ADDRESS(0x02f8a0, 0xf8)
-MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.5676): original g_dwellingType and akCreatureTypeTraits tables replace the flattened dwelling index; masked shape rises from 51 to 72 of 111 instructions.
+MAC_ADDRESS(0x02d478, 0x1bc)  // MAC_ABSTRACTION_FROM(tokens1:26385da3c159,42.5676): original gDwellingType and akCreatureTypeTraits tables replace the flattened dwelling index; masked shape rises from 51 to 72 of 111 instructions.
 static int valueOfCastleUpgrade(town* current_town, int* extra_cost)
 {
     long value = 0;
@@ -1656,7 +1656,7 @@ static int valueOfCastleUpgrade(town* current_town, int* extra_cost)
     if (gpGame->day >= 5) {
         for (short dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; ++dwelling) {
             if (current_town->getGrowthRate(dwelling) > 0) {
-                int creature = g_dwellingType[current_town->townType][dwelling];
+                int creature = gDwellingType[current_town->townType][dwelling];
                 const TCreatureTypeTraits* traits =
                     akCreatureTypeTraits + creature;
                 for (int i = 0; i < NUM_RESOURCES; ++i)
@@ -1842,7 +1842,7 @@ void type_AI_player::buyCreatures(hero* current_hero, town* current_town)
     for (int building = DWELLING_0_ID;
          building <= DWELLING_6_ID; building++) {
         if (*maskPtr & bitNumber[building]) {
-            creature = g_dwellingType[current_town->townType][building - DWELLING_0_ID];
+            creature = gDwellingType[current_town->townType][building - DWELLING_0_ID];
             traits = &akCreatureTypeTraits[creature];
             int* cost = current_town->getBuildCostArray(
                 static_cast<type_building_id>(building));
@@ -2328,8 +2328,8 @@ long type_AI_creature_swapper::valueOfAddingArmy(
         }
     }
     if (slowestSpeed > traits->speed) {
-        long oldMove = g_moveConstants.m_land[slowestSpeed];
-        long newMove = g_moveConstants.m_land[traits->speed];
+        long oldMove = move_constants.m_land[slowestSpeed];
+        long newMove = move_constants.m_land[traits->speed];
         long armyValue = army->getAIValue() + 500;
         value += static_cast<long>(
             static_cast<double>(newMove) * armyValue
@@ -2421,7 +2421,7 @@ void type_AI_creature_purchaser::set(town* current_town)
     int remaining = TOWN_DWELLING_SLOTS;
     short* population = current_town->population;
     for (; remaining; ++dwelling, ++population, --remaining) {
-        TCreatureType type = g_dwellingType[current_town->townType][dwelling];
+        TCreatureType type = gDwellingType[current_town->townType][dwelling];
         short amount = *population;
         if (amount > 0) {
             creatures.push_back(type_creature_source(type, population, false));
@@ -4484,7 +4484,7 @@ long aiValueOfObservatory(type_point origin, long player_id, long range)
             ++value;
             NewmapCell* cell = gpGame->getCell(point);
             if (cell->is_trigger)
-                value += g_aiEventVisibilityValues[cell->type];
+                value += AI_event_visibility_values[cell->type];
         }
     }
     return value;
@@ -4496,7 +4496,7 @@ long aiValueOfObservatory(type_point origin, long player_id, long range)
 // it between aiValueOfObservatory and the artifact-effect classes: VC6 emits
 // a dynamic initializer where its object is defined.
 DATA(0x00692e18)
-std::vector<type_artifact_effect*> g_constArtifactEffects[kNumArtifacts];
+std::vector<type_artifact_effect*> const_artifact_effects[kNumArtifacts];
 
 VA_COMPGEN(0x004324b0, 0x18, DEFAULT_CTOR_CLOSURE, type_artifact_effect)
 
@@ -4829,7 +4829,7 @@ long type_creature_growth_artifact::getValue(const hero* owner,
         int dwelling = m_bonus;
         if (currentTown->hasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
             dwelling += TOWN_DWELLING_COUNT;
-        TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
+        TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
         return akCreatureTypeTraits[creature].AI_value * m_growthBonus;
     }
 
@@ -4840,7 +4840,7 @@ long type_creature_growth_artifact::getValue(const hero* owner,
         int dwelling = m_bonus;
         if (currentTown->hasBuilding(DWELLING_0_UPG_ID + m_bonus, true))
             dwelling += TOWN_DWELLING_COUNT;
-        TCreatureType creature = g_dwellingType[currentTown->townType][dwelling];
+        TCreatureType creature = gDwellingType[currentTown->townType][dwelling];
         value = max(
             value, akCreatureTypeTraits[creature].AI_value * m_growthBonus);
     }
@@ -5001,7 +5001,7 @@ long type_statue_of_legion_artifact::getValue(
                 & bitNumber[DWELLING_0_UPG_ID + dwelling]) {
                 dwellingSlot += TOWN_DWELLING_COUNT;
             }
-            TCreatureType creature = g_dwellingType[currentTown->townType][dwellingSlot];
+            TCreatureType creature = gDwellingType[currentTown->townType][dwellingSlot];
             long growth = akCreatureTypeTraits[creature].growthRate;
             growth += currentTown->getCastleGrowthBonus(creature);
             total += akCreatureTypeTraits[creature].AI_value * growth / 2;
@@ -5089,7 +5089,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
     }
 
     const std::vector<type_artifact_effect*>& effects =
-        g_constArtifactEffects[artifact.type];
+        const_artifact_effects[artifact.type];
     signed char victoryType = gpGame->sMapHeader.m_victoryCondition.Type;
     if ((victoryType == eVCAquireArtifact
          || victoryType == eVCTransportArtifact)
@@ -5111,8 +5111,8 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
         for (int component = 0; component < kNumArtifacts; ++component) {
             if (components[component]) {
                 std::vector<type_artifact_effect*>::iterator effect =
-                    g_constArtifactEffects[component].begin();
-                while (effect != g_constArtifactEffects[component].end()) {
+                    const_artifact_effects[component].begin();
+                while (effect != const_artifact_effects[component].end()) {
                     value += (*effect)->getValue(owner, equipped, exact);
                     ++effect;
                 }
@@ -5608,10 +5608,10 @@ type_AI_initializer::type_AI_initializer()
     memset(g_oneUseEvents, 0, sizeof(g_oneUseEvents));
     for (int event = 0; g_constOneUseEvents[event]; ++event)
         g_oneUseEvents[event] = 1;
-    memset(g_aiEventVisibilityValues, 0, sizeof(g_aiEventVisibilityValues));
+    memset(AI_event_visibility_values, 0, sizeof(AI_event_visibility_values));
     for (int i = 0; g_constVisibilityValues[i]; ++i) {
         int event = g_constVisibilityValues[i++];
-        g_aiEventVisibilityValues[event] = g_constVisibilityValues[i];
+        AI_event_visibility_values[event] = g_constVisibilityValues[i];
     }
 }
 
@@ -5664,7 +5664,7 @@ static void initializeArtifactEffects()
     const int* definition = g_aiArtifactEffectDefinitions;
     while (*definition >= 0) {
         TArtifact artifact = (TArtifact)*definition++;
-        g_constArtifactEffects[artifact].clear();
+        const_artifact_effects[artifact].clear();
         while (*definition >= 0) {
             EArtifactEffectKind kind = (EArtifactEffectKind)*definition++;
             type_artifact_effect* effect;
@@ -5753,7 +5753,7 @@ static void initializeArtifactEffects()
                     effect = new type_statue_of_legion_artifact;
                     break;
             }
-            g_constArtifactEffects[artifact].push_back(effect);
+            const_artifact_effects[artifact].push_back(effect);
         }
         ++definition;
     }
@@ -5765,9 +5765,9 @@ MAC_ADDRESS(0x039688, 0x88)
 void aiShutDown()
 {
     for (int i = 0; i < kNumArtifacts; ++i) {
-        for (unsigned int j = 0; j < g_constArtifactEffects[i].size(); ++j)
-            delete g_constArtifactEffects[i][j];
-        g_constArtifactEffects[i].clear();
+        for (unsigned int j = 0; j < const_artifact_effects[i].size(); ++j)
+            delete const_artifact_effects[i][j];
+        const_artifact_effects[i].clear();
     }
 }
 

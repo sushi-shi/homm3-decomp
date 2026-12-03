@@ -184,7 +184,7 @@ DATA(0x0063d570) const TCreatureType g_creatureGenerator1Types[80] = { eCreature
 // editors (h3maped 0x58129c, h3ccmped 0x4b6884), which link no town.cpp;
 // IsBaseCreature, UpgradedCreatureType and downgradedCreatureType read it.
 // Original gDwellingType has fourteen entries per town; Complete adds Conflux.
-DATA(0x006747b4) TCreatureType g_dwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS] = {
+DATA(0x006747b4) TCreatureType gDwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS] = {
     { TCreatureType(0), TCreatureType(2), TCreatureType(4), TCreatureType(6), TCreatureType(8), TCreatureType(10), TCreatureType(12),
       TCreatureType(1), TCreatureType(3), TCreatureType(5), TCreatureType(7), TCreatureType(9), TCreatureType(11), TCreatureType(13) },
     { TCreatureType(14), TCreatureType(16), TCreatureType(18), TCreatureType(20), TCreatureType(22), TCreatureType(24), TCreatureType(26),
@@ -220,10 +220,10 @@ static int getCreatureDwellingIndex(TCreatureType type)
         return -1;
 
     int creatureIndex = traits.level;
-    if (type == g_dwellingType[townType][creatureIndex])
+    if (type == gDwellingType[townType][creatureIndex])
         return creatureIndex;
     creatureIndex += TOWN_DWELLING_COUNT;
-    if (type == g_dwellingType[townType][creatureIndex])
+    if (type == gDwellingType[townType][creatureIndex])
         return creatureIndex;
     return -1;
 }
@@ -255,7 +255,7 @@ TCreatureType UpgradedCreatureType(TCreatureType type)
     int creatureIndex = getCreatureDwellingIndex(type);
     if (creatureIndex < 0 || creatureIndex >= TOWN_DWELLING_COUNT)
         return eCreatureNone;
-    return g_dwellingType[akCreatureTypeTraits[type].townType][creatureIndex + TOWN_DWELLING_COUNT];
+    return gDwellingType[akCreatureTypeTraits[type].townType][creatureIndex + TOWN_DWELLING_COUNT];
 }
 
 VA(0x0047B220, 0x6D)
@@ -265,7 +265,7 @@ TCreatureType downgradedCreatureType(TCreatureType type)
     int creatureIndex = getCreatureDwellingIndex(type);
     if (creatureIndex < TOWN_DWELLING_COUNT)
         return eCreatureNone;
-    return g_dwellingType[akCreatureTypeTraits[type].townType][creatureIndex - TOWN_DWELLING_COUNT];
+    return gDwellingType[akCreatureTypeTraits[type].townType][creatureIndex - TOWN_DWELLING_COUNT];
 }
 
 VA(0x0047b290, 0x1E9)

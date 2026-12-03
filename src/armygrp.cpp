@@ -36,7 +36,7 @@
 // Retail stores the neutral entry at 0x68290c; callers fold alignment + 1
 // into the indexed address 0x682910. Mac createPortraitWidget (0x201300)
 // likewise loads table[alignment + 1], retaining the four-byte displacement.
-DATA(0x0068290c) const char* g_creatureBackgroundNames[10] = {
+DATA(0x0068290c) const char* CreatureBackgroundNames[10] = {
     "CrBkgNeu.pcx", "CrBkgCas.pcx", "CrBkgRam.pcx", "CrBkgTow.pcx",
     "CrBkgInf.pcx", "CrBkgNec.pcx", "CrBkgDun.pcx", "CrBkgStr.pcx",
     "CrBkgFor.pcx", "CrBkgEle.pcx"
@@ -115,7 +115,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         0, 20, width, 30, gText, "bigfont.fnt", font::HEADING,
         1, font::CENTER_JUSTIFIED, 0, 8));
 
-    strcpy(gText, g_creatureBackgroundNames[
+    strcpy(gText, CreatureBackgroundNames[
         gpGame->getAlignment(m_creature) + 1]);
 
     Widgets.push_back(new bitmapBorder(
@@ -851,22 +851,22 @@ MAC_ADDRESS(0x058874, 0xd0)
 const char* armyGroup::getArmySizeName(int howMany, int iNameSet)
 {
     if (howMany < 5)
-        return g_armySizeNames[0][iNameSet];
+        return gArmySizeNames[0][iNameSet];
     if (howMany < 10)
-        return g_armySizeNames[1][iNameSet];
+        return gArmySizeNames[1][iNameSet];
     if (howMany < 20)
-        return g_armySizeNames[2][iNameSet];
+        return gArmySizeNames[2][iNameSet];
     if (howMany < 50)
-        return g_armySizeNames[3][iNameSet];
+        return gArmySizeNames[3][iNameSet];
     if (howMany < 100)
-        return g_armySizeNames[4][iNameSet];
+        return gArmySizeNames[4][iNameSet];
     if (howMany < 250)
-        return g_armySizeNames[5][iNameSet];
+        return gArmySizeNames[5][iNameSet];
     if (howMany < 500)
-        return g_armySizeNames[6][iNameSet];
+        return gArmySizeNames[6][iNameSet];
     if (howMany < 1000)
-        return g_armySizeNames[7][iNameSet];
-    return g_armySizeNames[8][iNameSet];
+        return gArmySizeNames[7][iNameSet];
+    return gArmySizeNames[8][iNameSet];
 }
 
 VA(0x0044ae60, 0x29A)

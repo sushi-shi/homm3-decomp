@@ -66,7 +66,7 @@ DATA(0x00698a44) int g_heroScreenArmyStripLive;
 // initialize_move_constants tail. The relocation at 0x679c84 makes the
 // public const view an array reference to the four writable 8-byte rows.
 // Original move_constants; the loader and consumers share these fields.
-DATA(0x00698a98) type_movement_constants g_moveConstants;
+DATA(0x00698a98) type_movement_constants move_constants;
 
 DATA(0x00698a58) static type_ballistics_traits g_ballisticsTraits[4];
 // The specialty table itself and the const reference every reader goes
@@ -236,7 +236,7 @@ DATA(0x00679c80)
 const THeroSpecificAbility (&g_heroSpecificAbilities)[kNumHeroes] =
     g_heroSpecificAbilitiesImp;
 DATA(0x00679c84)
-const type_ballistics_traits (&g_constBallisticsTraits)[4] =
+const type_ballistics_traits (&const_ballistics_traits)[4] =
     g_ballisticsTraits;
 // Experience needed to REACH each level, levels 1..12. Retail keeps it
 // in .DATA at 0x679c88 (not .rdata - hence no `const`), immediately
@@ -554,9 +554,9 @@ static unsigned char initializeMoveConstants()
 
     int i;
     for (i = 0; i <= 20; ++i)
-        g_moveConstants.m_land[i] = atoi(resource->GetRow(i + 2)[1]);
+        move_constants.m_land[i] = atoi(resource->GetRow(i + 2)[1]);
 
-    int* seaMovement = g_moveConstants.m_sea;
+    int* seaMovement = move_constants.m_sea;
     for (int row = 2; row < 2 + kNumMasteries; ++row, ++seaMovement) {
         const TSpreadsheetResource::TStringVector& values =
             resource->GetRow(row);
@@ -564,12 +564,12 @@ static unsigned char initializeMoveConstants()
     }
 
     i = 2;
-    g_moveConstants.m_equestriansGlovesBonus = atoi(resource->GetRow(i++)[5]);
-    g_moveConstants.m_bootsOfSpeedBonus = atoi(resource->GetRow(i++)[5]);
-    g_moveConstants.m_oceanGuidanceBonus = atoi(resource->GetRow(i++)[5]);
-    g_moveConstants.m_seaCaptainsHatBonus = atoi(resource->GetRow(i++)[5]);
+    move_constants.m_equestriansGlovesBonus = atoi(resource->GetRow(i++)[5]);
+    move_constants.m_bootsOfSpeedBonus = atoi(resource->GetRow(i++)[5]);
+    move_constants.m_oceanGuidanceBonus = atoi(resource->GetRow(i++)[5]);
+    move_constants.m_seaCaptainsHatBonus = atoi(resource->GetRow(i++)[5]);
     g_stablesMovementBonus = atoi(resource->GetRow(i++)[5]);
-    g_moveConstants.m_lighthouseBonus = atoi(resource->GetRow(i)[5]);
+    move_constants.m_lighthouseBonus = atoi(resource->GetRow(i)[5]);
 
     resource->dispose();
     return 1;
@@ -1280,10 +1280,10 @@ const char* hero::getBiography()
     if (gbInCampaign &&
         gpGame->sCampaign.iCurrentCampaign != CAMPAIGN_CUSTOM &&
         g_currentHero->portrait == CUSTOM_NAME_CAMPAIGN_PORTRAIT)
-        return g_heroBio[156];
+        return gHeroBio[156];
 
     if (strcmp(name, akHeroTraits[id].m_name) == 0)
-        return g_heroBio[id];
+        return gHeroBio[id];
     return name;
 }
 
@@ -1682,7 +1682,7 @@ MAC_ADDRESS(0x0f58f8, 0xd0)  // stat-dialog semantics and two-argument ABI
 void hero::viewStat(int whichStat, int isQuickView)
 {
     unsigned short statValue = getPrimarySkill(whichStat);
-    normalDialog(g_statDesc[whichStat],
+    normalDialog(gStatDesc[whichStat],
                  isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                              : hero::PRIMARY_STAT_DIALOG_TYPE,
                  -1, PRIMARY_STAT_DIALOG_Y,
@@ -2036,7 +2036,7 @@ void hero::checkLevel()
 
             adjustPrimarySkill(stat, 1);
             char text[200];
-            sprintf(text, "\n%s +1", g_statNames[stat]);
+            sprintf(text, "\n%s +1", gStatNames[stat]);
             strcat(gText, text);
 
             TSecondarySkill skills[LEVEL_UP_SKILL_CHOICES];
@@ -2091,9 +2091,9 @@ void hero::checkLevel()
                 } else {
                     sprintf(text,
                             (*g_generalText)[GENERAL_TEXT_LEVEL_UP_CHOICE_FORMAT],
-                            g_secondarySkillLevels[SSLevel[skills[0]]],
+                            gSecondarySkillLevels[SSLevel[skills[0]]],
                             akSSkillTraits[skills[0]].m_name,
-                            g_secondarySkillLevels[SSLevel[skills[1]]],
+                            gSecondarySkillLevels[SSLevel[skills[1]]],
                             akSSkillTraits[skills[1]].m_name);
                     strcat(gText, text);
                     {
@@ -2459,7 +2459,7 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
     case PRIMARY_SKILL_2_ID:
     case PRIMARY_SKILL_3_ID:
         sprintf(gText, g_heroScreen[1],
-                g_statNames[msg->codeY - PRIMARY_SKILL_0_ID]);
+                gStatNames[msg->codeY - PRIMARY_SKILL_0_ID]);
         break;
 
     case PORTRAIT_ID:
@@ -2503,7 +2503,7 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
         } else if (giHeroScreenSrcIndex == slot) {
             sprintf(gText, g_heroScreen[10],
                     getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
-        } else if (g_castleOpen != 0) {
+        } else if (castleOpen != 0) {
             if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone)
                 sprintf(gText, g_heroScreen[10],
                         getArmyName(g_currentHero->heroArmy.m_armies[slot], 1));
@@ -2624,7 +2624,7 @@ void THeroScreenWindow::updateHeroScreenStatusBar(message* msg)
         if (nth < g_currentHero->numSSs) {
             int skill = g_currentHero->getNthSS(nth);
             sprintf(gText, g_heroScreen[21],
-                    g_secondarySkillLevels[
+                    gSecondarySkillLevels[
                         g_currentHero->SSLevel[skill] - 1],
                     akSSkillTraits[skill].m_name);
         } else {
@@ -3629,14 +3629,14 @@ int THeroScreenWindow::windowHandler(message& msg)
                     g_heroScreenArmyStripLive = 0;
                     gpGame->viewArmy(g_currentHero->heroArmy, slot, g_currentHero,
                                      NULL, 0x77, 0x14,
-                                     !g_castleOpen
+                                     !castleOpen
                                          && g_currentHero->heroArmy.getNumArmies() > 1,
                                      rightMouse);
                     if (!rightMouse)
                         giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
                     setupHeroView();
                     drawWindow(true, 0xffff0001, 0xffff);
-                } else if (!rightMouse && g_castleOpen) {
+                } else if (!rightMouse && castleOpen) {
                     if (g_currentHero->heroArmy.m_armies[slot] != eCreatureNone) {
                         giHeroScreenSrcIndex = slot;
                         g_currentHero->heroScreenUpdate();
@@ -3722,7 +3722,7 @@ int THeroScreenWindow::windowHandler(message& msg)
 
         case QUEST_LOG_ID:
             if (rightMouse)
-                normalDialog(g_adventureWindowHelp[4].RightClick, 4, -1, -1, -1, 0,
+                normalDialog(gAdventureWindowHelp[4].RightClick, 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case DISMISS_ID:
@@ -4417,7 +4417,7 @@ void THeroScreenWindow::setupHeroView()
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
-    if (g_castleOpen) {
+    if (castleOpen) {
         widgetClearStatus(0x8a, widget::WIDGET_DRAWN);
     } else {
         updateHeroLocators();
@@ -4430,7 +4430,7 @@ void THeroScreenWindow::setupHeroView()
         broadcastMessage(msg);
     }
 
-    if (!noDismiss && !g_castleOpen &&
+    if (!noDismiss && !castleOpen &&
         (localPlayer->numTowns || localPlayer->numHeroes != 1)) {
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, DISMISS_ID,
                          widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -4537,7 +4537,7 @@ void THeroScreenWindow::setupHeroView()
             broadcastMessage(msg);
 
             strcpy(gText,
-                   g_secondarySkillLevels[
+                   gSecondarySkillLevels[
                        g_currentHero->SSLevel[skill] - 1]);
             msg.codeY = i + SKILL_LEVEL_FIRST_ID;
             broadcastMessage(msg);
@@ -5671,11 +5671,11 @@ DC_ADDRESS(0x0d49f0, 0x4e)
 MAC_ADDRESS(0x105644, 0x8c)
 long hero::getNavigationFactor() const
 {
-    long movement = g_moveConstants.m_sea[getSecondarySkill(eSecSkillNavigation)];
+    long movement = move_constants.m_sea[getSecondarySkill(eSecSkillNavigation)];
     if (getSecondarySkill(eSecSkillNavigation) > 0) {
         if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && g_heroSpecificAbilities[id].m_skill == eSecSkillNavigation)
-            movement += Level * g_moveConstants.m_sea[0] / 20;
+            movement += Level * move_constants.m_sea[0] / 20;
     }
     return movement;
 }
@@ -5737,19 +5737,19 @@ int hero::getMobility(bool sea_movement) const
 
         if (playerOwner != -1)
             mobility += gpGame->mineTypesOwned(playerOwner, 100) *
-                        g_moveConstants.m_lighthouseBonus;
+                        move_constants.m_lighthouseBonus;
 
         if (isWieldingArtifact(eArtifactSeaCaptainsHat))
-            mobility += g_moveConstants.m_lighthouseBonus;
+            mobility += move_constants.m_lighthouseBonus;
 
         for (unsigned int t = 0; t < gpGame->townPool.size(); t++) {
             if (gpGame->townPool[t].townType == TOWN_CASTLE &&
                 gpGame->townPool[t].hasBuilding(SPECIAL_BUILDING_ID, false))
-                mobility += g_moveConstants.m_lighthouseBonus;
+                mobility += move_constants.m_lighthouseBonus;
         }
 
         if (isWieldingArtifact(eArtifactNecklaceOfOceanGuidance))
-            mobility += g_moveConstants.m_oceanGuidanceBonus;
+            mobility += move_constants.m_oceanGuidanceBonus;
     } else {
         int slowest = 20;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
@@ -5770,13 +5770,13 @@ int hero::getMobility(bool sea_movement) const
             }
         }
 
-        mobility = g_moveConstants.m_land[slowest];
+        mobility = move_constants.m_land[slowest];
         mobility = static_cast<int>(mobility * getLogisticsFactor());
 
         if (isWieldingArtifact(eArtifactBootsOfSpeed))
-            mobility += g_moveConstants.m_bootsOfSpeedBonus;
+            mobility += move_constants.m_bootsOfSpeedBonus;
         if (isWieldingArtifact(eArtifactEquestriansGloves))
-            mobility += g_moveConstants.m_equestriansGlovesBonus;
+            mobility += move_constants.m_equestriansGlovesBonus;
         if (flags & HERO_FLAG_VISITED_STABLES)
             mobility += g_stablesMovementBonus;
     }

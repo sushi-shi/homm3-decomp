@@ -478,7 +478,7 @@ void TSpellbookWindow::gotoPage(int page)
                                  "{%s}\n%s/%s\n%s: %d"),
                     akSpellTraits[displaySpell].m_name,
                     getLevelString(displaySpell),
-                    g_abbSecondarySkillLevels[entry.m_mastery - 1],
+                    gAbbSecondarySkillLevels[entry.m_mastery - 1],
                     (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                     Hero.getManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
@@ -602,7 +602,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             } else {
                 int helpId = convertID2HelpID(id);
                 if (helpId >= 0)
-                    normalDialog(g_spellbookHelp[helpId].RightClick,
+                    normalDialog(gSpellbookHelp[helpId].RightClick,
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
             }
@@ -779,7 +779,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                 } else {
                     int helpId = convertID2HelpID(id);
                     if (helpId >= 0)
-                        rollover = g_spellbookHelp[helpId].Rollover;
+                        rollover = gSpellbookHelp[helpId].Rollover;
                     else
                         rollover = "";
                 }

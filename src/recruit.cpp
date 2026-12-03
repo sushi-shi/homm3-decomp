@@ -312,7 +312,7 @@ void TRecruitWindow::addCreatureWidgets(long start_x, long start_y, long name_y,
 {
     Widgets.push_back(new bitmapBorder(start_x, start_y, 100, 130,
         slot + RECRUIT_CREATURE_BACKGROUND_0_ID,
-        g_creatureBackgroundNames[gpGame->getAlignment(creature) + 1],
+        CreatureBackgroundNames[gpGame->getAlignment(creature) + 1],
         0x800));
 
     m_creatureWidgets[slot] = new iconWidget(start_x, start_y, 100, 130,
@@ -683,13 +683,13 @@ inline void recruitUnit::setRolloverText(int codeY)
 {
     switch (codeY) {
     case RECRUIT_MAXIMUM_ID:
-        strcpy(gText, g_recruitHelp[0].Rollover);
+        strcpy(gText, gRecruitHelp[0].Rollover);
         break;
     case RECRUIT_CANCEL_ID:
-        strcpy(gText, g_recruitHelp[2].Rollover);
+        strcpy(gText, gRecruitHelp[2].Rollover);
         break;
     case RECRUIT_ACCEPT_ID:
-        strcpy(gText, g_recruitHelp[1].Rollover);
+        strcpy(gText, gRecruitHelp[1].Rollover);
         break;
     default:
         strcpy(gText, "");
@@ -1101,7 +1101,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
     bInTownMainScreen = bInInTownMainScreen;
     type = RECRUIT_SOURCE_TOWN;
     thisHero = NULL;
-    monsterType = g_dwellingType[newTown->townType][newDwellingIndex];
+    monsterType = gDwellingType[newTown->townType][newDwellingIndex];
     numAvail = &newTown->population[newDwellingIndex];
     currArmyGroup = &newTown->getArmy();
     bCurrArmyGroupIsTownGarrison = 1;
@@ -1116,7 +1116,7 @@ recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainS
     available[2] = NULL;
     available[3] = NULL;
     if (newDwellingIndex >= TOWN_DWELLING_COUNT) {
-        MonType2 = g_dwellingType[newTown->townType][newDwellingIndex - TOWN_DWELLING_COUNT];
+        MonType2 = gDwellingType[newTown->townType][newDwellingIndex - TOWN_DWELLING_COUNT];
         available[1] = numAvail;
     }
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
@@ -1153,7 +1153,7 @@ MAC_ADDRESS(0x150b70, 0x48)
 void quickViewRecruit(town* newTown, int newDwellingIndex)
 {
     quickViewRecruit(
-        g_dwellingType[newTown->townType][newDwellingIndex],
+        gDwellingType[newTown->townType][newDwellingIndex],
         &newTown->population[newDwellingIndex]);
 }
 
@@ -1210,7 +1210,7 @@ void quickViewRecruit(TCreatureType monType, short* numMon)
 
     recruitWindow->addWidget(new bitmapBorder(30, 44, 100, 130,
         RECRUIT_CREATURE_BACKGROUND_0_ID,
-        g_creatureBackgroundNames[gpGame->getAlignment(monType) + 1],
+        CreatureBackgroundNames[gpGame->getAlignment(monType) + 1],
         0x800), -1);
     recruitWindow->addWidget(new iconWidget(30, 44, 100, 130,
         RECRUIT_CREATURE_ICON_0_ID,

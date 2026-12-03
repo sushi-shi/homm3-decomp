@@ -323,7 +323,7 @@ static int combatOptionsWindowHandler(message& msg)
             if (id >= 0) {
                 int helpID = g_combatOptionsWindow->convertID2HelpID(id);
                 if (helpID >= 0)
-                    normalDialog(g_combatOptionsHelp[helpID].RightClick,
+                    normalDialog(gCombatOptionsHelp[helpID].RightClick,
                         NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
         }
@@ -333,11 +333,11 @@ static int combatOptionsWindowHandler(message& msg)
             int id = g_combatOptionsWindow->findWidget(msg.mouseX, msg.mouseY);
             if (id >= TCombatOptionsWindow::AUTO_CREATURES_ID
                     && id <= TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID
-                    && button::s_clickSample) {
-                button::s_clickSample->memSample.memVolume = 0x40;
-                button::s_clickSample->memSample.memLooping = 1;
-                button::s_clickSample->memSample.memCindex = 3;
-                gpSoundManager->memorySample(button::s_clickSample);
+                    && button::click_sample) {
+                button::click_sample->memSample.memVolume = 0x40;
+                button::click_sample->memSample.memLooping = 1;
+                button::click_sample->memSample.memCindex = 3;
+                gpSoundManager->memorySample(button::click_sample);
             }
             return MESSAGE_DISPATCH_CONSUME;
         }

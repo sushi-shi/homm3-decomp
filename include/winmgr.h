@@ -66,8 +66,8 @@ public:
     int lastHover;
     Bitmap16Bit* screenBitmap;
     // Original public const statics: ScreenLimits and NullLimits.
-    static const SLimitData s_screenLimits;
-    static const SLimitData s_nullLimits;
+    static const SLimitData ScreenLimits;
+    static const SLimitData NullLimits;
     int colorCyclingOn;
     unsigned char isWaitingForFadeIn;
     // NH3API confirms three alignment bytes between the PC fade-in

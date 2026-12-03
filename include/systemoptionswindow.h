@@ -116,6 +116,6 @@ private:
 };
 SIZE(TSystemOptionsWindow, 0x68);
 
-extern THelpText g_systemOptionsHelp[48];
+extern THelpText gSystemOptionsHelp[48];
 
 #endif  /* HOMM3_SYSTEMOPTIONSWINDOW_H */

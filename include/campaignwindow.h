@@ -141,7 +141,7 @@ struct SCampaignPreview {
 SIZE(SCampaignPreview, 0x50);
 extern SCampaignPreview g_campaignPreviews[20];
 
-extern THelpText g_campaignWindowHelp[24];
+extern THelpText gCampaignWindowHelp[24];
 
 // The twenty campaign data-file names the handler hands to
 // SCampaign::select_campaign. Retail addresses them as

@@ -63,7 +63,7 @@
 #include "winmgr.h"
 
 // Initial contents recovered from the pinned Complete image.
-DATA(0x00677938) TCreatureType g_creatureGenerator4Types[2][4] = {
+DATA(0x00677938) TCreatureType gCreatureGenerator4Types[2][4] = {
     { eCreatureAirElemental, eCreatureFireElemental, eCreatureEarthElemental, eCreatureWaterElemental },
     { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
 };
@@ -79,7 +79,7 @@ DATA(0x006779c8) int g_tutorialStartingResources[NUM_RESOURCES] =
     { 50, 50, 50, 50, 50, 50, 50000 };
 // Original DC name: HoleSpriteFilenames. Terrain order is dirt through rock;
 // water and rock have no digging sprite. The retained retail table is unused.
-DATA(0x006779e4) const char* g_holeSpriteFilenames[kNumTerrainTypes] = {
+DATA(0x006779e4) const char* HoleSpriteFilenames[kNumTerrainTypes] = {
     "avlhold0.def", "avlhlds0.def", "avlholg0.def", "avlhlsn0.def",
     "avlhols0.def", "avlholr0.def", "avlholx0.def", "avlholl0.def", "", ""
 };
@@ -192,7 +192,7 @@ const int g_monthEffectPlague = 2;
 const int g_monthRollMax = 10;
 const int g_monthNormalRollMax = 5;
 const int g_monthCreatureRollMax = 9;
-// The last index of text.cpp's ten g_monthNames, the normal month's name.
+// The last index of text.cpp's ten gMonthNames, the normal month's name.
 const int g_monthNameLast = 9;
 const int g_monthCreatureTableLast = 11;
 const int g_monthMonsterSpawnRollMax = 200;
@@ -464,7 +464,7 @@ void generator::initialize(long new_owner)
         typeCount = 1;
     } else {
         int generatorType = genType;
-        types = g_creatureGenerator4Types[generatorType];
+        types = gCreatureGenerator4Types[generatorType];
         typeCount = 4;
     }
 
@@ -1746,7 +1746,7 @@ char* playerData::getName()
     if ((!IsHuman() && strcmpi(cName, g_generalText->GetText(
             GENERAL_TEXT_DEFAULT_PLAYER_NAME)) == 0) ||
         (IsHuman() && !strcmpi(cName, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
-        strcpy(cName, g_colors[color]);
+        strcpy(cName, gColors[color]);
     }
     cName[0] = toupper(cName[0]);
     return cName;
@@ -3463,8 +3463,8 @@ void game::giveTroopsToNeutralTown(int iTownId)
     armyGroup& townArmy = currentTown->getArmy();
     TCreatureType creature;
     TCreatureType upgradedCreature;
-    TCreatureType upgradedValue = g_dwellingType[townType][monsterLevel + TOWN_DWELLING_COUNT];
-    creature = g_dwellingType[townType][monsterLevel];
+    TCreatureType upgradedValue = gDwellingType[townType][monsterLevel + TOWN_DWELLING_COUNT];
+    creature = gDwellingType[townType][monsterLevel];
     upgradedCreature = upgradedValue;
     if (townArmy.getCreatureTotal(upgradedCreature))
         creature = upgradedCreature;
@@ -4626,7 +4626,7 @@ void game::randomizeEvents()
                             DATA_COMPGEN(0x00677e38, invalidCreatureGenerator2Format,
                                 "CREATURE_GENERATOR_2 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
                             x, y, z);
-                    MessageBoxA(g_hwndApp, gText,
+                    MessageBoxA(hwndApp, gText,
                         DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
                             "Invalid Generator"), MB_OK);
                     break;
@@ -4636,7 +4636,7 @@ void game::randomizeEvents()
                             DATA_COMPGEN(0x00677db0, invalidCreatureGenerator3Format,
                                 "CREATURE_GENERATOR_3 found at X:%03d - Y: %03d - Z: %03d\nPlease replace it with the appropriate single generator."),
                             x, y, z);
-                    MessageBoxA(g_hwndApp, gText,
+                    MessageBoxA(hwndApp, gText,
                         DATA_COMPGEN(0x00677e24, invalidCreatureGeneratorTitle,
                             "Invalid Generator"), MB_OK);
                     break;
@@ -6783,7 +6783,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
 
     if (this_town && getAlignment(armyType) == this_town->townType) {
         for (int i = DWELLING_0_ID; i <= DWELLING_6_ID; ++i) {
-            if (g_dwellingType[this_town->townType][i - DWELLING_0_ID]
+            if (gDwellingType[this_town->townType][i - DWELLING_0_ID]
                     == armyType
                 && this_town->hasBuilding(town::upgradedDwellingID(i), true)) {
                 upgradeToType = upgradedCreatureType(armyType);
@@ -7687,7 +7687,7 @@ void game::perMonth()
             if (growth > 0) {
                 if (giMonthType == g_monthEffectCreature
                     && giWeekType != weekTypeInfernoGrail
-                    && g_dwellingType[currTown->townType][j]
+                    && gDwellingType[currTown->townType][j]
                        == giMonthTypeExtra) {
                     currTown->population[j] *= 2;
                 }
@@ -8531,7 +8531,7 @@ const char* getRandomTownName(int townType)
         townType = random(0, 8);
         name = g_randomTownNames[townType].pick();
     }
-    return g_townNames[townType][name];
+    return gTownNames[townType][name];
 }
 
 // E:\gamedcs\game.cpp:9821
@@ -8852,7 +8852,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     bool useGuaranteed = false;
     if (g_lobbyLaunched || iMPNetProtocol == MP_TCP)
     {
-        g_logFile.log(DATA_COMPGEN(0x00677f88, xferGuaranteedLog,
+        logFile.log(DATA_COMPGEN(0x00677f88, xferGuaranteedLog,
                                 "Using guaranteed!!"));
         useGuaranteed = true;
     }
@@ -8884,7 +8884,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
             ++curBlock;
         }
 
-        g_logFile.log(DATA_COMPGEN(
+        logFile.log(DATA_COMPGEN(
             0x00677f54, xferFinishedLog,
             "Finished sending data... Now handling requests.."));
         done = 1;
@@ -8908,7 +8908,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         if (!pConfirmMsg && GameTime::elapsedSince(dataTimeOutStart)
                 > GAME_TRANSMIT_TIMEOUT) {
             ++retryCount;
-            g_logFile.log(DATA_COMPGEN(
+            logFile.log(DATA_COMPGEN(
                             0x00677f34, xferTimeoutLog,
                             "Timeout sending save game [%d]"),
                         retryCount);
@@ -8975,7 +8975,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                 else
                     gameTransmitMainMsg->m_blockSize = bytesLeft;
                 gameTransmitMainMsg->update(current, gameTransmitMainMsg->m_blockSize);
-                g_logFile.log(DATA_COMPGEN(
+                logFile.log(DATA_COMPGEN(
                                 0x00677f08, xferResendLog,
                                 "Transmitting resend %d size %d (offset=%d)"),
                             gameTransmitMainMsg->m_blockNbr,
@@ -9001,7 +9001,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                 // share the confirmation tail exactly as the retail switch does.
 
             case RS_GAME_XFER_CONFIRM_END:
-                g_logFile.log(DATA_COMPGEN(
+                logFile.log(DATA_COMPGEN(
                                 0x00677ed4, xferConfirmLog,
                                 "Received game transmit end verification from [%d]"),
                             pConfirmMsg->m_dpidFrom);
@@ -9067,7 +9067,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     if (iFileSize % GAME_TRANSMIT_PAYLOAD_SIZE)
         ++totalBlocks;
 
-    g_logFile.log(DATA_COMPGEN(
+    logFile.log(DATA_COMPGEN(
                     0x006780ac, xferReceivingSaveLog,
                     "Receiving save game from [%d]"),
                 iFromWho);
@@ -9112,7 +9112,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 lastDataReceiveTime = GameTime::get();
                 for (int i = 0; i < totalBlocks; ++i) {
                     if (!blockReceived[i]) {
-                        g_logFile.log(DATA_COMPGEN(
+                        logFile.log(DATA_COMPGEN(
                                         0x0067808c,
                                         xferRequestResendBlockLog,
                                         "Requesting resend block [%d]"),
@@ -9173,7 +9173,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
                 blockReceived[receivedMsg->m_blockNbr] = 1;
                 if (waitingForRetransmit) {
-                    g_logFile.log(DATA_COMPGEN(
+                    logFile.log(DATA_COMPGEN(
                                     0x00678070,
                                     xferReceivedResendBlockLog,
                                     "Received resend block [%d]"),
@@ -9181,7 +9181,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     done = 1;
                     for (int i = 0; i < totalBlocks; ++i) {
                         if (!blockReceived[i]) {
-                            g_logFile.log(DATA_COMPGEN(
+                            logFile.log(DATA_COMPGEN(
                                             0x0067801c,
                                             xferStillWaitingBlockLog,
                                             "Still waiting for block #%d"),
@@ -9192,7 +9192,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                     }
 
                     if (done) {
-                        g_logFile.log(DATA_COMPGEN(
+                        logFile.log(DATA_COMPGEN(
                                         0x00678038,
                                         xferAllResendsDoneLog,
                                         "All resends are done.  Sending "
@@ -9203,7 +9203,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         transmitRemoteDataDPID(
                             &msg, netMsg->m_dpidFrom, false, true);
                     } else {
-                        g_logFile.log(DATA_COMPGEN(
+                        logFile.log(DATA_COMPGEN(
                             0x00678000, xferStillWaitingResendsLog,
                             "Still waiting for resend(s)"));
                     }
@@ -9214,14 +9214,14 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             case RS_GAME_TRANSMIT_END: {
                 CGameTransmitEndMsg* receivedMsg =
                     static_cast<CGameTransmitEndMsg*>(netMsg);
-                g_logFile.log(DATA_COMPGEN(
+                logFile.log(DATA_COMPGEN(
                     0x00677fe4, xferReceivedEndLog,
                     "Received game transmit end."));
                 transferSmack->setPercentage(1.0f);
 
                 for (int i = 0; i < totalBlocks; ++i) {
                     if (!blockReceived[i]) {
-                        g_logFile.log(DATA_COMPGEN(
+                        logFile.log(DATA_COMPGEN(
                                         0x0067808c,
                                         xferRequestResendBlockLog,
                                         "Requesting resend block [%d]"),
@@ -9240,7 +9240,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 diffSize = receivedMsg->m_diffSize;
 
                 if (!waitingForRetransmit) {
-                    g_logFile.log(DATA_COMPGEN(
+                    logFile.log(DATA_COMPGEN(
                         0x00677fc0, xferSendingDoneLog,
                         "Sending confirmation we are done!"));
                     done = 1;
@@ -9264,7 +9264,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 break;
 
             case RS_SET_AS_HOST:
-                g_chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
+                chatMan.systemMsg(g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_IS_HOST));
                 break;
 
             case RS_CHAT_MSG: {
@@ -9463,7 +9463,7 @@ void game::doNewTurn()
 
     if (week == 1 && giWeekType == weekTypeNormal) {
         if (giMonthType == g_monthEffectNormal) {
-            sprintf(gText, g_newTurn[2], g_monthNames[giMonthTypeExtra]);
+            sprintf(gText, g_newTurn[2], gMonthNames[giMonthTypeExtra]);
         } else if (giMonthType == g_monthEffectCreature) {
             strcpy(temp, getArmyName(giMonthTypeExtra, 1));
             temp[0] = toupper(temp[0]);
@@ -9475,7 +9475,7 @@ void game::doNewTurn()
     } else {
         switch (giWeekType) {
         case weekTypeNormal:
-            sprintf(gText, g_newTurn[5], g_weekNames[giWeekTypeExtra]);
+            sprintf(gText, g_newTurn[5], gWeekNames[giWeekTypeExtra]);
             break;
 
         case weekTypeCreature:

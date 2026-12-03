@@ -16,7 +16,7 @@ struct CampaignScenarioPreview;
 
 // Shared saved game snapshot; original Dreamcast name: saveHeader.
 // campaignbrief.cpp owns retail 0x69fdc4.
-extern game* g_saveHeader;
+extern game* saveHeader;
 
 class bitmapBorder;
 class button;

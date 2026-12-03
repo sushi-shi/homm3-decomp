@@ -358,7 +358,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
             int id = msg.codeY;
             int helpID = convertID2HelpID(id);
             if (helpID >= 0)
-                normalDialog(g_systemOptionsHelp[helpID].RightClick,
+                normalDialog(gSystemOptionsHelp[helpID].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     }
@@ -372,13 +372,13 @@ int TSystemOptionsWindow::windowHandler(message& msg)
             {
                 int id = findWidget(msg.mouseX, msg.mouseY);
                 if (id >= SHOW_PATH_ID && id <= ANIMATE_SPELLBOOK_ID &&
-                    button::s_clickSample)
+                    button::click_sample)
                 {
-                    button::s_clickSample->memSample.memVolume = 0x40;
-                    button::s_clickSample->memSample.memLooping =
+                    button::click_sample->memSample.memVolume = 0x40;
+                    button::click_sample->memSample.memLooping =
                         MESSAGE_DISPATCH_CONSUME;
-                    button::s_clickSample->memSample.memCindex = 3;
-                    gpSoundManager->memorySample(button::s_clickSample);
+                    button::click_sample->memSample.memCindex = 3;
+                    gpSoundManager->memorySample(button::click_sample);
                 }
                 break;
             }

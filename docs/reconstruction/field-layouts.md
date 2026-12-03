@@ -821,14 +821,14 @@ No source-layout edit or build was made; 26 starting declarations remain.
 ## Campaign caption ownership: pass 82
 
 SCampaignCaption was a duplicate view into the existing campaign help table.
-Its base 0x6a5f88 is g_campaignWindowHelp[1], eight bytes after the canonical
+Its base 0x6a5f88 is gCampaignWindowHelp[1], eight bytes after the canonical
 0x6a5f80 claim in text.cpp. The retail loader 0x5b9ad1..0x5b9af7 writes
 24 pairs from spreadsheet columns 0/1, establishing rollover and right-click
 text at +0/+4. Dreamcast THelpText supplies Rollover/RightClick names;
 the existing canonical type spells those members m_text/m_rclick.
 The old pad04 is therefore a text pointer, not padding.
 
-The chooser now uses g_campaignWindowHelp[campaign + 1].m_text, preserving
+The chooser now uses gCampaignWindowHelp[campaign + 1].m_text, preserving
 retail 0x45ef6d's indexed address. The duplicate structure and caption-array
 declaration were removed. Looking only for the exact interior base address
 had missed the loader's use of 0x6a5f84 plus indexed stores; the earlier

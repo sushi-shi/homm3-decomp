@@ -137,7 +137,7 @@ DATA(0x006aa5f0) int g_townViewActive;
 // Filled by initialize.cpp's create_included_masks; read by the
 // can_build/can_ever_build family (0x5c0d20..0x5c0f20).
 DATA(0x006a8bb8)
-__int64 town::s_includedBuildings[kNumTownTypes][MAX_BUILDING_TYPE];
+__int64 town::included_buildings[kNumTownTypes][MAX_BUILDING_TYPE];
 
 // The saved-game town name became a length-prefixed string at save
 // version 25; before it, thirteen fixed bytes.
@@ -585,13 +585,13 @@ void town::initializeHordes()
             type_horde_effect* upgrade = effect + 1;
             short slot;
             for (slot = 0; slot <= TOWN_DWELLING_COUNT; slot++) {
-                if (creature == g_dwellingType[typeIndex][slot])
+                if (creature == gDwellingType[typeIndex][slot])
                     break;
             }
             if (slot <= TOWN_DWELLING_COUNT) {
                 effect->dwelling = slot;
                 slot += TOWN_DWELLING_COUNT;
-                upgrade->creature = g_dwellingType[typeIndex][slot];
+                upgrade->creature = gDwellingType[typeIndex][slot];
                 upgrade->dwelling = slot;
                 const short* bonus = &effect->bonus;
                 upgrade->bonus = *bonus;
@@ -871,7 +871,7 @@ type_building_id town::createBuilding(type_building_id building)
     short dwelling;
     type_building_id built = building;
     populationMask |= bitNumber[building];
-    populationMask &= ~s_includedBuildings[townType][building];
+    populationMask &= ~included_buildings[townType][building];
 
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         dwelling = s_constHordeEffects[townType][slot].dwelling;
@@ -897,7 +897,7 @@ type_building_id town::createBuilding(type_building_id building)
 
     if (building >= DWELLING_0_ID && building <= DWELLING_6_ID) {
         short slot = building - DWELLING_0_ID;
-        population[slot] = akCreatureTypeTraits[g_dwellingType[townType][slot]].growthRate;
+        population[slot] = akCreatureTypeTraits[gDwellingType[townType][slot]].growthRate;
     }
     if (building >= DWELLING_0_UPG_ID && building <= DWELLING_6_UPG_ID) {
         short slot = building - DWELLING_0_UPG_ID;
@@ -974,7 +974,7 @@ struct BuildBuildingMaskAccess : town
         for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
             if (access->hasBuilding(i, false)) {
                 access->full_building_mask |=
-                    town::s_includedBuildings[access->townType][i];
+                    town::included_buildings[access->townType][i];
             }
         }
     }
@@ -1195,7 +1195,7 @@ long town::getAssembledLegionBonus(long dwelling) const
 {
     long bonus = 0;
     if (playerOwner >= 0 && gpGame->player[playerOwner].hasGivenArtifact(eArtifactStatueOfLegion)) {
-        TCreatureType creature = g_dwellingType[townType][dwelling];
+        TCreatureType creature = gDwellingType[townType][dwelling];
         long growth = akCreatureTypeTraits[creature].growthRate;
         bonus = getCastleGrowthBonus(creature);
         bonus += growth;
@@ -1285,7 +1285,7 @@ short town::getGrowthRate(short dwelling) const
         && hasBuilding(DWELLING_0_UPG_ID + dwellingIndex, true))
         return 0;
 
-    TCreatureType creature = g_dwellingType[townType][dwellingIndex];
+    TCreatureType creature = gDwellingType[townType][dwellingIndex];
     short growth = akCreatureTypeTraits[creature].growthRate;
     growth += getCastleGrowthBonus(creature);
 
@@ -1319,7 +1319,7 @@ void town::increasePopulation(TCreatureType bonus_creature,
         short growth = getGrowthRate(dwelling);
         if (growth > 0) {
             TCreatureType creature =
-                g_dwellingType[townType][dwelling];
+                gDwellingType[townType][dwelling];
             if (creature == bonus_creature || creature == alternate_bonus)
                 growth += bonus_amount;
             if (playerOwner == -1)
@@ -1336,7 +1336,7 @@ void town::changeGeneratorBonus(TCreatureType creature, long change)
 {
     int slot;
     for (slot = 0; slot < TOWN_DWELLING_SLOTS; slot++) {
-        if (g_dwellingType[townType][slot]
+        if (gDwellingType[townType][slot]
             == creature)
             break;
     }
@@ -1436,7 +1436,7 @@ void town::giveEventReward(const TTownEvent& thisEvent)
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (gTownEligibleBuildMask[townType] & bitNumber[i]) {
             if (grantable & bitNumber[i])
-                mask |= s_includedBuildings[townType][i];
+                mask |= included_buildings[townType][i];
         } else {
             mask |= bitNumber[i];
         }
@@ -1468,14 +1468,14 @@ void town::giveEventReward(const TTownEvent& thisEvent)
                 reward.resource = RES_MONSTER;
                 reward.qualifier = (thisEvent.generatorBonuses[i] << 16)
                     | static_cast<unsigned short>(
-                          g_dwellingType[townType][i + TOWN_DWELLING_COUNT]);
+                          gDwellingType[townType][i + TOWN_DWELLING_COUNT]);
                 rewards.push_back(reward);
             } else if (hasBuilding(DWELLING_0_ID + i, true)) {
                 population[i] += thisEvent.generatorBonuses[i];
                 reward.resource = RES_MONSTER;
                 reward.qualifier = (thisEvent.generatorBonuses[i] << 16)
                     | static_cast<unsigned short>(
-                          g_dwellingType[townType][i]);
+                          gDwellingType[townType][i]);
                 rewards.push_back(reward);
             }
         }
@@ -1531,7 +1531,7 @@ static void initializeBuildings(town* current_town, const TownExtra* town_setup)
         __int64 builtMask = 0;
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
             if (town_setup->BuildingBuiltMask & bitNumber[i])
-                builtMask |= town::s_includedBuildings[current_town->townType][
+                builtMask |= town::included_buildings[current_town->townType][
                         g_eventBuildingIds[current_town->townType][i]]
                     | bitNumber[g_eventBuildingIds[current_town->townType][i]];
         }
@@ -1584,7 +1584,7 @@ static void initializeArmy(town* current_town, const TownExtra* town_setup)
                     int tier = (-2 - troop) / 2;
                     if (troop & 1)
                         tier += TOWN_DWELLING_COUNT;
-                    troop = g_dwellingType[current_town->townType][tier];
+                    troop = gDwellingType[current_town->townType][tier];
                 }
                 current_town->getArmy().m_armies[slot] = troop;
             } else {
@@ -1599,7 +1599,7 @@ static void initializeArmy(town* current_town, const TownExtra* town_setup)
         if (current_town->playerOwner < 0) {
             for (int tier = 0; tier < 4; tier++) {
                 if (random(1, 100) <= g_townInitArmyChance[tier]) {
-                    int creature = g_dwellingType[current_town->townType][tier];
+                    int creature = gDwellingType[current_town->townType][tier];
                     current_town->getArmy().add(creature,
                         random(g_townInitArmyLow[tier], g_townInitArmyHigh[tier]),
                         -1);
@@ -1667,7 +1667,7 @@ void town::updateFullBuildingMask()
     full_building_mask = populationMask;
     for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (hasBuilding(i, false)) {
-            full_building_mask |= s_includedBuildings[townType][i];
+            full_building_mask |= included_buildings[townType][i];
         }
     }
 }

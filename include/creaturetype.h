@@ -86,7 +86,7 @@ inline TCreatureType GetBaseCreature(TTownType townType, int baseCreatureNbr)
 {
     assert(townType != eTownNeutral);
     assert(baseCreatureNbr >= 0 && baseCreatureNbr < TOWN_DWELLING_COUNT);
-    return g_dwellingType[townType][baseCreatureNbr];
+    return gDwellingType[townType][baseCreatureNbr];
 }
 
 // The crtraits.txt loader (creaturetype.cpp).

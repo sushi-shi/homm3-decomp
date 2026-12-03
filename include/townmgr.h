@@ -725,20 +725,20 @@ public:
 
     // Original: townManager::TownNativeTerrains; ten entries including
     // the neutral town type -1. Complete retains the table at 0x643694.
-    static const TTerrainType s_townNativeTerrains[10];
+    static const TTerrainType TownNativeTerrains[10];
 
     // Original: townManager::GetTownTypeName; TownMgr.h:738
     DC_ADDRESS(0x020280, 0x18)
     static const char* getTownTypeName(int type)
     {
-        return g_townTypeNames[type + 1];
+        return gTownTypeNames[type + 1];
     }
 
     // Original: townManager::GetNativeTerrain; TownMgr.h:745
     DC_ADDRESS(0x04cc8c, 0x10)
     static TTerrainType getNativeTerrain(int type)
     {
-        return s_townNativeTerrains[type + 1];
+        return TownNativeTerrains[type + 1];
     }
 
     // Before normalization (Dreamcast): currTown.

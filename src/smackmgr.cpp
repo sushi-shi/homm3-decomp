@@ -552,7 +552,7 @@ void videoDrawRects()
 
             pt.x = 0;
             pt.y = 0;
-            ClientToScreen(g_hwndApp, &pt);
+            ClientToScreen(hwndApp, &pt);
             dst.left = 0;
             dst.top = 0;
             dst.right = 800;
@@ -679,7 +679,7 @@ unsigned char loadAnimHeaders()
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
         if (g_videoFile1 == INVALID_HANDLE_VALUE) {
-            MessageBoxA(g_hwndApp, g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
+            MessageBoxA(hwndApp, g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
                 g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
             return 0;
         }
@@ -691,7 +691,7 @@ unsigned char loadAnimHeaders()
     g_videoFile2 = CreateFileA("data\\Video.vid", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
     if (g_videoFile2 == INVALID_HANDLE_VALUE) {
-        MessageBoxA(g_hwndApp, g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
+        MessageBoxA(hwndApp, g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_OPEN_ERROR),
             g_generalText->GetText(GENERAL_TEXT_VIDEO_FILE_ERROR), MB_OK);
         return 0;
     }
@@ -728,30 +728,30 @@ unsigned char loadSoundHeaders()
     DWORD nread;
     char path[52];
 
-    g_soundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
+    SoundFile = CreateFileA("data\\heroes3.snd", GENERIC_READ, FILE_SHARE_READ,
         NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-    if (g_soundFile == INVALID_HANDLE_VALUE) {
-        MessageBoxA(g_hwndApp, g_generalText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
+    if (SoundFile == INVALID_HANDLE_VALUE) {
+        MessageBoxA(hwndApp, g_generalText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
             g_generalText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
         return 0;
     }
-    ReadFile(g_soundFile, &g_soundCount, sizeof(g_soundCount), &nread, NULL);
-    g_soundHeader = new SoundHeaderStruct[g_soundCount + 2];
-    ReadFile(g_soundFile, g_soundHeader, sizeof(SoundHeaderStruct) * g_soundCount, &nread, NULL);
+    ReadFile(SoundFile, &g_soundCount, sizeof(g_soundCount), &nread, NULL);
+    SoundHeader = new SoundHeaderStruct[g_soundCount + 2];
+    ReadFile(SoundFile, SoundHeader, sizeof(SoundHeaderStruct) * g_soundCount, &nread, NULL);
 
     if (g_videoGameState == GAME_CONTEXT_AB
         || g_videoGameState == GAME_CONTEXT_COMPLETE) {
-        g_soundFileCd = CreateFileA("data\\h3ab_ahd.snd", GENERIC_READ,
+        SoundFileCD = CreateFileA("data\\h3ab_ahd.snd", GENERIC_READ,
             FILE_SHARE_READ, NULL, OPEN_EXISTING,
             FILE_FLAG_SEQUENTIAL_SCAN | FILE_ATTRIBUTE_NORMAL, NULL);
-        if (g_soundFileCd == INVALID_HANDLE_VALUE) {
-            MessageBoxA(g_hwndApp, g_generalText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
+        if (SoundFileCD == INVALID_HANDLE_VALUE) {
+            MessageBoxA(hwndApp, g_generalText->GetText(GENERAL_TEXT_SOUND_ARCHIVE_OPEN_ERROR),
                 g_generalText->GetText(GENERAL_TEXT_SOUND_FILE_ERROR), MB_OK);
             return 0;
         }
-        ReadFile(g_soundFileCd, &g_soundCountCd, sizeof(g_soundCountCd), &nread, NULL);
-        g_soundHeaderCd = new SoundHeaderStruct[g_soundCountCd + 2];
-        ReadFile(g_soundFileCd, g_soundHeaderCd, sizeof(SoundHeaderStruct) * g_soundCountCd, &nread, NULL);
+        ReadFile(SoundFileCD, &g_soundCountCd, sizeof(g_soundCountCd), &nread, NULL);
+        SoundHeaderCD = new SoundHeaderStruct[g_soundCountCd + 2];
+        ReadFile(SoundFileCD, SoundHeaderCD, sizeof(SoundHeaderStruct) * g_soundCountCd, &nread, NULL);
     }
 
     strcpy(path, getDriveArchivePath().c_str());
@@ -773,21 +773,21 @@ DC_ADDRESS(0x14acc8, 0x5a)
 MAC_ADDRESS(0x25f3d4, 0xa0)
 void deleteSoundHeaders()
 {
-    if (g_soundFile != INVALID_HANDLE_VALUE) {
-        CloseHandle(g_soundFile);
-        g_soundFile = INVALID_HANDLE_VALUE;
+    if (SoundFile != INVALID_HANDLE_VALUE) {
+        CloseHandle(SoundFile);
+        SoundFile = INVALID_HANDLE_VALUE;
     }
-    if (g_soundHeader) {
-        delete[] g_soundHeader;
-        g_soundHeader = NULL;
+    if (SoundHeader) {
+        delete[] SoundHeader;
+        SoundHeader = NULL;
     }
-    if (g_soundFileCd != INVALID_HANDLE_VALUE) {
-        CloseHandle(g_soundFileCd);
-        g_soundFileCd = INVALID_HANDLE_VALUE;
+    if (SoundFileCD != INVALID_HANDLE_VALUE) {
+        CloseHandle(SoundFileCD);
+        SoundFileCD = INVALID_HANDLE_VALUE;
     }
-    if (g_soundHeaderCd) {
-        delete[] g_soundHeaderCd;
-        g_soundHeaderCd = NULL;
+    if (SoundHeaderCD) {
+        delete[] SoundHeaderCD;
+        SoundHeaderCD = NULL;
     }
     if (g_soundFileCampaign != INVALID_HANDLE_VALUE) {
         CloseHandle(g_soundFileCampaign);

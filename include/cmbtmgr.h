@@ -357,19 +357,19 @@ class combatManager : public baseManager {
 public:
     // Original public CombatSpeedMod[3] (DC ?CombatSpeedMod@combatManager@@2QBMB).
     // Complete stores the three animation-speed factors at 0x63cf7c.
-    static const float s_combatSpeedMod[3];
+    static const float CombatSpeedMod[3];
 
     // Original public const statics. CombatAreaLimits_Visible has no
     // independently identified Complete storage; ScreenLimits is owned by
     // heroWindowManager and is not an alias for that older declaration.
-    static const SLimitData s_combatAreaLimits;
+    static const SLimitData CombatAreaLimits;
     static const SLimitData s_visibleCombatAreaLimits;
-    static const SLimitData s_gridAreaLimits;
-    static const SLimitData s_drawbridgeLimits;
-    static const SLimitData s_leftHeroLimits;
-    static const SLimitData s_rightHeroLimits;
-    static const SLimitData s_mainBuildingLimits;
-    static const SLimitData s_upperTowerLimits;
+    static const SLimitData GridAreaLimits;
+    static const SLimitData DrawbridgeLimits;
+    static const SLimitData LeftHeroLimits;
+    static const SLimitData RightHeroLimits;
+    static const SLimitData MainBuildingLimits;
+    static const SLimitData UpperTowerLimits;
 
     // Dreamcast drawing.cpp:666. range_attack uses this
     // five-argument overload to center the Magog effect before animating it.
@@ -547,7 +547,7 @@ public:
             return -1;
         }
     };
-    static const TWallTarget s_wallTargets[kNumWallTargets];
+    static const TWallTarget wallTargets[kNumWallTargets];
     // One of the three defending-town archer positions. InitializeArchers
     // clears three contiguous 0x24-byte rows at +0x13d78 and fills these
     // members in this order; DamageWall later uses armySlot from each row
@@ -1722,7 +1722,7 @@ public:
     DC_ADDRESS(0x027edc, 0x20)
     long getWallStrength(TWallTargetId target) const
     {
-        return wallLevel[s_wallTargets[target].m_wall];
+        return wallLevel[wallTargets[target].m_wall];
     }
 
     // DC header inline (cmbtmgr.h:1478); the DC xref graph lists it among

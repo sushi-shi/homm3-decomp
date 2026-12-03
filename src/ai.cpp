@@ -545,7 +545,7 @@ bool combatManager::chooseCyclopsAction(long best_value, long side, type_AI_comb
         }
     }
     giNextAction = 9;
-    giNextActionGridIndex = s_wallTargets[walls[target]].m_targetHex;
+    giNextActionGridIndex = wallTargets[walls[target]].m_targetHex;
     giNextActionExtra = -1;
     return true;
 }
@@ -1626,7 +1626,7 @@ bool combatManager::shouldStayInCastle(type_AI_combat_parameters* estimate)
            target < (g_castleWallGateTargets + 5); target++) {
         if (wallLevel[*target])
             continue;
-        if (!hexIsBlocked(s_wallTargets[*target].getBlockedHex()))
+        if (!hexIsBlocked(wallTargets[*target].getBlockedHex()))
             return false;
     } }
     if (!hasRangedAdvantage(*estimate))

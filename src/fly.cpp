@@ -189,7 +189,7 @@ int army::fly(int destIndex)
         float y = static_cast<float>(startY);
         const int flyPeriod = static_cast<long>(
             static_cast<float>(sMonFrameInfo.iWalkCycleTime)
-            * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
+            * combatManager::CombatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(numFlapFrames));
 
         for (loop = 0; loop < ttlLoops; loop++) {
@@ -210,7 +210,7 @@ int army::fly(int destIndex)
                            gpWindowManager->screenBitmap->GetHeight(),
                            gpWindowManager->screenBitmap->GetPitch(),
                            false);
-                gpCombatManager->Extent = heroWindowManager::s_nullLimits;
+                gpCombatManager->Extent = heroWindowManager::NullLimits;
                 gpCombatManager->SaveBiggestExtent = true;
                 drawToBuffer(static_cast<int>(x), static_cast<int>(y), 0);
                 gpCombatManager->SaveBiggestExtent = false;

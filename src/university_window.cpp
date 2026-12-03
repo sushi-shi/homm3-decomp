@@ -174,7 +174,7 @@ type_university_window::type_university_window(
         newWidget = new textWidget(
             skills[i].m_bottomBar->x, skills[i].m_bottomBar->y,
             skills[i].m_bottomBar->width, skills[i].m_bottomBar->height,
-            g_secondarySkillLevels[0], "smalfont.fnt",
+            gSecondarySkillLevels[0], "smalfont.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
         Widgets.push_back(newWidget);
         selection_widgets.push_back(newWidget);
@@ -189,7 +189,7 @@ type_university_window::type_university_window(
         exitClick, 0, 1);
     exitButton->setHotkey(KEYCODE_ESCAPE);
     exitButton->setHotkey(KEYCODE_ENTER);
-    exitButton->setHelpText(g_universityWindowHelp[1].Rollover, NULL, true);
+    exitButton->setHelpText(gUniversityWindowHelp[1].Rollover, NULL, true);
     Widgets.push_back(exitButton);
     selection_widgets.push_back(exitButton);
 
@@ -212,7 +212,7 @@ type_university_window::type_university_window(
     selected_skill.m_bottomBar = NULL;
 
     newWidget = new textWidget(
-        179, 97, 100, 16, g_secondarySkillLevels[0], "smalfont.fnt",
+        179, 97, 100, 16, gSecondarySkillLevels[0], "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(newWidget);
     purchase_widgets.push_back(newWidget);
@@ -256,7 +256,7 @@ type_university_window::type_university_window(
     type_func_button* cancelButton = new type_func_button(
         252, 300, 64, 32, widgetId++, "iCancel.def",
         cancelClick, 0, 1);
-    cancelButton->setHelpText(g_universityWindowHelp[0].Rollover, NULL, true);
+    cancelButton->setHelpText(gUniversityWindowHelp[0].Rollover, NULL, true);
     cancelButton->setHotkey(KEYCODE_ESCAPE);
     Widgets.push_back(cancelButton);
     purchase_widgets.push_back(cancelButton);
@@ -317,7 +317,7 @@ void type_university_window::updateSkillButton(type_university_skill& skill)
         skill.m_topBar->setIconFrame(2);
         skill.m_bottomBar->setIconFrame(2);
     } else {
-        text = formatString(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), g_secondarySkillLevels[0],
+        text = formatString(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), gSecondarySkillLevels[0],
                              akSSkillTraits[skill.m_skill].m_name, TUITION);
         if (skill.m_topBar)
             skill.m_topBar->setIconFrame(1);
@@ -371,7 +371,7 @@ void type_university_window::skillClick(TSecondarySkill skill)
     std::string newText;
     const char* skillName = akSSkillTraits[skill].m_name;
 
-    newText = formatString(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT), g_secondarySkillLevels[0],
+    newText = formatString(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT), gSecondarySkillLevels[0],
                              skillName, TUITION);
     selected_skill.m_skill = skill;
     selected_skill.m_button->setSkill(skill, true);
@@ -424,7 +424,7 @@ MAC_ADDRESS(0x1fcddc, 0xcc)
 int type_university_window::cancelClick(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(g_universityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP,
+        normalDialog(gUniversityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -447,7 +447,7 @@ MAC_ADDRESS(0x1fcea8, 0xb4)
 int type_university_window::exitClick(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(g_universityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP,
+        normalDialog(gUniversityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -483,7 +483,7 @@ int type_university_window::purchaseClick(message& msg)
         int skill = window->selected_skill.m_skill;
         const char* skillName = akSSkillTraits[skill].m_name;
         result = formatString(
-            g_universityWindowHelp[2].RightClick, g_secondarySkillLevels[0],
+            gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
             skillName, TUITION);
         normalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
                      RES_SECONDARY_SKILL, skill * 3 + 3, -1, 0, -1, 0, -1, 0);

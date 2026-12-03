@@ -28,7 +28,7 @@ static int mainMenuHandler(message& msg);
 #include "widget.h"
 #include "winmgr.h"
 
-DATA(0x00699660) static TMainMenu* g_mainMenu;
+DATA(0x00699660) static TMainMenu* mainMenu;
 // Set after the one-time missing-CD notice has been shown. The constructor
 // uses it only as the persistent suppression latch; the disk-space check has
 // its own static local in mainMenuHandler.
@@ -53,7 +53,7 @@ MAC_ADDRESS(0x11c674, 0x550)
 TMainMenu::TMainMenu()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
-    g_mainMenu = this;
+    mainMenu = this;
     bShowCDMessage = gbNoCDRom && !g_cdMessageShown;
 
     Widgets.reserve(NWIDGETS);
@@ -102,7 +102,7 @@ DC_ADDRESS(0x0ea578, 0x72)
 MAC_ADDRESS(0x11cbc4, 0xb4)
 TMainMenu::~TMainMenu()
 {
-    g_mainMenu = NULL;
+    mainMenu = NULL;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
@@ -174,10 +174,10 @@ static int mainMenuHandler(message& msg)
         checkDiskSpace = 0;
     }
 
-    if (g_mainMenu->bShowCDMessage && !done) {
+    if (mainMenu->bShowCDMessage && !done) {
         const char* fill = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
-        g_mainMenu->drawWindow(true, heroWindow::MIN_WIDGET_ID,
+        mainMenu->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                heroWindow::MAX_WIDGET_ID);
         if (g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC ||
             g_cdRomErr == CD_ROM_ARMAGEDDONS_BLADE_DISC) {
@@ -202,7 +202,7 @@ static int mainMenuHandler(message& msg)
 #endif
         }
         g_cdMessageShown = 1;
-        g_mainMenu->bShowCDMessage = 0;
+        mainMenu->bShowCDMessage = 0;
     }
 
     pollSound();
@@ -222,7 +222,7 @@ static int mainMenuHandler(message& msg)
             default: helpID = -1; break;
             }
             if (helpID >= 0 && !g_lobbyLaunched)
-                normalDialog(g_mainMenuHelp[helpID].RightClick, 4, -1, -1,
+                normalDialog(gMainMenuHelp[helpID].RightClick, 4, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
@@ -250,7 +250,7 @@ static int mainMenuHandler(message& msg)
             break;
         }
     } else if (msg.id == MESSAGE_MOUSE_MOVE) {
-        int hoverID = g_mainMenu->findWidget(msg.mouseX, msg.mouseY);
+        int hoverID = mainMenu->findWidget(msg.mouseX, msg.mouseY);
         // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): binding a reference to this later local
         // makes it a stack-memory symbol for C2, which is promoted again but
         // lets the two formatString temporaries above share [ebp-0x20]
@@ -262,20 +262,20 @@ static int mainMenuHandler(message& msg)
             lastImHoverId = hoverID;
             for (int id = TMainMenu::NEW_GAME_ID;
                  id <= TMainMenu::QUIT_ID; ++id) {
-                widget* w = g_mainMenu->getWidget(id);
+                widget* w = mainMenu->getWidget(id);
                 if (w)
                     w->sendMessage(widget::WIDGET_CLEAR_STATUS,
                                     widget::WIDGET_HIGHLIGHTED);
             }
             if (hoverID != -1) {
-                g_mainMenu->getWidget(hoverID)->sendMessage(
+                mainMenu->getWidget(hoverID)->sendMessage(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }
         }
     }
 
     if (videoNeedsUpdate() || updatePlease) {
-        g_mainMenu->drawWindow(false, TMainMenu::NEW_GAME_ID,
+        mainMenu->drawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
         gpWindowManager->updateScreen(520, 4, 250, 567);
         videoDrawRects();

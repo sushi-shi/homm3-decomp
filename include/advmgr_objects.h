@@ -51,7 +51,7 @@ enum EGarrisonType {
 };
 
 extern const TCreatureType g_creatureGenerator1Types[];
-extern TCreatureType g_creatureGenerator4Types[][4];
+extern TCreatureType gCreatureGenerator4Types[][4];
 
 class CObjectType;
 
