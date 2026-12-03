@@ -532,7 +532,7 @@ void game::calculateProduction()
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
         if (!m_playerDisabled[playerId]) {
             long (&production)[NUM_RESOURCES] =
-                player[playerId].ai.m_turnProductionResource;
+                player[playerId].ai.turnProductionResource;
             MEMSET(production, 0, sizeof(production), i);
         }
     }
@@ -542,7 +542,7 @@ void game::calculateProduction()
         mine& currentMine = minePool[mineId];
         if (currentMine.playerOwner >= 0 && currentMine.type < GOLD) {
             player[currentMine.playerOwner]
-                .ai.m_turnProductionResource[currentMine.type] +=
+                .ai.turnProductionResource[currentMine.type] +=
                     g_mineProduction[currentMine.type];
         }
     }
@@ -560,7 +560,7 @@ void game::calculateProduction()
             continue;
 
         playerData& currentPlayer = player[currentTown.m_owner];
-        long* production = currentPlayer.ai.m_turnProductionResource;
+        long* production = currentPlayer.ai.turnProductionResource;
         if (currentTown.hasBuilding(MARKETPLACE_SILO_ID, false)) {
             int* siloIncome = currentTown.getSiloIncome();
             for (i = 0; i < NUM_RESOURCES; ++i)
@@ -585,7 +585,7 @@ void game::calculateProduction()
         if (m_playerDisabled[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
-        long (&production)[NUM_RESOURCES] = currentPlayer.ai.m_turnProductionResource;
+        long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
         int cornucopias = currentPlayer.numOfGivenArtifact(
             eArtifactCornucopia) * 5;
         production[SULFUR] += cornucopias + currentPlayer.numOfGivenArtifact(
@@ -610,7 +610,7 @@ void game::calculateProduction()
         if (currHero.heroArmy.getCreatureTotal(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currHero.playerOwner] = 1;
         long (&production)[NUM_RESOURCES] =
-            player[currHero.playerOwner].ai.m_turnProductionResource;
+            player[currHero.playerOwner].ai.turnProductionResource;
         if (g_heroSpecificAbilities[i].m_type == eHeroAbilityResource) {
             if (g_heroSpecificAbilities[i].m_skill >= WOOD
                 && g_heroSpecificAbilities[i].m_skill <= GEMS)
@@ -620,7 +620,7 @@ void game::calculateProduction()
 
     for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
         if (day == 1 && crystalDragonIncome[playerId])
-            player[playerId].ai.m_turnProductionResource[CRYSTAL] += 3;
+            player[playerId].ai.turnProductionResource[CRYSTAL] += 3;
     }
 
     if (m_setup.difficulty > 2) {
@@ -628,7 +628,7 @@ void game::calculateProduction()
             if (isHuman(playerId) || m_playerDisabled[playerId])
                 continue;
             playerData& currentPlayer = player[playerId];
-            long (&production)[NUM_RESOURCES] = currentPlayer.ai.m_turnProductionResource;
+            long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
             production[WOOD] += getDayBonus(
                 WOOD, production[WOOD] * 7 / 4, day);
             production[ORE] += getDayBonus(
@@ -647,7 +647,7 @@ void game::calculateProduction()
             continue;
         playerData& currentPlayer = player[playerId];
         playerHandicap = g_productionHandicap[m_setup.handicap[playerId]];
-        long (&production)[NUM_RESOURCES] = currentPlayer.ai.m_turnProductionResource;
+        long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
         for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1))
             production[resource] -= production[resource] * playerHandicap;
@@ -7284,7 +7284,7 @@ void game::perDay()
     calculateProduction();
     for (i = 0; i < NUM_PLAYERS; ++i) {
         if (!m_playerDisabled[i]) {
-            long (&production)[NUM_RESOURCES] = player[i].ai.m_turnProductionResource;
+            long (&production)[NUM_RESOURCES] = player[i].ai.turnProductionResource;
             long (&resources)[NUM_RESOURCES] = player[i].resources;
             for (int j = 0; j < NUM_RESOURCES; ++j)
                 resources[j] += production[j];

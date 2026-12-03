@@ -767,12 +767,12 @@ SIZE(garrison, 0x40);
 // Mac reads the resource values at player+0x11c and the final float at +0x158.
 struct AI {
 public:
-    float m_gameAttentionValue[3];
-    float m_turnAttentionValue[3];
-    long m_turnProductionResource[NUM_RESOURCES];
-    double m_resourceValue[NUM_RESOURCES];
-    int m_averageResourceValue;
-    float m_turnValueOfAvgArtifact;
+    float gameAttentionValue[3];
+    float turnAttentionValue[3];
+    long turnProductionResource[NUM_RESOURCES];
+    double resource_value[NUM_RESOURCES];
+    int average_resource_value;
+    float turnValueOfAvgArtifact;
 };
 SIZE(AI, 0x78);
 

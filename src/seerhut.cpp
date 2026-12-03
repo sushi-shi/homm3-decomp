@@ -2177,7 +2177,7 @@ int TSeerReward::getValue(const hero* currentHero)
         playerData* player = currentHero->getPlayer();
         quantity = m_value.m_resource.m_quantity;
         return static_cast<int>(
-            quantity * player->ai.m_resourceValue[m_value.m_resource.m_resourceType]);
+            quantity * player->ai.resource_value[m_value.m_resource.m_resourceType]);
     }
 
     case eRewardPrimarySkill:

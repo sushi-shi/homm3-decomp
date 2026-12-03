@@ -7331,12 +7331,12 @@ void advManager::townQuickView(int townId, int x, int y,
         first = 1;
         gpGame->calculateProduction();
         for (i = 0; i < NUM_RESOURCES; i++) {
-            if (enemyPlayer.ai.m_turnProductionResource[i] > 0) {
+            if (enemyPlayer.ai.turnProductionResource[i] > 0) {
                 if (!first)
                     msg += ", ";
                 first = 0;
                 msg += formatString(
-                    "%i %s", enemyPlayer.ai.m_turnProductionResource[i],
+                    "%i %s", enemyPlayer.ai.turnProductionResource[i],
                     g_resourceNames[i]);
             }
         }

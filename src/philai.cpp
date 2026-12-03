@@ -327,7 +327,7 @@ static long getArtifactPurchaseValue(
         static_cast<double>(aiGetValueOfArtifact(
             artifact, g_netLocalGamePos))
         - static_cast<double>(price)
-            * g_currentPlayer->ai.m_resourceValue[resource]);
+            * g_currentPlayer->ai.resource_value[resource]);
     if (value < 0)
         value = 0;
     return value;
@@ -820,7 +820,7 @@ int aiResourceCost(const playerData* player, const int* resources)
 {
     int value = 0;
     for (int resource = 0; resource < NUM_RESOURCES; resource++)
-        value += resources[resource] * player->ai.m_resourceValue[resource];
+        value += resources[resource] * player->ai.resource_value[resource];
     return value;
 }
 
@@ -1080,7 +1080,7 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
     }
 
     value += blackBox->Artifacts.size()
-        * g_currentPlayer->ai.m_turnValueOfAvgArtifact;
+        * g_currentPlayer->ai.turnValueOfAvgArtifact;
 
     if (currentHero->isWieldingArtifact(
             eArtifactSpellbook)) {
@@ -1128,7 +1128,7 @@ static long valueOfBank(const hero* currentHero, NewmapCell* cell)
             * akCreatureTypeTraits[bank.reward_creature].AI_value;
 
     value = bank.artifacts.size()
-        * g_currentPlayer->ai.m_turnValueOfAvgArtifact + value;
+        * g_currentPlayer->ai.turnValueOfAvgArtifact + value;
     return value;
 }
 
@@ -1144,8 +1144,8 @@ static int valueOfCampfire(playerData* player, NewmapCell* cell)
 {
     short size = cell->getCampfireSize();
     return static_cast<int>(
-        size * 100 * player->ai.m_resourceValue[GOLD]
-        + size * player->ai.m_resourceValue[cell->getCampfireResource()]);
+        size * 100 * player->ai.resource_value[GOLD]
+        + size * player->ai.resource_value[cell->getCampfireResource()]);
 }
 
 // E:\\gamedcs\\philai.cpp:2194. The recovered helper rejects a Defense
@@ -1242,8 +1242,8 @@ MAC_ADDRESS(0x142f5c, 0x28)
 static int valueOfFlotsam(playerData* player)
 {
     return static_cast<int>(
-        player->ai.m_resourceValue[GOLD] * 175.0
-        + player->ai.m_resourceValue[WOOD] * 5.0);
+        player->ai.resource_value[GOLD] * 175.0
+        + player->ai.resource_value[WOOD] * 5.0);
 }
 
 // E:\\gamedcs\\philai.cpp:2283. A visited Garden of Revelation is worth
@@ -1270,7 +1270,7 @@ static int valueOfLeanTo(NewmapCell* cell, playerData* player)
         static_cast<const void*>(cell));
     if (player->LeanToFlags & (1UL << info->getItemId()))
         return 0;
-    return 3 * player->ai.m_averageResourceValue;
+    return 3 * player->ai.average_resource_value;
 }
 
 // E:\\gamedcs\\philai.cpp:2392. Dreamcast recovers the complete meeting
@@ -1488,8 +1488,8 @@ static int valueOfSkeleton(const hero* currentHero, NewmapCell* cell)
     playerData* player = currentHero->getPlayer();
     if (const_cast<hero*>(currentHero)->getNumberInBackpack(true)
             < HERO_BACKPACK_CAPACITY)
-        return static_cast<int>(player->ai.m_turnValueOfAvgArtifact / 5.0f);
-    return static_cast<int>(player->ai.m_resourceValue[GOLD] * 200.0);
+        return static_cast<int>(player->ai.turnValueOfAvgArtifact / 5.0f);
+    return static_cast<int>(player->ai.resource_value[GOLD] * 200.0);
 }
 
 // E:\\gamedcs\\philai.cpp:2997. The helper reads the shrine spell through
@@ -1517,14 +1517,14 @@ static long getArtifactPurchasePrice(TArtifact artifact, long marketCount,
         / fArtifactEfficency[marketCount]);
     long bestPrice = price;
     long bestValue = static_cast<long>(static_cast<double>(price)
-        * g_currentPlayer->ai.m_resourceValue[GOLD]);
+        * g_currentPlayer->ai.resource_value[GOLD]);
 
     for (int i = WOOD; i < GOLD; i++) {
         EGameResource resource = H3_ENUM_DECODE(EGameResource, i);
         long amount = price * 2 / getMarketValue(resource);
         if (amount <= g_currentPlayer->resources[i]) {
             long value = static_cast<long>(static_cast<double>(amount)
-                * g_currentPlayer->ai.m_resourceValue[i]);
+                * g_currentPlayer->ai.resource_value[i]);
             if (value <= bestValue) {
                 bestValue = value;
                 bestPrice = amount;
@@ -1899,7 +1899,7 @@ static long valueOfWarFactory(const hero* currentHero,
         if (g_currentPlayer->resources[resource] < costs[resource])
             return 0;
         resourceCost += costs[resource]
-            * g_currentPlayer->ai.m_resourceValue[resource];
+            * g_currentPlayer->ai.resource_value[resource];
     }
 
     if (moveCost <= 500)
@@ -2610,7 +2610,7 @@ void philAI::getTurnAIVars(int whichPlayer)
     // reload ahead of the divisor's conversion, as in combatMonsterEvent,
     // resetBoltAngle and getFrenzyValue. It is not a developer spelling.
     double numerator;
-    g_currentPlayer->ai.m_turnValueOfAvgArtifact =
+    g_currentPlayer->ai.turnValueOfAvgArtifact =
         static_cast<float>((numerator = static_cast<double>(totalArtifactValue))
                            / static_cast<double>(artifactCount));
 
@@ -2787,7 +2787,7 @@ unsigned char aiBribeMonsters(const hero* currentHero, NewmapCell* cell,
     armyGroup monsterArmy(type, amount);
     playerData* player = currentHero->getPlayer();
     long bribeWorth = static_cast<long>(monsterArmy.getAIValue()
-        - goldCost * player->ai.m_resourceValue[GOLD]);
+        - goldCost * player->ai.resource_value[GOLD]);
     long fightWorth = aiValueOfCombat(currentHero, NULL, monsterArmy, NULL, cell);
     return bribeWorth > fightWorth;
 }
@@ -2803,7 +2803,7 @@ unsigned char aiChooseResourceOrExperience(const hero* currentHero,
         * currentHero->turnExperienceToRVRatio);
     playerData* player = currentHero->getPlayer();
     long resourceValue = static_cast<long>(
-        static_cast<double>(amount) * player->ai.m_resourceValue[resource]);
+        static_cast<double>(amount) * player->ai.resource_value[resource]);
     return resourceValue > experienceValue;
 }
 
@@ -2841,9 +2841,9 @@ static int netValueOfArtifact(const hero* currentHero, int artifactValue,
         return 0;
     return static_cast<int>(
         static_cast<double>(artifactValue)
-        - static_cast<double>(goldCost) * player->ai.m_resourceValue[GOLD]
+        - static_cast<double>(goldCost) * player->ai.resource_value[GOLD]
         - static_cast<double>(resourceCost)
-            * player->ai.m_resourceValue[resourceType]);
+            * player->ai.resource_value[resourceType]);
 }
 
 VA(0x00529890, 0x40)
@@ -2964,7 +2964,7 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
     }
 
     townValue = static_cast<long>(
-        enemyTown->getGoldIncome(false) * player->ai.m_resourceValue[GOLD] * 3.0);
+        enemyTown->getGoldIncome(false) * player->ai.resource_value[GOLD] * 3.0);
     if (enemyTown->hasBuilding(MARKETPLACE_SILO_ID, false)) {
         int* siloIncome = enemyTown->getSiloIncome();
         townValue += 3 * aiResourceCost(player, siloIncome);
@@ -3025,7 +3025,7 @@ static int valueOfMagicSchool(const hero* currentHero, NewmapCell* cell)
     long powerValue = currentHero->getValueOfPower();
     long knowledgeValue = currentHero->getValueOfKnowledge();
     return static_cast<int>(max(powerValue, knowledgeValue)
-        - player->ai.m_resourceValue[GOLD] * 1000.0);
+        - player->ai.resource_value[GOLD] * 1000.0);
 }
 
 VA(0x0052a010, 0x12a)
@@ -3050,7 +3050,7 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
     playerData* player = currentHero->getPlayer();
     int income = static_cast<int>(
         static_cast<double>(gMineCharacteristics[mineType])
-        * player->ai.m_resourceValue[mineType] * 2.0);
+        * player->ai.resource_value[mineType] * 2.0);
     value += static_cast<int>(static_cast<float>(income)
         * (type_AI_player::getAttackBonus(currentMine->playerOwner)
            + 1.0f));
@@ -3130,7 +3130,7 @@ static int valueOfPrison(NewmapCell* cell, playerData* player)
         return 0;
     hero& prisoner = gpGame->heroPool[cell->m_extraInfo];
     long armyValue = prisoner.heroArmy.getAIValue();
-    return static_cast<int>(player->ai.m_resourceValue[GOLD] * 2500.0
+    return static_cast<int>(player->ai.resource_value[GOLD] * 2500.0
         + armyValue);
 }
 
@@ -3250,7 +3250,7 @@ static long valueOfResource(const hero* currentHero, NewmapCell* cell, playerDat
     if (resourceType == GOLD)
         amount *= 100;
     return static_cast<long>(static_cast<double>(amount)
-            * player->ai.m_resourceValue[resourceType]
+            * player->ai.resource_value[resourceType]
         + static_cast<double>(combatValue));
 }
 
@@ -3262,9 +3262,9 @@ static int valueOfSeaChest(const hero* currentHero, NewmapCell* cell)
     playerData* player = currentHero->getPlayer();
     if (const_cast<hero*>(currentHero)->getNumberInBackpack(true)
             < HERO_BACKPACK_CAPACITY)
-        return static_cast<int>(player->ai.m_turnValueOfAvgArtifact / 10.0f
-            + player->ai.m_resourceValue[GOLD] * 1200.0);
-    return static_cast<int>(player->ai.m_resourceValue[GOLD] * 1200.0);
+        return static_cast<int>(player->ai.turnValueOfAvgArtifact / 10.0f
+            + player->ai.resource_value[GOLD] * 1200.0);
+    return static_cast<int>(player->ai.resource_value[GOLD] * 1200.0);
 }
 
 VA(0x0052a8c0, 0x9a)
@@ -3566,7 +3566,7 @@ static int valueOfTreasure(const hero* currentHero)
     int experiencePart = static_cast<int>(
         currentHero->turnExperienceToRVRatio * 160.0f);
     int goldPart =
-        static_cast<int>(player->ai.m_resourceValue[GOLD] * 320.0);
+        static_cast<int>(player->ai.resource_value[GOLD] * 320.0);
     int value;
     if (experiencePart > goldPart)
         value = experiencePart;
@@ -3574,7 +3574,7 @@ static int valueOfTreasure(const hero* currentHero)
         value = goldPart;
     experiencePart = static_cast<int>(
         currentHero->turnExperienceToRVRatio * 320.0f);
-    goldPart = static_cast<int>(player->ai.m_resourceValue[GOLD] * 480.0);
+    goldPart = static_cast<int>(player->ai.resource_value[GOLD] * 480.0);
     if (experiencePart > goldPart)
         value += experiencePart;
     else
@@ -3582,12 +3582,12 @@ static int valueOfTreasure(const hero* currentHero)
 
     experiencePart = static_cast<int>(
         currentHero->turnExperienceToRVRatio * 465.0f);
-    goldPart = static_cast<int>(player->ai.m_resourceValue[GOLD] * 620.0);
+    goldPart = static_cast<int>(player->ai.resource_value[GOLD] * 620.0);
     if (experiencePart > goldPart)
         value += experiencePart;
     else
         value += goldPart;
-    return static_cast<int>(player->ai.m_turnValueOfAvgArtifact / 20.0f
+    return static_cast<int>(player->ai.turnValueOfAvgArtifact / 20.0f
         + static_cast<float>(value));
 }
 
@@ -3616,20 +3616,20 @@ static int valueOfTree(const hero* currentHero, NewmapCell* cell)
             if (g_currentPlayer->resources[GOLD] < 2000)
                 return 0;
             return static_cast<int>(levelValue
-                - player->ai.m_resourceValue[GOLD] * 2000.0);
+                - player->ai.resource_value[GOLD] * 2000.0);
         case const_tree_wants_gems:
             if (g_currentPlayer->resources[GEMS] < 10)
                 return 0;
             return static_cast<int>(levelValue
-                - player->ai.m_resourceValue[GEMS] * 10.0);
+                - player->ai.resource_value[GEMS] * 10.0);
         default:
             return levelValue;
         }
     }
 
     int expectedPrice = static_cast<int>(
-        (player->ai.m_resourceValue[GOLD] * 2000.0
-         + player->ai.m_resourceValue[GEMS] * 10.0) / 3.0);
+        (player->ai.resource_value[GOLD] * 2000.0
+         + player->ai.resource_value[GEMS] * 10.0) / 3.0);
     int priceCap = levelValue * 2 / 3;
     if (expectedPrice > priceCap)
         expectedPrice = priceCap;
@@ -3644,9 +3644,9 @@ static int valueOfWagon(NewmapCell* cell, long playerId)
     if (cell->playerKnowsCell(static_cast<short>(playerId)))
         return 0;
     int resourcePart =
-        gpGame->player[playerId].ai.m_averageResourceValue * 7 / 4;
+        gpGame->player[playerId].ai.average_resource_value * 7 / 4;
     return static_cast<int>(
-        g_currentPlayer->ai.m_turnValueOfAvgArtifact * 2.0f / 5.0f
+        g_currentPlayer->ai.turnValueOfAvgArtifact * 2.0f / 5.0f
         + static_cast<float>(resourcePart));
 }
 
@@ -3664,7 +3664,7 @@ static int valueOfWarSchool(const hero* currentHero, NewmapCell* cell)
         static_cast<float>(
             currentHero->getExperienceIncrement())
         * currentHero->turnExperienceToRVRatio
-        - player->ai.m_resourceValue[GOLD] * 1000.0);
+        - player->ai.resource_value[GOLD] * 1000.0);
 }
 
 VA(0x0052b810, 0xe1)
@@ -3887,8 +3887,8 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
         if (!cell->gardenIsFull())
             return 0;
         return static_cast<long>(
-            (player->ai.m_resourceValue[GOLD] * 500.0
-             + player->ai.m_resourceValue[GEMS] * 5.0)
+            (player->ai.resource_value[GOLD] * 500.0
+             + player->ai.resource_value[GEMS] * 5.0)
             / 2.0);
 
     case OASIS:
@@ -3982,13 +3982,13 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
         if (const_cast<hero*>(currentHero)
                 ->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
-        return static_cast<int>(g_currentPlayer->ai.m_turnValueOfAvgArtifact);
+        return static_cast<int>(g_currentPlayer->ai.turnValueOfAvgArtifact);
     case WATER_WHEEL:
         if (cell->playerKnowsCell(g_netLocalGamePos))
             return static_cast<long>(
-                cell->getWheelGold() * player->ai.m_resourceValue[GOLD]);
+                cell->getWheelGold() * player->ai.resource_value[GOLD]);
         return static_cast<long>(
-            player->ai.m_resourceValue[GOLD] * 1000.0);
+            player->ai.resource_value[GOLD] * 1000.0);
     case WATERING_HOLE:
         return valueOfMoveSource(
             currentHero, 0x40, 200, moveCost);
@@ -3996,7 +3996,7 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
         if (cell->playerKnowsCell(g_netLocalGamePos)
             && cell->getWindmillAmount() == 0)
             return 0;
-        return g_currentPlayer->ai.m_averageResourceValue * 9 / 2;
+        return g_currentPlayer->ai.average_resource_value * 9 / 2;
     case WITCH_HUT:
         return valueOfWitchHut(currentHero, cell);
     }

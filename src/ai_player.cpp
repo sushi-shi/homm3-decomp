@@ -467,7 +467,7 @@ void type_AI_player::calculateDemand()
     int supplyResource;
     for (supplyResource = 0; supplyResource < NUM_RESOURCES; supplyResource++)
         resource_supply[supplyResource] = player->resources[supplyResource]
-            + 2 * player->ai.m_turnProductionResource[supplyResource];
+            + 2 * player->ai.turnProductionResource[supplyResource];
 
     int buildingTownIndex;
     for (buildingTownIndex = 0; buildingTownIndex < player->numTowns;
@@ -566,7 +566,7 @@ void type_AI_player::calculateDemand()
         }
         resource_value[valueResource] = average_value
             * getMarketValue(EGameResource(valueResource));
-        player->ai.m_resourceValue[valueResource] = resource_value[valueResource];
+        player->ai.resource_value[valueResource] = resource_value[valueResource];
     }
 
     // The final accumulator is separate from the double average_value above.
@@ -576,7 +576,7 @@ void type_AI_player::calculateDemand()
     int averageResource;
     for (averageResource = 0; averageResource < 6; averageResource++)
         resourceTotal = resourceTotal + resource_value[averageResource];
-    player->ai.m_averageResourceValue = resourceTotal / 5;
+    player->ai.average_resource_value = resourceTotal / 5;
 }
 
 VA(0x00428dd0, 0x33E)
@@ -588,7 +588,7 @@ void type_AI_player::endTurn()
     gpGame->calculateProduction();
 
     for (int resource = 0; resource < NUM_RESOURCES; resource++) {
-        reserved_funds[resource] -= player->ai.m_turnProductionResource[resource];
+        reserved_funds[resource] -= player->ai.turnProductionResource[resource];
         if (reserved_funds[resource] < 0)
             reserved_funds[resource] = 0;
     }
@@ -935,7 +935,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
     int resources[NUM_RESOURCES];
 
     for (i = 0; i < NUM_RESOURCES; ++i)
-        income[i] = player->ai.m_turnProductionResource[i] * 7;
+        income[i] = player->ai.turnProductionResource[i] * 7;
 
     for (i = 0; i < player->numTowns; ++i) {
         town* currentTown = gpGame->getTown(player->m_townIds[i]);
@@ -1002,7 +1002,7 @@ long type_AI_player::getTotalValue(long basicValue, int* cost)
     unsigned char tradeNeeded = 0;
     for (int i = 0; i < NUM_RESOURCES; i++) {
         if (cost[i] > player->resources[i]
-            && player->ai.m_turnProductionResource[i] == 0)
+            && player->ai.turnProductionResource[i] == 0)
             tradeNeeded = 1;
     }
 
@@ -1122,7 +1122,7 @@ bool type_AI_player::canTradeResources(const int* cost, int* supply,
     unsigned char canBuildMarket = 0;
     playerData* player = &gpGame->player[team];
     if (supply[0] >= 0
-        && player->ai.m_turnProductionResource[0] > 0)
+        && player->ai.turnProductionResource[0] > 0)
         canBuildMarket = 1;
 
     for (int townIndex = 0; townIndex < player->numTowns;
@@ -1212,7 +1212,7 @@ bool type_AI_player::buildMarkets(int* supply)
 {
     playerData* player = &gpGame->player[team];
     bool built = false;
-    if (supply[0] < 0 || player->ai.m_turnProductionResource[0] <= 0)
+    if (supply[0] < 0 || player->ai.turnProductionResource[0] <= 0)
         return false;
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
         town* currentTown = gpGame->getTown(player->m_townIds[townIndex]);
@@ -1364,9 +1364,9 @@ static long valueOfBuilding(town* currentTown, type_building_id building,
                     return 0;
                 return static_cast<long>(
                     player->resources[GOLD]
-                    * player->ai.m_resourceValue[GOLD] / 10.0);
+                    * player->ai.resource_value[GOLD] / 10.0);
             } else if (building == SPECIAL_BUILDING_ID) {
-                return 2 * player->ai.m_averageResourceValue;
+                return 2 * player->ai.average_resource_value;
             }
             break;
         case TOWN_TOWER:
@@ -1722,16 +1722,16 @@ static long valueOfHall(town* currentTown, type_building_id building)
     switch (building) {
     case HALL_VILLAGE_ID:
         return static_cast<long>(
-            player->ai.m_resourceValue[GOLD] * 3500.0 + value);
+            player->ai.resource_value[GOLD] * 3500.0 + value);
     case HALL_TOWN_ID:
         return static_cast<long>(
-            player->ai.m_resourceValue[GOLD] * 3500.0 + value);
+            player->ai.resource_value[GOLD] * 3500.0 + value);
     case HALL_CITY_ID:
         return static_cast<long>(
-            player->ai.m_resourceValue[GOLD] * 7000.0 + value);
+            player->ai.resource_value[GOLD] * 7000.0 + value);
     case HALL_CAPITOL_ID:
         return static_cast<long>(
-            player->ai.m_resourceValue[GOLD] * 14000.0 + value);
+            player->ai.resource_value[GOLD] * 14000.0 + value);
     default:
         return value;
     }
@@ -4278,7 +4278,7 @@ static bool considerHiring(long playerId, hero* candidate)
             for (int resource = 0; resource < NUM_RESOURCES; ++resource)
                 total = static_cast<long>(
                     creatureCost[resource]
-                    * player.ai.m_resourceValue[resource] * troops + total);
+                    * player.ai.resource_value[resource] * troops + total);
         }
     }
 
@@ -4286,7 +4286,7 @@ static bool considerHiring(long playerId, hero* candidate)
     searchArray currentSearchArray;
     long bestValue = static_cast<long>(
         static_cast<double>(player.numHeroes)
-        * player.ai.m_resourceValue[GOLD] * gHeroGoldCost);
+        * player.ai.resource_value[GOLD] * gHeroGoldCost);
     if (bestValue > total
         && player.resources[GOLD] < player.numHeroes * gHeroGoldCost)
         return false;
