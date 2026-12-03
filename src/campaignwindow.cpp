@@ -135,8 +135,8 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     g_campaignWindow = this;
-    m_lastActive = 0;
-    m_currentCampVideo = -1;
+    lastActive = 0;
+    currentCampVideo = -1;
 
     if (newGame)
         gpGame->m_campaign = SCampaign();

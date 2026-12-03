@@ -75,19 +75,19 @@ public:
     // +0x54..+0x5f is untouched by every body carved here.
     // Dreamcast lastActive at +0x44 maps to PC +0x4c. Both constructors
     // clear it before the campaign state; no further retail use is reconstructed.
-    int m_lastActive;
+    int lastActive;
     // Dreamcast currentCampVideo at +0x48 maps to PC +0x50. Both
     // constructors initialize it to -1 in the same statement order.
-    int m_currentCampVideo;
+    int currentCampVideo;
     // Dreamcast's three-member tail follows currentCampVideo at +0x48:
     // saveVideoFile (+0x4c, void*), CheckMark (+0x50, Bitmap816*), and
     // RolloverWidget (+0x54, const widget*). The retained PC members
     // above shift by +8, leaving exactly this tail before the new
     // campaignAvailable array at +0x60. No retail uses of this tail are
     // located; declarations follow source/layout evidence.
-    void* m_saveVideoFile;               // +0x54
-    Bitmap816* m_checkMark;              // +0x58
-    const widget* m_rolloverWidget;      // +0x5c
+    void* saveVideoFile;               // +0x54
+    Bitmap816* CheckMark;              // +0x58
+    const widget* RolloverWidget;      // +0x5c
     // +0x60. One byte per campaign row, cleared as a single inlined
     // 21-byte memset (five dwords plus a byte) and then filled by the
     // constructor's three-way switch; the widget loop walks 0..19 and the
