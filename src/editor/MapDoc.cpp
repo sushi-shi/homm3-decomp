@@ -1493,7 +1493,10 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
 // 0x1e8 frame (ours 0x2b8) reuses the dialog's storage for the read-back's
 // string buffer and inflater, a clue to a nested scope or an inlined
 // read-back helper; a bare block reproduces the frame but no helper is
-// evidenced. Retail also swaps the this/parameter registers and overlaps the
+// evidenced. The scope also holds the revision resets and SetModifiedFlag:
+// retail runs them before destroying the inflater and string buffer (a
+// block around all five statements gives the whole frame and tail, 94.61;
+// the bare read-back alone 86.74). Retail also swaps the this/parameter registers and overlaps the
 // field loads; reference borrowing, direct auto_ptr access, a late capture
 // and player-first stores score lower.
 VA(0x004602c1, 0x29c)
