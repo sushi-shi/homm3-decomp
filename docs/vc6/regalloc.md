@@ -796,7 +796,7 @@ Older cached-pointer controls were flat in their then-current source state.
 
 Two further controls make the same limit concrete. Restoring the canonical
 `TSpreadsheetResource::GetSpreadsheet(row, column)` calls in
-`initializeHighScoreDefaults` closes four first-loop SIB transpositions
+`InitializeHighScoreDefaults` closes four first-loop SIB transpositions
 (99.3846% to 100%). Removing the extra `bankGuardTypes` pointer view from
 `initialize_creature_bank_traits` restores the two-cursor copy and the string
 terminator's SIB order (97.5355% to 100%). Each result was reproduced with a

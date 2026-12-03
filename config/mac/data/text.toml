@@ -28,5 +28,5 @@ mac_section = 1
 mac_offset = 0x550324
 mac_size = 32
 sha256 = "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
-evidence = "text.cpp owns Windows gMineDescriptions[8] at 0x6a74d0, populated by initializeMineNames from the mine text resource. Native overview DoRollover loads TOC 1+0x6d0 -> initially zero pointer table 1+0x550324 into r8 at 0x13a028 and loads entry seven at 0x13ab68 for the same mine-description rollover arm. External storage binding only."
+evidence = "text.cpp owns Windows gMineDescriptions[8] at 0x6a74d0, populated by InitializeMineNames from the mine text resource. Native overview DoRollover loads TOC 1+0x6d0 -> initially zero pointer table 1+0x550324 into r8 at 0x13a028 and loads entry seven at 0x13ab68 for the same mine-description rollover arm. External storage binding only."
 

@@ -44,7 +44,7 @@ int viewArmyCastSpellHandler(message& msg);
 const int g_moraleHelpIndex = 9;
 const int g_luckHelpIndex = 10;
 
-// initializeHelpText fills fifteen rows at 0x6a7458. gMineDescriptions
+// InitializeHelpText fills fifteen rows at 0x6a7458. gMineDescriptions
 // begins immediately afterward at 0x6a74d0. Retail's OK_ID -> 15 mapping
 // below does not prove an additional help row; preserve that dispatch.
 

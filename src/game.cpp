@@ -8548,7 +8548,7 @@ void game::checkHeroConsistency()
 
 // E:\gamedcs\game.cpp:9833
 // Complete's town-name lookup has a 16-pointer faction stride, matching
-// initializeTownNameText. townPool is subscripted directly and the string
+// InitializeTownNameText. townPool is subscripted directly and the string
 // assigned.
 VA(0x004caa70, 0x39C)
 DC_ADDRESS(0x0b69f4, 0x290)

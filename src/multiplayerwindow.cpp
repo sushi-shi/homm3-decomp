@@ -104,7 +104,7 @@ inline bool CHeroSessions::getSessionInfo(unsigned long index, char* sessName,
 // that does NOT follow the Dreamcast emission order (the reference block above
 // keeps DC order), so they claim their retail RVAs in a dedicated ascending
 // block. The constructor uses gMultiSelectionHelp from row one (0x6a6578),
-// and rows 22/24 for the slider and cancel button. initializeHelpText
+// and rows 22/24 for the slider and cancel button. InitializeHelpText
 // fills the canonical 25-row table at 0x6a6570.
 
 const long g_dplayErrorUserCancel = DPERR_USERCANCEL;
@@ -114,7 +114,7 @@ const long g_dplayErrorUserCancel = DPERR_USERCANCEL;
 // gbKeepAlive, an external bool of multiplayerwindow.obj (`?gbKeepAlive@@3_NA`).
 DATA(0x00681628) unsigned char g_sessionKeepAlive = 1;
 
-// Dialog help comes from gMPHelp, populated by initializeHelpText at
+// Dialog help comes from gMPHelp, populated by InitializeHelpText at
 // 0x6a7750: row 1 edit, 2 OK, 3 Back, 4 name, 5 password, 6 label,
 // and 7 search address. These are table entries, not separate globals.
 

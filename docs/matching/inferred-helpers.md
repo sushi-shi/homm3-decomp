@@ -82,7 +82,7 @@ dropped a function) and **dead** (no remaining caller; removed).
 | `soundManager` playback/driver gates and `endAllSamples` | Mac retail has the tests and sample loop in place (DC uses a different engine) |
 | `includeBoltInUpdateBounds`, `combatManager::showResurrectionMessage` | DC spells.cpp:4025..4037, 4871..4877 |
 | `canCheckCurrentPlayerVictory`, `VictoryConditionStruct::allowsCurrentPlayerVictory`, `recordWin`, `LossConditionStruct::recordLoss` | DC victorylossconditions.cpp:70/71, 90/91, 510/511 |
-| `widget::initializeLinks`, `initializeHelpText`, `releaseHelpText`, `copyHelpText` | DC widget.cpp:45..55, 512..541 |
+| `widget::initializeLinks`, `InitializeHelpText`, `releaseHelpText`, `copyHelpText` | DC widget.cpp:45..55, 512..541 |
 | `heroWindow::deleteWidgetObjects` | DC window.cpp:943..945 |
 | `File::seekFrom` | DC winfile.cpp:213/214, 233/234, 258/259 |
 | `clipScreenEffectRect`, `blendScreenPixel`, `darkenScreenPixelPair` | DC winmgr.cpp:1325..1345, 1814..1820; Mac flat |

@@ -125,7 +125,7 @@ the installer and temporary cabinets were removed after verification.
     `CDiffFile::GetData`.
   - Loki expands these, so they were declared `inline` (unless the port
     changed them): `adjustPaletteComponent`, `adjustPaletteHue`, `ftol`,
-    `checkSpreadsheetResource`, `widget::initializeLinks`/`initializeHelpText`.
+    `CheckSpreadsheetResource`, `widget::initializeLinks`/`InitializeHelpText`.
 - **Verdict:** GCC is a secondary oracle, not a replacement target. Loki is
   RoE 1.2 with port edits, and its class layouts and STL differ from Complete.
 

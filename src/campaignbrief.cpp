@@ -55,7 +55,7 @@ DATA(0x00694db0) static unsigned long g_campaignBriefFlashTime;
 void backupGameHeaders(game* dest, game* src);
 
 // AddBonusIcons uses rows 7..11 of gSingleSelectionHelp (0x6a6cb8).
-// initializeHelpText fills that shared table at 0x6a6c80.
+// InitializeHelpText fills that shared table at 0x6a6c80.
 
 // Complete-only arrow callbacks. AddBonusIcons takes 0x457f70 for the
 // left arrow and 0x457fc0 for the right; each responds to left release.

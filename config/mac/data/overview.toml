@@ -57,7 +57,7 @@ mac_section = 1
 mac_offset = 0x54f41c
 mac_size = 64
 sha256 = "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
-evidence = "Canonical sixteen-pointer overview text array populated by initializeOverviewText. Native ProcessIconSelect137124 and SetupNewOverviewType135d6c load TOC1+dac ->1+54f41c. Hero artifact-page help reads slots8/9/10 at1372d4/13731c/137364; selector help reads6/7. Native initializeOverviewText1ae434..46c writes sixteen pointers with count16 and four-byte stride; rollover13a1d0 reads slot15. These independent producer/consumer sites prove64 bytes. External storage begins zero-filled; runtime strings and initializer are not scored. The former overview-local static shadow has been removed so both reader and text loader use the ordinary shared declaration."
+evidence = "Canonical sixteen-pointer overview text array populated by InitializeOverviewText. Native ProcessIconSelect137124 and SetupNewOverviewType135d6c load TOC1+dac ->1+54f41c. Hero artifact-page help reads slots8/9/10 at1372d4/13731c/137364; selector help reads6/7. Native initializeOverviewText1ae434..46c writes sixteen pointers with count16 and four-byte stride; rollover13a1d0 reads slot15. These independent producer/consumer sites prove64 bytes. External storage begins zero-filled; runtime strings and initializer are not scored. The former overview-local static shadow has been removed so both reader and text loader use the ordinary shared declaration."
 
 [[data]]
 retail_va = 0x0069cc58

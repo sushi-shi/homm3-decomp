@@ -5,7 +5,7 @@
 
 // Shared text storage filled by the resource loaders in text.cpp.
 
-// Named rows from Credits.txt consumed by initializeCreditsText.
+// Named rows from Credits.txt consumed by InitializeCreditsText.
 enum ECreditsTextIndex {
     CREDITS_TEXT_STAFF = 1,
     CREDITS_TEXT_LEGAL = 2
@@ -109,34 +109,34 @@ extern const char* gSpecialBuildingNames[10][11];
 // 0x6a74f0. The faction-name subtable starts at element one (0x6a74f4).
 extern const char* gTownTypeNames[10];
 
-unsigned char initializeGeneralText();               // 0x5b90f0
-unsigned char initializeCustomCampaignText();        // 0x5b9110
-unsigned char initializeMineEventText();             // 0x5b9150
-unsigned char initializeCampaignRegionNames();       // 0x5b9180
-unsigned char initializeHighScoreDefaults();         // 0x5b91d0
-unsigned char initializeTerrainNames();              // 0x5b92a0
-unsigned char initializeAdvObjNames();               // 0x5b92d0
-unsigned char initializeResourceNames();             // 0x5b9310
-unsigned char initializeMineNames();                 // 0x5b9340
-unsigned char initializePlayerColors();              // 0x5b9370
-unsigned char initializePrimaryStatNames();          // 0x5b93c0
-unsigned char initializeSecondarySkillLevelNames();  // 0x5b93f0
-unsigned char initializeNeutralBuildingText();       // 0x5b9450
-unsigned char initializeSpecialBuildingText();       // 0x5b94e0
-unsigned char initializeDwellingText();              // 0x5b9570
-unsigned char initializeTownNameText();              // 0x5b9600
-unsigned char initializeHeroBioText();               // 0x5b9680
-unsigned char initializeCastleText();                // 0x5b96c0
-unsigned char initializeTavernText();                // 0x5b96f0
-unsigned char initializeHallText();                  // 0x5b9720
-unsigned char initializeTownText();                  // 0x5b9750
-unsigned char initializeOverviewText();              // 0x5b9790
-unsigned char initializeHeroText();                  // 0x5b97c0
-unsigned char initializeCampaignDialogText();        // 0x5b9800
-unsigned char initializeCreditsText();               // 0x5b9840
+unsigned char InitializeGeneralText();               // 0x5b90f0
+unsigned char InitializeCustomCampaignText();        // 0x5b9110
+unsigned char InitializeMineEventText();             // 0x5b9150
+unsigned char InitializeCampaignRegionNames();       // 0x5b9180
+unsigned char InitializeHighScoreDefaults();         // 0x5b91d0
+unsigned char InitializeTerrainNames();              // 0x5b92a0
+unsigned char InitializeAdvObjNames();               // 0x5b92d0
+unsigned char InitializeResourceNames();             // 0x5b9310
+unsigned char InitializeMineNames();                 // 0x5b9340
+unsigned char InitializePlayerColors();              // 0x5b9370
+unsigned char InitializePrimaryStatNames();          // 0x5b93c0
+unsigned char InitializeSecondarySkillLevelNames();  // 0x5b93f0
+unsigned char InitializeNeutralBuildingText();       // 0x5b9450
+unsigned char InitializeSpecialBuildingText();       // 0x5b94e0
+unsigned char InitializeDwellingText();              // 0x5b9570
+unsigned char InitializeTownNameText();              // 0x5b9600
+unsigned char InitializeHeroBioText();               // 0x5b9680
+unsigned char InitializeCastleText();                // 0x5b96c0
+unsigned char InitializeTavernText();                // 0x5b96f0
+unsigned char InitializeHallText();                  // 0x5b9720
+unsigned char InitializeTownText();                  // 0x5b9750
+unsigned char InitializeOverviewText();              // 0x5b9790
+unsigned char InitializeHeroText();                  // 0x5b97c0
+unsigned char InitializeCampaignDialogText();        // 0x5b9800
+unsigned char InitializeCreditsText();               // 0x5b9840
 // Complete-only: tentcolr.txt, the border-guard tent colour names.
 unsigned char initializeTentColorText();             // 0x5b9880
-unsigned char initializeHelpText();                  // 0x5b98b0
-unsigned char initializeArrayText();                 // 0x5b9cc0
+unsigned char InitializeHelpText();                  // 0x5b98b0
+unsigned char InitializeArrayText();                 // 0x5b9cc0
 
 #endif  /* HOMM3_TEXT_H */

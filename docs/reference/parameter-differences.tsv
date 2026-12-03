@@ -140,8 +140,8 @@ button::zBufferDraw	src/button.cpp:344	0x57938	count		unsigned short * zBuffer, 
 calcCrcLong	src/remote.cpp:96	0x11b940	types	unsigned char *buffer, int len	const unsigned char * buf, unsigned int len
 calcTerrainCost	src/findpath.cpp:163	0x9f034	count	const NewmapCell *cell, int dir, int points_left, TSkillMastery iPathfinding, TRoadType end_road, TSkillMastery flying, TSkillMastery water_walking, TTerrainType native_terrain	const NewmapCell * cell, int dir, int pointsLeft, long pathfinding, long endRoad, long flying, long waterWalking, long nativeTerrain, unsigned char hasNomad
 check_match	src/puzzlewindow.cpp:532	0x115a70	types	long player, long first_x, long first_y, type_point origin, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, long firstX, long firstY, type_point origin, type_AI_puzzle_tile (&)[19][17] puzzleMap
-checkSpreadsheetResource	src/text.cpp:375	0x160ff8	count		const TSpreadsheetResource &, int, int, const char *
-checkTextResource	src/text.cpp:369	0x160ff4	count		const TTextResource &, int, const char *
+CheckSpreadsheetResource	src/text.cpp:375	0x160ff8	count		const TSpreadsheetResource &, int, int, const char *
+CheckTextResource	src/text.cpp:369	0x160ff4	count		const TTextResource &, int, const char *
 coloredBorder::zBufferDraw	src/border.cpp:144	0x54614	count		unsigned short * zBuffer, int id
 coloredBorderFrame::zBufferDraw	src/border.cpp:180	0x546d0	count		unsigned short * zBuffer, int id
 combatManager::areaEffect	src/spells.cpp:2855	0x153b60	types	int targetCell, int iSpellType, TSkillMastery mastery, int power	long targetCell, SpellID spellType, long mastery, long power

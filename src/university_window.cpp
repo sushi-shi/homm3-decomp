@@ -30,7 +30,7 @@ DATA(0x00643b80) static const POINT g_buttonPositions[4] = {
     {54, 234}, {158, 234}, {261, 234}, {365, 234}
 };
 
-// initializeHelpText fills four gUniversityWindowHelp rows. Buttons consume
+// InitializeHelpText fills four gUniversityWindowHelp rows. Buttons consume
 // rows 0/1; the skill description uses row 2's right-click format.
 
 // E:\gamedcs\university_window.cpp:50. The two-store latch setter, inlined

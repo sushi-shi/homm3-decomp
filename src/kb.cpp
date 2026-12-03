@@ -3329,13 +3329,13 @@ DC_ADDRESS(0x0e45dc, 0x3d4)
 MAC_ADDRESS(0x115f6c, 0x484)
 static unsigned char loadGameData()
 {
-    if (!initializeGeneralText())
+    if (!InitializeGeneralText())
         return 0;
-    if (!initializeCustomCampaignText())
+    if (!InitializeCustomCampaignText())
         return 0;
     if (!InitializeSeerHutText())
         return 0;
-    if (!initializeMineEventText())
+    if (!InitializeMineEventText())
         return 0;
     if (!initializeAdventureEventText())
         return 0;
@@ -3345,23 +3345,23 @@ static unsigned char loadGameData()
         return 0;
     if (!initializeRandomTavernText())
         return 0;
-    if (!initializeCampaignRegionNames())
+    if (!InitializeCampaignRegionNames())
         return 0;
-    if (!initializeHighScoreDefaults())
+    if (!InitializeHighScoreDefaults())
         return 0;
-    if (!initializeTerrainNames())
+    if (!InitializeTerrainNames())
         return 0;
-    if (!initializeAdvObjNames())
+    if (!InitializeAdvObjNames())
         return 0;
-    if (!initializeResourceNames())
+    if (!InitializeResourceNames())
         return 0;
-    if (!initializeMineNames())
+    if (!InitializeMineNames())
         return 0;
-    if (!initializePlayerColors())
+    if (!InitializePlayerColors())
         return 0;
-    if (!initializePrimaryStatNames())
+    if (!InitializePrimaryStatNames())
         return 0;
-    if (!initializeSecondarySkillLevelNames())
+    if (!InitializeSecondarySkillLevelNames())
         return 0;
     if (!initialize_creature_bank_traits())
         return 0;
@@ -3402,43 +3402,43 @@ static unsigned char loadGameData()
         return 0;
     if (!combatManager::loadWallTraitsTable())
         return 0;
-    if (!initializeHelpText())
+    if (!InitializeHelpText())
         return 0;
     if (!InitializeCreatureAnimationTraitsTable())
         return 0;
-    if (!initializeNeutralBuildingText())
+    if (!InitializeNeutralBuildingText())
         return 0;
-    if (!initializeSpecialBuildingText())
+    if (!InitializeSpecialBuildingText())
         return 0;
-    if (!initializeDwellingText())
+    if (!InitializeDwellingText())
         return 0;
-    if (!initializeTownNameText())
+    if (!InitializeTownNameText())
         return 0;
     if (!initializeHeroSpecificAbilitiesTable())
         return 0;
-    if (!initializeHeroBioText())
+    if (!InitializeHeroBioText())
         return 0;
-    if (!initializeCastleText())
+    if (!InitializeCastleText())
         return 0;
-    if (!initializeTavernText())
+    if (!InitializeTavernText())
         return 0;
-    if (!initializeHallText())
+    if (!InitializeHallText())
         return 0;
-    if (!initializeTownText())
+    if (!InitializeTownText())
         return 0;
-    if (!initializeOverviewText())
+    if (!InitializeOverviewText())
         return 0;
-    if (!initializeHeroText())
+    if (!InitializeHeroText())
         return 0;
-    if (!initializeCampaignDialogText())
+    if (!InitializeCampaignDialogText())
         return 0;
-    if (!initializeCreditsText())
+    if (!InitializeCreditsText())
         return 0;
     if (!initializeTentColorText())
         return 0;
     if (!InitializeWinSetupText())
         return 0;
-    if (!initializeArrayText())
+    if (!InitializeArrayText())
         return 0;
     return initializeCampaignMusicTable();
 }

@@ -429,7 +429,7 @@ claiming an exact match.
 `game::processOnMapTowns` is now Windows 100% (57/57 CFG blocks, 31 branches,
 18/18 calls). The authored town-name table had a 17-pointer faction stride,
 while retail indexes it with a 16-pointer stride. The independent
-`initializeTownNameText` declaration and loop also use 16; correcting the
+`InitializeTownNameText` declaration and loop also use 16; correcting the
 GAME declaration removed the extra index arithmetic. A focused GAME build
 exited successfully with all three previously admitted Mac comparisons
 available. Mac `processOnMapTowns` was independently bounded at

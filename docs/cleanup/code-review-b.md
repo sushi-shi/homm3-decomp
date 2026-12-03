@@ -95,7 +95,7 @@ landing.
 
 Domain pass applied and diff reviewed, body not read: adventuremapwindow,
 army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
-`initializeHighScoreDefaults`).
+`InitializeHighScoreDefaults`).
 
 ## Adopted changes
 
