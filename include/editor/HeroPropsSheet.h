@@ -51,8 +51,8 @@ protected:
     void _addPages(bool bRandomHero);
 
     THeroPropsPriSkillsPage* _getPPriSkillsPage() { return _m_pPriSkillsPage.get(); }
-    THeroPropsSecSkillsPage* _getPSecSkillsPage() { return _m_pSecSkillsPage.get(); }
-    THeroPropsArtifactsPage* _getPArtifactsPage() { return _m_pArtifactsPage.get(); }
+    THeroPropsSecSkillsPage* getPSecSkillsPage() { return _m_pSecSkillsPage.get(); }
+    THeroPropsArtifactsPage* getPArtifactsPage() { return _m_pArtifactsPage.get(); }
     THeroPropsSpellsPage* _getPSpellsPage() { return _m_pSpellsPage.get(); }
 
     DECLARE_MESSAGE_MAP()
