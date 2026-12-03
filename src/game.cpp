@@ -405,7 +405,7 @@ void generator::removeBonus()
         return;
 
     for (long i = 0; i < player.numTowns; i++) {
-        town* currentTown = gpGame->getTown(player.m_townIds[i]);
+        town* currentTown = gpGame->getTown(player.towns[i]);
         if (currentTown->townType == alignment)
             currentTown->changeGeneratorBonus(type[0], -1);
     }
@@ -426,7 +426,7 @@ inline void generator::updateBonus()
         return;
 
     for (int index = 0; index < player.numTowns; index++) {
-        town* currentTown = gpGame->getTown(player.m_townIds[index]);
+        town* currentTown = gpGame->getTown(player.towns[index]);
         if (currentTown->townType == townType)
             currentTown->changeGeneratorBonus(type[0], 1);
     }
@@ -1063,7 +1063,7 @@ void playerData::init()
 {
     numHeroes = 0;
     m_currHeroId = -1;
-    m_currTownId = 0;
+    currTown = 0;
     shipyards.clear();
 
     puzzle_guess.x = -1;
@@ -1076,7 +1076,7 @@ void playerData::init()
     DeadGuyFlags = 0;
     LeanToFlags = 0;
     numTowns = 0;
-    m_deathCountDown = -1;
+    iDeathCountDown = -1;
     extraPuzzlePieces = 0;
     recruits[0] = eHeroNone;
     recruits[1] = eHeroNone;
@@ -1084,7 +1084,7 @@ void playerData::init()
     memset(&ai, 0, sizeof(ai));
     int heroIndex;
     MEMSET(heroes, eHeroNone, sizeof(heroes), heroIndex);
-    memset(m_townIds, 0xff, sizeof(m_townIds));
+    memset(towns, 0xff, sizeof(towns));
     isLocal = 0;
     isHuman = 0;
     quickCombat = 0;
@@ -1099,14 +1099,14 @@ MAC_ADDRESS(0x0cc46c, 0x90)
 bool playerData::hasCapitol()
 {
     int i = 0;
-    int towns = numTowns;
+    int townCount = numTowns;
 
-    if (towns <= 0)
+    if (townCount <= 0)
         return false;
     do {
-        if (gpGame->getTown(m_townIds[i])->isCapitol())
+        if (gpGame->getTown(towns[i])->isCapitol())
             return true;
-    } while (++i < towns);
+    } while (++i < townCount);
     return false;
 }
 
@@ -1162,7 +1162,7 @@ DC_ADDRESS(0x0a50ac, 0x5c)
 MAC_ADDRESS(0x0cc6b8, 0x28)
 void playerData::setName(char* newName)
 {
-    strncpy(m_name, newName, 20);
+    strncpy(cName, newName, 20);
 }
 
 VA(0x004ba130, 0x34)
@@ -1179,7 +1179,7 @@ void playerData::assignNetInfo(CNetPlayerInfo* netPlayerInfo)
 DC_ADDRESS(0x0a5138, 0x2e)
 void playerData::getNetInfo(CNetPlayerInfo* netPlayerInfo)
 {
-    strcpy(netPlayerInfo->m_name, m_name);
+    strcpy(netPlayerInfo->m_name, cName);
     netPlayerInfo->dpid = dpid;
 }
 
@@ -1188,7 +1188,7 @@ DC_ADDRESS(0x0a5168, 0x48)
 MAC_ADDRESS(0x0cc72c, 0x5c)
 void playerData::clearNetInfo()
 {
-    strcpy(m_name, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
+    strcpy(cName, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     dpid = 0;
     isHuman = 0;
     isLocal = 0;
@@ -1283,18 +1283,18 @@ int playerData::load(TAbstractFile* infile, int saveVersion)
 
     if (readValue(infile, value) < sizeof(value))
         return -1;
-    m_deathCountDown = value;
+    iDeathCountDown = value;
     if (readValue(infile, value) < sizeof(value))
         return -1;
     numTowns = value;
     if (readValue(infile, value) < sizeof(value))
         return -1;
-    m_currTownId = value;
+    currTown = value;
 
     for (i = 0; i < 0x48; i++) {
         if (readValue(infile, value) < sizeof(value))
             return -1;
-        m_townIds[i] = value;
+        towns[i] = value;
     }
 
     for (i = 0; i < NUM_RESOURCES; i++) {
@@ -1403,7 +1403,7 @@ int playerData::save(TAbstractFile* outfile)
     if (count < sizeof(puzzle_guess))
         return -1;
 
-    charBuffer = m_deathCountDown;
+    charBuffer = iDeathCountDown;
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
@@ -1411,13 +1411,13 @@ int playerData::save(TAbstractFile* outfile)
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
-    charBuffer = m_currTownId;
+    charBuffer = currTown;
     count = writeScalar(outfile, charBuffer);
     if (count < sizeof(char))
         return -1;
 
     for (x = 0; x < 0x48; x++) {
-        charBuffer = m_townIds[x];
+        charBuffer = towns[x];
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(char))
             return -1;
@@ -1579,7 +1579,7 @@ int playerData::findTown(int id) const
 {
     if (id != -1) {
         for (int i = 0; i < numTowns; i++) {
-            if (id == m_townIds[i])
+            if (id == towns[i])
                 return i;
         }
     }
@@ -1614,11 +1614,11 @@ int playerData::nextTown()
     // Retail quirk: the selected town is g_currentPlayer's, not this
     // player's.
     if (numTowns > 0) {
-        if (g_currentPlayer->m_currTownId == -1)
-            return m_townIds[0];
+        if (g_currentPlayer->currTown == -1)
+            return towns[0];
         for (int i = 0; i < numTowns; i++) {
-            if (g_currentPlayer->m_currTownId == m_townIds[i])
-                return m_townIds[(i + 1) % numTowns];
+            if (g_currentPlayer->currTown == towns[i])
+                return towns[(i + 1) % numTowns];
         }
     }
     return -1;
@@ -1652,7 +1652,7 @@ int playerData::buildingsOwned(int townType, int buildingId, int mageLevel)
 {
     int count = 0;
     for (int i = 0; i < numTowns; ++i) {
-        town* currentTown = gpGame->getTown(m_townIds[i]);
+        town* currentTown = gpGame->getTown(towns[i]);
         if (buildingId < DWELLING_0_ID || currentTown->townType == townType) {
             if (buildingId == MAGE_GUILD_ID) {
                 if (currentTown->hasBuilding(MAGE_GUILD_ID, false)
@@ -1682,7 +1682,7 @@ int playerData::numOfGivenArtifact(int whichArtifact) const
     }
 
     for (int townIndex = 0; townIndex < numTowns; townIndex++) {
-        town* currentTown = gpGame->getTown(m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(towns[townIndex]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
             for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
@@ -1706,7 +1706,7 @@ bool playerData::hasGivenArtifact(int artifact)
     }
 
     for (int townIndex = 0; townIndex < numTowns; townIndex++) {
-        town* currentTown = gpGame->getTown(m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(towns[townIndex]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
             if (currentHero->isWieldingArtifact(artifact))
@@ -1743,13 +1743,13 @@ DC_ADDRESS(0x0a6180, 0xb0)
 MAC_ADDRESS(0x0cdc08, 0xd0)
 char* playerData::getName()
 {
-    if ((!IsHuman() && strcmpi(m_name, g_generalText->GetText(
+    if ((!IsHuman() && strcmpi(cName, g_generalText->GetText(
             GENERAL_TEXT_DEFAULT_PLAYER_NAME)) == 0) ||
-        (IsHuman() && !strcmpi(m_name, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
-        strcpy(m_name, g_colors[color]);
+        (IsHuman() && !strcmpi(cName, DATA_COMPGEN(0x00677d30, defaultHumanName, "Player")))) {
+        strcpy(cName, g_colors[color]);
     }
-    m_name[0] = toupper(m_name[0]);
-    return m_name;
+    cName[0] = toupper(cName[0]);
+    return cName;
 }
 
 VA(0x004bae50, 0x1B)
@@ -3736,7 +3736,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     for (int playerIndex = 0; playerIndex < NUM_PLAYERS; ++playerIndex) {
         player[playerIndex].color = static_cast<signed char>(playerIndex);
         player[playerIndex].numTowns = 0;
-        player[playerIndex].m_currTownId = -1;
+        player[playerIndex].currTown = -1;
         player[playerIndex].numHeroes = 0;
         player[playerIndex].m_currHeroId = -1;
     }
@@ -6630,7 +6630,7 @@ void game::claimTown(int townId, int newPlayerOwner, bool isRemoteMove, bool che
 
     thisTown->getArmy().initialize();
     if (thisTown->playerOwner != -1) {
-        player[newPlayerOwner].m_townIds[player[newPlayerOwner].numTowns] =
+        player[newPlayerOwner].towns[player[newPlayerOwner].numTowns] =
             static_cast<char>(townId);
         player[newPlayerOwner].numTowns++;
 
@@ -6932,8 +6932,8 @@ void game::nextPlayer()
             DATA_COMPGEN(0x00691210, nextPlayerEmptyRollover, ""));
     }
 
-    if (gpGame->player[g_netLocalGamePos].m_deathCountDown > 0)
-        --gpGame->player[g_netLocalGamePos].m_deathCountDown;
+    if (gpGame->player[g_netLocalGamePos].iDeathCountDown > 0)
+        --gpGame->player[g_netLocalGamePos].iDeathCountDown;
     gpAdvManager->deactivateCurrTown(false);
     gpAdvManager->deactivateCurrHero(false);
 
@@ -7008,7 +7008,7 @@ void game::nextPlayer()
         temp->maxMobility = temp->currMobility = temp->getMobility();
     }
     for (i = 0; i < player[g_netLocalGamePos].numTowns; ++i) {
-        town* currentTown = getTown(player[g_netLocalGamePos].m_townIds[i]);
+        town* currentTown = getTown(player[g_netLocalGamePos].towns[i]);
         if (currentTown->garrisonHero >= 0) {
             hero* currentHero = getHero(currentTown->garrisonHero);
             currentHero->maxMobility = currentHero->currMobility = currentHero->getMobility();
@@ -9421,14 +9421,14 @@ void game::doNewTurn()
     gpWindowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
-    if (g_currentPlayer->m_deathCountDown >= 0) {
-        if (g_currentPlayer->m_deathCountDown == 1) {
+    if (g_currentPlayer->iDeathCountDown >= 0) {
+        if (g_currentPlayer->iDeathCountDown == 1) {
             sprintf(gText, g_newTurn[1],
                     g_currentPlayer->getName());
         } else {
             sprintf(gText, g_newTurn[0],
                     g_currentPlayer->getName(),
-                    g_currentPlayer->m_deathCountDown);
+                    g_currentPlayer->iDeathCountDown);
         }
 
         if (g_currentPlayer->isLocalHuman()) {
@@ -9442,7 +9442,7 @@ void game::doNewTurn()
     if (newHero >= 0) {
         gpAdvManager->setHeroContext(newHero, 0, false, true);
     } else if (g_currentPlayer->numTowns > 0) {
-        gpAdvManager->setTownContext(g_currentPlayer->m_townIds[0], false, true);
+        gpAdvManager->setTownContext(g_currentPlayer->towns[0], false, true);
     }
     gpAdvManager->checkDimNextHeroBut();
 
@@ -9527,7 +9527,7 @@ int game::getNumThievesGuilds(int whichPlayer)
     int count = 0;
     for (int i = 0; i < player[whichPlayer].numTowns; i++) {
         const game& gameState = *gpGame;
-        const town* currentTown = gameState.getTown(player[whichPlayer].m_townIds[i]);
+        const town* currentTown = gameState.getTown(player[whichPlayer].towns[i]);
         if (currentTown->hasBuilding(TAVERN_ID, false) ||
             (currentTown->townType == TOWN_CASTLE &&
              currentTown->hasBuilding(EXTRA_1_ID, false))) {
@@ -9563,7 +9563,7 @@ DC_ADDRESS(0x0b9b98, 0x6c)
 int game::townIdToTownPos(playerData* pPlayer, int id)
 {
     for (int i = 0; i < pPlayer->numTowns; ++i) {
-        if (pPlayer->m_townIds[i] == id)
+        if (pPlayer->towns[i] == id)
             return i;
     }
     return -1;
@@ -9592,7 +9592,7 @@ void game::setSummoningGenerators()
         if (!m_playerDisabled[i]) {
             playerData* pPlayer = &player[i];
             for (int j = 0; j < pPlayer->numTowns; ++j) {
-                town* currentTown = getTown(pPlayer->m_townIds[j]);
+                town* currentTown = getTown(pPlayer->towns[j]);
                 if (currentTown->townType == TOWN_DUNGEON
                     && currentTown->hasBuilding(EXTRA_1_ID, false))
                     currentTown->setSummoningGenerator();
@@ -9855,7 +9855,7 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
                 && m_campaign.iCurMap
                     == g_campaignPopulationEventScenario) {
                 for (i = 0; i < g_currentPlayer->numTowns; ++i) {
-                    town* currentTown = getTown(g_currentPlayer->m_townIds[i]);
+                    town* currentTown = getTown(g_currentPlayer->towns[i]);
                     for (j = 0; j < 4; ++j) {
                         currentTown->population[j]
                             = currentTown->population[j] / 2;

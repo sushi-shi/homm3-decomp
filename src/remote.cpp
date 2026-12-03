@@ -1258,7 +1258,7 @@ void sendChat(const char* chatString, int toWho)
 
     if (toWho != NET_MESSAGE_RECIPIENT_ALL) {
         playerData* recipient = &gpGame->player[toWho];
-        char* recipientName = recipient->m_name;
+        char* recipientName = recipient->cName;
         if (!recipient->IsHuman())
             recipientName = DATA_COMPGEN(
                 0x00682b54, chatUnknownRecipient, "???");
@@ -1955,7 +1955,7 @@ void updateCurrentPlayers()
         gpGame->player[i].dpid = 0;
         gpGame->player[i].isHuman = 0;
         gpGame->player[i].isLocal = 0;
-        strcpy(gpGame->player[i].m_name,
+        strcpy(gpGame->player[i].cName,
                g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     }
 
@@ -1977,7 +1977,7 @@ void handlePlayerDrop(unsigned long dpid)
                 dpid);
     g_chatMan.playerDropMsg(
                   g_generalText->GetText(GENERAL_TEXT_PLAYER_DROPPED_FORMAT),
-                  gpGame->player[playerPos].m_name);
+                  gpGame->player[playerPos].cName);
     updateCurrentPlayers();
 
     if (g_playerTurn == playerPos

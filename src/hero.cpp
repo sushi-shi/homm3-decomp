@@ -3018,7 +3018,7 @@ std::string hero::getMoraleDescription() const
         // Direct row: DC get_morale_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->getTown(player.m_townIds[i]);
+            town* ownedTown = gpGame->getTown(player.towns[i]);
             // Dreamcast hero.cpp:2989 names town::HasBuilding here.
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == TOWN_CASTLE) {
@@ -3148,7 +3148,7 @@ std::string hero::getLuckDescription() const
         // Direct row: DC get_luck_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->getTown(player.m_townIds[i]);
+            town* ownedTown = gpGame->getTown(player.towns[i]);
             // Dreamcast hero.cpp:3149 names town::HasBuilding here.
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == TOWN_RAMPART) {
@@ -5348,7 +5348,7 @@ int hero::getLuck(const hero* otherHero, bool onCursedGround,
         // Direct row, not getPlayer(): DC GetLuck has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->getTown(player.m_townIds[i]);
+            town* ownedTown = gpGame->getTown(player.towns[i]);
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
                 ownedTown->townType == TOWN_RAMPART) {
                 luck += 2;
@@ -5395,7 +5395,7 @@ int hero::getMorale(const hero* otherHero, bool onCursedGround,
     if (playerOwner >= 0) {
         playerData& player = *getPlayer();
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->getTown(player.m_townIds[i]);
+            town* ownedTown = gpGame->getTown(player.towns[i]);
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true) &&
                 ownedTown->townType == TOWN_CASTLE) {
                 morale += 2;
@@ -5447,7 +5447,7 @@ float hero::getNecromancyFactor(unsigned char applyLimit) const
         if (playerOwner >= 0) {
             playerData& player = *getPlayer();
             for (int i = 0; i < player.numTowns; i++) {
-                town* ownedTown = gpGame->getTown(player.m_townIds[i]);
+                town* ownedTown = gpGame->getTown(player.towns[i]);
                 if (ownedTown->townType == TOWN_NECROPOLIS) {
                     if (ownedTown->hasBuilding(EXTRA_0_ID, true))
                         factor += 0.1f;

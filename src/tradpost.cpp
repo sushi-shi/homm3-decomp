@@ -1347,7 +1347,7 @@ static void countMarkets()
 {
     g_marketCount = 0;
     for (int i = 0; i < g_currentPlayer->numTowns; ++i) {
-        town* currentTown = gpGame->getTown(g_currentPlayer->m_townIds[i]);
+        town* currentTown = gpGame->getTown(g_currentPlayer->towns[i]);
         if (currentTown->hasBuilding(MARKETPLACE_ID, true))
             ++g_marketCount;
     }

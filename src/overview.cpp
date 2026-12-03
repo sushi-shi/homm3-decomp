@@ -266,7 +266,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
             // loads gpGame into ecx) while the GetTown expansion beside it
             // still uses `this` from [ebp-0x44]; the two are not the same
             // receiver in the source.
-            town* currTown = getTown(gpGame->getLocalPlayer()->m_townIds[
+            town* currTown = getTown(gpGame->getLocalPlayer()->towns[
                 g_overviewTop[g_overviewType] + row]);
             TCreatureType creature;
 
@@ -1567,14 +1567,14 @@ int game::processIconSelect(int codeY, bool rightMouse)
         }
 
         if (g_overviewType == 1) {
-            town* currTown = getTown(gpGame->getLocalPlayer()->m_townIds[
+            town* currTown = getTown(gpGame->getLocalPlayer()->towns[
                 g_overviewTop[g_overviewType] + iSlot]);
 
             switch (codeY) {
             case OVERVIEW_TOWN_EXIT_ID:
                 giOverviewReturnAction = 2;
                 giOverviewReturnActionExtra =
-                    gpGame->getLocalPlayer()->m_townIds[
+                    gpGame->getLocalPlayer()->towns[
                         g_overviewTop[g_overviewType] + iSlot];
                 return 1;
 
@@ -2298,7 +2298,7 @@ void TOverviewWindow::doRollover(int codeY)
             }
         } else {
             town* currTown = gpGame->getTown(
-                gpGame->getLocalPlayer()->m_townIds[
+                gpGame->getLocalPlayer()->towns[
                     g_overviewTop[g_overviewType] + iSlot]);
             strcpy(gText, "");
 

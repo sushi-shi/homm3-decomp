@@ -1243,7 +1243,7 @@ static int campaignBriefHandler(message& msg)
 
         int gamePos = brief->m_campaign->getScenario(selected)
                           ->getStartOptionPlayer(choice);
-        strcpy(gpGame->player[gamePos].m_name, gConfig.cNetName);
+        strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
         giThisGamePos = gamePos;
         brief->m_campaign->startScenario(selected, choice);
         incProgressBar(true);

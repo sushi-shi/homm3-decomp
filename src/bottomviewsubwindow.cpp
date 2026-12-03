@@ -770,7 +770,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     memset(townCount, 0, sizeof(townCount));
 
     for (i = 0; i < g_currentPlayer->numTowns; i++) {
-        town* which = gpGame->getTown(g_currentPlayer->m_townIds[i]);
+        town* which = gpGame->getTown(g_currentPlayer->towns[i]);
         if (which->hasBuilding(HALL_CAPITOL_ID, true))
             townCount[3]++;
         else if (which->hasBuilding(HALL_CITY_ID, true))
@@ -886,7 +886,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
             (*g_generalText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
             -1, font::CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(0, 123, 176, 31,
-            g_currentPlayer->m_name, "medfont.fnt", font::PRIMARY,
+            g_currentPlayer->cName, "medfont.fnt", font::PRIMARY,
             -1, font::CENTER_JUSTIFIED, 0, 8));
     }
 

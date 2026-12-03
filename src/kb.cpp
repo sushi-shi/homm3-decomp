@@ -1334,7 +1334,7 @@ int oldmain()
                         g_startingHeroOverrides[j] =
                             THeroID(gpGame->m_setup.startingHero[j]);
                     }
-                    strcpy(gpGame->player[j].m_name, playerSave[j].m_name);
+                    strcpy(gpGame->player[j].cName, playerSave[j].cName);
                     gpGame->player[j].isLocal = playerSave[j].isLocal;
                     gpGame->player[j].isHuman = playerSave[j].isHuman;
                     g_newMapStartingBonus[j] = gpGame->m_setup.startingBonus[j];
@@ -1609,7 +1609,7 @@ static int doNewGame()
 
             gpGame->player[0].isLocal = 1;
             gpGame->player[0].isHuman = 1;
-            strcpy(gpGame->player[0].m_name, gConfig.cNetName);
+            strcpy(gpGame->player[0].cName, gConfig.cNetName);
 
             for (int i = 0; i < NUM_PLAYERS; ++i) {
                 g_newMapStartingBonus[i] = 3;
@@ -2373,15 +2373,15 @@ static void checkPlayerLoss()
                              RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
             }
         } else if (player.numTowns == 0) {
-            if (player.m_deathCountDown == -1) {
+            if (player.iDeathCountDown == -1) {
                 if (gpGame->isLocalHuman(i) && i == g_netLocalGamePos) {
                     const char* warnFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT];
                     sprintf(gText, warnFormat, gpGame->getPlayerName(i));
                     normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                                  RES_COLOR, i, -1, 0, -1, 0, -1, 0);
                 }
-                player.m_deathCountDown = 7;
-            } else if (player.m_deathCountDown == 0) {
+                player.iDeathCountDown = 7;
+            } else if (player.iDeathCountDown == 0) {
                 playerDead(i);
                 if (gpGame->isLocalHuman(i) && i == g_netLocalGamePos) {
                     const char* localFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_BANISHED_FORMAT];
@@ -2395,7 +2395,7 @@ static void checkPlayerLoss()
                              RES_COLOR, i, -1, 0, -1, 0, -1, 0);
             }
         } else {
-            player.m_deathCountDown = -1;
+            player.iDeathCountDown = -1;
         }
     }
 
@@ -4055,7 +4055,7 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
                          i < gpGame->player[g_netLocalGamePos].numTowns;
                          i++) {
                         town* currentTown = gpGame->getTown(
-                            gpGame->player[g_netLocalGamePos].m_townIds[i]);
+                            gpGame->player[g_netLocalGamePos].towns[i]);
                         if (currentTown->garrisonHero >= 0) {
                             hero* currentHero =
                                 gpGame->getHero(currentTown->garrisonHero);

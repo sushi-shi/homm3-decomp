@@ -702,14 +702,14 @@ void town::deallocate()
     playerData* player = &gpGame->player[playerOwner];
     int slot = -1;
     for (int i = 0; i < player->numTowns; i++) {
-        if (player->m_townIds[i] == id)
+        if (player->towns[i] == id)
             slot = i;
     }
     for (int j = slot; j < player->numTowns - 1; j++)
-        player->m_townIds[j] = player->m_townIds[j + 1];
-    player->m_townIds[player->numTowns - 1] = -1;
-    if (player->m_currTownId == id)
-        player->m_currTownId = -1;
+        player->towns[j] = player->towns[j + 1];
+    player->towns[player->numTowns - 1] = -1;
+    if (player->currTown == id)
+        player->currTown = -1;
     player->numTowns--;
     gpAdvManager->advWindow->updateTownLocators(0, true, true);
     gpGame->townPool[id].playerOwner = -1;
@@ -936,7 +936,7 @@ void town::destroyExtraCapitol()
         int townCount = player->numTowns;
 
         for (int slot = 0; slot < townCount; ++slot) {
-            const signed char& townId = player->m_townIds[slot];
+            const signed char& townId = player->towns[slot];
             if (townId != id) {
                 town* otherTown = gpGame->getTown(townId);
                 if (otherTown->isCapitol()) {

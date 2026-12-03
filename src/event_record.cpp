@@ -1298,8 +1298,8 @@ void game::playRecordedEvents()
 
     g_completeDrawMessageBypass = 1;
 
-    if (actingPlayer->m_currTownId >= 0)
-        currTown = gpGame->getTown(actingPlayer->m_currTownId);
+    if (actingPlayer->currTown >= 0)
+        currTown = gpGame->getTown(actingPlayer->currTown);
     else
         currTown = NULL;
 
@@ -1307,7 +1307,7 @@ void game::playRecordedEvents()
         if (actingPlayer->numHeroes > 0) {
             currHero = gpGame->getHero(actingPlayer->heroes[0]);
         } else {
-            currTown = gpGame->getTown(actingPlayer->m_townIds[0]);
+            currTown = gpGame->getTown(actingPlayer->towns[0]);
         }
     }
 

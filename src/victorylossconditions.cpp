@@ -159,7 +159,7 @@ unsigned char VictoryConditionStruct::checkForTotalCreatures()
                     total += gpGame->getHero(g_currentPlayer->heroes[i])
                         ->heroArmy.getCreatureTotal(CreatureType);
                 for (i = 0; i < g_currentPlayer->numTowns; ++i)
-                    total += gpGame->getTown(g_currentPlayer->m_townIds[i])
+                    total += gpGame->getTown(g_currentPlayer->towns[i])
                         ->getArmy().getCreatureTotal(CreatureType);
                 if (total >= NumCreatures) {
                     playerWinner = static_cast<signed char>(g_netLocalGamePos);
@@ -259,7 +259,7 @@ unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
         if (gpGame->onSameTeam(player, g_netLocalGamePos)) {
             for (int j = 0; j < gpGame->player[player].numTowns; ++j) {
                 town* thisTown = gpGame->getTown(
-                    gpGame->player[player].m_townIds[j]);
+                    gpGame->player[player].towns[j]);
                 type_point thisTownLoc = thisTown->getLocation();
                 bool hasGrail = false;
                 if (isGrailTarget(thisTownLoc, grailTownLoc, anyTownLoc))

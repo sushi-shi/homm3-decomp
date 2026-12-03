@@ -553,7 +553,7 @@ static void markShipyards(playerData* player)
     for (int townIndex = 0; townIndex < player->numTowns;
          ++townIndex) {
         town* currentTown = gpGame->getTown(
-            player->m_townIds[townIndex]);
+            player->towns[townIndex]);
         if (currentTown->boatX == town::TOWN_DOCK_SITE_NONE)
             continue;
 
@@ -601,7 +601,7 @@ MAC_ADDRESS(0x140040, 0x198)
 static void clearShipyards(playerData* player)
 {
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        town* currentTown = gpGame->getTown(player->m_townIds[townIndex]);
+        town* currentTown = gpGame->getTown(player->towns[townIndex]);
         if (currentTown->boatX < town::TOWN_DOCK_SITE_NONE
             && currentTown->boatY < town::TOWN_DOCK_SITE_NONE) {
             NewmapCell* cell = gpGame->worldMap.cell(
@@ -774,7 +774,7 @@ static hero* determineHeroToMove(int playerId, unsigned char* isLastHero)
     player->m_currHeroId = -1;
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
         for (short townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            short townId = player->m_townIds[townIndex];
+            short townId = player->towns[townIndex];
             town* currentTown = gpGame->getTown(townId);
             short garrisonHeroId = currentTown->garrisonHero;
             if (garrisonHeroId < 0 || currentTown->occupyingHero >= 0)
@@ -2038,7 +2038,7 @@ static void buyArtifacts(hero* currentHero, town* currentTown)
     for (long townIndex = 0; townIndex < g_currentPlayer->numTowns;
          ++townIndex) {
         town* ownedTown = gpGame->getTown(
-            g_currentPlayer->m_townIds[townIndex]);
+            g_currentPlayer->towns[townIndex]);
         if (ownedTown->hasBuilding(MARKETPLACE_ID, true))
             ++marketCount;
     }

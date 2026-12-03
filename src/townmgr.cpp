@@ -1390,7 +1390,7 @@ void TTownScreenWindow::updateTownLocator(int i)
         return;
     }
 
-    int townId = player->m_townIds[i + topTown];
+    int townId = player->towns[i + topTown];
     msg.codeX = widget::WIDGET_SET_STATUS;
     msg.m_extra = widget::WIDGET_ACTIVE;
     broadcastMessage(msg);
@@ -2419,7 +2419,7 @@ void townManager::setCommandAndText(message& msg)
     case TTownScreenWindow::TOWN_1_ID:
     case TTownScreenWindow::TOWN_2_ID: {
         sprintf(townText, g_townCommand[4],
-                gpGame->getTownName(gpGame->getLocalPlayer()->m_townIds[
+                gpGame->getTownName(gpGame->getLocalPlayer()->towns[
                     townWindow->topTown
                     + code - TTownScreenWindow::TOWN_0_ID]));
         break;
@@ -5228,7 +5228,7 @@ building_popup:
             case TTownScreenWindow::TOWN_1_ID:
             case TTownScreenWindow::TOWN_2_ID:
                 if (rclick) {
-                    int townId = g_currentPlayer->m_townIds[
+                    int townId = g_currentPlayer->towns[
                         townWindow
                             ->topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID];
@@ -5245,7 +5245,7 @@ building_popup:
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID;
                     if (g_currentTownIndex != index) {
                         g_currentTownIndex = index;
-                        int townId = thisPlayer->m_townIds[index];
+                        int townId = thisPlayer->towns[index];
                         currTown = gpGame->getTown(townId);
                         changeTown(true);
                     }
@@ -5518,7 +5518,7 @@ building_popup:
                     townWindow;
                 win->doTownKnob(false);
                 g_currentTownIndex++;
-                int townId = thisPlayer->m_townIds[g_currentTownIndex];
+                int townId = thisPlayer->towns[g_currentTownIndex];
                 currTown = gpGame->getTown(townId);
                 changeTown(true);
             }
@@ -5529,7 +5529,7 @@ building_popup:
                     townWindow;
                 win->doTownKnob(true);
                 g_currentTownIndex--;
-                int townId = thisPlayer->m_townIds[g_currentTownIndex];
+                int townId = thisPlayer->towns[g_currentTownIndex];
                 currTown = gpGame->getTown(townId);
                 changeTown(true);
             }
@@ -6944,7 +6944,7 @@ void townManager::doTownGate()
 
     int i;
     for (i = 0; i < player->numTowns; i++) {
-        int townId = player->m_townIds[i];
+        int townId = player->towns[i];
         town* otherTown = gpGame->getTown(townId);
         if (otherTown != currTown && otherTown->townType == TOWN_INFERNO
             && (otherTown->hasBuilding(EXTRA_1_ID, true))
@@ -8219,7 +8219,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
         iBestMonster = -1;
         iBestMonsterValue = 0;
         for (i = 0; i < gpGame->player[playerIndex].numTowns; i++) {
-            town* t = gpGame->getTown(gpGame->player[playerIndex].m_townIds[i]);
+            town* t = gpGame->getTown(gpGame->player[playerIndex].towns[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
                 if (t->getArmy().m_armies[index2] != -1
                     && t->getArmy().numTroops[index2] > 0
@@ -8326,7 +8326,7 @@ void getCategoryStats(int whichCat, long* value, signed char* index)
                         gpGame->getHero(gpGame->player[i].heroes[h]));
                 }
                 for (int t = 0; t < gpGame->player[i].numTowns; t++) {
-                    town* thisTown = gpGame->getTown(gpGame->player[i].m_townIds[t]);
+                    town* thisTown = gpGame->getTown(gpGame->player[i].towns[t]);
                     if (thisTown->hasGarrison())
                         strength += aiApproximateStrength(NULL, thisTown->getArmy());
                 }

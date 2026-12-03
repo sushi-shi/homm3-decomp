@@ -813,7 +813,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
             return 0;
 
         gpAdvManager->townQuickView(
-            player->m_townIds[topTown + msg->codeY - TOWN_0_ID], 508,
+            player->towns[topTown + msg->codeY - TOWN_0_ID], 508,
             portrait->y + portrait->height / 2, false);
         return 1;
     }
@@ -909,7 +909,7 @@ hero_rollover: {
             }
 
 town_rollover: {
-                int townID = player->m_townIds[
+                int townID = player->towns[
                     topTown + hoverID - TOWN_0_ID];
                 if (townID == -1)
                     break;
@@ -1066,9 +1066,9 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 
         for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
-            int townId = player->m_townIds[topTown + i];
+            int townId = player->towns[topTown + i];
             if (townId != -1 && !gbAllBlack
-                && townId == player->m_currTownId) {
+                && townId == player->currTown) {
                 broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                                  TOWN_0_ID + i, 1);
                 drawWindow(false, TOWN_0_ID + i, TOWN_0_ID + i);
@@ -1152,7 +1152,7 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
                                             bool update)
 {
     playerData* player = gpGame->getLocalPlayer();
-    int townId = player->m_townIds[topTown + which];
+    int townId = player->towns[topTown + which];
 
     if (which < player->numTowns && !gbAllBlack) {
         widgetSetStatus(TOWN_0_ID + which, widget::WIDGET_ACTIVE);
@@ -1167,7 +1167,7 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
     if (drawWinSect) {
         drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
         if (which < player->numTowns && !gbAllBlack
-            && townId == player->m_currTownId) {
+            && townId == player->currTown) {
             broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + which, 1);
             drawWindow(false, TOWN_0_ID + which, TOWN_0_ID + which);
@@ -1186,9 +1186,9 @@ void TAdventureMapWindow::highlightLocators(bool update)
 
     int i;
     for (i = 0; i < NUM_TOWN_BUTTONS; i++) {
-        int townId = player->m_townIds[topTown + i];
+        int townId = player->towns[topTown + i];
         if (townId != -1 && !gbAllBlack
-            && townId == player->m_currTownId) {
+            && townId == player->currTown) {
             broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_ICON_FRAME,
                              TOWN_0_ID + i, 1);
             drawWindow(update, TOWN_0_ID + i, TOWN_0_ID + i);

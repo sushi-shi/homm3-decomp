@@ -308,7 +308,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         if (g_currentPlayer->IsHuman()) {
             g_chatMan.systemMsg(
                 (*g_generalText)[GENERAL_TEXT_PLAYER_TURN_ITS_FORMAT],
-                g_currentPlayer->m_name);
+                g_currentPlayer->cName);
             g_playerTurn = g_netLocalGamePos;
         }
         break;
@@ -442,7 +442,7 @@ void CAdvMgrNetMsgHandler::handleGiftRequestMsg(CNetMsg* netMsg)
     if (gpGame->player[gift->m_greedyGuy].IsHuman()) {
         text = formatString(
             (*g_generalText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
-            gpGame->player[gift->m_greedyGuy].m_name,
+            gpGame->player[gift->m_greedyGuy].cName,
             g_resourceNames[gift->m_resource]);
     } else {
         text = formatString(
@@ -477,7 +477,7 @@ void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* netMsg)
     if (gpGame->player[gift->m_niceGuy].IsHuman()) {
         text = formatString(
             (*g_generalText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
-            gpGame->player[gift->m_niceGuy].m_name);
+            gpGame->player[gift->m_niceGuy].cName);
     } else {
         text = formatString(
             (*g_generalText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
@@ -1123,9 +1123,9 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
         {
             // Before normalization: localPlayer.
             playerData* viewingPlayer = gpGame->getLocalPlayer();
-            if (viewingPlayer && viewingPlayer->m_currTownId != -1) {
+            if (viewingPlayer && viewingPlayer->currTown != -1) {
                 // Before normalization: currTown.
-                town* viewedTown = gpGame->getTown(viewingPlayer->m_currTownId);
+                town* viewedTown = gpGame->getTown(viewingPlayer->currTown);
                 // DC 1420 stores the town cell in eventCell before 1423 clears it.
                 eventCell = getCell(viewedTown->getLocation());
                 viewedTown->view(0);
@@ -1519,7 +1519,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
     }
 
     case KEYCODE_ENTER:
-        if (localPlayer->m_currTownId != -1) {
+        if (localPlayer->currTown != -1) {
             advCommand = ADV_COMMAND_VIEW_TOWN;
             doAdvCommand(triggerPoint);
             break;
@@ -1624,10 +1624,10 @@ int advManager::processSelect(const message& msg, type_point& triggerPoint, Newm
     case TAdventureMapWindow::TOWN_3_ID:
     case TAdventureMapWindow::TOWN_4_ID: {
         int townSlot = msg.codeY - TAdventureMapWindow::TOWN_0_ID;
-        int townId = localPlayer->m_townIds[advWindow->topTown + townSlot];
+        int townId = localPlayer->towns[advWindow->topTown + townSlot];
         if (!waitingPlayer)
             hideRoute(1, 0, 1);
-        if (townId == localPlayer->m_currTownId) {
+        if (townId == localPlayer->currTown) {
             advCommand = ADV_COMMAND_VIEW_TOWN;
             peventCell = doAdvCommand(triggerPoint);
         } else {
@@ -2032,7 +2032,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
     }
 
     if (clickedType == TOWN) {
-        if (clickedIndex == gpGame->getLocalPlayer()->m_currTownId) {
+        if (clickedIndex == gpGame->getLocalPlayer()->currTown) {
             advCommand = ADV_COMMAND_VIEW_TOWN;
             peventCell = doAdvCommand(triggerPoint);
             return;
@@ -2081,7 +2081,7 @@ void advManager::processMapSelect2(const message& msg, type_point& triggerPoint,
         }
     }
     if (type == TOWN) {
-        if (tempId == gpGame->getLocalPlayer()->m_currTownId) {
+        if (tempId == gpGame->getLocalPlayer()->currTown) {
             advCommand = ADV_COMMAND_VIEW_TOWN;
             eventCell = doAdvCommand(triggerPoint);
         } else if (tempId != -1) {
@@ -3535,7 +3535,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
             case TOWN: {
                 class town* town = gpGame->getTown(currCell->m_extraInfo);
                 if (gpGame->isLocalHuman(town->playerOwner)) {
-                    advCommand = thisPlayer->m_currTownId == -1
+                    advCommand = thisPlayer->currTown == -1
                         ? ADV_COMMAND_SELECT_TOWN
                         : ADV_COMMAND_VIEW_TOWN;
                     gpMouseManager->setPointer(
@@ -7522,9 +7522,9 @@ MAC_ADDRESS(0x017cc4, 0x54)
 void advManager::deactivateCurrTown(bool waitingPlayer)
 {
     if (waitingPlayer)
-        gpGame->getLocalPlayer()->m_currTownId = -1;
+        gpGame->getLocalPlayer()->currTown = -1;
     else
-        g_currentPlayer->m_currTownId = -1;
+        g_currentPlayer->currTown = -1;
 }
 
 VA(0x004175a0, 0x3A)
@@ -7618,9 +7618,9 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     playerData* player = g_currentPlayer;
     if (waitingPlayer)
         player = gpGame->getLocalPlayer();
-    player->m_currTownId = townId;
+    player->currTown = townId;
 
-    town* currTown = gpGame->getTown(player->m_currTownId);
+    town* currTown = gpGame->getTown(player->currTown);
     map_origin.x = currTown->mapX - HERO_VIEW_TILE_X;
     map_origin.y = currTown->mapY - HERO_VIEW_TILE_Y;
     map_origin.z = currTown->mapZ;
@@ -7630,7 +7630,7 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     int townSlot = 0;
     int i;
     for (i = 0; i < player->numTowns; i++) {
-        if (player->m_townIds[i] == townId)
+        if (player->towns[i] == townId)
             townSlot = i;
     }
 
@@ -8591,7 +8591,7 @@ void advManager::setInitialMapOrigin()
             map_origin.z = startHero->mapZ;
         } else if (player->numTowns > 0) {
             // The town pool is indexed without a guard too.
-            town* startTown = &gpGame->townPool[player->m_townIds[0]];
+            town* startTown = &gpGame->townPool[player->towns[0]];
             map_origin.x = startTown->mapX - HERO_VIEW_TILE_X;
             map_origin.y = startTown->mapY - HERO_VIEW_TILE_Y;
             map_origin.z = startTown->mapZ;

@@ -3061,7 +3061,7 @@ void TSingleSelectionWindow::setupLoadGameMode()
             setNewPlayerSlot(&player);
         }
         g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].m_name);
+        strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].cName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         delete g_hotSeatMan;
         g_hotSeatMan = NULL;
@@ -3123,7 +3123,7 @@ void TSingleSelectionWindow::setupNewGameMode()
             setNewPlayerSlot(&player);
         }
         g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].m_name);
+        strcpy(g_thisNetPlayerInfo.m_name, gpGame->player[0].cName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         delete g_hotSeatMan;
         g_hotSeatMan = NULL;
@@ -6349,10 +6349,10 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
     }
 
     for (i = 0; i < NUM_PLAYERS; ++i) {
-        strcpy(gpGame->player[i].m_name, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
+        strcpy(gpGame->player[i].cName, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
         CNetPlayerHandlerPlayer* player = m_players.getPlayerInPos(i);
         if (player)
-            strcpy(gpGame->player[i].m_name, player->m_name);
+            strcpy(gpGame->player[i].cName, player->m_name);
         if (!player)
             player = m_players.getCompPlayerInPos(i);
         if (player) {

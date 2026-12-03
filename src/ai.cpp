@@ -257,7 +257,7 @@ bool combatManager::aiCheckRetreat()
     playerData* player = &gpGame->player[Heroes[currControl]->playerOwner];
     long numTowns = player->numTowns;
     for (long i = 0; i < numTowns; i++) {
-        town* currentTown = gpGame->getTown(player->m_townIds[i]);
+        town* currentTown = gpGame->getTown(player->towns[i]);
         if (currentTown->hasBuilding(TAVERN_ID, true)) {
             count++;
             if (combatTown == currentTown)

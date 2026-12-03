@@ -848,9 +848,9 @@ public:
     // ODD base - which is the alignment finding above, from the other
     // side.
     type_point puzzle_guess;
-    signed char m_deathCountDown;  // +0x3d
+    signed char iDeathCountDown;  // +0x3d
     signed char numTowns;  // +0x3e
-    signed char m_currTownId;  // +0x3f (advManager::DeactivateCurrTown stores -1)
+    signed char currTown;  // +0x3f (advManager::DeactivateCurrTown stores -1)
 #pragma pack(pop)
     // 0x48 entries, now PROVEN three ways: "nothing addresses
     // +0x40..+0x88" from the retail side; the DC repack lands
@@ -858,7 +858,7 @@ public:
     // 72 == 0x48 bytes); and playerData::Init (0x4b9e20) clears the row
     // with `lea edi,[this+0x40] / mov ecx,0x12 / rep stosd` - eighteen
     // dwords, i.e. exactly 72 bytes.
-    signed char m_townIds[0x48];  // +0x40
+    signed char towns[0x48];  // +0x40
     unsigned char placement_help_enabled;  // +0x88
     // +0x8c. DC `std::vector<type_point> shipyards` - twelve bytes of
     // STLport there, sixteen of Dinkumware here, which is exactly the
@@ -886,7 +886,7 @@ public:
     // CNetPlayerInfo; SetName's strncpy bound (0x14) fits the
     // twenty-one byte buffer the DC repack gives (DC 196..217).
     unsigned long dpid;
-    char m_name[21];
+    char cName[21];
     unsigned char isLocal;  // +0xe1
     unsigned char isHuman;  // +0xe2
     int quickCombat;  // +0xe4
@@ -1667,7 +1667,7 @@ public:
 
     // Original: game::GetCurrTownId; game.h:1024
     DC_ADDRESS(0x01ff98, 0x14)
-    int getCurrTownId() { return g_currentPlayer->m_currTownId; }
+    int getCurrTownId() { return g_currentPlayer->currTown; }
     bool townAlreadyBuiltOn(int townId) const;
 
     // DC `game::GetTownName` (?GetTownName@game@@QBAPBDH@Z), inline-only. DC

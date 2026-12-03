@@ -280,7 +280,7 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
     }
     pathCell newCell;
     for (int i = 0; i < player->numTowns; i++) {
-        int townId = player->m_townIds[i];
+        int townId = player->towns[i];
         if (townId == startTown)
             continue;
         town* otherTown = gpGame->getTown(townId);
@@ -499,7 +499,7 @@ void searchArray::checkTownPortal(const hero* currentHero,
     int i;
     if (currentHero->getSpellLevel(eSpellTownPortal) >= eMasteryAdvanced) {
         for (i = 0; i < player->numTowns; i++) {
-            town* currentTown = gpGame->getTown(player->m_townIds[i]);
+            town* currentTown = gpGame->getTown(player->towns[i]);
             if (currentTown->occupyingHero < 0)
                 destinations.push_back(currentTown->getLocation());
         }
@@ -507,7 +507,7 @@ void searchArray::checkTownPortal(const hero* currentHero,
         town* closestTown = NULL;
         long closest = 0;
         for (i = 0; i < player->numTowns; i++) {
-            town* currentTown = gpGame->getTown(player->m_townIds[i]);
+            town* currentTown = gpGame->getTown(player->towns[i]);
             if (currentTown->mapZ != startCell.z)
                 continue;
             int deltaY = currentTown->mapY - startCell.y;

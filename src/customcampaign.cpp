@@ -396,7 +396,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
         int creature = m_creature;
         int faction = gpGame->getAlignment(creature);
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            town* garrison = gpGame->getTown(player->m_townIds[townIndex]);
+            town* garrison = gpGame->getTown(player->towns[townIndex]);
             if (garrison->townType == faction) {
                 garrison->getArmy().add(creature, m_count, -1);
                 return;
@@ -415,7 +415,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
             return;
     }
     for (i = 0; i < player->numTowns; ++i) {
-        town* garrison = gpGame->getTown(player->m_townIds[i]);
+        town* garrison = gpGame->getTown(player->towns[i]);
         if (garrison->getArmy().add(m_creature, m_count, -1) != 0)
             return;
     }
@@ -511,7 +511,7 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
                                              g_buildingBonusAllTownsScenario)
         && m_building == 0) {
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            town* each = gpGame->getTown(player->m_townIds[townIndex]);
+            town* each = gpGame->getTown(player->towns[townIndex]);
             each->buildBuilding(m_building, false, false);
         }
         return;
@@ -524,7 +524,7 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
             target = gpGame->getTown(townId);
     }
     if (target == NULL)
-        target = gpGame->getTown(player->m_townIds[0]);
+        target = gpGame->getTown(player->towns[0]);
     if (m_building >= g_buildingBonusFirstUpgrade)
         target->buildBuilding(m_building - g_buildingBonusUpgradeStride, false, false);
     target->buildBuilding(m_building, false, false);
@@ -2813,7 +2813,7 @@ void SCampaign::completeCurrentMap(
     }
 
     for (index = 0; index < player->numTowns; ++index) {
-        town* thisTown = gpGame->getTown(player->m_townIds[index]);
+        town* thisTown = gpGame->getTown(player->towns[index]);
         if (thisTown->garrisonHero >= 0) {
             crossover.push_back(*gpGame->getHero(thisTown->garrisonHero));
         }
