@@ -96,8 +96,8 @@ DATA(0x00683458) const char* g_fileSpec[5] = {
 // (first derived field at +0x14 over the 0x14-byte CNetMsg base).
 class CScrollMsg : public CNetMsg {
 public:
-    int m_map;    // +0x14
-    int m_index;  // +0x18
+    int m_currentMap;    // +0x14
+    int m_currentIndex;  // +0x18
 
     // SetCurrentMap's host-broadcast site expands it (the
     // CMapHeaderRequestMsg pattern); the higher-offset store lands
@@ -888,8 +888,8 @@ DC_ADDRESS(0x147bf0, 0x38)
 CScrollMsg::CScrollMsg(int map, int index)
     : CNetMsg(RS_SCROLL, sizeof(CScrollMsg))
 {
-    m_map = map;
-    m_index = index;
+    m_currentMap = map;
+    m_currentIndex = index;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:571. Dreamcast proves the
@@ -6907,9 +6907,9 @@ MAC_ADDRESS(0x1825c4, 0x68)
 bool TSingleSelectionWindow::onScrollMsg(CNetMsg* netMsg)
 {
     CScrollMsg* msg = static_cast<CScrollMsg*>(netMsg);
-    currentIndex = msg->m_index;
+    currentIndex = msg->m_currentIndex;
     fileSlider->setState(currentIndex);
-    setCurrentMap(msg->m_map, true);
+    setCurrentMap(msg->m_currentMap, true);
     return true;
 }
 
