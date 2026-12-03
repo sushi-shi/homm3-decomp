@@ -28,8 +28,20 @@ public:
 
     TTown::TTimedEvent getEvent() const { return _m_event; }
 
-    virtual void onEnableOK() { GetDlgItem(IDOK)->EnableWindow(TRUE); }
-    virtual void onDisableOK() { GetDlgItem(IDOK)->EnableWindow(FALSE); }
+    // The button is fetched into a local first, as the other sheets do
+    // (HeroPrototypePropsSheet.cpp, TownPropsSheet.cpp): retail folds these
+    // bodies with TTownPropsSheet's (0x4c6bd7, 0x4c6bee), which push the
+    // argument after the GetDlgItem call; the chained call pushes it before.
+    virtual void onEnableOK()
+    {
+        CWnd* pOKButton = GetDlgItem(IDOK);
+        pOKButton->EnableWindow(TRUE);
+    }
+    virtual void onDisableOK()
+    {
+        CWnd* pOKButton = GetDlgItem(IDOK);
+        pOKButton->EnableWindow(FALSE);
+    }
 
 protected:
     DECLARE_MESSAGE_MAP()

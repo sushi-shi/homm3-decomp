@@ -145,14 +145,21 @@ int TMapSpecsSheet::DoModal()
     return result;
 }
 
+// Retail folds both with THeroPrototypePropsSheet's bodies (0x457b9c,
+// 0x457bb8), so they are spelled as those are: the button in a local, which
+// pushes EnableWindow's argument after the GetDlgItem call.
 void TMapSpecsSheet::onEnableOK()
 {
-    if (--_m_disableOKCtr == 0)
-        GetDlgItem(IDOK)->EnableWindow(TRUE);
+    if (--_m_disableOKCtr == 0) {
+        CWnd* pOKButton = GetDlgItem(IDOK);
+        pOKButton->EnableWindow(TRUE);
+    }
 }
 
 void TMapSpecsSheet::onDisableOK()
 {
-    if (_m_disableOKCtr++ == 0)
-        GetDlgItem(IDOK)->EnableWindow(FALSE);
+    if (_m_disableOKCtr++ == 0) {
+        CWnd* pOKButton = GetDlgItem(IDOK);
+        pOKButton->EnableWindow(FALSE);
+    }
 }
