@@ -380,9 +380,13 @@ def main():
         src, *deps,
         *[p for p in (msvc / 'bin').iterdir()
           if p.is_file() and p.suffix.lower() in ('.exe', '.dll')],
-        HOMM3_DIR / _image_path('config/units.toml'), HOMM3_DIR / 'config/project.toml',
+        HOMM3_DIR / 'config/project.toml',
         Path(__file__), Path(compile_receipt.__file__),
     ])
+    # config/units.toml is not an input of its own: what it decides for this
+    # object is already here (the flags, the retail identity, and the
+    # compiler through the toolchain files above), so adding a unit or
+    # changing another unit's profile keeps every other verified object.
     # The receipt covers every byte that decides the object (source, scanned
     # headers, toolchain, flags, this wrapper). When Ninja reruns an edge whose
     # inputs only changed mtime - a fresh worktree seeded by `homm3 worktree
