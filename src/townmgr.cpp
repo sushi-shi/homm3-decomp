@@ -7022,7 +7022,7 @@ void townManager::MoveHero(town* fromTown, town* toTown)
 // town::HasBuilding as one conditional return (cb 62 -> 54), and dropping
 // the del_Spr_from_Cache call (4 root units plus the empty body's 12).
 // The first is refuted elsewhere: that helper form lowers hero::getLuck,
-// hero::getMoraleDescription, aiEnterTown, town::BuildBuilding and
+// hero::getMoraleDescription, AI_enter_town, town::BuildBuilding and
 // town::give_event_reward, which all need cb 62. The second is applied:
 // removing all 31 such calls in the image changes no other function's bytes.
 // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): Dreamcast's

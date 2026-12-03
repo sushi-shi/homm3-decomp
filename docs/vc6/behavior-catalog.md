@@ -122,7 +122,7 @@ body is saved at any size, an external one only below 175), so a caller that
 expands a large body is the retail evidence for `static` or `inline`.
 - evidence: ten Dreamcast-global helpers that carried `static` for this
   reason (`setTownHelp`, `setHeroHelp`, `setPyramidHelp`, `addItem`,
-  `ExitNormalDialog`, `SetDefaultSystemOptions`, `showStatus`,
+  `ExitNormalDialog`, `SetDefaultSystemOptions`, `ShowStatus`,
   `SiegeMonsterToSiegeArtifact`, `IsValidHuman`, `updateTurnDuration`):
   external again, all eight units keep every function's bytes, and the only
   relocation to each emitted body is its own `.debug$F` record

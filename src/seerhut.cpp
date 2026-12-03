@@ -24,7 +24,7 @@
 #include "winmgr.h"
 
 void AI_equip_artifacts(hero* currentHero);
-void aiJoinDecision(hero* current_hero, TCreatureType creature, short amount);
+void AI_join_decision(hero* current_hero, TCreatureType creature, short amount);
 void do_monster_join_dialog(hero* currentHero, TCreatureType creature,
                             int amount);
 
@@ -75,7 +75,7 @@ void do_monster_join_dialog(hero* currentHero, TCreatureType creature,
 // cost vector in edx, summed against the per-player multiplier table the
 // same 0x168-byte player stride reaches. Declared here rather than pulled in
 // from a header - seerhut.cpp is its only consumer in this tree.
-int aiResourceCost(long player, const int* costs);
+int AI_resource_cost(long player, const int* costs);
 
 type_quest* createQuest(int questType, bool flags);
 
@@ -1396,7 +1396,7 @@ VA(0x00571560, 0x12)
 MAC_ADDRESS(0x167e30, 0x2c)
 int type_resource_quest::getAIPaymentValue(int player)
 {
-    return aiResourceCost(player, m_resources);
+    return AI_resource_cost(player, m_resources);
 }
 
 VA(0x00571580, 0x15A)
@@ -2162,13 +2162,13 @@ int TSeerReward::getValue(const hero* currentHero)
         return currentHero->getValueOfKnowledge() * m_value.m_dwords[0] / 20;
 
     case eRewardMorale:
-        return const_cast<hero*>(currentHero)->moraleIncreaseValue(
+        return const_cast<hero*>(currentHero)->MoraleIncreaseValue(
             m_value.m_signedLow.m_bonus);
 
     case eRewardLuck:
         // Original bug: the luck value is discarded and the arm falls
         // through, so a luck reward is priced as a resource reward.
-        const_cast<hero*>(currentHero)->luckIncreaseValue(
+        const_cast<hero*>(currentHero)->LuckIncreaseValue(
             m_value.m_signedLow.m_bonus);
 
     case eRewardResource:
@@ -2312,7 +2312,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
             } else {
                 TCreatureType creature;
                 creature = TCreatureType(m_value.m_creature.m_creatureType);
-                aiJoinDecision(currentHero, creature,
+                AI_join_decision(currentHero, creature,
                     m_value.m_creature.m_count);
             }
         }

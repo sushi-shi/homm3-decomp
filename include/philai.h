@@ -29,8 +29,8 @@ public:
     };
 
     philAI();
-    void doAI(int whichPlayer);
-    void getTurnAIVars(int whichPlayer);
+    void DoAI(int whichPlayer);
+    void GetTurnAIVars(int whichPlayer);
 };
 
 // Complete's computer-owner purchase wrapper, defined at 0x526d20 in
@@ -38,25 +38,25 @@ public:
 // No original name is known; retain the ordinal until source evidence exists.
 void tradePlayerResources(int playerId, int* costs, int flag);
 
-long aiGetSpellValue(const hero* our_hero, SpellID spell);
+long AI_get_spell_value(const hero* our_hero, SpellID spell);
 
 // Dreamcast line 3834 publishes the reference-qualified
 // move-cost parameter in the decorated name (`AAJ`) as well as the local and
 // statement records. Complete retains the same register/stack ABI at
 // 0x528040.
-long aiValueOfEvent(const hero* current_hero, type_point point,
+long AI_value_of_event(const hero* current_hero, type_point point,
                        long& move_cost);
-long aiValueOfEvent(const hero* current_hero, type_point point);
-void aiJoinDecision(hero* current_hero, TCreatureType creature,
+long AI_value_of_event(const hero* current_hero, type_point point);
+void AI_join_decision(hero* current_hero, TCreatureType creature,
                       short amount);
 
-void aiEnterTown(hero* current_hero, town* current_town);
+void AI_enter_town(hero* current_hero, town* current_town);
 
-void aiEnterGarrison(hero* current_hero, garrison* our_garrison);
-void aiPurchaseCreatures(hero* current_hero, generator* current_generator);
-void aiVisitBlackMarket(hero* current_hero, TBlackMarket* black_market);
-void aiVisitHillFort(hero* current_hero);
-void aiVisitUniversity(hero* currentHero, type_university* university);
-void aiVisitWarFactory(hero* current_hero);
+void AI_enter_garrison(hero* current_hero, garrison* our_garrison);
+void AI_PurchaseCreatures(hero* current_hero, generator* current_generator);
+void AI_visit_black_market(hero* current_hero, TBlackMarket* black_market);
+void AI_visit_hill_fort(hero* current_hero);
+void AI_visit_university(hero* currentHero, type_university* university);
+void AI_visit_war_factory(hero* current_hero);
 
 #endif  /* HOMM3_PHILAI_H */

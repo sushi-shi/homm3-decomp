@@ -116,7 +116,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
   Its long comment still says the reference form "lives on the levers
   branch"; it is in this branch now.
 - `seerhut.cpp`, `game.cpp` (`game::save`), `rmg.cpp`
-  (`fillTreasureGroup`), `philai.cpp` (`getTurnAIVars`),
+  (`fillTreasureGroup`), `philai.cpp` (`GetTurnAIVars`),
   `singleselectionwindow.cpp`, `townmgr.cpp`: lever commits; not reviewed.
 - No `#pragma inline_depth`/`auto_inline` was found in the reviewed files.
 
@@ -524,7 +524,7 @@ changed only by the renamed `DIALOG_RETURN_OK` enumerator; its CUR held.
 | Site | Finding | Reason |
 | --- | --- | --- |
 | `events.cpp` `DispatchEvent` | the three undead-lair masks 0x800/0x400/0x200 are `HERO_FLAG_EMPTY_DERELICT_SHIP/SEPULCHER/SHIPWRECK` | CUR 99.997 (MAX 100): comments only |
-| `philai.cpp` `valueOfIdol`, `valueOfMoveSource`, `aiValueOfEvent` | hero visit bits | non-exact, or helpers inlined only into it |
+| `philai.cpp` `value_of_idol`, `value_of_move_source`, `AI_value_of_event` | hero visit bits | non-exact, or helpers inlined only into it |
 | `advmgr.cpp` `setRolloverText`, `quickInfo` | hero visit bits (`visited = currHero->m_flags & ...`) | non-exact; second lane's file |
 | `bottomviewsubwindow.cpp` `TBottomViewTown` constructor | ids 0x7d1..0x7d9 follow `TQuickTownWindow` (portrait, name, hall level, castle level, gold per day, resource bonus, garrison hero, first army) | non-exact (98.76): no enumerators added without a user |
 | `campaignbrief.cpp` | ids 229..242 | the Dreamcast names do not fit (header note) |

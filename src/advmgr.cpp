@@ -1242,7 +1242,7 @@ int advManager::main(message& msg)
             g_currentPlayer->isHuman = 0;
             g_currentPlayer->isLocal = 0;
         }
-        gpPhilAI->doAI(g_netLocalGamePos);
+        gpPhilAI->DoAI(g_netLocalGamePos);
         if (g_goSolo && g_netLocalGamePos == g_soloPos) {
             g_currentPlayer->isHuman = 1;
             g_currentPlayer->isLocal = 1;

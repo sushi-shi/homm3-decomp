@@ -74,8 +74,8 @@ int searchArray::BuildPath(const hero* current_hero, long limit)
     return result.size();
 }
 
-long aiValueOfEvent(const hero* current_hero, type_point point);
-int aiResourceCost(const playerData* player, const int* resources);
+long AI_value_of_event(const hero* current_hero, type_point point);
+int AI_resource_cost(const playerData* player, const int* resources);
 
 #ifdef min
 #undef min
@@ -112,7 +112,7 @@ bool check_adjacent_monster(const hero* current_hero,
                                               entry_point.monster)) {
             if (search_type == const_AI_enemy_search)
                 return true;
-            long value = aiValueOfEvent(current_hero, monster);
+            long value = AI_value_of_event(current_hero, monster);
             if (value <= -500000000)
                 return true;
             if (value < 0) {
@@ -156,7 +156,7 @@ void searchArray::enter_lith(const hero* current_hero,
                 && cell->is_trigger) {
                 if (gpAdvManager->findAdjacentMonster(
                         exitPoint, monster, entry_point.monster)) {
-                    long value = aiValueOfEvent(current_hero, monster);
+                    long value = AI_value_of_event(current_hero, monster);
                     if (value <= -500000000)
                         return;
                     if (barrierValue > value)
@@ -275,7 +275,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
             return;
         if (!gates)
             return;
-        barrierValue = -aiResourceCost(player, cost);
+        barrierValue = -AI_resource_cost(player, cost);
         gates--;
     }
     pathCell newCell;
@@ -294,7 +294,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
                 continue;
             if (!gates)
                 continue;
-            newCell.barrier_value -= aiResourceCost(player, cost);
+            newCell.barrier_value -= AI_resource_cost(player, cost);
         }
         newCell.x = otherTown->mapX;
         newCell.y = otherTown->mapY;
@@ -314,7 +314,7 @@ bool searchArray::enter_hostile_trigger(const hero* current_hero,
 {
     if (cell != cell.monster) {
         type_point point = cell;
-        long value = aiValueOfEvent(current_hero, point);
+        long value = AI_value_of_event(current_hero, point);
         if (value <= -500000000)
             return 0;
         if (value < 0) {

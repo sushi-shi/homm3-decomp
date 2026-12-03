@@ -191,9 +191,9 @@ DATA(0x00692950) type_AI_player g_aiPlayers[kNumPlayers];
 
 // AI_resource_cost's long-id overload is philai.obj's (philai.cpp:1040);
 // CanBuy (below) is castle.h's free checker.
-int aiResourceCost(long player_id, const int* resources);
-int aiResourceCost(const playerData* player, const int* resources);
-long aiGetSpellValue(const hero* our_hero, SpellID spell);
+int AI_resource_cost(long player_id, const int* resources);
+int AI_resource_cost(const playerData* player, const int* resources);
+long AI_get_spell_value(const hero* our_hero, SpellID spell);
 static bool consider_hiring(long player_id, hero* candidate);
 // DC records these as (static) procedures of this file; their callers
 // precede the bodies. net_value_of_location is the exception: it has external
@@ -1291,7 +1291,7 @@ DC_ADDRESS(0x02f998, 0x24)
 MAC_ADDRESS(0x02d634, 0x40)
 static long value_of_silo(town* current_town, playerData* player)
 {
-    return 7 * aiResourceCost(player, current_town->get_silo_income());
+    return 7 * AI_resource_cost(player, current_town->get_silo_income());
 }
 
 // E:\gamedcs\ai_player.cpp:1147
@@ -2486,7 +2486,7 @@ long type_AI_creature_purchaser::do_best_purchase(
                 if (value > 0) {
                     if (subtract_cost_mode
                         && !creatures[sourceIndex].is_free) {
-                        long costValue = aiResourceCost(
+                        long costValue = AI_resource_cost(
                             player_id, resourceCost) * number;
                         if (costValue > value * 3 / 4)
                             costValue = value * 3 / 4;
@@ -2818,7 +2818,7 @@ static void mark_danger_zones(const hero* our_hero, hero* enemy_hero,
         our_hero, enemy_hero, enemy_hero->heroArmy, NULL, NULL);
     if (value < 0) {
         int mobility = enemy_hero->getMobility() + 300;
-        checkDoMain(0, 0);
+        CheckDoMain(0, 0);
         type_point start = enemy_hero->getLocation();
         type_point target(-1, -1, -1);
         gpSearchArray->SeedPosition(
@@ -3282,7 +3282,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
                              searchArray* search_array,
                              unsigned short* friendly_distances,
                              type_search_type search_type);
-long aiValueOfEvent(const hero* current_hero, type_point point,
+long AI_value_of_event(const hero* current_hero, type_point point,
                     long& move_cost);
 
 // DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
@@ -3346,7 +3346,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         if (!current_hero->isInPatrolRadius(*cell))
             continue;
         gpAdvManager->advWindow->animate_bottom_view(0);
-        checkDoMain(0, 0);
+        CheckDoMain(0, 0);
 
         point.is_critical = 0;
         if (protectingTown) {
@@ -3383,7 +3383,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
                 point.value = 100;
             }
         } else {
-            point.value = aiValueOfEvent(current_hero, point,
+            point.value = AI_value_of_event(current_hero, point,
                                             point.move_cost);
             if (point.value <= 0
                 && (point.value != 0 || currentValue >= 0))
@@ -3554,7 +3554,7 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
         if (gpAdvManager->findAdjacentMonster(point, monsterPos, point)) {
             if (path_cell->monster != monsterPos
                 && value >= -500000000)
-                value += aiValueOfEvent(current_hero, monsterPos,
+                value += AI_value_of_event(current_hero, monsterPos,
                                            destination.move_cost);
         }
     }
@@ -3585,7 +3585,7 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
     return value;
 }
 
-void aiSetHeroBonuses(hero* our_hero);
+void AI_set_hero_bonuses(hero* our_hero);
 void AI_build_ship(const hero* our_hero, long x, long y, long z);
 
 static void build_path(hero* current_hero, searchArray* search_array,
@@ -3682,7 +3682,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         if (eventCell->get_map_object() == HUT_OF_MAGI
             && eventCell->cell_is_trigger())
             g_aiPlayers[current_hero->playerOwner].clear_magus_hut_value();
-        aiSetHeroBonuses(current_hero);
+        AI_set_hero_bonuses(current_hero);
     }
 
     return eventCell == NULL && noMove == 0 && foughtBattle == 0;
@@ -4198,7 +4198,7 @@ long AI_get_ship_cost(const hero* our_hero, type_point point)
 
     cost[WOOD] += 10;
     cost[GOLD] += 1000;
-    return -aiResourceCost(player, cost);
+    return -AI_resource_cost(player, cost);
 }
 
 VA(0x00431360, 0x463)
@@ -4301,7 +4301,7 @@ static bool consider_hiring(long player_id, hero* candidate)
                 continue;
             if (!CanBuy(currentTown, TAVERN_ID))
                 continue;
-            value -= aiResourceCost(
+            value -= AI_resource_cost(
                 player_id, currentTown->get_build_cost_array(TAVERN_ID));
         }
         value += value_of_hiring(currentTown, candidate, currentSearchArray);
@@ -4704,9 +4704,9 @@ long type_school_artifact::getValue(const hero* owner, unsigned char equipped,
             continue;
 
         caster.set_power(power);
-        long value = caster.getRawSpellValue(spell);
+        long value = caster.get_raw_spell_value(spell);
         caster.set_power(baseValue);
-        value = caster.getRawSpellValue(spell) - value;
+        value = caster.get_raw_spell_value(spell) - value;
         if (m_bonus < 0)
             bestValue = min(value, bestValue);
         else
@@ -4789,7 +4789,7 @@ long type_tome_artifact::getValue(const hero* owner, unsigned char equipped,
         if (!(akSpellTraits[spell].m_schoolBits & m_school))
             continue;
 
-        long value = caster.getRawSpellValue(spell);
+        long value = caster.get_raw_spell_value(spell);
         bestValue = max(value, bestValue);
     }
     return bestValue;
@@ -4866,7 +4866,7 @@ long type_spell_artifact::getValue(const hero* owner, unsigned char equipped,
     type_spellvalue caster(owner);
     if (!caster.can_cast_spells())
         return 0;
-    long value = caster.getRawSpellValue(m_spell);
+    long value = caster.get_raw_spell_value(m_spell);
     return value;
 }
 
@@ -5032,7 +5032,7 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, unsigne
             return 0;
         if (!equipped && owner->spellIsAvailable(artifact.spell))
             return 0;
-        return aiGetSpellValue(
+        return AI_get_spell_value(
             owner, H3_ENUM_DECODE(SpellID, artifact.spell));
     }
 
@@ -5263,9 +5263,9 @@ static long get_full_value(const hero* our_hero)
 
     value = static_cast<long>(
         value * our_hero->getCombatValueModifier());
-    value += caster.getBestSpellValue(
+    value += caster.get_best_spell_value(
         SPELL_FLAG_AI_CLASS_MASK ^ SPELL_FLAG_AI_SPECIAL);
-    value += caster.getBestSpellValue(SPELL_FLAG_AI_SPECIAL);
+    value += caster.get_best_spell_value(SPELL_FLAG_AI_SPECIAL);
 
     // DC 0x37758 constructs this artifact with -1 before the slot loop; its
     // initial value is dead, but the source lifetime spans the loop.

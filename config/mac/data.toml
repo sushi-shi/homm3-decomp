@@ -142,7 +142,7 @@ mac_section=1
 mac_offset=0x52c07c
 mac_size=4
 sha256="df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence="Windows valueOfWarFactory gpCurrentPlayer DIR32 alias at RVA 0x29ccb0. Mac corresponding player resources/value loop reads TOC 1+0x62c -> BSS pointer storage 1+0x52c07c; initializer not compared."
+evidence="Windows value_of_war_factory gpCurrentPlayer DIR32 alias at RVA 0x29ccb0. Mac corresponding player resources/value loop reads TOC 1+0x62c -> BSS pointer storage 1+0x52c07c; initializer not compared."
 
 [[data]]
 retail_va=0x00699280

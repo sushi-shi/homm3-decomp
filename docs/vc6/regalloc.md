@@ -2162,7 +2162,7 @@ named numerator and denominator locals, an int first statement, and ten
 calls of eight inline conversion, division and setter helpers (by value, by
 reference, and returning the assigned reference).
 
-`philAI::getTurnAIVars` (0x527960) is a sixth site and narrows the cause.
+`philAI::GetTurnAIVars` (0x527960) is a sixth site and narrows the cause.
 Its dividend and divisor temporaries do not share a bin (`fstp qword
 [ebp-8]; fld qword [ebp-8]; fild [ebp-0xc]; fstp qword [ebp-0x10]; fdiv
 qword [ebp-0x10]`), so slot reuse follows from the order and does not force

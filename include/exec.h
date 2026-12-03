@@ -34,6 +34,6 @@ void AI_shut_down();
 // philai.obj's cooperative main-loop pump. ai_player.obj calls it between
 // each enemy mobility calculation and path seed; keeping the declaration in
 // this narrow executive surface avoids importing philai.h's skill roster.
-void checkDoMain(int bForceMouseCheck, int bMouseOnly);         // 0x5242d0
+void CheckDoMain(int bForceMouseCheck, int bMouseOnly);         // 0x5242d0
 
 #endif  /* HOMM3_EXEC_H */

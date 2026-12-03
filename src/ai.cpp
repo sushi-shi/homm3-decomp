@@ -1351,7 +1351,7 @@ bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
         if (Heroes[side] != NULL && can_cast_spells(side, true)) {
             type_spellvalue valuer(Heroes[side]);
             valuer.set_stack_value(totalValue[side]);
-            shooterValue[side] += valuer.getBestSpellValue(SPELL_FLAG_AI_DAMAGE);
+            shooterValue[side] += valuer.get_best_spell_value(SPELL_FLAG_AI_DAMAGE);
         }
     }
 

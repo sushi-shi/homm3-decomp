@@ -273,9 +273,9 @@ evidence of a real predecessor, which must be recovered from other evidence.
     `drawing` functions equal the normal build object. The `compile-m` sweep
     used the same scratch shim.
 
-## 7a. `aiEnterTown`: a needed 0 that is not first
+## 7a. `AI_enter_town`: a needed 0 that is not first
 
-philai's `aiEnterTown` (0x5253d0) matches retail only with phase 0. Retail
+philai's `AI_enter_town` (0x5253d0) matches retail only with phase 0. Retail
 places it 14th by address in the unit, and our compile order puts it 28th.
 Its opening sweep reads the flag for four constant tests: `0 vs 0`, then
 three times `1 vs 0`. Measured: forcing reads 16, 17 and 18 to 0 reproduces

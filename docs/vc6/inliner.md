@@ -3006,7 +3006,7 @@ beside the owning function.
 
 ### A retained sibling changes the AI selector expansion (2026-09-20)
 
-`philAI::doAI` (`0x525e80`) reaches 100% when the ordinary movement
+`philAI::DoAI` (`0x525e80`) reaches 100% when the ordinary movement
 helpers recover their Dreamcast file-static linkage, reference parameter and
 definition order together with the selector's separate priority rejections,
 staged values and the caller's nested guards. The first movement phase keeps

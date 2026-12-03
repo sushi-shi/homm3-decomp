@@ -115,8 +115,8 @@ advManager::DoNetCombat	src/events.cpp:5915	0x9b788	types	CCombatInitMsg *pComba
 advManager::getMapCenter	include/advmgr.h:1315	0x1f000	count	<no type> __$ReturnUdt	
 advManager::get_mouse_map_point	src/advmgr.cpp:941	0x7a04	count	<no type> __$ReturnUdt	
 AI_attempt_puzzle_guess	src/puzzlewindow.cpp:468	0x115f64	count	<no type> __$ReturnUdt, long player	long player
-aiRecruitRefugees	src/philai.cpp:2745	0x112208	types	hero *current_hero, TCreatureType type, short &number	hero * currentHero, TCreatureType type, short * number
-aiVisitUniversity	src/philai.cpp:1829	0x113cbc	types	hero *current_hero, NewmapCell *cell	hero * currentHero, type_university * university
+AI_RecruitRefugees	src/philai.cpp:2745	0x112208	types	hero *current_hero, TCreatureType type, short &number	hero * currentHero, TCreatureType type, short * number
+AI_visit_university	src/philai.cpp:1829	0x113cbc	types	hero *current_hero, NewmapCell *cell	hero * currentHero, type_university * university
 AppCommand	src/kbwin.cpp:267	0xe8014	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
 AppInit	src/kbwin.cpp:73	0xe7d20	types	void *hInst, void *hPrev, int sw	HINSTANCE instance, HINSTANCE previousInstance, int sw
 AppWndProc	src/kbwin.cpp:119	0xe7e38	types	void *hwnd, unsigned int msg, unsigned int wParam, long lParam	HWND window, UINT message, WPARAM messageParam, LPARAM messageData
@@ -207,7 +207,7 @@ game::record_show_hero	src/event_record.cpp:1127	0x8e1d0	types	hero *current_her
 game::setWeeklyRecruits	src/game.cpp:7381	0xb3e60	count	THeroID *recruits, TTownType alignment	int playerPos
 generator::grow	src/game.cpp:484	0xa3320	count		int unusedArg
 get_alignment_count	src/newgame.cpp:24	0x103494	types	unsigned char legal_alignments	int legalAlignments
-getArtifactPurchasePrice	src/philai.cpp:1511	0x10d7b8	types	TArtifact artifact, long market_count, EGameResource &best_resource	TArtifact artifact, long marketCount, EGameResource * bestResource
+get_artifact_purchase_price	src/philai.cpp:1511	0x10d7b8	types	TArtifact artifact, long market_count, EGameResource &best_resource	TArtifact artifact, long marketCount, EGameResource * bestResource
 getCampaignName	src/campaignbrief.cpp:1279	0x5ab48	count	<no type> __$ReturnUdt	
 getEstimatedDamage	src/drawing.cpp:149	0x833b4	count	<no type> __$ReturnUdt, const army *currArmy, army *target, unsigned char ranged, long distance	const army * currentArmy, army * targetArmy, bool ranged, long distance
 get_upgrade_cost	src/recruit.cpp:52	0x118adc	count	TCreatureType creature, long amount, long (&cost)[7]	TCreatureType creature, TCreatureType upgrade, long amount, long * cost
@@ -222,8 +222,8 @@ hero::getTarget	include/hero.h:1127	0x1fd30	count	<no type> __$ReturnUdt
 hero::giveArtifact	src/hero.cpp:5186	0xd3de4	types	const type_artifact &artifact, int bCheckEnd, unsigned char equip_it	const type_artifact & artifact, unsigned char announce, unsigned char checkEnd
 hero::initialize	src/hero.cpp:1153	0xb6c84	count	hero *current_hero, const HeroExtra *setup	const HeroExtra * setup
 hero::load	src/hero.cpp:812	0xcaf98	count	void *infile	TAbstractFile * infile, int saveVersion
-hero::luckIncreaseValue	src/philai.cpp:2727	0x111c78	count	const hero *current_hero, int value	int value
-hero::moraleIncreaseValue	src/philai.cpp:2710	0x111b7c	count	const hero *current_hero, int value	int value
+hero::LuckIncreaseValue	src/philai.cpp:2727	0x111c78	count	const hero *current_hero, int value	int value
+hero::MoraleIncreaseValue	src/philai.cpp:2710	0x111b7c	count	const hero *current_hero, int value	int value
 heroWindow::handleWidgetHover	src/window.cpp:144	0x197320	count		widget * current
 heroWindowManager::DoDialog	src/winmgr.cpp:235	0x19ad18	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, int fadeIn
 heroWindowManager::DoDialogDraw	src/winmgr.cpp:326	0x19aef4	types	heroWindow *dialogWindow, int (__shcall *dialogFunction)(message &), int (__shcall *dialogDrawFunction)(message &), int bFadeIn	heroWindow * dialogWindow, TDialogHandler dialogFunction, TDialogHandler dialogDrawFunction, int fadeIn

@@ -54,7 +54,7 @@ it (a non-inlined call, its address taken, an EH unwind or a vtable).
 ## What it means for matching
 
 - **Walls.** Of the 242 stable walls, 2 are reachable through these states,
-  both via the phase flag (`aiEnterTown` needs 0, `loadSeerHutTextColumn`
+  both via the phase flag (`AI_enter_town` needs 0, `loadSeerHutTextColumn`
   needs 1). 226 need source changes. No wall needs a declaration offset or a
   callee-order prefix.
 - **CUR < MAX.** Of 21 ground-truth CUR≠MAX functions, 7 were pure context and

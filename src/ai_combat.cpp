@@ -32,7 +32,7 @@ DATA(0x006604d0) static double g_defenseEstimates[5] = {
     0.5, 0.5, 1.0, 1.25, 1.25
 };
 
-float valueOfExperience(const hero* current_hero, const armyGroup& current_army);
+float value_of_experience(const hero* current_hero, const armyGroup& current_army);
 
 VA(0x00423c80, 0x79)
 DC_ADDRESS(0x029978, 0xb8)
@@ -787,7 +787,7 @@ void type_AI_combat_data::cast_summoning(type_spell_choice& choice)
 
 // The defender's current_army and current_hero fields are read directly
 // (not through getArmy/getHero). Mac retains the same 18 direct game calls
-// in the same order, including both getDamageSpellValue arms and the four
+// in the same order, including both get_damage_spell_value arms and the four
 // cast helpers.
 // E:\gamedcs\ai_combat.cpp:965
 VA(0x00425bd0, 0x593)
@@ -1389,7 +1389,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         experienceValue
         * const_cast<hero*>(attacking_hero)->getExperienceBonusFactor());
     long value = static_cast<long>(
-        valueOfExperience(attacking_hero, localArmy)
+        value_of_experience(attacking_hero, localArmy)
         * experience);
 
     // DC1612 first computes get_creature_total for its short-amount helper.

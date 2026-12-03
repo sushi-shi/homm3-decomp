@@ -2925,7 +2925,7 @@ int game::load(TAbstractFile* infile)
     g_mapVisibilityBit = 1 << giCurWatchPlayer;
     bShowIt = gpGame->isLocalHuman(g_netLocalGamePos);
     setupAdjacentMons();
-    aiExamineMap();
+    AI_examine_map();
 
     return 0;
 }
@@ -3741,7 +3741,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     matchUndergroundGates();
     randomizeHolyGrail();
     processOnMapTowns();
-    aiExamineMap();
+    AI_examine_map();
     if (campaignContext != NULL)
         gpGame->sCampaign.DoPreLoadCustomization();
     processOnMapHeroes();
@@ -8539,7 +8539,7 @@ void resetRandomTownNames()
 
 // Original: game::CheckHeroConsistency; game.cpp:10132
 // The DC release body is empty; Mac keeps an empty body called by
-// townManager::open and philAI::doAI.
+// townManager::open and philAI::DoAI.
 DC_ADDRESS(0x0b7554, 0xc)
 MAC_ADDRESS(0x0e2410, 0x4)
 void game::checkHeroConsistency()
@@ -8857,7 +8857,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         curBlock = 0;
         while (bytesLeft > 0) {
             PollSound();
-            checkDoMain(0, 1);
+            CheckDoMain(0, 1);
 
             if (bytesLeft >= GAME_TRANSMIT_PAYLOAD_SIZE)
                 gameTransmitMainMsg->m_blockSize = GAME_TRANSMIT_PAYLOAD_SIZE;
@@ -8894,7 +8894,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
 
     while (!done) {
         PollSound();
-        checkDoMain(0, 1);
+        CheckDoMain(0, 1);
         pConfirmMsg = GetRemoteData(true, NULL);
         CMessageKill kill(pConfirmMsg);
 
@@ -9094,7 +9094,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 
     while (!done) {
         PollSound();
-        checkDoMain(0, 1);
+        CheckDoMain(0, 1);
 
         if (GameTime::ElapsedSince(lastDataReceiveTime)
                 > GAME_TRANSMIT_TIMEOUT) {

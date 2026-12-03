@@ -1824,7 +1824,7 @@ extern int g_sandAnim;
 extern unsigned char g_curPlayerBit;
 // E:\gamedcs\philai.cpp:4126 (`?AI_examine_map@@YAXXZ`); defined in
 // philai.cpp, called by game::newMap and game::load.
-void __cdecl aiExamineMap();
+void __cdecl AI_examine_map();
 // hero.cpp owns the DATA claim on 0x698400 (name unattested,
 // address-ordinal placeholder) and game.obj is a second reader, so this
 // is an extern-only declaration - the MAP_WIDTH/gpCurrentPlayer pattern.

@@ -234,7 +234,7 @@ includes `rmg`.
   | kind of difference | class pairs | example |
   | --- | ---: | --- |
   | same instructions, different order (scheduling only) | 7 | `GetCommand`, `doAttack`, `transmitSaveGame`, `giveArtifact` |
-  | different order and different registers, same length | 10 | `aiEnterTown`, `onKeyPress`, `onKillFocus`, `initialize_spells`, `oldmain` |
+  | different order and different registers, same length | 10 | `AI_enter_town`, `onKeyPress`, `onKillFocus`, `initialize_spells`, `oldmain` |
   | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `DoCombat`, `update@recruitUnit`, `create_artifact_widgets` |
 
   None of the differences was stack-displacement-only, inlining or call
@@ -291,7 +291,7 @@ includes `rmg`.
   beach/magic-plains/cursed-ground, TTownType's `kNumTownTypes`, SpellID's
   six range enumerators and TCreatureType's two siege-weapon counts. The
   function is exact again. The same shift moves `DoCombat` 96.22 -> 95.78
-  and `aiEnterTown` 99.96 -> 99.93 (MAX held). Every later edit to these
+  and `AI_enter_town` 99.96 -> 99.93 (MAX held). Every later edit to these
   enums (the remaining DC artifact, creature and building enumerators)
   moves the unit again; recheck with `compile-m initialize`.
 * 2026-10-09: folding the invented `message` dialog/input helpers removed six
@@ -307,7 +307,7 @@ includes `rmg`.
   94.07. Measured window above that +57: k = +5..+18 is retail, +3 gives
   97.04, +20..+26 96.06. The 16 artifact ids the game passes to its
   artifact predicates (+16, artifact_type.h) land inside it. The same
-  edit moves `aiEnterTown` 99.9565 -> 99.9304 (MAX held): in philai's
+  edit moves `AI_enter_town` 99.9565 -> 99.9304 (MAX held): in philai's
   frame its retail-closer class needs at least 4 more handles, which
   initialize_game_data's window excludes.
 * 2026-10-09: Loki's `TObjectType::getImageNum` (objecttype.h, the map

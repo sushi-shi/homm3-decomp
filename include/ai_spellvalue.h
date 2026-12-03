@@ -19,7 +19,7 @@
 class hero;
 
 // The AI's class of a spell (bits 15..20 of TSpellTraits::m_flags, which
-// getRawSpellValue switches on) is armygrp.h's SPELL_FLAG_AI_* in
+// get_raw_spell_value switches on) is armygrp.h's SPELL_FLAG_AI_* in
 // ESpellTraitFlags, beside the record.
 
 // Retail layout (36 B): the five Dreamcast scalars in DC order, then the
@@ -54,15 +54,15 @@ public:
     // initial pool for the well/spring valuations.
     DC_ADDRESS(0x114bdc, 0x4)
     long get_mana() const { return mana; }
-    long getBestSpellValue(long bits) const;
+    long get_best_spell_value(long bits) const;
     // E:\gamedcs\philai.cpp:1699 () - the what-if probe:
     // bump power/duration/mana, re-ask get_best_spell_value, restore,
     // return the delta against the caller's baseline.  DEFINED in
     // philai.cpp as the DC build does; retail keeps no out-of-line row
     // (AI_set_hero_bonuses expands it at all six probe sites).
-    long getValueOfIncrease(long base_value, long power_change,
+    long get_value_of_increase(long base_value, long power_change,
                                long duration_change, long mana_change);
-    long getRawSpellValue(SpellID spell) const;
+    long get_raw_spell_value(SpellID spell) const;
 
     // DC ai_spellvalue.h:114 - the one-store setter, inlined at both
     // type_school_artifact::get_value call sites.
@@ -85,13 +85,13 @@ protected:
     // E:\\gamedcs\\philai.cpp:1610. Complete expands this one-call helper
     // into the constructor, but the Dreamcast member boundary and local
     // inventory remain authoritative source-shape evidence.
-    void fillCreatureValueList();
-    long getDamageSpellValue(SpellID spell, TSkillMastery mastery,
+    void fill_creature_value_list();
+    long get_damage_spell_value(SpellID spell, TSkillMastery mastery,
                                 long times_castable, long combat_value) const;
-    long getEnchantmentValue(SpellID spell, TSkillMastery mastery,
+    long get_enchantment_value(SpellID spell, TSkillMastery mastery,
                                long times_castable) const;
-    long getSummoningValue(long damage, long times_castable) const;
-    long getMassDamageSpellValue(SpellID spell, TSkillMastery mastery,
+    long get_summoning_value(long damage, long times_castable) const;
+    long get_mass_damage_spell_value(SpellID spell, TSkillMastery mastery,
                                      long times_castable) const;
     const hero* our_hero;  // +0x00
     long stack_value;  // +0x04

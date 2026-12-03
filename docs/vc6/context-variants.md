@@ -145,7 +145,7 @@ For the reachable walls, the context the source must recreate is:
 | `CNewPlayerUpdateProc::finish` 0x5795a0 | `CNetMsg` constructor cost 58 |
 | `NewfullMap::readBlackBox` 0x4ff6b0 | spell-vector `size`/`copy`/`_Destroy` cost <= 40 |
 | `NewfullMap::Save` 0x4fdf40 | `vector<BlackBoxData>::operator[]` cost 41..42 |
-| `aiEnterTown` 0x5253d0 | phase=0 (the preceding function's kind) |
+| `AI_enter_town` 0x5253d0 | phase=0 (the preceding function's kind) |
 | `loadSeerHutTextColumn` 0x56c120 | phase=1 |
 
 The root-cost rows match the inline-forcing deficit derived independently

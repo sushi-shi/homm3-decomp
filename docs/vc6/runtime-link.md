@@ -154,7 +154,7 @@ name it by forcing the include. Forcing `<string>` into EVERY game unit
 was measured (2026-12-02, 161 units): no function's MAX moves, and the
 link comparison improves (code-exact 7401 to 7328, code-absent 13026 to
 12898), but current scores shift in both directions: `philai`'s
-`aiEnterTown` and three `cspriteframe` functions leave 100%, while
+`AI_enter_town` and three `cspriteframe` functions leave 100%, while
 `combatManager::GetCommand`, rmg's `type_quest_creature_def::generate` and
 two `CEnterNameEdit` members reach it. The whole-project form is not
 applied: the real header held more than `<string>`, and where it sat

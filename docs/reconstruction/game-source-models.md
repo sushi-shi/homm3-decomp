@@ -278,11 +278,11 @@ possible caller reconstruction.
 ### Creature-bank and resource-cost boundaries
 
 `generate-bank-value-lifetime-family.py` started from the shared nested-size
-fence in valueOfBank. Context `66bc080d5cad95205a44` exhausts sixty bank-receiver,
+fence in value_of_bank. Context `66bc080d5cad95205a44` exhausts sixty bank-receiver,
 artifact-size/receiver and combat-value lifetimes crossed with fence removal:
 sixty scored states, eight emitted-object identities, eight reproduced elites.
 Every unfenced option makes the retained bank body exact (92.2043% to 100%),
-but leaves aiValueOfEvent at 97.4610% instead of 98.0336%. No spelling resolves
+but leaves AI_value_of_event at 97.4610% instead of 98.0336%. No spelling resolves
 that remaining nested decision, and all other philai scores stay fixed.
 
 The follow-up discovers an actual missing source boundary: DC `0x10f2f8`,
@@ -300,7 +300,7 @@ The adopted unfenced pair `82675560b82de2a6702b0056` retains the ordinary
 overloads, the single pointer-based loop, the inline bank helper and all three
 source calls. Production exactly reproduces its 229 sections, 1440 relocation
 destinations and function positions. Against the original control, all 127
-emitted functions remain present; only valueOfBank and its dispatcher change
+emitted functions remain present; only value_of_bank and its dispatcher change
 raw body bytes, with the other 125 byte-identical. The retained bank matches
 all twelve retail blocks and all four named calls. Its remaining named data
 differences are the existing game/current-player aliases and unclaimed creature
@@ -308,7 +308,7 @@ traits label, not new helper-call discrepancies.
 
 Ordered review narrows the dispatcher residual to its **first** bank arm:
 retail calls vector::size at +0x66d, while the candidate expands it. The second
-arm keeps its call (candidate +0x81e), and the final arm still calls valueOfBank
+arm keeps its call (candidate +0x81e), and the final arm still calls value_of_bank
 (+0x11ff). The second arm's six blocks all match in the separately shifted
 local ranges; both early arms keep the correct pointer-based resource-cost
 calls. Thus the 0.5726-point caller reduction is one missing natural nested
@@ -542,7 +542,7 @@ paste with the DC-proven ordinary call lowered choose_melee from 90.9329% to
 caller. Those results did not refute the source call at DC line 1346.
 
 With native container ownership, the canonical call raises **choose_melee,
-do_general_melee and the two-side getEnchantmentValue to 100%**. One override
+do_general_melee and the two-side get_enchantment_value to 100%**. One override
 is retired. All 42 choose_melee CFG blocks agree, and the retained general-melee
 body also matches. Two displayed choose_melee call-name differences are proved
 shared bodies: its 38-byte vector destructor equals retail's widget-vector

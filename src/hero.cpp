@@ -1962,7 +1962,7 @@ void hero::applyBattleLossTemps()
     applyBattleWinTemps();
 }
 
-TSecondarySkill aiChooseSecondarySkill(const hero* our_hero,
+TSecondarySkill AI_choose_secondary_skill(const hero* our_hero,
                                           TSecondarySkill first,
                                           TSecondarySkill second,
                                           unsigned char complex_choice);
@@ -2108,7 +2108,7 @@ void hero::checkLevel()
                     }
                     if (gpWindowManager->dialogReturn ==
                         DIALOG_RETURN_TIMEOUT) {
-                        giveSS(aiChooseSecondarySkill(
+                        giveSS(AI_choose_secondary_skill(
                                    this, skills[0], skills[1],
                                    !gbInNewGameSetup && playerOwner >= 0), 1);
                     } else if (gpWindowManager->dialogReturn ==
@@ -2121,7 +2121,7 @@ void hero::checkLevel()
                 }
             } else if (skills[0] != eSecSkillNone) {
                 if (skills[1] != eSecSkillNone)
-                    giveSS(aiChooseSecondarySkill(
+                    giveSS(AI_choose_secondary_skill(
                                this, skills[0], skills[1],
                                !gbInNewGameSetup && playerOwner >= 0), 1);
                 else

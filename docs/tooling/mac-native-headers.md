@@ -80,8 +80,8 @@ instruction-order difference as proof of a platform difference:
 | Owner | Shared source |
 |---|---|
 | `game::loadMinePool` | One unsigned byte count and the existing scalar-reader helpers; Windows stays exact. |
-| `valueOfWarFactory` | One cost-pointer traversal for both compilers. |
-| `philAI::getTurnAIVars` | One bonus formula; signed-byte difficulty makes the quarter arithmetic exact. |
+| `value_of_war_factory` | One cost-pointer traversal for both compilers. |
+| `philAI::GetTurnAIVars` | One bonus formula; signed-byte difficulty makes the quarter arithmetic exact. |
 | `NewfullMap::rebuildObjectTypeIndex` | One declaration order, comparison and unsigned-short conversion. |
 | `NewfullMap::readMonsterData` | One signed-short quantity, inherited monster fields, and switch without an invented default assignment. Windows rises from 97.3333% to 98.4017%. Both Complete builds explicitly clear bits 27..30. |
 | `hero::getLevel` | One ordinary helper. VC6 chooses to expand it without a compiler-specific `inline` keyword. |
@@ -96,8 +96,8 @@ lookups and no reporter call, supporting the Windows-only diagnostic calls.
 The Clang palette-temporary branch handles VC6's extension that binds a
 temporary to a mutable reference; it is an editor compatibility case.
 No compiler switches or false inline declarations were added to improve scores.
-With shared source, the Mac comparisons for `valueOfWarFactory` and
-`getTurnAIVars` fall to 51.7045% and 79.2857%, respectively; their named call
+With shared source, the Mac comparisons for `value_of_war_factory` and
+`GetTurnAIVars` fall to 51.7045% and 79.2857%, respectively; their named call
 sequences still agree. Their Windows scores remain 99.4198% and 97.8723%.
 
 A real comparison through this path reproduced all 148 bytes of

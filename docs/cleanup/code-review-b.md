@@ -154,7 +154,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 
 Built and neutral here, then withdrawn so the coordinator's rebase stays
 clean. Reapply them on top of main:
-- cursor: `end_move_hero` `& 0x100` becomes `MAP_EXTRA_MONSTER`. `moveHero`'s
+- cursor: `end_move_hero` `& 0x100` becomes `MAP_EXTRA_MONSTER`. `MoveHero`'s
   stale "Residual 89.83%" paragraph shrinks to the `oldBoat` scope note.
   `ValidMove` gets a bug comment. The `hs_stand_e` change is already the
   other lane's.
@@ -352,7 +352,7 @@ Header proposals (new this batch):
 Levers seen (untouched): seerhut `type_quest::load`, `loadFromMap`,
 `type_skill_quest::doProgressDialog` (closing `HOMM3_RELEASE_VERIFY`),
 `skillQuestTexts` with `type_skill_quest::setDefaultText`; philai
-`getTurnAIVars` (embedded numerator assignment). spells.cpp's "FOUR
+`GetTurnAIVars` (embedded numerator assignment). spells.cpp's "FOUR
 LEVERS"/"THREE LEVERS" notes describe source-shape probes, not LEVER
 commits. No `#pragma` was found in these files.
 
@@ -378,8 +378,8 @@ Read whole: overview (from the town arm of `SetupDynamicStuff` to the
 end), spells (whole body) and philai (from line 400 to the end). With
 batches 6 and 7, all three files are now read in full. Non-exact bodies
 (`TOverviewWindow::windowHandler`, `combatManager::CastSpell`,
-`aiValueOfEvent`, `getSkillValue`) and `game::Overview` (CUR 99.98)
-received comments only; the `getTurnAIVars` lever is untouched.
+`AI_value_of_event`, `get_skill_value`) and `game::Overview` (CUR 99.98)
+received comments only; the `GetTurnAIVars` lever is untouched.
 
 Adopted (exact functions only):
 - overview: the row widget ids use the existing `EOverviewIconId` names
@@ -405,11 +405,11 @@ Adopted (exact functions only):
   `ShowMassSpell` (its "three levers" contradicted the current body) and
   `ShowSpellMessage`; `field_NN` and Hungarian spellings in comments
   replaced.
-- philai: `wantsSkill` uses `kNumSecSkillsPerHero`/`kNumSecSkills`; the
+- philai: `wants_skill` uses `kNumSecSkillsPerHero`/`kNumSecSkills`; the
   `type_spellvalue` constructor reads `ePriSkillPower`;
-  `valueOfPyramid`'s guardians are `CREATURE_GOLD_GOLEM`/
+  `value_of_pyramid`'s guardians are `CREATURE_GOLD_GOLEM`/
   `CREATURE_DIAMOND_GOLEM` (`armyGroup::Add`'s `armyType`) and its
-  Wisdom test `eMasteryExpert`. `getSkillValue`'s dated probe chronicle
+  Wisdom test `eMasteryExpert`. `get_skill_value`'s dated probe chronicle
   (non-exact, comment only) is condensed to the current residual, the
   source facts the body keeps and the probes that did not help.
 
@@ -434,7 +434,7 @@ Not applied:
 | `spells.cpp` `AbleToSummonElemental` | `m_summonedElemental[side] == -1` | `int` field; `CREATURE_NONE` not fixed by its type |
 | `spells.cpp` `MirrorImage` | `m_facing == 0/1` | `EFacing`'s names (`FACING_ATTACKER = 0`) read the other way round from `SummonElemental`'s `m_facing = 1 - side`; left numeric |
 | `philai.cpp` | hero visit bits `m_flags & 1/2/4/8/0x10/...`, bank bit `0x2000000`, the `-500000000` combat sentinel | no names (header proposal below) |
-| `philai.cpp` `getSkillValue`, `aiValueOfEvent` | `getPrimarySkill(0/2/3)`, the 2000/1000 gold prices | non-exact |
+| `philai.cpp` `get_skill_value`, `AI_value_of_event` | `getPrimarySkill(0/2/3)`, the 2000/1000 gold prices | non-exact |
 
 Header proposals (new this batch):
 1. `overview.h`: rename the `*_SECOND_ROW_FIRST_ID` bands
@@ -447,14 +447,14 @@ Header proposals (new this batch):
    start mid-sentence: "this category;", "category, incremented ...",
    "count labels here; ...").
 3. `hero.h`: names for the per-hero visit bits of `m_flags` that
-   `aiValueOfEvent` and philai's helpers test (1 well, 2 stables, 4 buoy,
+   `AI_value_of_event` and philai's helpers test (1 well, 2 stables, 4 buoy,
    8 clover field, 0x10 and 0x2000000 idol, 0x20 and
    0x8000000/0x10000000/0x20000000 fountain of fortune, 0x40 watering hole,
    0x80 oasis, 0x100 and 0x4000000 temple, 0x2000 faerie ring, 0x4000
    fountain of youth, 0x8000 mermaid, 0x10000 rally flag), alongside the
    boat bit 0x40000.
 
-Levers and pins seen: philai `getTurnAIVars` (untouched, including its
+Levers and pins seen: philai `GetTurnAIVars` (untouched, including its
 comment). No `#pragma` in these three files.
 
 Validation: see the hand-back of this batch (all-units game fast build,
@@ -469,7 +469,7 @@ continuation runs are realigned. No MAX change in those four units.
 ai (read whole; `AICheckRetreat`, 98.49%, untouched): `m_nextAction`
 6/7/10/12 use the `EAIOrder` names (0/2/3/8/9 have none);
 `getSpellTime` slots 59/60/62/70/72 are `SPELL_BERSERK/HYPNOTIZE/BLIND/
-STONE/BIND`; `getBestSpellValue(SPELL_VALUE_DAMAGE)`; the bool predicates
+STONE/BIND`; `get_best_spell_value(SPELL_VALUE_DAMAGE)`; the bool predicates
 return `false`/`true`; `simulateCombat`'s offset-named locals are named
 after their fields; stale `field_NN` and army.h notes fixed. Bug marked:
 `mark_firewalls` and `markMoat` pass `m_lowestAttack` as both the attack
@@ -532,7 +532,7 @@ Adopted (exact functions only):
 - `attempt_step` reads mapcell's `m_canBuildShip` bit instead of
   `m_cellFlags & 0x800` (byte-identical); its "first admitted reader"
   comment went.
-- The second and third TU-local declarations of `aiResourceCost` and
+- The second and third TU-local declarations of `AI_resource_cost` and
   `CanBuy` are removed (no score change).
 - Comments: dated score chronicles condensed to their source facts and
   failed probes where the function is now exact (`buy_creatures`,
@@ -1104,7 +1104,7 @@ Consistency pass, the part that is done (each in its own commit):
 - `CREATURE_NONE` for the empty army slot at four exact sites
   (adventuremapwindow twice, creature_bank, game).
 - `hero::HERO_FLAG_*` for the 38 visit-bit tests in setRolloverText,
-  quickInfo (advmgr) and aiValueOfEvent, valueOfIdol (philai); non-exact,
+  quickInfo (advmgr) and AI_value_of_event, value_of_idol (philai); non-exact,
   scores unchanged.
 - `SPELL_BERSERK` in army's doAttack; `TOWN_DWELLING_SLOTS` in ai_player's
   calculate_demand and value_of_hiring; non-exact, scores unchanged.
@@ -1192,7 +1192,7 @@ kept CUR = MAX to the last digit):
 | spells `castSpell` | `NORMAL_DIALOG_DEFAULT`, `TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID` with `WIDGET_DIMMED \| WIDGET_UPDATE`, `eSpellEffectLightningBolt`, `getSpellTime(SPELL_HYPNOTIZE)` | 99.98393 |
 | overview `windowHandler` | `WINDOW_SCREEN_WIDTH/HEIGHT` (2) | 98.29183 |
 | campaignbrief constructor, `CampaignBriefHandler` | `NORMAL_DIALOG_DEFAULT` (2), `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT` for four `static_cast<font::TColor>`, justify (7), `WINDOW_SCREEN_*` (2); `NORMAL_DIALOG_POPUP` (3) | 99.81708, 91.02702 |
-| philai `getSkillValue` | `ePriSkillAttack/Power/Knowledge` (13) | 99.94382 |
+| philai `get_skill_value` | `ePriSkillAttack/Power/Knowledge` (13) | 99.94382 |
 | advmgr `quickInfo` | `NORMAL_DIALOG_POPUP` | 98.95628 |
 | advmgr `setRolloverText`, `quickInfo` | the six idol, temple and fountain visit sums: `hero::HERO_FLAG_*` for twelve `0x...UL` terms | 98.86061, 98.95628 |
 | button hotkeys (recruit, hiscore, puzzlewindow, armygrp, campaignbrief, viewwrld, overview, kb, adventuremapwindow) | `KEYCODE_ESCAPE/ENTER` and the letters with names (`C`, `S`, `V`, `P`, `T`, `A`) | exact, except the campaignbrief constructor |
@@ -1211,7 +1211,7 @@ site), `EMagicTerrain` (above).
 
 Comment sweep of the batch 1-12 files: every comment that gives a score
 was matched against the function it sits on. Two present-tense residuals on
-exact functions were reworded (philai `getTurnAIVars`, game
+exact functions were reworded (philai `GetTurnAIVars`, game
 `transmitSaveGame`). The rest are probe records, lever notes or describe
 functions still below 100, and stay. No comment names a constant or
 enumerator that lane A retired.

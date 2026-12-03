@@ -761,7 +761,7 @@ void advManager::DoEventArena(hero* current_hero, NewmapCell* cell,
 
 void AI_equip_artifacts(hero* currentHero);
 
-long aiValueOfEvent(const hero* current_hero, type_point point);
+long AI_value_of_event(const hero* current_hero, type_point point);
 
 // It takes the POINT, not the cell, and re-fetches through GetCell -
 // which is what its `push point / call GetCell` opening says and what
@@ -832,7 +832,7 @@ void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
-    } else if (aiValueOfEvent(current_hero, point) <= 0) {
+    } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
     }
 
@@ -882,7 +882,7 @@ void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
-    } else if (aiValueOfEvent(current_hero, point) <= 0) {
+    } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
     }
 
@@ -971,7 +971,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
             }
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return;
-        } else if (aiValueOfEvent(current_hero, point) <= 0) {
+        } else if (AI_value_of_event(current_hero, point) <= 0) {
             return;
         }
 
@@ -1091,7 +1091,7 @@ void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
 // AI_join_decision (0x52bc60) and townmgr.obj's armyGroup-overload join
 // dialog (0x5d11d0 family). Both declarations repeat verbatim at the
 // monsters_* family below.
-void aiJoinDecision(hero* current_hero, TCreatureType creature,
+void AI_join_decision(hero* current_hero, TCreatureType creature,
                     short amount);
 void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flag);
 
@@ -1387,7 +1387,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         } else if (human_player) {
             joinDialogNeeded = true;
         } else {
-            aiJoinDecision(current_hero, type, amount);
+            AI_join_decision(current_hero, type, amount);
         }
         rewardGiven = true;
     }
@@ -1439,7 +1439,7 @@ void advManager::DoEventBlackBox(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
-    } else if (aiValueOfEvent(current_hero, point) <= 0) {
+    } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
     }
 
@@ -1670,7 +1670,7 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             return;
-    } else if (aiValueOfEvent(current_hero, point) <= 0) {
+    } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
     }
 
@@ -1728,7 +1728,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                              -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
                     return;
-            } else if (aiValueOfEvent(current_hero, point) <= 0) {
+            } else if (AI_value_of_event(current_hero, point) <= 0) {
                 return;
             }
             if (DoCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
@@ -1801,7 +1801,7 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
     } else {
         if (currentGenerator.getOwner() == g_netLocalGamePos
             || currentGenerator.getOwner() < 0)
-            aiPurchaseCreatures(current_hero, &currentGenerator);
+            AI_PurchaseCreatures(current_hero, &currentGenerator);
     }
 }
 
@@ -1856,7 +1856,7 @@ void advManager::do_event_dragon_city(hero* current_hero, NewmapCell* cell,
             return;
     }
 
-    if (!human_player && aiValueOfEvent(current_hero, point) <= 0)
+    if (!human_player && AI_value_of_event(current_hero, point) <= 0)
         return;
     CreatureBankEvent(current_hero, cell, "", point,
                       human_player);
@@ -2157,7 +2157,7 @@ inline bool spell_level_order::operator()(ESpellId first,
 // is the AI's alternative to the human's HeroSwap on the very same
 // branch. Declared file locally, the AI_approximate_strength precedent.
 static void exchange_spells(hero* first_hero, hero* second_hero);
-void aiFriendlyHeroMeeting(hero* current_hero, hero* otherHero);
+void AI_friendly_hero_meeting(hero* current_hero, hero* otherHero);
 
 // game::GetHero is inlined at the top - its `-1` arm gives the null hero
 // the cell can carry - and so is game::OnSameTeam.
@@ -2183,7 +2183,7 @@ void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
         if (human_player)
             HeroSwap(current_hero, target_hero);
         else
-            aiFriendlyHeroMeeting(current_hero, target_hero);
+            AI_friendly_hero_meeting(current_hero, target_hero);
         return;
     }
 
@@ -2394,7 +2394,7 @@ void advManager::DoEventLibrary(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
-TPrimarySkill aiChooseMagicSkill(hero* current_hero);
+TPrimarySkill AI_ChooseMagicSkill(hero* current_hero);
 
 // `game* g = gpGame;` is spelled out, as in the war school.
 VA(0x004a33e0, 0x1AD)
@@ -2440,9 +2440,9 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
             break;
         }
     } else {
-        if (aiValueOfEvent(current_hero, point) <= 0)
+        if (AI_value_of_event(current_hero, point) <= 0)
             return;
-        skill = aiChooseMagicSkill(current_hero);
+        skill = AI_ChooseMagicSkill(current_hero);
     }
 
     current_hero->adjustPrimarySkill(skill, 1);
@@ -2576,7 +2576,7 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return;
-        } else if (aiValueOfEvent(current_hero, point) <= 0) {
+        } else if (AI_value_of_event(current_hero, point) <= 0) {
             return;
         }
 
@@ -2774,7 +2774,7 @@ void advManager::do_event_pyramid(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
-    } else if (aiValueOfEvent(current_hero, point) <= 0) {
+    } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
     }
 
@@ -2860,7 +2860,7 @@ void advManager::DoEventRallyFlag(hero* current_hero, NewmapCell* cell,
     updBottomView(1, 1, 1);
 }
 
-void aiRecruitRefugees(hero* currentHero, TCreatureType type, short* number);
+void AI_RecruitRefugees(hero* currentHero, TCreatureType type, short* number);
 
 VA(0x004a4600, 0x17C)
 DC_ADDRESS(0x094d84, 0x11e)
@@ -2916,7 +2916,7 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                     return;
             }
-        } else if (aiValueOfEvent(current_hero, point) <= 0) {
+        } else if (AI_value_of_event(current_hero, point) <= 0) {
             return;
         }
 
@@ -3216,7 +3216,7 @@ void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
     current_hero->addSpell(spell);
 }
 
-int aiVisitSirens(const hero* current_hero, armyGroup& army);
+int AI_VisitSirens(const hero* current_hero, armyGroup& army);
 
 VA(0x004a5980, 0x100)
 DC_ADDRESS(0x095a34, 0x11e)
@@ -3232,7 +3232,7 @@ void advManager::DoEventSiren(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    int experience = aiVisitSirens(current_hero, current_hero->heroArmy);
+    int experience = AI_VisitSirens(current_hero, current_hero->heroArmy);
     if (experience) {
         if (human_player) {
             sprintf(gText,
@@ -3271,7 +3271,7 @@ void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                     return;
             }
-        } else if (aiValueOfEvent(current_hero, point) <= 0) {
+        } else if (AI_value_of_event(current_hero, point) <= 0) {
             return;
         }
 
@@ -3459,7 +3459,7 @@ void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
 
 // The AI arm of DoTreasureDialog reaches this philai helper before the
 // declaration accompanying its later tree-of-knowledge callers.
-unsigned char aiChooseResourceOrExperience(const hero* current_hero,
+unsigned char AI_choose_resource_or_experience(const hero* current_hero,
                                            EGameResource resource,
                                            int cost, int value);
 
@@ -3485,7 +3485,7 @@ void advManager::DoTreasureDialog(hero* current_hero, int amount,
         takeGold = gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT
             || gpWindowManager->dialogReturn == DIALOG_RETURN_CHOICE_1;
     } else {
-        takeGold = aiChooseResourceOrExperience(current_hero, GOLD, amount,
+        takeGold = AI_choose_resource_or_experience(current_hero, GOLD, amount,
                                                 experience);
     }
 
@@ -3575,7 +3575,7 @@ void advManager::DoEventTreeOfKnowledge(hero* currentHero,
                 -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
                 return;
-        } else if (aiChooseResourceOrExperience(currentHero, GOLD, 2000,
+        } else if (AI_choose_resource_or_experience(currentHero, GOLD, 2000,
                                                     experience)) {
             return;
         }
@@ -3596,7 +3596,7 @@ void advManager::DoEventTreeOfKnowledge(hero* currentHero,
                 -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
                 return;
-        } else if (aiChooseResourceOrExperience(currentHero, GEMS, 10,
+        } else if (AI_choose_resource_or_experience(currentHero, GEMS, 10,
                                                     experience)) {
             return;
         }
@@ -3726,8 +3726,8 @@ void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
         EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
 }
 
-void aiJoinDecision(hero* current_hero, TCreatureType creature, short amount);
-unsigned char aiBribeMonsters(const hero* current_hero, NewmapCell* cell,
+void AI_join_decision(hero* current_hero, TCreatureType creature, short amount);
+unsigned char AI_bribe_monsters(const hero* current_hero, NewmapCell* cell,
                               TCreatureType type, short amount,
                               long gold_cost);
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
@@ -3755,7 +3755,7 @@ void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
             monsters_fight(current_hero, cell, point, human_player);
             return;
         }
-    } else if (aiValueOfEvent(current_hero, point) > 0) {
+    } else if (AI_value_of_event(current_hero, point) > 0) {
         monsters_fight(current_hero, cell, point, false);
         return;
     }
@@ -3803,7 +3803,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
         if (human_player)
             do_monster_join_dialog(current_hero, monType, numMons);
         else
-            aiJoinDecision(current_hero, monType, numMons);
+            AI_join_decision(current_hero, monType, numMons);
     }
 
     monsters_give_reward(current_hero, cell, human_player);
@@ -3834,7 +3834,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
         return false;
 
     if (!human_player) {
-        if (!aiBribeMonsters(current_hero, cell, monType, numMons, cost))
+        if (!AI_bribe_monsters(current_hero, cell, monType, numMons, cost))
             return false;
     } else {
         if (numMons == 1) {
@@ -3866,7 +3866,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
         if (human_player)
             do_monster_join_dialog(current_hero, monType, numMons);
         else
-            aiJoinDecision(current_hero, monType, numMons);
+            AI_join_decision(current_hero, monType, numMons);
     }
 
     monsters_give_reward(current_hero, cell, human_player);
@@ -4066,7 +4066,7 @@ void advManager::DoEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
             break;
         }
     } else {
-        if (aiChooseResourceOrExperience(currentHero, GOLD, 1000,
+        if (AI_choose_resource_or_experience(currentHero, GOLD, 1000,
                               currentHero->getExperienceIncrement()))
             return;
         if (currentHero->getPrimarySkill(ePriSkillAttack)
@@ -4440,7 +4440,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case BLACK_MARKET:
         if (!human_player)
-            aiVisitBlackMarket(current_hero,
+            AI_visit_black_market(current_hero,
                                   &gpGame->BlackMarkets[cell->m_extraInfo]);
         else
             DoBlackMarket(current_hero,
@@ -4585,7 +4585,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             current_hero->checkLevel();
         }
         if (!human_player)
-            aiEnterGarrison(current_hero, thisGarrison);
+            AI_enter_garrison(current_hero, thisGarrison);
         else
             DoEventGarrison(current_hero, thisGarrison);
         break;
@@ -4595,7 +4595,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case HILL_FORT:
         if (!human_player) {
-            aiVisitHillFort(current_hero);
+            AI_visit_hill_fort(current_hero);
         } else {
             gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
             gpMouseManager->ShowPointer(1);
@@ -4948,7 +4948,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     }
     case UNIVERSITY:
         if (!human_player || g_goSolo) {
-            aiVisitUniversity(current_hero,
+            AI_visit_university(current_hero,
                                 cell->getUniversity());
         } else {
             gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
@@ -4967,7 +4967,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case WAR_MACHINE_FACTORY:
         if (!human_player) {
-            aiVisitWarFactory(current_hero);
+            AI_visit_war_factory(current_hero);
         } else {
             NormalDialog((*g_adventureEventText)[
                              ADV_EVENT_TEXT_WAR_MACHINE_FACTORY_PROMPT],
@@ -5142,7 +5142,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         if (human_player)
             thisTown->View(0);
         else
-            aiEnterTown(currentHero, thisTown);
+            AI_enter_town(currentHero, thisTown);
     } else if (!thisTown->get_army().HasCreatures()
                && (thisTown->occupyingHero < 0
                    || thisTown->occupyingHero == currentHero->id)) {
@@ -5169,7 +5169,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         if (human_player)
             thisTown->View(0);
         else
-            aiEnterTown(currentHero, thisTown);
+            AI_enter_town(currentHero, thisTown);
     } else {
         hero* defender;
         armyGroup* defendingArmy;
@@ -5381,7 +5381,7 @@ short advManager::RecruitEvent(hero* who, TCreatureType creature, short availabl
                            eCreatureNone, NULL);
         gpExec->DoDialog(&dialog);
     } else {
-        aiRecruitRefugees(who, creature, &available);
+        AI_RecruitRefugees(who, creature, &available);
     }
     return available;
 }
@@ -5564,7 +5564,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
                     who, bank.reward_creature,
                     bank.reward_creatures);
             else
-                aiJoinDecision(who,
+                AI_join_decision(who,
                                  bank.reward_creature,
                                  bank.reward_creatures);
         }
@@ -5596,7 +5596,7 @@ void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, cons
                      -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
             return;
-    } else if (aiValueOfEvent(current_hero, point) <= 0) {
+    } else if (AI_value_of_event(current_hero, point) <= 0) {
         return;
     }
 

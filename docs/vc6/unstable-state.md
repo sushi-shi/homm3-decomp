@@ -82,7 +82,7 @@ function left 0.
 | --- | ---: | ---: | --- |
 | `combatManager::show_creature_spell_error` (drawing, first in the unit) | 1 | 0 | Retail's drawing range opens with the ten `terrain.h` mask initializers (see below), as Dreamcast's drawing.obj does. Including `terrain.h` gives 100. |
 | `loadSeerHutTextColumn` (seerhuttext, 99.96%) | 1 | 0 | Retail opens the unit with the initializer pairs of the two column tables and the name vector, and the generated constructors and destructors, all before `0x56c120`. Defining the tables above the loader reproduces those sizes and that order, and gives 100. |
-| `aiEnterTown` (philai, 99.96%) | 0 | 1 | Retail has it 14th by address, after `considerGarrisoning` (`0x525200`), yet retail needs it to be the unit's first globally optimized function. Either the 13 retail functions before it did not go through the global optimizer (for example, they sat in a `#pragma optimize("g", off)` region), or retail's address order is not its compile order here. Open. |
+| `AI_enter_town` (philai, 99.96%) | 0 | 1 | Retail has it 14th by address, after `consider_garrisoning` (`0x525200`), yet retail needs it to be the unit's first globally optimized function. Either the 13 retail functions before it did not go through the global optimizer (for example, they sat in a `#pragma optimize("g", off)` region), or retail's address order is not its compile order here. Open. |
 
 **Terrain-mask runs open the following TU.** Retail has the run of ten
 `terrain.h` mask initializers (sizes 89, 96, 97, 95 × 7) 89 times, almost
@@ -267,7 +267,7 @@ assemblies. Output: `build/vc6/unstable-state/walls.{jsonl,md}`.
 
 The two reachable walls are both phase cases:
 
-* `aiEnterTown` (0x5253d0) at phase 0;
+* `AI_enter_town` (0x5253d0) at phase 0;
 * `loadSeerHutTextColumn` (0x56c120) at phase 1.
 
 No wall needs a declaration offset or a callee prefix. The 226 are source
@@ -289,14 +289,14 @@ that scores higher than the current one:
 | function | current | best | state | verdict |
 | --- | ---: | ---: | --- | --- |
 | `initialize_game_data` | 94.07 | 100 | offset 13..26 | real handles not yet identified |
-| `aiEnterTown` | 99.96 | 100 | phase 0 | no arrangement gives 0 (see below) |
+| `AI_enter_town` | 99.96 | 100 | phase 0 | no arrangement gives 0 (see below) |
 | `transmitSaveGame` | 97.40 | 97.43 (= MAX) | offset 5, 8, 9.. | lead only |
 | `AICheckRetreat`, `purchase_building`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `SetupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
 | `TSingleSelectionWindow` ctor, `getHeaders` | 96.41, 94.69 | 96.90, 95.79 | callee prefix | reachability unconfirmed |
 | `AI_AttemptMove`, `giveArtifact`, `type_quest::loadFromMap`, `type_skill_quest::doProgressDialog` | | +0.02..+1.03 | callee prefix with template members | reachability unconfirmed |
 
 **Phase 0 mid-TU.** Seven functions are closer to retail with phase 0, and
-none of them is the first function in its TU. `aiEnterTown` is exact
+none of them is the first function in its TU. `AI_enter_town` is exact
 there. Under the model, every function compiled above them leaves 1. All
 seven have a predecessor with a loop, but so do 21 of the 78 functions that
 need 1, so loops do not explain it. This is open for the phase-flag
@@ -331,12 +331,12 @@ the build's objdiff. Seven rows have no body in our object (six generated
 Only 35 of the 244 compared functions respond to phase or offset at all
 (25 to phase, 10 to offset, 2 to both). No non-exact function has an
 assembly above MAX at its current phase under any offset: the offset axis
-only moves CUR between MAX and lower classes (`aiEnterTown`, `doAttack`,
+only moves CUR between MAX and lower classes (`AI_enter_town`, `doAttack`,
 `transmitSaveGame`, `writeMapHeader`, `oldmain`, ...).
 
 * **Phase 1 needed, ours 0:** `loadSeerHutTextColumn`. Defining its unit's
   tables above it, as retail's object order shows, gives the phase and 100.
-* **Phase 0 needed, not first in the TU:** `aiEnterTown` (exact at phase 0,
+* **Phase 0 needed, not first in the TU:** `AI_enter_town` (exact at phase 0,
   k = 4..56), and better-not-exact `type_dialog_icon::set` (99.95 -> 99.97),
   `DoCombat` (97.82 -> 97.83), `hero::initialize` (97.36 -> 97.40),
   `AICheckRetreat` (95.24 -> 95.71), `purchase_building` (94.13 -> 94.29)

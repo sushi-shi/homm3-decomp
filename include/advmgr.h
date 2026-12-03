@@ -202,7 +202,7 @@ extern unsigned long giForceSwitchMusic;
 // Retail .bss 0x69928c and the manager that lives there. InitMainClasses
 // (0x4edb40) allocates it LAST, immediately after gpSearchArray, and
 // Complete InitMainClasses calls philAI::philAI (0x524360) and stores
-// the result at 0x69928c; Main calls philAI::doAI (0x525e80).
+// the result at 0x69928c; Main calls philAI::DoAI (0x525e80).
 class philAI;
 extern philAI* gpPhilAI;
 

@@ -199,7 +199,7 @@ Important baseline exceptions and interactions:
 - `singleselectionwindow.cpp:271`: removing auto-inline suppression improves
   `generateRandomMap` from 92.6386% to 97.9759%, but lowers
   `setupScenarioOptions` from 100% to about 90.15%.
-- `philai.cpp:817`: `valueOfBank` reaches 100%, but `aiValueOfEvent` falls from
+- `philai.cpp:817`: `value_of_bank` reaches 100%, but `AI_value_of_event` falls from
   about 98.03% to 97.46%.
 - `remote.cpp:1842`: a destructor reaches 100%, but an exact copy body
   disappears and `wait` falls from about 90.65% to 75.07%.
@@ -565,7 +565,7 @@ establish that the remaining overrides elsewhere are necessary.
 A fresh deletion audit at `6d71f4c3` exhausts all 241 regions in 34 TUs:
 231 isolated removals lose only, four have mixed effects, four improve only,
 and two keep tracked scores but change emitted code. The four positive sites
-are in `markShipyards`; this is a new lead after the shared map-accessor
+are in `mark_shipyards`; this is a new lead after the shared map-accessor
 recovery, not a repetition of the earlier deletion verdicts.
 
 The matching pass restores `mark_shipyards`, `clear_shipyards`, `RestoreMouse`
@@ -584,9 +584,9 @@ shipyard depth fences.
 | Remaining ordinary movement helpers and town early return | 33 | 7 |
 
 The raw highest score, 93.3304%, retains the old forced shipyard enclosure;
-89.6719% still forces `checkForTown`. Neither score proves that declaration.
+89.6719% still forces `check_for_town`. Neither score proves that declaration.
 The adopted ordinary four-helper source removes all seven fences and improves
-`moveHero` from 86.3549% to 86.6362%. Direct/reference point arguments in that
+`MoveHero` from 86.3549% to 86.6362%. Direct/reference point arguments in that
 fully ordinary family score 86.2031%; keeping the copied point value avoids
 that loss. No other tracked `philai` score changes. All 126 other emitted
 function spans have identical raw bytes, with no added or removed functions.
@@ -679,7 +679,7 @@ could not disappear across that call. Its randomizer also fills the native
 record directly, with no elemental initialization.
 
 All three retained calls to 0x5d2d80 are in Conflux branches: two in
-`aiEnterTown` (0x5253d0), one in `valueOfTownVisitBonuses` (0x52b1e0).
+`AI_enter_town` (0x5253d0), one in `valueOfTownVisitBonuses` (0x52b1e0).
 `townManager::doUniversity` expands the same four stores. The ordinary member
 `initializeMagicSkills`, defined at the same townmgr source position and
 explicitly called at those four sites, models that role. Its name and historical
@@ -950,7 +950,7 @@ for the positive compiler-generated-member evidence and precise residual.
 
 The bank-resource checkpoint retires one further depth override and restores
 two canonical source calls: the ordinary player-ID resource-cost overload
-forwards to the pointer overload, and valueOfBank calls the ID overload as
+forwards to the pointer overload, and value_of_bank calls the ID overload as
 Dreamcast proves. The coupled boundary recovery itself preserves the complete
 philai object. Removing the shared size fence makes the retained bank exact;
 only the first dispatcher expansion now expands size where retail calls it.
@@ -1046,7 +1046,7 @@ min/max are restored too. See the
 [container/melee controls](../vc6/source-families.md#ai-combat-container-ownership-and-canonical-melee)
 and [mass/value controls](../vc6/source-families.md#ai-mass-damage-familiar-predicate-and-value-wrapper-boundaries).
 
-choose_melee, do_general_melee and two-side getEnchantmentValue become exact.
+choose_melee, do_general_melee and two-side get_enchantment_value become exact.
 get_resurrection_value's initial min-wrapper dip is recovered to 100% with a
 named capped value. Real residuals remain: initialize_creatures is 83.4275%
 against its old 91.9548% HIST, its retained `_Unguarded_partition` body is

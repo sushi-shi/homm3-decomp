@@ -311,7 +311,7 @@ Concrete work discovered by the expanded campaign:
 Subsequent focused matching added TU-static and class-static data support,
 canonical helper references without Windows VAs, and reviewed code-section
 literals and named const arrays. Actual Mac comparisons now run for
-`getTurnAIVars` and `do_best_purchase`. The test count above belongs to the
+`GetTurnAIVars` and `do_best_purchase`. The test count above belongs to the
 earlier tooling checkpoint; the current full build reran the integrated gates.
 
 The ResourceManager lane independently bounded and SHA-verified CodeWarrior's
@@ -354,11 +354,11 @@ The `philAI::moveHero` Mac pair now has equal 884-byte bodies and 21 ordered
 calls at matching offsets. Writing the source dimension product in the Mac
 retail order raised its byte agreement from 95.25% to 98.08% (867/884),
 while an earlier focused VC6 build kept Windows at 97.03%. A subsequent
-Dreamcast-supported named cell local in `markShipyards` made the Windows
+Dreamcast-supported named cell local in `mark_shipyards` made the Windows
 bitfield store match retail directly. The current Windows byte score is
 95.88% because the shorter expansion shifts later bytes, but CFG alignment
 improved to 79/79 blocks (78 exact, one size-only) with all 49 branches and
-32 calls aligned. The sole size block is `clearShipyards`' address mode:
+32 calls aligned. The sole size block is `clear_shipyards`' address mode:
 candidate adds `0xc` to the cell pointer before clearing the flag, while
 retail clears at `[eax+0xc]`. Naming the cell in both helpers removed that
 size block but changed an unrelated tail call, so the mark-only source model
@@ -383,7 +383,7 @@ different stack frame. Windows remains 99.98% with 63/63 exact CFG blocks;
 the effective threshold-table address agrees despite a different COFF
 symbol/addend representation.
 
-`philAI::getTurnAIVars` uses a Mac arithmetic form independently supported by
+`philAI::GetTurnAIVars` uses a Mac arithmetic form independently supported by
 the Mac target and Dreamcast: it forms the difficulty quarter once, subtracts
 it for the computer share, then adds it for the human share. Mac rose from
 79.76% to 88.70% with equal 416-byte bodies and both calls aligned. A

@@ -322,7 +322,7 @@ two expanded/two retained trailer reads remain unresolved; neither family
 is adopted, and the exact helpers keep their original source expressions.
 
 AI castSpell (0x425bd0) closes from 86.7910% when its pasted resurrection
-valuation loop returns to the ordinary, const getSummoningValue helper
+valuation loop returns to the ordinary, const get_summoning_value helper
 called at DC1033. This reduces the caller's expansion budget and restores
 both unrelated mass-damage call decisions. The full restoration also keeps
 DC988's SpellIsAvailable and DC1072's cast_summoning calls. All 23 named
@@ -363,7 +363,7 @@ states emit five reproduced objects: ordered guards with either a break or
 first-success return remain exact, while one combined condition gives
 89.0061%. The helper stays static and has no retained retail body. Restoring
 the reference-qualified AI interfaces and canonical get_total, get_mana and
-valueOfExperience calls also preserves all current scores, including callers
+value_of_experience calls also preserves all current scores, including callers
 in events, command and townmgr.
 
 ### System-options helper recovery and a nested reserve limit
