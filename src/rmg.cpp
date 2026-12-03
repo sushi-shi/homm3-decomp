@@ -9325,17 +9325,6 @@ void TRmgMapItem::setTerrain(int terrain, int frame,
     m_tileData.m_terrainFlipY = flipY;
 }
 
-// Retail keeps this lookup out of line inside nested reset, discard and
-// outline expansions, so its /Ob2 cost exceeds the free threshold of 40: the
-// direct return costs 39 and always expanded; the named index costs 44.
-// The three-coordinate position overload keeps its direct return (cost 53):
-// any 55..58 spelling loses connectZones' floodShipyardWater expansion.
-VA(0x00546990, 0x1E) // anchor-callee reset expansions; Complete-only helper
-TRmgMapItem* type_random_map::getMapItem(int x, int y)
-{
-    int index = y * m_mapWidth + x;
-    return &m_mapItems[index];
-}
 
 VA_COMPGEN(0x00404200, 0x209, VECTOR_INSERT, Int)
 

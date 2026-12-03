@@ -1429,7 +1429,19 @@ public:
     int getHeight() const { return m_mapHeight; }
     int getNumberLevels() const { return m_numberLevels; }
 
-    TRmgMapItem* getMapItem(int x, int y);
+    // Retail keeps this lookup out of line inside nested reset, discard and
+    // outline expansions, so its /Ob2 cost exceeds the free threshold of 40:
+    // the direct return costs 39 and always expanded; the named index costs
+    // 44. The three-coordinate position overload keeps its direct return
+    // (cost 53): any 55..58 spelling loses connectZones' floodShipyardWater
+    // expansion. Mac retail expands it in canPlaceTreasureGroup and
+    // commitTreasureGroup where the Mac candidate called it: a header inline.
+    VA(0x00546990, 0x1E) // anchor-callee reset expansions; Complete-only helper
+    TRmgMapItem* getMapItem(int x, int y)
+    {
+        int index = y * m_mapWidth + x;
+        return &m_mapItems[index];
+    }
     // Mac addGuard copies a complete XY argument at 0x233228, 0x233490 and
     // 0x2335cc before the surface indexing expansion, and expands this
     // point-valued lookup where it calls nothing: a header inline through the

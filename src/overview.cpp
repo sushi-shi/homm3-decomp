@@ -1057,6 +1057,10 @@ void TOverviewWindow::DoFlaggableButtons(int which)
 // codeY 20..26 are the seven mine-count texts (one per resource, filled
 // from the mine pool scan) and codeY 27 is the daily-income text; neither
 // symbol stream names them.
+// Residual (99.98): the mine walk's owner load addresses [esi + edi] where
+// retail has [edi + esi] (same registers, begin in edi). Byte-flat: an int
+// index; worse: the call on the comparison's left (99.95). Mac and Dreamcast
+// read every field through a fresh subscript, as here.
 VA(0x0051e8d0, 0x57B)
 DC_ADDRESS(0x106e90, 0x7d6)
 MAC_ADDRESS(0x1363e4, 0x8cc)
