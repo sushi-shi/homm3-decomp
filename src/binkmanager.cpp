@@ -123,7 +123,7 @@ MAC_ADDRESS(0x25d6ac, 0x19c)
 void BinkManager::openBink(int id, int x, int y, int w, int h, int loop,
                    bool useDirtyRects)
 {
-    if (gbNoSound == 0 && gpSoundManager->m_ds != NULL
+    if (gbNoSound == 0 && gpSoundManager->ds != NULL
         && gConfig.m_soundVolume != 0)
         g_binkSound = 1;
     else

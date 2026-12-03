@@ -5029,7 +5029,7 @@ void advManager::doEvent(NewmapCell* eventCell, type_point point)
     updBottomView(1, 1, 1);
     advWindow->updateResourceDisplay(true, true);
 
-    if (!gpSoundManager->m_mp3Playing)
+    if (!gpSoundManager->MP3Playing)
         gpSoundManager->resumeStream();
     if (gpGame->m_mapHeader.m_victoryCondition.checkForTotalCreatures())
         checkEndGame(0);

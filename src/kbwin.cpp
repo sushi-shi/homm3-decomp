@@ -200,7 +200,7 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
                     g_appDeactivated = 0;
                 }
             } else {
-                if (gpSoundManager->musicPlaying() || gpSoundManager->m_mp3Playing)
+                if (gpSoundManager->musicPlaying() || gpSoundManager->MP3Playing)
                     g_musicWasPlaying = 1;
                 gpSoundManager->pauseSamples();
                 if (!gbRemoteOn)

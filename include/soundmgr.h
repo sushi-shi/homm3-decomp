@@ -119,7 +119,7 @@ public:
     };
 
     int m_mssHandle;
-    HDIGDRIVER m_ds;
+    HDIGDRIVER ds;
     int m_samples;
     ds_memsample* m_sampleHandles[14];
     int m_sampleNum;
@@ -129,10 +129,10 @@ public:
     signed char m_currentTerrainMusic;
     int m_playSounds;
     int m_changeSounds;
-    unsigned char m_mp3Playing;
-    CRITICAL_SECTION m_sectionSoundCall;
-    CRITICAL_SECTION m_sectionMp3Change;
-    CRITICAL_SECTION m_sectionMp3NameChange;
+    unsigned char MP3Playing;
+    CRITICAL_SECTION section_sound_call;
+    CRITICAL_SECTION section_MP3_change;
+    CRITICAL_SECTION section_MP3_name_change;
 
     soundManager();
 
@@ -142,9 +142,9 @@ public:
     DC_ADDRESS(0x0e6ebc, 0x38)
     ~soundManager()
     {
-        DeleteCriticalSection(&m_sectionSoundCall);
-        DeleteCriticalSection(&m_sectionMp3Change);
-        DeleteCriticalSection(&m_sectionMp3NameChange);
+        DeleteCriticalSection(&section_sound_call);
+        DeleteCriticalSection(&section_MP3_change);
+        DeleteCriticalSection(&section_MP3_name_change);
     }
     virtual int open(int newPriority);
     virtual void close();

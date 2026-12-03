@@ -485,7 +485,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case MUSIC_VOLUME_8_ID:
                     case MUSIC_VOLUME_9_ID:
                     {
-                        if (!gConfig.m_musicVolume && !gpSoundManager->m_ds)
+                        if (!gConfig.m_musicVolume && !gpSoundManager->ds)
                         {
                             normalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
@@ -521,7 +521,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case EFFECTS_VOLUME_8_ID:
                     case EFFECTS_VOLUME_9_ID:
                     {
-                        if (!gConfig.m_soundVolume && !gpSoundManager->m_ds)
+                        if (!gConfig.m_soundVolume && !gpSoundManager->ds)
                         {
                             normalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],

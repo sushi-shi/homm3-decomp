@@ -403,7 +403,7 @@ static int combatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::MUSIC_VOLUME_7_ID:
                 case TCombatOptionsWindow::MUSIC_VOLUME_8_ID:
                 case TCombatOptionsWindow::MUSIC_VOLUME_9_ID: {
-                    if (!gConfig.m_musicVolume && !gpSoundManager->m_ds) {
+                    if (!gConfig.m_musicVolume && !gpSoundManager->ds) {
                         normalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
@@ -437,7 +437,7 @@ static int combatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::EFFECTS_VOLUME_7_ID:
                 case TCombatOptionsWindow::EFFECTS_VOLUME_8_ID:
                 case TCombatOptionsWindow::EFFECTS_VOLUME_9_ID: {
-                    if (!gConfig.m_soundVolume && !gpSoundManager->m_ds) {
+                    if (!gConfig.m_soundVolume && !gpSoundManager->ds) {
                         normalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),

@@ -908,7 +908,7 @@ MAC_ADDRESS(0x25f6e4, 0x264)
 void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
-    if (gbNoSound == 0 && gpSoundManager->m_ds != NULL
+    if (gbNoSound == 0 && gpSoundManager->ds != NULL
         && gConfig.m_soundVolume != 0)
         g_smackSound = 1;
     else
