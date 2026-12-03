@@ -2024,10 +2024,10 @@ TOverviewWindow::TOverviewWindow()
     }
 
     for (i = 0; i < gpGame->garrisonPool.size(); ++i) {
-        if (gpGame->garrisonPool[i].m_playerOwner == localPlayer) {
+        if (gpGame->garrisonPool[i].playerOwner == localPlayer) {
             NewmapCell* cell = gpGame->worldMap.cell(
-                gpGame->garrisonPool[i].m_mapX, gpGame->garrisonPool[i].m_mapY,
-                gpGame->garrisonPool[i].m_mapZ);
+                gpGame->garrisonPool[i].mapX, gpGame->garrisonPool[i].mapY,
+                gpGame->garrisonPool[i].mapZ);
             if (cell->objectIndex == 0) {
                 addFlaggableItem('S');
             } else {

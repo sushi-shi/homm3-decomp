@@ -396,7 +396,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case GARRISON: {
         garrison* currentGarrison =
             gpGame->getGarrison(mapCell->m_extraInfo);
-        if (gpGame->onSameTeam(currentGarrison->m_playerOwner,
+        if (gpGame->onSameTeam(currentGarrison->playerOwner,
                                current_hero->playerOwner))
             return true;
     }

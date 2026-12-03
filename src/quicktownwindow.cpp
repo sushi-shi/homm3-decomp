@@ -159,7 +159,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* thisGarrison,
         77, 13, 110, 24, g_quickViewText[GARRISON], "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
-    initializeArmyDisplay(thisGarrison->m_garrisonArmy, viewLevel);
+    initializeArmyDisplay(thisGarrison->garrisonArmy, viewLevel);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);

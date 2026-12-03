@@ -4573,12 +4573,12 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
         gpMouseManager->showPointer(1);
         garrison* thisGarrison = gpGame->getGarrison(cell->m_extraInfo);
-        if (!gpGame->onSameTeam(thisGarrison->m_playerOwner,
+        if (!gpGame->onSameTeam(thisGarrison->playerOwner,
                                 g_netLocalGamePos)) {
-            if (thisGarrison->m_garrisonArmy.hasCreatures()) {
+            if (thisGarrison->garrisonArmy.hasCreatures()) {
                 if (doCombat(point, currentHero, &currentHero->heroArmy,
-                             thisGarrison->m_playerOwner, 0, 0,
-                             &thisGarrison->m_garrisonArmy, -1, 1, 0))
+                             thisGarrison->playerOwner, 0, 0,
+                             &thisGarrison->garrisonArmy, -1, 1, 0))
                     break;
             }
             gpGame->claimGarrison(cell->m_extraInfo, g_netLocalGamePos);

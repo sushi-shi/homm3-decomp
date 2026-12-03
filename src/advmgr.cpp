@@ -3586,8 +3586,8 @@ type_adventure_cursor advManager::getGarrisonCursor(NewmapCell* currCell)
 {
     if (currCell->m_isTrigger) {
         garrison& mapGarrison = *gpGame->getGarrison(currCell->m_extraInfo);
-        if (!gpGame->onSameTeam(mapGarrison.m_playerOwner, g_netLocalGamePos)
-            && mapGarrison.m_garrisonArmy.hasCreatures())
+        if (!gpGame->onSameTeam(mapGarrison.playerOwner, g_netLocalGamePos)
+            && mapGarrison.garrisonArmy.hasCreatures())
             return ADV_SWORD_POINTER;
     }
     return getNormalCursor(currCell);
@@ -4329,7 +4329,7 @@ int getFlaggedObjectOwner(NewmapCell* thisCell)
         owner = gpGame->getMine(extraInfo)->playerOwner;
         break;
     case GARRISON:
-        owner = gpGame->getGarrison(extraInfo)->m_playerOwner;
+        owner = gpGame->getGarrison(extraInfo)->playerOwner;
         break;
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
@@ -5657,7 +5657,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                                 // DC 7301 indexes the garrison vector here
                                 // rather than calling its GetGarrison inline.
                                 int owner = gpGame->garrisonPool[
-                                    trigger_cell->getMapExtraInfo()].m_playerOwner;
+                                    trigger_cell->getMapExtraInfo()].playerOwner;
                                 color = g_systemPalette->Palette[64 + owner];
                             }
                         }
@@ -7383,13 +7383,13 @@ void advManager::garrisonQuickView(int id, int x, int y)
         return;
 
     garrison* const thisGarrison = gpGame->getGarrison(id);
-    type_point point(thisGarrison->m_mapX, thisGarrison->m_mapY,
-                     thisGarrison->m_mapZ);
+    type_point point(thisGarrison->mapX, thisGarrison->mapY,
+                     thisGarrison->mapZ);
 
     TSkillMastery identifyLevel = TSkillMastery(getIdentifyLevel(point));
 
     TQuickTownWindow::TViewLevel level;
-    if (gpGame->onSameTeam(thisGarrison->m_playerOwner, giCurWatchPlayer)
+    if (gpGame->onSameTeam(thisGarrison->playerOwner, giCurWatchPlayer)
         || DebugViewAll)
         identifyLevel = eMasteryExpert;
     if (identifyLevel == eMasteryExpert)

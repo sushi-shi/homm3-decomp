@@ -177,7 +177,7 @@ DC_ADDRESS(0x10d640, 0x42)
 MAC_ADDRESS(0x13d804, 0xd4)
 void aiEnterGarrison(hero* currentHero, garrison* ourGarrison)
 {
-    if (currentHero->playerOwner != ourGarrison->m_playerOwner)
+    if (currentHero->playerOwner != ourGarrison->playerOwner)
         return;
     if (!ourGarrison->m_removableTroops)
         return;
@@ -188,7 +188,7 @@ void aiEnterGarrison(hero* currentHero, garrison* ourGarrison)
         gpGame->player[currentHero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     type_AI_creature_swapper swapper;
-    swapper.doSwap(currentHero, &ourGarrison->m_garrisonArmy, NULL,
+    swapper.doSwap(currentHero, &ourGarrison->garrisonArmy, NULL,
                     hasAngelicAlliance);
 }
 
@@ -1172,7 +1172,7 @@ MAC_ADDRESS(0x142c74, 0x164)
 static long valueOfGarrison(const hero* currentHero, NewmapCell* cell)
 {
     garrison* currentGarrison = gpGame->getGarrison(cell->m_extraInfo);
-    if (currentGarrison->m_playerOwner == currentHero->playerOwner
+    if (currentGarrison->playerOwner == currentHero->playerOwner
         && currentGarrison->m_removableTroops) {
         if (gbInCampaign && gpGame->m_campaign.m_currentCampaign < CAMPAIGN_AB)
             return 0;
@@ -1182,15 +1182,15 @@ static long valueOfGarrison(const hero* currentHero, NewmapCell* cell)
                 eArtifactAngelicAlliance);
         type_AI_creature_swapper swapper;
         return swapper.getSwapValue(
-            currentHero, &currentGarrison->m_garrisonArmy, NULL,
+            currentHero, &currentGarrison->garrisonArmy, NULL,
             hasAngelicAlliance);
     }
 
-    if (gpGame->onSameTeam(currentGarrison->m_playerOwner,
+    if (gpGame->onSameTeam(currentGarrison->playerOwner,
                            currentHero->playerOwner))
         return 0;
     return aiValueOfCombat(
-        currentHero, NULL, currentGarrison->m_garrisonArmy, NULL, cell);
+        currentHero, NULL, currentGarrison->garrisonArmy, NULL, cell);
 }
 
 // Windows 0x528b3c/0x528b93 and Mac 0x142e38/0x142e94 select the

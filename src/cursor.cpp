@@ -668,7 +668,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
                 && g_currentPlayer->IsHuman()
                 && gpGame->onSameTeam(
                     g_netLocalGamePos,
-                    gpGame->getGarrison(eventCell->m_extraInfo)->m_playerOwner))
+                    gpGame->getGarrison(eventCell->m_extraInfo)->playerOwner))
                 returnCell = NULL;
             break;
 

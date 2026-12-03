@@ -742,20 +742,20 @@ enum type_action_type {
 class garrison {
 public:
     // Dreamcast playerOwner: signed char.
-    signed char m_playerOwner;
+    signed char playerOwner;
     // Dreamcast and retail place the one-byte owner at +0 and army
     // at +4. The intervening three bytes align the armyGroup.
     char m_paddingBeforeArmy[3];
-    armyGroup m_garrisonArmy;
+    armyGroup garrisonArmy;
     // +0x3c: AI_enter_garrison (0x524370) gates the troop grab on
     // this byte being nonzero - the AB/SoD "removable troops" property.
     // The DC roster instead starts its map triple here (mapX at DC 60);
     // retail's one byte-proven reader of +0x3c is the boolean gate, so
     // the flag keeps the slot and the triple stays at +0x3d..+0x3f.
     unsigned char m_removableTroops;
-    unsigned char m_mapX;
-    unsigned char m_mapY;
-    unsigned char m_mapZ;
+    unsigned char mapX;
+    unsigned char mapY;
+    unsigned char mapZ;
 };
 SIZE(garrison, 0x40);
 

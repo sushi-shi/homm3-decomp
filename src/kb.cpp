@@ -2307,7 +2307,7 @@ void playerDead(int whichPlayer)
     }
 
     for (i = 0; i < gpGame->garrisonPool.size(); i++) {
-        if (gpGame->garrisonPool[i].m_playerOwner == whichPlayer)
+        if (gpGame->garrisonPool[i].playerOwner == whichPlayer)
             gpGame->claimGarrison(i, -1);
     }
 

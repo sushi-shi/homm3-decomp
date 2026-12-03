@@ -4068,10 +4068,10 @@ DC_ADDRESS(0x17320c, 0x2c)
 MAC_ADDRESS(0x1cd03c, 0x70)
 void doEventGarrison(hero* inHero, garrison* thisGarrison)
 {
-    int owner = thisGarrison->m_playerOwner;
+    int owner = thisGarrison->playerOwner;
     if (!thisGarrison->m_removableTroops)
         owner = -1;
-    TGarrisonWindow garrisonWindow(inHero, owner, thisGarrison->m_garrisonArmy);
+    TGarrisonWindow garrisonWindow(inHero, owner, thisGarrison->garrisonArmy);
     garrisonWindow.doModal(false);
 }
 

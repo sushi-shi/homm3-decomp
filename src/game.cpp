@@ -834,22 +834,22 @@ int game::loadGarrisonPool(TAbstractFile* infile, int saveVersion)
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        garrisonPool[x].m_playerOwner = charBuffer;
+        garrisonPool[x].playerOwner = charBuffer;
 
-        garrisonPool[x].m_garrisonArmy.load(infile);
+        garrisonPool[x].garrisonArmy.load(infile);
 
         count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
         if (count < sizeof(ucharBuffer))
             return -1;
-        garrisonPool[x].m_mapX = ucharBuffer;
+        garrisonPool[x].mapX = ucharBuffer;
         count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
         if (count < sizeof(ucharBuffer))
             return -1;
-        garrisonPool[x].m_mapY = ucharBuffer;
+        garrisonPool[x].mapY = ucharBuffer;
         count = infile->read(&ucharBuffer, sizeof(ucharBuffer));
         if (count < sizeof(ucharBuffer))
             return -1;
-        garrisonPool[x].m_mapZ = ucharBuffer;
+        garrisonPool[x].mapZ = ucharBuffer;
 
         if (saveVersion < 28) {
             garrisonPool[x].m_removableTroops = !gbInCampaign;
@@ -878,22 +878,22 @@ int game::saveGarrisonPool(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < garrisonPool.size(); ++x) {
-        charBuffer = garrisonPool[x].m_playerOwner;
+        charBuffer = garrisonPool[x].playerOwner;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(charBuffer))
             return -1;
 
-        garrisonPool[x].m_garrisonArmy.save(outfile);
+        garrisonPool[x].garrisonArmy.save(outfile);
 
-        ucharBuffer = garrisonPool[x].m_mapX;
+        ucharBuffer = garrisonPool[x].mapX;
         count = writeScalar(outfile, ucharBuffer);
         if (count < sizeof(ucharBuffer))
             return -1;
-        ucharBuffer = garrisonPool[x].m_mapY;
+        ucharBuffer = garrisonPool[x].mapY;
         count = writeScalar(outfile, ucharBuffer);
         if (count < sizeof(ucharBuffer))
             return -1;
-        ucharBuffer = garrisonPool[x].m_mapZ;
+        ucharBuffer = garrisonPool[x].mapZ;
         count = writeScalar(outfile, ucharBuffer);
         if (count < sizeof(ucharBuffer))
             return -1;
@@ -2237,8 +2237,8 @@ DC_ADDRESS(0x0a7278, 0xa6)
 int game::getGarrisonId(int x, int y, int z)
 {
     for (int i = 0; i < garrisonPool.size(); ++i) {
-        if (garrisonPool[i].m_mapX == x && garrisonPool[i].m_mapY == y
-            && garrisonPool[i].m_mapZ == z)
+        if (garrisonPool[i].mapX == x && garrisonPool[i].mapY == y
+            && garrisonPool[i].mapZ == z)
             return i;
     }
     return -1;
@@ -4747,7 +4747,7 @@ void game::randomizeEvents()
                         // DC game.cpp:5284 calls the ordinary helper. Its
                         // expansion retains CMCClaimGarrison's constructor
                         // without a pin; the standalone helper stays exact.
-                        claimGarrison(tempCell->m_extraInfo, g->m_playerOwner);
+                        claimGarrison(tempCell->m_extraInfo, g->playerOwner);
                     }
                     break;
 
@@ -6711,11 +6711,11 @@ MAC_ADDRESS(0x0dcf90, 0xfc)
 void game::claimGarrison(int garrisonId, int newPlayerOwner)
 {
     garrison& currentGarrison = garrisonPool[garrisonId];
-    type_point location(currentGarrison.m_mapX, currentGarrison.m_mapY,
-                        currentGarrison.m_mapZ);
+    type_point location(currentGarrison.mapX, currentGarrison.mapY,
+                        currentGarrison.mapZ);
     sendMapChange(&CMCClaimGarrison(garrisonId, newPlayerOwner));
 
-    currentGarrison.m_playerOwner = newPlayerOwner;
+    currentGarrison.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
         setVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
@@ -7200,9 +7200,9 @@ void game::resetAllPlayerVisibility()
     }
 
     for (i = 0; i < garrisonPool.size(); ++i) {
-        if (garrisonPool[i].m_playerOwner != -1) {
-            setVisibility(garrisonPool[i].m_mapX, garrisonPool[i].m_mapY,
-                          garrisonPool[i].m_mapZ, garrisonPool[i].m_playerOwner,
+        if (garrisonPool[i].playerOwner != -1) {
+            setVisibility(garrisonPool[i].mapX, garrisonPool[i].mapY,
+                          garrisonPool[i].mapZ, garrisonPool[i].playerOwner,
                           3, 0);
         }
     }

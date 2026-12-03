@@ -3071,20 +3071,20 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     unsigned char owner;
     if (readValue(infile, owner) < sizeof(owner))
         return -1;
-    newGarrison.m_playerOwner = owner;
+    newGarrison.playerOwner = owner;
 
     unsigned char pad[3];
     if (infile->read(pad, sizeof(pad)) < sizeof(pad))
         return -1;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        newGarrison.m_garrisonArmy.m_armies[slot] =
+        newGarrison.garrisonArmy.m_armies[slot] =
             readMapCreatureId(infile, mapVersion);
 
         short count;
         if (readValue(infile, count) < sizeof(count))
             return -1;
-        newGarrison.m_garrisonArmy.numTroops[slot] = count;
+        newGarrison.garrisonArmy.numTroops[slot] = count;
     }
 
     if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -3096,9 +3096,9 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     int triggerX;
     int triggerY;
     garrisonObject->findTrigger(triggerX, triggerY);
-    newGarrison.m_mapX = static_cast<unsigned char>(triggerX);
-    newGarrison.m_mapY = static_cast<unsigned char>(triggerY);
-    newGarrison.m_mapZ = garrisonObject->z;
+    newGarrison.mapX = static_cast<unsigned char>(triggerX);
+    newGarrison.mapY = static_cast<unsigned char>(triggerY);
+    newGarrison.mapZ = garrisonObject->z;
 
     gpGame->garrisonPool.push_back(newGarrison);
     garrisonObject->m_extraInfo = gpGame->garrisonPool.size() - 1;
