@@ -64,15 +64,15 @@ public:
     // modal/callback bodies independently corroborate every used offset.
 
 protected:
-    hero* m_currentHero;                       // +0x60
-    class type_func_button* m_purchaseButton; // +0x64
-    textWidget* m_purchaseTitleWidget;        // +0x68 (unused by Complete)
-    textWidget* m_purchaseTextWidget;         // +0x6c
-    textWidget* m_rolloverWidget;              // +0x70
-    type_university_skill m_skills[4];           // +0x74 .. +0xc3
-    type_university_skill m_selectedSkill;      // +0xc4 .. +0xd7
-    std::vector<widget*> m_selectionWidgets;    // +0xd8
-    std::vector<widget*> m_purchaseWidgets;     // +0xe8
+    hero* current_hero;                       // +0x60
+    class type_func_button* purchase_button; // +0x64
+    textWidget* purchase_title_widget;        // +0x68 (unused by Complete)
+    textWidget* purchase_text_widget;         // +0x6c
+    textWidget* rollover_widget;              // +0x70
+    type_university_skill skills[4];           // +0x74 .. +0xc3
+    type_university_skill selected_skill;      // +0xc4 .. +0xd7
+    std::vector<widget*> selection_widgets;    // +0xd8
+    std::vector<widget*> purchase_widgets;     // +0xe8
 
 public:
     // Retail 0x5ef500. `bTownUniversity` is the retail-added third
