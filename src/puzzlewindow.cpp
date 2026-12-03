@@ -130,7 +130,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     y = 0;
     width = WINDOW_SCREEN_WIDTH;
     height = WINDOW_SCREEN_HEIGHT;
-    m_puzWhich = puzzlenum;
+    puzWhich = puzzlenum;
 
     Widgets.reserve(NWIDGETS);
 
@@ -167,10 +167,10 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     gpSoundManager->stopAllSamples(1);
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
-        m_puzzlePieces[i] = getPuzzleBitmap(m_puzWhich, i);
+        puzzlePieces[i] = getPuzzleBitmap(puzWhich, i);
     }
 
-    m_puzzleResourceBar = new TResourceDisplay(this, false);
+    puzzleResourceBar = new TResourceDisplay(this, false);
     drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 
@@ -182,16 +182,16 @@ MAC_ADDRESS(0x1477c4, 0x10c)
 TPuzzleWindow::~TPuzzleWindow()
 {
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i)
-        m_puzzlePieces[i]->dispose();
+        puzzlePieces[i]->dispose();
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             delete *it;
     }
 
-    if (m_puzzleResourceBar) {
-        delete m_puzzleResourceBar;
-        m_puzzleResourceBar = NULL;
+    if (puzzleResourceBar) {
+        delete puzzleResourceBar;
+        puzzleResourceBar = NULL;
     }
 }
 
@@ -251,10 +251,10 @@ int TPuzzleWindow::updatePuzzle(int full)
 
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
         if (full || !puzzlePiecesRemoved[i]) {
-            int piece = g_puzzlePieceOrder[m_puzWhich][i];
-            Bitmap816* bitmap = m_puzzlePieces[piece];
-            const short* xCoordinate = g_puzzleCoordinates[m_puzWhich][PUZZLE_COORDINATE_X];
-            const short* yCoordinate = g_puzzleCoordinates[m_puzWhich][PUZZLE_COORDINATE_Y];
+            int piece = g_puzzlePieceOrder[puzWhich][i];
+            Bitmap816* bitmap = puzzlePieces[piece];
+            const short* xCoordinate = g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_X];
+            const short* yCoordinate = g_puzzleCoordinates[puzWhich][PUZZLE_COORDINATE_Y];
             bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(),
                          gpWindowManager->screenBitmap,
                          xCoordinate[piece], yCoordinate[piece], true);
@@ -262,7 +262,7 @@ int TPuzzleWindow::updatePuzzle(int full)
         }
     }
 
-    m_puzzleResourceBar->update(true, false);
+    puzzleResourceBar->update(true, false);
     return piecesNotFound;
 }
 

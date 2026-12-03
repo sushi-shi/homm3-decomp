@@ -31,7 +31,7 @@ public:
         PUZZLE_PIECE_COUNT = 48
     };
 
-    char m_numPieces;
+    char numPieces;
     // The preceding byte field and following four-byte field establish
     // this alignment gap; the reference layout retains the same boundary.
     char m_paddingBeforePuzzleResourceBar[3];
@@ -42,9 +42,9 @@ public:
     virtual int windowHandler(message& msg);
 
 private:
-    TResourceDisplay* m_puzzleResourceBar;
-    Bitmap816* m_puzzlePieces[PUZZLE_PIECE_COUNT];
-    int m_puzWhich;
+    TResourceDisplay* puzzleResourceBar;
+    Bitmap816* puzzlePieces[PUZZLE_PIECE_COUNT];
+    int puzWhich;
 
     int convertID2HelpID(int id) const;
 };
