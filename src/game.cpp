@@ -3551,6 +3551,7 @@ void game::GiveTroopsToNeutralTowns()
 // owner local, the pool point outside its loop, lchero at function scope,
 // and 1..60 declarations at the top of the TU (no handle-period class).
 // Hoisting the human-team count out of the hero loop drops to 88.29%.
+// Also flat: `int team;` declared before numHumanTeams in either arm.
 VA(0x004bf780, 0x6E2)
 DC_ADDRESS(0x0aa7e0, 0x5c4)
 MAC_ADDRESS(0x0d513c, 0x960)  // order-map + whole-function identity

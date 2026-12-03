@@ -11509,6 +11509,7 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
 // Residual (game): retail keeps the object in EDI and the colour in EBX, the
 // reverse of this build, so its cell base takes EBX after the loop. The outline
 // vector's destructor call is the ICF-folded ~vector<widget*> label in retail.
+// Also byte-flat: m_disabledKeyTents as the Mac's std::vector<bool>.
 VA(0x0054B8C0, 0x385)
 MAC_ADDRESS(0x2508e8, 0x334) // anchor-callee 0x5338e0; retail-only
 unsigned char type_random_map_generator::placeKeyTentGuard(type_object* object, int maxValue)

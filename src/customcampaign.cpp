@@ -1386,6 +1386,12 @@ void SCampaign::DoPreLoadCustomization()
 // stores, and the final append converts the THeroID member to
 // m_assignedCarryover's int element type.
 MAC_COMPGEN_ADDRESS(0x09513c, 0x10, CLASS_CTOR, type_artifact)
+// Lost 100 at 894b545ab: hero::GetPrimarySkill's if/return floor (cb 87,
+// ternary 81) leaves the final push_back one _Construct call retail expands;
+// the replay needs root cb 2037..2080 (now 2025). Flat or worse (2026-12-03):
+// a short/int local in GetPrimarySkill (97.54/99.26 here, but drops apply()
+// and both bottom-view callers), an else-if chain (97.31), the Mac's
+// vector<THeroID> element type for assigned_carryover (91.76).
 VA(0x00486590, 0xA84)
 MAC_ADDRESS(0x094648, 0xaf4)  // two calls from ScenarioStruct's 0x487290 map setup
 void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
@@ -2297,6 +2303,9 @@ static int getCampaignRegionCount(int regionMap)
 // loop (0x972e4..0x97334) holds no further accessor; getScenario() in
 // place of m_scenarios[] keeps the site count (byte-flat), and a
 // file-static LOD-fallback opener measures 87.17%.
+// Mac retail expands readScenario's allocate/read/append and has no
+// getCampaignRegionCount call (both are calls in the Mac candidate); making
+// either or both `inline` is byte-flat here (88.80).
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 bool TCampaignBrief::CampaignHeaderStruct::load()
