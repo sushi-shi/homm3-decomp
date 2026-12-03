@@ -83,7 +83,7 @@ public:
     void doModal();
 
 private:
-    textWidget* m_rolloverWidget;   // +0x50
+    textWidget* RolloverWidget;   // +0x50
     int convertID2HelpID(int id) const;
 
 public:
