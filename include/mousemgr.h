@@ -62,7 +62,7 @@ public:
     // byte ptr [esi+0x64]; test al,al` and stores 0/1 as byte writes.
     unsigned char SystemPointerIsOn;
 
-    int m_hideCount;
+    int iHideCount;
 
 public:
     // Original DC CurrentX/CurrentY were at +0x3c/+0x40; PC update stores
@@ -74,7 +74,7 @@ public:
     int Busy;
 
 public:
-    CRITICAL_SECTION m_sectionMouse;
+    CRITICAL_SECTION CriticalSection;
     mouseManager();
     //   3 ??_GmouseManager 0x50cbc0, with ~mouseManager inlined into it.
     // The written destructor belongs in mousemgr.cpp (CodeView line 344);
@@ -121,9 +121,9 @@ public:
     }
 
     // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
-    // helper (the m_hideCount test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
+    // helper (the iHideCount test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
     DC_ADDRESS(0x038064, 0xa)
-    bool isVis() const { return m_hideCount == 0; }
+    bool isVis() const { return iHideCount == 0; }
 
 private:
     void saveAndDraw(IDirectDrawSurface* dstSurface,

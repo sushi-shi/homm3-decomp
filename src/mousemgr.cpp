@@ -137,8 +137,8 @@ mouseManager::mouseManager()
     Frame = -1;
     Sprite = NULL;
     DisableCount = 0;
-    m_hideCount = 1;
-    InitializeCriticalSection(&m_sectionMouse);
+    iHideCount = 1;
+    InitializeCriticalSection(&CriticalSection);
 }
 
 // E:\gamedcs\mousemgr.cpp:344
@@ -147,7 +147,7 @@ mouseManager::mouseManager()
 DC_ADDRESS(0x0fea50, 0x2e)
 mouseManager::~mouseManager()
 {
-    DeleteCriticalSection(&m_sectionMouse);
+    DeleteCriticalSection(&CriticalSection);
 }
 
 // Vtable slot 3: own-vptr store, DeleteCriticalSection at +0x78, then the
@@ -216,7 +216,7 @@ DC_ADDRESS(0x0feb1c, 0x136)
 MAC_ADDRESS(0x216fc0, 0x160)
 void mouseManager::setPointer(int newFrame, mouseManager::EPointerSet newSet)
 {
-    TCSLock lock(&m_sectionMouse);
+    TCSLock lock(&CriticalSection);
     if (status != STATUS_ACTIVE)
         return;
     if (m_noChangePointer != 0)
@@ -264,7 +264,7 @@ DC_ADDRESS(0x0fec54, 0x5d8)
 MAC_ADDRESS(0x217120, 0x62c)  // anchor-global
 void mouseManager::update(bool forceIt)
 {
-    TCSLock lock(&m_sectionMouse);
+    TCSLock lock(&CriticalSection);
     // The new rectangle belongs to the outer procedure scope.
     RECT newRect;
 
@@ -275,7 +275,7 @@ void mouseManager::update(bool forceIt)
     if (!forceIt)
         getPointerPosition();
 
-    if (m_hideCount > 0 && !forceIt) {
+    if (iHideCount > 0 && !forceIt) {
         g_mouseInUpdate = 0;
         return;
     }
@@ -465,7 +465,7 @@ void mouseManager::saveAndDraw(
         RECT sourceRect = saveRect;
         OffsetRect(&sourceRect, dstRect.left - x, dstRect.top - y);
         ddBlit(saveSurface, saveRect, dstSurface, dstRect, DDBLT_WAIT);
-        if (m_hideCount == 0)
+        if (iHideCount == 0)
             ddBlit(dstSurface, dstRect, g_ddsMouseSurface, sourceRect,
                 DDBLT_WAIT | DDBLT_KEYSRC);
     }
@@ -494,8 +494,8 @@ DC_ADDRESS(0x0ff3a8, 0x38)
 MAC_ADDRESS(0x2179e0, 0x54)
 void mouseManager::hidePointer()
 {
-    TCSLock lock(&m_sectionMouse);
-    if (++m_hideCount == 1 && !IsIconic(g_hwndApp))
+    TCSLock lock(&CriticalSection);
+    if (++iHideCount == 1 && !IsIconic(g_hwndApp))
         update(true);
 }
 
@@ -504,10 +504,10 @@ DC_ADDRESS(0x0ff3e0, 0x68)
 MAC_ADDRESS(0x217a34, 0x88)
 void mouseManager::showPointer(bool force)
 {
-    TCSLock lock(&m_sectionMouse);
+    TCSLock lock(&CriticalSection);
     if (force)
-        m_hideCount = 1;
-    if (m_hideCount > 0 && --m_hideCount == 0) {
+        iHideCount = 1;
+    if (iHideCount > 0 && --iHideCount == 0) {
         Busy++;
         getPointerPosition();
         if (!IsIconic(g_hwndApp))
@@ -523,7 +523,7 @@ DC_ADDRESS(0x0ff448, 0x3a)
 MAC_ADDRESS(0x217abc, 0x44)
 void mouseManager::getPointerPosition()
 {
-    TCSLock lock(&m_sectionMouse);
+    TCSLock lock(&CriticalSection);
     int x, y;
     mouseCoords(x, y);
     CurrentX = x;
@@ -535,7 +535,7 @@ DC_ADDRESS(0x0ff484, 0x18c)
 MAC_ADDRESS(0x217b00, 0x168)  // anchor-global
 void mouseManager::checkUpdate()
 {
-    TCSLock lock(&m_sectionMouse);
+    TCSLock lock(&CriticalSection);
     // DC procedure 0xff484 owns update_time and animate_time as unsigned
     // long function statics (NB11 owner record 5144).
     DATA_COMPGEN_GUARD(0x0069ca20, mouseTimersGuard, updateTime)
@@ -581,7 +581,7 @@ DC_ADDRESS(0x0ff610, 0xf6)
 MAC_ADDRESS(0x217c68, 0x150)
 void mouseManager::loadFrame(int newFrame)
 {
-    TCSLock lock(&m_sectionMouse);
+    TCSLock lock(&CriticalSection);
 
     DDBLTFX fx;
     memset(&fx, 0, sizeof(fx));
