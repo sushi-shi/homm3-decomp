@@ -581,7 +581,7 @@ void town::initializeHordes()
     for (short typeIndex = 0; typeIndex < kNumTownTypes; typeIndex++) {
         for (short entry = 0; entry < 4; entry += 2) {
             type_horde_effect* effect = &s_constHordeEffects[typeIndex][entry];
-            TCreatureType creature = effect->m_creature;
+            TCreatureType creature = effect->creature;
             type_horde_effect* upgrade = effect + 1;
             short slot;
             for (slot = 0; slot <= TOWN_DWELLING_COUNT; slot++) {
@@ -589,12 +589,12 @@ void town::initializeHordes()
                     break;
             }
             if (slot <= TOWN_DWELLING_COUNT) {
-                effect->m_dwelling = slot;
+                effect->dwelling = slot;
                 slot += TOWN_DWELLING_COUNT;
-                upgrade->m_creature = g_dwellingType[typeIndex][slot];
-                upgrade->m_dwelling = slot;
-                const short* bonus = &effect->m_bonus;
-                upgrade->m_bonus = *bonus;
+                upgrade->creature = g_dwellingType[typeIndex][slot];
+                upgrade->dwelling = slot;
+                const short* bonus = &effect->bonus;
+                upgrade->bonus = *bonus;
             }
         }
     }
@@ -874,7 +874,7 @@ type_building_id town::createBuilding(type_building_id building)
     populationMask &= ~s_includedBuildings[townType][building];
 
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
-        dwelling = s_constHordeEffects[townType][slot].m_dwelling;
+        dwelling = s_constHordeEffects[townType][slot].dwelling;
         if (building == g_hordeBuildings[slot]) {
             populationMask &= ~bitNumber[DWELLING_0_ID + dwelling];
             if (dwelling < TOWN_DWELLING_COUNT
@@ -1162,7 +1162,7 @@ type_building_id town::getHorde(long dwelling) const
         return MAX_BUILDING_TYPE;
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         if (hasBuilding(g_hordeBuildings[slot], true)) {
-            if (s_constHordeEffects[townType][slot].m_dwelling == dwelling)
+            if (s_constHordeEffects[townType][slot].dwelling == dwelling)
                 return g_hordeBuildings[slot];
         }
     }
@@ -1181,8 +1181,8 @@ long town::getHordeBonus(long dwelling) const
     long bonus = 0;
     for (int slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         if (hasBuilding(g_hordeBuildings[slot], true)) {
-            if (s_constHordeEffects[townType][slot].m_dwelling == dwelling)
-                bonus = s_constHordeEffects[townType][slot].m_bonus;
+            if (s_constHordeEffects[townType][slot].dwelling == dwelling)
+                bonus = s_constHordeEffects[townType][slot].bonus;
         }
     }
     return bonus;
@@ -1297,8 +1297,8 @@ short town::getGrowthRate(short dwelling) const
     for (short slot = 0; slot < TOWN_HORDE_SLOTS; slot++) {
         // Retail retains this hasBuilding call; DC also names the helper.
         if (hasBuilding(g_hordeBuildings[slot], true)
-            && s_constHordeEffects[townType][slot].m_dwelling == dwelling) {
-            growth += s_constHordeEffects[townType][slot].m_bonus;
+            && s_constHordeEffects[townType][slot].dwelling == dwelling) {
+            growth += s_constHordeEffects[townType][slot].bonus;
             break;
         }
     }

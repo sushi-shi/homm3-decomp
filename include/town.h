@@ -363,9 +363,9 @@ SIZE(type_dialog_resource, 8);
 // store), dwelling @6 (16-bit store).
 struct type_horde_effect {
 public:
-    TCreatureType m_creature;
-    short m_bonus;
-    short m_dwelling;
+    TCreatureType creature;
+    short bonus;
+    short dwelling;
 };
 SIZE(type_horde_effect, 8);
 

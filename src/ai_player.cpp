@@ -1674,13 +1674,13 @@ MAC_ADDRESS(0x02d674, 0x124)
 static long valueOfHorde(town* currentTown, type_building_id building, bool* prohibited, int* extraCost)
 {
     type_horde_effect* horde = currentTown->getHordeEffect(building);
-    TCreatureType creature = horde->m_creature;
+    TCreatureType creature = horde->creature;
     if (prohibited[creature])
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
     for (int i = 0; i < NUM_RESOURCES; i++)
-        extraCost[i] += horde->m_bonus * traits.cost[i];
-    return traits.AI_value * horde->m_bonus;
+        extraCost[i] += horde->bonus * traits.cost[i];
+    return traits.AI_value * horde->bonus;
 }
 
 VA(0x0042b800, 0xa2)
@@ -1693,13 +1693,13 @@ static long valueOfHordeUpgrade(town* currentTown, type_building_id building, bo
         return -1;
     if (currentTown->hasBuilding(building - 1, false))
         return -1;
-    TCreatureType creature = horde->m_creature;
+    TCreatureType creature = horde->creature;
     if (prohibited[creature])
         return -1;
     const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
     for (int i = 0; i < NUM_RESOURCES; i++)
-        extraCost[i] += horde->m_bonus * traits.cost[i];
-    return traits.AI_value * horde->m_bonus;
+        extraCost[i] += horde->bonus * traits.cost[i];
+    return traits.AI_value * horde->bonus;
 }
 
 VA(0x0042b8b0, 0x130)
