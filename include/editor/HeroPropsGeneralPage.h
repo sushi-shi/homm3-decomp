@@ -183,7 +183,7 @@ private:
     THeroID _m_heroID;
     CString _m_name;
     int _m_portrait;
-    bool _m_bBlankName;
+    bool _m_bNameIsSpace;
     int _m_gender;
     // Retail constructors 0x451783 and 0x451b94 begin derived members at
     // 0x444; DDX_Radio at 0x450d88 fixes _m_gender at 0x43c. The final

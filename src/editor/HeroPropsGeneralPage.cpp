@@ -477,7 +477,7 @@ BOOL TIdentifiedHeroPropsGeneralPage::OnInitDialog()
         ;
     _m_identityCombo.SetCurSel(index);
     bool bCustomName = _m_pNewHero->getBCustomName();
-    _m_bBlankName = _isspace(_m_name);
+    _m_bNameIsSpace = _isspace(_m_name);
     _m_customizeNameCheck.SetCheck(bCustomName);
     _m_nameEdit.LimitText(THeroPrototype::s_kMaxNameLen);
     _m_nameEdit.EnableWindow(bCustomName);
@@ -580,13 +580,13 @@ void TIdentifiedHeroPropsGeneralPage::OnChangeNameEdit()
     if (_m_nameEdit.IsWindowEnabled()) {
         _m_nameEdit.GetWindowText(_m_name);
         if (!_isspace(_m_name)) {
-            if (_m_bBlankName) {
+            if (_m_bNameIsSpace) {
                 _m_pParentSheet->onEnableOK();
-                _m_bBlankName = false;
+                _m_bNameIsSpace = false;
             }
-        } else if (!_m_bBlankName) {
+        } else if (!_m_bNameIsSpace) {
             _m_pParentSheet->onDisableOK();
-            _m_bBlankName = true;
+            _m_bNameIsSpace = true;
         }
     }
 }
@@ -597,13 +597,13 @@ void TIdentifiedHeroPropsGeneralPage::OnCustomizeNameCheck()
     if (_m_customizeNameCheck.GetCheck()) {
         _m_nameEdit.SetWindowText(_m_name);
         _m_nameEdit.EnableWindow(TRUE);
-        if (_m_bBlankName)
+        if (_m_bNameIsSpace)
             _m_pParentSheet->onDisableOK();
         _m_nameEdit.SetFocus();
     } else {
         _m_nameEdit.EnableWindow(FALSE);
         _m_nameEdit.SetWindowText(_m_newMap.getHeroPrototype(_m_heroID).getName().c_str());
-        if (_m_bBlankName)
+        if (_m_bNameIsSpace)
             _m_pParentSheet->onEnableOK();
     }
 }

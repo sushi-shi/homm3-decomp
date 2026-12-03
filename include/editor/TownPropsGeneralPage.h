@@ -72,7 +72,7 @@ private:
     unsigned int _m_objectID;
     const TTown* _m_pOldTown;
     bool _m_bIsMainTown;
-    bool _m_bBlankName;
+    bool _m_bNameIsSpace;
     CString _m_customName;
     bool _m_bModified;
     bool _m_bVisitingHeroModified;

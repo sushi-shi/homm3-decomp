@@ -174,8 +174,8 @@ BOOL TTownPropsGeneralPage::OnInitDialog()
     _m_playerCombo.SetCurSel(index);
     _m_nameEdit.EnableWindow(_m_bCustomName);
     _m_nameEdit.LimitText(_m_newMap.getVersion() >= GAME_VERSION_AB ? TTown::s_kMaxNameLen : 12);
-    _m_bBlankName = _isspace(_m_customName);
-    if (_m_bCustomName && _m_bBlankName)
+    _m_bNameIsSpace = _isspace(_m_customName);
+    if (_m_bCustomName && _m_bNameIsSpace)
         _m_pParentSheet->onDisableOK();
     _m_addHeroButton.EnableWindow(!_m_bIsMainTown && pVisitingHero == NULL && owner != ePlayerNone
                                   && _m_newMap.getAvailableHeroOwnersMask()[owner]);
@@ -296,12 +296,12 @@ void TTownPropsGeneralPage::OnChangeNameEdit()
     UpdateData(TRUE);
     _m_customName = _m_name;
     if (_isspace(_m_customName)) {
-        if (!_m_bBlankName) {
-            _m_bBlankName = true;
+        if (!_m_bNameIsSpace) {
+            _m_bNameIsSpace = true;
             _m_pParentSheet->onDisableOK();
         }
-    } else if (_m_bBlankName) {
-        _m_bBlankName = false;
+    } else if (_m_bNameIsSpace) {
+        _m_bNameIsSpace = false;
         _m_pParentSheet->onEnableOK();
     }
 }
@@ -314,11 +314,11 @@ void TTownPropsGeneralPage::OnCustomizeCheck()
         _m_nameEdit.EnableWindow(TRUE);
         _m_name = _m_customName;
         UpdateData(FALSE);
-        if (_m_bBlankName)
+        if (_m_bNameIsSpace)
             _m_pParentSheet->onDisableOK();
         _m_nameEdit.SetFocus();
     } else {
-        if (_m_bBlankName)
+        if (_m_bNameIsSpace)
             _m_pParentSheet->onEnableOK();
         _m_name = kUnknownStr;
         UpdateData(FALSE);
