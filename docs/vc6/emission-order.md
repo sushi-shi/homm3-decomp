@@ -200,6 +200,7 @@ pairs that stand in retail's order.
 | `Generator` | functions, 26 of 28 placed | 33 | 279 | 265 (95%) | 144 | not reached |
 | `Hero` | functions, 24 of 67 placed | 36 | 241 | 197 (82%) | 143 | not reached |
 | `ObjectSpecializations` | functions, 60 of 67 placed | 40 | 1,654 | 1,135 (69%) | 917 | not reached |
+| `GUIGameObject` | functions, 218 of 334 placed | 40 | 22,880 | 14,917 (65%) | 12,359 | not reached |
 
 A handful of classes from one system header can come out in retail's order
 at some offset (`ArmyDlg`: `CEdit`, `CComboBox` and `CSpinButtonCtrl` are
