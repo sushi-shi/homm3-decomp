@@ -101,7 +101,7 @@ enum EGeneralTextIndex {
     // The Visions arm of advManager::CastSpell posts this line after
     // raising the caster's own visions level ([Text._First + 0x108]).
     GENERAL_TEXT_VISIONS_CAST = 66,
-    // CDPlayHeroes::HandleLowLevelMsg's RS_PING_REPLY arm (0x552f9b) is the
+    // CDPlayHeroes::HandleLowLevelMsg's RS_PING_RESPONSE arm (0x552f9b) is the
     // only consumer of the folded [Text._First + 0x10c]: it sprintf()s the
     // round trip GameTime::ElapsedSince measured against the echoed ping
     // stamp into a 256-byte buffer and hands the line to ReceiveChat.

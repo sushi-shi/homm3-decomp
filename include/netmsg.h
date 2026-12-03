@@ -14,10 +14,8 @@
 // 0x41e RS_CLAIM_GENERATOR, 1055 = 0x41f RS_CLAIM_GARRISON. The numbering
 // transfers whole, so a retail subtype constant can be named from it.
 enum eRS_Messages {
-    // CEndPlacementPhaseMsg's retail inline constructor stores 0x3f0;
-    // the gapless DC message ladder names that value.
-    RS_END_PLACEMENT_PHASE = 0x3f0,
     RS_COMBAT_MAIN = 1006,
+    // CEndPlacementPhaseMsg's retail inline constructor stores 0x3f0.
     RS_COMBAT_END_PLACEMENT = 1008,
     RS_COMBAT_TYPE = 0x3f1,
     // DC eRS_Messages has RS_SET_VISIBILITY = 1021, and retail's two
@@ -103,7 +101,7 @@ enum eRS_Messages {
     // The answer CDPlayHeroes::HandleLowLevelMsg (0x552db0) sends straight
     // back at the DirectPlay layer: retail stores 0x431 into the 0x18-byte
     // CPingResponseMsg it builds on its own frame, one rung above RS_PING.
-    RS_PING_REPLY = 1073,
+    RS_PING_RESPONSE = 1073,
     // Both transfer receiver and ready-player dispatcher consume this rung.
     // Dreamcast names it in the shared message ladder; retail ReceiveSaveGame
     // dispatches value 1015 to the host-status chat notification.
@@ -887,7 +885,7 @@ public:
 
     DC_ADDRESS(0x070aa4, 0x20)
     CEndPlacementPhaseMsg()
-        : CNetMsg(RS_END_PLACEMENT_PHASE,
+        : CNetMsg(RS_COMBAT_END_PLACEMENT,
                   sizeof(CEndPlacementPhaseMsg)) {}
 };
 SIZE(CEndPlacementPhaseMsg, 0x14);

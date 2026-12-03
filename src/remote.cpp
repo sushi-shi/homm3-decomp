@@ -265,12 +265,12 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* netMsg)
 #endif
             transmitRemoteDataDPID(
                 &CPingResponseMsg(
-                    static_cast<CPingMsg*>(netMsg)->m_pingTime, RS_PING_REPLY),
+                    static_cast<CPingMsg*>(netMsg)->m_pingTime, RS_PING_RESPONSE),
                 netMsg->m_dpidFrom, false, false);
         }
         break;
 
-    case RS_PING_REPLY:
+    case RS_PING_RESPONSE:
         {
             char tempText[256];
             sprintf(tempText,
