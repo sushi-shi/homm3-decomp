@@ -186,9 +186,9 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 | --- | --- | --- |
 | `include/hero.h` | `hero::HERO_FLAG_IN_BOAT = 0x40000` for the documented boat bit of `m_flags` (44 raw sites) | reverted: the new enumerator alone lowers exact `game::transmitSaveGame` (100 -> 99.98%) and `advManager::receiveHeroTownData`; renaming to dodge that would be steering |
 | `include/artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (editors-lane proposal 1; NH3API name) | reverted: lowers exact `heroWindowManager::doDialog`/`doDialogDraw`/`doQuickView` (99.96..99.97%); `hero.cpp`/`rmg.cpp` keep their file constants |
-| `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::callManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::receiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
+| `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::CallManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::receiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
 | `include/campaignmovie.h`, `include/campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` (editors-lane proposal 4) | reverted with the same campaign headers: same two exact dips; the values have no game consumer, only campaign-editor ones |
-| `include/armygrp.h` | `kNumRoECreatureTypes = 118` (DC `kNumCreatureTypes`) for `quickherowindow.cpp:126` and `rmg.h`'s `RMG_ROE_CREATURE_TYPE_COUNT`/`RMG_CREATURE_TYPE_COUNT` | reverted: one new identifier in `armygrp.h`, as its own enum or inside `TCreatureType`, lowers exact CUR in `executive::callManager` (100 -> 99.96%, reported as a MAX drop) and `heroWindowManager::doDialog`/`doDialogDraw`/`doQuickView` (99.96..99.97%), with smaller dips in command, events and adventuremapwindow |
+| `include/armygrp.h` | `kNumRoECreatureTypes = 118` (DC `kNumCreatureTypes`) for `quickherowindow.cpp:126` and `rmg.h`'s `RMG_ROE_CREATURE_TYPE_COUNT`/`RMG_CREATURE_TYPE_COUNT` | reverted: one new identifier in `armygrp.h`, as its own enum or inside `TCreatureType`, lowers exact CUR in `executive::CallManager` (100 -> 99.96%, reported as a MAX drop) and `heroWindowManager::doDialog`/`doDialogDraw`/`doQuickView` (99.96..99.97%), with smaller dips in command, events and adventuremapwindow |
 | `include/{remote,netmsg}.h` `destroyMsg`; `{advmgr,kb}.h` `getMapExtra`; `{forcefeedback,game}.h` `initImmMouse`/`playImmEffect`; `{misc,mapcell}.h` `random`; `{remote,adventuremapwindow}.h` `sendChat`; `{armygrp,spelldefs}.h` `SpellTargetsASingleArmy`; `{advmgr,smackmgr}.h` `videoPause/Resume` | the same free function declared in two headers | the comments at several of them record include-set sensitivity; merging needs per-header include changes measured in all images |
 | `include/army.h:869/873/969` (`resetPath`, `validRange`, `doHydraAttack`), `game.h:2143` (`TCheatCode::getCode`), `spellbookwindow.h:148` (`getPage`), `campaignbrief.h:482` | declared, never defined or called | no DC procedure matches; removing declarations is known to shift C1 handles (`seerhut.h`'s note), so left for a measured pass |
 | `events.cpp:757/1081/3619`, `dxplay.cpp:27..31`, `philai.cpp`, `kb.cpp`, `singleselectionwindow.cpp`, `advmgr.cpp` | TU-local redeclarations of header functions | dxplay's are needed (the header only has friend declarations); the rest are in non-exact or lever TUs or carry a documented reason |
@@ -238,14 +238,14 @@ adopted after all, together with one home per duplicated declaration:
 
 Still out: `kNumRoECreatureTypes` in `armygrp.h` and the `artifact.h`
 declaration of `InitializeArtifactTraitsTable` (both moved
-`executive::callManager` while its own source was changing; not retried).
+`executive::CallManager` while its own source was changing; not retried).
 
 Unchanged-source CUR dips these headers cause, remeasured on the rebased
 tip (game, all-units fast build, MAX kept): `basic_string::_Copy`
 (adventuremapwindow) 99.9495, `advManager::receiveHeroTownData` 99.9825,
 `game::transmitSaveGame` 99.9778, `heroWindowManager::doDialog` 99.9737,
 `doDialogDraw` 99.9745, `doQuickView` 99.9621,
-`executive::callManager` 99.9635. The callManager row is a dip, not a
+`executive::CallManager` 99.9635. The CallManager row is a dip, not a
 drop: exec.cpp is identical to main and the max-drops check prints 0.
 
 `transmitSaveGame`: 226aaba2a restored its retry dialog to the text main

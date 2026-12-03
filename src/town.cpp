@@ -677,7 +677,7 @@ void town::view(int bAlreadyFaded)
         gAdvDisposeLevel = 1;
 
     gpTownManager->setTown(this);
-    gpExec->callManager(gpTownManager);
+    gpExec->CallManager(gpTownManager);
 
     town* viewedTown = gpTownManager->currTown;
     int heroId = viewedTown->occupyingHero;

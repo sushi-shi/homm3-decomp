@@ -16,13 +16,13 @@ public:
     long dialogReturn;
 
     executive();
-    int initSystem();
-    void shutDownSystem();
-    int addManager(baseManager* newManager, int newPriority);
-    int doDialog(baseManager* newDialog);
-    void removeManager(baseManager* killManager);
-    void callManager(baseManager* newManager);
-    void mainLoop();
+    int InitSystem();
+    void ShutDownSystem();
+    int AddManager(baseManager* newManager, int newPriority);
+    int DoDialog(baseManager* newDialog);
+    void RemoveManager(baseManager* killManager);
+    void CallManager(baseManager* newManager);
+    void MainLoop();
 };
 
 // events.obj's refugee camp (0x4a4600) runs its recruit dialog through

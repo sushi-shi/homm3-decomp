@@ -28,13 +28,13 @@ executive::executive()
 VA(0x004b0910, 0x79)
 DC_ADDRESS(0x09e520, 0x74)
 MAC_ADDRESS(0x0c3928, 0xdc)
-int executive::initSystem()
+int executive::InitSystem()
 {
     if (gpInputManager->open(-1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_INPUT_DEVICE_INITIALIZATION_ERROR));
-    if (addManager(gpMouseManager, -1))
+    if (AddManager(gpMouseManager, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_MOUSE_INITIALIZATION_ERROR));
-    if (addManager(gpWindowManager, -1))
+    if (AddManager(gpWindowManager, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_WINDOWS_INITIALIZATION_ERROR));
     return 0;
 }
@@ -42,7 +42,7 @@ int executive::initSystem()
 VA(0x004b0990, 0x78)
 DC_ADDRESS(0x09e594, 0xd8)
 MAC_ADDRESS(0x0c3a04, 0xf0)
-void executive::shutDownSystem()
+void executive::ShutDownSystem()
 {
     g_shutDownDone = 1;
     gpSoundManager->close();
@@ -52,20 +52,20 @@ void executive::shutDownSystem()
     while (thisManager) {
         baseManager* nextManager = thisManager->nextManager;
         if (thisManager != gpWindowManager && thisManager != gpMouseManager)
-            removeManager(thisManager);
+            RemoveManager(thisManager);
         thisManager = nextManager;
     }
     if (gpWindowManager->status == baseManager::STATUS_ACTIVE)
-        removeManager(gpWindowManager);
+        RemoveManager(gpWindowManager);
     if (gpMouseManager->status == baseManager::STATUS_ACTIVE)
-        removeManager(gpMouseManager);
+        RemoveManager(gpMouseManager);
     gpInputManager->close();
 }
 
 VA(0x004b0a10, 0x10B)
 DC_ADDRESS(0x09e66c, 0x10a)
 MAC_ADDRESS(0x0c3af4, 0x2c0)
-int executive::doDialog(baseManager* newDialog)
+int executive::DoDialog(baseManager* newDialog)
 {
     executive dialogExec;
     baseManager* savedMgr[20];
@@ -81,16 +81,16 @@ int executive::doDialog(baseManager* newDialog)
         savedNext[count] = m->nextManager;
         m = m->nextManager;
     }
-    if (addManager(newDialog, -1))
+    if (AddManager(newDialog, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    if (dialogExec.addManager(gpMouseManager, -1))
+    if (dialogExec.AddManager(gpMouseManager, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    if (dialogExec.addManager(gpWindowManager, -1))
+    if (dialogExec.AddManager(gpWindowManager, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    if (dialogExec.addManager(newDialog, -1))
+    if (dialogExec.AddManager(newDialog, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
-    dialogExec.mainLoop();
-    removeManager(newDialog);
+    dialogExec.MainLoop();
+    RemoveManager(newDialog);
     for (i = 0; i < count; i++) {
         savedMgr[i]->prevManager = savedPrev[i];
         savedMgr[i]->nextManager = savedNext[i];
@@ -101,7 +101,7 @@ int executive::doDialog(baseManager* newDialog)
 VA(0x004b0b20, 0xCB)
 DC_ADDRESS(0x09e778, 0xc0)
 MAC_ADDRESS(0x0c3db4, 0x14c)
-int executive::addManager(baseManager* newManager, int newPriority)
+int executive::AddManager(baseManager* newManager, int newPriority)
 {
     if (!newManager)
         return 3;
@@ -143,7 +143,7 @@ int executive::addManager(baseManager* newManager, int newPriority)
 VA(0x004b0bf0, 0x79)
 DC_ADDRESS(0x09e838, 0x60)
 MAC_ADDRESS(0x0c3f00, 0xc8)
-void executive::removeManager(baseManager* killManager)
+void executive::RemoveManager(baseManager* killManager)
 {
     if (!killManager)
         return;
@@ -173,7 +173,7 @@ void executive::removeManager(baseManager* killManager)
 VA(0x004b0c70, 0x1D0)
 DC_ADDRESS(0x09e898, 0x118)
 MAC_ADDRESS(0x0c3fc8, 0x258)
-void executive::callManager(baseManager* newManager)
+void executive::CallManager(baseManager* newManager)
 {
     baseManager* saved = currentManager;
 
@@ -183,24 +183,24 @@ void executive::callManager(baseManager* newManager)
             gpAdvManager->advWindow->sleepAllWidgets(1);
             gpAdvManager->bHeroLogoShowing = 0;
         } else {
-            removeManager(currentManager);
+            RemoveManager(currentManager);
         }
         try {
-            if (addManager(newManager, -1))
+            if (AddManager(newManager, -1))
                 shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
             try {
-                mainLoop();
+                MainLoop();
             } catch (...) {
-                removeManager(newManager);
+                RemoveManager(newManager);
                 throw;
             }
-            removeManager(newManager);
+            RemoveManager(newManager);
         } catch (...) {
             if (saved == gpAdvManager) {
                 gpAdvManager->status = baseManager::STATUS_ACTIVE;
                 gpAdvManager->advWindow->sleepAllWidgets(0);
             } else {
-                if (addManager(saved, -1))
+                if (AddManager(saved, -1))
                     shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
             }
             throw;
@@ -216,7 +216,7 @@ void executive::callManager(baseManager* newManager)
             if (gpWindowManager->isWaitingForFadeIn)
                 gpWindowManager->fadeScreen(0, 4, 0);
         } else {
-            if (addManager(saved, -1))
+            if (AddManager(saved, -1))
                 shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
         }
     } catch (...) {
@@ -229,7 +229,7 @@ void executive::callManager(baseManager* newManager)
 VA(0x004b0e40, 0xF5)
 DC_ADDRESS(0x09e9b0, 0x130)
 MAC_ADDRESS(0x0c4220, 0x198)
-void executive::mainLoop()
+void executive::MainLoop()
 {
     message msg;
     int done = 0;
@@ -264,7 +264,7 @@ void executive::mainLoop()
                                     done = 1;
                                     break;
                                 case EXECUTIVE_COMMAND_REMOVE_MANAGER:
-                                    removeManager(currentManager);
+                                    RemoveManager(currentManager);
                                     currentManager = NULL;
                                     break;
                             }

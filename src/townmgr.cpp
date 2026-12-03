@@ -4585,7 +4585,7 @@ void townManager::doPortalOfSummoning()
                                         eCreatureNone, NULL);
         if (!g_recruitUnit)
             memError();
-        gpExec->doDialog(g_recruitUnit);
+        gpExec->DoDialog(g_recruitUnit);
         delete g_recruitUnit;
     } else {
         normalDialog(g_townCommand[30],
@@ -4936,7 +4936,7 @@ int townManager::main(message& msg)
                         currTown, code - DWELLING_0_ID, 1);
                     if (!g_recruitUnit)
                         memError();
-                    gpExec->doDialog(g_recruitUnit);
+                    gpExec->DoDialog(g_recruitUnit);
                     delete g_recruitUnit;
                     redrawTownScreen();
                 }
@@ -4956,7 +4956,7 @@ int townManager::main(message& msg)
                         1);
                     if (!g_recruitUnit)
                         memError();
-                    gpExec->doDialog(g_recruitUnit);
+                    gpExec->DoDialog(g_recruitUnit);
                     delete g_recruitUnit;
                     redrawTownScreen();
                 }
@@ -4976,7 +4976,7 @@ int townManager::main(message& msg)
                         1);
                     if (!g_recruitUnit)
                         memError();
-                    gpExec->doDialog(g_recruitUnit);
+                    gpExec->DoDialog(g_recruitUnit);
                     delete g_recruitUnit;
                     redrawTownScreen();
                 }
@@ -7635,7 +7635,7 @@ void TCastleWindow::recruit(int i)
         g_recruitUnit = new recruitUnit(gpTownManager->currTown, dwelling, 1);
         if (!g_recruitUnit)
             memError();
-        gpExec->doDialog(g_recruitUnit);
+        gpExec->DoDialog(g_recruitUnit);
         delete g_recruitUnit;
         CastleBank->Update(true, true);
         sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
@@ -7747,7 +7747,7 @@ int TCastleWindow::windowHandler(message& msg)
                     eCreatureNone, NULL, eCreatureNone, NULL, eCreatureNone, NULL);
                 if (!g_recruitUnit)
                     memError();
-                gpExec->doDialog(g_recruitUnit);
+                gpExec->DoDialog(g_recruitUnit);
                 delete g_recruitUnit;
                 CastleBank->Update(true, true);
                 sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),

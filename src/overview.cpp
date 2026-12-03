@@ -1707,7 +1707,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                         new recruitUnit(currTown, dwelling, 0);
                     if (!recruit)
                         memError();
-                    gpExec->doDialog(recruit);
+                    gpExec->DoDialog(recruit);
                     delete recruit;
                     overviewBank->Update(true, false);
                     setupDynamicStuff(1, 1);
@@ -1729,7 +1729,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                         eCreatureNone, NULL);
                     if (!recruit)
                         memError();
-                    gpExec->doDialog(recruit);
+                    gpExec->DoDialog(recruit);
                     delete recruit;
                     overviewBank->Update(true, false);
                     setupDynamicStuff(1, 1);

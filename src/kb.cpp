@@ -1088,7 +1088,7 @@ int oldmain()
     int command = -1;
     int unused;
 
-    if (gpExec->initSystem())
+    if (gpExec->InitSystem())
         shutDown("Initialization failed!");
 
     kbChangeMenu(gDefaultMenu);
@@ -1386,7 +1386,7 @@ int oldmain()
                 campaignScored = true;
             } else {
 
-                if (gpExec->addManager(gpAdvManager, -1))
+                if (gpExec->AddManager(gpAdvManager, -1))
                     shutDown((*g_generalText)[GENERAL_TEXT_ADD_MANAGER_ERROR]);
                 unloadProgressBar();
 
@@ -1410,11 +1410,11 @@ int oldmain()
                 }
 
                 g_turnDuration.start();
-                gpExec->mainLoop();
+                gpExec->MainLoop();
                 gpSoundManager->m_playSounds = 1;
                 g_goSolo = false;
                 gpSoundManager->stopAllSamples(1);
-                gpExec->removeManager(gpAdvManager);
+                gpExec->RemoveManager(gpAdvManager);
                 gpWindowManager->fadeScreen(1, 4, false);
 
                 if (gGameCommand != TMainMenu::RESTART_ID)
@@ -3285,7 +3285,7 @@ void shutDown(const char* cInExitMessage)
             gPlayerPalette24 = NULL;
         }
         remoteCleanup();
-        gpExec->shutDownSystem();
+        gpExec->ShutDownSystem();
         chatMan.shutDown();
         deleteAnimHeaders();
         deleteSoundHeaders();

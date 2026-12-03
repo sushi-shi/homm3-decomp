@@ -4981,7 +4981,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 eCreatureAmmoCart, &quantity, eCreatureNone, 0);
             if (!unitRecruiter)
                 memError();
-            gpExec->doDialog(unitRecruiter);
+            gpExec->DoDialog(unitRecruiter);
             delete unitRecruiter;
         }
         break;
@@ -5113,7 +5113,7 @@ void advManager::heroSwap(hero* leftHero, hero* rightHero)
         transmitRemoteData(&message, rightHero->playerOwner, true, true);
     }
 
-    gpExec->doDialog(manager);
+    gpExec->DoDialog(manager);
     delete manager;
     redrawAdvScreen(1, 0);
 }
@@ -5379,7 +5379,7 @@ short advManager::recruitEvent(hero* who, TCreatureType creature, short availabl
         recruitUnit dialog(&who->heroArmy, 0, creature, &available,
                            eCreatureNone, NULL, eCreatureNone, NULL,
                            eCreatureNone, NULL);
-        gpExec->doDialog(&dialog);
+        gpExec->DoDialog(&dialog);
     } else {
         aiRecruitRefugees(who, creature, &available);
     }
@@ -5439,7 +5439,7 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
 
     manager->view_only = currentGenerator.getOwner() != g_netLocalGamePos
                          && currentGenerator.getOwner() >= 0;
-    gpExec->doDialog(manager);
+    gpExec->DoDialog(manager);
     delete manager;
 }
 
@@ -6282,7 +6282,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         gAdvDisposeLevel = 2;
     else if (giHighMemBuffer > 900)
         gAdvDisposeLevel = 1;
-    gpExec->callManager(gpCombatManager);
+    gpExec->CallManager(gpCombatManager);
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->showPointer(true);
     gAdvDisposeLevel = 0;
