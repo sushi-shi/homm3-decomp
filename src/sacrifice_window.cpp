@@ -265,7 +265,7 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
 
     Widgets.push_back(new textWidget(
         24, 414, 104, 50,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_NEXT_LEVEL],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_NEXT_LEVEL],
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8));
 
@@ -276,7 +276,7 @@ type_sacrifice_window::type_sacrifice_window(hero* newHero, int curPlayer)
 
     Widgets.push_back(new textWidget(
         24, 492, 104, 42,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_TOTAL_EXPERIENCE],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_TOTAL_EXPERIENCE],
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8));
 
@@ -465,7 +465,7 @@ void type_sacrifice_window::createArtifactWidgets(
 
     currentTextWidget = new textWidget(
         317, 23, 256, 18,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_ARTIFACTS_TITLE],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_ARTIFACTS_TITLE],
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
@@ -473,7 +473,7 @@ void type_sacrifice_window::createArtifactWidgets(
 
     currentTextWidget = new textWidget(
         159, 415, 283, 18,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_CREATURES_TITLE],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_CREATURES_TITLE],
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
@@ -497,7 +497,7 @@ void type_sacrifice_window::createCreatureWidgets(
     creature_widgets.push_back(backgroundBorder);
 
     buffer = formatString(
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_HERO_NAME],
+        (*g_generalText)[GENERAL_TEXT_HERO_CREATURES_FORMAT],
         current_hero->name);
 
     textWidget* currentTextWidget = new textWidget(
@@ -514,7 +514,7 @@ void type_sacrifice_window::createCreatureWidgets(
 
     currentTextWidget = new textWidget(
         317, 21, 256, 18,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_SOURCE_CREATURES],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_SOURCE_CREATURES],
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
@@ -522,7 +522,7 @@ void type_sacrifice_window::createCreatureWidgets(
 
     currentTextWidget = new textWidget(
         318, 56, 256, 42,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_OFFERED_CREATURES],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_OFFERED_CREATURES],
         "smalfont.fnt", font::HEADING, widgetId++,
         font::CENTER_JUSTIFIED, 0, 8);
     Widgets.push_back(currentTextWidget);
@@ -913,7 +913,7 @@ void type_sacrifice_window::updateCreatureOffering(
         creature.m_selectionWidget->setVisible(creature.m_amount > 0);
         result = convertWithCommas(totalHits);
         result = formatString(
-            (*g_generalText)[SACRIFICE_GENERAL_TEXT_EXPERIENCE],
+            (*g_generalText)[GENERAL_TEXT_SACRIFICE_EXPERIENCE],
             result.c_str());
         creature.m_experienceText->setText(result.c_str());
         creature.m_experienceText->setVisible(creature.m_amount > 0);
@@ -930,7 +930,7 @@ void type_sacrifice_window::updateCreatureOffering(
 
     std::string helpText;
     helpText = formatString(
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_CREATURE],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_CREATURE],
         getArmyName(creatureType, 0));
     creature.m_sourceSelectionFrame->setHelpText(helpText.c_str(), NULL, true);
     creature.m_offeringSelectionFrame->setHelpText(helpText.c_str(), NULL, true);
@@ -1040,7 +1040,7 @@ void type_sacrifice_window::artifactClick(
 
         if (oldArtifact.type == eArtifactCatapult) {
             normalDialog(
-                (*g_generalText)[SACRIFICE_GENERAL_TEXT_CANNOT_SACRIFICE_ARTIFACT],
+                (*g_generalText)[GENERAL_TEXT_SACRIFICE_CANNOT_SACRIFICE_ARTIFACT],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
@@ -1626,7 +1626,7 @@ void type_sacrifice_window::creatureClick(
         if (slot < 0) {
             if (rightClick) {
                 normalDialog(
-                    (*g_generalText)[SACRIFICE_GENERAL_TEXT_EMPTY_CREATURE],
+                    (*g_generalText)[GENERAL_TEXT_SACRIFICE_EMPTY_CREATURE],
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
             return;
@@ -1662,7 +1662,7 @@ void type_sacrifice_window::creatureClick(
         } else {
             std::string buffer;
             buffer = formatString(
-                (*g_generalText)[SACRIFICE_GENERAL_TEXT_CREATURE_NAME],
+                (*g_generalText)[GENERAL_TEXT_SACRIFICE_CREATURE_NAME],
                 getArmyName(current_hero->heroArmy.m_armyTypes[slot], 0));
             creature_name_widget->setText(buffer.c_str());
             creature_name_widget->setVisible(true);
@@ -1813,19 +1813,19 @@ type_skeleton_window::type_skeleton_window(armyGroup* newArmy)
     std::vector<widget*>& widgets = Widgets;
     widgets.insert(widgets.end(), new textWidget(
         25, 21, 257, 18,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORMER_SOURCE_TITLE],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_SOURCE_TITLE],
         "smalfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         320, 21, 257, 18,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORMER_DESTINATION_TITLE],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_DESTINATION_TITLE],
         "smalfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         25, 55, 257, 42,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORMER_SOURCE_DESCRIPTION],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_SOURCE_DESCRIPTION],
         "medfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
         320, 55, 257, 42,
-        (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORMER_DESTINATION_DESCRIPTION],
+        (*g_generalText)[GENERAL_TEXT_SACRIFICE_TRANSFORMER_DESTINATION_DESCRIPTION],
         "medfont.fnt", font::HEADING, -1, font::CENTER_JUSTIFIED, 0, 8));
 
     createCreatureIcons(
@@ -1949,21 +1949,21 @@ void type_skeleton_window::update(long group, long index)
 
     if (group == 0) {
         result = formatString(
-            (*g_generalText)[SACRIFICE_GENERAL_TEXT_CREATURE], name);
+            (*g_generalText)[GENERAL_TEXT_SACRIFICE_CREATURE], name);
     } else {
         int transformed = g_deathCreature[type];
         if (transformed != type) {
             result = formatString(
-                (*g_generalText)[SACRIFICE_GENERAL_TEXT_TRANSFORM_CREATURE],
+                (*g_generalText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE],
                 name, getArmyName(
                     transformed, m_armies[group]->numTroops[index]));
         } else if (m_armies[group]->numTroops[index] == 1) {
             result = formatString(
-                (*g_generalText)[SACRIFICE_GENERAL_TEXT_ALREADY_TRANSFORMED_ONE],
+                (*g_generalText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE],
                 name);
         } else {
             result = formatString(
-                (*g_generalText)[SACRIFICE_GENERAL_TEXT_ALREADY_TRANSFORMED_MANY],
+                (*g_generalText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_MANY],
                 name);
         }
     }
