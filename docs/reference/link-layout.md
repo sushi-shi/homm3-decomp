@@ -313,66 +313,87 @@ are inferred:
 
 ## Fold survivors
 
-Which copy `/OPT:ICF` keeps decides 121 of the game's 257 order breaks and
-four vtable slots. It is not simply the first definition in link order.
-Measured with the pinned LINK on scratch objects (2026-12-03,
-`build/layoutC/s8/icf` of the layout lane):
+Which copy `/OPT:ICF` keeps decides about half of the game's code-order
+breaks and some vtable slots. The rule below was read from the pinned
+LINK.EXE 6.00.8447 and checked element by element against a live link
+(2026-12-03, layout lane; scratch in `build/layoutC/s10`).
+`homm3 verify icf-survivors` (`scripts/homm3/verify/icf_survivors.py`)
+implements it for any image.
 
-- Three objects with one identical function each and a function that
-  returns its address, the entry point in a fourth: with the entry object
-  first on the line the first definition is kept; with the entry object
-  anywhere else the LAST definition is kept (`a b c main`, `a main b c`
-  and `a b main c` keep `c`'s copy; `c b a main` keeps `a`'s). References
-  to the functions from the entry object change nothing there.
-- Two adapter classes with out-of-line virtual `write` bodies in one object
-  and a class with an identical ordinary virtual in a later one: the
-  adapters' first body is kept, unless an earlier object names the later
-  class's function (a call, or a derived class's vtable slot): then the
-  later object's copy is kept; and with the later class's object moved
-  ahead of the adapters', the adapters' copy.
-- A body written in its class (a pick-any COMDAT) is not folded with an
-  identical ordinary function: the two in-class `write` bodies fold with
-  each other and the ordinary one stays. Retail likewise holds `xor eax,
-  eax; ret 8` twice: 0x555170 (one vtable slot, remote's in-class
-  `CNetMsgHandlerPause::CheckHandleNet`) and 0x559140 (38 slots).
+- `/OPT:REF` turns ICF on unless `/OPT:NOICF` is given: option parsing at
+  0x448e63 sets the image byte +0x134 (ICF) and +0x149 (REF), and 0x44abba
+  copies REF into ICF when ICF was not named. Iterations default to 2
+  (global 0x4690d4).
+- **The array.** The COMDAT selection routine 0x4627e0, called once per
+  section in section-header order while pass 1 reads a module (0x46137f),
+  appends the section's per-section record to the array at 0x496398
+  (count 0x49639c; append at 0x462ec0) when the predicate 0x433610 holds:
+  executable (0x20000000), raw size > 0, not the linker's own module, not
+  in `.debug`, and the COMDAT symbol not spelled `_$E...` (strncmp at
+  0x433653). Only kept sections get there: the first definition of an
+  external COMDAT (a duplicate returns earlier), every static COMDAT (a
+  static symbol skips selection at 0x4629bf), and every associative
+  section whose parent was kept (exception funclets `.text$x`; their name
+  is null, so the `_$E` test does not apply). Modules come in pass-1
+  order: the command-line objects, then library members in the order
+  `/VERBOSE` prints `Loaded`. Short-format import members add nothing;
+  long-format ones add their 6-byte `.text` thunk (DDRAW.LIB's
+  `DirectDrawCreate` in the game). For the candidate game link the array
+  holds 8607 entries, the same count and keys as LINK's memory at 0x4336cb
+  under winedbg.
+- **The sort.** The ICF pass 0x433690 calls MSVCRT's `qsort` (0x4336cb)
+  with the comparator 0x4337f0, whose key is the section's raw size
+  (con+8 minus con+0x14) and then its relocation count (con+0x24, copied
+  from the section header at 0x463233); null entries go last. Nothing
+  else (contents, checksum, name, module, index) enters the key. The sort
+  is the pinned MSVCRT.DLL's `qsort` (0x7801f230), VC6's CRT `qsort.c`:
+  below nine elements a shortsort that swaps the first maximum to the end;
+  above, the middle element as pivot, `<= 0` / `>= 0` scans, and recursion
+  on `[lo, higuy-1]` and `[loguy, hi]` (elements equal to the pivot that
+  both scans passed are not sorted again). It is unstable.
+- **The folds.** Runs of equal keys go to 0x433fd0: for each element in
+  array order that is not folded yet (and referenced, under REF), every
+  later element of the run with the same relocation signature (elem+0x14)
+  that the deep comparison 0x4340e0 finds identical (bytes, relocations,
+  relocation targets compared recursively) is folded into it (con flag
+  0x4000, con+0x10 = survivor). So **the survivor of a fold group is its
+  first copy in the sorted array**. The verbose link prints each group
+  (0x434630): `Selected symbol` is the survivor, `Replaced symbol(s)`
+  follow in sorted-array order.
 
-So a survivor depends on what earlier objects name, not only on where the
-copies stand, and the game's rows of this kind cannot be read one by one as
-definition-order facts. The rule itself is not derived yet. The case at
-hand: retail keeps resourcemanager's `write` at 0x559140 for a group that
-38 vtable slots of earlier objects reach (the first at 0x63a640); the
-candidate, with the same definitions at the same places, keeps window's
-`CHeroWindowEx::OnWidgetDeselect`, which `adventureoptionswindow.obj`
-(second on the line) is the first to name.
+Measured: the 30 scratch cases of `build/layoutC/s8/icf`, the scratch set
+`build/layoutC/s10/q` (51 to 63 entries: the quicksort branch, duplicate
+inline COMDATs, direct-call imports, members of a library), scratch links of
+game objects, and the candidate game link: all 204 fold groups and the
+order of their replaced copies (7613 pairs) agree.
 
-Measured further (2026-12-03, layout lane, `build/layoutC/s8/icf` gen5/run6,
-the candidate's own native-CRT LINK; the earlier cases above ran the same
-LINK under Wine's builtin runtime and agree): three identical functions
-`fa`/`fb`/`fc` in objects a, b, c, keepers that cannot fold, the entry in
-`main`, and an unrelated object `d`. Over all 24 orders of `main a b c`
-and six orders with `d`, the kept copy does not depend on the functions'
-names, but it does depend on unrelated objects: `d main a b c` keeps `b`,
-`main d a b c` keeps `c`, `d a b c main` keeps `a`. LINK.EXE imports
-`qsort` from MSVCRT (16 call sites), and a model of VC6's unstable `qsort`
-(insertion-free `shortsort` below nine elements: the first maximum is
-swapped to the end) reproduces the survivors: the code sections in link
-order, sorted by their contents, the survivor being the first of the
-equal run after the sort, fits 28 of the 30 cases; with the sort key's
-order fitted from the cases (`fa` lowest, the entry function next) it
-fits all 30. So the survivor of a fold group is a function of the whole
-sorted array (every code section's key and position), not of the group's
-own objects: no single source fact moves a survivor, and the game's
-survivors (121 order rows, the vtable slots) can only come out as retail's
-when the rest of the link input is retail's too. Open: which of LINK's
-`qsort` comparators is ICF's and what its key is (the comparators at
-0x427040, 0x427060, 0x4550b0, 0x458670 and 0x45aee0 each compare one
-dword); with the key, a simulation over the candidate's sections would
-predict every survivor. Renaming four CRT spellings in three late objects
-also moved survivors in unchanged early objects (`homm3 verify link-diff`
-against a control link, s9/c1 and u3): how symbol names enter the order is
-not yet explained.
+Consequences:
 
-Another case of the same kind (2026-12-03): retail's 0x41bed0, in
+- The names of the folded functions never matter; a names-only change
+  elsewhere matters when it changes the array (a library member pulled or
+  pulled in another order, as the four CRT spellings did).
+- A survivor is a function of the whole array. Removing one entry from the
+  candidate's array moves about 110 of the 204 survivors (median of 28
+  trials); one key 16 bytes larger moves about 12. So no single source
+  fact moves one survivor, and a survivor row is not evidence for a fact
+  of its own unit. Retail's survivors come out only when the array is
+  retail's: every module's kept COMDAT code sections, in retail's module
+  and section order, with retail's sizes and relocation counts.
+- Against retail (2026-12-03): retail's body for 103 of the 204 groups
+  sits between two placed contributions of one member's module, which
+  identifies retail's survivor; the candidate agrees for 43. Giving the
+  28 non-exact functions whose key differs retail's key (extent rounded to
+  16, delinked relocations plus `fs:[0]` fields) moves 4 survivors and
+  agrees for 44; also moving the 16 COMDATs that retail selects from a
+  later object agrees for 39. The rest of the difference is array
+  membership that the candidate cannot see yet: code-absent and
+  code-unplaced bodies, other first-emitting objects for inline and
+  template COMDATs, and COMDATs no object references (these are in the
+  array but not in the image). The fold rows therefore wait for the other
+  rows; they are a check that the array is retail's, not a list of
+  individual facts.
+
+A fold row (2026-12-03): retail's 0x41bed0, in
 objnames' run (the fourth object), is the scalar deleting destructor that
 calls `~runtime_error` (0x4b6be0). It is `??_Gruntime_error`, which
 objnames, objecttype and forcefeedback all define (each constructs a
@@ -381,7 +402,7 @@ objnames, objecttype and forcefeedback all define (each constructs a
 forcefeedback's (code-order row `0x41bed0 forcefeedback.obj
 ??_Gruntime_error follows ??0t_enclosure`). So objnames need not construct
 or destroy `t_create_failure`; the claim in `forcefeedback.cpp` names the
-fold group, and the row waits for the survivor rule.
+fold group, and the row follows from the whole array (above).
 
 ## Count-sensitive functions
 
