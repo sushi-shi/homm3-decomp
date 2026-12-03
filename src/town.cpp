@@ -1518,7 +1518,7 @@ static void initializeBuildings(town* currentTown, const TownExtra* townSetup)
     if (townSetup->m_customBuildings) {
         // Editor masks have 41 columns; canonical building masks have 44.
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
-            if (townSetup->m_buildingDisabledMask & bitNumber[i])
+            if (townSetup->BuildingDisabledMask & bitNumber[i])
                 disabledBuildings |= bitNumber[
                     g_eventBuildingIds[currentTown->townType][i]];
         }
@@ -1530,7 +1530,7 @@ static void initializeBuildings(town* currentTown, const TownExtra* townSetup)
 
         __int64 builtMask = 0;
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
-            if (townSetup->m_buildingBuiltMask & bitNumber[i])
+            if (townSetup->BuildingBuiltMask & bitNumber[i])
                 builtMask |= town::s_includedBuildings[currentTown->townType][
                         g_eventBuildingIds[currentTown->townType][i]]
                     | bitNumber[g_eventBuildingIds[currentTown->townType][i]];
@@ -1548,7 +1548,7 @@ static void initializeBuildings(town* currentTown, const TownExtra* townSetup)
     }
 
     currentTown->setLegalBuildings(disabledBuildings);
-    if (townSetup->m_hasFort)
+    if (townSetup->HasFort)
         currentTown->createBuilding(CASTLE_FORT_ID);
     if (currentTown->m_owner >= 0) {
         currentTown->createBuilding(TAVERN_ID);
@@ -1577,9 +1577,9 @@ static void initializeArmy(town* currentTown, const TownExtra* townSetup)
     if (townSetup->m_customArmies) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             currentTown->getArmy().numTroops[slot] =
-                townSetup->m_townArmy.numTroops[slot];
+                townSetup->townArmy.numTroops[slot];
             if (currentTown->getArmy().numTroops[slot] > 0) {
-                int troop = townSetup->m_townArmy.m_armies[slot];
+                int troop = townSetup->townArmy.m_armies[slot];
                 if (troop <= -2) {
                     int tier = (-2 - troop) / 2;
                     if (troop & 1)
@@ -1614,10 +1614,10 @@ DC_ADDRESS(0x16842c, 0x66)
 MAC_ADDRESS(0x1b6638, 0xbc)
 void town::initialize(const TownExtra* townSetup)
 {
-    townType = townSetup->m_townType;
+    townType = townSetup->townType;
     m_owner = -1;
     memset(generator_bonus, 0, sizeof(generator_bonus));
-    gpGame->claimTown(id, townSetup->m_playerOwner, false, false);
+    gpGame->claimTown(id, townSetup->playerOwner, false, false);
     initializeArmy(this, townSetup);
     initializeBuildings(this, townSetup);
     updateFullBuildingMask();

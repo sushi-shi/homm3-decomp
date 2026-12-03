@@ -504,19 +504,19 @@ public:
     DC_ADDRESS(0x0f4af0, 0x48)
     TownExtra() {}
     int m_objRef;
-    char m_playerOwner;
+    char playerOwner;
     char m_customBuildings;
     // Six bytes of stream reach each of these two; the record keeps eight.
-    __int64 m_buildingBuiltMask;
-    __int64 m_buildingDisabledMask;
-    char m_hasFort;
+    __int64 BuildingBuiltMask;
+    __int64 BuildingDisabledMask;
+    char HasFort;
     char m_customArmies;
-    armyGroup m_townArmy;
+    armyGroup townArmy;
     char m_customName;
     std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_name;
     // A char in the Dreamcast record, a DWORD here: readTownData assigns it
     // from CObjectType::extra and from setup.alignment[], both int.
-    int m_townType;
+    int townType;
     char m_isGrouped;
     // The map's per-town spell masks: Dreamcast SpellDisabledMask (spells
     // the guild may not offer), then Complete's obligatory spells.

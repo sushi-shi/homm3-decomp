@@ -2641,7 +2641,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     unsigned char spellBuf[9];
 
     townObject->m_extraInfo = gpGame->m_scenarioTowns.size();
-    tempTown.m_townType = ObjectTypes[townObject->TypeID].Extra;
+    tempTown.townType = ObjectTypes[townObject->TypeID].Extra;
 
     if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         tempTown.m_objRef = 0;
@@ -2653,7 +2653,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    tempTown.m_playerOwner = charBuffer;
+    tempTown.playerOwner = charBuffer;
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
@@ -2668,14 +2668,14 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     tempTown.m_customArmies = charBuffer;
     if (tempTown.m_customArmies) {
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
-            tempTown.m_townArmy.m_armies[x] =
+            tempTown.townArmy.m_armies[x] =
                 readMapCreatureId(infile, mapVersion);
 
             count = infile->read(&shortBuffer, sizeof(shortBuffer));
             if (count < sizeof(shortBuffer))
                 return -1;
             DECODE_LITTLE_ENDIAN_SHORT(shortBuffer);
-            tempTown.m_townArmy.numTroops[x] = shortBuffer;
+            tempTown.townArmy.numTroops[x] = shortBuffer;
         }
     }
 
@@ -2693,16 +2693,16 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         count = infile->read(inBuf, sizeof(inBuf));
         if (count < sizeof(inBuf))
             return -1;
-        memcpy(&tempTown.m_buildingBuiltMask, inBuf, sizeof(inBuf));
+        memcpy(&tempTown.BuildingBuiltMask, inBuf, sizeof(inBuf));
         count = infile->read(inBuf, sizeof(inBuf));
         if (count < sizeof(inBuf))
             return -1;
-        memcpy(&tempTown.m_buildingDisabledMask, inBuf, sizeof(inBuf));
+        memcpy(&tempTown.BuildingDisabledMask, inBuf, sizeof(inBuf));
     } else {
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        tempTown.m_hasFort = charBuffer;
+        tempTown.HasFort = charBuffer;
     }
 
     if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2746,8 +2746,8 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
             && (gpGame->m_mapHeader.PlayerSlotAttributes[alignmentPlayer].m_canBeHuman
                 || gpGame->m_mapHeader.PlayerSlotAttributes[alignmentPlayer]
                        .m_canBeComputer)) {
-            tempTown.m_townType = gpGame->m_setup.alignment[alignmentPlayer];
-        } else if (tempTown.m_playerOwner == -1) {
+            tempTown.townType = gpGame->m_setup.alignment[alignmentPlayer];
+        } else if (tempTown.playerOwner == -1) {
             // Eight town bits, widened to the ninth only for an
             // expansion-era scenario in the two game states that allow it.
 
@@ -2759,9 +2759,9 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                  || g_videoGameState == GAME_CONTEXT_COMPLETE)
                 && gpGame->m_gameVersion >= GAME_VERSION_AB)
                 legalAlignments = 0x1ff;
-            tempTown.m_townType = pickAlignment(legalAlignments, false);
+            tempTown.townType = pickAlignment(legalAlignments, false);
         } else {
-            tempTown.m_townType = gpGame->m_setup.alignment[tempTown.m_playerOwner];
+            tempTown.townType = gpGame->m_setup.alignment[tempTown.playerOwner];
         }
     }
 
@@ -3126,7 +3126,7 @@ void NewfullMap::resolveRandomDwellings()
                     == dwelling.m_castleId)
                     break;
             }
-            alignment = gpGame->m_scenarioTowns[townIndex].m_townType;
+            alignment = gpGame->m_scenarioTowns[townIndex].townType;
         } else {
             alignment = pickAlignment(dwelling.m_factionMask, false);
         }

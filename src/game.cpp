@@ -8598,7 +8598,7 @@ void game::processOnMapTowns()
 
                     if (tempCell->m_type == RANDOM_TOWN) {
                         tempCell->m_type = TOWN;
-                        tempCell->objectIndex = townExtra->m_townType;
+                        tempCell->objectIndex = townExtra->townType;
                         convertObject(tempCell);
                     }
 
@@ -8606,7 +8606,7 @@ void game::processOnMapTowns()
                         currTown->m_name = townExtra->m_name;
                     else
                         currTown->m_name =
-                            getRandomTownName(townExtra->m_townType);
+                            getRandomTownName(townExtra->townType);
 
                     currTown->initialize(townExtra);
                     convertObject(tempCell);
