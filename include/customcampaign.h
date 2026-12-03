@@ -124,22 +124,22 @@ public:
     unsigned char m_isCheater;
     unsigned char m_secretActive;
     // Before normalization (Dreamcast): iCurMap.
-    signed char m_currentMap;
+    signed char iCurMap;
     // The alignment gaps after currentMap, crossoverArrayIndex and
     // campaignCompleted are deliberately IMPLICIT. Retail's generated
     // assignment does not copy them; naming them as char members created two
     // extra byte-copy loops in TCampaignWindow's constructor.
     int m_currentCampaign;
-    int m_numMapRegions;
+    int NumMapRegions;
     signed char m_crossoverArrayIndex;
-    int m_briefingChoice;
+    int briefing_choice;
     // +0x14, and a std::string rather than the char[0x10] this was: the
     // memberwise assignment in TCampaignWindow's constructor drives the
     // slot through basic_string::assign(that, 0, npos) (0x404860, with the
     // npos word at 0x63a60c) and the temporary's teardown ends on
     // basic_string::_Tidy(true) against it. Same 0x10 width, so nothing
     // after it moves.
-    std::string m_campaignFilename;
+    std::string CampaignFilename;
     std::string getCampaignFileName() const;
     unsigned char m_campaignCompleted[21];
     // TCampaignWindow's constructor (0x45ea40), the only reader outside
@@ -154,14 +154,14 @@ private:
     // +0x3c / +0x4c: the carry-over hero pools and the artifact pools
     // (proved by the two out-of-line operator=/destructor pairs above).
     std::vector<std::vector<hero> > m_carryOverHeroes;
-    std::vector<std::vector<type_artifact> > m_carryoverArtifact;
+    std::vector<std::vector<type_artifact> > carryover_artifact;
 
 public:
     // The campaign/map pair test the campaign code repeats; the name is
     // inferred.
     bool isCurrentScenario(int campaign, int map) const
     {
-        return m_currentCampaign == campaign && m_currentMap == map;
+        return m_currentCampaign == campaign && iCurMap == map;
     }
     // Native 0x93878/0x98ae4 expands these indexed pool lookups. Campaign
     // methods own the outer vectors; scenario handoff accesses one pool.
@@ -174,7 +174,7 @@ public:
     }
     std::vector<type_artifact>& getCrossoverArtifacts(int pool)
     {
-        return m_carryoverArtifact[pool];
+        return carryover_artifact[pool];
     }
 
     std::vector<MapScore> m_mapScores;
@@ -188,7 +188,7 @@ public:
     // InitializeCrossoverHero's append proves: retail converts the THeroID
     // member into a temporary in the dead placeholder home before
     // push_back, which an element of the member's own type never does.
-    std::vector<int> m_assignedCarryover;
+    std::vector<int> assigned_carryover;
     SCampaign();
     void selectCampaign(int campaignIndex, const char* filename);
     // Both native callers and playback operations use the decoded header.
@@ -224,7 +224,7 @@ public:
     VA(0x0057C780, 0x0E)  // hd-crossbuild masked identity + sole retail caller
     CampaignScenarioInfo* getCurrentScenario()
     {
-        return &m_mapScores[m_currentMap];
+        return &m_mapScores[iCurMap];
     }
 
 private:

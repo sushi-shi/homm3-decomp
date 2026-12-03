@@ -390,9 +390,9 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
     if ((gpGame->m_campaign.m_currentCampaign == g_creatureBonusTownCampaignA &&
-         gpGame->m_campaign.m_currentMap == g_creatureBonusTownScenarioA) ||
+         gpGame->m_campaign.iCurMap == g_creatureBonusTownScenarioA) ||
         (gpGame->m_campaign.m_currentCampaign == g_creatureBonusTownCampaignB &&
-         gpGame->m_campaign.m_currentMap == g_creatureBonusTownScenarioB)) {
+         gpGame->m_campaign.iCurMap == g_creatureBonusTownScenarioB)) {
         int creature = m_creature;
         int faction = gpGame->getAlignment(creature);
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
@@ -993,7 +993,7 @@ MAC_ADDRESS(0x0936a8, 0x58)
 void TCampaignStartBonusOption::apply(void* scenario)
 {
     std::vector<TCampaignBonus*>& bonuses = m_bonuses;
-    unsigned int chosen = gpGame->m_campaign.m_briefingChoice;
+    unsigned int chosen = gpGame->m_campaign.briefing_choice;
     if (chosen < bonuses.size())
         bonuses[chosen]->apply(m_player);
 }
@@ -1399,8 +1399,8 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     int slot;
 
     if (currentCampaign->m_currentCampaign == g_crossoverSplitCampaign
-        && (currentCampaign->m_currentMap == g_crossoverSplitFirstScenario
-            || currentCampaign->m_currentMap
+        && (currentCampaign->iCurMap == g_crossoverSplitFirstScenario
+            || currentCampaign->iCurMap
                 == g_crossoverSplitLastScenario)
         && (currentCampaign->m_mapScores[0].m_completed
             || currentCampaign->m_mapScores[1].m_completed)) {
@@ -1483,9 +1483,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                     + g_crossoverBonusAmount);
         }
         if (currentCampaign->m_currentCampaign == g_crossoverPatrolCampaign
-            && (currentCampaign->m_currentMap
+            && (currentCampaign->iCurMap
                     == g_crossoverPatrolFirstScenario
-                || currentCampaign->m_currentMap
+                || currentCampaign->iCurMap
                     == g_crossoverPatrolLastScenario)
             && sourceHero->id == g_crossoverPatrolHero) {
             currentHero->patrolRadius = g_crossoverPatrolRadius;
@@ -1587,7 +1587,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
     gpGame->setVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                           currentHero->playerOwner, currentHero->getVisibility(), 1);
-    gpGame->m_campaign.m_assignedCarryover.push_back(currentHero->id);
+    gpGame->m_campaign.assigned_carryover.push_back(currentHero->id);
 }
 
 // Mac retains this artifact offer; its only caller passes one collected
@@ -1714,10 +1714,10 @@ MAC_ADDRESS(0x095554, 0x450)  // anchor-caller(game::NewMap +0x7ce), retail-only
 void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
 {
     SCampaign* campaign = &gpGame->m_campaign;
-    int choice = campaign->m_briefingChoice;
+    int choice = campaign->briefing_choice;
     int player = getStartOptions()->getPlayer(choice);
     int slot = getStartOptions()->getCrossoverPoolIndex(this, choice);
-    campaign->m_mapScores[campaign->m_currentMap].m_index = slot;
+    campaign->m_mapScores[campaign->iCurMap].m_index = slot;
 
     std::vector<hero> heroes;
     std::vector<HeroPlaceholderData> placeholders =
@@ -1832,7 +1832,7 @@ MAC_ADDRESS(0x095b50, 0x1d0)  // anchor-caller(game::NewMap +0x5cb), retail-only
 void TCampaignBrief::ScenarioStruct::giveCrossoverArtifacts()
 {
     SCampaign* campaign = &gpGame->m_campaign;
-    int choice = campaign->m_briefingChoice;
+    int choice = campaign->briefing_choice;
     int player = getStartOptions()->getPlayer(choice);
     int slot = getStartOptions()->getCrossoverPoolIndex(this, choice);
     if (slot >= 0) {
@@ -2688,9 +2688,9 @@ SCampaign::SCampaign()
 {
     m_isCheater = 0;
     m_secretActive = 0;
-    m_currentMap = -1;
-    m_numMapRegions = -1;
-    m_briefingChoice = -1;
+    iCurMap = -1;
+    NumMapRegions = -1;
+    briefing_choice = -1;
     m_crossoverArrayIndex = -1;
     m_currentCampaign = CAMPAIGN_NONE;
     memset(m_campaignCompleted, 0, sizeof(m_campaignCompleted));
@@ -2702,9 +2702,9 @@ void SCampaign::selectCampaign(int campaignIndex, const char* filename)
 {
     m_mapScores.clear();
     m_currentCampaign = campaignIndex;
-    m_currentMap = 0;
+    iCurMap = 0;
     m_crossoverArrayIndex = -1;
-    m_campaignFilename = filename;
+    CampaignFilename = filename;
     m_carryOverHeroes.clear();
 
     TCampaignBrief::CampaignHeaderStruct campaign(filename);
@@ -2766,7 +2766,7 @@ void SCampaign::completeCurrentMap(
     if (scenario.m_index < 0) {
         scenario.m_index = m_carryOverHeroes.size();
         m_carryOverHeroes.push_back(std::vector<hero>());
-        m_carryoverArtifact.push_back(std::vector<type_artifact>());
+        carryover_artifact.push_back(std::vector<type_artifact>());
     }
 
     m_crossoverArrayIndex = scenario.m_index;
@@ -2780,8 +2780,8 @@ void SCampaign::completeCurrentMap(
     }
     ++scenario.m_completeOrder;
 
-    for (index = 0; index < m_assignedCarryover.size(); ++index) {
-        int heroId = m_assignedCarryover[index];
+    for (index = 0; index < assigned_carryover.size(); ++index) {
+        int heroId = assigned_carryover[index];
         int pool = m_carryOverHeroes.size();
         while (pool--) {
             std::vector<hero>& pooled = getCrossoverHeroes(pool);
@@ -2820,13 +2820,13 @@ void SCampaign::completeCurrentMap(
     }
 
     if (m_currentCampaign == CAMPAIGN_AB
-        && m_currentMap == g_campaignMapOrdinal06) {
+        && iCurMap == g_campaignMapOrdinal06) {
         if (gpGame->getHero(155)->playerOwner != gamePos) {
             crossover.push_back(*gpGame->getHero(155));
         }
     }
     if (m_currentCampaign == CAMPAIGN_FINAL
-        && m_currentMap == g_campaignMapOrdinal07) {
+        && iCurMap == g_campaignMapOrdinal07) {
         if (gpGame->getHero(27)->playerOwner != gamePos) {
             crossover.push_back(*gpGame->getHero(27));
         }
@@ -2961,7 +2961,7 @@ VA(0x0048a270, 0x2F)
 MAC_ADDRESS(0x098bf0, 0x34)
 void SCampaign::playScenarioPrologue(TCampaignBrief::CampaignHeaderStruct* header)
 {
-    int map = m_currentMap;
+    int map = iCurMap;
     header->playScenarioText(map, false);
 }
 
@@ -2969,7 +2969,7 @@ VA(0x0048a2a0, 0x70)
 MAC_ADDRESS(0x098c24, 0x8c)
 void SCampaign::playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* header)
 {
-    int map = m_currentMap;
+    int map = iCurMap;
     header->playScenarioText(map, true);
     if (m_currentCampaign == CAMPAIGN_NEUTRAL1 && m_mapScores[0].m_completed
         && m_mapScores[1].m_completed && !m_mapScores[2].m_completed) {
@@ -3041,9 +3041,9 @@ static void convertLegacyCampaignHero(hero& newHero,
 // retained retail procedure proves these names or interfaces.
 void SCampaign::readAssignedHeroes(TAbstractFile* infile, int count)
 {
-    m_assignedCarryover.resize(count);
+    assigned_carryover.resize(count);
     for (int assignedIndex = 0; assignedIndex < count; ++assignedIndex) {
-        m_assignedCarryover[assignedIndex] = readValue<short>(infile);
+        assigned_carryover[assignedIndex] = readValue<short>(infile);
     }
 }
 
@@ -3075,13 +3075,13 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         LegacyCampaignSave saved;
         infile->read(&saved, sizeof(saved));
 
-        m_currentMap = saved.m_currentMap;
+        iCurMap = saved.m_currentMap;
         m_isCheater = saved.m_isCheater;
         m_currentCampaign = saved.m_currentCampaign;
-        m_numMapRegions = -1;
-        m_briefingChoice = saved.m_briefingChoice;
+        NumMapRegions = -1;
+        briefing_choice = saved.m_briefingChoice;
         m_crossoverArrayIndex = 0;
-        m_campaignFilename = saved.m_campaignFilename;
+        CampaignFilename = saved.m_campaignFilename;
         m_secretActive = false;
 
         memset(m_campaignCompleted, 0, sizeof(m_campaignCompleted));
@@ -3101,7 +3101,7 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         }
 
         m_carryOverHeroes.resize(2);
-        m_carryoverArtifact.resize(2);
+        carryover_artifact.resize(2);
 
         for (pool = 0; pool < 2; ++pool) {
             std::vector<hero>& heroPool = getCrossoverHeroes(pool);
@@ -3125,16 +3125,16 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
     } else {
         m_secretActive = false;
     }
-    m_currentMap = readValue<unsigned char>(infile);
+    iCurMap = readValue<unsigned char>(infile);
     m_currentCampaign = readValue<unsigned char>(infile);
     if (saveVersion < 36
             && m_currentCampaign == PRE36_CAMPAIGN_REMAP_SOURCE)
         m_currentCampaign = CAMPAIGN_CUSTOM;
-    m_numMapRegions = static_cast<signed char>(readValue<unsigned char>(infile));
+    NumMapRegions = static_cast<signed char>(readValue<unsigned char>(infile));
     m_crossoverArrayIndex = readValue<unsigned char>(infile);
-    m_briefingChoice = static_cast<signed char>(readValue<unsigned char>(infile));
+    briefing_choice = static_cast<signed char>(readValue<unsigned char>(infile));
 
-    m_campaignFilename = readLengthPrefixedString(infile);
+    CampaignFilename = readLengthPrefixedString(infile);
     if (saveVersion >= 36) {
         infile->read(m_campaignCompleted, sizeof(m_campaignCompleted));
     } else {
@@ -3152,7 +3152,7 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
 
     count = readValue<unsigned char>(infile);
     m_carryOverHeroes.resize(count);
-    m_carryoverArtifact.resize(count);
+    carryover_artifact.resize(count);
 
     for (pool = 0; pool < count; ++pool) {
         std::vector<hero>& heroPool = getCrossoverHeroes(pool);
@@ -3198,14 +3198,14 @@ void SCampaign::save(TAbstractFile* outfile)
 
     writeValue<char>(outfile, m_isCheater);
     writeValue<char>(outfile, m_secretActive);
-    writeValue<char>(outfile, m_currentMap);
+    writeValue<char>(outfile, iCurMap);
     writeValue<char>(outfile, m_currentCampaign);
-    writeValue<char>(outfile, m_numMapRegions);
+    writeValue<char>(outfile, NumMapRegions);
     writeValue<char>(outfile, m_crossoverArrayIndex);
-    writeValue<char>(outfile, m_briefingChoice);
+    writeValue<char>(outfile, briefing_choice);
 
-    writeValue<int>(outfile, m_campaignFilename.length());
-    outfile->write(m_campaignFilename.c_str(), m_campaignFilename.length());
+    writeValue<int>(outfile, CampaignFilename.length());
+    outfile->write(CampaignFilename.c_str(), CampaignFilename.length());
     outfile->write(m_campaignCompleted, sizeof(m_campaignCompleted));
 
     writeValue<char>(outfile, m_mapScores.size());
@@ -3240,12 +3240,12 @@ void SCampaign::save(TAbstractFile* outfile)
         }
     }
 
-    writeValue<char>(outfile, m_assignedCarryover.size());
+    writeValue<char>(outfile, assigned_carryover.size());
     {
-        for (index = 0; index < m_assignedCarryover.size();
+        for (index = 0; index < assigned_carryover.size();
              ++index) {
             writeValue<short>(
-                outfile, static_cast<short>(m_assignedCarryover[index]));
+                outfile, static_cast<short>(assigned_carryover[index]));
         }
     }
 }
@@ -3322,13 +3322,13 @@ VA(0x0048b2e0, 0x8C)
 MAC_ADDRESS(0x099a78, 0xc8)
 void SCampaign::applyBriefingChoice(int option)
 {
-    m_briefingChoice = option;
-    m_assignedCarryover.clear();
+    briefing_choice = option;
+    assigned_carryover.clear();
     if (m_currentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_A
-        && m_currentMap == ALIGNMENT_CHOICE_MAP)
+        && iCurMap == ALIGNMENT_CHOICE_MAP)
         gpGame->m_setup.alignment[2] = TOWN_INFERNO;
     if (m_currentCampaign == ALIGNMENT_CHOICE_CAMPAIGN_B
-        && m_currentMap == ALIGNMENT_CHOICE_MAP) {
+        && iCurMap == ALIGNMENT_CHOICE_MAP) {
         switch (option) {
         case BRIEFING_CHOICE_FIRST:
             gpGame->m_setup.alignment[2] = TOWN_INFERNO;

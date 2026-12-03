@@ -3573,7 +3573,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                 ++numLivingPlayers;
         }
 
-        const int map = m_campaign.m_currentMap;
+        const int map = m_campaign.iCurMap;
         const int campaign = m_campaign.m_currentCampaign;
         if (numLivingPlayers == 1) {
             m_mapHeader.m_victoryCondition.AllowNormalVictory = 0;
@@ -3777,7 +3777,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         if (campaignHero->getArtifact(TArtifactSlot(hero::EQUIPPED_SLOT_SPELLBOOK)).type
             != eArtifactNone)
             campaignHero->removeArtifact(hero::EQUIPPED_SLOT_SPELLBOOK);
-        if (m_campaign.m_currentMap == GAME_SCENARIO_2) {
+        if (m_campaign.iCurMap == GAME_SCENARIO_2) {
             type_artifact alliance(eArtifactAngelicAlliance);
             campaignHero->giveArtifact(alliance, 0, 0);
         }
@@ -5091,7 +5091,7 @@ DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
 bool game::loadMap(TAbstractFile* mapFile)
 {
-    if (m_mapHeader.read(mapFile, m_campaign.m_currentMap) < 0) {
+    if (m_mapHeader.read(mapFile, m_campaign.iCurMap) < 0) {
         return false;
     }
 
@@ -7949,7 +7949,7 @@ void game::setRandomHeroArmies(int heroId, int cheat, bool minimal)
     if (gbInCampaign
         && heroId == eHeroSolmyr
         && m_campaign.m_currentCampaign == CAMPAIGN_YOG
-        && m_campaign.m_currentMap) {
+        && m_campaign.iCurMap) {
         traits = &akHeroTraits[eHeroYog];
     }
 
@@ -8277,7 +8277,7 @@ void game::createTownHeroes(THeroID* startingHeroIds)
 
         if (gbInCampaign
             && gpGame->m_campaign.m_currentCampaign == g_startLevelCampaign
-            && gpGame->m_campaign.m_currentMap == g_startLevelScenario)
+            && gpGame->m_campaign.iCurMap == g_startLevelScenario)
             heroPool[heroId].giveExperience(
                 hero::getExperience(gpGame->getHero(g_startLevelHeroId)->Level
                                     + g_startLevelBonus),
@@ -9852,7 +9852,7 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
             if (currentTurn == g_campaignPopulationEventDay
                 && m_campaign.m_currentCampaign
                     == g_campaignPopulationEventCampaign
-                && m_campaign.m_currentMap
+                && m_campaign.iCurMap
                     == g_campaignPopulationEventScenario) {
                 for (i = 0; i < g_currentPlayer->numTowns; ++i) {
                     town* currentTown = getTown(g_currentPlayer->m_townIds[i]);

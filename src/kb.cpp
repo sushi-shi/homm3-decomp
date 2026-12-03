@@ -1296,7 +1296,7 @@ int oldmain()
 
             if (gbInCampaign)
                 gpGame->resetGame(gpGame->m_setup.difficulty,
-                                  gpGame->m_campaign.m_currentMap,
+                                  gpGame->m_campaign.iCurMap,
                                   &gpGame->m_mapHeader);
             else
                 gpGame->resetGame(gpGame->m_setup.difficulty, 0, NULL);
@@ -1312,8 +1312,8 @@ int oldmain()
                     gpGame->m_campaign.getCampaignFileName().c_str();
                 TCampaignBrief::CampaignHeaderStruct campaignBrief(
                     campaignFilename);
-                int briefingChoice = gpGame->m_campaign.m_briefingChoice;
-                int currentMap = gpGame->m_campaign.m_currentMap;
+                int briefingChoice = gpGame->m_campaign.briefing_choice;
+                int currentMap = gpGame->m_campaign.iCurMap;
                 campaignBrief.load();
                 gpGame->m_campaign.applyBriefingChoice(briefingChoice);
                 int playerPos =
@@ -1375,7 +1375,7 @@ int oldmain()
             gpSoundManager->stopAllSamples(1);
 
             if (gbInCampaign
-                && gpGame->m_campaign.m_mapScores[gpGame->m_campaign.m_currentMap]
+                && gpGame->m_campaign.m_mapScores[gpGame->m_campaign.iCurMap]
                        .m_completed) {
                 progressCount = 20;
                 showProgressBar();
@@ -2535,15 +2535,15 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
 
             if (gbInCampaign
                 && gpGame->m_campaign.m_currentCampaign == CAMPAIGN_AB
-                && gpGame->m_campaign.m_currentMap == GAME_SCENARIO_1) {
+                && gpGame->m_campaign.iCurMap == GAME_SCENARIO_1) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_COMPLETE));
             } else if (gbInCampaign
                 && gpGame->m_campaign.m_currentCampaign == CAMPAIGN_FINAL
-                && gpGame->m_campaign.m_currentMap == GAME_SCENARIO_8) {
+                && gpGame->m_campaign.iCurMap == GAME_SCENARIO_8) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_RECOVERED));
             } else if (gbInCampaign
                 && gpGame->m_campaign.m_currentCampaign == CAMPAIGN_FINAL
-                && gpGame->m_campaign.m_currentMap == GAME_SCENARIO_9) {
+                && gpGame->m_campaign.iCurMap == GAME_SCENARIO_9) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_COMPONENTS_RECOVERED));
             } else {
                 if (gameWon) {
