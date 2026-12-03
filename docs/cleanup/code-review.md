@@ -513,7 +513,7 @@ functions is not a gate, per the brief).
 | `dxplay.h` | `EDPlayConnectionFlags` removed | duplicate of dplobby.h's `DPLCONNECTION_CREATESESSION` |
 | `armygrp.h` | `getArmyMorale`'s `arg5` is `groupAlignments` | forwarded to `getMorale`'s parameter of that name |
 | `kb.h` | `TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT` | array bound and kb.cpp's four loops |
-| `overview.h` | `*_SECOND_ROW_FIRST_ID` become `*_COUNT_FIRST_ID` | `setupDynamicStuff` creates the quantity labels there |
+| `overview.h` | `*_SECOND_ROW_FIRST_ID` become `*_COUNT_FIRST_ID` | `SetupDynamicStuff` creates the quantity labels there |
 | `spelleffect_type.h` | `eSpellEffectAcidBreath = 81`; `eSpellEffectPoof` moves to 82 | Complete's effect table rows; the header's earlier note that an added enumerator reschedules `doCombat` no longer holds (`doCombat` stays 100) |
 
 `TCombatResultsWindow`'s constructor (non-exact, CUR = MAX 99.8607)

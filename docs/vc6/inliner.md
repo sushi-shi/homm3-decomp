@@ -2163,7 +2163,7 @@ conversion at the invented direct selector call. The recovered `int` and
 to 91.2989/92.2569%; bypassing the wrapper gives 88.5008/90.1918%.
 
 Across the affected include closure, `checkApplyBadMorale` reaches 100% and
-`setupDynamicStuff` improves to 91.8605%. `townQuickView`'s unchanged body
+`SetupDynamicStuff` improves to 91.8605%. `townQuickView`'s unchanged body
 moves from 93.0922 to 92.8927%; its MAX/HIST remain 93.0922. Keep the shared
 source declarations and measure that collateral rather than restoring local
 variants to recover compiler state.

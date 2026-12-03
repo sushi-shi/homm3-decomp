@@ -930,7 +930,7 @@ are folded one stage later, which can change argument push scheduling.
 - probe: `c13_phase_flag_first_function` (identical first/second bodies)
 
 ### C14. A phase-1 function can need the phase-0 assembly from source
-`game::setupDynamicStuff` (0x51bd50, 9692 bytes) stayed at 99.01 after its
+`game::SetupDynamicStuff` (0x51bd50, 9692 bytes) stayed at 99.01 after its
 statements were right. `homm3 vc6 compile-m overview --function 0x51bd50
 --score` gave exactly two assemblies over every phase x offset state: the
 current phase-1 one (99.0124) and a phase-0 one (99.9929 at all 64 offsets)
@@ -955,7 +955,7 @@ declaration initialisers over their subsets. Method: run compile-m first,
 then search source variants that reach the better class (a batch of
 isolated compiles through `source_families` machinery scores ~4 variants per
 12 seconds), and only then decide which variant is a natural spelling.
-- evidence: `src/overview.cpp` setupDynamicStuff comment; compile-m table
+- evidence: `src/overview.cpp` SetupDynamicStuff comment; compile-m table
 - status: explained-lever (class reached; original spelling unproven)
 - probe: none (needs this function's pseudo population)
 

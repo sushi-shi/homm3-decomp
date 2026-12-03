@@ -291,7 +291,7 @@ that scores higher than the current one:
 | `initialize_game_data` | 94.07 | 100 | offset 13..26 | real handles not yet identified |
 | `aiEnterTown` | 99.96 | 100 | phase 0 | no arrangement gives 0 (see below) |
 | `transmitSaveGame` | 97.40 | 97.43 (= MAX) | offset 5, 8, 9.. | lead only |
-| `aiCheckRetreat`, `purchaseBuilding`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `setupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
+| `aiCheckRetreat`, `purchaseBuilding`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `SetupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
 | `TSingleSelectionWindow` ctor, `getHeaders` | 96.41, 94.69 | 96.90, 95.79 | callee prefix | reachability unconfirmed |
 | `aiAttemptMove`, `giveArtifact`, `type_quest::loadFromMap`, `type_skill_quest::doProgressDialog` | | +0.02..+1.03 | callee prefix with template members | reachability unconfirmed |
 

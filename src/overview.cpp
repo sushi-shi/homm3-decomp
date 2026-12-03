@@ -87,8 +87,8 @@ DATA(0x00640300) static const int g_overviewHelpIds[8] = {
     19, 20, 21, 22, 23, 24, 18, 25
 };
 
-static long getLastBackpackIndex(long hero_number);
-static void updateBackpack(int iSlot);
+static long get_last_backpack_index(long hero_number);
+static void UpdateBackpack(int iSlot);
 
 // Source shape from the DC line table and retail:
 // - Retail pushes LEFT_JUSTIFIED for the town name; the backpack's left
@@ -181,7 +181,7 @@ static void updateBackpack(int iSlot);
 VA(0x0051bd50, 0x25DC)
 DC_ADDRESS(0x104458, 0x25a4)
 MAC_ADDRESS(0x133448, 0x290c)  // exhaustive body/caller identity
-void game::setupDynamicStuff(int bUpdate, int bForceUpdate)
+void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
 {
     int curBitmap;
     int curText;
@@ -227,7 +227,7 @@ void game::setupDynamicStuff(int bUpdate, int bForceUpdate)
         }
 
         // Original bug: the backpack arrows below are stored at
-        // row * 3 + n, but this loop (and game::overview's teardown) walks
+        // row * 3 + n, but this loop (and game::Overview's teardown) walks
         // row * 2 + n, so row 3's arrows (slots 9 and 10) are never removed
         // from the window or deleted.
         for (curButton = 0; curButton < 2; curButton++) {
@@ -888,7 +888,7 @@ VA(0x0051e330, 0x33A)
 DC_ADDRESS(0x1069fc, 0x31a)
 MAC_ADDRESS(0x135d54, 0x3d4)
 // Original DC public SetupNewOverviewType@@QAAXH_N@Z proves bool update.
-void game::setupNewOverviewType(int iWhichType, bool bUpdate)
+void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
 {
     g_overviewType = iWhichType;
     g_overviewItemCount = g_overviewType == 0
@@ -964,7 +964,7 @@ void game::setupNewOverviewType(int iWhichType, bool bUpdate)
         }
     }
 
-    setupDynamicStuff(0, 0);
+    SetupDynamicStuff(0, 0);
     if (bUpdate)
         g_overWin->drawWindow(bUpdate, 100, 999);
 }
@@ -975,7 +975,7 @@ void game::setupNewOverviewType(int iWhichType, bool bUpdate)
 VA(0x0051e670, 0x14D)
 DC_ADDRESS(0x106d18, 0x7e)
 MAC_ADDRESS(0x136128, 0x188)
-void TOverviewWindow::updateFlaggableIcon(int i)
+void TOverviewWindow::UpdateFlaggableIcon(int i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -1012,10 +1012,10 @@ void TOverviewWindow::updateFlaggableIcon(int i)
 VA(0x0051e7c0, 0x2A)
 DC_ADDRESS(0x106d98, 0x32)
 MAC_ADDRESS(0x1362b0, 0x74)  // called by WindowHandler and DoFlaggableButtons
-void TOverviewWindow::updateFlaggableIcons()
+void TOverviewWindow::UpdateFlaggableIcons()
 {
     for (int i = 0; i < 7; ++i)
-        updateFlaggableIcon(i);
+        UpdateFlaggableIcon(i);
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -1025,7 +1025,7 @@ void TOverviewWindow::updateFlaggableIcons()
 VA(0x0051e7f0, 0xE0)
 DC_ADDRESS(0x106dcc, 0xc2)
 MAC_ADDRESS(0x136324, 0xc0)
-void TOverviewWindow::doFlaggableButtons(int which)
+void TOverviewWindow::DoFlaggableButtons(int which)
 {
     switch (which) {
     case OVERVIEW_FLAGGABLE_HOME:
@@ -1045,7 +1045,7 @@ void TOverviewWindow::doFlaggableButtons(int which)
         break;
     }
 
-    updateFlaggableIcons();
+    UpdateFlaggableIcons();
     gpWindowManager->updateScreen(731, 45, 66, 398);
 }
 
@@ -1060,7 +1060,7 @@ void TOverviewWindow::doFlaggableButtons(int which)
 VA(0x0051e8d0, 0x57B)
 DC_ADDRESS(0x106e90, 0x7d6)
 MAC_ADDRESS(0x1363e4, 0x8cc)
-void game::overview()
+void game::Overview()
 {
     giOverviewReturnAction = -1;
     giOverviewReturnActionExtra = -1;
@@ -1153,7 +1153,7 @@ void game::overview()
     }
 
     g_overviewFlaggableTop = 0;
-    static_cast<TOverviewWindow*>(g_overWin)->updateFlaggableIcons();
+    static_cast<TOverviewWindow*>(g_overWin)->UpdateFlaggableIcons();
 
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 27;
@@ -1162,7 +1162,7 @@ void game::overview()
             computeDailyGold(gpGame->getLocalPlayerGamePos(), 1));
     g_overWin->broadcastMessage(msg);
 
-    setupNewOverviewType(g_overviewType, 0);
+    SetupNewOverviewType(g_overviewType, 0);
     g_overWin->doModal(1);
     gpWindowManager->fadeScreen(1, 4, 1);
 
@@ -1210,7 +1210,7 @@ void game::overview()
 // Complete's page buttons rebuild the overview (SetupNewOverviewType) because
 // its third page contains the backpack; those callers do not use this path.
 DC_ADDRESS(0x1077e8, 0x100)
-static void updateArtifacts(int iSlot)
+static void UpdateArtifacts(int iSlot)
 {
     int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
     int heroNumber = g_overviewTop[g_overviewType] + iSlot;
@@ -1241,7 +1241,7 @@ static void updateArtifacts(int iSlot)
 VA(0x00522470, 0x15E)
 DC_ADDRESS(0x107668, 0x180)
 MAC_ADDRESS(0x136cb0, 0x1cc)
-static void updateBackpack(int iSlot)
+static void UpdateBackpack(int iSlot)
 {
     int i = 0;
     int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
@@ -1284,7 +1284,7 @@ static void updateBackpack(int iSlot)
 VA(0x005225d0, 0x55)
 DC_ADDRESS(0x1078e8, 0x8c)
 MAC_ADDRESS(0x136e7c, 0x90)
-static long getLastBackpackIndex(long hero_number)
+static long get_last_backpack_index(long hero_number)
 {
     if (hero_number >= gpGame->getLocalPlayer()->numHeroes)
         return 0;
@@ -1307,28 +1307,28 @@ static long getLastBackpackIndex(long hero_number)
 // each expansion.
 DC_ADDRESS(0x107974, 0x42)
 MAC_ADDRESS(0x136f0c, 0x84)
-static void incrementBackpackStart(long slot)
+static void increment_backpack_start(long slot)
 {
     long heroNumber = g_overviewTop[g_overviewType] + slot;
-    long lastBackpackIndex = getLastBackpackIndex(heroNumber) + 1;
+    long lastBackpackIndex = get_last_backpack_index(heroNumber) + 1;
     if (lastBackpackIndex > 8) {
         g_overviewBackpackStart[heroNumber] =
             (g_overviewBackpackStart[heroNumber] + 1) % lastBackpackIndex;
-        updateBackpack(slot);
+        UpdateBackpack(slot);
     }
 }
 
 DC_ADDRESS(0x1079b8, 0x42)
 MAC_ADDRESS(0x136f90, 0x84)
-static void decrementBackpackStart(long slot)
+static void decrement_backpack_start(long slot)
 {
     long heroNumber = g_overviewTop[g_overviewType] + slot;
-    long lastBackpackIndex = getLastBackpackIndex(heroNumber);
+    long lastBackpackIndex = get_last_backpack_index(heroNumber);
     if (lastBackpackIndex > 8) {
         g_overviewBackpackStart[heroNumber] =
             (g_overviewBackpackStart[heroNumber] + lastBackpackIndex - 1)
             % lastBackpackIndex;
-        updateBackpack(slot);
+        UpdateBackpack(slot);
     }
 }
 
@@ -1339,7 +1339,7 @@ static void decrementBackpackStart(long slot)
 // sequences. Open-coding either site is the negative source-shape control.
 DC_ADDRESS(0x1079fc, 0x94)
 MAC_ADDRESS(0x137014, 0xe8)
-static void showArtifact(hero* currHero,
+static void show_artifact(hero* currHero,
                                  const type_artifact& artifact,
                                  unsigned char right_mouse)
 {
@@ -1366,15 +1366,15 @@ VA(0x0051ee50, 0xBD0)
 DC_ADDRESS(0x107a90, 0xa10)
 MAC_ADDRESS(0x1370fc, 0xd90)  // exhaustive body/caller identity
 // Original DC public ProcessIconSelect@@QAAHH_N@Z proves bool rightMouse.
-int game::processIconSelect(int codeY, bool bRightMouse)
+int game::ProcessIconSelect(int codeY, bool bRightMouse)
 {
     int iSlot;
     int selectedIndex;
 
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= 999) {
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
-        // Quirk: `>` admits the row one past the last item (doRollover has
-        // the same guard); harmless, as setupDynamicStuff builds no widget
+        // Quirk: `>` admits the row one past the last item (DoRollover has
+        // the same guard); harmless, as SetupDynamicStuff builds no widget
         // in that row.
         if (g_overviewTop[g_overviewType] + iSlot > g_overviewItemCounts[g_overviewType])
             return 0;
@@ -1411,7 +1411,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_VIEW_ICON_ID:
             case OVERVIEW_HERO_VIEW_NAME_ID:
                 heroView(g_overviewHeroIds[selectedIndex], 1, 1, 0);
-                setupDynamicStuff(0, 1);
+                SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -1439,7 +1439,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                                  currHero->heroArmy.getNumArmies() > 1,
                                  bRightMouse);
                 if (!bRightMouse)
-                    setupDynamicStuff(1, 1);
+                    SetupDynamicStuff(1, 1);
                 break;
             }
 
@@ -1478,7 +1478,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                     + kNumArtifactSlots / 2
                         * g_overviewHeroArtifactPage[selectedIndex];
                 int artifactSlot = pagedSlot % kNumArtifactSlots;
-                showArtifact(currHero,
+                show_artifact(currHero,
                              currHero->getArtifact(TArtifactSlot(artifactSlot)),
                              bRightMouse);
                 break;
@@ -1493,10 +1493,10 @@ int game::processIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 6:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 7: {
                 int lastBackpackIndex =
-                    getLastBackpackIndex(selectedIndex) + 1;
+                    get_last_backpack_index(selectedIndex) + 1;
                 if (!lastBackpackIndex)
                     break;
-                showArtifact(
+                show_artifact(
                     currHero,
                     currHero->getBackpack(
                         (g_overviewBackpackStart[selectedIndex]
@@ -1592,7 +1592,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                     PtrToLong(gpGame->getHero(giOverviewReturnActionExtra)
                                   ->getOccupiedTown()),
                     1, 0);
-                setupDynamicStuff(0, 1);
+                SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -1609,7 +1609,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                     PtrToLong(gpGame->getHero(giOverviewReturnActionExtra)
                                   ->getOccupiedTown()),
                     1, 0);
-                setupDynamicStuff(0, 1);
+                SetupDynamicStuff(0, 1);
                 g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
                 gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
@@ -1641,7 +1641,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                     !garrison || garrison->heroArmy.getNumArmies() > 1,
                     bRightMouse);
                 if (!bRightMouse)
-                    setupDynamicStuff(1, 1);
+                    SetupDynamicStuff(1, 1);
                 break;
             }
 
@@ -1666,7 +1666,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                     gpGame->getHero(currTown->occupyingHero)->heroArmy,
                     armySlot, NULL, currTown, 119, 20, true, bRightMouse);
                 if (!bRightMouse)
-                    setupDynamicStuff(1, 1);
+                    SetupDynamicStuff(1, 1);
                 break;
             }
 
@@ -1710,7 +1710,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                     gpExec->DoDialog(recruit);
                     delete recruit;
                     overviewBank->Update(true, false);
-                    setupDynamicStuff(1, 1);
+                    SetupDynamicStuff(1, 1);
                 }
                 break;
             }
@@ -1732,7 +1732,7 @@ int game::processIconSelect(int codeY, bool bRightMouse)
                     gpExec->DoDialog(recruit);
                     delete recruit;
                     overviewBank->Update(true, false);
-                    setupDynamicStuff(1, 1);
+                    SetupDynamicStuff(1, 1);
                 }
                 break;
             }
@@ -1811,10 +1811,10 @@ int game::processIconSelect(int codeY, bool bRightMouse)
 VA(0x0051fa20, 0x1C)
 DC_ADDRESS(0x1084a0, 0x50)
 MAC_ADDRESS(0x137e8c, 0x44)
-void overviewSliderCallback(int state, heroWindow* parent_window)
+void OverviewSliderCallback(int state, heroWindow* parent_window)
 {
     g_overviewTop[g_overviewType] = state;
-    gpGame->setupDynamicStuff(1, 0);
+    gpGame->SetupDynamicStuff(1, 0);
 }
 
 // Dreamcast supplies the original 43-statement constructor shape: reserve the
@@ -1964,7 +1964,7 @@ TOverviewWindow::TOverviewWindow()
         6, 7, false, 0, 2));
 
     g_overviewSlider = new slider(
-        4, 4, 16, 482, 10, 2, overviewSliderCallback,
+        4, 4, 16, 482, 10, 2, OverviewSliderCallback,
         slider::BROWN, 4, false);
     Widgets.push_back(g_overviewSlider);
 
@@ -2085,7 +2085,7 @@ void TOverviewWindow::addFlaggableItem(int itemType)
 // standalone copy; WindowHandler is expected to expand this helper.
 // E:\gamedcs\overview.cpp:2096
 DC_ADDRESS(0x108fdc, 0x50)
-void TOverviewWindow::clearButtons(int slot)
+void TOverviewWindow::ClearButtons(int slot)
 {
     broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                      slot + OVERVIEW_HERO_ARTIFACT_PAGE_1_ID,
@@ -2105,7 +2105,7 @@ void TOverviewWindow::clearButtons(int slot)
 // E:\gamedcs\overview.cpp:2103
 DC_ADDRESS(0x10902c, 0x40)
 MAC_ADDRESS(0x139f84, 0x94)
-void TOverviewWindow::updateRollover(char* cText)
+void TOverviewWindow::UpdateRollover(char* cText)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -2133,7 +2133,7 @@ void TOverviewWindow::updateRollover(char* cText)
 VA(0x00520e30, 0xB2C)
 DC_ADDRESS(0x10906c, 0x90e)
 MAC_ADDRESS(0x13a018, 0xc18)  // vtable/caller/order-map + exhaustive body
-void TOverviewWindow::doRollover(int codeY)
+void TOverviewWindow::DoRollover(int codeY)
 {
     if (codeY >= OVERVIEW_ROW_FIRST_ID && codeY <= 999) {
         // Keep the quotient and page top separate, as retained in Mac.
@@ -2278,7 +2278,7 @@ void TOverviewWindow::doRollover(int codeY)
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 6:
             case OVERVIEW_HERO_BACKPACK_FIRST_ID + 7: {
                 int lastBackpackIndex =
-                    getLastBackpackIndex(
+                    get_last_backpack_index(
                         top) + 1;
                 if (!lastBackpackIndex) {
                     strcpy(gText, "");
@@ -2591,10 +2591,10 @@ void TOverviewWindow::doRollover(int codeY)
         }
     }
 
-    updateRollover(gText);
+    UpdateRollover(gText);
 }
 
-// Mac keeps this helper at 0x13ac30 between doRollover and windowHandler;
+// Mac keeps this helper at 0x13ac30 between DoRollover and windowHandler;
 // windowHandler calls it for the first two artifact pages in each of four rows.
 // Windows expands those calls into the eight case arms. The Mac callers pass
 // each row's first widget id, but the retained body does not use that argument.
@@ -2610,7 +2610,7 @@ void TOverviewWindow::setHeroArtifactPage(int row, int, int pageId)
         else
             g_overviewHeroArtifactPage[g_overviewTop[0] + row] =
                 OVERVIEW_HERO_EQUIPPED_PAGE_2;
-        gpGame->setupNewOverviewType(0, true);
+        gpGame->SetupNewOverviewType(0, true);
     }
 }
 
@@ -2626,7 +2626,7 @@ void TOverviewWindow::setHeroArtifactPage(int row, int, int pageId)
 // from 80.10% to 83.20%; interleaving arrows by row gives 81.04%, and placing
 // the third page after the arrows gives 74.86%.
 //
-// Fresh ordered calls identify a retained doFlaggableButtons call at +0xe6
+// Fresh ordered calls identify a retained DoFlaggableButtons call at +0xe6
 // where retail expands the arm (three calls versus two), and a later nested
 // getHero expansion where retail retains its call (+0x5d4). Jump-table labels
 // paired with windowHandler itself are aliases, not helper frontiers. Keep
@@ -2655,20 +2655,20 @@ int TOverviewWindow::windowHandler(message& msg)
         case widget::WIDGET_SELECT:
             if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
                 rightMouse = true;
-            res = gpGame->processIconSelect(msg.codeY, rightMouse);
+            res = gpGame->ProcessIconSelect(msg.codeY, rightMouse);
             break;
 
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case OVERVIEW_SELECT_HEROES_ID:
                 if (g_overviewType != 0)
-                    gpGame->setupNewOverviewType(0, true);
+                    gpGame->SetupNewOverviewType(0, true);
                 gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
             case OVERVIEW_SELECT_TOWNS_ID:
                 if (g_overviewType != 1)
-                    gpGame->setupNewOverviewType(1, true);
+                    gpGame->SetupNewOverviewType(1, true);
                 gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                               WINDOW_SCREEN_HEIGHT);
                 break;
@@ -2722,7 +2722,7 @@ int TOverviewWindow::windowHandler(message& msg)
                            != OVERVIEW_HERO_BACKPACK_PAGE) {
                     g_overviewHeroArtifactPage[g_overviewTop[0]] =
                         OVERVIEW_HERO_BACKPACK_PAGE;
-                    gpGame->setupNewOverviewType(0, true);
+                    gpGame->SetupNewOverviewType(0, true);
                 }
                 break;
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE
@@ -2734,7 +2734,7 @@ int TOverviewWindow::windowHandler(message& msg)
                     g_overviewHeroArtifactPage[
                         g_overviewTop[0] + 1] =
                         OVERVIEW_HERO_BACKPACK_PAGE;
-                    gpGame->setupNewOverviewType(0, true);
+                    gpGame->SetupNewOverviewType(0, true);
                 }
                 break;
             case OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE
@@ -2746,7 +2746,7 @@ int TOverviewWindow::windowHandler(message& msg)
                     g_overviewHeroArtifactPage[
                         g_overviewTop[0] + 2] =
                         OVERVIEW_HERO_BACKPACK_PAGE;
-                    gpGame->setupNewOverviewType(0, true);
+                    gpGame->SetupNewOverviewType(0, true);
                 }
                 break;
             case OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE
@@ -2758,63 +2758,63 @@ int TOverviewWindow::windowHandler(message& msg)
                     g_overviewHeroArtifactPage[
                         g_overviewTop[0] + 3] =
                         OVERVIEW_HERO_BACKPACK_PAGE;
-                    gpGame->setupNewOverviewType(0, true);
+                    gpGame->SetupNewOverviewType(0, true);
                 }
                 break;
 
             case OVERVIEW_ROW_FIRST_ID
                     + OVERVIEW_HERO_BACKPACK_SCROLL_RIGHT_ID:
                 if (g_overviewType == 0)
-                    incrementBackpackStart(0);
+                    increment_backpack_start(0);
                 break;
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_BACKPACK_SCROLL_RIGHT_ID:
                 if (g_overviewType == 0)
-                    incrementBackpackStart(1);
+                    increment_backpack_start(1);
                 break;
             case OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_BACKPACK_SCROLL_RIGHT_ID:
                 if (g_overviewType == 0)
-                    incrementBackpackStart(2);
+                    increment_backpack_start(2);
                 break;
             case OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_BACKPACK_SCROLL_RIGHT_ID:
                 if (g_overviewType == 0)
-                    incrementBackpackStart(3);
+                    increment_backpack_start(3);
                 break;
 
             case OVERVIEW_ROW_FIRST_ID
                     + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID:
                 if (g_overviewType == 0)
-                    decrementBackpackStart(0);
+                    decrement_backpack_start(0);
                 break;
             case OVERVIEW_ROW_FIRST_ID + OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID:
                 if (g_overviewType == 0)
-                    decrementBackpackStart(1);
+                    decrement_backpack_start(1);
                 break;
             case OVERVIEW_ROW_FIRST_ID + 2 * OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID:
                 if (g_overviewType == 0)
-                    decrementBackpackStart(2);
+                    decrement_backpack_start(2);
                 break;
             case OVERVIEW_ROW_FIRST_ID + 3 * OVERVIEW_ROW_STRIDE
                     + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID:
                 if (g_overviewType == 0)
-                    decrementBackpackStart(3);
+                    decrement_backpack_start(3);
                 break;
 
             case OVERVIEW_FLAGGABLE_HOME_ID:
-                doFlaggableButtons(OVERVIEW_FLAGGABLE_HOME);
+                DoFlaggableButtons(OVERVIEW_FLAGGABLE_HOME);
                 break;
             case OVERVIEW_FLAGGABLE_PREVIOUS_ID:
-                doFlaggableButtons(OVERVIEW_FLAGGABLE_PREVIOUS);
+                DoFlaggableButtons(OVERVIEW_FLAGGABLE_PREVIOUS);
                 break;
             case OVERVIEW_FLAGGABLE_NEXT_ID:
-                doFlaggableButtons(OVERVIEW_FLAGGABLE_NEXT);
+                DoFlaggableButtons(OVERVIEW_FLAGGABLE_NEXT);
                 break;
             case OVERVIEW_FLAGGABLE_END_ID:
-                doFlaggableButtons(OVERVIEW_FLAGGABLE_END);
+                DoFlaggableButtons(OVERVIEW_FLAGGABLE_END);
                 break;
             case OVERVIEW_CONTROL_14_ID:
                 res = 1;
@@ -2830,7 +2830,7 @@ int TOverviewWindow::windowHandler(message& msg)
         if (gpWindowManager->lastHover == msg.codeY)
             return MESSAGE_DISPATCH_CONSUME;
         gpWindowManager->lastHover = msg.codeY;
-        doRollover(msg.codeY);
+        DoRollover(msg.codeY);
         return MESSAGE_DISPATCH_CONSUME;
     }
 
@@ -2839,15 +2839,15 @@ int TOverviewWindow::windowHandler(message& msg)
         // not Win32 virtual keys. Mac 0x13b200 uses its native key codes
         // for the same page-up, page-down, home and end operations.
         // Original bug: page-down and end clamp only to count - 4, with no
-        // lower bound (setupNewOverviewType has one), so with fewer than four
-        // heroes or towns the top row goes negative and setupDynamicStuff
+        // lower bound (SetupNewOverviewType has one), so with fewer than four
+        // heroes or towns the top row goes negative and SetupDynamicStuff
         // reads ids before the start of the list.
         switch (msg.codeX) {
         case KEYCODE_KP_9:
             g_overviewTop[g_overviewType] -= 4;
             if (g_overviewTop[g_overviewType] < 0)
                 g_overviewTop[g_overviewType] = 0;
-            gpGame->setupDynamicStuff(1, 0);
+            gpGame->SetupDynamicStuff(1, 0);
             break;
         case KEYCODE_KP_3:
             g_overviewTop[g_overviewType] += 4;
@@ -2855,16 +2855,16 @@ int TOverviewWindow::windowHandler(message& msg)
                     > g_overviewItemCounts[g_overviewType] - 4)
                 g_overviewTop[g_overviewType] =
                     g_overviewItemCounts[g_overviewType] - 4;
-            gpGame->setupDynamicStuff(1, 0);
+            gpGame->SetupDynamicStuff(1, 0);
             break;
         case KEYCODE_KP_7:
             g_overviewTop[g_overviewType] = 0;
-            gpGame->setupDynamicStuff(1, 0);
+            gpGame->SetupDynamicStuff(1, 0);
             break;
         case KEYCODE_KP_1:
             g_overviewTop[g_overviewType] =
                 g_overviewItemCounts[g_overviewType] - 4;
-            gpGame->setupDynamicStuff(1, 0);
+            gpGame->SetupDynamicStuff(1, 0);
             break;
         }
     }

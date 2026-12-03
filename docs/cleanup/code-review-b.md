@@ -201,7 +201,7 @@ below 100 counts as non-exact even when it is banked at MAX 100. Editing
 its tokens resets MAX to CUR, and the build does not report that. The
 local `names.py` skip list is now built from `cur < 100 or max < 100`. In
 this lane's units, the only such function that is not otherwise
-non-exact is `game::overview` (CUR 99.98, MAX 100). Every hand edit
+non-exact is `game::Overview` (CUR 99.98, MAX 100). Every hand edit
 below was checked against that list.
 
 Read whole: adventuremapwindow, bottomviewsubwindow, smackmgr, findpath,
@@ -264,7 +264,7 @@ images were not rebuilt in this batch (no editor edits).
 
 Read whole: drawing (from `updateMouseGrid` to the end), army, armygrp,
 event_record, ai_combat, dxplay, wingraph, viewarmywindow, viewwrld and
-seerhut. overview: the data block and `setupDynamicStuff` to its town
+seerhut. overview: the data block and `SetupDynamicStuff` to its town
 arm were read; the rest had the domain pass with its diff reviewed.
 spells: domain pass only, diff reviewed. philai: not reached (the
 domain pass finds nothing in its exact functions).
@@ -368,28 +368,28 @@ no count above its floor (casts to enum types 32). No file of this batch
 is compiled by an editor image, so the editor images were not rebuilt.
 
 Remaining for this lane: philai (read to line 400), spells (body not
-read), overview (from the town arm of `setupDynamicStuff` on), and the
+read), overview (from the town arm of `SetupDynamicStuff` on), and the
 item-4 comment list for non-exact bodies, which this batch covered only
 where a file was read.
 
 ## Batch 8
 
-Read whole: overview (from the town arm of `setupDynamicStuff` to the
+Read whole: overview (from the town arm of `SetupDynamicStuff` to the
 end), spells (whole body) and philai (from line 400 to the end). With
 batches 6 and 7, all three files are now read in full. Non-exact bodies
 (`TOverviewWindow::windowHandler`, `combatManager::castSpell`,
-`aiValueOfEvent`, `getSkillValue`) and `game::overview` (CUR 99.98)
+`aiValueOfEvent`, `getSkillValue`) and `game::Overview` (CUR 99.98)
 received comments only; the `getTurnAIVars` lever is untouched.
 
 Adopted (exact functions only):
 - overview: the row widget ids use the existing `EOverviewIconId` names
   (`row * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID`, the per-row
-  bands in `setupDynamicStuff`, `processIconSelect`, `doRollover` and
+  bands in `SetupDynamicStuff`, `ProcessIconSelect`, `DoRollover` and
   `updateBackpack`, the flaggable, mine, select and income-border
   controls in the constructor); `WINDOW_SCREEN_*` for the 800x600
   extent; `kNumArtifactSlots` (/ 2) for the equipped pages; two
   `static_cast<font::TColor>(7)` become `font::HEADING`;
-  `setupNewOverviewType`'s dim flag is `widget::WIDGET_DIMMED`; the
+  `SetupNewOverviewType`'s dim flag is `widget::WIDGET_DIMMED`; the
   constructor's dated census note is condensed.
 - spells: the six two-click handlers end with `widget::WIDGET_END_DIALOG`
   and test `KEYCODE_ESCAPE`; `initiateSpell`'s plain cast order is
@@ -417,17 +417,17 @@ Original bugs marked:
 
 | Site | Bug |
 | --- | --- |
-| `overview.cpp` `setupDynamicStuff` | the backpack arrows are stored at `row * 3 + n` but cleared (here and in `game::overview`) at `row * 2 + n`: row 3's two arrows are never removed or deleted |
+| `overview.cpp` `SetupDynamicStuff` | the backpack arrows are stored at `row * 3 + n` but cleared (here and in `game::Overview`) at `row * 2 + n`: row 3's two arrows are never removed or deleted |
 | `overview.cpp` `TOverviewWindow::windowHandler` | page-down and end clamp the top row to `count - 4` with no lower bound, so with fewer than four heroes or towns it goes negative (checked against retail 0x5221a2..0x52220c) |
-| `overview.cpp` `processIconSelect`, `doRollover` | quirk: the row guard uses `>` and admits one row past the last item (harmless, no widget there) |
+| `overview.cpp` `ProcessIconSelect`, `DoRollover` | quirk: the row guard uses `>` and admits one row past the last item (harmless, no widget there) |
 | `spells.cpp` `doBolt` | quirk: `drawsPerSegment` is never read; `drawsPerSeg` is always 1 |
 
 Not applied:
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `overview.cpp` `setupNewOverviewType` | `195 + (type != n)` as `OVERVIEW_SELECT_HEROES_ID + (...)` | lowers the function 100 -> 94.05% (enum + bool); reverted |
-| `overview.cpp` `game::overview`, `windowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
+| `overview.cpp` `SetupNewOverviewType` | `195 + (type != n)` as `OVERVIEW_SELECT_HEROES_ID + (...)` | lowers the function 100 -> 94.05% (enum + bool); reverted |
+| `overview.cpp` `game::Overview`, `windowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
 | `spells.cpp` `castSpell` | `normalDialog(..., 1, ...)`, `getSpellTime(60)`, `spellEffect(1, ...)`, `widgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
 | `spells.cpp` `showSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `castSpell` |
 | `spells.cpp` | `m_nextAction = 0`, `m_numArmies >= 20`, the 799/555 combat clamps, `m_flags & 0x20070/0x100/0x8` | no name for that value |
@@ -439,7 +439,7 @@ Not applied:
 Header proposals (new this batch):
 1. `overview.h`: rename the `*_SECOND_ROW_FIRST_ID` bands
    (`OVERVIEW_TOWN_GARRISON_ARMY_`, `_TOWN_VISITING_ARMY_`,
-   `_TOWN_RECRUIT_`, `_HERO_ARMY_`): `setupDynamicStuff` shows they are
+   `_TOWN_RECRUIT_`, `_HERO_ARMY_`): `SetupDynamicStuff` shows they are
    the count labels under the icons (ids 12..18 are the garrison troop
    counts, 33..46 the available counts), not a second row; for example
    `OVERVIEW_TOWN_GARRISON_ARMY_COUNT_FIRST_ID`.

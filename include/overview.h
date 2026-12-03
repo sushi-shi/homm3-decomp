@@ -32,7 +32,7 @@ enum EOverviewFlaggableAction {
 // mana, specialty, summoning-portal, and second help bands. The band bases
 // and unique controls below are byte-proven by the retail switch tables;
 // individual consecutive slots are written as base-plus-offset at use sites.
-// Each *_COUNT_FIRST_ID band holds the quantity labels setupDynamicStuff
+// Each *_COUNT_FIRST_ID band holds the quantity labels SetupDynamicStuff
 // puts under the icons of the band named before it.
 enum EOverviewIconId {
     // The four fixed strip-navigation buttons and the unlabelled control
@@ -95,8 +95,8 @@ enum EOverviewIconId {
 // the retail helper at 0x51e670. Dreamcast only exposes a forward reference
 // for this class; the member names below describe retail-proven roles.
 struct overview_item_record {
-    // The adventure-object type of this category; updateFlaggableIcon
-    // (0x51e670) also uses it as the icon frame, and doRollover selects the
+    // The adventure-object type of this category; UpdateFlaggableIcon
+    // (0x51e670) also uses it as the icon frame, and DoRollover selects the
     // corresponding object description.
     int m_itemType;
     // How many of the player's flagged objects fall in this category,
@@ -111,25 +111,25 @@ public:
     virtual ~TOverviewWindow();
     virtual int windowHandler(message& msg);
 
-    void updateFlaggableIcons();
+    void UpdateFlaggableIcons();
 
 private:
     void addFlaggableItem(int itemType);
-    void updateFlaggableIcon(int i);
-    void doFlaggableButtons(int which);
+    void UpdateFlaggableIcon(int i);
+    void DoFlaggableButtons(int which);
     void setHeroArtifactPage(int row, int rowWidgetId, int pageId);
-    void clearButtons(int slot);
-    void updateRollover(char* cText);
-    void doRollover(int codeY);
+    void ClearButtons(int slot);
+    void UpdateRollover(char* cText);
+    void DoRollover(int codeY);
 
     // The flaggable-object category records, consumed by
-    // updateFlaggableIcon and the scrolling controls.
+    // UpdateFlaggableIcon and the scrolling controls.
     std::vector<overview_item_record> m_flaggableItems;
     // UpdateFlaggableIcon invokes textWidget's SetText virtual on every
     // element; retail therefore proves the derived pointer type, not the
     // earlier widget* placeholder.
     // The window keeps one count label per category record here;
-    // updateFlaggableIcon updates/hides each label.
+    // UpdateFlaggableIcon updates/hides each label.
     std::vector<textWidget*> m_flaggableCountWidgets;
 };
 SIZE(TOverviewWindow, 0x80);

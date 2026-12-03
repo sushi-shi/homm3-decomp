@@ -1198,10 +1198,10 @@ public:
     void setupTowns();
     void checkHeroConsistency();
     int getRandomNumTroops(int whichMon);
-    void setupDynamicStuff(int bUpdate, int bForceUpdate);  // 0x51bd50
-    void setupNewOverviewType(int iWhichType,
+    void SetupDynamicStuff(int bUpdate, int bForceUpdate);  // 0x51bd50
+    void SetupNewOverviewType(int iWhichType,
                               bool bUpdate);  // 0x51e330
-    int processIconSelect(int codeY, bool bRightMouse);  // 0x51ee50
+    int ProcessIconSelect(int codeY, bool bRightMouse);  // 0x51ee50
     playerData* getLocalPlayer();
     int getLastHuman() const;
     int getLocalPlayerGamePos() const;  // 0x4cea20
@@ -1600,7 +1600,7 @@ public:
     void viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
                   const town* this_town, int x, int y,
                   bool show_dismiss, bool isQuickView);
-    void overview();
+    void Overview();
 
     // Original Game.h:973/974/979 separates the null and valid return paths.
     VA(0x004317d0, 0x26)  // hd-crossbuild + exact body/callers x15

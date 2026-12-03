@@ -1773,7 +1773,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
             setEnvironmentOrigin(invalidOrigin, 1);
         }
         trimLoopingSounds(0);
-        gpGame->overview();
+        gpGame->Overview();
 
         int fadeOut = 1;
         if (giOverviewReturnAction == OVERVIEW_EXIT_TOWN) {

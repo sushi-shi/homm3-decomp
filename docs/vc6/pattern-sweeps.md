@@ -115,7 +115,7 @@ differs. For src/rmg.cpp (2026-10-11, after the editor RMG became `__cdecl`):
 
 Both sweeps came from matches other tooling had hidden.
 
-`literals`: `game::setupDynamicStuff` carried widget id 185 where retail has
+`literals`: `game::SetupDynamicStuff` carried widget id 185 where retail has
 186. The masked asm view printed "identical asm" for that pair; only the byte
 view showed it. Rows marked `[2]` have equal instructions on both sides and
 are the ones to read first. Rows marked `[0]` or `[1]` are usually two loads

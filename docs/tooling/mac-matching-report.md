@@ -808,7 +808,7 @@ but unbound `vector<CObjectType>::push_back` call, so no Mac byte score is
 claimed. Windows remains 99.9756%, with 44/44 CFG blocks and one addressing
 operand-order difference inside an inlined string helper.
 
-`game::setupNewOverviewType` is independently bounded in Mac code at
+`game::SetupNewOverviewType` is independently bounded in Mac code at
 0:0x135d54..0x136128 (980 bytes). Its canonical body compiles through a
 minimal OVERVIEW view at -O3 to 1048 bytes, with title tables and the
 `getLocalPlayer` callee independently pinned. A linked byte score is not
