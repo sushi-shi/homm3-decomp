@@ -152,7 +152,7 @@ static int gameTypeWindowHandler(message& msg)
                 break;
             }
             if (helpIndex >= 0)
-                normalDialog(g_newGameHelp[helpIndex].m_rclick,
+                normalDialog(g_newGameHelp[helpIndex].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {

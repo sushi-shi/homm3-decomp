@@ -432,7 +432,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_TEXT_6_ID:
                 case CASTLE_RESOURCE_TEXT_7_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_text);
+                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].Rollover);
                     break;
                 case CASTLE_RESOURCE_BORDER_0_ID:
                 case CASTLE_RESOURCE_BORDER_1_ID:
@@ -442,7 +442,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_BORDER_5_ID:
                 case CASTLE_RESOURCE_BORDER_6_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_text);
+                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].Rollover);
                     break;
                 case DIALOG_RETURN_CLOSE:
                     strcpy(gText, g_hallInfo[8]);
@@ -540,7 +540,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_BORDER_5_ID:
                 case CASTLE_RESOURCE_BORDER_6_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].m_rclick);
+                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].RightClick);
                     if (quickView) {
                         normalDialog(gText, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -558,7 +558,7 @@ int THallWindow::windowHandler(message& msg)
                 case CASTLE_RESOURCE_TEXT_6_ID:
                 case CASTLE_RESOURCE_TEXT_7_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].m_rclick);
+                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].RightClick);
                     if (quickView) {
                         normalDialog(gText, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

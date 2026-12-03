@@ -358,7 +358,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
             int id = msg.codeY;
             int helpID = convertID2HelpID(id);
             if (helpID >= 0)
-                normalDialog(g_systemOptionsHelp[helpID].m_rclick,
+                normalDialog(g_systemOptionsHelp[helpID].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     }

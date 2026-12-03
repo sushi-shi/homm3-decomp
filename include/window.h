@@ -30,8 +30,8 @@ SIZE(SWinSetup, 8);
 // to widget::set_help_text. Stride 8 is byte-proven by 0x5ff8e0's
 // `lea edi,[8*eax]` row arithmetic and the +0/+4 field loads.
 struct THelpText {
-    const char* m_text;
-    const char* m_rclick;
+    const char* Rollover;
+    const char* RightClick;
 };
 
 // heroWindow::type flag bits. FIXED_LAYER and SAVE_BACKGROUND carry

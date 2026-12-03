@@ -1762,7 +1762,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
         case OVERVIEW_HELP_FIRST_ID + 7:
             strcpy(gText,
                    g_adventureWindowHelp[
-                       g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].m_rclick);
+                       g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].RightClick);
             if (rightMouse)
                 normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
@@ -1781,7 +1781,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
             strcpy(gText,
                    g_adventureWindowHelp[
                        g_overviewHelpIds[
-                           codeY - OVERVIEW_HELP_SECOND_BAND_FIRST_ID]].m_rclick);
+                           codeY - OVERVIEW_HELP_SECOND_BAND_FIRST_ID]].RightClick);
             if (rightMouse)
                 normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
@@ -2569,7 +2569,7 @@ void TOverviewWindow::doRollover(int codeY)
         case OVERVIEW_HELP_FIRST_ID + 7:
             strcpy(gText,
                    g_adventureWindowHelp[
-                       g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].m_text);
+                       g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].Rollover);
             break;
 
         case OVERVIEW_HELP_SECOND_BAND_FIRST_ID:
@@ -2582,7 +2582,7 @@ void TOverviewWindow::doRollover(int codeY)
             strcpy(gText,
                    g_adventureWindowHelp[
                        g_overviewHelpIds[
-                           codeY - OVERVIEW_HELP_SECOND_BAND_FIRST_ID]].m_text);
+                           codeY - OVERVIEW_HELP_SECOND_BAND_FIRST_ID]].Rollover);
             break;
 
         default:

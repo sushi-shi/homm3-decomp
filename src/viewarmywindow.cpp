@@ -557,7 +557,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                 break;
             default:
                 if (helpID >= 0)
-                    text.assign(g_viewArmyHelp[helpID].m_rclick);
+                    text.assign(g_viewArmyHelp[helpID].RightClick);
                 break;
             }
             if (text.length() > 0)
@@ -636,7 +636,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                                     Duration[hoverID - AFFECTING_SPELLS_0_ID]);
                         rollover = gText;
                     } else {
-                        rollover = g_viewArmyHelp[helpID].m_text;
+                        rollover = g_viewArmyHelp[helpID].Rollover;
                     }
                 }
             } else {

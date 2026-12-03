@@ -189,7 +189,7 @@ type_university_window::type_university_window(
         exitClick, 0, 1);
     exitButton->setHotkey(KEYCODE_ESCAPE);
     exitButton->setHotkey(KEYCODE_ENTER);
-    exitButton->setHelpText(g_universityWindowHelp[1].m_text, NULL, true);
+    exitButton->setHelpText(g_universityWindowHelp[1].Rollover, NULL, true);
     Widgets.push_back(exitButton);
     selection_widgets.push_back(exitButton);
 
@@ -256,7 +256,7 @@ type_university_window::type_university_window(
     type_func_button* cancelButton = new type_func_button(
         252, 300, 64, 32, widgetId++, "iCancel.def",
         cancelClick, 0, 1);
-    cancelButton->setHelpText(g_universityWindowHelp[0].m_text, NULL, true);
+    cancelButton->setHelpText(g_universityWindowHelp[0].Rollover, NULL, true);
     cancelButton->setHotkey(KEYCODE_ESCAPE);
     Widgets.push_back(cancelButton);
     purchase_widgets.push_back(cancelButton);
@@ -424,7 +424,7 @@ MAC_ADDRESS(0x1fcddc, 0xcc)
 int type_university_window::cancelClick(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(g_universityWindowHelp[0].m_rclick, NORMAL_DIALOG_POPUP,
+        normalDialog(g_universityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -447,7 +447,7 @@ MAC_ADDRESS(0x1fcea8, 0xb4)
 int type_university_window::exitClick(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(g_universityWindowHelp[1].m_rclick, NORMAL_DIALOG_POPUP,
+        normalDialog(g_universityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -483,7 +483,7 @@ int type_university_window::purchaseClick(message& msg)
         int skill = window->selected_skill.m_skill;
         const char* skillName = akSSkillTraits[skill].m_name;
         result = formatString(
-            g_universityWindowHelp[2].m_rclick, g_secondarySkillLevels[0],
+            g_universityWindowHelp[2].RightClick, g_secondarySkillLevels[0],
             skillName, TUITION);
         normalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
                      RES_SECONDARY_SKILL, skill * 3 + 3, -1, 0, -1, 0, -1, 0);

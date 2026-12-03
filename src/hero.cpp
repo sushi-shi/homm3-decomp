@@ -3722,7 +3722,7 @@ int THeroScreenWindow::windowHandler(message& msg)
 
         case QUEST_LOG_ID:
             if (rightMouse)
-                normalDialog(g_adventureWindowHelp[4].m_rclick, 4, -1, -1, -1, 0,
+                normalDialog(g_adventureWindowHelp[4].RightClick, 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case DISMISS_ID:

@@ -248,7 +248,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
             preview->m_textX,
             preview->m_textY,
             preview->m_textWidth, 34,
-            g_campaignWindowHelp[campaign + 1].m_text, "medfont.fnt",
+            g_campaignWindowHelp[campaign + 1].Rollover, "medfont.fnt",
             font::HEADING_HIGHLIGHT,
             campaign - m_firstCampaign + PREVIEW_FIRST_ID,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));

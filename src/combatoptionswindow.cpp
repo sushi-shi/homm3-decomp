@@ -323,7 +323,7 @@ static int combatOptionsWindowHandler(message& msg)
             if (id >= 0) {
                 int helpID = g_combatOptionsWindow->convertID2HelpID(id);
                 if (helpID >= 0)
-                    normalDialog(g_combatOptionsHelp[helpID].m_rclick,
+                    normalDialog(g_combatOptionsHelp[helpID].RightClick,
                         NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
         }

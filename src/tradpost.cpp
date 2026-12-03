@@ -3198,11 +3198,11 @@ MAC_ADDRESS(0x1f8dac, 0x1a4)
 void TTradeResourceWindow::setRolloverText(int codeY)
 {
     switch (codeY) {
-    case MARKET_DEAL_ID: strcpy(gText, g_resourceWindowHelp[0].m_text); break;
-    case MARKET_MAX_ID: strcpy(gText, g_resourceWindowHelp[1].m_text); break;
-    case MARKET_TAB_GIVE_ID: strcpy(gText, g_resourceWindowHelp[2].m_text); break;
-    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, g_resourceWindowHelp[3].m_text); break;
-    case MARKET_TAB_SELL_CREATURE_ID: strcpy(gText, g_resourceWindowHelp[4].m_text); break;
+    case MARKET_DEAL_ID: strcpy(gText, g_resourceWindowHelp[0].Rollover); break;
+    case MARKET_MAX_ID: strcpy(gText, g_resourceWindowHelp[1].Rollover); break;
+    case MARKET_TAB_GIVE_ID: strcpy(gText, g_resourceWindowHelp[2].Rollover); break;
+    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, g_resourceWindowHelp[3].Rollover); break;
+    case MARKET_TAB_SELL_CREATURE_ID: strcpy(gText, g_resourceWindowHelp[4].Rollover); break;
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
     case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
     case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
@@ -3215,7 +3215,7 @@ void TTradeResourceWindow::setRolloverText(int codeY)
     case MARKET_BUY_GOLD_ID:
         strcpy(gText, g_resourceNames[codeY - MARKET_BUY_WOOD_ID]);
         break;
-    case MARKET_COMMAND_ID: strcpy(gText, g_resourceWindowHelp[5].m_text); break;
+    case MARKET_COMMAND_ID: strcpy(gText, g_resourceWindowHelp[5].Rollover); break;
     default: strcpy(gText, ""); break;
     }
     message update;
@@ -3355,10 +3355,10 @@ MAC_ADDRESS(0x1f9264, 0x1b8)
 void TGiveResourceWindow::setRolloverText(int codeY)
 {
     switch (codeY) {
-    case MARKET_DEAL_ID: strcpy(gText, g_giveResourceWindowHelp[0].m_text); break;
-    case MARKET_MAX_ID: strcpy(gText, g_giveResourceWindowHelp[1].m_text); break;
-    case MARKET_TAB_TRADE_ID: strcpy(gText, g_giveResourceWindowHelp[2].m_text); break;
-    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, g_giveResourceWindowHelp[3].m_text); break;
+    case MARKET_DEAL_ID: strcpy(gText, g_giveResourceWindowHelp[0].Rollover); break;
+    case MARKET_MAX_ID: strcpy(gText, g_giveResourceWindowHelp[1].Rollover); break;
+    case MARKET_TAB_TRADE_ID: strcpy(gText, g_giveResourceWindowHelp[2].Rollover); break;
+    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, g_giveResourceWindowHelp[3].Rollover); break;
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
     case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
     case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
@@ -3372,7 +3372,7 @@ void TGiveResourceWindow::setRolloverText(int codeY)
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_PLAYER_FORMAT],
                 g_colors[m_slotPlayerColor[codeY - GIVE_RECIPIENT_SLOT_0_ID]]);
         break;
-    case MARKET_COMMAND_ID: strcpy(gText, g_giveResourceWindowHelp[4].m_text); break;
+    case MARKET_COMMAND_ID: strcpy(gText, g_giveResourceWindowHelp[4].Rollover); break;
     default: strcpy(gText, ""); break;
     }
     message update;
@@ -3514,10 +3514,10 @@ MAC_ADDRESS(0x1f9728, 0x1b4)
 void TBuyArtifactWindow::setRolloverText(int codeY)
 {
     switch (codeY) {
-    case MARKET_DEAL_ID: strcpy(gText, g_buyArtifactWindowHelp[0].m_text); break;
-    case MARKET_TAB_TRADE_ID: strcpy(gText, g_buyArtifactWindowHelp[1].m_text); break;
-    case MARKET_TAB_GIVE_ID: strcpy(gText, g_buyArtifactWindowHelp[2].m_text); break;
-    case MARKET_TAB_SELL_ARTIFACT_ID: strcpy(gText, g_buyArtifactWindowHelp[3].m_text); break;
+    case MARKET_DEAL_ID: strcpy(gText, g_buyArtifactWindowHelp[0].Rollover); break;
+    case MARKET_TAB_TRADE_ID: strcpy(gText, g_buyArtifactWindowHelp[1].Rollover); break;
+    case MARKET_TAB_GIVE_ID: strcpy(gText, g_buyArtifactWindowHelp[2].Rollover); break;
+    case MARKET_TAB_SELL_ARTIFACT_ID: strcpy(gText, g_buyArtifactWindowHelp[3].Rollover); break;
     case MARKET_SELL_WOOD_ID: case MARKET_SELL_MERCURY_ID:
     case MARKET_SELL_ORE_ID: case MARKET_SELL_SULFUR_ID:
     case MARKET_SELL_CRYSTAL_ID: case MARKET_SELL_GEMS_ID:
@@ -3536,7 +3536,7 @@ void TBuyArtifactWindow::setRolloverText(int codeY)
             strcpy(gText, akArtifactTraits[art].m_name);
         break;
     }
-    case MARKET_COMMAND_ID: strcpy(gText, g_buyArtifactWindowHelp[4].m_text); break;
+    case MARKET_COMMAND_ID: strcpy(gText, g_buyArtifactWindowHelp[4].Rollover); break;
     default: strcpy(gText, ""); break;
     }
     message update;
@@ -3734,11 +3734,11 @@ MAC_ADDRESS(0x1f9ce8, 0x210)
 void TSellArtifactWindow::setRolloverText(int codeY)
 {
     switch (codeY) {
-    case MARKET_DEAL_ID: strcpy(gText, g_sellArtifactWindowHelp[0].m_text); break;
-    case MARKET_TAB_TRADE_ID: strcpy(gText, g_sellArtifactWindowHelp[1].m_text); break;
-    case MARKET_TAB_GIVE_ID: strcpy(gText, g_sellArtifactWindowHelp[2].m_text); break;
-    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, g_sellArtifactWindowHelp[3].m_text); break;
-    case MARKET_COMMAND_ID: strcpy(gText, g_sellArtifactWindowHelp[4].m_text); break;
+    case MARKET_DEAL_ID: strcpy(gText, g_sellArtifactWindowHelp[0].Rollover); break;
+    case MARKET_TAB_TRADE_ID: strcpy(gText, g_sellArtifactWindowHelp[1].Rollover); break;
+    case MARKET_TAB_GIVE_ID: strcpy(gText, g_sellArtifactWindowHelp[2].Rollover); break;
+    case MARKET_TAB_BUY_ARTIFACT_ID: strcpy(gText, g_sellArtifactWindowHelp[3].Rollover); break;
+    case MARKET_COMMAND_ID: strcpy(gText, g_sellArtifactWindowHelp[4].Rollover); break;
     case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
     case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:
     case MARKET_BUY_CRYSTAL_ID: case MARKET_BUY_GEMS_ID:
@@ -3917,19 +3917,19 @@ void TSellCreatureWindow::setRolloverText(int codeY)
 {
     switch (codeY) {
     case MARKET_DEAL_ID:
-        strcpy(gText, g_sellCreatureWindowHelp[0].m_text);
+        strcpy(gText, g_sellCreatureWindowHelp[0].Rollover);
         break;
     case MARKET_MAX_ID:
-        strcpy(gText, g_sellCreatureWindowHelp[1].m_text);
+        strcpy(gText, g_sellCreatureWindowHelp[1].Rollover);
         break;
     case MARKET_TAB_TRADE_ID:
-        strcpy(gText, g_sellCreatureWindowHelp[2].m_text);
+        strcpy(gText, g_sellCreatureWindowHelp[2].Rollover);
         break;
     case MARKET_TAB_GIVE_ID:
-        strcpy(gText, g_sellCreatureWindowHelp[3].m_text);
+        strcpy(gText, g_sellCreatureWindowHelp[3].Rollover);
         break;
     case MARKET_COMMAND_ID:
-        strcpy(gText, g_sellCreatureWindowHelp[4].m_text);
+        strcpy(gText, g_sellCreatureWindowHelp[4].Rollover);
         break;
     case MARKET_BUY_WOOD_ID: case MARKET_BUY_MERCURY_ID:
     case MARKET_BUY_ORE_ID: case MARKET_BUY_SULFUR_ID:

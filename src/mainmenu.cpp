@@ -222,7 +222,7 @@ static int mainMenuHandler(message& msg)
             default: helpID = -1; break;
             }
             if (helpID >= 0 && !g_lobbyLaunched)
-                normalDialog(g_mainMenuHelp[helpID].m_rclick, 4, -1, -1,
+                normalDialog(g_mainMenuHelp[helpID].RightClick, 4, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {

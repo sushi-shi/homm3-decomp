@@ -36,8 +36,8 @@ unsigned char initConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 DC_ADDRESS(0x0ffaac, 0x12)
 void addHelp(THelpText* helpText, const char* rollover, const char* rightClick)
 {
-    helpText->m_text = rollover;
-    helpText->m_rclick = rightClick ? rightClick : rollover;
+    helpText->Rollover = rollover;
+    helpText->RightClick = rightClick ? rightClick : rollover;
 }
 
 // CMultiPlayerWindowEdit - the text-entry widget the session-host name field
@@ -282,8 +282,8 @@ inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     setFocus(field1->id);
     field1->setAutoDraw(1);
     field2->setAutoDraw(1);
-    getWidget(OKAY_ID)->setHelpText(g_mpHelp[2].m_text, NULL, false);
-    getWidget(BACK_ID)->setHelpText(g_mpHelp[3].m_text, NULL, false);
+    getWidget(OKAY_ID)->setHelpText(g_mpHelp[2].Rollover, NULL, false);
+    getWidget(BACK_ID)->setHelpText(g_mpHelp[3].Rollover, NULL, false);
 }
 
 // DC keeps this source helper out of line and OnWidgetDeselect calls it;
@@ -499,10 +499,10 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     currentGame = 0;
 
     setHelpText(g_multiSelectionHelp + 1, ONLINE_ID, GAMENAME_1_ID, false);
-    gameSlider->setHelpText(g_multiSelectionHelp[22].m_text,
-                              g_multiSelectionHelp[22].m_rclick, false);
-    cancel->setHelpText(g_multiSelectionHelp[24].m_text,
-                          g_multiSelectionHelp[24].m_rclick, false);
+    gameSlider->setHelpText(g_multiSelectionHelp[22].Rollover,
+                              g_multiSelectionHelp[22].RightClick, false);
+    cancel->setHelpText(g_multiSelectionHelp[24].Rollover,
+                          g_multiSelectionHelp[24].RightClick, false);
 
     deleteTempSaveGame(gConfig.cCurRemoteSend);
 
@@ -1094,10 +1094,10 @@ bool TMultiPlayerWindow::onHost()
 
     CMPInputDlg sessDlg(20, 20);
     sessDlg.field1->setText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
-    sessDlg.header1->setText(g_mpHelp[6].m_text);
+    sessDlg.header1->setText(g_mpHelp[6].Rollover);
     sessDlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
-    sessDlg.field1->setHelpText(g_mpHelp[4].m_text, NULL, false);
-    sessDlg.field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
+    sessDlg.field1->setHelpText(g_mpHelp[4].Rollover, NULL, false);
+    sessDlg.field2->setHelpText(g_mpHelp[5].Rollover, NULL, false);
     sessDlg.doModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
@@ -1361,14 +1361,14 @@ bool TMultiPlayerWindow::onJoin()
     const char* password = NULL;
     CMPInputDlg dlg(20, 20);
     if (session->IsPasswordProtected()) {
-        dlg.header1->setText(g_mpHelp[6].m_text);
+        dlg.header1->setText(g_mpHelp[6].Rollover);
         dlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD));
         dlg.field1->enable(0);
         dlg.field1->setText(sessName);
         dlg.drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         dlg.setFocus(dlg.field2->id);
-        dlg.field1->setHelpText(g_mpHelp[6].m_text, NULL, false);
-        dlg.field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
+        dlg.field1->setHelpText(g_mpHelp[6].Rollover, NULL, false);
+        dlg.field2->setHelpText(g_mpHelp[5].Rollover, NULL, false);
         dlg.doModal(false);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
             return false;
@@ -1491,8 +1491,8 @@ bool TMultiPlayerWindow::OnSearch()
     CMPInputDlg searchDlg(20, 20);
     searchDlg.header1->setText(g_generalText->GetText(GENERAL_TEXT_NETWORK_HOST_ADDRESS_PROMPT));
     searchDlg.header2->setText(g_generalText->GetText(GENERAL_TEXT_PASSWORD_OPTIONAL));
-    searchDlg.field1->setHelpText(g_mpHelp[7].m_text, NULL, false);
-    searchDlg.field2->setHelpText(g_mpHelp[5].m_text, NULL, false);
+    searchDlg.field1->setHelpText(g_mpHelp[7].Rollover, NULL, false);
+    searchDlg.field2->setHelpText(g_mpHelp[5].Rollover, NULL, false);
     searchDlg.disableOK();
     searchDlg.doModal(false);
 
@@ -1597,7 +1597,7 @@ CHotSeatDlg::CHotSeatDlg()
         edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
                                    "smalfont.fnt", font::WHITE, 0, NULL, 0,
                                    FIRST_EDIT_ID + i, 0x100, 0, 7, 5);
-        edit[i]->setHelpText(g_mpHelp[1].m_text, g_mpHelp[1].m_rclick, false);
+        edit[i]->setHelpText(g_mpHelp[1].Rollover, g_mpHelp[1].RightClick, false);
         Widgets.push_back(edit[i]);
         sy += 30;
     }
@@ -1626,10 +1626,10 @@ CHotSeatDlg::CHotSeatDlg()
     for (j = 0; j < 8; j++)
         edit[j]->setAutoDraw(1);
     widget* w = getWidget(OKAY_ID);
-    w->setHelpText(g_mpHelp[2].m_text, NULL, false);
+    w->setHelpText(g_mpHelp[2].Rollover, NULL, false);
     w->enable(0);
     w = getWidget(BACK_ID);
-    w->setHelpText(g_mpHelp[3].m_text, NULL, false);
+    w->setHelpText(g_mpHelp[3].Rollover, NULL, false);
 }
 
 VA(0x005123d0, 0x4E)

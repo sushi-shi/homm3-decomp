@@ -100,7 +100,7 @@ private:
 SIZE(TCombatOptionsWindow, 0x54);
 
 // Shared Help.txt rows owned by text.cpp at 0x6a55a8. The handler reads
-// m_rclick, explaining the load base 0x6a55ac and the eight-byte stride.
+// RightClick, explaining the load base 0x6a55ac and the eight-byte stride.
 extern THelpText g_combatOptionsHelp[39];
 
 // The "Default" button's callee is misc.obj's SetDefaultCombatOptions

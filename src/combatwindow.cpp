@@ -294,7 +294,7 @@ unsigned char TCombatWindow::processRightSelect(const message& msg)
     if (helpID < 0)
         return 0;
 
-    const char* text = g_combatWindowHelp[helpID].m_rclick;
+    const char* text = g_combatWindowHelp[helpID].RightClick;
     int width;
     int height;
     getQuickviewSize(text, &width, &height);

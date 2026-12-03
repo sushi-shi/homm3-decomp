@@ -698,8 +698,8 @@ void CHeroWindowEx::setHelpText(THelpText* helpText, int start, int stop,
     for (int i = start; i < stop; i++) {
         widget* current = getWidget(i);
         if (current)
-            current->setHelpText(helpText[i - start].m_text,
-                                   helpText[i - start].m_rclick, copyText);
+            current->setHelpText(helpText[i - start].Rollover,
+                                   helpText[i - start].RightClick, copyText);
     }
 }
 

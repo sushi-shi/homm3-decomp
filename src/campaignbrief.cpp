@@ -359,8 +359,8 @@ void TCampaignBrief::addBonusIcons()
 
     for (i = 0; i < 5; ++i) {
         m_difficultyButtons[i]->setHelpText(
-            g_singleSelectionHelp[i + 7].m_text,
-            g_singleSelectionHelp[i + 7].m_rclick, false);
+            g_singleSelectionHelp[i + 7].Rollover,
+            g_singleSelectionHelp[i + 7].RightClick, false);
         m_difficultyButtons[i]->hide();
         Widgets.push_back(m_difficultyButtons[i]);
     }
@@ -1093,7 +1093,7 @@ static int campaignBriefHandler(message& msg)
                         normalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
                                      -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        normalDialog(g_campaignBriefHelp[helpID].m_rclick,
+                        normalDialog(g_campaignBriefHelp[helpID].RightClick,
                                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                      -1, 0, -1, 0, -1, 0);
                     }

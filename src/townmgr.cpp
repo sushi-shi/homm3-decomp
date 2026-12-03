@@ -2488,7 +2488,7 @@ void townManager::setCommandAndText(message& msg)
     case TResourceDisplay::DAY_ID:
         strcpy(townText,
                g_adventureWindowHelp[g_resourceHelpIndices[
-                   code - TResourceDisplay::WOOD_ID]].m_text);
+                   code - TResourceDisplay::WOOD_ID]].Rollover);
         break;
     case TResourceDisplay::WOOD_ICON_ID:
     case TResourceDisplay::MERCURY_ICON_ID:
@@ -2499,7 +2499,7 @@ void townManager::setCommandAndText(message& msg)
     case TResourceDisplay::GOLD_ICON_ID:
         strcpy(townText,
                g_adventureWindowHelp[g_resourceHelpIndices[
-                   code - TResourceDisplay::WOOD_ICON_ID]].m_text);
+                   code - TResourceDisplay::WOOD_ICON_ID]].Rollover);
         break;
     default:
         strcpy(townText, "");
@@ -5265,7 +5265,7 @@ building_popup:
             case TTownScreenWindow::TOWN_UP_ARROW_ID:
             case TTownScreenWindow::TOWN_DOWN_ARROW_ID:
                 strcpy(cTemp,
-                       g_adventureWindowHelp[code - 0x89].m_rclick);
+                       g_adventureWindowHelp[code - 0x89].RightClick);
                 if (rclick)
                     normalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
@@ -5285,7 +5285,7 @@ building_popup:
                            g_resourceHelpIndices[
                                code
                                - TResourceDisplay::
-                                     WOOD_ICON_ID]].m_rclick);
+                                     WOOD_ICON_ID]].RightClick);
                 if (rclick)
                     normalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
@@ -5305,7 +5305,7 @@ building_popup:
                        g_adventureWindowHelp[
                            g_resourceHelpIndices[
                                code
-                               - TResourceDisplay::WOOD_ID]].m_rclick);
+                               - TResourceDisplay::WOOD_ID]].RightClick);
                 if (rclick)
                     normalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
@@ -7593,7 +7593,7 @@ void TCastleWindow::setRolloverText(message& msg)
         case RESOURCE_TEXT_ID + 7:
             strcpy(gText,
                    g_adventureWindowHelp[
-                       g_resourceHelpIndices[msg.codeY - RESOURCE_TEXT_ID]].m_text);
+                       g_resourceHelpIndices[msg.codeY - RESOURCE_TEXT_ID]].Rollover);
             break;
         case RESOURCE_BORDER_ID:
         case RESOURCE_BORDER_ID + 1:
@@ -7604,7 +7604,7 @@ void TCastleWindow::setRolloverText(message& msg)
         case RESOURCE_BORDER_ID + 6:
             strcpy(gText,
                    g_adventureWindowHelp[
-                       g_resourceHelpIndices[msg.codeY - RESOURCE_BORDER_ID]].m_text);
+                       g_resourceHelpIndices[msg.codeY - RESOURCE_BORDER_ID]].Rollover);
             break;
         case DIALOG_RETURN_CLOSE:
             sprintf(gText, g_castleInfo[6], g_neutralBuildingNames[castleType]);
@@ -7766,7 +7766,7 @@ int TCastleWindow::windowHandler(message& msg)
             case RESOURCE_TEXT_ID + 7:
                 strcpy(gText, g_adventureWindowHelp[
                            g_resourceHelpIndices[
-                               msg.codeY - RESOURCE_TEXT_ID]].m_rclick);
+                               msg.codeY - RESOURCE_TEXT_ID]].RightClick);
                 if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
                     normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
                         0, -1, 0, -1, 0);
@@ -7784,7 +7784,7 @@ int TCastleWindow::windowHandler(message& msg)
             case RESOURCE_BORDER_ID + 6:
                 strcpy(gText, g_adventureWindowHelp[
                            g_resourceHelpIndices[
-                               msg.codeY - RESOURCE_BORDER_ID]].m_rclick);
+                               msg.codeY - RESOURCE_BORDER_ID]].RightClick);
                 if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
                     normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
                         0, -1, 0, -1, 0);

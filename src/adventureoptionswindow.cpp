@@ -164,7 +164,7 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpID = convertID2HelpID(msg.codeY);
             if (helpID != -1)
-                normalDialog(g_adventureOptionsHelp[helpID].m_rclick,
+                normalDialog(g_adventureOptionsHelp[helpID].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
@@ -182,7 +182,7 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
                 gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);
                 if (helpID != -1)
-                    rollover = g_adventureOptionsHelp[helpID].m_text;
+                    rollover = g_adventureOptionsHelp[helpID].Rollover;
             } else {
                 gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
             }

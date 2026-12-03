@@ -602,7 +602,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             } else {
                 int helpId = convertID2HelpID(id);
                 if (helpId >= 0)
-                    normalDialog(g_spellbookHelp[helpId].m_rclick,
+                    normalDialog(g_spellbookHelp[helpId].RightClick,
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
             }
@@ -779,7 +779,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                 } else {
                     int helpId = convertID2HelpID(id);
                     if (helpId >= 0)
-                        rollover = g_spellbookHelp[helpId].m_text;
+                        rollover = g_spellbookHelp[helpId].Rollover;
                     else
                         rollover = "";
                 }
