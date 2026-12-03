@@ -1597,7 +1597,7 @@ void t_map_list_update::finish()
     CGameHeaderInfoEndMsg endMsg;
     transmitRemoteDataDPID(&endMsg, m_dpid, false, true);
 
-    CSetFilterMsg filterMsg(g_singleSelectionWindow->m_mapSizeFilter);
+    CSetFilterMsg filterMsg(g_singleSelectionWindow->filterSize);
     transmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
 
     CScrollMsg scrollMsg(g_singleSelectionWindow->currentMap,
@@ -1935,7 +1935,7 @@ void CNewPlayerUpdateProc::finish()
     CGameHeaderInfoEndMsg endMsg;
     transmitRemoteDataDPID(&endMsg, m_dpid, false, true);
 
-    CSetFilterMsg filterMsg(g_singleSelectionWindow->m_mapSizeFilter);
+    CSetFilterMsg filterMsg(g_singleSelectionWindow->filterSize);
     transmitRemoteDataDPID(&filterMsg, m_dpid, false, true);
 
     CScrollMsg scrollMsg(g_singleSelectionWindow->currentMap,
@@ -2044,7 +2044,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     chatEdit = NULL;
     sortDirection = 0;
     sortWhich = 0;
-    m_mapSizeFilter = 0;
+    filterSize = 0;
     m_newPlayerUpdateMan = NULL;
     chatShowing = 0;
     receivingMaps = 0;
@@ -2486,7 +2486,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     }
     m_randomTownBmp = ResourceManager::GetBitmap816("hpsrand0.pcx");
     m_randomHeroBmp = ResourceManager::GetBitmap816("hpsrand1.pcx");
-    m_noHeroBmp = ResourceManager::GetBitmap816("hpsrand6.pcx");
+    noHero = ResourceManager::GetBitmap816("hpsrand6.pcx");
     currentIndex = 0;
     currentMap = 0;
 
@@ -4942,7 +4942,7 @@ void TSingleSelectionWindow::sortMaps(int how, bool sendSortMsg,
     }
     SelectionHeaders.clear();
     for (int x = 0; x < src->size(); ++x) {
-        if (m_mapSizeFilter == 0 || m_mapSizeFilter == (*src)[x].m_header.Size) {
+        if (filterSize == 0 || filterSize == (*src)[x].m_header.Size) {
             SelectionHeaders.push_back((*src)[x]);
         }
     }
@@ -5207,13 +5207,13 @@ MAC_ADDRESS(0x17db3c, 0x258)
 void TSingleSelectionWindow::setFilter(int size)
 {
     std::vector<GameSelectionHeadersStruct>* src = getSourceHeaders();
-    m_mapSizeFilter = size;
+    filterSize = size;
     currentIndex = 0;
     currentMap = 0;
     std::vector<GameSelectionHeadersStruct>& dst = SelectionHeaders;
     dst.clear();
     for (unsigned int i = 0; i < src->size(); ++i) {
-        if (m_mapSizeFilter == 0 || m_mapSizeFilter == (*src)[i].m_header.Size) {
+        if (filterSize == 0 || filterSize == (*src)[i].m_header.Size) {
             dst.push_back((*src)[i]);
         }
     }
@@ -5229,7 +5229,7 @@ void TSingleSelectionWindow::setFilter(int size)
     msg.id = MESSAGE_WIDGET;
     msg.codeY = 189;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    switch (m_mapSizeFilter) {
+    switch (filterSize) {
     case MAP_DIMENSION_SMALL:
         msg.m_extra = 0;
         break;
@@ -8275,7 +8275,7 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                 -1);
         } else {
-            m_noHeroBmp->Draw(0, 0, m_noHeroBmp->GetWidth(), m_noHeroBmp->GetHeight(),
+            noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
                 gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
             tinyFont->DrawBoundedString(g_generalText->GetText(GENERAL_TEXT_NO_HERO),
                 gpWindowManager->screenBitmap, 240, position * 50 + 162, 71, 16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
@@ -8357,13 +8357,13 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
             left->hide();
             rite->hide();
         }
-        unsigned char noHero = 0;
+        unsigned char bNoHero = 0;
         if (face == -1) {
             if (!hasRandomHero(playerPos) && !hasNonRandomHero(playerPos))
-                noHero = 1;
-            if (canChooseHero == 0 && (town != -1 || noHero != 0)
+                bNoHero = 1;
+            if (canChooseHero == 0 && (town != -1 || bNoHero != 0)
                     && !hasRandomHero(playerPos)) {
-                m_noHeroBmp->Draw(0, 0, m_noHeroBmp->GetWidth(), m_noHeroBmp->GetHeight(),
+                noHero->Draw(0, 0, noHero->GetWidth(), noHero->GetHeight(),
                     gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
                 tinyFont->DrawBoundedString(
                     g_generalText->GetText(GENERAL_TEXT_NO_HERO),
@@ -8645,7 +8645,7 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     ResourceManager::Dispose(m_versionIcon);
     ResourceManager::Dispose(m_randomTownBmp);
     ResourceManager::Dispose(m_randomHeroBmp);
-    ResourceManager::Dispose(m_noHeroBmp);
+    ResourceManager::Dispose(noHero);
     ResourceManager::Dispose(heroSpecificAbility);
 
     if (m_newPlayerUpdateMan) {

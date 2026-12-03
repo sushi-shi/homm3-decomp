@@ -473,7 +473,7 @@ public:
     // +0x360/+0x368, preserving the +0x10 shift and intervening slot.
     // Source/layout recovery; no retail access to this member located.
     Bitmap816* noDice;  // 0x364
-    Bitmap816* m_noHeroBmp;  // 0x368
+    Bitmap816* noHero;  // 0x368
     // The DC currentIndex/currentMap/durationIndex run (dc offsets
     // 864/868/872) followed by the two option-mode bytes, the save-name
     // editor and the update-proc manager (dc 876/877/880/888) - the whole
@@ -588,7 +588,7 @@ public:
     // The scenario size filter (0 = all, else an EMapDimension):
     // SortMaps admits a row into SelectionHeaders only when it is clear
     // or equal to the row's Size; SetFilter stores it.
-    int m_mapSizeFilter;  // 0x1860
+    int filterSize;  // 0x1860
 
 private:
     // DC scenarioOptionsStarted (2876 on the linear run); cleared by
