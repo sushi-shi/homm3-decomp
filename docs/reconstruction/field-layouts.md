@@ -787,7 +787,7 @@ was unsupported. Its retail store follows a vector-end-minus-one read
 before the first push, while the reconstructed CAdvPopup, CHeroWindowEx,
 and heroWindow constructors do not populate the vector. The comment now
 records that limit. Likewise, the THallWindow comment no longer claims an
-external consumer: current setupCastle accesses no extra hall slot.
+external consumer: current SetupCastle accesses no extra hall slot.
 
 The current NH3API THeroTraits reference describes THREE byte flags at
 +0x38/+0x39/+0x3a (allowedInRoE, allowedInABSoD, isCampaignHero), followed

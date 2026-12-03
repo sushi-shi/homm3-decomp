@@ -1279,11 +1279,11 @@ std::string armyGroup::getMoraleDescription(
     if (ownerTown) {
         if (ownerTown->hasBuilding(TAVERN_ID, false))
             result += formatString(
-                "\n%s +1", getBuildingName(ownerTown->townType, TAVERN_ID));
+                "\n%s +1", GetBuildingName(ownerTown->townType, TAVERN_ID));
         if (ownerTown->townType == TOWN_CASTLE
             && ownerTown->hasBuilding(EXTRA_1_ID, true))
             result += formatString(
-                "\n%s +2", getBuildingName(TOWN_CASTLE, EXTRA_1_ID));
+                "\n%s +2", GetBuildingName(TOWN_CASTLE, EXTRA_1_ID));
     }
 
     if (creature == eCreatureMinotaur
@@ -1372,7 +1372,7 @@ std::string armyGroup::getLuckDescription(
         if (ourTownType == TOWN_RAMPART
             && ourTown->hasBuilding(EXTRA_0_ID, true)) {
             result += formatString(
-                "\n%s +2", getBuildingName(TOWN_RAMPART, EXTRA_0_ID));
+                "\n%s +2", GetBuildingName(TOWN_RAMPART, EXTRA_0_ID));
         }
     }
 

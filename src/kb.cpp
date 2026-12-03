@@ -4138,7 +4138,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     case RES_BUILDING_TT_7:
     case RES_BUILDING_TT_8:
         m_spriteName = townBuildingSpriteNames[m_resource - RES_BUILDING_TT_0];
-        m_text = getBuildingName(m_resource - RES_BUILDING_TT_0, m_qualifier);
+        m_text = GetBuildingName(m_resource - RES_BUILDING_TT_0, m_qualifier);
         m_spriteFrameIndex = m_qualifier;
         break;
 

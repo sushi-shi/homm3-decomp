@@ -410,7 +410,7 @@ public:
     // constructor (0x5c9be0) nor the destructor (0x5cc910) reads or
     // writes it - the constructor's only `this`-relative stores stop at
     // CAdvPopup's own members and the destructor walks the widget list
-    // and chains. The reconstructed castle.obj setupCastle also supplies
+    // and chains. The reconstructed castle.obj SetupCastle also supplies
     // no access to +0x60. An external consumer is not established.
     // Allocation extent alone does not identify the slot's type or role.
     int m_field60;  // +0x60
@@ -897,7 +897,7 @@ public:
     // castle.obj's, retail 0x461190 (dc 0x5c278) - the carve row
     // directly after castle.cpp's two claimed ones, and DoHall is its
     // only caller in the image. Declared here, defined over there.
-    void setupCastle(heroWindow* inCasWin, int bIsReset);
+    void SetupCastle(heroWindow* inCasWin, int bIsReset);
     // Retail 0x5dd390. Fills the fort page: eight dwelling frames, their
     // names, populations and creature names, and the six creature-stat
     // columns. Takes the page it is filling, because it broadcasts every

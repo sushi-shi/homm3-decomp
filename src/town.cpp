@@ -1348,7 +1348,7 @@ void town::changeGeneratorBonus(TCreatureType creature, long change)
 }
 
 // castle.h owns this prototype; town.cpp does not include castle.h.
-const char* getBuildingName(int townType, int buildingId);
+const char* GetBuildingName(int townType, int buildingId);
 
 // DC retains vector-reference parameters; both native caller ABIs agree.
 static void showBuildingRewards(const town* this_town,
@@ -1374,7 +1374,7 @@ static void showBuildingRewards(const town* this_town,
             else
                 text += ", ";
         }
-        text += getBuildingName(this_town->townType, rewards[i].qualifier);
+        text += GetBuildingName(this_town->townType, rewards[i].qualifier);
     }
     text = formatString(g_generalText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
                          this_town->m_name.c_str(), text.c_str());

@@ -451,7 +451,7 @@ VC6 emits one of three forms per test:
 | D | `and` the mask registers with the bit in place | the mask (its last use) |
 
 Retail's hall chains are B, B, D in `TBottomViewTown::TBottomViewTown`
-(0x4521f0), B, D in `townManager::setupCastle` (0x461190, whose third test
+(0x4521f0), B, D in `townManager::SetupCastle` (0x461190, whose third test
 reads the other mask) and B, B, A in `townManager::main` (0x5d3240); the
 castle chains beside them are A (B, A, A in TBottomViewTown). Our compile gives A, A, A for those hall chains and
 B for the first one or two castle tests. `game::setupDynamicStuff`
@@ -494,7 +494,7 @@ like its hall tests being present twice in the function's IL before the
 fort chain, which no evidenced source supplies yet. Without effect: int `0` for the flag argument, unbraced arms
 (Dreamcast's form), the hasBuilding body variants listed beside the helper
 in `include/town.h`, and the first-function phase flag (83.38% for
-setupCastle).
+SetupCastle).
 
 #### Destructive operands can constrain wide getter results (2026-10-05)
 
@@ -1921,7 +1921,7 @@ A 16-state family separates their effects: the shared exit flag with ternary
 dialog arguments reaches 94.6181%; explicit dialog branches with early returns
 reach 92.4342%; the joint source form reaches 100%. Native bool quickView
 instead of int gives 95.8162% in the joint form. The two exact sibling helpers
-and setupCastle's 98.0447% remain unchanged.
+and SetupCastle's 98.0447% remain unchanged.
 
 This case makes a register-allocation diagnosis conditional on recovered
 source control flow. Locally equivalent rewrites can erase distinct call

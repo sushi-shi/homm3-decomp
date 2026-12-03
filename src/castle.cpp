@@ -64,7 +64,7 @@ static const int g_hallHelpIndices[8] = {19, 20, 21, 22, 23, 24, 18, 25};
 VA(0x004610e0, 0x49)
 DC_ADDRESS(0x05c1d8, 0x4e)
 MAC_ADDRESS(0x06c9b0, 0x70)
-const char* getBuildingName(int townType, int buildingId)
+const char* GetBuildingName(int townType, int buildingId)
 {
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == MARKETPLACE_SILO_ID)
@@ -79,7 +79,7 @@ const char* getBuildingName(int townType, int buildingId)
 VA(0x00461130, 0x5C)
 DC_ADDRESS(0x05c228, 0x50)
 MAC_ADDRESS(0x06ca20, 0x108)
-int canBuy(const town* currTown, int buildingId)
+int CanBuy(const town* currTown, int buildingId)
 {
     int cost[NUM_RESOURCES];
     currTown->getBuildCost((type_building_id) buildingId, cost);
@@ -96,7 +96,7 @@ int canBuy(const town* currTown, int buildingId)
 VA(0x00461190, 0x91C)
 DC_ADDRESS(0x05c278, 0x60c)
 MAC_ADDRESS(0x06cb28, 0xa14)  // source-order + sole DoHall caller
-void townManager::setupCastle(heroWindow* inCasWin, int bIsReset)
+void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
 {
     int i;
     message msg;
@@ -248,7 +248,7 @@ void townManager::setupCastle(heroWindow* inCasWin, int bIsReset)
         canBuildMask = currTown->getBuildableMask();
 
     for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
-        if (canBuy(currTown, g_castleBuildOrder[i]))
+        if (CanBuy(currTown, g_castleBuildOrder[i]))
             canBuyMask |= bitNumber[g_castleBuildOrder[i]];
     }
 
@@ -263,7 +263,7 @@ void townManager::setupCastle(heroWindow* inCasWin, int bIsReset)
     for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.m_extraText =
-            getBuildingName(currTown->townType, g_castleBuildOrder[i]);
+            GetBuildingName(currTown->townType, g_castleBuildOrder[i]);
         g_castleWindow->broadcastMessage(msg);
     }
 
@@ -393,7 +393,7 @@ int THallWindow::windowHandler(message& msg)
                     strcpy(gText, (*g_generalText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
                 } else if (gpTownManager->currTown->hasBuilding(building, false)) {
                     sprintf(gText, g_hallInfo[4],
-                            getBuildingName(gpTownManager->currTown->townType, building));
+                            GetBuildingName(gpTownManager->currTown->townType, building));
                 } else if (!(gpTownManager->canBuildMask & bitNumber[building])) {
                     if (building == HALL_CAPITOL_ID) {
                         if (gpGame->player[gpTownManager->currTown->playerOwner].hasCapitol()) {
@@ -410,14 +410,14 @@ int THallWindow::windowHandler(message& msg)
                         strcpy(gText, g_hallInfo[2]);
                     } else {
                         sprintf(gText, g_hallInfo[5],
-                                getBuildingName(gpTownManager->currTown->townType, building));
+                                GetBuildingName(gpTownManager->currTown->townType, building));
                     }
                 } else if (!(gpTownManager->canBuyMask & bitNumber[building])) {
                     sprintf(gText, g_hallInfo[6],
-                            getBuildingName(gpTownManager->currTown->townType, building));
+                            GetBuildingName(gpTownManager->currTown->townType, building));
                 } else {
                     sprintf(gText, g_hallInfo[7],
-                            getBuildingName(gpTownManager->currTown->townType, building));
+                            GetBuildingName(gpTownManager->currTown->townType, building));
                 }
                 break;
 

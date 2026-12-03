@@ -190,7 +190,7 @@ DATA(0x00692950) type_AI_player g_aiPlayers[kNumPlayers];
 // DAY_OF_WEEK_SUNDAY.
 
 // AI_resource_cost's long-id overload is philai.obj's (philai.cpp:1040);
-// canBuy (below) is castle.h's free checker.
+// CanBuy (below) is castle.h's free checker.
 int aiResourceCost(long player_id, const int* resources);
 int aiResourceCost(const playerData* player, const int* resources);
 long aiGetSpellValue(const hero* our_hero, SpellID spell);
@@ -213,7 +213,7 @@ int netValueOfLocation(hero* current_hero,
                        struct pathCell* path_cell,
                        searchArray* search_array);
 const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments();
-int canBuy(const town* currTown, int buildingId);
+int CanBuy(const town* currTown, int buildingId);
 double getTradeRatio(EGameResource source, EGameResource dest,
                      double efficiency);
 
@@ -1218,7 +1218,7 @@ bool type_AI_player::buildMarkets(int* supply)
         town* currentTown = gpGame->getTown(player->towns[townIndex]);
         if (!currentTown->hasBuilding(MARKETPLACE_ID, true)
             && currentTown->canBuild(MARKETPLACE_ID)) {
-            if (!canBuy(currentTown, MARKETPLACE_ID))
+            if (!CanBuy(currentTown, MARKETPLACE_ID))
                 return built;
             currentTown->buyBuilding(MARKETPLACE_ID);
             built = true;
@@ -1586,7 +1586,7 @@ bool type_AI_player::purchaseBuilding(
         return false;
     if (bestBuilding >= HALL_VILLAGE_ID
         && bestBuilding <= MARKETPLACE_SILO_ID) {
-        if (!canBuy(bestTown, bestBuilding))
+        if (!CanBuy(bestTown, bestBuilding))
             return false;
     } else {
         // MAX 97.8283 was measured with `i != 7` - an unnamed domain compare
@@ -1920,7 +1920,7 @@ void type_AI_player::buyMageGuild(hero* current_hero, town* current_town)
     current_town->getBuildCost(type_building_id(building), cost);
     tradeResources(cost, 1);
     // Dreamcast ai_player.cpp:2011 calls game::TownAlreadyBuiltOn here.
-    if (canBuy(current_town, building)
+    if (CanBuy(current_town, building)
         && !gpGame->townAlreadyBuiltOn(current_town->id))
         current_town->buyBuilding(type_building_id(building));
 }
@@ -4299,7 +4299,7 @@ static bool considerHiring(long player_id, hero* candidate)
         if (!currentTown->hasBuilding(TAVERN_ID, true)) {
             if (!currentTown->canBuild(TAVERN_ID))
                 continue;
-            if (!canBuy(currentTown, TAVERN_ID))
+            if (!CanBuy(currentTown, TAVERN_ID))
                 continue;
             value -= aiResourceCost(
                 player_id, currentTown->getBuildCostArray(TAVERN_ID));

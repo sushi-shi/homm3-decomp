@@ -16,8 +16,8 @@ class town;
 // prerequisite, affordability, help, and empty-rollover roles.
 extern const char* g_hallInfo[10];
 
-const char* getBuildingName(int townType, int buildingId);
-int canBuy(const town* currTown, int buildingId);
+const char* GetBuildingName(int townType, int buildingId);
+int CanBuy(const town* currTown, int buildingId);
 
 // Retail extends the Dreamcast hall-screen table with Conflux while
 // preserving the original 18-byte row width. SetupCastle copies one row

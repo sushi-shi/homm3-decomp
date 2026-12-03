@@ -349,7 +349,7 @@ Merges and respellings (each one commit; resets listed there):
 | `type_speed_catagory` | the alias `SPEED_CATAGORY_SHOOTER` retires into `const_ranged` | both 0, the same band |
 | editor `TRewardType` / game `TSeerRewardType` | one `TSeerRewardType` in `seerrewardtype.h`, included by `seerhut.h` and `editor/SeersHut.h` | the h3m seer reward type byte (the editor's reader and writer, the game's `TSeerReward::m_rewardType`); the members were already Dreamcast's; the editor's type name was not proven (Loki's copy is file-local; its asserts prove `eRewardNone` and `kNumRewardTypes`, which stays editor-side) |
 | `TQuickHeroWindow::EDisguiseLevel` | merged into `TSkillMastery` | compared with `hero::disguiseLevel`, already typed `TSkillMastery` |
-| castle.h `EBuildingId` | merged into `type_building_id` (`MARKETPLACE_SILO_ID`, `SPECIAL_BUILDING_ID`, `DWELLING_0_ID`) | `getBuildingName`'s building id; the same band boundaries `get_build_cost_array` compares |
+| castle.h `EBuildingId` | merged into `type_building_id` (`MARKETPLACE_SILO_ID`, `SPECIAL_BUILDING_ID`, `DWELLING_0_ID`) | `GetBuildingName`'s building id; the same band boundaries `get_build_cost_array` compares |
 | `ESacrificeGeneralText` | merged into `EGeneralTextIndex` (`GENERAL_TEXT_SACRIFICE_*`; 273 is `GENERAL_TEXT_HERO_CREATURES_FORMAT`) | every member indexes `g_generalText` |
 | game `ECampaignBonusType` / campaign editor `TScenarioBonusType` | one `TScenarioBonusType` in `campaignmap.h`, editor spelling | one h3c byte: the editor's writer and reader, the game's list reader at 0x485190; the batch 2 rule for `TScenarioOptionsType` |
 | tradpost's six id sets | retain apart | per-window id spaces (the buy-artifact window reuses the trade pane's 0x3f..0x45) |

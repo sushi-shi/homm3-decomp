@@ -65,7 +65,7 @@ hand-applied names:
 | 800x600 desktop extents (window constructors, `heroWindowManager::open`, the fizzle clamps, `TPuzzleWindow`, `TAdventureMapWindow`) | `WINDOW_SCREEN_WIDTH/HEIGHT` |
 | `drawWindow(..., -65535, 65535)` (decimal spelling) | `WINDOW_ALL_WIDGETS_LOW/HIGH` |
 | `mouseManager` status stores and tests | `STATUS_ACTIVE` |
-| `getBuildingName` index bases | `BUILDING_ID_TOWN_FIRST`, `BUILDING_ID_UPGRADE_FIRST` (the guards above them test those names) |
+| `GetBuildingName` index bases | `BUILDING_ID_TOWN_FIRST`, `BUILDING_ID_UPGRADE_FIRST` (the guards above them test those names) |
 | `getPrimarySkill(2)` | `ePriSkillPower` |
 | `s_lastSchool = (TSpellSchool)0` | `const_invalid_school` (as `reset()` writes it) |
 | `bitmapBackedTextWidget` justify | `font::CENTER_JUSTIFIED` |
@@ -82,7 +82,7 @@ hand-applied names:
 
 ## Files fully reviewed (first worker; the Coverage table above supersedes this)
 
-creature_bank, castle (setupCastle non-exact), slider, mousemgr,
+creature_bank, castle (SetupCastle non-exact), slider, mousemgr,
 puzzlewindow (matchPuzzle non-exact), victorylossconditions, window,
 search (seedPosition non-exact), spellbookwindow, misc
 (readPrefsFromRegistry non-exact), soundmgr, combatresultswindow (the
@@ -533,7 +533,7 @@ Adopted (exact functions only):
   `m_cellFlags & 0x800` (byte-identical); its "first admitted reader"
   comment went.
 - The second and third TU-local declarations of `aiResourceCost` and
-  `canBuy` are removed (no score change).
+  `CanBuy` are removed (no score change).
 - Comments: dated score chronicles condensed to their source facts and
   failed probes where the function is now exact (`buyCreatures`,
   `markDestinations`, `findAllDestinations`, `checkHolyGrail`,

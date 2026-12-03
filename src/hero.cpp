@@ -3026,7 +3026,7 @@ std::string hero::getMoraleDescription() const
                 // interprets an ordinary \n escape as Mac CR here.
                 result += formatString(
                     "\x0A%s +2",
-                    getBuildingName(TOWN_CASTLE, HOLY_GRAIL_ID));
+                    GetBuildingName(TOWN_CASTLE, HOLY_GRAIL_ID));
                 morale += 2;
                 break;
             }
@@ -3155,7 +3155,7 @@ std::string hero::getLuckDescription() const
                 // An explicit LF, as in the shared Mac Grail format.
                 result += formatString(
                     "\x0A%s +2",
-                    getBuildingName(TOWN_RAMPART, HOLY_GRAIL_ID));
+                    GetBuildingName(TOWN_RAMPART, HOLY_GRAIL_ID));
                 luck += 2;
                 break;
             }

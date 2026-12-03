@@ -7270,7 +7270,7 @@ void advManager::heroQuickView(int heroId, int x, int y,
 
 // castle.obj's building-name reader, declared file locally (the
 // AI_approximate_strength precedent).
-const char* getBuildingName(int townType, int buildingId);
+const char* GetBuildingName(int townType, int buildingId);
 
 // E:\gamedcs\advmgr.cpp:9115
 // DC 9120/9121 name GetTown and get_location; 9171 names
@@ -7330,7 +7330,7 @@ void advManager::townQuickView(int townId, int x, int y,
                 if (!first)
                     msg += ", ";
                 first = 0;
-                msg += getBuildingName(thisTown->townType, building);
+                msg += GetBuildingName(thisTown->townType, building);
             }
         }
 

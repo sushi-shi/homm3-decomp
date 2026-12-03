@@ -1482,13 +1482,13 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                 if (currTown->getCastleGrowthBonus(creature) > 0) {
                     const char* buildingName;
                     if (currTown->hasBuilding(CASTLE_CASTLE_ID, false))
-                        buildingName = getBuildingName(currTown->townType,
+                        buildingName = GetBuildingName(currTown->townType,
                                                        CASTLE_CASTLE_ID);
                     else if (currTown->hasBuilding(CASTLE_CITADEL_ID, false))
-                        buildingName = getBuildingName(currTown->townType,
+                        buildingName = GetBuildingName(currTown->townType,
                                                        CASTLE_CITADEL_ID);
                     else
-                        buildingName = getBuildingName(currTown->townType,
+                        buildingName = GetBuildingName(currTown->townType,
                                                        CASTLE_FORT_ID);
                     rightText += formatString(
                         DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
@@ -1541,7 +1541,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                     int hordeBuilding = currTown->getHorde(slot);
                     rightText += formatString(
                         DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
-                        getBuildingName(currTown->townType, hordeBuilding),
+                        GetBuildingName(currTown->townType, hordeBuilding),
                         currTown->getHordeBonus(slot));
                     offsetToMon -= currTown->getHordeBonus(slot);
                 }
@@ -1555,7 +1555,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                 if (offsetToMon > 0 && currTown->hasBuilding(HOLY_GRAIL_ID, true))
                     rightText += formatString(
                         DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
-                        getBuildingName(currTown->townType, HOLY_GRAIL_ID),
+                        GetBuildingName(currTown->townType, HOLY_GRAIL_ID),
                         offsetToMon);
             }
 
@@ -3348,7 +3348,7 @@ void TMageGuildWindow::setRolloverText(int codeY)
         if (thisTown->townType == TOWN_CONFLUX
             && (thisTown->hasBuilding(HOLY_GRAIL_ID, true))) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
-                    getBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID));
+                    GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID));
         } else if (slot >= thisTown->maxTownSpellAvailable[level]) {
             strcpy(gText, "");
         } else {
@@ -3429,7 +3429,7 @@ int TMageGuildWindow::windowHandler(message& msg)
                     normalDialog(
                         formatString(
                             g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
-                            getBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID))
+                            GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID))
                             .c_str(),
                         qualifier ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,
                         -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4540,7 +4540,7 @@ void townManager::doHall()
     dialogWindow = new THallWindow(currTown->townType);
     if (!dialogWindow)
         memError();
-    setupCastle(dialogWindow, 0);
+    SetupCastle(dialogWindow, 0);
 
     createPopupBank(dialogWindow);
 
@@ -4635,7 +4635,7 @@ static char* getBuildingInfo(const town* this_town, int buildingId, unsigned cha
 
     if (bIncludeTitle) {
         sprintf(g_infoText, DATA_COMPGEN(0x0068c3b8, buildingTitleFormat, "{%s}\n\n"),
-                getBuildingName(type, buildingId));
+                GetBuildingName(type, buildingId));
         strcat(g_infoText, buffer);
     } else {
         strcpy(g_infoText, buffer);
@@ -5843,7 +5843,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_BUILD_FORMAT),
-            getBuildingName(gpTownManager->currTown->townType, m_buildingId));
+            GetBuildingName(gpTownManager->currTown->townType, m_buildingId));
     Widgets.push_back(new textWidget(0, 20, width, 30, gText,
                                      "bigfont.fnt", font::HEADING, 3,
                                      font::CENTER_JUSTIFIED, 0, 8));
@@ -5958,7 +5958,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
             }
             ++count;
             namePos = lineStart + strlen(lineStart);
-            strcat(gText, getBuildingName(currentTown->townType, j));
+            strcat(gText, GetBuildingName(currentTown->townType, j));
             if (currentFont->get_string_width(lineStart) > m_rolloverText->width) {
                 namePos[-1] = '\n';
                 lineStart = namePos;
@@ -6179,12 +6179,12 @@ void TBuyBuildWindow::setRolloverText(int codeY)
     switch (codeY) {
     case DIALOG_RETURN_OK:
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_BUILD_FORMAT),
-                getBuildingName(gpTownManager->currTown->townType,
+                GetBuildingName(gpTownManager->currTown->townType,
                                 m_buildingId));
         break;
     case DIALOG_RETURN_CANCEL:
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DO_NOT_BUILD_FORMAT),
-                getBuildingName(gpTownManager->currTown->townType,
+                GetBuildingName(gpTownManager->currTown->townType,
                                 m_buildingId));
         break;
     default:
@@ -7119,7 +7119,7 @@ TCastleWindow::TCastleWindow()
     if (use8) {
         Widgets.push_back(new textWidget(14, 514, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0xf, 1, 0, 8));
-        Widgets.push_back(new textWidget(408, 514, 150, 20, getBuildingName(TOWN_DUNGEON, EXTRA_1_ID), "smalfont.fnt",
+        Widgets.push_back(new textWidget(408, 514, 150, 20, GetBuildingName(TOWN_DUNGEON, EXTRA_1_ID), "smalfont.fnt",
                                      font::PRIMARY, 0x10, 1, 0, 8));
     } else
         Widgets.push_back(new textWidget(210, 514, 150, 20, NULL, "smalfont.fnt",
@@ -7867,7 +7867,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     for (i = 0; i < TOWN_DWELLING_COUNT; i++) {
-        sprintf(gText, getBuildingName(currTown->townType,
+        sprintf(gText, GetBuildingName(currTown->townType,
                                        DWELLING_0_ID + currentDwellingIDOff[i]));
         msg.codeY = i + 9;
         msg.m_extraText = gText;

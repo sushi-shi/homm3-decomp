@@ -535,7 +535,7 @@ MAC_ADDRESS(0x092790, 0x70)
 std::string TCampaignBuildingBonus::getText() const
 {
     const char* format = g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT);
-    return formatString(format, getBuildingName(m_town, m_building));
+    return formatString(format, GetBuildingName(m_town, m_building));
 }
 
 VA(0x004847e0, 0x22)
