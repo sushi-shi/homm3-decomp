@@ -54,23 +54,24 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)**
 
 - Functions exact: 6,101 / 6,162 (99.0%)
-- Linked executable: code 99.6% (79,196 bytes sit in functions that are not yet exact; 3,518 of those bytes differ), data 99.4% of retail bytes in place
+- Linked executable: code 99.6% (79,196 bytes sit in functions that are not yet exact; 3,418 of those bytes differ), data 100.0% of retail bytes in place
 
 <details><summary>Details</summary>
 
 Weighted by size over 821,521 bytes of code. CUR 6,053 exact (99.77%), HIST 6,102 exact (99.87%).
 
-**Linked executable vs retail:** code 99.6% (4,766 of 1,236,494 bytes differ or are misplaced; 79,196 bytes sit in functions that are not yet exact, and 3,518 of those bytes differ when each function is aligned with retail's instruction by instruction (24,860 read position by position, where one instruction more or fewer shifts everything behind it); 99.9% leaving aside the inside of non-exact functions), data 99.4% (2,404 of 431,022 initialized bytes), resources exact; 524 code-order breaks, 408 import differences, 2 unpaired static initializers, 56 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 99.6% (5,304 of 1,236,494 bytes differ or are misplaced; 79,196 bytes sit in functions that are not yet exact, and 3,418 of those bytes differ when each function is aligned with retail's instruction by instruction (24,037 read position by position, where one instruction more or fewer shifts everything behind it); 99.8% leaving aside the inside of non-exact functions), data 100.0% (73 of 431,022 initialized bytes), resources exact; 513 code-order breaks, 408 import differences, 2 unpaired static initializers, 55 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
-| Module        | Units | Functions exact MAX | Fuzzy MAX |
-| :------------ | ----: | ------------------: | --------: |
-| `game`        |   163 | 5518 / 5545 (99.5%) |    99.84% |
-| `rmg`         |     6 |   447 / 480 (93.1%) |    99.49% |
-| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`       |     3 |    53 / 53 (100.0%) |   100.00% |
-| `victor`      |     7 |    26 / 26 (100.0%) |   100.00% |
-| `log`         |     1 |      1 / 1 (100.0%) |   100.00% |
-| `(unmatched)` |     — |        0 / 1 (0.0%) |      0.0% |
+| Module         | Units | Functions exact MAX | Fuzzy MAX |
+| :------------- | ----: | ------------------: | --------: |
+| `game`         |   163 | 5518 / 5545 (99.5%) |    99.84% |
+| `rmg`          |     6 |   447 / 480 (93.1%) |    99.49% |
+| `zlib-1.1.3`   |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`        |     3 |    53 / 53 (100.0%) |   100.00% |
+| `victor`       |     6 |    18 / 18 (100.0%) |   100.00% |
+| `victor_locks` |     1 |      8 / 8 (100.0%) |   100.00% |
+| `log`          |     1 |      1 / 1 (100.0%) |   100.00% |
+| `(unmatched)`  |     — |        0 / 1 (0.0%) |      0.0% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
