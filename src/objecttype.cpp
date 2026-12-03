@@ -60,30 +60,56 @@ const unsigned int kNumObjectTypeReserved = 16;
 // eTerrainRock), the all-terrain traits, and five category traits for 1..5
 // (Loki asserts category > eCategoryGeneric && category <
 // kNumSlotCategories). The table at 0x640288 lists them in that order.
+// The base destructor is an inline function: retail emits no body of its own
+// for it (the 7-byte store of the base vptr at 0x514530 is the derived
+// classes' implicit destructors, folded) and its deleting destructor
+// (0x516560) lies with the template and header-inline bodies behind the
+// unit's own functions, not beside an out-of-line definition; Loki keeps it
+// among the vague-linkage bodies (0x837bce0). Written here; in the class in
+// objecttype.h it compiles to the same object, but that header reaches 41
+// units and shifts their declaration count.
+MAC_ADDRESS(0x224728, 0x48)
+inline TObjectSlotTraits::~TObjectSlotTraits()
+{
+}
+
 namespace {
 
 // Retail 0x5141b0: an unplaced object (category 0) whose recommended
 // terrain set contains this terrain and is small.
 class TTerrainSlotTraits : public TObjectSlotTraits {
 public:
-    explicit TTerrainSlotTraits(TTerrainType terrainType);
+    VA(0x005142A0, 0x15)
+    VA_AT(h3maped, 0x00490115, 0x12)
+    explicit TTerrainSlotTraits(TTerrainType terrainType)
+        : m_terrainType(terrainType)
+    {
+        assert(terrainType >= 0 && terrainType < eTerrainRock);
+    }
     virtual bool contains(const TObjectType& objectType) const;
 
     TTerrainType m_terrainType;
 };
 
 // Retail 0x514220. No state - its constructor 0x5144b0 writes nothing but
-// the vptr: an unplaced object whose recommended terrain set is wide.
+// the vptr: an unplaced object whose recommended terrain set is wide. The
+// constructor is the implicit one (see the emission-order note below).
 class TAllTerrainSlotTraits : public TObjectSlotTraits {
 public:
-    TAllTerrainSlotTraits();
     virtual bool contains(const TObjectType& objectType) const;
 };
 
 // Retail 0x514260, the whole body a `sete` on one compare.
 class TCategorySlotTraits : public TObjectSlotTraits {
 public:
-    explicit TCategorySlotTraits(int category);
+    VA(0x00514510, 0x15)
+    VA_AT(h3maped, 0x004902a6, 0x12)
+    explicit TCategorySlotTraits(int category)
+        : m_category(category)
+    {
+        assert(category > TObjectType::SLOT_CATEGORY_0
+               && category <= TObjectType::SLOT_CATEGORY_5);
+    }
     virtual bool contains(const TObjectType& objectType) const;
 
     int m_category;
@@ -140,40 +166,32 @@ bool TCategorySlotTraits::contains(const TObjectType& objectType) const
     return objectType.getSlotCategory() == m_category;
 }
 
-VA(0x005142A0, 0x15)
-VA_AT(h3maped, 0x00490115, 0x12)
-TTerrainSlotTraits::TTerrainSlotTraits(TTerrainType terrainType)
-    : m_terrainType(terrainType)
-{
-    assert(terrainType >= 0 && terrainType < eTerrainRock);
-}
-
+// Where retail emits each constructor says how it was written. A constructor
+// defined in its class is emitted behind the first function that calls it,
+// here the first initializer of its class, ahead of that initializer's atexit
+// stub: 0x514280 g_dirtSlotTraits' initializer, 0x5142a0 the constructor,
+// 0x5142c0 the deleting destructor its vtable needs, 0x5142f0 the stub; and
+// 0x5144f0 g_category1SlotTraits', 0x514510 the constructor, 0x514540 the
+// stub. An implicit constructor follows the stub instead: 0x514480
+// g_allTerrainSlotTraits' initializer, 0x5144a0 its stub, 0x5144b0 the
+// constructor, 0x5144c0 the deleting destructor. Defined out of line ahead of
+// the objects, all three bodies would precede every initializer. Loki agrees:
+// its two user constructors close ObjectType.o's own code (0x81a75b8,
+// 0x81a763c, behind `contains` at 0x81a5574), TAllTerrainSlotTraits' sits
+// with the vague-linkage bodies (0x837ba10).
 VA_COMPGEN(0x005142C0, 0x21, SCALAR_DELETING_DTOR, TTerrainSlotTraits)
 
-VA(0x005144B0, 0x9)
-VA_AT(h3maped, 0x00490285, 0x9)
-TAllTerrainSlotTraits::TAllTerrainSlotTraits()
-{
-}
+VA_COMPGEN(0x005144B0, 0x9, CLASS_CTOR, TAllTerrainSlotTraits)
+VA_COMPGEN_AT(h3maped, 0x00490285, 0x9, CLASS_CTOR, TAllTerrainSlotTraits)
 
 VA_COMPGEN(0x005144C0, 0x21, SCALAR_DELETING_DTOR, TAllTerrainSlotTraits)
 
-VA(0x00514510, 0x15)
-VA_AT(h3maped, 0x004902a6, 0x12)
-TCategorySlotTraits::TCategorySlotTraits(int category)
-    : m_category(category)
-{
-    assert(category > TObjectType::SLOT_CATEGORY_0
-           && category <= TObjectType::SLOT_CATEGORY_5);
-}
+// The three implicit destructors are one 7-byte body (store the base vptr),
+// folded with the base's; retail keeps the copy behind TCategorySlotTraits'
+// constructor.
+VA_COMPGEN(0x00514530, 0x7, IMPLICIT_DTOR, TCategorySlotTraits)
 
 } // namespace
-
-VA(0x00514530, 0x7)
-MAC_ADDRESS(0x224728, 0x48)
-TObjectSlotTraits::~TObjectSlotTraits()
-{
-}
 
 namespace {
 
