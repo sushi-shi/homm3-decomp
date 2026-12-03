@@ -138,6 +138,11 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // Bind each hero identity before extracting its ID and retain that receiver
 // through the name read, as in the native record loop. The map editor
 // twin's `signed char unused; stream >> unused;` scores 72.33% here.
+// Retail calls string::end() in both name/description erases, which needs the
+// budget there at 40 (ours 44 and 41): about 95 less root cost or seven more
+// later sites. The map editor twin's spellings (heroes[i].m_name, a named
+// TCustomHero, long counts, the town location after the if) and a file-static
+// player-slot reader lower it.
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {

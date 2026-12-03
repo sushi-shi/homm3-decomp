@@ -923,6 +923,8 @@ TScenarioCrossover::TScenarioCrossover()
 // 129-to-144 copy's set<144> call (0x40817e) where VC6 expands it here; the
 // shift/AND spelling (inline cost 87, not 89) kept that call but contradicts
 // retail's expansions and costs this body and the map header reader more.
+// The map editor's reference-and-set() reader is contradicted too: retail
+// calls bitset<5>::reference::operator= in the first expansion (73.31%).
 VA(0x00407ee0, 0x36b)
 void TScenarioCrossover::read(TRawIStream& stream, int version)
 {
@@ -1015,7 +1017,11 @@ TScenarioPrologue::TScenarioPrologue(int movie, int music, const string& text)
 // and declaring the string after the byte reads (88.18%) lower it. Widening
 // through a file-local inline helper cannot be judged: its two sites take
 // the budget that expands TReadFailure's constructor, so retail has no
-// further inline site here.
+// further inline site here. compile-m (2026-12-03): two assemblies, this one
+// the best, so the residue is source. Our two widenings overlap in the IL
+// (the movie request finds EDX taken); retail loads movie after pushing music.
+// Byte locals declared first, one chained read and int locals (both or movie
+// only) do not reach it.
 VA(0x004085a0, 0x219)
 TRawIStream& operator>>(TRawIStream& stream, TScenarioPrologue& prologue)
 {
@@ -1085,6 +1091,9 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // Remaining: retail keeps a zero in ESI from the prologue and its frame slots
 // sit 4 bytes higher. Reverse-loop spellings, named old-player views, and
 // calls to the existing setStartingOptions body did not improve the match.
+// Retail homes the `this` copy below the assignment's TRefCountingAutoPtr
+// temporary; a for-loop first-player search, an unsigned first player or a
+// new-map pointer do not swap them (first player declared first: 95.12%).
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {

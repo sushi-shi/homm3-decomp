@@ -57,6 +57,11 @@ VA_COMPGEN(0x00419ea0, 0x78, IMPLICIT_DTOR, TRegionImages)
 // and five lower ones under other callee orders; none is above 90.41. A
 // header declaration count change ahead of this unit moves between the two
 // without any edit here.
+// Both keep &_m_regionImages in EBX from the clear to the resize, where
+// retail gives EBX to &_m_pMapImage, then -1, then the count, and from the
+// colour loop on we are one scratch rotation behind. A release-images or
+// clear helper (82.18/82.74%), a local or reference for the region count
+// (86.45/83.73%) and disposing first (87.97%) lower it.
 VA(0x004198c0, 0x5e0)
 void TCampaignMapWnd::initialUpdate()
 {
