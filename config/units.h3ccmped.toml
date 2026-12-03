@@ -227,22 +227,6 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_pcxinfo"
-library = "victor"
-module = "victor"
-source = "src/victor_pcxinfo.cpp"
-compiler = "msvc5.0"
-flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
-unit = "victor_locks"
-library = "victor"
-module = "victor"
-source = "src/victor_locks.cpp"
-compiler = "msvc5.0"
-flags = "victor_o2_ml_gd_windows"
-
-[[unit]]
 unit = "victor_flip"
 library = "victor"
 module = "victor"
@@ -259,10 +243,10 @@ compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
 [[unit]]
-unit = "victor_bits"
+unit = "victor_pcxinfo"
 library = "victor"
 module = "victor"
-source = "src/victor_bits.cpp"
+source = "src/victor_pcxinfo.cpp"
 compiler = "msvc5.0"
 flags = "victor_o2_ml_gd_windows"
 
@@ -273,6 +257,78 @@ module = "victor"
 source = "src/victor_pcx_kernels.cpp"
 compiler = "msvc5.0"
 flags = "victor_kernels_o2_ogoff_ml_gd_windows"
+
+[[unit]]
+unit = "victor_jpeg"
+library = "victor"
+module = "victor"
+source = "src/victor_jpeg.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_tiff"
+library = "victor"
+module = "victor"
+source = "src/victor_tiff.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_tga"
+library = "victor"
+module = "victor"
+source = "src/victor_tga.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_lock3"
+library = "victor"
+module = "victor"
+source = "src/victor_lock3.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_lock4"
+library = "victor"
+module = "victor"
+source = "src/victor_lock4.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_lock5"
+library = "victor"
+module = "victor"
+source = "src/victor_lock5.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_lock6"
+library = "victor"
+module = "victor"
+source = "src/victor_lock6.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_lock7"
+library = "victor"
+module = "victor"
+source = "src/victor_lock7.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
+
+[[unit]]
+unit = "victor_bits"
+library = "victor"
+module = "victor"
+source = "src/victor_bits.cpp"
+compiler = "msvc5.0"
+flags = "victor_o2_ml_gd_windows"
 
 # The Libraries archive (one compile, linked into both editors)
 [[unit]]

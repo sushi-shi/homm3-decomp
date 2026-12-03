@@ -16,6 +16,16 @@ DATA(0x0068d2a0) unsigned char g_victorPcxDefaultPalette[48] = {
     252,84,84, 252,84,252, 252,252,84, 252,252,252
 };
 DATA(0x0068d2d0) unsigned char g_victorPcxScratchRows[5] = {1,1,1,2,2};
+// 120 bytes behind the scratch rows (0x68d2d8..0x68d350), copied from retail:
+// fifteen dword pairs whose role is unknown; nothing linked reads them. They
+// stand between this member's data and the JPEG member's, so they belong to
+// this member or the PCX metadata member behind it; they are written here
+// (an inferred choice: docs/reference/link-layout.md, "Inferred choices").
+// The name is invented.
+DATA(0x0068d2d8) unsigned long g_victorPcxUnidentifiedPairs[15][2] = {
+    { 0, 0 }, { 0, 1 }, { 0, 2 }, { 0, 1 }, { 0, 0 }, { 0, 1 }, { 0, 2 }, { 0, 3 },
+    { 0, 2 }, { 0, 1 }, { 0, 2 }, { 0, 3 }, { 0, 0 }, { 0, 0 }, { 0, 0 }
+};
 
 // Dreamcast confirms the public fname/desimg API but contains only a stub.
 // Retail proves five decode modes, bounded input refills, paired RGB plane

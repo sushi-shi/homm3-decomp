@@ -323,39 +323,101 @@ Retail keeps the data of Victor objects whose functions it drops: the JPEG,
 TIFF, TGA, CCITT and colour-reduction tables between the DirectPlay GUIDs and
 zlib in `.rdata` (0x643e38-0x644450), `.data` (0x68d278-0x68d77c) and `.bss`
 (0x6aad24-0x6ab15c). No linked code reads them apart from the two bit masks,
-the PCX palette and scratch rows, and the lock cleanups. `src/victor.cpp`
-declares the tables whose extents their content fixes: the ITU T.81 Annex K
+the PCX palette and scratch rows, and the lock cleanups. The tables whose
+extents their content fixes are declared by name: the ITU T.81 Annex K
 quantization and Huffman tables, the zigzag and coefficient-offset
 permutations, the 6x6x6 colour-cube, dither, `/51` and `%51` tables, the
-T.4 code tables, the TIFF 6.0 IFD image and header fields, the TGA footer
-signature, the eight module locks and the cleanup-pointer table. All names
-are invented.
+T.4 code tables, the TIFF 6.0 IFD image with its value area and header, the
+TGA footer signature, the eight module locks and the cleanup-pointer table.
+Four stretches have no recognizable format; their bytes are copied from
+retail as plain arrays (0x68d2d8 120 B, 0x68d628 40 B, 0x68d658 232 B,
+0x68d768 8 B). All names are invented.
 
-Every Victor `.rdata` object starts 8-byte aligned, which VC6 does not
-reproduce for byte arrays; the zero bytes before those starts remain
-unclaimed. So do the unnamed statics between the locks and the
-unstructured `.data` words.
+VC5 starts every object's `.data`, `.rdata` and `.bss` 8-byte aligned and
+aligns a variable of eight bytes or more to 8, so the zero bytes behind an
+unaligned end (behind each 12-entry Huffman value list, the TIFF type sizes,
+the cleanup table) remain unclaimed padding. The `.bss` gaps between the
+locks (12 to 492 bytes) are the lock members' other statics; nothing linked
+reads them and they are not declared.
 
 The cleanup table points at nine bodies: `src/victor.cpp` claims
-`victorReleaseNothing`, a bare `ret` at 0x603b10, and `src/victor_locks.cpp`
-`victorDestroyLock0`..`7`, eight 31-byte `if (m_initialized) { DeleteCriticalSection(&m_section);
-m_initialized = 0; }` cleanups at 0x604620-0x604700, one per `VictorLock` in
-address order. With the bodies claimed the table's raw initializer
-comparison resolves every pointer.
+`victorReleaseNothing`, a bare `ret` at 0x603b10, and each lock member
+claims its own `victorDestroyLock<n>`, eight 31-byte `if (m_initialized) {
+DeleteCriticalSection(&m_section); m_initialized = 0; }` cleanups at
+0x604620-0x604700, one per `VictorLock` in address order. With the bodies
+claimed the table's raw initializer comparison resolves every pointer.
 
 ## Library members
 
 The game links Victor as a library (`library = "victor"`), so LINK places
-its members after every game object in the order it pulls them. Retail's
-`.text` shows that order: the allocation and validation run
-(0x603590-0x603b10), `flipimage`, `loadpcx`, the `pcxinfo` pair, the PCX
-kernels, the lock cleanups and the bit helpers. Each is therefore a separate
-member, and the units follow it: `victor` (allocation and validation),
-`victor_flip`, `victor_loadpcx`, `victor_pcxinfo`, `victor_pcx_kernels`,
-`victor_locks` and `victor_bits`. The candidate pulls the kernels last: the
-cleanup table in `victor.cpp` references the locks and `flipimage` the bit
-helpers before `loadpcx` references the kernels, so in the original the table
-and the references are spread over members the reconstruction does not have.
-Retail's Rich header counts 69 objects without `@comp.id`; the VC5-compiled
-Victor members account for most of them, the data-only members of the tables
-above included.
+its members after every game object in the order it pulls them: it walks
+the list of unresolved symbols in order and appends each pulled member's
+own externals to the end of the list (the candidate reproduces this). Each
+section of the image shows that one member order. All three images link
+the same library: the editors' `.text` and data have the game's relative
+layout (h3ccmped's code from 0x462db0 has the game's offsets from 0x603810).
+
+Victor is C: its three uninitialized globals (`g_victorUseDibSection` and
+the two GDI entry points) are COMMON symbols at the end of retail's `.bss`
+(0x6abaa4..), among the other images' commons, and the locks, which lie in
+the members' own `.bss`, are therefore `static` there (the units keep them
+external: same bytes, and the editors' comparison has no claim to name a
+static by). A static lock is reachable only from its own source, so each
+lock's cleanup lives in the member that owns the lock; and the cleanup table in the allocation member is what pulls
+those eight members in, together with their tables, while `/OPT:REF` (VC5's
+`/O2` implies `/Gy`) drops the rest of their code.
+
+The order, by section:
+
+| member (unit) | `.text` | `.rdata` | `.data` | `.bss` |
+| --- | --- | --- | --- | --- |
+| `victor`: allocation, validation, cleanup table | 0x603590-0x603b10 | | 0x68d278 table | (commons at the end) |
+| `victor_flip` | 0x603b20 | | | |
+| `victor_loadpcx` | 0x603e00 | | 0x68d2a0 palette, scratch rows, 120 B | |
+| `victor_pcxinfo` | 0x6042a0 | | | |
+| `victor_pcx_kernels` (pulled last in the candidate, see below) | 0x604510-0x604614 | | | |
+| `victor_jpeg` (lock 0) | 0x604620 | 0x643e38 | 0x68d350 JFIF pointer, EOI, "JFIF" | 0x6aad38 |
+| `victor_tiff` (lock 1) | 0x604640 | 0x6440e8 | 0x68d360 CCITT codes, IFD image, 40 B, header, 232 B | 0x6aad60 |
+| `victor_tga` (lock 2) | 0x604660 | | 0x68d740 signature, pointer, "Victor Image" | 0x6aad98 |
+| `victor_lock3`..`victor_lock7` | 0x604680-0x604700 | | | 0x6aade0..0x6ab140 |
+| `victor_bits` | 0x604720 | 0x644120 masks, colour tables | 0x68d768 8 B, low-bit masks | |
+
+The PCX kernels are the one place the candidate's code order still
+differs (retail: kernels, lock cleanups, bits; candidate: lock cleanups,
+bits, kernels). The allocation member names the cleanups (through the table)
+and `flipimage`'s member names the bits before `loadpcx`'s member names the
+kernels, so a kernel member of their own is pulled last. For retail's order
+the kernels' symbols must be on the list ahead of the cleanup table's: the
+kernels inside a member the game pulls directly (the `pcxinfo` or `loadpcx`
+member), or dropped code ahead of the table in the allocation member naming
+them. The first needs per-function optimization: the kernels need `/O2
+/Og-` (see above), and under that profile `pcxinfo` falls to 22%,
+`victorReadPcxPalette` to 15% and `loadpcx` to 27% (measured 2026-12-03 with
+the five functions in one unit). Neither reading can be confirmed from
+retail's bytes. The register saves the kernels keep (EBX unused by the RLE
+decoder) are also what MASM's `PROC USES ebx esi edi` emits, so the kernels
+may have been an assembly module; that does not change the member problem.
+
+String literals are COMDATs placed behind their object's plain `.data`
+(`/Gf` comes with `/O2`): retail's "JFIF" directly behind the EOI bytes and
+"Victor Image" directly behind the TGA pointer put a member boundary behind
+each, so the JPEG, TIFF, TGA and bits data are four objects. The bits
+member's `.rdata` (0x644120) stands between the TIFF tables and the colour
+tables while its code is the last of the library: the colour tables come
+from a member pulled after it.
+
+Inferred choices (each listed in docs/reference/link-layout.md):
+which lock belongs to the JPEG, TIFF and TGA members (any three in this
+order give the same bytes; they take locks 0, 1, 2); the colour tables and
+the 8-byte stretch in the bits member (the original member that held them
+was pulled by dropped code, after the bits); the 120-byte stretch in the
+`loadpcx` member (it may be the `pcxinfo` member's); the 40- and 232-byte
+stretches in the TIFF member (they share its records' PackBits code).
+
+Retail's Rich header counts 69 objects without `@comp.id`, 21 of them
+Victor's (lane E's census): this layout has 14 members, the other seven
+are members that only dropped code reached and that contribute nothing.
+The dropped code also named `GetProcAddress`, `LoadLibraryA` and
+`GetVersion` (the second KERNEL32 run of the import pull order starts with
+them, ahead of the allocation member's `GlobalFree`) and loaded `malloc`
+ahead of `calloc`; neither is reproduced.
