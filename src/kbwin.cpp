@@ -143,7 +143,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                     GetWindowRect(window, &g_rcAppWindow);
                     gConfig.wc.winX = g_rcAppWindow.left;
                     gConfig.wc.winY = g_rcAppWindow.top;
-                    writePrefs();
+                    WritePrefs();
                 }
             }
             return 0;

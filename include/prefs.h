@@ -58,8 +58,8 @@ struct configStruct {
     char cDOSMIDIDriver[13];       // +0x81
     char bDontTryRedbook;          // +0x8e
     // DC configStruct::bFirstInstall (+0x8f) is primitive 0x70, plain char.
-    char bFirstInstall;            // +0x8f  masked to one bit by checkConfigFile
-    // Three-character id generateUniqueSystemID draws when the stored one
+    char bFirstInstall;            // +0x8f  masked to one bit by CheckConfigFile
+    // Three-character id GenerateUniqueSystemID draws when the stored one
     // is shorter; it names this machine's RMT%sRC/RD/SC.BIN files below.
     // Original Dreamcast cUniqueSystemID.
     char cUniqueSystemID[4];        // +0x90  "Unique System ID"

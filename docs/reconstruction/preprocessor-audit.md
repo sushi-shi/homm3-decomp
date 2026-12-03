@@ -54,7 +54,7 @@ preprocessed token streams agree with includes removed for that comparison;
 the subsequent VC6 object comparison also verifies the real include state.
 
 The Dreamcast/retail evidence pass was run for `setRolloverText` (0x40b150),
-`quickInfo` (0x4137c0), `readPrefsFromRegistry` (0x50b7b0), `TPalette16::Gray`
+`quickInfo` (0x4137c0), `ReadPrefsFromRegistry` (0x50b7b0), `TPalette16::Gray`
 (0x522d50), and the three constructors below: `dreamcast show`,
 `dreamcast asm --blocks`, `dreamcast inline-clues`, and `sema diff` with
 `--summary`, `--structure`, and verified `--source`. The Dreamcast registry
@@ -130,7 +130,7 @@ where a caller's score fell. Their earlier peaks remain in HIST.
 | Remaining function | Current score | Evidence and attempted recovery |
 | --- | ---: | --- |
 | `type_dialog_icon::set` | 99.1667% | Nine string receiver/result states and twelve word-scan expression/lifetime states did not recover two nested `_Eos` call decisions; earlier de-inlining controls also failed. |
-| `readPrefsFromRegistry` | 95.9319% | Retail's patched four-byte copy/jump, 17 NOPs and stranded copy tail differ from the canonical inline `strcpy`. A direct assignment control does not reproduce those bytes. |
+| `ReadPrefsFromRegistry` | 95.9319% | Retail's patched four-byte copy/jump, 17 NOPs and stranded copy tail differ from the canonical inline `strcpy`. A direct assignment control does not reproduce those bytes. |
 | `setRolloverText` | 96.1491% | Canonical helpers and generator references restored. DC fountain query and the retail/DC four-term flag sum retained through a tail-merging score dip; quest-string inlining and switch-arm residuals remain. |
 | `quickInfo` | 95.5740% | Generator evaluations, cell-type name indexes, fountain query, visited carriers and nested guards restored. Composed formatting tails now expand the quest-string destructor correctly; hero/cell inlining and tail scheduling remain. |
 | `videoDrawRects` | 90.3379% | Individual DirectDraw object scopes improve the existing `BinkRect` bounds reconstruction. A retained 89.7123% scalar candidate reproduces every DirectDraw stack address; union-loop registers and scheduling remain unresolved. |

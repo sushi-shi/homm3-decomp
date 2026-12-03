@@ -36,11 +36,11 @@ bytes	0x2e0	8	2c02690000000001	0000000000000000	header bytes behind the load-con
 bytes	0xfd4	18	426f475f202a39302e30262121202059793e	000000000000000000000000000000000000	SafeDisc signature	BoG_ *90.0&!!  Yy> (BurnOutSharp GetSafeDiscVersion)
 bytes	0xff4	12	010000003200000014000000	000000000000000000000000	SafeDisc version 1.50.020	version DWORDs 1, 50, 20 after the signature
 bytes	0xed9df	1	eb	75	earlySetup: CD check jne made jmp	no-CD edit; Collector's jne
-bytes	0x10bd64	29	a1c4856900a338886900eb1d9090909090909090909090909090909090	85c07425bf1012690083c9ff33c0f2aef7d12bf98bc18bf7bf38886900	readPrefsFromRegistry: CD path test replaced, NOP fill	no-CD edit; Collector's test/repne scasb sequence
-bytes	0x10c1c0	6	b807000000c3	558bec81ec3c	setupCDDrive entry made mov eax,7; ret	no-CD edit over the original prologue; the original body stays behind it
-bytes	0x10c2a9	1	03	05	setupCDDrive: drive-type compare	no-CD edit (DRIVE_CDROM 5 made DRIVE_FIXED 3); Collector's 5
-bytes	0x10c2f7	2	9090	7412	setupCDDrive: je removed	no-CD edit; Collector's je
-bytes	0x10c34d	1	03	05	setupCDDrive: drive-type compare	no-CD edit; Collector's 5
+bytes	0x10bd64	29	a1c4856900a338886900eb1d9090909090909090909090909090909090	85c07425bf1012690083c9ff33c0f2aef7d12bf98bc18bf7bf38886900	ReadPrefsFromRegistry: CD path test replaced, NOP fill	no-CD edit; Collector's test/repne scasb sequence
+bytes	0x10c1c0	6	b807000000c3	558bec81ec3c	SetupCDDrive entry made mov eax,7; ret	no-CD edit over the original prologue; the original body stays behind it
+bytes	0x10c2a9	1	03	05	SetupCDDrive: drive-type compare	no-CD edit (DRIVE_CDROM 5 made DRIVE_FIXED 3); Collector's 5
+bytes	0x10c2f7	2	9090	7412	SetupCDDrive: je removed	no-CD edit; Collector's je
+bytes	0x10c34d	1	03	05	SetupCDDrive: drive-type compare	no-CD edit; Collector's 5
 bytes	0x2395fa	24	8b4c24048a118d410184d274078a104084d275f92bc148c3	000000000000000000000000000000000000000000000000	strlen beyond LINK's .text end	no relocation, call or word refers to it; Collector's zero
 bytes	0x239ffd	3	05435f	000000	.text FileAlignment tail	LINK zero-fills the tail; Collector's zero
 bytes	0x29a3f8	69	700072006f007000650072007400790020006f0066002000740068006500690072002000720065007300700065006300740069007600650020006f0077006e006500720073	000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000	version-info text after VS_VERSIONINFO's end	"property of their respective owners" outside every declared length; Collector's zero

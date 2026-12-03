@@ -455,12 +455,12 @@ void CAdvMgrNetMsgHandler::handleGiftRequestMsg(CNetMsg* pNetMsg)
     // Before normalization: msg.
     std::string text;
     if (gpGame->player[gift->m_greedyGuy].IsHuman()) {
-        text = formatString(
+        text = format_string(
             (*g_generalText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
             gpGame->player[gift->m_greedyGuy].cName,
             gResourceNames[gift->m_resource]);
     } else {
-        text = formatString(
+        text = format_string(
             (*g_generalText)[GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT],
             gColors[gift->m_greedyGuy],
             gResourceNames[gift->m_resource]);
@@ -490,11 +490,11 @@ void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* pNetMsg)
     // Before normalization: msg.
     std::string text;
     if (gpGame->player[gift->m_niceGuy].IsHuman()) {
-        text = formatString(
+        text = format_string(
             (*g_generalText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
             gpGame->player[gift->m_niceGuy].cName);
     } else {
-        text = formatString(
+        text = format_string(
             (*g_generalText)[GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT],
             gColors[gift->m_niceGuy]);
     }
@@ -7313,7 +7313,7 @@ void advManager::townQuickView(int townId, int x, int y,
                 if (!first)
                     msg += ", ";
                 first = 0;
-                msg += formatString(
+                msg += format_string(
                     "%i %s", thisTown->getArmy().numTroops[i],
                     GetArmyName(thisTown->getArmy().m_armies[i],
                                 thisTown->getArmy().numTroops[i]));
@@ -7338,7 +7338,7 @@ void advManager::townQuickView(int townId, int x, int y,
         for (i = 0; i < NUM_RESOURCES; i++) {
             if (i > 0)
                 msg += ", ";
-            msg += formatString(
+            msg += format_string(
                 "%i %s", enemyPlayer.resources[i], gResourceNames[i]);
         }
 
@@ -7350,7 +7350,7 @@ void advManager::townQuickView(int townId, int x, int y,
                 if (!first)
                     msg += ", ";
                 first = 0;
-                msg += formatString(
+                msg += format_string(
                     "%i %s", enemyPlayer.ai.turnProductionResource[i],
                     gResourceNames[i]);
             }

@@ -340,8 +340,8 @@ by the renamed enumerators; its CUR held.
 - DirectPlay SDK names (dplay.h) for session flags, enumeration masks and
   the two HRESULTs in multiplayerwindow and singleselectionwindow.
 - singleselectionwindow: nine TU-local redeclarations whose owner headers
-  are included were removed (random/sRand twice, showProgressBar,
-  unloadProgressBar, writePrefs, shutDown, pollSound, remoteCleanup,
+  are included were removed (random/SRand twice, showProgressBar,
+  unloadProgressBar, WritePrefs, shutDown, pollSound, remoteCleanup,
   saveValid); this also returned `CEnterNameEdit::onKillFocus` to CUR 100
   (MAX was already 100). town: the file-local `extendedDialog` prototype.
 - Comments: orphaned declaration notes, stale "@stub"/"carcass" and

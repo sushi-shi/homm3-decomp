@@ -120,7 +120,7 @@ DC_ADDRESS(0x0832d8, 0xda)
 static std::string formatRounded(long amount, long high)
 {
     if (high < 1000)
-        return formatString(
+        return format_string(
             DATA_COMPGEN(0x00660a1c, roundedDamageIntegerFormat, "%d"),
             amount);
 
@@ -129,18 +129,18 @@ static std::string formatRounded(long amount, long high)
         long whole = rounded / 10;
         long fraction = rounded % 10;
         if (fraction == 0) {
-            return formatString(
+            return format_string(
                 DATA_COMPGEN(0x00660cb0, roundedDamageThousandsFormat,
                              "%dk"),
                 whole);
         }
-        return formatString(
+        return format_string(
             DATA_COMPGEN(0x006772e4, roundedDamageDecimalThousandsFormat,
                          "%d.%dk"),
             whole, fraction);
     }
 
-    return formatString(
+    return format_string(
         DATA_COMPGEN(0x00660cb0, roundedDamageLargeThousandsFormat, "%dk"),
         (amount + 500) / 1000);
 }
@@ -171,7 +171,7 @@ static std::string getEstimatedDamage(const army* currentArmy,
     if (low == high) {
         result = formatRounded(high, high);
     } else {
-        result = formatString(
+        result = format_string(
             DATA_COMPGEN(0x006772dc, estimatedDamageRangeFormat,
                          "%s-%s"),
             formatRounded(low, high).c_str(),
@@ -1901,7 +1901,7 @@ void combatManager::cycleCombatScreen()
                 }
 
                 if (stack->sMonFrameInfo.iFidgetFrequency
-                        && safeRandom(0, 100) >= 8)
+                        && SafeRandom(0, 100) >= 8)
                     stack->currFrameIndex++;
                 if (stack->currFrameIndex
                         >= stack->stdIcon->GetNumFrames(cs_fidget)) {
@@ -1911,7 +1911,7 @@ void combatManager::cycleCombatScreen()
                     if (stack->sMonFrameInfo.iFidgetFrequency > 0) {
                         stack->iLastFidgetTime = static_cast<unsigned long>(
                             stack->iLastFidgetTime
-                            + (safeRandom(
+                            + (SafeRandom(
                                    0, stack->sMonFrameInfo.iFidgetFrequency) * 0.5
                                - stack->sMonFrameInfo.iFidgetFrequency * 0.25));
                     }

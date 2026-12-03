@@ -443,9 +443,9 @@ bool initializeArtifactEventText();
 bool initializeRandomSignText();
 unsigned char InitializeCampaignMapTraitsTable();
 void aiInitialize();
-void readPrefs();
-void writePrefs();
-int setupCDDrive();
+void ReadPrefs();
+void WritePrefs();
+int SetupCDDrive();
 namespace ResourceManager {
 bool Open(bool openSprites, bool openBitmaps, int* errorCode);
 }
@@ -475,7 +475,7 @@ static int checkMem();
 // too strong. Changing these headers to conventional for-tests, including
 // the earlier found-result variant, scores 94.2515%.
 // Complete patches the guard to an unconditional jump over the CD scans
-// (0x4ed9df). Preserve setupCDDrive's no-CD-required result while retaining
+// (0x4ed9df). Preserve SetupCDDrive's no-CD-required result while retaining
 // the legacy scan for actual CD modes, as in the startup fix from #78.
 // Checking each scan's exhaustion independently instead of taking its found
 // exit scores 99.0000% for the first scan, 92.4123% for the fallback, and
@@ -502,10 +502,10 @@ int earlySetup()
     initLogFile(DATA_COMPGEN(0x0067f690, logDirectory, ".\\"));
     initMainClasses();
     unsigned char desktopOk = getDesktopInfo();
-    readPrefs();
+    ReadPrefs();
     if (!gConfig.wc.bFullScreen && !desktopOk) {
         gConfig.wc.bFullScreen = 1;
-        writePrefs();
+        WritePrefs();
     }
     ResourceManager::SetPath(
         DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"));
@@ -525,7 +525,7 @@ int earlySetup()
     aiInitialize();
     if (!interpretCommandLine())
         return 1;
-    g_cdRomErr = setupCDDrive();
+    g_cdRomErr = SetupCDDrive();
     if (!loadAnimHeaders())
         shutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
             "Unable to initialize resources - possible disk problem."));
@@ -1154,7 +1154,7 @@ int oldmain()
             gConfig.PreferBink = 1;
 
         if (g_lobbyLaunched)
-            writePrefs();
+            WritePrefs();
     }
 
     gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
@@ -1174,7 +1174,7 @@ int oldmain()
 
         if (gbFirstTimeThrough) {
             gbFirstTimeThrough = 0;
-            writePrefs();
+            WritePrefs();
         }
     }
 
@@ -3171,13 +3171,13 @@ void game::showMoraleInfo(hero* thisHero, int iMBType)
     std::string text;
 
     if (morale > 0) {
-        text = formatString(g_moraleInfo[3], g_moraleInfo[0]);
+        text = format_string(g_moraleInfo[3], g_moraleInfo[0]);
         icon = RES_GOOD_MORALE;
     } else if (morale == 0) {
-        text = formatString(g_moraleInfo[3], g_moraleInfo[1]);
+        text = format_string(g_moraleInfo[3], g_moraleInfo[1]);
         icon = RES_NEUTRAL_MORALE;
     } else {
-        text = formatString(g_moraleInfo[3], g_moraleInfo[2]);
+        text = format_string(g_moraleInfo[3], g_moraleInfo[2]);
         icon = RES_BAD_MORALE;
     }
 
@@ -4150,17 +4150,17 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
     case GEMS:
     case GOLD:
         if (m_qualifier > 0)
-            m_text = formatString(
+            m_text = format_string(
                 DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
                 m_qualifier);
         else if (m_qualifier == 0)
             m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
         else if (m_qualifier < -100000)
-            m_text = formatString(
+            m_text = format_string(
                 DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
                 m_qualifier + 100000);
         else
-            m_text = formatString(g_generalText->GetText(GENERAL_TEXT_PER_DAY_FORMAT), -m_qualifier);
+            m_text = format_string(g_generalText->GetText(GENERAL_TEXT_PER_DAY_FORMAT), -m_qualifier);
         m_spriteName = DATA_COMPGEN(
             0x00660114, dialogResourceSprite, "resour82.def");
         m_spriteFrameIndex = m_resource;
@@ -4168,17 +4168,17 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 
     case RES_SMALL_GOLD:
         if (m_qualifier > 0)
-            m_text = formatString(
+            m_text = format_string(
                 DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
                 m_qualifier);
         else if (m_qualifier == 0)
             m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
         else if (m_qualifier < -100000)
-            m_text = formatString(
+            m_text = format_string(
                 DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
                 m_qualifier + 100000);
         else
-            m_text = formatString(g_generalText->GetText(GENERAL_TEXT_PER_DAY_FORMAT), -m_qualifier);
+            m_text = format_string(g_generalText->GetText(GENERAL_TEXT_PER_DAY_FORMAT), -m_qualifier);
         m_spriteName = DATA_COMPGEN(
             0x00660224, dialogSmallGoldSprite, "resource.def");
         m_spriteFrameIndex = GOLD;
@@ -4215,12 +4215,12 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         if (m_qualifier == 0)
             m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
         else if (HIWORD(m_qualifier) == 1)
-            m_text = formatString(
+            m_text = format_string(
                 DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
                 static_cast<unsigned short>(m_qualifier),
                 gStatNames[m_spriteFrameIndex]);
         else
-            m_text = formatString(
+            m_text = format_string(
                 DATA_COMPGEN(0x00677278, dialogBonusFormat, "+%d %s"),
                 m_qualifier, gStatNames[m_spriteFrameIndex]);
         break;
@@ -4229,7 +4229,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         unsigned long count = HIWORD(m_qualifier);
         m_spriteFrameIndex = LOWORD(m_qualifier) + 2;
         if (count != 0) {
-            m_text = formatString(
+            m_text = format_string(
                 DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
                 count, GetArmyName(LOWORD(m_qualifier), count));
         } else {
@@ -4258,7 +4258,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         } else if (m_qualifier == 0) {
             m_text = DATA_COMPGEN(0x00691210, dialogEmptyText, "");
         } else {
-            m_text = formatString(
+            m_text = format_string(
                 DATA_COMPGEN(0x00660a1c, dialogDecimalFormat, "%d"),
                 m_qualifier);
         }
@@ -4268,7 +4268,7 @@ void type_dialog_icon::set(EGameResource _resource, long _qualifier)
         m_spriteName = DATA_COMPGEN(
             0x006601f0, dialogPrimarySkillSprite, "pskill.def");
         m_spriteFrameIndex = 5;
-        m_text = formatString(
+        m_text = format_string(
             DATA_COMPGEN(0x006778a4, dialogQuantityFormat, "%d %s"),
             m_qualifier, g_generalText->GetText(GENERAL_TEXT_SPELL_POINTS_LABEL));
         break;

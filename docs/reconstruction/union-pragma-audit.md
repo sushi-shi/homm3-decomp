@@ -1097,7 +1097,7 @@ been exhausted.
 
 The resumed AI turn-close recovery removes the append fence from `endTurn`
 (0x428dd0). DC's ordinary protected `purchaseBuildings()` boundary, direct
-`msg += formatString(...)`, signed-short warning index and retail's positive
+`msg += format_string(...)`, signed-short warning index and retail's positive
 length test raise the function **89.5263% → 100%** without changing any of the
 other 436 scores across five header consumers. The 60-state family and native
 oracle are documented in the [turn-close controls](../vc6/source-families.md#ai-turn-close-purchase-and-warning-boundaries).

@@ -79,7 +79,7 @@ int aiResourceCost(long player, const int* costs);
 
 type_quest* createQuest(int questType, bool flags);
 
-std::string formatString(const char* format, ...);
+std::string format_string(const char* format, ...);
 
 // The seven localized resource names come from the ai_player.h declaration.
 // src/text.cpp owns DATA(0x006a5e64) and the spare eighth pointer.
@@ -268,7 +268,7 @@ std::string type_quest::getTimeLimitText()
     std::string text(DATA_COMPGEN(0x00660330, questTimeLimitSeparator, " "));
     int remainingDays = m_limit - days;
     const TSeerHutTextColumn* row = getTextColumn();
-    text += formatString(row->m_completion.c_str(), remainingDays);
+    text += format_string(row->m_completion.c_str(), remainingDays);
     return text;
 }
 
@@ -301,7 +301,7 @@ VA(0x0056d3e0, 0x2A)
 MAC_ADDRESS(0x1647ac, 0x34)
 std::string type_experience_quest::getRequirementText()
 {
-    return formatString(DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
+    return format_string(DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
                          m_requiredLevel);
 }
 
@@ -311,7 +311,7 @@ VA(0x0056d410, 0x72)
 MAC_ADDRESS(0x1647e0, 0x9c)
 std::string type_experience_quest::getQuestDescription()
 {
-    return formatString(questTexts().m_text3.c_str(),
+    return format_string(questTexts().m_text3.c_str(),
                          m_requiredLevel);
 }
 
@@ -367,13 +367,13 @@ void type_experience_quest::setDefaultText()
 {
     const TSeerHutQuestText& texts = questTexts();
     if (m_proposalText.length() == 0)
-        m_proposalText = formatString(texts.m_text0.c_str(),
+        m_proposalText = format_string(texts.m_text0.c_str(),
                               m_requiredLevel);
     if (m_progressText.length() == 0)
-        m_progressText = formatString(texts.m_text1.c_str(),
+        m_progressText = format_string(texts.m_text1.c_str(),
                               m_requiredLevel);
     if (m_completionText.length() == 0)
-        m_completionText = formatString(texts.m_text2.c_str(),
+        m_completionText = format_string(texts.m_text2.c_str(),
                               m_requiredLevel);
 }
 
@@ -395,7 +395,7 @@ VA(0x0056d990, 0xD3)
 MAC_ADDRESS(0x164cb4, 0xb8)
 std::string type_skill_quest::getQuestDescription()
 {
-    return formatString(questTexts().m_text3.c_str(),
+    return format_string(questTexts().m_text3.c_str(),
                          skillRequirementText(m_requiredSkills).c_str());
 }
 
@@ -502,7 +502,7 @@ void type_skill_quest::doProgressDialog(hero* currentHero)
         showSkillRequirementsDialog(getProgressDialogText().c_str(), missing);
     } else {
         std::string requirement = skillRequirementText(missing);
-        std::string text = formatString(
+        std::string text = format_string(
             questText(QUEST_TEXT_PROGRESS).c_str(), requirement.c_str());
         text += getTimeLimitText();
         showSkillRequirementsDialog(text.c_str(), missing);
@@ -557,7 +557,7 @@ std::string type_skill_quest::skillRequirementText(
     std::vector<std::string> requirements;
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0) {
-            requirements.push_back(formatString(
+            requirements.push_back(format_string(
                 DATA_COMPGEN(0x00683220, skillRequirementFormat, "%s %i"),
                 gStatNames[i], m_requiredSkills[i]));
         }
@@ -565,7 +565,7 @@ std::string type_skill_quest::skillRequirementText(
     return joinTextList(requirements);
 }
 
-// Direct completionText = formatString(...) expands assign here (49.37%,
+// Direct completionText = format_string(...) expands assign here (49.37%,
 // versus 96.5299% with the diagnostic pin); unlike the proposal assignment,
 // retail retains this second assign. No DC counterpart settles the boundary.
 // Lifetime-extended requirement/result references do not recover it: six
@@ -616,10 +616,10 @@ void type_skill_quest::setDefaultText()
     std::string requirement = skillRequirementText(m_requiredSkills);
 
     if (m_proposalText.length() == 0)
-        m_proposalText = formatString(texts.m_text0.c_str(),
+        m_proposalText = format_string(texts.m_text0.c_str(),
                                      requirement.c_str());
     if (m_completionText.length() == 0)
-        m_completionText = formatString(texts.m_text2.c_str(),
+        m_completionText = format_string(texts.m_text2.c_str(),
                                        requirement.c_str());
 }
 
@@ -643,7 +643,7 @@ VA(0x0056e340, 0x8B)
 MAC_ADDRESS(0x165574, 0xc8)
 std::string type_defeat_hero_quest::getQuestDescription()
 {
-    return formatString(questTexts().m_text3.c_str(),
+    return format_string(questTexts().m_text3.c_str(),
                          gpGame->getHero(m_defeatedHero)->name);
 }
 
@@ -746,13 +746,13 @@ void type_defeat_hero_quest::setDefaultText()
             break;
     }
     if (m_defeatedHero != -1 && m_proposalText.length() == 0)
-        m_proposalText = formatString(texts.m_text0.c_str(),
+        m_proposalText = format_string(texts.m_text0.c_str(),
                               defeatedHero->name);
     if (m_defeatedHero != -1 && m_progressText.length() == 0)
-        m_progressText = formatString(texts.m_text1.c_str(),
+        m_progressText = format_string(texts.m_text1.c_str(),
                               defeatedHero->name);
     if (m_defeatedHero != -1 && m_completionText.length() == 0)
-        m_completionText = formatString(texts.m_text2.c_str(),
+        m_completionText = format_string(texts.m_text2.c_str(),
                               defeatedHero->name);
 }
 
@@ -778,7 +778,7 @@ VA(0x0056eb30, 0x90)
 MAC_ADDRESS(0x165bd0, 0xc8)
 std::string type_monster_quest::getQuestDescription()
 {
-    return formatString(
+    return format_string(
         questTexts().m_text3.c_str(),
         GetArmyName(m_monsterId, 2));
 }
@@ -938,13 +938,13 @@ void type_monster_quest::setDefaultText()
                                   " underground");
 
     if (m_proposalText.empty())
-        m_proposalText = formatString(texts.m_text0.c_str(),
+        m_proposalText = format_string(texts.m_text0.c_str(),
                                      monsterName, direction.c_str());
     if (m_progressText.empty())
-        m_progressText = formatString(texts.m_text1.c_str(),
+        m_progressText = format_string(texts.m_text1.c_str(),
                                      monsterName, direction.c_str());
     if (m_completionText.empty())
-        m_completionText = formatString(texts.m_text2.c_str(),
+        m_completionText = format_string(texts.m_text2.c_str(),
                                        monsterName, direction.c_str());
 }
 
@@ -985,7 +985,7 @@ VA(0x0056f730, 0xCF)
 MAC_ADDRESS(0x166724, 0xc0)
 std::string type_artifact_quest::getQuestDescription()
 {
-    return formatString(questTexts().m_text3.c_str(),
+    return format_string(questTexts().m_text3.c_str(),
                          getRequirementText().c_str());
 }
 
@@ -1032,7 +1032,7 @@ void type_artifact_quest::doProgressDialog(hero* currentHero)
     if (m_progressText.length() == 0) {
         const TSeerHutQuestText& texts = questTexts();
         std::string textFormat = texts.m_text1;
-        std::string text = formatString(
+        std::string text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
         textPointer = text.c_str();
@@ -1135,10 +1135,10 @@ void type_artifact_quest::setDefaultText()
     requirement = getRequirementText();
 
     if (m_proposalText.length() == 0)
-        m_proposalText = formatString(texts.m_text0.c_str(),
+        m_proposalText = format_string(texts.m_text0.c_str(),
                                      requirement.c_str());
     if (m_completionText.length() == 0)
-        m_completionText = formatString(texts.m_text2.c_str(),
+        m_completionText = format_string(texts.m_text2.c_str(),
                                        requirement.c_str());
 }
 
@@ -1173,7 +1173,7 @@ std::string type_creature_quest::getRequirementText()
     std::string requirement;
     std::vector<std::string> requirements;
     for (unsigned i = 0; i < m_types.size(); ++i) {
-        requirement = formatString(
+        requirement = format_string(
             DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
             m_counts[i], GetArmyName(m_types[i], m_counts[i]));
         requirements.push_back(requirement);
@@ -1185,7 +1185,7 @@ VA(0x00570690, 0xCF)
 MAC_ADDRESS(0x16720c, 0xc0)
 std::string type_creature_quest::getQuestDescription()
 {
-    return formatString(questTexts().m_text3.c_str(),
+    return format_string(questTexts().m_text3.c_str(),
                          getRequirementText().c_str());
 }
 
@@ -1233,7 +1233,7 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
 
     for (unsigned i = 0; i < m_types.size(); ++i) {
         if (currentHero->heroArmy.getCreatureTotal(m_types[i]) < m_counts[i]) {
-            text = formatString(
+            text = format_string(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 m_counts[i], GetArmyName(m_types[i], m_counts[i]));
             requirements.push_back(text);
@@ -1250,7 +1250,7 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
     if (m_progressText.length() == 0) {
         const TSeerHutQuestText& texts = questTexts();
         std::string textFormat = texts.m_text1;
-        text = formatString(
+        text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
     } else {
@@ -1277,7 +1277,7 @@ void type_creature_quest::doProposalDialog()
     type_dialog_resource resource;
 
     for (unsigned i = 0; i < m_types.size(); ++i) {
-        text = formatString(
+        text = format_string(
             DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
             m_counts[i], GetArmyName(m_types[i], m_counts[i]));
         requirements.push_back(text);
@@ -1295,7 +1295,7 @@ void type_creature_quest::doProposalDialog()
             questText(QUEST_TEXT_PROPOSAL);
         if (m_limit >= 0)
             textFormat += getTimeLimitText();
-        text = formatString(
+        text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
     } else {
@@ -1378,7 +1378,7 @@ void type_creature_quest::setDefaultText()
         std::string requirement = getRequirementText();
         const TSeerHutQuestText& texts = questTexts();
         std::string text = texts.m_text2;
-        m_completionText = formatString(text.c_str(),
+        m_completionText = format_string(text.c_str(),
                                        requirement.c_str());
     }
 }
@@ -1407,7 +1407,7 @@ std::string type_resource_quest::getRequirementText()
     std::string requirement;
     for (int i = 0; i <= GOLD; i++) {
         if (m_resources[i] > 0) {
-            requirement = formatString(
+            requirement = format_string(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 m_resources[i], gResourceNames[i]);
             requirements.push_back(requirement);
@@ -1420,7 +1420,7 @@ VA(0x005716e0, 0xCF)
 MAC_ADDRESS(0x167f3c, 0xc0)
 std::string type_resource_quest::getQuestDescription()
 {
-    return formatString(questTexts().m_text3.c_str(),
+    return format_string(questTexts().m_text3.c_str(),
                          getRequirementText().c_str());
 }
 
@@ -1466,7 +1466,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
 
     for (int i = 0; i <= GOLD; ++i) {
         if (playerResources[i] < m_resources[i]) {
-            text = formatString(
+            text = format_string(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 m_resources[i], gResourceNames[i]);
             requirements.push_back(text);
@@ -1480,7 +1480,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
     if (m_progressText.length() == 0) {
         const TSeerHutQuestText& texts = questTexts();
         std::string textFormat = texts.m_text1;
-        text = formatString(
+        text = format_string(
             textFormat.c_str(),
             joinTextList(requirements).c_str());
     } else {
@@ -1542,7 +1542,7 @@ void type_resource_quest::setDefaultText()
     const TSeerHutQuestText& texts = questTexts();
     for (int i = 0; i <= GOLD; i++) {
         if (m_resources[i] > 0) {
-            requirement = formatString(
+            requirement = format_string(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 m_resources[i], gResourceNames[i]);
             requirements.push_back(requirement);
@@ -1550,10 +1550,10 @@ void type_resource_quest::setDefaultText()
     }
     requirement = joinTextList(requirements);
     if (m_proposalText.length() == 0)
-        m_proposalText = formatString(texts.m_text0.c_str(),
+        m_proposalText = format_string(texts.m_text0.c_str(),
                               requirement.c_str());
     if (m_completionText.length() == 0)
-        m_completionText = formatString(texts.m_text2.c_str(),
+        m_completionText = format_string(texts.m_text2.c_str(),
                               requirement.c_str());
 }
 
@@ -1599,7 +1599,7 @@ VA(0x00572160, 0x8B)
 MAC_ADDRESS(0x168954, 0xc8)
 std::string type_be_hero_quest::getQuestDescription()
 {
-    return formatString(questTexts().m_text3.c_str(),
+    return format_string(questTexts().m_text3.c_str(),
                          gpGame->getHero(m_requiredHero)->name);
 }
 
@@ -1650,13 +1650,13 @@ void type_be_hero_quest::setDefaultText()
     hero* requiredHero = gpGame->getHero(m_requiredHero);
     const TSeerHutQuestText& texts = questTexts();
     if (m_proposalText.length() == 0)
-        m_proposalText = formatString(texts.m_text0.c_str(),
+        m_proposalText = format_string(texts.m_text0.c_str(),
                               requiredHero->name);
     if (m_progressText.length() == 0)
-        m_progressText = formatString(texts.m_text1.c_str(),
+        m_progressText = format_string(texts.m_text1.c_str(),
                               requiredHero->name);
     if (m_completionText.length() == 0)
-        m_completionText = formatString(texts.m_text2.c_str(),
+        m_completionText = format_string(texts.m_text2.c_str(),
                               requiredHero->name);
 }
 
@@ -1707,7 +1707,7 @@ std::string type_belong_to_player_quest::getQuestDescription()
     std::string requirement = gColors[m_requiredOwner];
     std::transform(requirement.begin(), requirement.end(),
                    requirement.begin(), ::tolower);
-    return formatString(questTexts().m_text3.c_str(),
+    return format_string(questTexts().m_text3.c_str(),
                          requirement.c_str());
 }
 
@@ -1761,13 +1761,13 @@ void type_belong_to_player_quest::setDefaultText()
                    requirement.begin(), ::tolower);
     const TSeerHutQuestText& texts = questTexts();
     if (m_proposalText.length() == 0)
-        m_proposalText = formatString(texts.m_text0.c_str(),
+        m_proposalText = format_string(texts.m_text0.c_str(),
                               requirement.c_str());
     if (m_progressText.length() == 0)
-        m_progressText = formatString(texts.m_text1.c_str(),
+        m_progressText = format_string(texts.m_text1.c_str(),
                               requirement.c_str());
     if (m_completionText.length() == 0)
-        m_completionText = formatString(texts.m_text2.c_str(),
+        m_completionText = format_string(texts.m_text2.c_str(),
                               requirement.c_str());
 }
 
@@ -1831,7 +1831,7 @@ VA(0x00572d60, 0xE0)
 MAC_ADDRESS(0x16943c, 0xc8)
 std::string TQuestGuard::getQuestLogText()
 {
-    return formatString(
+    return format_string(
         m_quest->questTexts().m_text4.c_str(),
         m_quest->getRequirementText().c_str());
 }
@@ -2066,7 +2066,7 @@ void TSeerHut::DoEmptyDialog()
 {
     std::string text;
     int textIndex = rand() % 3;
-    text = formatString(
+    text = format_string(
         g_questTextA[textIndex].m_name.c_str(),
         GetName());
     normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
@@ -2387,7 +2387,7 @@ std::string TSeerHut::getSeerLogText()
 {
     std::string logFormat =
         m_quest->questTexts().m_text4;
-    return formatString(
+    return format_string(
         logFormat.c_str(),
         m_quest->getRequirementText().c_str(),
         GetName());
@@ -2403,7 +2403,7 @@ std::string TSeerHut::getRolloverText(int player) const
         return gQuickViewText[SEER];
 
     std::string text;
-    text = formatString(
+    text = format_string(
         g_generalText->GetText(GENERAL_TEXT_SEER_HUT_NAME_FORMAT),
         GetName());
 
@@ -2423,7 +2423,7 @@ std::string TSeerHut::getQuickInfoText(int player) const
         return gQuickViewText[SEER];
 
     std::string text;
-    text = formatString(
+    text = format_string(
         g_generalText->GetText(GENERAL_TEXT_SEER_HUT_NAME_FORMAT),
         GetName());
 

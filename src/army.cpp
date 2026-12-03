@@ -1384,7 +1384,7 @@ bool army::checkSpecialAttack(army* target)
 {
     switch (armyType) {
     case eCreatureGhostDragon:
-        if (target->is(creatureAlive) && sRandom(1, 100) <= 20
+        if (target->is(creatureAlive) && SRandom(1, 100) <= 20
             && target->numTroops > 0
             && gpCombatManager->spellCastWorks(eSpellAge,
                                                getControllingSide(),
@@ -1392,7 +1392,7 @@ bool army::checkSpecialAttack(army* target)
             target->iPostPowSpellToCast = eSpellAge;
         return false;
     case eCreatureZombie:
-        if (target->is(creatureAlive) && sRandom(1, 100) <= 20
+        if (target->is(creatureAlive) && SRandom(1, 100) <= 20
             && target->numTroops > 0
             && gpCombatManager->spellCastWorks(eSpellDisease,
                                                getControllingSide(),
@@ -1401,7 +1401,7 @@ bool army::checkSpecialAttack(army* target)
         return false;
     case eCreatureUnicorn:
     case eCreatureWarUnicorn:
-        if (sRandom(1, 100) <= 20 && target->numTroops > 0
+        if (SRandom(1, 100) <= 20 && target->numTroops > 0
             && gpCombatManager->spellCastWorks(eSpellBlind,
                                                getControllingSide(),
                                                target, true, 1)) {
@@ -1419,7 +1419,7 @@ bool army::checkSpecialAttack(army* target)
     case eCreatureBlackKnight:
     case eCreatureDreadKnight:
     case eCreatureMummy:
-        if (sRandom(1, 100) <= 25 && target->numTroops > 0
+        if (SRandom(1, 100) <= 25 && target->numTroops > 0
             && gpCombatManager->spellCastWorks(eSpellCurse,
                                                getControllingSide(),
                                                target, true, 1))
@@ -1429,7 +1429,7 @@ bool army::checkSpecialAttack(army* target)
     case eCreatureMedusaQueen:
     case eCreatureBasilisk:
     case eCreatureGreaterBasilisk:
-        if (sRandom(1, 100) <= 20 && target->numTroops > 0
+        if (SRandom(1, 100) <= 20 && target->numTroops > 0
             && gpCombatManager->spellCastWorks(eSpellStone,
                                                getControllingSide(),
                                                target, true, 1)) {
@@ -1442,7 +1442,7 @@ bool army::checkSpecialAttack(army* target)
             target->iPostPowSpellToCast = eSpellAcidBreathDefense;
         return false;
     case eCreatureWyvernMonarch:
-        if (target->is(creatureAlive) && sRandom(1, 100) <= 30
+        if (target->is(creatureAlive) && SRandom(1, 100) <= 30
             && target->numTroops > 0
             && gpCombatManager->spellCastWorks(eSpellPoison,
                                                getControllingSide(),
@@ -1450,7 +1450,7 @@ bool army::checkSpecialAttack(army* target)
             target->iPostPowSpellToCast = eSpellPoison;
         return false;
     case eCreatureScorpicore:
-        if (sRandom(1, 100) <= 20 && target->numTroops > 0
+        if (SRandom(1, 100) <= 20 && target->numTroops > 0
             && gpCombatManager->spellCastWorks(eSpellParalyze,
                                                getControllingSide(),
                                                target, true, 1)) {
@@ -1542,18 +1542,18 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                 const char* targetName =
                     target->getName(target->numTroops + iKilled);
                 if (numTroops - deadVampires == 1)
-                    text = formatString(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT),
+                    text = format_string(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT),
                                          getName(numTroops - deadVampires),
                                          damageRecovered, targetName);
                 else
-                    text = formatString(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT),
+                    text = format_string(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_MANY_FORMAT),
                                          getName(numTroops - deadVampires),
                                          damageRecovered, targetName);
                 if (deadVampires > 0) {
                     if (deadVampires == 1)
                         text += g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_RAISE_ONE_SUFFIX);
                     else
-                        text += formatString(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_RAISE_MANY_SUFFIX_FORMAT),
+                        text += format_string(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_RAISE_MANY_SUFFIX_FORMAT),
                                               deadVampires);
                 }
                 if (!gpCombatManager->isQuickCombat()) {
@@ -1573,7 +1573,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
         int stares = 0;
         if (target->is(creatureAlive)) {
             for (long i = 0; i < numTroops; i++) {
-                if (random(1, 100) <= 10)
+                if (Random(1, 100) <= 10)
                     stares++;
             }
             long dead = min(stares, target->numTroops);
@@ -1583,11 +1583,11 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                     target->sMonInfo.hitPoints * dead - target->residualDamage;
                 std::string text;
                 if (dead == 1)
-                    text = formatString(g_generalText->GetText(GENERAL_TEXT_DEATH_STARE_ONE_FORMAT),
+                    text = format_string(g_generalText->GetText(GENERAL_TEXT_DEATH_STARE_ONE_FORMAT),
                                          target->getName(dead),
                                          getName());
                 else
-                    text = formatString(g_generalText->GetText(GENERAL_TEXT_DEATH_STARE_MANY_FORMAT),
+                    text = format_string(g_generalText->GetText(GENERAL_TEXT_DEATH_STARE_MANY_FORMAT),
                                          dead,
                                          target->getName(dead),
                                          getName());
@@ -1609,7 +1609,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
     }
 
     case eCreatureThunderbird:
-        if (target->numTroops > 0 && sRandom(1, 100) <= 20) {
+        if (target->numTroops > 0 && SRandom(1, 100) <= 20) {
             if (gpCombatManager->spellCastWorks(eSpellLightningBolt,
                                                 getControllingSide(),
                                                 target, true, 1)) {
@@ -1620,7 +1620,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                     std::string text;
                     SAMPLE2 sample;
                     if (!gpCombatManager->isQuickCombat()) {
-                        text = formatString(
+                        text = format_string(
                             g_generalText->GetText(GENERAL_TEXT_LIGHTNING_STRIKE_FORMAT),
                             target->getName());
                         gpCombatManager->mainWindow->combat_message(
@@ -1666,8 +1666,8 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
         break;
 
     case eCreatureRustDragon:
-        if (target->numTroops > 0 && sRandom(1, 100) <= 20) {
-            long damage = sRandom(sMonInfo.damageLowBound, sMonInfo.damageHighBound) * numTroops / 2;
+        if (target->numTroops > 0 && SRandom(1, 100) <= 20) {
+            long damage = SRandom(sMonInfo.damageLowBound, sMonInfo.damageHighBound) * numTroops / 2;
             if (damage > 0) {
                 std::string text;
                 SAMPLE2 sample;
@@ -2037,8 +2037,8 @@ inline void army::checkLuck()
     if (!getController())
         return;
     int luck = iLuck;
-    // Mac 0x4e084 calls sRandom; Windows folds its body with random.
-    if (luck > 0 && sRandom(1, 24) <= min(luck, 3)) {
+    // Mac 0x4e084 calls SRandom; Windows folds its body with random.
+    if (luck > 0 && SRandom(1, 24) <= min(luck, 3)) {
         iLuckStatus = 1;
         if (!gpCombatManager->isQuickCombat()) {
             launchSample(DATA_COMPGEN(0x00660a20, goodLuckSampleName,
@@ -2456,11 +2456,11 @@ int army::computeBaseDamage(unsigned char simulate_only) const
         int total = 0;
         if (num > 10) {
             for (int i = 0; i < 10; i++)
-                total += sRandom(low, high);
+                total += SRandom(low, high);
             damage = total * num / 10;
         } else {
             for (int i = 0; i < num; i++)
-                total += sRandom(low, high);
+                total += SRandom(low, high);
             damage = total;
         }
     }
@@ -2531,12 +2531,12 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
                 if (!gpCombatManager->isQuickCombat()) {
                     std::string text;
                     if (numTroops == 1)
-                        text = formatString(
+                        text = format_string(
                             g_generalText->GetText(GENERAL_TEXT_HATRED_DAMAGE_ONE_FORMAT),
                             getName(),
                             defender->getName());
                     else
-                        text = formatString(
+                        text = format_string(
                             g_generalText->GetText(GENERAL_TEXT_HATRED_DAMAGE_MANY_FORMAT),
                             getName(),
                             defender->getName());
@@ -2594,13 +2594,13 @@ int army::computeAttackerDamageBonuses(int base_damage,
         long mastery =
             controlling->getSecondarySkill(eSecSkillBattlefieldBallistics);
         if (!simulate_only
-            && sRandom(1, 100) <= g_artilleryDoubleChances[mastery]) {
+            && SRandom(1, 100) <= g_artilleryDoubleChances[mastery]) {
             result += base_damage;
             if (!gpCombatManager->isQuickCombat()) {
                 std::string text;
                 const char* creatureName;
                 creatureName = getName();
-                text = formatString((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
+                text = format_string((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                      creatureName);
                 gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
@@ -2610,15 +2610,15 @@ int army::computeAttackerDamageBonuses(int base_damage,
     }
 
     case eCreatureDreadKnight:
-        if (!simulate_only && sRandom(1, 100) <= 20) {
+        if (!simulate_only && SRandom(1, 100) <= 20) {
             result += base_damage;
             if (!gpCombatManager->isQuickCombat()) {
                 std::string text;
                 if (numTroops == 1)
-                    text = formatString((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
+                    text = format_string((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                          getName());
                 else
-                    text = formatString((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
+                    text = format_string((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
                                          getName());
                 gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
@@ -2834,9 +2834,9 @@ void army::processDeath(int bFadeElementals)
     removeBinding();
 
     if (!spellInfluence[eSpellHypnotize]) {
-        if (random(1, 100) < 60)
+        if (Random(1, 100) < 60)
             gpCombatManager->PlayDoh[getOwningSide()] = 1;
-        else if (random(1, 100) < 80)
+        else if (Random(1, 100) < 80)
             gpCombatManager->PlayYeah[1 - getOwningSide()] = 1;
     }
 
@@ -3320,7 +3320,7 @@ void army::goBerserk()
         gpCombatManager->giNextAction = COMBAT_ACTION_SKIP_TURN;
         return;
     }
-    army* target = berserkTargets[random(0, count - 1)];
+    army* target = berserkTargets[Random(0, count - 1)];
     if (canShoot(NULL)) {
         gpCombatManager->giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
         gpCombatManager->giNextActionGridIndex = target->gridIndex;
@@ -3519,7 +3519,7 @@ static TWallTargetId chooseWallTarget(TWallTargetId wall,
         long distance = abs(targets[i] - wall);
         if (distance > best)
             continue;
-        if (distance == best && sRandom(1, 100) > 50)
+        if (distance == best && SRandom(1, 100) > 50)
             continue;
         best = distance;
         chosen = targets[i];
@@ -3589,7 +3589,7 @@ void army::attackWall(TWallTargetId wall,
                        const type_ballistics_traits& ballistics)
 {
     long levels;
-    int roll = sRandom(1, 100);
+    int roll = SRandom(1, 100);
     for (levels = 0; levels < 2; levels++) {
         roll -= ballistics.chance_to_inflict_damage[levels];
         if (roll <= 0)
@@ -3614,7 +3614,7 @@ void army::attackWall(TWallTargetId wall,
         chance = ballistics.chance_to_hit_wall;
         break;
     }
-    if (sRandom(1, 100) > chance) {
+    if (SRandom(1, 100) > chance) {
         wall = chooseWallTarget(wall, g_walls, 4);
     }
     attackWall(wall, levels);
@@ -4136,11 +4136,11 @@ void army::newTurn()
                                  "Regener.wav"));
                 std::string text;
                 if (numTroops == 1)
-                    text = formatString(
+                    text = format_string(
                         (*g_generalText)[GENERAL_TEXT_REGENERATION_ONE_FORMAT],
                         getName());
                 else
-                    text = formatString(
+                    text = format_string(
                         (*g_generalText)[GENERAL_TEXT_REGENERATION_MANY_FORMAT],
                         getName());
                 gpCombatManager->mainWindow->combat_message(
@@ -4291,7 +4291,7 @@ void army::chooseFaerieDragonSpell()
                 : DATA_COMPGEN(0x00660aac, faerieReadyFormat,
                                "The %s ready %s (press F to cast)");
         gpCombatManager->mainWindow->combat_message(
-            formatString(fmt, getName(),
+            format_string(fmt, getName(),
                           akSpellTraits[m_faerieDragonSpell].m_name)
                 .c_str(),
             true, false);
@@ -4520,7 +4520,7 @@ void army::castCaliphSpell(long hex)
     long count = getValidCaliphSpells(target);
     if (count == 0)
         return;
-    long pick = random(1, count);
+    long pick = Random(1, count);
     for (spell = 10; spell < kNumSpells; spell++) {
         if (isValidCaliphSpell(spell, target)) {
             if (--pick == 0) {

@@ -1844,16 +1844,16 @@ int game::setupPuzzlePieces(int whichPlayer, int countOnly)
     }
     puzzlePiecesRemoved.reset();
 
-    sRand(whichPlayer * 424909 + 423869);
+    SRand(whichPlayer * 424909 + 423869);
 
     // Dreamcast names SRandom at game.cpp:2051/2052; Mac calls it at
     // 0:0xcdf30/0:0xcdf50. Its VC6 body aliases retail Random at 0x50b230.
     for (i = 0; i < piecesRemoved; i++) {
         piece = 0;
         while (piece < g_puzzlePlaceablePieces && puzzlePiecesRemoved[piece])
-            piece += sRandom(1, 5);
+            piece += SRandom(1, 5);
         if (piece >= g_puzzlePlaceablePieces) {
-            j = sRandom(1, g_puzzlePlaceablePieces - i);
+            j = SRandom(1, g_puzzlePlaceablePieces - i);
             for (piece = 0; piece < g_puzzlePlaceablePieces; piece++) {
                 if (!puzzlePiecesRemoved[piece]) {
                     if (--j == 0)
@@ -1944,7 +1944,7 @@ int game::randomScan(signed char* whichList, int start, int length,
     TPickANumber picker(start, start + length - 1);
     int id;
     do {
-        id = picker.pick();
+        id = picker.Pick();
     } while (whichList[id] != scanValue && id >= start);
     return id >= start ? id : -1;
 }
@@ -2019,7 +2019,7 @@ THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosit
         }
     }
 
-    return heroArray[random(1, top) - 1];
+    return heroArray[Random(1, top) - 1];
 }
 
 // E:\gamedcs\game.cpp:2275
@@ -2125,7 +2125,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
              heroClass = THeroClass(heroClass + 1)) {
             totalCount += weights[heroClass];
         }
-        choice = random(1, totalCount);
+        choice = Random(1, totalCount);
         for (heroClass = eClassKnight; heroClass < kNumHeroClasses;
              heroClass = THeroClass(heroClass + 1)) {
             choice -= weights[heroClass];
@@ -2134,7 +2134,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
         }
     }
 
-    choice = random(1, counts[heroClass]);
+    choice = Random(1, counts[heroClass]);
     for (heroId = THeroID(0); heroId < kNumHeroes; heroId = THeroID(heroId + 1)) {
         if (heroAllocInfo[heroId] == -1
             && (playerPos == -1 || m_heroPoolMap[heroId][playerPos])
@@ -3325,7 +3325,7 @@ bool game::saveGame(const char* filename, bool bDetermineSuffix,
         return true;
     } catch (const TGzFile::TOpenFailure&) {
         normalDialog(
-            formatString(
+            format_string(
                 g_generalText->GetText(GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT),
                 filename).c_str(),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3442,8 +3442,8 @@ void game::giveTroopsToNeutralTown(int iTownId)
     town* currentTown = &townPool[iTownId];
     long weekNumber = getCurrentTurn() / 7;
     int maxRoll = min(weekNumber, 8) + 1;
-    int roll = random(0, maxRoll) + random(0, maxRoll)
-              + random(0, maxRoll);
+    int roll = Random(0, maxRoll) + Random(0, maxRoll)
+              + Random(0, maxRoll);
 
     long monsterLevel;
     for (monsterLevel = 0;
@@ -3491,7 +3491,7 @@ void game::giveTroopsToNeutralTown(int iTownId)
     else
         currentTown->population[upgradedSlot] -= amount;
 
-    if (creature != upgradedCreature && random(1, 100) <= 5) {
+    if (creature != upgradedCreature && Random(1, 100) <= 5) {
         for (long slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
             if (townArmy.m_armies[slot] == creature)
                 townArmy.m_armies[slot] = upgradedCreature;
@@ -3507,11 +3507,11 @@ void game::giveTroopsToNeutralTowns()
     for (int i = 0; i < townPool.size(); ++i) {
         if (townPool[i].playerOwner < 0) {
             if (townPool[i].isCastle()) {
-                if (random(0, 100)
+                if (Random(0, 100)
                     < g_neutralTownFortifiedReinforcementChance)
                     giveTroopsToNeutralTown(i);
             } else {
-                if (random(0, 100)
+                if (Random(0, 100)
                     < g_neutralTownOpenReinforcementChance)
                     giveTroopsToNeutralTown(i);
             }
@@ -3790,7 +3790,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                        g_tutorialStartingResources,
                        sizeof(player[setupPlayer].resources));
         } else {
-            player[setupPlayer].personality = random(0, 2);
+            player[setupPlayer].personality = Random(0, 2);
             memcpy(player[setupPlayer].resources,
                    gInitResourcesComputer[sSetup.difficulty],
                    sizeof(player[setupPlayer].resources));
@@ -3803,9 +3803,9 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 hasHero = false;
             if (bonus == NEW_MAP_BONUS_RANDOM) {
                 if (hasHero)
-                    bonus = random(0, 2);
+                    bonus = Random(0, 2);
                 else
-                    bonus = random(1, 2);
+                    bonus = Random(1, 2);
             }
             gpGame->sSetup.startingBonus[setupPlayer] =
                 static_cast<signed char>(bonus);
@@ -3826,13 +3826,13 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 break;
             }
             case NEW_MAP_BONUS_GOLD:
-                player[setupPlayer].resources[GOLD] += random(5, 10) * 100;
+                player[setupPlayer].resources[GOLD] += Random(5, 10) * 100;
                 break;
             case NEW_MAP_BONUS_RESOURCE: {
-                int amount = random(3, 6);
+                int amount = Random(3, 6);
                 switch (sSetup.alignment[setupPlayer]) {
                 case TOWN_CASTLE: {
-                    amount = random(5, 10);
+                    amount = Random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
                     player[setupPlayer].resources[ORE] += amount;
                     break;
@@ -3848,7 +3848,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                     player[setupPlayer].resources[MERCURY] += amount;
                     break;
                 case TOWN_NECROPOLIS: {
-                    amount = random(5, 10);
+                    amount = Random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
                     player[setupPlayer].resources[ORE] += amount;
                     break;
@@ -3857,13 +3857,13 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                     player[setupPlayer].resources[SULFUR] += amount;
                     break;
                 case TOWN_STRONGHOLD: {
-                    amount = random(5, 10);
+                    amount = Random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
                     player[setupPlayer].resources[ORE] += amount;
                     break;
                 }
                 case TOWN_FORTRESS: {
-                    amount = random(5, 10);
+                    amount = Random(5, 10);
                     player[setupPlayer].resources[WOOD] += amount;
                     player[setupPlayer].resources[ORE] += amount;
                     break;
@@ -3959,7 +3959,7 @@ static void randomizeScholar(NewmapCell* cell)
     if (cell->getScholarAward() != const_scholar_primary_skill) {
         // DC game.cpp:4515 keeps Random inside the SetScholar expression.
         cell->setScholar(cell->getScholarAward(),
-            TPrimarySkill(random(0, 3)),
+            TPrimarySkill(Random(0, 3)),
             cell->getScholarSecondarySkill(), cell->getScholarSpell());
     }
 }
@@ -3972,7 +3972,7 @@ MAC_ADDRESS(0x0d6580, 0x50)
 static void randomizeArtifact(NewmapCell* cell)
 {
     if (!cell->isCustomized()) {
-        random(0, 99);
+        Random(0, 99);
         cell->m_artifactInfo.price = const_free_artifact;
     }
 }
@@ -3992,7 +3992,7 @@ DC_ADDRESS(0x0abc9c, 0xb0)
 MAC_ADDRESS(0x0d662c, 0x9c)
 static void randomizeSeaChest(NewmapCell* cell)
 {
-    int i = random(0, 99);
+    int i = Random(0, 99);
     if (i < 20) {
         cell->m_seaChestInfo.reward = 0;
     }
@@ -4024,11 +4024,11 @@ DC_ADDRESS(0x0abda8, 0x86)
 MAC_ADDRESS(0x0d672c, 0x118)
 static void randomizeWagon(NewmapCell* cell)
 {
-    int i = random(0, 99);
+    int i = Random(0, 99);
     // DC game.cpp:4662 has both Random calls in SetWagon's expression.
     // Keep them there; the conversion itself has no recovered helper.
-    cell->setWagon(EGameResource(random(0, 5)),
-        static_cast<short>(random(2, 5)));
+    cell->setWagon(EGameResource(Random(0, 5)),
+        static_cast<short>(Random(2, 5)));
     if (i < 10)
         cell->emptyWagon();
     else if (i < 50) {
@@ -4047,7 +4047,7 @@ static void randomizeWiseTree(short id, NewmapCell* cell)
 {
     cell->m_treeInfo.id = id;
     cell->clearVisitedBits();
-    cell->m_treeInfo.price = WiseTreePrices(random(0, 2));
+    cell->m_treeInfo.price = WiseTreePrices(Random(0, 2));
 }
 
 // E:\gamedcs\game.cpp:4691.
@@ -4055,7 +4055,7 @@ DC_ADDRESS(0x0abe90, 0xe6)
 MAC_ADDRESS(0x0d68a4, 0xe8)
 static void randomizeTreasure(NewmapCell* cell)
 {
-    int i = random(0, 99);
+    int i = Random(0, 99);
     if (gpGame->is_tutorial)
         i = 60;
     cell->m_treasureInfo.m_hasArtifact = 0;
@@ -4079,7 +4079,7 @@ MAC_ADDRESS(0x0d698c, 0xa0)
 static void randomizeTomb(NewmapCell* cell)
 {
     int level;
-    int i = random(0, 99);
+    int i = Random(0, 99);
     if (i < 30)
         level = ArtifactClassTreasure;
     else if (i < 80)
@@ -4107,7 +4107,7 @@ static void randomizePyramid(NewmapCell* cell)
 
     // Mac 0xd6af8 and retail randomizeEvents both store the drawn spell
     // back into i's address-taken home before passing it to setPyramid.
-    i = possibleSpells[random(0, possibleSpells.size() - 1)];
+    i = possibleSpells[Random(0, possibleSpells.size() - 1)];
     cell->setPyramid(true, ESpellId(i));
     cell->clearVisitedBits();
 }
@@ -4133,7 +4133,7 @@ void game::randomizeUniversity(NewmapCell* cell)
 
     int availableCount = availableSkills.count();
     for (i = 0; i < 4; ++i) {
-        choice = random(0, availableCount - 1);
+        choice = Random(0, availableCount - 1);
         skill = eSecSkillPathfinding;
         for (;;) {
             if (!availableSkills[skill]) {
@@ -4178,7 +4178,7 @@ static void randomizeWitchHut(NewmapCell* cell)
     TSecondarySkill skill;
     int count = possibleSkills.count();
     if (count > 0) {
-        int choice = random(1, count);
+        int choice = Random(1, count);
         for (skill = eSecSkillPathfinding; skill < kNumSecSkills;
              skill = TSecondarySkill(skill + 1)) {
             if (possibleSkills[skill] && --choice <= 0)
@@ -4206,7 +4206,7 @@ void game::randomizeHolyGrail()
             return;
         ultimateX = MAP_WIDTH / 2;
         ultimateY = MAP_HEIGHT / 2;
-        ultimateZ = random(1, getNumMapLevels()) - 1;
+        ultimateZ = Random(1, getNumMapLevels()) - 1;
         ultimateRadius = 0x7f;
     }
 
@@ -4242,7 +4242,7 @@ void game::randomizeHolyGrail()
 
     // Quirk: with no diggable cell in range this rolls random(0, -1), and on
     // a one-level map the level has been flipped to 1 by then.
-    int i = random(0, numValidCells - 1);
+    int i = Random(0, numValidCells - 1);
     numValidCells = 0;
     for (int x = ultimateXLow; x <= ultimateXHigh; ++x) {
         for (int y = ultimateYLow; y <= ultimateYHigh; ++y) {
@@ -4592,8 +4592,8 @@ void game::randomizeEvents()
                     break;
 
                 case CAMPFIRE:
-                    tempCell->m_extraInfo = random(4, 6) << 4;
-                    tempCell->m_extraInfo |= random(0, 5);
+                    tempCell->m_extraInfo = Random(4, 6) << 4;
+                    tempCell->m_extraInfo |= Random(0, 5);
                     break;
 
                 case CREATURE_BANK:
@@ -4643,7 +4643,7 @@ void game::randomizeEvents()
                     {
                         // DC 5179..5187 sets either record; 5190 then
                         // advances the counter once after both arms.
-                        if (random(0, 99) < 20) {
+                        if (Random(0, 99) < 20) {
                             tempCell->setSkeleton(
                                 numDeadGuy, true,
                                 getRandomArtifactId(ArtifactClassTreasure
@@ -4714,12 +4714,12 @@ void game::randomizeEvents()
                     break;
 
                 case FLOTSAM:
-                    tempCell->m_extraInfo = random(0, 3);
+                    tempCell->m_extraInfo = Random(0, 3);
                     break;
 
                 case FOUNTAIN_OF_FORTUNE:
                     {
-                        luckBonus = random(0, 3);
+                        luckBonus = Random(0, 3);
                         if (luckBonus == 0)
                             tempCell->m_fountainInfo.m_luck = -1;
                         else
@@ -4746,8 +4746,8 @@ void game::randomizeEvents()
 
                 case LEAN_TO:
                     {
-                        resType = EGameResource(random(0, 5));
-                        resQty = static_cast<unsigned char>(random(1, 5));
+                        resType = EGameResource(Random(0, 5));
+                        resQty = static_cast<unsigned char>(Random(1, 5));
                         // DC 5294 sets the record; 5295 advances its counter.
                         tempCell->setLeanTo(numLeanTo, resQty, resType);
                         ++numLeanTo;
@@ -4815,7 +4815,7 @@ void game::randomizeEvents()
                     id = getMineId(x, y, z);
                     if (minePool[id].is_abandoned) {
                         minePool[id].m_guards.m_armies[0] = eCreatureTroglodyte;
-                        minePool[id].m_guards.numTroops[0] = random(100, 200);
+                        minePool[id].m_guards.numTroops[0] = Random(100, 200);
                     }
                     claimMine(id, minePool[id].playerOwner,
                               const_initialization_action);
@@ -4832,7 +4832,7 @@ void game::randomizeEvents()
                     // DC 5400 keeps Random and SetGarden in one statement;
                     // 5401 increments the pool counter after the setter.
                     tempCell->setGarden(numMysticalGarden,
-                                    random(0, 1) ? GOLD : GEMS);
+                                    Random(0, 1) ? GOLD : GEMS);
                     ++numMysticalGarden;
                     break;
 
@@ -4865,11 +4865,11 @@ void game::randomizeEvents()
                     case ORE:
                     case GOLD:
                         if (tempCell->m_customResourceInfo.qty == 0)
-                            tempCell->m_customResourceInfo.qty = random(5, 10);
+                            tempCell->m_customResourceInfo.qty = Random(5, 10);
                         break;
                     default:
                         if (tempCell->m_customResourceInfo.qty == 0)
-                            tempCell->m_customResourceInfo.qty = random(3, 6);
+                            tempCell->m_customResourceInfo.qty = Random(3, 6);
                         break;
                     }
                     break;
@@ -4884,7 +4884,7 @@ void game::randomizeEvents()
 
                 case SHIPWRECK_SURVIVOR:
                     // DC 5473 keeps the draw in i (sp+0x68), not id.
-                    i = random(0, 99);
+                    i = Random(0, 99);
                     if (i < 55)
                         tempCell->m_extraInfo =
                             getRandomArtifactId(ArtifactClassTreasure);
@@ -4985,7 +4985,7 @@ void game::randomizeEvents()
                     {
                         // DC 5582 puts both draws in this setter expression.
                         // Mac d80fc..d8128 narrows the amount directly to short.
-                        tempCell->setWindmill(EGameResource(random(1, 5)), random(3, 6));
+                        tempCell->setWindmill(EGameResource(Random(1, 5)), Random(3, 6));
                         tempCell->clearVisitedBits();
                     }
                     break;
@@ -6840,7 +6840,7 @@ DC_ADDRESS(0x0b1f1c, 0x42)
 MAC_ADDRESS(0x0dd70c, 0x38)
 int game::getRandomNumTroops(int whichMon)
 {
-    return random(akCreatureTypeTraits[whichMon].wanderingLow,
+    return Random(akCreatureTypeTraits[whichMon].wanderingLow,
                   akCreatureTypeTraits[whichMon].wanderingHigh);
 }
 
@@ -6852,7 +6852,7 @@ void startAITheme()
     char tempName[40];
 
     sprintf(tempName, DATA_COMPGEN(0x00677eac, aiThemeFormat, "AITheme%d"),
-            random(1, 3) - 1);
+            Random(1, 3) - 1);
     gpSoundManager->startMP3(tempName, 0, 1);
 }
 
@@ -7265,8 +7265,8 @@ void game::perDay()
             town& currentTown = townPool[townId];
             if (currentTown.townType == TOWN_RAMPART
                 && currentTown.hasBuilding(SPECIAL_BUILDING_ID, true)) {
-                currentTown.pond_resource = g_resources[random(0, 3)];
-                currentTown.pond_amount = random(1, 4);
+                currentTown.pond_resource = g_resources[Random(0, 3)];
+                currentTown.pond_amount = Random(1, 4);
             } else {
                 currentTown.pond_resource = -1;
                 currentTown.pond_amount = 0;
@@ -7494,11 +7494,11 @@ void game::perWeek()
     alternateBonus = eCreatureNone;
 
     giWeekType = weekTypeNormal;
-    giWeekTypeExtra = random(0, g_weekNameLast);
+    giWeekTypeExtra = Random(0, g_weekNameLast);
     bonusAmount = g_creatureWeekGrowthBonus;
 
     if (week != g_weeksPerMonth
-        && random(1, g_specialWeekRollMax) == 1) {
+        && Random(1, g_specialWeekRollMax) == 1) {
         giWeekType = weekTypeCreature;
         i = 0;
 
@@ -7591,7 +7591,7 @@ void game::perWeek()
                 }
 
                 case MYSTICAL_GARDEN: {
-                    mapCell->fillGarden(random(0, 1) ? GOLD : GEMS);
+                    mapCell->fillGarden(Random(0, 1) ? GOLD : GEMS);
                     break;
                 }
 
@@ -7606,12 +7606,12 @@ void game::perWeek()
                 }
 
                 case WINDMILL: {
-                    mapCell->setWindmill(EGameResource(random(1, 5)), random(3, 6));
+                    mapCell->setWindmill(EGameResource(Random(1, 5)), Random(3, 6));
                     break;
                 }
 
                 case FOUNTAIN_OF_FORTUNE: {
-                    luckBonus = random(0, 3);
+                    luckBonus = Random(0, 3);
                     if (luckBonus == 0)
                         mapCell->m_fountainInfo.m_luck = -1;
                     else
@@ -7654,20 +7654,20 @@ void game::perMonth()
     town* currTown;
 
     ++month;
-    int monthRoll = random(1, g_monthRollMax);
+    int monthRoll = Random(1, g_monthRollMax);
     if (giWeekType == weekTypeInfernoGrail) {
         giMonthType = g_monthEffectCreature;
         giMonthTypeExtra = eCreatureImp;
     } else if (monthRoll > g_monthNormalRollMax && !is_tutorial) {
         if (monthRoll <= g_monthCreatureRollMax) {
             giMonthType = g_monthEffectCreature;
-            giMonthTypeExtra = g_monType[random(0, g_monthCreatureTableLast)];
+            giMonthTypeExtra = g_monType[Random(0, g_monthCreatureTableLast)];
         } else {
             giMonthType = g_monthEffectPlague;
         }
     } else {
         giMonthType = g_monthEffectNormal;
-        giMonthTypeExtra = random(0, g_monthNameLast);
+        giMonthTypeExtra = Random(0, g_monthNameLast);
     }
 
     for (i = 0; i < townPool.size(); ++i) {
@@ -7708,12 +7708,12 @@ void game::perMonth()
                         && tempCell->GroundSet != eTerrainWater
                         && tempCell->GroundSet != eTerrainRock
                         && tempCell->type != EVENT
-                        && random(1, g_monthMonsterSpawnRollMax) == 1) {
+                        && Random(1, g_monthMonsterSpawnRollMax) == 1) {
                         insertObject(x, y, z, RANDOM_MONSTER,
                                      giMonthTypeExtra, 0);
                         tempCell->m_monsterInfo.qty = 2 * getRandomNumTroops(giMonthTypeExtra);
                         tempCell->m_monsterInfo.disposition =
-                            random(1, g_monthMonsterDispositionMax);
+                            Random(1, g_monthMonsterDispositionMax);
                     }
                 }
             }
@@ -7786,7 +7786,7 @@ TCreatureType game::getRandomMonster(int minLevel, int maxLevel)
             monsterOk[i] = false;
     }
 
-    curCount = random(0, monsterOk.count() - 1);
+    curCount = Random(0, monsterOk.count() - 1);
     x = 0;
     for (;;) {
         if (monsterOk[x]) {
@@ -7823,7 +7823,7 @@ TArtifact game::getRandomArtifactId(int ArtifactClass)
 
     curCount = 0;
     if (UnallocatedInClass) {
-        x = random(0, UnallocatedInClass - 1);
+        x = Random(0, UnallocatedInClass - 1);
         for (i = 0; i < kNumArtifacts; ++i) {
             if (!akArtifactTraits[i].m_disabled
                 && (akArtifactTraits[i].m_class & ArtifactClass)
@@ -7870,7 +7870,7 @@ ESpellId game::getRandomSpell(const std::bitset<5> spellLevels)
 
     int ordinal = 0;
     if (availableCount != 0) {
-        int selected = random(0, availableCount - 1);
+        int selected = Random(0, availableCount - 1);
         for (spell = 0; spell < kNumSpells; ++spell) {
             if (spellLevels.test(akSpellTraits[spell].m_level - 1)
                 && akSpellTraits[spell].m_school != const_invalid_school
@@ -7915,13 +7915,13 @@ void game::randomizeHeroPool()
 {
     int heroIndex;
     for (heroIndex = 0; heroIndex < kNumHeroes; ++heroIndex) {
-        heroPool[heroIndex].experience = random(0, 50) + 40;
+        heroPool[heroIndex].experience = Random(0, 50) + 40;
         setRandomHeroArmies(heroIndex, 0, false);
         int mobility = heroPool[heroIndex].getMobility();
         heroPool[heroIndex].currMobility = mobility;
         heroPool[heroIndex].maxMobility = mobility;
         heroPool[heroIndex].iLevelSeed =
-            static_cast<unsigned char>(random(1, 255));
+            static_cast<unsigned char>(Random(1, 255));
         heroPool[heroIndex].lastWisdom = 0;
         heroPool[heroIndex].last_magic_school_level = 0;
     }
@@ -7953,7 +7953,7 @@ void game::setRandomHeroArmies(int iHero, int bCheat, bool minimal)
     }
 
     currentArmy->m_armies[0] = traits->m_1stStack;
-    currentArmy->numTroops[0] = random(traits->m_1stStackLow,
+    currentArmy->numTroops[0] = Random(traits->m_1stStackLow,
                                         traits->m_1stStackHigh);
     if (minimal) {
         currentArmy->numTroops[0] = 1;
@@ -7961,7 +7961,7 @@ void game::setRandomHeroArmies(int iHero, int bCheat, bool minimal)
     }
 
     i = 1;
-    if (random(1, 100) <= 88 && traits->m_2ndStack != -1) {
+    if (Random(1, 100) <= 88 && traits->m_2ndStack != -1) {
         if (traits->m_2ndStack == eCreatureBallista) {
             type_artifact artifact(eArtifactBallista);
             heroPool[iHero].giveArtifact(artifact, 0, 0);
@@ -7970,15 +7970,15 @@ void game::setRandomHeroArmies(int iHero, int bCheat, bool minimal)
             heroPool[iHero].giveArtifact(artifact, 0, 0);
         } else {
             currentArmy->m_armies[i] = traits->m_2ndStack;
-            currentArmy->numTroops[i] = random(traits->m_2ndStackLow,
+            currentArmy->numTroops[i] = Random(traits->m_2ndStackLow,
                                                 traits->m_2ndStackHigh);
             ++i;
         }
     }
 
-    if (random(1, 100) <= 25 && traits->m_3rdStack != -1) {
+    if (Random(1, 100) <= 25 && traits->m_3rdStack != -1) {
         currentArmy->m_armies[i] = traits->m_3rdStack;
-        currentArmy->numTroops[i] = random(traits->m_3rdStackLow,
+        currentArmy->numTroops[i] = Random(traits->m_3rdStackLow,
                                             traits->m_3rdStackHigh);
     }
 }
@@ -8192,7 +8192,7 @@ void game::processRandomObjects()
                     break;
                 case RANDOM_RESOURCE:
                     tempCell->type = RESOURCE;
-                    tempCell->objectIndex = static_cast<short>(random(0, 6));
+                    tempCell->objectIndex = static_cast<short>(Random(0, 6));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT:
@@ -8519,10 +8519,10 @@ DC_ADDRESS(0x0b6944, 0x72)
 MAC_ADDRESS(0x0e1f18, 0x80)
 const char* getRandomTownName(int townType)
 {
-    int guess = g_randomTownNames[townType].pick();
+    int guess = g_randomTownNames[townType].Pick();
     while (guess == -1) {
-        townType = random(0, 8);
-        guess = g_randomTownNames[townType].pick();
+        townType = Random(0, 8);
+        guess = g_randomTownNames[townType].Pick();
     }
     return gTownNames[townType][guess];
 }
@@ -8795,7 +8795,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         saveGame(DATA_COMPGEN(0x00660410, remoteOriginalSaveName,
                              "orig.dat"), false, false, false, true);
 
-    int fileSize = ::fileSize(fileName);
+    int fileSize = ::FileSize(fileName);
     int handle = open(fileName, _O_BINARY);
     if (handle == -1) {
         fileError(fileName);
@@ -9599,7 +9599,7 @@ DC_ADDRESS(0x0bac04, 0xa0)
 MAC_ADDRESS(0x0e4d38, 0x64)
 void game::setupNewRumour()
 {
-    int rumourType = random(1, 100);
+    int rumourType = Random(1, 100);
     if (rumourType < g_rumourMapThreshold)
         setCannedRumour();
     else if (rumourType < g_rumourSpecialThreshold)
@@ -9626,7 +9626,7 @@ void game::setCannedRumour()
         numValidRumours = 256;
     }
 
-    int rumourIndex = random(1, numValidRumours);
+    int rumourIndex = Random(1, numValidRumours);
     int seen = 0;
     for (x = 0; x < 256; x++) {
         if (!rumourAllocInfo[x])
@@ -9668,7 +9668,7 @@ void game::setMapRumour()
         numValidRumours = MapRumours.size();
     }
 
-    rumourIndex = random(1, numValidRumours);
+    rumourIndex = Random(1, numValidRumours);
     numValidRumours = 0;
     for (x = 0; x < MapRumours.size(); ++x) {
         if (!MapRumours[x].m_unavailable)
@@ -9691,7 +9691,7 @@ void game::setSpecialRumour()
     // Original DC locals: iRoll, value, iRetries, index, two iRoll2,
     // iLoc, point and cell. The rolls are separate integer acquisitions
     // (11360/11362, 11401/11403), not floating-point threshold temporaries.
-    int iRoll = random(1, 100);
+    int iRoll = Random(1, 100);
     if (iRoll < g_specialRumourChance && getCurrentTurn() > 1) {
         long value[8];
         int iRetries;
@@ -9699,7 +9699,7 @@ void game::setSpecialRumour()
 
         iRetries = 0;
         while (iRetries++ < g_specialRumourAttempts) {
-            int iRoll2 = random(g_specialRumourFirstCategory,
+            int iRoll2 = Random(g_specialRumourFirstCategory,
                                   g_specialRumourLastCategory);
             getCategoryStats(iRoll2, value, index);
             sortStats(value, index);
@@ -9738,7 +9738,7 @@ void game::setSpecialRumour()
         return;
     }
 
-    int iRoll2 = random(1, 100);
+    int iRoll2 = Random(1, 100);
     if (iRoll2 <= g_specialRumourLocationChance) {
         int iLoc;
 
@@ -9959,7 +9959,7 @@ bool game::getRandomLith(const std::vector<type_point>& points,
     if (openCount == 0)
         return false;
 
-    openCount = random(1, openCount);
+    openCount = Random(1, openCount);
     for (i = 0; i < lithCount; ++i) {
         exitPoint = points[i];
         exitCell = worldMap.cell(
@@ -10157,11 +10157,11 @@ type_point game::getPuzzleOrigin() const
                       ultimateY - 8,
                       ultimateZ);
 
-    sRand(ultimateY * 81901
+    SRand(ultimateY * 81901
           + ultimateX * 67843 + 79451);
-    // DC lines 11822/11823 call sRandom.
-    result.x += sRandom(-2, 2);
-    result.y += sRandom(-2, 2);
+    // DC lines 11822/11823 call SRandom.
+    result.x += SRandom(-2, 2);
+    result.y += SRandom(-2, 2);
     return result;
 }
 

@@ -938,7 +938,7 @@ int recruitUnit::main(message& msg)
                     } else {
                         const char* creatureName =
                             GetArmyName(monsterType, numberToBuy);
-                        normalDialog(formatString(
+                        normalDialog(format_string(
                             (*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }

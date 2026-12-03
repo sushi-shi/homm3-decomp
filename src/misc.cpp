@@ -12,9 +12,9 @@
 #include "terrain.h"
 #include "wingraph.h"
 
-// DC ReadPrefsFromRegistry is a (static) procedure of this file; readPrefs
+// DC ReadPrefsFromRegistry is a (static) procedure of this file; ReadPrefs
 // calls it before its body.
-static void readPrefsFromRegistry();
+static void ReadPrefsFromRegistry();
 
 // Initial contents recovered from the pinned Complete image.
 
@@ -23,10 +23,10 @@ static void readPrefsFromRegistry();
 VA(0x0050b1d0, 0x54)
 DC_ADDRESS(0x0fd81c, 0x4c)
 MAC_ADDRESS(0x130c68, 0x8c)
-int safeRandom(int min, int max)
+int SafeRandom(int min, int max)
 {
     if (!gbRemoteOn)
-        return random(min, max);
+        return Random(min, max);
     if (max == min)
         return max;
     if (max < min)
@@ -38,7 +38,7 @@ int safeRandom(int min, int max)
 VA(0x0050b230, 0x28)
 DC_ADDRESS(0x0fd868, 0x3c)
 MAC_ADDRESS(0x130cf4, 0x6c)
-int random(int min, int max)
+int Random(int min, int max)
 {
     if (min == max)
         return max;
@@ -50,7 +50,7 @@ int random(int min, int max)
 // E:\gamedcs\misc.cpp:151
 DC_ADDRESS(0x0fd8a4, 0xb4)
 MAC_ADDRESS(0x130d60, 0x100)
-void generateUniqueSystemID()
+void GenerateUniqueSystemID()
 {
     long value;
     const char* characters =
@@ -58,11 +58,11 @@ void generateUniqueSystemID()
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
 
     memset(gConfig.cUniqueSystemID, 0, sizeof(gConfig.cUniqueSystemID));
-    value = random(1, 999999) + GameTime::Get();
+    value = Random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[2] = characters[value % 36];
-    value += random(1, 999999) + GameTime::Get();
+    value += Random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[1] = characters[value % 36];
-    value += random(1, 999999) + GameTime::Get();
+    value += Random(1, 999999) + GameTime::Get();
     gConfig.cUniqueSystemID[0] = static_cast<char>(value % 26 + 'A');
 }
 
@@ -77,7 +77,7 @@ void generateUniqueSystemID()
 VA(0x0050b260, 0x26C)
 DC_ADDRESS(0x0fd958, 0x134)
 MAC_ADDRESS(0x130e60, 0x21c)  // body + sole retail caller
-void checkConfigFile()
+void CheckConfigFile()
 {
     gConfig.AnimateSpellBook &= 1;
     gConfig.ShowRoute &= 1;
@@ -127,18 +127,18 @@ void checkConfigFile()
     gConfig.lastMusicVolume = gConfig.musicOn;
     gConfig.lastSoundVolume = gConfig.soundOn;
     if (strlen(gConfig.cUniqueSystemID) < 3)
-        generateUniqueSystemID();
+        GenerateUniqueSystemID();
 }
 
 // E:\gamedcs\misc.cpp:352
 // No retail body: its one call site expands it and /OPT:REF drops the
 // unreferenced copy. Dreamcast records an external (S_GPROC32) misc.obj
-// procedure. Mac retains this helper; setGameDefaults calls it there. Its
-// first store initializes animateSpellBook; setDefaultCombatOptions repeats
+// procedure. Mac retains this helper; SetGameDefaults calls it there. Its
+// first store initializes animateSpellBook; SetDefaultCombatOptions repeats
 // that initialization.
 DC_ADDRESS(0x0fdb78, 0x20)
 MAC_ADDRESS(0x131144, 0x3c)
-void setDefaultSystemOptions()
+void SetDefaultSystemOptions()
 {
     gConfig.AnimateSpellBook = 1;
     gConfig.ShowRoute = 1;
@@ -302,7 +302,7 @@ static const char* const g_prefShowIntro =
 VA(0x0050b4d0, 0x222)
 DC_ADDRESS(0x0fda8c, 0xec)
 MAC_ADDRESS(0x13107c, 0xc8)
-void setGameDefaults()
+void SetGameDefaults()
 {
     gConfig.musicOn = 5;
     gConfig.lastMusicVolume = 5;
@@ -310,15 +310,15 @@ void setGameDefaults()
     gConfig.lastSoundVolume = 5;
     gConfig.wc.winX = 10;
     gConfig.wc.winY = 10;
-    setDefaultSystemOptions();
-    setDefaultCombatOptions();
+    SetDefaultSystemOptions();
+    SetDefaultCombatOptions();
     gConfig.AutoSave = 1;
     gConfig.BlackoutComputer = 0;
     gConfig.wc.bShowMenu = 1;
     gConfig.wc.bFullScreen = 1;
     gbFirstTimeThrough = 1;
     strcpy(gConfig.cNetName, "Player");
-    generateUniqueSystemID();
+    GenerateUniqueSystemID();
     gConfig.bFirstInstall = 0;
 
     getcwd(gcRegAppPath, sizeof(gcRegAppPath));
@@ -338,7 +338,7 @@ void setGameDefaults()
 VA(0x0050b700, 0x44)
 DC_ADDRESS(0x0fdb98, 0x28)
 MAC_ADDRESS(0x131180, 0x3c)
-void setDefaultCombatOptions()
+void SetDefaultCombatOptions()
 {
     gConfig.AnimateSpellBook = 1;
     gConfig.bCombatShowEntireGrid = 0;
@@ -353,15 +353,15 @@ void setDefaultCombatOptions()
     gConfig.AutoFirstAidTent = 1;
 }
 
-// Mac reads a native preferences file: its branches call checkConfigFile
-// twice and setGameDefaults once. Windows uses the registry helper below.
+// Mac reads a native preferences file: its branches call CheckConfigFile
+// twice and SetGameDefaults once. Windows uses the registry helper below.
 VA(0x0050b750, 0x59)
 DC_ADDRESS(0x0fdbd0, 0x7c)
 MAC_ADDRESS(0x1311bc, 0x10c)
-void readPrefs()
+void ReadPrefs()
 {
     memset(&gConfig, 0, sizeof(gConfig));
-    readPrefsFromRegistry();
+    ReadPrefsFromRegistry();
     sprintf(gConfig.cCurRemoteReceive,
         DATA_COMPGEN(0x0067fea8, readPrefsRcFileFormat, "RMT%sRC.BIN"),
         gConfig.cUniqueSystemID);
@@ -371,7 +371,7 @@ void readPrefs()
     sprintf(gConfig.cCurRemoteSend,
         DATA_COMPGEN(0x0067fe90, readPrefsScFileFormat, "RMT%sSC.BIN"),
         gConfig.cUniqueSystemID);
-    writePrefsToRegistry();
+    WritePrefsToRegistry();
 }
 
 // E:\gamedcs\misc.cpp:525
@@ -391,7 +391,7 @@ void readPrefs()
 // evidence; do not manufacture dead code to imitate the patch bytes.
 VA(0x0050b7b0, 0x657)  // anchor-callgraph (called by ReadPrefs)
 DC_ADDRESS(0x0fdbc0, 0x10)
-static void readPrefsFromRegistry()
+static void ReadPrefsFromRegistry()
 {
     DWORD cbData;
     HKEY key;
@@ -421,9 +421,9 @@ static void readPrefsFromRegistry()
                     &gConfig.musicOn)), &cbData)
                 != ERROR_SUCCESS) {
             memset(&gConfig, 0, sizeof(gConfig));
-            setGameDefaults();
+            SetGameDefaults();
             RegCloseKey(key);
-            writePrefsToRegistry();
+            WritePrefsToRegistry();
             return;
         }
 
@@ -575,13 +575,13 @@ static void readPrefsFromRegistry()
             gConfig.wc.winY = 0;
 
     }
-    checkConfigFile();
+    CheckConfigFile();
 }
 
 VA(0x0050be10, 0x399)
 DC_ADDRESS(0x0fdc4c, 0x404)
 MAC_ADDRESS(0x1312c8, 0xb4)
-void writePrefsToRegistry()
+void WritePrefsToRegistry()
 {
     HKEY key = NULL;
     if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, g_prefRegKey, 0, KEY_ALL_ACCESS,
@@ -700,9 +700,9 @@ void writePrefsToRegistry()
 
 VA(0x0050c1b0, 0x5)
 DC_ADDRESS(0x0fe050, 0x10)
-void writePrefs()
+void WritePrefs()
 {
-    writePrefsToRegistry();
+    WritePrefsToRegistry();
 }
 
 // DC IsCDDrive (misc.cpp:603) accepts every drive; its caller SetupCDDrive
@@ -712,14 +712,14 @@ void writePrefs()
 VA(0x0050c1c0, 0x6)
 DC_ADDRESS(0x0fe064, 0x4)
 MAC_ADDRESS(0x13137c, 0x114)
-int setupCDDrive()
+int SetupCDDrive()
 {
     return CD_ROM_NOT_REQUIRED;
 }
 
 VA(0x0050c5a0, 0x49)
 DC_ADDRESS(0x0fe068, 0x50)
-long fileSize(char* filename)
+long FileSize(char* filename)
 {
     FILE* stream = fopen(filename, DATA_COMPGEN(0x0067ff20, fileSizeOpenMode, "r+b"));
     if (!stream)
@@ -742,7 +742,7 @@ static int g_randomSeed = 0x08156a03;
 VA(0x0050c5f0, 0xE)
 DC_ADDRESS(0x0fe0b8, 0x18)
 MAC_ADDRESS(0x131490, 0x24)
-void sRand(int iSeed)
+void SRand(int iSeed)
 {
     g_randomSeed = iSeed;
     srand(iSeed);
@@ -754,7 +754,7 @@ void sRand(int iSeed)
 // E:\gamedcs\misc.cpp:796
 DC_ADDRESS(0x0fe0d0, 0x3c)
 MAC_ADDRESS(0x1314b4, 0x6c)
-int sRandom(int iLower, int iUpper)
+int SRandom(int iLower, int iUpper)
 {
     if (iLower == iUpper)
         return iUpper;
@@ -767,7 +767,7 @@ int sRandom(int iLower, int iUpper)
 VA(0x0050c600, 0xDD)
 DC_ADDRESS(0x0fe10c, 0x42)
 MAC_ADDRESS(0x131520, 0x70)
-std::string formatString(const char* format, ...)
+std::string format_string(const char* format, ...)
 {
     // Dreamcast CodeView types format_string's function static `buffer` as
     // char[512].
@@ -795,12 +795,12 @@ TPickANumber::TPickANumber(int low, int high)
 VA(0x0050c740, 0x52)
 DC_ADDRESS(0x0fe190, 0x78)
 MAC_ADDRESS(0x1315f0, 0xcc)
-int TPickANumber::pick()
+int TPickANumber::Pick()
 {
     if (NumbersLeft <= 0)
         return Low - 1;
     int m = NumbersLeft - 1;
-    int skip = sRandom(0, m);
+    int skip = SRandom(0, m);
     int idx = 0;
     for (;;) {
         if (Available[idx]) {
@@ -817,7 +817,7 @@ int TPickANumber::pick()
 
 // Original: TPickANumber::MarkOut; misc.cpp:884
 DC_ADDRESS(0x0fe208, 0x40)
-void TPickANumber::markOut(int number)
+void TPickANumber::MarkOut(int number)
 {
     if (IsAvailable(number)) {
         --NumbersLeft;
@@ -828,7 +828,7 @@ void TPickANumber::markOut(int number)
 VA(0x0050c7a0, 0x42)
 DC_ADDRESS(0x0fe248, 0x70)
 MAC_ADDRESS(0x1316bc, 0x4c)
-unsigned long getAvailableDiskSpace()
+unsigned long get_available_disk_space()
 {
     unsigned long sectorsPerCluster = 0;
     unsigned long bytesPerSector = 0;

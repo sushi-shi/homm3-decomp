@@ -2094,7 +2094,7 @@ shim. This validates this observation, not a complete stack-allocator model.
 
 ### The last-created memory local does not join an earlier bin
 
-`MainMenuHandler` (0x4fb710) builds one `formatString` temporary in each arm
+`MainMenuHandler` (0x4fb710) builds one `format_string` temporary in each arm
 of an if/else. Retail keeps both at `[ebp-0x20]` (frame 0x14) and drops the
 inlined destructor's three `_Tidy` zeroing stores in both arms. The same
 source compiled here gave two slots (frame 0x24), kept the zeroing stores of
@@ -2334,7 +2334,7 @@ as the TUs that own renamed public symbols.
 
 `CEnterNameEdit::onKillFocus` (`0x57cee0`) had a real difference: the inlined
 `onEnter` expansion exchanged the stack slots for `this` and the player index,
-then reloaded EDI/ESI in the opposite order after `writePrefs`. Calls and
+then reloaded EDI/ESI in the opposite order after `WritePrefs`. Calls and
 references agreed. Dreamcast lines 1831 and 1833 prove the existing two calls;
 Mac also supports the `onEnter` expansion followed by the base focus handler.
 No function-body or helper change was warranted. The Dreamcast audit checked

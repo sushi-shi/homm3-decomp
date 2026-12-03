@@ -718,7 +718,7 @@ SIZE(TTownEvent, 0x50);
 
 struct TObjectType;
 // Canonical Random declaration needed by CObject's inline construction.
-int __fastcall random(int min, int max);
+int __fastcall Random(int min, int max);
 
 class CObjectType {
 public:
@@ -819,7 +819,7 @@ public:
     CObject() : x(0xff), y(0xff), z(0xff), TypeID(0xffff)
     {
         m_extraInfo = 0xffffffff;
-        frameOffset = static_cast<unsigned char>(random(0, 255));
+        frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
 
     // Original: CObject::CObject; MapCell.h:595
@@ -833,7 +833,7 @@ public:
         z = _z;
         TypeID = _type;
         m_extraInfo = _extraInfo;
-        frameOffset = static_cast<unsigned char>(random(0, 255));
+        frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
 };
 SIZE(CObject, 0xc);

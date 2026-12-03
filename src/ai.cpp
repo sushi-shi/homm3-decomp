@@ -241,7 +241,7 @@ bool combatManager::aiCheckRetreat()
     if (!IsHuman[currControl]) {
         if (!gpGame->sSetup.difficulty)
             return false;
-        if (gpGame->sSetup.difficulty == 1 && random(1, 100) <= 50)
+        if (gpGame->sSetup.difficulty == 1 && Random(1, 100) <= 50)
             return false;
     }
     if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
@@ -534,7 +534,7 @@ bool combatManager::chooseCyclopsAction(long best_value, long side, type_AI_comb
         }
     }
 
-    long choice = sRandom(1, count);
+    long choice = SRandom(1, count);
     long target = 0;
     for (; target < 4; target++) {
         long strength = getWallStrength(walls[target]);
@@ -1409,7 +1409,7 @@ bool combatManager::chooseCreatureSpell(const army* current_army, long& best_val
     long ourValue = current_army->getTotalCombatValue(
             estimate.lowest_attack, estimate.lowest_defense);
     type_AI_spellcaster caster(this, estimate.getGroup(), 1);
-    if (best_value != 0 && random(1, 100) <= 30)
+    if (best_value != 0 && Random(1, 100) <= 30)
         return false;
     for (; i-- > 0; ) {
         const army* target = &Armies[side][i];
@@ -1823,7 +1823,7 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
                 && chooser.getHexValue() < enemyAttacks[chooser.getBestHex()])
             continue;
 
-        long randomFactor = ::random(75, 100);
+        long randomFactor = ::Random(75, 100);
         long score = randomFactor * change / 100;
         if (bestTarget != NULL) {
             if (enemy->isIncapacitated() && !bestTarget->isIncapacitated())

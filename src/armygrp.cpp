@@ -802,7 +802,7 @@ void armyGroup::damageGroup(float casualtyRate)
         if (m_armies[slot] != eCreatureNone) {
             int casualties = 0;
             for (int troop = 0; troop < numTroops[slot]; ++troop) {
-                if (sRandom(0, 100) < limit)
+                if (SRandom(0, 100) < limit)
                     ++casualties;
             }
             if (first && casualties == numTroops[slot]
@@ -1246,7 +1246,7 @@ std::string armyGroup::getMoraleDescription(
             penalty = -3;
         else
             penalty = 2 - numAlignments;
-        result += formatString(g_moraleInfo[29],
+        result += format_string(g_moraleInfo[29],
                                 numAlignments, penalty);
     } else if (numAlignments == 1) {
         result += g_moraleInfo[30];
@@ -1260,7 +1260,7 @@ std::string armyGroup::getMoraleDescription(
         angel_type = eCreatureAngel;
         if (isMember(eCreatureArchangel))
             angel_type = eCreatureArchangel;
-        result += formatString(g_moraleInfo[32],
+        result += format_string(g_moraleInfo[32],
                                 GetArmyName(angel_type, 2));
     }
 
@@ -1271,25 +1271,25 @@ std::string armyGroup::getMoraleDescription(
         if (other_group->isMember(eCreatureGhostDragon))
             dragonType = eCreatureGhostDragon;
         if (dragonType != eCreatureNone)
-            result += formatString(
+            result += format_string(
                 g_moraleInfo[33],
                 GetArmyName(dragonType, 2));
     }
 
     if (ownerTown) {
         if (ownerTown->hasBuilding(TAVERN_ID, false))
-            result += formatString(
+            result += format_string(
                 "\n%s +1", GetBuildingName(ownerTown->townType, TAVERN_ID));
         if (ownerTown->townType == TOWN_CASTLE
             && ownerTown->hasBuilding(EXTRA_1_ID, true))
-            result += formatString(
+            result += format_string(
                 "\n%s +2", GetBuildingName(TOWN_CASTLE, EXTRA_1_ID));
     }
 
     if (creature == eCreatureMinotaur
         || creature == eCreatureMinotaurKing) {
         if (currentMorale < 1) {
-            result += formatString(g_moraleInfo[35],
+            result += format_string(g_moraleInfo[35],
                                     GetArmyName(creature, 2));
             currentMorale = 1;
         }
@@ -1300,7 +1300,7 @@ std::string armyGroup::getMoraleDescription(
         || (other_hero && other_hero->isWieldingArtifact(
                             eArtifactSpiritOfOppression))) {
         if (currentMorale > 0) {
-            result = formatString(
+            result = format_string(
                 g_moraleInfo[34],
                 akArtifactTraits[eArtifactSpiritOfOppression].m_name);
             currentMorale = 0;
@@ -1309,7 +1309,7 @@ std::string armyGroup::getMoraleDescription(
 
     morale -= currentMorale;
     if (morale)
-        result += formatString(g_moraleInfo[36], morale);
+        result += format_string(g_moraleInfo[36], morale);
 
     return result;
 }
@@ -1335,7 +1335,7 @@ std::string armyGroup::getLuckDescription(
                         eArtifactHourglassOfTheEvilHour))
         || (enemyHero && enemyHero->isWieldingArtifact(
                            eArtifactHourglassOfTheEvilHour))) {
-        return formatString(g_luckInfo[23],
+        return format_string(g_luckInfo[23],
                              akArtifactTraits[
                                  eArtifactHourglassOfTheEvilHour].m_name);
     }
@@ -1363,7 +1363,7 @@ std::string armyGroup::getLuckDescription(
         if (enemyGroup->isMember(eCreatureArchDevil))
             devilType = eCreatureArchDevil;
         if (devilType != eCreatureNone)
-            result += formatString(g_moraleInfo[33],
+            result += format_string(g_moraleInfo[33],
                                     GetArmyName(devilType, 2));
     }
 
@@ -1371,20 +1371,20 @@ std::string armyGroup::getLuckDescription(
         char ourTownType = ourTown->townType;
         if (ourTownType == TOWN_RAMPART
             && ourTown->hasBuilding(EXTRA_0_ID, true)) {
-            result += formatString(
+            result += format_string(
                 "\n%s +2", GetBuildingName(TOWN_RAMPART, EXTRA_0_ID));
         }
     }
 
     if (creature == eCreatureHalfling && currentLuck < 1) {
-        result += formatString("%s are always lucky",
+        result += format_string("%s are always lucky",
                                 GetArmyName(creature, 2));
         currentLuck = 1;
     }
 
     luck -= currentLuck;
     if (luck)
-        result += formatString(g_moraleInfo[36], luck);
+        result += format_string(g_moraleInfo[36], luck);
 
     return result;
 }

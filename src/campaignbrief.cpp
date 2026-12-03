@@ -590,13 +590,13 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         switch (m_campaign->m_fileError) {
         case CampaignHeaderStruct::CAMPAIGN_FILE_OPEN_FAILED:
             normalDialog(
-                formatString(g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), campaignFilename).c_str(),
+                format_string(g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), campaignFilename).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                 0);
             break;
         case CampaignHeaderStruct::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
             normalDialog(
-                formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT), campaignFilename).c_str(),
+                format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT), campaignFilename).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                 0);
             break;

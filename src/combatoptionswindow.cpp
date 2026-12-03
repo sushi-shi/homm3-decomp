@@ -254,7 +254,7 @@ void TCombatOptionsWindow::DoModal()
     UpdateCombatOptions(1);
     gpWindowManager->doDialog(this, CombatOptionsWindowHandler, 0);
     if (bPrefsChanged)
-        writePrefs();
+        WritePrefs();
 }
 
 // The four highlight helpers are present out of line on Dreamcast and
@@ -349,7 +349,7 @@ static int CombatOptionsWindowHandler(message& msg)
                 unsigned char prefsChanged = 0;
                 switch (id) {
                 case TCombatOptionsWindow::DEFAULT_ID: {
-                    setDefaultCombatOptions();
+                    SetDefaultCombatOptions();
                     g_combatOptionsWindow->HighlightCombatSpeed();
                     g_combatOptionsWindow->HighlightGrid();
                     g_combatOptionsWindow->HighlightMovementShadow();

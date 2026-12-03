@@ -2133,7 +2133,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 
     unsigned char isRandom = 0;
     if (value == -1) {
-        scholarInfo->m_award = random(0, 2);
+        scholarInfo->m_award = Random(0, 2);
         isRandom = 1;
     } else {
         scholarInfo->m_award = value;
@@ -2151,7 +2151,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     switch (scholarObject->getScholarAward()) {
     case const_scholar_primary_skill:
         if (isRandom)
-            scholarInfo->m_primary = random(0, 3);
+            scholarInfo->m_primary = Random(0, 3);
         else
             scholarInfo->m_primary = value;
         break;
@@ -2166,7 +2166,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
                     candidates.push_back(skill);
             }
             scholarInfo->m_secondary =
-                candidates[random(0, candidates.size() - 1)];
+                candidates[Random(0, candidates.size() - 1)];
         } else {
             scholarInfo->m_secondary = value;
         }
@@ -2183,7 +2183,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
                     candidates.push_back(spell);
             }
             scholarInfo->spell =
-                candidates[random(0, candidates.size() - 1)];
+                candidates[Random(0, candidates.size() - 1)];
         } else {
             scholarInfo->spell = value;
         }
@@ -2332,7 +2332,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
             ++typeCount;
     }
 
-    int selected = random(1, typeCount);
+    int selected = Random(1, typeCount);
     int found = 0;
     type = 0;
     availableTypes = mineTypes & 0xff;
@@ -2441,13 +2441,13 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
         disposition = -4;
         break;
     case MONSTER_QTY_RANDOM_1_7:
-        disposition = static_cast<signed char>(random(1, 7));
+        disposition = static_cast<signed char>(Random(1, 7));
         break;
     case MONSTER_QTY_RANDOM_1_10:
-        disposition = static_cast<signed char>(random(1, 10));
+        disposition = static_cast<signed char>(Random(1, 10));
         break;
     case MONSTER_QTY_RANDOM_4_10:
-        disposition = static_cast<signed char>(random(4, 10));
+        disposition = static_cast<signed char>(Random(4, 10));
         break;
     case MONSTER_QTY_FIXED_10:
         disposition = 10;
@@ -3131,7 +3131,7 @@ void NewfullMap::resolveRandomDwellings()
             alignment = pick_alignment(dwelling.m_factionMask, false);
         }
 
-        TCreatureType creature = gDwellingType[alignment][random(dwelling.m_minLevel, dwelling.m_maxLevel)];
+        TCreatureType creature = gDwellingType[alignment][Random(dwelling.m_minLevel, dwelling.m_maxLevel)];
 
         int generatorType;
         if (creature == eCreatureStoneGolem) {
@@ -3985,7 +3985,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
             }
         }
 
-        Objects[x].frameOffset = static_cast<unsigned char>(random(0, 255));
+        Objects[x].frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
 
     incProgressBar(true);
@@ -4083,7 +4083,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
         count = loadObject(infile, &Objects[x]);
         if (count < 0)
             return -1;
-        Objects[x].frameOffset = static_cast<unsigned char>(random(0, 255));
+        Objects[x].frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
 
     incProgressBar(true);

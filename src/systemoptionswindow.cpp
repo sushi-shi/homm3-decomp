@@ -324,7 +324,7 @@ void TSystemOptionsWindow::DoModal()
             CCombatTypeMsg msg(gConfig.QuickCombat);
             transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
-        writePrefs();
+        WritePrefs();
     }
 }
 

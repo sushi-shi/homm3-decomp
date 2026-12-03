@@ -66,7 +66,7 @@ both stay `missing`.
   They end exactly where the IAT begins.
 
 Proximity does not establish a common producer. Neither extent is attributed
-to the import anomalies or the six-byte `setupCDDrive` entry replacement at
+to the import anomalies or the six-byte `SetupCDDrive` entry replacement at
 VA `0x0050c1c0` (`mov eax,7; ret`). That replacement leaves the old CD-detection
 body behind, but its author, date and relationship to these observations are
 also unresolved. No accounting credit follows from a common-patch hypothesis.

@@ -598,7 +598,7 @@ int combatManager::open(int newPriority)
         sprintf(name,
                 DATA_COMPGEN(0x0066fee8, battleSampleFormat,
                              "battle%02d.wav"),
-                random(1, 8) - 1);
+                Random(1, 8) - 1);
         sample = loadPlaySample(name);
         gpWindowManager->fadeScreen(1, 4, 1);
     }
@@ -681,7 +681,7 @@ int combatManager::open(int newPriority)
         char music[100];
         sprintf(music,
                 DATA_COMPGEN(0x0066fedc, combatMusicFormat, "combat%02d"),
-                sRandom(1, 4));
+                SRandom(1, 4));
         gpSoundManager->startMP3(music, 0, 1);
     }
 
@@ -986,7 +986,7 @@ MAC_ADDRESS(0x06f0b8, 0x330)
 void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int x, int y, int iSeed, bool is_surrounded)
 {
     g_combatSeed = iSeed;
-    sRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
+    SRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     map_point = point;
     EventCell = gpAdvManager->getCell(point);
     auto_retreat_on = 1;
@@ -1488,7 +1488,7 @@ void combatManager::checkApplyGoodMorale(int group, int index)
         return;
     if (!stack->numTroops)
         return;
-    if (sRandom(1, 24) > stack->getMorale(1))
+    if (SRandom(1, 24) > stack->getMorale(1))
         return;
     stack->sMonInfo.attributes = (stack->sMonInfo.attributes & ~creatureDone) | creatureMorale;
     if (!isQuickCombat()) {
@@ -1511,8 +1511,8 @@ int combatManager::checkApplyBadMorale(int group, int index)
 {
     if (group >= 0 && index >= 0) {
         army* stack = &Armies[group][index];
-        if (sRandom(1, 12) <= -stack->getMorale(1)) {
-            if (IsHuman[group] || sRandom(1, 4) != 1) {
+        if (SRandom(1, 12) <= -stack->getMorale(1)) {
+            if (IsHuman[group] || SRandom(1, 4) != 1) {
                 stack->sMonInfo.attributes |= creatureDone;
                 if (!isQuickCombat()) {
                     SAMPLE2 sample = loadPlaySample(DATA_COMPGEN(
@@ -1755,13 +1755,13 @@ void combatManager::setNextArmy(int group, int index)
                         0x0066ff94, manaDrainSampleName, "ManaDrai.wav"));
                     std::string result;
                     if (stack->numTroops == 1)
-                        result = formatString(
+                        result = format_string(
                             g_generalText->GetText(
                                 GENERAL_TEXT_COMBAT_MANA_DRAIN_ONE_FORMAT),
                             stack->getName(),
                             drained->name);
                     else
-                        result = formatString(
+                        result = format_string(
                             g_generalText->GetText(
                                 GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT),
                             stack->getName(),
@@ -2012,7 +2012,7 @@ void combatManager::keepAttack(int towerPos)
 
     int damage = 0;
     for (int shot = tower->numTroops; shot > 0; shot--)
-        damage += sRandom(2, 4);
+        damage += SRandom(2, 4);
     // Platform difference in this caller:
     // Mac 0x71c20 divides by that multiplier, Windows multiplies it.
     double scaledDamage = damage;
@@ -2117,7 +2117,7 @@ unsigned char combatManager::placeObstacle(int obstacle_id)
     TPickANumber picker(0x12, 0xa8);
     int hex;
     while (1) {
-        hex = picker.pick();
+        hex = picker.Pick();
         if (hex < 0x12)
             return 0;
         int row = gridY(hex);
@@ -2284,9 +2284,9 @@ void combatManager::setupAndLoadObstacles()
     int budget;
     if (fortificationLevel >= eFortificationCitadel
             && combatTown->townType == TOWN_STRONGHOLD)
-        budget = sRandom(10, 16);
+        budget = SRandom(10, 16);
     else
-        budget = sRandom(5, 12);
+        budget = SRandom(5, 12);
 
     unsigned int terrainMask = 0;
     unsigned int specialTerrainMask = 0;
@@ -2297,7 +2297,7 @@ void combatManager::setupAndLoadObstacles()
 
     if ((fortificationLevel < eFortificationCitadel
                 || combatTown->townType != TOWN_STRONGHOLD)
-            && sRandom(1, 100) <= 40)
+            && SRandom(1, 100) <= 40)
         budget -= placeLargeObstacle(terrainMask, specialTerrainMask) / 2;
 
     int placed = 0;
@@ -2305,7 +2305,7 @@ void combatManager::setupAndLoadObstacles()
     while (placed < budget) {
         int obstacleId;
         for (;;) {
-            obstacleId = obstaclePicker.pick();
+            obstacleId = obstaclePicker.Pick();
             if (obstacleId < 0)
                 break;
             if ((s_obstacleInfo[obstacleId].m_terrainMask & terrainMask)
@@ -2328,7 +2328,7 @@ int combatManager::placeLargeObstacle(unsigned terrainMask,
 {
     TPickANumber picker(0, 0x21);
     for (;;) {
-        int obstacleId = picker.pick();
+        int obstacleId = picker.Pick();
         if (obstacleId < 0)
             return 0;
         if ((terrainMask & sElevationOverlay[obstacleId].m_terrainMask)
@@ -2382,7 +2382,7 @@ void combatManager::placeAllObstacles()
     for (;;) {
         int obstacleId;
         do {
-            obstacleId = picker.pick();
+            obstacleId = picker.Pick();
             if (obstacleId < 0)
                 break;
         } while (!(s_obstacleInfo[obstacleId].m_terrainMask & terrainMask)
@@ -3593,11 +3593,11 @@ void combatManager::damageMessage(const char* attacker, long attacker_qty, long 
 
     std::string message;
     if (attacker_qty == 1)
-        message = formatString(
+        message = format_string(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_DAMAGE_ONE_ATTACKER_FORMAT),
             attacker, damage);
     else
-        message = formatString(
+        message = format_string(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_DAMAGE_MANY_ATTACKERS_FORMAT),
             attacker, damage);
 
@@ -3608,7 +3608,7 @@ void combatManager::damageMessage(const char* attacker, long attacker_qty, long 
         if (defender) {
             name = defender->getName(deaths);
             if (defender->is(creatureSiegeWeapon)) {
-                deathText = formatString(
+                deathText = format_string(
                     g_generalText->GetText(GENERAL_TEXT_COMBAT_STACK_WIPED_OUT_FORMAT),
                     name);
                 stackWipedOut = true;
@@ -3621,10 +3621,10 @@ void combatManager::damageMessage(const char* attacker, long attacker_qty, long 
         }
         if (!stackWipedOut) {
             if (deaths == 1)
-                deathText = formatString(
+                deathText = format_string(
                     g_generalText->GetText(GENERAL_TEXT_COMBAT_ONE_DEATH_FORMAT), name);
             else
-                deathText = formatString(
+                deathText = format_string(
                     g_generalText->GetText(GENERAL_TEXT_COMBAT_MANY_DEATHS_FORMAT),
                     deaths, name);
         }

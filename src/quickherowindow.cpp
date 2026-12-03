@@ -88,7 +88,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
 
         widgets.push_back(new textWidget(
             154, 104, 27, 13,
-            formatString("%d", thisHero->mana).c_str(), "tiny.fnt",
+            format_string("%d", thisHero->mana).c_str(), "tiny.fnt",
             font::WHITE, SPELL_POINTS_ID, font::CENTER_JUSTIFIED, 0, 8));
 
         int morale = limit(

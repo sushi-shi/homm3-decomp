@@ -73,7 +73,7 @@ void soundManager::setMusicVolume()
 
             sprintf(name, DATA_COMPGEN(0x0066fedc, combatMusicFormat,
                                         "combat%02d"),
-                    sRandom(1, 4));
+                    SRandom(1, 4));
             gpSoundManager->startMP3(name, 0, 1);
         } else {
             int musicFileId = giTerrainToMusicTrack[gpAdvManager->lastTerrain];

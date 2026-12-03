@@ -532,7 +532,7 @@ unsigned char saveValid(const char* filename)
 {
     unsigned char exitFlag = 0;
 
-    if (getAvailableDiskSpace() < 0x100000) {
+    if (get_available_disk_space() < 0x100000) {
         normalDialog(
             g_generalText->GetText(GENERAL_TEXT_INSUFFICIENT_SAVE_DISK_SPACE),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -798,10 +798,10 @@ public:
     void wait(unsigned long forWho, const char* text)
     {
         m_waitForDPID = forWho;
-        sRand(GameTime::Get());
+        SRand(GameTime::Get());
         int creature;
         do {
-            creature = sRandom(0, 111);
+            creature = SRandom(0, 111);
         } while (creature == eCreatureArchDevil
                  || creature == eCreatureDevil);
         setup(text, medFont,
@@ -2115,7 +2115,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     Widgets.reserve(111);
 
-    sprintf(gText, "gamselb%d.pcx", random(1, 100) < 51);
+    sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
     // Complete's separate 16-bit backdrop has no recorded DC local name.
     bitmapBorder16* tempBack16 = new bitmapBorder16(
         0, 0, 800, 600, 100, gText, 0x800);
@@ -3506,7 +3506,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
                 }
                 const char* compatibilityMessage = (*g_generalText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
                 normalDialog(
-                    formatString(
+                    format_string(
                         compatibilityMessage,
                         gameType).c_str(),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3530,7 +3530,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
                 }
                 const char* compatibilityMessage = (*g_generalText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
                 normalDialog(
-                    formatString(
+                    format_string(
                         compatibilityMessage,
                         gameType).c_str(),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -7678,7 +7678,7 @@ bool TSingleSelectionWindow::onBeginGame()
                 gameType = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
             }
             const char* versionMessage = (*g_generalText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
-            normalDialog(formatString(versionMessage, gameType).c_str(),
+            normalDialog(format_string(versionMessage, gameType).c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             return 0;
@@ -7699,7 +7699,7 @@ bool TSingleSelectionWindow::onBeginGame()
                 gameType = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
             }
             const char* versionMessage = (*g_generalText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
-            normalDialog(formatString(versionMessage, gameType).c_str(),
+            normalDialog(format_string(versionMessage, gameType).c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             return 0;
@@ -8188,7 +8188,7 @@ void TSingleSelectionWindow::onNameChange(int gamePos, const char* newName)
     if (player) {
         strcpy(player->sName, newName);
         strcpy(gConfig.cNetName, newName);
-        writePrefs();
+        WritePrefs();
     }
     textWidget* w = static_cast<textWidget*>(getWidget(gamePos + 345));
     w->setText(player->sName);

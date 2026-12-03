@@ -137,7 +137,7 @@ void TMainMenu::DoModal()
 // VideoNeedsUpdate at 276; the exit flag is its r9 and has no recorded name.
 // These forms are byte-identical to the earlier `confirmed` flag and
 // early-return tail under VC6 (93.48%).
-// Without the lever below, retail keeps both formatString temporaries in one
+// Without the lever below, retail keeps both format_string temporaries in one
 // slot ([ebp-0x20], frame 0x14) and drops both destructors' _Tidy zeroing
 // stores, while this source gets two slots (frame 0x24), keeps the zeroing
 // stores of the generic arm and caches zero in ESI. VC6 gives the last-created
@@ -165,7 +165,7 @@ static int MainMenuHandler(message& msg)
     DATA(0x0067fa64) static unsigned char checkDiskSpace = 1;
 
     if (checkDiskSpace) {
-        if (getAvailableDiskSpace() < 5 * 1024 * 1024) {
+        if (get_available_disk_space() < 5 * 1024 * 1024) {
             normalDialog((*g_generalText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             done = 1;
@@ -184,7 +184,7 @@ static int MainMenuHandler(message& msg)
             const char* drive = g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
                 ? (*g_generalText)[GENERAL_TEXT_RESTORATION_OF_ERATHIA]
                 : (*g_generalText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-            normalDialog(formatString(
+            normalDialog(format_string(
                 (*g_generalText)[GENERAL_TEXT_WRONG_CD_EDITION_FORMAT],
                 drive, fill, fill, fill, fill).c_str(),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -195,7 +195,7 @@ static int MainMenuHandler(message& msg)
                 (*g_generalText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 #else
-            normalDialog(formatString(
+            normalDialog(format_string(
                 (*g_generalText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
                 fill, fill, fill, fill).c_str(),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -253,7 +253,7 @@ static int MainMenuHandler(message& msg)
         int hoverID = mainMenu->findWidget(msg.mouseX, msg.mouseY);
         // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): binding a reference to this later local
         // makes it a stack-memory symbol for C2, which is promoted again but
-        // lets the two formatString temporaries above share [ebp-0x20]
+        // lets the two format_string temporaries above share [ebp-0x20]
         // (docs/vc6/regalloc.md). No native build shows which later local
         // had its address taken; helpID, id and w work the same way.
         const int& hoverRef = hoverID;

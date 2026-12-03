@@ -429,7 +429,7 @@ static void ddRestoreFrontBuffer(tagRECT& dst_rect)
             ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x18c);
     } else {
-        writePrefs();
+        WritePrefs();
     }
 }
 
@@ -1328,7 +1328,7 @@ unsigned char setFullScreenStatus(int bFullScreenOn)
     gpWindowManager->updateScreen();
     if (bFullScreenOn)
         gpMouseManager->Update(true);
-    writePrefs();
+    WritePrefs();
     return changed;
 }
 
@@ -1346,7 +1346,7 @@ void resizeWindow(int windowX, int windowY)
         MoveWindow(hwndApp, windowX, windowY,
                    windowRect.right - windowRect.left,
                    windowRect.bottom - windowRect.top, 1);
-        writePrefs();
+        WritePrefs();
     }
 }
 

@@ -525,13 +525,13 @@ int TViewArmyWindow::windowHandler(message& msg)
             switch (helpID) {
             case g_moraleHelpIndex:
                 if (morale > 0) {
-                    text.assign(formatString(g_moraleInfo[3], g_moraleInfo[0]));
+                    text.assign(format_string(g_moraleInfo[3], g_moraleInfo[0]));
                     resType = RES_GOOD_MORALE;
                 } else if (morale == 0) {
-                    text.assign(formatString(g_moraleInfo[3], g_moraleInfo[1]));
+                    text.assign(format_string(g_moraleInfo[3], g_moraleInfo[1]));
                     resType = RES_NEUTRAL_MORALE;
                 } else {
-                    text.assign(formatString(g_moraleInfo[3], g_moraleInfo[2]));
+                    text.assign(format_string(g_moraleInfo[3], g_moraleInfo[2]));
                     resType = RES_BAD_MORALE;
                 }
                 if (morale_help.length() == 0)
@@ -541,13 +541,13 @@ int TViewArmyWindow::windowHandler(message& msg)
                 break;
             case g_luckHelpIndex:
                 if (luck > 0) {
-                    text.assign(formatString(g_luckInfo[3], g_luckInfo[0]));
+                    text.assign(format_string(g_luckInfo[3], g_luckInfo[0]));
                     resType = RES_GOOD_LUCK;
                 } else if (luck == 0) {
-                    text.assign(formatString(g_luckInfo[3], g_luckInfo[1]));
+                    text.assign(format_string(g_luckInfo[3], g_luckInfo[1]));
                     resType = RES_NEUTRAL_LUCK;
                 } else {
-                    text.assign(formatString(g_luckInfo[3], g_luckInfo[2]));
+                    text.assign(format_string(g_luckInfo[3], g_luckInfo[2]));
                     resType = RES_BAD_LUCK;
                 }
                 if (luck_help.length() == 0)

@@ -182,7 +182,7 @@ MAC_ADDRESS(0x0897a0, 0x348)
 void initialize_creature_bank(type_creature_bank& bank,
                               type_creature_bank_type type)
 {
-    int roll = random(1, 100);
+    int roll = Random(1, 100);
     int which;
     for (which = 0; which < CREATURE_BANK_LEVEL_COUNT - 1; ++which) {
         roll -= g_constCreatureBankTraits[type].m_levels[which].m_chance;
@@ -225,7 +225,7 @@ void initialize_creature_bank(type_creature_bank& bank,
         break;
     }
 
-    if (random(1, 100) <= level->m_upgradeChance) {
+    if (Random(1, 100) <= level->m_upgradeChance) {
         TCreatureType current = bank.guards.armies[slot];
         if (gpGame->isBaseCreature(current)) {
             TCreatureType promoted = bank.guards.armies[slot];

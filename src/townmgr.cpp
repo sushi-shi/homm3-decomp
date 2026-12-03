@@ -1472,11 +1472,11 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
             offsetToMon = currTown->getGrowthRate(slot) - growth;
             const char* name = GetArmyName(creature, 1);
 
-            helpText = formatString((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
-            rightText = formatString((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name,
+            helpText = format_string((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
+            rightText = format_string((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name,
                                        offsetToMon + growth);
             if (offsetToMon > 0) {
-                rightText += formatString((*g_generalText)[GENERAL_TEXT_BASIC_GROWTH_FORMAT],
+                rightText += format_string((*g_generalText)[GENERAL_TEXT_BASIC_GROWTH_FORMAT],
                                             growth);
 
                 if (currTown->getCastleGrowthBonus(creature) > 0) {
@@ -1490,7 +1490,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                     else
                         buildingName = GetBuildingName(currTown->townType,
                                                        CASTLE_FORT_ID);
-                    rightText += formatString(
+                    rightText += format_string(
                         DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
                         buildingName,
                         currTown->getCastleGrowthBonus(creature));
@@ -1500,7 +1500,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                 if (currTown->playerOwner >= 0) {
                     long legionBonus = currTown->getAssembledLegionBonus(slot);
                     if (legionBonus > 0) {
-                        rightText += formatString(
+                        rightText += format_string(
                             DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
                             akArtifactTraits[0x85].m_name, legionBonus);
                         offsetToMon -= legionBonus;
@@ -1530,7 +1530,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                             artifact = 0x7a;
                             break;
                         }
-                        rightText += formatString(
+                        rightText += format_string(
                             DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
                             akArtifactTraits[artifact].m_name, generatorBonus);
                         offsetToMon -= generatorBonus;
@@ -1539,7 +1539,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
 
                 if (currTown->getHordeBonus(slot) > 0) {
                     int hordeBuilding = currTown->getHorde(slot);
-                    rightText += formatString(
+                    rightText += format_string(
                         DATA_COMPGEN(0x0068c1e8, plusBonusFormat, "\n%s +%d"),
                         GetBuildingName(currTown->townType, hordeBuilding),
                         currTown->getHordeBonus(slot));
@@ -1547,13 +1547,13 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                 }
 
                 if (currTown->getGeneratorBonus(slot) > 0) {
-                    rightText += formatString((*g_generalText)[GENERAL_TEXT_EXTERNAL_DWELLINGS_FORMAT],
+                    rightText += format_string((*g_generalText)[GENERAL_TEXT_EXTERNAL_DWELLINGS_FORMAT],
                                                 currTown->getGeneratorBonus(slot));
                     offsetToMon -= currTown->getGeneratorBonus(slot);
                 }
 
                 if (offsetToMon > 0 && currTown->hasBuilding(HOLY_GRAIL_ID, true))
-                    rightText += formatString(
+                    rightText += format_string(
                         DATA_COMPGEN(0x0068c1f0, signedBonusFormat, "\n%s %+d"),
                         GetBuildingName(currTown->townType, HOLY_GRAIL_ID),
                         offsetToMon);
@@ -1581,8 +1581,8 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
         if (currTown->summoningType != eCreatureNone) {
             const char* name = GetArmyName(currTown->summoningType, 1);
 
-            helpText = formatString((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
-            rightText = formatString((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name, 0);
+            helpText = format_string((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
+            rightText = format_string((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name, 0);
 
             growth_bonus_icon[count]->SetIconFrame(
                 currTown->summoningType + 2);
@@ -3427,7 +3427,7 @@ int TMageGuildWindow::windowHandler(message& msg)
                 if (thisTown->townType == TOWN_CONFLUX
                     && thisTown->hasBuilding(HOLY_GRAIL_ID, true)) {
                     normalDialog(
-                        formatString(
+                        format_string(
                             g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
                             GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID))
                             .c_str(),
@@ -4018,7 +4018,7 @@ type_monster_join_window::type_monster_join_window(hero* inHero,
                 break;
         }
 
-        title = formatString(
+        title = format_string(
             g_generalText->GetText(GENERAL_TEXT_TOWN_GARRISON_MAKE_ROOM_FORMAT),
             GetArmyName(monsters->m_armies[i], monsters->numTroops[i]));
     }
@@ -4125,7 +4125,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
                                      font::PRIMARY, 2,
                                      font::CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        129, 284, 69, 17, formatString("%d", cost).c_str(), "smalfont.fnt",
+        129, 284, 69, 17, format_string("%d", cost).c_str(), "smalfont.fnt",
         font::PRIMARY, 3, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
         0, 8));
     Widgets.push_back(new iconWidget(147, 244, 32, 32, 4, "resource.def",
@@ -4620,7 +4620,7 @@ static char* getBuildingInfo(const town* this_town, int buildingId, unsigned cha
                 if (this_town->pond_amount == 0) {
                     strcat(buffer, g_generalText->GetText(GENERAL_TEXT_MYSTIC_POND_EMPTY));
                 } else {
-                    strcat(buffer, formatString(
+                    strcat(buffer, format_string(
                                        g_generalText->GetText(GENERAL_TEXT_MYSTIC_POND_REWARD_FORMAT),
                                        this_town->pond_amount,
                                        gResourceNames[this_town->pond_resource])
@@ -5740,7 +5740,7 @@ void townManager::moveHeroFromGarrison()
 
     if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
         std::string text;
-        text = formatString(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT), player->numHeroes);
+        text = format_string(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT), player->numHeroes);
         normalDialog(text.c_str(),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;

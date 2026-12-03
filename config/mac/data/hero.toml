@@ -212,7 +212,7 @@ mac_section = 1
 mac_offset = 0x4c8e
 mac_size = 3
 sha256 = "fece4135c13c215cc29820614f9148c10ba37a255e9dd9e2b9f70fffa4d227f0"
-evidence = "Candidate @782 is the three-byte source literal '-1\\0' at a direct TOC addi xref +0x244 with the pinned MSL allocator constructor visible. Target getLuckDescription at 0xf9090 (+0x1e8) directly forms TOC 1+0x4c8e, whose pinned bytes are 2d3100, for the first signed formatString argument."
+evidence = "Candidate @782 is the three-byte source literal '-1\\0' at a direct TOC addi xref +0x244 with the pinned MSL allocator constructor visible. Target getLuckDescription at 0xf9090 (+0x1e8) directly forms TOC 1+0x4c8e, whose pinned bytes are 2d3100, for the first signed format_string argument."
 
 [[constants]]
 units = ["hero"]
@@ -223,7 +223,7 @@ mac_section = 1
 mac_offset = 0x4c91
 mac_size = 3
 sha256 = "91a50c91f08a086053d9c72cfcfd47853d6de4e4b64a24ef16c21f3beaf872f8"
-evidence = "Candidate @783 is the three-byte source literal '+1\\0' at a direct TOC addi xref +0x290 with the pinned MSL allocator constructor visible. Target body at 0xf90d0 (+0x228) forms TOC 1+0x4c91, whose pinned bytes are 2b3100, for the second signed formatString argument."
+evidence = "Candidate @783 is the three-byte source literal '+1\\0' at a direct TOC addi xref +0x290 with the pinned MSL allocator constructor visible. Target body at 0xf90d0 (+0x228) forms TOC 1+0x4c91, whose pinned bytes are 2b3100, for the second signed format_string argument."
 
 [[constants]]
 units = ["hero"]
@@ -234,7 +234,7 @@ mac_section = 1
 mac_offset = 0x4c94
 mac_size = 3
 sha256 = "d0b3e173286fc4323df0154a82659f1d408887ecae7e42475419d1376f061591"
-evidence = "Candidate @784 is the three-byte source literal '+2\\0' at a direct TOC addi xref +0x2dc with the pinned MSL allocator constructor visible. Target body at 0xf9110 (+0x268) forms TOC 1+0x4c94, whose pinned bytes are 2b3200, for the third signed formatString argument."
+evidence = "Candidate @784 is the three-byte source literal '+2\\0' at a direct TOC addi xref +0x2dc with the pinned MSL allocator constructor visible. Target body at 0xf9110 (+0x268) forms TOC 1+0x4c94, whose pinned bytes are 2b3200, for the third signed format_string argument."
 
 [[constants]]
 units = ["hero"]
@@ -245,7 +245,7 @@ mac_section = 1
 mac_offset = 0x4c97
 mac_size = 3
 sha256 = "a8e67ffbebdefe933162b435dc6a64f4a32e299ba550e8ad96b15215afdcdf7b"
-evidence = "Candidate @785 is the three-byte source literal '+3\\0' at a direct TOC addi xref +0x328 with the pinned MSL allocator constructor visible. Target body at 0xf9150 (+0x2a8) forms TOC 1+0x4c97, whose pinned bytes are 2b3300, for the fourth signed formatString argument."
+evidence = "Candidate @785 is the three-byte source literal '+3\\0' at a direct TOC addi xref +0x328 with the pinned MSL allocator constructor visible. Target body at 0xf9150 (+0x2a8) forms TOC 1+0x4c97, whose pinned bytes are 2b3300, for the fourth signed format_string argument."
 [[data]]
 retail_va = 0x00679c80
 source = "src/hero.cpp"

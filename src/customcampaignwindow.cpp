@@ -202,7 +202,7 @@ void TCustomCampaignWindow::updateList()
             m_campaignHeaders[m_firstVisible + i];
         m_nameWidgets[i]->setText(header->getCampaignName().c_str());
         m_countWidgets[i]->setText(
-            formatString(DATA_COMPGEN(0x006755b4, campaignMapCountFormat,
+            format_string(DATA_COMPGEN(0x006755b4, campaignMapCountFormat,
                                        "%i"),
                           header->getNumMaps()).c_str());
         if (i == m_selected) {

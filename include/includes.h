@@ -91,8 +91,8 @@ public:
     {
         return Available[number - Low];
     }
-    int pick();
-    void markOut(int number);
+    int Pick();
+    void MarkOut(int number);
 };
 
 // E:\gamedcs\includes.h:175/178. The written inline constructor

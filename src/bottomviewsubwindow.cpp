@@ -129,11 +129,11 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
     if (gpGame->day == 1
         && !(gpGame->week == 1 && gpGame->month == 1)) {
         iconName = names[static_cast<unsigned short>(gpGame->week) - 1];
-        text = formatString("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_WEEK],
+        text = format_string("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_WEEK],
             static_cast<unsigned short>(gpGame->week));
     } else {
         iconName = "NewDay.def";
-        text = formatString("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_DAY],
+        text = format_string("%s %d", (*g_generalText)[GENERAL_TEXT_CALENDAR_DAY],
             static_cast<unsigned short>(gpGame->day));
         launchSample("newday.wav", 30000, 3);
     }
@@ -445,9 +445,9 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
                 std::string text;
                 if (who->heroArmy.numTroops[j] < 10000)
-                    text = formatString("%d", who->heroArmy.numTroops[j]);
+                    text = format_string("%d", who->heroArmy.numTroops[j]);
                 else
-                    text = formatString("%dk", who->heroArmy.numTroops[j] / 1000);
+                    text = format_string("%dk", who->heroArmy.numTroops[j] / 1000);
 
                 Widgets.push_back(new textWidget(g_heroArmyCoords[j][0],
                     g_heroArmyCoords[j][1] + 34, 32, 13, text.c_str(),
@@ -788,14 +788,14 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
             "itmtl.def", i, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
         if (townCount[i] > 0)
             Widgets.push_back(new textWidget(42 * i + 7, 56, 37, 17,
-                formatString("%d", townCount[i]).c_str(), "smalfont.fnt",
+                format_string("%d", townCount[i]).c_str(), "smalfont.fnt",
                 font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8));
     }
 
-    text = formatString("%s:", (*g_generalText)[GENERAL_TEXT_ALLIES]);
+    text = format_string("%s:", (*g_generalText)[GENERAL_TEXT_ALLIES]);
     Widgets.push_back(new textWidget(10, 103, 57, 20, text.c_str(),
         "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
-    text = formatString("%s:", (*g_generalText)[GENERAL_TEXT_ENEMIES]);
+    text = format_string("%s:", (*g_generalText)[GENERAL_TEXT_ENEMIES]);
     Widgets.push_back(new textWidget(10, 134, 57, 20, text.c_str(),
         "smalfont.fnt", font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
 

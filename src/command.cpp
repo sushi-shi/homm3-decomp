@@ -120,8 +120,8 @@ bool combatManager::automateCatapult()
             weakest = strength;
         }
 
-        // Dreamcast and Mac call sRandom here.
-        long choice = sRandom(1, count);
+        // Dreamcast and Mac call SRandom here.
+        long choice = SRandom(1, count);
         index = 0;
         for (; index < 4; index++) {
             long strength = getWallStrength(walls[index]);
@@ -316,7 +316,7 @@ int combatManager::main(message& msg)
                     DATA_COMPGEN(0x00670218, receivedCombatActionLog,
                                  "Received action [%d]--> [%d,%d,%d]"),
                     giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2);
-                sRand(combatMsg->m_seed);
+                SRand(combatMsg->m_seed);
                 goto process_action;
             }
 
@@ -1636,7 +1636,7 @@ void combatManager::showEagleEye(int winning_group, int dialog_timeout)
         if (rewards.size() == 0) {
             // General text 222 is the "<hero> learns <spell>" opener;
             // its enum name describes those two arguments.
-            msg = formatString(g_generalText->GetText(GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT), winningHero->name,
+            msg = format_string(g_generalText->GetText(GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT), winningHero->name,
                                 akSpellTraits[spell].m_name);
         } else {
             if (x == EagleEyeSpellLearned[winning_group].end()
@@ -1651,9 +1651,9 @@ void combatManager::showEagleEye(int winning_group, int dialog_timeout)
             || x == EagleEyeSpellLearned[winning_group].end()) {
             msg += DATA_COMPGEN(0x006603ec, saveExtensionDot, ".");
             launchSample(
-                formatString(DATA_COMPGEN(0x00670268, pickupSampleFormat,
+                format_string(DATA_COMPGEN(0x00670268, pickupSampleFormat,
                                            "pickup%02d.82M"),
-                              sRandom(1, 7))
+                              SRandom(1, 7))
                     .c_str(),
                 -1, 3);
             extendedDialog(msg.c_str(), rewards, -1, -1, dialog_timeout);
@@ -1683,9 +1683,9 @@ void combatManager::showLootedArtifacts(
         if (artifact == looted_artifacts.end()
             || rewards.size() == VICTORY_DIALOG_PAGE_SIZE) {
             launchSample(
-                formatString(DATA_COMPGEN(0x00670268, pickupSampleFormat,
+                format_string(DATA_COMPGEN(0x00670268, pickupSampleFormat,
                                            "pickup%02d.82M"),
-                              sRandom(1, 7))
+                              SRandom(1, 7))
                     .c_str(),
                 -1, 3);
             extendedDialog(g_generalText->GetText(GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT), rewards, -1, -1,
@@ -2066,7 +2066,7 @@ void combatManager::checkGetAIMove()
         unsigned char proceed = 1;
         if (isHuman) {
             if (auto_retreat_on) {
-                std::string result = formatString(
+                std::string result = format_string(
                     (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[currControl]->name);
                 normalDialog(result.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
@@ -2099,7 +2099,7 @@ void combatManager::checkGetAIMove()
                         && combatValue > g_surrenderCost + 2500) {
                     std::string msg;
                     if (isHuman) {
-                        msg = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
+                        msg = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
                                             Heroes[currControl]->name,
                                             g_surrenderCost);
                         normalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
@@ -2335,7 +2335,7 @@ void combatManager::processFirstAid(army* current_army)
 {
     if (validHex(giNextActionGridIndex)) {
         army* targetArmy = cell[giNextActionGridIndex].get_army();
-        int maximum = sRandom(
+        int maximum = SRandom(
             1, static_cast<int>(
                    current_army->getController()->getFirstAidFactor()
                    * 25.0f));
@@ -2348,7 +2348,7 @@ void combatManager::processFirstAid(army* current_army)
             SAMPLE2 sample = loadPlaySample(
                 DATA_COMPGEN(0x00660a94, regenerSampleName,
                              "Regener.wav"));
-            std::string text = formatString(
+            std::string text = format_string(
                 g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->getName(),
                 targetArmy->getName(), result);
             mainWindow->combat_message(text.c_str(), true, false);
@@ -2397,7 +2397,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
             && gpGame->isHuman(iPlayer[1])
             && gpGame->isHuman(iPlayer[0])) {
         int seed = GameTime::Get();
-        sRand(seed);
+        SRand(seed);
         CCombatMainMsg combatMsg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
                                  seed);
         logFile.log(
@@ -2526,11 +2526,11 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
                     currentArmy->sMonInfo.defenseSkill * 20 / 100, 1);
 
                 if (currentArmy->numTroops == 1)
-                    message = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT],
+                    message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_ONE_FORMAT],
                                             currentArmy->getName(),
                                             currentArmy->DefendBonus);
                 else
-                    message = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT],
+                    message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_DEFEND_MANY_FORMAT],
                                             currentArmy->getName(),
                                             currentArmy->DefendBonus);
                 mainWindow->combat_message(message.c_str(), true, false);
@@ -2547,10 +2547,10 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         if (!InPlacementPhase) {
             std::string message;
             if (currentArmy->numTroops == 1)
-                message = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_ONE_FORMAT],
+                message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_ONE_FORMAT],
                                         currentArmy->getName());
             else
-                message = formatString((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_MANY_FORMAT],
+                message = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_WAIT_MANY_FORMAT],
                                         currentArmy->getName());
             mainWindow->combat_message(message.c_str(), true, false);
         }
@@ -2649,7 +2649,7 @@ void combatManager::resetCycleTimers()
             army* stack = &Armies[side][slot];
             if (stack->sMonFrameInfo.iFidgetFrequency > 51) {
                 stack->iLastFidgetTime =
-                    now + 2 * random(50, stack->sMonFrameInfo.iFidgetFrequency)
+                    now + 2 * Random(50, stack->sMonFrameInfo.iFidgetFrequency)
                         - stack->sMonFrameInfo.iFidgetFrequency;
             }
         }
@@ -2665,7 +2665,7 @@ void combatManager::setCombatViewArmy(int iNewCombatViewArmy)
 {
     gConfig.iCombatViewArmy = iNewCombatViewArmy;
     drawFrame(true, false, false, 0, true, false);
-    writePrefs();
+    WritePrefs();
 }
 
 VA(0x00479fc0, 0x131)
@@ -2692,7 +2692,7 @@ void combatManager::setCombatGrid(int bCombatShowEntireGrid,
     if (draw_it_now)
         drawFrame(true, false, false, 0, true, false);
     resetMouse();
-    writePrefs();
+    WritePrefs();
 }
 
 // THE FIZZLE TAIL. ComputeMaxExtent refreshes m_extent and
@@ -2754,12 +2754,12 @@ std::string combatManager::getTowerString(TWallSection wall, long archers,
                                           long skill) const
 {
     if (wallLevel[wall] <= 0) {
-        return formatString(
+        return format_string(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_WALL_DESTROYED_FORMAT),
             s_wallTraits[combatTown->townType][wall].m_name);
     }
 
-    return formatString(
+    return format_string(
         g_generalText->GetText(GENERAL_TEXT_COMBAT_WALL_STATUS_FORMAT),
         s_wallTraits[combatTown->townType][wall].m_name,
         skill, archers * 2, archers * 3);

@@ -7,18 +7,18 @@
 #include <vector>
 
 // Live prototypes (claimed misc.cpp bodies).
-int safeRandom(int min, int max);   // 0x50b1d0
-int random(int min, int max);       // 0x50b230
-void sRand(int iSeed);              // 0x50c5f0
+int SafeRandom(int min, int max);   // 0x50b1d0
+int Random(int min, int max);       // 0x50b230
+void SRand(int iSeed);              // 0x50c5f0
 // Original SRandom, defined once in misc.cpp (DC source line 796).
-int sRandom(int iLower, int iUpper);
-void checkConfigFile();             // 0x50b260
-void setGameDefaults();             // 0x50b4d0
-void setDefaultCombatOptions();     // 0x50b700
-void writePrefsToRegistry();        // 0x50be10
-void writePrefs();                  // 0x50c1b0
-std::string formatString(const char* format, ...);  // 0x50c600
-unsigned long getAvailableDiskSpace();            // 0x50c7a0
+int SRandom(int iLower, int iUpper);
+void CheckConfigFile();             // 0x50b260
+void SetGameDefaults();             // 0x50b4d0
+void SetDefaultCombatOptions();     // 0x50b700
+void WritePrefsToRegistry();        // 0x50be10
+void WritePrefs();                  // 0x50c1b0
+std::string format_string(const char* format, ...);  // 0x50c600
+unsigned long get_available_disk_space();            // 0x50c7a0
 
 // SetupCDDrive's result, as the startup code keeps it. No Heroes III symbol
 // names the domain; Heroes II's debug symbols call the same startup global
@@ -51,11 +51,11 @@ extern char gcRegAppPath[351];       // .bss 0x6985c4
 extern char gcRegCDRomPath[350];     // .bss 0x698838
 extern int giShowIntro;              // .bss 0x6993c0, kb.cpp's
 
-long fileSize(char* filename);
+long FileSize(char* filename);
 
 // --- std ---
 
 // DC misc.cpp SRandom; consumed by adventure spell probability checks.
-int sRandom(int iLower, int iUpper);
+int SRandom(int iLower, int iUpper);
 
 #endif  /* HOMM3_MISC_H */

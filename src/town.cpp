@@ -439,7 +439,7 @@ void town::setSummoningGenerator()
     }
 
     thisGenerator = gpGame->generatorPool[
-        generators[random(0, generators.size() - 1)]];
+        generators[Random(0, generators.size() - 1)]];
 
     int creatureCount = 0;
     for (i = 0; i < 4; ++i) {
@@ -817,7 +817,7 @@ void town::initializeSpells(const TownExtra* townSetup)
                 townSpells[level - 1][slot] = eSpellNone;
                 continue;
             }
-            int roll = random(1, totalWeight);
+            int roll = Random(1, totalWeight);
             for (spell = 0; spell < kNumSpells; ++spell) {
                 if (!prohibited[spell]
                     && akSpellTraits[spell].m_level == level) {
@@ -1376,7 +1376,7 @@ static void showBuildingRewards(const town* this_town,
         }
         text += GetBuildingName(this_town->townType, rewards[i].qualifier);
     }
-    text = formatString(g_generalText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
+    text = format_string(g_generalText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
                          this_town->m_name.c_str(), text.c_str());
     if (g_currentPlayer->isLocalHuman()
         && g_netLocalGamePos == this_town->playerOwner)
@@ -1402,12 +1402,12 @@ static void showCreatureRewards(const town* this_town,
                 msg += g_generalText->GetText(GENERAL_TEXT_LIST_AND);
             else
                 msg += ", ";
-            msg += formatString("%d ", count);
+            msg += format_string("%d ", count);
         }
         msg += GetArmyName(creature, count);
     }
     long firstCount = rewards[0].qualifier >> 16;
-    msg = formatString(g_generalText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
+    msg = format_string(g_generalText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
                          firstCount, msg.c_str(), this_town->m_name.c_str());
     if (g_currentPlayer->isLocalHuman()
         && g_netLocalGamePos == this_town->playerOwner)
@@ -1554,7 +1554,7 @@ static void initializeBuildings(town* current_town, const TownExtra* town_setup)
         current_town->createBuilding(TAVERN_ID);
         if (current_town->hasBuilding(CASTLE_FORT_ID, false)) {
             current_town->createBuilding(DWELLING_0_ID);
-            if (random(1, 100) <= 30)
+            if (Random(1, 100) <= 30)
                 current_town->createBuilding(DWELLING_1_ID);
         }
     } else {
@@ -1598,10 +1598,10 @@ static void initializeArmy(town* current_town, const TownExtra* town_setup)
         }
         if (current_town->playerOwner < 0) {
             for (int tier = 0; tier < 4; tier++) {
-                if (random(1, 100) <= g_townInitArmyChance[tier]) {
+                if (Random(1, 100) <= g_townInitArmyChance[tier]) {
                     int creature = gDwellingType[current_town->townType][tier];
                     current_town->getArmy().add(creature,
-                        random(g_townInitArmyLow[tier], g_townInitArmyHigh[tier]),
+                        Random(g_townInitArmyLow[tier], g_townInitArmyHigh[tier]),
                         -1);
                 }
             }

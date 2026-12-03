@@ -85,7 +85,7 @@ hand-applied names:
 creature_bank, castle (SetupCastle non-exact), slider, mousemgr,
 puzzlewindow (match_puzzle non-exact), victorylossconditions, window,
 search (SeedPosition non-exact), spellbookwindow, misc
-(readPrefsFromRegistry non-exact), soundmgr, combatresultswindow (the
+(ReadPrefsFromRegistry non-exact), soundmgr, combatresultswindow (the
 constructor is non-exact), winmgr, recruit.
 
 Read, edits deferred: cursor and hiscore. The other game lane's edits to
@@ -125,8 +125,8 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `creature_bank.cpp` `initialize_creature_bank_traits` | the guard admits a 13-row sheet (two headers and one row per bank), but the loop reads one row per bank level: 2 + 11 * 4 |
 | `soundmgr.cpp` `soundManager::open` | the bit-depth downgrade tests for 8-bit output and stores 8 again, so 16-bit output never retries at 8 bits and a failing 8-bit device retries forever |
 | `soundmgr.cpp` `threadStopMP3` | appends to the 50-entry `g_mp3ResumePositions` with no bound check |
-| `misc.cpp` `readPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
-| `misc.cpp` `getAvailableDiskSpace` | the 32-bit product wraps once 4 GiB or more is free |
+| `misc.cpp` `ReadPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
+| `misc.cpp` `get_available_disk_space` | the 32-bit product wraps once 4 GiB or more is free |
 | `cursor.cpp` `validMove` | tests destY against `MAP_WIDTH` (harmless: maps are square); comment deferred |
 | `puzzlewindow.cpp` `match_puzzle` | the Y bound uses `MAP_WIDTH` (already documented there) |
 | `winmgr.cpp` `fadeBlit` | clamps the height with `GetWidth` (already documented, DC line 1582) |
@@ -136,7 +136,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | Site | Finding | Reason |
 | --- | --- | --- |
 | `combatresultswindow.cpp` constructor | justify 0/1/2/5, `heroWindow` type 0x10, icon style 0x10, `m_creatureType != -1` would take `font::*`, `WINDOW_FLAG_SHADOWED`, `ICON_STYLE_PLAIN`, `CREATURE_NONE` | non-exact (99.86%): comments only |
-| `misc.cpp` `readPrefsFromRegistry` | the 800/600 desktop clamp would read `WINDOW_SCREEN_*` | non-exact (95.93%) |
+| `misc.cpp` `ReadPrefsFromRegistry` | the 800/600 desktop clamp would read `WINDOW_SCREEN_*` | non-exact (95.93%) |
 | `mousemgr.cpp` `update`, `CheckUpdate` | 800/600 clipping is the screen extent | `window.h` is not included; adding an include changes the TU |
 | `cursor.cpp`, `hero.h` | `m_flags & 0x40000` is the aboard-a-boat bit | no name; header proposal |
 | `cursor.cpp` `validMove` | direction masks 0x83/0x38 (north and south rows) | no name exists |
@@ -1130,7 +1130,7 @@ Consistency pass, not done:
   `KEYCODE_*`): only a scan for literal `0x7800..0x7802` was made (it found
   campaignbrief's two and one in command.cpp, the other lane's file).
 - The last comment sweep over the files of batches 1-12.
-- misc.cpp `readPrefsFromRegistry`'s 800/600 would be `WINDOW_SCREEN_*`,
+- misc.cpp `ReadPrefsFromRegistry`'s 800/600 would be `WINDOW_SCREEN_*`,
   but `window.h` is not included there (tried: does not compile).
 
 Proposals for lane A:
@@ -1256,7 +1256,7 @@ For lane A (headers, enums, constants):
    notes) that main does not yet carry.
 
 For lane C (includes and positions): `inputmgr.h` in combatresultswindow
-and viewarmywindow, and `window.h` in misc (`readPrefsFromRegistry`'s
+and viewarmywindow, and `window.h` in misc (`ReadPrefsFromRegistry`'s
 800/600), smackmgr (`nextSmackerFrame`, `videoDrawRects`), mousemgr,
 wingraph and bitmap816 (`zBufferDraw`), would let those sites take the
 screen and key names.

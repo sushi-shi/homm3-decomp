@@ -362,14 +362,14 @@ VA(0x00484230, 0x46)
 MAC_ADDRESS(0x092074, 0x70)
 std::string TCampaignSpellBonus::getText() const
 {
-    return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT), akSpellTraits[m_spell].m_name);
+    return format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT), akSpellTraits[m_spell].m_name);
 }
 
 VA(0x00484280, 0x46)
 MAC_ADDRESS(0x0920e4, 0x70)
 std::string TCampaignSpellScrollBonus::getText() const
 {
-    return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SCROLL_FORMAT), akSpellTraits[m_spell].m_name);
+    return format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SCROLL_FORMAT), akSpellTraits[m_spell].m_name);
 }
 
 VA(0x004842d0, 0x3B)
@@ -472,7 +472,7 @@ std::string TCampaignCreatureBonus::getText() const
         name = akCreatureTypeTraits[m_creature].m_name;
     else
         name = akCreatureTypeTraits[m_creature].m_plural_name;
-    return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT), m_count, name);
+    return format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT), m_count, name);
 }
 
 VA(0x004845f0, 0x24)
@@ -535,7 +535,7 @@ MAC_ADDRESS(0x092790, 0x70)
 std::string TCampaignBuildingBonus::getText() const
 {
     const char* format = g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT);
-    return formatString(format, GetBuildingName(m_town, m_building));
+    return format_string(format, GetBuildingName(m_town, m_building));
 }
 
 VA(0x004847e0, 0x22)
@@ -563,7 +563,7 @@ VA(0x00484820, 0x40)
 MAC_ADDRESS(0x092840, 0x6c)
 std::string TCampaignArtifactBonus::getText() const
 {
-    return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT),
+    return format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT),
                          akArtifactTraits[m_artifact].m_name);
 }
 
@@ -633,7 +633,7 @@ std::string TCampaignPrimarySkillBonus::getText() const
             ++remaining;
     for (stat = 0; stat < kNumPrimarySkills; ++stat) {
         if (m_skills[stat] > 0) {
-            list += formatString(
+            list += format_string(
                 DATA_COMPGEN(0x00677278, primarySkillBonusFormat, "+%d %s"),
                 m_skills[stat], gStatNames[stat]);
             --remaining;
@@ -643,7 +643,7 @@ std::string TCampaignPrimarySkillBonus::getText() const
                 list += ", ";
         }
     }
-    list = formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT), list.c_str());
+    list = format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT), list.c_str());
     return list;
 }
 
@@ -698,7 +698,7 @@ VA(0x00484c50, 0x4B)
 MAC_ADDRESS(0x092d3c, 0x80)
 std::string TCampaignSecondarySkillBonus::getText() const
 {
-    return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SKILL_FORMAT),
+    return format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_SKILL_FORMAT),
                          gSecondarySkillLevels[m_level - 1],
                          akSSkillTraits[m_skill].m_name);
 }
@@ -788,7 +788,7 @@ std::string TCampaignResourceBonus::getText() const
     case const_no_resource:
         break;
     }
-    return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT), m_amount, name);
+    return format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT), m_amount, name);
 }
 
 VA(0x00484e20, 0xDE)
@@ -1120,7 +1120,7 @@ std::string TCampaignStartCrossoverOption::getText(void* campaignRecord,
     NewSMapHeader mapHeader;
     campaign->loadScenario(source, &mapHeader);
     const char* mapName = mapHeader.Name.c_str();
-    return formatString(
+    return format_string(
         g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_MAP_HEROES_FORMAT),
         mapName);
 }
@@ -1217,7 +1217,7 @@ std::string TCampaignStartHeroOption::getText(void* campaign, int which) const
 {
     if (m_choices[which].m_hero == -1)
         return g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_RANDOM_HERO);
-    return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT),
+    return format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_ITEM_FORMAT),
                          akHeroTraits[m_choices[which].m_hero].m_name);
 }
 

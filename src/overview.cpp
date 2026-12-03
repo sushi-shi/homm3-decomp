@@ -996,7 +996,7 @@ void TOverviewWindow::UpdateFlaggableIcon(int i)
         broadcastMessage(msg);
 
         m_flaggableCountWidgets[i]->setText(
-            formatString(
+            format_string(
                 DATA_COMPGEN(0x006755b4, overviewFlaggableCountFormat, "%i"),
                 m_flaggableItems[g_overviewFlaggableTop + i].m_count).c_str());
         m_flaggableCountWidgets[i]->show();

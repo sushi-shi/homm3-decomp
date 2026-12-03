@@ -42,7 +42,7 @@ TTownType pick_alignment(int legalAlignments, bool getFirstAvail)
     int which = 1;
 
     if (!getFirstAvail && count > 0)
-        which = random(1, count);
+        which = Random(1, count);
 
     for (int i = 0; i < kNumTownTypes; ++i) {
         if (legalAlignments & (1 << i)) {

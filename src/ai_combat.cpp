@@ -1258,7 +1258,7 @@ void type_AI_combat_data::doAftermath(type_AI_combat_data& defender, town* enemy
     if (total_combat_value > 0) {
         if (current_hero) {
             int experience;
-            if (defeatedHero && random(0, 100) < 60) {
+            if (defeatedHero && Random(0, 100) < 60) {
                 retreated = 1;
                 experience = gpGame->experienceValueOfStack(
                     defeatedArmy, NULL);
@@ -1308,8 +1308,8 @@ MAC_ADDRESS(0x029000, 0x158)  // anchor-global
 // proves bool: DoCombat consumes the result as a win/loss predicate.
 bool aiQuickCombat(hero* attacking_hero, hero* defending_hero, armyGroup& defending_army, town* defending_town, NewmapCell* cell)
 {
-    float attackerModifier = random(75, 125) / 100.0f;
-    float defenderModifier = random(75, 125) / 100.0f;
+    float attackerModifier = Random(75, 125) / 100.0f;
+    float defenderModifier = Random(75, 125) / 100.0f;
     type_AI_combat_data attacker(attacking_hero, &attacking_hero->heroArmy,
                                  attackerModifier, defending_hero,
                                  defending_town, cell);
@@ -1331,8 +1331,8 @@ DC_ADDRESS(0x02c140, 0x13c)
 MAC_ADDRESS(0x029158, 0x144)  // anchor-global
 void aiAutoCombat(hero* attacking_hero, hero* defending_hero, armyGroup& attacking_army, armyGroup& defending_army, const town* defending_town, NewmapCell* cell)
 {
-    float attackerLuck = random(75, 125) / 100.0f;
-    float defenderModifier = random(75, 125) / 100.0f;
+    float attackerLuck = Random(75, 125) / 100.0f;
+    float defenderModifier = Random(75, 125) / 100.0f;
     type_AI_combat_data attacker(attacking_hero, &attacking_army,
                                  attackerLuck, defending_hero,
                                  defending_town, cell);

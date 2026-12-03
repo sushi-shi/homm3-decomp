@@ -634,7 +634,7 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             normalDialog(
-                formatString(
+                format_string(
                     (*g_generalText)[GENERAL_TEXT_SHIPYARD_BLOCKED_FORMAT],
                     gpGame->getCurrHero()->name).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -963,7 +963,7 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
                         guards += GetArmyName(guardList.m_armies[i], 2);
                     }
                 }
-                msg = formatString((*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
+                msg = format_string((*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
                                     firstGuardAmount.c_str(),
                                     guards.c_str(), firstGuard.c_str());
                 normalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
@@ -1156,7 +1156,7 @@ static void addReward(std::string& text, const std::string& alternate,
 // skill and creature counters in the same frame slot (-0x24), and DC keeps
 // the primary and secondary counters in one register (r13). Separate loop
 // counters put them in two slots (95.63 -> 95.65%). Retail's frame is 12
-// bytes larger (0xc0): its loop-body formatString temporaries and later
+// bytes larger (0xc0): its loop-body format_string temporaries and later
 // reward records take their own slots. A bool skillGiven is flat; declaring
 // the artifact with the other locals gives 95.02%.
 // The spell arm's rewards.size() > 0 keeps retail's sar/je (!= 0 folds to a
@@ -1193,7 +1193,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
     std::string alternate;
     std::vector<type_dialog_resource> rewards;
     int i;
-    alternate = formatString((*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_REWARD_FORMAT],
+    alternate = format_string((*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_REWARD_FORMAT],
                               current_hero->name);
 
     if (BlackBox->ExperienceBonus > 0) {
@@ -1243,10 +1243,10 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             amount = 999 - current_hero->mana;
         } else if (current_hero->mana + amount < 0) {
             amount = -current_hero->mana;
-            alternate = formatString(g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_MANA_FORMAT),
+            alternate = format_string(g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_MANA_FORMAT),
                                       current_hero->name);
         } else {
-            alternate = formatString(g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_MANA_FORMAT),
+            alternate = format_string(g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_MANA_FORMAT),
                                       current_hero->name);
         }
         if (human_player && amount != 0)
@@ -1258,12 +1258,12 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
     if (BlackBox->MoraleBonus != 0) {
         if (human_player) {
             if (BlackBox->MoraleBonus < 0) {
-                addReward(msg, formatString(
+                addReward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_MORALE_FORMAT),
                     current_hero->name), rewards, RES_BAD_MORALE,
                            BlackBox->MoraleBonus);
             } else {
-                addReward(msg, formatString(
+                addReward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_MORALE_FORMAT),
                     current_hero->name), rewards, RES_GOOD_MORALE,
                            BlackBox->MoraleBonus);
@@ -1276,12 +1276,12 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
     if (BlackBox->LuckBonus != 0) {
         if (human_player) {
             if (BlackBox->LuckBonus < 0) {
-                addReward(msg, formatString(
+                addReward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_LUCK_FORMAT),
                     current_hero->name), rewards, RES_BAD_LUCK,
                            BlackBox->LuckBonus);
             } else {
-                addReward(msg, formatString(
+                addReward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_LUCK_FORMAT),
                     current_hero->name), rewards, RES_GOOD_LUCK,
                            BlackBox->LuckBonus);
@@ -1296,12 +1296,12 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
         if (BlackBox->ResQty[i] != 0) {
             if (human_player) {
                 if (BlackBox->ResQty[i] > 0)
-                    addReward(msg, formatString(
+                    addReward(msg, format_string(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT),
                         current_hero->name), rewards, EGameResource(i),
                                BlackBox->ResQty[i]);
                 else
-                    addReward(msg, formatString(
+                    addReward(msg, format_string(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_TREASURE_FORMAT),
                         current_hero->name), rewards, EGameResource(i),
                                BlackBox->ResQty[i] - 100000);
@@ -1316,7 +1316,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
     for (i = 0; i < BlackBox->Artifacts.size(); i++) {
         if (current_hero->getNumberInBackpack(true) < HERO_BACKPACK_CAPACITY) {
             if (human_player)
-                addReward(msg, formatString(
+                addReward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT),
                     current_hero->name), rewards, RES_ARTIFACT,
                            BlackBox->Artifacts[i]);
@@ -1340,11 +1340,11 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
                     // and destructor absent from native; preserve this
                     // lifetime despite Windows 96.35 -> 95.28%.
                     if (rewards.size() > 0) {
-                        msg = formatString(
+                        msg = format_string(
                             g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELLS_FORMAT),
                             current_hero->name);
                     }
-                    addReward(msg, formatString(
+                    addReward(msg, format_string(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELL_FORMAT),
                         current_hero->name), rewards, RES_SPELL,
                                BlackBox->Spells[i]);
@@ -1372,11 +1372,11 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             continue;
         if (human_player) {
             if (amount == 1)
-                alternate = formatString(
+                alternate = format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_CREATURE_JOINS_FORMAT),
                     GetArmyName(type, 1), current_hero->name);
             else
-                alternate = formatString(
+                alternate = format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_CREATURES_JOIN_FORMAT),
                     GetArmyName(type, 2), current_hero->name);
             addReward(msg, alternate, rewards, RES_MONSTER,
@@ -1653,7 +1653,7 @@ void advManager::doEventCreatureBank(hero* current_hero, NewmapCell* cell,
     cell->setCellVisited(current_hero->playerOwner);
     if (cell->m_extraInfo & 0x2000000) {
         if (human_player) {
-            dialogText = formatString((*g_adventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_EMPTY_FORMAT],
+            dialogText = format_string((*g_adventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_EMPTY_FORMAT],
                                         name.c_str());
             normalDialog(dialogText.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1662,7 +1662,7 @@ void advManager::doEventCreatureBank(hero* current_hero, NewmapCell* cell,
     }
 
     if (human_player) {
-        dialogText = formatString((*g_adventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_PROMPT_FORMAT],
+        dialogText = format_string((*g_adventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_PROMPT_FORMAT],
                                     name.c_str());
         overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
@@ -1720,7 +1720,7 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 long guardQty = currentGenerator.guards.getCreatureTotal();
                 overrideBottomView(BVTYPE_NONE, -1);
                 updBottomView(0, 1, 1);
-                prompt = formatString(
+                prompt = format_string(
                     (*g_generalText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generatorName,
                     armyGroup::getArmySizeName(guardQty, 2),
                     GetArmyName(guardType, 2));
@@ -1774,16 +1774,16 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 }
 
                 if (currentGenerator.population[i] == 0) {
-                    result += formatString((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
+                    result += format_string((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                         akCreatureTypeTraits[creature].m_plural_name);
                 } else if (!current_hero->heroArmy.add(
                                creature, currentGenerator.population[i],
                                -1)) {
-                    result += formatString((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
+                    result += format_string((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                         GetArmyName(creature,
                                     currentGenerator.population[i]));
                 } else {
-                    result += formatString((*g_generalText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
+                    result += format_string((*g_generalText)[GENERAL_TEXT_CREATURES_JOIN_FORMAT],
                         currentGenerator.population[i],
                         GetArmyName(creature,
                                     currentGenerator.population[i]));
@@ -2215,7 +2215,7 @@ void advManager::doEventHero(hero* current_hero, NewmapCell* cell,
 // ownership test in the else arm (0x4a2a8c) and loads the second hero's
 // flag separately in each arm; over byte tables compared `!= 0` VC6 folds
 // that test and hoists the load (99.24%). Both builds destroy
-// formatString's temporary at expression end; do not extend its lifetime.
+// format_string's temporary at expression end; do not extend its lifetime.
 VA(0x004a2940, 0x85C)
 DC_ADDRESS(0x093464, 0x556)
 MAC_ADDRESS(0x0ae320, 0x6dc)  // anchor-callee from do_event_hero + full retail semantics
@@ -2269,7 +2269,7 @@ static void exchangeSpells(hero* first_hero, hero* second_hero)
     std::vector<type_dialog_resource> spellsExchanged;
     type_dialog_resource spellInfo;
 
-    msg = formatString((*g_generalText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], first_hero->name);
+    msg = format_string((*g_generalText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], first_hero->name);
     spellInfo.resource = RES_SECONDARY_SKILL;
     spellInfo.qualifier = eSecSkillMagicScholar * 3
                            + first_hero->getSecondarySkill(eSecSkillMagicScholar) + 2;
@@ -2301,7 +2301,7 @@ static void exchangeSpells(hero* first_hero, hero* second_hero)
             }
             msg += akSpellTraits[spellsLearned[i]].m_name;
         }
-        msg += formatString((*g_generalText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
+        msg += format_string((*g_generalText)[GENERAL_TEXT_FROM_HERO_FORMAT], second_hero->name);
     }
 
     if (spellsTaught.size() > 0) {
@@ -2324,7 +2324,7 @@ static void exchangeSpells(hero* first_hero, hero* second_hero)
             }
             msg += akSpellTraits[spellsTaught[i]].m_name;
         }
-        msg += formatString((*g_generalText)[GENERAL_TEXT_TO_HERO_FORMAT], second_hero->name);
+        msg += format_string((*g_generalText)[GENERAL_TEXT_TO_HERO_FORMAT], second_hero->name);
     }
 
     msg += DATA_COMPGEN(0x006603ec, saveExtensionDot, ".");
@@ -3174,7 +3174,7 @@ void advManager::doEventShrine(hero* current_hero, NewmapCell* cell,
     std::string result;
 
     if (human_player)
-        result = formatString("%s'%s'.", prompt,
+        result = format_string("%s'%s'.", prompt,
                                akSpellTraits[spell].m_name);
 
     game* g = gpGame;
@@ -3300,7 +3300,7 @@ void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell,
                          RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
         } else {
             std::string text;
-            text = formatString((*g_adventureEventText)[ADV_EVENT_TEXT_SPELL_SCROLL_FORMAT],
+            text = format_string((*g_adventureEventText)[ADV_EVENT_TEXT_SPELL_SCROLL_FORMAT],
                                  akSpellTraits[spell].m_name);
             normalDialog(text.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -5409,11 +5409,11 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
             }
 
             if (currentGenerator.population[i] == 0) {
-                result += formatString((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
+                result += format_string((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                     akCreatureTypeTraits[creature].m_plural_name);
             } else if (!who->heroArmy.add(creature,
                                       currentGenerator.population[i], -1)) {
-                result += formatString((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
+                result += format_string((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                     GetArmyName(creature, currentGenerator.population[i]));
             } else {
                 currentGenerator.population[i] = 0;
@@ -5485,7 +5485,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     demobilizeCurrHero(false, true);
     int seed = point.y * 0x36814 + point.z * 0x3d0b5 + point.x * 0x29875
                + 0x14075;
-    sRand(seed);
+    SRand(seed);
     int winner = doCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
                           seed, true, true);
     mobilizeCurrHero(0, false, true);
@@ -5502,7 +5502,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
             resource.resource = RES_MONSTER;
             resource.qualifier = bank.reward_creature;
             resources.push_back(resource);
-            result = formatString(
+            result = format_string(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 bank.reward_creatures,
                 GetArmyName(bank.reward_creature, bank.reward_creatures));
@@ -5514,7 +5514,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
             resource.resource = RES_ARTIFACT;
             resource.qualifier = bank.artifacts[i];
             resources.push_back(resource);
-            result = formatString(
+            result = format_string(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_NAME_WITH_ARTICLE_FORMAT],
                 akArtifactTraits[bank.artifacts[i]].m_name);
             rewardStrings.push_back(result);
@@ -5527,7 +5527,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
                 if (j == GOLD && bank.artifacts.size() > 0)
                     resource.resource = RES_SMALL_GOLD;
                 resources.push_back(resource);
-                result = formatString(
+                result = format_string(
                     DATA_COMPGEN(0x006778a4, resourceQuantityFormat,
                                  "%d %s"),
                     resource.qualifier, gResourceNames[j]);
@@ -5550,7 +5550,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
         // constructed and then assigned (85.35 -> 89.48%). The initializer
         // form yields seven states.
         std::string rewardText;
-        rewardText = formatString(
+        rewardText = format_string(
             (*g_adventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_REWARD_FORMAT],
             GetArmyName(leaderMonster, creatureCount), result.c_str());
         extendedDialog(rewardText.c_str(), resources, -1, -1, 0);
@@ -5697,7 +5697,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 
     const int eventSeed = point.x * 0x3c907 + point.z * 0x4bb5f
                      + point.y * 0x4386d + 0x25ea7;
-    sRand(eventSeed);
+    SRand(eventSeed);
 
     int combatValue = akCreatureTypeTraits[monType].AI_value * *numMons;
     if (monType2 != eCreatureNone)
@@ -5722,7 +5722,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
          --thresholdIndex)
         --numGroups;
 
-    int chance = random(1, 100);
+    int chance = Random(1, 100);
     if (chance <= 20)
         --numGroups;
     if (chance >= 80 && numGroups < armyGroup::ARMY_GROUP_SLOT_COUNT)
@@ -5753,7 +5753,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         && numGroups > 1
         && monType2 == eCreatureNone
         && monType3 == eCreatureNone
-        && sRandom(1, 100) <= 50) {
+        && SRandom(1, 100) <= 50) {
         TCreatureType upgraded = gpGame->upgradedCreatureType(monType);
         armyGroupForCombat.armies[numGroups / 2] = upgraded;
     }
@@ -5874,7 +5874,7 @@ void advManager::fizzleCenter(int whichSound)
     case FIZZLE_SOUND_PICKUP:
         sprintf(gText,
                 DATA_COMPGEN(0x00670268, pickupSampleFormat, "pickup%02d.82M"),
-                random(1, 7));
+                Random(1, 7));
         break;
     default:
         return;
@@ -6154,7 +6154,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         iRightPlayer >= 0 && gpGame->isHuman(iRightPlayer);
     unsigned char leftHuman = leftPlayer >= 0 && gpGame->isHuman(leftPlayer);
     if (iSeed == -1)
-        iSeed = random(1, 1000);
+        iSeed = Random(1, 1000);
     demobilizeCurrHero(false, true);
     reseed(0, 0);
 
@@ -6338,7 +6338,7 @@ combatFinished:
 
     if (gpCombatManager->SkeletonsCreated > 0 && winner == 0
         && gpGame->isLocalHuman(leftPlayer)) {
-        sprintf(gText, "pickup%02d.82M", sRandom(1, 7));
+        sprintf(gText, "pickup%02d.82M", SRandom(1, 7));
         SAMPLE2 sample = loadPlaySample(gText);
         if (gpCombatManager->SkeletonsCreated == 1) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_ONE_FORMAT),

@@ -34,7 +34,7 @@ mac_section = 1
 mac_offset = 0x4d6cc
 mac_size = 6
 sha256 = "41cdb73097d572754b1c79a41f5ff01eeebabe3f32b02d467e1bf21a0fc31c23"
-evidence = "The ordinary skillRequirementText helper formats each positive skill as the stat name and required value with its authored %s %i literal. Native helper0x1652d8 loads TOC1+0x2d1c -> section1+0x4d6cc into r30, passes that pointer as formatString's format at0x165328, and calls the formatter at0x165334. The loader pointer and full six-byte NUL-terminated payload %s %i are pinned; no anonymous ordinal is admitted."
+evidence = "The ordinary skillRequirementText helper formats each positive skill as the stat name and required value with its authored %s %i literal. Native helper0x1652d8 loads TOC1+0x2d1c -> section1+0x4d6cc into r30, passes that pointer as format_string's format at0x165328, and calls the formatter at0x165334. The loader pointer and full six-byte NUL-terminated payload %s %i are pinned; no anonymous ordinal is admitted."
 
 [[constants]]
 units = ["seerhut"]

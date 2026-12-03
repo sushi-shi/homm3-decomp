@@ -627,7 +627,7 @@ void type_AI_player::endTurn()
     std::string msg;
     for (short warningResource = 0; warningResource < NUM_RESOURCES; ++warningResource) {
         if (player->resources[warningResource] < 0) {
-            msg += formatString(
+            msg += format_string(
                 "Warning!  AI player has %i %s.\n",
                 player->resources[warningResource],
                 gResourceNames[warningResource]);
@@ -741,7 +741,7 @@ void type_AI_player::makeGift(long player_id)
 
     std::string message;
     if (gpGame->player[player_id].isLocalHuman()) {
-        message = formatString(
+        message = format_string(
             g_generalText->GetText(GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT),
             gColors[team]);
         extendedDialog(message.c_str(), list, -1, -1, 0);
@@ -764,13 +764,13 @@ void type_AI_player::makeGift(long player_id)
 
     if (gpGame->player[player_id].isLocalHuman() && list.size()) {
         if (list.size() == 1) {
-            message = formatString(
+            message = format_string(
                 g_generalText->GetText(
                     GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT),
                 gColors[team],
                 gResourceNames[list[0].resource]);
         } else {
-            message = formatString(
+            message = format_string(
                 g_generalText->GetText(
                     GENERAL_TEXT_AI_MULTIPLE_RESOURCE_REQUEST_FORMAT),
                 gColors[team]);
@@ -3574,7 +3574,7 @@ int netValueOfLocation(hero* current_hero, HeroDestination& destination,
         return value;
     }
 
-    int factor = random(1, 25) + 75;
+    int factor = Random(1, 25) + 75;
     if (value <= 0)
         value = 100.0 / factor * value;
     else {

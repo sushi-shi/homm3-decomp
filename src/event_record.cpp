@@ -926,7 +926,7 @@ void type_record_player_death::replay(bool draw)
 {
     if (draw) {
         std::string text;
-        text = formatString((*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
+        text = format_string((*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                              gpGame->getPlayerName(m_extra));
         normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_extra,
                      -1, -1, -1, 5000, -1, 0);

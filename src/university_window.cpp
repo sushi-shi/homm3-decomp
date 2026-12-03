@@ -317,7 +317,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
         skill.m_topBar->SetIconFrame(2);
         skill.m_bottomBar->SetIconFrame(2);
     } else {
-        text = formatString(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), gSecondarySkillLevels[0],
+        text = format_string(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), gSecondarySkillLevels[0],
                              akSSkillTraits[skill.m_skill].m_name, TUITION);
         if (skill.m_topBar)
             skill.m_topBar->SetIconFrame(1);
@@ -371,13 +371,13 @@ void type_university_window::skill_click(TSecondarySkill skill)
     std::string newText;
     const char* skillName = akSSkillTraits[skill].m_name;
 
-    newText = formatString(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT), gSecondarySkillLevels[0],
+    newText = format_string(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT), gSecondarySkillLevels[0],
                              skillName, TUITION);
     selected_skill.m_skill = skill;
     selected_skill.m_button->set_skill(skill, true);
     selected_skill.m_textWidget->setText(skillName);
     purchase_text_widget->setText(newText.c_str());
-    newText = formatString(g_generalText->GetText(GENERAL_TEXT_PURCHASE_FORMAT), skillName);
+    newText = format_string(g_generalText->GetText(GENERAL_TEXT_PURCHASE_FORMAT), skillName);
     purchase_button->set_help_text(newText.c_str(), NULL, true);
     update_skill_button(selected_skill);
     purchase_button->enable(
@@ -482,7 +482,7 @@ int type_university_window::purchase_click(message& msg)
             static_cast<type_university_window*>(msg.window);
         int skill = window->selected_skill.m_skill;
         const char* skillName = akSSkillTraits[skill].m_name;
-        result = formatString(
+        result = format_string(
             gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
             skillName, TUITION);
         normalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,

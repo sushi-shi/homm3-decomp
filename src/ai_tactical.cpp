@@ -2948,7 +2948,7 @@ bool type_AI_spellcaster::castSpell(bool retreating)
         else
             choice.value = static_cast<long>(
                 sqrt(static_cast<double>(current_hero->mana / cost)) * choice.value);
-        choice.value = random(75, 100) * choice.value / 100;
+        choice.value = Random(75, 100) * choice.value / 100;
         if (choice.value > best.value)
             best = choice;
     }

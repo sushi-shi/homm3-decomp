@@ -187,7 +187,7 @@ doFreelancersGuild	src/tradpost.cpp:1397	0x188518	count		town * currentTown
 doMonsterJoinDialog	src/townmgr.cpp:4096	0x1732a8	count	hero *inHero, armyGroup &monsters	hero * inHero, armyGroup * monsters, int flags
 findAttackHexes	src/ai.cpp:1057	0x25308	types	const army *our_army, long target_hex, long start, long stop, long limit_cost, const searchArray *search_array, std::vector<long,std::allocator<long> > &result	const army * ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray * currentSearchArray, std::vector<long> * result
 formatRounded	src/drawing.cpp:120	0x832d8	count	<no type> __$ReturnUdt, long amount, long high	long amount, long high
-formatString	src/misc.cpp:770	0xfe10c	count	<no type> __$ReturnUdt, const char *format	const char * format
+format_string	src/misc.cpp:770	0xfe10c	count	<no type> __$ReturnUdt, const char *format	const char * format
 game::createTownHeroes	src/game.cpp:8249	0xb5cdc	count		THeroID * startingHeroIds
 game::getNewHeroId	src/game.cpp:2053	0xa6cd4	count	TTownType alignment, THeroClass excluded, unsigned char prefer_alignment	int playerPos, THeroClass excluded, bool preferAlignment, THeroClass preferredClass
 game::getPuzzleOrigin	src/game.cpp:10161	0xbc0c0	count	type_point *__$ReturnUdt	

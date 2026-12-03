@@ -1152,7 +1152,7 @@ unsigned char initRemote(eNetGameType iMPType, const char* sUserName)
     strcpy(gConfig.cNetName, sUserName);
     strcpy(g_thisNetPlayerInfo.sName,
            gConfig.cNetName);
-    writePrefs();
+    WritePrefs();
     gbRemoteOn = 1;
     return 1;
 }
@@ -1469,11 +1469,11 @@ DC_ADDRESS(0x11f928, 0xc8)
 void CWaitForReadyPlayersDlg::wait()
 {
     startTime = GameTime::Get();
-    sRand(startTime);
+    SRand(startTime);
 
-    int creature = sRandom(0, 111);
+    int creature = SRandom(0, 111);
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
-        creature = sRandom(0, 111);
+        creature = SRandom(0, 111);
 
     setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_READY_PLAYERS), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 0);
@@ -2184,11 +2184,11 @@ MAC_ADDRESS(0x2147a0, 0xd4)
 void CLevelPickWaitDlg::waitForLevels(int fromWho)
 {
     m_fromWho = fromWho;
-    sRand(GameTime::Get());
+    SRand(GameTime::Get());
 
-    int creature = sRandom(0, 111);
+    int creature = SRandom(0, 111);
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
-        creature = sRandom(0, 111);
+        creature = SRandom(0, 111);
 
     setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_LEVEL_SELECTION), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 0);
@@ -2299,7 +2299,7 @@ MAC_ADDRESS(0x214c04, 0xac)
 void CWaitForRemoteBattleDlg::wait(int playerPos)
 {
     m_playerPos = playerPos;
-    int creature = sRandom(0, 111);
+    int creature = SRandom(0, 111);
     setup(g_generalText->GetText(GENERAL_TEXT_WAIT_FOR_REMOTE_BATTLE), medFont,
           akCreatureTypeTraits[creature].m_sprite_name, 12);
     doModal(false);

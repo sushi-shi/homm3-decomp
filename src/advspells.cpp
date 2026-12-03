@@ -188,7 +188,7 @@ void advManager::SummonBoat(TSkillMastery level)
         return;
 
     }
-    if (sRandom(1, 100) <= traits.m_mastery_bonus[level]) {
+    if (SRandom(1, 100) <= traits.m_mastery_bonus[level]) {
         boat* theBoat = who->findSummonableBoat();
         if (theBoat != NULL) {
             theBoat->restoreCell();
@@ -267,7 +267,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
     hero* who = gpGame->getCurrHero();
 
-    if (sRandom(1, 100)
+    if (SRandom(1, 100)
         <= akSpellTraits[eSpellScuttleBoat].m_mastery_bonus[level]) {
         // The CONST get_map_center overload
         // (?get_map_center@advManager@@QBE...).

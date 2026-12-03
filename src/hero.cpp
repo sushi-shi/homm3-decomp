@@ -1092,9 +1092,9 @@ void hero::initialize(short index)
     if (akHeroTraits[index].m_startingSpell != -1)
         addSpell(akHeroTraits[index].m_startingSpell);
 
-    aggression = static_cast<float>(random(75, 100)) *
+    aggression = static_cast<float>(Random(75, 100)) *
                 akHeroClassTraits[hero_class].m_aggression /
-                static_cast<float>(random(100, 125));
+                static_cast<float>(Random(100, 125));
 
     equipped[eArtifactSlotWarMachine4].type = eArtifactCatapult;
     MEMSET(heroArmy.m_armies, eCreatureNone, sizeof(heroArmy.m_armies), i);
@@ -1744,7 +1744,7 @@ int hero::showAssembleArtifactDialog(int artifact)
         type_artifact(static_cast<TArtifact>(artifact) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */)
             .getDescription();
     text += "\n\n";
-    text += formatString((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
+    text += format_string((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                           akArtifactTraits[assembled].m_name);
     normalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
                  RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
@@ -1812,7 +1812,7 @@ void hero::deallocate(bool bGameLoaded, bool remote_move)
     gpGame->heroAllocInfo[id] = -1;
 
     if (gbRetreatWin || gbSurrenderWin) {
-        int slot = random(0, 1);
+        int slot = Random(0, 1);
         int other = gpGame->player[playerOwner].recruits[slot];
         if (other != -1) {
             if (gpGame->heroPool[other].flags & HERO_FLAG_FLED_TO_TAVERN) {
@@ -2008,11 +2008,11 @@ void hero::checkLevel()
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_LEVEL_UP_TITLE_FORMAT],
                     name);
-            sRand(static_cast<unsigned>(Level) * 214013
+            SRand(static_cast<unsigned>(Level) * 214013
                   + iLevelSeed * 156823 + 154079);
 
             // DC names SRandom here.
-            int roll = sRandom(1, 100);
+            int roll = SRandom(1, 100);
             int stat = 0;
             const signed char* chances;
             if (Level <= LEVEL_UP_LOW_LEVEL_LAST)
@@ -2027,7 +2027,7 @@ void hero::checkLevel()
                     chances = akHeroClassTraits[eClassBarbarian]
                                   .m_gainPrimarySkillChance10P;
                 roll = chances[0] + chances[1];
-                roll = sRandom(1, roll);
+                roll = SRandom(1, roll);
             }
             while (roll > chances[stat]) {
                 roll -= chances[stat];
@@ -2215,7 +2215,7 @@ static TSecondarySkill getSkillAward(const hero* current_hero, TSkillMastery min
             }
         }
         if (schoolTotal > 0) {
-            int schoolRoll = random(1, schoolTotal);
+            int schoolRoll = Random(1, schoolTotal);
             for (i = 0; i < kNumSpellSchools; i++) {
                 TSecondarySkill school = g_magicSchools[i];
                 if (current_hero->getSecondarySkill(school) < max_level &&
@@ -2252,7 +2252,7 @@ static TSecondarySkill getSkillAward(const hero* current_hero, TSkillMastery min
     if (total == 0)
         return eSecSkillNone;
 
-    int roll = random(1, total);
+    int roll = Random(1, total);
     for (i = 0; i < kNumSecSkills; i++) {
         if (current_hero->getSecondarySkill(TSecondarySkill(i)) < max_level &&
             current_hero->getSecondarySkill(TSecondarySkill(i)) >= min_level &&
@@ -2897,7 +2897,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
     player.m_assembledCombinations[targetCombo] = true;
 
     int assembled = g_combinationArtifacts[targetCombo].m_artifactId;
-    std::string prompt = formatString((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
+    std::string prompt = format_string((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                                        akArtifactTraits[assembled].m_name);
     normalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
                  RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
@@ -3024,7 +3024,7 @@ std::string hero::getMoraleDescription() const
                 && ownedTown->townType == TOWN_CASTLE) {
                 // An explicit LF preserves Mac retail's 0a byte; CodeWarrior
                 // interprets an ordinary \n escape as Mac CR here.
-                result += formatString(
+                result += format_string(
                     "\x0A%s +2",
                     GetBuildingName(TOWN_CASTLE, HOLY_GRAIL_ID));
                 morale += 2;
@@ -3035,9 +3035,9 @@ std::string hero::getMoraleDescription() const
 
     int effectiveMorale = this->getMorale(NULL, false, false);
     if (effectiveMorale - morale < 0)
-        result += formatString(g_moraleInfo[24], abs(effectiveMorale - morale));
+        result += format_string(g_moraleInfo[24], abs(effectiveMorale - morale));
     else if (effectiveMorale - morale > 0)
-        result += formatString(g_moraleInfo[25], abs(effectiveMorale - morale));
+        result += format_string(g_moraleInfo[25], abs(effectiveMorale - morale));
 
     return result;
 }
@@ -3097,19 +3097,19 @@ std::string hero::getLuckDescription() const
         luck++;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_MINUS_1) {
-        result += formatString(g_luckInfo[10], "-1");
+        result += format_string(g_luckInfo[10], "-1");
         luck--;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_1) {
-        result += formatString(g_luckInfo[10], "+1");
+        result += format_string(g_luckInfo[10], "+1");
         luck++;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_2) {
-        result += formatString(g_luckInfo[10], "+2");
+        result += format_string(g_luckInfo[10], "+2");
         luck += 2;
     }
     if (flags & HERO_FLAG_FOUNTAIN_LUCK_PLUS_3) {
-        result += formatString(g_luckInfo[10], "+3");
+        result += format_string(g_luckInfo[10], "+3");
         luck += 3;
     }
     if (flags & HERO_FLAG_EMPTY_PYRAMID) {
@@ -3153,7 +3153,7 @@ std::string hero::getLuckDescription() const
             if (ownedTown->hasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == TOWN_RAMPART) {
                 // An explicit LF, as in the shared Mac Grail format.
-                result += formatString(
+                result += format_string(
                     "\x0A%s +2",
                     GetBuildingName(TOWN_RAMPART, HOLY_GRAIL_ID));
                 luck += 2;
@@ -3164,9 +3164,9 @@ std::string hero::getLuckDescription() const
 
     int otherModifier = this->getLuck(NULL, false, false) - luck;
     if (otherModifier < 0)
-        result += formatString(g_luckInfo[19], abs(otherModifier));
+        result += format_string(g_luckInfo[19], abs(otherModifier));
     else if (otherModifier > 0)
-        result += formatString(g_luckInfo[20], abs(otherModifier));
+        result += format_string(g_luckInfo[20], abs(otherModifier));
 
     return result;
 }
@@ -5075,7 +5075,7 @@ std::string hero::getBackpackError(TArtifact artifact) const
     if (backpack_count >= HERO_BACKPACK_CAPACITY) {
         return std::string((*g_generalText)[GENERAL_TEXT_BACKPACK_FULL]);
     }
-    return formatString((*g_generalText)[GENERAL_TEXT_BACKPACK_ARTIFACT_FORMAT],
+    return format_string((*g_generalText)[GENERAL_TEXT_BACKPACK_ARTIFACT_FORMAT],
                          akArtifactTraits[artifact].m_name);
 }
 
@@ -5201,7 +5201,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
                         !player.m_assembledCombinations[targetCombo]) {
                         int assembled =
                             g_combinationArtifacts[targetCombo].m_artifactId;
-                        std::string prompt = formatString(
+                        std::string prompt = format_string(
                             (*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                             akArtifactTraits[assembled].m_name);
                         normalDialog(prompt.c_str(), 2, -1, -1, 8,
@@ -5269,7 +5269,7 @@ int hero::giveExperience(int howMuch, int bCheckLevel,
             if (static_cast<unsigned char>(show_cap_window)
                 && gpGame->isLocalHuman(playerOwner)) {
                 std::string text =
-                    formatString((*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
+                    format_string((*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
                 normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_EXPERIENCE, 0, -1, 0, -1, 0, -1, 0);
             }
