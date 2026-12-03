@@ -725,14 +725,6 @@ void TStartingBonusSpellScrollDlg::OnOK()
     _m_spell = _m_spellCombo.GetItemData(_m_spellCombo.GetCurSel());
 }
 
-DATA(0x00488df8)
-static const int g_aakSkillControlIDs[kNumPrimarySkills][2] = {
-    { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
-    { IDC_DEFENSE_EDIT, IDC_DEFENSE_SPIN },
-    { IDC_SPELL_POWER_EDIT, IDC_SPELL_POWER_SPIN },
-    { IDC_KNOWLEDGE_EDIT, IDC_KNOWLEDGE_SPIN }
-};
-
 VA(0x0041f870, 0x8)
 void TStartingBonusPrimarySkillDlg::OnChangeAttackEdit()
 {
@@ -869,6 +861,17 @@ void TStartingBonusPrimarySkillDlg::OnDestroy()
 {
     _m_bControls = false;
 }
+
+// Defined behind the dialog's message map: the table (.rdata 0x488df8) follows
+// the map's entries (0x488d08..0x488df8) and precedes the resource dialog's
+// map (0x488e18), and .rdata is in definition order.
+DATA(0x00488df8)
+static const int g_aakSkillControlIDs[kNumPrimarySkills][2] = {
+    { IDC_ATTACK_EDIT, IDC_ATTACK_SPIN },
+    { IDC_DEFENSE_EDIT, IDC_DEFENSE_SPIN },
+    { IDC_SPELL_POWER_EDIT, IDC_SPELL_POWER_SPIN },
+    { IDC_KNOWLEDGE_EDIT, IDC_KNOWLEDGE_SPIN }
+};
 
 VA(0x0041fec0, 0x54)
 void TStartingBonusPrimarySkillDlg::DoDataExchange(CDataExchange* pDX)

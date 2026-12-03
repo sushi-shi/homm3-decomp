@@ -28,10 +28,6 @@
 #include "editor/StringUtil.h"
 #include "editor/Town.h"
 
-// The experience of each of the first twelve levels, the combo's choices.
-DATA(0x005372d8)
-static const int g_akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
-
 // The patrol choices: no patrol, standing still and radii of one to ten
 // squares.
 struct TPatrolRadiusTraits {
@@ -45,6 +41,12 @@ VA(0x0044f71c, 0x6)
 BEGIN_MESSAGE_MAP(THeroPropsGeneralPage, CPropertyPage)
     ON_BN_CLICKED(IDC_CUSTOMIZE_EXPERIENCE_CHECK, OnCustomizeExperienceCheck)
 END_MESSAGE_MAP()
+
+// The experience of each of the first twelve levels, the combo's choices.
+// Defined behind the page's message map: .rdata holds the map and its entries
+// (0x5372a0..0x5372d8), this table, and then the identified hero page's map.
+DATA(0x005372d8)
+static const int g_akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
 
 VA(0x0044f722, 0xdb)
 THeroPropsGeneralPage::THeroPropsGeneralPage(UINT nIDTemplate, const TGameMap& oldMap, TGameMap& newMap,

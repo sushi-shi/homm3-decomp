@@ -117,17 +117,6 @@ void DrawAdvObjShadowScaled25(const CSprite* pSprite, unsigned int frameNum,
                                       x, y, width, height, pitch);
 }
 
-}  // namespace
-
-DATA(0x00543a30)
-const TZoomTraits akZoomTraits[kNumZooms] = {
-    { 32, 1, 0, DrawTile, DrawAdvObj, DrawAdvObjShadow },
-    { 16, 2, 1, DrawTileScaled50, DrawAdvObjScaled50, DrawAdvObjShadowScaled50 },
-    { 8, 4, 2, DrawTileScaled25, DrawAdvObjScaled25, DrawAdvObjShadowScaled25 },
-};
-
-namespace {
-
 DATA(0x005438b0)
 const char* const akGroundTilesetName[kNumTerrainTypes] = {
     "dirttl.def",
@@ -227,6 +216,15 @@ TRoadTilesetTraits aRoadTilesetTraitsImp[3] = {
 };
 
 }  // namespace
+
+// Defined behind the tileset tables: .rdata holds the tileset names
+// (0x5438b0), the tile traits (0x5438f4..0x543a30) and then this table.
+DATA(0x00543a30)
+const TZoomTraits akZoomTraits[kNumZooms] = {
+    { 32, 1, 0, DrawTile, DrawAdvObj, DrawAdvObjShadow },
+    { 16, 2, 1, DrawTileScaled50, DrawAdvObjScaled50, DrawAdvObjShadowScaled50 },
+    { 8, 4, 2, DrawTileScaled25, DrawAdvObjScaled25, DrawAdvObjShadowScaled25 },
+};
 
 DATA(0x00592ae8) const TGroundTilesetTraits* akGroundTilesetTraits = aGroundTilesetTraitsImp;
 DATA(0x00592aec) const TRiverTilesetTraits* akRiverTilesetTraits = aRiverTilesetTraitsImp;

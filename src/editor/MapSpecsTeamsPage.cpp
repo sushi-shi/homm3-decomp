@@ -12,6 +12,34 @@
 #include "editor/MapEditorText.h"
 #include "editor/MapSpecsTeamsPage.h"
 
+VA(0x00476def, 0x6)
+BEGIN_MESSAGE_MAP(TFocusRectStatic, CStatic)
+    ON_WM_PAINT()
+END_MESSAGE_MAP()
+
+VA(0x00476df5, 0x96)
+void TFocusRectStatic::OnPaint()
+{
+    if (_m_bShowFocusRect) {
+        CRect updateRect;
+        bool bUpdate = GetUpdateRect(&updateRect) != FALSE;
+        Default();
+        if (bUpdate) {
+            CClientDC dc(this);
+            dc.SelectClipRgn(NULL);
+            dc.IntersectClipRect(&updateRect);
+            CRect rect;
+            GetClientRect(&rect);
+            dc.DrawFocusRect(&rect);
+        }
+    } else {
+        Default();
+    }
+}
+
+// The page's tables are defined behind the focus static: .rdata holds
+// TFocusRectStatic's message map (0x53b418) ahead of them (0x53b450..0x53b588)
+// and the page's map behind (0x53b588).
 DATA(0x0053b450)
 int TMapSpecsTeamsPage::* const TMapSpecsTeamsPage::_s_apPlayerTeam[kNumPlayers] = {
     &TMapSpecsTeamsPage::_m_player1Team,
@@ -41,31 +69,6 @@ static const int g_akTeamRadioIDs[kNumPlayers][TTeamInfo::s_kMaxTeams] = {
 
 DATA(0x0053b570)
 static const int g_akNumTeamsRadioIDs[TMapSpecsTeamsPage::s_kNumNumTeamsRadios] = { IDC_NUM_TEAMS2_RADIO, IDC_NUM_TEAMS3_RADIO, IDC_NUM_TEAMS4_RADIO, IDC_NUM_TEAMS5_RADIO, IDC_NUM_TEAMS6_RADIO, IDC_NUM_TEAMS7_RADIO };
-
-VA(0x00476def, 0x6)
-BEGIN_MESSAGE_MAP(TFocusRectStatic, CStatic)
-    ON_WM_PAINT()
-END_MESSAGE_MAP()
-
-VA(0x00476df5, 0x96)
-void TFocusRectStatic::OnPaint()
-{
-    if (_m_bShowFocusRect) {
-        CRect updateRect;
-        bool bUpdate = GetUpdateRect(&updateRect) != FALSE;
-        Default();
-        if (bUpdate) {
-            CClientDC dc(this);
-            dc.SelectClipRgn(NULL);
-            dc.IntersectClipRect(&updateRect);
-            CRect rect;
-            GetClientRect(&rect);
-            dc.DrawFocusRect(&rect);
-        }
-    } else {
-        Default();
-    }
-}
 
 VA(0x00476e8b, 0x13d)
 TMapSpecsTeamsPage::TMapSpecsTeamsPage(const TGameMap& oldMap, TGameMap& newMap)
