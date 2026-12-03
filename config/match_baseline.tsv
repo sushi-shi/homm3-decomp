@@ -83,7 +83,7 @@ advmgr	?bvResMsg@advManager@@QAEXPBDHH@Z	100.0000	100.0000	100.0000	0x16060	toke
 advmgr	?checkDimNextHeroBut@advManager@@QAEXXZ	100.0000	100.0000	100.0000	0x19450	tokens1:4e1c0102faef
 advmgr	?checkScreenScroll@advManager@@QAEXXZ	100.0000	100.0000	100.0000	0x19820	tokens1:b4015c8a2c23
 advmgr	?close@advManager@@UAEXXZ	100.0000	100.0000	100.0000	0x77e0	tokens1:43058c74164f
-advmgr	?completeDraw@advManager@@QAEXHHH_N0@Z	100.0000	100.0000	100.0000	0xf3f0	tokens1:1a55c08761af
+advmgr	?completeDraw@advManager@@QAEXHHH_N0@Z	100.0000	100.0000	100.0000	0xf3f0	tokens1:be51a89b8ea3
 advmgr	?completeDraw@advManager@@QAEX_N@Z	100.0000	100.0000	100.0000	0xf870	tokens1:094688cbf9c1
 advmgr	?computeAdvNetControl@@YIXXZ	100.0000	100.0000	100.0000	0x1a660	tokens1:d94bdd76e453
 advmgr	?deactivateCurrHero@advManager@@QAEX_N@Z	100.0000	100.0000	100.0000	0x175a0	tokens1:4fbef16da4f0
@@ -352,7 +352,7 @@ ai_player	?doPurchase@type_AI_creature_purchaser@@QAEXPAVarmyGroup@@F0QAJ_NE@Z	1
 ai_player	?doResourceTrade@type_AI_player@@IAEXPAH@Z	100.0000	100.0000	100.0000	0x2ac20	tokens1:5872bb6b1a51
 ai_player	?doSwap@type_AI_creature_swapper@@QAEXPAVhero@@PAVarmyGroup@@0E@Z	100.0000	100.0000	100.0000	0x2c3b0	tokens1:edcfdae094fe
 ai_player	?dumpExtraCreature@type_AI_creature_swapper@@IAEXXZ	100.0000	100.0000	100.0000	0x2c5b0	tokens1:9c402b943d1d
-ai_player	?endTurn@type_AI_player@@QAEXXZ	100.0000	100.0000	100.0000	0x28dd0	tokens1:645dd0306b57
+ai_player	?endTurn@type_AI_player@@QAEXXZ	100.0000	100.0000	100.0000	0x28dd0	tokens1:7368525d7fca
 ai_player	?erase@?$vector@Utype_creature_source@@V?$allocator@Utype_creature_source@@@std@@@std@@QAEPAUtype_creature_source@@PAU3@0@Z	100.0000	100.0000	100.0000	0x34680	-
 ai_player	?fillProhibitedArray@@YIXPAVplayerData@@PA_N@Z	100.0000	100.0000	100.0000	0x29d50	tokens1:984d8851550c
 ai_player	?findAllDestinations@@YIJPAVhero@@PAVsearchArray@@AAV?$vector@UHeroDestination@@V?$allocator@UHeroDestination@@@std@@@std@@JEEE@Z	100.0000	100.0000	100.0000	0x2edd0	tokens1:6de2e12a672f
@@ -920,7 +920,7 @@ campaignwindow	?doModal@TCampaignWindow@@QAEXXZ	100.0000	100.0000	100.0000	0x5f2
 campaignwindow	?openPreview@TCampaignWindow@@QAEXH@Z	100.0000	100.0000	100.0000	0x5e7c0	tokens1:4afbd93f2746
 castle	?canBuy@@YIHPBVtown@@H@Z	100.0000	100.0000	100.0000	0x61130	tokens1:da959e057df1
 castle	?getBuildingName@@YIPBDHH@Z	100.0000	100.0000	100.0000	0x610e0	tokens1:562b4d6dbd6d
-castle	?setupCastle@townManager@@QAEXPAVheroWindow@@H@Z	98.4669	98.4669	98.4834	0x61190	tokens1:efdc20827d89
+castle	?setupCastle@townManager@@QAEXPAVheroWindow@@H@Z	99.4536	99.4536	99.4536	0x61190	tokens1:efdc20827d89
 castle	?windowHandler@THallWindow@@UAEHAAVmessage@@@Z	100.0000	100.0000	100.0000	0x61ab0	tokens1:b1a4c4056944
 cmbtmgr	??0?$set@HU?$less@H@std@@V?$allocator@H@2@@std@@QAE@ABU?$less@H@1@ABV?$allocator@H@1@@Z	100.0000	100.0000	100.0000	0x6a680	-
 cmbtmgr	??0TArcher@combatManager@@QAE@XZ	100.0000	100.0000	100.0000	0x62920	3d81a1019a8b
@@ -3522,7 +3522,7 @@ rmg	?write@type_spell_scroll@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.00
 rmg	?write@type_town@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x1332f0	tokens1:1109a76317db
 rmg	?write@type_witch_hut@@UAEXPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x1340c0	tokens1:f6268b2d86b0
 rmg	?writeMap@type_random_map_generator@@QAEEPAVTAbstractFile@@@Z	100.0000	100.0000	100.0000	0x14abf0	tokens1:56dbb0a49ecc
-rmg	?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z	98.0477	98.0477	98.0477	0x149cb0	tokens1:92dbff5eee01
+rmg	?writeMapHeader@type_random_map_generator@@QAEXPAVTAbstractFile@@@Z	98.0383	98.0477	98.0477	0x149cb0	tokens1:92dbff5eee01
 rmg	?writeRmgObjectPrototype@@YIXPAVTAbstractFile@@PAUTObjectType@@@Z	100.0000	100.0000	100.0000	0x14ae30	tokens1:15d9145f5a9c
 rmg	__h3cg$rmg$queue_list_dtor$TRmgPoint	0.0000	100.0000	100.0000	0x14c6a0	-
 rmg	__h3cg$rmg$static_dtor$riverDeltaOffsets	100.0000	100.0000	100.0000	0x149790	-
@@ -4405,7 +4405,7 @@ textwdgt	?zBufferDraw@textWidget@@UBEXPAGH@Z	100.0000	100.0000	100.0000	0x1bc7e0
 tiles	?computeAdjacentDirs@@YIXIIIIAAY07_N@Z	100.0000	100.0000	100.0000	0x1bc910	tokens1:706ef97501ef
 town	??0town@@QAE@XZ	100.0000	100.0000	100.0000	0x1bde80	tokens1:53064963f729
 town	?applySpecialBuildingEffect@town@@QAEXPAVhero@@@Z	100.0000	100.0000	100.0000	0x1bd8e0	tokens1:fce24119fb67
-town	?buildBuilding@town@@QAE?AW4type_building_id@@H_N0@Z	100.0000	100.0000	100.0000	0x1bede0	tokens1:cd951806804d
+town	?buildBuilding@town@@QAE?AW4type_building_id@@H_N0@Z	99.3315	100.0000	100.0000	0x1bede0	tokens1:cd951806804d
 town	?buyBuilding@town@@QAE_NW4type_building_id@@@Z	100.0000	100.0000	100.0000	0x1bf3c0	tokens1:a5f125de5544
 town	?calcNumLevelArchers@town@@QAEXPAH0@Z	100.0000	100.0000	100.0000	0x1bf4f0	tokens1:78e51c358e7d
 town	?canBuild@town@@QBE_NF@Z	100.0000	100.0000	100.0000	0x1c0d20	tokens1:ef9cb226b19a
@@ -4443,7 +4443,7 @@ town	?initialize@town@@QAEXPBVTownExtra@@@Z	100.0000	100.0000	100.0000	0x1c0670	
 town	?initializeBuildingCostsTables@town@@SI_NXZ	100.0000	100.0000	100.0000	0x1c14c0	tokens1:ca14b3e5f5ee
 town	?initializeBuildings@@YIXPAVtown@@PBVTownExtra@@@Z	100.0000	100.0000	100.0000	0x1c08c0	tokens1:527a810f703a
 town	?initializeHordes@town@@SIXXZ	100.0000	100.0000	100.0000	0x1bdf60	tokens1:478a8ba19354
-town	?initializeSpells@town@@QAEXPBVTownExtra@@@Z	100.0000	100.0000	100.0000	0x1be600	tokens1:4d600e084a52
+town	?initializeSpells@town@@QAEXPBVTownExtra@@@Z	99.9621	100.0000	100.0000	0x1be600	tokens1:4d600e084a52
 town	?isHumanTeam@game@@QBE_NH@Z	100.0000	100.0000	100.0000	0x2b9e0	tokens1:b514ce0c815d
 town	?isLegalBuilding@town@@QBE_NW4type_building_id@@@Z	100.0000	100.0000	100.0000	0x1c12a0	tokens1:cff628c2e422
 town	?load@town@@QAEHPAVTAbstractFile@@H@Z	100.0000	100.0000	100.0000	0x1bcd60	tokens1:274f9659bad3
