@@ -54,27 +54,27 @@ public:
 
     // DC ai_player.h:263; inlined into AI_initialize (the team-word store).
     DC_ADDRESS(0x037dec, 0x4)
-    void init(short newTeam) { m_team = newTeam; }
+    void init(short newTeam) { team = newTeam; }
     static float getAttackBonus(short player);  // 0x428710
 
 protected:
-    short m_team;
-    long m_magusHutValue;
-    long m_reservedFunds[NUM_RESOURCES];
-    long m_resourceSupply[NUM_RESOURCES];
-    long m_resourceDemand[NUM_RESOURCES];
-    double m_resourceValue[NUM_RESOURCES];
+    short team;
+    long magus_hut_value;
+    long reserved_funds[NUM_RESOURCES];
+    long resource_supply[NUM_RESOURCES];
+    long resource_demand[NUM_RESOURCES];
+    double resource_value[NUM_RESOURCES];
 
 public:
     void calculateDemand();  // 0x428740
     void endTurn();  // 0x428dd0
 
     DC_ADDRESS(0x114bc0, 0x4)
-    long getMagusHutValue() const { return m_magusHutValue; }
+    long getMagusHutValue() const { return magus_hut_value; }
 
     // DC ai_player.h:273-274: clear the cached value.
     DC_ADDRESS(0x037df0, 0x6)
-    void clearMagusHutValue() { m_magusHutValue = 0; }
+    void clearMagusHutValue() { magus_hut_value = 0; }
     // DC ai_player.h:278 (dc 0x37df8, ?...@@QBANW4EGameResource@@@Z);
     // inlined into type_income_artifact::get_value, whose by-value double
     // return temp at [ebp-8] is what the retail bytes home under /Op.
@@ -83,7 +83,7 @@ public:
     DC_ADDRESS(0x037df8, 0xe)
     double getResourceValue(enum EGameResource resource) const
     {
-        return m_resourceValue[resource];
+        return resource_value[resource];
     }
     void startTurn();  // 0x4297c0
 
