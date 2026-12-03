@@ -113,12 +113,12 @@ original exact functions stayed exact, and eight more reached 100%:
 | --- | --- | ---: | --- |
 | `TTownScreenWindow` | 0x005c34d0 | 98.9497% | Escape hotkey, real widget-result lifetimes and attachment loop. |
 | `TLevelUpWindow` | 0x004f8880 | 99.1299% | Visibility/hotkey/text helpers and widget-result lifetimes. |
-| `videoRealignBuffers` | 0x005971f0 | 88.9254% | Existing `Bitmap16Bit::GetMap(x,y)` interface. |
-| `SmackManager::nextSmackerFrame` | 0x00598eb0 | 90.7265% | Assign the actual dirty flag from the short-circuit predicate, then test it. |
+| `VideoRealignBuffers` | 0x005971f0 | 88.9254% | Existing `Bitmap16Bit::GetMap(x,y)` interface. |
+| `SmackManager::NextSmackerFrame` | 0x00598eb0 | 90.7265% | Assign the actual dirty flag from the short-circuit predicate, then test it. |
 | `eventWindowHandler` | 0x004f0fc0 | 99.3701% | DC OK-arm `if`/`else` and shared reply normalization. |
 | `checkEndGame` | 0x004f2ce0 | 88.5571% | Player-record lifetime, handled/outcome statements, enemy-mask consumption and initialization order. |
 | `THallWindow` | 0x005c9be0 | 99.6605% | Const coordinate arrays, town-parameter indexing, construction/append expressions and real exit-button lifetime. |
-| `videoPlay` | 0x005972d0 | 87.1912% | Store both persistent screen coordinates before copying them into the deferred-update `POINT`. |
+| `VideoPlay` | 0x005972d0 | 87.1912% | Store both persistent screen coordinates before copying them into the deferred-update `POINT`. |
 
 Matching all 24 to 100% was attempted but not achieved. The remaining work
 is recorded below. Scores are observations, not permission to discard
@@ -133,7 +133,7 @@ where a caller's score fell. Their earlier peaks remain in HIST.
 | `ReadPrefsFromRegistry` | 95.9319% | Retail's patched four-byte copy/jump, 17 NOPs and stranded copy tail differ from the canonical inline `strcpy`. A direct assignment control does not reproduce those bytes. |
 | `setRolloverText` | 96.1491% | Canonical helpers and generator references restored. DC fountain query and the retail/DC four-term flag sum retained through a tail-merging score dip; quest-string inlining and switch-arm residuals remain. |
 | `quickInfo` | 95.5740% | Generator evaluations, cell-type name indexes, fountain query, visited carriers and nested guards restored. Composed formatting tails now expand the quest-string destructor correctly; hero/cell inlining and tail scheduling remain. |
-| `videoDrawRects` | 90.3379% | Individual DirectDraw object scopes improve the existing `BinkRect` bounds reconstruction. A retained 89.7123% scalar candidate reproduces every DirectDraw stack address; union-loop registers and scheduling remain unresolved. |
+| `VideoDrawRects` | 90.3379% | Individual DirectDraw object scopes improve the existing `BinkRect` bounds reconstruction. A retained 89.7123% scalar candidate reproduces every DirectDraw stack address; union-loop registers and scheduling remain unresolved. |
 | `calculateNormalDialogSize` | 99.9762% | DC5430’s per-element cursor and ordered chained-zero initialization improve the match. Nine array-address operands and two exchanged field-load operands remain; array/center-element binding controls did not close them. |
 
 The one-off source families are archived in [Git history](https://github.com/sushi-shi/homm3-decomp/commits/a9e013a71/scripts/experiments).
@@ -460,7 +460,7 @@ not recovered source text.
 
 ### Video rectangle lifetimes
 
-`videoDrawRects` now reaches **90.3379%** with the existing SDK `BinkRect`
+`VideoDrawRects` now reaches **90.3379%** with the existing SDK `BinkRect`
 bounds, function-scope `POINT`, source `RECT` and `DDSURFACEDESC`, and an
 overlay-scope destination `RECT`. The full DC evidence pass confirms that
 its counterpart is a four-byte platform stub. All body, local-lifetime and
@@ -495,7 +495,7 @@ experiments adds a helper, synthetic object or inline-control pragma.
 
 ### Video playback coordinate lifetimes
 
-`videoPlay` now matches all 669 retail bytes, with 41/41 exact CFG blocks,
+`VideoPlay` now matches all 669 retail bytes, with 41/41 exact CFG blocks,
 27 matching branches, two matching returns and all 14 calls agreed. Its
 Dreamcast counterpart is a platform stub, so the Complete instruction order
 provides the body evidence: retail stores `gSmackX`, computes and stores

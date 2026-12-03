@@ -43,12 +43,12 @@ extern bool g_updateScreen;
 extern bool g_needsUpdate;
 extern bool g_playingSmacker;
 void drawSmackerFrame();  // 0x598e80
-void nextSmackerFrame();  // 0x598eb0
+void NextSmackerFrame();  // 0x598eb0
 void restartSmacker();
 int playSmacker(int id, int x, int y, int w, int h);
 void gotoSmackerFrame(unsigned long frame);  // 0x5990a0
-void closeSmacker();                                     // 0x599050
-void setPixelFormat(unsigned long red_mask, unsigned long green_mask,
+void CloseSmacker();                                     // 0x599050
+void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
                     unsigned long blue_mask);             // 0x598a40
 }
 
@@ -120,29 +120,29 @@ enum EVideoPixelFormat {
     VIDEO_PIXEL_FORMAT_RGB565 = 0x6
 };
 
-void videoSoundOnOff(int on);  // 0x5971b0; Complete carries an unused flag
-void videoRealignBuffers();    // 0x5971f0
-int videoPlay(int id, int x, int y, int w, int h);   // 0x5972d0
-void videoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
+void VideoSoundOnOff(int on);  // 0x5971b0; Complete carries an unused flag
+void VideoRealignBuffers();    // 0x5971f0
+int VideoPlay(int id, int x, int y, int w, int h);   // 0x5972d0
+void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance);  // 0x597570
 // Shared with remote.cpp's transfer animation; smackmgr.cpp owns the body.
 void openSmackerVideo(int id, int x, int y, int w, int h, int loop,
                       bool autoDraw, bool advance);  // 0x598af0
-void videoClose();             // 0x5975f0
-void videoNextFrame();         // 0x5976e0
-void videoDrawCurrentFrame();  // 0x597740
-void videoPause();             // 0x5977a0
-void videoResume();            // 0x597850
-void videoRestart();           // 0x597900
+void VideoClose();             // 0x5975f0
+void VideoNextFrame();         // 0x5976e0
+void VideoDrawCurrentFrame();  // 0x597740
+void VideoPause();             // 0x5977a0
+void VideoResume();            // 0x597850
+void VideoRestart();           // 0x597900
 // DC VideoNeedsUpdate/VideoPlaying publics encode bool returns (`_N`).
-bool videoNeedsUpdate();  // 0x597930
-bool videoPlaying();      // 0x597990
-void videoDrawRects();         // 0x5979d0
-void videoShutDown();          // 0x597c70
-unsigned char loadSoundHeaders();  // 0x5984a0; kb.cpp startup consumer
-void deleteSoundHeaders();
-unsigned char loadAnimHeaders();   // 0x598210; kb.cpp startup consumer
-void deleteAnimHeaders();      // 0x598440
+bool VideoNeedsUpdate();  // 0x597930
+bool VideoPlaying();      // 0x597990
+void VideoDrawRects();         // 0x5979d0
+void VideoShutDown();          // 0x597c70
+unsigned char LoadSoundHeaders();  // 0x5984a0; kb.cpp startup consumer
+void DeleteSoundHeaders();
+unsigned char LoadAnimHeaders();   // 0x598210; kb.cpp startup consumer
+void DeleteAnimHeaders();      // 0x598440
 
 // The video-archive directory record. LoadAnimHeaders (0x598210) sizes its
 // allocation `new VideoHeaderStruct[count + 2]` as (11*count + 22) * 4 and

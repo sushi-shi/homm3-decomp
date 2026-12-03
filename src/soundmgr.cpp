@@ -266,7 +266,7 @@ void soundManager::close()
     if (status == STATUS_ACTIVE) {
         gpSoundManager->m_playSounds = 1;
         g_goSolo = false;
-        videoShutDown();
+        VideoShutDown();
 
         if (!gbNoSound) {
             for (int waits = 0; waits < 20; ++waits) {

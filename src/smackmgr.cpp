@@ -234,7 +234,7 @@ DATA(0x0069fe5c) bool SmackManager::g_playingSmacker;   // SmackDoFrame is allow
 VA(0x005971b0, 0x3B)
 DC_ADDRESS(0x14ac30, 0x4)
 MAC_ADDRESS(0x25e3f8, 0x6c)
-void videoSoundOnOff(int on)
+void VideoSoundOnOff(int on)
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
         gpSoundManager->serviceSounds();
@@ -245,7 +245,7 @@ void videoSoundOnOff(int on)
 VA(0x005971f0, 0xD9)
 DC_ADDRESS(0x14ac34, 0x4)
 MAC_ADDRESS(0x25e464, 0x104)
-void videoRealignBuffers()
+void VideoRealignBuffers()
 {
     SmackManager::g_playingSmack.m_bufferFlags = (g_greenBits == VIDEO_PIXEL_FORMAT_RGB565)
                             ? SMACKBUFFER565 : SMACKBUFFER555;
@@ -269,7 +269,7 @@ void videoRealignBuffers()
 VA(0x005972d0, 0x29D)
 DC_ADDRESS(0x14ac38, 0x4)
 MAC_ADDRESS(0x25e568, 0x7c)
-int videoPlay(int id, int x, int y, int w, int h)
+int VideoPlay(int id, int x, int y, int w, int h)
 {
     if (id >= VIDEO_ID_FIRST_TABLED
         && (!g_videoDescriptors[id].m_useBink || !gConfig.PreferBink
@@ -287,7 +287,7 @@ MAC_ADDRESS(0x25e5e4, 0x7c)
 // The WinCE stub records no parameter names. These last three names follow
 // the unchanged arguments' loop, screen-update and frame-advance stores in
 // openSmackerVideo; Bink consumes the same loop and screen-update policy.
-void videoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
+void VideoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                bool advance)
 {
     if (id >= VIDEO_ID_FIRST_TABLED
@@ -304,26 +304,26 @@ void videoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
 VA(0x005975f0, 0xE1)
 DC_ADDRESS(0x14ac40, 0x4)
 MAC_ADDRESS(0x25e660, 0x50)
-void videoClose()
+void VideoClose()
 {
     while (g_videoPauseCount != 0)
-        videoResume();
+        VideoResume();
     gpSoundManager->serviceSounds();
-    SmackManager::closeSmacker();
+    SmackManager::CloseSmacker();
     BinkManager::CloseBink();
 }
 
 VA(0x005976e0, 0x5E)
 DC_ADDRESS(0x14ac44, 0x4)
 MAC_ADDRESS(0x25e6b0, 0x98)
-void videoNextFrame()
+void VideoNextFrame()
 {
     if (g_insideNextFrame)
         return;
     g_insideNextFrame = 1;
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) {
         if (!SmackManager::g_playingSmack.m_paused)
-            SmackManager::nextSmackerFrame();
+            SmackManager::NextSmackerFrame();
     }
     if (BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) {
         if (!BinkManager::g_playingBink.m_paused)
@@ -332,8 +332,8 @@ void videoNextFrame()
     g_insideNextFrame = 0;
 }
 
-// Mac retains this call from videoDrawCurrentFrame and updates the screen
-// from this body; on Windows it only calls SmackDoFrame and videoDrawRects
+// Mac retains this call from VideoDrawCurrentFrame and updates the screen
+// from this body; on Windows it only calls SmackDoFrame and VideoDrawRects
 // owns the screen updates.
 VA(0x00598e80, 0x25)
 MAC_ADDRESS(0x25f948, 0xc8)
@@ -346,7 +346,7 @@ void SmackManager::drawSmackerFrame()
 VA(0x00597740, 0x53)
 DC_ADDRESS(0x14ac48, 0x4)
 MAC_ADDRESS(0x25e748, 0x80)
-void videoDrawCurrentFrame()
+void VideoDrawCurrentFrame()
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) {
         if (!SmackManager::g_playingSmack.m_paused)
@@ -361,7 +361,7 @@ void videoDrawCurrentFrame()
 VA(0x005977a0, 0xA6)
 DC_ADDRESS(0x14ac4c, 0x4)
 MAC_ADDRESS(0x25e7c8, 0xbc)
-void videoPause()
+void VideoPause()
 {
     if (++g_videoPauseCount > 1)
         return;
@@ -375,13 +375,13 @@ void videoPause()
         BinkManager::g_playingBink.m_paused = 1;
         BinkPause(BinkManager::g_playingBink.m_bink2, 1);
     }
-    videoSoundOnOff(0);
+    VideoSoundOnOff(0);
 }
 
 VA(0x00597850, 0xAB)
 DC_ADDRESS(0x14ac50, 0x4)
 MAC_ADDRESS(0x25e884, 0xc4)
-void videoResume()
+void VideoResume()
 {
     if (!g_videoPauseCount || --g_videoPauseCount)
         return;
@@ -395,13 +395,13 @@ void videoResume()
         BinkManager::g_playingBink.m_paused = 0;
         BinkPause(BinkManager::g_playingBink.m_bink2, 0);
     }
-    videoSoundOnOff(1);
+    VideoSoundOnOff(1);
 }
 
 VA(0x00597900, 0x23)
 DC_ADDRESS(0x14ac54, 0x4)
 MAC_ADDRESS(0x25e948, 0x24)
-void videoRestart()
+void VideoRestart()
 {
     SmackManager::restartSmacker();
     BinkManager::RestartBink();
@@ -410,7 +410,7 @@ void videoRestart()
 VA(0x00597930, 0x5A)
 DC_ADDRESS(0x14ac58, 0x4)
 MAC_ADDRESS(0x25e96c, 0x90)
-bool videoNeedsUpdate()
+bool VideoNeedsUpdate()
 {
     if (SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2)
         return SmackManager::g_needsUpdate && !SmackManager::g_playingSmack.m_paused;
@@ -422,7 +422,7 @@ bool videoNeedsUpdate()
 VA(0x00597990, 0x3F)
 DC_ADDRESS(0x14ac5c, 0x4)
 MAC_ADDRESS(0x25e9fc, 0x68)
-bool videoPlaying()
+bool VideoPlaying()
 {
     if ((SmackManager::g_playingSmack.m_smack || SmackManager::g_playingSmack.m_smack2) && !SmackManager::g_playingSmack.m_paused)
         return true;
@@ -486,7 +486,7 @@ bool videoPlaying()
 VA(0x005979d0, 0x294)
 DC_ADDRESS(0x14ac60, 0x4)
 MAC_ADDRESS(0x25ea64, 0x26c)  // anchor-global
-void videoDrawRects()
+void VideoDrawRects()
 {
     POINT pt;
     RECT src;
@@ -577,9 +577,9 @@ void videoDrawRects()
 VA(0x00597c70, 0x84)
 DC_ADDRESS(0x14ac64, 0x4)
 MAC_ADDRESS(0x25ed20, 0x4c)
-void videoShutDown()
+void VideoShutDown()
 {
-    SmackManager::closeSmacker();
+    SmackManager::CloseSmacker();
     BinkManager::CloseBink();
     if (g_videoFile3)
         CloseHandle(g_videoFile3);
@@ -658,7 +658,7 @@ std::string getDriveArchivePath()
 VA(0x00598210, 0x223)
 DC_ADDRESS(0x14ac68, 0x4)
 MAC_ADDRESS(0x25ed6c, 0x2c4)
-unsigned char loadAnimHeaders()
+unsigned char LoadAnimHeaders()
 {
     DWORD nread;
 
@@ -704,7 +704,7 @@ unsigned char loadAnimHeaders()
 VA(0x00598440, 0x55)
 DC_ADDRESS(0x14ac6c, 0x32)
 MAC_ADDRESS(0x25f030, 0x88)
-void deleteAnimHeaders()
+void DeleteAnimHeaders()
 {
     if (g_videoHeader3) {
         delete[] g_videoHeader3;
@@ -723,7 +723,7 @@ void deleteAnimHeaders()
 VA(0x005984a0, 0x240)
 DC_ADDRESS(0x14aca0, 0x26)
 MAC_ADDRESS(0x25f0b8, 0x31c)
-unsigned char loadSoundHeaders()
+unsigned char LoadSoundHeaders()
 {
     DWORD nread;
     char path[52];
@@ -771,7 +771,7 @@ unsigned char loadSoundHeaders()
 VA(0x005986e0, 0xA2)
 DC_ADDRESS(0x14acc8, 0x5a)
 MAC_ADDRESS(0x25f3d4, 0xa0)
-void deleteSoundHeaders()
+void DeleteSoundHeaders()
 {
     if (SoundFile != INVALID_HANDLE_VALUE) {
         CloseHandle(SoundFile);
@@ -863,7 +863,7 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
 VA(0x00598a40, 0xA2)
 DC_ADDRESS(0x14ad24, 0xd8)
-void SmackManager::setPixelFormat(unsigned long red_mask,
+void SmackManager::SetPixelFormat(unsigned long red_mask,
                                   unsigned long green_mask,
                                   unsigned long blue_mask)
 {
@@ -914,7 +914,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
     else
         g_smackSound = 0;
 
-    videoClose();
+    VideoClose();
     SmackUseMMX(1);
 
     unsigned long trackMask = g_smackSound ? SMACKTRACKS : 0;
@@ -935,7 +935,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
         SmackManager::g_playingSmack.m_smack2 = openSmackerTrack(g_videoDescriptors[id].m_smkAudioStem,
             trackMask, SMACKPRELOADALL);
         if (!SmackManager::g_playingSmack.m_smack2) {
-            videoClose();
+            VideoClose();
             return;
         }
         SmackVolumePan(SmackManager::g_playingSmack.m_smack2, SMACKTRACKS,
@@ -949,7 +949,7 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
     SmackManager::g_playingSmack.m_smack = openSmackerTrack(g_videoDescriptors[id].m_smkStem,
         trackMask, videoMode);
     if (!SmackManager::g_playingSmack.m_smack) {
-        videoClose();
+        VideoClose();
         return;
     }
 
@@ -982,8 +982,8 @@ void openSmackerVideo(int id, int x, int y, int w, int h, int loop, bool autoDra
 // expand the draw/close helpers; those bytes prove their Windows guard
 // and store order. The CE CloseSmacker body itself is only rts/nop.
 namespace SmackManager {
-// Mac retains this helper immediately before nextSmackerFrame and
-// videoRestart calls it; inlined on Windows.
+// Mac retains this helper immediately before NextSmackerFrame and
+// VideoRestart calls it; inlined on Windows.
 MAC_ADDRESS(0x25fa10, 0x44)
 void restartSmacker()
 {
@@ -996,7 +996,7 @@ void restartSmacker()
 VA(0x00598eb0, 0x193)
 DC_ADDRESS(0x14adfc, 0x4)
 MAC_ADDRESS(0x25fa54, 0x224)
-void nextSmackerFrame()
+void NextSmackerFrame()
 {
     Smack* smk = SmackManager::g_playingSmack.m_smack;
     if (!smk)
@@ -1024,7 +1024,7 @@ void nextSmackerFrame()
             SmackNextFrame(smk);
         }
     } else {
-        closeSmacker();
+        CloseSmacker();
         if (g_videoDescriptors[SmackManager::g_playingSmack.m_id].m_fadeOnAbort)
             gpWindowManager->fadeScreen(1, 4, 0);
         else
@@ -1032,13 +1032,13 @@ void nextSmackerFrame()
         return;
     }
     if (SmackManager::g_updateScreen)
-        videoDrawRects();
+        VideoDrawRects();
 }
 
 VA(0x00599050, 0x43)
 DC_ADDRESS(0x14ae00, 0x4c)
 MAC_ADDRESS(0x25fc78, 0x74)
-void closeSmacker()
+void CloseSmacker()
 {
     if (SmackManager::g_playingSmack.m_smack)
         SmackClose(SmackManager::g_playingSmack.m_smack);
@@ -1124,10 +1124,10 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
             }
             if (aborted)
                 break;
-            if (videoNeedsUpdate())
-                videoDrawRects();
+            if (VideoNeedsUpdate())
+                VideoDrawRects();
         }
-        SmackManager::closeSmacker();
+        SmackManager::CloseSmacker();
         if (aborted && g_videoDescriptors[id].m_fadeOnAbort)
             gpWindowManager->fadeScreen(1, 4, 0);
         else

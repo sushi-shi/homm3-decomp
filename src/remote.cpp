@@ -2504,7 +2504,7 @@ MAC_ADDRESS(0x2152dc, 0x40)
 void CGameTransferSmack::stop()
 {
     if (m_started) {
-        SmackManager::closeSmacker();
+        SmackManager::CloseSmacker();
         m_started = 0;
     }
 }

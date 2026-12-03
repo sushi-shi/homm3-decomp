@@ -52,7 +52,7 @@ enum {
 class Bitmap16Bit : public resource {
 public:
     // Original class statics red_mask/green_mask/blue_mask. Complete's
-    // ResourceManager::setPixelFormat stores its arguments at 0x694d68,
+    // ResourceManager::SetPixelFormat stores its arguments at 0x694d68,
     // 0x694d60 and 0x694d64 respectively. PCX bytes are BGR, so its first
     // byte uses blue_mask.
     static unsigned int red_mask;

@@ -103,7 +103,7 @@ public:
     // subobject as a member initializer. Declaration only - the body stays
     // palette's.
     // DC Palette.h:137-140. No receiver; three mask stores. Inlined in
-    // ResourceManager::setPixelFormat.
+    // ResourceManager::SetPixelFormat.
     DC_ADDRESS(0x122b08, 0x1c)
     static void SetPixelFormat(unsigned int red, unsigned int green, unsigned int blue)
     {

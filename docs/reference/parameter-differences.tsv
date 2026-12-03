@@ -303,5 +303,5 @@ type_spell_choice::type_spell_choice	src/ai_tactical.cpp:652	0x3d5b0	types	Spell
 type_town_threat_checker::type_town_threat_checker	src/ai_player.cpp:250	0x2dd40	types	long new_player	int newPlayer
 type_university_window::type_university_window	src/university_window.cpp:99	0x18e790	count	hero *new_hero, const type_university *university	hero * newHero, const type_university * university, unsigned char townUniversity
 UpdateDfltMenu	src/kbwin.cpp:303	0xe8018	count		HMENU menu
-videoOpen	src/smackmgr.cpp:290	0x14ac3c	count		int id, int x, int y, int w, int h, int loop, bool autoDraw, bool advance
-videoSoundOnOff	src/smackmgr.cpp:237	0x14ac30	count		int on
+VideoOpen	src/smackmgr.cpp:290	0x14ac3c	count		int id, int x, int y, int w, int h, int loop, bool autoDraw, bool advance
+VideoSoundOnOff	src/smackmgr.cpp:237	0x14ac30	count		int on

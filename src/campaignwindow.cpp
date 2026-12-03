@@ -86,7 +86,7 @@ void TCampaignWindow::openPreview(int campaignIndex)
 {
     SCampaignPreview* preview = &g_campaignPreviews[campaignIndex];
 
-    videoOpen(preview->m_video, preview->m_x, preview->m_y, PREVIEW_WIDTH,
+    VideoOpen(preview->m_video, preview->m_x, preview->m_y, PREVIEW_WIDTH,
               PREVIEW_HEIGHT, 1, false, true);
     BinkManager::g_playingBink.m_paused = 0;
     BinkPause(BinkManager::g_playingBink.m_bink, 0);

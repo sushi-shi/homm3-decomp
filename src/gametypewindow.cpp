@@ -193,13 +193,13 @@ static int GameTypeWindowHandler(message& msg)
         }
     }
 
-    if (videoNeedsUpdate() || redraw) {
+    if (VideoNeedsUpdate() || redraw) {
         g_gameTypeWindow->drawWindow(
             false, TGameTypeWindow::SINGLE_ID,
             TGameTypeWindow::NEW_LOAD_ID);
         gpWindowManager->updateScreen(526, 7, 250, 560);
         gpWindowManager->updateScreen(114, 312, 300, 48);
-        videoDrawRects();
+        VideoDrawRects();
     }
 
     if (exitFlag) {

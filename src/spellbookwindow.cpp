@@ -538,7 +538,7 @@ void TSpellbookWindow::DisplayNewSchool(int position)
         return;
 
     if (gConfig.AnimateSpellBook)
-        videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14, -1, -1);
+        VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14, -1, -1);
     SetSchool(GetSchoolFromPosition(position));
     GotoPage(0);
     SchoolTabsWidget->SetIconFrame(position);
@@ -612,7 +612,7 @@ int TSpellbookWindow::windowHandler(message& msg)
         case KEYCODE_KP_4: // left
             if (PreviousPageWidget->status & widget::WIDGET_ACTIVE) {
                 if (gConfig.AnimateSpellBook)
-                    videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
+                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 PreviousPage();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -622,7 +622,7 @@ int TSpellbookWindow::windowHandler(message& msg)
         case KEYCODE_KP_6: // right
             if (NextPageWidget->status & widget::WIDGET_ACTIVE) {
                 if (gConfig.AnimateSpellBook)
-                    videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
+                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 NextPage();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -650,7 +650,7 @@ int TSpellbookWindow::windowHandler(message& msg)
         case KEYCODE_A: // adventure spells
             if (ContextMask != eAdventureContextMask) {
                 if (gConfig.AnimateSpellBook)
-                    videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
+                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 SetContext(eContextAdventure);
                 GotoPage(0);
@@ -661,7 +661,7 @@ int TSpellbookWindow::windowHandler(message& msg)
         case KEYCODE_C: // combat spells
             if (ContextMask != eCombatContextMask) {
                 if (gConfig.AnimateSpellBook)
-                    videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
+                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 SetContext(eContextCombat);
                 GotoPage(0);
@@ -726,7 +726,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             case COMBAT_SPELLS_ID:
                 if (GetContextMask() != eCombatContextMask) {
                     if (gConfig.AnimateSpellBook)
-                        videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
+                        VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                                   -1, -1);
                     SetContext(eContextCombat);
                     GotoPage(0);
@@ -737,7 +737,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             case ADVENTURE_SPELLS_ID:
                 if (GetContextMask() != eAdventureContextMask) {
                     if (gConfig.AnimateSpellBook)
-                        videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
+                        VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                                   -1, -1);
                     SetContext(eContextAdventure);
                     GotoPage(0);
@@ -747,7 +747,7 @@ int TSpellbookWindow::windowHandler(message& msg)
 
             case PREVIOUS_PAGE_ID:
                 if (gConfig.AnimateSpellBook)
-                    videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
+                    VideoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
                 PreviousPage();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -755,7 +755,7 @@ int TSpellbookWindow::windowHandler(message& msg)
 
             case NEXT_PAGE_ID:
                 if (gConfig.AnimateSpellBook)
-                    videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
+                    VideoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
                 NextPage();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

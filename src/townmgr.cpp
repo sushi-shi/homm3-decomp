@@ -6659,9 +6659,9 @@ int TTavernWindow::windowHandler(message& msg)
                 g_thievesGuildWindow = new TThievesGuildWindow(-1);
                 if (!g_thievesGuildWindow)
                     memError();
-                videoPause();
+                VideoPause();
                 g_thievesGuildWindow->doModal(false);
-                videoResume();
+                VideoResume();
                 delete g_thievesGuildWindow;
                 break;
 
@@ -6707,15 +6707,15 @@ int TTavernWindow::windowHandler(message& msg)
                     broadcastMessage(msg);
 
                     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-                        videoPause();
+                        VideoPause();
                         heroView(player->recruits[m_selectedRecruit], 1, 0, 1);
-                        videoResume();
+                        VideoResume();
                     }
                 }
-                // Mac additionally calls videoRestart at 0:0x1d5b74.
-                // Windows 0x5d7dac calls videoOpen then draws directly.
-                if (!videoPlaying())
-                    videoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
+                // Mac additionally calls VideoRestart at 0:0x1d5b74.
+                // Windows 0x5d7dac calls VideoOpen then draws directly.
+                if (!VideoPlaying())
+                    VideoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
                 drawWindow(true, heroWindow::MIN_WIDGET_ID,
                            heroWindow::MAX_WIDGET_ID);
             }
@@ -6741,10 +6741,10 @@ MAC_ADDRESS(0x1d5c14, 0x84)
 int TTavernWindow::open(int newPriority, bool update)
 {
     ResourceManager::del_Spr_from_Cache();
-    videoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
+    VideoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
     int result = heroWindow::open(newPriority, update);
     if (result)
-        videoClose();
+        VideoClose();
     return result;
 }
 
@@ -6753,7 +6753,7 @@ DC_ADDRESS(0x17ad78, 0x12)
 MAC_ADDRESS(0x1d5c98, 0x44)
 void TTavernWindow::close(unsigned char update)
 {
-    videoClose();
+    VideoClose();
     heroWindow::close(update);
 }
 

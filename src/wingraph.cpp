@@ -1236,7 +1236,7 @@ void ddInitGraphics()
 
     ResourceManager::SetPixelFormat(
         PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
-    SmackManager::setPixelFormat(
+    SmackManager::SetPixelFormat(
         PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
 
     ddSetupClipper();
@@ -1376,7 +1376,7 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
     g_winGraphBusy = 1;
     if (MP3stream)
         AIL_pause_stream(MP3stream, 1);
-    videoPause();
+    VideoPause();
     Sleep(100);
 
     unsigned long savedRed = 0;
@@ -1427,10 +1427,10 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
     resizeWindow(gConfig.wc.winX, gConfig.wc.winY);
 
     KBChangeMenu(NULL);
-    videoRealignBuffers();
+    VideoRealignBuffers();
     if (MP3stream)
         AIL_pause_stream(MP3stream, 0);
-    videoResume();
+    VideoResume();
     Sleep(100);
     g_winGraphBusy = 0;
     return changed;

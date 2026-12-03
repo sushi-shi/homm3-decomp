@@ -2438,7 +2438,7 @@ void TCampaignBrief::MapTextStruct::play()
             && m_video != g_campaignVideoRaised))
         videoY = g_campaignVideoLoweredY;
 
-    videoOpen(g_campaignVideoIds[m_video], 0, videoY, 0, 0,
+    VideoOpen(g_campaignVideoIds[m_video], 0, videoY, 0, 0,
               m_video != g_campaignVideoNoFade, false, true);
 
     unsigned char finished = 0;
@@ -2519,8 +2519,8 @@ void TCampaignBrief::MapTextStruct::play()
     do {
         pollSound();
         Process1WindowsMessage();
-        if (videoNeedsUpdate())
-            videoDrawRects();
+        if (VideoNeedsUpdate())
+            VideoDrawRects();
 
         if (GameTime::IsPast(nextScroll)) {
             if (strip) {
@@ -2635,7 +2635,7 @@ void TCampaignBrief::MapTextStruct::play()
     }
     delete strip;
     gConfig.musicOn = savedVolume;
-    videoClose();
+    VideoClose();
 }
 
 // Mac retains this helper, which calls playText.

@@ -526,10 +526,10 @@ int earlySetup()
     if (!interpretCommandLine())
         return 1;
     g_cdRomErr = SetupCDDrive();
-    if (!loadAnimHeaders())
+    if (!LoadAnimHeaders())
         shutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
             "Unable to initialize resources - possible disk problem."));
-    if (!loadSoundHeaders())
+    if (!LoadSoundHeaders())
         shutDown(DATA_COMPGEN(0x0067f614, resourcesUnavailableMessage,
             "Unable to initialize resources - possible disk problem."));
     if (!g_cdRomErr) {
@@ -620,11 +620,11 @@ void creditsWait()
                                        | font::VERT_CENTER_JUSTIFIED,
                                    -1);
     gpInputManager->Flush();
-    if (videoNeedsUpdate())
-        videoDrawRects();
+    if (VideoNeedsUpdate())
+        VideoDrawRects();
     int endOffset = 580;
     while (1) {
-        if (!videoPlaying())
+        if (!VideoPlaying())
             break;
         pollSound();
         Process1WindowsMessage();
@@ -638,7 +638,7 @@ void creditsWait()
                 break;
             // fall through
         default:
-            if (videoNeedsUpdate()) {
+            if (VideoNeedsUpdate()) {
                 Bitmap16Bit* screen = gpWindowManager->screenBitmap;
                 background->Draw(0, 0, background->GetWidth(),
                                  background->GetHeight(), screen->GetMap(0, 0),
@@ -672,7 +672,7 @@ void creditsWait()
                     done = 1;
                 }
                 gpWindowManager->updateScreen(460, 10, 328, 580);
-                videoDrawRects();
+                VideoDrawRects();
                 if (done)
                     break;
             }
@@ -833,16 +833,16 @@ void playFramedVideo(int videoId, const char* frameName)
 {
     Bitmap16Bit* frame = ResourceManager::GetBitmap16(frameName);
 
-    videoOpen(videoId, 80, 187, 0, 0, 0, false, true);
+    VideoOpen(videoId, 80, 187, 0, 0, 0, false, true);
     frame->Draw(0, 0, frame->GetWidth(), frame->GetHeight(),
                 gpWindowManager->screenBitmap, 0, 0, false);
-    videoNextFrame();
+    VideoNextFrame();
     gpInputManager->Flush();
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
 
     while (1) {
-        if (!videoPlaying())
+        if (!VideoPlaying())
             break;
 
         bool done = false;
@@ -864,11 +864,11 @@ void playFramedVideo(int videoId, const char* frameName)
         if (done)
             break;
 
-        if (videoNeedsUpdate())
-            videoDrawRects();
+        if (VideoNeedsUpdate())
+            VideoDrawRects();
     }
 
-    videoClose();
+    VideoClose();
     frame->dispose();
 }
 
@@ -878,17 +878,17 @@ MAC_ADDRESS(0x10fafc, 0x1a4)
 void lostGame()
 {
     unsigned char done = 0;
-    videoOpen(34, 0, 0, 0, 0, 0, true, true);
+    VideoOpen(34, 0, 0, 0, 0, 0, true, true);
     gpSoundManager->startMP3("UltimateLose", 1, 1);
     for (int i = 0; i < 3; i++) {
         Sleep(500);
         gpSoundManager->serviceSounds();
     }
     gpInputManager->Flush();
-    if (videoNeedsUpdate())
-        videoDrawRects();
+    if (VideoNeedsUpdate())
+        VideoDrawRects();
     while (1) {
-        if (!videoPlaying())
+        if (!VideoPlaying())
             break;
         Process1WindowsMessage();
         message msg = gpInputManager->GetEvent();
@@ -907,11 +907,11 @@ void lostGame()
         }
         if (done)
             break;
-        if (videoNeedsUpdate())
-            videoDrawRects();
+        if (VideoNeedsUpdate())
+            VideoDrawRects();
     }
 
-    videoClose();
+    VideoClose();
     gpWindowManager->fadeScreen(1, 4, 0);
     int status;
     do {
@@ -975,7 +975,7 @@ static int pickLoadGame();
 MAC_ADDRESS(0x10e810, 0x40)
 static void openCampaignVideo()
 {
-    videoOpen(33, 0, 0, 800, 600, 1, false, true);
+    VideoOpen(33, 0, 0, 800, 600, 1, false, true);
 }
 
 // E:\gamedcs\kb.cpp:814. Dreamcast exposes this source boundary and its
@@ -987,11 +987,11 @@ DC_ADDRESS(0x0dff5c, 0x86)
 MAC_ADDRESS(0x10f884, 0xdc)
 void showCredits()
 {
-    videoDrawCurrentFrame();
+    VideoDrawCurrentFrame();
     mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
                    gpWindowManager->screenBitmap, 460, 0, false);
     creditsWait();
-    videoDrawCurrentFrame();
+    VideoDrawCurrentFrame();
     mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
                    gpWindowManager->screenBitmap, 460, 0, false);
 }
@@ -1131,7 +1131,7 @@ int oldmain()
 
     if (gbFirstTimeThrough && !gbNoCDRom) {
         gConfig.PreferBink = 0;
-        videoPlay(27, 0, 0, 800, 600);
+        VideoPlay(27, 0, 0, 800, 600);
 
         // Numerator first, as retail orders it; see the oldmain note.
         float decompTime = static_cast<float>(BinkSummary.TotalDecompTime * 100);
@@ -1163,8 +1163,8 @@ int oldmain()
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
         if (giShowIntro || gbFirstTimeThrough) {
-            if (videoPlay(28, 0, 0, 800, 600)
-                && videoPlay(29, 0, 0, 800, 600)) {
+            if (VideoPlay(28, 0, 0, 800, 600)
+                && VideoPlay(29, 0, 0, 800, 600)) {
                 playFramedVideo(
                     30,
                     DATA_COMPGEN(0x0067f718, oldMainIntroFrame,
@@ -1194,8 +1194,8 @@ int oldmain()
                              "GamSelBk.pcx"));
             openCampaignVideo();
         }
-        videoNextFrame();
-        videoDrawCurrentFrame();
+        VideoNextFrame();
+        VideoDrawCurrentFrame();
         g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                              g_gameSelectBack->GetHeight(),
                              gpWindowManager->screenBitmap, 0, 0, false);
@@ -1206,19 +1206,19 @@ int oldmain()
         if (g_lobbyLaunched) {
             g_runStartEventsOnEntry = 1;
             gpWindowManager->updateScreen(0, 0, 800, 600);
-            videoPause();
+            VideoPause();
             if (!lobbyLaunchConnect()) {
                 remoteCleanup();
                 normalDialog((*g_generalText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 unused = 1;
             } else if (g_dPlay && g_dPlay->isHost()) {
-                videoResume();
+                VideoResume();
                 {
                     TMainMenu mainMenu;
                     mainMenu.DoModal();
                 }
-                videoPause();
+                VideoPause();
 
                 if (gpWindowManager->dialogReturn
                     == TMainMenu::LOAD_GAME_ID) {
@@ -1226,14 +1226,14 @@ int oldmain()
                     if (!pickLoadGame())
                         unused = 1;
                     else
-                        videoResume();
+                        VideoResume();
                 } else if (gpWindowManager->dialogReturn
                            == TMainMenu::NEW_GAME_ID) {
                     gpWindowManager->dialogReturn = -1;
                     if (!doSinglePlayerWindow())
                         unused = 1;
                     else
-                        videoResume();
+                        VideoResume();
                 } else {
                     unused = 1;
                 }
@@ -1241,7 +1241,7 @@ int oldmain()
                 if (!doSinglePlayerWindow())
                     unused = 1;
                 else
-                    videoResume();
+                    VideoResume();
             }
         } else if (gGameCommand != -1
                    && gGameCommand != TMainMenu::MAIN_MENU_ID) {
@@ -1272,10 +1272,10 @@ int oldmain()
         }
 
         case TMainMenu::HIGH_SCORE_ID:
-            videoPause();
+            VideoPause();
             gpHighScoreManager->ViewHiScore();
-            videoResume();
-            videoRestart();
+            VideoResume();
+            VideoRestart();
             mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
                            gpWindowManager->screenBitmap, 0, 0, false);
             continue;
@@ -1365,7 +1365,7 @@ int oldmain()
         mainBack = NULL;
         ResourceManager::Dispose(g_gameSelectBack);
         g_gameSelectBack = NULL;
-        videoClose();
+        VideoClose();
 
         bool campaignScored = false;
         if (!unused) {
@@ -1560,7 +1560,7 @@ static int doNewGame()
 
         if (gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID
             && gpWindowManager->dialogReturn != TGameTypeWindow::CAMPAIGN_ID)
-            videoPause();
+            VideoPause();
 
         switch (static_cast<short>(gpWindowManager->dialogReturn)) {
         case TGameTypeWindow::SINGLE_ID:
@@ -1636,14 +1636,14 @@ static int doNewGame()
         }
 
         case TGameTypeWindow::QUIT_ID:
-            videoRestart();
+            VideoRestart();
             exitNewGame = 1;
             break;
         }
 
         if (!exitNewGame) {
-            videoResume();
-            videoRestart();
+            VideoResume();
+            VideoRestart();
             g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                                  g_gameSelectBack->GetHeight(),
                                  gpWindowManager->screenBitmap,
@@ -1675,7 +1675,7 @@ static int doCampaignWindow(bool newGame, int campaignSet)
             campaignWindow.DoModal();
         }
         openCampaignVideo();
-        videoPause();
+        VideoPause();
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_CANCEL)
             return 0;
         {
@@ -1713,7 +1713,7 @@ static unsigned char doCampaignWindow()
 
         switch (gpWindowManager->dialogReturn) {
         case TCampaignSetWindow::CAMPAIGN_SET_SOD_ID: {
-            videoPause();
+            VideoPause();
             if (doCampaignWindow(true, 2))
                 return 1;
             openCampaignVideo();
@@ -1721,7 +1721,7 @@ static unsigned char doCampaignWindow()
         }
 
         case TCampaignSetWindow::CAMPAIGN_SET_AB_ID: {
-            videoPause();
+            VideoPause();
             if (doCampaignWindow(true, 1))
                 return 1;
             openCampaignVideo();
@@ -1729,7 +1729,7 @@ static unsigned char doCampaignWindow()
         }
 
         case TCampaignSetWindow::CAMPAIGN_SET_ROE_ID: {
-            videoPause();
+            VideoPause();
             if (doCampaignWindow(true, 0))
                 return 1;
             openCampaignVideo();
@@ -1737,7 +1737,7 @@ static unsigned char doCampaignWindow()
         }
 
         case TCampaignSetWindow::CUSTOM_CAMPAIGN_ID: {
-            videoPause();
+            VideoPause();
             TCustomCampaignWindow customCampaignWindow;
             customCampaignWindow.doModal(false);
             if (gpWindowManager->dialogReturn) {
@@ -1757,8 +1757,8 @@ static unsigned char doCampaignWindow()
             break;
         }
 
-        videoResume();
-        videoRestart();
+        VideoResume();
+        VideoRestart();
         g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                              g_gameSelectBack->GetHeight(),
                              gpWindowManager->screenBitmap, 0, 0, false);
@@ -1854,7 +1854,7 @@ static int doLoadGame()
         }
 
         if (gpWindowManager->dialogReturn != TGameTypeWindow::QUIT_ID)
-            videoPause();
+            VideoPause();
 
         switch (static_cast<short>(gpWindowManager->dialogReturn)) {
         case TGameTypeWindow::SINGLE_ID:
@@ -1887,14 +1887,14 @@ static int doLoadGame()
 
         case TGameTypeWindow::QUIT_ID:
         case DIALOG_RETURN_CANCEL:
-            videoRestart();
+            VideoRestart();
             exitLoadGame = 1;
             break;
         }
 
         if (!exitLoadGame) {
-            videoResume();
-            videoRestart();
+            VideoResume();
+            VideoRestart();
             g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                                  g_gameSelectBack->GetHeight(),
                                  gpWindowManager->screenBitmap,
@@ -3287,8 +3287,8 @@ void shutDown(const char* cInExitMessage)
         remoteCleanup();
         gpExec->ShutDownSystem();
         chatMan.shutDown();
-        deleteAnimHeaders();
-        deleteSoundHeaders();
+        DeleteAnimHeaders();
+        DeleteSoundHeaders();
 
         if (g_gameEvent) {
             CloseHandle(g_gameEvent);
@@ -3557,7 +3557,7 @@ void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
     int x;
 
     gpInputManager->Flush();
-    videoDrawCurrentFrame();
+    VideoDrawCurrentFrame();
     for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
         x = i * 160;
         currentFont->DrawBoundedString(labels[i],
@@ -3594,7 +3594,7 @@ void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
     }
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
-    while (!smk && videoPlaying()) {
+    while (!smk && VideoPlaying()) {
         pollSound();
         Process1WindowsMessage();
         msg = gpInputManager->GetEvent();
@@ -3609,7 +3609,7 @@ void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
                 break;
             // fall through
         default:
-            if (videoNeedsUpdate()) {
+            if (VideoNeedsUpdate()) {
                 for (i = 0; i < CONGRATS_COLUMN_COUNT; i++) {
                     x = i * 160;
                     currentFont->DrawBoundedString(
@@ -3644,7 +3644,7 @@ void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
                         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED,
                         -1);
                 }
-                videoDrawRects();
+                VideoDrawRects();
             }
 
             continue;
@@ -3732,11 +3732,11 @@ static void showCongrats(int hsType)
     if (gpGame->bIsCheater)
         strcpy(temp, (*g_generalText)[GENERAL_TEXT_CHEATER]);
     temp[0] = static_cast<char>(toupper(temp[0]));
-    videoOpen(0x23, 0, 0, 0, 0, 1, false, true);
+    VideoOpen(0x23, 0, 0, 0, 0, 1, false, true);
     gpSoundManager->startMP3(
         DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, 1);
     congratsWait(hsType, temp, baseScore, score, dayz);
-    videoClose();
+    VideoClose();
     gpHighScoreManager->AddScoreToHighScore(score, dayz, rating, hsType,
                                            landName.c_str());
     gpMouseManager->ShowPointer(false);
@@ -4930,7 +4930,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
     gpMouseManager->ShowPointer(true);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
-    videoPause();
+    VideoPause();
     if (g_goSolo)
         giDialogTimeout = GameTime::Get() + 2000;
 
@@ -4943,7 +4943,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
         gpWindowManager->doDialog(
             g_normalDialogWindow, normalDialogHandler, 0);
     }
-    videoResume();
+    VideoResume();
 
     delete g_normalDialogWindow;
     gpMouseManager->SetPointer(oldFrame, oldSet);

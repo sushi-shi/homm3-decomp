@@ -167,10 +167,10 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             break;
         case WM_CLOSE:
             if (window == hwndApp && gameUnsaved()) {
-                videoPause();
+                VideoPause();
                 normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                videoResume();
+                VideoResume();
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     DestroyWindow(window);
                 return 0;
@@ -195,7 +195,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                     gpSoundManager->resumeStream();
                     gpSoundManager->resumeSamples();
                     if (!gbRemoteOn)
-                        videoResume();
+                        VideoResume();
                     gpMouseManager->ShowSystemCursor(false);
                     g_appDeactivated = 0;
                 }
@@ -204,7 +204,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                     g_musicWasPlaying = 1;
                 gpSoundManager->pauseSamples();
                 if (!gbRemoteOn)
-                    videoPause();
+                    VideoPause();
                 if (!g_appDeactivated)
                     gpMouseManager->ShowSystemCursor(true);
                 g_appDeactivated = 1;
@@ -255,7 +255,7 @@ void Process1WindowsMessage()
             break;
         }
     }
-    videoNextFrame();
+    VideoNextFrame();
     g_inMessageLoop = 0;
 }
 

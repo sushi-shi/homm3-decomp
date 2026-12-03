@@ -264,13 +264,13 @@ int TCampaignSetWindow::handleMessage(message& msg)
         }
     }
 
-    if (videoNeedsUpdate() || hoverChanged) {
+    if (VideoNeedsUpdate() || hoverChanged) {
         int lastPlate = LAST_PLATE_ID;
         if (g_videoGameState == GAME_CONTEXT_COMPLETE)
             lastPlate = LAST_PLATE_WITH_AB_ID;
         drawWindow(false, SOD_PLATE_ID, lastPlate);
         gpWindowManager->updateScreen(482, 9, 308, 562);
-        videoDrawRects();
+        VideoDrawRects();
     }
 
     return MESSAGE_DISPATCH_CONSUME;

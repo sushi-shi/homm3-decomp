@@ -401,7 +401,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
             memError();
     }
 
-    videoOpen(videoId, 272, 89, 0, 0, 1, true, true);
+    VideoOpen(videoId, 272, 89, 0, 0, 1, true, true);
 }
 
 VA_COMPGEN(0x00471a40, 0x21, SCALAR_DELETING_DTOR, TCombatResultsWindow)
@@ -425,7 +425,7 @@ int TCombatResultsWindow::open(int newPriority, bool update)
 {
     int result = heroWindow::open(newPriority, false);
     drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-    videoDrawCurrentFrame();
+    VideoDrawCurrentFrame();
     if (update)
         gpWindowManager->updateScreen();
     return result;
@@ -436,7 +436,7 @@ DC_ADDRESS(0x069244, 0x24)
 MAC_ADDRESS(0x07fbb8, 0x44)
 void TCombatResultsWindow::close(unsigned char update)
 {
-    videoClose();
+    VideoClose();
     heroWindow::close(update);
 }
 

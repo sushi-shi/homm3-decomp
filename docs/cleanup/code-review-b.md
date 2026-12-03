@@ -142,7 +142,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `cursor.cpp` `validMove` | direction masks 0x83/0x38 (north and south rows) | no name exists |
 | `recruit.cpp` | widget ids 0x1f4..0x230 without enumerators; dialog-exit 0x7800 | header proposals (`EXIT_BUTTON_ID` is class-scoped three times in `townmgr.h`) |
 | `recruit.cpp` `UpdateCost`, `QuickViewRecruit` | `i < 6` walks the non-gold resources | no name for that bound |
-| `spellbookwindow.cpp` | `m_flags & 0x200` (damage spell), `videoPlay(0x24/0x25)`, help indices 0..10 | no names (header proposals) |
+| `spellbookwindow.cpp` | `m_flags & 0x200` (damage spell), `VideoPlay(0x24/0x25)`, help indices 0..10 | no names (header proposals) |
 | `hiscore.cpp` | icon ids `1004 + i`/`1015 + i`, background id 500, rows 11, families 2 | no enumerators |
 | `slider.cpp` `select` | the horizontal knob is a literal 16 wide, the vertical one `m_knobStart` | retail behaviour |
 | `creature_bank.cpp` `split_slot` | `m_armies[...] != -1` | `m_armies` is `int`; the creature domain is not fixed by its type |
@@ -242,7 +242,7 @@ Original bugs marked:
 - `smackmgr.cpp` `openSmackerVideo`: the empty-stem test compares pointers.
 
 Not applied:
-- smackmgr `nextSmackerFrame` 0x320/0x258 and `videoDrawRects`' 800/600
+- smackmgr `NextSmackerFrame` 0x320/0x258 and `VideoDrawRects`' 800/600
   (non-exact): `window.h` is not visible in smackmgr.cpp, and the first
   try failed to compile.
 - drawing `getPrimarySkill(0)` (ballista attack): it is four lines from
@@ -1257,7 +1257,7 @@ For lane A (headers, enums, constants):
 
 For lane C (includes and positions): `inputmgr.h` in combatresultswindow
 and viewarmywindow, and `window.h` in misc (`ReadPrefsFromRegistry`'s
-800/600), smackmgr (`nextSmackerFrame`, `videoDrawRects`), mousemgr,
+800/600), smackmgr (`NextSmackerFrame`, `VideoDrawRects`), mousemgr,
 wingraph and bitmap816 (`zBufferDraw`), would let those sites take the
 screen and key names.
 

@@ -96,9 +96,9 @@ int heroWindow::open(int newPriority, bool update)
         gpWindowManager->screenBitmap->Darken(x + 9, y + height, width - 2, 7);
         gpWindowManager->screenBitmap->Darken(x + 8, y + height, width, 8);
     }
-    if (videoPlaying()) {
+    if (VideoPlaying()) {
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        videoDrawCurrentFrame();
+        VideoDrawCurrentFrame();
         if (update && !(type & BACKDROP)) {
             if (type & DROP_SHADOW)
                 gpWindowManager->updateScreen(x, y, width + 8, height + 8);
@@ -322,7 +322,7 @@ void heroWindow::drawWindow(bool update, int iLowID, int iHighID)
         current = current->nextWidget;
     }
     if (update && !(type & BACKDROP)) {
-        videoDrawCurrentFrame();
+        VideoDrawCurrentFrame();
         if (type & DROP_SHADOW)
             gpWindowManager->updateScreen(x, y, width + 8, height + 8);
         else

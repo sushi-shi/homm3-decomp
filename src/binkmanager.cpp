@@ -45,7 +45,7 @@ BinkManager::BinkManagerStruct BinkManager::g_playingBink;
 
 // DC SetPixelFormat(ulong, ulong, ulong), binkmanager.cpp:123, is a
 // four-byte no-op with no Windows caller. Windows selects Bink's format with
-// BinkDDSurfaceType in OpenBink and videoRealignBuffers; display-mask
+// BinkDDSurfaceType in OpenBink and VideoRealignBuffers; display-mask
 // dispatch calls only ResourceManager and SmackManager.
 // E:\gamedcs\binkmanager.cpp:123
 DC_ADDRESS(0x050a80, 0x4)
@@ -129,7 +129,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
     else
         g_binkSound = 0;
 
-    videoClose();
+    VideoClose();
     g_surfaceType = BinkDDSurfaceType(g_ddsBack);
     g_playingBink.m_id = id;
     g_playingBink.m_paused = 0;
@@ -200,7 +200,7 @@ void BinkManager::RestartBink()
     }
 }
 
-// Like nextSmackerFrame, publish the complete readiness predicate in the
+// Like NextSmackerFrame, publish the complete readiness predicate in the
 // real dirty-state byte before testing it. BinkWait precedes the store and
 // paused frames remain dirty.
 // E:\gamedcs\binkmanager.cpp:252
@@ -254,7 +254,7 @@ void BinkManager::NextBinkFrame()
         BinkNextFrame(video);
     }
     if (g_updateScreen)
-        videoDrawRects();
+        VideoDrawRects();
 }
 
 // E:\gamedcs\binkmanager.cpp:345 () - namespace-qualified entry
@@ -358,8 +358,8 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
             }
             if (aborted)
                 break;
-            if (videoNeedsUpdate())
-                videoDrawRects();
+            if (VideoNeedsUpdate())
+                VideoDrawRects();
         }
         BinkManager::CloseBink();
         if (aborted && g_videoDescriptors[id].m_fadeOnAbort)

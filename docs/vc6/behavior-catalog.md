@@ -575,7 +575,7 @@ strength-reduced loops); `armygrp::Merge` 79.54 (retail keeps distinct
 type/troop walkers, frame 0x8c vs 0x88; ours coalesces).
 - status: open-residual — probe: none
 
-### B20. Address reassociation can expose a flattened accessor — `videoRealignBuffers`, exact
+### B20. Address reassociation can expose a flattened accessor — `VideoRealignBuffers`, exact
 Retail adds `(pitch*y + 2*x)` before the map pointer. Pasted field arithmetic
 remained at 88.92538% across term orders, indexing, casts, shifts and named
 offsets. That did not establish a compiler ceiling: on 2026-09-10, calling
@@ -656,7 +656,7 @@ unfolded, `OnIdle` and `Run` keep the store order).
   `cleanliness/test_board.py` proves unreviewed, unused and evidence-less
   rows fail
 
-### B24. Separate persistent globals from a deferred local aggregate — `videoPlay`, exact
+### B24. Separate persistent globals from a deferred local aggregate — `VideoPlay`, exact
 Retail stores both centered coordinates in `gSmackX`/`gSmackY`, then copies
 them into the `POINT` needed after the playback loop. Computing the `POINT`
 first kept `pos.x` in EBX and capped the row at 87.1912%; direct mutable x/y
@@ -1040,7 +1040,7 @@ exit arm are byte-identical to `while (1)`.
 ### D3. Restore the ordinary helper before diagnosing loop rotation — `VideoClose`, exact
 The former hand-expanded resume/close sequence capped at 95.9231% and made
 retail's three pause-count tests look source-inexpressible. Restoring the
-ordinary `videoResume`, sound-service, `closeSmacker` and `closeBinkVideo`
+ordinary `VideoResume`, sound-service, `CloseSmacker` and `closeBinkVideo`
 calls recovers the natural inline decisions and all 225 retail bytes. Loop,
 guard and goto spellings were valid negative controls within the flattened
 body, but they could not model the missing helper boundary.
@@ -1083,7 +1083,7 @@ instead of else = 97.06).
   folded branchless neg/sbb/neg; nested single-`return 0`: 2 rets, one merged
   fail exit)
 
-A further closed case is `SmackManager::nextSmackerFrame` (0x598eb0):
+A further closed case is `SmackManager::NextSmackerFrame` (0x598eb0):
 assigning the real `g_smackDirty` byte from the complete short-circuit
 predicate, then testing that byte for the early return, produces 100%.
 The call to `_SmackWait` still precedes the store; no intermediate state is
@@ -1488,7 +1488,7 @@ justify an extra operation or helper in `TestLobbied`.
 Extending this comparison to exact functions larger than 500 bytes finds
 two more compare/store/restore/branch sites: `getProtectionValue` at
 `0x43990f` stores state for the expanded duration calculation, and
-`loadSoundHeaders` at `0x598687` stores the opened campaign archive handle
+`LoadSoundHeaders` at `0x598687` stores the opened campaign archive handle
 before a branch that reads and allocates headers. Neither is a constant-bool
 return diamond; neither supplies a missing lobby operation.
 A wider scan of all 12,022 admitted retail function ranges, without a score

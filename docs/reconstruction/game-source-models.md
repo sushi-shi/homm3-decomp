@@ -1293,8 +1293,8 @@ current results after the calls are corrected.
 ### Recovering video callers with canonical header helpers
 
 The video-caller experiment compared the sound guard, resume guard
-and pause-draining loop while retaining the ordinary `videoSoundOnOff`,
-`videoResume` and `videoClose` calls. The shared `serviceSounds` body stays
+and pause-draining loop while retaining the ordinary `VideoSoundOnOff`,
+`VideoResume` and `VideoClose` calls. The shared `serviceSounds` body stays
 inline in its proven `soundmgr.h` owner. The PC retail bodies prove the
 four-handle sound predicate, zero-count protection, decrement-before-resume
 transition and sound/Smacker/Bink close order; Dreamcast's port stubs provide
@@ -1311,20 +1311,20 @@ All 30 tracked rows are compared:
 
 | Function | Before CUR | Recovered CUR |
 | --- | ---: | ---: |
-| `videoClose` | 7.6923% | 38.1538% |
+| `VideoClose` | 7.6923% | 38.1538% |
 | `openSmackerVideo` | 39.1274% | 67.8147% |
 
 Every other tracked score holds, including the two edited helpers. Neither
-caller body changes. The sound-guard-only control recovers `videoClose` but
+caller body changes. The sound-guard-only control recovers `VideoClose` but
 leaves `openSmackerVideo` unchanged. The resume-guard-only control gives `openSmackerVideo`
-73.5019% but leaves `videoClose` at 7.6923%; the combined candidate recovers
+73.5019% but leaves `VideoClose` at 7.6923%; the combined candidate recovers
 more fuzzy-weighted retail bytes across the two functions. No new exact
 function is claimed. The historical 100% peaks remain recovery leads.
 
 The named sequence still shows two expanded `serviceSounds` operations in
-`videoClose` where retail calls them; the final `closeBinkVideo` tail call
+`VideoClose` where retail calls them; the final `closeBinkVideo` tail call
 and the four indirect video-library calls agree. The current source-labelled
-`openSmackerVideo` comparison first diverges at its first `videoClose` site. These
+`openSmackerVideo` comparison first diverges at its first `VideoClose` site. These
 are remaining inlining/context differences, not grounds to move the sound
 helper back into a `.cpp`, flatten the ordinary video helpers, or add a pin.
 The finite guard/loop family bounds this PR's recovery; it does not close
@@ -1455,7 +1455,7 @@ calls. `castSpell` still has a 0x80 frame against retail's 0x94 and different
 shared spell-effect tails. The filter's first remaining difference is the
 vector-base load before its first allocation and the append argument's stack
 slot (-0x24 versus -0x20). `openSmackerVideo` now retains both early sound-service
-calls, as retail does; its later expanded `videoSoundOnOff` still leaves a
+calls, as retail does; its later expanded `VideoSoundOnOff` still leaves a
 `serviceSounds` call where retail calls that ordinary helper. Source-labelled
 comparison first differs at the Smacker-handle guard. These specific residuals
 remain recovery leads; equal call totals are not evidence of equal boundaries.
@@ -1667,7 +1667,7 @@ sound-service visibility restores GetBinkFilePtr's retained calls. Publishing
 the readiness predicate in the actual `g_needsUpdate` byte closes NextBinkFrame's
 idle-return and shared-epilogue layout (see behavior-catalog D5). The pump
 search generator and disposable behavioral fixtures are retired; Git retains
-the earlier experiments. The unlocated three-argument DC `setPixelFormat`
+the earlier experiments. The unlocated three-argument DC `SetPixelFormat`
 interface remains visible in the source carcass, not counted as a retail match.
 
 A separate emission audit found that 0x46aeb0 was incorrectly claimed as
@@ -1695,7 +1695,7 @@ retail comparison for 0x46aeb0 has 55 exact blocks, matching branches, calls
 and relocation destinations, and equal masked assembly. The RVA-based ledger
 audit retains all 4,752 rows and every HIST peak: this batch has one CUR gain
 and no CUR declines. Restoring Bink member names changes the own-source hashes
-of `NextBinkFrame` and `videoClose`, resetting their MAX values to their
+of `NextBinkFrame` and `VideoClose`, resetting their MAX values to their
 unchanged current scores (0% and 38.1538%); their 92.9245% and 100% HIST peaks
 remain available. Every unchanged-source MAX is preserved.
 

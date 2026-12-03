@@ -1494,11 +1494,11 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_ESCAPE:
-        videoPause();
+        VideoPause();
         normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
-        videoResume();
+        VideoResume();
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
             break;
         exitFlag = true;

@@ -233,12 +233,12 @@ static int MainMenuHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_DESELECT:
             if (msg.codeY == TMainMenu::QUIT_ID) {
-                videoPause();
+                VideoPause();
                 if (!g_lobbyLaunched) {
                     normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                                  2, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
-                    videoResume();
+                    VideoResume();
                     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
                         done = 0;
                         break;
@@ -274,11 +274,11 @@ static int MainMenuHandler(message& msg)
         }
     }
 
-    if (videoNeedsUpdate() || updatePlease) {
+    if (VideoNeedsUpdate() || updatePlease) {
         mainMenu->drawWindow(false, TMainMenu::NEW_GAME_ID,
                                TMainMenu::QUIT_ID);
         gpWindowManager->updateScreen(520, 4, 250, 567);
-        videoDrawRects();
+        VideoDrawRects();
     }
 
     if (!done) {
