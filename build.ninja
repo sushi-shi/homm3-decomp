@@ -454,6 +454,13 @@ build build/objdiff/base/soundmgr.obj: cl src/soundmgr.cpp | $
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = soundmgr
 build soundmgr: phony build/objdiff/base/soundmgr.obj
+build build/objdiff/base/unnamed_59b2c0.obj: cl src/unnamed_59b2c0.cpp | $
+    scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
+    scripts/homm3/core/compile_receipt.py config/units.toml $
+    config/project.toml
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  unit = unnamed_59b2c0
+build unnamed_59b2c0: phony build/objdiff/base/unnamed_59b2c0.obj
 build build/objdiff/base/mousemgr.obj: cl src/mousemgr.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
@@ -569,6 +576,13 @@ build build/objdiff/base/dimensiondoorwindow.obj: cl $
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = dimensiondoorwindow
 build dimensiondoorwindow: phony build/objdiff/base/dimensiondoorwindow.obj
+build build/objdiff/base/dpnetwin.obj: cl src/dpnetwin.cpp | $
+    scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
+    scripts/homm3/core/compile_receipt.py config/units.toml $
+    config/project.toml
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  unit = dpnetwin
+build dpnetwin: phony build/objdiff/base/dpnetwin.obj
 build build/objdiff/base/wingraph.obj: cl src/wingraph.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
@@ -1028,6 +1042,13 @@ build build/objdiff/base/rmg.obj: cl src/rmg.cpp | $
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = rmg
 build rmg: phony build/objdiff/base/rmg.obj
+build build/objdiff/base/random_object_placer.obj: cl $
+    src/editor/random_object_placer.cpp | scripts/homm3/core/cc_wrap.py $
+    scripts/homm3/core/project.py scripts/homm3/core/compile_receipt.py $
+    config/units.toml config/project.toml
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  unit = random_object_placer
+build random_object_placer: phony build/objdiff/base/random_object_placer.obj
 build build/objdiff/base/rmg_river.obj: cl src/rmg_river.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
@@ -1674,6 +1695,14 @@ build build/mac/obj/soundmgr.o: mwcc src/soundmgr.cpp | $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = soundmgr
 build mac$:soundmgr: phony build/mac/obj/soundmgr.o
+build build/mac/obj/unnamed_59b2c0.o: mwcc src/unnamed_59b2c0.cpp | $
+    scripts/homm3/mac/cc_wrap.py config/units.toml $
+    config/mac/toolchain.toml config/mac/sdk.toml $
+    include/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
+    scripts/homm3/mac/toolchain.py scripts/homm3/mac/sdk.py $
+    scripts/homm3/mac/object.py config/mac/units.toml
+  unit = unnamed_59b2c0
+build mac$:unnamed_59b2c0: phony build/mac/obj/unnamed_59b2c0.o
 build build/mac/obj/mousemgr.o: mwcc src/mousemgr.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
@@ -1803,6 +1832,14 @@ build build/mac/obj/dimensiondoorwindow.o: mwcc src/dimensiondoorwindow.cpp $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = dimensiondoorwindow
 build mac$:dimensiondoorwindow: phony build/mac/obj/dimensiondoorwindow.o
+build build/mac/obj/dpnetwin.o: mwcc src/dpnetwin.cpp | $
+    scripts/homm3/mac/cc_wrap.py config/units.toml $
+    config/mac/toolchain.toml config/mac/sdk.toml $
+    include/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
+    scripts/homm3/mac/toolchain.py scripts/homm3/mac/sdk.py $
+    scripts/homm3/mac/object.py config/mac/units.toml
+  unit = dpnetwin
+build mac$:dpnetwin: phony build/mac/obj/dpnetwin.o
 build build/mac/obj/wingraph.o: mwcc src/wingraph.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
@@ -2319,6 +2356,14 @@ build build/mac/obj/rmg.o: mwcc src/rmg.cpp | scripts/homm3/mac/cc_wrap.py $
     scripts/homm3/mac/object.py config/mac/units.toml
   unit = rmg
 build mac$:rmg: phony build/mac/obj/rmg.o
+build build/mac/obj/random_object_placer.o: mwcc $
+    src/editor/random_object_placer.cpp | scripts/homm3/mac/cc_wrap.py $
+    config/units.toml config/mac/toolchain.toml config/mac/sdk.toml $
+    include/codewarrior_prefix.h scripts/homm3/mac/profiles.py $
+    scripts/homm3/mac/toolchain.py scripts/homm3/mac/sdk.py $
+    scripts/homm3/mac/object.py config/mac/units.toml
+  unit = random_object_placer
+build mac$:random_object_placer: phony build/mac/obj/random_object_placer.o
 build build/mac/obj/rmg_river.o: mwcc src/rmg_river.cpp | $
     scripts/homm3/mac/cc_wrap.py config/units.toml $
     config/mac/toolchain.toml config/mac/sdk.toml $
@@ -2520,7 +2565,8 @@ build mac-objects: phony build/mac/obj/adler32.o build/mac/obj/compress.o $
     build/mac/obj/playvideo.o build/mac/obj/quickinfowindow.o $
     build/mac/obj/campaignmap.o build/mac/obj/campaignmovie.o $
     build/mac/obj/campaignwindow.o build/mac/obj/adventureoptionswindow.o $
-    build/mac/obj/kbwin.o build/mac/obj/soundmgr.o build/mac/obj/mousemgr.o $
+    build/mac/obj/kbwin.o build/mac/obj/soundmgr.o $
+    build/mac/obj/unnamed_59b2c0.o build/mac/obj/mousemgr.o $
     build/mac/obj/castle.o build/mac/obj/combatcontrolsubwindow.o $
     build/mac/obj/binkmanager.o build/mac/obj/townmgr.o $
     build/mac/obj/bitmap16.o build/mac/obj/bitmap24.o $
@@ -2528,11 +2574,11 @@ build mac-objects: phony build/mac/obj/adler32.o build/mac/obj/compress.o $
     build/mac/obj/customcampaign.o build/mac/obj/customcampaignwindow.o $
     build/mac/obj/questlogwindow.o build/mac/obj/lodfile.o $
     build/mac/obj/towngatewindow.o build/mac/obj/drawing.o $
-    build/mac/obj/dimensiondoorwindow.o build/mac/obj/wingraph.o $
-    build/mac/obj/csprite.o build/mac/obj/text.o build/mac/obj/palette.o $
-    build/mac/obj/army.o build/mac/obj/adventuremapwindow.o $
-    build/mac/obj/philai.o build/mac/obj/cspriteframe.o $
-    build/mac/obj/events.o build/mac/obj/kb.o $
+    build/mac/obj/dimensiondoorwindow.o build/mac/obj/dpnetwin.o $
+    build/mac/obj/wingraph.o build/mac/obj/csprite.o build/mac/obj/text.o $
+    build/mac/obj/palette.o build/mac/obj/army.o $
+    build/mac/obj/adventuremapwindow.o build/mac/obj/philai.o $
+    build/mac/obj/cspriteframe.o build/mac/obj/events.o build/mac/obj/kb.o $
     build/mac/obj/bottomviewsubwindow.o build/mac/obj/recruit.o $
     build/mac/obj/hexcell.o build/mac/obj/town.o build/mac/obj/hero.o $
     build/mac/obj/game.o build/mac/obj/mapcell.o build/mac/obj/cmbtmgr.o $
@@ -2558,7 +2604,8 @@ build mac-objects: phony build/mac/obj/adler32.o build/mac/obj/compress.o $
     build/mac/obj/hillfortwindow.o build/mac/obj/dxplay.o $
     build/mac/obj/error.o build/mac/obj/swapmgr.o build/mac/obj/tradpost.o $
     build/mac/obj/seerhut.o build/mac/obj/sacrifice_window.o $
-    build/mac/obj/rmg.o build/mac/obj/rmg_river.o build/mac/obj/rmg_road.o $
+    build/mac/obj/rmg.o build/mac/obj/random_object_placer.o $
+    build/mac/obj/rmg_river.o build/mac/obj/rmg_road.o $
     build/mac/obj/rmg_voronoi.o build/mac/obj/rmg_support.o $
     build/mac/obj/rmg_terrain.o build/mac/obj/objnames.o $
     build/mac/obj/forcefeedback.o build/mac/obj/objecttype.o $
@@ -2602,7 +2649,8 @@ build objects: phony build/objdiff/base/adler32.obj $
     build/objdiff/base/campaignwindow.obj $
     build/objdiff/base/adventureoptionswindow.obj $
     build/objdiff/base/kbwin.obj build/objdiff/base/soundmgr.obj $
-    build/objdiff/base/mousemgr.obj build/objdiff/base/castle.obj $
+    build/objdiff/base/unnamed_59b2c0.obj build/objdiff/base/mousemgr.obj $
+    build/objdiff/base/castle.obj $
     build/objdiff/base/combatcontrolsubwindow.obj $
     build/objdiff/base/binkmanager.obj build/objdiff/base/townmgr.obj $
     build/objdiff/base/bitmap16.obj build/objdiff/base/bitmap24.obj $
@@ -2612,12 +2660,12 @@ build objects: phony build/objdiff/base/adler32.obj $
     build/objdiff/base/questlogwindow.obj build/objdiff/base/lodfile.obj $
     build/objdiff/base/towngatewindow.obj build/objdiff/base/drawing.obj $
     build/objdiff/base/dimensiondoorwindow.obj $
-    build/objdiff/base/wingraph.obj build/objdiff/base/csprite.obj $
-    build/objdiff/base/text.obj build/objdiff/base/palette.obj $
-    build/objdiff/base/army.obj build/objdiff/base/adventuremapwindow.obj $
-    build/objdiff/base/philai.obj build/objdiff/base/cspriteframe.obj $
-    build/objdiff/base/events.obj build/objdiff/base/kb.obj $
-    build/objdiff/base/bottomviewsubwindow.obj $
+    build/objdiff/base/dpnetwin.obj build/objdiff/base/wingraph.obj $
+    build/objdiff/base/csprite.obj build/objdiff/base/text.obj $
+    build/objdiff/base/palette.obj build/objdiff/base/army.obj $
+    build/objdiff/base/adventuremapwindow.obj build/objdiff/base/philai.obj $
+    build/objdiff/base/cspriteframe.obj build/objdiff/base/events.obj $
+    build/objdiff/base/kb.obj build/objdiff/base/bottomviewsubwindow.obj $
     build/objdiff/base/recruit.obj build/objdiff/base/hexcell.obj $
     build/objdiff/base/town.obj build/objdiff/base/hero.obj $
     build/objdiff/base/game.obj build/objdiff/base/mapcell.obj $
@@ -2650,6 +2698,7 @@ build objects: phony build/objdiff/base/adler32.obj $
     build/objdiff/base/error.obj build/objdiff/base/swapmgr.obj $
     build/objdiff/base/tradpost.obj build/objdiff/base/seerhut.obj $
     build/objdiff/base/sacrifice_window.obj build/objdiff/base/rmg.obj $
+    build/objdiff/base/random_object_placer.obj $
     build/objdiff/base/rmg_river.obj build/objdiff/base/rmg_road.obj $
     build/objdiff/base/rmg_voronoi.obj build/objdiff/base/rmg_support.obj $
     build/objdiff/base/rmg_terrain.obj build/objdiff/base/objnames.obj $
@@ -2695,7 +2744,8 @@ build all: phony build/objdiff/base/adler32.obj $
     build/objdiff/base/campaignwindow.obj $
     build/objdiff/base/adventureoptionswindow.obj $
     build/objdiff/base/kbwin.obj build/objdiff/base/soundmgr.obj $
-    build/objdiff/base/mousemgr.obj build/objdiff/base/castle.obj $
+    build/objdiff/base/unnamed_59b2c0.obj build/objdiff/base/mousemgr.obj $
+    build/objdiff/base/castle.obj $
     build/objdiff/base/combatcontrolsubwindow.obj $
     build/objdiff/base/binkmanager.obj build/objdiff/base/townmgr.obj $
     build/objdiff/base/bitmap16.obj build/objdiff/base/bitmap24.obj $
@@ -2705,12 +2755,12 @@ build all: phony build/objdiff/base/adler32.obj $
     build/objdiff/base/questlogwindow.obj build/objdiff/base/lodfile.obj $
     build/objdiff/base/towngatewindow.obj build/objdiff/base/drawing.obj $
     build/objdiff/base/dimensiondoorwindow.obj $
-    build/objdiff/base/wingraph.obj build/objdiff/base/csprite.obj $
-    build/objdiff/base/text.obj build/objdiff/base/palette.obj $
-    build/objdiff/base/army.obj build/objdiff/base/adventuremapwindow.obj $
-    build/objdiff/base/philai.obj build/objdiff/base/cspriteframe.obj $
-    build/objdiff/base/events.obj build/objdiff/base/kb.obj $
-    build/objdiff/base/bottomviewsubwindow.obj $
+    build/objdiff/base/dpnetwin.obj build/objdiff/base/wingraph.obj $
+    build/objdiff/base/csprite.obj build/objdiff/base/text.obj $
+    build/objdiff/base/palette.obj build/objdiff/base/army.obj $
+    build/objdiff/base/adventuremapwindow.obj build/objdiff/base/philai.obj $
+    build/objdiff/base/cspriteframe.obj build/objdiff/base/events.obj $
+    build/objdiff/base/kb.obj build/objdiff/base/bottomviewsubwindow.obj $
     build/objdiff/base/recruit.obj build/objdiff/base/hexcell.obj $
     build/objdiff/base/town.obj build/objdiff/base/hero.obj $
     build/objdiff/base/game.obj build/objdiff/base/mapcell.obj $
@@ -2743,6 +2793,7 @@ build all: phony build/objdiff/base/adler32.obj $
     build/objdiff/base/error.obj build/objdiff/base/swapmgr.obj $
     build/objdiff/base/tradpost.obj build/objdiff/base/seerhut.obj $
     build/objdiff/base/sacrifice_window.obj build/objdiff/base/rmg.obj $
+    build/objdiff/base/random_object_placer.obj $
     build/objdiff/base/rmg_river.obj build/objdiff/base/rmg_road.obj $
     build/objdiff/base/rmg_voronoi.obj build/objdiff/base/rmg_support.obj $
     build/objdiff/base/rmg_terrain.obj build/objdiff/base/objnames.obj $
@@ -2789,7 +2840,8 @@ build build/exe/HEROES3.candidate.EXE: link build/objdiff/base/adler32.obj $
     build/objdiff/base/campaignwindow.obj $
     build/objdiff/base/adventureoptionswindow.obj $
     build/objdiff/base/kbwin.obj build/objdiff/base/soundmgr.obj $
-    build/objdiff/base/mousemgr.obj build/objdiff/base/castle.obj $
+    build/objdiff/base/unnamed_59b2c0.obj build/objdiff/base/mousemgr.obj $
+    build/objdiff/base/castle.obj $
     build/objdiff/base/combatcontrolsubwindow.obj $
     build/objdiff/base/binkmanager.obj build/objdiff/base/townmgr.obj $
     build/objdiff/base/bitmap16.obj build/objdiff/base/bitmap24.obj $
@@ -2799,12 +2851,12 @@ build build/exe/HEROES3.candidate.EXE: link build/objdiff/base/adler32.obj $
     build/objdiff/base/questlogwindow.obj build/objdiff/base/lodfile.obj $
     build/objdiff/base/towngatewindow.obj build/objdiff/base/drawing.obj $
     build/objdiff/base/dimensiondoorwindow.obj $
-    build/objdiff/base/wingraph.obj build/objdiff/base/csprite.obj $
-    build/objdiff/base/text.obj build/objdiff/base/palette.obj $
-    build/objdiff/base/army.obj build/objdiff/base/adventuremapwindow.obj $
-    build/objdiff/base/philai.obj build/objdiff/base/cspriteframe.obj $
-    build/objdiff/base/events.obj build/objdiff/base/kb.obj $
-    build/objdiff/base/bottomviewsubwindow.obj $
+    build/objdiff/base/dpnetwin.obj build/objdiff/base/wingraph.obj $
+    build/objdiff/base/csprite.obj build/objdiff/base/text.obj $
+    build/objdiff/base/palette.obj build/objdiff/base/army.obj $
+    build/objdiff/base/adventuremapwindow.obj build/objdiff/base/philai.obj $
+    build/objdiff/base/cspriteframe.obj build/objdiff/base/events.obj $
+    build/objdiff/base/kb.obj build/objdiff/base/bottomviewsubwindow.obj $
     build/objdiff/base/recruit.obj build/objdiff/base/hexcell.obj $
     build/objdiff/base/town.obj build/objdiff/base/hero.obj $
     build/objdiff/base/game.obj build/objdiff/base/mapcell.obj $
@@ -2837,6 +2889,7 @@ build build/exe/HEROES3.candidate.EXE: link build/objdiff/base/adler32.obj $
     build/objdiff/base/error.obj build/objdiff/base/swapmgr.obj $
     build/objdiff/base/tradpost.obj build/objdiff/base/seerhut.obj $
     build/objdiff/base/sacrifice_window.obj build/objdiff/base/rmg.obj $
+    build/objdiff/base/random_object_placer.obj $
     build/objdiff/base/rmg_river.obj build/objdiff/base/rmg_road.obj $
     build/objdiff/base/rmg_voronoi.obj build/objdiff/base/rmg_support.obj $
     build/objdiff/base/rmg_terrain.obj build/objdiff/base/objnames.obj $

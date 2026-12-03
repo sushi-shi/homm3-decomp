@@ -28,7 +28,7 @@ Retail's Rich header counts more C++ objects than the tree first linked.
 The table shows objects without any surviving function, each between two
 alphabetical neighbours. Dreamcast's module roster (its `sstModule`
 records, in link order, which is the same alphabetical order reversed)
-names most of them; four are units now:
+names most of them; seven are units now:
 
 | Retail entries | Between | Object |
 | --- | --- | --- |
@@ -36,9 +36,9 @@ names most of them; four are units now:
 | guard 0x4d5b80 | gametypewindow, `global` | `genericresource` (unit). Dreamcast defines `TGenericResource` (constructor, destructor); removed likewise |
 | mask run 0x4d5ba0, 0x4d5f70, 0x4d5f90, guard 0x4d5fb0 | `genericresource`, gzinflatebuf | `global` (unit): see below |
 | 0x52bda0 (a `std::vector` at 0x69ccd8, cleanup 0x52bdd0), guard 0x52bdf0 | philai, puzzlewindow | `playvideo` (unit). Dreamcast has `playvideo` and, behind it, `precompiledheaders` in this slot; the second contributes nothing in Dreamcast. If retail linked it too, the guard may be its and the vector's source reached no `<string>` |
-| guard 0x491f00 | dimensiondoorwindow, drawing | not a unit. Dreamcast's `dpnetwin.obj` sits exactly there and is functionless in Dreamcast too (its one contribution is `_GUID_Heroes3` in `.rdata`) |
-| mask run 0x54df90, guard 0x54e360 | rmg, recruit | not a unit. Dreamcast has nothing between quicktownwindow and recruit; the map editor's `random_object_placer` would sort there if rmg's source was named `random_map*` |
-| mask run 0x59b2c0, guard 0x59b690 | soundmgr, spellbookwindow | not a unit. Dreamcast has nothing between soundmgr and spellbookwindow: a source added after it |
+| guard 0x491f00 | dimensiondoorwindow, drawing | `dpnetwin` (unit). Dreamcast's `dpnetwin.obj` sits exactly there and is functionless in Dreamcast too; its one contribution is `_GUID_Heroes3` in `.rdata`, which retail holds at 0x63dc18 between dimensiondoorwindow's and dxplay's vtables. The unit defines the GUID (it was in remote.cpp) |
+| mask run 0x54df90, guard 0x54e360 | rmg, recruit | `random_object_placer` (unit, `src/editor/random_object_placer.cpp` on the game profile). The map editor's RTTI spells `Editor\random_object_placer.cpp`, which sorts behind the RMG source and ahead of recruit; in the game nothing references its functions, and the linked object leaves exactly the masks, the guard and 40 bytes of `.bss`, as retail's does |
+| mask run 0x59b2c0, guard 0x59b690 | soundmgr, spellbookwindow | `unnamed_59b2c0` (unit, placeholder name). Dreamcast has nothing between soundmgr and spellbookwindow and no editor source sorts there: a source added later whose surviving content is its includes (retail's `.bss` has room for one mask set and nothing else between the neighbours' objects) |
 
 ### `global`
 

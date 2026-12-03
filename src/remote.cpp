@@ -52,11 +52,6 @@ VA_COMPGEN(0x00552260, 0x2A, STATIC_CTOR, logFile)
 DATA(0x0069d608) CNetPlayerInfo g_thisNetPlayerInfo;
 DATA(0x0069d630) CTurnDuration g_turnDuration;
 
-DATA(0x0063dc18) const GUID guidHeroes3 = {
-    0x8b743aa0, 0x53b2, 0x11d2,
-    { 0x80, 0x8a, 0x00, 0x60, 0x08, 0x95, 0xfb, 0x43 }
-};
-
 // DPSD's recursion guard. Dreamcast publishes this compiland-local byte as
 // `__inside__`; retail's two inlined error paths fix it at 0x69d814.
 DATA(0x0069d814) static unsigned char g_inside;
