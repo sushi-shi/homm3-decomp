@@ -532,7 +532,7 @@ static long getMultiHeadBonus(long our_group, const army* our_army, long our_hex
     for (long i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
         if ((validDirections & (1 << i)) == 0)
             continue;
-        long hex = our_army->getAdjacentHex(our_hex, i);
+        long hex = our_army->get_adjacent_hex(our_hex, i);
         if (!gpCombatManager->validHex(hex))
             continue;
         army* target = gpCombatManager->cell[hex].get_army();
@@ -560,8 +560,8 @@ MAC_ADDRESS(0x03ce78, 0x160)
 static long getBreathBonus(long our_group, const army* our_army, long our_hex, long troop_count, const army* enemy, long enemy_hex, const type_AI_combat_parameters& estimate)
 {
     long direction = our_army->getAttackDirection(our_hex, enemy, enemy_hex);
-    long breathHex = our_army->getAdjacentHex(our_hex, direction);
-    long hex = our_army->getAdjacentCellIndex(breathHex, direction);
+    long breathHex = our_army->get_adjacent_hex(our_hex, direction);
+    long hex = our_army->GetAdjacentCellIndex(breathHex, direction);
     if (!gpCombatManager->validHex(hex))
         return 0;
     army* target = gpCombatManager->cell[hex].get_army();

@@ -607,7 +607,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
     if (!gConfig.iCombatGridLevel && !InPlacementPhase)
         return;
 
-    thisArmy->getAttackMask(thisArmy->gridIndex, 2, -1);
+    thisArmy->GetAttackMask(thisArmy->gridIndex, 2, -1);
     memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
 
     int side = thisArmy->getControllingSide();

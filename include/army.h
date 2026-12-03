@@ -811,7 +811,7 @@ public:
     void considerAttack(const army* enemy, long value,
                          long attack_distance);
     bool enemyIsAdjacent(const army* excluded) const;
-    unsigned getAttackMask(int currIndex, int criteria,
+    unsigned GetAttackMask(int currIndex, int criteria,
                            int iLiteralTargetIndex) const;
     long getAdjustedAttack(const army* enemy,
                              bool ranged_attack) const;
@@ -855,7 +855,7 @@ public:
                                  bool ranged,
                                  const army* excluded) const;
     long getValidCaliphSpells(const army* target) const;
-    int getBestDirection(int currIndex, int destIndex, int currMask);
+    int GetBestDirection(int currIndex, int destIndex, int currMask);
     bool isAdjacent(const army& other_army) const;
     bool isAdjacent(int arg) const;
     bool isEnemy(const army* arg) const;
@@ -864,14 +864,14 @@ public:
     bool moveTo(int hex, bool restore_facing);
     void newTurn();
     void setAIExpectedDamage(long arg);
-    int findPath(int fpTargetCellIndex, int maxMoves,
+    int FindPath(int fpTargetCellIndex, int maxMoves,
                  unsigned char bMoveUnlimited,
                  unsigned char bLiteralTarget);
     void setRetaliationCount();
-    int validAttack(int currIndex, int direction, int criteria,
+    int ValidAttack(int currIndex, int direction, int criteria,
                     int iLiteralIndex, int* testCellIndex) const;
     void resetPath();
-    unsigned char validPath(int destIndex, unsigned char bLiteralTest);
+    unsigned char ValidPath(int destIndex, unsigned char bLiteralTest);
     // Original ValidFlight@@QBA_NH_N.
     bool ValidFlight(int destIndex, bool bLiteralTest) const;
     int validRange(int destIndex);
@@ -920,9 +920,9 @@ public:
     int offsetToFront(int direction) const;
     void processDeath(int bFadeElementals);
     int otherArmyAdjacent(int OAgroup, int OAindex);
-    int getAdjacentCellIndex(int currIndex, int direction) const;
-    long getAdjacentHex(long hex, long direction) const;
-    long getAdjacentHex(long direction) const;
+    int GetAdjacentCellIndex(int currIndex, int direction) const;
+    long get_adjacent_hex(long hex, long direction) const;
+    long get_adjacent_hex(long direction) const;
     long getAttackDirection(long our_hex, const army* enemy,
                               long enemy_hex) const;
     inline long getAttackDirection(long our_hex, const army* enemy) const;
@@ -1221,9 +1221,9 @@ inline bool army::cannotAttack() const
 
     // E:\gamedcs\Army.h:864
 DC_ADDRESS(0x027e70, 0x1c)
-inline long army::getAdjacentHex(long direction) const
+inline long army::get_adjacent_hex(long direction) const
     {
-        return getAdjacentHex(gridIndex, direction);
+        return get_adjacent_hex(gridIndex, direction);
     }
 
     // E:\gamedcs\Army.h:869

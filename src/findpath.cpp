@@ -962,7 +962,7 @@ void searchArray::markTeleport(const army* current_army, long current_group)
 
             long direction = enemy->is(creatureDoubleWide) ? 8 : 6;
             while (direction-- > 0) {
-                long adjacent = enemy->getAdjacentHex(direction);
+                long adjacent = enemy->get_adjacent_hex(direction);
                 if (gpCombatManager->validHex(adjacent)) {
                     pathCell* adjacentCell = getHex(adjacent);
                     if (adjacentCell->visited)
@@ -1043,8 +1043,8 @@ bool searchArray::buildCombatPath(const army* current_army,
     while (end_hex != start_hex) {
         pathCell* pCell = getHex(end_hex);
         result.push_back(pCell);
-        end_hex = current_army->getAdjacentCellIndex(
-            end_hex, oppositeDirection(pCell->direction));
+        end_hex = current_army->GetAdjacentCellIndex(
+            end_hex, OppositeDirection(pCell->direction));
     }
     return result.size() > 0;
 }
@@ -1183,7 +1183,7 @@ bool searchArray::findCombatPath(const army* current_army,
         long adjacent;
         long direction;
         for (direction = 0; direction < COMBAT_DIRECTION_COUNT; direction++) {
-            adjacent = current_army->getAdjacentCellIndex(hex, direction);
+            adjacent = current_army->GetAdjacentCellIndex(hex, direction);
             if (!combatManager::validHex(adjacent))
                 continue;
 

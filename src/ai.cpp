@@ -759,7 +759,7 @@ bool combatManager::moveToward(const army* current_army, long target_hex, const 
                         pathIndex--, step--, moveLeft--) {
                     if (moveLeft <= 0)
                         break;
-                    hex = const_cast<army*>(current_army)->getAdjacentCellIndex(
+                    hex = const_cast<army*>(current_army)->GetAdjacentCellIndex(
                             hex, gpSearchArray->getStep(pathIndex));
                     if (!validHex(hex))
                         break;
@@ -927,7 +927,7 @@ void combatManager::markFriendlyArmies(const army* our_army, long* enemy_attacks
             continue;
         long count = (friendly->is(creatureDoubleWide)) ? 8 : 6;
         for (long direction = count; direction-- > 0; ) {
-            long hex = friendly->getAdjacentHex(direction);
+            long hex = friendly->get_adjacent_hex(direction);
             if (!combatManager::validHex(hex))
                 continue;
             if (areaEffect != 0) {
@@ -941,7 +941,7 @@ void combatManager::markFriendlyArmies(const army* our_army, long* enemy_attacks
                     enemy_attacks[hex] = floorValue;
             }
             if (friendly->is(creatureHasExtendedAttack)) {
-                long farHex = friendly->getAdjacentCellIndex(hex, direction);
+                long farHex = friendly->GetAdjacentCellIndex(hex, direction);
                 if (!combatManager::validHex(farHex))
                     continue;
                 enemy_attacks[farHex] -= meleeValue;
@@ -1033,7 +1033,7 @@ void combatManager::markMultiheadedEnemy(const army* our_army, const army* enemy
             for (long direction = count; direction-- > 0; ) {
                 if ((directions & (1 << direction)) == 0)
                     continue;
-                long target = enemy->getAdjacentHex(hex, direction);
+                long target = enemy->get_adjacent_hex(hex, direction);
                 if (!validHex(target))
                     continue;
                 if (counted[target])
@@ -1057,7 +1057,7 @@ MAC_ADDRESS(0x021a9c, 0x124)
 static void findAttackHexes(const army* ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray* currentSearchArray, std::vector<long>* result)
 {
     for (long direction = start; direction < stop; direction++) {
-        long hex = ourArmy->getAdjacentHex(targetHex, direction);
+        long hex = ourArmy->get_adjacent_hex(targetHex, direction);
         if (!combatManager::validHex(hex))
             continue;
         const pathCell* cell = currentSearchArray->getHex(hex);
@@ -1170,7 +1170,7 @@ bool combatManager::chooseDefenseHex(const army* currentArmy, const army* client
     for (long direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
         if (direction >= COMBAT_DIRECTION_COUNT && !client->is(creatureDoubleWide))
             continue;
-        long hex = client->getAdjacentHex(direction);
+        long hex = client->get_adjacent_hex(direction);
         if (!combatManager::validHex(hex))
             continue;
         hexcell* tcell = &cell[hex];
@@ -1990,7 +1990,7 @@ void combatManager::placeShooter(const army* current_army)
         for (long dir = 0; dir < COMBAT_DIRECTION_WIDE_LOWER + 1; dir++) {
             if (dir >= COMBAT_DIRECTION_COUNT && !current_army->is(creatureDoubleWide))
                 continue;
-            long adjacent = current_army->getAdjacentHex(newHex, dir);
+            long adjacent = current_army->get_adjacent_hex(newHex, dir);
             if (!validHex(adjacent))
                 continue;
             army* other = cell[adjacent].get_army();
@@ -2171,7 +2171,7 @@ void combatManager::simulateMeleeAttack(army* current_army, long hex,
         while (direction-- > 0) {
             if (!(directions & (1 << direction)))
                 continue;
-            long adjacent = current_army->getAdjacentHex(hex, direction);
+            long adjacent = current_army->get_adjacent_hex(hex, direction);
             if (!validHex(adjacent))
                 continue;
             army* victim = cell[adjacent].get_army();
@@ -2194,8 +2194,8 @@ void combatManager::simulateMeleeAttack(army* current_army, long hex,
     if (current_army->is(creatureHasExtendedAttack)) {
         long direction = current_army->getAttackDirection(hex, target,
                                                             enemy_hex);
-        long behindHex = current_army->getAdjacentHex(hex, direction);
-        behindHex = current_army->getAdjacentCellIndex(behindHex, direction);
+        long behindHex = current_army->get_adjacent_hex(hex, direction);
+        behindHex = current_army->GetAdjacentCellIndex(behindHex, direction);
         if (!validHex(behindHex))
             return;
         army* behind = cell[behindHex].get_army();

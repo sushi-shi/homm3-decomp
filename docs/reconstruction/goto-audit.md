@@ -371,7 +371,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 
 | Function | Before | After |
 | --- | ---: | ---: |
-| `army::validPath` | 95.7377% | **100%** |
+| `army::ValidPath` | 95.7377% | **100%** |
 | `type_AI_spellcaster::shouldAttackNow` | 86.6781% | **94.2671%** |
 | `game::load` | 60.5547% | **76.9004%** |
 | `game::save` | 76.9208% | **96.5761%** |

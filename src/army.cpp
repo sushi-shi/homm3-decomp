@@ -825,7 +825,7 @@ void army::addAura()
         count = 6;
 
     while (count-- > 0) {
-        long hex = getAdjacentHex(count);
+        long hex = get_adjacent_hex(count);
         if (!gpCombatManager->validHex(hex))
             continue;
         army* other = gpCombatManager->cell[hex].get_army();
@@ -946,7 +946,7 @@ void army::walk(int direction, bool end_walk, bool initial_walk)
         setupAnimation();
     if (needToTurn(direction))
         turn(initial_walk);
-    int next_cell = getAdjacentCellIndex(gridIndex, direction);
+    int next_cell = GetAdjacentCellIndex(gridIndex, direction);
     g_walkingFrom = gridIndex;
     g_walkingTo = next_cell;
     g_walkingYMod = 0;
@@ -1108,7 +1108,7 @@ void army::animateMissile(army* armyToAttack)
 // wields the Ammo Cart, and the damage routes three ways: the Magog's
 // fireball and the two Liches' death cloud each play their pseudo-spell's
 // effect sprite over the target hex and splash every stack on the seven
-// hexes (centre + six neighbours, getAdjacentCellIndexNoArmy), where the
+// hexes (centre + six neighbours, GetAdjacentCellIndexNoArmy), where the
 // cloud spares non-living stacks on the OUTER six; everything else is
 // one damageEnemy call on the target alone.
 VA(0x0043f900, 0x7F9)
@@ -1154,7 +1154,7 @@ void army::rangeAttack(army* armyToAttack)
             if (i == COMBAT_DIRECTION_COUNT)
                 hex = targetCellIndex;
             else
-                hex = getAdjacentCellIndexNoArmy(targetCellIndex, i);
+                hex = GetAdjacentCellIndexNoArmy(targetCellIndex, i);
             hexcell* cell = &gpCombatManager->cell[hex];
             if (!gpCombatManager->validHex(hex) || !cell->HasArmy())
                 continue;
@@ -1212,7 +1212,7 @@ void army::rangeAttack(army* armyToAttack)
             if (i == COMBAT_DIRECTION_COUNT)
                 hex = targetCellIndex;
             else
-                hex = getAdjacentCellIndexNoArmy(targetCellIndex, i);
+                hex = GetAdjacentCellIndexNoArmy(targetCellIndex, i);
             hexcell* cell = &gpCombatManager->cell[hex];
             if (!gpCombatManager->validHex(hex) || !cell->HasArmy())
                 continue;
@@ -1339,7 +1339,7 @@ void army::doMultiHeadAttack(unsigned attackMask, int* damage, int* killed,
     for (int i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
         if (attackMask & (1 << i))
             continue;
-        long hex = getAdjacentHex(i);
+        long hex = get_adjacent_hex(i);
         if (!gpCombatManager->validHex(hex))
             continue;
         army* target = gpCombatManager->cell[hex].get_army();
@@ -1743,9 +1743,9 @@ bool army::doAttack(army* armyToAttack, int direction)
     gpCombatManager->resetHitByCreature();
     if (is(creatureMultiHeaded)) {
         if (spellInfluence[eSpellBerserk])
-            attackMask = getAttackMask(gridIndex, 2, -1);
+            attackMask = GetAttackMask(gridIndex, 2, -1);
         else
-            attackMask = getAttackMask(gridIndex, 1, -1);
+            attackMask = GetAttackMask(gridIndex, 1, -1);
         if (armyType == eCreatureCerberus) {
             unsigned mask = 0xff;
             mask &= ~(1u << direction);
@@ -1756,8 +1756,8 @@ bool army::doAttack(army* armyToAttack, int direction)
     } else {
         armyToAttack->hitByCreature = 1;
         if (is(creatureHasExtendedAttack)) {
-            int adjacentHex = getAdjacentHex(direction);
-            long behindHex = getAdjacentCellIndex(adjacentHex, direction);
+            int adjacentHex = get_adjacent_hex(direction);
+            long behindHex = GetAdjacentCellIndex(adjacentHex, direction);
             if (gpCombatManager->validHex(behindHex)) {
                 behind = gpCombatManager->cell[behindHex].get_army();
                 if (behind) {
@@ -1854,7 +1854,7 @@ MAC_ADDRESS(0x04d8c0, 0x36c)
 void army::doAttack(int direction)
 {
     iDrawPriority = 6;
-    int hex = getAdjacentHex(direction);
+    int hex = get_adjacent_hex(direction);
     if (!gpCombatManager->validHex(hex))
         return;
     army* armyToAttack = gpCombatManager->cell[hex].get_army();
@@ -1943,7 +1943,7 @@ MAC_ADDRESS(0x04dc70, 0x3a4)  // anchor-global
 bool army::walkTo(int destIndex, bool restore_facing)
 {
     groupToAttack = indexToAttack = -1;
-    if (!findPath(destIndex, getSpeed(), 0, 0))
+    if (!FindPath(destIndex, getSpeed(), 0, 0))
         return false;
     int saveFacing = facing;
     removeAura();
@@ -1963,7 +1963,7 @@ bool army::walkTo(int destIndex, bool restore_facing)
     joustBonus = last - stop + 1;
     for (long i = last; i >= stop; i--) {
         const int direction = gpSearchArray->getStep(i);
-        const int nextCell = getAdjacentCellIndex(gridIndex, direction);
+        const int nextCell = GetAdjacentCellIndex(gridIndex, direction);
         if (gpCombatManager->shouldLowerDoor(this, nextCell)) {
             if (!initialWalk) {
                 endWalk();
@@ -1986,7 +1986,7 @@ bool army::walkTo(int destIndex, bool restore_facing)
                 .m_isVisible = 1;
         }
         if (is(creatureDoubleWide)) {
-            const int nextCell = getAdjacentCellIndex(gridIndex, direction)
+            const int nextCell = GetAdjacentCellIndex(gridIndex, direction)
                                  + offsetToFront(-1);
             if (gpSearchArray
                     ->isMoat(static_cast<short>(nextCell))) {
@@ -3342,7 +3342,7 @@ long army::getAttackDirection(long our_hex, const army* enemy,
         secondHex = enemy_hex + enemy->offsetToFront(-1);
     for (long direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
         if (direction < COMBAT_DIRECTION_COUNT || is(creatureDoubleWide)) {
-            long hex = getAdjacentHex(our_hex, direction);
+            long hex = get_adjacent_hex(our_hex, direction);
             if (hex == enemy_hex || hex == secondHex)
                 return direction;
         }
@@ -3359,7 +3359,7 @@ inline long army::getAttackDirection(long our_hex, const army* enemy) const
     long direction = 0;
     for (;;) {
         if (direction < COMBAT_DIRECTION_COUNT || is(creatureDoubleWide)) {
-            long hex = getAdjacentHex(our_hex, direction);
+            long hex = get_adjacent_hex(our_hex, direction);
             if (combatManager::validHex(hex)
                 && enemy == gpCombatManager->cell[hex].get_army()) {
                 if (!needToTurn(direction))
@@ -4068,7 +4068,7 @@ int army::canFit(int destIndex, int bAllowShifting, int* iNewDestIndex) const
     if (!is(creatureDoubleWide))
         return 1;
 
-    int otherIndex = getAdjacentCellIndex(destIndex, facing ? 1 : 4);
+    int otherIndex = GetAdjacentCellIndex(destIndex, facing ? 1 : 4);
     if (!combatManager::validHex(otherIndex))
         return 0;
     if (combatManager::inInvisibleColumn(otherIndex))
@@ -4082,7 +4082,7 @@ int army::canFit(int destIndex, int bAllowShifting, int* iNewDestIndex) const
     }
 
     if (bAllowShifting) {
-        int shiftedIndex = getAdjacentCellIndex(destIndex, facing ? 4 : 1);
+        int shiftedIndex = GetAdjacentCellIndex(destIndex, facing ? 4 : 1);
         if (!combatManager::validHex(shiftedIndex))
             return 0;
         if (combatManager::inInvisibleColumn(shiftedIndex))

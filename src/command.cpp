@@ -1417,7 +1417,7 @@ int combatManager::getCommand(int newIndex)
                 return SELECT_SPECIAL_ATTACK_BROKEN;
             return SELECT_SPECIAL_ATTACK;
         }
-        if (currentArmy->validPath(newIndex, 0))
+        if (currentArmy->ValidPath(newIndex, 0))
             return currentArmy->armyType == eCreatureBallista
                 ? SELECT_SPECIAL_ATTACK : SELECT_ATTACK;
 

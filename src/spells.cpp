@@ -4013,7 +4013,7 @@ void combatManager::mirrorImage(int targetIndex, int level)
                             {
                                 for (int hexCount = 0; hexCount < distance;
                                      hexCount++) {
-                                    hex = getAdjacentCellIndexNoArmy(hex, dir);
+                                    hex = GetAdjacentCellIndexNoArmy(hex, dir);
                                     if (validHex(hex) && !inInvisibleColumn(hex) &&
                                         source->canFit(hex, 0, NULL)) {
                                         addArmy(currControl, source->armyType,

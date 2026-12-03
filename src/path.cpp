@@ -9,7 +9,7 @@
 VA(0x005239d0, 0x96)
 DC_ADDRESS(0x10c918, 0x8a)
 MAC_ADDRESS(0x13cd64, 0xe8)
-int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlimited, unsigned char bLiteralTarget)
+int army::FindPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlimited, unsigned char bLiteralTarget)
 {
     if (!combatManager::validHex(fpTargetCellIndex))
         return 0;
@@ -29,11 +29,11 @@ int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlim
 VA(0x00523a70, 0xA8)
 DC_ADDRESS(0x10c9a4, 0x48)
 MAC_ADDRESS(0x13ce4c, 0x9c)
-unsigned char army::validPath(int destIndex, unsigned char bLiteralTest)
+unsigned char army::ValidPath(int destIndex, unsigned char bLiteralTest)
 {
     if (!combatManager::validHex(destIndex))
         return 0;
-    if (!findPath(destIndex, getSpeed(), 0, bLiteralTest))
+    if (!FindPath(destIndex, getSpeed(), 0, bLiteralTest))
         return 0;
     targetCellIndex = destIndex;
     return 1;
@@ -42,7 +42,7 @@ unsigned char army::validPath(int destIndex, unsigned char bLiteralTest)
 VA(0x00523b20, 0x89)
 DC_ADDRESS(0x10c9ec, 0x7e)
 MAC_ADDRESS(0x13cee8, 0xa8)
-unsigned army::getAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
+unsigned army::GetAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
 {
     int testCellIndex;
     unsigned char twoHex = static_cast<unsigned char>(is(creatureDoubleWide));
@@ -51,7 +51,7 @@ unsigned army::getAttackMask(int currIndex, int criteria, int iLiteralTargetInde
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
     int dirs = twoHex ? 8 : 6;
     for (int i = 0; i < dirs; i++) {
-        if (!validAttack(currIndex, i, criteria, iLiteralTargetIndex, &testCellIndex))
+        if (!ValidAttack(currIndex, i, criteria, iLiteralTargetIndex, &testCellIndex))
             mask |= bit;
         bit <<= 1;
     }
@@ -61,37 +61,37 @@ unsigned army::getAttackMask(int currIndex, int criteria, int iLiteralTargetInde
 VA(0x00523bb0, 0x1DF)
 DC_ADDRESS(0x10ca6c, 0x18a)
 MAC_ADDRESS(0x13cf90, 0x240)
-int army::validAttack(int currIndex, int direction, int criteria, int iLiteralIndex, int* testCellIndex) const
+int army::ValidAttack(int currIndex, int direction, int criteria, int iLiteralIndex, int* testCellIndex) const
 {
     if (!combatManager::validHex(currIndex))
         return 0;
     int other = currIndex;
     if (is(creatureDoubleWide)) {
         if (direction == COMBAT_DIRECTION_WIDE_UPPER) {
-            *testCellIndex = getAdjacentCellIndex(currIndex,
+            *testCellIndex = GetAdjacentCellIndex(currIndex,
                 facing ? COMBAT_DIRECTION_NORTHEAST : COMBAT_DIRECTION_NORTHWEST);
         } else if (direction == COMBAT_DIRECTION_WIDE_LOWER) {
-            *testCellIndex = getAdjacentCellIndex(currIndex,
+            *testCellIndex = GetAdjacentCellIndex(currIndex,
                 facing ? COMBAT_DIRECTION_SOUTHEAST : COMBAT_DIRECTION_SOUTHWEST);
         } else {
             switch (facing) {
                 case FACING_ATTACKER:
                     if (direction >= COMBAT_DIRECTION_SOUTHWEST)
-                        other = getAdjacentCellIndex(currIndex,
+                        other = GetAdjacentCellIndex(currIndex,
                                                      COMBAT_DIRECTION_WEST);
                     break;
                 case FACING_DEFENDER:
                     if (direction <= COMBAT_DIRECTION_SOUTHEAST)
-                        other = getAdjacentCellIndex(currIndex,
+                        other = GetAdjacentCellIndex(currIndex,
                                                      COMBAT_DIRECTION_EAST);
                     break;
             }
             if (other == -1)
                 return 0;
-            *testCellIndex = getAdjacentCellIndex(other, direction);
+            *testCellIndex = GetAdjacentCellIndex(other, direction);
         }
     } else {
-        *testCellIndex = getAdjacentCellIndex(currIndex, direction);
+        *testCellIndex = GetAdjacentCellIndex(currIndex, direction);
     }
     if (!combatManager::validHex(*testCellIndex))
         return 0;
@@ -118,7 +118,7 @@ int army::validAttack(int currIndex, int direction, int criteria, int iLiteralIn
 VA(0x00523d90, 0x57)
 DC_ADDRESS(0x10cbf8, 0x88)
 MAC_ADDRESS(0x13d1d0, 0x90)
-int army::getAdjacentCellIndex(int currIndex, int direction) const
+int army::GetAdjacentCellIndex(int currIndex, int direction) const
 {
     if (!combatManager::validHex(currIndex))
         return -1;
@@ -134,7 +134,7 @@ int army::getAdjacentCellIndex(int currIndex, int direction) const
 VA(0x00523df0, 0x86)
 DC_ADDRESS(0x10cc80, 0x5a)
 MAC_ADDRESS(0x13d260, 0x8c)
-long army::getAdjacentHex(long hex, long direction) const
+long army::get_adjacent_hex(long hex, long direction) const
 {
     // Dreamcast path.cpp:271 calls OffsetToFront(-1) for the double-wide
     // adjustment.
@@ -148,13 +148,13 @@ long army::getAdjacentHex(long hex, long direction) const
             hex += offsetToFront(-1);
         }
     }
-    return getAdjacentCellIndex(hex, direction);
+    return GetAdjacentCellIndex(hex, direction);
 }
 
 VA(0x00523e80, 0x3B)
 DC_ADDRESS(0x10ccdc, 0x4c)
 MAC_ADDRESS(0x13d2ec, 0x68)
-int getAdjacentCellIndexNoArmy(int currIndex, int direction)
+int GetAdjacentCellIndexNoArmy(int currIndex, int direction)
 {
     if (!combatManager::validHex(currIndex))
         return -1;
@@ -168,7 +168,7 @@ int getAdjacentCellIndexNoArmy(int currIndex, int direction)
 VA(0x00523ec0, 0x1F)
 DC_ADDRESS(0x10cd28, 0x28)
 MAC_ADDRESS(0x13d354, 0x40)
-int oppositeDirection(int direction)
+int OppositeDirection(int direction)
 {
     if (direction < COMBAT_DIRECTION_COUNT)
         return (direction + 3) % COMBAT_DIRECTION_COUNT;
@@ -182,7 +182,7 @@ int oppositeDirection(int direction)
 // horizontal targets prefer the nearest heading. No retained Complete RVA or
 // fabricated caller is assigned to this ordinary legacy member.
 DC_ADDRESS(0x10cd50, 0x4a8)
-int army::getBestDirection(int currIndex, int destIndex, int currMask)
+int army::GetBestDirection(int currIndex, int destIndex, int currMask)
 {
     if (!combatManager::validHex(currIndex)
         || !combatManager::validHex(destIndex))
