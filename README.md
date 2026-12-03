@@ -53,11 +53,13 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)**
 
 - Functions exact: 6,101 / 6,161 (99.0%)
-- Linked executable: not built yet
+- Linked executable: code 93.9%, data 93.6% of retail bytes in place
 
 <details><summary>Details</summary>
 
 Weighted by size over 821,520 bytes of code. CUR 6,053 exact (99.77%), HIST 6,102 exact (99.87%).
+
+**Linked executable vs retail:** code 93.9% (75,627 of 1,236,494 bytes differ or are misplaced; 96.1% leaving aside the inside of non-exact functions), data 93.6% (27,554 of 431,022 initialized bytes), resources exact; 524 code-order breaks, 408 import differences, 312 unpaired static initializers. Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
@@ -87,11 +89,13 @@ Library and compiler-generated code (outside the scores; each function verified 
 **GOG Complete campaign editor `h3ccmped.exe`: 99.64% matched (MAX)**
 
 - Functions exact: 1,599 / 1,609 (99.4%)
-- Linked executable: not built yet
+- Linked executable: code 94.2%, data 95.1% of retail bytes in place
 
 <details><summary>Details</summary>
 
 Weighted by size over 265,949 bytes of code. CUR 1,593 exact (99.37%), HIST 1,599 exact (99.65%).
+
+**Linked executable vs retail:** code 94.2% (31,651 of 547,530 bytes differ or are misplaced; 95.8% leaving aside the inside of non-exact functions), data 95.1% (12,407 of 254,904 initialized bytes), resources exact; 163 code-order breaks, 388 import differences, 154 unpaired static initializers. Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
 | Module       | Units | Functions exact MAX | Fuzzy MAX |
 | :----------- | ----: | ------------------: | --------: |
