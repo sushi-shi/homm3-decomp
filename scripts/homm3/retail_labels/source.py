@@ -807,9 +807,18 @@ def _borrowed_sources(image: str) -> frozenset:
 
 @lru_cache(maxsize=1)
 def _game_sources() -> frozenset:
+    """The sources the game owns: its manifest's, less those in another
+    image's tree. The game links the map editor's
+    src/editor/random_object_placer.cpp as a compile-only, functionless
+    object; the file's VA() claims stay the map editor's, and the map editor
+    extracts it as its own source, not as a shared one."""
     from homm3 import manifest
+    from homm3.core import images
     from homm3.core import paths as image_paths
-    return frozenset(u["source"] for u in manifest.units(image_paths.manifest("game")))
+    return frozenset(
+        u["source"] for u in manifest.units(image_paths.manifest("game"))
+        if not images.foreign(common.HOMM3_DIR / u["source"], common.HOMM3_DIR,
+                              images.DEFAULT_IMAGE))
 
 
 def scan_file(path, functions: set[int],
@@ -3161,7 +3170,7 @@ def image_owned_sources() -> list:
     from homm3 import manifest
     from homm3.core import images
     from homm3.core import paths as image_paths
-    game = {u["source"] for u in manifest.units(image_paths.manifest("game"))}
+    game = _game_sources()
     return sorted(common.HOMM3_DIR / u["source"]
                   for u in manifest.units(image_paths.manifest())
                   if u["source"] not in game and u["source"].startswith("src/")
@@ -3271,6 +3280,20 @@ def banked_unemitted_names(path: Path, definitions, banked: set) -> dict:
             and (path.stem, d.va - common.IMAGE_BASE) in banked}
 
 
+def unknown_units(names: list[str], known: set[str], units: list[dict]) -> list[str]:
+    """The requested names that are no unit at all.
+
+    `known` is the extraction universe (`src_files`). Another image compiles
+    shared sources that carry no claim for it (the campaign editor's
+    Libraries members, bitmap816, font): they have no fragment to extract,
+    but they are units of the image, and `homm3 --image K delink --unit X`
+    must still refresh X's targets from the image's placements. A name is
+    therefore known when it is a unit of the selected image's manifest, by
+    unit name or by source stem."""
+    compiled = {u["unit"] for u in units} | {Path(u["source"]).stem for u in units}
+    return [name for name in names if name not in known and name not in compiled]
+
+
 def run(only_units: list[str] | None = None,
         jobs: int | None = None, *, policy) -> tuple[list[str], list[str], list[str]]:
     """Extract fragments; returns (changed units, pruned fragments,
@@ -3284,10 +3307,11 @@ def run(only_units: list[str] | None = None,
     paths = src_files()
     known = {p.stem for p in paths}
     if only_units is not None:
-        for name in only_units:
-            if name not in known:
-                raise SystemExit(f"[labels] unknown unit {name!r} - units "
-                                 f"are src/ file stems, e.g. 'advmgr'")
+        from homm3 import manifest
+        from homm3.core import paths as image_paths
+        for name in unknown_units(only_units, known, manifest.units(image_paths.manifest())):
+            raise SystemExit(f"[labels] unknown unit {name!r} - units "
+                             f"are src/ file stems, e.g. 'advmgr'")
     functions = {r["rva"] for r in _census_functions()}
     from homm3.retail_labels import headers
     header_paths = headers.claim_files()

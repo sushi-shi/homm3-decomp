@@ -30,6 +30,17 @@ TRmgLinePatternTable g_rmgRiverPatternTable(13, DATA_COMPGEN(0x00641140, kPatter
 
 
 class ImageViewTest(unittest.TestCase):
+    def test_a_unit_of_the_manifest_without_a_fragment_is_a_known_unit(self):
+        # h3ccmped compiles src/bitmap816.cpp, which carries no VA_AT claim
+        # for it and so has no fragment; a unit's name need not be its
+        # source's stem.
+        units = [{"unit": "bitmap816", "source": "src/bitmap816.cpp"},
+                 {"unit": "CampaignEditor", "source": "src/campaign_editor/Campaign Editor.cpp"}]
+        known = {"Campaign"}
+        self.assertEqual(source.unknown_units(
+            ["Campaign", "bitmap816", "CampaignEditor", "Campaign Editor"], known, units), [])
+        self.assertEqual(source.unknown_units(["advmgr", "Campaign"], known, units), ["advmgr"])
+
     def test_image_reads_only_its_own_va_at_claims_at_unchanged_offsets(self):
         view = source.image_view(SHARED, "h3maped")
         self.assertEqual(len(view), len(SHARED))
@@ -110,6 +121,29 @@ class ImageViewTest(unittest.TestCase):
                 finally:
                     source._game_sources.cache_clear()
                     source._borrowed_sources.cache_clear()
+
+    def test_a_source_of_an_images_tree_stays_its_own_when_the_game_compiles_it(self):
+        # The game links src/editor/random_object_placer.cpp as a
+        # compile-only object. Its VA()s spell the map editor's addresses:
+        # for the map editor it is an owned source, not a shared one.
+        placer = "src/editor/random_object_placer.cpp"
+        units = {"units.toml": [{"source": "src/artifact.cpp"},
+                                {"source": placer, "compare": False}],
+                 "units.h3maped.toml": [{"source": placer}, {"source": "src/artifact.cpp"}]}
+        source._game_sources.cache_clear()
+        source._borrowed_sources.cache_clear()
+        try:
+            with mock.patch("homm3.core.paths.image_key", return_value="h3maped"), \
+                    mock.patch("homm3.core.paths.is_game", return_value=False), \
+                    mock.patch.dict("os.environ", {"HOMM3_IMAGE": "h3maped"}), \
+                    mock.patch("homm3.manifest.units",
+                               side_effect=lambda manifest: units[Path(manifest).name]):
+                self.assertFalse(source.shared_image_source(common.HOMM3_DIR / placer))
+                self.assertTrue(source.shared_image_source(common.HOMM3_DIR / "src/artifact.cpp"))
+                self.assertEqual(source.image_owned_sources(), [common.HOMM3_DIR / placer])
+        finally:
+            source._game_sources.cache_clear()
+            source._borrowed_sources.cache_clear()
 
     def test_game_declarator_search_skips_a_va_at_line(self):
         text = "VA(0x00401000, 0x10)\nVA_AT(h3maped, 0x00402000, 0x10)\nvoid draw()\n{\n}\n"
