@@ -526,7 +526,7 @@ void TCombatWindow::onChatActivate(unsigned char active)
             if (m_controlSubWindow->m_rolloverWidget) {
                 m_controlSubWindow->m_rolloverWidget->show();
             }
-            m_controlSubWindow->draw(1,
+            m_controlSubWindow->Draw(1,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         }
     } else {

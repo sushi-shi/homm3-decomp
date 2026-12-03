@@ -44,7 +44,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
 
     BackgroundWidget->SetPlayerPaletteColors(
         gpGame->getLocalPlayerGamePos());
-    addWidget(BackgroundWidget, -1);
+    AddWidget(BackgroundWidget, -1);
 
     int textX;
     int spacing;
@@ -65,11 +65,11 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
         ResourceWidgets[i] = new textWidget(
             textX, 3, 0x32, 0x12, NULL, "smalfont.fnt", font::WHITE,
             textId, font::LEFT_JUSTIFIED, 0, 8);
-        addWidget(ResourceWidgets[i], -1);
+        AddWidget(ResourceWidgets[i], -1);
         ResourceIconWidgets[i] = new border(
             textX - borderWidth, 3, borderWidth, 0x12,
             borderId, 1);
-        addWidget(ResourceIconWidgets[i], -1);
+        AddWidget(ResourceIconWidgets[i], -1);
         textX += spacing;
         ++textId;
         ++borderId;
@@ -84,7 +84,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
             0x25f, 3, 0xb4, 0x12, NULL, "smalfont.fnt", font::WHITE,
             DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
     }
-    addWidget(DayWidget, -1);
+    AddWidget(DayWidget, -1);
 }
 
 VA_COMPGEN(0x00558e50, 0x21, SCALAR_DELETING_DTOR, TResourceDisplay)
@@ -139,7 +139,7 @@ void TResourceDisplay::Update(bool drawRequested, bool update)
         static_cast<unsigned short>(gpGame->day));
     DayWidget->setText(gText);
     if (drawRequested)
-        draw(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        Draw(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x00559020, 0xA4)
@@ -160,5 +160,5 @@ void TResourceDisplay::Clear()
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
     DayWidget->setText(gText);
-    draw(1, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+    Draw(1, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

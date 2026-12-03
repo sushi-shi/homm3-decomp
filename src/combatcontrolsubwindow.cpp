@@ -115,7 +115,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 
     if (gpCombatManager->IsHuman[0] && gpCombatManager->IsHuman[1])
@@ -203,7 +203,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     for (widget** it = newWidgets.begin(); it != newWidgets.end(); ++it) {
         Widgets.push_back(*it);
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 
     m_logScrollUpButton->sendMessage(widget::WIDGET_SET_STATUS,
@@ -303,7 +303,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
         widget* w = *it;
         if (w) {
             Widgets.push_back(w);
-            addWidget(w, -1);
+            AddWidget(w, -1);
         }
     }
 }
@@ -408,7 +408,7 @@ TCombatHeroSubWindow::TCombatHeroSubWindow(
         widget* w = *current;
         if (w)
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        addWidget(w, -1);
+        AddWidget(w, -1);
     }
 
     m_shown = false;
@@ -468,14 +468,14 @@ MAC_ADDRESS(0x0799dc, 0xd0)
 void TCombatHeroSubWindow::show()
 {
     if (!m_shown) {
-        saveBackground();
+        SaveBackground();
         for (std::vector<widget*>::iterator current = Widgets.begin();
              current != Widgets.end(); ++current) {
             if (*current)
                 (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
         }
-        draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         // DC refreshes the whole combat area; Complete posts this
         // subwindow rectangle with width + 1.
         gpWindowManager->updateScreen(
@@ -496,7 +496,7 @@ void TCombatHeroSubWindow::unShow()
                 (*current)->status &= ~(widget::WIDGET_ACTIVE |
                                         widget::WIDGET_DRAWN);
         }
-        restoreBackground();
+        RestoreBackground();
         m_shown = false;
     }
 }
@@ -632,7 +632,7 @@ TCombatCreatureSubWindow::TCombatCreatureSubWindow(
         widget* w = *current;
         if (w)
             w->status &= ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-        addWidget(w, -1);
+        AddWidget(w, -1);
     }
     m_shown = false;
 }
@@ -722,14 +722,14 @@ MAC_ADDRESS(0x07b07c, 0xcc)  // MAC_ABSTRACTION_FROM(tokens1:c25970ff8440,100.00
 void TCombatCreatureSubWindow::show()
 {
     if (!m_shown) {
-        saveBackground();
+        SaveBackground();
         for (std::vector<widget*>::iterator current = Widgets.begin();
              current != Widgets.end(); ++current) {
             if (*current)
                 (*current)->status |= widget::WIDGET_ACTIVE |
                                       widget::WIDGET_DRAWN;
         }
-        draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         // DC 0x6695c retains the four-coordinate combat facade.
         gpCombatManager->updateCombatArea(
             X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
@@ -749,7 +749,7 @@ void TCombatCreatureSubWindow::unShow()
                 (*current)->status &= ~(widget::WIDGET_ACTIVE |
                                         widget::WIDGET_DRAWN);
         }
-        restoreBackground();
+        RestoreBackground();
         m_shown = false;
     }
 }

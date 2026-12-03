@@ -662,7 +662,7 @@ MAC_ADDRESS(0x002240, 0x80)
 void TAdventureMapWindow::drawBottomView(unsigned char update)
 {
     if (bottom_view) {
-        bottom_view->draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+        bottom_view->Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         if (update)
             gpWindowManager->updateScreen(bottom_view->X, bottom_view->Y,
                 bottom_view->Width, bottom_view->Height);

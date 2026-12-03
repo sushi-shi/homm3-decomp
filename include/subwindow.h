@@ -22,11 +22,11 @@ public:
     virtual ~TSubWindow();
 
     void initialize(int x, int y, int w, int h, heroWindow* parent_window);
-    void addWidget(widget* newWidget, int newPriority);
-    void removeWidget(widget* killWidget);
-    void draw(unsigned char update, int iLowID, int iHighID);
-    void saveBackground();
-    void restoreBackground();
+    void AddWidget(widget* newWidget, int newPriority);
+    void RemoveWidget(widget* killWidget);
+    void Draw(unsigned char update, int iLowID, int iHighID);
+    void SaveBackground();
+    void RestoreBackground();
 
     // DC field-list order: the data follows the methods.
 public:

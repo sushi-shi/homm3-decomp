@@ -55,7 +55,7 @@ void TSubWindow::initialize(int x, int y, int w, int h, heroWindow* parent_windo
 VA(0x005aa4a0, 0x45)
 DC_ADDRESS(0x158e7c, 0x3e)
 MAC_ADDRESS(0x19ba08, 0x6c)
-void TSubWindow::addWidget(widget* newWidget, int newPriority)
+void TSubWindow::AddWidget(widget* newWidget, int newPriority)
 {
     newWidget->x += static_cast<short>(X);
     newWidget->y += static_cast<short>(Y);
@@ -68,7 +68,7 @@ void TSubWindow::addWidget(widget* newWidget, int newPriority)
 
 // Original: TSubWindow::RemoveWidget; subwindow.cpp:111
 DC_ADDRESS(0x158ebc, 0x12)
-void TSubWindow::removeWidget(widget* killWidget)
+void TSubWindow::RemoveWidget(widget* killWidget)
 {
     ParentWindow->removeWidget(killWidget);
 }
@@ -76,7 +76,7 @@ void TSubWindow::removeWidget(widget* killWidget)
 VA(0x005aa4f0, 0x63)
 DC_ADDRESS(0x158ed0, 0x7c)
 MAC_ADDRESS(0x19ba74, 0xa4)
-void TSubWindow::draw(unsigned char update, int iLowID, int iHighID)
+void TSubWindow::Draw(unsigned char update, int iLowID, int iHighID)
 {
     if (iLowID == heroWindow::MIN_WIDGET_ID)
         iLowID = FirstWidgetID;
@@ -94,7 +94,7 @@ void TSubWindow::draw(unsigned char update, int iLowID, int iHighID)
 VA(0x005aa560, 0xA1)
 DC_ADDRESS(0x158f4c, 0x58)
 MAC_ADDRESS(0x19bb18, 0x9c)
-void TSubWindow::saveBackground()
+void TSubWindow::SaveBackground()
 {
     Background = new Bitmap16Bit(Width, Height);
     pollSound();
@@ -106,7 +106,7 @@ void TSubWindow::saveBackground()
 VA(0x005aa610, 0x7A)
 DC_ADDRESS(0x158fa4, 0xf0)
 MAC_ADDRESS(0x19bbb4, 0xf8)
-void TSubWindow::restoreBackground()
+void TSubWindow::RestoreBackground()
 {
     if (Background) {
         int drawX = X + ParentWindow->x;

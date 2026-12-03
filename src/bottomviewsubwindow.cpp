@@ -150,7 +150,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 
     m_lastStepTime = GameTime::get();
@@ -250,7 +250,7 @@ TBottomViewResourceMessage::TBottomViewResourceMessage(
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 }
 
@@ -310,7 +310,7 @@ TBottomViewMessage::TBottomViewMessage(heroWindow* parent,
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 }
 
@@ -459,7 +459,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 }
 
@@ -731,7 +731,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 }
 
@@ -819,7 +819,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
-            addWidget(*it, -1);
+            AddWidget(*it, -1);
     }
 }
 
@@ -891,7 +891,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     }
 
     for (unsigned int w = 0; w < Widgets.size(); w++)
-        addWidget(Widgets[w], -1);
+        AddWidget(Widgets[w], -1);
 
     m_lastStepTime = GameTime::get();
 }
