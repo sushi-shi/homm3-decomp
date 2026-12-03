@@ -3663,7 +3663,7 @@ void advManager::monstersGiveReward(hero* currentHero, NewmapCell* cell,
         return;
 
     MonsterData* reward = &map->CustomMonsterList[cell->getCustomIndex()];
-    if (reward->m_artifact != eArtifactNone) {
+    if (reward->Artifact != eArtifactNone) {
         if (currentHero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY) {
             if (humanPlayer)
                 normalDialog(
@@ -3672,8 +3672,8 @@ void advManager::monstersGiveReward(hero* currentHero, NewmapCell* cell,
         } else {
             if (humanPlayer)
                 normalDialog("", NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT,
-                             reward->m_artifact, -1, 0, -1, 0, -1, 0);
-            type_artifact artifact(reward->m_artifact);
+                             reward->Artifact, -1, 0, -1, 0, -1, 0);
+            type_artifact artifact(reward->Artifact);
             currentHero->giveArtifact(artifact, 1, 1);
             if (!humanPlayer)
                 aiEquipArtifacts(currentHero);
@@ -3681,7 +3681,7 @@ void advManager::monstersGiveReward(hero* currentHero, NewmapCell* cell,
     }
 
     int resource = 0;
-    const int* qty = reward->m_resQty;
+    const int* qty = reward->ResQty;
     int remaining = NUM_RESOURCES;
     do {
         if (*qty) {
@@ -3950,8 +3950,8 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
     if (cell->isCustomized()) {
         MonsterData* customMonster =
             &map->CustomMonsterList[cell->getCustomIndex()];
-        if (humanPlayer && customMonster->m_message.size() > 0)
-            normalDialog(customMonster->m_message.c_str(),
+        if (humanPlayer && customMonster->Message.size() > 0)
+            normalDialog(customMonster->Message.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
     }

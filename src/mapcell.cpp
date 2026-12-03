@@ -2464,24 +2464,24 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     if (charBuffer) {
         // The Artifact = eArtifactNone store is MonsterData's constructor.
         MonsterData tempMonster;
-        NewSMapHeader::readString(infile, tempMonster.m_message);
+        NewSMapHeader::readString(infile, tempMonster.Message);
 
         for (int i = 0; i < NUM_RESOURCES; ++i) {
             int quantityRead;
             if (readLittleEndianValue(infile, quantityRead)
                 < sizeof(quantityRead))
                 return -1;
-            tempMonster.m_resQty[i] = quantityRead;
+            tempMonster.ResQty[i] = quantityRead;
         }
 
         if (gpGame->m_mapHeader.m_version == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             signed char narrow;
             infile->read(&narrow, sizeof(narrow));
-            tempMonster.m_artifact = H3_ENUM_DECODE(TArtifact, narrow);
+            tempMonster.Artifact = H3_ENUM_DECODE(TArtifact, narrow);
         } else {
             short wide;
             wide = readLittleEndianValue<short>(infile);
-            tempMonster.m_artifact = H3_ENUM_DECODE(TArtifact, wide);
+            tempMonster.Artifact = H3_ENUM_DECODE(TArtifact, wide);
         }
 
         if (customIndex < 4000) {
@@ -2560,15 +2560,15 @@ DC_ADDRESS(0x0f0824, 0x92)
 MAC_ADDRESS(0x1240cc, 0xd8)
 int NewfullMap::saveMonsterData(TAbstractFile* outfile, MonsterData* thisMonster)
 {
-    game::saveString(outfile, thisMonster->m_message);
+    game::saveString(outfile, thisMonster->Message);
 
     for (int i = 0; i < NUM_RESOURCES; ++i) {
-        int value = thisMonster->m_resQty[i];
+        int value = thisMonster->ResQty[i];
         if (static_cast<unsigned>(outfile->write(&value, 4)) < 4)
             return -1;
     }
 
-    unsigned char artifact = static_cast<unsigned char>(thisMonster->m_artifact);
+    unsigned char artifact = static_cast<unsigned char>(thisMonster->Artifact);
     return static_cast<unsigned>(outfile->write(&artifact, 1)) < 1 ? -1 : 0;
 }
 
@@ -2579,18 +2579,18 @@ DC_ADDRESS(0x0f08b8, 0x94)
 MAC_ADDRESS(0x1241a4, 0xd4)
 int NewfullMap::loadMonsterData(TAbstractFile* infile, MonsterData& thisMonster)
 {
-    game::loadString(infile, thisMonster.m_message);
+    game::loadString(infile, thisMonster.Message);
 
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         int value;
         if (readValue(infile, value) < sizeof(value))
             return -1;
-        thisMonster.m_resQty[i] = value;
+        thisMonster.ResQty[i] = value;
     }
 
-    thisMonster.m_artifact = H3_ENUM_DECODE(TArtifact, readValue<unsigned char>(infile));
-    if (thisMonster.m_artifact == (eArtifactNone & 0xff))
-        thisMonster.m_artifact = eArtifactNone;
+    thisMonster.Artifact = H3_ENUM_DECODE(TArtifact, readValue<unsigned char>(infile));
+    if (thisMonster.Artifact == (eArtifactNone & 0xff))
+        thisMonster.Artifact = eArtifactNone;
     return 0;
 }
 

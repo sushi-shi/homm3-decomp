@@ -1033,15 +1033,15 @@ enum EMonsterQuantityPreset {
 
 class MonsterData {
 public:
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_message;
-    int m_resQty[NUM_RESOURCES];
+    std::basic_string<char, std::char_traits<char>, std::allocator<char> > Message;
+    int ResQty[NUM_RESOURCES];
     // DC type 0x30cb records public TArtifact Artifact. The map and save
     // formats encode different widths; decode those at the stream boundary.
-    TArtifact m_artifact;
+    TArtifact Artifact;
 
     // E:\gamedcs\MapCell.h:735
     DC_ADDRESS(0x0f4a50, 0x28)
-    MonsterData() { m_artifact = eArtifactNone; }
+    MonsterData() { Artifact = eArtifactNone; }
 };
 SIZE(MonsterData, 0x30);
 
