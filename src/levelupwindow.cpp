@@ -43,7 +43,7 @@ MAC_ADDRESS(0x119b74, 0x1280)
 TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
                                int first_choice, int second_choice)
     : CAdvPopup(205, 65, 385, 470,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
+                SAVEBACK | DROP_SHADOW),
       left_skill(first_choice), right_skill(second_choice), Selected(0)
 {
     Widgets.reserve(25);

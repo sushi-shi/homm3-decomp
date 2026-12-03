@@ -29,7 +29,7 @@ DC_ADDRESS(0x1690b0, 0x774)
 MAC_ADDRESS(0x1b7448, 0xfc4)
 TTownGateWindow::TTownGateWindow(bool _adventure_spell)
   : CAdvPopup(247, 65, 306, 469,
-              WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
+              SAVEBACK | DROP_SHADOW),
     topTown(0), selectedTown(-1), adventure_spell(_adventure_spell)
 {
     g_townGateWindow = this;

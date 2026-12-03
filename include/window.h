@@ -34,21 +34,6 @@ struct THelpText {
     const char* RightClick;
 };
 
-// heroWindow::type flag bits. FIXED_LAYER and SAVE_BACKGROUND carry
-// homm2's WindowFlag names and values (byte-proven in Open/Close);
-// 0x10 is retail-only - SaveBackground pads the grab by 8 pixels and
-// Open draws the two-pass edge shadow under it - name provisional.
-enum EWindowFlags {
-    WINDOW_FLAG_FIXED_LAYER = 1,
-    WINDOW_FLAG_SAVE_BACKGROUND = 2,
-    WINDOW_FLAG_SHADOWED = 0x10
-};
-
-// homm2's WindowState lineage; Open/Close test and assign bit 1.
-enum EWindowStates {
-    WINDOW_STATE_OPEN = 1
-};
-
 // The 800x600 desktop (homm2's WindowConstant idiom at 640x480);
 // names provisional.
 enum EWindowMetrics {
@@ -83,6 +68,24 @@ enum EWindowMetrics {
 //      of SleepAllWidgets; reached only through SleepAllWidgets.
 class heroWindow {
 public:
+    // The m_type flag bits: Dreamcast CodeView's heroWindow::TAttribute
+    // (NORMAL 0, BACKDROP 1, SAVEBACK 2, DIALOG 4, NOSAVEBACK 8,
+    // DROP_SHADOW 16); the members retail uses are declared. BACKDROP and
+    // SAVEBACK are byte-proven in Open/Close (homm2's WindowFlag values);
+    // DROP_SHADOW pads SaveBackground's grab by 8 pixels and makes Open
+    // draw the two-pass edge shadow.
+    enum TAttribute {
+        BACKDROP = 1,
+        SAVEBACK = 2,
+        DROP_SHADOW = 0x10
+    };
+    // The m_status bits: Dreamcast CodeView's heroWindow::TStatus
+    // (NO_STATUS 0, VISIBLE 1, CORRUPT 2); Open/Close test and assign
+    // VISIBLE.
+    enum TStatus {
+        VISIBLE = 1
+    };
+
     // The widget-id range a whole-window draw or broadcast covers:
     // Dreamcast CodeView heroWindow::__unnamed (0x1a55) MIN_WIDGET_ID and
     // MAX_WIDGET_ID (homm2's WindowDrawId lineage, same values).

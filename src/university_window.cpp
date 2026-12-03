@@ -108,7 +108,7 @@ type_university_window::type_university_window(
     y = 206;
     width = 465;
     height = 388;
-    type = WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED;
+    type = SAVEBACK | DROP_SHADOW;
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers1.pcx", 0x800);

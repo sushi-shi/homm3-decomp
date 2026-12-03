@@ -166,7 +166,7 @@ DC_ADDRESS(0x14be88, 0x9dc)
 MAC_ADDRESS(0x18b0ac, 0x1424)  // anchor-bracket: immediately precedes scalar-del-dtor 0x59c8c0; EH, ret 0x10 = 4 args; spelback.pcx setup;
 TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbookWindow::TSpellContext context, int magicTerrain)
     : CAdvPopup(90, 2, 620, 595,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
+                SAVEBACK | DROP_SHADOW),
       AllowedContext(context),
       Hero(h),
       EnemyGroup(g),

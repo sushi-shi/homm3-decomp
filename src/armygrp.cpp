@@ -100,7 +100,7 @@ DC_ADDRESS(0x04dbb8, 0x564)
 MAC_ADDRESS(0x05662c, 0xb2c)
 TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     : CAdvPopup(x2, y2, 0x12a, 0x151,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     m_creature = thisArmy;
     Widgets.reserve(13);

@@ -65,7 +65,7 @@ VA(0x004e75f0, 0x7E9)
 DC_ADDRESS(0x0d641c, 0x710)
 MAC_ADDRESS(0x10843c, 0xe20)
 THillFortWindow::THillFortWindow()
-    : heroWindow(0x32, 0x32, 0x28c, 0x15c, WINDOW_FLAG_SAVE_BACKGROUND)
+    : heroWindow(0x32, 0x32, 0x28c, 0x15c, SAVEBACK)
 {
     g_hillFortWindow = this;
     hero* currentHero = gpGame->getCurrHero();

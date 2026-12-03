@@ -29,7 +29,7 @@ DC_ADDRESS(0x066c48, 0xd64)
 MAC_ADDRESS(0x07b3b0, 0x2068)
 TCombatOptionsWindow::TCombatOptionsWindow()
     : heroWindow(159, 84, 481, 431,
-                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                 SAVEBACK | DROP_SHADOW)
 {
     bPrefsChanged = 0;
     g_combatOptionsWindow = this;

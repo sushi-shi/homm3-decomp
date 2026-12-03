@@ -20,7 +20,7 @@ MAC_ADDRESS(0x14b6bc, 0x514)
 TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
     TCreatureType id, int count, TDisposition disposition, int cost)
     : TDialogBox(0, 0, 256, 256,
-                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(Widgets.size() + 3);
 

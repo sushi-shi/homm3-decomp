@@ -250,7 +250,7 @@ VA(0x00401510, 0xCB5)
 DC_ADDRESS(0x00089c, 0x300)
 MAC_ADDRESS(0x000a34, 0x15e0)
 TAdventureMapWindow::TAdventureMapWindow()
-    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, WINDOW_FLAG_FIXED_LAYER),
+    : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKDROP),
       topHero(0),
       topTown(0),
       m_immersion(NULL)

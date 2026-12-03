@@ -245,7 +245,7 @@ VA(0x00510060, 0x6F7)
 DC_ADDRESS(0x1022f4, 0x424)
 inline CMPInputDlg::CMPInputDlg(int maxChars1, int maxChars2)
     : CHeroWindowEx(284, 194, 232, 212,
-                    WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                    SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(6);
     Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,
@@ -412,7 +412,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     y = 55;
     width = 454;
     height = 490;
-    type = WINDOW_FLAG_SHADOWED;
+    type = DROP_SHADOW;
     g_multiPlayerWindow = this;
     hostJoinScreen = 0;
 
@@ -1580,7 +1580,7 @@ VA(0x00511e20, 0x5A1)
 DC_ADDRESS(0x1028c4, 0x364)
 CHotSeatDlg::CHotSeatDlg()
     : CHeroWindowEx(218, 96, 363, 407,
-                    WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                    SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(19);
     Widgets.push_back(new bitmapBorder(0, 0, width, height, BACKGROUND_ID,

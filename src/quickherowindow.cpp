@@ -52,7 +52,7 @@ DC_ADDRESS(0x1170bc, 0x6f8)
 MAC_ADDRESS(0x14a820, 0xc04)  // heroqvbk.pcx + vtable/allocation block
 TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     : heroWindow(200, 200, 194, 186,
-                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                 SAVEBACK | DROP_SHADOW)
 {
     std::vector<widget*>& widgets = Widgets;
     widgets.reserve(NWIDGETS);

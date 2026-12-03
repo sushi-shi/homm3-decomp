@@ -155,7 +155,7 @@ void heroWindowManager::addWindow(heroWindow* newWindow, int newPriority,
 {
     heroWindow* at = tailWindow;
 
-    if (newWindow->type & WINDOW_FLAG_FIXED_LAYER) {
+    if (newWindow->type & heroWindow::BACKDROP) {
         newPriority = 0;
     } else {
         if (newPriority == -1) {

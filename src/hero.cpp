@@ -3808,7 +3808,7 @@ DC_ADDRESS(0x0d0184, 0x2a64)
 MAC_ADDRESS(0x0fa5f0, 0x78b4)
 THeroScreenWindow::THeroScreenWindow()
     : CAdvPopup(0x40, 7, 0x2a0, 0x24a,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     ResourceManager::del_Spr_from_Cache();  // DC hero.cpp:3965
     m_topHero = 0;

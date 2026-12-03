@@ -18,7 +18,7 @@ DC_ADDRESS(0x0827f8, 0x140)
 MAC_ADDRESS(0x0a2b94, 0x160)
 TDimensionDoorWindow::TDimensionDoorWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
-                WINDOW_FLAG_FIXED_LAYER)
+                BACKDROP)
 {
     Widgets.reserve(2);
 
@@ -162,7 +162,7 @@ DC_ADDRESS(0x082b9c, 0x114)
 MAC_ADDRESS(0x0a3038, 0x160)
 TSkuttleBoatWindow::TSkuttleBoatWindow()
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
-                WINDOW_FLAG_FIXED_LAYER)
+                BACKDROP)
 {
     Widgets.reserve(2);
 

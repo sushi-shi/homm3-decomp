@@ -48,7 +48,7 @@ DC_ADDRESS(0x15f588, 0x10ac)
 MAC_ADDRESS(0x1aa2ec, 0x2534)  // sole sysopbck.pcx reference + vtable block
 TSystemOptionsWindow::TSystemOptionsWindow()
     : CAdvPopup(159, 56, 481, 487,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
+                SAVEBACK | DROP_SHADOW),
       bPrefsChanged(0)
 {
     quickCombatSave = gConfig.QuickCombat;

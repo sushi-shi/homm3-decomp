@@ -28,7 +28,7 @@ DC_ADDRESS(0x004cf4, 0x458)
 MAC_ADDRESS(0x005054, 0x828)
 TAdventureOptionsWindow::TAdventureOptionsWindow()
     : CAdvPopup(255, 106, 289, 387,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(8);
 

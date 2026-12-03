@@ -7249,7 +7249,7 @@ void advManager::heroQuickView(int heroId, int x, int y,
                      WINDOW_SCREEN_HEIGHT - 1 - window.height / 2)
                - window.height / 2;
     if (!display_drop_shadow)
-        window.type &= ~WINDOW_FLAG_SHADOWED;
+        window.type &= ~heroWindow::DROP_SHADOW;
     window.quickWindowWait();
 }
 
@@ -7365,7 +7365,7 @@ void advManager::townQuickView(int townId, int x, int y,
                      WINDOW_SCREEN_HEIGHT - 1 - infoWin.height / 2)
                - infoWin.height / 2;
     if (!display_drop_shadow)
-        infoWin.type &= ~WINDOW_FLAG_SHADOWED;
+        infoWin.type &= ~heroWindow::DROP_SHADOW;
     infoWin.quickWindowWait();
 }
 

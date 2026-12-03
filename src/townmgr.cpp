@@ -1108,7 +1108,7 @@ VA(0x005c34d0, 0x23D2)
 DC_ADDRESS(0x16a72c, 0x6c4)
 MAC_ADDRESS(0x1b994c, 0x3a7c)
 TTownScreenWindow::TTownScreenWindow()
-    : heroWindow(0, 0, 800, 600, WINDOW_FLAG_FIXED_LAYER)
+    : heroWindow(0, 0, 800, 600, BACKDROP)
 {
     topTown = gpGame->getLocalPlayer()->findTown(gpTownManager->currTown->id) - 1;
     if (topTown > gpGame->getLocalPlayer()->numTowns - 3)
@@ -2595,7 +2595,7 @@ VA(0x005c8190, 0x14C8)
 DC_ADDRESS(0x16d298, 0xbf8)
 MAC_ADDRESS(0x1c085c, 0x21f4)
 TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
-    : CAdvPopup(0, 0, 800, 600, WINDOW_FLAG_SAVE_BACKGROUND)
+    : CAdvPopup(0, 0, 800, 600, SAVEBACK)
 {
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:3861
     Widgets.reserve(30);
@@ -3549,7 +3549,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                                      int garrison_owner,
                                                      armyGroup& garrison_army)
     : CAdvPopup(125, 102, 549, 392,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:4810
     thisHero = inHero;
@@ -4106,7 +4106,7 @@ DC_ADDRESS(0x1732e8, 0x734)
 MAC_ADDRESS(0x1cd298, 0xc54)
 TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     : CAdvPopup(235, 106, 329, 388,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     int cost = akCreatureTypeTraits[g_blacksmithMachines[townType]].cost[6];
     m_townType = townType;
@@ -4345,7 +4345,7 @@ DC_ADDRESS(0x173ee4, 0x704)
 MAC_ADDRESS(0x1ce510, 0xd18)  // anchor-vtable 0x643908 + anchor-string TPShip.pcx
 TShipWindow::TShipWindow(int townType)
     : CAdvPopup(235, 106, 329, 388,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     m_boatFrame = 0;
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:5396
@@ -5829,7 +5829,7 @@ DC_ADDRESS(0x178ab8, 0x56c)
 MAC_ADDRESS(0x1d267c, 0xaf8)
 TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
     : CAdvPopup(x2, y2, 0x18b, 0x208,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:7211
     m_buildingId = Id;
@@ -6477,7 +6477,7 @@ DC_ADDRESS(0x17a01c, 0x718)
 MAC_ADDRESS(0x1d4680, 0xed0)
 TTavernWindow::TTavernWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 0x18b, 0x1f8,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     m_selectedRecruit = 0;
     Widgets.reserve(18);

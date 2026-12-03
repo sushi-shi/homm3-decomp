@@ -427,7 +427,7 @@ TRandomMapProgress::TRandomMapProgress(int totalSteps)
         DATA_COMPGEN(0x0067F5AC, progressBarSpriteName, "loadprog.def"));
     m_drawnPosition = 0;
     m_window = new TDialogBox(240, 236, 320, 128,
-        WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED);
+        heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
 
     const char* caption = g_generalText->GetText(GENERAL_TEXT_CREATING_MAP);
     int captionWidth = medFont->get_string_width(caption);

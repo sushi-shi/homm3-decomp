@@ -4703,7 +4703,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
     g_normalDialogWindow = new TDialogBox(
         dialog_info.x, dialog_info.y,
         dialog_info.width, dialog_info.height,
-        WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED);
+        heroWindow::SAVEBACK | heroWindow::DROP_SHADOW);
     if (!g_normalDialogWindow) {
         memError();
     }

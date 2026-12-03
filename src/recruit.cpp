@@ -115,7 +115,7 @@ MAC_ADDRESS(0x14d310, 0x186c)  // unique x86/DC structure + constructor call
 TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
                                recruitUnit* recruit_info)
     : heroWindow(x2, y2, 0x1e5, 0x18b,
-                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                 SAVEBACK | DROP_SHADOW)
 {
     int xShift = (altResource != -1) ? 0 : 0x18;
 
@@ -1129,7 +1129,7 @@ DC_ADDRESS(0x11af24, 0x74)
 MAC_ADDRESS(0x150a6c, 0x58)
 TRecruitQuickWindow::TRecruitQuickWindow(int x2, int y2)
     : heroWindow(x2, y2, 160, 320,
-                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(49);
 }

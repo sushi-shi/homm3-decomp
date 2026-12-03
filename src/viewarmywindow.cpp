@@ -94,7 +94,7 @@ MAC_ADDRESS(0x1ff748, 0x650)  // direct caller + CrStkPU.pcx
 TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
                                  bool show_ok)
     : CAdvPopup(x0, y0, 298, 311,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
+                SAVEBACK | DROP_SHADOW),
       ArmyType(this_army->armyType),
       ArmySize(this_army->numTroops),
       ShowingUpgradeButton(0),
@@ -266,7 +266,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
                                  unsigned char showOk,
                                  unsigned char groupAlignments)
     : CAdvPopup(x0, y0, 298, 311,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
+                SAVEBACK | DROP_SHADOW),
       ArmyType(group->armies[iarmy]),
       ArmySize(group->numTroops[iarmy]),
       ShowingOkButton(showOk)
@@ -359,7 +359,7 @@ MAC_ADDRESS(0x200290, 0x2a4)
 TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
                                  unsigned char show_ok)
     : CAdvPopup(x0, y0, 298, 311,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
+                SAVEBACK | DROP_SHADOW),
       ArmyType(TCreatureType(army_type)),
       ShowingUpgradeButton(0),
       ShowingDismissButton(0),

@@ -139,7 +139,7 @@ VA(0x00575410, 0x20)
 DC_ADDRESS(0x12dfa8, 0x48)
 MAC_ADDRESS(0x16bc5c, 0x54)
 CBonusDlg::CBonusDlg(bool newGameMode)
-    : CSingleSelPopup(WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED,
+    : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
 {
 }
@@ -275,7 +275,7 @@ VA(0x00575a70, 0x20)
 DC_ADDRESS(0x12e3a0, 0x50)
 MAC_ADDRESS(0x16c1b0, 0x54)
 CHeroDlg::CHeroDlg(bool newGameMode)
-    : CSingleSelPopup(WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED,
+    : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
 {
 }
@@ -318,7 +318,7 @@ VA(0x00575e10, 0x20)
 DC_ADDRESS(0x12e690, 0x78)
 MAC_ADDRESS(0x16c5e8, 0x54)
 CTownDlg::CTownDlg(bool newGameMode)
-    : CSingleSelPopup(WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED,
+    : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
 {
 }
@@ -399,7 +399,7 @@ VA(0x005764d0, 0x53)
 DC_ADDRESS(0x12eac8, 0x5c)
 MAC_ADDRESS(0x16cb68, 0x64)
 CTeamAlignmentDlg::CTeamAlignmentDlg(bool newGameMode)
-    : CSingleSelPopup(WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED,
+    : CSingleSelPopup(SAVEBACK | DROP_SHADOW,
                       newGameMode)
 {
     getTeams();

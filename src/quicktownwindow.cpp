@@ -37,7 +37,7 @@ DC_ADDRESS(0x117e48, 0x570)
 MAC_ADDRESS(0x14be1c, 0xa90)  // townqvbk/itpt literals + town helpers
 TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TViewLevel view_level)
     : heroWindow(200, 200, 194, 186,
-                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(NWIDGETS);
 
@@ -151,7 +151,7 @@ MAC_ADDRESS(0x14c8ac, 0x234)
 TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
                                    TQuickTownWindow::TViewLevel view_level)
     : heroWindow(200, 200, 188, 182,
-                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                 SAVEBACK | DROP_SHADOW)
 {
     Widgets.push_back(new bitmapBorder(
         0, 0, 194, 186, BACKGROUND_ID, "townqvbk.pcx", 0x800));

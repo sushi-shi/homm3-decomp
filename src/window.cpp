@@ -83,14 +83,14 @@ MAC_ADDRESS(0x20af50, 0x208)
 // The native public records update as bool, forwarded as is to drawWindow.
 int heroWindow::open(int newPriority, bool update)
 {
-    if (status & WINDOW_STATE_OPEN)
+    if (status & VISIBLE)
         return 3;
-    if (type & WINDOW_FLAG_SAVE_BACKGROUND) {
+    if (type & SAVEBACK) {
         if (saveBackground())
             return 3;
     }
     priority = newPriority;
-    if (type & WINDOW_FLAG_SHADOWED) {
+    if (type & DROP_SHADOW) {
         gpWindowManager->screenBitmap->Darken(x + width, y + 9, 7, height - 9);
         gpWindowManager->screenBitmap->Darken(x + width, y + 8, 8, height - 8);
         gpWindowManager->screenBitmap->Darken(x + 9, y + height, width - 2, 7);
@@ -99,8 +99,8 @@ int heroWindow::open(int newPriority, bool update)
     if (videoPlaying()) {
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         videoDrawCurrentFrame();
-        if (update && !(type & WINDOW_FLAG_FIXED_LAYER)) {
-            if (type & WINDOW_FLAG_SHADOWED)
+        if (update && !(type & BACKDROP)) {
+            if (type & DROP_SHADOW)
                 gpWindowManager->updateScreen(x, y, width + 8, height + 8);
             else
                 gpWindowManager->updateScreen(x, y, width, height);
@@ -108,7 +108,7 @@ int heroWindow::open(int newPriority, bool update)
     } else {
         drawWindow(update, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
-    status = WINDOW_STATE_OPEN;
+    status = VISIBLE;
     return 0;
 }
 
@@ -117,7 +117,7 @@ DC_ADDRESS(0x1972e0, 0x3c)
 MAC_ADDRESS(0x20b158, 0x78)
 void heroWindow::close(unsigned char update)
 {
-    if ((type & WINDOW_FLAG_SAVE_BACKGROUND) && (status & WINDOW_STATE_OPEN))
+    if ((type & SAVEBACK) && (status & VISIBLE))
         restoreBackground(update);
     widget* current = tailWidget;
     while (current) {
@@ -321,9 +321,9 @@ void heroWindow::drawWindow(bool update, int iLowID, int iHighID)
             current->main(msg);
         current = current->nextWidget;
     }
-    if (update && !(type & WINDOW_FLAG_FIXED_LAYER)) {
+    if (update && !(type & BACKDROP)) {
         videoDrawCurrentFrame();
-        if (type & WINDOW_FLAG_SHADOWED)
+        if (type & DROP_SHADOW)
             gpWindowManager->updateScreen(x, y, width + 8, height + 8);
         else
             gpWindowManager->updateScreen(x, y, width, height);
@@ -335,7 +335,7 @@ DC_ADDRESS(0x19776c, 0x70)
 MAC_ADDRESS(0x20b6d0, 0xc0)
 int heroWindow::saveBackground()
 {
-    if (type & WINDOW_FLAG_SHADOWED)
+    if (type & DROP_SHADOW)
         background = new Bitmap16Bit(width + 8, height + 8);
     else
         background = new Bitmap16Bit(width, height);

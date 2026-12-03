@@ -28,7 +28,7 @@ VA(0x0052d8c0, 0x8AF)
 DC_ADDRESS(0x116604, 0x568)
 MAC_ADDRESS(0x149038, 0xfc0)
 TQuestLogWindow::TQuestLogWindow()
-  : CAdvPopup(205, 32, 389, 535, WINDOW_FLAG_SAVE_BACKGROUND),
+  : CAdvPopup(205, 32, 389, 535, SAVEBACK),
     m_firstVisibleQuest(0)
 {
     Widgets.reserve(20);

@@ -127,7 +127,7 @@ MAC_ADDRESS(0x07df80, 0x1aec)  // CPResult.pcx + vtable/global stores
 TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     const hero* defender, int my_side, int winning_side,
     bool is_siege, int experience)
-    : heroWindow(165, 19, 470, 561, WINDOW_FLAG_SHADOWED)
+    : heroWindow(165, 19, 470, 561, DROP_SHADOW)
 {
     g_combatResultsWindow = this;
 

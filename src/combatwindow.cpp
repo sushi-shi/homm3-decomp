@@ -95,7 +95,7 @@ DC_ADDRESS(0x069850, 0x2dc)
 MAC_ADDRESS(0x08008c, 0x52c)
 TCombatWindow::TCombatWindow(unsigned char do_placement)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
-                 WINDOW_FLAG_FIXED_LAYER)
+                 BACKDROP)
 {
     g_combatWindow = this;
     m_chatWidget = NULL;

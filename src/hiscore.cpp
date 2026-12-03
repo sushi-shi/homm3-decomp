@@ -266,7 +266,7 @@ void CHighScoreEdit::setFocus(bool state)
 DC_ADDRESS(0x0d8ebc, 0x290)
 inline CHSInputDlg::CHSInputDlg(int maxChars1)
     : CHeroWindowEx(284, 194, 232, 212,
-                    WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                    SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(3);
     Widgets.push_back(new bitmapBorder(

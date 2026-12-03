@@ -255,7 +255,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
     y = 2;
     width = 600;
     height = 593;
-    type = WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED;
+    type = SAVEBACK | DROP_SHADOW;
 
     long widgetId = 100;
     widget* newWidget;
@@ -1794,7 +1794,7 @@ DC_ADDRESS(0x1275c0, 0x448)
 MAC_ADDRESS(0x15b900, 0x99c)
 type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     : CAdvPopup(100, 67, 600, 485,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     long widgetId = 100;
     selected_creatures.initialize();

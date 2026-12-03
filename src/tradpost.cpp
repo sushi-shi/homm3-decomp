@@ -60,7 +60,7 @@ DC_ADDRESS(0x181a88, 0x1338)
 MAC_ADDRESS(0x1e35f0, 0x3378)
 TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(144);
 
@@ -282,7 +282,7 @@ DC_ADDRESS(0x182e24, 0x10a8)
 MAC_ADDRESS(0x1e6a18, 0x3288)
 TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(151);
 
@@ -506,7 +506,7 @@ DC_ADDRESS(0x183f30, 0x1274)
 MAC_ADDRESS(0x1e9d50, 0x31a4)
 TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(144);
 
@@ -717,7 +717,7 @@ DC_ADDRESS(0x185208, 0x1a2c)
 MAC_ADDRESS(0x1ecfa4, 0x4748)
 TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(144);
 
@@ -1011,7 +1011,7 @@ DC_ADDRESS(0x186c98, 0x16f4)
 MAC_ADDRESS(0x1f179c, 0x3288)
 TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
     : CAdvPopup(x2, y2, 601, 593,
-                WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
+                SAVEBACK | DROP_SHADOW)
 {
     Widgets.reserve(144);
 

@@ -80,7 +80,7 @@ DC_ADDRESS(0x159328, 0x2ff8)
 MAC_ADDRESS(0x19be6c, 0x9d30)
 TSwapWindow::TSwapWindow(hero** heroes)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
-                 WINDOW_FLAG_FIXED_LAYER)
+                 BACKDROP)
 {
     Widgets.reserve(125);
 

@@ -118,7 +118,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // pushes y=7 then x=18 for the fixed 800x600 screen.
     : CAdvPopup((WINDOW_SCREEN_WIDTH - 763) / 2,
                 (WINDOW_SCREEN_HEIGHT - 585) / 2, 763, 585,
-                WINDOW_FLAG_SAVE_BACKGROUND)
+                SAVEBACK)
 {
     // Exact. The last two button appends' nested vector::size expansions
     // are late-budget decisions (trace: caller cb 4346, retail window
