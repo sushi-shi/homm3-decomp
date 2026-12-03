@@ -209,6 +209,21 @@ class PresentationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside the checkout"):
             retail_source.include_spellings(self.root, [sdk], {})
 
+    def test_an_inferred_spelling_keeps_the_source_identity(self):
+        from homm3.core import msvc_names
+        rows = retail_source.inferred_sources(HOMM3_DIR)
+        self.assertEqual(rows[r"c:\dev\heroes 3 exp 2\game\rmg.cpp"], "src/rmg.cpp")
+        presented = r"?g@?%C:\Dev\Heroes 3 Exp 2\Game\rmg.cpp282449279@@3HA"
+        checkout = r"?g@?%Z:\any\checkout\src\rmg.cpp17@@3HA"
+        tree = r"?g@?%C:\Dev\Heroes 3 Exp 2\src\rmg.cpp99@@3HA"
+        self.assertEqual(msvc_names.anonymous_namespaces(presented),
+                         msvc_names.anonymous_namespaces(checkout))
+        self.assertEqual(msvc_names.anonymous_namespaces(tree),
+                         msvc_names.anonymous_namespaces(checkout))
+        self.assertTrue(msvc_names.anonymous_namespaces(checkout).startswith("?g@?A0x"))
+        proven = r"?g@?%C:\Dev\Heroes 3 Exp 2\Game\ForceFeedback.cpp210603558@@3HA"
+        self.assertEqual(msvc_names.anonymous_namespaces(proven), proven)
+
     def test_tracked_tables_are_well_formed(self):
         import tomllib
         retail_source.read_include_paths(HOMM3_DIR / retail_source.INCLUDE_TABLE)

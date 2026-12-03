@@ -21,6 +21,7 @@ Wine remains the verdict. Do not use leaked compiler source as evidence.
 | Variadic member functions | [Variadic members](variadic-members.md) |
 | Global and static data placement | [Data layout](data-layout.md) |
 | Anonymous-namespace names and compile times | [Anonymous namespaces](anonymous-namespace-names.md) |
+| Order of RTTI groups and per-class function batches; fixed compile spellings | [Emission order](emission-order.md) |
 | Compiler generation comparison | [RTM generation](rtm-generation.md) |
 | Compiler instrumentation | [Shim](shim.md), [state unrelated edits disturb](unstable-state.md), [decision forcing](decision-forcing.md), [context variants](context-variants.md) |
 | Known compiler behavior | [Behavior catalog](behavior-catalog.md) |

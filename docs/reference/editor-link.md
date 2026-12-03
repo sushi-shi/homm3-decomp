@@ -279,12 +279,13 @@ retail. Measured in one tree, with and without the rows: `data` 14,084 to
 order, 397, and the Libraries' `g_context0Sprites`, 46); `data-unplaced`
 3,117 to 2,862 in the map editor.
 
-The path also moves the order of each such object's COMDATs and statics, and
-not towards retail's: the order follows the length of every path string the
-compiler holds (source, include directories, the number's digits), so
-`code-order` and `bss-layout` differ between checkouts at paths of different
-length. [Anonymous-namespace names](../vc6/anonymous-namespace-names.md#order-follows-the-length-of-path-strings)
-has the measurements.
+The path also moves the order of each object's RTTI groups and per-class
+function batches: the front end orders them by heap addresses that move with
+every string it stored earlier ([emission order](../vc6/emission-order.md)).
+Every unit of the three images is therefore compiled under fixed spellings
+(source, include directories) with a frozen clock, so that `code-order` and
+`bss-layout` do not depend on where the checkout is. Retail's own order of
+those batches needs retail's whole allocation history, not only its paths.
 
 ## Data in definition order
 

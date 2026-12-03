@@ -78,7 +78,8 @@ unit on 2003-02-27.
 
 A unit with a row is compiled from retail's path at retail's second
 (`homm3.build.configure` passes `--retail-source` and `--compiled` to
-`homm3.core.cc_wrap`):
+`homm3.core.cc_wrap`; units without a row get a fixed spelling and second the
+same way, see [Order and static layout](#order-and-static-layout)):
 
 - The path must be the one CL opens: the spelling reaches the name only as
   the command-line argument. `C:` is the Wine prefix's `drive_c`, so the
@@ -91,7 +92,8 @@ A unit with a row is compiled from retail's path at retail's second
 - The staged directory holds the source alone. Every `#include` of ours
   resolves through `INCLUDE` (no header sits beside a source), so the
   directory of the source is never the one that answers; the wrapper refuses
-  a source that includes a file beside itself.
+  a source that includes a file beside itself. The include directories have
+  fixed spellings of their own (`config/retail/include-paths.tsv`).
 - `/Fo` and the per-object `.pch` keep their checkout paths; neither is
   recorded in the object.
 - The compile receipt records the path and second, so a changed row
@@ -107,7 +109,7 @@ paired by the symbols they define):
 - the `.file` symbol and `__FILE__`, which are the command-line spelling, and
   the COFF header's `TimeDateStamp`, which is the frozen second: the object
   is the same file on every compile;
-- the ORDER of the object's contents (next section);
+- the ORDER of the object's contents ([emission order](emission-order.md));
 - no code: all 6,488 function sections of the map editor's 25 units, and the
   game's 141 in `forcefeedback`, are byte-identical with equal relocation
   targets, and no function's score moves (`build --fast` of the 25 and the 7
@@ -131,59 +133,27 @@ from another tree and earlier sources, were 15,518 and 3,295.)
 `data-unplaced` falls from 3,117 to 2,862 in the map editor: twelve RTTI
 records and three vtables of anonymous classes are now found by name.
 
-## Order follows the length of path strings
+## Order and static layout
 
-The spelling of the source path also changes the order in which an object
-emits its COMDATs (functions, RTTI records) and lays out its statics in
-`.bss`/`.data`; the bytes of each stay the same. Measured on
-`GUIGameObject.cpp` (2,383 sections, 1,060 of them functions), sections
-paired by the symbols they define, `moved` = at another section index:
+The path and the second decide more than the names:
 
-| Compared with the retail spelling at the retail second | moved (functions) |
-| --- | --- |
-| the same spelling one second, or one day, later (10-digit numbers again) | 0 |
-| the same spelling at a second whose number has 9 digits | 694 (417) |
-| `C:\Dev\Heroes 4 Exp 2\Editor\...`, 9-digit number | 694 (417) |
-| `C:\Dev\Heroes 4 Exp 2\Editor\...`, 10-digit number | 0 |
-| an unrelated directory of the same length, 10-digit number | 0 |
-| `C:\D\GUIGameObject.cpp` | 724 (439) |
-| the checkout spelling (`Z:\home\...`, 54 characters) | 723 (438) |
-| the retail spelling, `include/` reached under a longer directory name | 724 (439) |
+- An object's RTTI groups and its end-of-unit per-class function batches
+  come in an order the front end takes from heap addresses, and those move
+  with the length of every string it stored earlier: the source path, the
+  paths of the headers it opened, the digits of the number.
+  [Emission order](emission-order.md) has the mechanism and the measurements
+  (it replaces the table that stood here: `GUIGameObject.cpp` has 694 to 724
+  of 2,383 sections at another place between spellings of different length,
+  and none between two spellings of one length).
+- A `.bss` layout follows the content of the decorated names
+  ([data layout](data-layout.md)), so the statics of an anonymous namespace
+  move whenever its number changes: with the compile second and with the
+  path.
 
-With the checkout spelling, two compiles one second apart (a 10-digit and a
-9-digit number) differ in 616 sections (377 functions).
-
-Units without an anonymous namespace reorder too: of six sampled
-(`Army`, `ArmyDlg`, `BlackBox`, `Monster`, `MapFrameWnd`, `EditArtifactDlg`)
-`ArmyDlg` and `MapFrameWnd` emit their RTTI groups in another order from the
-retail spelling (35 and 33 sections moved, no function), are unchanged by a
-`C:` spelling as long as the checkout's or by another directory of the same
-length, and move again (20 and 25 sections) when only the include
-directory's name is longer.
-
-So it is not the name that orders. Content never matters and length always
-does: the length of the source path, of the number's digits (through every
-name of the namespace) and of the include directories. That is the
-signature of an order taken from where the compiler's allocations fall, not
-of a sort or hash over decorated names. Consequences:
-
-- An object's COMDAT and static order is a property of the tree's location.
-  Two worktrees at paths of different length give different orders for the
-  same sources, and with them different `code-order`, `bss-layout` and
-  ICF-representative counts in `link-diff`. An anonymous-namespace unit not in the
-  tables also changes order from one compile to the next, whenever the
-  number's digit count changes.
-- Giving one path retail's spelling does not give retail's order. The
-  compiler held retail's header paths too (`Editor\*.h` beside the sources,
-  the Visual Studio and MFC include directories), and none of ours has
-  those lengths. `GUIGameObject`'s 334 placed function COMDATs are no nearer
-  retail's order from the retail spelling (longest run in retail order 141,
-  adjacent pairs 224) than from the checkout spelling (136, 228) or the
-  other variants above (141 to 157, 223 to 233). Over the images, the
-  type-descriptor order gains a little (longest run in retail order 608 to
-  611 of 686 in the map editor, 259 to 262 of 270 in the campaign editor)
-  and `code-order` moves both ways (519 to 534, 159 to 157).
-- Extending the tables to every unit would therefore fix no order. A
-  reproducible order needs every path the compiler sees to have a fixed
-  length (the tree presented to Wine under one fixed drive and directory);
-  retail's order needs retail's lengths for all of them.
+Both are why every unit, not only the 32 with a proven row, is compiled from
+a fixed spelling at a frozen second. A unit whose retail directory is known
+takes it (`config/retail/[<image>/]compile-paths.tsv`), any other is
+presented as the checkout under `C:\Dev\Heroes 3 Exp 2\`, and the clock of
+both stands at 2000-09-01T00:00:00Z, which is not retail's. Their names are
+therefore not retail's either (no image byte holds them); they are the same
+in every checkout and compile.

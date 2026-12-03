@@ -333,6 +333,28 @@ def presentations(root: Path, units: list[dict], image: str | None = None
     return result
 
 
+def inferred_sources(root: Path) -> dict[str, str]:
+    """{spelling, lower-cased: the unit's tree source} over every image's
+    compile-paths table. A scope `?%<spelling><number>@` of such a unit is
+    declared by that repository source, whatever directory it is presented
+    in (homm3.core.msvc_names.anonymous_namespaces)."""
+    import tomllib
+    root = Path(root)
+    result: dict[str, str] = {}
+    for table in sorted((root / "config/retail").glob("**/compile-paths.tsv")):
+        image = table.parent.name if table.parent.name != "retail" else None
+        manifest = root / ("config/units.toml" if image is None
+                           else f"config/units.{image}.toml")
+        if not manifest.is_file():
+            continue
+        sources = {unit["unit"]: unit["source"]
+                   for unit in tomllib.loads(manifest.read_text())["unit"]}
+        for unit, (spelling, _basis) in read_compile_paths(table).items():
+            if unit in sources:
+                result[spelling.lower()] = sources[unit]
+    return result
+
+
 def include_spellings(root: Path, directories: list[Path], toolchain: dict[Path, str]
                       ) -> list[tuple[str, Path]]:
     """[(spelling, directory)] for CL's include path, in order. `toolchain`

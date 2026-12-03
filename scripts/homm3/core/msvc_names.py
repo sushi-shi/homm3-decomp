@@ -7,6 +7,7 @@ statics still normalize for joins. Source declarations own identities.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import re
 
@@ -28,19 +29,32 @@ CANONICAL_SCOPE = "@?1??"
 ANONYMOUS_NAMESPACE = re.compile(r"\?%([^@]+?\.(?:cpp|cxx|cc))([0-9]+)@")
 
 
+@functools.lru_cache(maxsize=1)
+def _inferred_sources() -> dict[str, str]:
+    from homm3.core import common, retail_source
+    return retail_source.inferred_sources(common.HOMM3_DIR)
+
+
 def anonymous_namespaces(name: str) -> str:
     """Stable TU identity for source-file anonymous namespaces, never headers.
 
     Keep the source path below src/, discarding only the checkout prefix and
-    compiler nonce. Standard MSVC anonymous-namespace syntax carries the hash.
+    compiler nonce; a path the build presents the source under instead
+    (retail's directory, homm3.core.retail_source) names the same source. Standard MSVC anonymous-namespace syntax carries the hash.
     This is a comparison/claim spelling; the linker consumes the untouched obj.
     """
     def replace(match: re.Match) -> str:
         path = re.sub(r"/+", "/", match[1].replace("\\", "/"))
         before, separator, relative = path.rpartition("/src/")
-        if not separator:
-            return match[0]
-        identity = "src/" + relative
+        if separator:
+            identity = "src/" + relative
+        else:
+            # A unit compiled from an inferred retail directory
+            # (config/retail/[<image>/]compile-paths.tsv) is still that
+            # repository source.
+            identity = _inferred_sources().get(match[1].lower())
+            if identity is None or not identity.startswith("src/"):
+                return match[0]
         digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
         return "?A0x" + digest + "@"
     return ANONYMOUS_NAMESPACE.sub(replace, name)
