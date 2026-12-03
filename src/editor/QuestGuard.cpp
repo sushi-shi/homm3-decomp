@@ -1,6 +1,7 @@
 // QuestGuard.cpp - a Quest Guard (h3maped 0x495ae9..0x495de9; Complete
 // only): a quest location with nothing of its own.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

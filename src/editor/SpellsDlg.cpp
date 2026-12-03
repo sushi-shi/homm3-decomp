@@ -1,6 +1,7 @@
 // SpellsDlg.cpp - the spell check list (h3maped 0x4ba27f..0x4ba65e; GOG
 // only). Only school spells are listed.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "exceptions.h"

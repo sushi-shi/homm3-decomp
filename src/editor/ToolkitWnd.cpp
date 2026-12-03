@@ -3,6 +3,7 @@
 // as its children, takes the largest of their minimum sizes as its own and
 // shows one of them at a time, sized to its client area.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

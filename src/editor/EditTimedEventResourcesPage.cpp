@@ -1,6 +1,7 @@
 // EditTimedEventResourcesPage.cpp - the resources page of the timed event
 // sheet (h3maped 0x416c06..0x416e02; Loki h3maped object 81).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/EditTimedEventResourcesPage.h"

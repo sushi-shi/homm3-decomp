@@ -1,6 +1,7 @@
 // ArtifactPropsSheet.cpp - the artifact property sheet (h3maped
 // 0x4041ba..0x404739; Loki h3maped object 100).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

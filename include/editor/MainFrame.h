@@ -11,6 +11,7 @@
 #define HOMM3_EDITOR_MAINFRAME_H
 
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "editor/MapView.h"
 

@@ -3,6 +3,7 @@
 // Retail 0x4928e5 constructs the table, 0x49291b binds its public reference,
 // and InitInstance calls 0x492926 to load objects.txt into that same object.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

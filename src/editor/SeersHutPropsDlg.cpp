@@ -2,6 +2,7 @@
 // 0x4b732f..0x4b7dcf; GOG only): the quest location dialog with the hut's
 // reward, described by a visitor of the reward.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "artifact.h"

@@ -3,6 +3,7 @@
 // buttons as MFC's CToolBar::LoadToolBar does and updates them through its
 // own command UI while the application idles.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/AfxPrivMessages.h"

@@ -4,6 +4,7 @@
 // written from Shadow of Death on); a Restoration of Erathia map keeps 300
 // characters of the message. The release drops Loki's asserts.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <assert.h>
 #include <ctype.h>

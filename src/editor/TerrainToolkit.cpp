@@ -3,6 +3,7 @@
 // label and the terrain type label and tool bar under it, 3 dialog units
 // apart, and sizes itself to fit.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/MapEditorText.h"

@@ -3,6 +3,7 @@
 // transparent colour out of the bitmap and the bitmap out of the
 // background in memory, then copies the combination in one blit.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/DCAttributeSelector.h"

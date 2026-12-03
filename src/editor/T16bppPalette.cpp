@@ -9,6 +9,7 @@
 // nothing there calls (/OPT:REF): the guard alone is left at h3ccmped
 // 0x403280, between ArtifactTraits.cpp's guard and Campaign Editor.cpp.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/T16bppBitmap.h"

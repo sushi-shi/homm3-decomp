@@ -7,6 +7,7 @@
 // hands over to the panner. Objects are copied to the clipboard in a
 // format registered per editor window id.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

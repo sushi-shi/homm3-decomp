@@ -5,6 +5,7 @@
 // no spell can be made obligatory, and a spell the town type never offers
 // cannot be allowed.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

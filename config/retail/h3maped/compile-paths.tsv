@@ -141,3 +141,4 @@ MainFrame	C:\Dev\Heroes 3 Exp 2\Editor\MainFrame.cpp	inferred: retail's map edit
 MapEditorText	C:\Dev\Heroes 3 Exp 2\Editor\MapEditorText.cpp	inferred: retail's map editor directory, proven by 24 Editor\ units (source-paths.tsv); the file name is the tree's
 FormattedStdString	C:\Dev\Heroes 3 Exp 2\Editor\FormattedStdString.cpp	inferred: retail's map editor directory, proven by 24 Editor\ units (source-paths.tsv); the file name is the tree's
 T16bppPalette	C:\Dev\Heroes 3 Exp 2\Editor\T16bppPalette.cpp	inferred: retail's map editor directory, proven by 24 Editor\ units (source-paths.tsv); the file name is the tree's
+StdAfx	C:\Dev\Heroes 3 Exp 2\Editor\StdAfx.cpp	inferred: retail's map editor directory, proven by 24 Editor\ units (source-paths.tsv); StdAfx.cpp is the AppWizard stub that creates the precompiled header (/Yc)

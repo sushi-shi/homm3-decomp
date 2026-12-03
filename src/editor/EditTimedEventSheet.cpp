@@ -1,6 +1,7 @@
 // EditTimedEventSheet.cpp - the timed event property sheet (h3maped
 // 0x416e02..0x41735d; Loki h3maped object 79).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/EditTimedEventSheet.h"

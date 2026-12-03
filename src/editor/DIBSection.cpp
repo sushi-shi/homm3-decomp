@@ -4,6 +4,7 @@
 // destructor releases them itself before TBitmap's destructor runs with
 // TBitmap's release.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/DIBSection.h"

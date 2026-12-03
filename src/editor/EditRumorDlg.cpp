@@ -2,6 +2,7 @@
 // h3maped object 76). The edit control shows the text with Windows line
 // breaks; OnOK stores it back with the map's bare newlines.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

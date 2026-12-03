@@ -4,6 +4,7 @@
 // quest as its kind (0 for none, then the format's numbers 1..9) and its
 // terms; three messages from map version 19, one before it.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <algorithm>

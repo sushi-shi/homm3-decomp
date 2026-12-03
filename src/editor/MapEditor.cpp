@@ -9,6 +9,7 @@
 // document template, the splash window and the about box are the file's
 // own classes.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <stdlib.h>

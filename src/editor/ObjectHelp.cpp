@@ -7,6 +7,7 @@
 // shares its original's topics. The topic numbers are the retail
 // immediates; their names are not recorded.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

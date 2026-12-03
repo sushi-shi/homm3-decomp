@@ -3,6 +3,7 @@
 // that end a sticky pan onto one body; the message map names it three
 // times.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/Clamp.h"

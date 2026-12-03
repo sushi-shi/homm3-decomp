@@ -12,6 +12,7 @@
 // (the map's playability test, GameMap.cpp _isPlayable). Its quest walk
 // covers every quest location's artifacts, not only a seer's hut's.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

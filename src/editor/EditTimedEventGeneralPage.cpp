@@ -4,6 +4,7 @@
 // check sets the other. Before Armageddon's Blade the message is limited
 // to 300 characters; before Shadow of Death the human check is disabled.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <assert.h>
 #include <stdio.h>

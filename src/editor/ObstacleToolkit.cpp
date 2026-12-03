@@ -2,6 +2,7 @@
 // GOG only). The page stacks the obstacle tool bar at its label's place,
 // then the brush label and the brush tool bar, 3 dialog units apart.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/MapEditorText.h"

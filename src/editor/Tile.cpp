@@ -3,6 +3,7 @@
 // h3maped object 32). Loki's port reports a missing tileset with its name;
 // the Windows release throws the bare runtime error.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

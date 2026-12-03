@@ -5,6 +5,7 @@
 // and the disabled ones that fit the chosen slot (all of them for the
 // backpack). OK needs an artifact.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <algorithm>
 #include <functional>

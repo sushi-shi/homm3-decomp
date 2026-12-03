@@ -3,6 +3,7 @@
 // DoModal stores the reward type and all three choices on OK. The implicit
 // destructor is MapView's copy (0x481cd9).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

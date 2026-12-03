@@ -20,6 +20,7 @@
 #define HOMM3_EDITOR_GUIGAMEOBJECT_H
 
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include <memory>
 
 #include "editor/GameMap.h"

@@ -3,6 +3,7 @@
 // keeps its own list). The artifacts list takes the frame control's place
 // and shows the custom artifacts, or the hero's default ones disabled.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "exceptions.h"

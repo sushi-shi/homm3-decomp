@@ -5,6 +5,7 @@
 // with itself as the window. The view-rectangle move forwarder is ICF's
 // twin of another window's (0x4c164c) and so carries no claim.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

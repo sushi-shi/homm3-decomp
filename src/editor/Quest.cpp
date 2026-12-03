@@ -3,6 +3,7 @@
 // through their visitors: the cloner, and an equivalency tester that
 // dispatches on the left quest and then on the right one.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

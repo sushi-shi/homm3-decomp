@@ -2,6 +2,7 @@
 // 0x43d43c; Loki h3maped object 14), filled from restypes.txt. The
 // Windows release throws the bare runtime error and allocation failure.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <string.h>
 

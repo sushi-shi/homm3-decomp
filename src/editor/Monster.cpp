@@ -5,6 +5,7 @@
 // the artifact is a short from map version 21 (written for Armageddon's
 // Blade on). The release drops Loki's asserts.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

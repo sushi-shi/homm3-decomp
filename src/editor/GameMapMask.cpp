@@ -4,6 +4,7 @@
 // mask itself are copy-on-write handles, so the map view's undo history
 // shares every block a step did not paint.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/GameMapMask.h"

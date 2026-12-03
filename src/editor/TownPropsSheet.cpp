@@ -1,6 +1,7 @@
 // TownPropsSheet.cpp - the town property sheet (h3maped 0x4c64a5..0x4c6c3c;
 // Loki h3maped object 90).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

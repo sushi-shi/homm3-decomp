@@ -2,6 +2,7 @@
 // 0x486b96..0x486f98; h3ccmped 0x428ae0..0x429081). CFile failures are
 // caught as CFileException* (each handler's catch type) and reported as EOF.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "exceptions.h"
 #include "va.h"

@@ -4,6 +4,7 @@
 // a radio per bonus, and the lists offer the map version's artifacts and
 // creatures, the spells a scroll may hold and every resource and skill.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <stdio.h>

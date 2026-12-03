@@ -1,6 +1,7 @@
 // Player.cpp - the player traits table (h3maped 0x494308..0x494551;
 // Loki h3maped object 24).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <assert.h>
 #include <stdio.h>

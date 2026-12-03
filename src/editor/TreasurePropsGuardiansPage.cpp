@@ -3,6 +3,7 @@
 // The army dialog takes the frame control's place; unchecking customize
 // disables it. The data exchange folds with another page's identical one.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

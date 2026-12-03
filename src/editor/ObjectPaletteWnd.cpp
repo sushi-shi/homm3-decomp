@@ -8,6 +8,7 @@
 // menu key shows the object's help. Without the Shadow of Death data the
 // palette leaves out the Conflux hero classes and town.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

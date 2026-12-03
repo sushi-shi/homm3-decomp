@@ -6,6 +6,7 @@
 // resources. The loss condition page's radio, data exchange and type switch
 // fold with this page's.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <stdio.h>

@@ -2,6 +2,7 @@
 // sheet (h3maped 0x489e5d..0x48a5ac; GOG only). The artifact combo offers
 // none and the non-special artifacts of the map's version.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <stdio.h>

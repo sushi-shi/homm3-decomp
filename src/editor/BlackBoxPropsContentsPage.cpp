@@ -4,6 +4,7 @@
 // add, edit and remove entries (Delete removes the selected one) and keep
 // their add buttons enabled while there is room.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <stdio.h>

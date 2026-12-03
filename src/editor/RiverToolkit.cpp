@@ -2,6 +2,7 @@
 // h3maped object 64). The page lays itself out as the erase toolkit
 // does: the river type tool bar a margin of 3 dialog units below its label.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/RiverToolkit.h"

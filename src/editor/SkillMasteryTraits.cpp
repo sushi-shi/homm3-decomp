@@ -2,6 +2,7 @@
 // 0x4b909d..0x4b9205, name inferred), basic mastery first, filled from
 // skilllev.txt. Loki loads them in THero::initialize.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <string.h>
 

@@ -4,6 +4,7 @@
 // into a bitmap sized to the portrait control; a player may hire the hero
 // only when on the map.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <ctype.h>
 #include <stdio.h>

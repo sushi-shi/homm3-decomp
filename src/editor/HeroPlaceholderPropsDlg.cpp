@@ -3,6 +3,7 @@
 // heroes the map still offers in its class (the placeholder's own hero
 // included); the power rating runs 1..8.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <stdio.h>

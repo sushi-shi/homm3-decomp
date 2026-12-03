@@ -6,6 +6,7 @@
 // terms; maps before version 15 kept a single artifact in place of the
 // quest, and edition 0 still writes one.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

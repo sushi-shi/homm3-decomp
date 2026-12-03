@@ -1,6 +1,7 @@
 // QuestGuardPropsDlg.cpp - the Quest Guard's properties dialog (h3maped
 // 0x495de9..0x496124; GOG only).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "exceptions.h"

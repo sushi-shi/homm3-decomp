@@ -2,6 +2,7 @@
 // 0x494c0b..0x494d73, name inferred), filled from priskill.txt. Loki loads
 // them in THero::initialize.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <string.h>
 

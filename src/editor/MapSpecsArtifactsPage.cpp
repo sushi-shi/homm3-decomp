@@ -4,6 +4,7 @@
 // disabled ones; before Armageddon's Blade the list is read-only. Clearing
 // the last allowed artifact allows the next one in the list.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

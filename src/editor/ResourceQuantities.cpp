@@ -3,6 +3,7 @@
 // resource order. Release drops Loki's range asserts. /OPT:ICF folded the
 // accessors onto identical bodies in earlier objects.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <assert.h>
 

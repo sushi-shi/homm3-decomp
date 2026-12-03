@@ -1,6 +1,7 @@
 // MonsterPropsSheet.cpp - the monster property sheet (h3maped
 // 0x4898d1..0x489e5d; GOG only).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "objnames.h"

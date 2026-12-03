@@ -4,6 +4,7 @@
 // The source filename and initializer name are inferred; the data retains the
 // signed random-creature IDs -2 through -15 in that order.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <string.h>
 

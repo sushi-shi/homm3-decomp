@@ -1,6 +1,7 @@
 // HeroPropsBiographyPage.cpp - the biography page of the hero property
 // sheets (h3maped 0x44ea53..0x44eeb5; GOG only).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

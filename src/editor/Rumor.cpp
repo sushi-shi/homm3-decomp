@@ -3,6 +3,7 @@
 // the map file's record. A text keeps at most 300 characters. The release
 // drops Loki's asserts.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <ctype.h>
 #include <algorithm>

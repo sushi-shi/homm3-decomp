@@ -4,6 +4,7 @@
 // at the top of Town.cpp; the Windows release moves them to their own
 // object, adds Conflux, and drops the asserts.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <string.h>
 #include <vector>

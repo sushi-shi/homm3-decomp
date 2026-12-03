@@ -3,6 +3,7 @@
 // building builds the buildings it hangs under; demolishing one demolishes
 // those under it.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

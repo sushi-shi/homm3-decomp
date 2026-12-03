@@ -4,6 +4,7 @@
 // hangs under it; disabling one grays its subtree. Built buildings are
 // bold.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

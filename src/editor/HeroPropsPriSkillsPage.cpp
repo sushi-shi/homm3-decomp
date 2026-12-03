@@ -3,6 +3,7 @@
 // dialog takes the frame control's place; the data exchange folds with
 // the secondary skills page's.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <algorithm>

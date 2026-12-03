@@ -4,6 +4,7 @@
 // The object opens with the ten terrain.h masks (0x4531d0..0x453388), behind
 // HeroPropsPriSkillsPage.cpp's guard (0x4531b4) and ahead of the constructor.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

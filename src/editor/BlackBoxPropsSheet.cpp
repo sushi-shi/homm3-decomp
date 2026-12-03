@@ -1,6 +1,7 @@
 // BlackBoxPropsSheet.cpp - the black box property sheet (h3maped
 // 0x40c1d6..0x40c9d0; GOG only).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "objnames.h"

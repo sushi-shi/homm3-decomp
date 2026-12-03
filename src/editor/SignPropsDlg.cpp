@@ -4,6 +4,7 @@
 // breaks. The implicit destructor has no body here: /OPT:ICF folded it
 // onto an identical one at 0x481a8d.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

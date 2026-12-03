@@ -2,6 +2,7 @@
 // Loki h3maped object 90). Before Armageddon's Blade the Conflux classes
 // are not offered; OK needs a selection.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

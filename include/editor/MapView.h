@@ -25,6 +25,7 @@
 #define HOMM3_EDITOR_MAPVIEW_H
 
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <map>
 #include <memory>

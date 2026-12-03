@@ -5,6 +5,7 @@
 // stays checked) or takes the type of a random town, listed nearest first
 // from the dwelling's entrance, its own level's towns before the other's.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <math.h>

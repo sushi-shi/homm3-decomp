@@ -9,6 +9,7 @@
 // failure where Loki's port names the file and line, and drops the
 // asserts. The creature generators moved to their own object.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

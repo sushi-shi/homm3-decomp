@@ -3,6 +3,7 @@
 // of the other slots' combos and gives the slot basic mastery; clearing it
 // puts the old skill back in order and clears the mastery.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <algorithm>

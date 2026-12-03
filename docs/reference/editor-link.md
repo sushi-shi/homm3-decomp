@@ -360,6 +360,83 @@ The other objects do not move under any model. "(bytes)":
   and `ScenarioPropsCrossoverPage`'s `bitset<145>::_Tidy` (0x42a9d0) come out
   early under the header.
 
+## The map editor's precompiled header (2026-12-04)
+
+The map editor is the same AppWizard form as the campaign editor:
+`src/editor/StdAfx.cpp` (`compare = false`) creates `editor/stdafx.h` with
+`/Yc`, and the project's sources read it with `/Yu"editor/stdafx.h"`
+(`editor_o1_ob2_gr_windows_yc`/`_yu` in `config/units.h3maped.toml`).
+`stdafx.h` holds exactly AppWizard's MFC block; the rest of the old header
+(`<bitset>`, `<string>`, `<vector>`, `using namespace std`, `exceptions.h`,
+`ubyte`/`uword`/`TColor`) is `editor/common.h`, read right behind it by every
+source and by the eight editor headers that read `stdafx.h`; like the
+campaign editor's `common.h` it is an INFERRED choice (original name
+unknown). The campaign editor's objects of the shared sources read the same
+text in the same order.
+
+Decided as for the campaign editor (scratch compiles of all 164 units of
+the editor profiles, lane E's `build/editor-link/s7/pch.py`; named sections
+out of place against retail inside each object's range, initializers placed
+where `link-diff` pairs them). Scratch totals over the 164 objects, out of
+place / initializers misplaced: no precompiled header 625 / 11, `/Yu` with
+the MFC block 541 / 7, `/Yu` with the whole old `stdafx.h` 544 / 12 (and
+changed function bytes in about 120 objects). The applied build (`/Yc` +
+`/Yu`, every object before and after): 625 / 11 to 613 / 12. The objects
+that move:
+
+| object | no PCH | `/Yu`, MFC | what retail shows |
+| --- | --- | --- | --- |
+| `OptionsDlg` | 1 | 0 | `CSliderCtrl` deleting destructor deferred |
+| `EditTownEventBuildingsPage` | 1 | 0 | `CTreeCtrl` |
+| `EditTownEventCreaturesPage` | 1 | 0 | `CStatic` |
+| `ArmyDlg` | 4 | 1 | `CComboBox`, `CEdit`, `CSpinButtonCtrl` |
+| `QuestLocationPropsDlg` | 1 | 0 | `CTabCtrl` |
+| `AbandonedMinePropsDlg` | 7 | 6 | `CButton` constructor and deleting destructor |
+| `MemoryDC` | 2 | 0 | `CDC::BitBlt`, `CDC::SelectObject` |
+| `GUIGameObject` | 280 | 278 | (order of the anonymous classes' batches) |
+
+No object moves the other way. Initializers: the trailing one of
+`OptionsDlg` and `MapDoc` now precedes the deferred control destructor
+(`CSliderCtrl`, `CProgressCtrl`) that retail emits before it, and
+`EditTownEventBuildingsPage`'s now follows its `CTreeCtrl` as in retail
+(11 to 12). The scratch compiles (`#pragma hdrstop` behind the same block,
+one `.pch` per object) also moved `Generator` (15 to 12) and more of
+`GUIGameObject` (264); the real `/Yc` header does not, so those batch
+orders follow the compiler's allocation history, not the header's content.
+
+- The standard library is not precompiled, and this is shown by bytes: with
+  `<string>` or `<vector>` in the header, `std::runtime_error`'s destructor
+  (which `exceptions.h` instantiates) compiles to 28 bytes without an
+  exception frame; retail's (0x401f42, 0x3d bytes) is the framed form that
+  the source's own stream gives. The whole old `stdafx.h`, and `/YX` (which
+  precompiles each source's whole leading block), are rejected by the same
+  fact.
+- Function bytes: no function of any object changes (masked at
+  relocations). One is fragile: `TTileHRuler::TTileHRuler` loads the two
+  commutative operands of `tm.tmExternalLeading + tm.tmHeight` in the other
+  order in the scratch `hdrstop` compile (2 bytes, exact again when spelled
+  the other way), but in the order retail has under the real `/Yc` header,
+  with the source as it is.
+- `Quest`, `QuestLocation`, `SeersHut` and `TownTypeTraits` read `stdafx.h`
+  but keep no precompiled header: retail compiled them in the second batch
+  (`ObjectType` .. `VictoryCondition`, 01:40:42 .. 01:41:53, after the batch
+  ending with `ToolkitBase` at 01:39:21; see below), i.e. with per-file
+  settings. Their objects are the same either way. `TownTypeTraits` was in
+  the campaign editor's batch without the header too.
+- The nine editor sources that read no `stdafx.h` (`Army`,
+  `FormattedStdString`, `MapViewingWnd`, `PlayerInfo`, `random_object_placer`,
+  `ResourceQuantitiesDlg`, `TeamInfo`, `TilePoint`, `VictoryCondition`) and
+  the game-shared sources keep their profiles: no model moves their objects
+  (MFC precompiled at the top of `MapViewingWnd` and `ResourceQuantitiesDlg`
+  included).
+- `StdAfx.obj` defines nothing; its link slot (alphabetical, behind
+  `SpellsDlg`) is a reviewed row of `config/retail/h3maped/link-order.tsv`.
+- Linked (2026-12-04, the same tree with the 136 readers' objects with and
+  without the header): code-order 514 -> 513; imports (408), code-exact,
+  code-unplaced, code-absent, data, data-unplaced, initializers and rich
+  unchanged. h3maped's import difference (`EnableWindow` and the rest) is
+  not moved by the header.
+
 ## Compile paths and seconds
 
 Both editors were compiled with `/GR`, so every polymorphic class of an

@@ -121,6 +121,36 @@ editor_o1_ob2_gr_windows = [
   "/D_WINDOWS",
 ]
 
+# The map editor's precompiled header (docs/reference/editor-link.md, "The
+# map editor's precompiled header"): StdAfx.cpp creates it (/Yc), the
+# project's other sources read it (/Yu). cc_wrap gives both the header's one
+# .pch file; configure builds every reader behind the creator.
+editor_o1_ob2_gr_windows_yc = [
+  "/nologo",
+  "/c",
+  "/O1",
+  "/Ob2",
+  "/MT",
+  "/GX",
+  "/GR",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/Yceditor/stdafx.h",
+]
+
+editor_o1_ob2_gr_windows_yu = [
+  "/nologo",
+  "/c",
+  "/O1",
+  "/Ob2",
+  "/MT",
+  "/GX",
+  "/GR",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/Yueditor/stdafx.h",
+]
+
 editor_fastcall_o1_ob2_gr_windows = [
   "/nologo",
   "/c",
@@ -542,6 +572,13 @@ source = "src/objnames.cpp"
 flags = "editor_o1_ob2_gr_windows"
 
 # The map editor's own objects (src/editor/, the original's Editor\)
+# The precompiled header's creator: no code or data of its own.
+[[unit]]
+unit = "StdAfx"
+source = "src/editor/StdAfx.cpp"
+flags = "editor_o1_ob2_gr_windows_yc"
+compare = false
+
 [[unit]]
 unit = "Army"
 source = "src/editor/Army.cpp"
@@ -550,80 +587,86 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "Colors"
 source = "src/editor/Colors.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "GameMap"
 source = "src/editor/GameMap.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 # The map header's reader and writer: retail's object between GameMap.cpp and
 # GameMapMask.cpp (0x43acf0..0x43c117, closed by a guard of its own).
 [[unit]]
 unit = "GameMapHeader"
 source = "src/editor/GameMapHeader.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "GameMapMask"
 source = "src/editor/GameMapMask.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "GameResource"
 source = "src/editor/GameResource.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "GameObject"
 source = "src/editor/GameObject.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "Generator"
 source = "src/editor/Generator.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "Hero"
 source = "src/editor/Hero.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "LinkableObject"
 source = "src/editor/LinkableObject.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "PrimarySkillTraits"
 source = "src/editor/PrimarySkillTraits.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SkillMasteryTraits"
 source = "src/editor/SkillMasteryTraits.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "RandomCreatureTraits"
 source = "src/editor/RandomCreatureTraits.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ObjectTypeTable"
 source = "src/editor/ObjectTypeTable.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TimedEvent"
 source = "src/editor/TimedEvent.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "Town"
 source = "src/editor/Town.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail compiled this source in the second batch
+# (ObjectType, Quest, QuestLocation, random_object_placer, SeersHut,
+# TerrainPlacement, TownTypeTraits, VictoryCondition, 01:40:42 .. 01:41:53,
+# behind the /Yu batch that ends after ToolkitBase at 01:39:21;
+# config/retail/h3maped/source-paths.tsv), i.e. with per-file settings of its
+# own; its object is the same with or without one.
 [[unit]]
 unit = "TownTypeTraits"
 source = "src/editor/TownTypeTraits.cpp"
@@ -637,13 +680,19 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "BlackBox"
 source = "src/editor/BlackBox.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "Event"
 source = "src/editor/Event.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail compiled this source in the second batch
+# (ObjectType, Quest, QuestLocation, random_object_placer, SeersHut,
+# TerrainPlacement, TownTypeTraits, VictoryCondition, 01:40:42 .. 01:41:53,
+# behind the /Yu batch that ends after ToolkitBase at 01:39:21;
+# config/retail/h3maped/source-paths.tsv), i.e. with per-file settings of its
+# own; its object is the same with or without one.
 [[unit]]
 unit = "Quest"
 source = "src/editor/Quest.cpp"
@@ -652,13 +701,25 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "QuestGuard"
 source = "src/editor/QuestGuard.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
+# No precompiled header: retail compiled this source in the second batch
+# (ObjectType, Quest, QuestLocation, random_object_placer, SeersHut,
+# TerrainPlacement, TownTypeTraits, VictoryCondition, 01:40:42 .. 01:41:53,
+# behind the /Yu batch that ends after ToolkitBase at 01:39:21;
+# config/retail/h3maped/source-paths.tsv), i.e. with per-file settings of its
+# own; its object is the same with or without one.
 [[unit]]
 unit = "QuestLocation"
 source = "src/editor/QuestLocation.cpp"
 flags = "editor_o1_ob2_gr_windows"
 
+# No precompiled header: retail compiled this source in the second batch
+# (ObjectType, Quest, QuestLocation, random_object_placer, SeersHut,
+# TerrainPlacement, TownTypeTraits, VictoryCondition, 01:40:42 .. 01:41:53,
+# behind the /Yu batch that ends after ToolkitBase at 01:39:21;
+# config/retail/h3maped/source-paths.tsv), i.e. with per-file settings of its
+# own; its object is the same with or without one.
 [[unit]]
 unit = "SeersHut"
 source = "src/editor/SeersHut.cpp"
@@ -667,17 +728,17 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "Monster"
 source = "src/editor/Monster.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ObjectSpecializations"
 source = "src/editor/ObjectSpecializations.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "Player"
 source = "src/editor/Player.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "random_object_placer"
@@ -687,7 +748,7 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "Tile"
 source = "src/editor/Tile.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TilePoint"
@@ -697,67 +758,67 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "Rumor"
 source = "src/editor/Rumor.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditRumorDlg"
 source = "src/editor/EditRumorDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SignPropsDlg"
 source = "src/editor/SignPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "FlaggablePropsDlg"
 source = "src/editor/FlaggablePropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPrototypePropsGeneralPage"
 source = "src/editor/HeroPrototypePropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SelectArtifactDlg"
 source = "src/editor/SelectArtifactDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "Options"
 source = "src/editor/Options.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "OptionsDlg"
 source = "src/editor/OptionsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "DIBSection"
 source = "src/editor/DIBSection.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MFCFileBuf"
 source = "src/editor/MFCFileBuf.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MemoryDC"
 source = "src/editor/MemoryDC.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "PannerCtrl"
 source = "src/editor/PannerCtrl.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ResourceQuantities"
 source = "src/editor/ResourceQuantities.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ResourceQuantitiesDlg"
@@ -767,157 +828,157 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "EditTimedEventGeneralPage"
 source = "src/editor/EditTimedEventGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditTimedEventResourcesPage"
 source = "src/editor/EditTimedEventResourcesPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditTimedEventSheet"
 source = "src/editor/EditTimedEventSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditTownEventBuildingsPage"
 source = "src/editor/EditTownEventBuildingsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditTownEventCreaturesPage"
 source = "src/editor/EditTownEventCreaturesPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditTownEventSheet"
 source = "src/editor/EditTownEventSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsTimedEventsPage"
 source = "src/editor/MapSpecsTimedEventsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsRumorsPage"
 source = "src/editor/MapSpecsRumorsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsGeneralPage"
 source = "src/editor/MapSpecsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsSpellsPage"
 source = "src/editor/MapSpecsSpellsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsSecSkillsPage"
 source = "src/editor/MapSpecsSecSkillsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsArtifactsPage"
 source = "src/editor/MapSpecsArtifactsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsTeamsPage"
 source = "src/editor/MapSpecsTeamsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsPlayerSpecsPage"
 source = "src/editor/MapSpecsPlayerSpecsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsLossCondPage"
 source = "src/editor/MapSpecsLossCondPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsVictoryCondPage"
 source = "src/editor/MapSpecsVictoryCondPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsAvailableHeroesPage"
 source = "src/editor/MapSpecsAvailableHeroesPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapSpecsSheet"
 source = "src/editor/MapSpecsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ArmyDlg"
 source = "src/editor/ArmyDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TownPropsGarrisonPage"
 source = "src/editor/TownPropsGarrisonPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TownPropsSpellsPage"
 source = "src/editor/TownPropsSpellsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TownPropsTimedEventsPage"
 source = "src/editor/TownPropsTimedEventsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TownPropsBuildingsPage"
 source = "src/editor/TownPropsBuildingsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SelectHeroClassDlg"
 source = "src/editor/SelectHeroClassDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ArtifactPropsGeneralPage"
 source = "src/editor/ArtifactPropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TreasurePropsGuardiansPage"
 source = "src/editor/TreasurePropsGuardiansPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ArtifactPropsSheet"
 source = "src/editor/ArtifactPropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPropsCreaturesPage"
 source = "src/editor/HeroPropsCreaturesPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SecondarySkillsDlg"
 source = "src/editor/SecondarySkillsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPropsSecSkillsPage"
 source = "src/editor/HeroPropsSecSkillsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPropsBiographyPage"
 source = "src/editor/HeroPropsBiographyPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "PlayerInfo"
@@ -927,17 +988,17 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "PrimarySkillsDlg"
 source = "src/editor/PrimarySkillsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPropsPriSkillsPage"
 source = "src/editor/HeroPropsPriSkillsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SpellsDlg"
 source = "src/editor/SpellsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TeamInfo"
@@ -947,97 +1008,97 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "HeroPropsSpellsPage"
 source = "src/editor/HeroPropsSpellsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapDoc"
 source = "src/editor/MapDoc.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapEditWnd"
 source = "src/editor/MapEditWnd.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapFrameWnd"
 source = "src/editor/MapFrameWnd.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MiniMapWnd"
 source = "src/editor/MiniMapWnd.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "GUIGameObject"
 source = "src/editor/GUIGameObject.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapValidation"
 source = "src/editor/MapValidation.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ObjectHelp"
 source = "src/editor/ObjectHelp.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ObjectPaletteWnd"
 source = "src/editor/ObjectPaletteWnd.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ObjectSprites"
 source = "src/editor/ObjectSprites.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ToolkitBase"
 source = "src/editor/ToolkitBase.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EraseToolkit"
 source = "src/editor/EraseToolkit.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "RiverToolkit"
 source = "src/editor/RiverToolkit.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "RoadToolkit"
 source = "src/editor/RoadToolkit.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TerrainToolkit"
 source = "src/editor/TerrainToolkit.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ObstacleToolkit"
 source = "src/editor/ObstacleToolkit.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ToolkitWnd"
 source = "src/editor/ToolkitWnd.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapView"
 source = "src/editor/MapView.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapEditingWnd"
 source = "src/editor/MapEditingWnd.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapViewingWnd"
@@ -1047,237 +1108,237 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "TileHRuler"
 source = "src/editor/TileHRuler.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TileVRuler"
 source = "src/editor/TileVRuler.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPropsGeneralPage"
 source = "src/editor/HeroPropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPropsSheet"
 source = "src/editor/HeroPropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TownPropsGeneralPage"
 source = "src/editor/TownPropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "TownPropsSheet"
 source = "src/editor/TownPropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HolyGrailPropsDlg"
 source = "src/editor/HolyGrailPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ShrinePropsDlg"
 source = "src/editor/ShrinePropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ScholarPropsDlg"
 source = "src/editor/ScholarPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "WitchHutPropsDlg"
 source = "src/editor/WitchHutPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "AbandonedMinePropsDlg"
 source = "src/editor/AbandonedMinePropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "GarrisonPropsDlg"
 source = "src/editor/GarrisonPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SpellScrollPropsGeneralPage"
 source = "src/editor/SpellScrollPropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SpellScrollPropsSheet"
 source = "src/editor/SpellScrollPropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ResourcePropsGeneralPage"
 source = "src/editor/ResourcePropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ResourcePropsSheet"
 source = "src/editor/ResourcePropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MonsterPropsGeneralPage"
 source = "src/editor/MonsterPropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MonsterPropsSheet"
 source = "src/editor/MonsterPropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MonsterPropsTreasurePage"
 source = "src/editor/MonsterPropsTreasurePage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPlaceholderPropsDlg"
 source = "src/editor/HeroPlaceholderPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditCreatureStackDlg"
 source = "src/editor/EditCreatureStackDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "BlackBoxPropsContentsPage"
 source = "src/editor/BlackBoxPropsContentsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "BlackBoxPropsGeneralPage"
 source = "src/editor/BlackBoxPropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "BlackBoxPropsSheet"
 source = "src/editor/BlackBoxPropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EventPropsGeneralPage"
 source = "src/editor/EventPropsGeneralPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EventPropsSheet"
 source = "src/editor/EventPropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "RandomGeneratorPropsDlg"
 source = "src/editor/RandomGeneratorPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "FindDlg"
 source = "src/editor/FindDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "QuestGuardPropsDlg"
 source = "src/editor/QuestGuardPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "QuestLocationPropsDlg"
 source = "src/editor/QuestLocationPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "WorldDirections"
 source = "src/editor/WorldDirections.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditQuestDlg"
 source = "src/editor/EditQuestDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditRewardDlg"
 source = "src/editor/EditRewardDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "SeersHutPropsDlg"
 source = "src/editor/SeersHutPropsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "EditArtifactDlg"
 source = "src/editor/EditArtifactDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "NewMapDlg"
 source = "src/editor/NewMapDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "ArtifactsDlg"
 source = "src/editor/ArtifactsDlg.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPropsArtifactsPage"
 source = "src/editor/HeroPropsArtifactsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPrototypePropsBiographyPage"
 source = "src/editor/HeroPrototypePropsBiographyPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPrototypePropsPriSkillsPage"
 source = "src/editor/HeroPrototypePropsPriSkillsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPrototypePropsSecSkillsPage"
 source = "src/editor/HeroPrototypePropsSecSkillsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPrototypePropsArtifactsPage"
 source = "src/editor/HeroPrototypePropsArtifactsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPrototypePropsSpellsPage"
 source = "src/editor/HeroPrototypePropsSpellsPage.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "HeroPrototypePropsSheet"
 source = "src/editor/HeroPrototypePropsSheet.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MainFrame"
 source = "src/editor/MainFrame.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapEditorText"
 source = "src/editor/MapEditorText.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "MapEditor"
 source = "src/editor/MapEditor.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"
 
 [[unit]]
 unit = "FormattedStdString"
@@ -1287,4 +1348,4 @@ flags = "editor_o1_ob2_gr_windows"
 [[unit]]
 unit = "T16bppPalette"
 source = "src/editor/T16bppPalette.cpp"
-flags = "editor_o1_ob2_gr_windows"
+flags = "editor_o1_ob2_gr_windows_yu"

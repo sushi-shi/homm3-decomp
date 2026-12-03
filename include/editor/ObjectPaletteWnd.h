@@ -15,6 +15,7 @@
 #define HOMM3_EDITOR_OBJECTPALETTEWND_H
 
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <vector>
 

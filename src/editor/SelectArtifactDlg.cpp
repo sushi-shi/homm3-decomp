@@ -3,6 +3,7 @@
 // implicit destructor has no body here: /OPT:ICF folded it onto an
 // identical one at 0x4099d6.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "artifact.h"

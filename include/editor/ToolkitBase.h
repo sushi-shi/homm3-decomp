@@ -10,6 +10,7 @@
 #define HOMM3_EDITOR_TOOLKITBASE_H
 
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 class TToolkitBase : public CDialog {
 public:

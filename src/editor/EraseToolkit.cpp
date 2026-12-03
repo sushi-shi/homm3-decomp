@@ -4,6 +4,7 @@
 // Its DoDataExchange is ICF's twin of the obstacle toolkit's (0x492c9f),
 // and its implicit base destructor is folded into another dialog's.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include "va.h"
 #include "editor/EraseToolkit.h"

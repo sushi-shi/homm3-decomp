@@ -9,6 +9,7 @@
 // (0x43bab6..), and a std::ctype<wchar_t>::id guard of their own closes the
 // object at 0x43c117. The object runs no terrain.h masks.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <algorithm>
 #include <map>

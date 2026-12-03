@@ -6,6 +6,7 @@
 // type traits moved to TownTypeTraits.cpp. The release drops Loki's
 // asserts.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <assert.h>

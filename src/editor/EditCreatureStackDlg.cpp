@@ -4,6 +4,7 @@
 // The implicit destructor is the black box contents page's copy
 // (0x40ae04).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <stdio.h>
 

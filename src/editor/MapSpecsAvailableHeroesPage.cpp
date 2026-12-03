@@ -2,6 +2,7 @@
 // specifications sheet (h3maped 0x470527..0x470bbd; GOG only). A hero
 // placed on the map stays available: unchecking it is undone.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include <string>

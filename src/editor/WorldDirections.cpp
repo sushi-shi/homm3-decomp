@@ -1,6 +1,7 @@
 // WorldDirections.cpp - the compass names and the part of the map a
 // location lies in (h3maped 0x4cd567..0x4cd7ae; GOG only).
 #include "editor/stdafx.h"
+#include "editor/common.h"
 
 #include <string.h>
 

@@ -3,6 +3,7 @@
 // click on any owner radio is an OK. The implicit destructor has no body
 // here: /OPT:ICF folded it onto an identical one at 0x418b8c.
 #include "editor/stdafx.h"
+#include "editor/common.h"
 #include "terrain.h"
 
 #include "va.h"

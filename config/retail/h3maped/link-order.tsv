@@ -11,3 +11,8 @@
 # before any library search (an object, not an archive member) reproduces.
 unit	after	evidence
 gzfile	gzinflatebuf	no function survives (/OPT:REF); gzio's gz_magic at .data 0x5947ac (inflate .. zutil) needs gzopen unresolved before the first zlib search; alphabetical position after GzBuf.cpp
+# StdAfx: the precompiled header's /Yc stub defines nothing, so retail's
+# image cannot show it. Placed in the alphabetical slot Developer Studio's
+# object order gives StdAfx.cpp (behind SpellsDlg, ahead of TeamInfo), as in
+# the campaign editor (config/retail/h3ccmped/link-order.tsv).
+StdAfx	SpellsDlg	no code or data (/Yc stub); alphabetical slot between SpellsDlg and TeamInfo
