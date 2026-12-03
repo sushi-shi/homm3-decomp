@@ -10,6 +10,39 @@ from unittest.mock import patch
 from homm3.vc6.shim import build
 
 
+class PrecompiledHeaderTraceTest(unittest.TestCase):
+    """The /d1il capture cannot read a .pch stream: trace compiles drop the
+    precompiled-header flags (the traced bytes are gated on the build's)."""
+
+    def test_precompiled_header_flags_are_dropped(self):
+        flags = ["/nologo", "/O2", "/FInew", "/YX", "/Yueditor/stdafx.h",
+                 "/Yccampaign_editor/stdafx.h", "/Fpx.pch", "/Yd", "/GX"]
+        self.assertEqual(build.without_precompiled_header(flags),
+                         ["/nologo", "/O2", "/FInew", "/GX"])
+
+    def test_capture_and_replay_compile_without_the_header(self):
+        seen = []
+
+        def fake(out, src, flags, extra_env=None):
+            seen.append(flags)
+            if out.name == "unused.obj":
+                for suffix in ("in", "gl", "sy", "ex"):
+                    (out.parent / f"il{suffix}").write_bytes(b"x")
+            return subprocess.CompletedProcess([], 0, "", "")
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(build, "_cc_wrap", side_effect=fake), \
+                patch("homm3.core.cc_wrap.winepath_w", side_effect=str), \
+                patch("homm3.vc6.il._real_errors", return_value=[]):
+            output = Path(tmp)
+            streams = build._traceCapture(Path("src/rmg.cpp"), ["/O2", "/YX", "/FInew"], output)
+            build._traceReplay(output / "x.obj", Path("src/rmg.cpp"),
+                               ["/O2", "/YX", "/FInew"], streams)
+        self.assertEqual([f[:-1] for f in seen], [["/O2", "/FInew"], ["/O2", "/FInew"]])
+        self.assertTrue(seen[0][-1].startswith("/d1il"))
+        self.assertTrue(seen[1][-1].startswith("/d2il"))
+
+
 class InlineTraceTest(unittest.TestCase):
     def test_named_comparisons_keep_overloads_and_budget_fields(self):
         rows = [

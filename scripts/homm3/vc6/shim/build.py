@@ -395,6 +395,22 @@ def run_negative() -> int:
     return rc or (0 if identical else 1)
 
 
+def without_precompiled_header(flags: list[str]) -> list[str]:
+    """The flags without a precompiled header (/YX, /Yc, /Yu, /Yd, /Fp).
+
+    The /d1il capture keeps only the source's own front-end streams; a
+    precompiled header leaves part of the function bodies in the .pch
+    stream, which the redirected back end cannot read (C1001 at the first
+    line behind the includes). A precompiled header changes where the back
+    end emits bodies, not their bytes, and every trace is gated on the
+    traced function's bytes against the build object, so compiling the
+    capture without one is safe; a function it would change is refused by
+    that gate, not traced wrongly."""
+    return [f for f in flags
+            if not f.upper().startswith(("/YX", "/YC", "/YU", "/YD", "/FP",
+                                         "-YX", "-YC", "-YU", "-YD", "-FP"))]
+
+
 def _traceCapture(source: Path, flags: list[str], output: Path) -> dict[str, bytes]:
     """Freeze one front-end result without changing the source/include paths.
 
@@ -411,7 +427,7 @@ def _traceCapture(source: Path, flags: list[str], output: Path) -> dict[str, byt
     capture.mkdir()
     prefix = cc_wrap.winepath_w(capture / "il")
     process = _cc_wrap(capture / "unused.obj", source,
-                       [*flags, f"/d1il{prefix}"])
+                       [*without_precompiled_header(flags), f"/d1il{prefix}"])
     # C2's missing seed input is expected: /d1il redirects only pass one.
     errors = il._real_errors(process)
     streams = {suffix: (capture / f"il{suffix}").read_bytes()
@@ -435,7 +451,8 @@ def _traceReplay(out: Path, source: Path, flags: list[str],
     for suffix, data in streams.items():
         (feed / f"il{suffix}").write_bytes(data)
     prefix = cc_wrap.winepath_w(feed / "il")
-    return _cc_wrap(out, source, [*flags, f"/d2il{prefix}"], extra_env)
+    return _cc_wrap(out, source, [*without_precompiled_header(flags), f"/d2il{prefix}"],
+                    extra_env)
 
 
 def _formatInlineTrace(rows: list[str]) -> str:
