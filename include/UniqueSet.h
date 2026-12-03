@@ -25,24 +25,24 @@ public:
         std::map<T, size_t>::iterator pItem = _m_map.find(item);
         if (pItem == _m_map.end()) {
             std::pair<std::map<T, size_t>::iterator, bool> insResult =
-                _m_map.insert(TMapItem(item, _m_apItem.size()));
+                _m_map.insert(TMapItem(item, _m_idMap.size()));
             assert(insResult.second);
             pItem = insResult.first;
-            _m_apItem.push_back(pItem);
+            _m_idMap.push_back(pItem);
         }
         return pItem->second;
     }
-    size_t numItems() const { return _m_apItem.size(); }
+    size_t numItems() const { return _m_idMap.size(); }
     const T& get(size_t num) const
     {
-        assert(num < _m_apItem.size());
-        assert(_m_apItem[num]->second == num);
-        return _m_apItem[num]->first;
+        assert(num < _m_idMap.size());
+        assert(_m_idMap[num]->second == num);
+        return _m_idMap[num]->first;
     }
 
 private:
     std::map<T, size_t> _m_map;
-    std::vector<std::map<T, size_t>::const_iterator> _m_apItem;
+    std::vector<std::map<T, size_t>::const_iterator> _m_idMap;
 };
 
 #endif  /* HOMM3_UNIQUESET_H */
