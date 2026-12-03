@@ -401,7 +401,7 @@ class MapSymbol:
 
 def read_map(path: Path) -> list[MapSymbol]:
     rows, mode = [], None
-    pattern = re.compile(r"\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8})\s+(?:f\s+)?(?:i\s+)?(\S+)$")
+    pattern = re.compile(r"\s*[0-9a-f]{4}:[0-9a-f]{8}\s+(\S.*?)\s+([0-9a-f]{8})\s+(?:f\s+)?(?:i\s+)?(\S+)$")
     for line in path.read_text(encoding="latin-1").splitlines():
         if "Publics by Value" in line:
             mode = "public"

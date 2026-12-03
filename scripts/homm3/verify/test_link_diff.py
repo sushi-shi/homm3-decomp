@@ -778,3 +778,23 @@ class LinkStateTest(unittest.TestCase):
     def test_missing_state_renders_nothing(self):
         self.assertIsNone(link_diff.readme_summary({}))
         self.assertIsNone(link_diff.readme_line({}))
+
+
+class MapReaderTest(unittest.TestCase):
+    def test_symbol_names_may_contain_spaces(self):
+        # Retail's source paths have spaces ("C:\Dev\Heroes 3 Exp 2\..."),
+        # and an anonymous-namespace name carries the path.
+        text = (" Address         Publics by Value              Rva+Base     Lib:Object\n\n"
+                " 0001:00006c6c       ??_GTDlg@?%C:\\Dev\\Heroes 3 Exp 2\\Editor\\A.cpp544924908@@UAEPAXI@Z"
+                " 00407c6c f i A.obj\n"
+                " 0001:00000010       _plain 00401010 f   B.obj\n")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "x.map"
+            path.write_text(text, encoding="latin-1")
+            rows = link_diff.read_map(path)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0].va, 0x00407c6c)
+        self.assertEqual(rows[0].name,
+                         "??_GTDlg@?%C:\\Dev\\Heroes 3 Exp 2\\Editor\\A.cpp544924908@@UAEPAXI@Z")
+        self.assertEqual(rows[0].tag, "A.obj")
+        self.assertEqual((rows[1].va, rows[1].name, rows[1].tag), (0x00401010, "_plain", "B.obj"))
