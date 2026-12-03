@@ -278,6 +278,40 @@ class OrdinalImportTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in seen), ['DPLAYX.LIB', 'OLEAUT32.LIB'])
 
 
+class ImportThunkTests(unittest.TestCase):
+    def _image(self):
+        memory = bytearray(0x3000)
+        memory[0x1000:0x1006] = b'\xff\x25' + struct.pack('<I', BASE + 0x2000)
+        return FakeImage(memory, {'__imp__closesocket@4': 0x2000})
+
+    def test_the_rows_library_decides_between_two_definers(self):
+        # WS2_32.LIB and WSOCK32.LIB both define `_closesocket@4`
+        imports = {(lib, '_closesocket@4'): (lib, '_closesocket@4', dll, 3, 0)
+                   for lib, dll in (('WS2_32.LIB', 'WS2_32.dll'), ('WSOCK32.LIB', 'WSOCK32.dll'))}
+        library = Library({}, {}, imports)
+        for lib in ('WSOCK32.LIB', 'WS2_32.LIB'):
+            v = library_code.Verdict(Contribution(0x1000, 6, lib, '-', 0, '_closesocket@4',
+                                                  kind='thunk'))
+            library_code._verify_thunk(v, self._image(), library)
+            self.assertEqual(v.verdict, 'exact', v.reasons)
+
+    def test_an_unlisted_library_is_unresolved(self):
+        library = Library({}, {}, {('WS2_32.LIB', '_closesocket@4'):
+                                   ('WS2_32.LIB', '_closesocket@4', 'WS2_32.dll', 3, 0)})
+        v = library_code.Verdict(Contribution(0x1000, 6, 'WSOCK32.LIB', '-', 0, '_closesocket@4',
+                                              kind='thunk'))
+        library_code._verify_thunk(v, self._image(), library)
+        self.assertEqual(v.verdict, 'unresolved')
+
+    def test_a_long_format_member_names_its_stub(self):
+        # DirectX's DDRAW.LIB: each member defines the stub and its IAT slot
+        obj = _coff([('.text', CODE, b'\xff\x25\0\0\0\0', [(2, 1, DIR32)]),
+                     ('.idata$5', DATA, b'\0' * 4, [])],
+                    [_symbol('_D', 0, 1, 2), _symbol('__imp__D', 0, 2, 2)])
+        self.assertEqual(library_code._long_import('DDRAW.dll', obj), ('_D', 'DDRAW.dll', 0, 1))
+        self.assertIsNone(library_code._long_import('ddraw.obj', obj))
+
+
 class ArchiveTests(unittest.TestCase):
     def test_nul_terminated_long_names(self):
         def member(name, body):

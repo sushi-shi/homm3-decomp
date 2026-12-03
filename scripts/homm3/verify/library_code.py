@@ -127,12 +127,27 @@ def _archive(path: str, mtime: float):
             obj = CoffObject(body)
         except (ValueError, struct.error):
             continue
+        thunk = _long_import(name, obj)
+        if thunk:
+            imports.setdefault(thunk[0], thunk)
         if name in objects:
             # Import libraries repeat the DLL name; runtime members are unique.
             objects.setdefault(None, []).append(obj)
             continue
         objects[name] = obj
     return objects, imports
+
+
+def _long_import(member: str, obj):
+    """(symbol, dll, 0, 1) for an old long-format import member (DirectX
+    SDK's DDRAW.LIB): an object named for its DLL that defines both the jump
+    stub `X` and its IAT slot `__imp_X`; else None."""
+    if not member.lower().endswith('.dll'):
+        return None
+    public = {sym.name for sym in obj.symbols.values()
+              if sym.storage_class == 2 and sym.section > 0}
+    stubs = [name for name in public if '__imp_' + name in public]
+    return (stubs[0], member, 0, 1) if len(stubs) == 1 else None
 
 
 def _short_import(body: bytes):
@@ -282,7 +297,7 @@ class Library:
         self.objects = {}                     # (library, member) -> CoffObject
         self.public = defaultdict(list)       # name -> [(library, member, number, value)]
         self.absolute, self.common = {}, defaultdict(set)
-        self.imports = imports                # thunk symbol -> (symbol, dll, hint, type)
+        self.imports = imports                # (LIBRARY, thunk symbol) -> (LIBRARY, symbol, dll, hint, type)
         self._sections = {}
         for library, members in list(archives.items()) + list(vendor.items()):
             for member, obj in members.items():
@@ -322,12 +337,18 @@ def load_libraries(toolchain: Path | None = None, vendor_dir: Path | None = None
                                                 / f'{u}.obj').read_bytes())
                        for u in sorted(set(zlib_units))}}
     imports = {}
-    for path in sorted(root.glob('*.LIB')) + sorted(root.glob('*.lib')):
+    # the toolchain's import libraries, then the vendor DLLs' (mss32, smackw32,
+    # binkw32, IFC20: homm3.build.import_libraries writes them for the link)
+    vendor_imports = BUILD / 'exe/imports'
+    for path in sorted(root.glob('*.LIB')) + sorted(root.glob('*.lib')) + \
+            (sorted(vendor_imports.glob('*.lib')) if vendor_imports.is_dir() else []):
         if path.name.upper() in RUNTIME_LIBRARIES + GUID_LIBRARIES:
             continue
         try:
             for symbol, parsed in archive(path)[1].items():
-                imports.setdefault(symbol, (path.name.upper(),) + parsed)
+                # WS2_32.LIB and WSOCK32.LIB both define `_closesocket@4`:
+                # a row names its library, so each library keeps its own
+                imports.setdefault((path.name.upper(), symbol), (path.name.upper(),) + parsed)
         except (ValueError, OSError):
             continue
     return Library(archives, vendor, imports)
@@ -629,8 +650,8 @@ def _verify_thunk(v, image, library):
     if row.library == 'zlib':
         v.verdict, v.reasons = 'unresolved', ['zlib symbol has no unique section']
         return
-    parsed = library.imports.get(row.symbol)
-    if parsed is None or parsed[0] != row.library.upper():
+    parsed = library.imports.get((row.library.upper(), row.symbol))
+    if parsed is None:
         v.verdict = 'unresolved'
         v.reasons.append(f'{row.symbol} is not an import member of {row.library}')
         return
