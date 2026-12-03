@@ -906,7 +906,7 @@ DC_ADDRESS(0x090d10, 0x24)
 MAC_ADDRESS(0x0aa36c, 0x20)  // decorated identity + event-pool index arithmetic
 TreasureData* advManager::getTreasureData(NewmapCell* cell) const
 {
-    return &map->m_customTreasure[(cell->m_extraInfo >> 19) & 0xfff];
+    return &map->CustomTreasureList[(cell->m_extraInfo >> 19) & 0xfff];
 }
 
 // E:\gamedcs\events.cpp:656.  The customised artifact: the editor record
@@ -1417,7 +1417,7 @@ MAC_ADDRESS(0x0ab730, 0x1c)  // decorated identity + event-pool index arithmetic
 BlackBoxData* advManager::getBlackBox(const ExtraInfoUnion* cell) const
 {
     unsigned index = cell->m_value & 0x3ff;
-    return &map->m_blackBoxes[index];
+    return &map->BlackBoxList[index];
 }
 
 // The BlackBox pointer is HOMED on the frame because the guardians test
@@ -1472,7 +1472,7 @@ void advManager::handleMapEvent(hero* currentHero, NewmapCell* cell,
                                 type_point point, bool humanPlayer)
 {
     unsigned index = cell->m_extraInfo & 0x3ff;
-    BlackBoxData* blackBox = &map->m_blackBoxes[index];
+    BlackBoxData* blackBox = &map->BlackBoxList[index];
     const char* text = blackBox->Message.c_str();
 
     if (blackBox->HasCustomGuardians && blackBox->Guardians.getNumArmies()) {

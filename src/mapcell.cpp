@@ -591,9 +591,9 @@ int NewfullMap::read(TAbstractFile* infile, int size, unsigned char twoLayers,
     ObjectTypes.clear();
     Objects.clear();
     m_randomDwellings.clear();
-    m_customTreasure.clear();
+    CustomTreasureList.clear();
     CustomMonsterList.clear();
-    m_blackBoxes.clear();
+    BlackBoxList.clear();
     SeerHutList.clear();
     m_questGuardList.clear();
     TimedEventList.clear();
@@ -731,9 +731,9 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
 
     ObjectTypes.clear();
     Objects.clear();
-    m_customTreasure.clear();
+    CustomTreasureList.clear();
     CustomMonsterList.clear();
-    m_blackBoxes.clear();
+    BlackBoxList.clear();
     SeerHutList.clear();
     m_questGuardList.clear();
     TimedEventList.clear();
@@ -1351,10 +1351,10 @@ DC_ADDRESS(0x0edf80, 0xa0)
 MAC_ADDRESS(0x121094, 0xc4)
 int NewfullMap::saveTreasureList(TAbstractFile* outfile)
 {
-    if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(m_customTreasure.size()))) < 2)
+    if (static_cast<unsigned>(writeValue<short>(outfile, static_cast<short>(CustomTreasureList.size()))) < 2)
         return -1;
-    for (unsigned int i = 0; i < m_customTreasure.size(); ++i) {
-        if (saveTreasureData(outfile, &m_customTreasure[i]) < 0)
+    for (unsigned int i = 0; i < CustomTreasureList.size(); ++i) {
+        if (saveTreasureData(outfile, &CustomTreasureList[i]) < 0)
             return -1;
     }
     return 0;
@@ -1384,9 +1384,9 @@ int NewfullMap::loadTreasureList(TAbstractFile* infile)
     if (static_cast<unsigned>(infile->read(&count, 2)) < 2)
         return -1;
 
-    m_customTreasure.resize(count);
-    for (int i = 0; i < m_customTreasure.size(); ++i) {
-        TreasureData& treasure = m_customTreasure[i];
+    CustomTreasureList.resize(count);
+    for (int i = 0; i < CustomTreasureList.size(); ++i) {
+        TreasureData& treasure = CustomTreasureList[i];
         if (loadTreasureData(infile, treasure) < 0)
             return -1;
     }
@@ -1420,7 +1420,7 @@ DC_ADDRESS(0x0ee1a4, 0x13a)
 MAC_ADDRESS(0x12134c, 0x118)
 int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
 {
-    int treasureIndex = m_customTreasure.size();
+    int treasureIndex = CustomTreasureList.size();
 
     unsigned char charBuffer;
     artifactObject->m_extraInfo = 0;
@@ -1431,7 +1431,7 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
         TreasureData tempTreasure;
         if (readTreasureData(infile, &tempTreasure) == 0) {
             if (treasureIndex < 4000) {
-                m_customTreasure.push_back(tempTreasure);
+                CustomTreasureList.push_back(tempTreasure);
                 artifactObject->m_extraInfo = ((treasureIndex | 0xfffff000) << 19)
                     | (artifactObject->m_extraInfo & 0x7ffff);
                 return 1;
@@ -1448,7 +1448,7 @@ DC_ADDRESS(0x0ee2e0, 0x130)
 MAC_ADDRESS(0x1214bc, 0x168)
 int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject)
 {
-    int listSize = m_customTreasure.size();
+    int listSize = CustomTreasureList.size();
 
     char charBuffer;
     int count;
@@ -1461,7 +1461,7 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
         TreasureData tempTreasure;
         if (readTreasureData(infile, &tempTreasure) == 0) {
             if (listSize < 4000) {
-                m_customTreasure.push_back(tempTreasure);
+                CustomTreasureList.push_back(tempTreasure);
                 scrollObject->m_extraInfo = ((listSize | 0xfffff000) << 19)
                     | (scrollObject->m_extraInfo & 0x7ffff);
             }
@@ -1491,7 +1491,7 @@ DC_ADDRESS(0x0ee410, 0x15a)
 MAC_ADDRESS(0x121624, 0x17c)
 int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 {
-    int listSize = m_customTreasure.size();
+    int listSize = CustomTreasureList.size();
 
     unsigned char charBuffer;
     int count;
@@ -1504,7 +1504,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
         TreasureData tempTreasure;
         if (readTreasureData(infile, &tempTreasure) == 0) {
             if (listSize < 4000) {
-                m_customTreasure.push_back(tempTreasure);
+                CustomTreasureList.push_back(tempTreasure);
                 resourceObject->m_extraInfo = ((listSize | 0xfffff000) << 19)
                     | (resourceObject->m_extraInfo & 0x7ffff);
             }
@@ -1761,7 +1761,7 @@ MAC_ADDRESS(0x121de8, 0x180)
 int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
                                  int mapVersion)
 {
-    int boxIndex = m_blackBoxes.size();
+    int boxIndex = BlackBoxList.size();
 
     blackboxObject->m_extraInfo = 0;
 
@@ -1770,7 +1770,7 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
         return -1;
 
     if (boxIndex < 400) {
-        m_blackBoxes.push_back(tempBox);
+        BlackBoxList.push_back(tempBox);
         blackboxObject->m_extraInfo ^= (blackboxObject->m_extraInfo ^ boxIndex)
             & 0x3ff;
     }
@@ -1790,13 +1790,13 @@ int NewfullMap::saveBlackBoxList(TAbstractFile* outfile)
     int x;
     int err;
 
-    shortBuffer = static_cast<short>(m_blackBoxes.size());
+    shortBuffer = static_cast<short>(BlackBoxList.size());
     count = outfile->write(&shortBuffer, sizeof(shortBuffer));
     if (count < sizeof(shortBuffer))
         return -1;
 
-    for (x = 0; x < m_blackBoxes.size(); x++) {
-        err = saveBlackBox(outfile, &m_blackBoxes[x]);
+    for (x = 0; x < BlackBoxList.size(); x++) {
+        err = saveBlackBox(outfile, &BlackBoxList[x]);
         if (err < 0)
             return -1;
     }
@@ -1905,9 +1905,9 @@ int NewfullMap::loadBlackBoxList(TAbstractFile* infile, int saveVersion)
     if (infile->read(&count, sizeof(count)) < sizeof(count))
         return -1;
 
-    m_blackBoxes.resize(count);
-    for (unsigned int i = 0; i < m_blackBoxes.size(); ++i) {
-        if (loadBlackBox(infile, m_blackBoxes[i], saveVersion) < 0)
+    BlackBoxList.resize(count);
+    for (unsigned int i = 0; i < BlackBoxList.size(); ++i) {
+        if (loadBlackBox(infile, BlackBoxList[i], saveVersion) < 0)
             return -1;
     }
     return 0;
@@ -2058,7 +2058,7 @@ MAC_ADDRESS(0x122bbc, 0x3b0)
 int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
                               int mapVersion)
 {
-    int boxIndex = m_blackBoxes.size();
+    int boxIndex = BlackBoxList.size();
 
     eventObject->m_extraInfo = 0;
 
@@ -2083,7 +2083,7 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
         | ((value & 1) << 19);
 
     if (boxIndex < 400) {
-        m_blackBoxes.push_back(tempBox);
+        BlackBoxList.push_back(tempBox);
         eventObject->m_extraInfo ^= (eventObject->m_extraInfo ^ boxIndex) & 0x3ff;
     }
 

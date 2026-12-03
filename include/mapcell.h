@@ -1086,7 +1086,7 @@ public:
     std::vector<CObjectType> ObjectTypes;  // +0x00, first at +0x04
     std::vector<CObject> Objects;  // +0x10, first at +0x14
     std::vector<CSprite*> Sprites;  // +0x20
-    std::vector<TreasureData> m_customTreasure;  // +0x30, first at +0x34
+    std::vector<TreasureData> CustomTreasureList;  // +0x30, first at +0x34
     // +0x40, first at +0x44. DoWanderingMonsterResult indexes it with the
     // cell's eight-bit custom-record field and a 48-byte stride, which is
     // exactly sizeof(MonsterData) once the Dinkumware string is 16 wide;
@@ -1095,7 +1095,7 @@ public:
     // matching std::vector<MonsterData> operator[]/begin rows in
     // events.obj.
     std::vector<MonsterData> CustomMonsterList;
-    std::vector<BlackBoxData> m_blackBoxes;  // +0x50, first at +0x54
+    std::vector<BlackBoxData> BlackBoxList;  // +0x50, first at +0x54
     std::vector<TSeerHut> SeerHutList;  // +0x60
     std::vector<TQuestGuard> m_questGuardList;  // +0x70
     std::vector<TTimedEvent> TimedEventList;  // +0x80
