@@ -49,7 +49,7 @@ MAC_ADDRESS(0x1aa2ec, 0x2534)  // sole sysopbck.pcx reference + vtable block
 TSystemOptionsWindow::TSystemOptionsWindow()
     : CAdvPopup(159, 56, 481, 487,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-      m_prefsChanged(0)
+      bPrefsChanged(0)
 {
     quickCombatSave = gConfig.QuickCombat;
     Widgets.reserve(NWIDGETS);
@@ -313,10 +313,10 @@ DC_ADDRESS(0x160700, 0x6e)
 MAC_ADDRESS(0x1ac964, 0xcc)
 void TSystemOptionsWindow::doModal()
 {
-    m_prefsChanged = 0;
+    bPrefsChanged = 0;
     heroWindow::doModal(false);
 
-    if (m_prefsChanged) {
+    if (bPrefsChanged) {
         if (gbRemoteOn
                 && gConfig.QuickCombat != quickCombatSave) {
             gpGame->getLocalPlayer()->quickCombat =
@@ -414,7 +414,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     }
 
@@ -431,7 +431,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     }
 
@@ -449,7 +449,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     }
 
@@ -470,7 +470,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     }
 
@@ -506,7 +506,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         gpSoundManager->adjustMusicVolumes();
                         gpSoundManager->m_playSounds = save;
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     }
 
@@ -544,7 +544,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                         gpSoundManager->adjustSoundVolumes();
                         gpSoundManager->m_playSounds = save;
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     }
 
@@ -554,7 +554,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.ShowRoute);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     case MOVE_REMINDER_ID:
                         gConfig.MoveReminder ^= MESSAGE_DISPATCH_CONSUME;
@@ -562,7 +562,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.MoveReminder);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     case QUICK_COMBAT_ID:
                         gConfig.QuickCombat ^= MESSAGE_DISPATCH_CONSUME;
@@ -570,7 +570,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.QuickCombat);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     case TOWN_OUTLINES_ID:
                         gConfig.TownOutlines ^= MESSAGE_DISPATCH_CONSUME;
@@ -578,7 +578,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.TownOutlines);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     case VIDEO_SUBTITLES_ID:
                         gConfig.VideoSubtitles ^= MESSAGE_DISPATCH_CONSUME;
@@ -586,7 +586,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.VideoSubtitles);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
                     case ANIMATE_SPELLBOOK_ID:
                         gConfig.AnimateSpellBook ^= MESSAGE_DISPATCH_CONSUME;
@@ -594,7 +594,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME,
                                           gConfig.AnimateSpellBook);
                         prefsChanged = true;
-                        m_prefsChanged = 1;
+                        bPrefsChanged = 1;
                         break;
 
                     default:

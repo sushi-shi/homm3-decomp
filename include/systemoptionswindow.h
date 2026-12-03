@@ -43,7 +43,7 @@ public:
     void doModal();
     virtual int windowHandler(message& msg);
 
-    unsigned char m_prefsChanged;   // +0x60
+    unsigned char bPrefsChanged;   // +0x60
 
     void updateSystemOptions(bool firstUpdate);
 
