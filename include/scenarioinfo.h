@@ -29,13 +29,13 @@ public:
         SCENARIO_INFO_PLAYER_ROW_FIRST_ID = 390
     };
 
-    CSprite* m_victoryIcon;              // +0x60
-    CSprite* m_lossIcon;                 // +0x64
-    CSprite* m_townPix;                  // +0x68
-    CSprite* m_bonusSprite;              // +0x6c
-    Bitmap816* m_panels[8];              // +0x70
-    Bitmap816* m_flags[8];               // +0x90
-    CSprite* m_heroSpecificAbility;      // +0xb0
+    CSprite* VictoryIcon;              // +0x60
+    CSprite* LossIcon;                 // +0x64
+    CSprite* TownPix;                  // +0x68
+    CSprite* bonusSprite;              // +0x6c
+    Bitmap816* Panels[8];              // +0x70
+    Bitmap816* Flags[8];               // +0x90
+    CSprite* heroSpecificAbility;      // +0xb0
 
     CScenarioInfoDlg();
     virtual ~CScenarioInfoDlg();

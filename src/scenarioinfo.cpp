@@ -263,17 +263,17 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         581, 529, 166, 40, SCENARIO_INFO_ACCEPT_ID, "scnrback.def",
         0, 1, false, 1, 2));
 
-    m_victoryIcon = ResourceManager::GetSprite("scnrvict.def");
-    m_lossIcon = ResourceManager::GetSprite("scnrloss.def");
-    m_townPix = ResourceManager::GetSprite("itpa.def");
-    m_bonusSprite = ResourceManager::GetSprite("ScnrStar.def");
+    VictoryIcon = ResourceManager::GetSprite("scnrvict.def");
+    LossIcon = ResourceManager::GetSprite("scnrloss.def");
+    TownPix = ResourceManager::GetSprite("itpa.def");
+    bonusSprite = ResourceManager::GetSprite("ScnrStar.def");
 
     const char* colorChars = "rbygopts";
     for (i = 0; i < NUM_PLAYERS; ++i) {
         sprintf(tempName, "adop%cpnl.pcx", colorChars[i]);
-        m_panels[i] = ResourceManager::GetBitmap816(tempName);
+        Panels[i] = ResourceManager::GetBitmap816(tempName);
         sprintf(tempName, "adopflg%c.pcx", colorChars[i]);
-        m_flags[i] = ResourceManager::GetBitmap816(tempName);
+        Flags[i] = ResourceManager::GetBitmap816(tempName);
     }
 
     slider* durationSlider = new slider(
@@ -320,11 +320,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         if (startingHeroId != -1)
             startingHero = gpGame->getHero(startingHeroId);
         CScenarioPlayerInfoWidget* row = new CScenarioPlayerInfoWidget(
-            m_townPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
+            TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
         row->setPlayerInfo(rowPosition, gpGame->player[i].m_name,
             g_handiText[gpGame->m_setup.handicap[i]], g_humanCpu[playerType],
-            m_panels[i], m_flags[i], gpGame->m_setup.alignment[i],
-            m_bonusSprite, gpGame->m_setup.startingBonus[i], startingHero);
+            Panels[i], Flags[i], gpGame->m_setup.alignment[i],
+            bonusSprite, gpGame->m_setup.startingBonus[i], startingHero);
         Widgets.push_back(row);
 
         int rowY = 124 + rowPosition * 50;
@@ -384,7 +384,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // Retail +0xccd saves the duration slider in [ebp-0x10]; +0x205c
     // reloads that same object for Enable(false), after SetHelpText.
     durationSlider->enable(0);
-    m_heroSpecificAbility = ResourceManager::GetSprite("un44.def");
+    heroSpecificAbility = ResourceManager::GetSprite("un44.def");
 }
 
 // The player name uses smallFont and every later label tinyFont.
@@ -506,15 +506,15 @@ DC_ADDRESS(0x12aa70, 0x8e)
 MAC_ADDRESS(0x160400, 0x114)
 CScenarioInfoDlg::~CScenarioInfoDlg()
 {
-    ResourceManager::Dispose(m_victoryIcon);
-    ResourceManager::Dispose(m_lossIcon);
-    ResourceManager::Dispose(m_townPix);
-    ResourceManager::Dispose(m_bonusSprite);
-    ResourceManager::Dispose(m_heroSpecificAbility);
+    ResourceManager::Dispose(VictoryIcon);
+    ResourceManager::Dispose(LossIcon);
+    ResourceManager::Dispose(TownPix);
+    ResourceManager::Dispose(bonusSprite);
+    ResourceManager::Dispose(heroSpecificAbility);
 
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        ResourceManager::Dispose(m_panels[i]);
-        ResourceManager::Dispose(m_flags[i]);
+        ResourceManager::Dispose(Panels[i]);
+        ResourceManager::Dispose(Flags[i]);
     }
 }
 
@@ -608,7 +608,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
         if (townType != -1) {
             CTownDlg dlg(false);
             dlg.createWin(
-                m_townPix, townType * 2 + 2,
+                TownPix, townType * 2 + 2,
                 static_cast<TTownType>(townType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             dlg.doModal(false);
         }
@@ -632,7 +632,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             hero* startingHero = gpGame->getHero(heroId);
             CHeroDlg dlg(false);
             dlg.createWin(row->m_heroPortrait, startingHero->name,
-                          m_heroSpecificAbility, heroId,
+                          heroSpecificAbility, heroId,
                           startingHero->getSpecificAbilityTextShort(),
                           startingHero->getClassName());
             dlg.doModal(false);
@@ -689,7 +689,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             break;
         }
 
-        dlg.createWin(title, m_bonusSprite, frame, botTitle, description);
+        dlg.createWin(title, bonusSprite, frame, botTitle, description);
         dlg.doModal(false);
         return 1;
     }
