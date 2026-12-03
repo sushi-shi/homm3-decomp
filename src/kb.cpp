@@ -4710,8 +4710,8 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
 
     playerData* localPlayer = gpGame->getLocalPlayer();
     if (localPlayer) {
-        for (int id = g_normalDialogWindow->m_beginId;
-             id <= g_normalDialogWindow->m_endId; ++id) {
+        for (int id = g_normalDialogWindow->beginID;
+             id <= g_normalDialogWindow->endID; ++id) {
             g_normalDialogWindow->broadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, id,
                 gpGame->getLocalPlayerGamePos());

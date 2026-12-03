@@ -95,7 +95,7 @@ unsigned char TDialogBox::setup(int winX, int winY,
             moreWidth, moreHeight, id++, "diboxbck.pcx", 0x800));
     }
 
-    m_beginId = id;
+    beginID = id;
 
     Widgets.push_back(new iconWidget(
         0, 0, EDGE_SIZE, EDGE_SIZE, id++, "dialgbox.def",
@@ -134,7 +134,7 @@ unsigned char TDialogBox::setup(int winX, int winY,
             5, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    m_endId = id - 1;
+    endID = id - 1;
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);

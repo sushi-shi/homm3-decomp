@@ -1444,7 +1444,7 @@ void CAnimatedDlg::drawWindow(bool update, int lowID, int highID)
 {
     if (!m_palUpdated) {
         if (gpGame->getLocalPlayer()) {
-            for (int id = m_beginId; id <= m_endId; ++id)
+            for (int id = beginID; id <= endID; ++id)
                 broadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
                     id, gpGame->getLocalPlayerGamePos());

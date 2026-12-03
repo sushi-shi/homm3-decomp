@@ -23,8 +23,8 @@ public:
     TDialogBox(unsigned winType);
     virtual ~TDialogBox();
 
-    int m_beginId;
-    int m_endId;
+    int beginID;
+    int endID;
     virtual unsigned char setup(int winX, int winY,
                                 int winWidth, int winHeight);
 };
