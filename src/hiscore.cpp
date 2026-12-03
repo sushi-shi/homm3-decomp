@@ -308,7 +308,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars1)
 // public is QAA_NXZ (bool); SH4 debug types expose the underlying byte as
 // unsigned char.
 DC_ADDRESS(0x0d91cc, 0x38)
-bool CHSInputDlg::onOK()
+bool CHSInputDlg::OnOK()
 {
     if (field1->status & widget::WIDGET_ACTIVE) {
         if (!strlen(field1->GetText()))
@@ -320,7 +320,7 @@ bool CHSInputDlg::onOK()
 VA(0x004e8fb0, 0xBD)
 DC_ADDRESS(0x0d7a08, 0xc4)
 MAC_ADDRESS(0x10a668, 0xe4)
-void highScoreManager::resetHighScores()
+void highScoreManager::ResetHighScores()
 {
     memset(m_highScores, 0, sizeof(m_highScores));
     for (int i = 0; i < 11; ++i) {
@@ -391,11 +391,11 @@ int highScoreManager::main(message& msg)
 VA(0x004e9110, 0xC0)
 DC_ADDRESS(0x0d7bd0, 0x22)
 MAC_ADDRESS(0x10a884, 0x38)
-void highScoreManager::viewHiScore()
+void highScoreManager::ViewHiScore()
 {
     // Original local: high_score_window. DC733/734 retains this modal call.
     THighScoreWindow high_score_window;
-    high_score_window.doModal();
+    high_score_window.DoModal();
 }
 
 // Inlined into AddScoreToHighScore, its sole use.
@@ -406,7 +406,7 @@ void highScoreManager::viewHiScore()
 // callers.
 DC_ADDRESS(0x0d7bf4, 0x46)
 MAC_ADDRESS(0x10a8bc, 0xc4)
-void writeHighScores()
+void WriteHighScores()
 {
     char path[351];
     sprintf(path,
@@ -428,7 +428,7 @@ void writeHighScores()
 VA(0x004e91d0, 0x4CC)
 DC_ADDRESS(0x0d7c3c, 0x1d0)
 MAC_ADDRESS(0x10a980, 0x5b8)
-int highScoreManager::addScoreToHighScore(int iScore, int iDays,
+int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
     int iDiffRating, int iHighScoreType, const char* cLand)
 {
     unsigned char cheater = gpGame->bIsCheater == 1;
@@ -474,7 +474,7 @@ int highScoreManager::addScoreToHighScore(int iScore, int iDays,
     scores[rank].m_cheated = cheater;
     g_highScoreRanks[iHighScoreType == 1] = rank;
 
-    writeHighScores();
+    WriteHighScores();
 
     gbShowHighScore = 1;
     return 0;
@@ -522,7 +522,7 @@ MAC_ADDRESS(0x10c190, 0x90)
 int CHSInputDlg::onWidgetDeselect(int id, bool& bExitFlag)
 {
     if (id == OKAY_ID) {
-        if (onOK()) {
+        if (OnOK()) {
             bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
             return 1;
@@ -544,7 +544,7 @@ VA_COMPGEN(0x004e9800, 0x21, SCALAR_DELETING_DTOR, CHSInputDlg)
 VA(0x004e9830, 0x48)
 DC_ADDRESS(0x0d7e0c, 0x2e)
 MAC_ADDRESS(0x10afd0, 0x54)
-int highScoreManager::getMonType(int iScore, int iScoreType)
+int highScoreManager::GetMonType(int iScore, int iScoreType)
 {
     if (!iScoreType)
         iScore /= 5;
@@ -556,7 +556,7 @@ int highScoreManager::getMonType(int iScore, int iScoreType)
     return monsterType;
 }
 
-// Mac retains this source-local wrapper between getMonType and
+// Mac retains this source-local wrapper between GetMonType and
 // THighScoreWindow's constructor. The constructor and the score-reset
 // handler call it for both icon families. It loads the score, resolves the
 // monster type, and returns the selected object's image name.
@@ -564,7 +564,7 @@ MAC_ADDRESS(0x10b024, 0x60)
 static const char* highScoreCreatureImageName(int index, int scoreType)
 {
     int score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
-    int monsterType = highScoreManager::getMonType(score, scoreType);
+    int monsterType = highScoreManager::GetMonType(score, scoreType);
     return gpGame->worldMap.findObjectType(
         MONSTER, monsterType)->ImageName.c_str();
 }
@@ -649,10 +649,10 @@ THighScoreWindow::THighScoreWindow()
 // helper at DC734; inlined.
 DC_ADDRESS(0x0d8400, 0x22)
 MAC_ADDRESS(0x10b708, 0x44)
-void THighScoreWindow::doModal()
+void THighScoreWindow::DoModal()
 {
-    update();
-    gpWindowManager->doDialog(this, highScoreWindowHandler, 0);
+    Update();
+    gpWindowManager->doDialog(this, HighScoreWindowHandler, 0);
 }
 
 // DC 0xd92c8 proves destructor -> conditional operator-delete.
@@ -677,7 +677,7 @@ THighScoreWindow::~THighScoreWindow()
 VA(0x004e9e50, 0x372)
 DC_ADDRESS(0x0d849c, 0x3ac)
 MAC_ADDRESS(0x10b820, 0x474)
-void THighScoreWindow::update()
+void THighScoreWindow::Update()
 {
     getWidget(STANDARD_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
                                   widget::WIDGET_HIGHLIGHTED);
@@ -781,7 +781,7 @@ void THighScoreWindow::update()
 // rows, replacing the Dreamcast port's separate hide and five-row show loops.
 DC_ADDRESS(0x0d8848, 0x126)
 MAC_ADDRESS(0x10bc94, 0xe8)
-static void updateCreatures()
+static void UpdateCreatures()
 {
     for (int row = 0; row < 11; ++row) {
         g_highScoreWindow->Creatures[g_highScoreWindow->bIsStandard][row]
@@ -791,7 +791,7 @@ static void updateCreatures()
         g_highScoreWindow->Creatures[g_highScoreWindow->bIsStandard][row]
             ->show();
     }
-    g_highScoreWindow->update();
+    g_highScoreWindow->Update();
     g_highScoreWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                  heroWindow::MAX_WIDGET_ID);
 }
@@ -799,7 +799,7 @@ static void updateCreatures()
 VA(0x004ea1d0, 0x458)
 DC_ADDRESS(0x0d8970, 0x3a4)
 MAC_ADDRESS(0x10bd7c, 0x300)
-static int highScoreWindowHandler(message& msg)
+static int HighScoreWindowHandler(message& msg)
 {
     bool endDialog = false;
     pollSound();
@@ -823,12 +823,12 @@ static int highScoreWindowHandler(message& msg)
         switch (msg.codeY) {
         case THighScoreWindow::STANDARD_ID:
             g_highScoreWindow->bIsStandard = 1;
-            updateCreatures();
+            UpdateCreatures();
             break;
 
         case THighScoreWindow::CAMPAIGN_ID:
             g_highScoreWindow->bIsStandard = 0;
-            updateCreatures();
+            UpdateCreatures();
             break;
 
         case THighScoreWindow::RESET_ID:
@@ -839,9 +839,9 @@ static int highScoreWindowHandler(message& msg)
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return MESSAGE_DISPATCH_CONSUME;
 
-            gpHighScoreManager->resetHighScores();
+            gpHighScoreManager->ResetHighScores();
 
-            writeHighScores();
+            WriteHighScores();
 
             for (int reset = 0; reset < 11; ++reset) {
                 g_highScoreWindow->Creatures[1][reset]->SetSprite(
@@ -879,7 +879,7 @@ static int highScoreWindowHandler(message& msg)
                 frameNumber = 0;
             creature->send_message(widget::WIDGET_SET_ICON_FRAME, frameNumber);
         }
-        g_highScoreWindow->update();
+        g_highScoreWindow->Update();
         g_highScoreWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                       heroWindow::MAX_WIDGET_ID);
     }

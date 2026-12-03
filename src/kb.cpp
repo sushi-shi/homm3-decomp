@@ -1273,7 +1273,7 @@ int oldmain()
 
         case TMainMenu::HIGH_SCORE_ID:
             videoPause();
-            gpHighScoreManager->viewHiScore();
+            gpHighScoreManager->ViewHiScore();
             videoResume();
             videoRestart();
             mainBack->Draw(0, 0, mainBack->GetWidth(), mainBack->GetHeight(),
@@ -1458,7 +1458,7 @@ int oldmain()
                         showCongrats(0);
                         if (gbShowHighScore) {
                             gbShowHighScore = 0;
-                            gpHighScoreManager->viewHiScore();
+                            gpHighScoreManager->ViewHiScore();
                         }
                         gbGameOver = 0;
                         gbInCampaign = false;
@@ -1478,7 +1478,7 @@ int oldmain()
                     showCongrats(0);
                     if (gbShowHighScore) {
                         gbShowHighScore = 0;
-                        gpHighScoreManager->viewHiScore();
+                        gpHighScoreManager->ViewHiScore();
                     }
                     if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
                         if (doCampaignWindow(false, nextCampaign)) {
@@ -1517,7 +1517,7 @@ int oldmain()
             gbGameOver = 0;
             if (gbShowHighScore) {
                 gbShowHighScore = 0;
-                gpHighScoreManager->viewHiScore();
+                gpHighScoreManager->ViewHiScore();
             }
         }
 
@@ -3727,7 +3727,7 @@ static void showCongrats(int hsType)
         landName = get_campaign_name();
     }
 
-    int monType = highScoreManager::getMonType(score, hsType);
+    int monType = highScoreManager::GetMonType(score, hsType);
     sprintf(temp, GetArmyName(monType, 1));
     if (gpGame->bIsCheater)
         strcpy(temp, (*g_generalText)[GENERAL_TEXT_CHEATER]);
@@ -3737,7 +3737,7 @@ static void showCongrats(int hsType)
         DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, 1);
     congratsWait(hsType, temp, baseScore, score, dayz);
     videoClose();
-    gpHighScoreManager->addScoreToHighScore(score, dayz, rating, hsType,
+    gpHighScoreManager->AddScoreToHighScore(score, dayz, rating, hsType,
                                            landName.c_str());
     gpMouseManager->showPointer(false);
     gpWindowManager->colorCyclingOn = 1;

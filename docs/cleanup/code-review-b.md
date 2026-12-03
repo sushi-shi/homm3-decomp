@@ -158,7 +158,7 @@ clean. Reapply them on top of main:
   stale "Residual 89.83%" paragraph shrinks to the `oldBoat` scope note.
   `validMove` gets a bug comment. The `hs_stand_e` change is already the
   other lane's.
-- hiscore: `resetHighScores` `strncpy(..., 41)` becomes `sizeof(field)`.
+- hiscore: `ResetHighScores` `strncpy(..., 41)` becomes `sizeof(field)`.
   `THighScoreWindow` gets the `WINDOW_SCREEN_*` extent and button ids
   `CAMPAIGN_ID`/`STANDARD_ID`/`RESET_ID`. `update()`'s comment loses
   `field_58`/`field_54` and the stale "text indices are raw" sentence.

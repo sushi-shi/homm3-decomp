@@ -1623,7 +1623,7 @@ one optimized expansion. The higher score remains banked in MAX/history.
 
 ### Name the integer lookup result before its consumers
 
-`highScoreWindowHandler` (0x4ea1d0) reached 100% after restoring its source
+`HighScoreWindowHandler` (0x4ea1d0) reached 100% after restoring its source
 helper boundaries, animation locals, and final dialog-exit flag. Dreamcast
 hiscore.cpp:1165-1166 binds the frame value and creature-pointer slot before
 the increment at 1168; explicit references preserve that evidence and prevent
@@ -1632,7 +1632,7 @@ switch breaks feeding the final exit flag left 97.90124%, with all 47 CFG
 blocks structurally exact.
 
 `homm3 vc6 why-reg --model` isolated caller-saved register differences in the
-reset arm's expanded `getMonType` lookup. Binding its integer result to
+reset arm's expanded `GetMonType` lookup. Binding its integer result to
 `monsterType` before the object lookup produces retail's EAX result and reaches
 100%. Binding the resulting `CObjectType*` instead is byte-identical to
 97.90124%; the diagnostic's adjacent exit-store swap is also byte-neutral.
@@ -1827,7 +1827,7 @@ of a helper boundary before attributing merged tails to compiler differences.
 
 `THighScoreWindow::THighScoreWindow` (0x4e9880) rises from 90.7049% to
 99.9766% through two source changes: compute each icon's Y coordinate as
-`26 + 50 * i`, and bind `getMonType`'s signed-short table result to an `int`
+`26 + 50 * i`, and bind `GetMonType`'s signed-short table result to an `int`
 before returning. The coordinate expression restores the complete setup and
 control prefix, retained stack index, and EBX/ESI/EDI allocation. The helper
 result then restores the lookup, argument and insertion registers while its

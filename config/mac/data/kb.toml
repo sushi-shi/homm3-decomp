@@ -152,7 +152,7 @@ mac_section = 1
 mac_offset = 0x528944
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Windows showCongrats reads retail highScoreManager pointer 0x6993cc before addScoreToHighScore; Mac reads TOC 1+0xc94 -> pointer storage 1+0x528944 at 0x115e6c. Existing canonical header DATA extern supplies identity; four zero-filled BSS bytes bind external address only."
+evidence = "Windows showCongrats reads retail highScoreManager pointer 0x6993cc before AddScoreToHighScore; Mac reads TOC 1+0xc94 -> pointer storage 1+0x528944 at 0x115e6c. Existing canonical header DATA extern supplies identity; four zero-filled BSS bytes bind external address only."
 
 [[data]]
 retail_va = 0x0067f558

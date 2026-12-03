@@ -17,7 +17,7 @@ public:
 // two 41-byte strings and parses the dwords at +0x54/+0x58. AddScoreToHighScore
 // 0x4e91d0 stores difficulty at +0x5c and its one-byte cheat latch at +0x60;
 // the three trailing bytes remain padding.
-// Semantic names below are retail-derived: addScoreToHighScore 0x4e91d0
+// Semantic names below are retail-derived: AddScoreToHighScore 0x4e91d0
 // copies the local player's edited name at +0, land at +0x29, and its
 // score/days/difficulty arguments at +0x54/+0x58/+0x5c. No original record
 // field spellings were recovered in the current DC/NH3API corpora.
@@ -41,11 +41,11 @@ struct HighScoreRec {
     virtual void close();
     virtual int main(message& msg);
 
-    void resetHighScores();
-    void viewHiScore();
-    int addScoreToHighScore(int iScore, int iDays, int iDiffRating,
+    void ResetHighScores();
+    void ViewHiScore();
+    int AddScoreToHighScore(int iScore, int iDays, int iDiffRating,
                             int iHighScoreType, const char* cLand);
-    static int getMonType(int iScore, int iScoreType);
+    static int GetMonType(int iScore, int iScoreType);
 };
 SIZE(highScoreManager::HighScoreRec, 0x64);
 SIZE(highScoreManager, 0x8d4);
@@ -67,10 +67,10 @@ DATA(0x0069955c) extern int gbShowHighScore;
 // Its GetBitmap816 calls store the two captured backgrounds at +0x108/+0x10c;
 // the destructor independently reads those same final two slots.
 // DC retains UpdateCreatures as a free TU helper, preceding the handler.
-static void updateCreatures();
+static void UpdateCreatures();
 // DC HighScoreWindowHandler is the (static) dialog callback the class
 // befriends.
-static int highScoreWindowHandler(message& msg);
+static int HighScoreWindowHandler(message& msg);
 class CHighScoreEdit : public textEntryWidget {
 public:
     CHighScoreEdit* m_nextEdit;
@@ -114,7 +114,7 @@ public:
     virtual ~CHSInputDlg();
     virtual int onWidgetDeselect(int id, bool& bExitFlag);
     virtual textWidget* getRolloverWidget();
-    bool onOK();
+    bool OnOK();
 };
 SIZE(CHSInputDlg, 0x5c);
 
@@ -122,8 +122,8 @@ class THighScoreWindow : public heroWindow {
     // DC hiscore.cpp:1014-1031/1034-1184 directly reads/writes private
     // bIsStandard and lLastServe in these free functions; the class method
     // record contains no category/clock accessors. Retail 0x4ea1d0 agrees.
-    friend void updateCreatures();
-    friend int highScoreWindowHandler(message& msg);
+    friend void UpdateCreatures();
+    friend int HighScoreWindowHandler(message& msg);
 
 public:
     // The two family selectors and the reset control the constructor gives
@@ -153,8 +153,8 @@ public:
 
     THighScoreWindow();
     virtual ~THighScoreWindow();
-    void doModal();
-    void update();
+    void DoModal();
+    void Update();
 
 private:
     int iCreatureFrame;

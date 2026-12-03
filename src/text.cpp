@@ -451,7 +451,7 @@ unsigned char initializeHighScoreDefaults()
         gHighScoreCampaignDefault[i][2] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 13, 3));
         gHighScoreCampaignDefault[i][3] = const_cast<char*>(g_highScoreDefaults->GetSpreadsheet(i + 13, 4));
     }
-    gpHighScoreManager->resetHighScores();
+    gpHighScoreManager->ResetHighScores();
     return 1;
 }
 

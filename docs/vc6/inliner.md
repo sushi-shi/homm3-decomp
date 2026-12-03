@@ -2880,7 +2880,7 @@ proof that the allocation source is right.
 
 ### File-local class bodies and C1 inline eligibility
 
-`highScoreManager::addScoreToHighScore` (0x4e91d0) remains exact with a
+`highScoreManager::AddScoreToHighScore` (0x4e91d0) remains exact with a
 canonical `CHSInputDlg(40)` whose constructor body is inside the class defined
 in hiscore.cpp. Dreamcast places every method of that class and CHighScoreEdit
 in hiscore.cpp, with no header owner or external authored consumer. The class
@@ -2897,7 +2897,7 @@ problem, not a request to pad or shrink the caller. In-class placement is an
 evidence-backed source hypothesis; the DC method-origin records do not recover
 the missing class braces themselves.
 
-The smaller ordinary `CHSInputDlg::onOK` and `THighScoreWindow::doModal`
+The smaller ordinary `CHSInputDlg::OnOK` and `THighScoreWindow::DoModal`
 helpers auto-inline in their retail callers without an explicit keyword.
 
 ### Repeated source calls survive a lower matching score
