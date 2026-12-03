@@ -2045,7 +2045,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     sortDirection = 0;
     sortWhich = 0;
     filterSize = 0;
-    m_newPlayerUpdateMan = NULL;
+    pNewPlayerUpdateMan = NULL;
     chatShowing = 0;
     receivingMaps = 0;
     saveGameEdit = NULL;
@@ -2484,8 +2484,8 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         sprintf(tempName, "adopflg%c.pcx", g_playerColorLetters[i]);
         Flags[i] = ResourceManager::GetBitmap816(tempName);
     }
-    m_randomTownBmp = ResourceManager::GetBitmap816("hpsrand0.pcx");
-    m_randomHeroBmp = ResourceManager::GetBitmap816("hpsrand1.pcx");
+    randomTown = ResourceManager::GetBitmap816("hpsrand0.pcx");
+    randomHero = ResourceManager::GetBitmap816("hpsrand1.pcx");
     noHero = ResourceManager::GetBitmap816("hpsrand6.pcx");
     currentIndex = 0;
     currentMap = 0;
@@ -2501,7 +2501,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     setHumanSlot();
 
     if (gbRemoteOn && !saveGameMode)
-        m_newPlayerUpdateMan = new CNewPlayerUpdateMan;
+        pNewPlayerUpdateMan = new CNewPlayerUpdateMan;
 
     if ((loadMode && !gbRemoteOn) || saveGameMode) {
         setupScenarioOptions(0);
@@ -3841,7 +3841,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
             int displayFace = getDisplayFace(id - SSW_HERO_DETAIL_FIRST);
             if (player->m_heroIndex == -1 && displayFace == -1) {
                 CBonusDlg dlg(!saveGameMode && !loadMode);
-                dlg.createWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], m_randomHeroBmp,
+                dlg.createWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_CAPTION], randomHero,
                               (*g_generalText)[GENERAL_TEXT_RANDOM_HERO],
                               (*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_HERO_DESCRIPTION]);
                 dlg.doModal(false);
@@ -3883,7 +3883,7 @@ unsigned char TSingleSelectionWindow::processRightSelect(int id)
 
         if (townType == -1) {
             CBonusDlg dlg(!saveGameMode && !loadMode);
-            dlg.createWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_CAPTION], m_randomTownBmp,
+            dlg.createWin((*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_CAPTION], randomTown,
                           (*g_generalText)[GENERAL_TEXT_RANDOM_HERO],
                           (*g_generalText)[GENERAL_TEXT_SCENARIO_RANDOM_TOWN_DESCRIPTION]);
             dlg.doModal(false);
@@ -4867,7 +4867,7 @@ DC_ADDRESS(0x13b704, 0x7c)
 MAC_ADDRESS(0x17cd34, 0xb4)
 inline void TSingleSelectionWindow::onSortMaps(int how)
 {
-    if (m_newPlayerUpdateMan && m_newPlayerUpdateMan->isSendingHeaders())
+    if (pNewPlayerUpdateMan && pNewPlayerUpdateMan->isSendingHeaders())
         return;
     if (sortWhich == how)
         sortDirection ^= 1;
@@ -6171,8 +6171,8 @@ int TSingleSelectionWindow::windowHandler(message& msg)
         if (ret)
             return ret;
 
-        if (m_newPlayerUpdateMan)
-            m_newPlayerUpdateMan->tick();
+        if (pNewPlayerUpdateMan)
+            pNewPlayerUpdateMan->tick();
 
         CNetMsg* networkMsg = GetRemoteData(true, NULL);
         bool cancel = false;
@@ -6433,7 +6433,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* netMsg, bool& cancel)
         break;
     case RS_HEADERS_REQUEST:
         if (isHost())
-            m_newPlayerUpdateMan->requestMapHeaders(netMsg->m_dpidFrom);
+            pNewPlayerUpdateMan->requestMapHeaders(netMsg->m_dpidFrom);
         break;
     case RS_GAME_TRANSMIT_INIT: {
         netPlayerHandler = 1;
@@ -6766,7 +6766,7 @@ MAC_ADDRESS(0x18092c, 0x84)
 bool TSingleSelectionWindow::onMapHeaderRequestMsg(CNetMsg* netMsg)
 {
     CMapHeaderRequestMsg* msg = static_cast<CMapHeaderRequestMsg*>(netMsg);
-    m_newPlayerUpdateMan->headerRequested(netMsg->m_dpidFrom,
+    pNewPlayerUpdateMan->headerRequested(netMsg->m_dpidFrom,
                                          msg->m_flag, msg->m_nbr);
     g_logFile.log(DATA_COMPGEN(0x0068388c, headerRequestedLog,
                     "Header requested [%d] [%d] [%d]"),
@@ -6780,7 +6780,7 @@ DC_ADDRESS(0x140550, 0x38)
 MAC_ADDRESS(0x1809f0, 0x68)
 bool TSingleSelectionWindow::onHeaderConfirmMsg(CNetMsg* netMsg)
 {
-    m_newPlayerUpdateMan->headerConfirmed(netMsg->m_dpidFrom);
+    pNewPlayerUpdateMan->headerConfirmed(netMsg->m_dpidFrom);
     g_logFile.log(DATA_COMPGEN(0x006838c0, headerConfirmedLog,
                     "Header confirmed [%d]"), netMsg->m_dpidFrom);
     return true;
@@ -6822,7 +6822,7 @@ bool TSingleSelectionWindow::onPlayerDroppedMsg(CNetMsg* netMsg)
     CNetPlayerInfo* player = m_players.getPlayer(netMsg->m_dpidFrom);
     m_players.deletePlayer(netMsg->m_dpidFrom);
     m_commonGameContext = getCommonGameVersion();
-    m_newPlayerUpdateMan->playerDropped(netMsg->m_dpidFrom);
+    pNewPlayerUpdateMan->playerDropped(netMsg->m_dpidFrom);
     if (player)
         g_chatMan.playerDropMsg(g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_GAME_FORMAT), player->sName);
     updateNameLists();
@@ -7082,7 +7082,7 @@ bool TSingleSelectionWindow::onNewPlayerMsg(CNetMsg* netMsg)
     if (chatShowing)
         turnChatOn(true);
     if (isHost()) {
-        m_newPlayerUpdateMan->newPlayer(netMsg->m_dpidFrom);
+        pNewPlayerUpdateMan->newPlayer(netMsg->m_dpidFrom);
         if (inAdvancedOptions) {
             if (assignPlayerToOpenHumanSlot(netMsg->m_dpidFrom)) {
                 drawWindow(false, WINDOW_ALL_WIDGETS_LOW,
@@ -7433,7 +7433,7 @@ bool TSingleSelectionWindow::onSetAsHostMsg(CNetMsg* netMsg)
         if (m_players.m_humanPlayers[i].isHuman()
                 && m_players.m_humanPlayers[i].dpid
                        != g_thisNetPlayerInfo.dpid)
-            m_newPlayerUpdateMan->newPlayer(m_players.m_humanPlayers[i].dpid);
+            pNewPlayerUpdateMan->newPlayer(m_players.m_humanPlayers[i].dpid);
     }
     // DC line 7408 names this helper; inlined here.
     updateMainWindow();
@@ -8048,8 +8048,8 @@ bool TSingleSelectionWindow::canChooseHero(int gamePos)
         return 0;
     if (slotAtt->m_generateHero)
         return 1;
-    bool randomHero = slotAtt->m_hasRandomHero != 0;
-    return randomHero;
+    bool hasRandomHero = slotAtt->m_hasRandomHero != 0;
+    return hasRandomHero;
 }
 
 VA(0x0058D0E0, 0x10A)
@@ -8326,8 +8326,8 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
             rite->hide();
         }
         if (town == -1) {
-            m_randomTownBmp->Draw(0, 0, m_randomHeroBmp->GetWidth(),
-                m_randomHeroBmp->GetHeight(), gpWindowManager->screenBitmap,
+            randomTown->Draw(0, 0, randomHero->GetWidth(),
+                randomHero->GetHeight(), gpWindowManager->screenBitmap,
                 176, position * 50 + 130, false);
             tinyFont->DrawBoundedString(g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO),
                 gpWindowManager->screenBitmap, 164, position * 50 + 162, 71, 16,
@@ -8370,8 +8370,8 @@ void TSingleSelectionWindow::drawHeroAdvancedOption(int playerPos,
                     gpWindowManager->screenBitmap, 240, position * 50 + 162, 71,
                     16, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             } else {
-                m_randomHeroBmp->Draw(0, 0, m_randomHeroBmp->GetWidth(),
-                    m_randomHeroBmp->GetHeight(),
+                randomHero->Draw(0, 0, randomHero->GetWidth(),
+                    randomHero->GetHeight(),
                     gpWindowManager->screenBitmap, 252, position * 50 + 130, false);
                 tinyFont->DrawBoundedString(
                     g_generalText->GetText(GENERAL_TEXT_RANDOM_HERO),
@@ -8643,14 +8643,14 @@ TSingleSelectionWindow::~TSingleSelectionWindow()
     ResourceManager::Dispose(LossIcon);
     ResourceManager::Dispose(VictoryIcon);
     ResourceManager::Dispose(m_versionIcon);
-    ResourceManager::Dispose(m_randomTownBmp);
-    ResourceManager::Dispose(m_randomHeroBmp);
+    ResourceManager::Dispose(randomTown);
+    ResourceManager::Dispose(randomHero);
     ResourceManager::Dispose(noHero);
     ResourceManager::Dispose(heroSpecificAbility);
 
-    if (m_newPlayerUpdateMan) {
-        delete m_newPlayerUpdateMan;
-        m_newPlayerUpdateMan = NULL;
+    if (pNewPlayerUpdateMan) {
+        delete pNewPlayerUpdateMan;
+        pNewPlayerUpdateMan = NULL;
     }
 
     g_singleSelectionWindow = NULL;

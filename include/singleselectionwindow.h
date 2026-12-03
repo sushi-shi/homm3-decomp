@@ -466,8 +466,8 @@ public:
     Bitmap816* Panels[NUM_PLAYERS];  // 0xa8, DC name; adop_cpnl.pcx
     Bitmap816* HeroPix[164];  // 0xc8..0x357, expanded retail roster
     char m_pad358[0x35c - 0x358];
-    Bitmap816* m_randomTownBmp;  // 0x35c
-    Bitmap816* m_randomHeroBmp;  // 0x360
+    Bitmap816* randomTown;  // 0x35c
+    Bitmap816* randomHero;  // 0x360
     // Dreamcast noDice is Bitmap816* between randomHero and noHero
     // (+0x350/+0x354/+0x358). Retail's adjacent bitmap pointers are
     // +0x360/+0x368, preserving the +0x10 shift and intervening slot.
@@ -511,7 +511,7 @@ public:
     // by +0x10, preserving this slot. No retail mode access located.
     unsigned char mode;  // 0x384
     // +0x385..0x387: alignment before the update-manager pointer.
-    CNewPlayerUpdateMan* m_newPlayerUpdateMan;  // 0x388
+    CNewPlayerUpdateMan* pNewPlayerUpdateMan;  // 0x388
     // The window's own scratch header row - 0x38c..0x1030 is exactly one
     // 0xCA4 element. The 11.6KB ctor constructs it in place (the
     // SavedGameHeader member ctor at this+0x38c+0x700 on its claim), and
