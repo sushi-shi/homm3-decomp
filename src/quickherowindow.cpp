@@ -106,8 +106,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
 
     if (viewLevel >= ViewSome && thisHero->heroArmy.getNumArmies() > 0) {
         TCreatureType disguiseCreature = eCreatureNone;
-        if (thisHero->disguiseLevel != TQuickHeroWindow::DisguiseInvalid &&
-            thisHero->disguiseLevel <= TQuickHeroWindow::DisguiseAdvanced) {
+        if (thisHero->disguiseLevel != eMasteryInvalid &&
+            thisHero->disguiseLevel <= eMasteryAdvanced) {
             // Native armyGroup record 0x1a9d owns TCreatureType[7]
             // (array 0x1bf7); both disguise and display scans read that view.
             const TCreatureType* currentArmy = thisHero->heroArmy.m_armyTypes;
@@ -122,7 +122,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                          akCreatureTypeTraits[disguiseCreature].AI_value))
                     disguiseCreature = creature;
             }
-        } else if (thisHero->disguiseLevel == TQuickHeroWindow::DisguiseExpert) {
+        } else if (thisHero->disguiseLevel == eMasteryExpert) {
             int creature = gpGame->getGameVersion() ? kNumCreatureTypes : 118;
             while (creature--) {
                 int owner = thisHero->playerOwner;
@@ -158,7 +158,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
                 iconWidget::ICON_STYLE_PLAIN));
 
             int count;
-            if (thisHero->disguiseLevel >= DisguiseAdvanced)
+            if (thisHero->disguiseLevel >= eMasteryAdvanced)
                 count = 0;
             else
                 count = thisHero->heroArmy.numTroops[slot];

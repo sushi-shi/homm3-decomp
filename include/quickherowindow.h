@@ -1,6 +1,7 @@
 #ifndef HOMM3_QUICKHEROWINDOW_H
 #define HOMM3_QUICKHEROWINDOW_H
 
+#include "herospec.h"
 #include "window.h"
 
 class hero;
@@ -15,18 +16,6 @@ public:
         ViewNone = 0,
         ViewSome = 1,
         ViewAll = 2
-    };
-
-    // The Disguise spell stores the standard four mastery levels plus the
-    // -1 inactive sentinel in hero::disguiseLevel. Kept local to this narrow
-    // consumer view so hero.h's optimizer-sensitive include closure does not
-    // acquire the wider hero-specialty domain header.
-    enum EDisguiseLevel {
-        DisguiseInvalid = -1,
-        DisguiseNone = 0,
-        DisguiseBasic = 1,
-        DisguiseAdvanced = 2,
-        DisguiseExpert = 3
     };
 
     // Dreamcast CodeView names this id set TQuickHeroWindow::EOtherWidgetIDs.
