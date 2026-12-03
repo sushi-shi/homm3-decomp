@@ -514,11 +514,11 @@ VA(0x00462760, 0x127)
 DC_ADDRESS(0x05d3e0, 0x158)
 MAC_ADDRESS(0x06de48, 0x150)
 combatManager::combatManager()
-    : m_combatWindow(NULL)
+    : mainWindow(NULL)
 {
     currArmyGroup = 1;
     currArmyIndex = -1;
-    m_currentSide = 1;
+    currControl = 1;
     highlighterIndex = -1;
     SaveBiggestExtent = false;
     LimitToExtent = 0;
@@ -527,7 +527,7 @@ combatManager::combatManager()
     highlighterOn = 0;
     combatCommand = 0;
     fortificationLevel = eFortificationNone;
-    m_combatShowIt = 0;
+    bCombatShowIt = 0;
     netMsgHandlerPause = NULL;
 }
 
@@ -589,7 +589,7 @@ int combatManager::open(int newPriority)
     gpMouseManager->m_noChangePointer = 1;
     int savedShowMouseHex = gConfig.bCombatShowMouseHex;
     gConfig.bCombatShowMouseHex = 0;
-    m_combatShowIt = 0;
+    bCombatShowIt = 0;
     gpSoundManager->stopAllSamples(1);
     ResourceManager::del_Spr_from_Cache();  // DC cmbtmgr.cpp:599
 
@@ -616,7 +616,7 @@ int combatManager::open(int newPriority)
     memset(m_curDrawGridShade, 0, COMBAT_GRID_CELLS);
 
     m_backgroundDrawn = 0;
-    giCycleType = m_combatCycleType;
+    giCycleType = iCombatCycleType;
     m_powSprite = NULL;
     m_powSpellEffect = -1;
 
@@ -625,37 +625,37 @@ int combatManager::open(int newPriority)
     int rightTactics = Heroes[1]
         ? Heroes[1]->getSecondarySkill(eSecSkillBattleTactics) : 0;
     int tacticsSide = rightTactics > leftTactics;
-    m_placementBoundaryDepth = leftTactics - rightTactics;
-    m_creaturePlacement = m_placementBoundaryDepth != 0 && !IsSurrounded;
+    BattleTacticsAdvantage = leftTactics - rightTactics;
+    m_creaturePlacement = BattleTacticsAdvantage != 0 && !IsSurrounded;
     if (m_creaturePlacement && !isQuickCombat() && IsHuman[tacticsSide]
             && !(Heroes[tacticsSide]->formation & 2))
         m_creaturePlacement = false;
 
     turn_number = 0;
-    m_currentSide = 1;
+    currControl = 1;
     currArmyGroup = 1;
     currArmyIndex = 0;
     g_chatMan.pauseTimeOuts();
-    m_combatShowIt = 1;
+    bCombatShowIt = 1;
 
     if (isQuickCombat()) {
-        m_combatWindow = NULL;
+        mainWindow = NULL;
     } else {
-        m_combatWindow = new TCombatWindow(m_creaturePlacement);
-        if (!m_combatWindow)
+        mainWindow = new TCombatWindow(m_creaturePlacement);
+        if (!mainWindow)
             memError();
-        gpWindowManager->addWindow(m_combatWindow, -1, true);
+        gpWindowManager->addWindow(mainWindow, -1, true);
     }
 
     updateArmyLuckAndMorale();
     in_second_phase = 0;
     if (m_creaturePlacement && !isQuickCombat()) {
-        m_currentSide = m_placementBoundaryDepth <= 0;
-        if (!gpGame->isLocalHuman(m_playerIds[m_currentSide])) {
-            m_combatWindow->widgetSetStatus(
+        currControl = BattleTacticsAdvantage <= 0;
+        if (!gpGame->isLocalHuman(m_playerIds[currControl])) {
+            mainWindow->widgetSetStatus(
                 TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
-            m_combatWindow->widgetSetStatus(
+            mainWindow->widgetSetStatus(
                 TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
         }
@@ -663,7 +663,7 @@ int combatManager::open(int newPriority)
 
     if (!isQuickCombat()) {
         drawFrame(true, false, false, 0, true, false);
-        m_combatWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
+        mainWindow->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                    WINDOW_ALL_WIDGETS_HIGH);
         glTimers[0] = GameTime::get();
         kbChangeMenu(gCombatMenu);
@@ -698,14 +698,14 @@ int combatManager::open(int newPriority)
            DATA_COMPGEN(0x0066fecc, combatManagerName, "combatManager"));
 
     if (m_creaturePlacement
-            && gpGame->isLocalHuman(m_playerIds[m_currentSide])
-            && gpGame->player[m_playerIds[m_currentSide]]
+            && gpGame->isLocalHuman(m_playerIds[currControl])
+            && gpGame->player[m_playerIds[currControl]]
                    .placement_help_enabled
             && !isQuickCombat()) {
         normalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
             NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
-        gpGame->player[m_playerIds[m_currentSide]].placement_help_enabled = 0;
+        gpGame->player[m_playerIds[currControl]].placement_help_enabled = 0;
     }
 
     g_chatMan.resumeTimeOuts();
@@ -726,17 +726,17 @@ void combatManager::close()
     delete SaveScreenPreGrid;
     delete SaveScreenPostGrid;
     delete combatMouseBackground;
-    if (m_combatWindow)
-        gpWindowManager->removeWindow(m_combatWindow);
+    if (mainWindow)
+        gpWindowManager->removeWindow(mainWindow);
     freeArmies();
     freeIcons();
-    if (m_combatWindow) {
-        delete m_combatWindow;
-        m_combatWindow = NULL;
+    if (mainWindow) {
+        delete mainWindow;
+        mainWindow = NULL;
     }
     delete netMsgHandlerPause;
     status = 0;
-    m_combatShowIt = 0;
+    bCombatShowIt = 0;
 }
 
 // Declared file-locally rather than by pulling border.h/button.h in: an
@@ -756,11 +756,11 @@ void combatManager::loadIcons()
         DATA_COMPGEN(0x0066ff10, numberWindowName, "CmNumWin.pcx"));
 
     if (fortificationLevel > 0) {
-        TWallTraits* traits = s_wallTraits[m_defendingTown->townType];
+        TWallTraits* traits = s_wallTraits[combatTown->townType];
         for (int wall = 0; wall < kNumWallSections; wall++) {
             for (int icon = 0; icon < 5; icon++) {
                 if ((gpGame->m_gameVersion >= 2
-                        || m_defendingTown->townType != TOWN_STRONGHOLD
+                        || combatTown->townType != TOWN_STRONGHOLD
                         || wall != WALL_TRAITS_ROW_MOAT)
                         && traits[wall].m_filenames[icon] != NULL)
                     wallImages[wall][icon] = ResourceManager::GetBitmap816(
@@ -918,7 +918,7 @@ void combatManager::loadArmies(unsigned char isSurrounded)
         if (side == 1 && fortificationLevel >= eFortificationCitadel) {
             int numArchers;
             int archerLevel;
-            m_defendingTown->calcNumLevelArchers(&numArchers, &archerLevel);
+            combatTown->calcNumLevelArchers(&numArchers, &archerLevel);
             Armies[1][placed].init(eCreatureArrowTower, numArchers,
                                    combatHero, side, placed,
                                    MAIN_BUILDING_GRIDINDEX, -1);
@@ -1012,31 +1012,31 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
         if (rightTown->hasBuilding(CASTLE_FORT_ID, false)) {
             fortificationLevel = eFortificationFort;
             moatIsWide = 0;
-            m_moatOn = 0;
+            bMoatOn = 0;
         } else if (rightTown->hasBuilding(CASTLE_CITADEL_ID, false)) {
             fortificationLevel = eFortificationCitadel;
-            m_moatOn = rightTown->townType != TOWN_TOWER
+            bMoatOn = rightTown->townType != TOWN_TOWER
                          && (rightTown->townType != TOWN_STRONGHOLD
                              || gpGame->m_gameVersion >= 2);
             moatIsWide = rightTown->townType == TOWN_FORTRESS;
         } else if (rightTown->hasBuilding(CASTLE_CASTLE_ID, false)) {
             fortificationLevel = eFortificationCastle;
-            m_moatOn = rightTown->townType != TOWN_TOWER
+            bMoatOn = rightTown->townType != TOWN_TOWER
                          && (rightTown->townType != TOWN_STRONGHOLD
                              || gpGame->m_gameVersion >= 2);
             moatIsWide = rightTown->townType == TOWN_FORTRESS;
         } else {
             fortificationLevel = eFortificationNone;
             moatIsWide = 0;
-            m_moatOn = 0;
+            bMoatOn = 0;
         }
-        m_drawbridgeState = DOOR_UP;
-        m_defendingTown = rightTown;
+        iDoorStatus = DOOR_UP;
+        combatTown = rightTown;
     } else {
         fortificationLevel = eFortificationNone;
         moatIsWide = 0;
-        m_moatOn = 0;
-        m_defendingTown = NULL;
+        bMoatOn = 0;
+        combatTown = NULL;
     }
     determineCombatTerrain();
     IsSurrounded = isSurrounded;
@@ -1073,7 +1073,7 @@ void combatManager::initNonVisualVars()
     DebugShowHiddenObjects = 0;
     DebugShowBlockedHexes = 0;
     autoCombatOn = 0;
-    m_battleOver = 0;
+    bBattleOver = 0;
     any_action_taken = 0;
     CastleAttackDone = 0;
 
@@ -1083,31 +1083,31 @@ void combatManager::initNonVisualVars()
         OriginalPowerSkill = Heroes[1]->getPrimarySkill(ePriSkillPower);
         original_mana = Heroes[1]->mana;
 
-        if (m_defendingTown) {
-            switch (m_defendingTown->townType) {
+        if (combatTown) {
+            switch (combatTown->townType) {
             case TOWN_TOWER:
-                if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, false))
+                if (combatTown->hasBuilding(HOLY_GRAIL_ID, false))
                     Heroes[1]->mana = static_cast<short>(
                         Heroes[1]->mana + 150);
                 break;
             case TOWN_INFERNO:
-                if (m_defendingTown->hasBuilding(EXTRA_0_ID, true))
+                if (combatTown->hasBuilding(EXTRA_0_ID, true))
                     Heroes[1]->adjustPrimarySkill(ePriSkillPower, 2);
                 break;
             case TOWN_DUNGEON:
-                if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, false))
+                if (combatTown->hasBuilding(HOLY_GRAIL_ID, false))
                     Heroes[1]->adjustPrimarySkill(ePriSkillPower, 12);
                 break;
             case TOWN_STRONGHOLD:
-                if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, false))
+                if (combatTown->hasBuilding(HOLY_GRAIL_ID, false))
                     Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 20);
                 break;
             case TOWN_FORTRESS:
-                if (m_defendingTown->hasBuilding(EXTRA_0_ID, true))
+                if (combatTown->hasBuilding(EXTRA_0_ID, true))
                     Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 2);
-                if (m_defendingTown->hasBuilding(EXTRA_1_ID, true))
+                if (combatTown->hasBuilding(EXTRA_1_ID, true))
                     Heroes[1]->adjustPrimarySkill(ePriSkillDefense, 2);
-                if (m_defendingTown->hasBuilding(HOLY_GRAIL_ID, true)) {
+                if (combatTown->hasBuilding(HOLY_GRAIL_ID, true)) {
                     Heroes[1]->adjustPrimarySkill(ePriSkillAttack, 10);
                     Heroes[1]->adjustPrimarySkill(ePriSkillDefense, 10);
                 }
@@ -1121,9 +1121,9 @@ void combatManager::initNonVisualVars()
         original_mana = 0;
     }
 
-    m_spellPower[0] =
+    iSideSpellPower[0] =
         Heroes[0] ? Heroes[0]->getPrimarySkill(ePriSkillPower) : 0;
-    m_spellPower[1] =
+    iSideSpellPower[1] =
         Heroes[1] ? Heroes[1]->getPrimarySkill(ePriSkillPower) : 0;
 
     cmbtHeroFlagFrame[0] = 0;
@@ -1133,15 +1133,15 @@ void combatManager::initNonVisualVars()
     PlayDoh[0] = PlayDoh[1] = 0;
     PlayYeah[0] = PlayYeah[1] = 0;
 
-    m_eagleEyeData[0].clear();
-    m_eagleEyeData[1].clear();
+    EagleEyeSpellLearned[0].clear();
+    EagleEyeSpellLearned[1].clear();
 
     m_nextAction = 0;
     SummonedElemental[0] = -1;
     SummonedElemental[1] = -1;
     lastCellIndex = -1;
     lastCommand = -99;
-    m_currentSide = 1;
+    currControl = 1;
     currArmyGroup = 1;
     currArmyIndex = 0;
     gbRetreatWin = 0;
@@ -1295,8 +1295,8 @@ void combatManager::determineCombatTerrain()
     OnAntiMagicGarrison = 0;
 
     int terrain;
-    if (m_defendingTown) {
-        terrain = m_defendingTown->getNativeTerrain();
+    if (combatTown) {
+        terrain = combatTown->getNativeTerrain();
     } else if ((Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
             || (Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT))
             || (m_combatCell->getMapObject() == SHIPWRECK
@@ -1321,7 +1321,7 @@ void combatManager::determineCombatTerrain()
     } else {
         terrain = m_combatCell->GroundSet;
     }
-    m_terrainType = terrain;
+    combatTerrain = terrain;
 
     switch (m_combatCell->getSpecialTerrain()) {
     case MAGIC_PLAINS:
@@ -1364,7 +1364,7 @@ const char* combatManager::getBackgroundName()
 {
     const char* background;
     if (fortificationLevel > 0) {
-        background = g_townCombatBackgrounds[m_defendingTown->townType];
+        background = g_townCombatBackgrounds[combatTown->townType];
     } else {
         int magicTerrain = m_magicTerrain;
         if (magicTerrain != -1 && magicTerrain != 0) {
@@ -1383,14 +1383,14 @@ const char* combatManager::getBackgroundName()
                     0x0066ff40, beachCombatBackground, "CmBkBch.pcx");
             } else {
                 int nearbyTrees = gpAdvManager->moreTreesNear(map_point);
-                int combatTerrain = m_terrainType;
-                background = g_terrainCombatBackgrounds[combatTerrain]
+                int terrainType = combatTerrain;
+                background = g_terrainCombatBackgrounds[terrainType]
                     [nearbyTrees];
             }
         }
     }
 
-    m_combatCycleType = 1;
+    iCombatCycleType = 1;
     combatFringe = -1;
     return background;
 }
@@ -1491,7 +1491,7 @@ void combatManager::checkApplyGoodMorale(int group, int index)
         spellEffect(20, stack, 100, false);
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_MORALE_FORMAT),
             stack->getName());
-        m_combatWindow->combatMessage(gText, true, false);
+        mainWindow->combatMessage(gText, true, false);
         waitEndSample(sample, -1);
     }
     updateGrid(0, 1);
@@ -1514,7 +1514,7 @@ int combatManager::checkApplyBadMorale(int group, int index)
                     sprintf(gText,
                         g_generalText->GetText(GENERAL_TEXT_BAD_MORALE_FORMAT),
                         stack->getName());
-                    m_combatWindow->combatMessage(gText, true, false);
+                    mainWindow->combatMessage(gText, true, false);
                     spellEffect(30, stack, 100, true);
                     waitEndSample(sample, -1);
                 }
@@ -1556,7 +1556,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
                 g_generalText->GetText(GENERAL_TEXT_COMBAT_FEAR_FORMAT),
                 getArmyName(eCreatureAzureDragon, azureDragons),
                 selected->getName());
-        m_combatWindow->combatMessage(gText, true, false);
+        mainWindow->combatMessage(gText, true, false);
         spellEffect(15, selected, 100, true);
         waitEndSample(sample, -1);
     }
@@ -1625,9 +1625,9 @@ bool combatManager::nextArmy(bool checkingForBadMorale)
                             continue;
                     }
                     if (m_creaturePlacement) {
-                        if (m_placementBoundaryDepth > 0 && side != 0)
+                        if (BattleTacticsAdvantage > 0 && side != 0)
                             continue;
-                        if (m_placementBoundaryDepth < 0 && side != 1)
+                        if (BattleTacticsAdvantage < 0 && side != 1)
                             continue;
                     }
                     if (stack->armyType == eCreatureAmmoCart)
@@ -1706,29 +1706,29 @@ void combatManager::setNextArmy(int group, int index)
     army* stack = &Armies[group][index];
     currArmyGroup = group;
     currArmyIndex = index;
-    m_currentSide = stack->getControllingSide();
+    currControl = stack->getControllingSide();
     if (!m_creaturePlacement) {
-        if (m_artifactCast[m_currentSide]) {
-            hero* castingHero = Heroes[m_currentSide];
+        if (m_artifactCast[currControl]) {
+            hero* castingHero = Heroes[currControl];
             if (castingHero) {
                 if (castingHero->isWieldingArtifact(
                         eArtifactAngelicAlliance)) {
-                    if (hasValidSpellTarget(eSpellPrayer, eMasteryExpert, m_currentSide, true, 2))
+                    if (hasValidSpellTarget(eSpellPrayer, eMasteryExpert, currControl, true, 2))
                         castSpell(eSpellPrayer, -1, 2, -1, eMasteryExpert, 10);
                 }
                 if (castingHero->isWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
-                    if (hasValidSpellTarget(eSpellSlow, eMasteryExpert, m_currentSide, true, 2))
+                    if (hasValidSpellTarget(eSpellSlow, eMasteryExpert, currControl, true, 2))
                         castSpell(eSpellSlow, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(eSpellCurse, eMasteryExpert, m_currentSide, true, 2))
+                    if (hasValidSpellTarget(eSpellCurse, eMasteryExpert, currControl, true, 2))
                         castSpell(eSpellCurse, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(eSpellWeakness, eMasteryExpert, m_currentSide, true, 2))
+                    if (hasValidSpellTarget(eSpellWeakness, eMasteryExpert, currControl, true, 2))
                         castSpell(eSpellWeakness, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(eSpellMisfortune, eMasteryExpert, m_currentSide, true, 2))
+                    if (hasValidSpellTarget(eSpellMisfortune, eMasteryExpert, currControl, true, 2))
                         castSpell(eSpellMisfortune, -1, 2, -1, eMasteryExpert, 50);
                 }
             }
-            m_artifactCast[m_currentSide] = 0;
+            m_artifactCast[currControl] = 0;
         }
 
         switch (stack->armyType) {
@@ -1760,8 +1760,8 @@ void combatManager::setNextArmy(int group, int index)
                                 GENERAL_TEXT_COMBAT_MANA_DRAIN_MANY_FORMAT),
                             stack->getName(),
                             drained->name);
-                    if (m_combatWindow)
-                        m_combatWindow->combatMessage(result.c_str(), true, false);
+                    if (mainWindow)
+                        mainWindow->combatMessage(result.c_str(), true, false);
                     spellEffect(77, stack, 100, false);
                     waitEndSample(sample, -1);
                 }
@@ -1771,8 +1771,8 @@ void combatManager::setNextArmy(int group, int index)
             stack->chooseFaerieDragonSpell();
             break;
         case eCreatureEnchanter:
-            if (m_turnSinceLastEnchanter[m_currentSide] > 2 && stack->castEnchanterSpell())
-                m_turnSinceLastEnchanter[m_currentSide] = 0;
+            if (m_turnSinceLastEnchanter[currControl] > 2 && stack->castEnchanterSpell())
+                m_turnSinceLastEnchanter[currControl] = 0;
             break;
         }
     }
@@ -1881,7 +1881,7 @@ void combatManager::damageWall(TWallTargetId targetWall, int damage)
             break;
         }
         case eTargetGate:
-            m_drawbridgeState = DOOR_BROKEN;
+            iDoorStatus = DOOR_BROKEN;
             break;
         case eTargetUpperTower: {
             int slot = Archers[eArcherUpperTower].m_armySlot;
@@ -1993,7 +1993,7 @@ void combatManager::keepAttack(int towerPos)
         delay = info->m_attackStartCycleTime / frames;
 
         resetLimitCreature();
-        m_archerEffect[archerIndex] = 1;
+        bArcherEffect[archerIndex] = 1;
         for (archer->m_frame = 0; archer->m_frame < frames;
                 archer->m_frame++)
             drawFrame(true, true, false, delay, true, true);
@@ -2049,7 +2049,7 @@ void combatManager::chooseArrowTowerAction()
 {
     int numArchers;
     int archerLevel;
-    m_defendingTown->calcNumLevelArchers(&numArchers, &archerLevel);
+    combatTown->calcNumLevelArchers(&numArchers, &archerLevel);
     if (getCurrentArmy()->gridIndex != MAIN_BUILDING_GRIDINDEX)
         numArchers = (numArchers + 1) / 2;
 
@@ -2138,7 +2138,7 @@ unsigned char combatManager::placeObstacle(int obstacleId)
             continue;
 
         if (gpGame->m_gameVersion < 2 && fortificationLevel >= 2
-                && m_defendingTown->townType == TOWN_STRONGHOLD) {
+                && combatTown->townType == TOWN_STRONGHOLD) {
             int wallColumn = g_castleWallColumns[row];
             if (wallColumn == DOOR_GRIDINDEX)
                 wallColumn = 0x5d;
@@ -2189,7 +2189,7 @@ void combatManager::setupAndLoadObstacles()
     if (fortificationLevel > eFortificationNone) {
         for (int wall = 0; wall < kNumWallSections; wall++)
             wallLevel[wall] =
-                s_wallTraits[m_defendingTown->townType][wall].m_hitpoints;
+                s_wallTraits[combatTown->townType][wall].m_hitpoints;
         wallLevel[17] = 1;
         wallLevel[16] = 1;
         wallLevel[15] = 1;
@@ -2211,7 +2211,7 @@ void combatManager::setupAndLoadObstacles()
         // greater of the town's own moat figure and what the defending
         // hero's Land Mine would do.
         if (fortificationLevel >= eFortificationCitadel
-                && m_defendingTown->townType == TOWN_TOWER) {
+                && combatTown->townType == TOWN_TOWER) {
             for (int row = 0; row < 11; row++) {
                 if (row == DRAWBRIDGE_HEX_Y)
                     continue;
@@ -2222,7 +2222,7 @@ void combatManager::setupAndLoadObstacles()
                     damage = g_moatDamage[TOWN_TOWER];
                     if (Heroes[1]) {
                         long cast = computeSpellDamage(
-                            eSpellLandMine, m_spellPower[1],
+                            eSpellLandMine, iSideSpellPower[1],
                             Heroes[1]->getSpellLevel(eSpellLandMine,
                                                        m_magicTerrain),
                             NULL, NULL, NULL, 0);
@@ -2231,7 +2231,7 @@ void combatManager::setupAndLoadObstacles()
                     }
                 } else if (Heroes[1]) {
                     damage = computeSpellDamage(
-                        eSpellLandMine, m_spellPower[1],
+                        eSpellLandMine, iSideSpellPower[1],
                         Heroes[1]->getSpellLevel(eSpellLandMine,
                                                    m_magicTerrain),
                         NULL, NULL, NULL, 0);
@@ -2258,7 +2258,7 @@ void combatManager::setupAndLoadObstacles()
 
         if (gpGame->m_gameVersion >= 2)
             return;
-        if (m_defendingTown->townType != TOWN_STRONGHOLD)
+        if (combatTown->townType != TOWN_STRONGHOLD)
             return;
         if (fortificationLevel < eFortificationCitadel)
             return;
@@ -2266,7 +2266,7 @@ void combatManager::setupAndLoadObstacles()
 
     // Two boats meeting at sea: the hulls block thirty-two hexes and
     // nothing else is placed at all.
-    if (m_terrainType == eTerrainWater
+    if (combatTerrain == eTerrainWater
             && Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT)
             && Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT)) {
         for (const int* hex = g_boatBlockedHexes;
@@ -2277,7 +2277,7 @@ void combatManager::setupAndLoadObstacles()
 
     int budget;
     if (fortificationLevel >= eFortificationCitadel
-            && m_defendingTown->townType == TOWN_STRONGHOLD)
+            && combatTown->townType == TOWN_STRONGHOLD)
         budget = sRandom(10, 16);
     else
         budget = sRandom(5, 12);
@@ -2287,10 +2287,10 @@ void combatManager::setupAndLoadObstacles()
     if (m_magicTerrain != -1)
         specialTerrainMask = 1 << m_magicTerrain;
     else
-        terrainMask = 1 << m_terrainType;
+        terrainMask = 1 << combatTerrain;
 
     if ((fortificationLevel < eFortificationCitadel
-                || m_defendingTown->townType != TOWN_STRONGHOLD)
+                || combatTown->townType != TOWN_STRONGHOLD)
             && sRandom(1, 100) <= 40)
         budget -= placeLargeObstacle(terrainMask, specialTerrainMask) / 2;
 
@@ -2370,7 +2370,7 @@ void combatManager::placeAllObstacles()
     if (m_magicTerrain != -1)
         specialTerrainMask = 1 << m_magicTerrain;
     else
-        terrainMask = 1 << m_terrainType;
+        terrainMask = 1 << combatTerrain;
 
     TPickANumber picker(0, 90);
     for (;;) {
@@ -2425,7 +2425,7 @@ void combatManager::initializeArchers()
     if (fortificationLevel < eFortificationCitadel)
         return;
 
-    const TArcherTraits& info = s_archerTraits[m_defendingTown->townType];
+    const TArcherTraits& info = s_archerTraits[combatTown->townType];
     TArcherLoadState locals;
     locals.m_spriteName =
         akCreatureTypeTraits[info.m_creatureType].m_sprite_name;
@@ -2537,7 +2537,7 @@ MAC_ADDRESS(0x073328, 0xa8)
 unsigned char combatManager::shouldLowerDoor(army* thisArmy, long hex) const
 {
     int side = thisArmy->getControllingSide();
-    if (side != 1 || fortificationLevel == 0 || m_drawbridgeState != DOOR_UP)
+    if (side != 1 || fortificationLevel == 0 || iDoorStatus != DOOR_UP)
         return 0;
     if (hex == DOOR_GRIDINDEX || hex == COMBAT_HEX_GATE_MOAT
             || hex == COMBAT_HEX_OUTER_MOAT)
@@ -2557,7 +2557,7 @@ MAC_ADDRESS(0x0733d0, 0xdc)
 void combatManager::lowerDoor()
 {
     if (isQuickCombat()) {
-        m_drawbridgeState = DOOR_DOWN;
+        iDoorStatus = DOOR_DOWN;
         return;
     }
 
@@ -2565,7 +2565,7 @@ void combatManager::lowerDoor()
         DATA_COMPGEN(0x0066ffb0, drawbridgeSampleName, "drawbrg.82m"));
     Extent = combatManager::s_drawbridgeLimits;
     for (int state = DOOR_UP; state >= DOOR_DOWN; state--) {
-        m_drawbridgeState = state;
+        iDoorStatus = state;
         drawFrame(true, false, true, 100, true, true);
     }
     gpSearchArray->lowerDoor();
@@ -2579,14 +2579,14 @@ MAC_ADDRESS(0x0734ac, 0xd0)
 void combatManager::raiseDoor()
 {
     if (isQuickCombat()) {
-        m_drawbridgeState = DOOR_UP;
+        iDoorStatus = DOOR_UP;
         return;
     }
 
     SAMPLE2 sample = loadPlaySample("drawbrg.82m");
     Extent = combatManager::s_drawbridgeLimits;
     for (int state = DOOR_DOWN; state <= DOOR_UP; state++) {
-        m_drawbridgeState = state;
+        iDoorStatus = state;
         drawFrame(true, false, true, 100, true, true);
     }
     waitEndSample(sample, -1);
@@ -2599,7 +2599,7 @@ DC_ADDRESS(0x0610e0, 0x7e)
 MAC_ADDRESS(0x07357c, 0x94)
 void combatManager::testRaiseDoor()
 {
-    if (!m_defendingTown || m_drawbridgeState != DOOR_DOWN)
+    if (!combatTown || iDoorStatus != DOOR_DOWN)
         return;
     if (cell[DOOR_GRIDINDEX].hasArmy()
             || cell[DOOR_GRIDINDEX].m_bodiesInHex)
@@ -2607,7 +2607,7 @@ void combatManager::testRaiseDoor()
     if (cell[COMBAT_HEX_GATE_MOAT].hasArmy()
             || cell[COMBAT_HEX_GATE_MOAT].m_bodiesInHex)
         return;
-    if (m_defendingTown->townType == TOWN_FORTRESS
+    if (combatTown->townType == TOWN_FORTRESS
             && (cell[COMBAT_HEX_OUTER_MOAT].hasArmy()
                 || cell[COMBAT_HEX_OUTER_MOAT].m_bodiesInHex))
         return;
@@ -2740,7 +2740,7 @@ bool combatManager::inLineOfSight(int sourceIndex, int destIndex) const
         y += stepY;
         int hex = getHexIndex(static_cast<int>(x), static_cast<int>(y));
         if (hex == DOOR_GRIDINDEX) {
-            if (m_drawbridgeState == DOOR_UP)
+            if (iDoorStatus == DOOR_UP)
                 return false;
         } else {
             for (int wall = 0; wall < 11; wall++) {
@@ -3472,7 +3472,7 @@ void combatManager::updateArmyLuckAndMorale()
             if (!ownerSide)
                 ownerTown = NULL;
             else
-                ownerTown = m_defendingTown;
+                ownerTown = combatTown;
             stack.setLuck(Heroes[ownerSide], ArmyGroups[ownerSide],
                           ownerTown, Heroes[1 - ownerSide],
                           ArmyGroups[1 - ownerSide], m_magicTerrain);
@@ -3551,7 +3551,7 @@ DC_ADDRESS(0x063268, 0x5a)
 MAC_ADDRESS(0x07612c, 0x60)
 unsigned char combatManager::doorCanBeLowered() const
 {
-    if (m_currentSide != 1)
+    if (currControl != 1)
         return 0;
     if (cell[COMBAT_HEX_GATE_MOAT].hasArmy()
         || cell[COMBAT_HEX_GATE_MOAT].m_bodiesInHex)
@@ -3570,7 +3570,7 @@ bool combatManager::hexIsBlocked(int index) const
 {
     if (fortificationLevel > 0
             && (index == DOOR_GRIDINDEX || index == COMBAT_HEX_GATE_MOAT)) {
-        if (m_drawbridgeState == DOOR_UP && !doorCanBeLowered())
+        if (iDoorStatus == DOOR_UP && !doorCanBeLowered())
             return true;
     } else if (cell[index].attributes & hexcell::IS_BLOCKED)
         return true;
@@ -3625,7 +3625,7 @@ void combatManager::damageMessage(const char* attacker, long attackerQty, long d
         message += deathText;
     }
 
-    m_combatWindow->combatMessage(message.c_str(), true, false);
+    mainWindow->combatMessage(message.c_str(), true, false);
 }
 
 // Original ?IsInMoat@combatManager@@QAA_NHPAH@Z proves the bool result.
@@ -3634,20 +3634,20 @@ DC_ADDRESS(0x06351c, 0x7e)
 MAC_ADDRESS(0x0764c4, 0xd4)
 bool combatManager::isInMoat(int hex, int* index)
 {
-    if (m_moatOn) {
+    if (bMoatOn) {
         for (int row = 0; row < 11; row++) {
             if (g_moatHexes[row] == hex
-                    && (m_drawbridgeState == DOOR_UP
+                    && (iDoorStatus == DOOR_UP
                         || hex != COMBAT_HEX_GATE_MOAT)) {
                 if (index)
                     *index = row;
                 return true;
             }
         }
-        if (m_defendingTown->townType == TOWN_FORTRESS) {
+        if (combatTown->townType == TOWN_FORTRESS) {
             for (int row = 0; row < 11; row++) {
                 if (g_innerMoatHexes[row] == hex
-                        && (m_drawbridgeState == DOOR_UP
+                        && (iDoorStatus == DOOR_UP
                             || hex != COMBAT_HEX_OUTER_MOAT)) {
                     if (index)
                         *index = row;
@@ -3670,10 +3670,10 @@ unsigned char combatManager::applyMoatDamage(
         if (playSound)
             stack->stopSample(army::WALK_SAMPLE);
 
-        int damage = g_moatDamage[m_defendingTown->townType];
+        int damage = g_moatDamage[combatTown->townType];
         if (damage) {
             int killed = stack->damage(damage);
-            damageMessage(g_moatDamageMessages[m_defendingTown->townType], 1,
+            damageMessage(g_moatDamageMessages[combatTown->townType], 1,
                            damage, stack, killed);
             powEffect(eSpellEffectNone, 1);
             if (stack->numTroops > 0 && playSound)
@@ -3690,24 +3690,24 @@ DC_ADDRESS(0x06359c, 0xac)
 MAC_ADDRESS(0x0766dc, 0x114)
 void combatManager::raiseSkeletons(int side)
 {
-    if (m_raisedCreatureCount > 0) {
+    if (SkeletonsCreated > 0) {
         bool added;
         added = ArmyGroups[side]->add(
-            m_raisedCreatureType, m_raisedCreatureCount, -1);
+            skeleton_type, SkeletonsCreated, -1);
         if (!added) {
             TCreatureType upgradedType =
-                gpGame->upgradedCreatureType(m_raisedCreatureType);
+                gpGame->upgradedCreatureType(skeleton_type);
 
-            m_raisedCreatureType = upgradedType;
-            m_raisedCreatureCount = (m_raisedCreatureCount * 2 + 2) / 3;
+            skeleton_type = upgradedType;
+            SkeletonsCreated = (SkeletonsCreated * 2 + 2) / 3;
             added = ArmyGroups[side]->add(
-                m_raisedCreatureType, m_raisedCreatureCount, -1);
+                skeleton_type, SkeletonsCreated, -1);
         }
         if (added)
             return;
     }
 
-    m_raisedCreatureCount = 0;
+    SkeletonsCreated = 0;
 }
 
 VA(0x00469fe0, 0x88)
@@ -3715,8 +3715,8 @@ DC_ADDRESS(0x063648, 0xbc)
 MAC_ADDRESS(0x0767f0, 0xf0)
 void combatManager::learnSpellFromEagleEye(int side)
 {
-    for (std::set<SpellID>::iterator it = m_eagleEyeData[side].begin();
-         it != m_eagleEyeData[side].end(); it++) {
+    for (std::set<SpellID>::iterator it = EagleEyeSpellLearned[side].begin();
+         it != EagleEyeSpellLearned[side].end(); it++) {
         SpellID spell = *it;
         if (Heroes[side]->isWieldingArtifact(eArtifactSpellbook)
             && akSpellTraits[spell].m_level
@@ -3785,7 +3785,7 @@ void combatManager::calculateGainedExperience(int side, int* experienceGained)
     int total = experienceValueOfStack(1 - side);
     if (gbRetreatWin || gbSurrenderWin)
         total -= 500;
-    if (m_defendingTown && side == 0)
+    if (combatTown && side == 0)
         total += 500;
     if (Heroes[side])
         total = static_cast<int>(
@@ -3800,13 +3800,13 @@ void combatManager::markTowerForEffect(const army* tower)
 {
     switch (tower->gridIndex) {
     case LOWER_TOWER_DRAW_GRIDINDEX:
-        m_archerEffect[eArcherLowerTower] = 1;
+        bArcherEffect[eArcherLowerTower] = 1;
         break;
     case MAIN_BUILDING_GRIDINDEX:
-        m_archerEffect[eArcherMainBuilding] = 1;
+        bArcherEffect[eArcherMainBuilding] = 1;
         break;
     case UPPER_TOWER_GRIDINDEX:
-        m_archerEffect[eArcherUpperTower] = 1;
+        bArcherEffect[eArcherUpperTower] = 1;
         break;
     }
 }

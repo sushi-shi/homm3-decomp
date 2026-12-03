@@ -191,7 +191,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     if (gpCombatManager->m_magicTerrain
             != COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS
         && townManager::getNativeTerrain(m_monInfo.townType)
-               == gpCombatManager->m_terrainType)
+               == gpCombatManager->combatTerrain)
         OnNativeTerrain = 1;
     else
         OnNativeTerrain = 0;
@@ -564,7 +564,7 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
     // DC 0x44d0c and Mac 0x4a570.
     int powX;
     int powY;
-    if (gpCombatManager->m_battleOver != 0)
+    if (gpCombatManager->bBattleOver != 0)
         return;
     if (gpCombatManager->isQuickCombat())
         return;
@@ -1557,7 +1557,7 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
                                               deadVampires);
                 }
                 if (!gpCombatManager->isQuickCombat()) {
-                    gpCombatManager->m_combatWindow->combatMessage(
+                    gpCombatManager->mainWindow->combatMessage(
                         text.c_str(), true, false);
                     SAMPLE2 sample = loadPlaySample(
                         DATA_COMPGEN(0x00660a40, drainLifeSampleName,
@@ -1593,7 +1593,7 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
                                          getName());
                 SAMPLE2 sample;
                 if (!gpCombatManager->isQuickCombat()) {
-                    gpCombatManager->m_combatWindow->combatMessage(
+                    gpCombatManager->mainWindow->combatMessage(
                         text.c_str(), true, false);
                     sample = loadPlaySample(
                         akSpellTraits[eSpellDeathStare].m_sample);
@@ -1623,7 +1623,7 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
                         text = formatString(
                             g_generalText->GetText(GENERAL_TEXT_LIGHTNING_STRIKE_FORMAT),
                             target->getName());
-                        gpCombatManager->m_combatWindow->combatMessage(
+                        gpCombatManager->mainWindow->combatMessage(
                             text.c_str(), true, false);
                         sample = loadPlaySample(
                             DATA_COMPGEN(0x00660a30,
@@ -1882,9 +1882,9 @@ void army::doAttack(int direction)
         && armyToAttack->canRetaliate(*this) && !killed) {
         GameTime::delay(static_cast<int>(
             combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
-        gpCombatManager->m_currentSide = 1 - gpCombatManager->m_currentSide;
+        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
         armyToAttack->doAttack(this, counterDirection);
-        gpCombatManager->m_currentSide = 1 - gpCombatManager->m_currentSide;
+        gpCombatManager->currControl = 1 - gpCombatManager->currControl;
         armyToAttack->retaliationCount--;
     }
     armyToAttack->residualBlindness = 0;
@@ -2045,7 +2045,7 @@ inline void army::checkLuck()
                                        "goodluck.82m"),
                           -1, 3);
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_LUCK_FORMAT), getName());
-            gpCombatManager->m_combatWindow->combatMessage(gText, true, false);
+            gpCombatManager->mainWindow->combatMessage(gText, true, false);
             gpCombatManager->spellEffect(
                 eSpellEffectFortune, this, 100, false);
         }
@@ -2115,7 +2115,7 @@ long army::getAdjustedDefense(const army* enemy,
         else if (enemy->armyType == eCreatureAncientBehemoth)
             defense = static_cast<long>(defense - defense * 0.8f);
     }
-    if (gpCombatManager->m_moatOn) {
+    if (gpCombatManager->bMoatOn) {
         int secondHex;
         if (is(creatureDoubleWide))
             secondHex = gridIndex + offsetToFront(-1);
@@ -2540,7 +2540,7 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
                             g_generalText->GetText(GENERAL_TEXT_HATRED_DAMAGE_MANY_FORMAT),
                             getName(),
                             defender->getName());
-                    gpCombatManager->m_combatWindow->combatMessage(
+                    gpCombatManager->mainWindow->combatMessage(
                         text.c_str(), true, false);
                 }
             }
@@ -2602,7 +2602,7 @@ int army::computeAttackerDamageBonuses(int baseDamage,
                 creatureName = getName();
                 text = formatString((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_ONE_FORMAT],
                                      creatureName);
-                gpCombatManager->m_combatWindow->combatMessage(
+                gpCombatManager->mainWindow->combatMessage(
                     text.c_str(), true, false);
             }
         }
@@ -2620,7 +2620,7 @@ int army::computeAttackerDamageBonuses(int baseDamage,
                 else
                     text = formatString((*g_generalText)[GENERAL_TEXT_DOUBLE_DAMAGE_MANY_FORMAT],
                                          getName());
-                gpCombatManager->m_combatWindow->combatMessage(
+                gpCombatManager->mainWindow->combatMessage(
                     text.c_str(), true, false);
                 SAMPLE2 sample = loadPlaySample(
                     DATA_COMPGEN(0x00660a50, deathBlowSampleName,
@@ -4143,7 +4143,7 @@ void army::newTurn()
                     text = formatString(
                         (*g_generalText)[GENERAL_TEXT_REGENERATION_MANY_FORMAT],
                         getName());
-                gpCombatManager->m_combatWindow->combatMessage(
+                gpCombatManager->mainWindow->combatMessage(
                     text.c_str(), true, false);
                 gpCombatManager->spellEffect(
                     eSpellEffectRegenerate, this, 100,
@@ -4290,7 +4290,7 @@ void army::chooseFaerieDragonSpell()
                                "The %s readies %s (press F to cast)")
                 : DATA_COMPGEN(0x00660aac, faerieReadyFormat,
                                "The %s ready %s (press F to cast)");
-        gpCombatManager->m_combatWindow->combatMessage(
+        gpCombatManager->mainWindow->combatMessage(
             formatString(fmt, getName(),
                           akSpellTraits[m_faerieDragonSpell].m_name)
                 .c_str(),
@@ -4430,7 +4430,7 @@ bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 {
     if (target->getSpellTime(spell))
         return false;
-    long side = gpCombatManager->m_currentSide;
+    long side = gpCombatManager->currControl;
     if (!gpCombatManager->validSpellTargetArmy(spell, side, target, true, 1))
         return false;
     switch (spell) {
@@ -4469,7 +4469,7 @@ bool isCreatureSpellUsefulOnTarget(int spell, const army* target)
 MAC_ADDRESS(0x05446c, 0xac)
 static bool enchanterSpellHasTarget(int spell)
 {
-    long side = gpCombatManager->m_currentSide;
+    long side = gpCombatManager->currControl;
     if (akSpellTraits[spell].m_karma < 0)
         side = 1 - side;
     army* targets = gpCombatManager->Armies[side];
@@ -4568,7 +4568,7 @@ VA(0x00447fe0, 0x27E)
 MAC_ADDRESS(0x054700, 0x1f4)
 unsigned char army::castEnchanterSpell()
 {
-    if (!gpCombatManager->canCastSpells(gpCombatManager->m_currentSide,
+    if (!gpCombatManager->canCastSpells(gpCombatManager->currControl,
                                           false))
         return 0;
 

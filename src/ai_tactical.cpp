@@ -377,7 +377,7 @@ long type_AI_attack_hex_chooser::getHexAttackValue(long hex, long& checked)
         army* neighbor = gpCombatManager->cell[index].getArmy();
         if (!neighbor)
             continue;
-        if (neighbor->getOwningSide() == gpCombatManager->m_currentSide)
+        if (neighbor->getOwningSide() == gpCombatManager->currControl)
             continue;
         if (neighbor == attacker)
             continue;
@@ -462,12 +462,12 @@ void type_AI_attack_hex_chooser::checkAdjacentHexes(long enemyHex, long startDir
         if (gpGame->m_setup.difficulty > 0
                 || gpCombatManager->IsHuman[estimate.getGroup()]) {
             if (attacker->is(creatureMultiHeaded))
-                value += getMultiHeadBonus(gpCombatManager->m_currentSide,
+                value += getMultiHeadBonus(gpCombatManager->currControl,
                                               attacker, hex, our_strength,
                                               enemy, enemy->gridIndex,
                                               estimate);
             if (attacker->is(creatureHasExtendedAttack))
-                value += getBreathBonus(gpCombatManager->m_currentSide,
+                value += getBreathBonus(gpCombatManager->currControl,
                                           attacker, hex, our_strength,
                                           enemy, enemy->gridIndex,
                                           estimate);
@@ -1640,7 +1640,7 @@ long type_AI_spellcaster::getProtectionValue(const army* ourArmy,
         return 0;
     if (ourArmy->is(creatureClone))
         return 0;
-    long power = gpCombatManager->m_spellPower[m_enemySide];
+    long power = gpCombatManager->iSideSpellPower[m_enemySide];
     long value = 0;
     bool ranged = ourArmy->canShoot(NULL);
     long ourHits = ourArmy->getTotalHitPoints(false);
@@ -2895,7 +2895,7 @@ MAC_ADDRESS(0x046664, 0x350)
 bool type_AI_spellcaster::castSpell(bool retreating)
 {
     type_spell_choice best;
-    long power = gpCombatManager->m_spellPower[m_side];
+    long power = gpCombatManager->iSideSpellPower[m_side];
     long duration = power;
     const armyGroup* enemyGroup = gpCombatManager->ArmyGroups[m_enemySide];
     unsigned char inhibited = 0;

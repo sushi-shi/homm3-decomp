@@ -3849,12 +3849,12 @@ int handleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_COMBAT_DESTROY_OPPOSING_ARMY:
         if (gpCombatManager)
-            gpCombatManager->cheatKillSide(1 - gpCombatManager->m_currentSide);
+            gpCombatManager->cheatKillSide(1 - gpCombatManager->currControl);
         break;
 
     case APP_MENU_COMBAT_DESTROY_ACTING_ARMY:
         if (gpCombatManager)
-            gpCombatManager->cheatKillSide(gpCombatManager->m_currentSide);
+            gpCombatManager->cheatKillSide(gpCombatManager->currControl);
         break;
 
     case APP_MENU_COMBAT_ORDINAL_B79B:
@@ -3903,7 +3903,7 @@ int handleAppSpecificMenuCommands(int idItem)
                 && idItem < APP_MENU_SECONDARY_LAST) {
             markGameAsCheated();
             if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
-                currentHero = gpCombatManager->Heroes[gpCombatManager->m_currentSide];
+                currentHero = gpCombatManager->Heroes[gpCombatManager->currControl];
             if (currentHero) {
                 currentHero->setSS(
                     (idItem - APP_MENU_SECONDARY_FIRST)
@@ -3925,7 +3925,7 @@ int handleAppSpecificMenuCommands(int idItem)
         else if (idItem >= APP_MENU_SPELL_ALL
                 && idItem < APP_MENU_SPELL_LAST) {
             if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
-                currentHero = gpCombatManager->Heroes[gpCombatManager->m_currentSide];
+                currentHero = gpCombatManager->Heroes[gpCombatManager->currControl];
             if (currentHero) {
                 type_artifact artifact(eArtifactNone);
                 markGameAsCheated();

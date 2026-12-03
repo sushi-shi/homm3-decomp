@@ -6336,22 +6336,22 @@ combatFinished:
             winningPlayer, loser);
     }
 
-    if (gpCombatManager->m_raisedCreatureCount > 0 && winner == 0
+    if (gpCombatManager->SkeletonsCreated > 0 && winner == 0
         && gpGame->isLocalHuman(leftPlayer)) {
         sprintf(gText, "pickup%02d.82M", sRandom(1, 7));
         SAMPLE2 sample = loadPlaySample(gText);
-        if (gpCombatManager->m_raisedCreatureCount == 1) {
+        if (gpCombatManager->SkeletonsCreated == 1) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_ONE_FORMAT),
-                    getArmyName(gpCombatManager->m_raisedCreatureType, 1));
+                    getArmyName(gpCombatManager->skeleton_type, 1));
         } else {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_NECROMANCY_RAISE_MANY_FORMAT),
-                    gpCombatManager->m_raisedCreatureCount,
-                    getArmyName(gpCombatManager->m_raisedCreatureType, 2));
+                    gpCombatManager->SkeletonsCreated,
+                    getArmyName(gpCombatManager->skeleton_type, 2));
         }
         normalDialog(
             gText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
-            MAKELONG(gpCombatManager->m_raisedCreatureType,
-                     gpCombatManager->m_raisedCreatureCount),
+            MAKELONG(gpCombatManager->skeleton_type,
+                     gpCombatManager->SkeletonsCreated),
             -1, 0, -1, 15000, -1, 0);
         gpGame->m_mapHeader.m_victoryCondition.checkForTotalCreatures();
         clearMemSample(sample);

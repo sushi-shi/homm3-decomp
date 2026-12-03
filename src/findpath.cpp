@@ -997,13 +997,13 @@ void searchArray::setMoat(const army* currentArmy)
         return;
     if (currentArmy->armyType == eCreatureDevil)
         return;
-    if (gpCombatManager->m_moatOn) {
+    if (gpCombatManager->bMoatOn) {
         { for (int hex = 0; hex < 11; ++hex) {
             m_isMoatSlowed[g_moatHexes[hex]] = true;
             if (gpCombatManager->moatIsWide)
                 m_isMoatSlowed[g_innerMoatHexes[hex]] = true;
         } }
-        if (gpCombatManager->m_drawbridgeState != DOOR_UP
+        if (gpCombatManager->iDoorStatus != DOOR_UP
                 || currentArmy->getControllingSide() == 1) {
             m_isMoatSlowed[g_moatHexes[5]] = false;
             if (gpCombatManager->moatIsWide)
@@ -1113,19 +1113,19 @@ bool searchArray::findCombatPath(const army* currentArmy,
         return false;
 
     unsigned char siegePressure = 0;
-    if (gpCombatManager->m_defendingTown != NULL
+    if (gpCombatManager->combatTown != NULL
             && gpCombatManager->isComputerAction(currentArmy)) {
         if (currentGroup == 1
-                || gpCombatManager->m_drawbridgeState != DOOR_UP)
+                || gpCombatManager->iDoorStatus != DOOR_UP)
             siegePressure = 1;
         if (currentArmy->getTotalHitPoints(false)
                 <= g_moatDamage[
-                        gpCombatManager->m_defendingTown->townType] * 4)
+                        gpCombatManager->combatTown->townType] * 4)
             siegePressure = 1;
         if (siegePressure
                 && currentArmy->getTotalHitPoints(false)
                     > g_moatDamage[
-                            gpCombatManager->m_defendingTown->townType] * 40)
+                            gpCombatManager->combatTown->townType] * 40)
             siegePressure = 0;
     }
 

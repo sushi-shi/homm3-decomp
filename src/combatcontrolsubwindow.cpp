@@ -48,7 +48,7 @@ type_combat_sub_window::type_combat_sub_window(
 
     bitmapBorder* background = new bitmapBorder(0, 0, 800, 44, 0x7d0,
         backgroundSpriteName, 0x800);
-    int gamePos = gpCombatManager->m_playerIds[gpCombatManager->m_currentSide];
+    int gamePos = gpCombatManager->m_playerIds[gpCombatManager->currControl];
     if (gamePos >= 0)
         background->setPlayerPaletteColors(gamePos);
     else

@@ -43,16 +43,16 @@ void checkCombatCheatCode(std::string& chatString)
     DATA(0x0063d49c) static const char redPillCode[] = "ajperqcvyy";
     DATA(0x0063d4a8) static const char allSpellsCode[] = "ajpgurervfabfcbba";
     hero* currentHero =
-        gpCombatManager->Heroes[gpCombatManager->m_currentSide];
+        gpCombatManager->Heroes[gpCombatManager->currControl];
     bool recognized = false;
     TCheatCode code(chatString.c_str());
 
     if (code.compare(bluePillCode)) {
         recognized = true;
-        gpCombatManager->cheatKillSide(gpCombatManager->m_currentSide);
+        gpCombatManager->cheatKillSide(gpCombatManager->currControl);
     } else if (code.compare(redPillCode)) {
         recognized = true;
-        gpCombatManager->cheatKillSide(1 - gpCombatManager->m_currentSide);
+        gpCombatManager->cheatKillSide(1 - gpCombatManager->currControl);
     } else if (code.compare(allSpellsCode)
                && currentHero) {
         recognized = true;
@@ -420,9 +420,9 @@ void TCombatWindow::combatMessage(const char* newText,
         return;
     if (!m_controlSubWindow->m_rolloverWidget)
         return;
-    if (!gpCombatManager->m_combatShowIt)
+    if (!gpCombatManager->bCombatShowIt)
         return;
-    if (gpCombatManager->m_battleOver)
+    if (gpCombatManager->bBattleOver)
         return;
 
     if (!keep) {

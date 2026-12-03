@@ -112,15 +112,15 @@ bool combatManager::failedSiege()
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
     };
 
-    army* currentArmy = Armies[m_currentSide];
+    army* currentArmy = Armies[currControl];
     if (fortificationLevel == eFortificationNone)
         return false;
-    if (m_drawbridgeState != DOOR_UP)
+    if (iDoorStatus != DOOR_UP)
         return false;
-    if (m_currentSide == 1)
+    if (currControl == 1)
         return false;
 
-    { for (long i = 0; i < numArmies[m_currentSide]; i++, currentArmy++) {
+    { for (long i = 0; i < numArmies[currControl]; i++, currentArmy++) {
             if (currentArmy->is(creatureImmobilized))
                 continue;
             if (currentArmy->is(creatureFlyingArmy | creatureCatapult))
@@ -136,8 +136,8 @@ bool combatManager::failedSiege()
         }
     }
 
-    army* enemyArmy = Armies[1 - m_currentSide];
-    { for (long i = 0; i < numArmies[1 - m_currentSide]; i++, enemyArmy++) {
+    army* enemyArmy = Armies[1 - currControl];
+    { for (long i = 0; i < numArmies[1 - currControl]; i++, enemyArmy++) {
             if (enemyArmy->is(creatureImmobilized))
                 continue;
             if (enemyArmy->armyType == eCreatureArrowTower)
@@ -236,9 +236,9 @@ bool combatManager::aiCheckRetreat()
     long surrenderCost;
     long combatValue;
     int fightValues[2];
-    if (!Heroes[m_currentSide])
+    if (!Heroes[currControl])
         return false;
-    if (!IsHuman[m_currentSide]) {
+    if (!IsHuman[currControl]) {
         if (!gpGame->m_setup.difficulty)
             return false;
         if (gpGame->m_setup.difficulty == 1 && random(1, 100) <= 50)
@@ -249,18 +249,18 @@ bool combatManager::aiCheckRetreat()
         return false;
     if (gpGame->m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_HERO
         && gpGame->m_mapHeader.m_victoryCondition.HeroID
-           == Heroes[m_currentSide]->id)
+           == Heroes[currControl]->id)
         return false;
-    long sideFV = m_currentSide;
+    long sideFV = currControl;
     long count = 0;
     unsigned char besiegedTownOnly = 0;
-    playerData* player = &gpGame->player[Heroes[m_currentSide]->playerOwner];
+    playerData* player = &gpGame->player[Heroes[currControl]->playerOwner];
     long numTowns = player->numTowns;
     for (long i = 0; i < numTowns; i++) {
         town* currentTown = gpGame->getTown(player->m_townIds[i]);
         if (currentTown->hasBuilding(TAVERN_ID, true)) {
             count++;
-            if (m_defendingTown == currentTown)
+            if (combatTown == currentTown)
                 besiegedTownOnly = 1;
         }
     }
@@ -268,9 +268,9 @@ bool combatManager::aiCheckRetreat()
         return false;
     if (count == 1 && sideFV == 1 && besiegedTownOnly)
         return false;
-    if (m_defendingTown && sideFV == 1
-        && (m_defendingTown->townType != TOWN_STRONGHOLD
-            || !m_defendingTown->hasBuilding(SPECIAL_BUILDING_ID, true)))
+    if (combatTown && sideFV == 1
+        && (combatTown->townType != TOWN_STRONGHOLD
+            || !combatTown->hasBuilding(SPECIAL_BUILDING_ID, true)))
         return false;
     if (failedSiege())
         return true;
@@ -278,11 +278,11 @@ bool combatManager::aiCheckRetreat()
     long artifactsValue = 0;
     type_artifact artifact;
     { for (long i = 0; i < kNumArtifactSlots + 1; i++) {
-            artifact = Heroes[m_currentSide]->getArtifact(TArtifactSlot(i));
+            artifact = Heroes[currControl]->getArtifact(TArtifactSlot(i));
             if (artifact.type == eArtifactNone)
                 continue;
             long artifactValue = aiGetValueOfArtifact(
-                artifact, m_playerIds[m_currentSide]);
+                artifact, m_playerIds[currControl]);
             artifactsValue += max(
                 artifactValue,
                 static_cast<long>(
@@ -290,11 +290,11 @@ bool combatManager::aiCheckRetreat()
         }
     }
     { for (long i = 0; i < 64; i++) {
-            artifact = Heroes[m_currentSide]->getBackpack(i);
+            artifact = Heroes[currControl]->getBackpack(i);
             if (artifact.type == eArtifactNone)
                 continue;
             long artifactValue = aiGetValueOfArtifact(
-                artifact, m_playerIds[m_currentSide]);
+                artifact, m_playerIds[currControl]);
             artifactsValue += max(
                 artifactValue,
                 static_cast<long>(
@@ -302,15 +302,15 @@ bool combatManager::aiCheckRetreat()
         }
     }
     if (artifactsValue < 1000
-        && Heroes[m_currentSide]->experience < 2000)
+        && Heroes[currControl]->experience < 2000)
         return false;
     surrenderCost = getSurrenderCost();
-    simulateCombat(m_currentSide, 1);
+    simulateCombat(currControl, 1);
 
     army* currentArmy;
     long remaining;
-    for (currentArmy = Armies[m_currentSide],
-         remaining = numArmies[m_currentSide];
+    for (currentArmy = Armies[currControl],
+         remaining = numArmies[currControl];
          remaining-- > 0; currentArmy++) {
         if (!currentArmy->is(creatureImmobilized)
             && !currentArmy->is(creatureSiegeWeapon)
@@ -336,13 +336,13 @@ bool combatManager::aiCheckRetreat()
                 }
             }
             fightValues[side] = combatValue;
-            if (m_defendingTown && side == 1)
+            if (combatTown && side == 1)
                 fightValues[1] =
                     static_cast<long>(combatValue * 1.1);
         }
     }
-    fightValues[1 - m_currentSide] = static_cast<long>(
-        fightValues[1 - m_currentSide] * 1.1);
+    fightValues[1 - currControl] = static_cast<long>(
+        fightValues[1 - currControl] * 1.1);
 
     // Mac 0+0x1fef4..0x1ff2c loads 0.16f and adds
     // 0.06f, 0.05f, or 0.04f in the selected arm.
@@ -358,16 +358,16 @@ bool combatManager::aiCheckRetreat()
         threshold += 0.04f;
     threshold -= (4 - gpGame->m_setup.difficulty) * 0.015;
     float experienceBonus =
-        Heroes[m_currentSide]->experience / 200000;
+        Heroes[currControl]->experience / 200000;
     if (experienceBonus > 0.03)
         experienceBonus = 0.03f;
     threshold += experienceBonus;
-    if (!m_currentSide)
+    if (!currControl)
         threshold -= 0.06f;
     if (threshold > 0.16)
         threshold = 0.16f;
     float ratio =
-        static_cast<float>(fightValues[m_currentSide])
+        static_cast<float>(fightValues[currControl])
         / static_cast<float>(fightValues[0]
                              + fightValues[1]);
     if (ratio < threshold)
@@ -696,8 +696,8 @@ long combatManager::getAttackChange(const army* currentArmy, const army* enemy, 
     enemyHits -= aiGetAttackDamage(*currentArmy, ourHits, *enemy, false, 0);
     if (enemyHits <= 0)
         return 0;
-    const army* friendly = Armies[m_currentSide];
-    for (long i = 0; i < numArmies[m_currentSide]; i++, friendly++) {
+    const army* friendly = Armies[currControl];
+    for (long i = 0; i < numArmies[currControl]; i++, friendly++) {
         if (friendly->armyType == eCreatureArrowTower)
             continue;
         if ((friendly->getAIPossibleTargets() & (1 << enemy->index)) == 0)
@@ -719,7 +719,7 @@ MAC_ADDRESS(0x0210f0, 0x3cc)
 bool combatManager::moveToward(const army* currentArmy, long targetHex, const long* enemyAttacks, unsigned char considerWaiting)
 {
     if (!currentArmy->getSpellTime(eSpellBind) && currentArmy->getSpeed()) {
-        gpSearchArray->findCombatPath(currentArmy, m_currentSide, targetHex,
+        gpSearchArray->findCombatPath(currentArmy, currControl, targetHex,
                                       m_creaturePlacement, 0x7f, -1);
         if (static_cast<long>(gpSearchArray->getPathSteps()) > 0) {
             m_nextAction = 2;
@@ -861,7 +861,7 @@ long combatManager::getAreaEffect(long side, const army* ourArmy, long markedEne
                                               m_magicTerrain)
                         > castingHero->mana)
                     continue;
-                long damage = computeSpellDamage(spell, m_spellPower[side],
+                long damage = computeSpellDamage(spell, iSideSpellPower[side],
                                                  mastery, castingHero,
                                                  Heroes[1 - side], ourArmy,
                                                  0);
@@ -1222,12 +1222,12 @@ bool combatManager::attemptShooterDefense(const army* currentArmy, searchArray* 
     long hex;
 
     long bestHex = -1;
-    const army* client = Armies[m_currentSide];
+    const army* client = Armies[currControl];
     long openHexes = 0;
     const army* bestClient = NULL;
     long bestTime = 0;
     long bestValue = 0;
-    for (long i = 0; i < numArmies[m_currentSide]; i++, client++) {
+    for (long i = 0; i < numArmies[currControl]; i++, client++) {
         if (client->is(creatureImmobilized))
             continue;
         if (client->armyType == eCreatureArrowTower
@@ -1358,7 +1358,7 @@ bool combatManager::hasRangedAdvantage(type_AI_combat_parameters& data)
     if (fortificationLevel >= eFortificationCitadel) {
         int numArchers;
         int archerLevel;
-        m_defendingTown->calcNumLevelArchers(&numArchers, &archerLevel);
+        combatTown->calcNumLevelArchers(&numArchers, &archerLevel);
         if (wallLevel[14] > 0)
             shooterValue[1] += akCreatureTypeTraits[eCreatureArcher].AI_value
                                 * numArchers;
@@ -1668,15 +1668,15 @@ MAC_ADDRESS(0x0235fc, 0x128)
 void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
                          type_AI_combat_parameters* estimate)
 {
-    if (!m_moatOn)
+    if (!bMoatOn)
         return;
 
     long row;
     for (row = 0; row < 11; row++) {
         long hex = g_moatHexes[row];
-        if (m_drawbridgeState == DOOR_UP
+        if (iDoorStatus == DOOR_UP
                 || hex != COMBAT_HEX_GATE_MOAT) {
-            long damage = g_moatDamage[m_defendingTown->townType];
+            long damage = g_moatDamage[combatTown->townType];
             enemyAttacks[hex] -= currentArmy->getLossCombatValue(
                     estimate->lowest_attack, estimate->lowest_attack, false,
                     damage, estimate->kills_only);
@@ -1687,9 +1687,9 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
         return;
     for (row = 0; row < 11; row++) {
         long hex = g_innerMoatHexes[row];
-        if (m_drawbridgeState == DOOR_UP
+        if (iDoorStatus == DOOR_UP
                 || hex != COMBAT_HEX_OUTER_MOAT) {
-            long damage = g_moatDamage[m_defendingTown->townType];
+            long damage = g_moatDamage[combatTown->townType];
             enemyAttacks[hex] -= currentArmy->getLossCombatValue(
                     estimate->lowest_attack, estimate->lowest_attack, false,
                     damage, estimate->kills_only);
@@ -1883,7 +1883,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
     }
 
     if (bestTarget == NULL) {
-        if (fortificationLevel > 0 && m_currentSide == 0) {
+        if (fortificationLevel > 0 && currControl == 0) {
             long hex = g_castleWallColumns[combatManager::gridY(currentArmy->gridIndex)];
             while (hex > currentArmy->gridIndex) {
                 const pathCell* pathHex = gpSearchArray->getHex(hex);
@@ -1973,16 +1973,16 @@ void combatManager::placeShooter(const army* currentArmy)
     long bestOpenHexes;
     long newHex;
     if (!currentArmy->getSpeed() ||
-        (!gpGame->m_setup.difficulty && !IsHuman[m_currentSide])) {
+        (!gpGame->m_setup.difficulty && !IsHuman[currControl])) {
         m_nextAction = 8;
         return;
     }
     bestHex = currentArmy->gridIndex;
     bestOpenHexes = 100;
-    gpSearchArray->seedCombatPosition(currentArmy, m_currentSide, 127,
+    gpSearchArray->seedCombatPosition(currentArmy, currControl, 127,
                                       m_creaturePlacement, -1);
     for (newHex = 0; newHex < COMBAT_GRID_CELLS; newHex++) {
-        if (!validHex(newHex) || isOutsidePlacementBoundry(m_currentSide, newHex))
+        if (!validHex(newHex) || isOutsidePlacementBoundry(currControl, newHex))
             continue;
         if (!gpSearchArray->getHex(newHex)->visited)
             continue;
@@ -2055,9 +2055,9 @@ void combatManager::doCompAI(int whichGroup)
         if (m_creaturePlacement)
             placeShooter(currentArmy);
         else
-            chooseShooterAction(currentArmy, false, m_currentSide);
+            chooseShooterAction(currentArmy, false, currControl);
     } else {
-        chooseMeleeAction(currentArmy, false, false, m_currentSide);
+        chooseMeleeAction(currentArmy, false, false, currControl);
     }
 }
 
@@ -2386,23 +2386,23 @@ MAC_ADDRESS(0x0253d4, 0x170)
 bool combatManager::doSpellAI()
 {
     m_nextAction = 0;
-    if (m_spellsCast[m_currentSide])
+    if (m_spellsCast[currControl])
         return false;
     if (m_creaturePlacement)
         return false;
     if (getCurrentArmy()->is(creatureSiegeWeapon))
         return false;
-    if (m_playerIds[m_currentSide] >= 0
-        && gpGame->isHuman(m_playerIds[m_currentSide])
+    if (m_playerIds[currControl] >= 0
+        && gpGame->isHuman(m_playerIds[currControl])
         && !((autoCombatOn || g_goSolo)
              && gConfig.AutoSpells)
         && !isQuickCombat())
         return false;
-    long side = m_currentSide;
+    long side = currControl;
     if (!canCastSpells(side, true))
         return false;
 
-    type_AI_spellcaster caster(this, m_currentSide, 0);
+    type_AI_spellcaster caster(this, currControl, 0);
     if (caster.castSpell(aiCheckRetreat()))
         return true;
     m_nextAction = 0;

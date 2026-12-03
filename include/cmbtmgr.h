@@ -658,25 +658,25 @@ public:
     hexcell cell[COMBAT_GRID_CELLS];  // +0x1c4, ends 0x5394
     // PlaceAllObstacles shifts one by this dword while m_magicTerrain is -1;
     // it is the current combat terrain selector for the catalogue mask.
-    int m_terrainType;  // +0x5394
+    int combatTerrain;  // +0x5394
     // GetBackgroundName resets these two dwords after selecting the image.
     // Their wider animation roles await decoded readers/writers.
     int combatFringe;  // +0x5398
-    int m_combatCycleType;  // +0x539c
+    int iCombatCycleType;  // +0x539c
     // Selected large-obstacle catalogue id, written by PlaceLargeObstacle.
     int m_largeObstacleId;  // +0x53a0
     // The drawbridge state (TDoorStatus). LowerDoor stores UP, DOWN_1,
     // DOWN through it one frame at a time; RaiseDoor gates on DOWN;
     // HexIsBlocked, should_lower_door and IsInMoat all gate on UP.
-    int m_drawbridgeState;  // +0x53a4
+    int iDoorStatus;  // +0x53a4
     // "This combat has a moat at all": IsInMoat (0x469dc0) answers 0
     // outright while this byte is clear, before it looks at any row.
     // Name provisional.
-    unsigned char m_moatOn;  // +0x53a8
+    unsigned char bMoatOn;  // +0x53a8
     // "This combat has a SECOND moat row": searchArray::set_moat
     // (0x4b3290) stamps the eleven hexes of the second table, and later
     // re-opens that table's gate hex, only while this byte is set -
-    // always nested inside the m_moatOn test above. Name provisional.
+    // always nested inside the bMoatOn test above. Name provisional.
     unsigned char moatIsWide;  // +0x53a9
     // Dreamcast bMoatOn/moatIsWide are bytes at +0x53b8/9 before
     // the saved-screen pointer at +0x53bc; retail shifts this run by -0x10.
@@ -709,14 +709,14 @@ public:
     // The defending town. DetermineCombatTerrain calls its
     // GetNativeTerrain method; RaiseDoor and IsInMoat independently
     // read the faction byte at town+4.
-    town* m_defendingTown;  // +0x53c8
+    town* combatTown;  // +0x53c8
     // The two combat heroes, indexed by side: can_cast_spells indexes
     // heroes[side] for the spellbook test and then walks both slots for
     // the Orb of Inhibition, and army::get_controller (0x442690) /
     // army::get_owner (0x4426d0) do the same lookup off
     // gpCombatManager, with and without the hypnotize flip.
     hero* Heroes[2];  // +0x53cc
-    int m_spellPower[2];  // +0x53d4
+    int iSideSpellPower[2];  // +0x53d4
     // A per-side latch berserk_attack (0x4222c0) raises, indexed by
     // SIDE as a byte, on exactly one path: when a berserked stack's
     // chosen target turns out to be on its OWN side. Name awaits a
@@ -751,7 +751,7 @@ public:
     // Per-side spells observed during combat and eligible for Eagle Eye.
     // LearnSpellFromEagleEye proves two adjacent 16-byte Dinkumware sets:
     // `(side + 0x546) << 4` addresses the selected set at +0x5460.
-    std::set<SpellID> m_eagleEyeData[2];  // +0x545c; set roots at +0x5460
+    std::set<SpellID> EagleEyeSpellLearned[2];  // +0x545c; set roots at +0x5460
     // Per-stack "this stack has already been affected" marks, indexed
     // [combatSide][army slot]. THREE independent readings agree on the
     // shape:
@@ -854,7 +854,7 @@ public:
     // Original Dreamcast gbThisNetHasControl (+0x12980): retail
     // command dispatch derives this dword from local/network control and
     // gates locally issued actions on it.
-    int m_thisNetHasControl;  // +0x132b4
+    int gbThisNetHasControl;  // +0x132b4
     // The stack whose turn it is, as a (side, slot) pair into armies:
     // should_attack_now (0x436c60) forms armies[actingSide][actingSlot]
     // with the flattened index actingSide*21 + actingSlot and then
@@ -865,7 +865,7 @@ public:
     int currArmyIndex;  // +0x132bc
     // The side whose stack is acting: get_hex_attack_value (0x436180)
     // rejects a neighbour whose army::group equals it. Name provisional.
-    int m_currentSide;  // +0x132c0
+    int currControl;  // +0x132c0
     // The automation-preference gate. is_computer_action (0x474bf0)
     // reads this dword before every one of the four preference fields it
     // consults in gConfig (combatCatapult for the catapult,
@@ -915,9 +915,9 @@ public:
     // use the same tier that selects the defending town's wall targets.
     TFortificationLevel fortificationLevel;  // +0x132f4
     // Cleared by InitNonVisualVars at full width. Ordinal.
-    int m_battleOver;  // +0x132f8
-    TCombatWindow* m_combatWindow;  // +0x132fc
-    int m_combatShowIt;  // +0x13300
+    int bBattleOver;  // +0x132f8
+    TCombatWindow* mainWindow;  // +0x132fc
+    int bCombatShowIt;  // +0x13300
     // Dreamcast combatManager type 0x66c7
     // names iconWidgetWL/textWidgetWL, each an array of 25 widget pointers.
     // NH3API confirms PC offsets +0x13304/+0x13368; retail mainWindow /
@@ -934,8 +934,8 @@ public:
     // Dreamcast originals iTtlCombatDirections
     // and iBackgroundFrame are int; NH3API confirms +0x13430/+0x13434.
     // Retail lastAttackCursor and bCreatureVanish bound this eight-byte span.
-    int m_ttlCombatDirections;  // +0x13430
-    int m_backgroundFrame;  // +0x13434
+    int iTtlCombatDirections;  // +0x13430
+    int iBackgroundFrame;  // +0x13434
     // Per-army "this dead stack leaves no body" latch, twenty bytes per
     // side. army's death path raises it, with bSomeCreaturesVanish, only
     // when leavesNoBody(); otherwise the stack becomes a corpse in its hex.
@@ -979,8 +979,8 @@ public:
     // Pending post-combat raised stack. RaiseSkeletons first attempts
     // this pair unchanged, then promotes the creature and converts the
     // count at a two-for-three ratio if the destination group is full.
-    int m_raisedCreatureCount;  // +0x13d4c
-    TCreatureType m_raisedCreatureType;  // +0x13d50
+    int SkeletonsCreated;  // +0x13d4c
+    TCreatureType skeleton_type;  // +0x13d50
     // CmNumWin.pcx, the box army::DrawToBuffer draws a stack's troop
     // count in. Original Dreamcast NumberWindow.
     Bitmap816* NumberWindow;  // +0x13d54
@@ -1006,7 +1006,7 @@ public:
     // Placement inset measured in combat-grid columns. command.obj's
     // is_outside_placement_boundry reads it at +0x13d70 and forms the
     // two side limits as 2*n+1 and 2*n+15 respectively.
-    int m_placementBoundaryDepth;  // +0x13d70
+    int BattleTacticsAdvantage;  // +0x13d70
     // Second half of DoCommand's spell-book gate: the dialog only fires
     // while m_spellsCast[currentSide] is set AND this byte is clear, so it
     // reads as a "casting restriction lifted" latch. Name role-derived -
@@ -1078,10 +1078,10 @@ private:
     // Original private bCreatureEffect/bHeroEffect/bFlagEffect/bArcherEffect.
     // Marked drawables contribute to the next limited repaint extent;
     // ResetLimitCreature clears these flags before that set is rebuilt.
-    unsigned char m_creatureEffect[2][20];  // +0x14000
-    unsigned char m_heroEffect[2];  // +0x14028
-    unsigned char m_flagEffect[2];  // +0x1402a
-    unsigned char m_archerEffect[3];  // +0x1402c
+    unsigned char bCreatureEffect[2][20];  // +0x14000
+    unsigned char bHeroEffect[2];  // +0x14028
+    unsigned char bFlagEffect[2];  // +0x1402a
+    unsigned char bArcherEffect[3];  // +0x1402c
 
 public:
     // Original Dreamcast auto_retreat_on (+0x136f7). Retail SetupCombat
@@ -1155,7 +1155,7 @@ public:
         if (Armies[group][index].armyType == eCreatureArrowTower)
             markTowerForEffect(&Armies[group][index]);
         else
-            m_creatureEffect[group][index] = 1;
+            bCreatureEffect[group][index] = 1;
     }
     void raiseDoor();
     void testRaiseDoor();

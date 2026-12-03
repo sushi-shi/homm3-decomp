@@ -158,7 +158,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     armyGroup* enemies = gpCombatManager->ArmyGroups[1 - side];
     unsigned char groupAlignments = gpCombatManager->m_hasAngelicAlliance[side];
     if (side == 1)
-        ourTown = gpCombatManager->m_defendingTown;
+        ourTown = gpCombatManager->combatTown;
     // DC 81..86 fix side, owner, enemy hero, group, enemy group, alignment
     // byte; DC's town null-init row is 87. Declaring ourTown with the owner
     // gives retail's whole frame: town/alignment take the dead thisArmy/x0
@@ -209,7 +209,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // otherwise the creature's special-ability blurb.
     if (showOk
             && thisArmy->getControllingSide()
-                   == gpCombatManager->m_currentSide
+                   == gpCombatManager->currControl
             && thisArmy->armyType == eCreatureFaerieDragon
             && stackTraits->m_hasSpell > 0
             && !gpCombatManager->m_creaturePlacement) {
