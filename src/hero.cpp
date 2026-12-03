@@ -1154,15 +1154,15 @@ void hero::initialize(const HeroExtra* setup)
 {
     long i;
     m_order = setup->m_objRef;
-    mapX = setup->m_location.x;
-    mapY = setup->m_location.y;
-    mapZ = setup->m_location.z;
-    playerOwner = setup->m_owner;
-    id = static_cast<THeroID>(setup->m_id);
-    hero_class = akHeroTraits[setup->m_id].m_class;
+    mapX = setup->location.x;
+    mapY = setup->location.y;
+    mapZ = setup->location.z;
+    playerOwner = setup->Owner;
+    id = static_cast<THeroID>(setup->id);
+    hero_class = akHeroTraits[setup->id].m_class;
 
-    patrolRadius = setup->m_patrolRadius;
-    if (setup->m_patrolRadius >= 0) {
+    patrolRadius = setup->PatrolRadius;
+    if (setup->PatrolRadius >= 0) {
         patrolX = mapX;
         patrolY = mapY;
     } else {
@@ -1175,7 +1175,7 @@ void hero::initialize(const HeroExtra* setup)
         name[sizeof(name) - 1] = 0;
     }
     if (setup->m_customPortraitNumber)
-        portrait = setup->m_portraitNumber;
+        portrait = setup->PortraitNumber;
 
     if (setup->m_customPrimarySkills) {
         for (i = 0; i < kNumPrimarySkills; i++)
@@ -1186,15 +1186,15 @@ void hero::initialize(const HeroExtra* setup)
         std::fill_n(SSLevel, sizeof(SSLevel), 0);
         std::fill_n(SSOrder, sizeof(SSOrder), 0);
         numSSs = 0;
-        for (i = 0; i < setup->m_numSecondarySkills; i++)
-            giveSS(setup->m_secondarySkill[i], setup->m_secondarySkillLevel[i]);
+        for (i = 0; i < setup->NumSecondarySkills; i++)
+            giveSS(setup->secondarySkill[i], setup->secondarySkillLevel[i]);
     }
 
     if (setup->m_customArmies) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            heroArmy.numTroops[i] = setup->m_numTroops[i];
+            heroArmy.numTroops[i] = setup->numTroops[i];
             if (heroArmy.numTroops[i] > 0)
-                heroArmy.m_armies[i] = setup->m_armies[i];
+                heroArmy.m_armies[i] = setup->armies[i];
             else
                 heroArmy.m_armies[i] = eCreatureNone;
         }
@@ -1214,13 +1214,13 @@ void hero::initialize(const HeroExtra* setup)
                 removeArtifact(i);
         }
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
-            if (setup->m_artifacts[i].type != eArtifactNone)
-                equipArtifact(setup->m_artifacts[i], i);
+            if (setup->artifacts[i].type != eArtifactNone)
+                equipArtifact(setup->artifacts[i], i);
         }
         std::fill_n(backpack, 64, eArtifactNone);
-        for (i = 0; i < sizeof(setup->m_backpack) / sizeof(setup->m_backpack[0]); i++) {
-            if (setup->m_backpack[i].type != eArtifactNone)
-                addToBackpack(setup->m_backpack[i], -1);
+        for (i = 0; i < sizeof(setup->backpack) / sizeof(setup->backpack[0]); i++) {
+            if (setup->backpack[i].type != eArtifactNone)
+                addToBackpack(setup->backpack[i], -1);
         }
     }
 
@@ -1234,7 +1234,7 @@ void hero::initialize(const HeroExtra* setup)
 
     if (setup->m_customExperience) {
         experience = 0;
-        int amount = setup->m_experience;
+        int amount = setup->Experience;
         // The one campaign that starts its hero at a level derived from
         // another scenario's hero.
         if (gbInCampaign

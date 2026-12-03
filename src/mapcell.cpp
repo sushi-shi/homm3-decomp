@@ -1541,7 +1541,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 // `m_artifacts[x]` themselves (`mov [edx+4*edi],ecx` in one arm,
 // `mov [eax+4*edi],edx` in the other), while the creature arms join first and
 // store once (`mov [ebx-0x1c],eax`) so the loop's induction pointer anchors on
-// m_numTroops rather than m_armies - the same induction-base shape as
+// numTroops rather than armies - the same induction-base shape as
 // readGarrisonData.  Both width tests read UNCHECKED; only the troop count
 // that follows is checked.
 
@@ -2901,8 +2901,8 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     heroData = &gpGame->m_heroSetup[heroID];
     heroData->m_objRef = identifier;
-    heroData->m_owner = owner;
-    heroData->m_id = heroID;
+    heroData->Owner = owner;
+    heroData->id = heroID;
     heroObject->m_extraInfo = heroID;
 
     // Complete has one customName guard, stores 1, then copies with strcpy;
@@ -2914,7 +2914,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     if (customExperience) {
         heroData->m_customExperience = 1;
-        heroData->m_experience = experience;
+        heroData->Experience = experience;
     }
 
     // A random hero keeps its rolled portrait unless the campaign engine is
@@ -2924,7 +2924,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
         charBuffer = readValue<char>(infile);
         if (!isRandomHero || gbInCampaign) {
             heroData->m_customPortraitNumber = 1;
-            heroData->m_portraitNumber = charBuffer;
+            heroData->PortraitNumber = charBuffer;
         }
     }
 
@@ -2932,12 +2932,12 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (charBuffer) {
         heroData->m_customSecondarySkills = 1;
         intBuffer = readLittleEndianValue<int>(infile);
-        heroData->m_numSecondarySkills = intBuffer;
-        for (x = 0; x < heroData->m_numSecondarySkills; ++x) {
+        heroData->NumSecondarySkills = intBuffer;
+        for (x = 0; x < heroData->NumSecondarySkills; ++x) {
             charBuffer = readValue<char>(infile);
-            heroData->m_secondarySkill[x] = charBuffer;
+            heroData->secondarySkill[x] = charBuffer;
             charBuffer = readValue<char>(infile);
-            heroData->m_secondarySkillLevel[x] = charBuffer;
+            heroData->secondarySkillLevel[x] = charBuffer;
         }
     }
 
@@ -2945,16 +2945,16 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (charBuffer) {
         heroData->m_customArmies = 1;
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
-            heroData->m_armies[x] =
+            heroData->armies[x] =
                 readMapCreatureId(infile, mapVersion);
 
             shortBuffer = readLittleEndianValue<short>(infile);
-            heroData->m_numTroops[x] = shortBuffer;
+            heroData->numTroops[x] = shortBuffer;
         }
     }
 
     charBuffer = readValue<char>(infile);
-    heroData->m_groupFormation = charBuffer != 0;
+    heroData->GroupFormation = charBuffer != 0;
 
     charBuffer = readValue<char>(infile);
     if (charBuffer) {
@@ -2967,38 +2967,38 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 charBuffer = readValue<char>(infile);
-                heroData->m_artifacts[x].type =
+                heroData->artifacts[x].type =
                     H3_ENUM_DECODE(TArtifact, charBuffer);
             } else {
                 shortBuffer = readLittleEndianValue<short>(infile);
-                heroData->m_artifacts[x].type =
+                heroData->artifacts[x].type =
                     H3_ENUM_DECODE(TArtifact, shortBuffer);
             }
         }
 
         shortBuffer = readLittleEndianValue<short>(infile);
-        heroData->m_numInBackpack = static_cast<unsigned char>(shortBuffer);
-        for (x = 0; x < heroData->m_numInBackpack; ++x) {
+        heroData->numInBackpack = static_cast<unsigned char>(shortBuffer);
+        for (x = 0; x < heroData->numInBackpack; ++x) {
             if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 charBuffer = readValue<char>(infile);
-                heroData->m_backpack[x].type =
+                heroData->backpack[x].type =
                     H3_ENUM_DECODE(TArtifact, charBuffer);
             } else {
                 shortBuffer = readLittleEndianValue<short>(infile);
-                heroData->m_backpack[x].type =
+                heroData->backpack[x].type =
                     H3_ENUM_DECODE(TArtifact, shortBuffer);
             }
         }
 
         // The fourth war-machine position is never serialized: every hero
         // starts with the catapult in it.
-        heroData->m_artifacts[hero::EQUIPPED_SLOT_WAR_MACHINE_4] =
+        heroData->artifacts[hero::EQUIPPED_SLOT_WAR_MACHINE_4] =
             type_artifact(eArtifactCatapult);
     }
 
     charBuffer = readValue<char>(infile);
-    heroData->m_patrolRadius = charBuffer;
+    heroData->PatrolRadius = charBuffer;
 
     if (gpGame->m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         charBuffer = readValue<char>(infile);
@@ -3054,7 +3054,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     else
         gpGame->m_heroAvailability[heroID] = owner;
 
-    heroData->m_location = heroObject->getTrigger();
+    heroData->location = heroObject->getTrigger();
     return 0;
 }
 

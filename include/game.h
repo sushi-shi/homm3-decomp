@@ -155,30 +155,30 @@ public:
     // this record. The two fields the Dreamcast build has no counterpart
     // for are the dword at +0x08 and the flag at +0x1a.
     // Dreamcast HeroExtra::Owner is plain char.
-    char m_owner;  // +0x00
-    int m_id;  // +0x04
+    char Owner;  // +0x00
+    int id;  // +0x04
     int m_objRef;  // +0x08 - copied to hero::m_order (+0x1e)
     unsigned char m_hasCustomName;  // +0x0c
     char m_nameBuffer[13];  // +0x0d - Complete strcpy destination
     unsigned char m_customExperience;  // +0x1a
-    int m_experience;  // +0x1c
+    int Experience;  // +0x1c
     unsigned char m_customPortraitNumber;  // +0x20
-    unsigned char m_portraitNumber;  // +0x21
+    unsigned char PortraitNumber;  // +0x21
     unsigned char m_customSecondarySkills;  // +0x22
-    int m_numSecondarySkills;  // +0x24 - signed, the loop bound
-    char m_secondarySkill[kNumSecSkillsPerHero];  // +0x28 - movsx, so plain char
-    char m_secondarySkillLevel[kNumSecSkillsPerHero];  // +0x30
+    int NumSecondarySkills;  // +0x24 - signed, the loop bound
+    char secondarySkill[kNumSecSkillsPerHero];  // +0x28 - movsx, so plain char
+    char secondarySkillLevel[kNumSecSkillsPerHero];  // +0x30
     unsigned char m_customArmies;  // +0x38
-    int m_armies[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x3c
-    short m_numTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x58 - movsx word
-    unsigned char m_groupFormation;  // +0x66 - no retail body reads it
+    int armies[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x3c
+    short numTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x58 - movsx word
+    unsigned char GroupFormation;  // +0x66 - no retail body reads it
     unsigned char m_customArtifacts;  // +0x67
-    type_artifact m_artifacts[kNumArtifactSlots + 1];
-    type_artifact m_backpack[HERO_BACKPACK_CAPACITY];
+    type_artifact artifacts[kNumArtifactSlots + 1];
+    type_artifact backpack[HERO_BACKPACK_CAPACITY];
     #pragma pack(push, 1)
-    unsigned char m_numInBackpack;  // +0x300 - no retail body reads it
-    type_point m_location;  // +0x301 - unaligned, hence the band
-    signed char m_patrolRadius;  // +0x305 - sign gates the patrol XY
+    unsigned char numInBackpack;  // +0x300 - no retail body reads it
+    type_point location;  // +0x301 - unaligned, hence the band
+    signed char PatrolRadius;  // +0x305 - sign gates the patrol XY
     // The custom BIOGRAPHY: readHeroData and readMapHeroSetups read the
     // flag and text from the map's biography slot, and hero::initialize
     // copies them into the hero's biography pair (see hero::getBiography).

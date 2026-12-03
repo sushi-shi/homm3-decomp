@@ -1340,24 +1340,24 @@ MAC_ADDRESS(0x094248, 0x290)  // anchor-caller(DoPreLoadCustomization +0x117), r
 void game::rehomeCampaignHeroSetup(int heroId)
 {
     HeroExtra& setup = m_heroSetup[heroId];
-    if (setup.m_location.x < 0)
+    if (setup.location.x < 0)
         return;
 
     THeroClass heroClass = akHeroTraits[heroId].m_class;
-    int newHeroId = getNewHeroId(setup.m_owner, kNumHeroClasses, true, heroClass);
+    int newHeroId = getNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
     if (newHeroId == -1) {
-        setup.m_location.x = -1;
+        setup.location.x = -1;
         return;
     }
 
     HeroExtra& newSetup = m_heroSetup[newHeroId];
     newSetup = m_heroSetup[heroId];
-    newSetup.m_id = newHeroId;
-    setup.m_location.x = -1;
-    m_heroAvailability[newHeroId] = setup.m_owner;
+    newSetup.id = newHeroId;
+    setup.location.x = -1;
+    m_heroAvailability[newHeroId] = setup.Owner;
     m_heroAvailability[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
-    if (newSetup.m_portraitNumber == heroId)
-        newSetup.m_portraitNumber = newHeroId;
+    if (newSetup.PortraitNumber == heroId)
+        newSetup.PortraitNumber = newHeroId;
 }
 
 VA(0x00486440, 0x145)

@@ -293,17 +293,17 @@ VA(0x004b8450, 0xF7)
 MAC_ADDRESS(0x0ca048, 0xd4)
 void HeroExtra::reset(int heroId)
 {
-    m_owner = -1;
-    m_id = heroId;
+    Owner = -1;
+    id = heroId;
     m_objRef = 0;
-    m_location = type_point(-1, -1, -1);
-    m_patrolRadius = -1;
+    location = type_point(-1, -1, -1);
+    PatrolRadius = -1;
     m_hasCustomName = 0;
     m_customExperience = 0;
     m_customPortraitNumber = 0;
     m_customSecondarySkills = 0;
     m_customArmies = 0;
-    m_groupFormation = 0;
+    GroupFormation = 0;
     m_customArtifacts = 0;
     m_hasCustomBiography = 0;
     m_biography = std::string();
@@ -5205,7 +5205,7 @@ bool game::loadMap(TAbstractFile* mapFile)
             type_map_hero_info* headerRecord = &it->second;
             if (headerRecord->m_portrait != -1) {
                 setupRecord->m_customPortraitNumber = 1;
-                setupRecord->m_portraitNumber = headerRecord->m_portrait;
+                setupRecord->PortraitNumber = headerRecord->m_portrait;
             }
             if (!headerRecord->m_name.empty()) {
                 setupRecord->m_hasCustomName = 1;
@@ -5249,16 +5249,16 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
 
         if (readValue<char>(mapFile)) {
             heroRecord->m_customExperience = 1;
-            heroRecord->m_experience = readLittleEndianValue<int>(mapFile);
+            heroRecord->Experience = readLittleEndianValue<int>(mapFile);
         }
 
         if (readValue<char>(mapFile)) {
             heroRecord->m_customSecondarySkills = 1;
-            heroRecord->m_numSecondarySkills = readLittleEndianValue<int>(mapFile);
+            heroRecord->NumSecondarySkills = readLittleEndianValue<int>(mapFile);
             for (int skill = 0;
-                 skill < heroRecord->m_numSecondarySkills; ++skill) {
-                heroRecord->m_secondarySkill[skill] = readValue<char>(mapFile);
-                heroRecord->m_secondarySkillLevel[skill] =
+                 skill < heroRecord->NumSecondarySkills; ++skill) {
+                heroRecord->secondarySkill[skill] = readValue<char>(mapFile);
+                heroRecord->secondarySkillLevel[skill] =
                     readValue<char>(mapFile);
             }
         }
@@ -5266,21 +5266,21 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         if (readValue<char>(mapFile)) {
             heroRecord->m_customArtifacts = 1;
             for (int equipped = 0; equipped < kNumArtifactSlots + 1; ++equipped) {
-                heroRecord->m_artifacts[equipped] =
+                heroRecord->artifacts[equipped] =
                     // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
                     type_artifact(static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             }
 
-            heroRecord->m_numInBackpack =
+            heroRecord->numInBackpack =
                 static_cast<unsigned char>(readLittleEndianValue<short>(mapFile));
             for (int carried = 0;
-                 carried < heroRecord->m_numInBackpack; ++carried) {
-                heroRecord->m_backpack[carried] =
+                 carried < heroRecord->numInBackpack; ++carried) {
+                heroRecord->backpack[carried] =
                     // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.
                     type_artifact(static_cast<TArtifact>(readLittleEndianValue<short>(mapFile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
             }
 
-            heroRecord->m_artifacts[hero::EQUIPPED_SLOT_WAR_MACHINE_4] =
+            heroRecord->artifacts[hero::EQUIPPED_SLOT_WAR_MACHINE_4] =
                 type_artifact(eArtifactCatapult);
         }
 
@@ -8629,20 +8629,20 @@ void game::processOnMapHeroes()
 
     for (i = 0; i < kNumHeroes; ++i) {
         heroExtra = &m_heroSetup[i];
-        if (heroExtra->m_location.x >= 0) {
-            townLoc = heroExtra->m_location;
+        if (heroExtra->location.x >= 0) {
+            townLoc = heroExtra->location;
             --townLoc.x;
             townCell = getCell(townLoc);
             if (townCell->m_type == TOWN && townCell->m_isTrigger
-                && m_heroAvailability[heroExtra->m_id]
+                && m_heroAvailability[heroExtra->id]
                     != hero::HERO_AVAILABILITY_PRISON) {
-                --heroExtra->m_location.x;
+                --heroExtra->location.x;
             }
 
-            currHero = getHero(heroExtra->m_id);
+            currHero = getHero(heroExtra->id);
             currHero->initialize(heroExtra);
 
-            if (m_heroAvailability[heroExtra->m_id]
+            if (m_heroAvailability[heroExtra->id]
                 != hero::HERO_AVAILABILITY_PRISON) {
                 player[currHero->playerOwner].heroes[
                     player[currHero->playerOwner].numHeroes] = currHero->id;
@@ -8652,7 +8652,7 @@ void game::processOnMapHeroes()
                               currHero->playerOwner, currHero->getVisibility(), 1);
             }
         } else {
-            currHero = getHero(heroExtra->m_id);
+            currHero = getHero(heroExtra->id);
             currHero->initialize(heroExtra);
         }
     }
