@@ -1,0 +1,24 @@
+# The path and second retail compiled each unit at, for the units whose
+# retail object left an anonymous-namespace name in HEROES3.EXE.
+#
+# VC6 names an anonymous namespace `?%<path><number>@`: the source path as
+# spelled on CL's command line and a number drawn from the compile second and
+# that path (docs/vc6/anonymous-namespace-names.md). The build compiles these
+# units from `retail_source` with the clock frozen at `compiled`
+# (homm3.core.retail_source, homm3.core.cc_wrap), so the candidate's names
+# and type-descriptor bytes are retail's. This is also the record of the
+# original file names.
+#
+# unit: the manifest unit (config/units.toml).
+# retail_source: the path as retail's command line spelled it, read from the
+#   type descriptor at `evidence`.
+# compiled: the one UTC second between 1999 and 2003 at which CL gives that
+#   path the number `number` (`python3 -m homm3.core.retail_source --recover`
+#   inverts the generator).
+# number: the digits that follow the path in retail's name.
+# evidence: VA of the first retail RTTI type descriptor (`??_R0`, name at +8)
+#   whose name holds `?%<retail_source><number>@`.
+#
+# `python3 -m homm3.core.retail_source` checks every row against the image.
+unit	retail_source	compiled	number	evidence
+forcefeedback	C:\Dev\Heroes 3 Exp 2\Game\ForceFeedback.cpp	2000-09-01T01:26:05Z	210603558	0x6778c0

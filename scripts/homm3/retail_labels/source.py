@@ -2029,6 +2029,35 @@ def _parse_base_authority(data: bytes) -> tuple:
     return groups, digests
 
 
+_ANONYMOUS_ORIGIN = re.compile(r"(.+\.(?:cpp|cxx|cc|c|h|hpp|inl))\d+", re.I)
+
+
+@lru_cache(maxsize=None)
+def _retail_source_paths() -> dict[str, str]:
+    """{unit, lowercase: its retail path, lowercase} for the units the build
+    compiles from retail's path spelling (homm3.core.retail_source)."""
+    from homm3.core import retail_source
+    return {unit.lower(): row.path.lower()
+            for unit, row in retail_source.load(common.HOMM3_DIR).items()}
+
+
+def own_anonymous_scope(scope: str, unit: str) -> bool:
+    """Whether VC6's anonymous scope `<path><n>` (the text between `?%` and
+    `@`) is declared by `unit`'s own source or header.
+
+    The path's stem names the unit, as every checkout path does. A unit
+    compiled from its retail path carries retail's file name instead, which
+    need not be ours (`Editor\\Map Editor.cpp` is unit MapEditor,
+    `Editor\\TerrainPlacement.cpp` unit rmg_terrain): that exact path is the
+    unit's own too."""
+    origin = _ANONYMOUS_ORIGIN.fullmatch(scope)
+    if not origin:
+        return False
+    if Path(origin.group(1).replace('\\', '/')).stem.lower() == unit.lower():
+        return True
+    return _retail_source_paths().get(unit.lower()) == origin.group(1).lower()
+
+
 def vc6_function_name(mangled: str, candidates, unit: str) -> str | None:
     """Resolve validated compiler-specific spellings without changing the ABI.
 
@@ -2094,8 +2123,7 @@ def vc6_function_name(mangled: str, candidates, unit: str) -> str | None:
         anon = re.search(r"@\?%([^@]+)@", candidate)
         if not anon:
             continue
-        origin = re.fullmatch(r"(.+\.(?:cpp|cxx|cc|c|h|hpp|inl))\d+", anon.group(1), re.I)
-        if not origin or Path(origin.group(1).replace('\\', '/')).stem.lower() != unit.lower():
+        if not own_anonymous_scope(anon.group(1), unit):
             continue
         spelled = candidate[:anon.start()] + "@?anonymous@" + candidate[anon.end():]
         if spelled == expected:
@@ -2172,10 +2200,8 @@ def vc6_data_name(mangled: str, candidates, unit: str) -> str | None:
             masked.append("#" if character.isdigit() and opens else character)
         return "".join(masked)
     for candidate in candidates:
-        origins = [re.fullmatch(r"(.+\.(?:cpp|cxx|cc|c|h|hpp|inl))\d+", m.group(1), re.I)
-                   for m in vc6_anon.finditer(candidate)]
-        if any(not origin or Path(origin.group(1).replace('\\', '/')).stem.lower()
-               != unit.lower() for origin in origins):
+        if not all(own_anonymous_scope(m.group(1), unit)
+                   for m in vc6_anon.finditer(candidate)):
             continue
         spelled = key(vc6_anon.sub("?anonymous@", candidate))
         if spelled == expected:

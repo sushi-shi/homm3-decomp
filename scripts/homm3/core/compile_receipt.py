@@ -16,10 +16,15 @@ def snapshot(paths):
     return {str(Path(p).resolve()): digest(p) for p in sorted(set(map(str, paths)))}
 
 
-def publish(out, inputs, flags):
+def publish(out, inputs, flags, retail=None):
+    """`retail` is the retail compile identity of the object (the path CL was
+    given and its frozen second, homm3.core.retail_source), when it has one:
+    neither is an input file or a flag, and both decide the object's bytes."""
     if snapshot(inputs) != inputs:
         raise ValueError('compiler inputs changed during compilation')
     payload = dict(schema=1, object_sha256=digest(out), inputs=inputs, flags=flags)
+    if retail is not None:
+        payload['retail'] = retail
     path = Path(str(out) + '.inputs.json')
     tmp = path.with_suffix('.tmp')
     tmp.write_text(json.dumps(payload, sort_keys=True) + '\n')
@@ -46,11 +51,13 @@ def current(out, *, flags, required, hashes=None):
         return None
 
 
-def matches(out, inputs, flags):
-    """True when ``out`` was compiled from exactly these input bytes and flags."""
+def matches(out, inputs, flags, retail=None):
+    """True when ``out`` was compiled from exactly these input bytes and flags,
+    under the same retail compile identity (or none)."""
     try:
         record = json.loads(Path(str(out) + '.inputs.json').read_text())
         return (record['schema'] == 1 and record['flags'] == flags
+                and record.get('retail') == retail
                 and record['inputs'] == inputs and record['object_sha256'] == digest(out))
     except (OSError, ValueError, KeyError, TypeError):
         return False

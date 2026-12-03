@@ -7,7 +7,7 @@ rule configure
   generator = 1
 rule cl
   command = PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts python3 -m $
-      homm3.core.cc_wrap --out $out --src $in -- $flags
+      homm3.core.cc_wrap --out $out --src $in $retail -- $flags
   description = VC6 $unit
   depfile = $out.d
   deps = gcc
@@ -21,8 +21,9 @@ rule link
   command = PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts python3 -m $
       homm3.build.link --out $out
   description = LINK $out
-build build.ninja: configure config/units.toml config/project.toml | $
-    scripts/homm3/build/configure.py $
+build build.ninja: configure config/units.toml config/project.toml $
+    config/retail/source-paths.tsv | scripts/homm3/build/configure.py $
+    scripts/homm3/core/retail_source.py $
     scripts/homm3/build/compilation_database.py scripts/homm3/core/clang.py $
     scripts/homm3/core/compiler_profile.py scripts/homm3/core/project.py $
     scripts/homm3/build/ninja_syntax.py
@@ -1097,9 +1098,12 @@ build objnames: phony build/objdiff/base/objnames.obj
 build build/objdiff/base/forcefeedback.obj: cl src/forcefeedback.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
-    config/project.toml
+    config/project.toml scripts/homm3/core/retail_source.py $
+    config/retail/source-paths.tsv
   flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
   unit = forcefeedback
+  retail = --retail-source 'C:\Dev\Heroes 3 Exp 2\Game\ForceFeedback.cpp' $
+      --compiled 967771565
 build forcefeedback: phony build/objdiff/base/forcefeedback.obj
 build build/objdiff/base/objecttype.obj: cl src/objecttype.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $

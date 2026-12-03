@@ -43,6 +43,24 @@ class CompileReceiptTests(unittest.TestCase):
             header.write_text('header'); obj.write_bytes(b'tampered')
             self.assertFalse(receipt.matches(obj, inputs, ['/O2']))
 
+    def test_retail_compile_identity_is_part_of_the_receipt(self):
+        """The path CL was given and its frozen second decide the object's
+        bytes and are neither an input file nor a flag."""
+        with TemporaryDirectory() as tmp:
+            src, obj = Path(tmp, 'a.cpp'), Path(tmp, 'a.obj')
+            src.write_text('source'); obj.write_bytes(b'object')
+            inputs = receipt.snapshot([src])
+            retail = {'source': 'C:\\Dev\\a.cpp', 'compiled': 967772239}
+            receipt.publish(obj, inputs, ['/O2'])
+            self.assertTrue(receipt.matches(obj, inputs, ['/O2']))
+            self.assertFalse(receipt.matches(obj, inputs, ['/O2'], retail))
+            receipt.publish(obj, inputs, ['/O2'], retail)
+            self.assertTrue(receipt.matches(obj, inputs, ['/O2'], retail))
+            self.assertFalse(receipt.matches(obj, inputs, ['/O2']))
+            self.assertFalse(receipt.matches(obj, inputs, ['/O2'], dict(retail, compiled=1)))
+            # consumers that ask for the flags' object are not concerned
+            self.assertEqual(receipt.current(obj, flags=['/O2'], required=[src]), inputs)
+
     def test_dependency_scan_reaches_original_uppercase_sdk(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -28,6 +28,36 @@ class CompileOnlyUnitsTest(unittest.TestCase):
         self.assertEqual([row['name'] for row in rows], ['ordinary'])
         self.assertEqual(rows[0]['target_path'], './dummy.obj')
 
+    def test_retail_compile_identity_reaches_the_compile_command(self):
+        table = self.root / 'config/retail/source-paths.tsv'
+        table.parent.mkdir(parents=True)
+        table.write_text(
+            'unit\tretail_source\tcompiled\tnumber\tevidence\n'
+            'hook\tC:\\Dev\\Heroes 3 Exp 2\\Game\\ForceFeedback.cpp\t'
+            '2000-09-01T01:26:05Z\t210603558\t0x6778c0\n')
+        other = {'unit': 'other', 'source': 'src/hook.cpp', 'flags': 'game'}
+        configure.write_ninja({'game': ['/c']}, [self.unit, other])
+        graph = (self.root / 'build.ninja').read_text().replace('$\n', '')
+        hook, rest = graph.split('build build/objdiff/base/other.obj:')[0], \
+            graph.split('build build/objdiff/base/other.obj:')[1]
+        self.assertIn("--out $out --src $in", graph)
+        self.assertRegex(hook, r"retail = --retail-source "
+                               r"'C:\\Dev\\Heroes 3 Exp 2\\Game\\ForceFeedback.cpp' +"
+                               r"--compiled 967771565")
+        self.assertRegex(hook, r"hook.obj: cl[^\n]*config/retail/source-paths.tsv")
+        self.assertNotIn('retail =', rest.split('build ')[0])
+        self.assertNotIn('source-paths.tsv', rest.split('\n')[0])
+
+    def test_retail_compile_identity_must_name_a_unit(self):
+        table = self.root / 'config/retail/source-paths.tsv'
+        table.parent.mkdir(parents=True)
+        table.write_text(
+            'unit\tretail_source\tcompiled\tnumber\tevidence\n'
+            'gone\tC:\\Dev\\Heroes 3 Exp 2\\Game\\ForceFeedback.cpp\t'
+            '2000-09-01T01:26:05Z\t210603558\t0x6778c0\n')
+        with self.assertRaisesRegex(SystemExit, 'names no manifest unit: gone'):
+            configure.write_ninja({'game': ['/c']}, [self.unit])
+
     def test_cannot_hide_existing_retail_target(self):
         for side in ('target', 'normalized/target'):
             with self.subTest(side=side):

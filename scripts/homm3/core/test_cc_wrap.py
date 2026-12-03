@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from homm3.core import cc_wrap
+from homm3.core import cc_wrap, retail_source
 from homm3.core.cc_wrap import _compile_staged
 
 
@@ -273,3 +273,88 @@ class PrecompiledHeaderTests(unittest.TestCase):
         flags, pch = cc_wrap.precompiled_header(["/Yu", "/Fpall.pch"], Path("/b/a.obj"))
         self.assertEqual(flags, ["/Yu", "/Fpall.pch"])
         self.assertIsNone(pch)
+
+
+class RetailCompileTests(unittest.TestCase):
+    """A unit with a retail compile identity is given to CL under retail's
+    path, with the Wine process's clock frozen at retail's second."""
+
+    SPELLING = r"C:\Dev\Heroes 3 Exp 2\Editor\Map Editor.cpp"
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.prefix = self.root / "prefix"
+        (self.prefix / "drive_c").mkdir(parents=True)
+        (self.prefix / "dosdevices").mkdir()
+        (self.prefix / "dosdevices/c:").symlink_to("../drive_c")
+        self.source = self.root / "src/editor/MapEditor.cpp"
+        self.source.parent.mkdir(parents=True)
+        self.source.write_text("int main;\n")
+        self.library = self.root / "libfaketime.so.1"
+        self.library.write_bytes(b"")
+        self.enterContext(patch.dict(os.environ, {"HOMM3_FAKETIME_LIB": str(self.library)}))
+
+    def test_cl_gets_the_retail_spelling_and_a_frozen_clock(self):
+        seen = {}
+
+        def fake_run(cmd, out, env=None):
+            seen.update(cmd=cmd, env=env)
+            return "", 0
+
+        with patch.object(cc_wrap, "_run_cl", fake_run):
+            spelled, run = cc_wrap.retail_compile(self.source, self.SPELLING, 967772239,
+                                                  [], self.prefix)
+            self.assertEqual(spelled, self.SPELLING)
+            staged = self.prefix / "drive_c/Dev/Heroes 3 Exp 2/Editor/Map Editor.cpp"
+            self.assertEqual(staged.resolve(), self.source.resolve())
+            self.assertEqual(run(["wine", "cl", spelled], self.root / "x.obj"), ("", 0))
+        self.assertEqual(seen["env"]["FAKETIME"], "2000-09-01 01:37:19")
+        self.assertEqual(seen["env"]["TZ"], "UTC")
+        self.assertEqual(seen["env"]["LD_PRELOAD"], str(self.library))
+
+    def test_the_clock_reaches_the_wine_process_only(self):
+        with patch.object(cc_wrap.subprocess, "Popen") as popen:
+            popen.return_value.wait.return_value = 0
+            popen.return_value.returncode = 0
+            cc_wrap._run_cl(["wine", "cl"], self.root / "x.obj", {"FAKETIME": "2000-09-01 01:37:19"})
+            self.assertEqual(popen.call_args.kwargs["env"]["FAKETIME"], "2000-09-01 01:37:19")
+            self.assertEqual(popen.call_args.kwargs["env"]["HOMM3_FAKETIME_LIB"], str(self.library))
+            cc_wrap._run_cl(["wine", "cl"], self.root / "x.obj")
+            self.assertIsNone(popen.call_args.kwargs["env"])
+        self.assertNotIn("FAKETIME", os.environ)
+
+    def test_a_compile_whose_link_was_taken_fails(self):
+        other = self.root / "other.cpp"
+        other.write_text("other\n")
+
+        def stolen(cmd, out, env=None):
+            retail_source.stage(self.prefix, self.SPELLING, other)
+            return "compiled", 0
+
+        with patch.object(cc_wrap, "_run_cl", stolen):
+            _spelled, run = cc_wrap.retail_compile(self.source, self.SPELLING, None,
+                                                   [], self.prefix)
+            output, rc = run(["wine", "cl"], self.root / "x.obj")
+        self.assertEqual(rc, 1)
+        self.assertIn("another checkout uses this Wine prefix", output)
+
+    def test_a_header_beside_the_source_is_refused(self):
+        beside = self.source.with_name("local.h")
+        beside.write_text("\n")
+        with self.assertRaises(SystemExit), patch("sys.stderr"):
+            cc_wrap.retail_compile(self.source, self.SPELLING, None, [str(beside)], self.prefix)
+
+    def test_a_frozen_clock_needs_the_build_shell(self):
+        with patch.dict(os.environ, {"HOMM3_FAKETIME_LIB": ""}), \
+                self.assertRaises(SystemExit), patch("sys.stderr"):
+            cc_wrap.retail_compile(self.source, self.SPELLING, 967772239, [], self.prefix)
+
+    def test_compiled_alone_is_a_usage_error(self):
+        result = subprocess.run(
+            [sys.executable, "-m", "homm3.core.cc_wrap", "--out", "x.obj", "--src", "x.cpp",
+             "--compiled", "1", "--", "/c"],
+            capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": str(Path(cc_wrap.__file__).parents[2])})
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--compiled needs --retail-source", result.stderr)
+

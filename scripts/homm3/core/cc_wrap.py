@@ -15,9 +15,23 @@ invoked by absolute path, so no registry PATH/INCLUDE/LIB setup exists to go
 stale (a deliberate divergence from the Gruntz template's init-time registry
 writes; homm3.build.link passes libraries per invocation the same way).
 
-Toolchain + prefix come from `nix develop .#build` (MSVC_DIR, WINEPREFIX).
+A unit that retail's image proves a compile path and second for
+(config/retail/[<image>/]source-paths.tsv, homm3.core.retail_source) is
+compiled as retail compiled it: `--retail-source` is the path CL is given
+instead of the checkout's, and `--compiled` the second its clock is frozen
+at. VC6 writes both into every anonymous-namespace name (`?%<path><number>@`),
+which reaches the image through RTTI type descriptors. The retail path is a
+symbolic link to the source inside the prefix's drive, made (or corrected)
+by each such compile, so the prefix still carries no state a compile depends
+on. `__FILE__` and the object's `.file` record take the retail spelling too.
+Headers are not staged: every include resolves through INCLUDE, and a source
+with a header beside it is refused.
+
+Toolchain + prefix come from `nix develop .#build` (MSVC_DIR, WINEPREFIX,
+HOMM3_FAKETIME_LIB).
 Usage (emitted into build.ninja by homm3.build.configure):
-    python3 -m homm3.core.cc_wrap --out <obj> --src <src> -- <cl flags...>
+    python3 -m homm3.core.cc_wrap --out <obj> --src <src>
+        [--retail-source <path> [--compiled <second>]] -- <cl flags...>
 """
 import argparse, os, re, shutil, signal, subprocess, sys, tempfile
 from pathlib import Path
@@ -251,11 +265,14 @@ def ensure_wineserver():
     if ws: subprocess.run([ws, "-p60"], check=False, stdin=subprocess.DEVNULL,
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-def _run_cl(cmd, out):
+def _run_cl(cmd, out, env=None):
+    """Run CL; `env` adds to the environment of the Wine process only (the
+    frozen clock of a retail compile)."""
     timeout = float(os.environ.get("HOMM3_CL_TIMEOUT", "300"))
     with tempfile.TemporaryFile() as logf:
         proc = subprocess.Popen(cmd, cwd=str(out.parent), stdin=subprocess.DEVNULL,
-                                stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
+                                stdout=logf, stderr=subprocess.STDOUT, start_new_session=True,
+                                env={**os.environ, **env} if env else None)
         try:
             proc.wait(timeout=timeout); rc = proc.returncode
         except subprocess.TimeoutExpired:
@@ -302,11 +319,46 @@ def precompiled_header(flags, out):
     pch = Path(out).with_suffix(".pch")
     return [*flags, f"/Fp{winepath_w(pch)}"], pch
 
+def retail_compile(src, spelling, second, deps, prefix):
+    """Stage `src` under retail's path `spelling` and return what CL is given
+    and how it runs: (source argument, run function).
+
+    Quoted includes search the directory of the including file first. The
+    staged directory holds the source alone, so a header beside the source
+    would resolve from the checkout path and not from retail's: refuse it.
+    The run function fails a compile whose staged link no longer names
+    `src` afterwards (another checkout compiling through the same prefix)."""
+    from homm3.core import retail_source
+    beside = [d for d in deps if Path(d).parent == Path(src).parent]
+    if beside:
+        die(f"{Path(src).name} includes a file beside itself ({Path(beside[0]).name}); "
+            f"a source compiled from its retail path {spelling} resolves its "
+            "includes through INCLUDE only")
+    try:
+        retail_source.stage(prefix, spelling, src)
+        env = retail_source.frozen_clock(second) if second is not None else None
+    except (OSError, ValueError, RuntimeError) as error:
+        die(str(error))
+
+    def run(cmd, staged):
+        output, rc = _run_cl(cmd, staged, env)
+        if not retail_source.is_staged(prefix, spelling, src):
+            return (output + f"\n[cc_wrap] {spelling} stopped naming {src} during the "
+                    "compile: another checkout uses this Wine prefix\n"), rc or 1
+        return output, rc
+    return spelling, run
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True); ap.add_argument("--src", required=True)
+    ap.add_argument("--retail-source", help="the path retail's CL was given for this source")
+    ap.add_argument("--compiled", type=int,
+                    help="the UTC second (since 1970) retail compiled it at")
     ap.add_argument("flags", nargs=argparse.REMAINDER)
     a = ap.parse_args()
+    if a.compiled is not None and not a.retail_source:
+        ap.error("--compiled needs --retail-source")
     flags = a.flags[1:] if a.flags and a.flags[0] == "--" else a.flags
     src = Path(a.src).resolve(); out = Path(a.out).resolve()
     if not src.exists(): die(f"source missing: {src}")
@@ -315,14 +367,17 @@ def main():
     if shutil.which("wine") is None: die("wine not found - run inside `nix develop .#build`.")
     out.parent.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("WINEDEBUG", "fixme-all,err-kerberos")
-    anchor_wine_prefix()
+    prefix = anchor_wine_prefix()
     flags, pch = precompiled_header(flags, out)
     from homm3.core.project import Project
     project_includes = Project(HOMM3_DIR).includes
     incs = [msvc / "include", *(p for p in project_includes if p.is_dir())]
     from homm3.core import compile_receipt
+    deps = scan_header_deps(src, *incs)
+    retail = ({"source": a.retail_source, "compiled": a.compiled}
+              if a.retail_source else None)
     inputs = compile_receipt.snapshot([
-        src, *scan_header_deps(src, *incs),
+        src, *deps,
         *[p for p in (msvc / 'bin').iterdir()
           if p.is_file() and p.suffix.lower() in ('.exe', '.dll')],
         HOMM3_DIR / _image_path('config/units.toml'), HOMM3_DIR / 'config/project.toml',
@@ -333,7 +388,7 @@ def main():
     # inputs only changed mtime - a fresh worktree seeded by `homm3 worktree
     # new`, a branch switch and back - keep the verified object. Touch it so
     # Ninja sees an output newer than its inputs, as after a real compile.
-    if compile_receipt.matches(out, inputs, flags):
+    if compile_receipt.matches(out, inputs, flags, retail):
         os.utime(out)
         _write_depfile(out, a.out, src, project_includes)
         sys.exit(0)
@@ -341,9 +396,13 @@ def main():
     os.environ["INCLUDE"] = ";".join(winepath_w(p) for p in incs)
     if pch is not None:
         pch.unlink(missing_ok=True)
+    if retail:
+        spelled, run = retail_compile(src, a.retail_source, a.compiled, deps, prefix)
+    else:
+        spelled, run = winepath_w(src), _run_cl
     output, rc, produced = _compile_staged(
         out, lambda staged: ["wine", str(cl), *flags,
-                             f"/Fo{winepath_w(staged)}", winepath_w(src)])
+                             f"/Fo{winepath_w(staged)}", spelled], run=run)
     if not produced:
         diagnostic_log = out.with_suffix(".compile.log")
         diagnostic_log.write_text(output)
@@ -351,7 +410,7 @@ def main():
         sys.stderr.write(f"[cc_wrap] FAILED {src.name} -> {out}\n" + "\n".join(output.strip().splitlines()[-15:]) + "\n")
         sys.exit(rc or 1)
     try:
-        compile_receipt.publish(out, inputs, flags)
+        compile_receipt.publish(out, inputs, flags, retail)
     except (OSError, ValueError) as error:
         die(str(error))
     _write_depfile(out, a.out, src, project_includes)

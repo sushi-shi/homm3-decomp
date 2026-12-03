@@ -1,0 +1,30 @@
+# The path and second retail compiled each unit at, for the units whose
+# retail object left an anonymous-namespace name in h3ccmped.exe.
+#
+# VC6 names an anonymous namespace `?%<path><number>@`: the source path as
+# spelled on CL's command line and a number drawn from the compile second and
+# that path (docs/vc6/anonymous-namespace-names.md). The build compiles these
+# units from `retail_source` with the clock frozen at `compiled`
+# (homm3.core.retail_source, homm3.core.cc_wrap), so the candidate's names
+# and type-descriptor bytes are retail's. This is also the record of the
+# original file names.
+#
+# unit: the manifest unit (config/units.h3ccmped.toml).
+# retail_source: the path as retail's command line spelled it, read from the
+#   type descriptor at `evidence`.
+# compiled: the one UTC second between 1999 and 2003 at which CL gives that
+#   path the number `number` (`python3 -m homm3.core.retail_source --recover`
+#   inverts the generator).
+# number: the digits that follow the path in retail's name.
+# evidence: VA of the first retail RTTI type descriptor (`??_R0`, name at +8)
+#   whose name holds `?%<retail_source><number>@`.
+#
+# `python3 -m homm3.core.retail_source` checks every row against the image.
+unit	retail_source	compiled	number	evidence
+resourcemanager	C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp	2000-09-01T01:35:26Z	207539485	0x4c3488
+Campaign	C:\Dev\Heroes 3 Exp 2\CampaignEditor\Campaign.cpp	2000-09-01T01:43:22Z	2305427830	0x4a5b30
+TownTypeTraits	C:\Dev\Heroes 3 Exp 2\CampaignEditor\TownTypeTraits.cpp	2000-09-01T01:43:34Z	496021698	0x4c0f00
+CampaignEditor	C:\Dev\Heroes 3 Exp 2\CampaignEditor\Campaign Editor.cpp	2000-09-01T01:43:49Z	2351922671	0x4a57d8
+CampaignDoc	C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp	2000-09-01T01:43:51Z	1959726197	0x4a6868
+EditStartingBonusDlg	C:\Dev\Heroes 3 Exp 2\CampaignEditor\EditStartingBonusDlg.cpp	2000-09-01T01:43:59Z	1740010184	0x4b76e0
+ScenarioPropsStartingOptionsPage	C:\Dev\Heroes 3 Exp 2\CampaignEditor\ScenarioPropsStartingOptionsPage.cpp	2000-09-01T01:44:09Z	1754421400	0x4bd450

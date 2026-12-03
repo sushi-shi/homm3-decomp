@@ -1,0 +1,48 @@
+# The path and second retail compiled each unit at, for the units whose
+# retail object left an anonymous-namespace name in h3maped.exe.
+#
+# VC6 names an anonymous namespace `?%<path><number>@`: the source path as
+# spelled on CL's command line and a number drawn from the compile second and
+# that path (docs/vc6/anonymous-namespace-names.md). The build compiles these
+# units from `retail_source` with the clock frozen at `compiled`
+# (homm3.core.retail_source, homm3.core.cc_wrap), so the candidate's names
+# and type-descriptor bytes are retail's. This is also the record of the
+# original file names.
+#
+# unit: the manifest unit (config/units.h3maped.toml).
+# retail_source: the path as retail's command line spelled it, read from the
+#   type descriptor at `evidence`.
+# compiled: the one UTC second between 1999 and 2003 at which CL gives that
+#   path the number `number` (`python3 -m homm3.core.retail_source --recover`
+#   inverts the generator).
+# number: the digits that follow the path in retail's name.
+# evidence: VA of the first retail RTTI type descriptor (`??_R0`, name at +8)
+#   whose name holds `?%<retail_source><number>@`.
+#
+# `python3 -m homm3.core.retail_source` checks every row against the image.
+unit	retail_source	compiled	number	evidence
+resourcemanager	C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp	2000-09-01T01:35:26Z	207539485	0x595dc8
+BlackBoxPropsContentsPage	C:\Dev\Heroes 3 Exp 2\Editor\BlackBoxPropsContentsPage.cpp	2000-09-01T01:35:47Z	544924908	0x57c918
+EditQuestDlg	C:\Dev\Heroes 3 Exp 2\Editor\EditQuestDlg.cpp	2000-09-01T01:35:55Z	2607015843	0x5821a0
+EditRewardDlg	C:\Dev\Heroes 3 Exp 2\Editor\EditRewardDlg.cpp	2000-09-01T01:35:57Z	1654426747	0x582748
+FindDlg	C:\Dev\Heroes 3 Exp 2\Editor\FindDlg.cpp	2000-09-01T01:36:23Z	315515326	0x582e60
+GUIGameObject	C:\Dev\Heroes 3 Exp 2\Editor\GUIGameObject.cpp	2000-09-01T01:36:28Z	1359517662	0x584758
+MapEditor	C:\Dev\Heroes 3 Exp 2\Editor\Map Editor.cpp	2000-09-01T01:37:19Z	284242958	0x58b708
+MapDoc	C:\Dev\Heroes 3 Exp 2\Editor\MapDoc.cpp	2000-09-01T01:37:21Z	166062000	0x58b9a8
+MapEditWnd	C:\Dev\Heroes 3 Exp 2\Editor\MapEditWnd.cpp	2000-09-01T01:37:25Z	618416512	0x58c158
+MapSpecsGeneralPage	C:\Dev\Heroes 3 Exp 2\Editor\MapSpecsGeneralPage.cpp	2000-09-01T01:37:34Z	2959323531	0x58c320
+MapSpecsLossCondPage	C:\Dev\Heroes 3 Exp 2\Editor\MapSpecsLossCondPage.cpp	2000-09-01T01:37:36Z	3258122417	0x58c3d8
+MapSpecsVictoryCondPage	C:\Dev\Heroes 3 Exp 2\Editor\MapSpecsVictoryCondPage.cpp	2000-09-01T01:38:06Z	2126225498	0x58c6f0
+MapView	C:\Dev\Heroes 3 Exp 2\Editor\MapView.cpp	2000-09-01T01:38:11Z	2283717553	0x58cd28
+QuestLocationPropsDlg	C:\Dev\Heroes 3 Exp 2\Editor\QuestLocationPropsDlg.cpp	2000-09-01T01:38:49Z	2981517644	0x58da40
+RandomGeneratorPropsDlg	C:\Dev\Heroes 3 Exp 2\Editor\RandomGeneratorPropsDlg.cpp	2000-09-01T01:38:52Z	677222979	0x58e5e8
+SeersHutPropsDlg	C:\Dev\Heroes 3 Exp 2\Editor\SeersHutPropsDlg.cpp	2000-09-01T01:39:01Z	929930200	0x58f0c8
+ToolkitBase	C:\Dev\Heroes 3 Exp 2\Editor\ToolkitBase.cpp	2000-09-01T01:39:21Z	94647960	0x592c60
+objecttype	C:\Dev\Heroes 3 Exp 2\Editor\ObjectType.cpp	2000-09-01T01:40:42Z	3104028164	0x58d0d8
+Quest	C:\Dev\Heroes 3 Exp 2\Editor\Quest.cpp	2000-09-01T01:40:46Z	225741631	0x58d360
+QuestLocation	C:\Dev\Heroes 3 Exp 2\Editor\QuestLocation.cpp	2000-09-01T01:40:48Z	472427463	0x58d9b0
+random_object_placer	C:\Dev\Heroes 3 Exp 2\Editor\random_object_placer.cpp	2000-09-01T01:40:52Z	2512720752	0x58e580
+SeersHut	C:\Dev\Heroes 3 Exp 2\Editor\SeersHut.cpp	2000-09-01T01:41:42Z	1706729111	0x58e990
+rmg_terrain	C:\Dev\Heroes 3 Exp 2\Editor\TerrainPlacement.cpp	2000-09-01T01:41:45Z	1837512156	0x592988
+TownTypeTraits	C:\Dev\Heroes 3 Exp 2\Editor\TownTypeTraits.cpp	2000-09-01T01:41:52Z	373414956	0x592e48
+VictoryCondition	C:\Dev\Heroes 3 Exp 2\Editor\VictoryCondition.cpp	2000-09-01T01:41:53Z	3269924907	0x592f88

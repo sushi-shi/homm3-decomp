@@ -232,6 +232,27 @@ class AnonymousNamespaceIdentityTest(unittest.TestCase):
         self.assertEqual(vc6_function_name(clang, [vc6], 'MapDoc'), vc6)
         self.assertIsNone(vc6_function_name(clang, [vc6.replace('ABV2', 'AAV2')], 'MapDoc'))
 
+    def test_a_retail_path_with_another_file_name_is_the_units_own(self):
+        """A unit compiled from its retail path (config/retail/[<image>/]
+        source-paths.tsv) carries retail's file name, which need not be ours."""
+        from unittest.mock import patch
+        from homm3.retail_labels import source
+        clang = '??0TSplashWnd@?A0x262312FE@@QAE@PBD@Z'
+        vc6 = r'??0TSplashWnd@?%C:\Dev\Heroes 3 Exp 2\Editor\Map Editor.cpp284242958@@QAE@PBD@Z'
+        paths = {'mapeditor': r'c:\dev\heroes 3 exp 2\editor\map editor.cpp'}
+        with patch.object(source, '_retail_source_paths', lambda: paths):
+            self.assertEqual(source.vc6_function_name(clang, [vc6], 'MapEditor'), vc6)
+            self.assertIsNone(source.vc6_function_name(clang, [vc6], 'MapDoc'))
+            other = vc6.replace('Map Editor.cpp', 'Other Editor.cpp')
+            self.assertIsNone(source.vc6_function_name(clang, [other], 'MapEditor'))
+            datum = r'?g_splash@?%C:\Dev\Heroes 3 Exp 2\Editor\Map Editor.cpp284242958@@3HA'
+            self.assertEqual(source.vc6_data_name('?g_splash@?A0x262312FE@@3HA', {datum},
+                                                  'MapEditor'), datum)
+            self.assertIsNone(source.vc6_data_name('?g_splash@?A0x262312FE@@3HA', {datum},
+                                                   'MapDoc'))
+        with patch.object(source, '_retail_source_paths', lambda: {}):
+            self.assertIsNone(source.vc6_function_name(clang, [vc6], 'MapEditor'))
+
     def test_claim_and_object_join_share_the_same_resolution(self):
         from types import SimpleNamespace
         from unittest.mock import patch
