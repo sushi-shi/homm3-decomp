@@ -2038,7 +2038,7 @@ DC_ADDRESS(0x15e308, 0x552)
 MAC_ADDRESS(0x1a872c, 0x5a8)  // retail byte table + DC statement roster
 void swapManager::setRolloverText(int codeY)
 {
-    if (m_parent->m_chatEdit->m_hasFocus)
+    if (m_parent->m_chatEdit->focus)
         return;
 
     switch (codeY)

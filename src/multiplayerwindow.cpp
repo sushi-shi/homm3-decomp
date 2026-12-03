@@ -1130,7 +1130,7 @@ VA(0x005107d0, 0x73)
 DC_ADDRESS(0x1020c4, 0x98)
 int CMPEdit::onKeyPress(message* msg)
 {
-    if (!m_hasFocus)
+    if (!focus)
         return 0;
 
     if ((HIWORD(GetKeyState(VK_SHIFT)) && msg->codeX == KEYCODE_TAB)

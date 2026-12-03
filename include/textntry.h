@@ -36,22 +36,22 @@ public:
     // recoverable - the one both retail call sites (armygrp.obj's two
     // split-count entries) pass and the only one the constructor
     // branches on: at 4 the text box is inset by (insetX, insetY) on
-    // every side and m_attributes latches 1. Placeholder spelling, same
+    // every side and attributes latches 1. Placeholder spelling, same
     // rule as above.
     enum EReadType {
         READ_TYPE_INSET = 4
     };
-    Bitmap816* m_textBack;  // 0x50, ResourceManager::GetBitmap816
-    CTextEntrySave* m_saveBack;  // 0x54
-    unsigned short m_cursorIndex;  // 0x58, = Text.size() after every edit
+    Bitmap816* textBack;  // 0x50, ResourceManager::GetBitmap816
+    CTextEntrySave* saveBack;  // 0x54
+    unsigned short cursorIndex;  // 0x58, = Text.size() after every edit
     unsigned short m_maxLength;  // 0x5a, the ctor's textStringSize
     // Before normalization (Dreamcast): textWidth.
-    short m_boxWidth;  // 0x5c, the inset text box
+    short textWidth;  // 0x5c, the inset text box
     // Before normalization (Dreamcast): textHeight.
-    short m_boxHeight;  // 0x5e
+    short textHeight;  // 0x5e
     short m_boxX;  // 0x60
     short m_boxY;  // 0x62
-    short m_textLines;  // 0x64, ctor stores 1. OnKeyPress
+    short textLines;  // 0x64, ctor stores 1. OnKeyPress
                                  // compares it against
                                  // Font->LineLength(Text, boxWidth) and
                                  // rolls the edit back when the typed
@@ -59,24 +59,24 @@ public:
                                  // i.e. a line-count ceiling. 1 is the
                                  // only value attested and only the
                                  // ctor writes it.
-    short m_attributes;  // 0x66, ctor stores the inset flag
-    short m_type;  // 0x68, compared against 3 by Draw /
+    short attributes;  // 0x66, ctor stores the inset flag
+    short type;  // 0x68, compared against 3 by Draw /
                                  // SetupDisplayString / OnKeyPress. NO
                                  // retail body anywhere in the image
                                  // writes it - scanned every 8/16/32-bit
                                  // store form at this displacement.
     short m_displayStart;  // 0x6a, first shown character
-    signed char m_cursorFlashOn;  // 0x6c, Dreamcast signed char, the caret blink phase: OnKeyPress
+    signed char cursorFlashOn;  // 0x6c, Dreamcast signed char, the caret blink phase: OnKeyPress
                                  // forces it to 1 on every keystroke and
                                  // SetupDisplayString toggles it
-                                 // (`1 - m_cursorFlashOn`) every 360 ticks off
+                                 // (`1 - cursorFlashOn`) every 360 ticks off
                                  // glTimers[0]. Nothing in the image
                                  // READS it in this class; Dreamcast
                                  // independently supplies its name.
     // Before normalization (Dreamcast): focus.
-    unsigned char m_hasFocus;  // 0x6d, stored by SetFocus 0x5bab50
+    unsigned char focus;  // 0x6d, stored by SetFocus 0x5bab50
 
-    unsigned char m_autoDraw;  // 0x6e, gates SetFocus's redraw
+    unsigned char autoDraw;  // 0x6e, gates SetFocus's redraw
 
 public:
     // Dreamcast ends the 0x70-byte editor with autoDraw at +0x6e.

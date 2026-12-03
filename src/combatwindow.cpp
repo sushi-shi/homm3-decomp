@@ -311,7 +311,7 @@ DC_ADDRESS(0x069d5c, 0x4c)
 MAC_ADDRESS(0x080a28, 0x4c)
 inline void TCombatWindow::setRollover(const char* newText)
 {
-    if (m_controlSubWindow && !m_chatEdit->m_hasFocus)
+    if (m_controlSubWindow && !m_chatEdit->focus)
         m_controlSubWindow->setRollover(newText);
 }
 
@@ -496,7 +496,7 @@ DC_ADDRESS(0x06a2c0, 0x50)
 MAC_ADDRESS(0x081294, 0x84)
 void TCombatWindow::drawChatEdit(unsigned char update)
 {
-    if (m_chatEdit && m_chatEdit->m_hasFocus) {
+    if (m_chatEdit && m_chatEdit->focus) {
         m_chatEdit->draw();
         if (update) {
             gpWindowManager->updateScreen(

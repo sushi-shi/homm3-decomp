@@ -499,7 +499,7 @@ DC_ADDRESS(0x0d8dcc, 0x3c)
 MAC_ADDRESS(0x10c0dc, 0x34)
 int CHighScoreEdit::onKeyPress(message* msg)
 {
-    if (!m_hasFocus)
+    if (!focus)
         return 0;
     int shift = GetKeyState(VK_SHIFT);
     return textEntryWidget::onKeyPress(msg);

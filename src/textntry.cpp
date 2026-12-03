@@ -52,17 +52,17 @@ public:
 DC_ADDRESS(0x16298c, 0x5c)
 textEntryWidget::textEntryWidget() : textWidget()
 {
-    m_cursorIndex = 0;
+    cursorIndex = 0;
     m_maxLength = 0;
-    m_textBack = NULL;
+    textBack = NULL;
     m_displayStart = 0;
     style = 0x100;
-    m_hasFocus = 0;
-    m_autoDraw = 0;
+    focus = 0;
+    autoDraw = 0;
     // DC lines 63 and 69 both initialize textBack; the intervening stores
     // set the editor's style/focus flags, and line 70 clears saveBack.
-    m_textBack = NULL;
-    m_saveBack = NULL;
+    textBack = NULL;
+    saveBack = NULL;
 }
 
 VA(0x005ba920, 0x1B5)
@@ -74,33 +74,33 @@ textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int
     int textEntryWidgetId, int textEntryWidgetStyle, int readType, int insetX, int insetY)
     : textWidget(textEntryWidgetX, textEntryWidgetY, w, h, text, fontName, color, textEntryWidgetId, justification, 0, 0x100)
 {
-    m_cursorIndex = 0;
-    m_autoDraw = 0;
-    m_textBack = NULL;
-    m_saveBack = NULL;
+    cursorIndex = 0;
+    autoDraw = 0;
+    textBack = NULL;
+    saveBack = NULL;
     if (backgroundIcon)
-        m_textBack = ResourceManager::GetBitmap816(backgroundIcon);
+        textBack = ResourceManager::GetBitmap816(backgroundIcon);
     m_displayStart = 0;
-    m_textLines = 1;
+    textLines = 1;
     m_maxLength = static_cast<unsigned short>(textSize);
     m_justify = justification;
-    m_hasFocus = 0;
+    focus = 0;
     if (text)
         m_text = text;
     if (readType == READ_TYPE_INSET) {
-        m_attributes = 1;
+        attributes = 1;
         m_boxX = static_cast<short>(this->x + insetX);
         m_boxY = static_cast<short>(this->y + insetY);
-        m_boxWidth = static_cast<short>(this->width - insetX * 2);
-        m_boxHeight = static_cast<short>(this->height - insetY * 2);
+        textWidth = static_cast<short>(this->width - insetX * 2);
+        textHeight = static_cast<short>(this->height - insetY * 2);
     } else {
-        m_attributes = 0;
+        attributes = 0;
         m_boxX = this->x;
         m_boxY = this->y;
-        m_boxWidth = this->width;
-        m_boxHeight = this->height;
+        textWidth = this->width;
+        textHeight = this->height;
     }
-    m_cursorIndex = static_cast<unsigned short>(m_text.size());
+    cursorIndex = static_cast<unsigned short>(m_text.size());
 }
 
 VA_COMPGEN(0x005ba8f0, 0x21, SCALAR_DELETING_DTOR, textEntryWidget)
@@ -110,21 +110,21 @@ DC_ADDRESS(0x162af8, 0x58)
 MAC_ADDRESS(0x1af924, 0xa0)
 textEntryWidget::~textEntryWidget()
 {
-    if (m_textBack)
-        ResourceManager::Dispose(m_textBack);
-    if (m_saveBack)
-        delete m_saveBack;
+    if (textBack)
+        ResourceManager::Dispose(textBack);
+    if (saveBack)
+        delete saveBack;
 }
 
 // DC SetFocus publics encode bool for this base and both
-// CMPEdit/CHighScoreEdit overrides; m_hasFocus keeps its separate byte.
+// CMPEdit/CHighScoreEdit overrides; focus keeps its separate byte.
 VA(0x005bab50, 0x49)
 DC_ADDRESS(0x162b50, 0x6c)
 MAC_ADDRESS(0x1afa24, 0x7c)
 void textEntryWidget::setFocus(bool state)
 {
-    m_hasFocus = state;
-    if (m_autoDraw) {
+    focus = state;
+    if (autoDraw) {
         draw();
         gpWindowManager->updateScreen(x + parentWindow->x, y + parentWindow->y,
             width, height);
@@ -217,12 +217,12 @@ DC_ADDRESS(0x162c2c, 0x2fe)
 MAC_ADDRESS(0x1afb44, 0x38c)
 int textEntryWidget::onKeyPress(message* msg)
 {
-    if (!m_hasFocus)
+    if (!focus)
         return 0;
     if (ignoreKey(msg))
         return 0;
 
-    m_cursorFlashOn = 1;
+    cursorFlashOn = 1;
     short xLoc = x + parentWindow->x;
     short yLoc = y + parentWindow->y;
     char core[600];
@@ -230,47 +230,47 @@ int textEntryWidget::onKeyPress(message* msg)
     char save[600];
 
     strcpy(core, m_text.c_str());
-    if (m_cursorIndex > strlen(core))
-        m_cursorIndex = static_cast<unsigned short>(strlen(core));
+    if (cursorIndex > strlen(core))
+        cursorIndex = static_cast<unsigned short>(strlen(core));
 
     switch (msg->codeX) {
         case KEYCODE_KP_1:
-            m_cursorIndex = static_cast<unsigned short>(strlen(core));
+            cursorIndex = static_cast<unsigned short>(strlen(core));
             break;
 
         case KEYCODE_KP_7:
-            m_cursorIndex = 0;
+            cursorIndex = 0;
             break;
 
         case KEYCODE_KP_DECIMAL:
-            if (m_cursorIndex < strlen(core)) {
-                strcpy(temp, &core[m_cursorIndex + 1]);
-                strcpy(&core[m_cursorIndex], temp);
+            if (cursorIndex < strlen(core)) {
+                strcpy(temp, &core[cursorIndex + 1]);
+                strcpy(&core[cursorIndex], temp);
             }
             break;
 
         case KEYCODE_KP_4:
-            if (m_cursorIndex > 0) {
-                m_cursorIndex--;
-                if (m_cursorIndex < m_displayStart)
-                    m_displayStart = m_cursorIndex;
+            if (cursorIndex > 0) {
+                cursorIndex--;
+                if (cursorIndex < m_displayStart)
+                    m_displayStart = cursorIndex;
             }
             break;
 
         case KEYCODE_KP_6:
-            if (m_cursorIndex < strlen(core))
-                m_cursorIndex++;
+            if (cursorIndex < strlen(core))
+                cursorIndex++;
             break;
 
         default:
             gpInputManager->asciiConvert(msg);
             if (msg->codeX == KEYCODE_ASCII_BACKSPACE) {
-                if (m_cursorIndex > 0) {
-                    strcpy(temp, &core[m_cursorIndex]);
-                    strcpy(&core[m_cursorIndex - 1], temp);
-                    m_cursorIndex--;
-                    if (m_cursorIndex < m_displayStart)
-                        m_displayStart = m_cursorIndex;
+                if (cursorIndex > 0) {
+                    strcpy(temp, &core[cursorIndex]);
+                    strcpy(&core[cursorIndex - 1], temp);
+                    cursorIndex--;
+                    if (cursorIndex < m_displayStart)
+                        m_displayStart = cursorIndex;
                 }
             } else if (strlen(core) + 1 < m_maxLength && msg->codeX) {
                 strcpy(save, core);
@@ -278,15 +278,15 @@ int textEntryWidget::onKeyPress(message* msg)
                 if (pressed) {
                     strcpy(temp, m_text.c_str());
                     m_text = core;
-                    temp[m_cursorIndex] = pressed;
-                    temp[m_cursorIndex + 1] = 0;
-                    strcat(temp, &core[m_cursorIndex]);
+                    temp[cursorIndex] = pressed;
+                    temp[cursorIndex + 1] = 0;
+                    strcat(temp, &core[cursorIndex]);
                     strcpy(core, temp);
-                    m_cursorIndex++;
-                    if (m_type != FIELD_68_SCROLLED) {
-                        if (m_font->LineLength(m_text.c_str(), m_boxWidth) > m_textLines) {
+                    cursorIndex++;
+                    if (type != FIELD_68_SCROLLED) {
+                        if (m_font->LineLength(m_text.c_str(), textWidth) > textLines) {
                             strcpy(core, save);
-                            m_cursorIndex--;
+                            cursorIndex--;
                         }
                     }
                 }
@@ -294,8 +294,8 @@ int textEntryWidget::onKeyPress(message* msg)
             break;
     }
 
-    setupDisplayString(core, m_cursorIndex);
-    if (m_autoDraw) {
+    setupDisplayString(core, cursorIndex);
+    if (autoDraw) {
         draw();
         gpWindowManager->updateScreen(xLoc, yLoc, width, height);
     }
@@ -347,7 +347,7 @@ int textEntryWidget::main(message& msg)
                     }
                 } else if (hitX >= x && hitY >= y && hitX < x + width
                     && hitY < y + height) {
-                    if (!m_hasFocus) {
+                    if (!focus) {
                         // DC textntry.cpp:448 proves the unused local
                         // `message setFocus` and its default construction.
                         message setFocus;
@@ -384,9 +384,9 @@ int textEntryWidget::main(message& msg)
                     break;
                 case WIDGET_SET_FOCUS:
                     if (msg.codeY == id) {
-                        if (!m_hasFocus)
+                        if (!focus)
                             setFocus(true);
-                    } else if (m_hasFocus) {
+                    } else if (focus) {
                         setFocus(false);
                     }
                     return 0;
@@ -409,43 +409,43 @@ void textEntryWidget::draw() const
     if (!(status & WIDGET_DRAWN))
         return;
 
-    if (m_textBack) {
-        m_textBack->Draw(0, 0, m_boxWidth, m_boxHeight,
+    if (textBack) {
+        textBack->Draw(0, 0, textWidth, textHeight,
             gpWindowManager->screenBitmap,
             x + parentWindow->x, y + parentWindow->y, false);
-    } else if (m_saveBack) {
-        if (!m_saveBack->isSaved())
+    } else if (saveBack) {
+        if (!saveBack->isSaved())
             saveBackground();
         else
-            m_saveBack->Draw(0, 0, m_boxWidth, m_boxHeight,
+            saveBack->Draw(0, 0, textWidth, textHeight,
                 gpWindowManager->screenBitmap,
                 x + parentWindow->x, y + parentWindow->y, false);
     }
 
-    if (m_type == FIELD_68_SCROLLED) {
+    if (type == FIELD_68_SCROLLED) {
         char shown[600];
         strcpy(shown, m_text.substr(m_displayStart).c_str());
         int len = strlen(shown);
-        while (m_font->LineWidth(shown) > m_boxWidth)
+        while (m_font->LineWidth(shown) > textWidth)
             shown[--len] = 0;
-        if (m_hasFocus)
+        if (focus)
             m_font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
                 m_boxX + parentWindow->x, m_boxY + parentWindow->y,
-                m_boxWidth, m_boxHeight, font::TColor(m_color), m_justify, m_cursorIndex);
+                textWidth, textHeight, font::TColor(m_color), m_justify, cursorIndex);
         else
             m_font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
                 m_boxX + parentWindow->x, m_boxY + parentWindow->y,
-                m_boxWidth, m_boxHeight, font::TColor(m_color), m_justify, -1);
-    } else if (m_hasFocus) {
+                textWidth, textHeight, font::TColor(m_color), m_justify, -1);
+    } else if (focus) {
         m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
             m_boxX + parentWindow->x, m_boxY + parentWindow->y,
-            m_boxWidth, m_boxHeight,
+            textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
-            m_justify, m_cursorIndex);
+            m_justify, cursorIndex);
     } else {
         m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
             m_boxX + parentWindow->x, m_boxY + parentWindow->y,
-            m_boxWidth, m_boxHeight,
+            textWidth, textHeight,
             font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
             m_justify, -1);
     }
@@ -457,7 +457,7 @@ MAC_ADDRESS(0x1b0510, 0x230)
 void textEntryWidget::setupDisplayString(char* core, unsigned short inCursorIndex)
 {
     if (GameTime::isPast(glTimers[0])) {
-        m_cursorFlashOn = static_cast<signed char>(1 - m_cursorFlashOn);
+        cursorFlashOn = static_cast<signed char>(1 - cursorFlashOn);
         glTimers[0] = GameTime::get() + 360;
     }
 
@@ -469,20 +469,20 @@ void textEntryWidget::setupDisplayString(char* core, unsigned short inCursorInde
     if (strlen(core) > inCursorIndex)
         m_text.append(core + inCursorIndex);
 
-    if (m_type == FIELD_68_SCROLLED) {
+    if (type == FIELD_68_SCROLLED) {
         char shown[300];
         for (;;) {
             strcpy(shown, m_text.substr(m_displayStart).c_str());
-            if (m_font->LineWidth(shown) <= m_boxWidth)
+            if (m_font->LineWidth(shown) <= textWidth)
                 break;
             shown[inCursorIndex - m_displayStart + 1] = 0;
-            if (m_font->LineWidth(shown) <= m_boxWidth)
+            if (m_font->LineWidth(shown) <= textWidth)
                 break;
             m_displayStart++;
         }
         if (m_displayStart > 0) {
             strcpy(shown, m_text.substr(m_displayStart - 1).c_str());
-            if (m_font->LineWidth(shown) <= m_boxWidth)
+            if (m_font->LineWidth(shown) <= textWidth)
                 m_displayStart--;
         }
     }
@@ -494,7 +494,7 @@ MAC_ADDRESS(0x1b0740, 0x58)
 void textEntryWidget::setText(const char* newText)
 {
     textWidget::setText(newText);
-    m_cursorIndex = static_cast<unsigned short>(m_text.size());
+    cursorIndex = static_cast<unsigned short>(m_text.size());
 }
 
 VA(0x005bba20, 0x22)
@@ -532,8 +532,8 @@ DC_ADDRESS(0x163650, 0x2a)
 MAC_ADDRESS(0x1b0830, 0x70)
 void textEntryWidget::saveBackground() const
 {
-    if (m_saveBack)
-        m_saveBack->save(x + parentWindow->x, y + parentWindow->y);
+    if (saveBack)
+        saveBack->save(x + parentWindow->x, y + parentWindow->y);
 }
 
 VA(0x005bbac0, 0x82)
@@ -541,7 +541,7 @@ DC_ADDRESS(0x16367c, 0x90)
 MAC_ADDRESS(0x1b08a0, 0x8c)
 void textEntryWidget::setAutoDraw(unsigned char b)
 {
-    m_autoDraw = b;
-    if (b && !m_textBack && !m_saveBack)
-        m_saveBack = new CTextEntrySave(m_boxWidth, m_boxHeight);
+    autoDraw = b;
+    if (b && !textBack && !saveBack)
+        saveBack = new CTextEntrySave(textWidth, textHeight);
 }

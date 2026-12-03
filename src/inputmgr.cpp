@@ -49,7 +49,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
         gpInputManager->extendFlag = 0;
         if (gpWindowManager->status == baseManager::STATUS_ACTIVE) {
             if (gpAdvManager == NULL || gpAdvManager->advWindow == NULL
-                || gpAdvManager->advWindow->m_chatEdit->m_hasFocus == 0) {
+                || gpAdvManager->advWindow->m_chatEdit->focus == 0) {
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
                     appCommand(g_hwndApp, WM_COMMAND, KBWIN_MENU_HELP, 0);
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F4)

@@ -841,7 +841,7 @@ MAC_ADDRESS(0x002720, 0x2ec)
 bool TAdventureMapWindow::processHover(int hx, int hy)
 {
     playerData* player = gpGame->getLocalPlayer();
-    if (m_chatEdit->m_hasFocus)
+    if (m_chatEdit->focus)
         return true;
 
     int hoverID = findWidget(hx, hy);

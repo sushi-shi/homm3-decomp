@@ -1337,7 +1337,7 @@ MAC_ADDRESS(0x009144, 0x8ec)  // anchor-callee
 int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& triggerPoint, NewmapCell*& peventCell)
 {
     int moveDir = -1;
-    if (advWindow->m_chatEdit->m_hasFocus)
+    if (advWindow->m_chatEdit->focus)
         return 0;
 
     playerData* localPlayer = gpGame->getLocalPlayer();
@@ -2464,7 +2464,7 @@ DC_ADDRESS(0x00c13c, 0x2c40)
 MAC_ADDRESS(0x00c1e8, 0x1eb4)  // anchor-global
 void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
 {
-    if (advWindow->m_chatEdit->m_hasFocus)
+    if (advWindow->m_chatEdit->focus)
         return;
 
     int visited;
