@@ -190,12 +190,12 @@ public:
     void __cdecl playerEnterMsg(const char* format, ...);
 
 protected:
-    CChatStr* m_msgArray;  // +0x00
-    int m_currMsg;  // +0x04
-    int m_msgCount;  // +0x08
-    char* m_widgetText;  // +0x0c
-    unsigned long m_pauseTime;  // +0x10
-    unsigned char m_changed;  // +0x14
+    CChatStr* msgArray;  // +0x00
+    int currMsg;  // +0x04
+    int msgCount;  // +0x08
+    char* widgetText;  // +0x0c
+    unsigned long pauseTime;  // +0x10
+    unsigned char changed;  // +0x14
 
 public:
     // Dreamcast places changed at +0x14 and lastWidget at +0x18,
@@ -203,10 +203,10 @@ public:
     char m_paddingBeforeLastWidget[3];
 
 protected:
-    textWidget* m_lastWidget;  // +0x18
-    int m_maxLines;  // +0x1c
-    int m_position;  // +0x20
-    unsigned char m_chatKilled;  // +0x24
+    textWidget* lastWidget;  // +0x18
+    int maxLines;  // +0x1c
+    int position;  // +0x20
+    unsigned char chatKilled;  // +0x24
 
 public:
     // Retail retains chatKilled at +0x24 and adds the sample handle
@@ -218,7 +218,7 @@ public:
     ds_memsample* m_chatMemSample;  // +0x28
 
 protected:
-    unsigned char m_isSysMsg;  // +0x2c
+    unsigned char isSysMsg;  // +0x2c
 
 public:
     // The PC isSysMsg byte moves to +0x2c after the new handle.
@@ -232,15 +232,15 @@ public:
 
     // DC remote.h:320-321; inlined in the lobby slider.
     DC_ADDRESS(0x1474a0, 0xc)
-    int getCount() { return m_msgCount; }
+    int getCount() { return msgCount; }
 
     DC_ADDRESS(0x1474ac, 0xc)
-    int getPosition() { return m_position; }
+    int getPosition() { return position; }
     void setPosition(int newPos);
     void setMaxLines(int maxChatLines);
 
     DC_ADDRESS(0x087620, 0x20)
-    bool chatChanged() { return m_changed || m_chatKilled; }
+    bool chatChanged() { return changed || chatKilled; }
     unsigned char hasOldChat();
     unsigned char hasChat();
 

@@ -576,16 +576,16 @@ DC_ADDRESS(0x11c298, 0x7c)
 MAC_ADDRESS(0x2113a0, 0x7c)
 CChatManager::CChatManager(int maxChatLines)
 {
-    m_currMsg = 0;
-    m_pauseTime = 0;
-    m_changed = 1;
-    m_lastWidget = NULL;
-    m_maxLines = maxChatLines;
-    m_widgetText = NULL;
-    m_msgArray = NULL;
-    m_position = -1;
-    m_chatKilled = 0;
-    m_isSysMsg = 0;
+    currMsg = 0;
+    pauseTime = 0;
+    changed = 1;
+    lastWidget = NULL;
+    maxLines = maxChatLines;
+    widgetText = NULL;
+    msgArray = NULL;
+    position = -1;
+    chatKilled = 0;
+    isSysMsg = 0;
     m_chatMemSample = NULL;
     m_chatSample = NULL;
     m_playerDropSample = NULL;
@@ -600,8 +600,8 @@ CChatManager::CChatManager(int maxChatLines)
 DC_ADDRESS(0x11c314, 0x1c)
 CChatManager::~CChatManager()
 {
-    delete[] m_widgetText;
-    delete[] m_msgArray;
+    delete[] widgetText;
+    delete[] msgArray;
 }
 
 VA(0x005537b0, 0x46)
@@ -646,25 +646,25 @@ void CChatManager::addChat(const char* format, ...)
     vsprintf(chatText, format, args);
 
     bool atNewestMessage = false;
-    if (m_position == m_msgCount - 1)
+    if (position == msgCount - 1)
         atNewestMessage = true;
 
-    if (m_msgCount >= 20) {
-        m_msgArray[m_currMsg].m_killTime = 0;
-        m_currMsg = (m_currMsg + 1) % m_maxLines;
-        --m_msgCount;
+    if (msgCount >= 20) {
+        msgArray[currMsg].m_killTime = 0;
+        currMsg = (currMsg + 1) % maxLines;
+        --msgCount;
     }
 
     int msgNbr = getNextFreeMsgNbr();
-    strncpy(m_msgArray[msgNbr].m_text, chatText, 127);
-    m_msgArray[msgNbr].m_killTime = 0;
-    m_msgArray[msgNbr].m_isSystem = m_isSysMsg;
-    ++m_msgCount;
+    strncpy(msgArray[msgNbr].m_text, chatText, 127);
+    msgArray[msgNbr].m_killTime = 0;
+    msgArray[msgNbr].m_isSystem = isSysMsg;
+    ++msgCount;
     if (atNewestMessage)
-        m_position = m_msgCount - 1;
-    m_changed = 1;
+        position = msgCount - 1;
+    changed = 1;
 
-    if (!m_isSysMsg) {
+    if (!isSysMsg) {
         playChatSample(NULL);
     }
 }
@@ -702,9 +702,9 @@ void __cdecl CChatManager::turnDurationMsg(const char* format, ...)
             DATA_COMPGEN(0x00660358, turnDurationLineFormat, "%s%s"),
             (*g_generalText)[GENERAL_TEXT_TURN_DURATION_PREFIX],
             chatText);
-        m_isSysMsg = 1;
+        isSysMsg = 1;
         addChat(finalText);
-        m_isSysMsg = 0;
+        isSysMsg = 0;
     }
 
     playChatSample(m_turnDurSample);
@@ -726,9 +726,9 @@ void __cdecl CChatManager::systemMsg(const char* format, ...)
         g_generalText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
         chatText);
 
-    m_isSysMsg = 1;
+    isSysMsg = 1;
     addChat(finalText);
-    m_isSysMsg = 0;
+    isSysMsg = 0;
     playChatSample(m_sysMsgSample);
 }
 
@@ -748,10 +748,10 @@ void CChatManager::playerDropMsg(const char* format, ...)
         g_generalText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
         chatText);
 
-    m_isSysMsg = 1;
+    isSysMsg = 1;
     addChat(finalText);
     playChatSample(m_playerDropSample);
-    m_isSysMsg = 0;
+    isSysMsg = 0;
 }
 
 VA(0x00553c30, 0xCA)
@@ -770,10 +770,10 @@ void __cdecl CChatManager::playerEnterMsg(const char* format, ...)
         g_generalText->GetText(GENERAL_TEXT_TURN_DURATION_PREFIX),
         chatText);
 
-    m_isSysMsg = 1;
+    isSysMsg = 1;
     addChat(finalText);
     playChatSample(m_playerEnterSample);
-    m_isSysMsg = 0;
+    isSysMsg = 0;
 }
 
 // Mac retains one method called by all five chat formatters; Windows
@@ -801,16 +801,16 @@ DC_ADDRESS(0x11c6bc, 0x5e)
 MAC_ADDRESS(0x211a78, 0xbc)
 void CChatManager::updateWidget(textWidget* widget, bool killOld, int numLines)
 {
-    if (m_pauseTime == 0) {
+    if (pauseTime == 0) {
         updateNewChat();
         if (killOld)
             killOldChat();
     }
-    if (m_changed || widget != m_lastWidget) {
-        m_lastWidget = widget;
+    if (changed || widget != lastWidget) {
+        lastWidget = widget;
         updateWidgetText(numLines, widget);
-        widget->setText(m_widgetText);
-        m_changed = 0;
+        widget->setText(widgetText);
+        changed = 0;
     }
 }
 
@@ -821,7 +821,7 @@ DC_ADDRESS(0x11c71c, 0x1a)
 MAC_ADDRESS(0x211b34, 0x20)
 int CChatManager::getNextFreeMsgNbr()
 {
-    return (m_currMsg + m_msgCount) % m_maxLines;
+    return (currMsg + msgCount) % maxLines;
 }
 
 // E:\gamedcs\remote.cpp:1065.
@@ -830,7 +830,7 @@ DC_ADDRESS(0x11c738, 0x1a)
 MAC_ADDRESS(0x211b54, 0x18)
 int CChatManager::getNextMsgNbr(int msgNbr)
 {
-    return (msgNbr + 1) % m_maxLines;
+    return (msgNbr + 1) % maxLines;
 }
 
 VA(0x00553db0, 0x33)
@@ -838,9 +838,9 @@ DC_ADDRESS(0x11c754, 0x5c)
 MAC_ADDRESS(0x211b6c, 0x6c)
 unsigned char CChatManager::hasOldChat()
 {
-    if (m_msgCount == 0)
+    if (msgCount == 0)
         return 0;
-    unsigned long killTime = m_msgArray[m_currMsg].m_killTime;
+    unsigned long killTime = msgArray[currMsg].m_killTime;
     return GameTime::elapsedSince(killTime) > 20000;
 }
 
@@ -849,32 +849,32 @@ DC_ADDRESS(0x11c7b0, 0xcc)
 MAC_ADDRESS(0x211bd8, 0x11c)
 void CChatManager::killOldChat()
 {
-    m_chatKilled = 0;
-    if (m_msgCount != 0) {
+    chatKilled = 0;
+    if (msgCount != 0) {
         GameTime::get();
-        unsigned long killTime = m_msgArray[m_currMsg].m_killTime;
+        unsigned long killTime = msgArray[currMsg].m_killTime;
         if (static_cast<unsigned long>(GameTime::elapsedSince(killTime))
                 > 20000) {
-            m_msgArray[m_currMsg].m_killTime = 0;
-            m_currMsg = getNextMsgNbr(m_currMsg);
-            --m_msgCount;
-            m_changed = 1;
-            m_chatKilled = 1;
+            msgArray[currMsg].m_killTime = 0;
+            currMsg = getNextMsgNbr(currMsg);
+            --msgCount;
+            changed = 1;
+            chatKilled = 1;
 
-            int msgNbr = m_currMsg;
+            int msgNbr = currMsg;
             int i = 0;
-            while (i < m_msgCount - 1) {
-                unsigned long nextKillTime = m_msgArray[msgNbr].m_killTime;
+            while (i < msgCount - 1) {
+                unsigned long nextKillTime = msgArray[msgNbr].m_killTime;
                 long elapsed = GameTime::elapsedSince(nextKillTime);
                 if (elapsed <= 20000)
                     break;
-                if (!m_msgArray[msgNbr].m_isSystem)
-                    m_msgArray[msgNbr].m_killTime += 10000;
+                if (!msgArray[msgNbr].m_isSystem)
+                    msgArray[msgNbr].m_killTime += 10000;
                 msgNbr = getNextMsgNbr(msgNbr);
                 i++;
             }
         }
-        m_position = m_msgCount - 1;
+        position = msgCount - 1;
     }
 }
 
@@ -883,10 +883,10 @@ DC_ADDRESS(0x11c87c, 0x52)
 MAC_ADDRESS(0x211cf4, 0x90)
 void CChatManager::updateNewChat()
 {
-    int msgNbr = m_currMsg;
-    for (int i = 0; i < m_msgCount; ++i) {
-        if (m_msgArray[msgNbr].m_killTime == 0)
-            m_msgArray[msgNbr].m_killTime = GameTime::get();
+    int msgNbr = currMsg;
+    for (int i = 0; i < msgCount; ++i) {
+        if (msgArray[msgNbr].m_killTime == 0)
+            msgArray[msgNbr].m_killTime = GameTime::get();
         msgNbr = getNextMsgNbr(msgNbr);
     }
 }
@@ -898,24 +898,24 @@ void CChatManager::updateWidgetText(int numLines, textWidget* widget)
 {
     int lineCounts[20];
 
-    m_widgetText[0] = 0;
-    if (m_msgCount == 0)
+    widgetText[0] = 0;
+    if (msgCount == 0)
         return;
-    if (m_position == -1)
-        m_position = m_msgCount - 1;
+    if (position == -1)
+        position = msgCount - 1;
 
-    int lastMsg = m_position;
-    int firstMsg = m_position - numLines + 1;
+    int lastMsg = position;
+    int firstMsg = position - numLines + 1;
     if (firstMsg < 0)
         firstMsg = 0;
 
-    int msgNbr = (firstMsg + m_currMsg) % m_maxLines;
+    int msgNbr = (firstMsg + currMsg) % maxLines;
     int totalLines = 0;
     int lineNbr = 0;
     int i;
     for (i = firstMsg; i <= lastMsg; i++) {
         lineCounts[lineNbr] =
-            widget->m_font->LineLength(m_msgArray[msgNbr].m_text, widget->width);
+            widget->m_font->LineLength(msgArray[msgNbr].m_text, widget->width);
         msgNbr = getNextMsgNbr(msgNbr);
         totalLines += lineCounts[lineNbr];
         lineNbr++;
@@ -928,14 +928,14 @@ void CChatManager::updateWidgetText(int numLines, textWidget* widget)
         lineNbr++;
     }
 
-    msgNbr = (firstMsg + m_currMsg) % m_maxLines;
+    msgNbr = (firstMsg + currMsg) % maxLines;
     for (i = firstMsg; i <= lastMsg;) {
-        strcat(m_widgetText, m_msgArray[msgNbr].m_text);
+        strcat(widgetText, msgArray[msgNbr].m_text);
         if (i < lastMsg)
-            strcat(m_widgetText, DATA_COMPGEN(0x006603bc, chatLineBreak, "\n"));
+            strcat(widgetText, DATA_COMPGEN(0x006603bc, chatLineBreak, "\n"));
         i++;
         msgNbr = getNextMsgNbr(msgNbr);
-        if (msgNbr == m_currMsg)
+        if (msgNbr == currMsg)
             break;
     }
 }
@@ -945,7 +945,7 @@ DC_ADDRESS(0x11c9fc, 0x18)
 MAC_ADDRESS(0x211ef0, 0x30)
 void CChatManager::pauseTimeOuts()
 {
-    m_pauseTime = GameTime::get();
+    pauseTime = GameTime::get();
 }
 
 VA(0x00554060, 0x4B)
@@ -954,17 +954,17 @@ MAC_ADDRESS(0x211f20, 0x78)
 void CChatManager::resumeTimeOuts()
 {
     for (int i = 0; i < 20; i++) {
-        if (m_msgArray[i].m_killTime > 0)
-            m_msgArray[i].m_killTime += GameTime::elapsedSince(m_pauseTime);
+        if (msgArray[i].m_killTime > 0)
+            msgArray[i].m_killTime += GameTime::elapsedSince(pauseTime);
     }
-    m_pauseTime = 0;
+    pauseTime = 0;
 }
 
 // Original: CChatManager::HasChat; remote.cpp:1213
 DC_ADDRESS(0x11ca60, 0x10)
 unsigned char CChatManager::hasChat()
 {
-    return m_msgCount > 0;
+    return msgCount > 0;
 }
 
 VA(0x005540b0, 0x20)
@@ -972,25 +972,25 @@ DC_ADDRESS(0x11ca70, 0x4c)
 MAC_ADDRESS(0x211f98, 0xc0)
 void CChatManager::clearChat()
 {
-    m_msgCount = 0;
-    m_changed = 1;
+    msgCount = 0;
+    changed = 1;
     for (int i = 0; i < 20; i++)
-        m_msgArray[i].m_killTime = 0;
+        msgArray[i].m_killTime = 0;
 }
 
 // Original bug: the new size is never stored; both arrays are sized from the
-// current m_maxLines (the constructor sets it first, so g_chatMan's 20 holds).
+// current maxLines (the constructor sets it first, so g_chatMan's 20 holds).
 VA(0x005540d0, 0x9C)
 DC_ADDRESS(0x11cabc, 0x68)
 MAC_ADDRESS(0x212058, 0xc0)
 void CChatManager::setMaxLines(int maxChatLines)
 {
-    if (m_widgetText)
-        delete[] m_widgetText;
-    if (m_msgArray)
-        delete[] m_msgArray;
-    m_widgetText = new char[m_maxLines * 127];
-    m_msgArray = new CChatStr[m_maxLines];
+    if (widgetText)
+        delete[] widgetText;
+    if (msgArray)
+        delete[] msgArray;
+    widgetText = new char[maxLines * 127];
+    msgArray = new CChatStr[maxLines];
     clearChat();
 }
 
@@ -1000,11 +1000,11 @@ MAC_ADDRESS(0x21212c, 0x30)
 void CChatManager::setPosition(int newPos)
 {
     if (newPos < 0)
-        newPos = m_msgCount - 1;
-    if (newPos >= m_msgCount)
-        newPos = m_msgCount - 1;
-    m_position = newPos;
-    m_changed = 1;
+        newPos = msgCount - 1;
+    if (newPos >= msgCount)
+        newPos = msgCount - 1;
+    position = newPos;
+    changed = 1;
 }
 
 VA(0x005541a0, 0x5A)
