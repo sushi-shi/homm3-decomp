@@ -266,7 +266,7 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
         s.m_goldCost[0] = 0;
         s.m_resourceCost[0] = 0;
         s.m_resourceIndex = -1;
-        s.m_type = currHero->heroArmy.m_armyTypes[i];
+        s.m_type = currHero->heroArmy.armies[i];
         s.m_count = currHero->heroArmy.numTroops[i];
         s.m_level = akCreatureTypeTraits[s.m_type].level;
         sprintf(s.m_countText, "%d", s.m_count);

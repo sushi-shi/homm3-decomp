@@ -186,7 +186,7 @@ DC_ADDRESS(0x04e180, 0x206)
 MAC_ADDRESS(0x057204, 0x318)
 void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned char inSrcRestricted, unsigned char inDestRestricted)
 {
-    g_splitWindow = new TSplitWindow(0xb1, 0x14, m_armyTypes[srcIndex]);
+    g_splitWindow = new TSplitWindow(0xb1, 0x14, armies[srcIndex]);
     if (!g_splitWindow)
         memError();
 

@@ -56,7 +56,7 @@ static void initializeCreatureBankLevel(type_creature_bank_level& traits,
         traits.m_guards.numTroops[guard] = atoi(resource[column]);
         column += 2;
         if (traits.m_guards.numTroops[guard] == 0)
-            traits.m_guards.m_armyTypes[guard] = eCreatureNone;
+            traits.m_guards.armies[guard] = eCreatureNone;
     }
 
     ++column;
@@ -126,7 +126,7 @@ unsigned char initializeCreatureBankTraits()
             for (int slot = 0; slot < CREATURE_BANK_GUARD_TYPE_COUNT + 1; ++slot) {
                 if (guardTypes[bank][slot] == eCreatureNone)
                     break;
-                level->m_guards.m_armyTypes[slot] = guardTypes[bank][slot];
+                level->m_guards.armies[slot] = guardTypes[bank][slot];
             }
             level->m_rewardCreature = rewardTypes[bank];
 
@@ -226,9 +226,9 @@ void initializeCreatureBank(type_creature_bank& bank,
     }
 
     if (random(1, 100) <= level->m_upgradeChance) {
-        TCreatureType current = bank.guards.m_armyTypes[slot];
+        TCreatureType current = bank.guards.armies[slot];
         if (gpGame->isBaseCreature(current)) {
-            TCreatureType promoted = bank.guards.m_armyTypes[slot];
+            TCreatureType promoted = bank.guards.armies[slot];
             int upgraded = gpGame->upgradedCreatureType(promoted);
             bank.guards.m_armies[slot] = upgraded;
         }

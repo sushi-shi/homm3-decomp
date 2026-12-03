@@ -255,7 +255,7 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
     // GetHitPointBonus(int) per creature.
     total_combat_value = 0;
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        TCreatureType creature = current_army->m_armyTypes[i];
+        TCreatureType creature = current_army->armies[i];
         if (creature == eCreatureNone)
             continue;
 

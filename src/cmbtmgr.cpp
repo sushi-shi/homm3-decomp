@@ -1446,7 +1446,7 @@ void combatManager::combineGroups(armyGroup* src, armyGroup* dest)
 
     int i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (dest->isMember(src->m_armyTypes[i])) {
+        if (dest->isMember(src->armies[i])) {
             dest->add(src->m_armies[i], src->numTroops[i], -1);
             src->dismiss(i);
         }

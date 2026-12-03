@@ -6776,7 +6776,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* thisHero,
                     const town* thisTown, int x, int y,
                     bool showDismiss, bool isQuickView)
 {
-    TCreatureType armyType = group.m_armyTypes[iarmy];
+    TCreatureType armyType = group.armies[iarmy];
     const int numTroops = group.numTroops[iarmy];
     unsigned char hasAngelicAlliance = 0;
     TCreatureType upgradeToType = eCreatureNone;

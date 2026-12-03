@@ -267,7 +267,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
                                  unsigned char groupAlignments)
     : CAdvPopup(x0, y0, 298, 311,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-      ArmyType(group->m_armyTypes[iarmy]),
+      ArmyType(group->armies[iarmy]),
       ArmySize(group->numTroops[iarmy]),
       ShowingOkButton(showOk)
 {

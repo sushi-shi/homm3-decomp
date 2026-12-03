@@ -1366,7 +1366,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
         // Read the native creature enum view and pass it directly to the
         // typed AI boundary; legacy Add/GetArmyName accept its int value.
-        TCreatureType type = newCreatures.m_armyTypes[i];
+        TCreatureType type = newCreatures.armies[i];
         amount = newCreatures.numTroops[i];
         if (type == eCreatureNone)
             continue;
@@ -2584,7 +2584,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
             && currentMine->m_guards.getNumArmies() == 1) {
             int guardCount = currentMine->m_guards.numTroops[0];
             if (combatMonsterEvent(
-                    currentHero, currentMine->m_guards.m_armyTypes[0],
+                    currentHero, currentMine->m_guards.armies[0],
                     &guardCount, cell, point,
                     eCreatureNone, 0, 0,
                     eCreatureNone, 0, 0)) {
@@ -5740,7 +5740,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     // Before normalization: army_group.
     armyGroup armyGroupForCombat;
     for (int i = 0; i < numGroups; ++i) {
-        armyGroupForCombat.m_armyTypes[i] = monType;
+        armyGroupForCombat.armies[i] = monType;
         armyGroupForCombat.numTroops[i] = *numMons / numGroups
                                   + (*numMons % numGroups > i);
     }
@@ -5755,13 +5755,13 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         && monType3 == eCreatureNone
         && sRandom(1, 100) <= 50) {
         TCreatureType upgraded = gpGame->upgradedCreatureType(monType);
-        armyGroupForCombat.m_armyTypes[numGroups / 2] = upgraded;
+        armyGroupForCombat.armies[numGroups / 2] = upgraded;
     }
 
     int totalGroups = numGroups;
     if (monType2 != eCreatureNone) {
         for (int i = 0; i < numGroups2; ++i) {
-            armyGroupForCombat.m_armyTypes[numGroups + i] = monType2;
+            armyGroupForCombat.armies[numGroups + i] = monType2;
             armyGroupForCombat.numTroops[numGroups + i] =
                 numMons2 / numGroups2 + (numMons2 % numGroups2 > i);
         }
@@ -5770,7 +5770,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 
     if (monType3 != eCreatureNone) {
         for (int i = 0; i < numGroups3; ++i) {
-            armyGroupForCombat.m_armyTypes[totalGroups + i] = monType3;
+            armyGroupForCombat.armies[totalGroups + i] = monType3;
             armyGroupForCombat.numTroops[totalGroups + i] =
                 numMons3 / numGroups3 + (numMons3 % numGroups3 > i);
         }
@@ -5781,11 +5781,11 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         TCreatureType tempArmies[armyGroup::ARMY_GROUP_SLOT_COUNT];
         // DC names both arrays; Mac copies their slots without memcpy calls.
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            tempArmies[slot] = armyGroupForCombat.m_armyTypes[slot];
+            tempArmies[slot] = armyGroupForCombat.armies[slot];
             tempNumTroops[slot] = armyGroupForCombat.numTroops[slot];
         }
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            armyGroupForCombat.m_armyTypes[i] =
+            armyGroupForCombat.armies[i] =
                 tempArmies[reorderMap[numGroups][numGroups3][i]];
             armyGroupForCombat.numTroops[i] =
                 tempNumTroops[reorderMap[numGroups][numGroups3][i]];

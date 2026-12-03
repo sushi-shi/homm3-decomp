@@ -276,7 +276,7 @@ static void upgradeCreatures(hero* currentHero, const town* currentTown)
         TCreatureType upgrade = g_dwellingType[currentTown->townType][dwelling + TOWN_DWELLING_COUNT];
 
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            if (currentHero->heroArmy.m_armyTypes[slot]
+            if (currentHero->heroArmy.armies[slot]
                     != g_dwellingType[currentTown->townType][dwelling])
                 continue;
 
@@ -284,7 +284,7 @@ static void upgradeCreatures(hero* currentHero, const town* currentTown)
             // into akCreatureTypeTraits.cost. Complete widens cost entries
             // from short to int; retail proves +0x20 in a 116-byte record.
             baseCost = akCreatureTypeTraits[
-                currentHero->heroArmy.m_armyTypes[slot]].cost;
+                currentHero->heroArmy.armies[slot]].cost;
             upgradeCost = akCreatureTypeTraits[upgrade].cost;
             amount = currentHero->heroArmy.numTroops[slot];
 
@@ -303,7 +303,7 @@ static void upgradeCreatures(hero* currentHero, const town* currentTown)
             for (int debitResource = 0; debitResource < NUM_RESOURCES; ++debitResource)
                 g_currentPlayer->resources[debitResource] -=
                     difference[debitResource];
-            currentHero->heroArmy.m_armyTypes[slot] = upgrade;
+            currentHero->heroArmy.armies[slot] = upgrade;
         }
     }
 }
@@ -893,7 +893,7 @@ void type_spellvalue::fillCreatureValueList()
 {
     type_creature_value creature;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        creature.type = our_hero->heroArmy.m_armyTypes[i];
+        creature.type = our_hero->heroArmy.armies[i];
         if (creature.type != eCreatureNone) {
             creature.amount = our_hero->heroArmy.numTroops[i];
             creature.value = akCreatureTypeTraits[creature.type].AI_value
@@ -1359,7 +1359,7 @@ static long valueOfHillFort(const hero* currentHero,
     long value = 0;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType creature = currentHero->heroArmy.m_armyTypes[slot];
+        TCreatureType creature = currentHero->heroArmy.armies[slot];
         if (creature == eCreatureNone)
             continue;
 
@@ -1650,7 +1650,7 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
     if (complexChoice) {
         for (int group = 0; group < armyGroup::ARMY_GROUP_SLOT_COUNT;
              group++) {
-            TCreatureType creature = ourHero->heroArmy.m_armyTypes[group];
+            TCreatureType creature = ourHero->heroArmy.armies[group];
             if (creature != eCreatureNone) {
                 const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
                 long value = traits.AI_value
@@ -2666,7 +2666,7 @@ void aiVisitHillFort(hero* currentHero)
     long cost[NUM_RESOURCES];
 
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        TCreatureType creature = currentHero->heroArmy.m_armyTypes[i];
+        TCreatureType creature = currentHero->heroArmy.armies[i];
         if (creature == eCreatureNone)
             continue;
         TCreatureType upgrade = gpGame->upgradedCreatureType(creature);
@@ -2687,7 +2687,7 @@ void aiVisitHillFort(hero* currentHero)
         if (resource > GOLD) {
             for (resource = 0; resource <= GOLD; resource++)
                 g_currentPlayer->resources[resource] -= cost[resource];
-            currentHero->heroArmy.m_armyTypes[i] = upgrade;
+            currentHero->heroArmy.armies[i] = upgrade;
         }
     }
 }

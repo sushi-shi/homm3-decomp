@@ -430,14 +430,14 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
 
     int numStacks = 0;
     for (int n = 0; n < armyGroup::ARMY_GROUP_SLOT_COUNT; n++) {
-        if (who->heroArmy.m_armyTypes[n] != eCreatureNone)
+        if (who->heroArmy.armies[n] != eCreatureNone)
             numStacks++;
     }
 
     if (numStacks > 0) {
         id = BOTTOM_VIEW_HERO_ARMY_1_SPRITE_ID;
         for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; j++) {
-            TCreatureType type = who->heroArmy.m_armyTypes[j];
+            TCreatureType type = who->heroArmy.armies[j];
             if (type != eCreatureNone) {
                 Widgets.push_back(new iconWidget(g_heroArmyCoords[j][0],
                     g_heroArmyCoords[j][1], 32, 32, id++, "cprsmall.def",

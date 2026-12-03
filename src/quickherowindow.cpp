@@ -110,7 +110,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
             thisHero->disguiseLevel <= eMasteryAdvanced) {
             // Native armyGroup record 0x1a9d owns TCreatureType[7]
             // (array 0x1bf7); both disguise and display scans read that view.
-            const TCreatureType* currentArmy = thisHero->heroArmy.m_armyTypes;
+            const TCreatureType* currentArmy = thisHero->heroArmy.armies;
             for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT;
                  ++slot, ++currentArmy) {
                 TCreatureType creature = *currentArmy;
@@ -145,7 +145,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
         // out of the neighboring numTroops member.
         int displaySlot = 0;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            TCreatureType creature = thisHero->heroArmy.m_armyTypes[slot];
+            TCreatureType creature = thisHero->heroArmy.armies[slot];
             if (creature == eCreatureNone)
                 continue;
             if (disguiseCreature != eCreatureNone)

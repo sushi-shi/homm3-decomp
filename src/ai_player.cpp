@@ -1939,7 +1939,7 @@ static void moveCreatures(armyGroup* army, TCreatureType type, short amount)
     short weakestSlot = -1;
     for (short candidate = 0;
          candidate < armyGroup::ARMY_GROUP_SLOT_COUNT; ++candidate) {
-        long value = -akCreatureTypeTraits[army->m_armyTypes[candidate]].AI_value
+        long value = -akCreatureTypeTraits[army->armies[candidate]].AI_value
             * army->numTroops[candidate];
         if (value > weakestValue) {
             weakestValue = value;
@@ -2011,7 +2011,7 @@ MAC_ADDRESS(0x02fad0, 0xe0)
 void type_AI_creature_swapper::addCreatures(
     TCreatureType type, short amount, short slot)
 {
-    TCreatureType oldType = army->m_armyTypes[slot];
+    TCreatureType oldType = army->armies[slot];
     army_value_increase += akCreatureTypeTraits[type].AI_value * amount;
     if (oldType != type && oldType != eCreatureNone) {
         army_value_increase -= akCreatureTypeTraits[oldType].AI_value
@@ -2036,7 +2036,7 @@ long type_AI_creature_swapper::doBestSwap(bool canTakeAll)
     getAlignments();
 
     for (short source = 0; source < armyGroup::ARMY_GROUP_SLOT_COUNT; ++source) {
-        TCreatureType type = adjacent_army->m_armyTypes[source];
+        TCreatureType type = adjacent_army->armies[source];
         if (type == eCreatureNone)
             continue;
         short count = adjacent_army->numTroops[source];
@@ -2069,7 +2069,7 @@ long type_AI_creature_swapper::doBestSwap(bool canTakeAll)
     if (bestValue <= 0)
         return bestValue;
 
-    TCreatureType swapType = adjacent_army->m_armyTypes[bestSourceSlot];
+    TCreatureType swapType = adjacent_army->armies[bestSourceSlot];
     if (static_cast<short>(adjacent_army->numTroops[bestSourceSlot])
         == bestAmount)
         adjacent_army->dismiss(bestSourceSlot);
@@ -2164,7 +2164,7 @@ void type_AI_creature_swapper::dumpExtraCreature()
         return;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = army->m_armyTypes[slot];
+        TCreatureType type = army->armies[slot];
         if (type != eCreatureNone) {
             if (adjacent_army->getNumArmies()
                     == armyGroup::ARMY_GROUP_SLOT_COUNT
@@ -2183,7 +2183,7 @@ void type_AI_creature_swapper::dumpExtraCreature()
                     || army->getNumArmies() == 1)
                     return;
             } else {
-                army->m_armyTypes[slot] = type;
+                army->armies[slot] = type;
                 army->numTroops[slot] = count;
             }
         }
@@ -2213,7 +2213,7 @@ long type_AI_creature_swapper::chooseWeakestArmy(
     for (shooterSlot = 0;
          shooterSlot < armyGroup::ARMY_GROUP_SLOT_COUNT;
          ++shooterSlot) {
-        TCreatureType type = army->m_armyTypes[shooterSlot];
+        TCreatureType type = army->armies[shooterSlot];
         if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
             ++shooterCount;
@@ -2227,13 +2227,13 @@ long type_AI_creature_swapper::chooseWeakestArmy(
 
     int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (army->m_armyTypes[slot] == eCreatureNone)
+        if (army->armies[slot] == eCreatureNone)
             continue;
 
         int groupedAlignment;
-        const TCreatureTypeTraits& traits = akCreatureTypeTraits[army->m_armyTypes[slot]];
+        const TCreatureTypeTraits& traits = akCreatureTypeTraits[army->armies[slot]];
         if (checkAlignments) {
-            int alignment = gpGame->getAlignment(army->m_armyTypes[slot]);
+            int alignment = gpGame->getAlignment(army->armies[slot]);
             groupedAlignment = normalizeAlignment(alignment);
             if (alignments[groupedAlignment + 1] != 1)
                 continue;
@@ -2298,7 +2298,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
             int index;
             for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT;
                  ++index) {
-                TCreatureType current = army->m_armyTypes[index];
+                TCreatureType current = army->armies[index];
                 if (current != eCreatureNone
                     && !(akCreatureTypeTraits[current].attributes
                          & creatureNoMorale)
@@ -2321,7 +2321,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     int slowestSpeed = 20;
     int index;
     for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        TCreatureType current = army->m_armyTypes[index];
+        TCreatureType current = army->armies[index];
         if (current != eCreatureNone) {
             slowestSpeed = min(
                 slowestSpeed, akCreatureTypeTraits[current].speed);
@@ -2339,7 +2339,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
 
     slot = -1;
     for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-        if (army->m_armyTypes[index] == type) {
+        if (army->armies[index] == type) {
             slot = index;
             if (mustReplaceCreature)
                 return -1;
@@ -2350,7 +2350,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     if (!badMorale && !mustReplaceCreature
         && (army->getNumArmies() < 6 || !adjacent_army)) {
         for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
-            if (army->m_armyTypes[index] == eCreatureNone) {
+            if (army->armies[index] == eCreatureNone) {
                 slot = index;
                 return value;
             }
@@ -2361,7 +2361,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
         (traits->attributes & creatureShootingArmy) != 0, badMorale);
     if (slot < 0)
         return 0;
-    return value - akCreatureTypeTraits[army->m_armyTypes[slot]].AI_value
+    return value - akCreatureTypeTraits[army->armies[slot]].AI_value
         * army->numTroops[slot];
 }
 
@@ -2599,12 +2599,12 @@ void aiConsolidateArmy(armyGroup& currentArmy)
 {
     for (int first = 0; first < armyGroup::ARMY_GROUP_SLOT_COUNT - 1;
          ++first) {
-        TCreatureType type = currentArmy.m_armyTypes[first];
+        TCreatureType type = currentArmy.armies[first];
         if (type != eCreatureNone) {
             for (int duplicate = first + 1;
                 duplicate < armyGroup::ARMY_GROUP_SLOT_COUNT;
                 ++duplicate) {
-                if (currentArmy.m_armyTypes[duplicate] == type) {
+                if (currentArmy.armies[duplicate] == type) {
                     currentArmy.numTroops[first] +=
                         currentArmy.numTroops[duplicate];
                     currentArmy.dismiss(duplicate);
@@ -2622,7 +2622,7 @@ void aiArrangeArmy(armyGroup& currentArmy)
     std::vector<type_creature_value> values;
     type_creature_value entry;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        TCreatureType type = currentArmy.m_armyTypes[i];
+        TCreatureType type = currentArmy.armies[i];
         if (type != eCreatureNone) {
             entry.type = type;
             entry.amount = static_cast<short>(currentArmy.numTroops[i]);
@@ -2651,7 +2651,7 @@ void aiArrangeArmy(armyGroup& currentArmy)
         entry = values[walker];
         if (!(akCreatureTypeTraits[entry.type].attributes
               & creatureShootingArmy)) {
-            while (currentArmy.m_armyTypes[freeSlot] != eCreatureNone)
+            while (currentArmy.armies[freeSlot] != eCreatureNone)
                 ++freeSlot;
             currentArmy.add(entry.type, entry.amount, freeSlot);
         }
@@ -2690,7 +2690,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
 
     int k;
     for (k = 0; k < armyGroup::ARMY_GROUP_SLOT_COUNT; ++k) {
-        TCreatureType type = enemy.m_armyTypes[k];
+        TCreatureType type = enemy.armies[k];
         if (type == eCreatureNone)
             continue;
         long value = static_cast<long>(
@@ -2708,7 +2708,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
     // strongest enemy stack's value (five times it here) is cut to 16 bits.
     int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = currentArmy.m_armyTypes[slot];
+        TCreatureType type = currentArmy.armies[slot];
         if (type != eCreatureNone
             && (akCreatureTypeTraits[type].attributes & creatureShootingArmy)) {
             openSlots -= splitArmy(&currentArmy, slot, enemyMaxValue * 5,
@@ -2726,7 +2726,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
     long walkerCount = 0;
     int m;
     for (m = 0; m < armyGroup::ARMY_GROUP_SLOT_COUNT; ++m) {
-        TCreatureType type = currentArmy.m_armyTypes[m];
+        TCreatureType type = currentArmy.armies[m];
         if (type == eCreatureNone)
             continue;
         if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
@@ -2749,7 +2749,7 @@ static void splitArmies(hero* currentHero, const hero* enemyHero,
     if (splitsNeeded < openSlots)
         openSlots = splitsNeeded;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = currentArmy.m_armyTypes[slot];
+        TCreatureType type = currentArmy.armies[slot];
         if (type == eCreatureNone)
             continue;
         if (akCreatureTypeTraits[type].attributes & creatureShootingArmy)
@@ -2781,7 +2781,7 @@ MAC_ADDRESS(0x031150, 0xf8)
 static long splitArmy(armyGroup* currentArmy, short index, short limit,
                       short openSlots)
 {
-    TCreatureType type = currentArmy->m_armyTypes[index];
+    TCreatureType type = currentArmy->armies[index];
     int pieces = akCreatureTypeTraits[type].AI_value
         * currentArmy->numTroops[index] / limit;
     if (pieces > openSlots + 1)
@@ -2792,7 +2792,7 @@ static long splitArmy(armyGroup* currentArmy, short index, short limit,
         return 0;
     int remaining = pieces;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        if (currentArmy->m_armyTypes[slot] == eCreatureNone) {
+        if (currentArmy->armies[slot] == eCreatureNone) {
             long per = currentArmy->numTroops[index] / remaining;
             currentArmy->add(type, per, slot);
             currentArmy->numTroops[index] -= per;
@@ -4271,7 +4271,7 @@ static bool considerHiring(long playerId, hero* candidate)
     long total = totalArtifactValue(candidate, playerId);
     int slot;
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType type = candidate->heroArmy.m_armyTypes[slot];
+        TCreatureType type = candidate->heroArmy.armies[slot];
         if (type != eCreatureNone) {
             const int* creatureCost = akCreatureTypeTraits[type].cost;
             double troops = candidate->heroArmy.numTroops[slot];
@@ -5055,7 +5055,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
 
     case eArtifactAmmoCart: {
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            TCreatureType creature = owner->heroArmy.m_armyTypes[i];
+            TCreatureType creature = owner->heroArmy.armies[i];
             if (creature != eCreatureNone
                 && (akCreatureTypeTraits[creature].attributes
                     & creatureShootingArmy)) {
@@ -5070,7 +5070,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
         int firstAid = static_cast<int>(
             owner->getFirstAidFactor() * 25.0f);
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            TCreatureType creature = owner->heroArmy.m_armyTypes[i];
+            TCreatureType creature = owner->heroArmy.armies[i];
             if (creature != eCreatureNone) {
                 const TCreatureTypeTraits& traits =
                     akCreatureTypeTraits[creature];
@@ -5238,7 +5238,7 @@ static long getFullValue(const hero* ourHero)
     long value = 0;
 
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        TCreatureType creature = ourHero->heroArmy.m_armyTypes[i];
+        TCreatureType creature = ourHero->heroArmy.armies[i];
         if (creature != eCreatureNone) {
             unsigned char hasAlliance;
             if (ourHero->playerOwner >= 0)

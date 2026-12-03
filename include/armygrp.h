@@ -919,7 +919,7 @@ public:
     // one in townmgr.cpp.
     union {
         int m_armies[ARMY_GROUP_SLOT_COUNT];
-        TCreatureType m_armyTypes[ARMY_GROUP_SLOT_COUNT];
+        TCreatureType armies[ARMY_GROUP_SLOT_COUNT];
     };
 
     armyGroup();

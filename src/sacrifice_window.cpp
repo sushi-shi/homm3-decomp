@@ -884,7 +884,7 @@ void type_sacrifice_window::updateCreatureOffering(
         creatureType = eCreatureNone;
         creature.m_amount = 0;
     } else {
-        creatureType = current_hero->heroArmy.m_armyTypes[creature.m_group];
+        creatureType = current_hero->heroArmy.armies[creature.m_group];
         available = current_hero->heroArmy.numTroops[creature.m_group];
     }
 
@@ -1495,7 +1495,7 @@ void type_sacrifice_window::setCreatureSacrifice(long slot, long newAmount)
     if (creature_offerings[slot].m_amount == newAmount)
         return;
 
-    TCreatureType creatureType = current_hero->heroArmy.m_armyTypes[slot];
+    TCreatureType creatureType = current_hero->heroArmy.armies[slot];
     long value = sacrificeValue(creatureType);
     long oldExperience = static_cast<long>(
         (value * creature_offerings[slot].m_amount)
@@ -1632,7 +1632,7 @@ void type_sacrifice_window::creatureClick(
             return;
         }
 
-        TCreatureType creatureType = current_hero->heroArmy.m_armyTypes[slot];
+        TCreatureType creatureType = current_hero->heroArmy.armies[slot];
         long amount = creature_offerings[slot].m_amount;
         if (leftPane)
             amount = current_hero->heroArmy.numTroops[slot] - amount;
@@ -1657,13 +1657,13 @@ void type_sacrifice_window::creatureClick(
         updateCreatureOffering(current_creature);
         updateCreatureOffering(creature_offerings[slot]);
 
-        if (current_hero->heroArmy.m_armyTypes[slot] == eCreatureNone) {
+        if (current_hero->heroArmy.armies[slot] == eCreatureNone) {
             creature_name_widget->setVisible(false);
         } else {
             std::string buffer;
             buffer = formatString(
                 (*g_generalText)[GENERAL_TEXT_SACRIFICE_CREATURE_NAME],
-                getArmyName(current_hero->heroArmy.m_armyTypes[slot], 0));
+                getArmyName(current_hero->heroArmy.armies[slot], 0));
             creature_name_widget->setText(buffer.c_str());
             creature_name_widget->setVisible(true);
             creature_offerings[slot].m_offeringSelectionFrame->setVisible(true);
@@ -1910,7 +1910,7 @@ void type_skeleton_window::updateButtons()
 {
     long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        long creatureType = armies[1]->m_armyTypes[i];
+        long creatureType = armies[1]->armies[i];
         if (creatureType == eCreatureNone)
             continue;
         if (creatureType != g_deathCreature[creatureType])
@@ -1925,7 +1925,7 @@ DC_ADDRESS(0x127b68, 0x2e8)
 MAC_ADDRESS(0x15c570, 0x3e4)
 void type_skeleton_window::update(long group, long index)
 {
-    TCreatureType type = armies[group]->m_armyTypes[index];
+    TCreatureType type = armies[group]->armies[index];
     if (type == eCreatureNone) {
         army_widget[group][index]->setVisible(false);
         army_label[group][index]->setVisible(false);
@@ -1982,7 +1982,7 @@ MAC_ADDRESS(0x15c954, 0x294)
 void type_skeleton_window::creatureClick(
     long side, long slot, unsigned char rightClick)
 {
-    TCreatureType creatureType = armies[side]->m_armyTypes[slot];
+    TCreatureType creatureType = armies[side]->armies[slot];
 
     if (rightClick
         || (slot == selected_index && side == selected_group)) {
@@ -2004,18 +2004,18 @@ void type_skeleton_window::creatureClick(
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     } else {
         if (creatureType
-            == armies[selected_group]->m_armyTypes[selected_index]) {
+            == armies[selected_group]->armies[selected_index]) {
             armies[side]->add(
                 creatureType,
                 armies[selected_group]->numTroops[selected_index], slot);
             armies[selected_group]->dismiss(selected_index);
         } else {
             long troops = armies[side]->numTroops[slot];
-            armies[side]->m_armyTypes[slot] =
-                armies[selected_group]->m_armyTypes[selected_index];
+            armies[side]->armies[slot] =
+                armies[selected_group]->armies[selected_index];
             armies[side]->numTroops[slot] =
                 armies[selected_group]->numTroops[selected_index];
-            armies[selected_group]->m_armyTypes[selected_index] = creatureType;
+            armies[selected_group]->armies[selected_index] = creatureType;
             armies[selected_group]->numTroops[selected_index] = troops;
         }
         select_border[selected_group][selected_index]->setVisible(false);
@@ -2126,12 +2126,12 @@ MAC_ADDRESS(0x15d028, 0x84)
 static void moveAllArmies(armyGroup* source, armyGroup* dest)
 {
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (source->m_armyTypes[i] == eCreatureNone)
+        if (source->armies[i] == eCreatureNone)
             continue;
         long destIndex = i;
-        if (dest->m_armyTypes[i] != eCreatureNone)
+        if (dest->armies[i] != eCreatureNone)
             destIndex = -1;
-        dest->add(source->m_armyTypes[i], source->numTroops[i], destIndex);
+        dest->add(source->armies[i], source->numTroops[i], destIndex);
         source->dismiss(i);
     }
 }
@@ -2211,7 +2211,7 @@ int type_skeleton_window::sacrifice(message& msg)
         type_skeleton_window* window =
             static_cast<type_skeleton_window*>(msg.window);
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            TCreatureType creatureType = window->armies[1]->m_armyTypes[i];
+            TCreatureType creatureType = window->armies[1]->armies[i];
             if (creatureType == eCreatureNone)
                 continue;
             if (creatureType == g_deathCreature[creatureType])
@@ -2224,7 +2224,7 @@ int type_skeleton_window::sacrifice(message& msg)
             sample* newSample = ResourceManager::GetSample(gText);
             window->death_samples.push_back(newSample);
             gpSoundManager->memorySample(newSample);
-            window->armies[1]->m_armyTypes[i] = g_deathCreature[creatureType];
+            window->armies[1]->armies[i] = g_deathCreature[creatureType];
             window->update(1, i);
         }
         window->updateButtons();
