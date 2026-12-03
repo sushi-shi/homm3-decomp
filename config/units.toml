@@ -889,7 +889,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "rmg"
 module = "rmg"
 source = "src/rmg.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "random_object_placer"
@@ -925,7 +925,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "rmg_terrain"
 module = "rmg"
 source = "src/rmg_terrain.cpp"
-flags = "game_o2_mt_gr_windows"
+flags = "game_o2_mt_gr_windows_yx"
 
 [[unit]]
 unit = "objnames"

@@ -13,7 +13,6 @@
 #include "rmg_terrain.h"
 #include "lineplacement.h"
 #include "tiles.h"
-#include "terrain.h"
 
 // Complete-only pattern globals: retail cinit 0x55ed70/0x55f2f0 passes the
 // array and count to the shared support constructor, then registers cleanup

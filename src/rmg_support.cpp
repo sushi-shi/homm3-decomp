@@ -4,20 +4,28 @@
 // selectFrame between the table destructor and the neighbour-mask helper).
 
 // Retail keeps these ordinary helpers out of line in CreateRiver.  Their
-// declarations remain visible through rmg.h, while placing the definitions in
+// declarations are lineplacement.h's, while placing the definitions in
 // this companion translation unit reproduces the natural body-visibility
 // boundary without source-false inline controls.
+//
+// The source does not read rmg.h: rmg.h reads terrain.h, and this object runs
+// no mask initializers in the game (nothing in the table between
+// levelupwindow's run 0x4f84b0 and mainmenu's 0x4faed0) or in the map editor
+// (none between 0x45804c and 0x458fb1, around its code at 0x4587ed).
 #include "va.h"
 
 #include <algorithm>
 #include <math.h>
 #include <stdlib.h>
+// Retail's object ends with the <string> guard (0x4fa570); rmg.h used to
+// bring the header. Written here it stands, as in the other game sources
+// that name it, for the header the game's build gave every source.
+#include <string>
 
 #include "exceptions.h"
-#include "rmg.h"
-#include "rmg_terrain.h"
 #include "lineplacement.h"
-#include "tiles.h"
+#include "rmg_terrain_tile.h"
+#include "TilePoint.h"
 
 VA(0x004f9be0, 0xb7)
 MAC_ADDRESS(0x22210c, 0x1ec)

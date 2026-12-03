@@ -1040,7 +1040,8 @@ build build/objdiff/base/rmg.obj: cl src/rmg.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /YX
   unit = rmg
 build rmg: phony build/objdiff/base/rmg.obj
 build build/objdiff/base/random_object_placer.obj: cl $
@@ -1085,7 +1086,8 @@ build build/objdiff/base/rmg_terrain.obj: cl src/rmg_terrain.cpp | $
     scripts/homm3/core/cc_wrap.py scripts/homm3/core/project.py $
     scripts/homm3/core/compile_receipt.py config/units.toml $
     config/project.toml
-  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS /FInew
+  flags = /nologo /c /O2 /Ob2 /Oy- /Op /MT /Gr /GX /DNDEBUG /D_WINDOWS $
+      /FInew /YX
   unit = rmg_terrain
 build rmg_terrain: phony build/objdiff/base/rmg_terrain.obj
 build build/objdiff/base/objnames.obj: cl src/objnames.cpp | $

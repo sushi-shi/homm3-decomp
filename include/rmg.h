@@ -9,6 +9,13 @@
 #include <string>
 #include <vector>
 
+// The masks of terrain.h open this header's own declarations: every object
+// that reads rmg.h runs the ten mask initializers in all three retail images
+// (docs/reference/link-layout.md, "Sources compiled against a precompiled
+// header"), and in rmg's and the terrain-placement object's precompiled
+// streams the masks stand directly ahead of objecttype.h's bodies.
+#include "terrain.h"
+#include "objecttype.h"
 #include "advmgr_objects.h"
 #include "heroid.h"
 #include "terrain_type.h"
