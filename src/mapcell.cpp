@@ -2145,7 +2145,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 
     scholarInfo->m_primary = 3;
     scholarInfo->m_secondary = -1;
-    scholarInfo->m_spell = -1;
+    scholarInfo->spell = -1;
 
     // Dreamcast mapcell.cpp:2333 calls ExtraInfoUnion::GetScholarAward.
     switch (scholarObject->getScholarAward()) {
@@ -2182,10 +2182,10 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
                     && !gpGame->m_spellDisabledInfo[spell])
                     candidates.push_back(spell);
             }
-            scholarInfo->m_spell =
+            scholarInfo->spell =
                 candidates[random(0, candidates.size() - 1)];
         } else {
-            scholarInfo->m_spell = value;
+            scholarInfo->spell = value;
         }
         break;
     }

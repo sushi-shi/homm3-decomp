@@ -190,7 +190,7 @@ public:
     signed long m_award : 3;
     signed long m_primary : 3;
     signed long m_secondary : 7;
-    signed long m_spell : 10;
+    signed long spell : 10;
     unsigned long m_tail : 9;
 };
 SIZE(ScholarInfo, 4);
@@ -1523,7 +1523,7 @@ inline TSecondarySkill ExtraInfoUnion::getScholarSecondarySkill() const
 DC_ADDRESS(0x09c8bc, 0xc)
 inline SpellID ExtraInfoUnion::getScholarSpell() const
 {
-    return SpellID(m_scholarInfo.m_spell);
+    return SpellID(m_scholarInfo.spell);
 }
 
 // E:\gamedcs\MapCell.h:1089
@@ -1534,7 +1534,7 @@ inline void ExtraInfoUnion::setScholar(ScholarAwards award, TPrimarySkill primar
     m_scholarInfo.m_award = award;
     m_scholarInfo.m_primary = primary;
     m_scholarInfo.m_secondary = secondary;
-    m_scholarInfo.m_spell = spell;
+    m_scholarInfo.spell = spell;
 }
 
 // The corpse's four MapCell.h accessors, named and decorated by the
