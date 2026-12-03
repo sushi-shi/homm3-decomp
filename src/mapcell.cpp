@@ -2369,8 +2369,8 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
     Sign tempSign;
     char padding[4];
 
-    if (NewSMapHeader::readString(infile, tempSign.m_signText) > 0)
-        tempSign.m_hasText = 1;
+    if (NewSMapHeader::readString(infile, tempSign.signText) > 0)
+        tempSign.hasText = 1;
 
     gpGame->m_signs.push_back(tempSign);
     signObject->m_extraInfo = gpGame->m_signs.size() - 1;

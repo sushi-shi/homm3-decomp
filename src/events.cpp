@@ -4758,8 +4758,8 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         int signIndex = cell->m_extraInfo;
         if (signIndex == -1)
             break;
-        if (gpGame->m_signs[signIndex].m_hasText) {
-            normalDialog(gpGame->m_signs[signIndex].m_signText.c_str(),
+        if (gpGame->m_signs[signIndex].hasText) {
+            normalDialog(gpGame->m_signs[signIndex].signText.c_str(),
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             normalDialog(g_randomSignText[point.x % 25],
@@ -4851,8 +4851,8 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
         int signIndex = cell->m_extraInfo;
         if (signIndex == -1)
             break;
-        if (gpGame->m_signs[signIndex].m_hasText) {
-            normalDialog(gpGame->m_signs[signIndex].m_signText.c_str(),
+        if (gpGame->m_signs[signIndex].hasText) {
+            normalDialog(gpGame->m_signs[signIndex].signText.c_str(),
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
             normalDialog(g_randomSignText[point.x % 25],

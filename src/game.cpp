@@ -675,14 +675,14 @@ int game::loadSignPool(TAbstractFile* infile)
     // byte.
     m_signs.resize(charBuffer);
     for (x = 0; x < m_signs.size(); ++x) {
-        count = loadString(infile, m_signs[x].m_signText);
+        count = loadString(infile, m_signs[x].signText);
         if (count < 0)
             return -1;
 
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        m_signs[x].m_hasText = charBuffer != 0;
+        m_signs[x].hasText = charBuffer != 0;
     }
     return 0;
 }
@@ -703,11 +703,11 @@ int game::saveSignPool(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < m_signs.size(); ++x) {
-        count = saveString(outfile, m_signs[x].m_signText);
+        count = saveString(outfile, m_signs[x].signText);
         if (count < 0)
             return -1;
 
-        charBuffer = m_signs[x].m_hasText;
+        charBuffer = m_signs[x].hasText;
         count = outfile->write(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(char))
             return -1;

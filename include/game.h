@@ -720,11 +720,11 @@ SIZE(TBlackMarket, 0x1c);
 
 class Sign {
 public:
-    unsigned char m_hasText;
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_signText;
+    unsigned char hasText;
+    std::basic_string<char, std::char_traits<char>, std::allocator<char> > signText;
 
     DC_ADDRESS(0x0bce54, 0x28)
-    Sign() : m_hasText(0) {}
+    Sign() : hasText(0) {}
 };
 SIZE(Sign, 0x14);
 
