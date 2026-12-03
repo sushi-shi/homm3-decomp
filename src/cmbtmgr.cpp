@@ -694,7 +694,7 @@ int combatManager::open(int newPriority)
     priority = newPriority;
     id = 0x200;
     status = STATUS_ACTIVE;
-    strcpy(m_mgrName,
+    strcpy(cMgrName,
            DATA_COMPGEN(0x0066fecc, combatManagerName, "combatManager"));
 
     if (m_creaturePlacement

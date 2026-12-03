@@ -782,7 +782,7 @@ int advManager::open(int newPriority)
     status = STATUS_ACTIVE;
     priority = newPriority;
     id = 0x400;
-    strcpy(m_mgrName,
+    strcpy(cMgrName,
            DATA_COMPGEN(0x00660294, advManagerMgrName, "advManager"));
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 

@@ -133,7 +133,7 @@ mouseManager::mouseManager()
     Busy = 0;
     Set = INVALID_SET;
     status = 0;
-    strcpy(m_mgrName, DATA_COMPGEN(0x00681618, mouseManagerName, "mouseManager"));
+    strcpy(cMgrName, DATA_COMPGEN(0x00681618, mouseManagerName, "mouseManager"));
     Frame = -1;
     Sprite = NULL;
     DisableCount = 0;

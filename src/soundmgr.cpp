@@ -253,7 +253,7 @@ int soundManager::open(int newPriority)
     id = 16;
     priority = -1;
     status = STATUS_ACTIVE;
-    strcpy(m_mgrName, DATA_COMPGEN(
+    strcpy(cMgrName, DATA_COMPGEN(
         0x00684b0c, soundManagerName, "soundManager"));
     return 0;
 }

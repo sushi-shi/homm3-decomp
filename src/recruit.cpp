@@ -438,7 +438,7 @@ int recruitUnit::open(int newPriority)
     priority = newPriority;
     id = 0x4000;
     status = STATUS_ACTIVE;
-    strcpy(m_mgrName,
+    strcpy(cMgrName,
         DATA_COMPGEN(0x00682a18, recruitManagerName, "recruitManager"));
 
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {

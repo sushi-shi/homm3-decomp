@@ -25,7 +25,7 @@ public:
     baseManager* prevManager;
     int id;
     int priority;
-    char m_mgrName[32];
+    char cMgrName[32];
     int status;
 
     // Original: baseManager::SetStatus; basemgr.h:41

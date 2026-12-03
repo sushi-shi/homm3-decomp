@@ -1665,7 +1665,7 @@ int townManager::open(int newPriority)
     status = STATUS_ACTIVE;
     id = 0x800;
     priority = newPriority;
-    strcpy(m_mgrName, "townManager");
+    strcpy(cMgrName, "townManager");
     gpInputManager->flush();
 
     if (currTown->garrisonHero != -1)

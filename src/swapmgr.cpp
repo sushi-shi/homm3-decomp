@@ -933,7 +933,7 @@ int swapManager::open(int newPriority)
     id = 0x100;
     priority = newPriority;
     status = STATUS_ACTIVE;
-    strcpy(m_mgrName,
+    strcpy(cMgrName,
            DATA_COMPGEN(0x00688518, swapManagerName, "swapManager"));
 
     if (g_dPlay) {

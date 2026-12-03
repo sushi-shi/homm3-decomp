@@ -160,7 +160,7 @@ int inputManager::open(int kFilter)
     id = 4;
     priority = -1;
     status = STATUS_ACTIVE;
-    strcpy(m_mgrName, DATA_COMPGEN(0x0067f544, inputManagerName, "inputManager"));
+    strcpy(cMgrName, DATA_COMPGEN(0x0067f544, inputManagerName, "inputManager"));
     return 0;
 }
 

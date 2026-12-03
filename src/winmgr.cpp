@@ -80,7 +80,7 @@ int heroWindowManager::open(int newPriority)
     priority = newPriority;
     id = 32;
     status = STATUS_ACTIVE;
-    strcpy(m_mgrName,
+    strcpy(cMgrName,
            DATA_COMPGEN(0x0068d260, heroWindowManagerName,
                         "heroWindowManager"));
     return 0;
