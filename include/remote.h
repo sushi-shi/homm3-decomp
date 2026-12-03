@@ -531,7 +531,7 @@ SIZE(CNetMsgHandler, 0x0c);
 // header-origin COMDATs, emitted beside CNetMsgHandler::Copy.
 class CNetMsgHandlerPause : public CNetMsgHandler {
 public:
-    CNetMsgHandler* m_netMsgHandlerSave;  // +0x0c
+    CNetMsgHandler* m_pNetMsgHandlerSave;  // +0x0c
     CNetMsgHandlerPause();
     virtual ~CNetMsgHandlerPause();
 

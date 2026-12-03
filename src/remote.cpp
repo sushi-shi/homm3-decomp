@@ -2837,7 +2837,7 @@ MAC_ADDRESS(0x215c28, 0x6c)
 CNetMsgHandlerPause::CNetMsgHandlerPause()
 {
     if (g_dPlay) {
-        m_netMsgHandlerSave = g_dPlay->getNetMsgHandler();
+        m_pNetMsgHandlerSave = g_dPlay->getNetMsgHandler();
         g_dPlay->setNetMsgHandler(this);
     }
 }
@@ -2865,7 +2865,7 @@ DC_ADDRESS(0x11f498, 0x38)
 CNetMsgHandlerPause::~CNetMsgHandlerPause()
 {
     if (g_dPlay)
-        g_dPlay->setNetMsgHandler(m_netMsgHandlerSave);
+        g_dPlay->setNetMsgHandler(m_pNetMsgHandlerSave);
 }
 
 VA(0x00557f80, 0x31)
