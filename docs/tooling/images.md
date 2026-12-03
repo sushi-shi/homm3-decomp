@@ -222,5 +222,15 @@ homm3 --image h3maped delink
 homm3 --image h3maped status update --write-readme
 ```
 
+Compile before the first delink. Label extraction binds each `VA_COMPGEN`
+claim to the name the unit's base object gives that compiler-generated body,
+so a `homm3 --image KEY delink --unit U` run in a fresh worktree, before the
+image's objects exist, leaves every such claim on its `__h3cg$...`
+placeholder. The next `build --fast` then compiles everything and stops in
+normalize with `unclaimed semantic compiler functions: __h3cg$<unit>$...`.
+A delink after the compile binds them: `delink --unit U` for the units being
+scored (the others keep their placeholders and are not scored), or the whole
+`homm3 --image KEY delink`.
+
 The game's commands, ledger, README block and gates are unchanged by any of
 these.

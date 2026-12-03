@@ -6,11 +6,11 @@ headers	0
 rich	35
 imports	388
 rsrc	0
-code-exact	50
+code-exact	62
 code-order	157
 code-unplaced	1362
 code-absent	1263
-data	3295
+data	443
 data-unplaced	3164
 bss-conflicts	0
 untranslated	13

@@ -180,6 +180,55 @@ Map editor, 210 entries, 109 of retail's and 101 of the candidate's:
   differ. `artifact`, the Libraries' guards and the four library
   initializers are as in the campaign editor.
 
+## Compile paths and seconds
+
+Both editors were compiled with `/GR`, so every polymorphic class of an
+anonymous namespace left its scope `?%<path><number>@` in an RTTI type
+descriptor: 174 descriptors in the map editor (172 in 24 `Editor\` objects, 2
+in the Libraries archive's `resourcemanager`) and 41 in the campaign editor
+(39 in 6 `CampaignEditor\` objects and the same 2). The path is the one the
+IDE gave CL, and the number inverts to the compile second
+([anonymous-namespace names](../vc6/anonymous-namespace-names.md));
+`config/retail/<image>/source-paths.tsv` holds every unit's row. What they
+say about the project:
+
+- The directories are `C:\Dev\Heroes 3 Exp 2\Editor\`, `...\CampaignEditor\`
+  and `...\Libraries\ResourceManager\`.
+- The applications' main sources are `Map Editor.cpp` and `Campaign
+  Editor.cpp` (AppWizard's names for projects called "Map Editor" and
+  "Campaign Editor"). `src/objecttype.cpp` is `Editor\ObjectType.cpp` and
+  `src/rmg_terrain.cpp` is `Editor\TerrainPlacement.cpp`.
+- `ResourceManager.cpp` was compiled once (2000-09-01 01:35:26 UTC): both
+  editors hold the same number, so they linked one Libraries archive.
+  `TownTypeTraits.cpp` was compiled once per editor, from each project's own
+  directory (01:41:52 and 01:43:34).
+- The map editor's 24 units were compiled between 01:35:47 and 01:41:53 in two
+  alphabetical runs, `BlackBoxPropsContentsPage` .. `ToolkitBase` (01:35:47 ..
+  01:39:21) and `ObjectType`, `Quest`, `QuestLocation`,
+  `random_object_placer`, `SeersHut`, `TerrainPlacement`, `TownTypeTraits`,
+  `VictoryCondition` (01:40:42 .. 01:41:53). The campaign editor's six
+  followed: `Campaign` (01:43:22) and `TownTypeTraits` (01:43:34), then
+  `Campaign Editor`, `CampaignDoc`, `EditStartingBonusDlg`,
+  `ScenarioPropsStartingOptionsPage` (01:43:49 .. 01:44:09). The images were
+  linked four days later (TimeDateStamps 2000-09-05 18:10:57 and 18:16:24
+  UTC): the last build recompiled none of these units.
+
+The build compiles these units from retail's path with the clock frozen at
+retail's second, so the candidates carry retail's names: every one of the 174
+and 41 descriptor strings of the candidates' objects occurs byte for byte in
+retail. Measured in one tree, with and without the rows: `data` 14,084 to
+3,377 in the map editor (the 14 rows left are in no anonymous namespace) and
+3,340 to 443 in the campaign editor (`EditStartingBonusDlg`'s `.rdata`
+order, 397, and the Libraries' `g_context0Sprites`, 46); `data-unplaced`
+3,117 to 2,862 in the map editor.
+
+The path also moves the order of each such object's COMDATs and statics, and
+not towards retail's: the order follows the length of every path string the
+compiler holds (source, include directories, the number's digits), so
+`code-order` and `bss-layout` differ between checkouts at paths of different
+length. [Anonymous-namespace names](../vc6/anonymous-namespace-names.md#order-follows-the-length-of-path-strings)
+has the measurements.
+
 ## Resources
 
 `src/campaign_editor/CampaignEditor.rc` and `src/editor/MapEditor.rc` are
