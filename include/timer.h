@@ -17,44 +17,44 @@ public:
     DC_ADDRESS(0x0e70a0, 0xc)
     void enable()
     {
-        m_enabled = 1;
+        enabled = 1;
     }
 
     DC_ADDRESS(0x0bd428, 0x34)
-    CTimer(unsigned char enabled)
-        : m_startTime(0), m_stopTime(0), m_elapsedTime(0),
-          m_isRunning(0), m_enabled(enabled)
+    CTimer(unsigned char _enabled)
+        : startTime(0), stopTime(0), elapsedTime(0),
+          _IsRunning(0), enabled(_enabled)
     {
     }
 
     DC_ADDRESS(0x0bd45c, 0x38)
     void start()
     {
-        if (m_enabled) {
-            m_startTime = timeGetTime();
-            m_isRunning = 1;
+        if (enabled) {
+            startTime = timeGetTime();
+            _IsRunning = 1;
         }
     }
 
     DC_ADDRESS(0x0bd494, 0x68)
     void stop()
     {
-        if (m_isRunning && m_enabled) {
-            m_stopTime = timeGetTime();
-            m_isRunning = 0;
-            if (m_stopTime > m_startTime)
-                m_elapsedTime = m_stopTime - m_startTime;
+        if (_IsRunning && enabled) {
+            stopTime = timeGetTime();
+            _IsRunning = 0;
+            if (stopTime > startTime)
+                elapsedTime = stopTime - startTime;
             else
-                m_elapsedTime = 0;
+                elapsedTime = 0;
         }
     }
 
 private:
-    unsigned long m_startTime;
-    unsigned long m_stopTime;
-    unsigned long m_elapsedTime;
-    unsigned char m_isRunning;
-    unsigned char m_enabled;
+    unsigned long startTime;
+    unsigned long stopTime;
+    unsigned long elapsedTime;
+    unsigned char _IsRunning;
+    unsigned char enabled;
 };
 SIZE(CTimer, 16);
 
