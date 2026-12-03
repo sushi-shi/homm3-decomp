@@ -95,9 +95,6 @@ DATA(0x006972b8) int gbGameOver = 0;
 
 DATA(0x0069ccb0) playerData* g_currentPlayer;
 DATA(0x0069cca8) int g_netLocalGamePos;
-// Original DC name: iSandAnim; GetTurnAIVars resets it beside iCurHourGlassPhase.
-DATA(0x00691680) int g_sandAnim;
-
 
 DATA(0x0069fbf8) int g_newMapStartingBonus[8];
 DATA(0x0069fb24) THeroID g_startingHeroOverrides[8];
@@ -112,10 +109,6 @@ DATA(0x0069d810) int g_playerTurn;
 DATA(0x0069ccc4) unsigned char g_curPlayerBit;
 
 type_point aiAttemptPuzzleGuess(long player);
-
-// Retail/HD evidence names the hourglass animation phase; NextPlayer is its
-// game.obj writer.
-DATA(0x00691684) int g_curHourGlassPhase;
 
 // Hero-setup maps use the native Dinkumware <utility>/<xtree> definitions.
 // Retail retains the pair cleanup at 0x4c4df0 and the tree minimum, insert

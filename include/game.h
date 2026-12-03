@@ -1806,11 +1806,12 @@ extern unsigned char bDefeatedAllPlayers;
 // (`mov edi,0x69fb24 / mov ecx,8 / or eax,-1 / rep stosd`), so game.obj owns
 // the definition; this is the shared declaration.
 extern THeroID g_startingHeroOverrides[kNumPlayers];
-// Dreamcast public `iCurHourGlassPhase`; game.cpp owns the retail word and
-// philAI::DoAI advances it as computer heroes are processed.
+// Dreamcast public `iCurHourGlassPhase`; advmgr.cpp defines it (Dreamcast's
+// advmgr.obj and the tail of retail's advmgr .bss) and philAI::DoAI advances
+// it as computer heroes are processed.
 extern int g_curHourGlassPhase;
-// Retail-only companion word cleared beside the hourglass phase by
-// philAI::GetTurnAIVars. It has no surviving source symbol or other reader.
+// Dreamcast public `iSandAnim`, defined beside it in advmgr.cpp; cleared with
+// the hourglass phase by philAI::GetTurnAIVars, with no other surviving reader.
 extern int g_sandAnim;
 // Retail .bss 0x69ccc4, and the SIBLING of advmgr.h's gMapVisibilityBit
 // (0x69ccbc) rather than an alias of it - it has 38 relocation sites of

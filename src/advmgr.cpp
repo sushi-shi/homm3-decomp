@@ -85,6 +85,27 @@ DATA(0x0065f610) const char* g_boatFlagIconNames[3][kNumPlayers] = {
 };
 DATA(0x0065f670) const char* g_boatIconNames[3] = { "ab01_.def", "ab02_.def", "ab03_.def" };
 DATA(0x0065f67c) const char* g_boatFrothIconNames[3] = { "abm01_.def", "abm02_.def", "abm03_.def" };
+// Dreamcast's advmgr.obj defines, right behind boatFrothFilenames and in this
+// order, gbLastCheaterState, gbLastDebugState, iSandAnim, an unnamed -1,
+// iCurHourGlassPhase and an unnamed 1 (dc 0x1b9430..0x1b9444), then the cloud
+// table. Retail agrees on both sides: the four named ints close this object's
+// .bss in that order (0x691678..0x691687, the explicit-zero tail in definition
+// order), and the two unnamed values are .data 0x65f688 and 0x65f68c, between
+// the froth names and the FPS frame counter. No code in retail or Dreamcast
+// reads either unnamed value, and Dreamcast gives them no public name.
+// Original DC name: gbLastCheaterState; StartLocalPlayerTurn shows the
+// cheat-detected notice once.
+DATA(0x00691678) int g_lastCheaterState = 0;
+// Original DC name: gbLastDebugState; StartLocalPlayerTurn shows the
+// debug-level notice once.
+DATA(0x0069167c) int g_lastDebugState = 0;
+// Original DC name: iSandAnim; GetTurnAIVars resets it beside iCurHourGlassPhase.
+DATA(0x00691680) int g_sandAnim = 0;
+DATA(0x0065f688) static int g_unnamed65f688 = -1;
+// Dreamcast public `iCurHourGlassPhase`: the hourglass animation phase;
+// game::NextPlayer and philAI write it.
+DATA(0x00691684) int g_curHourGlassPhase = 0;
+DATA(0x0065f68c) static int g_unnamed65f68c = 1;
 DATA(0x0065f690) int g_completeDrawFpsFrame = -1;
 // Retail initial data; dimensions follow the typed table consumers.
 DATA(0x0065f694) unsigned char g_cloudType[256] = {
@@ -155,12 +176,6 @@ DATA(0x006968e4) sample* newWalkSample;
 DATA(0x00691209) bool g_goSolo;
 // Original DC name: giSoloPos; StartLocalPlayerTurn restores this player after GoSolo.
 DATA(0x0069120c) int g_soloPos;
-// Original DC name: gbLastCheaterState; StartLocalPlayerTurn shows the
-// cheat-detected notice once.
-DATA(0x00691678) int g_lastCheaterState;
-// Original DC name: gbLastDebugState; StartLocalPlayerTurn shows the
-// debug-level notice once.
-DATA(0x0069167c) int g_lastDebugState;
 DATA(0x0069ccbc) unsigned char g_mapVisibilityBit;
 DATA(0x00696a04) unsigned char g_completeDrawMessageBypass;
 
