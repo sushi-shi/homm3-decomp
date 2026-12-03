@@ -30,7 +30,7 @@ static unsigned char ddSetFullScreenStatus(int newStatus);
 class mouseManager : public baseManager {
 public:
     // DC CodeView enum mouseManager::EPointerSet, verbatim (the kb.cpp
-    // roster attests GetSet() returning it). m_set holds the
+    // roster attests GetSet() returning it). Set holds the
     // current set - the ctor's -1 store is INVALID_SET/SAME_SET, and
     // CheckUpdate's frame-cycling gate fires on SPELL_SET, the one
     // animated pointer family.
@@ -47,20 +47,20 @@ public:
     int m_noChangePointer;
     RECT m_savedRect;
 
-    EPointerSet m_set;
-    int m_frame;
+    EPointerSet Set;
+    int Frame;
 
 public:
-    CSprite* m_sprite;
-    int m_imageX;
-    int m_imageY;
+    CSprite* Sprite;
+    int ImageX;
+    int ImageY;
 
-    int m_disableCount;
+    int DisableCount;
 
 public:
     // Byte, not int: CheckUpdate (0x50d680) reads it with `mov al,
     // byte ptr [esi+0x64]; test al,al` and stores 0/1 as byte writes.
-    unsigned char m_systemPointerIsOn;
+    unsigned char SystemPointerIsOn;
 
     int m_hideCount;
 
@@ -68,10 +68,10 @@ public:
     // Original DC CurrentX/CurrentY were at +0x3c/+0x40; PC update stores
     // GetCursorPos/ScreenToClient results here, then subtracts the hotspot
     // to produce ImageX/ImageY. The members moved within the PC layout.
-    int m_currentX;
-    int m_currentY;
+    int CurrentX;
+    int CurrentY;
 
-    int m_busy;
+    int Busy;
 
 public:
     CRITICAL_SECTION m_sectionMouse;
@@ -95,29 +95,29 @@ public:
     // DC MouseMgr.h:189-200 (Enable/Disable) returns DisableCount without
     // mutating it in this build. SetPointer discards both results.
     DC_ADDRESS(0x01f0d0, 0xe)
-    int enable() { return m_disableCount; }
+    int enable() { return DisableCount; }
 
     DC_ADDRESS(0x01f0e0, 0xe)
-    int disable() { return m_disableCount; }
+    int disable() { return DisableCount; }
 
 private:
 
     // DC MouseMgr.h:204/205: header-inline busy test.
     DC_ADDRESS(0x0ff774, 0xc)
-    bool isBusy() const { return m_busy != 0; }
+    bool isBusy() const { return Busy != 0; }
 
 public:
 
     DC_ADDRESS(0x01f0f0, 0xe)
     int getFrame() const
     {
-        return m_frame;
+        return Frame;
     }
 
     DC_ADDRESS(0x0e6eb4, 0x6)
     EPointerSet getSet() const
     {
-        return m_set;
+        return Set;
     }
 
     // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source

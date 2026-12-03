@@ -186,7 +186,7 @@ void robAppBlit(tagRECT* combRect)
         RECT pointerRect;
         RECT sourceRect;
         if (gpMouseManager) {
-            while (gpMouseManager->m_busy)
+            while (gpMouseManager->Busy)
                 ;
             IntersectRect(&pointerRect, combRect,
                           &gpMouseManager->m_savedRect);
@@ -195,7 +195,7 @@ void robAppBlit(tagRECT* combRect)
                        -gpMouseManager->m_savedRect.top);
             ddBlitOpaque(g_ddsMouseSaveSurface, sourceRect, g_ddsBack,
                          pointerRect);
-            if (gpMouseManager->isVis() && gpMouseManager->m_sprite
+            if (gpMouseManager->isVis() && gpMouseManager->Sprite
                 && gpMouseManager->getFrame() >= 0) {
                 DDSURFACEDESC surfaceDesc;
                 memset(&surfaceDesc, 0, sizeof(surfaceDesc));
@@ -204,9 +204,9 @@ void robAppBlit(tagRECT* combRect)
                 if (result != DD_OK)
                     ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x119);
-                gpMouseManager->m_sprite->Draw(0, gpMouseManager->getFrame(),
-                    pointerRect.left - gpMouseManager->m_imageX,
-                    pointerRect.top - gpMouseManager->m_imageY,
+                gpMouseManager->Sprite->Draw(0, gpMouseManager->getFrame(),
+                    pointerRect.left - gpMouseManager->ImageX,
+                    pointerRect.top - gpMouseManager->ImageY,
                     pointerRect.right - pointerRect.left,
                     pointerRect.bottom - pointerRect.top,
                     static_cast<unsigned short*>(surfaceDesc.lpSurface),
@@ -223,7 +223,7 @@ void robAppBlit(tagRECT* combRect)
         ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *combRect, DDBLT_WAIT);
 
         if (gpMouseManager && gpMouseManager->isVis()
-            && gpMouseManager->m_sprite && gpMouseManager->getFrame() >= 0) {
+            && gpMouseManager->Sprite && gpMouseManager->getFrame() >= 0) {
             ddBlitOpaque(g_ddsBack, pointerRect, g_ddsMouseSaveSurface,
                          sourceRect);
         }

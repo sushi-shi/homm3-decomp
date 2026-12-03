@@ -130,13 +130,13 @@ DC_ADDRESS(0x0fe9d4, 0x7c)
 MAC_ADDRESS(0x216dc8, 0x7c)
 mouseManager::mouseManager()
 {
-    m_busy = 0;
-    m_set = INVALID_SET;
+    Busy = 0;
+    Set = INVALID_SET;
     status = 0;
     strcpy(m_mgrName, DATA_COMPGEN(0x00681618, mouseManagerName, "mouseManager"));
-    m_frame = -1;
-    m_sprite = NULL;
-    m_disableCount = 0;
+    Frame = -1;
+    Sprite = NULL;
+    DisableCount = 0;
     m_hideCount = 1;
     InitializeCriticalSection(&m_sectionMouse);
 }
@@ -162,7 +162,7 @@ int mouseManager::open(int newPriority)
     m_noChangePointer = 0;
     reset();
     ShowCursor(0);
-    m_systemPointerIsOn = 0;
+    SystemPointerIsOn = 0;
     id = 0x40;
     priority = newPriority;
     status = STATUS_ACTIVE;
@@ -176,15 +176,15 @@ void mouseManager::close()
 {
     if (status != STATUS_ACTIVE)
         return;
-    unsigned char wasHidden = m_systemPointerIsOn;
+    unsigned char wasHidden = SystemPointerIsOn;
     status = 0;
     if (!wasHidden) {
         ShowCursor(1);
-        m_systemPointerIsOn = 1;
+        SystemPointerIsOn = 1;
     }
-    if (m_sprite)
-        ResourceManager::Dispose(m_sprite);
-    m_sprite = NULL;
+    if (Sprite)
+        ResourceManager::Dispose(Sprite);
+    Sprite = NULL;
 }
 
 VA(0x0050cc80, 0x1B)
@@ -196,10 +196,10 @@ void mouseManager::reset()
     m_savedRect.top = 0;
     m_savedRect.right = 0;
     m_savedRect.bottom = 0;
-    m_imageX = 0;
-    m_imageY = 0;
-    m_currentX = 0;
-    m_currentY = 0;
+    ImageX = 0;
+    ImageY = 0;
+    CurrentX = 0;
+    CurrentY = 0;
 }
 
 // Original: mouseManager::Main; mousemgr.cpp:431
@@ -224,31 +224,31 @@ void mouseManager::setPointer(int newFrame, mouseManager::EPointerSet newSet)
     if (g_mouseSetPointerBusy)
         return;
     g_mouseSetPointerBusy = 1;
-    m_busy++;
+    Busy++;
     disable();
-    if (newSet != SAME_SET && newSet != m_set) {
-        m_set = newSet;
-        if (m_sprite)
-            m_sprite->dispose();
-        m_sprite = ResourceManager::GetSprite(g_pointerSetSprites[m_set]);
-        m_frame = -1;
+    if (newSet != SAME_SET && newSet != Set) {
+        Set = newSet;
+        if (Sprite)
+            Sprite->dispose();
+        Sprite = ResourceManager::GetSprite(g_pointerSetSprites[Set]);
+        Frame = -1;
     }
     if (newFrame < 0) {
-        m_busy--;
+        Busy--;
         enable();
         g_mouseSetPointerBusy = 0;
         return;
     }
-    if (newFrame == m_frame) {
-        m_busy--;
+    if (newFrame == Frame) {
+        Busy--;
         enable();
         g_mouseSetPointerBusy = 0;
         return;
     }
-    loadFrame(m_set == SPELL_SET ? 0 : newFrame);
+    loadFrame(Set == SPELL_SET ? 0 : newFrame);
     enable();
     update(true);
-    m_busy--;
+    Busy--;
     g_mouseSetPointerBusy = 0;
 }
 
@@ -279,30 +279,30 @@ void mouseManager::update(bool forceIt)
         g_mouseInUpdate = 0;
         return;
     }
-    if (m_disableCount > 0) {
+    if (DisableCount > 0) {
         g_mouseInUpdate = 0;
         return;
     }
 
-    m_busy++;
+    Busy++;
     if (!forceIt
-            && m_imageX
-                == m_currentX - g_mouseHotSpots[m_set][m_frame].x
-            && m_imageY
-                == m_currentY - g_mouseHotSpots[m_set][m_frame].y) {
+            && ImageX
+                == CurrentX - g_mouseHotSpots[Set][Frame].x
+            && ImageY
+                == CurrentY - g_mouseHotSpots[Set][Frame].y) {
         g_mouseInUpdate = 0;
-        m_busy--;
+        Busy--;
         return;
     }
 
-    m_imageX = m_currentX - g_mouseHotSpots[m_set][m_frame].x;
-    m_imageY = m_currentY - g_mouseHotSpots[m_set][m_frame].y;
+    ImageX = CurrentX - g_mouseHotSpots[Set][Frame].x;
+    ImageY = CurrentY - g_mouseHotSpots[Set][Frame].y;
 
-    newRect.left = m_imageX;
-    newRect.top = m_imageY;
+    newRect.left = ImageX;
+    newRect.top = ImageY;
     // DC 587/588 records these CSprite dimension accessors.
-    newRect.right = m_imageX + m_sprite->GetWidth();
-    newRect.bottom = m_imageY + m_sprite->GetHeight();
+    newRect.right = ImageX + Sprite->GetWidth();
+    newRect.bottom = ImageY + Sprite->GetHeight();
     if (newRect.left < 0)
         newRect.left = 0;
     if (newRect.top < 0)
@@ -342,7 +342,7 @@ void mouseManager::update(bool forceIt)
         OffsetRect(&newRect, -windowOrigin.x, -windowOrigin.y);
         saveAndDraw(g_ddsPrimary,
             g_ddsMouseScratchSurface, frontRect,
-            m_imageX + windowOrigin.x, m_imageY + windowOrigin.y);
+            ImageX + windowOrigin.x, ImageY + windowOrigin.y);
 
         OffsetRect(&m_savedRect, windowOrigin.x, windowOrigin.y);
         if (m_savedRect.left < 0)
@@ -420,8 +420,8 @@ void mouseManager::update(bool forceIt)
         m_savedRect = newRect;
         OffsetRect(&newRect, -workRect.left, -workRect.top);
         saveAndDraw(g_ddsMouseScratchSurface, g_ddsMouseSaveSurface,
-            newRect, m_imageX - workRect.left,
-            m_imageY - workRect.top);
+            newRect, ImageX - workRect.left,
+            ImageY - workRect.top);
 
         RECT srcRect;
         srcRect.left = 0;
@@ -434,7 +434,7 @@ void mouseManager::update(bool forceIt)
     }
 
     g_mouseInUpdate = 0;
-    m_busy--;
+    Busy--;
 }
 
 VA(0x0050d500, 0x3F)
@@ -508,11 +508,11 @@ void mouseManager::showPointer(bool force)
     if (force)
         m_hideCount = 1;
     if (m_hideCount > 0 && --m_hideCount == 0) {
-        m_busy++;
+        Busy++;
         getPointerPosition();
         if (!IsIconic(g_hwndApp))
             update(true);
-        m_busy--;
+        Busy--;
     }
 }
 
@@ -526,8 +526,8 @@ void mouseManager::getPointerPosition()
     TCSLock lock(&m_sectionMouse);
     int x, y;
     mouseCoords(x, y);
-    m_currentX = x;
-    m_currentY = y;
+    CurrentX = x;
+    CurrentY = y;
 }
 
 VA(0x0050d680, 0x210)
@@ -551,24 +551,24 @@ void mouseManager::checkUpdate()
         updateTime = GameTime::nextFrameTime(updateTime, 33);
         update(false);
         if (GetWindowThreadProcessId(g_hwndApp, NULL) == GetCurrentThreadId()) {
-            if (m_currentX < 0 || m_currentX >= 800
-                || m_currentY < 0 || m_currentY >= 600) {
-                if (!m_systemPointerIsOn) {
+            if (CurrentX < 0 || CurrentX >= 800
+                || CurrentY < 0 || CurrentY >= 600) {
+                if (!SystemPointerIsOn) {
                     showSystemCursor(true);
-                    m_systemPointerIsOn = 1;
+                    SystemPointerIsOn = 1;
                 }
             } else {
-                if (m_systemPointerIsOn) {
+                if (SystemPointerIsOn) {
                     showSystemCursor(false);
-                    m_systemPointerIsOn = 0;
+                    SystemPointerIsOn = 0;
                 }
             }
         }
     }
     if (GameTime::isPast(animateTime) && !isBusy()) {
         animateTime = GameTime::nextFrameTime(animateTime, 100);
-        if (m_set == SPELL_SET) {
-            loadFrame((m_frame + 1) % m_sprite->GetNumFrames(0));
+        if (Set == SPELL_SET) {
+            loadFrame((Frame + 1) % Sprite->GetNumFrames(0));
             update(true);
         }
     }
@@ -599,10 +599,10 @@ void mouseManager::loadFrame(int newFrame)
         bitmap.reference(surfaceDesc.dwWidth, surfaceDesc.dwHeight,
             surfaceDesc.lPitch,
             static_cast<unsigned short*>(surfaceDesc.lpSurface));
-        CSprite* sprite = m_sprite;
+        CSprite* sprite = Sprite;
         sprite->DrawPointer(newFrame, &bitmap, 0, 0, false);
         g_ddsMouseSurface->Unlock(NULL);
-        m_frame = newFrame;
+        Frame = newFrame;
     }
 }
 
