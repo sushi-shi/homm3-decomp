@@ -418,7 +418,7 @@ bool CTeamAlignmentDlg::createWin()
 {
     int xStart;
     char tempText[256];
-    int dialogHeight = ((m_numTeams * 50 + 56) / 64 + 1) * 64;
+    int dialogHeight = ((teamCount * 50 + 56) / 64 + 1) * 64;
     if (!setup(272, (WINDOW_SCREEN_HEIGHT - dialogHeight) / 2, 256,
                dialogHeight))
         return false;
@@ -427,7 +427,7 @@ bool CTeamAlignmentDlg::createWin()
         g_generalText->GetText(GENERAL_TEXT_TEAM_ALIGNMENTS_CAPTION), "medfont.fnt", font::PRIMARY,
         -1, font::CENTER_JUSTIFIED, 0, 8));
 
-    for (int team = 0; team < m_numTeams; ++team) {
+    for (int team = 0; team < teamCount; ++team) {
         int rowY = team * 50 + 56;
         sprintf(tempText, g_generalText->GetText(GENERAL_TEXT_TEAM_NUMBER_FORMAT), team + 1);
         add(new textWidget(10, rowY, width - 20, 18, tempText,
@@ -437,7 +437,7 @@ bool CTeamAlignmentDlg::createWin()
         xStart = (width - rowWidth) / 2;
         int xOffset = 0;
         for (int player = 0; player < NUM_PLAYERS; ++player) {
-            if (m_teamMasks[team] & (1 << player)) {
+            if (teams[team] & (1 << player)) {
                 iconWidget* flag = new iconWidget(
                     xStart + xOffset * 18, rowY + 20, 15, 20, -1, "itgflags.def",
                     0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
@@ -456,7 +456,7 @@ int CTeamAlignmentDlg::countNumPlayers(int teamNbr)
 {
     int count = 0;
     for (int player = 0; player < NUM_PLAYERS; ++player) {
-        if (m_teamMasks[teamNbr] & (1 << player))
+        if (teams[teamNbr] & (1 << player))
             ++count;
     }
     return count;
@@ -470,24 +470,24 @@ void CTeamAlignmentDlg::getTeams()
     unsigned char assigned[NUM_PLAYERS] = { 0 };
     int player;
 
-    memset(m_teamMasks, 0, sizeof(m_teamMasks));
-    m_numTeams = 0;
+    memset(teams, 0, sizeof(teams));
+    teamCount = 0;
     for (player = 0; player < NUM_PLAYERS; ++player) {
         if (gpGame->m_setup.playerPos[player] < 0)
             continue;
         if (assigned[player])
             continue;
         assigned[player] = 1;
-        m_teamMasks[m_numTeams] = 1 << player;
+        teams[teamCount] = 1 << player;
         for (int other = player + 1; other < NUM_PLAYERS; ++other) {
             if (gpGame->m_setup.playerPos[other] < 0)
                 continue;
             if (gpGame->onSameTeam(player, other)) {
                 assigned[other] = 1;
-                m_teamMasks[m_numTeams] |= 1 << other;
+                teams[teamCount] |= 1 << other;
             }
         }
-        ++m_numTeams;
+        ++teamCount;
     }
 }
 

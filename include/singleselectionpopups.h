@@ -168,8 +168,8 @@ public:
 // [+0x78]).
 class CTeamAlignmentDlg : public CSingleSelPopup {
 public:
-    int m_teamMasks[8];
-    int m_numTeams;
+    int teams[8];
+    int teamCount;
 
     CTeamAlignmentDlg(bool newGameMode);  // retail 0x5764d0
     bool createWin();
