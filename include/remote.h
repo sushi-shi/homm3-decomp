@@ -245,11 +245,11 @@ public:
     unsigned char hasChat();
 
 protected:
-    sample* m_chatSample;  // +0x30
-    sample* m_playerDropSample;  // +0x34
-    sample* m_sysMsgSample;  // +0x38
-    sample* m_turnDurSample;  // +0x3c
-    sample* m_playerEnterSample;  // +0x40
+    sample* g_chatSample;  // +0x30
+    sample* g_playerDropSample;  // +0x34
+    sample* g_sysMsgSample;  // +0x38
+    sample* g_turnDurSample;  // +0x3c
+    sample* g_playerEnterSample;  // +0x40
     void playChatSample(sample* preferred);
     // remote.cpp:1060/1065, DC 0x11c71c/0x11c738; the publics prove
     // protected access. AddChat calls the first canonical helper, while

@@ -587,11 +587,11 @@ CChatManager::CChatManager(int maxChatLines)
     chatKilled = 0;
     isSysMsg = 0;
     m_chatMemSample = NULL;
-    m_chatSample = NULL;
-    m_playerDropSample = NULL;
-    m_sysMsgSample = NULL;
-    m_turnDurSample = NULL;
-    m_playerEnterSample = NULL;
+    g_chatSample = NULL;
+    g_playerDropSample = NULL;
+    g_sysMsgSample = NULL;
+    g_turnDurSample = NULL;
+    g_playerEnterSample = NULL;
     setMaxLines(maxChatLines);
 }
 
@@ -609,15 +609,15 @@ DC_ADDRESS(0x11c330, 0x42)
 MAC_ADDRESS(0x211484, 0x64)
 void CChatManager::init()
 {
-    m_chatSample = ResourceManager::GetSample(
+    g_chatSample = ResourceManager::GetSample(
         DATA_COMPGEN(0x00682b30, chatSampleName, "chat.wav"));
-    m_playerDropSample = ResourceManager::GetSample(
+    g_playerDropSample = ResourceManager::GetSample(
         DATA_COMPGEN(0x00682b20, playerDropSampleName, "playexit.wav"));
-    m_sysMsgSample = ResourceManager::GetSample(
+    g_sysMsgSample = ResourceManager::GetSample(
         DATA_COMPGEN(0x00682b14, systemMessageSampleName, "sysmsg.wav"));
-    m_turnDurSample = ResourceManager::GetSample(
+    g_turnDurSample = ResourceManager::GetSample(
         DATA_COMPGEN(0x00682b04, turnDurationSampleName, "timeover.wav"));
-    m_playerEnterSample = ResourceManager::GetSample(
+    g_playerEnterSample = ResourceManager::GetSample(
         DATA_COMPGEN(0x00682af4, playerEnterSampleName, "playcome.wav"));
 }
 
@@ -626,12 +626,12 @@ DC_ADDRESS(0x11c374, 0x34)
 MAC_ADDRESS(0x2114e8, 0x9c)
 void CChatManager::shutDown()
 {
-    if (m_chatSample) {
-        m_chatSample->dispose();
-        m_playerDropSample->dispose();
-        m_sysMsgSample->dispose();
-        m_turnDurSample->dispose();
-        m_playerEnterSample->dispose();
+    if (g_chatSample) {
+        g_chatSample->dispose();
+        g_playerDropSample->dispose();
+        g_sysMsgSample->dispose();
+        g_turnDurSample->dispose();
+        g_playerEnterSample->dispose();
     }
 }
 
@@ -707,7 +707,7 @@ void __cdecl CChatManager::turnDurationMsg(const char* format, ...)
         isSysMsg = 0;
     }
 
-    playChatSample(m_turnDurSample);
+    playChatSample(g_turnDurSample);
 }
 
 VA(0x00553aa0, 0xC0)
@@ -729,7 +729,7 @@ void __cdecl CChatManager::systemMsg(const char* format, ...)
     isSysMsg = 1;
     addChat(finalText);
     isSysMsg = 0;
-    playChatSample(m_sysMsgSample);
+    playChatSample(g_sysMsgSample);
 }
 
 VA(0x00553b60, 0xCA)
@@ -750,7 +750,7 @@ void CChatManager::playerDropMsg(const char* format, ...)
 
     isSysMsg = 1;
     addChat(finalText);
-    playChatSample(m_playerDropSample);
+    playChatSample(g_playerDropSample);
     isSysMsg = 0;
 }
 
@@ -772,7 +772,7 @@ void __cdecl CChatManager::playerEnterMsg(const char* format, ...)
 
     isSysMsg = 1;
     addChat(finalText);
-    playChatSample(m_playerEnterSample);
+    playChatSample(g_playerEnterSample);
     isSysMsg = 0;
 }
 
@@ -786,7 +786,7 @@ void CChatManager::playChatSample(sample* preferred)
             m_chatMemSample, AIL_SAMPLE_PLAYING))
         return;
     if (!preferred)
-        preferred = m_chatSample;
+        preferred = g_chatSample;
     if (preferred) {
         int soundWasEnabled = gpSoundManager->m_playSounds;
         gpSoundManager->m_playSounds = 1;
