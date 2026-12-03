@@ -9,16 +9,16 @@
 #include "editor/ObjectTypeTable.h"
 
 namespace {
-VA_COMPGEN(0x004928e5, 0x16, STATIC_CTOR, g_objectTypeTable)
-VA_COMPGEN(0x00492911, 0xa, STATIC_DTOR, g_objectTypeTable)
-DATA(0x005a2398) TObjectTypeTable g_objectTypeTable;
+VA_COMPGEN(0x004928e5, 0x16, STATIC_CTOR, objectTypeTable)
+VA_COMPGEN(0x00492911, 0xa, STATIC_DTOR, objectTypeTable)
+DATA(0x005a2398) TObjectTypeTable objectTypeTable;
 }
 
 VA_COMPGEN(0x0049291b, 0xb, STATIC_CTOR, kObjectTypeTable)
-DATA(0x005a23a8) const TObjectTypeTable& kObjectTypeTable = g_objectTypeTable;
+DATA(0x005a23a8) const TObjectTypeTable& kObjectTypeTable = objectTypeTable;
 
 VA(0x00492926, 0x10)
 void loadObjectTypeTable()
 {
-    g_objectTypeTable.load("objects.txt");
+    objectTypeTable.load("objects.txt");
 }
