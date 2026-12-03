@@ -399,3 +399,25 @@ Dreamcast `army::OFFSET_X`/`OFFSET_Y` (196/267) for drawing.h's
 `EWindowFlags`/`EWindowStates`; NH3API `combat_hero_seqid` (`chs_defeat`,
 `chs_victory`) for `CombatHeroFrameType`'s `EVENT_2/3`; NH3API
 `ECombatAction` for `EAIOrder` and command.cpp's `g_combatAction*` constants.
+
+Job 2 of round 18 (native respellings; each one commit):
+
+| Family | Decision | Evidence |
+| --- | --- | --- |
+| hero screen `HERO_FORMATION_TIGHT/TACTICS` | moved to `hero::Formation` `GroupedFormation`/`PlacementFormation` | Dreamcast CodeView `hero::Formation`; the bits of `hero::formation` |
+| drawing.h `COMBAT_ARCHER_X/Y_BIAS`, army.cpp 196/267 | `army::OFFSET_X`/`OFFSET_Y` | Dreamcast `army::__unnamed`; army's draw and extent helpers use the same pair |
+| csprite.h `CombatHeroSequence` | respelled `combat_hero_seqid` `chs_stand` .. `chs_cast` | NH3API; the members are the sequence strings, as Dreamcast's `hero_seqid`/`creature_seqid` members are |
+| cmbtmgr.h `CombatHeroFrameType` | retired into `combat_hero_seqid` | `cmbtHeroFrameType` is the sequence passed to `GetNumFrames`; EVENT_2/3 are the Doh/Yeah reactions, `chs_defeat`/`chs_victory` |
+| `EAIOrder` + command.cpp `g_combatAction*` | one domain `ECombatAction`, NH3API `COMBAT_ACTION_*` | both are `giNextAction`'s codes and `processNextAction`'s labels; seven rungs stay command-local (`getCommand` population wall, measured) |
+| drawing.h `ECombatDrawPriority`, army `iDrawPriority` literals | Dreamcast `DP_*` | `combatManager::__unnamed`; namespace scope in drawing.h (nested or in cmbtmgr.h it moves `getCommand`) |
+| war-machine hexes, fidget time | Dreamcast `*_GRIDINDEX`, `COMBAT_HERO_FIDGET_TIME` | the same enum; in drawing.h for the same reason |
+| `EWindowFlags`/`EWindowStates` | `heroWindow::TAttribute` (`BACKDROP`, `SAVEBACK`, `DROP_SHADOW`) / `heroWindow::TStatus` (`VISIBLE`) | Dreamcast CodeView; pure rename plus five `heroWindow::` qualifications |
+| literal extents | `kNumCreatureTypes` (`g_deathCreature`), `kNumHeroes` (herospec.h), `kNumPlayers` (`giveArtifact` guard, `playerReady`) | arrays indexed by that id |
+
+Left: Dreamcast `INVALID_HEX_INDEX`, `NUM_SIDES`, `MAX_COMBAT_ARMIES`,
+`MAX_WALL_LEVELS`, `LOWER_WALL_RIGHT_GRIDINDEX`,
+`BASE_COMBAT_ANIMATION_PERIOD` (generic literal sites, unmatched);
+`army::doAttack`'s `DP_ATTACKING` (CUR below MAX); game.h `GuardFlags[8]`
+is per `EKeyColor` (`KEY_COLOR_COUNT`) but game.h does not include
+keycolor.h; per-player `[8]` arrays in headers shared with h3maped
+(advmgr.h `flagIcons`) wait for one `kNumPlayers` owner.
