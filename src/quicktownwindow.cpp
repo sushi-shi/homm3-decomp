@@ -18,7 +18,7 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The shared includes.h limit wrapper passes copies to tLimit before
+// The shared includes.h limit wrapper passes copies to t_limit before
 // center selects an operand address and loads the coordinate.
 
 // Seven compact army slots, consumed only by initialize_army_display.

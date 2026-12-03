@@ -819,7 +819,7 @@ int TPickANumber::pick()
 DC_ADDRESS(0x0fe208, 0x40)
 void TPickANumber::markOut(int number)
 {
-    if (isAvailable(number)) {
+    if (IsAvailable(number)) {
         --NumbersLeft;
         Available[number - Low] = false;
     }

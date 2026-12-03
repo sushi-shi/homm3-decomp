@@ -2150,7 +2150,7 @@ not whether the source declared a template.
 Dreamcast `limit` at `includes.h:134` (`dc:0x1ef5c`) takes three integers
 by value and passes their addresses to `t_limit`. `hero::GetLuck` and both
 army-window rating widget helpers call that wrapper. Restoring the canonical
-pair in `homm3_limit.h` naturally emits an exact `tLimit` from real callers.
+pair in `homm3_limit.h` naturally emits an exact `t_limit` from real callers.
 The lower-bound-first if/else scopes agree with the DC source rows; writing
 `maximum < value` reproduces retail's upper comparison. The equivalent
 `value > maximum` control changes two instruction encodings.
@@ -2158,7 +2158,7 @@ The lower-bound-first if/else scopes agree with the DC source rows; writing
 The wrapper also explains `GetLuck`'s three temporary homes. Its DC local is
 `int luck`; the previous reconstruction used `long` solely to induce an extra
 conversion at the invented direct selector call. The recovered `int` and
-`limit` call preserve 88.0650%. Calling `tLimit` directly lowers it to
+`limit` call preserve 88.0650%. Calling `t_limit` directly lowers it to
 87.7439%. The one-army and group constructors improve from 90.1633/90.9521%
 to 91.2989/92.2569%; bypassing the wrapper gives 88.5008/90.1918%.
 

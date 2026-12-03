@@ -35,7 +35,7 @@ DATA(0x00682378) static int g_armyPos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
 };
 
 // Dreamcast locates the disguise scans in this constructor at
-// lines 94..129 and proves the separate primary-skill widget id, limit/tLimit
+// lines 94..129 and proves the separate primary-skill widget id, limit/t_limit
 // calls, and widget push_back operations. Complete replaces quantity_text's
 // 100-byte sprintf buffer with an owning ostrstream; the per-arm textWidget
 // constructions and freeze(false) follow retail's EH lifetimes.

@@ -8534,7 +8534,7 @@ MAC_ADDRESS(0x0e1f98, 0x8c)
 void resetRandomTownNames()
 {
     for (int x = 0; x < kNumTownTypes; ++x)
-        g_randomTownNames[x].reset();
+        g_randomTownNames[x].Reset();
 }
 
 // Original: game::CheckHeroConsistency; game.cpp:10132

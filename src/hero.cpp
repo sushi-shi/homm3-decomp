@@ -6407,7 +6407,7 @@ std::bitset<70>& std::bitset<70>::set(size_t _P, bool _X)
 }
 
 VA(0x004e6750, 0x21)  // anchor-caller + reference ABI/body
-inline const int& tLimit(const int& minimum, const int& value, const int& maximum);
+inline const int& t_limit(const int& minimum, const int& value, const int& maximum);
 
 // E:\gamedcs\hero.cpp:4186
 // (moved to retail link order at 0x004e1520, immediately before the

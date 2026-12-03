@@ -2280,7 +2280,7 @@ then varies point reuse/construction and real dimension-accessor calls. A
 retained caller and each expanded copy are checked against their own retail
 evidence; no variant pastes a canonical helper into its callers or pins inlining.
 
-The shared `tLimit` structural family checks twelve natural return/control
+The shared `t_limit` structural family checks twelve natural return/control
 forms across all sixty actual header consumers. Reversing the upper comparison
 recovers both RMG diagonals but loses at least six already-exact consumers,
 including the retained clamp. No tested structure unifies those boundaries;
@@ -2290,7 +2290,7 @@ signed extremes. This is a coupled helper/caller issue, not evidence for an
 RMG-only helper clone.
 
 The four-state canonical caller family tests the existing `limit(int,int,int)`
-value wrapper against direct `tLimit`, crossed with conversion of unsigned grid
+value wrapper against direct `t_limit`, crossed with conversion of unsigned grid
 expressions at the signed parameter boundary versus explicit casts before
 arithmetic. All six sites in both diagonals change together; neither shared
 helper changes. DC `includes.h:124..131` proves the reference selector, while

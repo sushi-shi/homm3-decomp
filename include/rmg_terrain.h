@@ -83,9 +83,9 @@ struct TRmgTerrainTransitionEntry {
 // The diagonal-neighbour probes clamp through a reference selector of their
 // own. Mac 0x258f18 keeps its operand order: value against minimum, then
 // value against maximum (cmpw value,maximum; ble), whereas the shared
-// includes.h tLimit (Mac 0x14cecc) tests maximum against value. Retail x86
+// includes.h t_limit (Mac 0x14cecc) tests maximum against value. Retail x86
 // shows the same split: cmp value,maximum; jg here, cmp maximum,value; jl
-// in tLimit's expansions.
+// in t_limit's expansions.
 template <class T>
 inline const T& clampToRange(const T& minimum, const T& value,
                              const T& maximum)

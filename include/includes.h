@@ -46,7 +46,7 @@ inline double min(double a, double b)
 // small-window TUs.
 template <class T>
 DC_ADDRESS(0x020d2c, 0x38)
-inline const T& tLimit(const T& minimum, const T& value,
+inline const T& t_limit(const T& minimum, const T& value,
                        const T& maximum)
 {
     if (value < minimum) {
@@ -62,7 +62,7 @@ inline const T& tLimit(const T& minimum, const T& value,
 DC_ADDRESS(0x01ef5c, 0x38)
 inline int limit(int min, int value, int max)
 {
-    return tLimit(min, value, max);
+    return t_limit(min, value, max);
 }
 
 // The no-repeat random picker; retail's ctor/Pick pair byte-proves its
@@ -87,7 +87,7 @@ public:
     // Original: TPickANumber::IsAvailable; includes.h:166. The public
     // ?IsAvailable@TPickANumber@@QBA_NH@Z proves bool.
     DC_ADDRESS(0x0fe374, 0x24)
-    bool isAvailable(int number) const
+    bool IsAvailable(int number) const
     {
         return Available[number - Low];
     }
@@ -108,7 +108,7 @@ public:
 
     // E:\gamedcs\includes.h:178
     DC_ADDRESS(0x0bc7ec, 0x7c)
-    void reset()
+    void Reset()
     {
         for (int x = 0; x < Available.size(); ++x)
             Available[x] = true;
