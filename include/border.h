@@ -40,14 +40,14 @@ class coloredBorderFrame : public border {
 public:
     // Retail's constructor at 0x450130 stores these directly after the
     // 0x30-byte widget/border head.  Dreamcast gives the same member names.
-    int m_color;
-    unsigned char m_colorize;
+    int color;
+    unsigned char colorize;
     // Dreamcast ends this class with the one-byte colorize flag and
     // three alignment bytes. Retail constructor 0x450130 preserves that tail
     // after its smaller base, ending at 0x38.
     char m_paddingAfterColorize[3];
     coloredBorderFrame(int x, int y, int w, int h, int id,
-                       int color, int style);
+                       int color_, int style);
     // Implicit destructor; CodeView dc 0x54dd8 compgenx.
     virtual int main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;

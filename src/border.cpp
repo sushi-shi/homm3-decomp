@@ -161,11 +161,11 @@ VA(0x00450130, 0x6D)
 DC_ADDRESS(0x054650, 0x80)
 MAC_ADDRESS(0x05e58c, 0x88)  // anchor-bracket + arity (`ret 0x1c`)
 coloredBorderFrame::coloredBorderFrame(int x, int y, int w, int h, int id,
-                                       int color, int style)
+                                       int color_, int style)
 {
     initialize(x, y, w, h, id, style);
-    m_color = color;
-    m_colorize = 0;
+    color = color_;
+    colorize = 0;
 }
 
 VA_COMPGEN(0x004501a0, 0x21, SCALAR_DELETING_DTOR, coloredBorderFrame)
@@ -184,12 +184,12 @@ DC_ADDRESS(0x0546d4, 0x6e)
 MAC_ADDRESS(0x05e618, 0xa4)
 void coloredBorderFrame::draw() const
 {
-    if (m_colorize)
+    if (colorize)
         gpWindowManager->screenBitmap->Colorize(x + parentWindow->x,
-            y + parentWindow->y, width, height, m_color);
+            y + parentWindow->y, width, height, color);
     else
         gpWindowManager->screenBitmap->FrameRect(x + parentWindow->x,
-            y + parentWindow->y, width, height, m_color);
+            y + parentWindow->y, width, height, color);
 }
 
 VA(0x00450240, 0x82)
@@ -207,13 +207,13 @@ int coloredBorderFrame::main(message& msg)
         switch (msg.codeX) {
         case WIDGET_SET_COLOR:
             if (msg.codeY == id) {
-                m_color = msg.m_extra & 0xFFFF;
+                color = msg.m_extra & 0xFFFF;
                 return 1;
             }
             break;
         case WIDGET_SET_COLORIZE:
             if (msg.codeY == id) {
-                m_colorize = msg.m_extra != 0;
+                colorize = msg.m_extra != 0;
                 return 1;
             }
             break;
