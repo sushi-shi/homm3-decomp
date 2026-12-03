@@ -565,21 +565,28 @@ void TScenarioOptionsBonusDlg::OnRemoveButton()
 }
 
 // A building bonus builds in the player's main town: another player with
-// another town type loses them. Residual: retail keeps the no-town path's
-// `or ebp,-1` ahead of the -1 test; nested ifs, early returns, a named new
-// town type and getMap()->getPlayer all jump-thread it to the exit.
+// another town type loses them. Retail keeps the no-town path's `or ebp,-1`
+// ahead of the -1 test, which VC6 folds away whenever the town type's
+// statement is directly followed by the test (nested ifs, early returns, a
+// named new town type, getMap()->getPlayer, an if-form getter and unsigned or
+// const locals all fold it). A statement binding a member object's address
+// between the two keeps it, with no code of its own. FLAGGED FOR CLEANUP
+// (accepted for 100%, 2026-12-03): which member the original bound there is
+// not recoverable; a reference to _m_bonuses or _m_addButton gives the same
+// bytes, and the same alias before the town type or inside the if does not.
 VA(0x0042f780, 0x105)
 void TScenarioOptionsBonusDlg::OnSelChangePlayerCombo()
 {
     int oldPlayer = _m_player;
     _m_player = _m_playerCombo.GetItemData(_m_playerCombo.GetCurSel());
     int oldTownType = _m_scenario.getPlayer(oldPlayer).getMainTownType();
+    CListBox& bonusList = _m_bonusList;
     if (oldTownType != -1 && _m_scenario.getPlayer(_m_player).getMainTownType() != oldTownType) {
-        int index = _m_bonusList.GetCount();
+        int index = bonusList.GetCount();
         while (index > 0) {
             index--;
             if (dynamic_cast<const TScenarioBonusBuilding*>(_m_bonuses[index].get()) != NULL) {
-                if (index == _m_bonusList.GetCurSel())
+                if (index == bonusList.GetCurSel())
                     OnRemoveButton();
                 else {
                     _removeBonus(index);

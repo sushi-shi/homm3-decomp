@@ -1239,6 +1239,30 @@ jump-thread the lineStart exit straight to the assignment); also VideoPlay
 - status: explained-lever (spelling-dependent)
 - probe: none (delta is against retail layout)
 
+### D12b. A statement between a ternary-valued assignment and its test keeps the test
+`TScenarioOptionsBonusDlg::OnSelChangePlayerCombo` (h3ccmped 0x42f780,
+2026-12-03): `int old = p.getMainTownType();` (an inlined `flag ? field :
+-1`) directly followed by `if (old != -1 && ...)` compiles with the `-1` arm
+jumping straight to the exit and no `or ebp,-1`. Retail keeps
+`mov ebp,[..] / jmp / or ebp,-1 / cmp ebp,-1 / je` (the only adjacent
+`or r,-1 / cmp r,-1` in the three images). The fold needs the assignment and
+the test to be adjacent statements: it survives nested ifs, early returns,
+`||` returns, a named second operand, an if-form getter, `const`/`unsigned`
+locals, a constant-initialised local between them (`int index = 0;`), a copy
+(`int b = old;`), a dead expression statement (`static_cast<void>(a != b)`)
+and a reference to a scalar member used later. It is blocked by a statement
+that leaves a value behind: a member load (`int p = _m_player;`, which also
+moves that load ahead of the test) or the binding of a member object's
+address (`CListBox& list = _m_bonusList;`), which costs no instruction since
+the address folds into its uses. The same binding placed before the
+assignment or inside the if does not block it. `old + 1 != 0` is not folded
+either (`lea eax,[ebp+1] / test eax,eax`), so this is a rewrite of the
+compare over the ternary's arms, not constant propagation.
+`homm3 vc6 compile-m` gave M=1 for the function: source, not TU state.
+- evidence: `src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp` note
+- status: explained-lever (which member retail's source bound is unknown)
+- probe: none
+
 ### D13. Bool materialization
 `unsigned char f = expr != 0;` → `setne`+byte; comparing normalized ints →
 `neg/sbb/neg`; retail mixing both in one compare = one side was a byte local
