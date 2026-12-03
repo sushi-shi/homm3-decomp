@@ -232,6 +232,27 @@ project-wide precompiled header existed; whether the other game objects
 used one (with `terrain.h` after it) is open. The build profile for the
 six units has not been changed.
 
+## Library data rows in link-diff are not source
+
+After the game's own tables were put in retail order (December 2026), the
+remaining `data` rows of `homm3 verify link-diff` in library members are not
+source facts, so they need no source change:
+
+- libcpmt/LIBCMT vtables (`string`, `ios`, `strstrea`, `locale0`, `locale`,
+  `iostream`, `wiostrea`, `nomemory`, `wlocale`, `xlocale`, `stdexcpt`,
+  `typinfo`): `config/retail/runtime-contributions.tsv` records each vtable
+  section's start (where its RTTI locator pointer sits) under the vtable's
+  own name, while the link-diff identity takes that row as the symbol, four
+  bytes further in. `??_7logic_error@std@@6B@`'s section starts at 0x6455b8
+  (locator 0x646cf0, then `??_Glogic_error` 0x404660), and the compare reads
+  retail from 0x6455b4, so every slot "differs". A tooling fix (read the
+  rows as section starts), not a source one.
+- Victor (`g_victorJpegCoefficientOffsets`, `g_victorModuleCleanups`):
+  `src/victor.cpp` defines the tables in retail order; the residue is the
+  data-only members the reconstruction does not have and the 8-byte member
+  starts VC6 does not reproduce for byte arrays (see
+  [victor-library.md](victor-library.md#linked-data-of-unlinked-victor-code)).
+
 ## Execution status
 
 The linker completed with zero unresolved symbols and zero duplicate
