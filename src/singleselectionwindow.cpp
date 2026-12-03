@@ -781,8 +781,8 @@ public:
     DC_ADDRESS(0x14767c, 0x60)
     CHostWaitDlg()
     {
-        m_msg = NULL;
-        m_forWho = 0;
+        m_pNetMsg = NULL;
+        m_waitForDPID = 0;
     }
     virtual int handleMessage(message& msg);  // slot 3
 
@@ -798,7 +798,7 @@ public:
     // cost (cb 107 against 118) leaves handleNetMsg retail's budget.
     void wait(unsigned long forWho, const char* text)
     {
-        m_forWho = forWho;
+        m_waitForDPID = forWho;
         sRand(GameTime::get());
         int creature;
         do {
@@ -810,8 +810,8 @@ public:
         doModal(false);
     }
 
-    CNetMsg* m_msg;         // +0x78
-    unsigned long m_forWho;  // +0x7c
+    CNetMsg* m_pNetMsg;         // +0x78
+    unsigned long m_waitForDPID;  // +0x7c
 };
 
 // E:\gamedcs\singleselectionwindow.cpp:473
@@ -6543,13 +6543,13 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* netMsg, bool& cancel)
     case RS_GAME_TRANSMIT_PENDING: {
         CHostWaitDlg dlg;
         dlg.wait(netMsg->m_dpidFrom, g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_GENERATING));
-        handleNetMsg(dlg.m_msg, cancel);
+        handleNetMsg(dlg.m_pNetMsg, cancel);
         break;
     }
     case RS_LAUNCHING_GAME: {
         CHostWaitDlg dlg;
         dlg.wait(netMsg->m_dpidFrom, g_generalText->GetText(GENERAL_TEXT_HOST_PREPARING_GAME));
-        handleNetMsg(dlg.m_msg, cancel);
+        handleNetMsg(dlg.m_pNetMsg, cancel);
         break;
     }
     case RS_BAD_VERSION:
@@ -6574,8 +6574,8 @@ MAC_ADDRESS(0x186528, 0x88)
 int CHostWaitDlg::handleMessage(message& msg)
 {
     int ret = CAnimatedDlg::handleMessage(msg);
-    m_msg = GetRemoteData(true, NULL);
-    if (m_msg && m_msg->m_dpidFrom == m_forWho)
+    m_pNetMsg = GetRemoteData(true, NULL);
+    if (m_pNetMsg && m_pNetMsg->m_dpidFrom == m_waitForDPID)
         return exitDialog(msg);
     return ret;
 }
