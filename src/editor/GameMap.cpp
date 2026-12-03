@@ -1145,8 +1145,10 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // (92.98: the count is no longer copied), calling
 // setVictoryCondition/setLossCondition (92.39), team-info writes through the
 // holder instead of a reference (93.24), subscript writes to the disabled
-// heroes (94.33), resize's default TRumor, and the timed-event block without
-// its braces (both unchanged).
+// heroes (94.33), resize's default TRumor (unchanged), a _readTimedEvents
+// member holding the timed-event read (a call, 91.52), and a pointer
+// ternary `*(v >= AB ? &a : &b)` for the edition's flag (96.19, still a
+// per-hero branch, not retail's hoisted offset).
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
@@ -1262,12 +1264,10 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
             }
         }
     }
-    {
-        long numTimedEvents = readValue<long>(stream);
-        _m_pProperties->m_paTimedEvent->resize(numTimedEvents, TTimedEvent());
-        for (unsigned int event = 0; event < numTimedEvents; event++)
-            (*_m_pProperties->m_paTimedEvent)[event].read(&stream, fileVersion);
-    }
+    long numTimedEvents = readValue<long>(stream);
+    _m_pProperties->m_paTimedEvent->resize(numTimedEvents, TTimedEvent());
+    for (unsigned int event = 0; event < numTimedEvents; event++)
+        (*_m_pProperties->m_paTimedEvent)[event].read(&stream, fileVersion);
     for (int player = 0; player < kNumPlayers; player++) {
         const TGameMapHeader::TPlayerSlot& slot = header.m_aPlayer[player];
         TPlayerInfo& playerInfo = (*_m_pProperties->m_paPlayer)[player];
@@ -3158,6 +3158,9 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TAbstract
 // The `pTarget == NULL || dynamic_cast(..) == NULL` form (92.85%) emits
 // retail's instructions exactly, with the quest location and zero in EDI/EBX
 // swapped; dynamic_cast of the lookup result alone has no null test (84.10%).
+// The nested `if (pTarget != NULL) { if (cast == NULL) clear; } else clear;`
+// form also gives 92.85% (same swap); forms differing between the arms lose
+// the shared tail (82-84%).
 VA(0x0042754b, 0xb5)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TQuestLocation* pQuestLocation,
                                                    const TTilePoint& loc, TTileExtent* pUpdatedExtent)
