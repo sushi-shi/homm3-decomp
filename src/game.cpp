@@ -8602,7 +8602,7 @@ void game::processOnMapTowns()
                         convertObject(tempCell);
                     }
 
-                    if (townExtra->m_customName)
+                    if (townExtra->bCustomName)
                         currTown->m_name = townExtra->m_name;
                     else
                         currTown->m_name =

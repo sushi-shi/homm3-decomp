@@ -1515,7 +1515,7 @@ static void initializeBuildings(town* currentTown, const TownExtra* townSetup)
                                       currentTown->mapY + 2)))
         disabledBuildings |= bitNumber[DOCK_ID];
 
-    if (townSetup->m_customBuildings) {
+    if (townSetup->bCustomBuildings) {
         // Editor masks have 41 columns; canonical building masks have 44.
         for (i = 0; i < TOWN_EVENT_BUILDING_SLOTS; i++) {
             if (townSetup->BuildingDisabledMask & bitNumber[i])
@@ -1574,7 +1574,7 @@ DC_ADDRESS(0x168330, 0xfc)
 MAC_ADDRESS(0x1b648c, 0x1ac)
 static void initializeArmy(town* currentTown, const TownExtra* townSetup)
 {
-    if (townSetup->m_customArmies) {
+    if (townSetup->bCustomArmies) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             currentTown->getArmy().numTroops[slot] =
                 townSetup->townArmy.numTroops[slot];

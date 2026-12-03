@@ -2658,15 +2658,15 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    tempTown.m_customName = charBuffer;
-    if (tempTown.m_customName)
+    tempTown.bCustomName = charBuffer;
+    if (tempTown.bCustomName)
         NewSMapHeader::readString(infile, tempTown.m_name);
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    tempTown.m_customArmies = charBuffer;
-    if (tempTown.m_customArmies) {
+    tempTown.bCustomArmies = charBuffer;
+    if (tempTown.bCustomArmies) {
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             tempTown.townArmy.m_armies[x] =
                 readMapCreatureId(infile, mapVersion);
@@ -2682,14 +2682,14 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    tempTown.m_isGrouped = charBuffer;
+    tempTown.bIsGrouped = charBuffer;
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
         return -1;
-    tempTown.m_customBuildings = charBuffer;
+    tempTown.bCustomBuildings = charBuffer;
 
-    if (tempTown.m_customBuildings) {
+    if (tempTown.bCustomBuildings) {
         count = infile->read(inBuf, sizeof(inBuf));
         if (count < sizeof(inBuf))
             return -1;
