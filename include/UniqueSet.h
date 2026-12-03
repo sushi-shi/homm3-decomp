@@ -33,11 +33,11 @@ public:
         return pItem->second;
     }
     size_t numItems() const { return _m_idMap.size(); }
-    const T& get(size_t num) const
+    const T& get(size_t id) const
     {
-        assert(num < _m_idMap.size());
-        assert(_m_idMap[num]->second == num);
-        return _m_idMap[num]->first;
+        assert(id < _m_idMap.size());
+        assert(_m_idMap[id]->second == id);
+        return _m_idMap[id]->first;
     }
 
 private:
