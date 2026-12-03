@@ -275,16 +275,7 @@ public:
         // one accessor level around operator[] leaves. Name inferred.
         ScenarioStruct* getScenario(int which) { return m_scenarios[which]; }
 
-        // Inlined in both load and the destructor.
-        MAC_ADDRESS(0x096afc, 0x78)
-        void clearScenarios()
-        {
-            for (unsigned int scenarioIndex = 0;
-                 scenarioIndex < m_scenarios.size(); ++scenarioIndex)
-                delete m_scenarios[scenarioIndex];
-            m_scenarios.clear();
-            freeData();
-        }
+        void clearScenarios();
 
     private:
         void readScenario(TAbstractFile* file, int numScenarios);

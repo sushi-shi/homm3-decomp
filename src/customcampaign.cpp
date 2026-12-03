@@ -2166,6 +2166,18 @@ TCampaignBrief::CampaignHeaderStruct::~CampaignHeaderStruct()
     clearScenarios();
 }
 
+// Mac retains this body between the destructor and freeData and load calls
+// it (0x96afc); Windows expands it in both callers.
+MAC_ADDRESS(0x096afc, 0x78)
+void TCampaignBrief::CampaignHeaderStruct::clearScenarios()
+{
+    for (unsigned int scenarioIndex = 0;
+         scenarioIndex < m_scenarios.size(); ++scenarioIndex)
+        delete m_scenarios[scenarioIndex];
+    m_scenarios.clear();
+    freeData();
+}
+
 // Complete-only; also reached from the custom-campaign list scanner. Name
 // provisional.
 VA(0x004887e0, 0x30)
@@ -2259,7 +2271,7 @@ int TCampaignBrief::CampaignHeaderStruct::getNumMaps() const
 // currentDirectory to the file-open scope leaves the score at 53.9715%.
 // Keep reads through TAbstractFile*: retail uses the virtual slot at +4.
 // Calling streamFile.read directly instead devirtualizes and expands them.
-void TCampaignBrief::CampaignHeaderStruct::readScenario(
+inline void TCampaignBrief::CampaignHeaderStruct::readScenario(
     TAbstractFile* file, int numScenarios)
 {
     TCampaignBrief::ScenarioStruct* scenario =
@@ -2280,7 +2292,7 @@ static void applyCampaignMapHeader(
 }
 
 // Region count of the campaign's map traits row. Name inferred.
-static int getCampaignRegionCount(int regionMap)
+static inline int getCampaignRegionCount(int regionMap)
 {
     return g_campaignMapTraits[regionMap].m_numRegions;
 }
@@ -2312,8 +2324,14 @@ static int getCampaignRegionCount(int regionMap)
 // place of m_scenarios[] keeps the site count (byte-flat), and a
 // file-static LOD-fallback opener measures 87.17%.
 // Mac retail expands readScenario's allocate/read/append and has no
-// getCampaignRegionCount call (both are calls in the Mac candidate); making
-// either or both `inline` is byte-flat here (88.80).
+// getCampaignRegionCount call; CodeWarrior expands only inline bodies, so
+// both helpers are `inline` (byte-flat here, 88.80). Mac retail still
+// expands the append's push_back (three compressed_pair::second calls and
+// reserve) where the candidate, one inline level deeper, calls it. Pasting
+// the record read into the loop: 78.70%; the region count read directly:
+// 87.65%. Mac retail calls clearScenarios (0x96afc) out of line, so it is an
+// ordinary member defined after the destructor; VC6 still expands it in
+// both (byte-flat).
 VA(0x00488880, 0x5D6)
 MAC_ADDRESS(0x096df0, 0x5ac)  // anchor-caller(TCampaignBrief ctor), retail-only
 bool TCampaignBrief::CampaignHeaderStruct::load()
