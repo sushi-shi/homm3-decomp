@@ -59,6 +59,8 @@ rva	size	name	library	member	sections	symbol	verdict
 0x60a70	44	??1CFileException@@UAE@XZ	NAFXCW.LIB	doccore.obj	doccore.obj#174	??1CFileException@@UAE@XZ	exact
 0x61849	64	?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z	LIBCPMT.LIB	iostream.obj	iostream.obj#187	?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z	exact
 0x6e583	93	?GetMenuStringA@CMenu@@QBEHIAAVCString@@I@Z	NAFXCW.LIB	filelist.obj	filelist.obj#47	?GetMenuStringA@CMenu@@QBEHIAAVCString@@I@Z	exact
+0xcd7ca	8	??_9@$BME@AE	NAFXCW.LIB	dlgcore.obj	dlgcore.obj#142	??_9@$BME@AE	exact
+0xcd7d2	8	??_9@$BMI@AE	NAFXCW.LIB	dlgcore.obj	dlgcore.obj#144	??_9@$BMI@AE	exact
 0xcd7da	216	_InitMultipleMonitorStubs	NAFXCW.LIB	wincore.obj	wincore.obj#14	_InitMultipleMonitorStubs	exact
 0xcd8b2	86	_xMonitorFromRect@8	NAFXCW.LIB	wincore.obj	wincore.obj#29	_xMonitorFromRect@8	exact
 0xcd908	107	_xMonitorFromWindow@8	NAFXCW.LIB	wincore.obj	wincore.obj#32	_xMonitorFromWindow@8	exact
@@ -461,7 +463,7 @@ rva	size	name	library	member	sections	symbol	verdict
 0xe7d44	9	_sqrt	LIBCMT.LIB	sqrt.obj	sqrt.obj#1	_sqrt	exact
 0xe7d4d	159		LIBCMT.LIB	sqrt.obj	sqrt.obj#1	_sqrt	unplaced (2 byte(s) at 0xe7dea uncovered)
 0xe7dec	39	__ftol	LIBCMT.LIB	ftol.obj	ftol.obj#1	__ftol	exact
-0xe7e20	47	__chkstk	LIBCMT.LIB	chkstk.obj	chkstk.obj#1	__alloca_probe	exact
+0xe7e20	47	__alloca_probe	LIBCMT.LIB	chkstk.obj	chkstk.obj#1	__alloca_probe	exact
 0xe7e4f	11	_abs	LIBCMT.LIB	abs.obj	abs.obj#1	_abs	exact
 0xe7e60	132	_strcmp	LIBCMT.LIB	strcmp.obj	strcmp.obj#1	_strcmp	exact
 0xe7ee4	253	_WinMainCRTStartup	LIBCMT.LIB	wincrt0.obj	wincrt0.obj#3	_WinMainCRTStartup	exact
@@ -535,7 +537,7 @@ rva	size	name	library	member	sections	symbol	verdict
 0xe9f5b	49	__fsopen	LIBCMT.LIB	fopen.obj	fopen.obj#1	__fsopen	exact
 0xe9f8c	19	_fopen	LIBCMT.LIB	fopen.obj	fopen.obj#3	_fopen	exact
 0xe9f9f	59	_fputc	LIBCMT.LIB	fputc.obj	fputc.obj#1	_fputc	exact
-0xe9fe0	208	__stricmp	LIBCMT.LIB	stricmp.obj	stricmp.obj#1	__strcmpi	exact
+0xe9fe0	208	__strcmpi	LIBCMT.LIB	stricmp.obj	stricmp.obj#1	__strcmpi	exact
 0xea0b0	10	_atan2	LIBCMT.LIB	87fmod.obj	87fmod.obj#1	__CIfmod	exact
 0xea0ba	10	__CIfmod	LIBCMT.LIB	87fmod.obj	87fmod.obj#1	__CIfmod	exact
 0xea0c4	30	fFMOD	LIBCMT.LIB	87fmod.obj	87fmod.obj#1	__CIfmod	exact
@@ -926,8 +928,6 @@ rva	size	name	library	member	sections	symbol	verdict
 0xf5a50	28	??_Glength_error@std@@UAEPAXI@Z	LIBCPMT.LIB	string.obj	string.obj#49	??_Glength_error@std@@UAEPAXI@Z	exact
 0xf5a6c	24	??0length_error@std@@QAE@ABV01@@Z	LIBCPMT.LIB	string.obj	string.obj#51	??0length_error@std@@QAE@ABV01@@Z	exact
 0xf5a84	90	?_Xran@std@@YAXXZ	LIBCPMT.LIB	string.obj	string.obj#53	?_Xran@std@@YAXXZ	exact
-0xf5b08	12		LIBCPMT.LIB	string.obj	string.obj#92	_$E20	exact
-0xf5b14	12		LIBCPMT.LIB	string.obj	string.obj#94	_$E23	exact
 0xf5b20	126	??0_Lockit@std@@QAE@XZ	LIBCPMT.LIB	xlock.obj	xlock.obj#3	??0_Lockit@std@@QAE@XZ	exact
 0xf5b9e	30	?_CleanUp@std@@YAXXZ	LIBCPMT.LIB	xlock.obj	xlock.obj#5	?_CleanUp@std@@YAXXZ	exact
 0xf5bbc	21	??1_Lockit@std@@QAE@XZ	LIBCPMT.LIB	xlock.obj	xlock.obj#7	??1_Lockit@std@@QAE@XZ	exact
@@ -949,12 +949,8 @@ rva	size	name	library	member	sections	symbol	verdict
 0xf5ffb	114	??0_Locimp@locale@std@@AAE@_N@Z	LIBCPMT.LIB	locale0.obj	locale0.obj#36	??0_Locimp@locale@std@@AAE@_N@Z	exact
 0xf606d	28	??_G_Locimp@locale@std@@UAEPAXI@Z	LIBCPMT.LIB	locale0.obj	locale0.obj#55	??_G_Locimp@locale@std@@UAEPAXI@Z	exact
 0xf6089	136	??1_Locimp@locale@std@@UAE@XZ	LIBCPMT.LIB	locale0.obj	locale0.obj#57	??1_Locimp@locale@std@@UAE@XZ	exact
-0xf613b	12		LIBCPMT.LIB	locale.obj	locale.obj#377	_$E28	exact
-0xf6147	12		LIBCPMT.LIB	locale0.obj	locale0.obj#82	_$E25	exact
 0xf6153	185	??0_Locinfo@std@@QAE@PBD@Z	LIBCPMT.LIB	locale.obj	locale.obj#142	??0_Locinfo@std@@QAE@PBD@Z	exact
 0xf620c	117	??1_Locinfo@std@@QAE@XZ	LIBCPMT.LIB	locale.obj	locale.obj#148	??1_Locinfo@std@@QAE@XZ	exact
-0xf62ab	12		LIBCPMT.LIB	locale.obj	locale.obj#379	_$E31	exact
-0xf62b7	12		LIBCPMT.LIB	fiopen.obj	fiopen.obj#21	_$E20	exact
 0xf62c3	127	__Tolower	LIBCPMT.LIB	_tolower.obj	_tolower.obj#2	__Tolower	exact
 0xf6342	232	__Tolower_lk	LIBCPMT.LIB	_tolower.obj	_tolower.obj#3	__Tolower_lk	exact
 0xf642a	168	__Getctype	LIBCPMT.LIB	_tolower.obj	_tolower.obj#4	__Getctype	exact
@@ -989,8 +985,6 @@ rva	size	name	library	member	sections	symbol	verdict
 0xf6f3d	39	?close@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QAEPAV12@XZ	LIBCPMT.LIB	iostream.obj	iostream.obj#196	?close@?$basic_filebuf@DU?$char_traits@D@std@@@std@@QAEPAV12@XZ	exact
 0xf6f64	120	?_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@12@@Z	LIBCPMT.LIB	iostream.obj	iostream.obj#198	?_Init@?$basic_filebuf@DU?$char_traits@D@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@12@@Z	exact
 0xf6fdc	77	?_Ungetc@std@@YA_NABDPAU_iobuf@@I@Z	LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#233	?_Ungetc@std@@YA_NABDPAU_iobuf@@I@Z	exact
-0xf7053	12		LIBCPMT.LIB	iostream.obj	iostream.obj#217	_$E56	exact
-0xf705f	12		LIBCPMT.LIB	iostream.obj	iostream.obj#219	_$E59	exact
 0xf7075	10		LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#7	_$E15	exact
 0xf709f	10		LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#15	_$E21	exact
 0xf70c9	13		LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#23	_$E26	exact
@@ -1037,8 +1031,6 @@ rva	size	name	library	member	sections	symbol	verdict
 0xf7d65	16	?_Pninc@?$basic_streambuf@GU?$char_traits@G@std@@@std@@IAEPAGXZ	LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#214	?_Pninc@?$basic_streambuf@GU?$char_traits@G@std@@@std@@IAEPAGXZ	exact
 0xf7d75	39	?close@?$basic_filebuf@GU?$char_traits@G@std@@@std@@QAEPAV12@XZ	LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#216	?close@?$basic_filebuf@GU?$char_traits@G@std@@@std@@QAEPAV12@XZ	exact
 0xf7d9c	86	?_Init@?$basic_filebuf@GU?$char_traits@G@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@12@@Z	LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#218	?_Init@?$basic_filebuf@GU?$char_traits@G@std@@@std@@IAEXPAU_iobuf@@W4_Initfl@12@@Z	exact
-0xf7e5e	12		LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#237	_$E66	exact
-0xf7e6a	12		LIBCPMT.LIB	wiostrea.obj	wiostrea.obj#239	_$E69	exact
 0xf7e76	70	??1istrstream@std@@UAE@XZ	LIBCPMT.LIB	strstrea.obj	strstrea.obj#3	??1istrstream@std@@UAE@XZ	exact
 0xf7ebc	59	??1strstreambuf@std@@UAE@XZ	LIBCPMT.LIB	strstrea.obj	strstrea.obj#89	??1strstreambuf@std@@UAE@XZ	exact
 0xf7ef7	361	?overflow@strstreambuf@std@@MAEHH@Z	LIBCPMT.LIB	strstrea.obj	strstrea.obj#94	?overflow@strstreambuf@std@@MAEHH@Z	exact
@@ -1048,10 +1040,6 @@ rva	size	name	library	member	sections	symbol	verdict
 0xf8232	204	?seekpos@strstreambuf@std@@MAE?AV?$fpos@H@2@V32@H@Z	LIBCPMT.LIB	strstrea.obj	strstrea.obj#100	?seekpos@strstreambuf@std@@MAE?AV?$fpos@H@2@V32@H@Z	exact
 0xf82fe	176	?_Init@strstreambuf@std@@IAEXHPAD0H@Z	LIBCPMT.LIB	strstrea.obj	strstrea.obj#101	?_Init@strstreambuf@std@@IAEXHPAD0H@Z	exact
 0xf83ae	50	?_Tidy@strstreambuf@std@@IAEXXZ	LIBCPMT.LIB	strstrea.obj	strstrea.obj#102	?_Tidy@strstreambuf@std@@IAEXXZ	exact
-0xf840a	12		LIBCPMT.LIB	strstrea.obj	strstrea.obj#178	_$E23	exact
-0xf8416	12		LIBCPMT.LIB	fiopen.obj	fiopen.obj#23	_$E23	exact
-0xf8437	12		LIBCPMT.LIB	strstrea.obj	strstrea.obj#176	_$E20	exact
-0xf8458	12		LIBCPMT.LIB	iomanip.obj	iomanip.obj#27	_$E23	exact
 0xf8464	99	__Mbrtowc	LIBCPMT.LIB	xmbtowc.obj	xmbtowc.obj#3	__Mbrtowc	exact
 0xf84c7	275	__Mbrtowc_lk	LIBCPMT.LIB	xmbtowc.obj	xmbtowc.obj#4	__Mbrtowc_lk	exact
 0xf85da	65	_btowc	LIBCPMT.LIB	xmbtowc.obj	xmbtowc.obj#5	_btowc	exact
@@ -1227,7 +1215,7 @@ rva	size	name	library	member	sections	symbol	verdict
 0xff691	8	?CopyTo@CArchiveStream@@UAGJPAUIStream@@T_ULARGE_INTEGER@@PAT3@2@Z	NAFXCW.LIB	arcstrm.obj	arcstrm.obj#43	?CopyTo@CArchiveStream@@UAGJPAUIStream@@T_ULARGE_INTEGER@@PAT3@2@Z	exact
 0xff699	8	?SetSize@CArchiveStream@@UAGJT_ULARGE_INTEGER@@@Z	NAFXCW.LIB	arcstrm.obj	arcstrm.obj#40	?SetSize@CArchiveStream@@UAGJT_ULARGE_INTEGER@@@Z	exact
 0xff6a1	8	?Commit@CArchiveStream@@UAGJK@Z	NAFXCW.LIB	arcstrm.obj	arcstrm.obj#46	?Commit@CArchiveStream@@UAGJK@Z	exact
-0xff6a9	23	??0CByteArray@@QAE@XZ	NAFXCW.LIB	array_b.obj	array_b.obj#7	??0CByteArray@@QAE@XZ	exact
+0xff6a9	23	??0CPtrArray@@QAE@XZ	NAFXCW.LIB	array_b.obj	array_b.obj#7	??0CByteArray@@QAE@XZ	exact
 0xff6c0	28	??_GCPtrArray@@UAEPAXI@Z	NAFXCW.LIB	array_p.obj	array_p.obj#16	??_GCPtrArray@@UAEPAXI@Z	exact
 0xff6dc	45	??1CPtrArray@@UAE@XZ	NAFXCW.LIB	array_p.obj	array_p.obj#19	??1CPtrArray@@UAE@XZ	exact
 0xff709	281	?SetSize@CPtrArray@@QAEXHH@Z	NAFXCW.LIB	array_p.obj	array_p.obj#23	?SetSize@CPtrArray@@QAEXHH@Z	exact
@@ -2475,9 +2463,8 @@ rva	size	name	library	member	sections	symbol	verdict
 0x11abd8	65	??1_AFX_CTL3D_STATE@@UAE@XZ	NAFXCW.LIB	app3d.obj	app3d.obj#5	??1_AFX_CTL3D_STATE@@UAE@XZ	exact
 0x11ac19	54	??1_AFX_CTL3D_THREAD@@UAE@XZ	NAFXCW.LIB	app3d.obj	app3d.obj#20	??1_AFX_CTL3D_THREAD@@UAE@XZ	exact
 0x11ac4f	16	?AfxGetCtl3dState@@YGPAV_AFX_CTL3D_STATE@@XZ	NAFXCW.LIB	app3d.obj	app3d.obj#37	?AfxGetCtl3dState@@YGPAV_AFX_CTL3D_STATE@@XZ	exact
-0x11ac69	1		NAFXCW.LIB	ctlquick.obj	ctlquick.obj#8	_$E365	exact
-0x11ac80	5	??1?$CThreadLocal@V_AFXCTL_AMBIENT_CACHE@@@@QAE@XZ	NAFXCW.LIB	ctlquick.obj	ctlquick.obj#17	??1?$CThreadLocal@V_AFXCTL_AMBIENT_CACHE@@@@QAE@XZ	exact
-0x11ac8f	1	??1_AFXCTL_AMBIENT_CACHE@@UAE@XZ	NAFXCW.LIB	ctlquick.obj	ctlquick.obj#34	??1_AFXCTL_AMBIENT_CACHE@@UAE@XZ	exact
+0x11ac80	5	??1?$CThreadLocal@VAFX_MODULE_THREAD_STATE@@@@QAE@XZ	NAFXCW.LIB	app3d.obj	app3d.obj#52	??1?$CThreadLocal@V_AFX_CTL3D_THREAD@@@@QAE@XZ	exact
+0x11ac8f	1	??1_AFXCTL_AMBIENT_CACHE@@UAE@XZ	NAFXCW.LIB	app3d.obj	app3d.obj#58	_$E370	exact
 0x11acb0	10		NAFXCW.LIB	auxdata.obj	auxdata.obj#8	_$E365	exact
 0x11acd0	48	?AfxEnableWin40Compatibility@@YGXXZ	NAFXCW.LIB	auxdata.obj	auxdata.obj#17	?AfxEnableWin40Compatibility@@YGXXZ	exact
 0x11ad00	34	?AfxEnableWin31Compatibility@@YGXXZ	NAFXCW.LIB	auxdata.obj	auxdata.obj#20	?AfxEnableWin31Compatibility@@YGXXZ	exact
@@ -2488,7 +2475,7 @@ rva	size	name	library	member	sections	symbol	verdict
 0x11ae83	112	?AfxLockGlobals@@YGXH@Z	NAFXCW.LIB	afxcrit.obj	afxcrit.obj#14	?AfxLockGlobals@@YGXH@Z	exact
 0x11aef3	33	?AfxUnlockGlobals@@YGXH@Z	NAFXCW.LIB	afxcrit.obj	afxcrit.obj#17	?AfxUnlockGlobals@@YGXH@Z	exact
 0x11af1e	1		NAFXCW.LIB	ccdata.obj	ccdata.obj#8	_$E365	exact
-0x11af35	5	??1?$CProcessLocal@U_AFX_PROPPAGEFONTINFO@@@@QAE@XZ	NAFXCW.LIB	ccdata.obj	ccdata.obj#17	??1?$CProcessLocal@U_AFX_PROPPAGEFONTINFO@@@@QAE@XZ	exact
+0x11af35	5	??1?$CProcessLocal@U_AFX_PROPPAGEFONTINFO@@@@QAE@XZ	NAFXCW.LIB	app3d.obj	app3d.obj#67	??1?$CProcessLocal@V_AFX_CTL3D_STATE@@@@QAE@XZ	exact
 0x11af3a	176	?AfxGetPropSheetFont@@YGHAAVCString@@AAGH@Z	NAFXCW.LIB	ccdata.obj	ccdata.obj#20	?AfxGetPropSheetFont@@YGHAAVCString@@AAGH@Z	exact
 0x11afea	30	?CreateObject@?$CProcessLocal@U_AFX_PROPPAGEFONTINFO@@@@SGPAVCNoTrackObject@@XZ	NAFXCW.LIB	ccdata.obj	ccdata.obj#23	?CreateObject@?$CProcessLocal@U_AFX_PROPPAGEFONTINFO@@@@SGPAVCNoTrackObject@@XZ	exact
 0x11b008	27	??_G_AFX_PROPPAGEFONTINFO@@UAEPAXI@Z	NAFXCW.LIB	ccdata.obj	ccdata.obj#34	??_G_AFX_PROPPAGEFONTINFO@@UAEPAXI@Z	exact
