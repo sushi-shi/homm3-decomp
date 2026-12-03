@@ -168,11 +168,67 @@ class FreshnessTest(unittest.TestCase):
             status.require_fresh_comparisons()
         self.assertIn("run `homm3 build --fast hero`", stderr.getvalue())
 
+    def _two_units(self):
+        """hero (the test's unit) and town, whose own raw input goes stale."""
+        town_raw = self.root / "town-raw.obj"
+        town_raw.write_bytes(b"old town")
+        town = []
+        for side in ("base", "target"):
+            path = self.root / "normalized" / side / "town.obj"
+            path.write_bytes(b"normalized town")
+            write_stamp(path, {"raw": town_raw})
+            town.append(path)
+        config = json.loads((self.root / "objdiff.json").read_text())
+        config["units"][0]["name"] = "hero"
+        config["units"].append({"name": "town", "base_path": str(town[0]),
+                                "target_path": str(town[1])})
+        (self.root / "objdiff.json").write_text(json.dumps(config))
+        return town_raw
+
+    def test_named_unit_build_requires_only_its_own_units_fresh(self):
+        # `homm3 --image K build --fast UNIT` used to refuse because every
+        # OTHER unit went stale when a tool input changed.
+        self._two_units().write_bytes(b"rebuilt town")
+        self.assertEqual(list(status.require_fresh_comparisons(units={"hero"})), ["town"])
+        report = self.root / "report.json"
+        report.write_text(json.dumps({"units": []}))
+        stderr = io.StringIO()
+        with patch("homm3.build.report.generate", return_value=report) as generate, \
+                contextlib.redirect_stderr(stderr):
+            self.assertEqual(status.refresh_report(units={"hero"}), {"units": []})
+        generate.assert_called_once()
+        self.assertIn("1 other unit(s) have stale comparison objects (town)",
+                      stderr.getvalue())
+        self.assertIn("homm3 build --fast town", stderr.getvalue())
+
+    def test_named_unit_build_still_refuses_its_own_stale_unit(self):
+        self._two_units()
+        self.raw.write_bytes(b"rebuilt hero")
+        stderr = io.StringIO()
+        with patch("homm3.build.report.generate") as generate, \
+                contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit):
+            status.refresh_report(units={"hero", "town"})
+        generate.assert_not_called()
+        self.assertIn("homm3 build --fast hero", stderr.getvalue())
+
+    def test_whole_report_still_refuses_any_stale_unit(self):
+        self._two_units().write_bytes(b"rebuilt town")
+        with patch("homm3.build.report.generate") as generate, \
+                self.assertRaises(SystemExit):
+            status.refresh_report()
+        generate.assert_not_called()
+        with self.assertRaises(SystemExit):
+            status.require_fresh_comparisons(units=set())
+
     def test_fast_build_advice_lists_units_only_while_useful(self):
         self.assertEqual(status.fast_build_advice({"b", "a", None}),
                          "`homm3 build --fast a b`")
         self.assertEqual(status.fast_build_advice({f"u{i}" for i in range(40)}),
                          "`homm3 build --fast`")
+        from homm3.core import paths
+        with patch.object(paths, "image_key", return_value="h3maped"):
+            self.assertEqual(status.fast_build_advice({"a"}),
+                             "`homm3 --image h3maped build --fast a`")
 
     def test_missing_ninja_is_a_clear_error(self):
         stderr = io.StringIO()

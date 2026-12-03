@@ -218,7 +218,7 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
                             f"then `homm3 --image {key} build` again)")
         from homm3.build import delink
         delink.run()
-    report = status.refresh_report(context)
+    report = status.refresh_report(context, units=selected or None)
     fingerprint_pair = status.source_hash_pair(only_units=selected or None)
     print(f"[build] {key}: {status.overall_line(report, fingerprint_pair=fingerprint_pair)}")
     if fast:
@@ -346,7 +346,7 @@ def _main(argv: list[str]) -> int:
         delink.run()
         phase("compiled and delinked")
 
-    report = status.refresh_report(context)
+    report = status.refresh_report(context, units=selected or None)
     # A fast build fingerprints only its selected units: their projection is
     # the full one, while unselected functions keep MAX (unknown hash).
     fingerprint_pair = status.source_hash_pair(only_units=selected or None)

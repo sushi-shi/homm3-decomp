@@ -233,14 +233,29 @@ class BuildModeTest(unittest.TestCase):
         self.assertEqual(build.main(["--fast", "cursor"]), 0)
         self.assertEqual([c.args for c in self.mocks["normalize"].call_args_list],
                          [({"cursor"},), ()])
-        self.mocks["report"].assert_called_once_with(None)
+        self.mocks["report"].assert_called_once_with(None, units={"cursor"})
 
     def test_fast_build_without_a_unit_keeps_the_complete_pass(self):
         self.assertEqual(build.main(["--fast"]), 0)
         self.mocks["normalize"].assert_called_once_with(None)
         self.mocks["stale_check"].assert_not_called()
+        self.mocks["report"].assert_called_once_with(None, units=None)
         self.mocks["fingerprints"].assert_called_once_with(only_units=None)
         self.mocks["fast_max"].assert_called_once_with({}, None, ({}, {}))
+
+    def test_editor_image_named_unit_build_scores_only_its_units(self):
+        # The report of a named-unit editor build requires only the named
+        # units' comparisons to be fresh; the others are reported as stale.
+        from homm3.core import paths
+        self.enterContext(patch.object(paths, "is_game", return_value=False))
+        self.enterContext(patch.object(paths, "image_key", return_value="h3maped"))
+        self.enterContext(patch.object(build, "_image_path", side_effect=lambda p: p))
+        self.target.rename(self.target.with_name("cursor.obj"))
+        self.assertEqual(build.main(["--fast", "cursor"]), 0)
+        self.mocks["normalize"].assert_called_once_with({"cursor"})
+        self.mocks["report"].assert_called_once_with(None, units={"cursor"})
+        self.mocks["fast_max"].assert_called_once_with({}, {"cursor"}, ({}, {}))
+        self.mocks["delink"].assert_not_called()
 
     def test_fast_build_cannot_silently_bootstrap_a_delink(self):
         self.target.unlink()

@@ -150,20 +150,47 @@ _LISTED_UNITS = 12
 
 def fast_build_advice(units) -> str:
     """The targeted rebuild that refreshes these units' comparisons."""
+    from homm3.core import paths
     units = sorted(u for u in units if u)
+    command = "homm3" if paths.is_game() else f"homm3 --image {paths.image_key()}"
     if units and len(units) <= _LISTED_UNITS:
-        return f"`homm3 build --fast {' '.join(units)}`"
-    return "`homm3 build --fast`"
+        return f"`{command} build --fast {' '.join(units)}`"
+    return f"`{command} build --fast`"
 
 
-def require_fresh_comparisons(context=None) -> None:
-    """Validate every comparison input, including the raw-object stamp chain."""
+def require_fresh_comparisons(context=None, units=None) -> dict[str, list[str]]:
+    """Validate comparison inputs, including the raw-object stamp chain.
+
+    With `units` (a named-unit fast build) only those units and the problems
+    that belong to no unit must be fresh: the other units' problems are
+    returned, so their rows can be reported as stale instead of refusing a
+    build that never touched them. Without `units` every unit must be fresh.
+    """
     by_unit = comparison_problems_by_unit(context)
+    others = {}
+    if units:
+        wanted = set(units)
+        others = {unit: found for unit, found in by_unit.items()
+                  if unit is not None and unit not in wanted}
+        by_unit = {unit: found for unit, found in by_unit.items() if unit not in others}
     if by_unit:
         problems = [problem for found in by_unit.values() for problem in found]
         common.die(f"stale normalized comparison objects; run "
                    f"{fast_build_advice(by_unit)}:\n  "
                    + "\n  ".join(problems[:10]))
+    return others
+
+
+def warn_stale_rows(stale: dict[str, list[str]]) -> None:
+    """Name the units whose rows in a named-unit report lag their inputs."""
+    if not stale:
+        return
+    names = sorted(stale)
+    shown = ", ".join(names[:_LISTED_UNITS]) + (
+        f" and {len(names) - _LISTED_UNITS} more" if len(names) > _LISTED_UNITS else "")
+    print(f"[status] WARNING: {len(names)} other unit(s) have {STALE_COMPARISON} "
+          f"({shown}); their rows in this report are stale. Refresh them with "
+          f"{fast_build_advice(stale)}.", file=sys.stderr)
 
 
 # NINJA_STATUS is emitted for each scheduled edge, including in dry-run
@@ -318,14 +345,18 @@ def load_report(path: Path | None = None) -> dict:
     return json.loads((path or REPORT).read_text())
 
 
-def refresh_report(context=None) -> dict:
+def refresh_report(context=None, units=None) -> dict:
     """Validate comparison inputs, produce a report, then read its result.
 
     `context` may carry content hashes read since the last comparison write.
+    `units` (a named-unit fast build) limits the freshness requirement to
+    those units; the others are measured as they are and named as stale.
     """
     from homm3.build.report import generate
-    require_fresh_comparisons(context)
-    return load_report(generate(OBJDIFF_DIR))
+    stale = require_fresh_comparisons(context, units)
+    report = load_report(generate(OBJDIFF_DIR))
+    warn_stale_rows(stale)
+    return report
 
 
 def fn_fuzzy(report: dict) -> dict:
