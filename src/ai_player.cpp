@@ -2465,19 +2465,19 @@ long type_AI_creature_purchaser::doBestPurchase(
 
     getAlignments();
     for (sourceIndex = 0; sourceIndex < creatures.size(); ++sourceIndex) {
-        TCreatureType type = creatures[sourceIndex].m_type;
-        short available = creatures[sourceIndex].m_number;
+        TCreatureType type = creatures[sourceIndex].type;
+        short available = creatures[sourceIndex].number;
         if (available > 0) {
             long number;
-            if (creatures[sourceIndex].m_isFree) {
+            if (creatures[sourceIndex].is_free) {
                 number = available;
             } else {
                 getMonsterCost(type, resourceCost);
                 if (tradeAllowed)
                     g_aiPlayers[player_id].tradeResources(
-                        resourceCost, creatures[sourceIndex].m_number);
+                        resourceCost, creatures[sourceIndex].number);
                 number = maxBuyableCreatures(
-                    funds, type, creatures[sourceIndex].m_number);
+                    funds, type, creatures[sourceIndex].number);
             }
 
             if (number > 0) {
@@ -2485,7 +2485,7 @@ long type_AI_creature_purchaser::doBestPurchase(
                     type, number, slot, false);
                 if (value > 0) {
                     if (subtract_cost_mode
-                        && !creatures[sourceIndex].m_isFree) {
+                        && !creatures[sourceIndex].is_free) {
                         long costValue = aiResourceCost(
                             player_id, resourceCost) * number;
                         if (costValue > value * 3 / 4)
@@ -2505,16 +2505,16 @@ long type_AI_creature_purchaser::doBestPurchase(
     }
 
     if (bestValue > 0) {
-        TCreatureType type = creatures[bestSource].m_type;
+        TCreatureType type = creatures[bestSource].type;
         addCreatures(type, bestNumber, bestSlot);
-        if (!creatures[bestSource].m_isFree) {
+        if (!creatures[bestSource].is_free) {
             getMonsterCost(type, resourceCost);
             bestNumber = maxBuyableCreatures(
-                funds, type, creatures[bestSource].m_number);
+                funds, type, creatures[bestSource].number);
             for (short resource = 0; resource < NUM_RESOURCES; ++resource)
                 funds[resource] -= resourceCost[resource] * bestNumber;
         }
-        creatures[bestSource].m_number -= bestNumber;
+        creatures[bestSource].number -= bestNumber;
     }
     return bestValue;
 }
@@ -2546,7 +2546,7 @@ void type_AI_creature_purchaser::doPurchase(
     } while (doBestPurchase(allowTrade) > 0);
 
     for (short source = 0; source < creatures.size(); ++source)
-        *creatures[source].m_ptr = creatures[source].m_number;
+        *creatures[source].ptr = creatures[source].number;
 }
 
 // Original DC public ?get_purchase_value@type_AI_creature_purchaser@@QAAJPBVarmyGroup@@F0QBJ@Z

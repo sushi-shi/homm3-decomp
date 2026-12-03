@@ -139,14 +139,14 @@ public:
     DC_ADDRESS(0x037e08, 0x16)
     type_creature_source(TCreatureType newType, short* newAmount,
                          bool isFree)
-        : m_type(newType), m_ptr(newAmount), m_isFree(isFree)
+        : type(newType), ptr(newAmount), is_free(isFree)
     {
-        m_number = *newAmount;
+        number = *newAmount;
     }
-    TCreatureType m_type;
-    short* m_ptr;
-    short m_number;
-    unsigned char m_isFree;
+    TCreatureType type;
+    short* ptr;
+    short number;
+    unsigned char is_free;
 };
 SIZE(type_creature_source, 12);
 
