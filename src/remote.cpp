@@ -1580,7 +1580,7 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
                     return exitDialog(msg);
 
                 case RS_CHAT_MSG:
-                    receiveChat(static_cast<CChatMsg*>(netMsg)->m_text,
+                    receiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
                                 netMsg->m_from);
                     break;
             }
@@ -2233,7 +2233,7 @@ int CLevelPickWaitDlg::handleMessage(message& msg)
                 break;
 
             case RS_CHAT_MSG:
-                receiveChat(static_cast<CChatMsg*>(netMsg)->m_text,
+                receiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
                             netMsg->m_from);
                 break;
         }
@@ -2345,7 +2345,7 @@ int CWaitForRemoteBattleDlg::handleMessage(message& msg)
                 return exitDialog(msg);
 
             case RS_CHAT_MSG:
-                receiveChat(static_cast<CChatMsg*>(netMsg)->m_text,
+                receiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
                             netMsg->m_from);
                 break;
         }

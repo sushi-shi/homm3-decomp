@@ -9021,7 +9021,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
 
             case RS_CHAT_MSG: {
                 CChatMsg* receivedMsg = static_cast<CChatMsg*>(pConfirmMsg);
-                receiveChat(receivedMsg->m_text, receivedMsg->m_from);
+                receiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
                 if (inGame) {
                     gpAdvManager->completeDraw(false);
                     gpAdvManager->updateScreen(0, 0);
@@ -9269,7 +9269,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
 
             case RS_CHAT_MSG: {
                 CChatMsg* receivedMsg = static_cast<CChatMsg*>(netMsg);
-                receiveChat(receivedMsg->m_text, receivedMsg->m_from);
+                receiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
                 if (inGame) {
                     gpAdvManager->completeDraw(false);
                     gpAdvManager->updateScreen(0, 0);

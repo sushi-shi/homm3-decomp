@@ -426,13 +426,13 @@ SIZE(CGameTransmitEndMsg, 0x28);
 class CChatMsg : public CNetMsg {
 public:
     // Before normalization (Dreamcast): m_sMsg.
-    char m_text[128];
+    char m_sMsg[128];
 
     DC_ADDRESS(0x11f64c, 0x44)
     CChatMsg(const char* text)
         : CNetMsg(RS_CHAT_MSG, 0)
     {
-        strncpy(m_text, text, 127);
+        strncpy(m_sMsg, text, 127);
         m_size = getSize();
     }
 
@@ -440,7 +440,7 @@ public:
     DC_ADDRESS(0x11f690, 0x18)
     unsigned long getSize()
     {
-        return strlen(m_text) + sizeof(CNetMsg) + 1;
+        return strlen(m_sMsg) + sizeof(CNetMsg) + 1;
     }
 };
 

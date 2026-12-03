@@ -320,7 +320,7 @@ int combatManager::main(message& msg)
             }
 
             case RS_CHAT_MSG:
-                receiveChat(static_cast<CChatMsg*>(netMsg)->m_text,
+                receiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
                             netMsg->m_from);
                 break;
 

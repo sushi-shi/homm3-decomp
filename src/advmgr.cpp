@@ -285,7 +285,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
     }
     case RS_CHAT_MSG: {
         CChatMsg* msg = static_cast<CChatMsg*>(netMsg);
-        receiveChat(msg->m_text, msg->m_from);
+        receiveChat(msg->m_sMsg, msg->m_from);
         break;
     }
     case RS_COMBAT_INIT:

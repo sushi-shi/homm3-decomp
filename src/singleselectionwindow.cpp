@@ -6519,7 +6519,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* netMsg, bool& cancel)
         break;
     case RS_CHAT_MSG: {
         CChatMsg* msg = static_cast<CChatMsg*>(netMsg);
-        receiveChat(msg->m_dpidFrom, msg->m_text, false);
+        receiveChat(msg->m_dpidFrom, msg->m_sMsg, false);
         break;
     }
     case RS_MAP_FILE_NAME:
@@ -8593,7 +8593,7 @@ CNetMsg* CSingleSelectionNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         return NULL;
     case RS_CHAT_MSG:
         g_singleSelectionWindow->receiveChat(
-            netMsg->m_dpidFrom, static_cast<CChatMsg*>(netMsg)->m_text, true);
+            netMsg->m_dpidFrom, static_cast<CChatMsg*>(netMsg)->m_sMsg, true);
         msg = GetRemoteData(true, NULL);
         destroyMsg(msg);
         return NULL;
