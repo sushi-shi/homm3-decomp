@@ -26,9 +26,9 @@ class paletteHiColor;
 class TPalette24;
 class sample;
 
-void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
+void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
 void setPlayerPaletteColors(paletteHiColor* pal, int whichPlayer);
-void setPlayerPaletteColors(TPalette24& pal, int whichPlayer);
+void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 
 // Layout PROVEN by the retail ctor 0x455ef0 (member stores) and dtor
 // 0x4560f0 (member teardown): buttonIcon@0x30, normalFrame@0x34,

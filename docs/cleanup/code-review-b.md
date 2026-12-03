@@ -298,7 +298,7 @@ Adopted (exact functions only; the skip list is CUR or MAX below 100):
 - Comments: stale descriptions corrected (`rangeAttack`'s "faithful
   artifacts" no longer match the `hasArmy` guard; `simpleMove`/`attackHex`
   clear the attack target, not a grid identity; `getArmyMorale`;
-  `ddSetFullScreenStatus`), `field_0`/`field_c`/`field_38` spellings
+  `DDSetFullScreenStatus`), `field_0`/`field_c`/`field_38` spellings
   replaced, an orphaned obscureCell note moved to
   `type_record_hide_boat::undo`, four overview data notes moved back onto
   their globals, score chronology dropped where the function is exact,

@@ -3239,43 +3239,43 @@ void combatManager::drawBolt(SBolt* psBolt, int iDrawLength)
                 unsigned char* rgb = g_boltWhiteSpanColors[fromEdge];
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(
-                        rgBto16(rgb[0], rgb[1], rgb[2]));
+                        RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_GREEN: {
                 unsigned char* rgb = g_boltGreenSpanColors[fromEdge];
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
                     static_cast<unsigned short>(
-                        rgBto16(rgb[0], rgb[1], rgb[2]));
+                        RGBto16(rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM: {
                 unsigned char* rgb = g_boltSpectrumColors[k - spanFirst];
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
-                    static_cast<unsigned short>(rgBto16(
+                    static_cast<unsigned short>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_SPECTRUM_REVERSED: {
                 unsigned char* rgb = g_boltSpectrumColors[14 - (k - spanFirst)];
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] =
-                    static_cast<unsigned short>(rgBto16(
+                    static_cast<unsigned short>(RGBto16(
                         rgb[0], rgb[1], rgb[2]));
                 break;
             }
             case BOLT_COLOR_CHAIN_LIGHTNING:
                 if (fromEdge == BOLT_SPAN_DEPTH_0)
-                    color = rgBto16(255, 255, 255);
+                    color = RGBto16(255, 255, 255);
                 else if (fromEdge == BOLT_SPAN_DEPTH_1)
-                    color = rgBto16(240, 240, 255);
+                    color = RGBto16(240, 240, 255);
                 else if (fromEdge == BOLT_SPAN_DEPTH_2)
-                    color = rgBto16(224, 224, 255);
+                    color = RGBto16(224, 224, 255);
                 else if (fromEdge == BOLT_SPAN_DEPTH_3)
-                    color = rgBto16(216, 216, 255);
+                    color = RGBto16(216, 216, 255);
                 else if (fromEdge == BOLT_SPAN_DEPTH_4)
-                    color = rgBto16(200, 200, 255);
+                    color = RGBto16(200, 200, 255);
                 else
-                    color = rgBto16(192, 192, 255);
+                    color = RGBto16(192, 192, 255);
                 (gpWindowManager->screenBitmap->GetMap(0, 0) + y * 800)[x] = color;
                 break;
             default:

@@ -63,7 +63,7 @@ DATA(0x006aac70) Bitmap16Bit InitWin(0, 0);
 VA(0x005ffe20, 0x1E)
 DC_ADDRESS(0x198af4, 0x26)
 MAC_ADDRESS(0x20c684, 0x44)  // anchor-caller(bitmapBorder/button::SetPlayerPaletteColors) + dc-order-map
-void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
+void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
 {
     memcpy(pPalette + 224, &gPlayerPalette->Palette[whichPlayer * 32],
            32 * sizeof(unsigned short));
@@ -73,7 +73,7 @@ void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
 VA(0x005ffe40, 0x22)
 DC_ADDRESS(0x198b1c, 0x2a)
 MAC_ADDRESS(0x20c6c8, 0x44)  // anchor-caller(bitmapBorder::SetPlayerPaletteColors) + dc-order-map
-void setPlayerPaletteColors(TPalette24& pal, int whichPlayer)
+void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 {
     memcpy(pal.Palette + 224 * 3, gPlayerPalette24->Palette + whichPlayer * 32 * 3,
            32 * 3);
@@ -82,8 +82,8 @@ void setPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 // DC DDSD and DDCleanUpWinGraphics are (static) procedures of this file;
 // their callers precede the bodies. mousemgr.h declares the static
 // ddSetFullScreenStatus its mouseManager friendship names.
-static void ddsd(int iDDErr, char* cFile, int iLine);
-static void ddCleanUpWinGraphics();
+static void DDSD(int iDDErr, char* cFile, int iLine);
+static void DDCleanUpWinGraphics();
 
 // DDCreatePrimary and DDSetupClipper are ordinary source-static helpers.
 // DC DDInitGraphics calls them at 231/247, on opposite sides of the pixel
@@ -93,14 +93,14 @@ static void ddCleanUpWinGraphics();
 // Original names: DDCreatePrimary, DDSetupClipper.
 // E:\gamedcs\wingraph.cpp:109
 DC_ADDRESS(0x198b48, 0x1e)
-static void ddCreatePrimary()
+static void DDCreatePrimary()
 {
     HRESULT result;
-    g_ddsPrimary = ddCreateSurface(800, 600, 1);
+    g_ddsPrimary = DDCreateSurface(800, 600, 1);
     if (g_ddClipper) {
         result = g_ddsPrimary->SetClipper(NULL);
         if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x6e);
@@ -111,25 +111,25 @@ static void ddCreatePrimary()
 
 // E:\gamedcs\wingraph.cpp:130
 DC_ADDRESS(0x198b68, 0x64)
-static void ddSetupClipper()
+static void DDSetupClipper()
 {
     HRESULT result;
     if (!gConfig.wc.bFullScreen) {
         result = g_directDraw->CreateClipper(0, &g_ddClipper, NULL);
         if (result != DD_OK)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x81);
         result = g_ddClipper->SetHWnd(0, hwndApp);
         if (result != DD_OK)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x86);
         result = g_ddsPrimary->SetClipper(g_ddClipper);
         if (result != DD_OK)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x8b);
@@ -137,13 +137,13 @@ static void ddSetupClipper()
 }
 
 // Mac retains this opaque-only blit for the cursor save/restore copies;
-// Windows inlines ddBlit with transparency disabled and uses DDBLT_WAIT. The
+// Windows inlines DDBlit with transparency disabled and uses DDBLT_WAIT. The
 // original helper name is unknown.
 MAC_ADDRESS(0x20ca9c, 0xf0)
 static void ddBlitOpaque(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
                         IDirectDrawSurface* srcSurface, const tagRECT& srcRect)
 {
-    ddBlit(dstSurface, dstRect, srcSurface, srcRect, DDBLT_WAIT);
+    DDBlit(dstSurface, dstRect, srcSurface, srcRect, DDBLT_WAIT);
 }
 
 // The screen blit: unlock the back buffer, put the damaged rectangle up on
@@ -156,7 +156,7 @@ static void ddBlitOpaque(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 VA(0x005ffe70, 0x35C)
 DC_ADDRESS(0x198d5c, 0x2d0)
 MAC_ADDRESS(0x20c80c, 0x290)  // anchor-caller(AppPaint, winmgr's five UpdateScreen/fade sites) + wingraph statics
-void robAppBlit(tagRECT* comb_rect)
+void RobAppBlit(tagRECT* comb_rect)
 {
     if (IsIconic(hwndApp))
         return;
@@ -169,7 +169,7 @@ void robAppBlit(tagRECT* comb_rect)
 
     HRESULT result = g_ddsBack->Unlock(NULL);
     if (result != DD_OK)
-        ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0xdf);
 
     POINT origin;
@@ -202,7 +202,7 @@ void robAppBlit(tagRECT* comb_rect)
                 surfaceDesc.dwSize = sizeof(surfaceDesc);
                 result = g_ddsBack->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
                 if (result != DD_OK)
-                    ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x119);
                 gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
                     pointerRect.left - gpMouseManager->ImageX,
@@ -215,12 +215,12 @@ void robAppBlit(tagRECT* comb_rect)
                     surfaceDesc.lPitch, false, true);
                 result = g_ddsBack->Unlock(NULL);
                 if (result != DD_OK)
-                    ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x124);
             }
         }
 
-        ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *comb_rect, DDBLT_WAIT);
+        DDBlit(g_ddsPrimary, screenRect, g_ddsBack, *comb_rect, DDBLT_WAIT);
 
         if (gpMouseManager && gpMouseManager->IsVis()
             && gpMouseManager->Sprite && gpMouseManager->GetFrame() >= 0) {
@@ -228,7 +228,7 @@ void robAppBlit(tagRECT* comb_rect)
                          sourceRect);
         }
     } else {
-        ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *comb_rect, DDBLT_WAIT);
+        DDBlit(g_ddsPrimary, screenRect, g_ddsBack, *comb_rect, DDBLT_WAIT);
     }
 
     DDSURFACEDESC surfaceDesc;
@@ -236,7 +236,7 @@ void robAppBlit(tagRECT* comb_rect)
     surfaceDesc.dwSize = sizeof(surfaceDesc);
     result = g_ddsBack->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
     if (result != DD_OK)
-        ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x13e);
 
     if (gpWindowManager->screenBitmap) {
@@ -249,13 +249,13 @@ void robAppBlit(tagRECT* comb_rect)
         static_cast<unsigned short*>(surfaceDesc.lpSurface));
 
     if (result != DD_OK)
-        ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x14a);
 }
 
 // Original source-static DDRestoreFrontBuffer; its retained body follows
 // the first caller in retail emission order.
-static void ddRestoreFrontBuffer(tagRECT& dst_rect);
+static void DDRestoreFrontBuffer(tagRECT& dst_rect);
 
 // Every surface-to-surface copy in the game goes through here, and the
 // whole body is three copies of one retry loop: blit, and while DirectDraw
@@ -276,7 +276,7 @@ static void ddRestoreFrontBuffer(tagRECT& dst_rect);
 VA(0x006001d0, 0x1E1)
 DC_ADDRESS(0x199170, 0x140)
 MAC_ADDRESS(0x217e10, 0x1d0)  // anchor-caller(mousemgr, six sites) + header identification
-void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
+void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
             IDirectDrawSurface* srcSurface, const tagRECT& srcRect,
             unsigned long flags)
 {
@@ -296,15 +296,15 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
             if (g_ddsPrimary->IsLost() == DDERR_SURFACELOST) {
                 HRESULT result = g_ddsPrimary->Restore();
                 if (result == DDERR_WRONGMODE)
-                    ddRestoreFrontBuffer(region);
+                    DDRestoreFrontBuffer(region);
                 else if (result != DD_OK)
-                    ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                                   "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1b4);
             }
             if (srcSurface->IsLost() == DDERR_SURFACELOST) {
-                HRESULT result = ddRestoreSurfaces();
+                HRESULT result = DDRestoreSurfaces();
                 if (result != DD_OK)
-                    ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                                   "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1bb);
             }
         }
@@ -323,15 +323,15 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
             if (g_ddsPrimary->IsLost() == DDERR_SURFACELOST) {
                 HRESULT result = g_ddsPrimary->Restore();
                 if (result == DDERR_WRONGMODE)
-                    ddRestoreFrontBuffer(region);
+                    DDRestoreFrontBuffer(region);
                 else if (result != DD_OK)
-                    ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                                   "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1ef);
             }
             if (dstSurface->IsLost() == DDERR_SURFACELOST) {
-                HRESULT result = ddRestoreSurfaces();
+                HRESULT result = DDRestoreSurfaces();
                 if (result != DD_OK)
-                    ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                                   "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1f6);
             }
         }
@@ -344,9 +344,9 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
             != DDERR_SURFACELOST) {
             return;
         }
-        HRESULT result = ddRestoreSurfaces();
+        HRESULT result = DDRestoreSurfaces();
         if (result != DD_OK)
-            ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x233);
     }
 }
@@ -370,30 +370,30 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 // E:\gamedcs\wingraph.cpp:719
 VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
 DC_ADDRESS(0x1990e4, 0x86)
-static void ddRestoreFrontBuffer(tagRECT& dst_rect)
+static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 {
     if (gConfig.wc.bFullScreen) {
         HRESULT result = g_directDraw->SetCooperativeLevel(
             hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
-            ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x157);
         result = g_directDraw->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
-            ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15b);
         result = g_ddsPrimary->Restore();
         if (result != DD_OK)
-            ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15f);
         return;
     }
 
-    unsigned char desktopIsHighColor = getDesktopInfo();
+    unsigned char desktopIsHighColor = GetDesktopInfo();
 
     HRESULT result = g_ddsPrimary->SetClipper(NULL);
     if (result != DD_OK)
-        ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+        DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x168);
     g_ddsPrimary->Release();
     g_ddsPrimary = NULL;
@@ -413,20 +413,20 @@ static void ddRestoreFrontBuffer(tagRECT& dst_rect)
         result = g_directDraw->SetCooperativeLevel(
             hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
-            ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x17e);
         result = g_directDraw->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
-            ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x182);
     }
 
-    g_ddsPrimary = ddCreateSurface(800, 600, 1);
+    g_ddsPrimary = DDCreateSurface(800, 600, 1);
 
     if (!gConfig.wc.bFullScreen) {
         result = g_ddsPrimary->SetClipper(g_ddClipper);
         if (result != DD_OK)
-            ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+            DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x18c);
     } else {
         WritePrefs();
@@ -435,7 +435,7 @@ static void ddRestoreFrontBuffer(tagRECT& dst_rect)
 
 VA(0x006005f0, 0xE4)
 DC_ADDRESS(0x1992b0, 0x1e0)
-IDirectDrawSurface* ddCreateSurface(unsigned long width, unsigned long height,
+IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
                                     int primary)
 {
     DDSURFACEDESC surfaceDesc;
@@ -456,7 +456,7 @@ IDirectDrawSurface* ddCreateSurface(unsigned long width, unsigned long height,
 
     HRESULT result = g_directDraw->CreateSurface(&surfaceDesc, &surface, NULL);
     if (result != DD_OK)
-        ddsd(result,
+        DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
              0x263);
@@ -464,7 +464,7 @@ IDirectDrawSurface* ddCreateSurface(unsigned long width, unsigned long height,
     if (!primary) {
         result = surface->Lock(NULL, &surfaceDesc, DDLOCK_WAIT, NULL);
         if (result != DD_OK)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x26a);
@@ -483,14 +483,14 @@ IDirectDrawSurface* ddCreateSurface(unsigned long width, unsigned long height,
 }
 
 // DC DDInitGraphics:248 and DDCleanUpWinGraphics:1524 retain these ordinary
-// source-static calls; inlined in ddInitGraphics/ddCleanUpWinGraphics.
+// source-static calls; inlined in ddInitGraphics/DDCleanUpWinGraphics.
 // DDSURFACEDESC (108 bytes) is the v1 API replacement for DC's
 // DDSURFACEDESC2. Original names: DDCreateMouseSurfaces,
 // DDReleaseMouseSurfaces; locals ddsd and color_key. DC:1256 calls RGBto16
 // separately for both key endpoints.
 // E:\gamedcs\wingraph.cpp:1238
 DC_ADDRESS(0x199598, 0x134)
-static void ddCreateMouseSurfaces()
+static void DDCreateMouseSurfaces()
 {
     HRESULT result;
     DDSURFACEDESC surfaceDesc;
@@ -506,14 +506,14 @@ static void ddCreateMouseSurfaces()
         &g_ddsMouseSurface,
         NULL);
     if (result != DD_OK)
-        ddsd(result,
+        DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
              0x28b);
 
     DDCOLORKEY colorKey;
-    colorKey.dwColorSpaceLowValue = rgBto16(0, 255, 255);
-    colorKey.dwColorSpaceHighValue = rgBto16(0, 255, 255);
+    colorKey.dwColorSpaceLowValue = RGBto16(0, 255, 255);
+    colorKey.dwColorSpaceHighValue = RGBto16(0, 255, 255);
     g_ddsMouseSurface->SetColorKey(DDCKEY_SRCBLT, &colorKey);
 
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
@@ -528,7 +528,7 @@ static void ddCreateMouseSurfaces()
         &g_ddsMouseSaveSurface,
         NULL);
     if (result != DD_OK)
-        ddsd(result,
+        DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
              0x29c);
@@ -545,7 +545,7 @@ static void ddCreateMouseSurfaces()
         &g_ddsMouseScratchSurface,
         NULL);
     if (result != DD_OK)
-        ddsd(result,
+        DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
              0x2aa);
@@ -553,7 +553,7 @@ static void ddCreateMouseSurfaces()
 
 // E:\gamedcs\wingraph.cpp:1289
 DC_ADDRESS(0x1996cc, 0x58)
-static void ddReleaseMouseSurfaces()
+static void DDReleaseMouseSurfaces()
 {
     if (g_ddsMouseSurface) {
         g_ddsMouseSurface->Release();
@@ -577,7 +577,7 @@ static void ddReleaseMouseSurfaces()
 // E:\gamedcs\wingraph.cpp:1313
 VA(0x006006E0, 0xCBF)  // DC DDSD identity + retail literals/CFG + HoMM2 lineage
 DC_ADDRESS(0x199724, 0x978)
-static void ddsd(int iDDErr, char* cFile, int iLine)
+static void DDSD(int iDDErr, char* cFile, int iLine)
 {
     char cTemp[200];
 
@@ -1124,7 +1124,7 @@ static void ddsd(int iDDErr, char* cFile, int iLine)
 
 VA(0x006013a0, 0xC0)
 DC_ADDRESS(0x19a114, 0xf6)
-long ddRestoreSurfaces()
+long DDRestoreSurfaces()
 {
     long result;
 
@@ -1161,7 +1161,7 @@ long ddRestoreSurfaces()
 
 VA(0x00601460, 0x52)
 DC_ADDRESS(0x19a418, 0x4)
-unsigned char getDesktopInfo()
+unsigned char GetDesktopInfo()
 {
     HDC desktopDC = GetDC(NULL);
     if (desktopDC) {
@@ -1176,21 +1176,21 @@ unsigned char getDesktopInfo()
 
 VA(0x006014c0, 0x6)
 DC_ADDRESS(0x19a41c, 0x6)
-int getDesktopWidth()
+int GetDesktopWidth()
 {
     return g_desktopWidth;
 }
 
 VA(0x006014d0, 0x6)
 DC_ADDRESS(0x19a424, 0x6)
-int getDesktopHeight()
+int GetDesktopHeight()
 {
     return g_desktopHeight;
 }
 
 VA(0x006014e0, 0x5)
 DC_ADDRESS(0x19a42c, 0x14)
-void initGraphics()
+void InitGraphics()
 {
     ddInitGraphics();
 }
@@ -1203,7 +1203,7 @@ void ddInitGraphics()
 
     HRESULT result = DirectDrawCreate(NULL, &g_directDraw, NULL);
     if (result != DD_OK)
-        ddsd(result,
+        DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
              0x9a);
@@ -1212,26 +1212,26 @@ void ddInitGraphics()
         result = g_directDraw->SetCooperativeLevel(
             hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0xa0);
         result = g_directDraw->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0xa4);
     } else {
         result = g_directDraw->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0xaa);
     }
 
-    ddCreatePrimary();
+    DDCreatePrimary();
     g_ddsPrimary->GetPixelFormat(&PixelFormat);
 
     ResourceManager::SetPixelFormat(
@@ -1239,16 +1239,16 @@ void ddInitGraphics()
     SmackManager::SetPixelFormat(
         PixelFormat.dwRBitMask, PixelFormat.dwGBitMask, PixelFormat.dwBBitMask);
 
-    ddSetupClipper();
+    DDSetupClipper();
 
-    g_ddsBack = ddCreateSurface(800, 600, 0);
+    g_ddsBack = DDCreateSurface(800, 600, 0);
 
-    ddCreateMouseSurfaces();
+    DDCreateMouseSurfaces();
 }
 
 VA(0x00601820, 0x70)
 DC_ADDRESS(0x19a440, 0x4)
-int appPaint(void* hwnd, void* hdc)
+int AppPaint(void* hwnd, void* hdc)
 {
     PAINTSTRUCT ps;
     RECT clientRect;
@@ -1261,21 +1261,21 @@ int appPaint(void* hwnd, void* hdc)
     }
     if (ps.rcPaint.right - ps.rcPaint.left > 0
         && ps.rcPaint.bottom - ps.rcPaint.top > 0)
-        robAppBlit(&ps.rcPaint);
+        RobAppBlit(&ps.rcPaint);
     EndPaint(window, &ps);
     return 1;
 }
 
 VA(0x00601890, 0x5)
 DC_ADDRESS(0x19a444, 0x10)
-void cleanUpWinGraphics()
+void CleanUpWinGraphics()
 {
-    ddCleanUpWinGraphics();
+    DDCleanUpWinGraphics();
 }
 
 VA(0x006018a0, 0x100)  // wrapper tail-jump + DirectDraw release chain
 DC_ADDRESS(0x19a09c, 0x76)
-static void ddCleanUpWinGraphics()
+static void DDCleanUpWinGraphics()
 {
     if (g_directDraw) {
         g_directDraw->RestoreDisplayMode();
@@ -1284,7 +1284,7 @@ static void ddCleanUpWinGraphics()
             if (g_ddsPrimary) {
                 HRESULT result = g_ddsPrimary->SetClipper(NULL);
                 if (result != DD_OK && result != DDERR_NOCLIPPERATTACHED)
-                    ddsd(result,
+                    DDSD(result,
                          DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                                       "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                          0x378);
@@ -1301,12 +1301,12 @@ static void ddCleanUpWinGraphics()
             g_ddsBack->Release();
             g_ddsBack = NULL;
         }
-        ddReleaseMouseSurfaces();
+        DDReleaseMouseSurfaces();
 
         HRESULT result = g_directDraw->SetCooperativeLevel(
             hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
-            ddsd(result,
+            DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x396);
@@ -1317,14 +1317,14 @@ static void ddCleanUpWinGraphics()
 
 VA(0x006019a0, 0x5a)
 DC_ADDRESS(0x19a454, 0xd8)
-unsigned char setFullScreenStatus(int bFullScreenOn)
+unsigned char SetFullScreenStatus(int bFullScreenOn)
 {
     if (gbInSmackMgr)
         return 0;
     if (bFullScreenOn == gConfig.wc.bFullScreen)
         return 1;
 
-    unsigned char changed = ddSetFullScreenStatus(bFullScreenOn);
+    unsigned char changed = DDSetFullScreenStatus(bFullScreenOn);
     gpWindowManager->updateScreen();
     if (bFullScreenOn)
         gpMouseManager->Update(true);
@@ -1338,7 +1338,7 @@ unsigned char setFullScreenStatus(int bFullScreenOn)
 // Complete inlines the windowed AdjustWindowRectEx/MoveWindow/WritePrefs
 // sequence.
 DC_ADDRESS(0x19a20c, 0x28)
-void resizeWindow(int windowX, int windowY)
+void ResizeWindow(int windowX, int windowY)
 {
     if (!gConfig.wc.bFullScreen) {
         RECT windowRect = {0, 0, 800, 600};
@@ -1354,15 +1354,15 @@ void resizeWindow(int windowX, int windowY)
 // sequence: grab the screen into an 800x600 scratch, tear DirectDraw down,
 // re-query the desktop, restyle the window, bring DirectDraw back up, remap
 // and blit the scratch back, then reset the pointer and re-place the window
-// (resizeWindow acts only in windowed mode).
+// (ResizeWindow acts only in windowed mode).
 //
-// GetDesktopInfo is inlined here (as in ddRestoreFrontBuffer), and the
+// GetDesktopInfo is inlined here (as in DDRestoreFrontBuffer), and the
 // colour-mask triple is saved BEFORE the teardown and compared AFTER the
 // rebuild, so the remap only runs when DirectDraw came back in a different
 // pixel format. GetDesktopInfo's result is a named local.
 VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
 DC_ADDRESS(0x19a234, 0x1ac)
-static unsigned char ddSetFullScreenStatus(int iNewStatus)
+static unsigned char DDSetFullScreenStatus(int iNewStatus)
 {
     int status = iNewStatus;
     Bitmap16Bit savedScreen(800, 600);
@@ -1389,10 +1389,10 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
         savedBlue = Bitmap16Bit::blue_mask;
     }
 
-    ddCleanUpWinGraphics();
+    DDCleanUpWinGraphics();
     g_winGraphBusy = 0;
 
-    unsigned char desktopOk = getDesktopInfo();
+    unsigned char desktopOk = GetDesktopInfo();
     if (status == 0 && !desktopOk) {
         status = 1;
         changed = 0;
@@ -1424,7 +1424,7 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
     gpMouseManager->Reset();
     gpMouseManager->LoadFrame(gpMouseManager->GetFrame());
 
-    resizeWindow(gConfig.wc.winX, gConfig.wc.winY);
+    ResizeWindow(gConfig.wc.winX, gConfig.wc.winY);
 
     KBChangeMenu(NULL);
     VideoRealignBuffers();

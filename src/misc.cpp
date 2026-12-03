@@ -565,10 +565,10 @@ static void ReadPrefsFromRegistry()
         strcpy(gcRegCDRomPath, gcRegAppPath);
         RegCloseKey(key);
 
-        if (gConfig.wc.winX > getDesktopWidth() - 800)
-            gConfig.wc.winX = getDesktopWidth() - 800;
-        if (gConfig.wc.winY > getDesktopHeight() - 600)
-            gConfig.wc.winY = getDesktopHeight() - 600;
+        if (gConfig.wc.winX > GetDesktopWidth() - 800)
+            gConfig.wc.winX = GetDesktopWidth() - 800;
+        if (gConfig.wc.winY > GetDesktopHeight() - 600)
+            gConfig.wc.winY = GetDesktopHeight() - 600;
         if (gConfig.wc.winX < 0)
             gConfig.wc.winX = 0;
         if (gConfig.wc.winY < 0)

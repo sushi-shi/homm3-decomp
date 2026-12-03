@@ -321,8 +321,8 @@ DC_ADDRESS(0x0549ec, 0x34)
 MAC_ADDRESS(0x05eabc, 0x50)
 void bitmapBorder::SetPlayerPaletteColors(int whichPlayer)
 {
-    ::setPlayerPaletteColors(borderBitmap->GetPalette().m_colors.m_data, whichPlayer);
-    ::setPlayerPaletteColors(borderBitmap->GetPalette24(), whichPlayer);
+    ::SetPlayerPaletteColors(borderBitmap->GetPalette().m_colors.m_data, whichPlayer);
+    ::SetPlayerPaletteColors(borderBitmap->GetPalette24(), whichPlayer);
 }
 
 VA(0x00450550, 0x132)

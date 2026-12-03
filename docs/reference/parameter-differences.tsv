@@ -181,8 +181,8 @@ cppMin	include/DC_precompiledheaders.h:22	0x3b88	types	const int &_X, const int 
 cppMin	include/DC_precompiledheaders.h:22	0x4d044	types	const double &_X, const double &_Y	const T & left, const T & right
 create_AI_puzzle_map	src/puzzlewindow.cpp:442	0x115944	types	long player, unsigned char *visible, long puzzle_x, long puzzle_y, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, unsigned char * visible, long puzzleX, long puzzleY, type_AI_puzzle_tile (&)[19][17] puzzleMap
 createSkeletons	src/ai_combat.cpp:1215	0x2bd6c	types	const hero *current_hero, short amount, armyGroup &destination	const hero * currentHero, const armyGroup * deadArmy, armyGroup & destination
-ddBlit	src/wingraph.cpp:279	0x199170	types	IDirectDrawSurface4 *dst_surface, const tagRECT &udst_rect, IDirectDrawSurface4 *src_surface, const tagRECT &usrc_rect, unsigned long flags	IDirectDrawSurface * dstSurface, const tagRECT & dstRect, IDirectDrawSurface * srcSurface, const tagRECT & srcRect, unsigned long flags
-ddCreateSurface	src/wingraph.cpp:438	0x1992b0	count	unsigned long width, unsigned long height, int bPrimary, IDirectDrawSurface4 **oldsurface	unsigned long width, unsigned long height, int primary
+DDBlit	src/wingraph.cpp:279	0x199170	types	IDirectDrawSurface4 *dst_surface, const tagRECT &udst_rect, IDirectDrawSurface4 *src_surface, const tagRECT &usrc_rect, unsigned long flags	IDirectDrawSurface * dstSurface, const tagRECT & dstRect, IDirectDrawSurface * srcSurface, const tagRECT & srcRect, unsigned long flags
+DDCreateSurface	src/wingraph.cpp:438	0x1992b0	count	unsigned long width, unsigned long height, int bPrimary, IDirectDrawSurface4 **oldsurface	unsigned long width, unsigned long height, int primary
 doFreelancersGuild	src/tradpost.cpp:1397	0x188518	count		town * currentTown
 doMonsterJoinDialog	src/townmgr.cpp:4096	0x1732a8	count	hero *inHero, armyGroup &monsters	hero * inHero, armyGroup * monsters, int flags
 findAttackHexes	src/ai.cpp:1057	0x25308	types	const army *our_army, long target_hex, long start, long stop, long limit_cost, const searchArray *search_array, std::vector<long,std::allocator<long> > &result	const army * ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray * currentSearchArray, std::vector<long> * result
@@ -251,7 +251,7 @@ pickPrevAlignment	src/singleselectionwindow.cpp:5446	0x1037f8	types	unsigned cha
 playerData::load	src/game.cpp:1246	0xa51b0	count	void *infile	TAbstractFile * infile, int saveVersion
 ProcessStopAndPlayMP3	src/soundmgr.cpp:701	0x14b7f4	count		void * arglist
 QuickViewRecruit	src/recruit.cpp:1164	0x11b028	types	char MonType, short *numMon	TCreatureType monType, short * numMon
-resizeWindow	src/wingraph.cpp:1341	0x19a20c	count		int windowX, int windowY
+ResizeWindow	src/wingraph.cpp:1341	0x19a20c	count		int windowX, int windowY
 sample::sample	src/sample.cpp:14	0x129b3c	count	long channel, long volume, long loop	const char * newName, const void * src, long len, long channel, long volume, long loop
 saveObjectVector	src/game.cpp:2624	0xc1d38	types	void *outfile, std::vector<generator,std::allocator<generator> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
 saveObjectVector	src/game.cpp:2624	0xc1f64	types	void *outfile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector

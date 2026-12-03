@@ -387,9 +387,9 @@ DC_ADDRESS(0x0d9ce0, 0x84)
 MAC_ADDRESS(0x10d020, 0x54)
 void iconWidget::SetPlayerPaletteColors(int whichPlayer)
 {
-    ::setPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
+    ::SetPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
     // DC 465 calls the non-const GetPalette24 reference accessor.
-    ::setPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
+    ::SetPlayerPaletteColors(Sprite->GetPalette24(), whichPlayer);
 }
 
 VA(0x004eb030, 0x22)

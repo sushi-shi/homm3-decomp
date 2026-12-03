@@ -107,7 +107,7 @@ static int AppInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
         NULL, gConfig.wc.bFullScreen ? NULL : gDefaultMenu, instance, NULL);
     if (!hwndApp)
         return 0;
-    initGraphics();
+    InitGraphics();
     SetCursor(LoadCursorA(NULL, IDC_ARROW));
     initImmMouse(g_instance, hwndApp);
     return 1;
@@ -148,7 +148,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             }
             return 0;
         case WM_PAINT:
-            appPaint(window, NULL);
+            AppPaint(window, NULL);
             return 0;
         case WM_KEYDOWN:
         case WM_KEYUP:
@@ -225,7 +225,7 @@ VA(0x004f7fa0, 0xA)
 DC_ADDRESS(0x0e7fb8, 0x18)
 void AppExit()
 {
-    cleanUpWinGraphics();
+    CleanUpWinGraphics();
     cleanUpMenus();
 }
 
@@ -284,7 +284,7 @@ LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
                 HELP_FINDER, 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
-            if (!setFullScreenStatus(1 - gConfig.wc.bFullScreen))
+            if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
                 normalDialog(
                     DATA_COMPGEN(0x0067f9b8, appCommandColorModeText,
                         "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game."),

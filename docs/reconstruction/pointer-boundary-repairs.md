@@ -41,10 +41,10 @@ recovery dialog or guarantee the application can continue after corrupt data.
 `ddInitGraphics` (`0x6014f0`) proves that the mouse surfaces come directly
 from `IDirectDraw::CreateSurface`, without `QueryInterface`. Complete uses
 surface **v1**, unlike the older Dreamcast declarations. The three surface
-globals, `ddBlit`, mouse helpers and their callers now use `IDirectDrawSurface`.
+globals, `DDBlit`, mouse helpers and their callers now use `IDirectDrawSurface`.
 `LoadFrame` passes its actual 108-byte `DDSURFACEDESC` directly to `Lock`:
 there is no cast to a 124-byte `DDSURFACEDESC2`, and no artificial enlargement
-of the local or its allocation. `LoadFrame` and `ddBlit` remain 100%.
+of the local or its allocation. `LoadFrame` and `DDBlit` remain 100%.
 
 The coupled API cleanup retains DC's `const RECT&` blit/helper signatures,
 ordinary helper definitions in source order, branch-local origins/descriptors,
@@ -136,9 +136,9 @@ would not be safe and is not claimed to be supported.
 ### Fizzle and full-screen fades
 
 The back surface is created as an 800×600 system-memory offscreen surface
-by `ddInitGraphics` → `ddCreateSurface` (`0x6005f0`). Its successful `Lock`
+by `ddInitGraphics` → `DDCreateSurface` (`0x6005f0`). Its successful `Lock`
 publishes the same map, dimensions and positive pitch to the screen bitmap.
-`robAppBlit` refreshes that reference after relocking. `Bitmap16Bit`'s owned
+`RobAppBlit` refreshes that reference after relocking. `Bitmap16Bit`'s owned
 constructor allocates exactly `width * height` 16-bit pixels at pitch
 `width * 2`.
 
@@ -277,7 +277,7 @@ score movement is `CEnterNameEdit::onKeyPress` **99.8868 → 100%**. The mechani
 `MouseCoords` call update does **not** lower `processWaitingHover`'s CUR:
 it stays 95.1433%. Its changed source hash resets MAX from the older 96.1467%
 peak to 95.1433%, while HIST keeps 96.1467%. This distinction matters when
-reading the generated ledger. Canonical `MouseCoords` and `ddBlit` symbol
+reading the generated ledger. Canonical `MouseCoords` and `DDBlit` symbol
 renames preserve their 100% scores and retail RVAs.
 
 No vendor, compiler-profile or hand-admitted target-inventory changes are

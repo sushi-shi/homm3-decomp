@@ -22,7 +22,7 @@ class Bitmap16Bit;
 extern Bitmap16Bit InitWin;
 
 DC_ADDRESS(0x0ff780, 0x60)
-inline unsigned rgBto16(int r, int g, int b)
+inline unsigned RGBto16(int r, int g, int b)
 {
     unsigned color;
     color = (r * PixelFormat.dwRBitMask / 255) & PixelFormat.dwRBitMask;
@@ -34,19 +34,19 @@ inline unsigned rgBto16(int r, int g, int b)
 
 // Live prototypes (claimed wingraph.cpp bodies; called from kbwin's
 // AppCommand fullscreen arm, AppExit, WM_PAINT and WinMain).
-unsigned char setFullScreenStatus(int bFullScreenOn);    // 0x6019a0
-void cleanUpWinGraphics();                               // 0x601890
-int appPaint(void* hwnd, void* hdc);                     // 0x601820
-void initGraphics();
+unsigned char SetFullScreenStatus(int bFullScreenOn);    // 0x6019a0
+void CleanUpWinGraphics();                               // 0x601890
+int AppPaint(void* hwnd, void* hdc);                     // 0x601820
+void InitGraphics();
 void ddInitGraphics();
-int getDesktopWidth();                                   // 0x6014c0
-int getDesktopHeight();                                  // 0x6014d0
+int GetDesktopWidth();                                   // 0x6014c0
+int GetDesktopHeight();                                  // 0x6014d0
 // GetDesktopInfo's verdict: the engine's 16-bit surfaces need a desktop
 // already at 16bpp, so the GetDeviceCaps(BITSPIXEL) reading is compared
 // against this depth and the result is the function's return value.
 enum { DESKTOP_REQUIRED_BITS_PER_PIXEL = 16 };
-unsigned char getDesktopInfo();
-long ddRestoreSurfaces();                                // 0x6013a0
+unsigned char GetDesktopInfo();
+long DDRestoreSurfaces();                                // 0x6013a0
 
 // The windowed frame DDSetFullScreenStatus restores, written as a raw
 // immediate by retail (0x10ca0000); the style decomposes exactly. The 565
@@ -62,7 +62,7 @@ enum {
 // The blitter AppPaint hands its damaged rectangle to; the wingraph roster's
 // RobAppBlit slot (fastcall, one tagRECT* in ecx).
 struct tagRECT;
-void robAppBlit(tagRECT* comb_rect);                     // 0x5ffe70
+void RobAppBlit(tagRECT* comb_rect);                     // 0x5ffe70
 
 // Fullscreen-toggle inhibitor read by SetFullScreenStatus's leading test.
 // That test is the ONLY reference to .bss 0x6989d4 anywhere in the image (a
@@ -73,10 +73,10 @@ extern int gbInSmackMgr;             // .bss 0x6989d4
 
 struct IDirectDrawSurface;
 struct tagRECT;
-IDirectDrawSurface* ddCreateSurface(unsigned long width,
+IDirectDrawSurface* DDCreateSurface(unsigned long width,
                                    unsigned long height,
                                    int primary);         // 0x6005f0
-void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
+void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
             IDirectDrawSurface* srcSurface, const tagRECT& srcRect,
             unsigned long flags);
 

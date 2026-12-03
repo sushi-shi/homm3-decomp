@@ -52,7 +52,7 @@ dropped a function) and **dead** (no remaining caller; removed).
 | `game::getGameVersion` | kept: folding drops `type_sacrifice_window::backpackClick` 100 -> 89.03 (`updateAllSlots`'s cost stays at the `putDownArtifact` threshold only with the accessor site) |
 | `TCampaignBrief::CampaignHeaderStruct::getScenario` | folded to `m_scenarios[i]`; held |
 | `SCampaign::getScenarioInfo` (both) | folded to `m_mapScores[i]`; held |
-| `mouseManager::waitUntilIdle` | folded to the pre-helper `while (m_busy);` spin; DC `robAppBlit` is a different body; held |
+| `mouseManager::waitUntilIdle` | folded to the pre-helper `while (m_busy);` spin; DC `RobAppBlit` is a different body; held |
 
 ## Contradicted
 

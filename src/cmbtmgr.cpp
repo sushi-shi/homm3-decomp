@@ -741,7 +741,7 @@ void combatManager::close()
 
 // Declared file-locally rather than by pulling border.h/button.h in: an
 // extern declaration is include-set inert where a whole header is not.
-void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
+void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
 
 VA(0x00463370, 0x18D)
 DC_ADDRESS(0x05ddc0, 0x1f2)
@@ -784,7 +784,7 @@ void combatManager::loadIcons()
             cmbtHeroFlag[side] = ResourceManager::GetSprite(side == 0
                 ? DATA_COMPGEN(0x0066ff04, leftFlagSpriteName, "CmFlagL.def")
                 : DATA_COMPGEN(0x0066fef8, rightFlagSpriteName, "CmFlagR.def"));
-            setPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette(),
+            SetPlayerPaletteColors(cmbtHeroFlag[side]->GetPalette(),
                 iPlayer[side]);
         } else {
             cmbtHero[side] = NULL;

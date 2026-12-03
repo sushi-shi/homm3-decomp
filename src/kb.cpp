@@ -501,7 +501,7 @@ int earlySetup()
         return 0;
     initLogFile(DATA_COMPGEN(0x0067f690, logDirectory, ".\\"));
     initMainClasses();
-    unsigned char desktopOk = getDesktopInfo();
+    unsigned char desktopOk = GetDesktopInfo();
     ReadPrefs();
     if (!gConfig.wc.bFullScreen && !desktopOk) {
         gConfig.wc.bFullScreen = 1;
@@ -3260,7 +3260,7 @@ void shutDown(const char* cInExitMessage)
 
         if (cInExitMessage) {
             if (gpWindowManager && gpWindowManager->screenBitmap)
-                setFullScreenStatus(0);
+                SetFullScreenStatus(0);
             MessageBox(hwndApp, cInExitMessage,
                        DATA_COMPGEN(0x0067f7f4, shutDownCaption,
                                     "Unexpected Program Termination"),

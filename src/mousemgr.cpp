@@ -361,7 +361,7 @@ void mouseManager::Update(bool bForceIt)
         copyRect.top = 0;
         copyRect.right = newRect.right - newRect.left;
         copyRect.bottom = newRect.bottom - newRect.top;
-        ddBlit(g_ddsMouseSaveSurface, copyRect,
+        DDBlit(g_ddsMouseSaveSurface, copyRect,
             g_ddsMouseScratchSurface, copyRect, DDBLT_WAIT);
         LastDraw = newRect;
     } else {
@@ -397,7 +397,7 @@ void mouseManager::Update(bool bForceIt)
         dstRect.top = 0;
         dstRect.right = frontWorkRect.right - frontWorkRect.left;
         dstRect.bottom = frontWorkRect.bottom - frontWorkRect.top;
-        ddBlit(g_ddsMouseScratchSurface, dstRect,
+        DDBlit(g_ddsMouseScratchSurface, dstRect,
             g_ddsPrimary,
             frontWorkRect, DDBLT_WAIT);
 
@@ -428,7 +428,7 @@ void mouseManager::Update(bool bForceIt)
         srcRect.top = 0;
         srcRect.right = frontWorkRect.right - frontWorkRect.left;
         srcRect.bottom = frontWorkRect.bottom - frontWorkRect.top;
-        ddBlit(
+        DDBlit(
             g_ddsPrimary,
             frontWorkRect, g_ddsMouseScratchSurface, srcRect, DDBLT_WAIT);
     }
@@ -464,9 +464,9 @@ void mouseManager::SaveAndDraw(
                          dstRect.bottom - dstRect.top};
         RECT src_rect = save_rect;
         OffsetRect(&src_rect, dstRect.left - x, dstRect.top - y);
-        ddBlit(saveSurface, save_rect, dstSurface, dstRect, DDBLT_WAIT);
+        DDBlit(saveSurface, save_rect, dstSurface, dstRect, DDBLT_WAIT);
         if (iHideCount == 0)
-            ddBlit(dstSurface, dstRect, g_ddsMouseSurface, src_rect,
+            DDBlit(dstSurface, dstRect, g_ddsMouseSurface, src_rect,
                 DDBLT_WAIT | DDBLT_KEYSRC);
     }
 }
@@ -484,7 +484,7 @@ void mouseManager::RestoreUnderlying(
         src_rect.top = 0;
         src_rect.right = dstRect.right - dstRect.left;
         src_rect.bottom = dstRect.bottom - dstRect.top;
-        ddBlit(surface, dstRect, g_ddsMouseSaveSurface, src_rect,
+        DDBlit(surface, dstRect, g_ddsMouseSaveSurface, src_rect,
             DDBLT_WAIT);
     }
 }
@@ -586,7 +586,7 @@ void mouseManager::LoadFrame(int new_frame)
     DDBLTFX fx;
     memset(&fx, 0, sizeof(fx));
     fx.dwSize = sizeof(fx);
-    fx.dwFillColor = rgBto16(0, 255, 255);
+    fx.dwFillColor = RGBto16(0, 255, 255);
     g_ddsMouseSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &fx);
 
     DDSURFACEDESC surfaceDesc;

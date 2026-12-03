@@ -72,7 +72,7 @@ int heroWindowManager::open(int newPriority)
     tempRect.top = 0;
     tempRect.right = WINDOW_SCREEN_WIDTH;
     tempRect.bottom = WINDOW_SCREEN_HEIGHT;
-    robAppBlit(&tempRect);
+    RobAppBlit(&tempRect);
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gpMouseManager->ShowPointer(true);
@@ -502,7 +502,7 @@ void heroWindowManager::blitToScreenWithPointer(int x, int y, int w, int h)
         tempRect.top = y;
         tempRect.right = x + w;
         tempRect.bottom = y + h;
-        robAppBlit(&tempRect);
+        RobAppBlit(&tempRect);
     }
 }
 

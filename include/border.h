@@ -106,8 +106,8 @@ public:
 class palette;
 class paletteHiColor;
 class TPalette24;
-void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
+void SetPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
 void setPlayerPaletteColors(paletteHiColor* pal, int whichPlayer);
-void setPlayerPaletteColors(TPalette24& pal, int whichPlayer);
+void SetPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 
 #endif  /* HOMM3_BORDER_H */

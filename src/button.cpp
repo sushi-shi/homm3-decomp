@@ -388,8 +388,8 @@ DC_ADDRESS(0x057a28, 0x32)
 MAC_ADDRESS(0x0637e8, 0x54)  // anchor-global
 void button::SetPlayerPaletteColors(int whichPlayer)
 {
-    ::setPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
-    ::setPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
+    ::SetPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
+    ::SetPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
 }
 
 // Complete-only (DC's widget has no 13th virtual): slot 12 of the three
