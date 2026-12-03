@@ -68,7 +68,7 @@ void soundManager::setMusicVolume()
                 AIL_set_stream_volume(g_mp3Stream, vol);
             else
                 resumeStream();
-        } else if (gpCombatManager->m_status) {
+        } else if (gpCombatManager->status) {
             char name[100];
 
             sprintf(name, DATA_COMPGEN(0x0066fedc, combatMusicFormat,
@@ -120,7 +120,7 @@ MAC_ADDRESS(0x218510, 0x68)
 soundManager::soundManager()
     : m_mp3Playing(0)
 {
-    m_status = 0;
+    status = 0;
     memset(g_ailDriverState, 0, sizeof(g_ailDriverState));
     memset(&m_samples, 0, sizeof(m_samples) + sizeof(m_sampleHandles) + sizeof(m_sampleNum));
     m_playSounds = 0;
@@ -250,9 +250,9 @@ int soundManager::open(int newPriority)
         m_samples = 1;
     }
 
-    m_id = 16;
-    m_priority = -1;
-    m_status = STATUS_ACTIVE;
+    id = 16;
+    priority = -1;
+    status = STATUS_ACTIVE;
     strcpy(m_mgrName, DATA_COMPGEN(
         0x00684b0c, soundManagerName, "soundManager"));
     return 0;
@@ -263,7 +263,7 @@ DC_ADDRESS(0x14b270, 0x34)
 MAC_ADDRESS(0x2187f4, 0xf4)
 void soundManager::close()
 {
-    if (m_status == STATUS_ACTIVE) {
+    if (status == STATUS_ACTIVE) {
         gpSoundManager->m_playSounds = 1;
         g_goSolo = false;
         videoShutDown();
@@ -292,7 +292,7 @@ void soundManager::close()
             LeaveCriticalSection(&m_sectionMp3Change);
         }
 
-        m_status = 0;
+        status = 0;
         gbNoSound = 1;
     }
 }

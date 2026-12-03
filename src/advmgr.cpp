@@ -779,9 +779,9 @@ int advManager::open(int newPriority)
         gpWindowManager->fadeScreen(0, 4, 0);
 
     advWindow->updateResourceDisplay(true, true);
-    m_status = STATUS_ACTIVE;
-    m_priority = newPriority;
-    m_id = 0x400;
+    status = STATUS_ACTIVE;
+    priority = newPriority;
+    id = 0x400;
     strcpy(m_mgrName,
            DATA_COMPGEN(0x00660294, advManagerMgrName, "advManager"));
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -898,7 +898,7 @@ void advManager::close()
     if (m_routeArray)
         delete[] m_routeArray;
     m_routeArray = NULL;
-    m_status = 0;
+    status = 0;
     if (m_netMsgHandler) {
         delete m_netMsgHandler;
         m_netMsgHandler = NULL;
@@ -1195,7 +1195,7 @@ DC_ADDRESS(0x008644, 0x52a)
 MAC_ADDRESS(0x008c9c, 0x4a8)
 int advManager::main(message& msg)
 {
-    if (m_status == STATUS_SUSPENDED)
+    if (status == STATUS_SUSPENDED)
         return 0;
 
     if (gbGameOver) {
@@ -2070,26 +2070,26 @@ void advManager::processMapSelect2(const message& msg, type_point& triggerPoint,
     NewmapCell* currCell = getCell(point);
     int localPlayer = gpGame->getLocalPlayerGamePos();
     int type = currCell->m_type;
-    int id = currCell->m_extraInfo;
+    int tempId = currCell->m_extraInfo;
     if (type == HERO) {
-        if (id == gpGame->getLocalPlayer()->m_currHeroId) {
+        if (tempId == gpGame->getLocalPlayer()->m_currHeroId) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             doAdvCommand(triggerPoint);
-        } else if (localPlayer == gpGame->getHero(id)->playerOwner) {
+        } else if (localPlayer == gpGame->getHero(tempId)->playerOwner) {
             bool waiting = !g_currentPlayer->isLocalHuman();
-            setHeroContext(id, 0, waiting, true);
+            setHeroContext(tempId, 0, waiting, true);
         }
     }
     if (type == TOWN) {
-        if (id == gpGame->getLocalPlayer()->m_currTownId) {
+        if (tempId == gpGame->getLocalPlayer()->m_currTownId) {
             advCommand = ADV_COMMAND_VIEW_TOWN;
             eventCell = doAdvCommand(triggerPoint);
-        } else if (id != -1) {
-            town* currentTown = gpGame->getTown(id);
+        } else if (tempId != -1) {
+            town* currentTown = gpGame->getTown(tempId);
             bool waiting = !g_currentPlayer->isLocalHuman();
             if (gpGame->onSameTeam(giCurWatchPlayer, currentTown->m_owner)
                 || DebugViewAll)
-                setTownContext(id, waiting, true);
+                setTownContext(tempId, waiting, true);
         }
     }
     if (type == SHIPYARD)
@@ -7750,7 +7750,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     }
 
     if (drawChanges && !inMove
-        && (m_status == STATUS_ACTIVE || g_currentPlayer->isLocalHuman())) {
+        && (status == STATUS_ACTIVE || g_currentPlayer->isLocalHuman())) {
         reseed(0, 0);
         if (curr->targetX >= 0) {
             type_point routeTarget = curr->getTarget();
@@ -7896,16 +7896,16 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
     for (soundsType = 1; soundsType <= 2; soundsType++) {
         insertSound(point.x, point.y, point.z, 0, soundsType);
 
-        for (int priority = 0; priority < maxRange; ++priority) {
-            for (i = 0; i < 2 * priority; ++i) {
-                insertSound(point.x - priority + i, point.y - priority,
-                            point.z, priority, soundsType);
-                insertSound(point.x + priority, point.y - priority + i,
-                            point.z, priority, soundsType);
-                insertSound(point.x + priority - i, point.y + priority,
-                            point.z, priority, soundsType);
-                insertSound(point.x - priority, point.y + priority - i,
-                            point.z, priority, soundsType);
+        for (int pri = 0; pri < maxRange; ++pri) {
+            for (i = 0; i < 2 * pri; ++i) {
+                insertSound(point.x - pri + i, point.y - pri,
+                            point.z, pri, soundsType);
+                insertSound(point.x + pri, point.y - pri + i,
+                            point.z, pri, soundsType);
+                insertSound(point.x + pri - i, point.y + pri,
+                            point.z, pri, soundsType);
+                insertSound(point.x - pri, point.y + pri - i,
+                            point.z, pri, soundsType);
             }
         }
     }
@@ -8809,7 +8809,7 @@ DC_ADDRESS(0x01d9e0, 0x11a)
 MAC_ADDRESS(0x01ac98, 0x11c)
 void advManager::disableButtons()
 {
-    if (gpAdvManager->m_status != baseManager::STATUS_ACTIVE)
+    if (gpAdvManager->status != baseManager::STATUS_ACTIVE)
         return;
     advWindow->widgetClearStatus(TAdventureMapWindow::KINGDOM_OVERVIEW_ID,
                                  widget::WIDGET_ACTIVE);
@@ -8846,7 +8846,7 @@ DC_ADDRESS(0x01dafc, 0x128)
 MAC_ADDRESS(0x01adb4, 0x11c)
 void advManager::enableButtons()
 {
-    if (gpAdvManager->m_status != baseManager::STATUS_ACTIVE)
+    if (gpAdvManager->status != baseManager::STATUS_ACTIVE)
         return;
     advWindow->widgetSetStatus(TAdventureMapWindow::KINGDOM_OVERVIEW_ID,
                                widget::WIDGET_ACTIVE);

@@ -1446,7 +1446,7 @@ void hero::useSpell(int cost)
 {
     int remainingMana = max(mana - cost, 0);
     mana = remainingMana;
-    if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE &&
+    if (gpAdvManager->status == baseManager::STATUS_ACTIVE &&
         g_currentPlayer->isLocalHuman())
         gpAdvManager->advWindow->updateHeroLocator(-1, true, true);
 }
@@ -5296,7 +5296,7 @@ void hero::giveResource(int whichRes, int howMuch)
     }
 
     if (&gpGame->player[playerOwner] == g_currentPlayer
-        && gpAdvManager->m_status == baseManager::STATUS_ACTIVE)
+        && gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->advWindow->updateResourceDisplay(true, true);
 
     gpGame->isHuman(playerOwner);

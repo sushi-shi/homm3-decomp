@@ -435,9 +435,9 @@ int recruitUnit::open(int newPriority)
     g_recruitSavedMenu = g_currMenu;
     kbChangeMenu(gDefaultMenu);
 
-    m_priority = newPriority;
-    m_id = 0x4000;
-    m_status = STATUS_ACTIVE;
+    priority = newPriority;
+    id = 0x4000;
+    status = STATUS_ACTIVE;
     strcpy(m_mgrName,
         DATA_COMPGEN(0x00682a18, recruitManagerName, "recruitManager"));
 
@@ -465,7 +465,7 @@ void recruitUnit::close()
         gpTownManager->resetStrips();
         gpTownManager->m_resourceDisplay->update(true, false);
     }
-    m_status = 0;
+    status = 0;
     kbChangeMenu(g_recruitSavedMenu);
 }
 

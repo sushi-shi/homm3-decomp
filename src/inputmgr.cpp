@@ -23,7 +23,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
 
     if (gpInputManager == NULL)
         return 1;
-    if (gpInputManager->m_status != baseManager::STATUS_ACTIVE)
+    if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return 1;
     e = &gpInputManager->m_buffer[gpInputManager->m_tail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
@@ -47,7 +47,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
             gpInputManager->m_head %= 64;
         }
         gpInputManager->m_extendFlag = 0;
-        if (gpWindowManager->m_status == baseManager::STATUS_ACTIVE) {
+        if (gpWindowManager->status == baseManager::STATUS_ACTIVE) {
             if (gpAdvManager == NULL || gpAdvManager->advWindow == NULL
                 || gpAdvManager->advWindow->m_chatEdit->m_hasFocus == 0) {
                 if (e->id == MESSAGE_KEY_DOWN && e->codeX == KEYCODE_F1)
@@ -70,7 +70,7 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
 
     if (gpInputManager == NULL)
         return 1;
-    if (gpInputManager->m_status != baseManager::STATUS_ACTIVE)
+    if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return 1;
     if (gpInputManager->m_bufferBusy != 0)
         return 1;
@@ -139,7 +139,7 @@ inputManager::inputManager()
 {
     m_keyboardFilter = 1;
     m_keyCodeType = 1;
-    m_status = 0;
+    status = 0;
     m_bufferBusy = 0;
     m_keyboardInstalled = 0;
     m_mouseInstalled = 0;
@@ -157,9 +157,9 @@ int inputManager::open(int keyboardFilter)
     m_head = 0;
     m_keyboardFilter = keyboardFilter;
     makeScanCodeTable();
-    m_id = 4;
-    m_priority = -1;
-    m_status = STATUS_ACTIVE;
+    id = 4;
+    priority = -1;
+    status = STATUS_ACTIVE;
     strcpy(m_mgrName, DATA_COMPGEN(0x0067f544, inputManagerName, "inputManager"));
     return 0;
 }
@@ -169,12 +169,12 @@ DC_ADDRESS(0x0dda30, 0x1e)
 MAC_ADDRESS(0x10e184, 0x24)
 void inputManager::close()
 {
-    if (m_status != STATUS_ACTIVE)
+    if (status != STATUS_ACTIVE)
         return;
     m_tail = 0;
     m_head = 0;
     m_keyboardFilter = 0;
-    m_status = 0;
+    status = 0;
 }
 
 VA(0x004ec560, 0x5)
@@ -203,7 +203,7 @@ message inputManager::getEvent()
     message msg;
 
     pollSound();
-    if (m_status == STATUS_ACTIVE && m_head != m_tail) {
+    if (status == STATUS_ACTIVE && m_head != m_tail) {
         msg = m_buffer[m_head];
         m_head = (m_head + 1) % 64;
         if (msg.id == MESSAGE_KEY_DOWN && m_keyCodeType == 0)
@@ -225,7 +225,7 @@ message inputManager::peekEvent()
     message msg;
 
     pollSound();
-    if (m_status == STATUS_ACTIVE && m_head != m_tail) {
+    if (status == STATUS_ACTIVE && m_head != m_tail) {
         msg = m_buffer[m_head];
         m_head = m_head % 64;
         if (msg.id == MESSAGE_KEY_DOWN && m_keyCodeType == 0)

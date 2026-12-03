@@ -21,16 +21,16 @@ public:
     // against the value anywhere in the tree.
     enum { STATUS_ACTIVE = 1, STATUS_SUSPENDED = 2 };
 
-    baseManager* m_nextManager;
-    baseManager* m_prevManager;
-    int m_id;
-    int m_priority;
+    baseManager* nextManager;
+    baseManager* prevManager;
+    int id;
+    int priority;
     char m_mgrName[32];
-    int m_status;
+    int status;
 
     // Original: baseManager::SetStatus; basemgr.h:41
     DC_ADDRESS(0x15efd0, 0x4)
-    void setStatus(short newStatus) { m_status = newStatus; }
+    void setStatus(short newStatus) { status = newStatus; }
 
     baseManager();
     virtual int open(int) = 0;         // slot 0

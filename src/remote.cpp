@@ -686,7 +686,7 @@ void __cdecl CChatManager::turnDurationMsg(const char* format, ...)
 
     unsigned char canDisplay = 1;
     if (gpAdvManager
-        && gpAdvManager->m_status == baseManager::STATUS_SUSPENDED)
+        && gpAdvManager->status == baseManager::STATUS_SUSPENDED)
         canDisplay = 0;
 
     if (g_dPlay) {

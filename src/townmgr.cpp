@@ -1662,9 +1662,9 @@ int townManager::open(int newPriority)
     setupTown(true);
     stopMouseThread();
 
-    m_status = STATUS_ACTIVE;
-    m_id = 0x800;
-    m_priority = newPriority;
+    status = STATUS_ACTIVE;
+    id = 0x800;
+    priority = newPriority;
     strcpy(m_mgrName, "townManager");
     gpInputManager->flush();
 
@@ -2092,7 +2092,7 @@ void townManager::close()
         delete m_netMsgHandler;
         m_netMsgHandler = NULL;
     }
-    m_status = 0;
+    status = 0;
 }
 
 // The status line for a hero-to-hero drag on the town page, and the
@@ -2176,8 +2176,8 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char joinDialog)
     }
 
     if (srcStrip == destStrip && srcIndex == destIndex) {
-        int id = srcStrip->m_group->m_armies[srcIndex];
-        sprintf(m_statusText, g_townCommand[4], getArmyName(id, 2));
+        int creatureType = srcStrip->m_group->m_armies[srcIndex];
+        sprintf(m_statusText, g_townCommand[4], getArmyName(creatureType, 2));
         command = 1;
         return;
     }
@@ -2393,8 +2393,8 @@ void townManager::setCommandAndText(message& msg)
         if (srcIndex == -2 || srcIndex < 0) {
             strcpy(m_statusText, g_townCommand[3]);
         } else {
-            int id = srcStrip->m_group->m_armies[srcIndex];
-            sprintf(m_statusText, g_townCommand[0], getArmyName(id, 2));
+            int creatureType = srcStrip->m_group->m_armies[srcIndex];
+            sprintf(m_statusText, g_townCommand[0], getArmyName(creatureType, 2));
         }
         break;
     case DWELLING_0_ID:
@@ -5228,11 +5228,11 @@ building_popup:
             case TTownScreenWindow::TOWN_1_ID:
             case TTownScreenWindow::TOWN_2_ID:
                 if (rclick) {
-                    int id = g_currentPlayer->m_townIds[
+                    int townId = g_currentPlayer->m_townIds[
                         townWindow
                             ->m_topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID];
-                    town* t = gpGame->getTown(id);
+                    town* t = gpGame->getTown(townId);
                     TQuickTownWindow infowin(
                         t, TQuickTownWindow::ViewAll);
                     infowin.x = 0x208;
@@ -5245,8 +5245,8 @@ building_popup:
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID;
                     if (g_currentTownIndex != index) {
                         g_currentTownIndex = index;
-                        int id = thisPlayer->m_townIds[index];
-                        currTown = gpGame->getTown(id);
+                        int townId = thisPlayer->m_townIds[index];
+                        currTown = gpGame->getTown(townId);
                         changeTown(true);
                     }
                 }
@@ -5474,10 +5474,10 @@ building_popup:
                 // DC line 6454 and Mac 0x1d1820 set the split mode before
                 // redrawing both strips (retail 0x5d481a).
                 divideStatus = 1;
-                TCreatureType id =
+                TCreatureType creatureType =
                     TCreatureType(srcStrip->m_group->m_armies[srcIndex]);
-                garrisonStrip->draw(id);
-                heroStrip->draw(id);
+                garrisonStrip->draw(creatureType);
+                heroStrip->draw(creatureType);
                 break;
             }
             case DIALOG_RETURN_CLOSE:
@@ -5518,8 +5518,8 @@ building_popup:
                     townWindow;
                 win->doTownKnob(false);
                 g_currentTownIndex++;
-                int id = thisPlayer->m_townIds[g_currentTownIndex];
-                currTown = gpGame->getTown(id);
+                int townId = thisPlayer->m_townIds[g_currentTownIndex];
+                currTown = gpGame->getTown(townId);
                 changeTown(true);
             }
             break;
@@ -5529,8 +5529,8 @@ building_popup:
                     townWindow;
                 win->doTownKnob(true);
                 g_currentTownIndex--;
-                int id = thisPlayer->m_townIds[g_currentTownIndex];
-                currTown = gpGame->getTown(id);
+                int townId = thisPlayer->m_townIds[g_currentTownIndex];
+                currTown = gpGame->getTown(townId);
                 changeTown(true);
             }
             break;

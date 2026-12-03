@@ -1703,8 +1703,8 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
     else
         generatorName = g_creatureGenerator4RolloverNames[index];
 
-    int id = gpGame->getGeneratorId(point.x, point.y, point.z);
-    generator& currentGenerator = gpGame->m_generators[id];
+    int generatorId = gpGame->getGeneratorId(point.x, point.y, point.z);
+    generator& currentGenerator = gpGame->m_generators[generatorId];
 
     if (!gpGame->onSameTeam(currentGenerator.getOwner(), g_netLocalGamePos)) {
         if (currentGenerator.m_guards.hasCreatures()) {
@@ -1738,7 +1738,7 @@ void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
     }
     if (!gpGame->onSameTeam(currentGenerator.getOwner(),
                             g_netLocalGamePos))
-        gpGame->claimGenerator(id, g_netLocalGamePos);
+        gpGame->claimGenerator(generatorId, g_netLocalGamePos);
 
     if (humanPlayer) {
         if (generatorCount != CREATURE_GENERATOR_1) {
@@ -2338,7 +2338,7 @@ MAC_ADDRESS(0x0aec78, 0x170)
 void advManager::doEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
                                bool humanPlayer)
 {
-    short id = cell->getItemId();
+    short itemId = cell->getItemId();
     short amount = cell->getLeanToAmount();
 
     if (amount == 0) {
@@ -2346,7 +2346,7 @@ void advManager::doEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
             normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_LEAN_TO_EMPTY],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
-        g_currentPlayer->LeanToFlags |= 1 << id;
+        g_currentPlayer->LeanToFlags |= 1 << itemId;
     } else {
         int resource = cell->getLeanToResource();
         if (humanPlayer)
@@ -2354,8 +2354,8 @@ void advManager::doEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
                          NORMAL_DIALOG_DEFAULT, -1, -1, resource, amount, -1, 0,
                          -1, 0, -1, 0);
         currentHero->giveResource(resource, amount);
-        cell->setLeanTo(id, 0, 0);
-        g_currentPlayer->LeanToFlags |= 1 << id;
+        cell->setLeanTo(itemId, 0, 0);
+        g_currentPlayer->LeanToFlags |= 1 << itemId;
     }
 }
 
@@ -2458,8 +2458,8 @@ void advManager::doEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
 {
     game* g = gpGame;
     g->setInfoFlag(MagicSpringInfo, g_netLocalGamePos);
-    short id = cell->getItemId();
-    g_currentPlayer->MagicSpringFlags |= 1 << id;
+    short itemId = cell->getItemId();
+    g_currentPlayer->MagicSpringFlags |= 1 << itemId;
 
     if (!cell->magicSpringIsFull()) {
         if (humanPlayer)
@@ -2620,9 +2620,9 @@ void advManager::doEventMysticalGarden(hero* currentHero, ExtraInfoUnion* cell,
 {
     // Retail records the visit before the empty-garden branch; Dreamcast's
     // getItemId call follows GiveResource on the reward path instead.
-    short id = cell->getItemId();
+    short itemId = cell->getItemId();
     EGameResource resource = cell->getGardenResource();
-    g_currentPlayer->MysticalGardenFlags |= 1 << id;
+    g_currentPlayer->MysticalGardenFlags |= 1 << itemId;
 
     if (!cell->gardenIsFull()) {
         if (humanPlayer)

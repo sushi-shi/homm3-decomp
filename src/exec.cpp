@@ -50,14 +50,14 @@ void executive::shutDownSystem()
 
     baseManager* thisManager = m_headManager;
     while (thisManager) {
-        baseManager* nextManager = thisManager->m_nextManager;
+        baseManager* nextManager = thisManager->nextManager;
         if (thisManager != gpWindowManager && thisManager != gpMouseManager)
             removeManager(thisManager);
         thisManager = nextManager;
     }
-    if (gpWindowManager->m_status == baseManager::STATUS_ACTIVE)
+    if (gpWindowManager->status == baseManager::STATUS_ACTIVE)
         removeManager(gpWindowManager);
-    if (gpMouseManager->m_status == baseManager::STATUS_ACTIVE)
+    if (gpMouseManager->status == baseManager::STATUS_ACTIVE)
         removeManager(gpMouseManager);
     gpInputManager->close();
 }
@@ -77,9 +77,9 @@ int executive::doDialog(baseManager* newDialog)
 
     for (m = m_headManager; m; count++) {
         savedMgr[count] = m;
-        savedPrev[count] = m->m_prevManager;
-        savedNext[count] = m->m_nextManager;
-        m = m->m_nextManager;
+        savedPrev[count] = m->prevManager;
+        savedNext[count] = m->nextManager;
+        m = m->nextManager;
     }
     if (addManager(newDialog, -1))
         shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
@@ -92,8 +92,8 @@ int executive::doDialog(baseManager* newDialog)
     dialogExec.mainLoop();
     removeManager(newDialog);
     for (i = 0; i < count; i++) {
-        savedMgr[i]->m_prevManager = savedPrev[i];
-        savedMgr[i]->m_nextManager = savedNext[i];
+        savedMgr[i]->prevManager = savedPrev[i];
+        savedMgr[i]->nextManager = savedNext[i];
     }
     return dialogExec.m_dialogReturn;
 }
@@ -109,33 +109,33 @@ int executive::addManager(baseManager* newManager, int newPriority)
         if (!m_tailManager)
             newPriority = 0;
         else
-            newPriority = m_tailManager->m_priority + 1;
+            newPriority = m_tailManager->priority + 1;
     }
-    if (!newManager->m_status) {
+    if (!newManager->status) {
         if (newManager->open(newPriority))
             return 3;
     }
     baseManager* current = m_tailManager;
-    while (current && current->m_priority > newPriority)
-        current = current->m_prevManager;
+    while (current && current->priority > newPriority)
+        current = current->prevManager;
     if (!current) {
-        newManager->m_nextManager = m_headManager;
-        newManager->m_prevManager = NULL;
+        newManager->nextManager = m_headManager;
+        newManager->prevManager = NULL;
         if (m_headManager)
-            m_headManager->m_prevManager = newManager;
+            m_headManager->prevManager = newManager;
         m_headManager = newManager;
         if (!m_tailManager)
             m_tailManager = newManager;
-    } else if (!current->m_nextManager) {
-        newManager->m_prevManager = m_tailManager;
-        newManager->m_nextManager = NULL;
-        m_tailManager->m_nextManager = newManager;
+    } else if (!current->nextManager) {
+        newManager->prevManager = m_tailManager;
+        newManager->nextManager = NULL;
+        m_tailManager->nextManager = newManager;
         m_tailManager = newManager;
     } else {
-        newManager->m_prevManager = current;
-        newManager->m_nextManager = current->m_nextManager;
-        current->m_nextManager->m_prevManager = newManager;
-        current->m_nextManager = newManager;
+        newManager->prevManager = current;
+        newManager->nextManager = current->nextManager;
+        current->nextManager->prevManager = newManager;
+        current->nextManager = newManager;
     }
     return 0;
 }
@@ -148,26 +148,26 @@ void executive::removeManager(baseManager* killManager)
     if (!killManager)
         return;
     killManager->close();
-    baseManager* prev = killManager->m_prevManager;
+    baseManager* prev = killManager->prevManager;
     if (!prev) {
         if (m_headManager == m_tailManager) {
             m_tailManager = NULL;
             m_headManager = NULL;
         } else {
-            m_headManager = killManager->m_nextManager;
-            m_headManager->m_prevManager = NULL;
+            m_headManager = killManager->nextManager;
+            m_headManager->prevManager = NULL;
         }
-        killManager->m_prevManager = NULL;
-        killManager->m_nextManager = NULL;
+        killManager->prevManager = NULL;
+        killManager->nextManager = NULL;
         return;
     }
-    prev->m_nextManager = killManager->m_nextManager;
-    if (!prev->m_nextManager)
+    prev->nextManager = killManager->nextManager;
+    if (!prev->nextManager)
         m_tailManager = prev;
     else
-        prev->m_nextManager->m_prevManager = prev;
-    killManager->m_prevManager = NULL;
-    killManager->m_nextManager = NULL;
+        prev->nextManager->prevManager = prev;
+    killManager->prevManager = NULL;
+    killManager->nextManager = NULL;
 }
 
 VA(0x004b0c70, 0x1D0)
@@ -179,7 +179,7 @@ void executive::callManager(baseManager* newManager)
 
     try {
         if (saved == gpAdvManager) {
-            gpAdvManager->m_status = baseManager::STATUS_SUSPENDED;
+            gpAdvManager->status = baseManager::STATUS_SUSPENDED;
             gpAdvManager->advWindow->sleepAllWidgets(1);
             gpAdvManager->m_heroLogoShowing = 0;
         } else {
@@ -197,7 +197,7 @@ void executive::callManager(baseManager* newManager)
             removeManager(newManager);
         } catch (...) {
             if (saved == gpAdvManager) {
-                gpAdvManager->m_status = baseManager::STATUS_ACTIVE;
+                gpAdvManager->status = baseManager::STATUS_ACTIVE;
                 gpAdvManager->advWindow->sleepAllWidgets(0);
             } else {
                 if (addManager(saved, -1))
@@ -206,7 +206,7 @@ void executive::callManager(baseManager* newManager)
             throw;
         }
         if (saved == gpAdvManager) {
-            gpAdvManager->m_status = baseManager::STATUS_ACTIVE;
+            gpAdvManager->status = baseManager::STATUS_ACTIVE;
             gpAdvManager->advWindow->sleepAllWidgets(0);
             gpAdvManager->redrawAdvScreen(1, 0);
             kbChangeMenu(gDefaultMenu);
@@ -246,7 +246,7 @@ void executive::mainLoop()
         if (!m_currentManager)
             return;
         while (m_currentManager && dispatch && !done) {
-            if (m_currentManager->m_status == baseManager::STATUS_ACTIVE
+            if (m_currentManager->status == baseManager::STATUS_ACTIVE
                     && (msg.id != MESSAGE_MOUSE_MOVE
                         || m_currentManager != gpWindowManager)) {
                 switch (m_currentManager->main(msg)) {
@@ -273,7 +273,7 @@ void executive::mainLoop()
                 }
             }
             if (m_currentManager)
-                m_currentManager = m_currentManager->m_nextManager;
+                m_currentManager = m_currentManager->nextManager;
         }
     }
 }

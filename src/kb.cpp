@@ -3762,11 +3762,11 @@ VA(0x004f4310, 0x35)
 DC_ADDRESS(0x0e45a8, 0x34)
 int gameUnsaved()
 {
-    if (gpAdvManager && gpAdvManager->m_status == baseManager::STATUS_ACTIVE)
+    if (gpAdvManager && gpAdvManager->status == baseManager::STATUS_ACTIVE)
         return 1;
-    if (gpCombatManager && gpCombatManager->m_status == baseManager::STATUS_ACTIVE)
+    if (gpCombatManager && gpCombatManager->status == baseManager::STATUS_ACTIVE)
         return 1;
-    if (gpTownManager && gpTownManager->m_status == baseManager::STATUS_ACTIVE)
+    if (gpTownManager && gpTownManager->status == baseManager::STATUS_ACTIVE)
         return 1;
     return 0;
 }
@@ -3902,7 +3902,7 @@ int handleAppSpecificMenuCommands(int idItem)
         if (idItem >= APP_MENU_SECONDARY_FIRST
                 && idItem < APP_MENU_SECONDARY_LAST) {
             markGameAsCheated();
-            if (gpCombatManager->m_status == baseManager::STATUS_ACTIVE)
+            if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
                 currentHero = gpCombatManager->Heroes[gpCombatManager->m_currentSide];
             if (currentHero) {
                 currentHero->setSS(
@@ -3924,7 +3924,7 @@ int handleAppSpecificMenuCommands(int idItem)
 
         else if (idItem >= APP_MENU_SPELL_ALL
                 && idItem < APP_MENU_SPELL_LAST) {
-            if (gpCombatManager->m_status == baseManager::STATUS_ACTIVE)
+            if (gpCombatManager->status == baseManager::STATUS_ACTIVE)
                 currentHero = gpCombatManager->Heroes[gpCombatManager->m_currentSide];
             if (currentHero) {
                 type_artifact artifact(eArtifactNone);

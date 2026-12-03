@@ -8744,7 +8744,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
     gpSoundManager->switchAmbientMusic(-1);
     gpSoundManager->m_playSounds = changeSounds;
 
-    if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE)
+    if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
 
     saveGame(gConfig.m_scFile, false, false, !inGame, true);
@@ -9050,7 +9050,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
     CNetMsgHandlerPause netMsgHandlerPause;
     gpAdvManager->trimLoopingSounds(4);
 
-    if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE)
+    if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
 
     int lastDataReceiveTime = GameTime::get();
@@ -9368,7 +9368,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
     delete[] blockReceived;
     delete[] data;
 
-    if (gpAdvManager->m_status == baseManager::STATUS_ACTIVE) {
+    if (gpAdvManager->status == baseManager::STATUS_ACTIVE) {
         gpAdvManager->overrideBottomView(
             advManager::BVTYPE_NONE, -1);
         gpAdvManager->updBottomView(true, true, true);

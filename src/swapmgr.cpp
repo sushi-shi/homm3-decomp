@@ -930,9 +930,9 @@ int swapManager::open(int newPriority)
                                   WINDOW_SCREEN_HEIGHT);
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
 
-    m_id = 0x100;
-    m_priority = newPriority;
-    m_status = STATUS_ACTIVE;
+    id = 0x100;
+    priority = newPriority;
+    status = STATUS_ACTIVE;
     strcpy(m_mgrName,
            DATA_COMPGEN(0x00688518, swapManagerName, "swapManager"));
 
@@ -1010,7 +1010,7 @@ void swapManager::close()
     m_border->dispose();
     gpWindowManager->removeWindow(m_parent);
     delete m_parent;
-    m_status = 0;
+    status = 0;
     if (g_dPlay)
         g_dPlay->setNetMsgHandler(m_previousNetMsgHandler);
     delete m_netMsgHandler;

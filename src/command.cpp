@@ -2134,7 +2134,7 @@ void combatManager::getControl()
     if (!autoCombatOn && !g_goSolo)
         gpInputManager->flush();
 
-    if (m_status == STATUS_ACTIVE
+    if (status == STATUS_ACTIVE
             && !isQuickCombat())
         gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
 

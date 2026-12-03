@@ -691,9 +691,9 @@ int combatManager::open(int newPriority)
     resetMouse();
 
     combatCommand = 0;
-    m_priority = newPriority;
-    m_id = 0x200;
-    m_status = STATUS_ACTIVE;
+    priority = newPriority;
+    id = 0x200;
+    status = STATUS_ACTIVE;
     strcpy(m_mgrName,
            DATA_COMPGEN(0x0066fecc, combatManagerName, "combatManager"));
 
@@ -735,7 +735,7 @@ void combatManager::close()
         m_combatWindow = NULL;
     }
     delete netMsgHandlerPause;
-    m_status = 0;
+    status = 0;
     m_combatShowIt = 0;
 }
 

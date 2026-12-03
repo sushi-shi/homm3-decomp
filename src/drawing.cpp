@@ -321,7 +321,7 @@ void combatManager::combatMessage(int command)
     army* currentArmy = getCurrentArmy();
     army* targetArmy = NULL;
     // TCombatWindow's native bool parameter receives this flag directly.
-    bool priority = false;
+    bool highPriority = false;
     if (currentArmy->groupToAttack >= 0 && currentArmy->indexToAttack >= 0)
         targetArmy = &Armies[currentArmy->groupToAttack][currentArmy->indexToAttack];
 
@@ -352,7 +352,7 @@ void combatManager::combatMessage(int command)
         } else {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
         }
-        priority = true;
+        highPriority = true;
         break;
 
     case SELECT_SPECIAL_ATTACK:
@@ -374,7 +374,7 @@ void combatManager::combatMessage(int command)
                     getEstimatedDamage(currentArmy, targetArmy, true,
                                          distance).c_str());
         }
-        priority = true;
+        highPriority = true;
         break;
     }
 
@@ -436,9 +436,9 @@ void combatManager::combatMessage(int command)
             || command == SELECT_FLY
             || command == SELECT_ARMY_INFO) {
         if (showCreatureSpellError(gText, currentArmy))
-            priority = true;
+            highPriority = true;
     }
-    m_combatWindow->combatMessage(gText, false, priority);
+    m_combatWindow->combatMessage(gText, false, highPriority);
 }
 
 VA(0x004933d0, 0x27A)
@@ -1071,23 +1071,23 @@ void combatManager::drawFrame(bool update,
             xChange = 1;
         }
 
-        for (int priority = 0; priority <= COMBAT_DRAW_PRIORITY_SINGLE_PASS;
-                priority++) {
+        for (int drawPriority = 0; drawPriority <= COMBAT_DRAW_PRIORITY_SINGLE_PASS;
+                drawPriority++) {
             for (column = xStart; column != xStop;
                     column += xChange) {
                 const int hexIndex = getHexIndex(column, row);
 
                 if (fortificationLevel > eFortificationNone
-                        && priority == COMBAT_DRAW_PRIORITY_WALL) {
+                        && drawPriority == COMBAT_DRAW_PRIORITY_WALL) {
                     drawWallAt(hexIndex, xChange);
-                } else if (priority == COMBAT_DRAW_PRIORITY_CORPSE) {
+                } else if (drawPriority == COMBAT_DRAW_PRIORITY_CORPSE) {
                     drawDeadOccupants(hexIndex);
-                } else if (priority == COMBAT_DRAW_PRIORITY_OBSTACLE) {
+                } else if (drawPriority == COMBAT_DRAW_PRIORITY_OBSTACLE) {
                     drawObstacleAt(hexIndex);
                 }
 
                 if (cell[hexIndex].hasArmy())
-                    drawOccupant(hexIndex, priority, 0);
+                    drawOccupant(hexIndex, drawPriority, 0);
             }
         }
 

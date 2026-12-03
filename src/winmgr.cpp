@@ -38,7 +38,7 @@ DC_ADDRESS(0x19a7ec, 0x54)
 MAC_ADDRESS(0x20d13c, 0x6c)
 heroWindowManager::heroWindowManager()
 {
-    m_status = 0;
+    status = 0;
     activeWindow = NULL;
     lastActive = NULL;
     tailWindow = NULL;
@@ -77,9 +77,9 @@ int heroWindowManager::open(int newPriority)
     gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
     gpMouseManager->showPointer(true);
 
-    m_priority = newPriority;
-    m_id = 32;
-    m_status = STATUS_ACTIVE;
+    priority = newPriority;
+    id = 32;
+    status = STATUS_ACTIVE;
     strcpy(m_mgrName,
            DATA_COMPGEN(0x0068d260, heroWindowManagerName,
                         "heroWindowManager"));
@@ -91,7 +91,7 @@ DC_ADDRESS(0x19a95c, 0x62)
 MAC_ADDRESS(0x20d2b4, 0xac)
 void heroWindowManager::close()
 {
-    if (m_status != STATUS_ACTIVE)
+    if (status != STATUS_ACTIVE)
         return;
     heroWindow* w = tailWindow;
     while (w) {
@@ -103,7 +103,7 @@ void heroWindowManager::close()
         delete screenBitmap;
     if (bmpFizzleSource)
         delete bmpFizzleSource;
-    m_status = 0;
+    status = 0;
 }
 
 VA(0x00602320, 0x36)
