@@ -372,9 +372,9 @@ SIZE(CNetPlayerHandler, 0x7d0);
 class CSingleSelectionNetMsgHandler : public CNetMsgHandler {
 public:
     CSingleSelectionNetMsgHandler();
-    virtual CNetMsg* checkHandleNet(bool inPopup,
+    virtual CNetMsg* CheckHandleNet(bool inPopup,
                                     bool* msgReceived);  // slot 1
-    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg);  // slot 3
+    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg);  // slot 3
 
     bool m_wasCompressed;  // +0x0c; native GetRemoteData bool* output contract.
 };

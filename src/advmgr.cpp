@@ -272,7 +272,7 @@ type_university* ExtraInfoUnion::get_university() const
 VA(0x00405e30, 0x64B)
 DC_ADDRESS(0x0058f0, 0x6d8)
 MAC_ADDRESS(0x006004, 0x498)
-CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
+CNetMsg* CAdvMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     if (pNetMsg->m_subType >= RS_MAP_CHANGE_START
         && pNetMsg->m_subType <= RS_MAP_CHANGE_END) {
@@ -410,7 +410,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos()));
         break;
     case RS_GIFT:
-        handleGiftMsg(pNetMsg);
+        HandleGiftMsg(pNetMsg);
         break;
     case RS_GIFT_REQUEST:
         HandleGiftRequestMsg(pNetMsg);
@@ -420,7 +420,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        pNetMsg = CNetMsgHandler::handleNetMsg(pNetMsg);
+        pNetMsg = CNetMsgHandler::HandleNetMsg(pNetMsg);
         break;
     case RS_NORMAL_WIN:
         if (m_inPopup) {
@@ -430,7 +430,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         HandleNormalWinMsg(pNetMsg);
         break;
     default:
-        pNetMsg = CNetMsgHandler::handleNetMsg(pNetMsg);
+        pNetMsg = CNetMsgHandler::HandleNetMsg(pNetMsg);
         break;
     }
 
@@ -483,7 +483,7 @@ void CAdvMgrNetMsgHandler::HandleGiftRequestMsg(CNetMsg* pNetMsg)
 VA(0x00406bf0, 0x1FA)
 DC_ADDRESS(0x0061cc, 0x25c)
 MAC_ADDRESS(0x0066ac, 0x1e4)  // anchor-vtable + town forward
-void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* pNetMsg)
+void CAdvMgrNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 {
     // Before normalization: pMsg.
     CGiftMsg* gift = static_cast<CGiftMsg*>(pNetMsg);
@@ -1231,7 +1231,7 @@ int advManager::main(message& msg)
     }
 
     if (pNetMsgHandler)
-        pNetMsgHandler->checkHandleNet(0, NULL);
+        pNetMsgHandler->CheckHandleNet(0, NULL);
 
     if ((!g_currentPlayer->IsHuman()
          || (g_goSolo && g_netLocalGamePos == g_soloPos))
@@ -9303,7 +9303,7 @@ int CAdvPopup::windowHandler(message& msg)
         bool msgReceived = false;
         CNetMsgHandler* pNetMsgHandler = g_dPlay->GetNetMsgHandler();
         if (pNetMsgHandler)
-            pNetMsgHandler->checkHandleNet(1, &msgReceived);
+            pNetMsgHandler->CheckHandleNet(1, &msgReceived);
         if (msgReceived) {
             if (pNetMsgHandler->GetAbortPopupMsg()) {
                 return exitDialog(msg);

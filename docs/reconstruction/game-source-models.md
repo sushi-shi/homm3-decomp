@@ -1039,7 +1039,7 @@ offset `+0x18`, installs vtable `0x641d30`, calls the receive bridge at
 modeled `CNewMapHeaderInfoMsg` owns exactly this base and member.
 
 First restore the dispatcher's original public `QAA_N...AA_N` signature as
-`bool handleNetMsg(CNetMsg*, bool&)`, including its caller's local and all
+`bool HandleNetMsg(CNetMsg*, bool&)`, including its caller's local and all
 cancel assignments. The whole interface edit preserves every section byte,
 function location and relocation destination across its four consuming TUs;
 only the independently evidenced symbol rename is admitted. The full

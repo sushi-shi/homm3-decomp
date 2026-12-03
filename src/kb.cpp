@@ -2054,7 +2054,7 @@ int NormalDialogHandler(message& msg)
         if (g_dPlay) {
             CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
             if (handler) {
-                handler->checkHandleNet(1, &msgReceived);
+                handler->CheckHandleNet(1, &msgReceived);
                 if (msgReceived && handler->GetAbortPopupMsg()) {
                     if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
                         giDialogTimeout =

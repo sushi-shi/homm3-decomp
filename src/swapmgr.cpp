@@ -744,7 +744,7 @@ public:
     // E:\gamedcs\swapmgr.cpp:512
     DC_ADDRESS(0x15f1e4, 0x44)
     CSwapMgrNetMsgHandler() { m_field0c = 0; }
-    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg) OVERRIDE;
+    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) OVERRIDE;
 
     unsigned char m_field0c;  // Prior provisional spelling: field_0c.
     char m_paddingAfterExitRequested[3];
@@ -947,7 +947,7 @@ int swapManager::open(int newPriority)
 VA(0x005aeb00, 0x213)
 DC_ADDRESS(0x15f228, 0x100)
 MAC_ADDRESS(0x1a9e84, 0x144)
-CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
+CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     switch (pNetMsg->m_subType)
     {
@@ -988,7 +988,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         break;
 
     default:
-        CNetMsgHandler::handleNetMsg(pNetMsg);
+        CNetMsgHandler::HandleNetMsg(pNetMsg);
         break;
     }
 
@@ -1548,7 +1548,7 @@ int swapManager::main(message& msg)
 
     if (gbRemoteOn)
     {
-        m_netMsgHandler->checkHandleNet(0, NULL);
+        m_netMsgHandler->CheckHandleNet(0, NULL);
         if (static_cast<CSwapMgrNetMsgHandler*>(m_netMsgHandler)->m_field0c)
         {
             if (IsLeftHero())

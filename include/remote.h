@@ -473,7 +473,7 @@ class CNetMsgHandler {
 public:
     CNetMsgHandler();
     virtual ~CNetMsgHandler();  // slot 0
-    virtual CNetMsg* checkHandleNet(bool inPopup,
+    virtual CNetMsg* CheckHandleNet(bool inPopup,
                                     bool* msgReceived);  // slot 1
 
     // ?IsInPopup@CNetMsgHandler@@QAA_NXZ, ?SetInPopup@CNetMsgHandler@@QAAX_N@Z
@@ -512,7 +512,7 @@ protected:
     // arms store the abort message directly at nine sites rather than
     // through SetAbortPopupMsg.
     bool m_inPopup;  // +0x04
-    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg) = 0;  // slot 3
+    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) = 0;  // slot 3
     char m_paddingBeforeAbortPopupMsg[3];
     CNetMsg* m_pAbortPopupMsg;  // +0x08
 };
@@ -539,7 +539,7 @@ public:
     VA(0x00555170, 0x5)
     DC_ADDRESS(0x11f80c, 0x4)
     MAC_ADDRESS(0x215e1c, 0x8)
-    virtual CNetMsg* checkHandleNet(bool inPopup,
+    virtual CNetMsg* CheckHandleNet(bool inPopup,
                                                  bool* msgReceived)
     {
         return NULL;
@@ -549,7 +549,7 @@ public:
     VA(0x00555180, 0x5)
     DC_ADDRESS(0x11f810, 0x4)
     MAC_ADDRESS(0x215e24, 0x8)
-    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg)
+    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg)
     {
         return NULL;
     }
@@ -561,9 +561,9 @@ SIZE(CNetMsgHandlerPause, 0x10);
 // method names but no additional data members.
 class CAdvMgrNetMsgHandler : public CNetMsgHandler {
 protected:
-    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg);
+    virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg);
     void HandleGiftRequestMsg(CNetMsg* pNetMsg);
-    virtual void handleGiftMsg(CNetMsg* pNetMsg);
+    virtual void HandleGiftMsg(CNetMsg* pNetMsg);
     void HandleTradeRequestMsg(CNetMsg* pNetMsg);
 };
 SIZE(CAdvMgrNetMsgHandler, 0x0c);

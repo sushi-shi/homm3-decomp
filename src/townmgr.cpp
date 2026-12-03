@@ -858,7 +858,7 @@ public:
     {
         m_resourceDisplay = pResourceDisplay;
     }
-    virtual void handleGiftMsg(CNetMsg* pNetMsg) OVERRIDE;
+    virtual void HandleGiftMsg(CNetMsg* pNetMsg) OVERRIDE;
 };
 SIZE(CTownNetMsgHandler, 0x10);
 
@@ -1694,9 +1694,9 @@ int townManager::open(int newPriority)
 VA(0x005c66b0, 0x20)
 DC_ADDRESS(0x18146c, 0x2c)
 MAC_ADDRESS(0x1e3208, 0x3c)
-void CTownNetMsgHandler::handleGiftMsg(CNetMsg* pNetMsg)
+void CTownNetMsgHandler::HandleGiftMsg(CNetMsg* pNetMsg)
 {
-    CAdvMgrNetMsgHandler::handleGiftMsg(pNetMsg);
+    CAdvMgrNetMsgHandler::HandleGiftMsg(pNetMsg);
     m_resourceDisplay->Update(true, true);
 }
 
@@ -4868,7 +4868,7 @@ int townManager::main(message& msg)
         msgReceived = 0;
         CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
         if (handler) {
-            handler->checkHandleNet(1, &msgReceived);
+            handler->CheckHandleNet(1, &msgReceived);
             if (msgReceived) {
                 if (handler->GetAbortPopupMsg())
                     return ExitTownManager(msg);

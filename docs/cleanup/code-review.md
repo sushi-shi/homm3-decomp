@@ -278,7 +278,7 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
 | --- | --- |
 | `remote.cpp` `CChatManager::SetMaxLines` | never stores its argument; the arrays are sized from the current `m_maxLines` |
 | `remote.cpp` `LobbyLaunchConnect` | `m_networkDefaultName[21] = 0` writes one past the `char[21]` field |
-| `remote.cpp` `CNetMsgHandler::checkHandleNet` | the abort-popup arm stores through `msgReceived` without the null test the other stores have |
+| `remote.cpp` `CNetMsgHandler::CheckHandleNet` | the abort-popup arm stores through `msgReceived` without the null test the other stores have |
 
 ### Findings not applied (batch 3)
 

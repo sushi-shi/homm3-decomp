@@ -754,7 +754,7 @@ int recruitUnit::main(message& msg)
         bool msgReceived = 0;
         CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
         if (handler) {
-            handler->checkHandleNet(1, &msgReceived);
+            handler->CheckHandleNet(1, &msgReceived);
             if (msgReceived) {
                 if (handler->GetAbortPopupMsg())
                     return ExitRecruitUnit(msg);

@@ -86,7 +86,7 @@ public:
             if (gbRemoteOn && g_dPlay) {
                 CNetMsgHandler* handler = g_dPlay->GetNetMsgHandler();
                 if (handler) {
-                    handler->checkHandleNet(1, NULL);
+                    handler->CheckHandleNet(1, NULL);
                     if (handler->GetAbortPopupMsg()) {
                         return ExitDialog(msg);
                     }

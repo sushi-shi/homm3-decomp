@@ -404,7 +404,7 @@ of the older allocated integer. The adjacent `HeaderConfirmed` call and
 out-of-class ordinary `GetProc` definition are restored from their DC
 boundaries too. The 16-state family raises the manager from 88.6223% to
 100%, preserving every other tracked score in its TU. Deleting the manager's
-auto-inline override still expands it into `handleNetMsg`, lowering that
+auto-inline override still expands it into `HandleNetMsg`, lowering that
 caller from 89.7408% to 85.9113%; no fabricated assertion replaces the fence.
 
 `SavedGameHeader::Reset` uses the real implicit campaign/map-header assignments,

@@ -2571,7 +2571,7 @@ MAC_COMPGEN_ADDRESS(0x215568, 0x84, SCALAR_DELETING_DTOR, CNetMsgHandler)
 VA(0x00557860, 0x70)
 DC_ADDRESS(0x11ef60, 0x6c)
 MAC_ADDRESS(0x21549c, 0xcc)
-CNetMsg* CNetMsgHandler::checkHandleNet(bool inPopup,
+CNetMsg* CNetMsgHandler::CheckHandleNet(bool inPopup,
                                         bool* msgReceived)
 {
     if (msgReceived)
@@ -2585,14 +2585,14 @@ CNetMsg* CNetMsgHandler::checkHandleNet(bool inPopup,
         }
         CNetMsg* abortMsg = m_pAbortPopupMsg;
         m_pAbortPopupMsg = NULL;
-        return handleNetMsg(abortMsg);
+        return HandleNetMsg(abortMsg);
     }
     CNetMsg* netMsg = GetRemoteData(true, NULL);
     if (netMsg == NULL)
         return NULL;
     if (msgReceived)
         *msgReceived = 1;
-    return handleNetMsg(netMsg);
+    return HandleNetMsg(netMsg);
 }
 
 VA(0x005578d0, 0x30)  // anchor-vtable: slot 0 chain of 0x640f14; Complete-only
@@ -2614,7 +2614,7 @@ void CNetMsgHandler::SetAbortPopupMsg(CNetMsg* pNetMsg)
 VA(0x00557920, 0x157)
 DC_ADDRESS(0x11efd0, 0x8e)
 MAC_ADDRESS(0x2155fc, 0xd0)
-CNetMsg* CNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
+CNetMsg* CNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     switch (pNetMsg->m_subType) {
     case RS_SET_AS_HOST:

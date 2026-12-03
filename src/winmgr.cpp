@@ -439,7 +439,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
                         CNetMsgHandler* pump =
                             g_dPlay->GetNetMsgHandler();
                         if (pump) {
-                            pump->checkHandleNet(1, NULL);
+                            pump->CheckHandleNet(1, NULL);
                             if (pump->GetAbortPopupMsg())
                                 break;
                         }

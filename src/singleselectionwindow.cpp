@@ -8560,18 +8560,18 @@ VA_COMPGEN(0x0058e2e0, 0x21, SCALAR_DELETING_DTOR,
 VA(0x0058e310, 0x21)
 DC_ADDRESS(0x1451a0, 0x48)
 MAC_ADDRESS(0x186068, 0x58)
-CNetMsg* CSingleSelectionNetMsgHandler::checkHandleNet(bool inPopup, bool* msgReceived)
+CNetMsg* CSingleSelectionNetMsgHandler::CheckHandleNet(bool inPopup, bool* msgReceived)
 {
     CNetMsg* pNetMsg = GetRemoteData(false, &m_wasCompressed);
     if (!pNetMsg)
         return NULL;
-    return handleNetMsg(pNetMsg);
+    return HandleNetMsg(pNetMsg);
 }
 
 VA(0x0058e340, 0x379)
 DC_ADDRESS(0x1451e8, 0x204)
 MAC_ADDRESS(0x1860c0, 0x164)
-CNetMsg* CSingleSelectionNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
+CNetMsg* CSingleSelectionNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 {
     CNetMsg* msg;
     switch (pNetMsg->m_subType) {
