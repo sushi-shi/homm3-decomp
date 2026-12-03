@@ -40,7 +40,6 @@ namespace ResourceManager {
 // after retail proves both layouts (vptr + one pointer), vtable slots and read
 // behavior at these addresses. These implementation types are used only by
 // this resource-loading module; they have no shared header interface.
-// Both Write methods fold with CHeroWindowEx::OnWidgetDeselect at 0x559140.
 // The map editor's RTTI places both in an anonymous namespace of
 // ResourceManager: its descriptor for the LOD adapter reads
 // `.?AVt_lod_file_adapter@?%C:\Dev\Heroes 3 Exp 2\Libraries\ResourceManager\ResourceManager.cpp207539485@ResourceManager@@`.
@@ -51,10 +50,7 @@ public:
     explicit t_stdio_file_adapter(FILE* value) : m_file(value) {}
 
     virtual int read(void* data, int size);
-
-    VA(0x00559140, 0x5)
-    MAC_ADDRESS(0x151f38, 0x8)  // two adapter vtables + exact body, retail-only
-    virtual int write(const void*, int) { return 0; }
+    virtual int write(const void*, int);
 
     FILE* m_file;
 };
@@ -64,7 +60,7 @@ public:
     explicit t_lod_file_adapter(LODFile* value) : m_lodFile(value) {}
 
     virtual int read(void* data, int size);
-    virtual int write(const void*, int) { return 0; }
+    virtual int write(const void*, int);
 
     LODFile* m_lodFile;
 };
@@ -145,6 +141,27 @@ MAC_ADDRESS(0x151ef4, 0x44)  // LOD adapter vtable slot 1
 int ResourceManager::t_lod_file_adapter::read(void* data, int size)
 {
     return m_lodFile->read(data, size) ? 0 : size;
+}
+
+// The two `write` bodies are defined here, behind the reads: retail keeps
+// the one surviving copy (they fold, and CHeroWindowEx::OnWidgetDeselect
+// folds into it) at 0x559140, directly behind the LOD read (0x559110) and
+// ahead of the slot table's initializer (0x559150); the map editor has the
+// same run (reads 0x4dac60 and 0x4dac80, write 0x4daca0, initializer
+// 0x4dacc0), and Mac's body follows its LOD read (0x151ef4+0x44). A body
+// written in the class comes out with the vtable instead, behind the first
+// function that constructs an adapter (0x55aa50 here before this). Which of
+// the two the linker keeps is not visible: both orders give this image.
+VA(0x00559140, 0x5)
+int ResourceManager::t_stdio_file_adapter::write(const void*, int)
+{
+    return 0;
+}
+
+MAC_ADDRESS(0x151f38, 0x8)  // one Mac vtable names it (1:0x4cc6c), behind the LOD read
+int ResourceManager::t_lod_file_adapter::write(const void*, int)
+{
+    return 0;
 }
 
 // Definition order from retail's initializer table: the LOD slots (0x559150),
