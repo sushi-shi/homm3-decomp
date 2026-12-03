@@ -333,7 +333,7 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
     hero* best = NULL;
     playerData* player = &gpGame->player[whichPlayer];
     switch (heroSelector) {
-    case CAMPAIGN_BONUS_HERO_STRONGEST: {
+    case kMostPowerfulHero: {
         for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
             int heroId = player->heroes[heroIndex];
             hero* candidate = gpGame->getHero(heroId);
@@ -342,13 +342,13 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
         }
         return best;
     }
-    case CAMPAIGN_BONUS_HERO_FIRST:
+    case kGeneratedHero:
         if (player->numHeroes == 0)
             return NULL;
         if (player->heroes[0] == -1)
             return NULL;
         return gpGame->getHero(player->heroes[0]);
-    case CAMPAIGN_BONUS_HERO_NONE:
+    case eHeroNone:
         return NULL;
     }
     hero* chosen = gpGame->getHero(heroSelector);
@@ -757,7 +757,7 @@ MAC_ADDRESS(0x092ee0, 0x24)
 int TCampaignResourceBonus::getIconIndex() const
 {
     if (m_resource < 0)
-        return (m_resource != CAMPAIGN_BONUS_RESOURCE_WOOD_AND_ORE) + 7;
+        return (m_resource != kWoodAndOre) + 7;
     return m_resource;
 }
 
@@ -779,13 +779,13 @@ std::string TCampaignResourceBonus::getText() const
     case GOLD:
         name = g_resourceNames[m_resource];
         break;
-    case CAMPAIGN_BONUS_RESOURCE_WOOD_AND_ORE:
+    case kWoodAndOre:
         name = g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_WOOD_AND_ORE);
         break;
-    case CAMPAIGN_BONUS_RESOURCE_RARE:
+    case kRareResources:
         name = g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_RARE_RESOURCES);
         break;
-    case CAMPAIGN_BONUS_RESOURCE_NONE:
+    case const_no_resource:
         break;
     }
     return formatString(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_START_WITH_QUANTITY_FORMAT), m_amount, name);
@@ -806,17 +806,17 @@ void TCampaignResourceBonus::apply(int whichPlayer) const
     case GOLD:
         player->resources[m_resource] += m_amount;
         break;
-    case CAMPAIGN_BONUS_RESOURCE_WOOD_AND_ORE:
+    case kWoodAndOre:
         player->resources[WOOD] += m_amount;
         player->resources[ORE] += m_amount;
         break;
-    case CAMPAIGN_BONUS_RESOURCE_RARE:
+    case kRareResources:
         player->resources[MERCURY] += m_amount;
         player->resources[SULFUR] += m_amount;
         player->resources[CRYSTAL] += m_amount;
         player->resources[GEMS] += m_amount;
         break;
-    case CAMPAIGN_BONUS_RESOURCE_NONE:
+    case const_no_resource:
         break;
     }
 }

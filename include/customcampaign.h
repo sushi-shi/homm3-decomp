@@ -555,25 +555,6 @@ SIZE(TCampaignStartHeroOption, 0x14);
 // definition (customcampaign.cpp) carries the town-type outer bound.
 extern const char* g_campaignBuildingIconNames[][MAX_BUILDING_TYPE];
 
-// The two mixed resource selectors a resource bonus can carry beside the
-// seven EGameResource rows, byte-read off the ten-entry jump tables the
-// description (0x484d90) and the applier (0x484e20) share: -3 pays wood
-// AND ore, -2 pays all four rare resources. Names are role inventions.
-enum ECampaignBonusResource {
-    CAMPAIGN_BONUS_RESOURCE_WOOD_AND_ORE = -3,
-    CAMPAIGN_BONUS_RESOURCE_RARE = -2,
-    CAMPAIGN_BONUS_RESOURCE_NONE = -1
-};
-
-// The three sentinel hero selectors a campaign bonus can carry, byte-read
-// off the picker's own jump chain at 0x4840d0 (`cmp ecx,-3 / -2 / -1`
-// with the plain-id arm falling through). Names are role inventions.
-enum ECampaignBonusHero {
-    CAMPAIGN_BONUS_HERO_STRONGEST = -3,
-    CAMPAIGN_BONUS_HERO_FIRST = -2,
-    CAMPAIGN_BONUS_HERO_NONE = -1
-};
-
 hero* getCampaignBonusHero(int heroSelector, int whichPlayer);
 
 #endif  /* HOMM3_CUSTOMCAMPAIGN_H */

@@ -62,6 +62,21 @@ enum TScenarioBonusType {
     kNumBonusTypes
 };
 
+// The heroes a starting bonus can name besides a hero id (THeroID): the
+// player's most powerful hero, or the hero the map generates at the
+// player's main town. The game's picker getCampaignBonusHero (0x4840d0)
+// tests -3 / -2 / -1 in that order: the strongest of the player's heroes,
+// the player's first hero (the generated one at the start), eHeroNone.
+// The editor offers kGeneratedHero only when the map generates that hero
+// (TScenario::_TImpl::setMap). Spellings are the campaign editor's.
+enum { kMostPowerfulHero = -3, kGeneratedHero = -2 };
+
+// The resources a resource bonus can name besides an EGameResource row:
+// wood and ore, or the four rare resources (the game's description and
+// applier jump tables at 0x484d90 / 0x484e20; -1 is const_no_resource).
+// Spellings are the campaign editor's.
+enum { kWoodAndOre = -3, kRareResources = -2 };
+
 extern const TCampaignMapTraits (&g_campaignMapTraits)[21];
 extern TCampaignMapTraits::TRegionTraits* const g_campaignRegionTraits[21];
 

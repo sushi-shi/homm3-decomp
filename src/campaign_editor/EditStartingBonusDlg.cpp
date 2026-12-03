@@ -329,12 +329,12 @@ VA(0x0041e3a0, 0x145)
 BOOL TStartingHeroBonusDlg::OnInitDialog()
 {
     GetDlgItem(IDC_RECIPIENT_STATIC)->SetWindowText(SEditStartingBonusDlgText::kRecipientStaticStr);
-    _m_hero = TScenarioHeroBonus::kMostPowerfulHero;
+    _m_hero = kMostPowerfulHero;
     CDialog::OnInitDialog();
-    _m_heroCombo.SetItemData(_m_heroCombo.AddString(kMostPowerfulHeroStr), TScenarioHeroBonus::kMostPowerfulHero);
+    _m_heroCombo.SetItemData(_m_heroCombo.AddString(kMostPowerfulHeroStr), kMostPowerfulHero);
     const TCampaignScenarioMap::TPlayerInfo& info = _m_pMap->getPlayer(_m_player);
     if (info.getBGenerateHeroAtMainTown())
-        _m_heroCombo.SetItemData(_m_heroCombo.AddString(kGeneratedHeroStr), TScenarioHeroBonus::kGeneratedHero);
+        _m_heroCombo.SetItemData(_m_heroCombo.AddString(kGeneratedHeroStr), kGeneratedHero);
     for (map<int, string>::const_iterator it = info.getHeroes().begin(); it != info.getHeroes().end(); ++it)
         _m_heroCombo.SetItemData(_m_heroCombo.AddString(it->second.c_str()), it->first);
     int index = 0;
@@ -1022,14 +1022,14 @@ BOOL TStartingBonusResourceDlg::OnInitDialog()
     {
         TFormattedString name("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
                               akGameResourceTypeTraits[eResourceOre].m_name);
-        _m_resourceCombo.SetItemData(_m_resourceCombo.AddString(name), TScenarioBonusResource::kWoodAndOre);
+        _m_resourceCombo.SetItemData(_m_resourceCombo.AddString(name), kWoodAndOre);
     }
     {
         TFormattedString name("%s, %s, %s %s %s", akGameResourceTypeTraits[eResourceMercury].m_name,
                               akGameResourceTypeTraits[eResourceSulfur].m_name,
                               akGameResourceTypeTraits[eResourceCrystal].m_name, kAndStr,
                               akGameResourceTypeTraits[eResourceGems].m_name);
-        _m_resourceCombo.SetItemData(_m_resourceCombo.AddString(name), TScenarioBonusResource::kRareResources);
+        _m_resourceCombo.SetItemData(_m_resourceCombo.AddString(name), kRareResources);
     }
     int index = 0;
     while (_m_resourceCombo.GetItemData(index) != _m_resource)
@@ -1115,7 +1115,7 @@ TEditStartingBonusDlg::TEditStartingBonusDlg(CWnd* pParent, const TCampaignScena
         _m_pBonus = pBonus->clone();
     else
         _m_pBonus = std::auto_ptr<TScenarioStartingBonus>(
-            new TScenarioBonusSpell(TScenarioHeroBonus::kMostPowerfulHero, eSpellMagicArrow));
+            new TScenarioBonusSpell(kMostPowerfulHero, eSpellMagicArrow));
     if (_m_pBonus.get() == NULL)
         throw TAllocationFailure();
     _m_pTypeDlgs = std::auto_ptr<_TTypeDlgs>(new _TTypeDlgs(this, pMap, player, campaignVersion));
@@ -1134,7 +1134,7 @@ std::auto_ptr<TScenarioStartingBonus> TEditStartingBonusDlg::releaseBonus()
 {
     std::auto_ptr<TScenarioStartingBonus> pBonus(_m_pBonus);
     _m_pBonus = std::auto_ptr<TScenarioStartingBonus>(
-        new TScenarioBonusSpell(TScenarioHeroBonus::kMostPowerfulHero, eSpellMagicArrow));
+        new TScenarioBonusSpell(kMostPowerfulHero, eSpellMagicArrow));
     if (_m_pBonus.get() == NULL)
         throw TAllocationFailure();
     return pBonus;

@@ -1124,9 +1124,9 @@ void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
             while (i > 0) {
                 i--;
                 TScenarioHeroBonus* pHeroBonus = dynamic_cast<TScenarioHeroBonus*>(pBonusOptions->getBonuses()[i].get());
-                if (pHeroBonus != NULL && pHeroBonus->getHero() != TScenarioHeroBonus::kMostPowerfulHero) {
+                if (pHeroBonus != NULL && pHeroBonus->getHero() != kMostPowerfulHero) {
                     int hero = pHeroBonus->getHero();
-                    if ((hero == TScenarioHeroBonus::kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown())
+                    if ((hero == kGeneratedHero && !pPlayer->getBGenerateHeroAtMainTown())
                             || pPlayer->getHeroes().find(hero) == pPlayer->getHeroes().end())
                         pBonusOptions->removeBonus(i);
                 }

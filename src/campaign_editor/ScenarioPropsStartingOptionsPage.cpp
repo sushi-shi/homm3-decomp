@@ -246,9 +246,9 @@ VA(0x0042e390, 0x92)
 const char* TGetScenarioStartingBonusNameFunc::_getHeroName(const TScenarioHeroBonus& bonus) const
 {
     int hero = bonus.getHero();
-    if (hero == TScenarioHeroBonus::kMostPowerfulHero)
+    if (hero == kMostPowerfulHero)
         return kMostPowerfulHeroStr;
-    if (hero == TScenarioHeroBonus::kGeneratedHero)
+    if (hero == kGeneratedHero)
         return kGeneratedHeroStr;
     return _getPlayer().getHeroes().find(hero)->second.c_str();
 }
@@ -343,10 +343,10 @@ VA(0x0042e8a0, 0xec)
 void TGetScenarioStartingBonusNameFunc::visit(const TScenarioBonusResource& bonus)
 {
     CString resource;
-    if (bonus.getResource() == TScenarioBonusResource::kWoodAndOre)
+    if (bonus.getResource() == kWoodAndOre)
         resource.Format("%s %s %s", akGameResourceTypeTraits[eResourceWood].m_name, kAndStr,
                         akGameResourceTypeTraits[eResourceOre].m_name);
-    else if (bonus.getResource() == TScenarioBonusResource::kRareResources)
+    else if (bonus.getResource() == kRareResources)
         resource.Format("%s, %s, %s %s %s", akGameResourceTypeTraits[eResourceMercury].m_name,
                         akGameResourceTypeTraits[eResourceSulfur].m_name,
                         akGameResourceTypeTraits[eResourceCrystal].m_name, kAndStr,
