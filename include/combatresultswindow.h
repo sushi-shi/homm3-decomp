@@ -17,7 +17,7 @@ public:
     virtual ~TCombatResultsWindow();
     virtual int open(int newPriority, bool update);
     virtual void close(unsigned char update);
-    void doModal();
+    void DoModal();
 
     // Dreamcast TCombatResultsWindow::EOtherWidgetIDs.
 

@@ -1840,7 +1840,7 @@ void combatManager::doVictory(int winningGroup)
                 combatTown != NULL, experience);
             gpSoundManager->startMP3(
                 g_combatResultMusic[g_combatResult], 1, 1);
-            resultsWindow.doModal();
+            resultsWindow.DoModal();
         }
         if (Heroes[winningGroup]) {
             Heroes[winningGroup]->giveExperience(
@@ -1854,7 +1854,7 @@ void combatManager::doVictory(int winningGroup)
             combatTown != NULL, 0);
         gpSoundManager->startMP3(
             g_combatResultMusic[g_combatResult], 1, 1);
-        resultsWindow.doModal();
+        resultsWindow.DoModal();
     }
 
     giDialogTimeout = 0;
