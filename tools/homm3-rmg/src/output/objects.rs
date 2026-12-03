@@ -96,7 +96,7 @@ pub(super) fn write(
                 .artifact()
                 .map_or(-1, |a| i32::try_from(a.index()).unwrap());
             if expansion(version) {
-                out.bytes(&[raw::QUEST_ARTIFACTS as u8, 1])?;
+                out.bytes(&[raw::eQuestBringArtifacts as u8, 1])?;
                 out.u16(artifact as u16)?;
                 out.i32(-1)?;
                 out.zero(12)?;

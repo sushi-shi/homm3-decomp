@@ -1893,23 +1893,23 @@ MAC_ADDRESS(0x169724, 0x194)  // hd-crossbuild + nine vtables + four callers
 type_quest* createQuest(int questType, bool flags)
 {
     switch (questType) {
-    case QUEST_EXPERIENCE:
+    case eQuestAchieveExperienceLevel:
         return new type_experience_quest(flags);
-    case QUEST_PRIMARY_SKILLS:
+    case eQuestAchievePrimarySkillLevel:
         return new type_skill_quest(flags);
-    case QUEST_DEFEAT_HERO:
+    case eQuestDefeatHero:
         return new type_defeat_hero_quest(flags);
-    case QUEST_DEFEAT_MONSTER:
+    case eQuestDefeatMonster:
         return new type_monster_quest(flags);
-    case QUEST_ARTIFACTS:
+    case eQuestBringArtifacts:
         return new type_artifact_quest(flags);
-    case QUEST_CREATURES:
+    case eQuestBringCreatures:
         return new type_creature_quest(flags);
-    case QUEST_RESOURCES:
+    case eQuestBringResources:
         return new type_resource_quest(flags);
-    case QUEST_BE_HERO:
+    case eQuestBeASpecificHero:
         return new type_be_hero_quest(flags);
-    case QUEST_BELONG_TO_PLAYER:
+    case eQuestBelongToASpecificPlayer:
         return new type_belong_to_player_quest(flags);
     }
     return NULL;

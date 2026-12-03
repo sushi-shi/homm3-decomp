@@ -14,6 +14,7 @@
 #include "armygrp.h"
 #include "artifact.h"
 #include "primaryskill.h"
+#include "questtype.h"
 #include "editor/Array.h"
 #include "editor/GameResource.h"
 #include "editor/Player.h"
@@ -27,22 +28,6 @@ class TQuestBringCreatures;
 class TQuestBringResources;
 class TQuestBeASpecificHero;
 class TQuestBelongToASpecificPlayer;
-
-// A quest's kind as the map file numbers it; the quest editor's radios and
-// pages follow the same order (EditQuestDlg.cpp).
-enum TQuestType {
-    eQuestNone = 0,
-    eQuestAchieveExperienceLevel = 1,
-    eQuestAchievePrimarySkillLevel = 2,
-    eQuestDefeatHero = 3,
-    eQuestDefeatMonster = 4,
-    eQuestBringArtifacts = 5,
-    eQuestBringCreatures = 6,
-    eQuestBringResources = 7,
-    eQuestBeASpecificHero = 8,
-    eQuestBelongToASpecificPlayer = 9,
-    kNumQuestTypes = 10
-};
 
 // The quest base (RTTI TQuest: its vtable is the scalar deleting
 // destructor, then the pure accept slot).

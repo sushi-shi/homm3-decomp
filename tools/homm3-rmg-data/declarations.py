@@ -15,7 +15,7 @@ DOMAIN_TYPES = (
     'TTownType', 'TTerrainType', 'TArtifact', 'ERandomMapResult',
     'EMapDimension', 'ETileDirection', 'EGameResource', 'TAdventureObjectType',
     'EObjectMaskFrame', 'TSpellSchool', 'EKeyColor', 'TSecondarySkill',
-    'EQuestType', 'TSeerRewardType', 'EMapFormatVersion',
+    'TQuestType', 'TSeerRewardType', 'EMapFormatVersion',
     'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'ESpellId',
     'TRoadType', 'TRiverType',
 )

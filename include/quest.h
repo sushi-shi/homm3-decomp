@@ -28,6 +28,7 @@
 
 #include "armygrp.h"
 #include "artifact.h"
+#include "questtype.h"
 
 class hero;
 
@@ -46,20 +47,9 @@ class hero;
 // Retail uses 0x340-byte columns containing ten five-string quest records.
 typedef type_point TQuestPosition;
 
-// Retail's factory at 0x573240 switches on exactly these nine values. The
-// class mapping is independently fixed by the slot-8 constants in the nine
-// derived vtables (see the file header).
-enum EQuestType {
-    QUEST_EXPERIENCE = 1,
-    QUEST_PRIMARY_SKILLS = 2,
-    QUEST_DEFEAT_HERO = 3,
-    QUEST_DEFEAT_MONSTER = 4,
-    QUEST_ARTIFACTS = 5,
-    QUEST_CREATURES = 6,
-    QUEST_RESOURCES = 7,
-    QUEST_BE_HERO = 8,
-    QUEST_BELONG_TO_PLAYER = 9
-};
+// Retail's factory at 0x573240 switches on the nine TQuestType values
+// (questtype.h). The class mapping is independently fixed by the slot-8
+// constants in the nine derived vtables (see the file header).
 
 // Every derived class reads its own payload at +0x40, so the base closes at
 // 0x40; nothing between the vptr and there is attested.
