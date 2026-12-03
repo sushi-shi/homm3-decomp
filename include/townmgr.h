@@ -775,8 +775,8 @@ public:
     // walks exactly this many, unhooks each one's widget at +0x2c from
     // the town window and frees the object - which is ~townObject
     // inlined, so the array is townObject* and the count is its own.
-    townObject* m_townObjects[44];
-    int m_townObjectCount;  // +0x10c
+    townObject* objects[44];
+    int numObjects;  // +0x10c
     int loadedTownType;  // +0x110  ctor -1
     // Dreamcast saveWin/townWindow: heroWindow* and TTownScreenWindow*.
     heroWindow* saveWin;  // +0x114
@@ -801,18 +801,18 @@ public:
     // +0x13c: the town page's resource bar. Typed by recruitUnit::Close
     // (0x550344), which calls ?Update@TResourceDisplay@@QAEXEE@Z through
     // it; the manager constructs it, owns it and deletes it in ::Close.
-    TResourceDisplay* m_resourceDisplay;  // +0x13c
+    TResourceDisplay* townBank;  // +0x13c
     // +0x140, typed by DoHall 0x5d27b0: it deletes whatever
     // is here through vtable slot 0, puts a fresh
     // `TResourceDisplay(dialogWindow, 1)` in its place, calls Update on
     // it and hands it to the net handler - the same bar as +0x13c, but
     // the one a modal page owns for as long as it is up.
-    TResourceDisplay* m_dialogResourceDisplay;  // +0x140
+    TResourceDisplay* townPopupBank;  // +0x140
     // +0x144: RedrawTownScreen 0x5d5410 hands its
     // ADDRESS to the page's status widget as a message's extraText, so
     // the run is a buffer this object owns, not padding. The extent is
     // still only bounded by the next proven member at +0x194.
-    char m_statusText[0x50];  // +0x144
+    char townText[0x50];  // +0x144
     // +0x194 / +0x198, named from the Dreamcast fieldlist
     // (lastHover@416, lastQualifier@420 - this pair under the same -8
     // shift, less the four bytes retail dropped with townMenu). The
@@ -851,11 +851,11 @@ public:
     // handle stream absorbs one declaration here. +0x1bc keeps the base
     // pointer for the same budget reason - a second declaration would
     // spend room that buys no bytes, DoHall being byte-exact without it.
-    CTownNetMsgHandler* m_netMsgHandler;  // +0x1b0
+    CTownNetMsgHandler* pNetMsgHandler;  // +0x1b0
     // +0x1b4: the previous CDPlayHeroes message handler, saved by Open
     // through GetNetMsgHandler (0x5537a0) and restored by Close through
     // SetNetMsgHandler (0x553770).
-    CNetMsgHandler* m_netMsgHandlerSave;
+    CNetMsgHandler* pNetMsgHandlerSave;
     int objToBuild;  // +0x1b8  ctor -1
     // +0x1bc: the town's current modal page. DoHall 0x5d27b0 stores its
     // `new THallWindow(townToView->type)` here and handleMageGuildClick

@@ -463,7 +463,7 @@ void recruitUnit::close()
         DIALOG_RETURN_CLOSE, widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     if (type == RECRUIT_SOURCE_TOWN && updateNeeded && bInTownMainScreen) {
         gpTownManager->resetStrips();
-        gpTownManager->m_resourceDisplay->update(true, false);
+        gpTownManager->townBank->update(true, false);
     }
     status = 0;
     kbChangeMenu(g_recruitSavedMenu);

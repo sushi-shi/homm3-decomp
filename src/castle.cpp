@@ -518,8 +518,8 @@ int THallWindow::windowHandler(message& msg)
             case DWELLING_5_UPG_ID:
             case DWELLING_6_UPG_ID: {
                 int i;
-                for (i = 0; i < gpTownManager->m_townObjectCount; ++i) {
-                    if (gpTownManager->m_townObjects[i]->objId == building)
+                for (i = 0; i < gpTownManager->numObjects; ++i) {
+                    if (gpTownManager->objects[i]->objId == building)
                         break;
                 }
                 closeRequested = gpTownManager->buyBuild(building,
