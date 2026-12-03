@@ -74,12 +74,12 @@ inline int limit(int minimum, int value, int maximum)
 // follows the m_ scope prefix and lowerCamelCase convention.
 class TPickANumber {
 protected:
-    int m_low;
+    int Low;
 
 public:
-    int m_numbersLeft;
+    int NumbersLeft;
 
-    std::vector<bool> m_available;
+    std::vector<bool> Available;
 
 public:
     TPickANumber(int lowBound, int high);
@@ -89,7 +89,7 @@ public:
     DC_ADDRESS(0x0fe374, 0x24)
     bool isAvailable(int number) const
     {
-        return m_available[number - m_low];
+        return Available[number - Low];
     }
     int pick();
     void markOut(int number);
@@ -110,9 +110,9 @@ public:
     DC_ADDRESS(0x0bc7ec, 0x7c)
     void reset()
     {
-        for (int i = 0; i < m_available.size(); ++i)
-            m_available[i] = true;
-        m_numbersLeft = m_available.size();
+        for (int i = 0; i < Available.size(); ++i)
+            Available[i] = true;
+        NumbersLeft = Available.size();
     }
 };
 

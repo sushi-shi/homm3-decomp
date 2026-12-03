@@ -785,9 +785,9 @@ VA(0x0050c6e0, 0x55)
 DC_ADDRESS(0x0fe150, 0x3e)
 MAC_ADDRESS(0x131590, 0x60)
 TPickANumber::TPickANumber(int lowBound, int high)
-    : m_low(lowBound),
-      m_numbersLeft(high - lowBound + 1),
-      m_available(high - lowBound + 1, 1)
+    : Low(lowBound),
+      NumbersLeft(high - lowBound + 1),
+      Available(high - lowBound + 1, 1)
 {
 }
 
@@ -797,22 +797,22 @@ DC_ADDRESS(0x0fe190, 0x78)
 MAC_ADDRESS(0x1315f0, 0xcc)
 int TPickANumber::pick()
 {
-    if (m_numbersLeft <= 0)
-        return m_low - 1;
-    int m = m_numbersLeft - 1;
+    if (NumbersLeft <= 0)
+        return Low - 1;
+    int m = NumbersLeft - 1;
     int skip = sRandom(0, m);
     int idx = 0;
     for (;;) {
-        if (m_available[idx]) {
+        if (Available[idx]) {
             if (skip == 0)
                 break;
             skip--;
         }
         idx++;
     }
-    m_numbersLeft--;
-    m_available[idx] = false;
-    return m_low + idx;
+    NumbersLeft--;
+    Available[idx] = false;
+    return Low + idx;
 }
 
 // Original: TPickANumber::MarkOut; misc.cpp:884
@@ -820,8 +820,8 @@ DC_ADDRESS(0x0fe208, 0x40)
 void TPickANumber::markOut(int number)
 {
     if (isAvailable(number)) {
-        --m_numbersLeft;
-        m_available[number - m_low] = false;
+        --NumbersLeft;
+        Available[number - Low] = false;
     }
 }
 
