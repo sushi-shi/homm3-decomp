@@ -390,8 +390,8 @@ enum e_looping_sound_id {
 // array, stride, and soundId field.
 struct soundNode {
 public:
-    e_looping_sound_id m_soundId;
-    int m_priority;
+    e_looping_sound_id soundId;
+    int priority;
 };
 SIZE(soundNode, 8);
 

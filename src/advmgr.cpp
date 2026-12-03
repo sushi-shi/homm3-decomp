@@ -722,8 +722,8 @@ int advManager::open(int newPriority)
     for (i = 0; i < max_environment_sounds; i++)
         loopedSample[i] = NULL;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
-        soundArray[i].m_soundId = invalid_sound;
-        soundArray[i].m_priority = 0x7f;
+        soundArray[i].soundId = invalid_sound;
+        soundArray[i].priority = 0x7f;
         touchedSounds = 0;
     }
     getCursorSampleSet(gConfig.walkSpeed[1]);
@@ -7872,14 +7872,14 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
 
     int i;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
-        if (soundArray[i].m_soundId != invalid_sound) {
+        if (soundArray[i].soundId != invalid_sound) {
             if (reset) {
                 gpSoundManager->stopSample(
-                    loopedSample[soundArray[i].m_soundId]->memSample.memHSample);
-                soundArray[i].m_soundId = invalid_sound;
-                soundArray[i].m_priority = 0x7f;
+                    loopedSample[soundArray[i].soundId]->memSample.memHSample);
+                soundArray[i].soundId = invalid_sound;
+                soundArray[i].priority = 0x7f;
             } else {
-                soundArray[i].m_priority = 0x7f;
+                soundArray[i].priority = 0x7f;
             }
         }
     }
@@ -7911,17 +7911,17 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
     }
 
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
-        if (soundArray[i].m_soundId != invalid_sound
-            && soundArray[i].m_priority > 5) {
+        if (soundArray[i].soundId != invalid_sound
+            && soundArray[i].priority > 5) {
             gpSoundManager->stopSample(
-                loopedSample[soundArray[i].m_soundId]->memSample.memHSample);
-            soundArray[i].m_soundId = invalid_sound;
+                loopedSample[soundArray[i].soundId]->memSample.memHSample);
+            soundArray[i].soundId = invalid_sound;
         }
-        if (soundArray[i].m_soundId != invalid_sound
-            && (touchedSounds & (1 << soundArray[i].m_soundId))) {
+        if (soundArray[i].soundId != invalid_sound
+            && (touchedSounds & (1 << soundArray[i].soundId))) {
             gpSoundManager->modifySample(
-                loopedSample[soundArray[i].m_soundId]->memSample.memHSample, 100,
-                g_soundVolumes[soundArray[i].m_priority]);
+                loopedSample[soundArray[i].soundId]->memSample.memHSample, 100,
+                g_soundVolumes[soundArray[i].priority]);
         }
     }
 }
@@ -8183,10 +8183,10 @@ void advManager::insertSound(int x, int y, int z, int soundPriority,
     // up alias lower bits.
     int i;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
-        if (soundArray[i].m_soundId == idNum) {
-            if (soundArray[i].m_priority > soundPriority) {
-                soundArray[i].m_priority = soundPriority;
-                touchedSounds |= 1 << soundArray[i].m_soundId;
+        if (soundArray[i].soundId == idNum) {
+            if (soundArray[i].priority > soundPriority) {
+                soundArray[i].priority = soundPriority;
+                touchedSounds |= 1 << soundArray[i].soundId;
             }
             return;
         }
@@ -8198,20 +8198,20 @@ void advManager::insertSound(int x, int y, int z, int soundPriority,
     int best = -1;
     int bestPriority = soundPriority;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; i++) {
-        if (soundArray[i].m_priority > bestPriority) {
-            bestPriority = soundArray[i].m_priority;
+        if (soundArray[i].priority > bestPriority) {
+            bestPriority = soundArray[i].priority;
             best = i;
         }
     }
     if (best == -1)
         return;
 
-    if (soundArray[best].m_soundId != invalid_sound)
+    if (soundArray[best].soundId != invalid_sound)
         gpSoundManager->stopSample(
-            loopedSample[soundArray[best].m_soundId]->memSample.memHSample);
+            loopedSample[soundArray[best].soundId]->memSample.memHSample);
 
-    soundArray[best].m_soundId = idNum;
-    soundArray[best].m_priority = soundPriority;
+    soundArray[best].soundId = idNum;
+    soundArray[best].priority = soundPriority;
 
     checkLoadSample(idNum);
 
@@ -8219,7 +8219,7 @@ void advManager::insertSound(int x, int y, int z, int soundPriority,
     loopedSample[idNum]->memSample.memLooping = 0;
     loopedSample[idNum]->memSample.memCindex = 3;
     gpSoundManager->memorySample(loopedSample[idNum]);
-    touchedSounds ^= 1 << soundArray[best].m_soundId;
+    touchedSounds ^= 1 << soundArray[best].soundId;
 }
 
 VA(0x00418dd0, 0x4DF)
@@ -8775,7 +8775,7 @@ void advManager::trimLoopingSounds(int maxSoundsAllowed)
 
     int i;
     for (i = 0; i < ADVENTURE_ACTIVE_SOUND_COUNT; ++i) {
-        int soundId = soundArray[i].m_soundId;
+        int soundId = soundArray[i].soundId;
         if (soundId >= 0 && soundId < max_environment_sounds)
             ++saveSounds[soundId];
     }
