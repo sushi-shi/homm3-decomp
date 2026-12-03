@@ -24,7 +24,7 @@ public:
     TQuickCreatureWindow(TViewLevel view_level, TCreatureType id, int count,
                          TDisposition disposition, int cost);
     virtual ~TQuickCreatureWindow();
-    void quickWindowWait();
+    void QuickWindowWait();
 };
 SIZE(TQuickCreatureWindow, 0x54);
 

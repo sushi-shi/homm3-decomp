@@ -87,7 +87,7 @@ TQuickCreatureWindow::~TQuickCreatureWindow()
 // ordinary wrapper.
 DC_ADDRESS(0x117b8c, 0x28)
 MAC_ADDRESS(0x14bc30, 0x2c)
-void TQuickCreatureWindow::quickWindowWait()
+void TQuickCreatureWindow::QuickWindowWait()
 {
     gpWindowManager->doQuickView(this);
 }

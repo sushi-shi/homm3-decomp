@@ -7490,7 +7490,7 @@ void advManager::monsterQuickView(const NewmapCell* cell, int cellx, int celly)
     window->y = limit(window->height / 2, celly * 32,
                       WINDOW_SCREEN_HEIGHT - 1 - window->height / 2)
                 - window->height / 2;
-    window->quickWindowWait();
+    window->QuickWindowWait();
     if (window)
         delete window;
 }
