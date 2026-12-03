@@ -2371,13 +2371,13 @@ MAC_ADDRESS(0x030684, 0xe8)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, generator* currentGenerator)
 {
-    m_playerId = player;
-    m_funds = NULL;
-    m_subtractCostMode = 1;
+    player_id = player;
+    funds = NULL;
+    subtract_cost_mode = 1;
     for (short i = 0; i < 4; ++i) {
         TCreatureType type = currentGenerator->type[i];
         if (type != eCreatureNone) {
-            m_creatures.push_back(type_creature_source(
+            creatures.push_back(type_creature_source(
                 type, &currentGenerator->population[i],
                 akCreatureTypeTraits[type].level == 0));
         }
@@ -2390,9 +2390,9 @@ MAC_ADDRESS(0x0307d0, 0x90)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, town* currentTown)
 {
-    m_funds = NULL;
-    m_playerId = player;
-    m_subtractCostMode = 1;
+    funds = NULL;
+    player_id = player;
+    subtract_cost_mode = 1;
     set(currentTown);
 }
 
@@ -2405,10 +2405,10 @@ MAC_ADDRESS(0x030860, 0x94)
 type_AI_creature_purchaser::type_AI_creature_purchaser(
     long player, TCreatureType type, short* amount, bool isFree)
 {
-    m_playerId = player;
-    m_funds = NULL;
-    m_subtractCostMode = 1;
-    m_creatures.push_back(type_creature_source(type, amount, isFree));
+    player_id = player;
+    funds = NULL;
+    subtract_cost_mode = 1;
+    creatures.push_back(type_creature_source(type, amount, isFree));
 }
 
 VA(0x0042d1b0, 0x268)
@@ -2416,7 +2416,7 @@ DC_ADDRESS(0x031f94, 0x68)
 MAC_ADDRESS(0x0308f4, 0xa8)
 void type_AI_creature_purchaser::set(town* currentTown)
 {
-    m_creatures.clear();
+    creatures.clear();
     int dwelling = 0;
     int remaining = TOWN_DWELLING_SLOTS;
     short* population = currentTown->population;
@@ -2424,7 +2424,7 @@ void type_AI_creature_purchaser::set(town* currentTown)
         TCreatureType type = g_dwellingType[currentTown->townType][dwelling];
         short amount = *population;
         if (amount > 0) {
-            m_creatures.push_back(type_creature_source(type, population, false));
+            creatures.push_back(type_creature_source(type, population, false));
         }
     }
 }
@@ -2434,8 +2434,8 @@ MAC_ADDRESS(0x03099c, 0x6c)
 void type_AI_creature_purchaser::set(TCreatureType newType,
                                      short* newAmount)
 {
-    m_creatures.clear();
-    m_creatures.push_back(
+    creatures.clear();
+    creatures.push_back(
         type_creature_source(newType, newAmount, false));
 }
 
@@ -2464,30 +2464,30 @@ long type_AI_creature_purchaser::doBestPurchase(
     short bestSlot = -1;
 
     getAlignments();
-    for (sourceIndex = 0; sourceIndex < m_creatures.size(); ++sourceIndex) {
-        TCreatureType type = m_creatures[sourceIndex].m_type;
-        short available = m_creatures[sourceIndex].m_number;
+    for (sourceIndex = 0; sourceIndex < creatures.size(); ++sourceIndex) {
+        TCreatureType type = creatures[sourceIndex].m_type;
+        short available = creatures[sourceIndex].m_number;
         if (available > 0) {
             long number;
-            if (m_creatures[sourceIndex].m_isFree) {
+            if (creatures[sourceIndex].m_isFree) {
                 number = available;
             } else {
                 getMonsterCost(type, resourceCost);
                 if (tradeAllowed)
-                    g_aiPlayers[m_playerId].tradeResources(
-                        resourceCost, m_creatures[sourceIndex].m_number);
+                    g_aiPlayers[player_id].tradeResources(
+                        resourceCost, creatures[sourceIndex].m_number);
                 number = maxBuyableCreatures(
-                    m_funds, type, m_creatures[sourceIndex].m_number);
+                    funds, type, creatures[sourceIndex].m_number);
             }
 
             if (number > 0) {
                 long value = valueOfAddingArmy(
                     type, number, slot, false);
                 if (value > 0) {
-                    if (m_subtractCostMode
-                        && !m_creatures[sourceIndex].m_isFree) {
+                    if (subtract_cost_mode
+                        && !creatures[sourceIndex].m_isFree) {
                         long costValue = aiResourceCost(
-                            m_playerId, resourceCost) * number;
+                            player_id, resourceCost) * number;
                         if (costValue > value * 3 / 4)
                             costValue = value * 3 / 4;
                         value -= costValue;
@@ -2505,16 +2505,16 @@ long type_AI_creature_purchaser::doBestPurchase(
     }
 
     if (bestValue > 0) {
-        TCreatureType type = m_creatures[bestSource].m_type;
+        TCreatureType type = creatures[bestSource].m_type;
         addCreatures(type, bestNumber, bestSlot);
-        if (!m_creatures[bestSource].m_isFree) {
+        if (!creatures[bestSource].m_isFree) {
             getMonsterCost(type, resourceCost);
             bestNumber = maxBuyableCreatures(
-                m_funds, type, m_creatures[bestSource].m_number);
+                funds, type, creatures[bestSource].m_number);
             for (short resource = 0; resource < NUM_RESOURCES; ++resource)
-                m_funds[resource] -= resourceCost[resource] * bestNumber;
+                funds[resource] -= resourceCost[resource] * bestNumber;
         }
-        m_creatures[bestSource].m_number -= bestNumber;
+        creatures[bestSource].m_number -= bestNumber;
     }
     return bestValue;
 }
@@ -2536,7 +2536,7 @@ void type_AI_creature_purchaser::doPurchase(
     army = newArmy;
     adjacent_army = newAdjacentArmy;
     morale = newMorale;
-    m_funds = newFunds;
+    funds = newFunds;
     m_hasAngelicAlliance = newHasAngelicAlliance;
 
     aiConsolidateArmy(*newArmy);
@@ -2545,8 +2545,8 @@ void type_AI_creature_purchaser::doPurchase(
     do {
     } while (doBestPurchase(allowTrade) > 0);
 
-    for (short source = 0; source < m_creatures.size(); ++source)
-        *m_creatures[source].m_ptr = m_creatures[source].m_number;
+    for (short source = 0; source < creatures.size(); ++source)
+        *creatures[source].m_ptr = creatures[source].m_number;
 }
 
 // Original DC public ?get_purchase_value@type_AI_creature_purchaser@@QAAJPBVarmyGroup@@F0QBJ@Z
@@ -2572,7 +2572,7 @@ long type_AI_creature_purchaser::getPurchaseValue(
 
     army = &localArmy;
     morale = newMorale;
-    m_funds = localFunds;
+    funds = localFunds;
     m_hasAngelicAlliance = newHasAngelicAlliance;
 
     if (!newAdjacentArmy) {

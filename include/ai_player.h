@@ -209,10 +209,10 @@ public:
 
 protected:
     long doBestPurchase(bool tradeAllowed);
-    long m_playerId;
-    long* m_funds;
-    unsigned char m_subtractCostMode;
-    std::vector<type_creature_source> m_creatures;
+    long player_id;
+    long* funds;
+    unsigned char subtract_cost_mode;
+    std::vector<type_creature_source> creatures;
 
 public:
     void doPurchase(armyGroup* newArmy, short newMorale,
@@ -227,7 +227,7 @@ public:
     DC_ADDRESS(0x037e20, 0x6)
     // Original DC ?set_subtract_mode@type_AI_creature_purchaser@@QAAX_N@Z
     // proves the bool argument independently of the lowered byte record.
-    void setSubtractMode(bool arg) { m_subtractCostMode = arg; }
+    void setSubtractMode(bool arg) { subtract_cost_mode = arg; }
 };
 SIZE(type_AI_creature_purchaser, 0x3c);
 
