@@ -184,9 +184,9 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `include/hero.h` | `hero::HERO_FLAG_IN_BOAT = 0x40000` for the documented boat bit of `m_flags` (44 raw sites) | reverted: the new enumerator alone lowers exact `game::transmitSaveGame` (100 -> 99.98%) and `advManager::receiveHeroTownData`; renaming to dodge that would be steering |
+| `include/hero.h` | `hero::HERO_FLAG_IN_BOAT = 0x40000` for the documented boat bit of `m_flags` (44 raw sites) | reverted: the new enumerator alone lowers exact `game::transmitSaveGame` (100 -> 99.98%) and `advManager::ReceiveHeroTownData`; renaming to dodge that would be steering |
 | `include/artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (editors-lane proposal 1; NH3API name) | reverted: lowers exact `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%); `hero.cpp`/`rmg.cpp` keep their file constants |
-| `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::CallManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::receiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
+| `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::CallManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::ReceiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
 | `include/campaignmovie.h`, `include/campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` (editors-lane proposal 4) | reverted with the same campaign headers: same two exact dips; the values have no game consumer, only campaign-editor ones |
 | `include/armygrp.h` | `kNumRoECreatureTypes = 118` (DC `kNumCreatureTypes`) for `quickherowindow.cpp:126` and `rmg.h`'s `RMG_ROE_CREATURE_TYPE_COUNT`/`RMG_CREATURE_TYPE_COUNT` | reverted: one new identifier in `armygrp.h`, as its own enum or inside `TCreatureType`, lowers exact CUR in `executive::CallManager` (100 -> 99.96%, reported as a MAX drop) and `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%), with smaller dips in command, events and adventuremapwindow |
 | `include/{remote,netmsg}.h` `destroyMsg`; `{advmgr,kb}.h` `getMapExtra`; `{forcefeedback,game}.h` `initImmMouse`/`playImmEffect`; `{misc,mapcell}.h` `random`; `{remote,adventuremapwindow}.h` `sendChat`; `{armygrp,spelldefs}.h` `SpellTargetsASingleArmy`; `{advmgr,smackmgr}.h` `VideoPause/Resume` | the same free function declared in two headers | the comments at several of them record include-set sensitivity; merging needs per-header include changes measured in all images |
@@ -242,7 +242,7 @@ declaration of `InitializeArtifactTraitsTable` (both moved
 
 Unchanged-source CUR dips these headers cause, remeasured on the rebased
 tip (game, all-units fast build, MAX kept): `basic_string::_Copy`
-(adventuremapwindow) 99.9495, `advManager::receiveHeroTownData` 99.9825,
+(adventuremapwindow) 99.9495, `advManager::ReceiveHeroTownData` 99.9825,
 `game::transmitSaveGame` 99.9778, `heroWindowManager::DoDialog` 99.9737,
 `DoDialogDraw` 99.9745, `DoQuickView` 99.9621,
 `executive::CallManager` 99.9635. The CallManager row is a dip, not a
@@ -285,11 +285,11 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
 | Site | Finding | Reason |
 | --- | --- | --- |
 | `events.cpp` (many visitors) | `hero::m_flags` visit bits: 1 well, 2 stables, 4 buoy, 8 clover field, 0x10/0x2000000 idol luck/morale, 0x20 cursed fountain, 0x40 watering hole, 0x80 oasis, 0x100/0x4000000 temple, 0x1000 robbed pyramid, 0x2000 faerie ring, 0x4000 fountain of youth, 0x8000 mermaid, 0x10000 rally flag, 0x100000 sirens, 0x200000 warrior's tomb, 0x8000000..0x20000000 fountain +1..+3, 0x1000000 the movement-rewrite gate | candidates for `hero::EHeroFlags`; a header batch of its own (hero.h noise must be measured in all images) |
-| `events.cpp` `dispatchEvent` | undead-lair masks 0x200/0x400/0x800 belong to the same flag domain; random sign count 25 | CUR 99.997: comments only |
-| `events.cpp` `giveBlackBoxReward` | mana cap 999 | no game-side name (the editor has `TBlackBox::TContents::s_kMaxManaBonus`) |
-| `events.cpp` `doEventShrine` | `result.c_str();` statement with no effect | retail shape, kept |
-| `events.cpp` `creatureBankEvent` | `j <= 6` loops over resources | `< NUM_RESOURCES` changes the compare; `<= GOLD` is possible but not clearer |
-| `events.cpp` | a third `do_monster_join_dialog(hero*, TCreatureType, int)` declaration before creatureBankEvent repeats the one at the monsters family | declaration removal not measured this batch |
+| `events.cpp` `DispatchEvent` | undead-lair masks 0x200/0x400/0x800 belong to the same flag domain; random sign count 25 | CUR 99.997: comments only |
+| `events.cpp` `GiveBlackBoxReward` | mana cap 999 | no game-side name (the editor has `TBlackBox::TContents::s_kMaxManaBonus`) |
+| `events.cpp` `DoEventShrine` | `result.c_str();` statement with no effect | retail shape, kept |
+| `events.cpp` `CreatureBankEvent` | `j <= 6` loops over resources | `< NUM_RESOURCES` changes the compare; `<= GOLD` is possible but not clearer |
+| `events.cpp` | a third `do_monster_join_dialog(hero*, TCreatureType, int)` declaration before CreatureBankEvent repeats the one at the monsters family | declaration removal not measured this batch |
 | `cmbtmgr.cpp` `CombineGroups` (DC only, no retail RVA) | the inner loop has no break: one source stack is added to every empty destination slot (later adds pass the dismissed CREATURE_NONE) | DC behaviour; reported |
 | `cmbtmgr.cpp` `KeepAttack` | `archerIndex` uninitialised for a hex other than the three towers | retail; the comment there says so |
 | `cmbtmgr.cpp` | combat menu ids 0xb798.. (`APP_MENU_COMBAT_ORDINAL_*` placeholders), manager id 0x200, grid extents 11 rows | placeholders or no name |
@@ -514,7 +514,7 @@ functions is not a gate, per the brief).
 | `armygrp.h` | `GetArmyMorale`'s `arg5` is `groupAlignments` | forwarded to `getMorale`'s parameter of that name |
 | `kb.h` | `TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT` | array bound and kb.cpp's four loops |
 | `overview.h` | `*_SECOND_ROW_FIRST_ID` become `*_COUNT_FIRST_ID` | `SetupDynamicStuff` creates the quantity labels there |
-| `spelleffect_type.h` | `eSpellEffectAcidBreath = 81`; `eSpellEffectPoof` moves to 82 | Complete's effect table rows; the header's earlier note that an added enumerator reschedules `doCombat` no longer holds (`doCombat` stays 100) |
+| `spelleffect_type.h` | `eSpellEffectAcidBreath = 81`; `eSpellEffectPoof` moves to 82 | Complete's effect table rows; the header's earlier note that an added enumerator reschedules `DoCombat` no longer holds (`DoCombat` stays 100) |
 
 `TCombatResultsWindow`'s constructor (non-exact, CUR = MAX 99.8607)
 changed only by the renamed `DIALOG_RETURN_OK` enumerator; its CUR held.
@@ -523,7 +523,7 @@ changed only by the renamed `DIALOG_RETURN_OK` enumerator; its CUR held.
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `events.cpp` `dispatchEvent` | the three undead-lair masks 0x800/0x400/0x200 are `HERO_FLAG_EMPTY_DERELICT_SHIP/SEPULCHER/SHIPWRECK` | CUR 99.997 (MAX 100): comments only |
+| `events.cpp` `DispatchEvent` | the three undead-lair masks 0x800/0x400/0x200 are `HERO_FLAG_EMPTY_DERELICT_SHIP/SEPULCHER/SHIPWRECK` | CUR 99.997 (MAX 100): comments only |
 | `philai.cpp` `valueOfIdol`, `valueOfMoveSource`, `aiValueOfEvent` | hero visit bits | non-exact, or helpers inlined only into it |
 | `advmgr.cpp` `setRolloverText`, `quickInfo` | hero visit bits (`visited = currHero->m_flags & ...`) | non-exact; second lane's file |
 | `bottomviewsubwindow.cpp` `TBottomViewTown` constructor | ids 0x7d1..0x7d9 follow `TQuickTownWindow` (portrait, name, hall level, castle level, gold per day, resource bonus, garrison hero, first army) | non-exact (98.76): no enumerators added without a user |

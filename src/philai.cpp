@@ -2611,7 +2611,7 @@ void philAI::getTurnAIVars(int whichPlayer)
         }
     }
     // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the embedded assignment pins the numerator's
-    // reload ahead of the divisor's conversion, as in combatMonsterEvent,
+    // reload ahead of the divisor's conversion, as in CombatMonsterEvent,
     // ResetBoltAngle and get_frenzy_value. It is not a developer spelling.
     double numerator;
     g_currentPlayer->ai.turnValueOfAvgArtifact =
@@ -2855,7 +2855,7 @@ DC_ADDRESS(0x1103c4, 0x42)
 MAC_ADDRESS(0x141f90, 0x80)
 static long valueOfCustomItem(const hero* current_hero, NewmapCell* cell, long item_value)
 {
-    TreasureData* treasure = gpAdvManager->getTreasureData(cell);
+    TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
     if (treasure->HasCustomGuardians)
         return AI_value_of_combat(current_hero, NULL, treasure->Guardians, NULL, cell)
             + item_value;
@@ -3245,7 +3245,7 @@ static long valueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
     if (!cell->IsCustomized()) {
         amount = cell->m_extraInfo;
     } else {
-        TreasureData* treasure = gpAdvManager->getTreasureData(cell);
+        TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
         amount = cell->m_extraInfo & 0x7ffff;
         if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies())
             combatValue = AI_value_of_combat(current_hero, NULL,
@@ -3283,7 +3283,7 @@ static int valueOfScroll(const hero* current_hero, NewmapCell* cell)
 
     int value = 10;
     if (cell->IsCustomized()) {
-        TreasureData* treasure = gpAdvManager->getTreasureData(cell);
+        TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
         spell = cell->m_extraInfo & 0xff;
         if (treasure->HasCustomGuardians
                 && treasure->Guardians.GetNumArmies() != 0)
@@ -3758,7 +3758,7 @@ static int valueOfWitchHut(const hero* current_hero, NewmapCell* cell)
 // register (`add edi,esi`; every operand order and grouping measured is
 // byte-identical), and the SEER arm folds the vector base into the 19-byte
 // index chain where retail scales the index first (the same access in
-// advManager::dispatchEvent compiles retail's way; a hut reference, a
+// advManager::DispatchEvent compiles retail's way; a hut reference, a
 // begin() spelling and int/short index casts do not reach it here).
 // Preserve all canonical helper paths.
 DC_ADDRESS(0x113e24, 0x986)

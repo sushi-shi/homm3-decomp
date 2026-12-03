@@ -1383,7 +1383,7 @@ inline bool ExtraInfoUnion::IsDefendedArtifact() const
 // DC MapCell.h:959/964; DoEventCampfire proves the short size truncation and
 // unsigned resource lane. The DC public
 // ?GetCampfireResource@ExtraInfoUnion@@QBA?AW4EGameResource@@XZ returns the
-// enum; its conversion is what takes doEventCampfire past the /Ob2 save
+// enum; its conversion is what takes DoEventCampfire past the /Ob2 save
 // cliff.
 DC_ADDRESS(0x09c7b4, 0xa)
 inline short ExtraInfoUnion::GetCampfireSize() const { return m_campfireInfo.m_size; }
@@ -1405,9 +1405,9 @@ DC_ADDRESS(0x09c7c8, 0xc)
 inline short ExtraInfoUnion::get_custom_index() const { return m_monsterInfo.index; }
 
 // Original public ?GetItemId@ExtraInfoUnion@@QBAFXZ returns short. The
-// short result is what narrows retail's id loads to a byte in doEventSkeleton
+// short result is what narrows retail's id loads to a byte in DoEventSkeleton
 // (0x4a55e1), aiValueOfEvent (0x528723) and quickInfo's garden; an int
-// result loses doEventSkeleton's exact match.
+// result loses DoEventSkeleton's exact match.
 DC_ADDRESS(0x01fa80, 0x12)
 inline short ExtraInfoUnion::GetItemId() const { return m_skeletonInfo.m_id; }
 

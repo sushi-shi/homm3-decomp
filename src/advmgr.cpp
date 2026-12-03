@@ -250,7 +250,7 @@ DC_ADDRESS(0x005864, 0x22)
 MAC_ADDRESS(0x005f94, 0x2c)
 BlackBoxData* ExtraInfoUnion::getBlackBox() const
 {
-    return gpAdvManager->getBlackBox(this);
+    return gpAdvManager->get_black_box(this);
 }
 
 VA(0x00405df0, 0x20)
@@ -308,7 +308,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        gpAdvManager->doNetCombat(pNetMsg);
+        gpAdvManager->DoNetCombat(pNetMsg);
         break;
     case RS_TURN_UPDATE: {
         CTurnUpdateMsg* msg = static_cast<CTurnUpdateMsg*>(pNetMsg);
@@ -528,7 +528,7 @@ void CAdvMgrNetMsgHandler::handleTradeRequestMsg(CNetMsg* pNetMsg)
     CTradeRequestMsg* pMsg = static_cast<CTradeRequestMsg*>(pNetMsg);
     gpGame->heroPool[pMsg->m_left.id] = pMsg->m_left;
     gpGame->heroPool[pMsg->m_right.id] = pMsg->m_right;
-    gpAdvManager->heroSwap(&gpGame->heroPool[pMsg->m_left.id],
+    gpAdvManager->HeroSwap(&gpGame->heroPool[pMsg->m_left.id],
                            &gpGame->heroPool[pMsg->m_right.id]);
 }
 
@@ -1109,7 +1109,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
             StopCursor(true);
 
             if (eventCell) {
-                doEvent(eventCell, trigger_point);
+                DoEvent(eventCell, trigger_point);
                 trigger_point.x = -1;
                 eventCell = NULL;
                 reseed(0, 0);
@@ -1188,7 +1188,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
     case ADV_COMMAND_SHIPYARD: {
         gpMouseManager->ShowPointer(false);
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        doEventShipyard(getCell(get_mouse_map_point()), get_mouse_map_point(),
+        DoEventShipyard(getCell(get_mouse_map_point()), get_mouse_map_point(),
                         g_currentPlayer->isLocalHuman());
         updateRadar(true, true, false, false, false);
         completeDraw(false);
@@ -1324,7 +1324,7 @@ int advManager::main(message& msg)
     }
 
     if (eventCell)
-        doEvent(eventCell, triggerPoint);
+        DoEvent(eventCell, triggerPoint);
 
     if (gbGameOver || exitFlag) {
         msg.id = MESSAGE_EXECUTIVE;
@@ -1383,7 +1383,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (standingOn->type == ANCHOR_POINT)
             break;
 
-        doEvent(standingOn, currHero->getLocation());
+        DoEvent(standingOn, currHero->getLocation());
         break;
     }
 
@@ -1579,7 +1579,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
 
             if (peventCell) {
                 StopCursor(true);
-                doEvent(peventCell, walkTrigger);
+                DoEvent(peventCell, walkTrigger);
                 peventCell = NULL;
             }
             reseed(0, 0);
@@ -7450,13 +7450,13 @@ void advManager::monsterQuickView(const NewmapCell* cell, int cellx, int celly)
         if ((inIdentifyRange
              && currHero->getIdentifyLevel() != eMasteryInvalid)
             || DebugViewAll) {
-            int like = getLikeModifier(currHero, type);
+            int like = get_like_modifier(currHero, type);
             const int diplomacy = currHero->getSecondarySkill(eSecSkillDiplomacy);
             const float strengthRatio =
                 static_cast<float>(AI_approximate_strength(currHero))
                 / static_cast<float>(akCreatureTypeTraits[type].AI_value
                                      * count);
-            int force = getForceModifier(strengthRatio);
+            int force = get_force_modifier(strengthRatio);
             TQuickCreatureWindow::TDisposition disposition =
                 static_cast<TQuickCreatureWindow::TDisposition>(
                     static_cast<long>(cell->m_extraInfo << 15) >> 27);

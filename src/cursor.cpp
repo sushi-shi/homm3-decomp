@@ -524,7 +524,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                 } else {
                     StopCursor(true);
                     cursorVisible = 0;
-                    fizzleCenter(0);
+                    FizzleCenter(0);
                 }
             }
             break;
@@ -605,7 +605,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         curr->mapX += xInc;
         curr->mapY += yInc;
         if (enteredBoat)
-            doEventBoat(curr, destCell);
+            DoEventBoat(curr, destCell);
         demobilizeCurrHero(false, true);
         return NULL;
     }
@@ -705,7 +705,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     if (hasEvent) {
         gbHitEvent = 1;
         StopCursor(true);
-        handleMapEvent(curr, destCell, trigger_point, !bComputerMove);
+        HandleMapEvent(curr, destCell, trigger_point, !bComputerMove);
     }
     return returnCell;
 }
@@ -741,7 +741,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
 
         NewmapCell* monsterCell = getCell(monster);
         getCell(curr->getLocation());
-        doEventWanderingMonster(monsterCell, curr, monster,
+        DoEventWanderingMonster(monsterCell, curr, monster,
                                 g_currentPlayer->isLocalHuman()
                                     && !g_goSolo);
         *bFoughtBattle = 1;
@@ -871,7 +871,7 @@ void advManager::OnMoveHero(CMapChange* pMapChange)
         true, &dummy2, true);
     if (eventCell && (eventCell->type == ANCHOR_POINT
                        || eventCell->type == BOAT))
-        doAIEvent(eventCell, currentHero, triggerPoint);
+        DoAIEvent(eventCell, currentHero, triggerPoint);
 }
 
 // E:\gamedcs\cursor.cpp:1158
@@ -926,7 +926,7 @@ void advManager::OnEraseObject(CMapChange* pMapChange)
 {
     CMCEraseObject* change = static_cast<CMCEraseObject*>(pMapChange);
     NewmapCell* cell = getCell(change->m_point);
-    eraseObj(cell, change->m_point, false);
+    EraseObj(cell, change->m_point, false);
     completeDraw(false);
     updateScreen(0, 0);
 }

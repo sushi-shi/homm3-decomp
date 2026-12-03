@@ -4472,7 +4472,7 @@ void game::matchUndergroundGates()
 //    so 25 rows that are exact now leave 100% (14 advmgr rows, 3 ai_player,
 //    2 puzzlewindow, game's own claimShipyard 72.15%, mapcell StampObject,
 //    overview's TOverviewWindow constructor, philai moveHero, events
-//    doCombat, town BuildBuilding) and only customcampaign
+//    DoCombat, town BuildBuilding) and only customcampaign
 //    initializeCrossoverHero gains (CUR 96.16 -> 97.31). The const overload
 //    adds nothing. Retail's cell() is therefore not 55..57.
 //  - One cell-side setter for the bank arms' three stores: root cb 2777 but

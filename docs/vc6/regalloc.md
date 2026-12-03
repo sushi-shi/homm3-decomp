@@ -2134,7 +2134,7 @@ Under `/Op`, `float(a) / float(b)` rounds each integer conversion through a
 stack slot. A census of the retail image finds the
 `fild/fstp X; fld X; fild/fstp X; fdiv X` order at only three sites (0x474ae4
 `checkSetMouseDirection`, 0x4baf71 `setupPuzzlePieces`, 0x5a52d7
-`ResetBoltAngle`); `combatMonsterEvent` (0x4ac580) has the double-precision
+`ResetBoltAngle`); `CombatMonsterEvent` (0x4ac580) has the double-precision
 form. Thirty other conversion pairs use VC6's ordinary order, where both
 conversions precede the load. In each interleaved site the divisor's
 rounding temporary shares the dividend's bin, so the dividend must be loaded
@@ -2149,14 +2149,14 @@ open stack-bin difference across those four functions rather than four
 spelling problems.
 
 `get_frenzy_value` (0x4375d0) is a fifth site, in double precision like
-`combatMonsterEvent`. An assignment expression as the dividend,
+`CombatMonsterEvent`. An assignment expression as the dividend,
 `quotient = (numerator = double(a)) / b`, also interleaves and reproduces
 all five bodies exactly, because the assignment's value is loaded before the
 divisor is converted. Like the `volatile` dividend it pins the load from the
 source and is no developer spelling, so neither is kept: the three functions
 that used the assignment expression carry the ordinary division again
-(`combatMonsterEvent` 99.2966%, `ResetBoltAngle` 98.7602%, `get_frenzy_value`
-98.9849%). In `combatMonsterEvent` eighteen ordinary spellings all score
+(`CombatMonsterEvent` 99.2966%, `ResetBoltAngle` 98.7602%, `get_frenzy_value`
+98.9849%). In `CombatMonsterEvent` eighteen ordinary spellings all score
 that same 99.2966%: explicit and implicit casts, split and compound division,
 named numerator and denominator locals, an int first statement, and ten
 calls of eight inline conversion, division and setter helpers (by value, by
@@ -2324,7 +2324,7 @@ separated two causes; treating all six as VC6 scheduling noise was incorrect.
 The committed MAX/HIST columns remained 100% for all six throughout.
 
 Five rows (`basic_string::_Copy` in adventuremapwindow,
-`advManager::receiveHeroTownData`, and the window manager's `DoDialog`,
+`advManager::ReceiveHeroTownData`, and the window manager's `DoDialog`,
 `DoDialogDraw` and `DoQuickView`) had matching instructions and one unresolved
 exception-handler reference each. Their consumers had been recompiled after
 retail target generation. Refreshing those targets from the current objects

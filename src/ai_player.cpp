@@ -3676,7 +3676,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
         if (noMove != 0)
             current_hero->currMobility = 0;
     } else {
-        gpAdvManager->doAIEvent(eventCell, current_hero, triggerPoint);
+        gpAdvManager->DoAIEvent(eventCell, current_hero, triggerPoint);
         if (g_currentPlayer->m_currHeroId == -1)
             return false;
         if (eventCell->get_map_object() == HUT_OF_MAGI
@@ -3970,7 +3970,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
         gpAdvManager->mobilizeCurrHero(0, false, true);
         type_point point = current_hero->getLocation();
         NewmapCell* cell = gpGame->getCell(point);
-        gpAdvManager->doAIEvent(cell, current_hero,
+        gpAdvManager->DoAIEvent(cell, current_hero,
                                 current_hero->getLocation());
         return;
     }

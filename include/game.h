@@ -40,7 +40,7 @@
 // map editor's own editor/Player.h declares it again for that program.
 // (NH3API spells it EPlayerColor::MAX_PLAYERS.)
 // Declared here rather than in a new header: adding a file to the include
-// set reschedules advManager::doCombat.
+// set reschedules advManager::DoCombat.
 enum EPlayerCount {
     kNumPlayers = 8
 };
@@ -1448,7 +1448,7 @@ public:
     // Own the retained inline body here with the game interface. The selected
     // retail copy is in philai.obj; emission does not give that TU ownership.
     // Mac expands this version-aware wrapper before the retained global
-    // IsBaseCreature call in combatMonsterEvent and the hill-fort guards.
+    // IsBaseCreature call in CombatMonsterEvent and the hill-fort guards.
     unsigned char isBaseCreature(TCreatureType creature) const
     {
         if (m_gameVersion == 0 && isBaseElemental(creature))
@@ -1463,7 +1463,7 @@ public:
             return eCreatureNone;
         return ::UpgradedCreatureType(creature);
     }
-    // Mac getLikeModifier expands this counterpart before calling the
+    // Mac get_like_modifier expands this counterpart before calling the
     // retained global downgradedCreatureType at 0:0xb44b4.
     TCreatureType downgradedCreatureType(TCreatureType creature) const
     {

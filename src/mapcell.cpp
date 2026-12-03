@@ -2116,7 +2116,7 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
 // the spot - every skill the scenario has not disabled, or every spell that
 // both belongs to a school and is not disabled - and then indexed by one
 // Random over the list's length. Both lists own their vector teardown.
-// The spell candidates are ESpellId (exchangeSpells' DC locals prove
+// The spell candidates are ESpellId (exchange_spells' DC locals prove
 // vector<enum SpellID>), the skill candidates TSecondarySkill.
 VA(0x00500b30, 0x2AE)
 DC_ADDRESS(0x0efbb8, 0x26e)

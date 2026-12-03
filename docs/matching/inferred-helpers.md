@@ -110,7 +110,7 @@ an exact Windows shape is kept even where the Dreamcast build disagrees.
 Removing declarations shifts handle numbers in every TU that includes the
 header ([handle period](../vc6/handle-period.md)). The four `message`
 methods moved `initialize.cpp` out of retail's class (initialize_game_data 100
--> 94.07), and the combined removals left `monstersSellOut` and
+-> 94.07), and the combined removals left `monsters_sell_out` and
 `transmitSaveGame` one class off. Two complete Dreamcast enums restore all
 three without padding: `type_building_id` gains its 200 remaining
 enumerators (generic and per-town aliases), and `e_looping_sound_id`

@@ -1565,7 +1565,7 @@ object matches its reproduced refinement object across 434 sections and
 
 Five CUR rows improve. Two unchanged-source rows move with the four required
 map-header declarations: `army::doAttack` 99.9424% -> 99.9040%, and
-`advManager::doCombat` 98.5379% -> 98.1758%. Their MAX and HIST remain held.
+`advManager::DoCombat` 98.5379% -> 98.1758%. Their MAX and HIST remain held.
 `CEnterNameEdit::onKillFocus` returns from 99.8710% to exact. All 4,752 ledger
 rows and all historical peaks survive; no unchanged-source MAX is lowered.
 The existing 200 inline-depth pins are unchanged. These results preserve
@@ -1727,7 +1727,7 @@ of the matching score:
 | --- | --- | --- |
 | String assign from pointer/count, 0x404150 | advmgr | Hero assignment and getArmyHelpText call it, as does SendChat. All 161 bytes agree outside four matching named calls. |
 | Vector size, 0x517750 | objecttype / TImageInfo | Image-cache insertion and SetupAndLoadObstacles share the 24-byte element implementation. All 33 bytes agree with no relocations. |
-| Single string-vector insertion, 0x4af350 | seerhut | Five quest dialogs, creatureBankEvent and text scrolling call the same 387-byte retained body. |
+| Single string-vector insertion, 0x4af350 | seerhut | Five quest dialogs, CreatureBankEvent and text scrolling call the same 387-byte retained body. |
 | String-vector destroy/copy, 0x4af500 / 0x4af800 | seerhut | The retained insertion calls these exact 77/56-byte specializations. |
 | String fill/copy_backward, 0x4af870 / 0x4af9d0 | seerhut | The insertion's shift/fill arms call these exact 340/357-byte loops. |
 | Mutable/const int copy, 0x5093c0 / 0x54df40 | rmg | The addObject costs worklist and BlackBoxData/RMG helper paths use the two overloads; both emitted bodies agree with all 37 bytes. |

@@ -1818,7 +1818,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
     }
 
     m_quest->takePayment(currentHero);
-    gpAdvManager->eraseAndFizzle(eventCell, point, 1);
+    gpAdvManager->EraseAndFizzle(eventCell, point, 1);
     m_quest = NULL;
 }
 
@@ -2641,7 +2641,7 @@ VA_COMPGEN(0x004b7080, 0x56, SCALAR_DELETING_DTOR, basic_string)
 VA_COMPGEN(0x004af840, 0x29, VECTOR_UFILL, string)
 
 // The shared single-string insertion and its retained library helpers;
-// creatureBankEvent and five quest dialogs (artifact/creature/resource
+// CreatureBankEvent and five quest dialogs (artifact/creature/resource
 // proposals, creature progress and resource text) call it.
 VA_COMPGEN(0x004af350, 0x183, VECTOR_INSERT_SINGLE, string)
 

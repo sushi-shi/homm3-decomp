@@ -164,8 +164,8 @@ The first eighty-six evidence passes handle 312 of the starting declarations:
 - Ten anonymous army padding spans disappear with the duplicate overlay
   on spellInfluence. All 26 scalar aliases now index the original array;
   the header preserves their index mapping. This makes the army copy
-  constructor (0x437a00) exact, while doCombat (0x4ad470) falls to 98.1758%.
-  Disposable island search recovers the prior doCombat score with
+  constructor (0x437a00) exact, while DoCombat (0x4ad470) falls to 98.1758%.
+  Disposable island search recovers the prior DoCombat score with
   declarations before TU includes; the later palette consolidation
   recovers the prior score in production.
 
@@ -180,7 +180,7 @@ The first eighty-six evidence passes handle 312 of the starting declarations:
   view. Retail initialization at 0x4ee430 stores GetPalette's TPalette16
   result in the pointer; the old prefix and gaps therefore belong to
   resource and the palette array. All color readers now index the existing
-  TPalette16 directly. This naturally recovers doCombat to its starting
+  TPalette16 directly. This naturally recovers DoCombat to its starting
   98.5379%, with the army copy constructor remaining exact.
 
 - Six network-message/request gaps align integer payloads after byte
@@ -573,7 +573,7 @@ The owning headers contain the field-specific evidence. The temporary audit
 and retail disassembly are under `/tmp/homm3-remaining-audit`; neither that
 directory nor this progress note replaces source-owned symbol annotations.
 
-The doCombat dip from spell-array consolidation was probed with two disposable
+The DoCombat dip from spell-array consolidation was probed with two disposable
 Gruntz forest placements (baseline plus 16 variants each, seed 20260906).
 Before the function, every variant stays at 98.1758%. Before includes, two
 islands score 98.1758% and 98.5379%; the latter recovers the preceding current
@@ -584,7 +584,7 @@ The source comment records the result; temporary details are in
 
 The canonical map-view consolidation changes the current rows shown above.
 It recovers create_artifact_widgets to 99.9983%, returns customcampaign 0x88880
-to 53.9715%, and leaves doCombat at 98.5379%. New renderer/onKeyPress losses
+to 53.9715%, and leaves DoCombat at 98.5379%. New renderer/onKeyPress losses
 and the renewed selection-header constructor dip require recovery work;
 previous island-search results do not prove current reproduction.
 

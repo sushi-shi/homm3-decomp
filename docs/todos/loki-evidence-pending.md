@@ -71,7 +71,7 @@ likely unblock it.
   - *Loki:* exports nine `ResourceManager::` objects.
   - *Why not:* declaring the nine in `resourcemanager.h` (what the
     cleanliness ratchet asks for) costs three functions:
-    - `advManager::doCombat` 95.53 → 95.36;
+    - `advManager::DoCombat` 95.53 → 95.36;
     - `CEnterNameEdit::onKillFocus` 100 → 99.87;
     - `InitializeArtifactTraitsTable` 89.40 → 89.36.
 
@@ -281,7 +281,7 @@ are image VAs; scores are CUR from full builds.
 
 ### Taken
 
-- **`advManager::doCombat` (0x4ad470), 97.31 -> 97.82.** Loki (0x080f9ca9)
+- **`advManager::DoCombat` (0x4ad470), 97.31 -> 97.82.** Loki (0x080f9ca9)
   and Dreamcast (events.cpp:6569) build `CHeroLevelUpdateMsg` from the
   hero's private stats array; `hero` befriends `advManager` and the
   provisional `hero::copyPrimarySkills` goes. Held back while its removed
@@ -291,7 +291,7 @@ are image VAs; scores are CUR from full builds.
 
 ### Tried and dropped
 
-- **doCombat, Loki only:** a discarded `g_currentPlayer->isLocalHuman()` call
+- **DoCombat, Loki only:** a discarded `g_currentPlayer->isLocalHuman()` call
   after the right hero's `checkLevel` (0x080f9c3a). DC has none; adding it
   gives 92.59.
 - **`CAdventurMapChatEdit::sendChat` (0x4022e0), 77.17.** Loki's body
@@ -310,7 +310,7 @@ are image VAs; scores are CUR from full builds.
 - **`type_quest::load`/`loadFromMap`, the `setDefaultText` overrides.** SoD's
   quest classes: no type name, `__tf` or vtable in the image.
 - **RMG walls.** Armageddon's Blade's generator is absent.
-- **The doCombat network payload.** Loki keeps DC's `destroyMsg` and five
+- **The DoCombat network payload.** Loki keeps DC's `destroyMsg` and five
   deletes; Complete's `CWaitForRemoteBattleDlg` owns the payload by value.
 
 ### Shapes Loki confirms (no change)
@@ -375,6 +375,6 @@ setup) is wrong and has no candidate yet.
 ### Not paired yet
 
 `game::loadMap`, `hero::initialize(const HeroExtra*)`, `AI_choose_destination`
-and `giveBlackBoxReward` have no reliable pair (best call-sequence candidates:
-none for loadMap, 0x080e8964 for giveBlackBoxReward with 27 of 86 paired
+and `GiveBlackBoxReward` have no reliable pair (best call-sequence candidates:
+none for loadMap, 0x080e8964 for GiveBlackBoxReward with 27 of 86 paired
 callees in order).

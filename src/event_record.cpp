@@ -639,7 +639,7 @@ void type_record_erase::replay(bool draw)
 {
     NewmapCell* cell = gpGame->getCell(m_location);
     gpAdvManager->mobilizeCurrHero(1, false, draw);
-    gpAdvManager->eraseObj(cell, m_location, false);
+    gpAdvManager->EraseObj(cell, m_location, false);
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         gpAdvManager->completeDraw(false);

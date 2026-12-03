@@ -4367,7 +4367,7 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     if (gpWindowManager->dialogReturn == g_dialogReturnDismissHero) {
         g_currentHero->deallocate(true, false);
         if (!bAlreadyFaded) {
-            gpAdvManager->fizzleCenter(0);
+            gpAdvManager->FizzleCenter(0);
             gpAdvManager->updateRadar(true, true, false, false, false);
             gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
         }

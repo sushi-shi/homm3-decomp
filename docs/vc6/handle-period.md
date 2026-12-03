@@ -235,7 +235,7 @@ includes `rmg`.
   | --- | ---: | --- |
   | same instructions, different order (scheduling only) | 7 | `GetCommand`, `doAttack`, `transmitSaveGame`, `giveArtifact` |
   | different order and different registers, same length | 10 | `aiEnterTown`, `onKeyPress`, `onKillFocus`, `initialize_spells`, `oldmain` |
-  | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `doCombat`, `update@recruitUnit`, `create_artifact_widgets` |
+  | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `DoCombat`, `update@recruitUnit`, `create_artifact_widgets` |
 
   None of the differences was stack-displacement-only, inlining or call
   structure. Everything happens inside register allocation:
@@ -251,7 +251,7 @@ includes `rmg`.
     | `CEnterNameEdit::onKillFocus` | +3 handles |
     | `GetCommand` | +14 |
     | `CEnterNameEdit::onKeyPress` | ±15 |
-    | `monstersSellOut` | +26 / -13 |
+    | `monsters_sell_out` | +26 / -13 |
     | `town::initialize_spells` | +26 / -29 |
     | `TRmgQuestCreatureDef::generate` | -11 |
 
@@ -290,7 +290,7 @@ includes `rmg`.
   The Dreamcast enumerators our chain enums lacked supply 12: TTerrainType's
   beach/magic-plains/cursed-ground, TTownType's `kNumTownTypes`, SpellID's
   six range enumerators and TCreatureType's two siege-weapon counts. The
-  function is exact again. The same shift moves `doCombat` 96.22 -> 95.78
+  function is exact again. The same shift moves `DoCombat` 96.22 -> 95.78
   and `aiEnterTown` 99.96 -> 99.93 (MAX held). Every later edit to these
   enums (the remaining DC artifact, creature and building enumerators)
   moves the unit again; recheck with `compile-m initialize`.
@@ -298,7 +298,7 @@ includes `rmg`.
   handles (initialize_game_data 100 -> 94.07; retail then needed +6..+19).
   Completing `type_building_id` with its 200 remaining Dreamcast
   enumerators (+200, i.e. +8) restores it. The same edits left
-  `monstersSellOut` (retail k = 3..25 or 32..63) and `transmitSaveGame`
+  `monsters_sell_out` (retail k = 3..25 or 32..63) and `transmitSaveGame`
   (its better class at 3, 7, 26..28, 30..39, 48..59) at k = 0; the
   Dreamcast `e_looping_sound_id` names in advmgr.h (+50) restore both.
 * 2026-10-09: completing TCreatureType (the 57 ids the editors' town
@@ -311,7 +311,7 @@ includes `rmg`.
   frame its retail-closer class needs at least 4 more handles, which
   initialize_game_data's window excludes.
 * 2026-10-09: Loki's `TObjectType::getImageNum` (objecttype.h, the map
-  editor's object sprite table) moves `monstersSellOut` 100 -> 99.9517
+  editor's object sprite table) moves `monsters_sell_out` 100 -> 99.9517
   (MAX held). Measured after it: retail is k = 2..25 or 32..62, the
   current state k = 0 (the edit cost the two handles from k = 62).
   `onKillFocus` and initialize_game_data stay exact.
@@ -319,7 +319,7 @@ includes `rmg`.
   duplicate prototypes 6da218611 had kept only for their handles. CUR-only,
   MAX held: `onKillFocus` 99.87, `onKeyPress` 99.89, heroWindowManager's
   DoDialog/DoDialogDraw/DoQuickView 99.96..99.97, string `_Copy` 99.95 in
-  adventuremapwindow, receiveHeroTownData 99.98, oldmain -0.002. Under the
+  adventuremapwindow, ReceiveHeroTownData 99.98, oldmain -0.002. Under the
   rule these dips are noise; do not re-add declarations to steer them back.
 
 **For any function** whose CUR moves between commits that did not touch its

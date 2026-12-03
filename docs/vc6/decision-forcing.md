@@ -196,7 +196,7 @@ partially:
 * `SeedPosition` 0x56b440: 0.9611 -> 0.9652
 
 Of the rest, 86 showed no veto gain and 30 had no merges. `reg-reach` on
-`doEventShrine` 0x4a5610 forced two of 27 colorings, 0.8562 -> 0.8746
+`DoEventShrine` 0x4a5610 forced two of 27 colorings, 0.8562 -> 0.8746
 (partial). Both stages stay available as diagnostics only. The register
 batch was not run.
 

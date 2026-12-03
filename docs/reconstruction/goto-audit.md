@@ -479,7 +479,7 @@ label syntactically begins a terminal return.
 | `combatManager::IsWinner` | 3 | Canonical `army::is` calls, first-scan result, guarded opponent scan |
 | `combatManager::HexIsBlocked` | 2 | Ordinary `DoorCanBeLowered`, const `hexcell::HasArmy`, positive bridge guard and outer `else` |
 | `combatManager::automate_catapult` | 1 | Selected-target result before fallback selection |
-| `advManager::doTreasureDialog` | 2 | Choice result with the gold arm first and the separate explicit-gold return |
+| `advManager::DoTreasureDialog` | 2 | Choice result with the gold arm first and the separate explicit-gold return |
 | `oldmain` | 2 | Scored-campaign result and picker cancellation `break` |
 | `NewfullMap::Load` | 2 | One breakable failure scope around seer and event loading |
 | `ResourceManager::GetBitmap816` | 1 | Positive allocation result before cache insertion and return |
@@ -520,7 +520,7 @@ Relative to `2f737f67`, 4,748 current scores are unchanged and four improve:
 | --- | ---: | ---: |
 | `army::doAttack` | 99.9040% | **99.9424%** |
 | `armyGroup::get_morale_description` | 93.0566% | **93.1409%** |
-| `advManager::doTreasureDialog` | 83.0357% | **94.4643%** |
+| `advManager::DoTreasureDialog` | 83.0357% | **94.4643%** |
 | `oldmain` | 77.4155% | **78.4499%** |
 
 The attack improvement is shared-header compiler collateral from the restored
@@ -736,7 +736,7 @@ ring scan admits a direct return; either later return changes which duplicate
 false epilogue receives the branch. The earlier all-or-nothing failures did
 not establish that every site had to remain.
 
-Named-call review keeps existing non-exact residuals explicit. `doCombat`
+Named-call review keeps existing non-exact residuals explicit. `DoCombat`
 expands `CCombatInitMsg`'s destructor into three string cleanup calls where
 retail retains it. `oldmain` still expands ordinary multiplayer/load-picker
 and drawing helpers that retail calls; the canonical source calls are already
@@ -810,7 +810,7 @@ contribution, including local data and every relocation kind/name/addend:
 | --- | ---: | --- | ---: | ---: |
 | `CampaignWindowHandler` | 2 | Breakable dispatch scope before common message stores | 621 / 43 | 84.4576% |
 | `GetBuildingInfo` | 1 | Separate Extra/Special tests in one `for`/`break` scope | 824 / 22 | 100% |
-| `advManager::doEventWitchHut` | 1 | Learning returns after `giveSS`; rejection arms share an ordinary dialog tail | 424 / 20 | 100% |
+| `advManager::do_event_witch_hut` | 1 | Learning returns after `giveSS`; rejection arms share an ordinary dialog tail | 424 / 20 | 100% |
 
 Campaign `do` and `for` scopes are identical. Moving only the selected-campaign
 fallthrough also works but leaves the keyboard goto, so the full scope is
@@ -821,7 +821,7 @@ the custom-description action.
 
 The witch-hut result preserves the separate human guards and visit-before-
 decision order. Moving the no-skill arm into an early return also keeps this
-function exact, but lowers `monstersSellOut` from 100% to 99.9517%. The nested
+function exact, but lowers `monsters_sell_out` from 100% to 99.9517%. The nested
 form avoids that collateral. Its prior refusal flags and text selector were
 substantially worse; no new helper or inlining control is needed.
 
@@ -871,7 +871,7 @@ inlining control, dummy operation or release-budget adjustment.
 | `armyGroup::GetArmyLuck` | 1 | Clover switch scope with neutral continue and original default | 240 / 7 | 100% |
 | `applyMoraleMagicTerrain` | 1 | Ordinary helper keeps the good-town adjustment after a do/continue switch | 2108 / 126 | 93.1409% |
 | `combatManager::PlaceLargeObstacle` | 1 | Matching pick arm owns placement and return | 264 / 9 | 100% |
-| `advManager::doCombat` | 1 | Remote completion continues from a do scope, destroying the wait dialog before aftermath | 5444 / 220 | 98.5379% |
+| `advManager::DoCombat` | 1 | Remote completion continues from a do scope, destroying the wait dialog before aftermath | 5444 / 220 | 98.5379% |
 | `game::validateVictoryLossConditions` | 2 | Failed town-team checks continue from one validation scope | 1791 / 5 | 90.0315% |
 | `EarlySetup` | 2 | Found result with the original two explicit head-tested scans | 1251 / 122 | 99.5994% |
 | `CreditsWait` | 1 | Normal frame in switch default continues the playback loop | 1032 / 57 | 100% |

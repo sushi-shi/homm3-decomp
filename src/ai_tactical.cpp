@@ -1053,7 +1053,7 @@ long type_AI_spellcaster::get_bless_value(const army* our_army, type_enchant_dat
 // The assignment expression as the dividend is the one source form whose
 // IL loads the numerator before the divisor is converted, so the divisor's
 // rounding temporary reuses the numerator bin; it is the same recovered x87
-// reload order already documented for combatMonsterEvent's ratio.
+// reload order already documented for CombatMonsterEvent's ratio.
 // `combined` is the named numerator temporary; DC CodeView's four local
 // records (enemy, our_hits, enemy_hits, increase) are a lower bound and do
 // not list old/new damage locals either.

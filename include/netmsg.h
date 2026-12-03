@@ -910,7 +910,7 @@ SIZE(CCombatTypeMsg, 0x18);
 
 // Dreamcast netmsg.h:782 (dc 0x9cd30) names CTradeRequestMsg and
 // m_left/m_right: default-construct both heroes, then assign left and right.
-// Retail heroSwap expands that sequence at 0x4aae99..0x4aaefe: the 0x14
+// Retail HeroSwap expands that sequence at 0x4aae99..0x4aaefe: the 0x14
 // header carries RS_TRADE_REQUEST and size 0x938, followed by two 0x492
 // heroes. Before attribution repair: CTradeHeroesMsg, m_hero1/m_hero2.
 class CTradeRequestMsg : public CNetMsg {

@@ -33,7 +33,7 @@ enum TArtifactSlot {
     // The Dreamcast count. Complete's fifth misc position follows the
     // spellbook, so its equipped arrays and slot masks are
     // kNumArtifactSlots + 1 long (NH3API MAX_ARTIFACT_SLOTS_SOD); a
-    // separate enumerator for that count reschedules advManager::doCombat.
+    // separate enumerator for that count reschedules advManager::DoCombat.
     kNumArtifactSlots,
     const_first_artifact_slot = eArtifactSlotHead
 };

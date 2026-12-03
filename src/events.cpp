@@ -42,77 +42,77 @@
 
 // E:\gamedcs\events.cpp:300
 // RETAIL_LOCATED(0x0049e170, 0x16E)  // anchor-global, dc 0x90348
-void advManager::eraseAndFizzle(NewmapCell* eventCell, type_point point, int fizzleSound)
+void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point, int fizzleSound)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:317
 // RETAIL_LOCATED(0x0049e2e0, 0x38B)  // located @stub (promoted to active VA), dc 0x903b4
-void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:516
 // RETAIL_LOCATED(0x0049ea40, 0x304)  // located @stub (promoted to active VA), dc 0x908dc
-void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:570
 // RETAIL_LOCATED(0x0049ed50, 0x2E8)  // located @stub (promoted to active VA), dc 0x90ad8
-void advManager::payForArtifact(hero* current_hero, NewmapCell* cell, type_point point, const char* dialog_text, short gold_cost, short resource_cost, unsigned char human_player)
+void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell, type_point point, const char* dialog_text, short gold_cost, short resource_cost, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:647
 // RETAIL_LOCATED(0x0049f040, 0x23)  // anchor-global, dc 0x90d10
-TreasureData* advManager::getTreasureData(NewmapCell* cell)
+TreasureData* advManager::get_treasure_data(NewmapCell* cell)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:656
 // RETAIL_LOCATED(0x0049f070, 0x765)  // located @stub (promoted to active VA), dc 0x90d34
-void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:760
 // RETAIL_LOCATED(0x0049f7e0, 0x2A4)  // located @stub (promoted to active VA), dc 0x91104
-void advManager::doEventArtifact(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:852
 // RETAIL_LOCATED(0x0049fa90, 0x106B)  // located @stub (promoted to active VA), dc 0x9138c
-unsigned char advManager::giveBlackBoxReward(const char* text, hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player, BlackBoxData* BlackBox)
+unsigned char advManager::GiveBlackBoxReward(const char* text, hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player, BlackBoxData* BlackBox)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:1114
 // RETAIL_LOCATED(0x004a0c20, 0x23)  // anchor-global, dc 0x91bfc
-BlackBoxData* advManager::getBlackBox(const ExtraInfoUnion* cell)
+BlackBoxData* advManager::get_black_box(const ExtraInfoUnion* cell)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:1456
 // RETAIL_LOCATED(0x004a15a0, 0x301)  // located @stub (promoted to active VA), dc 0x925fc
-void advManager::doEventCreatureBank(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:1505
 // RETAIL_LOCATED(0x004a18b0, 0x79A)  // located @stub (promoted to active VA), dc 0x92814
-void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
@@ -125,7 +125,7 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell, 
 // and takes (hero*, NewmapCell*, packed point, human_player) in exactly
 // this order. See the declarator note in advmgr.h.
 // RETAIL_LOCATED(0x004a2800, 0x13F)  // anchor-caller, dc 0x939bc
-void advManager::doEventHero(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::do_event_hero(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
@@ -133,42 +133,42 @@ void advManager::doEventHero(hero* current_hero, NewmapCell* cell, type_point po
 // E:\gamedcs\events.cpp:2101
 // E:\gamedcs\events.cpp:2515
 // RETAIL_LOCATED(0x004a3eb0, 0x376)  // located @stub (promoted to active VA), dc 0x94760
-void advManager::doEventPrison(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:2746
 // RETAIL_LOCATED(0x004a4780, 0x45D)  // located @stub (promoted to active VA), dc 0x94ea4
-void advManager::doCustomResource(NewmapCell* cell, hero* current_hero, type_point point, unsigned char human_player)
+void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3039
 // RETAIL_LOCATED(0x004a5610, 0x346)  // located @stub (promoted to active VA), dc 0x957fc
-void advManager::doEventShrine(hero* current_hero, NewmapCell* cell, const char* prompt, GlobalInfoFlags type, unsigned char human_player)
+void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell, const char* prompt, GlobalInfoFlags type, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3133
 // RETAIL_LOCATED(0x004a5a80, 0x41E)  // located @stub (promoted to active VA), dc 0x95b54
-void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3377
 // RETAIL_LOCATED(0x004a6440, 0xD8)  // located @stub (promoted to active VA), dc 0x962dc
-void advManager::doTreasureDialog(hero* current_hero, int amount, unsigned char human_player)
+void advManager::DoTreasureDialog(hero* current_hero, int amount, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3579
 // RETAIL_LOCATED(0x004a6b30, 0x12A)  // located @stub (promoted to active VA), dc 0x96994
-void advManager::monstersGiveReward(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::monsters_give_reward(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
@@ -197,104 +197,104 @@ void advManager::monstersGiveReward(hero* current_hero, NewmapCell* cell, unsign
 
 // E:\gamedcs\events.cpp:3627
 // RETAIL_LOCATED(0x004a6c60, 0x188)  // caller-arity + role, dc 0x96b14
-void advManager::monstersFight(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::monsters_fight(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3655
 // RETAIL_LOCATED(0x004a6df0, 0x20B)  // caller-arity + role, dc 0x96c18
-void advManager::monstersFlee(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::monsters_flee(hero* current_hero, NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3698
 // RETAIL_LOCATED(0x004a7000, 0x248)  // caller-arity + role, dc 0x96d54
-unsigned char advManager::monstersJoin(hero* current_hero, NewmapCell* cell, type_point point, unsigned char want_to_fight, unsigned char human_player)
+unsigned char advManager::monsters_join(hero* current_hero, NewmapCell* cell, type_point point, unsigned char want_to_fight, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3738
 // RETAIL_LOCATED(0x004a7250, 0x36F)  // caller-arity + role, dc 0x96eec
-unsigned char advManager::monstersSellOut(hero* current_hero, NewmapCell* cell, type_point point, unsigned char want_to_fight, unsigned char human_player)
+unsigned char advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell, type_point point, unsigned char want_to_fight, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3805
-int advManager::getLikeModifier(hero* current_hero, TCreatureType creature)
+int advManager::get_like_modifier(hero* current_hero, TCreatureType creature)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3868
 // RETAIL_LOCATED(0x004a7740, 0x27E)  // linkorder, dc 0x97364
-void advManager::doWanderingMonsterResult(NewmapCell* cell, hero* current_hero, type_point point, unsigned char human_player)
+void advManager::DoWanderingMonsterResult(NewmapCell* cell, hero* current_hero, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3948
 // RETAIL_LOCATED(0x004a79c0, 0x79)  // linkorder, dc 0x975a0
-void advManager::doEventWanderingMonster(NewmapCell* cell, hero* current_hero, type_point point, unsigned char human_player)
+void advManager::DoEventWanderingMonster(NewmapCell* cell, hero* current_hero, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:3970
 // RETAIL_LOCATED(0x004a7a40, 0x1EA)  // linkorder, dc 0x97628
-void advManager::doEventWarSchool(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::DoEventWarSchool(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:4039
 // RETAIL_LOCATED(0x004a7c30, 0x1A1)  // linkorder, dc 0x9784c
-void advManager::doEventWarriorTomb(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::do_event_warrior_tomb(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:4090
 // RETAIL_LOCATED(0x004a7de0, 0xB1)  // linkorder, dc 0x97a9c
-void advManager::doEventWaterWheel(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::do_event_water_wheel(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:4116
 // RETAIL_LOCATED(0x004a7ea0, 0x111)  // linkorder, dc 0x97b7c
-void advManager::doEventWateringHole(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::do_event_watering_hole(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:4144
 // RETAIL_LOCATED(0x004a7fc0, 0xBD)  // linkorder, dc 0x97cac
-void advManager::doEventWindmill(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::do_event_windmill(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:4170
 // RETAIL_LOCATED(0x004a8080, 0x1A5)  // linkorder, dc 0x97dc8
-void advManager::doEventWitchHut(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::do_event_witch_hut(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:4207
 // RETAIL_LOCATED(0x004a8230, 0x154)  // linkorder, dc 0x97fa4
-void advManager::doEventLithOneWay(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:4244
 // RETAIL_LOCATED(0x004a8390, 0x155)  // linkorder, dc 0x980e8
-void advManager::doEventLithTwoWay(hero* current_hero, NewmapCell* cell, unsigned char human_player)
+void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell, unsigned char human_player)
 {
     // @stub
 }
@@ -386,70 +386,70 @@ void advManager::doEventLithTwoWay(hero* current_hero, NewmapCell* cell, unsigne
 // Assigning the destructor to this address is ordinary locate work;
 // it is left for a lane that models the window layout.
 // RETAIL_LOCATED(0x004aaa40, 0x5C)  // body: 2-vector dtor + ~CAdvPopup, dc 0x9ce08
-void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
+void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5146
 // RETAIL_LOCATED(0x004aaaa0, 0x110)  // linkorder, dc 0x99abc
-void advManager::doEvent(NewmapCell* eventCell, type_point point)
+void advManager::DoEvent(NewmapCell* eventCell, type_point point)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5179
 // RETAIL_LOCATED(0x004aabb0, 0x239)  // anchor-global, dc 0x99bac
-void advManager::eraseObj(NewmapCell* thisCell, type_point point, bool record)
+void advManager::EraseObj(NewmapCell* thisCell, type_point point, bool record)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5240
 // RETAIL_LOCATED(0x004aadf0, 0x1DC)  // linkorder, dc 0x99d98
-void advManager::heroSwap(hero* leftHero, hero* rightHero)
+void advManager::HeroSwap(hero* leftHero, hero* rightHero)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5264
 // RETAIL_LOCATED(0x004aafd0, 0x431)  // linkorder, dc 0x99eb0
-void advManager::townEvent(NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::TownEvent(NewmapCell* cell, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5390
 // RETAIL_LOCATED(0x004ab410, 0x632)  // anchor-bracket, dc 0x9a288
-void advManager::eventSound(int eventID, int extraInfo)
+void advManager::EventSound(int eventID, int extraInfo)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5590
 // RETAIL_LOCATED(0x004aba50, 0x361)  // located @stub (promoted to active VA), dc 0x9a5b0
-void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point point)
+void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point point)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5661
 // RETAIL_LOCATED(0x004abdc0, 0x6D0)  // located @stub (promoted to active VA), dc 0x9a898
-int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, unsigned char human_player)
+int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, unsigned char human_player)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5805
 // RETAIL_LOCATED(0x004ac490, 0xEE)  // located @stub (promoted to active VA), dc 0x9adcc
-void advManager::doEventUndeadLair(hero* current_hero, NewmapCell* cell, const char* question_text, const char* empty_text, const char* reward_text, unsigned long visited_flag, type_point point)
+void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, const char* question_text, const char* empty_text, const char* reward_text, unsigned long visited_flag, type_point point)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:5851
 // RETAIL_LOCATED(0x004ac580, 0x3A7)  // located @stub (promoted to active VA), dc 0x9af34
-int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMons, NewmapCell* eventCell, type_point point, TCreatureType monType2, int numMons2, int numGroups2, TCreatureType monType3, int numMons3, int numGroups3)
+int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMons, NewmapCell* eventCell, type_point point, TCreatureType monType2, int numMons2, int numGroups2, TCreatureType monType3, int numMons3, int numGroups3)
 {
     // @stub
 }
@@ -463,56 +463,56 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 // "pickup%02d.82M" vanish sample, which is what `int vanish_sound`
 // names. Sits inside events.obj's link bracket [0x4ab410..0x4acbb0].
 // RETAIL_LOCATED(0x004ac930, 0x163)  // anchor-callee, dc 0x9b3b4
-void advManager::heroLoses(hero* who, int vanish_sound)
+void advManager::HeroLoses(hero* who, int vanish_sound)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:6030
 // RETAIL_LOCATED(0x004acaa0, 0x106)  // located @stub (promoted to active VA), dc 0x9b448
-void advManager::doWhirlpool(hero* who)
+void advManager::DoWhirlpool(hero* who)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:6076
 // RETAIL_LOCATED(0x004acbb0, 0xE4)  // anchor-global, dc 0x9b564
-void advManager::fizzleCenter(int whichSound)
+void advManager::FizzleCenter(int whichSound)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:6118
 // RETAIL_LOCATED(0x004acca0, 0xC3)  // located @stub (promoted to active VA), dc 0x9b670
-void advManager::doAIEvent(NewmapCell* cell, hero* current_hero, type_point point)
+void advManager::DoAIEvent(NewmapCell* cell, hero* current_hero, type_point point)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:6149
 // RETAIL_LOCATED(0x004acd70, 0x365)  // located @stub (promoted to active VA), dc 0x9b788
-int advManager::doNetCombat(CCombatInitMsg* pCombatInitMsg)
+int advManager::DoNetCombat(CCombatInitMsg* pCombatInitMsg)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:6283
 // RETAIL_LOCATED(0x004ad470, 0x1531)  // located @stub (promoted to active VA), dc 0x9b970
-int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long iRightPlayer, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, bool bFinishHeroes, bool alternate_layout)
+int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long iRightPlayer, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, bool bFinishHeroes, bool alternate_layout)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:6725
 // RETAIL_LOCATED(0x004aeb50, 0x390)  // located @stub (promoted to active VA), dc 0x9c35c
-void advManager::sendHeroTownData(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, int toWhoNetPos, int iWinner, unsigned char bRetreatWin, unsigned char bCombatSurrender)
+void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, int toWhoNetPos, int iWinner, unsigned char bRetreatWin, unsigned char bCombatSurrender)
 {
     // @stub
 }
 
 // E:\gamedcs\events.cpp:6781
 // RETAIL_LOCATED(0x004aeee0, 0x3DF)  // located @stub (promoted to active VA), dc 0x9c554
-void advManager::receiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromWho, type_point* point, hero** leftHero, armyGroup** leftArmyGroup, int* right_player, town** rightTown, hero** rightHero, armyGroup** rightArmyGroup, int* iSeed, signed char* iWinner, unsigned char* bRetreatWin, unsigned char* bCombatSurrender)
+void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromWho, type_point* point, hero** leftHero, armyGroup** leftArmyGroup, int* right_player, town** rightTown, hero** rightHero, armyGroup** rightArmyGroup, int* iSeed, signed char* iWinner, unsigned char* bRetreatWin, unsigned char* bCombatSurrender)
 {
     // @stub
 }
@@ -544,7 +544,7 @@ DATA(0x00696c74) const char* g_randomSignText[25];
 VA(0x0049e0e0, 0x15)
 DC_ADDRESS(0x09028c, 0x24)
 MAC_ADDRESS(0x0a9368, 0x48)
-bool initializeAdventureEventText()
+bool InitializeAdventureEventText()
 {
     g_adventureEventText = ResourceManager::GetText(
         DATA_COMPGEN(0x00677710, advEventTextName, "advevent.txt"));
@@ -556,7 +556,7 @@ bool initializeAdventureEventText()
 VA(0x0049e100, 0x33)
 DC_ADDRESS(0x0902b0, 0x4a)
 MAC_ADDRESS(0x0a93b0, 0xa0)
-bool initializeArtifactEventText()
+bool InitializeArtifactEventText()
 {
     g_artifactEventTextResource = ResourceManager::GetText(
         DATA_COMPGEN(0x00677720, artEventTextName, "artevent.txt"));
@@ -570,7 +570,7 @@ bool initializeArtifactEventText()
 VA(0x0049e140, 0x30)
 DC_ADDRESS(0x0902fc, 0x4a)
 MAC_ADDRESS(0x0a9450, 0xa0)
-bool initializeRandomSignText()
+bool InitializeRandomSignText()
 {
     g_randomSignTextResource = ResourceManager::GetText(
         DATA_COMPGEN(0x00677730, randomSignTextName, "randsign.txt"));
@@ -585,7 +585,7 @@ bool initializeRandomSignText()
 VA(0x0049e170, 0x16E)
 DC_ADDRESS(0x090348, 0x6a)
 MAC_ADDRESS(0x0a94f0, 0x90)
-void advManager::eraseAndFizzle(NewmapCell* eventCell, type_point point,
+void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
                                 int fizzleSound)
 {
     unsigned char savedFlag = ColorCyclingEnabled;
@@ -595,8 +595,8 @@ void advManager::eraseAndFizzle(NewmapCell* eventCell, type_point point,
 
     completeDraw(false);
     updateScreen(0, 0);
-    eraseObj(eventCell, point, true);
-    fizzleCenter(fizzleSound);
+    EraseObj(eventCell, point, true);
+    FizzleCenter(fizzleSound);
 
     animCtrPaused = savedPause;
     ColorCyclingEnabled = savedFlag;
@@ -611,7 +611,7 @@ void advManager::eraseAndFizzle(NewmapCell* eventCell, type_point point,
 VA(0x0049e2e0, 0x38B)
 DC_ADDRESS(0x0903b4, 0x2a4)
 MAC_ADDRESS(0x0a9580, 0x400)  // dc-bracket forced, ret 0xc=p4
-void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned char human_player)
+void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned char human_player)
 {
     mobilizeCurrHero(0, false, true);
 
@@ -674,7 +674,7 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
 VA(0x0049e670, 0x15C)
 DC_ADDRESS(0x090658, 0x66)
 MAC_ADDRESS(0x0a9980, 0x104)
-void advManager::doEventAnchor(hero* current_hero, bool human_player)
+void advManager::DoEventAnchor(hero* current_hero, bool human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_IN_BOAT) {
         current_hero->flags &= ~hero::HERO_FLAG_IN_BOAT;
@@ -697,7 +697,7 @@ void advManager::doEventAnchor(hero* current_hero, bool human_player)
         cursorBaseFrame = 0;
         cursorSequence = current_hero->getStandSequence();
         cursorVisible = 1;
-        fizzleCenter(FIZZLE_SOUND_KILL_FADE);
+        FizzleCenter(FIZZLE_SOUND_KILL_FADE);
 
         int foughtBattle;
         CheckAdjacentMon(&foughtBattle);
@@ -707,9 +707,9 @@ void advManager::doEventAnchor(hero* current_hero, bool human_player)
 // Original: advManager::EventSound; events.cpp:412
 DC_ADDRESS(0x0906c0, 0x16)
 MAC_ADDRESS(0x0a9a84, 0x2c)
-void advManager::eventSound(NewmapCell* cell)
+void advManager::EventSound(NewmapCell* cell)
 {
-    eventSound(cell->type, cell->m_extraInfo);
+    EventSound(cell->type, cell->m_extraInfo);
 }
 
 // The visit lane is the cell's, not a hero flag word: hero::VisitedArena
@@ -723,7 +723,7 @@ void advManager::eventSound(NewmapCell* cell)
 VA(0x0049e7d0, 0x118)
 DC_ADDRESS(0x0906d8, 0x13c)
 MAC_ADDRESS(0x0a9ab0, 0x1cc)
-void advManager::doEventArena(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventArena(hero* current_hero, NewmapCell* cell,
                               bool human_player)
 {
     if (current_hero->visitedArena(cell)) {
@@ -769,7 +769,7 @@ long aiValueOfEvent(const hero* current_hero, type_point point);
 VA(0x0049e8f0, 0x146)
 DC_ADDRESS(0x090814, 0x64)
 MAC_ADDRESS(0x0a9c7c, 0xac)
-void advManager::giveArtifact(hero* current_hero, type_point point,
+void advManager::GiveArtifact(hero* current_hero, type_point point,
                               bool human_player)
 {
     NewmapCell* cell = getCell(point);
@@ -780,17 +780,17 @@ void advManager::giveArtifact(hero* current_hero, type_point point,
     if (!human_player)
         AI_equip_artifacts(current_hero);
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     current_hero->checkLevel();
 }
 
 // E:\gamedcs\events.cpp:498. Dreamcast proves this private helper, its
 // short `artifact` local and statement order: line 501 loads the artifact
-// inside the human-player block. Mac doEventArtifact calls it; inlined into
+// inside the human-player block. Mac DoEventArtifact calls it; inlined into
 // the free arm.
 DC_ADDRESS(0x090878, 0x62)
 MAC_ADDRESS(0x0a9d28, 0xa4)
-void advManager::doEventFreeArtifact(hero* current_hero,
+void advManager::DoEventFreeArtifact(hero* current_hero,
                                      NewmapCell* cell,
                                      type_point point,
                                      bool human_player)
@@ -801,7 +801,7 @@ void advManager::doEventFreeArtifact(hero* current_hero,
                      NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_ARTIFACT, artifact, -1, 0, -1, 0, -1, 0);
     }
-    giveArtifact(current_hero, point, human_player);
+    GiveArtifact(current_hero, point, human_player);
 }
 
 // DC events.cpp:518 reads the artifact guard-count bitfield into int amount;
@@ -810,7 +810,7 @@ void advManager::doEventFreeArtifact(hero* current_hero,
 VA(0x0049ea40, 0x304)
 DC_ADDRESS(0x0908dc, 0x1fc)
 MAC_ADDRESS(0x0a9dcc, 0x290)
-void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell,
+void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
                                   type_point point, bool human_player)
 {
     TCreatureType monster_type = cell->GetArtifactDefender();
@@ -836,7 +836,7 @@ void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    if (combatMonsterEvent(current_hero, monster_type, &amount, cell, point,
+    if (CombatMonsterEvent(current_hero, monster_type, &amount, cell, point,
                            eCreatureNone, 0, 0,
                            eCreatureNone, 0, 0))
         return;
@@ -848,13 +848,13 @@ void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell,
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_ARTIFACT, artifact, -1, 0, -1, 0, -1, 0);
     }
-    giveArtifact(current_hero, point, human_player);
+    GiveArtifact(current_hero, point, human_player);
 }
 
 VA(0x0049ed50, 0x2E8)
 DC_ADDRESS(0x090ad8, 0x180)
 MAC_ADDRESS(0x0aa05c, 0x260)
-void advManager::payForArtifact(hero* current_hero, NewmapCell* cell,
+void advManager::PayForArtifact(hero* current_hero, NewmapCell* cell,
                                 type_point point, const char* dialog_text,
                                 short gold_cost, short resource_cost,
                                 bool human_player)
@@ -898,13 +898,13 @@ void advManager::payForArtifact(hero* current_hero, NewmapCell* cell,
 
     resources[GOLD] -= gold_cost;
     resources[resourceType] -= resource_cost;
-    giveArtifact(current_hero, point, human_player);
+    GiveArtifact(current_hero, point, human_player);
 }
 
 VA(0x0049f040, 0x23)
 DC_ADDRESS(0x090d10, 0x24)
 MAC_ADDRESS(0x0aa36c, 0x20)  // decorated identity + event-pool index arithmetic
-TreasureData* advManager::getTreasureData(NewmapCell* cell) const
+TreasureData* advManager::get_treasure_data(NewmapCell* cell) const
 {
     return &map->CustomTreasureList[(cell->m_extraInfo >> 19) & 0xfff];
 }
@@ -920,10 +920,10 @@ TreasureData* advManager::getTreasureData(NewmapCell* cell) const
 VA(0x0049f070, 0x765)
 DC_ADDRESS(0x090d34, 0x3ce)
 MAC_ADDRESS(0x0aa38c, 0x590)  // dc-bracket forced, ret 0x10=p5
-void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
+void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                                   type_point point, bool human_player)
 {
-    TreasureData* treasure = getTreasureData(cell);
+    TreasureData* treasure = get_treasure_data(cell);
     short artifactId = cell->GetArtifactIndex();
 
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
@@ -975,7 +975,7 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
             return;
         }
 
-        if (doCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
+        if (DoCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
                      &treasure->Guardians, -1, true, false))
             return;
         current_hero->checkLevel();
@@ -986,7 +986,7 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
         }
-        giveArtifact(current_hero, point, human_player);
+        GiveArtifact(current_hero, point, human_player);
         return;
     }
 
@@ -1000,22 +1000,22 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
     }
-    giveArtifact(current_hero, point, human_player);
+    GiveArtifact(current_hero, point, human_player);
 }
 
 // Dreamcast events.cpp:629-641 emits DoArtifactSkillRequirement as a
-// separate helper; Mac doEventArtifact calls it twice; inlined at both
+// separate helper; Mac DoEventArtifact calls it twice; inlined at both
 // retail call sites.
 // Its success arm calls DoEventFreeArtifact and its refusal names a short
 // artifact; retail's skill-success dialogs read g_artifactEventText.
 DC_ADDRESS(0x090c58, 0xb8)
 MAC_ADDRESS(0x0aa2bc, 0xb0)
-void advManager::doArtifactSkillRequirement(
+void advManager::DoArtifactSkillRequirement(
     hero* currentHero, NewmapCell* cell, type_point point,
     int skill, const char* dialogText, bool humanPlayer)
 {
     if (currentHero->getSecondarySkill(TSecondarySkill(skill))) {
-        doEventFreeArtifact(currentHero, cell, point, humanPlayer);
+        DoEventFreeArtifact(currentHero, cell, point, humanPlayer);
     } else if (humanPlayer) {
         short artifact = cell->GetArtifactIndex();
         sprintf(gText, dialogText, akArtifactTraits[artifact].m_name);
@@ -1026,13 +1026,13 @@ void advManager::doArtifactSkillRequirement(
 
 // E:\gamedcs\events.cpp:760. The Dreamcast signature and helper roster
 // identify the source surface. This is the ordinary artifact event
-// dispatcher. doEventFreeArtifact loads its artifact inside the
+// dispatcher. DoEventFreeArtifact loads its artifact inside the
 // human-player block (DC events.cpp:501). GiveArtifact is inlined in the
 // free arm and called in the skill arms.
 VA(0x0049f7e0, 0x2A4)
 DC_ADDRESS(0x091104, 0x1b8)
 MAC_ADDRESS(0x0aa91c, 0x260)  // anchor-callee DoCustomArtifact+FightForArtifact, ret 0x10=p5
-void advManager::doEventArtifact(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventArtifact(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
     if (current_hero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY) {
@@ -1044,42 +1044,42 @@ void advManager::doEventArtifact(hero* current_hero, NewmapCell* cell,
     }
 
     if (cell->IsCustomized()) {
-        doCustomArtifact(current_hero, cell, point, human_player);
+        DoCustomArtifact(current_hero, cell, point, human_player);
         return;
     }
     if (cell->IsDefendedArtifact()) {
-        fightForArtifact(current_hero, cell, point, human_player);
+        FightForArtifact(current_hero, cell, point, human_player);
         return;
     }
 
     switch (cell->GetArtifactPrice()) {
     case const_free_artifact:
-        doEventFreeArtifact(current_hero, cell, point, human_player);
+        DoEventFreeArtifact(current_hero, cell, point, human_player);
         break;
     case const_artifact_requires_wisdom:
-        doArtifactSkillRequirement(
+        DoArtifactSkillRequirement(
             current_hero, cell, point, eSecSkillWisdom,
             (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_WISDOM_FORMAT],
             human_player);
         break;
     case const_artifact_requires_leadership:
-        doArtifactSkillRequirement(
+        DoArtifactSkillRequirement(
             current_hero, cell, point, eSecSkillLeadership,
             (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_LEADERSHIP_FORMAT],
             human_player);
         break;
     case const_artifact_costs_2000:
-        payForArtifact(current_hero, cell, point,
+        PayForArtifact(current_hero, cell, point,
                        (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_COST_2000_FORMAT],
                        2000, 0, human_player);
         break;
     case const_artifact_costs_2500:
-        payForArtifact(current_hero, cell, point,
+        PayForArtifact(current_hero, cell, point,
                        (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_COST_2500_FORMAT],
                        2500, 3, human_player);
         break;
     case const_artifact_costs_3000:
-        payForArtifact(current_hero, cell, point,
+        PayForArtifact(current_hero, cell, point,
                        (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_COST_3000_FORMAT],
                        3000, 5, human_player);
         break;
@@ -1096,15 +1096,15 @@ void aiJoinDecision(hero* current_hero, TCreatureType creature,
 void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flag);
 
 // DC and Mac
-// place showRewards before addReward and giveBlackBoxReward. Restoring
+// place show_rewards before add_reward and GiveBlackBoxReward. Restoring
 // that ordinary body order is byte-flat. The threshold compares through the
 // implicit unsigned conversion (DC cmp/hs, Mac cmplw); the former explicit
 // static_cast was a stub-era spelling that made this body one cb heavier
-// and kept giveBlackBoxReward's sixth addReward from expanding it.
+// and kept GiveBlackBoxReward's sixth add_reward from expanding it.
 VA(0x004a0b00, 0x112)
 DC_ADDRESS(0x0912bc, 0x4a)
 MAC_ADDRESS(0x0aab7c, 0x7c)
-static void showRewards(std::string& text,
+static void show_rewards(std::string& text,
                         std::vector<type_dialog_resource>& rewards,
                         long threshold)
 {
@@ -1122,7 +1122,7 @@ static void showRewards(std::string& text,
 // `!text.length()` is byte-flat.
 DC_ADDRESS(0x091308, 0x84)
 MAC_ADDRESS(0x0aabf8, 0x88)
-static void addReward(std::string& text, const std::string& alternate,
+static void add_reward(std::string& text, const std::string& alternate,
                       std::vector<type_dialog_resource>& rewards,
                       EGameResource resource, long qualifier)
 {
@@ -1132,7 +1132,7 @@ static void addReward(std::string& text, const std::string& alternate,
     rewards.push_back(reward);
     if (text.length() == 0)
         text = alternate;
-    showRewards(text, rewards, 8);
+    show_rewards(text, rewards, 8);
 }
 
 // E:\gamedcs\events.cpp:852
@@ -1148,10 +1148,10 @@ static void addReward(std::string& text, const std::string& alternate,
 // Removing throwaway enum-conversion aliases is byte-flat. Four expression
 // states reproduce four objects; the direct string assignment below restores
 // the native lifetime. Remaining vector/string inline decisions are unresolved.
-// 2026-10-09 replay: retail expands the showRewards nested in the sixth
-// addReward (trace site 104, budget 75 against cost 77). A root cb of
+// 2026-10-09 replay: retail expands the show_rewards nested in the sixth
+// add_reward (trace site 104, budget 75 against cost 77). A root cb of
 // 2381..2440 (now 2350) flips exactly that site; more also expands earlier
-// showRewards and the erase at site 362.
+// show_rewards and the erase at site 362.
 // One function-scope int i counts every loop: retail homes the secondary
 // skill and creature counters in the same frame slot (-0x24), and DC keeps
 // the primary and secondary counters in one register (r13). Separate loop
@@ -1167,8 +1167,8 @@ static void addReward(std::string& text, const std::string& alternate,
 // and 1041 although hero::get_secondary_skill exists out of line (ai_player)
 // and this body keeps every other header inline (is_in_spellbook, size,
 // c_str, Dismiss) as a call, so the skill tests index SSLevel. With
-// showRewards' implicit threshold conversion, retail's sixth addReward now
-// expands its showRewards: 97.79 -> 99.37%. The post-spell showRewards
+// show_rewards' implicit threshold conversion, retail's sixth add_reward now
+// expands its show_rewards: 97.79 -> 99.37%. The post-spell show_rewards
 // then still expanded erase (budget 69 against cost 69); a root cb of
 // 2332..2336 (then 2344) keeps the call. Dreamcast's scope depths supply
 // it: a guarded statement sits one level below its test when unbraced and
@@ -1183,7 +1183,7 @@ static void addReward(std::string& text, const std::string& alternate,
 VA(0x0049fa90, 0x106B)
 DC_ADDRESS(0x09138c, 0x870)
 MAC_ADDRESS(0x0aac80, 0xab0)  // dc-bracket forced, ret 0x18=p7 + format_string reward text
-bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
+bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
     NewmapCell* cell, type_point point, bool human_player,
     BlackBoxData* BlackBox)
 {
@@ -1200,14 +1200,14 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
         experienceGained = current_hero->getExperienceBonusFactor()
               * BlackBox->ExperienceBonus;
         if (human_player)
-            addReward(msg, alternate, rewards, RES_EXPERIENCE, experienceGained);
+            add_reward(msg, alternate, rewards, RES_EXPERIENCE, experienceGained);
         rewardGiven = true;
     }
 
     for (i = 0; i < kNumPrimarySkills; i++) {
         if (BlackBox->PrimarySkillBonus[i] > 0) {
             if (human_player)
-                addReward(msg, alternate, rewards,
+                add_reward(msg, alternate, rewards,
                           EGameResource(RES_PRIMARY_SKILL_ATTACK + i),
                            BlackBox->PrimarySkillBonus[i]);
             current_hero->adjustPrimarySkill(i, BlackBox->PrimarySkillBonus[i]);
@@ -1232,7 +1232,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
         if (!skillGiven)
             continue;
         if (human_player)
-            addReward(msg, alternate, rewards, RES_SECONDARY_SKILL,
+            add_reward(msg, alternate, rewards, RES_SECONDARY_SKILL,
                        skill * 3 + level + 2);
         rewardGiven = true;
     }
@@ -1250,7 +1250,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
                                       current_hero->name);
         }
         if (human_player && amount != 0)
-            addReward(msg, alternate, rewards, RES_MANA, amount);
+            add_reward(msg, alternate, rewards, RES_MANA, amount);
         current_hero->mana += amount;
         rewardGiven = true;
     }
@@ -1258,12 +1258,12 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
     if (BlackBox->MoraleBonus != 0) {
         if (human_player) {
             if (BlackBox->MoraleBonus < 0) {
-                addReward(msg, format_string(
+                add_reward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_MORALE_FORMAT),
                     current_hero->name), rewards, RES_BAD_MORALE,
                            BlackBox->MoraleBonus);
             } else {
-                addReward(msg, format_string(
+                add_reward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_MORALE_FORMAT),
                     current_hero->name), rewards, RES_GOOD_MORALE,
                            BlackBox->MoraleBonus);
@@ -1276,12 +1276,12 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
     if (BlackBox->LuckBonus != 0) {
         if (human_player) {
             if (BlackBox->LuckBonus < 0) {
-                addReward(msg, format_string(
+                add_reward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_LUCK_FORMAT),
                     current_hero->name), rewards, RES_BAD_LUCK,
                            BlackBox->LuckBonus);
             } else {
-                addReward(msg, format_string(
+                add_reward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_LUCK_FORMAT),
                     current_hero->name), rewards, RES_GOOD_LUCK,
                            BlackBox->LuckBonus);
@@ -1290,18 +1290,18 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
         current_hero->luckBonus += BlackBox->LuckBonus;
         rewardGiven = true;
     }
-    showRewards(msg, rewards, 1);
+    show_rewards(msg, rewards, 1);
 
     for (i = 0; i < NUM_RESOURCES; i++) {
         if (BlackBox->ResQty[i] != 0) {
             if (human_player) {
                 if (BlackBox->ResQty[i] > 0)
-                    addReward(msg, format_string(
+                    add_reward(msg, format_string(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT),
                         current_hero->name), rewards, EGameResource(i),
                                BlackBox->ResQty[i]);
                 else
-                    addReward(msg, format_string(
+                    add_reward(msg, format_string(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LOSE_TREASURE_FORMAT),
                         current_hero->name), rewards, EGameResource(i),
                                BlackBox->ResQty[i] - 100000);
@@ -1310,13 +1310,13 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             rewardGiven = true;
         }
     }
-    showRewards(msg, rewards, 1);
+    show_rewards(msg, rewards, 1);
 
     type_artifact artifact(eArtifactNone);
     for (i = 0; i < BlackBox->Artifacts.size(); i++) {
         if (current_hero->getNumberInBackpack(true) < HERO_BACKPACK_CAPACITY) {
             if (human_player)
-                addReward(msg, format_string(
+                add_reward(msg, format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_GAIN_TREASURE_FORMAT),
                     current_hero->name), rewards, RES_ARTIFACT,
                            BlackBox->Artifacts[i]);
@@ -1327,7 +1327,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             rewardGiven = true;
         }
     }
-    showRewards(msg, rewards, 1);
+    show_rewards(msg, rewards, 1);
 
     if (current_hero->isWieldingArtifact(eArtifactSpellbook)) {
         for (i = 0; i < BlackBox->Spells.size(); i++) {
@@ -1344,7 +1344,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
                             g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELLS_FORMAT),
                             current_hero->name);
                     }
-                    addReward(msg, format_string(
+                    add_reward(msg, format_string(
                         g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_LEARN_SPELL_FORMAT),
                         current_hero->name), rewards, RES_SPELL,
                                BlackBox->Spells[i]);
@@ -1354,7 +1354,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             }
         }
     }
-    showRewards(msg, rewards, 1);
+    show_rewards(msg, rewards, 1);
 
     bool joinDialogNeeded = false;
     armyGroup newCreatures = BlackBox->Creatures;
@@ -1379,7 +1379,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
                 alternate = format_string(
                     g_adventureEventText->GetText(ADV_EVENT_TEXT_BLACK_BOX_CREATURES_JOIN_FORMAT),
                     GetArmyName(type, 2), current_hero->name);
-            addReward(msg, alternate, rewards, RES_MONSTER,
+            add_reward(msg, alternate, rewards, RES_MONSTER,
                        MAKELONG(type, amount));
         }
         if (current_hero->heroArmy.Add(type, amount, -1)) {
@@ -1414,7 +1414,7 @@ VA_COMPGEN(0x005b8cc0, 0x0f, STD_CONSTRUCT, type_dialog_resource)
 VA(0x004a0c20, 0x23)
 DC_ADDRESS(0x091bfc, 0x1c)
 MAC_ADDRESS(0x0ab730, 0x1c)  // decorated identity + event-pool index arithmetic
-BlackBoxData* advManager::getBlackBox(const ExtraInfoUnion* cell) const
+BlackBoxData* advManager::get_black_box(const ExtraInfoUnion* cell) const
 {
     unsigned index = cell->m_value & 0x3ff;
     return &map->BlackBoxList[index];
@@ -1426,7 +1426,7 @@ BlackBoxData* advManager::getBlackBox(const ExtraInfoUnion* cell) const
 VA(0x004a0c50, 0x277)
 DC_ADDRESS(0x091c18, 0x1a0)
 MAC_ADDRESS(0x0ab74c, 0x268)
-void advManager::doEventBlackBox(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventBlackBox(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
     BlackBoxData* BlackBox = cell->getBlackBox();
@@ -1448,13 +1448,13 @@ void advManager::doEventBlackBox(hero* current_hero, NewmapCell* cell,
             NormalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GUARDED],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        if (doCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
+        if (DoCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
                      &BlackBox->Guardians, -1, true, false))
             return;
         current_hero->checkLevel();
     }
 
-    if (!giveBlackBoxReward("", current_hero, cell, point,
+    if (!GiveBlackBoxReward("", current_hero, cell, point,
                             human_player, BlackBox)) {
         if (human_player)
             NormalDialog(
@@ -1462,13 +1462,13 @@ void advManager::doEventBlackBox(hero* current_hero, NewmapCell* cell,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 VA(0x004a0ed0, 0x13D)
 DC_ADDRESS(0x091db8, 0x18c)
 MAC_ADDRESS(0x0ab9b4, 0x1f0)
-void advManager::handleMapEvent(hero* current_hero, NewmapCell* cell,
+void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
     unsigned index = cell->m_extraInfo & 0x3ff;
@@ -1487,13 +1487,13 @@ void advManager::handleMapEvent(hero* current_hero, NewmapCell* cell,
                 text = "";
             }
         }
-        if (doCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
+        if (DoCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
                      &blackBox->Guardians, -1, true, false))
             return;
         current_hero->checkLevel();
     }
 
-    giveBlackBoxReward(text, current_hero, cell, point, human_player,
+    GiveBlackBoxReward(text, current_hero, cell, point, human_player,
                        blackBox);
 
     if (cell->m_extraInfo & 0x80000) {
@@ -1516,7 +1516,7 @@ void advManager::handleMapEvent(hero* current_hero, NewmapCell* cell,
 VA(0x004a1010, 0x10D)
 DC_ADDRESS(0x091f44, 0xa6)
 MAC_ADDRESS(0x0abba4, 0x148)
-void advManager::doEventBoat(hero* current_hero, NewmapCell* cell)
+void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
 {
     boat* heroBoat = gpGame->getBoat(cell->m_extraInfo);
 
@@ -1561,7 +1561,7 @@ void advManager::doEventBoat(hero* current_hero, NewmapCell* cell)
 VA(0x004a1120, 0x1C4)
 DC_ADDRESS(0x0922e8, 0xc6)
 MAC_ADDRESS(0x0ac3dc, 0x124)
-void advManager::doEventCampfire(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventCampfire(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
     int qty = cell->GetCampfireSize();
@@ -1574,7 +1574,7 @@ void advManager::doEventCampfire(hero* current_hero, NewmapCell* cell,
     current_hero->giveResource(GOLD, qty * 100);
     current_hero->giveResource(resource, qty);
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     if (human_player) {
         setEnvironmentOrigin(current_hero->getLocation(), 1);
     }
@@ -1583,7 +1583,7 @@ void advManager::doEventCampfire(hero* current_hero, NewmapCell* cell,
 VA(0x004a12f0, 0x1B3)
 DC_ADDRESS(0x0923b0, 0x190)
 MAC_ADDRESS(0x0ac500, 0x324)
-void advManager::doEventIdol(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventIdol(hero* current_hero, NewmapCell* cell,
                              bool human_player)
 {
     if (!(current_hero->flags & hero::HERO_FLAG_IDOL_LUCK)
@@ -1624,7 +1624,7 @@ void advManager::doEventIdol(hero* current_hero, NewmapCell* cell,
 VA(0x004a14b0, 0xEC)
 DC_ADDRESS(0x092540, 0xba)
 MAC_ADDRESS(0x0ac824, 0x154)
-void advManager::doEventCoverOfDarkness(NewmapCell* cell, type_point point,
+void advManager::DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
                                         bool human_player)
 {
     if (human_player)
@@ -1644,7 +1644,7 @@ void advManager::doEventCoverOfDarkness(NewmapCell* cell, type_point point,
 VA(0x004a15a0, 0x301)
 DC_ADDRESS(0x0925fc, 0x218)
 MAC_ADDRESS(0x0ac978, 0x274)
-void advManager::doEventCreatureBank(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
                                      type_point point, bool human_player)
 {
     std::string name = g_constCreatureBankTraits[cell->objectIndex].m_name;
@@ -1674,7 +1674,7 @@ void advManager::doEventCreatureBank(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    creatureBankEvent(current_hero, cell, "", point,
+    CreatureBankEvent(current_hero, cell, "", point,
                       human_player);
 }
 
@@ -1692,7 +1692,7 @@ void advManager::doEventCreatureBank(hero* current_hero, NewmapCell* cell,
 VA(0x004a18b0, 0x79A)
 DC_ADDRESS(0x092814, 0x52a)
 MAC_ADDRESS(0x0acbec, 0x7c8)  // dc-bracket forced, ret 0x10=p5
-void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                                           type_point point, bool human_player)
 {
     TAdventureObjectType generatorCount = cell->type;
@@ -1731,7 +1731,7 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
             } else if (aiValueOfEvent(current_hero, point) <= 0) {
                 return;
             }
-            if (doCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
+            if (DoCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
                          &currentGenerator.guards, -1, true, false))
                 return;
         }
@@ -1797,7 +1797,7 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
             if (!canRecruit)
                 return;
         }
-        generatorEvent(current_hero, cell, point);
+        GeneratorEvent(current_hero, cell, point);
     } else {
         if (currentGenerator.getOwner() == g_netLocalGamePos
             || currentGenerator.getOwner() < 0)
@@ -1811,7 +1811,7 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
 VA(0x004a2050, 0xE4)
 DC_ADDRESS(0x092d40, 0xac)
 MAC_ADDRESS(0x0ad3b4, 0x224)
-void advManager::doEventDefenseTower(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventDefenseTower(hero* current_hero, NewmapCell* cell,
                                      bool human_player)
 {
     if (current_hero->DefenseTowerFlags & (1 << cell->m_extraInfo)) {
@@ -1836,7 +1836,7 @@ void advManager::doEventDefenseTower(hero* current_hero, NewmapCell* cell,
 VA(0x004a2140, 0xE8)
 DC_ADDRESS(0x092dec, 0x11a)
 MAC_ADDRESS(0x0ad5d8, 0x18c)
-void advManager::doEventDragonCity(hero* current_hero, NewmapCell* cell,
+void advManager::do_event_dragon_city(hero* current_hero, NewmapCell* cell,
                                    type_point point, bool human_player)
 {
     cell->SetCellVisited(current_hero->playerOwner);
@@ -1858,14 +1858,14 @@ void advManager::doEventDragonCity(hero* current_hero, NewmapCell* cell,
 
     if (!human_player && aiValueOfEvent(current_hero, point) <= 0)
         return;
-    creatureBankEvent(current_hero, cell, "", point,
+    CreatureBankEvent(current_hero, cell, "", point,
                       human_player);
 }
 
 VA(0x004a2230, 0x250)
 DC_ADDRESS(0x092fa8, 0x184)
 MAC_ADDRESS(0x0ad964, 0x234)
-void advManager::doEventFlotsam(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventFlotsam(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
     switch (cell->m_extraInfo) {
@@ -1901,13 +1901,13 @@ void advManager::doEventFlotsam(hero* current_hero, NewmapCell* cell,
         break;
     }
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 VA(0x004a2480, 0x16C)
 DC_ADDRESS(0x09312c, 0x16a)
 MAC_ADDRESS(0x0adb98, 0x318)
-void advManager::doEventFountain(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::DoEventFountain(hero* currentHero, ExtraInfoUnion* cell,
                                  bool humanPlayer)
 {
     cell->SetCellVisited(currentHero->playerOwner);
@@ -1959,7 +1959,7 @@ void advManager::doEventFountain(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a25f0, 0x113)
 DC_ADDRESS(0x093298, 0xce)
 MAC_ADDRESS(0x0adeb0, 0x24c)
-void advManager::doEventFountainOfYouth(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventFountainOfYouth(hero* current_hero, NewmapCell* cell,
                                         bool human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_FOUNTAIN_OF_YOUTH) {
@@ -1986,7 +1986,7 @@ void advManager::doEventFountainOfYouth(hero* current_hero, NewmapCell* cell,
 VA(0x004a2710, 0xE4)
 DC_ADDRESS(0x093368, 0xfc)
 MAC_ADDRESS(0x0ae0fc, 0x224)
-void advManager::doEventGarden(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventGarden(hero* current_hero, NewmapCell* cell,
                                bool human_player)
 {
     if (current_hero->GardenOfRevelationFlags & (1 << cell->m_extraInfo)) {
@@ -2007,10 +2007,10 @@ void advManager::doEventGarden(hero* current_hero, NewmapCell* cell,
 }
 
 // Dreamcast keeps these object visitors as named source boundaries; Mac
-// retains their bodies, and retail inlines them in dispatchEvent.
+// retains their bodies, and retail inlines them in DispatchEvent.
 DC_ADDRESS(0x091fec, 0xf4)
 MAC_ADDRESS(0x0abcec, 0x138)
-inline void advManager::doEventBorderGuard(type_point point, NewmapCell* cell,
+inline void advManager::DoEventBorderGuard(type_point point, NewmapCell* cell,
                                            unsigned char human_player)
 {
     unsigned char visitedFlags =
@@ -2023,7 +2023,7 @@ inline void advManager::doEventBorderGuard(type_point point, NewmapCell* cell,
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 return;
         }
-        eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     } else if (human_player) {
         NormalDialog(g_adventureEventText->GetText(
                          ADV_EVENT_TEXT_BORDER_GUARD_DENIED),
@@ -2031,7 +2031,7 @@ inline void advManager::doEventBorderGuard(type_point point, NewmapCell* cell,
     }
 }
 
-// Mac's separate border-gate visitor, called by dispatchEvent; this body
+// Mac's separate border-gate visitor, called by DispatchEvent; this body
 // does not use point. The earlier Dreamcast build has no named body.
 MAC_ADDRESS(0x0abe24, 0x9c)
 void advManager::doEventBorderGate(type_point, NewmapCell* cell,
@@ -2048,7 +2048,7 @@ void advManager::doEventBorderGate(type_point, NewmapCell* cell,
 
 DC_ADDRESS(0x0920e0, 0xa6)
 MAC_ADDRESS(0x0abec0, 0x130)
-inline void advManager::doEventBorderTent(NewmapCell* cell,
+inline void advManager::DoEventBorderTent(NewmapCell* cell,
                                           unsigned char human_player)
 {
     if (gpGame->GuardFlags[cell->objectIndex]
@@ -2068,7 +2068,7 @@ inline void advManager::doEventBorderTent(NewmapCell* cell,
 
 DC_ADDRESS(0x092188, 0x96)
 MAC_ADDRESS(0x0abff0, 0x1f0)
-inline void advManager::doEventBouy(hero* current_hero, NewmapCell* cell,
+inline void advManager::DoEventBouy(hero* current_hero, NewmapCell* cell,
                                     unsigned char human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_BUOY) {
@@ -2090,7 +2090,7 @@ inline void advManager::doEventBouy(hero* current_hero, NewmapCell* cell,
 
 DC_ADDRESS(0x092220, 0xc8)
 MAC_ADDRESS(0x0ac1e0, 0x1fc)
-inline void advManager::doEventCloverField(hero* current_hero,
+inline void advManager::DoEventCloverField(hero* current_hero,
                                            NewmapCell* cell,
                                            unsigned char human_player)
 {
@@ -2114,7 +2114,7 @@ inline void advManager::doEventCloverField(hero* current_hero,
 
 DC_ADDRESS(0x092f08, 0x9e)
 MAC_ADDRESS(0x0ad764, 0x200)
-inline void advManager::doEventFaerieRing(hero* current_hero,
+inline void advManager::DoEventFaerieRing(hero* current_hero,
                                           NewmapCell* cell,
                                           unsigned char human_player)
 {
@@ -2156,7 +2156,7 @@ inline bool spell_level_order::operator()(ESpellId first,
 // only philai callee, taking the same pair in the same registers, and it
 // is the AI's alternative to the human's HeroSwap on the very same
 // branch. Declared file locally, the AI_approximate_strength precedent.
-static void exchangeSpells(hero* first_hero, hero* second_hero);
+static void exchange_spells(hero* first_hero, hero* second_hero);
 void aiFriendlyHeroMeeting(hero* current_hero, hero* otherHero);
 
 // game::GetHero is inlined at the top - its `-1` arm gives the null hero
@@ -2167,7 +2167,7 @@ void aiFriendlyHeroMeeting(hero* current_hero, hero* otherHero);
 VA(0x004a2800, 0x13F)
 DC_ADDRESS(0x0939bc, 0x15a)
 MAC_ADDRESS(0x0aeab8, 0x1c0)
-void advManager::doEventHero(hero* current_hero, NewmapCell* cell,
+void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player)
 {
     demobilizeCurrHero(false, true);
@@ -2179,20 +2179,20 @@ void advManager::doEventHero(hero* current_hero, NewmapCell* cell,
     }
 
     if (gpGame->onSameTeam(target_hero->playerOwner, g_netLocalGamePos)) {
-        exchangeSpells(current_hero, target_hero);
+        exchange_spells(current_hero, target_hero);
         if (human_player)
-            heroSwap(current_hero, target_hero);
+            HeroSwap(current_hero, target_hero);
         else
             aiFriendlyHeroMeeting(current_hero, target_hero);
         return;
     }
 
     if (gpGame->getTownId(point.x, point.y, point.z) >= 0) {
-        townEvent(cell, point, human_player);
+        TownEvent(cell, point, human_player);
         return;
     }
 
-    doCombat(point, current_hero, &current_hero->heroArmy, target_hero->playerOwner, NULL,
+    DoCombat(point, current_hero, &current_hero->heroArmy, target_hero->playerOwner, NULL,
              target_hero, &target_hero->heroArmy, -1, true, false);
 }
 
@@ -2219,7 +2219,7 @@ void advManager::doEventHero(hero* current_hero, NewmapCell* cell,
 VA(0x004a2940, 0x85C)
 DC_ADDRESS(0x093464, 0x556)
 MAC_ADDRESS(0x0ae320, 0x6dc)  // anchor-callee from do_event_hero + full retail semantics
-static void exchangeSpells(hero* first_hero, hero* second_hero)
+static void exchange_spells(hero* first_hero, hero* second_hero)
 {
     const int magicScholarLevel = cppMax(
         first_hero->getSecondarySkill(eSecSkillMagicScholar),
@@ -2335,7 +2335,7 @@ static void exchangeSpells(hero* first_hero, hero* second_hero)
 VA(0x004a31a0, 0xDF)
 DC_ADDRESS(0x093b18, 0xde)
 MAC_ADDRESS(0x0aec78, 0x170)
-void advManager::doEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::DoEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
                                bool humanPlayer)
 {
     short itemId = cell->GetItemId();
@@ -2362,7 +2362,7 @@ void advManager::doEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a3280, 0x15C)
 DC_ADDRESS(0x093bf8, 0x13a)
 MAC_ADDRESS(0x0aede8, 0x2ac)
-void advManager::doEventLibrary(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventLibrary(hero* current_hero, NewmapCell* cell,
                                 bool human_player)
 {
     unsigned long visit = 1 << cell->m_extraInfo;
@@ -2400,7 +2400,7 @@ TPrimarySkill aiChooseMagicSkill(hero* current_hero);
 VA(0x004a33e0, 0x1AD)
 DC_ADDRESS(0x093db0, 0x1bc)
 MAC_ADDRESS(0x0af1a8, 0x330)
-void advManager::doEventMagicSchool(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
                                     type_point point, bool human_player)
 {
     if (current_hero->MagicSchoolFlags & (1 << cell->m_extraInfo)) {
@@ -2453,7 +2453,7 @@ void advManager::doEventMagicSchool(hero* current_hero, NewmapCell* cell,
 VA(0x004a3590, 0x19C)
 DC_ADDRESS(0x093f6c, 0x11c)
 MAC_ADDRESS(0x0af4d8, 0x330)
-void advManager::doEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::DoEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
                                     bool humanPlayer)
 {
     game* g = gpGame;
@@ -2491,7 +2491,7 @@ void advManager::doEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a3730, 0x17E)
 DC_ADDRESS(0x094088, 0x140)
 MAC_ADDRESS(0x0af808, 0x304)
-void advManager::doEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::DoEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
                                   bool humanPlayer)
 {
     if (currentHero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL) {
@@ -2527,7 +2527,7 @@ void advManager::doEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a38b0, 0xE4)
 DC_ADDRESS(0x0941c8, 0xac)
 MAC_ADDRESS(0x0afb0c, 0x224)
-void advManager::doEventMercenaryCamp(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventMercenaryCamp(hero* current_hero, NewmapCell* cell,
                                       bool human_player)
 {
     if (current_hero->MercCampFlags & (1 << cell->m_extraInfo)) {
@@ -2552,7 +2552,7 @@ void do_monster_join_dialog(hero* inHero, armyGroup* monsters, int flag);
 VA(0x004a39a0, 0x21D)
 DC_ADDRESS(0x094314, 0x1c0)
 MAC_ADDRESS(0x0aff30, 0x368)
-void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
+void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
                              type_point point, bool human)
 {
     mine* currentMine = gpGame->getMine(cell->m_extraInfo);
@@ -2583,7 +2583,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
         if (currentMine->playerOwner < 0
             && currentMine->m_guards.GetNumArmies() == 1) {
             int guardCount = currentMine->m_guards.numTroops[0];
-            if (combatMonsterEvent(
+            if (CombatMonsterEvent(
                     current_hero, currentMine->m_guards.armies[0],
                     &guardCount, cell, point,
                     eCreatureNone, 0, 0,
@@ -2596,7 +2596,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
                 NormalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MINE_CLEARED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        } else if (doCombat(point, current_hero, &current_hero->heroArmy,
+        } else if (DoCombat(point, current_hero, &current_hero->heroArmy,
                             currentMine->playerOwner, NULL, NULL,
                             &currentMine->m_guards, -1, true, false)) {
             return;
@@ -2615,7 +2615,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
 VA(0x004a3bc0, 0xDC)
 DC_ADDRESS(0x0944d4, 0xc8)
 MAC_ADDRESS(0x0b0298, 0x168)
-void advManager::doEventMysticalGarden(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::DoEventMysticalGarden(hero* currentHero, ExtraInfoUnion* cell,
                                        bool humanPlayer)
 {
     // Retail records the visit before the empty-garden branch; Dreamcast's
@@ -2644,7 +2644,7 @@ void advManager::doEventMysticalGarden(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a3ca0, 0x11C)
 DC_ADDRESS(0x09459c, 0x116)
 MAC_ADDRESS(0x0b0400, 0x24c)
-void advManager::doEventOasis(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventOasis(hero* current_hero, NewmapCell* cell,
                               bool human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_OASIS) {
@@ -2671,7 +2671,7 @@ void advManager::doEventOasis(hero* current_hero, NewmapCell* cell,
 VA(0x004a3dc0, 0xE4)
 DC_ADDRESS(0x0946b4, 0xac)
 MAC_ADDRESS(0x0b064c, 0x224)
-void advManager::doEventPowerSchool(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventPowerSchool(hero* current_hero, NewmapCell* cell,
                                     bool human_player)
 {
     if (current_hero->PowerSchoolFlags & (1 << cell->m_extraInfo)) {
@@ -2694,7 +2694,7 @@ void advManager::doEventPowerSchool(hero* current_hero, NewmapCell* cell,
 VA(0x004a3eb0, 0x376)
 DC_ADDRESS(0x094760, 0x280)
 MAC_ADDRESS(0x0b0870, 0x348)
-void advManager::doEventPrison(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
                                type_point point, bool human_player)
 {
     int heroID = cell->m_extraInfo;
@@ -2704,7 +2704,7 @@ void advManager::doEventPrison(hero* current_hero, NewmapCell* cell,
             NormalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_PRISON_EMPTY],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
-        eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         return;
     }
 
@@ -2726,7 +2726,7 @@ void advManager::doEventPrison(hero* current_hero, NewmapCell* cell,
     animCtrPaused = 1;
     completeDraw(false);
     updateScreen(0, 0);
-    eraseObj(cell, point, true);
+    EraseObj(cell, point, true);
 
     // The hero pool is indexed directly, with no getHero sentinel guard.
     hero* prisoner = &gpGame->heroPool[heroID];
@@ -2748,7 +2748,7 @@ void advManager::doEventPrison(hero* current_hero, NewmapCell* cell,
     cell->m_typeValue = 0;
     prisoner->obscureCell();
 
-    fizzleCenter(FIZZLE_SOUND_PICKUP);
+    FizzleCenter(FIZZLE_SOUND_PICKUP);
     animCtrPaused = oldAnimCtrPaused;
     ColorCyclingEnabled = oldColorCycling;
 
@@ -2763,7 +2763,7 @@ void advManager::doEventPrison(hero* current_hero, NewmapCell* cell,
 VA(0x004a4230, 0x28A)
 DC_ADDRESS(0x0949e0, 0x2ac)
 MAC_ADDRESS(0x0b0bb8, 0x368)
-void advManager::doEventPyramid(hero* current_hero, NewmapCell* cell,
+void advManager::do_event_pyramid(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
     if (human_player) {
@@ -2793,7 +2793,7 @@ void advManager::doEventPyramid(hero* current_hero, NewmapCell* cell,
     }
 
     int goldGolems = 40;
-    if (combatMonsterEvent(current_hero, eCreatureGoldGolem, &goldGolems, cell, point,
+    if (CombatMonsterEvent(current_hero, eCreatureGoldGolem, &goldGolems, cell, point,
                            eCreatureDiamondGolem, 20, 2,
                            eCreatureNone, 0, 0))
         return;
@@ -2833,7 +2833,7 @@ void advManager::doEventPyramid(hero* current_hero, NewmapCell* cell,
 VA(0x004a44c0, 0x136)
 DC_ADDRESS(0x094c8c, 0xf6)
 MAC_ADDRESS(0x0b0f20, 0x280)
-void advManager::doEventRallyFlag(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventRallyFlag(hero* current_hero, NewmapCell* cell,
                                   bool human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG) {
@@ -2865,7 +2865,7 @@ void aiRecruitRefugees(hero* currentHero, TCreatureType type, short* number);
 VA(0x004a4600, 0x17C)
 DC_ADDRESS(0x094d84, 0x11e)
 MAC_ADDRESS(0x0b11a0, 0x194)
-void advManager::doEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
                                     bool human_player)
 {
     if (!human_player) {
@@ -2890,17 +2890,17 @@ void advManager::doEventRefugeeCamp(hero* current_hero, NewmapCell* cell,
             return;
     }
 
-    cell->m_extraInfo = recruitEvent(current_hero,
+    cell->m_extraInfo = RecruitEvent(current_hero,
         TCreatureType(cell->objectIndex), cell->m_extraInfo);
 }
 
 VA(0x004a4780, 0x45D)
 DC_ADDRESS(0x094ea4, 0x288)
 MAC_ADDRESS(0x0b1334, 0x300)
-void advManager::doCustomResource(NewmapCell* cell, hero* current_hero,
+void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
                                   type_point point, bool human_player)
 {
-    TreasureData* treasure = getTreasureData(cell);
+    TreasureData* treasure = get_treasure_data(cell);
     int type = cell->objectIndex;
     int amount = cell->m_extraInfo & 0x7ffff;
     if (type == GOLD)
@@ -2920,7 +2920,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* current_hero,
             return;
         }
 
-        if (doCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
+        if (DoCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
                      &treasure->Guardians, -1, true, false))
             return;
         current_hero->checkLevel();
@@ -2934,7 +2934,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* current_hero,
                     prompt);
             bvResMsg(gText, type, amount);
         }
-        eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         return;
     }
 
@@ -2951,7 +2951,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* current_hero,
         bvResMsg(gText, type, amount);
     }
     current_hero->giveResource(type, amount);
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 // EraseAndFizzle is inlined here exactly as in the campfire, and runs
@@ -2959,11 +2959,11 @@ void advManager::doCustomResource(NewmapCell* cell, hero* current_hero,
 VA(0x004a4be0, 0x1D9)
 DC_ADDRESS(0x09512c, 0xc6)
 MAC_ADDRESS(0x0b1634, 0x128)
-void advManager::doEventResource(NewmapCell* cell, hero* current_hero,
+void advManager::DoEventResource(NewmapCell* cell, hero* current_hero,
                                  type_point point, bool human_player)
 {
     if (cell->IsCustomized()) {
-        doCustomResource(cell, current_hero, point, human_player);
+        DoCustomResource(cell, current_hero, point, human_player);
         return;
     }
 
@@ -2985,7 +2985,7 @@ void advManager::doEventResource(NewmapCell* cell, hero* current_hero,
         bvResMsg(gText, type, amount);
     }
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 // ONE text row serves all three arms; only the picture pair differs. The
@@ -2995,7 +2995,7 @@ void advManager::doEventResource(NewmapCell* cell, hero* current_hero,
 VA(0x004a4dc0, 0x263)
 DC_ADDRESS(0x0951f4, 0x1d8)
 MAC_ADDRESS(0x0b175c, 0x238)
-void advManager::doEventScholar(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventScholar(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
     ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
@@ -3039,13 +3039,13 @@ void advManager::doEventScholar(hero* current_hero, NewmapCell* cell,
         current_hero->adjustPrimarySkill(primary, 1);
     }
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 VA(0x004a5030, 0x26E)
 DC_ADDRESS(0x0953cc, 0x198)
 MAC_ADDRESS(0x0b1994, 0x228)
-void advManager::doEventSeaChest(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventSeaChest(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
     type_artifact artifact;
@@ -3085,13 +3085,13 @@ void advManager::doEventSeaChest(hero* current_hero, NewmapCell* cell,
         break;
     }
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 VA(0x004a52a0, 0x1DE)
 DC_ADDRESS(0x095564, 0xea)
 MAC_ADDRESS(0x0b1bbc, 0x174)
-void advManager::doEventSurvivor(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventSurvivor(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
     if (current_hero->getNumberInBackpack(true) < HERO_BACKPACK_CAPACITY) {
@@ -3114,7 +3114,7 @@ void advManager::doEventSurvivor(hero* current_hero, NewmapCell* cell,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 // The gold arm formats a general-text row with the pooled "%s." while the
@@ -3124,7 +3124,7 @@ void advManager::doEventSurvivor(hero* current_hero, NewmapCell* cell,
 VA(0x004a5480, 0x187)
 DC_ADDRESS(0x095650, 0x1ac)
 MAC_ADDRESS(0x0b1d30, 0x244)
-void advManager::doEventSkeleton(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::DoEventSkeleton(hero* currentHero, ExtraInfoUnion* cell,
                                  bool humanPlayer)
 {
     if (cell->SkeletonHasTreasure()) {
@@ -3166,7 +3166,7 @@ void advManager::doEventSkeleton(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a5610, 0x346)
 DC_ADDRESS(0x0957fc, 0x236)
 MAC_ADDRESS(0x0b1f74, 0x3fc)  // DC identity + unique call/CFG stream
-void advManager::doEventShrine(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventShrine(hero* current_hero, NewmapCell* cell,
                                const char* prompt, GlobalInfoFlags type,
                                bool human_player)
 {
@@ -3221,7 +3221,7 @@ int aiVisitSirens(const hero* current_hero, armyGroup& army);
 VA(0x004a5980, 0x100)
 DC_ADDRESS(0x095a34, 0x11e)
 MAC_ADDRESS(0x0b2370, 0x18c)
-void advManager::doEventSiren(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventSiren(hero* current_hero, NewmapCell* cell,
                               bool human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_SIRENS) {
@@ -3255,10 +3255,10 @@ void advManager::doEventSiren(hero* current_hero, NewmapCell* cell,
 VA(0x004a5a80, 0x41E)
 DC_ADDRESS(0x095b54, 0x2c0)
 MAC_ADDRESS(0x0b24fc, 0x328)  // dc-bracket forced, ret 0x10=p5
-void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell,
+void advManager::DoCustomSpellScroll(hero* current_hero, NewmapCell* cell,
                                      type_point point, bool human_player)
 {
-    TreasureData* treasure = getTreasureData(cell);
+    TreasureData* treasure = get_treasure_data(cell);
     int spell = cell->m_extraInfo & 0xff;
     // DC events.cpp:3136-3137 calls type_artifact(SpellID) for this scroll.
     type_artifact artifact(spell);
@@ -3275,7 +3275,7 @@ void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell,
             return;
         }
 
-        if (doCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
+        if (DoCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
                      &treasure->Guardians, -1, true, false))
             return;
         current_hero->checkLevel();
@@ -3289,7 +3289,7 @@ void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell,
         current_hero->giveArtifact(artifact, 1, 1);
         if (!human_player)
             AI_equip_artifacts(current_hero);
-        eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         return;
     }
 
@@ -3310,13 +3310,13 @@ void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell,
     current_hero->giveArtifact(artifact, 1, 1);
     if (!human_player)
         AI_equip_artifacts(current_hero);
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 VA(0x004a5ea0, 0x1F9)
 DC_ADDRESS(0x095e14, 0x102)
 MAC_ADDRESS(0x0b2824, 0x190)
-void advManager::doEventSpellScroll(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventSpellScroll(hero* current_hero, NewmapCell* cell,
                                     type_point point, bool human_player)
 {
     if (current_hero->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY) {
@@ -3328,7 +3328,7 @@ void advManager::doEventSpellScroll(hero* current_hero, NewmapCell* cell,
     }
 
     if (cell->IsCustomized()) {
-        doCustomSpellScroll(current_hero, cell, point, human_player);
+        DoCustomSpellScroll(current_hero, cell, point, human_player);
         return;
     }
 
@@ -3346,13 +3346,13 @@ void advManager::doEventSpellScroll(hero* current_hero, NewmapCell* cell,
     if (!human_player)
         AI_equip_artifacts(current_hero);
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
 VA(0x004a60a0, 0x160)
 DC_ADDRESS(0x095f18, 0x194)
 MAC_ADDRESS(0x0b29b4, 0x23c)
-void advManager::doEventStables(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
                                 bool human_player)
 {
     char granted = STABLES_NOTHING;
@@ -3399,7 +3399,7 @@ void advManager::doEventStables(hero* current_hero, NewmapCell* cell,
 VA(0x004a6200, 0x12C)
 DC_ADDRESS(0x0960ac, 0x12e)
 MAC_ADDRESS(0x0b2bf0, 0x280)
-void advManager::doEventTemple(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventTemple(hero* current_hero, NewmapCell* cell,
                                bool human_player)
 {
     if (!(current_hero->flags
@@ -3432,7 +3432,7 @@ void advManager::doEventTemple(hero* current_hero, NewmapCell* cell,
 VA(0x004a6330, 0x106)
 DC_ADDRESS(0x0961dc, 0x100)
 MAC_ADDRESS(0x0b2e70, 0x274)
-void advManager::doEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
                                         bool human_player)
 {
     if (current_hero->TrainingGroundFlags & (1 << cell->m_extraInfo)) {
@@ -3468,7 +3468,7 @@ unsigned char aiChooseResourceOrExperience(const hero* current_hero,
 VA(0x004a6440, 0xD8)
 DC_ADDRESS(0x0962dc, 0xfc)
 MAC_ADDRESS(0x0b30e4, 0x174)  // dc-bracket forced, ret 0xc=p4
-void advManager::doTreasureDialog(hero* current_hero, int amount,
+void advManager::DoTreasureDialog(hero* current_hero, int amount,
                                   bool human_player)
 {
     unsigned char takeGold;
@@ -3501,7 +3501,7 @@ void advManager::doTreasureDialog(hero* current_hero, int amount,
 VA(0x004a6520, 0x1ED)
 DC_ADDRESS(0x0963d8, 0xea)
 MAC_ADDRESS(0x0b3258, 0x164)
-void advManager::doEventTreasure(hero* current_hero, NewmapCell* cell,
+void advManager::DoEventTreasure(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
     if (cell->TreasureIsArtifact()) {
@@ -3519,13 +3519,13 @@ void advManager::doEventTreasure(hero* current_hero, NewmapCell* cell,
             if (!human_player)
                 AI_equip_artifacts(current_hero);
         } else {
-            doTreasureDialog(current_hero, 1000, human_player);
+            DoTreasureDialog(current_hero, 1000, human_player);
         }
     } else {
-        doTreasureDialog(current_hero, cell->GetTreasureSize(), human_player);
+        DoTreasureDialog(current_hero, cell->GetTreasureSize(), human_player);
     }
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     current_hero->checkLevel();
 }
 
@@ -3534,7 +3534,7 @@ void advManager::doEventTreasure(hero* current_hero, NewmapCell* cell,
 VA(0x004a6710, 0x29D)
 DC_ADDRESS(0x0964c4, 0x2be)
 MAC_ADDRESS(0x0b33bc, 0x480)
-void advManager::doEventTreeOfKnowledge(hero* currentHero,
+void advManager::DoEventTreeOfKnowledge(hero* currentHero,
                                         ExtraInfoUnion* cell,
                                         bool humanPlayer)
 {
@@ -3612,7 +3612,7 @@ void advManager::doEventTreeOfKnowledge(hero* currentHero,
 VA(0x004a69b0, 0x178)
 DC_ADDRESS(0x096784, 0x210)
 MAC_ADDRESS(0x0b383c, 0x204)
-void advManager::doEventWagon(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::DoEventWagon(hero* currentHero, ExtraInfoUnion* cell,
                               bool humanPlayer)
 {
     cell->SetCellVisited(currentHero->playerOwner);
@@ -3656,7 +3656,7 @@ int IsBaseCreature(TCreatureType monType);
 VA(0x004a6b30, 0x12A)
 DC_ADDRESS(0x096994, 0x180)
 MAC_ADDRESS(0x0b3a40, 0x1d8)
-void advManager::monstersGiveReward(hero* current_hero, NewmapCell* cell,
+void advManager::monsters_give_reward(hero* current_hero, NewmapCell* cell,
                                     bool human_player)
 {
     if (!cell->IsCustomized())
@@ -3703,27 +3703,27 @@ void advManager::monstersGiveReward(hero* current_hero, NewmapCell* cell,
 VA(0x004a6c60, 0x188)
 DC_ADDRESS(0x096b14, 0x104)
 MAC_ADDRESS(0x0b3c18, 0x10c)
-void advManager::monstersFight(hero* current_hero, NewmapCell* cell,
+void advManager::monsters_fight(hero* current_hero, NewmapCell* cell,
                                type_point point, bool human_player)
 {
     TCreatureType monType;
     monType = TCreatureType(cell->objectIndex);
     int numMons = cell->m_monsterInfo.qty;
-    int survived = combatMonsterEvent(current_hero, monType, &numMons,
+    int survived = CombatMonsterEvent(current_hero, monType, &numMons,
                                       cell, point,
                                       eCreatureNone, 0, 0,
                                       eCreatureNone, 0, 0);
     cell->m_monsterInfo.qty = numMons;
 
     if (!survived) {
-        monstersGiveReward(current_hero, cell, human_player);
+        monsters_give_reward(current_hero, cell, human_player);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                 current_hero, point))
             CheckEndGame(0);
     }
 
     if (numMons == 0)
-        eraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
+        EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
 }
 
 void aiJoinDecision(hero* current_hero, TCreatureType creature, short amount);
@@ -3739,7 +3739,7 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 VA(0x004a6df0, 0x20B)
 DC_ADDRESS(0x096c18, 0x13c)
 MAC_ADDRESS(0x0b3d24, 0x18c)
-void advManager::monstersFlee(hero* current_hero, NewmapCell* cell,
+void advManager::monsters_flee(hero* current_hero, NewmapCell* cell,
                               type_point point, bool human_player)
 {
     TCreatureType type;
@@ -3752,16 +3752,16 @@ void advManager::monstersFlee(hero* current_hero, NewmapCell* cell,
         NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
-            monstersFight(current_hero, cell, point, human_player);
+            monsters_fight(current_hero, cell, point, human_player);
             return;
         }
     } else if (aiValueOfEvent(current_hero, point) > 0) {
-        monstersFight(current_hero, cell, point, false);
+        monsters_fight(current_hero, cell, point, false);
         return;
     }
 
     gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
             current_hero, point))
         CheckEndGame(0);
@@ -3775,7 +3775,7 @@ void advManager::monstersFlee(hero* current_hero, NewmapCell* cell,
 VA(0x004a7000, 0x248)
 DC_ADDRESS(0x096d54, 0x198)
 MAC_ADDRESS(0x0b3eb0, 0x1fc)
-bool advManager::monstersJoin(hero* current_hero, NewmapCell* cell,
+bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
                               type_point point, bool want_to_fight,
                               bool human_player)
 {
@@ -3806,11 +3806,11 @@ bool advManager::monstersJoin(hero* current_hero, NewmapCell* cell,
             aiJoinDecision(current_hero, monType, numMons);
     }
 
-    monstersGiveReward(current_hero, cell, human_player);
+    monsters_give_reward(current_hero, cell, human_player);
     if (human_player)
         updBottomView(1, 1, 1);
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     return true;
 }
 
@@ -3821,7 +3821,7 @@ bool advManager::monstersJoin(hero* current_hero, NewmapCell* cell,
 VA(0x004a7250, 0x36F)
 DC_ADDRESS(0x096eec, 0x258)
 MAC_ADDRESS(0x0b40ac, 0x330)
-bool advManager::monstersSellOut(hero* current_hero, NewmapCell* cell,
+bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool want_to_fight,
                                  bool human_player)
 {
@@ -3869,13 +3869,13 @@ bool advManager::monstersSellOut(hero* current_hero, NewmapCell* cell,
             aiJoinDecision(current_hero, monType, numMons);
     }
 
-    monstersGiveReward(current_hero, cell, human_player);
+    monsters_give_reward(current_hero, cell, human_player);
     if (human_player) {
         advWindow->UpdateResourceDisplay(true, true);
         updBottomView(1, 1, 1);
     }
 
-    eraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
+    EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     return true;
 }
 
@@ -3885,7 +3885,7 @@ bool advManager::monstersSellOut(hero* current_hero, NewmapCell* cell,
 VA(0x004a75c0, 0xFD)
 DC_ADDRESS(0x097144, 0xe4)
 MAC_ADDRESS(0x0b43dc, 0x154)
-int advManager::getLikeModifier(hero* current_hero, TCreatureType creature)
+int advManager::get_like_modifier(hero* current_hero, TCreatureType creature)
 {
     int kinCount = 0;
     int armyCount = 0;
@@ -3916,7 +3916,7 @@ int advManager::getLikeModifier(hero* current_hero, TCreatureType creature)
 VA(0x004a76c0, 0x75)
 DC_ADDRESS(0x097228, 0x13c)
 MAC_ADDRESS(0x0b4530, 0x70)
-int advManager::getForceModifier(float strength_ratio)
+int advManager::get_force_modifier(float strength_ratio)
 {
     if (strength_ratio >= 7.0)
         return 11;
@@ -3938,7 +3938,7 @@ long AI_approximate_strength(const hero* current_hero);
 VA(0x004a7740, 0x27E)
 DC_ADDRESS(0x097364, 0x23c)
 MAC_ADDRESS(0x0b45a0, 0x2e4)
-void advManager::doWanderingMonsterResult(NewmapCell* cell,
+void advManager::DoWanderingMonsterResult(NewmapCell* cell,
                                           hero* current_hero, type_point point,
                                           bool human_player)
 {
@@ -3960,9 +3960,9 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
         static_cast<float>(AI_approximate_strength(current_hero))
         / static_cast<float>(akCreatureTypeTraits[monType].AI_value
                              * numTroops);
-    short likeModifier = getLikeModifier(current_hero, monType);
+    short likeModifier = get_like_modifier(current_hero, monType);
     short diplomacy = current_hero->getSecondarySkill(eSecSkillDiplomacy);
-    short forceModifier = getForceModifier(strengthRatio);
+    short forceModifier = get_force_modifier(strengthRatio);
 
     if (!gpGame->sSetup.difficulty && human_player) {
         // DC 0x97466 retains min(int,int).
@@ -3971,14 +3971,14 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
     }
 
     if (disposition > likeModifier + forceModifier + diplomacy) {
-        monstersFight(current_hero, cell, point, human_player);
+        monsters_fight(current_hero, cell, point, human_player);
         return;
     }
 
     bool wantToFight =
         disposition == likeModifier + forceModifier + diplomacy;
     if (disposition <= likeModifier + diplomacy + 1) {
-        if (monstersJoin(current_hero, cell, point, wantToFight,
+        if (monsters_join(current_hero, cell, point, wantToFight,
                           human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                     current_hero, point))
@@ -3986,7 +3986,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
             return;
         }
     } else if (disposition <= likeModifier + diplomacy * 2 + 1) {
-        if (monstersSellOut(current_hero, cell, point, wantToFight,
+        if (monsters_sell_out(current_hero, cell, point, wantToFight,
                               human_player)) {
             if (gpGame->sMapHeader.m_victoryCondition.CheckForDefeatedMonsterWin(
                     current_hero, point))
@@ -3996,15 +3996,15 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
     }
 
     if (wantToFight || cell->m_monsterInfo.never_flee)
-        monstersFight(current_hero, cell, point, human_player);
+        monsters_fight(current_hero, cell, point, human_player);
     else
-        monstersFlee(current_hero, cell, point, human_player);
+        monsters_flee(current_hero, cell, point, human_player);
 }
 
 VA(0x004a79c0, 0x79)
 DC_ADDRESS(0x0975a0, 0x88)
 MAC_ADDRESS(0x0b4884, 0xd0)
-void advManager::doEventWanderingMonster(NewmapCell* cell, hero* current_hero,
+void advManager::DoEventWanderingMonster(NewmapCell* cell, hero* current_hero,
                                          type_point point, bool human_player)
 {
     monAttackObjIndex = cell->object_type_index;
@@ -4012,7 +4012,7 @@ void advManager::doEventWanderingMonster(NewmapCell* cell, hero* current_hero,
     monAttackFlip = current_hero->mapX < point.x;
     completeDraw(false);
     updateScreen(0, 0);
-    doWanderingMonsterResult(cell, current_hero, point, human_player);
+    DoWanderingMonsterResult(cell, current_hero, point, human_player);
     monAttackObjIndex = -1;
     monAttackSpriteIndex = -1;
 }
@@ -4026,7 +4026,7 @@ void advManager::doEventWanderingMonster(NewmapCell* cell, hero* current_hero,
 VA(0x004a7a40, 0x1EA)
 DC_ADDRESS(0x097628, 0x224)
 MAC_ADDRESS(0x0b4954, 0x39c)
-void advManager::doEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::DoEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
                                   bool humanPlayer)
 {
     if (currentHero->WarSchoolFlags & (1 << cell->m_value)) {
@@ -4087,7 +4087,7 @@ void advManager::doEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a7c30, 0x1A1)
 DC_ADDRESS(0x09784c, 0x250)
 MAC_ADDRESS(0x0b4cf0, 0x274)
-void advManager::doEventWarriorTomb(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::do_event_warrior_tomb(hero* currentHero, ExtraInfoUnion* cell,
                                     bool humanPlayer)
 {
     if (humanPlayer) {
@@ -4134,7 +4134,7 @@ void advManager::doEventWarriorTomb(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a7de0, 0xB1)
 DC_ADDRESS(0x097a9c, 0xde)
 MAC_ADDRESS(0x0b4f64, 0x128)
-void advManager::doEventWaterWheel(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::do_event_water_wheel(hero* currentHero, ExtraInfoUnion* cell,
                                    bool humanPlayer)
 {
     int gold = cell->get_wheel_gold();
@@ -4161,7 +4161,7 @@ void advManager::doEventWaterWheel(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a7ea0, 0x111)
 DC_ADDRESS(0x097b7c, 0x130)
 MAC_ADDRESS(0x0b508c, 0x24c)
-void advManager::doEventWateringHole(hero* current_hero, NewmapCell* cell,
+void advManager::do_event_watering_hole(hero* current_hero, NewmapCell* cell,
                                      bool human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_WATERING_HOLE) {
@@ -4188,7 +4188,7 @@ void advManager::doEventWateringHole(hero* current_hero, NewmapCell* cell,
 VA(0x004a7fc0, 0xBD)
 DC_ADDRESS(0x097cac, 0x11a)
 MAC_ADDRESS(0x0b52d8, 0x140)
-void advManager::doEventWindmill(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::do_event_windmill(hero* currentHero, ExtraInfoUnion* cell,
                                  bool humanPlayer)
 {
     short amount = cell->get_windmill_amount();
@@ -4214,7 +4214,7 @@ void advManager::doEventWindmill(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a8080, 0x1A5)
 DC_ADDRESS(0x097dc8, 0x1da)
 MAC_ADDRESS(0x0b5418, 0x334)
-void advManager::doEventWitchHut(hero* currentHero, ExtraInfoUnion* cell,
+void advManager::do_event_witch_hut(hero* currentHero, ExtraInfoUnion* cell,
                                  bool humanPlayer)
 {
     // Guard clauses keep all four dialogs, with getSecondarySkill and getText
@@ -4269,7 +4269,7 @@ void advManager::doEventWitchHut(hero* currentHero, ExtraInfoUnion* cell,
 VA(0x004a8230, 0x154)
 DC_ADDRESS(0x097fa4, 0x142)
 MAC_ADDRESS(0x0b574c, 0x1a8)
-void advManager::doEventLithOneWay(hero* current_hero, NewmapCell* cell,
+void advManager::do_event_lith_one_way(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
     type_point point;
@@ -4285,7 +4285,7 @@ void advManager::doEventLithOneWay(hero* current_hero, NewmapCell* cell,
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 1, 0);
-        doEventHero(current_hero, exitCell, point, human_player);
+        do_event_hero(current_hero, exitCell, point, human_player);
         if (current_hero->playerOwner < 0)
             return;
     }
@@ -4300,7 +4300,7 @@ void advManager::doEventLithOneWay(hero* current_hero, NewmapCell* cell,
 VA(0x004a8390, 0x155)
 DC_ADDRESS(0x0980e8, 0x102)
 MAC_ADDRESS(0x0b58f4, 0x1b0)
-void advManager::doEventLithTwoWay(hero* current_hero, NewmapCell* cell,
+void advManager::do_event_lith_two_way(hero* current_hero, NewmapCell* cell,
                                    bool human_player)
 {
     type_point point;
@@ -4316,7 +4316,7 @@ void advManager::doEventLithTwoWay(hero* current_hero, NewmapCell* cell,
         }
         gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 1, 0);
-        doEventHero(current_hero, exitCell, point, human_player);
+        do_event_hero(current_hero, exitCell, point, human_player);
         if (current_hero->playerOwner < 0)
             return;
     }
@@ -4329,7 +4329,7 @@ void advManager::doEventLithTwoWay(hero* current_hero, NewmapCell* cell,
 // take that base directly.
 DC_ADDRESS(0x093d34, 0x7a)
 MAC_ADDRESS(0x0af094, 0x114)
-inline void advManager::doEventLighthouse(NewmapCell* cell,
+inline void advManager::DoEventLighthouse(NewmapCell* cell,
                                           unsigned char human_player)
 {
     if (!gpGame->onSameTeam(gpGame->getMine(cell->m_extraInfo)->playerOwner,
@@ -4345,7 +4345,7 @@ inline void advManager::doEventLighthouse(NewmapCell* cell,
 
 DC_ADDRESS(0x094274, 0x9e)
 MAC_ADDRESS(0x0afd30, 0x200)
-inline void advManager::doEventMermaid(hero* current_hero, NewmapCell* cell,
+inline void advManager::DoEventMermaid(hero* current_hero, NewmapCell* cell,
                                        unsigned char human_player)
 {
     if (current_hero->flags & hero::HERO_FLAG_VISITED_MERMAID) {
@@ -4367,7 +4367,7 @@ inline void advManager::doEventMermaid(hero* current_hero, NewmapCell* cell,
 
 DC_ADDRESS(0x0981ec, 0x60)
 MAC_ADDRESS(0x0b5aa4, 0x80)
-inline void advManager::doEventWhirlpool(hero* current_hero,
+inline void advManager::do_event_whirlpool(hero* current_hero,
                                          NewmapCell* cell,
                                          unsigned char human_player)
 {
@@ -4406,7 +4406,7 @@ inline void advManager::doEventWhirlpool(hero* current_hero,
 VA(0x004a84f0, 0x2542)
 DC_ADDRESS(0x09824c, 0x1870)
 MAC_ADDRESS(0x0b5b24, 0x1f6c)  // anchor-callee cell->type jump table + ret 0x10=p5 (note above)
-void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
+void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
     int eventType = cell->type;
     mobilizeCurrHero(1, 0, 0);
@@ -4427,16 +4427,16 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         }
         break;
     case ANCHOR_POINT:
-        doEventAnchor(current_hero, human_player);
+        DoEventAnchor(current_hero, human_player);
         break;
     case ARENA:
-        doEventArena(current_hero, cell, human_player);
+        DoEventArena(current_hero, cell, human_player);
         break;
     case ARTIFACT:
-        doEventArtifact(current_hero, cell, point, human_player);
+        DoEventArtifact(current_hero, cell, point, human_player);
         break;
     case BLACK_BOX:
-        doEventBlackBox(current_hero, cell, point, human_player);
+        DoEventBlackBox(current_hero, cell, point, human_player);
         break;
     case BLACK_MARKET:
         if (!human_player)
@@ -4447,19 +4447,19 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                           gpGame->BlackMarkets[cell->m_extraInfo].artifacts);
         break;
     case BOAT:
-        doEventBoat(current_hero, cell);
+        DoEventBoat(current_hero, cell);
         break;
     case BORDER_GUARD:
-        doEventBorderGuard(point, cell, human_player);
+        DoEventBorderGuard(point, cell, human_player);
         break;
     case BORDER_TENT:
-        doEventBorderTent(cell, human_player);
+        DoEventBorderTent(cell, human_player);
         break;
     case BUOY:
-        doEventBouy(current_hero, cell, human_player);
+        DoEventBouy(current_hero, cell, human_player);
         break;
     case CAMPFIRE:
-        doEventCampfire(current_hero, cell, point, human_player);
+        DoEventCampfire(current_hero, cell, point, human_player);
         break;
     case CARTOGRAPHER:
         if (human_player) {
@@ -4506,26 +4506,26 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         }
         break;
     case CLOVER_FIELD:
-        doEventCloverField(current_hero, cell, human_player);
+        DoEventCloverField(current_hero, cell, human_player);
         break;
     case COVER_OF_DARKNESS:
-        doEventCoverOfDarkness(cell, point, human_player);
+        DoEventCoverOfDarkness(cell, point, human_player);
         break;
     case CREATURE_BANK:
-        doEventCreatureBank(current_hero, cell, point, human_player);
+        DoEventCreatureBank(current_hero, cell, point, human_player);
         break;
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
-        doEventCreatureGenerator(current_hero, cell, point, human_player);
+        DoEventCreatureGenerator(current_hero, cell, point, human_player);
         break;
     case DEAD_GUY:
-        doEventSkeleton(current_hero, cell, human_player);
+        DoEventSkeleton(current_hero, cell, human_player);
         break;
     case DEFENSE_TOWER:
-        doEventDefenseTower(current_hero, cell, human_player);
+        DoEventDefenseTower(current_hero, cell, human_player);
         break;
     case DERELICT_SHIP:
-        doEventUndeadLair(current_hero, cell,
+        do_event_undead_lair(current_hero, cell,
                              (*g_adventureEventText)[
                                  ADV_EVENT_TEXT_DERELICT_SHIP_PROMPT],
                              (*g_adventureEventText)[
@@ -4535,7 +4535,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              0x800, point);
         break;
     case DRAGON_CITY:
-        doEventDragonCity(current_hero, cell, point, human_player);
+        do_event_dragon_city(current_hero, cell, point, human_player);
         break;
     case BORDER_GATE:
         doEventBorderGate(point, cell, human_player);
@@ -4555,19 +4555,19 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case FAERIE_RING:
-        doEventFaerieRing(current_hero, cell, human_player);
+        DoEventFaerieRing(current_hero, cell, human_player);
         break;
     case FLOTSAM:
-        doEventFlotsam(current_hero, cell, point, human_player);
+        DoEventFlotsam(current_hero, cell, point, human_player);
         break;
     case FOUNTAIN_OF_FORTUNE:
-        doEventFountain(current_hero, cell, human_player);
+        DoEventFountain(current_hero, cell, human_player);
         break;
     case FOUNTAIN_OF_YOUTH:
-        doEventFountainOfYouth(current_hero, cell, human_player);
+        DoEventFountainOfYouth(current_hero, cell, human_player);
         break;
     case GARDEN_OF_REVELATION:
-        doEventGarden(current_hero, cell, human_player);
+        DoEventGarden(current_hero, cell, human_player);
         break;
     case GARRISON: {
         gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
@@ -4576,7 +4576,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!gpGame->onSameTeam(thisGarrison->playerOwner,
                                 g_netLocalGamePos)) {
             if (thisGarrison->garrisonArmy.HasCreatures()) {
-                if (doCombat(point, current_hero, &current_hero->heroArmy,
+                if (DoCombat(point, current_hero, &current_hero->heroArmy,
                              thisGarrison->playerOwner, 0, 0,
                              &thisGarrison->garrisonArmy, -1, 1, 0))
                     break;
@@ -4591,7 +4591,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     }
     case HERO:
-        doEventHero(current_hero, cell, point, human_player);
+        do_event_hero(current_hero, cell, point, human_player);
         break;
     case HILL_FORT:
         if (!human_player) {
@@ -4648,19 +4648,19 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     }
     case IDOL_OF_FORTUNE:
-        doEventIdol(current_hero, cell, human_player);
+        DoEventIdol(current_hero, cell, human_player);
         break;
     case LEAN_TO:
-        doEventLeanTo(current_hero, cell, human_player);
+        DoEventLeanTo(current_hero, cell, human_player);
         break;
     case LIBRARY:
-        doEventLibrary(current_hero, cell, human_player);
+        DoEventLibrary(current_hero, cell, human_player);
         break;
     case LIGHTHOUSE:
-        doEventLighthouse(cell, human_player);
+        DoEventLighthouse(cell, human_player);
         break;
     case LITH_ONEWAY_ENTRANCE:
-        doEventLithOneWay(current_hero, cell, human_player);
+        do_event_lith_one_way(current_hero, cell, human_player);
         break;
     case LITH_ONEWAY_EXIT:
         if (human_player)
@@ -4669,38 +4669,38 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case LITH_TWOWAY:
-        doEventLithTwoWay(current_hero, cell, human_player);
+        do_event_lith_two_way(current_hero, cell, human_player);
         break;
     case WHIRLPOOL:
-        doWhirlpool(current_hero);
-        doEventWhirlpool(current_hero, cell, human_player);
+        DoWhirlpool(current_hero);
+        do_event_whirlpool(current_hero, cell, human_player);
         break;
     case MAGIC_SCHOOL:
-        doEventMagicSchool(current_hero, cell, point, human_player);
+        DoEventMagicSchool(current_hero, cell, point, human_player);
         break;
     case MAGIC_SPRING:
-        doEventMagicSpring(current_hero, cell, human_player);
+        DoEventMagicSpring(current_hero, cell, human_player);
         break;
     case MAGIC_WELL:
-        doEventMagicWell(current_hero, cell, human_player);
+        DoEventMagicWell(current_hero, cell, human_player);
         break;
     case MERC_CAMP:
-        doEventMercenaryCamp(current_hero, cell, human_player);
+        DoEventMercenaryCamp(current_hero, cell, human_player);
         break;
     case MERMAID:
-        doEventMermaid(current_hero, cell, human_player);
+        DoEventMermaid(current_hero, cell, human_player);
         break;
     case MINE:
-        doEventMine(cell, current_hero, point, human_player);
+        DoEventMine(cell, current_hero, point, human_player);
         break;
     case MONSTER:
-        doEventWanderingMonster(cell, current_hero, point, human_player);
+        DoEventWanderingMonster(cell, current_hero, point, human_player);
         break;
     case MYSTICAL_GARDEN:
-        doEventMysticalGarden(current_hero, cell, human_player);
+        DoEventMysticalGarden(current_hero, cell, human_player);
         break;
     case OASIS:
-        doEventOasis(current_hero, cell, human_player);
+        DoEventOasis(current_hero, cell, human_player);
         break;
     case OBELISK:
         if (!(gpGame->obeliskPool[cell->m_extraInfo] & g_curPlayerBit)) {
@@ -4765,26 +4765,26 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             NormalDialog(g_randomSignText[point.x % 25],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
-        eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
+        EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         break;
     }
     case POWER_SCHOOL:
-        doEventPowerSchool(current_hero, cell, human_player);
+        DoEventPowerSchool(current_hero, cell, human_player);
         break;
     case PRISON:
-        doEventPrison(current_hero, cell, point, human_player);
+        DoEventPrison(current_hero, cell, point, human_player);
         break;
     case PYRAMID:
-        doEventPyramid(current_hero, cell, point, human_player);
+        do_event_pyramid(current_hero, cell, point, human_player);
         break;
     case RALLY_FLAG:
-        doEventRallyFlag(current_hero, cell, human_player);
+        DoEventRallyFlag(current_hero, cell, human_player);
         break;
     case REFUGEE_CAMP:
-        doEventRefugeeCamp(current_hero, cell, human_player);
+        DoEventRefugeeCamp(current_hero, cell, human_player);
         break;
     case RESOURCE:
-        doEventResource(cell, current_hero, point, human_player);
+        DoEventResource(cell, current_hero, point, human_player);
         break;
     case SANCTUARY:
         if (human_player)
@@ -4793,17 +4793,17 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case SCHOLAR:
-        doEventScholar(current_hero, cell, point, human_player);
+        DoEventScholar(current_hero, cell, point, human_player);
         break;
     case SEA_CHEST:
-        doEventSeaChest(current_hero, cell, point, human_player);
+        DoEventSeaChest(current_hero, cell, point, human_player);
         break;
     case SEER:
         map->SeerHutList[cell->m_extraInfo].DoSeerEvent(current_hero,
                                                           human_player);
         break;
     case SEPULCHER:
-        doEventUndeadLair(current_hero, cell,
+        do_event_undead_lair(current_hero, cell,
                              (*g_adventureEventText)[
                                  ADV_EVENT_TEXT_SEPULCHER_PROMPT],
                              (*g_adventureEventText)[
@@ -4813,7 +4813,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              0x400, point);
         break;
     case SHIPWRECK:
-        doEventUndeadLair(current_hero, cell,
+        do_event_undead_lair(current_hero, cell,
                              (*g_adventureEventText)[
                                  ADV_EVENT_TEXT_SHIPWRECK_PROMPT],
                              (*g_adventureEventText)[
@@ -4823,25 +4823,25 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              0x200, point);
         break;
     case SHIPWRECK_SURVIVOR:
-        doEventSurvivor(current_hero, cell, point, human_player);
+        DoEventSurvivor(current_hero, cell, point, human_player);
         break;
     case SHIPYARD:
         gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(1);
-        doEventShipyard(cell, point, human_player);
+        DoEventShipyard(cell, point, human_player);
         break;
     case SHRINE1:
-        doEventShrine(current_hero, cell,
+        DoEventShrine(current_hero, cell,
                       (*g_adventureEventText)[ADV_EVENT_TEXT_SHRINE1_PREFIX],
                       Shrine1Info, human_player);
         break;
     case SHRINE2:
-        doEventShrine(current_hero, cell,
+        DoEventShrine(current_hero, cell,
                       (*g_adventureEventText)[ADV_EVENT_TEXT_SHRINE2_PREFIX],
                       Shrine2Info, human_player);
         break;
     case SHRINE3:
-        doEventShrine(current_hero, cell,
+        DoEventShrine(current_hero, cell,
                       (*g_adventureEventText)[ADV_EVENT_TEXT_SHRINE3_PREFIX],
                       Shrine3Info, human_player);
         break;
@@ -4861,13 +4861,13 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     }
     case SIREN:
-        doEventSiren(current_hero, cell, human_player);
+        DoEventSiren(current_hero, cell, human_player);
         break;
     case SPELL_SCROLL:
-        doEventSpellScroll(current_hero, cell, point, human_player);
+        DoEventSpellScroll(current_hero, cell, point, human_player);
         break;
     case STABLES:
-        doEventStables(current_hero, cell, human_player);
+        DoEventStables(current_hero, cell, human_player);
         break;
     case TAVERN: {
         if (!human_player)
@@ -4882,7 +4882,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     }
     case TEMPLE:
-        doEventTemple(current_hero, cell, human_player);
+        DoEventTemple(current_hero, cell, human_player);
         break;
     case THIEVES_DEN: {
         if (!human_player)
@@ -4905,20 +4905,20 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case TOWN:
         gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
         gpMouseManager->ShowPointer(1);
-        townEvent(cell, point, human_player);
+        TownEvent(cell, point, human_player);
         break;
     case TRADING_POST:
         if (human_player)
             DoTradingPost();
         break;
     case TRAINING_GROUNDS:
-        doEventTrainingGrounds(current_hero, cell, human_player);
+        DoEventTrainingGrounds(current_hero, cell, human_player);
         break;
     case TREASURE_CHEST:
-        doEventTreasure(current_hero, cell, point, human_player);
+        DoEventTreasure(current_hero, cell, point, human_player);
         break;
     case TREE_OF_KNOWLEDGE:
-        doEventTreeOfKnowledge(current_hero, cell,
+        DoEventTreeOfKnowledge(current_hero, cell,
                                human_player);
         break;
     case UNDERGROUND_GATE: {
@@ -4938,7 +4938,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             }
             gpGame->SetVisibility(exitPoint.x, exitPoint.y, exitPoint.z,
                                   g_netLocalGamePos, 1, 0);
-            doEventHero(current_hero, exitCell, exitPoint, human_player);
+            do_event_hero(current_hero, exitCell, exitPoint, human_player);
             if (current_hero->playerOwner < 0)
                 break;
         }
@@ -4963,7 +4963,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         }
         break;
     case WAGON:
-        doEventWagon(current_hero, cell, human_player);
+        DoEventWagon(current_hero, cell, human_player);
         break;
     case WAR_MACHINE_FACTORY:
         if (!human_player) {
@@ -4986,22 +4986,22 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         }
         break;
     case WAR_SCHOOL:
-        doEventWarSchool(current_hero, cell, human_player);
+        DoEventWarSchool(current_hero, cell, human_player);
         break;
     case WARRIOR_TOMB:
-        doEventWarriorTomb(current_hero, cell, human_player);
+        do_event_warrior_tomb(current_hero, cell, human_player);
         break;
     case WATER_WHEEL:
-        doEventWaterWheel(current_hero, cell, human_player);
+        do_event_water_wheel(current_hero, cell, human_player);
         break;
     case WATERING_HOLE:
-        doEventWateringHole(current_hero, cell, human_player);
+        do_event_watering_hole(current_hero, cell, human_player);
         break;
     case WINDMILL:
-        doEventWindmill(current_hero, cell, human_player);
+        do_event_windmill(current_hero, cell, human_player);
         break;
     case WITCH_HUT:
-        doEventWitchHut(current_hero, cell, human_player);
+        do_event_witch_hut(current_hero, cell, human_player);
         break;
     }
 }
@@ -5012,13 +5012,13 @@ MAC_COMPGEN_ADDRESS(0x0b7a90, 0x98, IMPLICIT_DTOR, type_university_window)  // d
 VA(0x004aaaa0, 0x110)
 DC_ADDRESS(0x099abc, 0xf0)
 MAC_ADDRESS(0x0b7b28, 0x194)
-void advManager::doEvent(NewmapCell* eventCell, type_point point)
+void advManager::DoEvent(NewmapCell* eventCell, type_point point)
 {
     hero* thisHero = gpGame->getCurrHero();
 
     reseed(0, 0);
-    eventSound(eventCell);
-    dispatchEvent(thisHero, eventCell, point, true);
+    EventSound(eventCell);
+    DispatchEvent(thisHero, eventCell, point, true);
 
     updateRadar(true, true, false, false, false);
     advWindow->UpdateHeroLocators(-1, true, false);
@@ -5050,7 +5050,7 @@ void advManager::doEvent(NewmapCell* eventCell, type_point point)
 VA(0x004aabb0, 0x239)
 DC_ADDRESS(0x099bac, 0x1ea)
 MAC_ADDRESS(0x0b7cbc, 0x230)
-void advManager::eraseObj(NewmapCell* thisCell, type_point point,
+void advManager::EraseObj(NewmapCell* thisCell, type_point point,
                           bool record)
 {
     int objectIndex = thisCell->object_type_index;
@@ -5098,7 +5098,7 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
 VA(0x004aadf0, 0x1DC)
 DC_ADDRESS(0x099d98, 0x118)
 MAC_ADDRESS(0x0b7eec, 0x164)
-void advManager::heroSwap(hero* leftHero, hero* rightHero)
+void advManager::HeroSwap(hero* leftHero, hero* rightHero)
 {
     swapManager* manager = new swapManager(leftHero, rightHero);
     if (!manager)
@@ -5121,7 +5121,7 @@ void advManager::heroSwap(hero* leftHero, hero* rightHero)
 VA(0x004aafd0, 0x431)
 DC_ADDRESS(0x099eb0, 0x3d8)
 MAC_ADDRESS(0x0b80c4, 0x4e4)
-void advManager::townEvent(NewmapCell* cell, type_point point,
+void advManager::TownEvent(NewmapCell* cell, type_point point,
                            unsigned char human_player)
 {
     town* thisTown = gpGame->getTown(
@@ -5147,7 +5147,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
                && (thisTown->occupyingHero < 0
                    || thisTown->occupyingHero == currentHero->id)) {
         if (thisTown->garrisonHero > -1) {
-            heroLoses(gpGame->getHero(thisTown->garrisonHero), -1);
+            HeroLoses(gpGame->getHero(thisTown->garrisonHero), -1);
             thisTown->garrisonHero = -1;
         }
         gpGame->claimTown(thisTown->id, g_netLocalGamePos, false, true);
@@ -5177,7 +5177,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
         if (thisTown->occupyingHero >= 0) {
             defender = gpGame->getHero(thisTown->occupyingHero);
             if (thisTown->garrisonHero >= 0) {
-                doCombat(point, currentHero, &currentHero->heroArmy,
+                DoCombat(point, currentHero, &currentHero->heroArmy,
                          defender->playerOwner, NULL, defender, &defender->heroArmy,
                          -1, true, false);
                 currentHero->checkLevel();
@@ -5194,7 +5194,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
             defendingArmy = &thisTown->get_army();
         }
 
-        if (doCombat(point, currentHero, &currentHero->heroArmy,
+        if (DoCombat(point, currentHero, &currentHero->heroArmy,
                      thisTown->playerOwner, thisTown, defender, defendingArmy,
                      -1, true, false) == 0) {
             thisTown->garrisonHero = -1;
@@ -5223,7 +5223,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
 VA(0x004ab410, 0x632)
 DC_ADDRESS(0x09a288, 0x2a0)
 MAC_ADDRESS(0x0b85a8, 0x36c)
-void advManager::eventSound(int eventID, int extraInfo)
+void advManager::EventSound(int eventID, int extraInfo)
 {
     std::string sampleName;
 
@@ -5373,7 +5373,7 @@ void advManager::eventSound(int eventID, int extraInfo)
 // Inlined into Complete's refugee-camp handler.
 DC_ADDRESS(0x09a528, 0x86)
 MAC_ADDRESS(0x0b8914, 0xa8)
-short advManager::recruitEvent(hero* who, TCreatureType creature, short available)
+short advManager::RecruitEvent(hero* who, TCreatureType creature, short available)
 {
     if (who->belongsToHuman()) {
         recruitUnit dialog(&who->heroArmy, 0, creature, &available,
@@ -5389,7 +5389,7 @@ short advManager::recruitEvent(hero* who, TCreatureType creature, short availabl
 VA(0x004aba50, 0x361)
 DC_ADDRESS(0x09a5b0, 0x2e6)
 MAC_ADDRESS(0x0b89bc, 0x2ec)
-void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point point)
+void advManager::GeneratorEvent(hero* who, NewmapCell* eventCell, type_point point)
 {
     int id = gpGame->getGeneratorId(point.x, point.y, point.z);
     generator& currentGenerator = gpGame->generatorPool[id];
@@ -5444,8 +5444,8 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
 }
 
 // townmgr.obj's creature-type join report (0x5d11d0, reconstructed there),
-// repeated for the creature-bank joiner arm; monstersJoin and
-// monstersSellOut use the declaration above.
+// repeated for the creature-bank joiner arm; monsters_join and
+// monsters_sell_out use the declaration above.
 void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 
 // E:\gamedcs\events.cpp:5661
@@ -5466,7 +5466,7 @@ void do_monster_join_dialog(hero* inHero, TCreatureType type, int amount);
 VA(0x004abdc0, 0x6D0)
 DC_ADDRESS(0x09a898, 0x532)
 MAC_ADDRESS(0x0b8ca8, 0x618)  // anchor-callee ExtraInfoUnion::get_creature_bank, ret 0x14=p6
-int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, unsigned char human_player)
+int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, unsigned char human_player)
 {
     type_creature_bank& bank = cell->getCreatureBank();
     TCreatureType leaderMonster = eCreatureNone;
@@ -5486,7 +5486,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     int seed = point.y * 0x36814 + point.z * 0x3d0b5 + point.x * 0x29875
                + 0x14075;
     SRand(seed);
-    int winner = doCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
+    int winner = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
                           seed, true, true);
     mobilizeCurrHero(0, false, true);
     if (winner)
@@ -5588,7 +5588,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
 VA(0x004ac490, 0xEE)
 DC_ADDRESS(0x09adcc, 0x166)
 MAC_ADDRESS(0x0b9324, 0x15c)
-void advManager::doEventUndeadLair(hero* current_hero, NewmapCell* cell, const char* question_text, const char* empty_text, const char* reward_text, unsigned long visited_flag, type_point point)
+void advManager::do_event_undead_lair(hero* current_hero, NewmapCell* cell, const char* question_text, const char* empty_text, const char* reward_text, unsigned long visited_flag, type_point point)
 {
     unsigned char human_player = current_hero->belongsToHuman();
     if (human_player) {
@@ -5612,7 +5612,7 @@ void advManager::doEventUndeadLair(hero* current_hero, NewmapCell* cell, const c
         return;
     }
 
-    creatureBankEvent(current_hero, cell, "", point,
+    CreatureBankEvent(current_hero, cell, "", point,
                       human_player);
 }
 
@@ -5620,7 +5620,7 @@ void advManager::doEventUndeadLair(hero* current_hero, NewmapCell* cell, const c
 VA(0x004ac580, 0x3A7)
 DC_ADDRESS(0x09af34, 0x480)
 MAC_ADDRESS(0x0b9480, 0xb98)  // dc-bracket forced, ret 0x2c=p12 (unique)
-int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMons,
+int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMons,
                                    NewmapCell* eventCell, type_point point,
                                    TCreatureType monType2, int numMons2,
                                    int numGroups2, TCreatureType monType3,
@@ -5792,7 +5792,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
     }
 
-    int result = doCombat(point, who, &who->heroArmy, -1, NULL, NULL,
+    int result = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL,
                           &armyGroupForCombat, eventSeed, true, false);
     *numMons = armyGroupForCombat.get_creature_total(monType);
     mobilizeCurrHero(0, false, true);
@@ -5805,7 +5805,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 VA(0x004ac930, 0x163)
 DC_ADDRESS(0x09b3b4, 0x94)
 MAC_ADDRESS(0x0ba018, 0xd8)
-void advManager::heroLoses(hero* who, int vanish_sound)
+void advManager::HeroLoses(hero* who, int vanish_sound)
 {
     if (!who)
         return;
@@ -5815,7 +5815,7 @@ void advManager::heroLoses(hero* who, int vanish_sound)
 
     int owner = who->playerOwner;
     who->deallocate(true, false);
-    fizzleCenter(vanish_sound);
+    FizzleCenter(vanish_sound);
 
     updateRadar(true, true, false, false, false);
     advWindow->UpdateHeroLocators(-1, true, true);
@@ -5828,7 +5828,7 @@ void advManager::heroLoses(hero* who, int vanish_sound)
 VA(0x004acaa0, 0x106)
 DC_ADDRESS(0x09b448, 0x11a)
 MAC_ADDRESS(0x0ba0f0, 0x16c)
-void advManager::doWhirlpool(hero* who)
+void advManager::DoWhirlpool(hero* who)
 {
     if (!gpGame->isHuman(who->playerOwner))
         return;
@@ -5863,7 +5863,7 @@ void advManager::doWhirlpool(hero* who)
 VA(0x004acbb0, 0xE4)
 DC_ADDRESS(0x09b564, 0x10c)
 MAC_ADDRESS(0x0ba25c, 0x10c)
-void advManager::fizzleCenter(int whichSound)
+void advManager::FizzleCenter(int whichSound)
 {
     if (!bShowIt)
         return;
@@ -5891,7 +5891,7 @@ void advManager::fizzleCenter(int whichSound)
 VA(0x004acca0, 0xC3)
 DC_ADDRESS(0x09b670, 0x118)
 MAC_ADDRESS(0x0ba368, 0x134)
-void advManager::doAIEvent(NewmapCell* cell, hero* current_hero, type_point point)
+void advManager::DoAIEvent(NewmapCell* cell, hero* current_hero, type_point point)
 {
     if (point.x == current_hero->targetX
         && point.y == current_hero->targetY
@@ -5899,7 +5899,7 @@ void advManager::doAIEvent(NewmapCell* cell, hero* current_hero, type_point poin
         current_hero->targetX = current_hero->targetY = -1;
 
     current_hero->currMobility = max(--current_hero->currMobility, 0);
-    dispatchEvent(current_hero, cell, point, false);
+    DispatchEvent(current_hero, cell, point, false);
 
     if (current_hero->playerOwner != -1)
         current_hero->checkLevel();
@@ -5912,7 +5912,7 @@ void advManager::doAIEvent(NewmapCell* cell, hero* current_hero, type_point poin
 VA(0x004acd70, 0x365)
 DC_ADDRESS(0x09b788, 0x1e8)
 MAC_ADDRESS(0x0ba49c, 0x330)
-int advManager::doNetCombat(CNetMsg* netMsg)
+int advManager::DoNetCombat(CNetMsg* netMsg)
 {
     hero* leftHero = NULL;
     armyGroup* leftArmyGroup = NULL;
@@ -5932,7 +5932,7 @@ int advManager::doNetCombat(CNetMsg* netMsg)
     type_point point;
     int seed;
     signed char winner;
-    receiveHeroTownData(&combatInitMsg, &fromWho, point,
+    ReceiveHeroTownData(&combatInitMsg, &fromWho, point,
                         &leftHero, &leftArmyGroup, &rightPlayer,
                         &rightTown, &rightHero, &rightArmyGroup,
                         &seed, &winner,
@@ -5946,11 +5946,11 @@ int advManager::doNetCombat(CNetMsg* netMsg)
             setTownContext(rightTown->id, true, true);
     }
 
-    winner = doCombat(point, leftHero, leftArmyGroup, rightPlayer,
+    winner = DoCombat(point, leftHero, leftArmyGroup, rightPlayer,
                       rightTown, rightHero, rightArmyGroup, seed, false, false);
 
     if (!gpGame->isHuman(leftPlayer))
-        sendHeroTownData(point, leftHero, leftArmyGroup, rightPlayer,
+        SendHeroTownData(point, leftHero, leftArmyGroup, rightPlayer,
                          rightTown, rightHero, rightArmyGroup, seed,
                          fromWho, winner,
                          gbRetreatWin, gbSurrenderWin);
@@ -6121,9 +6121,9 @@ inline CTurnDurationPause::~CTurnDurationPause()
 // Single-statement bodies are unbraced, as DC's consecutive line records
 // show (6308/6309, 6326..6329, 6538..6541, 6683/6684, against 6696/6697's
 // own brace line). With the threaded quick-combat selection that keeps the
-// final CTurnDurationPause destructor and the heroLoses expansions as retail
+// final CTurnDurationPause destructor and the HeroLoses expansions as retail
 // (97.82 -> 97.85%); DC's gbInCombat-before-saves order and loser-first
-// combatFinished arms give 97.88%. Braced bodies push the fourth heroLoses
+// combatFinished arms give 97.88%. Braced bodies push the fourth HeroLoses
 // site over its budget (93.38%).
 // MAKELONG packs the necromancy dialog's count/type qualifier (97.88 ->
 // 97.90%).
@@ -6138,12 +6138,12 @@ inline CTurnDurationPause::~CTurnDurationPause()
 // directly; this DC body keeps every header inline out of line and has no
 // hero.h residue, so no getSecondarySkill call. VC6 folds the draw arm, but
 // its front-end size gives the town delete's nested _Tidy the budget retail
-// spends on it while the fourth heroLoses site still stays a call
+// spends on it while the fourth HeroLoses site still stays a call
 // (98.27 -> 99.62%). Alone, the draw arm expands that fourth site (94.66%).
 VA(0x004ad470, 0x1531)
 DC_ADDRESS(0x09b970, 0x9ec)
 MAC_ADDRESS(0x0bad6c, 0x1770)  // anchor-callee CTurnDuration::Pause, ret 0x28=p11 (unique)
-int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long iRightPlayer, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, bool bFinishHeroes, bool alternate_layout)
+int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long iRightPlayer, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, bool bFinishHeroes, bool alternate_layout)
 {
     int leftPlayer = leftHero ? leftHero->playerOwner : -1;
     hero* loser;
@@ -6204,7 +6204,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         if (!gpGame->isLocalHuman(iRightPlayer)) {
             iCombatControlNetPos[0] = gpGame->getLocalPlayerGamePos();
             iCombatControlNetPos[1] = iRightPlayer;
-            sendHeroTownData(point, leftHero, leftArmyGroup, iRightPlayer,
+            SendHeroTownData(point, leftHero, leftArmyGroup, iRightPlayer,
                              rightTown, rightHero, rightArmyGroup, iSeed,
                              iRightPlayer, 0, 0, 0);
             if (!gpGame->isHuman(leftPlayer)) {
@@ -6219,7 +6219,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                     hero* trightHero;
                     armyGroup* trightArmyGroup;
                     signed char winnerId;
-                    receiveHeroTownData(&dlg.m_combatInitMsg, &fromWho,
+                    ReceiveHeroTownData(&dlg.m_combatInitMsg, &fromWho,
                                         point, &tleftHero, &tleftArmyGroup,
                                         &tempRightPlayer, &trightTown,
                                         &trightHero, &trightArmyGroup, &iSeed,
@@ -6362,20 +6362,20 @@ combatFinished:
         case COMBAT_WINNER_LEFT:
             if (rightTown && rightHero
                 && rightTown->garrisonHero == rightHero->id)
-                heroLoses(rightHero, -1);
+                HeroLoses(rightHero, -1);
             else
-                heroLoses(rightHero, 0);
+                HeroLoses(rightHero, 0);
             break;
         case COMBAT_WINNER_RIGHT:
-            heroLoses(leftHero, 0);
+            HeroLoses(leftHero, 0);
             break;
         case COMBAT_WINNER_NONE:
-            heroLoses(leftHero, 0);
+            HeroLoses(leftHero, 0);
             if (rightTown && rightHero
                 && rightTown->garrisonHero == rightHero->id)
-                heroLoses(rightHero, -1);
+                HeroLoses(rightHero, -1);
             else
-                heroLoses(rightHero, 0);
+                HeroLoses(rightHero, 0);
             break;
         }
     }
@@ -6404,7 +6404,7 @@ combatFinished:
 VA(0x004aeb50, 0x390)
 DC_ADDRESS(0x09c35c, 0x1f8)
 MAC_ADDRESS(0x0bc6c0, 0xc54)
-void advManager::sendHeroTownData(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, int toWhoNetPos, int iWinner, unsigned char bRetreatWin, unsigned char bCombatSurrender)
+void advManager::SendHeroTownData(type_point point, hero* leftHero, armyGroup* leftArmyGroup, long right_player, town* rightTown, hero* rightHero, armyGroup* rightArmyGroup, int iSeed, int toWhoNetPos, int iWinner, unsigned char bRetreatWin, unsigned char bCombatSurrender)
 {
     CCombatInitMsg combatInitMsg;
     combatInitMsg.m_point = point;
@@ -6448,7 +6448,7 @@ void advManager::sendHeroTownData(type_point point, hero* leftHero, armyGroup* l
 VA(0x004aeee0, 0x3DF)
 DC_ADDRESS(0x09c554, 0x224)
 MAC_ADDRESS(0x0bd314, 0xbe4)
-void advManager::receiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromWho, type_point& point, hero** leftHero, armyGroup** leftArmyGroup, int* right_player, town** rightTown, hero** rightHero, armyGroup** rightArmyGroup, int* iSeed, signed char* iWinner, unsigned char* bRetreatWin, unsigned char* bCombatSurrender)
+void advManager::ReceiveHeroTownData(CCombatInitMsg* pCombatInitMsg, int* iFromWho, type_point& point, hero** leftHero, armyGroup** leftArmyGroup, int* right_player, town** rightTown, hero** rightHero, armyGroup** rightArmyGroup, int* iSeed, signed char* iWinner, unsigned char* bRetreatWin, unsigned char* bCombatSurrender)
 {
     *leftHero = 0;
     *leftArmyGroup = 0;

@@ -97,21 +97,21 @@ TTownEvent::Read	src/mapcell.cpp:215	0xebc90	count	void *infile	TAbstractFile * 
 TViewArmyWindow::TViewArmyWindow	src/viewarmywindow.cpp:262	0x190e78	count	const armyGroup &group, int iarmy, const hero *this_hero, const town *this_town, int x0, int y0, int upgrade, unsigned char show_dismiss, unsigned char show_ok	armyGroup * group, int iarmy, const hero * thisHero, const town * thisTown, int x0, int y0, int upgrade, unsigned char showDismiss, unsigned char showOk, unsigned char groupAlignments
 WinMain	src/kbwin.cpp:38	0xe7c90	types	void *hInst, void *hPrev, unsigned short *szCmdLine, int sw	HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine, int sw
 add_artifact	src/ai_player.cpp:5284	0x37898	types	hero *our_hero, type_artifact artifact, long &base_value, hero *source_hero, TArtifactSlot source_slot, long *source_value, long best_change	hero * ourHero, type_artifact artifact, long * baseValue, hero * sourceHero, long sourceSlot, long * sourceValue, long bestChange
-advManager::doArtifactSkillRequirement	src/events.cpp:1013	0x90c58	types	hero *current_hero, NewmapCell *cell, type_point point, TSecondarySkill skill, const char *dialog_text, unsigned char human_player	hero * currentHero, NewmapCell * cell, type_point point, int skill, const char * dialogText, bool humanPlayer
-advManager::doEventFountain	src/events.cpp:1910	0x9312c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventLeanTo	src/events.cpp:2338	0x93b18	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventMagicSpring	src/events.cpp:2456	0x93f6c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventMagicWell	src/events.cpp:2494	0x94088	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventMysticalGarden	src/events.cpp:2618	0x944d4	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventSkeleton	src/events.cpp:3127	0x95650	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventTreeOfKnowledge	src/events.cpp:3537	0x964c4	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventWagon	src/events.cpp:3615	0x96784	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventWarSchool	src/events.cpp:4029	0x97628	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventWarriorTomb	src/events.cpp:4090	0x9784c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventWaterWheel	src/events.cpp:4137	0x97a9c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventWindmill	src/events.cpp:4191	0x97cac	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doEventWitchHut	src/events.cpp:4217	0x97dc8	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
-advManager::doNetCombat	src/events.cpp:5915	0x9b788	types	CCombatInitMsg *pCombatInitMsg	CNetMsg * netMsg
+advManager::DoArtifactSkillRequirement	src/events.cpp:1013	0x90c58	types	hero *current_hero, NewmapCell *cell, type_point point, TSecondarySkill skill, const char *dialog_text, unsigned char human_player	hero * currentHero, NewmapCell * cell, type_point point, int skill, const char * dialogText, bool humanPlayer
+advManager::DoEventFountain	src/events.cpp:1910	0x9312c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoEventLeanTo	src/events.cpp:2338	0x93b18	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoEventMagicSpring	src/events.cpp:2456	0x93f6c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoEventMagicWell	src/events.cpp:2494	0x94088	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoEventMysticalGarden	src/events.cpp:2618	0x944d4	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoEventSkeleton	src/events.cpp:3127	0x95650	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoEventTreeOfKnowledge	src/events.cpp:3537	0x964c4	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoEventWagon	src/events.cpp:3615	0x96784	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoEventWarSchool	src/events.cpp:4029	0x97628	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::do_event_warrior_tomb	src/events.cpp:4090	0x9784c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::do_event_water_wheel	src/events.cpp:4137	0x97a9c	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::do_event_windmill	src/events.cpp:4191	0x97cac	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::do_event_witch_hut	src/events.cpp:4217	0x97dc8	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
+advManager::DoNetCombat	src/events.cpp:5915	0x9b788	types	CCombatInitMsg *pCombatInitMsg	CNetMsg * netMsg
 advManager::getMapCenter	include/advmgr.h:1315	0x1f000	count	<no type> __$ReturnUdt	
 advManager::get_mouse_map_point	src/advmgr.cpp:941	0x7a04	count	<no type> __$ReturnUdt	
 AI_attempt_puzzle_guess	src/puzzlewindow.cpp:468	0x115f64	count	<no type> __$ReturnUdt, long player	long player

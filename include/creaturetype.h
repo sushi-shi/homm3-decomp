@@ -64,7 +64,7 @@ inline const char* GetArmyName(int type, int count)
     }
 }
 
-// Windows combatMonsterEvent retains four equality arms for this predicate.
+// Windows CombatMonsterEvent retains four equality arms for this predicate.
 // Keep its canonical membership expression: the unsigned-range spelling
 // loses the retail expansions in army alignment, morale, luck and terrain.
 // Mac can lower equivalent membership tests differently; it is a reference.

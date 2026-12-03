@@ -661,8 +661,8 @@ public:
     // ?SpellIsAvailable@hero@@QBA_NH@Z) and update_spell_list merges them
     // with std::logical_or<bool>; DC's unsigned-char member primitive is the
     // lowered bool. Retail needs the plain bool element read: byte tables
-    // compared `!= 0` let VC6 fold exchangeSpells' repeated ownership test
-    // (99.24%) and reshape doEventShrine (95.14%); both are exact with bool.
+    // compared `!= 0` let VC6 fold exchange_spells' repeated ownership test
+    // (99.24%) and reshape DoEventShrine (95.14%); both are exact with bool.
     // Their extent is the spell count, kNumSpells (DC SpellID::kNumSpells).
 
 private:

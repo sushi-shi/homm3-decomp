@@ -282,10 +282,10 @@ the epilogue); a `dealt` local (99.91).
 - probe: none (the observable is the delta across a dozen retail call sites;
   the *ternary merge mechanism* itself is probed standalone — see D8)
 
-Another retained-body control is `advManager::getTreasureData` (`0x49f040`).
+Another retained-body control is `advManager::get_treasure_data` (`0x49f040`).
 A named unsigned index and a direct subscript both emit its exact 35-byte
 body, but the direct subscript restores interleaved pool/cell loads in its
-callers: `doCustomArtifact` 98.2381 → 100 and `doCustomSpellScroll`
+callers: `DoCustomArtifact` 98.2381 → 100 and `DoCustomSpellScroll`
 97.4451 → 100. No caller edits or helper removals are needed. Three natural
 forms produced three reproduced TU objects; naming the pool before the index
 only partially recovered the artifact caller.
@@ -971,7 +971,7 @@ isolated compiles through `source_families` machinery scores ~4 variants per
 `events` (2026-12-02): `include/cmbtmgr.h` and `include/hero.h` both declared
 `extern unsigned char gbRetreatWin; extern unsigned char gbSurrenderWin;`.
 Removing only the `cmbtmgr.h` pair changes no token of any function, yet the
-exact `advManager::doCombat` (0x4ad470) falls to 99.62% and its unwind
+exact `advManager::DoCombat` (0x4ad470) falls to 99.62% and its unwind
 funclets lose their retail placement (link-diff code-absent +63); restoring
 the pair restores 100%. In a second batch (drops from `advmgr.h`, `events.h`,
 `hero.h`, `kb.h`, `philai.h`, `text.h`, `town.h`, `townmgr.h`),
@@ -981,7 +981,7 @@ either half alone keeps 100%. That is a count, not a particular declaration:
 the [period-64 handle effect](handle-period.md), reached by deleting
 handle-consuming declarations above the function. It is CUR noise for an
 unchanged function (its MAX holds), but it combines with any token change in
-the same build: doCombat's first measurement coincided with a rename inside
+the same build: DoCombat's first measurement coincided with a rename inside
 it, so its MAX reset to the dipped CUR. Build header-declaration cleanups
 separately from renames, and check them with all-units builds of every image.
 

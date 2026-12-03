@@ -428,7 +428,7 @@ unsigned char initializeCampaignMusicTable();
 static int InterpretCommandLine();
 // DC InitMainClasses is (static); EarlySetup calls it before its body.
 static void InitMainClasses();
-bool initializeAdventureEventText();
+bool InitializeAdventureEventText();
 unsigned char InitializeSpellTraitsTable();
 unsigned char InitializeHeroTraitsTable();
 bool InitializeHeroClassTraitsTable();
@@ -439,8 +439,8 @@ bool initializeVCDescriptions();
 bool initializeLCDescriptions();
 bool initializeTurnDurationText();
 unsigned char InitializeCreatureAnimationTraitsTable();
-bool initializeArtifactEventText();
-bool initializeRandomSignText();
+bool InitializeArtifactEventText();
+bool InitializeRandomSignText();
 unsigned char InitializeCampaignMapTraitsTable();
 void AI_initialize();
 void ReadPrefs();
@@ -3337,11 +3337,11 @@ static unsigned char LoadGameData()
         return 0;
     if (!InitializeMineEventText())
         return 0;
-    if (!initializeAdventureEventText())
+    if (!InitializeAdventureEventText())
         return 0;
-    if (!initializeArtifactEventText())
+    if (!InitializeArtifactEventText())
         return 0;
-    if (!initializeRandomSignText())
+    if (!InitializeRandomSignText())
         return 0;
     if (!initializeRandomTavernText())
         return 0;
@@ -3367,11 +3367,11 @@ static unsigned char LoadGameData()
         return 0;
     if (!initializeCreatureGeneratorNames())
         return 0;
-    if (!initializeAdventureEventText())
+    if (!InitializeAdventureEventText())
         return 0;
-    if (!initializeArtifactEventText())
+    if (!InitializeArtifactEventText())
         return 0;
-    if (!initializeRandomSignText())
+    if (!InitializeRandomSignText())
         return 0;
     if (!initializeRandomTavernText())
         return 0;

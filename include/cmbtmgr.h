@@ -2037,7 +2037,7 @@ extern const long g_castleWallGateTargets[5];   // 0x63abe0
 // animators (ShootBallisticMissile, ShootAnimatedMissile, ShootMissile,
 // army::animateMissile and attackWall, PowEffect, DrawFrame,
 // updateMouseGrid) the budget for their final bitmap Draw's getMap. Defining
-// the stub in the class body instead perturbs events.cpp's doCombat.
+// the stub in the class body instead perturbs events.cpp's DoCombat.
 inline void combatManager::UpdateCombatArea(int x, int y, int width, int height)
 {
     gpWindowManager->UpdateScreen(x, y, width, height);

@@ -1707,9 +1707,9 @@ against the persisted atlas project (never re-analyze; `atlas --regen
 
 ### Canonical construction can restore a nested inline boundary
 
-`advManager::doEventArtifact` (0x49f7e0) reached 85.81439% from banked
+`advManager::DoEventArtifact` (0x49f7e0) reached 85.81439% from banked
 78.1174% after recovering its nested helper calls and the source operations in
-`advManager::giveArtifact`. Dreamcast events.cpp:481 proves construction with
+`advManager::GiveArtifact`. Dreamcast events.cpp:481 proves construction with
 `ARTIFACT_NONE`; line 483 assigns `GetArtifactIndex()`. Replacing redundant
 sentinel stores and a `memcpy` with those operations lowers the hand-over
 helper's traced C2 cost from 133 to 113. Its direct free-artifact expansion has
@@ -2343,7 +2343,7 @@ is saved, 176 is not. Read the flags before modelling budgets, then cross
 the cliff only with evidenced source: every brace must match a Dreamcast
 scope pair (see docs/matching/dc-line-tables.md, "Braced bodies").
 
-- `advManager::dispatchEvent` (0x4a84f0) expanded five ordinary visitors
+- `advManager::DispatchEvent` (0x4a84f0) expanded five ordinary visitors
   near budget 9000 while retail called them (88.58%). The four primary-skill
   visitors' Dreamcast else-scopes and braced else-dialogs raise them to
   176..177. Campfire's first dialog has one scope (unbraced); its missing
@@ -3110,7 +3110,7 @@ army::animateMissile, army::attackWall, PowEffect, DrawFrame and
 updateMouseGrid (91-98.5% under the CE chain); earthquake rises
 89.14 -> 91.21% and Fly is unchanged. Defining the stub in the class body
 rather than with the other out-of-class Windows definitions perturbs
-events.cpp's unrelated doCombat (95.53 -> 95.36%) through TU state.
+events.cpp's unrelated DoCombat (95.53 -> 95.36%) through TU state.
 The narrow family
 reproduces three distinct objects across all 22 affected TUs; all 1102 Fly
 bytes and 54 relocation operands agree with retail. Ordinary definitions of

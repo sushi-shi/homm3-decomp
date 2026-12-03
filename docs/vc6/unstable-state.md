@@ -338,7 +338,7 @@ only moves CUR between MAX and lower classes (`aiEnterTown`, `doAttack`,
   tables above it, as retail's object order shows, gives the phase and 100.
 * **Phase 0 needed, not first in the TU:** `aiEnterTown` (exact at phase 0,
   k = 4..56), and better-not-exact `type_dialog_icon::set` (99.95 -> 99.97),
-  `doCombat` (97.82 -> 97.83), `hero::initialize` (97.36 -> 97.40),
+  `DoCombat` (97.82 -> 97.83), `hero::initialize` (97.36 -> 97.40),
   `AICheckRetreat` (95.24 -> 95.71), `purchase_building` (94.13 -> 94.29)
   and `openConnectionPath` (79.94 -> 80.52). Every one of them has an
   earlier optimized function in its TU, so no added declaration, include or

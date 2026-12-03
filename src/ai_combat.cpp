@@ -373,7 +373,7 @@ void type_AI_combat_data::adjust_army(unsigned char dismiss_hero)
         for (short i = 0; i != armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
             current_army->Dismiss(i);
         if (current_hero && dismiss_hero)
-            gpAdvManager->heroLoses(current_hero, 0);
+            gpAdvManager->HeroLoses(current_hero, 0);
         return;
     }
     for (short i = static_cast<short>(creatures.size()); i-- > 0; ) {

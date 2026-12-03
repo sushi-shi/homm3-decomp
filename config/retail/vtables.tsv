@@ -227,7 +227,7 @@ rva	function_count	class
 0x23df64	6	type_record_player_death
 # ??_7 site paired in order: 0x49bc30 ?create@type_record_shroud@@SIPAVtype_event_record@@XZ; 0x49d160 ?SetVisibility@game@@QAEXHHHHHE@Z (+1 more)
 0x23df7c	6	type_record_shroud
-# ??_7 site paired in order: 0x4acd70 ?doNetCombat@advManager@@QAEHPAVCNetMsg@@@Z; 0x4aeb50 ?sendHeroTownData@advManager@@QAEXUtype_point@@PAVhero@@PAVarmyGroup@@JPAVtown@@12HHHEE@Z (+1 more)
+# ??_7 site paired in order: 0x4acd70 ?DoNetCombat@advManager@@QAEHPAVCNetMsg@@@Z; 0x4aeb50 ?SendHeroTownData@advManager@@QAEXUtype_point@@PAVhero@@PAVarmyGroup@@JPAVtown@@12HHHEE@Z (+1 more)
 0x23e508	2	CCombatInitMsg
 0x23e5f4	3	font
 # retail 0x4b633e: ??0t_initializer@?%C:\Dev\Heroes 3 Exp 2\Game\ForceFeedback.cpp210603558@@QAE@PAX0@Z stores this vptr
