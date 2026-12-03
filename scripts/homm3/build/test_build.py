@@ -18,6 +18,9 @@ from homm3.match import banked_rows, single_view, source_ownership, source_inven
 
 
 class BuildModeTest(unittest.TestCase):
+    ACCOUNTING = {"totals": {"file": {}}, "initializers": [],
+                  "generated_code": {"baseline": [], "runtime": []}}
+
     def setUp(self):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.root = Path(directory)
@@ -35,6 +38,10 @@ class BuildModeTest(unittest.TestCase):
         self.enterContext(patch.object(status, "overall_line", return_value="report"))
         # The link-diff ceiling reads the staged retail executable.
         self.enterContext(patch.object(build, "_link_diff", return_value=[]))
+        # --data banks the compiler-generated verdicts beside the accounting.
+        from homm3.verify import generated_code
+        self.enterContext(patch.object(generated_code, "write_baseline"))
+        self.enterContext(patch.object(generated_code, "stale", return_value=False))
         self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.stderr = self.enterContext(contextlib.redirect_stderr(io.StringIO()))
 
@@ -59,7 +66,7 @@ class BuildModeTest(unittest.TestCase):
             ("ownership", source_ownership, "run_gate", []),
             ("inventory", source_inventory, "run_gate", []),
             ("cleanliness", board, "check_and_roll", []),
-            ("data_accounting", byte_accounting, "report", {"totals": {"file": {}}, "initializers": []}),
+            ("data_accounting", byte_accounting, "report", self.ACCOUNTING),
             ("readme", status, "write_readme", None),
         ]:
             def called(*args, _name=name, _result=result, **kwargs):
@@ -148,8 +155,7 @@ class BuildModeTest(unittest.TestCase):
         self.assertEqual(build.main(["--data"]), 0)
         self.assertEqual(self.events[-2:], ["data_accounting", "readme"])
         self.mocks["compile"].assert_called_once_with("ninja")
-        self.mocks["readme"].assert_called_once_with(
-            data_accounting={"totals": {"file": {}}, "initializers": []})
+        self.mocks["readme"].assert_called_once_with(data_accounting=self.ACCOUNTING)
 
     def test_link_failure_fails_checkpoint_but_keeps_evidence_gates(self):
         self.mocks['link'].side_effect = lambda: 1
