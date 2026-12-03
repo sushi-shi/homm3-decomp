@@ -455,6 +455,8 @@ does not hold back a change that retail proves.
 | --- | --- | --- | --- | --- |
 | `advManager::DoCombat` (0x4ad470) | game | 100 | 99.62 | the duplicate `extern` removals of `cmbtmgr.h` (2026-12-02); 1,335 bytes of link-diff's code-exact |
 | `CEnterNameEdit::OnKillFocus` (0x57cee0) | game | 100 | 99.87 | 51df9ebc5, `rmg.h`: `TRmgMapItem`'s destructor and three constructors written out; two locals swap stack slots, 4 bytes of code-exact |
+| `CEnterNameEdit::OnKillFocus` (0x57cee0) | game | 99.87 | 100 | match/g2, `rmg.h`: the `TRmgMapPosition` constructor and `type_object::getPlacedGroupPosition` made header inlines (with bb6dce42d's position operators) |
+| `CEnterNameEdit::OnKeyPress` (0x57cdc0) | game | 100 | 99.89 | measured on match/g2, `rmg.h`: `getPlacedGroupPosition` and bb6dce42d's position operators as header inlines, together (either alone leaves it exact); back to 100 once the `TRmgMapPosition` constructor is inline too, the committed state |
 
 | `oldmain` (0x4ee3e0, not exact) | game | 89.13 | 89.05 | the slot-traits destructor's body in `objecttype.h` (2026-12-03) |
 | `game::TransmitSaveGame` (0x004cafd0, not exact) | game | 99.98 | 100 | the same change, in the other direction |

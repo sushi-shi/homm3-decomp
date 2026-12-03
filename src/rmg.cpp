@@ -3040,26 +3040,6 @@ unsigned char TRmgTreasureGroup::addGuard(type_object* guard)
     return 1;
 }
 
-// Ordinary map-position constructor, retained immediately before canFitObject.
-// Its three stores and ret 12 prove the value ABI and 12-byte layout. Keeping
-// this body in the former support TU prevented natural expansion of the
-// authored calls in canPlaceObject, createRoads and appendZonePositions.
-// Their matching arithmetic alone does not prove constructor source calls.
-// The four-state ownership
-// control preserves all 26 retained bytes and emits exactly one definition.
-// Exposing the real body also expands calls that other retail callers retain;
-// their natural inlining state remains work. RMG is absent from Dreamcast;
-// original source-file ownership is still an inference under review. Generated
-// link-order tables and a synthetic PDB cannot independently establish it.
-// Retail retains this call through operator+ in addGuard, the river and the
-// treasure-group callers. Defining operator+ before this body is
-// byte-identical, so that boundary is not a source-order effect here.
-VA(0x005355C0, 0x1A)
-TRmgMapPosition::TRmgMapPosition(int newX, int newY, int newZ)
-    : TRmgPoint(newX, newY), m_z(newZ)
-{
-}
-
 // Complete-only group fit predicate. Restricted approach types reject
 // entrances behind them; the other five neighbors reject incompatible
 // entrance objects. Monsters and border guards ignore the border veto but
@@ -9432,22 +9412,6 @@ VA_COMPGEN(0x005093c0, 0x25, STD_COPY, Int)
 VA_COMPGEN(0x0054ded0, 0x63, BITSET_SET, Bitset129)
 
 VA_COMPGEN(0x0054df40, 0x25, STD_COPY, const_int)
-
-// Group objects have local XY coordinates; placement replaces the level.
-// Mac canPlaceTreasureGroup and commitTreasureGroup expand this where the
-// candidate calls it, which points to a header inline. Measured 2026-12-03 with
-// the position operators already inline: the game's rmg is byte-flat, but the
-// pair moves exact CEnterNameEdit::OnKeyPress (singleselectionwindow, includes
-// rmg.h) 100 -> 99.89 through TU state alone, so it stays out of line for now.
-TRmgMapPosition type_object::getPlacedGroupPosition(
-    const TRmgMapPosition& groupPosition) const
-{
-    TRmgMapPosition position = getPosition();
-    position.m_x += groupPosition.m_x;
-    position.m_y += groupPosition.m_y;
-    position.m_z = groupPosition.m_z;
-    return position;
-}
 
 // Group objects use local XY coordinates; committing replaces their level
 // and applies group reservations to the destination map. Its earlier flags

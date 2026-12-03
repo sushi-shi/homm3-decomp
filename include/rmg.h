@@ -493,7 +493,28 @@ struct TRmgMapPosition : TRmgPoint {
     int m_z;
 
     TRmgMapPosition() {}
-    TRmgMapPosition(int newX, int newY, int newZ);
+    // Ordinary map-position constructor, retained immediately before canFitObject.
+    // Its three stores and ret 12 prove the value ABI and 12-byte layout. Keeping
+    // this body in the former support TU prevented natural expansion of the
+    // authored calls in canPlaceObject, createRoads and appendZonePositions.
+    // Their matching arithmetic alone does not prove constructor source calls.
+    // The four-state ownership
+    // control preserves all 26 retained bytes and emits exactly one definition.
+    // Exposing the real body also expands calls that other retail callers retain;
+    // their natural inlining state remains work. RMG is absent from Dreamcast;
+    // original source-file ownership is still an inference under review. Generated
+    // link-order tables and a synthetic PDB cannot independently establish it.
+    // Retail retains this call through operator+ in addGuard, the river and the
+    // treasure-group callers. Defining operator+ before this body is
+    // byte-identical, so that boundary is not a source-order effect here.
+    // Mac retail expands it where the Mac candidate calls an out-of-line body
+    // (createRiverToOutlet, buildRoadCostMap) and claims no body of its own:
+    // a header inline that VC6 still refuses at the retained call sites.
+    VA(0x005355C0, 0x1A)
+    TRmgMapPosition(int newX, int newY, int newZ)
+        : TRmgPoint(newX, newY), m_z(newZ)
+    {
+    }
 
     TRmgMapPosition& operator+=(const TRmgPoint& offset);
     TRmgMapPosition& operator-=(const TRmgPoint& offset);
@@ -936,6 +957,19 @@ public:
         return m_adjacentToCandidate || m_blockedByCandidate || m_overlapsCandidate;
     }
 };
+
+// Group objects have local XY coordinates; placement replaces the level.
+// Mac canPlaceTreasureGroup and commitTreasureGroup expand it where the Mac
+// candidate called an out-of-line body: a header inline.
+inline TRmgMapPosition type_object::getPlacedGroupPosition(
+    const TRmgMapPosition& groupPosition) const
+{
+    TRmgMapPosition position = getPosition();
+    position.m_x += groupPosition.m_x;
+    position.m_y += groupPosition.m_y;
+    position.m_z = groupPosition.m_z;
+    return position;
+}
 
 // Provisional Complete-only role: createGuard (0x540b20) allocates 0x2c and
 // installs vtable 0x640a84. Slot 3 (0x5331f0) serializes the id, count and
