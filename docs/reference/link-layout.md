@@ -227,6 +227,23 @@ Applied (each object's initializers now pair with retail's):
   all between the two adapter `read` functions and `AddToCache`; both
   editors keep the same order.
 - `tiles`: includes `TilePoint.h` only.
+- `resourcemanager` (all three images): the two adapters' `write` bodies
+  are defined out of line behind the two reads. Retail has the surviving
+  body at 0x559140 between the LOD read (0x559110) and the slot table's
+  initializer (0x559150), the map editor at 0x4daca0 between 0x4dac80 and
+  0x4dacc0; an in-class body came out with the vtable. All three objects
+  now run reads, writes, initializer. In the game link the fold still keeps
+  window's `CHeroWindowEx::OnWidgetDeselect` copy, see "Fold survivors".
+- `adventuremapwindow`: `g_aiSleepHotkeys` and `g_aszSleepIcons` are
+  defined between `SetElevationToggleImage` and `SetSleepImage`: retail's
+  `.data` runs `g_aszElevationIcons` (0x65f22c), the first function's
+  `previousLevel` (0x65f234), `g_aszSleepIcons` (0x65f238), the second's
+  `previousImage` (0x65f240).
+- `gametypewindow`: `g_gameTypeBackgrounds` (0x6780e8) ahead of
+  `g_lastImHoverId` (0x6780f0).
+- `wingraph`: `ResizeWindow` behind `DDRestoreSurfaces`, its Dreamcast
+  place: the order of USER32's names in the import table
+  ([external order](../vc6/external-order.md)).
 
 Not applied:
 
@@ -239,6 +256,57 @@ Not applied:
   defines `SoundFile` first.
 - `artifact`: same order as retail; its two table initializers are claimed
   functions whose bytes differ.
+
+## Fold survivors
+
+Which copy `/OPT:ICF` keeps decides 121 of the game's 257 order breaks and
+four vtable slots. It is not simply the first definition in link order.
+Measured with the pinned LINK on scratch objects (2026-12-03,
+`build/layoutC/s8/icf` of the layout lane):
+
+- Three objects with one identical function each and a function that
+  returns its address, the entry point in a fourth: with the entry object
+  first on the line the first definition is kept; with the entry object
+  anywhere else the LAST definition is kept (`a b c main`, `a main b c`
+  and `a b main c` keep `c`'s copy; `c b a main` keeps `a`'s). References
+  to the functions from the entry object change nothing there.
+- Two adapter classes with out-of-line virtual `write` bodies in one object
+  and a class with an identical ordinary virtual in a later one: the
+  adapters' first body is kept, unless an earlier object names the later
+  class's function (a call, or a derived class's vtable slot): then the
+  later object's copy is kept; and with the later class's object moved
+  ahead of the adapters', the adapters' copy.
+- A body written in its class (a pick-any COMDAT) is not folded with an
+  identical ordinary function: the two in-class `write` bodies fold with
+  each other and the ordinary one stays. Retail likewise holds `xor eax,
+  eax; ret 8` twice: 0x555170 (one vtable slot, remote's in-class
+  `CNetMsgHandlerPause::CheckHandleNet`) and 0x559140 (38 slots).
+
+So a survivor depends on what earlier objects name, not only on where the
+copies stand, and the game's rows of this kind cannot be read one by one as
+definition-order facts. The rule itself is not derived yet. The case at
+hand: retail keeps resourcemanager's `write` at 0x559140 for a group that
+38 vtable slots of earlier objects reach (the first at 0x63a640); the
+candidate, with the same definitions at the same places, keeps window's
+`CHeroWindowEx::OnWidgetDeselect`, which `adventureoptionswindow.obj`
+(second on the line) is the first to name.
+
+## Count-sensitive functions
+
+Functions whose current score moved although their own tokens did not: a
+header gained or lost a declaration or a body and the count reached them
+([C15](../vc6/behavior-catalog.md), [handle period](../vc6/handle-period.md)).
+Kept together for the final verification; a current-score dip of this kind
+does not hold back a change that retail proves.
+
+| function | image | before | after | moved by |
+| --- | --- | --- | --- | --- |
+| `advManager::DoCombat` (0x4ad470) | game | 100 | 99.62 | the duplicate `extern` removals of `cmbtmgr.h` (2026-12-02); 1,335 bytes of link-diff's code-exact |
+| `CEnterNameEdit::OnKillFocus` (0x57cee0) | game | 100 | 99.87 | 51df9ebc5, `rmg.h`: `TRmgMapItem`'s destructor and three constructors written out; two locals swap stack slots, 4 bytes of code-exact |
+
+Rows that print on every game build and belong to other work:
+`town::initialize_spells`, `town::BuildBuilding`, `writeMapHeader` (98.03
+to 98.05, comes and goes).
 
 ## Template members at an object's tail
 
