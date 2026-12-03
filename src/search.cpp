@@ -152,8 +152,8 @@ void searchArray::enterLith(const hero* currentHero,
         for (int i = 0; i < count; i++) {
             type_point exitPoint = list[i];
             NewmapCell* cell = gpGame->getCell(exitPoint);
-            if (cell->m_type == cellType && cell->m_extraInfo != excluded
-                && cell->m_isTrigger) {
+            if (cell->type == cellType && cell->m_extraInfo != excluded
+                && cell->is_trigger) {
                 if (gpAdvManager->findAdjacentMonster(
                         exitPoint, monster, entryPoint.monster)) {
                     long value = aiValueOfEvent(currentHero, monster);
@@ -169,12 +169,12 @@ void searchArray::enterLith(const hero* currentHero,
     for (int i = 0; i < count; i++) {
         type_point exitPoint = list[i];
         NewmapCell* cell = gpGame->getCell(exitPoint);
-        if (cell->m_type == HERO) {
+        if (cell->type == HERO) {
             if (gpGame->onSameTeam(gpGame->getHero(cell->m_extraInfo)->playerOwner,
                                    currentHero->playerOwner))
                 continue;
-        } else if (cell->m_type != cellType || cell->m_extraInfo == excluded
-                   || !cell->m_isTrigger) {
+        } else if (cell->type != cellType || cell->m_extraInfo == excluded
+                   || !cell->is_trigger) {
             continue;
         }
         monster = entryPoint.monster;
@@ -194,7 +194,7 @@ void searchArray::enterLith(const hero* currentHero,
         }
         pushPoint(entryPoint, exitCell, entryPoint.direction, 0, limit,
                   entryPoint.barrier_value + barrierValue, monster,
-                  cell->m_type == HERO);
+                  cell->type == HERO);
     }
 }
 
@@ -216,7 +216,7 @@ void searchArray::enterGate(const pathCell& cell, const NewmapCell* mapCell,
         exitCell.z = exitPoint.z;
         pushPoint(cell, exitCell, cell.direction, 0, limit,
                   cell.barrier_value, cell.monster,
-                  exitMapCell->m_type == HERO);
+                  exitMapCell->type == HERO);
     }
 }
 
@@ -352,7 +352,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
                                 type_search_type search_type)
 {
     NewmapCell* mapCell = gpAdvManager->getCell(cell);
-    int type = mapCell->m_type;
+    int type = mapCell->type;
     if (search_type == const_normal_search && type != GARRISON
         && type != BORDER_GATE)
         return false;
@@ -472,8 +472,8 @@ static unsigned char checkSummonBoat(const hero* currentHero)
         newPoint.y = point.y + normalDirTable[i].m_y;
         newPoint.z = point.z;
         if (newPoint.isValid()
-            && gpGame->getCell(newPoint)->m_type == BOAT
-            && gpGame->getCell(newPoint)->m_isTrigger)
+            && gpGame->getCell(newPoint)->type == BOAT
+            && gpGame->getCell(newPoint)->is_trigger)
             return 0;
     }
     return 1;
@@ -554,10 +554,10 @@ void searchArray::enterStartTrigger(const hero* currentHero,
                                     type_search_type searchType)
 {
     NewmapCell* mapCell = gpGame->getCell(*startCell);
-    if (mapCell->m_isTrigger
-        && (mapCell->m_type == LITH_ONEWAY_ENTRANCE
-            || mapCell->m_type == LITH_TWOWAY
-            || mapCell->m_type == UNDERGROUND_GATE)) {
+    if (mapCell->is_trigger
+        && (mapCell->type == LITH_ONEWAY_ENTRANCE
+            || mapCell->type == LITH_TWOWAY
+            || mapCell->type == UNDERGROUND_GATE)) {
         pathCell triggerCell = *startCell;
         triggerCell.m_startAtTrigger = 1;
         triggerCell.adjusted_cost += 50;

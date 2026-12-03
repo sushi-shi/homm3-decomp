@@ -644,8 +644,8 @@ void advManager::doEventShipyard(NewmapCell* cell, type_point point, unsigned ch
 
     NewmapCell* boatCell = gpGame->getCell(boatPoint);
 
-    if (boatCell->m_isTrigger
-        && (boatCell->m_type == BOAT || boatCell->m_type == HERO
+    if (boatCell->is_trigger
+        && (boatCell->type == BOAT || boatCell->type == HERO
             || gpGame->getBoatsBuilt() >= 64)) {
         normalDialog((*g_generalText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
                      NORMAL_DIALOG_DEFAULT, 208, 40, -1, 0, -1, 0, -1, 0,
@@ -709,7 +709,7 @@ DC_ADDRESS(0x0906c0, 0x16)
 MAC_ADDRESS(0x0a9a84, 0x2c)
 void advManager::eventSound(NewmapCell* cell)
 {
-    eventSound(cell->m_type, cell->m_extraInfo);
+    eventSound(cell->type, cell->m_extraInfo);
 }
 
 // The visit lane is the cell's, not a hero flag word: hero::VisitedArena
@@ -1497,7 +1497,7 @@ void advManager::handleMapEvent(hero* currentHero, NewmapCell* cell,
                        blackBox);
 
     if (cell->m_extraInfo & 0x80000) {
-        cell->m_cellFlags &= 0xefff;
+        cell->cellFlags &= 0xefff;
         cell->m_extraInfo = 0;
         cell->m_typeValue = NOTHING;
     }
@@ -1695,7 +1695,7 @@ MAC_ADDRESS(0x0acbec, 0x7c8)  // dc-bracket forced, ret 0x10=p5
 void advManager::doEventCreatureGenerator(hero* currentHero, NewmapCell* cell,
                                           type_point point, bool humanPlayer)
 {
-    TAdventureObjectType generatorCount = cell->m_type;
+    TAdventureObjectType generatorCount = cell->type;
     int index = cell->objectIndex;
     const char* generatorName;
     if (generatorCount == CREATURE_GENERATOR_1)
@@ -2744,7 +2744,7 @@ void advManager::doEventPrison(hero* currentHero, NewmapCell* cell,
     prisoner->facing = MAP_DIRECTION_EAST;
     prisoner->currMobility = prisoner->getMobility();
     prisoner->maxMobility = prisoner->currMobility;
-    cell->m_isTrigger = 0;
+    cell->is_trigger = 0;
     cell->m_typeValue = 0;
     prisoner->obscureCell();
 
@@ -2875,14 +2875,14 @@ void advManager::doEventRefugeeCamp(hero* currentHero, NewmapCell* cell,
         if (cell->m_extraInfo == 0) {
             sprintf(gText,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_EMPTY_FORMAT],
-                    g_quickViewText[cell->m_type]);
+                    g_quickViewText[cell->type]);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             return;
         }
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_REFUGEE_CAMP_RECRUIT_FORMAT],
-                g_quickViewText[cell->m_type],
+                g_quickViewText[cell->type],
                 getArmyName(cell->objectIndex, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
@@ -4277,7 +4277,7 @@ void advManager::doEventLithOneWay(hero* currentHero, NewmapCell* cell,
         return;
 
     NewmapCell* exitCell = gpGame->getCell(point);
-    if (exitCell->m_type == HERO) {
+    if (exitCell->type == HERO) {
         if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 1);
             transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
@@ -4308,7 +4308,7 @@ void advManager::doEventLithTwoWay(hero* currentHero, NewmapCell* cell,
         return;
 
     NewmapCell* exitCell = gpGame->getCell(point);
-    if (exitCell->m_type == HERO) {
+    if (exitCell->type == HERO) {
         if (gbRemoteOn) {
             CSetVisibilityMsg message(point, g_netLocalGamePos, 1);
             transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
@@ -4408,7 +4408,7 @@ DC_ADDRESS(0x09824c, 0x1870)
 MAC_ADDRESS(0x0b5b24, 0x1f6c)  // anchor-callee cell->type jump table + ret 0x10=p5 (note above)
 void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point point, bool humanPlayer)
 {
-    int eventType = cell->m_type;
+    int eventType = cell->type;
     mobilizeCurrHero(1, 0, 0);
 
     switch (eventType) {
@@ -4623,8 +4623,8 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
                 for (int y = 0; y < MAP_HEIGHT; y++) {
                     NewmapCell* eyeCell =
                         gpGame->worldMap.cell(x, y, z);
-                    if (eyeCell->m_type == EYE_OF_MAGI
-                        && eyeCell->m_isTrigger) {
+                    if (eyeCell->type == EYE_OF_MAGI
+                        && eyeCell->is_trigger) {
                         gpGame->setVisibility(x, y, z, g_netLocalGamePos,
                                               10, 0);
                         if (humanPlayer) {
@@ -4931,7 +4931,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             break;
         }
         NewmapCell* exitCell = gpGame->getCell(exitPoint);
-        if (exitCell->m_type == HERO) {
+        if (exitCell->type == HERO) {
             if (gbRemoteOn) {
                 CSetVisibilityMsg message(exitPoint, g_netLocalGamePos, 1);
                 transmitRemoteData(&message, 0x7f, 0, 1);
@@ -4942,7 +4942,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
             if (currentHero->playerOwner < 0)
                 break;
         }
-        if (exitCell->m_type == UNDERGROUND_GATE)
+        if (exitCell->type == UNDERGROUND_GATE)
             gpAdvManager->teleportTo(currentHero, exitPoint, 0, 0, 1, 0);
         break;
     }
@@ -5075,10 +5075,10 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
                 continue;
             NewmapCell* cell = map->cell(object->x - ix,
                                              object->y - iy, object->z);
-            for (NewmapCell::TObjectCell* entry = cell->m_objects.begin();
-                 entry != cell->m_objects.end(); entry++) {
+            for (NewmapCell::TObjectCell* entry = cell->ObjectCellList.begin();
+                 entry != cell->ObjectCellList.end(); entry++) {
                 if (entry->m_objectIndex == objectIndex) {
-                    cell->m_objects.erase(entry);
+                    cell->ObjectCellList.erase(entry);
                     break;
                 }
             }

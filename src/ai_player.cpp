@@ -829,7 +829,7 @@ static long findMagusHutValue(long playerId, unsigned char exploreMode)
         for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
             for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
                 NewmapCell* cell = gpGame->getCell(point);
-                if (cell->m_type == EYE_OF_MAGI && cell->m_isTrigger)
+                if (cell->type == EYE_OF_MAGI && cell->is_trigger)
                     value += aiValueOfObservatory(point, playerId, 10);
             }
         }
@@ -2897,7 +2897,7 @@ static void checkHolyGrail(
     if (!guessCell->visited)
         return;
     NewmapCell* mapCell = gpGame->getCell(point);
-    if (mapCell->m_type == HERO && mapCell->m_isTrigger
+    if (mapCell->type == HERO && mapCell->is_trigger
         && mapCell->m_extraInfo
             != static_cast<unsigned long>(currentHero->id))
         return;
@@ -2944,7 +2944,7 @@ static void markStrategicMap(
     for (short i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
         NewmapCell* cell = gpAdvManager->getCell(point);
-        int type = cell->m_type;
+        int type = cell->type;
         if (!(getMapExtra(point)
               & g_curPlayerBit)) {
             strategicMap[point.z * levelSize
@@ -2953,9 +2953,9 @@ static void markStrategicMap(
             continue;
         }
 
-        wasTrigger = cell->m_isTrigger;
+        wasTrigger = cell->is_trigger;
         if (akAdvObjectTypeTraits[type].m_blocksLanding)
-            cell->m_isTrigger = 0;
+            cell->is_trigger = 0;
 
         rect.left = max(0L, static_cast<long>(point.x) - 5);
         rect.top = max(0L, static_cast<long>(point.y) - 5);
@@ -2972,7 +2972,7 @@ static void markStrategicMap(
         if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
             nearbyCost = 0;
         } else {
-            cell->m_isTrigger = wasTrigger;
+            cell->is_trigger = wasTrigger;
             topX = max(0L, static_cast<long>(point.x) - 1);
             topY = max(0L, static_cast<long>(point.y) - 1);
             short stopX = min(static_cast<long>(point.x) + 2,
@@ -3022,12 +3022,12 @@ static void unblockLith(hero* currentHero,
     NewmapCell* cell =
         gpGame->getCell(currentHero->getLocation());
 
-    if (!cell->m_isTrigger) {
+    if (!cell->is_trigger) {
         if (wasOnMap)
             currentHero->obscureCell();
         return;
     }
-    if (cell->m_type == TOWN) {
+    if (cell->type == TOWN) {
         town* currentTown = gpGame->getTown(cell->m_extraInfo);
         if (currentTown->playerOwner == currentHero->playerOwner) {
             if (wasOnMap)
@@ -3035,7 +3035,7 @@ static void unblockLith(hero* currentHero,
             return;
         }
     }
-    if (cell->m_type == SANCTUARY) {
+    if (cell->type == SANCTUARY) {
         if (wasOnMap)
             currentHero->obscureCell();
         return;
@@ -3049,7 +3049,7 @@ static void unblockLith(hero* currentHero,
         point.y = currentHero->mapY + normalDirTable[direction].m_y;
         if (!point.isValid())
             continue;
-        if (gpGame->worldMap.cell(point.x, point.y, point.z)->m_isTrigger)
+        if (gpGame->worldMap.cell(point.x, point.y, point.z)->is_trigger)
             continue;
         if (getMapExtra(point.x, point.y, point.z) & MAP_EXTRA_MONSTER)
             continue;
@@ -3184,7 +3184,7 @@ int aiChooseDestination(hero* currentHero, long maxDistance,
         pathCell* currentPathCell = gpSearchArray->getCell(point, false);
         unsigned char isNearby = 0;
         if (currentPathCell->last_point == start
-            && gpGame->getCell(currentPathCell->last_point)->m_isTrigger) {
+            && gpGame->getCell(currentPathCell->last_point)->is_trigger) {
             isNearby = 1;
         }
         if (currentPathCell->cost <= nearbyCost
@@ -3339,7 +3339,7 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
         if (!allowSpells && cell->cost < cell->adjusted_cost)
             continue;
         NewmapCell* mapCell = gpAdvManager->getCell(*cell);
-        if (!mapCell->m_isTrigger
+        if (!mapCell->is_trigger
             && ((getMapExtra(*cell) & g_curPlayerBit)
                 || g_currentPlayer->numTowns == 0))
             continue;
@@ -3350,7 +3350,7 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
 
         point.is_critical = 0;
         if (protectingTown) {
-            if (mapCell->m_type != HERO)
+            if (mapCell->type != HERO)
                 continue;
             hero* other = gpGame->getHero(mapCell->m_extraInfo);
             if (gpGame->onSameTeam(other->playerOwner, currentHero->playerOwner))
@@ -3367,7 +3367,7 @@ static long findAllDestinations(hero* currentHero, searchArray* currentSearchArr
         if (point == currentHero->getLocation())
             continue;
 
-        if (g_oneUseEvents[mapCell->m_type]
+        if (g_oneUseEvents[mapCell->type]
             && point.move_cost > friendlyDistances[
                 point.z * levelSize + point.y * MAP_WIDTH
                 + point.x])
@@ -3531,8 +3531,8 @@ int netValueOfLocation(hero* currentHero, HeroDestination& destination,
 {
     type_point point = destination;
     NewmapCell* cell = gpAdvManager->getCell(point);
-    int type = cell->m_type;
-    if (cell->m_isTrigger && akAdvObjectTypeTraits[type].m_blocksLanding
+    int type = cell->type;
+    if (cell->is_trigger && akAdvObjectTypeTraits[type].m_blocksLanding
         && (getMapExtra(point) & g_curPlayerBit)) {
         point = currentPathCell->last_point;
         destination.move_cost -= currentPathCell->cost;
@@ -3633,14 +3633,14 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
     NewmapCell* cell = gpGame->getCell(triggerPoint);
 
     if (currentPathCell.in_boat && !(currentHero->flags & hero::HERO_FLAG_IN_BOAT)) {
-        if (!(cell->m_type == BOAT && cell->m_isTrigger)) {
+        if (!(cell->type == BOAT && cell->is_trigger)) {
             gpAdvManager->stopCursor(true);
             if (currentHero->canSummonBoat()) {
                 if (firstStep)
                     gpAdvManager->castSpell(eSpellSummonBoat);
                 return false;
             }
-            if (cell->m_canBuildShip)
+            if (cell->can_build_ship)
                 aiBuildShip(currentHero, triggerPoint.x,
                             triggerPoint.y, triggerPoint.z);
         }
@@ -3651,7 +3651,7 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
     int savedZ = currentHero->targetZ;
 
     unsigned char retargeted =
-        currentPathCell.flying && currentPathCell.can_stop && cell->m_isTrigger;
+        currentPathCell.flying && currentPathCell.can_stop && cell->is_trigger;
     if (retargeted) {
         currentHero->targetX = triggerPoint.x;
         currentHero->targetY = triggerPoint.y;
@@ -3808,7 +3808,7 @@ static unsigned char attemptTeleport(hero* current_hero,
 
     long castsRemaining = (current_hero->mana - 20) / mana_cost;
     TAdventureObjectType targetType =
-        gpGame->getCell(current_hero->getTarget())->m_type;
+        gpGame->getCell(current_hero->getTarget())->type;
     atManaSource = targetType == MAGIC_WELL || targetType == MAGIC_SPRING;
     if (castsRemaining > 6)
         castsRemaining = 6;
@@ -3845,7 +3845,7 @@ static unsigned char attemptTeleport(hero* current_hero,
                 || abs(path[i].y - start_point.y) > 8
                 || path[i].z != start_point.z)
                 continue;
-            if (gpGame->getCell(path[i])->m_isTrigger)
+            if (gpGame->getCell(path[i])->is_trigger)
                 continue;
             if (path[i].in_boat != in_boat)
                 continue;
@@ -4403,7 +4403,7 @@ static long valueOfHiring(town* currentTown, hero* candidate,
         destination = destinations[i];
         pathCell* cell = currentSearchArray.getCell(destination, false);
         NewmapCell* mapCell = gpAdvManager->getCell(destination);
-        if (mapCell->m_type == HERO && mapCell->m_isTrigger
+        if (mapCell->type == HERO && mapCell->is_trigger
             && gpGame->getHero(mapCell->m_extraInfo)->playerOwner == playerId) {
             cell->barrier_value = destination.value;
         } else if (cell->barrier_value < 0
@@ -4483,8 +4483,8 @@ long aiValueOfObservatory(type_point origin, long playerId, long range)
 
             ++value;
             NewmapCell* cell = gpGame->getCell(point);
-            if (cell->m_isTrigger)
-                value += g_aiEventVisibilityValues[cell->m_type];
+            if (cell->is_trigger)
+                value += g_aiEventVisibilityValues[cell->type];
         }
     }
     return value;

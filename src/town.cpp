@@ -1054,8 +1054,8 @@ void town::updateShipyard()
         type_point point(boatX, boatY, mapZ);
 
         NewmapCell* cell = gpGame->getCell(point);
-        if (!cell->m_isTrigger
-            || (cell->m_type != BOAT && cell->m_type != HERO)) {
+        if (!cell->is_trigger
+            || (cell->type != BOAT && cell->type != HERO)) {
             if (hasBuilding(DOCK_WITH_BOAT_ID, false)) {
                 populationMask &= ~bitNumber[DOCK_WITH_BOAT_ID];
                 updateFullBuildingMask();
@@ -1225,7 +1225,7 @@ long town::getLegionBonus(long dwelling) const
         visitingHero = currentGame->getHero(occupyingHero);
     } else {
         NewmapCell* cell = currentGame->getCell(getLocation());
-        if (cell->m_type == HERO)
+        if (cell->type == HERO)
             visitingHero = currentGame->getHero(cell->m_extraInfo);
     }
 
@@ -1626,7 +1626,7 @@ void town::initialize(const TownExtra* townSetup)
 }
 
 // The whole +0xc flags word is read before bits 8 and 12 are tested: the
-// canonical NewmapCell union's m_cellFlags word.
+// canonical NewmapCell union's cellFlags word.
 VA(0x005c0c90, 0x89)
 DC_ADDRESS(0x167f68, 0x8a)
 MAC_ADDRESS(0x1b5f84, 0xc8)
@@ -1639,9 +1639,9 @@ static unsigned char checkShipyardSquare(town* currentTown, long x, long y)
 
                     NewmapCell* cell = gpGame->worldMap.cell(x, y, currentTown->mapZ);
                     if (cell->GroundSet == eTerrainWater) {
-                        unsigned short flags = cell->m_cellFlags;
+                        unsigned short flags = cell->cellFlags;
                         if (!(flags & 0x100)) {
-                            if (!(flags & 0x1000) || cell->m_type == BOAT) {
+                            if (!(flags & 0x1000) || cell->type == BOAT) {
                                 currentTown->boatX =
                                     static_cast<unsigned char>(x);
                                 currentTown->boatY =

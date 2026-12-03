@@ -92,7 +92,7 @@ int TDimensionDoorWindow::windowHandler(message& msg)
                 gpAdvManager->lastHoverY = cellY;
                 NewmapCell* cell = gpAdvManager->getCell(
                     gpAdvManager->get_mouse_map_point());
-                if (!(cell->m_flags0011 & 0x100) && !cell->m_isTrigger) {
+                if (!(cell->m_flags0011 & 0x100) && !cell->is_trigger) {
                     gpWindowManager->dialogReturn = 1;
                     gpMouseManager->setPointer(ADV_DIMENSION_DOOR_POINTER,
                         mouseManager::ADVENTURE_SET);
@@ -230,7 +230,7 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
                 gpAdvManager->lastHoverY = cellY;
                 NewmapCell* cell = gpAdvManager->getCell(
                     gpAdvManager->get_mouse_map_point());
-                if (cell->m_type == BOAT && cell->m_isTrigger) {
+                if (cell->type == BOAT && cell->is_trigger) {
                     gpWindowManager->dialogReturn = 1;
                     gpMouseManager->setPointer(ADV_SKUTTLE_BOAT_POINTER,
                         mouseManager::ADVENTURE_SET);

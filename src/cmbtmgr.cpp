@@ -1300,15 +1300,15 @@ void combatManager::determineCombatTerrain()
     } else if ((Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
             || (Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT))
             || (m_combatCell->getMapObject() == SHIPWRECK
-                && m_combatCell->m_isTrigger)
+                && m_combatCell->is_trigger)
             || (m_combatCell->getMapObject() == DERELICT_SHIP
-                && m_combatCell->m_isTrigger)) {
+                && m_combatCell->is_trigger)) {
         terrain = eTerrainWater;
         OnBoats = 1;
     } else if (map_point.z > 0) {
         terrain = COMBAT_TERRAIN_SUBTERRANEAN;
     } else if (m_combatCell->getMapObject() == MINE
-            && m_combatCell->m_isTrigger
+            && m_combatCell->is_trigger
             && (gpGame->getMine(m_combatCell->getMapExtraInfo())->type
                     == COMBAT_MINE_TYPE_6
                 || gpGame->getMine(m_combatCell->getMapExtraInfo())->type

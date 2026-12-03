@@ -2481,11 +2481,11 @@ void game::setupShipyards()
             for (location.x = 0; location.x < MAP_HEIGHT; ++location.x) {
                 NewmapCell* mapCell = gpGame->getCell(location);
 
-                if (mapCell->m_type == HERO) {
+                if (mapCell->type == HERO) {
                     obscuringHero = gpGame->getHero(mapCell->m_extraInfo);
                     obscuringHero->restoreCell();
                 }
-                if (mapCell->m_type == BOAT) {
+                if (mapCell->type == BOAT) {
                     obscuringBoat = gpGame->getBoat(mapCell->m_extraInfo);
                     obscuringBoat->restoreCell();
                 }
@@ -2493,7 +2493,7 @@ void game::setupShipyards()
                 ShipyardInfo* shipyardInfo =
                     static_cast<ShipyardInfo*>(
                         static_cast<void*>(&mapCell->m_extraInfo));
-                if (mapCell->m_type == SHIPYARD && mapCell->m_isTrigger &&
+                if (mapCell->type == SHIPYARD && mapCell->is_trigger &&
                     shipyardInfo->owner >= 0) {
                     player[shipyardInfo->owner].shipyards.push_back(
                         location);
@@ -3634,7 +3634,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
     if (m_mapHeader.m_victoryCondition.Type == VICTORY_CONDITION_DEFEAT_MONSTER) {
         const NewmapCell* thisCell = worldMap.cell(
             m_mapHeader.m_victoryCondition.MonsterX, m_mapHeader.m_victoryCondition.MonsterY, m_mapHeader.m_victoryCondition.MonsterZ);
-        if (thisCell->m_type != MONSTER || !thisCell->m_isTrigger) {
+        if (thisCell->type != MONSTER || !thisCell->is_trigger) {
             m_mapHeader.m_victoryCondition.Type = VICTORY_CONDITION_NONE;
             m_mapHeader.m_victoryCondition.CreatureType = eCreatureNone;
             m_mapHeader.m_victoryCondition.AllowNormalVictory = 1;
@@ -4282,7 +4282,7 @@ void game::initRandomArtifacts()
         for (x = 0; x < MAP_WIDTH; ++x) {
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 NewmapCell* tempCell = worldMap.cell(x, y, z);
-                if (tempCell->m_type == ARTIFACT && tempCell->m_isTrigger)
+                if (tempCell->type == ARTIFACT && tempCell->is_trigger)
                     m_artifactUsed[tempCell->getArtifactIndex()] = 1;
             }
         }
@@ -4539,10 +4539,10 @@ void game::randomizeEvents()
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
                 tempCell = worldMap.cell(x, y, z);
-                if (!tempCell->m_isTrigger)
+                if (!tempCell->is_trigger)
                     continue;
 
-                switch (tempCell->m_type) {
+                switch (tempCell->type) {
                 case ARENA:
                     tempCell->m_extraInfo = numArena++;
                     break;
@@ -4803,8 +4803,8 @@ void game::randomizeEvents()
 
                 case MAGIC_SPRING:
                     if (x > 0
-                            && worldMap.cell(x - 1, y, z)->m_type == MAGIC_SPRING
-                            && worldMap.cell(x - 1, y, z)->m_isTrigger) {
+                            && worldMap.cell(x - 1, y, z)->type == MAGIC_SPRING
+                            && worldMap.cell(x - 1, y, z)->is_trigger) {
                         tempCell->m_extraInfo =
                             worldMap.cell(x - 1, y, z)->m_extraInfo;
                     }
@@ -4968,7 +4968,7 @@ void game::randomizeEvents()
                     break;
 
                 case WHIRLPOOL:
-                    thisObj = &tempCell->m_objects[0];
+                    thisObj = &tempCell->ObjectCellList[0];
                     // DC 5567/5573 and Mac 0xd8034..0xd8098 use the
                     // signed cell coordinates, including the (2, 1) trigger.
                     if (thisObj->m_cellX == g_whirlpoolTriggerXOffset
@@ -6733,7 +6733,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
     // DC 7462 acquires cell before 7464 initializes the hero pointer.
     NewmapCell* cell = worldMap.cell(location.x, location.y, location.z);
     hero* thisHero = NULL;
-    if (cell->m_type == HERO) {
+    if (cell->type == HERO) {
         thisHero = gpGame->getHero(cell->m_extraInfo);
         thisHero->restoreCell();
     }
@@ -7213,7 +7213,7 @@ void game::resetAllPlayerVisibility()
                 NewmapCell* tempCell = gpGame->worldMap.cell(x, y, z);
                 ShipyardInfo* shipyardInfo = static_cast<ShipyardInfo*>(
                     static_cast<void*>(&tempCell->m_extraInfo));
-                if (tempCell->m_isTrigger && tempCell->m_type == SHIPYARD
+                if (tempCell->is_trigger && tempCell->type == SHIPYARD
                     && shipyardInfo->owner != -1) {
                     setVisibility(x, y, z, shipyardInfo->owner, 3, 0);
                 }
@@ -7567,10 +7567,10 @@ void game::perWeek()
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
                 mapCell = worldMap.cell(x, y, z);
-                if (!mapCell->m_isTrigger)
+                if (!mapCell->is_trigger)
                     continue;
 
-                if (mapCell->m_type != HERO) {
+                if (mapCell->type != HERO) {
                     obscuringHero = NULL;
                 } else {
                     // DC game.cpp:8476 names GetHero here.
@@ -7578,7 +7578,7 @@ void game::perWeek()
                     obscuringHero->restoreCell();
                 }
 
-                switch (mapCell->m_type) {
+                switch (mapCell->type) {
                 case MAGIC_SPRING:
                     mapCell->fillMagicSpring(true);
                     break;
@@ -7710,11 +7710,11 @@ void game::perMonth()
             for (y = 0; y < MAP_WIDTH; ++y) {
                 for (x = 0; x < MAP_HEIGHT; ++x) {
                     tempCell = worldMap.cell(x, y, z);
-                    if (!tempCell->m_isTrigger
-                        && tempCell->m_passable
+                    if (!tempCell->is_trigger
+                        && tempCell->Passable
                         && tempCell->GroundSet != eTerrainWater
                         && tempCell->GroundSet != eTerrainRock
-                        && tempCell->m_type != EVENT
+                        && tempCell->type != EVENT
                         && random(1, g_monthMonsterSpawnRollMax) == 1) {
                         insertObject(x, y, z, RANDOM_MONSTER,
                                      giMonthTypeExtra, 0);
@@ -8033,7 +8033,7 @@ void game::insertObject(int x, int y, int z, int objType, int objectIndex, int e
 //
 // All three tail loops RE-READ their bounds - objectType's height and
 // width are reloaded with movsx at each increment, and
-// newCell->m_objects.end() at the bottom of every iteration - and
+// newCell->ObjectCellList.end() at the bottom of every iteration - and
 // objectTypes.size() is recomputed at every match rather than hoisted.
 // The sprite push_back goes through this->worldMap while
 // CalculateCellExtra RELOADS gpGame; do not unify them.
@@ -8065,7 +8065,7 @@ void game::convertObject(NewmapCell* tempCell)
     CObjectType* objectType = &worldMap.ObjectTypes.back();
 
     TAdventureObjectType type = NOTHING;
-    if (tempCell->m_isTrigger) {
+    if (tempCell->is_trigger) {
         type = tempCell->getMapObject();
         switch (type) {
         case RESOURCE:
@@ -8080,7 +8080,7 @@ void game::convertObject(NewmapCell* tempCell)
                    worldMap.findObjectType(MONSTER,
                                                   tempCell->objectIndex)
                        ->ImageName.c_str());
-            tempCell->m_type = MONSTER;
+            tempCell->type = MONSTER;
             type = MONSTER;
             break;
         case RANDOM_TOWN:
@@ -8116,13 +8116,13 @@ void game::convertObject(NewmapCell* tempCell)
                 continue;
             NewmapCell* newCell = worldMap.cell(object->x - horiz,
                                                 object->y - vert, object->z);
-            for (NewmapCell::TObjectCell* thisObj = newCell->m_objects.begin();
-                 thisObj != newCell->m_objects.end(); thisObj++) {
+            for (NewmapCell::TObjectCell* thisObj = newCell->ObjectCellList.begin();
+                 thisObj != newCell->ObjectCellList.end(); thisObj++) {
                 if (thisObj->m_objectIndex == objectToConvert) {
                     object->TypeID = static_cast<unsigned short>(
                         worldMap.ObjectTypes.size() - 1);
-                    if (newCell->m_type == oldType && !newCell->m_isTrigger)
-                        newCell->m_type = type;
+                    if (newCell->type == oldType && !newCell->is_trigger)
+                        newCell->type = type;
                 }
             }
             gpGame->worldMap.calculateCellExtra(newCell, 0);
@@ -8145,65 +8145,65 @@ void game::processRandomObjects()
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
                 tempCell = worldMap.cell(x, y, z);
-                if (!tempCell->m_isTrigger)
+                if (!tempCell->is_trigger)
                     continue;
 
-                switch (tempCell->m_type) {
+                switch (tempCell->type) {
                 case RANDOM_MONSTER:
-                    tempCell->m_type = MONSTER;
+                    tempCell->type = MONSTER;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(0, 6));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_1:
-                    tempCell->m_type = MONSTER;
+                    tempCell->type = MONSTER;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(0, 0));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_2:
-                    tempCell->m_type = MONSTER;
+                    tempCell->type = MONSTER;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(1, 1));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_3:
-                    tempCell->m_type = MONSTER;
+                    tempCell->type = MONSTER;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(2, 2));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_4:
-                    tempCell->m_type = MONSTER;
+                    tempCell->type = MONSTER;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(3, 3));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_5:
-                    tempCell->m_type = MONSTER;
+                    tempCell->type = MONSTER;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(4, 4));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_6:
-                    tempCell->m_type = MONSTER;
+                    tempCell->type = MONSTER;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(5, 5));
                     convertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_7:
-                    tempCell->m_type = MONSTER;
+                    tempCell->type = MONSTER;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomMonster(6, 6));
                     convertObject(tempCell);
                     break;
                 case RANDOM_RESOURCE:
-                    tempCell->m_type = RESOURCE;
+                    tempCell->type = RESOURCE;
                     tempCell->objectIndex = static_cast<short>(random(0, 6));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT:
-                    tempCell->m_type = ARTIFACT;
+                    tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(
                             ArtifactClassTreasure | ArtifactClassMinor
@@ -8211,25 +8211,25 @@ void game::processRandomObjects()
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_1:
-                    tempCell->m_type = ARTIFACT;
+                    tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(ArtifactClassTreasure));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_2:
-                    tempCell->m_type = ARTIFACT;
+                    tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(ArtifactClassMinor));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_3:
-                    tempCell->m_type = ARTIFACT;
+                    tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(ArtifactClassMajor));
                     convertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_4:
-                    tempCell->m_type = ARTIFACT;
+                    tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
                         static_cast<short>(getRandomArtifactId(ArtifactClassRelic));
                     convertObject(tempCell);
@@ -8584,9 +8584,9 @@ void game::processOnMapTowns()
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
                 tempCell = worldMap.cell(x, y, z);
-                if ((tempCell->m_type == TOWN
-                     || tempCell->m_type == RANDOM_TOWN)
-                    && tempCell->m_isTrigger) {
+                if ((tempCell->type == TOWN
+                     || tempCell->type == RANDOM_TOWN)
+                    && tempCell->is_trigger) {
                     townnum = tempCell->m_extraInfo;
                     townExtra = &m_scenarioTowns[townnum];
                     currTown = &townPool[townnum];
@@ -8596,8 +8596,8 @@ void game::processOnMapTowns()
                     currTown->mapZ = z;
                     currTown->id = townnum;
 
-                    if (tempCell->m_type == RANDOM_TOWN) {
-                        tempCell->m_type = TOWN;
+                    if (tempCell->type == RANDOM_TOWN) {
+                        tempCell->type = TOWN;
                         tempCell->objectIndex = townExtra->townType;
                         convertObject(tempCell);
                     }
@@ -8633,7 +8633,7 @@ void game::processOnMapHeroes()
             townLoc = heroExtra->location;
             --townLoc.x;
             townCell = getCell(townLoc);
-            if (townCell->m_type == TOWN && townCell->m_isTrigger
+            if (townCell->type == TOWN && townCell->is_trigger
                 && m_heroAvailability[heroExtra->id]
                     != hero::HERO_AVAILABILITY_PRISON) {
                 --heroExtra->location.x;
@@ -9952,13 +9952,13 @@ bool game::getRandomLith(const std::vector<type_point>& points,
         exitPoint = points[i];
         exitCell = worldMap.cell(
             exitPoint.x, exitPoint.y, exitPoint.z);
-        if (exitCell->m_type == HERO && exitCell->m_isTrigger
+        if (exitCell->type == HERO && exitCell->is_trigger
             && !onSameTeam(
                 heroPool[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
             ++openCount;
-        } else if (exitCell->m_type == cellType
+        } else if (exitCell->type == cellType
                    && exitCell->m_extraInfo != excluded
-                   && exitCell->m_isTrigger) {
+                   && exitCell->is_trigger) {
             ++openCount;
         }
     }
@@ -9971,16 +9971,16 @@ bool game::getRandomLith(const std::vector<type_point>& points,
         exitPoint = points[i];
         exitCell = worldMap.cell(
             exitPoint.x, exitPoint.y, exitPoint.z);
-        if (exitCell->m_type == HERO && exitCell->m_isTrigger
+        if (exitCell->type == HERO && exitCell->is_trigger
             && !onSameTeam(
                 heroPool[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
             if (--openCount == 0) {
                 result = exitPoint;
                 return true;
             }
-        } else if (exitCell->m_type == cellType
+        } else if (exitCell->type == cellType
                    && exitCell->m_extraInfo != excluded
-                   && exitCell->m_isTrigger) {
+                   && exitCell->is_trigger) {
             if (--openCount == 0) {
                 result = exitPoint;
                 return true;
@@ -10025,9 +10025,9 @@ type_point game::getUndergroundGateExit(const NewmapCell* cell) const
 
     type_point exitPoint = underground_gates[exitGate];
     const NewmapCell* exitCell = worldMap.cell(exitPoint.x, exitPoint.y, exitPoint.z);
-    if (exitCell->m_type == HERO && exitCell->m_isTrigger)
+    if (exitCell->type == HERO && exitCell->is_trigger)
         return exitPoint;
-    if (exitCell->m_type != UNDERGROUND_GATE)
+    if (exitCell->type != UNDERGROUND_GATE)
         return type_point(0xff, 0xff, 0xff);
     return exitPoint;
 }

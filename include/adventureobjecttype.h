@@ -188,7 +188,7 @@ enum TAdventureObjectType {
     // Complete's types past the Dreamcast roster (MAX_EVENT_TYPE is the
     // Dreamcast count, and Complete's first new id). They were a second
     // enum, EAdvmgrRetailObjectType in retailobjecttype.h; the map cell's
-    // m_type, the object records' type and the type-indexed tables take
+    // type, the object records' type and the type-indexed tables take
     // both ranges, and 222 and 224..229 already stood above.
     // Complete's second obstacle set (165..205: the Dreamcast TERRAIN_*
     // obstacles again, each with _2 as CLOVER_FIELD_2 is spelled) and the

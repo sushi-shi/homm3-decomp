@@ -1575,7 +1575,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     --heroLocation.x;
     if (heroLocation.x >= 0) {
         NewmapCell* cell = gpGame->getCell(heroLocation);
-        if (cell->m_type == TOWN && cell->m_isTrigger)
+        if (cell->type == TOWN && cell->is_trigger)
             --currentHero->mapX;
     }
 
@@ -1649,7 +1649,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     --heroLocation.x;
     if (heroLocation.x >= 0) {
         NewmapCell* cell = gpGame->getCell(heroLocation);
-        if (cell->m_type == TOWN && cell->m_isTrigger)
+        if (cell->type == TOWN && cell->is_trigger)
             --currentHero->mapX;
     }
 
@@ -1774,7 +1774,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
                             gpGame->m_mapHeader.m_lossCondition.HeroY,
                             gpGame->m_mapHeader.m_lossCondition.HeroZ);
         NewmapCell* cell = gpGame->getCell(lossHero);
-        if (!cell->m_isTrigger || cell->m_type != HERO) {
+        if (!cell->is_trigger || cell->type != HERO) {
             for (placeholderIndex = 0; placeholderIndex < placeholders.size();
                  ++placeholderIndex) {
                 placeholder = &placeholders[placeholderIndex];

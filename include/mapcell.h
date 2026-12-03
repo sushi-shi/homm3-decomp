@@ -906,7 +906,7 @@ public:
     union {
         struct {
             unsigned short m_flags0011 : 12;
-            unsigned short m_isTrigger : 1;
+            unsigned short is_trigger : 1;
             unsigned short m_flags1315 : 3;
         };
         // readMapLayer needs the low ten bits as individual declarators: it
@@ -924,21 +924,21 @@ public:
         // mark_shipyards/clear_shipyards pair reaches bit 11 directly, so
         // the DC `can_build_ship` name is now admitted as well.
         struct {
-            unsigned short m_groundFlippedHorizontal : 1;
-            unsigned short m_groundFlippedVertical : 1;
-            unsigned short m_riverFlippedHorizontal : 1;
-            unsigned short m_riverFlippedVertical : 1;
-            unsigned short m_roadFlippedHorizontal : 1;
-            unsigned short m_roadFlippedVertical : 1;
-            unsigned short m_passable : 1;
-            unsigned short m_animated : 1;
-            unsigned short m_isBlocked : 1;
-            unsigned short m_isBeachBorder : 1;
-            unsigned short m_unusedBit : 1;
-            unsigned short m_canBuildShip : 1;
+            unsigned short GroundFlippedHorizontal : 1;
+            unsigned short GroundFlippedVertical : 1;
+            unsigned short RiverFlippedHorizontal : 1;
+            unsigned short RiverFlippedVertical : 1;
+            unsigned short RoadFlippedHorizontal : 1;
+            unsigned short RoadFlippedVertical : 1;
+            unsigned short Passable : 1;
+            unsigned short Animated : 1;
+            unsigned short IsBlocked : 1;
+            unsigned short IsBeachBorder : 1;
+            unsigned short unused_bit : 1;
+            unsigned short can_build_ship : 1;
             unsigned short m_flags1215 : 4;
         };
-        unsigned short m_cellFlags;
+        unsigned short cellFlags;
     };
     // Retail mapcell.obj constructs and destroys a Dinkumware vector here.
     // Its empty allocator occupies +0x0e..+0x11 and its first/last/end
@@ -965,7 +965,7 @@ public:
 
         CObject* getObject() const;
     };
-    std::vector<TObjectCell> m_objects;
+    std::vector<TObjectCell> ObjectCellList;
     // loadMapLayer stores the serialized object type as a FULL DWORD: the
     // stream carries two bytes and retail widens them into all four of
     // +0x1e..+0x21 (`mov ecx, dword; and ecx, 0xffff; mov dword [cell+0x1e],
@@ -974,7 +974,7 @@ public:
     // same way and for the same reason, and a cast here would be the tree's
     // first cast into an enum.
     union {
-        TAdventureObjectType m_type;  // +0x1e
+        TAdventureObjectType type;  // +0x1e
         unsigned long m_typeValue;
     };
     short objectIndex;  // +0x22
@@ -995,9 +995,9 @@ public:
         RoadSet = 0;
         RoadIndex = 0;
         m_flags0011 = 0;
-        m_isTrigger = 0;
+        is_trigger = 0;
         m_flags1315 = 0;
-        m_type = NOTHING;
+        type = NOTHING;
         objectIndex = -1;
         m_extraInfo = 0;
         object_type_index = -1;

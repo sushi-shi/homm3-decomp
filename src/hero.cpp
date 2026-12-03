@@ -691,11 +691,11 @@ void type_obscuring_object::obscureCell(TAdventureObjectType newType, long id)
         obscured_location = getLocation();
         NewmapCell* cell = gpGame->getCell(obscured_location);
         valid = true;
-        m_obscuredType = cell->m_type;
-        was_trigger = cell->m_isTrigger;
+        m_obscuredType = cell->type;
+        was_trigger = cell->is_trigger;
         extra_info = cell->m_extraInfo;
-        cell->m_isTrigger = 1;
-        cell->m_type = newType;
+        cell->is_trigger = 1;
+        cell->type = newType;
         cell->m_extraInfo = id;
 
         if (m_obscuredType == TOWN && was_trigger)
@@ -712,8 +712,8 @@ void type_obscuring_object::restoreCell()
     if (valid) {
         NewmapCell* cell = gpGame->getCell(obscured_location);
         valid = false;
-        cell->m_type = m_obscuredType;
-        cell->m_isTrigger = was_trigger;
+        cell->type = m_obscuredType;
+        cell->is_trigger = was_trigger;
         cell->m_extraInfo = extra_info;
 
         if (m_obscuredType == TOWN && was_trigger)
@@ -4348,7 +4348,7 @@ int heroView(int heroID, int noDismiss, int alreadyFaded, unsigned char quickVie
         && g_currentPlayer->m_currHeroId == g_currentHero->id) {
         type_point position = g_currentHero->getLocation();
         NewmapCell* cell = gpAdvManager->getCell(position);
-        if (cell->m_type != HERO || !cell->m_isTrigger)
+        if (cell->type != HERO || !cell->is_trigger)
             gpAdvManager->demobilizeCurrHero(false, false);
     }
 
@@ -6185,7 +6185,7 @@ bool hero::canLand() const
     }
     if (!(cell->m_flags0011 & 0x40))
         return false;
-    if (cell->m_isTrigger && akAdvObjectTypeTraits[cell->m_type].m_blocksLanding)
+    if (cell->is_trigger && akAdvObjectTypeTraits[cell->type].m_blocksLanding)
         return false;
     return true;
 }

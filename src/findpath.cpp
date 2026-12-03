@@ -598,7 +598,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             }
         }
 
-        if (destCell->m_type == SANCTUARY && destCell->m_isTrigger
+        if (destCell->type == SANCTUARY && destCell->is_trigger
                 && searchType == const_AI_enemy_search) {
             flyingRequired = 1;
             dest.can_stop = 0;
@@ -617,7 +617,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
 
         if (terrain == eTerrainWater) {
             if (source.in_boat) {
-                if (destCell->m_type == BOAT && destCell->m_isTrigger) {
+                if (destCell->type == BOAT && destCell->is_trigger) {
                     dest.can_stop = 0;
                     teleportRequired = 1;
                 }
@@ -641,10 +641,10 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                         teleportRequired = 1;
                 }
             } else {
-                if (!(destCell->m_isTrigger
-                        && (destCell->m_type == HERO || destCell->m_type == BOAT
-                            || destCell->m_type == SHIPWRECK))) {
-                    if (destCell->m_isTrigger)
+                if (!(destCell->is_trigger
+                        && (destCell->type == HERO || destCell->type == BOAT
+                            || destCell->type == SHIPWRECK))) {
+                    if (destCell->is_trigger)
                         flyingRequired = 1;
                     else
                         waterWalkingRequired = 1;
@@ -660,7 +660,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 teleportRequired = 1;
                 dest.can_stop = 0;
             }
-            if (destCell->m_type == ANCHOR_POINT) {
+            if (destCell->type == ANCHOR_POINT) {
                 if (dest.can_stop
                         && searchType >= const_AI_search) {
                     if (source.move_left < cost)
@@ -678,7 +678,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             }
         }
 
-        if (destCell->m_type == HERO && destCell->m_isTrigger) {
+        if (destCell->type == HERO && destCell->is_trigger) {
             hero* other = gpGame->getHero(destCell->m_extraInfo);
             if (other->obscuredIsTrigger() && other->getObscuredType() == SANCTUARY
                     && other->playerOwner != currentHero->playerOwner) {
@@ -687,9 +687,9 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             }
         }
 
-        if (destCell->m_isTrigger && searchType >= const_AI_search
-                && (destCell->m_type == HERO || destCell->m_type == GARRISON
-                    || destCell->m_type == MONSTER)
+        if (destCell->is_trigger && searchType >= const_AI_search
+                && (destCell->type == HERO || destCell->type == GARRISON
+                    || destCell->type == MONSTER)
                 && !enterHostileTrigger(currentHero, dest)) {
             flyingRequired = 1;
             dest.can_stop = 0;
@@ -744,7 +744,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 && !dest.dimension_door) {
             if (!source.can_stop)
                 continue;
-            if (!destCell->m_isTrigger
+            if (!destCell->is_trigger
                     && ((can_summon_boat && !source.magic_forbidden)
                         || (destCell->m_flags0011 & 0x800))) {
                 pathCell boatCell = dest;
@@ -805,14 +805,14 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             }
         }
 
-        if (source.can_stop || !destCell->m_isTrigger
-                || (akAdvObjectTypeTraits[destCell->m_type].m_blocksLanding == 0
-                    && destCell->m_type != TOWN))
+        if (source.can_stop || !destCell->is_trigger
+                || (akAdvObjectTypeTraits[destCell->type].m_blocksLanding == 0
+                    && destCell->type != TOWN))
             pushPoint(source, dest, direction, cost, maxMobility,
                       dest.barrier_value, dest.monster,
-                      destCell->m_isTrigger);
+                      destCell->is_trigger);
         if ((dest.flying || dest.dimension_door)
-                && destCell->m_isTrigger && dest.can_stop) {
+                && destCell->is_trigger && dest.can_stop) {
             dest.can_stop = 0;
             pushPoint(source, dest, direction, cost, maxMobility,
                       dest.barrier_value, dest.monster, 0);

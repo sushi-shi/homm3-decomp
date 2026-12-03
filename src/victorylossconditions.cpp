@@ -355,7 +355,7 @@ bool VictoryConditionStruct::checkForDefeatedMonsterWin(
             for (pos.y = 0; pos.y < MAP_HEIGHT; ++pos.y) {
                 for (pos.x = 0; pos.x < MAP_WIDTH; ++pos.x) {
                     NewmapCell* cell = gpGame->getCell(pos);
-                    if (cell->m_isTrigger && cell->m_type == MONSTER) {
+                    if (cell->is_trigger && cell->type == MONSTER) {
                         if (!(pos == monsterLoc))
                             return false;
                     }

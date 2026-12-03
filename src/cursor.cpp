@@ -96,7 +96,7 @@ void advManager::drawCursor(int cellX, int cellY)
         if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
             boat* currBoat = gpGame->getHeroBoat(curr->id, true);
 
-            if (!getCell(curr->getLocation())->m_isBeachBorder) {
+            if (!getCell(curr->getLocation())->IsBeachBorder) {
                 boatFrothIcons[currBoat->type]->DrawHero(
                     cursorSequence, cursorFrameCount,
                     cellX * 32, cellY * 32, 32, 32,
@@ -275,9 +275,9 @@ NewmapCell* advManager::endMoveHero(hero* curr, NewmapCell* returnCell, bool isR
     if (!isRemoteMove
         && (origX != curr->mapX || origY != curr->mapY)) {
         if (!((curr->flags & hero::HERO_FLAG_IN_BOAT)
-              && returnCell && returnCell->m_type == ANCHOR_POINT)
+              && returnCell && returnCell->type == ANCHOR_POINT)
             && (getMapExtra(curr->mapX, curr->mapY, curr->mapZ) & MAP_EXTRA_MONSTER)
-            && (!returnCell || returnCell->m_type != BOAT)) {
+            && (!returnCell || returnCell->type != BOAT)) {
             if (!curr->isFlying(false) || standEnd
                 || curr->getTarget() == curr->getLocation())
                 checkAdjacentMon(foughtBattle);
@@ -470,7 +470,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     curr->facing = direction;
 
     if ((curr->flags & hero::HERO_FLAG_IN_BOAT)
-        && destCell->m_type == ANCHOR_POINT) {
+        && destCell->type == ANCHOR_POINT) {
         oldBoat = gpGame->getHeroBoat(curr->id, true);
         getCell(curr->getLocation());
 
@@ -501,9 +501,9 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
 
     enteredBoat = 0;
     if ((!curr->isFlying(false) || curr->getTarget() == triggerPoint)
-        && destCell->m_isTrigger
+        && destCell->is_trigger
         && gpAdvManager->validMoveWithEvent(curr, direction)) {
-        switch (destCell->m_type) {
+        switch (destCell->type) {
         case BOAT:
             if (curr->flags & hero::HERO_FLAG_IN_BOAT)
                 return endMoveHero(curr, NULL, isRemoteMove,
@@ -564,7 +564,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
             break;
 
         default:
-            if (akAdvObjectTypeTraits[destCell->m_type].m_blocksLanding
+            if (akAdvObjectTypeTraits[destCell->type].m_blocksLanding
                 && (!curr->isFlying(true)))
                 return handleStopOnTrigger(
                     curr, destCell, isRemoteMove, standEnd,
@@ -652,17 +652,17 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     scrollX = scrollY = 0;
 
     NewmapCell* eventCell = getCell(triggerPoint);
-    if (eventCell->m_isTrigger
+    if (eventCell->is_trigger
         || ((curr->flags & hero::HERO_FLAG_IN_BOAT)
-            && eventCell->m_type == ANCHOR_POINT)) {
+            && eventCell->type == ANCHOR_POINT)) {
         if ((!curr->isFlying(false)
              || curr->getTarget() == triggerPoint)
-            && (!akAdvObjectTypeTraits[eventCell->m_type].m_blocksLanding
+            && (!akAdvObjectTypeTraits[eventCell->type].m_blocksLanding
                 || !curr->isFlying(true)
-                || eventCell->m_type == BOAT))
+                || eventCell->type == BOAT))
             returnCell = eventCell;
 
-        switch (eventCell->m_type) {
+        switch (eventCell->type) {
         case GARRISON:
             if (curr->getTarget() != triggerPoint
                 && g_currentPlayer->IsHuman()
@@ -761,7 +761,7 @@ int advManager::validMoveWithEvent(hero* who, int direction)
         return 0;
 
     NewmapCell* destCell = map->cell(destX, destY, who->mapZ);
-    if (destCell->m_type != HERO)
+    if (destCell->type != HERO)
         return validMove(who, direction, 1, false);
 
     if (who->flags & hero::HERO_FLAG_IN_BOAT) {
@@ -799,15 +799,15 @@ int advManager::validMove(const hero* currentHero, int direction, int withEvent,
     NewmapCell* destCell = map->cell(destX, destY, currentHero->mapZ);
     NewmapCell* srcCell = map->cell(srcX, srcY, currentHero->mapZ);
 
-    if (destCell->m_isBlocked)
+    if (destCell->IsBlocked)
         return 0;
 
     if (destCell->GroundSet == eTerrainWater) {
         if (!(currentHero->flags & hero::HERO_FLAG_IN_BOAT)
                 && !(currentHero->canWalkOnWater(false) && !normalMoveOnly)) {
-            if (!(destCell->m_type == BOAT && destCell->m_isTrigger)
-                    && !(destCell->m_type == SHIPWRECK
-                         && destCell->m_isTrigger))
+            if (!(destCell->type == BOAT && destCell->is_trigger)
+                    && !(destCell->type == SHIPWRECK
+                         && destCell->is_trigger))
                 return 0;
         }
 
@@ -822,10 +822,10 @@ int advManager::validMove(const hero* currentHero, int direction, int withEvent,
         }
     } else {
         if ((currentHero->flags & hero::HERO_FLAG_IN_BOAT)
-            && destCell->m_type != ANCHOR_POINT)
+            && destCell->type != ANCHOR_POINT)
             return 0;
         if ((currentHero->flags & hero::HERO_FLAG_IN_BOAT)
-            && destCell->m_type == ANCHOR_POINT)
+            && destCell->type == ANCHOR_POINT)
             return 1;
     }
 
@@ -842,7 +842,7 @@ int advManager::validMove(const hero* currentHero, int direction, int withEvent,
             return 0;
     }
 
-    if (destCell->m_type == HERO
+    if (destCell->type == HERO
             && destCell->getMapObject() == SANCTUARY) {
         hero* occupant = gpGame->getHero(destCell->m_extraInfo);
         if (occupant->playerOwner != currentHero->playerOwner)
@@ -869,8 +869,8 @@ void advManager::onMoveHero(CMapChange* mapChange)
     NewmapCell* eventCell = moveHero(
         change->m_dir, change->m_standEnd != 0, triggerPoint, &dummy1,
         true, &dummy2, true);
-    if (eventCell && (eventCell->m_type == ANCHOR_POINT
-                       || eventCell->m_type == BOAT))
+    if (eventCell && (eventCell->type == ANCHOR_POINT
+                       || eventCell->type == BOAT))
         doAIEvent(eventCell, currentHero, triggerPoint);
 }
 

@@ -573,7 +573,7 @@ static void markShipyards(playerData* player)
                     canBuildShip = 0;
             }
         }
-        cell->m_canBuildShip = canBuildShip;
+        cell->can_build_ship = canBuildShip;
     }
 
     for (unsigned int shipyardIndex = 0;
@@ -588,7 +588,7 @@ static void markShipyards(playerData* player)
         NewmapCell* boatCell = gpGame->worldMap.cell(
             info->boatX, info->boatY,
             player->shipyards[shipyardIndex].z);
-        boatCell->m_canBuildShip = 1;
+        boatCell->can_build_ship = 1;
     }
 }
 
@@ -607,7 +607,7 @@ static void clearShipyards(playerData* player)
             NewmapCell* cell = gpGame->worldMap.cell(
                 currentTown->boatX, currentTown->boatY,
                 currentTown->mapZ);
-            cell->m_canBuildShip = 0;
+            cell->can_build_ship = 0;
         }
     }
 
@@ -623,7 +623,7 @@ static void clearShipyards(playerData* player)
         NewmapCell* boatCell = gpGame->worldMap.cell(
             info->boatX, info->boatY,
             player->shipyards[shipyardIndex].z);
-        boatCell->m_canBuildShip = 0;
+        boatCell->can_build_ship = 0;
     }
 }
 
@@ -3178,7 +3178,7 @@ static long getValueOfWell(const hero* currentHero, unsigned short moveCost)
     type_point target = currentHero->getTarget();
     if (target.isValid() && moveCost > 300) {
         NewmapCell* cell = gpGame->getCell(target);
-        if (cell->m_type != MAGIC_WELL && cell->m_type != MAGIC_SPRING)
+        if (cell->type != MAGIC_WELL && cell->type != MAGIC_SPRING)
             return 0;
     }
     return currentHero->getValueOfWell();
@@ -3685,8 +3685,8 @@ static long getValueOfSpring(const hero* currentHero, const NewmapCell* cell,
     target = currentHero->getTarget();
     if (target.isValid() && moveCost > 300) {
         NewmapCell* destination = gpGame->getCell(target);
-        if (destination->m_type != MAGIC_WELL
-            && destination->m_type != MAGIC_SPRING)
+        if (destination->type != MAGIC_WELL
+            && destination->type != MAGIC_SPRING)
             return 0;
     }
     return currentHero->getValueOfSpring();
@@ -3763,10 +3763,10 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
 {
     playerData* player = currentHero->getPlayer();
     NewmapCell* cell = gpAdvManager->getCell(point);
-    if (!cell->m_isTrigger)
+    if (!cell->is_trigger)
         return 0;
 
-    switch (cell->m_type) {
+    switch (cell->type) {
     case ARENA:
         return valueOfArena(currentHero, cell);
     case ARTIFACT:

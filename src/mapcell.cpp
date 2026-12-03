@@ -335,11 +335,11 @@ DC_ADDRESS(0x0ebf98, 0xfe)
 MAC_ADDRESS(0x11e21c, 0x130)
 NewmapCell* NewmapCell::getTriggerCell()
 {
-    if (m_isTrigger)
+    if (is_trigger)
         return this;
 
-    if (m_type == NOTHING || m_type == ANCHOR_POINT || m_type == EVENT
-        || m_type == HOLY_GRAIL)
+    if (type == NOTHING || type == ANCHOR_POINT || type == EVENT
+        || type == HOLY_GRAIL)
         return NULL;
 
     if (object_type_index < 0
@@ -359,15 +359,15 @@ DC_ADDRESS(0x0ec098, 0x7c)
 MAC_ADDRESS(0x11e34c, 0x98)
 TAdventureObjectType NewmapCell::getMapObject() const
 {
-    if (m_type == HERO) {
+    if (type == HERO) {
         const hero* currentHero = gpGame->getHero(m_extraInfo);
         return currentHero->getObscuredObject();
     }
-    if (m_type == BOAT) {
+    if (type == BOAT) {
         const boat* currentBoat = gpGame->getBoat(m_extraInfo);
         return currentBoat->getObscuredObject();
     }
-    return m_type;
+    return type;
 }
 
 VA(0x004fcc30, 0x4D)
@@ -375,9 +375,9 @@ DC_ADDRESS(0x0ec114, 0xb4)
 MAC_ADDRESS(0x11e3e4, 0x70)
 unsigned long NewmapCell::getMapExtraInfo() const
 {
-    if (m_type == HERO)
+    if (type == HERO)
         return gpGame->getHero(m_extraInfo)->getObscuredExtraInfo();
-    if (m_type == BOAT)
+    if (type == BOAT)
         return gpGame->getBoat(m_extraInfo)->getObscuredExtraInfo();
     return m_extraInfo;
 }
@@ -388,15 +388,15 @@ DC_ADDRESS(0x0ec1c8, 0x8c)
 MAC_ADDRESS(0x11e454, 0xc0)
 bool NewmapCell::cellIsTrigger() const
 {
-    if (m_type == HERO) {
+    if (type == HERO) {
         hero* obscurer = gpGame->getHero(m_extraInfo);
         return obscurer->getObscuredTrigger();
     }
-    if (m_type == BOAT) {
+    if (type == BOAT) {
         boat* obscurer = gpGame->getBoat(m_extraInfo);
         return obscurer->getObscuredTrigger();
     }
-    return m_isTrigger;
+    return is_trigger;
 }
 
 // Original DC public is_diggable@NewmapCell@@QBA_NXZ proves bool.
@@ -415,8 +415,8 @@ bool NewmapCell::isDiggable() const
         if (objectType != HOLY_GRAIL && objectType != NOTHING)
             return false;
     } else {
-        for (long i = 0; i < m_objects.size(); ++i) {
-            if (m_objects[i].getObject()->getType() == TERRAIN_HOLE)
+        for (long i = 0; i < ObjectCellList.size(); ++i) {
+            if (ObjectCellList[i].getObject()->getType() == TERRAIN_HOLE)
                 return false;
         }
     }
@@ -430,7 +430,7 @@ DC_ADDRESS(0x0ec324, 0x8e)
 MAC_ADDRESS(0x11e5f8, 0xb4)
 const bool NewmapCell::hasTriggerableEvent() const
 {
-    if (m_type == EVENT) {
+    if (type == EVENT) {
         if (g_currentPlayer->isLocalHuman()
             && ((m_extraInfo >> 10) & g_curPlayerBit))
             return true;
@@ -448,7 +448,7 @@ DC_ADDRESS(0x0ec3b4, 0x146)
 MAC_ADDRESS(0x11e6ac, 0x14c)
 TAdventureObjectType NewmapCell::getSpecialTerrain() const
 {
-    if (m_type == HERO && (m_cellFlags & 0x1000)) {
+    if (type == HERO && (cellFlags & 0x1000)) {
         const hero* ourHero = gpGame->getHero(m_extraInfo);
         if (ourHero->getObscuredObject() == GARRISON
                 && ourHero->obscuredIsTrigger()
@@ -456,13 +456,13 @@ TAdventureObjectType NewmapCell::getSpecialTerrain() const
             return GARRISON;
     }
 
-    if (m_type == GARRISON
-            && (m_cellFlags & 0x1000)
+    if (type == GARRISON
+            && (cellFlags & 0x1000)
             && objectIndex == 1)
-        return m_type;
+        return type;
 
-    for (int i = m_objects.size(); i-- > 0;) {
-        CObject* object = m_objects[i].getObject();
+    for (int i = ObjectCellList.size(); i-- > 0;) {
+        CObject* object = ObjectCellList[i].getObject();
         CObjectType* objectType = object->getObjectTypePtr();
         if (objectType->Type == CURSED_GROUND
                 || objectType->Type == MAGIC_PLAINS
@@ -882,34 +882,34 @@ int NewfullMap::readMapLayer(TAbstractFile* infile, int size, int layer)
 
             if (readValue(infile, charBuffer) < sizeof(charBuffer))
                 return -1;
-            thisCell->m_groundFlippedHorizontal = (charBuffer & 0x01) != 0;
-            thisCell->m_groundFlippedVertical = (charBuffer & 0x02) != 0;
-            thisCell->m_riverFlippedHorizontal = (charBuffer & 0x04) != 0;
-            thisCell->m_riverFlippedVertical = (charBuffer & 0x08) != 0;
-            thisCell->m_roadFlippedHorizontal = (charBuffer & 0x10) != 0;
-            thisCell->m_roadFlippedVertical = (charBuffer & 0x20) != 0;
+            thisCell->GroundFlippedHorizontal = (charBuffer & 0x01) != 0;
+            thisCell->GroundFlippedVertical = (charBuffer & 0x02) != 0;
+            thisCell->RiverFlippedHorizontal = (charBuffer & 0x04) != 0;
+            thisCell->RiverFlippedVertical = (charBuffer & 0x08) != 0;
+            thisCell->RoadFlippedHorizontal = (charBuffer & 0x10) != 0;
+            thisCell->RoadFlippedVertical = (charBuffer & 0x20) != 0;
 
             if ((charBuffer & 0x40) && thisCell->GroundSet != eTerrainWater) {
-                thisCell->m_type = ANCHOR_POINT;
-                thisCell->m_isTrigger = 0;
-                thisCell->m_isBeachBorder = 1;
+                thisCell->type = ANCHOR_POINT;
+                thisCell->is_trigger = 0;
+                thisCell->IsBeachBorder = 1;
             }
 
-            thisCell->m_isBlocked = 0;
-            thisCell->m_passable = 1;
+            thisCell->IsBlocked = 0;
+            thisCell->Passable = 1;
             if (thisCell->GroundSet == eTerrainRock) {
-                thisCell->m_passable = 0;
-                thisCell->m_isBlocked = 1;
+                thisCell->Passable = 0;
+                thisCell->IsBlocked = 1;
             }
 
             if (thisCell->GroundSet == eTerrainWater
                 && thisCell->GroundIndex < 20)
-                thisCell->m_isBeachBorder = 1;
+                thisCell->IsBeachBorder = 1;
 
             if (thisCell->GroundSet == eTerrainWater
                 || thisCell->GroundSet == eTerrainLava
                 || thisCell->RiverSet != 0 || thisCell->RoadSet != 0)
-                thisCell->m_animated = 1;
+                thisCell->Animated = 1;
 
             ++thisCell;
         }
@@ -961,11 +961,11 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
             if (count < sizeof(charBuffer))
                 return -1;
 
-            ushortBuffer = thisCell->m_cellFlags;
+            ushortBuffer = thisCell->cellFlags;
             count = writeScalar(outfile, ushortBuffer);
             if (count < sizeof(ushortBuffer))
                 return -1;
-            ushortBuffer = thisCell->m_type;
+            ushortBuffer = thisCell->type;
             count = writeScalar(outfile, ushortBuffer);
             if (count < sizeof(ushortBuffer))
                 return -1;
@@ -983,13 +983,13 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
             if (count < sizeof(ulongBuffer))
                 return -1;
 
-            intBuffer = thisCell->m_objects.size();
+            intBuffer = thisCell->ObjectCellList.size();
             count = writeScalar(outfile, intBuffer);
             if (count < sizeof(intBuffer))
                 return -1;
 
-            for (int x = 0; x < thisCell->m_objects.size(); ++x) {
-                count = outfile->write(&thisCell->m_objects[x], sizeof(int));
+            for (int x = 0; x < thisCell->ObjectCellList.size(); ++x) {
+                count = outfile->write(&thisCell->ObjectCellList[x], sizeof(int));
                 if (count < sizeof(int))
                     return -1;
             }
@@ -1024,7 +1024,7 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
 
     LegacyUpgradeExtraInfo legacy;
 
-    switch (cell->m_type) {
+    switch (cell->type) {
     case ARTIFACT:
         legacy.m_value = cell->m_extraInfo;
         cell->m_artifactInfo.custom = legacy.m_artifactInfo.m_custom;
@@ -1132,7 +1132,7 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             unsigned short wordValue;
             if (readValue(infile, wordValue) < sizeof(wordValue))
                 return -1;
-            thisCell->m_cellFlags = wordValue;
+            thisCell->cellFlags = wordValue;
             if (readValue(infile, wordValue) < sizeof(wordValue))
                 return -1;
             thisCell->m_typeValue = wordValue;
@@ -1155,12 +1155,12 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             int count;
             if (readValue(infile, count) < sizeof(count))
                 return -1;
-            thisCell->m_objects.resize(count);
+            thisCell->ObjectCellList.resize(count);
 
-            for (unsigned int i = 0; i < thisCell->m_objects.size(); ++i) {
-                if (infile->read(&thisCell->m_objects[i],
-                                 sizeof(thisCell->m_objects[i]))
-                    < sizeof(thisCell->m_objects[i]))
+            for (unsigned int i = 0; i < thisCell->ObjectCellList.size(); ++i) {
+                if (infile->read(&thisCell->ObjectCellList[i],
+                                 sizeof(thisCell->ObjectCellList[i]))
+                    < sizeof(thisCell->ObjectCellList[i]))
                     return -1;
             }
 
@@ -2243,7 +2243,7 @@ void NewfullMap::initializeShipyardBoatPositions()
         for (int y = 0; y < MAP_HEIGHT; ++y) {
             for (int x = 0; x < MAP_WIDTH; ++x) {
                 NewmapCell* cell = this->cell(x, y, z);
-                if (!cell->m_isTrigger || cell->m_type != SHIPYARD)
+                if (!cell->is_trigger || cell->type != SHIPYARD)
                     continue;
 
                 newPoint.z = z;
@@ -2255,14 +2255,14 @@ void NewfullMap::initializeShipyardBoatPositions()
 
                     NewmapCell* boatCell = this->cell(newPoint);
                     if (boatCell->GroundSet == eTerrainWater
-                        && !boatCell->m_isBlocked
-                        && (!boatCell->m_isTrigger
-                            || boatCell->m_type == BOAT)) {
+                        && !boatCell->IsBlocked
+                        && (!boatCell->is_trigger
+                            || boatCell->type == BOAT)) {
                         for (int checkX = x - 1; checkX <= x + 1; ++checkX) {
                             if (checkX < 0 || checkX >= MAP_WIDTH)
                                 continue;
                             NewmapCell* shipyardCell = this->cell(checkX, y, z);
-                            if (shipyardCell->m_type != SHIPYARD)
+                            if (shipyardCell->type != SHIPYARD)
                                 continue;
                             ShipyardInfo* shipyardInfo =
                                 static_cast<ShipyardInfo*>(static_cast<void*>(
@@ -4133,7 +4133,7 @@ MAC_ADDRESS(0x127c4c, 0x320)
 void NewfullMap::stampObject(NewmapCell* thisCell,
                              NewmapCell::TObjectCell* objectCell)
 {
-    std::vector<NewmapCell::TObjectCell>& objectList = thisCell->m_objects;
+    std::vector<NewmapCell::TObjectCell>& objectList = thisCell->ObjectCellList;
     std::vector<NewmapCell::TObjectCell>::iterator position
         = objectList.end();
     CObject* newObject = &Objects[objectCell->m_objectIndex];
@@ -4184,7 +4184,7 @@ void NewfullMap::stampObject(NewmapCell* thisCell,
                     int objBeingPlacedHeight = heightMap[objBeingPlacedX][objBeingPlacedY];
                     NewmapCell* cell = gpGame->worldMap.cell(
                         x, y, newObject->z);
-                    std::vector<NewmapCell::TObjectCell>& onMapList = cell->m_objects;
+                    std::vector<NewmapCell::TObjectCell>& onMapList = cell->ObjectCellList;
                     const NewmapCell::TObjectCell* scan = onMapList.begin();
                     while (scan->m_objectIndex != nextCellObjInfo.m_objectIndex)
                         ++scan;
@@ -4220,27 +4220,27 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
             Objects[storedIndex].m_extraInfo = thisCell->m_extraInfo;
     }
 
-    thisCell->m_isBlocked = 0;
+    thisCell->IsBlocked = 0;
     thisCell->object_type_index = -1;
     if (thisCell->GroundSet == eTerrainRock)
-        thisCell->m_isBlocked = 1;
+        thisCell->IsBlocked = 1;
 
     thisCell->m_typeValue = NOTHING;
-    thisCell->m_isTrigger = 0;
-    thisCell->m_passable = 1;
-    if (thisCell->m_isBeachBorder && thisCell->GroundSet != eTerrainWater)
+    thisCell->is_trigger = 0;
+    thisCell->Passable = 1;
+    if (thisCell->IsBeachBorder && thisCell->GroundSet != eTerrainWater)
         thisCell->m_typeValue = ANCHOR_POINT;
 
     std::vector<NewmapCell::TObjectCell>::reverse_iterator it;
 
-    for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
+    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->m_objectIndex];
         if (Sprites[object->TypeID]->GetNumFrames(0) > 1)
-            thisCell->m_animated = 1;
+            thisCell->Animated = 1;
     }
 
-    for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
+    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->m_objectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
@@ -4250,7 +4250,7 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
                 CObjectType::_getBitPos(col, row))) {
             thisCell->object_type_index = it->m_objectIndex;
             thisCell->m_typeValue = objectType->Type;
-            thisCell->m_isTrigger = 1;
+            thisCell->is_trigger = 1;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
                 thisCell->m_extraInfo = object->m_extraInfo;
@@ -4258,7 +4258,7 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
         }
     }
 
-    for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
+    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->m_objectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
@@ -4272,14 +4272,14 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
                 thisCell->objectIndex = static_cast<short>(objectType->Extra);
                 if (setExtraInfo)
                     thisCell->m_extraInfo = object->m_extraInfo;
-                thisCell->m_passable = 0;
-                thisCell->m_isBlocked = 1;
+                thisCell->Passable = 0;
+                thisCell->IsBlocked = 1;
                 return;
             }
         }
     }
 
-    for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
+    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->m_objectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
@@ -4292,13 +4292,13 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
                 thisCell->m_extraInfo = object->m_extraInfo;
-            thisCell->m_passable = 0;
-            thisCell->m_isBlocked = 1;
+            thisCell->Passable = 0;
+            thisCell->IsBlocked = 1;
             return;
         }
     }
 
-    for (it = thisCell->m_objects.rbegin(); it != thisCell->m_objects.rend();
+    for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
         CObject* object = &Objects[it->m_objectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
@@ -4327,13 +4327,13 @@ void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
     if (visibleType == EVENT)
         return;
 
-    if (thisCell->m_type == HERO) {
+    if (thisCell->type == HERO) {
         obscuringHero = gpGame->getHero(thisCell->m_extraInfo);
         restoreHero = 1;
         obscuringHero->restoreCell();
     }
 
-    if (thisCell->m_type == BOAT) {
+    if (thisCell->type == BOAT) {
         obscuringBoat = gpGame->getBoat(thisCell->m_extraInfo);
         restoreBoat = 1;
         obscuringBoat->restoreCell();
@@ -4350,7 +4350,7 @@ void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
 // Five object classes are filed by something other than this pass and are
 // skipped outright: HOLY_GRAIL, HERO, RANDOM_HERO, HERO_PLACEHOLDER and BOAT.
 // EVENT is skipped too but not silently - where its trigger mask covers the
-// cell, the cell is cleared of m_isBlocked and m_isTrigger, retyped EVENT, and
+// cell, the cell is cleared of IsBlocked and is_trigger, retyped EVENT, and
 // given the object's extraInfo.  Everything else builds a TObjectCell and
 // hands it to stampObject, then recalculates the cell's derived extra.
 
@@ -4390,8 +4390,8 @@ int NewfullMap::placeObject(int objectIndex, unsigned char setExtraInfo)
             if (objectClass == EVENT) {
                 if (objectType->TriggerMask.test(
                         CObjectType::_getBitPos(col, row))) {
-                    cell->m_isBlocked = 0;
-                    cell->m_isTrigger = 0;
+                    cell->IsBlocked = 0;
+                    cell->is_trigger = 0;
                     cell->m_typeValue = EVENT;
                     cell->m_extraInfo = object->m_extraInfo;
                 }
