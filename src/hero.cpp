@@ -1533,7 +1533,7 @@ void hero::updateSpellList()
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         type_artifact current = equipped[slot];
         int artifactId = current.type;
-        long extra = current.m_extra;
+        long extra = current.spell;
         if (artifactId != eArtifactNone) {
             if (artifactId == eArtifactSpellScroll) {
                 available_spells[extra] = 1;
@@ -1701,7 +1701,7 @@ void hero::viewArtifact(const type_artifact& artifact, int isQuickView)
         normalDialog(artifact.getDescription().c_str(),
                      isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                  : hero::PRIMARY_STAT_DIALOG_TYPE,
-                     -1, PRIMARY_STAT_DIALOG_Y, RES_SPELL, artifact.m_extra,
+                     -1, PRIMARY_STAT_DIALOG_Y, RES_SPELL, artifact.spell,
                      -1, 0, -1, 0, -1, 0);
     } else {
         normalDialog(artifact.getDescription().c_str(),
@@ -2435,7 +2435,7 @@ std::string type_artifact::getDescription() const
     while (*cursor != 0 && *cursor != '[')
         result += *cursor++;
     if (*cursor == '[') {
-        result += akSpellTraits[m_extra].m_name;
+        result += akSpellTraits[spell].m_name;
         while (*cursor != 0 && *cursor != ']')
             cursor++;
         if (*cursor == ']')
@@ -4927,7 +4927,7 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
     }
 
     equipped[slot].type = artifact.type;
-    equipped[slot].m_extra = artifact.m_extra;
+    equipped[slot].spell = artifact.spell;
 
     if (artifact.type == eArtifactTitansThunder
         && equipped[eArtifactSlotSpellbook].type == eArtifactNone) {

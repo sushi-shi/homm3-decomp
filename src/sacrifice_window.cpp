@@ -94,7 +94,7 @@ void type_artifact_offering::set(const type_artifact& artifact, TArtifactSlot sl
     long artifactClass =
         akArtifactTraits[artifact.type].m_class;
     type = artifact.type;
-    m_extra = artifact.m_extra;
+    spell = artifact.spell;
     source = slot;
     value = 0;
 

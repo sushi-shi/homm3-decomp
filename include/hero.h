@@ -216,7 +216,7 @@ struct type_artifact {
 public:
     // Before normalization (Dreamcast): type.
     TArtifact type;
-    int m_extra;
+    int spell;
 
     // DC Hero.h:211-212 stores the artifact ID before the -1 payload,
     // including default construction.
@@ -224,17 +224,17 @@ public:
     type_artifact(TArtifact id = eArtifactNone)
     {
         type = id;
-        m_extra = -1;
+        spell = -1;
     }
 
     // Dreamcast Hero.h:214-218. A spell scroll is represented by artifact
     // id 1 and its SpellID payload; this semantic constructor is distinct
     // from the generic TArtifact constructor above.
     DC_ADDRESS(0x07ea04, 0xa)
-    explicit type_artifact(SpellID spell)
+    explicit type_artifact(SpellID new_spell)
     {
         type = eArtifactSpellScroll;
-        m_extra = spell;
+        spell = new_spell;
     }
     void getRolloverText(char* buffer) const;
     // Ordinary artifacts use the TArtifact constructor; scrolls use SpellID.

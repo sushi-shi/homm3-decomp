@@ -3169,7 +3169,7 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
              ++inner) {
             artifactPool[inner].type =
                 TArtifact(readValue<short>(infile));
-            artifactPool[inner].m_extra = readValue<short>(infile);
+            artifactPool[inner].spell = readValue<short>(infile);
         }
     }
 
@@ -3235,7 +3235,7 @@ void SCampaign::save(TAbstractFile* outfile)
                  whichArtifact < artifactPool.size(); ++whichArtifact) {
                 writeValue<short>(
                     outfile, artifactPool[whichArtifact].type);
-                writeValue<short>(outfile, artifactPool[whichArtifact].m_extra);
+                writeValue<short>(outfile, artifactPool[whichArtifact].spell);
             }
         }
     }

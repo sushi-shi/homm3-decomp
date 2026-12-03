@@ -1675,7 +1675,7 @@ void combatManager::showLootedArtifacts(
     while (artifact != lootedArtifacts.end()) {
         reward.resource = VICTORY_DIALOG_ARTIFACT_ROW;
         reward.qualifier =
-            (static_cast<unsigned short>(artifact->m_extra) << 16)
+            (static_cast<unsigned short>(artifact->spell) << 16)
             | static_cast<unsigned short>(artifact->type);
         rewards.push_back(reward);
         artifact++;

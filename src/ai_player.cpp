@@ -5028,12 +5028,12 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
     long value = 0;
     switch (artifact.type) {
     case eArtifactSpellScroll: {
-        if (owner->isInSpellbook(SpellID(artifact.m_extra)))
+        if (owner->isInSpellbook(SpellID(artifact.spell)))
             return 0;
-        if (!equipped && owner->spellIsAvailable(artifact.m_extra))
+        if (!equipped && owner->spellIsAvailable(artifact.spell))
             return 0;
         return aiGetSpellValue(
-            owner, H3_ENUM_DECODE(SpellID, artifact.m_extra));
+            owner, H3_ENUM_DECODE(SpellID, artifact.spell));
     }
 
     case eArtifactHolyGrail:
