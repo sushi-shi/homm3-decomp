@@ -2859,26 +2859,26 @@ void army::processDeath(int fadeElementals)
             gpCombatManager->bCreatureVanish[getOwningSide()][index] = 1;
             gpCombatManager->bSomeCreaturesVanish = 1;
         } else {
-            if (cell->m_bodiesInHex < 14
-                && (!twoHex || cell2->m_bodiesInHex < 14)) {
+            if (cell->iBodiesInHex < 14
+                && (!twoHex || cell2->iBodiesInHex < 14)) {
                 if (gpCombatManager->cell[gridIndex].hasArmy()) {
-                    cell->deadArmyGroup[cell->m_bodiesInHex] =
+                    cell->deadArmyGroup[cell->iBodiesInHex] =
                         gpCombatManager->cell[gridIndex].armyGroup;
-                    cell->deadArmyIndex[cell->m_bodiesInHex] =
+                    cell->deadArmyIndex[cell->iBodiesInHex] =
                         gpCombatManager->cell[gridIndex].armyIndex;
-                    cell->deadPartOfDouble[cell->m_bodiesInHex] =
+                    cell->deadPartOfDouble[cell->iBodiesInHex] =
                         gpCombatManager->cell[gridIndex].partOfDouble;
-                    cell->m_bodiesInHex++;
+                    cell->iBodiesInHex++;
                 }
                 if (is(creatureDoubleWide)) {
                     if (gpCombatManager->cell[gi2].hasArmy()) {
-                        cell2->deadArmyGroup[cell2->m_bodiesInHex] =
+                        cell2->deadArmyGroup[cell2->iBodiesInHex] =
                             gpCombatManager->cell[gi2].armyGroup;
-                        cell2->deadArmyIndex[cell2->m_bodiesInHex] =
+                        cell2->deadArmyIndex[cell2->iBodiesInHex] =
                             gpCombatManager->cell[gi2].armyIndex;
-                        cell2->deadPartOfDouble[cell2->m_bodiesInHex] =
+                        cell2->deadPartOfDouble[cell2->iBodiesInHex] =
                             gpCombatManager->cell[gi2].partOfDouble;
-                        cell2->m_bodiesInHex++;
+                        cell2->iBodiesInHex++;
                     }
                 }
             }

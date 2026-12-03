@@ -17,7 +17,7 @@ hexcell::hexcell()
     armyGroup = none;
     armyIndex = none;
     partOfDouble = none;
-    m_bodiesInHex = 0;
+    iBodiesInHex = 0;
     mouse_shaded = 0;
     background_offset = none;
 }

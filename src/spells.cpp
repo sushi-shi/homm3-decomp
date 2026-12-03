@@ -933,7 +933,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                      && (inInvisibleColumn(hex)
                          || (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
                          || cell[hex].hasArmy()
-                         || cell[hex].m_bodiesInHex > 0));
+                         || cell[hex].iBodiesInHex > 0));
             if (hex < 0)
                 break;
 
@@ -987,7 +987,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                      && (inInvisibleColumn(hex)
                          || (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
                          || cell[hex].hasArmy()
-                         || cell[hex].m_bodiesInHex > 0));
+                         || cell[hex].iBodiesInHex > 0));
             if (hex < 0)
                 break;
 
@@ -2503,7 +2503,7 @@ army* combatManager::findResurrectionTarget(int side, int hex,
     }
     if (tcell.attributes & hexcell::IS_BLOCKED)
         return NULL;
-    for (int i = tcell.m_bodiesInHex - 1; i >= 0; --i) {
+    for (int i = tcell.iBodiesInHex - 1; i >= 0; --i) {
         army* corpse = &Armies[tcell.deadArmyGroup[i]]
                               [tcell.deadArmyIndex[i]];
         if (tcell.deadArmyGroup[i] != side)
@@ -2545,7 +2545,7 @@ army* combatManager::findDemonicResurrectionTarget(int side, int hex)
         return NULL;
     if (tcell->hasArmy())
         return NULL;
-    for (int i = tcell->m_bodiesInHex - 1; i >= 0; i--) {
+    for (int i = tcell->iBodiesInHex - 1; i >= 0; i--) {
         int deadSide = tcell->deadArmyGroup[i];
         int deadSlot = tcell->deadArmyIndex[i];
         if (deadSide != side)
@@ -2591,7 +2591,7 @@ army* combatManager::findAnimateDeadTarget(int side, int hex)
     }
     if (tcell->attributes & hexcell::IS_BLOCKED)
         return NULL;
-    for (int i = tcell->m_bodiesInHex - 1; i >= 0; --i) {
+    for (int i = tcell->iBodiesInHex - 1; i >= 0; --i) {
         army* corpse = &Armies[tcell->deadArmyGroup[i]]
                               [tcell->deadArmyIndex[i]];
         if (tcell->deadArmyGroup[i] != side)
@@ -4144,18 +4144,18 @@ MAC_ADDRESS(0x1983dc, 0x90)
 void combatManager::removeCorpse(hexcell& hex, long side, long slot)
 {
     int i;
-    for (i = 0; i < hex.m_bodiesInHex; i++) {
+    for (i = 0; i < hex.iBodiesInHex; i++) {
         if (hex.deadArmyGroup[i] == side && hex.deadArmyIndex[i] == slot)
             break;
     }
-    for (; i < hex.m_bodiesInHex; i++) {
+    for (; i < hex.iBodiesInHex; i++) {
         hex.deadArmyGroup[i] = hex.deadArmyGroup[i + 1];
         hex.deadArmyIndex[i] = hex.deadArmyIndex[i + 1];
         hex.deadPartOfDouble[i] = hex.deadPartOfDouble[i + 1];
     }
     hex.deadArmyGroup[i] = -1;
     hex.deadArmyIndex[i] = -1;
-    hex.m_bodiesInHex--;
+    hex.iBodiesInHex--;
 }
 
 // Original: combatManager::remove_corpse; spells.cpp:4838

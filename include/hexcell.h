@@ -64,7 +64,7 @@ public:
     // combatManager::remove_corpse (0x5a7320) proves the role on retail
     // bytes: it scans this many entries of the three parallel dead-army
     // rows, shifts the tail down over the match, and decrements it.
-    int m_bodiesInHex;             // +0x1c
+    int iBodiesInHex;             // +0x1c
     // Before normalization (Dreamcast): deadArmyGroup.
     signed char deadArmyGroup[14]; // +0x20
     // Before normalization (Dreamcast): deadArmyIndex.

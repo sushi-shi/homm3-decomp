@@ -1278,7 +1278,7 @@ void combatManager::generateMap()
             tcell->partOfDouble = -1;
             tcell->obstacleIndex = -1;
             tcell->attributes = 0;
-            tcell->m_bodiesInHex = 0;
+            tcell->iBodiesInHex = 0;
             tcell->background_offset = -1;
             tcell->mouse_shaded = 0;
         }
@@ -2602,14 +2602,14 @@ void combatManager::testRaiseDoor()
     if (!combatTown || iDoorStatus != DOOR_DOWN)
         return;
     if (cell[DOOR_GRIDINDEX].hasArmy()
-            || cell[DOOR_GRIDINDEX].m_bodiesInHex)
+            || cell[DOOR_GRIDINDEX].iBodiesInHex)
         return;
     if (cell[COMBAT_HEX_GATE_MOAT].hasArmy()
-            || cell[COMBAT_HEX_GATE_MOAT].m_bodiesInHex)
+            || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
         return;
     if (combatTown->townType == TOWN_FORTRESS
             && (cell[COMBAT_HEX_OUTER_MOAT].hasArmy()
-                || cell[COMBAT_HEX_OUTER_MOAT].m_bodiesInHex))
+                || cell[COMBAT_HEX_OUTER_MOAT].iBodiesInHex))
         return;
 
     raiseDoor();
@@ -3554,10 +3554,10 @@ unsigned char combatManager::doorCanBeLowered() const
     if (currControl != 1)
         return 0;
     if (cell[COMBAT_HEX_GATE_MOAT].hasArmy()
-        || cell[COMBAT_HEX_GATE_MOAT].m_bodiesInHex)
+        || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
         return 0;
     if (cell[COMBAT_HEX_OUTER_MOAT].hasArmy()
-        || cell[COMBAT_HEX_OUTER_MOAT].m_bodiesInHex)
+        || cell[COMBAT_HEX_OUTER_MOAT].iBodiesInHex)
         return 0;
     return 1;
 }

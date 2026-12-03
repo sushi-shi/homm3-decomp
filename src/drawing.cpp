@@ -199,7 +199,7 @@ bool combatManager::showCreatureSpellError(
             if (tcell->attributes & hexcell::IS_BLOCKED) {
                 return false;
             }
-            for (i = tcell->m_bodiesInHex - 1; i >= 0; i--) {
+            for (i = tcell->iBodiesInHex - 1; i >= 0; i--) {
                 int deadSide = tcell->deadArmyGroup[i];
                 int deadSlot = tcell->deadArmyIndex[i];
                 if (deadSide == currControl) {
@@ -1273,7 +1273,7 @@ MAC_ADDRESS(0x0a6ae4, 0x84)
 void combatManager::drawDeadOccupants(int index)
 {
     hexcell& tcell = cell[index];
-    for (int body = 0; body < tcell.m_bodiesInHex; body++) {
+    for (int body = 0; body < tcell.iBodiesInHex; body++) {
         army* dead = tcell.getDeadArmy(body);
         if (tcell.deadPartOfDouble[body] != dead->facing)
             dead->drawToBuffer(tcell.refX, tcell.refY, 0);
