@@ -573,8 +573,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
         gpGame->m_campaign.briefing_choice = -1;
     }
 
-    m_zBuffer = new unsigned short[width * height];
-    memset(m_zBuffer, 0, width * height * sizeof(*m_zBuffer));
+    zBuffer = new unsigned short[width * height];
+    memset(zBuffer, 0, width * height * sizeof(*zBuffer));
     Widgets.reserve(NWIDGETS);
 
     const char* campaignFilename =
@@ -802,7 +802,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
             memError();
     }
 
-    m_oldVolume = gConfig.m_musicVolume;
+    oldVolume = gConfig.m_musicVolume;
     if (viewFromGame)
         gConfig.m_musicVolume /= 2;
     m_campaign->startMusic();
@@ -826,7 +826,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                 w->width = mx;
                 my = w->getRealHeight();
                 w->height = my;
-                w->zBufferDraw(m_zBuffer,
+                w->zBufferDraw(zBuffer,
                                MAP_CONQUERED_1_ID + drawIndex);
             }
             if (m_scenarios[drawIndex].isAvailable()) {
@@ -845,7 +845,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                 w->width = mx;
                 my = w->getRealHeight();
                 w->height = my;
-                w->zBufferDraw(m_zBuffer, MAP_ENABLED_1_ID + drawIndex);
+                w->zBufferDraw(zBuffer, MAP_ENABLED_1_ID + drawIndex);
             }
         }
     }
@@ -942,7 +942,7 @@ MAC_ADDRESS(0x0677d4, 0x164)
 TCampaignBrief::~TCampaignBrief()
 {
     if (g_saveHeader) {
-        gConfig.m_musicVolume = m_oldVolume;
+        gConfig.m_musicVolume = oldVolume;
         gpSoundManager->switchAmbientMusic(
             giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
         backupGameHeaders(gpGame, g_saveHeader);
@@ -952,8 +952,8 @@ TCampaignBrief::~TCampaignBrief()
     }
 
     delete m_campaign;
-    if (m_zBuffer)
-        delete[] m_zBuffer;
+    if (zBuffer)
+        delete[] zBuffer;
 
     for (std::vector<widget*>::iterator it = Widgets.begin();
          it != Widgets.end(); ++it) {
@@ -1076,7 +1076,7 @@ static int campaignBriefHandler(message& msg)
                              -1, 0, -1, 0, -1, 0, -1, 0);
             }
         } else {
-            id = brief->m_zBuffer[msg.mouseY * brief->width + msg.mouseX];
+            id = brief->zBuffer[msg.mouseY * brief->width + msg.mouseX];
             if (id && id > TCampaignBrief::BACKGROUND_ID && id < 243) {
                 int helpID = brief->convertID2HelpID(id);
                 if (helpID >= 0) {

@@ -443,8 +443,8 @@ public:
     };
     enum { NWIDGETS = 80 };
 
-    unsigned short* m_zBuffer;
-    int m_oldVolume;
+    unsigned short* zBuffer;
+    int oldVolume;
     std::vector<CampaignScenarioPreview> m_scenarios;
     CampaignHeaderStruct* m_campaign;
     int m_field68;
