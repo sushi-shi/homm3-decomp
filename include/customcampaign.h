@@ -399,20 +399,6 @@ public:
 
 };
 
-// The start-bonus type byte the list reader at 0x485190 switches on, in
-// the jump table's own order - which is the roster order the eight
-// vftables 0x63daa0..0x63d9c0 already carry. Names are role inventions.
-enum ECampaignBonusType {
-    CAMPAIGN_BONUS_SPELL = 0,
-    CAMPAIGN_BONUS_CREATURE = 1,
-    CAMPAIGN_BONUS_BUILDING = 2,
-    CAMPAIGN_BONUS_ARTIFACT = 3,
-    CAMPAIGN_BONUS_SPELL_SCROLL = 4,
-    CAMPAIGN_BONUS_PRIMARY_SKILL = 5,
-    CAMPAIGN_BONUS_SECONDARY_SKILL = 6,
-    CAMPAIGN_BONUS_RESOURCE = 7
-};
-
 class TCampaignStartOption {
 public:
     // UpdateBonusIcons centres the frames when there are two choices.

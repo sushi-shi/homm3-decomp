@@ -946,28 +946,28 @@ void TCampaignStartBonusOption::read(TAbstractFile* file)
         file->read(&type, sizeof(unsigned char));
         TCampaignBonus* bonus;
         switch (type) {
-        case CAMPAIGN_BONUS_SPELL:
+        case eBonusSpell:
             bonus = new TCampaignSpellBonus;
             break;
-        case CAMPAIGN_BONUS_CREATURE:
+        case eBonusCreature:
             bonus = new TCampaignCreatureBonus;
             break;
-        case CAMPAIGN_BONUS_BUILDING:
+        case eBonusBuilding:
             bonus = new TCampaignBuildingBonus;
             break;
-        case CAMPAIGN_BONUS_ARTIFACT:
+        case eBonusArtifact:
             bonus = new TCampaignArtifactBonus;
             break;
-        case CAMPAIGN_BONUS_SPELL_SCROLL:
+        case eBonusSpellScroll:
             bonus = new TCampaignSpellScrollBonus;
             break;
-        case CAMPAIGN_BONUS_PRIMARY_SKILL:
+        case eBonusPrimarySkill:
             bonus = new TCampaignPrimarySkillBonus;
             break;
-        case CAMPAIGN_BONUS_SECONDARY_SKILL:
+        case eBonusSecondarySkill:
             bonus = new TCampaignSecondarySkillBonus;
             break;
-        case CAMPAIGN_BONUS_RESOURCE:
+        case eBonusResource:
             bonus = new TCampaignResourceBonus;
             break;
         }

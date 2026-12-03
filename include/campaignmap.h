@@ -43,6 +43,25 @@ enum TScenarioOptionsType {
     eOptionsStartingHero
 };
 
+// The type byte of one starting bonus in a campaign file. The campaign
+// editor writes and reads it (CampaignDoc.cpp, one TScenarioBonus* class per
+// type); the game's start-bonus list reader (0x485190) switches on the same
+// byte in this order, the order its eight bonus vftables 0x63daa0..0x63d9c0
+// carry. The enumerators follow the editor's RTTI-proven TScenarioBonus*
+// classes; the enum's own spelling is not recorded. kNumBonusTypes is the
+// editor's count.
+enum TScenarioBonusType {
+    eBonusSpell,
+    eBonusCreature,
+    eBonusBuilding,
+    eBonusArtifact,
+    eBonusSpellScroll,
+    eBonusPrimarySkill,
+    eBonusSecondarySkill,
+    eBonusResource,
+    kNumBonusTypes
+};
+
 extern const TCampaignMapTraits (&g_campaignMapTraits)[21];
 extern TCampaignMapTraits::TRegionTraits* const g_campaignRegionTraits[21];
 

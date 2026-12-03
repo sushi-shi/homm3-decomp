@@ -51,19 +51,6 @@ class TScenarioBonusPrimarySkill;
 class TScenarioBonusSecondarySkill;
 class TScenarioBonusResource;
 
-// The bonus types as a campaign file numbers them.
-enum TScenarioBonusType {
-    eBonusSpell,
-    eBonusCreature,
-    eBonusBuilding,
-    eBonusArtifact,
-    eBonusSpellScroll,
-    eBonusPrimarySkill,
-    eBonusSecondarySkill,
-    eBonusResource,
-    kNumBonusTypes
-};
-
 class TScenarioStartingBonus {
 public:
     // VC6 lays overloaded virtuals out in reverse declaration order: the
