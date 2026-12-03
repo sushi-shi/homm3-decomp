@@ -2291,7 +2291,7 @@ by staging the first session in a named local:
 
 ```cpp
 CDPlaySession* session = m_sessions->get(0);
-if (!joinSession(session, 0)) {
+if (!JoinSession(session, 0)) {
 ```
 
 The nested spelling prepares JoinSession's null password before calling

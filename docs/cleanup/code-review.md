@@ -352,7 +352,7 @@ by the renamed enumerators; its CUR held.
 
 | Site | Bug |
 | --- | --- |
-| `multiplayerwindow.cpp` `getIPAddress` | failure returns leave the socket open and WinSock started; `gethostbyname` used unchecked |
+| `multiplayerwindow.cpp` `GetIPAddress` | failure returns leave the socket open and WinSock started; `gethostbyname` used unchecked |
 | `tradpost.cpp` `TSellArtifactWindow::computeTradeRatios` | backpack index ignores `g_backpackStart` (the sale and the widgets apply it): a scrolled backpack is priced from the unscrolled row |
 | `singleselectionwindow.cpp` `generateRandomMap` | clamps computer teams to the human count instead of `computerPlayerCount` |
 

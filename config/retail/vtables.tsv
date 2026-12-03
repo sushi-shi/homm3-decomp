@@ -279,13 +279,13 @@ rva	function_count	class
 0x2400a0	14	TMultiPlayerWindow
 # ??_7 site paired in order: 0x558350 ??1CHeroSessions@@UAE@XZ; 0x512670 ??_G?$CAutoArray@VCDPlaySession@@@@UAEPAXI@Z (+1 more)
 0x2400d8	7	?$CAutoArray@VCDPlaySession@@
-# ??_7 site paired in order: 0x50fda0 ?onHost@TMultiPlayerWindow@@QAEEXZ; 0x510060 ??0CMPInputDlg@@QAE@HH@Z (+3 more)
+# ??_7 site paired in order: 0x50fda0 ?OnHost@TMultiPlayerWindow@@QAEEXZ; 0x510060 ??0CMPInputDlg@@QAE@HH@Z (+3 more)
 0x2400f4	15	CMPInputDlg
 # ??_7 site paired in order: 0x510060 ??0CMPInputDlg@@QAE@HH@Z; 0x511cd0 ??0CMPInputEdit@@QAE@HHHHHPBD0W4TColor@font@@I0HHHHHH@Z
 0x240130	21	CMPInputEdit
 # ??_7 site paired in order: 0x510760 ??0CMPEdit@@QAE@HHHHHPBD0W4TColor@font@@I0HHHHHH@Z
 0x240184	21	CMPEdit
-# ??_7 site paired in order: 0x511d40 ?onHotSeat@TMultiPlayerWindow@@QAEEXZ; 0x511e20 ??0CHotSeatDlg@@QAE@XZ (+1 more)
+# ??_7 site paired in order: 0x511d40 ?OnHotSeat@TMultiPlayerWindow@@QAEEXZ; 0x511e20 ??0CHotSeatDlg@@QAE@XZ (+1 more)
 0x2401d8	14	CHotSeatDlg
 # ??_7 site paired in order: 0x511e20 ??0CHotSeatDlg@@QAE@XZ
 0x240210	21	CHotSeatEdit

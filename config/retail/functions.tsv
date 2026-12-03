@@ -6,7 +6,7 @@
 # exe: HEROES3.EXE sha256=057c9d88e7206f6669a4615de2c6e02ab6c4e2d570a9e2badf07fe0bd6247274 size=2732032
 # date: 2026-08-04
 # ANALYSIS OUTPUT, NOT RETAIL EVIDENCE
-# ADMITTED 0x10ee10 sliderGames callback: the slider constructor at retail
+# ADMITTED 0x10ee10 SliderGames callback: the slider constructor at retail
 # 0x50e763 passes this address as a function pointer. Its body sets the
 # current game index, calls drawWindow and tail-jumps to update at 0x50f0f0;
 # the 0x2a-byte body ends before six NOPs and the function at 0x10ee40.

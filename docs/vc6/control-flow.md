@@ -729,7 +729,7 @@ the simplified tail is not a claim of an exact function.
 
 ## An expanded helper retains source structure that flattening loses
 
-`TMultiPlayerWindow::onTCP` (0x5113f0) reached 100% from 75.9952% by calling
+`TMultiPlayerWindow::OnTCP` (0x5113f0) reached 100% from 75.9952% by calling
 its existing ordinary `initRemote(MP_TCP, 0, 0)` helper, as Dreamcast line
 1885 proves. The previous caller copied the helper's protocol assignment,
 two initialization guards, capabilities query, and timeout assignments into

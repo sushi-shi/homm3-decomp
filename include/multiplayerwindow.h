@@ -58,15 +58,15 @@ public:
     CHotSeatDlg();
     virtual ~CHotSeatDlg();
     virtual int onWidgetDeselect(int id, bool& bExitFlag);
-    void onKillFocus(int id);
+    void OnKillFocus(int id);
     // Non-virtual, and the vtable proves it: 0x6401d8 stops after slot 13
     // (0x240210, CHotSeatEdit's table, starts at +0x38). Retail emits no
     // body for these helpers - they expand into CHotSeatEdit's two overrides.
     // DC separates UpdateOK (dc 0x102d4c), which only updates widget 519,
     // from OnKillFocus (dc 0x102cc8), which then redraws the dialog.
-    int getPlayerCount();
-    void updateOK();
-    unsigned char onOK();
+    int GetPlayerCount();
+    void UpdateOK();
+    unsigned char OnOK();
     virtual textWidget* getRolloverWidget();
 };
 SIZE(CHotSeatDlg, 0x114);
@@ -81,7 +81,7 @@ public:
         open,
         password
     };
-    bool getSessionInfo(unsigned long index, char* sessName, char* userName,
+    bool GetSessionInfo(unsigned long index, char* sessName, char* userName,
                         int& numPlayers, eSessionStatus& status);
 };
 SIZE(CHeroSessions, 0x14);
@@ -119,27 +119,27 @@ public:
     TMultiPlayerWindow();
     virtual ~TMultiPlayerWindow();
     // Original DC publics use QAA_N for the complete protocol/session result chain.
-    bool initRemote(eNetGameType netGameType, const char* sExtra,
+    bool InitRemote(eNetGameType netGameType, const char* sExtra,
                              _DPCOMPORTADDRESS* comportInfo);
-    bool joinSession(CDPlaySession* pSession, const char* password);
-    bool hostSession(const char* sessName, const char* password);
+    bool JoinSession(CDPlaySession* pSession, const char* password);
+    bool HostSession(const char* sessName, const char* password);
     void RefreshSessions();
     void CheckSessions();
-    bool onJoin();
-    bool onHost();
-    bool onIPX();
-    bool onTCP();
+    bool OnJoin();
+    bool OnHost();
+    bool OnIPX();
+    bool OnTCP();
     bool OnSearch();
-    bool onHotSeat();
-    bool onModem();
-    bool onDirect();
-    bool onModemJoin();
-    bool onModemHost();
-    bool onDirectHost();
-    bool onDirectJoin();
-    void update();
-    void goSessionList();
-    void goMainMenu();
+    bool OnHotSeat();
+    bool OnModem();
+    bool OnDirect();
+    bool OnModemJoin();
+    bool OnModemHost();
+    bool OnDirectHost();
+    bool OnDirectJoin();
+    void Update();
+    void GoSessionList();
+    void GoMainMenu();
     virtual int windowHandler(message& msg);
     virtual int onWidgetDeselect(int id, bool& bExitFlag);
 
