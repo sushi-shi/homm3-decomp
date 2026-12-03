@@ -421,11 +421,11 @@ TObjectType& TObjectType::setExtra(int subtype)
 }
 
 MAC_ADDRESS(0x223ea0, 0x8)
-TObjectType& TObjectType::setSlotCategory(int category)
+TObjectType& TObjectType::setSlotCategory(int newSlotCategory)
 {
-    assert(category >= TObjectType::SLOT_CATEGORY_0
-           && category <= TObjectType::SLOT_CATEGORY_5);
-    _m_slotCategory = category;
+    assert(newSlotCategory >= TObjectType::SLOT_CATEGORY_0
+           && newSlotCategory <= TObjectType::SLOT_CATEGORY_5);
+    _m_slotCategory = newSlotCategory;
     return *this;
 }
 TObjectType& TObjectType::setBUnderlay(bool underlay)
@@ -610,27 +610,27 @@ bool std::less<TObjectType>::operator()(const TObjectType& lhs, const TObjectTyp
 // the canonical ResourceManager::dispose(resource*).
 VA(0x00514d80, 0x284)
 MAC_ADDRESS(0x224224, 0x244)  // anchor-callee ResourceManager::GetText + anchor-bracket NewfullMap::loadObjectTypeTemplates; retail-only
-void TObjectTypeTable::load(char* filename)
+void TObjectTypeTable::load(char* fileName)
 {
-    assert(filename != 0);
-    TTextResource* text = ResourceManager::GetText(filename);
-    if (text == NULL)
+    assert(fileName != 0);
+    TTextResource* pTextResource = ResourceManager::GetText(fileName);
+    if (pTextResource == NULL)
         throw TRuntimeError();
 
     try {
-        assert(text->GetNumberOfStrings() >= 1);
-        int count = atoi(text->GetText(OBJECT_TYPE_TEXT_COUNT));
-        assert(text->GetNumberOfStrings() >= count + 1);
-        m_objectTypes.resize(count);
-        for (int i = 0; i < count; ++i) {
-            std::istrstream row(text->GetText(i + 1));
+        assert(pTextResource->GetNumberOfStrings() >= 1);
+        int numElements = atoi(pTextResource->GetText(OBJECT_TYPE_TEXT_COUNT));
+        assert(pTextResource->GetNumberOfStrings() >= numElements + 1);
+        m_objectTypes.resize(numElements);
+        for (int i = 0; i < numElements; ++i) {
+            std::istrstream row(pTextResource->GetText(i + 1));
             row >> m_objectTypes[i];
         }
     } catch (...) {
-        ResourceManager::Dispose(text);
+        ResourceManager::Dispose(pTextResource);
         throw;
     }
-    ResourceManager::Dispose(text);
+    ResourceManager::Dispose(pTextResource);
 }
 
 VA_COMPGEN(0x00517780, 0xA3, TREE_CONST_ITERATOR_INC, string)

@@ -190,7 +190,7 @@ public:
     TObjectType& setRecommendedTerrainMask(const std::bitset<kNumTerrainTypes>& mask);
     TObjectType& setType(TAdventureObjectType type);
     TObjectType& setExtra(int subtype);
-    TObjectType& setSlotCategory(int category);
+    TObjectType& setSlotCategory(int newSlotCategory);
     TObjectType& setBUnderlay(bool underlay);
 
     // Loki h3maped TObjectType::getRecommendedTerrainMask/getSlotCategory/
@@ -262,7 +262,7 @@ public:
     explicit TObjectTypeTable(unsigned int numTypes) : m_objectTypes(numTypes) {}
 
     std::vector<TObjectType> m_objectTypes;
-    void load(char* filename);
+    void load(char* fileName);
 };
 SIZE(TObjectTypeTable, 0x10);
 
