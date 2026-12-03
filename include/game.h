@@ -686,8 +686,8 @@ SIZE(CampaignScenarioPreview, 0x4d4);
 // unrelated callers slightly downward. Keep the existing header structure.
 class SavedGameHeader {
 public:
-    char m_id[NUM_PLAYERS];
-    int m_version;
+    char id[NUM_PLAYERS];
+    int version;
     int m_gameVersion;
     NewSMapHeader m_mapHeader;
     SGameSetupOptions m_mapSetup;
@@ -1884,22 +1884,22 @@ inline int SavedGameHeader::load(TAbstractFile* infile)
             return -1;
     }
 
-    count = infile->read(m_id, sizeof(m_id));
-    if (count < sizeof(m_id))
+    count = infile->read(id, sizeof(id));
+    if (count < sizeof(id))
         return -1;
 
-    m_version = readValue<int>(infile);
-    if (m_version > 42)
+    version = readValue<int>(infile);
+    if (version > 42)
         return -1;
 
-    if (m_version >= 40) {
+    if (version >= 40) {
         m_gameVersion = readValue<int>(infile);
     } else {
-        if (m_version < 25 && (m_version < 16 || m_version > 18))
+        if (version < 25 && (version < 16 || version > 18))
             return -1;
-        if (m_version <= 18)
+        if (version <= 18)
             m_gameVersion = 0;
-        else if (m_version <= 30)
+        else if (version <= 30)
             m_gameVersion = 1;
         else
             m_gameVersion = 2;
@@ -1911,14 +1911,14 @@ inline int SavedGameHeader::load(TAbstractFile* infile)
 
     char compatibilityBuffer[32];
     infile->read(compatibilityBuffer, sizeof(compatibilityBuffer));
-    if (m_mapHeader.load(infile, m_version) < 0)
+    if (m_mapHeader.load(infile, version) < 0)
         return -1;
-    if (m_mapSetup.load(infile, m_version) < 0)
+    if (m_mapSetup.load(infile, version) < 0)
         return -1;
 
     m_campaignGame = readValue<short>(infile) != 0;
     if (m_campaignGame)
-        m_campaign.load(infile, m_version);
+        m_campaign.load(infile, version);
 
     char fileNameBuffer[0x15f];
     infile->read(fileNameBuffer, sizeof(fileNameBuffer));

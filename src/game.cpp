@@ -2728,21 +2728,21 @@ int game::load(TAbstractFile* infile)
     // plane.
     setMapSize(m_mapHeader.Size, m_mapHeader.Size);
 
-    if (saved.m_version >= 41) {
+    if (saved.version >= 41) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
     } else {
         iWhichPlayerFoundGrail = -1;
     }
 
-    if (saved.m_version >= 34) {
+    if (saved.version >= 34) {
         infile->read(m_artifactDisabled, sizeof(m_artifactDisabled));
         infile->read(m_artifactUsed, sizeof(m_artifactUsed));
-    } else if (saved.m_version >= 25) {
+    } else if (saved.version >= 25) {
         infile->read(m_artifactDisabled, 0x81);
         infile->read(m_artifactUsed, 0x81);
     }
 
-    if (saved.m_version >= 29)
+    if (saved.version >= 29)
         infile->read(m_ssDisabled, sizeof(m_ssDisabled));
     else
         MEMSET(m_ssDisabled, 0, sizeof(m_ssDisabled), i);
@@ -2754,17 +2754,17 @@ int game::load(TAbstractFile* infile)
         return -1;
 
     if (worldMap.load(infile, m_mapHeader.Size, m_mapHeader.HasTwoLayers,
-                      saved.m_version) < 0)
+                      saved.version) < 0)
         return -1;
     if (loadSignPool(infile) < 0)
         return -1;
-    if (loadMinePool(infile, saved.m_version) < 0)
+    if (loadMinePool(infile, saved.version) < 0)
         return -1;
 
     if (!loadObjectVector(infile, m_generators))
         return -1;
 
-    if (loadGarrisonPool(infile, saved.m_version) < 0)
+    if (loadGarrisonPool(infile, saved.version) < 0)
         return -1;
     if (loadBoatPool(infile) < 0)
         return -1;
@@ -2773,16 +2773,16 @@ int game::load(TAbstractFile* infile)
     if (loadObeliskPool(infile) < 0)
         return -1;
 
-    if (loadPlayerData(infile, saved.m_version) < 0)
+    if (loadPlayerData(infile, saved.version) < 0)
         return -1;
 
-    if (loadTownPool(infile, saved.m_version) < 0)
+    if (loadTownPool(infile, saved.version) < 0)
         return -1;
 
-    if (loadHeroPool(infile, saved.m_version) < 0)
+    if (loadHeroPool(infile, saved.version) < 0)
         return -1;
 
-    if (saved.m_version < 31) {
+    if (saved.version < 31) {
         unsigned char legacyHeroPoolMap[8];
         if (infile->read(legacyHeroPoolMap, sizeof(legacyHeroPoolMap))
             < sizeof(legacyHeroPoolMap))
@@ -2791,7 +2791,7 @@ int game::load(TAbstractFile* infile)
 
     // Two guarded reads, one per version arm; the 0x40 fill lives in the
     // short arm.
-    if (saved.m_version >= 25) {
+    if (saved.version >= 25) {
         if (infile->read(m_heroAvailability, sizeof(m_heroAvailability))
             < sizeof(m_heroAvailability))
             return -1;
@@ -2805,7 +2805,7 @@ int game::load(TAbstractFile* infile)
                   static_cast<signed char>(hero::HERO_AVAILABILITY_TAVERN_POOL));
     }
 
-    if (saved.m_version >= 31) {
+    if (saved.version >= 31) {
         for (i = 0; i < kNumHeroes; ++i) {
             std::bitset<8> poolMap;
             unsigned char poolBits[1];
@@ -2854,7 +2854,7 @@ int game::load(TAbstractFile* infile)
     count = infile->read(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue))
         return -1;
-    if (saved.m_version < 40)
+    if (saved.version < 40)
         m_gameVersion = byteValue;
 
     count = infile->read(&byteValue, sizeof(byteValue));
@@ -2909,7 +2909,7 @@ int game::load(TAbstractFile* infile)
     if (count < mapExtraSize * sizeof(unsigned short))
         return -1;
 
-    int poolCount = saved.m_version >= 32 ? 8 : 3;
+    int poolCount = saved.version >= 32 ? 8 : 3;
     for (i = 0; i < poolCount; ++i)
         loadVector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
@@ -2920,7 +2920,7 @@ int game::load(TAbstractFile* infile)
     loadVector(infile, m_universities);
     loadObjectVector(infile, creature_banks);
 
-    if (!loadRecordedEvents(infile, saved.m_version))
+    if (!loadRecordedEvents(infile, saved.version))
         return -1;
 
     gpAdvManager->m_curHeroMobile = 0;

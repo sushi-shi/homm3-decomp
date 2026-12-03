@@ -4165,9 +4165,9 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
         return gameFileProblem;
     }
 
-    if (header->m_saved.m_version < 25
-        && (header->m_saved.m_version < 16
-            || header->m_saved.m_version > 18)) {
+    if (header->m_saved.version < 25
+        && (header->m_saved.version < 16
+            || header->m_saved.version > 18)) {
         strcpy(header->m_title, g_generalText->GetText(GENERAL_TEXT_OLD_MAP_FORMAT_LABEL));
         strcpy(header->m_description, g_generalText->GetText(GENERAL_TEXT_MAP_DATA_INVALID));
     }
