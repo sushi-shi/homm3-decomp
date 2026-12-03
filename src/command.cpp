@@ -32,18 +32,19 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// The remaining pending-action rungs, byte-proven by ProcessNextAction's
-// twelve-entry switch. Kept as command-local integral constants instead of
-// enlarging EAIOrder: this TU has a measured VC6 enum-population wall.
-static const int g_combatActionCastHeroSpell = 1;
-static const int g_combatActionMove = 2;
-static const int g_combatActionDefend = 3;
-static const int g_combatActionRetreat = 4;
-static const int g_combatActionSurrender = 5;
-static const int g_combatActionWait = 8;
-static const int g_combatActionAttackWall = 9;
-static const int g_combatActionCastCreatureSpell = 10;
-static const int g_combatActionFirstAid = 11;
+// The remaining ECombatAction rungs (cmbtmgr.h), byte-proven by
+// ProcessNextAction's twelve-entry switch and spelled as NH3API's
+// ECombatAction. They stay command-local integral constants rather than
+// enumerators of the header enum: this TU has a measured VC6
+// enum-population wall (the full thirteen-member enum moves
+// combatManager::getCommand from 100% to 99.95%).
+static const int COMBAT_ACTION_ARMY_MOVE = 2;
+static const int COMBAT_ACTION_ARMY_DEFENSE = 3;
+static const int COMBAT_ACTION_RETREAT = 4;
+static const int COMBAT_ACTION_SURRENDER = 5;
+static const int COMBAT_ACTION_ARMY_WAIT = 8;
+static const int COMBAT_ACTION_CATAPULT_SHOOT = 9;
+static const int COMBAT_ACTION_FIRST_AID_TENT_CURE = 11;
 
 // E:\gamedcs\command.cpp:63
 // Dreamcast CodeView names this private nullary member and its two static
@@ -71,7 +72,7 @@ bool combatManager::automateCatapult()
         return false;
 
     if (fortificationLevel == eFortificationNone) {
-        giNextAction = AI_ORDER_NONE;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
         return true;
     }
 
@@ -82,7 +83,7 @@ bool combatManager::automateCatapult()
             break;
     }
     if (target == kNumWallTargets) {
-        giNextAction = AI_ORDER_NONE;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
         return true;
     }
 
@@ -152,7 +153,7 @@ bool combatManager::automateCatapult()
     }
 
 issueCatapultOrder:
-    giNextAction = g_combatActionAttackWall;
+    giNextAction = COMBAT_ACTION_CATAPULT_SHOOT;
     giNextActionGridIndex = wallTargets[target].m_targetHex;
     giNextActionExtra = -1;
     return true;
@@ -195,7 +196,7 @@ bool combatManager::automateFirstAidTent()
     }
 
     if (bestIndex < 0) {
-        giNextAction = g_combatActionDefend;
+        giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
         return true;
     }
 
@@ -205,7 +206,7 @@ bool combatManager::automateFirstAidTent()
             return false;
     }
 
-    giNextAction = g_combatActionFirstAid;
+    giNextAction = COMBAT_ACTION_FIRST_AID_TENT_CURE;
     giNextActionGridIndex = Armies[side][bestIndex].gridIndex;
     giNextActionExtra = -1;
     return true;
@@ -840,7 +841,7 @@ int combatManager::processCombatMsg(message& msg)
                 break;
 
             case TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID:
-                giNextAction = g_combatActionDefend;
+                giNextAction = COMBAT_ACTION_ARMY_DEFENSE;
                 break;
 
             case TCombatWindow::COMBAT_LEFT_COMMAND_2_ID:
@@ -864,7 +865,7 @@ int combatManager::processCombatMsg(message& msg)
                     (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
-                    giNextAction = g_combatActionRetreat;
+                    giNextAction = COMBAT_ACTION_RETREAT;
                 resetMouse();
                 return MESSAGE_DISPATCH_CONSUME;
 
@@ -877,7 +878,7 @@ int combatManager::processCombatMsg(message& msg)
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                             -1, 0);
                     } else {
-                        giNextAction = g_combatActionSurrender;
+                        giNextAction = COMBAT_ACTION_SURRENDER;
                         giNextActionExtra = g_surrenderCost;
                     }
                 }
@@ -886,7 +887,7 @@ int combatManager::processCombatMsg(message& msg)
 
             case TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID:
             case TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID:
-                giNextAction = g_combatActionWait;
+                giNextAction = COMBAT_ACTION_ARMY_WAIT;
                 break;
 
             case TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID:
@@ -1089,8 +1090,8 @@ int combatManager::processCombatMsg(message& msg)
                         && currentArmy->sMonInfo.m_hasSpell) {
                     initiateSpell(
                         static_cast<ESpellId>(currentArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                    if (giNextAction == g_combatActionCastHeroSpell)
-                        giNextAction = g_combatActionCastCreatureSpell;
+                    if (giNextAction == COMBAT_ACTION_CAST_SPELL)
+                        giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
                 }
             }
             break;
@@ -1533,7 +1534,7 @@ void combatManager::doCommand(int command)
     switch (command) {
     case SELECT_MOVE:
     case SELECT_FLY:
-        giNextAction = g_combatActionMove;
+        giNextAction = COMBAT_ACTION_ARMY_MOVE;
         giNextActionGridIndex = lastCellIndex;
         if (currentArmy->is(creatureDoubleWide) && cell[lastCellIndex].front_move)
             giNextActionGridIndex = lastCellIndex - currentArmy->offsetToFront(-1);
@@ -1542,20 +1543,20 @@ void combatManager::doCommand(int command)
 
     case SELECT_SPECIAL_ATTACK:
     case SELECT_SPECIAL_ATTACK_BROKEN:
-        giNextAction = AI_ORDER_SHOOT;
+        giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
         giNextActionGridIndex = lastCellIndex;
         giNextActionExtra = -1;
         break;
 
     case SELECT_CREATURE_SPELL:
-        giNextAction = g_combatActionCastCreatureSpell;
+        giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
         giNextActionGridIndex = lastCellIndex;
         giNextActionExtra = -1;
         break;
 
     case SELECT_ATTACK:
         giNextActionGridIndex = lastCellIndex;
-        giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+        giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
         giNextActionExtra = lastMoveToIndex;
         break;
 
@@ -1599,13 +1600,13 @@ void combatManager::doCommand(int command)
         break;
 
     case SELECT_ATTACK_WALL:
-        giNextAction = g_combatActionAttackWall;
+        giNextAction = COMBAT_ACTION_CATAPULT_SHOOT;
         giNextActionGridIndex = lastCellIndex;
         giNextActionExtra = -1;
         break;
 
     case SELECT_FIRST_AID:
-        giNextAction = g_combatActionFirstAid;
+        giNextAction = COMBAT_ACTION_FIRST_AID_TENT_CURE;
         giNextActionGridIndex = lastCellIndex;
         giNextActionExtra = -1;
         break;
@@ -2037,7 +2038,7 @@ inline bool combatManager::automateTower()
 
     if (wallLevel[wall] == 0) {
         currentArmy->sMonInfo.attributes |= creatureImmobilized;
-        giNextAction = AI_ORDER_NONE;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
         return true;
     }
     if (!isComputerAction())
@@ -2106,7 +2107,7 @@ void combatManager::checkGetAIMove()
                                      -1, 0);
                         if (gpWindowManager->dialogReturn
                                 == DIALOG_RETURN_ACCEPT) {
-                            giNextAction = g_combatActionSurrender;
+                            giNextAction = COMBAT_ACTION_SURRENDER;
                             giNextActionExtra = g_surrenderCost;
                             return;
                         }
@@ -2114,7 +2115,7 @@ void combatManager::checkGetAIMove()
                 }
             }
 
-            giNextAction = g_combatActionRetreat;
+            giNextAction = COMBAT_ACTION_RETREAT;
             return;
         }
     }
@@ -2419,7 +2420,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
     }
 
     switch (giNextAction) {
-    case g_combatActionCastHeroSpell:
+    case COMBAT_ACTION_CAST_SPELL:
         any_action_taken = 1;
         resetCyclingCreatures();
         // The pending-action payload is an int slot (DC CCombatMainMsg
@@ -2431,7 +2432,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         resetCycleTimers();
         break;
 
-    case g_combatActionMove:
+    case COMBAT_ACTION_ARMY_MOVE:
         any_action_taken = 1;
         resetCyclingCreatures();
         currentArmy->moveTo(giNextActionGridIndex, true);
@@ -2447,7 +2448,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         resetCycleTimers();
         break;
 
-    case AI_ORDER_SHOOT:
+    case COMBAT_ACTION_ARMY_SHOOT_ATTACK:
         any_action_taken = 1;
         resetCyclingCreatures();
         currentArmy->attackHex(giNextActionGridIndex, true);
@@ -2466,7 +2467,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         resetCycleTimers();
         break;
 
-    case g_combatActionCastCreatureSpell:
+    case COMBAT_ACTION_ARMY_CAST_SPELL:
         any_action_taken = 1;
         resetCyclingCreatures();
         currentArmy->castSpell(giNextActionGridIndex);
@@ -2476,14 +2477,14 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         resetCycleTimers();
         break;
 
-    case AI_ORDER_MOVE_AND_ATTACK:
+    case COMBAT_ACTION_ARMY_MELEE_ATTACK:
         any_action_taken = 1;
         if (processMoveThenAttack(msg))
             return 2;
         returnValue = 1;
         break;
 
-    case g_combatActionRetreat:
+    case COMBAT_ACTION_RETREAT:
         if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
                 || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
@@ -2497,7 +2498,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         }
         break;
 
-    case g_combatActionSurrender:
+    case COMBAT_ACTION_SURRENDER:
         if ((Heroes[0] && Heroes[0]->isWieldingArtifact(eArtifactShacklesOfWar))
                 || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
@@ -2513,7 +2514,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         }
         break;
 
-    case g_combatActionDefend:
+    case COMBAT_ACTION_ARMY_DEFENSE:
         if (!currentArmy->is(creatureDone | creatureDefending)) {
             currentArmy->sMonInfo.attributes |= creatureDone;
             if (InPlacementPhase || currentArmy->is(creatureSiegeWeapon))
@@ -2541,7 +2542,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         returnValue = 1;
         break;
 
-    case g_combatActionWait:
+    case COMBAT_ACTION_ARMY_WAIT:
         currentArmy->sMonInfo.attributes |= creatureWaiting;
         if (!InPlacementPhase) {
             std::string message;
@@ -2558,7 +2559,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         returnValue = 1;
         break;
 
-    case g_combatActionAttackWall:
+    case COMBAT_ACTION_CATAPULT_SHOOT:
         resetCyclingCreatures();
         any_action_taken = 1;
         currentArmy->attackWall(giNextActionGridIndex);
@@ -2568,12 +2569,12 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
         resetCycleTimers();
         break;
 
-    case g_combatActionFirstAid:
+    case COMBAT_ACTION_FIRST_AID_TENT_CURE:
         processFirstAid(currentArmy);
         returnValue = 1;
         break;
 
-    case AI_ORDER_NONE:
+    case COMBAT_ACTION_SKIP_TURN:
         currentArmy->sMonInfo.attributes |= creatureDone;
         returnValue = 1;
         break;

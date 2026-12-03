@@ -285,7 +285,7 @@ static int updateSpellTargetFromMouse()
 // The closing `default: break;` (DC
 // 498..505 unrecorded before 506) flips VC6's cross-jump so the Frost
 // Ring/Force Field and Remove Obstacle/Clone shared tails keep the earlier
-// copy as retail does. The shared `giNextAction = AI_ORDER_CAST_SPELL;
+// copy as retail does. The shared `giNextAction = COMBAT_ACTION_CAST_SPELL;
 // giNextActionExtra = spellToCast` tail stays at the Quicksand arm: the
 // elemental arm is DC 484..494's if/else (489 is the `else` jump), which
 // keeps its own copy out of the cross-jump.
@@ -316,7 +316,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                                                         m_magicTerrain);
     switch (spellToCast) {
     case eSpellQuicksand:
-        giNextAction = AI_ORDER_CAST_SPELL;
+        giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         break;
 
@@ -326,7 +326,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         } else {
-            giNextAction = AI_ORDER_CAST_SPELL;
+            giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
         }
         break;
@@ -337,7 +337,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         } else {
-            giNextAction = AI_ORDER_CAST_SPELL;
+            giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
         }
         break;
@@ -391,8 +391,8 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
             break;
         }
 
-        giNextAction = creatureSpell == 1 ? AI_ORDER_CREATURE_SPELL
-                                      : AI_ORDER_CAST_SPELL;
+        giNextAction = creatureSpell == 1 ? COMBAT_ACTION_ARMY_CAST_SPELL
+                                      : COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         if (spellTargetsASingleArmy(spellToCast, mastery)) {
             updateSpellTargetFromMouse();
@@ -429,8 +429,8 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case eSpellMeteorShower:
     case eSpellBerserk: {
         int shadeLevel = gConfig.iCombatGridLevel;
-        giNextAction = creatureSpell == 1 ? AI_ORDER_CREATURE_SPELL
-                                      : AI_ORDER_CAST_SPELL;
+        giNextAction = creatureSpell == 1 ? COMBAT_ACTION_ARMY_CAST_SPELL
+                                      : COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
@@ -445,7 +445,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case eSpellForceField:
     case eSpellFireWall: {
         int shadeLevel = gConfig.iCombatGridLevel;
-        giNextAction = AI_ORDER_CAST_SPELL;
+        giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         if (shadeLevel && gConfig.bCombatShowMouseHex)
             setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
@@ -464,7 +464,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          -1, 0, -1, 0, -1, 0);
             return;
         }
-        giNextAction = AI_ORDER_CAST_SPELL;
+        giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         gpWindowManager->doDialog(NULL, handleCastTeleport, 0);
         if (!giNextAction)
@@ -486,7 +486,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          -1, 0, -1, 0, -1, 0);
             return;
         }
-        giNextAction = AI_ORDER_CAST_SPELL;
+        giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         gpWindowManager->doDialog(NULL, handleSacrificeBeneficiary, 0);
         if (!giNextAction)
@@ -501,7 +501,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          -1, 0, -1, 0, -1, 0);
             return;
         }
-        giNextAction = AI_ORDER_CAST_SPELL;
+        giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         gpWindowManager->doDialog(NULL, handleCastSpell, 0);
         break;
@@ -520,7 +520,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                          -1, 0, -1, 0, -1, 0);
             return;
         }
-        giNextAction = AI_ORDER_CAST_SPELL;
+        giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         gpWindowManager->doDialog(NULL, handleCastSpell, 0);
         break;
@@ -531,7 +531,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case eSpellSummonAirElemental: {
         int side = currControl;
         if (ableToSummonElemental(spellToCast, side)) {
-            giNextAction = AI_ORDER_CAST_SPELL;
+            giNextAction = COMBAT_ACTION_CAST_SPELL;
             giNextActionExtra = spellToCast;
         } else {
             hero* castingHero = Heroes[side];
@@ -570,7 +570,7 @@ static int updateSpellTarget(long hex)
     unsigned char markArea = 0;
     SpellID spell = manager->giNextActionExtra;
     hero* castingHero = manager->Heroes[manager->currControl];
-    int creatureSpell = manager->giNextAction == AI_ORDER_CREATURE_SPELL;
+    int creatureSpell = manager->giNextAction == COMBAT_ACTION_ARMY_CAST_SPELL;
     unsigned int spellFlags = akSpellTraits[spell].m_flags;
     TSkillMastery mastery;
     if (!castingHero)

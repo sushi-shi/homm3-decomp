@@ -3317,12 +3317,12 @@ void army::goBerserk()
     getBerserkTargets(berserkTargets);
     int count = berserkTargets.size();
     if (count == 0) {
-        gpCombatManager->giNextAction = AI_ORDER_NONE;
+        gpCombatManager->giNextAction = COMBAT_ACTION_SKIP_TURN;
         return;
     }
     army* target = berserkTargets[random(0, count - 1)];
     if (canShoot(NULL)) {
-        gpCombatManager->giNextAction = AI_ORDER_SHOOT;
+        gpCombatManager->giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
         gpCombatManager->giNextActionGridIndex = target->gridIndex;
         if (target->getOwningSide() == getOwningSide())
             gpCombatManager->PlayDoh[getOwningSide()] = 1;

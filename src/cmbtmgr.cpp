@@ -2055,10 +2055,10 @@ void combatManager::chooseArrowTowerAction()
 
     int target = chooseBallistaTarget(0, archerLevel, numArchers * 6 / 2);
     if (target < 0) {
-        giNextAction = AI_ORDER_NONE;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
         return;
     }
-    giNextAction = AI_ORDER_SHOOT;
+    giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
     giNextActionGridIndex = Armies[0][target].gridIndex;
 }
 
@@ -3127,8 +3127,8 @@ void combatManager::viewArmy(army* thisArmy, int isQuickView)
             if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
                 initiateSpell(
                     static_cast<ESpellId>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-                if (giNextAction == AI_ORDER_CAST_SPELL)
-                    giNextAction = AI_ORDER_CREATURE_SPELL;
+                if (giNextAction == COMBAT_ACTION_CAST_SPELL)
+                    giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
             }
         }
         delete view;

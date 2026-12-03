@@ -572,7 +572,7 @@ void combatManager::chooseShooterAction(const army* current_army, bool simulated
         data.kills_only = false;
         actionValue = chooseShooterTarget(current_army, data, bestValue);
     }
-    giNextAction = AI_ORDER_SHOOT;
+    giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
     giNextActionGridIndex = actionValue;
 }
 
@@ -1441,7 +1441,7 @@ bool combatManager::chooseCreatureSpell(const army* current_army, long& best_val
     }
     if (bestHex < 0)
         return false;
-    giNextAction = AI_ORDER_CREATURE_SPELL;
+    giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
     giNextActionGridIndex = bestHex;
     return true;
 }
@@ -1477,7 +1477,7 @@ bool combatManager::chooseFaerieDragonSpellTarget(
     }
     if (bestHex < 0)
         return false;
-    giNextAction = AI_ORDER_CREATURE_SPELL;
+    giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
     giNextActionGridIndex = bestHex;
     return true;
 }
@@ -1568,7 +1568,7 @@ bool combatManager::chooseResurrectAction(const army* current_army, long& best_v
     if (bestTargetHex < 0)
         return false;
     giNextActionGridIndex = bestTargetHex;
-    giNextAction = AI_ORDER_CREATURE_SPELL;
+    giNextAction = COMBAT_ACTION_ARMY_CAST_SPELL;
     return true;
 }
 
@@ -1707,7 +1707,7 @@ void combatManager::markMoat(const army* currentArmy, long* enemyAttacks,
 // with SEVEN exits.
 
 // Things worth knowing about the transcription:
-//   * the two AI_ORDER_MOVE_AND_ATTACK exits store in DIFFERENT orders -
+//   * the two COMBAT_ACTION_ARMY_MELEE_ATTACK exits store in DIFFERENT orders -
 //     the teleport one writes giNextAction, giNextActionExtra,
 //     giNextActionGridIndex, the commit one giNextActionExtra first.
 //   * DC 2119..2138 puts the defensive action in its own positive scope
@@ -1861,7 +1861,7 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
     action_value = max(bestValue, bestHexValue);
     if (teleport) {
         if (bestTarget != NULL && action_value >= 0) {
-            giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+            giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
             giNextActionExtra = bestHex;
             giNextActionGridIndex = bestTarget->gridIndex;
             return true;
@@ -1928,7 +1928,7 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
     action_value = bestValue;
     if (bestTime <= 1 && !InPlacementPhase) {
         giNextActionExtra = bestHex;
-        giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+        giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
         giNextActionGridIndex = bestTarget->gridIndex;
         return true;
     }
@@ -2069,8 +2069,8 @@ void combatManager::doCompAI(int whichGroup)
 // hex still holds the chosen target.
 
 // Three outcomes, keyed off the path length: no path at all is
-// AI_ORDER_NONE, a one-cell path (already adjacent) is
-// AI_ORDER_MOVE_AND_ATTACK aimed from where the stack stands, and anything
+// COMBAT_ACTION_SKIP_TURN, a one-cell path (already adjacent) is
+// COMBAT_ACTION_ARMY_MELEE_ATTACK aimed from where the stack stands, and anything
 // longer is that order aimed at the first step - unless the target is further away than one turn's movement,
 // in which case the order is dropped and move_toward walks instead.
 VA(0x004222c0, 0x175)
@@ -2086,11 +2086,11 @@ void combatManager::berserkAttack(army* current_army, const army* target)
     gpSearchArray->findCombatPath(current_army, -1, hex, InPlacementPhase,
                                   127, -1);
     if (gpSearchArray->getPathSteps() == 0) {
-        giNextAction = AI_ORDER_NONE;
+        giNextAction = COMBAT_ACTION_SKIP_TURN;
         return;
     }
     if (gpSearchArray->getPathSteps() == 1) {
-        giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+        giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
         giNextActionExtra = current_army->gridIndex;
         giNextActionGridIndex = target->gridIndex;
         if (target->group == current_army->group)
@@ -2105,7 +2105,7 @@ void combatManager::berserkAttack(army* current_army, const army* target)
         moveToward(current_army, step, NULL, 0);
         return;
     }
-    giNextAction = AI_ORDER_MOVE_AND_ATTACK;
+    giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
     giNextActionExtra = step;
     giNextActionGridIndex = target->gridIndex;
     if (target->group == current_army->group)
@@ -2251,11 +2251,11 @@ long combatManager::simulateActions(std::vector<army*>& list, long i,
         unsigned char shooting = currentArmy->canShoot(NULL);
         if (shooting) {
             chooseShooterAction(currentArmy, true, our_group);
-            if (giNextAction != AI_ORDER_SHOOT)
+            if (giNextAction != COMBAT_ACTION_ARMY_SHOOT_ATTACK)
                 continue;
         } else {
             chooseMeleeAction(currentArmy, false, true, our_group);
-            if (giNextAction != AI_ORDER_MOVE_AND_ATTACK)
+            if (giNextAction != COMBAT_ACTION_ARMY_MELEE_ATTACK)
                 continue;
         }
 

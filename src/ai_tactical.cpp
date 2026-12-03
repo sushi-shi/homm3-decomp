@@ -2072,7 +2072,7 @@ void type_AI_spellcaster::considerEnchantment(type_spell_choice& choice, long gr
 // take the difference. The two calls leave combatManager's scratch
 // answer behind, which is why the body then reads giNextAction,
 // giNextActionGridIndex and giNextActionExtra rather than anything it
-// computed itself: AI_ORDER_MOVE_AND_ATTACK is the order that relocates,
+// computed itself: COMBAT_ACTION_ARMY_MELEE_ATTACK is the order that relocates,
 // giNextActionGridIndex is the hex chosen, and giNextActionExtra is what
 // lands in choice.second_target_hex.
 
@@ -2107,7 +2107,7 @@ void type_AI_spellcaster::considerTeleport(type_spell_choice& choice) const
         long before = gpCombatManager->chooseMeleeAction(ourArmy, false, false, our_group);
         long gain = gpCombatManager->chooseMeleeAction(ourArmy, true, false, our_group)
                     - before;
-        if (gpCombatManager->giNextAction != AI_ORDER_MOVE_AND_ATTACK)
+        if (gpCombatManager->giNextAction != COMBAT_ACTION_ARMY_MELEE_ATTACK)
             continue;
         if (gpCombatManager->giNextActionGridIndex == ourArmy->gridIndex)
             continue;
@@ -2954,7 +2954,7 @@ bool type_AI_spellcaster::castSpell(bool retreating)
     }
     if (best.spell != eSpellNone) {
         if (best.cast_now || retreating) {
-            gpCombatManager->giNextAction = AI_ORDER_CAST_SPELL;
+            gpCombatManager->giNextAction = COMBAT_ACTION_CAST_SPELL;
             gpCombatManager->giNextActionExtra = best.spell;
             gpCombatManager->giNextActionGridIndex = best.target_hex;
             gpCombatManager->giNextActionGridIndex2 = best.second_target_hex;

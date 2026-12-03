@@ -310,28 +310,30 @@ extern const TCombatHeroSprite g_combatHeroSprites[9][2];
 // 20 per side - plus one spare making the 0x6ee8 side stride); the
 // army array base 0x54cc and the 0x548 record stride are byte-proven
 // by hexcell::get_army/get_dead_army, which index side*21 + slot.
-// The pending-order CODES combatManager::giNextAction carries. All three
-// rungs below are byte-witnessed, and the two writers corroborate each
-// other:
-//   - army::berserk_attack (0x4222c0) stores 6 on BOTH of its melee
-//     paths and 12 on the path where it gives up, and it is also the
-//     writer that fills the (giNextActionExtra, giNextActionGridIndex)
-//     pair the giNextActionExtra comment describes as "(where I go, what I hit)" - so 6 is the
-//     move-and-strike order;
-//   - army::GoBerserk (0x4456d0) stores 7 on the branch it takes for a
-//     ballista, an arrow tower or a stack with shots left, writing only
-//     giNextActionGridIndex, and 12 when the target list comes back empty.
-// ai_tactical's consider_teleport (0x43aa60) reads the pair back and
-// accepts a teleport only while the code is 6, which is the third
-// witness for that rung.
-// The SPELLINGS are behaviour-derived and provisional - no roster or
-// string reaches this domain.
-enum EAIOrder {
-    AI_ORDER_CAST_SPELL = 1,
-    AI_ORDER_MOVE_AND_ATTACK = 6,
-    AI_ORDER_SHOOT = 7,
-    AI_ORDER_CREATURE_SPELL = 10,
-    AI_ORDER_NONE = 12
+// The combat action codes combatManager::giNextAction carries (the
+// network command's m_nextAction): ProcessNextAction's twelve-entry switch
+// dispatches 1..12. No Dreamcast roster survives; the spellings are
+// NH3API's ECombatAction, which lines up one to one with the retail rungs:
+//   - army::berserk_attack (0x4222c0) stores 6 on both of its melee paths
+//     and 12 on the path where it gives up, and fills the
+//     (giNextActionExtra, giNextActionGridIndex) pair "(where I go, what I
+//     hit)" - 6 is the move-and-strike action;
+//   - army::GoBerserk (0x4456d0) stores 7 for a ballista, an arrow tower or
+//     a stack with shots left, and 12 when the target list comes back empty;
+//   - ai_tactical's consider_teleport (0x43aa60) accepts a teleport only
+//     while the code is 6;
+//   - command.cpp's handlers store the hero cast 1 and the creature cast
+//     10, and its own constants name the other rungs (move 2, defense 3,
+//     retreat 4, surrender 5, wait 8, catapult 9, first-aid cure 11): the
+//     full thirteen-member enum here moves combatManager::getCommand
+//     (100% -> 99.95%), so only the rungs read outside command.cpp are
+//     enumerators.
+enum ECombatAction {
+    COMBAT_ACTION_CAST_SPELL = 1,
+    COMBAT_ACTION_ARMY_MELEE_ATTACK = 6,
+    COMBAT_ACTION_ARMY_SHOOT_ATTACK = 7,
+    COMBAT_ACTION_ARMY_CAST_SPELL = 10,
+    COMBAT_ACTION_SKIP_TURN = 12
 };
 
 // Per-castle hex-index table at 0x63bd00: InCastle divides the hex by
