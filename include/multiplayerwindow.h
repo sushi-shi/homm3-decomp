@@ -103,18 +103,18 @@ SIZE(CHeroSessions, 0x14);
 // cannot reproduce.
 class TMultiPlayerWindow : public CHeroWindowEx {
 public:
-    CSprite* m_gameState;  // +0x50
-    unsigned char m_inSessionList;  // +0x54
-    unsigned char m_showSplash;  // +0x55
-    int m_currentGame;  // +0x58
-    int m_currentIndex;  // +0x5c
+    CSprite* GameState;  // +0x50
+    unsigned char inSessionList;  // +0x54
+    unsigned char showSplash;  // +0x55
+    int currentGame;  // +0x58
+    int currentIndex;  // +0x5c
     CHeroSessions* m_sessions;  // +0x60
-    unsigned long m_sessTimer;  // +0x64
-    unsigned long m_sessionRefreshTimeout;  // +0x68
-    char m_localIpAddress[80];  // +0x6c
-    textEntryWidget* m_playerName;  // +0xbc
-    unsigned char m_hostJoinScreen;  // +0xc0
-    bitmapBorder* m_splash;  // +0xc4
+    unsigned long sessTimer;  // +0x64
+    unsigned long sessionRefreshTimeout;  // +0x68
+    char localIPAddress[80];  // +0x6c
+    textEntryWidget* playerName;  // +0xbc
+    unsigned char hostJoinScreen;  // +0xc0
+    bitmapBorder* splash;  // +0xc4
 
     TMultiPlayerWindow();
     virtual ~TMultiPlayerWindow();
@@ -149,24 +149,24 @@ public:
     MAC_ADDRESS(0x21cfdc, 0x8)
     virtual textWidget* getRolloverWidget()
     {
-        return m_rolloverWidget;
+        return RolloverWidget;
     }
     unsigned char IsNT();
 
 private:
-    button* m_hotSeat;  // +0xc8
-    button* m_ipx;  // +0xcc
-    button* m_tcp;  // +0xd0
-    button* m_modem;  // +0xd4
-    button* m_direct;  // +0xd8
-    button* m_online;  // +0xdc
-    button* m_host;  // +0xe0
-    button* m_join;  // +0xe4
-    button* m_search;  // +0xe8
-    button* m_cancel;  // +0xec
-    slider* m_gameSlider;  // +0xf0
-    textWidget* m_sessNameHeader;  // +0xf4
-    textWidget* m_userNameHeader;  // +0xf8
+    button* hotSeat;  // +0xc8
+    button* ipx;  // +0xcc
+    button* tcp;  // +0xd0
+    button* modem;  // +0xd4
+    button* direct;  // +0xd8
+    button* online;  // +0xdc
+    button* host;  // +0xe0
+    button* join;  // +0xe4
+    button* search;  // +0xe8
+    button* cancel;  // +0xec
+    slider* gameSlider;  // +0xf0
+    textWidget* sessNameHeader;  // +0xf4
+    textWidget* userNameHeader;  // +0xf8
 public:
     // Native DC enum 0x472a, recorded between userNameHeader and RolloverWidget.
     enum EOtherWidgetIDs {
@@ -204,7 +204,7 @@ public:
     enum { NWIDGETS = 77 };
 
 private:
-    textWidget* m_rolloverWidget;  // +0xfc
+    textWidget* RolloverWidget;  // +0xfc
 };
 SIZE(TMultiPlayerWindow, 0x100);
 

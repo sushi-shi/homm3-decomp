@@ -414,67 +414,67 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     height = 490;
     type = WINDOW_FLAG_SHADOWED;
     g_multiPlayerWindow = this;
-    m_hostJoinScreen = 0;
+    hostJoinScreen = 0;
 
     Widgets.reserve(NWIDGETS);
 
     Widgets.push_back(new bitmapBorder(0, 0, 454, 490, BACKGROUND_ID, "mupopup.pcx", 0x800));
 
-    m_hotSeat = NULL;
+    hotSeat = NULL;
     if (!gbNoCDRom)
-        m_hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def", 0, 1, false, 0, 2);
+        hotSeat = new button(373, 78, 64, 48, HOT_SEAT_ID, "muBhot.def", 0, 1, false, 0, 2);
 
-    m_ipx = new button(373, 135, 64, 48, IPX_ID, "muBipx.def", 0, 1, false, 0, 2);
-    m_tcp = new button(373, 192, 64, 48, TCP_ID, "muBtcp.def", 0, 1, false, 0, 2);
-    m_modem = new button(373, 249, 64, 48, MODEM_ID, "muBmodm.def", 0, 1, false, 0, 2);
-    m_direct = new button(373, 306, 64, 48, DIRECT_ID, "muBdrct.def", 0, 1, false, 0, 2);
-    m_online = new button(373, 363, 64, 48, ONLINE_ID, "mubonl.def", 0, 1, false, 0, 2);
+    ipx = new button(373, 135, 64, 48, IPX_ID, "muBipx.def", 0, 1, false, 0, 2);
+    tcp = new button(373, 192, 64, 48, TCP_ID, "muBtcp.def", 0, 1, false, 0, 2);
+    modem = new button(373, 249, 64, 48, MODEM_ID, "muBmodm.def", 0, 1, false, 0, 2);
+    direct = new button(373, 306, 64, 48, DIRECT_ID, "muBdrct.def", 0, 1, false, 0, 2);
+    online = new button(373, 363, 64, 48, ONLINE_ID, "mubonl.def", 0, 1, false, 0, 2);
 
-    m_host = NULL;
+    host = NULL;
     if (!gbNoCDRom)
-        m_host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def", 0, 1, false, 0, 2);
+        host = new button(373, 78, 64, 48, HOST_ID, "muBhost.def", 0, 1, false, 0, 2);
 
-    m_join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def", 0, 1, false, 0, 2);
-    m_search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def", 0, 1, false, 0, 2);
-    m_cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def", 0, 1, false, 1, 2);
+    join = new button(373, 135, 64, 48, JOIN_ID, "muBjoin.def", 0, 1, false, 0, 2);
+    search = new button(373, 192, 64, 48, SEARCH_ID, "muBsrch.def", 0, 1, false, 0, 2);
+    cancel = new button(373, 424, 64, 48, BACK_ID, "muBcanc.def", 0, 1, false, 1, 2);
 
-    m_sessNameHeader = new textWidget(216 - x, 146 - y, 127, 18,
+    sessNameHeader = new textWidget(216 - x, 146 - y, 127, 18,
                                     g_generalText->GetText(GENERAL_TEXT_SESSION_NAME), "smalfont.fnt",
                                     font::PRIMARY, SESS_NAME_HEADER_ID,
                                     font::CENTER_JUSTIFIED, 0, 8);
-    m_userNameHeader = new textWidget(346 - x, 146 - y, 127, 18,
+    userNameHeader = new textWidget(346 - x, 146 - y, 127, 18,
                                     g_generalText->GetText(GENERAL_TEXT_USER_NAME), "smalfont.fnt",
                                     font::PRIMARY, USER_NAME_HEADER_ID,
                                     font::CENTER_JUSTIFIED, 0, 8);
-    m_playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18, 21,
+    playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18, 21,
                                             gConfig.m_networkDefaultName, "smalfont.fnt",
                                             font::WHITE, 0, NULL, 0, PLAYER_NAME_ID, 0x100, 0,
                                             7, 5);
 
-    if (m_hotSeat)
-        Widgets.push_back(m_hotSeat);
-    Widgets.push_back(m_ipx);
-    Widgets.push_back(m_tcp);
-    Widgets.push_back(m_modem);
-    Widgets.push_back(m_direct);
-    Widgets.push_back(m_online);
-    if (m_host)
-        Widgets.push_back(m_host);
-    Widgets.push_back(m_join);
-    Widgets.push_back(m_search);
-    Widgets.push_back(m_cancel);
-    Widgets.push_back(m_playerName);
-    Widgets.push_back(m_sessNameHeader);
-    Widgets.push_back(m_userNameHeader);
+    if (hotSeat)
+        Widgets.push_back(hotSeat);
+    Widgets.push_back(ipx);
+    Widgets.push_back(tcp);
+    Widgets.push_back(modem);
+    Widgets.push_back(direct);
+    Widgets.push_back(online);
+    if (host)
+        Widgets.push_back(host);
+    Widgets.push_back(join);
+    Widgets.push_back(search);
+    Widgets.push_back(cancel);
+    Widgets.push_back(playerName);
+    Widgets.push_back(sessNameHeader);
+    Widgets.push_back(userNameHeader);
 
-    m_rolloverWidget = new textWidget(8, 465, 438, 18, NULL, "smalfont.fnt",
+    RolloverWidget = new textWidget(8, 465, 438, 18, NULL, "smalfont.fnt",
                                     font::PRIMARY, ROLLOVER_ID,
                                     font::CENTER_JUSTIFIED, 32, 8);
-    Widgets.push_back(m_rolloverWidget);
+    Widgets.push_back(RolloverWidget);
 
-    m_gameSlider = new slider(337, 81, 16, 330, SLIDER_ID, 10, sliderGames,
+    gameSlider = new slider(337, 81, 16, 330, SLIDER_ID, 10, sliderGames,
                               slider::BLUE, 0, false);
-    Widgets.push_back(m_gameSlider);
+    Widgets.push_back(gameSlider);
 
     // DC line 956 retains 112 + i * 25.
     for (int i = 0; i < 12; i++)
@@ -482,26 +482,26 @@ TMultiPlayerWindow::TMultiPlayerWindow()
             18, 112 + i * 25, 317, 22, NULL, "smalfont.fnt", font::PRIMARY,
             GAMENAME_1_ID + i, font::CENTER_JUSTIFIED, 0, 8));
 
-    m_splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", 0x800);
-    Widgets.push_back(m_splash);
+    splash = new bitmapBorder(16, 77, 338, 335, HERO_SPLASH_ID, "mumap.pcx", 0x800);
+    Widgets.push_back(splash);
 
     addWidgetsToMessageStream();
-    setFocus(m_playerName->id);
-    m_gameSlider->setResolution(0);
+    setFocus(playerName->id);
+    gameSlider->setResolution(0);
 
     m_sessions = new CHeroSessions;
-    m_sessTimer = 0;
-    m_localIpAddress[0] = 0;
-    m_sessionRefreshTimeout = 0;
-    m_gameState = ResourceManager::GetSprite("muGstat.def");
-    m_inSessionList = 0;
-    m_currentIndex = 0;
-    m_currentGame = 0;
+    sessTimer = 0;
+    localIPAddress[0] = 0;
+    sessionRefreshTimeout = 0;
+    GameState = ResourceManager::GetSprite("muGstat.def");
+    inSessionList = 0;
+    currentIndex = 0;
+    currentGame = 0;
 
     setHelpText(g_multiSelectionHelp + 1, ONLINE_ID, GAMENAME_1_ID, false);
-    m_gameSlider->setHelpText(g_multiSelectionHelp[22].m_text,
+    gameSlider->setHelpText(g_multiSelectionHelp[22].m_text,
                               g_multiSelectionHelp[22].m_rclick, false);
-    m_cancel->setHelpText(g_multiSelectionHelp[24].m_text,
+    cancel->setHelpText(g_multiSelectionHelp[24].m_text,
                           g_multiSelectionHelp[24].m_rclick, false);
 
     deleteTempSaveGame(gConfig.m_scFile);
@@ -538,7 +538,7 @@ DC_ADDRESS(0x100408, 0x28)
 MAC_ADDRESS(0x21ab24, 0x54)
 static void sliderGames(int state, heroWindow* parentWindow)
 {
-    g_multiPlayerWindow->m_currentIndex = state;
+    g_multiPlayerWindow->currentIndex = state;
     g_multiPlayerWindow->drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     g_multiPlayerWindow->update();
 }
@@ -549,7 +549,7 @@ MAC_ADDRESS(0x21ab78, 0x94)
 TMultiPlayerWindow::~TMultiPlayerWindow()
 {
     g_multiPlayerWindow = NULL;
-    m_gameState->dispose();
+    GameState->dispose();
     deleteWidgets();
     m_sessions->destroy();
     delete m_sessions;
@@ -559,22 +559,22 @@ VA(0x0050eef0, 0xC9)
 DC_ADDRESS(0x100498, 0x84)
 void TMultiPlayerWindow::goSessionList()
 {
-    m_inSessionList = 1;
-    m_showSplash = 0;
-    m_splash->hide();
-    if (m_hotSeat)
-        m_hotSeat->hide();
-    m_ipx->hide();
-    m_tcp->hide();
-    m_modem->hide();
-    m_direct->hide();
-    if (m_host)
-        m_host->show();
-    m_join->show();
-    m_search->hide();
-    m_online->hide();
-    m_userNameHeader->show();
-    m_sessNameHeader->show();
+    inSessionList = 1;
+    showSplash = 0;
+    splash->hide();
+    if (hotSeat)
+        hotSeat->hide();
+    ipx->hide();
+    tcp->hide();
+    modem->hide();
+    direct->hide();
+    if (host)
+        host->show();
+    join->show();
+    search->hide();
+    online->hide();
+    userNameHeader->show();
+    sessNameHeader->show();
 }
 
 VA(0x0050efc0, 0x12B)
@@ -582,24 +582,24 @@ DC_ADDRESS(0x10051c, 0xe0)
 MAC_ADDRESS(0x21ac0c, 0xd8)
 void TMultiPlayerWindow::goMainMenu()
 {
-    m_inSessionList = 0;
-    m_showSplash = 1;
-    m_sessTimer = 0;
-    m_hostJoinScreen = 0;
-    m_splash->show();
-    if (m_hotSeat)
-        m_hotSeat->show();
-    m_ipx->show();
-    m_tcp->show();
-    m_modem->show();
-    m_direct->show();
-    if (m_host)
-        m_host->hide();
-    m_join->hide();
-    m_search->hide();
-    m_online->show();
-    m_userNameHeader->hide();
-    m_sessNameHeader->hide();
+    inSessionList = 0;
+    showSplash = 1;
+    sessTimer = 0;
+    hostJoinScreen = 0;
+    splash->show();
+    if (hotSeat)
+        hotSeat->show();
+    ipx->show();
+    tcp->show();
+    modem->show();
+    direct->show();
+    if (host)
+        host->hide();
+    join->hide();
+    search->hide();
+    online->show();
+    userNameHeader->hide();
+    sessNameHeader->hide();
     widget* w = getWidget(IP_ADDRESS);
     if (w)
         w->hide();
@@ -623,23 +623,23 @@ void TMultiPlayerWindow::update()
     int shown = 0;
     unsigned char haveName = 0;
 
-    const char* pn = m_playerName->getText();
+    const char* pn = playerName->getText();
     unsigned char anySelected = 0;
     if (pn && strlen(pn))
         haveName = 1;
 
-    if (!m_showSplash) {
+    if (!showSplash) {
         if (count > 0) {
             drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
             if (count >= 12)
                 count = 12;
             for (int row = 0; row < count; ++row) {
                 if (!m_sessions->getSessionInfo(
-                        row + m_currentIndex, nameBuf, userBuf, numPlayers,
+                        row + currentIndex, nameBuf, userBuf, numPlayers,
                         status))
                     return;
 
-                int isSelected = m_currentGame == row + m_currentIndex;
+                int isSelected = currentGame == row + currentIndex;
                 if (status != CHeroSessions::closed) {
                     if (isSelected)
                         anySelected = 1;
@@ -648,9 +648,9 @@ void TMultiPlayerWindow::update()
 
                 // DC line 1125 computes the row coordinate.
                 int rowY = wy + 0x70 + row * 0x19;
-                m_gameState->Draw(0, status, 0, 0,
-                                g_multiPlayerWindow->m_gameState->GetWidth(),
-                                g_multiPlayerWindow->m_gameState->GetHeight(),
+                GameState->Draw(0, status, 0, 0,
+                                g_multiPlayerWindow->GameState->GetWidth(),
+                                g_multiPlayerWindow->GameState->GetHeight(),
                                 gpWindowManager->screenBitmap, wx + 0x12,
                                 rowY, false, true);
                 int fontColor = isSelected ? font::WHITE_HIGHLIGHT
@@ -671,35 +671,35 @@ void TMultiPlayerWindow::update()
             }
 
             if (shown > 0 && haveName && anySelected)
-                m_join->enable(1);
+                join->enable(1);
             else
-                m_join->enable(0);
-            if (m_host) {
-                m_host->enable(haveName);
-                m_host->draw();
+                join->enable(0);
+            if (host) {
+                host->enable(haveName);
+                host->draw();
             }
-            m_join->draw();
+            join->draw();
         } else {
-            if (m_hostJoinScreen)
-                m_join->enable(haveName);
+            if (hostJoinScreen)
+                join->enable(haveName);
             else
-                m_join->enable(0);
-            if (m_host)
-                m_host->enable(haveName);
+                join->enable(0);
+            if (host)
+                host->enable(haveName);
             drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         }
     } else {
-        if (m_hostJoinScreen) {
-            if (m_host)
-                m_host->enable(haveName);
-            m_join->enable(haveName);
+        if (hostJoinScreen) {
+            if (host)
+                host->enable(haveName);
+            join->enable(haveName);
         } else {
-            if (m_hotSeat)
-                m_hotSeat->enable(haveName);
-            m_ipx->enable(haveName);
-            m_tcp->enable(haveName);
-            m_modem->enable(haveName);
-            m_direct->enable(haveName);
+            if (hotSeat)
+                hotSeat->enable(haveName);
+            ipx->enable(haveName);
+            tcp->enable(haveName);
+            modem->enable(haveName);
+            direct->enable(haveName);
         }
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     }
@@ -714,11 +714,11 @@ void TMultiPlayerWindow::RefreshSessions()
 {
     m_sessions->destroy();
     g_dPlay->EnumSessions(
-        m_sessions, m_sessionRefreshTimeout,
+        m_sessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
-    m_sessTimer = GameTime::get();
-    m_gameSlider->updateResolution(
+    sessTimer = GameTime::get();
+    gameSlider->updateResolution(
         m_sessions->getCount() - 12);
     update();
 }
@@ -728,10 +728,10 @@ void TMultiPlayerWindow::RefreshSessions()
 DC_ADDRESS(0x100e94, 0x3a)
 void TMultiPlayerWindow::CheckSessions()
 {
-    if (m_sessTimer
-        && GameTime::elapsedSince(m_sessTimer) > m_sessionRefreshTimeout) {
+    if (sessTimer
+        && GameTime::elapsedSince(sessTimer) > sessionRefreshTimeout) {
         RefreshSessions();
-        m_sessTimer = GameTime::get();
+        sessTimer = GameTime::get();
     }
 }
 
@@ -768,18 +768,18 @@ DC_ADDRESS(0x1018ec, 0x7e)
 inline bool TMultiPlayerWindow::onIPX()
 {
     iMPNetProtocol = MP_IPX;
-    if (::initRemote(MP_IPX, m_playerName->getText()) &&
+    if (::initRemote(MP_IPX, playerName->getText()) &&
         initConnection(NULL, NULL)) {
         DPCAPS caps;
         g_dPlay->GetCaps(&caps, true);
-        m_sessionRefreshTimeout = caps.dwTimeout + 100;
+        sessionRefreshTimeout = caps.dwTimeout + 100;
         if (iMPNetProtocol == MP_TCP)
-            m_sessionRefreshTimeout = 1000;
+            sessionRefreshTimeout = 1000;
 
-        if (m_host)
-            m_host->show();
-        m_join->show();
-        m_join->enable(0);
+        if (host)
+            host->show();
+        join->show();
+        join->enable(0);
         RefreshSessions();
         return true;
     }
@@ -795,17 +795,17 @@ MAC_ADDRESS(0x21c67c, 0x94)
 inline bool TMultiPlayerWindow::onModem()
 {
     iMPNetProtocol = MP_MODEM;
-    m_hostJoinScreen = 1;
-    m_splash->show();
-    if (m_host)
-        m_host->show();
-    m_join->show();
-    m_join->enable(1);
+    hostJoinScreen = 1;
+    splash->show();
+    if (host)
+        host->show();
+    join->show();
+    join->enable(1);
     update();
     return true;
 }
 
-// DC 1197..1297 fixes every arm's shape: CANCEL tests m_inSessionList
+// DC 1197..1297 fixes every arm's shape: CANCEL tests inSessionList
 // positively, HOST nests its cancel test and host/join-screen test under the
 // failed OnHost with the success flag in the else arm, and every arm leaves
 // through break to the single return.
@@ -816,7 +816,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
 {
     switch (id) {
     case BACK_ID:
-        if (m_inSessionList) {
+        if (inSessionList) {
             remoteCleanup();
             goMainMenu();
             drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -877,7 +877,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
                 remoteCleanup();
                 exitFlag = true;
             } else {
-                if (m_hostJoinScreen) {
+                if (hostJoinScreen) {
                     remoteCleanup();
                     goMainMenu();
                     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -893,7 +893,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         if (onJoin()) {
             exitFlag = true;
         } else {
-            if (m_hostJoinScreen) {
+            if (hostJoinScreen) {
                 remoteCleanup();
                 goMainMenu();
                 drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -926,9 +926,9 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
     case GAMENAME_10_ID:
     case GAMENAME_11_ID:
     case GAMENAME_12_ID: {
-        int game = m_currentIndex + id - GAMENAME_1_ID;
+        int game = currentIndex + id - GAMENAME_1_ID;
         if (game < m_sessions->getCount()) {
-            m_currentGame = game;
+            currentGame = game;
             update();
         }
         break;
@@ -972,7 +972,7 @@ bool TMultiPlayerWindow::joinSession(CDPlaySession* session, const char* passwor
     if (g_dPlay->getLastError())
         return false;
 
-    m_sessTimer = 0;
+    sessTimer = 0;
     return true;
 }
 
@@ -1008,7 +1008,7 @@ bool TMultiPlayerWindow::hostSession(const char* sessName, const char* password)
     g_thisNetPlayerInfo.m_version = version;
 
     if (iMPNetProtocol == MP_TCP)
-        g_dPlay->GetIPAddress(g_thisNetPlayerInfo.m_dpid, m_localIpAddress);
+        g_dPlay->GetIPAddress(g_thisNetPlayerInfo.m_dpid, localIPAddress);
 
     return true;
 }
@@ -1020,15 +1020,15 @@ bool TMultiPlayerWindow::initRemote(eNetGameType netGameType, const char* extra,
     DPCAPS dpCaps;
 
     iMPNetProtocol = netGameType;
-    if (!::initRemote(netGameType, m_playerName->getText()))
+    if (!::initRemote(netGameType, playerName->getText()))
         return false;
     if (!initConnection(const_cast<char*>(extra), comportInfo))
         return false;
 
     g_dPlay->GetCaps(&dpCaps, true);
-    m_sessionRefreshTimeout = dpCaps.dwTimeout + 100;
+    sessionRefreshTimeout = dpCaps.dwTimeout + 100;
     if (iMPNetProtocol == MP_TCP)
-        m_sessionRefreshTimeout = 1000;
+        sessionRefreshTimeout = 1000;
     return true;
 }
 
@@ -1037,12 +1037,12 @@ DC_ADDRESS(0x101ca4, 0x56)
 inline bool TMultiPlayerWindow::onDirect()
 {
     iMPNetProtocol = MP_SERIAL;
-    m_hostJoinScreen = 1;
-    m_splash->show();
-    if (m_host)
-        m_host->show();
-    m_join->show();
-    m_join->enable(1);
+    hostJoinScreen = 1;
+    splash->show();
+    if (host)
+        host->show();
+    join->show();
+    join->enable(1);
     update();
     return true;
 }
@@ -1090,7 +1090,7 @@ bool TMultiPlayerWindow::onHost()
 
     iMPExtendedType = 1;
     iMPBaseType = 1;
-    strcpy(gConfig.m_networkDefaultName, m_playerName->getText());
+    strcpy(gConfig.m_networkDefaultName, playerName->getText());
 
     CMPInputDlg sessDlg(20, 20);
     sessDlg.m_field1->setText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
@@ -1293,7 +1293,7 @@ bool TMultiPlayerWindow::onDirectJoin()
     ShowCursor(1);
     for (int retry = 0; retry < 2; ++retry) {
         unsigned char enumFailed = !g_dPlay->EnumSessions(
-            m_sessions, m_sessionRefreshTimeout,
+            m_sessions, sessionRefreshTimeout,
             DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
         if (g_dPlay->getLastError() == g_dplayErrorUserCancel)
             break;
@@ -1343,18 +1343,18 @@ bool TMultiPlayerWindow::onJoin()
     iMPExtendedType = 2;
     iMPBaseType = 1;
     gbWaitForRemoteReceive = 1;
-    strcpy(gConfig.m_networkDefaultName, m_playerName->getText());
+    strcpy(gConfig.m_networkDefaultName, playerName->getText());
 
     char userName[256];
     char sessName[256];
     int numPlayers;
     CHeroSessions::eSessionStatus status;
-    if (!m_sessions->getSessionInfo(static_cast<unsigned long>(m_currentGame),
+    if (!m_sessions->getSessionInfo(static_cast<unsigned long>(currentGame),
                                    sessName, userName,
                                    numPlayers, status))
         return false;
 
-    CDPlaySession* session = m_sessions->get(m_currentGame);
+    CDPlaySession* session = m_sessions->get(currentGame);
     if (!session)
         return false;
 
@@ -1438,12 +1438,12 @@ bool TMultiPlayerWindow::onTCP()
         return false;
     }
 
-    if (m_host)
-        m_host->show();
-    m_join->show();
-    m_search->show();
-    m_search->enable(1);
-    m_join->enable(0);
+    if (host)
+        host->show();
+    join->show();
+    search->show();
+    search->enable(1);
+    join->enable(0);
 
     if (getIPAddress(ipAddress)) {
         if (!getWidget(IP_ADDRESS)) {
@@ -1460,11 +1460,11 @@ bool TMultiPlayerWindow::onTCP()
 
     m_sessions->destroy();
     g_dPlay->EnumSessions(
-        m_sessions, m_sessionRefreshTimeout,
+        m_sessions, sessionRefreshTimeout,
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_ASYNC
             | DPENUMSESSIONS_PASSWORDREQUIRED);
-    m_sessTimer = GameTime::get();
-    m_gameSlider->updateResolution(
+    sessTimer = GameTime::get();
+    gameSlider->updateResolution(
         m_sessions->getCount() - 12);
     update();
     return true;
@@ -1621,7 +1621,7 @@ CHotSeatDlg::CHotSeatDlg()
     Widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
-    m_edit[0]->setText(g_multiPlayerWindow->m_playerName->getText());
+    m_edit[0]->setText(g_multiPlayerWindow->playerName->getText());
     setFocus(m_edit[0]->id);
     for (j = 0; j < 8; j++)
         m_edit[j]->setAutoDraw(1);
