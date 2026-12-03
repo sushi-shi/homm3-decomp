@@ -7583,28 +7583,28 @@ void TCastleWindow::setRolloverText(message& msg)
         }
     } else {
         switch (msg.codeY) {
-        case RESOURCE_TEXT_ID:
-        case RESOURCE_TEXT_ID + 1:
-        case RESOURCE_TEXT_ID + 2:
-        case RESOURCE_TEXT_ID + 3:
-        case RESOURCE_TEXT_ID + 4:
-        case RESOURCE_TEXT_ID + 5:
-        case RESOURCE_TEXT_ID + 6:
-        case RESOURCE_TEXT_ID + 7:
+        case TResourceDisplay::WOOD_ID:
+        case TResourceDisplay::MERCURY_ID:
+        case TResourceDisplay::ORE_ID:
+        case TResourceDisplay::SULFUR_ID:
+        case TResourceDisplay::CRYSTAL_ID:
+        case TResourceDisplay::GEMS_ID:
+        case TResourceDisplay::GOLD_ID:
+        case TResourceDisplay::DAY_ID:
             strcpy(gText,
                    g_adventureWindowHelp[
-                       g_resourceHelpIndices[msg.codeY - RESOURCE_TEXT_ID]].Rollover);
+                       g_resourceHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].Rollover);
             break;
-        case RESOURCE_BORDER_ID:
-        case RESOURCE_BORDER_ID + 1:
-        case RESOURCE_BORDER_ID + 2:
-        case RESOURCE_BORDER_ID + 3:
-        case RESOURCE_BORDER_ID + 4:
-        case RESOURCE_BORDER_ID + 5:
-        case RESOURCE_BORDER_ID + 6:
+        case TResourceDisplay::WOOD_ICON_ID:
+        case TResourceDisplay::MERCURY_ICON_ID:
+        case TResourceDisplay::ORE_ICON_ID:
+        case TResourceDisplay::SULFUR_ICON_ID:
+        case TResourceDisplay::CRYSTAL_ICON_ID:
+        case TResourceDisplay::GEMS_ICON_ID:
+        case TResourceDisplay::GOLD_ICON_ID:
             strcpy(gText,
                    g_adventureWindowHelp[
-                       g_resourceHelpIndices[msg.codeY - RESOURCE_BORDER_ID]].Rollover);
+                       g_resourceHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
             break;
         case DIALOG_RETURN_CLOSE:
             sprintf(gText, g_castleInfo[6], g_neutralBuildingNames[castleType]);
@@ -7756,17 +7756,17 @@ int TCastleWindow::windowHandler(message& msg)
                                  0x28, reinterpret_cast<int>(gText));
                 break;
 
-            case RESOURCE_TEXT_ID:
-            case RESOURCE_TEXT_ID + 1:
-            case RESOURCE_TEXT_ID + 2:
-            case RESOURCE_TEXT_ID + 3:
-            case RESOURCE_TEXT_ID + 4:
-            case RESOURCE_TEXT_ID + 5:
-            case RESOURCE_TEXT_ID + 6:
-            case RESOURCE_TEXT_ID + 7:
+            case TResourceDisplay::WOOD_ID:
+            case TResourceDisplay::MERCURY_ID:
+            case TResourceDisplay::ORE_ID:
+            case TResourceDisplay::SULFUR_ID:
+            case TResourceDisplay::CRYSTAL_ID:
+            case TResourceDisplay::GEMS_ID:
+            case TResourceDisplay::GOLD_ID:
+            case TResourceDisplay::DAY_ID:
                 strcpy(gText, g_adventureWindowHelp[
                            g_resourceHelpIndices[
-                               msg.codeY - RESOURCE_TEXT_ID]].RightClick);
+                               msg.codeY - TResourceDisplay::WOOD_ID]].RightClick);
                 if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
                     normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
                         0, -1, 0, -1, 0);
@@ -7775,16 +7775,16 @@ int TCastleWindow::windowHandler(message& msg)
                         -1, 0, -1, 0, -1, 0);
                 break;
 
-            case RESOURCE_BORDER_ID:
-            case RESOURCE_BORDER_ID + 1:
-            case RESOURCE_BORDER_ID + 2:
-            case RESOURCE_BORDER_ID + 3:
-            case RESOURCE_BORDER_ID + 4:
-            case RESOURCE_BORDER_ID + 5:
-            case RESOURCE_BORDER_ID + 6:
+            case TResourceDisplay::WOOD_ICON_ID:
+            case TResourceDisplay::MERCURY_ICON_ID:
+            case TResourceDisplay::ORE_ICON_ID:
+            case TResourceDisplay::SULFUR_ICON_ID:
+            case TResourceDisplay::CRYSTAL_ICON_ID:
+            case TResourceDisplay::GEMS_ICON_ID:
+            case TResourceDisplay::GOLD_ICON_ID:
                 strcpy(gText, g_adventureWindowHelp[
                            g_resourceHelpIndices[
-                               msg.codeY - RESOURCE_BORDER_ID]].RightClick);
+                               msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
                 if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
                     normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
                         0, -1, 0, -1, 0);

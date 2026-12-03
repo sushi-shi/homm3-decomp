@@ -423,26 +423,26 @@ int THallWindow::windowHandler(message& msg)
 
             case CASTLE_BUILDING_NONE:
                 switch (msg.codeY) {
-                case CASTLE_RESOURCE_TEXT_0_ID:
-                case CASTLE_RESOURCE_TEXT_1_ID:
-                case CASTLE_RESOURCE_TEXT_2_ID:
-                case CASTLE_RESOURCE_TEXT_3_ID:
-                case CASTLE_RESOURCE_TEXT_4_ID:
-                case CASTLE_RESOURCE_TEXT_5_ID:
-                case CASTLE_RESOURCE_TEXT_6_ID:
-                case CASTLE_RESOURCE_TEXT_7_ID:
+                case TResourceDisplay::WOOD_ID:
+                case TResourceDisplay::MERCURY_ID:
+                case TResourceDisplay::ORE_ID:
+                case TResourceDisplay::SULFUR_ID:
+                case TResourceDisplay::CRYSTAL_ID:
+                case TResourceDisplay::GEMS_ID:
+                case TResourceDisplay::GOLD_ID:
+                case TResourceDisplay::DAY_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].Rollover);
+                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].Rollover);
                     break;
-                case CASTLE_RESOURCE_BORDER_0_ID:
-                case CASTLE_RESOURCE_BORDER_1_ID:
-                case CASTLE_RESOURCE_BORDER_2_ID:
-                case CASTLE_RESOURCE_BORDER_3_ID:
-                case CASTLE_RESOURCE_BORDER_4_ID:
-                case CASTLE_RESOURCE_BORDER_5_ID:
-                case CASTLE_RESOURCE_BORDER_6_ID:
+                case TResourceDisplay::WOOD_ICON_ID:
+                case TResourceDisplay::MERCURY_ICON_ID:
+                case TResourceDisplay::ORE_ICON_ID:
+                case TResourceDisplay::SULFUR_ICON_ID:
+                case TResourceDisplay::CRYSTAL_ICON_ID:
+                case TResourceDisplay::GEMS_ICON_ID:
+                case TResourceDisplay::GOLD_ICON_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].Rollover);
+                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].Rollover);
                     break;
                 case DIALOG_RETURN_CLOSE:
                     strcpy(gText, g_hallInfo[8]);
@@ -532,15 +532,15 @@ int THallWindow::windowHandler(message& msg)
 
             case CASTLE_BUILDING_NONE:
                 switch (msg.codeY) {
-                case CASTLE_RESOURCE_BORDER_0_ID:
-                case CASTLE_RESOURCE_BORDER_1_ID:
-                case CASTLE_RESOURCE_BORDER_2_ID:
-                case CASTLE_RESOURCE_BORDER_3_ID:
-                case CASTLE_RESOURCE_BORDER_4_ID:
-                case CASTLE_RESOURCE_BORDER_5_ID:
-                case CASTLE_RESOURCE_BORDER_6_ID:
+                case TResourceDisplay::WOOD_ICON_ID:
+                case TResourceDisplay::MERCURY_ICON_ID:
+                case TResourceDisplay::ORE_ICON_ID:
+                case TResourceDisplay::SULFUR_ICON_ID:
+                case TResourceDisplay::CRYSTAL_ICON_ID:
+                case TResourceDisplay::GEMS_ICON_ID:
+                case TResourceDisplay::GOLD_ICON_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_BORDER_FIRST_ID]].RightClick);
+                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
                     if (quickView) {
                         normalDialog(gText, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -549,16 +549,16 @@ int THallWindow::windowHandler(message& msg)
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     break;
-                case CASTLE_RESOURCE_TEXT_0_ID:
-                case CASTLE_RESOURCE_TEXT_1_ID:
-                case CASTLE_RESOURCE_TEXT_2_ID:
-                case CASTLE_RESOURCE_TEXT_3_ID:
-                case CASTLE_RESOURCE_TEXT_4_ID:
-                case CASTLE_RESOURCE_TEXT_5_ID:
-                case CASTLE_RESOURCE_TEXT_6_ID:
-                case CASTLE_RESOURCE_TEXT_7_ID:
+                case TResourceDisplay::WOOD_ID:
+                case TResourceDisplay::MERCURY_ID:
+                case TResourceDisplay::ORE_ID:
+                case TResourceDisplay::SULFUR_ID:
+                case TResourceDisplay::CRYSTAL_ID:
+                case TResourceDisplay::GEMS_ID:
+                case TResourceDisplay::GOLD_ID:
+                case TResourceDisplay::DAY_ID:
                     strcpy(gText, g_adventureWindowHelp[
-                        g_hallHelpIndices[msg.codeY - CASTLE_RESOURCE_TEXT_FIRST_ID]].RightClick);
+                        g_hallHelpIndices[msg.codeY - TResourceDisplay::WOOD_ID]].RightClick);
                     if (quickView) {
                         normalDialog(gText, NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

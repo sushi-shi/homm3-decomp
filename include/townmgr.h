@@ -654,17 +654,6 @@ public:
         // which recruits through the generic dialog instead of ::Recruit.
         ROW_SUMMONING_OFFSET = 7
     };
-    // The resource bar's OWN ids, produced by TResourceDisplay's
-    // constructor (resourcedisplay.cpp): seven amount lines at
-    // RESOURCE_TEXT_ID + i plus the status line at RESOURCE_TEXT_ID + 7,
-    // and seven borders at RESOURCE_BORDER_ID + i. The bar is a
-    // subwindow of the town page, so its clicks arrive here, and both
-    // bands index the same shared name/description table - which is why
-    // the two arms differ only in the addend they subtract.
-    enum {
-        RESOURCE_TEXT_ID = 0x3e9,
-        RESOURCE_BORDER_ID = 0x3f1
-    };
     // +0x60. The Dreamcast fieldlist names it `use8` at its own 92,
     // four bytes below SpriteWidget's 100 and forty-four below
     // castleType's 132 - exactly this row's 0x60/0x68/0x88.
