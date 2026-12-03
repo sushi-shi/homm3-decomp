@@ -249,9 +249,9 @@ public:
     MAC_ADDRESS(0x02ae18, 0x10)
     type_town_threat_checker(int newPlayer) { current_player_id = newPlayer; }
     void check_towns();
-    virtual void clearMarks() const;
-    virtual unsigned char isMarked(const town* our_town) const;
-    virtual void markTown(town* our_town) const;
+    virtual void clear_marks() const;
+    virtual unsigned char is_marked(const town* our_town) const;
+    virtual void mark_town(town* our_town) const;
 };
 
 VA(0x004280e0, 0x171)
@@ -259,7 +259,7 @@ DC_ADDRESS(0x02dd64, 0x104)
 MAC_ADDRESS(0x02ae28, 0x1d0)
 void type_town_threat_checker::check_towns()
 {
-    clearMarks();
+    clear_marks();
 
     for (int playerId = 0; playerId < kNumPlayers; ++playerId) {
         const playerData& player = gpGame->player[playerId];
@@ -285,7 +285,7 @@ void type_town_threat_checker::check_towns()
 VA(0x00428260, 0x4E)
 DC_ADDRESS(0x02de68, 0x42)
 MAC_ADDRESS(0x02aff8, 0x44)
-void type_town_threat_checker::clearMarks() const
+void type_town_threat_checker::clear_marks() const
 {
     for (unsigned int i = 0; i < gpGame->townPool.size(); ++i)
         gpGame->townPool[i].threatening_heroes = 0;
@@ -301,12 +301,12 @@ void type_town_threat_checker::mark_towns(hero* enemy_hero,
 
     for (int townIndex = 0; townIndex < player.numTowns; ++townIndex) {
         town* ourTown = gpGame->GetTown(player.towns[townIndex]);
-        if (!isMarked(ourTown)) {
+        if (!is_marked(ourTown)) {
             type_point location = ourTown->get_location();
             if (search_array->get_cell(location, false)->visited
                 && can_take_town(enemy_hero, ourTown)) {
                 enemy_hero->bounty = 5000000 / player.numTowns;
-                markTown(ourTown);
+                mark_town(ourTown);
             }
         }
     }
@@ -332,7 +332,7 @@ static unsigned char can_take_town(const hero* attacking_hero, const town* defen
 // Original: type_town_threat_checker::is_marked; ai_player.cpp:179
 // DC returns false at source180 (retail shares a folded false body).
 DC_ADDRESS(0x02dfa0, 0x4)
-unsigned char type_town_threat_checker::isMarked(const town* our_town) const
+unsigned char type_town_threat_checker::is_marked(const town* our_town) const
 {
     return 0;
 }
@@ -340,7 +340,7 @@ unsigned char type_town_threat_checker::isMarked(const town* our_town) const
 VA(0x00428570, 0x0D)
 DC_ADDRESS(0x02dfa4, 0x12)
 MAC_ADDRESS(0x02b1f0, 0x10)
-void type_town_threat_checker::markTown(town* our_town) const
+void type_town_threat_checker::mark_town(town* our_town) const
 {
     ++our_town->threatening_heroes;
 }
@@ -353,22 +353,22 @@ public:
     MAC_ADDRESS(0x02b200, 0x38)
     type_garrison_purchaser(int newPlayer)
         : type_town_threat_checker(newPlayer) {}
-    virtual void clearMarks() const;
-    virtual unsigned char isMarked(const town* our_town) const;
-    virtual void markTown(town* our_town) const;
+    virtual void clear_marks() const;
+    virtual unsigned char is_marked(const town* our_town) const;
+    virtual void mark_town(town* our_town) const;
 };
 
 // Original: type_garrison_purchaser::clear_marks; ai_player.cpp:202
 // The retail slot is the shared empty return.
 DC_ADDRESS(0x02dfec, 0x4)
-void type_garrison_purchaser::clearMarks() const
+void type_garrison_purchaser::clear_marks() const
 {
 }
 
 // Original: type_garrison_purchaser::is_marked; ai_player.cpp:209
 // The retail slot shares the folded false body.
 DC_ADDRESS(0x02dff0, 0x4)
-unsigned char type_garrison_purchaser::isMarked(const town* our_town) const
+unsigned char type_garrison_purchaser::is_marked(const town* our_town) const
 {
     return 0;
 }
@@ -376,7 +376,7 @@ unsigned char type_garrison_purchaser::isMarked(const town* our_town) const
 VA(0x00428580, 0x121)
 DC_ADDRESS(0x02dff4, 0xa0)
 MAC_ADDRESS(0x02b244, 0xc0)
-void type_garrison_purchaser::markTown(town* our_town) const
+void type_garrison_purchaser::mark_town(town* our_town) const
 {
     type_AI_creature_purchaser purchaser(current_player_id, our_town);
     playerData* player = &gpGame->player[current_player_id];

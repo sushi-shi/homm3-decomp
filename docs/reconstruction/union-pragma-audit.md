@@ -246,7 +246,7 @@ preconditions, and compile to no runtime assertion branch or call.
 |---|---|---|---|
 | `hero::GiveSS` (0x4e22d0) | hero.cpp:4628..4631 | Skill index within `m_skillLevel` | `SetSS` 100 → 3.8; `CheckLevel` 87.1338 → 49.8180; two other callers lose |
 | `advManager::get_normal_cursor` (0x40e280) | advmgr.cpp:4531..4532 | Historical non-null-cell hypothesis; subsequently removed | Historical `ProcessHover` 91.6263 → 63.9466 |
-| `type_AI_creature_purchaser::do_purchase` (0x42d690) | ai_player.cpp:2627..2628 | Non-null army and funds; adjacent army remains optional | `markTown` 100 → 0; `buy_creatures` 97.7723 → 52.4409; `value_of_hiring` 99.9522 → 79.2183 |
+| `type_AI_creature_purchaser::do_purchase` (0x42d690) | ai_player.cpp:2627..2628 | Non-null army and funds; adjacent army remains optional | `mark_town` 100 → 0; `buy_creatures` 97.7723 → 52.4409; `value_of_hiring` 99.9522 → 79.2183 |
 | `CDPlayHeroes::CompressMsg` (0x5532b0) | remote.cpp:426 | Non-null message, size at least its wire header | Four member/free transmit rows 100 → 0 |
 | `hero::GetHeroSpellBonus` (0x4e5ff0) | hero.cpp:6429..6430 | Hero ID within the ability array | `modify_spell_damage` 100 → 32.6226 |
 
