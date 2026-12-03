@@ -66,14 +66,14 @@ DC_ADDRESS(0x05c1d8, 0x4e)
 MAC_ADDRESS(0x06c9b0, 0x70)
 const char* getBuildingName(int townType, int buildingId)
 {
-    if (buildingId < BUILDING_ID_TOWN_FIRST) {
-        if (buildingId == BUILDING_ID_DWELLING)
+    if (buildingId < SPECIAL_BUILDING_ID) {
+        if (buildingId == MARKETPLACE_SILO_ID)
             return g_specialBuildingNames[townType][10];
         return g_neutralBuildingNames[buildingId];
     }
-    if (buildingId < BUILDING_ID_UPGRADE_FIRST)
-        return g_specialBuildingNames[townType][buildingId - BUILDING_ID_TOWN_FIRST];
-    return g_dwellingNames[townType][buildingId - BUILDING_ID_UPGRADE_FIRST];
+    if (buildingId < DWELLING_0_ID)
+        return g_specialBuildingNames[townType][buildingId - SPECIAL_BUILDING_ID];
+    return g_dwellingNames[townType][buildingId - DWELLING_0_ID];
 }
 
 VA(0x00461130, 0x5C)

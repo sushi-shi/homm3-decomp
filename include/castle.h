@@ -15,15 +15,6 @@ class town;
 // prerequisite, affordability, help, and empty-rollover roles.
 extern const char* g_hallInfo[10];
 
-// Building-id domain landmarks the name lookup switches on (the
-// dwelling row, the town-row band start, the upgrade band start).
-// Names provisional.
-enum EBuildingId {
-    BUILDING_ID_DWELLING = 15,
-    BUILDING_ID_TOWN_FIRST = 17,
-    BUILDING_ID_UPGRADE_FIRST = 30
-};
-
 const char* getBuildingName(int townType, int buildingId);
 int canBuy(const town* currTown, int buildingId);
 
