@@ -174,7 +174,7 @@ def _dc_offset(selector: str) -> int:
 
 @dataclass(frozen=True)
 class Claim:
-    va: int
+    va: int | None  # None: a DC_ADDRESS claim with no retail VA (an inlined body)
     module: str
     dc_offset: int
     path: str
@@ -209,7 +209,10 @@ def _basename(path: str) -> str:
     return path.rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
 
 
-def _source_claims(src_dir: Path = SRC_DIR, *, functions=None) -> list[Claim]:
+def _source_claims(src_dir: Path = SRC_DIR, *, functions=None,
+                   dc_only: list[Claim] | None = None) -> list[Claim]:
+    """Retail-bound DC_ADDRESS claims. A *dc_only* list also collects the
+    claims with no retail VA: bodies retail only expands into callers."""
     claims: list[Claim] = []
     if functions is None:
         from homm3.analysis.dc_extract import corpus_rows
@@ -224,6 +227,12 @@ def _source_claims(src_dir: Path = SRC_DIR, *, functions=None) -> list[Claim]:
         text = path.read_text(errors="replace")
         for claim in dc_srclines.source_claims(text):
             if claim.va is None:
+                module = modules.get(claim.offset)
+                if dc_only is not None and module is not None:
+                    dc_only.append(Claim(
+                        va=None, module=module, dc_offset=claim.offset,
+                        path=str(path.relative_to(src_dir.parent)),
+                        line=text.count("\n", 0, claim.start) + 1))
                 continue
             module = modules.get(claim.offset)
             if module is None:
@@ -243,6 +252,7 @@ class Corpus:
                  variables: list[dict[str, str]] | None = None,
                  bridges: list[dict[str, str]] | None = None,
                  claims: list[Claim] | None = None,
+                 dc_only_claims: list[Claim] | None = None,
                  retail_names: dict[int, str] | None = None):
         if functions is None or variables is None:
             from homm3.analysis.dc_extract import corpus_rows
@@ -250,7 +260,14 @@ class Corpus:
         self.functions = embedded_functions if functions is None else functions
         self.variables = embedded_variables if variables is None else variables
         self.bridges = [] if bridges is None else bridges
-        self.claims = _source_claims(functions=self.functions) if claims is None else claims
+        if claims is None:
+            scanned: list[Claim] = []
+            self.claims = _source_claims(functions=self.functions, dc_only=scanned)
+            if dc_only_claims is None:
+                dc_only_claims = scanned
+        else:
+            self.claims = claims
+        self.dc_only_claims = [] if dc_only_claims is None else dc_only_claims
         self._retail_names = retail_names  # rva -> mangled name; lazy
 
         self.by_key: dict[tuple[str, int], dict[str, str]] = {}
@@ -299,6 +316,11 @@ class Corpus:
         for claim in self.claims:
             self.claims_by_key[(claim.module, claim.dc_offset)].append(claim)
             self.claims_by_va[claim.va].append(claim)
+        # Bodies claimed by DC_ADDRESS alone; the audit reviews them as
+        # well, since their calls reach every retail caller that expands them.
+        self.dc_only_by_key: dict[tuple[str, int], list[Claim]] = defaultdict(list)
+        for claim in self.dc_only_claims:
+            self.dc_only_by_key[(claim.module, claim.dc_offset)].append(claim)
 
         # NB11's SRCLINES table is flat per compiland.  A previous procedure's
         # closing-brace row can therefore sit exactly at the next procedure's
@@ -1508,7 +1530,8 @@ def _dispatch(argv: list[str]) -> int:
             else:
                 module = args.module.removesuffix(".obj") + ".obj" if args.module else None
                 rows = [row for key, row in corpus.by_key.items()
-                        if corpus.claims_by_key.get(key) and (module is None or key[0] == module)]
+                        if (corpus.claims_by_key.get(key) or corpus.dc_only_by_key.get(key))
+                        and (module is None or key[0] == module)]
             rows = list({corpus.key(row): row for row in rows}.values())
             if not rows:
                 raise NoMatch("audit selection has no source-claimed Dreamcast functions")

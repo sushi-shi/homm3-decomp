@@ -289,6 +289,62 @@ Window::Window() {
             self.assertEqual(result["findings"][0]["kind"], "helper")
 
 
+class DcOnlyClaimTest(unittest.TestCase):
+    SOURCE = ('struct Cell { int amount() const { return 0; } };\n'
+              '// Inlined into its callers; Dreamcast keeps the body.\n'
+              'DC_ADDRESS(0x00bcac, 0xd8)\n'
+              'MAC_ADDRESS(0x00bc5c, 0x114)\n'
+              'static int\n'
+              'help_text(const Cell* cell)\n'
+              '{\n'
+              '    return cell->amount();\n'
+              '}\n'
+              'DC_ADDRESS(0x00bd00, 0x10)\n'
+              'int orphan;\n')
+
+    def test_definition_name_skips_annotations_and_comments(self):
+        self.assertEqual(facts.definition_name(self.SOURCE, 3), 'help_text')
+        self.assertEqual(facts.definition_name(
+            'DC_ADDRESS(0x1, 0x2)\nvoid Owner::member(int x)\n{}\n', 1), 'Owner::member')
+        self.assertIsNone(facts.definition_name(self.SOURCE, 10))
+
+    def test_locate_binds_the_body_below_a_dc_only_claim(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'unit.cpp'
+            path.write_text('#define DC_ADDRESS(a, b)\n#define MAC_ADDRESS(a, b)\n' + self.SOURCE)
+            args = [shutil.which('clang'), '--target=i686-pc-windows-msvc', '/c', str(path)]
+            with patch.object(facts.clang, 'clang_bin', return_value=args[0]), \
+                    patch.object(facts.clang, 'mirror', return_value=root), \
+                    patch('homm3.manifest.load'), \
+                    patch.object(facts.compilation_database, 'commands',
+                                 return_value=[{'file': str(path), 'arguments': args}]):
+                parser = facts.CandidateParser(root)
+                mangled = parser.locate(path, 5)
+                self.assertEqual(mangled, '?help_text@@YAHPBUCell@@@Z')
+                candidate = parser(path, mangled)
+                self.assertEqual([call['name'] for call in candidate['calls']], ['Cell::amount'])
+                with self.assertRaisesRegex(ValueError, 'no definition follows'):
+                    parser.locate(path, 12)
+
+    def test_corpus_keeps_dc_only_claims_apart_from_retail_claims(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'src'
+            src.mkdir()
+            (Path(tmp) / 'include').mkdir()
+            (src / 'unit.cpp').write_text(
+                'VA(0x00401000, 0x10)\nDC_ADDRESS(0x100, 0x10)\nvoid bound() {}\n'
+                'DC_ADDRESS(0x200, 0x10)\nstatic void inlined() {}\n'
+                'DC_ADDRESS(0x300, 0x10)\nstatic void unknown() {}\n')
+            functions = [{'module': 'unit.obj', 'offset': '0x100'},
+                         {'module': 'unit.obj', 'offset': '0x200'}]
+            dc_only = []
+            claims = dreamcast._source_claims(src, functions=functions, dc_only=dc_only)
+            self.assertEqual([(c.va, c.dc_offset) for c in claims], [(0x401000, 0x100)])
+            self.assertEqual([(c.va, c.dc_offset, c.path, c.line) for c in dc_only],
+                             [(None, 0x200, 'src/unit.cpp', 4)])
+
+
 class CommandTest(unittest.TestCase):
     def test_audit_is_a_dispatched_command(self):
         dreamcast._redirect(["audit"])

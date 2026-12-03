@@ -627,20 +627,11 @@ class CandidateParser:
         """*translation_unit* compiles a definition that lives in a header."""
         display_path = path
         path = path.resolve()
-        if self.commands is None:
-            compiler, includes = clang.clang_bin(), clang.mirror(self.root, self.project.toolchain)
-            if not compiler or not includes:
-                raise ValueError("Clang or the VC6 header mirror is unavailable")
-            self.commands = {}
-            for row in compilation_database.commands(self.project.manifest,
-                    self.root, compiler, [includes, *self.project.includes]):
-                self.commands.setdefault(Path(row['file']).resolve(), []).append(row)
+        self._load_commands()
         unit = path
         if translation_unit is not None and path not in self.commands:
             unit = translation_unit.resolve()
-        commands = self.commands.get(unit, [])
-        if len(commands) != 1:
-            raise ValueError(f"expected one compiler profile for {unit}, found {len(commands)}")
+        commands = self._unit_commands(unit)
         names = _source.source_names(mangled)
         if not names:
             raise ValueError("compiler-generated or unsupported source identity")
@@ -651,6 +642,33 @@ class CandidateParser:
             # The trailing :: selects members, not an unrestricted class/TU
             # dump. Clang emits independently located declaration documents.
             selector = '::'.join(reversed(decoded.scope)) + '::'
+        indexed, returncode, diagnostics = self._dump(unit, commands, selector)
+        source, digest = self._source(path)
+        candidate = extract_function(indexed.get(mangled, []), mangled, display_path, source)
+        if returncode:
+            candidate['gaps'].append('Clang reported TU errors; selected definition was recovered, '
+                                     'but the audit is incomplete:\n' + diagnostics)
+        candidate['source_sha256'] = digest
+        return candidate
+
+    def _load_commands(self):
+        if self.commands is None:
+            compiler, includes = clang.clang_bin(), clang.mirror(self.root, self.project.toolchain)
+            if not compiler or not includes:
+                raise ValueError("Clang or the VC6 header mirror is unavailable")
+            self.commands = {}
+            for row in compilation_database.commands(self.project.manifest,
+                    self.root, compiler, [includes, *self.project.includes]):
+                self.commands.setdefault(Path(row['file']).resolve(), []).append(row)
+
+    def _unit_commands(self, unit: Path) -> list[dict]:
+        self._load_commands()
+        commands = self.commands.get(unit, [])
+        if len(commands) != 1:
+            raise ValueError(f"expected one compiler profile for {unit}, found {len(commands)}")
+        return commands
+
+    def _dump(self, unit: Path, commands: list[dict], selector: str):
         key = (unit, selector)
         if key not in self.dumps:
             args = [arg for arg in commands[0]['arguments'] if arg != '/c']
@@ -665,17 +683,59 @@ class CandidateParser:
             if len(self.dumps) > 8:
                 self.dumps.popitem(last=False)
         self.dumps.move_to_end(key)
+        return self.dumps[key]
+
+    def _source(self, path: Path) -> tuple[str, str]:
         if path not in self.sources:
             raw = path.read_text()
             self.sources[path] = (raw, hashlib.sha256(raw.encode()).hexdigest())
-        source, digest = self.sources[path]
-        indexed, returncode, diagnostics = self.dumps[key]
-        candidate = extract_function(indexed.get(mangled, []), mangled, display_path, source)
-        if returncode:
-            candidate['gaps'].append('Clang reported TU errors; selected definition was recovered, '
-                                     'but the audit is incomplete:\n' + diagnostics)
-        candidate['source_sha256'] = digest
-        return candidate
+        return self.sources[path]
+
+    def locate(self, path: Path, claim_line: int) -> str:
+        """Mangled name of the definition a DC_ADDRESS claim at *claim_line*
+        annotates: the first authored body after the claim's annotation block."""
+        path = path.resolve()
+        source, _ = self._source(path)
+        name = definition_name(source, claim_line)
+        if not name:
+            raise ValueError(f"no definition follows the DC_ADDRESS claim at line {claim_line}")
+        indexed, _, _ = self._dump(path, self._unit_commands(path), name)
+        best = None
+        for mangled, documents in indexed.items():
+            for node in documents:
+                if not mangled or node.get("isImplicit"):
+                    continue
+                if not any(child.get("kind") == "CompoundStmt" for child in node.get("inner", [])):
+                    continue
+                file = _loc(node).get("file")
+                if file and Path(file).resolve() != path:
+                    continue
+                line = _line(source, _loc(node).get("offset", 0))
+                if line > claim_line and (best is None or line < best[0]):
+                    best = (line, mangled)
+        if best is None or best[0] > claim_line + DEFINITION_WINDOW:
+            raise ValueError(f"no authored definition of {name} follows the DC_ADDRESS claim "
+                             f"at line {claim_line}")
+        return best[1]
+
+
+# A claim annotates the definition right below it: allow the other claim
+# macros, comments and a wrapped declarator between them.
+DEFINITION_WINDOW = 12
+_CLAIM_LINE = re.compile(r"\s*(?://|/\*|\*|[A-Z][A-Z0-9_]*\(|#|$)")
+
+
+def definition_name(source: str, claim_line: int) -> str | None:
+    """The qualified function name declared after the claim at *claim_line*
+    (1-based), skipping annotation macros and comments."""
+    lines = source.split("\n")
+    for text in lines[claim_line:claim_line + DEFINITION_WINDOW]:
+        if _CLAIM_LINE.match(text):
+            continue
+        match = re.search(r"((?:[A-Za-z_]\w*::)*~?[A-Za-z_]\w*)\s*\(", text)
+        if match:
+            return match.group(1)
+    return None
 
 
 def compare_facts(expected: dict, candidate: dict, *, aliases=None) -> dict:
@@ -855,8 +915,26 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
     output = {"function": dossier.shape.name, "module": dossier.shape.module,
         "dc_offset": dossier.shape.address, "findings": [], "coverage_gaps": [], "checked": {}}
     claims = {(item["va"], item["path"]) for item in dossier.retail_source_claims}
+    dc_only = {(claim.path, claim.line) for claim in getattr(corpus, "dc_only_by_key", {}).get(
+        (dossier.shape.module, dossier.shape.address), ())}
+    parser = candidate_parser or CandidateParser(common.HOMM3_DIR)
+    if not claims and len(dc_only) == 1:
+        # A body claimed by DC_ADDRESS alone has no retail symbol: find the
+        # definition that follows the claim and audit it under its own name.
+        relative, line = next(iter(dc_only))
+        output.update(retail_va=None, source=relative, claim="DC_ADDRESS")
+        try:
+            mangled = parser.locate(common.HOMM3_DIR / relative, line)
+            candidate = parser(common.HOMM3_DIR / relative, mangled)
+        except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
+            output["coverage_gaps"] = [str(exc)]
+            return output
+        output.update(compare_facts(expected_facts(dossier, dump.procedures[dossier.shape.address], type_table), candidate, aliases=aliases))
+        output["source_sha256"] = candidate["source_sha256"]
+        return output
     if len(claims) != 1:
-        output["coverage_gaps"] = [f"expected one source claim, found {len(claims)}"]
+        found = len(claims) + (len(dc_only) if not claims else 0)
+        output["coverage_gaps"] = [f"expected one source claim, found {found}"]
         return output
     va, relative = next(iter(claims))
     output.update(retail_va=va, source=relative)
@@ -865,7 +943,7 @@ def audit(corpus, row: dict, *, dump=None, data=None, type_table=None, candidate
         output["coverage_gaps"] = ["retail/source symbol binding unavailable; run homm3 build"]
         return output
     try:
-        candidate = (candidate_parser or parse_candidate)(common.HOMM3_DIR / relative, mangled)
+        candidate = parser(common.HOMM3_DIR / relative, mangled)
     except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
         output["coverage_gaps"] = [str(exc)]
         return output
