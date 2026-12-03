@@ -52,28 +52,30 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 **GOG Complete map editor `h3maped.exe`: 99.81% matched (MAX)**
 
-- Functions exact: 6,101 / 6,161 (99.0%)
-- Linked executable: code 97.7%, data 99.3% of retail bytes in place
+- Functions exact: 6,101 / 6,162 (99.0%)
+- Linked executable: code 97.9%, data 99.4% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 821,520 bytes of code. CUR 6,053 exact (99.77%), HIST 6,102 exact (99.87%).
+Weighted by size over 821,521 bytes of code. CUR 6,053 exact (99.77%), HIST 6,102 exact (99.87%).
 
-**Linked executable vs retail:** code 97.7% (28,309 of 1,236,494 bytes differ or are misplaced; 99.6% leaving aside the inside of non-exact functions), data 99.3% (2,931 of 431,022 initialized bytes), resources exact; 512 code-order breaks, 408 import differences, 50 unpaired static initializers, 869 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 97.9% (26,108 of 1,236,494 bytes differ or are misplaced; 99.9% leaving aside the inside of non-exact functions), data 99.4% (2,404 of 431,022 initialized bytes), resources exact; 501 code-order breaks, 408 import differences, 2 unpaired static initializers, 56 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
-| Module       | Units | Functions exact MAX | Fuzzy MAX |
-| :----------- | ----: | ------------------: | --------: |
-| `game`       |   164 | 5519 / 5546 (99.5%) |    99.84% |
-| `rmg`        |     6 |   447 / 480 (93.1%) |    99.49% |
-| `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`      |     3 |    53 / 53 (100.0%) |   100.00% |
-| `victor`     |     7 |    26 / 26 (100.0%) |   100.00% |
+| Module        | Units | Functions exact MAX | Fuzzy MAX |
+| :------------ | ----: | ------------------: | --------: |
+| `game`        |   163 | 5518 / 5545 (99.5%) |    99.84% |
+| `rmg`         |     6 |   447 / 480 (93.1%) |    99.49% |
+| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`       |     3 |    53 / 53 (100.0%) |   100.00% |
+| `victor`      |     7 |    26 / 26 (100.0%) |   100.00% |
+| `log`         |     1 |      1 / 1 (100.0%) |   100.00% |
+| `(unmatched)` |     — |        0 / 1 (0.0%) |      0.0% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,577 |    2,489 |  259,413 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
+| `Platform libraries`  |     2,576 |    2,490 |  259,412 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
 | `EH unwind funclets`  |     4,394 |      518 |   47,687 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
 | `init/cleanup thunks` |     3,706 |    1,039 |   82,062 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
@@ -88,27 +90,28 @@ Library and compiler-generated code (outside the scores; each function verified 
 
 **GOG Complete campaign editor `h3ccmped.exe`: 99.64% matched (MAX)**
 
-- Functions exact: 1,599 / 1,609 (99.4%)
-- Linked executable: code 98.0%, data 98.7% of retail bytes in place
+- Functions exact: 1,599 / 1,610 (99.3%)
+- Linked executable: code 98.2%, data 99.1% of retail bytes in place
 
 <details><summary>Details</summary>
 
-Weighted by size over 265,949 bytes of code. CUR 1,593 exact (99.37%), HIST 1,599 exact (99.65%).
+Weighted by size over 265,950 bytes of code. CUR 1,593 exact (99.37%), HIST 1,599 exact (99.65%).
 
-**Linked executable vs retail:** code 98.0% (10,742 of 547,530 bytes differ or are misplaced; 99.6% leaving aside the inside of non-exact functions), data 98.7% (3,209 of 254,904 initialized bytes), resources exact; 135 code-order breaks, 388 import differences, 12 unpaired static initializers, 13 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
+**Linked executable vs retail:** code 98.2% (10,042 of 547,530 bytes differ or are misplaced; 99.7% leaving aside the inside of non-exact functions), data 99.1% (2,377 of 254,904 initialized bytes), resources exact; 129 code-order breaks, 388 import differences, 0 unpaired static initializers, 6 address fields not comparable yet (their target is unplaced; not in the percentages). Counted per contribution at its retail address ([`homm3 verify link-diff`](docs/vc6/runtime-link.md)); a byte-identical file also needs every function at its retail size.
 
-| Module       | Units | Functions exact MAX | Fuzzy MAX |
-| :----------- | ----: | ------------------: | --------: |
-| `game`       |    44 | 1476 / 1486 (99.3%) |    99.59% |
-| `zlib-1.1.3` |    12 |    56 / 56 (100.0%) |   100.00% |
-| `codec`      |     3 |    41 / 41 (100.0%) |   100.00% |
-| `victor`     |     7 |    26 / 26 (100.0%) |   100.00% |
+| Module        | Units | Functions exact MAX | Fuzzy MAX |
+| :------------ | ----: | ------------------: | --------: |
+| `game`        |    44 | 1476 / 1486 (99.3%) |    99.59% |
+| `zlib-1.1.3`  |    12 |    56 / 56 (100.0%) |   100.00% |
+| `codec`       |     3 |    41 / 41 (100.0%) |   100.00% |
+| `victor`      |     7 |    26 / 26 (100.0%) |   100.00% |
+| `(unmatched)` |     — |        0 / 1 (0.0%) |      0.0% |
 
 Library and compiler-generated code (outside the scores; each function verified against what produced it):
 
 | Category              | Functions | Verified | Code (B) | Status                                   | How verified                                                                                          |
 | :-------------------- | --------: | -------: | -------: | :--------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `Platform libraries`  |     2,332 |    2,266 |  234,759 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
+| `Platform libraries`  |     2,331 |    2,267 |  234,758 | library, verified                        | bytes and relocations equal pinned library members (config/retail/runtime-functions.tsv)              |
 | `EH unwind funclets`  |     1,624 |    1,367 |   16,589 | compiler-generated, verified with parent | parent's `.text$x` COMDAT: bytes and every relocation target (library parents: their library section) |
 | `init/cleanup thunks` |       472 |      164 |    5,662 | compiler-generated, verified             | source-emitted CRT bodies, bytes and named relocations                                                |
 | `import thunks`       |        13 |       13 |       78 | linker-generated, verified               | `FF 25` through a named IAT slot (and the pinned import library where one exists)                     |
