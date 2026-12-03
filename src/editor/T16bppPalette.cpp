@@ -2,6 +2,14 @@
 // 0x4065a0, between ArtifactsDlg.cpp and BlackBox.cpp; Loki h3maped
 // object 6, whose file name follows the class). The Windows release keeps
 // only the out-of-line 5:5:5 conversion the map windows call.
+//
+// The object reaches <istream>, as stdafx.h's <string> does: retail runs its
+// std::ctype<wchar_t>::id guard behind rgbToEntry (h3maped 0x4065a0). The
+// campaign editor links the object too and drops its one function, which
+// nothing there calls (/OPT:REF): the guard alone is left at h3ccmped
+// 0x403280, between ArtifactTraits.cpp's guard and Campaign Editor.cpp.
+#include "editor/stdafx.h"
+
 #include "va.h"
 #include "editor/T16bppBitmap.h"
 #include "editor/T16bppPalette.h"

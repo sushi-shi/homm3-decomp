@@ -20,8 +20,6 @@
 #include "editor/GameMapMask.h"
 #include "editor/T16bppPalette.h"
 
-DATA(0x005a1ed0) const CSize TMiniMapWnd::s_kClientSize(144, 144);
-
 VA(0x004878ee, 0x12e)
 TMiniMapWnd::TMiniMapWnd(CWnd* pParent, TMapViewingWnd::TController* pController, const TGameMap* pMap,
                          const TGameMapMask* pObstacleMask, bool bSecondLayer)
@@ -56,6 +54,10 @@ VA(0x00487a63, 0x3b)
 TMiniMapWnd::~TMiniMapWnd()
 {
 }
+
+// Defined here: its initializer (0x487a9e: 144 into cx and cy) lies between
+// the destructor and clearMap.
+DATA(0x005a1ed0) const CSize TMiniMapWnd::s_kClientSize(144, 144);
 
 VA(0x00487aae, 0x9)
 void TMiniMapWnd::clearMap()

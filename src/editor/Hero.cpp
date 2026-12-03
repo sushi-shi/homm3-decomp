@@ -12,6 +12,10 @@
 #include <assert.h>
 #include <algorithm>
 #include <functional>
+// <iostream>'s two header statics (ios_base::Init _Ios_init, _Winit
+// _Wios_init) are constructed at 0x449fdd and 0x449ffd,
+// behind the ten terrain.h masks (0x449e25..) and ahead of this file's own initializers (0x44a01d).
+#include <iostream>
 
 #include "va.h"
 #include "herotraits.h"
@@ -64,8 +68,6 @@ DATA(0x0059f274) THero::TSecondarySkillTraits aHeroSecondarySkillTraitsImp[kNumS
 DATA(0x005857d4) THero::TTraits* THero::s_akTraits = aHeroTraitsImp;
 DATA(0x005857d8) THero::TClassTraits* THero::s_akClassTraits = aHeroClassTraitsImp;
 DATA(0x005857dc) THero::TSecondarySkillTraits* THero::s_akSecondarySkillTraits = aHeroSecondarySkillTraitsImp;
-DATA(0x0059f2e8) THero::TPrimarySkillTraits* THero::s_akPrimarySkillTraits = akHeroPrimarySkillTraits;
-DATA(0x0059e66c) THero::TSkillMasteryTraits* THero::s_akSkillMasteryTraits = akHeroSkillMasteryTraits;
 
 // The count comes through readValue<long>, as the campaign editor's
 // Complete-era readers take their counts (h3ccmped GameMapHeader.cpp); Loki's
@@ -441,6 +443,15 @@ void THero::initialize()
         aHeroSecondarySkillTraitsImp[skill].m_name = akSSkillTraits[skill].m_name;
     InitializeSkillMasteryTraitsTable();
 }
+
+// Retail copies both pointers in ONE initializer, 0x44af3c behind
+// initialize(): `mov eax, akHeroPrimarySkillTraits; mov s_akPrimarySkillTraits,
+// eax; mov eax, akHeroSkillMasteryTraits; mov s_akSkillMasteryTraits, eax;
+// ret` (21 bytes). VC6 emits one function per declaration, so the two members
+// are defined by one declaration with two declarators, which also says their
+// row types are one type (Hero.h). Two declarations give two 11-byte functions.
+THero::TPrimarySkillTraits* THero::s_akPrimarySkillTraits DATA(0x0059f2e8) = akHeroPrimarySkillTraits,
+                          * THero::s_akSkillMasteryTraits DATA(0x0059e66c) = akHeroSkillMasteryTraits;
 
 VA(0x0044af51, 0x149)
 THero::THero(const TObjectType& objType, TPlayer owner)

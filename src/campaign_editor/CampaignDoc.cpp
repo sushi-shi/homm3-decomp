@@ -1,6 +1,15 @@
 // CampaignDoc.cpp - the campaign document: loading and saving campaign files.
 #include "campaign_editor/stdafx.h"
 
+// CRT slots 25/26 construct the two <iostream> header statics at
+// 0x4c6f4d/0x4c6f4c and register their matching Init/_Winit destructors.
+// The separate istream/ostream headers do not emit those proven objects.
+// They are this object's: retail runs them behind Campaign.cpp's <string>
+// guard (0x4107e0, the last entry of an object) and ahead of this file's
+// first function (promptTextFileName, 0x410890), in the table and in the
+// code alike, which is where an include at the top of a source puts a
+// header's initializers.
+#include <iostream>
 #include <strstream>
 
 #include "va.h"
@@ -12,6 +21,20 @@
 #include "campaign_editor/CampaignDoc.h"
 #include "campaign_editor/CampaignEditorText.h"
 #include "campaign_editor/NewCampaignDlg.h"
+
+VA_COMPGEN(0x00410820, 0xa, STATIC_CTOR, _Ios_init)
+VA_COMPGEN(0x00410860, 0xa, STATIC_CTOR, _Wios_init)
+
+// Address metadata for the objects defined in the pinned <iostream> header.
+// VC6 must see only that definition: even an extern redeclaration makes it
+// emit a second constructor for each object. This is analysis metadata, not
+// a recovered declaration; Clang's label pass reads these DATA annotations.
+#ifdef __clang__
+namespace std {
+DATA(0x004c6f4d) extern ios_base::Init _Ios_init;
+DATA(0x004c6f4c) extern _Winit _Wios_init;
+}
+#endif
 
 namespace {
 

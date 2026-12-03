@@ -1,0 +1,14 @@
+# MANUALLY MANAGED - reviewed object-order placements for campaign editor
+# units that retail code cannot place (homm3.build.link_order). Every other
+# unit is ordered by the lowest retail RVA of a function only its object
+# defines.
+# T16bppPalette: retail's initializer table runs a <string> guard at 0x403280
+# with no function around it, right behind artifact's guard (0x403250) and
+# before the first function of `Campaign Editor.cpp` (0x4032b0). The objects
+# are in alphabetical order of their sources. In the map editor the object of
+# T16bppPalette::rgbToEntry (0x40657e) sits between ArtifactsDlg and BlackBox
+# and runs a guard too (0x4065a0): the same alphabetical slot. The campaign
+# editor links DIBSection, which uses the 16-bit bitmap classes, but nothing
+# in it calls rgbToEntry, so /OPT:REF drops the object's one function.
+unit	after	evidence
+T16bppPalette	artifact	no function survives (/OPT:REF); its guard 0x403280 follows artifact's 0x403250 and precedes Campaign Editor.cpp's first function 0x4032b0; the map editor's object of the same source sits in the same alphabetical slot (0x40657e, guard 0x4065a0, between ArtifactsDlg and BlackBox)

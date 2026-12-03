@@ -25,10 +25,6 @@
 
 namespace {
 
-// The experience of each of the first twelve levels, the combo's choices.
-DATA(0x00538370)
-const int akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
-
 DATA(0x00538240)
 const int akPlayerCheckIDs[kNumPlayers] = {
     IDC_EVENT_PLAYER1_CHECK, IDC_EVENT_PLAYER2_CHECK, IDC_EVENT_PLAYER3_CHECK, IDC_EVENT_PLAYER4_CHECK,
@@ -86,6 +82,14 @@ void THeroPrototypePropsGeneralPage::OnPlayer8Check()
 {
     _onPlayerCheck(TPlayer(7));
 }
+
+// The ten terrain.h masks are constructed HERE in retail's object: their code
+// (0x455b4a..0x455d02) lies between OnPlayer8Check and _isspace, where every
+// other mask-running object of the editor opens with it. VC6 emits a
+// header's dynamic initializers at the include point, so the header that
+// brought the masks was read at this place in the source; which header of
+// the original that was is not known.
+#include "terrain.h"
 
 // Retail bug: isspace receives each char sign-extended (Rumor.cpp).
 VA(0x00455d02, 0x2a)
@@ -207,6 +211,16 @@ BEGIN_MESSAGE_MAP(THeroPrototypePropsGeneralPage, CPropertyPage)
     ON_BN_CLICKED(IDC_EVENT_PLAYER7_CHECK, OnPlayer7Check)
     ON_BN_CLICKED(IDC_EVENT_PLAYER8_CHECK, OnPlayer8Check)
 END_MESSAGE_MAP()
+
+namespace {
+
+// The experience of each of the first twelve levels, the combo's choices.
+// Defined behind the message map: .rdata holds the check IDs (0x538240), the
+// map and its entries (0x538260..0x538370) and then this table.
+DATA(0x00538370)
+const int akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 11000, 13200, 15500, 18500 };
+
+}
 
 // Retail reuses the portrait rectangles' stack homes for the later player
 // scan, which declaring them inside the client-DC block reproduces without

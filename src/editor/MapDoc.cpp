@@ -80,18 +80,21 @@ bool promptForFileName(LPCTSTR pszName, BOOL bOpenFileDialog, DWORD flags, CStri
 
 // The maps' object factory: the editor's GUI objects. Its one instance
 // installs itself as the factory every map creates its objects with.
+// The instance is defined ahead of the constructor: its initializer
+// (0x45da96, which calls the constructor) and destructor registration
+// precede the constructor's body (0x45dae4).
 class TTheObjectFactory : public TGUIGameObjectFactory {
 public:
     TTheObjectFactory();
 };
+
+DATA(0x0059fe68) TTheObjectFactory theObjectFactory;
 
 VA(0x0045dae4, 0x31)
 TTheObjectFactory::TTheObjectFactory()
 {
     TGameMap::setObjectFactory(this);
 }
-
-DATA(0x0059fe68) TTheObjectFactory theObjectFactory;
 
 // The terrain of a map layer as the terrain operations' map, for the
 // repaint: it is pointed at a layer for each repaint and changes only the

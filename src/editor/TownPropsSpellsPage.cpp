@@ -14,10 +14,6 @@
 #include "editor/Town.h"
 #include "editor/TownPropsSpellsPage.h"
 
-// Each mage guild level's number of spells.
-DATA(0x0054404c)
-static const int g_akNumGuildLevelSpells[TTownPropsSpellsPage::s_kNumSpellLevels] = { 5, 4, 3, 2, 1 };
-
 VA(0x004c6e10, 0x102)
 TTownPropsSpellsPage::TTownPropsSpellsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID)
     : CPropertyPage(TTownPropsSpellsPage::IDD),

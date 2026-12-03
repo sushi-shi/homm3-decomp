@@ -5,10 +5,6 @@
 #include <string.h>
 
 #include <algorithm>
-// CRT slots 26/27 construct the two <iostream> header statics at
-// 0x4c6f4d/0x4c6f4c and register their matching Init/_Winit destructors.
-// The separate istream/ostream headers do not emit those proven objects.
-#include <iostream>
 
 #include "va.h"
 #include "bitset_iterator.h"
@@ -18,20 +14,6 @@
 #include "editor/GameMapHeader.h"
 #include "campaign_editor/Campaign.h"
 #include "campaign_editor/CampaignEditorText.h"
-
-VA_COMPGEN(0x00410820, 0xa, STATIC_CTOR, _Ios_init)
-VA_COMPGEN(0x00410860, 0xa, STATIC_CTOR, _Wios_init)
-
-// Address metadata for the objects defined in the pinned <iostream> header.
-// VC6 must see only that definition: even an extern redeclaration makes it
-// emit a second constructor for each object. This is analysis metadata, not
-// a recovered declaration; Clang's label pass reads these DATA annotations.
-#ifdef __clang__
-namespace std {
-DATA(0x004c6f4d) extern ios_base::Init _Ios_init;
-DATA(0x004c6f4c) extern _Winit _Wios_init;
-}
-#endif
 
 class TCampaign::_TImpl {
 public:

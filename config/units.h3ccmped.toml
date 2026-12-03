@@ -415,6 +415,15 @@ unit = "DIBSection"
 source = "src/editor/DIBSection.cpp"
 flags = "ccmped_o2_gr_windows"
 
+# The 16-bit palette source: no function of it survives in the campaign editor
+# (nothing calls T16bppPalette::rgbToEntry), only its <string> guard at
+# 0x403280; see config/retail/h3ccmped/link-order.tsv.
+[[unit]]
+unit = "T16bppPalette"
+source = "src/editor/T16bppPalette.cpp"
+flags = "ccmped_o2_gr_windows"
+compare = false
+
 [[unit]]
 unit = "MFCFileBuf"
 source = "src/editor/MFCFileBuf.cpp"

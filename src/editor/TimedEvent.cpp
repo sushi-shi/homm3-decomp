@@ -9,6 +9,10 @@
 #include <ctype.h>
 #include <algorithm>
 #include <functional>
+// <iostream>'s two header statics (ios_base::Init _Ios_init, _Winit
+// _Wios_init) are constructed at 0x4c0188 and 0x4c01a8,
+// behind TileVRuler.cpp's guard (0x4c016c) and directly ahead of this file's first function (0x4c01c8).
+#include <iostream>
 
 #include "va.h"
 #include "editor/GameMap.h"

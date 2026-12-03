@@ -270,6 +270,13 @@ TRawOStream& operator<<(TRawOStream& stream, const TTown::TGeneratorBonuses& bon
 // the rows, and the loader names them (0x4cb3e7).
 extern const TTown::TTypeTraits* akTownTypeTraits;
 
+// Each mage guild level's number of spells, 5 4 3 2 1 (Town.cpp). The town
+// spells page is its only reader, and the table is Town.cpp's: h3maped holds
+// it at .rdata 0x54404c, in front of TTown's vtables (0x544064) and behind
+// ToolkitWnd.cpp's last (0x544044), 0x61c bytes away from the page's own
+// message map (0x544668).
+extern const int g_akNumGuildLevelSpells[5];
+
 void InitializeTownTypeTraitsTable();
 
 #endif  /* HOMM3_EDITOR_TOWN_H */

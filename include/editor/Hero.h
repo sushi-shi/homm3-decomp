@@ -265,9 +265,9 @@ public:
     static TSecondarySkillTraits* s_akSecondarySkillTraits;
     // One name per row of skilllev.txt, basic mastery first
     // (SkillMasteryTraits.cpp).
-    struct TSkillMasteryTraits {
-        const char* m_name;
-    };
+    // The same row type as the primary skills': Hero.cpp defines both table
+    // pointers in one declaration (one initializer, h3maped 0x44af3c).
+    typedef TPrimarySkillTraits TSkillMasteryTraits;
 
     // Points at the four rows.
     static TPrimarySkillTraits* s_akPrimarySkillTraits;

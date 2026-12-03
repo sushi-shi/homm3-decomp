@@ -13,6 +13,10 @@
 #include <stdio.h>
 #include <algorithm>
 #include <functional>
+// <iostream>'s two header statics (ios_base::Init _Ios_init, _Winit
+// _Wios_init) are constructed at 0x4c18c4 and 0x4c18e4,
+// behind the ten terrain.h masks (0x4c170c..) and directly ahead of this file's first function (0x4c1904).
+#include <iostream>
 
 #include "va.h"
 #include "adventureobjecttype.h"
@@ -27,6 +31,11 @@
 // writes.
 const unsigned int kNumTownReserved = 3;
 const unsigned int kNumTownEventReserved = 4;
+
+// Each mage guild level's number of spells (Town.h): this object's only
+// plain constant, ahead of its vtables in .rdata.
+DATA(0x0054404c)
+const int g_akNumGuildLevelSpells[5] = { 5, 4, 3, 2, 1 };
 
 unsigned int TTown::TGeneratorBonuses::get(TGeneratorType type) const
 {
