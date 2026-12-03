@@ -154,7 +154,7 @@ The final search adds these 25 removals:
 | Dragon City event | 1 | Guard the AI appraisal before the shared creature-bank event |
 | `LODFile::pointAt` | 2 | Restored ordinary `getDataPtr` helper |
 | `summonElemental` | 4 | Nested picker loops with explicit exhaustion and chosen-hex propagation; canonical `getHexIndex` |
-| `summonBoat` | 1 | Water-search result flag |
+| `SummonBoat` | 1 | Water-search result flag |
 | Multiplayer widget handler | 2 | Original modem/direct failure cleanup and exit stores |
 | Monster quick view | 1 | Detail-view result flag preserving construction scopes |
 | `stampObject` | 1 | DC `mustCover`, references, coordinate/height locals and canonical map accessor |
@@ -386,7 +386,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | `eventWindowHandler` | 91.7323% | **99.3701%** |
 | `displayVCWinLoss` | 94.9521% | **97.3784%** |
 | `splitArmies` | 97.7143% | **98.8238%** |
-| `summonBoat` | 91.1018% | **91.5769%** |
+| `SummonBoat` | 91.1018% | **91.5769%** |
 | `summonElemental` | 93.4375% | **99.0144%** |
 | Multiplayer widget handler | 97.4932% | **98.1199%** |
 | `stampObject` | 90.4313% | **100%** |

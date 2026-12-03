@@ -236,7 +236,7 @@ void type_record_teleport::replay(bool draw)
 {
     setPlayer(m_playerId);
 
-    gpAdvManager->teleportTo(m_currentHero, m_destination, NULL, false, draw, true);
+    gpAdvManager->TeleportTo(m_currentHero, m_destination, NULL, false, draw, true);
 }
 
 // E:\gamedcs\event_record.cpp:237

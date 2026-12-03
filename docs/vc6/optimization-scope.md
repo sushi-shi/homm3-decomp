@@ -100,7 +100,7 @@ call order, regardless of its possible effect on inlining.
 
 ### Source lifetimes can also change refusal epilogues
 
-`advManager::summonBoat` (retail `0x41c8a0`) illustrates why a merged-return
+`advManager::SummonBoat` (retail `0x41c8a0`) illustrates why a merged-return
 diagnosis is provisional. After restoring its recorded interfaces and helper
 calls, 72 refusal/search variants emitted one object at 91.5769%. Sixteen
 variants of the two real `SLimitData` constructor expressions emitted nine
@@ -108,14 +108,14 @@ objects. Removing the invented coordinate caches matched the retail frame,
 all 50 blocks, all 31 branches and all four returns. Correcting only the old
 boat rectangle reached 94.9842%; only the destination rectangle reached
 95.9570%; both reached 100%. The corresponding direct rectangle expression
-also closed `skuttleBoat` (`0x41cdf0`), from 98.4651% to 100%.
+also closed `SkuttleBoat` (`0x41cdf0`), from 98.4651% to 100%.
 
 These are measured effects of source expressions and lifetimes, not a trace
 proving which C2 pass caused each change. No extra operation, inline pin or
 alternate helper was needed. The retained source and controls are documented
 beside the functions in `src/advspells.cpp`.
 
-`townGate` (`0x41d360`) supplies a second control. Its recorded global
+`TownGate` (`0x41d360`) supplies a second control. Its recorded global
 `int max(int,int)` wrapper owns argument copies before calling the
 const-reference template selector. Calling that selector directly left the
 caller near 91.81%; restoring the wrapper recovered 99.9914%. A separate text

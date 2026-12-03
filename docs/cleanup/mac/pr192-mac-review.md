@@ -14,7 +14,7 @@ The last candidate was tested only in `/tmp/homm3-cleanup-flow-20261102`; it was
 
 ## Native evidence
 
-Mac `0x34594..0x34598` stores the earlier selected intermediate point into `start_point` at `sp+0x130`. The final teleport sequence instead computes the destination index at `0x345bc` and directly loads the path point into argument register `r5` with `lwzx` at `0x345d4`, before calling `advManager::teleportTo` at `0x345e4`. There is no final store to the earlier point home.
+Mac `0x34594..0x34598` stores the earlier selected intermediate point into `start_point` at `sp+0x130`. The final teleport sequence instead computes the destination index at `0x345bc` and directly loads the path point into argument register `r5` with `lwzx` at `0x345d4`, before calling `advManager::TeleportTo` at `0x345e4`. There is no final store to the earlier point home.
 
 Dreamcast line 4054 initializes `start_point` at `r14+4/+6` (`0x347a8`, `0x347b0`; `r14` is 32 bytes above the final stack pointer). Line 4145 reads `path[destination_index]` and stages the by-value argument at different offsets `r14+36/+38` (`0x34a38`, `0x34a44`) before `TeleportTo`. The line table has no separate row 4144. An absent row is not proof of absent source, and an optimizer can remove a dead local assignment; these observations support the direct expression without uniquely proving its original spelling.
 

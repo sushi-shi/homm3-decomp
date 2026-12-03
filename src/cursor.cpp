@@ -881,7 +881,7 @@ void advManager::onTeleportHero(CMapChange* pMapChange)
 {
     CMCTeleportHero* change = static_cast<CMCTeleportHero*>(pMapChange);
     hero* currentHero = gpGame->getHero(change->m_heroId);
-    teleportTo(currentHero, change->m_point, NULL, true, true, false);
+    TeleportTo(currentHero, change->m_point, NULL, true, true, false);
 }
 
 // E:\gamedcs\cursor.cpp:1167

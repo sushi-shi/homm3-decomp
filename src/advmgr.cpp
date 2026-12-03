@@ -1792,7 +1792,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
     }
 
     case TAdventureMapWindow::CAST_SPELL_ID:
-        checkCastSpell();
+        CheckCastSpell();
         break;
 
     case TAdventureMapWindow::ELEVATION_TOGGLE_ID:

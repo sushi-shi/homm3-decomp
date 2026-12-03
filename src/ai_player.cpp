@@ -3637,7 +3637,7 @@ bool attemptStep(hero* current_hero, pathCell& path_cell,
             gpAdvManager->stopCursor(true);
             if (current_hero->canSummonBoat()) {
                 if (first_step)
-                    gpAdvManager->castSpell(eSpellSummonBoat);
+                    gpAdvManager->CastSpell(eSpellSummonBoat);
                 return false;
             }
             if (cell->can_build_ship)
@@ -3749,7 +3749,7 @@ static unsigned char checkMoveSpell(hero* current_hero,
 
     if (!already_active) {
         gpAdvManager->stopCursor(true);
-        gpAdvManager->castSpell(spell);
+        gpAdvManager->CastSpell(spell);
     }
     return 1;
 }
@@ -3883,7 +3883,7 @@ static unsigned char attemptTeleport(hero* current_hero,
     } while (pathIndex < destination_index);
 
     type_point destination = path[destination_index];
-    gpAdvManager->teleportTo(current_hero, destination, NULL, false, true, false);
+    gpAdvManager->TeleportTo(current_hero, destination, NULL, false, true, false);
     current_hero->useSpell(mana_cost);
     ++current_hero->dWalkSpellsCast;
     return 1;
@@ -3990,13 +3990,13 @@ void aiAttemptMove(hero* current_hero, HeroDestination& best_point,
             checkGatePurchase(gatePoint);
             checkGatePurchase(path[step]);
             current_hero->currMobility = max(current_hero->currMobility - 100, 0);
-            gpAdvManager->teleportTo(current_hero, path[step], NULL,
+            gpAdvManager->TeleportTo(current_hero, path[step], NULL,
                                      false, true, false);
             return;
         }
 
         if (path[step].town_portal && step == 0) {
-            gpAdvManager->teleportTo(current_hero, path[step], NULL,
+            gpAdvManager->TeleportTo(current_hero, path[step], NULL,
                                      false, true, false);
             current_hero->useSpell(
                 current_hero->getManaCost(eSpellTownPortal));

@@ -6978,7 +6978,7 @@ void townManager::moveHero(town* fromTown, town* toTown)
 {
     int heroId = fromTown->occupyingHero;
     hero* movingHero = gpGame->getHero(heroId);
-    gpAdvManager->teleportTo(movingHero, toTown->getLocation(), NULL, false, false, false);
+    gpAdvManager->TeleportTo(movingHero, toTown->getLocation(), NULL, false, false, false);
     toTown->giveSpells(NULL);
 }
 

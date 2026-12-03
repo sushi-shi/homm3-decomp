@@ -26,7 +26,7 @@
 VA(0x0041c2f0, 0x192)
 DC_ADDRESS(0x02194c, 0xe0)
 MAC_ADDRESS(0x01cf84, 0x224)
-void advManager::checkCastSpell()
+void advManager::CheckCastSpell()
 {
     if (gpGame->getCurrHeroId() == -1)
         return;
@@ -54,13 +54,13 @@ void advManager::checkCastSpell()
                 g_generalText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
-            castSpell(gpWindowManager->dialogReturn);
+            CastSpell(gpWindowManager->dialogReturn);
         }
     } else if (objectType == GARRISON) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
-        castSpell(gpWindowManager->dialogReturn);
+        CastSpell(gpWindowManager->dialogReturn);
     }
 
     updBottomView(1, 1, 1);
@@ -76,7 +76,7 @@ void advManager::checkCastSpell()
 VA(0x0041c490, 0x404)
 DC_ADDRESS(0x021a2c, 0x158)
 MAC_ADDRESS(0x01d1a8, 0x1bc)  // linkorder + anchor-callee hero::Fly / get_spell_level
-void advManager::castSpell(SpellID whichSpell)
+void advManager::CastSpell(SpellID whichSpell)
 {
     hero* who = gpGame->getCurrHero();
     if (who == NULL)
@@ -86,13 +86,13 @@ void advManager::castSpell(SpellID whichSpell)
 
     switch (whichSpell) {
     case eSpellSummonBoat:
-        summonBoat(level);
+        SummonBoat(level);
         break;
     case eSpellScuttleBoat:
-        skuttleBoat(level);
+        SkuttleBoat(level);
         break;
     case eSpellVisions:
-        identify(level);
+        Identify(level);
         break;
     case eSpellViewEarth:
         launchSample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
@@ -102,7 +102,7 @@ void advManager::castSpell(SpellID whichSpell)
         who->useSpell(who->getManaCost(eSpellViewEarth));
         break;
     case eSpellDisguise:
-        disguise(level);
+        Disguise(level);
         break;
     case eSpellViewAir:
         launchSample(DATA_COMPGEN(0x006604C4, castSpellViewSample,
@@ -112,16 +112,16 @@ void advManager::castSpell(SpellID whichSpell)
         who->useSpell(who->getManaCost(eSpellViewAir));
         break;
     case eSpellFly:
-        flight(level);
+        Flight(level);
         break;
     case eSpellWaterWalk:
-        waterWalk(level);
+        WaterWalk(level);
         break;
     case eSpellDimensionDoor:
-        dimensionDoor(level);
+        DimensionDoor(level);
         break;
     case eSpellTownPortal:
-        townGate(level);
+        TownGate(level);
         break;
     }
 }
@@ -143,7 +143,7 @@ void advManager::castSpell(SpellID whichSpell)
 VA(0x0041c8a0, 0x54D)
 DC_ADDRESS(0x021b84, 0x4d0)
 MAC_ADDRESS(0x01d364, 0x650)  // anchor-callee hero::find_summonable_boat + game::CreateBoat
-void advManager::summonBoat(TSkillMastery level)
+void advManager::SummonBoat(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellSummonBoat];
 
@@ -249,7 +249,7 @@ void advManager::summonBoat(TSkillMastery level)
 VA(0x0041cdf0, 0x29D)
 DC_ADDRESS(0x022054, 0x206)
 MAC_ADDRESS(0x01d9b4, 0x310)  // anchor-vtable TSkuttleBoatWindow ctor/dtor
-void advManager::skuttleBoat(TSkillMastery level)
+void advManager::SkuttleBoat(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellScuttleBoat];
 
@@ -317,7 +317,7 @@ void advManager::skuttleBoat(TSkillMastery level)
 VA(0x0041d090, 0x2C6)
 DC_ADDRESS(0x02225c, 0x2b4)
 MAC_ADDRESS(0x01dcc4, 0x404)  // anchor-vtable TDimensionDoorWindow ctor/dtor + anchor-callee TeleportTo
-void advManager::dimensionDoor(TSkillMastery level)
+void advManager::DimensionDoor(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellDimensionDoor];
     hero* who = gpGame->getCurrHero();
@@ -361,7 +361,7 @@ void advManager::dimensionDoor(TSkillMastery level)
             }
             updateRadar(true, true, false, false, false);
         } else {
-            teleportTo(who, destination, traits.m_sample, false, true, false);
+            TeleportTo(who, destination, traits.m_sample, false, true, false);
         }
         who->currMobility -= level == eMasteryExpert ? 200 : 300;
         if (who->currMobility < 0)
@@ -404,7 +404,7 @@ void advManager::dimensionDoor(TSkillMastery level)
 VA(0x0041d360, 0x5C8)
 DC_ADDRESS(0x022510, 0x3d6)
 MAC_ADDRESS(0x01e0c8, 0x6c0)  // anchor-vtable TTownGateWindow ctor/dtor
-void advManager::townGate(TSkillMastery level)
+void advManager::TownGate(TSkillMastery level)
 {
     const TSpellTraits& traits = akSpellTraits[eSpellTownPortal];
     const int movementCost[4] = {300, 300, 300, 200};
@@ -486,7 +486,7 @@ void advManager::townGate(TSkillMastery level)
         return;
     }
 
-    teleportTo(who, destination->getLocation(), traits.m_sample, false, true, false);
+    TeleportTo(who, destination->getLocation(), traits.m_sample, false, true, false);
     destination->giveSpells(NULL);
     who->currMobility -= cost;
     who->currMobility = ::max(who->currMobility, 0);
@@ -503,7 +503,7 @@ void advManager::townGate(TSkillMastery level)
 // line and charges the mana; the sample runs across all of it.
 DC_ADDRESS(0x0228e8, 0xdc)
 MAC_ADDRESS(0x01e798, 0x138)
-void advManager::identify(TSkillMastery level)
+void advManager::Identify(TSkillMastery level)
 {
     hero* who = gpGame->getCurrHero();
     SAMPLE2 sample = loadPlaySample(akSpellTraits[eSpellVisions].m_sample);
@@ -522,7 +522,7 @@ void advManager::identify(TSkillMastery level)
 // helper answers no and the spell runs.
 DC_ADDRESS(0x0229c4, 0x7a)
 MAC_ADDRESS(0x01e8d0, 0x128)
-void advManager::waterWalk(TSkillMastery level)
+void advManager::WaterWalk(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellWaterWalk];
     hero* who = gpGame->getCurrHero();
@@ -540,7 +540,7 @@ void advManager::waterWalk(TSkillMastery level)
 // Disguise. The shortest of the four: set the level, charge, wait.
 DC_ADDRESS(0x022a40, 0x5a)
 MAC_ADDRESS(0x01e9f8, 0xc8)
-void advManager::disguise(TSkillMastery level)
+void advManager::Disguise(TSkillMastery level)
 {
     hero* who = gpGame->getCurrHero();
     SAMPLE2 sample = loadPlaySample(akSpellTraits[eSpellDisguise].m_sample);
@@ -556,7 +556,7 @@ void advManager::disguise(TSkillMastery level)
 // itself.
 DC_ADDRESS(0x022a9c, 0xec)
 MAC_ADDRESS(0x01eac0, 0x160)
-void advManager::flight(TSkillMastery level)
+void advManager::Flight(TSkillMastery level)
 {
     const TSpellTraits* traits = &akSpellTraits[eSpellFly];
     hero* who = gpGame->getCurrHero();
@@ -584,7 +584,7 @@ void advManager::flight(TSkillMastery level)
 VA(0x0041d930, 0x464)
 DC_ADDRESS(0x022b88, 0x45c)
 MAC_ADDRESS(0x01ec20, 0x4d4)
-void advManager::teleportTo(hero* who, type_point destination,
+void advManager::TeleportTo(hero* who, type_point destination,
                             const char* sample_name,
                             bool bIsRemoteMove,
                             bool draw_changes,

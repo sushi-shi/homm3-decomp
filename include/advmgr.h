@@ -1381,22 +1381,22 @@ public:
     void puzzleDraw(int startX, int startY, int z, int ultX, int ultY);
     unsigned short getRouteArray(int x, int y, int z);
     NewmapCell* getCell(type_point point);
-    void castSpell(SpellID whichSpell);
-    void summonBoat(TSkillMastery level);
-    void skuttleBoat(TSkillMastery level);
-    void dimensionDoor(TSkillMastery level);
+    void CastSpell(SpellID whichSpell);
+    void SummonBoat(TSkillMastery level);
+    void SkuttleBoat(TSkillMastery level);
+    void DimensionDoor(TSkillMastery level);
     // The four handlers RETAIL HAS NO BODY FOR. Dreamcast keeps each one out
     // of line (advspells.cpp:605 / 629 / 654 / 674, dc 0x228e8 / 0x229c4 /
     // 0x22a40 / 0x22a9c); every one has exactly one call site - its own arm
     // of CastSpell's jump table - so /Ob2 expands them all, and their 668 DC
     // bytes are what makes retail's CastSpell 1028 against the DC's 344.
-    void identify(TSkillMastery level);
-    void flight(TSkillMastery level);
-    void disguise(TSkillMastery level);
-    void waterWalk(TSkillMastery level);
-    void townGate(TSkillMastery level);
+    void Identify(TSkillMastery level);
+    void Flight(TSkillMastery level);
+    void Disguise(TSkillMastery level);
+    void WaterWalk(TSkillMastery level);
+    void TownGate(TSkillMastery level);
     // Original TeleportTo public ends in _N33: three bool latches.
-    void teleportTo(hero* who, type_point destination, const char* sample_name,
+    void TeleportTo(hero* who, type_point destination, const char* sample_name,
                     bool bIsRemoteMove, bool draw_changes,
                     bool is_replay);
     void doAdventureOptions();
@@ -1415,7 +1415,7 @@ public:
     void loadRemote(unsigned char makeOrig);
     void startLocalPlayerTurn();
     int getCloudLookup(int srcX, int srcY, int z);
-    void checkCastSpell();
+    void CheckCastSpell();
     void trimLoopingSounds(int iMaxSoundsAllowed);
     e_looping_sound_id getSoundId(int x, int y, int z);
     void disableButtons();

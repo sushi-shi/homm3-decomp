@@ -4291,7 +4291,7 @@ void advManager::doEventLithOneWay(hero* current_hero, NewmapCell* cell,
     }
 
     stopCursor(true);
-    teleportTo(current_hero, point,
+    TeleportTo(current_hero, point,
                DATA_COMPGEN(0x0067775c, teleportOutSampleName,
                             "telptout.wav"),
                false, true, false);
@@ -4322,7 +4322,7 @@ void advManager::doEventLithTwoWay(hero* current_hero, NewmapCell* cell,
     }
 
     stopCursor(true);
-    gpAdvManager->teleportTo(current_hero, point, "telptout.wav", false, true, false);
+    gpAdvManager->TeleportTo(current_hero, point, "telptout.wav", false, true, false);
 }
 
 // NewmapCell has its CodeView-proven ExtraInfoUnion base; event handlers
@@ -4374,7 +4374,7 @@ inline void advManager::doEventWhirlpool(hero* current_hero,
     type_point exit_point;
     if (gpGame->getRandomWhirlpool(cell->m_extraInfo, exit_point)) {
         stopCursor(true);
-        gpAdvManager->teleportTo(current_hero, exit_point, NULL, false, true, false);
+        gpAdvManager->TeleportTo(current_hero, exit_point, NULL, false, true, false);
     }
 }
 
@@ -4943,7 +4943,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 break;
         }
         if (exitCell->type == UNDERGROUND_GATE)
-            gpAdvManager->teleportTo(current_hero, exitPoint, 0, 0, 1, 0);
+            gpAdvManager->TeleportTo(current_hero, exitPoint, 0, 0, 1, 0);
         break;
     }
     case UNIVERSITY:
