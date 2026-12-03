@@ -106,17 +106,35 @@ def run_wine(cmd: list, cwd, env: dict | None = None):
 #: docs/reference/executable-libraries.md). KERNEL32 through ole32 follow
 #: the VC6 AppWizard line (kernel32 user32 gdi32 winspool comdlg32 advapi32
 #: shell32 ole32 oleaut32 uuid odbc32 odbccp32); the game's own libraries
-#: surround it. victor.lib and zlib.lib come first: their members follow the
-#: game objects in `.text` (victor 0x603590, zlib 0x604830), victor's first.
-#: GUID_NULL is UUID.LIB's and the DirectPlay identifiers DXGUID.LIB's.
+#: surround it. GUID_NULL is UUID.LIB's and the DirectPlay identifiers
+#: DXGUID.LIB's.
+#:
+#: victor.lib and zlib.lib come LAST, as the library projects the game
+#: depends on (the editors' lines end the same way: nafxcw, version, then
+#: victor, zlib, Libraries). Three retail facts, each read from the image:
+#: - `.text` holds the 26 import thunks of VERSION, DDRAW, WSOCK32 and IFC20
+#:   (0x6034f0..0x60358b) between the last object (winmgr) and victor's
+#:   first member (0x603590), zlib's behind it (0x604830): plain `.text` is
+#:   member load order, so every import library was searched before victor.
+#: - the hint/name area (member load order as well) has one run per DLL in
+#:   line order, then a second KERNEL32 run and a second GDI32 run: the
+#:   imports only victor's members reference (GlobalFree, GlobalUnlock,
+#:   GlobalHandle, IsBadReadPtr, _lclose, _lread, _llseek, OpenFile;
+#:   DeleteObject, DeleteDC, SelectObject, CreateCompatibleDC) are in those
+#:   second runs, KERNEL32's ahead of LIBCMT's and LIBCPMT's own: victor
+#:   loaded after KERNEL32.LIB and GDI32.LIB had been searched once and
+#:   before the default libraries.
+#: - a relink of the same objects with the two libraries moved to the end
+#:   takes the `imports` region from 257 to 228 and the import pull order
+#:   from 227 to 241 of retail's 264 names in sequence.
 RETAIL_LIBRARIES = [
-    "victor.lib", "zlib.lib",
     "version.lib", "winmm.lib", "mss32.lib", "smackw32.lib", "ddraw.lib",
     "wsock32.lib",
     "kernel32.lib", "user32.lib", "gdi32.lib", "winspool.lib", "comdlg32.lib",
     "advapi32.lib", "shell32.lib", "ole32.lib", "oleaut32.lib", "uuid.lib",
     "odbc32.lib", "odbccp32.lib",
     "binkw32.lib", "ifc20.lib", "dxguid.lib",
+    "victor.lib", "zlib.lib",
 ]
 
 #: Retail links LIBCMT only; the /ML victor and zlib objects name LIBC.

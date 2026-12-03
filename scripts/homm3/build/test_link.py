@@ -81,8 +81,12 @@ class LinkDiagnosticsTest(unittest.TestCase):
                  if not line.startswith('/')]
         # objects in the given order, then the library line in retail order
         self.assertEqual(names[:3], ['b.obj', 'a.obj', 'heroes3.res'])
-        self.assertEqual(names[3:6], ['victor.lib', 'zlib.lib', 'version.lib'])
+        self.assertEqual(names[3:5], ['version.lib', 'winmm.lib'])
         self.assertIn('binkw32.lib', names)
+        # the library projects the game depends on close the line: retail's
+        # import thunks lie ahead of victor's members, zlib's behind them
+        self.assertEqual(names[-2:], ['victor.lib', 'zlib.lib'])
+        self.assertLess(names.index('ifc20.lib'), names.index('victor.lib'))
 
     def test_line_table_keeps_its_order_and_needs_evidence(self):
         from pathlib import Path
