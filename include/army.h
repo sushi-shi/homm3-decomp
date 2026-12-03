@@ -972,8 +972,8 @@ private:
 
     // LF_FIELDLIST entries 237..249. The established source aliases preserve
     // retail layout while the gate records the Dreamcast names.
-    int m_morale;                           // +0x4e8, DC iMorale
-    int m_luck;                             // +0x4ec, DC iLuck
+    int iMorale;                           // +0x4e8, DC iMorale
+    int iLuck;                             // +0x4ec, DC iLuck
     unsigned char reset_this_round;              // +0x4f0, DC reset_this_round
     unsigned char is_area_effect_target;  // +0x4f1
     std::vector<army*> bound_armies;      // +0x4f4
@@ -1024,14 +1024,14 @@ inline bool army::canCastResurrect() const
 DC_ADDRESS(0x0429c0, 0x34)
 inline int army::getMorale(unsigned char applyLimits) const
     {
-        return applyLimits ? limit(-3, m_morale, 3) : m_morale;
+        return applyLimits ? limit(-3, iMorale, 3) : iMorale;
     }
 
     // E:\gamedcs\Army.h:730
 DC_ADDRESS(0x0429f4, 0x34)
 inline int army::getLuck(unsigned char applyLimits) const
     {
-        return applyLimits ? limit(-3, m_luck, 3) : m_luck;
+        return applyLimits ? limit(-3, iLuck, 3) : iLuck;
     }
 
     // E:\gamedcs\Army.h:736

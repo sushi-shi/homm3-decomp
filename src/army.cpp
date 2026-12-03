@@ -480,7 +480,7 @@ void army::setLuck(const hero* ownerHero, const armyGroup* ownerGroup,
         if (armyType == eCreatureHalfling && value < 1)
             value = 1;
     }
-    m_luck = value;
+    iLuck = value;
 }
 
 // Complete extends the DC signature with a seventh, byte-wide alignment gate.
@@ -536,7 +536,7 @@ void army::setMorale(const hero* ownerHero, const armyGroup* ownerGroup,
             value = 0;
         }
     }
-    m_morale = value;
+    iMorale = value;
 }
 
 // E:\gamedcs\army.cpp:596
@@ -2036,7 +2036,7 @@ inline void army::checkLuck()
     iLuckStatus = 0;
     if (!getController())
         return;
-    int luck = m_luck;
+    int luck = iLuck;
     // Mac 0x4e084 calls sRandom; Windows folds its body with random.
     if (luck > 0 && sRandom(1, 24) <= min(luck, 3)) {
         iLuckStatus = 1;

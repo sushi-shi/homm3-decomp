@@ -169,7 +169,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // branch again, as DC lists them and as retail computes them (the byte
     // load sits between the side compare and its jne). The order with the
     // branch first had scored higher (97.80 against 97.65) only because the
-    // morale description then read m_morale directly: retail holds that value
+    // morale description then read iMorale directly: retail holds that value
     // as an inlined getter's result (docs/vc6/regalloc.md, 3a-1), and with
     // getMorale() there the DC order is 98.57 and the branch-first order
     // 98.40. createLuckWidget reads the luck through getLuck() for its limit
@@ -179,7 +179,7 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // that call (98.47, 98.69), getMorale() or the parameter inside
     // createMoraleWidget (98.38..98.54), the parameter inside
     // createLuckWidget (98.79).
-    // Residual: retail loads m_luck into EAX before the luck description's
+    // Residual: retail loads iLuck into EAX before the luck description's
     // other arguments, and the luck limit's three temporaries are stored in
     // another order.
     // DC lines 98/107 append the returned strings, and retail retains the
