@@ -33,7 +33,7 @@ fn installed_rules_and_object_traits_match_the_native_loader() {
                 rule.source_row()
             )
             .unwrap();
-            for index in 0..raw::RMG_TERRAIN_COUNT {
+            for index in 0..raw::kNumTerrainTypes {
                 let terrain = Terrain::parse(i32::try_from(index).unwrap()).unwrap();
                 write!(actual, " {}", rule.terrain_score(terrain)).unwrap();
             }

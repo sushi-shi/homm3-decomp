@@ -10,7 +10,7 @@ use crate::{
 };
 use std::{error::Error, fmt, num::NonZeroU32};
 
-const CREATURES: usize = raw::RMG_CREATURE_TYPE_COUNT as usize;
+const CREATURES: usize = raw::kNumCreatureTypes as usize;
 
 /// Guard affiliations after applying the zone-alignment override.
 #[derive(Clone, Copy, Debug)]

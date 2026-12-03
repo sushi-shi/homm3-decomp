@@ -118,7 +118,7 @@ fn state(text: &mut String, label: &str, generation: &TreasureGeneration<'_>, rn
         generation.ready().map().next_object_id()
     )
     .unwrap();
-    for hero in 0..i32::try_from(raw::RMG_HERO_COUNT).unwrap() {
+    for hero in 0..i32::try_from(raw::kNumHeroes).unwrap() {
         text.push(if generation.hero_disabled(HeroId::parse(hero).unwrap()) {
             '1'
         } else {
@@ -296,7 +296,7 @@ fn check_prison_exhaustion(
             first_id + i32::try_from(held.len()).unwrap()
         );
         held.push((pending, payload.hero()));
-        assert!(held.len() <= raw::RMG_HERO_COUNT as usize);
+        assert!(held.len() <= raw::kNumHeroes as usize);
     }
     assert!(!held.is_empty());
     let after = rng.checkpoint();

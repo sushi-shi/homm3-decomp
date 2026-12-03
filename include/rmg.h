@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "advmgr_objects.h"
+#include "heroid.h"
 #include "terrain_type.h"
 #include "progress_bar.h"
 #include "rmg_request.h"
@@ -17,17 +18,12 @@
 #include "terrainplacement.h"
 
 
-// Terrain types, dirt through rock.
-enum ERmgTerrainLimits {
-    RMG_TERRAIN_COUNT = eTerrainRock + 1
-};
-
-// Hero ids a map format knows: RoE maps stop before the expansion heroes.
-// Prisons in later formats hold only the first RMG_PRISON_HERO_COUNT.
+// Hero ids a map format knows: RoE maps stop before the expansion heroes;
+// the full roster is THeroID's kNumHeroes. Prisons in later formats hold
+// only the first RMG_PRISON_HERO_COUNT.
 enum ERmgHeroCount {
     RMG_ROE_HERO_COUNT = 128,
-    RMG_PRISON_HERO_COUNT = 145,
-    RMG_HERO_COUNT = 156
+    RMG_PRISON_HERO_COUNT = 145
 };
 
 enum ERmgTreasurePlacementLimits {
@@ -77,11 +73,11 @@ enum ERmgShipyardConstants {
     RMG_SHIPYARD_WATER_OFFSET_COUNT = 4
 };
 
-// Creature-type counts and guard limits. RoE maps lack the expansion creature
-// types; their guards exclude creatures from 118 but evaluate only those below
-// 117, so 117 slips through (retail bug).
+// Creature-type counts and guard limits (the full roster is TCreatureType's
+// kNumCreatureTypes). RoE maps lack the expansion creature types; their
+// guards exclude creatures from 118 but evaluate only those below 117, so
+// 117 slips through (retail bug).
 enum ERmgGuardConstants {
-    RMG_CREATURE_TYPE_COUNT = 145,
     RMG_ROE_CREATURE_TYPE_COUNT = 118,
     RMG_GUARD_MAXIMUM_COUNT = 100,
     RMG_GUARD_DISPOSITION = 3
@@ -1823,7 +1819,7 @@ public:
     // zones with a primary town, both by their alignment (+4) and in the total.
     int m_primaryTownZoneCount;                        // +0x0f60
     int m_primaryTownZoneCountsByAlignment[9];          // +0x0f64
-    unsigned char m_disabledHeroes[RMG_HERO_COUNT];               // +0x0f88
+    unsigned char m_disabledHeroes[kNumHeroes];               // +0x0f88
     // Role-derived names; original spellings unknown.
     // Ctor 0x537cc6 clears 144 bytes. Quest selection 0x54b490 excludes
     // marked artifacts; successful placement 0x54b813 marks the chosen ID.

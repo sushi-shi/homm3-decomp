@@ -362,7 +362,7 @@ by the renamed enumerators; its CUR held.
 | --- | --- | --- |
 | `swapmgr` | `int hero` loop/parameters shadow the class `hero`; status-bar ids 0x7a/0x7b; manager id 0x100 | header formals; no names |
 | `sacrifice_window` `updateAllSlots` | `>= 2 ? 19 : 18` | its `MAC_ABSTRACTION_FROM` line pins the current token hash |
-| `sacrifice_window` `g_deathCreature[145]` | Complete creature count has no game-wide name | rmg.h's `RMG_CREATURE_TYPE_COUNT` is rmg-local |
+| `sacrifice_window` `g_deathCreature[145]` | Complete creature count has no game-wide name | rmg.h's `RMG_CREATURE_TYPE_COUNT` became Dreamcast `kNumCreatureTypes` (armygrp.h) in round 18: a lead for this extent |
 | `tradpost` give/sell-creature `update` | one `int widgetOff = 6` serves as the WIDGET_CLEAR_STATUS command and as the ACTIVE\|DRAWN mask | a single local in exact code; renaming or splitting is codegen-relevant |
 | `tradpost` `TSellCreatureWindow::update` | the `resource` loop indexes army slots on its first side | retail (NUM_RESOURCES == ARMY_GROUP_SLOT_COUNT) |
 | `singleselectionwindow` | `GENERAL_TEXT_RANDOM_HERO` (523) also captions random towns and bonuses: the row is likely plain "Random" | textresource.h rename reaches every image; not measured |

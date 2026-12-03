@@ -142,10 +142,10 @@ pub(super) fn write(
         out.bytes(teams.values())?;
     }
     let heroes = if expansion(version) {
-        raw::RMG_HERO_COUNT
+        raw::kNumHeroes as usize
     } else {
-        raw::RMG_ROE_HERO_COUNT
-    } as usize;
+        raw::RMG_ROE_HERO_COUNT as usize
+    };
     out.bits(
         HeroId::all()
             .take(heroes)
@@ -178,7 +178,7 @@ pub(super) fn write(
     if version == MapVersion::ShadowOfDeath {
         out.zero((raw::HERO_SPELL_COUNT as usize).div_ceil(8))?;
         out.zero((raw::kNumSecSkills as usize).div_ceil(8))?;
-        out.zero(raw::RMG_HERO_COUNT as usize)?;
+        out.zero(raw::kNumHeroes as usize)?;
     }
     Ok(())
 }

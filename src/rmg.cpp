@@ -3277,7 +3277,7 @@ static bool isUsableRmgPrototype(const TObjectType& prototype)
     s32 mappedType;
     memcpy(&mappedType, &akAdvObjectTypeTraits[prototype.getObjectType()].m_nameRow, sizeof(mappedType));
     return mappedType != MONSTER || (prototype.getSubtype() >= 0
-        && prototype.getSubtype() < RMG_CREATURE_TYPE_COUNT);
+        && prototype.getSubtype() < kNumCreatureTypes);
 }
 #endif
 
@@ -3429,7 +3429,7 @@ void t_abstract_random_generator::readObjectPlacementRules()
         terrain = H3_ENUM_DECODE(TTerrainType, atoi(values[RMG_PLACEMENT_COLUMN_TERRAIN]));
 #if defined(HOMM3_RMG_HOTFIX)
         if (objectType < NOTHING || objectType >= ADVENTURE_OBJECT_TRAIT_COUNT
-            || terrain < eTerrainDirt || terrain >= RMG_TERRAIN_COUNT) {
+            || terrain < eTerrainDirt || terrain >= kNumTerrainTypes) {
             ++row;
             continue;
         }
@@ -3440,7 +3440,7 @@ void t_abstract_random_generator::readObjectPlacementRules()
         for (terrain = eTerrainDirt; terrain <= eTerrainWater;
              terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1))
             rule.m_terrainScores[terrain] = atoi(values[terrain + RMG_PLACEMENT_COLUMN_TERRAIN_SCORES]);
-        for (; terrain < RMG_TERRAIN_COUNT; terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1))
+        for (; terrain < kNumTerrainTypes; terrain = H3_ENUM_DECODE(TTerrainType, terrain + 1))
             rule.m_terrainScores[terrain] = RMG_PLACEMENT_INVALID;
         m_placementRules.push_back(rule);
         ++row;
@@ -3485,8 +3485,8 @@ void t_abstract_random_generator::readObjectPlacementRules()
     std::vector<int> (&subtypesByType)[ADVENTURE_OBJECT_TRAIT_COUNT][10] =
         tables->m_subtypesByType;
 #else
-    std::vector<TRmgObjectPlacementRule*> rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][RMG_TERRAIN_COUNT];
-    std::vector<int> subtypesByType[ADVENTURE_OBJECT_TRAIT_COUNT][RMG_TERRAIN_COUNT];
+    std::vector<TRmgObjectPlacementRule*> rulesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
+    std::vector<int> subtypesByType[ADVENTURE_OBJECT_TRAIT_COUNT][kNumTerrainTypes];
 #endif
     for (int index = 0; index < ruleCount; ++index) {
         TRmgObjectPlacementRule* rule = &m_placementRules[index];
@@ -3583,7 +3583,7 @@ int t_abstract_random_generator::scoreObjectPlacement(
 {
     TObjectType* prototype = properties->m_prototype;
     std::vector<type_object*> affected;
-    unsigned char terrainSeen[RMG_TERRAIN_COUNT];
+    unsigned char terrainSeen[kNumTerrainTypes];
     unsigned int marks[10][8];
     TRmgMapPosition cell;
     type_object* object;
@@ -3641,7 +3641,7 @@ int t_abstract_random_generator::scoreObjectPlacement(
     rule = properties->m_placementRule;
     int score = 0;
     unsigned char hasPositiveTerrain = 0;
-    for (int terrain = 0; terrain < RMG_TERRAIN_COUNT; ++terrain) {
+    for (int terrain = 0; terrain < kNumTerrainTypes; ++terrain) {
         if (terrainSeen[terrain]) {
             int terrainScore = rule->m_terrainScores[terrain];
             score += terrainScore;
@@ -3961,7 +3961,7 @@ type_random_map_generator::type_random_map_generator(
         memset(m_disabledHeroes, 0, sizeof(m_disabledHeroes));
         memset(m_objectCountByType, 0, sizeof(m_objectCountByType));
         initializeObjectGenerators();
-        for (int hero = 0; hero < RMG_HERO_COUNT; ++hero) {
+        for (int hero = 0; hero < kNumHeroes; ++hero) {
             if (akHeroTraits[hero].m_special)
                 m_disabledHeroes[hero] = 1;
             else if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE) {
@@ -4409,7 +4409,7 @@ void type_random_map_generator::initializeObjectGenerators()
 
     int creature;
     if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
-        creature = RMG_CREATURE_TYPE_COUNT;
+        creature = kNumCreatureTypes;
     else
         creature = RMG_ROE_CREATURE_TYPE_COUNT;
     for (; creature--;) {
@@ -4532,7 +4532,7 @@ void type_random_map_generator::initializeObjectGenerators()
     for (int seerSubtype = 0; seerSubtype < m_objectPrototypes[SEER].size(); ++seerSubtype) {
         int creature;
         if (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE)
-            creature = RMG_CREATURE_TYPE_COUNT;
+            creature = kNumCreatureTypes;
         else
             creature = RMG_ROE_CREATURE_TYPE_COUNT;
         for (; creature--;) {
@@ -6837,14 +6837,14 @@ type_object* type_random_map_generator::createGuard(int value, TRmgZone* zone)
     } else {
         memcpy(allowed, zone->m_templateZone->m_allowedMonsters, sizeof(allowed));
     }
-    int prototypeIndices[RMG_CREATURE_TYPE_COUNT];
+    int prototypeIndices[kNumCreatureTypes];
     memset(prototypeIndices, RMG_NO_GUARD_PROTOTYPE, sizeof(prototypeIndices));
     for (unsigned int index = 0; index < m_objectPrototypes[MONSTER].size(); ++index) {
         TRmgObjectPropertiesRef* properties = m_objectPrototypes[MONSTER][index];
         prototypeIndices[properties->m_prototype->getExtra()] = index;
     }
     int eligibleCount = 0;
-    int creature = RMG_CREATURE_TYPE_COUNT;
+    int creature = kNumCreatureTypes;
     if (m_mapVersion < RMG_MAP_ARMAGEDDONS_BLADE) {
         while (--creature >= RMG_ROE_CREATURE_TYPE_COUNT)
             prototypeIndices[creature] = RMG_NO_GUARD_PROTOTYPE;
@@ -6862,7 +6862,7 @@ type_object* type_random_map_generator::createGuard(int value, TRmgZone* zone)
     if (!eligibleCount)
         return NULL;
     int chosen = rand() % eligibleCount;
-    for (creature = RMG_CREATURE_TYPE_COUNT - 1; creature >= 0; --creature) {
+    for (creature = kNumCreatureTypes - 1; creature >= 0; --creature) {
         if (prototypeIndices[creature] >= 0 && --chosen < 0)
             break;
     }
@@ -10959,9 +10959,9 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     }
 
     if (m_mapVersion >= 1) {
-        std::bitset<RMG_HERO_COUNT> availableHeroes;
-        std::transform(m_disabledHeroes, m_disabledHeroes + RMG_HERO_COUNT,
-            bitset_iterator<RMG_HERO_COUNT>(availableHeroes, 0),
+        std::bitset<kNumHeroes> availableHeroes;
+        std::transform(m_disabledHeroes, m_disabledHeroes + kNumHeroes,
+            bitset_iterator<kNumHeroes>(availableHeroes, 0),
             std::logical_not<unsigned char>());
 
         writePackedBits(outfile, availableHeroes);
@@ -11012,7 +11012,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 
         writePackedBits(outfile, std::bitset<kNumSecSkills>());
 
-        for (int hero = 0; hero < RMG_HERO_COUNT; ++hero)
+        for (int hero = 0; hero < kNumHeroes; ++hero)
             writeValue<char>(outfile, 0);
     }
 }
@@ -11177,7 +11177,7 @@ void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
     {
         terrainMask[0] = 0;
         terrainMask[1] = 0;
-        for (int terrain = 0; terrain < RMG_TERRAIN_COUNT; ++terrain)
+        for (int terrain = 0; terrain < kNumTerrainTypes; ++terrain)
             if (prototype->_m_terrainMask.test(terrain))
                 terrainMask[terrain / 8] |= 1 << (terrain % 8);
         outfile->write(terrainMask, sizeof(terrainMask));
@@ -11185,7 +11185,7 @@ void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
     {
         terrainMask[0] = 0;
         terrainMask[1] = 0;
-        for (int terrain = 0; terrain < RMG_TERRAIN_COUNT; ++terrain)
+        for (int terrain = 0; terrain < kNumTerrainTypes; ++terrain)
             if (prototype->getRecommendedTerrainMask().test(terrain))
                 terrainMask[terrain / 8] |= 1 << (terrain % 8);
         outfile->write(terrainMask, sizeof(terrainMask));

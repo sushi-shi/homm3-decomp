@@ -30,7 +30,7 @@ pub struct PlacementRule {
     object: ObjectKind,
     subtype: i32,
     terrain: Terrain,
-    terrain_scores: [i32; raw::RMG_TERRAIN_COUNT as usize],
+    terrain_scores: [i32; raw::kNumTerrainTypes as usize],
 }
 impl PlacementRule {
     /// Original data-row ordinal, including skipped hotfix rows.
@@ -215,7 +215,7 @@ impl PlacementRules {
                     terrain,
                 });
             };
-            let mut terrain_scores = [raw::RMG_PLACEMENT_INVALID; raw::RMG_TERRAIN_COUNT as usize];
+            let mut terrain_scores = [raw::RMG_PLACEMENT_INVALID; raw::kNumTerrainTypes as usize];
             for (column, score) in (raw::RMG_PLACEMENT_COLUMN_TERRAIN_SCORES..).zip(
                 terrain_scores
                     .iter_mut()

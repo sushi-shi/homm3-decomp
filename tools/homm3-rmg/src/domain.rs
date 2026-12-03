@@ -249,7 +249,7 @@ impl Terrain {
         self as usize
     }
     /// Every terrain in table order.
-    pub const ALL: [Self; raw::RMG_TERRAIN_COUNT as usize] = [
+    pub const ALL: [Self; raw::kNumTerrainTypes as usize] = [
         Self::Dirt,
         Self::Sand,
         Self::Grass,

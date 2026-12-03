@@ -423,9 +423,9 @@ impl TreasureWorkspace {
         seer: Option<FamilyOrdinal>,
     ) -> Result<(), TreasureError> {
         let count = if version == MapVersion::Restoration {
-            raw::RMG_ROE_CREATURE_TYPE_COUNT
+            raw::RMG_ROE_CREATURE_TYPE_COUNT as usize
         } else {
-            raw::RMG_CREATURE_TYPE_COUNT
+            raw::kNumCreatureTypes as usize
         };
         for index in (0..count).rev() {
             let id =

@@ -92,7 +92,7 @@ impl CreatureId {
     #[must_use]
     pub fn parse(value: i32) -> Option<Self> {
         let value = u8::try_from(value).ok()?;
-        (u32::from(value) < raw::RMG_CREATURE_TYPE_COUNT).then_some(Self(value))
+        (i32::from(value) < raw::kNumCreatureTypes).then_some(Self(value))
     }
     /// Original creature-table index.
     #[must_use]

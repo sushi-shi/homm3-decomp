@@ -51,7 +51,7 @@ fn main() {
         .header(wrapper.to_string_lossy())
         .clang_args(["-x", "c++", "-std=c++14", "-fms-extensions", "-DHOMM3_RMG_BINDGEN"])
         .clang_arg(format!("-I{}", include.display()))
-        .allowlist_type("TRandomMapRequest|TRmgTerrain(Pattern|Transition)Entry|TTownType|ETownConstants|TTerrainType|TArtifact|ERmg.*|ERandomMapResult|EMapDimension|ETileDirection|EGameResource|EGameResourceCount|TAdventureObjectType|TAdvObjectNameRow|EObjectMaskFrame|TSpellSchool|EKeyColor|TSecondarySkill|TQuestType|TSeerRewardType|EMapFormatVersion|TRoadType|TRiverType")
+        .allowlist_type("TRandomMapRequest|TRmgTerrain(Pattern|Transition)Entry|TTownType|ETownConstants|TTerrainType|TArtifact|ERmg.*|ERandomMapResult|EMapDimension|ETileDirection|EGameResource|EGameResourceCount|TAdventureObjectType|TAdvObjectNameRow|EObjectMaskFrame|TSpellSchool|EKeyColor|TSecondarySkill|TQuestType|TSeerRewardType|EMapFormatVersion|TRoadType|TRiverType|THeroID|TCreatureType")
         .allowlist_var("RMG_.*|RANDOM_MAP_.*|TOWN_.*|ARTIFACT_.*|MAP_DIMENSION_.*|NUM_RESOURCES|SHAPE_.*|ADVENTURE_OBJECT_TRAIT_COUNT")
         .ignore_functions()
         .ignore_methods()

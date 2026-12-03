@@ -11,7 +11,7 @@ impl HeroId {
     #[must_use]
     pub fn parse(value: i32) -> Option<Self> {
         let value = u8::try_from(value).ok()?;
-        (u32::from(value) < raw::RMG_HERO_COUNT).then_some(Self(value))
+        (i32::from(value) < raw::kNumHeroes).then_some(Self(value))
     }
     /// Original table and serialized index.
     #[must_use]
@@ -20,8 +20,8 @@ impl HeroId {
     }
     /// Every generator hero in table order.
     pub fn all() -> impl Iterator<Item = Self> {
-        const { assert!(raw::RMG_HERO_COUNT <= 1 << u8::BITS) };
-        (0..=u8::MAX).map(Self).take(raw::RMG_HERO_COUNT as usize)
+        const { assert!(raw::kNumHeroes <= 1 << u8::BITS) };
+        (0..=u8::MAX).map(Self).take(raw::kNumHeroes as usize)
     }
     /// Availability before generated heroes are removed from the pool.
     #[must_use]
@@ -33,7 +33,7 @@ impl HeroId {
 /// Map-owned hero exclusions. No process-global state or allocated candidates.
 #[derive(Clone, Debug)]
 pub struct HeroPool {
-    disabled: [bool; raw::RMG_HERO_COUNT as usize],
+    disabled: [bool; raw::kNumHeroes as usize],
     version: MapVersion,
 }
 impl HeroPool {
@@ -96,7 +96,7 @@ mod tests {
     #[test]
     fn singleton_draws_once_then_empty_pool_keeps_the_rng() {
         let mut pool = HeroPool::new(MapVersion::ShadowOfDeath);
-        for value in 1..i32::try_from(raw::RMG_HERO_COUNT).unwrap() {
+        for value in 1..i32::try_from(raw::kNumHeroes).unwrap() {
             pool.disable(HeroId::parse(value).unwrap());
         }
         let mut rng = RetailRng::new(1);
@@ -118,7 +118,7 @@ mod tests {
         ] {
             let mut pool = HeroPool::new(version);
             let mut rng = RetailRng::new(42);
-            let mut seen = [false; raw::RMG_HERO_COUNT as usize];
+            let mut seen = [false; raw::kNumHeroes as usize];
             while let Some(hero) = pool.select_prison(&mut rng) {
                 assert!(hero.available(version));
                 assert!(!seen[hero.index()]);

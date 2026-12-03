@@ -99,7 +99,7 @@ fn installed_artifacts_and_hero_selection_match_native() {
                     .replace("\r\n", "\n")
             );
             let hero_traits = std::fs::read_to_string(directory.join("hero-traits.txt")).unwrap();
-            assert_eq!(hero_traits.lines().count(), raw::RMG_HERO_COUNT as usize);
+            assert_eq!(hero_traits.lines().count(), raw::kNumHeroes as usize);
             for line in hero_traits.lines() {
                 let fields: Vec<i32> = line
                     .split_whitespace()
@@ -116,7 +116,7 @@ fn installed_artifacts_and_hero_selection_match_native() {
             }
             let mut pool = HeroPool::new(version);
             actual.clear();
-            for id in 0..i32::try_from(raw::RMG_HERO_COUNT).unwrap() {
+            for id in 0..i32::try_from(raw::kNumHeroes).unwrap() {
                 write!(
                     actual,
                     "{} ",
