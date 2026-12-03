@@ -749,7 +749,7 @@ advmgr: the three ranges the batch-10 audit had not read line by line
 (330-600, 2640-3344, 3690-6992) are read; the whole file now has a
 line-by-line read. Comments only:
 - Bug mark: `handleNetMsg` answers `RS_RESET_VISIBILITY` with
-  `setVisibility` (retail, Dreamcast and Mac agree), so a remote Cover of
+  `SetVisibility` (retail, Dreamcast and Mac agree), so a remote Cover of
   Darkness uncovers its area for the visitor's team.
 - Quirks noted in the non-exact bodies: `updateRadar`'s view-world marker
   for a large map is frame 10 at both the full and the far scale (frame 8

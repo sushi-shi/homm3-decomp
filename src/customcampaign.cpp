@@ -1585,7 +1585,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->obscureCell();
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
-    gpGame->setVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
+    gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                           currentHero->playerOwner, currentHero->getVisibility(), 1);
     gpGame->sCampaign.assigned_carryover.push_back(currentHero->id);
 }
@@ -1659,7 +1659,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->obscureCell();
     gpGame->heroAllocInfo[currentHero->id] = currentHero->playerOwner;
     gpGame->m_heroPoolMap[currentHero->id][currentHero->playerOwner] = true;
-    gpGame->setVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
+    gpGame->SetVisibility(currentHero->mapX, currentHero->mapY, currentHero->mapZ,
                           currentHero->playerOwner, currentHero->getVisibility(), 1);
 }
 

@@ -752,7 +752,7 @@ void town::swapHeroes()
     std::swap(currentTown->garrisonHero, currentTown->occupyingHero);
 
     int rosterIndex = g_currentPlayer->findHero(visitingHero->id);
-    gpGame->recordHideHero(visitingHero, visitingHero->playerOwner, 0);
+    gpGame->record_hide_hero(visitingHero, visitingHero->playerOwner, 0);
     visitingHero->restoreCell();
 
     {
@@ -1023,13 +1023,13 @@ type_building_id town::buildBuilding(int buildingId,
 
     if (townType == TOWN_TOWER) {
         if (buildingId == EXTRA_0_ID) {
-            gpGame->setVisibility(mapX, mapY, mapZ, playerOwner, 20, 0);
+            gpGame->SetVisibility(mapX, mapY, mapZ, playerOwner, 20, 0);
         }
         if (buildingId == HOLY_GRAIL_ID) {
-            gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0, playerOwner,
+            gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0, playerOwner,
                                   MAP_WIDTH, 0);
             if (gpGame->getNumMapLevels() > 1)
-                gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
+                gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
                                       playerOwner, MAP_WIDTH, 0);
         }
     }

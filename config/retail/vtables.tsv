@@ -205,27 +205,27 @@ rva	function_count	class
 0x23de44	7	?$CAutoArray@VCDPlayAddressElement@@
 # ??_7 site paired in order: 0x49a5b0 ??_Gtype_event_record@@UAEPAXI@Z; 0x49a650 ?create@type_record_move_hero@@SIPAVtype_event_record@@XZ (+23 more)
 0x23de74	6	type_event_record
-# ??_7 site paired in order: 0x49a650 ?create@type_record_move_hero@@SIPAVtype_event_record@@XZ; 0x49cd50 ?recordMove@game@@QAEXPAVhero@@HUtype_point@@@Z (+1 more)
+# ??_7 site paired in order: 0x49a650 ?create@type_record_move_hero@@SIPAVtype_event_record@@XZ; 0x49cd50 ?record_move@game@@QAEXPAVhero@@HUtype_point@@@Z (+1 more)
 0x23de8c	6	type_record_move_hero
-# ??_7 site paired in order: 0x49a980 ?create@type_record_teleport@@SIPAVtype_event_record@@XZ; 0x49cf50 ?recordTeleport@game@@QAEXPAVhero@@Utype_point@@@Z
+# ??_7 site paired in order: 0x49a980 ?create@type_record_teleport@@SIPAVtype_event_record@@XZ; 0x49cf50 ?record_teleport@game@@QAEXPAVhero@@Utype_point@@@Z
 0x23dea4	6	type_record_teleport
-# ??_7 site paired in order: 0x49aa40 ?create@type_record_claim_mine@@SIPAVtype_event_record@@XZ; 0x49bf90 ?recordClaimMine@game@@QAEXJJ@Z
+# ??_7 site paired in order: 0x49aa40 ?create@type_record_claim_mine@@SIPAVtype_event_record@@XZ; 0x49bf90 ?record_claim_mine@game@@QAEXJJ@Z
 0x23debc	6	type_record_claim_mine
-# ??_7 site paired in order: 0x49abf0 ?create@type_record_claim_town@@SIPAVtype_event_record@@XZ; 0x49c190 ?recordClaimTown@game@@QAEXJJ@Z
+# ??_7 site paired in order: 0x49abf0 ?create@type_record_claim_town@@SIPAVtype_event_record@@XZ; 0x49c190 ?record_claim_town@game@@QAEXJJ@Z
 0x23ded4	6	type_record_claim_town
-# ??_7 site paired in order: 0x49acc0 ?create@type_record_hide_boat@@SIPAVtype_event_record@@XZ; 0x49c560 ?recordHideBoat@game@@QAEXPAVboat@@EH@Z (+1 more)
+# ??_7 site paired in order: 0x49acc0 ?create@type_record_hide_boat@@SIPAVtype_event_record@@XZ; 0x49c560 ?record_hide_boat@game@@QAEXPAVboat@@EH@Z (+1 more)
 0x23deec	6	type_record_hide_boat
-# ??_7 site paired in order: 0x49af00 ?create@type_record_show_boat@@SIPAVtype_event_record@@XZ; 0x49c900 ?recordShowBoat@game@@QAEXPAVboat@@Utype_point@@@Z
+# ??_7 site paired in order: 0x49af00 ?create@type_record_show_boat@@SIPAVtype_event_record@@XZ; 0x49c900 ?record_show_boat@game@@QAEXPAVboat@@Utype_point@@@Z
 0x23df04	6	type_record_show_boat
-# ??_7 site paired in order: 0x49b150 ?create@type_record_erase@@SIPAVtype_event_record@@XZ; 0x49c390 ?recordEraseObject@game@@QAEXPAVNewmapCell@@Utype_point@@@Z
+# ??_7 site paired in order: 0x49b150 ?create@type_record_erase@@SIPAVtype_event_record@@XZ; 0x49c390 ?record_erase_object@game@@QAEXPAVNewmapCell@@Utype_point@@@Z
 0x23df1c	6	type_record_erase
-# ??_7 site paired in order: 0x49b400 ?create@type_record_hide_hero@@SIPAVtype_event_record@@XZ; 0x49c720 ?recordHideHero@game@@QAEXPAVhero@@DE@Z (+1 more)
+# ??_7 site paired in order: 0x49b400 ?create@type_record_hide_hero@@SIPAVtype_event_record@@XZ; 0x49c720 ?record_hide_hero@game@@QAEXPAVhero@@DE@Z (+1 more)
 0x23df34	6	type_record_hide_hero
-# ??_7 site paired in order: 0x49b6a0 ?create@type_record_show_hero@@SIPAVtype_event_record@@XZ; 0x49cb20 ?recordShowHero@game@@QAEXPAVhero@@CUtype_point@@E@Z
+# ??_7 site paired in order: 0x49b6a0 ?create@type_record_show_hero@@SIPAVtype_event_record@@XZ; 0x49cb20 ?record_show_hero@game@@QAEXPAVhero@@CUtype_point@@E@Z
 0x23df4c	6	type_record_show_hero
 # ??_7 site paired in order: 0x49ba00 ?create@type_record_player_death@@SIPAVtype_event_record@@XZ
 0x23df64	6	type_record_player_death
-# ??_7 site paired in order: 0x49bc30 ?create@type_record_shroud@@SIPAVtype_event_record@@XZ; 0x49d160 ?setVisibility@game@@QAEXHHHHHE@Z (+1 more)
+# ??_7 site paired in order: 0x49bc30 ?create@type_record_shroud@@SIPAVtype_event_record@@XZ; 0x49d160 ?SetVisibility@game@@QAEXHHHHHE@Z (+1 more)
 0x23df7c	6	type_record_shroud
 # ??_7 site paired in order: 0x4acd70 ?doNetCombat@advManager@@QAEHPAVCNetMsg@@@Z; 0x4aeb50 ?sendHeroTownData@advManager@@QAEXUtype_point@@PAVhero@@PAVarmyGroup@@JPAVtown@@12HHHEE@Z (+1 more)
 0x23e508	2	CCombatInitMsg

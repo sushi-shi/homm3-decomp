@@ -369,7 +369,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         break;
     case RS_SET_VISIBILITY: {
         CSetVisibilityMsg* msg = static_cast<CSetVisibilityMsg*>(pNetMsg);
-        gpGame->setVisibility(msg->m_point.x, msg->m_point.y,
+        gpGame->SetVisibility(msg->m_point.x, msg->m_point.y,
                               msg->m_point.z, msg->m_playerPos,
                               msg->m_range, 0);
         gpAdvManager->updateRadar(true, true, false, false, false);
@@ -378,12 +378,12 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         break;
     }
     case RS_RESET_VISIBILITY: {
-        // Original bug: the reset message is answered with setVisibility
+        // Original bug: the reset message is answered with SetVisibility
         // (Dreamcast and Mac agree), so a remote Cover of Darkness uncovers
         // its area for the visitor's team where the sender's own
-        // resetVisibility hid it from every other team.
+        // ResetVisibility hid it from every other team.
         CResetVisibilityMsg* msg = static_cast<CResetVisibilityMsg*>(pNetMsg);
-        gpGame->setVisibility(msg->m_point.x, msg->m_point.y,
+        gpGame->SetVisibility(msg->m_point.x, msg->m_point.y,
                               msg->m_point.z, msg->m_playerPos,
                               msg->m_range, 0);
         gpAdvManager->updateRadar(true, true, false, false, false);
@@ -9082,7 +9082,7 @@ void advManager::doAdventureOptions()
         viewPuzzle();
         break;
     case TAdventureOptionsWindow::REPLAY_ID:
-        gpGame->playRecordedEvents();
+        gpGame->play_recorded_events();
         break;
     case TAdventureOptionsWindow::VIEW_SCENARIO_ID:
         gpGame->ShowScenInfo();

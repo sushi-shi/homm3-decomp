@@ -1250,9 +1250,9 @@ public:
                    type_action_type action_type);  // 0x4c66e0
     void claimGenerator(int generatorId, int newPlayerOwner);  // 0x4c67b0
     void claimGarrison(int garrisonId, int newPlayerOwner);  // 0x4c6960
-    void recordClaimMine(long id, long new_owner);  // 0x49bf90
+    void record_claim_mine(long id, long new_owner);  // 0x49bf90
 
-    void recordClaimTown(long id, long new_owner);
+    void record_claim_town(long id, long new_owner);
     static int __fastcall saveString(TAbstractFile* outfile, std::string& s);
     // DC game.cpp:2492/2531 and the class method records explicitly
     // declare static loadString/saveString with a string reference.
@@ -1269,7 +1269,7 @@ private:
 public:
     bool isHumanAlly(int player_number) const;
     // event_record.obj owns 0x49d6c0's body.
-    void clearEventRecords(char player_id);
+    void clear_event_records(char player_id);
     type_point getUndergroundGateExit(const NewmapCell* cell) const;
     bool getRandomLithExit(long color, type_point& result) const;
     bool getRandomLith(const std::vector<type_point>& points,
@@ -1282,8 +1282,8 @@ public:
     // EraseObj is its caller and pins the retail row: a 0x18-byte record
     // built with `new`, two vtable stores and the cell's +0x00/+0x22/+0x24
     // copied into it, reached with the cell and the point on the stack.
-    void recordEraseObject(NewmapCell* cell, type_point point);  // 0x49c390
-    void recordShowBoat(boat* current_boat, type_point point);  // 0x49c900
+    void record_erase_object(NewmapCell* cell, type_point point);  // 0x49c390
+    void record_show_boat(boat* current_boat, type_point point);  // 0x49c900
     void calculateProduction();
     short getBaseMapScore() const;
     short getCurrentTurn() const;
@@ -1291,13 +1291,13 @@ public:
     void perDay();
     void perWeek();
     void perMonth();
-    void setVisibility(const int startX, const int startY, const int z,
+    void SetVisibility(const int startX, const int startY, const int z,
                        const int whichPlayer, int range,
                        unsigned char remote_move);  // 0x49cdd0
     // event_record.cpp:1189 in the DC roster (dc 0x8e54c), the negative
     // twin of SetVisibility above and the same five parameters in the same
     // order. DoEventCoverOfDarkness is its caller.
-    void resetVisibility(int start_x, int start_y, int z,
+    void ResetVisibility(int start_x, int start_y, int z,
                          int whichPlayer, int range);
     void resetAllPlayerVisibility();
     void turnOnAIMusic();  // 0x4c6f80
@@ -1407,8 +1407,8 @@ private:
     void setSpecialRumour();
 
 public:
-    void clearEventRecords();
-    void recordShowHero(hero* who, signed char owner, type_point point,
+    void clear_event_records();
+    void record_show_hero(hero* who, signed char owner, type_point point,
                           unsigned char reset);  // 0x49cb20
     void processRandomObjects();  // 0x4c9dd0
     // The random-object pass and the monster roll it drives. Both bodies
@@ -1425,15 +1425,15 @@ public:
     // in line and the class it constructs is named by the derived vftable
     // it stores last (0x63deec / 0x63df34 / 0x63de8c / 0x63dea4). Arity is
     // retail's own `ret` immediate - 0xc, 0xc, 0xc, 8.
-    void recordHideBoat(boat* currentBoat, unsigned char occupied,
+    void record_hide_boat(boat* currentBoat, unsigned char occupied,
                           int occupyingHero);  // 0x49c560
-    void recordMove(hero* current_hero, int direction,
+    void record_move(hero* current_hero, int direction,
                      type_point destination);  // 0x49cd50
-    void recordPlayerDeath(char player_id);
-    void recordTeleport(hero* current_hero, type_point destination);  // 0x49cf50
+    void record_player_death(char player_id);
+    void record_teleport(hero* current_hero, type_point destination);  // 0x49cf50
     void showLuckInfo(hero* thisHero, int iMBType);
     void showMoraleInfo(hero* thisHero, int iMBType);
-    void recordHideHero(hero* who, char newOwner,
+    void record_hide_hero(hero* who, char newOwner,
                           unsigned char townGarrison);
 
     // Dreamcast's public symbol is `?OnSameTeam@game@@QBA_NHH@Z`: bool.
@@ -1579,14 +1579,14 @@ public:
             return false;
         return (InfoFlags[flag] & (1 << playerNum)) != 0;
     }
-    void playRecordedEvents();
-    unsigned char replayAvailable() const;
+    void play_recorded_events();
+    unsigned char replay_available() const;
     int getNumThievesGuilds(int iWhichPlayer);
 
 private:
     // Original AAA_N publics prove private bool results for both helpers.
-    bool saveRecordedEvents(TAbstractFile* outfile);
-    bool loadRecordedEvents(TAbstractFile* infile, int version);
+    bool save_recorded_events(TAbstractFile* outfile);
+    bool load_recorded_events(TAbstractFile* infile, int version);
     // 0x4bcb30 (dc 0xa8144, E:\gamedcs\game.cpp:2975,
     // `?setup_shipyards@game@@AAAXXZ`). Clears all eight
     // players[i].shipyards and re-derives them by sweeping the map,

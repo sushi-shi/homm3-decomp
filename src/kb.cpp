@@ -3810,7 +3810,7 @@ int handleAppSpecificMenuCommands(int idItem)
     case APP_MENU_CHEAT_REVEAL: {
         markGameAsCheated();
         for (int level = 0; level < gpGame->getNumMapLevels(); level++) {
-            gpGame->setVisibility(APP_MENU_REVEAL_COORDINATE,
+            gpGame->SetVisibility(APP_MENU_REVEAL_COORDINATE,
                                   APP_MENU_REVEAL_COORDINATE, level,
                                   g_netLocalGamePos, APP_MENU_REVEAL_RADIUS, 1);
         }

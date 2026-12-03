@@ -479,9 +479,9 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
             curr->flags &= ~hero::HERO_FLAG_IN_BOAT;
         }
 
-        gpGame->recordHideHero(curr, curr->playerOwner, 0);
-        gpGame->recordShowBoat(oldBoat, curr->getLocation());
-        gpGame->recordShowHero(curr, curr->playerOwner, trigger_point, 0);
+        gpGame->record_hide_hero(curr, curr->playerOwner, 0);
+        gpGame->record_show_boat(oldBoat, curr->getLocation());
+        gpGame->record_show_hero(curr, curr->playerOwner, trigger_point, 0);
 
         oldBoat->mapX = curr->mapX;
         oldBoat->mapY = curr->mapY;
@@ -510,12 +510,12 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
                                    origX, origY, standEnd,
                                    bFoughtBattle);
             else {
-                gpGame->recordHideHero(curr, curr->playerOwner, 0);
+                gpGame->record_hide_hero(curr, curr->playerOwner, 0);
                 // Mac 0x8fc38..0x8fc58 indexes the boat after recording the
                 // hero; DC records no boat local here.
-                gpGame->recordHideBoat(gpGame->getBoat(destCell->m_extraInfo),
+                gpGame->record_hide_boat(gpGame->getBoat(destCell->m_extraInfo),
                                        1, curr->id);
-                gpGame->recordShowHero(curr, curr->playerOwner,
+                gpGame->record_show_hero(curr, curr->playerOwner,
                                        trigger_point, 1);
                 becameBoat = 1;
                 if (gbRemoteOn && bIsRemoteMove) {
@@ -588,9 +588,9 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
         curr->restoreCell();
 
     if (!becameBoat)
-        gpGame->recordMove(curr, direction, trigger_point);
+        gpGame->record_move(curr, direction, trigger_point);
 
-    gpGame->setVisibility(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ,
+    gpGame->SetVisibility(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ,
                           curr->playerOwner, curr->getVisibility(),
                           bIsRemoteMove);
 

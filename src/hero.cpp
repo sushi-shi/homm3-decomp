@@ -773,7 +773,7 @@ MAC_ADDRESS(0x0f2928, 0x18c)
 void hero::placeInMap(int iPlayer, type_point point, bool reset_flags)
 {
     playerData* player = &gpGame->player[iPlayer];
-    gpGame->recordShowHero(this, static_cast<signed char>(iPlayer),
+    gpGame->record_show_hero(this, static_cast<signed char>(iPlayer),
                              point, 0);
 
     player->heroes[player->numHeroes] = id;
@@ -1772,7 +1772,7 @@ void hero::deallocate(bool bGameLoaded, bool remote_move)
     if (bGameLoaded && !remote_move) {
         CMCDeadHero change(id, getLocation());
         sendMapChange(&change);
-        gpGame->recordHideHero(this, -1, freedTownVisitor);
+        gpGame->record_hide_hero(this, -1, freedTownVisitor);
     }
 
     int oldOwner = playerOwner;

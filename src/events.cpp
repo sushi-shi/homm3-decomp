@@ -1635,7 +1635,7 @@ void advManager::doEventCoverOfDarkness(NewmapCell* cell, type_point point,
         CResetVisibilityMsg msg(point, g_netLocalGamePos, 20);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
-    gpGame->resetVisibility(point.x, point.y, point.z, g_netLocalGamePos, 20);
+    gpGame->ResetVisibility(point.x, point.y, point.z, g_netLocalGamePos, 20);
     gpGame->resetAllPlayerVisibility();
     completeDraw(false);
     updateScreen(0, 0);
@@ -2730,7 +2730,7 @@ void advManager::doEventPrison(hero* current_hero, NewmapCell* cell,
 
     // The hero pool is indexed directly, with no getHero sentinel guard.
     hero* prisoner = &gpGame->heroPool[heroID];
-    gpGame->recordShowHero(prisoner, current_hero->playerOwner, point, 0);
+    gpGame->record_show_hero(prisoner, current_hero->playerOwner, point, 0);
     prisoner->playerOwner = current_hero->playerOwner;
     gpGame->heroAllocInfo[heroID] = current_hero->playerOwner;
     gpGame->m_heroPoolMap[heroID][current_hero->playerOwner] = true;
@@ -4283,7 +4283,7 @@ void advManager::doEventLithOneWay(hero* current_hero, NewmapCell* cell,
             transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
         }
-        gpGame->setVisibility(point.x, point.y, point.z,
+        gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 1, 0);
         doEventHero(current_hero, exitCell, point, human_player);
         if (current_hero->playerOwner < 0)
@@ -4314,7 +4314,7 @@ void advManager::doEventLithTwoWay(hero* current_hero, NewmapCell* cell,
             transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
         }
-        gpGame->setVisibility(point.x, point.y, point.z,
+        gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 1, 0);
         doEventHero(current_hero, exitCell, point, human_player);
         if (current_hero->playerOwner < 0)
@@ -4625,7 +4625,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                         gpGame->worldMap.cell(x, y, z);
                     if (eyeCell->type == EYE_OF_MAGI
                         && eyeCell->is_trigger) {
-                        gpGame->setVisibility(x, y, z, g_netLocalGamePos,
+                        gpGame->SetVisibility(x, y, z, g_netLocalGamePos,
                                               10, 0);
                         if (human_player) {
                             map_origin.x = x - 9;
@@ -4729,7 +4729,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
             transmitRemoteData(&message, 0x7f, 0, 1);
         }
-        gpGame->setVisibility(point.x, point.y, point.z,
+        gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 20, 0);
         if (human_player) {
             completeDraw(false);
@@ -4745,7 +4745,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             CSetVisibilityMsg message(point, g_netLocalGamePos, 20);
             transmitRemoteData(&message, 0x7f, 0, 1);
         }
-        gpGame->setVisibility(point.x, point.y, point.z,
+        gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 20, 0);
         if (human_player) {
             completeDraw(false);
@@ -4936,7 +4936,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 CSetVisibilityMsg message(exitPoint, g_netLocalGamePos, 1);
                 transmitRemoteData(&message, 0x7f, 0, 1);
             }
-            gpGame->setVisibility(exitPoint.x, exitPoint.y, exitPoint.z,
+            gpGame->SetVisibility(exitPoint.x, exitPoint.y, exitPoint.z,
                                   g_netLocalGamePos, 1, 0);
             doEventHero(current_hero, exitCell, exitPoint, human_player);
             if (current_hero->playerOwner < 0)
@@ -5065,7 +5065,7 @@ void advManager::eraseObj(NewmapCell* thisCell, type_point point,
     CObjectType* objectType = &map->ObjectTypes[object->TypeID];
 
     if (record)
-        gpGame->recordEraseObject(thisCell, point);
+        gpGame->record_erase_object(thisCell, point);
 
     for (int iy = 0; iy < objectType->Height; iy++) {
         if (object->y - iy < 0 || object->y - iy >= MAP_HEIGHT)

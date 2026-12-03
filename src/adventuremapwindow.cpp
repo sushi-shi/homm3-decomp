@@ -578,14 +578,14 @@ static void checkAdvCheatCode(std::string& chatString)
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->getNumMapLevels(); level++)
-            gpGame->setVisibility(0, 0, level, g_netLocalGamePos, 200, 0);
+            gpGame->SetVisibility(0, 0, level, g_netLocalGamePos, 200, 0);
         if (currentHero)
             gpAdvManager->reseed(0, 0);
         gpAdvManager->redrawAdvScreen(1, 0);
     } else if (code.compare(ignoranceIsBlissCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->getNumMapLevels(); level++)
-            gpGame->resetVisibility(0, 0, level, -1, 200);
+            gpGame->ResetVisibility(0, 0, level, -1, 200);
         gpGame->resetAllPlayerVisibility();
         if (currentHero)
             gpAdvManager->reseed(0, 0);

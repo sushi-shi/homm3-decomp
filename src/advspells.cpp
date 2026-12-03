@@ -597,7 +597,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
     if (!bIsRemoteMove && !is_replay) {
         CMCTeleportHero mapChange(who->id, destination);
         sendMapChange(&mapChange);
-        gpGame->recordTeleport(who, destination);
+        gpGame->record_teleport(who, destination);
     }
 
     NewmapCell* newCell = getCell(destination);
@@ -643,7 +643,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
     who->mapX = destination.x;
     who->mapY = destination.y;
     who->mapZ = destination.z;
-    gpGame->setVisibility(destination.x, destination.y, destination.z,
+    gpGame->SetVisibility(destination.x, destination.y, destination.z,
                           g_netLocalGamePos, who->getVisibility(),
                           bIsRemoteMove);
 

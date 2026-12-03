@@ -57,7 +57,7 @@ public:
 
     // E:\gamedcs\event_record.h:64
     DC_ADDRESS(0x08ec5c, 0x4)
-    char getPlayerId() const { return m_playerId; }
+    char get_player_id() const { return m_playerId; }
 
     signed char m_playerId;  // +0x04
 };
@@ -311,11 +311,11 @@ public:
     // (dc 0x8f258). Neither survives as a retail body - the carve leaves no
     // row between save (0x49bdf0) and replay (0x49be60) - so Complete
     // expanded both into game::SetVisibility / game::ResetVisibility.
-    void addChange(int x, int y, int z, short old_value, short new_value);
+    void add_change(int x, int y, int z, short old_value, short new_value);
 
     // E:\gamedcs\event_record.h:319
     DC_ADDRESS(0x08f258, 0x18)
-    long getChangeCount() const { return m_changes.size(); }
+    long get_change_count() const { return m_changes.size(); }
 
     std::vector<type_shroud_change> m_changes;  // +0x08 (allocator at +0x08)
 };

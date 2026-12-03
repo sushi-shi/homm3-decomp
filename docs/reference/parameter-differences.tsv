@@ -199,11 +199,11 @@ game::loadHeroPool	src/game.cpp:1548	0xa5bf4	count	void *infile	TAbstractFile * 
 game::loadMap	src/game.cpp:5092	0xadb88	types	char *mapName	TAbstractFile * mapFile
 game::loadMinePool	src/game.cpp:721	0xa3e5c	count	void *infile	TAbstractFile * infile, int saveVersion
 game::loadPlayerData	src/game.cpp:1465	0xa5998	count	void *infile	TAbstractFile * infile, int saveVersion
-game::loadRecordedEvents	src/event_record.cpp:1398	0x8ead0	count	void *infile	TAbstractFile * infile, int version
+game::load_recorded_events	src/event_record.cpp:1398	0x8ead0	count	void *infile	TAbstractFile * infile, int version
 game::newMap	src/game.cpp:3699	0xaada4	count	char *MapName, THeroID *playerHeroFaces	TAbstractFile * mapFile, THeroID * playerHeroFaces, TCampaignBrief::ScenarioStruct * campaignContext, int gameVersion
-game::recordHideBoat	src/event_record.cpp:1099	0x8e108	count	boat *current_boat	boat * currentBoat, unsigned char occupied, int occupyingHero
-game::recordHideHero	src/event_record.cpp:1109	0x8e148	count	hero *current_hero, char old_owner	hero * who, char newOwner, unsigned char townGarrison
-game::recordShowHero	src/event_record.cpp:1127	0x8e1d0	types	hero *current_hero, char owner, type_point location, unsigned char is_boat	hero * who, signed char owner, type_point point, unsigned char reset
+game::record_hide_boat	src/event_record.cpp:1099	0x8e108	count	boat *current_boat	boat * currentBoat, unsigned char occupied, int occupyingHero
+game::record_hide_hero	src/event_record.cpp:1109	0x8e148	count	hero *current_hero, char old_owner	hero * who, char newOwner, unsigned char townGarrison
+game::record_show_hero	src/event_record.cpp:1127	0x8e1d0	types	hero *current_hero, char owner, type_point location, unsigned char is_boat	hero * who, signed char owner, type_point point, unsigned char reset
 game::setWeeklyRecruits	src/game.cpp:7381	0xb3e60	count	THeroID *recruits, TTownType alignment	int playerPos
 generator::grow	src/game.cpp:484	0xa3320	count		int unusedArg
 get_alignment_count	src/newgame.cpp:24	0x103494	types	unsigned char legal_alignments	int legalAlignments

@@ -65,7 +65,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     action = new button(
         25, 256, 49, 51, REPLAY_ID,
         "AdvTurn.def", 0, 1, false, 0, 2);
-    action->enable(gpGame->replayAvailable());
+    action->enable(gpGame->replay_available());
     action->set_hotkey(ADVENTURE_OPTION_TURN_HOTKEY);
     Widgets.push_back(action);
 

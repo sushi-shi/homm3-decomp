@@ -1121,7 +1121,7 @@ bool playerData::addGarrisonHero(town* our_town)
     if (!ourHero->heroArmy.merge(&our_town->getArmy()))
         return false;
 
-    gpGame->recordHideHero(ourHero, ourHero->playerOwner, 0);
+    gpGame->record_hide_hero(ourHero, ourHero->playerOwner, 0);
 
     if (gbRemoteOn) {
         CMCHideHero hideHero(ourHero->id);
@@ -1907,7 +1907,7 @@ int game::createBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
         type_point location(x, y, z);
         CMCBuildBoat change(location, g_netLocalGamePos);
         sendMapChange(&change);
-        recordShowBoat(&thisBoat, location);
+        record_show_boat(&thisBoat, location);
     }
 
     thisBoat.initialize();
@@ -2716,7 +2716,7 @@ int game::load(TAbstractFile* infile)
     int count;
     int i;
 
-    clearEventRecords();
+    clear_event_records();
     // DC calls SetMapSize later (game.cpp:3193), just before the map-extra
     // plane.
     setMapSize(sMapHeader.Size, sMapHeader.Size);
@@ -2913,7 +2913,7 @@ int game::load(TAbstractFile* infile)
     loadVector(infile, university_pool);
     loadObjectVector(infile, creature_banks);
 
-    if (!loadRecordedEvents(infile, saved.version))
+    if (!load_recorded_events(infile, saved.version))
         return -1;
 
     gpAdvManager->bCurHeroMobile = 0;
@@ -3249,7 +3249,7 @@ int game::save(TAbstractFile* outfile)
 
     // Retail calls ~SavedGameHeader out of line at both final exits. The
     // recovered caller mass now selects that cleanup naturally.
-    if (!saveRecordedEvents(outfile))
+    if (!save_recorded_events(outfile))
         return -1;
 
     return 0;
@@ -3734,7 +3734,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         player[playerIndex].m_currHeroId = -1;
     }
 
-    clearEventRecords();
+    clear_event_records();
     initRandomArtifacts();
     processRandomObjects();
     randomizeEvents();
@@ -6598,7 +6598,7 @@ void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         return;
 
     if (!gbInNewGameSetup && !bIsRemoteMove)
-        recordClaimTown(townId, newPlayerOwner);
+        record_claim_town(townId, newPlayerOwner);
 
     thisTown->bIsGrouped = 0;
 
@@ -6632,19 +6632,19 @@ void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
             && sMapHeader.m_victoryCondition.CheckForTownCaptureWin())
             ::checkEndGame(0);
 
-        setVisibility(townPool[townId].mapX, townPool[townId].mapY,
+        SetVisibility(townPool[townId].mapX, townPool[townId].mapY,
                       townPool[townId].mapZ, newPlayerOwner, 5, 0);
 
         if (thisTown->townType == TOWN_TOWER) {
             if (thisTown->hasBuilding(EXTRA_0_ID, false))
-                gpGame->setVisibility(thisTown->mapX, thisTown->mapY,
+                gpGame->SetVisibility(thisTown->mapX, thisTown->mapY,
                                       thisTown->mapZ, newPlayerOwner,
                                       20, false);
             if (thisTown->hasBuilding(HOLY_GRAIL_ID, false)) {
-                gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
+                gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
                                       newPlayerOwner, MAP_WIDTH, 0);
                 if (gpGame->getNumMapLevels() > 1)
-                    gpGame->setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
+                    gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
                                           newPlayerOwner, MAP_WIDTH, 0);
             }
         }
@@ -6667,11 +6667,11 @@ void game::claimMine(int mineId, int newPlayerOwner, type_action_type action_typ
                         currentMine.mapZ);
 
     if (action_type == const_normal_action)
-        recordClaimMine(mineId, newPlayerOwner);
+        record_claim_mine(mineId, newPlayerOwner);
 
     currentMine.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
-        setVisibility(location.x, location.y, location.z,
+        SetVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
 
     if (action_type && sMapHeader.m_victoryCondition.CheckForFlaggedMineWin())
@@ -6690,7 +6690,7 @@ void game::claimGenerator(int generatorId, int newPlayerOwner)
     if (newPlayerOwner != -1) {
         type_point location(current_generator.mapX, current_generator.mapY,
                             current_generator.mapZ);
-        setVisibility(location.x, location.y, location.z,
+        SetVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
     }
 
@@ -6710,7 +6710,7 @@ void game::claimGarrison(int garrisonId, int newPlayerOwner)
 
     current_garrison.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
-        setVisibility(location.x, location.y, location.z,
+        SetVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
 }
 
@@ -6746,7 +6746,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
         }
 
         if (newPlayerOwner >= 0) {
-            setVisibility(location.x, location.y, location.z,
+            SetVisibility(location.x, location.y, location.z,
                           newPlayerOwner, 3, 0);
             player[newPlayerOwner].shipyards.push_back(location);
         }
@@ -6988,7 +6988,7 @@ void game::nextPlayer()
         CTurnUpdateMsg msg(g_netLocalGamePos);
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
-    clearEventRecords(static_cast<char>(g_netLocalGamePos));
+    clear_event_records(static_cast<char>(g_netLocalGamePos));
 
     for (i = 0; i < player[g_netLocalGamePos].numHeroes; ++i) {
         hero* temp = &heroPool[player[g_netLocalGamePos].heroes[i]];
@@ -7132,7 +7132,7 @@ bool game::growCoverOfDarkness()
     for (int i = 0; i < townPool.size(); ++i) {
         if (townPool[i].townType == TOWN_NECROPOLIS
             && townPool[i].hasBuilding(SPECIAL_BUILDING_ID, false)) {
-            gpGame->resetVisibility(townPool[i].mapX, townPool[i].mapY,
+            gpGame->ResetVisibility(townPool[i].mapX, townPool[i].mapY,
                                     townPool[i].mapZ, townPool[i].playerOwner,
                                     20);
             changed = true;
@@ -7149,7 +7149,7 @@ void game::resetAllPlayerVisibility()
     int i;
     for (i = 0; i < kNumHeroes; ++i) {
         if (heroPool[i].playerOwner != -1) {
-            setVisibility(heroPool[i].mapX, heroPool[i].mapY, heroPool[i].mapZ,
+            SetVisibility(heroPool[i].mapX, heroPool[i].mapY, heroPool[i].mapZ,
                           heroPool[i].playerOwner, heroPool[i].getVisibility(), 0);
         }
     }
@@ -7162,15 +7162,15 @@ void game::resetAllPlayerVisibility()
         }
 
         if (townPool[i].playerOwner != -1) {
-            setVisibility(townPool[i].mapX, townPool[i].mapY, townPool[i].mapZ,
+            SetVisibility(townPool[i].mapX, townPool[i].mapY, townPool[i].mapZ,
                           townPool[i].playerOwner, range, 0);
             if (day == 1 && week == 1 && month == 1
                 && townPool[i].townType == TOWN_TOWER
                 && townPool[i].hasBuilding(HOLY_GRAIL_ID, false)) {
-                setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
+                SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
                               townPool[i].playerOwner, MAP_WIDTH, 0);
                 if (getNumMapLevels() > 1) {
-                    setVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
+                    SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
                                   townPool[i].playerOwner, MAP_WIDTH, 0);
                 }
             }
@@ -7179,14 +7179,14 @@ void game::resetAllPlayerVisibility()
 
     for (i = 0; i < minePool.size(); ++i) {
         if (minePool[i].playerOwner != -1) {
-            setVisibility(minePool[i].mapX, minePool[i].mapY, minePool[i].mapZ,
+            SetVisibility(minePool[i].mapX, minePool[i].mapY, minePool[i].mapZ,
                           minePool[i].playerOwner, 3, 0);
         }
     }
 
     for (i = 0; i < generatorPool.size(); ++i) {
         if (generatorPool[i].getOwner() != -1) {
-            setVisibility(generatorPool[i].mapX, generatorPool[i].mapY,
+            SetVisibility(generatorPool[i].mapX, generatorPool[i].mapY,
                           generatorPool[i].mapZ, generatorPool[i].getOwner(),
                           3, 0);
         }
@@ -7194,7 +7194,7 @@ void game::resetAllPlayerVisibility()
 
     for (i = 0; i < garrisonPool.size(); ++i) {
         if (garrisonPool[i].playerOwner != -1) {
-            setVisibility(garrisonPool[i].mapX, garrisonPool[i].mapY,
+            SetVisibility(garrisonPool[i].mapX, garrisonPool[i].mapY,
                           garrisonPool[i].mapZ, garrisonPool[i].playerOwner,
                           3, 0);
         }
@@ -7208,7 +7208,7 @@ void game::resetAllPlayerVisibility()
                     static_cast<void*>(&tempCell->m_extraInfo));
                 if (tempCell->is_trigger && tempCell->type == SHIPYARD
                     && shipyardInfo->owner != -1) {
-                    setVisibility(x, y, z, shipyardInfo->owner, 3, 0);
+                    SetVisibility(x, y, z, shipyardInfo->owner, 3, 0);
                 }
             }
         }
@@ -8641,7 +8641,7 @@ void game::processOnMapHeroes()
                     player[currHero->playerOwner].numHeroes] = currHero->id;
                 ++player[currHero->playerOwner].numHeroes;
                 currHero->obscureCell();
-                setVisibility(currHero->mapX, currHero->mapY, currHero->mapZ,
+                SetVisibility(currHero->mapX, currHero->mapY, currHero->mapZ,
                               currHero->playerOwner, currHero->getVisibility(), 1);
             }
         } else {
@@ -10090,7 +10090,7 @@ DC_ADDRESS(0x0bbd28, 0x140)
 MAC_ADDRESS(0x0e67ac, 0x3f4)
 game::~game()
 {
-    clearEventRecords();
+    clear_event_records();
 }
 
 // Original public ?GetHeroBoat@game@@QAAPAVboat@@H_N@Z proves occupied is bool.

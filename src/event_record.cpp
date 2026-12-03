@@ -56,11 +56,11 @@ bool type_event_record::save(TAbstractFile* outfile)
 }
 
 // E:\gamedcs\event_record.cpp:65. Ordinary static helper, inlined into the
-// four replay bodies and playRecordedEvents. The char parameter narrows the
+// four replay bodies and play_recorded_events. The char parameter narrows the
 // saved seat at the latter call; each replay passes m_playerId.
 DC_ADDRESS(0x08c6b8, 0x50)
 MAC_ADDRESS(0x0bf050, 0xa8)
-static void setPlayer(char new_player)
+static void set_player(char new_player)
 {
     if (g_netLocalGamePos != new_player) {
         gpAdvManager->deactivateCurrTown(false);
@@ -163,7 +163,7 @@ DC_ADDRESS(0x08c91c, 0xce)
 MAC_ADDRESS(0x0bf424, 0x15c)
 void type_record_move_hero::replay(bool draw)
 {
-    setPlayer(m_playerId);
+    set_player(m_playerId);
 
     if (g_currentPlayer->m_currHeroId != m_currentHero->id
         || !gpAdvManager->bCurHeroMobile) {
@@ -234,7 +234,7 @@ DC_ADDRESS(0x08caf0, 0x3c)
 MAC_ADDRESS(0x0bf718, 0x60)
 void type_record_teleport::replay(bool draw)
 {
-    setPlayer(m_playerId);
+    set_player(m_playerId);
 
     gpAdvManager->TeleportTo(m_currentHero, m_destination, NULL, false, draw, true);
 }
@@ -732,7 +732,7 @@ DC_ADDRESS(0x08d5f0, 0x96)
 MAC_ADDRESS(0x0c0cd8, 0x130)
 void type_record_hide_hero::replay(bool draw)
 {
-    setPlayer(m_playerId);
+    set_player(m_playerId);
 
     if (!m_townGarrison) {
         if (g_netLocalGamePos == m_prevOwner) {
@@ -831,7 +831,7 @@ DC_ADDRESS(0x08d8b4, 0x140)
 MAC_ADDRESS(0x0c117c, 0x178)
 void type_record_show_hero::replay(bool draw)
 {
-    setPlayer(m_playerId);
+    set_player(m_playerId);
 
     m_currentHero->mapX = m_location.x;
     m_currentHero->mapY = m_location.y;
@@ -1018,7 +1018,7 @@ bool type_record_shroud::save(TAbstractFile* outfile)
 // callers.
 DC_ADDRESS(0x08ddec, 0x84)
 MAC_ADDRESS(0x0c18a0, 0x60)
-void type_record_shroud::addChange(int x, int y, int z,
+void type_record_shroud::add_change(int x, int y, int z,
                                     short old_value, short new_value)
 {
     type_shroud_change change;
@@ -1066,7 +1066,7 @@ void type_record_shroud::undo()
 VA(0x0049bf90, 0x1F1)
 DC_ADDRESS(0x08dfe0, 0x78)
 MAC_ADDRESS(0x0c1a88, 0x124)
-void game::recordClaimMine(long id, long new_owner)
+void game::record_claim_mine(long id, long new_owner)
 {
     mine& currentMine = minePool[id];
     type_point location(currentMine.mapX, currentMine.mapY,
@@ -1079,7 +1079,7 @@ void game::recordClaimMine(long id, long new_owner)
 VA(0x0049c190, 0x1FE)
 DC_ADDRESS(0x08e058, 0x60)
 MAC_ADDRESS(0x0c1bac, 0x124)
-void game::recordClaimTown(long id, long new_owner)
+void game::record_claim_town(long id, long new_owner)
 {
     getTown(id);
     CMCClaimTown msg(id, new_owner);
@@ -1091,7 +1091,7 @@ void game::recordClaimTown(long id, long new_owner)
 VA(0x0049c390, 0x1C2)
 DC_ADDRESS(0x08e0b8, 0x4e)
 MAC_ADDRESS(0x0c1cd0, 0xec)  // anchor-vtable (constructs 0x63df1c)
-void game::recordEraseObject(NewmapCell* cell, type_point point)
+void game::record_erase_object(NewmapCell* cell, type_point point)
 {
     recorded_events.push_back(new type_record_erase(point,
                                                  cell->object_type_index,
@@ -1106,7 +1106,7 @@ void game::recordEraseObject(NewmapCell* cell, type_point point)
 VA(0x0049c560, 0x1B8)
 DC_ADDRESS(0x08e108, 0x3e)
 MAC_ADDRESS(0x0c1dbc, 0xdc)  // anchor-vtable (constructs 0x63deec)
-void game::recordHideBoat(boat* currentBoat, unsigned char occupied,
+void game::record_hide_boat(boat* currentBoat, unsigned char occupied,
                             int occupyingHero)
 {
     recorded_events.push_back(new type_record_hide_boat(currentBoat, occupied,
@@ -1116,7 +1116,7 @@ void game::recordHideBoat(boat* currentBoat, unsigned char occupied,
 VA(0x0049c720, 0x1DD)
 DC_ADDRESS(0x08e148, 0x44)
 MAC_ADDRESS(0x0c1e98, 0xdc)
-void game::recordHideHero(hero* who, char newOwner,
+void game::record_hide_hero(hero* who, char newOwner,
                             unsigned char townGarrison)
 {
     recorded_events.push_back(new type_record_hide_hero(who, newOwner,
@@ -1126,7 +1126,7 @@ void game::recordHideHero(hero* who, char newOwner,
 VA(0x0049c900, 0x217)
 DC_ADDRESS(0x08e18c, 0x42)
 MAC_ADDRESS(0x0c1f74, 0xe4)
-void game::recordShowBoat(boat* current_boat, type_point point)
+void game::record_show_boat(boat* current_boat, type_point point)
 {
     recorded_events.push_back(new type_record_show_boat(current_boat, point));
 }
@@ -1134,7 +1134,7 @@ void game::recordShowBoat(boat* current_boat, type_point point)
 VA(0x0049cb20, 0x226)
 DC_ADDRESS(0x08e1d0, 0xa0)
 MAC_ADDRESS(0x0c2058, 0xe4)
-void game::recordShowHero(hero* who, signed char owner, type_point point,
+void game::record_show_hero(hero* who, signed char owner, type_point point,
                             unsigned char reset)
 {
     recorded_events.push_back(new type_record_show_hero(who, owner, point,
@@ -1144,7 +1144,7 @@ void game::recordShowHero(hero* who, signed char owner, type_point point,
 VA(0x0049cd50, 0x1FA)
 DC_ADDRESS(0x08e270, 0x4a)
 MAC_ADDRESS(0x0c213c, 0xf4)
-void game::recordMove(hero* current_hero, int direction, type_point destination)
+void game::record_move(hero* current_hero, int direction, type_point destination)
 {
     recorded_events.push_back(new type_record_move_hero(current_hero, direction,
                                                      destination));
@@ -1155,7 +1155,7 @@ void game::recordMove(hero* current_hero, int direction, type_point destination)
 // out-of-line recorder here. DC1116 constructs the typed record and calls
 // push_back.
 DC_ADDRESS(0x08e2bc, 0x3c)
-void game::recordPlayerDeath(char player_id)
+void game::record_player_death(char player_id)
 {
     recorded_events.push_back(new type_record_player_death(player_id));
 }
@@ -1163,19 +1163,19 @@ void game::recordPlayerDeath(char player_id)
 VA(0x0049cf50, 0x20B)
 DC_ADDRESS(0x08e2f8, 0x42)
 MAC_ADDRESS(0x0c2230, 0xe4)
-void game::recordTeleport(hero* current_hero, type_point destination)
+void game::record_teleport(hero* current_hero, type_point destination)
 {
     recorded_events.push_back(new type_record_teleport(current_hero, destination));
 }
 
 // E:\gamedcs\event_record.cpp:1136
 // The DC RECT, distance and teamMask locals; both DC and retail branch
-// around addChange and the map-cell store, so unchanged cells are not
-// rewritten. getChangeCount and push_back stay canonical source calls.
+// around add_change and the map-cell store, so unchanged cells are not
+// rewritten. get_change_count and push_back stay canonical source calls.
 VA(0x0049d160, 0x268)
 DC_ADDRESS(0x08e33c, 0x210)
 MAC_ADDRESS(0x0c2314, 0x3bc)  // anchor-global (0x63df7c + GetMapExtraPtr)
-void game::setVisibility(const int startX, const int startY, const int z,
+void game::SetVisibility(const int startX, const int startY, const int z,
                          const int whichPlayer,
                          int range, unsigned char remote_move)
 {
@@ -1200,14 +1200,14 @@ void game::setVisibility(const int startX, const int startY, const int z,
                 unsigned short* oldValue = getMapExtraPtr(x, y, z);
                 unsigned short newValue = *oldValue | teamMask;
                 if (*oldValue != newValue) {
-                    record->addChange(x, y, z, *oldValue, newValue);
+                    record->add_change(x, y, z, *oldValue, newValue);
                     *oldValue = newValue;
                 }
             }
         }
     }
 
-    if (!remote_move && record->getChangeCount() != 0 && !g_completeDrawMessageBypass)
+    if (!remote_move && record->get_change_count() != 0 && !g_completeDrawMessageBypass)
     {
         // Dreamcast line 1178 identifies the canonical source call.
         recorded_events.push_back(record);
@@ -1228,7 +1228,7 @@ void game::setVisibility(const int startX, const int startY, const int z,
 VA(0x0049d3d0, 0x260)
 DC_ADDRESS(0x08e54c, 0x1e4)
 MAC_ADDRESS(0x0c274c, 0x39c)  // anchor-global (0x63df7c + GetMapExtraPtr)
-void game::resetVisibility(int start_x, int start_y, int z, int whichPlayer,
+void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
                            int range)
 {
     unsigned short enemyMask = 0x100;
@@ -1252,7 +1252,7 @@ void game::resetVisibility(int start_x, int start_y, int z, int whichPlayer,
                 unsigned short* oldValue = getMapExtraPtr(x, y, z);
                 unsigned short newValue = *oldValue & enemyMask;
                 if (*oldValue != newValue) {
-                    record->addChange(x, y, z, *oldValue, newValue);
+                    record->add_change(x, y, z, *oldValue, newValue);
                     *oldValue = newValue;
                 }
             }
@@ -1260,7 +1260,7 @@ void game::resetVisibility(int start_x, int start_y, int z, int whichPlayer,
     }
 
     // The empty arm comes first: the test is spelled == 0, not != 0.
-    if (record->getChangeCount() == 0) {
+    if (record->get_change_count() == 0) {
         delete record;
     } else {
         recorded_events.push_back(record);
@@ -1270,7 +1270,7 @@ void game::resetVisibility(int start_x, int start_y, int z, int whichPlayer,
 VA(0x0049d630, 0x8C)
 DC_ADDRESS(0x08e730, 0x4a)
 MAC_ADDRESS(0x0c2ae8, 0x90)
-void game::clearEventRecords()
+void game::clear_event_records()
 {
     int i = recorded_events.size();
     while (i-- != 0)
@@ -1281,14 +1281,14 @@ void game::clearEventRecords()
 VA(0x0049d6c0, 0xD3)
 DC_ADDRESS(0x08e77c, 0xb2)
 MAC_ADDRESS(0x0c2b78, 0x12c)
-void game::clearEventRecords(char player_id)
+void game::clear_event_records(char player_id)
 {
     int i = 0;
-    while (i < recorded_events.size() && recorded_events[i]->getPlayerId() != player_id)
+    while (i < recorded_events.size() && recorded_events[i]->get_player_id() != player_id)
         ++i;
     if (i == recorded_events.size())
         return;
-    while (i < recorded_events.size() && recorded_events[i]->getPlayerId() == player_id)
+    while (i < recorded_events.size() && recorded_events[i]->get_player_id() == player_id)
         ++i;
     for (int j = 0; j < i; ++j)
         delete recorded_events[j];
@@ -1298,7 +1298,7 @@ void game::clearEventRecords(char player_id)
 VA(0x0049d7a0, 0x2C1)
 DC_ADDRESS(0x08e830, 0x258)
 MAC_ADDRESS(0x0c2ca4, 0x2f4)
-void game::playRecordedEvents()
+void game::play_recorded_events()
 {
     int savedPlayer = g_netLocalGamePos;
     playerData* actingPlayer = g_currentPlayer;
@@ -1340,7 +1340,7 @@ void game::playRecordedEvents()
     for (int j = 0; j < size; ++j) {
         // Boolean carrier for the independently proven virtual replay(bool).
         bool draw = !interrupted
-            && recorded_events[j]->getPlayerId() != savedPlayer;
+            && recorded_events[j]->get_player_id() != savedPlayer;
         recorded_events[j]->replay(draw);
 
         msg = gpInputManager->GetEvent();
@@ -1357,7 +1357,7 @@ void game::playRecordedEvents()
 
     g_completeDrawMessageBypass = 0;
     bShowIt = 1;
-    setPlayer(savedPlayer);
+    set_player(savedPlayer);
 
     if (currHero != NULL)
         gpAdvManager->setHeroContext(currHero->id, 0, false, true);
@@ -1373,10 +1373,10 @@ void game::playRecordedEvents()
 VA(0x0049da70, 0x41)
 DC_ADDRESS(0x08ea88, 0x46)
 MAC_ADDRESS(0x0c2f98, 0x50)
-unsigned char game::replayAvailable() const
+unsigned char game::replay_available() const
 {
     for (unsigned i = 0; i < recorded_events.size(); ++i) {
-        if (recorded_events[i]->getPlayerId() != g_netLocalGamePos)
+        if (recorded_events[i]->get_player_id() != g_netLocalGamePos)
             return 1;
     }
     return 0;
@@ -1405,13 +1405,13 @@ type_event_record* (*g_recordCreators[12])() = {
 VA(0x0049dac0, 0x19C)
 DC_ADDRESS(0x08ead0, 0xf4)
 MAC_ADDRESS(0x0c2fe8, 0x19c)
-bool game::loadRecordedEvents(TAbstractFile* infile, int version)
+bool game::load_recorded_events(TAbstractFile* infile, int version)
 {
     long count;
     if (infile->read(&count, sizeof(count)) != sizeof(count))
         return false;
 
-    clearEventRecords();
+    clear_event_records();
     recorded_events.reserve(count);
 
     char type;
@@ -1432,7 +1432,7 @@ bool game::loadRecordedEvents(TAbstractFile* infile, int version)
 VA(0x0049dc60, 0x8C)
 DC_ADDRESS(0x08ebc4, 0x98)
 MAC_ADDRESS(0x0c3184, 0xf4)
-bool game::saveRecordedEvents(TAbstractFile* outfile)
+bool game::save_recorded_events(TAbstractFile* outfile)
 {
     long count = recorded_events.size();
     outfile->write(&count, sizeof(count));
