@@ -2377,9 +2377,9 @@ DC_ADDRESS(0x0bceb4, 0x4c)
 MAC_ADDRESS(0x0cf490, 0x260)
 SavedGameHeader::SavedGameHeader()
 {
-    memset(m_id, 0, sizeof(m_id));
-    strcpy(m_id, "H3SVG");
-    m_version = 42;
+    memset(id, 0, sizeof(id));
+    strcpy(id, "H3SVG");
+    version = 42;
 }
 
 // E:\gamedcs\Game.h:1312
@@ -2389,11 +2389,11 @@ MAC_ADDRESS(0x0cf6f0, 0x330)  // anchor-caller (game::Save) + layout
 void SavedGameHeader::reset()
 {
     if (gbInCampaign)
-        strcpy(m_id, "H3SVC");
+        strcpy(id, "H3SVC");
     else
-        strcpy(m_id, "H3SVG");
+        strcpy(id, "H3SVG");
 
-    m_version = 42;
+    version = 42;
     m_gameVersion = gpGame->m_gameVersion;
 
     m_campaign = gpGame->m_campaign;
@@ -2423,9 +2423,9 @@ int SavedGameHeader::save(TAbstractFile* outfile)
     char fileNameBuffer[0x15f];
     char compatibilityBuffer[32];
 
-    outfile->write(m_id, sizeof(m_id));
+    outfile->write(id, sizeof(id));
 
-    writeValue<int>(outfile, m_version);
+    writeValue<int>(outfile, version);
     writeValue<int>(outfile, m_gameVersion);
 
     // Retail quirk: the 32 reserved bytes are written uninitialised, and so
