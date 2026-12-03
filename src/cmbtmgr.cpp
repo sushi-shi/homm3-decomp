@@ -741,7 +741,7 @@ void combatManager::close()
 
 // Declared file-locally rather than by pulling border.h/button.h in: an
 // extern declaration is include-set inert where a whole header is not.
-void setPlayerPaletteColors(unsigned short* pal, int whichPlayer);
+void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
 
 VA(0x00463370, 0x18D)
 DC_ADDRESS(0x05ddc0, 0x1f2)

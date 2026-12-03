@@ -65,39 +65,39 @@ bool File::Close()
 // E:\gamedcs\winfile.cpp:70 - inlined into Delete and Open below, so the
 // body precedes its callers.
 DC_ADDRESS(0x1984ec, 0x4)
-inline bool File::Exists(const char* filename)
+inline bool File::Exists(const char* sFilename)
 {
-    return access(filename, 0) == 0;
+    return access(sFilename, 0) == 0;
 }
 
 // Original public ?Delete@File@@SA_NPBD@Z proves both spelling and bool.
 // winfile.cpp:77; the normalized deleteFile spelling was project-authored.
 VA(0x005ffb90, 0x24)
 DC_ADDRESS(0x1984f0, 0x18)
-bool File::Delete(const char* filename)
+bool File::Delete(const char* sFilename)
 {
     bool deleted;
 
-    if (!Exists(filename))
+    if (!Exists(sFilename))
         return false;
 
-    deleted = DeleteFileA(filename) != 0;
+    deleted = DeleteFileA(sFilename) != 0;
     return deleted;
 }
 
 VA(0x005ffbc0, 0x84)
 DC_ADDRESS(0x198568, 0x4e)
-bool File::Open(const char* filename, FileMode mode)
+bool File::Open(const char* sFilename, FileMode mode)
 {
     File::Close();
 
-    if (Exists(filename)) {
-        m_hFile = CreateFileA(filename, mode, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+    if (Exists(sFilename)) {
+        m_hFile = CreateFileA(sFilename, mode, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                               FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
     } else {
         if (mode == modeRead)
             return false;
-        m_hFile = CreateFileA(filename, mode, FILE_SHARE_READ, NULL, CREATE_NEW,
+        m_hFile = CreateFileA(sFilename, mode, FILE_SHARE_READ, NULL, CREATE_NEW,
                               FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
     }
 
@@ -110,26 +110,26 @@ bool File::Open(const char* filename, FileMode mode)
 
 VA(0x005ffc50, 0x30)
 DC_ADDRESS(0x1985b8, 0x2c)
-unsigned long File::write(void* data, unsigned long dBytes)
+unsigned long File::write(void* pData, unsigned long dBytes)
 {
     unsigned long dBytesWritten;
 
     if (!m_hFile)
         return 0;
 
-    return WriteFile(m_hFile, data, dBytes, &dBytesWritten, NULL) ? dBytesWritten : 0;
+    return WriteFile(m_hFile, pData, dBytes, &dBytesWritten, NULL) ? dBytesWritten : 0;
 }
 
 VA(0x005ffc80, 0x30)
 DC_ADDRESS(0x1985e4, 0x2c)
-unsigned long File::read(void* data, unsigned long dBytes)
+unsigned long File::read(void* pData, unsigned long dBytes)
 {
     unsigned long dBytesRead;
 
     if (!m_hFile)
         return 0;
 
-    return ReadFile(m_hFile, data, dBytes, &dBytesRead, NULL) ? dBytesRead : 0;
+    return ReadFile(m_hFile, pData, dBytes, &dBytesRead, NULL) ? dBytesRead : 0;
 }
 
 VA(0x005ffcb0, 0x16)

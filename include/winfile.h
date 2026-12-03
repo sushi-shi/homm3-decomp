@@ -58,17 +58,17 @@ public:
     // Preserve their original spelling as well as their result type.
     // Defined inline in winfile.cpp: no retail body, it survives only
     // inlined into Delete and Open as `access(sFilename, 0) == 0`.
-    static bool Exists(const char* filename);
-    static bool Delete(const char* filename);
+    static bool Exists(const char* sFilename);
+    static bool Delete(const char* sFilename);
     bool Rename(char* oldName, char* newName);                      // dc 0x198508, no retail body
     bool SetAttribute(char* filename, FileAttribute fileAttribute);  // dc 0x198544, no retail body
     FileAttribute getAttribute(char* filename);
 
     virtual bool Close();
-    virtual bool Open(const char* filename, FileMode mode);
+    virtual bool Open(const char* sFilename, FileMode mode);
     virtual bool IsOpen();
-    virtual unsigned long read(void* data, unsigned long dBytes);
-    virtual unsigned long write(void* data, unsigned long dBytes);
+    virtual unsigned long read(void* pData, unsigned long dBytes);
+    virtual unsigned long write(void* pData, unsigned long dBytes);
     virtual unsigned long seek(unsigned long dBytesToSeek, unsigned long dStart);
     virtual unsigned long seekBegin();
     virtual unsigned long seekEnd();

@@ -106,7 +106,7 @@ public:
 class palette;
 class paletteHiColor;
 class TPalette24;
-void setPlayerPaletteColors(unsigned short* pal, int whichPlayer);
+void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
 void setPlayerPaletteColors(paletteHiColor* pal, int whichPlayer);
 void setPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 

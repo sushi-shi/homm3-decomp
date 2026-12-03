@@ -124,7 +124,7 @@ public:
     // Keep the retail virtual slot order as one block. CodeView's header
     // bodies at 144/147 and 186/187 precede the text/status helpers below.
     virtual ~widget();  // slot 0
-    void initialize(int _x, int _y, int w, int h, int _id, int _style);
+    void initialize(int _x, int _y, int _w, int _h, int _id, int _style);
     virtual int open(int newPriority, heroWindow* parent);  // slot 1
     // Non-virtual on DC and in retail: heroWindow::RemoveWidget calls
     // it DIRECTLY (0x5bc690 - a /Gy header-COMDAT the link kept from an
@@ -154,7 +154,7 @@ public:
     virtual int getRealWidth() const { return width; }  // slot 6
     virtual void processHover();  // slot 7
     virtual void dim() const;  // slot 8
-    virtual void enable(unsigned char on);  // slot 9
+    virtual void enable(unsigned char arg);  // slot 9
     // Original set_help_text@@QAAXPBD0_N proves Boolean text ownership.
     void setHelpText(const char* text, const char* rclick, bool copyText);
     int sendMessage(widget::ECommands command, int extra);

@@ -66,15 +66,15 @@ widget::~widget()
 VA(0x005fe480, 0x4E)
 DC_ADDRESS(0x196c6c, 0x50)
 MAC_ADDRESS(0x20a618, 0x54)
-void widget::initialize(int _x, int _y, int w, int h, int _id, int _style)
+void widget::initialize(int _x, int _y, int _w, int _h, int _id, int _style)
 {
     parentWindow = NULL;
     prevWidget = NULL;
     nextWidget = NULL;
     x = _x;
     y = _y;
-    width = w;
-    height = h;
+    width = _w;
+    height = _h;
     id = _id;
     status = WIDGET_ACTIVE | WIDGET_DRAWN;
     priority = -1;
@@ -256,9 +256,9 @@ void widget::processHover()
 VA(0x005fe940, 0x83)
 DC_ADDRESS(0x1970c0, 0x44)
 MAC_ADDRESS(0x20ac18, 0x40)
-void widget::enable(unsigned char on)
+void widget::enable(unsigned char arg)
 {
-    if (on)
+    if (arg)
         sendMessage(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);
     else
         sendMessage(WIDGET_SET_STATUS, WIDGET_DISABLED);

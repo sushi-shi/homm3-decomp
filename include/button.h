@@ -26,7 +26,7 @@ class paletteHiColor;
 class TPalette24;
 class sample;
 
-void setPlayerPaletteColors(unsigned short* pal, int whichPlayer);
+void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer);
 void setPlayerPaletteColors(paletteHiColor* pal, int whichPlayer);
 void setPlayerPaletteColors(TPalette24& pal, int whichPlayer);
 

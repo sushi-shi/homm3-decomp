@@ -509,13 +509,13 @@ void heroWindowManager::blitToScreenWithPointer(int x, int y, int w, int h)
 VA(0x00602c50, 0x63)
 DC_ADDRESS(0x19b428, 0x66)
 MAC_ADDRESS(0x20e03c, 0xb4)
-void heroWindowManager::fadeScreen(int inOut, int speed, unsigned char expectFadein)
+void heroWindowManager::fadeScreen(int inOut, int speed, unsigned char expect_fadein)
 {
     if (inOut == 1) {
-        if (expectFadein)
+        if (expect_fadein)
             gpMouseManager->hidePointer();
-        fadeToBlack(speed, expectFadein);
-        if (expectFadein)
+        fadeToBlack(speed, expect_fadein);
+        if (expect_fadein)
             isWaitingForFadeIn = 1;
     } else {
         fadeFromBlack(speed);
@@ -600,7 +600,7 @@ void heroWindowManager::saveFizzleSourceX(int startX, int startY, int width,
 // retained X interface independently has eight frames and a 33ms default.
 DC_ADDRESS(0x19b66c, 0x28e)
 void heroWindowManager::fizzleForward(int startX, int startY, int width,
-                                     int height, int fadeTime)
+                                     int height, int iFadeTime)
 {
     const int defaultFadeTime = 10;
     if (!bShowIt)
@@ -621,12 +621,12 @@ void heroWindowManager::fizzleForward(int startX, int startY, int width,
         return;
     int savedColorCycling = colorCyclingOn;
     colorCyclingOn = 0;
-    if (fadeTime == -1)
-        fadeTime = defaultFadeTime;
+    if (iFadeTime == -1)
+        iFadeTime = defaultFadeTime;
     Bitmap16Bit target(width, height);
     target.Grab(screenBitmap, startX, startY);
     for (int frame = 0; frame < 4; ++frame) {
-        unsigned long nextFrameTime = GameTime::get() + fadeTime;
+        unsigned long nextFrameTime = GameTime::get() + iFadeTime;
         const int factor = (frame << 16) / 4;
         Bitmap16ConstMapPointer source;
         source.m_pixels = target.GetMap(0, 0);
@@ -686,7 +686,7 @@ VA(0x00602dc0, 0x2F7)
 DC_ADDRESS(0x19b8fc, 0x2aa)
 MAC_ADDRESS(0x20e200, 0x3e0)  // anchor-import + exhaustive tail order
 void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
-                                       int height, int fadeTime)
+                                       int height, int iFadeTime)
 {
     // DC locals: DEFAULT_FADE_TIME and factor are const int; src/odst
     // are read-only row pointers. Target, screen, then source are
@@ -711,14 +711,14 @@ void heroWindowManager::fizzleForwardX(int startX, int startY, int width,
         if (width > 0 && height > 0) {
             int savedColorCycling = colorCyclingOn;
             colorCyclingOn = 0;
-            if (fadeTime == -1)
-                fadeTime = defaultFadeTime;
+            if (iFadeTime == -1)
+                iFadeTime = defaultFadeTime;
 
             Bitmap16Bit destination(width, height);
             destination.Grab(screenBitmap, startX, startY);
 
             for (int frame = 0; frame < 8; frame++) {
-                unsigned long deadline = GameTime::get() + fadeTime;
+                unsigned long deadline = GameTime::get() + iFadeTime;
                 const int alpha = (frame << 16) / 8;
 
                 Bitmap16ConstMapPointer target;
@@ -788,9 +788,9 @@ void heroWindowManager::releaseFizzleSource()
 // Original: heroWindowManager::NextFlashFrame; winmgr.cpp:1455
 DC_ADDRESS(0x19bbd4, 0x80)
 void heroWindowManager::nextFlashFrame(int startX, int startY, int width,
-                                      int height, int fadeTime)
+                                      int height, int iFadeTime)
 {
-    unsigned long nextFrameTime = GameTime::get() + fadeTime;
+    unsigned long nextFrameTime = GameTime::get() + iFadeTime;
     pollSound();
     blitToScreenWithPointer(startX, startY, width, height);
     GameTime::delayTil(nextFrameTime);
@@ -799,7 +799,7 @@ void heroWindowManager::nextFlashFrame(int startX, int startY, int width,
 // Original: heroWindowManager::Flash; winmgr.cpp:1463
 DC_ADDRESS(0x19bc54, 0x1d2)
 void heroWindowManager::flash(int startX, int startY, int width, int height,
-                             int fadeTime)
+                             int iFadeTime)
 {
     const int defaultFadeTime = 10;
     if (!bShowIt)
@@ -820,19 +820,19 @@ void heroWindowManager::flash(int startX, int startY, int width, int height,
         return;
     int savedColorCycling = colorCyclingOn;
     colorCyclingOn = 0;
-    if (fadeTime == -1)
-        fadeTime = defaultFadeTime;
+    if (iFadeTime == -1)
+        iFadeTime = defaultFadeTime;
     Bitmap16Bit target(width, height);
     target.Grab(screenBitmap, startX, startY);
-    nextFlashFrame(startX, startY, width, height, fadeTime);
+    nextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    nextFlashFrame(startX, startY, width, height, fadeTime);
+    nextFlashFrame(startX, startY, width, height, iFadeTime);
     target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    nextFlashFrame(startX, startY, width, height, fadeTime);
+    nextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    nextFlashFrame(startX, startY, width, height, fadeTime);
+    nextFlashFrame(startX, startY, width, height, iFadeTime);
     target.Draw(0, 0, width, height, screenBitmap, startX, startY, false);
-    nextFlashFrame(startX, startY, width, height, fadeTime);
+    nextFlashFrame(startX, startY, width, height, iFadeTime);
     bmpFizzleSource->Draw(0, 0, width, height, screenBitmap, startX, startY, false);
     blitToScreenWithPointer(startX, startY, width, height);
     colorCyclingOn = savedColorCycling;
@@ -845,8 +845,8 @@ void heroWindowManager::flash(int startX, int startY, int width, int height,
 // entry point.
 DC_ADDRESS(0x19be28, 0x394)
 void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
-                                 const Bitmap816* srcBitmap, int dx, int dy,
-                                 unsigned char transparent, int frames, int period)
+                                 const Bitmap816* src_bmp, int dx, int dy,
+                                 unsigned char tblit, int nframes, int period)
 {
     if (dx < 0) {
         sx -= dx;
@@ -868,16 +868,16 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
 
     Bitmap16Bit savedDest(sw, sh);
     savedDest.Grab(screenBitmap, dx, dy);
-    const unsigned short* sourcePalette = srcBitmap->GetPalette().Palette;
-    for (int frame = 1; frame <= frames; ++frame) {
+    const unsigned short* sourcePalette = src_bmp->GetPalette().Palette;
+    for (int frame = 1; frame <= nframes; ++frame) {
         unsigned long nextFrameTime = GameTime::get() + period;
-        const int factor = (frame << 16) / frames;
-        const unsigned char* source = srcBitmap->GetMap(sx, sy);
+        const int factor = (frame << 16) / nframes;
+        const unsigned char* source = src_bmp->GetMap(sx, sy);
         Bitmap16MapPointer destination;
         destination.m_pixels = screenBitmap->GetMap(dx, dy);
         Bitmap16ConstMapPointer oldDestination;
         oldDestination.m_pixels = savedDest.GetMap(0, 0);
-        if (transparent) {
+        if (tblit) {
             for (int y = 0; y < sh; ++y) {
                 const unsigned char* s = source;
                 unsigned short* d = destination.m_pixels;
@@ -901,7 +901,7 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
                     ++od;
                 }
                 destination.m_bytes += screenBitmap->GetPitch();
-                source += srcBitmap->GetPitch();
+                source += src_bmp->GetPitch();
                 oldDestination.m_bytes += savedDest.GetPitch();
             }
         } else {
@@ -926,7 +926,7 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
                     ++od;
                 }
                 destination.m_bytes += screenBitmap->GetPitch();
-                source += srcBitmap->GetPitch();
+                source += src_bmp->GetPitch();
                 oldDestination.m_bytes += savedDest.GetPitch();
             }
         }
@@ -953,7 +953,7 @@ void heroWindowManager::fadeBlit(int sx, int sy, int sw, int sh,
 VA(0x006030e0, 0x1F9)
 DC_ADDRESS(0x19c1bc, 0x1fa)
 MAC_ADDRESS(0x20e634, 0x444) // MAC_ABSTRACTION_FROM(tokens1:a24615a82ad2,6.7766): restore bitmap Grab/Draw wrappers; Mac 0x20e6a8/0x20e7b8 and 0x20e8c8/0x20ea54 expand them in its separate fade paths.
-void heroWindowManager::fadeToBlack(int speed, unsigned char expectFadein)
+void heroWindowManager::fadeToBlack(int speed, unsigned char expect_fadein)
 {
     const unsigned int redMask2 = (Bitmap16Bit::red_mask << 16) | Bitmap16Bit::red_mask;
     const unsigned int greenMask2 = (Bitmap16Bit::green_mask << 16) | Bitmap16Bit::green_mask;
@@ -999,7 +999,7 @@ void heroWindowManager::fadeToBlack(int speed, unsigned char expectFadein)
     screenBitmap->FillRect(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0);
     blitToScreenWithPointer(0, 0, WINDOW_SCREEN_WIDTH,
                             WINDOW_SCREEN_HEIGHT);
-    if (expectFadein) {
+    if (expect_fadein) {
         bmpFadeSource.Draw(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                            screenBitmap, 0, 0, false);
     }

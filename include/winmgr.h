@@ -107,15 +107,15 @@ public:
     void updateScreen(int x, int y, int width, int height);
     void screenShot();
     void saveFizzleSource(int startX, int startY, int width, int height);
-    void fizzleForward(int startX, int startY, int width, int height, int fadeTime);
-    void nextFlashFrame(int startX, int startY, int width, int height, int fadeTime);
-    void flash(int startX, int startY, int width, int height, int fadeTime);
-    void fadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* srcBitmap,
-                  int dx, int dy, unsigned char transparent, int frames, int period);
-    void fadeScreen(int inOut, int speed, unsigned char expectFadein);
+    void fizzleForward(int startX, int startY, int width, int height, int iFadeTime);
+    void nextFlashFrame(int startX, int startY, int width, int height, int iFadeTime);
+    void flash(int startX, int startY, int width, int height, int iFadeTime);
+    void fadeBlit(int sx, int sy, int sw, int sh, const Bitmap816* src_bmp,
+                  int dx, int dy, unsigned char tblit, int nframes, int period);
+    void fadeScreen(int inOut, int speed, unsigned char expect_fadein);
     void saveFizzleSourceX(int startX, int startY, int width, int height);
     void fizzleForwardX(int startX, int startY, int width, int height,
-                        int fadeTime);
+                        int iFadeTime);
 
     // Original: heroWindowManager::SaveFizzleSource; WinMgr.h:181
     DC_ADDRESS(0x0230bc, 0x48)
@@ -154,7 +154,7 @@ public:
     // bmpFizzleSource through the virtual slot-0 tail and nulls it.
     void releaseFizzleSource();
     int convertToHover(message& msg);
-    void fadeToBlack(int speed, unsigned char expectFadein);
+    void fadeToBlack(int speed, unsigned char expect_fadein);
     void fadeFromBlack(int speed);
 
 private:

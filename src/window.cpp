@@ -218,12 +218,12 @@ void heroWindow::removeWidget(widget* killWidget)
 // The recorded release body only unlinks matching widgets; the source-line
 // gap after RemoveWidget does not establish a missing delete statement.
 DC_ADDRESS(0x19742c, 0x54)
-void heroWindow::removeAndDeleteWidget(int id)
+void heroWindow::removeAndDeleteWidget(int inID)
 {
     widget* current = headWidget;
     while (current) {
         widget* next = current->nextWidget;
-        if (current->id == id)
+        if (current->id == inID)
             removeWidget(current);
         current = next;
     }
@@ -307,7 +307,7 @@ widget* heroWindow::getWidget(int id)
 VA(0x005ff020, 0xDE)
 DC_ADDRESS(0x1975d8, 0xb8)
 MAC_ADDRESS(0x20b58c, 0x144)
-void heroWindow::drawWindow(bool update, int lowID, int highID)
+void heroWindow::drawWindow(bool update, int iLowID, int iHighID)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -315,9 +315,9 @@ void heroWindow::drawWindow(bool update, int lowID, int highID)
     widget* current = headWidget;
     while (current) {
         pollSound();
-        if (lowID == heroWindow::MIN_WIDGET_ID && highID == heroWindow::MAX_WIDGET_ID)
+        if (iLowID == heroWindow::MIN_WIDGET_ID && iHighID == heroWindow::MAX_WIDGET_ID)
             current->main(msg);
-        else if (lowID <= current->id && current->id <= highID)
+        else if (iLowID <= current->id && current->id <= iHighID)
             current->main(msg);
         current = current->nextWidget;
     }
@@ -676,7 +676,7 @@ int CHeroWindowEx::windowHandler(message& msg)
 // the claim.
 DC_ADDRESS(0x197f48, 0x4)
 MAC_ADDRESS(0x20c198, 0x8)
-int CHeroWindowEx::onWidgetDeselect(int id, bool& exitFlag)
+int CHeroWindowEx::onWidgetDeselect(int id, bool& bExitFlag)
 {
     return 0;
 }
@@ -692,14 +692,14 @@ textWidget* CHeroWindowEx::getRolloverWidget()
 VA(0x005ff8e0, 0x75)
 DC_ADDRESS(0x197f50, 0x88)
 MAC_ADDRESS(0x20c1a8, 0x7c)
-void CHeroWindowEx::setHelpText(THelpText* helpText, int start, int stop,
+void CHeroWindowEx::setHelpText(THelpText* pHelpText, int start, int stop,
                                 bool copyText)
 {
     for (int i = start; i < stop; i++) {
         widget* current = getWidget(i);
         if (current)
-            current->setHelpText(helpText[i - start].Rollover,
-                                   helpText[i - start].RightClick, copyText);
+            current->setHelpText(pHelpText[i - start].Rollover,
+                                   pHelpText[i - start].RightClick, copyText);
     }
 }
 

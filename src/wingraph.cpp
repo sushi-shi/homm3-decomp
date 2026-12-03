@@ -63,9 +63,9 @@ DATA(0x006aac70) Bitmap16Bit g_initWin(0, 0);
 VA(0x005ffe20, 0x1E)
 DC_ADDRESS(0x198af4, 0x26)
 MAC_ADDRESS(0x20c684, 0x44)  // anchor-caller(bitmapBorder/button::SetPlayerPaletteColors) + dc-order-map
-void setPlayerPaletteColors(unsigned short* pal, int whichPlayer)
+void setPlayerPaletteColors(unsigned short* pPalette, int whichPlayer)
 {
-    memcpy(pal + 224, &g_playerPalette->Palette[whichPlayer * 32],
+    memcpy(pPalette + 224, &g_playerPalette->Palette[whichPlayer * 32],
            32 * sizeof(unsigned short));
 }
 
@@ -82,7 +82,7 @@ void setPlayerPaletteColors(TPalette24& pal, int whichPlayer)
 // DC DDSD and DDCleanUpWinGraphics are (static) procedures of this file;
 // their callers precede the bodies. mousemgr.h declares the static
 // ddSetFullScreenStatus its mouseManager friendship names.
-static void ddsd(int ddErr, char* file, int line);
+static void ddsd(int iDDErr, char* cFile, int iLine);
 static void ddCleanUpWinGraphics();
 
 // DDCreatePrimary and DDSetupClipper are ordinary source-static helpers.
@@ -156,15 +156,15 @@ static void ddBlitOpaque(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 VA(0x005ffe70, 0x35C)
 DC_ADDRESS(0x198d5c, 0x2d0)
 MAC_ADDRESS(0x20c80c, 0x290)  // anchor-caller(AppPaint, winmgr's five UpdateScreen/fade sites) + wingraph statics
-void robAppBlit(tagRECT* combRect)
+void robAppBlit(tagRECT* comb_rect)
 {
     if (IsIconic(g_hwndApp))
         return;
     if (!g_directDraw)
         return;
-    if (combRect->right <= combRect->left)
+    if (comb_rect->right <= comb_rect->left)
         return;
-    if (combRect->bottom <= combRect->top)
+    if (comb_rect->bottom <= comb_rect->top)
         return;
 
     HRESULT result = g_ddsBack->Unlock(NULL);
@@ -175,20 +175,20 @@ void robAppBlit(tagRECT* combRect)
     POINT origin;
     origin.x = 0;
     origin.y = 0;
-    RECT screenRect = *combRect;
+    RECT screenRect = *comb_rect;
     ClientToScreen(g_hwndApp, &origin);
     OffsetRect(&screenRect, origin.x, origin.y);
 
-    if (gpMouseManager->LastDraw.right > combRect->left
-        && combRect->right > gpMouseManager->LastDraw.left
-        && gpMouseManager->LastDraw.bottom > combRect->top
-        && combRect->bottom > gpMouseManager->LastDraw.top) {
+    if (gpMouseManager->LastDraw.right > comb_rect->left
+        && comb_rect->right > gpMouseManager->LastDraw.left
+        && gpMouseManager->LastDraw.bottom > comb_rect->top
+        && comb_rect->bottom > gpMouseManager->LastDraw.top) {
         RECT pointerRect;
         RECT sourceRect;
         if (gpMouseManager) {
             while (gpMouseManager->Busy)
                 ;
-            IntersectRect(&pointerRect, combRect,
+            IntersectRect(&pointerRect, comb_rect,
                           &gpMouseManager->LastDraw);
             sourceRect = pointerRect;
             OffsetRect(&sourceRect, -gpMouseManager->LastDraw.left,
@@ -220,7 +220,7 @@ void robAppBlit(tagRECT* combRect)
             }
         }
 
-        ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *combRect, DDBLT_WAIT);
+        ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *comb_rect, DDBLT_WAIT);
 
         if (gpMouseManager && gpMouseManager->isVis()
             && gpMouseManager->Sprite && gpMouseManager->getFrame() >= 0) {
@@ -228,7 +228,7 @@ void robAppBlit(tagRECT* combRect)
                          sourceRect);
         }
     } else {
-        ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *combRect, DDBLT_WAIT);
+        ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *comb_rect, DDBLT_WAIT);
     }
 
     DDSURFACEDESC surfaceDesc;
@@ -255,7 +255,7 @@ void robAppBlit(tagRECT* combRect)
 
 // Original source-static DDRestoreFrontBuffer; its retained body follows
 // the first caller in retail emission order.
-static void ddRestoreFrontBuffer(tagRECT& dstRect);
+static void ddRestoreFrontBuffer(tagRECT& dst_rect);
 
 // Every surface-to-surface copy in the game goes through here, and the
 // whole body is three copies of one retry loop: blit, and while DirectDraw
@@ -370,7 +370,7 @@ void ddBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 // E:\gamedcs\wingraph.cpp:719
 VA(0x006003c0, 0x22D)  // recovery sequence + first-caller static emission
 DC_ADDRESS(0x1990e4, 0x86)
-static void ddRestoreFrontBuffer(tagRECT& dstRect)
+static void ddRestoreFrontBuffer(tagRECT& dst_rect)
 {
     if (gConfig.wc.bFullScreen) {
         HRESULT result = g_directDraw->SetCooperativeLevel(
@@ -403,7 +403,7 @@ static void ddRestoreFrontBuffer(tagRECT& dstRect)
         origin.x = 0;
         origin.y = 0;
         ScreenToClient(g_hwndApp, &origin);
-        OffsetRect(&dstRect, origin.x, origin.y);
+        OffsetRect(&dst_rect, origin.x, origin.y);
         g_ddClipper->Release();
         g_ddClipper = NULL;
         gConfig.wc.bFullScreen = 1;
@@ -577,7 +577,7 @@ static void ddReleaseMouseSurfaces()
 // E:\gamedcs\wingraph.cpp:1313
 VA(0x006006E0, 0xCBF)  // DC DDSD identity + retail literals/CFG + HoMM2 lineage
 DC_ADDRESS(0x199724, 0x978)
-static void ddsd(int ddErr, char* file, int line)
+static void ddsd(int iDDErr, char* cFile, int iLine)
 {
     char temp[200];
 
@@ -588,7 +588,7 @@ static void ddsd(int ddErr, char* file, int line)
     if (g_directDraw)
         g_directDraw->RestoreDisplayMode();
 
-    switch (ddErr) {
+    switch (iDDErr) {
     case DD_OK:
         return;
     case DDERR_OUTOFMEMORY:
@@ -1114,10 +1114,10 @@ static void ddsd(int ddErr, char* file, int line)
                   0x0068C8A4,
                   ddsdErrorFormat,
                   "DirectDraw Error (%d):\n\n  '%s'\n\n  File: '%s'\n  Line: %d"),
-              ddErr & 0xffff,
+              iDDErr & 0xffff,
               temp,
-              file,
-              line);
+              cFile,
+              iLine);
     shutDown(gText);
     g_inDirectDrawError = 0;
 }
@@ -1317,16 +1317,16 @@ static void ddCleanUpWinGraphics()
 
 VA(0x006019a0, 0x5a)
 DC_ADDRESS(0x19a454, 0xd8)
-unsigned char setFullScreenStatus(int fullScreenOn)
+unsigned char setFullScreenStatus(int bFullScreenOn)
 {
     if (gbInSmackMgr)
         return 0;
-    if (fullScreenOn == gConfig.wc.bFullScreen)
+    if (bFullScreenOn == gConfig.wc.bFullScreen)
         return 1;
 
-    unsigned char changed = ddSetFullScreenStatus(fullScreenOn);
+    unsigned char changed = ddSetFullScreenStatus(bFullScreenOn);
     gpWindowManager->updateScreen();
-    if (fullScreenOn)
+    if (bFullScreenOn)
         gpMouseManager->update(true);
     writePrefs();
     return changed;
@@ -1362,12 +1362,12 @@ void resizeWindow(int windowX, int windowY)
 // pixel format. GetDesktopInfo's result is a named local.
 VA(0x00601a00, 0x31C)  // anchor-caller (SetFullScreenStatus) + dc order
 DC_ADDRESS(0x19a234, 0x1ac)
-static unsigned char ddSetFullScreenStatus(int newStatus)
+static unsigned char ddSetFullScreenStatus(int iNewStatus)
 {
-    int status = newStatus;
+    int status = iNewStatus;
     Bitmap16Bit savedScreen(800, 600);
 
-    if (gConfig.wc.bFullScreen == newStatus)
+    if (gConfig.wc.bFullScreen == iNewStatus)
         return 1;
     if (g_winGraphBusy)
         return 0;
