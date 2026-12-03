@@ -55,21 +55,21 @@ enum type_speed_catagory {
 // Combat value is computed from baseFightValue and forceModifier.
 struct type_monster_data {
 public:
-    long m_index;  // +0x00
-    TCreatureType m_type;  // +0x04
-    long m_number;  // +0x08
-    long m_originalNumber;  // +0x0c
-    long m_speed;  // +0x10
+    long index;  // +0x00
+    TCreatureType type;  // +0x04
+    long number;  // +0x08
+    long original_number;  // +0x0c
+    long speed;  // +0x10
     // +0x14 is alignment: Dreamcast type 0x5d4f and NH3API both place
     // the first double at +0x18 after speed at +0x10. The four-byte gap
     // is implicit under the proven eight-byte alignment.
-    double m_meleeModifier;  // +0x18
-    double m_finalMeleeModifier;  // +0x20
-    double m_rangedModifier;  // +0x28
-    double m_combatValuePerHit;  // +0x30
-    type_speed_catagory m_catagory;  // +0x38
-    long m_value;  // +0x3c
-    long m_totalValue;  // +0x40
+    double melee_modifier;  // +0x18
+    double final_melee_modifier;  // +0x20
+    double ranged_modifier;  // +0x28
+    double combat_value_per_hit;  // +0x30
+    type_speed_catagory catagory;  // +0x38
+    long value;  // +0x3c
+    long total_value;  // +0x40
     long getSpellDamage(SpellID spell, const hero* castingHero,
                           const hero* targetHero, long damage) const;
 
@@ -88,7 +88,7 @@ public:
     MAC_ADDRESS(0x02a760, 0x20)
     bool operator<(const type_monster_data& arg) const
     {
-        return m_value < arg.m_value;
+        return value < arg.value;
     }
 };
 SIZE(type_monster_data, 0x48);

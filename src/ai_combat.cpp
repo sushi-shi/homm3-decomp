@@ -39,14 +39,14 @@ DC_ADDRESS(0x029978, 0xb8)
 MAC_ADDRESS(0x025ea0, 0xcc)
 long type_monster_data::getEnchantmentValue(type_spell_choice& choice, const hero* castingHero, const hero* targetHero) const
 {
-    if (m_totalValue == 0)
+    if (total_value == 0)
         return 0;
     long turns = choice.duration;
     if (turns > 5)
         turns = 5;
-    long value = akSpellTraits[choice.spell].m_AI_value[choice.mastery];
-    float chance = getSpellWorkChance(choice.spell, m_type, castingHero, targetHero);
-    return static_cast<long>(value * turns * m_totalValue * chance / 500.0);
+    long spellValue = akSpellTraits[choice.spell].m_AI_value[choice.mastery];
+    float chance = getSpellWorkChance(choice.spell, type, castingHero, targetHero);
+    return static_cast<long>(spellValue * turns * total_value * chance / 500.0);
 }
 
 // E:\gamedcs\ai_combat.cpp:56
@@ -58,20 +58,20 @@ DC_ADDRESS(0x029a30, 0x162)
 MAC_ADDRESS(0x025f6c, 0x10c)
 void type_monster_data::castEnchantment(long spellValue, unsigned char increase)
 {
-    double previous = m_totalValue * m_combatValuePerHit;
+    double previous = total_value * combat_value_per_hit;
     // 64-bit local, not a long: retail spills the __alldiv result's
     // HIGH dword to a slot nothing ever reads (0x4258fa / 0x425a2c)
     // while consuming the low half straight out of eax.
     __int64 perCreature =
-        static_cast<__int64>(m_value) * spellValue / m_totalValue;
+        static_cast<__int64>(value) * spellValue / total_value;
     if (increase) {
-        m_totalValue += spellValue;
-        m_value += static_cast<long>(perCreature);
+        total_value += spellValue;
+        value += static_cast<long>(perCreature);
     } else {
-        m_totalValue -= spellValue;
-        m_value -= static_cast<long>(perCreature);
+        total_value -= spellValue;
+        value -= static_cast<long>(perCreature);
     }
-    m_combatValuePerHit = m_totalValue / previous;
+    combat_value_per_hit = total_value / previous;
 }
 
 VA(0x00423d00, 0xDA)
@@ -79,18 +79,18 @@ DC_ADDRESS(0x029b94, 0x116)
 MAC_ADDRESS(0x026078, 0x15c)
 long type_monster_data::getResurrectionValue(type_spell_choice& choice, const hero* castingHero) const
 {
-    if (m_originalNumber <= m_number)
+    if (original_number <= number)
         return 0;
-    if (getSpellWorkChance(choice.spell, m_type, castingHero, castingHero) == 0.0)
+    if (getSpellWorkChance(choice.spell, type, castingHero, castingHero) == 0.0)
         return 0;
-    long value = choice.getMasteryValue()
+    long hitPoints = choice.getMasteryValue()
                  + akSpellTraits[choice.spell].m_power_factor * choice.power;
     if (castingHero)
-        value += const_cast<hero*>(castingHero)->getHeroSpellBonus(
-            choice.spell, akCreatureTypeTraits[m_type].level, value);
-    long resurrected = min(static_cast<long>(value * m_combatValuePerHit) / m_value,
-                           m_originalNumber - m_number);
-    return resurrected * m_value;
+        hitPoints += const_cast<hero*>(castingHero)->getHeroSpellBonus(
+            choice.spell, akCreatureTypeTraits[type].level, hitPoints);
+    long resurrected = min(static_cast<long>(hitPoints * combat_value_per_hit) / value,
+                           original_number - number);
+    return resurrected * value;
 }
 
 // E:\gamedcs\ai_combat.cpp:110
@@ -103,9 +103,9 @@ void type_monster_data::castResurrection(
     const hero* castingHero)
 {
     long resurrected = getResurrectionValue(choice, castingHero)
-                       / m_value;
-    m_number += resurrected;
-    m_totalValue += resurrected * m_value;
+                       / value;
+    number += resurrected;
+    total_value += resurrected * value;
 }
 
 VA(0x00423de0, 0xB1)
@@ -113,19 +113,19 @@ DC_ADDRESS(0x029ce0, 0x10a)
 MAC_ADDRESS(0x026228, 0x140)
 long type_monster_data::getSpellDamage(SpellID spell, const hero* castingHero, const hero* targetHero, long damage) const
 {
-    if (m_totalValue == 0)
+    if (total_value == 0)
         return 0;
-    damage = static_cast<long>(getSpellWorkChance(spell, m_type, castingHero, targetHero) * damage);
+    damage = static_cast<long>(getSpellWorkChance(spell, type, castingHero, targetHero) * damage);
     if (damage == 0)
         return 0;
-    damage = modifySpellDamage(damage, spell, m_type);
+    damage = modifySpellDamage(damage, spell, type);
     if (damage == 0)
         return 0;
     damage = const_cast<hero*>(castingHero)->modifySpellDamage(spell, damage, NULL);
     if (damage == 0)
         return 0;
-    damage *= m_combatValuePerHit;
-    return min(damage, m_totalValue);
+    damage *= combat_value_per_hit;
+    return min(damage, total_value);
 }
 
 VA(0x00423ea0, 0x36)
@@ -133,13 +133,13 @@ DC_ADDRESS(0x029dec, 0x40)
 MAC_ADDRESS(0x026368, 0x48)
 long type_monster_data::takeDamage(long damage)
 {
-    if (m_totalValue < damage) {
-        damage = m_totalValue;
-        m_totalValue = 0;
-        m_number = 0;
+    if (total_value < damage) {
+        damage = total_value;
+        total_value = 0;
+        number = 0;
     } else {
-        m_totalValue -= damage;
-        m_number = (m_totalValue + m_value - 1) / m_value;
+        total_value -= damage;
+        number = (total_value + value - 1) / value;
     }
     return damage;
 }
@@ -270,35 +270,35 @@ void type_AI_combat_data::initializeCreatures(double baseModifier, const hero* e
         long speed = traits.speed + speedBonus;
         unsigned int attributes = traits.attributes;
 
-        unit.m_index = i;
-        unit.m_type = creature;
-        unit.m_number = current_army->numTroops[i];
-        unit.m_originalNumber = unit.m_number;
-        unit.m_speed = speed;
-        unit.m_value = static_cast<long>(
+        unit.index = i;
+        unit.type = creature;
+        unit.number = current_army->numTroops[i];
+        unit.original_number = unit.number;
+        unit.speed = speed;
+        unit.value = static_cast<long>(
             sqrt(hitPoints / traits.hitPoints)
             * traits.baseFightValue * forceModifier);
-        unit.m_totalValue = unit.m_value * unit.m_number;
-        unit.m_catagory = getCatagory(creature, speed);
-        unit.m_combatValuePerHit = static_cast<double>(unit.m_value)
+        unit.total_value = unit.value * unit.number;
+        unit.catagory = getCatagory(creature, speed);
+        unit.combat_value_per_hit = static_cast<double>(unit.value)
                                / hitPoints;
-        unit.m_meleeModifier = 0.2;
-        unit.m_finalMeleeModifier = 1.0;
-        unit.m_rangedModifier = 0.0;
+        unit.melee_modifier = 0.2;
+        unit.final_melee_modifier = 1.0;
+        unit.ranged_modifier = 0.0;
 
-        if (unit.m_catagory == const_ranged) {
+        if (unit.catagory == const_ranged) {
             if (!(attributes & creatureNoMeleePenalty)) {
-                unit.m_meleeModifier = 0.1;
-                unit.m_finalMeleeModifier = 0.7;
+                unit.melee_modifier = 0.1;
+                unit.final_melee_modifier = 0.7;
             }
-            unit.m_rangedModifier = archeryModifier;
+            unit.ranged_modifier = archeryModifier;
             if (attributes & creatureTwoAttacks)
-                unit.m_rangedModifier *= 2.0;
+                unit.ranged_modifier *= 2.0;
             if (wall_archery_penalty && creature != eCreatureArchMage)
-                unit.m_rangedModifier /= 2.0;
+                unit.ranged_modifier /= 2.0;
         }
 
-        total_combat_value += unit.m_totalValue;
+        total_combat_value += unit.total_value;
         creatures.push_back(unit);
     }
 
@@ -378,12 +378,12 @@ void type_AI_combat_data::adjustArmy(unsigned char dismissHero)
     }
     for (short i = static_cast<short>(creatures.size()); i-- > 0; ) {
         type_monster_data unit = creatures[i];
-        if (unit.m_index < 0)
+        if (unit.index < 0)
             continue;
-        if (unit.m_number == 0)
-            current_army->dismiss(unit.m_index);
+        if (unit.number == 0)
+            current_army->dismiss(unit.index);
         else
-            current_army->numTroops[unit.m_index] = unit.m_number;
+            current_army->numTroops[unit.index] = unit.number;
     }
 }
 
@@ -395,8 +395,8 @@ long type_AI_combat_data::getFastestSpeed() const
 {
     long fastest = 0;
     for (long i = creatures.size(); i-- > 0; )
-        if (creatures[i].m_number > 0)
-            fastest = max(fastest, creatures[i].m_speed);
+        if (creatures[i].number > 0)
+            fastest = max(fastest, creatures[i].speed);
     return fastest;
 }
 
@@ -454,9 +454,9 @@ DC_ADDRESS(0x02a7e4, 0x82)
 MAC_ADDRESS(0x026fac, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:71f41d05fd02,38.8298): DC 0x2a83c/0x2a83e reads both heroes directly; the getHero facade was inferred from an indistinguishable Mac load.
 void type_AI_combat_data::getAreaValue(type_spell_choice& choice, const type_AI_combat_data& defender, long damage, long extraTargets) const
 {
-    long targetIndex = defender.creatures[choice.m_target].m_index;
+    long targetIndex = defender.creatures[choice.m_target].index;
     for (unsigned i = 0; i < defender.creatures.size(); i++) {
-        if (abs(targetIndex - defender.creatures[i].m_index) != 1)
+        if (abs(targetIndex - defender.creatures[i].index) != 1)
             continue;
         long value = defender.creatures[i].getSpellDamage(choice.spell, current_hero,
                                                            defender.current_hero, damage);
@@ -531,9 +531,9 @@ DC_ADDRESS(0x02a9e8, 0x94)
 MAC_ADDRESS(0x027254, 0xc8)
 void type_AI_combat_data::castAreaEffect(type_spell_choice& choice, type_AI_combat_data& defender, long damage, long extraTargets) const
 {
-    long targetIndex = defender.creatures[choice.m_target].m_index;
+    long targetIndex = defender.creatures[choice.m_target].index;
     for (unsigned i = 0; i < defender.creatures.size(); i++) {
-        if (abs(targetIndex - defender.creatures[i].m_index) != 1)
+        if (abs(targetIndex - defender.creatures[i].index) != 1)
             continue;
         long value = defender.creatures[i].getSpellDamage(
             choice.spell, current_hero, defender.current_hero, damage);
@@ -577,7 +577,7 @@ MAC_ADDRESS(0x02744c, 0x4c)
 unsigned char type_AI_combat_data::hasCreature(TCreatureType creature) const
 {
     for (long i = creatures.size(); i-- > 0; ) {
-        if (creatures[i].m_type == creature && creatures[i].m_number > 0)
+        if (creatures[i].type == creature && creatures[i].number > 0)
             return 1;
     }
     return 0;
@@ -909,7 +909,7 @@ long type_AI_combat_data::inflictCatagoryDamage(long damage,
                                                type_speed_catagory catagory)
 {
     for (unsigned i = 0; i < creatures.size(); i++) {
-        if (creatures[i].m_catagory != catagory)
+        if (creatures[i].catagory != catagory)
             continue;
         damage -= creatures[i].takeDamage(damage);
         if (damage == 0)
@@ -926,14 +926,14 @@ long type_AI_combat_data::inflictMeleeDamage(long damage, long start, long speed
     long sum = 0;
     unsigned i;
     for (i = 0; i < creatures.size(); i++)
-        if (creatures[i].m_catagory >= start && creatures[i].m_catagory <= speedLimit)
-            sum += creatures[i].m_totalValue;
+        if (creatures[i].catagory >= start && creatures[i].catagory <= speedLimit)
+            sum += creatures[i].total_value;
     for (i = 0; i < creatures.size(); i++) {
-        if (creatures[i].m_catagory < start)
+        if (creatures[i].catagory < start)
             continue;
-        if (creatures[i].m_catagory > speedLimit)
+        if (creatures[i].catagory > speedLimit)
             continue;
-        long hits = creatures[i].m_totalValue;
+        long hits = creatures[i].total_value;
         if (hits <= 0)
             continue;
         long share = static_cast<long>(static_cast<double>(hits) * damage / sum);
@@ -954,8 +954,8 @@ void type_AI_combat_data::kill()
 {
     total_combat_value = 0;
     for (long i = creatures.size(); i-- > 0; ) {
-        creatures[i].m_number = 0;
-        creatures[i].m_totalValue = 0;
+        creatures[i].number = 0;
+        creatures[i].total_value = 0;
     }
 }
 
@@ -981,14 +981,14 @@ long type_AI_combat_data::getAttack(type_speed_catagory speedLimit, unsigned cha
 {
     long value = 0;
     for (long i = creatures.size(); i-- > 0; ) {
-        if (creatures[i].m_catagory > speedLimit)
+        if (creatures[i].catagory > speedLimit)
             continue;
-        if (!shootersBlocked && creatures[i].m_catagory == const_ranged)
-            value = static_cast<long>(creatures[i].m_number * creatures[i].m_value
-                                      * creatures[i].m_rangedModifier + value);
+        if (!shootersBlocked && creatures[i].catagory == const_ranged)
+            value = static_cast<long>(creatures[i].number * creatures[i].value
+                                      * creatures[i].ranged_modifier + value);
         else
-            value = static_cast<long>(creatures[i].m_number * creatures[i].m_value
-                                      * creatures[i].m_meleeModifier + value);
+            value = static_cast<long>(creatures[i].number * creatures[i].value
+                                      * creatures[i].melee_modifier + value);
     }
     return value;
 }
@@ -1000,7 +1000,7 @@ long type_AI_combat_data::getFinalMeleeValue() const
 {
     long value = 0;
     for (long i = creatures.size(); i-- > 0; )
-        value = static_cast<long>(creatures[i].m_totalValue * creatures[i].m_finalMeleeModifier + value);
+        value = static_cast<long>(creatures[i].total_value * creatures[i].final_melee_modifier + value);
     return value;
 }
 
@@ -1097,11 +1097,11 @@ bool type_AI_combat_data::chooseMelee(
 {
     long index;
     for (index = creatures.size(); index-- > 0; ) {
-        if (creatures[index].m_catagory > currentRound)
+        if (creatures[index].catagory > currentRound)
             continue;
-        if (creatures[index].m_catagory == const_ranged)
+        if (creatures[index].catagory == const_ranged)
             continue;
-        if (creatures[index].m_number > 0)
+        if (creatures[index].number > 0)
             break;
     }
     if (index < 0)
