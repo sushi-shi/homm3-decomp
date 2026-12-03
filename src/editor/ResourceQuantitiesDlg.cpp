@@ -2,7 +2,6 @@
 // 0x4b3442..0x4b39d6; Loki h3maped object 26). A taken quantity shows as
 // its magnitude with the take radio set.
 #include "editor/stdafx.h"
-#include "terrain.h"
 
 #include <stdio.h>
 

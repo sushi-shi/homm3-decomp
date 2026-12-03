@@ -4,7 +4,6 @@
 // may offer the random creatures too. A stack whose quantity is cleared
 // becomes empty.
 #include "editor/stdafx.h"
-#include "terrain.h"
 
 #include <assert.h>
 #include <stdio.h>

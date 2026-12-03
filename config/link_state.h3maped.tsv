@@ -8,14 +8,14 @@ imports	408
 rsrc	0
 code-exact	354
 code-order	527
-code-unplaced	4850
+code-unplaced	1770
 code-absent	4957
 data	15518
 data-unplaced	3117
 bss-conflicts	0
 untranslated	871
 code-nonexact	23232
-initializers	186
+initializers	116
 retail-code	1236494
 retail-data	431022
 retail-rsrc	458248

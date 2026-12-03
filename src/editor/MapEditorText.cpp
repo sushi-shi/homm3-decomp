@@ -6,7 +6,6 @@
 // Each reference's dynamic initializer stores the address of its group's
 // array element, so the definitions follow every group's index order.
 #include "editor/stdafx.h"
-#include "terrain.h"
 
 #include <assert.h>
 #include <string.h>
