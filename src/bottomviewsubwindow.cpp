@@ -174,7 +174,7 @@ void TBottomViewNewTurn::animate()
         return;
 
     unsigned long lastStep = m_lastStepTime;
-    if (GameTime::elapsedSince(lastStep) < m_frameDelay)
+    if (GameTime::ElapsedSince(lastStep) < m_frameDelay)
         return;
 
     ++m_frame;
@@ -930,7 +930,7 @@ MAC_ADDRESS(0x06236c, 0x2ec)
 void TBottomViewEnemyTurn::animate()
 {
     unsigned long lastStep = m_lastStepTime;
-    if (GameTime::elapsedSince(lastStep) < m_frameDelay)
+    if (GameTime::ElapsedSince(lastStep) < m_frameDelay)
         return;
 
     int numFrames = m_hourGlass->Sprite->GetNumFrames(0);

@@ -122,7 +122,7 @@ public:
     void saveFizzleSource(const SLimitData& limits)
     {
         saveFizzleSource(limits.iMinX, limits.iMinY,
-                         limits.width(), limits.height());
+                         limits.Width(), limits.Height());
     }
 
     // Original: heroWindowManager::FizzleForward; WinMgr.h:187
@@ -130,7 +130,7 @@ public:
     void fizzleForward(const SLimitData& limits, int fadeTime)
     {
         fizzleForward(limits.iMinX, limits.iMinY,
-                      limits.width(), limits.height(), fadeTime);
+                      limits.Width(), limits.Height(), fadeTime);
     }
 
     // DC WinMgr.h:193..200 proves the const-reference
@@ -140,14 +140,14 @@ public:
     void fizzleForwardX(const SLimitData& limits, int fadeTime)
     {
         fizzleForwardX(limits.iMinX, limits.iMinY,
-                       limits.width(), limits.height(), fadeTime);
+                       limits.Width(), limits.Height(), fadeTime);
     }
 
     DC_ADDRESS(0x070b40, 0x48)
     void saveFizzleSourceX(const SLimitData& limits)
     {
         saveFizzleSourceX(limits.iMinX, limits.iMinY,
-                          limits.width(), limits.height());
+                          limits.Width(), limits.Height());
     }
     // 0x6030c0, the fizzle buffer's release. Order-mapped between
     // FizzleForwardX and FadeToBlack and byte-shaped: it deletes

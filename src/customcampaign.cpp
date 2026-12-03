@@ -2522,7 +2522,7 @@ void TCampaignBrief::MapTextStruct::play()
         if (videoNeedsUpdate())
             videoDrawRects();
 
-        if (GameTime::isPast(nextScroll)) {
+        if (GameTime::IsPast(nextScroll)) {
             if (strip) {
                 if (redraw) {
                     if (scrollDelay)
@@ -2605,13 +2605,13 @@ void TCampaignBrief::MapTextStruct::play()
             nextScroll = GameTime::get() + g_campaignScrollInterval;
 
             if (speechDone
-                && GameTime::elapsedSince(speechEnd)
+                && GameTime::ElapsedSince(speechEnd)
                        >= g_campaignLingerMs
                 && textDone
-                && GameTime::elapsedSince(textEnd)
+                && GameTime::ElapsedSince(textEnd)
                        >= g_campaignLingerMs
                 && videoDone
-                && GameTime::elapsedSince(videoEnd)
+                && GameTime::ElapsedSince(videoEnd)
                        >= g_campaignVideoLingerMs)
                 finished = 1;
         }

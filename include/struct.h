@@ -69,7 +69,7 @@ public:
     // no part, which is what makes it a MAP distance. DC struct.h:120 proves
     // const type_point& p2.
     DC_ADDRESS(0x022fe4, 0x2e)
-    int distanceSquared(const type_point& p2) const
+    int DistanceSquared(const type_point& p2) const
     {
         int dx = x - p2.x;
         int dy = y - p2.y;
@@ -119,13 +119,13 @@ public:
         : iMinX(minx), iMinY(miny), iMaxX(maxx), iMaxY(maxy) {}
 
     DC_ADDRESS(0x023014, 0xa)
-    int width() const { return iMaxX - iMinX + 1; }
+    int Width() const { return iMaxX - iMinX + 1; }
 
     DC_ADDRESS(0x023020, 0xa)
-    int height() const { return iMaxY - iMinY + 1; }
+    int Height() const { return iMaxY - iMinY + 1; }
 
     DC_ADDRESS(0x0872a8, 0x32)
-    bool intersects(const SLimitData& check_limits) const
+    bool Intersects(const SLimitData& check_limits) const
     {
         return iMinX <= check_limits.iMaxX
             && iMaxX >= check_limits.iMinX
@@ -136,20 +136,20 @@ public:
     // Original: SLimitData::Contains; struct.h:293. Its native DC public
     // ?Contains@SLimitData@@QBA_NHH@Z proves the bool result.
     DC_ADDRESS(0x0639ec, 0x2a)
-    bool contains(int x, int y) const
+    bool Contains(int x, int y) const
     {
         return iMinX <= x && x <= iMaxX
             && iMinY <= y && y <= iMaxY;
     }
 
     DC_ADDRESS(0x0872dc, 0x16)
-    bool isEmpty() const
+    bool IsEmpty() const
     {
         return iMaxX < iMinX || iMaxY < iMinY;
     }
 
     DC_ADDRESS(0x02302c, 0x2c)
-    void clip(const SLimitData& clip_limits)
+    void Clip(const SLimitData& clip_limits)
     {
         if (iMinX < clip_limits.iMinX)
             iMinX = clip_limits.iMinX;
@@ -162,7 +162,7 @@ public:
     }
 
     DC_ADDRESS(0x04c968, 0x2c)
-    void include(const SLimitData& include_limits)
+    void Include(const SLimitData& include_limits)
     {
         if (iMinX > include_limits.iMinX)
             iMinX = include_limits.iMinX;
@@ -219,25 +219,25 @@ namespace GameTime {
     // family, inlined everywhere. The deadline is tested by the SIGN of the
     // difference, not an unsigned `Get() >= deadline`.
     DC_ADDRESS(0x01eec4, 0x10)
-    inline long elapsed(unsigned long stop, unsigned long start)
+    inline long Elapsed(unsigned long stop, unsigned long start)
     {
         return static_cast<long>(stop - start);
     }
 
     // DC struct.h:412 explicitly calls Get then Elapsed(stop, start).
     DC_ADDRESS(0x01eed4, 0x30)
-    inline long elapsedSince(unsigned long time)
+    inline long ElapsedSince(unsigned long time)
     {
-        return elapsed(get(), time);
+        return Elapsed(get(), time);
     }
 
     // DC public ?IsPast@GameTime@@YA_NK@Z proves native bool although
     // NB11 lowers its return record to T_UCHAR. DC struct.h:420 calls
     // ElapsedSince then tests the sign.
     DC_ADDRESS(0x01ef04, 0x24)
-    inline bool isPast(unsigned long time)
+    inline bool IsPast(unsigned long time)
     {
-        return elapsedSince(time) >= 0;
+        return ElapsedSince(time) >= 0;
     }
 
     // DC struct.h:438 - the frame-pacing step, a header inline expanded at
@@ -245,10 +245,10 @@ namespace GameTime {
     // `interval` on the left. DC struct.h:439 calls ElapsedSince before the
     // clamp/add at line442.
     DC_ADDRESS(0x04c994, 0x2c)
-    inline unsigned long nextFrameTime(unsigned long this_frame,
+    inline unsigned long NextFrameTime(unsigned long this_frame,
                                        long interval)
     {
-        long lag = elapsedSince(this_frame);
+        long lag = ElapsedSince(this_frame);
         if (interval > lag)
             lag = interval;
         return this_frame + lag;

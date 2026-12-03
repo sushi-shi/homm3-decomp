@@ -2045,7 +2045,7 @@ inline void combatManager::updateCombatArea(int x, int y, int width, int height)
 
 inline void combatManager::updateCombatArea(const SLimitData& area)
 {
-    gpWindowManager->updateScreen(area.iMinX, area.iMinY, area.width(), area.height());
+    gpWindowManager->updateScreen(area.iMinX, area.iMinY, area.Width(), area.Height());
 }
 
 inline bool combatManager::scrollTo(SLimitData, bool, bool, bool)

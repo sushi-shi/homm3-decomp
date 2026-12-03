@@ -388,7 +388,7 @@ void soundManager::waitSample(ds_memsample* sample, int time)
         time = 4000;
     unsigned long deadline = GameTime::get() + time;
     while (gpSoundManager->getSampleInfo(sample, SAMPLE_INFO_PLAYING)) {
-        if (GameTime::isPast(deadline))
+        if (GameTime::IsPast(deadline))
             return;
         process1WindowsMessage();
         pollSound();
@@ -599,7 +599,7 @@ void waitEndSample(SAMPLE2 sample2, int iMilliWait)
     unsigned long lWaitTil = GameTime::get() + iMilliWait;
     while (sample2.playSample && gpSoundManager->getSampleInfo(
                sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)) {
-        if (GameTime::isPast(lWaitTil))
+        if (GameTime::IsPast(lWaitTil))
             break;
         process1WindowsMessage();
         pollSound();

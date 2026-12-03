@@ -659,7 +659,7 @@ int TViewArmyWindow::windowHandler(message& msg)
         return MESSAGE_DISPATCH_FORWARD;
     }
 
-    if (GameTime::isPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
+    if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
         if (IsSiegeWeapon(ArmyType)) {
             SpriteWidget->NextRandomSiegeEngineFrame();
         } else {
@@ -667,7 +667,7 @@ int TViewArmyWindow::windowHandler(message& msg)
         }
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
-            GameTime::nextFrameTime(
+            GameTime::NextFrameTime(
                 glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT],
                 VIEW_ARMY_DELAY);
     }

@@ -1406,13 +1406,13 @@ DC_ADDRESS(0x05f058, 0x176)
 MAC_ADDRESS(0x0700d8, 0x2fc)
 int combatManager::getGridIndex(int x, int y) const
 {
-    if (combatManager::LeftHeroLimits.contains(x, y))
+    if (combatManager::LeftHeroLimits.Contains(x, y))
         return 252;
-    if (combatManager::RightHeroLimits.contains(x, y))
+    if (combatManager::RightHeroLimits.Contains(x, y))
         return 253;
-    if (combatManager::MainBuildingLimits.contains(x, y))
+    if (combatManager::MainBuildingLimits.Contains(x, y))
         return 254;
-    if (combatManager::UpperTowerLimits.contains(x, y))
+    if (combatManager::UpperTowerLimits.Contains(x, y))
         return 255;
 
     int px = x - 14;
@@ -2509,8 +2509,8 @@ void combatManager::makeCreaturesVanish()
         computeMaxExtent();
         x = Extent.iMinX;
         y = Extent.iMinY;
-        width = Extent.width();
-        height = Extent.height();
+        width = Extent.Width();
+        height = Extent.Height();
     }
 
     for (side = 0; side < 2; side++) {
@@ -2833,10 +2833,10 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
         saved.Grab(gpWindowManager->screenBitmap, x, y);
         missile->Draw(0, frame, 0, 0, width, height,
                       gpWindowManager->screenBitmap, x, y, false, true);
-        updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
+        updateArea.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 3717
-        updateArea.clip(combatManager::CombatAreaLimits);
+        updateArea.Clip(combatManager::CombatAreaLimits);
         updateCombatArea(updateArea);
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
@@ -2933,9 +2933,9 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
                       gpWindowManager->screenBitmap, x, y, flipped, true);
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 3865
-        updateArea.include(SLimitData(
+        updateArea.Include(SLimitData(
             x, y, x + width - 1, y + height - 1));
-        updateArea.clip(combatManager::CombatAreaLimits);
+        updateArea.Clip(combatManager::CombatAreaLimits);
         updateCombatArea(updateArea);  // DC 3874
         ++frame;
         if (frame >= missile->GetNumFrames(0))
@@ -3044,10 +3044,10 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
         // DC cmbtmgr.cpp:4008 calls the const bitmap-forwarding overload.
         missile->Draw(0, frame, 0, 0, width, height,
                       gpWindowManager->screenBitmap, x, y, flipped, true);
-        updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
+        updateArea.Include(SLimitData(x, y, x + width - 1, y + height - 1));
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 4016
-        updateArea.clip(combatManager::CombatAreaLimits);
+        updateArea.Clip(combatManager::CombatAreaLimits);
         updateCombatArea(updateArea);  // DC 4022
         GameTime::delayTil(nextFrameTime);
     }

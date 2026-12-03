@@ -65,7 +65,7 @@ int TDimensionDoorWindow::windowHandler(message& msg)
         return result;
 
     unsigned long lastFrame = glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (GameTime::elapsedSince(lastFrame) > 0) {
+    if (GameTime::ElapsedSince(lastFrame) > 0) {
         gpAdvManager->completeDraw(false);
         gpAdvManager->updateScreen(0, 0);
     }
@@ -203,7 +203,7 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
         return result;
 
     unsigned long lastFrame = glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-    if (GameTime::elapsedSince(lastFrame) > 0) {
+    if (GameTime::ElapsedSince(lastFrame) > 0) {
         gpAdvManager->completeDraw(false);
         gpAdvManager->updateScreen(0, 0);
     }

@@ -270,7 +270,7 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
             char tempText[256];
             sprintf(tempText,
                     g_generalText->GetText(GENERAL_TEXT_CHAT_PING_RESULT_FORMAT),
-                    GameTime::elapsedSince(
+                    GameTime::ElapsedSince(
                         static_cast<CPingMsg*>(pNetMsg)->m_pingTime));
             receiveChat(tempText, pNetMsg->m_from);
         }
@@ -836,7 +836,7 @@ unsigned char CChatManager::hasOldChat()
     if (msgCount == 0)
         return 0;
     unsigned long killTime = msgArray[currMsg].m_killTime;
-    return GameTime::elapsedSince(killTime) > 20000;
+    return GameTime::ElapsedSince(killTime) > 20000;
 }
 
 VA(0x00553df0, 0xE4)
@@ -848,7 +848,7 @@ void CChatManager::killOldChat()
     if (msgCount != 0) {
         GameTime::get();
         unsigned long killTime = msgArray[currMsg].m_killTime;
-        if (static_cast<unsigned long>(GameTime::elapsedSince(killTime))
+        if (static_cast<unsigned long>(GameTime::ElapsedSince(killTime))
                 > 20000) {
             msgArray[currMsg].m_killTime = 0;
             currMsg = getNextMsgNbr(currMsg);
@@ -860,7 +860,7 @@ void CChatManager::killOldChat()
             int i = 0;
             while (i < msgCount - 1) {
                 unsigned long nextKillTime = msgArray[msgNbr].m_killTime;
-                long elapsed = GameTime::elapsedSince(nextKillTime);
+                long elapsed = GameTime::ElapsedSince(nextKillTime);
                 if (elapsed <= 20000)
                     break;
                 if (!msgArray[msgNbr].m_isSystem)
@@ -950,7 +950,7 @@ void CChatManager::resumeTimeOuts()
 {
     for (int i = 0; i < 20; i++) {
         if (msgArray[i].m_killTime > 0)
-            msgArray[i].m_killTime += GameTime::elapsedSince(pauseTime);
+            msgArray[i].m_killTime += GameTime::ElapsedSince(pauseTime);
     }
     pauseTime = 0;
 }
@@ -1216,7 +1216,7 @@ void pollRemote()
     if (g_currentPlayer && g_currentPlayer->isLocalHuman()) {
         if (g_lastActiveUpdate == 0) {
             g_lastActiveUpdate = GameTime::get();
-        } else if (GameTime::elapsedSince(g_lastActiveUpdate)
+        } else if (GameTime::ElapsedSince(g_lastActiveUpdate)
                    > g_playerActiveUpdateInterval) {
             g_lastActiveUpdate = GameTime::get();
             CPlayerActiveMsg msg;
@@ -1423,7 +1423,7 @@ void CAnimatedDlg::tickAnimation()
 {
     unsigned long currentTime = GameTime::get();
     unsigned long lastTick = m_lastTick;
-    if (GameTime::elapsedSince(lastTick) >= 200) {
+    if (GameTime::ElapsedSince(lastTick) >= 200) {
         m_spriteFrame = (m_spriteFrame + 1)
                       % m_pSprite->GetNumFrames(m_seq);
         m_lastTick = currentTime;
@@ -1536,7 +1536,7 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
     CAnimatedDlg::handleMessage(msg);
     pollSound();
 
-    if (GameTime::elapsedSince(lastMsg) > 1000) {
+    if (GameTime::ElapsedSince(lastMsg) > 1000) {
         if (!g_dPlay->isHost()) {
             CReadyToPlayMsg readyMsg;
             transmitRemoteData(&readyMsg, NET_MESSAGE_RECIPIENT_ALL,
@@ -1545,7 +1545,7 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
         }
     }
 
-    if (GameTime::elapsedSince(startTime) >= 3000) {
+    if (GameTime::ElapsedSince(startTime) >= 3000) {
         CNetMsg* netMsg = GetRemoteData(true, NULL);
         if (netMsg) {
             CMessageKill killMsg(netMsg);
@@ -2672,7 +2672,7 @@ bool CTurnDuration::isExpired()
             && isOn()
             && m_pauseTime <= 0) {
         if (m_turnStartTime > 0
-                && GameTime::elapsedSince(m_turnStartTime) > m_currDuration)
+                && GameTime::ElapsedSince(m_turnStartTime) > m_currDuration)
             return true;
     }
     return false;
@@ -2707,7 +2707,7 @@ void CTurnDuration::checkForWarning()
 
     unsigned long currTime = GameTime::get();
     unsigned long lastWarned = m_lastWarned;
-    if (GameTime::elapsedSince(lastWarned) < m_nextWarning)
+    if (GameTime::ElapsedSince(lastWarned) < m_nextWarning)
         return;
 
     long timeLeft = m_turnStartTime - currTime + m_currDuration;
@@ -2821,7 +2821,7 @@ MAC_ADDRESS(0x215bc0, 0x68)
 void CTurnDuration::resume()
 {
     if (m_pauseTime != 0 && m_turnStartTime != 0) {
-        addTime(GameTime::elapsedSince(m_pauseTime));
+        addTime(GameTime::ElapsedSince(m_pauseTime));
         m_pauseTime = 0;
     }
 }

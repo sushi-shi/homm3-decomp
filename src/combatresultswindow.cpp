@@ -470,7 +470,7 @@ static int CombatResultsWindowHandler(message& msg)
     // DC445 calls IsPast, with its ElapsedSince delegation.
     unsigned long deadline = giDialogTimeout;
     if (deadline > 0
-        && GameTime::isPast(deadline)) {
+        && GameTime::IsPast(deadline)) {
         msg.codeY = DIALOG_RETURN_OK;
         exitFlag = 1;
     }

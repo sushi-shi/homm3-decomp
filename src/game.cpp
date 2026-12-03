@@ -8898,7 +8898,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         pConfirmMsg = GetRemoteData(true, NULL);
         CMessageKill kill(pConfirmMsg);
 
-        if (!pConfirmMsg && GameTime::elapsedSince(dataTimeOutStart)
+        if (!pConfirmMsg && GameTime::ElapsedSince(dataTimeOutStart)
                 > GAME_TRANSMIT_TIMEOUT) {
             ++retryCount;
             logFile.log(DATA_COMPGEN(
@@ -9096,7 +9096,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         pollSound();
         checkDoMain(0, 1);
 
-        if (GameTime::elapsedSince(lastDataReceiveTime)
+        if (GameTime::ElapsedSince(lastDataReceiveTime)
                 > GAME_TRANSMIT_TIMEOUT) {
             normalDialog(
                 g_generalText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),

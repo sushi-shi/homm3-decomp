@@ -4897,10 +4897,10 @@ int townManager::main(message& msg)
     // DC 5917 calls Get on its own line at function scope; 5918 and 5920
     // each subtract the timer from it again, so the difference is unnamed.
     unsigned long now = GameTime::get();
-    if (GameTime::elapsed(now, glTimers[0]) >= 0) {
+    if (GameTime::Elapsed(now, glTimers[0]) >= 0) {
         // DC townmgr.cpp:5920 calls max; retail 0x5d33c2 selects
         // the larger interval, keeping panorama updates 150 ms apart.
-        glTimers[0] += max(150, GameTime::elapsed(now, glTimers[0]));
+        glTimers[0] += max(150, GameTime::Elapsed(now, glTimers[0]));
         drawTown(1, 1, false);
     }
 

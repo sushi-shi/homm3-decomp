@@ -220,15 +220,15 @@ void combatManager::doAnimations()
     if (isQuickCombat())
         return;
 
-    if (GameTime::isPast(glTimers[0])) {
+    if (GameTime::IsPast(glTimers[0])) {
         pollSound();
         long interval = static_cast<long>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
         glTimers[0] =
-            GameTime::nextFrameTime(glTimers[0], interval);
+            GameTime::NextFrameTime(glTimers[0], interval);
     }
 
-    if (GameTime::isPast(glTimers[8])
+    if (GameTime::IsPast(glTimers[8])
             && !gbProcessingCombatAction) {
         gbProcessingCombatAction = 1;
         cycleCombatScreen();

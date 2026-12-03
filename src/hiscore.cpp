@@ -865,7 +865,7 @@ static int HighScoreWindowHandler(message& msg)
     }
     else {
         unsigned long now = GameTime::get();
-        if (GameTime::elapsed(now, g_highScoreWindow->lLastServe) <= 200)
+        if (GameTime::Elapsed(now, g_highScoreWindow->lLastServe) <= 200)
             return MESSAGE_DISPATCH_CONSUME;
 
         g_highScoreWindow->lLastServe = now;

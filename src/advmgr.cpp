@@ -1258,7 +1258,7 @@ int advManager::main(message& msg)
 
     if (!gbNoSound && gConfig.musicOn) {
         unsigned long ambientStamp = giForceSwitchMusic;
-        if (ambientStamp && GameTime::elapsedSince(ambientStamp) > 6000) {
+        if (ambientStamp && GameTime::ElapsedSince(ambientStamp) > 6000) {
             giForceSwitchMusic = 0;
             gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
@@ -1316,7 +1316,7 @@ int advManager::main(message& msg)
     } else {
         unsigned long lastFrame =
             glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
-        if (GameTime::isPast(lastFrame)) {
+        if (GameTime::IsPast(lastFrame)) {
             cursorFrameCount = 0;
             completeDraw(false);
             updateScreen(1, 0);
@@ -4033,7 +4033,7 @@ DATA(0x00691648) message g_updateScreenMessage;
 
 VA(0x0040f270, 0x7D)
 DC_ADDRESS(0x010520, 0x120)
-MAC_ADDRESS(0x00f6f0, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:e97a1d8db3b7,94.0217): GameTime::elapsed restores the signed predicate and delta Mac expands at 0xf72c/0xf758; the inline boundary grows the CW frame by 16 bytes.
+MAC_ADDRESS(0x00f6f0, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:e97a1d8db3b7,94.0217): GameTime::Elapsed restores the signed predicate and delta Mac expands at 0xf72c/0xf758; the inline boundary grows the CW frame by 16 bytes.
 void advManager::updateScreen(int bAllowIntermediateMouse, int bForceDraw)
 {
     gpWindowManager->updateScreen(ADVENTURE_SCREEN_X, ADVENTURE_SCREEN_Y,
@@ -4041,11 +4041,11 @@ void advManager::updateScreen(int bAllowIntermediateMouse, int bForceDraw)
                                   ADVENTURE_SCREEN_HEIGHT);
 
     unsigned long curTime = GameTime::get();
-    if (GameTime::elapsed(
+    if (GameTime::Elapsed(
             curTime, glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]) >= 0
         && !animCtrPaused) {
         ++animCtr;
-        unsigned long elapsedTime = GameTime::elapsed(
+        unsigned long elapsedTime = GameTime::Elapsed(
             curTime, glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(ADVENTURE_ANIMATION_INTERVAL, elapsedTime);
@@ -7038,7 +7038,7 @@ void advManager::updBottomView(bool force_update, bool bDrawWindow, unsigned cha
         return;
 
     unsigned long deadline = BottomViewOverrideEndTime;
-    if (GameTime::isPast(deadline))
+    if (GameTime::IsPast(deadline))
         BottomViewOverride = BVTYPE_NONE;
 
     int changed = 0;

@@ -1570,7 +1570,7 @@ VA(0x00577DE0, 0x228)
 MAC_ADDRESS(0x16f368, 0x49c)  // anchor-vtable vtbl 0x641d38 slot1 - the slot WindowHandler's inlined Man::Tick dispatches; Complete-only override shaped from the Dreamcast base Tick at 0x148130
 void t_map_list_update::tick()
 {
-    if (GameTime::elapsedSince(m_lastSendTime) < 75)
+    if (GameTime::ElapsedSince(m_lastSendTime) < 75)
         return;
 
     if (m_nextHeader < g_singleSelectionWindow->m_transferHeaders.size()) {
@@ -1671,7 +1671,7 @@ DC_ADDRESS(0x148130, 0x208)
 MAC_ADDRESS(0x16ffc0, 0x68c)  // anchor-vtable CNewPlayerUpdateProc vtbl 0x641d44 slot1
 void CNewPlayerUpdateProc::tick()
 {
-    if (GameTime::elapsedSince(m_lastSendTime) < 75)
+    if (GameTime::ElapsedSince(m_lastSendTime) < 75)
         return;
 
     if (m_nextHeader < g_singleSelectionWindow->m_headersA.size()) {
@@ -5959,7 +5959,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
             setCurrentMap(textIndex + currentIndex, true);
         } else if (map < SelectionHeaders.size()) {
             unsigned long lastClick = clickTime;
-            if (GameTime::elapsedSince(lastClick) < 400) {
+            if (GameTime::ElapsedSince(lastClick) < 400) {
                 *exitFlag = onBeginGame();
             } else {
                 clickTime = GameTime::get();
@@ -6648,7 +6648,7 @@ void TSingleSelectionWindow::onPingResponseMsg(CNetMsg* pNetMsg, bool inPopup)
     CPingResponseMsg* msg = static_cast<CPingResponseMsg*>(pNetMsg);
     char text[0x100];
     sprintf(text, g_generalText->GetText(GENERAL_TEXT_CHAT_PING_RESULT_FORMAT),
-            GameTime::elapsedSince(msg->m_pingTime));
+            GameTime::ElapsedSince(msg->m_pingTime));
     receiveChat(msg->m_dpidFrom, text, inPopup);
 }
 

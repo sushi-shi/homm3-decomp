@@ -456,7 +456,7 @@ DC_ADDRESS(0x1633d8, 0x202)
 MAC_ADDRESS(0x1b0510, 0x230)
 void textEntryWidget::SetupDisplayString(char* cCore, unsigned short inCursorIndex)
 {
-    if (GameTime::isPast(glTimers[0])) {
+    if (GameTime::IsPast(glTimers[0])) {
         cursorFlashOn = static_cast<signed char>(1 - cursorFlashOn);
         glTimers[0] = GameTime::get() + 360;
     }

@@ -200,7 +200,7 @@ int TLevelUpWindow::windowHandler(message& msg)
     pollSound();
 
     unsigned long deadline = giDialogTimeout;
-    if (deadline && GameTime::isPast(deadline)) {
+    if (deadline && GameTime::IsPast(deadline)) {
         msg.id = MESSAGE_WIDGET;
         gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
         msg.codeY = widget::WIDGET_END_DIALOG;

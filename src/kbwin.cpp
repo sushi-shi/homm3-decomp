@@ -411,7 +411,7 @@ DC_ADDRESS(0x0e806c, 0x2c)
 MAC_ADDRESS(0x20fc68, 0x40)
 void GameTime::delayTil(unsigned long time)
 {
-    while (!GameTime::isPast(time)) {
+    while (!GameTime::IsPast(time)) {
         process1WindowsMessage();
         pollSound();
     }

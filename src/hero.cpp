@@ -6229,7 +6229,7 @@ bool hero::isInIdentifyRange(const type_point& location) const
 
         // Dreamcast hero.cpp:6395 passes location as the DistanceSquared
         // receiver and the constructed hero point as its argument.
-        if (location.distanceSquared(heroLocation) < range * range)
+        if (location.DistanceSquared(heroLocation) < range * range)
             return true;
     }
     return false;

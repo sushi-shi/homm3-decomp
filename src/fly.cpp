@@ -201,8 +201,8 @@ int army::Fly(int destIndex)
                 gpCombatManager->SaveScreenPostGrid->Draw(
                            gpCombatManager->Extent.iMinX,
                            gpCombatManager->Extent.iMinY,
-                           gpCombatManager->Extent.width(),
-                           gpCombatManager->Extent.height(),
+                           gpCombatManager->Extent.Width(),
+                           gpCombatManager->Extent.Height(),
                            gpWindowManager->screenBitmap->GetMap(0, 0),
                            gpCombatManager->Extent.iMinX,
                            gpCombatManager->Extent.iMinY,
@@ -216,9 +216,9 @@ int army::Fly(int destIndex)
                 gpCombatManager->SaveBiggestExtent = false;
                 bool scrolled = gpCombatManager->scrollTo(
                     gpCombatManager->Extent, true, true, true);
-                ttlExtent.include(gpCombatManager->Extent);
+                ttlExtent.Include(gpCombatManager->Extent);
                 GameTime::delayTil(glTimers[0]);
-                glTimers[0] = GameTime::nextFrameTime(glTimers[0], flyPeriod);
+                glTimers[0] = GameTime::NextFrameTime(glTimers[0], flyPeriod);
                 if (!scrolled)
                     gpCombatManager->updateCombatArea(ttlExtent);
             }

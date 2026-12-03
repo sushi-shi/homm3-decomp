@@ -201,7 +201,7 @@ void advManager::SummonBoat(TSkillMastery level)
                 && theBoat->mapY < map_origin.y + 17) {
                 SLimitData boatLimits(32 * (theBoat->mapX - map_origin.x) - 32, 32 * (theBoat->mapY - map_origin.y) - 32,
                                       32 * ((theBoat->mapX - map_origin.x) + 3), 32 * ((theBoat->mapY - map_origin.y) + 2));
-                boatLimits.clip(g_advMapViewLimits);
+                boatLimits.Clip(g_advMapViewLimits);
                 gpWindowManager->saveFizzleSourceX(boatLimits);
                 completeDraw(false);
                 gpWindowManager->fizzleForwardX(boatLimits, -1);
@@ -225,7 +225,7 @@ void advManager::SummonBoat(TSkillMastery level)
 
         SLimitData boatLimits(((x - map_origin.x) - 1) * 32, ((y - map_origin.y) - 1) * 32,
                               ((x - map_origin.x) + 3) * 32, ((y - map_origin.y) + 2) * 32);
-        boatLimits.clip(g_advMapViewLimits);
+        boatLimits.Clip(g_advMapViewLimits);
 
         SAMPLE2 sample = loadPlaySample(traits.m_sample);
         gpWindowManager->saveFizzleSourceX(boatLimits);
@@ -284,7 +284,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
             32 * (theBoat.mapY - map_origin.y) - 32,
             32 * (theBoat.mapX - map_origin.x + 3),
             32 * (theBoat.mapY - map_origin.y + 2));
-        boatLimits.clip(g_advMapViewLimits);
+        boatLimits.Clip(g_advMapViewLimits);
 
         SAMPLE2 sample = loadPlaySample(traits.m_sample);
         gpWindowManager->saveFizzleSourceX(boatLimits);
@@ -462,10 +462,10 @@ void advManager::TownGate(TSkillMastery level)
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->onSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 type_point townLoc = gpGame->getTown(i)->getLocation();
-                if (heroLoc.distanceSquared(townLoc)
+                if (heroLoc.DistanceSquared(townLoc)
                     < closestDistance2) {
                     closestDistance2
-                        = heroLoc.distanceSquared(townLoc);
+                        = heroLoc.DistanceSquared(townLoc);
                     closestTown = i;
                 }
             }

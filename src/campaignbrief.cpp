@@ -1028,13 +1028,13 @@ static int CampaignBriefHandler(message& msg)
         g_campaignBriefFlashLeft = 6;
         g_campaignBriefReady = 0;
         g_campaignBriefFlashTime =
-            GameTime::nextFrameTime(GameTime::get(), 125);
+            GameTime::NextFrameTime(GameTime::get(), 125);
     }
 
     if (g_campaignBriefFlashLeft) {
-        if (GameTime::isPast(g_campaignBriefFlashTime)) {
+        if (GameTime::IsPast(g_campaignBriefFlashTime)) {
             g_campaignBriefFlashTime =
-                GameTime::nextFrameTime(g_campaignBriefFlashTime, 125);
+                GameTime::NextFrameTime(g_campaignBriefFlashTime, 125);
             --g_campaignBriefFlashLeft;
 
             for (int i = 0;

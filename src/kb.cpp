@@ -359,7 +359,7 @@ void pollSound()
     if (!gbInPollSound) {
         gbInPollSound = 1;
         gpMouseManager->checkUpdate();
-        if (GameTime::isPast(glTimers[7])) {
+        if (GameTime::IsPast(glTimers[7])) {
             const int fastCycleType = 3;
             if (giCycleType == 1
                 || giCycleType == fastCycleType)
@@ -386,7 +386,7 @@ void pollSound()
                     gpAdvManager->riverTileset[4]->ColorCycle(0xf0, 0xf8, -1);
             }
         }
-        if (GameTime::isPast(glTimers[5])) {
+        if (GameTime::IsPast(glTimers[5])) {
             glTimers[5] = GameTime::get() + 60;
             pollRemote();
             g_turnDuration.checkForWarning();
@@ -2044,8 +2044,8 @@ int normalDialogHandler(message& msg)
     if (gpAdvManager && gpAdvManager->advWindow)
         gpAdvManager->advWindow->animateBottomView(1);
     if (!giDialogTimeout && g_turnDuration.isExpired()) {
-        if (GameTime::elapsedSince(giNormalDialogStart) < 15000)
-            giDialogTimeout = 15000 - GameTime::elapsedSince(giNormalDialogStart);
+        if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
+            giDialogTimeout = 15000 - GameTime::ElapsedSince(giNormalDialogStart);
         else
             return exitNormalDialog(msg);
     }
@@ -2056,9 +2056,9 @@ int normalDialogHandler(message& msg)
             if (handler) {
                 handler->checkHandleNet(1, &msgReceived);
                 if (msgReceived && handler->getAbortPopupMsg()) {
-                    if (GameTime::elapsedSince(giNormalDialogStart) < 15000)
+                    if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
                         giDialogTimeout =
-                            15000 - GameTime::elapsedSince(giNormalDialogStart);
+                            15000 - GameTime::ElapsedSince(giNormalDialogStart);
                     else
                         return exitNormalDialog(msg);
                 }
@@ -2189,7 +2189,7 @@ DC_ADDRESS(0x0e206c, 0x1ee)
 MAC_ADDRESS(0x112404, 0x25c)
 int eventWindowHandler(message& msg)
 {
-    if (giDialogTimeout && GameTime::isPast(giDialogTimeout)) {
+    if (giDialogTimeout && GameTime::IsPast(giDialogTimeout)) {
         msg.id = MESSAGE_WIDGET;
         gpWindowManager->dialogReturn = DIALOG_RETURN_TIMEOUT;
         msg.codeY = widget::WIDGET_END_DIALOG;

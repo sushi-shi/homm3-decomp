@@ -3510,7 +3510,7 @@ void combatManager::doBolt(int bHandleResets, int iSourceX, int iSourceY,
                 updBRY = 555;
 
             GameTime::delayTil(delayTil);
-            delayTil = GameTime::nextFrameTime(delayTil, iDelay);
+            delayTil = GameTime::NextFrameTime(delayTil, iDelay);
             // DC 0x154ed8/0x154eec retain these facades.
             if (!gpCombatManager->scrollTo(updTLX, updTLY,
                     updBRX - updTLX + 1, updBRY - updTLY + 1,
@@ -4554,12 +4554,12 @@ void combatManager::earthquake(int level)
                     y - blast->GetHeight() / 2,
                     x - blast->GetWidth() / 2 + blast->GetWidth() - 1,
                     y - blast->GetHeight() / 2 + blast->GetHeight() - 1);
-                Extent.clip(combatManager::CombatAreaLimits);
+                Extent.Clip(combatManager::CombatAreaLimits);
                 if (frame == g_earthquakeImpactFrame) {
                     damageWall(H3_ENUM_DECODE(TWallTargetId, i), counts[i]);
                 }
                 blast->Draw(0, frame, 0, 0,
-                            Extent.width(), Extent.height(),
+                            Extent.Width(), Extent.Height(),
                             gpWindowManager->screenBitmap,
                             x - blast->GetWidth() / 2, y - blast->GetHeight() / 2,
                             false, true);

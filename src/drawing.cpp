@@ -478,8 +478,8 @@ void combatManager::updateCombatArea()
         gpWindowManager->updateScreen(
             combatManager::CombatAreaLimits.iMinX,
             combatManager::CombatAreaLimits.iMinY,
-            combatManager::CombatAreaLimits.width(),
-            combatManager::CombatAreaLimits.height());
+            combatManager::CombatAreaLimits.Width(),
+            combatManager::CombatAreaLimits.Height());
     }
 }
 
@@ -705,16 +705,16 @@ int combatManager::updateGrid(int bPostGridIsClean, int bSetupGrid)
                 for (i = 0; i < COMBAT_GRID_CELLS; i++) {
                     if (iLastDrawGridShade[i] != iCurDrawGridShade[i]
                             || iCurDrawGridShade[i]) {
-                        updateLimits.include(cell[i].limits());
+                        updateLimits.Include(cell[i].limits());
                     }
                 }
 
-                updateLimits.clip(combatManager::GridAreaLimits);
+                updateLimits.Clip(combatManager::GridAreaLimits);
 
                 SaveScreenPreGrid->Draw(
                     updateLimits.iMinX - 58,
                     updateLimits.iMinY - 86,
-                    updateLimits.width(), updateLimits.height(),
+                    updateLimits.Width(), updateLimits.Height(),
                     SaveScreenPostGrid, updateLimits.iMinX, updateLimits.iMinY,
                     false);
                 update = 1;
@@ -877,21 +877,21 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
 
     for (i = 0; i < oldHexes.size(); ++i) {
         const hexcell& tcell = cell[oldHexes[i]];
-        Extent.include(SLimitData(tcell.hexULX, tcell.hexULY,
+        Extent.Include(SLimitData(tcell.hexULX, tcell.hexULY,
                                   tcell.hexULX + 44,
                                   tcell.hexULY + 51));
     }
     for (i = 0; i < hexes.size(); ++i) {
         const hexcell& tcell = cell[hexes[i]];
-        Extent.include(SLimitData(tcell.hexULX, tcell.hexULY,
+        Extent.Include(SLimitData(tcell.hexULX, tcell.hexULY,
                                   tcell.hexULX + 44,
                                   tcell.hexULY + 51));
     }
 
-    Extent.clip(combatManager::CombatAreaLimits);
+    Extent.Clip(combatManager::CombatAreaLimits);
     SaveScreenPostGrid->Draw(
         Extent.iMinX, Extent.iMinY,
-        Extent.width(), Extent.height(),
+        Extent.Width(), Extent.Height(),
         gpWindowManager->screenBitmap,
         Extent.iMinX, Extent.iMinY, false);
     drawFrame(false, false, false, 0, true, false);
@@ -987,7 +987,7 @@ void combatManager::drawFrame(bool update,
             if (bLimitCreatureEffect || bLimitDraw || LimitToExtent) {
                 SaveScreenPostGrid->Draw(
                     Extent.iMinX, Extent.iMinY,
-                    Extent.width(), Extent.height(),
+                    Extent.Width(), Extent.Height(),
                     gpWindowManager->screenBitmap,
                     Extent.iMinX, Extent.iMinY, false);
             } else {
@@ -1115,7 +1115,7 @@ void combatManager::drawFrame(bool update,
 
     if (bDoDelayTil) {
         GameTime::delayTil(glTimers[0]);
-        glTimers[0] = GameTime::nextFrameTime(
+        glTimers[0] = GameTime::NextFrameTime(
             glTimers[0],
             static_cast<long>(
                 iDelay
@@ -1128,7 +1128,7 @@ void combatManager::drawFrame(bool update,
             return;
         }
 
-        Extent.clip(combatManager::CombatAreaLimits);
+        Extent.Clip(combatManager::CombatAreaLimits);
         updateCombatArea(Extent);
     }
 
@@ -1342,7 +1342,7 @@ int combatManager::drawArcher(const CSprite* sprite, int sequence, int frame,
     }
 
     if (LimitToExtent) {
-        if (!limits->intersects(Extent))
+        if (!limits->Intersects(Extent))
             return 0;
     }
 
@@ -1375,7 +1375,7 @@ int combatManager::drawCreature(const CSprite* sprite, int sequence, int frame,
     }
 
     if (LimitToExtent) {
-        if (!psLimitData->intersects(Extent))
+        if (!psLimitData->Intersects(Extent))
             return 0;
     }
 
@@ -1401,7 +1401,7 @@ int combatManager::drawCreatureAlpha(const CSprite* sprite, int sequence,
             return 0;
     }
     if (LimitToExtent) {
-        if (!psLimitData->intersects(Extent))
+        if (!psLimitData->Intersects(Extent))
             return 0;
     }
     sprite->DrawCreatureAlpha(sequence, frame, 0, 0,
@@ -1430,7 +1430,7 @@ int combatManager::drawCombatHero(const CSprite* sprite, int sequence,
     }
 
     if (LimitToExtent) {
-        if (!psLimitData->intersects(Extent))
+        if (!psLimitData->Intersects(Extent))
             return 0;
     }
 
@@ -1451,21 +1451,21 @@ int combatManager::drawSpellEffect(const CSprite* sprite, int frame,
 {
     SLimitData limits(x, y, x + sprite->GetWidth() - 1,
                       y + sprite->GetHeight() - 1);
-    limits.clip(combatManager::CombatAreaLimits);
+    limits.Clip(combatManager::CombatAreaLimits);
 
     // DC drawing.cpp:1809 calls ScrollTo before extent accumulation; the
     // fixed-viewport helper emits no code.
     scrollTo(limits, true, true, true);
 
     if (SaveBiggestExtent) {
-        Extent.include(limits);
+        Extent.Include(limits);
     }
 
     if (ComputeExtentOnly)
         return 0;
 
     if (LimitToExtent) {
-        if (!limits.intersects(Extent))
+        if (!limits.Intersects(Extent))
             return 0;
     }
 
@@ -1486,17 +1486,17 @@ int combatManager::drawSpriteObject(const CSprite* sprite, int frame,
     SLimitData limits(x, y, x + sprite->GetWidth() - 1,
                       y + sprite->GetHeight() - 1);
 
-    limits.clip(combatManager::CombatAreaLimits);
+    limits.Clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
-        Extent.include(limits);
+        Extent.Include(limits);
     }
 
     if (ComputeExtentOnly)
         return 0;
 
     if (LimitToExtent) {
-        if (!limits.intersects(Extent))
+        if (!limits.Intersects(Extent))
             return 0;
     }
 
@@ -1556,17 +1556,17 @@ int combatManager::drawWall(const Bitmap816* image, int x, int y,
 {
     SLimitData psLimitData(dx, dy, dx + w - 1, dy + h - 1);
 
-    psLimitData.clip(combatManager::CombatAreaLimits);
+    psLimitData.Clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
-        Extent.include(psLimitData);
+        Extent.Include(psLimitData);
     }
 
     if (ComputeExtentOnly)
         return 0;
 
     if (LimitToExtent) {
-        if (!psLimitData.intersects(Extent))
+        if (!psLimitData.Intersects(Extent))
             return 0;
     }
 
@@ -1584,17 +1584,17 @@ int combatManager::drawObject(const Bitmap816* image, int x, int y)
                       x + image->GetWidth() - 1,
                       y + image->GetHeight() - 1);
 
-    psLimitData.clip(combatManager::CombatAreaLimits);
+    psLimitData.Clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
-        Extent.include(psLimitData);
+        Extent.Include(psLimitData);
     }
 
     if (ComputeExtentOnly)
         return 0;
 
     if (LimitToExtent) {
-        if (!psLimitData.intersects(Extent))
+        if (!psLimitData.Intersects(Extent))
             return 0;
     }
 
@@ -1613,7 +1613,7 @@ int combatManager::drawMoatOverlay(int index)
         s_wallTraits[combatTown->townType][WALL_TRAITS_ROW_MOAT];
     SLimitData moatExtent(tcell.hexULX, tcell.hexULY + 36,
                            tcell.hexULX + 43, tcell.hexULY + 41);
-    moatExtent.clip(combatManager::CombatAreaLimits);
+    moatExtent.Clip(combatManager::CombatAreaLimits);
 
     Bitmap816* image = wallImages[WALL_TRAITS_ROW_MOAT][0];
     if (!image)
@@ -1623,15 +1623,15 @@ int combatManager::drawMoatOverlay(int index)
         traits.m_x, traits.m_y,
         traits.m_x + image->GetWidth() - 1,
         traits.m_y + image->GetHeight() - 1);
-    moatExtent.clip(imageExtent);
-    if (moatExtent.isEmpty())
+    moatExtent.Clip(imageExtent);
+    if (moatExtent.IsEmpty())
         return 0;
 
     if (SaveBiggestExtent)
-        Extent.include(moatExtent);
+        Extent.Include(moatExtent);
     if (ComputeExtentOnly)
         return 0;
-    if (LimitToExtent && !moatExtent.intersects(Extent))
+    if (LimitToExtent && !moatExtent.Intersects(Extent))
         return 0;
 
     int sourceX;
@@ -1650,7 +1650,7 @@ int combatManager::drawMoatOverlay(int index)
     }
 
     image->Draw(sourceX, sourceY,
-                moatExtent.width(), moatExtent.height(),
+                moatExtent.Width(), moatExtent.Height(),
                 gpWindowManager->screenBitmap,
                 moatExtent.iMinX, moatExtent.iMinY, true);
     return 1;
@@ -1733,7 +1733,7 @@ void combatManager::computeMaxExtent()
         }
     }
 
-    Extent.clip(combatManager::CombatAreaLimits);
+    Extent.Clip(combatManager::CombatAreaLimits);
 }
 
 VA(0x00495f50, 0x17c)
@@ -1763,9 +1763,9 @@ void combatManager::computeExtent(const CSprite* sprite, int sequence,
     psLimitData->iMaxY = y + sprite->GetCroppedY(sequence, frame)
         + sprite->GetCroppedHeight(sequence, frame) - 1;
 
-    psLimitData->clip(combatManager::CombatAreaLimits);
+    psLimitData->Clip(combatManager::CombatAreaLimits);
     if (SaveBiggestExtent)
-        Extent.include(*psLimitData);
+        Extent.Include(*psLimitData);
 }
 
 VA(0x004960d0, 0x76a)
@@ -1817,7 +1817,7 @@ void combatManager::cycleCombatScreen()
                     && (stack->currFrameType == cs_fidget
                         || (stack->currFrameType == cs_wait
                             && stack->stdIcon->GetNumFrames(cs_fidget) > 0
-                            && GameTime::elapsedSince(stack->iLastFidgetTime)
+                            && GameTime::ElapsedSince(stack->iLastFidgetTime)
                                 > stack->sMonFrameInfo.iFidgetFrequency))) {
                 markCreatureEffect(side, slot);
                 cyclingCreatures = 1;
@@ -1878,7 +1878,7 @@ void combatManager::cycleCombatScreen()
                 PlayDoh[side] = 0;
             }
         } else if (cmbtHeroFrameType[side] == chs_stand
-                   && GameTime::elapsedSince(
+                   && GameTime::ElapsedSince(
                           cmbtHeroLastFidgetTime[side]) > COMBAT_HERO_FIDGET_TIME) {
             bHeroEffect[side] = 1;
             nextCmbtHeroFrameType[side] = chs_fidget;
@@ -1944,7 +1944,7 @@ void combatManager::cycleCombatScreen()
     drawFrame(true, true, false, 0, true, false);
     GameTime::get();
     glTimers[8] =
-        GameTime::nextFrameTime(glTimers[8], 100);
+        GameTime::NextFrameTime(glTimers[8], 100);
 }
 
 VA(0x00496840, 0x1c5)

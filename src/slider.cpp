@@ -177,7 +177,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
     status &= ~WIDGET_SELECTED;
     draw();
     unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
-    while (GameTime::elapsedSince(repeatTime) <= 0) {
+    while (GameTime::ElapsedSince(repeatTime) <= 0) {
         pollSound();
         process1WindowsMessage();
         repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
@@ -200,7 +200,7 @@ int slider::main(message& msg)
 {
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
         unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
-        if (GameTime::elapsedSince(repeatTime) > 0)
+        if (GameTime::ElapsedSince(repeatTime) > 0)
             return Deselect(&msg);
     }
 

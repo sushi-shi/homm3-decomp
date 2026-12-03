@@ -283,7 +283,7 @@ static int MainMenuHandler(message& msg)
 
     if (!done) {
         if (g_lobbyLaunched) {
-            if (GameTime::elapsedSince(g_lastDiskSpaceCheck) > 10000) {
+            if (GameTime::ElapsedSince(g_lastDiskSpaceCheck) > 10000) {
                 gpWindowManager->dialogReturn = TMainMenu::NEW_GAME_ID;
                 done = 1;
             }

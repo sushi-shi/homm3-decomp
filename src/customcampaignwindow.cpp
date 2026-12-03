@@ -245,7 +245,7 @@ int TCustomCampaignWindow::onWidgetDeselect(int id, bool& exitFlag)
         row = id - 100;
     m_selected = row;
 
-    if (GameTime::elapsedSince(m_lastClickTime) < 400) {
+    if (GameTime::ElapsedSince(m_lastClickTime) < 400) {
         if (acceptSelection()) {
             exitFlag = true;
             gpWindowManager->dialogReturn = 1;

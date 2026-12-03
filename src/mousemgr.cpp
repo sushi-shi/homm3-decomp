@@ -547,8 +547,8 @@ void mouseManager::checkUpdate()
     // keeps the on-screen reset in a separate else block.
     if (IsIconic(hwndApp))
         return;
-    if (GameTime::isPast(updateTime) && !isBusy()) {
-        updateTime = GameTime::nextFrameTime(updateTime, 33);
+    if (GameTime::IsPast(updateTime) && !isBusy()) {
+        updateTime = GameTime::NextFrameTime(updateTime, 33);
         update(false);
         if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
             if (CurrentX < 0 || CurrentX >= 800
@@ -565,8 +565,8 @@ void mouseManager::checkUpdate()
             }
         }
     }
-    if (GameTime::isPast(animateTime) && !isBusy()) {
-        animateTime = GameTime::nextFrameTime(animateTime, 100);
+    if (GameTime::IsPast(animateTime) && !isBusy()) {
+        animateTime = GameTime::NextFrameTime(animateTime, 100);
         if (Set == SPELL_SET) {
             loadFrame((Frame + 1) % Sprite->GetNumFrames(0));
             update(true);

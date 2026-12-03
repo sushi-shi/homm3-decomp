@@ -339,7 +339,7 @@ MAC_ADDRESS(0x080adc, 0x6c)
 void TCombatWindow::clearCombatMessages()
 {
     if (m_combatMessageCount
-        && GameTime::elapsedSince(m_combatMessageTime) >= 3000) {
+        && GameTime::ElapsedSince(m_combatMessageTime) >= 3000) {
         m_combatMessageCount = 0;
         combatMessage(
             DATA_COMPGEN(0x00691210, combatRolloverEmptyText, ""), false, false);
@@ -427,7 +427,7 @@ void TCombatWindow::combatMessage(const char* new_text,
 
     if (!keep) {
         if (m_combatMessageCount > 0
-                && GameTime::elapsedSince(m_combatMessageTime) < 3000
+                && GameTime::ElapsedSince(m_combatMessageTime) < 3000
                 && !priority)
             return;
         setRollover(new_text);

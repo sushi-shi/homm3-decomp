@@ -729,7 +729,7 @@ DC_ADDRESS(0x100e94, 0x3a)
 void TMultiPlayerWindow::CheckSessions()
 {
     if (sessTimer
-        && GameTime::elapsedSince(sessTimer) > sessionRefreshTimeout) {
+        && GameTime::ElapsedSince(sessTimer) > sessionRefreshTimeout) {
         RefreshSessions();
         sessTimer = GameTime::get();
     }

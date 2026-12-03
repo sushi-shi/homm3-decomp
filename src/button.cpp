@@ -133,7 +133,7 @@ int button::main(message& msg)
 {
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
         unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
-        if (GameTime::elapsedSince(repeatTime) > 0)
+        if (GameTime::ElapsedSince(repeatTime) > 0)
             return Deselect(msg);
     }
     if (m_sleepCount > 0)

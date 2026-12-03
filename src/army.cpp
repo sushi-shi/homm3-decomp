@@ -1089,8 +1089,8 @@ void army::animateMissile(army* armyToAttack)
                                   gpWindowManager->screenBitmap, x, y,
                                   targetX < startX, true);
                 // DC army.cpp:1326-1327: Include, then Clip.
-                updateArea.include(SLimitData(x, y, x + width - 1, y + height - 1));
-                updateArea.clip(combatManager::CombatAreaLimits);
+                updateArea.Include(SLimitData(x, y, x + width - 1, y + height - 1));
+                updateArea.Clip(combatManager::CombatAreaLimits);
                 // DC army.cpp:1335/1336 retains the extent calls.
                 if (!gpCombatManager->scrollTo(updateArea, true, true, true))
                     gpCombatManager->updateCombatArea(updateArea);
@@ -3728,7 +3728,7 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
         destY - explosion->GetHeight() / 2,
         destX - explosion->GetWidth() / 2 + explosion->GetWidth() - 1,
         destY - explosion->GetHeight() / 2 + explosion->GetHeight() - 1);
-    gpCombatManager->Extent.clip(combatManager::CombatAreaLimits);
+    gpCombatManager->Extent.Clip(combatManager::CombatAreaLimits);
 
     for (long frame = 0; frame < explosion->GetNumFrames(0); frame++) {
         if (frame == combatManager::WALL_EXPLOSION_HIT_FRAME
@@ -3736,8 +3736,8 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
             gpCombatManager->damageWall(wall, levelsDestroyed);
         gpCombatManager->drawFrame(false, false, true, 100, false, true);
         explosion->Draw(0, frame, 0, 0,
-                        gpCombatManager->Extent.width(),
-                        gpCombatManager->Extent.height(),
+                        gpCombatManager->Extent.Width(),
+                        gpCombatManager->Extent.Height(),
                         gpWindowManager->screenBitmap,
                         destX - explosion->GetWidth() / 2,
                         destY - explosion->GetHeight() / 2, false, true);
@@ -3998,8 +3998,8 @@ void army::playAnimation(int sequence, int nframes, int start_frame)
         SLimitData frame = bounds;
         gpCombatManager->SaveScreenPostGrid->Draw(
             frame.iMinX, frame.iMinY,
-            frame.width(),
-            frame.height(),
+            frame.Width(),
+            frame.Height(),
             gpWindowManager->screenBitmap,
             frame.iMinX, frame.iMinY, false);
 
@@ -4014,7 +4014,7 @@ void army::playAnimation(int sequence, int nframes, int start_frame)
         gpCombatManager->Extent.iMinX -= 17;
         gpCombatManager->Extent.iMaxX += 17;
         bounds = gpCombatManager->Extent;
-        frame.include(bounds);
+        frame.Include(bounds);
         gpCombatManager->Extent = frame;
 
         gpCombatManager->LimitToExtent = 1;
@@ -4022,12 +4022,12 @@ void army::playAnimation(int sequence, int nframes, int start_frame)
         gpCombatManager->LimitToExtent = 0;
         GameTime::delayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
-            = GameTime::nextFrameTime(
+            = GameTime::NextFrameTime(
                 glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT], frameDelay);
         gpWindowManager->updateScreen(
             frame.iMinX, frame.iMinY,
-            frame.width(),
-            frame.height());
+            frame.Width(),
+            frame.Height());
     }
 
     if (nframes > 0)
