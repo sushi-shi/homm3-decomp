@@ -585,7 +585,7 @@ CHeroWindowEx::CHeroWindowEx(int winX, int winY, int winWidth, int winHeight,
                              unsigned winType)
     : heroWindow(winX, winY, winWidth, winHeight, winType)
 {
-    m_rolloverId = -1;
+    m_lastIMHoverID = -1;
 }
 
 VA_COMPGEN(0x005ff6b0, 0x21, SCALAR_DELETING_DTOR, CHeroWindowEx)
@@ -602,8 +602,8 @@ unsigned char CHeroWindowEx::processHover(int mouseX, int mouseY)
     int id = -1;
     if (hit)
         id = hit->id;
-    if (id != m_rolloverId) {
-        m_rolloverId = id;
+    if (id != m_lastIMHoverID) {
+        m_lastIMHoverID = id;
         const char* text = "";
         if (hit) {
             text = hit->getHelpText();

@@ -187,7 +187,7 @@ public:
 // row here, and the three claims in between were each one slot low.
 class CHeroWindowEx : public heroWindow {
 public:
-    int m_rolloverId;   // +0x4c, -1 in the ctor, latched by ProcessHover
+    int m_lastIMHoverID;   // +0x4c, -1 in the ctor, latched by ProcessHover
 
     CHeroWindowEx(int winX, int winY, int winWidth, int winHeight, unsigned winType);
 
