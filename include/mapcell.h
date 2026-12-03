@@ -421,11 +421,11 @@ SIZE(type_skeleton_info, 4);
 // 4..12, signed resource 13..16, a 14-bit guard count, and custom at bit 31.
 struct MapArtifactInfo {
 public:
-    ArtifactPrices m_price : 4;
-    TCreatureType m_guard : 9;
-    EGameResource m_resourcePrice : 4;
-    unsigned long m_guardQty : 14;
-    unsigned long m_custom : 1;
+    ArtifactPrices price : 4;
+    TCreatureType guard : 9;
+    EGameResource resource_price : 4;
+    unsigned long guard_qty : 14;
+    unsigned long custom : 1;
 };
 SIZE(MapArtifactInfo, 4);
 
@@ -1354,30 +1354,30 @@ inline bool ExtraInfoUnion::playerKnowsCell(short player) const
 // artifact event/appraisal paths. The value-returning helper tests the top
 // bit.
 DC_ADDRESS(0x09c778, 0x8)
-inline bool ExtraInfoUnion::isCustomized() const { return m_artifactInfo.m_custom != 0; }
+inline bool ExtraInfoUnion::isCustomized() const { return m_artifactInfo.custom != 0; }
 
 DC_ADDRESS(0x09c780, 0xa)
 inline TCreatureType ExtraInfoUnion::getArtifactDefender() const
 {
-    return H3_ENUM_DECODE(TCreatureType, m_artifactInfo.m_guard);
+    return H3_ENUM_DECODE(TCreatureType, m_artifactInfo.guard);
 }
 
 DC_ADDRESS(0x09c78c, 0xc)
 inline ArtifactPrices ExtraInfoUnion::getArtifactPrice() const
 {
-    return H3_ENUM_DECODE(ArtifactPrices, m_artifactInfo.m_price);
+    return H3_ENUM_DECODE(ArtifactPrices, m_artifactInfo.price);
 }
 
 DC_ADDRESS(0x09c798, 0xa)
 inline enum EGameResource ExtraInfoUnion::getArtifactResourceCost() const
 {
-    return m_artifactInfo.m_resourcePrice;
+    return m_artifactInfo.resource_price;
 }
 
 DC_ADDRESS(0x09c7a4, 0x10)
 inline bool ExtraInfoUnion::isDefendedArtifact() const
 {
-    return m_artifactInfo.m_price == const_artifact_defended;
+    return m_artifactInfo.price == const_artifact_defended;
 }
 
 // DC MapCell.h:959/964; DoEventCampfire proves the short size truncation and

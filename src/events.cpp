@@ -814,7 +814,7 @@ void advManager::fightForArtifact(hero* currentHero, NewmapCell* cell,
                                   type_point point, bool humanPlayer)
 {
     TCreatureType monsterType = cell->getArtifactDefender();
-    int amount = cell->m_artifactInfo.m_guardQty;
+    int amount = cell->m_artifactInfo.guard_qty;
     short artifact = cell->getArtifactIndex();
 
     if (humanPlayer) {

@@ -1027,13 +1027,13 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
     switch (cell->m_type) {
     case ARTIFACT:
         legacy.m_value = cell->m_extraInfo;
-        cell->m_artifactInfo.m_custom = legacy.m_artifactInfo.m_custom;
-        if (!cell->m_artifactInfo.m_custom) {
-            cell->m_artifactInfo.m_guard =
+        cell->m_artifactInfo.custom = legacy.m_artifactInfo.m_custom;
+        if (!cell->m_artifactInfo.custom) {
+            cell->m_artifactInfo.guard =
                 legacy.m_artifactInfo.m_guard;
-            cell->m_artifactInfo.m_resourcePrice =
+            cell->m_artifactInfo.resource_price =
                 legacy.m_artifactInfo.m_resourcePrice;
-            cell->m_artifactInfo.m_guardQty =
+            cell->m_artifactInfo.guard_qty =
                 legacy.m_artifactInfo.m_guardQty;
         }
         break;

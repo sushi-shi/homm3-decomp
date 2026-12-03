@@ -989,7 +989,7 @@ static inline int valueOfMapArtifact(const hero* currentHero, NewmapCell* cell)
 
     if (info->isDefendedArtifact()) {
         armyGroup monsters(info->getArtifactDefender(),
-                           info->m_artifactInfo.m_guardQty);
+                           info->m_artifactInfo.guard_qty);
         return aiValueOfCombat(currentHero, NULL, monsters, NULL, cell) + value;
     }
 

@@ -3980,7 +3980,7 @@ static void randomizeArtifact(NewmapCell* cell)
 {
     if (!cell->isCustomized()) {
         random(0, 99);
-        cell->m_artifactInfo.m_price = const_free_artifact;
+        cell->m_artifactInfo.price = const_free_artifact;
     }
 }
 
