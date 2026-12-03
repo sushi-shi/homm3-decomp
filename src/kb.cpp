@@ -438,7 +438,7 @@ bool InitializeArtifactTraitsTable();
 bool initializeVCDescriptions();
 bool initializeLCDescriptions();
 bool initializeTurnDurationText();
-unsigned char initializeCreatureAnimationTraitsTable();
+unsigned char InitializeCreatureAnimationTraitsTable();
 bool initializeArtifactEventText();
 bool initializeRandomSignText();
 unsigned char InitializeCampaignMapTraitsTable();
@@ -3404,7 +3404,7 @@ static unsigned char loadGameData()
         return 0;
     if (!initializeHelpText())
         return 0;
-    if (!initializeCreatureAnimationTraitsTable())
+    if (!InitializeCreatureAnimationTraitsTable())
         return 0;
     if (!initializeNeutralBuildingText())
         return 0;

@@ -10,7 +10,7 @@
 #include "resourcemanager.h"
 #include "textresource.h"
 
-static void initializeCreatureAnimationTraits(int id,
+static void InitializeCreatureAnimationTraits(int id,
     const std::vector<char*, std::allocator<char*> >& row);
 
 // The parse target. File-static (the Dreamcast dump publishes only the
@@ -31,7 +31,7 @@ const SMonFrameInfo (&g_monFrameInfo)[150] = g_monFrameInfoTable;
 VA(0x0050c810, 0x1E9)
 DC_ADDRESS(0x0fe598, 0x1cc)
 MAC_ADDRESS(0x131a88, 0x37c)
-unsigned char initializeCreatureAnimationTraitsTable()
+unsigned char InitializeCreatureAnimationTraitsTable()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x0067ff28, cranimSpreadsheetName, "cranim.txt"));
@@ -44,73 +44,73 @@ unsigned char initializeCreatureAnimationTraitsTable()
     int id = 0;
     int row = 2;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 6; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 14; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 13; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
     row += 3;
     { for (int t = 0; t < 4; ++t) {
-        initializeCreatureAnimationTraits(id, sheet->GetRow(row));
+        InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     } }
@@ -121,7 +121,7 @@ unsigned char initializeCreatureAnimationTraitsTable()
 VA(0x0050ca00, 0x126)
 DC_ADDRESS(0x0fe764, 0x270)
 MAC_ADDRESS(0x131e04, 0x194)
-static void initializeCreatureAnimationTraits(int id,
+static void InitializeCreatureAnimationTraits(int id,
     const std::vector<char*, std::allocator<char*> >& row)
 {
     SMonFrameInfo& traits = g_monFrameInfoTable[id];
