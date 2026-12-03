@@ -105,28 +105,28 @@ private:
 
     // Dreamcast ArmyType; DC CodeView proves TCreatureType and retail
     // keeps this four-byte field at +0x60. Upgrade below is int.
-    TCreatureType m_armyType;
-    int m_armySize;
+    TCreatureType ArmyType;
+    int ArmySize;
     // Inferred helpers; no native record. The combat constructor passes the
     // morale to its description through getMorale(), and createLuckWidget
     // limits getLuck(): retail holds both values the way an inlined getter's
     // result is held (TViewArmyWindow constructor 97.80 -> 99.02).
-    int getMorale() const { return m_morale; }
-    int getLuck() const { return m_luck; }
-    int m_morale;
-    std::string m_moraleHelp;
-    int m_luck;
-    std::string m_luckHelp;
-    int m_upgrade;
-    unsigned char m_showingUpgradeButton;
-    unsigned char m_showingDismissButton;
-    unsigned char m_showingOkButton;
+    int getMorale() const { return morale; }
+    int getLuck() const { return luck; }
+    int morale;
+    std::string morale_help;
+    int luck;
+    std::string luck_help;
+    int Upgrade;
+    unsigned char ShowingUpgradeButton;
+    unsigned char ShowingDismissButton;
+    unsigned char ShowingOkButton;
     // The three flag bytes leave one byte of natural four-byte alignment
     // before Influence. DC records 14 real members and no padding field.
-    int m_influence[3];
-    int m_duration[3];
-    bitmapBackedTextWidget* m_rolloverWidget;
-    iconWidget* m_spriteWidget;
+    int Influence[3];
+    int Duration[3];
+    bitmapBackedTextWidget* RolloverWidget;
+    iconWidget* SpriteWidget;
 
 };
 SIZE(TViewArmyWindow, 0xb8);

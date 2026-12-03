@@ -95,11 +95,11 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
                                  bool showOk)
     : CAdvPopup(x0, y0, 298, 311,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-      m_armyType(thisArmy->armyType),
-      m_armySize(thisArmy->numTroops),
-      m_showingUpgradeButton(0),
-      m_showingDismissButton(0),
-      m_showingOkButton(showOk)
+      ArmyType(thisArmy->armyType),
+      ArmySize(thisArmy->numTroops),
+      ShowingUpgradeButton(0),
+      ShowingDismissButton(0),
+      ShowingOkButton(showOk)
 {
     // The stack's OWN traits row is the copy embedded in army at +0x74
     // (army.h's sMonInfo slice); the table row is the unmodified one.
@@ -184,14 +184,14 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // another order.
     // DC lines 98/107 append the returned strings, and retail retains the
     // append calls. Complete reloads ArmyType for each added creature arg.
-    m_moraleHelp += group->getMoraleDescription(
-        m_armyType, getMorale(), thisHero, ourTown,
+    morale_help += group->getMoraleDescription(
+        ArmyType, getMorale(), thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain,
         groupAlignments);
 
     createLuckWidget(thisArmy->getLuck(0));
-    m_luckHelp += group->getLuckDescription(
-        m_armyType, m_luck, thisHero, ourTown,
+    luck_help += group->getLuckDescription(
+        ArmyType, luck, thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain);
 
     createSpellInfluenceWidgets(thisArmy);
@@ -267,17 +267,17 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
                                  unsigned char groupAlignments)
     : CAdvPopup(x0, y0, 298, 311,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-      m_armyType(group->m_armyTypes[iarmy]),
-      m_armySize(group->numTroops[iarmy]),
-      m_showingOkButton(showOk)
+      ArmyType(group->m_armyTypes[iarmy]),
+      ArmySize(group->numTroops[iarmy]),
+      ShowingOkButton(showOk)
 {
     if (!showOk) {
         upgrade = -1;
         showDismiss = 0;
     }
-    m_upgrade = upgrade;
+    Upgrade = upgrade;
 
-    const TCreatureTypeTraits* typeTraits = &akCreatureTypeTraits[m_armyType];
+    const TCreatureTypeTraits* typeTraits = &akCreatureTypeTraits[ArmyType];
     TCreatureTypeTraits traits = *typeTraits;
 
     Widgets.reserve(NWIDGETS);
@@ -285,14 +285,14 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     createBackgroundWidget(thisHero);
 
     // DC line 159 passes the literal 2 to GetArmyName for a plural name.
-    createNameWidget(getArmyName(m_armyType, 2));
+    createNameWidget(getArmyName(ArmyType, 2));
 
-    int townType = gpGame->getAlignment(m_armyType);
+    int townType = gpGame->getAlignment(ArmyType);
     createPortraitWidget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                            group->numTroops[iarmy]);
 
     if (thisHero)
-        thisHero->applyCreatureStatBonuses(m_armyType, &traits);
+        thisHero->applyCreatureStatBonuses(ArmyType, &traits);
 
     createAttackWidget(typeTraits->attackSkill, traits.attackSkill);
     createDefenseWidget(typeTraits->defenseSkill, traits.defenseSkill);
@@ -303,13 +303,13 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     createMoraleWidget(group->getArmyMorale(
         iarmy, thisHero, thisTown, -1, groupAlignments, 0));
-    m_moraleHelp = group->getMoraleDescription(
-        m_armyType, m_morale, thisHero, thisTown,
+    morale_help = group->getMoraleDescription(
+        ArmyType, morale, thisHero, thisTown,
         NULL, NULL, -1, groupAlignments);
 
     createLuckWidget(group->getArmyLuck(iarmy, thisHero, thisTown, -1, 1));
-    m_luckHelp = group->getLuckDescription(
-        m_armyType, m_luck, thisHero, thisTown,
+    luck_help = group->getLuckDescription(
+        ArmyType, luck, thisHero, thisTown,
         NULL, NULL, -1);
 
     if (showOk)
@@ -317,11 +317,11 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     if (upgrade != -1) {
         createUpgradeWidget();
-        m_showingUpgradeButton = 1;
+        ShowingUpgradeButton = 1;
     }
     if (showDismiss) {
         createDismissWidget();
-        m_showingDismissButton = 1;
+        ShowingDismissButton = 1;
     } else if (upgrade == -1 && traits.special_ability) {
         Widgets.push_back(new textWidget(
             20, 232, 192, 41, traits.special_ability, "smalfont.fnt",
@@ -330,7 +330,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     createRolloverWidget();
 
-    MEMSET_LOCAL(m_influence, -1, sizeof(m_influence), 3, i);
+    MEMSET_LOCAL(Influence, -1, sizeof(Influence), 3, i);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -342,8 +342,8 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     // The upgrade button greys itself out when the player cannot pay.
     if (upgrade != -1) {
         long cost[NUM_RESOURCES];
-        getUpgradeCost(m_armyType,
-                         TCreatureType(upgrade), m_armySize, cost);
+        getUpgradeCost(ArmyType,
+                         TCreatureType(upgrade), ArmySize, cost);
         for (int i = 0; i < NUM_RESOURCES; i++) {
             if (g_currentPlayer->resources[i] < cost[i]) {
                 widgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
@@ -360,10 +360,10 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
                                  unsigned char showOk)
     : CAdvPopup(x0, y0, 298, 311,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-      m_armyType(TCreatureType(armyType)),
-      m_showingUpgradeButton(0),
-      m_showingDismissButton(0),
-      m_showingOkButton(showOk)
+      ArmyType(TCreatureType(armyType)),
+      ShowingUpgradeButton(0),
+      ShowingDismissButton(0),
+      ShowingOkButton(showOk)
 {
     const TCreatureTypeTraits* traits = &akCreatureTypeTraits[armyType];
 
@@ -396,7 +396,7 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
     createRolloverWidget();
 
     int i;
-    MEMSET(m_influence, -1, sizeof(m_influence), i);
+    MEMSET(Influence, -1, sizeof(Influence), i);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
@@ -499,7 +499,7 @@ DATA(0x0068c660) static int g_lastViewArmyHoverId = -1;
 //
 // DC lines 412/511-583 prove the shared exit flag. On Windows the help-text
 // stores use assign, the rollover spell is a const reference to its
-// m_influence slot, and the dialog/rollover texts call GetText directly
+// Influence slot, and the dialog/rollover texts call GetText directly
 // (the Dreamcast build uses operator=, TTextResource::operator[] and a
 // copied spell value).
 // E:\gamedcs\viewarmywindow.cpp:404
@@ -524,36 +524,36 @@ int TViewArmyWindow::windowHandler(message& msg)
             std::string text;
             switch (helpID) {
             case g_moraleHelpIndex:
-                if (m_morale > 0) {
+                if (morale > 0) {
                     text.assign(formatString(g_moraleInfo[3], g_moraleInfo[0]));
                     resType = RES_GOOD_MORALE;
-                } else if (m_morale == 0) {
+                } else if (morale == 0) {
                     text.assign(formatString(g_moraleInfo[3], g_moraleInfo[1]));
                     resType = RES_NEUTRAL_MORALE;
                 } else {
                     text.assign(formatString(g_moraleInfo[3], g_moraleInfo[2]));
                     resType = RES_BAD_MORALE;
                 }
-                if (m_moraleHelp.length() == 0)
+                if (morale_help.length() == 0)
                     text += g_moraleInfo[23];
                 else
-                    text += m_moraleHelp;
+                    text += morale_help;
                 break;
             case g_luckHelpIndex:
-                if (m_luck > 0) {
+                if (luck > 0) {
                     text.assign(formatString(g_luckInfo[3], g_luckInfo[0]));
                     resType = RES_GOOD_LUCK;
-                } else if (m_luck == 0) {
+                } else if (luck == 0) {
                     text.assign(formatString(g_luckInfo[3], g_luckInfo[1]));
                     resType = RES_NEUTRAL_LUCK;
                 } else {
                     text.assign(formatString(g_luckInfo[3], g_luckInfo[2]));
                     resType = RES_BAD_LUCK;
                 }
-                if (m_luckHelp.length() == 0)
+                if (luck_help.length() == 0)
                     text += g_luckInfo[18];
                 else
-                    text += m_luckHelp;
+                    text += luck_help;
                 break;
             default:
                 if (helpID >= 0)
@@ -572,9 +572,9 @@ int TViewArmyWindow::windowHandler(message& msg)
                 int amount;
                 amount = 0;
                 int upgradeType;
-                upgradeType = m_upgrade;
-                getUpgradeCost(m_armyType, TCreatureType(upgradeType),
-                                 m_armySize, cost);
+                upgradeType = Upgrade;
+                getUpgradeCost(ArmyType, TCreatureType(upgradeType),
+                                 ArmySize, cost);
                 int resource;
                 for (resource = 5; resource >= 0; resource--) {
                     if (cost[resource] > 0)
@@ -611,9 +611,9 @@ int TViewArmyWindow::windowHandler(message& msg)
                 if (helpID >= 0) {
                     if (hoverID >= AFFECTING_SPELLS_0_ID
                         && hoverID <= AFFECTING_SPELLS_2_ID
-                        && m_influence[hoverID - AFFECTING_SPELLS_0_ID] != -1) {
+                        && Influence[hoverID - AFFECTING_SPELLS_0_ID] != -1) {
                         const int& spell =
-                            m_influence[hoverID - AFFECTING_SPELLS_0_ID];
+                            Influence[hoverID - AFFECTING_SPELLS_0_ID];
                         if (spell == SPELL_BIND)
                             sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
@@ -633,7 +633,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                             sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_ROUNDS_FORMAT),
                                     akSpellTraits[spell].m_name,
-                                    m_duration[hoverID - AFFECTING_SPELLS_0_ID]);
+                                    Duration[hoverID - AFFECTING_SPELLS_0_ID]);
                         rollover = gText;
                     } else {
                         rollover = g_viewArmyHelp[helpID].m_text;
@@ -642,12 +642,12 @@ int TViewArmyWindow::windowHandler(message& msg)
             } else {
                 gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
             }
-            m_rolloverWidget->setText(rollover);
+            RolloverWidget->setText(rollover);
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-            gpWindowManager->updateScreen(x + m_rolloverWidget->x,
-                                          y + m_rolloverWidget->y,
-                                          m_rolloverWidget->width,
-                                          m_rolloverWidget->height);
+            gpWindowManager->updateScreen(x + RolloverWidget->x,
+                                          y + RolloverWidget->y,
+                                          RolloverWidget->width,
+                                          RolloverWidget->height);
         }
     }
 
@@ -660,10 +660,10 @@ int TViewArmyWindow::windowHandler(message& msg)
     }
 
     if (GameTime::isPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
-        if (IsSiegeWeapon(m_armyType)) {
-            m_spriteWidget->nextRandomSiegeEngineFrame();
+        if (IsSiegeWeapon(ArmyType)) {
+            SpriteWidget->nextRandomSiegeEngineFrame();
         } else {
-            m_spriteWidget->nextRandomFrame();
+            SpriteWidget->nextRandomFrame();
         }
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
@@ -742,10 +742,10 @@ void TViewArmyWindow::createPortraitWidget(const char* spriteName,
         g_creatureBackgroundNames[townType + 1],
         0x800));
 
-    m_spriteWidget = new iconWidget(
+    SpriteWidget = new iconWidget(
         21, 48, 100, 130, SPRITE_ID, spriteName, 0, 2, false, 0,
         iconWidget::ICON_STYLE_CREATURE);
-    Widgets.push_back(m_spriteWidget);
+    Widgets.push_back(SpriteWidget);
 
     if (count > 0) {
         sprintf(gText, "%d", count);
@@ -825,7 +825,7 @@ void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
 
     int low = traits.damageLowBound;
     int high = traits.damageHighBound;
-    if (ourHero != NULL && m_armyType == eCreatureBallista) {
+    if (ourHero != NULL && ArmyType == eCreatureBallista) {
         low *= ourHero->getPrimarySkill(ePriSkillAttack) + 1;
         high *= ourHero->getPrimarySkill(ePriSkillAttack) + 1;
     }
@@ -946,11 +946,11 @@ DC_ADDRESS(0x1927d4, 0xb8)
 MAC_ADDRESS(0x2023cc, 0x130)
 void TViewArmyWindow::createMoraleWidget(int newMorale)
 {
-    m_morale = newMorale;
+    morale = newMorale;
     Widgets.push_back(new iconWidget(
         23, 189, 42, 38, MORALE_ID,
         DATA_COMPGEN(0x0068c68c, viewArmyMoraleIcons, "imrl42.def"),
-        limit(-3, m_morale, 3) + 3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        limit(-3, morale, 3) + 3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 }
 
 // DC shows the same store-then-reload ownership as createMoraleWidget.
@@ -958,7 +958,7 @@ DC_ADDRESS(0x19288c, 0x74)
 MAC_ADDRESS(0x2024fc, 0x130)
 void TViewArmyWindow::createLuckWidget(int newLuck)
 {
-    m_luck = newLuck;
+    luck = newLuck;
     Widgets.push_back(new iconWidget(
         77, 189, 42, 38, LUCK_ID,
         DATA_COMPGEN(0x0068c680, viewArmyLuckIcons, "ilck42.def"),
@@ -982,15 +982,15 @@ void TViewArmyWindow::createSpellInfluenceWidgets(const army* thisArmy)
 
     for (int xp = 0; xp < NSPELLS; ++xp) {
         if (spell < thisArmy->SpellInfluenceQueue.size()) {
-            m_influence[xp] = thisArmy->SpellInfluenceQueue[spell];
-            m_duration[xp] = thisArmy->getSpellTime(m_influence[xp]);
+            Influence[xp] = thisArmy->SpellInfluenceQueue[spell];
+            Duration[xp] = thisArmy->getSpellTime(Influence[xp]);
             Widgets.push_back(new iconWidget(
                 widgetX, 186, 48, 36, widgetId,
                 DATA_COMPGEN(0x006700a4, viewArmySpellIcons, "spellint.def"),
-                m_influence[xp] + 1, 0, false, 0,
+                Influence[xp] + 1, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
         } else {
-            m_influence[xp] = -1;
+            Influence[xp] = -1;
         }
         ++widgetId;
         ++spell;
@@ -1057,11 +1057,11 @@ DC_ADDRESS(0x192bdc, 0x78)
 MAC_ADDRESS(0x202cf8, 0xec)
 void TViewArmyWindow::createRolloverWidget()
 {
-    m_rolloverWidget = new bitmapBackedTextWidget(
+    RolloverWidget = new bitmapBackedTextWidget(
         7, 285, 284, 19, NULL, "smalfont.fnt",
         DATA_COMPGEN(0x0068c674, viewArmyRolloverBack, "VARBack.pcx"),
         font::PRIMARY, ROLLOVER_ID, 1, 8);
-    Widgets.push_back(m_rolloverWidget);
+    Widgets.push_back(RolloverWidget);
 }
 
 // COMDAT pairing: basic_string<char>::assign(const basic_string&, size_t,
