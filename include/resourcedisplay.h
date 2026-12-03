@@ -42,7 +42,7 @@ public:
     };
 
 private:
-    unsigned char m_isSmall;
+    unsigned char IsSmall;
 
 public:
     // Dreamcast places IsSmall immediately before three alignment
@@ -50,12 +50,12 @@ public:
     char m_paddingBeforeResourceWidgets[3];
 
 private:
-    textWidget* m_resourceWidgets[NUM_RESOURCES];
+    textWidget* ResourceWidgets[NUM_RESOURCES];
 
 public:
-    border* m_resourceIconWidgets[NUM_RESOURCES];
-    bitmapBorder* m_backgroundWidget;
-    textWidget* m_dayWidget;
+    border* ResourceIconWidgets[NUM_RESOURCES];
+    bitmapBorder* BackgroundWidget;
+    textWidget* DayWidget;
 
     TResourceDisplay(heroWindow* parent, bool isSmall);
     virtual ~TResourceDisplay();

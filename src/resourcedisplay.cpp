@@ -27,24 +27,24 @@ VA(0x00558ba0, 0x2A1)
 DC_ADDRESS(0x120c54, 0x294)
 MAC_ADDRESS(0x151684, 0x328)  // anchor-global
 TResourceDisplay::TResourceDisplay(heroWindow* parent, bool isSmall)
-    : m_isSmall(isSmall)
+    : IsSmall(isSmall)
 {
-    if (m_isSmall) {
+    if (IsSmall) {
         initialize(7, 0x23f, 0x2e2, 0x16, parent);
     } else {
         initialize(3, 0x23f, 0x31a, 0x16, parent);
     }
     if (isSmall) {
-        m_backgroundWidget = new bitmapBorder(
+        BackgroundWidget = new bitmapBorder(
             0, 0, 0x2e2, 0x16, 1000, "kresbar.pcx", 0x800);
     } else {
-        m_backgroundWidget = new bitmapBorder(
+        BackgroundWidget = new bitmapBorder(
             0, 0, 0x31a, 0x16, 1000, "aresbar.pcx", 0x800);
     }
 
-    m_backgroundWidget->setPlayerPaletteColors(
+    BackgroundWidget->setPlayerPaletteColors(
         gpGame->getLocalPlayerGamePos());
-    addWidget(m_backgroundWidget, -1);
+    addWidget(BackgroundWidget, -1);
 
     int textX;
     int spacing;
@@ -62,29 +62,29 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool isSmall)
     int textId = WOOD_ID;
     int borderId = WOOD_ICON_ID;
     for (int i = 0; i < NUM_RESOURCES; ++i) {
-        m_resourceWidgets[i] = new textWidget(
+        ResourceWidgets[i] = new textWidget(
             textX, 3, 0x32, 0x12, NULL, "smalfont.fnt", font::WHITE,
             textId, font::LEFT_JUSTIFIED, 0, 8);
-        addWidget(m_resourceWidgets[i], -1);
-        m_resourceIconWidgets[i] = new border(
+        addWidget(ResourceWidgets[i], -1);
+        ResourceIconWidgets[i] = new border(
             textX - borderWidth, 3, borderWidth, 0x12,
             borderId, 1);
-        addWidget(m_resourceIconWidgets[i], -1);
+        addWidget(ResourceIconWidgets[i], -1);
         textX += spacing;
         ++textId;
         ++borderId;
     }
 
     if (isSmall) {
-        m_dayWidget = new textWidget(
+        DayWidget = new textWidget(
             0x22b, 3, 0xb2, 0x12, NULL, "smalfont.fnt", font::WHITE,
             DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
     } else {
-        m_dayWidget = new textWidget(
+        DayWidget = new textWidget(
             0x25f, 3, 0xb4, 0x12, NULL, "smalfont.fnt", font::WHITE,
             DAY_ID, font::CENTER_JUSTIFIED, 0, 8);
     }
-    addWidget(m_dayWidget, -1);
+    addWidget(DayWidget, -1);
 }
 
 VA_COMPGEN(0x00558e50, 0x21, SCALAR_DELETING_DTOR, TResourceDisplay)
@@ -94,17 +94,17 @@ DC_ADDRESS(0x120ee8, 0xb8)
 MAC_ADDRESS(0x1519ac, 0x120)
 TResourceDisplay::~TResourceDisplay()
 {
-    if (m_backgroundWidget)
-        delete m_backgroundWidget;
+    if (BackgroundWidget)
+        delete BackgroundWidget;
     for (int i = 0; i < NUM_RESOURCES; ++i) {
-        if (m_resourceWidgets[i])
-            delete m_resourceWidgets[i];
-        if (m_resourceIconWidgets[i])
-            delete m_resourceIconWidgets[i];
+        if (ResourceWidgets[i])
+            delete ResourceWidgets[i];
+        if (ResourceIconWidgets[i])
+            delete ResourceIconWidgets[i];
     }
-    if (m_dayWidget) {
-        delete m_dayWidget;
-        m_dayWidget = NULL;
+    if (DayWidget) {
+        delete DayWidget;
+        DayWidget = NULL;
     }
 }
 
@@ -123,10 +123,10 @@ void TResourceDisplay::update(bool drawRequested, bool update)
 {
     int playerPos = giCurWatchPlayer;
     playerData& player = gpGame->player[playerPos];
-    m_backgroundWidget->setPlayerPaletteColors(playerPos);
+    BackgroundWidget->setPlayerPaletteColors(playerPos);
     for (int i = 0; i < NUM_RESOURCES; ++i) {
         sprintf(gText, "%d", player.resources[g_resourceDisplayOrder[i]]);
-        m_resourceWidgets[i]->setText(gText);
+        ResourceWidgets[i]->setText(gText);
     }
 
     const TTextResource* labels = g_generalText;
@@ -137,7 +137,7 @@ void TResourceDisplay::update(bool drawRequested, bool update)
         static_cast<unsigned short>(gpGame->week),
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
-    m_dayWidget->setText(gText);
+    DayWidget->setText(gText);
     if (drawRequested)
         draw(update, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
@@ -147,9 +147,9 @@ DC_ADDRESS(0x1210b4, 0x138)
 MAC_ADDRESS(0x151c24, 0x110)
 void TResourceDisplay::clear()
 {
-    m_backgroundWidget->setPlayerPaletteColors(giCurWatchPlayer);
+    BackgroundWidget->setPlayerPaletteColors(giCurWatchPlayer);
     for (int i = 0; i < NUM_RESOURCES; ++i)
-        m_resourceWidgets[i]->setText("");
+        ResourceWidgets[i]->setText("");
 
     const TTextResource* labels = g_generalText;
     sprintf(gText, "%s: %d, %s: %d, %s: %d",
@@ -159,6 +159,6 @@ void TResourceDisplay::clear()
         static_cast<unsigned short>(gpGame->week),
         (*labels)[GENERAL_TEXT_CALENDAR_DAY],
         static_cast<unsigned short>(gpGame->day));
-    m_dayWidget->setText(gText);
+    DayWidget->setText(gText);
     draw(1, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
