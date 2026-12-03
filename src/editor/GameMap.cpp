@@ -3650,12 +3650,24 @@ void TGameMap::_TImpl::_onRemovingObject(const TGameObject& obj, TObjectTypesFro
 // Each hero the map customizes, member by member where it differs from the
 // game's definition (_readHeroSettings reads it back).
 // Retail retains bitset<70>::operator!=; VC6 expands that wrapper into
-// operator== and the inverse branch. Named spell references/flags, explicit
-// member syntax and byte-valued flag writes did not recover the retained call.
-// The trace: operator!= (cb 30) is free; retail's veto needs its nested
-// operator== (cb 75) expanded, i.e. budget / sites >= 75 at that site. This
-// form gives 593 / 10; named spell and primary-skill references for the
-// writes reach 593 / 8 = 74, one short (82.83%).
+// operator== and the inverse branch. The trace: operator!= (cb 30) is free;
+// retail's veto needs its nested operator== (cb 75) expanded, i.e.
+// budget / sites >= 75 at that site.
+// FLAGGED FOR CLEANUP (accepted for 100%, 2026-12-03): the twelve flag
+// writes go through writeValue (include/editor/RawStreamWriteValue.h), which
+// has no native evidence in h3maped (recovered from h3ccmped codegen,
+// 8343452a4) and was removed from the map editor's readers and writers by
+// 526e51949 for freeing inline budget. It is used here for exactly that: each
+// writeValue site is free to the root, where each vetoed operator<< charges
+// 71, so the budget at operator!= expands its operator== and the veto keeps
+// operator!= out of line as in retail (99.69 -> 100). Loki's form
+// `*pOStream << true` leaves 593 / 10 there. Measured alternatives: named
+// spell/primary-skill references for the writes (593 / 8 = 74, 82.83%),
+// named spell references/flags, explicit member syntax, byte-valued flag
+// writes (no change). A heavier root alone is contradicted: past budget 1117
+// the TArtifactContainer operator!= also expands its operator==, which
+// retail calls. Not recoverable from current evidence: which source form
+// left the flag writes free in the original.
 VA(0x00428892, 0x237)
 void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) const
 {
@@ -3666,46 +3678,46 @@ void TGameMap::_TImpl::_writeHeroSettings(TRawOStream* pOStream, int version) co
         *pOStream << static_cast<signed char>(bCustomized);
         if (bCustomized) {
             if (prototype.getExperience() != gamePrototype.getExperience()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 *pOStream << prototype.getExperience();
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             if (prototype.getSecondarySkills() != gamePrototype.getSecondarySkills()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 prototype.getSecondarySkills().write(pOStream, version);
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             if (prototype.getArtifacts() != gamePrototype.getArtifacts()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 prototype.getArtifacts().write(pOStream, version);
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             if (prototype.getBiography() != gamePrototype.getBiography()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 *pOStream << prototype.getBiography();
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             int sex = prototype.getSex();
             if (sex == gamePrototype.getSex())
                 sex = -1;
             *pOStream << static_cast<signed char>(sex);
             if (prototype.getSpells() != gamePrototype.getSpells()) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 prototype.getSpells().write(pOStream, version);
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
             const THeroPrototype::TPrimarySkills& primarySkills = prototype.getPrimarySkills();
             const THeroPrototype::TPrimarySkills& gamePrimarySkills = gamePrototype.getPrimarySkills();
             if (!(primarySkills == gamePrimarySkills)) {
-                *pOStream << true;
+                writeValue(*pOStream, true);
                 prototype.getPrimarySkills().write(pOStream, version);
             } else {
-                *pOStream << false;
+                writeValue(*pOStream, false);
             }
         }
     }

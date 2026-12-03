@@ -395,7 +395,14 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 // RawStream.h writeContainer). Residual: the narrowing-copy iterator homes,
 // and retail expands the custom-hero map's begin()/end() where the direct
 // writes leave them out of line; value-taking scalar writers recover that
-// expansion but have no native evidence.
+// expansion but have no native evidence. Probe (2026-12-03, not adopted: a
+// partial gain through a lever): every scalar write as
+// writeValue<T>(stream, x) (include/editor/RawStreamWriteValue.h) gives
+// 96.88%; with the two counts also named size_type locals passed to
+// writeValue<long>, 98.42% (the October form). Each writeValue site is free
+// to the root where each vetoed operator<< charges 71, which leaves the
+// budget for the map's begin()/end(). Return to it if native evidence for a
+// value-taking write helper turns up.
 VA(0x0043b6c8, 0x3ee)
 void TGameMapHeader::write(TRawOStream& stream, EGameVersion version) const
 {
