@@ -1646,7 +1646,7 @@ long type_AI_spellcaster::getProtectionValue(const army* our_army,
     long ourHits = our_army->getTotalHitPoints(false);
     armyGroup* group = gpCombatManager->ArmyGroups[enemy_group];
     TSkillMastery mastery;  // DC records enemy_mastery at procedure scope.
-    for (long i = 0; i < hero::NUM_SPELLS; i++) {
+    for (long i = 0; i < kNumSpells; i++) {
         if ((school & akSpellTraits[i].m_schoolBits) == 0)
             continue;
         if ((akSpellTraits[i].m_flags & SPELL_FLAG_DAMAGE) == 0)
@@ -2760,7 +2760,7 @@ long type_AI_spellcaster::getCaliphValue(const army* target) const
 {
     long total = 0;
     long count = 0;
-    for (long spell = eSpellFirstCombatSpell; spell < hero::NUM_SPELLS; spell++) {
+    for (long spell = eSpellFirstCombatSpell; spell < kNumSpells; spell++) {
         if (!isValidCaliphSpell(spell, target))
             continue;
         TSkillMastery mastery = eMasteryAdvanced;
@@ -2910,7 +2910,7 @@ bool type_AI_spellcaster::castSpell(bool retreating)
         duration = current_hero->getSpellDurationBonus() + power;
     if (retreating)
         estimate.kills_only = true;
-    for (long spell = 0; spell < hero::NUM_SPELLS; spell++) {
+    for (long spell = 0; spell < kNumSpells; spell++) {
         if (!current_hero->spellIsAvailable(spell))
             continue;
         if ((akSpellTraits[spell].m_flags & 1) == 0)

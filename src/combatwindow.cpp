@@ -61,7 +61,7 @@ void checkCombatCheatCode(std::string& chatString)
             // DC line82 constructs the artifact in the GiveArtifact call.
             currentHero->giveArtifact(type_artifact(eArtifactSpellbook), 1, 1);
         }
-        for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
+        for (int spell = 0; spell < kNumSpells; spell++) {
             currentHero->addSpell(spell);
         }
     }

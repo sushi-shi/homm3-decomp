@@ -408,9 +408,9 @@ void TSpellbookWindow::gotoPage(int page)
     // DC locals: available_spells and FIRST_SLOT_AFTER_HEADING.
     const int firstSlotAfterHeading = 2;
     std::vector<TSpellbookEntry> availableSpells;
-    availableSpells.reserve(hero::NUM_SPELLS);
+    availableSpells.reserve(kNumSpells);
 
-    for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+    for (int spell = 0; spell < kNumSpells; ++spell) {
         if (Hero.spellIsAvailable(spell)
             && (School & akSpellTraits[spell].m_school)
             && (ContextMask & akSpellTraits[spell].m_flags)) {

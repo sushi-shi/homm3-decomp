@@ -652,11 +652,11 @@ public:
     // lowered bool. Retail needs the plain bool element read: byte tables
     // compared `!= 0` let VC6 fold exchangeSpells' repeated ownership test
     // (99.24%) and reshape doEventShrine (95.14%); both are exact with bool.
-    enum { NUM_SPELLS = 70 };  // DC SpellID::kNumSpells
+    // Their extent is the spell count, kNumSpells (DC SpellID::kNumSpells).
 
 private:
-    bool in_spellbook[NUM_SPELLS];  // +0x3ea
-    bool available_spells[NUM_SPELLS];  // +0x430
+    bool in_spellbook[kNumSpells];  // +0x3ea
+    bool available_spells[kNumSpells];  // +0x430
     // The four primary skills (DC name `stats`), byte-proven by
     // hero::get_primary_skill_total 0x4e5960 - a four-iteration
     // stride-1 SIGNED-char loop from [this+0x476], clamped to 0..99 -
@@ -1260,7 +1260,7 @@ SIZE(type_movement_constants, 0x78);
 extern type_movement_constants g_moveConstants;
 
 // E:\gamedcs\hero.cpp:267
-std::bitset<hero::NUM_SPELLS> markArtifactSpells(int artifactId);
+std::bitset<kNumSpells> markArtifactSpells(int artifactId);
 int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
              unsigned char bQuickView);
 

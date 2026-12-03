@@ -193,7 +193,7 @@ public:
     // Experience is the dword at +0x1c above.
     int m_sex;
     unsigned char m_customSpells;  // +0x31c
-    std::bitset<hero::NUM_SPELLS> m_spells;  // +0x320
+    std::bitset<kNumSpells> m_spells;  // +0x320
     unsigned char m_customPrimarySkills;
     signed char m_primarySkills[kNumPrimarySkills];  // +0x32d, class trails to 0x334
 
@@ -522,8 +522,8 @@ public:
     char bIsGrouped;
     // The map's per-town spell masks: Dreamcast SpellDisabledMask (spells
     // the guild may not offer), then Complete's obligatory spells.
-    std::bitset<hero::NUM_SPELLS> SpellDisabledMask;
-    std::bitset<hero::NUM_SPELLS> m_fixedSpells;
+    std::bitset<kNumSpells> SpellDisabledMask;
+    std::bitset<kNumSpells> m_fixedSpells;
 };
 SIZE(TownExtra, 0x88);
 
@@ -967,8 +967,8 @@ public:
     // used by game::GetRandomSpell; mapcell.obj's readScholarData rolls a
     // random scholar reward by collecting every spell whose prohibition
     // byte is clear and picking one.
-    unsigned char spellAllocInfo[hero::NUM_SPELLS];
-    unsigned char m_spellDisabledInfo[hero::NUM_SPELLS];
+    unsigned char spellAllocInfo[kNumSpells];
+    unsigned char m_spellDisabledInfo[kNumSpells];
     // Dreamcast bGrailAsked follows spellAllocInfo at +0x4a; Complete
     // adds spellDisabled[70], placing the same shown-once latch at +0x90.
     // It latches the "the Grail cannot be built in this town" message:

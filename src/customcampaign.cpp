@@ -1507,7 +1507,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
 
     if (m_retainSpellbook) {
         currentHero->clearSpells();
-        for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+        for (int spell = 0; spell < kNumSpells; ++spell) {
             if (sourceHero->isInSpellbook(spell))
                 currentHero->addSpell(spell);
         }
@@ -3025,7 +3025,7 @@ static void convertLegacyCampaignHero(hero& newHero,
         if (artifact.type != eArtifactNone)
             newHero.addToBackpack(artifact, backpackSlot);
     }
-    for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+    for (int spell = 0; spell < kNumSpells; ++spell) {
         if (oldHero.m_inSpellbook[spell])
             newHero.addSpell(spell);
     }

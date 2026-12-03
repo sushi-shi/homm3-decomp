@@ -610,7 +610,7 @@ static void checkAdvCheatCode(std::string& chatString)
             type_artifact spellbook(eArtifactSpellbook);
             currentHero->giveArtifact(spellbook, 1, 1);
         }
-        for (int spell = 0; spell < hero::NUM_SPELLS; spell++)
+        for (int spell = 0; spell < kNumSpells; spell++)
             currentHero->addSpell(spell);
         gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(zionCode)) {

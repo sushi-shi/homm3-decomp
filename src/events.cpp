@@ -2242,7 +2242,7 @@ static void exchangeSpells(hero* first_hero, hero* second_hero)
             magicScholarLevel + 1,
             second_hero->getSecondarySkill(eSecSkillWisdom) + 2);
 
-        for (spell = eSpellSummonBoat; spell < hero::NUM_SPELLS;
+        for (spell = eSpellSummonBoat; spell < kNumSpells;
              spell = static_cast<ESpellId>(spell + 1)) {
             if (first_hero->isInSpellbook(spell)) {
                 if (!second_hero->isInSpellbook(spell)

@@ -1202,7 +1202,7 @@ void hero::initialize(const HeroExtra* setup)
 
     if (setup->m_customSpells) {
         clearSpells();
-        for (i = 0; i < NUM_SPELLS; i++) {
+        for (i = 0; i < kNumSpells; i++) {
             if (setup->m_spells.test(i))
                 addSpell(i);
         }
@@ -1466,10 +1466,10 @@ void hero::addSpell(int whichSpell)
 // returned bitset.
 DC_ADDRESS(0x0cc360, 0x2c)
 MAC_ADDRESS(0x0f5008, 0xb4)
-std::bitset<hero::NUM_SPELLS> markSpells(TSpellSchool school)
+std::bitset<kNumSpells> markSpells(TSpellSchool school)
 {
-    std::bitset<hero::NUM_SPELLS> granted;
-    for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
+    std::bitset<kNumSpells> granted;
+    for (int spell = 0; spell < kNumSpells; spell++) {
         if ((akSpellTraits[spell].m_schoolBits & school) != 0)
             granted[spell] = true;
     }
@@ -1484,9 +1484,9 @@ std::bitset<hero::NUM_SPELLS> markSpells(TSpellSchool school)
 
 VA(0x004d9350, 0x272)
 MAC_ADDRESS(0x0f50bc, 0x214)  // retail artifact-id dispatch + bitset return, retail-only
-std::bitset<hero::NUM_SPELLS> markArtifactSpells(int artifactId)
+std::bitset<kNumSpells> markArtifactSpells(int artifactId)
 {
-    std::bitset<hero::NUM_SPELLS> result;
+    std::bitset<kNumSpells> result;
     switch (artifactId) {
     case eArtifactTomeOfAirMagic:
         result = markSpells(eSchoolAir);
@@ -1501,7 +1501,7 @@ std::bitset<hero::NUM_SPELLS> markArtifactSpells(int artifactId)
         result = markSpells(eSchoolEarth);
         break;
     case eArtifactSpellbindersHat: {
-        for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
+        for (int spell = 0; spell < kNumSpells; spell++) {
             if (akSpellTraits[spell].m_level == g_fifthLevelSpell)
                 result[spell] = true;
         }
@@ -1528,7 +1528,7 @@ DC_ADDRESS(0x0cc38c, 0x10e)
 MAC_ADDRESS(0x0f52d0, 0x298)
 void hero::updateSpellList()
 {
-    std::copy(in_spellbook, in_spellbook + NUM_SPELLS, available_spells);
+    std::copy(in_spellbook, in_spellbook + kNumSpells, available_spells);
 
     for (int slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         type_artifact current = equipped[slot];
@@ -1539,10 +1539,10 @@ void hero::updateSpellList()
                 available_spells[extra] = 1;
             } else {
                 if (akArtifactTraits[artifactId].m_givesSpells) {
-                    std::bitset<NUM_SPELLS> granted = markArtifactSpells(artifactId);
+                    std::bitset<kNumSpells> granted = markArtifactSpells(artifactId);
                     std::transform(available_spells,
-                                   available_spells + NUM_SPELLS,
-                                   bitset_iterator<NUM_SPELLS>(granted, 0),
+                                   available_spells + kNumSpells,
+                                   bitset_iterator<kNumSpells>(granted, 0),
                                    available_spells, std::logical_or<bool>());
                 }
                 int comboType = akArtifactTraits[artifactId].m_comboType;
@@ -1552,10 +1552,10 @@ void hero::updateSpellList()
                     for (int component = 0; component < kNumArtifacts; component++) {
                         if (components.test(component) &&
                             akArtifactTraits[component].m_givesSpells) {
-                            std::bitset<NUM_SPELLS> granted = markArtifactSpells(component);
+                            std::bitset<kNumSpells> granted = markArtifactSpells(component);
                             std::transform(available_spells,
-                                           available_spells + NUM_SPELLS,
-                                           bitset_iterator<NUM_SPELLS>(granted, 0),
+                                           available_spells + kNumSpells,
+                                           bitset_iterator<kNumSpells>(granted, 0),
                                            available_spells,
                                            std::logical_or<bool>());
                         }

@@ -4105,7 +4105,7 @@ static void randomizePyramid(NewmapCell* cell)
 {
     std::vector<int> possibleSpells;
     int i;
-    for (i = 0; i < hero::NUM_SPELLS; ++i) {
+    for (i = 0; i < kNumSpells; ++i) {
         if (akSpellTraits[i].m_school != const_invalid_school
             && akSpellTraits[i].m_level == g_pyramidSpellLevel
             && !gpGame->m_spellDisabledInfo[i])
@@ -5144,9 +5144,9 @@ bool game::loadMap(TAbstractFile* mapFile)
 
     if (sMapHeader.iVersion != MAP_FORMAT_RESTORATION_OF_ERATHIA
         && sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-        std::bitset<hero::NUM_SPELLS> serializedSpells = readPackedBits<hero::NUM_SPELLS>(mapFile);
+        std::bitset<kNumSpells> serializedSpells = readPackedBits<kNumSpells>(mapFile);
 
-        for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+        for (int spell = 0; spell < kNumSpells; ++spell) {
             if (serializedSpells[spell]) {
                 for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
                     if (akArtifactTraits[artifact].m_givesSpells) {
@@ -5166,7 +5166,7 @@ bool game::loadMap(TAbstractFile* mapFile)
             m_ssDisabled[skill] = serializedSkills[skill];
         }
     } else {
-        for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+        for (int spell = 0; spell < kNumSpells; ++spell) {
             m_spellDisabledInfo[spell] =
                 (akSpellTraits[spell].m_flags & SPELL_FLAG_DISABLED_BY_DEFAULT) != 0;
         }
@@ -5297,7 +5297,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
             heroRecord->m_customSpells = 1;
             unsigned char spellMask[9];
             mapFile->read(spellMask, sizeof(spellMask));
-            for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+            for (int spell = 0; spell < kNumSpells; ++spell) {
                 heroRecord->m_spells[spell] =
                     (spellMask[spell / 8] & (1 << (spell % 8))) != 0;
             }
@@ -7867,7 +7867,7 @@ ESpellId game::getRandomSpell(const std::bitset<5> spellLevels)
 {
     int availableCount = 0;
     int spell;
-    for (spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+    for (spell = 0; spell < kNumSpells; ++spell) {
         if (spellLevels.test(akSpellTraits[spell].m_level - 1)
             && akSpellTraits[spell].m_school != const_invalid_school
             && !spellAllocInfo[spell]) {
@@ -7878,7 +7878,7 @@ ESpellId game::getRandomSpell(const std::bitset<5> spellLevels)
     int ordinal = 0;
     if (availableCount != 0) {
         int selected = random(0, availableCount - 1);
-        for (spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+        for (spell = 0; spell < kNumSpells; ++spell) {
             if (spellLevels.test(akSpellTraits[spell].m_level - 1)
                 && akSpellTraits[spell].m_school != const_invalid_school
                 && !spellAllocInfo[spell]) {
@@ -7892,7 +7892,7 @@ ESpellId game::getRandomSpell(const std::bitset<5> spellLevels)
     }
 
     ordinal = 0;
-    for (spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+    for (spell = 0; spell < kNumSpells; ++spell) {
         if (spellLevels.test(akSpellTraits[spell].m_level - 1)
             && akSpellTraits[spell].m_school != const_invalid_school
             && !m_spellDisabledInfo[spell]) {

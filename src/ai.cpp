@@ -849,7 +849,7 @@ long combatManager::getAreaEffect(long side, const army* our_army, long marked_e
     if (canCastSpells(side, true)) {
         hero* castingHero = Heroes[side];
         long best = 0;
-        for (SpellID spell = 10; spell < hero::NUM_SPELLS; spell++) {
+        for (SpellID spell = 10; spell < kNumSpells; spell++) {
             if (!castingHero->spellIsAvailable(spell))
                 continue;
             if (spell == eSpellFrostRing || spell == eSpellFireball

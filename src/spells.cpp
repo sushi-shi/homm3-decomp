@@ -1466,7 +1466,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // Complete independently narrows the loop to shared spell rows 10..69;
     // the later creature-effect rows are not part of this helpful-spell scan.
     case eSpellDispelHelpful: {
-        for (int dispelledSpell = 10; dispelledSpell < hero::NUM_SPELLS;
+        for (int dispelledSpell = 10; dispelledSpell < kNumSpells;
              ++dispelledSpell) {
             if (target->getSpellTime(dispelledSpell)
                 && akSpellTraits[dispelledSpell].m_karma > 0) {

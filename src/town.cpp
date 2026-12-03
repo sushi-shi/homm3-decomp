@@ -171,7 +171,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     int count;
     char charBuffer;
     unsigned char ucharBuffer;
-    unsigned char inBuf[hero::NUM_SPELLS];
+    unsigned char inBuf[kNumSpells];
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
@@ -262,7 +262,7 @@ int town::load(TAbstractFile* infile, int saveVersion)
     count = infile->read(inBuf, sizeof(inBuf));
     if (count < sizeof(inBuf))
         return -1;
-    for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+    for (int spell = 0; spell < kNumSpells; ++spell) {
         SpellDisabledMask[spell] =
             (inBuf[spell / 8] & (1 << (spell % 8))) != 0;
     }
@@ -294,7 +294,7 @@ int town::save(TAbstractFile* outfile)
 {
     char charBuffer;
     char posBuffer;
-    unsigned char spellBuf[hero::NUM_SPELLS];
+    unsigned char spellBuf[kNumSpells];
 
     charBuffer = id;
     if (outfile->write(&charBuffer, sizeof(charBuffer))
@@ -378,7 +378,7 @@ int town::save(TAbstractFile* outfile)
         return -1;
 
     memset(spellBuf, 0, sizeof(spellBuf));
-    for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+    for (int spell = 0; spell < kNumSpells; ++spell) {
         if (SpellDisabledMask[spell])
             spellBuf[spell / 8] |= 1 << (spell % 8);
     }
@@ -637,7 +637,7 @@ void town::giveSpells(hero* forceHero) const
                 if (hasBuilding(MAGE_GUILD_ID, true)) {
                     if (townType == TOWN_CONFLUX
                         && (hasBuilding(HOLY_GRAIL_ID, true))) {
-                        for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+                        for (int spell = 0; spell < kNumSpells; ++spell) {
                             if (!SpellDisabledMask.test(spell)
                                 && akSpellTraits[spell].m_level
                                     < currentHero->getSecondarySkill(
@@ -784,8 +784,8 @@ DC_ADDRESS(0x166950, 0x214)
 MAC_ADDRESS(0x1b3abc, 0x298)
 void town::initializeSpells(const TownExtra* townSetup)
 {
-    std::bitset<hero::NUM_SPELLS> prohibited;
-    for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+    std::bitset<kNumSpells> prohibited;
+    for (int spell = 0; spell < kNumSpells; ++spell) {
         // Complete builds this mask one bit at a time with set(position,bool).
         prohibited[spell] =
             SpellDisabledMask[spell] || gpGame->m_spellDisabledInfo[spell];
@@ -797,7 +797,7 @@ void town::initializeSpells(const TownExtra* townSetup)
              slot < gSpellLimits[level - 1] + 1; ++slot) {
             int totalWeight = 0;
             int spell;
-            for (spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+            for (spell = 0; spell < kNumSpells; ++spell) {
                 if (!prohibited[spell]
                     && akSpellTraits[spell].m_level == level) {
                     totalWeight +=
@@ -811,14 +811,14 @@ void town::initializeSpells(const TownExtra* townSetup)
                 }
             }
 
-            if (spell < hero::NUM_SPELLS)
+            if (spell < kNumSpells)
                 continue;
             if (totalWeight == 0) {
                 townSpells[level - 1][slot] = eSpellNone;
                 continue;
             }
             int roll = random(1, totalWeight);
-            for (spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+            for (spell = 0; spell < kNumSpells; ++spell) {
                 if (!prohibited[spell]
                     && akSpellTraits[spell].m_level == level) {
                     roll -= akSpellTraits[spell].m_townGetsItChance[townType];

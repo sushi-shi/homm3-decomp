@@ -2468,7 +2468,7 @@ long type_spellvalue::getBestSpellValue(long bits) const
     if (power == 0)
         return 0;
 
-    for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
+    for (int spell = 0; spell < kNumSpells; spell++) {
         if (!our_hero->spellIsAvailable(spell))
             continue;
         if (!(akSpellTraits[spell].m_flags & bits))
@@ -3152,7 +3152,7 @@ static long valueOfPyramid(const hero* current_hero, NewmapCell* cell)
     guardians.add(eCreatureDiamondGolem, 20, -1);
 
     if (current_hero->getSecondarySkill(eSecSkillWisdom) >= eMasteryExpert) {
-        for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
+        for (int spell = 0; spell < kNumSpells; spell++) {
             if (akSpellTraits[spell].m_level == g_pyramidSpellLevel) {
                 if (!current_hero->spellIsAvailable(spell)) {
                     value += valueOfSpell(current_hero, SpellID(spell));

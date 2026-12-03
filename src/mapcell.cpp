@@ -2176,7 +2176,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
         if (isRandom) {
             std::vector<ESpellId> candidates;
             for (ESpellId spell = eSpellSummonBoat;
-                 spell < hero::NUM_SPELLS;
+                 spell < kNumSpells;
                  spell = H3_ENUM_DECODE(ESpellId, spell + 1)) {
                 if (akSpellTraits[spell].m_schoolBits
                     && !gpGame->m_spellDisabledInfo[spell])
@@ -2709,7 +2709,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         memset(spellBuf, 0, sizeof(spellBuf));
     } else {
         infile->read(spellBuf, sizeof(spellBuf));
-        for (x = 0; x < hero::NUM_SPELLS; ++x)
+        for (x = 0; x < kNumSpells; ++x)
             tempTown.m_fixedSpells[x] =
                 (spellBuf[x / 8] & (1 << (x % 8))) != 0;
     }
@@ -2717,7 +2717,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     count = infile->read(spellBuf, sizeof(spellBuf));
     if (count < sizeof(spellBuf))
         return -1;
-    for (x = 0; x < hero::NUM_SPELLS; ++x) {
+    for (x = 0; x < kNumSpells; ++x) {
         tempTown.SpellDisabledMask[x] =
             (spellBuf[x / 8] & (1 << (x % 8))) != 0;
     }
@@ -3017,7 +3017,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             intBuffer = charBuffer;
             if (intBuffer != -2) {
                 heroData->m_customSpells = 1;
-                heroData->m_spells = std::bitset<hero::NUM_SPELLS>();
+                heroData->m_spells = std::bitset<kNumSpells>();
                 if (intBuffer != -1)
                     heroData->m_spells[intBuffer] = true;
             }
@@ -3027,7 +3027,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
                 heroData->m_customSpells = 1;
                 unsigned char spellMask[9];
                 infile->read(spellMask, sizeof(spellMask));
-                for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
+                for (int spell = 0; spell < kNumSpells; ++spell) {
                     heroData->m_spells[spell] =
                         (spellMask[spell / 8] & (1 << (spell % 8))) != 0;
                 }
