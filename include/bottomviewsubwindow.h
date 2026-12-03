@@ -110,7 +110,7 @@ public:
 
     // dc 0x56bbc, :646. No retail body: /Ob2 expands it into both of
     // its call sites and the unreferenced copy is dropped.
-    long sumMobility(long player_id);
+    long sum_mobility(long player_id);
 };
 SIZE(TBottomViewEnemyTurn, 0x74);
 

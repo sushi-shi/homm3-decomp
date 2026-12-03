@@ -878,7 +878,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
         if (gpGame->playerDead[i] || gpGame->player[i].IsHuman())
             m_mobility[i] = 0;
         else
-            m_mobility[i] = sumMobility(i);
+            m_mobility[i] = sum_mobility(i);
     }
 
     if (g_currentPlayer->IsHuman()) {
@@ -913,7 +913,7 @@ TBottomViewEnemyTurn::~TBottomViewEnemyTurn()
 // `player` is a local, not a repeated `gpGame->players[player_id]`.
 DC_ADDRESS(0x056bbc, 0x58)
 MAC_ADDRESS(0x0622d4, 0x98)
-long TBottomViewEnemyTurn::sumMobility(long player_id)
+long TBottomViewEnemyTurn::sum_mobility(long player_id)
 {
     playerData* player = &gpGame->player[player_id];
     long total = 1000;
@@ -949,7 +949,7 @@ void TBottomViewEnemyTurn::animate()
         }
         m_hourGlass->setVisible(true);
         m_sand->setVisible(true);
-        m_mobility[g_netLocalGamePos] = sumMobility(g_netLocalGamePos);
+        m_mobility[g_netLocalGamePos] = sum_mobility(g_netLocalGamePos);
         m_step = 0;
     }
 
