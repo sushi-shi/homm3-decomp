@@ -67,7 +67,7 @@ DATA(0x00694e2c) static TCampaignWindow* g_campaignWindow;
 // guard).
 DC_ADDRESS(0x05b53c, 0x34)
 MAC_ADDRESS(0x069d8c, 0x60)
-void TCampaignWindow::hideText()
+void TCampaignWindow::HideText()
 {
     for (int line = PREVIEW_FIRST_ID; line <= PREVIEW_LAST_ID; ++line) {
         widget* text = getWidget(line);
@@ -261,7 +261,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
             memError();
     }
 
-    hideText();
+    HideText();
 }
 
 VA_COMPGEN(0x0045f0e0, 0x21, SCALAR_DELETING_DTOR, TCampaignWindow)
@@ -303,15 +303,15 @@ TCampaignWindow::~TCampaignWindow()
 
 // DC CampaignWindowHandler is a (static) procedure of this file. Retail /Gr
 // passes the message in ECX, as DoDialog's TDialogHandler does.
-static int campaignWindowHandler(message& msg);
+static int CampaignWindowHandler(message& msg);
 
 VA(0x0045f2c0, 0x2C)
 DC_ADDRESS(0x05bd68, 0x2c)
 MAC_ADDRESS(0x06ad48, 0x58)
-void TCampaignWindow::doModal()
+void TCampaignWindow::DoModal()
 {
     gpSoundManager->startMP3("MainMenu", 0, 1);
-    gpWindowManager->doDialog(this, campaignWindowHandler, 0);
+    gpWindowManager->doDialog(this, CampaignWindowHandler, 0);
 }
 
 // Selecting a campaign and cancelling keep separate exit assignments; the
@@ -320,7 +320,7 @@ void TCampaignWindow::doModal()
 VA(0x0045f2f0, 0x26C)
 DC_ADDRESS(0x05bd94, 0x1b0)
 MAC_ADDRESS(0x06ada0, 0x318)  // DoModal address-take + Complete video/widget CFG
-static int campaignWindowHandler(message& msg)
+static int CampaignWindowHandler(message& msg)
 {
     int exitFlag = 0;
 
@@ -387,7 +387,7 @@ static int campaignWindowHandler(message& msg)
                 SCampaignPreview* preview =
                     &g_campaignPreviews[hoverID
                         - TCampaignWindow::CAMPAIGN_FIRST_ID];
-                g_campaignWindow->hideText();
+                g_campaignWindow->HideText();
                 g_campaignWindow->getWidget(hoverID
                         - g_campaignWindow->m_firstCampaign
                         - (TCampaignWindow::CAMPAIGN_FIRST_ID
@@ -400,7 +400,7 @@ static int campaignWindowHandler(message& msg)
             } else {
                 BinkManager::g_playingBink.m_paused = 1;
                 BinkPause(BinkManager::g_playingBink.m_bink, 1);
-                g_campaignWindow->hideText();
+                g_campaignWindow->HideText();
             }
 
             if (hoverID == DIALOG_RETURN_CANCEL)

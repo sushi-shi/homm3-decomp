@@ -808,7 +808,7 @@ contribution, including local data and every relocation kind/name/addend:
 
 | Function | Removed | Retained source form | Bytes / references | Score |
 | --- | ---: | --- | ---: | ---: |
-| `campaignWindowHandler` | 2 | Breakable dispatch scope before common message stores | 621 / 43 | 84.4576% |
+| `CampaignWindowHandler` | 2 | Breakable dispatch scope before common message stores | 621 / 43 | 84.4576% |
 | `getBuildingInfo` | 1 | Separate Extra/Special tests in one `for`/`break` scope | 824 / 22 | 100% |
 | `advManager::doEventWitchHut` | 1 | Learning returns after `giveSS`; rejection arms share an ordinary dialog tail | 424 / 20 | 100% |
 

@@ -1672,7 +1672,7 @@ static int doCampaignWindow(bool newGame, int campaignSet)
     while (1) {
         {
             TCampaignWindow campaignWindow(newGame, campaignSet);
-            campaignWindow.doModal();
+            campaignWindow.DoModal();
         }
         openCampaignVideo();
         videoPause();

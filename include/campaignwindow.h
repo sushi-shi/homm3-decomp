@@ -108,12 +108,12 @@ public:
     // parameter's current spelling is not a recovered DC name.
     TCampaignWindow(unsigned char newGame, int newCampaign);
     virtual ~TCampaignWindow();
-    void doModal();
+    void DoModal();
     void openPreview(int campaignIndex);
     // Retail emits no out-of-line body: every caller expands it under /Ob2,
     // and the expansion is register-visible - the hoisted `this` is the EBX
     // the handler's two preview sweeps share (see campaignwindow.cpp).
-    void hideText();
+    void HideText();
 };
 
 // Complete-only initialized campaign-preview table at retail 0x66c498:
