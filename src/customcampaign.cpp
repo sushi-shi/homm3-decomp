@@ -2117,7 +2117,7 @@ void TCampaignBrief::ScenarioStruct::startScenario(
     gpGame->player[position].isHuman = 1;
     gpGame->player[position].isLocal = 1;
 
-    THeroID playerHeroFaces[NUM_PLAYERS];
+    THeroID playerHeroFaces[kNumPlayers];
     int i;
     MEMSET(playerHeroFaces, eHeroNone, sizeof(playerHeroFaces), i);
     playerHeroFaces[position] = THeroID(getStartOptions()->getStartingHeroId(option));
@@ -2260,7 +2260,7 @@ static void applyCampaignMapHeader(
 {
     scenario.getStartOptions()->setTown(&mapHeader);
     scenario.m_heroPlaceholders = mapHeader.m_placeholders;
-    for (int slotIndex = 0; slotIndex < NUM_PLAYERS; ++slotIndex)
+    for (int slotIndex = 0; slotIndex < kNumPlayers; ++slotIndex)
         scenario.setCrossoverHeroCount(slotIndex,
             mapHeader.PlayerSlotAttributes[slotIndex].m_defaultPlaceholders);
 }
@@ -2801,7 +2801,7 @@ void SCampaign::completeCurrentMap(
     std::vector<hero>& crossover = getCrossoverHeroes(m_crossoverArrayIndex);
 
     int gamePos;
-    for (gamePos = 0; gamePos < NUM_PLAYERS; ++gamePos) {
+    for (gamePos = 0; gamePos < kNumPlayers; ++gamePos) {
         if (gpGame->player[gamePos].IsHuman()) {
             break;
         }

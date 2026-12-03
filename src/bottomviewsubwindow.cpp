@@ -801,7 +801,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
 
     int allyX, enemyX;
     allyX = enemyX = 67;
-    for (i = 0; i < NUM_PLAYERS; i++) {
+    for (i = 0; i < kNumPlayers; i++) {
         if (!gpGame->playerDead[i]) {
             if (gpGame->onSameTeam(i, giCurWatchPlayer)) {
                 Widgets.push_back(new iconWidget(allyX, 102, 15, 20, id++,
@@ -874,7 +874,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
     m_step = 0;
     m_lastPlayerPos = g_netLocalGamePos;
 
-    for (int i = 0; i < NUM_PLAYERS; i++) {
+    for (int i = 0; i < kNumPlayers; i++) {
         if (gpGame->playerDead[i] || gpGame->player[i].IsHuman())
             m_mobility[i] = 0;
         else

@@ -1495,7 +1495,7 @@ DC_ADDRESS(0x11fbf0, 0x4c)
 MAC_ADDRESS(0x216110, 0x7c)
 bool CWaitForReadyPlayersDlg::allPlayersReady()
 {
-    for (int i = 0; i < NUM_PLAYERS; ++i) {
+    for (int i = 0; i < kNumPlayers; ++i) {
         if (gpGame->isHuman(i) && !playerReady[i])
             return false;
     }
@@ -1904,7 +1904,7 @@ DC_ADDRESS(0x11dde8, 0xb4)
 MAC_ADDRESS(0x213ba4, 0xec)
 int getPlayerPos(unsigned long dpid)
 {
-    for (int i = 0; i < NUM_PLAYERS; ++i) {
+    for (int i = 0; i < kNumPlayers; ++i) {
         if (gpGame->player[i].dpid == dpid)
             return i;
     }
@@ -1920,7 +1920,7 @@ int getPriorPlayer(int gamePos)
     do {
         --gamePos;
         if (gamePos < 0)
-            gamePos = NUM_PLAYERS - 1;
+            gamePos = kNumPlayers - 1;
     } while (!gpGame->isHuman(gamePos));
     return gamePos;
 }
@@ -1947,7 +1947,7 @@ void updateCurrentPlayers()
     CAutoArray<CDPlayPlayer> playerArray;
     g_dPlay->EnumPlayers(&playerArray, NULL, 0);
 
-    for (int i = 0; i < NUM_PLAYERS; ++i) {
+    for (int i = 0; i < kNumPlayers; ++i) {
         if (gpGame->player[i].dpid
             && isValidHuman(playerArray, gpGame->player[i].dpid))
             continue;

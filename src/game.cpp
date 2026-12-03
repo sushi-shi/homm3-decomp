@@ -529,7 +529,7 @@ void game::calculateProduction()
     // DC calculate_production keeps its EGameResource induction variable.
     // Widen the ordinal locally without adding a conversion call boundary.
     double playerHandicap;
-    for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
+    for (playerId = 0; playerId < kNumPlayers; ++playerId) {
         if (!playerDead[playerId]) {
             long (&production)[NUM_RESOURCES] =
                 player[playerId].ai.turnProductionResource;
@@ -551,7 +551,7 @@ void game::calculateProduction()
     // VC6's inline `memset(p, 0, 8)`.  `= {0}` lowers to the 1/4/2/1
     // byte/dword/word/byte run instead and costs 0.65; the fully enumerated
     // `= {0,0,0,0,0,0,0,0}` is worse again (91.26).
-    unsigned char crystalDragonIncome[NUM_PLAYERS];
+    unsigned char crystalDragonIncome[kNumPlayers];
     memset(crystalDragonIncome, 0, sizeof(crystalDragonIncome));
     long townId;
     for (townId = 0; townId < townPool.size(); ++townId) {
@@ -581,7 +581,7 @@ void game::calculateProduction()
         }
     }
 
-    for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
+    for (playerId = 0; playerId < kNumPlayers; ++playerId) {
         if (playerDead[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
@@ -618,13 +618,13 @@ void game::calculateProduction()
         }
     }
 
-    for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
+    for (playerId = 0; playerId < kNumPlayers; ++playerId) {
         if (day == 1 && crystalDragonIncome[playerId])
             player[playerId].ai.turnProductionResource[CRYSTAL] += 3;
     }
 
     if (sSetup.difficulty > 2) {
-        for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
+        for (playerId = 0; playerId < kNumPlayers; ++playerId) {
             if (isHuman(playerId) || playerDead[playerId])
                 continue;
             playerData& currentPlayer = player[playerId];
@@ -642,7 +642,7 @@ void game::calculateProduction()
         }
     }
 
-    for (playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
+    for (playerId = 0; playerId < kNumPlayers; ++playerId) {
         if (!sSetup.handicap[playerId] || playerDead[playerId])
             continue;
         playerData& currentPlayer = player[playerId];
@@ -1464,7 +1464,7 @@ DC_ADDRESS(0x0a5998, 0x54)
 MAC_ADDRESS(0x0cd278, 0x80)
 int game::loadPlayerData(TAbstractFile* infile, int saveVersion)
 {
-    for (int x = 0; x < NUM_PLAYERS; ++x) {
+    for (int x = 0; x < kNumPlayers; ++x) {
         int err = player[x].load(infile, saveVersion);
         if (err < 0)
             return err;
@@ -1478,7 +1478,7 @@ DC_ADDRESS(0x0a59ec, 0x54)
 MAC_ADDRESS(0x0cd2f8, 0x70)
 int game::savePlayerData(TAbstractFile* outfile)
 {
-    for (int x = 0; x < NUM_PLAYERS; ++x) {
+    for (int x = 0; x < kNumPlayers; ++x) {
         int err = player[x].save(outfile);
         if (err < 0)
             return err;
@@ -2409,7 +2409,7 @@ void SavedGameHeader::reset()
     memcpy(m_deadPlayer, gpGame->m_playerDisabled, sizeof(m_deadPlayer));
 
     int* human = m_humanPlayer;
-    for (int i = 0; i < NUM_PLAYERS; ++i)
+    for (int i = 0; i < kNumPlayers; ++i)
         *human++ = gpGame->player[i].IsHuman();
 }
 
@@ -2468,7 +2468,7 @@ void game::setupShipyards()
     hero* obscuringHero = NULL;
     boat* obscuringBoat = NULL;
     long i;
-    for (i = 0; i < NUM_PLAYERS; ++i) {
+    for (i = 0; i < kNumPlayers; ++i) {
         player[i].shipyards.clear();
     }
 
@@ -2963,7 +2963,7 @@ int SGameSetupOptions::save(TAbstractFile* outfile)
     writeValue<char>(outfile, initializationNumHumans);
     writeValue<char>(outfile, turnDuration);
 
-    for (int i = 0; i < NUM_PLAYERS; ++i) {
+    for (int i = 0; i < kNumPlayers; ++i) {
         writeValue<char>(outfile, startingHero[i]);
     }
 
@@ -3370,7 +3370,7 @@ void game::setupOrigData()
     ultimateRadius = 0x7f;
     ultimateValid = 0;
 
-    for (i = 0; i < NUM_PLAYERS; ++i)
+    for (i = 0; i < kNumPlayers; ++i)
         cUniqueSystemID[i][0] = 0;
 
     numObelisks = 0;
@@ -3378,7 +3378,7 @@ void game::setupOrigData()
     manager->bCurHeroMobile = 0;
     MEMSET(heroAllocInfo, -1, sizeof(heroAllocInfo), i);
 
-    std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
+    std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
     for (i = 0; i < kNumHeroes; ++i)
         m_heroPoolMap[i] = allPlayers;
 
@@ -3568,7 +3568,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         || sMapHeader.m_victoryCondition.Type == eVCBuildHolyGrailStruct
         || sMapHeader.m_victoryCondition.Type == eVCTransportArtifact) {
         int numLivingPlayers = 0;
-        for (i = 0; i < NUM_PLAYERS; ++i) {
+        for (i = 0; i < kNumPlayers; ++i) {
             if (!playerDead[i])
                 ++numLivingPlayers;
         }
@@ -3658,7 +3658,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
                                    heroPool[i].mapZ);
             if (lcheroLoc == poolheroLoc) {
                 int numHumanTeams = 0;
-                for (int team = 0; team < NUM_PLAYERS; ++team) {
+                for (int team = 0; team < kNumPlayers; ++team) {
                     if (isHumanTeam(team))
                         ++numHumanTeams;
                 }
@@ -3679,7 +3679,7 @@ void game::validateVictoryLossConditions(bool checkMapLocations)
         town* thisTown = getTown(getTownId(
             sMapHeader.m_lossCondition.TownX, sMapHeader.m_lossCondition.TownY, sMapHeader.m_lossCondition.TownZ));
         int numHumanTeams = 0;
-        for (int team = 0; team < NUM_PLAYERS; ++team) {
+        for (int team = 0; team < kNumPlayers; ++team) {
             if (isHumanTeam(team))
                 ++numHumanTeams;
         }
@@ -3703,7 +3703,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     randomizeHeroPool();
 
-    numPlayers = NUM_PLAYERS;
+    numPlayers = kNumPlayers;
     numDeadPlayers = 0;
     if (gameVersion == -1 || gbInCampaign) {
         m_gameVersion = 2;
@@ -3718,7 +3718,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     }
 
     if (playerHeroFaces != NULL) {
-        for (int facePlayer = 0; facePlayer < NUM_PLAYERS; ++facePlayer) {
+        for (int facePlayer = 0; facePlayer < kNumPlayers; ++facePlayer) {
             if (player[facePlayer].IsHuman()
                 && sMapHeader.PlayerSlotAttributes[facePlayer].m_generateHero) {
                 THeroID heroId = playerHeroFaces[facePlayer];
@@ -3733,7 +3733,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 
     loadMap(mapFile);
 
-    for (int playerIndex = 0; playerIndex < NUM_PLAYERS; ++playerIndex) {
+    for (int playerIndex = 0; playerIndex < kNumPlayers; ++playerIndex) {
         player[playerIndex].color = static_cast<signed char>(playerIndex);
         player[playerIndex].numTowns = 0;
         player[playerIndex].currTown = -1;
@@ -3762,7 +3762,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     }
 
     std::fill_n(playerDead, 8, false);
-    for (int disabledPlayer = 0; disabledPlayer < NUM_PLAYERS; ++disabledPlayer)
+    for (int disabledPlayer = 0; disabledPlayer < kNumPlayers; ++disabledPlayer)
         playerDead[disabledPlayer] =
             player[disabledPlayer].numHeroes == 0
             && player[disabledPlayer].numTowns == 0;
@@ -3783,7 +3783,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         }
     }
 
-    for (int setupPlayer = 0; setupPlayer < NUM_PLAYERS; ++setupPlayer) {
+    for (int setupPlayer = 0; setupPlayer < kNumPlayers; ++setupPlayer) {
         if (playerDead[setupPlayer])
             continue;
 
@@ -3942,7 +3942,7 @@ void game::setupFirstPlayer()
     // DC locals: startingPos, localPlayer. The calls at dc 0xab8f8 and
     // 0xab942 name IsHuman and GetLocalPlayerGamePos.
     int startingPos = 0;
-    while (startingPos < NUM_PLAYERS) {
+    while (startingPos < kNumPlayers) {
         if (isHuman(startingPos))
             break;
         ++startingPos;
@@ -6008,7 +6008,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
     std::string strTemp;
 
     TPlayerSlotAttributes* player = PlayerSlotAttributes;
-    for (int i = 0; i < NUM_PLAYERS; ++i, ++player) {
+    for (int i = 0; i < kNumPlayers; ++i, ++player) {
         player->readMapPlayerSlot(infile, iVersion);
         if (player->m_canBeHuman && !player->m_canBeComputer)
             ++minNumHumanPlayers;
@@ -6070,7 +6070,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
         if (infile->read(teamInfo, sizeof(teamInfo)) < sizeof(teamInfo))
             return -1;
     } else {
-        for (int i = 0; i < NUM_PLAYERS; ++i)
+        for (int i = 0; i < kNumPlayers; ++i)
             teamInfo[i] = i;
     }
 
@@ -6119,7 +6119,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
                 portrait = -1;
 
             std::string heroName = readLengthPrefixedString(infile);
-            std::bitset<NUM_PLAYERS> availability = readPackedBits<NUM_PLAYERS>(infile);
+            std::bitset<kNumPlayers> availability = readPackedBits<kNumPlayers>(infile);
 
             m_heroPlayerSetups.insert(
                 std::pair<const int, type_map_hero_info>(
@@ -6137,7 +6137,7 @@ int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
 VA(0x004c4cc0, 0x130)
 MAC_ADDRESS(0x0db644, 0x48)
 type_map_hero_info::type_map_hero_info(int portrait, std::string name,
-                                      std::bitset<NUM_PLAYERS> availability)
+                                      std::bitset<kNumPlayers> availability)
     : m_portrait(portrait), m_name(name), m_players(availability)
 {
 }
@@ -6160,7 +6160,7 @@ void game::applyMapHeaderAvailability()
     for (std::map<int, type_map_hero_info>::iterator it =
              sMapHeader.m_heroPlayerSetups.begin();
          it != sMapHeader.m_heroPlayerSetups.end(); ++it) {
-        std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
+        std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
         if (it->second.m_players != allPlayers)
             m_heroPoolMap[it->first] = it->second.m_players;
     }
@@ -6241,7 +6241,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
 
     writeValue<char>(outfile, m_maxHeroLevel);
 
-    for (i = 0; i < NUM_PLAYERS; ++i) {
+    for (i = 0; i < kNumPlayers; ++i) {
 
         boolBuffer = PlayerSlotAttributes[i].m_canBeHuman;
         if (outfile->write(&boolBuffer, sizeof(boolBuffer))
@@ -6410,7 +6410,7 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
 
     numPlayers = minNumHumanPlayers = maxNumHumanPlayers = 0;
 
-    for (i = 0; i < NUM_PLAYERS; ++i) {
+    for (i = 0; i < kNumPlayers; ++i) {
         if (infile->read(&boolBuffer, sizeof(boolBuffer)) < sizeof(boolBuffer))
             return -1;
         PlayerSlotAttributes[i].m_canBeHuman = boolBuffer != 0;
@@ -6506,7 +6506,7 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
             < sizeof(teamInfo))
             return -1;
     } else {
-        for (i = 0; i < NUM_PLAYERS; ++i)
+        for (i = 0; i < kNumPlayers; ++i)
             teamInfo[i] = i;
     }
 
@@ -6525,10 +6525,10 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
             portrait = -1;
 
         std::string strTemp = readLengthPrefixedString(infile);
-        std::bitset<NUM_PLAYERS> availability =
+        std::bitset<kNumPlayers> availability =
             saveVersion >= g_saveVersionCustomHeroAvailability
-                ? readPackedBits<NUM_PLAYERS>(infile)
-                : ~std::bitset<NUM_PLAYERS>();
+                ? readPackedBits<kNumPlayers>(infile)
+                : ~std::bitset<kNumPlayers>();
 
         m_heroPlayerSetups.insert(
             std::pair<const int, type_map_hero_info>(
@@ -6921,7 +6921,7 @@ void game::nextPlayer()
 
     if (g_currentPlayer->isLocalHuman() && gConfig.AutoSave) {
         humans = 0;
-        for (i = 0; i < NUM_PLAYERS; ++i) {
+        for (i = 0; i < kNumPlayers; ++i) {
             if (!playerDead[i] && isHuman(i))
                 ++humans;
         }
@@ -6940,14 +6940,14 @@ void game::nextPlayer()
     lastWasHuman = player[g_netLocalGamePos].IsHuman();
     weekSave = false;
     do {
-        while (++g_netLocalGamePos < NUM_PLAYERS) {
+        while (++g_netLocalGamePos < kNumPlayers) {
             if (!playerDead[g_netLocalGamePos]
                 && static_cast<unsigned char>(
                        player[g_netLocalGamePos].IsHuman())
                        == lastWasHuman)
                 break;
         }
-        if (g_netLocalGamePos == NUM_PLAYERS) {
+        if (g_netLocalGamePos == kNumPlayers) {
             lastWasHuman = !lastWasHuman;
             if (lastWasHuman) {
                 weekSave = true;
@@ -7282,7 +7282,7 @@ void game::perDay()
     }
 
     calculateProduction();
-    for (i = 0; i < NUM_PLAYERS; ++i) {
+    for (i = 0; i < kNumPlayers; ++i) {
         if (!playerDead[i]) {
             long (&production)[NUM_RESOURCES] = player[i].ai.turnProductionResource;
             long (&resources)[NUM_RESOURCES] = player[i].resources;
@@ -7460,9 +7460,9 @@ MAC_ADDRESS(0x0df448, 0x90)
 void game::setRecruits()
 {
     long i;
-    for (i = 0; i < NUM_PLAYERS; ++i)
+    for (i = 0; i < kNumPlayers; ++i)
         clearRecruits(player[i].recruits);
-    for (i = 0; i < NUM_PLAYERS; ++i) {
+    for (i = 0; i < kNumPlayers; ++i) {
         if (playerDead[i])
             continue;
         setWeeklyRecruits(i);
@@ -8251,7 +8251,7 @@ void game::createTownHeroes(THeroID* startingHeroIds)
     THeroID heroId;
     int i;
 
-    for (i = 0; i < NUM_PLAYERS; i++) {
+    for (i = 0; i < kNumPlayers; i++) {
         if (!sMapHeader.PlayerSlotAttributes[i].m_generateHero)
             continue;
 
@@ -8894,7 +8894,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
     }
     done = 0;
 
-    unsigned char playerDone[NUM_PLAYERS];
+    unsigned char playerDone[kNumPlayers];
     memset(playerDone, 0, sizeof(playerDone));
     int dataTimeOutStart = GameTime::get();
     int retryCount = 0;
@@ -8928,7 +8928,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                                                NET_BROADCAST_DPID, false, true);
                         return 0;
                     } else {
-                        for (int i = 0; i < NUM_PLAYERS; ++i) {
+                        for (int i = 0; i < kNumPlayers; ++i) {
                             if (player[i].IsHuman() && !playerDone[i]
                                     && i != gpGame->getLocalPlayerGamePos()) {
                                 unsigned long killDPID =
@@ -8948,7 +8948,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
             }
 
             dataTimeOutStart = GameTime::get();
-            for (int i = 0; i < NUM_PLAYERS; ++i) {
+            for (int i = 0; i < kNumPlayers; ++i) {
                 if (player[i].IsHuman() && !playerDone[i]
                         && i != gpGame->getLocalPlayerGamePos()) {
                     CGameTransmitEndMsg resendEnd(
@@ -9009,7 +9009,7 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
                 done = 1;
                 if (toWho == NET_MESSAGE_RECIPIENT_ALL) {
                     playerDone[pConfirmMsg->m_from] = 1;
-                    for (int i = 0; i < NUM_PLAYERS; ++i) {
+                    for (int i = 0; i < kNumPlayers; ++i) {
                         if (player[i].IsHuman() && !playerDone[i]
                                 && i != gpGame->getLocalPlayerGamePos()) {
                             done = 0;
@@ -9081,7 +9081,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
     unsigned long diffSize = 0;
     CGameTransferSmack* transferSmack;
 
-    if (fromWho >= NUM_PLAYERS || fromWho < 0)
+    if (fromWho >= kNumPlayers || fromWho < 0)
         fromWho = 0;
 
     unsigned long fromDPID = gpGame->player[fromWho].dpid;
@@ -9588,7 +9588,7 @@ DC_ADDRESS(0x0b9cac, 0xaa)
 MAC_ADDRESS(0x0e4488, 0xe4)
 void game::setSummoningGenerators()
 {
-    for (int i = 0; i < NUM_PLAYERS; ++i) {
+    for (int i = 0; i < kNumPlayers; ++i) {
         if (!playerDead[i]) {
             playerData* pPlayer = &player[i];
             for (int j = 0; j < pPlayer->numTowns; ++j) {
@@ -10051,7 +10051,7 @@ game::game()
     month = 0;
     std::fill_n(heroAllocInfo, sizeof(heroAllocInfo), -1);
 
-    std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
+    std::bitset<kNumPlayers> allPlayers = ~std::bitset<kNumPlayers>();
     std::fill_n(m_heroPoolMap, static_cast<int>(kNumHeroes), allPlayers);
     std::fill_n(m_artifactUsed, sizeof(m_artifactUsed), static_cast<unsigned char>(0));
     std::fill_n(m_artifactDisabled, sizeof(m_artifactDisabled), static_cast<unsigned char>(0));
@@ -10118,7 +10118,7 @@ DC_ADDRESS(0x0bbee4, 0xe8)
 MAC_ADDRESS(0x0e6bf4, 0x48)
 bool game::isHuman(int gamePos) const
 {
-    if (gamePos >= NUM_PLAYERS || gamePos < 0)
+    if (gamePos >= kNumPlayers || gamePos < 0)
         gamePos = 0;
     return player[gamePos].IsHuman();
 }
@@ -10128,7 +10128,7 @@ DC_ADDRESS(0x0bbfcc, 0x44)
 MAC_ADDRESS(0x0e6c3c, 0x4c)
 bool game::isLocalHuman(int gamePos) const
 {
-    if (gamePos >= NUM_PLAYERS || gamePos < 0)
+    if (gamePos >= kNumPlayers || gamePos < 0)
         return false;
     return player[gamePos].isLocalHuman();
 }
@@ -10148,7 +10148,7 @@ int game::getLocalPlayerGamePos() const
 {
     if (iMPNetProtocol == MP_HOTSEAT) {
         int pos = g_netLocalGamePos;
-        if (pos >= 0 && pos < NUM_PLAYERS && player[pos].IsHuman())
+        if (pos >= 0 && pos < kNumPlayers && player[pos].IsHuman())
             return pos;
         return getLastHuman();
     }
@@ -10177,7 +10177,7 @@ DC_ADDRESS(0x0bc1fc, 0x40)
 MAC_ADDRESS(0x0e6e34, 0x48)
 char* game::getPlayerName(int gamePos)
 {
-    if (gamePos >= NUM_PLAYERS || gamePos < 0)
+    if (gamePos >= kNumPlayers || gamePos < 0)
         gamePos = 0;
     return player[gamePos].getName();
 }
@@ -10187,7 +10187,7 @@ DC_ADDRESS(0x0bc23c, 0x7c)
 MAC_ADDRESS(0x0e6e7c, 0xe4)
 int game::getGamePosFromDPID(unsigned long dpid) const
 {
-    for (int i = 0; i < NUM_PLAYERS; i++) {
+    for (int i = 0; i < kNumPlayers; i++) {
         if (player[i].dpid == dpid)
             return i;
     }
@@ -10201,12 +10201,12 @@ bool game::isLastHuman(int gamePos) const
 {
     int i = gamePos + 1;
 
-    if (i >= NUM_PLAYERS)
+    if (i >= kNumPlayers)
         return true;
     do {
         if (isHuman(i))
             return false;
-    } while (++i < NUM_PLAYERS);
+    } while (++i < kNumPlayers);
     return true;
 }
 
@@ -10225,7 +10225,7 @@ MAC_ADDRESS(0x0e7054, 0xc4)
 void game::resetGame(int difficulty, int campaignMap,
                      NewSMapHeader* defaultMapHeader)
 {
-    for (int playerIndex = 0; playerIndex < NUM_PLAYERS; ++playerIndex)
+    for (int playerIndex = 0; playerIndex < kNumPlayers; ++playerIndex)
         gpGame->player[playerIndex].init();
 
     sSetup.bThisFileInitialized = 0;
@@ -10558,7 +10558,7 @@ DC_ADDRESS(0x0bc320, 0x64)
 MAC_ADDRESS(0x0e6ff4, 0x60)
 int game::getLastHuman() const
 {
-    for (int i = NUM_PLAYERS - 1; i >= 0; --i) {
+    for (int i = kNumPlayers - 1; i >= 0; --i) {
         if (player[i].IsHuman())
             return i;
     }

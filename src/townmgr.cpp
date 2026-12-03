@@ -227,7 +227,7 @@ DATA(0x006436e0) static const int g_resourceIconPos[8][2] = {
 // SetupThievesGuild's per-player crest sprite names (PRRed.pcx ..
 // PRRose.pcx, read from the image); its other name table, the personality
 // display names playerData::personality indexes, is text.cpp's 0x6a7794.
-DATA(0x0068a2d4) const char* g_playerFlagSprites[NUM_PLAYERS] = { "PRRed.pcx", "PRBlue.pcx", "PRTan.pcx", "PRGreen.pcx", "PROrange.pcx", "PRPurple.pcx", "PRTeal.pcx", "PRRose.pcx" };
+DATA(0x0068a2d4) const char* g_playerFlagSprites[kNumPlayers] = { "PRRed.pcx", "PRBlue.pcx", "PRTan.pcx", "PRGreen.pcx", "PROrange.pcx", "PRPurple.pcx", "PRTeal.pcx", "PRRose.pcx" };
 // The fort page's creature-slot background per town type, with a
 // NEUTRAL row in front: TCastleWindow indexes it with `type + 1`, and
 // both of its loads fold the +1 into the reloc (`[4*eax + 0x68a2f8]`),
@@ -8073,14 +8073,14 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
     int numDeadPlayers = 0;
     int i;
     int index2;
-    for (i = 0; i < NUM_PLAYERS; i++)
+    for (i = 0; i < kNumPlayers; i++)
         if (gpGame->playerDead[i])
             numDeadPlayers++;
 
     for (i = 7 - numDeadPlayers; i < 7; i++)
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                          0x2bc + i, widget::WIDGET_DRAWN);
-    for (i = NUM_PLAYERS - numDeadPlayers; i < NUM_PLAYERS; i++) {
+    for (i = kNumPlayers - numDeadPlayers; i < kNumPlayers; i++) {
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                          0x2bc + i + 0x64, widget::WIDGET_DRAWN);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
@@ -8095,7 +8095,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
 
         int startIndex = 0;
         int last = 0;
-        for (int rankColumn = 0; rankColumn < NUM_PLAYERS; rankColumn++) {
+        for (int rankColumn = 0; rankColumn < kNumPlayers; rankColumn++) {
             if (startIndex
                 == gpGame->numPlayers - numDeadPlayers)
                 break;
@@ -8126,8 +8126,8 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
     int iBestMonster;
     int iBestMonsterValue;
     int playerIndex = 0;
-    for (int column = 0; column < NUM_PLAYERS; column++) {
-        while (playerIndex < NUM_PLAYERS && gpGame->playerDead[playerIndex])
+    for (int column = 0; column < kNumPlayers; column++) {
+        while (playerIndex < kNumPlayers && gpGame->playerDead[playerIndex])
             playerIndex++;
         if (playerIndex == TTownScreenWindow::GUILD_PLAYER_COLUMNS)
             break;

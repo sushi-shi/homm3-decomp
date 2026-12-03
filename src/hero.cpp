@@ -5223,7 +5223,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
         return 0;
 
     if (akArtifactTraits[artifact.type].m_comboType != -1
-        && playerOwner >= 0 && playerOwner < NUM_PLAYERS)
+        && playerOwner >= 0 && playerOwner < kNumPlayers)
         gpGame->player[playerOwner].m_assembledCombinations[
             akArtifactTraits[artifact.type].m_comboType] = true;
 
@@ -5782,7 +5782,7 @@ int hero::getMobility(bool seaMovement) const
     }
 
     // Likely original bug (retail behaviour, kept): the bound is 6, not
-    // NUM_PLAYERS, so computer players 6 and 7 never get the hard-difficulty
+    // kNumPlayers, so computer players 6 and 7 never get the hard-difficulty
     // movement bonus.
     if (playerOwner >= 0 && playerOwner < 6 && !gpGame->isHuman(playerOwner) &&
         gpGame->sSetup.difficulty > 2) {

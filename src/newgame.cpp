@@ -94,10 +94,10 @@ void game::initNewGame(int difficulty, int campaignMap,
     setMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
 
     int slot;
-    for (slot = 0; slot < NUM_PLAYERS; slot++)
+    for (slot = 0; slot < kNumPlayers; slot++)
         sSetup.color[slot] = static_cast<signed char>(slot);
 
-    for (slot = 0; slot < NUM_PLAYERS; slot++) {
+    for (slot = 0; slot < kNumPlayers; slot++) {
         if (!this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
             sSetup.handicap[slot] = -1;
             sSetup.alignment[slot] = eTownNeutral;
@@ -113,7 +113,7 @@ void game::initNewGame(int difficulty, int campaignMap,
         }
     }
 
-    for (slot = 0; slot < NUM_PLAYERS; slot++) {
+    for (slot = 0; slot < kNumPlayers; slot++) {
         if (this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
             sSetup.canFlipFromToComputer[slot] = 0;
             sSetup.playerPos[slot] = static_cast<signed char>(humanCount);
@@ -126,7 +126,7 @@ void game::initNewGame(int difficulty, int campaignMap,
         }
     }
 
-    for (slot = 0; slot < NUM_PLAYERS; slot++) {
+    for (slot = 0; slot < kNumPlayers; slot++) {
         if (sSetup.playerPos[slot] != -1)
             continue;
 

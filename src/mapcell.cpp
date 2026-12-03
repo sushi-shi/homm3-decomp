@@ -28,13 +28,13 @@ DC_ADDRESS(0x0eb6a4, 0x98)
 MAC_ADDRESS(0x11d404, 0x130)
 void ExtraInfoUnion::setCellVisited(short player)
 {
-    if (player < 0 || player >= NUM_PLAYERS)
+    if (player < 0 || player >= kNumPlayers)
         return;
 
     // DC mapcell.cpp:49 calls the canonical Game.h GetTeam member.
     int team = gpGame->getTeam(player);
 
-    for (int i = 0; i < NUM_PLAYERS; ++i) {
+    for (int i = 0; i < kNumPlayers; ++i) {
         if (gpGame->sMapHeader.teamInfo[i] == team)
             m_cellVisitedInfo.m_visited |= 1 << i;
     }

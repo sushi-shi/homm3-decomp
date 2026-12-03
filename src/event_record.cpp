@@ -1169,7 +1169,7 @@ void game::setVisibility(const int startX, const int startY, const int z,
                          const int whichPlayer,
                          int range, unsigned char remoteMove)
 {
-    if (whichPlayer < 0 || whichPlayer >= NUM_PLAYERS)
+    if (whichPlayer < 0 || whichPlayer >= kNumPlayers)
         return;
 
     unsigned short teamMask = getTeamMask(whichPlayer);

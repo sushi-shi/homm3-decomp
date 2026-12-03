@@ -1112,7 +1112,7 @@ int oldmain()
     if (giDebugLevel > 0)
         GlobalTimer.enable();
 
-    for (int i = 0; i < NUM_PLAYERS; ++i)
+    for (int i = 0; i < kNumPlayers; ++i)
         gpGame->player[i].init();
 
     g_lobbyLaunched = testIfLobbyLaunched();
@@ -1287,8 +1287,8 @@ int oldmain()
             showProgressBar();
             incProgressBar(true);
 
-            playerData playerSave[NUM_PLAYERS];
-            for (int i = 0; i < NUM_PLAYERS; ++i)
+            playerData playerSave[kNumPlayers];
+            for (int i = 0; i < kNumPlayers; ++i)
                 playerSave[i] = gpGame->player[i];
 
             TTownType alignment[8];
@@ -1326,7 +1326,7 @@ int oldmain()
                 gpGame->setupFirstPlayer();
                 campaignBrief.startScenario(currentMap, briefingChoice);
             } else {
-                for (int j = 0; j < NUM_PLAYERS; ++j) {
+                for (int j = 0; j < kNumPlayers; ++j) {
                     if ((1 << alignment[j])
                         & gpGame->sMapHeader.PlayerSlotAttributes[j]
                               .m_legalAlignments) {
@@ -1611,7 +1611,7 @@ static int doNewGame()
             gpGame->player[0].isHuman = 1;
             strcpy(gpGame->player[0].cName, gConfig.cNetName);
 
-            for (int i = 0; i < NUM_PLAYERS; ++i) {
+            for (int i = 0; i < kNumPlayers; ++i) {
                 g_newMapStartingBonus[i] = 3;
                 gpGame->sSetup.startingBonus[i] = 3;
                 gpGame->sSetup.startingHero[i] = -1;
@@ -2355,7 +2355,7 @@ static void checkPlayerLoss()
         gpGame->player[g_soloPos].isLocal = 1;
     }
 
-    for (int i = 0; i < NUM_PLAYERS; i++) {
+    for (int i = 0; i < kNumPlayers; i++) {
         if (gpGame->playerDead[i])
             continue;
         playerData& player = gpGame->player[i];
@@ -2415,7 +2415,7 @@ unsigned char getTeamNames(int player, char* names)
     int numPlayers = 0;
     int i;
 
-    for (i = 0; i < NUM_PLAYERS; ++i) {
+    for (i = 0; i < kNumPlayers; ++i) {
         if ((teamMask & (1 << i)) && !gpGame->playerDead[i])
             ++numPlayers;
     }
@@ -2427,7 +2427,7 @@ unsigned char getTeamNames(int player, char* names)
 
     names[0] = 0;
     int numPlayersAdded = 0;
-    for (i = 0; i < NUM_PLAYERS; ++i) {
+    for (i = 0; i < kNumPlayers; ++i) {
         if ((teamMask & (1 << i)) && !gpGame->playerDead[i]) {
             strcat(names, gpGame->getPlayerName(i));
             ++numPlayersAdded;
@@ -2950,7 +2950,7 @@ int getEnemyCount()
 {
     int enemyCount = 0;
     int teamMask = gpGame->getTeamMask(gpGame->getLocalPlayerGamePos());
-    for (int i = 0; i < NUM_PLAYERS; ++i) {
+    for (int i = 0; i < kNumPlayers; ++i) {
         if (!gpGame->playerDead[i]) {
             int playerBit = 1 << i;
             if (!(teamMask & playerBit))
@@ -3124,10 +3124,10 @@ void checkEndGame(int forceWin)
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
-        for (i = 0; i < NUM_PLAYERS; i++)
+        for (i = 0; i < kNumPlayers; i++)
             if (!gpGame->playerDead[i] && gpGame->isLocalHuman(i))
                 break;
-        if (i == NUM_PLAYERS) {
+        if (i == kNumPlayers) {
             gbGameOver = 1;
             giEndSequence = 0;
         }
@@ -4000,12 +4000,12 @@ int getNextHumanPlayer(int start)
     // The incoming seat is mutated; there is no separate player local.
     int checked = 0;
     int originalStart = start;
-    start = (start + 1) % NUM_PLAYERS;
+    start = (start + 1) % kNumPlayers;
 
     while (!gpGame->isHuman(start) || gpGame->playerDead[start]) {
-        start = (start + 1) % NUM_PLAYERS;
+        start = (start + 1) % kNumPlayers;
         ++checked;
-        if (checked >= NUM_PLAYERS) {
+        if (checked >= kNumPlayers) {
             return -1;
         }
     }

@@ -177,7 +177,7 @@ DATA(0x0063ac7c) const int g_aiArtifactEffectDefinitions[637] = {
 };
 
 // AIInitialize's eight 0x98-byte records and GetAttackBonus's two floats.
-DATA(0x00692950) type_AI_player g_aiPlayers[NUM_PLAYERS];
+DATA(0x00692950) type_AI_player g_aiPlayers[kNumPlayers];
 
 #ifdef min
 #undef min
@@ -261,7 +261,7 @@ void type_town_threat_checker::checkTowns()
 {
     clearMarks();
 
-    for (int playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
+    for (int playerId = 0; playerId < kNumPlayers; ++playerId) {
         const playerData& player = gpGame->player[playerId];
         if (!gpGame->onSameTeam(playerId, current_player_id)
             && !gpGame->playerDead[playerId]) {
@@ -605,14 +605,14 @@ void type_AI_player::endTurn()
     for (short townIndex = 0; townIndex < player->numTowns; townIndex++) {
         town* currentTown = gpGame->getTown(player->towns[townIndex]);
         if (currentTown->hasBuilding(MARKETPLACE_ID, true)) {
-            for (short playerId = 0; playerId < NUM_PLAYERS; playerId++) {
+            for (short playerId = 0; playerId < kNumPlayers; playerId++) {
                 if (!gpGame->playerDead[playerId]
                     && playerId != team
                     && gpGame->onSameTeam(playerId, team)
                     && !gpGame->player[playerId].IsHuman())
                     makeGift(playerId);
             }
-            for (short humanPlayerId = 0; humanPlayerId < NUM_PLAYERS;
+            for (short humanPlayerId = 0; humanPlayerId < kNumPlayers;
                  humanPlayerId++) {
                 if (!gpGame->playerDead[humanPlayerId]
                     && humanPlayerId != team
@@ -956,7 +956,7 @@ static void fillProhibitedArray(playerData* player, bool* prohibited)
     humanStrength = 0;
     if (gpGame->sSetup.difficulty == 0) {
         if (!gpGame->isHumanAlly(g_netLocalGamePos)) {
-            for (i = 0; i < NUM_PLAYERS; ++i) {
+            for (i = 0; i < kNumPlayers; ++i) {
                 if (!gpGame->playerDead[i]
                     && gpGame->isHuman(i)) {
                     humanStrength = max(humanStrength, sumPlayerDwellings(i));
@@ -2846,7 +2846,7 @@ DC_ADDRESS(0x0329f8, 0x8a)
 MAC_ADDRESS(0x0316f4, 0x118)  // outer census + MoveHero caller
 void aiMarkDangerZones(hero* currentHero, long* dangerZones)
 {
-    for (int playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
+    for (int playerId = 0; playerId < kNumPlayers; ++playerId) {
         const playerData& player = gpGame->player[playerId];
         if (!gpGame->onSameTeam(playerId, currentHero->playerOwner)
             && !gpGame->playerDead[playerId]) {
@@ -4217,7 +4217,7 @@ bool type_AI_player::hireHeroes()
         return false;
 
     long globalHeroes = 0;
-    for (long playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
+    for (long playerId = 0; playerId < kNumPlayers; ++playerId) {
         if (!gpGame->playerDead[playerId]
             && !gpGame->isHuman(playerId)) {
             globalHeroes += gpGame->player[playerId].numHeroes;
@@ -5620,7 +5620,7 @@ DC_ADDRESS(0x037c38, 0x36)
 MAC_ADDRESS(0x039624, 0x64)
 void aiInitialize()
 {
-    for (short i = 0; i < NUM_PLAYERS; ++i)
+    for (short i = 0; i < kNumPlayers; ++i)
         g_aiPlayers[i].init(i);
     initializeArtifactEffects();
 }

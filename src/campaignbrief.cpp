@@ -255,7 +255,7 @@ void TCampaignBrief::updateAllyEnemyFlags()
     int enemyFlag = 0;
     int allyFlag = 0;
     int i = 0;
-    for (; i < NUM_PLAYERS; i++) {
+    for (; i < kNumPlayers; i++) {
         getWidget(i + ENEMY_FLAG1_ID)->hide();
         getWidget(i + ALLY_FLAG1_ID)->hide();
         if (gpGame->sSetup.playerPos[i] >= 0) {
@@ -568,7 +568,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
         backupGameHeaders(g_saveHeader, gpGame);
         m_selectedScenario = gpGame->sCampaign.iCurMap;
     } else {
-        for (int i = 0; i < NUM_PLAYERS; ++i)
+        for (int i = 0; i < kNumPlayers; ++i)
             gpGame->player[i].init();
         gpGame->sCampaign.briefing_choice = -1;
     }

@@ -35,12 +35,14 @@
 
 // Red through pink: the length of game::players and playerDead, of the map
 // header's per-player tables and of every per-player loop. No Dreamcast
-// enum carries it (NH3API spells it EPlayerColor::MAX_PLAYERS, which
-// CHotSeatMan and CNetPlayerHandler use for their own member constants).
+// enum carries it; the Loki map editor spells the same eight seats
+// kNumPlayers (its asserts and the mangled bitset<8> TPlayerMask), and the
+// map editor's own editor/Player.h declares it again for that program.
+// (NH3API spells it EPlayerColor::MAX_PLAYERS.)
 // Declared here rather than in a new header: adding a file to the include
 // set reschedules advManager::doCombat.
 enum EPlayerCount {
-    NUM_PLAYERS = 8
+    kNumPlayers = 8
 };
 
 // The one decoded value of game::day shared by events.obj and
@@ -307,11 +309,11 @@ struct type_map_hero_info {
 public:
     int m_portrait;
     std::string m_name;
-    std::bitset<NUM_PLAYERS> m_players;
+    std::bitset<kNumPlayers> m_players;
     // Map readers supply all three fields below; Dinkumware map insertion
     // copies the supplied value and does not default-construct this record.
     type_map_hero_info(int portrait, std::string name,
-                       std::bitset<NUM_PLAYERS> availability);
+                       std::bitset<kNumPlayers> availability);
 };
 SIZE(type_map_hero_info, 0x18);
 
@@ -399,7 +401,7 @@ public:
     // Original numTeams and teamInfo use plain char (DC 0x24ef/0x68fd).
     // The retained Windows getTeam body sign-extends each team byte.
     char numTeams;
-    char teamInfo[NUM_PLAYERS];
+    char teamInfo[kNumPlayers];
     // +0x15..+0x17: alignment hole. Retail's synthesized GameSelection-
     // HeadersStruct copy ctor (0x5904f0) copies the dword at +0x11 and then
     // the dword at +0x18 with nothing between; a named pad adds a word+byte
@@ -415,7 +417,7 @@ public:
     // AI_value_of_combat's two objective-bonus branches.
     VictoryConditionStruct m_victoryCondition;
     LossConditionStruct m_lossCondition;
-    TPlayerSlotAttributes PlayerSlotAttributes[NUM_PLAYERS];
+    TPlayerSlotAttributes PlayerSlotAttributes[kNumPlayers];
     // +0x2c0, and it belongs to THIS class, not to NewSMapHeader - byte-
     // proven by the two constructors. CMapHeaderData's own
     // compiler-generated ctor at 0x45a990 writes the Dinkumware _Tree
@@ -623,23 +625,23 @@ SIZE(mine, 0x40);
 
 class SGameSetupOptions {
 public:
-    signed char color[NUM_PLAYERS];
-    signed char handicap[NUM_PLAYERS];
+    signed char color[kNumPlayers];
+    signed char handicap[kNumPlayers];
     // Original SGameSetupOptions::alignment is TTownType[8].
-    TTownType alignment[NUM_PLAYERS];
-    signed char playerPos[NUM_PLAYERS];
+    TTownType alignment[kNumPlayers];
+    signed char playerPos[kNumPlayers];
     signed char difficulty;
     char m_filename[251];
     char m_path[100];
     // Dreamcast canFlipFromToComputer and bThisFileInitialized are signed
     // char; newgame stores -1 into an unflippable slot.
-    signed char canFlipFromToComputer[NUM_PLAYERS];
+    signed char canFlipFromToComputer[kNumPlayers];
     signed char curSelectedPlayer;
     signed char bThisFileInitialized;
     signed char initializationNumHumans;
     signed char turnDuration;
-    int startingHero[NUM_PLAYERS];
-    signed char startingBonus[NUM_PLAYERS];
+    int startingHero[kNumPlayers];
+    signed char startingBonus[kNumPlayers];
     int save(TAbstractFile* outfile);
 
     VA(0x0045ac20, 0xD2)
@@ -647,7 +649,7 @@ public:
     MAC_ADDRESS(0x067430, 0x168)  // retained retail body
     SGameSetupOptions()
     {
-        for (int i = 0; i < NUM_PLAYERS; ++i) {
+        for (int i = 0; i < kNumPlayers; ++i) {
             color[i] = i;
             handicap[i] = 0;
             alignment[i] = TTownType(i % 9);
@@ -686,7 +688,7 @@ SIZE(CampaignScenarioPreview, 0x4d4);
 // unrelated callers slightly downward. Keep the existing header structure.
 class SavedGameHeader {
 public:
-    char id[NUM_PLAYERS];
+    char id[kNumPlayers];
     int version;
     int m_gameVersion;
     NewSMapHeader m_mapHeader;
@@ -702,8 +704,8 @@ public:
     std::string m_fileName;
     int m_difficultyRating;
     int m_numDeadPlayers;
-    unsigned char m_deadPlayer[NUM_PLAYERS];
-    int m_humanPlayer[NUM_PLAYERS];
+    unsigned char m_deadPlayer[kNumPlayers];
+    int m_humanPlayer[kNumPlayers];
     int m_currentPlayer;
     SavedGameHeader();
     void reset();
@@ -1009,7 +1011,7 @@ public:
     signed char numDeadPlayers;
     // Eight per-player disabled/dead flags. type_AI_player::end_turn
     // skips a gift candidate when the indexed byte is nonzero.
-    signed char playerDead[NUM_PLAYERS];  // +0x1f636; DC playerDead is signed char[8].
+    signed char playerDead[kNumPlayers];  // +0x1f636; DC playerDead is signed char[8].
     // The calendar. calculate_demand gates on the day: from day five on,
     // current dwelling population is augmented by one growth cycle.
     // DC game type variants record all three calendar words as unsigned short.
@@ -1017,7 +1019,7 @@ public:
     unsigned short week;
     unsigned short month;
     // Dreamcast cUniqueSystemID[8][4]: four bytes per player.
-    char cUniqueSystemID[NUM_PLAYERS][4];
+    char cUniqueSystemID[kNumPlayers][4];
     TArtifact marketArtifacts[7];
     // NH3API global.hpp confirms the PC vector at +0x1f680. Map loading
     // appends each black market and stores its index in the map cell.
@@ -1048,7 +1050,7 @@ public:
     NewSMapHeader sMapHeader;  // +0x1f86c
     NewfullMap worldMap;  // +0x1fb70
     // Before normalization (Dreamcast): player.
-    playerData player[NUM_PLAYERS];
+    playerData player[kNumPlayers];
     // +0x21610. The scenario's town pool, and it is a std::vector, not
     // a bare pointer: game::GetTownId (0x4bb870) reads _First at
     // +0x21614 AND _Last at +0x21618, divides the byte span by 360 with
@@ -1068,7 +1070,7 @@ public:
     // One eight-player eligibility mask per hero. GetStartingHeroId tests
     // the caller's player position through Dinkumware bitset::test(), and
     // the hero-placement path sets the same bit through bitset::set().
-    std::bitset<NUM_PLAYERS> m_heroPoolMap[kNumHeroes];  // +0x4dfb4
+    std::bitset<kNumPlayers> m_heroPoolMap[kNumHeroes];  // +0x4dfb4
     unsigned char m_artifactUsed[kNumArtifacts];
     unsigned char m_artifactDisabled[kNumArtifacts];
 
@@ -1485,7 +1487,7 @@ public:
     bool isHumanTeam(int teamNum) const
     {
         if (teamNum >= 0) {
-            for (int playerPos = 0; playerPos < NUM_PLAYERS; ++playerPos) {
+            for (int playerPos = 0; playerPos < kNumPlayers; ++playerPos) {
                 if (sMapHeader.teamInfo[playerPos] == teamNum
                     && gpGame->isHuman(playerPos))
                     return true;
@@ -1520,9 +1522,9 @@ public:
     unsigned char getTeamMask(int playerNum) const
     {
         unsigned char mask = 0;
-        if (playerNum >= 0 && playerNum < NUM_PLAYERS) {
+        if (playerNum >= 0 && playerNum < kNumPlayers) {
             int team = getTeam(playerNum);
-            for (int i = 0; i < NUM_PLAYERS; ++i) {
+            for (int i = 0; i < kNumPlayers; ++i) {
                 if (sMapHeader.teamInfo[i] == team)
                     mask |= 1 << i;
             }
@@ -1537,9 +1539,9 @@ public:
     unsigned char getNumAllies(int playerNum) const
     {
         unsigned char numAllies = 0;
-        if (playerNum >= 0 && playerNum < NUM_PLAYERS) {
+        if (playerNum >= 0 && playerNum < kNumPlayers) {
             int team = getTeam(playerNum);
-            for (int i = 0; i < NUM_PLAYERS; ++i) {
+            for (int i = 0; i < kNumPlayers; ++i) {
                 if (sMapHeader.teamInfo[i] == team)
                     ++numAllies;
             }
@@ -1558,10 +1560,10 @@ public:
     DC_ADDRESS(0x09ca1c, 0x68)
     void setInfoFlag(enum GlobalInfoFlags flag, const int playerNum)
     {
-        if (playerNum < 0 || playerNum >= NUM_PLAYERS)
+        if (playerNum < 0 || playerNum >= kNumPlayers)
             return;
         int team = getTeam(playerNum);
-        for (int i = 0; i < NUM_PLAYERS; i++) {
+        for (int i = 0; i < kNumPlayers; i++) {
             if (sMapHeader.teamInfo[i] == team)
                 InfoFlags[flag] |= 1 << i;
         }
@@ -1573,7 +1575,7 @@ public:
     DC_ADDRESS(0x01fefc, 0x44)
     bool getInfoFlag(enum GlobalInfoFlags flag, const int playerNum) const
     {
-        if (playerNum < 0 || playerNum >= NUM_PLAYERS)
+        if (playerNum < 0 || playerNum >= kNumPlayers)
             return false;
         return (InfoFlags[flag] & (1 << playerNum)) != 0;
     }
@@ -1783,7 +1785,7 @@ extern int gInitResourcesHuman[][NUM_RESOURCES];
 extern int gInitResourcesComputer[][NUM_RESOURCES];
 // NewMap reads one dword per player here before narrowing the selected value
 // into setup.startingBonus.
-extern int g_newMapStartingBonus[NUM_PLAYERS];
+extern int g_newMapStartingBonus[kNumPlayers];
 // SetupFirstPlayer writes its first-human scan result here alongside
 // gNetLocalGamePos.  StartLocalPlayerTurn and the remote turn handoff
 // consume the same cell.
@@ -1803,7 +1805,7 @@ extern unsigned char bDefeatedAllPlayers;
 // (0x4bf1a0) is what fills the array with -1 to begin with
 // (`mov edi,0x69fb24 / mov ecx,8 / or eax,-1 / rep stosd`), so game.obj owns
 // the definition; this is the shared declaration.
-extern THeroID g_startingHeroOverrides[NUM_PLAYERS];
+extern THeroID g_startingHeroOverrides[kNumPlayers];
 // Dreamcast public `iCurHourGlassPhase`; game.cpp owns the retail word and
 // philAI::DoAI advances it as computer heroes are processed.
 extern int g_curHourGlassPhase;

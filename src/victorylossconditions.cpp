@@ -272,7 +272,7 @@ unsigned char VictoryConditionStruct::checkForGrailBuildingWin()
             }
         }
         ++player;
-        if (player >= NUM_PLAYERS)
+        if (player >= kNumPlayers)
             return 0;
     }
 }

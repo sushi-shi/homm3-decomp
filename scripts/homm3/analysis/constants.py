@@ -35,7 +35,7 @@ Queries
 
 Name a coupled count with an enumerator: in its domain enum when the
 original enum carries it (Dreamcast's kNum... members), otherwise in a small
-named enum tied to that domain (``enum EPlayerCount { NUM_PLAYERS = 8 };``).
+named enum tied to that domain (``enum EPlayerCount { kNumPlayers = 8 };``).
 Do not add object-like ``#define`` constants. Candidates are therefore ranked
 enumerator, integral const, then numeric #define; the defines remain indexed
 so SDK and vendor spellings can still be looked up.

@@ -436,7 +436,7 @@ bool CTeamAlignmentDlg::createWin()
         int rowWidth = countNumPlayers(team) * 18 - 3;
         xStart = (width - rowWidth) / 2;
         int xOffset = 0;
-        for (int player = 0; player < NUM_PLAYERS; ++player) {
+        for (int player = 0; player < kNumPlayers; ++player) {
             if (teams[team] & (1 << player)) {
                 iconWidget* flag = new iconWidget(
                     xStart + xOffset * 18, rowY + 20, 15, 20, -1, "itgflags.def",
@@ -455,7 +455,7 @@ MAC_ADDRESS(0x16ce7c, 0xd4)
 int CTeamAlignmentDlg::countNumPlayers(int teamNbr)
 {
     int count = 0;
-    for (int player = 0; player < NUM_PLAYERS; ++player) {
+    for (int player = 0; player < kNumPlayers; ++player) {
         if (teams[teamNbr] & (1 << player))
             ++count;
     }
@@ -467,19 +467,19 @@ DC_ADDRESS(0x12edd4, 0xd8)
 MAC_ADDRESS(0x16cf50, 0x170)
 void CTeamAlignmentDlg::getTeams()
 {
-    unsigned char assigned[NUM_PLAYERS] = { 0 };
+    unsigned char assigned[kNumPlayers] = { 0 };
     int player;
 
     memset(teams, 0, sizeof(teams));
     teamCount = 0;
-    for (player = 0; player < NUM_PLAYERS; ++player) {
+    for (player = 0; player < kNumPlayers; ++player) {
         if (gpGame->sSetup.playerPos[player] < 0)
             continue;
         if (assigned[player])
             continue;
         assigned[player] = 1;
         teams[teamCount] = 1 << player;
-        for (int other = player + 1; other < NUM_PLAYERS; ++other) {
+        for (int other = player + 1; other < kNumPlayers; ++other) {
             if (gpGame->sSetup.playerPos[other] < 0)
                 continue;
             if (gpGame->onSameTeam(player, other)) {

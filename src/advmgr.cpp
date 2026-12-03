@@ -77,8 +77,8 @@ DATA(0x0065f55c) const char* g_groundTilesetNames[kNumTerrainTypes] = { "dirttl.
 DATA(0x0065f584) const char* g_riverTilesetNames[5] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
 DATA(0x0065f598) const char* g_roadTilesetNames[4] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
 DATA(0x0065f5a8) const char* g_cursorIconNames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
-DATA(0x0065f5f0) const char* g_flagIconNames[NUM_PLAYERS] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
-DATA(0x0065f610) const char* g_boatFlagIconNames[3][NUM_PLAYERS] = {
+DATA(0x0065f5f0) const char* g_flagIconNames[kNumPlayers] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
+DATA(0x0065f610) const char* g_boatFlagIconNames[3][kNumPlayers] = {
     { "abf01l.def", "abf01g.def", "abf01r.def", "abf01d.def", "abf01b.def", "abf01p.def", "abf01w.def", "abf01k.def" },
     { "abf02l.def", "abf02g.def", "abf02r.def", "abf02d.def", "abf02b.def", "abf02p.def", "abf02w.def", "abf02k.def" },
     { "abf03l.def", "abf03g.def", "abf03r.def", "abf03d.def", "abf03b.def", "abf03p.def", "abf03w.def", "abf03k.def" }
@@ -709,12 +709,12 @@ int advManager::open(int newPriority)
     for (i = 0; i < 3; i++) {
         boatIcons[i] = ResourceManager::GetSprite(g_boatIconNames[i]);
         boatFrothIcons[i] = ResourceManager::GetSprite(g_boatFrothIconNames[i]);
-        for (j = 0; j < NUM_PLAYERS; j++)
+        for (j = 0; j < kNumPlayers; j++)
             boatFlagIcons[i][j] =
                 ResourceManager::GetSprite(g_boatFlagIconNames[i][j]);
     }
     incProgressBar(true);
-    for (i = 0; i < NUM_PLAYERS; i++)
+    for (i = 0; i < kNumPlayers; i++)
         flagIcons[i] = ResourceManager::GetSprite(g_flagIconNames[i]);
     radarIcons =
         ResourceManager::GetSprite(DATA_COMPGEN(0x006602b0, radarIconsName, "radar.def"));
@@ -848,12 +848,12 @@ void advManager::close()
             boatIcons[i] = NULL;
             ResourceManager::Dispose(boatFrothIcons[i]);
             boatFrothIcons[i] = NULL;
-            for (j = 0; j < NUM_PLAYERS; j++) {
+            for (j = 0; j < kNumPlayers; j++) {
                 ResourceManager::Dispose(boatFlagIcons[i][j]);
                 boatFlagIcons[i][j] = NULL;
             }
         }
-        for (i = 0; i < NUM_PLAYERS; i++) {
+        for (i = 0; i < kNumPlayers; i++) {
             ResourceManager::Dispose(flagIcons[i]);
             flagIcons[i] = NULL;
         }
@@ -3997,7 +3997,7 @@ int advManager::processSearch(int x, int y, int z)
     if (g_currentPlayer->IsHuman())
         waitEndSample(digSample, -1);
 
-    for (player = 0; player < NUM_PLAYERS; player++) {
+    for (player = 0; player < kNumPlayers; player++) {
         if (!gpGame->playerDead[player])
             computeUALoc(player);
     }
@@ -4392,7 +4392,7 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
-    } else if (currHero->playerOwner >= 0 && currHero->playerOwner < NUM_PLAYERS) {
+    } else if (currHero->playerOwner >= 0 && currHero->playerOwner < kNumPlayers) {
         flagIcons[currHero->playerOwner]->DrawHero(
             currHero->getStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
@@ -4425,7 +4425,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
     int heroCellX = part / 3;
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        if (currHero->playerOwner < 0 || currHero->playerOwner >= NUM_PLAYERS)
+        if (currHero->playerOwner < 0 || currHero->playerOwner >= kNumPlayers)
             return;
 
         boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
@@ -4459,7 +4459,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
             tiley + (2 - heroCellX - 1) * 32, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
             currHero->getHflip());
-    } else if (currHero->playerOwner >= 0 && currHero->playerOwner < NUM_PLAYERS) {
+    } else if (currHero->playerOwner >= 0 && currHero->playerOwner < kNumPlayers) {
         flagIcons[currHero->playerOwner]->DrawHeroShadow(
             currHero->getStandSequence(),
             animCtr % flagIcons[currHero->playerOwner]->GetNumFrames(hs_stand_n),
@@ -7796,7 +7796,7 @@ bool saveGame(bool campaignWinMode)
     int humanCount = 0;
     if (!campaignWinMode) {
         gpAdvManager->disableButtons();
-        for (int i = 0; i < NUM_PLAYERS; i++) {
+        for (int i = 0; i < kNumPlayers; i++) {
             if (!gpGame->playerDead[i] && gpGame->isHuman(i))
                 humanCount++;
         }
@@ -8937,19 +8937,19 @@ void computeAdvNetControl()
     int lastHuman = -1;
     int player;
     if (gpGame->playerDead[g_netLocalGamePos]) {
-        player = (g_netLocalGamePos + 1) % NUM_PLAYERS;
+        player = (g_netLocalGamePos + 1) % kNumPlayers;
         while (player != g_netLocalGamePos) {
             if (!gpGame->playerDead[player] && gpGame->isHuman(player)) {
                 gbThisNetGotAdventureControl = gpGame->isLocalHuman(player);
                 return;
             }
-            player = (player + 1) % NUM_PLAYERS;
+            player = (player + 1) % kNumPlayers;
         }
     }
 
-    player = (g_netLocalGamePos + 1) % NUM_PLAYERS;
+    player = (g_netLocalGamePos + 1) % kNumPlayers;
     while (player != g_netLocalGamePos) {
-        player = (player + 1) % NUM_PLAYERS;
+        player = (player + 1) % kNumPlayers;
         if (!gpGame->playerDead[player] && gpGame->isHuman(player))
             lastHuman = player;
     }
