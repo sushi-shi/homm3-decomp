@@ -3679,8 +3679,8 @@ bool attemptStep(hero* current_hero, pathCell& path_cell,
         gpAdvManager->doAIEvent(eventCell, current_hero, triggerPoint);
         if (g_currentPlayer->m_currHeroId == -1)
             return false;
-        if (eventCell->getMapObject() == HUT_OF_MAGI
-            && eventCell->cellIsTrigger())
+        if (eventCell->get_map_object() == HUT_OF_MAGI
+            && eventCell->cell_is_trigger())
             g_aiPlayers[current_hero->playerOwner].clearMagusHutValue();
         aiSetHeroBonuses(current_hero);
     }

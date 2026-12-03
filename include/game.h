@@ -1707,7 +1707,7 @@ public:
     // DC Game.h:1197; inlined at both cheat loops (the map's byte flag plus
     // one).
     DC_ADDRESS(0x002f4c, 0x1c)
-    int getNumMapLevels() { return worldMap.getNumLevels(); }
+    int getNumMapLevels() { return worldMap.GetNumLevels(); }
     void ShowScenInfo();
 
     // DC Game.h:1197. The Dreamcast keeps this header helper as a row;

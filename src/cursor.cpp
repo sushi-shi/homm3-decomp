@@ -618,7 +618,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         standEnd = true;
     }
 
-    unsigned char hasEvent = !bIsRemoteMove && destCell->hasTriggerableEvent();
+    unsigned char hasEvent = !bIsRemoteMove && destCell->HasTriggerableEvent();
     if (!bComputerMove && hasEvent)
         standEnd = true;
     StopCursor(standEnd);
@@ -832,18 +832,18 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
     int dirMask = 1 << direction;
     int stepsSouth = dirMask & 0x38;
     if (dirMask & 0x83) {
-        if (srcCell->cellIsTrigger()
-                && !akAdvObjectTypeTraits[srcCell->getMapObject()].m_enterableFromNorth)
+        if (srcCell->cell_is_trigger()
+                && !akAdvObjectTypeTraits[srcCell->get_map_object()].m_enterableFromNorth)
             return 0;
     }
     if (stepsSouth) {
-        if (destCell->cellIsTrigger()
-                && !akAdvObjectTypeTraits[destCell->getMapObject()].m_enterableFromNorth)
+        if (destCell->cell_is_trigger()
+                && !akAdvObjectTypeTraits[destCell->get_map_object()].m_enterableFromNorth)
             return 0;
     }
 
     if (destCell->type == HERO
-            && destCell->getMapObject() == SANCTUARY) {
+            && destCell->get_map_object() == SANCTUARY) {
         hero* occupant = gpGame->getHero(destCell->m_extraInfo);
         if (occupant->playerOwner != currHero->playerOwner)
             return 0;

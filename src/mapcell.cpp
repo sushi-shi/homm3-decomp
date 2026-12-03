@@ -26,7 +26,7 @@
 VA(0x004fbf90, 0x61)
 DC_ADDRESS(0x0eb6a4, 0x98)
 MAC_ADDRESS(0x11d404, 0x130)
-void ExtraInfoUnion::setCellVisited(short player)
+void ExtraInfoUnion::SetCellVisited(short player)
 {
     if (player < 0 || player >= kNumPlayers)
         return;
@@ -212,7 +212,7 @@ int TTimedEvent::Load(TAbstractFile* infile, int saveVersion)
 // E:\gamedcs\mapcell.cpp:232
 DC_ADDRESS(0x0ebc90, 0x92)
 MAC_ADDRESS(0x11ddc8, 0x148)
-int TTownEvent::read(TAbstractFile* infile, int mapVersion)
+int TTownEvent::Read(TAbstractFile* infile, int mapVersion)
 {
     unsigned char inBuf[6];
     char padding[4];
@@ -250,7 +250,7 @@ int NewfullMap::saveTownEventList(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < TownEventList.size(); ++x) {
-        err = TownEventList[x].save(outfile);
+        err = TownEventList[x].Save(outfile);
         if (err < 0)
             return -1;
     }
@@ -262,7 +262,7 @@ int NewfullMap::saveTownEventList(TAbstractFile* outfile)
 // inlined in saveTownEventList.
 DC_ADDRESS(0x0ebdbc, 0x7e)
 MAC_ADDRESS(0x11dfcc, 0xc0)
-int TTownEvent::save(TAbstractFile* outfile)
+int TTownEvent::Save(TAbstractFile* outfile)
 {
     TTimedEvent::Save(outfile);
     if (static_cast<unsigned>(outfile->write(&TownNum, sizeof(TownNum)))
@@ -290,7 +290,7 @@ int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
 
     TownEventList.resize(count);
     for (unsigned int i = 0; i < TownEventList.size(); ++i) {
-        if (TownEventList[i].load(infile, saveVersion) < 0)
+        if (TownEventList[i].Load(infile, saveVersion) < 0)
             return -1;
     }
     return 0;
@@ -301,7 +301,7 @@ int NewfullMap::loadTownEventList(TAbstractFile* infile, int saveVersion)
 // list caller. CodeView calls the base at dc 0xebefa and ignores its result.
 DC_ADDRESS(0x0ebeec, 0x7e)
 MAC_ADDRESS(0x11e13c, 0xc0)
-int TTownEvent::load(TAbstractFile* infile, int saveVersion)
+int TTownEvent::Load(TAbstractFile* infile, int saveVersion)
 {
     TTimedEvent::Load(infile, saveVersion);
     if (static_cast<unsigned>(infile->read(&TownNum, sizeof(TownNum)))
@@ -319,11 +319,11 @@ int TTownEvent::load(TAbstractFile* infile, int saveVersion)
 }
 
 // E:\gamedcs\mapcell.cpp:354
-// Dreamcast retains an out-of-line copy; isDiggable and getSpecialTerrain
+// Dreamcast retains an out-of-line copy; is_diggable and getSpecialTerrain
 // inline this ordinary lookup.
 DC_ADDRESS(0x0ebf6c, 0x2c)
 MAC_ADDRESS(0x11e1fc, 0x20)
-CObject* NewmapCell::TObjectCell::getObject() const
+CObject* NewmapCell::TObjectCell::get_object() const
 {
     return &gpGame->worldMap.Objects[m_objectIndex];
 }
@@ -333,7 +333,7 @@ VA_COMPGEN(0x004fca60, 0x3E, IMPLICIT_DTOR, TreasureData)
 VA(0x004fcaa0, 0x12F)
 DC_ADDRESS(0x0ebf98, 0xfe)
 MAC_ADDRESS(0x11e21c, 0x130)
-NewmapCell* NewmapCell::getTriggerCell()
+NewmapCell* NewmapCell::get_trigger_cell()
 {
     if (is_trigger)
         return this;
@@ -347,7 +347,7 @@ NewmapCell* NewmapCell::getTriggerCell()
         return NULL;
 
     CObject* object = &gpGame->worldMap.Objects[object_type_index];
-    type_point location = object->getTrigger();
+    type_point location = object->get_trigger();
 
     if (location.x < 0)
         return NULL;
@@ -357,7 +357,7 @@ NewmapCell* NewmapCell::getTriggerCell()
 VA(0x004fcbd0, 0x5C)
 DC_ADDRESS(0x0ec098, 0x7c)
 MAC_ADDRESS(0x11e34c, 0x98)
-TAdventureObjectType NewmapCell::getMapObject() const
+TAdventureObjectType NewmapCell::get_map_object() const
 {
     if (type == HERO) {
         const hero* current_hero = gpGame->getHero(m_extraInfo);
@@ -373,7 +373,7 @@ TAdventureObjectType NewmapCell::getMapObject() const
 VA(0x004fcc30, 0x4D)
 DC_ADDRESS(0x0ec114, 0xb4)
 MAC_ADDRESS(0x11e3e4, 0x70)
-unsigned long NewmapCell::getMapExtraInfo() const
+unsigned long NewmapCell::get_map_extraInfo() const
 {
     if (type == HERO)
         return gpGame->getHero(m_extraInfo)->getObscuredExtraInfo();
@@ -386,7 +386,7 @@ unsigned long NewmapCell::getMapExtraInfo() const
 VA(0x004fcc80, 0x65)
 DC_ADDRESS(0x0ec1c8, 0x8c)
 MAC_ADDRESS(0x11e454, 0xc0)
-bool NewmapCell::cellIsTrigger() const
+bool NewmapCell::cell_is_trigger() const
 {
     if (type == HERO) {
         hero* current_hero = gpGame->getHero(m_extraInfo);
@@ -403,20 +403,20 @@ bool NewmapCell::cellIsTrigger() const
 VA(0x004fccf0, 0xD0)
 DC_ADDRESS(0x0ec254, 0xd0)
 MAC_ADDRESS(0x11e514, 0xe4)
-bool NewmapCell::isDiggable() const
+bool NewmapCell::is_diggable() const
 {
     if (GroundSet == eTerrainWater || GroundSet == eTerrainRock)
         return false;
     if (!(m_flags0011 & 0x40))
         return false;
 
-    TAdventureObjectType object_type = getMapObject();
+    TAdventureObjectType object_type = get_map_object();
     if (object_type != ANCHOR_POINT) {
         if (object_type != HOLY_GRAIL && object_type != NOTHING)
             return false;
     } else {
         for (long i = 0; i < ObjectCellList.size(); ++i) {
-            if (ObjectCellList[i].getObject()->getType() == TERRAIN_HOLE)
+            if (ObjectCellList[i].get_object()->get_type() == TERRAIN_HOLE)
                 return false;
         }
     }
@@ -428,7 +428,7 @@ bool NewmapCell::isDiggable() const
 VA(0x004fcdc0, 0x58)
 DC_ADDRESS(0x0ec324, 0x8e)
 MAC_ADDRESS(0x11e5f8, 0xb4)
-const bool NewmapCell::hasTriggerableEvent() const
+const bool NewmapCell::HasTriggerableEvent() const
 {
     if (type == EVENT) {
         if (g_currentPlayer->isLocalHuman()
@@ -446,7 +446,7 @@ const bool NewmapCell::hasTriggerableEvent() const
 VA(0x004fce20, 0x116)
 DC_ADDRESS(0x0ec3b4, 0x146)
 MAC_ADDRESS(0x11e6ac, 0x14c)
-TAdventureObjectType NewmapCell::getSpecialTerrain() const
+TAdventureObjectType NewmapCell::get_special_terrain() const
 {
     if (type == HERO && (cellFlags & 0x1000)) {
         const hero* ourHero = gpGame->getHero(m_extraInfo);
@@ -462,8 +462,8 @@ TAdventureObjectType NewmapCell::getSpecialTerrain() const
         return type;
 
     for (int i = ObjectCellList.size(); i-- > 0;) {
-        CObject* object = ObjectCellList[i].getObject();
-        CObjectType* objectType = object->getObjectTypePtr();
+        CObject* object = ObjectCellList[i].get_object();
+        CObjectType* objectType = object->get_object_type_ptr();
         if (objectType->Type == CURSED_GROUND
                 || objectType->Type == MAGIC_PLAINS
                 || objectType->Type == HOLY_GROUND
@@ -484,7 +484,7 @@ VA(0x004fcf40, 0x112)
 MAC_ADDRESS(0x11e7f8, 0x88)  // hd-crossbuild, anchor-callee
 int NewmapCell::getMagicTerrainType()
 {
-    switch (getSpecialTerrain()) {
+    switch (get_special_terrain()) {
     case MAGIC_PLAINS:
         return MAGIC_TERRAIN_MAGIC_PLAINS;
     case LUCID_POOLS:
@@ -518,7 +518,7 @@ DC_ADDRESS(0x0ec6a4, 0x80)
 MAC_ADDRESS(0x11ef58, 0x22c)  // anchor-global
 NewfullMap::~NewfullMap()
 {
-    close();
+    Close();
 
     unsigned int i;
 
@@ -533,7 +533,7 @@ NewfullMap::~NewfullMap()
 // destructor and init share; sprite disposal stays destructor-only.
 DC_ADDRESS(0x0ec724, 0xe8)
 MAC_ADDRESS(0x11f184, 0xa0)
-void NewfullMap::close()
+void NewfullMap::Close()
 {
     if (cellData) {
         delete[] cellData;
@@ -553,12 +553,12 @@ VA_COMPGEN(0x004fd4c0, 0x26, IMPLICIT_DTOR, NewmapCell)
 VA(0x004fd4f0, 0x160)
 DC_ADDRESS(0x0ec80c, 0xe6)
 MAC_ADDRESS(0x11f28c, 0xc8)
-void NewfullMap::init(int size, unsigned char two_layers)
+void NewfullMap::Init(int size, unsigned char two_layers)
 {
     Size = size;
     HasTwoLevels = two_layers;
 
-    close();
+    Close();
 
     int cellCount = (two_layers != 0) + 1;
     cellCount *= Size;
@@ -574,10 +574,10 @@ void NewfullMap::init(int size, unsigned char two_layers)
 VA(0x004fd690, 0x2B3)
 DC_ADDRESS(0x0ec8f4, 0x2a0)
 MAC_ADDRESS(0x11f3dc, 0x1f0)
-int NewfullMap::read(TAbstractFile* infile, int size, unsigned char twoLayers,
+int NewfullMap::Read(TAbstractFile* infile, int size, unsigned char twoLayers,
                      int mapVersion)
 {
-    init(size, twoLayers);
+    Init(size, twoLayers);
 
     if (readMapLayer(infile, size, 0) < 0)
         return -1;
@@ -683,7 +683,7 @@ int NewfullMap::loadSeerList(TAbstractFile* infile, int saveVersion)
     return 0;
 }
 
-// Inlined in NewfullMap::save; Mac retains it.
+// Inlined in NewfullMap::Save; Mac retains it.
 MAC_ADDRESS(0x11f5cc, 0xb0)
 int NewfullMap::saveSeerList(TAbstractFile* outfile)
 {
@@ -711,12 +711,12 @@ void NewfullMap::saveQuestGuardList(TAbstractFile* outfile)
 VA(0x004fdbc0, 0x371)
 DC_ADDRESS(0x0ecb94, 0x264)
 MAC_ADDRESS(0x11f948, 0x274)  // order-map: calls loadTimedEventList 0xfc500, loadTownEventList 0xfc870, Init 0xfd4f0, loadMapLayer 0xfe920 x2, loadBlackBoxList/loadMonsterList/loadMapObjects
-int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
+int NewfullMap::Load(TAbstractFile* infile, int size, unsigned char twoLayers,
                      int saveVersion)
 {
     int count;
 
-    init(size, twoLayers);
+    Init(size, twoLayers);
 
     count = loadMapLayer(infile, size, 0, saveVersion);
     if (count < 0)
@@ -793,7 +793,7 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
 VA(0x004fdf40, 0x2D1)
 DC_ADDRESS(0x0ecdf8, 0x19e)
 MAC_ADDRESS(0x11fbbc, 0x164)  // order-map: calls saveTimedEventList 0xfc390, saveTownEventList 0xfc770, saveMapLayer 0xfe490 x2, saveMapObjects 0x104a40, TQuestGuard::save
-int NewfullMap::save(TAbstractFile* outfile, int size, unsigned char twoLayers)
+int NewfullMap::Save(TAbstractFile* outfile, int size, unsigned char twoLayers)
 {
     int count;
     count = saveMapLayer(outfile, size, 0);
@@ -1181,7 +1181,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
         ObjectTypes[boatObject->TypeID].Extra);
     int x;
     int y;
-    boatObject->findTrigger(x, y);
+    boatObject->FindTrigger(x, y);
     boatObject->m_extraInfo = gpGame->createBoat(
         x, y, boatObject->z, -1, true, boatType);
     return 0;
@@ -1190,7 +1190,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
 VA(0x004fec10, 0x1D)
 DC_ADDRESS(0x0eda1c, 0x2e)
 MAC_ADDRESS(0x120a98, 0x20)
-CObjectType* CObject::getObjectTypePtr() const
+CObjectType* CObject::get_object_type_ptr() const
 {
     return &gpGame->worldMap.ObjectTypes[TypeID];
 }
@@ -1199,23 +1199,23 @@ CObjectType* CObject::getObjectTypePtr() const
 // line; Complete inlines its uses.
 DC_ADDRESS(0x0eda4c, 0x6c)
 MAC_ADDRESS(0x120ab8, 0x80)
-type_point CObject::getTrigger() const
+type_point CObject::get_trigger() const
 {
     int result_x;
     int result_y;
-    findTrigger(result_x, result_y);
+    FindTrigger(result_x, result_y);
     return type_point(result_x, result_y, z);
 }
 
 VA(0x004fec30, 0x106)
 DC_ADDRESS(0x0edab8, 0x140)
 MAC_ADDRESS(0x120b38, 0x114)
-void CObject::findTrigger(int& result_x, int& result_y) const
+void CObject::FindTrigger(int& result_x, int& result_y) const
 {
     result_x = -1;
     result_y = -1;
 
-    CObjectType* objType = getObjectTypePtr();
+    CObjectType* objType = get_object_type_ptr();
     for (int vert = 0; vert < objType->Height; ++vert) {
         if (y - vert < 0 || y - vert >= MAP_HEIGHT)
             continue;
@@ -1255,7 +1255,7 @@ int NewfullMap::readGeneratorData(
 
     int x;
     int y;
-    generatorObject->findTrigger(x, y);
+    generatorObject->FindTrigger(x, y);
     tempGenerator.mapX = static_cast<unsigned char>(x);
     tempGenerator.mapY = static_cast<unsigned char>(y);
     tempGenerator.mapZ = generatorObject->z;
@@ -2148,7 +2148,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     scholarInfo->spell = -1;
 
     // Dreamcast mapcell.cpp:2333 calls ExtraInfoUnion::GetScholarAward.
-    switch (scholarObject->getScholarAward()) {
+    switch (scholarObject->GetScholarAward()) {
     case const_scholar_primary_skill:
         if (isRandom)
             scholarInfo->m_primary = Random(0, 3);
@@ -2239,7 +2239,7 @@ void NewfullMap::initializeShipyardBoatPositions()
 {
     type_point newPoint;
 
-    for (int z = 0; z < getNumLevels(); ++z) {
+    for (int z = 0; z < GetNumLevels(); ++z) {
         for (int y = 0; y < MAP_HEIGHT; ++y) {
             for (int x = 0; x < MAP_WIDTH; ++x) {
                 NewmapCell* cell = this->cell(x, y, z);
@@ -2301,7 +2301,7 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
 
     int x;
     int y;
-    mineObject->findTrigger(x, y);
+    mineObject->FindTrigger(x, y);
     tempMine.mapX = static_cast<unsigned char>(x);
     tempMine.mapY = static_cast<unsigned char>(y);
     tempMine.mapZ = mineObject->z;
@@ -2350,7 +2350,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
 
     int x;
     int y;
-    mineObject->findTrigger(x, y);
+    mineObject->FindTrigger(x, y);
     tempMine.mapX = static_cast<unsigned char>(x);
     tempMine.mapY = static_cast<unsigned char>(y);
     tempMine.mapZ = mineObject->z;
@@ -2729,7 +2729,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     count = numTownEvents;
     for (x = 0; x < count; ++x) {
         TTownEvent thisEvent;
-        thisEvent.read(infile, mapVersion);
+        thisEvent.Read(infile, mapVersion);
         thisEvent.TownNum = gpGame->townExtraPool.size();
         TownEventList.push_back(thisEvent);
     }
@@ -3054,7 +3054,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     else
         gpGame->heroAllocInfo[heroID] = owner;
 
-    heroData->location = heroObject->getTrigger();
+    heroData->location = heroObject->get_trigger();
     return 0;
 }
 
@@ -3095,7 +3095,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
 
     int triggerX;
     int triggerY;
-    garrisonObject->findTrigger(triggerX, triggerY);
+    garrisonObject->FindTrigger(triggerX, triggerY);
     newGarrison.mapX = static_cast<unsigned char>(triggerX);
     newGarrison.mapY = static_cast<unsigned char>(triggerY);
     newGarrison.mapZ = garrisonObject->z;
@@ -3150,7 +3150,7 @@ void NewfullMap::resolveRandomDwellings()
                           generatorType, -1);
         }
 
-        CObjectType* objectType = dwelling.m_object->getObjectTypePtr();
+        CObjectType* objectType = dwelling.m_object->get_object_type_ptr();
         int x;
         for (x = 0; x < objectType->Width; ++x) {
             if (!objectType->PassableMask[CObjectType::_getBitPos(x, 0)]
@@ -3160,7 +3160,7 @@ void NewfullMap::resolveRandomDwellings()
         dwelling.m_object->x += x;
 
         int triggerY;
-        dwelling.m_object->findTrigger(x, triggerY);
+        dwelling.m_object->FindTrigger(x, triggerY);
         newGenerator.genType = static_cast<char>(generatorType);
         newGenerator.mapX = static_cast<unsigned char>(x);
         newGenerator.mapY = static_cast<unsigned char>(triggerY);
@@ -4098,7 +4098,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
 VA(0x00505060, 0x1CD)
 DC_ADDRESS(0x0f33fc, 0x2b4)
 MAC_ADDRESS(0x127a98, 0x1a0)
-void NewfullMap::generateHeightMap(const CObject* object,
+void NewfullMap::GenerateHeightMap(const CObject* object,
                                    signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT])
 {
     int typeIndex = object->TypeID;
@@ -4130,7 +4130,7 @@ void NewfullMap::generateHeightMap(const CObject* object,
 VA(0x00505230, 0x3D9)
 DC_ADDRESS(0x0f36b0, 0x372)
 MAC_ADDRESS(0x127c4c, 0x320)
-void NewfullMap::stampObject(NewmapCell* thisCell,
+void NewfullMap::StampObject(NewmapCell* thisCell,
                              NewmapCell::TObjectCell* objectCell)
 {
     std::vector<NewmapCell::TObjectCell>& objectList = thisCell->ObjectCellList;
@@ -4139,7 +4139,7 @@ void NewfullMap::stampObject(NewmapCell* thisCell,
     CObject* newObject = &Objects[objectCell->m_objectIndex];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    generateHeightMap(newObject, heightMap);
+    GenerateHeightMap(newObject, heightMap);
 
     while (position != objectList.begin()) {
         NewmapCell::TObjectCell& nextCellObjInfo = *(position - 1);
@@ -4212,7 +4212,7 @@ void NewfullMap::stampObject(NewmapCell* thisCell,
 VA(0x00505610, 0x3F8)
 DC_ADDRESS(0x0f3a24, 0x8ca)
 MAC_ADDRESS(0x127f6c, 0x48c)
-void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
+void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInfo)
 {
     if (setExtraInfo) {
         short storedIndex = thisCell->object_type_index;
@@ -4316,13 +4316,13 @@ void NewfullMap::calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 VA(0x00505a10, 0x108)
 DC_ADDRESS(0x0f42f0, 0xf6)
 MAC_ADDRESS(0x128408, 0x104)
-void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
+void NewfullMap::CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo)
 {
     hero* obscuringHero = NULL;
     boat* obscuringBoat = NULL;
     unsigned char restoreHero = 0;
     unsigned char restoreBoat = 0;
-    TAdventureObjectType visibleType = thisCell->getMapObject();
+    TAdventureObjectType visibleType = thisCell->get_map_object();
 
     if (visibleType == EVENT)
         return;
@@ -4339,7 +4339,7 @@ void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
         obscuringBoat->restoreCell();
     }
 
-    calcCellExtra(thisCell, setExtraInfo);
+    calc_cell_extra(thisCell, setExtraInfo);
 
     if (restoreHero)
         obscuringHero->obscureCell();
@@ -4352,7 +4352,7 @@ void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
 // EVENT is skipped too but not silently - where its trigger mask covers the
 // cell, the cell is cleared of IsBlocked and is_trigger, retyped EVENT, and
 // given the object's extraInfo.  Everything else builds a TObjectCell and
-// hands it to stampObject, then recalculates the cell's derived extra.
+// hands it to StampObject, then recalculates the cell's derived extra.
 
 // The two bounds tests are not the same test twice: the x test guards the
 // whole inner loop (it `continue`s the OUTER one) while the y test guards a
@@ -4361,15 +4361,15 @@ void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
 VA(0x00505b20, 0x1F2)
 DC_ADDRESS(0x0f43e8, 0x356)
 MAC_ADDRESS(0x12850c, 0x1fc)
-int NewfullMap::placeObject(int ObjectIndex, unsigned char setExtraInfo)
+int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
 {
     CObject* object = &Objects[ObjectIndex];
     CObjectType* objectType = &ObjectTypes[object->TypeID];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
-    generateHeightMap(object, heightMap);
+    GenerateHeightMap(object, heightMap);
 
-    TAdventureObjectType objectClass = object->getType();
+    TAdventureObjectType objectClass = object->get_type();
 
     for (int col = 0; col < objectType->Width; ++col) {
         if (object->x - col < 0 || object->x - col >= MAP_WIDTH)
@@ -4403,8 +4403,8 @@ int NewfullMap::placeObject(int ObjectIndex, unsigned char setExtraInfo)
             objectCell.m_cellX = col;
             objectCell.m_cellY = row;
             objectCell.m_layer = heightMap[col][row];
-            stampObject(cell, &objectCell);
-            calculateCellExtra(cell, setExtraInfo);
+            StampObject(cell, &objectCell);
+            CalculateCellExtra(cell, setExtraInfo);
         }
     }
     return 0;
@@ -4687,7 +4687,7 @@ MAC_ADDRESS(0x128708, 0x5c)
 int NewfullMap::placeObjects()
 {
     for (int x = 0; x < Objects.size(); ++x)
-        placeObject(x, 1);
+        PlaceObject(x, 1);
     return 0;
 }
 

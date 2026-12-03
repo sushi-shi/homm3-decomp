@@ -2145,7 +2145,7 @@ void setPyramidHelp(
     strcpy(buffer, gQuickViewText[PYRAMID]);
     if (cell->is_trigger && current_hero) {
         strcat(buffer, separator);
-        if (cell->playerKnowsCell(current_hero->playerOwner))
+        if (cell->PlayerKnowsCell(current_hero->playerOwner))
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         else
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
@@ -2160,7 +2160,7 @@ static void setWagonHelpText(
     strcpy(buffer, gQuickViewText[WAGON]);
     if (cell->is_trigger) {
         strcat(buffer, separator);
-        if (cell->playerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(g_netLocalGamePos))
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         else
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
@@ -2175,7 +2175,7 @@ static void setTombHelpText(
     strcpy(buffer, gQuickViewText[WARRIOR_TOMB]);
     if (cell->is_trigger) {
         strcat(buffer, separator);
-        if (cell->playerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(g_netLocalGamePos))
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         else
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
@@ -2198,7 +2198,7 @@ static void setWaterWheelHelpText(
     char* buffer, NewmapCell* cell, const char* separator)
 {
     strcpy(buffer, gQuickViewText[WATER_WHEEL]);
-    if (cell->is_trigger && cell->playerKnowsCell(g_netLocalGamePos)) {
+    if (cell->is_trigger && cell->PlayerKnowsCell(g_netLocalGamePos)) {
         strcat(buffer, separator);
         short gold = (cell->m_extraInfo & 0x1f) * 500;
         if (gold == 0)
@@ -2223,7 +2223,7 @@ static void setWindmillHelpText(
     char* buffer, NewmapCell* cell, const char* separator)
 {
     strcpy(buffer, gQuickViewText[WINDMILL]);
-    if (cell->is_trigger && cell->playerKnowsCell(g_netLocalGamePos)) {
+    if (cell->is_trigger && cell->PlayerKnowsCell(g_netLocalGamePos)) {
         strcat(buffer, separator);
         unsigned long amount = cell->m_extraInfo >> 13;
         strcat(buffer,
@@ -2324,7 +2324,7 @@ NewmapCell* type_cell_adjuster::getTriggerCell(NewmapCell* map_cell, int x, int 
         mobile_hero = NULL;
     }
 
-    NewmapCell* trigger_cell = map_cell->getTriggerCell();
+    NewmapCell* trigger_cell = map_cell->get_trigger_cell();
     if (!trigger_cell || trigger_cell == map_cell)
         return map_cell;
 
@@ -2507,7 +2507,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     case ANCHOR_POINT:
     case EVENT:
     case HOLY_GRAIL: {
-        TAdventureObjectType special = testCell->getSpecialTerrain();
+        TAdventureObjectType special = testCell->get_special_terrain();
         if (special != NOTHING)
             strcpy(gText, gQuickViewText[special]);
         else
@@ -2742,7 +2742,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
             // independent PlayerKnowsCell test. VC6 may elide the unused
             // result, but the recorded query is real source work.
             infolevel = gpGame->getInfoFlag(FountainOfFortuneInfo, thisPlayer);
-            if (testCell->playerKnowsCell(giCurWatchPlayer)) {
+            if (testCell->PlayerKnowsCell(giCurWatchPlayer)) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_globalInfoFlagNames[FountainOfFortuneInfo]);
                 strcat(gText, tempText);
@@ -2939,7 +2939,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
             if (currHero) {
                 visited = player->MagicSpringFlags
                     & (1UL << testCell->m_skeletonInfo.m_id);
-                if (visited && !testCell->magicSpringIsFull()) {
+                if (visited && !testCell->MagicSpringIsFull()) {
                     sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                             g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
                 } else {
@@ -3043,7 +3043,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
         if (testCell->is_trigger) {
             visited = player->MysticalGardenFlags
                 & (1UL << testCell->m_skeletonInfo.m_id);
-            if (visited && !testCell->gardenIsFull()) {
+            if (visited && !testCell->GardenIsFull()) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
                         g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
             } else {
@@ -3363,7 +3363,7 @@ static void getCreatureBankHelpText(char* buffer, NewmapCell* cell, type_creatur
     strcpy(buffer, g_constCreatureBankTraits[type].m_name.c_str());
     strcat(buffer, separator);
 
-    if (!cell->playerKnowsCell(player_id)) {
+    if (!cell->PlayerKnowsCell(player_id)) {
         strcat(buffer, g_generalText->GetText(GENERAL_TEXT_UNVISITED_OBJECT));
     } else {
         unsigned long testFlag = cell->m_extraInfo;
@@ -3430,8 +3430,8 @@ static void setShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
 
     unsigned char knowsShrineType =
         gpGame->getInfoFlag(type, g_netLocalGamePos);
-    if (cell->playerKnowsCell(g_netLocalGamePos)) {
-        SpellID spell = cell->getShrineSpell();
+    if (cell->PlayerKnowsCell(g_netLocalGamePos)) {
+        SpellID spell = cell->GetShrineSpell();
         strcat(buffer, separator_1);
         char temp[500];
         sprintf(temp, g_generalText->GetText(GENERAL_TEXT_SHRINE_SPELL_FORMAT),
@@ -3460,9 +3460,9 @@ static void setTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
     unsigned char visited =
         gpGame->getInfoFlag(TreeOfKnowledgeInfo, g_netLocalGamePos);
     int infolevel = visited;
-    if (cell->playerKnowsCell(g_netLocalGamePos)) {
+    if (cell->PlayerKnowsCell(g_netLocalGamePos)) {
         strcat(buffer, separator_1);
-        int price = cell->getTreePrice();
+        int price = cell->GetTreePrice();
         strcat(buffer, const_wise_tree_price_text[price]);
     } else if (infolevel) {
         strcat(buffer, separator_1);
@@ -3496,8 +3496,8 @@ static void setWitchHutHelpText(char* buffer, hero* current_hero, NewmapCell* ce
     if ((cell->m_extraInfo & WitchHutNoSkillMask) == WitchHutNoSkillMask)
         return;
 
-    if (cell->playerKnowsCell(g_netLocalGamePos)) {
-        int skill = cell->getWitchSkill();
+    if (cell->PlayerKnowsCell(g_netLocalGamePos)) {
+        int skill = cell->get_witch_skill();
         strcat(buffer, separator_1);
         char tempText[50];
         sprintf(tempText,
@@ -3654,7 +3654,7 @@ type_adventure_cursor advManager::getNormalCursor(NewmapCell* currCell)
 // arm order and the canonical getNormalCursor/getGarrisonCursor calls.
 // The two SHIPYARD arms own distinct ExtraInfoUnion cellExtra locals
 // (DC 0xf752/0xf8c4; Mac 0xe948/0xebbc), with the signed owner read after
-// getTriggerCell/getMapExtraInfo. The path cell is const in the native locals.
+// getTriggerCell/get_map_extraInfo. The path cell is const in the native locals.
 //
 // DC/Mac shape (2026-10-06): DC ProcessHover and Mac 0xe5e8 write the hover
 // reset, both clear_path+SetPointer exits and the off-map frame/scroll tail
@@ -3706,7 +3706,7 @@ int advManager::processHover(int mouseX, int mouseY)
             if (g_currentPlayer->m_currHeroId == -1) {
                 if (currCell->type == TOWN) {
                     currentTown = gpGame->getTown(
-                        currCell->getTriggerCell()->getMapExtraInfo());
+                        currCell->get_trigger_cell()->get_map_extraInfo());
                     if (gpGame->onSameTeam(currentTown->playerOwner, g_netLocalGamePos)
                         || DebugViewAll) {
                         gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER,
@@ -3726,7 +3726,7 @@ int advManager::processHover(int mouseX, int mouseY)
                 if (currCell->type == SHIPYARD) {
                     ExtraInfoUnion cellExtra;
                     cellExtra.m_extraInfo =
-                        currCell->getTriggerCell()->getMapExtraInfo();
+                        currCell->get_trigger_cell()->get_map_extraInfo();
                     if (gpGame->onSameTeam(cellExtra.m_shipyardInfo.owner,
                                            g_netLocalGamePos)) {
                         gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
@@ -3748,7 +3748,7 @@ int advManager::processHover(int mouseX, int mouseY)
                 if (currCell->m_flags0011 & 0x100) {
                     if (currCell->type == TOWN) {
                         currentTown = gpGame->getTown(
-                            currCell->getTriggerCell()->getMapExtraInfo());
+                            currCell->get_trigger_cell()->get_map_extraInfo());
                         if (gpGame->onSameTeam(currentTown->playerOwner, g_netLocalGamePos)
                             || DebugViewAll) {
                             gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER,
@@ -3759,7 +3759,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     } else if (currCell->type == SHIPYARD) {
                         ExtraInfoUnion cellExtra;
                         cellExtra.m_extraInfo =
-                            currCell->getTriggerCell()->getMapExtraInfo();
+                            currCell->get_trigger_cell()->get_map_extraInfo();
                         if (gpGame->onSameTeam(cellExtra.m_shipyardInfo.owner,
                                                g_netLocalGamePos)) {
                             gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
@@ -3941,7 +3941,7 @@ int advManager::processSearch(int x, int y, int z)
 
     currCell = getCell(type_point(x, y, z));
 
-    if (!g_currentPlayer->IsHuman() && !currCell->isDiggable()) {
+    if (!g_currentPlayer->IsHuman() && !currCell->is_diggable()) {
         type_point invalidPoint(-1, -1, -1);
         g_currentPlayer->puzzle_guess = invalidPoint;
         return 1;
@@ -3953,7 +3953,7 @@ int advManager::processSearch(int x, int y, int z)
         return 1;
     }
 
-    if (!currCell->isDiggable()) {
+    if (!currCell->is_diggable()) {
         NormalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOT_DIGGABLE],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
@@ -4684,7 +4684,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             CObject* obj = &map->Objects[objCell->m_objectIndex];
                             int triggerX;
                             int triggerY;
-                            obj->findTrigger(triggerX, triggerY);
+                            obj->FindTrigger(triggerX, triggerY);
                             NewmapCell* triggerCell =
                                 getCell(type_point(triggerX, triggerY, z));
                             int owner = getFlaggedObjectOwner(triggerCell);
@@ -5298,7 +5298,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 CObject* obj;
                 int owner;
                 obj = &map->Objects[objCell->m_objectIndex];
-                obj->findTrigger(triggerX, triggerY);
+                obj->FindTrigger(triggerX, triggerY);
                 type_point triggerPoint;
                 triggerPoint = type_point(triggerX, triggerY, z);
                 // DC line 6871 retains the ordinary GetCell helper.
@@ -5607,7 +5607,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                     color = g_systemPalette->Palette[64 +
                         gpGame->heroAllocInfo[currCell->m_extraInfo]];
                 } else {
-                    switch (currCell->getMapObject()) {
+                    switch (currCell->get_map_object()) {
                     case TERRAIN_CACTUS:
                     case TERRAIN_CRATER:
                     case TERRAIN_DEAD_VEGETATION:
@@ -5635,10 +5635,10 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                         break;
                     case TOWN:
                         if (!currCell->Passable || currCell->is_trigger) {
-                            NewmapCell* trigger_cell = currCell->getTriggerCell();
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
                             if (trigger_cell) {
                                 int owner = gpGame->townPool[
-                                    trigger_cell->getMapExtraInfo()].playerOwner;
+                                    trigger_cell->get_map_extraInfo()].playerOwner;
                                 color = g_systemPalette->Palette[64 + owner];
                             }
                         }
@@ -5646,10 +5646,10 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                     case LIGHTHOUSE:
                     case MINE:
                         if (!currCell->Passable || currCell->is_trigger) {
-                            NewmapCell* trigger_cell = currCell->getTriggerCell();
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
                             if (trigger_cell) {
                                 int owner = gpGame->getMine(
-                                    trigger_cell->getMapExtraInfo())->playerOwner;
+                                    trigger_cell->get_map_extraInfo())->playerOwner;
                                 color = g_systemPalette->Palette[64 + owner];
                             }
                         }
@@ -5657,31 +5657,31 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                     case CREATURE_GENERATOR_1:
                     case CREATURE_GENERATOR_4:
                         if (!currCell->Passable || currCell->is_trigger) {
-                            NewmapCell* trigger_cell = currCell->getTriggerCell();
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
                             if (trigger_cell) {
                                 int owner = gpGame->generatorPool[
-                                    trigger_cell->getMapExtraInfo()].getOwner();
+                                    trigger_cell->get_map_extraInfo()].getOwner();
                                 color = g_systemPalette->Palette[64 + owner];
                             }
                         }
                         break;
                     case GARRISON:
                         if (!currCell->Passable || currCell->is_trigger) {
-                            NewmapCell* trigger_cell = currCell->getTriggerCell();
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
                             if (trigger_cell) {
                                 // DC 7301 indexes the garrison vector here
                                 // rather than calling its GetGarrison inline.
                                 int owner = gpGame->garrisonPool[
-                                    trigger_cell->getMapExtraInfo()].playerOwner;
+                                    trigger_cell->get_map_extraInfo()].playerOwner;
                                 color = g_systemPalette->Palette[64 + owner];
                             }
                         }
                         break;
                     case SHIPYARD:
                         if (!currCell->Passable || currCell->is_trigger) {
-                            NewmapCell* trigger_cell = currCell->getTriggerCell();
+                            NewmapCell* trigger_cell = currCell->get_trigger_cell();
                             if (trigger_cell) {
-                                unsigned long temp = trigger_cell->getMapExtraInfo();
+                                unsigned long temp = trigger_cell->get_map_extraInfo();
                                 ExtraInfoUnion cell_union;
                                 cell_union.m_extraInfo = temp;
                                 int owner = cell_union.m_shipyardInfo.owner;
@@ -5960,9 +5960,9 @@ void advManager::updateRadar(bool updateFlag, bool bPartialUpdate,
 // and 95.11 with the WINDMILL ternary; WAGON, WARRIOR_TOMB and PYRAMID ternaries
 // 95.11, 95.11 and 94.97; WATER_WHEEL inverted if/else 98.35; WINDMILL inverted
 // if/else 98.74; WINDMILL inline amount 98.90 (folds to test dword [ebx]) or
-// 98.22 as if/else; WINDMILL getWindmillAmount 98.15 as if/else. Byte-flat at
+// 98.22 as if/else; WINDMILL get_windmill_amount 98.15 as if/else. Byte-flat at
 // 98.96: amount as int, unsigned char, a split load and shift, a nested guard,
-// unsigned short gold, and the getWheelGold accessor.
+// unsigned short gold, and the get_wheel_gold accessor.
 VA(0x004137c0, 0x25A0)
 DC_ADDRESS(0x015fdc, 0x2c50)
 MAC_ADDRESS(0x0145e8, 0x1fe0)  // linkorder
@@ -6041,14 +6041,14 @@ void advManager::quickInfo(int cellX, int cellY, int z)
             case HOLY_GRAIL: {
                 std::string result;
                 TAdventureObjectType special =
-                    testCell->getSpecialTerrain();
+                    testCell->get_special_terrain();
                 if (special == NOTHING)
                     result = gTerrainNames[testCell->GroundSet];
                 else
                     result =
                         gQuickViewText[special];
 
-                if (testCell->isDiggable()) {
+                if (testCell->is_diggable()) {
                     result += '\n';
                     result +=
                         g_generalText->GetText(GENERAL_TEXT_QUICK_INFO_DIGGABLE);
@@ -6297,7 +6297,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 if (testCell->is_trigger) {
                     // DC7890 queries this before the independent 7892 test.
                     infolevel = gpGame->getInfoFlag(FountainOfFortuneInfo, playerId);
-                    if (testCell->playerKnowsCell(giCurWatchPlayer)) {
+                    if (testCell->PlayerKnowsCell(giCurWatchPlayer)) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
                             g_globalInfoFlagNames[FountainOfFortuneInfo]);
@@ -6526,7 +6526,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                     if (currHero) {
                         visited = g_currentPlayer->MagicSpringFlags
                             & (1UL << testCell->m_skeletonInfo.m_id);
-                        if (visited && !testCell->magicSpringIsFull()) {
+                        if (visited && !testCell->MagicSpringIsFull()) {
                             sprintf(tempText,
                                     DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                     g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -6627,8 +6627,8 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 strcpy(gText, gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     visited = g_currentPlayer->MysticalGardenFlags
-                        & (1UL << testCell->getItemId());
-                    if (visited && !testCell->gardenIsFull()) {
+                        & (1UL << testCell->GetItemId());
+                    if (visited && !testCell->GardenIsFull()) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                 g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
@@ -8166,7 +8166,7 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
     } else {
         switch (thisCell->type) {
         case NOTHING:
-            switch (thisCell->getSpecialTerrain()) {
+            switch (thisCell->get_special_terrain()) {
             case CURSED_GROUND:
                 return cursed_ground_sound;
             case MAGIC_PLAINS:
@@ -8914,8 +8914,8 @@ bool advManager::findAdjacentMonster(type_point point, type_point& result, type_
 
     mapCell = map->cell(point.x, point.y, point.z);
     unsigned char centerIsWater = mapCell->GroundSet == eTerrainWater;
-    if (mapCell->cellIsTrigger()
-        && !akAdvObjectTypeTraits[mapCell->getMapObject()].m_enterableFromNorth)
+    if (mapCell->cell_is_trigger()
+        && !akAdvObjectTypeTraits[mapCell->get_map_object()].m_enterableFromNorth)
         rect.top = point.y;
 
     for (x = rect.left; x < rect.right; ++x) {

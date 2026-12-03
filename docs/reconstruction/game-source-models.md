@@ -1480,9 +1480,9 @@ naturally in the retail expansion.
 control in context `a70571d26b1e09d9f9f3`, comparing all 76 header-dependent
 TUs. Both objects reproduce; candidate `6835a1c0264f821a3d5faaff` raises the
 reader from 56.6382% to 60.0594%. Restoring the helpers also exposes an older
-placement error: the existing inline `CObject::getTrigger` (DC line 1119)
+placement error: the existing inline `CObject::get_trigger` (DC line 1119)
 sat before line 1095's reader. The final source moves it between
-`getObjectTypePtr` and `findTrigger`; its body and declaration are preserved.
+`get_object_type_ptr` and `FindTrigger`; its body and declaration are preserved.
 That mandatory source-order correction is score-neutral, and the next full
 checkpoint passes the ownership gate. Replay the initial generator at
 `30ecbab7` with the experiment script available; the control itself predates

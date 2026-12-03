@@ -575,7 +575,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     if (hasFlag(objType->Type)) {
                         int triggerX;
                         int triggerY;
-                        map->Objects[objCell->m_objectIndex].findTrigger(
+                        map->Objects[objCell->m_objectIndex].FindTrigger(
                             triggerX, triggerY);
                         int owner = getFlaggedObjectOwner(
                             getCell(type_point(triggerX, triggerY, z)));

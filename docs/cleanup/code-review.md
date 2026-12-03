@@ -444,7 +444,7 @@ only by these enumerator renames; its CUR held.
 | `hero.cpp` handleArtifactClick/handleBackpackClick | `getGameVersion() >= 2` | inlined into the non-exact windowHandler |
 | `hero.cpp` | `giveResource`'s `gpGame->isHuman(m_owner);` and checkLevel's `g_currentPlayer->isLocalHuman();` discard their results | retail shape |
 | `mapcell.cpp` `TTimedEvent::Save/Load` | literal widths 1/2 | Load's `MAC_ABSTRACTION_FROM` pins its token hash; the pair stays symmetric |
-| `mapcell.cpp` | `isDiggable` `m_flags0011 & 0x40` is `m_passable`; `getSpecialTerrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
+| `mapcell.cpp` | `is_diggable` `m_flags0011 & 0x40` is `m_passable`; `getSpecialTerrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
 | `mapcell.cpp` | treasure/black-box index packing into `m_extraInfo` is hand-coded bit arithmetic (caps 4000/400); event extra-info masks; lighthouse mine type 100 (also hero's `mineTypesOwned(owner, 100)`) | no named view or constant |
 | `ai_tactical.cpp` | `m_flags & 0x200` (damage spells), `& 1`, `& 0x4000`, `& 0x70` (= the three spelldefs.h target flags) | spelldefs.h is not included; see the header proposal for `SPELL_FLAG_DAMAGE` |
 | `ai_tactical.cpp` `getDiseaseValue` | prices resistance with `SPELL_WEAKNESS`; `getBacklashValue` copies an army it never uses | retail |

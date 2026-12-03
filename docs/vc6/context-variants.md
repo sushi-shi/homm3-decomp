@@ -144,7 +144,7 @@ For the reachable walls, the context the source must recreate is:
 | `DisplayLCWinLoss` 0x4f2960 | `LossConditionStruct` constructor cost <= 40 |
 | `CNewPlayerUpdateProc::finish` 0x5795a0 | `CNetMsg` constructor cost 58 |
 | `NewfullMap::readBlackBox` 0x4ff6b0 | spell-vector `size`/`copy`/`_Destroy` cost <= 40 |
-| `NewfullMap::save` 0x4fdf40 | `vector<BlackBoxData>::operator[]` cost 41..42 |
+| `NewfullMap::Save` 0x4fdf40 | `vector<BlackBoxData>::operator[]` cost 41..42 |
 | `aiEnterTown` 0x5253d0 | phase=0 (the preceding function's kind) |
 | `loadSeerHutTextColumn` 0x56c120 | phase=1 |
 

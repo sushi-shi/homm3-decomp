@@ -26,28 +26,28 @@ CMapFileNameMsg::CMapFileNameMsg	src/singleselectionwindow.cpp:923	0x147c78	coun
 CMapHeaderRequestMsg::CMapHeaderRequestMsg	src/singleselectionwindow.cpp:946	0x147cec	count	int nbr	unsigned char flag, int number
 CMultiPlayerWindowEdit::CMultiPlayerWindowEdit	src/multiplayerwindow.cpp:53	0x101e00	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
 CNewPlayerUpdateMan::headerRequested	src/singleselectionwindow.cpp:6604	0x14886c	count	unsigned long dpid, int number	unsigned long dpid, unsigned char flag, int number
-CObject::getTrigger	src/mapcell.cpp:1202	0xeda4c	count	<no type> __$ReturnUdt	
+CObject::get_trigger	src/mapcell.cpp:1202	0xeda4c	count	<no type> __$ReturnUdt	
 CSaveGameEdit::CSaveGameEdit	src/singleselectionwindow.cpp:1910	0x14930c	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, unsigned int justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
 CSingleSelectionChatEdit::CSingleSelectionChatEdit	src/singleselectionwindow.cpp:1842	0x148f98	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, const char * text, const char * fontName, font::TColor color, font::EJustify justification, const char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
 CSpriteWidget::zBufferDraw	src/singleselectionpopups.cpp:197	0x12f0c4	count		unsigned short * zBuffer, int id
 CSwapManagerChatEdit::CSwapManagerChatEdit	src/swapmgr.cpp:62	0x15f0a4	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, char * text, char * fontName, font::TColor color, font::EJustify justification, char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
-ExtraInfoUnion::setPyramid	include/mapcell.h:1498	0x9c878	types	unsigned char guards, SpellID new_spell	bool guards, ESpellId newSpell
-ExtraInfoUnion::setSkeleton	include/mapcell.h:1556	0x9c8e4	types	short id, unsigned char has_treasure, short artifact	int id, bool hasTreasure, short artifact
+ExtraInfoUnion::set_pyramid	include/mapcell.h:1498	0x9c878	types	unsigned char guards, SpellID new_spell	bool guards, ESpellId newSpell
+ExtraInfoUnion::SetSkeleton	include/mapcell.h:1556	0x9c8e4	types	short id, unsigned char has_treasure, short artifact	int id, bool hasTreasure, short artifact
 NewSMapHeader::get	src/game.cpp:6545	0xb0ea8	count	const char *filename	const char * path, const char * filename, int campaignMap
 NewSMapHeader::load	src/game.cpp:6371	0xb0754	count	void *infile	TAbstractFile * infile, int saveVersion
 NewSMapHeader::loadLossCondition	src/game.cpp:5798	0xaf488	count	char type, void *infile	char type, TAbstractFile * infile, int saveVersion
 NewSMapHeader::loadVictoryCondition	src/game.cpp:5607	0xaeb64	count	char type, void *infile	char type, TAbstractFile * infile, int saveVersion
 NewSMapHeader::read	src/game.cpp:5953	0xaf64c	count	void *infile	TAbstractFile * infile, int campaignMap
-NewfullMap::calcCellExtra	src/mapcell.cpp:4215	0xf3a24	types	NewmapCell &thisCell, unsigned char bSetExtraInfo	NewmapCell * thisCell, unsigned char setExtraInfo
-NewfullMap::calculateCellExtra	src/mapcell.cpp:4319	0xf42f0	types	NewmapCell &thisCell, unsigned char bSetExtraInfo	NewmapCell * thisCell, unsigned char setExtraInfo
-NewfullMap::generateHeightMap	src/mapcell.cpp:4101	0xf33fc	types	const CObject &obj, char (&map)[8][6]	const CObject * object, signed char[8][6] heightMap
-NewfullMap::load	src/mapcell.cpp:714	0xecb94	count	void *infile, int size, unsigned char two_layers	TAbstractFile * infile, int size, unsigned char twoLayers, int saveVersion
+NewfullMap::calc_cell_extra	src/mapcell.cpp:4215	0xf3a24	types	NewmapCell &thisCell, unsigned char bSetExtraInfo	NewmapCell * thisCell, unsigned char setExtraInfo
+NewfullMap::CalculateCellExtra	src/mapcell.cpp:4319	0xf42f0	types	NewmapCell &thisCell, unsigned char bSetExtraInfo	NewmapCell * thisCell, unsigned char setExtraInfo
+NewfullMap::GenerateHeightMap	src/mapcell.cpp:4101	0xf33fc	types	const CObject &obj, char (&map)[8][6]	const CObject * object, signed char[8][6] heightMap
+NewfullMap::Load	src/mapcell.cpp:714	0xecb94	count	void *infile, int size, unsigned char two_layers	TAbstractFile * infile, int size, unsigned char twoLayers, int saveVersion
 NewfullMap::loadBlackBox	src/mapcell.cpp:1949	0xef158	count	void *infile, BlackBoxData &thisBox	TAbstractFile * infile, BlackBoxData & thisBox, int saveVersion
 NewfullMap::loadBlackBoxList	src/mapcell.cpp:1902	0xef0a0	count	void *infile	TAbstractFile * infile, int saveVersion
 NewfullMap::loadMapLayer	src/mapcell.cpp:1105	0xed688	count	void *infile, int size, int layer	TAbstractFile * infile, int size, int layer, int saveVersion
 NewfullMap::loadTimedEventList	src/mapcell.cpp:172	0xebb0c	count	void *infile	TAbstractFile * infile, int saveVersion
 NewfullMap::loadTownEventList	src/mapcell.cpp:285	0xebe3c	count	void *infile	TAbstractFile * infile, int saveVersion
-NewfullMap::read	src/mapcell.cpp:577	0xec8f4	count	void *infile, int size, unsigned char two_layers	TAbstractFile * infile, int size, unsigned char twoLayers, int mapVersion
+NewfullMap::Read	src/mapcell.cpp:577	0xec8f4	count	void *infile, int size, unsigned char two_layers	TAbstractFile * infile, int size, unsigned char twoLayers, int mapVersion
 NewfullMap::readBlackBox	src/mapcell.cpp:1610	0xee56c	count	void *infile, BlackBoxData &thisBox	TAbstractFile * infile, BlackBoxData & thisBox, int mapVersion
 NewfullMap::readBlackBoxData	src/mapcell.cpp:1761	0xeea60	count	void *infile, CObject *blackboxObject	TAbstractFile * infile, CObject * blackboxObject, int mapVersion
 NewfullMap::readEventData	src/mapcell.cpp:2058	0xef5dc	count	void *infile, CObject *eventObject	TAbstractFile * infile, CObject * eventObject, int mapVersion
@@ -57,8 +57,8 @@ NewfullMap::readMapObjects	src/mapcell.cpp:3908	0xf2c20	count	void *infile	TAbst
 NewfullMap::readObject	src/mapcell.cpp:3325	0xf16c8	count	void *infile, CObject &tempObject	TAbstractFile * infile, CObject * tempObject, int mapVersion
 NewfullMap::readTimedEventList	src/mapcell.cpp:46	0xeb73c	count	void *infile	TAbstractFile * infile, int saveVersion
 NewfullMap::readTownData	src/mapcell.cpp:2629	0xf094c	count	void *infile, CObject *townObject	TAbstractFile * infile, CObject * townObject, int mapVersion
-NewfullMap::save	src/mapcell.cpp:796	0xecdf8	types	void *outfile, int size, unsigned char two_layers	TAbstractFile * outfile, int size, unsigned char twoLayers
-NewfullMap::stampObject	src/mapcell.cpp:4133	0xf36b0	types	NewmapCell &thisCell, NewmapCell::TObjectCell &objCell	NewmapCell * thisCell, NewmapCell::TObjectCell * objectCell
+NewfullMap::Save	src/mapcell.cpp:796	0xecdf8	types	void *outfile, int size, unsigned char two_layers	TAbstractFile * outfile, int size, unsigned char twoLayers
+NewfullMap::StampObject	src/mapcell.cpp:4133	0xf36b0	types	NewmapCell &thisCell, NewmapCell::TObjectCell &objCell	NewmapCell * thisCell, NewmapCell::TObjectCell * objectCell
 ResourceManager::GetPalette	src/resourcemanager.cpp:1028	0x121d90	count	const char *name, unsigned char ignore_cache	const char * name
 ResourceManager::GetSoundFile	src/resourcemanager.cpp:1397	0x1221fc	count	char *localName, void *&data, SoundHeaderStruct *&snd, int &size	const char * localName, std::auto_ptr<char> & data, int * size
 ResourceManager::Open	src/resourcemanager.cpp:652	0x12173c	count	unsigned char open_sprites, unsigned char open_bitmaps	bool openSprites, bool openBitmaps, int * errorCode
@@ -92,8 +92,8 @@ TSpellbookWindow::TSpellbookWindow	src/spellbookwindow.cpp:167	0x14be88	types	co
 TSpellbookWindow::get_spell_description	src/spellbookwindow.cpp:130	0x14bcf4	count	<no type> __$ReturnUdt, SpellID spell, const hero *current_hero, unsigned char rollover	SpellID spell, const hero * currentHero, unsigned char rollover
 TTimedEvent::Load	src/mapcell.cpp:189	0xebbbc	count	void *infile	TAbstractFile * infile, int saveVersion
 TTimedEvent::Read	src/mapcell.cpp:79	0xeb7d0	count	void *infile	TAbstractFile * infile, int saveVersion
-TTownEvent::load	src/mapcell.cpp:304	0xebeec	count	void *infile	TAbstractFile * infile, int saveVersion
-TTownEvent::read	src/mapcell.cpp:215	0xebc90	count	void *infile	TAbstractFile * infile, int mapVersion
+TTownEvent::Load	src/mapcell.cpp:304	0xebeec	count	void *infile	TAbstractFile * infile, int saveVersion
+TTownEvent::Read	src/mapcell.cpp:215	0xebc90	count	void *infile	TAbstractFile * infile, int mapVersion
 TViewArmyWindow::TViewArmyWindow	src/viewarmywindow.cpp:262	0x190e78	count	const armyGroup &group, int iarmy, const hero *this_hero, const town *this_town, int x0, int y0, int upgrade, unsigned char show_dismiss, unsigned char show_ok	armyGroup * group, int iarmy, const hero * thisHero, const town * thisTown, int x0, int y0, int upgrade, unsigned char showDismiss, unsigned char showOk, unsigned char groupAlignments
 WinMain	src/kbwin.cpp:38	0xe7c90	types	void *hInst, void *hPrev, unsigned short *szCmdLine, int sw	HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine, int sw
 addArtifact	src/ai_player.cpp:5284	0x37898	types	hero *our_hero, type_artifact artifact, long &base_value, hero *source_hero, TArtifactSlot source_slot, long *source_value, long best_change	hero * ourHero, type_artifact artifact, long * baseValue, hero * sourceHero, long sourceSlot, long * sourceValue, long bestChange

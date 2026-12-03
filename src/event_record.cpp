@@ -653,7 +653,7 @@ DC_ADDRESS(0x08d46c, 0x42)
 MAC_ADDRESS(0x0c092c, 0xc0)
 void type_record_erase::undo()
 {
-    gpGame->worldMap.placeObject(m_objectId, 0);
+    gpGame->worldMap.PlaceObject(m_objectId, 0);
     NewmapCell* cell = gpGame->getCell(m_location);
     cell->m_extraInfo = m_extraInfo;
     cell->objectIndex = m_objectIndex;

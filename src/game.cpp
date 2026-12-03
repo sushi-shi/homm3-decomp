@@ -2746,7 +2746,7 @@ int game::load(TAbstractFile* infile)
     if (loadBlackMarkets(infile) < 0)
         return -1;
 
-    if (worldMap.load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
+    if (worldMap.Load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
                       saved.version) < 0)
         return -1;
     if (loadSignPool(infile) < 0)
@@ -3064,7 +3064,7 @@ int game::save(TAbstractFile* outfile)
     if (saveBlackMarkets(outfile) < 0)
         return -1;
 
-    if (worldMap.save(outfile, sMapHeader.Size, sMapHeader.HasTwoLayers) < 0)
+    if (worldMap.Save(outfile, sMapHeader.Size, sMapHeader.HasTwoLayers) < 0)
         return -1;
     // DC game.cpp:3515 names SaveSignPool; retail retains the call.
     // Restoring that helper's int result/index and separate char buffer
@@ -3956,11 +3956,11 @@ DC_ADDRESS(0x0ab96c, 0x66)
 MAC_ADDRESS(0x0d64cc, 0xb4)
 static void randomizeScholar(NewmapCell* cell)
 {
-    if (cell->getScholarAward() != const_scholar_primary_skill) {
+    if (cell->GetScholarAward() != const_scholar_primary_skill) {
         // DC game.cpp:4515 keeps Random inside the SetScholar expression.
-        cell->setScholar(cell->getScholarAward(),
+        cell->SetScholar(cell->GetScholarAward(),
             TPrimarySkill(Random(0, 3)),
-            cell->getScholarSecondarySkill(), cell->getScholarSpell());
+            cell->GetScholarSecondarySkill(), cell->GetScholarSpell());
     }
 }
 
@@ -3971,7 +3971,7 @@ DC_ADDRESS(0x0ab9d4, 0x2c8)
 MAC_ADDRESS(0x0d6580, 0x50)
 static void randomizeArtifact(NewmapCell* cell)
 {
-    if (!cell->isCustomized()) {
+    if (!cell->IsCustomized()) {
         Random(0, 99);
         cell->m_artifactInfo.price = const_free_artifact;
     }
@@ -4010,12 +4010,12 @@ DC_ADDRESS(0x0abd4c, 0x5c)
 MAC_ADDRESS(0x0d66c8, 0x64)
 static void randomizeShrine(NewmapCell* cell, const int level)
 {
-    ESpellId spell = cell->getShrineSpell();
+    ESpellId spell = cell->GetShrineSpell();
     if (spell == -1) {
         spell = gpGame->getRandomSpell(level);
         cell->m_shrineInfo.spell = spell;
     }
-    cell->clearVisitedBits();
+    cell->clear_visited_bits();
 }
 
 // E:\gamedcs\game.cpp:4654
@@ -4027,14 +4027,14 @@ static void randomizeWagon(NewmapCell* cell)
     int i = Random(0, 99);
     // DC game.cpp:4662 has both Random calls in SetWagon's expression.
     // Keep them there; the conversion itself has no recovered helper.
-    cell->setWagon(EGameResource(Random(0, 5)),
+    cell->SetWagon(EGameResource(Random(0, 5)),
         static_cast<short>(Random(2, 5)));
     if (i < 10)
-        cell->emptyWagon();
+        cell->EmptyWagon();
     else if (i < 50) {
         TArtifact artifact = gpGame->getRandomArtifactId(
             ArtifactClassTreasure | ArtifactClassMinor);
-        cell->setWagon(artifact);
+        cell->SetWagon(artifact);
     }
 }
 
@@ -4046,7 +4046,7 @@ MAC_ADDRESS(0x0d6844, 0x60)
 static void randomizeWiseTree(short id, NewmapCell* cell)
 {
     cell->m_treeInfo.id = id;
-    cell->clearVisitedBits();
+    cell->clear_visited_bits();
     cell->m_treeInfo.price = WiseTreePrices(Random(0, 2));
 }
 
@@ -4088,7 +4088,7 @@ static void randomizeTomb(NewmapCell* cell)
         level = ArtifactClassMajor;
     else
         level = ArtifactClassRelic;
-    cell->setTomb(gpGame->getRandomArtifactId(level));
+    cell->set_tomb(gpGame->getRandomArtifactId(level));
 }
 
 // E:\gamedcs\game.cpp:4753.
@@ -4106,10 +4106,10 @@ static void randomizePyramid(NewmapCell* cell)
     }
 
     // Mac 0xd6af8 and retail randomizeEvents both store the drawn spell
-    // back into i's address-taken home before passing it to setPyramid.
+    // back into i's address-taken home before passing it to set_pyramid.
     i = possibleSpells[Random(0, possibleSpells.size() - 1)];
-    cell->setPyramid(true, ESpellId(i));
-    cell->clearVisitedBits();
+    cell->set_pyramid(true, ESpellId(i));
+    cell->clear_visited_bits();
 }
 
 // E:\gamedcs\game.cpp:4770
@@ -4152,7 +4152,7 @@ void game::randomizeUniversity(NewmapCell* cell)
     }
 
     const unsigned long universityIndexBits = 0x01ffe000;
-    cell->clearVisitedBits();
+    cell->clear_visited_bits();
     unsigned long universityIndex = university_pool.size() & 0xfff;
     cell->m_extraInfo = (cell->m_extraInfo & ~universityIndexBits)
         | (universityIndex << 13);
@@ -4184,10 +4184,10 @@ static void randomizeWitchHut(NewmapCell* cell)
             if (possibleSkills[skill] && --choice <= 0)
                 break;
         }
-        cell->setWitchSkill(skill);
+        cell->set_witch_skill(skill);
     }
     else {
-        cell->setWitchSkill(eSecSkillNone);
+        cell->set_witch_skill(eSecSkillNone);
     }
 }
 
@@ -4231,7 +4231,7 @@ void game::randomizeHolyGrail()
             for (int y = ultimateYLow; y <= ultimateYHigh; ++y) {
                 NewmapCell* tempCell =
                     worldMap.cell(x, y, ultimateZ);
-                if (tempCell->isDiggable())
+                if (tempCell->is_diggable())
                     ++numValidCells;
             }
         }
@@ -4247,7 +4247,7 @@ void game::randomizeHolyGrail()
     for (int x = ultimateXLow; x <= ultimateXHigh; ++x) {
         for (int y = ultimateYLow; y <= ultimateYHigh; ++y) {
             NewmapCell* tempCell = worldMap.cell(x, y, ultimateZ);
-            if (tempCell->isDiggable()) {
+            if (tempCell->is_diggable()) {
                 if (numValidCells == i) {
                     ultimateX = static_cast<short>(x);
                     ultimateY = static_cast<short>(y);
@@ -4276,7 +4276,7 @@ void game::initRandomArtifacts()
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 NewmapCell* tempCell = worldMap.cell(x, y, z);
                 if (tempCell->type == ARTIFACT && tempCell->is_trigger)
-                    m_artifactUsed[tempCell->getArtifactIndex()] = 1;
+                    m_artifactUsed[tempCell->GetArtifactIndex()] = 1;
             }
         }
     }
@@ -4426,7 +4426,7 @@ void game::matchUndergroundGates()
 // Mac's 93-call stream and DC's direct initialize_creature_bank,
 // getRandomArtifactId and push_back calls rule out an extracted bank or
 // black-market helper; the missing source fact is not yet identified.
-// 2026-11-23: DC 5190 advances numDeadGuy once after both setSkeleton arms
+// 2026-11-23: DC 5190 advances numDeadGuy once after both SetSkeleton arms
 // (retail duplicates that increment into each arm); DC 5283/5284 read the
 // garrison index from the cell without id; DC 5309 stores getMineId through
 // a fresh cell lookup; randomizePyramid stores its draw back into i as Mac
@@ -4470,13 +4470,13 @@ void game::matchUndergroundGates()
 //    x/y read costs the `x - 1` and `x + cellX - 2` displacement folds. Not
 //    kept: the text is invented and cost 56 is charged at every cell() site,
 //    so 25 rows that are exact now leave 100% (14 advmgr rows, 3 ai_player,
-//    2 puzzlewindow, game's own claimShipyard 72.15%, mapcell stampObject,
+//    2 puzzlewindow, game's own claimShipyard 72.15%, mapcell StampObject,
 //    overview's TOverviewWindow constructor, philai moveHero, events
 //    doCombat, town BuildBuilding) and only customcampaign
 //    initializeCrossoverHero gains (CUR 96.16 -> 97.31). The const overload
 //    adds nothing. Retail's cell() is therefore not 55..57.
 //  - One cell-side setter for the bank arms' three stores: root cb 2777 but
-//    charged at every site (86.38%; randomizeWitchHut and setTomb stay calls).
+//    charged at every site (86.38%; randomizeWitchHut and set_tomb stay calls).
 //  - Free accessor sites: nothing in DC or the retail code supports any.
 //  - Dreamcast's CodeView scopes declare thismarket (+095..+104), luckbonus
 //    (+259..+268), restype/resqty (+288..+292), newowner (+498..+500) and
@@ -4644,13 +4644,13 @@ void game::randomizeEvents()
                         // DC 5179..5187 sets either record; 5190 then
                         // advances the counter once after both arms.
                         if (Random(0, 99) < 20) {
-                            tempCell->setSkeleton(
+                            tempCell->SetSkeleton(
                                 numDeadGuy, true,
                                 getRandomArtifactId(ArtifactClassTreasure
                                                     | ArtifactClassMinor));
                         }
                         else {
-                            tempCell->setSkeleton(numDeadGuy, false,
+                            tempCell->SetSkeleton(numDeadGuy, false,
                                                   eArtifactNone);
                         }
                         ++numDeadGuy;
@@ -4724,7 +4724,7 @@ void game::randomizeEvents()
                             tempCell->m_fountainInfo.m_luck = -1;
                         else
                             tempCell->m_fountainInfo.m_luck = luckBonus;
-                        tempCell->clearVisitedBits();
+                        tempCell->clear_visited_bits();
                     }
                     break;
 
@@ -4749,7 +4749,7 @@ void game::randomizeEvents()
                         resType = EGameResource(Random(0, 5));
                         resQty = static_cast<unsigned char>(Random(1, 5));
                         // DC 5294 sets the record; 5295 advances its counter.
-                        tempCell->setLeanTo(numLeanTo, resQty, resType);
+                        tempCell->SetLeanTo(numLeanTo, resQty, resType);
                         ++numLeanTo;
                     }
                     break;
@@ -4802,7 +4802,7 @@ void game::randomizeEvents()
                             worldMap.cell(x - 1, y, z)->m_extraInfo;
                     }
                     else {
-                        tempCell->setMagicSpring(numMagicSpring, true);
+                        tempCell->SetMagicSpring(numMagicSpring, true);
                         ++numMagicSpring;
                     }
                     break;
@@ -4831,7 +4831,7 @@ void game::randomizeEvents()
                 case MYSTICAL_GARDEN:
                     // DC 5400 keeps Random and SetGarden in one statement;
                     // 5401 increments the pool counter after the setter.
-                    tempCell->setGarden(numMysticalGarden,
+                    tempCell->SetGarden(numMysticalGarden,
                                     Random(0, 1) ? GOLD : GEMS);
                     ++numMysticalGarden;
                     break;
@@ -4955,8 +4955,8 @@ void game::randomizeEvents()
                     {
                         // DC 5558..5559; retail combines both operations
                         // into (extraInfo & 0xffffe001) | 1.
-                        tempCell->setWheelGold(500);
-                        tempCell->clearVisitedBits();
+                        tempCell->set_wheel_gold(500);
+                        tempCell->clear_visited_bits();
                     }
                     break;
 
@@ -4985,8 +4985,8 @@ void game::randomizeEvents()
                     {
                         // DC 5582 puts both draws in this setter expression.
                         // Mac d80fc..d8128 narrows the amount directly to short.
-                        tempCell->setWindmill(EGameResource(Random(1, 5)), Random(3, 6));
-                        tempCell->clearVisitedBits();
+                        tempCell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));
+                        tempCell->clear_visited_bits();
                     }
                     break;
 
@@ -5013,7 +5013,7 @@ void game::randomizeEvents()
 // an inline once randomizeEvents' budget is recovered.
 VA(0x004c2360, 0x27)
 DC_ADDRESS(0x0bcac8, 0x74)
-void ExtraInfoUnion::setWagon(EGameResource resource, short amount)
+void ExtraInfoUnion::SetWagon(EGameResource resource, short amount)
 {
     m_wagonInfo.resource = resource;
     m_wagonInfo.resource_amount = amount;
@@ -5219,7 +5219,7 @@ bool game::loadMap(TAbstractFile* mapFile)
     underground_gate_exits.clear();
     m_monsterIdentifiers.clear();
 
-    return worldMap.read(mapFile, sMapHeader.Size, sMapHeader.HasTwoLayers,
+    return worldMap.Read(mapFile, sMapHeader.Size, sMapHeader.HasTwoLayers,
                          sMapHeader.iVersion) >= 0;
 }
 
@@ -7573,7 +7573,7 @@ void game::perWeek()
 
                 switch (mapCell->type) {
                 case MAGIC_SPRING:
-                    mapCell->fillMagicSpring(true);
+                    mapCell->FillMagicSpring(true);
                     break;
 
                 case MONSTER: {
@@ -7591,7 +7591,7 @@ void game::perWeek()
                 }
 
                 case MYSTICAL_GARDEN: {
-                    mapCell->fillGarden(Random(0, 1) ? GOLD : GEMS);
+                    mapCell->FillGarden(Random(0, 1) ? GOLD : GEMS);
                     break;
                 }
 
@@ -7601,12 +7601,12 @@ void game::perWeek()
                 }
 
                 case WATER_WHEEL: {
-                    mapCell->setWheelGold(1000);
+                    mapCell->set_wheel_gold(1000);
                     break;
                 }
 
                 case WINDMILL: {
-                    mapCell->setWindmill(EGameResource(Random(1, 5)), Random(3, 6));
+                    mapCell->set_windmill(EGameResource(Random(1, 5)), Random(3, 6));
                     break;
                 }
 
@@ -8004,7 +8004,7 @@ void game::insertObject(int x, int y, int z, int objType, int objectIndex, int e
     }
 
     worldMap.Objects.push_back(object);
-    worldMap.placeObject(worldMap.Objects.size() - 1, 1);
+    worldMap.PlaceObject(worldMap.Objects.size() - 1, 1);
 }
 
 // E:\gamedcs\game.cpp:9195
@@ -8059,13 +8059,13 @@ void game::convertObject(NewmapCell* tempCell)
 
     TAdventureObjectType type = NOTHING;
     if (tempCell->is_trigger) {
-        type = tempCell->getMapObject();
+        type = tempCell->get_map_object();
         switch (type) {
         case RESOURCE:
             strcpy(tempText, g_resourceObjectDefs[tempCell->objectIndex]);
             break;
         case ARTIFACT:
-            sprintf(tempText, g_artifactObjectDefFormat, tempCell->getArtifactIndex());
+            sprintf(tempText, g_artifactObjectDefFormat, tempCell->GetArtifactIndex());
             break;
         case MONSTER:
         case RANDOM_MONSTER:
@@ -8078,7 +8078,7 @@ void game::convertObject(NewmapCell* tempCell)
             break;
         case RANDOM_TOWN:
         case TOWN: {
-            town* thisTown = gpGame->getTown(tempCell->getMapExtraInfo());
+            town* thisTown = gpGame->getTown(tempCell->get_map_extraInfo());
             if (thisTown->IsCapitol()) {
                 strcpy(tempText, g_townCapitolObjectDefs[tempCell->objectIndex]);
             } else {
@@ -8118,7 +8118,7 @@ void game::convertObject(NewmapCell* tempCell)
                         newCell->type = type;
                 }
             }
-            gpGame->worldMap.calculateCellExtra(newCell, 0);
+            gpGame->worldMap.CalculateCellExtra(newCell, 0);
         }
     }
 }

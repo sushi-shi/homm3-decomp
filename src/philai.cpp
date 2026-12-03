@@ -885,23 +885,23 @@ static inline int valueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
             >= HERO_BACKPACK_CAPACITY)
         return 0;
 
-    type_artifact artifact(cell->getArtifactIndex());
+    type_artifact artifact(cell->GetArtifactIndex());
     int value = aiGetValueOfArtifact(artifact, current_hero->playerOwner);
     if (value < 10)
         value = 10;
 
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
-    if (info->isCustomized())
+    if (info->IsCustomized())
         return valueOfCustomItem(current_hero, cell, value);
 
-    if (info->isDefendedArtifact()) {
-        armyGroup monsters(info->getArtifactDefender(),
+    if (info->IsDefendedArtifact()) {
+        armyGroup monsters(info->GetArtifactDefender(),
                            info->m_artifactInfo.guard_qty);
         return AI_value_of_combat(current_hero, NULL, monsters, NULL, cell) + value;
     }
 
-    switch (info->getArtifactPrice()) {
+    switch (info->GetArtifactPrice()) {
     case const_free_artifact:
         return value;
     case const_artifact_requires_wisdom:
@@ -916,10 +916,10 @@ static inline int valueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
         return netValueOfArtifact(current_hero, value, 2000, 0, WOOD);
     case const_artifact_costs_2500:
         return netValueOfArtifact(current_hero, value, 2500, 3,
-                                  info->getArtifactResourceCost());
+                                  info->GetArtifactResourceCost());
     case const_artifact_costs_3000:
         return netValueOfArtifact(current_hero, value, 3000, 5,
-                                  info->getArtifactResourceCost());
+                                  info->GetArtifactResourceCost());
     }
     return 0;
 }
@@ -1050,10 +1050,10 @@ DC_ADDRESS(0x1108e0, 0xd6)
 MAC_ADDRESS(0x1426c8, 0x6c)
 static int valueOfCampfire(playerData* player, NewmapCell* cell)
 {
-    short size = cell->getCampfireSize();
+    short size = cell->GetCampfireSize();
     return static_cast<int>(
         size * 100 * player->ai.resource_value[GOLD]
-        + size * player->ai.resource_value[cell->getCampfireResource()]);
+        + size * player->ai.resource_value[cell->GetCampfireResource()]);
 }
 
 // E:\\gamedcs\\philai.cpp:2194. The recovered helper rejects a Defense
@@ -1176,7 +1176,7 @@ static int valueOfLeanTo(NewmapCell* cell, playerData* player)
 {
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
-    if (player->LeanToFlags & (1UL << info->getItemId()))
+    if (player->LeanToFlags & (1UL << info->GetItemId()))
         return 0;
     return 3 * player->ai.average_resource_value;
 }
@@ -1389,7 +1389,7 @@ static int valueOfSkeleton(const hero* current_hero, NewmapCell* cell)
 {
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
-    unsigned long visited = 1UL << info->getItemId();
+    unsigned long visited = 1UL << info->GetItemId();
     if (g_currentPlayer->DeadGuyFlags & visited)
         return 0;
 
@@ -1409,7 +1409,7 @@ static int valueOfShrine(const hero* current_hero, NewmapCell* cell)
 {
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
-    return valueOfLearning(current_hero, info->getShrineSpell());
+    return valueOfLearning(current_hero, info->GetShrineSpell());
 }
 
 // The gold price is one reused local.
@@ -3146,7 +3146,7 @@ MAC_ADDRESS(0x1443c0, 0x144)
 static long valueOfPyramid(const hero* current_hero, NewmapCell* cell)
 {
     short owner = current_hero->playerOwner;
-    if (cell->playerKnowsCell(owner) && !cell->pyramidIsGuarded())
+    if (cell->PlayerKnowsCell(owner) && !cell->pyramid_is_guarded())
         return 0;
 
     armyGroup guardians;
@@ -3242,7 +3242,7 @@ static long valueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
     long combatValue = 0;
     long amount;
     int resourceType = cell->objectIndex;
-    if (!cell->isCustomized()) {
+    if (!cell->IsCustomized()) {
         amount = cell->m_extraInfo;
     } else {
         TreasureData* treasure = gpAdvManager->getTreasureData(cell);
@@ -3282,7 +3282,7 @@ static int valueOfScroll(const hero* current_hero, NewmapCell* cell)
         return 0;
 
     int value = 10;
-    if (cell->isCustomized()) {
+    if (cell->IsCustomized()) {
         TreasureData* treasure = gpAdvManager->getTreasureData(cell);
         spell = cell->m_extraInfo & 0xff;
         if (treasure->HasCustomGuardians
@@ -3606,7 +3606,7 @@ DC_ADDRESS(0x1130cc, 0x258)
 MAC_ADDRESS(0x145b40, 0x20c)
 static int valueOfTree(const hero* current_hero, NewmapCell* cell)
 {
-    if (current_hero->TreeOfKnowledgeFlags & (1 << cell->getItemId()))
+    if (current_hero->TreeOfKnowledgeFlags & (1 << cell->GetItemId()))
         return 0;
 
     int increment = current_hero->getExperienceIncrement();
@@ -3614,8 +3614,8 @@ static int valueOfTree(const hero* current_hero, NewmapCell* cell)
     int levelValue = static_cast<int>(static_cast<float>(increment)
         * current_hero->turnExperienceToRVRatio);
 
-    if (cell->playerKnowsCell(current_hero->playerOwner)) {
-        switch (cell->getTreePrice()) {
+    if (cell->PlayerKnowsCell(current_hero->playerOwner)) {
+        switch (cell->GetTreePrice()) {
         case const_tree_wants_gold:
             if (g_currentPlayer->resources[GOLD] < 2000)
                 return 0;
@@ -3645,7 +3645,7 @@ DC_ADDRESS(0x113324, 0x5c)
 MAC_ADDRESS(0x145d4c, 0xc0)
 static int valueOfWagon(NewmapCell* cell, long player_id)
 {
-    if (cell->playerKnowsCell(static_cast<short>(player_id)))
+    if (cell->PlayerKnowsCell(static_cast<short>(player_id)))
         return 0;
     int resourcePart =
         gpGame->player[player_id].ai.average_resource_value * 7 / 4;
@@ -3679,7 +3679,7 @@ static long getValueOfSpring(const hero* current_hero, const NewmapCell* cell,
 {
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
-    if (!info->magicSpringIsFull())
+    if (!info->MagicSpringIsFull())
         return 0;
 
     // DC records one value-type target local, not a path-to-target copy;
@@ -3703,10 +3703,10 @@ static int valueOfWitchHut(const hero* current_hero, NewmapCell* cell)
 {
     ExtraInfoUnion* info =
         static_cast<ExtraInfoUnion*>(static_cast<void*>(cell));
-    if (cell->playerKnowsCell(current_hero->playerOwner)) {
+    if (cell->PlayerKnowsCell(current_hero->playerOwner)) {
         if (current_hero->numSSs >= kNumSecSkillsPerHero)
             return 0;
-        int skill = info->getWitchSkill();
+        int skill = info->get_witch_skill();
         if (skill == -1)
             return 0;
         if (current_hero->getSecondarySkill(TSecondarySkill(skill)))
@@ -3835,7 +3835,7 @@ long aiValueOfEvent(const hero* current_hero, type_point point,
             return 0;
         if (move_cost > current_hero->currMobility)
             return 0;
-        if (cell->playerKnowsCell(current_hero->playerOwner))
+        if (cell->PlayerKnowsCell(current_hero->playerOwner))
             return static_cast<int>(aiValueOfLuck(
                 current_hero->getLuck(NULL, false, true),
                 cell->m_fountainInfo.m_luck));
@@ -3888,7 +3888,7 @@ long aiValueOfEvent(const hero* current_hero, type_point point,
         return valueOfMonsters(current_hero, cell, point);
 
     case MYSTICAL_GARDEN:
-        if (!cell->gardenIsFull())
+        if (!cell->GardenIsFull())
             return 0;
         return static_cast<long>(
             (player->ai.resource_value[GOLD] * 500.0
@@ -3962,7 +3962,7 @@ long aiValueOfEvent(const hero* current_hero, type_point point,
             static_cast<short>(move_cost));
     case TRAINING_GROUNDS:
         if (current_hero->TrainingGroundFlags
-            & (1UL << cell->getItemId()))
+            & (1UL << cell->GetItemId()))
             return 0;
         return static_cast<int>(
             current_hero->turnExperienceToRVRatio * 1000.0f);
@@ -3979,7 +3979,7 @@ long aiValueOfEvent(const hero* current_hero, type_point point,
     case WAR_SCHOOL:
         return valueOfWarSchool(current_hero, cell);
     case WARRIOR_TOMB:
-        if (cell->playerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(g_netLocalGamePos))
             return 0;
         // An unvisited tomb shares the survivor appraisal below.
     case SHIPWRECK_SURVIVOR:
@@ -3988,17 +3988,17 @@ long aiValueOfEvent(const hero* current_hero, type_point point,
             return 0;
         return static_cast<int>(g_currentPlayer->ai.turnValueOfAvgArtifact);
     case WATER_WHEEL:
-        if (cell->playerKnowsCell(g_netLocalGamePos))
+        if (cell->PlayerKnowsCell(g_netLocalGamePos))
             return static_cast<long>(
-                cell->getWheelGold() * player->ai.resource_value[GOLD]);
+                cell->get_wheel_gold() * player->ai.resource_value[GOLD]);
         return static_cast<long>(
             player->ai.resource_value[GOLD] * 1000.0);
     case WATERING_HOLE:
         return valueOfMoveSource(
             current_hero, 0x40, 200, move_cost);
     case WINDMILL:
-        if (cell->playerKnowsCell(g_netLocalGamePos)
-            && cell->getWindmillAmount() == 0)
+        if (cell->PlayerKnowsCell(g_netLocalGamePos)
+            && cell->get_windmill_amount() == 0)
             return 0;
         return g_currentPlayer->ai.average_resource_value * 9 / 2;
     case WITCH_HUT:

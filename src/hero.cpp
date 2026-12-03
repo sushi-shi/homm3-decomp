@@ -5833,7 +5833,7 @@ TAdventureObjectType hero::getSpecialTerrainObjectType()
         return NOTHING;
 
     const NewmapCell* cell = gpGame->getCell(point);
-    return cell->getSpecialTerrain();
+    return cell->get_special_terrain();
 }
 
 VA(0x004e4fa0, 0xD7)

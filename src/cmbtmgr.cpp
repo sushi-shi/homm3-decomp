@@ -1305,21 +1305,21 @@ void combatManager::DetermineCombatTerrain()
         terrain = combatTown->GetNativeTerrain();
     } else if ((Heroes[0] && (Heroes[0]->flags & hero::HERO_FLAG_IN_BOAT))
             || (Heroes[1] && (Heroes[1]->flags & hero::HERO_FLAG_IN_BOAT))
-            || (EventCell->getMapObject() == SHIPWRECK
+            || (EventCell->get_map_object() == SHIPWRECK
                 && EventCell->is_trigger)
-            || (EventCell->getMapObject() == DERELICT_SHIP
+            || (EventCell->get_map_object() == DERELICT_SHIP
                 && EventCell->is_trigger)) {
         terrain = eTerrainWater;
         OnBoats = 1;
     } else if (map_point.z > 0) {
         terrain = eTerrainSubterranean;
-    } else if (EventCell->getMapObject() == MINE
+    } else if (EventCell->get_map_object() == MINE
             && EventCell->is_trigger
-            && (gpGame->getMine(EventCell->getMapExtraInfo())->type
+            && (gpGame->getMine(EventCell->get_map_extraInfo())->type
                     == GOLD
-                || gpGame->getMine(EventCell->getMapExtraInfo())->type
+                || gpGame->getMine(EventCell->get_map_extraInfo())->type
                     == CRYSTAL
-                || gpGame->getMine(EventCell->getMapExtraInfo())->is_abandoned)) {
+                || gpGame->getMine(EventCell->get_map_extraInfo())->is_abandoned)) {
         terrain = eTerrainSubterranean;
     } else if (EventCell->m_flags0011 & 0x200) {
         m_magicTerrain = 0;
@@ -1329,7 +1329,7 @@ void combatManager::DetermineCombatTerrain()
     }
     combatTerrain = terrain;
 
-    switch (EventCell->getSpecialTerrain()) {
+    switch (EventCell->get_special_terrain()) {
     case MAGIC_PLAINS:
         m_magicTerrain = 1;
         break;

@@ -52,7 +52,7 @@ retail-supported cache when comparing helper boundaries; the flattened caller
 had hidden the original value lifetime.
 
 A common failure action can also have an ordinary breakable scope.
-`NewfullMap::load` keeps 56.7217% with two `break`s from one `do/while(0)`
+`NewfullMap::Load` keeps 56.7217% with two `break`s from one `do/while(0)`
 loading scope; direct returns at either site score 53.5994%. A successful
 partial switch rewrite need not remove every remaining exit at once: default
 and bonus arms can become structured while neutral cases still preserve a

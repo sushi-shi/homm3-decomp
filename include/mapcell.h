@@ -536,70 +536,70 @@ public:
         SeaChestInfo m_seaChestInfo;
         ShipyardInfo m_shipyardInfo;
     };
-    bool isCustomized() const;
-    TCreatureType getArtifactDefender() const;
-    ArtifactPrices getArtifactPrice() const;
-    bool isDefendedArtifact() const;
-    short getCampfireSize() const;
-    enum EGameResource getCampfireResource() const;
-    enum EGameResource getArtifactResourceCost() const;
+    bool IsCustomized() const;
+    TCreatureType GetArtifactDefender() const;
+    ArtifactPrices GetArtifactPrice() const;
+    bool IsDefendedArtifact() const;
+    short GetCampfireSize() const;
+    enum EGameResource GetCampfireResource() const;
+    enum EGameResource GetArtifactResourceCost() const;
     BlackBoxData* getBlackBox() const;
     type_creature_bank& getCreatureBank() const;
-    void clearVisitedBits();
-    short getCustomIndex() const;
-    short getItemId() const;
-    bool playerKnowsCell(short player) const;
-    void setCellVisited(short player);
-    bool gardenIsFull() const;
-    enum EGameResource getGardenResource() const;
-    void fillGarden(EGameResource resource);
-    void setGarden(short id, EGameResource resource);
-    void setGardenEmpty();
-    ESpellId getPyramidSpell() const;
-    bool pyramidIsGuarded() const;
-    short getLeanToAmount() const;
-    EGameResource getLeanToResource() const;
-    void setLeanTo(short id, short amount, int resource);
-    bool magicSpringIsFull() const;
-    void fillMagicSpring(bool full);
-    void setMagicSpring(short id, bool full);
-    void setPyramid(bool guards, ESpellId newSpell);
-    ScholarAwards getScholarAward() const;
-    TPrimarySkill getScholarPrimarySkill() const;
-    TSecondarySkill getScholarSecondarySkill() const;
-    SpellID getScholarSpell() const;
-    void setScholar(ScholarAwards award, TPrimarySkill primary,
+    void clear_visited_bits();
+    short get_custom_index() const;
+    short GetItemId() const;
+    bool PlayerKnowsCell(short player) const;
+    void SetCellVisited(short player);
+    bool GardenIsFull() const;
+    enum EGameResource GetGardenResource() const;
+    void FillGarden(EGameResource resource);
+    void SetGarden(short id, EGameResource resource);
+    void SetGardenEmpty();
+    ESpellId get_pyramid_spell() const;
+    bool pyramid_is_guarded() const;
+    short GetLeanToAmount() const;
+    EGameResource GetLeanToResource() const;
+    void SetLeanTo(short id, short amount, int resource);
+    bool MagicSpringIsFull() const;
+    void FillMagicSpring(bool full);
+    void SetMagicSpring(short id, bool full);
+    void set_pyramid(bool guards, ESpellId newSpell);
+    ScholarAwards GetScholarAward() const;
+    TPrimarySkill GetScholarPrimarySkill() const;
+    TSecondarySkill GetScholarSecondarySkill() const;
+    SpellID GetScholarSpell() const;
+    void SetScholar(ScholarAwards award, TPrimarySkill primary,
                     TSecondarySkill secondary, SpellID spell);
-    ESpellId getShrineSpell() const;
-    TArtifact getTreasureArtifact() const;
-    short getTreasureSize() const;
-    bool treasureIsArtifact() const;
-    bool skeletonHasTreasure() const;
-    int getSkeletonArtifact() const;
-    void setSkeleton(int id, bool hasTreasure, short artifact);
-    int getSeaChestReward() const;
-    TArtifact getSeaChestArtifact() const;
-    WiseTreePrices getTreePrice() const;
+    ESpellId GetShrineSpell() const;
+    TArtifact GetTreasureArtifact() const;
+    short GetTreasureSize() const;
+    bool TreasureIsArtifact() const;
+    bool SkeletonHasTreasure() const;
+    int GetSkeletonArtifact() const;
+    void SetSkeleton(int id, bool hasTreasure, short artifact);
+    int GetSeaChestReward() const;
+    TArtifact GetSeaChestArtifact() const;
+    WiseTreePrices GetTreePrice() const;
     type_university* getUniversity() const;
-    void emptyWagon();
-    short getWagonAmount() const;
-    TArtifact getWagonArtifact() const;
-    enum EGameResource getWagonResource() const;
-    bool wagonHasArtifact() const;
-    bool wagonIsFull() const;
-    void setWagon(EGameResource resource, short amount);
-    void setWagon(TArtifact artifact);
-    void emptyTomb();
-    TArtifact getTombArtifact() const;
-    unsigned char tombIsFull() const;
-    void setTomb(TArtifact artifact);
-    short getWheelGold() const;
-    void setWheelGold(short amount);
-    short getWindmillAmount() const;
-    enum EGameResource getWindmillResource() const;
-    void setWindmill(enum EGameResource resource, short amount);
-    TSecondarySkill getWitchSkill() const;
-    void setWitchSkill(TSecondarySkill skill);
+    void EmptyWagon();
+    short GetWagonAmount() const;
+    TArtifact GetWagonArtifact() const;
+    enum EGameResource GetWagonResource() const;
+    bool WagonHasArtifact() const;
+    bool WagonIsFull() const;
+    void SetWagon(EGameResource resource, short amount);
+    void SetWagon(TArtifact artifact);
+    void empty_tomb();
+    TArtifact get_tomb_artifact() const;
+    unsigned char tomb_is_full() const;
+    void set_tomb(TArtifact artifact);
+    short get_wheel_gold() const;
+    void set_wheel_gold(short amount);
+    short get_windmill_amount() const;
+    enum EGameResource get_windmill_resource() const;
+    void set_windmill(enum EGameResource resource, short amount);
+    TSecondarySkill get_witch_skill() const;
+    void set_witch_skill(TSecondarySkill skill);
 };
 SIZE(ExtraInfoUnion, 4);
 
@@ -710,9 +710,9 @@ public:
     DC_ADDRESS(0x0f48d8, 0x30)
     TTownEvent() { BuildBuildings = 0; }
     // Complete forwards the additional version argument to the base reader.
-    int read(TAbstractFile* infile, int mapVersion);
-    int save(TAbstractFile* outfile);
-    int load(TAbstractFile* infile, int saveVersion);
+    int Read(TAbstractFile* infile, int mapVersion);
+    int Save(TAbstractFile* outfile);
+    int Load(TAbstractFile* infile, int saveVersion);
 };
 SIZE(TTownEvent, 0x50);
 
@@ -804,13 +804,13 @@ public:
     unsigned short TypeID;
     unsigned char frameOffset;
     unsigned char m_paddingAfterFrameOffset;
-    void findTrigger(int& result_x, int& result_y) const;
+    void FindTrigger(int& result_x, int& result_y) const;
     // MapCell.cpp:1119/1131. Dreamcast publishes both members as const;
     // FindTrigger's AAH parameters are references, and get_trigger is the
     // source helper which retail expands into get_trigger_cell.
-    type_point getTrigger() const;
-    CObjectType* getObjectTypePtr() const;
-    TAdventureObjectType getType() const;
+    type_point get_trigger() const;
+    CObjectType* get_object_type_ptr() const;
+    TAdventureObjectType get_type() const;
 
     // Original: CObject::CObject; MapCell.h:587
     // loadMapObjects' vector resize expands the distinct default ctor;
@@ -963,7 +963,7 @@ public:
         };
         signed char m_layer;
 
-        CObject* getObject() const;
+        CObject* get_object() const;
     };
     std::vector<TObjectCell> ObjectCellList;
     // loadMapLayer stores the serialized object type as a FULL DWORD: the
@@ -1002,16 +1002,16 @@ public:
         m_extraInfo = 0;
         object_type_index = -1;
     }
-    TAdventureObjectType getSpecialTerrain() const;
+    TAdventureObjectType get_special_terrain() const;
     // Implicit destructor; CodeView dc 0xf4bdc compgenx.
-    const bool hasTriggerableEvent() const;
+    const bool HasTriggerableEvent() const;
     int getMagicTerrainType();
-    bool isDiggable() const;
-    TAdventureObjectType getMapObject() const;
-    unsigned long getMapExtraInfo() const;
-    bool cellIsTrigger() const;
-    TArtifact getArtifactIndex() const;
-    NewmapCell* getTriggerCell();
+    bool is_diggable() const;
+    TAdventureObjectType get_map_object() const;
+    unsigned long get_map_extraInfo() const;
+    bool cell_is_trigger() const;
+    TArtifact GetArtifactIndex() const;
+    NewmapCell* get_trigger_cell();
 };
 #pragma pack(pop)
 
@@ -1124,20 +1124,20 @@ public:
     const NewmapCell* cell(int x, int y, int z) const;
     NewmapCell* cell(int x, int y, int z);
     NewmapCell* cell(type_point point);
-    int getNumLevels();
+    int GetNumLevels();
 
 private:
     const NewmapCell* zCell(int x, int y, int z) const;
     NewmapCell* zCell(int x, int y, int z);
 
 public:
-    int load(TAbstractFile* infile, int size, unsigned char twoLayers,
+    int Load(TAbstractFile* infile, int size, unsigned char twoLayers,
              int saveVersion);
-    int save(TAbstractFile* outfile, int size, unsigned char twoLayers);
+    int Save(TAbstractFile* outfile, int size, unsigned char twoLayers);
     // `ret 0x10`: FOUR arguments, one more than Save's three. The fourth is
     // the map version, and Read forwards it verbatim to readMapObjects and
     // readTimedEventList and reads it nowhere else.
-    int read(TAbstractFile* infile, int size, unsigned char twoLayers,
+    int Read(TAbstractFile* infile, int size, unsigned char twoLayers,
              int mapVersion);
 
 private:
@@ -1166,8 +1166,8 @@ public:
     int loadObject(TAbstractFile* infile, CObject* tempObject);
 
 private:
-    void init(int size, unsigned char two_layers);
-    void close();  // Original: Close, mapcell.cpp:537, dc 0xec724.
+    void Init(int size, unsigned char two_layers);
+    void Close();  // Original: Close, mapcell.cpp:537, dc 0xec724.
     // `ret 0xc`: the layer index is the third argument, and the return is
     // the cell count (size * size), not a status.
     int readMapLayer(TAbstractFile* infile, int size, int layer);
@@ -1249,14 +1249,14 @@ public:
                          int mapVersion);
     // 0x505a10. advManager::EraseObj re-derives every touched cell's extra
     // info through it once the object's entry has been spliced out.
-    void calculateCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo);
+    void CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo);
     int readSignData(TAbstractFile* infile, CObject* signObject);
     int readMineData(TAbstractFile* infile, CObject* mineObject);
     int readAbandonedMineData(TAbstractFile* infile, CObject* mineObject);
     int loadTreasureList(TAbstractFile* infile);
 
 private:
-    void calcCellExtra(NewmapCell* thisCell, unsigned char setExtraInfo);
+    void calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInfo);
 
 public:
     // Role-based names. DoCombat (0x4ad470) broadcasts the defeated hero
@@ -1279,9 +1279,9 @@ public:
     CObjectType* findObjectType(int objectType, int extra);
     NewfullMap();
     ~NewfullMap();
-    void stampObject(NewmapCell* thisCell, NewmapCell::TObjectCell* objectCell);
-    void generateHeightMap(const CObject* object, signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
-    int placeObject(int ObjectIndex, unsigned char setExtraInfo);
+    void StampObject(NewmapCell* thisCell, NewmapCell::TObjectCell* objectCell);
+    void GenerateHeightMap(const CObject* object, signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
+    int PlaceObject(int ObjectIndex, unsigned char setExtraInfo);
     int placeObjects();
 };
 
@@ -1291,7 +1291,7 @@ public:
 // retail row; advManager::ProcessDeSelect's elevation-toggle arm inlines
 // it.
 DC_ADDRESS(0x002e48, 0xa)
-inline int NewfullMap::getNumLevels() { return HasTwoLevels + 1; }
+inline int NewfullMap::GetNumLevels() { return HasTwoLevels + 1; }
 
 // Const route lookup retains the recovered helper and level arithmetic.
 // E:\gamedcs\MapCell.h:847
@@ -1342,7 +1342,7 @@ inline NewmapCell* NewfullMap::cell(type_point point)
 // visited-player mask is eight bits at +5.
 VA(0x00529690, 0x33)  // hd-crossbuild + anchor-callee x3
 DC_ADDRESS(0x01fa40, 0x40)
-inline bool ExtraInfoUnion::playerKnowsCell(short player) const
+inline bool ExtraInfoUnion::PlayerKnowsCell(short player) const
 {
     if (player < 0 || player >= 8)
         return false;
@@ -1354,28 +1354,28 @@ inline bool ExtraInfoUnion::playerKnowsCell(short player) const
 // artifact event/appraisal paths. The value-returning helper tests the top
 // bit.
 DC_ADDRESS(0x09c778, 0x8)
-inline bool ExtraInfoUnion::isCustomized() const { return m_artifactInfo.custom != 0; }
+inline bool ExtraInfoUnion::IsCustomized() const { return m_artifactInfo.custom != 0; }
 
 DC_ADDRESS(0x09c780, 0xa)
-inline TCreatureType ExtraInfoUnion::getArtifactDefender() const
+inline TCreatureType ExtraInfoUnion::GetArtifactDefender() const
 {
     return H3_ENUM_DECODE(TCreatureType, m_artifactInfo.guard);
 }
 
 DC_ADDRESS(0x09c78c, 0xc)
-inline ArtifactPrices ExtraInfoUnion::getArtifactPrice() const
+inline ArtifactPrices ExtraInfoUnion::GetArtifactPrice() const
 {
     return H3_ENUM_DECODE(ArtifactPrices, m_artifactInfo.price);
 }
 
 DC_ADDRESS(0x09c798, 0xa)
-inline enum EGameResource ExtraInfoUnion::getArtifactResourceCost() const
+inline enum EGameResource ExtraInfoUnion::GetArtifactResourceCost() const
 {
     return m_artifactInfo.resource_price;
 }
 
 DC_ADDRESS(0x09c7a4, 0x10)
-inline bool ExtraInfoUnion::isDefendedArtifact() const
+inline bool ExtraInfoUnion::IsDefendedArtifact() const
 {
     return m_artifactInfo.price == const_artifact_defended;
 }
@@ -1386,33 +1386,33 @@ inline bool ExtraInfoUnion::isDefendedArtifact() const
 // enum; its conversion is what takes doEventCampfire past the /Ob2 save
 // cliff.
 DC_ADDRESS(0x09c7b4, 0xa)
-inline short ExtraInfoUnion::getCampfireSize() const { return m_campfireInfo.m_size; }
+inline short ExtraInfoUnion::GetCampfireSize() const { return m_campfireInfo.m_size; }
 
 DC_ADDRESS(0x09c7c0, 0x6)
-inline enum EGameResource ExtraInfoUnion::getCampfireResource() const
+inline enum EGameResource ExtraInfoUnion::GetCampfireResource() const
 {
     return EGameResource(m_campfireInfo.m_resource);
 }
 
 DC_ADDRESS(0x0bc95c, 0x16)
-inline void ExtraInfoUnion::clearVisitedBits() { m_cellVisitedInfo.m_visited = 0; }
+inline void ExtraInfoUnion::clear_visited_bits() { m_cellVisitedInfo.m_visited = 0; }
 
 // Original: ExtraInfoUnion::get_custom_index; MapCell.h:974
 // Complete narrows MonsterInfo::index from DC's 12 bits to eight; retail
 // MonstersGiveReward (0x4a6b30) and DoWanderingMonsterResult (0x4a7740)
 // both extract that eight-bit field before indexing the custom list.
 DC_ADDRESS(0x09c7c8, 0xc)
-inline short ExtraInfoUnion::getCustomIndex() const { return m_monsterInfo.index; }
+inline short ExtraInfoUnion::get_custom_index() const { return m_monsterInfo.index; }
 
 // Original public ?GetItemId@ExtraInfoUnion@@QBAFXZ returns short. The
 // short result is what narrows retail's id loads to a byte in doEventSkeleton
 // (0x4a55e1), aiValueOfEvent (0x528723) and quickInfo's garden; an int
 // result loses doEventSkeleton's exact match.
 DC_ADDRESS(0x01fa80, 0x12)
-inline short ExtraInfoUnion::getItemId() const { return m_skeletonInfo.m_id; }
+inline short ExtraInfoUnion::GetItemId() const { return m_skeletonInfo.m_id; }
 
 DC_ADDRESS(0x09c7d4, 0x32)
-inline void ExtraInfoUnion::setLeanTo(short id, short amount, int resource)
+inline void ExtraInfoUnion::SetLeanTo(short id, short amount, int resource)
 {
     m_leanToInfo.m_id = id;
     m_leanToInfo.m_amount = amount;
@@ -1425,10 +1425,10 @@ inline void ExtraInfoUnion::setLeanTo(short id, short amount, int resource)
 // sign-extends under VC6) with the accessor converting it. The id has no DC
 // accessor and is read off the arm directly.
 DC_ADDRESS(0x09c808, 0xc)
-inline short ExtraInfoUnion::getLeanToAmount() const { return m_leanToInfo.m_amount; }
+inline short ExtraInfoUnion::GetLeanToAmount() const { return m_leanToInfo.m_amount; }
 
 DC_ADDRESS(0x09c814, 0xa)
-inline EGameResource ExtraInfoUnion::getLeanToResource() const
+inline EGameResource ExtraInfoUnion::GetLeanToResource() const
 {
     return EGameResource(m_leanToInfo.m_resource);
 }
@@ -1437,15 +1437,15 @@ inline EGameResource ExtraInfoUnion::getLeanToResource() const
 // FillMagicSpring@ExtraInfoUnion@@QAAX_N@Z prove the Boolean interfaces.
 // MapCell.h:1002/1007 reads or assigns the single full bit.
 DC_ADDRESS(0x09c820, 0xa)
-inline bool ExtraInfoUnion::magicSpringIsFull() const { return m_magicSpringInfo.m_full; }
+inline bool ExtraInfoUnion::MagicSpringIsFull() const { return m_magicSpringInfo.m_full; }
 
 DC_ADDRESS(0x09c82c, 0x14)
-inline void ExtraInfoUnion::fillMagicSpring(bool full) { m_magicSpringInfo.m_full = full; }
+inline void ExtraInfoUnion::FillMagicSpring(bool full) { m_magicSpringInfo.m_full = full; }
 
 // DC MapCell.h:1012..1015 records the resource store followed by the full
 // flag store, and game::PerWeek calls this canonical helper.
 DC_ADDRESS(0x0bc974, 0x3a)
-inline void ExtraInfoUnion::fillGarden(enum EGameResource resource)
+inline void ExtraInfoUnion::FillGarden(enum EGameResource resource)
 {
     m_gardenInfo.m_resource = resource;
     m_gardenInfo.m_full = 1;
@@ -1453,17 +1453,17 @@ inline void ExtraInfoUnion::fillGarden(enum EGameResource resource)
 
 // Original DC public GardenIsFull@ExtraInfoUnion@@QBA_NXZ proves bool.
 DC_ADDRESS(0x09c840, 0xa)
-inline bool ExtraInfoUnion::gardenIsFull() const { return m_gardenInfo.m_full; }
+inline bool ExtraInfoUnion::GardenIsFull() const { return m_gardenInfo.m_full; }
 
 DC_ADDRESS(0x09c84c, 0xc)
-inline enum EGameResource ExtraInfoUnion::getGardenResource() const
+inline enum EGameResource ExtraInfoUnion::GetGardenResource() const
 {
     return H3_ENUM_DECODE(EGameResource, m_gardenInfo.m_resource);
 }
 
 // Original SetGarden, MapCell.h:1028..1032.
 DC_ADDRESS(0x0bc9b0, 0x54)
-inline void ExtraInfoUnion::setGarden(short id, EGameResource resource)
+inline void ExtraInfoUnion::SetGarden(short id, EGameResource resource)
 {
     m_gardenInfo.m_id = id;
     m_gardenInfo.m_resource = resource;
@@ -1471,12 +1471,12 @@ inline void ExtraInfoUnion::setGarden(short id, EGameResource resource)
 }
 
 DC_ADDRESS(0x09c858, 0xc)
-inline void ExtraInfoUnion::setGardenEmpty() { m_gardenInfo.m_full = 0; }
+inline void ExtraInfoUnion::SetGardenEmpty() { m_gardenInfo.m_full = 0; }
 
 // Original SetMagicSpring, MapCell.h:1040..1043. The native public
 // ?SetMagicSpring@ExtraInfoUnion@@QAAXF_N@Z proves the Boolean flag.
 DC_ADDRESS(0x0bca04, 0x48)
-inline void ExtraInfoUnion::setMagicSpring(short id, bool full)
+inline void ExtraInfoUnion::SetMagicSpring(short id, bool full)
 {
     m_magicSpringInfo.m_id = id;
     m_magicSpringInfo.m_full = full;
@@ -1487,15 +1487,15 @@ inline void ExtraInfoUnion::setMagicSpring(short id, bool full)
 // Native get_pyramid_spell/set_pyramid publics both name the SpellID enum;
 // ESpellId is that domain here, unlike the legacy int alias SpellID.
 DC_ADDRESS(0x09c864, 0xa)
-inline ESpellId ExtraInfoUnion::getPyramidSpell() const { return ESpellId(m_pyramidInfo.spell); }
+inline ESpellId ExtraInfoUnion::get_pyramid_spell() const { return ESpellId(m_pyramidInfo.spell); }
 
 DC_ADDRESS(0x09c870, 0x6)
-inline bool ExtraInfoUnion::pyramidIsGuarded() const { return m_pyramidInfo.guarded; }
+inline bool ExtraInfoUnion::pyramid_is_guarded() const { return m_pyramidInfo.guarded; }
 
 // E:\gamedcs\MapCell.h:1056
 VA(0x004c2330, 0x27)
 DC_ADDRESS(0x09c878, 0x20)
-inline void ExtraInfoUnion::setPyramid(bool guards, ESpellId newSpell)
+inline void ExtraInfoUnion::set_pyramid(bool guards, ESpellId newSpell)
 {
     m_pyramidInfo.guarded = guards;
     m_pyramidInfo.spell = newSpell;
@@ -1503,32 +1503,32 @@ inline void ExtraInfoUnion::setPyramid(bool guards, ESpellId newSpell)
 
 // All four scholar reward fields are signed.
 DC_ADDRESS(0x09c898, 0xc)
-inline ScholarAwards ExtraInfoUnion::getScholarAward() const
+inline ScholarAwards ExtraInfoUnion::GetScholarAward() const
 {
     return ScholarAwards(m_scholarInfo.m_award);
 }
 
 DC_ADDRESS(0x09c8a4, 0xc)
-inline TPrimarySkill ExtraInfoUnion::getScholarPrimarySkill() const
+inline TPrimarySkill ExtraInfoUnion::GetScholarPrimarySkill() const
 {
     return TPrimarySkill(m_scholarInfo.m_primary);
 }
 
 DC_ADDRESS(0x09c8b0, 0xc)
-inline TSecondarySkill ExtraInfoUnion::getScholarSecondarySkill() const
+inline TSecondarySkill ExtraInfoUnion::GetScholarSecondarySkill() const
 {
     return TSecondarySkill(m_scholarInfo.m_secondary);
 }
 
 DC_ADDRESS(0x09c8bc, 0xc)
-inline SpellID ExtraInfoUnion::getScholarSpell() const
+inline SpellID ExtraInfoUnion::GetScholarSpell() const
 {
     return SpellID(m_scholarInfo.spell);
 }
 
 // E:\gamedcs\MapCell.h:1089
 DC_ADDRESS(0x0bca4c, 0x7c)
-inline void ExtraInfoUnion::setScholar(ScholarAwards award, TPrimarySkill primary,
+inline void ExtraInfoUnion::SetScholar(ScholarAwards award, TPrimarySkill primary,
                                       TSecondarySkill secondary, SpellID spell)
 {
     m_scholarInfo.m_award = award;
@@ -1547,13 +1547,13 @@ inline void ExtraInfoUnion::setScholar(ScholarAwards award, TPrimarySkill primar
 // where the Dreamcast's is `F`: short getter, int setter parameter (the
 // merge order of the three folded stores needs it).
 DC_ADDRESS(0x09c8c8, 0xe)
-inline bool ExtraInfoUnion::skeletonHasTreasure() const { return m_skeletonInfo.m_hasTreasure; }
+inline bool ExtraInfoUnion::SkeletonHasTreasure() const { return m_skeletonInfo.m_hasTreasure; }
 
 DC_ADDRESS(0x09c8d8, 0xc)
-inline int ExtraInfoUnion::getSkeletonArtifact() const { return m_skeletonInfo.m_artifact; }
+inline int ExtraInfoUnion::GetSkeletonArtifact() const { return m_skeletonInfo.m_artifact; }
 
 DC_ADDRESS(0x09c8e4, 0x32)
-inline void ExtraInfoUnion::setSkeleton(int id, bool hasTreasure, short artifact)
+inline void ExtraInfoUnion::SetSkeleton(int id, bool hasTreasure, short artifact)
 {
     m_skeletonInfo.m_id = id;
     m_skeletonInfo.m_artifact = artifact;
@@ -1563,10 +1563,10 @@ inline void ExtraInfoUnion::setSkeleton(int id, bool hasTreasure, short artifact
 // DC MapCell.h:1111/1116. The original return domains
 // are SeaChestRewardTypes / TArtifact; retain the existing int-wide reads.
 DC_ADDRESS(0x09c918, 0xc)
-inline int ExtraInfoUnion::getSeaChestReward() const { return m_seaChestInfo.reward; }
+inline int ExtraInfoUnion::GetSeaChestReward() const { return m_seaChestInfo.reward; }
 
 DC_ADDRESS(0x09c924, 0xa)
-inline TArtifact ExtraInfoUnion::getSeaChestArtifact() const
+inline TArtifact ExtraInfoUnion::GetSeaChestArtifact() const
 {
     return TArtifact(m_seaChestInfo.artifact);
 }
@@ -1574,7 +1574,7 @@ inline TArtifact ExtraInfoUnion::getSeaChestArtifact() const
 // Original public GetShrineSpell returns the SpellID enum (W4SpellID),
 // represented here by ESpellId rather than the legacy integer alias.
 DC_ADDRESS(0x01fa94, 0x14)
-inline ESpellId ExtraInfoUnion::getShrineSpell() const
+inline ESpellId ExtraInfoUnion::GetShrineSpell() const
 {
     return ESpellId(m_shrineInfo.spell);
 }
@@ -1582,45 +1582,45 @@ inline ESpellId ExtraInfoUnion::getShrineSpell() const
 // The artifact is signed; the gold amount is truncated to a short after
 // multiplying the stored count by 500.
 DC_ADDRESS(0x09c930, 0x4)
-inline TArtifact ExtraInfoUnion::getTreasureArtifact() const
+inline TArtifact ExtraInfoUnion::GetTreasureArtifact() const
 {
     return TArtifact(m_treasureInfo.artifact);
 }
 
 DC_ADDRESS(0x09c934, 0x14)
-inline short ExtraInfoUnion::getTreasureSize() const { return m_treasureInfo.m_gold * 500; }
+inline short ExtraInfoUnion::GetTreasureSize() const { return m_treasureInfo.m_gold * 500; }
 
 DC_ADDRESS(0x09c948, 0x8)
-inline bool ExtraInfoUnion::treasureIsArtifact() const { return m_treasureInfo.m_hasArtifact; }
+inline bool ExtraInfoUnion::TreasureIsArtifact() const { return m_treasureInfo.m_hasArtifact; }
 
 // Original public ?GetTreePrice@ExtraInfoUnion@@QBA?AW4WiseTreePrices@@XZ
 // fixes the enum result used by the event and AI consumers.
 DC_ADDRESS(0x01faa8, 0x12)
-inline WiseTreePrices ExtraInfoUnion::getTreePrice() const
+inline WiseTreePrices ExtraInfoUnion::GetTreePrice() const
 {
     return WiseTreePrices(m_treeInfo.price);
 }
 
 DC_ADDRESS(0x09c950, 0xc)
-inline void ExtraInfoUnion::emptyWagon() { m_wagonInfo.full = 0; }
+inline void ExtraInfoUnion::EmptyWagon() { m_wagonInfo.full = 0; }
 
 DC_ADDRESS(0x09c95c, 0x8)
-inline short ExtraInfoUnion::getWagonAmount() const { return m_wagonInfo.resource_amount; }
+inline short ExtraInfoUnion::GetWagonAmount() const { return m_wagonInfo.resource_amount; }
 
 DC_ADDRESS(0x09c964, 0xa)
-inline TArtifact ExtraInfoUnion::getWagonArtifact() const
+inline TArtifact ExtraInfoUnion::GetWagonArtifact() const
 {
     return m_wagonInfo.artifact;
 }
 
 DC_ADDRESS(0x09c970, 0xc)
-inline enum EGameResource ExtraInfoUnion::getWagonResource() const
+inline enum EGameResource ExtraInfoUnion::GetWagonResource() const
 {
     return H3_ENUM_DECODE(EGameResource, m_wagonInfo.resource);
 }
 
 DC_ADDRESS(0x09c97c, 0xa)
-inline bool ExtraInfoUnion::wagonHasArtifact() const { return m_wagonInfo.has_artifact; }
+inline bool ExtraInfoUnion::WagonHasArtifact() const { return m_wagonInfo.has_artifact; }
 
 // The wagon's six MapCell.h accessors, all six named and decorated by
 // the Dreamcast line table over DoEventWagon (dc 0x96784):
@@ -1629,7 +1629,7 @@ inline bool ExtraInfoUnion::wagonHasArtifact() const { return m_wagonInfo.has_ar
 // GetWagonResource `?AW4EGameResource`, GetWagonAmount `F` (short) and
 // EmptyWagon `void ()`. GetWagonArtifact returns its DC TArtifact.
 DC_ADDRESS(0x09c988, 0xe)
-inline bool ExtraInfoUnion::wagonIsFull() const { return m_wagonInfo.full; }
+inline bool ExtraInfoUnion::WagonIsFull() const { return m_wagonInfo.full; }
 
 // setWagon(EGameResource, short) is defined in src/game.cpp for now; see the
 // FLAGGED FOR CLEANUP note there. The Dreamcast line table owns its body here
@@ -1641,7 +1641,7 @@ inline bool ExtraInfoUnion::wagonIsFull() const { return m_wagonInfo.full; }
 // E:\gamedcs\MapCell.h:1185
 VA(0x004c2390, 0x21)
 DC_ADDRESS(0x0bcb3c, 0x58)
-inline void ExtraInfoUnion::setWagon(TArtifact artifact)
+inline void ExtraInfoUnion::SetWagon(TArtifact artifact)
 {
     m_wagonInfo.artifact = artifact;
     m_wagonInfo.full = 1;
@@ -1650,22 +1650,22 @@ inline void ExtraInfoUnion::setWagon(TArtifact artifact)
 }
 
 DC_ADDRESS(0x09c998, 0xa)
-inline void ExtraInfoUnion::emptyTomb() { m_tombInfo.m_hasArtifact = 0; }
+inline void ExtraInfoUnion::empty_tomb() { m_tombInfo.m_hasArtifact = 0; }
 
 DC_ADDRESS(0x09c9a4, 0xa)
-inline TArtifact ExtraInfoUnion::getTombArtifact() const
+inline TArtifact ExtraInfoUnion::get_tomb_artifact() const
 {
     return TArtifact(m_tombInfo.m_artifact);
 }
 
 DC_ADDRESS(0x09c9b0, 0x6)
-inline unsigned char ExtraInfoUnion::tombIsFull() const { return m_tombInfo.m_hasArtifact; }
+inline unsigned char ExtraInfoUnion::tomb_is_full() const { return m_tombInfo.m_hasArtifact; }
 
 // DC 1209..1211 writes artifact, fullness, visit bits; Complete widens the
 // artifact to ten bits.
 // E:\gamedcs\MapCell.h:1208
 DC_ADDRESS(0x0bcb94, 0x48)
-inline void ExtraInfoUnion::setTomb(TArtifact artifact)
+inline void ExtraInfoUnion::set_tomb(TArtifact artifact)
 {
     m_tombInfo.m_artifact = artifact;
     m_tombInfo.m_hasArtifact = 1;
@@ -1679,29 +1679,29 @@ inline void ExtraInfoUnion::setTomb(TArtifact artifact)
 // the same pair. The wheel's *500 lives inside get_wheel_gold (hence the
 // short truncation of the product), and set_windmill writes both fields.
 DC_ADDRESS(0x01fabc, 0x1a)
-inline short ExtraInfoUnion::getWheelGold() const { return m_waterWheelInfo.m_gold * 500; }
+inline short ExtraInfoUnion::get_wheel_gold() const { return m_waterWheelInfo.m_gold * 500; }
 
 DC_ADDRESS(0x09c9b8, 0x2c)
-inline void ExtraInfoUnion::setWheelGold(short amount) { m_waterWheelInfo.m_gold = amount / 500; }
+inline void ExtraInfoUnion::set_wheel_gold(short amount) { m_waterWheelInfo.m_gold = amount / 500; }
 
 DC_ADDRESS(0x01fad8, 0x16)
-inline short ExtraInfoUnion::getWindmillAmount() const { return m_windmillInfo.m_amount; }
+inline short ExtraInfoUnion::get_windmill_amount() const { return m_windmillInfo.m_amount; }
 
 DC_ADDRESS(0x09c9e4, 0xc)
-inline enum EGameResource ExtraInfoUnion::getWindmillResource() const
+inline enum EGameResource ExtraInfoUnion::get_windmill_resource() const
 {
     return H3_ENUM_DECODE(EGameResource, m_windmillInfo.m_resource);
 }
 
 DC_ADDRESS(0x09c9f0, 0x24)
-inline void ExtraInfoUnion::setWindmill(enum EGameResource resource, short amount)
+inline void ExtraInfoUnion::set_windmill(enum EGameResource resource, short amount)
 {
     m_windmillInfo.m_resource = resource;
     m_windmillInfo.m_amount = amount;
 }
 
 DC_ADDRESS(0x01faf0, 0x14)
-inline TSecondarySkill ExtraInfoUnion::getWitchSkill() const
+inline TSecondarySkill ExtraInfoUnion::get_witch_skill() const
 {
     return TSecondarySkill(m_witchHutInfo.m_skill);
 }
@@ -1710,7 +1710,7 @@ inline TSecondarySkill ExtraInfoUnion::getWitchSkill() const
 // DC lines 1252/1253 assign the typed skill, then clear visits.
 VA(0x004c23c0, 0x1c)
 DC_ADDRESS(0x0bcbdc, 0x3c)
-inline void ExtraInfoUnion::setWitchSkill(TSecondarySkill skill)
+inline void ExtraInfoUnion::set_witch_skill(TSecondarySkill skill)
 {
     m_witchHutInfo.m_skill = skill;
     m_cellVisitedInfo.m_visited = 0;
@@ -1723,7 +1723,7 @@ inline void ExtraInfoUnion::setWitchSkill(TSecondarySkill skill)
 // seven-bit object index; Complete's inlined artifact readers load the
 // full signed word, proving that the later accessor preserves it.
 DC_ADDRESS(0x09ca14, 0x8)
-inline TArtifact NewmapCell::getArtifactIndex() const
+inline TArtifact NewmapCell::GetArtifactIndex() const
 {
     // The packed signed ordinal crosses the enum boundary in this source
     // accessor; no separate artifactFromInt helper is evidenced.
@@ -1733,9 +1733,9 @@ inline TArtifact NewmapCell::getArtifactIndex() const
 // E:\gamedcs\MapCell.h:1269. Dreamcast retains an out-of-line copy; Complete
 // inlines this header helper at its callers.
 DC_ADDRESS(0x0f4a78, 0x24)
-inline TAdventureObjectType CObject::getType() const
+inline TAdventureObjectType CObject::get_type() const
 {
-    return getObjectTypePtr()->Type;
+    return get_object_type_ptr()->Type;
 }
 
 #endif  /* HOMM3_MAPCELL_H */

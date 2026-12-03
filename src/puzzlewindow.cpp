@@ -321,7 +321,7 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
     terrain = cell->GroundSet;
     river = cell->RiverSet;
     road = cell->RoadSet;
-    diggable = cell->isDiggable();
+    diggable = cell->is_diggable();
 
     has_grail = point.x == gpGame->ultimateX &&
                 point.y == gpGame->ultimateY &&
@@ -330,7 +330,7 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
     if (cell->object_type_index >= 0) {
         CObject& cell_object =
             gpGame->worldMap.Objects[cell->object_type_index];
-        object_type = cell_object.getType();
+        object_type = cell_object.get_type();
         object_x = cell_object.x - point.x;
         object_y = cell_object.y - point.y;
     }
@@ -493,7 +493,7 @@ type_point AI_attempt_puzzle_guess(long player)
                      ++current.y) {
                     if (!current.is_valid())
                         continue;
-                    if (!gpGame->getCell(current)->isDiggable())
+                    if (!gpGame->getCell(current)->is_diggable())
                         continue;
 
                     type_point index;

@@ -1459,7 +1459,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
 
     int triggerX;
     int triggerY;
-    object->findTrigger(triggerX, triggerY);
+    object->FindTrigger(triggerX, triggerY);
     currentHero->mapX = static_cast<short>(triggerX);
     currentHero->mapY = static_cast<short>(triggerY);
     currentHero->mapZ = object->z;
@@ -1636,7 +1636,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
 
     int triggerX;
     int triggerY;
-    object->findTrigger(triggerX, triggerY);
+    object->FindTrigger(triggerX, triggerY);
     currentHero->mapX = static_cast<short>(triggerX);
     currentHero->mapY = static_cast<short>(triggerY);
     currentHero->mapZ = object->z;
@@ -1779,7 +1779,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
                  ++placeholderIndex) {
                 placeholder = &placeholders[placeholderIndex];
                 CObject* object = placeholder->m_object;
-                object->findTrigger(triggerX, triggerY);
+                object->FindTrigger(triggerX, triggerY);
                 if (triggerX == lossHero.x && triggerY == lossHero.y
                     && object->z == lossHero.z) {
                     placeStartingHero(placeholder);

@@ -157,7 +157,7 @@ The final search adds these 25 removals:
 | `SummonBoat` | 1 | Water-search result flag |
 | Multiplayer widget handler | 2 | Original modem/direct failure cleanup and exit stores |
 | Monster quick view | 1 | Detail-view result flag preserving construction scopes |
-| `stampObject` | 1 | DC `mustCover`, references, coordinate/height locals and canonical map accessor |
+| `StampObject` | 1 | DC `mustCover`, references, coordinate/height locals and canonical map accessor |
 | Artifact capacity and equipping | 3 | Component-fit result and head-tested slot search with separate explicit-slot validation |
 | Recruitment handler | 1 | Shared unsigned-char abort result |
 | First-player selection | 1 | Canonical ordinary `getLocalPlayerGamePos`; removed forced-inline copy |
@@ -227,7 +227,7 @@ No nullable string pointer is used as an inferred success flag.
 `getDataPtr`; reconstructing that ordinary member and its PC seek behavior
 replaces two copied failure labels while preserving all 171 caller bytes.
 
-`stampObject` requires the complete source model. The DC `mustCover` result,
+`StampObject` requires the complete source model. The DC `mustCover` result,
 object reference, coordinate and height locals, two object-type lookups and
 canonical `NewfullMap::cell` call reproduce 100%, up from 90.4313%. The old
 unattested release-VERIFY budget carrier is removed. The unused intersection
@@ -264,7 +264,7 @@ evidence against replacing every goto mechanically.
 | `combatManager::HexIsBlocked` | Direct zero returns | 100% | 75.6098% |
 | `show_creature_spell_error` | Direct false returns | 92.3889% | 68.3889% |
 | `iconWidget::main` | Direct zero returns | 95.7040% | 89.5668% |
-| `NewfullMap::load` | Direct failure returns | 56.7217% | 53.5994% |
+| `NewfullMap::Load` | Direct failure returns | 56.7217% | 53.5994% |
 | `ResourceManager::GetBitmap816` | Direct cached-result return | 94.5542% | 91.6626% |
 | `hasMultipleAdjSimilarSpans` | Direct false returns | 100% | 99.7458% |
 | `slider::main` | Direct base calls/returns | 100% | 89.6667% |
@@ -389,7 +389,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | `SummonBoat` | 91.1018% | **91.5769%** |
 | `SummonElemental` | 93.4375% | **99.0144%** |
 | Multiplayer widget handler | 97.4932% | **98.1199%** |
-| `stampObject` | 90.4313% | **100%** |
+| `StampObject` | 90.4313% | **100%** |
 | `hero::equipArtifact` | 93.2051% | **100%** |
 
 The final search raises eight current scores and lowers none. Across the
@@ -422,7 +422,7 @@ to earlier implementations, not the recorded audit baseline.
 
 The score report compares with `function_reloc_diffs=none`; exactness claims
 here use that project's metric. Strict named-call review also checks the actual
-helpers. `stampObject`'s six differently named calls resolve to folded POD
+helpers. `StampObject`'s six differently named calls resolve to folded POD
 `_Construct`/`_Ucopy`/`_Ufill` bodies, verified byte-for-byte against retail
 (9/47/38 bytes). `equipArtifact`'s unlabeled call is its raw x86 self-call.
 These label differences do not justify changing the recovered source types.
@@ -481,7 +481,7 @@ label syntactically begins a terminal return.
 | `combatManager::automate_catapult` | 1 | Selected-target result before fallback selection |
 | `advManager::doTreasureDialog` | 2 | Choice result with the gold arm first and the separate explicit-gold return |
 | `oldmain` | 2 | Scored-campaign result and picker cancellation `break` |
-| `NewfullMap::load` | 2 | One breakable failure scope around seer and event loading |
+| `NewfullMap::Load` | 2 | One breakable failure scope around seer and event loading |
 | `ResourceManager::GetBitmap816` | 1 | Positive allocation result before cache insertion and return |
 | `fillTreasureGroup` | 1 | Clear the failed selection after the final deletion, then use its existing loop exit |
 | **Total** | **20** | **11 functions** |

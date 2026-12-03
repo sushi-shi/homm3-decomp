@@ -318,7 +318,7 @@ through `compile-m` with scoring: phase {0,1} × offset 0..63, plus the
 callee-prefix rounds up to the longest prefix among the unit's non-exact
 functions. Each distinct assembly of a non-exact function was scored with
 the build's objdiff. Seven rows have no body in our object (six generated
-`__h3cg` helpers and `ExtraInfoUnion::setWagon`) and were not compared.
+`__h3cg` helpers and `ExtraInfoUnion::SetWagon`) and were not compared.
 
 | class | functions |
 | --- | ---: |

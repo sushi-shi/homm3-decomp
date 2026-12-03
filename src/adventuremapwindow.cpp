@@ -1213,7 +1213,7 @@ void TAdventureMapWindow::HighlightLocators(bool update)
 
 VA(0x004039b0, 0x1EA)
 DC_ADDRESS(0x001134, 0x4)
-MAC_ADDRESS(0x003614, 0x2b0)  // ; MAC_ABSTRACTION_FROM(tokens1:283a696f3572,30.7692): unchanged body; CodeWarrior collateral of the DC EGameResource return restored on ExtraInfoUnion::getCampfireResource (mapcell.h)
+MAC_ADDRESS(0x003614, 0x2b0)  // ; MAC_ABSTRACTION_FROM(tokens1:283a696f3572,30.7692): unchanged body; CodeWarrior collateral of the DC EGameResource return restored on ExtraInfoUnion::GetCampfireResource (mapcell.h)
 void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 {
     unsigned char enabled = 0;

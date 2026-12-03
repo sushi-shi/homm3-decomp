@@ -2347,7 +2347,7 @@ scope pair (see docs/matching/dc-line-tables.md, "Braced bodies").
   near budget 9000 while retail called them (88.58%). The four primary-skill
   visitors' Dreamcast else-scopes and braced else-dialogs raise them to
   176..177. Campfire's first dialog has one scope (unbraced); its missing
-  cost was the Dreamcast return type of `ExtraInfoUnion::getCampfireResource`
+  cost was the Dreamcast return type of `ExtraInfoUnion::GetCampfireResource`
   (`EGameResource`, not `int`). With that, all five retain calls (100%).
 - `combatManager::find_spell_target` keeps the Dreamcast named result (173,
   still saved). The braced Sacrifice arms that took it to 177 have no
@@ -2364,7 +2364,7 @@ Missing accessor and helper calls are the first hypothesis for a wrong
 cost, before any brace. Each inline helper call adds IL to its caller and a
 candidate site to C2's divisor even when it expands to nothing new:
 
-- `ExtraInfoUnion::getCampfireResource` returning the Dreamcast
+- `ExtraInfoUnion::GetCampfireResource` returning the Dreamcast
   `EGameResource` (not `int`) is what crossed the campfire cliff.
 - `combatManager::FreeIcons` pasted `->dispose()` where Dreamcast calls
   `ResourceManager::Dispose`; the existing inline helper restores retail's
@@ -3296,7 +3296,7 @@ write have no free-site solution: they need cost changes instead.
 ## A shared inline's cost is a constraint from every TU that uses it (2026-11-28)
 
 `game::randomizeEvents` (0x4c0cc0, 93.69%) keeps five calls we expand
-(`setWagon(resource, amount)`; the witch hut's bitset<28> constructor,
+(`SetWagon(resource, amount)`; the witch hut's bitset<28> constructor,
 `operator[]` x2 and `reference::operator=`). With the root's 259 traced sites
 saved (`predict-inline --tu game --json`), `--load` replays each hypothesis in
 under a second and the exact fits are narrow windows, all of them an extra

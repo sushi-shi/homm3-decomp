@@ -169,7 +169,7 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
     long road = cell->RoadSet;
     if (hasNomad && terrain == eTerrainSand)
         terrain = eTerrainDirt;
-    TAdventureObjectType special = cell->getSpecialTerrain();
+    TAdventureObjectType special = cell->get_special_terrain();
     long cost;
     if (road != 0 && endRoad != 0)
         cost = g_terrainCost[g_roadCostRow[road]][pathfinding];
@@ -340,7 +340,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         if (can_cast_teleport || can_summon_boat || can_cast_flight
                 || can_cast_water_walk) {
             NewmapCell* mapCell = gpGame->getCell(point);
-            TAdventureObjectType special = mapCell->getSpecialTerrain();
+            TAdventureObjectType special = mapCell->get_special_terrain();
             if (special == CURSED_GROUND || special == GARRISON)
                 point.magic_forbidden = 1;
         }
@@ -605,13 +605,13 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
         }
 
         if ((1 << direction) & 0x83) {
-            if (srcCell->cellIsTrigger()
-                    && akAdvObjectTypeTraits[srcCell->getMapObject()].m_enterableFromNorth == 0)
+            if (srcCell->cell_is_trigger()
+                    && akAdvObjectTypeTraits[srcCell->get_map_object()].m_enterableFromNorth == 0)
                 flyingRequired = 1;
         }
         if ((1 << direction) & 0x38) {
-            if (destCell->cellIsTrigger()
-                    && akAdvObjectTypeTraits[destCell->getMapObject()].m_enterableFromNorth == 0)
+            if (destCell->cell_is_trigger()
+                    && akAdvObjectTypeTraits[destCell->get_map_object()].m_enterableFromNorth == 0)
                 continue;
         }
 

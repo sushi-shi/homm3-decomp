@@ -169,7 +169,7 @@ type_AI_combat_data::type_AI_combat_data(const hero* new_hero, const armyGroup* 
 
     m_magicTerrain = MAGIC_TERRAIN_INVALID;
     if (map_cell != NULL) {
-        switch (map_cell->getSpecialTerrain()) {
+        switch (map_cell->get_special_terrain()) {
         case MAGIC_PLAINS:
             m_magicTerrain = MAGIC_TERRAIN_MAGIC_PLAINS;
             break;

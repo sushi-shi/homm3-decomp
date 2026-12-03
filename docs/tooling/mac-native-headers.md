@@ -140,7 +140,7 @@ With compiler spelling compatibility and Microsoft extensions enabled,
 `include/hero.h` now compiles with the native SDK. Its five enum-bitfield
 return errors are resolved with the existing `H3_ENUM_DECODE` convention from
 `codex/name-disguise-creature-bounds` (`693a49b0`). That branch already used
-this macro in `getArtifactDefender`. Its `include/domains.h` was reused without
+this macro in `GetArtifactDefender`. Its `include/domains.h` was reused without
 modification; the broader typed-domain migration was not imported.
 
 CodeWarrior presents these bitfield reads as narrow integer values. The shared
@@ -149,11 +149,11 @@ types and layout. The five getter returns now use:
 
 | Getter | Expression |
 | --- | --- |
-| `getArtifactDefender` | `H3_ENUM_DECODE(TCreatureType, m_artifactInfo.m_guard)` |
-| `getArtifactPrice` | `H3_ENUM_DECODE(ArtifactPrices, m_artifactInfo.m_price)` |
-| `getGardenResource` | `H3_ENUM_DECODE(EGameResource, m_gardenInfo.m_resource)` |
-| `getWagonResource` | `H3_ENUM_DECODE(EGameResource, m_wagonInfo.m_resource)` |
-| `getWindmillResource` | `H3_ENUM_DECODE(EGameResource, m_windmillInfo.m_resource)` |
+| `GetArtifactDefender` | `H3_ENUM_DECODE(TCreatureType, m_artifactInfo.m_guard)` |
+| `GetArtifactPrice` | `H3_ENUM_DECODE(ArtifactPrices, m_artifactInfo.m_price)` |
+| `GetGardenResource` | `H3_ENUM_DECODE(EGameResource, m_gardenInfo.m_resource)` |
+| `GetWagonResource` | `H3_ENUM_DECODE(EGameResource, m_wagonInfo.m_resource)` |
+| `get_windmill_resource` | `H3_ENUM_DECODE(EGameResource, m_windmillInfo.m_resource)` |
 
 This verifies header compilation, not Windows byte matching or successful compilation of
 all admitted hero bodies with their complete include prefix.
