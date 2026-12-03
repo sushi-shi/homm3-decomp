@@ -243,7 +243,7 @@ DC_ADDRESS(0x005888, 0x34)
 MAC_ADDRESS(0x005fc0, 0x24)
 type_creature_bank& ExtraInfoUnion::getCreatureBank() const
 {
-    return gpGame->creature_banks[m_creatureBankInfo.m_index];
+    return gpGame->creature_banks[m_creatureBankInfo.index];
 }
 
 VA(0x00405e10, 0x1C)

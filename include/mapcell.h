@@ -457,10 +457,10 @@ SIZE(WiseTreeInfo, 4);
 #endif
 struct type_creature_bank_info {
 public:
-    unsigned int m_unused : 5;
-    unsigned int m_visitedBits : 8;
-    unsigned int m_index : 12;
-    unsigned int m_empty : 1;
+    unsigned int unused : 5;
+    unsigned int visited_bits : 8;
+    unsigned int index : 12;
+    unsigned int empty : 1;
 };
 SIZE(type_creature_bank_info, 4);
 

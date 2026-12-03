@@ -4605,10 +4605,10 @@ void game::randomizeEvents()
 
                 case CREATURE_BANK:
                     {
-                        tempCell->m_creatureBankInfo.m_visitedBits = 0;
-                        tempCell->m_creatureBankInfo.m_index =
+                        tempCell->m_creatureBankInfo.visited_bits = 0;
+                        tempCell->m_creatureBankInfo.index =
                             creature_banks.size();
-                        tempCell->m_creatureBankInfo.m_empty = 0;
+                        tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
                             type_creature_bank_type(tempCell->objectIndex));
@@ -4670,10 +4670,10 @@ void game::randomizeEvents()
 
                 case DERELICT_SHIP:
                     {
-                        tempCell->m_creatureBankInfo.m_visitedBits = 0;
-                        tempCell->m_creatureBankInfo.m_index =
+                        tempCell->m_creatureBankInfo.visited_bits = 0;
+                        tempCell->m_creatureBankInfo.index =
                             creature_banks.size();
-                        tempCell->m_creatureBankInfo.m_empty = 0;
+                        tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
                                                  const_derelict_bank);
@@ -4683,10 +4683,10 @@ void game::randomizeEvents()
 
                 case SEPULCHER:
                     {
-                        tempCell->m_creatureBankInfo.m_visitedBits = 0;
-                        tempCell->m_creatureBankInfo.m_index =
+                        tempCell->m_creatureBankInfo.visited_bits = 0;
+                        tempCell->m_creatureBankInfo.index =
                             creature_banks.size();
-                        tempCell->m_creatureBankInfo.m_empty = 0;
+                        tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
                                                  const_sepulcher_bank);
@@ -4696,10 +4696,10 @@ void game::randomizeEvents()
 
                 case SHIPWRECK:
                     {
-                        tempCell->m_creatureBankInfo.m_visitedBits = 0;
-                        tempCell->m_creatureBankInfo.m_index =
+                        tempCell->m_creatureBankInfo.visited_bits = 0;
+                        tempCell->m_creatureBankInfo.index =
                             creature_banks.size();
-                        tempCell->m_creatureBankInfo.m_empty = 0;
+                        tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
                                                  const_shipwreck_bank);
@@ -4709,10 +4709,10 @@ void game::randomizeEvents()
 
                 case DRAGON_CITY:
                     {
-                        tempCell->m_creatureBankInfo.m_visitedBits = 0;
-                        tempCell->m_creatureBankInfo.m_index =
+                        tempCell->m_creatureBankInfo.visited_bits = 0;
+                        tempCell->m_creatureBankInfo.index =
                             creature_banks.size();
-                        tempCell->m_creatureBankInfo.m_empty = 0;
+                        tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
                         initializeCreatureBank(bank,
                                                  const_dragon_bank);

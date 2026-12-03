@@ -1840,7 +1840,7 @@ void advManager::doEventDragonCity(hero* currentHero, NewmapCell* cell,
                                    type_point point, bool humanPlayer)
 {
     cell->setCellVisited(currentHero->playerOwner);
-    if (cell->m_creatureBankInfo.m_empty) {
+    if (cell->m_creatureBankInfo.empty) {
         if (humanPlayer) {
             normalDialog((*g_generalText)[GENERAL_TEXT_DRAGON_CITY_EMPTIED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
@@ -5580,7 +5580,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_
         who->giveResource(m, bank.resources[m]);
 
     // Windows and Mac retail both store the bit in place; no setter call.
-    cell->m_creatureBankInfo.m_empty = 1;
+    cell->m_creatureBankInfo.empty = 1;
     who->checkLevel();
     return 1;
 }
