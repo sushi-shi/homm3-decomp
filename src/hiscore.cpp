@@ -679,16 +679,16 @@ DC_ADDRESS(0x0d849c, 0x3ac)
 MAC_ADDRESS(0x10b820, 0x474)
 void THighScoreWindow::update()
 {
-    getWidget(STANDARD_ID)->sendMessage(widget::WIDGET_CLEAR_STATUS,
+    getWidget(STANDARD_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
                                   widget::WIDGET_HIGHLIGHTED);
-    getWidget(CAMPAIGN_ID)->sendMessage(widget::WIDGET_CLEAR_STATUS,
+    getWidget(CAMPAIGN_ID)->send_message(widget::WIDGET_CLEAR_STATUS,
                                   widget::WIDGET_HIGHLIGHTED);
 
     if (bIsStandard)
-        getWidget(STANDARD_ID)->sendMessage(widget::WIDGET_SET_STATUS,
+        getWidget(STANDARD_ID)->send_message(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
     else
-        getWidget(CAMPAIGN_ID)->sendMessage(widget::WIDGET_SET_STATUS,
+        getWidget(CAMPAIGN_ID)->send_message(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
 
     hiScoreBack[bIsStandard]->Draw(x, y, width, height,
@@ -877,7 +877,7 @@ static int highScoreWindowHandler(message& msg)
             ++frameNumber;
             if (frameNumber >= creature->Sprite->GetNumFrames(0))
                 frameNumber = 0;
-            creature->sendMessage(widget::WIDGET_SET_ICON_FRAME, frameNumber);
+            creature->send_message(widget::WIDGET_SET_ICON_FRAME, frameNumber);
         }
         g_highScoreWindow->update();
         g_highScoreWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,

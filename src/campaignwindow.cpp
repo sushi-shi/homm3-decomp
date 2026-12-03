@@ -404,10 +404,10 @@ static int CampaignWindowHandler(message& msg)
             }
 
             if (hoverID == DIALOG_RETURN_CANCEL)
-                g_campaignWindow->getWidget(DIALOG_RETURN_CANCEL)->sendMessage(
+                g_campaignWindow->getWidget(DIALOG_RETURN_CANCEL)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             else
-                g_campaignWindow->getWidget(DIALOG_RETURN_CANCEL)->sendMessage(
+                g_campaignWindow->getWidget(DIALOG_RETURN_CANCEL)->send_message(
                     widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
             g_campaignWindow->drawWindow(false,
                 heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

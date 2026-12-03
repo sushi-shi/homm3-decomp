@@ -1018,7 +1018,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
             int heroId = player->heroes[topHero + i];
             if (heroId != -1 && !gbAllBlack
                 && heroId == player->m_currHeroId) {
-                m_heroLocators[i]->setVisible(true);
+                m_heroLocators[i]->set_visible(true);
                 m_heroLocators[i]->SetImage("hpsyyy.pcx");
                 m_heroLocators[i]->draw();
                 break;
@@ -1081,7 +1081,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
         gpWindowManager->updateScreen();
 }
 
-// The visibility predicate goes directly to setVisible.
+// The visibility predicate goes directly to set_visible.
 VA(0x00403560, 0x23E)
 DC_ADDRESS(0x0010ec, 0x4)
 MAC_ADDRESS(0x002f50, 0x3a4)
@@ -1126,7 +1126,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
         widgetClearStatus(HERO_MANA_0_ID + which, widget::WIDGET_ACTIVE);
     }
 
-    m_heroLocators[which]->setVisible(
+    m_heroLocators[which]->set_visible(
         heroId != -1 && !gbAllBlack
         && heroId == player->m_currHeroId);
 
@@ -1137,7 +1137,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
         if (heroId != -1 && !gbAllBlack
             && heroId == player->m_currHeroId) {
             m_heroLocators[which]->SetImage("hpsyyy.pcx");
-            m_heroLocators[which]->setVisible(true);
+            m_heroLocators[which]->set_visible(true);
             m_heroLocators[which]->draw();
         }
         if (update)
@@ -1197,13 +1197,13 @@ void TAdventureMapWindow::highlightLocators(bool update)
     }
 
     for (i = 0; i < NUM_HERO_BUTTONS; i++)
-        m_heroLocators[i]->setVisible(false);
+        m_heroLocators[i]->set_visible(false);
 
     for (i = 0; i < NUM_HERO_BUTTONS; i++) {
         int heroId = player->heroes[topHero + i];
         if (heroId != -1 && !gbAllBlack
             && heroId == player->m_currHeroId) {
-            m_heroLocators[i]->setVisible(true);
+            m_heroLocators[i]->set_visible(true);
             m_heroLocators[i]->SetImage("hpsyyy.pcx");
             m_heroLocators[i]->draw();
             break;

@@ -53,7 +53,7 @@ MAC_ADDRESS(0x20a580, 0x98)
 widget::~widget()
 {
     if (s_lastHoverWidget == this)
-        clearHoverWidget();
+        clear_hover_widget();
     if (freeText) {
         if (RightClick)
             delete[] RightClick;
@@ -94,7 +94,7 @@ int widget::open(int newPriority, heroWindow* parent)
 // heroWindow::RemoveWidget calls it; it shares the empty no-argument body.
 DC_ADDRESS(0x196ccc, 0x4)
 MAC_ADDRESS(0x20a680, 0x4)
-void widget::close()
+void widget::Close()
 {
 }
 
@@ -117,7 +117,7 @@ int widget::main(message& msg)
         msg.codeY = id;
         if (s_lastHoverWidget != this) {
             s_lastHoverWidget = this;
-            processHover();
+            process_hover();
         }
         return 2;
     }
@@ -190,7 +190,7 @@ int widget::main(message& msg)
 VA(0x005fe7c0, 0x40)
 DC_ADDRESS(0x196f88, 0x40)
 MAC_ADDRESS(0x20aa0c, 0x74)
-int widget::sendMessage(widget::ECommands command, int extra)
+int widget::send_message(widget::ECommands command, int extra)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -213,7 +213,7 @@ void widget::dim() const
 VA(0x005fe840, 0xE9)
 DC_ADDRESS(0x196ffc, 0xaa)
 MAC_ADDRESS(0x20aad4, 0x110)
-void widget::setHelpText(const char* text, const char* rclick, bool copyText)
+void widget::set_help_text(const char* text, const char* rclick, bool copyText)
 {
     if (RollOver) {
         if (freeText)
@@ -245,12 +245,12 @@ void widget::setHelpText(const char* text, const char* rclick, bool copyText)
 VA(0x005fe930, 0xC)
 DC_ADDRESS(0x1970a8, 0x18)
 MAC_ADDRESS(0x20abe4, 0x34)
-void widget::processHover()
+void widget::process_hover()
 {
     parentWindow->handleWidgetHover(this);
 }
 
-// Dreamcast calls sendMessage in both enable branches; the helper is
+// Dreamcast calls send_message in both enable branches; the helper is
 // inlined here.
 VA(0x005fe940, 0x83)
 DC_ADDRESS(0x1970c0, 0x44)
@@ -258,9 +258,9 @@ MAC_ADDRESS(0x20ac18, 0x40)
 void widget::enable(unsigned char arg)
 {
     if (arg)
-        sendMessage(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);
+        send_message(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);
     else
-        sendMessage(WIDGET_SET_STATUS, WIDGET_DISABLED);
+        send_message(WIDGET_SET_STATUS, WIDGET_DISABLED);
 }
 
 // widget::`scalar deleting destructor' (dc 0x197104) is claimed in

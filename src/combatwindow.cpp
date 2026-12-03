@@ -320,7 +320,7 @@ DC_ADDRESS(0x069da8, 0x56)
 MAC_ADDRESS(0x080a74, 0x68)
 void TCombatWindow::handleWidgetHover(widget* current_widget)
 {
-    const char* newText = current_widget->getHelpText();
+    const char* newText = current_widget->get_help_text();
     if (m_combatMessageCount > 0
         && (!newText || current_widget->id == COMBAT_LOG_SCROLL_UP_ID
             || current_widget->id == COMBAT_LOG_SCROLL_DOWN_ID))

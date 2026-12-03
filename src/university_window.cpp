@@ -189,7 +189,7 @@ type_university_window::type_university_window(
         exit_click, 0, 1);
     exitButton->set_hotkey(KEYCODE_ESCAPE);
     exitButton->set_hotkey(KEYCODE_ENTER);
-    exitButton->setHelpText(gUniversityWindowHelp[1].Rollover, NULL, true);
+    exitButton->set_help_text(gUniversityWindowHelp[1].Rollover, NULL, true);
     Widgets.push_back(exitButton);
     selection_widgets.push_back(exitButton);
 
@@ -227,7 +227,7 @@ type_university_window::type_university_window(
         216, 208, 32, 32, widgetId++, "resource.def", 0,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
     resourceIcon->SetIconFrame(6);
-    resourceIcon->setHelpText(
+    resourceIcon->set_help_text(
         g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_GOLD), g_generalText->GetText(GENERAL_TEXT_RESOURCES_HELP), true);
     Widgets.push_back(resourceIcon);
     purchase_widgets.push_back(resourceIcon);
@@ -256,7 +256,7 @@ type_university_window::type_university_window(
     type_func_button* cancelButton = new type_func_button(
         252, 300, 64, 32, widgetId++, "iCancel.def",
         cancel_click, 0, 1);
-    cancelButton->setHelpText(gUniversityWindowHelp[0].Rollover, NULL, true);
+    cancelButton->set_help_text(gUniversityWindowHelp[0].Rollover, NULL, true);
     cancelButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(cancelButton);
     purchase_widgets.push_back(cancelButton);
@@ -325,7 +325,7 @@ void type_university_window::update_skill_button(type_university_skill& skill)
             skill.m_bottomBar->SetIconFrame(1);
     }
     skill.m_button->SetIconFrame((skill.m_skill + 1) * 3);
-    skill.m_button->setHelpText(text.c_str(), NULL, true);
+    skill.m_button->set_help_text(text.c_str(), NULL, true);
 }
 
 VA(0x005f0a20, 0x92)
@@ -378,7 +378,7 @@ void type_university_window::skill_click(TSecondarySkill skill)
     selected_skill.m_textWidget->setText(skillName);
     purchase_text_widget->setText(newText.c_str());
     newText = formatString(g_generalText->GetText(GENERAL_TEXT_PURCHASE_FORMAT), skillName);
-    purchase_button->setHelpText(newText.c_str(), NULL, true);
+    purchase_button->set_help_text(newText.c_str(), NULL, true);
     update_skill_button(selected_skill);
     purchase_button->enable(
         current_hero->getPlayer()->resources[GOLD] >= TUITION);
@@ -410,7 +410,7 @@ MAC_ADDRESS(0x1fcd50, 0x8c)
 void type_university_window::handleWidgetHover(widget* current_widget)
 {
     // DC 420 obtains the help pointer once before the 422..425 arms.
-    const char* helpText = current_widget->getHelpText();
+    const char* helpText = current_widget->get_help_text();
     if (!helpText)
         rollover_widget->setText("");
     else

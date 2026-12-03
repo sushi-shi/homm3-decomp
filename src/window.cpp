@@ -187,7 +187,7 @@ void heroWindow::removeWidget(widget* killWidget)
 {
     if (!killWidget)
         return;
-    killWidget->close();
+    killWidget->Close();
     if (killWidget == headWidget) {
         widget* next = killWidget->nextWidget;
         headWidget = next;
@@ -606,7 +606,7 @@ unsigned char CHeroWindowEx::processHover(int mouseX, int mouseY)
         m_lastIMHoverID = id;
         const char* text = "";
         if (hit) {
-            text = hit->getHelpText();
+            text = hit->get_help_text();
             if (!text)
                 text = "";
             gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
@@ -629,7 +629,7 @@ unsigned char CHeroWindowEx::processRightSelect(int id)
     widget* current = getWidget(id);
     if (!current)
         return 0;
-    const char* text = current->getRclickText();
+    const char* text = current->get_rclick_text();
     if (!text)
         return 0;
     if (strlen(text) == 0)
@@ -698,7 +698,7 @@ void CHeroWindowEx::setHelpText(THelpText* pHelpText, int start, int stop,
     for (int i = start; i < stop; i++) {
         widget* current = getWidget(i);
         if (current)
-            current->setHelpText(pHelpText[i - start].Rollover,
+            current->set_help_text(pHelpText[i - start].Rollover,
                                    pHelpText[i - start].RightClick, copyText);
     }
 }

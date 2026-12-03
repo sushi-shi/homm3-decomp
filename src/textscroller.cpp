@@ -161,10 +161,10 @@ int type_text_scroller::main(message& msg)
         case WIDGET_SET_STATUS:
         case WIDGET_CLEAR_STATUS:
             for (unsigned int i = 0; i < m_lineImages.size(); i++)
-                m_lineImages[i]->sendMessage(
+                m_lineImages[i]->send_message(
                     static_cast<widget::ECommands>(msg.codeX), msg.extra);
             if (m_textLines.size() > m_lineImages.size())
-                m_textSlider->sendMessage(
+                m_textSlider->send_message(
                     static_cast<widget::ECommands>(msg.codeX), msg.extra);
             break;
         }

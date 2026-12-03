@@ -2205,10 +2205,10 @@ int eventWindowHandler(message& msg)
                 || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
                 widget* first =
                     getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_1);
-                first->setVisible(true);
+                first->set_visible(true);
                 widget* second =
                     getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_2);
-                second->setVisible(false);
+                second->set_visible(false);
                 getCurrentNormalDialog()->getWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_1;
                 getCurrentNormalDialog()->drawWindow(
@@ -2221,10 +2221,10 @@ int eventWindowHandler(message& msg)
                 || giNormalDialogMBType == NORMAL_DIALOG_CHOOSE) {
                 widget* first =
                     getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_1);
-                first->setVisible(false);
+                first->set_visible(false);
                 widget* second =
                     getCurrentNormalDialog()->getWidget(DIALOG_RETURN_CHOICE_2);
-                second->setVisible(true);
+                second->set_visible(true);
                 getCurrentNormalDialog()->getWidget(DIALOG_RETURN_OK)->enable(1);
                 g_normalDialogSelection = DIALOG_RETURN_CHOICE_2;
                 getCurrentNormalDialog()->drawWindow(
@@ -4900,7 +4900,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
             0x7809 + iconIndex,
             dialog_info.icons[iconIndex].m_resource,
             dialog_info.icons[iconIndex].m_qualifier);
-        frame->setVisible(false);
+        frame->set_visible(false);
         widgets.push_back(frame);
     }
 

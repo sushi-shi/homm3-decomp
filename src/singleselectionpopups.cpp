@@ -441,7 +441,7 @@ bool CTeamAlignmentDlg::CreateWin()
                 iconWidget* flag = new iconWidget(
                     xStart + xOffset * 18, rowY + 20, 15, 20, -1, "itgflags.def",
                     0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-                flag->sendMessage(widget::WIDGET_SET_ICON_FRAME, player);
+                flag->send_message(widget::WIDGET_SET_ICON_FRAME, player);
                 Add(flag);
                 ++xOffset;
             }

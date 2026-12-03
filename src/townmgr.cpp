@@ -1560,15 +1560,15 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
             }
 
             growth_bonus_icon[count]->SetIconFrame(creature + 2);
-            growth_bonus_icon[count]->setHelpText(helpText.c_str(),
+            growth_bonus_icon[count]->set_help_text(helpText.c_str(),
                                                     rightText.c_str(), 1);
-            growth_bonus_icon[count]->setVisible(1);
+            growth_bonus_icon[count]->set_visible(1);
             sprintf(gText, DATA_COMPGEN(0x006817c0, plusDecimalFormat, "+%d"),
                     currTown->getGrowthRate(slot));
             growth_bonus_text[count]->setText(gText);
-            growth_bonus_text[count]->setHelpText(helpText.c_str(),
+            growth_bonus_text[count]->set_help_text(helpText.c_str(),
                                                     rightText.c_str(), 1);
-            growth_bonus_text[count]->setVisible(1);
+            growth_bonus_text[count]->set_visible(1);
             bonus_creatures[count] = creature;
             count++;
         }
@@ -1586,25 +1586,25 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
 
             growth_bonus_icon[count]->SetIconFrame(
                 currTown->summoningType + 2);
-            growth_bonus_icon[count]->setHelpText(helpText.c_str(),
+            growth_bonus_icon[count]->set_help_text(helpText.c_str(),
                                                     rightText.c_str(), 1);
-            growth_bonus_icon[count]->setVisible(1);
+            growth_bonus_icon[count]->set_visible(1);
             growth_bonus_text[count]->setText(
                 DATA_COMPGEN(0x006817bc, plusZeroText, "+0"));
-            growth_bonus_text[count]->setHelpText(helpText.c_str(),
+            growth_bonus_text[count]->set_help_text(helpText.c_str(),
                                                     rightText.c_str(), 1);
-            growth_bonus_text[count]->setVisible(1);
+            growth_bonus_text[count]->set_visible(1);
             bonus_creatures[count] = currTown->summoningType;
             count++;
         }
     }
 
     for (i = count; i < 8; i++) {
-        growth_bonus_icon[i]->setVisible(0);
-        growth_bonus_icon[i]->setHelpText("",
+        growth_bonus_icon[i]->set_visible(0);
+        growth_bonus_icon[i]->set_help_text("",
                                             "", 1);
-        growth_bonus_text[i]->setVisible(0);
-        growth_bonus_text[i]->setHelpText("",
+        growth_bonus_text[i]->set_visible(0);
+        growth_bonus_text[i]->set_help_text("",
                                             "", 1);
     }
 }
@@ -1787,7 +1787,7 @@ void TTownScreenWindow::bonusRightClick(long id)
         // the same right-click/rollover fallback at both bonus arms.
         int popupX = w->x + w->width;
         int popupY = w->y;
-        const char* popupText = w->getRclickText();
+        const char* popupText = w->get_rclick_text();
         normalDialog(popupText,
             NORMAL_DIALOG_POPUP, popupX, popupY,
             RES_MONSTER, creature, -1, 0, -1, 0, -1, 0);
@@ -2434,7 +2434,7 @@ void townManager::setCommandAndText(message& msg)
         strcpy(townText,
                townWindow
                    ->growth_bonus_icon[code - TTownScreenWindow::BONUS_0_ID]
-                   ->getHelpText());
+                   ->get_help_text());
         break;
     case TTownScreenWindow::HALL_ICON_ID:
         if (currTown->hasBuilding(HALL_VILLAGE_ID, false)) {
@@ -2476,7 +2476,7 @@ void townManager::setCommandAndText(message& msg)
                townWindow
                    ->growth_bonus_icon[code
                                        - TTownScreenWindow::BONUS_0_TEXT_ID]
-                   ->getHelpText());
+                   ->get_help_text());
         break;
     case TResourceDisplay::WOOD_ID:
     case TResourceDisplay::MERCURY_ID:

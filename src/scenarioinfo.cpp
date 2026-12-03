@@ -549,13 +549,13 @@ void CScenarioInfoDlg::UpdateAllyEnemyFlags()
             if (gpGame->onSameTeam(i, localPlayer)) {
                 flag = getWidget(nextAlly);
                 flag->show();
-                getWidget(nextAlly)->sendMessage(
+                getWidget(nextAlly)->send_message(
                     widget::WIDGET_SET_ICON_FRAME, i);
                 ++nextAlly;
             } else {
                 flag = getWidget(nextEnemy);
                 flag->show();
-                getWidget(nextEnemy)->sendMessage(
+                getWidget(nextEnemy)->send_message(
                     widget::WIDGET_SET_ICON_FRAME, i);
                 ++nextEnemy;
             }

@@ -994,7 +994,7 @@ call removes the override embedded in a pasted helper copy. All 55 scores stay
 fixed, and the **entire raw object** stays identical: 200 sections, 1678
 relocation destinations and every function position. The copied-body deletion
 control loses 100% to 99.1368%; the canonical boundary restores retail's nested
-`setVisible` call naturally. The six-state family and production both reproduce
+`set_visible` call naturally. The six-state family and production both reproduce
 the byte-neutral result. That checkpoint has **221 overrides** (216 depth-zero,
 five auto-inline-off) and **64 unions**. See the
 [sacrifice-slot controls](../vc6/source-families.md#sacrifice-slot-helper-boundaries).

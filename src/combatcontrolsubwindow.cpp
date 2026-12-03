@@ -59,7 +59,7 @@ type_combat_sub_window::type_combat_sub_window(
     button* b = new button(54, 5, 48, 36,
         TCombatWindow::COMBAT_LEFT_COMMAND_0_ID, "icm001.def",
         0, 1, false, 0, 2);
-    b->setHelpText(gCombatWindowHelp[0].Rollover,
+    b->set_help_text(gCombatWindowHelp[0].Rollover,
         gCombatWindowHelp[0].RightClick, true);
     b->set_hotkey(KEYCODE_S);
     Widgets.push_back(b);
@@ -67,7 +67,7 @@ type_combat_sub_window::type_combat_sub_window(
     b = new button(105, 5, 48, 36,
 
         TCombatWindow::COMBAT_LEFT_COMMAND_1_ID, "icm002.def", 0, 1, false, 0, 2);
-    b->setHelpText(gCombatWindowHelp[1].Rollover,
+    b->set_help_text(gCombatWindowHelp[1].Rollover,
         gCombatWindowHelp[1].RightClick, true);
     b->set_hotkey(KEYCODE_R);
     Widgets.push_back(b);
@@ -75,7 +75,7 @@ type_combat_sub_window::type_combat_sub_window(
     b = new button(3, 5, 48, 36,
 
         TCombatWindow::COMBAT_LEFT_COMMAND_2_ID, "icm003.def", 0, 1, false, 0, 2);
-    b->setHelpText(gCombatWindowHelp[2].Rollover,
+    b->set_help_text(gCombatWindowHelp[2].Rollover,
         gCombatWindowHelp[2].RightClick, true);
     b->set_hotkey(KEYCODE_O);
     Widgets.push_back(b);
@@ -83,7 +83,7 @@ type_combat_sub_window::type_combat_sub_window(
     b = new button(156, 5, 48, 36,
 
         TCombatWindow::COMBAT_LEFT_COMMAND_3_ID, "icm004.def", 0, 1, false, 0, 2);
-    b->setHelpText(gCombatWindowHelp[3].Rollover,
+    b->set_help_text(gCombatWindowHelp[3].Rollover,
         gCombatWindowHelp[3].RightClick, true);
     b->set_hotkey(KEYCODE_A);
     Widgets.push_back(b);
@@ -91,7 +91,7 @@ type_combat_sub_window::type_combat_sub_window(
     b = new button(645, 5, 48, 36,
 
         TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID, "icm005.def", 0, 1, false, 0, 2);
-    b->setHelpText(gCombatWindowHelp[6].Rollover,
+    b->set_help_text(gCombatWindowHelp[6].Rollover,
         gCombatWindowHelp[6].RightClick, true);
     b->set_hotkey(KEYCODE_C);
     Widgets.push_back(b);
@@ -99,7 +99,7 @@ type_combat_sub_window::type_combat_sub_window(
     b = new button(696, 5, 48, 36,
 
         TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID, "icm006.def", 0, 1, false, 0, 2);
-    b->setHelpText(gCombatWindowHelp[7].Rollover,
+    b->set_help_text(gCombatWindowHelp[7].Rollover,
         gCombatWindowHelp[7].RightClick, true);
     b->set_hotkey(KEYCODE_W);
     Widgets.push_back(b);
@@ -107,7 +107,7 @@ type_combat_sub_window::type_combat_sub_window(
     b = new button(747, 5, 48, 36,
 
         TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID, "icm007.def", 0, 1, false, 0, 2);
-    b->setHelpText(gCombatWindowHelp[8].Rollover,
+    b->set_help_text(gCombatWindowHelp[8].Rollover,
         gCombatWindowHelp[8].RightClick, true);
     b->set_hotkey(KEYCODE_D);
     b->set_hotkey(KEYCODE_SPACE);
@@ -178,14 +178,14 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         "smalfont.fnt", "cRollovr.pcx", font::PRIMARY,
         TCombatWindow::COMBAT_ROLLOVER_ID,
         font::CENTER_JUSTIFIED, 8);
-    m_rolloverWidget->setHelpText(gCombatWindowHelp[4].Rollover,
+    m_rolloverWidget->set_help_text(gCombatWindowHelp[4].Rollover,
         gCombatWindowHelp[4].RightClick, true);
     newWidgets.push_back(m_rolloverWidget);
 
     m_logScrollUpButton = new type_func_button(624, 5, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_UP_ID,
         "ComSlide.def", TCombatWindow::scrollUp, 0, 1);
-    m_logScrollUpButton->setHelpText(gCombatWindowHelp[5].Rollover,
+    m_logScrollUpButton->set_help_text(gCombatWindowHelp[5].Rollover,
         gCombatWindowHelp[5].RightClick, true);
     m_logScrollUpButton->set_disabled_frame(1);
     m_logScrollUpButton->set_hotkey(KEYCODE_KP_8);
@@ -194,7 +194,7 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
     m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
         TCombatWindow::COMBAT_LOG_SCROLL_DOWN_ID,
         "ComSlide.def", TCombatWindow::scrollDown, 2, 3);
-    m_logScrollDownButton->setHelpText(gCombatWindowHelp[5].Rollover,
+    m_logScrollDownButton->set_help_text(gCombatWindowHelp[5].Rollover,
         gCombatWindowHelp[5].RightClick, true);
     m_logScrollDownButton->set_hotkey(KEYCODE_KP_2);
     m_logScrollDownButton->set_disabled_frame(3);
@@ -206,9 +206,9 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
             AddWidget(*it, -1);
     }
 
-    m_logScrollUpButton->sendMessage(widget::WIDGET_SET_STATUS,
+    m_logScrollUpButton->send_message(widget::WIDGET_SET_STATUS,
         widget::WIDGET_DIMMED);
-    m_logScrollDownButton->sendMessage(widget::WIDGET_SET_STATUS,
+    m_logScrollDownButton->send_message(widget::WIDGET_SET_STATUS,
         widget::WIDGET_DIMMED);
 }
 
@@ -234,8 +234,8 @@ MAC_ADDRESS(0x078580, 0x5c)  // vtable 0x63d420 slot 1 + rollover widget at +0x3
 void TCombatControlSubWindow::setRollover(const char* new_text)
 {
     m_rolloverWidget->setText(new_text);
-    m_rolloverWidget->sendMessage(widget::WIDGET_DRAW, 0);
-    m_rolloverWidget->forceUpdate();
+    m_rolloverWidget->send_message(widget::WIDGET_DRAW, 0);
+    m_rolloverWidget->force_update();
 }
 
 VA(0x0046bf90, 0xB2)
@@ -287,7 +287,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
     widget* b = new button(213, 4, 198, 36,
         TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID, "ICM011.def",
         0, 1, false, 0x39, 2);
-    b->setHelpText(gCombatWindowHelp[9].Rollover,
+    b->set_help_text(gCombatWindowHelp[9].Rollover,
         gCombatWindowHelp[9].RightClick, true);
     buttons.push_back(b);
 
@@ -295,7 +295,7 @@ TCombatPlacementSubWindow::TCombatPlacementSubWindow(heroWindow* parent)
 
         TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID, "ICM012.def",
         0, 1, false, 0x1c, 2);
-    b->setHelpText(gCombatWindowHelp[10].Rollover,
+    b->set_help_text(gCombatWindowHelp[10].Rollover,
         gCombatWindowHelp[10].RightClick, true);
     buttons.push_back(b);
 

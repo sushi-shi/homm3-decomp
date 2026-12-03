@@ -255,10 +255,10 @@ int TCampaignSetWindow::handleMessage(message& msg)
             hoverChanged = 1;
             if (g_campaignSetHoverId != -1)
                 getWidget(g_campaignSetHoverId)
-                    ->sendMessage(widget::WIDGET_CLEAR_STATUS,
+                    ->send_message(widget::WIDGET_CLEAR_STATUS,
                                  widget::WIDGET_HIGHLIGHTED);
             if (hovered != -1)
-                getWidget(hovered)->sendMessage(widget::WIDGET_SET_STATUS,
+                getWidget(hovered)->send_message(widget::WIDGET_SET_STATUS,
                                                  widget::WIDGET_HIGHLIGHTED);
             g_campaignSetHoverId = hovered;
         }

@@ -395,8 +395,8 @@ candidate, and again against production. This includes untracked bodies and
 data, not just the 55 scored rows. The pasted-unfenced control fails that proof.
 
 Retail review confirms all twelve CFG blocks and the ordered fourteen named
-calls. The first expansion calls `setVisible` at `+0x6d`; the other visibility
-sites expand it into `sendMessage`, including the second artifact expansion
+calls. The first expansion calls `set_visible` at `+0x6d`; the other visibility
+sites expand it into `send_message`, including the second artifact expansion
 at `+0x119`. The three remaining display-name relocation differences are
 already claimed artifact/slot data, not new helper-boundary mismatches.
 One depth-zero override is retired at unchanged object code and matching score.

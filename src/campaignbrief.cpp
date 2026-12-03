@@ -265,12 +265,12 @@ void TCampaignBrief::updateAllyEnemyFlags()
             if (gpGame->onSameTeam(i, g_campaignBriefPlayerSlot)) {
                 int id = ALLY_FLAG1_ID + allyFlag;
                 getWidget(id)->show();
-                getWidget(id)->sendMessage(widget::WIDGET_SET_ICON_FRAME, i);
+                getWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
                 allyFlag++;
             } else {
                 int id = ENEMY_FLAG1_ID + enemyFlag;
                 getWidget(id)->show();
-                getWidget(id)->sendMessage(widget::WIDGET_SET_ICON_FRAME, i);
+                getWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
                 enemyFlag++;
             }
         }
@@ -331,11 +331,11 @@ void TCampaignBrief::addBonusIcons()
         iconWidget::ICON_STYLE_PLAIN);
 
     for (i = 0; i < 3; ++i) {
-        m_startBonusBorders[i]->setVisible(false);
+        m_startBonusBorders[i]->set_visible(false);
         Widgets.push_back(m_startBonusBorders[i]);
-        m_bitmapBonusImages[i]->setVisible(false);
+        m_bitmapBonusImages[i]->set_visible(false);
         Widgets.push_back(m_bitmapBonusImages[i]);
-        m_spriteBonusImages[i]->setVisible(false);
+        m_spriteBonusImages[i]->set_visible(false);
         Widgets.push_back(m_spriteBonusImages[i]);
     }
 
@@ -361,7 +361,7 @@ void TCampaignBrief::addBonusIcons()
         0, 1, false, 0, 2);
 
     for (i = 0; i < 5; ++i) {
-        m_difficultyButtons[i]->setHelpText(
+        m_difficultyButtons[i]->set_help_text(
             gSingleSelectionHelp[i + 7].Rollover,
             gSingleSelectionHelp[i + 7].RightClick, false);
         m_difficultyButtons[i]->hide();
@@ -428,10 +428,10 @@ void TCampaignBrief::updateBonusIcons()
         m_startBonusBorders[i]->show();
         if (i == gpGame->sCampaign.briefing_choice) {
             coloredBorderFrame* border = m_startBonusBorders[i];
-            border->setVisible(true);
+            border->set_visible(true);
         } else {
             coloredBorderFrame* border = m_startBonusBorders[i];
-            border->setVisible(false);
+            border->set_visible(false);
         }
         SCampaign* activeCampaign = &gpGame->sCampaign;
         const char* name = scenario->getStartOptions()->getIconResourceName(activeCampaign, i);
@@ -447,8 +447,8 @@ void TCampaignBrief::updateBonusIcons()
         }
         std::string text;
         text = scenario->getBonusText(m_campaign, i);
-        m_bitmapBonusImages[i]->setHelpText("", text.c_str(), true);
-        m_spriteBonusImages[i]->setHelpText("", text.c_str(), true);
+        m_bitmapBonusImages[i]->set_help_text("", text.c_str(), true);
+        m_spriteBonusImages[i]->set_help_text("", text.c_str(), true);
     }
     for (; i < 3; i++) {
         m_startBonusBorders[i]->hide();
@@ -815,7 +815,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             w = getWidget(232 + buttonIndex);
             // DC 970 calls widget::set_visible here.
             if (w)
-                w->setVisible(buttonIndex == gpGame->sCampaign.briefing_choice);
+                w->set_visible(buttonIndex == gpGame->sCampaign.briefing_choice);
         }
     }
 
@@ -840,7 +840,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                 w->height = my;
                 // DC line 970 names set_visible in the older UI. Complete
                 // sends CLEAR_STATUS with ACTIVE|DRAWN here (6, 6);
-                // setVisible(0) sends DRAWN alone (4, 6).
+                // set_visible(0) sends DRAWN alone (4, 6).
                 w->hide();
 
                 w = getWidget(MAP_ENABLED_1_ID + drawIndex);
@@ -1075,7 +1075,7 @@ static int campaignBriefHandler(message& msg)
             || (id >= 235 && id <= 239)) {
             widget* w = brief->getWidget(id);
             if (w) {
-                normalDialog(w->getRclickText(), NORMAL_DIALOG_POPUP, -1, -1,
+                normalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
             }
         } else {
@@ -1208,7 +1208,7 @@ static int campaignBriefHandler(message& msg)
                                    - TCampaignBrief::CHOICE_1_HIGHLIGHT_ID;
             gpGame->sCampaign.briefing_choice = choice;
             for (int i = 0; i < 3; ++i) {
-                brief->m_startBonusBorders[i]->setVisible(i == choice);
+                brief->m_startBonusBorders[i]->set_visible(i == choice);
             }
             widget* ok = brief->getWidget(DIALOG_RETURN_OK);
             if (ok)

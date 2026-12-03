@@ -130,7 +130,7 @@ public:
     // it DIRECTLY (0x5bc690 - a /Gy header-COMDAT the link kept from an
     // earlier obj, ICF-folded with other empty bodies). The ordinary
     // definition remains in widget.cpp.
-    void close();
+    void Close();
     // DC Main(message&) is shared by the widget overrides; retail passes
     // the same address through slot 2.
     virtual int main(message& msg) = 0;  // slot 2
@@ -152,12 +152,12 @@ public:
     DC_ADDRESS(0x002de8, 0x4)
     MAC_ADDRESS(0x0041bc, 0x8)  // vtable slot 6 + exact width read, retail-only
     virtual int getRealWidth() const { return width; }  // slot 6
-    virtual void processHover();  // slot 7
+    virtual void process_hover();  // slot 7
     virtual void dim() const;  // slot 8
     virtual void enable(unsigned char arg);  // slot 9
     // Original set_help_text@@QAAXPBD0_N proves Boolean text ownership.
-    void setHelpText(const char* text, const char* rclick, bool copyText);
-    int sendMessage(widget::ECommands command, int extra);
+    void set_help_text(const char* text, const char* rclick, bool copyText);
+    int send_message(widget::ECommands command, int extra);
 
     VA(0x00404df0, 0x1)
     DC_ADDRESS(0x054d1c, 0x4)
@@ -169,15 +169,15 @@ public:
 
     // DC Widget.h:225-226: static hover reset.
     DC_ADDRESS(0x12859c, 0xc)
-    static void clearHoverWidget() { s_lastHoverWidget = NULL; }
+    static void clear_hover_widget() { s_lastHoverWidget = NULL; }
 
     // Dreamcast Widget.h:231; inlined in every caller.
     DC_ADDRESS(0x06a3e8, 0x4)
-    const char* getHelpText() const { return RollOver; }
+    const char* get_help_text() const { return RollOver; }
 
     // Dreamcast Widget.h:236 header inline; inlined in CampaignBriefHandler.
     DC_ADDRESS(0x05abe4, 0x10)
-    const char* getRclickText() const
+    const char* get_rclick_text() const
     {
         return RightClick ? RightClick : RollOver;
     }
@@ -202,30 +202,30 @@ public:
     DC_ADDRESS(0x05abf4, 0x24)
     void hide()
     {
-        sendMessage(WIDGET_CLEAR_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
+        send_message(WIDGET_CLEAR_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
     }
 
     DC_ADDRESS(0x05ac18, 0x24)
     void show()
     {
-        sendMessage(WIDGET_SET_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
+        send_message(WIDGET_SET_STATUS, WIDGET_ACTIVE | WIDGET_DRAWN);
     }
 
     VA(0x005629b0, 0x22)  // hd-crossbuild; Widget.h:263
     DC_ADDRESS(0x056df8, 0x28)
     // Original set_visible@@QAAX_N proves the Boolean visibility argument.
-    void setVisible(bool arg)
+    void set_visible(bool arg)
     {
         if (arg)
-            sendMessage(WIDGET_SET_STATUS, WIDGET_DRAWN);
+            send_message(WIDGET_SET_STATUS, WIDGET_DRAWN);
         else
-            sendMessage(WIDGET_CLEAR_STATUS, WIDGET_DRAWN);
+            send_message(WIDGET_CLEAR_STATUS, WIDGET_DRAWN);
     }
 
     // Original: widget::force_update; Widget.h:271
     // Inlined in the bottom-view updates.
     DC_ADDRESS(0x056e20, 0x1c)
-    void forceUpdate() { sendMessage(WIDGET_SET_STATUS, WIDGET_UPDATE); }
+    void force_update() { send_message(WIDGET_SET_STATUS, WIDGET_UPDATE); }
 
     // DC field-list order puts the data after the methods; CodeWarrior then
     // keeps the vptr at +0, as every Mac widget virtual call reads it.

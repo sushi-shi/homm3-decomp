@@ -3631,15 +3631,15 @@ void TSingleSelectionWindow::setupAdvancedOptions()
         bonusDetail->show();
 
         if (!isMultiPlayer()) {
-            handicapButton->sendMessage(widget::WIDGET_CLEAR_STATUS,
+            handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
                                      widget::WIDGET_ACTIVE);
             nameEdit->hide();
         } else if (!isHost()) {
-            handicapButton->sendMessage(widget::WIDGET_CLEAR_STATUS,
+            handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
                                      widget::WIDGET_ACTIVE);
         }
         if (loadMode)
-            handicapButton->sendMessage(widget::WIDGET_CLEAR_STATUS,
+            handicapButton->send_message(widget::WIDGET_CLEAR_STATUS,
                                      widget::WIDGET_ACTIVE);
 
         if (gpGame->sMapHeader.PlayerSlotAttributes[i].m_canBeHuman
@@ -5005,10 +5005,10 @@ void TSingleSelectionWindow::updateAllyEnemyFlags(bool update)
     widget* flag;
     for (int i = 0; i < kNumPlayers; ++i) {
         flag = getWidget(i + 120);
-        flag->sendMessage(widget::WIDGET_CLEAR_STATUS,
+        flag->send_message(widget::WIDGET_CLEAR_STATUS,
                            widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
         flag = getWidget(i + 112);
-        flag->sendMessage(widget::WIDGET_CLEAR_STATUS,
+        flag->send_message(widget::WIDGET_CLEAR_STATUS,
                            widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
 
         if (gpGame->sSetup.playerPos[i] < 0)
@@ -5016,16 +5016,16 @@ void TSingleSelectionWindow::updateAllyEnemyFlags(bool update)
 
         if (gpGame->onSameTeam(i, playerPos)) {
             flag = getWidget(allyCount + 112);
-            flag->sendMessage(widget::WIDGET_SET_STATUS,
+            flag->send_message(widget::WIDGET_SET_STATUS,
                                widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-            getWidget(allyCount + 112)->sendMessage(
+            getWidget(allyCount + 112)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++allyCount;
         } else {
             flag = getWidget(enemyCount + 120);
-            flag->sendMessage(widget::WIDGET_SET_STATUS,
+            flag->send_message(widget::WIDGET_SET_STATUS,
                                widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
-            getWidget(enemyCount + 120)->sendMessage(
+            getWidget(enemyCount + 120)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++enemyCount;
         }
@@ -5200,7 +5200,7 @@ void TSingleSelectionWindow::setCurrentMap(int map, bool bUpdate)
             if (w) {
                 int saveStatus = w->status;
                 w->status |= widget::WIDGET_ACTIVE;
-                w->sendMessage(widget::WIDGET_SET_TEXT,
+                w->send_message(widget::WIDGET_SET_TEXT,
                                 int(HandiText[player->m_handicap]));
                 w->status = saveStatus;
             }
@@ -5883,7 +5883,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
                 if (w) {
                     int saveStatus = w->status;
                     w->status |= widget::WIDGET_ACTIVE;
-                    w->sendMessage(widget::WIDGET_SET_TEXT,
+                    w->send_message(widget::WIDGET_SET_TEXT,
                                     int(HandiText[player->m_handicap]));
                     w->status = saveStatus;
                 }
@@ -6277,21 +6277,21 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                 if (id >= SSW_PLAYER_POS_FIRST && id <= SSW_PLAYER_POS_LAST) {
                     if (g_lastImHoverId != -1) {
                         widget* previous = getWidget(g_lastImHoverId);
-                        previous->sendMessage(
+                        previous->send_message(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                         drawHeroAdvancedOption(
                             g_lastImHoverId - SSW_PLAYER_POS_FIRST, 1, -1);
                     }
                     if (isHost()) {
                         widget* hovered = getWidget(id);
-                        hovered->sendMessage(
+                        hovered->send_message(
                             widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
                         drawHeroAdvancedOption(id - SSW_PLAYER_POS_FIRST, 1, -1);
                     }
                     g_lastImHoverId = id;
                 } else if (g_lastImHoverId != -1) {
                     widget* previous = getWidget(g_lastImHoverId);
-                    previous->sendMessage(
+                    previous->send_message(
                         widget::WIDGET_CLEAR_STATUS, widget::WIDGET_HIGHLIGHTED);
                     drawHeroAdvancedOption(g_lastImHoverId - SSW_PLAYER_POS_FIRST, 1, -1);
                     g_lastImHoverId = -1;
@@ -7537,7 +7537,7 @@ void TSingleSelectionWindow::onPlayerPosClick(int pos)
             if (player->m_playerPos != -1) {
                 button* b = static_cast<button*>(
                     getWidget(player->m_playerPos + 263));
-                b->sendMessage(
+                b->send_message(
                     widget::WIDGET_CLEAR_STATUS,
                     widget::WIDGET_HIGHLIGHTED);
             }
@@ -7585,7 +7585,7 @@ void TSingleSelectionWindow::onUpdatePlayerPosMsg(CNetMsg* pNetMsg)
         if (!p)
             p = m_players.getCompPlayerInPos(i);
         if (p) {
-            getWidget(p->m_playerPos + 207)->sendMessage(
+            getWidget(p->m_playerPos + 207)->send_message(
                 widget::WIDGET_SET_TEXT, int(HandiText[p->m_handicap]));
         }
     }

@@ -181,7 +181,7 @@ void TBottomViewNewTurn::animate()
     m_icon->SetIconFrame(m_frame);
     m_icon->draw();
     m_backdrop->draw();
-    m_icon->forceUpdate();
+    m_icon->force_update();
     m_lastStepTime = GameTime::get();
 }
 
@@ -941,14 +941,14 @@ void TBottomViewEnemyTurn::animate()
         m_lastPlayerPos = g_netLocalGamePos;
         m_crest->SetIconFrame(g_netLocalGamePos);
         m_crest->draw();
-        m_crest->forceUpdate();
+        m_crest->force_update();
         if (g_currentPlayer->IsHuman()) {
-            m_hourGlass->setVisible(false);
-            m_sand->setVisible(false);
+            m_hourGlass->set_visible(false);
+            m_sand->set_visible(false);
             return;
         }
-        m_hourGlass->setVisible(true);
-        m_sand->setVisible(true);
+        m_hourGlass->set_visible(true);
+        m_sand->set_visible(true);
         m_mobility[g_netLocalGamePos] = sum_mobility(g_netLocalGamePos);
         m_step = 0;
     }
@@ -982,10 +982,10 @@ void TBottomViewEnemyTurn::animate()
     m_sand->SetIconFrame(m_frame);
     m_sand->draw();
     m_hourGlass->draw();
-    m_hourGlass->forceUpdate();
+    m_hourGlass->force_update();
     m_crest->SetIconFrame(g_netLocalGamePos);
     m_crest->draw();
-    m_crest->forceUpdate();
+    m_crest->force_update();
 }
 
 // COMDAT pairing: basic_streambuf::1?$basic_streambuf.

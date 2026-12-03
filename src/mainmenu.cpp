@@ -264,11 +264,11 @@ static int MainMenuHandler(message& msg)
                  id <= TMainMenu::QUIT_ID; ++id) {
                 widget* w = mainMenu->getWidget(id);
                 if (w)
-                    w->sendMessage(widget::WIDGET_CLEAR_STATUS,
+                    w->send_message(widget::WIDGET_CLEAR_STATUS,
                                     widget::WIDGET_HIGHLIGHTED);
             }
             if (hoverID != -1) {
-                mainMenu->getWidget(hoverID)->sendMessage(
+                mainMenu->getWidget(hoverID)->send_message(
                     widget::WIDGET_SET_STATUS, widget::WIDGET_HIGHLIGHTED);
             }
         }

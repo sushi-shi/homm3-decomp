@@ -622,11 +622,11 @@ MAC_ADDRESS(0x18ab44, 0x74)
 void slider::enable(unsigned char arg)
 {
     if (arg) {
-        sendMessage(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);
-        sendMessage(WIDGET_CLEAR_STATUS, WIDGET_STYLE_AUTO_REPEAT);
+        send_message(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);
+        send_message(WIDGET_CLEAR_STATUS, WIDGET_STYLE_AUTO_REPEAT);
     } else {
-        sendMessage(WIDGET_SET_STATUS, WIDGET_DISABLED);
-        sendMessage(WIDGET_SET_STATUS, WIDGET_STYLE_AUTO_REPEAT);
+        send_message(WIDGET_SET_STATUS, WIDGET_DISABLED);
+        send_message(WIDGET_SET_STATUS, WIDGET_STYLE_AUTO_REPEAT);
     }
 }
 

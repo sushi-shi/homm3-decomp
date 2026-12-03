@@ -1379,10 +1379,10 @@ TViewWorldWindow::TViewWorldWindow()
     msg.extra = widget::WIDGET_HIGHLIGHTED;
     broadcastMessage(msg);
 
-    m_undergroundButton->sendMessage(
+    m_undergroundButton->send_message(
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
         gpGame->getLocalPlayerGamePos());
-    m_surfaceButton->sendMessage(
+    m_surfaceButton->send_message(
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
         gpGame->getLocalPlayerGamePos());
 
