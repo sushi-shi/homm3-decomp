@@ -4842,7 +4842,7 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 // infowin). Residual: the hall- and castle-icon HasBuilding chains swap
 // retail's two 64-bit AND register forms (unchanged by those names, by a
 // function-top `building`; a ternary chain drops to 99.06%), and the
-// resource-border help row resolves as g_spellEffectTraits+0xa4 in retail.
+// resource-border help row resolves as akSpellEffectTraits+0xa4 in retail.
 // Retail's rule in every chain is that the cached mask is the AND's
 // destination: copied while a later test still needs it (hall tests one and
 // two here), loaded or overwritten otherwise. Ours makes the bit the

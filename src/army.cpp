@@ -719,7 +719,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         if (gpCombatManager->gCurSpellEffectFrame
             < gpCombatManager->gCurLoadedSpellIcon->GetNumFrames(0)) {
             // The effect flags reuse x too.
-            x = g_spellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
+            x = akSpellEffectTraits[gpCombatManager->gCurLoadedSpellEffect]
                     .m_flags;
             switch (x & 0xf) {
             case SPELL_EFFECT_PLACE_OVERHEAD:
@@ -1127,7 +1127,7 @@ void army::range_attack(army* armyToAttack)
             && !gpCombatManager->IsQuickCombat()) {
             launch_sample(akSpellTraits[eSpellFireball].m_sample, -1, 3);
             CSprite* spr =
-                ResourceManager::GetSprite(g_spellEffectTraits[effect]
+                ResourceManager::GetSprite(akSpellEffectTraits[effect]
                                                .m_name);
             long x = armyToAttack->MidX() - spr->GetWidth() / 2;
             long y = armyToAttack->MidY() - spr->GetHeight() / 2;
@@ -1188,7 +1188,7 @@ void army::range_attack(army* armyToAttack)
             launch_sample(akSpellTraits[eSpellDeathCloud].m_sample, -1,
                           3);
             CSprite* spr =
-                ResourceManager::GetSprite(g_spellEffectTraits[effect]
+                ResourceManager::GetSprite(akSpellEffectTraits[effect]
                                                .m_name);
             long x = armyToAttack->MidX() - spr->GetWidth() / 2;
             long y = armyToAttack->MidY() - spr->GetHeight() / 2;

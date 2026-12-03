@@ -3244,7 +3244,7 @@ void combatManager::PowEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
 
         ComputeMaxExtent();
         if (spellEffect != eSpellEffectNone)
-            playImmEffect(g_spellEffectTraits[spellEffect].m_immName, 1);
+            playImmEffect(akSpellEffectTraits[spellEffect].m_immName, 1);
 
         for (int frameCount = 0; frameCount < numFrames; frameCount++) {
             const int winceStartOffset = numFrames - frameCount - 1;

@@ -1961,7 +1961,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
         return;
     if (effect >= kNumSpellEffects)
         return;
-    if (!g_spellEffectTraits[effect].m_name)
+    if (!akSpellEffectTraits[effect].m_name)
         return;
 
     if (target_army->currFrameType == cs_wince)
@@ -1988,7 +1988,7 @@ void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
             DrawFrame(true, false, false, 0, true, false);
     }
 
-    playImmEffect(g_spellEffectTraits[effect].m_immName, 1);
+    playImmEffect(akSpellEffectTraits[effect].m_immName, 1);
     while (frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk)) {
         gCurSpellEffectFrame = frame;
         DrawFrame(true, false, false, iDelay, true, true);
@@ -2013,7 +2013,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
     if (effect >= kNumSpellEffects)
         return;
 
-    TSpellEffectTraits traits = g_spellEffectTraits[effect];
+    TSpellEffectTraits traits = akSpellEffectTraits[effect];
     if (!traits.m_name)
         return;
 
@@ -2036,7 +2036,7 @@ void combatManager::SpellEffect(int effect, int hex, int iDelay,
         break;
     }
 
-    playImmEffect(g_spellEffectTraits[effect].m_immName, 1);
+    playImmEffect(akSpellEffectTraits[effect].m_immName, 1);
     for (int frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk); frame++) {
         DrawFrame(false, false, false, iDelay, true, true);
 

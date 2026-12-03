@@ -65,7 +65,7 @@ static unsigned char g_teleportSourcePicked;
 // One row per spell effect (spelleffect_type.h): its .def sprite, its
 // Immersion effect and its overlay placement word. spells.obj's .rdata
 // opens with it (0x641e08, 83 rows of 12 bytes up to g_magicArrowSprites).
-DATA(0x00641e08) const TSpellEffectTraits g_spellEffectTraits[kNumSpellEffects] = {
+DATA(0x00641e08) const TSpellEffectTraits akSpellEffectTraits[kNumSpellEffects] = {
     { "C10spW.def", "Prayer", 256 },
     { "C11spA0.def", "Lightning_Bolt", 2 },
     { "C01spA0.def", "AirShield", 1 },
@@ -3911,7 +3911,7 @@ void combatManager::ShowMassSpell(bool (&bEffected)[2][20],
                 }
             }
         } }
-        playImmEffect(g_spellEffectTraits[spellEffect].m_immName, 1);
+        playImmEffect(akSpellEffectTraits[spellEffect].m_immName, 1);
         { for (int frame = 0; frame < frames; frame++) {
             { for (int side = 0; side < 2; side++) {
                 for (int i = 0; i < numArmies[side]; i++) {
@@ -4284,7 +4284,7 @@ void combatManager::Resurrect(army* target_army, long hit_points_resurrected,
             target_army->stdIcon->GetNumFrames(cs_death);
         long frames = max(powFrames, deathFrames);
         target_army->bShowPowEffect = 1;
-        playImmEffect(g_spellEffectTraits[effect].m_immName, 1);
+        playImmEffect(akSpellEffectTraits[effect].m_immName, 1);
         for (long i = 0; i < frames; i++) {
             gCurSpellEffectFrame = i;
             if (target_army->currFrameType == cs_death) {
@@ -4997,7 +4997,7 @@ CSprite* combatManager::LoadSpellEffect(int effect)
             ResourceManager::Dispose(gCurLoadedSpellIcon);
         if (effect != -1)
             gCurLoadedSpellIcon = ResourceManager::GetSprite(
-                g_spellEffectTraits[effect].m_name);
+                akSpellEffectTraits[effect].m_name);
         else
             gCurLoadedSpellIcon = NULL;
         gCurLoadedSpellEffect = effect;

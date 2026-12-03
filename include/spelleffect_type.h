@@ -4,7 +4,7 @@
 // Original global TSpellEffectID, Dreamcast NB11 enum record 0x1f15.
 // TSpellTraits.m_effect (+0x08) references this record directly.
 // Complete retains the Dreamcast ordinals 0..80 and int-wide storage, then
-// inserts one row: g_spellEffectTraits (.rdata 0x641e08) has 83 rows, row 81
+// inserts one row: akSpellEffectTraits (.rdata 0x641e08) has 83 rows, row 81
 // is "c0acid.def"/"AcidBreath" and row 82 is "poof.def"/"Poof", and both
 // combatManager::SpellEffect overloads (0x496840 and its hex twin) reject
 // `effect >= 83`. kNumSpellEffects (DC 82) therefore counts 83 here.
