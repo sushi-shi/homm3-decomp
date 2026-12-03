@@ -222,13 +222,37 @@ object is the same when the `.pch` is created and when it is reused):
   destructor, `type_random_map`'s deleting destructor) move as well and the
   breaks rise to 22: retail's precompiled part ended before those headers.
 
-- In the tree (2026-12-03, per-object `/Fp`): `rmg_river` on the game
-  flags plus `/YX`, with `<string>` and `terrain.h` ahead of a
-  `#pragma hdrstop` before `rmg.h`, still emits its ten masks first, ahead
-  of its own initializer and code; retail runs them after the unit's guard.
-  So `<string>` ahead of the masks is not enough in a real unit; what else
-  the original precompiled part held before `terrain.h` is the open
-  question, and the profile stays unchanged until it is answered.
+- In the tree (2026-12-03), with a fresh per-object `.pch` (`cc_wrap`
+  adds `/Fp<obj>.pch` and deletes it first, as HoMM2's BASE build did) and
+  the game flags plus `/YX`. HoMM2's final exact link needed `/YX` on its
+  BASE library too, for the same kind of deferral of header-inline bodies
+  (`homm2-buka/docs/patterns/yx-defers-header-inline-emission.md`); its notes
+  say nothing about dynamic initializers. `rmg_river`, whose retail order is
+  pattern initializer, river functions, `??_GTRiverPlacementOp`, guard
+  (0x55ef00), ten masks (0x55ef20):
+  - `<string>`, `terrain.h`, `#pragma hdrstop`, then `rmg.h`: masks first,
+    then the unit's own initializer and code.
+  - `<string>`, `<vector>`, `<bitset>`, `terrain.h`, `hdrstop`, then
+    `rmg.h`: the code, then the ten masks, then the library COMDATs, the
+    guard last. `~TRiverOp` stays in place.
+  - The whole include block precompiled with `terrain.h` last (`/YX` alone,
+    or `hdrstop` after `rmg.h`/`rmg_terrain.h`): the code, the guard, then
+    `rmg.h`'s header-inline `~TRiverOp`, then the masks (split by library
+    COMDATs that LINK discards): retail's order apart from `~TRiverOp`,
+    which `rmg.h` pulls in through `lineplacement.h`.
+  The same whole-block profile on `rmg_road` and `rmg_voronoi` gives
+  their retail order too (masks after the guard; before it for
+  `rmg_voronoi`), and then the run at 0x5fdf50 is `rmg_voronoi`'s, so
+  `widget` runs no masks in retail. On `rmg`, `rmg_terrain` and
+  `objecttype` it defers the masks into the code at other points than
+  retail's. Linked with river, road and voronoi on `/YX` (and widget off
+  `terrain.h`): code-order 284 to 277, but `link-diff` pairs only road's
+  and voronoi's masks (river's stop at the deferred `~TRiverOp`, a placed
+  neighbour inside its pairing window), unpaired initializers 108 to 122,
+  code-unplaced 2544 to 4288, code-exact 7083 to 7283; no MAX moves. Not
+  applied: the precompiled prefix that keeps `lineplacement.h` out while
+  deferring the masks past the guard is still open, and `rmg`, `rmg_terrain`
+  and `objecttype` need theirs.
 
 So these six objects, all sources the game shares with the map editor,
 were compiled against a precompiled header that held `terrain.h` (and, for
