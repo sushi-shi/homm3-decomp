@@ -5014,21 +5014,21 @@ int townManager::main(message& msg)
                     if (!castleWin)
                         memError();
                     setupWell(castleWin);
-                    castleWin->m_castleBank =
+                    castleWin->CastleBank =
                         new TResourceDisplay(castleWin, true);
-                    castleWin->m_castleBank->update(true, false);
+                    castleWin->CastleBank->update(true, false);
                     castleWin->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
                                           WINDOW_ALL_WIDGETS_HIGH);
                     glTimers[0] = GameTime::get() + 100;
                     if (m_netMsgHandler)
                         m_netMsgHandler->setResourceDisplay(
-                            castleWin->m_castleBank);
+                            castleWin->CastleBank);
                     castleWin->doModal(false);
                     if (m_netMsgHandler)
                         m_netMsgHandler->setResourceDisplay(m_resourceDisplay);
                     g_castleOpen = 0;
-                    if (castleWin->m_castleBank)
-                        delete castleWin->m_castleBank;
+                    if (castleWin->CastleBank)
+                        delete castleWin->CastleBank;
                     delete castleWin;
                     redrawTownScreen();
                 }
@@ -6997,12 +6997,12 @@ void townManager::moveHero(town* fromTown, town* toTown)
 // below. Keep push_back.
 // DC 8276..8281 record the castle-type stores as if / else if / else: one
 // scope for the unbraced first arm, then the else arm's nested if with its
-// own two unbraced arms. Retail likewise stores m_castleType in each arm; a
+// own two unbraced arms. Retail likewise stores castleType in each arm; a
 // single value-ternary assignment scores lower (99.90%).
 // DC 8622..8628, Mac retail and Windows retail all register the widgets in
 // place (retail calls vector begin/end, addWidget and memError here), not
 // through heroWindow::addWidgetsToMessageStream. Dreamcast's scopes record
-// every single-statement m_use8 else arm unbraced (one scope where a braced
+// every single-statement use8 else arm unbraced (one scope where a braced
 // arm has two) and no separate summoned-type statement before the strcpy
 // (8311..8314); restoring both lowers the root cb from 16062 to 16017, and
 // the in-place loop then keeps retail's calls (99.6416 -> 99.9657).
@@ -7049,20 +7049,20 @@ TCastleWindow::TCastleWindow()
         && (gpTownManager->currTown->hasBuilding(EXTRA_1_ID, false))
         && gpTownManager->currTown->summoningType != -1) {
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0, "TPCastl8.pcx", 0x800));
-        m_use8 = 1;
+        use8 = 1;
     } else {
         Widgets.push_back(new bitmapBorder(0, 0, 800, 600, 0, "TPCastl7.pcx", 0x800));
-        m_use8 = 0;
+        use8 = 0;
     }
 
     if (gpTownManager->currTown->hasBuilding(CASTLE_FORT_ID, false))
-        m_castleType = CASTLE_FORT_ID;
+        castleType = CASTLE_FORT_ID;
     else if (gpTownManager->currTown->hasBuilding(CASTLE_CITADEL_ID, false))
-        m_castleType = CASTLE_CITADEL_ID;
+        castleType = CASTLE_CITADEL_ID;
     else
-        m_castleType = CASTLE_CASTLE_ID;
+        castleType = CASTLE_CASTLE_ID;
 
-    Widgets.push_back(new textWidget(0, 0, 800, 30, g_neutralBuildingNames[m_castleType],
+    Widgets.push_back(new textWidget(0, 0, 800, 30, g_neutralBuildingNames[castleType],
                                  "bigfont.fnt", font::PRIMARY, 0, 1, 0, 8));
 
     Widgets.push_back(new bitmapBorder(271, 25, 23, 121, -1, "TPCaInfo.pcx",
@@ -7077,7 +7077,7 @@ TCastleWindow::TCastleWindow()
                                        0x800));
     Widgets.push_back(new bitmapBorder(665, 291, 23, 121, -1, "TPCaInfo.pcx",
                                        0x800));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new bitmapBorder(271, 424, 23, 121, -1, "TPCaInfo.pcx",
                                        0x800));
         Widgets.push_back(new bitmapBorder(665, 424, 23, 121, -1, "TPCaInfo.pcx",
@@ -7095,7 +7095,7 @@ TCastleWindow::TCastleWindow()
     Widgets.push_back(new bitmapBorder(563, 159, 100, 120, -1, gText, 0x800));
     Widgets.push_back(new bitmapBorder(169, 292, 100, 120, -1, gText, 0x800));
     Widgets.push_back(new bitmapBorder(563, 292, 100, 120, -1, gText, 0x800));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new bitmapBorder(169, 425, 100, 120, -1, gText, 0x800));
         strcpy(gText, g_townCastleDefNames[
                    gpGame->getAlignment(
@@ -7116,7 +7116,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0xd, 1, 0, 8));
     Widgets.push_back(new textWidget(408, 381, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0xe, 1, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(14, 514, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0xf, 1, 0, 8));
         Widgets.push_back(new textWidget(408, 514, 150, 20, getBuildingName(TOWN_DUNGEON, EXTRA_1_ID), "smalfont.fnt",
@@ -7137,7 +7137,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x25, 1, 0, 8));
     Widgets.push_back(new textWidget(408, 399, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x26, 1, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(14, 532, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x27, 1, 0, 8));
         Widgets.push_back(new textWidget(408, 532, 150, 20, NULL, "smalfont.fnt",
@@ -7160,7 +7160,7 @@ TCastleWindow::TCastleWindow()
                                      0x10));
     Widgets.push_back(new iconWidget(408, 309, 150, 70, 6, gText, 0, 0, false, 0,
                                      0x10));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new iconWidget(14, 442, 150, 70, 7, gText, 0, 0, false, 0,
                                      0x10));
         Widgets.push_back(new iconWidget(408, 442, 150, 70, 8, gText, EXTRA_1_ID, 0, false, 0,
@@ -7169,40 +7169,40 @@ TCastleWindow::TCastleWindow()
         Widgets.push_back(new iconWidget(210, 442, 150, 70, 7, gText, 0, 0, false, 0,
                                      0x10));
 
-    m_spriteWidget[0] = new iconWidget(169, 26, 99, 119, -1,
+    SpriteWidget[0] = new iconWidget(169, 26, 99, 119, -1,
                                      akCreatureTypeTraits[g_dwellingType[whichTown][gpTownManager->currentDwellingIDOff[0]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
-    m_spriteWidget[1] = new iconWidget(563, 26, 99, 119, -1,
+    SpriteWidget[1] = new iconWidget(563, 26, 99, 119, -1,
                                      akCreatureTypeTraits[g_dwellingType[whichTown][gpTownManager->currentDwellingIDOff[1]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
-    m_spriteWidget[2] = new iconWidget(169, 159, 99, 119, -1,
+    SpriteWidget[2] = new iconWidget(169, 159, 99, 119, -1,
                                      akCreatureTypeTraits[g_dwellingType[whichTown][gpTownManager->currentDwellingIDOff[2]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
-    m_spriteWidget[3] = new iconWidget(563, 159, 99, 119, -1,
+    SpriteWidget[3] = new iconWidget(563, 159, 99, 119, -1,
                                      akCreatureTypeTraits[g_dwellingType[whichTown][gpTownManager->currentDwellingIDOff[3]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
-    m_spriteWidget[4] = new iconWidget(169, 292, 99, 119, -1,
+    SpriteWidget[4] = new iconWidget(169, 292, 99, 119, -1,
                                      akCreatureTypeTraits[g_dwellingType[whichTown][gpTownManager->currentDwellingIDOff[4]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
-    m_spriteWidget[5] = new iconWidget(563, 292, 99, 119, -1,
+    SpriteWidget[5] = new iconWidget(563, 292, 99, 119, -1,
                                      akCreatureTypeTraits[g_dwellingType[whichTown][gpTownManager->currentDwellingIDOff[5]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
-    if (m_use8) {
-        m_spriteWidget[6] = new iconWidget(169, 425, 99, 119, -1,
+    if (use8) {
+        SpriteWidget[6] = new iconWidget(169, 425, 99, 119, -1,
                                      akCreatureTypeTraits[g_dwellingType[whichTown][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
-        m_spriteWidget[7] = new iconWidget(563, 425, 99, 119, -1,
+        SpriteWidget[7] = new iconWidget(563, 425, 99, 119, -1,
                                      akCreatureTypeTraits[
                      gpTownManager->currTown->summoningType].m_sprite_name,
                                      0, 2, false, 0, 0x12);
-        Widgets.push_back(m_spriteWidget[7]);
+        Widgets.push_back(SpriteWidget[7]);
     } else
-        m_spriteWidget[6] = new iconWidget(365, 425, 99, 119, -1,
+        SpriteWidget[6] = new iconWidget(365, 425, 99, 119, -1,
                                      akCreatureTypeTraits[g_dwellingType[whichTown][gpTownManager->currentDwellingIDOff[6]]].m_sprite_name,
                                      0, 2, false, 0, 0x12);
 
     for (int i = 0; i < TOWN_DWELLING_COUNT; ++i)
-        Widgets.push_back(m_spriteWidget[i]);
+        Widgets.push_back(SpriteWidget[i]);
 
     Widgets.push_back(new textWidget(14, 24, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x19, 1, 0, 8));
@@ -7216,7 +7216,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x1d, 1, 0, 8));
     Widgets.push_back(new textWidget(408, 290, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x1e, 1, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(14, 423, 150, 20, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x1f, 1, 0, 8));
         Widgets.push_back(new textWidget(408, 423, 150, 20, NULL, "smalfont.fnt",
@@ -7231,7 +7231,7 @@ TCastleWindow::TCastleWindow()
     Widgets.push_back(new border(404, 155, 386, 126, 0x14, 1));
     Widgets.push_back(new border(10, 288, 386, 126, 0x15, 1));
     Widgets.push_back(new border(404, 288, 386, 126, 0x16, 1));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new border(10, 421, 386, 126, 0x17, 1));
         Widgets.push_back(new border(404, 421, 386, 126, 0x18, 1));
     } else
@@ -7249,7 +7249,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x2d, 2, 0, 8));
     Widgets.push_back(new textWidget(694, 292, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x2e, 2, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 425, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x2f, 2, 0, 8));
         Widgets.push_back(new textWidget(694, 425, 91, 30, NULL, "smalfont.fnt",
@@ -7270,7 +7270,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x35, 2, 0, 8));
     Widgets.push_back(new textWidget(694, 312, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x36, 2, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 445, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x37, 2, 0, 8));
         Widgets.push_back(new textWidget(694, 445, 91, 30, NULL, "smalfont.fnt",
@@ -7291,7 +7291,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x6d, 2, 0, 8));
     Widgets.push_back(new textWidget(694, 333, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x6e, 2, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 466, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x6f, 2, 0, 8));
         Widgets.push_back(new textWidget(694, 466, 91, 30, NULL, "smalfont.fnt",
@@ -7312,7 +7312,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x75, 2, 0, 8));
     Widgets.push_back(new textWidget(694, 353, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x76, 2, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 486, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x77, 2, 0, 8));
         Widgets.push_back(new textWidget(694, 486, 91, 30, NULL, "smalfont.fnt",
@@ -7333,7 +7333,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x7d, 2, 0, 8));
     Widgets.push_back(new textWidget(694, 374, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x7e, 2, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 507, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x7f, 2, 0, 8));
         Widgets.push_back(new textWidget(694, 507, 91, 30, NULL, "smalfont.fnt",
@@ -7354,7 +7354,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x85, 2, 0, 8));
     Widgets.push_back(new textWidget(694, 394, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x86, 2, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 527, 91, 30, NULL, "smalfont.fnt",
                                      font::PRIMARY, 0x87, 2, 0, 8));
         Widgets.push_back(new textWidget(694, 527, 91, 30, "0", "smalfont.fnt",
@@ -7375,7 +7375,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x3d, 0, 0, 8));
     Widgets.push_back(new textWidget(694, 292, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3e, 0, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 425, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x3f, 0, 0, 8));
         Widgets.push_back(new textWidget(694, 425, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_ATTACK_LABEL), "smalfont.fnt",
@@ -7396,7 +7396,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x45, 0, 0, 8));
     Widgets.push_back(new textWidget(694, 312, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x46, 0, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 445, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x47, 0, 0, 8));
         Widgets.push_back(new textWidget(694, 445, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_DEFENSE_LABEL), "smalfont.fnt",
@@ -7417,7 +7417,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x4d, 0, 0, 8));
     Widgets.push_back(new textWidget(694, 333, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4e, 0, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 466, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
                                      font::PRIMARY, 0x4f, 0, 0, 8));
         Widgets.push_back(new textWidget(694, 466, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_DAMAGE), "smalfont.fnt",
@@ -7438,7 +7438,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x55, 0, 0, 8));
     Widgets.push_back(new textWidget(694, 353, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x56, 0, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 486, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
                                      font::PRIMARY, 0x57, 0, 0, 8));
         Widgets.push_back(new textWidget(694, 486, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_HEALTH), "smalfont.fnt",
@@ -7459,7 +7459,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x5d, 0, 0, 8));
     Widgets.push_back(new textWidget(694, 374, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5e, 0, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 507, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
                                      font::PRIMARY, 0x5f, 0, 0, 8));
         Widgets.push_back(new textWidget(694, 507, 91, 30, g_generalText->GetText(GENERAL_TEXT_VIEW_ARMY_SPEED), "smalfont.fnt",
@@ -7480,7 +7480,7 @@ TCastleWindow::TCastleWindow()
                                      font::PRIMARY, 0x65, 0, 0, 8));
     Widgets.push_back(new textWidget(694, 394, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x66, 0, 0, 8));
-    if (m_use8) {
+    if (use8) {
         Widgets.push_back(new textWidget(300, 527, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
                                      font::PRIMARY, 0x67, 0, 0, 8));
         Widgets.push_back(new textWidget(694, 527, 91, 30, g_generalText->GetText(GENERAL_TEXT_TOWN_GROWTH_LABEL), "smalfont.fnt",
@@ -7607,7 +7607,7 @@ void TCastleWindow::setRolloverText(message& msg)
                        g_resourceHelpIndices[msg.codeY - RESOURCE_BORDER_ID]].m_text);
             break;
         case DIALOG_RETURN_CLOSE:
-            sprintf(gText, g_castleInfo[6], g_neutralBuildingNames[m_castleType]);
+            sprintf(gText, g_castleInfo[6], g_neutralBuildingNames[castleType]);
             break;
         default:
             strcpy(gText, "");
@@ -7637,7 +7637,7 @@ void TCastleWindow::recruit(int i)
             memError();
         gpExec->doDialog(g_recruitUnit);
         delete g_recruitUnit;
-        m_castleBank->update(true, true);
+        CastleBank->update(true, true);
         sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                 gpTownManager->currTown->population[dwelling]);
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT, i + 0x21,
@@ -7749,7 +7749,7 @@ int TCastleWindow::windowHandler(message& msg)
                     memError();
                 gpExec->doDialog(g_recruitUnit);
                 delete g_recruitUnit;
-                m_castleBank->update(true, true);
+                CastleBank->update(true, true);
                 sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                         gpTownManager->currTown->summoningPopulation);
                 broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
@@ -7813,9 +7813,9 @@ int TCastleWindow::windowHandler(message& msg)
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         for (int i = 0; i < TOWN_DWELLING_COUNT; i++)
-            m_spriteWidget[i]->nextRandomFrame();
-        if (m_use8)
-            m_spriteWidget[TOWN_DWELLING_COUNT]->nextRandomFrame();
+            SpriteWidget[i]->nextRandomFrame();
+        if (use8)
+            SpriteWidget[TOWN_DWELLING_COUNT]->nextRandomFrame();
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     }
     return 1;
@@ -7888,7 +7888,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
         wellWin->broadcastMessage(msg);
     }
 
-    if (wellWin->m_use8) {
+    if (wellWin->use8) {
         sprintf(gText, "%s %d", g_generalText->GetText(GENERAL_TEXT_CREATURES_AVAILABLE_LABEL),
                 gpTownManager->currTown->summoningPopulation);
         msg.codeY = 0x28;
@@ -7939,7 +7939,7 @@ void townManager::setupWell(TCastleWindow* wellWin)
         }
     }
 
-    if (wellWin->m_use8) {
+    if (wellWin->use8) {
         TCreatureTypeTraits monInfo =
             akCreatureTypeTraits[gpTownManager->currTown->summoningType];
         sprintf(gText, "%d", monInfo.attackSkill);

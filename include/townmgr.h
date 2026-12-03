@@ -668,7 +668,7 @@ public:
     // +0x60. The Dreamcast fieldlist names it `use8` at its own 92,
     // four bytes below SpriteWidget's 100 and forty-four below
     // castleType's 132 - exactly this row's 0x60/0x68/0x88.
-    unsigned char m_use8;
+    unsigned char use8;
     // The preceding byte field and following four-byte field establish
     // this alignment gap; the reference layout retains the same boundary.
     char m_paddingBeforeCastleBank[0x3];
@@ -677,7 +677,7 @@ public:
     // ?Update@TResourceDisplay@@QAEXEE@Z through it to refresh the fort
     // page's resource bar after a purchase; the constructor does not
     // write it, so the window is handed the bar from outside.
-    TResourceDisplay* m_castleBank;
+    TResourceDisplay* CastleBank;
     TCastleWindow();
     virtual ~TCastleWindow();
     virtual int windowHandler(message& msg) OVERRIDE;   // slot 9, 0x5dcf80
@@ -687,12 +687,12 @@ private:
     // The constructor fills all eight BEFORE pushing any of them - the
     // eighth goes into the widget list on its own and a seven-trip
     // loop pushes the rest.
-    iconWidget* m_spriteWidget[8];
+    iconWidget* SpriteWidget[8];
     // +0x88, DC `castleType` - the fort tier whose name the page
     // header prints. int rather than the DC's type_building_id for the
     // reason town.h's get_horde gives: this header does not see that
     // enum, and an enum member would need a cast at the one read.
-    int m_castleType;
+    int castleType;
     // Retail 0x5dcbf0. NOT virtual: 0x5dcbf0 appears in no vtable and in
     // no .rdata cell image-wide, and its one caller (the page's own
     // WindowHandler at 0x5dd2f9) reaches it with a direct call.
