@@ -47,8 +47,20 @@ contribution by contribution:
                  until the target is placed
   rsrc        resource bytes (raw, relative to the section)
 
-Informational only: `code-nonexact` (differing bytes inside functions the
-ledger scores below 100), `raw-<section>`/`size` (the plain file
+Informational only: three figures about the functions the ledger scores
+below 100 (and their exception funclets). `code-nonexact-size` is the retail
+bytes that sit in them. `code-nonexact` compares each one position by
+position at its retail address, byte i against byte i over the candidate
+section's size, a relocated field by its target: one instruction more or
+fewer makes every byte behind it differ, and a candidate function longer than
+retail's is read against what follows retail's. `code-nonexact-aligned` is
+what differs once the two functions are aligned instruction by instruction
+(`aligned_difference`): the bytes of instructions without a counterpart and
+the differing bytes of the aligned ones. The function scores are the same
+kind of alignment computed on the objects, in instructions and with partial
+credit; this one is computed on the linked candidate at retail's addresses,
+in bytes, so a relocated field is checked against retail's layout as well.
+Also informational: `raw-<section>`/`size` (the plain file
 comparison, which becomes meaningful once the layout agrees),
 `initializers` (entries of the CRT's C++ initializer table that have no
 counterpart in the other image; `--detail initializers` lists them per
@@ -1467,6 +1479,208 @@ def compare(c: Contribution, expected: Pe, candidate: Pe, translate: Translator,
     return differing, unknown, elsewhere
 
 
+# ------------------------------------------------- aligned comparison ---
+
+@dataclass
+class _Insn:
+    """One decoded instruction or table entry of a function: its offset and
+    size, what it is (the alignment key: the instruction's mnemonic, a
+    table entry, a table byte), its bytes with the fields that move with
+    the layout masked, and those fields as (position, width, kind, value):
+    `branch` a relative target, `address` an absolute one."""
+    offset: int
+    size: int
+    key: object
+    masked: bytes = b""
+    fields: tuple = ()
+
+    @property
+    def layout(self) -> tuple:
+        return tuple((p, w, k) for p, w, k, _v in self.fields)
+
+
+def _decode_function(code: bytes, start: int, image: Pe) -> list[_Insn]:
+    """`code` (a function at RVA `start` of `image`) as instructions. A
+    relative branch's displacement and a 32-bit operand that holds an
+    address of the image are masked: both follow the layout. The switch
+    tables VC6 puts behind a function's code (from the lowest address of
+    the function that an instruction's displacement names to its end) are
+    entries of their own: a dword that points into the function, else a
+    byte."""
+    import capstone
+    from capstone import x86 as cx
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    md.detail = True
+    end = len(code)
+    inside = lambda value: start <= value - image.base < start + end
+    address = lambda value: value >= image.base and image.inside(value - image.base)
+    out: list[_Insn] = []
+    tables = end
+    off = 0
+    while off < end:
+        if off >= tables:
+            value = struct.unpack_from("<I", code, off)[0] if off + 4 <= end else 0
+            if inside(value):
+                out.append(_Insn(off, 4, "table", bytes(4), ((0, 4, "address", value),)))
+                off += 4
+            else:
+                out.append(_Insn(off, 1, "byte", code[off:off + 1]))
+                off += 1
+            continue
+        insn = next(md.disasm(code[off:off + 15], image.base + start + off, 1), None)
+        if insn is None or off + insn.size > min(end, tables):
+            out.append(_Insn(off, 1, "byte", code[off:off + 1]))
+            off += 1
+            continue
+        raw = bytearray(insn.bytes)
+        fields = []
+        enc = insn.encoding
+        relative = (insn.group(capstone.CS_GRP_JUMP) or insn.group(capstone.CS_GRP_CALL)
+                    or insn.id in (cx.X86_INS_LOOP, cx.X86_INS_LOOPE, cx.X86_INS_LOOPNE)) \
+            and len(insn.operands) == 1 and insn.operands[0].type == cx.X86_OP_IMM
+        if relative and enc.imm_size in (1, 4):
+            fields.append((enc.imm_offset, enc.imm_size, "branch",
+                           insn.operands[0].imm & 0xFFFFFFFF))
+        elif enc.imm_size == 4:
+            value = struct.unpack_from("<I", raw, enc.imm_offset)[0]
+            if address(value):
+                fields.append((enc.imm_offset, 4, "address", value))
+        if enc.disp_size == 4:
+            value = struct.unpack_from("<I", raw, enc.disp_offset)[0]
+            if address(value):
+                fields.append((enc.disp_offset, 4, "address", value))
+                if inside(value):
+                    tables = min(tables, value - image.base - start)
+        for position, width, _kind, _value in fields:
+            raw[position:position + width] = bytes(width)
+        out.append(_Insn(off, insn.size, insn.id, bytes(raw), tuple(sorted(fields))))
+        off += insn.size
+    return out
+
+
+def aligned_difference(c: Contribution, retail_size: int, expected: Pe, candidate: Pe,
+                       translate: Translator, identities: Identities) -> int:
+    """The bytes of one code contribution that differ from retail's function
+    when the two are aligned instruction by instruction, the way the
+    function scores align them, instead of position by position.
+
+    `compare` reads byte i of the candidate against byte i of retail, so one
+    instruction more or fewer makes everything behind it differ. Here both
+    functions are decoded (`_decode_function`) and their instruction
+    sequences aligned: the equal instructions first, then those between
+    them by mnemonic. An instruction without a counterpart
+    counts whole (a replaced stretch counts the longer side), so a function
+    that grew or shrank counts what was added or removed and nothing for
+    the shift behind it. An aligned pair counts the bytes in which the two
+    encodings differ (a different register is one byte); a branch or table
+    entry inside the function differs when the two targets are not aligned
+    with each other, and a relocated field differs as in `compare` (its
+    target must stand for retail's), each by its own width. `retail_size`
+    is retail's extent of the function (the census's), which may differ
+    from the candidate's."""
+    import difflib
+    got = candidate.read_at(c.candidate - candidate.base, c.size)
+    want = expected.read_at(c.retail, retail_size)
+    if got is None or want is None or len(got) < c.size or len(want) < retail_size:
+        return max(c.size, retail_size)
+    # A section's raw size includes the fill behind its last instruction
+    # and the census's extent does not: neither side's fill is compared.
+    got, want = got.rstrip(b"\x90\xcc"), want.rstrip(b"\x90\xcc")
+    size, retail_size = len(got), len(want)
+    ours = _decode_function(got, c.candidate - candidate.base, candidate)
+    theirs = _decode_function(want, c.retail, expected)
+    relocs = {reloc.site: reloc for reloc in _fields(c)}
+    unit = unit_of(c.tag)
+    own_theirs = lambda value: 0 <= value - expected.base - c.retail < retail_size
+    own_ours = lambda value: 0 <= value - c.candidate < size
+
+    def count(exact_first: bool) -> int:
+        # Where an offset of either function stands in the alignment: the index
+        # of its aligned pair, or the gap between two pairs it lies in.
+        place_theirs: dict[int, tuple] = {}
+        place_ours: dict[int, tuple] = {}
+        pairs = []
+        differing = 0
+
+        def align(a0: int, a1: int, b0: int, b1: int, key) -> list[tuple[int, int, int, int]]:
+            """Pair the instructions whose `key` agrees; return the stretches between."""
+            matcher = difflib.SequenceMatcher(None, [key(i) for i in theirs[a0:a1]],
+                                              [key(i) for i in ours[b0:b1]], autojunk=False)
+            rest = []
+            for tag, i0, i1, j0, j1 in matcher.get_opcodes():
+                if tag != "equal":
+                    rest.append((a0 + i0, a0 + i1, b0 + j0, b0 + j1))
+                    continue
+                for a, b in zip(range(a0 + i0, a0 + i1), range(b0 + j0, b0 + j1)):
+                    place_theirs[theirs[a].offset] = ("pair", len(pairs))
+                    place_ours[ours[b].offset] = ("pair", len(pairs))
+                    pairs.append((theirs[a], ours[b]))
+            return rest
+
+        stretches = [(0, len(theirs), 0, len(ours))]
+        if exact_first:
+            stretches = align(*stretches[0], lambda i: (i.key, i.masked, i.layout))
+        for a0, a1, b0, b1 in stretches:
+            for a0, a1, b0, b1 in align(a0, a1, b0, b1, lambda i: i.key):
+                for a in range(a0, a1):
+                    place_theirs[theirs[a].offset] = ("gap", len(pairs))
+                for b in range(b0, b1):
+                    place_ours[ours[b].offset] = ("gap", len(pairs))
+                differing += max(sum(i.size for i in theirs[a0:a1]),
+                                 sum(i.size for i in ours[b0:b1]))
+        for theirs_insn, ours_insn in pairs:
+            if theirs_insn.layout != ours_insn.layout or theirs_insn.size != ours_insn.size:
+                # two encodings of one mnemonic: the bytes they do not share
+                shared = sum(block.size for block in difflib.SequenceMatcher(
+                    None, theirs_insn.masked, ours_insn.masked,
+                    autojunk=False).get_matching_blocks())
+                differing += max(theirs_insn.size, ours_insn.size) - shared
+                continue
+            differing += sum(1 for x, y in zip(theirs_insn.masked, ours_insn.masked) if x != y)
+            for (position, width, kind, want_value), (_p, _w, _k, got_value) in zip(
+                    theirs_insn.fields, ours_insn.fields):
+                if own_theirs(want_value) or own_ours(got_value):
+                    # inside the function: the two targets must be aligned
+                    # (an offset that is no instruction of the alignment, such as
+                    # a table in the middle of hand-written code, stands for itself)
+                    a = want_value - expected.base - c.retail
+                    b = got_value - c.candidate
+                    if place_theirs.get(a, a) != place_ours.get(b, b):
+                        differing += width
+                    continue
+                reloc = relocs.get(ours_insn.offset + position)
+                if reloc is None or width != 4 \
+                        or c.obj.symbols[reloc.symbol_index].section < 0:
+                    # not a relocated field: the same distance or the same value
+                    same = (want_value - expected.base - c.retail - theirs_insn.offset
+                            == got_value - c.candidate - ours_insn.offset) \
+                        if kind == "branch" else want_value == got_value
+                    differing += 0 if same else width
+                    continue
+                got_target = (got_value - candidate.base) & 0xFFFFFFFF
+                retail_target = (want_value - expected.base) & 0xFFFFFFFF
+                addend = _addend(c, reloc)
+                symbol = c.obj.symbols[reloc.symbol_index]
+                if symbol.name.startswith("."):
+                    targets = translate(got_target)
+                else:
+                    targets = {retail + addend
+                               for retail in translate(got_target - addend, end=False)}
+                if retail_target in targets or not targets:
+                    continue                  # equal, or not comparable yet (`untranslated`)
+                named = identities.lookup(unit, symbol.name, symbol.storage_class == 3)
+                if named and retail_target - addend in named:
+                    continue                  # the target's own placement finding
+                differing += 4
+        return differing
+
+    # Two alignments, the better one counts: the equal instructions first and
+    # what lies between them by mnemonic (an added `push` beside an equal
+    # one), or everything by mnemonic (a function whose registers differ
+    # throughout has few equal instructions, and those mislead).
+    return min(count(True), count(False))
+
+
 # ----------------------------------------------------------------- driver ---
 
 # --------------------------------------------------- dynamic initializers ---
@@ -2076,9 +2290,11 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     linked = [c for c in contribs.values() if c.candidate is not None]
     translate = Translator(linked, symbols, identities, expected, candidate, slots)
     scores = ledger_scores()
-    for region in ("code-exact", "code-nonexact", "code-unplaced", "data",
+    for region in ("code-exact", "code-nonexact", "code-nonexact-size",
+                   "code-nonexact-aligned", "code-unplaced", "data",
                    "data-unplaced", "untranslated", "target-elsewhere"):
         counts[region] = 0
+    census = dict(retail_code())
     seen: set[tuple[int, int | None]] = set()
     unplaced: dict[tuple[str, str], int] = {}
     covered: list[tuple[int, int]] = []
@@ -2109,15 +2325,28 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
         if unknown:
             details["untranslated"].append(f"{c.retail + expected.base:#x} {c.tag} {c.name}: "
                                            f"{unknown} field(s)")
+        nonexact = c.code and (scores.get(c.retail, 100.0) < 100.0 or c.nonexact)
+        if nonexact:
+            # the function's retail extent, and what differs once the two
+            # are aligned (`diff` compares position by position)
+            extent = census.get(c.retail, c.size) if c.retail in scores else c.size
+            aligned = aligned_difference(c, extent, expected, candidate, translate,
+                                         identities) if diff or extent != c.size else 0
+            counts["code-nonexact-size"] += extent
+            counts["code-nonexact-aligned"] += aligned
+            if diff or aligned:
+                details["code-nonexact"].append(
+                    f"{c.retail + expected.base:#x} {c.tag} {c.name}: {diff} B position by "
+                    f"position, {aligned} B aligned, of {extent} B"
+                    + (f" (candidate {c.size} B)" if extent != c.size else ""))
+            counts["code-nonexact"] += diff
+            continue
         if not diff:
             continue
         line = f"{c.retail + expected.base:#x} {c.tag} {c.name}: {diff} B"
         if not c.code:
             counts["data"] += diff
             details["data"].append(line)
-        elif scores.get(c.retail, 100.0) < 100.0 or c.nonexact:
-            counts["code-nonexact"] += diff
-            details["code-nonexact"].append(line)
         else:
             counts["code-exact"] += diff
             details["code-exact"].append(line)
@@ -2228,7 +2457,8 @@ STATE = ROOT / _image_path("config/link_state.tsv")
 #: Regions recorded for the README, in order: the gated and tracked
 #: regions, the informational ones the progress line uses, and its
 #: denominators.
-STATE_REGIONS = GATED + TRACKED + ("code-nonexact", "initializers",
+STATE_REGIONS = GATED + TRACKED + ("code-nonexact", "code-nonexact-size",
+                                   "code-nonexact-aligned", "initializers",
                                    "retail-code", "retail-data", "retail-rsrc")
 STATE_HEADER = ("# The last full build's `homm3 verify link-diff` counts for this image, which\n"
                 "# the README's linked-executable line renders. Rewritten by every full\n"
@@ -2246,16 +2476,34 @@ def read_state(path: Path = STATE) -> dict[str, int]:
     return read_ceiling(path)
 
 
+def _nonexact(state: dict[str, int]) -> tuple[int, int | None]:
+    """(what the inside of the non-exact functions costs the code share,
+    the bytes that sit in them): the bytes that differ once each function
+    is aligned with retail's, when the state has them; a state written
+    before that figure existed has only the position-by-position count."""
+    if "code-nonexact-aligned" in state and "code-nonexact-size" in state:
+        return state["code-nonexact-aligned"], state["code-nonexact-size"]
+    return state.get("code-nonexact", 0), None
+
+
 def readme_summary(state: dict[str, int]) -> str | None:
     """The headline's short form: the share of retail code and initialized
-    data that the linked candidate has right, contribution by contribution."""
+    data that the linked candidate has right, contribution by contribution.
+    Inside a function that is not yet exact, what counts against the share
+    is the bytes that differ once it is aligned with retail's function; the
+    parenthesis says how many bytes sit in such functions and how many of
+    them differ."""
     if not state.get("retail-code") or not state.get("retail-data"):
         return None
-    code_off = sum(state.get(name, 0) for name in
-                   ("code-exact", "code-unplaced", "code-absent", "code-nonexact"))
+    differing, inside = _nonexact(state)
+    code_off = differing + sum(state.get(name, 0) for name in
+                               ("code-exact", "code-unplaced", "code-absent"))
     data_off = state.get("data", 0) + state.get("data-unplaced", 0)
     code, data = state["retail-code"], state["retail-data"]
-    return (f"code {100.0 * max(code - code_off, 0) / code:.1f}%, "
+    note = "" if inside is None else (
+        f" ({inside:,} bytes sit in functions that are not yet exact; "
+        f"{differing:,} of those bytes differ)")
+    return (f"code {100.0 * max(code - code_off, 0) / code:.1f}%{note}, "
             f"data {100.0 * max(data - data_off, 0) / data:.1f}%")
 
 
@@ -2269,13 +2517,22 @@ def readme_line(state: dict[str, int]) -> str | None:
         return None
     code = state["retail-code"]
     placement = state["code-exact"] + state["code-unplaced"] + state["code-absent"]
-    code_off = placement + state["code-nonexact"]
+    differing, inside = _nonexact(state)
+    code_off = placement + differing
     data = state["retail-data"]
     data_off = state["data"] + state["data-unplaced"]
     rsrc = state.get("rsrc")
     pct = lambda off, total: 100.0 * max(total - off, 0) / total if total else 0.0
+    if inside is None:
+        nonexact = ""
+    else:
+        nonexact = (f"{inside:,} bytes sit in functions that are not yet exact, and "
+                    f"{differing:,} of those bytes differ when each function is aligned "
+                    f"with retail's instruction by instruction ({state['code-nonexact']:,} "
+                    f"read position by position, where one instruction more or fewer "
+                    f"shifts everything behind it); ")
     parts = [f"**Linked executable vs retail:** code {pct(code_off, code):.1f}% "
-             f"({code_off:,} of {code:,} bytes differ or are misplaced; "
+             f"({code_off:,} of {code:,} bytes differ or are misplaced; {nonexact}"
              f"{pct(placement, code):.1f}% leaving aside the inside of non-exact "
              f"functions), data {pct(data_off, data):.1f}% ({data_off:,} of "
              f"{data:,} initialized bytes)"]

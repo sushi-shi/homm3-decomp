@@ -951,6 +951,142 @@ class LinkStateTest(unittest.TestCase):
         self.assertIsNone(link_diff.readme_summary({}))
         self.assertIsNone(link_diff.readme_line({}))
 
+    #: 400 retail bytes sit in non-exact functions; read position by position
+    #: 140 of them differ, aligned with retail's functions 15 do.
+    ALIGNED = dict(COUNTS, **{"code-nonexact-size": 400, "code-nonexact-aligned": 15})
+
+    def test_the_aligned_figures_are_state_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "link_state.tsv"
+            link_diff.write_state(link_diff.Report(dict(self.ALIGNED), {}), path)
+            text = path.read_text()
+            state = link_diff.read_state(path)
+        self.assertEqual(state, self.ALIGNED)
+        # beside the position-by-position count, which stays
+        self.assertIn("code-nonexact\t140\ncode-nonexact-size\t400\n"
+                      "code-nonexact-aligned\t15\n", text)
+
+    def test_summary_counts_the_bytes_that_differ_and_says_where_they_sit(self):
+        # code: 10 + 20 + 30 placement + 15 that differ inside = 75 of 1000
+        self.assertEqual(
+            link_diff.readme_summary(self.ALIGNED),
+            "code 92.5% (400 bytes sit in functions that are not yet exact; "
+            "15 of those bytes differ), data 80.0%")
+
+    def test_line_reports_both_figures_and_keeps_the_placement_share(self):
+        line = link_diff.readme_line(self.ALIGNED)
+        self.assertIn("code 92.5% (75 of 1,000 bytes differ or are misplaced; ", line)
+        self.assertIn("400 bytes sit in functions that are not yet exact, and 15 of those "
+                      "bytes differ when each function is aligned with retail's instruction "
+                      "by instruction (140 read position by position, where one instruction "
+                      "more or fewer shifts everything behind it); ", line)
+        self.assertIn("94.0% leaving aside the inside of non-exact functions", line)
+
+    def test_a_state_without_the_aligned_rows_renders_as_before(self):
+        # an image whose state predates the figure: the position-by-position count
+        state = dict(self.ALIGNED)
+        del state["code-nonexact-aligned"]
+        self.assertEqual(link_diff.readme_summary(state), "code 80.0%, data 80.0%")
+        line = link_diff.readme_line(state)
+        self.assertIn("code 80.0% (200 of 1,000 bytes", line)
+        self.assertNotIn("not yet exact", line)
+
+
+class AlignedDifferenceTest(unittest.TestCase):
+    """`aligned_difference`: a function against retail's, instruction by instruction."""
+
+    IDS = type("Ids", (), {"lookup": lambda self, *a, **k: set()})()
+
+    def measure(self, ours: bytes, theirs: bytes, *, relocs=(), translate=None,
+                retail=0x1800):
+        obj = _Obj()
+        raw = bytearray(ours)
+        for site, _name, _typ in relocs:
+            raw[site:site + 4] = bytes(4)             # the object's addend: none
+        code = obj.section(raw)
+        for site, name, typ in relocs:
+            obj.reloc(code, site, obj.symbol(name, 0), typ)
+        f = obj.contribution("x.obj", code, candidate=0x401000, retail=retail)
+        candidate = _Memory({0x1000: ours}, sections=_LAYOUT)
+        expected = _Memory({retail: theirs}, sections=_LAYOUT)
+        translate = translate or (lambda rva, end=True: set())
+        both = (link_diff.aligned_difference(f, len(theirs), expected, candidate, translate,
+                                             self.IDS),
+                link_diff.compare(f, expected, candidate, translate, self.IDS)[0]
+                if len(ours) <= len(theirs) else None)
+        return both
+
+    #: push ebp; mov ebp, esp; mov eax, [ebp+8]; add eax, [ebp+12]; pop ebp; ret
+    BODY = bytes.fromhex("55 8bec 8b4508 03450c 5d c3")
+
+    def test_equal_functions_differ_nowhere(self):
+        self.assertEqual(self.measure(self.BODY, self.BODY), (0, 0))
+
+    def test_an_added_instruction_counts_itself_not_the_shift_behind_it(self):
+        # the candidate saves esi as well: one byte more, everything behind shifted
+        ours = self.BODY[:1] + b"\x56" + self.BODY[1:]
+        aligned, _ = self.measure(ours, self.BODY)
+        self.assertEqual(aligned, 1)
+        # and the other way round: retail has the instruction, the candidate lacks it.
+        # Position by position every byte behind it differs.
+        aligned, positional = self.measure(self.BODY, ours)
+        self.assertEqual(aligned, 1)
+        self.assertGreater(positional, 5)
+
+    def test_another_register_is_the_bytes_of_its_encoding(self):
+        # mov eax, [ebp+8] against mov ecx, [ebp+8]: one ModRM byte
+        ours = self.BODY.replace(bytes.fromhex("8b4508"), bytes.fromhex("8b4d08"))
+        self.assertEqual(self.measure(ours, self.BODY), (1, 1))
+
+    def test_an_instruction_without_a_counterpart_counts_whole(self):
+        # add eax, [ebp+12] replaced by imul eax, [ebp+12] (one byte longer)
+        ours = self.BODY.replace(bytes.fromhex("03450c"), bytes.fromhex("0faf450c"))
+        aligned, _ = self.measure(ours, self.BODY)
+        self.assertEqual(aligned, 4)
+
+    def test_a_branch_over_an_added_instruction_is_equal_when_the_targets_align(self):
+        # test eax, eax; jz end; [nop;] inc eax; end: ret
+        theirs = bytes.fromhex("85c0 7401 40 c3")
+        ours = bytes.fromhex("85c0 7402 90 40 c3")
+        # the displacement differs (1 against 2) and both reach the aligned `ret`
+        self.assertEqual(self.measure(ours, theirs)[0], 1)
+        # a branch to another instruction than retail's differs by its displacement
+        wrong = bytes.fromhex("85c0 7400 40 c3")
+        self.assertEqual(self.measure(wrong, theirs), (1, 1))
+
+    def test_a_relocated_field_compares_its_target_not_its_bytes(self):
+        # mov eax, [global]; ret - the global lies elsewhere in the candidate
+        ours = b"\xa1" + struct.pack("<I", 0x406010) + b"\xc3"
+        theirs = b"\xa1" + struct.pack("<I", 0x405020) + b"\xc3"
+        relocs = [(1, "_global", None)]
+        stands_for = lambda rva, end=True: {0x5020} if rva == 0x6010 else set()
+        self.assertEqual(self.measure(ours, theirs, relocs=relocs, translate=stands_for),
+                         (0, 0))
+        elsewhere = lambda rva, end=True: {0x5024} if rva == 0x6010 else set()
+        self.assertEqual(self.measure(ours, theirs, relocs=relocs, translate=elsewhere),
+                         (4, 4))
+        # a target without a retail identity is `untranslated`, not a difference
+        self.assertEqual(self.measure(ours, theirs, relocs=relocs), (0, 0))
+
+    def test_switch_table_entries_follow_the_alignment(self):
+        # jmp [eax*4 + table]; case0: inc eax; ret; case1: [nop;] dec eax; ret; table
+        def function(base, extra):
+            code = bytes.fromhex("ff2485") + bytes(4) + bytes.fromhex("40 c3") \
+                + extra + bytes.fromhex("48 c3")
+            table = base + len(code)
+            code = code[:3] + struct.pack("<I", table) + code[7:]
+            return code + struct.pack("<II", base + 7, base + 9 + len(extra))
+        theirs = function(0x401800, b"")
+        ours = function(0x401000, b"\x90")
+        relocs = [(3, ".text", None), (len(ours) - 8, ".text", None),
+                  (len(ours) - 4, ".text", None)]
+        # the added nop and nothing else: the table and both entries are aligned
+        self.assertEqual(self.measure(ours, theirs, relocs=relocs)[0], 1)
+
+    def test_fill_behind_the_last_instruction_is_not_compared(self):
+        # the section's raw size includes its fill, the census's extent does not
+        self.assertEqual(self.measure(self.BODY + b"\x90" * 5, self.BODY)[0], 0)
+
 
 class MapReaderTest(unittest.TestCase):
     def test_symbol_names_may_contain_spaces(self):
