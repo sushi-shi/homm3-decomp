@@ -345,6 +345,33 @@ candidate, with the same definitions at the same places, keeps window's
 `CHeroWindowEx::OnWidgetDeselect`, which `adventureoptionswindow.obj`
 (second on the line) is the first to name.
 
+Measured further (2026-12-03, layout lane, `build/layoutC/s8/icf` gen5/run6,
+the candidate's own native-CRT LINK; the earlier cases above ran the same
+LINK under Wine's builtin runtime and agree): three identical functions
+`fa`/`fb`/`fc` in objects a, b, c, keepers that cannot fold, the entry in
+`main`, and an unrelated object `d`. Over all 24 orders of `main a b c`
+and six orders with `d`, the kept copy does not depend on the functions'
+names, but it does depend on unrelated objects: `d main a b c` keeps `b`,
+`main d a b c` keeps `c`, `d a b c main` keeps `a`. LINK.EXE imports
+`qsort` from MSVCRT (16 call sites), and a model of VC6's unstable `qsort`
+(insertion-free `shortsort` below nine elements: the first maximum is
+swapped to the end) reproduces the survivors: the code sections in link
+order, sorted by their contents, the survivor being the first of the
+equal run after the sort, fits 28 of the 30 cases; with the sort key's
+order fitted from the cases (`fa` lowest, the entry function next) it
+fits all 30. So the survivor of a fold group is a function of the whole
+sorted array (every code section's key and position), not of the group's
+own objects: no single source fact moves a survivor, and the game's
+survivors (121 order rows, the vtable slots) can only come out as retail's
+when the rest of the link input is retail's too. Open: which of LINK's
+`qsort` comparators is ICF's and what its key is (the comparators at
+0x427040, 0x427060, 0x4550b0, 0x458670 and 0x45aee0 each compare one
+dword); with the key, a simulation over the candidate's sections would
+predict every survivor. Renaming four CRT spellings in three late objects
+also moved survivors in unchanged early objects (`homm3 verify link-diff`
+against a control link, s9/c1 and u3): how symbol names enter the order is
+not yet explained.
+
 Another case of the same kind (2026-12-03): retail's 0x41bed0, in
 objnames' run (the fourth object), is the scalar deleting destructor that
 calls `~runtime_error` (0x4b6be0). It is `??_Gruntime_error`, which
