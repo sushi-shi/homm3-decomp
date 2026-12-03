@@ -1662,9 +1662,9 @@ hash changes reset the frame pump's and VideoClose's current-source MAX to
 CUR; their historical 92.9245% and 100% peaks remain available.
 
 All seven admitted Bink functions now match retail. Restoring the canonical
-playback aggregate and operation order closes playBink; the reviewed Windows
-sound-service visibility restores getBinkFilePtr's retained calls. Publishing
-the readiness predicate in the actual `g_needsUpdate` byte closes nextBinkFrame's
+playback aggregate and operation order closes PlayBink; the reviewed Windows
+sound-service visibility restores GetBinkFilePtr's retained calls. Publishing
+the readiness predicate in the actual `g_needsUpdate` byte closes NextBinkFrame's
 idle-return and shared-epilogue layout (see behavior-catalog D5). The pump
 search generator and disposable behavioral fixtures are retired; Git retains
 the earlier experiments. The unlocated three-argument DC `setPixelFormat`
@@ -1695,7 +1695,7 @@ retail comparison for 0x46aeb0 has 55 exact blocks, matching branches, calls
 and relocation destinations, and equal masked assembly. The RVA-based ledger
 audit retains all 4,752 rows and every HIST peak: this batch has one CUR gain
 and no CUR declines. Restoring Bink member names changes the own-source hashes
-of `nextBinkFrame` and `videoClose`, resetting their MAX values to their
+of `NextBinkFrame` and `videoClose`, resetting their MAX values to their
 unchanged current scores (0% and 38.1538%); their 92.9245% and 100% HIST peaks
 remain available. Every unchanged-source MAX is preserved.
 

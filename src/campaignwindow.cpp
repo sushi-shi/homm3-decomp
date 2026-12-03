@@ -288,7 +288,7 @@ TCampaignWindow::~TCampaignWindow()
         if (savedBinkState->m_bink) {
             memcpy(&BinkManager::g_playingBink, savedBinkState,
                 sizeof(BinkManager::g_playingBink));
-            BinkManager::closeBink();
+            BinkManager::CloseBink();
             memcpy(savedBinkState, &BinkManager::g_playingBink,
                 sizeof(BinkManager::g_playingBink));
         }
@@ -396,7 +396,7 @@ static int CampaignWindowHandler(message& msg)
                     sizeof(BinkManager::g_playingBink));
                 BinkManager::g_playingBink.m_paused = 0;
                 BinkPause(BinkManager::g_playingBink.m_bink, 0);
-                BinkManager::restartBink();
+                BinkManager::RestartBink();
             } else {
                 BinkManager::g_playingBink.m_paused = 1;
                 BinkPause(BinkManager::g_playingBink.m_bink, 1);

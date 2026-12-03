@@ -278,7 +278,7 @@ int videoPlay(int id, int x, int y, int w, int h)
                 && g_videoGameState != GAME_CONTEXT_COMPLETE))) {
         return SmackManager::playSmacker(id, x, y, w, h);
     }
-    return BinkManager::playBink(id, x, y, w, h);
+    return BinkManager::PlayBink(id, x, y, w, h);
 }
 
 VA(0x00597570, 0x75)
@@ -297,7 +297,7 @@ void videoOpen(int id, int x, int y, int w, int h, int loop, bool autoDraw,
                 && g_videoGameState != GAME_CONTEXT_COMPLETE)))
         openSmackerVideo(id, x, y, w, h, loop, autoDraw, advance);
     else
-        BinkManager::openBink(id, x, y, w, h, loop, autoDraw);
+        BinkManager::OpenBink(id, x, y, w, h, loop, autoDraw);
 }
 
 // The canonical helper chain:
@@ -310,7 +310,7 @@ void videoClose()
         videoResume();
     gpSoundManager->serviceSounds();
     SmackManager::closeSmacker();
-    BinkManager::closeBink();
+    BinkManager::CloseBink();
 }
 
 VA(0x005976e0, 0x5E)
@@ -327,7 +327,7 @@ void videoNextFrame()
     }
     if (BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) {
         if (!BinkManager::g_playingBink.m_paused)
-            BinkManager::nextBinkFrame();
+            BinkManager::NextBinkFrame();
     }
     g_insideNextFrame = 0;
 }
@@ -354,7 +354,7 @@ void videoDrawCurrentFrame()
     }
     if (BinkManager::g_playingBink.m_bink || BinkManager::g_playingBink.m_bink2) {
         if (!BinkManager::g_playingBink.m_paused)
-            BinkManager::drawCurrentBinkFrame();
+            BinkManager::DrawCurrentBinkFrame();
     }
 }
 
@@ -404,7 +404,7 @@ MAC_ADDRESS(0x25e948, 0x24)
 void videoRestart()
 {
     SmackManager::restartSmacker();
-    BinkManager::restartBink();
+    BinkManager::RestartBink();
 }
 
 VA(0x00597930, 0x5A)
@@ -580,7 +580,7 @@ MAC_ADDRESS(0x25ed20, 0x4c)
 void videoShutDown()
 {
     SmackManager::closeSmacker();
-    BinkManager::closeBink();
+    BinkManager::CloseBink();
     if (g_videoFile3)
         CloseHandle(g_videoFile3);
     if (g_videoFile2)

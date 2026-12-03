@@ -51,19 +51,19 @@ namespace BinkManager {
     extern bool g_playingBinkActive;
 
     // Raw DC GetBinkFilePtr public uses PAD (char*), matching its typed argument.
-    HBINK getBinkFilePtr(char* filename, int binkOptions);
-    void setPixelFormat(unsigned long redMask,
+    HBINK GetBinkFilePtr(char* filename, int binkOptions);
+    void SetPixelFormat(unsigned long redMask,
                         unsigned long greenMask,
                         unsigned long blueMask);
     // Raw DC OpenBink public proves bool; VideoOpen forwards the same
     // Boolean flag, and retail stores its low byte without normalization.
-    void openBink(int id, int x, int y, int w, int h, int loop,
+    void OpenBink(int id, int x, int y, int w, int h, int loop,
                   bool useDirtyRects);
-    void drawCurrentBinkFrame();
-    void restartBink();
-    void nextBinkFrame();
-    void closeBink();
-    int playBink(int id, int x, int y, int w, int h);
+    void DrawCurrentBinkFrame();
+    void RestartBink();
+    void NextBinkFrame();
+    void CloseBink();
+    int PlayBink(int id, int x, int y, int w, int h);
 } // namespace BinkManager
 SIZE(BinkManager::BinkManagerStruct, 48);
 

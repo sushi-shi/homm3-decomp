@@ -2248,7 +2248,7 @@ as one backend outcome, not independent evidence for each source model.
 
 ## Recover shared state before treating register swaps as allocator noise
 
-`BinkManager::playBink` (`0x44dd20`) reaches 100% after restoring the
+`BinkManager::PlayBink` (`0x44dd20`) reaches 100% after restoring the
 48-byte `BinkManagerStruct`, its namespace-global `playingBINK` object, and its
 `unsigned short* screen` member. Dreamcast's member/global records prove
 this layout; retail's field accesses and campaign-preview copies corroborate

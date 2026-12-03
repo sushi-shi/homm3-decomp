@@ -35,7 +35,7 @@ bool BinkManager::g_needsUpdate;
 DATA(0x00694d5c)
 bool BinkManager::g_playingBinkActive;
 
-// DC file-static bBinkSound; retail openBink writes this sound-enable gate.
+// DC file-static bBinkSound; retail OpenBink writes this sound-enable gate.
 DATA(0x00694d58)
 static int g_binkSound;
 
@@ -45,11 +45,11 @@ BinkManager::BinkManagerStruct BinkManager::g_playingBink;
 
 // DC SetPixelFormat(ulong, ulong, ulong), binkmanager.cpp:123, is a
 // four-byte no-op with no Windows caller. Windows selects Bink's format with
-// BinkDDSurfaceType in openBink and videoRealignBuffers; display-mask
+// BinkDDSurfaceType in OpenBink and videoRealignBuffers; display-mask
 // dispatch calls only ResourceManager and SmackManager.
 // E:\gamedcs\binkmanager.cpp:123
 DC_ADDRESS(0x050a80, 0x4)
-void BinkManager::setPixelFormat(unsigned long redMask, unsigned long greenMask,
+void BinkManager::SetPixelFormat(unsigned long redMask, unsigned long greenMask,
                                  unsigned long blueMask)
 {
 }
@@ -62,7 +62,7 @@ void BinkManager::setPixelFormat(unsigned long redMask, unsigned long greenMask,
 VA(0x0044d5a0, 0x283)
 DC_ADDRESS(0x050a7c, 0x4)
 MAC_ADDRESS(0x25d430, 0x27c)
-HBINK BinkManager::getBinkFilePtr(char* filename, int binkOptions)
+HBINK BinkManager::GetBinkFilePtr(char* filename, int binkOptions)
 {
     char name[40];
     int i;
@@ -120,7 +120,7 @@ HBINK BinkManager::getBinkFilePtr(char* filename, int binkOptions)
 VA(0x0044D830, 0x1A3)
 DC_ADDRESS(0x050a84, 0x4)
 MAC_ADDRESS(0x25d6ac, 0x19c)
-void BinkManager::openBink(int id, int x, int y, int w, int h, int loop,
+void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
                    bool useDirtyRects)
 {
     if (gbNoSound == 0 && gpSoundManager->ds != NULL
@@ -135,19 +135,19 @@ void BinkManager::openBink(int id, int x, int y, int w, int h, int loop,
     g_playingBink.m_paused = 0;
 
     if (g_videoDescriptors[id].m_smkAudioStem != "") {
-        g_playingBink.m_bink2 = BinkManager::getBinkFilePtr(
+        g_playingBink.m_bink2 = BinkManager::GetBinkFilePtr(
             g_videoDescriptors[id].m_smkAudioStem, BINKNOSKIP);
         if (!g_playingBink.m_bink2) {
-            BinkManager::closeBink();
+            BinkManager::CloseBink();
             return;
         }
     }
 
-    g_playingBink.m_bink = BinkManager::getBinkFilePtr(
+    g_playingBink.m_bink = BinkManager::GetBinkFilePtr(
         g_videoDescriptors[id].m_smkStem,
         g_videoDescriptors[id].m_noFrameSkip ? BINKNOSKIP : 0);
     if (!g_playingBink.m_bink) {
-        BinkManager::closeBink();
+        BinkManager::CloseBink();
         return;
     }
 
@@ -172,7 +172,7 @@ void BinkManager::openBink(int id, int x, int y, int w, int h, int loop,
 VA(0x0044d9e0, 0x6E)
 DC_ADDRESS(0x050a88, 0x4)
 MAC_ADDRESS(0x25d848, 0xe8)
-void BinkManager::drawCurrentBinkFrame()
+void BinkManager::DrawCurrentBinkFrame()
 {
     if (g_playingBink.m_bink && g_playingBinkActive) {
         if (g_playingBink.m_bink->FrameNum == 1)
@@ -190,7 +190,7 @@ void BinkManager::drawCurrentBinkFrame()
 VA(0x0044da50, 0x4D)
 DC_ADDRESS(0x050a8c, 0x4)
 MAC_ADDRESS(0x25d930, 0x78)
-void BinkManager::restartBink()
+void BinkManager::RestartBink()
 {
     if (g_playingBink.m_bink) {
         BinkGoto(g_playingBink.m_bink, 1, 1);
@@ -207,7 +207,7 @@ void BinkManager::restartBink()
 VA(0x0044DAA0, 0x21A)
 DC_ADDRESS(0x050a90, 0x4)
 MAC_ADDRESS(0x25d9a8, 0x278)  // dc-order-map + caller (smackmgr VideoNextFrame)
-void BinkManager::nextBinkFrame()
+void BinkManager::NextBinkFrame()
 {
     HBINK video = g_playingBink.m_bink;
     if (!video)
@@ -243,7 +243,7 @@ void BinkManager::nextBinkFrame()
             }
         } else {
             BinkGetSummary(video, &BinkSummary);
-            BinkManager::closeBink();
+            BinkManager::CloseBink();
             if (g_videoDescriptors[g_playingBink.m_id].m_fadeOnAbort)
                 gpWindowManager->fadeScreen(1, 4, 0);
             else
@@ -261,7 +261,7 @@ void BinkManager::nextBinkFrame()
 VA(0x0044dcc0, 0x60)
 DC_ADDRESS(0x050a94, 0x4)
 MAC_ADDRESS(0x25dc20, 0x9c)
-void BinkManager::closeBink()
+void BinkManager::CloseBink()
 {
     if (g_playingBink.m_bink) {
         BinkPause(g_playingBink.m_bink, 1);
@@ -290,7 +290,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h);
 VA(0x0044DD20, 0x227)
 DC_ADDRESS(0x050a98, 0x4)
 MAC_ADDRESS(0x25dcbc, 0x50)  // dc-order-map + caller (smackmgr VideoPlay)
-int BinkManager::playBink(int id, int x, int y, int w, int h)
+int BinkManager::PlayBink(int id, int x, int y, int w, int h)
 {
     gpSoundManager->m_playSounds = 1;
     unsigned char result = playBinkCore(id, x, y, w, h);
@@ -299,7 +299,7 @@ int BinkManager::playBink(int id, int x, int y, int w, int h)
     return result;
 }
 
-// Mac 0:0x25dd0c retains the modal loop separately from playBink's state wrapper.
+// Mac 0:0x25dd0c retains the modal loop separately from PlayBink's state wrapper.
 namespace BinkManager {
 
 MAC_ADDRESS(0x25dd0c, 0x240)
@@ -313,7 +313,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
 
     vh = h;
     vw = w;
-    BinkManager::openBink(id, x, y, vw, vh, 0, false);
+    BinkManager::OpenBink(id, x, y, vw, vh, 0, false);
     if (!g_playingBink.m_bink) {
         result = 0;
     } else {
@@ -361,7 +361,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
             if (videoNeedsUpdate())
                 videoDrawRects();
         }
-        BinkManager::closeBink();
+        BinkManager::CloseBink();
         if (aborted && g_videoDescriptors[id].m_fadeOnAbort)
             gpWindowManager->fadeScreen(1, 4, 0);
         else

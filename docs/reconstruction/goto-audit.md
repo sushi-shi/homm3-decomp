@@ -137,7 +137,7 @@ The dispatcher and playback pass adds these 49 removals:
 | Scholar and town events | 5 | DC-named `ScholarAwards` fallback state; direct end-game call/return |
 | `getSpellWorkChance` | 1 | Direct Dispel success return |
 | Mouse input and turn-duration chat | 2 | Position-handled flag and positive display scope |
-| `nextBinkFrame` | 2 | Positive video/frame readiness guard |
+| `NextBinkFrame` | 2 | Positive video/frame readiness guard |
 | Windows message pump | 2 | Outer event loop with peek-dispatch `continue` and iconic pump |
 | `earlySetup` | 4 | Two explicit head-tested loops |
 | `eventWindowHandler` | 3 | Per-answer stores and forward returns |

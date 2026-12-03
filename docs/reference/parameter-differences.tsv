@@ -4,8 +4,8 @@
 # default allocators). Leads for the matching work: the Dreamcast signature is the older build's.
 # deferred: a rename waiting for another rename (noted in the reason).
 function	definition	dc_offset	difference	dreamcast_parameters	our_parameters
-BinkManager::openBink	src/binkmanager.cpp:123	0x50a84	count		int id, int x, int y, int w, int h, int loop, bool useDirtyRects
-BinkManager::setPixelFormat	src/binkmanager.cpp:52	0x50a80	count		unsigned long redMask, unsigned long greenMask, unsigned long blueMask
+BinkManager::OpenBink	src/binkmanager.cpp:123	0x50a84	count		int id, int x, int y, int w, int h, int loop, bool useDirtyRects
+BinkManager::SetPixelFormat	src/binkmanager.cpp:52	0x50a80	count		unsigned long redMask, unsigned long greenMask, unsigned long blueMask
 CBitmapWidget::zBufferDraw	src/singleselectionpopups.cpp:265	0x12f1f8	count		unsigned short * zBuffer, int id
 CChatSlider::CChatSlider	src/singleselectionwindow.cpp:1753	0x148a48	types	int x, int y, int w, int h, int id, int num, void (__shcall *func)(int, heroWindow *), slider::EGraphics graf, int page	int x, int y, int w, int h, int id, int num, TSliderFunction func, EGraphics graphics, int page
 CCombatChatEdit::CCombatChatEdit	src/combatwindow.cpp:82	0x6a3ec	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, char * text, char * fontName, font::TColor color, font::EJustify justification, char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
