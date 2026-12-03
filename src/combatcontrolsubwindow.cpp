@@ -157,12 +157,12 @@ type_combat_sub_window::~type_combat_sub_window()
 // DC136/140 and their retained publics prove these empty virtual methods;
 // keep the bodies and original long arguments (JJ).
 DC_ADDRESS(0x064f60, 0x4)
-void type_combat_sub_window::setRollover(const char*)
+void type_combat_sub_window::set_rollover(const char*)
 {
 }
 
 DC_ADDRESS(0x064f64, 0x4)
-void type_combat_sub_window::setRolloverButtons(long, long)
+void type_combat_sub_window::set_rollover_buttons(long, long)
 {
 }
 
@@ -223,7 +223,7 @@ TCombatControlSubWindow::~TCombatControlSubWindow()
 
 // DC227..246 retains an empty derived override with the same JJ ABI.
 DC_ADDRESS(0x065270, 0x4)
-void TCombatControlSubWindow::setRolloverButtons(long, long)
+void TCombatControlSubWindow::set_rollover_buttons(long, long)
 {
 }
 
@@ -231,7 +231,7 @@ void TCombatControlSubWindow::setRolloverButtons(long, long)
 VA(0x0046bf50, 0x32)
 DC_ADDRESS(0x065274, 0x24)
 MAC_ADDRESS(0x078580, 0x5c)  // vtable 0x63d420 slot 1 + rollover widget at +0x34
-void TCombatControlSubWindow::setRollover(const char* new_text)
+void TCombatControlSubWindow::set_rollover(const char* new_text)
 {
     m_rolloverWidget->setText(new_text);
     m_rolloverWidget->send_message(widget::WIDGET_DRAW, 0);
@@ -241,7 +241,7 @@ void TCombatControlSubWindow::setRollover(const char* new_text)
 VA(0x0046bf90, 0xB2)
 DC_ADDRESS(0x064f68, 0x64)
 MAC_ADDRESS(0x077fc4, 0xdc)
-void type_combat_sub_window::disableAllButtons()
+void type_combat_sub_window::DisableAllButtons()
 {
     ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_LEFT_COMMAND_0_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
@@ -265,9 +265,9 @@ void type_combat_sub_window::disableAllButtons()
 // DC271 calls the ordinary base implementation; the override and its
 // canonical source call stay.
 DC_ADDRESS(0x065298, 0x10)
-void TCombatControlSubWindow::disableAllButtons()
+void TCombatControlSubWindow::DisableAllButtons()
 {
-    type_combat_sub_window::disableAllButtons();
+    type_combat_sub_window::DisableAllButtons();
 }
 
 // The battlefield-placement bar: two buttons over the family base, the
@@ -320,13 +320,13 @@ TCombatPlacementSubWindow::~TCombatPlacementSubWindow()
 VA(0x0046c290, 0xD6)
 DC_ADDRESS(0x065478, 0x28)
 MAC_ADDRESS(0x078934, 0x50)
-void TCombatPlacementSubWindow::disableAllButtons()
+void TCombatPlacementSubWindow::DisableAllButtons()
 {
     ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_0_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
     ParentWindow->WidgetSetStatus(TCombatWindow::COMBAT_PLACEMENT_COMMAND_1_ID,
                                     widget::WIDGET_DIMMED_NODRAW);
-    type_combat_sub_window::disableAllButtons();
+    type_combat_sub_window::DisableAllButtons();
 }
 
 VA(0x0046c370, 0x7FC)

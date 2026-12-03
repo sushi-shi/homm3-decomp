@@ -76,7 +76,7 @@ TAdventureMapWindow::UpdateTownLocators	src/adventuremapwindow.cpp:1036	0x10e8	c
 TBuyBuildWindow::set_prerequisite_text	src/townmgr.cpp:5926	0x179090	types	const town *current_town, type_building_id buildingId	const town * currentTown, int building
 TBuyBuildWindow::SetRightClickText	src/townmgr.cpp:6206	0x1799b8	count		int
 TCampaignWindow::TCampaignWindow	src/campaignwindow.cpp:134	0x5b570	count	int newCampaign	unsigned char newGame, int newCampaign
-TCombatControlSubWindow::setRolloverButtons	src/combatcontrolsubwindow.cpp:226	0x65270	count		long, long
+TCombatControlSubWindow::set_rollover_buttons	src/combatcontrolsubwindow.cpp:226	0x65270	count		long, long
 TFileVersionInfo::GetProductVersion	include/u2dvers.h:24	0x147650	types	std::basic_string<char,std::char_traits<char>,std::allocator<char> > *product_version	std::string * productVersion
 TResourceDisplay::Update	src/resourcedisplay.cpp:122	0x120fa0	count	unsigned char draw, unsigned char update, unsigned char inMap	bool drawRequested, bool update
 TSeerHut::load	src/seerhut.cpp:2604	0x12d8e4	count	void *infile	TAbstractFile * infile, int saveVersion
@@ -276,8 +276,8 @@ type_AI_creature_swapper::do_swap	src/ai_player.cpp:2106	0x31808	count	hero *cur
 type_AI_creature_swapper::get_swap_value	src/ai_player.cpp:2131	0x31864	count	const hero *current_hero, const armyGroup *source_army, const hero *second_hero	const hero * currentHero, const armyGroup * sourceArmy, const hero * secondHero, unsigned char newHasAngelicAlliance
 type_AI_spellcaster::get_cancel_value	src/ai_tactical.cpp:1751	0x40248	types	army &current_army, unsigned char bad_spells_only	army * currentArmy, unsigned char badSpellsOnly
 type_artifact::get_description	src/hero.cpp:2428	0xcd8b8	count	<no type> __$ReturnUdt	
-type_combat_sub_window::setRollover	src/combatcontrolsubwindow.cpp:160	0x64f60	count		const char *
-type_combat_sub_window::setRolloverButtons	src/combatcontrolsubwindow.cpp:165	0x64f64	count		long, long
+type_combat_sub_window::set_rollover	src/combatcontrolsubwindow.cpp:160	0x64f60	count		const char *
+type_combat_sub_window::set_rollover_buttons	src/combatcontrolsubwindow.cpp:165	0x64f64	count		long, long
 type_enchant_data::type_enchant_data	src/ai_tactical.cpp:619	0x3d524	types	SpellID new_spell, TSkillMastery new_mastery, long new_power, long new_duration	ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration
 type_event_record::load	src/event_record.cpp:45	0x8c678	count	void *infile	TAbstractFile * infile, int version
 type_event_record::replay	src/event_record.cpp:78	0x8c708	count		bool draw

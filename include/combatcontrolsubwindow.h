@@ -48,9 +48,9 @@ public:
     // (`ret 4`) and 0x5bc7e0 (`ret 8`). The Dreamcast decorated publics
     // independently preserve the same PBD/JJ arguments; only the generated
     // prototype comments below lost them.
-    virtual void setRollover(const char* newText);
-    virtual void setRolloverButtons(long first, long second);
-    virtual void disableAllButtons();
+    virtual void set_rollover(const char* newText);
+    virtual void set_rollover_buttons(long first, long second);
+    virtual void DisableAllButtons();
 };
 SIZE(type_combat_sub_window, 0x38);
 
@@ -70,9 +70,9 @@ public:
 public:
     TCombatControlSubWindow(heroWindow* parent);
     virtual ~TCombatControlSubWindow();
-    virtual void setRollover(const char* new_text);
-    virtual void setRolloverButtons(long first, long second);
-    virtual void disableAllButtons();
+    virtual void set_rollover(const char* new_text);
+    virtual void set_rollover_buttons(long first, long second);
+    virtual void DisableAllButtons();
 };
 SIZE(TCombatControlSubWindow, 0x40);
 
@@ -87,7 +87,7 @@ private:
 public:
     TCombatPlacementSubWindow(heroWindow* parent);
     virtual ~TCombatPlacementSubWindow();
-    virtual void disableAllButtons();
+    virtual void DisableAllButtons();
 };
 SIZE(TCombatPlacementSubWindow, 0x3c);
 

@@ -312,7 +312,7 @@ MAC_ADDRESS(0x080a28, 0x4c)
 inline void TCombatWindow::set_rollover(const char* new_text)
 {
     if (m_controlSubWindow && !m_chatEdit->focus)
-        m_controlSubWindow->setRollover(new_text);
+        m_controlSubWindow->set_rollover(new_text);
 }
 
 VA(0x00472b80, 0x67)
@@ -360,7 +360,7 @@ void TCombatWindow::show_messages(long start)
             result += *m_combatMessages[start + 1];
         }
         if (m_controlSubWindow)
-            m_controlSubWindow->setRolloverButtons(
+            m_controlSubWindow->set_rollover_buttons(
                 start, m_combatMessages.size());
         set_rollover(result.c_str());
         m_combatMessageTime = GameTime::Get();

@@ -836,7 +836,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                     GetControl();
                 if (autoCombatOn
                         && is_computer_action()) {
-                    mainWindow->m_controlSubWindow->disableAllButtons();
+                    mainWindow->m_controlSubWindow->DisableAllButtons();
                 }
                 break;
 
@@ -2160,7 +2160,7 @@ void combatManager::GetControl()
         if ((autoCombatOn != zero || g_goSolo)
                 && is_computer_action()) {
             static_cast<type_combat_sub_window*>(
-                mainWindow->m_controlSubWindow)->disableAllButtons();
+                mainWindow->m_controlSubWindow)->DisableAllButtons();
             if (autoCombatOn && IsHuman[currControl]) {
                 mainWindow->WidgetClearStatus(
                     0x7d4, 0x1000);
@@ -2245,7 +2245,7 @@ void combatManager::GetControl()
             gpWindowManager->UpdateScreen(zero, 556, 800, 44);
         } else {
             static_cast<type_combat_sub_window*>(
-                mainWindow->m_controlSubWindow)->disableAllButtons();
+                mainWindow->m_controlSubWindow)->DisableAllButtons();
         }
     }
 
