@@ -174,6 +174,8 @@ class UpdateRowsTest(unittest.TestCase):
         self.assertIn("new -> 100.00% MAX  new [NEW]", text)
         self.assertIn("empty: no paired functions in report", text)
         self.assertNotIn("dip [", text)
+        # a named unit's current-score drop with MAX held is shown, not banked
+        self.assertIn("CUR 100.00% -> 50.00% (MAX held)  dip", text)
         self.assertNotIn("hero:", text)
         write.assert_not_called()
         # `homm3 build --fast cursor` fingerprints only cursor; even an

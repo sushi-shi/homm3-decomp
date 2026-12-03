@@ -220,6 +220,20 @@ class FreshnessTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             status.require_fresh_comparisons(units=set())
 
+    def test_new_unit_without_a_target_is_told_to_delink(self):
+        # A unit new to the manifest has configure's dummy.obj as its target
+        # until its first delink; a fast build cannot make one.
+        (self.root / "dummy.obj").write_bytes(b"dummy")
+        (self.root / "objdiff.json").write_text(json.dumps({"units": [
+            {"name": "victor_jpeg", "base_path": str(self.objects[0]),
+             "target_path": "./dummy.obj"}]}))
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit):
+            status.require_fresh_comparisons(units={"victor_jpeg"})
+        self.assertIn("no retail target yet for victor_jpeg", stderr.getvalue())
+        self.assertIn("homm3 delink --unit victor_jpeg", stderr.getvalue())
+        self.assertNotIn("not a normalized comparison object", stderr.getvalue())
+
     def test_fast_build_advice_lists_units_only_while_useful(self):
         self.assertEqual(status.fast_build_advice({"b", "a", None}),
                          "`homm3 build --fast a b`")

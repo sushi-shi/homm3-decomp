@@ -127,7 +127,9 @@ def comparison_problems_by_unit(context=None) -> dict[str | None, list[str]]:
         found = []
         for side in ("base_path", "target_path"):
             path = context.resolve(OBJDIFF_DIR / unit[side])
-            if not path.is_file():
+            if side == "target_path" and Path(unit[side]).name == "dummy.obj":
+                found.append(f"{unit.get('name')} has no retail target yet ({NO_TARGET})")
+            elif not path.is_file():
                 found.append(f"{path} is missing")
             elif normalized_root not in path.parents:
                 found.append(f"{path} is not a normalized comparison object")
@@ -146,6 +148,18 @@ def comparison_problems(context=None) -> list[str]:
 
 # Above this many stale units a unit list stops being useful advice.
 _LISTED_UNITS = 12
+
+# configure points a unit without a delinked target at dummy.obj; a compile
+# cannot fix that, only a delink of the unit can (a unit new to the manifest).
+NO_TARGET = "configure's dummy.obj"
+
+
+def delink_advice(units) -> str:
+    """The delink that gives these units their first retail targets."""
+    from homm3.core import paths
+    units = sorted(u for u in units if u)
+    command = "homm3" if paths.is_game() else f"homm3 --image {paths.image_key()}"
+    return f"`{command} delink {' '.join('--unit ' + u for u in units)}`"
 
 
 def fast_build_advice(units) -> str:
@@ -173,6 +187,12 @@ def require_fresh_comparisons(context=None, units=None) -> dict[str, list[str]]:
         others = {unit: found for unit, found in by_unit.items()
                   if unit is not None and unit not in wanted}
         by_unit = {unit: found for unit, found in by_unit.items() if unit not in others}
+    untargeted = sorted(unit for unit, found in by_unit.items()
+                        if unit is not None and any(NO_TARGET in f for f in found))
+    if untargeted:
+        common.die(f"no retail target yet for {', '.join(untargeted)} (a unit new to "
+                   f"the manifest): run {delink_advice(untargeted)}, then "
+                   f"{fast_build_advice(untargeted)} again")
     if by_unit:
         problems = [problem for found in by_unit.values() for problem in found]
         common.die(f"stale normalized comparison objects; run "
@@ -867,10 +887,23 @@ def fast_max_movements(report: dict, units: set[str] | None,
                         f"banked CUR {old.cur:.2f}% -> {new.cur:.2f}%"
                         if old.cur is not None else "prior CUR unavailable")
                 changes.append((key[1], kind, old.max, new.max, note))
+        # A named unit's current-score drops with MAX held (a flag-only probe,
+        # a header edit elsewhere): observational, never banked or gated, but
+        # shown, since the report is otherwise the only place they appear.
+        drops = []
+        if units is not None:
+            for key in keys:
+                _old_key, old = _previous_row(key, rvas.get(key), previous, by_rva)
+                new = projected[key]
+                if (old is not None and old.cur is not None and new.cur is not None
+                        and new.cur < old.cur - EPS and abs(new.max - old.max) <= EPS):
+                    drops.append((key[1], old.cur, new.cur))
         if not changes and units is None:
             continue
         exact = sum(projected[key].max >= 100.0 - 1e-6 for key in keys)
         print(f"[build] {name}: {exact}/{len(keys)} at MAX 100")
+        for fn, old_cur, new_cur in drops:
+            print(f"[build]   CUR {old_cur:.2f}% -> {new_cur:.2f}% (MAX held)  {fn}")
         if not changes:
             print("[build]   no MAX change")
             continue
