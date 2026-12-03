@@ -269,10 +269,28 @@ def cmd_configure(args) -> int:
     return run_module("homm3.build.configure")
 
 
+SLOW_ENV = "HOMM3_ALLOW_SLOW"
+
+
+def _refuse_slow(what: str) -> bool:
+    """Temporary hold (2026-12-03): whole-image runs are refused while the
+    cleanup and layout lanes work unit by unit, so that none starts by
+    habit. Remove this guard when the final verification begins."""
+    if os.environ.get(SLOW_ENV) == "1":
+        return False
+    print(f"[homm3] refused: {what} is a slow whole-image run, held for now. "
+          f"Name the units you need (`build --fast UNIT`, `delink --unit UNIT`), "
+          f"or set {SLOW_ENV}=1 to run it deliberately.", file=sys.stderr)
+    return True
+
+
 def cmd_build(args) -> int:
     ninja_args = args.ninja_args
     if ninja_args and ninja_args[0] == "--":
         ninja_args = ninja_args[1:]
+    if not [a for a in ninja_args or [] if not a.startswith("-")] and _refuse_slow(
+            "`homm3 build` without units"):
+        return 1
     extra = [flag for flag, on in (("--fast", args.fast), ("--data", args.data),
                                    ("--write-placements", args.write_placements)) if on]
     for key in args.skip_image or []:
@@ -294,6 +312,8 @@ def cmd_model(args) -> int:
 
 
 def cmd_delink(args) -> int:
+    if not args.unit and _refuse_slow("`homm3 delink` without --unit"):
+        return 1
     forwarded = []
     for unit in args.unit or []:
         forwarded += ["--unit", unit]
@@ -380,6 +400,9 @@ def _dispatch(argv: list[str]) -> int:
     if argv and argv[0] == "dreamcast":
         return run_module("homm3.analysis.dreamcast", *argv[1:])
     if argv and argv[0] == "mac":
+        if argv[1:2] == ["build"] and not [a for a in argv[2:] if not a.startswith("-")] \
+                and _refuse_slow("`homm3 mac build` without units"):
+            return 1
         return run_module("homm3.mac", *argv[1:])
     if argv and argv[0] == "warnings":
         return run_module("homm3.analysis.compiler_warnings", *argv[1:])
@@ -394,6 +417,9 @@ def _dispatch(argv: list[str]) -> int:
     if argv and argv[0] == "evidence":
         return run_module("homm3.evidence", *argv[1:])
     if argv and argv[0] == "land":
+        if not {"--status", "--help", "-h"} & set(argv[1:]) and _refuse_slow(
+                "`homm3 land` (the full gate cycle for every image)"):
+            return 1
         return run_module("homm3.land", *argv[1:])
     if argv and argv[0] == "census":
         return run_module("homm3.census", *argv[1:])
