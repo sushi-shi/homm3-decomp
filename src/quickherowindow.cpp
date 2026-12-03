@@ -50,7 +50,7 @@ DATA(0x00682378) static int g_armyPos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
 VA(0x0052ead0, 0x8C8)
 DC_ADDRESS(0x1170bc, 0x6f8)
 MAC_ADDRESS(0x14a820, 0xc04)  // heroqvbk.pcx + vtable/allocation block
-TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
+TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     : heroWindow(200, 200, 194, 186,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
@@ -74,7 +74,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
         75, 13, 107, 17, thisHero->name, "smalfont.fnt", font::WHITE,
         NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
-    if (viewLevel >= ViewAll) {
+    if (view_level >= ViewAll) {
         int widgetId = ATTACK_ID;
         for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
             sprintf(gText, "%d", thisHero->getPrimarySkill(stat));
@@ -104,7 +104,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    if (viewLevel >= ViewSome && thisHero->heroArmy.getNumArmies() > 0) {
+    if (view_level >= ViewSome && thisHero->heroArmy.getNumArmies() > 0) {
         TCreatureType disguiseCreature = eCreatureNone;
         if (thisHero->disguiseLevel != eMasteryInvalid &&
             thisHero->disguiseLevel <= eMasteryAdvanced) {
@@ -163,7 +163,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel)
             else
                 count = thisHero->heroArmy.numTroops[slot];
             std::ostrstream quantityText;
-            if (viewLevel >= ViewAll) {
+            if (view_level >= ViewAll) {
                 if (count < 10000)
                     quantityText << count << std::ends;
                 else

@@ -39,7 +39,7 @@ class hero;
 // followed by zero stores to +0x18/+0x1c/+0x20.
 class type_spellvalue {
 public:
-    type_spellvalue(const hero* newHero);
+    type_spellvalue(const hero* new_hero);
 
     // CodeView LF_ONEMETHOD marks ~type_spellvalue compiler-generated
     // (compgenx, attributes 0x103); ai.cpp enrolls the generated body.
@@ -60,8 +60,8 @@ public:
     // return the delta against the caller's baseline.  DEFINED in
     // philai.cpp as the DC build does; retail keeps no out-of-line row
     // (AI_set_hero_bonuses expands it at all six probe sites).
-    long getValueOfIncrease(long baseValue, long powerChange,
-                               long durationChange, long manaChange);
+    long getValueOfIncrease(long base_value, long power_change,
+                               long duration_change, long mana_change);
     long getRawSpellValue(SpellID spell) const;
 
     // DC ai_spellvalue.h:114 - the one-store setter, inlined at both
@@ -87,12 +87,12 @@ protected:
     // inventory remain authoritative source-shape evidence.
     void fillCreatureValueList();
     long getDamageSpellValue(SpellID spell, TSkillMastery mastery,
-                                long timesCastable, long combatValue) const;
+                                long times_castable, long combat_value) const;
     long getEnchantmentValue(SpellID spell, TSkillMastery mastery,
-                               long timesCastable) const;
-    long getSummoningValue(long damage, long timesCastable) const;
+                               long times_castable) const;
+    long getSummoningValue(long damage, long times_castable) const;
     long getMassDamageSpellValue(SpellID spell, TSkillMastery mastery,
-                                     long timesCastable) const;
+                                     long times_castable) const;
     const hero* our_hero;  // +0x00
     long stack_value;  // +0x04
     long power;  // +0x08

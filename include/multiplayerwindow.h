@@ -57,7 +57,7 @@ public:
     THelpText gHotSeatHelp[20];
     CHotSeatDlg();
     virtual ~CHotSeatDlg();
-    virtual int onWidgetDeselect(int id, bool& exitFlag);
+    virtual int onWidgetDeselect(int id, bool& bExitFlag);
     void onKillFocus(int id);
     // Non-virtual, and the vtable proves it: 0x6401d8 stops after slot 13
     // (0x240210, CHotSeatEdit's table, starts at +0x38). Retail emits no
@@ -119,9 +119,9 @@ public:
     TMultiPlayerWindow();
     virtual ~TMultiPlayerWindow();
     // Original DC publics use QAA_N for the complete protocol/session result chain.
-    bool initRemote(eNetGameType netGameType, const char* extra,
+    bool initRemote(eNetGameType netGameType, const char* sExtra,
                              _DPCOMPORTADDRESS* comportInfo);
-    bool joinSession(CDPlaySession* session, const char* password);
+    bool joinSession(CDPlaySession* pSession, const char* password);
     bool hostSession(const char* sessName, const char* password);
     void RefreshSessions();
     void CheckSessions();
@@ -141,7 +141,7 @@ public:
     void goSessionList();
     void goMainMenu();
     virtual int windowHandler(message& msg);
-    virtual int onWidgetDeselect(int id, bool& exitFlag);
+    virtual int onWidgetDeselect(int id, bool& bExitFlag);
 
     // E:\gamedcs\MultiPlayerWindow.h:91
     VA(0x0050ed50, 0x7)

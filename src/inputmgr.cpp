@@ -17,7 +17,7 @@
 
 VA(0x004ec0e0, 0x1AB)
 DC_ADDRESS(0x0dc894, 0x20c)
-int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long longParam)
+int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
     message* e;
 
@@ -30,11 +30,11 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
     switch (winMsg) {
     case WM_KEYDOWN:
         e->id = MESSAGE_KEY_DOWN;
-        e->codeX = HIWORD(longParam) & 0xff;
+        e->codeX = HIWORD(lParam) & 0xff;
         break;
     case WM_KEYUP:
         e->id = MESSAGE_KEY_UP;
-        e->codeX = HIWORD(longParam) & 0xff;
+        e->codeX = HIWORD(lParam) & 0xff;
         break;
     }
     if (e->id != 0) {
@@ -62,7 +62,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
 
 VA(0x004ec290, 0x1CC)
 DC_ADDRESS(0x0dcaa0, 0x1ac)
-int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long longParam)
+int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wParam, long lParam)
 {
     message* e;
     int x;
@@ -109,8 +109,8 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
         break;
     }
     if (hasPosition) {
-        x = static_cast<short>(longParam);
-        y = static_cast<short>(static_cast<unsigned long>(longParam) >> 16);
+        x = static_cast<short>(lParam);
+        y = static_cast<short>(static_cast<unsigned long>(lParam) >> 16);
         e->codeX = x;
         e->codeY = y;
         e->mouseX = x;

@@ -32,7 +32,7 @@ DATA(0x006604d0) static double g_defenseEstimates[5] = {
     0.5, 0.5, 1.0, 1.25, 1.25
 };
 
-float valueOfExperience(const hero* currentHero, const armyGroup& currentArmy);
+float valueOfExperience(const hero* current_hero, const armyGroup& current_army);
 
 VA(0x00423c80, 0x79)
 DC_ADDRESS(0x029978, 0xb8)

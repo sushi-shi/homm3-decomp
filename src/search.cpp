@@ -74,7 +74,7 @@ int searchArray::buildPath(const hero* currentHero, long limit)
     return result.size();
 }
 
-long aiValueOfEvent(const hero* currentHero, type_point point);
+long aiValueOfEvent(const hero* current_hero, type_point point);
 int aiResourceCost(const playerData* player, const int* resources);
 
 #ifdef min

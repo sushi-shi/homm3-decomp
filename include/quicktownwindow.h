@@ -42,13 +42,13 @@ public:
         DOUBLE_RESOURCE_BONUS = 2
     };
 
-    TQuickTownWindow(const town* thisTown, TViewLevel viewLevel);
-    TQuickTownWindow(const garrison* thisGarrison, TViewLevel viewLevel);
+    TQuickTownWindow(const town* thisTown, TViewLevel view_level);
+    TQuickTownWindow(const garrison* this_garrison, TViewLevel view_level);
     virtual ~TQuickTownWindow();
-    void center(long newX, long newY);
+    void center(long new_x, long new_y);
     void quickWindowWait();
-    void initializeArmyDisplay(const armyGroup& currentArmyGroup,
-                                 TViewLevel viewLevel);
+    void initializeArmyDisplay(const armyGroup& army_group,
+                                 TViewLevel view_level);
 };
 SIZE(TQuickTownWindow, 0x4c);
 

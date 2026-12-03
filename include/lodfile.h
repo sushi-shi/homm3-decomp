@@ -53,8 +53,8 @@ private:
     int matchindex;
     LODHeader header;
 
-    void Find(unsigned begin, unsigned end, const char* itemName);
-    void* getDataPtr(const char* itemName);
+    void Find(unsigned begin, unsigned end, const char* item_name);
+    void* getDataPtr(const char* item_name);
 
 public:
     enum EError {
@@ -67,13 +67,13 @@ public:
     };
     int numEntries;
     std::vector<LODEntry> subindex;
-    bool exist(const char* itemName);
-    char* getErrorString(int lodError);
+    bool exist(const char* item_name);
+    char* getErrorString(int LODErr);
     void sort();
     void clear();
     bool pointAt(const char* itemName);
     int read(void* dest, int numBytes);
-    LODEntry* getItemIndex(const char* itemName);
+    LODEntry* getItemIndex(const char* item_name);
     int open(const char* filename, int flags);
 
     LODFile();

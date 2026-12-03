@@ -804,7 +804,7 @@ public:
     unsigned short TypeID;
     unsigned char frameOffset;
     unsigned char m_paddingAfterFrameOffset;
-    void findTrigger(int& resultX, int& resultY) const;
+    void findTrigger(int& result_x, int& result_y) const;
     // MapCell.cpp:1119/1131. Dreamcast publishes both members as const;
     // FindTrigger's AAH parameters are references, and get_trigger is the
     // source helper which retail expands into get_trigger_cell.
@@ -1166,7 +1166,7 @@ public:
     int loadObject(TAbstractFile* infile, CObject* tempObject);
 
 private:
-    void init(int size, unsigned char twoLayers);
+    void init(int size, unsigned char two_layers);
     void close();  // Original: Close, mapcell.cpp:537, dc 0xec724.
     // `ret 0xc`: the layer index is the third argument, and the return is
     // the cell count (size * size), not a status.
@@ -1281,7 +1281,7 @@ public:
     ~NewfullMap();
     void stampObject(NewmapCell* thisCell, NewmapCell::TObjectCell* objectCell);
     void generateHeightMap(const CObject* object, signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT]);
-    int placeObject(int objectIndex, unsigned char setExtraInfo);
+    int placeObject(int ObjectIndex, unsigned char setExtraInfo);
     int placeObjects();
 };
 

@@ -191,9 +191,9 @@ DATA(0x00692950) type_AI_player g_aiPlayers[kNumPlayers];
 
 // AI_resource_cost's long-id overload is philai.obj's (philai.cpp:1040);
 // canBuy (below) is castle.h's free checker.
-int aiResourceCost(long playerId, const int* resources);
+int aiResourceCost(long player_id, const int* resources);
 int aiResourceCost(const playerData* player, const int* resources);
-long aiGetSpellValue(const hero* ourHero, SpellID spell);
+long aiGetSpellValue(const hero* our_hero, SpellID spell);
 static bool considerHiring(long player_id, hero* candidate);
 // DC records these as (static) procedures of this file; their callers
 // precede the bodies. netValueOfLocation is the exception: it has external
@@ -3282,8 +3282,8 @@ static long markDestinations(hero* current_hero, long max_distance,
                              searchArray* search_array,
                              unsigned short* friendly_distances,
                              type_search_type search_type);
-long aiValueOfEvent(const hero* currentHero, type_point point,
-                    long& moveCost);
+long aiValueOfEvent(const hero* current_hero, type_point point,
+                    long& move_cost);
 
 // DC lines 3300/3359 call GetMapExtra(point), not pasted coordinate
 // extraction; DC 3300 is one if scope, so the trigger/explored test is one
@@ -3585,7 +3585,7 @@ int netValueOfLocation(hero* current_hero, HeroDestination& destination,
     return value;
 }
 
-void aiSetHeroBonuses(hero* ourHero);
+void aiSetHeroBonuses(hero* our_hero);
 void aiBuildShip(const hero* our_hero, long x, long y, long z);
 
 static void buildPath(hero* current_hero, searchArray* search_array,

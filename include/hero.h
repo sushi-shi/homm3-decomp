@@ -132,7 +132,7 @@ public:
     {
         return type_point(mapX, mapY, mapZ);
     }
-    bool load(void* inputHandle);
+    bool load(void* infile);
 
     // Dreamcast proves this Hero.h helper boundary; inlined in SetupHeroView.
     DC_ADDRESS(0x0d58cc, 0x2a)
@@ -147,10 +147,10 @@ public:
     // Original public: get_obscured_trigger@type_obscuring_object@@QBA_NXZ.
     bool getObscuredTrigger() const { return valid && was_trigger; }
     void restoreCell();
-    bool save(void* outputHandle);
+    bool save(void* outfile);
 
 protected:
-    void obscureCell(TAdventureObjectType newType, long id);
+    void obscureCell(TAdventureObjectType new_type, long id);
 
 private:
     unsigned long extra_info;  // +0x14
@@ -699,7 +699,7 @@ public:
     // Bulk-copy boundary name provisional; its body precedes its caller.
     void setPrimarySkills(const signed char* newStats);
     unsigned char hasArtifact(int whichArtifact) const;
-    bool hasSecondarySkill(int whichSkill);
+    bool hasSecondarySkill(int iWhich);
     // Complete-only custom-spell setup and campaign carry-over share these
     // clears (name provisional); DC hero::initialize fills them directly.
     void clearSpells()
@@ -721,7 +721,7 @@ private:
 
 public:
     // Original ?Deallocate@hero@@QAAX_N0@Z proves both bool parameters.
-    void deallocate(bool gameLoaded, bool remoteMove);
+    void deallocate(bool bGameLoaded, bool remote_move);
     void heroScreenUpdate();
     // 0x4d97f0, `ret 0` with no arguments and `this` a HERO. Its message
     // construction, seven-slot loop and widget branches are the retail
@@ -784,7 +784,7 @@ public:
     long getNavigationFactor() const;
     // The mobility pair at 0x4e4990 / 0x4e4d90: the no-arg form reads
     // the boat bit out of `flags` and forwards to the other.
-    int getMobility(bool seaMovement) const;
+    int getMobility(bool sea_movement) const;
     int getMobility() const;
     // 0x4e5960 - the four primary skills, each clamped to 0..99, with
     // slots 2 and 3 floored at 1.
@@ -813,7 +813,7 @@ public:
     // 0x4e5330 / 0x4e5380, the two status-bar gauge frames.
     int getMobilityFrame() const;
     int getManaFrame() const;
-    static int getExperience(int level);
+    static int getExperience(int iLevel);
     // 0x4da420 - static like GetExperience, and its whole body is
     // GetExperience inlined twice.
     static int getExperienceIncrement(int level);
@@ -852,13 +852,13 @@ public:
     void disassembleCombinationArtifact(long slot);
     // 0x004d9260 - drops the artifact backing a war machine when the
     // machine dies.
-    void destroySiegeWeaponArtifact(int creatureType);
+    void destroySiegeWeaponArtifact(int creature_type);
     // 0x004d92d0 - spends mana and refreshes the local adventure hero
     // locators while that manager is active.
     void useSpell(int cost);
     // 0x004d7890 - consumes this hero from one player's tavern offers,
     // charges the standard gold cost and places the hero on the map.
-    void hire(int playerId, type_point point);
+    void hire(int iPlayer, type_point point);
 
     // E:\gamedcs\Hero.h:334. DrawHeroPart and its shadow twin call this header
     // helper at each sprite draw; inlined.
@@ -901,16 +901,16 @@ public:
         getLuckDescription() const;
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
         getMoraleDescription() const;
-    int getLuck(const hero* otherHero, bool onCursedGround,
-                bool applyLimits) const;
-    int getMorale(const hero* otherHero, bool onCursedGround,
-                  bool applyLimits) const;
+    int getLuck(const hero* otherHero, bool on_cursed_ground,
+                bool apply_limits) const;
+    int getMorale(const hero* otherHero, bool on_cursed_ground,
+                  bool apply_limits) const;
     int moraleIncreaseValue(int value);
     int luckIncreaseValue(int value);
     int getSeerSkillRewardValue(int skill, int level);
     int getSpellDurationBonus() const;
-    int giveExperience(int howMuch, int checkForLevelUp,
-                       bool showCapWindow);
+    int giveExperience(int howMuch, int bCheckLevel,
+                       bool show_cap_window);
     int giveRandomArtifact();
     void resetArtifacts();
     void giveResource(int whichRes, int howMuch);
@@ -1010,13 +1010,13 @@ public:
     void adjustPrimarySkill(int skill, int amount) { stats[skill] += amount; }
     // Original ViewStat is the ordinary hero.cpp:1709 body at 0x4d9990.
     void viewStat(int whichStat, int isQuickView);
-    int giveSS(int whichSS, int numLevelsToGive);
+    int giveSS(int iWhichSS, int iNumLevelsToGive);
     // The secondary-skill trio at 0x4e2210 / 0x4e2250 / 0x4e22d0; SetSS
     // dispatches to the other two, so all three need the declaration.
-    void setSS(int whichSS, int levelToSet);
-    int takeSS(int whichSS, int numLevelsToTake);
+    void setSS(int iWhichSS, int iLevelToSet);
+    int takeSS(int iWhichSS, int iNumLevelsToTake);
     int creatureTypeCount(int creatureType);
-    int getNthSS(int which);
+    int getNthSS(int iWhich);
     float getSurrenderCostFactor() const;
     float getOffenseFactor() const;
     float getDefenseFactor() const;
@@ -1026,11 +1026,11 @@ public:
     // Claimed in src/hero.cpp (0x4e5760 / 0x4e5ff0); declared here so
     // ai_combat's inlined get_spell_damage / get_resurrection_value can
     // call them.
-    long modifySpellDamage(int spell, int damage, const class army* targetArmy) const;
+    long modifySpellDamage(int spell, int damage, const class army* target_army) const;
     TSkillMastery getSpellLevel(SpellID spell, int magicTerrain) const;
     TSkillMastery getSpellSchoolLevel(TSpellSchool schoolMask,
                                       int magicTerrain) const;
-    TSpellSchool getHighestSchool(TSpellSchool schoolMask) const;
+    TSpellSchool getHighestSchool(TSpellSchool school_mask) const;
     int getManaCost(int whichSpell, const class armyGroup* enemy,
                     int magicTerrain) const;
     float getCombatValueModifier() const;
@@ -1068,8 +1068,8 @@ public:
     {
         return getSpellLevel(spell, getSpecialTerrain());
     }
-    float getNecromancyFactor(unsigned char applyLimit) const;
-    int getHeroSpellBonus(int spellId, int targetLevel, int value) const;
+    float getNecromancyFactor(unsigned char apply_limit) const;
+    int getHeroSpellBonus(int spell_id, int target_level, int value) const;
 
     // E:\gamedcs\Hero.h:724. Dreamcast retains this header helper as a
     // standalone inline body; Complete stores the resolved sex on the live
@@ -1223,7 +1223,7 @@ public:
     // Name provisional.
     void offerCombinationArtifactAssembly(long slot);
     boat* findSummonableBoat() const;
-    void placeInMap(int playerId, type_point point, bool resetFlags);
+    void placeInMap(int iPlayer, type_point point, bool reset_flags);
     int load(TAbstractFile* infile, int saveVersion);
     int save(TAbstractFile* outfile);
 
@@ -1261,8 +1261,8 @@ extern type_movement_constants g_moveConstants;
 
 // E:\gamedcs\hero.cpp:267
 std::bitset<hero::NUM_SPELLS> markArtifactSpells(int artifactId);
-int heroView(int heroID, int noDismiss, int alreadyFaded,
-             unsigned char quickView);
+int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
+             unsigned char bQuickView);
 
 // Retail hero-screen state. The first datum is an actual type_artifact:
 // its adjacent dword is initialized to -1 by the same static initializer,
@@ -1378,9 +1378,9 @@ public:
     virtual int windowHandler(class message& msg);
     void updateSlot(TArtifactSlot slot);
     void updateAllSlots();
-    void heroMessageUpdate(char* text);
+    void heroMessageUpdate(char* cText);
     void updateHeroScreenStatusBar(class message* msg);
-    void updateHeroLocator(int which);
+    void updateHeroLocator(int iWhich);
     void updateHeroLocators();
     // 0x4e1a50, thiscall with no arguments and NOT virtual (absent from
     // vtable 0x63eae8). It dereferences no THeroScreenWindow member at

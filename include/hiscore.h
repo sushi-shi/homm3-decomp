@@ -43,9 +43,9 @@ struct HighScoreRec {
 
     void resetHighScores();
     void viewHiScore();
-    int addScoreToHighScore(int score, int days, int difficulty,
-                            int scoreType, const char* land);
-    static int getMonType(int score, int scoreType);
+    int addScoreToHighScore(int iScore, int iDays, int iDiffRating,
+                            int iHighScoreType, const char* cLand);
+    static int getMonType(int iScore, int iScoreType);
 };
 SIZE(highScoreManager::HighScoreRec, 0x64);
 SIZE(highScoreManager, 0x8d4);
@@ -110,9 +110,9 @@ public:
     // DC293..326 places the constructor body in hiscore.cpp. The declaration
     // stays in this header, with an inline definition beside the other methods.
     // DC301 forwards maxChars1 to CHighScoreEdit; retail passes 40.
-    CHSInputDlg(int maxChars);
+    CHSInputDlg(int maxChars1);
     virtual ~CHSInputDlg();
-    virtual int onWidgetDeselect(int id, bool& exitFlag);
+    virtual int onWidgetDeselect(int id, bool& bExitFlag);
     virtual textWidget* getRolloverWidget();
     bool onOK();
 };

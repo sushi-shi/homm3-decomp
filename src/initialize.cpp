@@ -184,30 +184,30 @@ static const int g_town8IncludeList[] = {
 VA(0x004ebb10, 0x5A)
 DC_ADDRESS(0x0dc368, 0x64)
 MAC_ADDRESS(0x10d630, 0x88)
-static void addToIncludedMask(const int* includeList, __int64* includedBuildings)
+static void addToIncludedMask(const int* include_list, __int64* included_buildings)
 {
     do {
-        int building = *includeList++;
+        int building = *include_list++;
         int included;
-        while ((included = *includeList) >= 0) {
-            includedBuildings[building] |= bitNumber[included];
-            ++includeList;
-            includedBuildings[building] |= includedBuildings[included];
+        while ((included = *include_list) >= 0) {
+            included_buildings[building] |= bitNumber[included];
+            ++include_list;
+            included_buildings[building] |= included_buildings[included];
         }
-    } while (*++includeList >= 0);
+    } while (*++include_list >= 0);
 }
 
 VA(0x004ebb70, 0xD8)
 DC_ADDRESS(0x0dc3cc, 0x7c)
 MAC_ADDRESS(0x10d6b8, 0xdc)
-static void createIncludedMask(const int* includeList, __int64* includedBuildings)
+static void createIncludedMask(const int* include_list, __int64* included_buildings)
 {
     const int* const commonList = g_commonIncludeList;
-    MEMSET_LOCAL(includedBuildings, 0,
-                 MAX_BUILDING_TYPE * sizeof(includedBuildings[0]),
+    MEMSET_LOCAL(included_buildings, 0,
+                 MAX_BUILDING_TYPE * sizeof(included_buildings[0]),
                  MAX_BUILDING_TYPE, index);
-    addToIncludedMask(commonList, includedBuildings);
-    addToIncludedMask(includeList, includedBuildings);
+    addToIncludedMask(commonList, included_buildings);
+    addToIncludedMask(include_list, included_buildings);
 }
 
 // E:\gamedcs\initialize.cpp:538
@@ -238,19 +238,19 @@ MAC_ADDRESS(0x10d828, 0xc4)
 // updates attributed to 582/583. Mac 10d87c/10d880 likewise loads and
 // advances before both updates. Keep the consumed entry local to the loop
 // body.
-static void createRequirementMasks(const int* townBuildings, __int64* requirements, __int64& legalBuildings)
+static void createRequirementMasks(const int* town_buildings, __int64* requirements, __int64& legal_buildings)
 {
-    legalBuildings = 0;
+    legal_buildings = 0;
     do {
-        int building = *townBuildings++;
-        legalBuildings |= bitNumber[building];
+        int building = *town_buildings++;
+        legal_buildings |= bitNumber[building];
         requirements[building] = 0;
-        while (*townBuildings >= 0) {
-            int required = *townBuildings++;
+        while (*town_buildings >= 0) {
+            int required = *town_buildings++;
             requirements[building] |= bitNumber[required];
             requirements[building] |= requirements[required];
         }
-    } while (*++townBuildings >= 0);
+    } while (*++town_buildings >= 0);
 }
 
 // E:\gamedcs\initialize.cpp:594

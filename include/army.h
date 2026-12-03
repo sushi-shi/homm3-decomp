@@ -803,7 +803,7 @@ public:
                          long attack_distance);
     bool enemyIsAdjacent(const army* excluded) const;
     unsigned getAttackMask(int currIndex, int criteria,
-                           int literalTargetIndex) const;
+                           int iLiteralTargetIndex) const;
     long getAdjustedAttack(const army* enemy,
                              bool ranged_attack) const;
     long getAdjustedDefense(const army* enemy,
@@ -856,13 +856,13 @@ public:
     void newTurn();
     void setAIExpectedDamage(long arg);
     int findPath(int fpTargetCellIndex, int maxMoves,
-                 unsigned char moveUnlimited,
-                 unsigned char literalTarget);
+                 unsigned char bMoveUnlimited,
+                 unsigned char bLiteralTarget);
     void setRetaliationCount();
     int validAttack(int currIndex, int direction, int criteria,
-                    int literalIndex, int* testCellIndex) const;
+                    int iLiteralIndex, int* testCellIndex) const;
     void resetPath();
-    unsigned char validPath(int destIndex, unsigned char literalTest);
+    unsigned char validPath(int destIndex, unsigned char bLiteralTest);
     // Original ValidFlight@@QBA_NH_N.
     bool validFlight(int destIndex, bool bLiteralTest) const;
     int validRange(int destIndex);

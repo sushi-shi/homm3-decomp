@@ -87,8 +87,8 @@ DATA(0x00640300) static const int g_overviewHelpIds[8] = {
     19, 20, 21, 22, 23, 24, 18, 25
 };
 
-static long getLastBackpackIndex(long heroNumber);
-static void updateBackpack(int slot);
+static long getLastBackpackIndex(long hero_number);
+static void updateBackpack(int iSlot);
 
 // Source shape from the DC line table and retail:
 // - Retail pushes LEFT_JUSTIFIED for the town name; the backpack's left
@@ -181,7 +181,7 @@ static void updateBackpack(int slot);
 VA(0x0051bd50, 0x25DC)
 DC_ADDRESS(0x104458, 0x25a4)
 MAC_ADDRESS(0x133448, 0x290c)  // exhaustive body/caller identity
-void game::setupDynamicStuff(int update, int forceUpdate)
+void game::setupDynamicStuff(int bUpdate, int bForceUpdate)
 {
     int curBitmap;
     int curText;
@@ -203,7 +203,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
         { 37, 37, 37 }, { 37, 124, 222 }
     };
 
-    if (!forceUpdate && g_overviewType == g_lastDynamicType
+    if (!bForceUpdate && g_overviewType == g_lastDynamicType
             && g_overviewTop[g_lastDynamicType] == g_lastDynamicTop)
         return;
 
@@ -873,7 +873,7 @@ void game::setupDynamicStuff(int update, int forceUpdate)
         }
     }
 
-    if (update) {
+    if (bUpdate) {
         g_overWin->drawWindow(false, 110, 999);
         gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
@@ -888,9 +888,9 @@ VA(0x0051e330, 0x33A)
 DC_ADDRESS(0x1069fc, 0x31a)
 MAC_ADDRESS(0x135d54, 0x3d4)
 // Original DC public SetupNewOverviewType@@QAAXH_N@Z proves bool update.
-void game::setupNewOverviewType(int whichType, bool update)
+void game::setupNewOverviewType(int iWhichType, bool bUpdate)
 {
-    g_overviewType = whichType;
+    g_overviewType = iWhichType;
     g_overviewItemCount = g_overviewType == 0
         ? gpGame->getLocalPlayer()->numHeroes
         : gpGame->getLocalPlayer()->numTowns;
@@ -965,8 +965,8 @@ void game::setupNewOverviewType(int whichType, bool update)
     }
 
     setupDynamicStuff(0, 0);
-    if (update)
-        g_overWin->drawWindow(update, 100, 999);
+    if (bUpdate)
+        g_overWin->drawWindow(bUpdate, 100, 999);
 }
 
 // Original: UpdateFlaggableIcon; overview.cpp:1254
@@ -1210,10 +1210,10 @@ void game::overview()
 // Complete's page buttons rebuild the overview (SetupNewOverviewType) because
 // its third page contains the backpack; those callers do not use this path.
 DC_ADDRESS(0x1077e8, 0x100)
-static void updateArtifacts(int slot)
+static void updateArtifacts(int iSlot)
 {
-    int slotOff = slot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
-    int heroNumber = g_overviewTop[g_overviewType] + slot;
+    int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
+    int heroNumber = g_overviewTop[g_overviewType] + iSlot;
     hero* currHero = gpGame->getHero(g_overviewHeroIds[heroNumber]);
     message msg;
     type_artifact artifact;
@@ -1234,18 +1234,18 @@ static void updateArtifacts(int slot)
     g_overWin->drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     g_overWin->drawWindow(false, slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID,
                           slotOff + OVERVIEW_HERO_ARTIFACT_FIRST_ID + 8);
-    gpWindowManager->updateScreen(293, slot * 116 + 91, 428, 46);
+    gpWindowManager->updateScreen(293, iSlot * 116 + 91, 428, 46);
 }
 
 // Mac and older DC place these retained helpers before backpack scrolling.
 VA(0x00522470, 0x15E)
 DC_ADDRESS(0x107668, 0x180)
 MAC_ADDRESS(0x136cb0, 0x1cc)
-static void updateBackpack(int slot)
+static void updateBackpack(int iSlot)
 {
     int i = 0;
-    int slotOff = slot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
-    int heroNumber = g_overviewTop[g_overviewType] + slot;
+    int slotOff = iSlot * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
+    int heroNumber = g_overviewTop[g_overviewType] + iSlot;
     hero* currHero = gpGame->getHero(g_overviewHeroIds[heroNumber]);
     int lastBackpackIndex = currHero->getLastBackpackIndex() + 1;
     type_artifact artifact;
@@ -1276,7 +1276,7 @@ static void updateBackpack(int slot)
                           heroWindow::MAX_WIDGET_ID);
     g_overWin->drawWindow(false, slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID,
                           slotOff + OVERVIEW_HERO_BACKPACK_FIRST_ID + 7);
-    gpWindowManager->updateScreen(293, slot * 116 + 91, 428, 46);
+    gpWindowManager->updateScreen(293, iSlot * 116 + 91, 428, 46);
 }
 
 // Complete retains this body even though its same-TU callers inline it;
@@ -1284,12 +1284,12 @@ static void updateBackpack(int slot)
 VA(0x005225d0, 0x55)
 DC_ADDRESS(0x1078e8, 0x8c)
 MAC_ADDRESS(0x136e7c, 0x90)
-static long getLastBackpackIndex(long heroNumber)
+static long getLastBackpackIndex(long hero_number)
 {
-    if (heroNumber >= gpGame->getLocalPlayer()->numHeroes)
+    if (hero_number >= gpGame->getLocalPlayer()->numHeroes)
         return 0;
     hero* currHero = gpGame->getHero(
-        gpGame->getLocalPlayer()->heroes[heroNumber]);
+        gpGame->getLocalPlayer()->heroes[hero_number]);
     return currHero->getLastBackpackIndex();
 }
 
@@ -1341,7 +1341,7 @@ DC_ADDRESS(0x1079fc, 0x94)
 MAC_ADDRESS(0x137014, 0xe8)
 static void showArtifact(hero* currHero,
                                  const type_artifact& artifact,
-                                 unsigned char rightMouse)
+                                 unsigned char right_mouse)
 {
     if (artifact.type == eArtifactSpellbook) {
         TSpellbookWindow spellBookWindow(
@@ -1351,7 +1351,7 @@ static void showArtifact(hero* currHero,
     } else if (artifact.type != eArtifactNone) {
         normalDialog(
             artifact.getDescription().c_str(),
-            rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+            right_mouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                         : hero::PRIMARY_STAT_DIALOG_TYPE,
             -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
     }
@@ -1366,7 +1366,7 @@ VA(0x0051ee50, 0xBD0)
 DC_ADDRESS(0x107a90, 0xa10)
 MAC_ADDRESS(0x1370fc, 0xd90)  // exhaustive body/caller identity
 // Original DC public ProcessIconSelect@@QAAHH_N@Z proves bool rightMouse.
-int game::processIconSelect(int codeY, bool rightMouse)
+int game::processIconSelect(int codeY, bool bRightMouse)
 {
     int iSlot;
     int selectedIndex;
@@ -1390,19 +1390,19 @@ int game::processIconSelect(int codeY, bool rightMouse)
 
             switch (codeY) {
             case OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
-                if (rightMouse)
+                if (bRightMouse)
                     normalDialog(g_overviewText[8],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
-                if (rightMouse)
+                if (bRightMouse)
                     normalDialog(g_overviewText[9],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
-                if (rightMouse)
+                if (bRightMouse)
                     normalDialog(g_overviewText[10],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
@@ -1437,8 +1437,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 gpGame->viewArmy(currHero->heroArmy, armySlot, currHero, NULL,
                                  119, 20,
                                  currHero->heroArmy.getNumArmies() > 1,
-                                 rightMouse);
-                if (!rightMouse)
+                                 bRightMouse);
+                if (!bRightMouse)
                     setupDynamicStuff(1, 1);
                 break;
             }
@@ -1458,7 +1458,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 normalDialog(
                     akSSkillTraits[skill].m_levelNames[
                         currHero->getSecondarySkill(TSecondarySkill(skill)) - 1],
-                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
                     -1, -1, RES_SECONDARY_SKILL, frame,
                     -1, 0, -1, 0, -1, 0);
@@ -1480,7 +1480,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 int artifactSlot = pagedSlot % kNumArtifactSlots;
                 showArtifact(currHero,
                              currHero->getArtifact(TArtifactSlot(artifactSlot)),
-                             rightMouse);
+                             bRightMouse);
                 break;
             }
 
@@ -1502,7 +1502,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                         (g_overviewBackpackStart[selectedIndex]
                          + codeY - OVERVIEW_HERO_BACKPACK_FIRST_ID)
                         % lastBackpackIndex),
-                    rightMouse);
+                    bRightMouse);
                 break;
             }
 
@@ -1512,7 +1512,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 3:
                 normalDialog(
                     g_statDesc[codeY - OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID],
-                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
@@ -1520,13 +1520,13 @@ int game::processIconSelect(int codeY, bool rightMouse)
             case OVERVIEW_HERO_MORALE_ID:
                 gpGame->showMoraleInfo(
                     currHero,
-                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE);
                 break;
             case OVERVIEW_HERO_LUCK_ID:
                 gpGame->showLuckInfo(
                     currHero,
-                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE);
                 break;
 
@@ -1538,7 +1538,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                         currHero->experience);
                 normalDialog(
                     gText,
-                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
@@ -1549,7 +1549,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                         currHero->mana, currHero->getMaxMana());
                 normalDialog(
                     gText,
-                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
@@ -1559,7 +1559,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                        g_heroSpecificAbilities[currHero->id].m_longText);
                 normalDialog(
                     gText,
-                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
+                    bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
                     -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
@@ -1639,8 +1639,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
                     currTown->getArmy(),
                     armySlot, NULL, currTown, 119, 20,
                     !garrison || garrison->heroArmy.getNumArmies() > 1,
-                    rightMouse);
-                if (!rightMouse)
+                    bRightMouse);
+                if (!bRightMouse)
                     setupDynamicStuff(1, 1);
                 break;
             }
@@ -1664,8 +1664,8 @@ int game::processIconSelect(int codeY, bool rightMouse)
                 int armySlot = codeY - OVERVIEW_TOWN_VISITING_ARMY_FIRST_ID;
                 gpGame->viewArmy(
                     gpGame->getHero(currTown->occupyingHero)->heroArmy,
-                    armySlot, NULL, currTown, 119, 20, true, rightMouse);
-                if (!rightMouse)
+                    armySlot, NULL, currTown, 119, 20, true, bRightMouse);
+                if (!bRightMouse)
                     setupDynamicStuff(1, 1);
                 break;
             }
@@ -1700,7 +1700,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 12:
             case OVERVIEW_TOWN_RECRUIT_FIRST_ID + 13: {
                 int dwelling = codeY - OVERVIEW_TOWN_RECRUIT_FIRST_ID;
-                if (rightMouse) {
+                if (bRightMouse) {
                     quickViewRecruit(currTown, dwelling);
                 } else {
                     recruitUnit* recruit =
@@ -1717,7 +1717,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
 
             case OVERVIEW_TOWN_SUMMONING_PORTAL_ICON_ID:
             case OVERVIEW_TOWN_SUMMONING_PORTAL_TEXT_ID:
-                if (rightMouse) {
+                if (bRightMouse) {
                     quickViewRecruit(currTown->summoningType,
                                      &currTown->summoningPopulation);
                 } else {
@@ -1740,13 +1740,13 @@ int game::processIconSelect(int codeY, bool rightMouse)
     } else {
         switch (codeY) {
         case OVERVIEW_SELECT_HEROES_ID:
-            if (rightMouse)
+            if (bRightMouse)
                 normalDialog(g_overviewText[6],
                              NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case OVERVIEW_SELECT_TOWNS_ID:
-            if (rightMouse)
+            if (bRightMouse)
                 normalDialog(g_overviewText[7],
                              NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
@@ -1763,7 +1763,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
             strcpy(gText,
                    g_adventureWindowHelp[
                        g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].RightClick);
-            if (rightMouse)
+            if (bRightMouse)
                 normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             else
@@ -1782,7 +1782,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
                    g_adventureWindowHelp[
                        g_overviewHelpIds[
                            codeY - OVERVIEW_HELP_SECOND_BAND_FIRST_ID]].RightClick);
-            if (rightMouse)
+            if (bRightMouse)
                 normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             else
@@ -1811,7 +1811,7 @@ int game::processIconSelect(int codeY, bool rightMouse)
 VA(0x0051fa20, 0x1C)
 DC_ADDRESS(0x1084a0, 0x50)
 MAC_ADDRESS(0x137e8c, 0x44)
-void overviewSliderCallback(int state, heroWindow* parentWindow)
+void overviewSliderCallback(int state, heroWindow* parent_window)
 {
     g_overviewTop[g_overviewType] = state;
     gpGame->setupDynamicStuff(1, 0);
@@ -2105,13 +2105,13 @@ void TOverviewWindow::clearButtons(int slot)
 // E:\gamedcs\overview.cpp:2103
 DC_ADDRESS(0x10902c, 0x40)
 MAC_ADDRESS(0x139f84, 0x94)
-void TOverviewWindow::updateRollover(char* text)
+void TOverviewWindow::updateRollover(char* cText)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 37;
-    msg.m_extraText = text;
+    msg.m_extraText = cText;
     g_overWin->broadcastMessage(msg);
 
     g_overWin->drawWindow(true, 36, 37);

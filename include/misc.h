@@ -9,9 +9,9 @@
 // Live prototypes (claimed misc.cpp bodies).
 int safeRandom(int min, int max);   // 0x50b1d0
 int random(int min, int max);       // 0x50b230
-void sRand(int seed);              // 0x50c5f0
+void sRand(int iSeed);              // 0x50c5f0
 // Original SRandom, defined once in misc.cpp (DC source line 796).
-int sRandom(int lower, int upper);
+int sRandom(int iLower, int iUpper);
 void checkConfigFile();             // 0x50b260
 void setGameDefaults();             // 0x50b4d0
 void setDefaultCombatOptions();     // 0x50b700
@@ -56,6 +56,6 @@ long fileSize(char* filename);
 // --- std ---
 
 // DC misc.cpp SRandom; consumed by adventure spell probability checks.
-int sRandom(int lower, int upper);
+int sRandom(int iLower, int iUpper);
 
 #endif  /* HOMM3_MISC_H */

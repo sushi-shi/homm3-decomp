@@ -742,10 +742,10 @@ static int g_randomSeed = 0x08156a03;
 VA(0x0050c5f0, 0xE)
 DC_ADDRESS(0x0fe0b8, 0x18)
 MAC_ADDRESS(0x131490, 0x24)
-void sRand(int seed)
+void sRand(int iSeed)
 {
-    g_randomSeed = seed;
-    srand(seed);
+    g_randomSeed = iSeed;
+    srand(iSeed);
 }
 
 // CodeView proves both degenerate-range returns, then rand at line 805 and
@@ -754,14 +754,14 @@ void sRand(int seed)
 // E:\gamedcs\misc.cpp:796
 DC_ADDRESS(0x0fe0d0, 0x3c)
 MAC_ADDRESS(0x1314b4, 0x6c)
-int sRandom(int lower, int upper)
+int sRandom(int iLower, int iUpper)
 {
-    if (lower == upper)
-        return upper;
-    if (upper < lower)
-        return lower;
+    if (iLower == iUpper)
+        return iUpper;
+    if (iUpper < iLower)
+        return iLower;
     int value = rand();
-    return lower + value % (upper - lower + 1);
+    return iLower + value % (iUpper - iLower + 1);
 }
 
 VA(0x0050c600, 0xDD)
@@ -784,10 +784,10 @@ std::string formatString(const char* format, ...)
 VA(0x0050c6e0, 0x55)
 DC_ADDRESS(0x0fe150, 0x3e)
 MAC_ADDRESS(0x131590, 0x60)
-TPickANumber::TPickANumber(int lowBound, int high)
-    : Low(lowBound),
-      NumbersLeft(high - lowBound + 1),
-      Available(high - lowBound + 1, 1)
+TPickANumber::TPickANumber(int low, int high)
+    : Low(low),
+      NumbersLeft(high - low + 1),
+      Available(high - low + 1, 1)
 {
 }
 

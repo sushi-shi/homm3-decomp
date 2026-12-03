@@ -78,7 +78,7 @@ void getMonsterCost(int monId, int* resCost)
 VA(0x0054e800, 0x4F)
 DC_ADDRESS(0x118b68, 0x4a)
 MAC_ADDRESS(0x14d288, 0x88)
-void recruitSliderCallback(int state, heroWindow* parentWindow)
+void recruitSliderCallback(int state, heroWindow* parent_window)
 {
     g_recruitWindow->m_recruitInfo->numberToBuy = state;
     g_recruitWindow->m_acceptButton->enable(state != 0);
@@ -113,7 +113,7 @@ VA(0x0054e850, 0x1295)
 DC_ADDRESS(0x118bb4, 0xc08)
 MAC_ADDRESS(0x14d310, 0x186c)  // unique x86/DC structure + constructor call
 TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
-                               recruitUnit* recruitInfo)
+                               recruitUnit* recruit_info)
     : heroWindow(x2, y2, 0x1e5, 0x18b,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
@@ -252,30 +252,30 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
     for (int i = 0; i < 4; i++)
         m_creatureWidgets[i] = NULL;
 
-    if (recruitInfo->MonType4 != eCreatureNone) {
+    if (recruit_info->MonType4 != eCreatureNone) {
         addCreatureWidgets(0x1c, 0x41, 0xb4,
-                             recruitInfo->MonType1, 0);
+                             recruit_info->MonType1, 0);
         addCreatureWidgets(0x8a, 0x41, 0xb4,
-                             recruitInfo->MonType2, 1);
+                             recruit_info->MonType2, 1);
         addCreatureWidgets(0xf8, 0x41, 0xb4,
-                             recruitInfo->MonType3, 2);
+                             recruit_info->MonType3, 2);
         addCreatureWidgets(0x166, 0x41, 0xb4,
-                             recruitInfo->MonType4, 3);
-    } else if (recruitInfo->MonType3 != eCreatureNone) {
+                             recruit_info->MonType4, 3);
+    } else if (recruit_info->MonType3 != eCreatureNone) {
         addCreatureWidgets(0x1e, 0x41, 0xb4,
-                             recruitInfo->MonType1, 0);
+                             recruit_info->MonType1, 0);
         addCreatureWidgets(0xc1, 0x41, 0xb4,
-                             recruitInfo->MonType2, 1);
+                             recruit_info->MonType2, 1);
         addCreatureWidgets(0x164, 0x41, 0xb4,
-                             recruitInfo->MonType3, 2);
-    } else if (recruitInfo->MonType2 != eCreatureNone) {
+                             recruit_info->MonType3, 2);
+    } else if (recruit_info->MonType2 != eCreatureNone) {
         addCreatureWidgets(0x85, 0x41, 0xb4,
-                             recruitInfo->MonType1, 0);
+                             recruit_info->MonType1, 0);
         addCreatureWidgets(0xfd, 0x41, 0xb4,
-                             recruitInfo->MonType2, 1);
+                             recruit_info->MonType2, 1);
     } else {
         addCreatureWidgets(0xc1, 0x41, 0xb4,
-                             recruitInfo->MonType1, 0);
+                             recruit_info->MonType1, 0);
     }
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -308,20 +308,20 @@ TRecruitWindow::~TRecruitWindow()
 VA(0x0054fb90, 0x30D)
 DC_ADDRESS(0x119820, 0x12c)
 MAC_ADDRESS(0x14ec28, 0x2a0)  // anchor-callee + anchor-global
-void TRecruitWindow::addCreatureWidgets(long startX, long startY, long nameY, TCreatureType creature, long slot)
+void TRecruitWindow::addCreatureWidgets(long start_x, long start_y, long name_y, TCreatureType creature, long slot)
 {
-    Widgets.push_back(new bitmapBorder(startX, startY, 100, 130,
+    Widgets.push_back(new bitmapBorder(start_x, start_y, 100, 130,
         slot + RECRUIT_CREATURE_BACKGROUND_0_ID,
         g_creatureBackgroundNames[gpGame->getAlignment(creature) + 1],
         0x800));
 
-    m_creatureWidgets[slot] = new iconWidget(startX, startY, 100, 130,
+    m_creatureWidgets[slot] = new iconWidget(start_x, start_y, 100, 130,
         slot + RECRUIT_CREATURE_ICON_0_ID,
         akCreatureTypeTraits[creature].m_sprite_name,
         0, 2, false, 0, iconWidget::ICON_STYLE_CREATURE);
     Widgets.push_back(m_creatureWidgets[slot]);
 
-    Widgets.push_back(new coloredBorderFrame(startX - 1, startY - 1,
+    Widgets.push_back(new coloredBorderFrame(start_x - 1, start_y - 1,
         102, 132, slot + RECRUIT_CREATURE_0_ID, g_systemPalette->Palette[31], 0x400));
 }
 
@@ -538,7 +538,7 @@ TCreatureType siegeArtifactToCreature(TArtifact engine)
 VA(0x005503a0, 0x594)
 DC_ADDRESS(0x119dcc, 0x4b4)
 MAC_ADDRESS(0x14f46c, 0x5cc)  // anchor-global
-void recruitUnit::update(bool newMonster, long slot)
+void recruitUnit::update(bool new_monster, long slot)
 {
     message msg;
 
@@ -596,7 +596,7 @@ void recruitUnit::update(bool newMonster, long slot)
         g_recruitWindow->m_quantitySlider->enable(maxAvail > 0 && !view_only);
     }
 
-    if (newMonster) {
+    if (new_monster) {
         g_recruitWindow->m_quantitySlider->setResolution(maxAvail + 1);
         g_recruitWindow->m_quantitySlider->setState(numberToBuy);
     }
@@ -1030,29 +1030,29 @@ void recruitUnit::updateCost()
 VA(0x00551350, 0x101)
 DC_ADDRESS(0x11ad04, 0xae)
 MAC_ADDRESS(0x1507b8, 0xc4)  // anchor-callee(baseManager ctor) + anchor-vtable 0x640c70
-recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char groupIsTownGarrison,
-    TCreatureType monType1, short* numMon1,
-    TCreatureType monType2, short* numMon2,
-    TCreatureType monType3, short* numMon3,
-    TCreatureType monType4, short* numMon4)
+recruitUnit::recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison,
+    TCreatureType _MonType1, short* _numMon1,
+    TCreatureType _MonType2, short* _numMon2,
+    TCreatureType _MonType3, short* _numMon3,
+    TCreatureType _MonType4, short* _numMon4)
 {
     type = RECRUIT_SOURCE_NONE;
     view_only = 0;
     bInTownMainScreen = 0;
     thisHero = NULL;
     currArmyGroup = newGroup;
-    bCurrArmyGroupIsTownGarrison = groupIsTownGarrison;
-    monsterType = monType1;
-    numAvail = numMon1;
+    bCurrArmyGroupIsTownGarrison = bGroupIsTownGarrison;
+    monsterType = _MonType1;
+    numAvail = _numMon1;
     selectedPosition = 0;
-    MonType1 = monType1;
-    MonType2 = monType2;
-    MonType3 = monType3;
-    MonType4 = monType4;
-    available[0] = numMon1;
-    available[1] = numMon2;
-    available[2] = numMon3;
-    available[3] = numMon4;
+    MonType1 = _MonType1;
+    MonType2 = _MonType2;
+    MonType3 = _MonType3;
+    MonType4 = _MonType4;
+    available[0] = _numMon1;
+    available[1] = _numMon2;
+    available[2] = _numMon3;
+    available[3] = _numMon4;
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
     updateCost();
 }
@@ -1065,10 +1065,10 @@ VA(0x00551460, 0xFE)
 DC_ADDRESS(0x11adb4, 0xa4)
 MAC_ADDRESS(0x15087c, 0xc0)  // anchor-callee(baseManager ctor) + anchor-vtable 0x640c70
 recruitUnit::recruitUnit(hero* _thisHero,
-    TCreatureType monType1, short* numMon1,
-    TCreatureType monType2, short* numMon2,
-    TCreatureType monType3, short* numMon3,
-    TCreatureType monType4, short* numMon4)
+    TCreatureType _MonType1, short* _numMon1,
+    TCreatureType _MonType2, short* _numMon2,
+    TCreatureType _MonType3, short* _numMon3,
+    TCreatureType _MonType4, short* _numMon4)
 {
     // DC lines 1159..1179 put the source fields in this order after
     // baseManager construction.
@@ -1078,17 +1078,17 @@ recruitUnit::recruitUnit(hero* _thisHero,
     thisHero = _thisHero;
     currArmyGroup = NULL;
     bCurrArmyGroupIsTownGarrison = 0;
-    monsterType = monType1;
-    numAvail = numMon1;
+    monsterType = _MonType1;
+    numAvail = _numMon1;
     selectedPosition = 0;
-    MonType1 = monType1;
-    MonType2 = monType2;
-    MonType3 = monType3;
-    MonType4 = monType4;
-    available[0] = numMon1;
-    available[1] = numMon2;
-    available[2] = numMon3;
-    available[3] = numMon4;
+    MonType1 = _MonType1;
+    MonType2 = _MonType2;
+    MonType3 = _MonType3;
+    MonType4 = _MonType4;
+    available[0] = _numMon1;
+    available[1] = _numMon2;
+    available[2] = _numMon3;
+    available[3] = _numMon4;
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::get() + 100;
     updateCost();
 }
@@ -1096,9 +1096,9 @@ recruitUnit::recruitUnit(hero* _thisHero,
 VA(0x00551560, 0x14B)
 DC_ADDRESS(0x11ae58, 0xca)
 MAC_ADDRESS(0x15093c, 0x130)
-recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainScreen)
+recruitUnit::recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainScreen)
 {
-    bInTownMainScreen = inInTownMainScreen;
+    bInTownMainScreen = bInInTownMainScreen;
     type = RECRUIT_SOURCE_TOWN;
     thisHero = NULL;
     monsterType = g_dwellingType[newTown->townType][newDwellingIndex];

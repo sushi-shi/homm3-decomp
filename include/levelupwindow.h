@@ -33,8 +33,8 @@ public:
         LEVELUP_ACCEPT_ID = 0x7802
     };
 
-    TLevelUpWindow(hero* thisHero, int gainedSkill,
-                   int firstChoice, int secondChoice);
+    TLevelUpWindow(hero* thisHero, int gained_skill,
+                   int first_choice, int second_choice);
     virtual ~TLevelUpWindow();
     virtual int windowHandler(message& msg); // slot 9
 

@@ -24,7 +24,7 @@
 #include "winmgr.h"
 
 void aiEquipArtifacts(hero* currentHero);
-void aiJoinDecision(hero* currentHero, TCreatureType creature, short amount);
+void aiJoinDecision(hero* current_hero, TCreatureType creature, short amount);
 void doMonsterJoinDialog(hero* currentHero, TCreatureType creature,
                             int amount);
 

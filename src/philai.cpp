@@ -33,7 +33,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner,
                               unsigned char equipped, unsigned char exact);
 long aiGetEquipValue(type_artifact artifact, const hero* our_hero,
                         unsigned char exact);
-void aiSetHeroBonuses(hero* ourHero);
+void aiSetHeroBonuses(hero* our_hero);
 void aiEquipArtifacts(hero* currentHero);
 int aiChooseDestination(hero* current_hero, long max_distance,
                           HeroDestination& best_point,
@@ -42,11 +42,11 @@ int aiChooseDestination(hero* current_hero, long max_distance,
                           bool explore_mode);
 void aiAttemptMove(hero* current_hero, HeroDestination& best_point,
                     long& best_raw_value, bool explore_mode);
-static void moveHero(hero* currentHero, unsigned char isLastHero,
-                     bool& exploreMode);
-static void moveHero(hero* currentHero, long* dangerZones,
-                     unsigned char isLastHero, bool& exploreMode);
-static hero* determineHeroToMove(int playerId, unsigned char* isLastHero);
+static void moveHero(hero* current_hero, unsigned char is_last_hero,
+                     bool& explore_mode);
+static void moveHero(hero* current_hero, long* danger_zones,
+                     unsigned char is_last_hero, bool& explore_mode);
+static hero* determineHeroToMove(int player_id, unsigned char* is_last_hero);
 static long getArtifactPurchasePrice(TArtifact artifact, long marketCount,
                                  EGameResource* bestResource);
 TCreatureType siegeArtifactToCreature(TArtifact engine);
@@ -54,19 +54,19 @@ TCreatureType UpgradedCreatureType(TCreatureType type);
 
 // DC local-procedure records prove this appraisal chain belongs to philai.cpp.
 // All callers are in this TU; keep ordinary static helpers in native order.
-static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
-                          unsigned char complexChoice);
-static unsigned char wantsSkill(const hero* ourHero, TSecondarySkill skill,
-                                unsigned char complexChoice);
-static long getSchoolValue(const hero* ourHero, TSecondarySkill skill);
+static long getSkillValue(const hero* our_hero, TSecondarySkill skill,
+                          unsigned char complex_choice);
+static unsigned char wantsSkill(const hero* our_hero, TSecondarySkill skill,
+                                unsigned char complex_choice);
+static long getSchoolValue(const hero* our_hero, TSecondarySkill skill);
 
 int aiResourceCost(const playerData* player, const int* resources);
-int aiResourceCost(long playerId, const int* resources);
+int aiResourceCost(long player_id, const int* resources);
 static long valueOfUniversity(const hero* currentHero,
                          type_university* university,
                          unsigned char mustPay);
-static void buyArtifacts(hero* currentHero, town* currentTown);
-static void buySiegeEngine(hero* currentHero, town* currentTown,
+static void buyArtifacts(hero* current_hero, town* current_town);
+static void buySiegeEngine(hero* current_hero, town* current_town,
                              type_building_id building, TArtifact engine);
 
 long type_AI_creature_swapper::getSwapValue(
@@ -76,8 +76,8 @@ long type_AI_creature_swapper::getSwapValue(
 long aiValueOfCombat(const hero* attacking_hero, const hero* defending_hero,
     const armyGroup& defending_army, const town* defending_town,
     NewmapCell* cell);
-static long valueOfReinforcing(hero* currentHero, town* currentTown,
-                                 short moveCost);
+static long valueOfReinforcing(hero* current_hero, town* current_town,
+                                 short move_cost);
 long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown);
 int calcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
     long pathfinding, long endRoad, long flying, long waterWalking,
@@ -125,17 +125,17 @@ DATA(0x0069ccac) static unsigned long g_lastFrameRateTimer;
 // E:\gamedcs\philai.cpp:58
 DC_ADDRESS(0x10d458, 0x22)
 MAC_ADDRESS(0x13d554, 0x64)
-static int onMySide(int whichPlayer)
+static int onMySide(int iWhichPlayer)
 {
-    if (whichPlayer < 0)
+    if (iWhichPlayer < 0)
         return 0;
-    return gpGame->onSameTeam(whichPlayer, g_netLocalGamePos);
+    return gpGame->onSameTeam(iWhichPlayer, g_netLocalGamePos);
 }
 
 VA(0x005242d0, 0x82)
 DC_ADDRESS(0x10d47c, 0x92)
 MAC_ADDRESS(0x13d5b8, 0xc8)
-void checkDoMain(int forceMouseCheck, int mouseOnly)
+void checkDoMain(int bForceMouseCheck, int bMouseOnly)
 {
     if (!(g_mainLoopInitFlags & 1)) {
         g_mainLoopInitFlags |= 1;
@@ -147,7 +147,7 @@ void checkDoMain(int forceMouseCheck, int mouseOnly)
         process1WindowsMessage();
         pollSound();
         if (GameTime::isPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
-            if (!mouseOnly)
+            if (!bMouseOnly)
                 bSpecialHideCursor = 0;
             glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
                 GameTime::get() + 180;
@@ -175,32 +175,32 @@ philAI::philAI()
 VA(0x00524370, 0x73)
 DC_ADDRESS(0x10d640, 0x42)
 MAC_ADDRESS(0x13d804, 0xd4)
-void aiEnterGarrison(hero* currentHero, garrison* ourGarrison)
+void aiEnterGarrison(hero* current_hero, garrison* our_garrison)
 {
-    if (currentHero->playerOwner != ourGarrison->playerOwner)
+    if (current_hero->playerOwner != our_garrison->playerOwner)
         return;
-    if (!ourGarrison->m_removableTroops)
+    if (!our_garrison->m_removableTroops)
         return;
     if (gbInCampaign && gpGame->sCampaign.iCurrentCampaign < CAMPAIGN_AB)
         return;
 
     unsigned char hasAngelicAlliance =
-        gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     type_AI_creature_swapper swapper;
-    swapper.doSwap(currentHero, &ourGarrison->garrisonArmy, NULL,
+    swapper.doSwap(current_hero, &our_garrison->garrisonArmy, NULL,
                     hasAngelicAlliance);
 }
 
-static void buyArtifacts(hero* currentHero, TArtifact* artifactList,
-                          long marketCount);
+static void buyArtifacts(hero* current_hero, TArtifact* artifact_list,
+                          long market_count);
 
 VA(0x005243f0, 0x8)
 DC_ADDRESS(0x10db64, 0x10)
 MAC_ADDRESS(0x13de98, 0x24)
-void aiVisitBlackMarket(hero* currentHero, TBlackMarket* blackMarket)
+void aiVisitBlackMarket(hero* current_hero, TBlackMarket* black_market)
 {
-    buyArtifacts(currentHero, blackMarket->artifacts, 5);
+    buyArtifacts(current_hero, black_market->artifacts, 5);
 }
 
 // E:\gamedcs\philai.cpp:123
@@ -231,9 +231,9 @@ static void incrementHourGlass()
 // site.
 DC_ADDRESS(0x10d57c, 0x38)
 MAC_ADDRESS(0x13d724, 0x64)
-static void restoreMouse(unsigned char mouseWasVisible)
+static void restoreMouse(unsigned char mouse_was_visible)
 {
-    if (mouseWasVisible && !gpMouseManager->isVis()) {
+    if (mouse_was_visible && !gpMouseManager->isVis()) {
         int saveShowIt = bShowIt;
         bShowIt = 1;
         gpMouseManager->showPointer(false);
@@ -246,13 +246,13 @@ static void restoreMouse(unsigned char mouseWasVisible)
 // closes before GetTown/AI_enter_town. Inlined.
 DC_ADDRESS(0x10d5b4, 0x8c)
 MAC_ADDRESS(0x13d788, 0x7c)
-static void checkForTown(hero* currentHero)
+static void checkForTown(hero* current_hero)
 {
-    int townId = gpGame->getTownId(currentHero->mapX, currentHero->mapY,
-                                    currentHero->mapZ);
+    int townId = gpGame->getTownId(current_hero->mapX, current_hero->mapY,
+                                    current_hero->mapZ);
     if (townId < 0)
         return;
-    aiEnterTown(currentHero, gpGame->getTown(townId));
+    aiEnterTown(current_hero, gpGame->getTown(townId));
 }
 
 // E:\gamedcs\philai.cpp:207. Inlined into AI_enter_town. Dreamcast proves
@@ -260,7 +260,7 @@ static void checkForTown(hero* currentHero)
 // cost rows from short to int.
 DC_ADDRESS(0x10d684, 0x132)
 MAC_ADDRESS(0x13d8d8, 0x1d0)
-static void upgradeCreatures(hero* currentHero, const town* currentTown)
+static void upgradeCreatures(hero* current_hero, const town* current_town)
 {
     int difference[NUM_RESOURCES];
     long amount;
@@ -269,24 +269,24 @@ static void upgradeCreatures(hero* currentHero, const town* currentTown)
     const int* baseCost;
 
     for (dwelling = 0; dwelling < TOWN_DWELLING_COUNT; ++dwelling) {
-        if (!currentTown->hasBuilding(
+        if (!current_town->hasBuilding(
                 DWELLING_0_UPG_ID + dwelling, true))
             continue;
 
-        TCreatureType upgrade = g_dwellingType[currentTown->townType][dwelling + TOWN_DWELLING_COUNT];
+        TCreatureType upgrade = g_dwellingType[current_town->townType][dwelling + TOWN_DWELLING_COUNT];
 
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-            if (currentHero->heroArmy.armies[slot]
-                    != g_dwellingType[currentTown->townType][dwelling])
+            if (current_hero->heroArmy.armies[slot]
+                    != g_dwellingType[current_town->townType][dwelling])
                 continue;
 
             // DC :232/:236 retains base_cost and upgrade_cost as pointers
             // into akCreatureTypeTraits.cost. Complete widens cost entries
             // from short to int; retail proves +0x20 in a 116-byte record.
             baseCost = akCreatureTypeTraits[
-                currentHero->heroArmy.armies[slot]].cost;
+                current_hero->heroArmy.armies[slot]].cost;
             upgradeCost = akCreatureTypeTraits[upgrade].cost;
-            amount = currentHero->heroArmy.numTroops[slot];
+            amount = current_hero->heroArmy.numTroops[slot];
 
             int resource;
             for (resource = 0; resource < NUM_RESOURCES; ++resource) {
@@ -303,7 +303,7 @@ static void upgradeCreatures(hero* currentHero, const town* currentTown)
             for (int debitResource = 0; debitResource < NUM_RESOURCES; ++debitResource)
                 g_currentPlayer->resources[debitResource] -=
                     difference[debitResource];
-            currentHero->heroArmy.armies[slot] = upgrade;
+            current_hero->heroArmy.armies[slot] = upgrade;
         }
     }
 }
@@ -311,21 +311,21 @@ static void upgradeCreatures(hero* currentHero, const town* currentTown)
 // E:\gamedcs\philai.cpp:298 CodeView records internal linkage.
 DC_ADDRESS(0x10d91c, 0x114)
 static long getArtifactPurchaseValue(
-    TArtifact artifactId, long marketCount, long* funds)
+    TArtifact artifact, long market_count, long* funds)
 {
-    if (artifactId == eArtifactNone)
+    if (artifact == eArtifactNone)
         return 0;
 
     EGameResource resource;
     long price = getArtifactPurchasePrice(
-        artifactId, marketCount, &resource);
+        artifact, market_count, &resource);
     if (price > funds[resource])
         return 0;
 
-    type_artifact artifact(artifactId);
+    type_artifact artifactItem(artifact);
     long value = static_cast<long>(
         static_cast<double>(aiGetValueOfArtifact(
-            artifact, g_netLocalGamePos))
+            artifactItem, g_netLocalGamePos))
         - static_cast<double>(price)
             * g_currentPlayer->ai.resource_value[resource]);
     if (value < 0)
@@ -340,14 +340,14 @@ static long getArtifactPurchaseValue(
 VA(0x00524400, 0x149)
 DC_ADDRESS(0x10da30, 0xb8)
 MAC_ADDRESS(0x13dce4, 0x108)  // anchor-global
-static void buyArtifacts(hero* currentHero, TArtifact* artifactList,
-                          long marketCount)
+static void buyArtifacts(hero* current_hero, TArtifact* artifact_list,
+                          long market_count)
 {
     // DC records the resource output at function scope.
     EGameResource resource;
     long bestArtifact;
     do {
-        if (currentHero->getNumberInBackpack(true)
+        if (current_hero->getNumberInBackpack(true)
                 == HERO_BACKPACK_CAPACITY)
             return;
         bestArtifact = -1;
@@ -355,9 +355,9 @@ static void buyArtifacts(hero* currentHero, TArtifact* artifactList,
         long bestValue = 0;
 
         for (i = 0; i < 7; i++) {
-            if (artifactList[i] != eArtifactNone) {
+            if (artifact_list[i] != eArtifactNone) {
                 long value = getArtifactPurchaseValue(
-                    artifactList[i], marketCount,
+                    artifact_list[i], market_count,
                     g_currentPlayer->resources);
                 if (value > bestValue) {
                     bestValue = value;
@@ -368,14 +368,14 @@ static void buyArtifacts(hero* currentHero, TArtifact* artifactList,
 
         if (bestArtifact >= 0) {
             long price = getArtifactPurchasePrice(
-                artifactList[bestArtifact], marketCount, &resource);
+                artifact_list[bestArtifact], market_count, &resource);
             g_currentPlayer->resources[resource] -= price;
 
-            currentHero->giveArtifact(artifactList[bestArtifact], 1, 1);
-            artifactList[bestArtifact] = eArtifactNone;
+            current_hero->giveArtifact(artifact_list[bestArtifact], 1, 1);
+            artifact_list[bestArtifact] = eArtifactNone;
         }
     } while (bestArtifact >= 0);
-    aiEquipArtifacts(currentHero);
+    aiEquipArtifacts(current_hero);
 }
 
 // E:\gamedcs\philai.cpp:370. Dreamcast gives this six-statement helper
@@ -390,10 +390,10 @@ static void buyArtifacts(hero* currentHero, TArtifact* artifactList,
 // so they are declared only by their philai.cpp bodies.
 DC_ADDRESS(0x10dae8, 0x7c)
 MAC_ADDRESS(0x13ddec, 0xac)
-static long valueOfBlackMarket(const hero* currentHero,
+static long valueOfBlackMarket(const hero* current_hero,
                                   const NewmapCell* cell)
 {
-    if (const_cast<hero*>(currentHero)->getNumberInBackpack(true)
+    if (const_cast<hero*>(current_hero)->getNumberInBackpack(true)
             == HERO_BACKPACK_CAPACITY)
         return 0;
 
@@ -410,101 +410,101 @@ static long valueOfBlackMarket(const hero* currentHero,
 // before buy_artifacts at lines 778/779.
 DC_ADDRESS(0x10dcc4, 0x1e2)
 MAC_ADDRESS(0x13ed50, 0x324)
-static void buySpecialBuilding(const hero* currentHero, town* currentTown)
+static void buySpecialBuilding(const hero* current_hero, town* current_town)
 {
-    if (currentHero->playerOwner != currentTown->playerOwner
-        || gpGame->townAlreadyBuiltOn(currentTown->id))
+    if (current_hero->playerOwner != current_town->playerOwner
+        || gpGame->townAlreadyBuiltOn(current_town->id))
         return;
-    switch (currentTown->townType) {
+    switch (current_town->townType) {
     case TOWN_TOWER: {
-        if (!currentTown->canBuild(EXTRA_2_ID))
+        if (!current_town->canBuild(EXTRA_2_ID))
             break;
-        int* cost = currentTown->getBuildCostArray(EXTRA_2_ID);
-        if (currentHero->getValueOfKnowledge()
-            > aiResourceCost(currentHero->playerOwner, cost))
-            currentTown->buyBuilding(EXTRA_2_ID);
+        int* cost = current_town->getBuildCostArray(EXTRA_2_ID);
+        if (current_hero->getValueOfKnowledge()
+            > aiResourceCost(current_hero->playerOwner, cost))
+            current_town->buyBuilding(EXTRA_2_ID);
         break;
     }
     case TOWN_INFERNO: {
-        if (!currentTown->canBuild(EXTRA_2_ID))
+        if (!current_town->canBuild(EXTRA_2_ID))
             break;
-        int* cost = currentTown->getBuildCostArray(EXTRA_2_ID);
-        if (currentHero->getValueOfPower()
-            > aiResourceCost(currentHero->playerOwner, cost))
-            currentTown->buyBuilding(EXTRA_2_ID);
+        int* cost = current_town->getBuildCostArray(EXTRA_2_ID);
+        if (current_hero->getValueOfPower()
+            > aiResourceCost(current_hero->playerOwner, cost))
+            current_town->buyBuilding(EXTRA_2_ID);
         break;
     }
     case TOWN_DUNGEON: {
-        if (!currentTown->canBuild(EXTRA_2_ID))
+        if (!current_town->canBuild(EXTRA_2_ID))
             break;
-        int* cost = currentTown->getBuildCostArray(EXTRA_2_ID);
-        if (currentHero->turnExperienceToRVRatio * 1000.0f
-            > aiResourceCost(currentHero->playerOwner, cost))
-            currentTown->buyBuilding(EXTRA_2_ID);
+        int* cost = current_town->getBuildCostArray(EXTRA_2_ID);
+        if (current_hero->turnExperienceToRVRatio * 1000.0f
+            > aiResourceCost(current_hero->playerOwner, cost))
+            current_town->buyBuilding(EXTRA_2_ID);
         break;
     }
     case TOWN_STRONGHOLD: {
-        if (!currentTown->canBuild(EXTRA_2_ID))
+        if (!current_town->canBuild(EXTRA_2_ID))
             break;
-        int* cost = currentTown->getBuildCostArray(EXTRA_2_ID);
-        long experience = currentHero->getExperienceIncrement();
+        int* cost = current_town->getBuildCostArray(EXTRA_2_ID);
+        long experience = current_hero->getExperienceIncrement();
         if (static_cast<float>(experience)
-            * currentHero->turnExperienceToRVRatio
-            > aiResourceCost(currentHero->playerOwner, cost))
-            currentTown->buyBuilding(EXTRA_2_ID);
+            * current_hero->turnExperienceToRVRatio
+            > aiResourceCost(current_hero->playerOwner, cost))
+            current_town->buyBuilding(EXTRA_2_ID);
         break;
     }
     case TOWN_FORTRESS: {
-        if (!currentTown->canBuild(SPECIAL_BUILDING_ID))
+        if (!current_town->canBuild(SPECIAL_BUILDING_ID))
             break;
-        int* cost = currentTown->getBuildCostArray(SPECIAL_BUILDING_ID);
-        long experience = currentHero->getExperienceIncrement();
+        int* cost = current_town->getBuildCostArray(SPECIAL_BUILDING_ID);
+        long experience = current_hero->getExperienceIncrement();
         if (static_cast<float>(experience)
-            * currentHero->turnExperienceToRVRatio
-            > aiResourceCost(currentHero->playerOwner, cost))
-            currentTown->buyBuilding(SPECIAL_BUILDING_ID);
+            * current_hero->turnExperienceToRVRatio
+            > aiResourceCost(current_hero->playerOwner, cost))
+            current_town->buyBuilding(SPECIAL_BUILDING_ID);
         break;
     }
     case TOWN_CONFLUX: {
-        if (!currentTown->canBuild(EXTRA_0_ID))
+        if (!current_town->canBuild(EXTRA_0_ID))
             break;
         type_university university;
         university.initializeMagicSkills();
-        long value = valueOfUniversity(currentHero, &university, 0);
+        long value = valueOfUniversity(current_hero, &university, 0);
         if (value > 0)
-            currentTown->buyBuilding(EXTRA_0_ID);
+            current_town->buyBuilding(EXTRA_0_ID);
         break;
     }
     }
 }
 
-static long valueOfWarFactory(const hero* currentHero,
-                                 TArtifact engine, long moveCost);
+static long valueOfWarFactory(const hero* current_hero,
+                                 TArtifact engine, long move_cost);
 
 // E:\gamedcs\philai.cpp:561
 DC_ADDRESS(0x10e064, 0x94)
 MAC_ADDRESS(0x13f254, 0x118)
-static void visitWarFactory(hero* currentHero, TArtifact engine)
+static void visitWarFactory(hero* current_hero, TArtifact engine)
 {
-    if (valueOfWarFactory(currentHero, engine, 0) > 0) {
+    if (valueOfWarFactory(current_hero, engine, 0) > 0) {
         TCreatureType creature = siegeArtifactToCreature(engine);
         const int* costs = akCreatureTypeTraits[creature].cost;
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
             g_currentPlayer->resources[resource] -= costs[resource];
 
         type_artifact artifact(engine);
-        currentHero->giveArtifact(artifact, 1, 1);
+        current_hero->giveArtifact(artifact, 1, 1);
     }
 }
 
 // E:\gamedcs\philai.cpp:636
 DC_ADDRESS(0x10e22c, 0x6a)
 MAC_ADDRESS(0x13f628, 0xb0)
-static const hero* getBestHero(long playerId)
+static const hero* getBestHero(long player_id)
 {
     const hero* bestHero = NULL;
     int bestSkill = 0;
-    playerData* player = &gpGame->player[playerId];
+    playerData* player = &gpGame->player[player_id];
     for (int i = 0; i < player->numHeroes; ++i) {
         hero* candidate = gpGame->getHero(player->heroes[i]);
         int skill = candidate->getPrimarySkillTotal();
@@ -519,16 +519,16 @@ static const hero* getBestHero(long playerId)
 // E:\gamedcs\philai.cpp:662
 DC_ADDRESS(0x10e298, 0x9a)
 MAC_ADDRESS(0x13f6d8, 0xac)
-static unsigned char shouldGarrisonTown(const hero* currentHero,
-                                          const town* currentTown)
+static unsigned char shouldGarrisonTown(const hero* current_hero,
+                                          const town* current_town)
 {
     VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
     if (victory.Type == eVCCaptureTown) {
         int townId = gpGame->getTownId(victory.TownX, victory.TownY,
                                         victory.TownZ);
-        if (townId >= 0 && townId == currentTown->id) {
+        if (townId >= 0 && townId == current_town->id) {
             const hero* bestHero = getBestHero(g_netLocalGamePos);
-            if (currentHero != bestHero)
+            if (current_hero != bestHero)
                 return 1;
         }
     }
@@ -629,57 +629,57 @@ static void clearShipyards(playerData* player)
 
 // Source-order declarations for helpers whose retained Complete bodies live
 // later in retail RVA order.
-static int netValueOfArtifact(const hero* currentHero, int artifactValue,
-    int goldCost, int resourceCost, EGameResource resourceType);
-static long valueOfCustomItem(const hero* currentHero, NewmapCell* cell,
-    long itemValue);
-static long valueOfLearning(const hero* currentHero, SpellID spell);
+static int netValueOfArtifact(const hero* current_hero, int artifact_value,
+    int gold_cost, int resource_cost, EGameResource resource_type);
+static long valueOfCustomItem(const hero* current_hero, NewmapCell* cell,
+    long item_value);
+static long valueOfLearning(const hero* current_hero, SpellID spell);
 static long getArtifactPurchaseValue(
-    TArtifact artifactId, long marketCount, long* funds);
-static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown,
-                         short moveCost, NewmapCell* cell);
+    TArtifact artifact, long market_count, long* funds);
+static long valueOfEnemyTown(const hero* current_hero, const town* enemy_town,
+                         short move_cost, NewmapCell* cell);
 
 // Original: move_hero; philai.cpp:934
 // DC records both helpers as file-static with explore_mode by reference.
 DC_ADDRESS(0x10e9a8, 0x2b0)
-static void moveHero(hero* currentHero, unsigned char isLastHero,
-                     bool& exploreMode)
+static void moveHero(hero* current_hero, unsigned char is_last_hero,
+                     bool& explore_mode)
 {
     HeroDestination destination;
-    type_point oldTarget = currentHero->getTarget();
+    type_point oldTarget = current_hero->getTarget();
     long rawValue;
     type_point originalDestination;
     int rv;
 
     long maximumDistance = 32000;
-    if (currentHero->targetX < 0)
-        currentHero->target_is_critical = 0;
+    if (current_hero->targetX < 0)
+        current_hero->target_is_critical = 0;
     destination.x = -1;
     destination.is_nearby = 0;
     rawValue = 0;
 
     long maxDistance = 1000;
-    if (currentHero->targetX >= 0) {
+    if (current_hero->targetX >= 0) {
         maxDistance = max(
-            currentHero->currMobility
-                + currentHero->target_distance
+            current_hero->currMobility
+                + current_hero->target_distance
                 + 200,
             1000);
     }
-    if (isLastHero)
+    if (is_last_hero)
         maxDistance = 32000;
 
-    if (currentHero->patrolX != hero::kPatrolNone) {
+    if (current_hero->patrolX != hero::kPatrolNone) {
         maximumDistance = 200
-            * (abs(currentHero->mapX - currentHero->patrolX)
-               + abs(currentHero->mapY - currentHero->patrolY)
-               + currentHero->patrolRadius);
+            * (abs(current_hero->mapX - current_hero->patrolX)
+               + abs(current_hero->mapY - current_hero->patrolY)
+               + current_hero->patrolRadius);
         maxDistance = min(maxDistance, maximumDistance);
     }
 
     for (int attempt = 0; attempt < 5; ++attempt) {
-        rv = aiChooseDestination(currentHero, maxDistance, destination,
-                                   rawValue, true, exploreMode);
+        rv = aiChooseDestination(current_hero, maxDistance, destination,
+                                   rawValue, true, explore_mode);
         if (!((destination.x < 0
                || (rv < 0 && !destination.is_critical))
               && gpSearchArray->limitWasReached()
@@ -688,13 +688,13 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
         maxDistance = min(maxDistance * 2, maximumDistance);
     }
 
-    if (currentHero->maxMobility == currentHero->currMobility)
+    if (current_hero->maxMobility == current_hero->currMobility)
         incrementHourGlass();
 
     if (destination.x < 0) {
-        currentHero->targetX = -1;
-        currentHero->targetY = -1;
-        currentHero->IsSleeping = 1;
+        current_hero->targetX = -1;
+        current_hero->targetY = -1;
+        current_hero->IsSleeping = 1;
         return;
     }
 
@@ -702,25 +702,25 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
     unsigned char destinationWasUnvisited =
         !(getMapExtra(originalDestination)
           & g_curPlayerBit);
-    int townId = gpGame->getTownId(currentHero->mapX, currentHero->mapY,
-                                    currentHero->mapZ);
+    int townId = gpGame->getTownId(current_hero->mapX, current_hero->mapY,
+                                    current_hero->mapZ);
     if (townId != -1) {
         gpGame->getTown(townId);
         if (rv < 75
             && gpGame->day == philAI::AI_HERO_MOVE_SLEEP_DAY) {
-            currentHero->IsSleeping = 1;
+            current_hero->IsSleeping = 1;
             return;
         }
     }
 
     g_aiHeroMoveActive = 1;
-    aiAttemptMove(currentHero, destination, rawValue, exploreMode);
+    aiAttemptMove(current_hero, destination, rawValue, explore_mode);
 
-    if (destinationWasUnvisited && exploreMode
+    if (destinationWasUnvisited && explore_mode
         && (getMapExtra(originalDestination)
             & g_curPlayerBit)) {
         g_aiPlayers[g_netLocalGamePos].resetMagusHutValue();
-        exploreMode = false;
+        explore_mode = false;
         for (int i = 0; i < g_currentPlayer->numHeroes; ++i)
             gpGame->getHero(g_currentPlayer->heroes[i])->IsSleeping = 0;
     }
@@ -732,21 +732,21 @@ static void moveHero(hero* currentHero, unsigned char isLastHero,
 // precedes GetTown. The movable-hero scan indexes m_heroes directly; only
 // the garrison scan goes through getHero.
 DC_ADDRESS(0x10eeb0, 0x220)
-static hero* determineHeroToMove(int playerId, unsigned char* isLastHero)
+static hero* determineHeroToMove(int player_id, unsigned char* is_last_hero)
 {
     hero* currentHero;
     short skillSum;
     hero* selectedHero = NULL;
     short lowestSum = 0;
-    playerData* player = &gpGame->player[playerId];
-    *isLastHero = 1;
+    playerData* player = &gpGame->player[player_id];
+    *is_last_hero = 1;
 
     for (short heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
         short heroId = player->heroes[heroIndex];
         currentHero = &gpGame->heroPool[heroId];
         if (currentHero->currMobility > 0 && !currentHero->IsSleeping) {
             if (selectedHero)
-                *isLastHero = 0;
+                *is_last_hero = 0;
             skillSum = 0;
             for (short skill = 0; skill < kNumPrimarySkills; ++skill)
                 skillSum += currentHero->getPrimarySkill(skill);
@@ -769,7 +769,7 @@ static hero* determineHeroToMove(int playerId, unsigned char* isLastHero)
 
     if (selectedHero)
         return selectedHero;
-    *isLastHero = 0;
+    *is_last_hero = 0;
     gpAdvManager->demobilizeCurrHero(false, true);
     player->m_currHeroId = -1;
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
@@ -798,15 +798,15 @@ static hero* determineHeroToMove(int playerId, unsigned char* isLastHero)
 // doAI.
 DC_ADDRESS(0x10f0d0, 0x9c)
 MAC_ADDRESS(0x140b60, 0xcc)
-static void moveAllHeroes(long playerId, long* dangerZones)
+static void moveAllHeroes(long player_id, long* danger_zones)
 {
     unsigned char isLastHero = 0;
     bool exploreMode = true;
     if (!gpGame->sSetup.difficulty || !g_currentPlayer->numTowns)
         exploreMode = false;
     hero* currentHero;
-    while ((currentHero = determineHeroToMove(playerId, &isLastHero)) != NULL) {
-        moveHero(currentHero, dangerZones, isLastHero, exploreMode);
+    while ((currentHero = determineHeroToMove(player_id, &isLastHero)) != NULL) {
+        moveHero(currentHero, danger_zones, isLastHero, exploreMode);
         if (gbGameOver)
             break;
     }
@@ -827,9 +827,9 @@ int aiResourceCost(const playerData* player, const int* resources)
 VA(0x00526cc0, 0x55)
 DC_ADDRESS(0x10f2f8, 0x84)
 MAC_ADDRESS(0x140db8, 0x38)  // paired native overload; claim owns the definition
-int aiResourceCost(long playerId, const int* resources)
+int aiResourceCost(long player_id, const int* resources)
 {
-    return aiResourceCost(&gpGame->player[playerId], resources);
+    return aiResourceCost(&gpGame->player[player_id], resources);
 }
 
 // The AI's spell-appraisal curve, one 32-byte row per "times castable"
@@ -870,15 +870,15 @@ static const struct {
 // Inlined in getRawSpellValue's summoning arm.
 DC_ADDRESS(0x10f94c, 0x136)
 MAC_ADDRESS(0x1413ac, 0xb0)
-long type_spellvalue::getSummoningValue(long damage, long timesCastable) const
+long type_spellvalue::getSummoningValue(long damage, long times_castable) const
 {
     double damageRatio = static_cast<double>(damage * 10);
     damageRatio /= static_cast<double>(stack_value);
     if (damageRatio > 0.9)
         damageRatio = 0.9;
-    if (timesCastable >= 14)
-        timesCastable = 13;
-    double knowledgeLimit = damageRatio * g_spellValueCurve[timesCastable].m_castCurve;
+    if (times_castable >= 14)
+        times_castable = 13;
+    double knowledgeLimit = damageRatio * g_spellValueCurve[times_castable].m_castCurve;
     if (knowledgeLimit > 3.9)
         knowledgeLimit = 3.9;
     return static_cast<long>(static_cast<double>(stack_value) * knowledgeLimit);
@@ -911,17 +911,17 @@ void type_spellvalue::fillCreatureValueList()
 // Defined here as the DC build does; every site is inlined.
 DC_ADDRESS(0x10fe64, 0x52)
 MAC_ADDRESS(0x141900, 0x90)
-long type_spellvalue::getValueOfIncrease(long baseValue,
-    long powerChange, long durationChange, long manaChange)
+long type_spellvalue::getValueOfIncrease(long base_value,
+    long power_change, long duration_change, long mana_change)
 {
-    power += powerChange;
-    duration += durationChange;
-    mana += manaChange;
+    power += power_change;
+    duration += duration_change;
+    mana += mana_change;
     long increased = getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
-    power -= powerChange;
-    duration -= durationChange;
-    mana -= manaChange;
-    return increased - baseValue;
+    power -= power_change;
+    duration -= duration_change;
+    mana -= mana_change;
+    return increased - base_value;
 }
 
 // Original: ComputeUpgradeValue; philai.cpp:1833
@@ -929,14 +929,14 @@ long type_spellvalue::getValueOfIncrease(long baseValue,
 // destination stack scales the award by 1.2.
 DC_ADDRESS(0x1102e4, 0xac)
 MAC_ADDRESS(0x141e50, 0xc4)
-static int computeUpgradeValue(hero* currentHero, int sourceType, int destType)
+static int computeUpgradeValue(hero* current_hero, int iSourceType, int iDestType)
 {
-    int number = currentHero->creatureTypeCount(sourceType);
+    int number = current_hero->creatureTypeCount(iSourceType);
     if (number == 0)
         return 0;
-    int value = (akCreatureTypeTraits[destType].AI_value
-                 - akCreatureTypeTraits[sourceType].AI_value) * number;
-    if (currentHero->creatureTypeCount(destType) != 0)
+    int value = (akCreatureTypeTraits[iDestType].AI_value
+                 - akCreatureTypeTraits[iSourceType].AI_value) * number;
+    if (current_hero->creatureTypeCount(iDestType) != 0)
         value = static_cast<int>(value * 1.2);
     return value;
 }
@@ -952,14 +952,14 @@ static int computeUpgradeValue(hero* currentHero, int sourceType, int destType)
 // helper with the same event bytes and call sequence as the inline probe.
 DC_ADDRESS(0x110390, 0x34)
 MAC_ADDRESS(0x141f14, 0x7c)
-static int valueOfArena(const hero* currentHero, NewmapCell* cell)
+static int valueOfArena(const hero* current_hero, NewmapCell* cell)
 {
-    if (currentHero->visitedArena(cell))
+    if (current_hero->visitedArena(cell))
         return 0;
     int experienceValue =
-        2 * currentHero->getExperienceIncrement();
+        2 * current_hero->getExperienceIncrement();
     return static_cast<int>(
-        experienceValue * currentHero->turnExperienceToRVRatio);
+        experienceValue * current_hero->turnExperienceToRVRatio);
 }
 
 // E:\\gamedcs\\philai.cpp:1883. Dreamcast preserves the complete helper:
@@ -971,46 +971,46 @@ static int valueOfArena(const hero* currentHero, NewmapCell* cell)
 // call here, contrary to retail; CodeWarrior retains the call either way.
 DC_ADDRESS(0x110408, 0x16a)
 MAC_ADDRESS(0x142010, 0x1d8)
-static inline int valueOfMapArtifact(const hero* currentHero, NewmapCell* cell)
+static inline int valueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
 {
-    if (const_cast<hero*>(currentHero)->getNumberInBackpack(true)
+    if (const_cast<hero*>(current_hero)->getNumberInBackpack(true)
             >= HERO_BACKPACK_CAPACITY)
         return 0;
 
     type_artifact artifact(cell->getArtifactIndex());
-    int value = aiGetValueOfArtifact(artifact, currentHero->playerOwner);
+    int value = aiGetValueOfArtifact(artifact, current_hero->playerOwner);
     if (value < 10)
         value = 10;
 
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
     if (info->isCustomized())
-        return valueOfCustomItem(currentHero, cell, value);
+        return valueOfCustomItem(current_hero, cell, value);
 
     if (info->isDefendedArtifact()) {
         armyGroup monsters(info->getArtifactDefender(),
                            info->m_artifactInfo.guard_qty);
-        return aiValueOfCombat(currentHero, NULL, monsters, NULL, cell) + value;
+        return aiValueOfCombat(current_hero, NULL, monsters, NULL, cell) + value;
     }
 
     switch (info->getArtifactPrice()) {
     case const_free_artifact:
         return value;
     case const_artifact_requires_wisdom:
-        if (currentHero->getSecondarySkill(eSecSkillWisdom) > 0)
+        if (current_hero->getSecondarySkill(eSecSkillWisdom) > 0)
             return value;
         return 0;
     case const_artifact_requires_leadership:
-        if (currentHero->getSecondarySkill(eSecSkillLeadership) > 0)
+        if (current_hero->getSecondarySkill(eSecSkillLeadership) > 0)
             return value;
         return 0;
     case const_artifact_costs_2000:
-        return netValueOfArtifact(currentHero, value, 2000, 0, WOOD);
+        return netValueOfArtifact(current_hero, value, 2000, 0, WOOD);
     case const_artifact_costs_2500:
-        return netValueOfArtifact(currentHero, value, 2500, 3,
+        return netValueOfArtifact(current_hero, value, 2500, 3,
                                   info->getArtifactResourceCost());
     case const_artifact_costs_3000:
-        return netValueOfArtifact(currentHero, value, 3000, 5,
+        return netValueOfArtifact(current_hero, value, 3000, 5,
                                   info->getArtifactResourceCost());
     }
     return 0;
@@ -1036,7 +1036,7 @@ static inline int valueOfMapArtifact(const hero* currentHero, NewmapCell* cell)
 // CodeWarrior retains the call with either declaration.
 DC_ADDRESS(0x1105d8, 0x230)
 MAC_ADDRESS(0x1422c4, 0x2d8)
-static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
+static inline int valueOfBlackBox(const hero* current_hero, NewmapCell* cell)
 {
     // Both native builds initialize value before the retained data accessor.
     int value = 0;
@@ -1044,20 +1044,20 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
 
     if (blackBox->HasCustomGuardians) {
         value = aiValueOfCombat(
-            currentHero, NULL, blackBox->Guardians, NULL, cell);
+            current_hero, NULL, blackBox->Guardians, NULL, cell);
     }
 
     if (blackBox->ExperienceBonus > 0) {
         value += blackBox->ExperienceBonus
-            * currentHero->turnExperienceToRVRatio;
+            * current_hero->turnExperienceToRVRatio;
     }
 
     // Mac 0:0x142378 retains the player-id wrapper.
-    value += aiResourceCost(currentHero->playerOwner, blackBox->ResQty);
+    value += aiResourceCost(current_hero->playerOwner, blackBox->ResQty);
 
     int primarySkillValue = static_cast<int>(
-        static_cast<float>(currentHero->getExperienceIncrement())
-        * currentHero->turnExperienceToRVRatio);
+        static_cast<float>(current_hero->getExperienceIncrement())
+        * current_hero->turnExperienceToRVRatio);
     for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
         if (blackBox->PrimarySkillBonus[skill] > 0)
             value += blackBox->PrimarySkillBonus[skill]
@@ -1070,23 +1070,23 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
         TSecondarySkill skill =
             blackBox->SecondarySkills[secondaryIndex].type;
         int level = blackBox->SecondarySkills[secondaryIndex].level;
-        if (currentHero->getSecondarySkill(skill) == 0
-            && currentHero->numSSs < kNumSecSkillsPerHero)
+        if (current_hero->getSecondarySkill(skill) == 0
+            && current_hero->numSSs < kNumSecSkillsPerHero)
             value += level * primarySkillValue;
-        else if (currentHero->getSecondarySkill(skill) > 0
-                 && currentHero->getSecondarySkill(skill) < level)
-            value += (level - currentHero->getSecondarySkill(skill))
+        else if (current_hero->getSecondarySkill(skill) > 0
+                 && current_hero->getSecondarySkill(skill) < level)
+            value += (level - current_hero->getSecondarySkill(skill))
                 * primarySkillValue;
     }
 
     value += blackBox->Artifacts.size()
         * g_currentPlayer->ai.turnValueOfAvgArtifact;
 
-    if (currentHero->isWieldingArtifact(
+    if (current_hero->isWieldingArtifact(
             eArtifactSpellbook)) {
         for (unsigned int spell = 0;
              spell < blackBox->Spells.size(); ++spell) {
-            value += valueOfLearning(currentHero, blackBox->Spells[spell]);
+            value += valueOfLearning(current_hero, blackBox->Spells[spell]);
         }
     }
 
@@ -1096,7 +1096,7 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
         int creature = blackBox->Creatures.m_armies[slot];
         if (creature == eCreatureNone)
             continue;
-        if (currentHero->heroArmy.canJoin(creature)) {
+        if (current_hero->heroArmy.canJoin(creature)) {
             value += blackBox->Creatures.numTroops[slot]
                 * akCreatureTypeTraits[creature].AI_value;
         }
@@ -1107,7 +1107,7 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
 // The ordinary static body is still VC6 byte-exact at 0x529920; Mac retains
 // three calls to its body from the event dispatcher.
 DC_ADDRESS(0x110808, 0xd8)
-static long valueOfBank(const hero* currentHero, NewmapCell* cell)
+static long valueOfBank(const hero* current_hero, NewmapCell* cell)
 {
     long value;
 
@@ -1117,11 +1117,11 @@ static long valueOfBank(const hero* currentHero, NewmapCell* cell)
     if (cell->m_extraInfo & 0x2000000)
         return 0;
 
-    value = aiValueOfCombat(currentHero, NULL, bank.guards, NULL, cell);
+    value = aiValueOfCombat(current_hero, NULL, bank.guards, NULL, cell);
     if (value <= -500000000)
         return value;
 
-    value += aiResourceCost(currentHero->playerOwner, bank.resources);
+    value += aiResourceCost(current_hero->playerOwner, bank.resources);
 
     if (bank.reward_creatures > 0)
         value += bank.reward_creatures
@@ -1154,13 +1154,13 @@ static int valueOfCampfire(playerData* player, NewmapCell* cell)
 // experience accessor into the DEFENSE_TOWER arm.
 DC_ADDRESS(0x110c58, 0x36)
 MAC_ADDRESS(0x142b14, 0x84)
-static int valueOfDefenseTower(const hero* currentHero, NewmapCell* cell)
+static int valueOfDefenseTower(const hero* current_hero, NewmapCell* cell)
 {
-    if (currentHero->DefenseTowerFlags & (1UL << cell->m_extraInfo))
+    if (current_hero->DefenseTowerFlags & (1UL << cell->m_extraInfo))
         return 0;
     return static_cast<int>(
-        currentHero->getExperienceIncrement()
-        * currentHero->turnExperienceToRVRatio);
+        current_hero->getExperienceIncrement()
+        * current_hero->turnExperienceToRVRatio);
 }
 
 // E:\\gamedcs\\philai.cpp:2220. Dreamcast recovers the GetGarrison helper,
@@ -1169,28 +1169,28 @@ static int valueOfDefenseTower(const hero* currentHero, NewmapCell* cell)
 // gates plus the Angelic Alliance input used by its widened swapper method.
 DC_ADDRESS(0x110cf8, 0xbc)
 MAC_ADDRESS(0x142c74, 0x164)
-static long valueOfGarrison(const hero* currentHero, NewmapCell* cell)
+static long valueOfGarrison(const hero* current_hero, NewmapCell* cell)
 {
     garrison* currentGarrison = gpGame->getGarrison(cell->m_extraInfo);
-    if (currentGarrison->playerOwner == currentHero->playerOwner
+    if (currentGarrison->playerOwner == current_hero->playerOwner
         && currentGarrison->m_removableTroops) {
         if (gbInCampaign && gpGame->sCampaign.iCurrentCampaign < CAMPAIGN_AB)
             return 0;
 
         unsigned char hasAngelicAlliance =
-            gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+            gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         type_AI_creature_swapper swapper;
         return swapper.getSwapValue(
-            currentHero, &currentGarrison->garrisonArmy, NULL,
+            current_hero, &currentGarrison->garrisonArmy, NULL,
             hasAngelicAlliance);
     }
 
     if (gpGame->onSameTeam(currentGarrison->playerOwner,
-                           currentHero->playerOwner))
+                           current_hero->playerOwner))
         return 0;
     return aiValueOfCombat(
-        currentHero, NULL, currentGarrison->garrisonArmy, NULL, cell);
+        current_hero, NULL, currentGarrison->garrisonArmy, NULL, cell);
 }
 
 // Windows 0x528b3c/0x528b93 and Mac 0x142e38/0x142e94 select the
@@ -1206,31 +1206,31 @@ static long valueOfGarrison(const hero* currentHero, NewmapCell* cell)
 // spring calls.
 DC_ADDRESS(0x110db4, 0x1d4)
 MAC_ADDRESS(0x142dd8, 0x184)
-static long valueOfIdol(const hero* currentHero, long moveCost)
+static long valueOfIdol(const hero* current_hero, long move_cost)
 {
-    if (currentHero->flags & hero::HERO_FLAG_IDOL_LUCK)
+    if (current_hero->flags & hero::HERO_FLAG_IDOL_LUCK)
         return 0;
-    if (currentHero->flags & hero::HERO_FLAG_IDOL_MORALE)
+    if (current_hero->flags & hero::HERO_FLAG_IDOL_MORALE)
         return 0;
-    if (moveCost > currentHero->currMobility)
+    if (move_cost > current_hero->currMobility)
         return 0;
 
-    if (moveCost <= currentHero->currMobility) {
+    if (move_cost <= current_hero->currMobility) {
         if (gpGame->day == DAY_OF_WEEK_SUNDAY)
             return static_cast<long>(
                 aiValueOfMorale(
-                    currentHero->getMorale(NULL, false, true), 1)
+                    current_hero->getMorale(NULL, false, true), 1)
                 + aiValueOfLuck(
-                    currentHero->getLuck(NULL, false, true), 1));
+                    current_hero->getLuck(NULL, false, true), 1));
         if (gpGame->day & 1)
             return static_cast<long>(aiValueOfLuck(
-                currentHero->getLuck(NULL, false, true), 1));
+                current_hero->getLuck(NULL, false, true), 1));
         return static_cast<long>(aiValueOfMorale(
-            currentHero->getMorale(NULL, false, true), 1));
+            current_hero->getMorale(NULL, false, true), 1));
     }
     return static_cast<long>(
-        aiValueOfMorale(currentHero->getMorale(NULL, false, true), 1)
-        + aiValueOfLuck(currentHero->getLuck(NULL, false, true), 1) / 2);
+        aiValueOfMorale(current_hero->getMorale(NULL, false, true), 1)
+        + aiValueOfLuck(current_hero->getLuck(NULL, false, true), 1) / 2);
 }
 
 // E:\\gamedcs\\philai.cpp:2274. Dreamcast recovers this as one expression
@@ -1251,11 +1251,11 @@ static int valueOfFlotsam(playerData* player)
 // knowledge value. Complete expands both the helper and accessor.
 DC_ADDRESS(0x111004, 0x24)
 MAC_ADDRESS(0x142f84, 0x28)
-static int valueOfGarden(const hero* currentHero, NewmapCell* cell)
+static int valueOfGarden(const hero* current_hero, NewmapCell* cell)
 {
-    if (currentHero->GardenOfRevelationFlags & (1UL << cell->m_extraInfo))
+    if (current_hero->GardenOfRevelationFlags & (1UL << cell->m_extraInfo))
         return 0;
-    return currentHero->getValueOfKnowledge();
+    return current_hero->getValueOfKnowledge();
 }
 
 // E:\\gamedcs\\philai.cpp:2294. The recovered helper tests the item's
@@ -1281,19 +1281,19 @@ static int valueOfLeanTo(NewmapCell* cell, playerData* player)
 // movement-cost guard around the friendly-army increase check.
 DC_ADDRESS(0x111328, 0x1cc)
 MAC_ADDRESS(0x1432e8, 0x2e8)
-static long valueOfHeroEvent(const hero* currentHero,
+static long valueOfHeroEvent(const hero* current_hero,
                                        NewmapCell* cell, short x, short y,
-                                       short z, short moveCost)
+                                       short z, short move_cost)
 {
     hero* secondHero = gpGame->getHero(cell->m_extraInfo);
-    if (secondHero->playerOwner != currentHero->playerOwner) {
-        if (gpGame->onSameTeam(secondHero->playerOwner, currentHero->playerOwner))
+    if (secondHero->playerOwner != current_hero->playerOwner) {
+        if (gpGame->onSameTeam(secondHero->playerOwner, current_hero->playerOwner))
             return 0;
 
         short townId = static_cast<short>(gpGame->getTownId(x, y, z));
         long value = aiValueOfCombat(
-            currentHero, secondHero, secondHero->heroArmy, NULL, cell);
-        if (moveCost <= currentHero->currMobility)
+            current_hero, secondHero, secondHero->heroArmy, NULL, cell);
+        if (move_cost <= current_hero->currMobility)
             value = static_cast<long>(
                 static_cast<float>(value)
                 + static_cast<float>(secondHero->bounty + 10000)
@@ -1303,12 +1303,12 @@ static long valueOfHeroEvent(const hero* currentHero,
             return value;
         town* currentTown = gpGame->getTown(townId);
         if (value <= -500000000) {
-            if (currentHero->getPlayer()->numTowns > 0)
+            if (current_hero->getPlayer()->numTowns > 0)
                 return value;
             value = -1250000;
         }
         return valueOfEnemyTown(
-            currentHero, currentTown, moveCost, cell) + value;
+            current_hero, currentTown, move_cost, cell) + value;
     }
 
     if (!gpGame->sSetup.difficulty)
@@ -1316,18 +1316,18 @@ static long valueOfHeroEvent(const hero* currentHero,
 
     type_AI_creature_swapper swapper;
     short currentSkill =
-        const_cast<hero*>(currentHero)->getPrimarySkillTotal();
+        const_cast<hero*>(current_hero)->getPrimarySkillTotal();
     short secondSkill = secondHero->getPrimarySkillTotal();
     if (secondSkill < currentSkill) {
         unsigned char hasAngelicAlliance =
-            gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+            gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         long value = swapper.getSwapValue(
-            currentHero, &secondHero->heroArmy, secondHero,
+            current_hero, &secondHero->heroArmy, secondHero,
             hasAngelicAlliance) / 2;
-        if (moveCost >= currentHero->maxMobility
+        if (move_cost >= current_hero->maxMobility
             && swapper.getArmyIncrease()
-                   < currentHero->heroArmy.getAIValue())
+                   < current_hero->heroArmy.getAIValue())
             return 0;
         return value;
     }
@@ -1336,7 +1336,7 @@ static long valueOfHeroEvent(const hero* currentHero,
             gpGame->player[secondHero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
         return swapper.getSwapValue(
-            secondHero, &currentHero->heroArmy, currentHero,
+            secondHero, &current_hero->heroArmy, current_hero,
             hasAngelicAlliance);
     }
     return 0;
@@ -1350,8 +1350,8 @@ static long valueOfHeroEvent(const hero* currentHero,
 // Complete's elemental-upgrade restriction.
 DC_ADDRESS(0x1114f4, 0x13a)
 MAC_ADDRESS(0x1435d0, 0x298)
-static long valueOfHillFort(const hero* currentHero,
-                                      long moveCost)
+static long valueOfHillFort(const hero* current_hero,
+                                      long move_cost)
 {
     int funds[NUM_RESOURCES];
     memcpy(funds, g_currentPlayer->resources, sizeof(funds));
@@ -1359,7 +1359,7 @@ static long valueOfHillFort(const hero* currentHero,
     long value = 0;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        TCreatureType creature = currentHero->heroArmy.armies[slot];
+        TCreatureType creature = current_hero->heroArmy.armies[slot];
         if (creature == eCreatureNone)
             continue;
 
@@ -1368,7 +1368,7 @@ static long valueOfHillFort(const hero* currentHero,
             continue;
 
         getUpgradeCost(creature, upgrade,
-                         currentHero->heroArmy.numTroops[slot], cost);
+                         current_hero->heroArmy.numTroops[slot], cost);
         cost[GOLD] = static_cast<int>(
             static_cast<float>(cost[GOLD])
             * g_afUpgradeCostFactor[akCreatureTypeTraits[creature].level]);
@@ -1381,15 +1381,15 @@ static long valueOfHillFort(const hero* currentHero,
         if (resource <= GOLD)
             continue;
 
-        value += currentHero->heroArmy.numTroops[slot]
+        value += current_hero->heroArmy.numTroops[slot]
             * (akCreatureTypeTraits[upgrade].AI_value
                - akCreatureTypeTraits[creature].AI_value);
         for (resource = 0; resource <= GOLD; ++resource)
             funds[resource] -= cost[resource];
     }
 
-    if (moveCost > 500
-        && 3 * value < currentHero->heroArmy.getAIValue())
+    if (move_cost > 500
+        && 3 * value < current_hero->heroArmy.getAIValue())
         return 0;
     return value;
 }
@@ -1400,17 +1400,17 @@ static long valueOfHillFort(const hero* currentHero,
 // two power values, two knowledge values, and one tenth of the army value.
 DC_ADDRESS(0x11173c, 0x94)
 MAC_ADDRESS(0x143aa4, 0xb0)
-static int valueOfLibrary(const hero* currentHero, NewmapCell* cell)
+static int valueOfLibrary(const hero* current_hero, NewmapCell* cell)
 {
-    if (currentHero->LibraryFlags & (1UL << cell->m_extraInfo))
+    if (current_hero->LibraryFlags & (1UL << cell->m_extraInfo))
         return 0;
-    if (currentHero->Level
-            + 2 * currentHero->getSecondarySkill(eSecSkillDiplomacy)
+    if (current_hero->Level
+            + 2 * current_hero->getSecondarySkill(eSecSkillDiplomacy)
         < 10)
         return 0;
-    return 2 * currentHero->getValueOfPower()
-        + 2 * currentHero->getValueOfKnowledge()
-        + currentHero->heroArmy.getAIValue() * 4 / 40;
+    return 2 * current_hero->getValueOfPower()
+        + 2 * current_hero->getValueOfKnowledge()
+        + current_hero->heroArmy.getAIValue() * 4 / 40;
 }
 
 // E:\\gamedcs\\philai.cpp:2567. The source helper indexes the lighthouse's
@@ -1434,29 +1434,29 @@ static int valueOfLighthouse(NewmapCell* cell)
 // and retains the static experience accessor call.
 DC_ADDRESS(0x1118f8, 0x78)
 MAC_ADDRESS(0x143cb8, 0x84)
-static int valueOfMercenaryCamp(const hero* currentHero,
+static int valueOfMercenaryCamp(const hero* current_hero,
                                        NewmapCell* cell)
 {
-    if (currentHero->MercCampFlags & (1UL << cell->m_extraInfo))
+    if (current_hero->MercCampFlags & (1UL << cell->m_extraInfo))
         return 0;
     return static_cast<int>(
-        currentHero->getExperienceIncrement()
-        * currentHero->turnExperienceToRVRatio);
+        current_hero->getExperienceIncrement()
+        * current_hero->turnExperienceToRVRatio);
 }
 
 // Mac retains this ordinary helper at 0:0x1440a0 at all three event sites;
 // VC6 keeps the same Windows dispatcher bytes with its natural call decisions.
 DC_ADDRESS(0x111c44, 0x34)
-static int valueOfMoveSource(const hero* currentHero, long flag,
-                                short increase, long& moveCost)
+static int valueOfMoveSource(const hero* current_hero, long flag,
+                                short increase, long& move_cost)
 {
-    if (currentHero->flags & flag)
+    if (current_hero->flags & flag)
         return 0;
-    if (moveCost >= increase) {
-        moveCost -= increase;
-        return const_cast<hero*>(currentHero)->moraleIncreaseValue(1);
+    if (move_cost >= increase) {
+        move_cost -= increase;
+        return const_cast<hero*>(current_hero)->moraleIncreaseValue(1);
     }
-    moveCost = 0;
+    move_cost = 0;
     return 10000;
 }
 
@@ -1465,9 +1465,9 @@ static int valueOfMoveSource(const hero* currentHero, long flag,
 // both boundaries into AI_value_of_event's HUT_OF_MAGI arm.
 DC_ADDRESS(0x111e18, 0x1c)
 MAC_ADDRESS(0x1442e4, 0x14)
-static long valueOfMagusHut(long playerId)
+static long valueOfMagusHut(long player_id)
 {
-    return g_aiPlayers[playerId].getMagusHutValue();
+    return g_aiPlayers[player_id].getMagusHutValue();
 }
 
 // E:\\gamedcs\\philai.cpp:2948. Dreamcast recovers the item-id visit bit,
@@ -1477,7 +1477,7 @@ static long valueOfMagusHut(long playerId)
 // when the backpack is full.
 DC_ADDRESS(0x112488, 0x88)
 MAC_ADDRESS(0x1449a0, 0xb4)
-static int valueOfSkeleton(const hero* currentHero, NewmapCell* cell)
+static int valueOfSkeleton(const hero* current_hero, NewmapCell* cell)
 {
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
@@ -1485,8 +1485,8 @@ static int valueOfSkeleton(const hero* currentHero, NewmapCell* cell)
     if (g_currentPlayer->DeadGuyFlags & visited)
         return 0;
 
-    playerData* player = currentHero->getPlayer();
-    if (const_cast<hero*>(currentHero)->getNumberInBackpack(true)
+    playerData* player = current_hero->getPlayer();
+    if (const_cast<hero*>(current_hero)->getNumberInBackpack(true)
             < HERO_BACKPACK_CAPACITY)
         return static_cast<int>(player->ai.turnValueOfAvgArtifact / 5.0f);
     return static_cast<int>(player->ai.resource_value[GOLD] * 200.0);
@@ -1497,11 +1497,11 @@ static int valueOfSkeleton(const hero* currentHero, NewmapCell* cell)
 // the helper/accessor but retains value_of_learning as a real call.
 DC_ADDRESS(0x1125ec, 0x1e)
 MAC_ADDRESS(0x144b3c, 0x2c)
-static int valueOfShrine(const hero* currentHero, NewmapCell* cell)
+static int valueOfShrine(const hero* current_hero, NewmapCell* cell)
 {
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
-    return valueOfLearning(currentHero, info->getShrineSpell());
+    return valueOfLearning(current_hero, info->getShrineSpell());
 }
 
 // The gold price is one reused local.
@@ -1569,21 +1569,21 @@ static double g_aiWaterMapFraction = 1.0;
 VA(0x00524d20, 0xa3)
 DC_ADDRESS(0x11350c, 0xa0)
 MAC_ADDRESS(0x13e09c, 0xbc)
-static long getSchoolValue(const hero* ourHero, TSecondarySkill skill)
+static long getSchoolValue(const hero* our_hero, TSecondarySkill skill)
 {
-    type_spellvalue value(ourHero);
+    type_spellvalue value(our_hero);
     long baseValue = value.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
 
-    signed char level = ourHero->getSecondarySkill(skill);
+    signed char level = our_hero->getSecondarySkill(skill);
     int oldLevel = level;
     if (oldLevel == 0)
-        const_cast<hero*>(ourHero)->SSLevel[skill] = 3;
+        const_cast<hero*>(our_hero)->SSLevel[skill] = 3;
     else
-        const_cast<hero*>(ourHero)->SSLevel[skill] = level + 1;
+        const_cast<hero*>(our_hero)->SSLevel[skill] = level + 1;
 
     long schoolValue =
         value.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK) - baseValue;
-    const_cast<hero*>(ourHero)->SSLevel[skill] = oldLevel;
+    const_cast<hero*>(our_hero)->SSLevel[skill] = oldLevel;
     return schoolValue;
 }
 
@@ -1634,27 +1634,27 @@ static long getSchoolValue(const hero* ourHero, TSecondarySkill skill)
 VA(0x00524690, 0x684)
 DC_ADDRESS(0x1135ac, 0x536)
 MAC_ADDRESS(0x13e158, 0x7ac)  // anchor-callee
-static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
-                     unsigned char complexChoice)
+static long getSkillValue(const hero* our_hero, TSecondarySkill skill,
+                     unsigned char complex_choice)
 {
-    signed char level = ourHero->getSecondarySkill(skill);
+    signed char level = our_hero->getSecondarySkill(skill);
     if (level == eMasteryExpert)
         return 0;
     if (level == eMasteryNone
-        && ourHero->numSSs == kNumSecSkillsPerHero)
+        && our_hero->numSSs == kNumSecSkillsPerHero)
         return 0;
 
     long armyValue = 1000;
     long rangedValue = 500;
     long scaled;
-    if (complexChoice) {
+    if (complex_choice) {
         for (int group = 0; group < armyGroup::ARMY_GROUP_SLOT_COUNT;
              group++) {
-            TCreatureType creature = ourHero->heroArmy.armies[group];
+            TCreatureType creature = our_hero->heroArmy.armies[group];
             if (creature != eCreatureNone) {
                 const TCreatureTypeTraits& traits = akCreatureTypeTraits[creature];
                 long value = traits.AI_value
-                    * ourHero->heroArmy.numTroops[group];
+                    * our_hero->heroArmy.numTroops[group];
                 armyValue += value;
                 if (traits.attributes & creatureShootingArmy)
                     rangedValue += value;
@@ -1683,71 +1683,71 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
     case eSecSkillLuck:
         return armyValue / 50;
     case eSecSkillWisdom:
-        if (complexChoice)
-            return ourHero->getValueOfPower()
-                * ourHero->getPrimarySkill(ePriSkillPower) / 2;
-        return ourHero->getPrimarySkill(ePriSkillPower) * 25;
+        if (complex_choice)
+            return our_hero->getValueOfPower()
+                * our_hero->getPrimarySkill(ePriSkillPower) / 2;
+        return our_hero->getPrimarySkill(ePriSkillPower) * 25;
     case eSecSkillMysticism:
-        if (complexChoice)
-            return ourHero->getValueOfKnowledge() / 10;
+        if (complex_choice)
+            return our_hero->getValueOfKnowledge() / 10;
         return 1;
     case eSecSkillSiegeBallistics:
         return armyValue / 8;
     case eSecSkillEagleEye:
-        if (!ourHero->getSecondarySkill(eSecSkillWisdom))
+        if (!our_hero->getSecondarySkill(eSecSkillWisdom))
             return 0;
-        if (complexChoice)
-            return ourHero->getValueOfPower() / 5;
+        if (complex_choice)
+            return our_hero->getValueOfPower() / 5;
         return 2;
     case eSecSkillEstates: {
         DATA(0x0064038c)
         static const int constEstateValue[3] = {725, 725, 1550};
-        if (complexChoice) {
+        if (complex_choice) {
             double goldValue =
-                g_aiPlayers[ourHero->playerOwner].getResourceValue(GOLD);
+                g_aiPlayers[our_hero->playerOwner].getResourceValue(GOLD);
             return static_cast<long>(constEstateValue[level] * goldValue);
         }
         return constEstateValue[level];
     }
     case eSecSkillSchoolOfFireMagic:
-        if (complexChoice)
-            return getSchoolValue(ourHero, skill);
-        if (!ourHero->getSecondarySkill(eSecSkillWisdom))
+        if (complex_choice)
+            return getSchoolValue(our_hero, skill);
+        if (!our_hero->getSecondarySkill(eSecSkillWisdom))
             return 0;
-        return ourHero->getPrimarySkill(ePriSkillPower) * 10;
+        return our_hero->getPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfAirMagic:
-        if (complexChoice)
-            return getSchoolValue(ourHero, skill);
-        if (!ourHero->getSecondarySkill(eSecSkillWisdom))
+        if (complex_choice)
+            return getSchoolValue(our_hero, skill);
+        if (!our_hero->getSecondarySkill(eSecSkillWisdom))
             return 25;
-        return ourHero->getPrimarySkill(ePriSkillPower) * 10;
+        return our_hero->getPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfWaterMagic:
-        if (complexChoice)
-            return getSchoolValue(ourHero, skill);
-        if (!ourHero->getSecondarySkill(eSecSkillWisdom))
+        if (complex_choice)
+            return getSchoolValue(our_hero, skill);
+        if (!our_hero->getSecondarySkill(eSecSkillWisdom))
             return 3;
-        return ourHero->getPrimarySkill(ePriSkillPower) * 10;
+        return our_hero->getPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillSchoolOfEarthMagic:
-        if (complexChoice)
-            return getSchoolValue(ourHero, skill);
-        if (!ourHero->getSecondarySkill(eSecSkillWisdom))
+        if (complex_choice)
+            return getSchoolValue(our_hero, skill);
+        if (!our_hero->getSecondarySkill(eSecSkillWisdom))
             return 30;
-        return ourHero->getPrimarySkill(ePriSkillPower) * 10;
+        return our_hero->getPrimarySkill(ePriSkillPower) * 10;
     case eSecSkillMagicScholar:
-        if (!ourHero->getSecondarySkill(eSecSkillWisdom))
+        if (!our_hero->getSecondarySkill(eSecSkillWisdom))
             return 0;
-        if (complexChoice)
-            return ourHero->getValueOfPower()
-                * ourHero->getPrimarySkill(ePriSkillPower) / 10;
-        return ourHero->getPrimarySkill(ePriSkillPower) * 5;
+        if (complex_choice)
+            return our_hero->getValueOfPower()
+                * our_hero->getPrimarySkill(ePriSkillPower) / 10;
+        return our_hero->getPrimarySkill(ePriSkillPower) * 5;
     case eSecSkillBattleTactics:
         return armyValue / 50;
     case eSecSkillBattlefieldBallistics:
-        if (complexChoice
-            && !ourHero->isWieldingArtifact(
+        if (complex_choice
+            && !our_hero->isWieldingArtifact(
                    eArtifactBallista))
             return 0;
-        return ourHero->getPrimarySkill(ePriSkillAttack) * 10;
+        return our_hero->getPrimarySkill(ePriSkillAttack) * 10;
     case eSecSkillScouting:
     case eSecSkillNecromancy:
     case eSecSkillLearning:
@@ -1758,20 +1758,20 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
         scaled = armyValue * 7;
         break;
     case eSecSkillIntelligence:
-        if (complexChoice)
-            return ourHero->getValueOfKnowledge()
-                * ourHero->getPrimarySkill(ePriSkillKnowledge) / 4;
-        return ourHero->getPrimarySkill(ePriSkillKnowledge) * 10;
+        if (complex_choice)
+            return our_hero->getValueOfKnowledge()
+                * our_hero->getPrimarySkill(ePriSkillKnowledge) / 4;
+        return our_hero->getPrimarySkill(ePriSkillKnowledge) * 10;
     case eSecSkillSorcery:
-        if (complexChoice)
-            return ourHero->getValueOfPower()
-                * ourHero->getPrimarySkill(ePriSkillPower) / 20;
-        return ourHero->getPrimarySkill(ePriSkillPower) * 2;
+        if (complex_choice)
+            return our_hero->getValueOfPower()
+                * our_hero->getPrimarySkill(ePriSkillPower) / 20;
+        return our_hero->getPrimarySkill(ePriSkillPower) * 2;
     case eSecSkillMagicResistance:
         return armyValue / 40;
     case eSecSkillFirstAid:
-        if (complexChoice
-            && !ourHero->isWieldingArtifact(
+        if (complex_choice
+            && !our_hero->isWieldingArtifact(
                    eArtifactFirstAidTent))
             return 0;
         return 250;
@@ -1784,8 +1784,8 @@ static long getSkillValue(const hero* ourHero, TSecondarySkill skill,
 VA(0x00524dd0, 0xF3)
 DC_ADDRESS(0x113ae4, 0x138)
 MAC_ADDRESS(0x13e904, 0x178)
-static unsigned char wantsSkill(const hero* ourHero, TSecondarySkill first,
-                         unsigned char complexChoice)
+static unsigned char wantsSkill(const hero* our_hero, TSecondarySkill first,
+                         unsigned char complex_choice)
 {
     long skillValue[kNumSecSkills];
     TSecondarySkill skillIndex[kNumSecSkills];
@@ -1793,11 +1793,11 @@ static unsigned char wantsSkill(const hero* ourHero, TSecondarySkill first,
     int openSlots;
     int i;
     for (i = 0; i < kNumSecSkills; i++) {
-        if (ourHero->getSecondarySkill(TSecondarySkill(i)) <= 0
-            && (akHeroClassTraits[ourHero->hero_class]
+        if (our_hero->getSecondarySkill(TSecondarySkill(i)) <= 0
+            && (akHeroClassTraits[our_hero->hero_class]
                     .m_gainSecondarySkillChance[i]
                 || first == i))
-            skillValue[i] = getSkillValue(ourHero, TSecondarySkill(i), complexChoice);
+            skillValue[i] = getSkillValue(our_hero, TSecondarySkill(i), complex_choice);
         else
             skillValue[i] = 0;
         skillIndex[i] = TSecondarySkill(i);
@@ -1810,10 +1810,10 @@ static unsigned char wantsSkill(const hero* ourHero, TSecondarySkill first,
         }
     }
 
-    openSlots = kNumSecSkillsPerHero - ourHero->numSSs;
+    openSlots = kNumSecSkillsPerHero - our_hero->numSSs;
     for (i = kNumSecSkills; i-- > 0;) {
         int skill = skillIndex[i];
-        if (ourHero->getSecondarySkill(TSecondarySkill(skill)) == 0) {
+        if (our_hero->getSecondarySkill(TSecondarySkill(skill)) == 0) {
             if (skill == first)
                 return 1;
             if (--openSlots <= 0)
@@ -1861,11 +1861,11 @@ void aiVisitUniversity(hero* currentHero, type_university* university)
 VA(0x00524fc0, 0x156)
 DC_ADDRESS(0x10e0f8, 0x20)
 MAC_ADDRESS(0x13f36c, 0x48)
-void aiVisitWarFactory(hero* currentHero)
+void aiVisitWarFactory(hero* current_hero)
 {
-    visitWarFactory(currentHero, eArtifactBallista);
-    visitWarFactory(currentHero, eArtifactFirstAidTent);
-    visitWarFactory(currentHero, eArtifactAmmoCart);
+    visitWarFactory(current_hero, eArtifactBallista);
+    visitWarFactory(current_hero, eArtifactFirstAidTent);
+    visitWarFactory(current_hero, eArtifactAmmoCart);
 }
 
 // Retail keeps this helper out of all three expansions of visit_war_factory.
@@ -1884,14 +1884,14 @@ void aiVisitWarFactory(hero* currentHero)
 VA(0x00525120, 0xE0)
 DC_ADDRESS(0x10dea8, 0x17e)
 MAC_ADDRESS(0x13f074, 0x160)
-static long valueOfWarFactory(const hero* currentHero,
-                                 TArtifact engine, long moveCost)
+static long valueOfWarFactory(const hero* current_hero,
+                                 TArtifact engine, long move_cost)
 {
-    if (currentHero->hasArtifact(engine) || !gpGame->sSetup.difficulty)
+    if (current_hero->hasArtifact(engine) || !gpGame->sSetup.difficulty)
         return 0;
 
     long artifactValue = aiGetValueOfArtifact(
-        type_artifact(engine), currentHero, false, true);
+        type_artifact(engine), current_hero, false, true);
     TCreatureType creature = siegeArtifactToCreature(engine);
     const int* costs = akCreatureTypeTraits[creature].cost;
     long resourceCost = 0;
@@ -1902,7 +1902,7 @@ static long valueOfWarFactory(const hero* currentHero,
             * g_currentPlayer->ai.resource_value[resource];
     }
 
-    if (moveCost <= 500)
+    if (move_cost <= 500)
         resourceCost = 0;
     if (resourceCost > artifactValue)
         return 0;
@@ -1912,35 +1912,35 @@ static long valueOfWarFactory(const hero* currentHero,
 VA(0x00525200, 0x1d0)
 DC_ADDRESS(0x10e334, 0xc2)
 MAC_ADDRESS(0x13f784, 0x158)
-void considerGarrisoning(hero* currentHero, town* currentTown)
+void considerGarrisoning(hero* current_hero, town* current_town)
 {
     if (g_currentPlayer->numHeroes < 2
         || !gpGame->sSetup.difficulty
-        || currentTown->threatening_heroes > 0)
+        || current_town->threatening_heroes > 0)
         return;
 
     hero* secondHero = NULL;
-    if (currentTown->garrisonHero != -1)
-        secondHero = gpGame->getHero(currentTown->garrisonHero);
+    if (current_town->garrisonHero != -1)
+        secondHero = gpGame->getHero(current_town->garrisonHero);
     if (secondHero
         && secondHero->getPrimarySkillTotal()
-               >= currentHero->getPrimarySkillTotal())
+               >= current_hero->getPrimarySkillTotal())
         return;
 
-    if (!shouldGarrisonTown(currentHero, currentTown))
+    if (!shouldGarrisonTown(current_hero, current_town))
         return;
 
-    currentHero->currMobility = 0;
+    current_hero->currMobility = 0;
     unsigned char hasAngelicAlliance =
-        gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     type_AI_creature_swapper swapper;
-    swapper.doSwap(currentHero, &currentTown->getArmy(),
+    swapper.doSwap(current_hero, &current_town->getArmy(),
                    secondHero, hasAngelicAlliance);
 
     if (!secondHero) {
-        currentHero->heroArmy.mergeArmies(currentTown->getArmy());
-        currentTown->getArmy().initialize();
+        current_hero->heroArmy.mergeArmies(current_town->getArmy());
+        current_town->getArmy().initialize();
     }
 }
 
@@ -1952,86 +1952,86 @@ void considerGarrisoning(hero* currentHero, town* currentTown)
 VA(0x005253d0, 0x60c)
 DC_ADDRESS(0x10e3f8, 0x280)
 MAC_ADDRESS(0x13f8dc, 0x368)  // MAC_ABSTRACTION_FROM(tokens1:46b741d4bc9b,95.5275): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-void aiEnterTown(hero* currentHero, town* currentTown)
+void aiEnterTown(hero* current_hero, town* current_town)
 {
-    if (currentHero->hasArtifact(eArtifactHolyGrail)
-        && !currentTown->hasBuilding(HOLY_GRAIL_ID, false)
-        && currentTown->isLegalBuilding(HOLY_GRAIL_ID)) {
-        currentHero->removeArtifact(eArtifactHolyGrail);
-        currentTown->buildBuilding(HOLY_GRAIL_ID, true, true);
+    if (current_hero->hasArtifact(eArtifactHolyGrail)
+        && !current_town->hasBuilding(HOLY_GRAIL_ID, false)
+        && current_town->isLegalBuilding(HOLY_GRAIL_ID)) {
+        current_hero->removeArtifact(eArtifactHolyGrail);
+        current_town->buildBuilding(HOLY_GRAIL_ID, true, true);
         if (gpGame->sMapHeader.m_victoryCondition.checkForGrailBuildingWin())
             checkEndGame(0);
     }
 
     hero* garrisonHero = NULL;
-    if (currentTown->garrisonHero != -1)
-        garrisonHero = gpGame->getHero(currentTown->garrisonHero);
+    if (current_town->garrisonHero != -1)
+        garrisonHero = gpGame->getHero(current_town->garrisonHero);
 
-    if (currentHero->playerOwner == currentTown->playerOwner) {
-        considerGarrisoning(currentHero, currentTown);
-        if (currentHero->currMobility > 0) {
-            g_aiPlayers[currentHero->playerOwner].buyCreatures(
-                currentHero, currentTown);
-            g_aiPlayers[currentHero->playerOwner].buyMageGuild(
-                currentHero, currentTown);
+    if (current_hero->playerOwner == current_town->playerOwner) {
+        considerGarrisoning(current_hero, current_town);
+        if (current_hero->currMobility > 0) {
+            g_aiPlayers[current_hero->playerOwner].buyCreatures(
+                current_hero, current_town);
+            g_aiPlayers[current_hero->playerOwner].buyMageGuild(
+                current_hero, current_town);
         }
     }
 
-    playerData* player = &gpGame->player[currentHero->playerOwner];
+    playerData* player = &gpGame->player[current_hero->playerOwner];
     if (player->resources[GOLD] >= 500
-        && currentTown->hasBuilding(MAGE_GUILD_ID, true)
-        && !currentHero->isWieldingArtifact(eArtifactSpellbook)) {
+        && current_town->hasBuilding(MAGE_GUILD_ID, true)
+        && !current_hero->isWieldingArtifact(eArtifactSpellbook)) {
         type_artifact artifact(eArtifactSpellbook);
-        currentHero->giveArtifact(artifact, 1, 1);
+        current_hero->giveArtifact(artifact, 1, 1);
         player->resources[GOLD] -= 500;
     }
-    currentTown->giveSpells(currentHero);
+    current_town->giveSpells(current_hero);
 
-    if (currentHero->currMobility > 0
-        && currentHero->playerOwner == currentTown->playerOwner) {
-        upgradeCreatures(currentHero, currentTown);
-        buySpecialBuilding(currentHero, currentTown);
+    if (current_hero->currMobility > 0
+        && current_hero->playerOwner == current_town->playerOwner) {
+        upgradeCreatures(current_hero, current_town);
+        buySpecialBuilding(current_hero, current_town);
 
-        buyArtifacts(currentHero, currentTown);
+        buyArtifacts(current_hero, current_town);
 
         if (gpGame->sSetup.difficulty) {
             if (garrisonHero) {
-                aiSwapArtifacts(currentHero, garrisonHero);
-                aiSwapArtifacts(garrisonHero, currentHero);
+                aiSwapArtifacts(current_hero, garrisonHero);
+                aiSwapArtifacts(garrisonHero, current_hero);
             }
 
-            buySiegeEngine(currentHero, currentTown, BLACKSMITH_ID,
-                           g_blacksmithArtifacts[currentTown->townType].type);
-            if (currentTown->townType == TOWN_STRONGHOLD)
-                buySiegeEngine(currentHero, currentTown, EXTRA_1_ID,
+            buySiegeEngine(current_hero, current_town, BLACKSMITH_ID,
+                           g_blacksmithArtifacts[current_town->townType].type);
+            if (current_town->townType == TOWN_STRONGHOLD)
+                buySiegeEngine(current_hero, current_town, EXTRA_1_ID,
                                  eArtifactBallista);
         }
     }
 
-    if (currentTown->townType == TOWN_CONFLUX) {
-        if (currentTown->hasBuilding(EXTRA_0_ID, true)) {
+    if (current_town->townType == TOWN_CONFLUX) {
+        if (current_town->hasBuilding(EXTRA_0_ID, true)) {
             type_university university;
             university.initializeMagicSkills();
-            aiVisitUniversity(currentHero, &university);
+            aiVisitUniversity(current_hero, &university);
         }
     }
 
     gpAdvManager->demobilizeCurrHero(false, false);
     if (garrisonHero)
-        currentTown->applySpecialBuildingEffect(garrisonHero);
-    if (currentTown->occupyingHero != -1) {
-        hero* visitingHero = gpGame->getHero(currentTown->occupyingHero);
-        currentTown->applySpecialBuildingEffect(visitingHero);
+        current_town->applySpecialBuildingEffect(garrisonHero);
+    if (current_town->occupyingHero != -1) {
+        hero* visitingHero = gpGame->getHero(current_town->occupyingHero);
+        current_town->applySpecialBuildingEffect(visitingHero);
     }
 }
 
 VA(0x005259e0, 0x205)
 DC_ADDRESS(0x10db74, 0x150)
 MAC_ADDRESS(0x13debc, 0x1e0)  // MAC_ABSTRACTION_FROM(tokens1:7356389b5c96,99.7917): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-static void buyArtifacts(hero* currentHero, town* currentTown)
+static void buyArtifacts(hero* current_hero, town* current_town)
 {
-    if (currentTown->townType != TOWN_TOWER
-        && currentTown->townType != TOWN_DUNGEON)
+    if (current_town->townType != TOWN_TOWER
+        && current_town->townType != TOWN_DUNGEON)
         return;
 
     long marketCount = 0;
@@ -2045,13 +2045,13 @@ static void buyArtifacts(hero* currentHero, town* currentTown)
     if (marketCount > 10)
         marketCount = 10;
 
-    if (!currentTown->hasBuilding(SPECIAL_BUILDING_ID, true)) {
-        if (!currentTown->canBuild(SPECIAL_BUILDING_ID))
+    if (!current_town->hasBuilding(SPECIAL_BUILDING_ID, true)) {
+        if (!current_town->canBuild(SPECIAL_BUILDING_ID))
             return;
 
         long artifactValue = 0;
         int* costs =
-            currentTown->getBuildCostArray(SPECIAL_BUILDING_ID);
+            current_town->getBuildCostArray(SPECIAL_BUILDING_ID);
         long funds[NUM_RESOURCES];
         for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
             funds[resource] =
@@ -2069,10 +2069,10 @@ static void buyArtifacts(hero* currentHero, town* currentTown)
 
         if (artifactValue < aiResourceCost(g_netLocalGamePos, costs))
             return;
-        currentTown->buyBuilding(SPECIAL_BUILDING_ID);
+        current_town->buyBuilding(SPECIAL_BUILDING_ID);
     }
 
-    buyArtifacts(currentHero, gpGame->marketArtifacts, marketCount);
+    buyArtifacts(current_hero, gpGame->marketArtifacts, marketCount);
 }
 
 VA(0x00525bf0, 0xac)
@@ -2106,24 +2106,24 @@ static long valueOfUniversity(const hero* currentHero,
 // three-argument appraisal with mustPay=1; VC6 expands it in the event arm.
 DC_ADDRESS(0x113c1c, 0xa0)
 MAC_ADDRESS(0x13ebfc, 0x40)
-static long valueOfUniversity(const hero* currentHero, NewmapCell* cell)
+static long valueOfUniversity(const hero* current_hero, NewmapCell* cell)
 {
     ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
         static_cast<void*>(cell));
-    return valueOfUniversity(currentHero, info->getUniversity(), 1);
+    return valueOfUniversity(current_hero, info->getUniversity(), 1);
 }
 
 VA(0x00525ca0, 0x11e)
 DC_ADDRESS(0x10e118, 0x114)
 MAC_ADDRESS(0x13f3b4, 0x274)
-static void buySiegeEngine(hero* currentHero, town* currentTown,
+static void buySiegeEngine(hero* current_hero, town* current_town,
                              type_building_id building, TArtifact engine)
 {
-    if (currentHero->hasArtifact(engine))
+    if (current_hero->hasArtifact(engine))
         return;
 
     long value = aiGetValueOfArtifact(
-        type_artifact(engine), currentHero, false, true);
+        type_artifact(engine), current_hero, false, true);
     TCreatureType creature = siegeArtifactToCreature(engine);
     const int* costs = akCreatureTypeTraits[creature].cost;
     if (!value)
@@ -2134,8 +2134,8 @@ static void buySiegeEngine(hero* currentHero, town* currentTown,
             return;
     }
 
-    if (!currentTown->hasBuilding(building, true)) {
-        if (!currentTown->buyBuilding(building))
+    if (!current_town->hasBuilding(building, true)) {
+        if (!current_town->buyBuilding(building))
             return;
         for (int checkResource = 0; checkResource < NUM_RESOURCES; ++checkResource) {
             if (g_currentPlayer->resources[checkResource]
@@ -2147,34 +2147,34 @@ static void buySiegeEngine(hero* currentHero, town* currentTown,
     for (int costResource = 0; costResource < NUM_RESOURCES; ++costResource)
         g_currentPlayer->resources[costResource] -= costs[costResource];
 
-    currentHero->giveArtifact(type_artifact(engine), 1, 1);
+    current_hero->giveArtifact(type_artifact(engine), 1, 1);
 }
 
 VA(0x00525dc0, 0xB1)
 DC_ADDRESS(0x10e678, 0x70)
 MAC_ADDRESS(0x13fc44, 0x110)
-void aiFriendlyHeroMeeting(hero* currentHero, hero* secondHero)
+void aiFriendlyHeroMeeting(hero* current_hero, hero* second_hero)
 {
     type_AI_creature_swapper swapper;
-    short currentSkill = currentHero->getPrimarySkillTotal();
-    short secondSkill = secondHero->getPrimarySkillTotal();
+    short currentSkill = current_hero->getPrimarySkillTotal();
+    short secondSkill = second_hero->getPrimarySkillTotal();
 
     if (secondSkill < currentSkill) {
         unsigned char hasAngelicAlliance =
-            gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+            gpGame->player[current_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
-        swapper.doSwap(currentHero, &secondHero->heroArmy, secondHero,
+        swapper.doSwap(current_hero, &second_hero->heroArmy, second_hero,
                         hasAngelicAlliance);
     } else if (secondSkill > currentSkill) {
         unsigned char hasAngelicAlliance =
-            gpGame->player[secondHero->playerOwner].hasGivenArtifact(
+            gpGame->player[second_hero->playerOwner].hasGivenArtifact(
                 eArtifactAngelicAlliance);
-        swapper.doSwap(secondHero, &currentHero->heroArmy, currentHero,
+        swapper.doSwap(second_hero, &current_hero->heroArmy, current_hero,
                         hasAngelicAlliance);
     }
 
-    aiSwapArtifacts(currentHero, secondHero);
-    aiSwapArtifacts(secondHero, currentHero);
+    aiSwapArtifacts(current_hero, second_hero);
+    aiSwapArtifacts(second_hero, current_hero);
 }
 
 // E:\gamedcs\philai.cpp:1261
@@ -2211,16 +2211,16 @@ void philAI::doAI(int whichPlayer)
 VA(0x005261f0, 0x5ba)
 DC_ADDRESS(0x10ec58, 0x258)
 MAC_ADDRESS(0x14057c, 0x374)  // anchor-callee
-static void moveHero(hero* currentHero, long* dangerZones,
-                     unsigned char isLastHero, bool& exploreMode)
+static void moveHero(hero* current_hero, long* danger_zones,
+                     unsigned char is_last_hero, bool& explore_mode)
 {
     unsigned char mouseWasVisible = gpMouseManager->isVis();
-    playerData* player = &gpGame->player[currentHero->playerOwner];
+    playerData* player = &gpGame->player[current_hero->playerOwner];
 
-    checkForTown(currentHero);
-    if (currentHero->patrolX != hero::kPatrolNone
-        && currentHero->patrolRadius == 0) {
-        currentHero->currMobility = 0;
+    checkForTown(current_hero);
+    if (current_hero->patrolX != hero::kPatrolNone
+        && current_hero->patrolRadius == 0) {
+        current_hero->currMobility = 0;
         return;
     }
     if (gbGameOver)
@@ -2228,43 +2228,43 @@ static void moveHero(hero* currentHero, long* dangerZones,
 
     g_aiHeroMoveActive = 0;
     gpAdvManager->advWindow->animateBottomView(0);
-    if (currentHero->currMobility > 0) {
+    if (current_hero->currMobility > 0) {
         if (!gConfig.BlackoutComputer && !gbRemoteOn
             && mapExtraPosAndAdjacentsSet(
-                currentHero->mapX, currentHero->mapY, currentHero->mapZ,
+                current_hero->mapX, current_hero->mapY, current_hero->mapZ,
                 g_mapVisibilityBit))
             bShowIt = 1;
         else
             bShowIt = 0;
 
-        if (gpGame->getCurrHero() == currentHero) {
-            isLastHero = 0;
+        if (gpGame->getCurrHero() == current_hero) {
+            is_last_hero = 0;
         } else {
             gpAdvManager->demobilizeCurrHero(false, true);
-            gpAdvManager->setHeroContext(currentHero->id, 1, false, true);
-            memset(dangerZones, 0,
+            gpAdvManager->setHeroContext(current_hero->id, 1, false, true);
+            memset(danger_zones, 0,
                    MAP_WIDTH * MAP_HEIGHT * gpGame->getNumMapLevels()
                        * sizeof(long));
             if (gpGame->sSetup.difficulty > 0
                 || gpGame->isHumanAlly(g_netLocalGamePos))
-                aiMarkDangerZones(currentHero, dangerZones);
+                aiMarkDangerZones(current_hero, danger_zones);
         }
 
         markShipyards(player);
-        gpSearchArray->setDangerZones(dangerZones);
-        moveHero(currentHero, isLastHero, exploreMode);
+        gpSearchArray->setDangerZones(danger_zones);
+        moveHero(current_hero, is_last_hero, explore_mode);
         gpSearchArray->setDangerZones(NULL);
         clearShipyards(player);
     }
 
-    if (currentHero->playerOwner >= 0
-        && (currentHero->currMobility <= 0 || currentHero->IsSleeping)) {
-        int townId = gpGame->getTownId(currentHero->mapX, currentHero->mapY,
-                                        currentHero->mapZ);
+    if (current_hero->playerOwner >= 0
+        && (current_hero->currMobility <= 0 || current_hero->IsSleeping)) {
+        int townId = gpGame->getTownId(current_hero->mapX, current_hero->mapY,
+                                        current_hero->mapZ);
         if (townId >= 0) {
             town* currentTown = gpGame->getTown(townId);
             gpAdvManager->demobilizeCurrHero(false, true);
-            if (currentTown->playerOwner == currentHero->playerOwner) {
+            if (currentTown->playerOwner == current_hero->playerOwner) {
                 if (currentTown->garrisonHero < 0) {
                     player->addGarrisonHero(currentTown);
                 } else {
@@ -2274,7 +2274,7 @@ static void moveHero(hero* currentHero, long* dangerZones,
                          && !garrisonHero->IsSleeping)
                         || (currentTown->getArmy().getCreatureTotal() > 0
                             && currentTown->getArmy().getAIValue()
-                                   < currentHero->heroArmy.getAIValue()))
+                                   < current_hero->heroArmy.getAIValue()))
                         currentTown->swapHeroes();
                 }
             }
@@ -2286,12 +2286,12 @@ static void moveHero(hero* currentHero, long* dangerZones,
 
 VA(0x005267b0, 0x2da)
 MAC_ADDRESS(0x1401d8, 0x3a4)
-static void moveHero(hero* currentHero, unsigned char isLastHero,
-                     bool& exploreMode);
+static void moveHero(hero* current_hero, unsigned char is_last_hero,
+                     bool& explore_mode);
 
 VA(0x00526a90, 0x1d4)
 MAC_ADDRESS(0x1408f0, 0x270)
-static hero* determineHeroToMove(int playerId, unsigned char* isLastHero);
+static hero* determineHeroToMove(int player_id, unsigned char* is_last_hero);
 
 // Complete's computer-owner purchase wrapper; its declaration belongs to
 // philai.h with this definition. Retail buy_building calls it, then tests
@@ -2307,10 +2307,10 @@ void tradePlayerResources(int playerId, int* costs, int flag)
 VA(0x00526d40, 0x393)
 DC_ADDRESS(0x10f37c, 0x86)
 MAC_ADDRESS(0x140e1c, 0x174)  // anchor-global
-type_spellvalue::type_spellvalue(const hero* newHero)
+type_spellvalue::type_spellvalue(const hero* new_hero)
 {
-    our_hero = newHero;
-    if (!newHero->isWieldingArtifact(
+    our_hero = new_hero;
+    if (!new_hero->isWieldingArtifact(
             eArtifactSpellbook)
         || our_hero->isWieldingArtifact(
             eArtifactOrbOfInhibition)) {
@@ -2332,7 +2332,7 @@ VA(0x005270e0, 0xDF)
 DC_ADDRESS(0x10f404, 0x244)
 MAC_ADDRESS(0x140f90, 0x180)
 long type_spellvalue::getDamageSpellValue(SpellID spell, TSkillMastery mastery,
-    long timesCastable, long combatValue) const
+    long times_castable, long combat_value) const
 {
     long damage = akSpellTraits[spell].m_AI_value[mastery]
         * (power + mastery);
@@ -2341,9 +2341,9 @@ long type_spellvalue::getDamageSpellValue(SpellID spell, TSkillMastery mastery,
     damage = const_cast<hero*>(our_hero)->modifySpellDamage(spell, damage, NULL);
 
     double ratio = static_cast<double>(damage * 10);
-    ratio /= static_cast<double>(combatValue);
-    if (timesCastable >= 14)
-        timesCastable = 13;
+    ratio /= static_cast<double>(combat_value);
+    if (times_castable >= 14)
+        times_castable = 13;
 
     long row = 0;
     while (row < 13 && ratio < g_spellValueCurve[row].m_threshold)
@@ -2351,17 +2351,17 @@ long type_spellvalue::getDamageSpellValue(SpellID spell, TSkillMastery mastery,
 
     double byRatio = ratio * g_spellValueCurve[row].m_slope
         + g_spellValueCurve[row].m_intercept;
-    double byCount = ratio * g_spellValueCurve[timesCastable].m_castCurve;
+    double byCount = ratio * g_spellValueCurve[times_castable].m_castCurve;
     if (byRatio > byCount)
-        return static_cast<long>(static_cast<double>(combatValue) * byCount);
-    return static_cast<long>(static_cast<double>(combatValue) * byRatio);
+        return static_cast<long>(static_cast<double>(combat_value) * byCount);
+    return static_cast<long>(static_cast<double>(combat_value) * byRatio);
 }
 
 VA(0x005271c0, 0xC1)
 DC_ADDRESS(0x10f648, 0x1c8)
 MAC_ADDRESS(0x141110, 0x144)
 long type_spellvalue::getMassDamageSpellValue(SpellID spell, TSkillMastery mastery,
-    long timesCastable) const
+    long times_castable) const
 {
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -2380,7 +2380,7 @@ long type_spellvalue::getMassDamageSpellValue(SpellID spell, TSkillMastery maste
         return 0;
 
     long value = total - stack_value;
-    value += getDamageSpellValue(spell, mastery, timesCastable, total);
+    value += getDamageSpellValue(spell, mastery, times_castable, total);
     return value < 0 ? 0 : value;
 }
 
@@ -2388,26 +2388,26 @@ VA(0x00527290, 0x134)
 DC_ADDRESS(0x10f810, 0x13c)
 MAC_ADDRESS(0x141254, 0x158)
 long type_spellvalue::getEnchantmentValue(SpellID spell, TSkillMastery mastery,
-    long timesCastable) const
+    long times_castable) const
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
     unsigned char coversWholeArmy = !spellTargetsASingleArmy(spell, mastery);
-    long totalDuration = duration * timesCastable;
+    long totalDuration = duration * times_castable;
     if (coversWholeArmy) {
-        timesCastable = list.size();
+        times_castable = list.size();
         if (totalDuration > 7)
             totalDuration = 7;
     } else if (totalDuration < 7) {
-        timesCastable = 1;
+        times_castable = 1;
     } else {
-        timesCastable = totalDuration / 7;
-        if (timesCastable > duration)
-            timesCastable = duration;
+        times_castable = totalDuration / 7;
+        if (times_castable > duration)
+            times_castable = duration;
         totalDuration = 7;
     }
 
     long total = 0;
-    for (long i = 0; i < list.size() && i < timesCastable; i++) {
+    for (long i = 0; i < list.size() && i < times_castable; i++) {
         if (traits->m_karma > 0
             && getSpellWorkChance(ESpellId(spell), list[i].type, our_hero, NULL) == 0.0)
             continue;
@@ -2485,9 +2485,9 @@ long type_spellvalue::getBestSpellValue(long bits) const
 VA(0x00527640, 0xCB)
 DC_ADDRESS(0x10fd78, 0xec)
 MAC_ADDRESS(0x141800, 0x100)
-long aiGetSpellValue(const hero* ourHero, SpellID spell)
+long aiGetSpellValue(const hero* our_hero, SpellID spell)
 {
-    type_spellvalue value(ourHero);
+    type_spellvalue value(our_hero);
     if (!value.canCastSpells())
         return 0;
 
@@ -2505,48 +2505,48 @@ long aiGetSpellValue(const hero* ourHero, SpellID spell)
 VA(0x00527710, 0x4C)
 DC_ADDRESS(0x10feb8, 0x3c)
 MAC_ADDRESS(0x141990, 0xa0)
-float valueOfExperience(const hero* currentHero, const armyGroup& currentArmy)
+float valueOfExperience(const hero* current_hero, const armyGroup& current_army)
 {
-    int increment = currentHero->getExperienceIncrement();
-    float armyValue = float(currentArmy.getAIValue());
+    int increment = current_hero->getExperienceIncrement();
+    float armyValue = float(current_army.getAIValue());
     return (float(gHeroGoldCost) + armyValue) / float(increment * 40);
 }
 
 VA(0x00527760, 0x1f2)
 DC_ADDRESS(0x10fef4, 0x124)
 MAC_ADDRESS(0x141a30, 0x1c8)
-void aiSetHeroBonuses(hero* ourHero)
+void aiSetHeroBonuses(hero* our_hero)
 {
-    type_spellvalue caster(ourHero);
+    type_spellvalue caster(our_hero);
 
-    ourHero->turnExperienceToRVRatio =
-        valueOfExperience(ourHero, ourHero->heroArmy);
+    our_hero->turnExperienceToRVRatio =
+        valueOfExperience(our_hero, our_hero->heroArmy);
 
     long baseValue = caster.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
     long value =
         max(caster.getValueOfIncrease(baseValue, 1, 1, 0), 10);
-    ourHero->setValueOfPower(value);
+    our_hero->setValueOfPower(value);
     value = caster.getValueOfIncrease(baseValue, 0, 1, 0);
-    ourHero->setValueOfDuration(value);
+    our_hero->setValueOfDuration(value);
     value = max(
         caster.getValueOfIncrease(baseValue, 0, 0, 30) / 3, 10);
-    ourHero->setValueOfKnowledge(value);
+    our_hero->setValueOfKnowledge(value);
 
     long initialMana = caster.getMana();
-    caster.setMana(ourHero->mana);
+    caster.setMana(our_hero->mana);
     baseValue = caster.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
 
-    if (ourHero->mana >= initialMana)
-        ourHero->setValueOfWell(0);
+    if (our_hero->mana >= initialMana)
+        our_hero->setValueOfWell(0);
     else
-        ourHero->setValueOfWell(caster.getValueOfIncrease(
-            baseValue, 0, 0, initialMana - ourHero->mana));
+        our_hero->setValueOfWell(caster.getValueOfIncrease(
+            baseValue, 0, 0, initialMana - our_hero->mana));
 
-    if (ourHero->mana >= 2 * initialMana)
-        ourHero->setValueOfSpring(0);
+    if (our_hero->mana >= 2 * initialMana)
+        our_hero->setValueOfSpring(0);
     else
-        ourHero->setValueOfSpring(caster.getValueOfIncrease(
-            baseValue, 0, 0, 2 * initialMana - ourHero->mana));
+        our_hero->setValueOfSpring(caster.getValueOfIncrease(
+            baseValue, 0, 0, 2 * initialMana - our_hero->mana));
 }
 
 // E:\gamedcs\philai.cpp:1770. Retail retains the DC hero-bonus sweep and
@@ -2645,15 +2645,15 @@ int hero::valueOfSpell(SpellID spell) const
 VA(0x00527b00, 0xa4)
 DC_ADDRESS(0x110c04, 0x52)
 MAC_ADDRESS(0x142a4c, 0xc8)
-void aiPurchaseCreatures(hero* currentHero, generator* currentGenerator)
+void aiPurchaseCreatures(hero* current_hero, generator* current_generator)
 {
-    type_AI_creature_purchaser purchaser(currentHero->playerOwner,
-                                         currentGenerator);
+    type_AI_creature_purchaser purchaser(current_hero->playerOwner,
+                                         current_generator);
     unsigned char hasAngelicAlliance =
-        gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
-    purchaser.doPurchase(&currentHero->heroArmy,
-                          currentHero->getMorale(NULL, false, true), NULL,
+    purchaser.doPurchase(&current_hero->heroArmy,
+                          current_hero->getMorale(NULL, false, true), NULL,
                           g_currentPlayer->resources, true,
                           hasAngelicAlliance);
 }
@@ -2661,12 +2661,12 @@ void aiPurchaseCreatures(hero* currentHero, generator* currentGenerator)
 VA(0x00527bb0, 0x11D)
 DC_ADDRESS(0x111630, 0x10a)
 MAC_ADDRESS(0x143868, 0x23c)
-void aiVisitHillFort(hero* currentHero)
+void aiVisitHillFort(hero* current_hero)
 {
     long cost[NUM_RESOURCES];
 
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        TCreatureType creature = currentHero->heroArmy.armies[i];
+        TCreatureType creature = current_hero->heroArmy.armies[i];
         if (creature == eCreatureNone)
             continue;
         TCreatureType upgrade = gpGame->upgradedCreatureType(creature);
@@ -2674,7 +2674,7 @@ void aiVisitHillFort(hero* currentHero)
             continue;
 
         getUpgradeCost(creature, upgrade,
-                         currentHero->heroArmy.numTroops[i], cost);
+                         current_hero->heroArmy.numTroops[i], cost);
         cost[GOLD] = static_cast<int>(static_cast<float>(cost[GOLD])
             * g_afUpgradeCostFactor[akCreatureTypeTraits[creature].level]);
 
@@ -2687,7 +2687,7 @@ void aiVisitHillFort(hero* currentHero)
         if (resource > GOLD) {
             for (resource = 0; resource <= GOLD; resource++)
                 g_currentPlayer->resources[resource] -= cost[resource];
-            currentHero->heroArmy.armies[i] = upgrade;
+            current_hero->heroArmy.armies[i] = upgrade;
         }
     }
 }
@@ -2695,9 +2695,9 @@ void aiVisitHillFort(hero* currentHero)
 VA(0x00527cd0, 0x1b)
 DC_ADDRESS(0x111808, 0x2a)
 MAC_ADDRESS(0x143bd4, 0x20)
-TPrimarySkill aiChooseMagicSkill(hero* currentHero)
+TPrimarySkill aiChooseMagicSkill(hero* current_hero)
 {
-    return currentHero->getValueOfPower() < currentHero->getValueOfKnowledge()
+    return current_hero->getValueOfPower() < current_hero->getValueOfKnowledge()
         ? ePriSkillKnowledge : ePriSkillPower;
 }
 
@@ -2758,7 +2758,7 @@ void aiRecruitRefugees(hero* currentHero, TCreatureType type, short* number)
 VA(0x00527ec0, 0x93)
 DC_ADDRESS(0x11260c, 0xc4)
 MAC_ADDRESS(0x144b68, 0xf0)
-int aiVisitSirens(const hero* currentHero, armyGroup& army)
+int aiVisitSirens(const hero* current_hero, armyGroup& army)
 {
     long total = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -2775,33 +2775,33 @@ int aiVisitSirens(const hero* currentHero, armyGroup& army)
         }
     }
     return static_cast<int>(total
-        * const_cast<hero*>(currentHero)->getExperienceBonusFactor());
+        * const_cast<hero*>(current_hero)->getExperienceBonusFactor());
 }
 
 VA(0x00527f60, 0x73)
 DC_ADDRESS(0x112dd4, 0x10c)
 MAC_ADDRESS(0x145890, 0xe0)
-unsigned char aiBribeMonsters(const hero* currentHero, NewmapCell* cell,
-    TCreatureType type, short amount, long goldCost)
+unsigned char aiBribeMonsters(const hero* current_hero, NewmapCell* cell,
+    TCreatureType type, short amount, long gold_cost)
 {
     armyGroup monsterArmy(type, amount);
-    playerData* player = currentHero->getPlayer();
+    playerData* player = current_hero->getPlayer();
     long bribeWorth = static_cast<long>(monsterArmy.getAIValue()
-        - goldCost * player->ai.resource_value[GOLD]);
-    long fightWorth = aiValueOfCombat(currentHero, NULL, monsterArmy, NULL, cell);
+        - gold_cost * player->ai.resource_value[GOLD]);
+    long fightWorth = aiValueOfCombat(current_hero, NULL, monsterArmy, NULL, cell);
     return bribeWorth > fightWorth;
 }
 
 VA(0x00527fe0, 0x51)
 DC_ADDRESS(0x112ee0, 0x8a)
 MAC_ADDRESS(0x145970, 0xac)
-unsigned char aiChooseResourceOrExperience(const hero* currentHero,
+unsigned char aiChooseResourceOrExperience(const hero* current_hero,
     EGameResource resource, int amount, int experience)
 {
     long experienceValue = static_cast<long>(
         static_cast<float>(experience)
-        * currentHero->turnExperienceToRVRatio);
-    playerData* player = currentHero->getPlayer();
+        * current_hero->turnExperienceToRVRatio);
+    playerData* player = current_hero->getPlayer();
     long resourceValue = static_cast<long>(
         static_cast<double>(amount) * player->ai.resource_value[resource]);
     return resourceValue > experienceValue;
@@ -2810,52 +2810,52 @@ unsigned char aiChooseResourceOrExperience(const hero* currentHero,
 // Keep the address claim in retail order; the definition follows DC source order.
 VA(0x00528040, 0x1648)
 MAC_ADDRESS(0x146134, 0xa58)  // anchor-callee + DC statement shape
-long aiValueOfEvent(const hero* currentHero, type_point point,
-                   long& moveCost);
+long aiValueOfEvent(const hero* current_hero, type_point point,
+                   long& move_cost);
 
 VA(0x00529750, 0x78)
 MAC_ADDRESS(0x13dbe8, 0xfc)
 static long getArtifactPurchaseValue(
-    TArtifact artifactId, long marketCount, long* funds);
+    TArtifact artifact, long market_count, long* funds);
 
 VA(0x005297d0, 0x36)
 DC_ADDRESS(0x10e028, 0x3c)
 MAC_ADDRESS(0x13f1d4, 0x80)
-static long valueOfWarFactory(const hero* currentHero, long moveCost)
+static long valueOfWarFactory(const hero* current_hero, long move_cost)
 {
-    return valueOfWarFactory(currentHero, eArtifactFirstAidTent,
-                                moveCost)
-        + valueOfWarFactory(currentHero, eArtifactAmmoCart, moveCost)
-        + valueOfWarFactory(currentHero, eArtifactBallista, moveCost);
+    return valueOfWarFactory(current_hero, eArtifactFirstAidTent,
+                                move_cost)
+        + valueOfWarFactory(current_hero, eArtifactAmmoCart, move_cost)
+        + valueOfWarFactory(current_hero, eArtifactBallista, move_cost);
 }
 
 VA(0x00529810, 0x7c)
 DC_ADDRESS(0x110174, 0x170)
 MAC_ADDRESS(0x141d98, 0xb8)
-static int netValueOfArtifact(const hero* currentHero, int artifactValue,
-    int goldCost, int resourceCost, EGameResource resourceType)
+static int netValueOfArtifact(const hero* current_hero, int artifact_value,
+    int gold_cost, int resource_cost, EGameResource resource_type)
 {
-    playerData* player = &gpGame->player[currentHero->playerOwner];
-    if (player->resources[GOLD] < goldCost
-        || player->resources[resourceType] < resourceCost)
+    playerData* player = &gpGame->player[current_hero->playerOwner];
+    if (player->resources[GOLD] < gold_cost
+        || player->resources[resource_type] < resource_cost)
         return 0;
     return static_cast<int>(
-        static_cast<double>(artifactValue)
-        - static_cast<double>(goldCost) * player->ai.resource_value[GOLD]
-        - static_cast<double>(resourceCost)
-            * player->ai.resource_value[resourceType]);
+        static_cast<double>(artifact_value)
+        - static_cast<double>(gold_cost) * player->ai.resource_value[GOLD]
+        - static_cast<double>(resource_cost)
+            * player->ai.resource_value[resource_type]);
 }
 
 VA(0x00529890, 0x40)
 DC_ADDRESS(0x1103c4, 0x42)
 MAC_ADDRESS(0x141f90, 0x80)
-static long valueOfCustomItem(const hero* currentHero, NewmapCell* cell, long itemValue)
+static long valueOfCustomItem(const hero* current_hero, NewmapCell* cell, long item_value)
 {
     TreasureData* treasure = gpAdvManager->getTreasureData(cell);
     if (treasure->HasCustomGuardians)
-        return aiValueOfCombat(currentHero, NULL, treasure->Guardians, NULL, cell)
-            + itemValue;
-    return itemValue;
+        return aiValueOfCombat(current_hero, NULL, treasure->Guardians, NULL, cell)
+            + item_value;
+    return item_value;
 }
 
 // DC ValueOfSpell is file-static at philai.cpp:1945; Complete inlines its
@@ -2863,33 +2863,33 @@ static long valueOfCustomItem(const hero* currentHero, NewmapCell* cell, long it
 // distinct Complete entry point with the wisdom check included.
 DC_ADDRESS(0x110574, 0x36)
 MAC_ADDRESS(0x1421e8, 0x6c)
-static int valueOfSpell(const hero* currentHero, SpellID spell)
+static int valueOfSpell(const hero* current_hero, SpellID spell)
 {
-    if (!currentHero->isInSpellbook(spell)
-        && currentHero->isWieldingArtifact(eArtifactSpellbook))
-        return aiGetSpellValue(currentHero, spell);
+    if (!current_hero->isInSpellbook(spell)
+        && current_hero->isWieldingArtifact(eArtifactSpellbook))
+        return aiGetSpellValue(current_hero, spell);
     return 0;
 }
 
 VA(0x005298d0, 0x4b)
 DC_ADDRESS(0x1105ac, 0x2c)
 MAC_ADDRESS(0x142254, 0x50)
-static long valueOfLearning(const hero* currentHero, SpellID spell)
+static long valueOfLearning(const hero* current_hero, SpellID spell)
 {
     if (akSpellTraits[spell].m_level
-        > currentHero->getSecondarySkill(eSecSkillWisdom) + 2)
+        > current_hero->getSecondarySkill(eSecSkillWisdom) + 2)
         return 0;
-    return valueOfSpell(currentHero, spell);
+    return valueOfSpell(current_hero, spell);
 }
 
 VA(0x00529920, 0x10d)
 MAC_ADDRESS(0x14259c, 0x12c)
-static long valueOfBank(const hero* currentHero, NewmapCell* cell);
+static long valueOfBank(const hero* current_hero, NewmapCell* cell);
 
 VA(0x00529a30, 0x27f)
 DC_ADDRESS(0x1109b8, 0x24c)
 MAC_ADDRESS(0x142734, 0x318)
-static int valueOfGenerator(const hero* currentHero, int x, int y, int z, NewmapCell* cell, int moveCost)
+static int valueOfGenerator(const hero* current_hero, int x, int y, int z, NewmapCell* cell, int move_cost)
 {
     generator currentGenerator;
     long value = 0;
@@ -2902,27 +2902,27 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
         return 0;
     if (currentGenerator.getOwner() != g_netLocalGamePos
         && currentGenerator.guards.hasCreatures()) {
-        value = aiValueOfCombat(currentHero, NULL,
+        value = aiValueOfCombat(current_hero, NULL,
                                    currentGenerator.guards, NULL, cell);
     }
 
     if (value <= -500000000)
         return value;
 
-    type_AI_creature_purchaser purchaser(currentHero->playerOwner,
+    type_AI_creature_purchaser purchaser(current_hero->playerOwner,
                                           &currentGenerator);
     unsigned char hasAngelicAlliance =
-        gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     long purchaseValue = purchaser.getPurchaseValue(
-        &currentHero->heroArmy,
-        currentHero->getMorale(NULL, false, true), NULL,
+        &current_hero->heroArmy,
+        current_hero->getMorale(NULL, false, true), NULL,
         g_currentPlayer->resources, hasAngelicAlliance);
 
-    if (moveCost >= 400
+    if (move_cost >= 400
         && currentGenerator.getOwner() == g_netLocalGamePos
         && purchaser.getArmyIncrease()
-               < currentHero->heroArmy.getAIValue() / 3)
+               < current_hero->heroArmy.getAIValue() / 3)
         purchaseValue = 0;
     value += purchaseValue;
 
@@ -2942,20 +2942,20 @@ static int valueOfGenerator(const hero* currentHero, int x, int y, int z, Newmap
 VA(0x00529cb0, 0x2d9)
 DC_ADDRESS(0x11105c, 0x2cc)
 MAC_ADDRESS(0x142fe0, 0x308)
-static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, short moveCost, NewmapCell* cell)
+static long valueOfEnemyTown(const hero* current_hero, const town* enemy_town, short move_cost, NewmapCell* cell)
 {
     int creatureCost[NUM_RESOURCES];
     unsigned char includeGrowth;
     TCreatureType creature;
     hero* defendingHero;
-    playerData* player = currentHero->getPlayer();
+    playerData* player = current_hero->getPlayer();
     defendingHero = NULL;
-    if (enemyTown->garrisonHero >= 0)
-        defendingHero = gpGame->getHero(enemyTown->garrisonHero);
+    if (enemy_town->garrisonHero >= 0)
+        defendingHero = gpGame->getHero(enemy_town->garrisonHero);
 
     long townValue = 0;
     long combatValue = aiValueOfCombat(
-        currentHero, defendingHero, enemyTown->getArmy(), enemyTown,
+        current_hero, defendingHero, enemy_town->getArmy(), enemy_town,
         cell);
     if (combatValue <= -500000000) {
         if (player->numTowns > 0)
@@ -2964,26 +2964,26 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
     }
 
     townValue = static_cast<long>(
-        enemyTown->getGoldIncome(false) * player->ai.resource_value[GOLD] * 3.0);
-    if (enemyTown->hasBuilding(MARKETPLACE_SILO_ID, false)) {
-        int* siloIncome = enemyTown->getSiloIncome();
+        enemy_town->getGoldIncome(false) * player->ai.resource_value[GOLD] * 3.0);
+    if (enemy_town->hasBuilding(MARKETPLACE_SILO_ID, false)) {
+        int* siloIncome = enemy_town->getSiloIncome();
         townValue += 3 * aiResourceCost(player, siloIncome);
     }
 
     includeGrowth = 0;
-    if ((moveCost - currentHero->currMobility)
-                / currentHero->maxMobility
+    if ((move_cost - current_hero->currMobility)
+                / current_hero->maxMobility
             + gpGame->day
         >= 7)
         includeGrowth = 1;
     for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
-        long population = enemyTown->population[dwelling];
+        long population = enemy_town->population[dwelling];
         if (includeGrowth)
-            population += const_cast<town*>(enemyTown)->getGrowthRate(
+            population += const_cast<town*>(enemy_town)->getGrowthRate(
                 dwelling);
 
         if (population > 0) {
-            creature = g_dwellingType[enemyTown->townType][dwelling];
+            creature = g_dwellingType[enemy_town->townType][dwelling];
             getMonsterCost(creature, creatureCost);
             long profit = akCreatureTypeTraits[creature].AI_value
                 - aiResourceCost(player, creatureCost);
@@ -2993,7 +2993,7 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
     }
 
     townValue = static_cast<long>(
-        (type_AI_player::getAttackBonus(enemyTown->playerOwner) + 1.0f)
+        (type_AI_player::getAttackBonus(enemy_town->playerOwner) + 1.0f)
         * townValue);
     if (player->numTowns == 0)
         townValue += 5000000;
@@ -3002,9 +3002,9 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
 
     LossConditionStruct& loss = gpGame->sMapHeader.m_lossCondition;
     if (loss.Type == eLCLoseTown
-        && loss.TownX == enemyTown->mapX
-        && loss.TownY == enemyTown->mapY
-        && loss.TownZ == enemyTown->mapZ)
+        && loss.TownX == enemy_town->mapX
+        && loss.TownY == enemy_town->mapY
+        && loss.TownZ == enemy_town->mapZ)
         townValue += 5000000;
 
     return combatValue + townValue;
@@ -3013,17 +3013,17 @@ static long valueOfEnemyTown(const hero* currentHero, const town* enemyTown, sho
 VA(0x00529f90, 0x72)
 DC_ADDRESS(0x111834, 0xc4)
 MAC_ADDRESS(0x143bf4, 0xc4)
-static int valueOfMagicSchool(const hero* currentHero, NewmapCell* cell)
+static int valueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->m_extraInfo) & currentHero->MagicSchoolFlags)
+    if ((1 << cell->m_extraInfo) & current_hero->MagicSchoolFlags)
         return 0;
-    playerData* player = currentHero->getPlayer();
+    playerData* player = current_hero->getPlayer();
     if (player->resources[GOLD] < 1000)
         return 0;
 
     // DC 2602 acquires power, 2605 knowledge, then 2608 calls max.
-    long powerValue = currentHero->getValueOfPower();
-    long knowledgeValue = currentHero->getValueOfKnowledge();
+    long powerValue = current_hero->getValueOfPower();
+    long knowledgeValue = current_hero->getValueOfKnowledge();
     return static_cast<int>(max(powerValue, knowledgeValue)
         - player->ai.resource_value[GOLD] * 1000.0);
 }
@@ -3031,7 +3031,7 @@ static int valueOfMagicSchool(const hero* currentHero, NewmapCell* cell)
 VA(0x0052a010, 0x12a)
 DC_ADDRESS(0x111970, 0x12c)
 MAC_ADDRESS(0x143d3c, 0x184)
-static int valueOfMine(const hero* currentHero, NewmapCell* cell)
+static int valueOfMine(const hero* current_hero, NewmapCell* cell)
 {
     mine* currentMine = gpGame->getMine(cell->m_extraInfo);
     long value = 0;
@@ -3041,13 +3041,13 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
         return 0;
 
     if (currentMine->m_guards.hasCreatures()) {
-        value = aiValueOfCombat(currentHero, NULL, currentMine->m_guards, NULL,
+        value = aiValueOfCombat(current_hero, NULL, currentMine->m_guards, NULL,
                                    cell);
         if (value <= -500000000)
             return value;
     }
 
-    playerData* player = currentHero->getPlayer();
+    playerData* player = current_hero->getPlayer();
     int income = static_cast<int>(
         static_cast<double>(gMineCharacteristics[mineType])
         * player->ai.resource_value[mineType] * 2.0);
@@ -3064,14 +3064,14 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
 VA(0x0052a140, 0x96)
 DC_ADDRESS(0x111a9c, 0xe0)
 MAC_ADDRESS(0x143ec0, 0x108)
-static long valueOfMonsters(const hero* currentHero, NewmapCell* cell, type_point point)
+static long valueOfMonsters(const hero* current_hero, NewmapCell* cell, type_point point)
 {
     int typedCreature;
     typedCreature = cell->objectIndex;
     TCreatureType type = TCreatureType(typedCreature);
     armyGroup monsters(type,
         static_cast<unsigned short>(cell->m_extraInfo) & 0xfff);
-    long value = aiValueOfCombat(currentHero, NULL, monsters, NULL, cell);
+    long value = aiValueOfCombat(current_hero, NULL, monsters, NULL, cell);
     if (value <= -500000000)
         return value;
 
@@ -3086,20 +3086,20 @@ static long valueOfMonsters(const hero* currentHero, NewmapCell* cell, type_poin
 
 VA(0x0052a1e0, 0xc3)
 MAC_ADDRESS(0x1440a0, 0x64)
-static int valueOfMoveSource(const hero* currentHero, long flag,
-                         short increase, long& moveCost);
+static int valueOfMoveSource(const hero* current_hero, long flag,
+                         short increase, long& move_cost);
 
 VA(0x0052a2b0, 0xc5)
 DC_ADDRESS(0x111d68, 0xae)
 MAC_ADDRESS(0x1441e0, 0x104)
-static int valueOfObelisk(NewmapCell* cell, long playerId)
+static int valueOfObelisk(NewmapCell* cell, long player_id)
 {
-    if (gpGame->obeliskPool[cell->m_extraInfo] & (1 << playerId))
+    if (gpGame->obeliskPool[cell->m_extraInfo] & (1 << player_id))
         return 0;
     if (!gpGame->ultimateValid)
         return 0;
 
-    playerData* player = &gpGame->player[playerId];
+    playerData* player = &gpGame->player[player_id];
     if (player->puzzle_guess.x == gpGame->ultimateX
         && player->puzzle_guess.y == gpGame->ultimateY
         && player->puzzle_guess.z
@@ -3107,18 +3107,18 @@ static int valueOfObelisk(NewmapCell* cell, long playerId)
         return 0;
 
     type_artifact grailArtifact(eArtifactHolyGrail);
-    return aiGetValueOfArtifact(grailArtifact, playerId)
+    return aiGetValueOfArtifact(grailArtifact, player_id)
         / gpGame->numObelisks;
 }
 
 VA(0x0052a380, 0x1c)
 DC_ADDRESS(0x111e34, 0x6e)
 MAC_ADDRESS(0x1442f8, 0x28)
-static int valueOfPowerSchool(const hero* currentHero, NewmapCell* cell)
+static int valueOfPowerSchool(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->m_extraInfo) & currentHero->PowerSchoolFlags)
+    if ((1 << cell->m_extraInfo) & current_hero->PowerSchoolFlags)
         return 0;
-    return currentHero->getValueOfPower();
+    return current_hero->getValueOfPower();
 }
 
 VA(0x0052a3a0, 0x61)
@@ -3139,9 +3139,9 @@ const int g_pyramidSpellLevel = 5;
 VA(0x0052a410, 0xF5)
 DC_ADDRESS(0x111f54, 0x118)
 MAC_ADDRESS(0x1443c0, 0x144)
-static long valueOfPyramid(const hero* currentHero, NewmapCell* cell)
+static long valueOfPyramid(const hero* current_hero, NewmapCell* cell)
 {
-    short owner = currentHero->playerOwner;
+    short owner = current_hero->playerOwner;
     if (cell->playerKnowsCell(owner) && !cell->pyramidIsGuarded())
         return 0;
 
@@ -3151,11 +3151,11 @@ static long valueOfPyramid(const hero* currentHero, NewmapCell* cell)
     guardians.add(eCreatureGoldGolem, 40, -1);
     guardians.add(eCreatureDiamondGolem, 20, -1);
 
-    if (currentHero->getSecondarySkill(eSecSkillWisdom) >= eMasteryExpert) {
+    if (current_hero->getSecondarySkill(eSecSkillWisdom) >= eMasteryExpert) {
         for (int spell = 0; spell < hero::NUM_SPELLS; spell++) {
             if (akSpellTraits[spell].m_level == g_pyramidSpellLevel) {
-                if (!currentHero->spellIsAvailable(spell)) {
-                    value += valueOfSpell(currentHero, SpellID(spell));
+                if (!current_hero->spellIsAvailable(spell)) {
+                    value += valueOfSpell(current_hero, SpellID(spell));
                 }
                 count++;
             }
@@ -3163,77 +3163,77 @@ static long valueOfPyramid(const hero* currentHero, NewmapCell* cell)
         value = value / count;
     }
 
-    return aiValueOfCombat(currentHero, NULL, guardians, NULL, cell) + value;
+    return aiValueOfCombat(current_hero, NULL, guardians, NULL, cell) + value;
 }
 
 VA(0x0052a510, 0xdf)
 DC_ADDRESS(0x11206c, 0x7c)
 MAC_ADDRESS(0x144504, 0x140)
-static long getValueOfWell(const hero* currentHero, unsigned short moveCost)
+static long getValueOfWell(const hero* current_hero, unsigned short move_cost)
 {
-    if (currentHero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL)
+    if (current_hero->flags & hero::HERO_FLAG_VISITED_MAGIC_WELL)
         return 0;
 
     // DC records one target local; use the returned point directly.
-    type_point target = currentHero->getTarget();
-    if (target.isValid() && moveCost > 300) {
+    type_point target = current_hero->getTarget();
+    if (target.isValid() && move_cost > 300) {
         NewmapCell* cell = gpGame->getCell(target);
         if (cell->type != MAGIC_WELL && cell->type != MAGIC_SPRING)
             return 0;
     }
-    return currentHero->getValueOfWell();
+    return current_hero->getValueOfWell();
 }
 
 VA(0x0052a5f0, 0x108)
 DC_ADDRESS(0x1120e8, 0xd0)
 MAC_ADDRESS(0x144644, 0xd4)
-static int valueOfRallyFlag(const hero* currentHero, long& moveCost)
+static int valueOfRallyFlag(const hero* current_hero, long& move_cost)
 {
-    if (currentHero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG)
+    if (current_hero->flags & hero::HERO_FLAG_VISITED_RALLY_FLAG)
         return 0;
 
     return static_cast<int>(
-        valueOfMoveSource(currentHero, 0x10000, 200, moveCost)
+        valueOfMoveSource(current_hero, 0x10000, 200, move_cost)
         + aiValueOfLuck(
-            currentHero->getLuck(NULL, false, true), 1)
+            current_hero->getLuck(NULL, false, true), 1)
         + aiValueOfMorale(
-            currentHero->getMorale(NULL, false, true), 1));
+            current_hero->getMorale(NULL, false, true), 1));
 }
 
-static long valueOfRecruiting(const hero* currentHero, TCreatureType creature,
+static long valueOfRecruiting(const hero* current_hero, TCreatureType creature,
                                 short amount);
 
 VA(0x0052a700, 0x10)
 DC_ADDRESS(0x1121b8, 0x50)
 MAC_ADDRESS(0x144718, 0x2c)
-static int valueOfRefugeeCamp(const hero* currentHero, NewmapCell* cell)
+static int valueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 {
     TCreatureType creature = H3_ENUM_DECODE(TCreatureType, cell->objectIndex);
-    return valueOfRecruiting(currentHero, creature,
+    return valueOfRecruiting(current_hero, creature,
         static_cast<short>(cell->m_extraInfo));
 }
 
 VA(0x0052a710, 0xad)
 DC_ADDRESS(0x110c90, 0x66)
 MAC_ADDRESS(0x142b98, 0xdc)
-static long valueOfRecruiting(const hero* currentHero, TCreatureType creature,
+static long valueOfRecruiting(const hero* current_hero, TCreatureType creature,
                                 short amount)
 {
     type_AI_creature_purchaser purchaser(
-        currentHero->playerOwner, creature, &amount, false);
+        current_hero->playerOwner, creature, &amount, false);
     unsigned char hasAngelicAlliance =
-        gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     return purchaser.getPurchaseValue(
-        &currentHero->heroArmy,
-        currentHero->getMorale(NULL, false, true), NULL,
+        &current_hero->heroArmy,
+        current_hero->getMorale(NULL, false, true), NULL,
         g_currentPlayer->resources, hasAngelicAlliance);
 }
 
 VA(0x0052a7c0, 0xa8)
 DC_ADDRESS(0x112260, 0x14c)
 MAC_ADDRESS(0x144818, 0xfc)
-static long valueOfResource(const hero* currentHero, NewmapCell* cell, playerData* player)
+static long valueOfResource(const hero* current_hero, NewmapCell* cell, playerData* player)
 {
     long combatValue = 0;
     long amount;
@@ -3244,7 +3244,7 @@ static long valueOfResource(const hero* currentHero, NewmapCell* cell, playerDat
         TreasureData* treasure = gpAdvManager->getTreasureData(cell);
         amount = cell->m_extraInfo & 0x7ffff;
         if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies())
-            combatValue = aiValueOfCombat(currentHero, NULL,
+            combatValue = aiValueOfCombat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     }
     if (resourceType == GOLD)
@@ -3257,10 +3257,10 @@ static long valueOfResource(const hero* currentHero, NewmapCell* cell, playerDat
 VA(0x0052a870, 0x4F)
 DC_ADDRESS(0x1123ac, 0xdc)
 MAC_ADDRESS(0x144914, 0x8c)
-static int valueOfSeaChest(const hero* currentHero, NewmapCell* cell)
+static int valueOfSeaChest(const hero* current_hero, NewmapCell* cell)
 {
-    playerData* player = currentHero->getPlayer();
-    if (const_cast<hero*>(currentHero)->getNumberInBackpack(true)
+    playerData* player = current_hero->getPlayer();
+    if (const_cast<hero*>(current_hero)->getNumberInBackpack(true)
             < HERO_BACKPACK_CAPACITY)
         return static_cast<int>(player->ai.turnValueOfAvgArtifact / 10.0f
             + player->ai.resource_value[GOLD] * 1200.0);
@@ -3270,10 +3270,10 @@ static int valueOfSeaChest(const hero* currentHero, NewmapCell* cell)
 VA(0x0052a8c0, 0x9a)
 DC_ADDRESS(0x112510, 0xdc)
 MAC_ADDRESS(0x144a54, 0xe8)
-static int valueOfScroll(const hero* currentHero, NewmapCell* cell)
+static int valueOfScroll(const hero* current_hero, NewmapCell* cell)
 {
     SpellID spell;
-    if (const_cast<hero*>(currentHero)->getNumberInBackpack(true)
+    if (const_cast<hero*>(current_hero)->getNumberInBackpack(true)
             >= HERO_BACKPACK_CAPACITY)
         return 0;
 
@@ -3283,54 +3283,54 @@ static int valueOfScroll(const hero* currentHero, NewmapCell* cell)
         spell = cell->m_extraInfo & 0xff;
         if (treasure->HasCustomGuardians
                 && treasure->Guardians.getNumArmies() != 0)
-            value += aiValueOfCombat(currentHero, NULL,
+            value += aiValueOfCombat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     } else
         spell = cell->m_extraInfo;
 
     type_artifact artifact(spell);
-    if (!currentHero->spellIsAvailable(spell))
-        value += aiGetValueOfArtifact(artifact, currentHero, false, false);
+    if (!current_hero->spellIsAvailable(spell))
+        value += aiGetValueOfArtifact(artifact, current_hero, false, false);
     return value;
 }
 
 VA(0x0052a960, 0x158)
 DC_ADDRESS(0x1126d0, 0x9c)
 MAC_ADDRESS(0x144c58, 0x170)
-static int valueOfSirens(const hero* currentHero)
+static int valueOfSirens(const hero* current_hero)
 {
-    armyGroup army = currentHero->heroArmy;
+    armyGroup army = current_hero->heroArmy;
     int oldValue = army.getAIValue();
-    int experience = aiVisitSirens(currentHero, army);
+    int experience = aiVisitSirens(current_hero, army);
     int value = oldValue - army.getAIValue();
     value = value
-        * (const_cast<hero*>(currentHero)->getPrimarySkillTotal() + 40)
+        * (const_cast<hero*>(current_hero)->getPrimarySkillTotal() + 40)
         / 40;
-    if (currentHero->turnExperienceToRVRatio == 0.0f)
+    if (current_hero->turnExperienceToRVRatio == 0.0f)
         return -value;
-    return static_cast<int>(valueOfExperience(currentHero, army)
+    return static_cast<int>(valueOfExperience(current_hero, army)
         * experience - value);
 }
 
 VA(0x0052aac0, 0xB9)
 DC_ADDRESS(0x11276c, 0xc4)
 MAC_ADDRESS(0x144dc8, 0x98)
-static int valueOfStables(const hero* currentHero, long& moveCost)
+static int valueOfStables(const hero* current_hero, long& move_cost)
 {
     int value = 0;
-    if (!(currentHero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
+    if (!(current_hero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         short movementValue = static_cast<short>(
             (8 - gpGame->day) * g_stablesMovementBonus / 2);
-        if (moveCost >= movementValue) {
-            moveCost -= movementValue;
+        if (move_cost >= movementValue) {
+            move_cost -= movementValue;
             value = 50;
         } else {
-            moveCost = 0;
+            move_cost = 0;
             value = 10000;
         }
     }
 
-    return computeUpgradeValue(const_cast<hero*>(currentHero),
+    return computeUpgradeValue(const_cast<hero*>(current_hero),
                                eCreatureCavalier, eCreatureChampion) + value;
 }
 
@@ -3346,7 +3346,7 @@ DATA(0x00640558) static const TArtifact g_legionArtifacts[5] = {
 VA(0x0052ab80, 0x505)
 DC_ADDRESS(0x112914, 0x4be)
 MAC_ADDRESS(0x145390, 0x500)
-static long valueOfTown(const hero* currentHero, int x, int y, int z, short moveCost)
+static long valueOfTown(const hero* current_hero, int x, int y, int z, short move_cost)
 {
     short townId = static_cast<short>(gpGame->getTownId(x, y, z));
     type_point point(static_cast<short>(x), static_cast<short>(y),
@@ -3356,26 +3356,26 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         return 0;
 
     town* currentTown = gpGame->getTown(townId);
-    if (currentTown->playerOwner != currentHero->playerOwner) {
+    if (currentTown->playerOwner != current_hero->playerOwner) {
         if (onMySide(currentTown->playerOwner))
-            return valueOfTownVisitBonuses(currentHero, currentTown);
+            return valueOfTownVisitBonuses(current_hero, currentTown);
 
         if (currentTown->occupyingHero >= 0) {
             hero* visitingHero =
                 gpGame->getHero(currentTown->occupyingHero);
-            aiValueOfCombat(currentHero, visitingHero,
+            aiValueOfCombat(current_hero, visitingHero,
                                visitingHero->heroArmy, NULL, cell);
         }
-        return valueOfEnemyTown(currentHero, currentTown, moveCost,
+        return valueOfEnemyTown(current_hero, currentTown, move_cost,
                                    cell);
     }
 
     long value = valueOfReinforcing(
-        const_cast<hero*>(currentHero), currentTown, moveCost);
-    value += valueOfTownVisitBonuses(currentHero, currentTown);
+        const_cast<hero*>(current_hero), currentTown, move_cost);
+    value += valueOfTownVisitBonuses(current_hero, currentTown);
 
     VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
-    if (currentHero->hasArtifact(eArtifactHolyGrail)
+    if (current_hero->hasArtifact(eArtifactHolyGrail)
         && currentTown->isLegalBuilding(HOLY_GRAIL_ID)
         && !currentTown->hasBuilding(HOLY_GRAIL_ID, false)) {
         if (victory.Type == eVCBuildHolyGrailStruct) {
@@ -3387,7 +3387,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         } else {
             type_artifact grail(eArtifactHolyGrail);
             value += aiGetValueOfArtifact(grail,
-                                                   currentHero->playerOwner);
+                                                   current_hero->playerOwner);
         }
     }
 
@@ -3397,7 +3397,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
         && victory.TownX == currentTown->mapX
         && victory.TownY == currentTown->mapY
         && victory.TownZ == currentTown->mapZ
-        && currentHero->hasArtifact(
+        && current_hero->hasArtifact(
                victory.ArtifactNum)) {
         value += 5000000;
     }
@@ -3419,7 +3419,7 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
 
     if (garrisonHero) {
         for (int i = 0; i < 5; ++i) {
-            if (currentHero->hasArtifact(
+            if (current_hero->hasArtifact(
                     g_legionArtifacts[i])) {
                 type_artifact artifact(g_legionArtifacts[i]);
                 value += aiGetEquipValue(artifact, garrisonHero, 1);
@@ -3430,9 +3430,9 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
     if (g_currentPlayer->numHeroes > 1 && gpGame->sSetup.difficulty > 0
         && (!garrisonHero
             || garrisonHero->getPrimarySkillTotal() * 5 / 4
-                   < const_cast<hero*>(currentHero)
+                   < const_cast<hero*>(current_hero)
                          ->getPrimarySkillTotal())
-        && shouldGarrisonTown(currentHero, currentTown)) {
+        && shouldGarrisonTown(current_hero, currentTown)) {
         if (victory.Type == eVCCaptureTown
             && victory.TownX == currentTown->mapX
             && victory.TownY == currentTown->mapY
@@ -3450,31 +3450,31 @@ static long valueOfTown(const hero* currentHero, int x, int y, int z, short move
 VA(0x0052b090, 0x14e)
 DC_ADDRESS(0x112830, 0xe4)
 MAC_ADDRESS(0x144e60, 0x1a0)
-static long valueOfReinforcing(hero* currentHero, town* currentTown, short moveCost)
+static long valueOfReinforcing(hero* current_hero, town* current_town, short move_cost)
 {
-    long playerId = currentHero->playerOwner;
+    long playerId = current_hero->playerOwner;
     playerData* player = &gpGame->player[playerId];
-    type_AI_creature_purchaser purchaser(playerId, currentTown);
+    type_AI_creature_purchaser purchaser(playerId, current_town);
 
     hero* garrisonHero = NULL;
-    if (currentTown->garrisonHero >= 0)
-        garrisonHero = gpGame->getHero(currentTown->garrisonHero);
+    if (current_town->garrisonHero >= 0)
+        garrisonHero = gpGame->getHero(current_town->garrisonHero);
 
     unsigned char hasAngelicAlliance =
-        gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
     long swapValue = purchaser.getSwapValue(
-        currentHero,
-        &currentTown->getArmy(), garrisonHero,
+        current_hero,
+        &current_town->getArmy(), garrisonHero,
         hasAngelicAlliance);
     long purchaseValue = purchaser.getPurchaseValue(
-        &currentHero->heroArmy, currentHero->getMorale(NULL, false, true),
-        &currentTown->getArmy(), player->resources,
+        &current_hero->heroArmy, current_hero->getMorale(NULL, false, true),
+        &current_town->getArmy(), player->resources,
         hasAngelicAlliance);
 
-    if (moveCost >= 400) {
+    if (move_cost >= 400) {
         if (purchaser.getArmyIncrease()
-            < currentHero->heroArmy.getAIValue() / 3)
+            < current_hero->heroArmy.getAIValue() / 3)
             return 0;
     }
 
@@ -3560,11 +3560,11 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
 VA(0x0052b4e0, 0xbf)
 DC_ADDRESS(0x112f6c, 0x160)
 MAC_ADDRESS(0x145a1c, 0x124)
-static int valueOfTreasure(const hero* currentHero)
+static int valueOfTreasure(const hero* current_hero)
 {
-    playerData* player = currentHero->getPlayer();
+    playerData* player = current_hero->getPlayer();
     int experiencePart = static_cast<int>(
-        currentHero->turnExperienceToRVRatio * 160.0f);
+        current_hero->turnExperienceToRVRatio * 160.0f);
     int goldPart =
         static_cast<int>(player->ai.resource_value[GOLD] * 320.0);
     int value;
@@ -3573,7 +3573,7 @@ static int valueOfTreasure(const hero* currentHero)
     else
         value = goldPart;
     experiencePart = static_cast<int>(
-        currentHero->turnExperienceToRVRatio * 320.0f);
+        current_hero->turnExperienceToRVRatio * 320.0f);
     goldPart = static_cast<int>(player->ai.resource_value[GOLD] * 480.0);
     if (experiencePart > goldPart)
         value += experiencePart;
@@ -3581,7 +3581,7 @@ static int valueOfTreasure(const hero* currentHero)
         value += goldPart;
 
     experiencePart = static_cast<int>(
-        currentHero->turnExperienceToRVRatio * 465.0f);
+        current_hero->turnExperienceToRVRatio * 465.0f);
     goldPart = static_cast<int>(player->ai.resource_value[GOLD] * 620.0);
     if (experiencePart > goldPart)
         value += experiencePart;
@@ -3600,17 +3600,17 @@ static int valueOfTreasure(const hero* currentHero)
 VA(0x0052b5a0, 0x161)
 DC_ADDRESS(0x1130cc, 0x258)
 MAC_ADDRESS(0x145b40, 0x20c)
-static int valueOfTree(const hero* currentHero, NewmapCell* cell)
+static int valueOfTree(const hero* current_hero, NewmapCell* cell)
 {
-    if (currentHero->TreeOfKnowledgeFlags & (1 << cell->getItemId()))
+    if (current_hero->TreeOfKnowledgeFlags & (1 << cell->getItemId()))
         return 0;
 
-    int increment = currentHero->getExperienceIncrement();
-    playerData* player = currentHero->getPlayer();
+    int increment = current_hero->getExperienceIncrement();
+    playerData* player = current_hero->getPlayer();
     int levelValue = static_cast<int>(static_cast<float>(increment)
-        * currentHero->turnExperienceToRVRatio);
+        * current_hero->turnExperienceToRVRatio);
 
-    if (cell->playerKnowsCell(currentHero->playerOwner)) {
+    if (cell->playerKnowsCell(current_hero->playerOwner)) {
         switch (cell->getTreePrice()) {
         case const_tree_wants_gold:
             if (g_currentPlayer->resources[GOLD] < 2000)
@@ -3639,12 +3639,12 @@ static int valueOfTree(const hero* currentHero, NewmapCell* cell)
 VA(0x0052b710, 0x7e)
 DC_ADDRESS(0x113324, 0x5c)
 MAC_ADDRESS(0x145d4c, 0xc0)
-static int valueOfWagon(NewmapCell* cell, long playerId)
+static int valueOfWagon(NewmapCell* cell, long player_id)
 {
-    if (cell->playerKnowsCell(static_cast<short>(playerId)))
+    if (cell->playerKnowsCell(static_cast<short>(player_id)))
         return 0;
     int resourcePart =
-        gpGame->player[playerId].ai.average_resource_value * 7 / 4;
+        gpGame->player[player_id].ai.average_resource_value * 7 / 4;
     return static_cast<int>(
         g_currentPlayer->ai.turnValueOfAvgArtifact * 2.0f / 5.0f
         + static_cast<float>(resourcePart));
@@ -3653,25 +3653,25 @@ static int valueOfWagon(NewmapCell* cell, long playerId)
 VA(0x0052b790, 0x71)
 DC_ADDRESS(0x113380, 0x10a)
 MAC_ADDRESS(0x145e0c, 0xb8)
-static int valueOfWarSchool(const hero* currentHero, NewmapCell* cell)
+static int valueOfWarSchool(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->m_extraInfo) & currentHero->WarSchoolFlags)
+    if ((1 << cell->m_extraInfo) & current_hero->WarSchoolFlags)
         return 0;
-    playerData* player = currentHero->getPlayer();
+    playerData* player = current_hero->getPlayer();
     if (player->resources[GOLD] < 1000)
         return 0;
     return static_cast<int>(
         static_cast<float>(
-            currentHero->getExperienceIncrement())
-        * currentHero->turnExperienceToRVRatio
+            current_hero->getExperienceIncrement())
+        * current_hero->turnExperienceToRVRatio
         - player->ai.resource_value[GOLD] * 1000.0);
 }
 
 VA(0x0052b810, 0xe1)
 DC_ADDRESS(0x11348c, 0x7e)
 MAC_ADDRESS(0x145ec4, 0x140)
-static long getValueOfSpring(const hero* currentHero, const NewmapCell* cell,
-                         unsigned short moveCost)
+static long getValueOfSpring(const hero* current_hero, const NewmapCell* cell,
+                         unsigned short move_cost)
 {
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
@@ -3682,39 +3682,39 @@ static long getValueOfSpring(const hero* currentHero, const NewmapCell* cell,
     // separate declaration/assignment keeps the retained call in
     // aiValueOfEvent.
     type_point target;
-    target = currentHero->getTarget();
-    if (target.isValid() && moveCost > 300) {
+    target = current_hero->getTarget();
+    if (target.isValid() && move_cost > 300) {
         NewmapCell* destination = gpGame->getCell(target);
         if (destination->type != MAGIC_WELL
             && destination->type != MAGIC_SPRING)
             return 0;
     }
-    return currentHero->getValueOfSpring();
+    return current_hero->getValueOfSpring();
 }
 
 VA(0x0052b900, 0xb6)
 DC_ADDRESS(0x113da0, 0x84)
 MAC_ADDRESS(0x146004, 0x130)
-static int valueOfWitchHut(const hero* currentHero, NewmapCell* cell)
+static int valueOfWitchHut(const hero* current_hero, NewmapCell* cell)
 {
     ExtraInfoUnion* info =
         static_cast<ExtraInfoUnion*>(static_cast<void*>(cell));
-    if (cell->playerKnowsCell(currentHero->playerOwner)) {
-        if (currentHero->numSSs >= kNumSecSkillsPerHero)
+    if (cell->playerKnowsCell(current_hero->playerOwner)) {
+        if (current_hero->numSSs >= kNumSecSkillsPerHero)
             return 0;
         int skill = info->getWitchSkill();
         if (skill == -1)
             return 0;
-        if (currentHero->getSecondarySkill(TSecondarySkill(skill)))
+        if (current_hero->getSecondarySkill(TSecondarySkill(skill)))
             return 0;
-        if (!wantsSkill(currentHero, TSecondarySkill(skill), 1))
+        if (!wantsSkill(current_hero, TSecondarySkill(skill), 1))
             return 0;
-        return getSkillValue(currentHero, TSecondarySkill(skill), 1);
+        return getSkillValue(current_hero, TSecondarySkill(skill), 1);
     }
     return static_cast<int>(
         static_cast<float>(
-            currentHero->getExperienceIncrement())
-        * currentHero->turnExperienceToRVRatio);
+            current_hero->getExperienceIncrement())
+        * current_hero->turnExperienceToRVRatio);
 }
 
 // E:\gamedcs\philai.cpp:3834.  The per-map-object event valuator: a giant
@@ -3758,23 +3758,23 @@ static int valueOfWitchHut(const hero* currentHero, NewmapCell* cell)
 // begin() spelling and int/short index casts do not reach it here).
 // Preserve all canonical helper paths.
 DC_ADDRESS(0x113e24, 0x986)
-long aiValueOfEvent(const hero* currentHero, type_point point,
-                       long& moveCost)
+long aiValueOfEvent(const hero* current_hero, type_point point,
+                       long& move_cost)
 {
-    playerData* player = currentHero->getPlayer();
+    playerData* player = current_hero->getPlayer();
     NewmapCell* cell = gpAdvManager->getCell(point);
     if (!cell->is_trigger)
         return 0;
 
     switch (cell->type) {
     case ARENA:
-        return valueOfArena(currentHero, cell);
+        return valueOfArena(current_hero, cell);
     case ARTIFACT:
-        return valueOfMapArtifact(currentHero, cell);
+        return valueOfMapArtifact(current_hero, cell);
     case BLACK_BOX:
-        return valueOfBlackBox(currentHero, cell);
+        return valueOfBlackBox(current_hero, cell);
     case BLACK_MARKET:
-        return valueOfBlackMarket(currentHero, cell);
+        return valueOfBlackMarket(current_hero, cell);
 
     case BORDER_TENT:
         if (gpGame->GuardFlags[cell->objectIndex]
@@ -3782,106 +3782,106 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
             return 0;
         return 5000;
     case BUOY:
-        if (currentHero->flags & hero::HERO_FLAG_VISITED_BUOY)
+        if (current_hero->flags & hero::HERO_FLAG_VISITED_BUOY)
             return 0;
-        if (moveCost > currentHero->currMobility)
+        if (move_cost > current_hero->currMobility)
             return 0;
-        return const_cast<hero*>(currentHero)->moraleIncreaseValue(1);
+        return const_cast<hero*>(current_hero)->moraleIncreaseValue(1);
     case CAMPFIRE:
         return valueOfCampfire(player, cell);
     case CLOVER_FIELD:
-        if (currentHero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD)
+        if (current_hero->flags & hero::HERO_FLAG_VISITED_CLOVER_FIELD)
             return 0;
-        if (moveCost > currentHero->currMobility)
+        if (move_cost > current_hero->currMobility)
             return 0;
-        if (moveCost + 200 < currentHero->currMobility)
+        if (move_cost + 200 < current_hero->currMobility)
             return 0;
-        moveCost = max(moveCost, currentHero->currMobility);
-        return const_cast<hero*>(currentHero)->luckIncreaseValue(2);
+        move_cost = max(move_cost, current_hero->currMobility);
+        return const_cast<hero*>(current_hero)->luckIncreaseValue(2);
     case CREATURE_BANK:
-        return valueOfBank(currentHero, cell);
+        return valueOfBank(current_hero, cell);
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
-        return valueOfGenerator(currentHero, point.x, point.y, point.z,
-                                cell, moveCost);
+        return valueOfGenerator(current_hero, point.x, point.y, point.z,
+                                cell, move_cost);
     case DEAD_GUY:
-        return valueOfSkeleton(currentHero, cell);
+        return valueOfSkeleton(current_hero, cell);
     case DEFENSE_TOWER:
-        return valueOfDefenseTower(currentHero, cell);
+        return valueOfDefenseTower(current_hero, cell);
     case DERELICT_SHIP:
     case DRAGON_CITY:
-        return valueOfBank(currentHero, cell);
+        return valueOfBank(current_hero, cell);
     case FAERIE_RING:
-        if (currentHero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING)
+        if (current_hero->flags & hero::HERO_FLAG_VISITED_FAERIE_RING)
             return 0;
-        if (moveCost > currentHero->currMobility)
+        if (move_cost > current_hero->currMobility)
             return 0;
-        return const_cast<hero*>(currentHero)->luckIncreaseValue(1);
+        return const_cast<hero*>(current_hero)->luckIncreaseValue(1);
     case FLOTSAM:
         return valueOfFlotsam(player);
 
     case FOUNTAIN_OF_FORTUNE:
-        if (currentHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
+        if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_MINUS_1)
             return 0;
-        if (currentHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
+        if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_1)
             return 0;
-        if (currentHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
+        if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_2)
             return 0;
-        if (currentHero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)
+        if (current_hero->flags & hero::HERO_FLAG_FOUNTAIN_LUCK_PLUS_3)
             return 0;
-        if (moveCost > currentHero->currMobility)
+        if (move_cost > current_hero->currMobility)
             return 0;
-        if (cell->playerKnowsCell(currentHero->playerOwner))
+        if (cell->playerKnowsCell(current_hero->playerOwner))
             return static_cast<int>(aiValueOfLuck(
-                currentHero->getLuck(NULL, false, true),
+                current_hero->getLuck(NULL, false, true),
                 cell->m_fountainInfo.m_luck));
         return static_cast<int>(aiValueOfLuck(
-            currentHero->getLuck(NULL, false, true), 1));
+            current_hero->getLuck(NULL, false, true), 1));
     case FOUNTAIN_OF_YOUTH:
         return valueOfMoveSource(
-            currentHero, 0x4000, 200, moveCost);
+            current_hero, 0x4000, 200, move_cost);
 
     case GARDEN_OF_REVELATION:
-        return valueOfGarden(currentHero, cell);
+        return valueOfGarden(current_hero, cell);
     case GARRISON:
-        return valueOfGarrison(currentHero, cell);
+        return valueOfGarrison(current_hero, cell);
     case IDOL_OF_FORTUNE:
-        return valueOfIdol(currentHero, moveCost);
+        return valueOfIdol(current_hero, move_cost);
     case HERO:
-        return valueOfHeroEvent(currentHero, cell, point.x, point.y,
-                                   point.z, static_cast<short>(moveCost));
+        return valueOfHeroEvent(current_hero, cell, point.x, point.y,
+                                   point.z, static_cast<short>(move_cost));
     case HILL_FORT:
-        return valueOfHillFort(currentHero, moveCost);
+        return valueOfHillFort(current_hero, move_cost);
     case HUT_OF_MAGI:
-        return valueOfMagusHut(currentHero->playerOwner);
+        return valueOfMagusHut(current_hero->playerOwner);
     case LEAN_TO:
         return valueOfLeanTo(cell, player);
     case LIBRARY:
-        return valueOfLibrary(currentHero, cell);
+        return valueOfLibrary(current_hero, cell);
     case LIGHTHOUSE:
         return valueOfLighthouse(cell);
     case MAGIC_SCHOOL:
-        return valueOfMagicSchool(currentHero, cell);
+        return valueOfMagicSchool(current_hero, cell);
     case MAGIC_SPRING:
         return getValueOfSpring(
-            currentHero, cell,
-            static_cast<unsigned short>(moveCost));
+            current_hero, cell,
+            static_cast<unsigned short>(move_cost));
     case MAGIC_WELL:
         return getValueOfWell(
-            currentHero, static_cast<unsigned short>(moveCost));
+            current_hero, static_cast<unsigned short>(move_cost));
     case MERC_CAMP:
-        return valueOfMercenaryCamp(currentHero, cell);
+        return valueOfMercenaryCamp(current_hero, cell);
     case MERMAID:
-        if (currentHero->flags & hero::HERO_FLAG_VISITED_MERMAID)
+        if (current_hero->flags & hero::HERO_FLAG_VISITED_MERMAID)
             return 0;
-        if (moveCost > currentHero->currMobility)
+        if (move_cost > current_hero->currMobility)
             return 0;
         return
-            const_cast<hero*>(currentHero)->luckIncreaseValue(1);
+            const_cast<hero*>(current_hero)->luckIncreaseValue(1);
     case MINE:
-        return valueOfMine(currentHero, cell);
+        return valueOfMine(current_hero, cell);
     case MONSTER:
-        return valueOfMonsters(currentHero, cell, point);
+        return valueOfMonsters(current_hero, cell, point);
 
     case MYSTICAL_GARDEN:
         if (!cell->gardenIsFull())
@@ -3893,41 +3893,41 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
 
     case OASIS:
         return valueOfMoveSource(
-            currentHero, 0x80, 400, moveCost);
+            current_hero, 0x80, 400, move_cost);
     case OBELISK:
-        return valueOfObelisk(cell, currentHero->playerOwner);
+        return valueOfObelisk(cell, current_hero->playerOwner);
     // Windows maps objects 58 and 60 to one arm at 0x529134. Mac's
     // data1+0x4b7dc table also shares their aiValueOfObservatory call.
     case OBSERVATORY:
     case PILLAR_OF_FIRE:
         return
-            aiValueOfObservatory(point, currentHero->playerOwner, 20);
+            aiValueOfObservatory(point, current_hero->playerOwner, 20);
     case POWER_SCHOOL:
-        return valueOfPowerSchool(currentHero, cell);
+        return valueOfPowerSchool(current_hero, cell);
     case PRISON:
         return valueOfPrison(cell, player);
     case PYRAMID:
-        return valueOfPyramid(currentHero, cell);
+        return valueOfPyramid(current_hero, cell);
     case RALLY_FLAG:
-        if (moveCost > currentHero->currMobility)
+        if (move_cost > current_hero->currMobility)
             return 0;
-        return valueOfRallyFlag(currentHero, moveCost);
+        return valueOfRallyFlag(current_hero, move_cost);
     case REFUGEE_CAMP:
-        return valueOfRefugeeCamp(currentHero, cell);
+        return valueOfRefugeeCamp(current_hero, cell);
     case RESOURCE:
-        return valueOfResource(currentHero, cell, player);
+        return valueOfResource(current_hero, cell, player);
     case SCHOLAR:
         return static_cast<int>(
-            currentHero->getExperienceIncrement()
-            * currentHero->turnExperienceToRVRatio);
+            current_hero->getExperienceIncrement()
+            * current_hero->turnExperienceToRVRatio);
     case SEA_CHEST:
-        return valueOfSeaChest(currentHero, cell);
+        return valueOfSeaChest(current_hero, cell);
     case SEER:
         return gpGame->worldMap.SeerHutList[cell->m_extraInfo].getValue(
-            const_cast<hero*>(currentHero));
+            const_cast<hero*>(current_hero));
     case SEPULCHER:
     case SHIPWRECK:
-        return valueOfBank(currentHero, cell);
+        return valueOfBank(current_hero, cell);
     case SHIPYARD:
         if (gpGame->onSameTeam(
                 cell->m_shipyardInfo.owner, g_netLocalGamePos))
@@ -3936,50 +3936,50 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
     case SHRINE1:
     case SHRINE2:
     case SHRINE3:
-        return valueOfShrine(currentHero, cell);
+        return valueOfShrine(current_hero, cell);
     case SIREN:
-        return valueOfSirens(currentHero);
+        return valueOfSirens(current_hero);
     case SPELL_SCROLL:
-        return valueOfScroll(currentHero, cell);
+        return valueOfScroll(current_hero, cell);
     case STABLES:
-        return valueOfStables(currentHero, moveCost);
+        return valueOfStables(current_hero, move_cost);
     case TEMPLE:
-        if (currentHero->flags & hero::HERO_FLAG_VISITED_TEMPLE)
+        if (current_hero->flags & hero::HERO_FLAG_VISITED_TEMPLE)
             return 0;
-        if (currentHero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
+        if (current_hero->flags & hero::HERO_FLAG_TEMPLE_SUNDAY)
             return 0;
-        if (moveCost > currentHero->currMobility)
+        if (move_cost > current_hero->currMobility)
             return 0;
         return
-            const_cast<hero*>(currentHero)->moraleIncreaseValue(2);
+            const_cast<hero*>(current_hero)->moraleIncreaseValue(2);
     case TOWN:
         return valueOfTown(
-            currentHero, point.x, point.y, point.z,
-            static_cast<short>(moveCost));
+            current_hero, point.x, point.y, point.z,
+            static_cast<short>(move_cost));
     case TRAINING_GROUNDS:
-        if (currentHero->TrainingGroundFlags
+        if (current_hero->TrainingGroundFlags
             & (1UL << cell->getItemId()))
             return 0;
         return static_cast<int>(
-            currentHero->turnExperienceToRVRatio * 1000.0f);
+            current_hero->turnExperienceToRVRatio * 1000.0f);
     case TREASURE_CHEST:
-        return valueOfTreasure(currentHero);
+        return valueOfTreasure(current_hero);
     case TREE_OF_KNOWLEDGE:
-        return valueOfTree(currentHero, cell);
+        return valueOfTree(current_hero, cell);
     case UNIVERSITY:
-        return valueOfUniversity(currentHero, cell);
+        return valueOfUniversity(current_hero, cell);
     case WAGON:
-        return valueOfWagon(cell, currentHero->playerOwner);
+        return valueOfWagon(cell, current_hero->playerOwner);
     case WAR_MACHINE_FACTORY:
-        return valueOfWarFactory(currentHero, moveCost);
+        return valueOfWarFactory(current_hero, move_cost);
     case WAR_SCHOOL:
-        return valueOfWarSchool(currentHero, cell);
+        return valueOfWarSchool(current_hero, cell);
     case WARRIOR_TOMB:
         if (cell->playerKnowsCell(g_netLocalGamePos))
             return 0;
         // An unvisited tomb shares the survivor appraisal below.
     case SHIPWRECK_SURVIVOR:
-        if (const_cast<hero*>(currentHero)
+        if (const_cast<hero*>(current_hero)
                 ->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
         return static_cast<int>(g_currentPlayer->ai.turnValueOfAvgArtifact);
@@ -3991,14 +3991,14 @@ long aiValueOfEvent(const hero* currentHero, type_point point,
             player->ai.resource_value[GOLD] * 1000.0);
     case WATERING_HOLE:
         return valueOfMoveSource(
-            currentHero, 0x40, 200, moveCost);
+            current_hero, 0x40, 200, move_cost);
     case WINDMILL:
         if (cell->playerKnowsCell(g_netLocalGamePos)
             && cell->getWindmillAmount() == 0)
             return 0;
         return g_currentPlayer->ai.average_resource_value * 9 / 2;
     case WITCH_HUT:
-        return valueOfWitchHut(currentHero, cell);
+        return valueOfWitchHut(current_hero, cell);
     }
     return 0;
 }
@@ -4046,24 +4046,24 @@ void __cdecl aiExamineMap()
 VA(0x0052bbd0, 0x87)
 DC_ADDRESS(0x114a5c, 0x7e)
 MAC_ADDRESS(0x146e80, 0xf4)
-TSecondarySkill aiChooseSecondarySkill(const hero* ourHero,
+TSecondarySkill aiChooseSecondarySkill(const hero* our_hero,
     TSecondarySkill first, TSecondarySkill second,
-    unsigned char complexChoice)
+    unsigned char complex_choice)
 {
-    if ((ourHero->getSecondarySkill(first) > 0)
-            == (ourHero->getSecondarySkill(second) > 0)) {
-        if (getSkillValue(ourHero, first, complexChoice)
-                >= getSkillValue(ourHero, second, complexChoice))
+    if ((our_hero->getSecondarySkill(first) > 0)
+            == (our_hero->getSecondarySkill(second) > 0)) {
+        if (getSkillValue(our_hero, first, complex_choice)
+                >= getSkillValue(our_hero, second, complex_choice))
             return first;
         return second;
     }
 
-    if (ourHero->getSecondarySkill(second) == 0) {
+    if (our_hero->getSecondarySkill(second) == 0) {
         TSecondarySkill known = first;
         first = second;
         second = known;
     }
-    if (wantsSkill(ourHero, first, complexChoice))
+    if (wantsSkill(our_hero, first, complex_choice))
         return first;
     return second;
 }
@@ -4071,16 +4071,16 @@ TSecondarySkill aiChooseSecondarySkill(const hero* ourHero,
 VA(0x0052bc60, 0xAB)
 DC_ADDRESS(0x114adc, 0x68)
 MAC_ADDRESS(0x146f74, 0xd4)
-void aiJoinDecision(hero* currentHero, TCreatureType creature,
+void aiJoinDecision(hero* current_hero, TCreatureType creature,
                       short amount)
 {
-    type_AI_creature_purchaser purchaser(currentHero->playerOwner, creature,
+    type_AI_creature_purchaser purchaser(current_hero->playerOwner, creature,
                                          &amount, true);
     unsigned char hasAngelicAlliance =
-        gpGame->player[currentHero->playerOwner].hasGivenArtifact(
+        gpGame->player[current_hero->playerOwner].hasGivenArtifact(
             eArtifactAngelicAlliance);
-    purchaser.doPurchase(&currentHero->heroArmy,
-                          currentHero->getMorale(NULL, false, false), NULL,
+    purchaser.doPurchase(&current_hero->heroArmy,
+                          current_hero->getMorale(NULL, false, false), NULL,
                           g_currentPlayer->resources, false,
                           hasAngelicAlliance);
 }
@@ -4088,10 +4088,10 @@ void aiJoinDecision(hero* currentHero, TCreatureType creature,
 VA(0x0052bd10, 0x1D)
 DC_ADDRESS(0x114b44, 0x44)
 MAC_ADDRESS(0x147048, 0x34)
-long aiValueOfEvent(const hero* currentHero, type_point point)
+long aiValueOfEvent(const hero* current_hero, type_point point)
 {
     long moveCost = 0;
-    return aiValueOfEvent(currentHero, point, moveCost);
+    return aiValueOfEvent(current_hero, point, moveCost);
 }
 
 // COMDAT pairing: std::_Unguarded_insert<type_creature_value, greater>.

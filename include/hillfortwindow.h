@@ -165,8 +165,8 @@ public:
 private:
     int convertID2HelpID(int id) const;
     void handleClick(message& msg);
-    void recalculate(unsigned char drawDimmedButtons);
-    void upgradeSlot(int which, unsigned char showMessage);
+    void recalculate(unsigned char DrawDimmedButtons);
+    void upgradeSlot(int which, unsigned char show_message);
 private:
     // DC fieldlist 0x5209 marks these helpers private; the callback calls them.
     friend int hillFortWindowHandler(message& msg);

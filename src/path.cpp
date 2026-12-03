@@ -9,12 +9,12 @@
 VA(0x005239d0, 0x96)
 DC_ADDRESS(0x10c918, 0x8a)
 MAC_ADDRESS(0x13cd64, 0xe8)
-int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char moveUnlimited, unsigned char literalTarget)
+int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char bMoveUnlimited, unsigned char bLiteralTarget)
 {
     if (!combatManager::validHex(fpTargetCellIndex))
         return 0;
     int moves;
-    if (!gpCombatManager->InPlacementPhase && !moveUnlimited)
+    if (!gpCombatManager->InPlacementPhase && !bMoveUnlimited)
         moves = getSpeed();
     else
         moves = 99;
@@ -29,11 +29,11 @@ int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char moveUnlimi
 VA(0x00523a70, 0xA8)
 DC_ADDRESS(0x10c9a4, 0x48)
 MAC_ADDRESS(0x13ce4c, 0x9c)
-unsigned char army::validPath(int destIndex, unsigned char literalTest)
+unsigned char army::validPath(int destIndex, unsigned char bLiteralTest)
 {
     if (!combatManager::validHex(destIndex))
         return 0;
-    if (!findPath(destIndex, getSpeed(), 0, literalTest))
+    if (!findPath(destIndex, getSpeed(), 0, bLiteralTest))
         return 0;
     targetCellIndex = destIndex;
     return 1;
@@ -42,7 +42,7 @@ unsigned char army::validPath(int destIndex, unsigned char literalTest)
 VA(0x00523b20, 0x89)
 DC_ADDRESS(0x10c9ec, 0x7e)
 MAC_ADDRESS(0x13cee8, 0xa8)
-unsigned army::getAttackMask(int currIndex, int criteria, int literalTargetIndex) const
+unsigned army::getAttackMask(int currIndex, int criteria, int iLiteralTargetIndex) const
 {
     int testCellIndex;
     unsigned char twoHex = static_cast<unsigned char>(is(creatureDoubleWide));
@@ -51,7 +51,7 @@ unsigned army::getAttackMask(int currIndex, int criteria, int literalTargetIndex
         : (1 << COMBAT_DIRECTION_WIDE_UPPER) | (1 << COMBAT_DIRECTION_WIDE_LOWER);
     int dirs = twoHex ? 8 : 6;
     for (int i = 0; i < dirs; i++) {
-        if (!validAttack(currIndex, i, criteria, literalTargetIndex, &testCellIndex))
+        if (!validAttack(currIndex, i, criteria, iLiteralTargetIndex, &testCellIndex))
             mask |= bit;
         bit <<= 1;
     }
@@ -61,7 +61,7 @@ unsigned army::getAttackMask(int currIndex, int criteria, int literalTargetIndex
 VA(0x00523bb0, 0x1DF)
 DC_ADDRESS(0x10ca6c, 0x18a)
 MAC_ADDRESS(0x13cf90, 0x240)
-int army::validAttack(int currIndex, int direction, int criteria, int literalIndex, int* testCellIndex) const
+int army::validAttack(int currIndex, int direction, int criteria, int iLiteralIndex, int* testCellIndex) const
 {
     if (!combatManager::validHex(currIndex))
         return 0;
@@ -95,7 +95,7 @@ int army::validAttack(int currIndex, int direction, int criteria, int literalInd
     }
     if (!combatManager::validHex(*testCellIndex))
         return 0;
-    if (literalIndex != -1 && *testCellIndex != literalIndex)
+    if (iLiteralIndex != -1 && *testCellIndex != iLiteralIndex)
         return 0;
     hexcell* hc = &gpCombatManager->cell[*testCellIndex];
     switch (criteria) {

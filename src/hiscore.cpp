@@ -264,7 +264,7 @@ void CHighScoreEdit::setFocus(bool state)
 // Complete's CHeroWindowEx is four bytes wider, putting them at
 // +0x50/+0x54/+0x58.
 DC_ADDRESS(0x0d8ebc, 0x290)
-inline CHSInputDlg::CHSInputDlg(int maxChars)
+inline CHSInputDlg::CHSInputDlg(int maxChars1)
     : CHeroWindowEx(284, 194, 232, 212,
                     WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
@@ -275,7 +275,7 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
         0x800));
 
     field1 = new CHighScoreEdit(
-        18, 105, 199, 23, maxChars,
+        18, 105, 199, 23, maxChars1,
         DATA_COMPGEN(0x00691210, highScoreInputEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
         font::WHITE, font::VERT_CENTER_JUSTIFIED, NULL, 0, FIELD1_ID,
@@ -428,22 +428,22 @@ void writeHighScores()
 VA(0x004e91d0, 0x4CC)
 DC_ADDRESS(0x0d7c3c, 0x1d0)
 MAC_ADDRESS(0x10a980, 0x5b8)
-int highScoreManager::addScoreToHighScore(int score, int days,
-    int difficulty, int scoreType, const char* land)
+int highScoreManager::addScoreToHighScore(int iScore, int iDays,
+    int iDiffRating, int iHighScoreType, const char* cLand)
 {
     unsigned char cheater = gpGame->bIsCheater == 1;
-    m_highScoreType = scoreType;
-    HighScoreRec* scores = m_highScores[scoreType];
+    m_highScoreType = iHighScoreType;
+    HighScoreRec* scores = m_highScores[iHighScoreType];
     int rank;
 
-    if (!scoreType && gpGame->sCampaign.bIsCheater) {
+    if (!iHighScoreType && gpGame->sCampaign.bIsCheater) {
         cheater = 1;
         rank = 10;
     } else if (cheater) {
         rank = 10;
     } else {
         for (rank = 0; rank < 10; ++rank) {
-            if (score > scores[rank].m_score
+            if (iScore > scores[rank].m_score
                     || scores[rank].m_score == -1)
                 break;
         }
@@ -467,12 +467,12 @@ int highScoreManager::addScoreToHighScore(int score, int days,
     }
 
     strcpy(scores[rank].m_land,
-        cheater ? g_generalText->GetText(GENERAL_TEXT_CHEATER) : land);
-    scores[rank].m_score = score;
-    scores[rank].m_days = days;
-    scores[rank].m_difficulty = difficulty;
+        cheater ? g_generalText->GetText(GENERAL_TEXT_CHEATER) : cLand);
+    scores[rank].m_score = iScore;
+    scores[rank].m_days = iDays;
+    scores[rank].m_difficulty = iDiffRating;
     scores[rank].m_cheated = cheater;
-    g_highScoreRanks[scoreType == 1] = rank;
+    g_highScoreRanks[iHighScoreType == 1] = rank;
 
     writeHighScores();
 
@@ -519,11 +519,11 @@ CHSInputDlg::~CHSInputDlg()
 VA(0x004e9790, 0x53)
 DC_ADDRESS(0x0d9190, 0x3c)
 MAC_ADDRESS(0x10c190, 0x90)
-int CHSInputDlg::onWidgetDeselect(int id, bool& exitFlag)
+int CHSInputDlg::onWidgetDeselect(int id, bool& bExitFlag)
 {
     if (id == OKAY_ID) {
         if (onOK()) {
-            exitFlag = true;
+            bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
             return 1;
         }
@@ -544,13 +544,13 @@ VA_COMPGEN(0x004e9800, 0x21, SCALAR_DELETING_DTOR, CHSInputDlg)
 VA(0x004e9830, 0x48)
 DC_ADDRESS(0x0d7e0c, 0x2e)
 MAC_ADDRESS(0x10afd0, 0x54)
-int highScoreManager::getMonType(int score, int scoreType)
+int highScoreManager::getMonType(int iScore, int iScoreType)
 {
-    if (!scoreType)
-        score /= 5;
+    if (!iScoreType)
+        iScore /= 5;
 
     int i = 0;
-    while (score > g_highScoreCreatureTable[i][0])
+    while (iScore > g_highScoreCreatureTable[i][0])
         ++i;
     int monsterType = g_highScoreCreatureTable[i][1];
     return monsterType;

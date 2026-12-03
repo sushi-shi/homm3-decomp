@@ -32,7 +32,7 @@ struct type_dialog_icon {
     long m_textHeight;
     long m_textWidth;
 
-    void set(EGameResource resource, long qualifier);
+    void set(EGameResource _resource, long _qualifier);
 };
 SIZE(type_dialog_icon, 0x4c);
 
@@ -90,10 +90,10 @@ public:
     EGameResource m_resource;
     long m_qualifier;
 
-    type_normal_dialog_frame(long _x, long _y, long w, long h, long _id,
+    type_normal_dialog_frame(long _x, long _y, long _w, long _h, long _id,
                              EGameResource resource, long qualifier);
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
 };
 SIZE(type_normal_dialog_frame, 0x40);
 
@@ -224,7 +224,7 @@ unsigned short* getMapExtraPtr(int x, int y, int z);
 
 // Live prototypes (claimed kb.cpp bodies; called from kbwin's
 // AppCommand and exec's DoDialog).
-void shutDown(const char* inExitMessage);               // 0x4f3690
+void shutDown(const char* cInExitMessage);               // 0x4f3690
 // DC ?bInShutDown@@3_NA, retail .bss 0x69958d: ShutDown's re-entry
 // guard (kb.cpp owns the definition).
 extern bool bInShutDown;
@@ -232,23 +232,23 @@ extern bool bInShutDown;
 // is EMPTY - executive::ShutDownSystem's call lands on the image-wide
 // `ret` at 0x5bc690 that /OPT:ICF folded every empty function onto.
 void earlyShutDownSystem();
-void fileError(const char* buf);                        // 0x4f3a60
+void fileError(const char* cBuf);                        // 0x4f3a60
 // The five .rdata score multipliers game::get_map_score indexes with
 // setup.difficulty; kb.cpp owns the definition.
 DATA(0x0067f558) extern float g_mapScoreDifficultyFactor[];
 int handleAppSpecificMenuCommands(int idItem);           // 0x4f4350
 void cleanUpMenus();                                     // 0x4f4b50
 int getNextHumanPlayer(int start);                       // 0x4f4ba0
-void normalDialog(const char* text, int mbType, int x, int y,
-    int resType1, int resExtra1, int resType2, int resExtra2,
-    int special, int timeout, int resType3, int resExtra3);  // 0x4f6570
-void normalDialogTimeOut(const char* text, int mbType, int timeOut,
-    int x, int y, int resType1, int resExtra1, int resType2,
-    int resExtra2, int special, int resType3, int resExtra3); // 0x4f6530
-void doNormalDialog(TNormalDialogInfo dialogInfo);              // 0x4f6990
+void normalDialog(const char* cText, int iMBType, int x, int y,
+    int iResType1, int iResExtra1, int iResType2, int iResExtra2,
+    int iSpecial, int iTimeout, int iResType3, int iResExtra3);  // 0x4f6570
+void normalDialogTimeOut(const char* cText, int iMBType, int timeOut,
+    int x, int y, int iResType1, int iResExtra1, int iResType2,
+    int iResExtra2, int iSpecial, int iResType3, int iResExtra3); // 0x4f6530
+void doNormalDialog(TNormalDialogInfo dialog_info);              // 0x4f6990
 // DC kb.cpp:5385 (dc 0xe5960); retail 0x4f5d80 (1,296 B), claimed in kb.cpp.
 // NormalDialog sizes its info block through it before DoNormalDialog.
-void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo);
+void calculateNormalDialogSize(TNormalDialogInfo& dialog_info);
 int eventWindowHandler(message& msg);
 TDialogBox* getCurrentNormalDialog();
 void extendedDialog(const char* text,
@@ -275,13 +275,13 @@ extern int giTotalHighMem;
 // into gText then ShutDown). DC kb.obj MemError, dc 0xe44f0/64 B,
 // kb.cpp:4168 - arity and role both agree.
 void memError();
-void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg);
+void handleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg);
 int gameUnsaved();                                       // 0x4f4310
-void checkEndGame(int forceWin);                        // 0x4f2ce0
-bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
-                      int& gameWon, int& gameLost, bool remoteCheck);
-bool displayLCWinLoss(LossConditionStruct& lossCondition,
-                      int& gameWon, int& gameLost, bool remoteCheck);
+void checkEndGame(int bForceWin);                        // 0x4f2ce0
+bool displayVCWinLoss(VictoryConditionStruct& VictoryCondition,
+                      int& bGameWon, int& bGameLost, bool remoteCheck);
+bool displayLCWinLoss(LossConditionStruct& LossCondition,
+                      int& bGameWon, int& bGameLost, bool remoteCheck);
 // PC-only zero-fill storage.  The command-line initialization path clears
 // this word and philAI::DoAI is its only reader; no source symbol survives.
 extern int giLimitPlayer;
@@ -298,7 +298,7 @@ DATA(0x006973d8) extern char gText[];
 extern unsigned char gbForegroundApp;
 
 // Original IncProgressBar@@YAX_N@Z: the public symbol preserves native bool.
-void incProgressBar(bool update);
+void incProgressBar(bool bUpdate);
 void showProgressBar();
 void drawProgressCount();
 void unloadProgressBar();

@@ -49,14 +49,14 @@ iconWidget::iconWidget(int x, int y, int w, int h, int id, const char* image,
 DC_ADDRESS(0x0d93f4, 0x6e)
 void iconWidget::initialize(int x, int y, int w, int h, int id,
     const char* image, int frame, int sequence, unsigned char flipped,
-    unsigned int backColor, int style, unsigned char focusable)
+    unsigned int back_color, int style, unsigned char focusable)
 {
     widget::initialize(x, y, w, h, id, style);
     Sprite = ResourceManager::GetSprite(image);
     Frame = frame;
     seqId = sequence;
     IsFlipped = flipped != 0;
-    BackColor = static_cast<unsigned short>(backColor);
+    BackColor = static_cast<unsigned short>(back_color);
     PostPostWalkSequence = cs_wait;
 }
 
@@ -193,7 +193,7 @@ void iconWidget::zBufferDraw(unsigned short* zBuffer, int id) const
 VA(0x004eab10, 0x5)
 DC_ADDRESS(0x0d96b8, 0x4)
 MAC_ADDRESS(0x10c850, 0x8)  // anchor-vtable (slot 13 of 0x63ec48)
-bool iconWidget::handleClick(bool downClick, bool rightClick)
+bool iconWidget::handleClick(bool down_click, bool right_click)
 {
     return false;
 }
@@ -364,18 +364,18 @@ void iconWidget::setIconFrame(int newFrame)
 // as Main's inlined WIDGET_SET_ICON_SEQUENCE arm does.
 DC_ADDRESS(0x0d9ca4, 0x8)
 MAC_ADDRESS(0x10cfb0, 0x10)
-void iconWidget::setIconSequence(int newSequence)
+void iconWidget::setIconSequence(int new_sequence)
 {
-    seqId = newSequence;
+    seqId = new_sequence;
     Frame = 0;
 }
 
 // E:\gamedcs\iconwdgt.cpp:452
 DC_ADDRESS(0x0d9cac, 0x32)
 MAC_ADDRESS(0x10cfc0, 0x60)
-void iconWidget::setPalette(const char* paletteName)
+void iconWidget::setPalette(const char* palette_name)
 {
-    TPalette16* newPalette = ResourceManager::GetPalette(paletteName);
+    TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
         Sprite->SetPalette(newPalette->Palette);
         ResourceManager::Dispose(newPalette);
@@ -395,11 +395,11 @@ void iconWidget::setPlayerPaletteColors(int whichPlayer)
 VA(0x004eb030, 0x22)
 DC_ADDRESS(0x0d9d64, 0x2a)
 MAC_ADDRESS(0x10d074, 0x5c)
-void iconWidget::setSprite(const char* newSprite)
+void iconWidget::setSprite(const char* new_sprite)
 {
     if (Sprite)
         ResourceManager::Dispose(Sprite);
-    Sprite = ResourceManager::GetSprite(newSprite);
+    Sprite = ResourceManager::GetSprite(new_sprite);
 }
 
 VA(0x004eb060, 0x1EB)

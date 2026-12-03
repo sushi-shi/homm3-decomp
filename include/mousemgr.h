@@ -85,9 +85,9 @@ public:
     virtual ~mouseManager();
     void hidePointer();
     void showPointer(bool force);
-    void setPointer(int newFrame, EPointerSet newSet);
+    void setPointer(int new_frame, EPointerSet new_set);
     void mouseCoords(int& x, int& y);
-    void update(bool forceIt);
+    void update(bool bForceIt);
     void checkUpdate();
 
     // E:\gamedcs\MouseMgr.h:210/215. Dreamcast emits these header helpers in
@@ -138,11 +138,11 @@ public:
     // DC wingraph.cpp:1789 directly calls LoadFrame after GetFrame;
     // retail 0x601a00 retains that call. Preserve this specific friend.
     friend unsigned char ddSetFullScreenStatus(int newStatus);
-    void showSystemCursor(bool showIt);
+    void showSystemCursor(bool show_it);
     void reset();                 // 0x50cc80
 
 private:
-    void loadFrame(int newFrame);
+    void loadFrame(int new_frame);
 };
 
 // Retail .bss 0x699260 (DC ?gpMouseManager@@3PAVmouseManager@@A).

@@ -553,14 +553,14 @@ VA_COMPGEN(0x004fd4c0, 0x26, IMPLICIT_DTOR, NewmapCell)
 VA(0x004fd4f0, 0x160)
 DC_ADDRESS(0x0ec80c, 0xe6)
 MAC_ADDRESS(0x11f28c, 0xc8)
-void NewfullMap::init(int size, unsigned char twoLayers)
+void NewfullMap::init(int size, unsigned char two_layers)
 {
     Size = size;
-    HasTwoLevels = twoLayers;
+    HasTwoLevels = two_layers;
 
     close();
 
-    int cellCount = (twoLayers != 0) + 1;
+    int cellCount = (two_layers != 0) + 1;
     cellCount *= Size;
     cellCount *= Size;
     cellData = new NewmapCell[cellCount];
@@ -1210,10 +1210,10 @@ type_point CObject::getTrigger() const
 VA(0x004fec30, 0x106)
 DC_ADDRESS(0x0edab8, 0x140)
 MAC_ADDRESS(0x120b38, 0x114)
-void CObject::findTrigger(int& resultX, int& resultY) const
+void CObject::findTrigger(int& result_x, int& result_y) const
 {
-    resultX = -1;
-    resultY = -1;
+    result_x = -1;
+    result_y = -1;
 
     CObjectType* objType = getObjectTypePtr();
     for (int vert = 0; vert < objType->Height; ++vert) {
@@ -1226,8 +1226,8 @@ void CObject::findTrigger(int& resultX, int& resultY) const
 
             if (objType->TriggerMask[
                     CObjectType::_getBitPos(horiz, vert)]) {
-                resultX = x - horiz;
-                resultY = y - vert;
+                result_x = x - horiz;
+                result_y = y - vert;
                 return;
             }
         }
@@ -4361,9 +4361,9 @@ void NewfullMap::calculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
 VA(0x00505b20, 0x1F2)
 DC_ADDRESS(0x0f43e8, 0x356)
 MAC_ADDRESS(0x12850c, 0x1fc)
-int NewfullMap::placeObject(int objectIndex, unsigned char setExtraInfo)
+int NewfullMap::placeObject(int ObjectIndex, unsigned char setExtraInfo)
 {
-    CObject* object = &Objects[objectIndex];
+    CObject* object = &Objects[ObjectIndex];
     CObjectType* objectType = &ObjectTypes[object->TypeID];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
@@ -4399,7 +4399,7 @@ int NewfullMap::placeObject(int objectIndex, unsigned char setExtraInfo)
             }
 
             NewmapCell::TObjectCell objectCell;
-            objectCell.m_objectIndex = static_cast<unsigned short>(objectIndex);
+            objectCell.m_objectIndex = static_cast<unsigned short>(ObjectIndex);
             objectCell.m_cellX = col;
             objectCell.m_cellY = row;
             objectCell.m_layer = heightMap[col][row];

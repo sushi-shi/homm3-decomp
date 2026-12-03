@@ -112,9 +112,9 @@ public:
     // checkUpdate's nested hidePointer expansion; its text is not recovered.
     VA(0x0050d890, 0x19)  // byte-identified out-of-line copy
     DC_ADDRESS(0x0ff7e0, 0x20)
-    TCSLock(CRITICAL_SECTION* criticalSection) {
-        assert(criticalSection != 0);
-        m_lpCriticalSection = criticalSection;
+    TCSLock(CRITICAL_SECTION* lpCriticalSection) {
+        assert(lpCriticalSection != 0);
+        m_lpCriticalSection = lpCriticalSection;
         EnterCriticalSection(m_lpCriticalSection);
     }
 
@@ -214,7 +214,7 @@ int mouseManager::main(message& msg)
 VA(0x0050cca0, 0xE0)
 DC_ADDRESS(0x0feb1c, 0x136)
 MAC_ADDRESS(0x216fc0, 0x160)
-void mouseManager::setPointer(int newFrame, mouseManager::EPointerSet newSet)
+void mouseManager::setPointer(int new_frame, mouseManager::EPointerSet new_set)
 {
     TCSLock lock(&CriticalSection);
     if (status != STATUS_ACTIVE)
@@ -226,26 +226,26 @@ void mouseManager::setPointer(int newFrame, mouseManager::EPointerSet newSet)
     g_mouseSetPointerBusy = 1;
     Busy++;
     disable();
-    if (newSet != SAME_SET && newSet != Set) {
-        Set = newSet;
+    if (new_set != SAME_SET && new_set != Set) {
+        Set = new_set;
         if (Sprite)
             Sprite->dispose();
         Sprite = ResourceManager::GetSprite(g_pointerSetSprites[Set]);
         Frame = -1;
     }
-    if (newFrame < 0) {
+    if (new_frame < 0) {
         Busy--;
         enable();
         g_mouseSetPointerBusy = 0;
         return;
     }
-    if (newFrame == Frame) {
+    if (new_frame == Frame) {
         Busy--;
         enable();
         g_mouseSetPointerBusy = 0;
         return;
     }
-    loadFrame(Set == SPELL_SET ? 0 : newFrame);
+    loadFrame(Set == SPELL_SET ? 0 : new_frame);
     enable();
     update(true);
     Busy--;
@@ -262,7 +262,7 @@ void mouseManager::setPointer(int newFrame, mouseManager::EPointerSet newSet)
 VA(0x0050cd90, 0x770)
 DC_ADDRESS(0x0fec54, 0x5d8)
 MAC_ADDRESS(0x217120, 0x62c)  // anchor-global
-void mouseManager::update(bool forceIt)
+void mouseManager::update(bool bForceIt)
 {
     TCSLock lock(&CriticalSection);
     // The new rectangle belongs to the outer procedure scope.
@@ -272,10 +272,10 @@ void mouseManager::update(bool forceIt)
         return;
     g_mouseInUpdate = 1;
 
-    if (!forceIt)
+    if (!bForceIt)
         getPointerPosition();
 
-    if (iHideCount > 0 && !forceIt) {
+    if (iHideCount > 0 && !bForceIt) {
         g_mouseInUpdate = 0;
         return;
     }
@@ -285,7 +285,7 @@ void mouseManager::update(bool forceIt)
     }
 
     Busy++;
-    if (!forceIt
+    if (!bForceIt
             && ImageX
                 == CurrentX - g_mouseHotSpots[Set][Frame].x
             && ImageY
@@ -579,7 +579,7 @@ void mouseManager::checkUpdate()
 VA(0x0050d8b0, 0x16B)
 DC_ADDRESS(0x0ff610, 0xf6)
 MAC_ADDRESS(0x217c68, 0x150)
-void mouseManager::loadFrame(int newFrame)
+void mouseManager::loadFrame(int new_frame)
 {
     TCSLock lock(&CriticalSection);
 
@@ -600,9 +600,9 @@ void mouseManager::loadFrame(int newFrame)
             surfaceDesc.lPitch,
             static_cast<unsigned short*>(surfaceDesc.lpSurface));
         CSprite* sprite = Sprite;
-        sprite->DrawPointer(newFrame, &bitmap, 0, 0, false);
+        sprite->DrawPointer(new_frame, &bitmap, 0, 0, false);
         g_ddsMouseSurface->Unlock(NULL);
-        Frame = newFrame;
+        Frame = new_frame;
     }
 }
 
@@ -613,9 +613,9 @@ void mouseManager::loadFrame(int newFrame)
 VA(0x0050da20, 0x37)
 DC_ADDRESS(0x0ff708, 0x64)
 MAC_ADDRESS(0x217db8, 0x58)  // anchor-global
-void mouseManager::showSystemCursor(bool showIt)
+void mouseManager::showSystemCursor(bool show_it)
 {
-    if (showIt) {
+    if (show_it) {
         ShowCursor(1);
         hidePointer();
     } else {

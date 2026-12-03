@@ -32,7 +32,7 @@ public:
 
     enum { NWIDGETS = 25 };
 
-    TQuickHeroWindow(hero* thisHero, TViewLevel viewLevel);
+    TQuickHeroWindow(hero* thisHero, TViewLevel view_level);
     virtual ~TQuickHeroWindow();
     void quickWindowWait();
 };

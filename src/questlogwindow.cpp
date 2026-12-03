@@ -22,7 +22,7 @@
 
 DATA(0x0069cd20) static TQuestLogWindow* g_questLogWindow;
 
-static void questSliderCallback(int state, heroWindow* parentWindow);
+static void questSliderCallback(int state, heroWindow* parent_window);
 
 VA(0x0052d8c0, 0x8AF)
 DC_ADDRESS(0x116604, 0x568)
@@ -103,7 +103,7 @@ TQuestLogWindow::TQuestLogWindow()
 VA(0x0052e170, 0x3A)
 DC_ADDRESS(0x1165dc, 0x28)
 MAC_ADDRESS(0x148fe4, 0x54)
-static void questSliderCallback(int state, heroWindow* parentWindow)
+static void questSliderCallback(int state, heroWindow* parent_window)
 {
     g_questLogWindow->m_firstVisibleQuest = state;
     g_questLogWindow->updateQuestLocators();

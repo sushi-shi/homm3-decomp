@@ -17,7 +17,7 @@
 VA(0x0052f8c0, 0x430)
 DC_ADDRESS(0x11787c, 0x2e0)
 MAC_ADDRESS(0x14b6bc, 0x514)
-TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel viewLevel,
+TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel view_level,
     TCreatureType id, int count, TDisposition disposition, int cost)
     : TDialogBox(0, 0, 256, 256,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
@@ -28,7 +28,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel viewLevel,
         99, 26, 58, 64, 1000, "TwCrPort.def", id + 2, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     addWidget(Widgets.back(), -1);
 
-    if (viewLevel == ViewAll) {
+    if (view_level == ViewAll) {
         if (count < 1000) {
             sprintf(gText, "%d %s", count, getArmyName(id, count));
         } else {
@@ -45,7 +45,7 @@ TQuickCreatureWindow::TQuickCreatureWindow(TViewLevel viewLevel,
         1001, font::CENTER_JUSTIFIED, 0, 8));
     addWidget(Widgets.back(), -1);
 
-    if (viewLevel == ViewAll) {
+    if (view_level == ViewAll) {
         switch (disposition) {
         case Flee:
             strcpy(gText,

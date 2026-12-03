@@ -119,7 +119,7 @@ private:
     void doFlaggableButtons(int which);
     void setHeroArtifactPage(int row, int rowWidgetId, int pageId);
     void clearButtons(int slot);
-    void updateRollover(char* text);
+    void updateRollover(char* cText);
     void doRollover(int codeY);
 
     // The flaggable-object category records, consumed by

@@ -345,16 +345,16 @@ void kbChangeMenu(HMENU newMenu)
 VA(0x004f81e0, 0x31)
 DC_ADDRESS(0x0e8020, 0x34)
 MAC_ADDRESS(0x20ff48, 0x38)
-void setNoDialogMenus(int noMenus)
+void setNoDialogMenus(int bEnabled)
 {
-    if (g_menusSuppressed && !noMenus)
+    if (g_menusSuppressed && !bEnabled)
         return;
-    if (!g_menusSuppressed && noMenus)
+    if (!g_menusSuppressed && bEnabled)
         return;
     if (!g_activeMenu)
         return;
-    g_menusSuppressed = 1 - noMenus;
-    setMenus(g_activeMenu, noMenus);
+    g_menusSuppressed = 1 - bEnabled;
+    setMenus(g_activeMenu, bEnabled);
 }
 
 VA(0x004f8220, 0xB2)

@@ -222,7 +222,7 @@ public:
 
     // E:\gamedcs\herodefs.cpp:396
     DC_ADDRESS(0x0d60f4, 0x4)
-    void set(char* value) { m_string = value; }
+    void set(char* pStr) { m_string = pStr; }
 
     // E:\gamedcs\herodefs.cpp:398
     DC_ADDRESS(0x0d60f8, 0x4)
@@ -234,9 +234,9 @@ private:
 
 }
 
-static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& values);
-static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& values);
-static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVector& values);
+static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& resource);
+static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& resource);
+static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVector& resource);
 
 VA(0x004e67a0, 0x176)
 DC_ADDRESS(0x0d5a40, 0x72)
@@ -322,10 +322,10 @@ bool InitializeSSkillTraitsTable()
 // Original: InitializeHeroTraits; herodefs.cpp:409
 DC_ADDRESS(0x0d5bc0, 0x10c)
 MAC_ADDRESS(0x107a74, 0x134)
-static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& values)
+static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumHeroes);
-    assert(values.size() >= 10);
+    assert(resource.size() >= 10);
     THeroTraits& traits = g_heroTraitsStorage[id];
 
     DATA_COMPGEN_GUARD(0x00698b99, heroStringsGuard, heroStrings)
@@ -333,25 +333,25 @@ static void InitializeHeroTraits(int id, const TSpreadsheetResource::TStringVect
     DATA(0x00698eb0)
     static TAutoStrPtr heroStrings[kNumHeroes];
 
-    heroStrings[id].set(new char[strlen(values[0]) + 1]);
-    strcpy(heroStrings[id].get(), values[0]);
+    heroStrings[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(heroStrings[id].get(), resource[0]);
 
     traits.m_name = heroStrings[id].get();
-    traits.m_1stStackLow = atoi(values[1]);
-    traits.m_1stStackHigh = atoi(values[2]);
-    traits.m_2ndStackLow = atoi(values[4]);
-    traits.m_2ndStackHigh = atoi(values[5]);
-    traits.m_3rdStackLow = atoi(values[7]);
-    traits.m_3rdStackHigh = atoi(values[8]);
+    traits.m_1stStackLow = atoi(resource[1]);
+    traits.m_1stStackHigh = atoi(resource[2]);
+    traits.m_2ndStackLow = atoi(resource[4]);
+    traits.m_2ndStackHigh = atoi(resource[5]);
+    traits.m_3rdStackLow = atoi(resource[7]);
+    traits.m_3rdStackHigh = atoi(resource[8]);
 }
 
 // Original: InitializeHeroClassTraits; herodefs.cpp:441
 DC_ADDRESS(0x0d5d28, 0x1a6)
 MAC_ADDRESS(0x107c38, 0x1d8)
-static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& values)
+static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumHeroClasses);
-    assert(values.size() >= 42 + kNumTownTypes);
+    assert(resource.size() >= 42 + kNumTownTypes);
     THeroClassTraits& traits = g_heroClassTraits[id];
 
     DATA_COMPGEN_GUARD(0x00698b9a, heroClassStringsGuard,
@@ -360,36 +360,36 @@ static void InitializeHeroClassTraits(int id, const TSpreadsheetResource::TStrin
     DATA(0x00699120)
     static TAutoStrPtr heroClassStrings[kNumHeroClasses];
 
-    heroClassStrings[id].set(new char[strlen(values[0]) + 1]);
-    strcpy(heroClassStrings[id].get(), values[0]);
+    heroClassStrings[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(heroClassStrings[id].get(), resource[0]);
     traits.m_name = heroClassStrings[id].get();
-    traits.m_aggression = static_cast<float>(atof(values[1]));
+    traits.m_aggression = static_cast<float>(atof(resource[1]));
 
     int column;
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_initialPrimarySkill[column] =
-            static_cast<signed char>(atoi(values[column + 2]));
+            static_cast<signed char>(atoi(resource[column + 2]));
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_gainPrimarySkillChance[column] =
-            static_cast<signed char>(atoi(values[column + 6]));
+            static_cast<signed char>(atoi(resource[column + 6]));
     for (column = 0; column < kNumPrimarySkills; ++column)
         traits.m_gainPrimarySkillChance10P[column] =
-            static_cast<signed char>(atoi(values[column + 10]));
+            static_cast<signed char>(atoi(resource[column + 10]));
     for (column = 0; column < kNumSecSkills; ++column)
         traits.m_gainSecondarySkillChance[column] =
-            static_cast<signed char>(atoi(values[column + 14]));
+            static_cast<signed char>(atoi(resource[column + 14]));
     for (column = 0; column < kNumTownTypes; ++column)
         traits.m_foundInTownType[column] =
-            static_cast<signed char>(atoi(values[column + 42]));
+            static_cast<signed char>(atoi(resource[column + 42]));
 }
 
 // Original: InitializeSSkillTraits; herodefs.cpp:489
 DC_ADDRESS(0x0d5ee8, 0x194)
 MAC_ADDRESS(0x107e40, 0x16c)
-static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVector& values)
+static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVector& resource)
 {
     assert(id >= 0 && id < kNumSecSkills);
-    assert(values.size() >= 4);
+    assert(resource.size() >= 4);
     TSSkillTraits& traits = g_sSkillTraitsStorage[id];
 
     DATA_COMPGEN_GUARD(0x00698b98, secondarySkillStringsGuard,
@@ -398,8 +398,8 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
     DATA(0x00698b28)
     static TAutoStrPtr secondarySkillNames[kNumSecSkills];
 
-    secondarySkillNames[id].set(new char[strlen(values[0]) + 1]);
-    strcpy(secondarySkillNames[id].get(), values[0]);
+    secondarySkillNames[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(secondarySkillNames[id].get(), resource[0]);
     traits.m_name = secondarySkillNames[id].get();
 
     VA_COMPGEN(0x004e6d20, 0x14, STATIC_DTOR, secondarySkillLevelNames)
@@ -409,9 +409,9 @@ static void InitializeSSkillTraits(int id, const TSpreadsheetResource::TStringVe
     int level;
     for (level = 0; level < 3; ++level) {
         secondarySkillLevelNames[id][level].set(
-            new char[strlen(values[level + 1]) + 1]);
+            new char[strlen(resource[level + 1]) + 1]);
         strcpy(secondarySkillLevelNames[id][level].get(),
-               values[level + 1]);
+               resource[level + 1]);
         traits.m_levelNames[level] =
             secondarySkillLevelNames[id][level].get();
     }

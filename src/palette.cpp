@@ -48,10 +48,10 @@ VA_COMPGEN(0x00522670, 0x21, SCALAR_DELETING_DTOR, TPalette16)
 VA(0x005226a0, 0x2D)
 DC_ADDRESS(0x10a2f0, 0x48)
 MAC_ADDRESS(0x13b77c, 0x68)
-TPalette16::TPalette16(const unsigned short* newData)
+TPalette16::TPalette16(const unsigned short* data)
     : resource(NULL, RType_null)
 {
-    memcpy(Palette, newData, sizeof(Palette));
+    memcpy(Palette, data, sizeof(Palette));
 }
 
 VA(0x005226d0, 0x9D)
@@ -439,8 +439,8 @@ void TPalette16::AdjustValue(float amount)
 VA(0x00522b50, 0x1F5)
 DC_ADDRESS(0x10b484, 0x328)
 MAC_ADDRESS(0x13be08, 0x274)
-void TPalette16::AdjustHSV(float hue, float hueAdjust,
-                           float saturationAdjust, float valueAdjust)
+void TPalette16::AdjustHSV(float hue, float hue_adjust,
+                           float saturation_adjust, float value_adjust)
 {
     const unsigned int redNorm =
         std::numeric_limits<int>::max() / red_mask;
@@ -459,14 +459,14 @@ void TPalette16::AdjustHSV(float hue, float hueAdjust,
         float v;
         RGBToHSV(r, g, b, &h, &s, &v);
 
-        if (hueAdjust >= 0.0f) {
+        if (hue_adjust >= 0.0f) {
             float delta = hue - h;
-            h += delta * hueAdjust;
+            h += delta * hue_adjust;
             if (fabs(delta) > 0.5) {
                 if (delta > 0.0) {
-                    h += 1.0f - hueAdjust;
+                    h += 1.0f - hue_adjust;
                 } else {
-                    h += hueAdjust;
+                    h += hue_adjust;
                 }
                 if (h >= 1.0) {
                     h -= 1.0;
@@ -474,19 +474,19 @@ void TPalette16::AdjustHSV(float hue, float hueAdjust,
             }
         }
 
-        if (saturationAdjust >= 0.0f) {
-            if (saturationAdjust <= 1.0f) {
-                s *= saturationAdjust;
+        if (saturation_adjust >= 0.0f) {
+            if (saturation_adjust <= 1.0f) {
+                s *= saturation_adjust;
             } else {
-                s = 1.0f - (1.0f - s) / saturationAdjust;
+                s = 1.0f - (1.0f - s) / saturation_adjust;
             }
         }
 
-        if (valueAdjust >= 0.0) {
-            if (valueAdjust <= 1.0f) {
-                v *= valueAdjust;
+        if (value_adjust >= 0.0) {
+            if (value_adjust <= 1.0f) {
+                v *= value_adjust;
             } else {
-                v = 1.0f - (1.0f - v) / valueAdjust;
+                v = 1.0f - (1.0f - v) / value_adjust;
             }
         }
 
@@ -681,8 +681,8 @@ void TPalette24::Gray()
 VA(0x00522f80, 0x20E)
 DC_ADDRESS(0x10bfd4, 0x39c)
 MAC_ADDRESS(0x13c4d0, 0x2c4)
-void TPalette24::AdjustHSV(float hue, float hueAdjust,
-                           float saturationAdjust, float valueAdjust)
+void TPalette24::AdjustHSV(float hue, float hue_adjust,
+                           float saturation_adjust, float value_adjust)
 {
     const unsigned int redNorm =
         std::numeric_limits<int>::max() / 255;
@@ -701,14 +701,14 @@ void TPalette24::AdjustHSV(float hue, float hueAdjust,
         float v;
         RGBToHSV(r, g, b, &h, &s, &v);
 
-        if (hueAdjust >= 0.0f) {
+        if (hue_adjust >= 0.0f) {
             float delta = hue - h;
-            h += delta * hueAdjust;
+            h += delta * hue_adjust;
             if (fabs(delta) > 0.5) {
                 if (delta > 0.0) {
-                    h += 1.0f - hueAdjust;
+                    h += 1.0f - hue_adjust;
                 } else {
-                    h += hueAdjust;
+                    h += hue_adjust;
                 }
                 if (h >= 1.0) {
                     h -= 1.0;
@@ -716,21 +716,21 @@ void TPalette24::AdjustHSV(float hue, float hueAdjust,
             }
         }
 
-        if (valueAdjust >= 0.0) {
-            if (valueAdjust <= 1.0f) {
-                v *= valueAdjust;
+        if (value_adjust >= 0.0) {
+            if (value_adjust <= 1.0f) {
+                v *= value_adjust;
             } else {
-                v = 1.0f - (1.0f - v) / valueAdjust;
+                v = 1.0f - (1.0f - v) / value_adjust;
             }
         }
 
-        if (saturationAdjust >= 0.0f) {
-            if (saturationAdjust <= 1.0f) {
-                s *= saturationAdjust;
+        if (saturation_adjust >= 0.0f) {
+            if (saturation_adjust <= 1.0f) {
+                s *= saturation_adjust;
             } else if (v > 0.75 && s < 0.25) {
-                s = (1.0f - v) * s * saturationAdjust * 4.0f;
+                s = (1.0f - v) * s * saturation_adjust * 4.0f;
             } else {
-                s = 1.0f - (1.0f - s) / saturationAdjust;
+                s = 1.0f - (1.0f - s) / saturation_adjust;
             }
         }
 

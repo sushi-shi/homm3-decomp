@@ -82,7 +82,7 @@ public:
     std::vector<bool> Available;
 
 public:
-    TPickANumber(int lowBound, int high);
+    TPickANumber(int low, int high);
 
     // Original: TPickANumber::IsAvailable; includes.h:166. The public
     // ?IsAvailable@TPickANumber@@QBA_NH@Z proves bool.

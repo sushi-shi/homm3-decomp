@@ -41,25 +41,25 @@ public:
 // No original name is known; retain the ordinal until source evidence exists.
 void tradePlayerResources(int playerId, int* costs, int flag);
 
-long aiGetSpellValue(const hero* ourHero, SpellID spell);
+long aiGetSpellValue(const hero* our_hero, SpellID spell);
 
 // Dreamcast line 3834 publishes the reference-qualified
 // move-cost parameter in the decorated name (`AAJ`) as well as the local and
 // statement records. Complete retains the same register/stack ABI at
 // 0x528040.
-long aiValueOfEvent(const hero* currentHero, type_point point,
-                       long& moveCost);
-long aiValueOfEvent(const hero* currentHero, type_point point);
-void aiJoinDecision(hero* currentHero, TCreatureType creature,
+long aiValueOfEvent(const hero* current_hero, type_point point,
+                       long& move_cost);
+long aiValueOfEvent(const hero* current_hero, type_point point);
+void aiJoinDecision(hero* current_hero, TCreatureType creature,
                       short amount);
 
-void aiEnterTown(hero* currentHero, town* currentTown);
+void aiEnterTown(hero* current_hero, town* current_town);
 
-void aiEnterGarrison(hero* currentHero, garrison* ourGarrison);
-void aiPurchaseCreatures(hero* currentHero, generator* currentGenerator);
-void aiVisitBlackMarket(hero* currentHero, TBlackMarket* blackMarket);
-void aiVisitHillFort(hero* currentHero);
+void aiEnterGarrison(hero* current_hero, garrison* our_garrison);
+void aiPurchaseCreatures(hero* current_hero, generator* current_generator);
+void aiVisitBlackMarket(hero* current_hero, TBlackMarket* black_market);
+void aiVisitHillFort(hero* current_hero);
 void aiVisitUniversity(hero* currentHero, type_university* university);
-void aiVisitWarFactory(hero* currentHero);
+void aiVisitWarFactory(hero* current_hero);
 
 #endif  /* HOMM3_PHILAI_H */

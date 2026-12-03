@@ -42,7 +42,7 @@ public:
     iconWidget();
     void initialize(int x, int y, int w, int h, int id, const char* image,
                     int frame, int sequence, unsigned char flipped,
-                    unsigned int backColor, int style, unsigned char focusable);
+                    unsigned int back_color, int style, unsigned char focusable);
     iconWidget(int x, int y, int w, int h, int id, const char* image,
                int frame, int sequence, bool flipped,
                unsigned backColor, int style);
@@ -52,14 +52,14 @@ public:
     virtual void draw() const;
     virtual int getRealHeight() const;
     virtual int getRealWidth() const;
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
 
     void setIconFrame(int newFrame);
-    void setIconSequence(int newSequence);
-    void setPalette(const char* paletteName);
+    void setIconSequence(int new_sequence);
+    void setPalette(const char* palette_name);
     void setPlayerPaletteColors(int whichPlayer);
-    void setSprite(const char* newSprite);
+    void setSprite(const char* new_sprite);
     void nextRandomFrame();
     void nextRandomSiegeEngineFrame();
 };

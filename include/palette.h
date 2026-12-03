@@ -60,8 +60,8 @@ public:
     void Cycle(int begin, int end, int step);
     void Colorize(float hue, float saturation);
     void Gray();
-    void AdjustHSV(float hue, float hueAdjust, float saturationAdjust,
-                   float valueAdjust);
+    void AdjustHSV(float hue, float hue_adjust, float saturation_adjust,
+                   float value_adjust);
 };
 SIZE(TPalette24, 0x31c);
 
@@ -127,8 +127,8 @@ public:
     void Colorize(float hue, float saturation);
     void AdjustHue(float hue, float amount);
     void AdjustValue(float amount);
-    void AdjustHSV(float hue, float hueAdjust, float saturationAdjust,
-                   float valueAdjust);
+    void AdjustHSV(float hue, float hue_adjust, float saturation_adjust,
+                   float value_adjust);
 
 private:
     // DC palette.cpp:210 (dc 0x10a910). Retail keeps NO out-of-line copy -

@@ -1198,10 +1198,10 @@ public:
     void setupTowns();
     void checkHeroConsistency();
     int getRandomNumTroops(int whichMon);
-    void setupDynamicStuff(int update, int forceUpdate);  // 0x51bd50
-    void setupNewOverviewType(int whichType,
-                              bool update);  // 0x51e330
-    int processIconSelect(int codeY, bool rightMouse);  // 0x51ee50
+    void setupDynamicStuff(int bUpdate, int bForceUpdate);  // 0x51bd50
+    void setupNewOverviewType(int iWhichType,
+                              bool bUpdate);  // 0x51e330
+    int processIconSelect(int codeY, bool bRightMouse);  // 0x51ee50
     playerData* getLocalPlayer();
     int getLastHuman() const;
     int getLocalPlayerGamePos() const;  // 0x4cea20
@@ -1431,8 +1431,8 @@ public:
                      type_point destination);  // 0x49cd50
     void recordPlayerDeath(char player_id);
     void recordTeleport(hero* current_hero, type_point destination);  // 0x49cf50
-    void showLuckInfo(hero* thisHero, int mbType);
-    void showMoraleInfo(hero* thisHero, int mbType);
+    void showLuckInfo(hero* thisHero, int iMBType);
+    void showMoraleInfo(hero* thisHero, int iMBType);
     void recordHideHero(hero* who, char newOwner,
                           unsigned char townGarrison);
 
@@ -1718,8 +1718,8 @@ public:
     inline const std::vector<type_point>& getLithExits(long color) const;
     inline const std::vector<type_point>& getWhirlpools() const;
     NewmapCell* getCell(type_point point);
-    void getLossConditionText(char* text);
-    void getVictoryConditionText(char* text);
+    void getLossConditionText(char* rText);
+    void getVictoryConditionText(char* rText);
 
     // Accessor boundary inferred from the existing property interface and
     // external field operations; these additional names are project names.

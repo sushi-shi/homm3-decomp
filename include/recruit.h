@@ -106,9 +106,9 @@ public:
     iconWidget* m_creatureWidgets[4];
 
     TRecruitWindow(int x2, int y2, int altResource,
-                   recruitUnit* recruitInfo);
+                   recruitUnit* recruit_info);
     virtual ~TRecruitWindow();
-    void addCreatureWidgets(long startX, long startY, long nameY,
+    void addCreatureWidgets(long start_x, long start_y, long name_y,
                               TCreatureType creature, long slot);
 };
 SIZE(TRecruitWindow, 0x6c);
@@ -182,16 +182,16 @@ public:
     // Naturally aligned at +0xa0 between the +0x9c flag and +0xa4 updateNeeded.
     int addIndex;
 
-    recruitUnit(armyGroup* newGroup, unsigned char groupIsTownGarrison,
-        TCreatureType monType1, short* numMon1,
-        TCreatureType monType2, short* numMon2,
-        TCreatureType monType3, short* numMon3,
-        TCreatureType monType4, short* numMon4);
+    recruitUnit(armyGroup* newGroup, unsigned char bGroupIsTownGarrison,
+        TCreatureType _MonType1, short* _numMon1,
+        TCreatureType _MonType2, short* _numMon2,
+        TCreatureType _MonType3, short* _numMon3,
+        TCreatureType _MonType4, short* _numMon4);
     recruitUnit(hero* _thisHero,
-        TCreatureType monType1, short* numMon1,
-        TCreatureType monType2, short* numMon2,
-        TCreatureType monType3, short* numMon3,
-        TCreatureType monType4, short* numMon4);
+        TCreatureType _MonType1, short* _numMon1,
+        TCreatureType _MonType2, short* _numMon2,
+        TCreatureType _MonType3, short* _numMon3,
+        TCreatureType _MonType4, short* _numMon4);
     int updateNeeded;
     int errorExit;
     int maxAvail;
@@ -208,7 +208,7 @@ public:
         RECRUIT_SOURCE_TOWN = 0x62
     };
 
-    recruitUnit(town* newTown, int newDwellingIndex, int inInTownMainScreen);
+    recruitUnit(town* newTown, int newDwellingIndex, int bInInTownMainScreen);
 
     // The definition follows GetMonsterCost in recruit.cpp, as Dreamcast's
     // recruit.cpp line table attests. VC6 auto-inlines this ordinary helper
@@ -223,7 +223,7 @@ public:
     virtual void close() OVERRIDE;                   // slot 1, 0x5502d0
     virtual int main(message& msg) OVERRIDE;         // slot 2, 0x550940
 
-    void update(bool newMonster, long slot);
+    void update(bool new_monster, long slot);
     void setRolloverText(int codeY);
 };
 SIZE(recruitUnit, 188);

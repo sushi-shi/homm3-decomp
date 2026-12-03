@@ -27,11 +27,11 @@ void LODFile::clear()
 // version seeks the archive stream before returning its handle.
 DC_ADDRESS(0x0e9100, 0x54)
 MAC_ADDRESS(0x11b5f4, 0x8c)
-void* LODFile::getDataPtr(const char* itemName)
+void* LODFile::getDataPtr(const char* item_name)
 {
     if (!opened)
         return NULL;
-    Find(0, numEntries, itemName);
+    Find(0, numEntries, item_name);
     if (matchindex >= 0) {
         fseek(fileptr, subindex[matchindex].offset, SEEK_SET);
         dataItemIndex = matchindex;
@@ -43,11 +43,11 @@ void* LODFile::getDataPtr(const char* itemName)
 VA(0x004fa610, 0x45)
 DC_ADDRESS(0x0e9154, 0x42)
 MAC_ADDRESS(0x11b680, 0x70)
-LODEntry* LODFile::getItemIndex(const char* itemName)
+LODEntry* LODFile::getItemIndex(const char* item_name)
 {
     if (!opened)
         return NULL;
-    Find(0, numEntries, itemName);
+    Find(0, numEntries, item_name);
     if (matchindex >= 0)
         return &subindex[matchindex];
     return NULL;
@@ -56,9 +56,9 @@ LODEntry* LODFile::getItemIndex(const char* itemName)
 // Original: LODFile::exist; lodfile.cpp:112
 // Loki h3maped (exist__7LODFilePCc) returns bool through an explicit pair.
 DC_ADDRESS(0x0e9198, 0x26)
-bool LODFile::exist(const char* itemName)
+bool LODFile::exist(const char* item_name)
 {
-    Find(0, numEntries, itemName);
+    Find(0, numEntries, item_name);
     if (matchindex >= 0)
         return true;
     return false;
@@ -68,7 +68,7 @@ bool LODFile::exist(const char* itemName)
 VA(0x004fa660, 0x113)
 DC_ADDRESS(0x0e91c0, 0xf2)
 MAC_ADDRESS(0x11b6f0, 0x148)
-void LODFile::Find(unsigned begin, unsigned end, const char* itemName)
+void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
 {
     if (begin == end) {
         matchindex = -1;
@@ -77,17 +77,17 @@ void LODFile::Find(unsigned begin, unsigned end, const char* itemName)
 
     unsigned half = (end - begin) / 2;
     unsigned i;
-    int order = strcmpi(itemName, subindex[begin + half].name);
+    int order = strcmpi(item_name, subindex[begin + half].name);
     if (order == 0) {
         matchindex = begin + half;
         return;
     }
     if (order < 0) {
         if (end - begin > 4) {
-            Find(begin, begin + half, itemName);
+            Find(begin, begin + half, item_name);
         } else {
             for (i = begin; i < end; i++) {
-                if (strcmpi(itemName, subindex[i].name) == 0) {
+                if (strcmpi(item_name, subindex[i].name) == 0) {
                     matchindex = i;
                     return;
                 }
@@ -96,10 +96,10 @@ void LODFile::Find(unsigned begin, unsigned end, const char* itemName)
         }
     } else {
         if (end - begin > 4) {
-            Find(begin + half, end, itemName);
+            Find(begin + half, end, item_name);
         } else {
             for (i = begin; i < end; i++) {
-                if (strcmpi(itemName, subindex[i].name) == 0) {
+                if (strcmpi(item_name, subindex[i].name) == 0) {
                     matchindex = i;
                     return;
                 }
@@ -111,9 +111,9 @@ void LODFile::Find(unsigned begin, unsigned end, const char* itemName)
 
 // Original: LODFile::getErrorString; lodfile.cpp:189
 DC_ADDRESS(0x0e92b4, 0x44)
-char* LODFile::getErrorString(int lodError)
+char* LODFile::getErrorString(int LODErr)
 {
-    switch (lodError) {
+    switch (LODErr) {
     case LOD_NO_ERROR: return "LOD File: No Error";
     case LOD_NOT_OPEN: return "LOD File: no LOD file has been opened";
     case LOD_ALREADY_EXISTS: return "LOD File: chapter or entry already exists";

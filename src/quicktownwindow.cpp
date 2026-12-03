@@ -35,7 +35,7 @@ DATA(0x006823b8) static int g_quickTownArmyPositions[armyGroup::ARMY_GROUP_SLOT_
 VA(0x00530120, 0x67D)
 DC_ADDRESS(0x117e48, 0x570)
 MAC_ADDRESS(0x14be1c, 0xa90)  // townqvbk/itpt literals + town helpers
-TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TViewLevel viewLevel)
+TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TViewLevel view_level)
     : heroWindow(200, 200, 194, 186,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
@@ -70,7 +70,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         hallLevel = 0;
     townSizeName = g_townSizeNames[hallLevel];
 
-    if (viewLevel >= ViewAll) {
+    if (view_level >= ViewAll) {
         Widgets.push_back(new iconWidget(
             76, 42, 34, 34, HALL_LEVEL_ID, "itmtls.def", hallLevel,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -138,7 +138,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", castleLevel,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-    initializeArmyDisplay(thisTown->getArmy(), viewLevel);
+    initializeArmyDisplay(thisTown->getArmy(), view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
@@ -148,8 +148,8 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
 VA(0x005307d0, 0x145)
 DC_ADDRESS(0x1183b8, 0x10c)
 MAC_ADDRESS(0x14c8ac, 0x234)
-TQuickTownWindow::TQuickTownWindow(const garrison* thisGarrison,
-                                   TQuickTownWindow::TViewLevel viewLevel)
+TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
+                                   TQuickTownWindow::TViewLevel view_level)
     : heroWindow(200, 200, 188, 182,
                  WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
@@ -159,7 +159,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* thisGarrison,
         77, 13, 110, 24, g_quickViewText[GARRISON], "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
-    initializeArmyDisplay(thisGarrison->garrisonArmy, viewLevel);
+    initializeArmyDisplay(this_garrison->garrisonArmy, view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
@@ -186,16 +186,16 @@ VA(0x00530990, 0x303)
 DC_ADDRESS(0x118564, 0x22e)
 MAC_ADDRESS(0x14cb8c, 0x340)
 void TQuickTownWindow::initializeArmyDisplay(
-    const armyGroup& currentArmyGroup, TQuickTownWindow::TViewLevel viewLevel)
+    const armyGroup& army_group, TQuickTownWindow::TViewLevel view_level)
 {
-    int numArmies = currentArmyGroup.getNumArmies();
-    if (numArmies <= 0 || viewLevel < ViewArmyTypes)
+    int numArmies = army_group.getNumArmies();
+    if (numArmies <= 0 || view_level < ViewArmyTypes)
         return;
 
     int widgetId = ARMY_1_SPRITE_ID;
     int displaySlot = 0;
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
-        int creature = currentArmyGroup.m_armies[slot];
+        int creature = army_group.m_armies[slot];
         if (creature == eCreatureNone)
             continue;
 
@@ -205,10 +205,10 @@ void TQuickTownWindow::initializeArmyDisplay(
             "cprsmall.def", creature + 2, 0, false, 0,
             iconWidget::ICON_STYLE_PLAIN));
 
-        if (viewLevel >= ViewArmySizes) {
-            int count = currentArmyGroup.numTroops[slot];
+        if (view_level >= ViewArmySizes) {
+            int count = army_group.numTroops[slot];
             std::ostrstream quantityText;
-            if (viewLevel >= ViewAll) {
+            if (view_level >= ViewAll) {
                 if (count < 10000)
                     quantityText << count << std::ends;
                 else
@@ -237,11 +237,11 @@ void TQuickTownWindow::initializeArmyDisplay(
 VA(0x00530ca0, 0x84)
 DC_ADDRESS(0x118794, 0x64)
 MAC_ADDRESS(0x14cecc, 0xe4)
-void TQuickTownWindow::center(long newX, long newY)
+void TQuickTownWindow::center(long new_x, long new_y)
 {
-    x = limit(width / 2, newX,
+    x = limit(width / 2, new_x,
               WINDOW_SCREEN_WIDTH - width / 2 - 1) - width / 2;
-    y = limit(height / 2, newY,
+    y = limit(height / 2, new_y,
               WINDOW_SCREEN_HEIGHT - height / 2 - 1) - height / 2;
 }
 

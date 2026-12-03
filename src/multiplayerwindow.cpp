@@ -34,10 +34,10 @@ unsigned char initConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 
 // Original: AddHelp; multiplayerwindow.cpp:94
 DC_ADDRESS(0x0ffaac, 0x12)
-void addHelp(THelpText* helpText, const char* rollover, const char* rightClick)
+void addHelp(THelpText* pHelpText, const char* rollover, const char* RightClick)
 {
-    helpText->Rollover = rollover;
-    helpText->RightClick = rightClick ? rightClick : rollover;
+    pHelpText->Rollover = rollover;
+    pHelpText->RightClick = RightClick ? RightClick : rollover;
 }
 
 // CMultiPlayerWindowEdit - the text-entry widget the session-host name field
@@ -138,12 +138,12 @@ public:
     // DC 0x1020b8 stores the argument at this+0x70.
     // E:\gamedcs\multiplayerwindow.cpp:269
     DC_ADDRESS(0x1020b4, 0x6)
-    void setNextEdit(CMPEdit* nextEdit) { m_nextEdit = nextEdit; }
+    void setNextEdit(CMPEdit* pNextEdit) { m_nextEdit = pNextEdit; }
 
     // DC 0x1020c0 stores the argument at this+0x74.
     // E:\gamedcs\multiplayerwindow.cpp:274
     DC_ADDRESS(0x1020bc, 0x6)
-    void setPrevEdit(CMPEdit* prevEdit) { m_prevEdit = prevEdit; }
+    void setPrevEdit(CMPEdit* pPrevEdit) { m_prevEdit = pPrevEdit; }
     virtual void setFocus(bool state);
     virtual int onKeyPress(message* msg);
     virtual void onNextEdit();
@@ -233,7 +233,7 @@ public:
     // artificial caller pins.
     inline CMPInputDlg(int maxChars1, int maxChars2);
     virtual ~CMPInputDlg();
-    virtual int onWidgetDeselect(int id, bool& exitFlag);
+    virtual int onWidgetDeselect(int id, bool& bExitFlag);
     virtual textWidget* getRolloverWidget();
     unsigned char onOK();
     virtual void updateOK();  // slot 14, retail 0x510980
@@ -357,7 +357,7 @@ CHeroSessions::CHeroSessions()
 {
 }
 
-static void sliderGames(int state, heroWindow* parentWindow);
+static void sliderGames(int state, heroWindow* parent_window);
 
 // The same focus/navigation/base-key helper as CHotSeatEdit, before
 // updating the dialog.
@@ -536,7 +536,7 @@ VA_COMPGEN(0x0050edb0, 0x21, SCALAR_DELETING_DTOR, TMultiPlayerWindow)
 VA(0x0050ee10, 0x2a)
 DC_ADDRESS(0x100408, 0x28)
 MAC_ADDRESS(0x21ab24, 0x54)
-static void sliderGames(int state, heroWindow* parentWindow)
+static void sliderGames(int state, heroWindow* parent_window)
 {
     g_multiPlayerWindow->currentIndex = state;
     g_multiPlayerWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -812,7 +812,7 @@ inline bool TMultiPlayerWindow::onModem()
 VA(0x0050f4e0, 0x458)
 DC_ADDRESS(0x1009a4, 0x276)
 MAC_ADDRESS(0x21ae68, 0x2e0)  // anchor-vtable 0x6400a0 slot 12 (OnWidgetDeselect)
-int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
+int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
 {
     switch (id) {
     case BACK_ID:
@@ -822,7 +822,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
             drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             update();
         } else {
-            exitFlag = true;
+            bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
             remoteCleanup();
         }
@@ -831,7 +831,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
     case IPX_ID:
         goSessionList();
         if (!onIPX()) {
-            exitFlag = true;
+            bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
             remoteCleanup();
         }
@@ -841,7 +841,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         goSessionList();
         if (!onTCP()) {
             remoteCleanup();
-            exitFlag = true;
+            bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
         break;
@@ -850,7 +850,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         goSessionList();
         if (!onModem()) {
             remoteCleanup();
-            exitFlag = true;
+            bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
         break;
@@ -859,7 +859,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
         goSessionList();
         if (!onDirect()) {
             remoteCleanup();
-            exitFlag = true;
+            bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         }
         break;
@@ -875,7 +875,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL) {
                 gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
                 remoteCleanup();
-                exitFlag = true;
+                bExitFlag = true;
             } else {
                 if (hostJoinScreen) {
                     remoteCleanup();
@@ -885,13 +885,13 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
                 }
             }
         } else {
-            exitFlag = true;
+            bExitFlag = true;
         }
         break;
 
     case JOIN_ID:
         if (onJoin()) {
-            exitFlag = true;
+            bExitFlag = true;
         } else {
             if (hostJoinScreen) {
                 remoteCleanup();
@@ -904,13 +904,13 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& exitFlag)
 
     case SEARCH_ID:
         if (OnSearch()) {
-            exitFlag = true;
+            bExitFlag = true;
         }
         break;
 
     case HOT_SEAT_ID:
         if (onHotSeat()) {
-            exitFlag = true;
+            bExitFlag = true;
         }
         break;
 
@@ -957,9 +957,9 @@ int TMultiPlayerWindow::windowHandler(message& msg)
 
 VA(0x0050fa10, 0x9F)
 DC_ADDRESS(0x100ca0, 0x6a)
-bool TMultiPlayerWindow::joinSession(CDPlaySession* session, const char* password)
+bool TMultiPlayerWindow::joinSession(CDPlaySession* pSession, const char* password)
 {
-    if (!g_dPlay->JoinSession(&session->guidInstance,
+    if (!g_dPlay->JoinSession(&pSession->guidInstance,
                              const_cast<char*>(password)))
         return false;
 
@@ -1015,14 +1015,14 @@ bool TMultiPlayerWindow::hostSession(const char* sessName, const char* password)
 
 VA(0x0050fbc0, 0x86)
 DC_ADDRESS(0x100e18, 0x7a)
-bool TMultiPlayerWindow::initRemote(eNetGameType netGameType, const char* extra, _DPCOMPORTADDRESS* comportInfo)
+bool TMultiPlayerWindow::initRemote(eNetGameType netGameType, const char* sExtra, _DPCOMPORTADDRESS* comportInfo)
 {
     DPCAPS dpCaps;
 
     iMPNetProtocol = netGameType;
     if (!::initRemote(netGameType, playerName->getText()))
         return false;
-    if (!initConnection(const_cast<char*>(extra), comportInfo))
+    if (!initConnection(const_cast<char*>(sExtra), comportInfo))
         return false;
 
     g_dPlay->GetCaps(&dpCaps, true);
@@ -1185,19 +1185,19 @@ CMPInputDlg::~CMPInputDlg()
 VA(0x005108f0, 0x72)
 DC_ADDRESS(0x10275c, 0x58)
 MAC_ADDRESS(0x21ce04, 0xc0)
-int CMPInputDlg::onWidgetDeselect(int id, bool& exitFlag)
+int CMPInputDlg::onWidgetDeselect(int id, bool& bExitFlag)
 {
     switch (id) {
     case OKAY_ID:
         if (onOK()) {
-            exitFlag = true;
+            bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
             return 1;
         }
         break;
 
     case BACK_ID:
-        exitFlag = true;
+        bExitFlag = true;
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return 1;
     }
@@ -1389,7 +1389,7 @@ bool TMultiPlayerWindow::onJoin()
 VA(0x005112e0, 0x101)
 DC_ADDRESS(0x101780, 0x4)
 MAC_ADDRESS(0x21c3e8, 0xc0)
-unsigned char getIPAddress(char* ipAddress)
+unsigned char getIPAddress(char* sIPAddress)
 {
     WSADATA wsaData;
     char hostName[256];
@@ -1419,7 +1419,7 @@ unsigned char getIPAddress(char* ipAddress)
     hostent* host = gethostbyname(hostName);
     in_addr internetAddress;
     memcpy(&internetAddress, host->h_addr_list[0], sizeof(internetAddress));
-    strcpy(ipAddress, inet_ntoa(internetAddress));
+    strcpy(sIPAddress, inet_ntoa(internetAddress));
     closesocket(socketHandle);
     return 1;
 }
@@ -1643,18 +1643,18 @@ CHotSeatDlg::~CHotSeatDlg()
 VA(0x00512420, 0x4D)
 DC_ADDRESS(0x102c6c, 0x5c)
 MAC_ADDRESS(0x21cce4, 0x10c)
-int CHotSeatDlg::onWidgetDeselect(int id, bool& exitFlag)
+int CHotSeatDlg::onWidgetDeselect(int id, bool& bExitFlag)
 {
     switch (id) {
     case OKAY_ID:
         if (onOK()) {
-            exitFlag = true;
+            bExitFlag = true;
             gpWindowManager->dialogReturn = DIALOG_RETURN_OK;
         }
         break;
 
     case BACK_ID:
-        exitFlag = true;
+        bExitFlag = true;
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
         return 1;
     }

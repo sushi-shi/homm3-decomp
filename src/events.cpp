@@ -761,7 +761,7 @@ void advManager::doEventArena(hero* current_hero, NewmapCell* cell,
 
 void aiEquipArtifacts(hero* currentHero);
 
-long aiValueOfEvent(const hero* currentHero, type_point point);
+long aiValueOfEvent(const hero* current_hero, type_point point);
 
 // It takes the POINT, not the cell, and re-fetches through GetCell -
 // which is what its `push point / call GetCell` opening says and what
@@ -1091,7 +1091,7 @@ void advManager::doEventArtifact(hero* current_hero, NewmapCell* cell,
 // AI_join_decision (0x52bc60) and townmgr.obj's armyGroup-overload join
 // dialog (0x5d11d0 family). Both declarations repeat verbatim at the
 // monsters_* family below.
-void aiJoinDecision(hero* currentHero, TCreatureType creature,
+void aiJoinDecision(hero* current_hero, TCreatureType creature,
                     short amount);
 void doMonsterJoinDialog(hero* inHero, armyGroup* monsters, int flag);
 
@@ -2157,7 +2157,7 @@ inline bool spell_level_order::operator()(ESpellId first,
 // is the AI's alternative to the human's HeroSwap on the very same
 // branch. Declared file locally, the AI_approximate_strength precedent.
 static void exchangeSpells(hero* first_hero, hero* second_hero);
-void aiFriendlyHeroMeeting(hero* currentHero, hero* otherHero);
+void aiFriendlyHeroMeeting(hero* current_hero, hero* otherHero);
 
 // game::GetHero is inlined at the top - its `-1` arm gives the null hero
 // the cell can carry - and so is game::OnSameTeam.
@@ -2394,7 +2394,7 @@ void advManager::doEventLibrary(hero* current_hero, NewmapCell* cell,
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
-TPrimarySkill aiChooseMagicSkill(hero* currentHero);
+TPrimarySkill aiChooseMagicSkill(hero* current_hero);
 
 // `game* g = gpGame;` is spelled out, as in the war school.
 VA(0x004a33e0, 0x1AD)
@@ -3216,7 +3216,7 @@ void advManager::doEventShrine(hero* current_hero, NewmapCell* cell,
     current_hero->addSpell(spell);
 }
 
-int aiVisitSirens(const hero* currentHero, armyGroup& army);
+int aiVisitSirens(const hero* current_hero, armyGroup& army);
 
 VA(0x004a5980, 0x100)
 DC_ADDRESS(0x095a34, 0x11e)
@@ -3459,7 +3459,7 @@ void advManager::doEventTrainingGrounds(hero* current_hero, NewmapCell* cell,
 
 // The AI arm of DoTreasureDialog reaches this philai helper before the
 // declaration accompanying its later tree-of-knowledge callers.
-unsigned char aiChooseResourceOrExperience(const hero* currentHero,
+unsigned char aiChooseResourceOrExperience(const hero* current_hero,
                                            EGameResource resource,
                                            int cost, int value);
 
@@ -3726,10 +3726,10 @@ void advManager::monstersFight(hero* current_hero, NewmapCell* cell,
         eraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
 }
 
-void aiJoinDecision(hero* currentHero, TCreatureType creature, short amount);
-unsigned char aiBribeMonsters(const hero* currentHero, NewmapCell* cell,
+void aiJoinDecision(hero* current_hero, TCreatureType creature, short amount);
+unsigned char aiBribeMonsters(const hero* current_hero, NewmapCell* cell,
                               TCreatureType type, short amount,
-                              long goldCost);
+                              long gold_cost);
 void doMonsterJoinDialog(hero* inHero, TCreatureType type, int amount);
 
 // EraseAndFizzle is inlined here exactly as in monsters_fight.

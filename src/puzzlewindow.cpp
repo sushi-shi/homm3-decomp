@@ -365,29 +365,29 @@ bool type_AI_puzzle_tile::operator==(
 VA(0x0052c8b0, 0xFC)
 DC_ADDRESS(0x11577c, 0xbc)
 MAC_ADDRESS(0x147e80, 0xf0)  // bracketed between tile ctor and AI attempt
-void Bitmap816::mark_puzzle(unsigned char* visible, long destX, long destY)
+void Bitmap816::mark_puzzle(unsigned char* visible, long dest_x, long dest_y)
 {
-    int offsetX = (-16 - destX) & 31;
-    int offsetY = (-16 - destY) & 31;
+    int offsetX = (-16 - dest_x) & 31;
+    int offsetY = (-16 - dest_y) & 31;
     int width = Width - offsetX;
     int height = Height - offsetY;
 
-    destX += offsetX;
-    destY += offsetY;
+    dest_x += offsetX;
+    dest_y += offsetY;
 
-    if (destX + width > 608)
-        width = 608 - destX;
-    if (destY + height > 544)
-        height = 544 - destY;
+    if (dest_x + width > 608)
+        width = 608 - dest_x;
+    if (dest_y + height > 544)
+        height = 544 - dest_y;
 
     if (width <= 0 || height <= 0)
         return;
 
     unsigned char* source = map + Pitch * offsetY + offsetX;
-    int row = destY / 32;
+    int row = dest_y / 32;
     unsigned char* destination = visible + 18 * row;
     destination += row;
-    destination += destX / 32;
+    destination += dest_x / 32;
 
     for (int y = 0; y < height; y += 32) {
         unsigned char* destinationBlock = destination;

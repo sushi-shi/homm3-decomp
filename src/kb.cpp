@@ -303,7 +303,7 @@ void drawProgressCount()
 VA(0x004ed2a0, 0xA7)
 DC_ADDRESS(0x0df1dc, 0x4a)
 MAC_ADDRESS(0x10e908, 0x90)
-void incProgressBar(bool update)
+void incProgressBar(bool bUpdate)
 {
     if (!progDots)
         return;
@@ -311,7 +311,7 @@ void incProgressBar(bool update)
     if (progressCount > 20)
         progressCount = 20;
     drawProgressCount();
-    if (update)
+    if (bUpdate)
         gpWindowManager->updateScreen(395, 548, 358, 16);
 }
 
@@ -776,9 +776,9 @@ static void deleteMainClasses()
 // corresponding paths inline the Win32 MessageBoxA body and then exit.
 DC_ADDRESS(0x0df840, 0x12)
 MAC_ADDRESS(0x10f0c4, 0x30)
-static void earlyShutdown(const char* title, const char* body)
+static void earlyShutdown(const char* cTitle, const char* cBody)
 {
-    MessageBoxA(g_hwndApp, body, title, MB_ICONHAND);
+    MessageBoxA(g_hwndApp, cBody, cTitle, MB_ICONHAND);
     exit(0);
 }
 
@@ -2070,12 +2070,12 @@ int normalDialogHandler(message& msg)
 DC_ADDRESS(0x0e1de4, 0x74)
 MAC_ADDRESS(0x111ebc, 0x6c)
 type_normal_dialog_frame::type_normal_dialog_frame(
-    long _x, long _y, long w, long h, long _id,
-    EGameResource newResource, long newQualifier)
-    : coloredBorderFrame(_x, _y, w, h, _id, g_systemPalette->Palette[45], 0x400)
+    long _x, long _y, long _w, long _h, long _id,
+    EGameResource _resource, long _qualifier)
+    : coloredBorderFrame(_x, _y, _w, _h, _id, g_systemPalette->Palette[45], 0x400)
 {
-    m_resource = newResource;
-    m_qualifier = newQualifier;
+    m_resource = _resource;
+    m_qualifier = _qualifier;
 }
 
 VA_COMPGEN(0x004f0ae0, 0x21, SCALAR_DELETING_DTOR, type_normal_dialog_frame)
@@ -2091,10 +2091,10 @@ VA_COMPGEN(0x004f0b10, 0x5, IMPLICIT_DTOR, type_normal_dialog_frame)
 VA(0x004f0b20, 0x491)
 DC_ADDRESS(0x0e1e58, 0x214)
 MAC_ADDRESS(0x111f28, 0x4dc)  // anchor-vtable + jump-table domain
-bool type_normal_dialog_frame::handleClick(bool downClick,
-                                                     bool rightClick)
+bool type_normal_dialog_frame::handleClick(bool down_click,
+                                                     bool right_click)
 {
-    if (downClick && rightClick) {
+    if (down_click && right_click) {
         switch (m_resource) {
         case RES_GOOD_LUCK:
             normalDialog(g_luckInfo[0], NORMAL_DIALOG_POPUP, -1, -1,
@@ -2267,7 +2267,7 @@ int trueFalseDialogHandler(message* msg)
 VA(0x004f11a0, 0x2bc)
 DC_ADDRESS(0x0e226c, 0x234)
 MAC_ADDRESS(0x112680, 0x36c)
-void playerDead(int whichPlayer)
+void playerDead(int iWhichPlayer)
 {
     int level;
     int y;
@@ -2277,8 +2277,8 @@ void playerDead(int whichPlayer)
     gbRetreatWin = 0;
     gbSurrenderWin = 0;
 
-    playerData* player = &gpGame->player[whichPlayer];
-    gpGame->playerDead[whichPlayer] = 1;
+    playerData* player = &gpGame->player[iWhichPlayer];
+    gpGame->playerDead[iWhichPlayer] = 1;
 
     for (level = 0; level < gpGame->getNumMapLevels(); level++) {
         for (y = 0; y < MAP_HEIGHT; y++) {
@@ -2286,7 +2286,7 @@ void playerDead(int whichPlayer)
                 NewmapCell* cell = gpGame->worldMap.cell(x, y, level);
 
                 if (cell->is_trigger && cell->m_typeValue == SHIPYARD &&
-                    cell->m_shipyardInfo.owner == whichPlayer) {
+                    cell->m_shipyardInfo.owner == iWhichPlayer) {
                     gpGame->claimShipyard(
                         type_point(static_cast<short>(x),
                                    static_cast<short>(y),
@@ -2297,17 +2297,17 @@ void playerDead(int whichPlayer)
     }
 
     for (i = 0; i < gpGame->minePool.size(); i++) {
-        if (gpGame->minePool[i].playerOwner == whichPlayer)
+        if (gpGame->minePool[i].playerOwner == iWhichPlayer)
             gpGame->claimMine(i, -1, const_normal_action);
     }
 
     for (i = 0; i < gpGame->generatorPool.size(); i++) {
-        if (gpGame->generatorPool[i].getOwner() == whichPlayer)
+        if (gpGame->generatorPool[i].getOwner() == iWhichPlayer)
             gpGame->claimGenerator(i, -1);
     }
 
     for (i = 0; i < gpGame->garrisonPool.size(); i++) {
-        if (gpGame->garrisonPool[i].playerOwner == whichPlayer)
+        if (gpGame->garrisonPool[i].playerOwner == iWhichPlayer)
             gpGame->claimGarrison(i, -1);
     }
 
@@ -2322,10 +2322,10 @@ void playerDead(int whichPlayer)
     }
 
     if (gbRemoteOn) {
-        if (gpGame->isHuman(whichPlayer)) {
-            handleRemoteDeadPlayerExit(whichPlayer, 0);
+        if (gpGame->isHuman(iWhichPlayer)) {
+            handleRemoteDeadPlayerExit(iWhichPlayer, 0);
         } else {
-            CMCDeadPlayer deadMsg(whichPlayer);
+            CMCDeadPlayer deadMsg(iWhichPlayer);
             sendMapChange(&deadMsg);
         }
     }
@@ -2409,7 +2409,7 @@ static void checkPlayerLoss()
 VA(0x004f1460, 0x172)
 DC_ADDRESS(0x0e2808, 0x128)
 MAC_ADDRESS(0x112dd4, 0x294)
-unsigned char getTeamNames(int player, char* names)
+unsigned char getTeamNames(int player, char* sNames)
 {
     unsigned short teamMask = gpGame->getTeamMask(player);
     int numPlayers = 0;
@@ -2421,26 +2421,26 @@ unsigned char getTeamNames(int player, char* names)
     }
 
     if (numPlayers == 1) {
-        strcpy(names, gpGame->getPlayerName(player));
+        strcpy(sNames, gpGame->getPlayerName(player));
         return 0;
     }
 
-    names[0] = 0;
+    sNames[0] = 0;
     int numPlayersAdded = 0;
     for (i = 0; i < kNumPlayers; ++i) {
         if ((teamMask & (1 << i)) && !gpGame->playerDead[i]) {
-            strcat(names, gpGame->getPlayerName(i));
+            strcat(sNames, gpGame->getPlayerName(i));
             ++numPlayersAdded;
             if (numPlayersAdded < numPlayers) {
                 if (numPlayers == TEAM_NAMES_PAIR) {
-                    strcat(names,
+                    strcat(sNames,
                            DATA_COMPGEN(0x0067f794, twoNameSeparator,
                                         " & "));
                 } else if (numPlayersAdded
                            < numPlayers - TEAM_NAMES_PAIR) {
-                    strcat(names, ", ");
+                    strcat(sNames, ", ");
                 } else {
-                    strcat(names,
+                    strcat(sNames,
                            DATA_COMPGEN(0x0067f78c, finalNameSeparator,
                                         ", & "));
                 }
@@ -2512,25 +2512,25 @@ void sendPlayerLost()
 VA(0x004f15e0, 0x1348)
 DC_ADDRESS(0x0e29a8, 0xb1a)
 MAC_ADDRESS(0x113208, 0x154c)  // linkorder + anchor-string/callee
-bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
-                      int& gameWon, int& gameLost, bool remoteCheck)
+bool displayVCWinLoss(VictoryConditionStruct& VictoryCondition,
+                      int& bGameWon, int& bGameLost, bool remoteCheck)
 {
     // A 512-byte Mac-only buffer matches the target frame size but changes
     // just one compared byte; Dreamcast records 256 and Windows uses 0x168.
     char names[256];
 
-    switch (victoryCondition.Type) {
+    switch (VictoryCondition.Type) {
     // Dreamcast dispatches type+1 over -1..10; Mac Complete uses -1..12.
     // The sentinel exits through the common switch tail on both targets.
     case eVCNone:
         break;
     case eVCAquireArtifact:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
             if (gbInCampaign
@@ -2546,34 +2546,34 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
                 && gpGame->sCampaign.iCurMap == GAME_SCENARIO_9) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_ANGELIC_ALLIANCE_COMPONENTS_RECOVERED));
             } else {
-                if (gameWon) {
+                if (bGameWon) {
                     if (remoteCheck) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_ARTIFACT_VICTORY_FORMAT),
                                 gpGame->getPlayerName(
-                                    victoryCondition.playerWinner),
+                                    VictoryCondition.playerWinner),
                                 akArtifactTraits[
-                                    victoryCondition.ArtifactNum].m_name);
+                                    VictoryCondition.ArtifactNum].m_name);
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_ARTIFACT_VICTORY_FORMAT),
                                 akArtifactTraits[
-                                    victoryCondition.ArtifactNum].m_name);
+                                    VictoryCondition.ArtifactNum].m_name);
                     }
                 } else {
                     if (remoteCheck) {
-                        if (getTeamNames(victoryCondition.playerWinner,
+                        if (getTeamNames(VictoryCondition.playerWinner,
                                          names)) {
                             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_ARTIFACT_VICTORY_FORMAT), names,
                                     akArtifactTraits[
-                                        victoryCondition.ArtifactNum].m_name);
+                                        VictoryCondition.ArtifactNum].m_name);
                         } else {
                             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_ARTIFACT_VICTORY_FORMAT), names,
                                     akArtifactTraits[
-                                        victoryCondition.ArtifactNum].m_name);
+                                        VictoryCondition.ArtifactNum].m_name);
                         }
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_ARTIFACT_VICTORY_FORMAT),
                                 akArtifactTraits[
-                                    victoryCondition.ArtifactNum].m_name);
+                                    VictoryCondition.ArtifactNum].m_name);
                     }
                 }
             }
@@ -2586,38 +2586,38 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCAccumulateCreature:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
-            if (gameWon) {
+            if (bGameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_CREATURE_COUNT_VICTORY_FORMAT),
-                        victoryCondition.NumCreatures,
-                        getArmyName(victoryCondition.CreatureType,
-                                    victoryCondition.NumCreatures));
+                        VictoryCondition.NumCreatures,
+                        getArmyName(VictoryCondition.CreatureType,
+                                    VictoryCondition.NumCreatures));
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.playerWinner,
+                    if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_CREATURE_COUNT_VICTORY_FORMAT), names,
-                                victoryCondition.NumCreatures,
-                                getArmyName(victoryCondition.CreatureType,
-                                            victoryCondition.NumCreatures));
+                                VictoryCondition.NumCreatures,
+                                getArmyName(VictoryCondition.CreatureType,
+                                            VictoryCondition.NumCreatures));
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_CREATURE_COUNT_VICTORY_FORMAT), names,
-                                victoryCondition.NumCreatures,
-                                getArmyName(victoryCondition.CreatureType,
-                                            victoryCondition.NumCreatures));
+                                VictoryCondition.NumCreatures,
+                                getArmyName(VictoryCondition.CreatureType,
+                                            VictoryCondition.NumCreatures));
                     }
                 } else {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_CREATURE_COUNT_VICTORY_FORMAT),
-                            victoryCondition.NumCreatures,
-                            getArmyName(victoryCondition.CreatureType,
-                                        victoryCondition.NumCreatures));
+                            VictoryCondition.NumCreatures,
+                            getArmyName(VictoryCondition.CreatureType,
+                                        VictoryCondition.NumCreatures));
                 }
             }
             if (!remoteCheck)
@@ -2628,36 +2628,36 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCAccumulateResource:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
-            if (gameWon) {
+            if (bGameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_RESOURCE_COUNT_VICTORY_FORMAT),
-                        victoryCondition.NumResources,
-                        g_resourceNames[victoryCondition.ResourceType]);
+                        VictoryCondition.NumResources,
+                        g_resourceNames[VictoryCondition.ResourceType]);
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.playerWinner,
+                    if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_RESOURCE_COUNT_VICTORY_FORMAT), names,
-                                victoryCondition.NumResources,
+                                VictoryCondition.NumResources,
                                 g_resourceNames[
-                                    victoryCondition.ResourceType]);
+                                    VictoryCondition.ResourceType]);
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_RESOURCE_COUNT_VICTORY_FORMAT), names,
-                                victoryCondition.NumResources,
+                                VictoryCondition.NumResources,
                                 g_resourceNames[
-                                    victoryCondition.ResourceType]);
+                                    VictoryCondition.ResourceType]);
                     }
                 } else {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_RESOURCE_COUNT_VICTORY_FORMAT),
-                            victoryCondition.NumResources,
-                            g_resourceNames[victoryCondition.ResourceType]);
+                            VictoryCondition.NumResources,
+                            g_resourceNames[VictoryCondition.ResourceType]);
                 }
             }
             if (!remoteCheck)
@@ -2668,25 +2668,25 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCUpgradeTown:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
-            if (gameWon) {
+            if (bGameWon) {
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_UPGRADE_TOWN_VICTORY_FORMAT),
                             gpGame->getPlayerName(
-                                victoryCondition.playerWinner));
+                                VictoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_UPGRADE_TOWN_VICTORY));
                 }
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.playerWinner,
+                    if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_UPGRADE_TOWN_VICTORY_FORMAT), names);
                     } else {
@@ -2704,25 +2704,25 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCBuildHolyGrailStruct:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
-            if (gameWon) {
+            if (bGameWon) {
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_BUILD_GRAIL_VICTORY_FORMAT),
                             gpGame->getPlayerName(
-                                victoryCondition.playerWinner));
+                                VictoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_BUILD_GRAIL_VICTORY));
                 }
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.playerWinner,
+                    if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_BUILD_GRAIL_VICTORY_FORMAT), names);
                     } else {
@@ -2740,12 +2740,12 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCDefeatHero:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_DEFEAT_HERO_VICTORY_FORMAT),
-                        gpGame->getHero(victoryCondition.HeroID)->name);
+                        gpGame->getHero(VictoryCondition.HeroID)->name);
                 if (!remoteCheck)
                     sendPlayerWon();
                 normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
@@ -2755,18 +2755,18 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCCaptureTown:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
             town* thisTown = gpGame->getTown(gpGame->getTownId(
-                victoryCondition.TownX, victoryCondition.TownY,
-                victoryCondition.TownZ));
-            if (gameWon) {
+                VictoryCondition.TownX, VictoryCondition.TownY,
+                VictoryCondition.TownZ));
+            if (bGameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_CAPTURE_TOWN_VICTORY_FORMAT),
                         thisTown->m_name.c_str());
             } else {
@@ -2781,25 +2781,25 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCDefeatMonster:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
-            if (gameWon) {
+            if (bGameWon) {
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_KILL_MONSTER_VICTORY_FORMAT),
                             gpGame->getPlayerName(
-                                victoryCondition.playerWinner));
+                                VictoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_KILL_MONSTER_VICTORY));
                 }
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.playerWinner,
+                    if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_KILL_MONSTER_VICTORY_FORMAT), names);
                     } else {
@@ -2817,8 +2817,8 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCDefeatAllMonsters:
-        if (victoryCondition.GameWon) {
-            gameWon = 1;
+        if (VictoryCondition.GameWon) {
+            bGameWon = 1;
             normalDialog(
                 DATA_COMPGEN(
                     0x0067f7b8, allMonstersDefeatedText,
@@ -2828,8 +2828,8 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCSurviveTime:
-        if (victoryCondition.GameWon) {
-            gameWon = 1;
+        if (VictoryCondition.GameWon) {
+            bGameWon = 1;
             normalDialog(
                 DATA_COMPGEN(0x0067f798, survivedVictoryText,
                              "You have managed to survive!"),
@@ -2838,19 +2838,19 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCFlagAllCreatureGenerators:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
-            if (gameWon) {
+            if (bGameWon) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_FLAG_DWELLINGS_VICTORY));
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.playerWinner,
+                    if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_FLAG_DWELLINGS_VICTORY_FORMAT), names);
                     } else {
@@ -2868,19 +2868,19 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCFlagAllMines:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
-            if (gameWon) {
+            if (bGameWon) {
                 strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_FLAG_MINES_VICTORY));
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.playerWinner,
+                    if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_FLAG_MINES_VICTORY_FORMAT), names);
                     } else {
@@ -2898,25 +2898,25 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
 
     case eVCTransportArtifact:
-        if (victoryCondition.GameWon) {
+        if (VictoryCondition.GameWon) {
             if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
-                                   victoryCondition.playerWinner)) {
-                gameWon = 1;
+                                   VictoryCondition.playerWinner)) {
+                bGameWon = 1;
             } else {
-                gameLost = 1;
+                bGameLost = 1;
             }
 
-            if (gameWon) {
+            if (bGameWon) {
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_TRANSPORT_ARTIFACT_VICTORY_FORMAT),
                             gpGame->getPlayerName(
-                                victoryCondition.playerWinner));
+                                VictoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_TRANSPORT_ARTIFACT_VICTORY));
                 }
             } else {
                 if (remoteCheck) {
-                    if (getTeamNames(victoryCondition.playerWinner,
+                    if (getTeamNames(VictoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_TRANSPORT_ARTIFACT_VICTORY_FORMAT), names);
                     } else {
@@ -2936,7 +2936,7 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
         break;
     }
 
-    if (gameWon || gameLost)
+    if (bGameWon || bGameLost)
         return true;
     return false;
 }
@@ -2979,21 +2979,21 @@ int getEnemyCount()
 VA(0x004f2960, 0x37E)
 DC_ADDRESS(0x0e3558, 0x228)
 MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (CheckEndGame)
-bool displayLCWinLoss(LossConditionStruct& lossCondition,
-                      int& gameWon, int& gameLost, bool remoteCheck)
+bool displayLCWinLoss(LossConditionStruct& LossCondition,
+                      int& bGameWon, int& bGameLost, bool remoteCheck)
 {
     int localPos = gpGame->getLocalPlayerGamePos();
     unsigned char showedEndMessage = 0;
 
-    switch (lossCondition.Type) {
+    switch (LossCondition.Type) {
     case eLCLoseTown:
-        if (lossCondition.GameLost) {
-            if (gpGame->onSameTeam(localPos, lossCondition.playerLoser)) {
-                gameLost = 1;
+        if (LossCondition.GameLost) {
+            if (gpGame->onSameTeam(localPos, LossCondition.playerLoser)) {
+                bGameLost = 1;
                 town* lostTown = gpGame->getTown(
-                    gpGame->getTownId(lossCondition.TownX,
-                                      lossCondition.TownY,
-                                      lossCondition.TownZ));
+                    gpGame->getTownId(LossCondition.TownX,
+                                      LossCondition.TownY,
+                                      LossCondition.TownZ));
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT), lostTown->m_name.c_str());
                 if (remoteCheck) {
                     gbGameOver = 1;
@@ -3004,24 +3004,24 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
                              -1, 0, -1, 0);
                 showedEndMessage = 1;
             } else {
-                HOMM3_RELEASE_VERIFY(localPos != lossCondition.playerLoser);
+                HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
         }
         break;
 
     case eLCLoseHero:
-        if (lossCondition.GameLost) {
-            if (gpGame->onSameTeam(localPos, lossCondition.playerLoser)) {
-                gameLost = 1;
-                if (localPos == lossCondition.playerLoser) {
+        if (LossCondition.GameLost) {
+            if (gpGame->onSameTeam(localPos, LossCondition.playerLoser)) {
+                bGameLost = 1;
+                if (localPos == LossCondition.playerLoser) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT),
-                            gpGame->getHero(lossCondition.HeroID)->name);
+                            gpGame->getHero(LossCondition.HeroID)->name);
                 } else {
                     char* loserName =
-                        gpGame->getPlayerName(lossCondition.playerLoser);
+                        gpGame->getPlayerName(LossCondition.playerLoser);
                     if (loserName)
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT), loserName,
-                                gpGame->getHero(lossCondition.HeroID)->name);
+                                gpGame->getHero(LossCondition.HeroID)->name);
                 }
                 if (remoteCheck) {
                     gbGameOver = 1;
@@ -3032,18 +3032,18 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
                              -1, 0, -1, 0);
                 showedEndMessage = 1;
             } else {
-                HOMM3_RELEASE_VERIFY(localPos != lossCondition.playerLoser);
+                HOMM3_RELEASE_VERIFY(localPos != LossCondition.playerLoser);
             }
         }
         break;
 
     case eLCTimeExpires:
-        if (lossCondition.GameLost) {
+        if (LossCondition.GameLost) {
             if (remoteCheck)
                 gbGameOver = 1;
             else
                 sendPlayerLost();
-            gameLost = 1;
+            bGameLost = 1;
             normalDialog(g_generalText->GetText(GENERAL_TEXT_TIME_LIMIT_DEFEAT), NORMAL_DIALOG_DEFAULT, -1, -1,
                          -1, 0, -1, 0, -1, 0, -1, 0);
             showedEndMessage = 1;
@@ -3051,7 +3051,7 @@ bool displayLCWinLoss(LossConditionStruct& lossCondition,
         break;
     }
 
-    if (gameWon || gameLost)
+    if (bGameWon || bGameLost)
         return true;
     return false;
 }
@@ -3061,7 +3061,7 @@ void playerDead(int gamePos);
 VA(0x004f2ce0, 0x5BA)
 DC_ADDRESS(0x0e3780, 0x282)
 MAC_ADDRESS(0x114cdc, 0x380)
-void checkEndGame(int forceWin)
+void checkEndGame(int bForceWin)
 {
     int gameWon;
     int gameLost;
@@ -3133,12 +3133,12 @@ void checkEndGame(int forceWin)
         }
     }
 
-    if (forceWin == END_GAME_FORCE_VICTORY) {
+    if (bForceWin == END_GAME_FORCE_VICTORY) {
         gameWon = 1;
         gbGameOver = 1;
         giEndSequence = 1;
     }
-    if (forceWin == END_GAME_FORCE_DEFEAT) {
+    if (bForceWin == END_GAME_FORCE_DEFEAT) {
         gameLost = 1;
         gbGameOver = 1;
         giEndSequence = 0;
@@ -3162,7 +3162,7 @@ void checkEndGame(int forceWin)
 VA(0x004f32a0, 0x29c)
 DC_ADDRESS(0x0e3a64, 0x11e)
 MAC_ADDRESS(0x11513c, 0x1dc)
-void game::showMoraleInfo(hero* thisHero, int mbType)
+void game::showMoraleInfo(hero* thisHero, int iMBType)
 {
     int icon;
     int morale = thisHero->getMorale(NULL, false, true);
@@ -3185,14 +3185,14 @@ void game::showMoraleInfo(hero* thisHero, int mbType)
     else
         text += modifiers;
 
-    normalDialog(text.c_str(), mbType, -1, 28, icon, 0,
+    normalDialog(text.c_str(), iMBType, -1, 28, icon, 0,
                  -1, 0, -1, 0, -1, 0);
 }
 
 VA(0x004f3540, 0x14B)
 DC_ADDRESS(0x0e3b84, 0x160)
 MAC_ADDRESS(0x115318, 0x130)
-void game::showLuckInfo(hero* thisHero, int mbType)
+void game::showLuckInfo(hero* thisHero, int iMBType)
 {
     int icon;
     int luck = thisHero->getLuck(NULL, false, true);
@@ -3214,7 +3214,7 @@ void game::showLuckInfo(hero* thisHero, int mbType)
     else
         strcat(gText, modifiers.c_str());
 
-    normalDialog(gText, mbType, -1, 28, icon, 0,
+    normalDialog(gText, iMBType, -1, 28, icon, 0,
                  -1, 0, -1, 0, -1, 0);
 }
 
@@ -3248,7 +3248,7 @@ static void initVars()
 VA(0x004f3690, 0x2A2)
 DC_ADDRESS(0x0e3ce4, 0x116)
 MAC_ADDRESS(0x115448, 0x1c4)
-void shutDown(const char* inExitMessage)
+void shutDown(const char* cInExitMessage)
 {
     if (!bInShutDown) {
         bInShutDown = true;
@@ -3256,10 +3256,10 @@ void shutDown(const char* inExitMessage)
         g_shutDownDone = 1;
         gpSoundManager->close();
 
-        if (inExitMessage) {
+        if (cInExitMessage) {
             if (gpWindowManager && gpWindowManager->screenBitmap)
                 setFullScreenStatus(0);
-            MessageBox(g_hwndApp, inExitMessage,
+            MessageBox(g_hwndApp, cInExitMessage,
                        DATA_COMPGEN(0x0067f7f4, shutDownCaption,
                                     "Unexpected Program Termination"),
                        MB_ICONHAND);
@@ -3526,11 +3526,11 @@ unsigned short* getMapExtraPtr(int x, int y, int z)
 VA(0x004f3a60, 0x4D)
 DC_ADDRESS(0x0e3dfc, 0x4c)
 MAC_ADDRESS(0x11560c, 0x88)
-void fileError(const char* buf)
+void fileError(const char* cBuf)
 {
     char temp[500];
 
-    sprintf(temp, g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), buf);
+    sprintf(temp, g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), cBuf);
     normalDialog(temp, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
 }
@@ -3538,7 +3538,7 @@ void fileError(const char* buf)
 VA(0x004f3ab0, 0x374)
 DC_ADDRESS(0x0e3e48, 0x450)
 MAC_ADDRESS(0x115694, 0x458)
-void congratsWait(int mode, char* rank, int base, int score, int dayz)
+void congratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
 {
     message msg;
     font* currentFont = ResourceManager::GetFont("HiScore.fnt");
@@ -3567,18 +3567,18 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
         switch (i) {
         case CONGRATS_COLUMN_DAYS:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
-                "%d"), dayz);
+                "%d"), iDayz);
             break;
         case CONGRATS_COLUMN_BASE_SCORE:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
-                "%d"), base);
+                "%d"), iBase);
             break;
         case CONGRATS_COLUMN_DIFFICULTY:
             strcpy(temp, g_difficulty[gpGame->sSetup.difficulty]);
             break;
         case CONGRATS_COLUMN_SCORE:
             sprintf(temp, DATA_COMPGEN(0x00660a1c, dialogDecimalFormat,
-                "%d"), score);
+                "%d"), iScore);
             break;
         case CONGRATS_COLUMN_RANK:
             strcpy(temp, rank);
@@ -3618,11 +3618,11 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                     switch (i) {
                     case CONGRATS_COLUMN_DAYS:
                         sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), dayz);
+                            dialogDecimalFormat, "%d"), iDayz);
                         break;
                     case CONGRATS_COLUMN_BASE_SCORE:
                         sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), base);
+                            dialogDecimalFormat, "%d"), iBase);
                         break;
                     case CONGRATS_COLUMN_DIFFICULTY:
                         strcpy(temp,
@@ -3630,7 +3630,7 @@ void congratsWait(int mode, char* rank, int base, int score, int dayz)
                         break;
                     case CONGRATS_COLUMN_SCORE:
                         sprintf(temp, DATA_COMPGEN(0x00660a1c,
-                            dialogDecimalFormat, "%d"), score);
+                            dialogDecimalFormat, "%d"), iScore);
                         break;
                     case CONGRATS_COLUMN_RANK:
                         strcpy(temp, rank);
@@ -4018,16 +4018,16 @@ int getNextHumanPlayer(int start)
 VA(0x004f4c00, 0x2AA)
 DC_ADDRESS(0x0e5214, 0x94)
 MAC_ADDRESS(0x1164bc, 0x2c4)
-void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
+void handleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
 {
     if (gbRemoteOn) {
-        if (dpGamePos == gpGame->getLocalPlayerGamePos()) {
-            int nextPlayer = getNextHumanPlayer(dpGamePos);
+        if (iDPGamePos == gpGame->getLocalPlayerGamePos()) {
+            int nextPlayer = getNextHumanPlayer(iDPGamePos);
             if (nextPlayer != -1) {
-                CPlayerDeadMsg deadMsg(dpGamePos);
+                CPlayerDeadMsg deadMsg(iDPGamePos);
                 transmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false,
                                    true);
-                if (dpGamePos == g_netLocalGamePos) {
+                if (iDPGamePos == g_netLocalGamePos) {
                     int i;
 
                     g_netLocalGamePos = nextPlayer;
@@ -4070,9 +4070,9 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
             }
             remoteCleanup();
         } else {
-            CPlayerDeadMsg deadMsg(dpGamePos);
+            CPlayerDeadMsg deadMsg(iDPGamePos);
             transmitRemoteData(&deadMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
-            handlePlayerDead(dpGamePos, showMsg);
+            handlePlayerDead(iDPGamePos, showMsg);
         }
     }
 }
@@ -4084,7 +4084,7 @@ void handleRemoteDeadPlayerExit(int dpGamePos, unsigned char showMsg)
 VA(0x004f4eb0, 0xEC9)
 DC_ADDRESS(0x0e52b8, 0x6a8)
 MAC_ADDRESS(0x1167a0, 0xa80)  // linkorder + anchor-callee
-void type_dialog_icon::set(EGameResource resource, long qualifier)
+void type_dialog_icon::set(EGameResource _resource, long _qualifier)
 {
     // Dreamcast 4938/4952/5027 has text lookups and 5086 calls
     // ResourceManager::Dispose; restoring that canonical call gave the
@@ -4114,8 +4114,8 @@ void type_dialog_icon::set(EGameResource resource, long qualifier)
     // (96.33..98.55%), sprite pointer/reference and line-count types,
     // signed/unsigned count tests, zero-first monster arms and
     // division-based high-word extraction.
-    m_resource = resource;
-    m_qualifier = qualifier;
+    m_resource = _resource;
+    m_qualifier = _qualifier;
     m_textWidth = 0;
     m_textHeight = 0;
     m_spriteWidth = 0;
@@ -4389,7 +4389,7 @@ void type_dialog_icon::set(EGameResource resource, long qualifier)
 VA(0x004f5d80, 0x51C)
 DC_ADDRESS(0x0e5960, 0x574)
 MAC_ADDRESS(0x117220, 0xa8c)  // anchor-caller (get_quickview_size/NormalDialog) + dc-order-map
-void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo)
+void calculateNormalDialogSize(TNormalDialogInfo& dialog_info)
 {
     long widestIcon = 0;
     long spacing = 0;
@@ -4406,107 +4406,107 @@ void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo)
 
     int numIcons = 0;
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
-        if (dialogInfo.icons[i].m_resource != -1)
+        if (dialog_info.icons[i].m_resource != -1)
             numIcons++;
     iconRows = (numIcons + 3) / 4;
     if (iconRows > 0)
         iconsPerLine = (numIcons + iconRows - 1) / iconRows;
     for (i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++) {
-        if (dialogInfo.icons[i].m_resource != -1) {
+        if (dialog_info.icons[i].m_resource != -1) {
             int row = i / iconsPerLine;
-            widestIcon = max(dialogInfo.icons[i].m_spriteWidth, widestIcon);
-            widestIcon = max(dialogInfo.icons[i].m_textWidth, widestIcon);
-            spacing = max(spacing, dialogInfo.icons[i].m_textWidth
-                                      - dialogInfo.icons[i].m_spriteWidth);
+            widestIcon = max(dialog_info.icons[i].m_spriteWidth, widestIcon);
+            widestIcon = max(dialog_info.icons[i].m_textWidth, widestIcon);
+            spacing = max(spacing, dialog_info.icons[i].m_textWidth
+                                      - dialog_info.icons[i].m_spriteWidth);
             icon_height[row] = max(icon_height[row],
-                                        dialogInfo.icons[i].m_spriteHeight);
+                                        dialog_info.icons[i].m_spriteHeight);
             label_height[row] = max(label_height[row],
-                                      dialogInfo.icons[i].m_textHeight);
+                                      dialog_info.icons[i].m_textHeight);
         }
     }
 
-    dialogInfo.width = 40;
+    dialog_info.width = 40;
     if (numIcons > 0) {
         int perRow = (numIcons + iconRows - 1) / iconRows;
         // Mac retail reloads the initialized width for this maximum;
         // Dreamcast's max<long> call fixes the operand type.
-        dialogInfo.width = max(static_cast<long>(dialogInfo.width),
+        dialog_info.width = max(static_cast<long>(dialog_info.width),
                                  (perRow - 1) * (spacing + 40)
                                      + perRow * widestIcon + 40);
     }
 
     font* currentFont = medFont;
-    dialogInfo.m_textExpansion = false;
-    dialogInfo.text_widget_width = max(
-        256, currentFont->longest_word_length(dialogInfo.dialog_text.c_str()));
+    dialog_info.m_textExpansion = false;
+    dialog_info.text_widget_width = max(
+        256, currentFont->longest_word_length(dialog_info.dialog_text.c_str()));
     int maximumWidth =
-        currentFont->LongestLineWidth(dialogInfo.dialog_text.c_str());
+        currentFont->LongestLineWidth(dialog_info.dialog_text.c_str());
     // DC 5282 clears this byte; 5300 sets it after growth and 5308 tests it.
     unsigned char widthChanged;
     do {
         widthChanged = 0;
-        int lines = currentFont->LineLength(dialogInfo.dialog_text.c_str(),
-                                    dialogInfo.text_widget_width);
-        dialogInfo.text_widget_height = currentFont->fs.height * lines;
-        if (maximumWidth <= dialogInfo.text_widget_width) {
-            dialogInfo.text_widget_width = maximumWidth;
+        int lines = currentFont->LineLength(dialog_info.dialog_text.c_str(),
+                                    dialog_info.text_widget_width);
+        dialog_info.text_widget_height = currentFont->fs.height * lines;
+        if (maximumWidth <= dialog_info.text_widget_width) {
+            dialog_info.text_widget_width = maximumWidth;
             break;
         }
-        if (dialogInfo.text_widget_width < 578
-            && (dialogInfo.text_widget_height > 200
-                || 3 * dialogInfo.text_widget_height
-                       > 2 * dialogInfo.text_widget_width)) {
-            dialogInfo.text_widget_width =
-                min(3 * dialogInfo.text_widget_width / 2, 578);
+        if (dialog_info.text_widget_width < 578
+            && (dialog_info.text_widget_height > 200
+                || 3 * dialog_info.text_widget_height
+                       > 2 * dialog_info.text_widget_width)) {
+            dialog_info.text_widget_width =
+                min(3 * dialog_info.text_widget_width / 2, 578);
             widthChanged = 1;
         } else {
-            dialogInfo.text_widget_width =
+            dialog_info.text_widget_width =
                 currentFont->LongestWrappedLineWidth(
-                    dialogInfo.dialog_text.c_str(),
-                    dialogInfo.text_widget_width);
+                    dialog_info.dialog_text.c_str(),
+                    dialog_info.text_widget_width);
         }
     } while (widthChanged);
-    if (dialogInfo.text_widget_height > 200) {
-        dialogInfo.text_widget_height = 200;
-        dialogInfo.m_textExpansion = true;
+    if (dialog_info.text_widget_height > 200) {
+        dialog_info.text_widget_height = 200;
+        dialog_info.m_textExpansion = true;
     }
 
-    dialogInfo.width = max(dialogInfo.width, dialogInfo.text_widget_width + 50);
-    dialogInfo.width = (dialogInfo.width + 63) & ~63;
-    if (dialogInfo.iMBType == NORMAL_DIALOG_POPUP
-        && dialogInfo.width < 128)
-        dialogInfo.width = 128;
-    else if (dialogInfo.iMBType != NORMAL_DIALOG_POPUP
-        && dialogInfo.width < 256)
-        dialogInfo.width = 256;
-    dialogInfo.text_widget_width = dialogInfo.width - 50;
+    dialog_info.width = max(dialog_info.width, dialog_info.text_widget_width + 50);
+    dialog_info.width = (dialog_info.width + 63) & ~63;
+    if (dialog_info.iMBType == NORMAL_DIALOG_POPUP
+        && dialog_info.width < 128)
+        dialog_info.width = 128;
+    else if (dialog_info.iMBType != NORMAL_DIALOG_POPUP
+        && dialog_info.width < 256)
+        dialog_info.width = 256;
+    dialog_info.text_widget_width = dialog_info.width - 50;
 
     int boxHeight = 60;
-    boxHeight += dialogInfo.text_widget_height;
+    boxHeight += dialog_info.text_widget_height;
     if (numIcons > 0) {
         boxHeight += 20;
         for (int j = 0; j < iconRows; j++)
             boxHeight += icon_height[j] + label_height[j];
         boxHeight += 20 * (iconRows - 1);
     }
-    if (dialogInfo.iMBType != NORMAL_DIALOG_POPUP)
+    if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         boxHeight += 50;
-    dialogInfo.height = (boxHeight + 63) & ~63;
-    dialogInfo.height = max(dialogInfo.height, 128);
-    dialogInfo.text_widget_y += (dialogInfo.height - boxHeight) / 2;
+    dialog_info.height = (boxHeight + 63) & ~63;
+    dialog_info.height = max(dialog_info.height, 128);
+    dialog_info.text_widget_y += (dialog_info.height - boxHeight) / 2;
     // Quirk: the off-screen tests use the last pixel, so a box that ends
     // one pixel short of the edge is re-centred too.
-    if (dialogInfo.x == -1
-        || dialogInfo.x + dialogInfo.width >= WINDOW_SCREEN_WIDTH - 1)
-        dialogInfo.x = (WINDOW_SCREEN_WIDTH - dialogInfo.width) / 2;
-    if (dialogInfo.y == -1
-        || dialogInfo.y + dialogInfo.height >= WINDOW_SCREEN_HEIGHT - 1)
-        dialogInfo.y = (WINDOW_SCREEN_HEIGHT - dialogInfo.height) / 2;
+    if (dialog_info.x == -1
+        || dialog_info.x + dialog_info.width >= WINDOW_SCREEN_WIDTH - 1)
+        dialog_info.x = (WINDOW_SCREEN_WIDTH - dialog_info.width) / 2;
+    if (dialog_info.y == -1
+        || dialog_info.y + dialog_info.height >= WINDOW_SCREEN_HEIGHT - 1)
+        dialog_info.y = (WINDOW_SCREEN_HEIGHT - dialog_info.height) / 2;
     if (numIcons == 0)
         return;
 
-    int iconY = dialogInfo.height - label_height[0] - 30;
-    if (dialogInfo.iMBType != NORMAL_DIALOG_POPUP)
+    int iconY = dialog_info.height - label_height[0] - 30;
+    if (dialog_info.iMBType != NORMAL_DIALOG_POPUP)
         iconY -= 50;
     if (iconRows == g_dialogIconMaxRows)
         iconY -= icon_height[1] + label_height[1] + 20;
@@ -4516,50 +4516,50 @@ void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo)
         int inRow = (numIcons - firstInRow + rowsLeft - 1) / rowsLeft;
         switch (inRow) {
         case g_dialogIconRowSingle:
-            dialogInfo.icons[firstInRow].m_spriteX =
-                (dialogInfo.width
-                 - dialogInfo.icons[firstInRow].m_spriteWidth) / 2;
+            dialog_info.icons[firstInRow].m_spriteX =
+                (dialog_info.width
+                 - dialog_info.icons[firstInRow].m_spriteWidth) / 2;
             break;
         case g_dialogIconRowPair:
-            dialogInfo.icons[firstInRow].m_spriteX =
-                (dialogInfo.width - spacing - 40) / 2
-                - dialogInfo.icons[firstInRow].m_spriteWidth;
-            dialogInfo.icons[firstInRow + 1].m_spriteX =
-                (dialogInfo.width + spacing + 40) / 2;
+            dialog_info.icons[firstInRow].m_spriteX =
+                (dialog_info.width - spacing - 40) / 2
+                - dialog_info.icons[firstInRow].m_spriteWidth;
+            dialog_info.icons[firstInRow + 1].m_spriteX =
+                (dialog_info.width + spacing + 40) / 2;
             break;
         case g_dialogIconRowTriple:
-            dialogInfo.icons[firstInRow + 1].m_spriteX =
-                (dialogInfo.width
-                 - dialogInfo.icons[firstInRow + 1].m_spriteWidth) / 2;
-            dialogInfo.icons[firstInRow].m_spriteX =
-                dialogInfo.icons[firstInRow + 1].m_spriteX
-                - dialogInfo.icons[firstInRow].m_spriteWidth - 40;
-            dialogInfo.icons[firstInRow + 2].m_spriteX =
-                dialogInfo.icons[firstInRow + 1].m_spriteWidth
-                + dialogInfo.icons[firstInRow + 1].m_spriteX + 40;
+            dialog_info.icons[firstInRow + 1].m_spriteX =
+                (dialog_info.width
+                 - dialog_info.icons[firstInRow + 1].m_spriteWidth) / 2;
+            dialog_info.icons[firstInRow].m_spriteX =
+                dialog_info.icons[firstInRow + 1].m_spriteX
+                - dialog_info.icons[firstInRow].m_spriteWidth - 40;
+            dialog_info.icons[firstInRow + 2].m_spriteX =
+                dialog_info.icons[firstInRow + 1].m_spriteWidth
+                + dialog_info.icons[firstInRow + 1].m_spriteX + 40;
             break;
         case g_dialogIconRowQuad:
-            dialogInfo.icons[firstInRow + 1].m_spriteX =
-                (dialogInfo.width - spacing - 40) / 2
-                - dialogInfo.icons[firstInRow + 1].m_spriteWidth;
-            dialogInfo.icons[firstInRow].m_spriteX =
-                dialogInfo.icons[firstInRow + 1].m_spriteX
-                - dialogInfo.icons[firstInRow].m_spriteWidth - 40;
-            dialogInfo.icons[firstInRow + 2].m_spriteX =
-                (dialogInfo.width + spacing + 40) / 2;
-            dialogInfo.icons[firstInRow + 3].m_spriteX =
-                dialogInfo.icons[firstInRow + 2].m_spriteX
-                + dialogInfo.icons[firstInRow + 2].m_spriteWidth + 40;
+            dialog_info.icons[firstInRow + 1].m_spriteX =
+                (dialog_info.width - spacing - 40) / 2
+                - dialog_info.icons[firstInRow + 1].m_spriteWidth;
+            dialog_info.icons[firstInRow].m_spriteX =
+                dialog_info.icons[firstInRow + 1].m_spriteX
+                - dialog_info.icons[firstInRow].m_spriteWidth - 40;
+            dialog_info.icons[firstInRow + 2].m_spriteX =
+                (dialog_info.width + spacing + 40) / 2;
+            dialog_info.icons[firstInRow + 3].m_spriteX =
+                dialog_info.icons[firstInRow + 2].m_spriteX
+                + dialog_info.icons[firstInRow + 2].m_spriteWidth + 40;
             break;
         }
         for (int k = 0; k < inRow; k++) {
-            dialogInfo.icons[firstInRow].m_textY = iconY;
-            dialogInfo.icons[firstInRow].m_spriteY =
-                iconY - dialogInfo.icons[firstInRow].m_spriteHeight;
-            dialogInfo.icons[firstInRow].m_textX =
-                dialogInfo.icons[firstInRow].m_spriteX
-                + (dialogInfo.icons[firstInRow].m_spriteWidth
-                   - dialogInfo.icons[firstInRow].m_textWidth) / 2;
+            dialog_info.icons[firstInRow].m_textY = iconY;
+            dialog_info.icons[firstInRow].m_spriteY =
+                iconY - dialog_info.icons[firstInRow].m_spriteHeight;
+            dialog_info.icons[firstInRow].m_textX =
+                dialog_info.icons[firstInRow].m_spriteX
+                + (dialog_info.icons[firstInRow].m_spriteWidth
+                   - dialog_info.icons[firstInRow].m_textWidth) / 2;
             // DC5430 advances the current icon before the inner backedge.
             ++firstInRow;
         }
@@ -4608,13 +4608,13 @@ MAC_COMPGEN_ADDRESS(0x117e04, 0x64, IMPLICIT_DTOR, type_dialog_icon)
 VA(0x004f6530, 0x34)
 DC_ADDRESS(0x0e5f68, 0x52)
 MAC_ADDRESS(0x117eb8, 0x58)
-void normalDialogTimeOut(const char* text, int mbType, int timeOut,
-    int x, int y, int resType1, int resExtra1, int resType2,
-    int resExtra2, int special, int resType3, int resExtra3)
+void normalDialogTimeOut(const char* cText, int iMBType, int timeOut,
+    int x, int y, int iResType1, int iResExtra1, int iResType2,
+    int iResExtra2, int iSpecial, int iResType3, int iResExtra3)
 {
-    normalDialog(text, mbType, x, y, resType1, resExtra1,
-                 resType2, resExtra2, special, timeOut,
-                 resType3, resExtra3);
+    normalDialog(cText, iMBType, x, y, iResType1, iResExtra1,
+                 iResType2, iResExtra2, iSpecial, timeOut,
+                 iResType3, iResExtra3);
 }
 
 // E:\gamedcs\kb.cpp:5499
@@ -4624,24 +4624,24 @@ void normalDialogTimeOut(const char* text, int mbType, int timeOut,
 VA(0x004f6570, 0x29B)
 DC_ADDRESS(0x0e5fbc, 0x120)
 MAC_ADDRESS(0x117f10, 0x224)  // anchor-callee
-void normalDialog(const char* text, int mbType, int x, int y,
-    int resType1, int resExtra1, int resType2, int resExtra2,
-    int special, int timeout, int resType3, int resExtra3)
+void normalDialog(const char* cText, int iMBType, int x, int y,
+    int iResType1, int iResExtra1, int iResType2, int iResExtra2,
+    int iSpecial, int iTimeout, int iResType3, int iResExtra3)
 {
     TNormalDialogInfo dialogInfo;
-    dialogInfo.dialog_text = text;
+    dialogInfo.dialog_text = cText;
     dialogInfo.x = x;
     dialogInfo.y = y;
     dialogInfo.width = 256;
     dialogInfo.height = 128;
     dialogInfo.text_widget_x = 20;
     dialogInfo.text_widget_y = 30;
-    dialogInfo.iMBType = static_cast<EMBType>(mbType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    dialogInfo.iSpecial = special;
-    dialogInfo.timeout = timeout;
-    dialogInfo.icons[0].set(static_cast<EGameResource>(resType1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resExtra1);
-    dialogInfo.icons[1].set(static_cast<EGameResource>(resType2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resExtra2);
-    dialogInfo.icons[2].set(static_cast<EGameResource>(resType3) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resExtra3);
+    dialogInfo.iMBType = static_cast<EMBType>(iMBType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    dialogInfo.iSpecial = iSpecial;
+    dialogInfo.timeout = iTimeout;
+    dialogInfo.icons[0].set(static_cast<EGameResource>(iResType1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, iResExtra1);
+    dialogInfo.icons[1].set(static_cast<EGameResource>(iResType2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, iResExtra2);
+    dialogInfo.icons[2].set(static_cast<EGameResource>(iResType3) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, iResExtra3);
     for (int i = 3; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
         dialogInfo.icons[i].set(const_no_resource, -1);
     calculateNormalDialogSize(dialogInfo);
@@ -4664,17 +4664,17 @@ MAC_COMPGEN_ADDRESS(0x118134, 0xac, IMPLICIT_COPY_CTOR, type_dialog_icon)
 VA(0x004f6990, 0xC8C)
 DC_ADDRESS(0x0e60dc, 0xc14)
 MAC_ADDRESS(0x1181e0, 0x12f8)
-void doNormalDialog(TNormalDialogInfo dialogInfo)
+void doNormalDialog(TNormalDialogInfo dialog_info)
 {
     if (!gbRemoteOn
             && !g_turnDuration.isOn()
             && !g_goSolo)
-        dialogInfo.timeout = 0;
+        dialog_info.timeout = 0;
 
-    if (dialogInfo.timeout > 1 && dialogInfo.timeout < 20000)
-        giDialogTimeout = GameTime::get() + dialogInfo.timeout;
+    if (dialog_info.timeout > 1 && dialog_info.timeout < 20000)
+        giDialogTimeout = GameTime::get() + dialog_info.timeout;
     else
-        giDialogTimeout = dialogInfo.timeout;
+        giDialogTimeout = dialog_info.timeout;
 
     if (!giDialogTimeout) {
         if (g_turnDuration.isClose(15000))
@@ -4697,12 +4697,12 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
     saveNormalDialogWindow = g_normalDialogWindow;
     saveNormalDialogType = giNormalDialogMBType;
     saveNormalDialogSelection = g_normalDialogSelection;
-    giNormalDialogMBType = dialogInfo.iMBType;
+    giNormalDialogMBType = dialog_info.iMBType;
     g_normalDialogSelection = -1;
 
     g_normalDialogWindow = new TDialogBox(
-        dialogInfo.x, dialogInfo.y,
-        dialogInfo.width, dialogInfo.height,
+        dialog_info.x, dialog_info.y,
+        dialog_info.width, dialog_info.height,
         WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED);
     if (!g_normalDialogWindow) {
         memError();
@@ -4720,35 +4720,35 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
 
     std::vector<widget*> widgets;
 
-    if (dialogInfo.m_textExpansion) {
+    if (dialog_info.m_textExpansion) {
         widgets.push_back(new type_text_scroller(
-            dialogInfo.dialog_text.c_str(),
-            dialogInfo.text_widget_x, dialogInfo.text_widget_y,
-            dialogInfo.text_widget_width, dialogInfo.text_widget_height,
+            dialog_info.dialog_text.c_str(),
+            dialog_info.text_widget_x, dialog_info.text_widget_y,
+            dialog_info.text_widget_width, dialog_info.text_widget_height,
             DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
                          "medfont.fnt"),
             font::PRIMARY, slider::BROWN));
     } else {
         widgets.push_back(new textWidget(
-            dialogInfo.text_widget_x, dialogInfo.text_widget_y,
-            dialogInfo.text_widget_width, dialogInfo.text_widget_height,
-            dialogInfo.dialog_text.c_str(),
+            dialog_info.text_widget_x, dialog_info.text_widget_y,
+            dialog_info.text_widget_width, dialog_info.text_widget_height,
+            dialog_info.dialog_text.c_str(),
             DATA_COMPGEN(0x0065f2ec, normalDialogMediumFont,
                          "medfont.fnt"),
             font::PRIMARY, 1, font::CENTER_JUSTIFIED, 0, 8));
     }
 
-    int leftButtonLoc = dialogInfo.width / 2 - 74;
+    int leftButtonLoc = dialog_info.width / 2 - 74;
     if (leftButtonLoc < 1)
         leftButtonLoc = 1;
 
-    int rightButtonLoc = dialogInfo.width / 2 + 8;
-    if (rightButtonLoc > dialogInfo.width - 66)
-        rightButtonLoc = dialogInfo.width - 66;
-    int centerButtonLoc = (dialogInfo.width - 66) / 2;
-    int buttonY = dialogInfo.height - 62;
+    int rightButtonLoc = dialog_info.width / 2 + 8;
+    if (rightButtonLoc > dialog_info.width - 66)
+        rightButtonLoc = dialog_info.width - 66;
+    int centerButtonLoc = (dialog_info.width - 66) / 2;
+    int buttonY = dialog_info.height - 62;
 
-    switch (dialogInfo.iMBType) {
+    switch (dialog_info.iMBType) {
     case NORMAL_DIALOG_YESNO: {
         bitmapBorder* acceptBorder = new bitmapBorder(
             leftButtonLoc, buttonY, 66, 32, 0x7869,
@@ -4801,7 +4801,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             0, 1, false, KEYCODE_ENTER, 2);
-        if (dialogInfo.iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
+        if (dialog_info.iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
             okayButton->enable(0);
         widgets.push_back(okayBorder);
         widgets.push_back(okayButton);
@@ -4859,28 +4859,28 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
 
     for (int iconIndex = 0;
          iconIndex < 8
-             && dialogInfo.icons[iconIndex].m_resource != const_no_resource;
+             && dialog_info.icons[iconIndex].m_resource != const_no_resource;
          ++iconIndex) {
         iconWidget* image = new iconWidget(
-            dialogInfo.icons[iconIndex].m_spriteX,
-            dialogInfo.icons[iconIndex].m_spriteY,
-            dialogInfo.icons[iconIndex].m_spriteWidth,
-            dialogInfo.icons[iconIndex].m_spriteHeight,
-            -1, dialogInfo.icons[iconIndex].m_spriteName.c_str(),
-            dialogInfo.icons[iconIndex].m_spriteFrameIndex,
+            dialog_info.icons[iconIndex].m_spriteX,
+            dialog_info.icons[iconIndex].m_spriteY,
+            dialog_info.icons[iconIndex].m_spriteWidth,
+            dialog_info.icons[iconIndex].m_spriteHeight,
+            -1, dialog_info.icons[iconIndex].m_spriteName.c_str(),
+            dialog_info.icons[iconIndex].m_spriteFrameIndex,
             0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         if (!image) {
             memError();
         }
         widgets.push_back(image);
 
-        if (dialogInfo.icons[iconIndex].m_text.length() > 0) {
+        if (dialog_info.icons[iconIndex].m_text.length() > 0) {
             textWidget* text = new textWidget(
-                dialogInfo.icons[iconIndex].m_textX,
-                dialogInfo.icons[iconIndex].m_textY,
-                dialogInfo.icons[iconIndex].m_textWidth,
-                dialogInfo.icons[iconIndex].m_textHeight,
-                dialogInfo.icons[iconIndex].m_text.c_str(),
+                dialog_info.icons[iconIndex].m_textX,
+                dialog_info.icons[iconIndex].m_textY,
+                dialog_info.icons[iconIndex].m_textWidth,
+                dialog_info.icons[iconIndex].m_textHeight,
+                dialog_info.icons[iconIndex].m_text.c_str(),
                 DATA_COMPGEN(0x0065f2f8, normalDialogSmallFont,
                              "smalfont.fnt"),
                 font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8);
@@ -4891,23 +4891,23 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
         }
 
         type_normal_dialog_frame* frame = new type_normal_dialog_frame(
-            dialogInfo.icons[iconIndex].m_spriteX - 1,
-            dialogInfo.icons[iconIndex].m_spriteY - 1,
-            dialogInfo.icons[iconIndex].m_spriteWidth + 2,
-            dialogInfo.icons[iconIndex].m_spriteHeight + 2,
+            dialog_info.icons[iconIndex].m_spriteX - 1,
+            dialog_info.icons[iconIndex].m_spriteY - 1,
+            dialog_info.icons[iconIndex].m_spriteWidth + 2,
+            dialog_info.icons[iconIndex].m_spriteHeight + 2,
             0x7809 + iconIndex,
-            dialogInfo.icons[iconIndex].m_resource,
-            dialogInfo.icons[iconIndex].m_qualifier);
+            dialog_info.icons[iconIndex].m_resource,
+            dialog_info.icons[iconIndex].m_qualifier);
         frame->setVisible(false);
         widgets.push_back(frame);
     }
 
-    if (dialogInfo.iSpecial == 1) {
+    if (dialog_info.iSpecial == 1) {
         long textWidth = medFont->LineWidth(
             g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_OR));
         long textHeight = medFont->fs.height;
-        long textX = (dialogInfo.width - textWidth) / 2;
-        long textY = dialogInfo.icons[0].m_textY - textHeight;
+        long textX = (dialog_info.width - textWidth) / 2;
+        long textY = dialog_info.icons[0].m_textY - textHeight;
         textWidget* special = new textWidget(
             textX, textY, textWidth, textHeight,
             g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_OR),
@@ -4932,10 +4932,10 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
     if (g_goSolo)
         giDialogTimeout = GameTime::get() + 2000;
 
-    if (dialogInfo.iMBType == NORMAL_DIALOG_ORDINAL_6
-            || dialogInfo.iMBType == NORMAL_DIALOG_ORDINAL_5) {
+    if (dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_6
+            || dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_5) {
         gpWindowManager->doDialog(g_normalDialogWindow, waitHandler, 0);
-    } else if (dialogInfo.iMBType == NORMAL_DIALOG_POPUP) {
+    } else if (dialog_info.iMBType == NORMAL_DIALOG_POPUP) {
         gpWindowManager->doQuickView(g_normalDialogWindow);
     } else {
         gpWindowManager->doDialog(
