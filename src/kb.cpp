@@ -441,7 +441,7 @@ bool initializeTurnDurationText();
 unsigned char initializeCreatureAnimationTraitsTable();
 bool initializeArtifactEventText();
 bool initializeRandomSignText();
-unsigned char initializeCampaignMapTraitsTable();
+unsigned char InitializeCampaignMapTraitsTable();
 void aiInitialize();
 void readPrefs();
 void writePrefs();
@@ -3244,7 +3244,7 @@ static void initVars()
         gCombatMenu = LoadMenu(g_instance, MAKEINTRESOURCE(0x70));
     }
     // Mac retains this call inside initVars at 0x11511c.
-    initializeCampaignMapTraitsTable();
+    InitializeCampaignMapTraitsTable();
 }
 
 VA(0x004f3690, 0x2A2)

@@ -263,7 +263,7 @@ BOOL TCampaignEditorApp::InitInstance()
             if (pSplashWnd.get() == NULL)
                 throw TAllocationFailure();
         }
-        if (!initializeCampaignMapTraitsTable())
+        if (!InitializeCampaignMapTraitsTable())
             throw TRuntimeError();
         if (!initializeCampaignMusicTable())
             throw TRuntimeError();

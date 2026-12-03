@@ -326,8 +326,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x00016e80	0x8	func	??_ETStrGzInflateBuf@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@WFE@AEPAXI@Z	CampaignDoc	external	vtable ??_7TStrGzInflateBuf@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@6BTGzInflateBuf@@@ stored by 0x00010d70 slot 0
 0x00016e90	0x8	func	??_ETGzDeflatedScenarioMap@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@WBA@AEPAXI@Z	CampaignDoc	external	vtable ??_7TGzDeflatedScenarioMap@?%C:\Dev\Heroes 3 Exp 2\CampaignEditor\CampaignDoc.cpp1959726197@@6BTCampaignScenarioMap@@@ stored by 0x00010c30 slot 0
 0x00018da0	0x167	func	??0runtime_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z	Player	external	referenced by ??0TGzInflateBuf@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@@Z at +0x207
-0x00019100	0x31d	func	?initializeCampaignMapTraitsTable@@YAEXZ	campaignmap	external	masked body (797 bytes, 28 relocations) unique at a census start
-0x00019420	0x16	func	__h3cg$campaignmap$static_dtor$campaignNames	campaignmap	external	referenced by ?initializeCampaignMapTraitsTable@@YAEXZ at +0x24
+0x00019100	0x31d	func	?InitializeCampaignMapTraitsTable@@YAEXZ	campaignmap	external	masked body (797 bytes, 28 relocations) unique at a census start
+0x00019420	0x16	func	__h3cg$campaignmap$static_dtor$campaignNames	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x24
 0x0001af10	0x1e	func	??_GCMenu@@UAEPAXI@Z	CampaignMapWnd	external	vtable of CMenu (RTTI) slot 1
 0x0001af30	0x3c	func	??1CMenu@@UAE@XZ	CampaignMapWnd	external	referenced by ??_GCMenu@@UAEPAXI@Z at +0x4
 0x0001af90	0x50	func	??4?$TResourcePtr@VBitmap816@@@@QAEAAV0@ABV0@@Z	CampaignMapWnd	external	masked body (80 bytes, 0 relocations) unique at a census start
@@ -673,7 +673,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x00045900	0x2e	func	?GetBitmap16@ResourceManager@@YAPAVBitmap16Bit@@PBD@Z	resourcemanager	external	referenced by ?OnSelChangeMovieCombo@TScenarioPropsProloguePageBase@@IAEXXZ at +0xa8
 0x00045930	0x96	func	?loadTextData@ResourceManager@@YAPAVTTextResource@@PBDPAVTAbstractFile@@H@Z	resourcemanager	external	masked body (150 bytes, 8 relocations) unique at a census start
 0x000459d0	0x159	func	?loadText@ResourceManager@@YAPAVTTextResource@@PBD@Z	resourcemanager	external	referenced by ?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z at +0x14
-0x00045b30	0x2e	func	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	resourcemanager	external	referenced by ?initializeCampaignMapTraitsTable@@YAEXZ at +0x54
+0x00045b30	0x2e	func	?GetText@ResourceManager@@YAPAVTTextResource@@PBD@Z	resourcemanager	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x54
 0x00045b60	0x96	func	?loadSpreadsheetData@ResourceManager@@YAPAVTSpreadsheetResource@@PBDPAVTAbstractFile@@H@Z	resourcemanager	external	masked body (150 bytes, 8 relocations) unique at a census start
 0x00045c00	0x159	func	?loadSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z	resourcemanager	external	referenced by ?GetSpreadsheet@ResourceManager@@YAPAVTSpreadsheetResource@@PBD@Z at +0x14
 0x00045d60	0x25	func	?setf@ios_base@std@@QAEHHH@Z	resourcemanager	external	masked body (37 bytes, 0 relocations) unique at a census start
@@ -832,7 +832,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000876b4	0x4	data	?npos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@2IB	resourcemanager	external	referenced by ?reportMissingTypedResource@@YAXPBDH0@Z at +0x32c
 0x00088180	0x8	data	??_8?$basic_ostream@DU?$char_traits@D@std@@@std@@7B@	resourcemanager	external	referenced by ??0?$basic_ostream@DU?$char_traits@D@std@@@std@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@1@_N1@Z at +0x31
 0x00088198	0x8	data	??_8?$basic_istream@DU?$char_traits@D@std@@@std@@7B@	CampaignDoc	external	referenced by ?OnImportText@TCampaignDoc@@IAEXXZ at +0xfa
-0x000881d8	0x54	data	?g_campaignRegionTraits@@3QBQAUTRegionTraits@TCampaignMapTraits@@B	campaignmap	external	referenced by ?initializeCampaignMapTraitsTable@@YAEXZ at +0x21a
+0x000881d8	0x54	data	?g_campaignRegionTraits@@3QBQAUTRegionTraits@TCampaignMapTraits@@B	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x21a
 0x00089b4c	0x14	data	?_s_kMessage@TAllocationFailure@@2QBDB	error	external	referenced by ??0TGzDeflateBuf@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@HH@Z at +0x95
 0x00089b60	0x8	data	_g_gzMagic	gzinflatebuf	internal	referenced by ??0TGzDeflateBuf@@QAE@PAV?$basic_streambuf@DU?$char_traits@D@std@@@std@@HH@Z at +0x15c
 0x0008b518	0x1c	data	_apCastleGeneratorTraits	TownTypeTraits	internal	referenced by __h3cg$TownTypeTraits$static_ctor$aTownTypeTraitsImp at +0xd
@@ -1011,8 +1011,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000a8b78	0x1b0	data	?g_rnRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x12c
 0x000a8d28	0x510	data	?g_uaRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x13c
 0x000a9238	0x1b0	data	?g_spRegionTraits@?A0x644852540c34fe3b@@3PAUTRegionTraits@TCampaignMapTraits@@A	campaignmap	external	referenced by 0x000a93e8 at +0x14c
-0x000a93e8	0x150	data	?g_campaignMapTraitsImp@?A0x644852540c34fe3b@@3PAUTCampaignMapTraits@@A	campaignmap	external	referenced by ?initializeCampaignMapTraitsTable@@YAEXZ at +0x1fe
-0x000a9538	0x4	data	?g_campaignMapTraits@@3AAY0BF@$$CBUTCampaignMapTraits@@A	campaignmap	external	referenced by ?initializeCampaignMapTraitsTable@@YAEXZ at +0x8c
+0x000a93e8	0x150	data	?g_campaignMapTraitsImp@?A0x644852540c34fe3b@@3PAUTCampaignMapTraits@@A	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x1fe
+0x000a9538	0x4	data	?g_campaignMapTraits@@3AAY0BF@$$CBUTCampaignMapTraits@@A	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x8c
 0x000a953c	0xa	data	??_C@_09OFOI@SP_bg?4pcx?$AA@	campaignmap	external	referenced by 0x000a93e8 at +0x144
 0x000a9548	0xa	data	??_C@_09KCJP@UA_bg?4pcx?$AA@	campaignmap	external	referenced by 0x000a93e8 at +0x134
 0x000a9554	0xa	data	??_C@_09FENK@RN_bg?4pcx?$AA@	campaignmap	external	referenced by 0x000a93e8 at +0x124
@@ -3217,7 +3217,7 @@ rva	size	kind	name	unit	linkage	evidence
 0x000b1648	0xc	data	??_C@_0M@NPL@G1A_enN?4pcx?$AA@	campaignmap	external	referenced by 0x000a6d68 at +0x14
 0x000b1654	0xc	data	??_C@_0M@IMEE@G1A_enB?4pcx?$AA@	campaignmap	external	referenced by 0x000a6d68 at +0x10
 0x000b1660	0xc	data	??_C@_0M@IOBB@G1A_enR?4pcx?$AA@	campaignmap	external	referenced by 0x000a6d68 at +0xc
-0x000b166c	0xd	data	??_C@_0N@BOLI@camptext?4txt?$AA@	campaignmap	external	referenced by ?initializeCampaignMapTraitsTable@@YAEXZ at +0x4f
+0x000b166c	0xd	data	??_C@_0N@BOLI@camptext?4txt?$AA@	campaignmap	external	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x4f
 0x000b16b8	0x328	data	?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A	campaignmovie	external	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0xf0
 0x000b19e0	0x4	data	?g_campaignMovieTraits@@3AAY0GF@$$CBUTCampaignMovieTraits@@A	campaignmovie	external	referenced by ?OnInitDialog@TScenarioPropsProloguePageBase@@UAEHXZ at +0x156
 0x000b19e4	0xc	data	??_C@_0M@NBCH@Csl2UAm?4pcx?$AA@	campaignmovie	external	referenced by ?g_campaignMovieTraitsImp@@3PAUTCampaignMovieTraits@@A at +0x320
@@ -4197,8 +4197,8 @@ rva	size	kind	name	unit	linkage	evidence
 0x000c6f20	0x4	data	?_Nilrefs@?$_Tree@HU?$pair@$$CBHUTCustomHero@TGameMapHeader@@@std@@U_Kfn@?$map@HUTCustomHero@TGameMapHeader@@U?$less@H@std@@V?$allocator@UTCustomHero@TGameMapHeader@@@4@@2@U?$less@H@2@V?$allocator@UTCustomHero@TGameMapHeader@@@2@@std@@1IA	Campaign	external	referenced by ??1TGameMapHeader@@QAE@XZ at +0x63
 0x000c6f24	0x4	data	?_Facsav@?$_Tidyfac@V?$ctype@D@std@@@std@@0PAV?$ctype@D@2@A	Campaign	external	referenced by ?widen@?$basic_ios@DU?$char_traits@D@std@@@std@@QBEDD@Z at +0xd4
 0x000c6f28	0x4	data	?_Psave@?1??use_facet@std@@YAABV?$ctype@D@2@ABVlocale@2@PBV32@_N@Z@4PBVfacet@42@B	Campaign	external	referenced by ?ipfx@?$basic_istream@DU?$char_traits@D@std@@@std@@QAE_N_N@Z at +0xdd
-0x000c7478	0x8	data	_?campaignNames@?1??initializeCampaignMapTraitsTable@@YAEXZ@4V?$TAutoArrayPtr@D@@A	campaignmap	internal	referenced by ?initializeCampaignMapTraitsTable@@YAEXZ at +0x2d
-0x000c7480	0x1	data	_?$S22@?1??initializeCampaignMapTraitsTable@@YAEXZ@4EA	campaignmap	internal	referenced by ?initializeCampaignMapTraitsTable@@YAEXZ at +0xf
+0x000c7478	0x8	data	_?campaignNames@?1??InitializeCampaignMapTraitsTable@@YAEXZ@4V?$TAutoArrayPtr@D@@A	campaignmap	internal	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0x2d
+0x000c7480	0x1	data	_?$S22@?1??InitializeCampaignMapTraitsTable@@YAEXZ@4EA	campaignmap	internal	referenced by ?InitializeCampaignMapTraitsTable@@YAEXZ at +0xf
 0x000c7560	0x8	data	_?campaignMovieNames@?4??initializeCampaignMovieTraitsTable@@YAEXZ@4V?$TAutoArrayPtr@D@@A	campaignmovie	internal	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0xa0
 0x000c7568	0x1	data	_?$S22@?4??initializeCampaignMovieTraitsTable@@YAEXZ@4EA	campaignmovie	internal	referenced by ?initializeCampaignMovieTraitsTable@@YAEXZ at +0x7c
 0x000c7570	0x8	data	_?campaignMusicTracks@?4??initializeCampaignMusicTable@@YAEXZ@4V?$TAutoArrayPtr@D@@A	campaignmusic	internal	referenced by ?initializeCampaignMusicTable@@YAEXZ at +0xa0
