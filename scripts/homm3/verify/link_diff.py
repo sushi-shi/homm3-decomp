@@ -1001,6 +1001,30 @@ def _home(rvas: list[int], gap: int = 0x2000,
     return best[0], best[1]
 
 
+#: IMAGE_COMDAT_SELECT_ANY: an inline or template body any object may supply.
+_SELECT_ANY = 2
+
+
+def _select_any(c: Contribution) -> bool:
+    """Whether `c` is a header-inline or template body (a select-any COMDAT),
+    not a function of the object's own source.
+
+    Its place in the object is not source order: `/YX` defers header-inline
+    bodies to the end of the object (rmg.h's `~TRiverOp` lands between
+    rmg_river's guard and its terrain masks), and the copy retail kept may be
+    another object's. An ordinary function under `/Gy` is a no-duplicates
+    COMDAT and keeps its order."""
+    obj, section = c.obj, c.section
+    if obj is None or not hasattr(obj, "data"):
+        return False
+    for symbol in obj.symbols.values():
+        if symbol.section == section.index and symbol.storage_class == 3 \
+                and symbol.value == 0 and symbol.aux_count and symbol.name == section.name:
+            aux = symbol.offset + 18
+            return len(obj.data) >= aux + 15 and obj.data[aux + 14] == _SELECT_ANY
+    return False
+
+
 def pair_initializers(contribs: dict[tuple[str, int], Contribution],
                       symbols: list[MapSymbol], identities: Identities,
                       expected: Pe, candidate: Pe) -> tuple[int, list[str]]:
@@ -1016,6 +1040,8 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     object (the previous object's code when it leads its object, the next
     one's when it trails), and whose bytes agree outside the relocated
     fields. Within those limits a unit's initializers are aligned in order.
+    A header-inline or template body (`_select_any`) is no neighbour: `/YX`
+    moves it, and the copy retail kept may be another object's.
     Returns the number of table entries left unpaired on either side and
     their description."""
     by_name = {s.name: s.va for s in symbols}
@@ -1063,7 +1089,7 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
         if tag in main:
             low, high = main[tag]
             anchored = [c.retail if c.retail is not None and low <= c.retail <= high
-                        else None for c in sections]
+                        and not _select_any(c) else None for c in sections]
             i = order.index(tag)
             before = main[order[i - 1]][1] if i else 0
             after = main[order[i + 1]][0] if i + 1 < len(order) else 1 << 32

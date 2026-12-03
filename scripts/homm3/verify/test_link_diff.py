@@ -267,6 +267,41 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(unpaired, 1)
         self.assertEqual(findings, ["retail near b: 1 initializer(s) no candidate runs"])
 
+    def test_a_header_inline_body_does_not_bound_the_initializers(self):
+        # rmg_river under /YX: its code, the guard, rmg.h's deferred header-inline
+        # ~TRiverOp (a select-any COMDAT, placed at retail 0x2400), then a mask.
+        # Retail runs the guard and the mask before 0x2400.
+        mask, guard = b"\x55\x8b\xec\xc3", b"\x8a\x0d\xb0\xc3"
+        code = _section("r.obj", 1, b"\xc3", candidate=0x501000, name="?f@@YAXXZ",
+                        retail=0x2000)
+        r_guard = _section("r.obj", 2, guard, candidate=0x501010, name="_$E1")
+        inline = _section("r.obj", 3, b"\xc3", candidate=0x501020, retail=0x2400,
+                          name="??1TRiverOp@@UAE@XZ")
+        r_mask = _section("r.obj", 4, mask, candidate=0x501030, name="_$E2")
+        section_symbol = type("Symbol", (), {"name": ".text", "section": 3, "value": 0,
+                                             "storage_class": 3, "aux_count": 1,
+                                             "offset": 0})()
+        data = bytearray(40)
+        data[18 + 14] = link_diff._SELECT_ANY
+        inline.obj = type("Obj", (), {"relocations": [], "data": bytes(data),
+                                      "symbols": {0: section_symbol},
+                                      "section_bytes": staticmethod(lambda _s: b"\xc3")})()
+        self.assertTrue(link_diff._select_any(inline))
+        self.assertFalse(link_diff._select_any(code))
+        contribs = {(c.tag, c.section.index): c for c in (code, r_guard, inline, r_mask)}
+        candidate = _Memory({0x100000: struct.pack("<3I", 0, 0x501010, 0x501030)})
+        retail = _Memory({0x200: struct.pack("<3I", 0, 0x402100, 0x402200),
+                          0x2100: guard, 0x2200: mask})
+        symbols = [link_diff.MapSymbol(0x500000, "___xc_a", "LIBCMT:crt0init.obj", False),
+                   link_diff.MapSymbol(0x50000c, "___xc_z", "LIBCMT:crt0init.obj", False)]
+        identities = type("Ids", (), {"by_name": {"___xc_a": {0x200}, "___xc_z": {0x20c}}})()
+        with mock.patch.object(link_diff, "retail_code",
+                               return_value=[(0x2100, 4), (0x2200, 4)]):
+            unpaired, _findings = link_diff.pair_initializers(
+                contribs, symbols, identities, retail, candidate)
+        self.assertEqual((r_guard.retail, r_mask.retail), (0x2100, 0x2200))
+        self.assertEqual(unpaired, 0)
+
     def test_pair_initializers_of_an_object_without_placed_code(self):
         guard = b"\x8a\x0d\xb0\xc3"
         # m.obj links between a.obj and b.obj and has no code of its own.
