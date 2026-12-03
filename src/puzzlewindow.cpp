@@ -272,15 +272,15 @@ int TPuzzleWindow::updatePuzzle(int full)
 // records the offset and flag fields as plain char bitfields. Alignment
 // padding is implicit; naming padding arrays emits extra copy helpers.
 struct type_AI_puzzle_tile {
-    int m_objectType : 10;
-    char m_objectX : 4;
-    char m_objectY : 4;
-    int m_terrain : 5;
-    int m_river : 4;
-    int m_road : 4;
-    char m_diggable : 1;
-    char m_hasGrail : 1;
-    char m_visible : 1;
+    int object_type : 10;
+    char object_x : 4;
+    char object_y : 4;
+    int terrain : 5;
+    int river : 4;
+    int road : 4;
+    char diggable : 1;
+    char has_grail : 1;
+    char visible : 1;
 
     type_AI_puzzle_tile();
     type_AI_puzzle_tile(NewmapCell* cell, type_point point);
@@ -296,14 +296,14 @@ DC_ADDRESS(0x1154c4, 0x74)
 MAC_ADDRESS(0x147ab8, 0x70)
 type_AI_puzzle_tile::type_AI_puzzle_tile()
 {
-    m_objectType = 0;
-    m_visible = 0;
-    m_objectX = -1;
-    m_objectY = -1;
-    m_terrain = -1;
-    m_river = 0;
-    m_road = 0;
-    m_diggable = 1;
+    object_type = 0;
+    visible = 0;
+    object_x = -1;
+    object_y = -1;
+    terrain = -1;
+    river = 0;
+    road = 0;
+    diggable = 1;
 }
 
 static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][17]);
@@ -313,26 +313,26 @@ DC_ADDRESS(0x115538, 0x184)
 MAC_ADDRESS(0x147b28, 0x1e0)
 type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
 {
-    m_objectType = 0;
-    m_visible = 1;
-    m_objectX = -1;
-    m_objectY = -1;
+    object_type = 0;
+    visible = 1;
+    object_x = -1;
+    object_y = -1;
 
-    m_terrain = cell->GroundSet;
-    m_river = cell->RiverSet;
-    m_road = cell->RoadSet;
-    m_diggable = cell->isDiggable();
+    terrain = cell->GroundSet;
+    river = cell->RiverSet;
+    road = cell->RoadSet;
+    diggable = cell->isDiggable();
 
-    m_hasGrail = point.x == gpGame->m_ultimateArtifactX &&
+    has_grail = point.x == gpGame->m_ultimateArtifactX &&
                 point.y == gpGame->m_ultimateArtifactY &&
                 point.z == gpGame->m_ultimateArtifactZ;
 
     if (cell->object_type_index >= 0) {
         CObject& cellObject =
             gpGame->worldMap.Objects[cell->object_type_index];
-        m_objectType = cellObject.getType();
-        m_objectX = cellObject.x - point.x;
-        m_objectY = cellObject.y - point.y;
+        object_type = cellObject.getType();
+        object_x = cellObject.x - point.x;
+        object_y = cellObject.y - point.y;
     }
 }
 
@@ -346,13 +346,13 @@ MAC_ADDRESS(0x147d08, 0x178)
 bool type_AI_puzzle_tile::operator==(
     const type_AI_puzzle_tile& arg) const
 {
-    return m_objectType == arg.m_objectType
-        && m_objectX == arg.m_objectX
-        && m_objectY == arg.m_objectY
-        && m_terrain == arg.m_terrain
-        && m_river == arg.m_river
-        && m_road == arg.m_road
-        && m_diggable == arg.m_diggable;
+    return object_type == arg.object_type
+        && object_x == arg.object_x
+        && object_y == arg.object_y
+        && terrain == arg.terrain
+        && river == arg.river
+        && road == arg.road
+        && diggable == arg.diggable;
 }
 
 // E:\gamedcs\puzzlewindow.cpp:334
@@ -500,8 +500,8 @@ type_point aiAttemptPuzzleGuess(long player)
                     index.x = current.x - guess.x + 9;
                     index.y = current.y - guess.y + 8;
 
-                    if (puzzleMap[index.x][index.y].m_terrain >= 0) {
-                        if (puzzleMap[index.x][index.y].m_hasGrail)
+                    if (puzzleMap[index.x][index.y].terrain >= 0) {
+                        if (puzzleMap[index.x][index.y].has_grail)
                             return current;
                     } else {
                         int distance = abs(guess.y - current.y)
@@ -546,7 +546,7 @@ static long checkMatch(long player, long firstX, long firstY,
             point.x = origin.x + firstX;
             if (!point.isValid())
                 continue;
-            if (!puzzleMap[firstX][firstY].m_visible)
+            if (!puzzleMap[firstX][firstY].visible)
                 continue;
             if (!(getMapExtra(point) & playerMask))
                 continue;
@@ -603,7 +603,7 @@ static type_point matchPuzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19][
 
     for (long x = 0; x < 19; ++x) {
         for (long y = 0; y < 17; ++y) {
-            if (puzzleMap[x][y].m_visible) {
+            if (puzzleMap[x][y].visible) {
                 if (!found) {
                     first = puzzleMap[x][y];
                     firstX = x;
