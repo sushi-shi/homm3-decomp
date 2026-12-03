@@ -915,7 +915,7 @@ void CChatManager::updateWidgetText(int numLines, textWidget* widget)
     int i;
     for (i = firstMsg; i <= lastMsg; i++) {
         lineCounts[lineNbr] =
-            widget->m_font->LineLength(msgArray[msgNbr].m_text, widget->width);
+            widget->Font->LineLength(msgArray[msgNbr].m_text, widget->width);
         msgNbr = getNextMsgNbr(msgNbr);
         totalLines += lineCounts[lineNbr];
         lineNbr++;
@@ -1084,7 +1084,7 @@ DC_ADDRESS(0x11cd14, 0x50)
 MAC_ADDRESS(0x2127e4, 0x7c)
 int CChatEdit::onFunctionKey(message msg, int toWho)
 {
-    if (m_text.size() > 0)
+    if (Text.size() > 0)
         sendChat(getText(), toWho);
     setupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
@@ -1097,7 +1097,7 @@ DC_ADDRESS(0x11cd64, 0x4a)
 MAC_ADDRESS(0x212860, 0x7c)
 int CChatEdit::onEnter(message msg)
 {
-    if (m_text.size() > 0)
+    if (Text.size() > 0)
         sendChat(getText(), NET_MESSAGE_RECIPIENT_ALL);
     setupDisplayString(
         DATA_COMPGEN(0x00691210, chatEditEmptyText, ""), 0);
@@ -1121,7 +1121,7 @@ DC_ADDRESS(0x11cddc, 0x1a)
 MAC_ADDRESS(0x212928, 0x1c)
 bool CChatEdit::isOpen()
 {
-    if (m_text.size() > 0)
+    if (Text.size() > 0)
         return true;
     return false;
 }

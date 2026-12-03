@@ -5941,7 +5941,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
 
     char* lineStart = gText;
     char* namePos = gText;
-    font* currentFont = m_rolloverText->m_font;
+    font* currentFont = m_rolloverText->Font;
     for (int j = 0; j < MAX_BUILDING_TYPE; ++j) {
         if ((bitNumber[j] & mask) != 0) {
             if (count == 0) {

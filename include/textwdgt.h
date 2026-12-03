@@ -16,11 +16,11 @@
 // teardown is implicit.
 class textWidget : public widget {
 public:
-    std::string m_text;
-    font* m_font;
-    font::TColor m_color;
-    int m_backColor;
-    unsigned int m_justify;
+    std::string Text;
+    font* Font;
+    font::TColor Color;
+    int BackColor;
+    unsigned int Justify;
     textWidget();
     textWidget(int textWidgetX, int textWidgetY, int w, int h, const char* text,
                const char* fontName, font::TColor color, int textWidgetId,
@@ -41,17 +41,17 @@ public:
     VA(0x0057C6D0, 0xAC)
     DC_ADDRESS(0x1473f8, 0x24)
     MAC_ADDRESS(0x005bcc, 0x4c)  // textWidget vtable slot 13 + DC header COMDAT
-    virtual void setText(const char* newText) { m_text = newText; }
+    virtual void setText(const char* newText) { Text = newText; }
 
     // E:\gamedcs\TextWdgt.h:67, class-inline; DC emits this header helper
     // out of line, while Complete inlines the c_str() access into its
     // callers.
     DC_ADDRESS(0x0d8d14, 0x18)
-    const char* getText() { return m_text.c_str(); }
+    const char* getText() { return Text.c_str(); }
 
     // E:\gamedcs\TextWdgt.h:78
     DC_ADDRESS(0x1652f4, 0x6)
-    void setColor(font::TColor newColor) { m_color = newColor; }
+    void setColor(font::TColor newColor) { Color = newColor; }
 };
 
 class CSprite;

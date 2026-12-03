@@ -16,10 +16,10 @@
 DC_ADDRESS(0x164c14, 0x6c)
 textWidget::textWidget() : widget(0, 0, 0, 0, 0, 0)
 {
-    m_font = NULL;
-    m_color = font::PRIMARY;
-    m_backColor = 0;
-    m_justify = font::CENTER_JUSTIFIED;
+    Font = NULL;
+    Color = font::PRIMARY;
+    BackColor = 0;
+    Justify = font::CENTER_JUSTIFIED;
     style = 8;
 }
 
@@ -39,15 +39,15 @@ textWidget::textWidget(int textWidgetX, int textWidgetY, int w, int h, const cha
              static_cast<short>(w), static_cast<short>(h),
              static_cast<short>(textWidgetId), 8)
 {
-    m_font = ResourceManager::GetFont(fontName);
+    Font = ResourceManager::GetFont(fontName);
     // DC textwdgt.cpp:64..65 records the conditional body's lexical scope;
     // the braces stay.
     if (text) {
-        m_text = text;
+        Text = text;
     }
-    m_color = color;
-    m_backColor = backColor;
-    m_justify = justify;
+    Color = color;
+    BackColor = backColor;
+    Justify = justify;
 }
 
 VA(0x005bc3b0, 0x8A)
@@ -55,7 +55,7 @@ DC_ADDRESS(0x164d24, 0x44)
 MAC_ADDRESS(0x1b1550, 0x80)
 textWidget::~textWidget()
 {
-    ResourceManager::Dispose(m_font);
+    ResourceManager::Dispose(Font);
 }
 
 // Original: textWidget::initialize; textwdgt.cpp:102
@@ -68,12 +68,12 @@ void textWidget::initialize(int x, int y, int w, int h, int id, int style,
                              unsigned char focusable)
 {
     widget::initialize(x, y, w, h, id, style);
-    m_font = ResourceManager::GetFont(fontName);
+    Font = ResourceManager::GetFont(fontName);
     if (text) {
-        m_text = text;
+        Text = text;
     }
-    m_justify = justify;
-    m_color = color;
+    Justify = justify;
+    Color = color;
 }
 
 // E:\gamedcs\textwdgt.cpp:120
@@ -181,19 +181,19 @@ void textWidget::draw() const
     if (status & WIDGET_DRAWN) {
         int drawX = x + parentWindow->x;
         int drawY = y + parentWindow->y;
-        if (m_backColor) {
+        if (BackColor) {
             gpWindowManager->screenBitmap->FillRect(
                 drawX, drawY, width, height,
-                g_systemPalette->Palette[m_backColor]);
+                g_systemPalette->Palette[BackColor]);
         }
         int colorScheme;
         if (status & WIDGET_DIMMED)
-            colorScheme = m_color + 2;
+            colorScheme = Color + 2;
         else
-            colorScheme = m_color;
-        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
+            colorScheme = Color;
+        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
                                 drawX, drawY, width, height,
-                                font::TColor(colorScheme), m_justify, -1);
+                                font::TColor(colorScheme), Justify, -1);
     }
 }
 

@@ -2738,7 +2738,7 @@ MAC_ADDRESS(0x186c08, 0x68)
 int CSaveGameEdit::onKeyPress(message* msg)
 {
     int ret = textEntryWidget::onKeyPress(msg);
-    if (strcmpi(m_text.c_str(),
+    if (strcmpi(Text.c_str(),
                  g_newGameFileName) != 0
             && g_singleSelectionWindow->currentMap != -1)
         g_singleSelectionWindow->setCurrentMap(-1, true);
@@ -6249,7 +6249,7 @@ int TSingleSelectionWindow::windowHandler(message& msg)
                 break;
             case KEYCODE_ENTER:
                 if (saveGameMode)
-                    redraw = saveValid(saveGameEdit->m_text.c_str());
+                    redraw = saveValid(saveGameEdit->Text.c_str());
                 break;
             }
         } else if (msg.id == MESSAGE_WIDGET) {

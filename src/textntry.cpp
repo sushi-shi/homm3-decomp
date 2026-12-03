@@ -83,10 +83,10 @@ textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int
     m_displayStart = 0;
     textLines = 1;
     m_maxLength = static_cast<unsigned short>(textSize);
-    m_justify = justification;
+    Justify = justification;
     focus = 0;
     if (text)
-        m_text = text;
+        Text = text;
     if (readType == READ_TYPE_INSET) {
         attributes = 1;
         m_boxX = static_cast<short>(this->x + insetX);
@@ -100,7 +100,7 @@ textEntryWidget::textEntryWidget(int textEntryWidgetX, int textEntryWidgetY, int
         textWidth = this->width;
         textHeight = this->height;
     }
-    cursorIndex = static_cast<unsigned short>(m_text.size());
+    cursorIndex = static_cast<unsigned short>(Text.size());
 }
 
 VA_COMPGEN(0x005ba8f0, 0x21, SCALAR_DELETING_DTOR, textEntryWidget)
@@ -229,7 +229,7 @@ int textEntryWidget::onKeyPress(message* msg)
     char temp[600];
     char save[600];
 
-    strcpy(core, m_text.c_str());
+    strcpy(core, Text.c_str());
     if (cursorIndex > strlen(core))
         cursorIndex = static_cast<unsigned short>(strlen(core));
 
@@ -276,15 +276,15 @@ int textEntryWidget::onKeyPress(message* msg)
                 strcpy(save, core);
                 char pressed = getCharPressed(msg);
                 if (pressed) {
-                    strcpy(temp, m_text.c_str());
-                    m_text = core;
+                    strcpy(temp, Text.c_str());
+                    Text = core;
                     temp[cursorIndex] = pressed;
                     temp[cursorIndex + 1] = 0;
                     strcat(temp, &core[cursorIndex]);
                     strcpy(core, temp);
                     cursorIndex++;
                     if (type != FIELD_68_SCROLLED) {
-                        if (m_font->LineLength(m_text.c_str(), textWidth) > textLines) {
+                        if (Font->LineLength(Text.c_str(), textWidth) > textLines) {
                             strcpy(core, save);
                             cursorIndex--;
                         }
@@ -378,7 +378,7 @@ int textEntryWidget::main(message& msg)
                     break;
                 case WIDGET_GET_TEXT:
                     if (msg.codeY == id) {
-                        msg.m_extraText = const_cast<char*>(m_text.c_str());
+                        msg.m_extraText = const_cast<char*>(Text.c_str());
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                     break;
@@ -424,30 +424,30 @@ void textEntryWidget::draw() const
 
     if (type == FIELD_68_SCROLLED) {
         char shown[600];
-        strcpy(shown, m_text.substr(m_displayStart).c_str());
+        strcpy(shown, Text.substr(m_displayStart).c_str());
         int len = strlen(shown);
-        while (m_font->LineWidth(shown) > textWidth)
+        while (Font->LineWidth(shown) > textWidth)
             shown[--len] = 0;
         if (focus)
-            m_font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
+            Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
                 m_boxX + parentWindow->x, m_boxY + parentWindow->y,
-                textWidth, textHeight, font::TColor(m_color), m_justify, cursorIndex);
+                textWidth, textHeight, font::TColor(Color), Justify, cursorIndex);
         else
-            m_font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
+            Font->DrawBoundedString(shown, gpWindowManager->screenBitmap,
                 m_boxX + parentWindow->x, m_boxY + parentWindow->y,
-                textWidth, textHeight, font::TColor(m_color), m_justify, -1);
+                textWidth, textHeight, font::TColor(Color), Justify, -1);
     } else if (focus) {
-        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
+        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
             m_boxX + parentWindow->x, m_boxY + parentWindow->y,
             textWidth, textHeight,
-            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
-            m_justify, cursorIndex);
+            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
+            Justify, cursorIndex);
     } else {
-        m_font->DrawBoundedString(m_text.c_str(), gpWindowManager->screenBitmap,
+        Font->DrawBoundedString(Text.c_str(), gpWindowManager->screenBitmap,
             m_boxX + parentWindow->x, m_boxY + parentWindow->y,
             textWidth, textHeight,
-            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : m_color),
-            m_justify, -1);
+            font::TColor((status & WIDGET_DIMMED) ? font::PRIMARY_DIM : Color),
+            Justify, -1);
     }
 }
 
@@ -462,27 +462,27 @@ void textEntryWidget::setupDisplayString(char* core, unsigned short inCursorInde
     }
 
     if (inCursorIndex > 0)
-        m_text = std::string(core).substr(0, inCursorIndex);
+        Text = std::string(core).substr(0, inCursorIndex);
     else
-        m_text.erase();
+        Text.erase();
 
     if (strlen(core) > inCursorIndex)
-        m_text.append(core + inCursorIndex);
+        Text.append(core + inCursorIndex);
 
     if (type == FIELD_68_SCROLLED) {
         char shown[300];
         for (;;) {
-            strcpy(shown, m_text.substr(m_displayStart).c_str());
-            if (m_font->LineWidth(shown) <= textWidth)
+            strcpy(shown, Text.substr(m_displayStart).c_str());
+            if (Font->LineWidth(shown) <= textWidth)
                 break;
             shown[inCursorIndex - m_displayStart + 1] = 0;
-            if (m_font->LineWidth(shown) <= textWidth)
+            if (Font->LineWidth(shown) <= textWidth)
                 break;
             m_displayStart++;
         }
         if (m_displayStart > 0) {
-            strcpy(shown, m_text.substr(m_displayStart - 1).c_str());
-            if (m_font->LineWidth(shown) <= textWidth)
+            strcpy(shown, Text.substr(m_displayStart - 1).c_str());
+            if (Font->LineWidth(shown) <= textWidth)
                 m_displayStart--;
         }
     }
@@ -494,7 +494,7 @@ MAC_ADDRESS(0x1b0740, 0x58)
 void textEntryWidget::setText(const char* newText)
 {
     textWidget::setText(newText);
-    cursorIndex = static_cast<unsigned short>(m_text.size());
+    cursorIndex = static_cast<unsigned short>(Text.size());
 }
 
 VA(0x005bba20, 0x22)
