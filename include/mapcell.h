@@ -442,9 +442,9 @@ enum WiseTreePrices {
 };
 
 struct WiseTreeInfo {
-    unsigned int m_id : 5;
-    unsigned int m_visitedBits : 8;
-    WiseTreePrices m_price : 3;
+    unsigned int id : 5;
+    unsigned int visited_bits : 8;
+    WiseTreePrices price : 3;
 };
 SIZE(WiseTreeInfo, 4);
 
@@ -1598,7 +1598,7 @@ inline bool ExtraInfoUnion::treasureIsArtifact() const { return m_treasureInfo.m
 DC_ADDRESS(0x01faa8, 0x12)
 inline WiseTreePrices ExtraInfoUnion::getTreePrice() const
 {
-    return WiseTreePrices(m_treeInfo.m_price);
+    return WiseTreePrices(m_treeInfo.price);
 }
 
 DC_ADDRESS(0x09c950, 0xc)

@@ -4052,9 +4052,9 @@ DC_ADDRESS(0x0abe30, 0x5e)
 MAC_ADDRESS(0x0d6844, 0x60)
 static void randomizeWiseTree(short id, NewmapCell* cell)
 {
-    cell->m_treeInfo.m_id = id;
+    cell->m_treeInfo.id = id;
     cell->clearVisitedBits();
-    cell->m_treeInfo.m_price = WiseTreePrices(random(0, 2));
+    cell->m_treeInfo.price = WiseTreePrices(random(0, 2));
 }
 
 // E:\gamedcs\game.cpp:4691.
