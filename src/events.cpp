@@ -2174,8 +2174,8 @@ void advManager::doEventHero(hero* current_hero, NewmapCell* cell,
 
     hero* target_hero = gpGame->getHero(cell->m_extraInfo);
     if (human_player || target_hero->belongsToHuman()) {
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        gpMouseManager->showPointer(true);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(true);
     }
 
     if (gpGame->onSameTeam(target_hero->playerOwner, g_netLocalGamePos)) {
@@ -4414,8 +4414,8 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     switch (eventType) {
     case ALTAR_OF_SACRIFICE:
         if (human_player) {
-            gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
-            gpMouseManager->showPointer(1);
+            gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+            gpMouseManager->ShowPointer(1);
             {
                 type_sacrifice_window sacrificeWindow(
                     current_hero, gpGame->getLocalPlayerGamePos());
@@ -4570,8 +4570,8 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         doEventGarden(current_hero, cell, human_player);
         break;
     case GARRISON: {
-        gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
-        gpMouseManager->showPointer(1);
+        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(1);
         garrison* thisGarrison = gpGame->getGarrison(cell->m_extraInfo);
         if (!gpGame->onSameTeam(thisGarrison->playerOwner,
                                 g_netLocalGamePos)) {
@@ -4597,8 +4597,8 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         if (!human_player) {
             aiVisitHillFort(current_hero);
         } else {
-            gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
-            gpMouseManager->showPointer(1);
+            gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+            gpMouseManager->ShowPointer(1);
             THillFortWindow hillFortWindow;
             hillFortWindow.centerWindow(-1, -1);
             hillFortWindow.DoModal();
@@ -4826,8 +4826,8 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         doEventSurvivor(current_hero, cell, point, human_player);
         break;
     case SHIPYARD:
-        gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
-        gpMouseManager->showPointer(1);
+        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(1);
         doEventShipyard(cell, point, human_player);
         break;
     case SHRINE1:
@@ -4874,8 +4874,8 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             break;
         type_point heroPos = current_hero->getLocation();
         if (heroPos != point) {
-            gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
-            gpMouseManager->showPointer(1);
+            gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+            gpMouseManager->ShowPointer(1);
             doMapTavern(point);
             advWindow->updateHeroLocators(-1, 1, 1);
         }
@@ -4887,8 +4887,8 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case THIEVES_DEN: {
         if (!human_player)
             break;
-        gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
-        gpMouseManager->showPointer(1);
+        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(1);
         normalDialog((*g_adventureEventText)[
                          ADV_EVENT_TEXT_THIEVES_DEN],
                      1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4903,8 +4903,8 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     }
     case TOWN:
-        gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
-        gpMouseManager->showPointer(1);
+        gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(1);
         townEvent(cell, point, human_player);
         break;
     case TRADING_POST:
@@ -4951,8 +4951,8 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             aiVisitUniversity(current_hero,
                                 cell->getUniversity());
         } else {
-            gpMouseManager->setPointer(0, mouseManager::ADVENTURE_SET);
-            gpMouseManager->showPointer(1);
+            gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
+            gpMouseManager->ShowPointer(1);
             {
                 type_university_window universityWindow(
                     current_hero, cell->getUniversity(), 0);
@@ -5881,11 +5881,11 @@ void advManager::fizzleCenter(int whichSound)
     }
     // Mac uses channel 2 here; Windows retail passes 3.
     launchSample(gText, -1, 3);
-    gpMouseManager->hidePointer();
+    gpMouseManager->HidePointer();
     gpWindowManager->saveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
     completeDraw(false);
     gpWindowManager->fizzleForwardX(0xc0, 0xa0, 0xe0, 0xe0, 0x41);
-    gpMouseManager->showPointer(false);
+    gpMouseManager->ShowPointer(false);
 }
 
 VA(0x004acca0, 0xC3)
@@ -6193,8 +6193,8 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         return winner;
     }
 
-    gpMouseManager->setPointer(2, mouseManager::DEFAULT_SET);
-    gpMouseManager->showPointer(true);
+    gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
+    gpMouseManager->ShowPointer(true);
     gbInCombat = 1;
     int savePlayer = g_netLocalGamePos;
     int saveShowIt = bShowIt;
@@ -6283,8 +6283,8 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     else if (giHighMemBuffer > 900)
         gAdvDisposeLevel = 1;
     gpExec->CallManager(gpCombatManager);
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    gpMouseManager->showPointer(true);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->ShowPointer(true);
     gAdvDisposeLevel = 0;
     if (leftHero)
         leftHero->checkLevel();
@@ -6396,7 +6396,7 @@ combatFinished:
         gbSurrenderWin = 0;
     }
     gbInCombat = 0;
-    gpMouseManager->showPointer(true);
+    gpMouseManager->ShowPointer(true);
     checkEndGame(0);
     return gpCombatManager->winner;
 }

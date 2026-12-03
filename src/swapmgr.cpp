@@ -928,7 +928,7 @@ int swapManager::open(int newPriority)
                      "TradeSel.pcx"));
     gpWindowManager->updateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     id = 0x100;
     priority = newPriority;
@@ -1376,7 +1376,7 @@ void swapManager::handleArtifactClick(long side, long id, bool right_click)
             g_heroScreenDraggedArtifact = oldArtifact;
             ourHero->removeArtifact(slot);
             this->update();
-            gpMouseManager->setPointer(
+            gpMouseManager->SetPointer(
                 g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
             reset();
@@ -1407,7 +1407,7 @@ void swapManager::handleArtifactClick(long side, long id, bool right_click)
             ourHero->offerCombinationArtifactAssembly(slot);
         g_heroScreenDraggedArtifact.type = eArtifactNone;
         this->update();
-        gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
         reset();
     } else if (canModHero(side)) {
         ourHero->removeArtifact(slot);
@@ -1416,7 +1416,7 @@ void swapManager::handleArtifactClick(long side, long id, bool right_click)
             ourHero->offerCombinationArtifactAssembly(slot);
         g_heroScreenDraggedArtifact = oldArtifact;
         this->update();
-        gpMouseManager->setPointer(
+        gpMouseManager->SetPointer(
             g_heroScreenDraggedArtifact.type,
             mouseManager::ARTIFACT_SET);
         reset();
@@ -1442,7 +1442,7 @@ void swapManager::handleBackpackClick(long side, long id, bool right_click)
             ourHero->removeBackpackArtifact(id);
             updateBackpack(side);
             updateAllSlots();
-            gpMouseManager->setPointer(
+            gpMouseManager->SetPointer(
                 g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
         }
@@ -1459,7 +1459,7 @@ void swapManager::handleBackpackClick(long side, long id, bool right_click)
         g_heroScreenDraggedArtifact.type = eArtifactNone;
         updateBackpack(side);
         updateAllSlots();
-        gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
 }
 

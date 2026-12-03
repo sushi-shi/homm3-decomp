@@ -1113,7 +1113,7 @@ void game::overview()
         memset(g_overviewHeroArtifactPage, 0, g_overviewItemCounts[0]);
     }
 
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     g_overWin = new TOverviewWindow();
     if (!g_overWin)

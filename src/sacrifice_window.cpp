@@ -986,7 +986,7 @@ void type_sacrifice_window::pickUpArtifact(
     }
     updateOffering(current_artifact_widget, current_artifact_value,
                     holding_artifact);
-    gpMouseManager->setPointer(holding_artifact.type,
+    gpMouseManager->SetPointer(holding_artifact.type,
                                mouseManager::ARTIFACT_SET);
     updateAllSlots();
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -1008,7 +1008,7 @@ void type_sacrifice_window::putDownArtifact(
     holding_artifact.type = eArtifactNone;
     updateOffering(current_artifact_widget, current_artifact_value,
                     holding_artifact);
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     updateAllSlots();
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

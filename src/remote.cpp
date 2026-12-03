@@ -2036,12 +2036,12 @@ void onPlayerDropUpdateMsg(unsigned long dpid)
                             "OnPlayerDropUpdateMsg (%d)"),
                 dpid);
 
-    gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     CTextDialog dlg(0x12);
     dlg.setup((*g_generalText)[GENERAL_TEXT_PLAYER_DROP_RELOAD],
               medFont);
     dlg.open(0, true);
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     CHourGlass hourGlass(true);
     if (!gpGame->loadGame(gConfig.cCurRemoteSend, 0, 0)) {
@@ -2893,7 +2893,7 @@ void CHourGlass::stop()
     if (m_thread)
         stopMouseThread();
     else
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 }
 
 DC_ADDRESS(0x11f524, 0x2a)
@@ -2903,7 +2903,7 @@ void CHourGlass::start()
     if (m_thread)
         startMouseThread();
     else
-        gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 }
 
 // Original: GetQueueSize; remote.cpp:3142

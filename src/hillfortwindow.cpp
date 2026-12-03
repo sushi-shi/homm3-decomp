@@ -605,7 +605,7 @@ static int HillFortWindowHandler(message& msg)
             return MESSAGE_DISPATCH_CONSUME;
 
         g_hillFortHoverId = hoverID;
-        gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
 
         switch (hoverID) {
         case THillFortWindow::HERO_PORTRAIT_ID:
@@ -646,7 +646,7 @@ static int HillFortWindowHandler(message& msg)
             break;
 
         default:
-            gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             msg.m_extraText = "";
             break;
         }

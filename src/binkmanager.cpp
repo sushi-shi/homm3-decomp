@@ -317,7 +317,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
     if (!g_playingBink.m_bink) {
         result = 0;
     } else {
-        gpMouseManager->hidePointer();
+        gpMouseManager->HidePointer();
         if (vw < 0)
             vw = g_playingBink.m_bink->Width;
         if (vh < 0)
@@ -366,7 +366,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
             gpWindowManager->fadeScreen(1, 4, 0);
         else
             gpWindowManager->updateScreen(updateX, updateY, vw, vh);
-        gpMouseManager->showPointer(false);
+        gpMouseManager->ShowPointer(false);
         result = !aborted;
     }
     return result;

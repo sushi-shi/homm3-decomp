@@ -772,7 +772,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             std::string rollover;
             g_lastImHoverId = id;
             if (id != -1) {
-                gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                     SpellID spell = SpellMap[id - SPELL_0_ID];
                     rollover = get_spell_description(spell, &Hero, 1);
@@ -784,7 +784,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                         rollover = "";
                 }
             } else {
-                gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
                 rollover = "";
             }
 

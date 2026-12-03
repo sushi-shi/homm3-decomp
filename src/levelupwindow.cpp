@@ -51,7 +51,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     g_levelUpWindow = this;
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman())
         giDialogTimeout = GameTime::Get() + 15000;
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     bitmapBorder* bb = new bitmapBorder(
         0, 0, 385, 470, BACKGROUND_ID, "lvlupbkg.pcx", 0x800);
@@ -249,7 +249,7 @@ int TLevelUpWindow::windowHandler(message& msg)
         if (hoverID != g_lastImHoverId) {
             g_lastImHoverId = hoverID;
             if (hoverID != -1)
-                gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
         switch (msg.codeX) {

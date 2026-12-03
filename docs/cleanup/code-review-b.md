@@ -137,7 +137,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | --- | --- | --- |
 | `combatresultswindow.cpp` constructor | justify 0/1/2/5, `heroWindow` type 0x10, icon style 0x10, `m_creatureType != -1` would take `font::*`, `WINDOW_FLAG_SHADOWED`, `ICON_STYLE_PLAIN`, `CREATURE_NONE` | non-exact (99.86%): comments only |
 | `misc.cpp` `readPrefsFromRegistry` | the 800/600 desktop clamp would read `WINDOW_SCREEN_*` | non-exact (95.93%) |
-| `mousemgr.cpp` `update`, `checkUpdate` | 800/600 clipping is the screen extent | `window.h` is not included; adding an include changes the TU |
+| `mousemgr.cpp` `update`, `CheckUpdate` | 800/600 clipping is the screen extent | `window.h` is not included; adding an include changes the TU |
 | `cursor.cpp`, `hero.h` | `m_flags & 0x40000` is the aboard-a-boat bit | no name; header proposal |
 | `cursor.cpp` `validMove` | direction masks 0x83/0x38 (north and south rows) | no name exists |
 | `recruit.cpp` | widget ids 0x1f4..0x230 without enumerators; dialog-exit 0x7800 | header proposals (`EXIT_BUTTON_ID` is class-scoped three times in `townmgr.h`) |

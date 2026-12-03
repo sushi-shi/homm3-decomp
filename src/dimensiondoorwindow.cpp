@@ -94,17 +94,17 @@ int TDimensionDoorWindow::windowHandler(message& msg)
                     gpAdvManager->get_mouse_map_point());
                 if (!(cell->m_flags0011 & 0x100) && !cell->is_trigger) {
                     gpWindowManager->dialogReturn = 1;
-                    gpMouseManager->setPointer(ADV_DIMENSION_DOOR_POINTER,
+                    gpMouseManager->SetPointer(ADV_DIMENSION_DOOR_POINTER,
                         mouseManager::ADVENTURE_SET);
                 } else {
                     gpWindowManager->dialogReturn = 0;
-                    gpMouseManager->setPointer(ADV_ARROW_POINTER,
+                    gpMouseManager->SetPointer(ADV_ARROW_POINTER,
                         mouseManager::ADVENTURE_SET);
                 }
             }
         } else {
             gpWindowManager->dialogReturn = 0;
-            gpMouseManager->setPointer(ADV_ARROW_POINTER,
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER,
                 mouseManager::ADVENTURE_SET);
         }
         break;
@@ -232,17 +232,17 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
                     gpAdvManager->get_mouse_map_point());
                 if (cell->type == BOAT && cell->is_trigger) {
                     gpWindowManager->dialogReturn = 1;
-                    gpMouseManager->setPointer(ADV_SKUTTLE_BOAT_POINTER,
+                    gpMouseManager->SetPointer(ADV_SKUTTLE_BOAT_POINTER,
                         mouseManager::ADVENTURE_SET);
                 } else {
                     gpWindowManager->dialogReturn = 0;
-                    gpMouseManager->setPointer(ADV_ARROW_POINTER,
+                    gpMouseManager->SetPointer(ADV_ARROW_POINTER,
                         mouseManager::ADVENTURE_SET);
                 }
             }
         } else {
             gpWindowManager->dialogReturn = 0;
-            gpMouseManager->setPointer(ADV_ARROW_POINTER,
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER,
                 mouseManager::ADVENTURE_SET);
         }
         break;

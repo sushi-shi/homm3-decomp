@@ -645,7 +645,7 @@ unsigned char combatManager::checkSetMouseDirection(int x, int y, int hex)
         return 0;
 
     last_attack_cursor = m_combatDirections[0][direction];
-    gpMouseManager->setPointer(m_combatDirections[0][direction],
+    gpMouseManager->SetPointer(m_combatDirections[0][direction],
                                mouseManager::COMBAT_SET);
     return 1;
 }
@@ -931,7 +931,7 @@ int combatManager::processCombatMsg(message& msg)
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
             gpWindowManager->convertToHover(msg);
-            gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+            gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
             lastCellIndex = -1;
             lastCommand = -99;
             return MESSAGE_DISPATCH_CONSUME;
@@ -1029,9 +1029,9 @@ int combatManager::processCombatMsg(message& msg)
                 pointerChanged = checkSetMouseDirection(mouseX, mouseY,
                                                         gridIndex);
             } else if (combatCommand == SELECT_CREATURE_SPELL) {
-                gpMouseManager->setPointer(0, mouseManager::SPELL_SET);
+                gpMouseManager->SetPointer(0, mouseManager::SPELL_SET);
             } else {
-                gpMouseManager->setPointer(
+                gpMouseManager->SetPointer(
                     getPointer(combatCommand, gridIndex),
                     mouseManager::COMBAT_SET);
             }
@@ -1105,7 +1105,7 @@ int combatManager::processCombatMsg(message& msg)
             mainWindow->m_creatureSubWindows[1]->UnShow();
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
-            gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+            gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
             viewArmy(getCurrentArmy(), 0);
             resetMouse();
             break;
@@ -1505,7 +1505,7 @@ int combatManager::rightClick(int newIndex)
 
     if (validHex(newIndex)
             && cell[newIndex].HasArmy()) {
-        gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+        gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         viewArmy(cell[newIndex].get_army(), 1);
         resetMouse();
         return 0;
@@ -1579,20 +1579,20 @@ void combatManager::doCommand(int command)
             mainWindow->m_creatureSubWindows[1]->UnShow();
             mainWindow->m_creatureSubWindows[2]->UnShow();
             mainWindow->m_creatureSubWindows[3]->UnShow();
-            gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+            gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
             initiateSpell(static_cast<ESpellId>(spell), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
             resetMouse();
         }
         break;
 
     case const_select_tower_info:
-        gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+        gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         viewCastleBallista(0);
         resetMouse();
         break;
 
     case SELECT_ARMY_INFO:
-        gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+        gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         if (!validHex(lastCellIndex))
             break;
         viewArmy(cell[lastCellIndex].get_army(), 0);
@@ -1811,11 +1811,11 @@ void combatManager::doVictory(int winningGroup)
     if (!isQuickCombat())
         mainWindow->combat_message("", false, false);
     gpMouseManager->bNoChangePointer = 0;
-    gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-    gpMouseManager->showPointer(false);
+    gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+    gpMouseManager->ShowPointer(false);
     // DC command.cpp:2710 follows ShowPointer with this header helper;
     // Complete shares the pointer restoration before its result branches.
-    gpMouseManager->enable();
+    gpMouseManager->Enable();
     if (!isQuickCombat()) {
         gpWindowManager->screenBitmap->Darken(0, 0, WINDOW_SCREEN_WIDTH,
                                                 WINDOW_SCREEN_HEIGHT);
@@ -2137,7 +2137,7 @@ void combatManager::getControl()
 
     if (status == STATUS_ACTIVE
             && !isQuickCombat())
-        gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+        gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
 
     checkChangeSelector();
 
@@ -2271,7 +2271,7 @@ void combatManager::resetMouse()
         return;
     }
 
-    gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+    gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
 }
 
 // Original process_move_then_attack, DC command.cpp:3365: message& msg,
@@ -2385,7 +2385,7 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
     gbProcessingCombatAction = 1;
     if (!isQuickCombat()) {
         if (giNextAction)
-            gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+            gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         updateMouseGrid(-1, 1);
         memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
         if (updateGrid(0, 0))

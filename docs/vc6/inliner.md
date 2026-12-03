@@ -547,7 +547,7 @@ carrier only where the cost the carrier supplies is at most that:
 
 | carrier | Dreamcast | as `assert` | without | verdict |
 |---|---|---|---|---|
-| TCSLock (mousemgr) | 292..293 unrecorded | 41 > 40: exact | 39: checkUpdate 96.73 | assert |
+| TCSLock (mousemgr) | 292..293 unrecorded | 41 > 40: exact | 39: CheckUpdate 96.73 | assert |
 | hero::giveSS | 4628..4631 | exact | checkLevel 51.95, setSS 3.8, initialize | assert |
 | hero::getHeroSpellBonus (2) | 6429..6430 | exact | modifySpellDamage 32.59 | asserts |
 | CDPlayHeroes::compressMsg | 426 only | exact | exact | removed: neither line table nor codegen needs it |

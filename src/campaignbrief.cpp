@@ -854,7 +854,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     }
 
     Select(m_selectedScenario);
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     g_campaignBriefReady = 1;
 }
 

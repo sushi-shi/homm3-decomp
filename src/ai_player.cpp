@@ -3607,11 +3607,11 @@ DC_ADDRESS(0x034164, 0x90)
 MAC_ADDRESS(0x033a78, 0x80)
 static void considerHidingMouse(hero* current_hero, int direction)
 {
-    if (gpMouseManager->isVis()
+    if (gpMouseManager->IsVis()
         && gpAdvManager->getMoveShowIt(current_hero, direction)) {
         int saveDraw = bShowIt;
         bShowIt = 1;
-        gpMouseManager->hidePointer();
+        gpMouseManager->HidePointer();
         bShowIt = saveDraw;
     }
 }

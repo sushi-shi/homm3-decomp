@@ -610,7 +610,7 @@ unsigned __stdcall processMouse(void* nothing)
 {
     while (WaitForSingleObject(g_endMouseThreadEvent, 41) == WAIT_TIMEOUT &&
            !g_shutDownDone)
-        gpMouseManager->checkUpdate();
+        gpMouseManager->CheckUpdate();
     _endthreadex(0);
     return 0;
 }
@@ -623,7 +623,7 @@ void startMouseThread()
     unsigned threadId;
 
     if (!g_mouseThread) {
-        gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
         g_endMouseThreadEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
         if (g_endMouseThreadEvent) {
             gpSoundManager->serviceSounds();
@@ -651,7 +651,7 @@ void stopMouseThread()
         g_mouseThread = NULL;
         CloseHandle(g_endMouseThreadEvent);
         g_endMouseThreadEvent = NULL;
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     }
 }
 
@@ -5371,7 +5371,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
             ? RMG_MAP_ARMAGEDDONS_BLADE
             : RMG_MAP_RESTORATION_OF_ERATHIA;
 
-    gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
     startMouseThread();
 
     {
@@ -5407,7 +5407,7 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
     }
 
     stopMouseThread();
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     switch (result) {
     case RANDOM_MAP_OK:
@@ -5591,7 +5591,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
         if (saveGameMode) {
             *exitFlag = saveValid(saveGameEdit->GetText());
             if (*exitFlag)
-                gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+                gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
         } else {
             *exitFlag = onBeginGame();
         }
@@ -7733,7 +7733,7 @@ bool TSingleSelectionWindow::onBeginGame()
         }
     }
 
-    gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 
     if (gbRemoteOn) {
         DPSESSIONDESC2* sessionDesc = g_dPlay->getCurrSession();

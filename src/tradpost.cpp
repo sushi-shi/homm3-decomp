@@ -1474,8 +1474,8 @@ static void doMarket()
 
     g_marketWindowX = 0x64;
     g_marketWindowY = 3;
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    gpMouseManager->showPointer(true);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->ShowPointer(true);
 
     while (g_marketWindow != MARKET_COMMAND_ID) {
         switch (g_marketWindow) {

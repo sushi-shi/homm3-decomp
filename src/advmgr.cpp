@@ -799,7 +799,7 @@ int advManager::open(int newPriority)
     id = 0x400;
     strcpy(cMgrName,
            DATA_COMPGEN(0x00660294, advManagerMgrName, "advManager"));
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     if (g_dPlay) {
         pNetMsgHandler = new CAdvMgrNetMsgHandler();
@@ -1058,7 +1058,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                 hideRoute(1, 0, 1);
             }
 
-            gpMouseManager->hidePointer();
+            gpMouseManager->HidePointer();
             gpInputManager->Flush();
 
             // Before normalization: bBreak.
@@ -1116,7 +1116,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
             }
 
             forceNewHover();
-            gpMouseManager->showPointer(true);
+            gpMouseManager->ShowPointer(true);
             gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
             checkDimHero();
@@ -1125,7 +1125,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
 
     case ADV_COMMAND_VIEW_OBSCURED_TOWN:
         demobilizeCurrHero(false, true);
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         newTown = currHero->getObscuredTown();  // DC 1398, Mac 0x8920 call it directly
         newTown->view(0);
         eventCell = NULL;
@@ -1134,7 +1134,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
     case ADV_COMMAND_VIEW_TOWN:
         if (g_currentPlayer->isLocalHuman())
             demobilizeCurrHero(false, true);
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         {
             // Before normalization: localPlayer.
             playerData* viewingPlayer = gpGame->getLocalPlayer();
@@ -1155,7 +1155,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
         if (viewingPlayer && viewingPlayer->m_currHeroId != -1) {
             // Before normalization: currHero.
             hero* currentHero = gpGame->getHero(viewingPlayer->m_currHeroId);
-            gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             if (gbLowMemory)
                 setEnvironmentOrigin(type_point(-1, -1, 0), 1);
             trimLoopingSounds(0);
@@ -1186,8 +1186,8 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
     }
 
     case ADV_COMMAND_SHIPYARD: {
-        gpMouseManager->showPointer(false);
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->ShowPointer(false);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         doEventShipyard(getCell(get_mouse_map_point()), get_mouse_map_point(),
                         g_currentPlayer->isLocalHuman());
         updateRadar(true, true, false, false, false);
@@ -1510,7 +1510,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case KEYCODE_I:
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpGame->ShowScenInfo();
         if (gpWindowManager->dialogReturn != SYSOPT_CAMPAIGN_BRIEF_RESTART)
             break;
@@ -1566,7 +1566,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
 
             hideRoute(1, 1, 1);
 
-            gpMouseManager->hidePointer();
+            gpMouseManager->HidePointer();
             walker->targetX = walker->mapX + normalDirTable[moveDir].m_x;
             walker->targetY = walker->mapY + normalDirTable[moveDir].m_y;
             walker->targetZ = walker->mapZ;
@@ -1574,7 +1574,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
             peventCell = moveHero(moveDir, true, walkTrigger, &noMove, false,
                                    &foughtBattle, false);
             advWindow->updateHeroLocator(-1, true, true);
-            gpMouseManager->showPointer(true);
+            gpMouseManager->ShowPointer(true);
             gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
             if (peventCell) {
@@ -1778,8 +1778,8 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         int fadeOut = 1;
         if (giOverviewReturnAction == OVERVIEW_EXIT_TOWN) {
             demobilizeCurrHero(false, true);
-            gpMouseManager->showPointer(true);
-            gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->ShowPointer(true);
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             gpGame->getTown(giOverviewReturnActionExtra)->view(1);
             fadeOut = 0;
         } else if (gbLowMemory) {
@@ -3553,7 +3553,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
                     advCommand = thisPlayer->currTown == -1
                         ? ADV_COMMAND_SELECT_TOWN
                         : ADV_COMMAND_VIEW_TOWN;
-                    gpMouseManager->setPointer(
+                    gpMouseManager->SetPointer(
                         ADV_TOWN_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     return 1;
                 }
@@ -3563,7 +3563,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
                 class hero* hero = gpGame->getHero(currCell->m_extraInfo);
                 if (gpGame->isLocalHuman(hero->playerOwner)
                     && hero->playerOwner == g_netLocalGamePos) {
-                    gpMouseManager->setPointer(
+                    gpMouseManager->SetPointer(
                         ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     advCommand = thisPlayer->m_currHeroId == -1
                         ? ADV_COMMAND_SELECT_HERO
@@ -3574,18 +3574,18 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
             }
             }
         } else {
-            gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
             return 1;
         }
 
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         return 1;
     }
 
-    if (gpMouseManager->getFrame() < HOVER_SCROLL_POINTER_FIRST
-        || gpMouseManager->getFrame() > HOVER_SCROLL_POINTER_LAST
+    if (gpMouseManager->GetFrame() < HOVER_SCROLL_POINTER_FIRST
+        || gpMouseManager->GetFrame() > HOVER_SCROLL_POINTER_LAST
         || !mouseInScrollZone())
-        gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+        gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     advWindow->processHover(mouseX, mouseY);
     return 1;
@@ -3688,7 +3688,7 @@ int advManager::processHover(int mouseX, int mouseY)
 
             if (!last_map_hover.isValid()
                 || !(getMapExtra(last_map_hover) & g_curPlayerBit)) {
-                gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
             }
 
@@ -3698,7 +3698,7 @@ int advManager::processHover(int mouseX, int mouseY)
             if (g_currentPlayer->m_currHeroId != -1
                 && gpGame->getHero(g_currentPlayer->m_currHeroId)->mapZ
                    != last_map_hover.z) {
-                gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
             }
 
@@ -3709,7 +3709,7 @@ int advManager::processHover(int mouseX, int mouseY)
                         currCell->getTriggerCell()->getMapExtraInfo());
                     if (gpGame->onSameTeam(currentTown->playerOwner, g_netLocalGamePos)
                         || DebugViewAll) {
-                        gpMouseManager->setPointer(ADV_TOWN_INFO_POINTER,
+                        gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER,
                                                    mouseManager::ADVENTURE_SET);
                         advCommand = ADV_COMMAND_VIEW_TOWN;
                         return 1;
@@ -3718,7 +3718,7 @@ int advManager::processHover(int mouseX, int mouseY)
 
                 if (currCell->type == HERO
                     && gpGame->getHero(currCell->m_extraInfo)->playerOwner == g_netLocalGamePos) {
-                    gpMouseManager->setPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
+                    gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     advCommand = ADV_COMMAND_VIEW_HERO;
                     return 1;
                 }
@@ -3729,18 +3729,18 @@ int advManager::processHover(int mouseX, int mouseY)
                         currCell->getTriggerCell()->getMapExtraInfo();
                     if (gpGame->onSameTeam(cellExtra.m_shipyardInfo.owner,
                                            g_netLocalGamePos)) {
-                        gpMouseManager->setPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
+                        gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
                         advCommand = ADV_COMMAND_SHIPYARD;
                         return 1;
                     }
                 }
 
-                gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 return 1;
             } else {
                 hero* currHero = gpGame->getCurrHero();
                 if (currHero->getLocation() == last_map_hover) {
-                    gpMouseManager->setPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
+                    gpMouseManager->SetPointer(ADV_HERO_INFO_POINTER, mouseManager::ADVENTURE_SET);
                     advCommand = ADV_COMMAND_VIEW_HERO;
                     return 1;
                 }
@@ -3751,7 +3751,7 @@ int advManager::processHover(int mouseX, int mouseY)
                             currCell->getTriggerCell()->getMapExtraInfo());
                         if (gpGame->onSameTeam(currentTown->playerOwner, g_netLocalGamePos)
                             || DebugViewAll) {
-                            gpMouseManager->setPointer(ADV_TOWN_INFO_POINTER,
+                            gpMouseManager->SetPointer(ADV_TOWN_INFO_POINTER,
                                                        mouseManager::ADVENTURE_SET);
                             advCommand = ADV_COMMAND_SELECT_TOWN;
                             return 1;
@@ -3762,14 +3762,14 @@ int advManager::processHover(int mouseX, int mouseY)
                             currCell->getTriggerCell()->getMapExtraInfo();
                         if (gpGame->onSameTeam(cellExtra.m_shipyardInfo.owner,
                                                g_netLocalGamePos)) {
-                            gpMouseManager->setPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
+                            gpMouseManager->SetPointer(ADV_BOAT_POINTER, mouseManager::ADVENTURE_SET);
                             advCommand = ADV_COMMAND_SHIPYARD;
                             return 1;
                         }
                     }
 
                     gpSearchArray->clearPath();
-                    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                     return 1;
                 }
 
@@ -3779,7 +3779,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     && (currCell->type != BOAT || !currCell->is_trigger)
                     && (currCell->type != SHIPWRECK || !currCell->is_trigger)) {
                     gpSearchArray->clearPath();
-                    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                     return 1;
                 }
 
@@ -3787,7 +3787,7 @@ int advManager::processHover(int mouseX, int mouseY)
                     && currCell->GroundSet != eTerrainWater
                     && currCell->type != ANCHOR_POINT) {
                     gpSearchArray->clearPath();
-                    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                     return 1;
                 }
 
@@ -3863,16 +3863,16 @@ int advManager::processHover(int mouseX, int mouseY)
                 if (cursorType == BOAT
                     && new_cursor == ADV_BOAT_EVENT_POINTER)
                     mouseOffset = turns;
-                gpMouseManager->setPointer(mouseOffset + new_cursor,
+                gpMouseManager->SetPointer(mouseOffset + new_cursor,
                                            mouseManager::ADVENTURE_SET);
                 return 1;
             }
         }
     } else {
-        if (gpMouseManager->getFrame() < HOVER_SCROLL_POINTER_FIRST
-            || gpMouseManager->getFrame() > HOVER_SCROLL_POINTER_LAST
+        if (gpMouseManager->GetFrame() < HOVER_SCROLL_POINTER_FIRST
+            || gpMouseManager->GetFrame() > HOVER_SCROLL_POINTER_LAST
             || !mouseInScrollZone())
-            gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         advWindow->processHover(mouseX, mouseY);
     }
     return 1;
@@ -7816,7 +7816,7 @@ bool saveGame(bool bCampaignWinMode)
                 humanCount++;
         }
     }
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     if (gbInCampaign)
         sprintf(g_saveGameSuffix,
@@ -8422,7 +8422,7 @@ void advManager::forceNewHover()
     if (g_currentPlayer->isLocalHuman()) {
         int x;
         int y;
-        gpMouseManager->mouseCoords(x, y);
+        gpMouseManager->MouseCoords(x, y);
         lastHoverX = -1;
         processHover(x, y);
     }
@@ -8479,7 +8479,7 @@ void advManager::screenScroll(int iDir, int bChangeMouse)
     }
 
     if (bChangeMouse)
-        gpMouseManager->setPointer(iDir + ADV_SCROLL_POINTER,
+        gpMouseManager->SetPointer(iDir + ADV_SCROLL_POINTER,
                                    mouseManager::ADVENTURE_SET);
 
     if (newMapOriginX < -HERO_VIEW_TILE_X)
@@ -8514,7 +8514,7 @@ void advManager::checkScreenScroll()
     int dir = noScrollDirection;
     int x;
     int y;
-    gpMouseManager->mouseCoords(x, y);
+    gpMouseManager->MouseCoords(x, y);
 
     if (x >= 0 && x < WINDOW_SCREEN_WIDTH && y >= 0
         && y < WINDOW_SCREEN_HEIGHT) {
@@ -8549,10 +8549,10 @@ void advManager::checkScreenScroll()
         int origX = map_origin.x;
         int origY = map_origin.y;
         screenScroll(dir, 1);
-        if (gpMouseManager->getFrame() >= ADV_SCROLL_POINTER
-            && gpMouseManager->getFrame() <= ADV_SCROLL_NORTHWEST
+        if (gpMouseManager->GetFrame() >= ADV_SCROLL_POINTER
+            && gpMouseManager->GetFrame() <= ADV_SCROLL_NORTHWEST
             && origX == map_origin.x && origY == map_origin.y)
-            gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     } else {
         g_lastMapScrollTime = GameTime::Get();
     }
@@ -8566,7 +8566,7 @@ int advManager::mouseInScrollZone()
 {
     int rx;
     int ry;
-    gpMouseManager->mouseCoords(rx, ry);
+    gpMouseManager->MouseCoords(rx, ry);
     if (rx < 0 || rx >= WINDOW_SCREEN_WIDTH || ry < 0
         || ry >= WINDOW_SCREEN_HEIGHT)
         return 0;
@@ -8639,7 +8639,7 @@ void popupPlayerTurnInfo()
 
     gpSoundManager->stopMP3();
     SetForegroundWindow(hwndApp);
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     if (!g_currentPlayer->isLocalHuman())
         gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, -1);
@@ -9006,7 +9006,7 @@ DC_ADDRESS(0x01e068, 0x2f8)
 MAC_ADDRESS(0x01b408, 0x2b0)  // anchor-callee
 void advManager::viewPuzzle()
 {
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     demobilizeCurrHero(false, true);
     int pos = gpGame->getLocalPlayerGamePos();
     gpGame->setupPuzzlePieces(pos, 0);
@@ -9064,7 +9064,7 @@ MAC_ADDRESS(0x01b798, 0x12c)
 void advManager::doAdventureOptions()
 {
     trimLoopingSounds(4);
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     unsigned char bSaveMobile = bCurHeroMobile;
     demobilizeCurrHero(false, true);
@@ -9104,7 +9104,7 @@ bool advManager::doSystemOptions()
 {
     int result = -1;
     trimLoopingSounds(4);
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     unsigned char saveMobile = bCurHeroMobile;
     int walkSpeed = gConfig.walkSpeed[1];

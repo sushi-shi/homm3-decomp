@@ -130,7 +130,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             if (gpMouseManager) {
                 unsigned char minimized = HIWORD(messageParam) != 0;
                 if ((IsIconic(hwndApp) != 0) != minimized)
-                    gpMouseManager->reset();
+                    gpMouseManager->Reset();
             }
             return 0;
         case WM_MOVE:
@@ -196,7 +196,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                     gpSoundManager->resumeSamples();
                     if (!gbRemoteOn)
                         videoResume();
-                    gpMouseManager->showSystemCursor(false);
+                    gpMouseManager->ShowSystemCursor(false);
                     g_appDeactivated = 0;
                 }
             } else {
@@ -206,7 +206,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                 if (!gbRemoteOn)
                     videoPause();
                 if (!g_appDeactivated)
-                    gpMouseManager->showSystemCursor(true);
+                    gpMouseManager->ShowSystemCursor(true);
                 g_appDeactivated = 1;
             }
             return 0;
@@ -271,10 +271,10 @@ LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
     command = LOWORD(messageParam);
     switch (command) {
         case KBWIN_MENU_ABOUT:
-            gpMouseManager->showSystemCursor(true);
+            gpMouseManager->ShowSystemCursor(true);
             DialogBoxParamA(g_instance, MAKEINTRESOURCEA(0x67), window,
                 (DLGPROC)appAbout, 0);
-            gpMouseManager->showSystemCursor(false);
+            gpMouseManager->ShowSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
             if (gConfig.wc.bFullScreen)

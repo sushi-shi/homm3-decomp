@@ -1088,7 +1088,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
     if (!SmackManager::g_playingSmack.m_smack) {
         result = 0;
     } else {
-        gpMouseManager->hidePointer();
+        gpMouseManager->HidePointer();
         if (viewWidth < 0)
             viewWidth = SmackManager::g_playingSmack.m_smack->Width;
         if (viewHeight < 0)
@@ -1132,7 +1132,7 @@ static unsigned char playSmackerCore(int id, int x, int y, int w, int h)
             gpWindowManager->fadeScreen(1, 4, 0);
         else
             gpWindowManager->updateScreen(videoPosition.x, videoPosition.y, viewWidth, viewHeight);
-        gpMouseManager->showPointer(false);
+        gpMouseManager->ShowPointer(false);
         result = !aborted;
     }
     return result;

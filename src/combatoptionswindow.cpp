@@ -213,7 +213,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     getWidget(ANIMATE_SPELLBOOK_ID)->send_message(
         widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
 
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 }
 
 VA_COMPGEN(0x0046f6d0, 0x21, SCALAR_DELETING_DTOR, TCombatOptionsWindow)

@@ -187,7 +187,7 @@ void DoQuestLog(int player)
 {
     message msg;
 
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     g_questLogWindow = new TQuestLogWindow;
     if (!g_questLogWindow)

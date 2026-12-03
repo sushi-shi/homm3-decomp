@@ -606,7 +606,7 @@ int TViewArmyWindow::windowHandler(message& msg)
             const char* rollover = "";
             g_lastViewArmyHoverId = hoverID;
             if (hoverID != -1) {
-                gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);
                 if (helpID >= 0) {
                     if (hoverID >= AFFECTING_SPELLS_0_ID
@@ -640,7 +640,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                     }
                 }
             } else {
-                gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             }
             RolloverWidget->setText(rollover);
             drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);

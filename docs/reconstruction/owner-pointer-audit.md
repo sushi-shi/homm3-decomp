@@ -124,7 +124,7 @@ monster definition; its usable contract requires a matching definition.
 Changing the failure result to null alone would change retail behavior without
 making the caller safe. No such partial fix or invented assertion was added.
 
-`mouseManager::loadFrame` (`0x50d8b0`) passes an old 108-byte `DDSURFACEDESC`
+`mouseManager::LoadFrame` (`0x50d8b0`) passes an old 108-byte `DDSURFACEDESC`
 through a `DDSURFACEDESC2*` cast to a surface-v4 `Lock` slot. Retail explicitly
 zeros and publishes size `0x6c` and uses the old field offsets. Unlike the
 incorrect global pixel-format prefix, this is a versioned ABI discrepancy:

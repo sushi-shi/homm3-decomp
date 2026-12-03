@@ -74,8 +74,8 @@ int heroWindowManager::open(int newPriority)
     tempRect.bottom = WINDOW_SCREEN_HEIGHT;
     robAppBlit(&tempRect);
 
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
-    gpMouseManager->showPointer(true);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->ShowPointer(true);
 
     priority = newPriority;
     id = 32;
@@ -419,7 +419,7 @@ DC_ADDRESS(0x19b0fc, 0xf2)
 MAC_ADDRESS(0x20dd08, 0x224)
 void heroWindowManager::doQuickView(heroWindow* window)
 {
-    gpMouseManager->hidePointer();
+    gpMouseManager->HidePointer();
     try {
         sleepAllWindows(1);
         try {
@@ -460,10 +460,10 @@ void heroWindowManager::doQuickView(heroWindow* window)
         }
         sleepAllWindows(0);
     } catch (...) {
-        gpMouseManager->showPointer(false);
+        gpMouseManager->ShowPointer(false);
         throw;
     }
-    gpMouseManager->showPointer(false);
+    gpMouseManager->ShowPointer(false);
 }
 
 VA(0x00602bd0, 0x7C)
@@ -473,7 +473,7 @@ void heroWindowManager::updateScreen(int x, int y, int width, int height)
 {
     if (isWaitingForFadeIn)
         return;
-    gpMouseManager->disable();  // DC 0x19b280; no mutation in release.
+    gpMouseManager->Disable();  // DC 0x19b280; no mutation in release.
     pollSound();
     if (x < 0)
         x = 0;
@@ -484,7 +484,7 @@ void heroWindowManager::updateScreen(int x, int y, int width, int height)
     if (y + height > WINDOW_SCREEN_HEIGHT)
         height = WINDOW_SCREEN_HEIGHT - y;
     blitToScreenWithPointer(x, y, width, height);
-    gpMouseManager->enable();  // DC winmgr.cpp:899.
+    gpMouseManager->Enable();  // DC winmgr.cpp:899.
     pollSound();
 }
 
@@ -513,14 +513,14 @@ void heroWindowManager::fadeScreen(int inOut, int speed, unsigned char expect_fa
 {
     if (inOut == 1) {
         if (expect_fadein)
-            gpMouseManager->hidePointer();
+            gpMouseManager->HidePointer();
         fadeToBlack(speed, expect_fadein);
         if (expect_fadein)
             isWaitingForFadeIn = 1;
     } else {
         fadeFromBlack(speed);
         if (isWaitingForFadeIn)
-            gpMouseManager->showPointer(false);
+            gpMouseManager->ShowPointer(false);
         isWaitingForFadeIn = 0;
     }
 }
@@ -964,7 +964,7 @@ void heroWindowManager::fadeToBlack(int speed, unsigned char expect_fadein)
 
     // DC winmgr.cpp:1793 calls mouseManager::Disable after Grab; its result
     // is unused.
-    gpMouseManager->disable();
+    gpMouseManager->Disable();
 
     for (int shift = 0; shift < 3; shift++) {
         unsigned long nextFadeTime = GameTime::Get() + fadePeriod;

@@ -179,12 +179,12 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
             g_lastImHoverId = hoverID;
             const char* rollover = "";
             if (hoverID != -1) {
-                gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
                 int helpID = convertID2HelpID(hoverID);
                 if (helpID != -1)
                     rollover = gAdventureOptionsHelp[helpID].Rollover;
             } else {
-                gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+                gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             }
             RolloverWidget->setText(rollover);
             drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

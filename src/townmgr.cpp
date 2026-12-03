@@ -4085,8 +4085,8 @@ void doMonsterJoinDialog(hero* inHero, TCreatureType type, int amount)
     monsters.add(type, amount, -1);
 
     type_monster_join_window joinWindow(inHero, &monsters, 0);
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    gpMouseManager->showPointer(true);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->ShowPointer(true);
     joinWindow.doModal(false);
 }
 
@@ -4096,8 +4096,8 @@ MAC_ADDRESS(0x1cd214, 0x84)
 void doMonsterJoinDialog(hero* inHero, armyGroup* monsters, int flags)
 {
     type_monster_join_window monster_window(inHero, monsters, flags);
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    gpMouseManager->showPointer(true);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->ShowPointer(true);
     monster_window.doModal(false);
 }
 

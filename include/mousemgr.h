@@ -83,22 +83,22 @@ public:
     virtual void close();  // slot 1, retail 0x50cc40
     virtual int main(message& msg);  // slot 2, folded onto 0x4ec560
     virtual ~mouseManager();
-    void hidePointer();
-    void showPointer(bool force);
-    void setPointer(int new_frame, EPointerSet new_set);
-    void mouseCoords(int& x, int& y);
-    void update(bool bForceIt);
-    void checkUpdate();
+    void HidePointer();
+    void ShowPointer(bool force);
+    void SetPointer(int new_frame, EPointerSet new_set);
+    void MouseCoords(int& x, int& y);
+    void Update(bool bForceIt);
+    void CheckUpdate();
 
     // E:\gamedcs\MouseMgr.h:210/215. Dreamcast emits these header helpers in
     // kb.obj/adventuremapwindow.obj; Complete inlines both.
     // DC MouseMgr.h:189-200 (Enable/Disable) returns DisableCount without
     // mutating it in this build. SetPointer discards both results.
     DC_ADDRESS(0x01f0d0, 0xe)
-    int enable() { return DisableCount; }
+    int Enable() { return DisableCount; }
 
     DC_ADDRESS(0x01f0e0, 0xe)
-    int disable() { return DisableCount; }
+    int Disable() { return DisableCount; }
 
 private:
 
@@ -109,13 +109,13 @@ private:
 public:
 
     DC_ADDRESS(0x01f0f0, 0xe)
-    int getFrame() const
+    int GetFrame() const
     {
         return Frame;
     }
 
     DC_ADDRESS(0x0e6eb4, 0x6)
-    EPointerSet getSet() const
+    EPointerSet GetSet() const
     {
         return Set;
     }
@@ -123,26 +123,26 @@ public:
     // Dreamcast mousemgr.h:221. MoveHero and RestoreMouse retain this source
     // helper (the iHideCount test). ?IsVis@mouseManager@@QBA_NXZ proves bool.
     DC_ADDRESS(0x038064, 0xa)
-    bool isVis() const { return iHideCount == 0; }
+    bool IsVis() const { return iHideCount == 0; }
 
 private:
-    void saveAndDraw(IDirectDrawSurface* dstSurface,
+    void SaveAndDraw(IDirectDrawSurface* dstSurface,
                      IDirectDrawSurface* saveSurface,
                      const RECT& dstRect, int x, int y);
-    void restoreUnderlying(IDirectDrawSurface* surface,
+    void RestoreUnderlying(IDirectDrawSurface* surface,
                            const RECT& dstRect);
     // DC mousemgr.cpp:934; ordinary helper used by Update and ShowPointer.
-    void getPointerPosition();
+    void GetPointerPosition();
 
 public:
     // DC wingraph.cpp:1789 directly calls LoadFrame after GetFrame;
     // retail 0x601a00 retains that call. Preserve this specific friend.
     friend unsigned char ddSetFullScreenStatus(int newStatus);
-    void showSystemCursor(bool show_it);
-    void reset();                 // 0x50cc80
+    void ShowSystemCursor(bool show_it);
+    void Reset();                 // 0x50cc80
 
 private:
-    void loadFrame(int new_frame);
+    void LoadFrame(int new_frame);
 };
 
 // Retail .bss 0x699260 (DC ?gpMouseManager@@3PAVmouseManager@@A).

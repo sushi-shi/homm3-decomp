@@ -25,7 +25,7 @@ DATA(0x0069ca22) static unsigned char g_mouseInUpdate;
 // DC's MouseSurface family uses Surface4/DDSURFACEDESC2. Complete instead
 // creates all three through IDirectDraw::CreateSurface in ddInitGraphics
 // (0x6014f0 +0x21d/+0x2bd/+0x310), without QueryInterface. They are v1
-// surfaces, matching loadFrame's retail 108-byte DDSURFACEDESC. A v4 cast
+// surfaces, matching LoadFrame's retail 108-byte DDSURFACEDESC. A v4 cast
 // was an incorrect cross-platform type bridge, not an SDK size exception.
 DATA(0x006aacc4) IDirectDrawSurface* g_ddsMouseSurface;
 DATA(0x006aacc8) IDirectDrawSurface* g_ddsMouseSaveSurface;
@@ -109,7 +109,7 @@ public:
     // DC records only frame line 291 and closing line 294; the unrecorded
     // 292..293 hold the non-null invariant and the member store. The
     // release-build assert is what keeps this constructor a call inside
-    // checkUpdate's nested hidePointer expansion; its text is not recovered.
+    // CheckUpdate's nested HidePointer expansion; its text is not recovered.
     VA(0x0050d890, 0x19)  // byte-identified out-of-line copy
     DC_ADDRESS(0x0ff7e0, 0x20)
     TCSLock(CRITICAL_SECTION* lpCriticalSection) {
@@ -160,7 +160,7 @@ MAC_ADDRESS(0x216e8c, 0x88)
 int mouseManager::open(int newPriority)
 {
     bNoChangePointer = 0;
-    reset();
+    Reset();
     ShowCursor(0);
     SystemPointerIsOn = 0;
     id = 0x40;
@@ -190,7 +190,7 @@ void mouseManager::close()
 VA(0x0050cc80, 0x1B)
 DC_ADDRESS(0x0feafc, 0x1a)
 MAC_ADDRESS(0x216f90, 0x28)
-void mouseManager::reset()
+void mouseManager::Reset()
 {
     LastDraw.left = 0;
     LastDraw.top = 0;
@@ -214,7 +214,7 @@ int mouseManager::main(message& msg)
 VA(0x0050cca0, 0xE0)
 DC_ADDRESS(0x0feb1c, 0x136)
 MAC_ADDRESS(0x216fc0, 0x160)
-void mouseManager::setPointer(int new_frame, mouseManager::EPointerSet new_set)
+void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
 {
     TCSLock lock(&CriticalSection);
     if (status != STATUS_ACTIVE)
@@ -225,7 +225,7 @@ void mouseManager::setPointer(int new_frame, mouseManager::EPointerSet new_set)
         return;
     g_mouseSetPointerBusy = 1;
     Busy++;
-    disable();
+    Disable();
     if (new_set != SAME_SET && new_set != Set) {
         Set = new_set;
         if (Sprite)
@@ -235,19 +235,19 @@ void mouseManager::setPointer(int new_frame, mouseManager::EPointerSet new_set)
     }
     if (new_frame < 0) {
         Busy--;
-        enable();
+        Enable();
         g_mouseSetPointerBusy = 0;
         return;
     }
     if (new_frame == Frame) {
         Busy--;
-        enable();
+        Enable();
         g_mouseSetPointerBusy = 0;
         return;
     }
-    loadFrame(Set == SPELL_SET ? 0 : new_frame);
-    enable();
-    update(true);
+    LoadFrame(Set == SPELL_SET ? 0 : new_frame);
+    Enable();
+    Update(true);
     Busy--;
     g_mouseSetPointerBusy = 0;
 }
@@ -262,7 +262,7 @@ void mouseManager::setPointer(int new_frame, mouseManager::EPointerSet new_set)
 VA(0x0050cd90, 0x770)
 DC_ADDRESS(0x0fec54, 0x5d8)
 MAC_ADDRESS(0x217120, 0x62c)  // anchor-global
-void mouseManager::update(bool bForceIt)
+void mouseManager::Update(bool bForceIt)
 {
     TCSLock lock(&CriticalSection);
     // The new rectangle belongs to the outer procedure scope.
@@ -273,7 +273,7 @@ void mouseManager::update(bool bForceIt)
     g_mouseInUpdate = 1;
 
     if (!bForceIt)
-        getPointerPosition();
+        GetPointerPosition();
 
     if (iHideCount > 0 && !bForceIt) {
         g_mouseInUpdate = 0;
@@ -340,7 +340,7 @@ void mouseManager::update(bool bForceIt)
 
         newRect = frontRect;
         OffsetRect(&newRect, -windowOrigin.x, -windowOrigin.y);
-        saveAndDraw(g_ddsPrimary,
+        SaveAndDraw(g_ddsPrimary,
             g_ddsMouseScratchSurface, frontRect,
             ImageX + windowOrigin.x, ImageY + windowOrigin.y);
 
@@ -353,7 +353,7 @@ void mouseManager::update(bool bForceIt)
             LastDraw.top = 0;
         if (LastDraw.bottom > static_cast<long>(surfaceDesc.dwHeight))
             LastDraw.bottom = surfaceDesc.dwHeight;
-        restoreUnderlying(g_ddsPrimary,
+        RestoreUnderlying(g_ddsPrimary,
             LastDraw);
 
         RECT copyRect;
@@ -404,7 +404,7 @@ void mouseManager::update(bool bForceIt)
         RECT oldRect;
         oldRect = LastDraw;
         OffsetRect(&oldRect, -workRect.left, -workRect.top);
-        restoreUnderlying(g_ddsMouseScratchSurface, oldRect);
+        RestoreUnderlying(g_ddsMouseScratchSurface, oldRect);
 
         if (newRect.left < -windowOrigin.x)
             newRect.left = -windowOrigin.x;
@@ -419,7 +419,7 @@ void mouseManager::update(bool bForceIt)
 
         LastDraw = newRect;
         OffsetRect(&newRect, -workRect.left, -workRect.top);
-        saveAndDraw(g_ddsMouseScratchSurface, g_ddsMouseSaveSurface,
+        SaveAndDraw(g_ddsMouseScratchSurface, g_ddsMouseSaveSurface,
             newRect, ImageX - workRect.left,
             ImageY - workRect.top);
 
@@ -440,7 +440,7 @@ void mouseManager::update(bool bForceIt)
 VA(0x0050d500, 0x3F)
 DC_ADDRESS(0x0ff22c, 0x3a)
 MAC_ADDRESS(0x21774c, 0xa8)
-void mouseManager::mouseCoords(int& x, int& y)
+void mouseManager::MouseCoords(int& x, int& y)
 {
     POINT Point;
     GetCursorPos(&Point);
@@ -454,7 +454,7 @@ void mouseManager::mouseCoords(int& x, int& y)
 // 805/809 construct save_rect then copy it into src_rect; inlined.
 DC_ADDRESS(0x0ff268, 0xbe)
 MAC_ADDRESS(0x2177f4, 0x150)
-void mouseManager::saveAndDraw(
+void mouseManager::SaveAndDraw(
     IDirectDrawSurface* dstSurface,
     IDirectDrawSurface* saveSurface,
     const RECT& dstRect, int x, int y)
@@ -475,7 +475,7 @@ void mouseManager::saveAndDraw(
 // block-local src_rect; inlined at both call sites in Update.
 DC_ADDRESS(0x0ff328, 0x80)
 MAC_ADDRESS(0x217944, 0x9c)
-void mouseManager::restoreUnderlying(
+void mouseManager::RestoreUnderlying(
     IDirectDrawSurface* surface, const RECT& dstRect)
 {
     if (!IsRectEmpty(&dstRect)) {
@@ -492,26 +492,26 @@ void mouseManager::restoreUnderlying(
 VA(0x0050d540, 0x6F)
 DC_ADDRESS(0x0ff3a8, 0x38)
 MAC_ADDRESS(0x2179e0, 0x54)
-void mouseManager::hidePointer()
+void mouseManager::HidePointer()
 {
     TCSLock lock(&CriticalSection);
     if (++iHideCount == 1 && !IsIconic(hwndApp))
-        update(true);
+        Update(true);
 }
 
 VA(0x0050d5b0, 0xD0)
 DC_ADDRESS(0x0ff3e0, 0x68)
 MAC_ADDRESS(0x217a34, 0x88)
-void mouseManager::showPointer(bool force)
+void mouseManager::ShowPointer(bool force)
 {
     TCSLock lock(&CriticalSection);
     if (force)
         iHideCount = 1;
     if (iHideCount > 0 && --iHideCount == 0) {
         Busy++;
-        getPointerPosition();
+        GetPointerPosition();
         if (!IsIconic(hwndApp))
-            update(true);
+            Update(true);
         Busy--;
     }
 }
@@ -521,11 +521,11 @@ void mouseManager::showPointer(bool force)
 // this order; inlined in Update and ShowPointer.
 DC_ADDRESS(0x0ff448, 0x3a)
 MAC_ADDRESS(0x217abc, 0x44)
-void mouseManager::getPointerPosition()
+void mouseManager::GetPointerPosition()
 {
     TCSLock lock(&CriticalSection);
     int x, y;
-    mouseCoords(x, y);
+    MouseCoords(x, y);
     CurrentX = x;
     CurrentY = y;
 }
@@ -533,7 +533,7 @@ void mouseManager::getPointerPosition()
 VA(0x0050d680, 0x210)
 DC_ADDRESS(0x0ff484, 0x18c)
 MAC_ADDRESS(0x217b00, 0x168)  // anchor-global
-void mouseManager::checkUpdate()
+void mouseManager::CheckUpdate()
 {
     TCSLock lock(&CriticalSection);
     // DC procedure 0xff484 owns update_time and animate_time as unsigned
@@ -543,23 +543,23 @@ void mouseManager::checkUpdate()
     static unsigned long updateTime = GameTime::Get() + 33;
     DATA(0x0069ca1c)
     static unsigned long animateTime = GameTime::Get() + 100;
-    // DC 986..999 tests the off-screen case first (showSystemCursor(1)) and
+    // DC 986..999 tests the off-screen case first (ShowSystemCursor(1)) and
     // keeps the on-screen reset in a separate else block.
     if (IsIconic(hwndApp))
         return;
     if (GameTime::IsPast(updateTime) && !isBusy()) {
         updateTime = GameTime::NextFrameTime(updateTime, 33);
-        update(false);
+        Update(false);
         if (GetWindowThreadProcessId(hwndApp, NULL) == GetCurrentThreadId()) {
             if (CurrentX < 0 || CurrentX >= 800
                 || CurrentY < 0 || CurrentY >= 600) {
                 if (!SystemPointerIsOn) {
-                    showSystemCursor(true);
+                    ShowSystemCursor(true);
                     SystemPointerIsOn = 1;
                 }
             } else {
                 if (SystemPointerIsOn) {
-                    showSystemCursor(false);
+                    ShowSystemCursor(false);
                     SystemPointerIsOn = 0;
                 }
             }
@@ -568,8 +568,8 @@ void mouseManager::checkUpdate()
     if (GameTime::IsPast(animateTime) && !isBusy()) {
         animateTime = GameTime::NextFrameTime(animateTime, 100);
         if (Set == SPELL_SET) {
-            loadFrame((Frame + 1) % Sprite->GetNumFrames(0));
-            update(true);
+            LoadFrame((Frame + 1) % Sprite->GetNumFrames(0));
+            Update(true);
         }
     }
 }
@@ -579,7 +579,7 @@ void mouseManager::checkUpdate()
 VA(0x0050d8b0, 0x16B)
 DC_ADDRESS(0x0ff610, 0xf6)
 MAC_ADDRESS(0x217c68, 0x150)
-void mouseManager::loadFrame(int new_frame)
+void mouseManager::LoadFrame(int new_frame)
 {
     TCSLock lock(&CriticalSection);
 
@@ -613,13 +613,13 @@ void mouseManager::loadFrame(int new_frame)
 VA(0x0050da20, 0x37)
 DC_ADDRESS(0x0ff708, 0x64)
 MAC_ADDRESS(0x217db8, 0x58)  // anchor-global
-void mouseManager::showSystemCursor(bool show_it)
+void mouseManager::ShowSystemCursor(bool show_it)
 {
     if (show_it) {
         ShowCursor(1);
-        hidePointer();
+        HidePointer();
     } else {
-        showPointer(false);
+        ShowPointer(false);
         ShowCursor(0);
     }
 }

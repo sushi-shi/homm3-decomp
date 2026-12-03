@@ -454,8 +454,8 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
             scores[source + 1] = scores[source];
     }
 
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
-    gpMouseManager->showPointer(false);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->ShowPointer(false);
 
     {
         CHSInputDlg hsDlg(40);

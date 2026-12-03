@@ -419,7 +419,7 @@ void inputManager::ForceMouseMove()
     bufferBusy = 1;
     e = &iBuffer[iTail];
     e->id = MESSAGE_MOUSE_MOVE;
-    gpMouseManager->mouseCoords(e->codeX, e->codeY);
+    gpMouseManager->MouseCoords(e->codeX, e->codeY);
     e->mouseX = e->codeX;
     e->mouseY = e->codeY;
     quals = GetCurrQuals();

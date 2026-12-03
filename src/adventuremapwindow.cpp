@@ -851,7 +851,7 @@ bool TAdventureMapWindow::processHover(int hx, int hy)
         g_lastAdventureHover = hoverID;
 
         if (hoverID == -1) {
-            gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         } else if (hoverID <= HERO_LOCATOR_4_ID) {
             if (hoverID >= HERO_LOCATOR_0_ID)
                 goto hero_rollover;

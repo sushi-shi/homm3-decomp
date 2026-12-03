@@ -42,13 +42,13 @@ recovery dialog or guarantee the application can continue after corrupt data.
 from `IDirectDraw::CreateSurface`, without `QueryInterface`. Complete uses
 surface **v1**, unlike the older Dreamcast declarations. The three surface
 globals, `ddBlit`, mouse helpers and their callers now use `IDirectDrawSurface`.
-`loadFrame` passes its actual 108-byte `DDSURFACEDESC` directly to `Lock`:
+`LoadFrame` passes its actual 108-byte `DDSURFACEDESC` directly to `Lock`:
 there is no cast to a 124-byte `DDSURFACEDESC2`, and no artificial enlargement
-of the local or its allocation. `loadFrame` and `ddBlit` remain 100%.
+of the local or its allocation. `LoadFrame` and `ddBlit` remain 100%.
 
 The coupled API cleanup retains DC's `const RECT&` blit/helper signatures,
 ordinary helper definitions in source order, branch-local origins/descriptors,
-and the canonical `getPointerPosition` / reference-parameter `mouseCoords`
+and the canonical `GetPointerPosition` / reference-parameter `MouseCoords`
 calls. No helper bodies are pasted into callers to regain inlining.
 
 `AI_attempt_puzzle_guess` owns a flat `unsigned char visible[17 * 19]`, matching
@@ -180,7 +180,7 @@ No tested bounded form reached 100% for those repairs; finite search is not
 a proof that a better supported form cannot exist.
 
 Mouse `update` improves **94.1675 → 99.8420%** with the DC helper/scoping
-restorations. Restoring `checkUpdate`'s canonical helpers and function-static
+restorations. Restoring `CheckUpdate`'s canonical helpers and function-static
 timers, and removing its pasted-body inline-depth pin, leaves **96.1361%**
 from 100%. VC6 now inlines the nested `TCSLock` constructor where retail
 calls it. Keeping the class in its canonical header while placing its ordinary
@@ -274,10 +274,10 @@ pointer-boundary work.
 
 Outside the listed repairs and mouse/puzzle helper restorations, the initial
 score movement is `CEnterNameEdit::onKeyPress` **99.8868 → 100%**. The mechanical
-`mouseCoords` call update does **not** lower `processWaitingHover`'s CUR:
+`MouseCoords` call update does **not** lower `processWaitingHover`'s CUR:
 it stays 95.1433%. Its changed source hash resets MAX from the older 96.1467%
 peak to 95.1433%, while HIST keeps 96.1467%. This distinction matters when
-reading the generated ledger. Canonical `mouseCoords` and `ddBlit` symbol
+reading the generated ledger. Canonical `MouseCoords` and `ddBlit` symbol
 renames preserve their 100% scores and retail RVAs.
 
 No vendor, compiler-profile or hand-admitted target-inventory changes are

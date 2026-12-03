@@ -2719,7 +2719,7 @@ static void handleArtifactClick(long code, unsigned char right_mouse)
                 g_heroScreenWindow->updateAllSlots();
                 g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                                heroWindow::MAX_WIDGET_ID);
-                gpMouseManager->setPointer(
+                gpMouseManager->SetPointer(
                     g_heroScreenDraggedArtifact.type,
                     mouseManager::ARTIFACT_SET);
             }
@@ -2736,7 +2736,7 @@ static void handleArtifactClick(long code, unsigned char right_mouse)
             g_heroScreenWindow->updateAllSlots();
             g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                            heroWindow::MAX_WIDGET_ID);
-            gpMouseManager->setPointer(0,
+            gpMouseManager->SetPointer(0,
                                        mouseManager::DEFAULT_SET);
         } else {
             g_currentHero->removeArtifact(slot);
@@ -2749,7 +2749,7 @@ static void handleArtifactClick(long code, unsigned char right_mouse)
             g_heroScreenWindow->updateAllSlots();
             g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                            heroWindow::MAX_WIDGET_ID);
-            gpMouseManager->setPointer(
+            gpMouseManager->SetPointer(
                 g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
         }
@@ -3201,7 +3201,7 @@ static void handleBackpackClick(long code, unsigned char right_mouse)
         g_heroScreenWindow->updateAllSlots();
         g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                        heroWindow::MAX_WIDGET_ID);
-        gpMouseManager->setPointer(
+        gpMouseManager->SetPointer(
             g_heroScreenDraggedArtifact.type,
             mouseManager::ARTIFACT_SET);
     } else {
@@ -3220,7 +3220,7 @@ static void handleBackpackClick(long code, unsigned char right_mouse)
         g_heroScreenWindow->updateAllSlots();
         g_heroScreenWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                        heroWindow::MAX_WIDGET_ID);
-        gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
         return;
     }
 }
@@ -3270,8 +3270,8 @@ int THeroScreenWindow::exitDialog(message& msg)
 // Historical residual at 78.6458%: retail's frame is 0x14c, ours 0x144;
 // retail homes rightMouse in
 // the dead message parameter slot while ours uses [ebp-0x20]. Artifact-click
-// paths still merge one updateAllSlots/setPointer pair retail keeps separate.
-// These cross-TU setPointer calls cannot be an inliner decision. The apparent
+// paths still merge one updateAllSlots/SetPointer pair retail keeps separate.
+// These cross-TU SetPointer calls cannot be an inliner decision. The apparent
 // QuickTown/QuickHero wait difference is an ICF-folded body, not a class error.
 // Full sema CFG views still truncate this row at embedded jump-table data;
 // use complete sema disassembly or an arm range, not the reported block total.
@@ -4247,7 +4247,7 @@ THeroScreenWindow::~THeroScreenWindow()
     if (g_heroScreenDraggedArtifact.type != eArtifactNone) {
         g_currentHero->giveArtifact(g_heroScreenDraggedArtifact, 0, 0);
         g_heroScreenDraggedArtifact.type = eArtifactNone;
-        gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     }
 
     giHeroScreenSrcIndex = -1;

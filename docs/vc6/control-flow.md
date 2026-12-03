@@ -864,7 +864,7 @@ Dreamcast best-hex assignment order are retained; each is byte-flat in the
 corresponding controls. Matching aggregate branch counts had not established
 that the source control-flow form was already correct.
 
-`mouseManager::setPointer` (0x50cca0) independently demonstrates the same
+`mouseManager::SetPointer` (0x50cca0) independently demonstrates the same
 source-exit effect. DC mousemgr.cpp:449-453 returns separately for three entry
 guards, then 479-493 returns after clearing busy state for a negative or
 unchanged frame. Restoring all five returns raises 82.9333% to 100%: VC6 merges

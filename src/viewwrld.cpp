@@ -1575,7 +1575,7 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 
     g_vwCenterOffsetW = (608 - viewable_width * g_viewWorldScale) >> 1;
     g_vwCenterOffsetH = (544 - viewable_height * g_viewWorldScale) >> 1;
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->updateRadar(origin, updateFlag, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
     if (gpGame->getNumMapLevels() > 1) {

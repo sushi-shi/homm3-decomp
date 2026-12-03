@@ -34,7 +34,7 @@ void advManager::CheckCastSpell()
     mobilizeCurrHero(0, false, true);
     completeDraw(false);
     updateScreen(0, 0);
-    gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+    gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     hero* currentHero = gpGame->getCurrHero();
     {

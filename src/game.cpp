@@ -7010,7 +7010,7 @@ void game::nextPlayer()
     }
 
     if (!g_currentPlayer->isLocalHuman()) {
-        gpMouseManager->setPointer(2, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
         gpAdvManager->hideRoute(1, 0, 1);
         turnOnAIMusic();
         SetNoDialogMenus(0);
@@ -8467,7 +8467,7 @@ void game::waitForPlayer(char* cText, int iPlayer)
     if (!gbBlackoutPlayer || giNumHumanPlayers <= 1 || gbRemoteOn)
         return;
 
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gbAllBlack = 1;
     if (g_currentPlayer->isLocalHuman())
         gpAdvManager->overrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
@@ -9490,7 +9490,7 @@ void game::doNewTurn()
     turnOffAIMusic();
     // Mac uses channel 2 here; Windows retail passes 3.
     launchSample(sample, 30000, 3);
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gpAdvManager->advWindow->setBackgroundAnimation(1);
     normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);

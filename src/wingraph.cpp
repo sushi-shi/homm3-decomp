@@ -195,8 +195,8 @@ void robAppBlit(tagRECT* comb_rect)
                        -gpMouseManager->LastDraw.top);
             ddBlitOpaque(g_ddsMouseSaveSurface, sourceRect, g_ddsBack,
                          pointerRect);
-            if (gpMouseManager->isVis() && gpMouseManager->Sprite
-                && gpMouseManager->getFrame() >= 0) {
+            if (gpMouseManager->IsVis() && gpMouseManager->Sprite
+                && gpMouseManager->GetFrame() >= 0) {
                 DDSURFACEDESC surfaceDesc;
                 memset(&surfaceDesc, 0, sizeof(surfaceDesc));
                 surfaceDesc.dwSize = sizeof(surfaceDesc);
@@ -204,7 +204,7 @@ void robAppBlit(tagRECT* comb_rect)
                 if (result != DD_OK)
                     ddsd(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                      "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x119);
-                gpMouseManager->Sprite->Draw(0, gpMouseManager->getFrame(),
+                gpMouseManager->Sprite->Draw(0, gpMouseManager->GetFrame(),
                     pointerRect.left - gpMouseManager->ImageX,
                     pointerRect.top - gpMouseManager->ImageY,
                     pointerRect.right - pointerRect.left,
@@ -222,8 +222,8 @@ void robAppBlit(tagRECT* comb_rect)
 
         ddBlit(g_ddsPrimary, screenRect, g_ddsBack, *comb_rect, DDBLT_WAIT);
 
-        if (gpMouseManager && gpMouseManager->isVis()
-            && gpMouseManager->Sprite && gpMouseManager->getFrame() >= 0) {
+        if (gpMouseManager && gpMouseManager->IsVis()
+            && gpMouseManager->Sprite && gpMouseManager->GetFrame() >= 0) {
             ddBlitOpaque(g_ddsBack, pointerRect, g_ddsMouseSaveSurface,
                          sourceRect);
         }
@@ -1327,7 +1327,7 @@ unsigned char setFullScreenStatus(int bFullScreenOn)
     unsigned char changed = ddSetFullScreenStatus(bFullScreenOn);
     gpWindowManager->updateScreen();
     if (bFullScreenOn)
-        gpMouseManager->update(true);
+        gpMouseManager->Update(true);
     writePrefs();
     return changed;
 }
@@ -1421,8 +1421,8 @@ static unsigned char ddSetFullScreenStatus(int iNewStatus)
         savedScreen.Draw(0, 0, 800, 600, gpWindowManager->screenBitmap, 0, 0, false);
     }
 
-    gpMouseManager->reset();
-    gpMouseManager->loadFrame(gpMouseManager->getFrame());
+    gpMouseManager->Reset();
+    gpMouseManager->LoadFrame(gpMouseManager->GetFrame());
 
     resizeWindow(gConfig.wc.winX, gConfig.wc.winY);
 

@@ -409,7 +409,7 @@ int recruitUnit::open(int newPriority)
         g_recruitWindow->broadcastMessage(msg);
     }
 
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     for (int slot = 3; slot >= 0; slot--) {
         if (g_recruitWindow->m_creatureWidgets[slot])

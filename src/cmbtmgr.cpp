@@ -673,8 +673,8 @@ int combatManager::open(int newPriority)
         gpWindowManager->updateScreen();
         gConfig.bCombatShowMouseHex = savedShowMouseHex;
         gpMouseManager->bNoChangePointer = 0;
-        gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-        gpMouseManager->showPointer(false);
+        gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
+        gpMouseManager->ShowPointer(false);
         gpWindowManager->fadeScreen(0, 4, 0);
         waitEndSample(sample, 10000);
 

@@ -358,7 +358,7 @@ void pollSound()
 {
     if (!gbInPollSound) {
         gbInPollSound = 1;
-        gpMouseManager->checkUpdate();
+        gpMouseManager->CheckUpdate();
         if (GameTime::IsPast(glTimers[7])) {
             const int fastCycleType = 3;
             if (giCycleType == 1
@@ -793,7 +793,7 @@ static void setupCDRom()
 
     switch (g_cdRomErr) {
     case CD_ROM_DRIVE_UNAVAILABLE:
-        gpMouseManager->showPointer(false);
+        gpMouseManager->ShowPointer(false);
         gbNoSound = 1;
         if (giTCPHostStatus)
             normalDialog((*g_generalText)[GENERAL_TEXT_CDROM_UNAVAILABLE], 1, -1, -1, -1, 0,
@@ -804,7 +804,7 @@ static void setupCDRom()
     case CD_ROM_DISC_MISSING:
     case CD_ROM_RESTORATION_OF_ERATHIA_DISC:
     case CD_ROM_ARMAGEDDONS_BLADE_DISC:
-        gpMouseManager->showPointer(false);
+        gpMouseManager->ShowPointer(false);
         gbNoSound = 1;
         gbNoCDRom = 1;
         break;
@@ -1103,7 +1103,7 @@ int oldmain()
     bigFont = ResourceManager::GetFont("bigfont.fnt");
     caligFont = ResourceManager::GetFont("Calli10R.fnt");
 
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     setupCDRom();
 
     if (gpSoundManager->open(-1))
@@ -1161,7 +1161,7 @@ int oldmain()
     gpWindowManager->updateScreen(0, 0, 800, 600);
 
     if (!g_lobbyLaunched) {
-        gpMouseManager->hidePointer();
+        gpMouseManager->HidePointer();
         if (giShowIntro || gbFirstTimeThrough) {
             if (videoPlay(28, 0, 0, 800, 600)
                 && videoPlay(29, 0, 0, 800, 600)) {
@@ -1181,7 +1181,7 @@ int oldmain()
     if (gpHighScoreManager->open(-1))
         shutDown("Initialization failed!");
 
-    gpMouseManager->showPointer(false);
+    gpMouseManager->ShowPointer(false);
 
     unused = 0;
     while (!unused) {
@@ -1199,7 +1199,7 @@ int oldmain()
         g_gameSelectBack->Draw(0, 0, g_gameSelectBack->GetWidth(),
                              g_gameSelectBack->GetHeight(),
                              gpWindowManager->screenBitmap, 0, 0, false);
-        gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+        gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
         if (gGameCommand != TMainMenu::QUIT_ID)
             gpWindowManager->colorCyclingOn = 1;
 
@@ -1285,7 +1285,7 @@ int oldmain()
             continue;
 
         case TMainMenu::RESTART_ID: {
-            gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
             showProgressBar();
             incProgressBar(true);
 
@@ -1427,7 +1427,7 @@ int oldmain()
         if (campaignScored || gbGameOver) {
             remoteCleanup();
             bShowIt = 1;
-            gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             sprintf(gcWinText, (*g_generalText)[GENERAL_TEXT_CAMPAIGN_COMPLETE_FORMAT],
                     gpGame->getCurrentTurn());
 
@@ -1594,7 +1594,7 @@ static int doNewGame()
 
         case TGameTypeWindow::TUTORIAL_ID: {
             gpGame->is_tutorial = true;
-            gpMouseManager->setPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
+            gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
             showProgressBar();
             incProgressBar(true);
 
@@ -1628,7 +1628,7 @@ static int doNewGame()
                 incProgressBar(true);
                 exitNewGame = 1;
             } else {
-                gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
+                gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
                 normalDialog(g_generalText->GetText(GENERAL_TEXT_TUTORIAL_MAP_MISSING), 1, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             }
@@ -3710,7 +3710,7 @@ static void showCongrats(int hsType)
     int rating;
     char temp[30];
 
-    gpMouseManager->hidePointer();
+    gpMouseManager->HidePointer();
     gpWindowManager->colorCyclingOn = 0;
     if (hsType == 1) {
         baseScore = gpGame->getBaseMapScore();
@@ -3739,7 +3739,7 @@ static void showCongrats(int hsType)
     videoClose();
     gpHighScoreManager->AddScoreToHighScore(score, dayz, rating, hsType,
                                            landName.c_str());
-    gpMouseManager->showPointer(false);
+    gpMouseManager->ShowPointer(false);
     gpWindowManager->colorCyclingOn = 1;
     gpWindowManager->fadeScreen(1, 4, 0);
 }
@@ -4925,10 +4925,10 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
     for (int widgetIndex = 0; widgetIndex < widgets.size(); ++widgetIndex)
         g_normalDialogWindow->addWidget(widgets[widgetIndex], -1);
 
-    mouseManager::EPointerSet oldSet = gpMouseManager->getSet();
-    int oldFrame = gpMouseManager->getFrame();
-    gpMouseManager->showPointer(true);
-    gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+    mouseManager::EPointerSet oldSet = gpMouseManager->GetSet();
+    int oldFrame = gpMouseManager->GetFrame();
+    gpMouseManager->ShowPointer(true);
+    gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     videoPause();
     if (g_goSolo)
@@ -4946,7 +4946,7 @@ void doNormalDialog(TNormalDialogInfo dialog_info)
     videoResume();
 
     delete g_normalDialogWindow;
-    gpMouseManager->setPointer(oldFrame, oldSet);
+    gpMouseManager->SetPointer(oldFrame, oldSet);
     g_normalDialogWindow = saveNormalDialogWindow;
 
     for (int deleteIndex = 0; deleteIndex < widgets.size(); ++deleteIndex)

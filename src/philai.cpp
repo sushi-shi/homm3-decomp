@@ -233,10 +233,10 @@ DC_ADDRESS(0x10d57c, 0x38)
 MAC_ADDRESS(0x13d724, 0x64)
 static void restoreMouse(unsigned char mouse_was_visible)
 {
-    if (mouse_was_visible && !gpMouseManager->isVis()) {
+    if (mouse_was_visible && !gpMouseManager->IsVis()) {
         int saveShowIt = bShowIt;
         bShowIt = 1;
-        gpMouseManager->showPointer(false);
+        gpMouseManager->ShowPointer(false);
         bShowIt = saveShowIt;
     }
 }
@@ -2111,7 +2111,7 @@ void philAI::doAI(int whichPlayer)
         }
     }
     gpGame->checkHeroConsistency();
-    gpMouseManager->showPointer(true);
+    gpMouseManager->ShowPointer(true);
 }
 
 // Original: MoveHero; philai.cpp:1056
@@ -2122,7 +2122,7 @@ MAC_ADDRESS(0x14057c, 0x374)  // anchor-callee
 static void moveHero(hero* current_hero, long* danger_zones,
                      unsigned char is_last_hero, bool& explore_mode)
 {
-    unsigned char mouseWasVisible = gpMouseManager->isVis();
+    unsigned char mouseWasVisible = gpMouseManager->IsVis();
     playerData* player = &gpGame->player[current_hero->playerOwner];
 
     checkForTown(current_hero);

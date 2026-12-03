@@ -609,9 +609,9 @@ unsigned char CHeroWindowEx::processHover(int mouseX, int mouseY)
             text = hit->get_help_text();
             if (!text)
                 text = "";
-            gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(1, mouseManager::DEFAULT_SET);
         } else {
-            gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
+            gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
         }
         rollover->setText(text);
         drawWindow(false, rollover->id, rollover->id);
