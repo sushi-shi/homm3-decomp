@@ -96,7 +96,7 @@ int canBuy(const town* currTown, int buildingId)
 VA(0x00461190, 0x91C)
 DC_ADDRESS(0x05c278, 0x60c)
 MAC_ADDRESS(0x06cb28, 0xa14)  // source-order + sole DoHall caller
-void townManager::setupCastle(heroWindow* inCasWin, int isReset)
+void townManager::setupCastle(heroWindow* inCasWin, int bIsReset)
 {
     int i;
     message msg;

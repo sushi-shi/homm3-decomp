@@ -457,7 +457,7 @@ public:
     type_func_button* m_difficultyIncrButton;
     type_text_scroller* m_scroller;
 
-    TCampaignBrief(bool newCampaign, bool viewFromGame);
+    TCampaignBrief(bool newCampaign, bool bViewFromGame);
     virtual ~TCampaignBrief();
     void addBonusIcons();
     void updateBonusIcons();

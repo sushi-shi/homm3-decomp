@@ -19,8 +19,8 @@ public:
     // iconWidget appends its own twin (see iconwdgt.h). Main dispatches
     // it through `call [vptr+0x34]`, i.e. 13*4, which is what fixes the
     // index; the 4-byte `return 0` body ICF-folded onto iconWidget's.
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
     virtual ~border();  // retail 0x44ff50
 };
 
@@ -72,8 +72,8 @@ public:
     virtual int getRealWidth() const;
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual int main(message& msg);
-    void setImage(const char* bitmapName);
-    void setPalette(const char* paletteName);
+    void setImage(const char* bitmap_name);
+    void setPalette(const char* palette_name);
     void setPlayerPaletteColors(int whichPlayer);
 };
 
@@ -98,7 +98,7 @@ public:
     // site, /Ob2 expanded it there and /OPT:REF then dropped the orphaned
     // COMDAT. Its inlined `return` is what gives Main retail's single
     // `return 1` tail rather than a duplicated epilogue.
-    void setImage(const char* bitmapName);
+    void setImage(const char* bitmap_name);
 };
 
 // The free palette painters (declared for button.cpp in button.h;

@@ -138,9 +138,9 @@ unsigned short color8888to0565(unsigned long color)
 
 VA(0x0044e130, 0x110)
 DC_ADDRESS(0x050fd4, 0xa4)
-void Bitmap16Bit::Remap(int oldGreenBits)
+void Bitmap16Bit::Remap(int old_green_bits)
 {
-    if (oldGreenBits == BITMAP_GREEN_BITS_565)
+    if (old_green_bits == BITMAP_GREEN_BITS_565)
         assert(green_mask != GREEN_MASK_565);
     else
         assert(green_mask == GREEN_MASK_565);
@@ -149,7 +149,7 @@ void Bitmap16Bit::Remap(int oldGreenBits)
         for (int row = 0; row < Height; row++) {
             Bitmap16MapPointer pixel;
             pixel.m_pixels = GetMap(col, row);
-            if (oldGreenBits == BITMAP_GREEN_BITS_565)
+            if (old_green_bits == BITMAP_GREEN_BITS_565)
                 *pixel.m_pixels = color8888to1555(color0565to8888(*pixel.m_pixels));
             else
                 *pixel.m_pixels = color8888to0565(color1555to8888(*pixel.m_pixels));
@@ -268,50 +268,50 @@ int Bitmap16Bit::importPCXFile(const char* filename)
 VA(0x0044e2b0, 0x139)
 DC_ADDRESS(0x051378, 0xf0)
 MAC_ADDRESS(0x05c0f8, 0x158)  // MAC_ABSTRACTION_FROM(tokens1:172e459daefb,41.2791): canonical getPitch calls replace the two direct row-stride loads; Windows remains exact.
-void Bitmap16Bit::Draw(int srcX, int srcY, int srcWidth, int srcHeight,
-                       unsigned short* dst, int dstX, int dstY, int dstWidth,
-                       int dstHeight, int dstPitch, bool alpha) const
+void Bitmap16Bit::Draw(int sx, int sy, int sw, int sh,
+                       unsigned short* dst, int dx, int dy, int dw,
+                       int dh, int dpitch, bool alpha) const
 {
-    if (dstX < 0) {
-        srcX -= dstX;
-        srcWidth += dstX;
-        dstX = 0;
+    if (dx < 0) {
+        sx -= dx;
+        sw += dx;
+        dx = 0;
     }
-    if (dstY < 0) {
-        srcY -= dstY;
-        srcHeight += dstY;
-        dstY = 0;
+    if (dy < 0) {
+        sy -= dy;
+        sh += dy;
+        dy = 0;
     }
-    if (srcWidth + dstX > dstWidth)
-        srcWidth = dstWidth - dstX;
-    if (srcHeight + dstY > dstHeight)
-        srcHeight = dstHeight - dstY;
+    if (sw + dx > dw)
+        sw = dw - dx;
+    if (sh + dy > dh)
+        sh = dh - dy;
 
-    if (srcWidth > 0 && srcHeight > 0) {
-        const unsigned short* src = GetMap(srcX, srcY);
+    if (sw > 0 && sh > 0) {
+        const unsigned short* src = GetMap(sx, sy);
         dst = BITMAP16_BYTE_OFFSET(
-            dst, dstY * dstPitch + dstX * sizeof(unsigned short));
+            dst, dy * dpitch + dx * sizeof(unsigned short));
 
         // Dreamcast alpha: the color-keyed blit that skips source pixels
         // equal to the key 1 (the flag's own value).
         if (alpha) {
-            for (int row = 0; row < srcHeight; ++row) {
+            for (int row = 0; row < sh; ++row) {
                 const unsigned short* in = src;
                 unsigned short* out = dst;
-                for (int col = 0; col < srcWidth; ++col) {
+                for (int col = 0; col < sw; ++col) {
                     if (*in != static_cast<unsigned short>(alpha))
                         *out = *in;
                     ++in;
                     ++out;
                 }
                 src = BITMAP16_CONST_BYTE_OFFSET(src, GetPitch());
-                dst = BITMAP16_BYTE_OFFSET(dst, dstPitch);
+                dst = BITMAP16_BYTE_OFFSET(dst, dpitch);
             }
         } else {
-            for (int row = 0; row < srcHeight; ++row) {
-                memcpy(dst, src, srcWidth * sizeof(unsigned short));
+            for (int row = 0; row < sh; ++row) {
+                memcpy(dst, src, sw * sizeof(unsigned short));
                 src = BITMAP16_CONST_BYTE_OFFSET(src, GetPitch());
-                dst = BITMAP16_BYTE_OFFSET(dst, dstPitch);
+                dst = BITMAP16_BYTE_OFFSET(dst, dpitch);
             }
         }
     }
@@ -324,28 +324,28 @@ void Bitmap16Bit::Draw(int srcX, int srcY, int srcWidth, int srcHeight,
 VA(0x0044e3f0, 0xC9)
 DC_ADDRESS(0x051468, 0xa4)
 MAC_ADDRESS(0x05c250, 0xf8)  // order-map(DC bitmap16.obj, between Draw and FillRect)
-void Bitmap16Bit::Grab(const unsigned short* src, int srcX, int srcY,
-                       int srcWidth, int srcHeight, int srcPitch)
+void Bitmap16Bit::Grab(const unsigned short* src, int sx, int sy,
+                       int sw, int sh, int spitch)
 {
     int dstX = 0;
     int dstY = 0;
     int w = GetWidth();
     int h = GetHeight();
 
-    if (srcX < 0) {
-        dstX -= srcX;
-        w += srcX;
-        srcX = 0;
+    if (sx < 0) {
+        dstX -= sx;
+        w += sx;
+        sx = 0;
     }
-    if (srcY < 0) {
-        dstY -= srcY;
-        h += srcY;
-        srcY = 0;
+    if (sy < 0) {
+        dstY -= sy;
+        h += sy;
+        sy = 0;
     }
-    if (w > srcWidth - srcX)
-        w = srcWidth - srcX;
-    if (h > srcHeight - srcY)
-        h = srcHeight - srcY;
+    if (w > sw - sx)
+        w = sw - sx;
+    if (h > sh - sy)
+        h = sh - sy;
 
     if (w <= 0 || h <= 0)
         return;
@@ -354,11 +354,11 @@ void Bitmap16Bit::Grab(const unsigned short* src, int srcX, int srcY,
     dst.m_pixels = GetMap(dstX, dstY);
     Bitmap16ConstMapPointer source;
     source.m_pixels = src;
-    source.m_bytes += srcY * srcPitch + srcX * sizeof(unsigned short);
+    source.m_bytes += sy * spitch + sx * sizeof(unsigned short);
     for (int row = 0; row < h; ++row) {
         memcpy(dst.m_pixels, source.m_pixels, w * sizeof(unsigned short));
         dst.m_bytes += GetPitch();
-        source.m_bytes += srcPitch;
+        source.m_bytes += spitch;
     }
 }
 

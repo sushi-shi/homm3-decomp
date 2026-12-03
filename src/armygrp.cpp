@@ -63,7 +63,7 @@ bool armyGroup::hasCreatures() const
 // hasCreatures and splitSliderCallback; inlined at the same-TU calls.
 DC_ADDRESS(0x04db08, 0x80)
 MAC_ADDRESS(0x0564e8, 0xf4)
-void TSplitWindow::updateSplitArmy(unsigned char update)
+void TSplitWindow::updateSplitArmy(unsigned char bUpdate)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -79,7 +79,7 @@ void TSplitWindow::updateSplitArmy(unsigned char update)
     msg.m_extraText = gText;
     broadcastMessage(msg);
 
-    if (update)
+    if (bUpdate)
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -389,18 +389,18 @@ const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments()
 VA(0x0044a4d0, 0x52E)
 DC_ADDRESS(0x04e644, 0x3f2)
 MAC_ADDRESS(0x0579bc, 0x574)  // linkorder
-float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero* const castingHero, const hero* const targetHero)
+float getSpellWorkChance(SpellID spell, TCreatureType target_army_type, const hero* const casting_hero, const hero* const target_hero)
 {
     float chance;
-    const TCreatureTypeTraits* creatureRec = &akCreatureTypeTraits[targetArmyType];
+    const TCreatureTypeTraits* creatureRec = &akCreatureTypeTraits[target_army_type];
     unsigned int attrs = creatureRec->attributes;
     const TSpellTraits* spellRec = &akSpellTraits[spell];
-    if (targetHero && spellRec->m_level <= 4
-        && targetHero->isWieldingArtifact(eArtifactPowerOfTheDragonFather))
+    if (target_hero && spellRec->m_level <= 4
+        && target_hero->isWieldingArtifact(eArtifactPowerOfTheDragonFather))
         return 0.0f;  // Power of the Dragon Father
     if (spell == eSpellDispel) {
-        if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactSphereOfPermanence))
+        if (target_hero
+            && target_hero->isWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
         return 1.0f;
     }
@@ -408,36 +408,36 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         if (spellRec->m_flags & SPELL_FLAG_NOT_ON_SIEGE_WEAPON)
             return 0.0f;
     }
-    if (targetArmyType == eCreatureArrowTower)
+    if (target_army_type == eCreatureArrowTower)
         return 0.0f;
     switch (spell) {
     case eSpellBlind:
-        if ((targetHero
-                && targetHero->isWieldingArtifact(eArtifactPendantOfSecondSight))
-            || targetArmyType == eCreatureTroglodyte
-            || targetArmyType == eCreatureInfernalTroglodyte
+        if ((target_hero
+                && target_hero->isWieldingArtifact(eArtifactPendantOfSecondSight))
+            || target_army_type == eCreatureTroglodyte
+            || target_army_type == eCreatureInfernalTroglodyte
             || (attrs & creatureUndead))
             return 0.0f;
         break;
     case eSpellBerserk:
-        if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactPendantOfDispassion))
+        if (target_hero
+            && target_hero->isWieldingArtifact(eArtifactPendantOfDispassion))
             return 0.0f;
         break;
     case eSpellLightningBolt:
     case eSpellChainLightning:
-        if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactPendantOfAgitation))
+        if (target_hero
+            && target_hero->isWieldingArtifact(eArtifactPendantOfAgitation))
             return 0.0f;
         break;
     case eSpellHypnotize:
-        if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactPendantOfFreeWill))
+        if (target_hero
+            && target_hero->isWieldingArtifact(eArtifactPendantOfFreeWill))
             return 0.0f;
         break;
     case eSpellForgetfulness:
-        if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactPendantOfTotalRecall))
+        if (target_hero
+            && target_hero->isWieldingArtifact(eArtifactPendantOfTotalRecall))
             return 0.0f;
         // fall through
     case eSpellPrecision:
@@ -449,8 +449,8 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             return 0.0f;
         if (creatureRec->damageHighBound == 0)
             return 0.0f;
-        if (targetHero
-            && targetHero->isWieldingArtifact(eArtifactPendantOfHoliness))
+        if (target_hero
+            && target_hero->isWieldingArtifact(eArtifactPendantOfHoliness))
             return 0.0f;
         break;
     case eSpellResurrection:
@@ -473,14 +473,14 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         break;
     case eSpellDeathRipple:
         if ((attrs & creatureUndead)
-            || (targetHero
-                && targetHero->isWieldingArtifact(eArtifactPendantOfLife)))
+            || (target_hero
+                && target_hero->isWieldingArtifact(eArtifactPendantOfLife)))
             return 0.0f;
         break;
     case eSpellDestroyUndead:
         if ((!(attrs & creatureUndead))
-            || (targetHero
-                && targetHero->isWieldingArtifact(eArtifactPendantOfDeath)))
+            || (target_hero
+                && target_hero->isWieldingArtifact(eArtifactPendantOfDeath)))
             return 0.0f;
         break;
     case eSpellMirth:
@@ -489,31 +489,31 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             return 0.0f;
         break;
     case eSpellStone:
-        if (targetArmyType == eCreatureTroglodyte || targetArmyType == eCreatureInfernalTroglodyte)
+        if (target_army_type == eCreatureTroglodyte || target_army_type == eCreatureInfernalTroglodyte)
             return 0.0f;
         break;
     case eSpellPoison:
         if (!(attrs & creatureAlive))
             return 0.0f;
-        if (targetArmyType == eCreatureStoneGargoyle || targetArmyType == eCreatureObsidianGargoyle)
+        if (target_army_type == eCreatureStoneGargoyle || target_army_type == eCreatureObsidianGargoyle)
             return 0.0f;
         break;
     }
     chance = 1.0f;
-    if (!(castingHero
-            && castingHero->isWieldingArtifact(eArtifactOrbOfVulnerability))
-        && !(targetHero
-            && targetHero->isWieldingArtifact(eArtifactOrbOfVulnerability))) {
+    if (!(casting_hero
+            && casting_hero->isWieldingArtifact(eArtifactOrbOfVulnerability))
+        && !(target_hero
+            && target_hero->isWieldingArtifact(eArtifactOrbOfVulnerability))) {
         if (isMindSpell(spell)) {
             if ((attrs & creatureImmuneToMindSpells)
-                || (targetHero
-                    && targetHero->isWieldingArtifact(eArtifactBadgeOfCourage)))
+                || (target_hero
+                    && target_hero->isWieldingArtifact(eArtifactBadgeOfCourage)))
                 return 0.0f;
         }
         if ((attrs & creatureImmuneToFireSpells)
             && (spellRec->m_school & eSchoolFire))
             return 0.0f;
-        switch (targetArmyType) {
+        switch (target_army_type) {
         case eCreatureDwarf:
         case eCreatureCrystalDragon:
             chance = 0.8f;
@@ -552,8 +552,8 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
         case eCreatureMagicElemental:
             return 0.0f;
         }
-        if (targetHero)
-            chance -= 1.0f - targetHero->getMagicResistanceFactor();
+        if (target_hero)
+            chance -= 1.0f - target_hero->getMagicResistanceFactor();
     }
     if (spellRec->m_karma > 0) {
         return 1.0f;
@@ -848,25 +848,25 @@ int armyGroup::getCreatureTotal(TCreatureType monType) const
 VA(0x0044ade0, 0x79)
 DC_ADDRESS(0x04efec, 0x8a)
 MAC_ADDRESS(0x058874, 0xd0)
-const char* armyGroup::getArmySizeName(int howMany, int nameSet)
+const char* armyGroup::getArmySizeName(int howMany, int iNameSet)
 {
     if (howMany < 5)
-        return g_armySizeNames[0][nameSet];
+        return g_armySizeNames[0][iNameSet];
     if (howMany < 10)
-        return g_armySizeNames[1][nameSet];
+        return g_armySizeNames[1][iNameSet];
     if (howMany < 20)
-        return g_armySizeNames[2][nameSet];
+        return g_armySizeNames[2][iNameSet];
     if (howMany < 50)
-        return g_armySizeNames[3][nameSet];
+        return g_armySizeNames[3][iNameSet];
     if (howMany < 100)
-        return g_armySizeNames[4][nameSet];
+        return g_armySizeNames[4][iNameSet];
     if (howMany < 250)
-        return g_armySizeNames[5][nameSet];
+        return g_armySizeNames[5][iNameSet];
     if (howMany < 500)
-        return g_armySizeNames[6][nameSet];
+        return g_armySizeNames[6][iNameSet];
     if (howMany < 1000)
-        return g_armySizeNames[7][nameSet];
-    return g_armySizeNames[8][nameSet];
+        return g_armySizeNames[7][iNameSet];
+    return g_armySizeNames[8][iNameSet];
 }
 
 VA(0x0044ae60, 0x29A)
@@ -962,9 +962,9 @@ int armyGroup::getArmyMorale(int index, const hero* ownerHero,
 VA(0x0044b2d0, 0xEB)
 DC_ADDRESS(0x04f20c, 0xdc)
 MAC_ADDRESS(0x058dd0, 0x178)
-int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero* otherHero, const armyGroup* otherGroup, bool onCursedGround, bool applyLimits) const
+int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero* otherHero, const armyGroup* otherGroup, bool on_cursed_ground, bool apply_limits) const
 {
-    if (onCursedGround)
+    if (on_cursed_ground)
         return 0;
     if ((ownerHero && const_cast<hero*>(ownerHero)
                           ->isWieldingArtifact(eArtifactHourglassOfTheEvilHour))
@@ -981,7 +981,7 @@ int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero*
     if (ownerTown && ownerTown->townType == TOWN_RAMPART
         && ownerTown->hasBuilding(EXTRA_0_ID, true))
         luck += 2;
-    if (applyLimits)
+    if (apply_limits)
         return limit(-3, luck, 3);
     return luck;
 }

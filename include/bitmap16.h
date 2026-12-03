@@ -83,8 +83,8 @@ public:
     Bitmap16Bit(const char* name, const char* path);
     void import(int w, int h, const unsigned short* data, int size);
     void reference(int w, int h, int pitch, unsigned short* data);
-    void Draw(int srcX, int srcY, int srcWidth, int srcHeight, unsigned short* dst, int dstX, int dstY, int dstWidth, int dstHeight, int dstPitch, bool alpha) const;
-    void Grab(const unsigned short* src, int srcX, int srcY, int srcWidth, int srcHeight, int srcPitch);
+    void Draw(int sx, int sy, int sw, int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch, bool alpha) const;
+    void Grab(const unsigned short* src, int sx, int sy, int sw, int sh, int spitch);
     // Retail 0x44e4c0, thiscall (x, y, w, h, color). TWO independent
     // callers pin it: textWidget::Draw's back-colour fill, and
     // heroWindowManager::FadeToBlack (0x6030e0), whose five-argument push
@@ -167,7 +167,7 @@ public:
         Grab(src->GetMap(0, 0), sx, sy, src->GetWidth(), src->GetHeight(),
              src->GetPitch());
     }
-    void Remap(int oldGreenBits);
+    void Remap(int old_green_bits);
 
 private:
     int importPCXFile(const char* filename);

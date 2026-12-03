@@ -119,7 +119,7 @@ public:
 
 public:
     type_AI_combat_parameters(const combatManager* combat, long side);
-    long getExchangeEffect(const army& currentArmy, const army& enemy,
+    long getExchangeEffect(const army& current_army, const army& enemy,
                              long distance) const;
 
     // Original: type_AI_combat_parameters::get_enemy_group; ai_tactical.h:82
@@ -128,14 +128,14 @@ public:
 
     DC_ADDRESS(0x027fd8, 0x4)
     long getGroup() const { return our_group; }
-    long getRangedAttackValue(const army& currentArmy, const army& enemy) const;
-    long getSimpleAttackEffect(const army& currentArmy, long ourTotal,
-                                  const army& enemy, long enemyTotal,
+    long getRangedAttackValue(const army& current_army, const army& enemy) const;
+    long getSimpleAttackEffect(const army& current_army, long our_total,
+                                  const army& enemy, long enemy_total,
                                   bool ranged, long distance) const;
-    long getSimpleAttackEffect(const army& currentArmy, const army& enemy,
+    long getSimpleAttackEffect(const army& current_army, const army& enemy,
                                   bool ranged, long distance) const;
-    void simulateAttack(const army& currentArmy, long& ourHits,
-                         const army& enemy, long& enemyHits,
+    void simulateAttack(const army& current_army, long& our_hits,
+                         const army& enemy, long& enemy_hits,
                          bool ranged, long distance) const;
     // DC ai_tactical.cpp:200..390 proves const army references, referenced
     // hit outputs, and const combat-query receivers across this family.
@@ -143,8 +143,8 @@ public:
     // outputs. Original simulate_attack/simulate_single_attack publics end
     // AAJ01_NJ@Z; both get_simple_attack_effect publics likewise prove _N.
     // Keep bool throughout the connected attack simulation interfaces.
-    void simulateSingleAttack(const army& currentArmy, long& ourHits,
-                                const army& enemy, long& enemyHits,
+    void simulateSingleAttack(const army& current_army, long& our_hits,
+                                const army& enemy, long& enemy_hits,
                                 bool ranged, long distance) const;
 };
 SIZE(type_AI_combat_parameters, 0x28);
@@ -200,8 +200,8 @@ public:
     long getHexValue() const { return best_value; }
 
 protected:
-    void checkAdjacentHexes(long enemyHex, long startDirection,
-                              long stopDirection);
+    void checkAdjacentHexes(long enemy_hex, long start_direction,
+                              long stop_direction);
     long getHexAttackValue(long hex, long& checked);
 };
 
@@ -258,14 +258,14 @@ public:
     // (0x420d20) builds one on the stack with exactly (this, side, 1)
     // and the 0x420 frame the 0x410 operator-new size predicts.
     type_AI_spellcaster(combatManager* combat, long side,
-                        unsigned char creatureSpell);
+                        unsigned char creature_spell);
     // dc 0x3d6f0. The DEPUTY's constructor - the one the public ctor
     // reaches through `new` for the other side's caster, with `parent`
     // landing in the deputy's own +0x48 and its owns_deputy byte left
     // clear. Complete expands this ordinary constructor into the public
     // constructor; its definition is visible before that caller in the TU.
     type_AI_spellcaster(type_AI_spellcaster* parent, combatManager* combat,
-                        long side, unsigned char creatureSpell);
+                        long side, unsigned char creature_spell);
     long getCaliphValue(const army* target) const;
     // 0x43c330 / 0x43c4a0. choose_creature_spell dispatches to them on
     // creatureType - 0x5b (Dragon Fly) to the first, 0x25 (Master Genie)
@@ -296,73 +296,73 @@ public:
 protected:
     void considerChainLightning(type_spell_choice& choice) const;
     long getAgeValue(const army* enemy, type_enchant_data caster) const;
-    long getAirProtectionValue(const army* ourArmy,
+    long getAirProtectionValue(const army* our_army,
                                   type_enchant_data caster) const;
-    long getAirShieldValue(const army* ourArmy, type_enchant_data caster) const;
-    long getAntimagicValue(const army* ourArmy, type_enchant_data caster) const;
-    long getAreaEffectValue(SpellID spell, long baseDamage,
+    long getAirShieldValue(const army* our_army, type_enchant_data caster) const;
+    long getAntimagicValue(const army* our_army, type_enchant_data caster) const;
+    long getAreaEffectValue(SpellID spell, long base_damage,
                                TSkillMastery mastery, long hex) const;
     // DC ai_tactical.cpp:1158/1186: get_attack_boost_value, const overloads.
-    long getAttackBoostValue(const army* ourArmy, const army* enemy,
-                            long oldDamage, long duration, double increase) const;
-    long getAttackBoostValue(const army* ourArmy, const army* enemy,
+    long getAttackBoostValue(const army* our_army, const army* enemy,
+                            long old_damage, long duration, double increase) const;
+    long getAttackBoostValue(const army* our_army, const army* enemy,
                             long duration, double increase) const;
-    long getAttackSkillValue(const army* ourArmy, const army* enemy,
+    long getAttackSkillValue(const army* our_army, const army* enemy,
                                 long duration, long bonus) const;
-    long getBacklashValue(const army* ourArmy, type_enchant_data caster) const;
+    long getBacklashValue(const army* our_army, type_enchant_data caster) const;
     long getBerserkValue(const army* enemy, type_enchant_data caster) const;
-    long getBlessValue(const army* ourArmy, type_enchant_data caster) const;
-    long getBloodLustValue(const army* ourArmy, type_enchant_data caster) const;
+    long getBlessValue(const army* our_army, type_enchant_data caster) const;
+    long getBloodLustValue(const army* our_army, type_enchant_data caster) const;
     long getBlindValue(const army* enemy, type_enchant_data caster) const;
     long getCancelValue(army* currentArmy, unsigned char badSpellsOnly) const;
     long getChainLightningValue(long power, TSkillMastery mastery,
                                    army* target) const;
-    long getCloneValue(const army* ourArmy, type_enchant_data caster) const;
-    long getCounterstrokeValue(const army* ourArmy, type_enchant_data caster) const;
-    long getCureValue(const army* ourArmy, type_enchant_data caster) const;
+    long getCloneValue(const army* our_army, type_enchant_data caster) const;
+    long getCounterstrokeValue(const army* our_army, type_enchant_data caster) const;
+    long getCureValue(const army* our_army, type_enchant_data caster) const;
     long getCurseValue(const army* enemy, type_enchant_data caster) const;
-    long getDamageValue(SpellID spell, long baseDamage,
-                          const hero* targetHero, const army* target) const;
+    long getDamageValue(SpellID spell, long base_damage,
+                          const hero* target_hero, const army* target) const;
     long getDamageSpellValue(const army* enemy, type_enchant_data caster) const;
-    long getDefenseBoostValue(const army* ourArmy, const army* enemy,
+    long getDefenseBoostValue(const army* our_army, const army* enemy,
                                  long duration, double increase) const;
-    long getDefenseSkillValue(const army* ourArmy, long duration,
+    long getDefenseSkillValue(const army* our_army, long duration,
                                  long bonus) const;
     long getDiseaseValue(const army* enemy, type_enchant_data caster) const;
-    long getDispelValue(const army* ourArmy, type_enchant_data caster) const;
+    long getDispelValue(const army* our_army, type_enchant_data caster) const;
     // DC ai_tactical.cpp:2116, get_duration. Retail protection expands it.
-    double getDuration(long turns, unsigned char movedThisTurn) const;
+    double getDuration(long turns, unsigned char moved_this_turn) const;
     long getDisruptiveRayValue(const army* enemy, type_enchant_data caster) const;
-    long getEarthProtectionValue(const army* ourArmy,
+    long getEarthProtectionValue(const army* our_army,
                                     type_enchant_data caster) const;
-    long getFireProtectionValue(const army* ourArmy,
+    long getFireProtectionValue(const army* our_army,
                                    type_enchant_data caster) const;
-    long getFireShieldValue(const army* ourArmy, type_enchant_data caster) const;
+    long getFireShieldValue(const army* our_army, type_enchant_data caster) const;
     long getForgetfulnessValue(const army* enemy, type_enchant_data caster) const;
     // The luck twin of get_mirth_value / get_sorrow_value below;
     // get_enchantment_function (0x43b690) address-takes it for the
     // eSpellFortune row of its dispatch.
-    long getFortuneValue(const army* ourArmy, type_enchant_data caster) const;
-    long getFrenzyValue(const army* ourArmy, type_enchant_data caster) const;
-    long getHasteValue(const army* ourArmy, type_enchant_data caster) const;
+    long getFortuneValue(const army* our_army, type_enchant_data caster) const;
+    long getFrenzyValue(const army* our_army, type_enchant_data caster) const;
+    long getHasteValue(const army* our_army, type_enchant_data caster) const;
     long getHypnotizeValue(const army* enemy, type_enchant_data caster) const;
-    long getMassDamageEffect(long enemyDamage, long friendlyDamage) const;
-    long getMirthValue(const army* ourArmy, type_enchant_data caster) const;
+    long getMassDamageEffect(long enemy_damage, long friendly_damage) const;
+    long getMirthValue(const army* our_army, type_enchant_data caster) const;
     long getMisfortuneValue(const army* enemy, type_enchant_data caster) const;
-    long getMoveOrderChangeValue(const army* ourArmy) const;
+    long getMoveOrderChangeValue(const army* our_army) const;
     long getMuckAndMireValue(const army* enemy, type_enchant_data caster) const;
     long getPoisonValue(const army* enemy, type_enchant_data caster) const;
-    long getPrayerValue(const army* ourArmy, type_enchant_data caster) const;
-    long getPrecisionValue(const army* ourArmy, type_enchant_data caster) const;
-    long getProtectionValue(const army* ourArmy, TSpellSchool school,
+    long getPrayerValue(const army* our_army, type_enchant_data caster) const;
+    long getPrecisionValue(const army* our_army, type_enchant_data caster) const;
+    long getProtectionValue(const army* our_army, TSpellSchool school,
                               long level, long duration, long amount) const;
-    long getShieldValue(const army* ourArmy, type_enchant_data caster) const;
-    long getSlayerValue(const army* ourArmy, type_enchant_data caster) const;
+    long getShieldValue(const army* our_army, type_enchant_data caster) const;
+    long getSlayerValue(const army* our_army, type_enchant_data caster) const;
     long getSorrowValue(const army* enemy, type_enchant_data caster) const;
-    long getSpeedValue(const army* ourArmy, long increase, long duration) const;
-    long getToughSkinValue(const army* ourArmy, type_enchant_data caster) const;
+    long getSpeedValue(const army* our_army, long increase, long duration) const;
+    long getToughSkinValue(const army* our_army, type_enchant_data caster) const;
     long getTraitorValue(const army* enemy, const army* target) const;
-    long getWaterProtectionValue(const army* ourArmy,
+    long getWaterProtectionValue(const army* our_army,
                                     type_enchant_data caster) const;
     long getWeaknessValue(const army* enemy, type_enchant_data caster) const;
     unsigned char shouldAttackNow(const army& enemy) const;
@@ -386,7 +386,7 @@ protected:
     void considerEnchantment(type_spell_choice& choice, long group) const;
     void considerResurrect(type_spell_choice& choice) const;
     void considerSacrifice(type_spell_choice& choice,
-                            const army* healedArmy, long targetHex) const;
+                            const army* healed_army, long target_hex) const;
     void considerSacrifice(type_spell_choice& choice) const;
     void considerSingleEnchantment(type_spell_choice& choice, long group) const;
     void considerSpell(type_spell_choice& choice) const;
@@ -399,11 +399,11 @@ protected:
     // These pricers expand into consider_spell (0x43bb20), and the carve
     // has no retained row for them. That does not itself prove source inline;
     // the group, mass and summon definitions are ordinary source helpers.
-    long getGroupDamageValue(SpellID spell, long baseDamage, long group,
-                                hero* targetHero) const;
+    long getGroupDamageValue(SpellID spell, long base_damage, long group,
+                                hero* target_hero) const;
     void setMeleeEnemies();
     void setWorstEnemies();
-    void addEnemy(type_AI_enemy_data& sum, const army* ourArmy,
+    void addEnemy(type_AI_enemy_data& sum, const army* our_army,
                   const army* enemy, bool ranged);
     unsigned char spellsNotRequired() const;
 };
@@ -423,7 +423,7 @@ extern const long g_chainLightningTargets[kNumMasteries];
 
 double aiValueOfMorale(long morale, long change);
 double aiValueOfLuck(long luck, long change);
-long aiGetAttackDamage(const army& currentArmy, long ourHits,
+long aiGetAttackDamage(const army& current_army, long our_hits,
                           const army& enemy, bool ranged,
                           long distance);
 

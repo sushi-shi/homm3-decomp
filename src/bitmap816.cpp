@@ -34,11 +34,11 @@ VA(0x0044f800, 0xCA)
 DC_ADDRESS(0x053960, 0x106)
 MAC_ADDRESS(0x05daf0, 0xc4)
 Bitmap816::Bitmap816(const char* name, int w, int h, unsigned char* data,
-                     TPalette16* palette16, int dataSize)
+                     TPalette16* p16, int csize)
     : resource(name, RType_bitmap),
-      ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(palette16)
+      ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(p16)
 {
-    DataSize = dataSize ? dataSize : ImageSize;
+    DataSize = csize ? csize : ImageSize;
     map = new unsigned char[DataSize];
     if (map)
         memcpy(map, data, DataSize);

@@ -840,62 +840,62 @@ unsigned int CSpriteFrame::getSize() const
 DC_ADDRESS(0x079294, 0x184)
 inline void CSpriteFrame::Clip(int& sx, int& sy, int& sw, int& sh,
                                int& dx, int& dy, int dw, int dh,
-                               bool hflip,
-                               bool vflip) const
+                               bool bHFlip,
+                               bool bVFlip) const
 {
     int deltaX;
 
-    if (hflip)
+    if (bHFlip)
         sx = Width - (sx + sw);
-    if (vflip)
+    if (bVFlip)
         sy = Height - (sy + sh);
 
     if (dx < 0) {
-        if (!hflip)
+        if (!bHFlip)
             sx -= dx;
         sw += dx;
         dx = 0;
     }
     if (dy < 0) {
-        if (!vflip)
+        if (!bVFlip)
             sy -= dy;
         sh += dy;
         dy = 0;
     }
     if (sw + dx > dw) {
-        if (hflip)
+        if (bHFlip)
             sx += sw + dx - dw;
         sw = dw - dx;
     }
     if (sh + dy > dh) {
-        if (vflip)
+        if (bVFlip)
             sy += sh + dy - dh;
         sh = dh - dy;
     }
 
     if (sx < CroppedX) {
         deltaX = CroppedX - sx;
-        if (!hflip)
+        if (!bHFlip)
             dx += deltaX;
         sw -= deltaX;
         sx = CroppedX;
     }
     if (sy < CroppedY) {
         deltaX = CroppedY - sy;
-        if (!vflip)
+        if (!bVFlip)
             dy += deltaX;
         sh -= deltaX;
         sy = CroppedY;
     }
     deltaX = CroppedX + CroppedWidth;
     if (sw + sx > deltaX) {
-        if (hflip)
+        if (bHFlip)
             dx += sw + sx - deltaX;
         sw = deltaX - sx;
     }
     deltaX = CroppedY + CroppedHeight;
     if (sh + sy > deltaX) {
-        if (vflip)
+        if (bVFlip)
             dy += sh + sy - deltaX;
         sh = deltaX - sy;
     }
@@ -1091,12 +1091,12 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                                     int dw, int dh, int dpitch,
                                     TPalette16& pal, bool hflip,
                                     unsigned short outcolor,
-                                    bool alpha) const
+                                    bool bAlpha) const
 {
     typedef unsigned int TOffset;
     typedef unsigned short TDstPixel;
 
-    if (!alpha) {
+    if (!bAlpha) {
         if (EncodingMethod == eEncodeTilesetRLE ||
             EncodingMethod == eEncodeRaw) {
             DrawTile(sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch,
@@ -1156,7 +1156,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                         runLength = remaining;
                     if (code == kOpaqueRunCode) {
                         unsigned int count = runLength;
-                        if (!alpha) {
+                        if (!bAlpha) {
                             do {
                                 *out++ = palette[*src++];
                             } while (--count);
@@ -1269,7 +1269,7 @@ void CSpriteFrame::DrawCreatureImpl(int sx, int sy, int sw, int sh,
                         runLength = remaining;
                     if (code == kOpaqueRunCode) {
                         unsigned int count = runLength;
-                        if (!alpha) {
+                        if (!bAlpha) {
                             do {
                                 *--out = palette[*src++];
                             } while (--count);
@@ -2399,8 +2399,8 @@ MAC_ADDRESS(0x08d758, 0x7a0)  // anchor-callee (CSprite::DrawTileShadow/DrawShro
 void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                                   unsigned short* dst, int dx, int dy, int dw,
                                   int dh, int dpitch, TPalette16& pal,
-                                  bool hflip,
-                                  bool vflip) const
+                                  bool hFlipped,
+                                  bool vFlipped) const
 {
     typedef unsigned short TOffset;
     typedef unsigned short TDstPixel;
@@ -2411,14 +2411,14 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
         return;
 
     assert(EncodingMethod == eEncodeTilesetRLE);
-    Clip(sx, sy, sw, sh, dx, dy, dw, dh, hflip, vflip);
+    Clip(sx, sy, sw, sh, dx, dy, dw, dh, hFlipped, vFlipped);
     if (sw > 0) {
         if (sh > 0) {
             const TOffset* lineOffset =
                 static_cast<const TOffset*>(
                     static_cast<const void*>(map));
-            if (!vflip) {
-                if (!hflip) {
+            if (!vFlipped) {
+                if (!hFlipped) {
                     TDstPixel* lineDst =
                         static_cast<TDstPixel*>(static_cast<void*>(
                         static_cast<unsigned char*>(static_cast<void*>(dst)) +
@@ -2571,7 +2571,7 @@ void CSpriteFrame::DrawTileShadow(int sx, int sy, int sw, int sh,
                     }
                 }
             } else {
-                if (!hflip) {
+                if (!hFlipped) {
                     TDstPixel* lineDst =
                         static_cast<TDstPixel*>(static_cast<void*>(
                         static_cast<unsigned char*>(static_cast<void*>(dst)) +
@@ -2893,33 +2893,33 @@ void CSpriteFrame::DrawSpellEffect(int sx, int sy, int sw, int sh,
 DC_ADDRESS(0x07799c, 0x1d0)
 void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
                                     int& dx, int& dy, int dw, int dh,
-                                    bool hflip, bool vflip) const
+                                    bool bHFlip, bool bVFlip) const
 {
     int scaledWidth = (Width + 1) >> 1;
     int scaledHeight = (Height + 1) >> 1;
-    if (hflip)
+    if (bHFlip)
         sx = scaledWidth - (sx + sw);
-    if (vflip)
+    if (bVFlip)
         sy = scaledHeight - (sy + sh);
     if (dx < 0) {
-        if (!hflip)
+        if (!bHFlip)
             sx -= dx;
         sw += dx;
         dx = 0;
     }
     if (dy < 0) {
-        if (!vflip)
+        if (!bVFlip)
             sy -= dy;
         sh += dy;
         dy = 0;
     }
     if (sw + dx > dw) {
-        if (hflip)
+        if (bHFlip)
             sx += sw + dx - dw;
         sw = dw - dx;
     }
     if (sh + dy > dh) {
-        if (vflip)
+        if (bVFlip)
             sy += sh + dy - dh;
         sh = dh - dy;
     }
@@ -2929,27 +2929,27 @@ void CSpriteFrame::ClipScaled50(int& sx, int& sy, int& sw, int& sh,
     int scaledCroppedHeight = ((CroppedY + CroppedHeight + 1) >> 1) - scaledCroppedY;
     if (sx < scaledCroppedX) {
         int delta = scaledCroppedX - sx;
-        if (!hflip)
+        if (!bHFlip)
             dx += delta;
         sw -= delta;
         sx = scaledCroppedX;
     }
     if (sy < scaledCroppedY) {
         int delta = scaledCroppedY - sy;
-        if (!vflip)
+        if (!bVFlip)
             dy += delta;
         sh -= delta;
         sy = scaledCroppedY;
     }
     int endX = scaledCroppedX + scaledCroppedWidth;
     if (sx + sw > endX) {
-        if (hflip)
+        if (bHFlip)
             dx += sx + sw - endX;
         sw = endX - sx;
     }
     int endY = scaledCroppedY + scaledCroppedHeight;
     if (sy + sh > endY) {
-        if (vflip)
+        if (bVFlip)
             dy += sy + sh - endY;
         sh = endY - sy;
     }
@@ -3573,33 +3573,33 @@ void CSpriteFrame::DrawTileScaled50(int sx, int sy, int sw, int sh,
 DC_ADDRESS(0x0785a0, 0x1d4)
 void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
                                     int& dx, int& dy, int dw, int dh,
-                                    bool hflip, bool vflip) const
+                                    bool bHFlip, bool bVFlip) const
 {
     int scaledWidth = (Width + 3) >> 2;
     int scaledHeight = (Height + 3) >> 2;
-    if (hflip)
+    if (bHFlip)
         sx = scaledWidth - (sx + sw);
-    if (vflip)
+    if (bVFlip)
         sy = scaledHeight - (sy + sh);
     if (dx < 0) {
-        if (!hflip)
+        if (!bHFlip)
             sx -= dx;
         sw += dx;
         dx = 0;
     }
     if (dy < 0) {
-        if (!vflip)
+        if (!bVFlip)
             sy -= dy;
         sh += dy;
         dy = 0;
     }
     if (sw + dx > dw) {
-        if (hflip)
+        if (bHFlip)
             sx += sw + dx - dw;
         sw = dw - dx;
     }
     if (sh + dy > dh) {
-        if (vflip)
+        if (bVFlip)
             sy += sh + dy - dh;
         sh = dh - dy;
     }
@@ -3609,27 +3609,27 @@ void CSpriteFrame::ClipScaled25(int& sx, int& sy, int& sw, int& sh,
     int scaledCroppedHeight = ((CroppedY + CroppedHeight + 3) >> 2) - scaledCroppedY;
     if (sx < scaledCroppedX) {
         int delta = scaledCroppedX - sx;
-        if (!hflip)
+        if (!bHFlip)
             dx += delta;
         sw -= delta;
         sx = scaledCroppedX;
     }
     if (sy < scaledCroppedY) {
         int delta = scaledCroppedY - sy;
-        if (!vflip)
+        if (!bVFlip)
             dy += delta;
         sh -= delta;
         sy = scaledCroppedY;
     }
     int endX = scaledCroppedX + scaledCroppedWidth;
     if (sx + sw > endX) {
-        if (hflip)
+        if (bHFlip)
             dx += sx + sw - endX;
         sw = endX - sx;
     }
     int endY = scaledCroppedY + scaledCroppedHeight;
     if (sy + sh > endY) {
-        if (vflip)
+        if (bVFlip)
             dy += sy + sh - endY;
         sh = endY - sy;
     }

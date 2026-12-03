@@ -122,10 +122,10 @@ void CSprite::AddFrame(int seqnum, const char* name)
 DC_ADDRESS(0x072430, 0x5c)
 int CSprite::AddFrame(int seqnum, const char* name, int w, int h,
                       unsigned char* data, int csize, TEncodingMethod encoding,
-                      int croppedWidth, int croppedHeight, int croppedX, int croppedY)
+                      int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY)
 {
     return s[seqnum]->AddFrame(name, w, h, data, csize, encoding,
-                                croppedWidth, croppedHeight, croppedX, croppedY);
+                                CroppedWidth, CroppedHeight, CroppedX, CroppedY);
 }
 
 // Original: CSprite::AddFrame; csprite.cpp:200
@@ -416,10 +416,10 @@ void CSprite::DrawAdvObjShadowScaled50(int framenum, int sx, int sy, int sw,
 DC_ADDRESS(0x0730d8, 0x8a)
 void CSprite::DrawTileScaled50(int framenum, int sx, int sy, int sw, int sh,
     unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-    bool hflip, bool vflip) const
+    bool hFlipped, bool vFlipped) const
 {
     s[0]->f[framenum]->DrawTileScaled50(
-        sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
+        sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 
 // Original: CSprite::DrawAdvObjWithFlagScaled25; csprite.cpp:432
@@ -445,10 +445,10 @@ void CSprite::DrawAdvObjShadowScaled25(int framenum, int sx, int sy, int sw,
 DC_ADDRESS(0x073260, 0x8a)
 void CSprite::DrawTileScaled25(int framenum, int sx, int sy, int sw, int sh,
     unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-    bool hflip, bool vflip) const
+    bool hFlipped, bool vFlipped) const
 {
     s[0]->f[framenum]->DrawTileScaled25(
-        sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hflip, vflip);
+        sx, sy, sw, sh, dst, dx, dy, dw, dh, dpitch, *p, hFlipped, vFlipped);
 }
 
 // Original: CSprite::GetSpriteType; csprite.cpp:454

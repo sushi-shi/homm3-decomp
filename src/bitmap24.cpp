@@ -45,14 +45,14 @@ VA(0x0044ed50, 0xAA)
 DC_ADDRESS(0x05266c, 0x7a)
 MAC_ADDRESS(0x05ce9c, 0xc4)
 Bitmap24Bit::Bitmap24Bit(const char* name, int w, int h,
-                         const unsigned char* source, int size)
+                         const unsigned char* data, int size)
     : resource(name, RType_bitmap24),
       m_imageSize(w * h * 3), m_width(w), m_height(h)
 {
     m_dataSize = size ? size : m_imageSize;
     m_data = new unsigned char[m_dataSize];
     if (m_data)
-        memcpy(m_data, source, m_dataSize);
+        memcpy(m_data, data, m_dataSize);
 }
 
 VA(0x0044ee00, 0xC0)
@@ -216,8 +216,8 @@ VA(0x0044f190, 0x5F8)
 DC_ADDRESS(0x052aa8, 0x424)
 MAC_ADDRESS(0x05d228, 0x2f8)  // source-order bracket + inlined HSV helpers
 void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
-                            float hueAdjust, float saturationAdjust,
-                            float valueAdjust)
+                            float hue_adjust, float saturation_adjust,
+                            float value_adjust)
 {
     const unsigned int redNorm =
         std::numeric_limits<int>::max() / 255;
@@ -239,35 +239,35 @@ void Bitmap24Bit::AdjustHSV(int x, int y, int w, int h, float hue,
             float v;
             RGBToHSV(r, g, b, &h, &s, &v);
 
-            if (hueAdjust >= 0.0f) {
+            if (hue_adjust >= 0.0f) {
                 float delta = hue - h;
-                h += delta * hueAdjust;
+                h += delta * hue_adjust;
                 if (fabs(delta) > 0.5) {
                     if (delta > 0.0) {
-                        h += 1.0f - hueAdjust;
+                        h += 1.0f - hue_adjust;
                     } else {
-                        h += hueAdjust;
+                        h += hue_adjust;
                     }
                     if (h >= 1.0)
                         h -= 1.0;
                 }
             }
 
-            if (valueAdjust >= 0.0) {
-                if (valueAdjust <= 1.0f) {
-                    v *= valueAdjust;
+            if (value_adjust >= 0.0) {
+                if (value_adjust <= 1.0f) {
+                    v *= value_adjust;
                 } else {
-                    v = 1.0f - (1.0f - v) / valueAdjust;
+                    v = 1.0f - (1.0f - v) / value_adjust;
                 }
             }
 
-            if (saturationAdjust >= 0.0f) {
-                if (saturationAdjust <= 1.0f) {
-                    s *= saturationAdjust;
+            if (saturation_adjust >= 0.0f) {
+                if (saturation_adjust <= 1.0f) {
+                    s *= saturation_adjust;
                 } else if (v > 0.75 && s < 0.25) {
-                    s = (1.0f - v) * s * saturationAdjust * 4.0f;
+                    s = (1.0f - v) * s * saturation_adjust * 4.0f;
                 } else {
-                    s = 1.0f - (1.0f - s) / saturationAdjust;
+                    s = 1.0f - (1.0f - s) / saturation_adjust;
                 }
             }
 

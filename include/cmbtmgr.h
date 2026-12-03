@@ -1093,25 +1093,25 @@ public:
     unsigned char m_obstacleAttackVisited[COMBAT_GRID_CELLS];  // +0x14031
 
     combatManager();
-    unsigned char isWinner(int thisSide) const;
+    unsigned char isWinner(int this_side) const;
     unsigned char combatIsOver() const;
     void resetHitByCreature();
     // DC LF_MFUNCTION records have no this type: these are static helpers.
-    static TWallTargetId getTargetWallIndex(int gridIndex);
+    static TWallTargetId getTargetWallIndex(int grid_index);
     static bool inCastle(int index);
     static bool leftOfMoat(int index);
-    void damageWall(TWallTargetId targetWall, int damage);
+    void damageWall(TWallTargetId target_wall, int damage);
     void highlightHex(int hex);
     void highlightHex(int x, int y);
     int validAttackHex(int hex);
     void getHexXY(int hex, int& x, int& y);
-    void setCombatViewArmy(int newCombatViewArmy);
+    void setCombatViewArmy(int iNewCombatViewArmy);
     int getGridIndex(int x, int y) const;
     // The SGTWDEF explosion frame army::attack_wall (0x445fd0) lets
     // play before it lands the DamageWall - the wall visibly breaks
     // mid-animation, not on the last frame.
     enum { WALL_EXPLOSION_HIT_FRAME = 0x5 };
-    bool enemyIsAdjacent(const army* currentArmy, int gridIndex,
+    bool enemyIsAdjacent(const army* current_army, int grid_index,
                          const army* excluded) const;
     bool isAdjacent(int first, int second) const;
     void viewArmy(army* thisArmy, int isQuickView);
@@ -1120,15 +1120,15 @@ public:
     // Retail 0x59ec50 extends Dreamcast's one-argument spells.cpp:176
     // routine with the creature-cast selector passed by command.cpp.
     void initiateSpell(ESpellId spellToCast, int creatureSpell);
-    unsigned char placeObstacle(int obstacleId);
+    unsigned char placeObstacle(int obstacle_id);
     void beginObstacleTraversal(army* stack);  // 0x46a520
     bool checkObstacleAttacks(army* thisArmy, bool isWalking);
     void lootDeadHero(int side,
-                      std::vector<type_artifact>& lootedArtifacts);
-    void calculateGainedExperience(int side, int* experienceGained);
+                      std::vector<type_artifact>& looted_artifacts);
+    void calculateGainedExperience(int side, int* experience_gained);
     bool checkFireWall(long hex, army* currentArmy, bool isWalking);
     bool checkLandmine(long hex, army* currentArmy, bool isWalking);
-    unsigned char shouldLowerDoor(army* thisArmy, long hex) const;
+    unsigned char shouldLowerDoor(army* this_army, long hex) const;
     int experienceValueOfStack(int whichGroup);
     void makeCreaturesVanish();
     bool isQuickCombat() const;
@@ -1164,7 +1164,7 @@ public:
                       const float* angles, const CSprite* missile);
     void shootAnimatedMissile(int startX, int startY, int destX, int destY,
                               int nsprites, const float* angles,
-                              const char* const* fileNames);
+                              const char* const* file_names);
     // The three missile animators. Every pointer parameter's constness
     // is read off the DC S_PUB32 mangling rather than guessed:
     // ?ShootMissile@combatManager@@QAAXHHHHPBMPBVCSprite@@@Z gives
@@ -1177,11 +1177,11 @@ public:
     unsigned char shotIsThroughWall(const army* shooter, int sourceIndex,
                                     int destIndex) const;
     bool inLineOfSight(int sourceIndex, int destIndex) const;
-    static void getMissileStartingPosition(int armyType, int x, int y, int facing,
-                                          int destX, int destY,
-                                          const CSprite* missile, int* startX,
-                                          int* startY, int* armyDir,
-                                          int* missileFrame);
+    static void getMissileStartingPosition(int army_type, int x, int y, int facing,
+                                          int dest_x, int dest_y,
+                                          const CSprite* missile, int* start_x,
+                                          int* start_y, int* army_dir,
+                                          int* missile_frame);
     bool hexIsBlocked(int index) const;
     bool isInMoat(int hex, int* index);
 
@@ -1303,13 +1303,13 @@ public:
     };
     int getSpellWallHex(int baseIndex, int rowOffset, int side);
     void checkChangeSelector();  // 0x477ac0
-    void checkChangeHighlighter(int currentIndex);  // 0x478040
+    void checkChangeHighlighter(int current_index);  // 0x478040
     // Original TurnOffSelector/TurnOffHighlighter publics use _N flags.
-    void turnOffSelector(bool drawIt);
-    void turnOffHighlighter(bool drawIt);  // 0x477e10
+    void turnOffSelector(bool draw_it);
+    void turnOffHighlighter(bool draw_it);  // 0x477e10
     // Native ?SetCombatGrid@combatManager@@QAAXHHH_N@Z: draw flag is bool.
-    void setCombatGrid(int combatShowEntireGrid, int combatShowMouseHex, int combatGridLevel,
-                       bool drawItNow);  // 0x479fc0
+    void setCombatGrid(int bCombatShowEntireGrid, int bCombatShowMouseHex, int iCombatGridLevel,
+                       bool draw_it_now);  // 0x479fc0
     // Complete adds the arrow-tower early return in army::rangeAttack
     // (0x440160), directly calling KeepAttack (0x465ad0). DC lacks that
     // arm but records KeepAttack private. This narrow friendship is a
@@ -1341,7 +1341,7 @@ public:
                                     const army* target,
                                     long target_hits) const;
     // (?damage_message@combatManager@@QAAXPBDJJPBVarmy@@J@Z) fixes both
-    void damageMessage(const char* attacker, long attackerQty,
+    void damageMessage(const char* attacker, long attacker_qty,
                         long damage, const army* defender,
                         long deaths);  // 0x469a90
     void findMoveOrder(std::vector<army*>* result);
@@ -1467,9 +1467,9 @@ private:
         type_AI_combat_parameters* estimate);
     bool showCreatureSpellError(char* buffer,
                                    const army* currentArmy);
-    void showEagleEye(int winningGroup, int dialogTimeout);
-    void showLootedArtifacts(std::vector<type_artifact>& lootedArtifacts,
-                               int dialogTimeout);
+    void showEagleEye(int winning_group, int dialog_timeout);
+    void showLootedArtifacts(std::vector<type_artifact>& looted_artifacts,
+                               int dialog_timeout);
     long simulateActions(std::vector<army*>& list, long i,
                           long our_group);
     void simulateMeleeAttack(army* current_army, long hex, army* target,
@@ -1499,9 +1499,9 @@ public:
     int viewSpells() const;
     // 0x47a100. Claims the first free (or expendable) slot on a side,
     // initialises the stack there and optionally fizzles it in.
-    army* addArmy(int side, int monType, int monQty, int gridIndex,
-                  int setAttributes, int fizzleItIn);
-    void viewCastleBallista(int isQuickInfo);
+    army* addArmy(int iSide, int iMonType, int iMonQty, int iGridIndex,
+                  int iSetAttributes, int bFizzleItIn);
+    void viewCastleBallista(int bIsQuickInfo);
     void markTowerForEffect(const army* tower);
     void demonicResurrection(const army* caster, army* target);
     void removeCorpse(army* corpse);
@@ -1717,7 +1717,7 @@ public:
     inline void showSpellCastFailure(army* targetArmy, int spellId);
     // DC cmbtmgr.cpp:4158: PowEffect(TSpellEffectID, int).
     // The enum uses the same int-wide retail argument slot.
-    void powEffect(TSpellEffectID spellEffect, int resetLimitCreature);  // 0x468990
+    void powEffect(TSpellEffectID spellEffect, int bResetLimitCreature);  // 0x468990
 
     // DC cmbtmgr.h:1466; inlined in both sacrifice lookup sites.
     // Original DC ?find_resurrection_target@combatManager@@QAAPAVarmy@@
@@ -1831,19 +1831,19 @@ public:
     // DC ?SetupCombat@combatManager@@QAAXUtype_point@@PAVhero@@PAVarmyGroup@@
     // JPAVtown@@12HHH_N@Z - the S_PUB32 run proves the final flag bool.
     void setupCombat(type_point point, hero* leftHero,
-                     armyGroup* leftArmyGroup, long rightPlayer,
+                     armyGroup* leftArmyGroup, long right_player,
                      town* rightTown, hero* rightHero,
-                     armyGroup* rightArmyGroup, int x, int y, int seed,
-                     bool isSurrounded);
+                     armyGroup* rightArmyGroup, int x, int y, int iSeed,
+                     bool is_surrounded);
     // Original public ?NextArmy@combatManager@@QAA_N_N@Z: bool result/flag.
-    bool nextArmy(bool checkingForBadMorale);
+    bool nextArmy(bool checking_for_bad_morale);
     void setNextArmy(int group, int index);
 
 private:
     // DC ?LoadArmies@combatManager@@AAAX_N@Z - PRIVATE on the Dreamcast
     // (`A` access), which costs nothing here and is recorded rather than
     // acted on: this header keeps one public block.
-    void loadArmies(unsigned char isSurrounded);
+    void loadArmies(unsigned char is_surrounded);
     void checkNativeTerrain();
     void combineGroups(armyGroup* src, armyGroup* dest);
 
@@ -1884,7 +1884,7 @@ private:
     void autoResolveCombat();
     bool automateFirstAidTent();
     bool automateTower();
-    void processFirstAid(army* currentArmy);
+    void processFirstAid(army* current_army);
     unsigned char processMoveThenAttack(message& msg);
 };
 SIZE(combatManager::TWallTraits, 0x24);

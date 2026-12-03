@@ -31,7 +31,7 @@ public:
 
     Bitmap24Bit();
     Bitmap24Bit(const char* name, int w, int h,
-                const unsigned char* source, int size);
+                const unsigned char* data, int size);
     Bitmap24Bit(const char* name, const char* path);
 
     void import(int w, int h, const unsigned char* data, int size);
@@ -52,8 +52,8 @@ public:
     void Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
               int dx, int dy, int dw, int dh, int dpitch) const;
     void AdjustHSV(int x, int y, int w, int h, float hue,
-                   float hueAdjust, float saturationAdjust,
-                   float valueAdjust);
+                   float hue_adjust, float saturation_adjust,
+                   float value_adjust);
 
     DC_ADDRESS(0x122b2c, 0x60)
     void AdjustHSV(float hue, float hue_adjust, float saturation_adjust,

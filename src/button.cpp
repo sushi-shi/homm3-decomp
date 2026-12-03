@@ -95,9 +95,9 @@ inline button::~button()
 // belongs to Main's separate SET_ICON_NAME arm.
 DC_ADDRESS(0x057234, 0x32)
 MAC_ADDRESS(0x062e34, 0x60)
-void button::setPalette(const char* paletteName)
+void button::setPalette(const char* palette_name)
 {
-    TPalette16* newPalette = ResourceManager::GetPalette(paletteName);
+    TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
         buttonIcon->SetPalette(newPalette->Palette);
         ResourceManager::Dispose(newPalette);
@@ -416,13 +416,13 @@ textButton::textButton() : button()
 VA(0x00456a50, 0x193)
 DC_ADDRESS(0x057ab4, 0xa8)
 MAC_ADDRESS(0x06385c, 0xd4)  // linkorder bracket; initialize/GetSprite/GetFont callees byte-proven
-textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text, const char* fontName, int normal, int selected, bool end, int hotkey, int style, font::TColor newColor)
+textButton::textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color)
     : button()
 {
     initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
-    setText(text);
-    Font = ResourceManager::GetFont(fontName);
-    textColor = newColor;
+    setText(text_);
+    Font = ResourceManager::GetFont(font_name);
+    textColor = new_color;
 }
 
 // E:\gamedcs\button.cpp:519

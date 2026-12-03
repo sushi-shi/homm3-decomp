@@ -63,7 +63,7 @@ bool aiQuickCombat(hero* attacking_hero, hero* defending_hero,
                               NewmapCell* cell);
 // Original: AI_arrange_army_for_combat; ai_player.cpp:2952, dc 0x3285c.
 // The public wrapper consolidates, splits and arranges before DoCombat.
-void aiArrangeArmyForCombat(hero* currentHero, const hero* enemyHero,
+void aiArrangeArmyForCombat(hero* current_hero, const hero* enemy_hero,
                   const armyGroup& enemy);
 
 // Named indices into advevent.txt, the adventure-object text resource

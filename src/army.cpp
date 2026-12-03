@@ -177,7 +177,7 @@ VA(0x0043d730, 0x17D)
 DC_ADDRESS(0x0439b0, 0x3ea)
 MAC_ADDRESS(0x049108, 0x1d8)
 void army::initialize(TCreatureType type, long number, const hero* owner,
-                      long newGroup, long newIndex, long newGridIndex)
+                      long new_group, long new_index, long new_grid_index)
 {
     initClean();
     armyType = type;
@@ -201,13 +201,13 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
         sMonInfo.attackSkill++;
         sMonInfo.defenseSkill++;
     }
-    facing = 1 - newGroup;
+    facing = 1 - new_group;
     currFrameType = cs_wait;
     groupToAttack = -1;
-    group = newGroup;
+    group = new_group;
     indexToAttack = -1;
-    index = newIndex;
-    gridIndex = newGridIndex;
+    index = new_index;
+    gridIndex = new_grid_index;
     numTroopsBattleResurrected = 0;
     currFrameIndex = 0;
     iLuckStatus = 0;
@@ -558,7 +558,7 @@ void army::setMorale(const hero* ownerHero, const armyGroup* ownerGroup,
 VA(0x0043e140, 0x8C0)
 DC_ADDRESS(0x0444a8, 0x8a6)
 MAC_ADDRESS(0x049ed4, 0x810)  // anchor-global
-void army::drawToBuffer(int x, int y, int numBoxOnly)
+void army::drawToBuffer(int x, int y, int bNumBoxOnly)
 {
     // Placement modes outside 0..3 leave the coordinates unassigned, as in
     // DC 0x44d0c and Mac 0x4a570.
@@ -613,7 +613,7 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
         }
     }
 
-    if (numBoxOnly == 0) {
+    if (bNumBoxOnly == 0) {
         int highlight = 0;
         if (gpCombatManager->highlighterOn != 0
             && gridIndex == gpCombatManager->highlighterIndex)
@@ -715,7 +715,7 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
         }
     }
 
-    if (bShowPowEffect != 0 && numBoxOnly == 0) {
+    if (bShowPowEffect != 0 && bNumBoxOnly == 0) {
         if (gpCombatManager->gCurSpellEffectFrame
             < gpCombatManager->gCurLoadedSpellIcon->GetNumFrames(0)) {
             // The effect flags reuse x too.
@@ -940,12 +940,12 @@ void army::endWalk()
 VA(0x0043f0b0, 0x206)
 DC_ADDRESS(0x045254, 0x172)
 MAC_ADDRESS(0x04ad94, 0x20c)
-void army::walk(int direction, bool endWalk, bool initialWalk)
+void army::walk(int direction, bool end_walk, bool initial_walk)
 {
-    if (initialWalk)
+    if (initial_walk)
         setupAnimation();
     if (needToTurn(direction))
-        turn(initialWalk);
+        turn(initial_walk);
     int nextCell = getAdjacentCellIndex(gridIndex, direction);
     g_walkingFrom = gridIndex;
     g_walkingTo = nextCell;
@@ -963,7 +963,7 @@ void army::walk(int direction, bool endWalk, bool initialWalk)
     if (direction == COMBAT_DIRECTION_SOUTHEAST || direction == COMBAT_DIRECTION_SOUTHWEST)
         iDrawPriority = 7;
     if (!gpCombatManager->isQuickCombat()) {
-        if (initialWalk) {
+        if (initial_walk) {
             playSample(PRE_WALK_SAMPLE);
             playAnimation(cs_prewalk, -1, 0);
             playSample(WALK_SAMPLE);
@@ -978,7 +978,7 @@ void army::walk(int direction, bool endWalk, bool initialWalk)
     g_walkingTo = -1;
     g_walkingTo2 = -1;
     iDrawPriority = 4;
-    if (endWalk)
+    if (end_walk)
         this->endWalk();
 }
 
@@ -1329,8 +1329,8 @@ long army::getCounterClockwise(long direction) const
 VA(0x00440310, 0x1EB)
 DC_ADDRESS(0x046050, 0x150)
 MAC_ADDRESS(0x04bf70, 0x1fc)
-void army::doMultiHeadAttack(unsigned attackMask, int* damageAmount, int* killed,
-                                long* fireDamage)
+void army::doMultiHeadAttack(unsigned attackMask, int* damage, int* killed,
+                                long* fire_damage)
 {
     army* firstTarget = NULL;
     int tempDamage;
@@ -1348,9 +1348,9 @@ void army::doMultiHeadAttack(unsigned attackMask, int* damageAmount, int* killed
         long tempFire = damageEnemy(target, &tempDamage, &tempKilled, false);
         if (tempFire > 0) {
             target->show_fire_shield = 1;
-            *fireDamage += tempFire;
+            *fire_damage += tempFire;
         }
-        *damageAmount += tempDamage;
+        *damage += tempDamage;
         *killed += tempKilled;
         gpCombatManager->markCreatureEffect(target->group,
                                             target->index);
@@ -1363,7 +1363,7 @@ void army::doMultiHeadAttack(unsigned attackMask, int* damageAmount, int* killed
     if (mixedTypes)
         firstTarget = NULL;
     gpCombatManager->damageMessage(getName(), numTroops,
-                                    *damageAmount, firstTarget, *killed);
+                                    *damage, firstTarget, *killed);
 }
 
 // The on-attack debuff roll: does THIS attacker's special land on
@@ -1519,15 +1519,15 @@ void army::doFireShield(long damageAmount)
 VA(0x00440bc0, 0xA41)
 DC_ADDRESS(0x046658, 0x592)
 MAC_ADDRESS(0x04c804, 0xa84)  // anchor-global
-void army::doPostAttack(army* target, int attackDamage, int killedCount,
-                          int totalLife)
+void army::doPostAttack(army* target, int iDamage, int iKilled,
+                          int total_life)
 {
     switch (armyType) {
     case eCreatureVampireLord:
         if (target->is(creatureAlive)) {
             long deadVampires = 0;
             long missingTroops = origNumTroops - numTroops;
-            long damageRecovered = min(attackDamage, totalLife);
+            long damageRecovered = min(iDamage, total_life);
             damageRecovered = min(damageRecovered,
                 sMonInfo.hitPoints * missingTroops + residualDamage);
             residualDamage -= damageRecovered;
@@ -1540,7 +1540,7 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
             if (damageRecovered > 0) {
                 std::string text;
                 const char* targetName =
-                    target->getName(target->numTroops + killedCount);
+                    target->getName(target->numTroops + iKilled);
                 if (numTroops - deadVampires == 1)
                     text = formatString(g_generalText->GetText(GENERAL_TEXT_LIFE_DRAIN_ONE_FORMAT),
                                          getName(numTroops - deadVampires),
@@ -1918,11 +1918,11 @@ DC_ADDRESS(0x047270, 0x84)
 MAC_ADDRESS(0x04dc2c, 0x44)
 // Original ?check_obstacle_attacks@army@@QAA_N_N@Z proves both
 // boolean domains; Complete delegates the older inline operation.
-bool army::checkObstacleAttacks(bool isWalking)
+bool army::checkObstacleAttacks(bool is_walking)
 {
     if (armyType == eCreatureArrowTower)
         return false;
-    return gpCombatManager->checkObstacleAttacks(this, isWalking);
+    return gpCombatManager->checkObstacleAttacks(this, is_walking);
 }
 
 // E:\gamedcs\army.cpp:2386
@@ -1940,7 +1940,7 @@ bool army::checkObstacleAttacks(bool isWalking)
 VA(0x00441fa0, 0x461)
 DC_ADDRESS(0x0472f4, 0x2f8)
 MAC_ADDRESS(0x04dc70, 0x3a4)  // anchor-global
-bool army::walkTo(int destIndex, bool restoreFacing)
+bool army::walkTo(int destIndex, bool restore_facing)
 {
     groupToAttack = indexToAttack = -1;
     if (!findPath(destIndex, getSpeed(), 0, 0))
@@ -2009,7 +2009,7 @@ bool army::walkTo(int destIndex, bool restoreFacing)
         }
     }
     if (numTroops > 0) {
-        if (facing != saveFacing && restoreFacing)
+        if (facing != saveFacing && restore_facing)
             turn(true);
         addAura();
         currFrameType = cs_wait;
@@ -2058,10 +2058,10 @@ MAC_ADDRESS(0x04e174, 0x160)
 // Original DC ?get_adjusted_attack@army@@QBAJPBV1@_N@Z proves bool
 // rangedAttack, matching the predicate parameter used by the modifier leaf.
 long army::getAdjustedAttack(const army* enemy,
-                               bool rangedAttack) const
+                               bool ranged_attack) const
 {
     long attack = sMonInfo.attackSkill;
-    if (rangedAttack) {
+    if (ranged_attack) {
         if (spellInfluence[eSpellPrecision])
             attack += precisionBonus;
     } else {
@@ -2092,9 +2092,9 @@ MAC_ADDRESS(0x04e2d4, 0x48)
 // Original DC ?get_attack_modifier@army@@QBAJPBV1@_N@Z proves the same
 // bool contract as getAdjustedAttack; preserve the call and named result.
 long army::getAttackModifier(const army* enemy,
-                               bool rangedAttack) const
+                               bool ranged_attack) const
 {
-    long adjusted = getAdjustedAttack(enemy, rangedAttack);
+    long adjusted = getAdjustedAttack(enemy, ranged_attack);
     return adjusted - akCreatureTypeTraits[armyType].attackSkill;
 }
 
@@ -2104,9 +2104,9 @@ MAC_ADDRESS(0x04e31c, 0x17c)
 // Original public ?get_adjusted_defense@army@@QBAJPBV1@_N@Z proves the
 // Frenzy flag bool.
 long army::getAdjustedDefense(const army* enemy,
-                                bool frenzyIncluded) const
+                                bool frenzy_included) const
 {
-    if (frenzyIncluded && spellInfluence[eSpellFrenzy])
+    if (frenzy_included && spellInfluence[eSpellFrenzy])
         return 0;
     long defense = sMonInfo.defenseSkill;
     if (enemy) {
@@ -2141,7 +2141,7 @@ long army::getDefenseModifier() const
 // Complete's full damage-reduction operation starts from the same baseline.
 DC_ADDRESS(0x0478fc, 0x8)
 inline double army::getDefenseDamageModifier(
-    unsigned char rangedAttack) const
+    unsigned char ranged_attack) const
 {
     return 1.0;
 }
@@ -2210,18 +2210,18 @@ DC_ADDRESS(0x047af8, 0xd2)
 MAC_ADDRESS(0x04e6f4, 0xdc)
 // Original DC public ?get_average_damage@army@@QBAJABV1@_NJ1J@Z proves
 // const army& and both bool flags.
-long army::getAverageDamage(const army& enemy, bool rangedAttack, long amount, bool limitDamage, long distance) const
+long army::getAverageDamage(const army& enemy, bool ranged_attack, long amount, bool limit_damage, long distance) const
 {
     double average = getAverageDamage();
     long damage = adjustDamage(const_cast<army*>(&enemy),
                                 static_cast<long>(amount * average),
-                                rangedAttack, true, distance, NULL);
+                                ranged_attack, true, distance, NULL);
     long totalLife = enemy.getTotalHitPoints(false);
     if (damage < 1)
         damage = 1;
-    if (rangedAttack && is(creatureTwoAttacks))
+    if (ranged_attack && is(creatureTwoAttacks))
         damage += damage;
-    if (limitDamage && damage > totalLife)
+    if (limit_damage && damage > totalLife)
         damage = totalLife;
     return damage;
 }
@@ -2292,12 +2292,12 @@ VA(0x00442a50, 0x410)
 DC_ADDRESS(0x047cf4, 0x472)
 MAC_ADDRESS(0x04e9ec, 0x30c)  // anchor-global
 // Original DC public ?get_unit_combat_value@army@@QBANJJ_NPBV1@@Z.
-double army::getUnitCombatValue(long lowestAttack, long lowestDefense,
+double army::getUnitCombatValue(long lowest_attack, long lowest_defense,
                                    bool ranged,
                                    const army* excluded) const
 {
-    long attackDiff = getAttackModifier(NULL, ranged) - lowestAttack;
-    long defenseDiff = getDefenseModifier() - lowestDefense;
+    long attackDiff = getAttackModifier(NULL, ranged) - lowest_attack;
+    long defenseDiff = getDefenseModifier() - lowest_defense;
     double defense = computeDefenderDamageReduction(ranged);
     defense = (defenseDiff * 0.05 + 1.0) * defense;
     if (ranged && !canShoot(NULL))
@@ -2353,12 +2353,12 @@ double army::getUnitCombatValue(long lowestAttack, long lowestDefense,
 VA(0x00442e60, 0x169)
 DC_ADDRESS(0x048168, 0x186)
 MAC_ADDRESS(0x04ecf8, 0x12c)
-long army::getTotalCombatValue(long lowestAttack, long lowestDefense) const
+long army::getTotalCombatValue(long lowest_attack, long lowest_defense) const
 {
     if (numTroops <= 0)
         return 0;
     bool ranged = canShoot(NULL);
-    double value = getUnitCombatValue(lowestAttack, lowestDefense,
+    double value = getUnitCombatValue(lowest_attack, lowest_defense,
                                          ranged, NULL);
     if (is(creatureClone))
         return static_cast<long>(numTroops * value / 5.0);
@@ -2371,15 +2371,15 @@ DC_ADDRESS(0x0482f0, 0x164)
 MAC_ADDRESS(0x04ee24, 0x114)
 // Original DC public ?get_loss_combat_value@army@@QBAJJJ_NJ0@Z proves
 // both flags bool, with 0 backreferencing _N.
-long army::getLossCombatValue(long lowestAttack, long lowestDefense,
+long army::getLossCombatValue(long lowest_attack, long lowest_defense,
                                  bool ranged, long damage,
-                                 bool killsOnly) const
+                                 bool kills_only) const
 {
-    double value = getUnitCombatValue(lowestAttack, lowestDefense,
+    double value = getUnitCombatValue(lowest_attack, lowest_defense,
                                          ranged, NULL);
     if (is(creatureClone))
         return static_cast<long>(numTroops * value / 5.0);
-    if (killsOnly)
+    if (kills_only)
         value = 1000.0;
     long lost = 0;
     if (damage % sMonInfo.hitPoints + residualDamage >= sMonInfo.hitPoints)
@@ -2426,7 +2426,7 @@ float army::getFireShieldStrength() const
 VA(0x00443160, 0x1BF)
 DC_ADDRESS(0x048524, 0x168)
 MAC_ADDRESS(0x04f02c, 0x204)
-int army::computeBaseDamage(unsigned char simulateOnly) const
+int army::computeBaseDamage(unsigned char simulate_only) const
 {
     int num;
     if (spellInfluence[eSpellForgetfulness] > 0 && is(creatureShootingArmy))
@@ -2450,7 +2450,7 @@ int army::computeBaseDamage(unsigned char simulateOnly) const
         damage = (high + blessFactor) * num;
     } else if (spellInfluence[eSpellCurse]) {
         damage = cppMax(low - curseFactor, 1) * num;
-    } else if (simulateOnly) {
+    } else if (simulate_only) {
         damage = (low + high) * num / 2;
     } else {
         int total = 0;
@@ -2580,22 +2580,22 @@ DC_ADDRESS(0x04868c, 0x582)
 MAC_ADDRESS(0x04f760, 0x358)
 // Original DC public ?ComputeAttackerDamageBonuses@army@@QBAHH_NPAV1@0J@Z
 // proves both flags bool.
-int army::computeAttackerDamageBonuses(int baseDamage,
-                                       bool isShooting,
+int army::computeAttackerDamageBonuses(int base_damage,
+                                       bool is_shooting,
                                        army* defender,
-                                       bool simulateOnly,
+                                       bool simulate_only,
                                        long distance) const
 {
-    int result = computeAttackerBonus(baseDamage, isShooting, defender,
-                                        simulateOnly == 0, distance);
+    int result = computeAttackerBonus(base_damage, is_shooting, defender,
+                                        simulate_only == 0, distance);
     switch (armyType) {
     case eCreatureBallista: {
         hero* controlling = getController();
         long mastery =
             controlling->getSecondarySkill(eSecSkillBattlefieldBallistics);
-        if (!simulateOnly
+        if (!simulate_only
             && sRandom(1, 100) <= g_artilleryDoubleChances[mastery]) {
-            result += baseDamage;
+            result += base_damage;
             if (!gpCombatManager->isQuickCombat()) {
                 std::string text;
                 const char* creatureName;
@@ -2610,8 +2610,8 @@ int army::computeAttackerDamageBonuses(int baseDamage,
     }
 
     case eCreatureDreadKnight:
-        if (!simulateOnly && sRandom(1, 100) <= 20) {
-            result += baseDamage;
+        if (!simulate_only && sRandom(1, 100) <= 20) {
+            result += base_damage;
             if (!gpCombatManager->isQuickCombat()) {
                 std::string text;
                 if (numTroops == 1)
@@ -2639,7 +2639,7 @@ int army::computeAttackerDamageBonuses(int baseDamage,
 // E:\gamedcs\army.cpp:3230
 DC_ADDRESS(0x048c10, 0x50)
 MAC_ADDRESS(0x04fab8, 0x8)
-inline int army::computeDefenderDamageBonuses(int baseDamage) const
+inline int army::computeDefenderDamageBonuses(int base_damage) const
 {
     return 0;
 }
@@ -2650,10 +2650,10 @@ MAC_ADDRESS(0x04fac0, 0x244)
 // Original DC public ?ComputeAttackerDamageReduction@army@@QBANPBV1@_N@Z
 // proves the shooting parameter bool independently of its lowered debug type.
 double army::computeAttackerDamageReduction(const army* defender,
-                                            bool isShooting) const
+                                            bool is_shooting) const
 {
     double reduction = 1.0;
-    long attack = getAdjustedAttack(defender, isShooting);
+    long attack = getAdjustedAttack(defender, is_shooting);
     long defense = defender->getAdjustedDefense(this, true);
     if (defense > attack) {
         double factor = 1.0 - (defense - attack) * 0.025;
@@ -2668,7 +2668,7 @@ double army::computeAttackerDamageReduction(const army* defender,
             && (defender->armyType == eCreatureMagicElemental
                 || defender->armyType == eCreatureBlackDragon))
         reduction *= 0.5;
-    if (isShooting) {
+    if (is_shooting) {
         int hex = gridIndex;
         if (is(creatureDoubleWide))
             hex = getSecondGridIndex();
@@ -2677,7 +2677,7 @@ double army::computeAttackerDamageReduction(const army* defender,
         if (gpCombatManager->shotIsNotOptimal(this, defender))
             reduction *= 0.5;
     }
-    if (is(creatureShootingArmy) && !isShooting && !is(creatureNoMeleePenalty))
+    if (is(creatureShootingArmy) && !is_shooting && !is(creatureNoMeleePenalty))
         reduction *= 0.5;
     if (residualBlindness && residualParalyze) {
         double penalty = min(
@@ -2695,10 +2695,10 @@ VA(0x00443d90, 0x9C)
 DC_ADDRESS(0x048fc4, 0x12e)
 MAC_ADDRESS(0x04fd04, 0x88)
 // Original DC public ?ComputeDefenderDamageReduction@army@@QBAN_N@Z.
-double army::computeDefenderDamageReduction(bool isShooting) const
+double army::computeDefenderDamageReduction(bool is_shooting) const
 {
-    double reduction = getDefenseDamageModifier(isShooting);
-    if (isShooting) {
+    double reduction = getDefenseDamageModifier(is_shooting);
+    if (is_shooting) {
         if (spellInfluence[eSpellAirShield])
             reduction *= airShieldDamageFactor;
     } else {
@@ -2741,26 +2741,26 @@ DC_ADDRESS(0x0490f4, 0x16c)
 MAC_ADDRESS(0x04fe80, 0x134)
 // Original DC public ?adjust_damage@army@@QBAJPAV1@J_N1JPAJ@Z:
 // both flags bool (1 backreferences the earlier _N parameter).
-long army::adjustDamage(army* enemy, long baseDamage, bool isShot,
+long army::adjustDamage(army* enemy, long base_damage, bool bIsShot,
                          bool simulated, long distance,
-                         long* fireDamage) const
+                         long* fire_damage) const
 {
-    if (fireDamage)
-        *fireDamage = 0;
+    if (fire_damage)
+        *fire_damage = 0;
     if (!enemy)
         return 0;
-    int totalDamage = baseDamage
+    int totalDamage = base_damage
         + computeAttackerDamageBonuses(
-            baseDamage, isShot, enemy, simulated, distance)
-        + enemy->computeDefenderDamageBonuses(baseDamage);
-    if (fireDamage) {
-        *fireDamage = gpCombatManager->computeFireShieldDamage(
+            base_damage, bIsShot, enemy, simulated, distance)
+        + enemy->computeDefenderDamageBonuses(base_damage);
+    if (fire_damage) {
+        *fire_damage = gpCombatManager->computeFireShieldDamage(
             totalDamage, this, enemy, enemy->getTotalHitPoints(false));
     }
     totalDamage = static_cast<long>(
-        totalDamage * computeAttackerDamageReduction(enemy, isShot));
+        totalDamage * computeAttackerDamageReduction(enemy, bIsShot));
     totalDamage = static_cast<long>(
-        totalDamage * enemy->computeDefenderDamageReduction(isShot));
+        totalDamage * enemy->computeDefenderDamageReduction(bIsShot));
     if (totalDamage <= 0)
         totalDamage = 1;
     return totalDamage;
@@ -2770,16 +2770,16 @@ long army::adjustDamage(army* enemy, long baseDamage, bool isShot,
 // Original DC public ?DamageEnemy@army@@QAAJPAV1@PAH1_N@Z proves bool.
 DC_ADDRESS(0x049260, 0x68)
 MAC_ADDRESS(0x04ffb4, 0x98)
-inline long army::damageEnemy(army* enemy, int* damageOut, int* killed,
-                              bool isShot)
+inline long army::damageEnemy(army* enemy, int* iDamage, int* iKilled,
+                              bool bIsShot)
 {
     long fireDamage = 0;
     if (!enemy)
         return 0;
     long damage = computeBaseDamage(0);
-    *damageOut = adjustDamage(enemy, damage, isShot, false, joustBonus,
+    *iDamage = adjustDamage(enemy, damage, bIsShot, false, joustBonus,
                              &fireDamage);
-    *killed = enemy->damage(*damageOut);
+    *iKilled = enemy->damage(*iDamage);
     iLuckStatus = 0;
     return fireDamage;
 }
@@ -2825,7 +2825,7 @@ unsigned long army::strength()
 VA(0x00444120, 0x3A6)
 DC_ADDRESS(0x0493a0, 0x2f4)
 MAC_ADDRESS(0x0500f8, 0x338)
-void army::processDeath(int fadeElementals)
+void army::processDeath(int bFadeElementals)
 {
     if (is(creatureImmobilized))
         return;
@@ -2900,7 +2900,7 @@ void army::processDeath(int fadeElementals)
             army* clone =
                 &gpCombatManager->Armies[getOwningSide()][iMirrorDestIndex];
             clone->numTroops = 0;
-            clone->processDeath(fadeElementals);
+            clone->processDeath(bFadeElementals);
         }
     }
 }
@@ -2908,9 +2908,9 @@ void army::processDeath(int fadeElementals)
 VA(0x004444d0, 0x3B)
 DC_ADDRESS(0x049694, 0x48)
 MAC_ADDRESS(0x050430, 0x7c)  // decorated identity + CancelIndividualSpell edges
-void army::cancelSpellType(int spellType)
+void army::cancelSpellType(int iSpellType)
 {
-    switch (spellType) {
+    switch (iSpellType) {
     case ARMY_CANCEL_SPELLS_AFTER_ATTACK:
         cancelIndividualSpell(eSpellBerserk);
         break;
@@ -3334,16 +3334,16 @@ void army::goBerserk()
 VA(0x00445840, 0x66)
 DC_ADDRESS(0x04a598, 0x78)
 MAC_ADDRESS(0x0517b4, 0xac)
-long army::getAttackDirection(long ourHex, const army* enemy,
-                                long enemyHex) const
+long army::getAttackDirection(long our_hex, const army* enemy,
+                                long enemy_hex) const
 {
-    long secondHex = enemyHex;
+    long secondHex = enemy_hex;
     if (enemy->is(creatureDoubleWide))
-        secondHex = enemyHex + enemy->offsetToFront(-1);
+        secondHex = enemy_hex + enemy->offsetToFront(-1);
     for (long direction = 0; direction < COMBAT_DIRECTION_WIDE_LOWER + 1; direction++) {
         if (direction < COMBAT_DIRECTION_COUNT || is(creatureDoubleWide)) {
-            long hex = getAdjacentHex(ourHex, direction);
-            if (hex == enemyHex || hex == secondHex)
+            long hex = getAdjacentHex(our_hex, direction);
+            if (hex == enemy_hex || hex == secondHex)
                 return direction;
         }
     }
@@ -3353,13 +3353,13 @@ long army::getAttackDirection(long ourHex, const army* enemy,
 VA(0x004458b0, 0x9D)
 DC_ADDRESS(0x04a610, 0x94)
 MAC_ADDRESS(0x051860, 0x108)
-inline long army::getAttackDirection(long ourHex, const army* enemy) const
+inline long army::getAttackDirection(long our_hex, const army* enemy) const
 {
     long best = -1;
     long direction = 0;
     for (;;) {
         if (direction < COMBAT_DIRECTION_COUNT || is(creatureDoubleWide)) {
-            long hex = getAdjacentHex(ourHex, direction);
+            long hex = getAdjacentHex(our_hex, direction);
             if (combatManager::validHex(hex)
                 && enemy == gpCombatManager->cell[hex].getArmy()) {
                 if (!needToTurn(direction))
@@ -3382,7 +3382,7 @@ inline long army::getAttackDirection(long ourHex, const army* enemy) const
 VA(0x00445950, 0x107)
 DC_ADDRESS(0x04a6a4, 0x108)
 MAC_ADDRESS(0x051968, 0x16c)
-bool army::simpleMove(int hex, bool restoreFacing)
+bool army::simpleMove(int hex, bool restore_facing)
 {
     groupToAttack = -1;
     indexToAttack = -1;
@@ -3398,7 +3398,7 @@ bool army::simpleMove(int hex, bool restoreFacing)
         targetCellIndex = hex;
         moved = validFlight(hex, false);
         if (moved) {
-            flyTo(targetCellIndex, restoreFacing);
+            flyTo(targetCellIndex, restore_facing);
             moved = true;
         }
     } else if (armyType == eCreatureDevil
@@ -3406,11 +3406,11 @@ bool army::simpleMove(int hex, bool restoreFacing)
         targetCellIndex = hex;
         moved = validFlight(hex, false);
         if (moved) {
-            teleportTo(targetCellIndex, restoreFacing);
+            teleportTo(targetCellIndex, restore_facing);
             moved = true;
         }
     } else {
-        moved = walkTo(hex, restoreFacing);
+        moved = walkTo(hex, restore_facing);
     }
     gpCombatManager->m_lastMovedArmy = this;
     return moved;
@@ -3423,7 +3423,7 @@ bool army::simpleMove(int hex, bool restoreFacing)
 VA(0x00445a60, 0x26D)
 DC_ADDRESS(0x04a7ac, 0x10a)
 MAC_ADDRESS(0x051ad4, 0x1b4)
-bool army::attackHex(int hex, bool restoreFacing)
+bool army::attackHex(int hex, bool restore_facing)
 {
     groupToAttack = -1;
     indexToAttack = -1;
@@ -3447,7 +3447,7 @@ bool army::attackHex(int hex, bool restoreFacing)
             if (needToTurn(direction)) {
                 setupAnimation();
                 turn(true);
-                turned = restoreFacing;
+                turned = restore_facing;
             } else {
                 turned = false;
             }
@@ -3530,9 +3530,9 @@ static TWallTargetId chooseWallTarget(TWallTargetId wall,
 VA(0x00445d10, 0x14)
 DC_ADDRESS(0x04a8b8, 0x10)
 MAC_ADDRESS(0x051c88, 0x20)
-bool army::moveTo(int hex, bool restoreFacing)
+bool army::moveTo(int hex, bool restore_facing)
 {
-    return simpleMove(hex, restoreFacing);
+    return simpleMove(hex, restore_facing);
 }
 
 // One catapult (or cyclops) bombardment: aim once at the segment the
@@ -3542,13 +3542,13 @@ bool army::moveTo(int hex, bool restoreFacing)
 VA(0x00445d30, 0x189)
 DC_ADDRESS(0x04a97c, 0xc0)
 MAC_ADDRESS(0x051d54, 0x13c)
-void army::attackWall(int targetGridIndex)
+void army::attackWall(int iTargetGridIndex)
 {
     gpCombatManager->m_lastMovedArmy = NULL;
     gpCombatManager->turnOffHighlighter(true);
     TWallTargetId wall;
     // GetTargetWallIndex returns int in Complete and an enum in Dreamcast.
-    wall = TWallTargetId(combatManager::getTargetWallIndex(targetGridIndex));
+    wall = TWallTargetId(combatManager::getTargetWallIndex(iTargetGridIndex));
     hero* controller = getController();
     long level;
     switch (armyType) {
@@ -3759,7 +3759,7 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
 VA(0x00446500, 0x126)
 DC_ADDRESS(0x04b070, 0xda)
 MAC_ADDRESS(0x0525f0, 0x164)
-void army::cure(int level, int spellPower, const hero* castingHero)
+void army::cure(int level, int iSpellPower, const hero* casting_hero)
 {
     poison_penalty = 1.0f;
     adjustHitpoints();
@@ -3778,9 +3778,9 @@ void army::cure(int level, int spellPower, const hero* castingHero)
     cancelIndividualSpell(eSpellParalyze);
     cancelIndividualSpell(eSpellAge);
     int healed = akSpellTraits[eSpellCure].m_mastery_bonus[level]
-                 + akSpellTraits[eSpellCure].m_power_factor * spellPower;
-    if (castingHero)
-        healed += castingHero->getHeroSpellBonus(eSpellCure, sMonInfo.level,
+                 + akSpellTraits[eSpellCure].m_power_factor * iSpellPower;
+    if (casting_hero)
+        healed += casting_hero->getHeroSpellBonus(eSpellCure, sMonInfo.level,
                                                   healed);
     residualDamage -= healed;
     if (residualDamage < 0)
@@ -3876,43 +3876,43 @@ int army::getSecondGridIndex() const
 VA(0x004466c0, 0x5A)
 DC_ADDRESS(0x04b398, 0x4e)
 MAC_ADDRESS(0x0528ac, 0x8c)
-bool army::isAdjacent(int hex) const
+bool army::isAdjacent(int arg) const
 {
-    if (gpCombatManager->isAdjacent(gridIndex, hex))
+    if (gpCombatManager->isAdjacent(gridIndex, arg))
         return true;
     if (is(creatureDoubleWide)) {
         int secondHex = getSecondGridIndex();
-        return gpCombatManager->isAdjacent(secondHex, hex);
+        return gpCombatManager->isAdjacent(secondHex, arg);
     }
     return false;
 }
 
 // Original: army::is_adjacent; army.cpp:4864
 DC_ADDRESS(0x04b3e8, 0x3e)
-bool army::isAdjacent(const army& otherArmy) const
+bool army::isAdjacent(const army& other_army) const
 {
-    if (isAdjacent(otherArmy.gridIndex))
+    if (isAdjacent(other_army.gridIndex))
         return true;
-    if (otherArmy.is(creatureDoubleWide))
-        return isAdjacent(otherArmy.getSecondGridIndex());
+    if (other_army.is(creatureDoubleWide))
+        return isAdjacent(other_army.getSecondGridIndex());
     return false;
 }
 
 // Original: army::OtherArmyAdjacent; army.cpp:4881
 DC_ADDRESS(0x04b428, 0x2a)
-int army::otherArmyAdjacent(int group, int index)
+int army::otherArmyAdjacent(int OAgroup, int OAindex)
 {
-    return isAdjacent(gpCombatManager->Armies[group][index]);
+    return isAdjacent(gpCombatManager->Armies[OAgroup][OAindex]);
 }
 
 // Original Turn@@QAAX_N proves the animation flag is bool.
 VA(0x00446720, 0x107)
 DC_ADDRESS(0x04b454, 0x104)
 MAC_ADDRESS(0x052938, 0x174)  // anchor-global
-void army::turn(bool animateTurn)
+void army::turn(bool play_animation)
 {
     if (facing == FACING_ATTACKER) {
-        if (animateTurn)
+        if (play_animation)
             playAnimation(cs_turn_lf, -1, 0);
         facing = FACING_DEFENDER;
         if (is(creatureDoubleWide)) {
@@ -3920,10 +3920,10 @@ void army::turn(bool animateTurn)
             gpCombatManager->cell[gridIndex].partOfDouble = 0;
             gpCombatManager->cell[gridIndex + 1].partOfDouble = 1;
         }
-        if (animateTurn)
+        if (play_animation)
             playAnimation(cs_turn_fr, -1, 0);
     } else {
-        if (animateTurn)
+        if (play_animation)
             playAnimation(cs_turn_rf, -1, 0);
         facing = FACING_ATTACKER;
         if (is(creatureDoubleWide)) {
@@ -3931,10 +3931,10 @@ void army::turn(bool animateTurn)
             gpCombatManager->cell[gridIndex].partOfDouble = 1;
             gpCombatManager->cell[gridIndex - 1].partOfDouble = 0;
         }
-        if (animateTurn)
+        if (play_animation)
             playAnimation(cs_turn_fl, -1, 0);
     }
-    if (animateTurn)
+    if (play_animation)
         playAnimation(cs_wait, 1, 0);
 }
 
@@ -3975,12 +3975,12 @@ void army::setupAnimation()
 VA(0x00446940, 0x2FE)
 DC_ADDRESS(0x04b624, 0x2a0)
 MAC_ADDRESS(0x052c08, 0x420)
-void army::playAnimation(int sequence, int nframes, int startFrame)
+void army::playAnimation(int sequence, int nframes, int start_frame)
 {
     if (gpCombatManager->isQuickCombat())
         return;
     if (nframes < 0)
-        nframes = stdIcon->GetNumFrames(sequence) - startFrame;
+        nframes = stdIcon->GetNumFrames(sequence) - start_frame;
     currFrameType = sequence;
     int frameDelay;
     if (sequence == cs_walk)
@@ -3993,8 +3993,8 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
             combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
 
     SLimitData bounds = gpCombatManager->Extent;
-    for (currFrameIndex = startFrame;
-         currFrameIndex < nframes + startFrame; currFrameIndex++) {
+    for (currFrameIndex = start_frame;
+         currFrameIndex < nframes + start_frame; currFrameIndex++) {
         SLimitData frame = bounds;
         gpCombatManager->SaveScreenPostGrid->Draw(
             frame.iMinX, frame.iMinY,
@@ -4045,10 +4045,10 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
 VA(0x00446c40, 0x1E1)
 DC_ADDRESS(0x04b8c4, 0x1c4)
 MAC_ADDRESS(0x053028, 0x374)  // DC and Mac 0x5310c/0x5322c load the owning side directly.
-int army::canFit(int destIndex, int allowShifting, int* newDestIndex) const
+int army::canFit(int destIndex, int bAllowShifting, int* iNewDestIndex) const
 {
-    if (newDestIndex)
-        *newDestIndex = destIndex;
+    if (iNewDestIndex)
+        *iNewDestIndex = destIndex;
 
     if (!combatManager::validHex(destIndex))
         return 0;
@@ -4081,7 +4081,7 @@ int army::canFit(int destIndex, int allowShifting, int* newDestIndex) const
             return 1;
     }
 
-    if (allowShifting) {
+    if (bAllowShifting) {
         int shiftedIndex = getAdjacentCellIndex(destIndex, facing ? 4 : 1);
         if (!combatManager::validHex(shiftedIndex))
             return 0;
@@ -4096,8 +4096,8 @@ int army::canFit(int destIndex, int allowShifting, int* newDestIndex) const
             if (shiftedCell->armyIndex != gpCombatManager->currArmyIndex)
                 return 0;
         }
-        if (newDestIndex)
-            *newDestIndex = shiftedIndex;
+        if (iNewDestIndex)
+            *iNewDestIndex = shiftedIndex;
         return 1;
     }
     return 0;
@@ -4731,13 +4731,13 @@ int army::getMagicMirrorChance() const
 VA(0x00448840, 0x26F)
 DC_ADDRESS(0x04c778, 0xb4)
 MAC_ADDRESS(0x054e40, 0xd8)
-void army::considerAttack(const army* enemy, long value, long attackDistance)
+void army::considerAttack(const army* enemy, long value, long attack_distance)
 {
     long turns;
     if (!getSpeed()) {
         turns = 1;
     } else {
-        turns = (attackDistance + getSpeed() - 1) / getSpeed();
+        turns = (attack_distance + getSpeed() - 1) / getSpeed();
         if (turns < 1)
             turns = 1;
     }
@@ -4752,20 +4752,20 @@ void army::considerAttack(const army* enemy, long value, long attackDistance)
     }
     AI_target = enemy;
     AI_target_value = value;
-    AI_target_distance = attackDistance;
+    AI_target_distance = attack_distance;
 }
 
 VA(0x00448ab0, 0x114)
 DC_ADDRESS(0x04c82c, 0x6a)
 MAC_ADDRESS(0x054f18, 0xa0)
-long army::getMultiHeadDirections(long ourHex, const army* enemy,
-                                     long enemyHex) const
+long army::getMultiHeadDirections(long our_hex, const army* enemy,
+                                     long enemy_hex) const
 {
     long mask = 0xff;
     if (!is(creatureDoubleWide))
         mask = 0x3f;
     if (armyType == eCreatureCerberus) {
-        long direction = getAttackDirection(ourHex, enemy, enemyHex);
+        long direction = getAttackDirection(our_hex, enemy, enemy_hex);
 
         mask = 1 << direction;
         mask |= 1 << getCounterClockwise(direction);

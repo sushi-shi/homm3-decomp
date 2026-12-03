@@ -115,7 +115,7 @@ int border::main(message& msg)
 // UAA_N_N0 signature proves native bool for the return and both
 // parameters. Shares iconWidget's body.
 DC_ADDRESS(0x054590, 0x4)
-bool border::handleClick(bool downClick, bool rightClick)
+bool border::handleClick(bool down_click, bool right_click)
 {
     return false;
 }
@@ -272,10 +272,10 @@ void bitmapBorder::draw() const
 // Inlined in Main's SET_PALETTE arm.
 DC_ADDRESS(0x054988, 0x38)
 MAC_ADDRESS(0x05e9dc, 0x6c)
-void bitmapBorder::setPalette(const char* paletteName)
+void bitmapBorder::setPalette(const char* palette_name)
 {
     if (borderBitmap) {
-        TPalette16* newPalette = ResourceManager::GetPalette(paletteName);
+        TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
         if (newPalette) {
             borderBitmap->SetPalette(newPalette->Palette);
             ResourceManager::Dispose(newPalette);
@@ -306,14 +306,14 @@ int bitmapBorder::getRealHeight() const
 VA(0x004504c0, 0x5B)
 DC_ADDRESS(0x0549c0, 0x2a)
 MAC_ADDRESS(0x05ea48, 0x74)
-void bitmapBorder::setImage(const char* bitmapName)
+void bitmapBorder::setImage(const char* bitmap_name)
 {
     if (borderBitmap != NULL) {
-        if (strcmp(borderBitmap->get_Name(), bitmapName) == 0)
+        if (strcmp(borderBitmap->get_Name(), bitmap_name) == 0)
             return;
         ResourceManager::Dispose(borderBitmap);
     }
-    borderBitmap = ResourceManager::GetBitmap816(bitmapName);
+    borderBitmap = ResourceManager::GetBitmap816(bitmap_name);
 }
 
 VA(0x00450520, 0x2D)
@@ -427,14 +427,14 @@ int bitmapBorder16::getRealHeight() const
 // hi-colour loader. No VA: inlined into Main.
 DC_ADDRESS(0x054c6c, 0x2c)
 MAC_ADDRESS(0x05ee3c, 0x74)
-void bitmapBorder16::setImage(const char* bitmapName)
+void bitmapBorder16::setImage(const char* bitmap_name)
 {
     if (borderBitmap16 != NULL) {
-        if (strcmp(borderBitmap16->get_Name(), bitmapName) == 0)
+        if (strcmp(borderBitmap16->get_Name(), bitmap_name) == 0)
             return;
         ResourceManager::Dispose(borderBitmap16);
     }
-    borderBitmap16 = ResourceManager::GetBitmap16(bitmapName);
+    borderBitmap16 = ResourceManager::GetBitmap16(bitmap_name);
 }
 
 // E:\gamedcs\border.cpp:449 - bitmapBorder::Main one class up, arm for arm.

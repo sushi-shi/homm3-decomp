@@ -952,8 +952,8 @@ public:
     // independent of those two native flags.
     int getLuck(const class hero* ownerHero, const class town* ownerTown,
                 const class hero* otherHero, const armyGroup* otherGroup,
-                bool onCursedGround,
-                bool applyLimits) const;
+                bool on_cursed_ground,
+                bool apply_limits) const;
     int getMorale(const class hero* ownerHero, const class town* ownerTown,
                   const class hero* otherHero, const armyGroup* otherGroup,
                   bool onCursedGround,
@@ -992,15 +992,15 @@ public:
     void dismiss(int whichIndex);
     void swap(int srcIndex, armyGroup* destGroup, int destIndex);
     int getNumArmies() const;
-    static const char* getArmySizeName(int howMany, int nameSet);
+    static const char* getArmySizeName(int howMany, int iNameSet);
 };
 SIZE(armyGroup, 56);
 
 // Live prototypes (claimed armygrp.cpp bodies; ai_combat's spell-work
 // chain calls both).
-float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType,
-                            const class hero* const castingHero,
-                            const class hero* const targetHero);            // 0x44a4d0
+float getSpellWorkChance(SpellID spell, TCreatureType target_army_type,
+                            const class hero* const casting_hero,
+                            const class hero* const target_hero);            // 0x44a4d0
 long modifySpellDamage(long damage, SpellID spell, TCreatureType creature);  // 0x44b4b0
 
 #endif  /* HOMM3_ARMYGRP_H */

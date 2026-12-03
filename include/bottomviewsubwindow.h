@@ -46,7 +46,7 @@ public:
         BOTTOM_VIEW_SILO_TWO_RESOURCES = 2
     };
 
-    type_bottom_view_window(heroWindow* parentWindow);
+    type_bottom_view_window(heroWindow* parent_window);
     virtual ~type_bottom_view_window();
     virtual void animate();
 };
@@ -110,7 +110,7 @@ public:
 
     // dc 0x56bbc, :646. No retail body: /Ob2 expands it into both of
     // its call sites and the unreferenced copy is dropped.
-    long sumMobility(long playerId);
+    long sumMobility(long player_id);
 };
 SIZE(TBottomViewEnemyTurn, 0x74);
 

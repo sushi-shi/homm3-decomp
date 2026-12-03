@@ -191,8 +191,8 @@ public:
                   bool vFlipped) const;
     void DrawTileShadow(int sx, int sy, int sw, int sh, unsigned short* dst,
                         int dx, int dy, int dw, int dh, int dpitch,
-                        TPalette16& pal, bool hflip,
-                        bool vflip) const;
+                        TPalette16& pal, bool hFlipped,
+                        bool vFlipped) const;
 
     DC_ADDRESS(0x074258, 0x60)
     void DrawHero(int sx, int sy, int sw, int sh, unsigned short* dst,
@@ -300,7 +300,7 @@ private:
                           unsigned short* dst, int dx, int dy, int dw,
                           int dh, int dpitch, TPalette16& pal,
                           bool hflip, unsigned short outcolor,
-                          bool alpha) const;
+                          bool bAlpha) const;
     void DrawAdvObjImpl(int sx, int sy, int sw, int sh,
                         unsigned short* dst, int dx, int dy, int dw, int dh,
                         int dpitch, TPalette16& pal, bool hflip,
@@ -310,12 +310,12 @@ private:
                               int dh, int dpitch, TPalette16& pal,
                               bool hflip) const;
     void Clip(int& sx, int& sy, int& sw, int& sh, int& dx, int& dy,
-              int dw, int dh, bool hflip,
-              bool vflip) const;
+              int dw, int dh, bool bHFlip,
+              bool bVFlip) const;
     void ClipScaled50(int& sx, int& sy, int& sw, int& sh, int& dx, int& dy,
-        int dw, int dh, bool hflip, bool vflip) const;
+        int dw, int dh, bool bHFlip, bool bVFlip) const;
     void ClipScaled25(int& sx, int& sy, int& sw, int& sh, int& dx, int& dy,
-        int dw, int dh, bool hflip, bool vflip) const;
+        int dw, int dh, bool bHFlip, bool bVFlip) const;
 };
 SIZE(CSpriteFrame, 0x48);
 

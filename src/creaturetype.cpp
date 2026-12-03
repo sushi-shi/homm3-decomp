@@ -206,7 +206,7 @@ DATA(0x006747b4) TCreatureType g_dwellingType[kNumTownTypes][TOWN_DWELLING_SLOTS
 };
 
 static void initializeCreatureTypeTraits(int id,
-    const std::vector<char*, std::allocator<char*> >& values);
+    const std::vector<char*, std::allocator<char*> >& resource);
 
 // Provisional name: Mac retains this source helper immediately before
 // IsBaseCreature, and all three following queries call it there; inlined
@@ -353,7 +353,7 @@ public:
 
     // E:\gamedcs\creaturetype.cpp:404
     DC_ADDRESS(0x071f0c, 0x4)
-    void set(char* value) { m_string = value; }
+    void set(char* pStr) { m_string = pStr; }
 
     // E:\gamedcs\creaturetype.cpp:406
     DC_ADDRESS(0x071f10, 0x4)
@@ -370,10 +370,10 @@ VA(0x0047b480, 0x322)
 DC_ADDRESS(0x071b40, 0x350)
 MAC_ADDRESS(0x088dec, 0x320)
 static void initializeCreatureTypeTraits(int id,
-    const std::vector<char*, std::allocator<char*> >& values)
+    const std::vector<char*, std::allocator<char*> >& resource)
 {
     assert(id >= 0 && id <= g_creatureTypeLast);
-    assert(values.size() >= 24);
+    assert(resource.size() >= 24);
     TCreatureTypeTraits& traits = g_creatureTypeTraitsStorage[id];
 
     DATA_COMPGEN_GUARD(0x00696640, creatureTypeStringsGuard,
@@ -382,45 +382,45 @@ static void initializeCreatureTypeTraits(int id,
     DATA(0x006963e8)
     static TAutoStrPtr creatureTypeNames[150];
 
-    creatureTypeNames[id].set(new char[strlen(values[0]) + 1]);
-    strcpy(creatureTypeNames[id].get(), values[0]);
+    creatureTypeNames[id].set(new char[strlen(resource[0]) + 1]);
+    strcpy(creatureTypeNames[id].get(), resource[0]);
     traits.m_name = creatureTypeNames[id].get();
 
     VA_COMPGEN(0x0047b7e0, 0x17, STATIC_DTOR, creatureTypePluralNames)
     DATA(0x00696644)
     static TAutoStrPtr creatureTypePluralNames[150];
 
-    creatureTypePluralNames[id].set(new char[strlen(values[1]) + 1]);
-    strcpy(creatureTypePluralNames[id].get(), values[1]);
+    creatureTypePluralNames[id].set(new char[strlen(resource[1]) + 1]);
+    strcpy(creatureTypePluralNames[id].get(), resource[1]);
     traits.m_plural_name = creatureTypePluralNames[id].get();
 
-    traits.cost[0] = atoi(values[2]);
-    traits.cost[1] = atoi(values[3]);
-    traits.cost[2] = atoi(values[4]);
-    traits.cost[3] = atoi(values[5]);
-    traits.cost[4] = atoi(values[6]);
-    traits.cost[5] = atoi(values[7]);
-    traits.cost[6] = atoi(values[8]);
-    traits.baseFightValue = atoi(values[9]);
-    traits.AI_value = atoi(values[10]);
-    traits.growthRate = atoi(values[11]);
-    traits.horde_growth_rate = atoi(values[12]);
-    traits.hitPoints = atoi(values[13]);
-    traits.speed = atoi(values[14]);
-    traits.attackSkill = atoi(values[15]);
-    traits.defenseSkill = atoi(values[16]);
-    traits.damageLowBound = atoi(values[17]);
-    traits.damageHighBound = atoi(values[18]);
-    traits.numShots = atoi(values[19]);
-    traits.m_hasSpell = atoi(values[20]);
-    traits.wanderingLow = atoi(values[21]);
-    traits.wanderingHigh = atoi(values[22]);
+    traits.cost[0] = atoi(resource[2]);
+    traits.cost[1] = atoi(resource[3]);
+    traits.cost[2] = atoi(resource[4]);
+    traits.cost[3] = atoi(resource[5]);
+    traits.cost[4] = atoi(resource[6]);
+    traits.cost[5] = atoi(resource[7]);
+    traits.cost[6] = atoi(resource[8]);
+    traits.baseFightValue = atoi(resource[9]);
+    traits.AI_value = atoi(resource[10]);
+    traits.growthRate = atoi(resource[11]);
+    traits.horde_growth_rate = atoi(resource[12]);
+    traits.hitPoints = atoi(resource[13]);
+    traits.speed = atoi(resource[14]);
+    traits.attackSkill = atoi(resource[15]);
+    traits.defenseSkill = atoi(resource[16]);
+    traits.damageLowBound = atoi(resource[17]);
+    traits.damageHighBound = atoi(resource[18]);
+    traits.numShots = atoi(resource[19]);
+    traits.m_hasSpell = atoi(resource[20]);
+    traits.wanderingLow = atoi(resource[21]);
+    traits.wanderingHigh = atoi(resource[22]);
 
     VA_COMPGEN(0x0047b7c0, 0x17, STATIC_DTOR, creatureTypeAbilities)
     DATA(0x00696190)
     static TAutoStrPtr creatureTypeAbilities[150];
 
-    creatureTypeAbilities[id].set(new char[strlen(values[23]) + 1]);
-    strcpy(creatureTypeAbilities[id].get(), values[23]);
+    creatureTypeAbilities[id].set(new char[strlen(resource[23]) + 1]);
+    strcpy(creatureTypeAbilities[id].get(), resource[23]);
     traits.special_ability = creatureTypeAbilities[id].get();
 }

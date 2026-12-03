@@ -1615,9 +1615,9 @@ void combatManager::doCommand(int command)
 VA(0x00476fe0, 0x2C4)
 DC_ADDRESS(0x06de24, 0x2b4)
 MAC_ADDRESS(0x084fe0, 0x2a0)
-void combatManager::showEagleEye(int winningGroup, int dialogTimeout)
+void combatManager::showEagleEye(int winning_group, int dialog_timeout)
 {
-    hero* winningHero = Heroes[winningGroup];
+    hero* winningHero = Heroes[winning_group];
     if (!winningHero)
         return;
 
@@ -1626,8 +1626,8 @@ void combatManager::showEagleEye(int winningGroup, int dialogTimeout)
     type_dialog_resource reward;
 
     std::set<SpellID>::iterator x =
-        EagleEyeSpellLearned[winningGroup].begin();
-    while (x != EagleEyeSpellLearned[winningGroup].end()) {
+        EagleEyeSpellLearned[winning_group].begin();
+    while (x != EagleEyeSpellLearned[winning_group].end()) {
         SpellID spell = *x;
         x++;
         reward.resource = VICTORY_DIALOG_SPELL_ROW;
@@ -1638,7 +1638,7 @@ void combatManager::showEagleEye(int winningGroup, int dialogTimeout)
             msg = formatString(g_generalText->GetText(GENERAL_TEXT_EAGLE_EYE_LEARNS_SPELL_FORMAT), winningHero->name,
                                 akSpellTraits[spell].m_name);
         } else {
-            if (x == EagleEyeSpellLearned[winningGroup].end()
+            if (x == EagleEyeSpellLearned[winning_group].end()
                 || rewards.size() == VICTORY_DIALOG_PAGE_SIZE - 1)
                 msg += g_generalText->GetText(GENERAL_TEXT_LIST_AND);
             else
@@ -1647,7 +1647,7 @@ void combatManager::showEagleEye(int winningGroup, int dialogTimeout)
         }
         rewards.push_back(reward);
         if (rewards.size() == VICTORY_DIALOG_PAGE_SIZE
-            || x == EagleEyeSpellLearned[winningGroup].end()) {
+            || x == EagleEyeSpellLearned[winning_group].end()) {
             msg += DATA_COMPGEN(0x006603ec, saveExtensionDot, ".");
             launchSample(
                 formatString(DATA_COMPGEN(0x00670268, pickupSampleFormat,
@@ -1655,7 +1655,7 @@ void combatManager::showEagleEye(int winningGroup, int dialogTimeout)
                               sRandom(1, 7))
                     .c_str(),
                 -1, 3);
-            extendedDialog(msg.c_str(), rewards, -1, -1, dialogTimeout);
+            extendedDialog(msg.c_str(), rewards, -1, -1, dialog_timeout);
             rewards.clear();
         }
     }
@@ -1665,21 +1665,21 @@ VA(0x004772b0, 0x1BF)
 DC_ADDRESS(0x06e0d8, 0xf0)
 MAC_ADDRESS(0x085280, 0x14c)
 void combatManager::showLootedArtifacts(
-    std::vector<type_artifact>& lootedArtifacts, int dialogTimeout)
+    std::vector<type_artifact>& looted_artifacts, int dialog_timeout)
 {
-    type_artifact* artifact = lootedArtifacts.begin();
+    type_artifact* artifact = looted_artifacts.begin();
     std::string msg;
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
 
-    while (artifact != lootedArtifacts.end()) {
+    while (artifact != looted_artifacts.end()) {
         reward.resource = VICTORY_DIALOG_ARTIFACT_ROW;
         reward.qualifier =
             (static_cast<unsigned short>(artifact->spell) << 16)
             | static_cast<unsigned short>(artifact->type);
         rewards.push_back(reward);
         artifact++;
-        if (artifact == lootedArtifacts.end()
+        if (artifact == looted_artifacts.end()
             || rewards.size() == VICTORY_DIALOG_PAGE_SIZE) {
             launchSample(
                 formatString(DATA_COMPGEN(0x00670268, pickupSampleFormat,
@@ -1688,7 +1688,7 @@ void combatManager::showLootedArtifacts(
                     .c_str(),
                 -1, 3);
             extendedDialog(g_generalText->GetText(GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT), rewards, -1, -1,
-                            dialogTimeout);
+                            dialog_timeout);
             rewards.clear();
         }
     }
@@ -1926,12 +1926,12 @@ void combatManager::checkChangeSelector()
 VA(0x00477b60, 0xB6)
 DC_ADDRESS(0x06eb18, 0xa4)
 MAC_ADDRESS(0x085e38, 0xf0)
-void combatManager::turnOffSelector(bool drawIt)
+void combatManager::turnOffSelector(bool draw_it)
 {
     if (!m_lastMovedArmy)
         return;
 
-    if (drawIt) {
+    if (draw_it) {
         resetLimitCreature();
         if (!m_lastMovedArmy->is(creatureImmobilized))
             markCreatureEffect(m_lastMovedArmy->getOwningSide(),
@@ -1939,14 +1939,14 @@ void combatManager::turnOffSelector(bool drawIt)
     }
 
     m_lastMovedArmy = NULL;
-    if (drawIt)
+    if (draw_it)
         drawFrame(true, true, false, 0, true, false);
 }
 
 VA(0x00477c20, 0x1E4)
 DC_ADDRESS(0x06ebbc, 0x15c)
 MAC_ADDRESS(0x085f28, 0x258)
-void combatManager::checkChangeHighlighter(int currentIndex)
+void combatManager::checkChangeHighlighter(int current_index)
 {
     if (isQuickCombat())
         return;
@@ -1954,8 +1954,8 @@ void combatManager::checkChangeHighlighter(int currentIndex)
         return;
 
     army* currentArmy;
-    if (validHex(currentIndex) && cell[currentIndex].hasArmy())
-        currentArmy = cell[currentIndex].getArmy();
+    if (validHex(current_index) && cell[current_index].hasArmy())
+        currentArmy = cell[current_index].getArmy();
     else
         currentArmy = NULL;
 
@@ -1992,12 +1992,12 @@ void combatManager::checkChangeHighlighter(int currentIndex)
 VA(0x00477e10, 0xC2)
 DC_ADDRESS(0x06ed18, 0xa4)
 MAC_ADDRESS(0x086180, 0xfc)
-void combatManager::turnOffHighlighter(bool drawIt)
+void combatManager::turnOffHighlighter(bool draw_it)
 {
     if (!highlighterOn)
         return;
 
-    if (drawIt) {
+    if (draw_it) {
         resetLimitCreature();
         markCreatureEffect(cell[highlighterIndex].armyGroup,
                            cell[highlighterIndex].armyIndex);
@@ -2005,7 +2005,7 @@ void combatManager::turnOffHighlighter(bool drawIt)
 
     highlighterOn = 0;
     highlighterIndex = -1;
-    if (drawIt)
+    if (draw_it)
         drawFrame(true, true, false, 0, true, false);
 }
 
@@ -2330,25 +2330,25 @@ unsigned char combatManager::processMoveThenAttack(message& msg)
 VA(0x00478b90, 0x1E5)
 DC_ADDRESS(0x06f824, 0x160)
 MAC_ADDRESS(0x086fa4, 0x22c)
-void combatManager::processFirstAid(army* currentArmy)
+void combatManager::processFirstAid(army* current_army)
 {
     if (validHex(giNextActionGridIndex)) {
         army* targetArmy = cell[giNextActionGridIndex].getArmy();
         int maximum = sRandom(
             1, static_cast<int>(
-                   currentArmy->getController()->getFirstAidFactor()
+                   current_army->getController()->getFirstAidFactor()
                    * 25.0f));
         int result = targetArmy->residualDamage;
         result = min(maximum, result);
         targetArmy->residualDamage -= result;
-        currentArmy->sMonInfo.attributes |= creatureDone;
+        current_army->sMonInfo.attributes |= creatureDone;
 
         if (!isQuickCombat()) {
             SAMPLE2 sample = loadPlaySample(
                 DATA_COMPGEN(0x00660a94, regenerSampleName,
                              "Regener.wav"));
             std::string text = formatString(
-                g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), currentArmy->getName(),
+                g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->getName(),
                 targetArmy->getName(), result);
             mainWindow->combatMessage(text.c_str(), true, false);
             spellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
@@ -2660,9 +2660,9 @@ void combatManager::resetCycleTimers()
 // WritePrefs.
 DC_ADDRESS(0x070398, 0x28)
 MAC_ADDRESS(0x087f14, 0x44)
-void combatManager::setCombatViewArmy(int newCombatViewArmy)
+void combatManager::setCombatViewArmy(int iNewCombatViewArmy)
 {
-    gConfig.iCombatViewArmy = newCombatViewArmy;
+    gConfig.iCombatViewArmy = iNewCombatViewArmy;
     drawFrame(true, false, false, 0, true, false);
     writePrefs();
 }
@@ -2670,25 +2670,25 @@ void combatManager::setCombatViewArmy(int newCombatViewArmy)
 VA(0x00479fc0, 0x131)
 DC_ADDRESS(0x0703c0, 0xb4)
 MAC_ADDRESS(0x087f58, 0xec)
-void combatManager::setCombatGrid(int combatShowEntireGrid,
-                                  int combatShowMouseHex,
-                                  int combatGridLevel,
-                                  bool drawItNow)
+void combatManager::setCombatGrid(int bCombatShowEntireGrid,
+                                  int bCombatShowMouseHex,
+                                  int iCombatGridLevel,
+                                  bool draw_it_now)
 {
-    if (gConfig.bCombatShowEntireGrid == combatShowEntireGrid
-            && gConfig.bCombatShowMouseHex == combatShowMouseHex
-            && gConfig.iCombatGridLevel == combatGridLevel)
+    if (gConfig.bCombatShowEntireGrid == bCombatShowEntireGrid
+            && gConfig.bCombatShowMouseHex == bCombatShowMouseHex
+            && gConfig.iCombatGridLevel == iCombatGridLevel)
         return;
 
     updateMouseGrid(-1, 0);
-    gConfig.bCombatShowEntireGrid = combatShowEntireGrid;
-    gConfig.bCombatShowMouseHex = combatShowMouseHex;
-    gConfig.iCombatGridLevel = combatGridLevel;
+    gConfig.bCombatShowEntireGrid = bCombatShowEntireGrid;
+    gConfig.bCombatShowMouseHex = bCombatShowMouseHex;
+    gConfig.iCombatGridLevel = iCombatGridLevel;
 
     bBackgroundDrawn = 0;
-    if (combatGridLevel)
+    if (iCombatGridLevel)
         setupGridForArmy(getCurrentArmy());
-    if (drawItNow)
+    if (draw_it_now)
         drawFrame(true, false, false, 0, true, false);
     resetMouse();
     writePrefs();
@@ -2704,14 +2704,14 @@ void combatManager::setCombatGrid(int combatShowEntireGrid,
 VA(0x0047a100, 0x1CD)
 DC_ADDRESS(0x070474, 0x1dc)
 MAC_ADDRESS(0x088044, 0x2f0)
-army* combatManager::addArmy(int side, int monType, int monQty,
-                             int gridIndex, int setAttributes,
-                             int fizzleItIn)
+army* combatManager::addArmy(int iSide, int iMonType, int iMonQty,
+                             int iGridIndex, int iSetAttributes,
+                             int bFizzleItIn)
 {
     long replaced = 0;
     int slot = -1;
     { for (long candidate = 0; candidate < 20; candidate++) {
-        const army* stack = &Armies[side][candidate];
+        const army* stack = &Armies[iSide][candidate];
         if (stack->armyType == -1) {
             slot = candidate;
             break;
@@ -2723,21 +2723,21 @@ army* combatManager::addArmy(int side, int monType, int monQty,
             break;
         }
     } }
-    if (slot == -1 || cell[gridIndex].hasArmy())
+    if (slot == -1 || cell[iGridIndex].hasArmy())
         return NULL;
 
-    army* newArmy = &Armies[side][slot];
-    newArmy->init(monType, monQty, Heroes[side], side, slot, gridIndex,
+    army* newArmy = &Armies[iSide][slot];
+    newArmy->init(iMonType, iMonQty, Heroes[iSide], iSide, slot, iGridIndex,
                   -1);
     newArmy->loadResources();
-    newArmy->sMonInfo.attributes |= setAttributes;
+    newArmy->sMonInfo.attributes |= iSetAttributes;
     if (!replaced)
-        numArmies[side]++;
+        numArmies[iSide]++;
 
-    if (fizzleItIn
+    if (bFizzleItIn
             && !isQuickCombat()) {
         resetLimitCreature();
-        markCreatureEffect(side, slot);
+        markCreatureEffect(iSide, slot);
         computeMaxExtent();
         gpWindowManager->saveFizzleSourceX(Extent);
         drawFrame(false, false, false, 0, true, false);
@@ -2767,7 +2767,7 @@ std::string combatManager::getTowerString(TWallSection wall, long archers,
 VA(0x0047a380, 0x180)
 DC_ADDRESS(0x070714, 0x10a)
 MAC_ADDRESS(0x088414, 0x190)
-void combatManager::viewCastleBallista(int isQuickInfo)
+void combatManager::viewCastleBallista(int bIsQuickInfo)
 {
     if (fortificationLevel < eFortificationCitadel)
         return;
@@ -2786,7 +2786,7 @@ void combatManager::viewCastleBallista(int isQuickInfo)
     }
 
     normalDialog(msg.c_str(),
-                 isQuickInfo ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,
+                 bIsQuickInfo ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,
                  -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
 

@@ -12,7 +12,7 @@ class message;
 class TCombatResultsWindow : public heroWindow {
 public:
     TCombatResultsWindow(const hero* attacker, const hero* defender,
-        int mySide, int winningSide, bool isSiege,
+        int my_side, int winning_side, bool is_siege,
         int experience);
     virtual ~TCombatResultsWindow();
     virtual int open(int newPriority, bool update);

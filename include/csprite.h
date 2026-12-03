@@ -92,7 +92,7 @@ public:
     void AddFrame(int seqnum, const char* name);
     int AddFrame(int seqnum, const char* name, int w, int h,
                  unsigned char* data, int csize, TEncodingMethod encoding,
-                 int croppedWidth, int croppedHeight, int croppedX, int croppedY);
+                 int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY);
     int AddFrame(int seqnum, const char* name, int w, int h,
                  unsigned char* data, int csize, TEncodingMethod encoding);
 
@@ -243,10 +243,10 @@ public:
         int sh, unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch) const;
     void DrawTileScaled50(int framenum, int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-        bool hflip, bool vflip) const;
+        bool hFlipped, bool vFlipped) const;
     void DrawTileScaled25(int framenum, int sx, int sy, int sw, int sh,
         unsigned short* dst, int dx, int dy, int dw, int dh, int dpitch,
-        bool hflip, bool vflip) const;
+        bool hFlipped, bool vFlipped) const;
     static int GetSpriteType(const char* name);
     static const char* GetSpriteTypeName(const int type);
     static int GetNumSeqs(int type);

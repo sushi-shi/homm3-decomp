@@ -243,7 +243,7 @@ int TCombatOptionsWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-static void updateCombatOptions(int firstUpdate);
+static void updateCombatOptions(int bFirstUpdate);
 
 VA(0x0046f780, 0x28)
 DC_ADDRESS(0x067a40, 0x38)
@@ -619,9 +619,9 @@ static int combatOptionsWindowHandler(message& msg)
 // DC combatoptionswindow.cpp:651..654, source-private ordinary helper.
 DC_ADDRESS(0x068098, 0x38)
 MAC_ADDRESS(0x07dd74, 0x4c)
-static void updateCombatOptions(int firstUpdate)
+static void updateCombatOptions(int bFirstUpdate)
 {
-    if (!firstUpdate) {
+    if (!bFirstUpdate) {
         g_combatOptionsWindow->drawWindow(true,
             heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }

@@ -59,12 +59,12 @@ int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
 DC_ADDRESS(0x07203c, 0x8a)
 int CSequence::AddFrame(const char* name, int w, int h, unsigned char* data,
                         int csize, TEncodingMethod encoding,
-                        int croppedWidth, int croppedHeight, int croppedX, int croppedY)
+                        int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY)
 {
     if (numFrames < allocatedFrames) {
         f[numFrames++] = new CSpriteFrame(name, w, h, data, csize, encoding,
-                                             croppedWidth, croppedHeight,
-                                             croppedX, croppedY);
+                                             CroppedWidth, CroppedHeight,
+                                             CroppedX, CroppedY);
         return numFrames;
     }
     return 0;

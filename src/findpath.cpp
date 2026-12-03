@@ -18,7 +18,7 @@
 
 // ai_player.cpp:4643. Kept local because findpath's narrow include set does
 // not otherwise depend on the ai_player class declarations.
-long aiGetShipCost(const hero* ourHero, type_point point);
+long aiGetShipCost(const hero* our_hero, type_point point);
 
 VA(0x004b1330, 0x3B)
 DC_ADDRESS(0x09ed40, 0x48)

@@ -897,7 +897,7 @@ public:
     // castle.obj's, retail 0x461190 (dc 0x5c278) - the carve row
     // directly after castle.cpp's two claimed ones, and DoHall is its
     // only caller in the image. Declared here, defined over there.
-    void setupCastle(heroWindow* inCasWin, int isReset);
+    void setupCastle(heroWindow* inCasWin, int bIsReset);
     // Retail 0x5dd390. Fills the fort page: eight dwelling frames, their
     // names, populations and creature names, and the six creature-stat
     // columns. Takes the page it is filling, because it broadcasts every

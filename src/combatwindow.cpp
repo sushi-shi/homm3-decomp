@@ -93,7 +93,7 @@ CCombatChatEdit::CCombatChatEdit(
 VA(0x004721d0, 0x42A)
 DC_ADDRESS(0x069850, 0x2dc)
 MAC_ADDRESS(0x08008c, 0x52c)
-TCombatWindow::TCombatWindow(unsigned char doPlacement)
+TCombatWindow::TCombatWindow(unsigned char do_placement)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
                  WINDOW_FLAG_FIXED_LAYER)
 {
@@ -126,7 +126,7 @@ TCombatWindow::TCombatWindow(unsigned char doPlacement)
             memError();
     }
 
-    if (doPlacement) {
+    if (do_placement) {
         m_controlSubWindow = new TCombatPlacementSubWindow(this);
         widgetSetStatus(COMBAT_RIGHT_COMMAND_0_ID, widget::WIDGET_DIMMED);
         widgetSetStatus(COMBAT_RIGHT_COMMAND_1_ID, widget::WIDGET_DIMMED);
@@ -175,9 +175,9 @@ int CCombatChatEdit::onKeyPress(message* msg)
 VA(0x004726b0, 0x131)
 DC_ADDRESS(0x06a488, 0xb8)
 MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
-void CCombatChatEdit::sendChat(const char* chat, int toWho)
+void CCombatChatEdit::sendChat(const char* sChat, int toWho)
 {
-    std::string chatString(chat);
+    std::string chatString(sChat);
     if (!gpGame->isMultiplayer()) {
         checkCombatCheatCode(chatString);
     }
@@ -309,21 +309,21 @@ unsigned char TCombatWindow::processRightSelect(const message& msg)
 // editor's +0x6d focus byte prove the two member types.
 DC_ADDRESS(0x069d5c, 0x4c)
 MAC_ADDRESS(0x080a28, 0x4c)
-inline void TCombatWindow::setRollover(const char* newText)
+inline void TCombatWindow::setRollover(const char* new_text)
 {
     if (m_controlSubWindow && !m_chatEdit->focus)
-        m_controlSubWindow->setRollover(newText);
+        m_controlSubWindow->setRollover(new_text);
 }
 
 VA(0x00472b80, 0x67)
 DC_ADDRESS(0x069da8, 0x56)
 MAC_ADDRESS(0x080a74, 0x68)
-void TCombatWindow::handleWidgetHover(widget* currentWidget)
+void TCombatWindow::handleWidgetHover(widget* current_widget)
 {
-    const char* newText = currentWidget->getHelpText();
+    const char* newText = current_widget->getHelpText();
     if (m_combatMessageCount > 0
-        && (!newText || currentWidget->id == COMBAT_LOG_SCROLL_UP_ID
-            || currentWidget->id == COMBAT_LOG_SCROLL_DOWN_ID))
+        && (!newText || current_widget->id == COMBAT_LOG_SCROLL_UP_ID
+            || current_widget->id == COMBAT_LOG_SCROLL_DOWN_ID))
         return;
 
     if (!newText)
@@ -413,7 +413,7 @@ int TCombatWindow::scrollDown(message& msg)
 VA(0x00472e90, 0x35E)
 DC_ADDRESS(0x069fbc, 0x242)
 MAC_ADDRESS(0x080d48, 0x400)
-void TCombatWindow::combatMessage(const char* newText,
+void TCombatWindow::combatMessage(const char* new_text,
                                    bool keep, bool priority)
 {
     if (gpCombatManager->isQuickCombat())
@@ -430,11 +430,11 @@ void TCombatWindow::combatMessage(const char* newText,
                 && GameTime::elapsedSince(m_combatMessageTime) < 3000
                 && !priority)
             return;
-        setRollover(newText);
+        setRollover(new_text);
         return;
     }
 
-    std::string temp(newText);
+    std::string temp(new_text);
     unsigned int split = temp.find('\n');
     m_combatMessageTime = GameTime::get();
     m_combatMessageCount++;

@@ -74,9 +74,9 @@ type_bottom_view_window::~type_bottom_view_window()
 // class's vptr, then the one body statement.
 DC_ADDRESS(0x0550b8, 0x5c)
 MAC_ADDRESS(0x05f188, 0x68)
-type_bottom_view_window::type_bottom_view_window(heroWindow* parentWindow)
+type_bottom_view_window::type_bottom_view_window(heroWindow* parent_window)
 {
-    initialize(614, 400, 176, 166, parentWindow);
+    initialize(614, 400, 176, 166, parent_window);
 }
 
 // Original: type_bottom_view_window::animate; bottomviewsubwindow.cpp:64.
@@ -913,9 +913,9 @@ TBottomViewEnemyTurn::~TBottomViewEnemyTurn()
 // `player` is a local, not a repeated `gpGame->players[player_id]`.
 DC_ADDRESS(0x056bbc, 0x58)
 MAC_ADDRESS(0x0622d4, 0x98)
-long TBottomViewEnemyTurn::sumMobility(long playerId)
+long TBottomViewEnemyTurn::sumMobility(long player_id)
 {
-    playerData* player = &gpGame->player[playerId];
+    playerData* player = &gpGame->player[player_id];
     long total = 1000;
     for (int i = 0; i < player->numHeroes; i++)
         total += gpGame->getHero(player->heroes[i])->getMobility();

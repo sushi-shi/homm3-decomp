@@ -18,7 +18,7 @@ class generator;
 struct type_artifact;
 
 // E:\gamedcs\ai_player.cpp:3013
-void aiMarkDangerZones(hero* currentHero, long* dangerZones);
+void aiMarkDangerZones(hero* current_hero, long* danger_zones);
 
 // Five-entry AI hero caps indexed by game difficulty. Dreamcast names both
 // compiland statics; retail hire_heroes proves these corresponding addresses.
@@ -27,15 +27,15 @@ extern int g_globalLimits[5];
 
 long aiGetValueOfArtifact(type_artifact artifact, const hero* owner,
                               unsigned char equipped, unsigned char exact);
-long aiGetValueOfArtifact(const type_artifact& artifact, long playerId);
+long aiGetValueOfArtifact(const type_artifact& artifact, long player_id);
 void aiSwapArtifacts(hero* source, hero* dest);
-long aiGetEquipValue(type_artifact artifact, const hero* ourHero,
+long aiGetEquipValue(type_artifact artifact, const hero* our_hero,
                         unsigned char exact);
 // This overload values the artifact across a player's heroes. CodeView
 // proves the const reference and long player id; retail retains 0x433aa0.
 // E:\gamedcs\ai_player.cpp:5684
-long aiGetValueOfArtifact(const type_artifact& artifact, long playerId);
-long aiGetShipCost(const hero* ourHero, type_point point);
+long aiGetValueOfArtifact(const type_artifact& artifact, long player_id);
+long aiGetShipCost(const hero* our_hero, type_point point);
 
 // Full DC layout (classes.csv: 152 B, 6 members, 2 statics) and every
 // offset is corroborated by a retail reader: reset_magus_hut_value
@@ -96,11 +96,11 @@ public:
     }
 
 protected:
-    void makeGift(long playerId);  // 0x429110
+    void makeGift(long player_id);  // 0x429110
 
 public:
-    void buyCreatures(hero* currentHero, town* currentTown);  // 0x42ba60
-    void buyMageGuild(hero* currentHero, town* currentTown);  // 0x42beb0
+    void buyCreatures(hero* current_hero, town* current_town);  // 0x42ba60
+    void buyMageGuild(hero* current_hero, town* current_town);  // 0x42beb0
     bool hireHeroes();
     void resetMagusHutValue();  // 0x429ab0
     void tradeResources(const int* cost, long number);
@@ -109,14 +109,14 @@ protected:
     bool buildMarkets(int* supply);
     void calculateReserve();  // 0x429ad0
     bool canTradeResources(const int* const cost, int* const supply,
-                             std::vector<long>& tradeQty);
+                             std::vector<long>& trade_qty);
     bool checkTradeSupply(const int* const cost, long number, int* const supply,
-                            std::vector<long>& tradeQty);
+                            std::vector<long>& trade_qty);
     void doResourceTrade(int* supply);
-    long getTotalValue(long basicValue, int* const cost);  // 0x42a150
+    long getTotalValue(long basic_value, int* const cost);  // 0x42a150
     // DC LF_ONEMETHOD protected; retail 0x42ae00 (the per-town pricing
     // pass purchase_buildings drives).
-    bool purchaseBuilding(bool* prohibitedCreatures);
+    bool purchaseBuilding(bool* prohibited_creatures);
     // DC ?purchase_buildings@type_AI_player@@IAAXXZ: ordinary protected
     // helper; the prohibited-creature array belongs to its body.
     void purchaseBuildings();
@@ -174,11 +174,11 @@ public:
 
 protected:
     void addCreatures(TCreatureType type, short amount, short slot);
-    long chooseWeakestArmy(bool isShooter, bool checkAlignments);
-    long doBestSwap(bool canTakeAll);
+    long chooseWeakestArmy(bool is_shooter, bool check_alignments);
+    long doBestSwap(bool can_take_all);
     void dumpExtraCreature();
     long valueOfAddingArmy(TCreatureType type, short count,
-                              short& slot, bool mustReplaceCreature);
+                              short& slot, bool must_replace_creature);
 
 public:
     void doSwap(hero* currentHero, armyGroup* sourceArmy,
@@ -197,18 +197,18 @@ SIZE(type_AI_creature_swapper, 0x20);
 class type_AI_creature_purchaser : public type_AI_creature_swapper {
 public:
     type_AI_creature_purchaser(long player,
-                               generator* currentGenerator);
-    type_AI_creature_purchaser(long player, town* currentTown);
+                               generator* current_generator);
+    type_AI_creature_purchaser(long player, town* current_town);
     type_AI_creature_purchaser(long player, TCreatureType type,
-                               short* amount, bool isFree);
-    void set(town* currentTown);
+                               short* amount, bool is_free);
+    void set(town* current_town);
     // DC 0x31ffc (ai_player.cpp:2524): the single-candidate overload.
     // No retail out-of-line body (set(town) ends 0x42d418, next row
     // 0x42d420); every caller inlines its clear + one push_back.
-    void set(TCreatureType newType, short* newAmount);
+    void set(TCreatureType type, short* amount);
 
 protected:
-    long doBestPurchase(bool tradeAllowed);
+    long doBestPurchase(bool trade_allowed);
     long player_id;
     long* funds;
     unsigned char subtract_cost_mode;
@@ -231,10 +231,10 @@ public:
 };
 SIZE(type_AI_creature_purchaser, 0x3c);
 
-void aiConsolidateArmy(armyGroup& currentArmy);
+void aiConsolidateArmy(armyGroup& current_army);
 // 0x42d8e0 - do_swap's tail call (0x42c485), also reached from
 // buy_creatures (0x42bbae), split_armies (0x42dd47/5b) and 0x431d9d.
-void aiArrangeArmy(armyGroup& currentArmy);
+void aiArrangeArmy(armyGroup& current_army);
 
 // DC fieldlist: 16 B - a public type_point base (LF_BCLASS at +0), then
 // value(+4), move_cost(+8), is_nearby(+12), is_critical(+13).
@@ -251,11 +251,11 @@ public:
     // (compgenx). The type_point base supplies its implicit construction.
 };
 
-int aiChooseDestination(hero* currentHero, long maxDistance,
-                          HeroDestination& bestPoint,
-                          long& bestRawValue,
-                          bool allowSpells,
-                          bool exploreMode);
+int aiChooseDestination(hero* current_hero, long max_distance,
+                          HeroDestination& best_point,
+                          long& best_raw_value,
+                          bool allow_spells,
+                          bool explore_mode);
 
 // Retail .bss 0x693718, one byte per TAdventureObjectType.
 // find_all_destinations tests it for each trigger destination and, when
@@ -271,7 +271,7 @@ extern unsigned char g_oneUseEvents[];
 DATA(0x006925ac)
 extern long g_aiEventVisibilityValues[];
 
-long aiValueOfObservatory(struct type_point origin, long playerId, long range);
+long aiValueOfObservatory(struct type_point origin, long player_id, long range);
 
 // --- type_antimorale_artifact ---
 
@@ -326,7 +326,7 @@ extern const int g_aiArtifactEffectDefinitions[];
 
 class type_scouting_artifact : public type_artifact_effect {
 public:
-    type_scouting_artifact(long newBonus);
+    type_scouting_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
     long m_bonus;
@@ -334,7 +334,7 @@ public:
 
 class type_combat_artifact : public type_artifact_effect {
 public:
-    type_combat_artifact(long newBonus);
+    type_combat_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
     long m_bonus;
@@ -342,21 +342,21 @@ public:
 
 class type_might_artifact : public type_combat_artifact {
 public:
-    type_might_artifact(long newBonus);
+    type_might_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
 };
 
 class type_power_artifact : public type_combat_artifact {
 public:
-    type_power_artifact(long newBonus);
+    type_power_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
 };
 
 class type_knowledge_artifact : public type_combat_artifact {
 public:
-    type_knowledge_artifact(long newBonus);
+    type_knowledge_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
 };
@@ -374,35 +374,35 @@ public:
 
 class type_necromancy_artifact : public type_base_necromancy_artifact {
 public:
-    type_necromancy_artifact(long newBonus);
+    type_necromancy_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
-                           unsigned char exact) const;
+                           unsigned char __formal) const;
 };
 
 class type_movement_artifact : public type_combat_artifact {
 public:
-    type_movement_artifact(long newBonus);
+    type_movement_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
 };
 
 class type_spellcaster_artifact : public type_combat_artifact {
 public:
-    type_spellcaster_artifact(long newBonus);
+    type_spellcaster_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
 };
 
 class type_morale_artifact : public type_combat_artifact {
 public:
-    type_morale_artifact(long newBonus);
+    type_morale_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
 };
 
 class type_luck_artifact : public type_combat_artifact {
 public:
-    type_luck_artifact(long newBonus);
+    type_luck_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
 };
@@ -423,7 +423,7 @@ public:
 
 class type_creature_growth_artifact : public type_artifact_effect {
 public:
-    type_creature_growth_artifact(long newLevel, long newBonus);
+    type_creature_growth_artifact(long new_level, long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
     // This concrete type's +4 word is its dwelling level; its growth bonus
@@ -442,14 +442,14 @@ public:
 
 class type_duration_artifact : public type_power_artifact {
 public:
-    type_duration_artifact(long newBonus);
+    type_duration_artifact(long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
 };
 
 class type_school_artifact : public type_power_artifact {
 public:
-    type_school_artifact(TSpellSchool newSchool, long newBonus);
+    type_school_artifact(TSpellSchool new_school, long new_bonus);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
     TSpellSchool m_school;
@@ -457,7 +457,7 @@ public:
 
 class type_antimagic_artifact : public type_artifact_effect {
 public:
-    type_antimagic_artifact(long maxLevel);
+    type_antimagic_artifact(long _max_level);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
     long m_bonus;
@@ -505,7 +505,7 @@ public:
 
 class type_tome_artifact : public type_combat_artifact {
 public:
-    type_tome_artifact(TSpellSchool newSchool);
+    type_tome_artifact(TSpellSchool new_school);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
     TSpellSchool m_school;
@@ -518,7 +518,7 @@ public:
 // every consumer includes ai_player.h before town.h.
 class type_income_artifact : public type_artifact_effect {
 public:
-    type_income_artifact(long newAmount, enum EGameResource newResource);
+    type_income_artifact(long new_amount, enum EGameResource new_resource);
     virtual long getValue(const hero* owner, unsigned char equipped,
                            unsigned char exact) const;
     long m_amount;

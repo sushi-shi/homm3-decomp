@@ -551,7 +551,7 @@ void TCampaignBrief::updateDifficultyButtons()
 VA(0x004590c0, 0x1319)
 DC_ADDRESS(0x0594b8, 0xc64)
 MAC_ADDRESS(0x065518, 0x1b5c)  // anchor-caller/callee/string/vtable
-TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
+TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     ResourceManager::del_Spr_from_Cache();
@@ -561,9 +561,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
     int my;
     widget* w;
 
-    g_campaignBriefViewFromGame = viewFromGame;
+    g_campaignBriefViewFromGame = bViewFromGame;
 
-    if (viewFromGame) {
+    if (bViewFromGame) {
         g_saveHeader = new game;
         backupGameHeaders(g_saveHeader, gpGame);
         m_selectedScenario = gpGame->sCampaign.iCurMap;
@@ -603,7 +603,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
         return;
     }
 
-    if (viewFromGame) {
+    if (bViewFromGame) {
         CampaignScenarioPreview preview;
         static_cast<NewSMapHeader&>(preview) = gpGame->sMapHeader;
         preview.m_gameSetup = gpGame->sSetup;
@@ -680,7 +680,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
                     DATA_COMPGEN(0x00660ea8, campaignBriefPanel, "campbrf.pcx"),
                     0x800));
 
-    if (viewFromGame) {
+    if (bViewFromGame) {
         Widgets.push_back(new button(
                         476, 536, 146, 40, RESTART_ID,
                         DATA_COMPGEN(0x00660e9c, campaignBriefRestartButton,
@@ -730,7 +730,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
     setupCurrentTerritory();
 
     Widgets.push_back(new textWidget(
-                    481, 213, 281 - (viewFromGame ? 64 : 0), 32,
+                    481, 213, 281 - (bViewFromGame ? 64 : 0), 32,
                     m_scenarios[m_selectedScenario].Name.c_str(),
                     DATA_COMPGEN(0x00660b24, campaignBriefBigFont, "bigfont.fnt"),
                     font::HEADING_HIGHLIGHT, MAP_NAME_ID,
@@ -803,11 +803,11 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
     }
 
     oldVolume = gConfig.musicOn;
-    if (viewFromGame)
+    if (bViewFromGame)
         gConfig.musicOn /= 2;
     m_campaign->startMusic();
 
-    if (viewFromGame) {
+    if (bViewFromGame) {
         for (int buttonIndex = 0; buttonIndex < 3; ++buttonIndex) {
             w = getWidget(232 + buttonIndex);
             // DC 970 calls widget::set_visible here.

@@ -23,7 +23,7 @@ private:
                  int csize, TEncodingMethod encoding);
     int AddFrame(const char* name, int w, int h, unsigned char* data,
                  int csize, TEncodingMethod encoding,
-                 int croppedWidth, int croppedHeight, int croppedX, int croppedY);
+                 int CroppedWidth, int CroppedHeight, int CroppedX, int CroppedY);
     int AddFrame(CSpriteFrame* frame);
     CSequence();
     CSequence(int num);

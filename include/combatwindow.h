@@ -68,20 +68,20 @@ public:
 public:
     virtual ~TCombatWindow();
     virtual void close(unsigned char update);
-    virtual void handleWidgetHover(widget* currentWidget);
+    virtual void handleWidgetHover(widget* current_widget);
     // Original DC DrawWindow@TCombatWindow@@UAAX_NHH@Z proves bool.
     virtual void drawWindow(bool update, int low, int high);
     void clearCombatMessages();
     static int convertID2HelpID(int id);
     unsigned char processRightSelect(const message& msg);
-    void setRollover(const char* newText);
+    void setRollover(const char* new_text);
     void showMessages(long start);
     void scrollRollover(long delta);
     static int scrollUp(message& msg);
     static int scrollDown(message& msg);
-    TCombatWindow(unsigned char doPlacement);
+    TCombatWindow(unsigned char do_placement);
     void endPlacementPhase();
-    void combatMessage(const char* newText, bool keep,
+    void combatMessage(const char* new_text, bool keep,
                         bool priority);
     void drawChatText(unsigned char update);
     void drawChatEdit(unsigned char update);

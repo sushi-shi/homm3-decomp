@@ -31,17 +31,17 @@ double aiValueOfMorale(long morale, long change);
 double aiValueOfLuck(long luck, long change);
 long aiGetValueOfArtifact(type_artifact artifact, const hero* owner,
                               unsigned char equipped, unsigned char exact);
-long aiGetEquipValue(type_artifact artifact, const hero* ourHero,
+long aiGetEquipValue(type_artifact artifact, const hero* our_hero,
                         unsigned char exact);
 void aiSetHeroBonuses(hero* ourHero);
 void aiEquipArtifacts(hero* currentHero);
-int aiChooseDestination(hero* currentHero, long maxDistance,
-                          HeroDestination& bestPoint,
-                          long& bestRawValue,
-                          bool allowSpells,
-                          bool exploreMode);
-void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
-                    long& bestRawValue, bool exploreMode);
+int aiChooseDestination(hero* current_hero, long max_distance,
+                          HeroDestination& best_point,
+                          long& best_raw_value,
+                          bool allow_spells,
+                          bool explore_mode);
+void aiAttemptMove(hero* current_hero, HeroDestination& best_point,
+                    long& best_raw_value, bool explore_mode);
 static void moveHero(hero* currentHero, unsigned char isLastHero,
                      bool& exploreMode);
 static void moveHero(hero* currentHero, long* dangerZones,

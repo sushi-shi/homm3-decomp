@@ -66,7 +66,7 @@ public:
     // Dreamcast ?click_sample@button@@2PAVsample@@A; retail .bss
     // 0x694da4 (defined in button.cpp).
     static sample* s_clickSample;
-    void setPalette(const char* paletteName);
+    void setPalette(const char* palette_name);
     button(int x, int y, int w, int h, int id, const char* image, int normal, int selected, bool end, int hotkey, int style);
     int select(message& msg);
     // E:\gamedcs\button.cpp:401
@@ -118,7 +118,7 @@ public:
 class textButton : public button {
 public:
     textButton();
-    textButton(int x, int y, int w, int h, int id, const char* image, const char* text, const char* fontName, int normal, int selected, bool end, int hotkey, int style, font::TColor newColor);
+    textButton(int x, int y, int w, int h, int id, const char* image, const char* text_, const char* font_name, int normal, int selected, bool end, int hotkey, int style, font::TColor new_color);
 
     // Original: textButton::SetText; button.h:136
     // DC assigns the inherited Text string directly, distinct from

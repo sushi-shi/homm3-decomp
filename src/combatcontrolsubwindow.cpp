@@ -40,14 +40,14 @@ VA(0x0046b610, 0x570)
 DC_ADDRESS(0x064a84, 0x468)
 MAC_ADDRESS(0x07765c, 0x894)
 type_combat_sub_window::type_combat_sub_window(
-    heroWindow* parent, const char* backgroundSpriteName)
+    heroWindow* parent, const char* background_sprite_name)
     : TSubWindow(0, 556, 800, 44, parent)
 {
     m_rolloverWidget = NULL;
     Widgets.reserve(10);
 
     bitmapBorder* background = new bitmapBorder(0, 0, 800, 44, 0x7d0,
-        backgroundSpriteName, 0x800);
+        background_sprite_name, 0x800);
     int gamePos = gpCombatManager->iPlayer[gpCombatManager->currControl];
     if (gamePos >= 0)
         background->setPlayerPaletteColors(gamePos);
@@ -231,9 +231,9 @@ void TCombatControlSubWindow::setRolloverButtons(long, long)
 VA(0x0046bf50, 0x32)
 DC_ADDRESS(0x065274, 0x24)
 MAC_ADDRESS(0x078580, 0x5c)  // vtable 0x63d420 slot 1 + rollover widget at +0x34
-void TCombatControlSubWindow::setRollover(const char* newText)
+void TCombatControlSubWindow::setRollover(const char* new_text)
 {
-    m_rolloverWidget->setText(newText);
+    m_rolloverWidget->setText(new_text);
     m_rolloverWidget->sendMessage(widget::WIDGET_DRAW, 0);
     m_rolloverWidget->forceUpdate();
 }
@@ -435,7 +435,7 @@ VA(0x0046cc10, 0x1D7)
 DC_ADDRESS(0x065b40, 0x144)
 MAC_ADDRESS(0x079740, 0x29c)
 void TCombatHeroSubWindow::update(const hero& info, const hero* otherHero,
-                                  bool onCursedGround)
+                                  bool on_cursed_ground)
 {
     char buffer[64];
     hero& mutableInfo = const_cast<hero&>(info);
@@ -453,9 +453,9 @@ void TCombatHeroSubWindow::update(const hero& info, const hero* otherHero,
     m_knowledgeText->setText(buffer);
 
     m_moraleIcon->setIconFrame(
-        mutableInfo.getMorale(otherHero, onCursedGround, true) + 3);
+        mutableInfo.getMorale(otherHero, on_cursed_ground, true) + 3);
     m_luckIcon->setIconFrame(
-        mutableInfo.getLuck(otherHero, onCursedGround, true) + 3);
+        mutableInfo.getLuck(otherHero, on_cursed_ground, true) + 3);
 
     sprintf(buffer, "%s\n%d/%d", (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
             mutableInfo.getMaxMana());
@@ -518,12 +518,12 @@ VA(0x0046ceb0, 0xCD1)
 DC_ADDRESS(0x065dbc, 0x824)
 MAC_ADDRESS(0x079b2c, 0x10ec)  // roster order + vtable 0x63d444 + CCrPop/SpellInf
 TCombatCreatureSubWindow::TCombatCreatureSubWindow(
-    int x, int y, int w, int h, heroWindow* parent, int viewLevel)
-    : TSubWindow(x, y, w, h, parent), m_viewLevel(viewLevel)
+    int x, int y, int w, int h, heroWindow* parent, int view_level)
+    : TSubWindow(x, y, w, h, parent), m_viewLevel(view_level)
 {
     Widgets.reserve(11);
 
-    if (viewLevel == 1) {
+    if (view_level == 1) {
         m_backgroundWidget = new bitmapBorder(
             0, 0, 78, 288, 0x898, "CCrPop.pcx", 0x800);
         Widgets.push_back(m_backgroundWidget);

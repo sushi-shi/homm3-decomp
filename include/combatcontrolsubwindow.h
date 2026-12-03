@@ -42,7 +42,7 @@ public:
 
 public:
     type_combat_sub_window(heroWindow* parent,
-                           const char* backgroundSpriteName);
+                           const char* background_sprite_name);
     virtual ~type_combat_sub_window();
     // Slots 1 and 2 inherit the image-wide empty-body folds at 0x485d80
     // (`ret 4`) and 0x5bc7e0 (`ret 8`). The Dreamcast decorated publics
@@ -70,7 +70,7 @@ public:
 public:
     TCombatControlSubWindow(heroWindow* parent);
     virtual ~TCombatControlSubWindow();
-    virtual void setRollover(const char* newText);
+    virtual void setRollover(const char* new_text);
     virtual void setRolloverButtons(long first, long second);
     virtual void disableAllButtons();
 };
@@ -114,7 +114,7 @@ public:
     TCombatHeroSubWindow(int x, int y, int w, int h, heroWindow* parent);
     virtual ~TCombatHeroSubWindow();
     void update(const hero& info, const hero* otherHero,
-                bool onCursedGround);
+                bool on_cursed_ground);
     void show();
     void unShow();
 
@@ -153,7 +153,7 @@ public:
 
 public:
     TCombatCreatureSubWindow(int x, int y, int w, int h,
-                             heroWindow* parent, int viewLevel);
+                             heroWindow* parent, int view_level);
 
     // Its 0x63d444 table holds exactly one slot: 0x63d440 (the sibling
     // TCombatHeroSubWindow's table) sits four bytes earlier, so neither

@@ -736,25 +736,25 @@ public:
     void init(int armyId, int newNumTroops, const hero* owner, int side,
               int inIndex, int iGridIndex, int iOrigPos);
     void initialize(TCreatureType type, long number, const hero* owner,
-                    long newGroup, long newIndex, long newGridIndex);
+                    long new_group, long new_index, long new_grid_index);
     void initClean();
     void loadResources();
     void resetRound();
     void endWalk();
     // Original Walk@@QAAXH_N0 and WalkTo@@QAA_NH_N publics prove
     // bool flags/results. FlyTo/TeleportTo retain int results (QAAHH_N).
-    void walk(int direction, bool endWalk, bool initialWalk);
-    bool walkTo(int destIndex, bool restoreFacing);
+    void walk(int direction, bool end_walk, bool initial_walk);
+    bool walkTo(int destIndex, bool restore_facing);
     int fly(int destIndex);
     int flyTo(int destIndex, bool restoreFacing);
     int teleport(int destIndex);
     int teleportTo(int destIndex, bool restoreFacing);
-    long adjustDamage(army* enemy, long baseDamage, bool isShot,
+    long adjustDamage(army* enemy, long base_damage, bool bIsShot,
                        bool simulated, long distance,
-                       long* fireDamage) const;
+                       long* fire_damage) const;
     void adjustHitpoints();
     // Original attack_hex@@QAA_NH_N; the facing restoration is boolean.
-    bool attackHex(int hex, bool restoreFacing);
+    bool attackHex(int hex, bool restore_facing);
 
 private:
     // Original public ?do_attack@army@@AAA_NPAV1@H@Z: private bool.
@@ -767,8 +767,8 @@ public:
     // LF_FIELDLIST 0x205b entries 115..227. Overloads share one roster
     // entry; Complete-only additions are kept adjacent to the closest shared
     // family without changing the attested relative order below.
-    void doMultiHeadAttack(unsigned attackMask, int* damageAmount, int* killed,
-                              long* fireDamage);
+    void doMultiHeadAttack(unsigned attackMask, int* damage, int* killed,
+                              long* fire_damage);
 
 private:
     // Original public ?range_attack@army@@AAAXPAV1@@Z: one private volley.
@@ -776,9 +776,9 @@ private:
 
 public:
     void rangeAttack();
-    void attackWall(int targetGridIndex);
+    void attackWall(int iTargetGridIndex);
     // Original Turn@@QAAX_N.
-    void turn(bool animateTurn);
+    void turn(bool play_animation);
     bool needToTurn(int direction) const;
     bool canCastResurrect(long hex) const;
     bool canCastResurrect() const;
@@ -797,17 +797,17 @@ public:
     ~army();
     void chooseFaerieDragonSpell();
     unsigned char castEnchanterSpell();
-    bool checkObstacleAttacks(bool isWalking);
+    bool checkObstacleAttacks(bool is_walking);
     void clearAIValues();
     void considerAttack(const army* enemy, long value,
-                         long attackDistance);
+                         long attack_distance);
     bool enemyIsAdjacent(const army* excluded) const;
     unsigned getAttackMask(int currIndex, int criteria,
                            int literalTargetIndex) const;
     long getAdjustedAttack(const army* enemy,
-                             bool rangedAttack) const;
+                             bool ranged_attack) const;
     long getAdjustedDefense(const army* enemy,
-                              bool frenzyIncluded) const;
+                              bool frenzy_included) const;
     long getAIExpectedDamage() const;
     const army* getAITarget() const;
     long getAITargetValue() const;
@@ -815,9 +815,9 @@ public:
     long getAITargetTime() const;
     long getAIPossibleTargets() const;
     long getAttackModifier(const army* enemy,
-                             bool rangedAttack) const;
-    long getAverageDamage(const army& enemy, bool rangedAttack,
-                            long amount, bool limitDamage,
+                             bool ranged_attack) const;
+    long getAverageDamage(const army& enemy, bool ranged_attack,
+                            long amount, bool limit_damage,
                             long distance) const;
     double getAverageDamage() const;
     long getEstimatedDamage(const army* target, long amount,
@@ -829,26 +829,26 @@ public:
     hero* getOwner() const;
     hero* getController() const;
     inline double getDefenseDamageModifier(
-        unsigned char rangedAttack) const;
+        unsigned char ranged_attack) const;
     long getDefenseModifier() const;
     long getClockwise(long direction) const;
     long getCounterClockwise(long direction) const;
     float getFireShieldStrength() const;
-    long getLossCombatValue(long lowestAttack, long lowestDefense,
+    long getLossCombatValue(long lowest_attack, long lowest_defense,
                                bool ranged, long damage,
-                               bool killsOnly) const;
+                               bool kills_only) const;
     long getResurrectionSize(const army* target) const;
     int getSecondGridIndex() const;
-    long getTotalCombatValue(long lowestAttack,
-                                long lowestDefense) const;
+    long getTotalCombatValue(long lowest_attack,
+                                long lowest_defense) const;
     long getTotalHitPoints(bool simulated) const;
-    double getUnitCombatValue(long lowestAttack, long lowestDefense,
+    double getUnitCombatValue(long lowest_attack, long lowest_defense,
                                  bool ranged,
                                  const army* excluded) const;
     long getValidCaliphSpells(const army* target) const;
     int getBestDirection(int currIndex, int destIndex, int currMask);
-    bool isAdjacent(const army& otherArmy) const;
-    bool isAdjacent(int hex) const;
+    bool isAdjacent(const army& other_army) const;
+    bool isAdjacent(int arg) const;
     bool isEnemy(const army* arg) const;
     bool isInAura() const;
     // Original move_to@@QAA_NH_N.
@@ -866,31 +866,31 @@ public:
     // Original ValidFlight@@QBA_NH_N.
     bool validFlight(int destIndex, bool literalTest) const;
     int validRange(int destIndex);
-    inline long damageEnemy(army* enemy, int* damageOut, int* killed,
-                            bool isShot);
+    inline long damageEnemy(army* enemy, int* iDamage, int* iKilled,
+                            bool bIsShot);
     int damage(int damage);
-    int computeBaseDamage(unsigned char simulateOnly) const;
-    int computeAttackerDamageBonuses(int baseDamage,
-                                     bool isShooting,
+    int computeBaseDamage(unsigned char simulate_only) const;
+    int computeAttackerDamageBonuses(int base_damage,
+                                     bool is_shooting,
                                      army* defender,
-                                     bool simulateOnly,
+                                     bool simulate_only,
                                      long distance) const;
-    inline int computeDefenderDamageBonuses(int baseDamage) const;
+    inline int computeDefenderDamageBonuses(int base_damage) const;
     double computeAttackerDamageReduction(const army* defender,
-                                          bool isShooting) const;
+                                          bool is_shooting) const;
     double computeDefenderDamageReduction(
-        bool isShooting) const;
+        bool is_shooting) const;
     int computeAttackerBonus(int baseDamage, bool isShooting,
                                army* defender, bool announce,
                                long distance) const;
-    void cancelSpellType(int spellType);
+    void cancelSpellType(int iSpellType);
     void decrementSpellRounds();
     void goBerserk();
-    void cure(int level, int spellPower, const hero* castingHero);
-    int canFit(int destIndex, int allowShifting,
-               int* newDestIndex) const;
-    void drawToBuffer(int x, int y, int numBoxOnly);
-    void playAnimation(int sequence, int nframes, int startFrame);
+    void cure(int level, int iSpellPower, const hero* casting_hero);
+    int canFit(int destIndex, int bAllowShifting,
+               int* iNewDestIndex) const;
+    void drawToBuffer(int x, int y, int bNumBoxOnly);
+    void playAnimation(int sequence, int nframes, int start_frame);
     void setupAnimation();
     unsigned long strength();
     bool isActive() const;
@@ -909,17 +909,17 @@ public:
     bool is(unsigned attribute) const;
     bool isInAreaHighlight() const;
     int offsetToFront(int direction) const;
-    void processDeath(int fadeElementals);
-    int otherArmyAdjacent(int group, int index);
+    void processDeath(int bFadeElementals);
+    int otherArmyAdjacent(int OAgroup, int OAindex);
     int getAdjacentCellIndex(int currIndex, int direction) const;
     long getAdjacentHex(long hex, long direction) const;
     long getAdjacentHex(long direction) const;
-    long getAttackDirection(long ourHex, const army* enemy,
-                              long enemyHex) const;
-    inline long getAttackDirection(long ourHex, const army* enemy) const;
+    long getAttackDirection(long our_hex, const army* enemy,
+                              long enemy_hex) const;
+    inline long getAttackDirection(long our_hex, const army* enemy) const;
     long getAttackDirection(const army* enemy) const;
-    long getMultiHeadDirections(long ourHex, const army* enemy,
-                                   long enemyHex) const;
+    long getMultiHeadDirections(long our_hex, const army* enemy,
+                                   long enemy_hex) const;
     long getSpellTime(int spell) const;
     TSkillMastery getSpellLevel(int spell) const;
     bool setInsideAreaEffect(unsigned char arg);
@@ -959,15 +959,15 @@ private:
 
     void animateMissile(army* armyToAttack);
     void doFireShield(long damageAmount);
-    void doPostAttack(army* target, int attackDamage, int killedCount,
-                        int totalLife);
+    void doPostAttack(army* target, int iDamage, int iKilled,
+                        int total_life);
     void doHydraAttack(int direction);
     // DC find_flyer_attack_cell parameters are start/target and target.
     bool findFlyerAttackCell(int start, int target) const;
     bool findFlyerAttackCell(int target) const;
     bool leavesNoBody() const;
     // Original simple_move@@AAA_NH_N: private, bool result and flag.
-    bool simpleMove(int hex, bool restoreFacing);
+    bool simpleMove(int hex, bool restore_facing);
     double computeKarma() const;
 
     // LF_FIELDLIST entries 237..249. The established source aliases preserve

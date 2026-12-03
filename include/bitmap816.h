@@ -36,7 +36,7 @@ public:
 public:
     Bitmap816(int w, int h);
     Bitmap816(const char* name, int w, int h, unsigned char* data,
-              TPalette16* palette16, int dataSize);
+              TPalette16* p16, int csize);
     Bitmap816(const char* name, int rbits, int rshift,
               int gbits, int gshift, int bbits, int bshift);
     Bitmap816(const char* name, const char* path,
