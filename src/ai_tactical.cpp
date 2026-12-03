@@ -16,6 +16,24 @@
 
 // Initial contents recovered from the pinned Complete image.
 DATA(0x00660858) long g_hypnotizeTurns[kNumMasteries] = { 1, 1, 2, 3 };
+// The AI's luck/morale weights. Retail LOADS all four from .rdata
+// instead of folding them into immediates, which is what pins them as
+// named constants rather than literals; the morale pair is double and
+// the luck pair is float (AI_value_of_luck 0x435960 widens each with
+// fld dword / fstp qword before the call).
+DATA(0x0063b780) const double g_aiGoodMoraleValue = 0.0173;
+DATA(0x0063b788) const double g_aiBadMoraleValue = -0.0833;
+DATA(0x0063b790) const float g_aiGoodLuckValue = 0.0173f;
+DATA(0x0063b794) const float g_aiBadLuckValue = -0.0122f;
+// The odds ladder: how lopsided the two sides' live combat values have
+// to be before the AI shortens its planning horizon. The
+// type_AI_combat_parameters ctor (0x435ec0) walks it with
+// `fcomp qword ptr [8*odds + 0x63b798]` and stops at the first rung the
+// high/low ratio reaches, so `odds` lands in 1..7. Values read from the
+// hash-verified image at RVA 0x23b798, not from a roster.
+DATA(0x0063b798) const double g_aiOddsLadder[6] = {
+    2.6, 1.9, 1.5, 1.31, 1.2, 1.13
+};
 DATA(0x0063b7c8) const long g_chainLightningTargets[kNumMasteries] = { 4, 4, 5, 5 };
 
 // DC records these appraisals as (static) procedures of this file; their
@@ -42,26 +60,6 @@ static long getBreathBonus(long ourGroup, const army* ourArmy, long ourHex,
 //     slot INSIDE the `simulated` branch, at the call - a temporary,
 //     not a home.
 
-
-// The AI's luck/morale weights. Retail LOADS all four from .rdata
-// instead of folding them into immediates, which is what pins them as
-// named constants rather than literals; the morale pair is double and
-// the luck pair is float (AI_value_of_luck 0x435960 widens each with
-// fld dword / fstp qword before the call).
-DATA(0x0063b780) const double g_aiGoodMoraleValue = 0.0173;
-DATA(0x0063b788) const double g_aiBadMoraleValue = -0.0833;
-DATA(0x0063b790) const float g_aiGoodLuckValue = 0.0173f;
-DATA(0x0063b794) const float g_aiBadLuckValue = -0.0122f;
-
-// The odds ladder: how lopsided the two sides' live combat values have
-// to be before the AI shortens its planning horizon. The
-// type_AI_combat_parameters ctor (0x435ec0) walks it with
-// `fcomp qword ptr [8*odds + 0x63b798]` and stops at the first rung the
-// high/low ratio reaches, so `odds` lands in 1..7. Values read from the
-// hash-verified image at RVA 0x23b798, not from a roster.
-DATA(0x0063b798) const double g_aiOddsLadder[6] = {
-    2.6, 1.9, 1.5, 1.31, 1.2, 1.13
-};
 
 // Mac retains this terrain/school test; inlined in all three creature-spell
 // valuers.

@@ -171,7 +171,8 @@ inline bool artifactAllowedInSlot(TArtifact artifact, TArtifactSlot slot)
 struct type_artifact;
 extern const type_artifact g_blacksmithArtifacts[];
 
-// Four signed primary-skill deltas per artifact. remove_artifact walks all
+// Four signed primary-skill deltas per artifact (hero.cpp defines it: it
+// opens hero.obj's .rdata). remove_artifact walks all
 // 144 rows when dismantling a combination; the adjacent address is a real
 // retail data symbol and is used as the pointer-loop bound.
 extern const signed char g_artifactPrimarySkillBonuses[][4];

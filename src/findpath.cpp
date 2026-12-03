@@ -982,20 +982,6 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
     }
 }
 
-// The two eleven-entry hex tables the body stamps. Both are read
-// element by element in one 0..10 loop and then indexed by the literal
-// 5 (the gate hex) after it, which is why retail addresses
-// gMoatHexes[5] and gInnerMoatHexes[5] as folded absolute slots.
-// The rows are the two concentric arcs of a Fortress-style moat: the
-// second table is the first shifted one hex left on every row.
-// Names are provisional - no roster reaches either array.
-DATA(0x0063bce8) const unsigned char g_moatHexes[11] = {
-    11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
-};
-DATA(0x0063bcf4) const unsigned char g_innerMoatHexes[11] = {
-    10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
-};
-
 // Dreamcast findpath.cpp:1098/1117 calls get_controlling_side,
 // get_owning_side and TObstacle::IsVisible; inlined in the drawbridge and
 // quicksand checks.
