@@ -49,12 +49,12 @@ public:
     // 0x1b61 (signed int), not a legacy integer selector.
     // Constructors retain that domain; legacy ordinal scans and integer
     // interfaces convert explicitly at their construction boundary.
-    ESpellId m_spell;  // +0x00
-    TSkillMastery m_mastery;  // +0x04
-    long m_power;  // +0x08
-    long m_duration;  // +0x0c
+    ESpellId spell;  // +0x00
+    TSkillMastery mastery;  // +0x04
+    long power;  // +0x08
+    long duration;  // +0x0c
     // Both ctors seed it to 1; no located consumer reads it yet.
-    unsigned char m_checkResistance;  // +0x10
+    unsigned char check_resistance;  // +0x10
 
     type_enchant_data(ESpellId newSpell, TSkillMastery newMastery,
                       long newPower, long newDuration);
