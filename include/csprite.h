@@ -54,12 +54,15 @@ enum creature_seqid {
 
 // CSprite::GetSequenceID (DC csprite.cpp:605, 0x73468) and GetSequenceName
 // (774, 0x73880) map these five named combat-hero animation sequences to 0..4.
-enum CombatHeroSequence {
-    combatHeroStand = 0,
-    combatHeroFidget = 1,
-    combatHeroDefeat = 2,
-    combatHeroVictory = 3,
-    combatHeroCast = 4
+// Dreamcast has no enum for them; the spelling is NH3API's combat_hero_seqid,
+// whose members are the sequence strings themselves ("chs_stand" ..
+// "chs_cast"), as Dreamcast's hero_seqid and creature_seqid members are.
+enum combat_hero_seqid {
+    chs_stand = 0,
+    chs_fidget = 1,
+    chs_defeat = 2,
+    chs_victory = 3,
+    chs_cast = 4
 };
 
 // Retail layout proven

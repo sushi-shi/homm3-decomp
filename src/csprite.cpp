@@ -578,11 +578,11 @@ int CSprite::GetSequenceID(int type, const char* name)
         if (!stricmp(name, "hs_turn_s_se")) return hs_turn_s_se;
         break;
     case RType_combat_hero:
-        if (!stricmp(name, "chs_stand")) return combatHeroStand;
-        if (!stricmp(name, "chs_fidget")) return combatHeroFidget;
-        if (!stricmp(name, "chs_defeat")) return combatHeroDefeat;
-        if (!stricmp(name, "chs_victory")) return combatHeroVictory;
-        if (!stricmp(name, "chs_cast")) return combatHeroCast;
+        if (!stricmp(name, "chs_stand")) return chs_stand;
+        if (!stricmp(name, "chs_fidget")) return chs_fidget;
+        if (!stricmp(name, "chs_defeat")) return chs_defeat;
+        if (!stricmp(name, "chs_victory")) return chs_victory;
+        if (!stricmp(name, "chs_cast")) return chs_cast;
         break;
     case RType_sprite:
     case RType_advobj:
@@ -654,11 +654,11 @@ const char* CSprite::GetSequenceName(int type, int num)
         break;
     case RType_combat_hero:
         switch (num) {
-        case combatHeroStand: return "chs_stand";
-        case combatHeroFidget: return "chs_fidget";
-        case combatHeroDefeat: return "chs_defeat";
-        case combatHeroVictory: return "chs_victory";
-        case combatHeroCast: return "chs_cast";
+        case chs_stand: return "chs_stand";
+        case chs_fidget: return "chs_fidget";
+        case chs_defeat: return "chs_defeat";
+        case chs_victory: return "chs_victory";
+        case chs_cast: return "chs_cast";
         }
         break;
     case RType_sprite:
