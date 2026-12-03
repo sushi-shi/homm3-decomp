@@ -205,7 +205,7 @@ SIZE(ScholarInfo, 4);
 struct ShrineInfo {
 public:
     unsigned long m_head : 13;
-    signed long m_spell : 10;
+    signed long spell : 10;
     unsigned long m_tail : 9;
 };
 SIZE(ShrineInfo, 4);
@@ -1576,7 +1576,7 @@ inline TArtifact ExtraInfoUnion::getSeaChestArtifact() const
 DC_ADDRESS(0x01fa94, 0x14)
 inline ESpellId ExtraInfoUnion::getShrineSpell() const
 {
-    return ESpellId(m_shrineInfo.m_spell);
+    return ESpellId(m_shrineInfo.spell);
 }
 
 // The artifact is signed; the gold amount is truncated to a short after

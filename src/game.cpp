@@ -4020,7 +4020,7 @@ static void randomizeShrine(NewmapCell* cell, const int level)
     ESpellId spell = cell->getShrineSpell();
     if (spell == -1) {
         spell = gpGame->getRandomSpell(level);
-        cell->m_shrineInfo.m_spell = spell;
+        cell->m_shrineInfo.spell = spell;
     }
     cell->clearVisitedBits();
 }

@@ -1298,7 +1298,7 @@ int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
     count = readValue(infile, charBuffer);
     if (count < sizeof(charBuffer))
         return -1;
-    shrineObject->m_shrineInfo.m_spell = charBuffer;
+    shrineObject->m_shrineInfo.spell = charBuffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
