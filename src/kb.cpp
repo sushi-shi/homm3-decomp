@@ -2042,7 +2042,7 @@ MAC_ADDRESS(0x111d38, 0x184)
 int normalDialogHandler(message& msg)
 {
     if (gpAdvManager && gpAdvManager->advWindow)
-        gpAdvManager->advWindow->animateBottomView(1);
+        gpAdvManager->advWindow->animate_bottom_view(1);
     if (!giDialogTimeout && g_turnDuration.isExpired()) {
         if (GameTime::ElapsedSince(giNormalDialogStart) < 15000)
             giDialogTimeout = 15000 - GameTime::ElapsedSince(giNormalDialogStart);
@@ -3836,7 +3836,7 @@ int handleAppSpecificMenuCommands(int idItem)
                                  : APP_MENU_RESOURCE_BONUS;
         }
         if (gpAdvManager->advWindow)
-            gpAdvManager->advWindow->updateResourceDisplay(true, true);
+            gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
         break;
     }
 

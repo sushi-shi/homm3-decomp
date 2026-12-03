@@ -231,7 +231,7 @@ VictoryConditionStruct (9) and TAdventureMapWindow (7).
 We applied the TAdventureMapWindow and VictoryConditionStruct groups, then
 ran a whole-tree Windows fast build. Every change was Windows-neutral except
 `IsGrailTarget`'s bool return (100 → 90.1). Mac `adventuremapwindow` went
-from 16 to 17 exact pairs. `highlightLocators` went from 76 to 91 of 93
+from 16 to 17 exact pairs. `HighlightLocators` went from 76 to 91 of 93
 identical shape instructions; the remaining two differences are glue TOC
 reloads.
 

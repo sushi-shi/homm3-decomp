@@ -14,13 +14,13 @@ The Dreamcast public name `castleOpen` also proves a future semantic rename of
 `g_unnamed6aa9d8` to `castleOpen`; a disposable rename was byte-flat for the
 constructor, so it was not misreported as a HIST recovery.
 
-A recovered example is `setElevationToggleImage`. Complete's
+A recovered example is `SetElevationToggleImage`. Complete's
 retail body stores `g_elevationToggleLevel` before loading the indexed icon
 pointer, whereas the prior source assignment forced the opposite schedule.
 Moving that assignment below the store makes all three blocks exact while
 preserving the existing `message` local and every call.
 
-The adjacent `setSleepImage` row exposed why historical score alone is not
+The adjacent `SetSleepImage` row exposed why historical score alone is not
 source evidence.  Its four-byte same-class Dreamcast stub says nothing about
 the Complete body, but the older real `TAdvMenu::SetSleepImage` body explicitly
 calls `button::clear_hotkeys` and `button::set_hotkey` on consecutive source

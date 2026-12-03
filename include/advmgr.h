@@ -641,36 +641,36 @@ public:
     virtual int open(int zOrder, bool update);
     virtual void close(unsigned char update);
     virtual void onSleepChange(unsigned char on);
-    unsigned char processRightSelect(const message* msg);
-    bool processHover(int hx, int hy);
-    void doHeroKnob(bool up);
-    void doTownKnob(bool up);
+    unsigned char ProcessRightSelect(const message* msg);
+    bool ProcessHover(int hx, int hy);
+    void DoHeroKnob(bool up);
+    void DoTownKnob(bool up);
     // Original locator publics encode H_N0: index and two Boolean flags.
-    void updateHeroLocators(int top, bool drawWin, bool update);
-    void updateTownLocators(int top, bool drawWin, bool update);
-    void updateHeroLocator(int which, bool drawWinSect, bool update);
-    void updateTownLocator(int which, bool drawWinSect, bool update);
-    void highlightLocators(bool update);
-    void updateSpellButton(const class hero* this_hero);
-    void updateSleepButton(const class hero* thisHero);
-    void updateQuestLogButton(bool update);
-    bool setElevationToggleImage(int level);
+    void UpdateHeroLocators(int top, bool drawWin, bool update);
+    void UpdateTownLocators(int top, bool drawWin, bool update);
+    void UpdateHeroLocator(int which, bool drawWinSect, bool update);
+    void UpdateTownLocator(int which, bool drawWinSect, bool update);
+    void HighlightLocators(bool update);
+    void UpdateSpellButton(const class hero* this_hero);
+    void UpdateSleepButton(const class hero* thisHero);
+    void UpdateQuestLogButton(bool update);
+    bool SetElevationToggleImage(int level);
     // Retail 0x403cc0 is `ret 4` over one stack argument, so the
     // Dreamcast roster's zero-parameter TAdventureMapWindow spelling does
     // not transfer - the same divergence UpdateSleepButton records just
     // above. DC's TAdvMenu sibling (adventuremapwindow.cpp:2056, dc
     // 0x2a74) carries the parameter and names it `image`, and
     // DoAdvCommand's one call site passes the literal 0.
-    void setSleepImage(int image);
-    void animateBottomView(unsigned char in_background);
-    void clearBottomView();
-    void drawBottomView(unsigned char update);
-    inline void setBackgroundAnimation(unsigned char enable);
-    void setBottomView(class type_bottom_view_window* new_view);
-    void updateResourceDisplay(bool draw, bool update);
+    void SetSleepImage(int image);
+    void animate_bottom_view(unsigned char in_background);
+    void ClearBottomView();
+    void draw_bottom_view(unsigned char update);
+    inline void set_background_animation(unsigned char enable);
+    void set_bottom_view(class type_bottom_view_window* new_view);
+    void UpdateResourceDisplay(bool draw, bool update);
     static void setAdvWinButtonPalette(int id, int player);
-    void drawChatText(bool update);
-    void updateButtons(bool draw, bool update);
+    void DrawChatText(bool update);
+    void UpdateButtons(bool draw, bool update);
 
 private:
     int convertID2HelpID(int id) const;

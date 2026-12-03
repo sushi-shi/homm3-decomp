@@ -2017,7 +2017,7 @@ inline bool game::townAlreadyBuiltOn(int id) const
     return townPool[id].builtThisTurn != 0;
 }
 
-// Mac expands this complete global operation in checkAdvCheatCode
+// Mac expands this complete global operation in CheckAdvCheatCode
 // (0x908..0x930), CheckCombatCheatCode (0x8004c..0x80074), and the
 // combat cheat worker (0x75a40..0x75a60). Each reloads gpGame for the
 // campaign write; a game member caching this would change that operation.

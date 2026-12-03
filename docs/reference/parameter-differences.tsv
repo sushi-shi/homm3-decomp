@@ -63,17 +63,17 @@ ResourceManager::GetPalette	src/resourcemanager.cpp:1028	0x121d90	count	const ch
 ResourceManager::GetSoundFile	src/resourcemanager.cpp:1397	0x1221fc	count	char *localName, void *&data, SoundHeaderStruct *&snd, int &size	const char * localName, std::auto_ptr<char> & data, int * size
 ResourceManager::Open	src/resourcemanager.cpp:652	0x12173c	count	unsigned char open_sprites, unsigned char open_bitmaps	bool openSprites, bool openBitmaps, int * errorCode
 ResourceManager::ReadFromBitmapResource	src/resourcemanager.cpp:1812	0x1224cc	count	void *data, int numBytes	LODFile * resource, void * data, int numBytes
-TAdventureMapWindow::doHeroKnob	src/adventuremapwindow.cpp:953	0x10dc	count		bool up
-TAdventureMapWindow::doTownKnob	src/adventuremapwindow.cpp:969	0x10e0	count		bool up
-TAdventureMapWindow::highlightLocators	src/adventuremapwindow.cpp:1183	0x10f4	count		bool update
-TAdventureMapWindow::setSleepImage	src/adventuremapwindow.cpp:1329	0x118c	count		int image
-TAdventureMapWindow::updateButtons	src/adventuremapwindow.cpp:1403	0x125c	count		bool draw, bool update
-TAdventureMapWindow::updateHeroLocator	src/adventuremapwindow.cpp:1088	0x10ec	count		int which, bool drawWinSect, bool update
-TAdventureMapWindow::updateHeroLocators	src/adventuremapwindow.cpp:985	0x10e4	count		int top, bool drawWin, bool update
-TAdventureMapWindow::updateQuestLogButton	src/adventuremapwindow.cpp:1217	0x1134	count		bool update
-TAdventureMapWindow::updateSleepButton	src/adventuremapwindow.cpp:1254	0x1138	count		const hero * thisHero
-TAdventureMapWindow::updateTownLocator	src/adventuremapwindow.cpp:1151	0x10f0	count		int which, bool drawWinSect, bool update
-TAdventureMapWindow::updateTownLocators	src/adventuremapwindow.cpp:1036	0x10e8	count		int top, bool drawWin, bool update
+TAdventureMapWindow::DoHeroKnob	src/adventuremapwindow.cpp:953	0x10dc	count		bool up
+TAdventureMapWindow::DoTownKnob	src/adventuremapwindow.cpp:969	0x10e0	count		bool up
+TAdventureMapWindow::HighlightLocators	src/adventuremapwindow.cpp:1183	0x10f4	count		bool update
+TAdventureMapWindow::SetSleepImage	src/adventuremapwindow.cpp:1329	0x118c	count		int image
+TAdventureMapWindow::UpdateButtons	src/adventuremapwindow.cpp:1403	0x125c	count		bool draw, bool update
+TAdventureMapWindow::UpdateHeroLocator	src/adventuremapwindow.cpp:1088	0x10ec	count		int which, bool drawWinSect, bool update
+TAdventureMapWindow::UpdateHeroLocators	src/adventuremapwindow.cpp:985	0x10e4	count		int top, bool drawWin, bool update
+TAdventureMapWindow::UpdateQuestLogButton	src/adventuremapwindow.cpp:1217	0x1134	count		bool update
+TAdventureMapWindow::UpdateSleepButton	src/adventuremapwindow.cpp:1254	0x1138	count		const hero * thisHero
+TAdventureMapWindow::UpdateTownLocator	src/adventuremapwindow.cpp:1151	0x10f0	count		int which, bool drawWinSect, bool update
+TAdventureMapWindow::UpdateTownLocators	src/adventuremapwindow.cpp:1036	0x10e8	count		int top, bool drawWin, bool update
 TBuyBuildWindow::setPrerequisiteText	src/townmgr.cpp:5926	0x179090	types	const town *current_town, type_building_id buildingId	const town * currentTown, int building
 TBuyBuildWindow::setRightClickText	src/townmgr.cpp:6206	0x1799b8	count		int
 TCampaignWindow::TCampaignWindow	src/campaignwindow.cpp:134	0x5b570	count	int newCampaign	unsigned char newGame, int newCampaign

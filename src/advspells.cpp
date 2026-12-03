@@ -367,7 +367,7 @@ void advManager::DimensionDoor(TSkillMastery level)
         if (who->currMobility < 0)
             who->currMobility = 0;
         who->useSpell(who->getManaCost(eSpellDimensionDoor));
-        advWindow->updateHeroLocator(-1, true, true);
+        advWindow->UpdateHeroLocator(-1, true, true);
         reseed(0, 0);
         ++who->dWalkSpellsCast;
         return;
@@ -491,7 +491,7 @@ void advManager::TownGate(TSkillMastery level)
     who->currMobility -= cost;
     who->currMobility = ::max(who->currMobility, 0);
     who->useSpell(who->getManaCost(eSpellTownPortal));
-    advWindow->updateHeroLocator(-1, true, true);
+    advWindow->UpdateHeroLocator(-1, true, true);
     if (gpGame->sMapHeader.m_victoryCondition.CheckForArtifactTransportWin(
             who, destination->getLocation())) {
         checkEndGame(0);
@@ -634,7 +634,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
             map_origin.x = destination.x - 9;
             map_origin.y = destination.y - 8;
             map_origin.z = destination.z;
-            advWindow->setElevationToggleImage(map_origin.z);
+            advWindow->SetElevationToggleImage(map_origin.z);
         }
     } else {
         who->restoreCell();

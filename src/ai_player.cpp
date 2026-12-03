@@ -2962,7 +2962,7 @@ static void markStrategicMap(
         rect.right = min(static_cast<long>(point.x) + 6, MAP_WIDTH);
         rect.bottom = min(static_cast<long>(point.y) + 6, MAP_HEIGHT);
         currentSearchArray.setRectangle(rect);
-        gpAdvManager->advWindow->animateBottomView(0);
+        gpAdvManager->advWindow->animate_bottom_view(0);
         currentSearchArray.SeedPosition(
             current_hero, point, type_point(-1, -1, -1), 500,
             cell->GroundSet == eTerrainWater, const_AI_treasure_search,
@@ -3204,7 +3204,7 @@ int aiChooseDestination(hero* current_hero, long max_distance,
         } else if (candidateRaw < 0) {
             isNearby = 0;
         }
-        gpAdvManager->advWindow->animateBottomView(0);
+        gpAdvManager->advWindow->animate_bottom_view(0);
 
         if (point.value == 0 && value <= rawValue)
             continue;
@@ -3345,7 +3345,7 @@ static long findAllDestinations(hero* current_hero, searchArray* search_array,
             continue;
         if (!current_hero->isInPatrolRadius(*cell))
             continue;
-        gpAdvManager->advWindow->animateBottomView(0);
+        gpAdvManager->advWindow->animate_bottom_view(0);
         checkDoMain(0, 0);
 
         point.is_critical = 0;
@@ -3445,7 +3445,7 @@ static long markDestinations(hero* current_hero, long max_distance,
     NewmapCell* targetCell;
     heroDanger = search_array->getDangerValue(
         current_hero->getLocation());
-    gpAdvManager->advWindow->animateBottomView(0);
+    gpAdvManager->advWindow->animate_bottom_view(0);
     search_array->SeedPosition(current_hero, current_hero->getLocation(),
                                type_point(-1, -1, -1),
                                max_distance,
@@ -3487,7 +3487,7 @@ static long markDestinations(hero* current_hero, long max_distance,
         }
 
         targetCell = gpAdvManager->getCell(point);
-        gpAdvManager->advWindow->animateBottomView(0);
+        gpAdvManager->advWindow->animate_bottom_view(0);
         friendlySearch.SeedPosition(
             friendly, point, type_point(-1, -1, -1),
             friendly->maxMobility,

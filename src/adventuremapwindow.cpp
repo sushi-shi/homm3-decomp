@@ -92,7 +92,7 @@ const char* TCheatCode::s_b = "nopqrstuvwxyzabcdefghijklm";
 
 // E:\gamedcs\adventuremapwindow.cpp:505
 // RETAIL_LOCATED(0x00402b90, 0x24)  // anchor-global, dc 0xbf0
-void TAdventureMapWindow::animateBottomView(unsigned char in_background)
+void TAdventureMapWindow::animate_bottom_view(unsigned char in_background)
 {
     // @stub
 }
@@ -129,7 +129,7 @@ void TAdventureMapWindow::animateBottomView(unsigned char in_background)
 // declarations in advmgr.h, and the five ids above need enumerators in
 // the same header's EWidgetIDs.
 // RETAIL_LOCATED(0x00402e70, 0x195)  // anchor-global, dc 0xd88
-unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
+unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
 {
     // @stub
 }
@@ -153,28 +153,28 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
 // and everything else goes through convertID2HelpID into the SECOND
 // dword of the same 0x6a56e4 record row (0x6a56e0).
 // RETAIL_LOCATED(0x00403010, 0x20A)  // anchor-global, dc 0xed8
-bool TAdventureMapWindow::processHover(int hx, int hy)
+bool TAdventureMapWindow::ProcessHover(int hx, int hy)
 {
     // @stub
 }
 
 // E:\gamedcs\adventuremapwindow.cpp:1119
 // RETAIL_LOCATED(0x004039b0, 0x1EA)  // anchor-global, dc 0x1134
-void TAdventureMapWindow::updateQuestLogButton(bool update)
+void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 {
     // @stub
 }
 
 // E:\gamedcs\adventuremapwindow.cpp:1171
 // RETAIL_LOCATED(0x00403bf0, 0x4C)  // anchor-global, dc 0x113c
-void TAdventureMapWindow::updateSpellButton(const hero* this_hero)
+void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
 {
     // @stub
 }
 
 // E:\gamedcs\adventuremapwindow.cpp:1216
 // RETAIL_LOCATED(0x00403cc0, 0x215)  // anchor-global, dc 0x118c
-void TAdventureMapWindow::setSleepImage(int image)
+void TAdventureMapWindow::SetSleepImage(int image)
 {
     // @stub
 }
@@ -448,7 +448,7 @@ TAdventureMapWindow::TAdventureMapWindow()
 // Defined at its retail address below; SendChat is its only caller and
 // precedes it in the retail link order. DC 0x3b0 records it as a static
 // function of adventuremapwindow.obj.
-static void checkAdvCheatCode(std::string& chatString);
+static void CheckAdvCheatCode(std::string& chatString);
 
 // E:\gamedcs\adventuremapwindow.cpp:261. The adventure editor's chat sink,
 // In a single-player game the line first goes through the cheat
@@ -469,7 +469,7 @@ void CAdventurMapChatEdit::sendChat(const char* sChat, int toWho)
     std::string chatString = sChat;
 
     if (!gpGame->isMultiplayer())
-        checkAdvCheatCode(chatString);
+        CheckAdvCheatCode(chatString);
 
     if (chatString == DATA_COMPGEN(0x0065f3cc, advChatGoSolo, "gosolo")) {
         if (!gbRemoteOn)
@@ -494,7 +494,7 @@ void CAdventurMapChatEdit::sendChat(const char* sChat, int toWho)
 VA(0x00402450, 0x5D3)
 DC_ADDRESS(0x0003b0, 0x4ec)
 MAC_ADDRESS(0x0002ac, 0x69c)  // anchor-global
-static void checkAdvCheatCode(std::string& chatString)
+static void CheckAdvCheatCode(std::string& chatString)
 {
     // Every cheat code is its own array in source order (the combat copies
     // of shared codes are separate objects).
@@ -595,7 +595,7 @@ static void checkAdvCheatCode(std::string& chatString)
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
             g_currentPlayer->resources[resource] +=
                 resource == GOLD ? 100000 : 100;
-        gpAdvManager->advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
         checkEndGame(2);
@@ -643,14 +643,14 @@ TAdventureMapWindow::~TAdventureMapWindow()
 {
     if (ResourceDisplay)
         delete ResourceDisplay;
-    clearBottomView();
+    ClearBottomView();
     delete_widgets();
 }
 
 VA(0x00402b90, 0x24)
 DC_ADDRESS(0x000bf0, 0x2a)
 MAC_ADDRESS(0x0021f4, 0x4c)
-void TAdventureMapWindow::animateBottomView(unsigned char in_background)
+void TAdventureMapWindow::animate_bottom_view(unsigned char in_background)
 {
     if ((!in_background || animate_in_background) && bottom_view)
         bottom_view->animate();
@@ -659,7 +659,7 @@ void TAdventureMapWindow::animateBottomView(unsigned char in_background)
 VA(0x00402bc0, 0x4E)
 DC_ADDRESS(0x000c1c, 0x40)
 MAC_ADDRESS(0x002240, 0x80)
-void TAdventureMapWindow::drawBottomView(unsigned char update)
+void TAdventureMapWindow::draw_bottom_view(unsigned char update)
 {
     if (bottom_view) {
         bottom_view->Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -672,9 +672,9 @@ void TAdventureMapWindow::drawBottomView(unsigned char update)
 VA(0x00402c10, 0x3C)
 DC_ADDRESS(0x000c5c, 0x1e)
 MAC_ADDRESS(0x0022c0, 0x3c)
-void TAdventureMapWindow::setBottomView(type_bottom_view_window* new_view)
+void TAdventureMapWindow::set_bottom_view(type_bottom_view_window* new_view)
 {
-    clearBottomView();
+    ClearBottomView();
     bottom_view = new_view;
 }
 
@@ -772,7 +772,7 @@ static int g_lastAdventureHover = -1;
 VA(0x00402e70, 0x195)
 DC_ADDRESS(0x000d88, 0x14e)
 MAC_ADDRESS(0x00251c, 0x204)
-unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
+unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
 {
     playerData* player = gpGame->getLocalPlayer();
 
@@ -838,7 +838,7 @@ unsigned char TAdventureMapWindow::processRightSelect(const message* msg)
 VA(0x00403010, 0x20A)
 DC_ADDRESS(0x000ed8, 0x204)
 MAC_ADDRESS(0x002720, 0x2ec)
-bool TAdventureMapWindow::processHover(int hx, int hy)
+bool TAdventureMapWindow::ProcessHover(int hx, int hy)
 {
     playerData* player = gpGame->getLocalPlayer();
     if (chatEdit->focus)
@@ -950,7 +950,7 @@ generic_help:
 VA(0x00403220, 0x59)
 DC_ADDRESS(0x0010dc, 0x4)
 MAC_ADDRESS(0x002a1c, 0x94)
-void TAdventureMapWindow::doHeroKnob(bool up)
+void TAdventureMapWindow::DoHeroKnob(bool up)
 {
     playerData* player = gpGame->getLocalPlayer();
     if (up) {
@@ -960,13 +960,13 @@ void TAdventureMapWindow::doHeroKnob(bool up)
         if (topHero < player->numHeroes - NUM_HERO_BUTTONS)
             topHero++;
     }
-    updateHeroLocators(-1, true, true);
+    UpdateHeroLocators(-1, true, true);
 }
 
 VA(0x00403280, 0x59)
 DC_ADDRESS(0x0010e0, 0x4)
 MAC_ADDRESS(0x002ab0, 0x94)
-void TAdventureMapWindow::doTownKnob(bool up)
+void TAdventureMapWindow::DoTownKnob(bool up)
 {
     playerData* player = gpGame->getLocalPlayer();
     if (up) {
@@ -976,13 +976,13 @@ void TAdventureMapWindow::doTownKnob(bool up)
         if (topTown < player->numTowns - NUM_TOWN_BUTTONS)
             topTown++;
     }
-    updateTownLocators(-1, true, true);
+    UpdateTownLocators(-1, true, true);
 }
 
 VA(0x004032e0, 0x134)
 DC_ADDRESS(0x0010e4, 0x4)
 MAC_ADDRESS(0x002b44, 0x204)
-void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
+void TAdventureMapWindow::UpdateHeroLocators(int top, bool drawWin,
                                              bool update)
 {
     playerData* player = gpGame->getLocalPlayer();
@@ -999,7 +999,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
 
     int i;
     for (i = 0; i < NUM_HERO_BUTTONS; i++)
-        updateHeroLocator(i, false, false);
+        UpdateHeroLocator(i, false, false);
 
     if (!topHero)
         WidgetSetStatus(HERO_UP_ID, widget::WIDGET_DIMMED);
@@ -1033,7 +1033,7 @@ void TAdventureMapWindow::updateHeroLocators(int top, bool drawWin,
 VA(0x00403420, 0x131)
 DC_ADDRESS(0x0010e8, 0x4)
 MAC_ADDRESS(0x002d48, 0x208)
-void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
+void TAdventureMapWindow::UpdateTownLocators(int top, bool drawWin,
                                              bool update)
 {
     playerData* player = gpGame->getLocalPlayer();
@@ -1050,7 +1050,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
 
     int i;
     for (i = 0; i < NUM_TOWN_BUTTONS; i++)
-        updateTownLocator(i, false, false);
+        UpdateTownLocator(i, false, false);
 
     if (!topTown)
         WidgetSetStatus(TOWN_UP_ID, widget::WIDGET_DIMMED);
@@ -1085,7 +1085,7 @@ void TAdventureMapWindow::updateTownLocators(int top, bool drawWin,
 VA(0x00403560, 0x23E)
 DC_ADDRESS(0x0010ec, 0x4)
 MAC_ADDRESS(0x002f50, 0x3a4)
-void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
+void TAdventureMapWindow::UpdateHeroLocator(int which, bool drawWinSect,
                                             bool update)
 {
     playerData* player = gpGame->getLocalPlayer();
@@ -1148,7 +1148,7 @@ void TAdventureMapWindow::updateHeroLocator(int which, bool drawWinSect,
 VA(0x004037a0, 0x117)
 DC_ADDRESS(0x0010f0, 0x4)
 MAC_ADDRESS(0x0032f4, 0x1ac)
-void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
+void TAdventureMapWindow::UpdateTownLocator(int which, bool drawWinSect,
                                             bool update)
 {
     playerData* player = gpGame->getLocalPlayer();
@@ -1180,7 +1180,7 @@ void TAdventureMapWindow::updateTownLocator(int which, bool drawWinSect,
 VA(0x004038c0, 0xEC)
 DC_ADDRESS(0x0010f4, 0x40)
 MAC_ADDRESS(0x0034a0, 0x174)
-void TAdventureMapWindow::highlightLocators(bool update)
+void TAdventureMapWindow::HighlightLocators(bool update)
 {
     playerData* player = gpGame->getLocalPlayer();
 
@@ -1214,7 +1214,7 @@ void TAdventureMapWindow::highlightLocators(bool update)
 VA(0x004039b0, 0x1EA)
 DC_ADDRESS(0x001134, 0x4)
 MAC_ADDRESS(0x003614, 0x2b0)  // ; MAC_ABSTRACTION_FROM(tokens1:283a696f3572,30.7692): unchanged body; CodeWarrior collateral of the DC EGameResource return restored on ExtraInfoUnion::getCampfireResource (mapcell.h)
-void TAdventureMapWindow::updateQuestLogButton(bool update)
+void TAdventureMapWindow::UpdateQuestLogButton(bool update)
 {
     unsigned char enabled = 0;
     int player = gpGame->getLocalPlayerGamePos();
@@ -1251,7 +1251,7 @@ void TAdventureMapWindow::updateQuestLogButton(bool update)
 VA(0x00403ba0, 0x47)
 DC_ADDRESS(0x001138, 0x4)
 MAC_ADDRESS(0x0038c4, 0x80)
-void TAdventureMapWindow::updateSleepButton(const hero* thisHero)
+void TAdventureMapWindow::UpdateSleepButton(const hero* thisHero)
 {
     unsigned char enabled = 0;
     if (thisHero)
@@ -1267,7 +1267,7 @@ void TAdventureMapWindow::updateSleepButton(const hero* thisHero)
 VA(0x00403bf0, 0x4C)
 DC_ADDRESS(0x00113c, 0x4c)
 MAC_ADDRESS(0x003944, 0x94)
-void TAdventureMapWindow::updateSpellButton(const hero* this_hero)
+void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
 {
     unsigned char enabled = 0;
     if (g_currentPlayer->isLocalHuman() && this_hero) {
@@ -1299,7 +1299,7 @@ static const char* g_aszSleepIcons[2] = { "iam005.def", "iam011.def" };
 VA(0x00403c40, 0x78)
 DC_ADDRESS(0x001188, 0x4)
 MAC_ADDRESS(0x0039d8, 0xcc)
-bool TAdventureMapWindow::setElevationToggleImage(int level)
+bool TAdventureMapWindow::SetElevationToggleImage(int level)
 {
     // A function-local cache; the icon pointer goes directly to the
     // four-int broadcast overload.
@@ -1326,7 +1326,7 @@ bool TAdventureMapWindow::setElevationToggleImage(int level)
 VA(0x00403cc0, 0x215)
 DC_ADDRESS(0x00118c, 0x4)
 MAC_ADDRESS(0x003aa4, 0xf4)  // anchor-global
-void TAdventureMapWindow::setSleepImage(int image)
+void TAdventureMapWindow::SetSleepImage(int image)
 {
     DATA(0x0065f240) static int previousImage = -1;
     if (image != previousImage) {
@@ -1348,7 +1348,7 @@ void TAdventureMapWindow::setSleepImage(int image)
 VA(0x00403ee0, 0x1F)
 DC_ADDRESS(0x001190, 0x2c)
 MAC_ADDRESS(0x003b98, 0x54)
-void TAdventureMapWindow::clearBottomView()
+void TAdventureMapWindow::ClearBottomView()
 {
     if (bottom_view) {
         delete bottom_view;
@@ -1365,7 +1365,7 @@ void TAdventureMapWindow::clearBottomView()
 VA(0x00403f00, 0x1E)
 DC_ADDRESS(0x0011bc, 0x38)
 MAC_ADDRESS(0x003bec, 0x30)  // anchor-global
-void TAdventureMapWindow::updateResourceDisplay(bool draw, bool update)
+void TAdventureMapWindow::UpdateResourceDisplay(bool draw, bool update)
 {
     if (!draw)
         update = false;
@@ -1375,7 +1375,7 @@ void TAdventureMapWindow::updateResourceDisplay(bool draw, bool update)
 VA(0x00403f20, 0x3F)
 DC_ADDRESS(0x0011f4, 0x44)
 MAC_ADDRESS(0x003c1c, 0x78)
-void TAdventureMapWindow::drawChatText(bool update)
+void TAdventureMapWindow::DrawChatText(bool update)
 {
     drawWindow(false, CHAT_TEXT_ID, CHAT_TEXT_ID);
     if (update)
@@ -1400,7 +1400,7 @@ void TAdventureMapWindow::setAdvWinButtonPalette(int id, int player)
 VA(0x00403f60, 0x144)
 DC_ADDRESS(0x00125c, 0x28)
 MAC_ADDRESS(0x003ce0, 0xfc)
-void TAdventureMapWindow::updateButtons(bool draw, bool update)
+void TAdventureMapWindow::UpdateButtons(bool draw, bool update)
 {
     int player = gpGame->getLocalPlayerGamePos();
 

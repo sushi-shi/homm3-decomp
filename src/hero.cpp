@@ -1448,7 +1448,7 @@ void hero::useSpell(int cost)
     mana = remainingMana;
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE &&
         g_currentPlayer->isLocalHuman())
-        gpAdvManager->advWindow->updateHeroLocator(-1, true, true);
+        gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
 }
 
 VA(0x004d9330, 0x1A)
@@ -1808,7 +1808,7 @@ void hero::deallocate(bool bGameLoaded, bool remote_move)
         if (oldOwner == g_netLocalGamePos)
             gpAdvManager->bCurHeroMobile = 0;
     }
-    gpAdvManager->advWindow->updateHeroLocators(0, true, true);
+    gpAdvManager->advWindow->UpdateHeroLocators(0, true, true);
     gpGame->heroAllocInfo[id] = -1;
 
     if (gbRetreatWin || gbSurrenderWin) {
@@ -4369,7 +4369,7 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
         if (!bAlreadyFaded) {
             gpAdvManager->fizzleCenter(0);
             gpAdvManager->updateRadar(true, true, false, false, false);
-            gpAdvManager->advWindow->updateHeroLocators(-1, true, true);
+            gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
         }
         return 1;
     }
@@ -5297,7 +5297,7 @@ void hero::giveResource(int whichRes, int howMuch)
 
     if (&gpGame->player[playerOwner] == g_currentPlayer
         && gpAdvManager->status == baseManager::STATUS_ACTIVE)
-        gpAdvManager->advWindow->updateResourceDisplay(true, true);
+        gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
 
     gpGame->isHuman(playerOwner);
 }

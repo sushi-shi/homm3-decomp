@@ -512,7 +512,7 @@ void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* pNetMsg)
     playerData* localPlayer = gpGame->getLocalPlayer();
     if (localPlayer) {
         localPlayer->resources[gift->m_resource] += gift->m_qty;
-        gpAdvManager->advWindow->updateResourceDisplay(!isInPopup(), true);
+        gpAdvManager->advWindow->UpdateResourceDisplay(!isInPopup(), true);
     }
 }
 
@@ -793,7 +793,7 @@ int advManager::open(int newPriority)
     if (iMPNetProtocol != MP_HOTSEAT)
         gpWindowManager->fadeScreen(0, 4, 0);
 
-    advWindow->updateResourceDisplay(true, true);
+    advWindow->UpdateResourceDisplay(true, true);
     status = STATUS_ACTIVE;
     priority = newPriority;
     id = 0x400;
@@ -1047,7 +1047,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                 : 0xea5f);
 
         currHero->IsSleeping = 0;
-        advWindow->setSleepImage(0);
+        advWindow->SetSleepImage(0);
 
         if (gpSearchArray->getPathSteps() > 0) {
             savedShowRoute = bShowRoute;
@@ -1072,7 +1072,7 @@ NewmapCell* advManager::doAdvCommand(type_point& trigger_point)
                 eventCell = moveHero(gpSearchArray->getStep(i),
                                      i == 0, trigger_point, &noMove, false,
                                      &foughtBattle, false);
-                advWindow->updateHeroLocator(-1, true, true);
+                advWindow->UpdateHeroLocator(-1, true, true);
                 if (eventCell)
                     break;
                 if (noMove || foughtBattle || gbHitEvent)
@@ -1299,7 +1299,7 @@ int advManager::main(message& msg)
 
             case widget::WIDGET_RIGHT_SELECT:
                 if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
-                    if (!advWindow->processRightSelect(&msg))
+                    if (!advWindow->ProcessRightSelect(&msg))
                         result = processSelect(msg, triggerPoint,
                                                eventCell);
                 }
@@ -1573,7 +1573,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
 
             peventCell = moveHero(moveDir, true, walkTrigger, &noMove, false,
                                    &foughtBattle, false);
-            advWindow->updateHeroLocator(-1, true, true);
+            advWindow->UpdateHeroLocator(-1, true, true);
             gpMouseManager->ShowPointer(true);
             gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
 
@@ -1693,19 +1693,19 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         break;
 
     case TAdventureMapWindow::HERO_UP_ID:
-        advWindow->doHeroKnob(true);
+        advWindow->DoHeroKnob(true);
         break;
 
     case TAdventureMapWindow::HERO_DOWN_ID:
-        advWindow->doHeroKnob(false);
+        advWindow->DoHeroKnob(false);
         break;
 
     case TAdventureMapWindow::TOWN_UP_ID:
-        advWindow->doTownKnob(true);
+        advWindow->DoTownKnob(true);
         break;
 
     case TAdventureMapWindow::TOWN_DOWN_ID:
-        advWindow->doTownKnob(false);
+        advWindow->DoTownKnob(false);
         break;
 
     case TAdventureMapWindow::SLEEP_ID: {
@@ -1718,7 +1718,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
                 setHeroContext(localPlayer->nextHero(), 0, waitingPlayer, true);
                 sleeper = gpGame->getHero(localPlayer->m_currHeroId);
             }
-            advWindow->setSleepImage(sleeper->IsSleeping);
+            advWindow->SetSleepImage(sleeper->IsSleeping);
             checkDimNextHeroBut();
         }
         break;
@@ -1799,7 +1799,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
         if (gpGame->getNumMapLevels() > 1) {
             demobilizeCurrHero(false, true);
             map_origin.z = 1 - map_origin.z;
-            advWindow->setElevationToggleImage(map_origin.z);
+            advWindow->SetElevationToggleImage(map_origin.z);
             redrawAdvScreen(1, 0);
         }
         break;
@@ -3587,7 +3587,7 @@ int advManager::processWaitingHover(int mouseX, int mouseY)
         || !mouseInScrollZone())
         gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    advWindow->processHover(mouseX, mouseY);
+    advWindow->ProcessHover(mouseX, mouseY);
     return 1;
 }
 
@@ -3873,7 +3873,7 @@ int advManager::processHover(int mouseX, int mouseY)
             || gpMouseManager->GetFrame() > HOVER_SCROLL_POINTER_LAST
             || !mouseInScrollZone())
             gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        advWindow->processHover(mouseX, mouseY);
+        advWindow->ProcessHover(mouseX, mouseY);
     }
     return 1;
 }
@@ -4185,7 +4185,7 @@ void advManager::completeDraw(int start_x, int start_y, int z, bool bForceDraw, 
 
     if (!gbDrawingPuzzle) {
         chatMan.updateWidget(advWindow->ChatTextWidget, true, 20);
-        advWindow->drawChatText(false);
+        advWindow->DrawChatText(false);
     }
 
     if (bUpdateBottomView)
@@ -6988,7 +6988,7 @@ DC_ADDRESS(0x018c2c, 0x58)
 MAC_ADDRESS(0x0165c8, 0x38)
 void advManager::clearBottomView()
 {
-    advWindow->clearBottomView();
+    advWindow->ClearBottomView();
     CurrentBottomView = BVTYPE_NONE;
 }
 
@@ -7075,7 +7075,7 @@ void advManager::updBottomView(bool force_update, bool bDrawWindow, unsigned cha
     }
 
     if (changed && bDrawWindow)
-        advWindow->drawBottomView(bUpdate != 0);
+        advWindow->draw_bottom_view(bUpdate != 0);
 }
 
 // The bottom-view update family calls advManager::ClearBottomView, inlined
@@ -7091,7 +7091,7 @@ bool advManager::updBottomViewEnemyTurn(bool force_update)
         bChanged = true;
         clearBottomView();
         CurrentBottomView = BVTYPE_ENEMY_TURN;
-        advWindow->setBottomView(new TBottomViewEnemyTurn(advWindow));
+        advWindow->set_bottom_view(new TBottomViewEnemyTurn(advWindow));
     }
 
     return bChanged;
@@ -7103,14 +7103,14 @@ MAC_ADDRESS(0x0168ec, 0xa4)
 bool advManager::updBottomViewNewTurn(bool force_update)
 {
     if (!force_update && CurrentBottomView == BVTYPE_NEW_TURN) {
-        advWindow->animateBottomView(0);
+        advWindow->animate_bottom_view(0);
         return false;
     }
 
     clearBottomView();
     CurrentBottomView = BVTYPE_NEW_TURN;
-    advWindow->setBottomView(new TBottomViewNewTurn(advWindow));
-    advWindow->updateResourceDisplay(true, true);
+    advWindow->set_bottom_view(new TBottomViewNewTurn(advWindow));
+    advWindow->UpdateResourceDisplay(true, true);
     return true;
 }
 
@@ -7126,7 +7126,7 @@ void advManager::bvResMsg(const char* cMsg, int iResType, int iResQty)
     BottomViewText = cMsg;
     overrideBottomView(BVTYPE_RESOURCE_MESSAGE, -1);
     gpAdvManager->updBottomView(true, true, true);
-    advWindow->updateResourceDisplay(true, true);
+    advWindow->UpdateResourceDisplay(true, true);
 }
 
 VA(0x00416160, 0xAF)
@@ -7139,7 +7139,7 @@ bool advManager::updBottomViewResMsg(bool force_update)
 
     clearBottomView();
     CurrentBottomView = BVTYPE_RESOURCE_MESSAGE;
-    advWindow->setBottomView(new TBottomViewResourceMessage(
+    advWindow->set_bottom_view(new TBottomViewResourceMessage(
         advWindow, BottomViewResource, BottomViewResourceQty,
         &BottomViewText));
     return true;
@@ -7166,7 +7166,7 @@ bool advManager::updBottomViewMessage(bool force_update)
 
     clearBottomView();
     CurrentBottomView = BVTYPE_MESSAGE;
-    advWindow->setBottomView(
+    advWindow->set_bottom_view(
         new TBottomViewMessage(advWindow, &BottomViewText));
     return true;
 }
@@ -7181,8 +7181,8 @@ bool advManager::updBottomViewKingdom(bool force_update)
 
     clearBottomView();
     CurrentBottomView = BVTYPE_KINGDOM;
-    advWindow->setBottomView(new TBottomViewKingdom(advWindow));
-    advWindow->updateResourceDisplay(true, true);
+    advWindow->set_bottom_view(new TBottomViewKingdom(advWindow));
+    advWindow->UpdateResourceDisplay(true, true);
     return true;
 }
 
@@ -7196,7 +7196,7 @@ bool advManager::updBottomViewHero(bool force_update)
 
     clearBottomView();
     CurrentBottomView = BVTYPE_HERO;
-    advWindow->setBottomView(new TBottomViewHero(advWindow));
+    advWindow->set_bottom_view(new TBottomViewHero(advWindow));
     return true;
 }
 
@@ -7210,7 +7210,7 @@ bool advManager::updBottomViewTown(bool force_update)
 
     clearBottomView();
     CurrentBottomView = BVTYPE_TOWN;
-    advWindow->setBottomView(new TBottomViewTown(advWindow));
+    advWindow->set_bottom_view(new TBottomViewTown(advWindow));
     return true;
 }
 
@@ -7511,15 +7511,15 @@ void advManager::redrawAdvScreen(unsigned char bUpdate, unsigned char bForceSave
         bHeroLogoShowing = 0;
     }
 
-    advWindow->updateButtons(false, false);
-    advWindow->updateHeroLocators(-1, false, false);
-    advWindow->updateTownLocators(-1, false, false);
-    advWindow->updateQuestLogButton(false);
+    advWindow->UpdateButtons(false, false);
+    advWindow->UpdateHeroLocators(-1, false, false);
+    advWindow->UpdateTownLocators(-1, false, false);
+    advWindow->UpdateQuestLogButton(false);
     updBottomView(true, false, false);
-    advWindow->updateResourceDisplay(true, false);
+    advWindow->UpdateResourceDisplay(true, false);
     advWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                             heroWindow::MAX_WIDGET_ID);
-    advWindow->highlightLocators(false);
+    advWindow->HighlightLocators(false);
     completeDraw(false);
     updateRadar(false, true, false, false, false);
 
@@ -7640,7 +7640,7 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     map_origin.y = currTown->mapY - HERO_VIEW_TILE_Y;
     map_origin.z = currTown->mapZ;
 
-    advWindow->setElevationToggleImage(map_origin.z);
+    advWindow->SetElevationToggleImage(map_origin.z);
 
     int townSlot = 0;
     int i;
@@ -7650,10 +7650,10 @@ void advManager::setTownContext(int townId, bool waitingPlayer, bool update)
     }
 
     if (waitingPlayer || g_currentPlayer->isLocalHuman()) {
-        advWindow->updateTownLocators(townSlot, true, false);
-        advWindow->updateHeroLocators(-1, true, false);
-        advWindow->updateSpellButton(NULL);
-        advWindow->updateSleepButton(NULL);
+        advWindow->UpdateTownLocators(townSlot, true, false);
+        advWindow->UpdateHeroLocators(-1, true, false);
+        advWindow->UpdateSpellButton(NULL);
+        advWindow->UpdateSleepButton(NULL);
     }
 
     hideRoute(0, 0, 1);
@@ -7743,7 +7743,7 @@ void advManager::setHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
-        if (advWindow->setElevationToggleImage(map_origin.z))
+        if (advWindow->SetElevationToggleImage(map_origin.z))
             gpAdvManager->redrawAdvScreen(0, 0);
     }
 
@@ -7754,12 +7754,12 @@ void advManager::setHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     if (waitingPlayer
         || (draw_changes && g_currentPlayer->isLocalHuman()
             && !g_completeDrawMessageBypass)) {
-        advWindow->updateHeroLocators(found, draw_changes, false);
-        advWindow->updateTownLocators(-1, draw_changes, false);
-        advWindow->updateSpellButton(curr);
-        advWindow->setSleepImage(curr->IsSleeping);
-        advWindow->updateSleepButton(curr);
-        advWindow->updateResourceDisplay(true, false);
+        advWindow->UpdateHeroLocators(found, draw_changes, false);
+        advWindow->UpdateTownLocators(-1, draw_changes, false);
+        advWindow->UpdateSpellButton(curr);
+        advWindow->SetSleepImage(curr->IsSleeping);
+        advWindow->UpdateSleepButton(curr);
+        advWindow->UpdateResourceDisplay(true, false);
         advWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                                 heroWindow::MAX_WIDGET_ID);
     }
@@ -8361,7 +8361,7 @@ void advManager::checkDimHero()
         return;
     if (!gpGame->getCurrHero()->isMobile()) {
         showRoute(1, 0, 0);
-        gpAdvManager->advWindow->updateHeroLocators(-1, true, true);
+        gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
         gpAdvManager->checkDimNextHeroBut();
     }
 }
@@ -8617,7 +8617,7 @@ void advManager::setInitialMapOrigin()
         }
     }
 
-    advWindow->setElevationToggleImage(map_origin.z);
+    advWindow->SetElevationToggleImage(map_origin.z);
 
     type_point center = getMapCenter();
 
@@ -8722,9 +8722,9 @@ void advManager::startLocalPlayerTurn()
     }
     gpGame->doNewTurn();
 
-    advWindow->updateHeroLocators(-1, true, true);
-    advWindow->updateTownLocators(-1, true, true);
-    advWindow->updateResourceDisplay(true, true);
+    advWindow->UpdateHeroLocators(-1, true, true);
+    advWindow->UpdateTownLocators(-1, true, true);
+    advWindow->UpdateResourceDisplay(true, true);
 
     gpAdvManager->forceNewHover();
 
