@@ -54,7 +54,7 @@ TMainMenu::TMainMenu()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     g_mainMenu = this;
-    m_showCdMessage = gbNoCDRom && !g_cdMessageShown;
+    bShowCDMessage = gbNoCDRom && !g_cdMessageShown;
 
     Widgets.reserve(NWIDGETS);
     Widgets.push_back(new button(
@@ -174,7 +174,7 @@ static int mainMenuHandler(message& msg)
         checkDiskSpace = 0;
     }
 
-    if (g_mainMenu->m_showCdMessage && !done) {
+    if (g_mainMenu->bShowCDMessage && !done) {
         const char* fill = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
 
         g_mainMenu->drawWindow(true, WINDOW_ALL_WIDGETS_LOW,
@@ -202,7 +202,7 @@ static int mainMenuHandler(message& msg)
 #endif
         }
         g_cdMessageShown = 1;
-        g_mainMenu->m_showCdMessage = 0;
+        g_mainMenu->bShowCDMessage = 0;
     }
 
     pollSound();

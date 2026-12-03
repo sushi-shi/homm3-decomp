@@ -44,7 +44,7 @@ public:
 
     friend int mainMenuHandler(message& msg);
 
-    unsigned char m_showCdMessage;
+    unsigned char bShowCDMessage;
 
 private:
     // The preceding byte field and following four-byte field establish
