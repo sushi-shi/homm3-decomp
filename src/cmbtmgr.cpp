@@ -3176,8 +3176,8 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                         stack.stdIcon->GetNumFrames(stack.iNextFrameType));
                     if (stack.iNextFrameType == stack.currFrameType)
                         stack.iRemainingFramesToPlay--;
-                    if (stack.iDrawPriority < 5)
-                        stack.iDrawPriority = 5;
+                    if (stack.iDrawPriority < DP_WINCING)
+                        stack.iDrawPriority = DP_WINCING;
                 }
                 stack.bPowSequenceComplete = 0;
             }
@@ -3366,7 +3366,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             army& stack = Armies[side][slot];
             stack.bShowPowEffect = 0;
             stack.bSomeUnitsDamaged = 0;
-            stack.iDrawPriority = 4;
+            stack.iDrawPriority = DP_NORMAL;
             stack.bShowAttackFrames = 0;
             stack.numTroopsToShowOverride = -1;
         }

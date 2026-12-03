@@ -1071,18 +1071,18 @@ void combatManager::drawFrame(bool update,
             xChange = 1;
         }
 
-        for (int drawPriority = 0; drawPriority <= COMBAT_DRAW_PRIORITY_SINGLE_PASS;
+        for (int drawPriority = 0; drawPriority <= DP_MAX;
                 drawPriority++) {
             for (column = xStart; column != xStop;
                     column += xChange) {
                 const int hexIndex = getHexIndex(column, row);
 
                 if (fortificationLevel > eFortificationNone
-                        && drawPriority == COMBAT_DRAW_PRIORITY_WALL) {
+                        && drawPriority == DP_WALLS) {
                     drawWallAt(hexIndex, xChange);
-                } else if (drawPriority == COMBAT_DRAW_PRIORITY_CORPSE) {
+                } else if (drawPriority == DP_DEAD_ARMIES) {
                     drawDeadOccupants(hexIndex);
-                } else if (drawPriority == COMBAT_DRAW_PRIORITY_OBSTACLE) {
+                } else if (drawPriority == DP_OBSTACLES) {
                     drawObstacleAt(hexIndex);
                 }
 
@@ -1292,7 +1292,7 @@ void combatManager::drawOccupant(int index, int iDrawPriority,
     const hexcell& hex = cell[index];
     int row = gridY(index);
     army* occupant = hex.getArmy();
-    if (iDrawPriority != COMBAT_DRAW_PRIORITY_ANY
+    if (iDrawPriority != DP_ALL
             && iDrawPriority != occupant->iDrawPriority)
         return;
     if (occupant->LetsPretendImNotHere)
@@ -1305,7 +1305,7 @@ void combatManager::drawOccupant(int index, int iDrawPriority,
         return;
     if (row == DRAWBRIDGE_HEX_Y && iDoorStatus != DOOR_UP)
         return;
-    if (iDrawPriority == COMBAT_DRAW_PRIORITY_SINGLE_PASS)
+    if (iDrawPriority == DP_WALKING_DOWN)
         return;
 
     if (index == g_moatHexes[row]

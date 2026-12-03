@@ -182,7 +182,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     initClean();
     armyType = type;
     numTroops = number;
-    iDrawPriority = 4;
+    iDrawPriority = DP_NORMAL;
     TCreatureTypeTraits* traits = &sMonInfo;
     *traits = akCreatureTypeTraits[type];
     traits->townType = gpGame->getAlignment(type);
@@ -959,9 +959,9 @@ void army::walk(int direction, bool end_walk, bool initial_walk)
     }
     walkDirection = direction;
     if (direction == COMBAT_DIRECTION_NORTHEAST || direction == COMBAT_DIRECTION_NORTHWEST)
-        iDrawPriority = 3;
+        iDrawPriority = DP_WALKING_UP;
     if (direction == COMBAT_DIRECTION_SOUTHEAST || direction == COMBAT_DIRECTION_SOUTHWEST)
-        iDrawPriority = 7;
+        iDrawPriority = DP_WALKING_DOWN;
     if (!gpCombatManager->isQuickCombat()) {
         if (initial_walk) {
             playSample(PRE_WALK_SAMPLE);
@@ -977,7 +977,7 @@ void army::walk(int direction, bool end_walk, bool initial_walk)
     g_walkingFrom2 = -1;
     g_walkingTo = -1;
     g_walkingTo2 = -1;
-    iDrawPriority = 4;
+    iDrawPriority = DP_NORMAL;
     if (end_walk)
         this->endWalk();
 }

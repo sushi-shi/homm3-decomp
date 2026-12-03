@@ -3,14 +3,26 @@
 
 #include "cmbtmgr.h"
 
-// DrawOccupant's priority sentinels: 8 bypasses the army-priority filter,
-// while 7 performs the first draw but suppresses the moat/redraw pass.
-enum ECombatDrawPriority {
-    COMBAT_DRAW_PRIORITY_WALL = 0,
-    COMBAT_DRAW_PRIORITY_CORPSE = 1,
-    COMBAT_DRAW_PRIORITY_OBSTACLE = 2,
-    COMBAT_DRAW_PRIORITY_SINGLE_PASS = 7,
-    COMBAT_DRAW_PRIORITY_ANY = 8
+// Dreamcast CodeView's combatManager draw-pass constants (DP_*, an
+// anonymous enum of combatManager there): drawFrame's passes DP_MIN ..
+// DP_MAX (walls, corpses and obstacles first) and each army's
+// iDrawPriority by animation, walking up 3 .. walking down 7. drawOccupant
+// draws every occupant for DP_ALL and skips the moat redraw for a stack
+// walking down. Declared at namespace scope: as combatManager members
+// (or nested anywhere in cmbtmgr.h) they move combatManager::getCommand
+// in command.obj from 100% to 99.95% (measured).
+enum {
+    DP_MIN = 0,
+    DP_WALLS = 0,
+    DP_DEAD_ARMIES = 1,
+    DP_OBSTACLES = 2,
+    DP_WALKING_UP = 3,
+    DP_NORMAL = 4,
+    DP_WINCING = 5,
+    DP_ATTACKING = 6,
+    DP_WALKING_DOWN = 7,
+    DP_MAX = 7,
+    DP_ALL = 8
 };
 
 enum ECombatWallDrawingConstants {

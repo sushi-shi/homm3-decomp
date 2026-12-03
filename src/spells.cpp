@@ -1711,7 +1711,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         for (int index = 0; index < numArmies[side]; ++index) {
             army* currentArmy = &Armies[side][index];
             currentArmy->bSomeUnitsDamaged = 0;
-            currentArmy->iDrawPriority = 4;
+            currentArmy->iDrawPriority = DP_NORMAL;
             currentArmy->bShowAttackFrames = 0;
             currentArmy->numTroopsToShowOverride = -1;
         }
