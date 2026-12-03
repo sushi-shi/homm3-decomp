@@ -683,12 +683,14 @@ public:
     bool HasSecondarySkill(int iWhich);
     // Complete-only custom-spell setup and campaign carry-over share these
     // clears (name provisional); DC hero::initialize fills them directly.
+    // The fill value is the bool tables' own false: Mac's campaign
+    // carry-over (0x94b44..0x94c08) stores a byte constant from the TOC in
+    // both unrolled loops; an unsigned char 0 converts it per store
+    // (neg/addic/subfe). Windows bytes are the same either way.
     void clearSpells()
     {
-        std::fill_n(in_spellbook, sizeof(in_spellbook),
-                    static_cast<unsigned char>(0));
-        std::fill_n(available_spells, sizeof(available_spells),
-                    static_cast<unsigned char>(0));
+        std::fill_n(in_spellbook, sizeof(in_spellbook), false);
+        std::fill_n(available_spells, sizeof(available_spells), false);
     }
     // 0x4d9070 / 0x4d90c0, the two artifact tallies.
     long get_equipped_artifacts(bool countWarMachines) const;
