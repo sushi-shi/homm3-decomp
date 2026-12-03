@@ -64,9 +64,12 @@ TArtifactSlotTraits g_artifactSlotTraitsStorage[kNumArtifactSlots + 1];
 
 } // namespace
 
+// Both helpers have external linkage: retail (and both editors) emit them in
+// source order ahead of the table initializers that call them, while VC6
+// defers a file-static body behind its first caller (_$E, then the helper).
 VA(0x0044c720, 0x10B)
 MAC_ADDRESS(0x05a534, 0xdc)
-static std::bitset<kNumArtifactSlots + 1> makeArtifactSlotMask(unsigned count, ...)
+std::bitset<kNumArtifactSlots + 1> makeArtifactSlotMask(unsigned count, ...)
 {
     std::bitset<kNumArtifactSlots + 1> mask;
     va_list slots;
@@ -86,7 +89,7 @@ static std::bitset<kNumArtifactSlots + 1> makeArtifactSlotMask(unsigned count, .
 
 VA(0x0044c830, 0x122)
 MAC_ADDRESS(0x05a610, 0xfc)
-static std::bitset<kNumArtifacts> makeArtifactComponentMask(unsigned count, ...)
+std::bitset<kNumArtifacts> makeArtifactComponentMask(unsigned count, ...)
 {
     std::bitset<kNumArtifacts> mask;
     va_list components;
