@@ -322,22 +322,22 @@ private:
     static int allCreatures(message& msg);
     static int exitClick(message& msg);
     static int sacrifice(message& msg);
-    type_func_button* m_sacrificeButton;         // +0x64
-    type_func_button* m_allCreaturesButton;     // +0x68
-    long m_selectedGroup;                        // +0x6c
-    long m_selectedIndex;                        // +0x70
-    armyGroup m_selectedCreatures;               // +0x74
-    armyGroup* m_armies[2];                        // +0xac
-    iconWidget* m_armyWidget[2][armyGroup::ARMY_GROUP_SLOT_COUNT];               // +0xb4
-    iconWidget* m_selectBorder[2][armyGroup::ARMY_GROUP_SLOT_COUNT];             // +0xec
-    textWidget* m_armyLabel[2][armyGroup::ARMY_GROUP_SLOT_COUNT];                // +0x124
+    type_func_button* sacrifice_button;         // +0x64
+    type_func_button* all_creatures_button;     // +0x68
+    long selected_group;                        // +0x6c
+    long selected_index;                        // +0x70
+    armyGroup selected_creatures;               // +0x74
+    armyGroup* armies[2];                        // +0xac
+    iconWidget* army_widget[2][armyGroup::ARMY_GROUP_SLOT_COUNT];               // +0xb4
+    iconWidget* select_border[2][armyGroup::ARMY_GROUP_SLOT_COUNT];             // +0xec
+    textWidget* army_label[2][armyGroup::ARMY_GROUP_SLOT_COUNT];                // +0x124
     // +0x15c: the destructor 0x565f60 walks this vector by size(), stops and
     // disposes every sample in it, then lets the member's own _Tidy run
     // (operator delete on _First at +0x160, then the 0x160/0x164/0x168
     // triplet zeroed). The Dreamcast roster's last member is
     // death_samples at DC +0x154, and the proven 8-byte CAdvPopup delta -
     // the only delta, since nothing before it is a vector - lands it here.
-    std::vector<sample*> m_deathSamples;
+    std::vector<sample*> death_samples;
 };
 
 // The transformer dialog's creature slots. Retail 0x5654c0 forwards TWO

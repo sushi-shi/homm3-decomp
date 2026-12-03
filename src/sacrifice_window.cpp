@@ -1797,11 +1797,11 @@ type_skeleton_window::type_skeleton_window(armyGroup* newArmy)
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     long widgetId = 100;
-    m_selectedCreatures.initialize();
-    m_armies[0] = newArmy;
-    m_armies[1] = &m_selectedCreatures;
-    m_selectedGroup = -1;
-    m_selectedIndex = -1;
+    selected_creatures.initialize();
+    armies[0] = newArmy;
+    armies[1] = &selected_creatures;
+    selected_group = -1;
+    selected_index = -1;
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 485, widgetId++, "SkTrnBk.pcx", 0x800);
@@ -1830,33 +1830,33 @@ type_skeleton_window::type_skeleton_window(armyGroup* newArmy)
 
     createCreatureIcons(
         45, 109, 3, 2, 0, 0, widgetId,
-        &m_armyWidget[0][0], &m_selectBorder[0][0], &m_armyLabel[0][0]);
+        &army_widget[0][0], &select_border[0][0], &army_label[0][0]);
     createCreatureIcons(
         128, 305, 1, 1, 0, 6, widgetId,
-        &m_armyWidget[0][6], &m_selectBorder[0][6], &m_armyLabel[0][6]);
+        &army_widget[0][6], &select_border[0][6], &army_label[0][6]);
     createCreatureIcons(
         334, 109, 3, 2, 1, 0, widgetId,
-        &m_armyWidget[1][0], &m_selectBorder[1][0], &m_armyLabel[1][0]);
+        &army_widget[1][0], &select_border[1][0], &army_label[1][0]);
     createCreatureIcons(
         417, 305, 1, 1, 1, 6, widgetId,
-        &m_armyWidget[1][6], &m_selectBorder[1][6], &m_armyLabel[1][6]);
+        &army_widget[1][6], &select_border[1][6], &army_label[1][6]);
 
-    m_allCreaturesButton = new type_func_button(
+    all_creatures_button = new type_func_button(
         146, 416, 64, 32, widgetId++, "AltArmy.def",
         allCreatures, 0, 1);
-    m_allCreaturesButton->setHelpText(
+    all_creatures_button->setHelpText(
         g_transformerWindowHelp[TRANSFORMER_HELP_ALL_CREATURES].m_text,
         NULL, true);
-    Widgets.push_back(m_allCreaturesButton);
+    Widgets.push_back(all_creatures_button);
 
-    m_sacrificeButton = new type_func_button(
+    sacrifice_button = new type_func_button(
         269, 416, 64, 32, widgetId++, "AltSacr.def",
         sacrifice, 0, 1);
-    m_sacrificeButton->setHelpText(
+    sacrifice_button->setHelpText(
         g_transformerWindowHelp[TRANSFORMER_HELP_SACRIFICE].m_text,
         NULL, true);
-    m_sacrificeButton->enable(0);
-    Widgets.push_back(m_sacrificeButton);
+    sacrifice_button->enable(0);
+    Widgets.push_back(sacrifice_button);
 
     type_func_button* exitButton = new type_func_button(
         392, 416, 64, 32, widgetId++, "iCancel.def",
@@ -1880,10 +1880,10 @@ DC_ADDRESS(0x127a08, 0x84)
 MAC_ADDRESS(0x15c320, 0xd8)
 type_skeleton_window::~type_skeleton_window()
 {
-    for (unsigned int i = 0; i < m_deathSamples.size(); i++) {
-        gpSoundManager->stopSample(m_deathSamples[i]->memSample.memHSample);
+    for (unsigned int i = 0; i < death_samples.size(); i++) {
+        gpSoundManager->stopSample(death_samples[i]->memSample.memHSample);
         // The preceding dereference and Complete release are unguarded.
-        ResourceManager::Dispose(static_cast<resource*>(m_deathSamples[i]));
+        ResourceManager::Dispose(static_cast<resource*>(death_samples[i]));
     }
     deleteWidgets();
 }
@@ -1894,11 +1894,11 @@ type_skeleton_window::~type_skeleton_window()
 DC_ADDRESS(0x127a8c, 0x3e)
 void type_skeleton_window::unselect()
 {
-    if (m_selectedGroup < 0)
+    if (selected_group < 0)
         return;
-    m_selectBorder[m_selectedGroup][m_selectedIndex]->setVisible(false);
-    m_selectedGroup = -1;
-    m_selectedIndex = -1;
+    select_border[selected_group][selected_index]->setVisible(false);
+    selected_group = -1;
+    selected_index = -1;
 }
 
 // E:\gamedcs\sacrifice_window.cpp:2157
@@ -1910,14 +1910,14 @@ void type_skeleton_window::updateButtons()
 {
     long i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        long creatureType = m_armies[1]->m_armyTypes[i];
+        long creatureType = armies[1]->m_armyTypes[i];
         if (creatureType == eCreatureNone)
             continue;
         if (creatureType != g_deathCreature[creatureType])
             break;
     }
-    m_sacrificeButton->enable(i < armyGroup::ARMY_GROUP_SLOT_COUNT);
-    m_allCreaturesButton->enable(m_armies[0]->hasCreatures());
+    sacrifice_button->enable(i < armyGroup::ARMY_GROUP_SLOT_COUNT);
+    all_creatures_button->enable(armies[0]->hasCreatures());
 }
 
 VA(0x00566030, 0x45D)
@@ -1925,27 +1925,27 @@ DC_ADDRESS(0x127b68, 0x2e8)
 MAC_ADDRESS(0x15c570, 0x3e4)
 void type_skeleton_window::update(long group, long index)
 {
-    TCreatureType type = m_armies[group]->m_armyTypes[index];
+    TCreatureType type = armies[group]->m_armyTypes[index];
     if (type == eCreatureNone) {
-        m_armyWidget[group][index]->setVisible(false);
-        m_armyLabel[group][index]->setVisible(false);
-        m_selectBorder[group][index]->setHelpText(NULL, NULL, true);
-        m_armyWidget[group][index]->setHelpText(NULL, NULL, true);
-        m_armyLabel[group][index]->setHelpText(NULL, NULL, true);
+        army_widget[group][index]->setVisible(false);
+        army_label[group][index]->setVisible(false);
+        select_border[group][index]->setHelpText(NULL, NULL, true);
+        army_widget[group][index]->setHelpText(NULL, NULL, true);
+        army_label[group][index]->setHelpText(NULL, NULL, true);
         return;
     }
 
     std::string result;
     const char* name = getArmyName(
-        type, m_armies[group]->numTroops[index]);
+        type, armies[group]->numTroops[index]);
 
-    m_armyWidget[group][index]->setIconFrame(type + 2);
+    army_widget[group][index]->setIconFrame(type + 2);
     result = formatString(
         DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-        m_armies[group]->numTroops[index]);
-    m_armyLabel[group][index]->setText(result.c_str());
-    m_armyWidget[group][index]->setVisible(true);
-    m_armyLabel[group][index]->setVisible(true);
+        armies[group]->numTroops[index]);
+    army_label[group][index]->setText(result.c_str());
+    army_widget[group][index]->setVisible(true);
+    army_label[group][index]->setVisible(true);
 
     if (group == 0) {
         result = formatString(
@@ -1956,8 +1956,8 @@ void type_skeleton_window::update(long group, long index)
             result = formatString(
                 (*g_generalText)[GENERAL_TEXT_SACRIFICE_TRANSFORM_CREATURE],
                 name, getArmyName(
-                    transformed, m_armies[group]->numTroops[index]));
-        } else if (m_armies[group]->numTroops[index] == 1) {
+                    transformed, armies[group]->numTroops[index]));
+        } else if (armies[group]->numTroops[index] == 1) {
             result = formatString(
                 (*g_generalText)[GENERAL_TEXT_SACRIFICE_ALREADY_TRANSFORMED_ONE],
                 name);
@@ -1968,12 +1968,12 @@ void type_skeleton_window::update(long group, long index)
         }
     }
 
-    m_armyWidget[group][index]->setHelpText(result.c_str(), NULL, true);
-    m_selectBorder[group][index]->setHelpText(result.c_str(), NULL, true);
+    army_widget[group][index]->setHelpText(result.c_str(), NULL, true);
+    select_border[group][index]->setHelpText(result.c_str(), NULL, true);
     result = formatString(
         DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-        m_armies[group]->numTroops[index], name);
-    m_armyLabel[group][index]->setHelpText(result.c_str(), NULL, true);
+        armies[group]->numTroops[index], name);
+    army_label[group][index]->setHelpText(result.c_str(), NULL, true);
 }
 
 VA(0x00566490, 0x258)
@@ -1982,10 +1982,10 @@ MAC_ADDRESS(0x15c954, 0x294)
 void type_skeleton_window::creatureClick(
     long side, long slot, unsigned char rightClick)
 {
-    TCreatureType creatureType = m_armies[side]->m_armyTypes[slot];
+    TCreatureType creatureType = armies[side]->m_armyTypes[slot];
 
     if (rightClick
-        || (slot == m_selectedIndex && side == m_selectedGroup)) {
+        || (slot == selected_index && side == selected_group)) {
         if (creatureType != eCreatureNone) {
             TViewArmyWindow viewArmyWindow(
                 creatureType, 0x77, 0x20,
@@ -1996,35 +1996,35 @@ void type_skeleton_window::creatureClick(
             else
                 viewArmyWindow.doModal();
         }
-    } else if (m_selectedGroup < 0) {
-        m_selectedIndex = slot;
-        m_selectedGroup = side;
-        m_selectBorder[side][slot]->setVisible(true);
-        m_selectBorder[side][slot]->draw();
+    } else if (selected_group < 0) {
+        selected_index = slot;
+        selected_group = side;
+        select_border[side][slot]->setVisible(true);
+        select_border[side][slot]->draw();
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
     } else {
         if (creatureType
-            == m_armies[m_selectedGroup]->m_armyTypes[m_selectedIndex]) {
-            m_armies[side]->add(
+            == armies[selected_group]->m_armyTypes[selected_index]) {
+            armies[side]->add(
                 creatureType,
-                m_armies[m_selectedGroup]->numTroops[m_selectedIndex], slot);
-            m_armies[m_selectedGroup]->dismiss(m_selectedIndex);
+                armies[selected_group]->numTroops[selected_index], slot);
+            armies[selected_group]->dismiss(selected_index);
         } else {
-            long troops = m_armies[side]->numTroops[slot];
-            m_armies[side]->m_armyTypes[slot] =
-                m_armies[m_selectedGroup]->m_armyTypes[m_selectedIndex];
-            m_armies[side]->numTroops[slot] =
-                m_armies[m_selectedGroup]->numTroops[m_selectedIndex];
-            m_armies[m_selectedGroup]->m_armyTypes[m_selectedIndex] = creatureType;
-            m_armies[m_selectedGroup]->numTroops[m_selectedIndex] = troops;
+            long troops = armies[side]->numTroops[slot];
+            armies[side]->m_armyTypes[slot] =
+                armies[selected_group]->m_armyTypes[selected_index];
+            armies[side]->numTroops[slot] =
+                armies[selected_group]->numTroops[selected_index];
+            armies[selected_group]->m_armyTypes[selected_index] = creatureType;
+            armies[selected_group]->numTroops[selected_index] = troops;
         }
-        m_selectBorder[m_selectedGroup][m_selectedIndex]->setVisible(false);
+        select_border[selected_group][selected_index]->setVisible(false);
         update(side, slot);
-        update(m_selectedGroup, m_selectedIndex);
+        update(selected_group, selected_index);
 
         widget::clearHoverWidget();
-        m_selectedGroup = -1;
-        m_selectedIndex = -1;
+        selected_group = -1;
+        selected_index = -1;
 
         updateButtons();
         drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
@@ -2153,7 +2153,7 @@ int type_skeleton_window::allCreatures(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_skeleton_window* window =
             static_cast<type_skeleton_window*>(msg.window);
-        moveAllArmies(window->m_armies[0], window->m_armies[1]);
+        moveAllArmies(window->armies[0], window->armies[1]);
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             window->update(0, i);
             window->update(1, i);
@@ -2183,7 +2183,7 @@ int type_skeleton_window::exitClick(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_skeleton_window* window =
             static_cast<type_skeleton_window*>(msg.window);
-        moveAllArmies(window->m_armies[1], window->m_armies[0]);
+        moveAllArmies(window->armies[1], window->armies[0]);
         msg.id = MESSAGE_WIDGET;
         gpWindowManager->dialogReturn = 0;
         msg.codeY = widget::WIDGET_END_DIALOG;
@@ -2211,7 +2211,7 @@ int type_skeleton_window::sacrifice(message& msg)
         type_skeleton_window* window =
             static_cast<type_skeleton_window*>(msg.window);
         for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-            TCreatureType creatureType = window->m_armies[1]->m_armyTypes[i];
+            TCreatureType creatureType = window->armies[1]->m_armyTypes[i];
             if (creatureType == eCreatureNone)
                 continue;
             if (creatureType == g_deathCreature[creatureType])
@@ -2222,9 +2222,9 @@ int type_skeleton_window::sacrifice(message& msg)
                                  "%skill.82M"),
                     akCreatureTypeTraits[creatureType].cSamplePrefix);
             sample* newSample = ResourceManager::GetSample(gText);
-            window->m_deathSamples.push_back(newSample);
+            window->death_samples.push_back(newSample);
             gpSoundManager->memorySample(newSample);
-            window->m_armies[1]->m_armyTypes[i] = g_deathCreature[creatureType];
+            window->armies[1]->m_armyTypes[i] = g_deathCreature[creatureType];
             window->update(1, i);
         }
         window->updateButtons();
