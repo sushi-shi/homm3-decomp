@@ -47,8 +47,12 @@ inline std::bitset<N> readPackedBits(TAbstractFile* infile)
 // operations in one helper. The former separate encoder had no native claim
 // or independent caller and incorrectly split that operation. All six editor
 // instances match retail with the counted zero fill also expanded by Mac.
+// Mac writeMapHeader expands all six writers (each test loop followed by
+// the stream write) where an out-of-line template is called: the writer is
+// inline as well. With it the Mac candidate's call stream equals retail's;
+// VC6 is byte-flat in all six including units and the editor.
 template <size_t N>
-int writePackedBits(TAbstractFile* outfile, const std::bitset<N>& bits)
+inline int writePackedBits(TAbstractFile* outfile, const std::bitset<N>& bits)
 {
     unsigned char packed[(N + 7) / 8];
     std::fill_n(packed, sizeof(packed), 0);
