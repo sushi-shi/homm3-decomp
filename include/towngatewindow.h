@@ -5,7 +5,7 @@
 
 #include "advmgr_popup.h"
 
-static void townGateSliderCallback(int state, heroWindow* parentWindow);
+static void TownGateSliderCallback(int state, heroWindow* parentWindow);
 
 class TTownGateWindow : public CAdvPopup {
 public:
@@ -39,19 +39,19 @@ private:
 public:
     TTownGateWindow(bool _adventure_spell);
     virtual ~TTownGateWindow();
-    void addTown(int new_town);
+    void AddTown(int new_town);
 
 private:
-    void updateTownLocator(int i);
+    void UpdateTownLocator(int i);
 
 public:
     // DC callback 0x169ba8 calls this private method; retail 0x5c2980 agrees.
-    friend void townGateSliderCallback(int state, heroWindow* parentWindow);
-    void doModal();
+    friend void TownGateSliderCallback(int state, heroWindow* parentWindow);
+    void DoModal();
     virtual int windowHandler(message& msg);
 
 private:
-    void updateTownLocators();
+    void UpdateTownLocators();
 };
 SIZE(TTownGateWindow, 0x7c);
 

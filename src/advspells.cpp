@@ -388,7 +388,7 @@ void advManager::dimensionDoor(TSkillMastery level)
 // The two loops that pick a town both spell the team test as
 // game::OnSameTeam, and both reach the record through game::GetTown.
 //
-// The AddTown call is TTownGateWindow::addTown, a member call with one
+// The AddTown call is TTownGateWindow::AddTown, a member call with one
 // argument that pushes onto TTownGateWindow::Towns.
 
 // DC records const movement_cost[4], const traits by reference, GetCurrHero,
@@ -449,11 +449,11 @@ void advManager::townGate(TSkillMastery level)
         for (unsigned i = 0; i < gpGame->townPool.size(); i++) {
             if (gpGame->onSameTeam(who->playerOwner, gpGame->townPool[i].playerOwner)) {
                 if (gpGame->getTown(i)->occupyingHero == -1) {
-                    tgWindow.addTown(i);
+                    tgWindow.AddTown(i);
                 }
             }
         }
-        tgWindow.doModal();
+        tgWindow.DoModal();
         selectedTown = gpWindowManager->dialogReturn;
     } else {
         int closestTown = -1;

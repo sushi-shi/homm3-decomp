@@ -22,7 +22,7 @@
 // constructor line 41 is the matching source-private current-window store.
 DATA(0x006aa608) static TTownGateWindow* g_townGateWindow;
 
-static void townGateSliderCallback(int state, heroWindow* parent_window);
+static void TownGateSliderCallback(int state, heroWindow* parent_window);
 
 VA(0x005c1ab0, 0x882)
 DC_ADDRESS(0x1690b0, 0x774)
@@ -91,7 +91,7 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
     }
 
     Widgets.push_back(new slider(
-        277, 120, 16, 258, SLIDER_ID, 10, townGateSliderCallback,
+        277, 120, 16, 258, SLIDER_ID, 10, TownGateSliderCallback,
         slider::BROWN, NUM_TOWN_ENTRIES, false));
     Widgets.push_back(new button(
         15, 402, 64, 30, DIALOG_RETURN_OK, "iOkay.def", 0, 1, false, 28, 2));
@@ -139,7 +139,7 @@ TTownGateWindow::~TTownGateWindow()
 VA(0x005c2400, 0x1AF)
 DC_ADDRESS(0x169890, 0x1c)
 MAC_ADDRESS(0x1b860c, 0x94)
-void TTownGateWindow::addTown(int new_town)
+void TTownGateWindow::AddTown(int new_town)
 {
     Towns.push_back(new_town);
 }
@@ -147,7 +147,7 @@ void TTownGateWindow::addTown(int new_town)
 VA(0x005c25b0, 0x1B5)
 DC_ADDRESS(0x1698ac, 0x13c)
 MAC_ADDRESS(0x1b86a0, 0x214)
-void TTownGateWindow::updateTownLocator(int i)
+void TTownGateWindow::UpdateTownLocator(int i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -195,7 +195,7 @@ void TTownGateWindow::updateTownLocator(int i)
 // preserves the call boundary and one loop scope.
 DC_ADDRESS(0x1699e8, 0x9e)
 MAC_ADDRESS(0x1b88bc, 0xc0)
-void TTownGateWindow::updateTownLocators()
+void TTownGateWindow::UpdateTownLocators()
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -205,7 +205,7 @@ void TTownGateWindow::updateTownLocators()
     broadcastMessage(msg);
 
     for (int i = 0; i < NUM_TOWN_ENTRIES; ++i)
-        updateTownLocator(i);
+        UpdateTownLocator(i);
 
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
@@ -213,7 +213,7 @@ void TTownGateWindow::updateTownLocators()
 VA(0x005c2770, 0xC8)
 DC_ADDRESS(0x169a88, 0x58)
 MAC_ADDRESS(0x1b897c, 0xac)
-void TTownGateWindow::doModal()
+void TTownGateWindow::DoModal()
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -222,7 +222,7 @@ void TTownGateWindow::doModal()
     msg.extra = Towns.size() - (NUM_TOWN_ENTRIES - 1);
     broadcastMessage(msg);
 
-    updateTownLocators();
+    UpdateTownLocators();
 
     getWidget(DIALOG_RETURN_OK)->enable(0);
     heroWindow::doModal(false);
@@ -252,7 +252,7 @@ int TTownGateWindow::windowHandler(message& msg)
                     g_townGateWindow->topTown + msg.codeY - TOWN_0_ID;
                 if (g_currentPlayer->isLocalHuman())
                     getWidget(DIALOG_RETURN_OK)->enable(1);
-                g_townGateWindow->updateTownLocators();
+                g_townGateWindow->UpdateTownLocators();
             }
             break;
         case widget::WIDGET_DESELECT:
@@ -278,10 +278,10 @@ int TTownGateWindow::windowHandler(message& msg)
 VA(0x005c2980, 0x89)
 DC_ADDRESS(0x169ba8, 0x64)
 MAC_ADDRESS(0x1b8b7c, 0x54)
-static void townGateSliderCallback(int state, heroWindow* parent_window)
+static void TownGateSliderCallback(int state, heroWindow* parent_window)
 {
     g_townGateWindow->topTown = state;
-    g_townGateWindow->updateTownLocators();
+    g_townGateWindow->UpdateTownLocators();
     g_townGateWindow->drawWindow(true,
         heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }

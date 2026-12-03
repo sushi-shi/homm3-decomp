@@ -6949,10 +6949,10 @@ void townManager::doTownGate()
         if (otherTown != currTown && otherTown->townType == TOWN_INFERNO
             && (otherTown->hasBuilding(EXTRA_1_ID, true))
             && otherTown->occupyingHero < 0)
-            gateWindow->addTown(townId);
+            gateWindow->AddTown(townId);
     }
 
-    gateWindow->doModal();
+    gateWindow->DoModal();
     delete gateWindow;
 
     if (gpWindowManager->dialogReturn != -1) {
