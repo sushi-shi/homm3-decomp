@@ -318,7 +318,10 @@ Rows already owned by source or runtime placements are left to them.
 `config/retail/code-extents.tsv` holds reviewed `.text` extents that are
 neither a function nor its fill. `patch-residue` is the cut-off original body
 behind a binary-patched entry: it must start at a claimed function's reviewed
-end, end at the next reviewed start, and receive no admitted relocation.
+end, end at the next reviewed start, and receive no admitted relocation. No
+row uses it today: `SetupCDDrive`'s original body, once such a residue, is
+the function's own extent since its target became LINK's bytes
+(`homm3.core.post_link`).
 
 The zero-filled bytes between an executable section's VirtualSize and its
 FileAlignment/SectionAlignment boundary are `structural` when the section

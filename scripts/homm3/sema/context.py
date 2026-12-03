@@ -192,7 +192,10 @@ class Context:
     @property
     def image(self):
         if self._image is None:
-            self._image, self._info = common.load_image()
+            # Function bodies as LINK wrote them (the no-CD edits reverted),
+            # the same bytes the delinked targets hold.
+            from homm3.core.post_link import load_code_image
+            self._image, self._info = load_code_image()
         return self._image
 
     @property

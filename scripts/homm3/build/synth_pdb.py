@@ -161,7 +161,8 @@ def patch_symbol_records_stream(pdb: Path):
 
 
 def generate(inventory: Path = INVENTORY) -> Path:
-    exe = Path(common.resolve_exe())
+    from homm3.core.post_link import link_exe
+    exe = Path(link_exe())          # the delinker's exe (same sections)
     sections = read_sections(exe)
 
     def seg_of(rva):

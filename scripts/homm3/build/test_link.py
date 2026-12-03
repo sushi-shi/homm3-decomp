@@ -221,3 +221,44 @@ class ImportLibraryTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PostLinkStepTest(unittest.TestCase):
+    """`homm3 link --post-link`: the shipped image from LINK's candidate."""
+
+    def _run(self, candidate: bytes, pinned: bytes, edits):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from homm3.build import link
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            out = root / "HEROES3.candidate.EXE"
+            out.write_bytes(candidate)
+            exe = root / "HEROES3.EXE"
+            exe.write_bytes(pinned)
+            fake = SimpleNamespace(resolve_exe=lambda: exe, BUILD_EXE=exe)
+            stdout = StringIO()
+            with patch("homm3.core.common.resolve_exe", fake.resolve_exe), \
+                    patch("homm3.core.post_link.read_edits", lambda: edits), \
+                    redirect_stdout(stdout):
+                self.assertEqual(link.main(["--out", str(out), "--post-link"]), 0)
+            shipped = (root / "HEROES3.shipped.EXE").read_bytes()
+        return shipped, stdout.getvalue()
+
+    def test_applies_the_edits_and_reports_equality(self):
+        from homm3.core.post_link import Edits
+        edits = Edits(spans=[(4, b"\xeb", b"\x75")])
+        shipped, text = self._run(b"MZ\0\0\x75\0", b"MZ\0\0\xeb\0", edits)
+        self.assertEqual(shipped, b"MZ\0\0\xeb\0")
+        self.assertIn("EQUALS", text)
+
+    def test_reports_where_it_differs_and_rows_without_link_bytes(self):
+        from homm3.core.post_link import Edits
+        edits = Edits(spans=[(4, b"\xeb", b"\x75")])
+        shipped, text = self._run(b"MZ\0\0\x90\0", b"MZ\0\0\xeb\0", edits)
+        self.assertEqual(shipped, b"MZ\0\0\x90\0")
+        self.assertIn("differs", text)
+        self.assertIn("1 edit row(s) without LINK's bytes", text)

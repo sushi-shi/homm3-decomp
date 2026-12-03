@@ -273,7 +273,27 @@ the tree does not split them with a profile-conditional `#if`.
 `homm3 verify link-diff` compares the candidate with retail and `homm3
 build` gates on `config/link_diff.tsv` (a down-only ceiling per region).
 The target is retail with the post-link edits of
-`config/retail/post-link-edits.tsv` reverted to LINK's bytes. While
+`config/retail/post-link-edits.tsv` reverted to LINK's bytes.
+
+**Which bytes each view reads** (`homm3.core.post_link`). The pinned GOG
+image is LINK's output plus edits made afterwards: header fields, the
+SafeDisc marker, the no-CD patch of `EarlySetup`, `ReadPrefsFromRegistry`
+and `SetupCDDrive`, bytes beyond `.text`'s end and import-table spelling.
+
+| view | bytes | used by |
+|---|---|---|
+| shipped | the pinned exe as is | census, byte accounting and data coverage, placements, resources' gate input aside |
+| code view | the pinned exe with the `bytes` rows inside a reviewed function extent (`functions.tsv`) reverted: the six no-CD rows | the delinker (`build/exe/HEROES3.link.EXE`), hence every function score, the ledger and README's "% matched"; sema's target `.text` |
+| LINK's view | every `bytes` row and the orphan reverted; import rules compared semantically | `homm3 verify link-diff`, the resource payload gate |
+
+So the three no-CD functions score against the bodies LINK wrote (the
+original CD check), not the patched bytes the GOG image ships. The shipped
+image is reproduced by the explicit post-link step: `homm3 link
+--post-link` applies the table to the existing candidate (each `bytes` row
+must hold its `link` bytes; the import rules respell, zero hints and stamp
+descriptors; the orphan name is written), writes
+`build/exe/HEROES3.shipped.EXE` and prints whether it equals the pinned exe
+or where they first differ by section. While
 non-exact functions change size, every later address moves, so the code and
 data regions compare each contribution at its own retail address, with
 relocated fields compared through the placement of their targets. Only the

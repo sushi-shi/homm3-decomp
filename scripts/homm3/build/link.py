@@ -48,9 +48,15 @@ build/<image>/exe/<image>.candidate.exe for another image.
 experiments: objects in name order, /OPT:NOREF /OPT:NOICF (every COMDAT
 kept, so the map is complete) and /NODEFAULTLIB with explicit libraries.
 
+The candidate is LINK's output. The pinned GOG image also carries edits
+made after linking (config/retail/post-link-edits.tsv, homm3.core.post_link);
+`--post-link` applies them to the existing candidate, writes
+build/exe/HEROES3.shipped.EXE and prints whether it equals the pinned exe.
+
 Run inside `nix develop .#build`:
     homm3 link [-- <extra link flags>]
     homm3 link --study --order ORDER.txt
+    homm3 link --post-link
 """
 from __future__ import annotations
 
@@ -475,6 +481,35 @@ def link_succeeded(output: str, rc: int, exists: bool) -> bool:
             and not re.search(r"\bLNK(?:2005|4006|4088)\b", output))
 
 
+def shipped(out: Path) -> Path:
+    """Where `--post-link` writes the shipped image made from candidate `out`."""
+    return out.with_name(out.name.replace(".candidate", ".shipped", 1)
+                         if ".candidate" in out.name else out.stem + ".shipped" + out.suffix)
+
+
+def post_link_step(out: Path) -> int:
+    """LINK's candidate -> the shipped image (homm3.core.post_link.apply),
+    with a one-line verdict against the pinned exe."""
+    from homm3.core import common, post_link
+    if not out.is_file():
+        die(f"{out}: no candidate; link first (`ninja candidate`)")
+    image, findings = post_link.apply(out.read_bytes(), post_link.read_edits())
+    target = shipped(out)
+    target.write_bytes(image)
+    pinned = common.resolve_exe().read_bytes()
+    shown = target.relative_to(HOMM3_DIR) if target.is_relative_to(HOMM3_DIR) else target
+    if image == pinned:
+        print(f"[post-link] {shown} EQUALS the pinned {common.BUILD_EXE.name}")
+    else:
+        runs = post_link.first_differences(image, pinned)
+        print(f"[post-link] {shown} differs from the pinned {common.BUILD_EXE.name}: "
+              f"first at {', '.join(runs)}; {len(findings)} edit row(s) without "
+              "LINK's bytes")
+    for finding in findings[:8]:
+        print(f"[post-link]   {finding}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from homm3.core.images import DEFAULT_IMAGE, IMAGE_ENV
     ap = argparse.ArgumentParser(description="VC6 link.exe wrapper (candidate link).")
@@ -492,9 +527,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--base", default=None, help="image base (/BASE).")
     ap.add_argument("--opt-ref", dest="keep_all", action="store_false", default=True,
                     help="study: let the linker strip/fold unreferenced COMDATs.")
+    ap.add_argument("--post-link", action="store_true",
+                    help="do not link: make the shipped image out of the existing "
+                         "candidate (--out) by applying config/retail/post-link-edits.tsv "
+                         "and compare it with the pinned exe.")
     ap.add_argument("flags", nargs=argparse.REMAINDER,
                     help="extra link flags after `--`.")
     args = ap.parse_args(argv)
+    if args.post_link:
+        return post_link_step(Path(args.out))
     extra = args.flags[1:] if args.flags and args.flags[0] == "--" else args.flags
     if any(re.match(r"^[-/]force(?:[:=]|$)", flag, re.I) for flag in extra):
         ap.error("/FORCE is unsupported: the game must link without unresolved or duplicate symbols")

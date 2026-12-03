@@ -129,9 +129,9 @@ from pathlib import Path
 from homm3.build.link import candidate as _candidate
 from homm3.core import common
 from homm3.core.images import path as _image_path
+from homm3.core.post_link import EDITS, Edits, link_view, read_edits  # noqa: F401
 
 ROOT = common.HOMM3_DIR
-EDITS = ROOT / _image_path("config/retail/post-link-edits.tsv")
 CEILING = ROOT / _image_path("config/link_diff.tsv")
 UNPLACED = ROOT / _image_path("config/link_unplaced.tsv")
 CANDIDATE = ROOT / _candidate()
@@ -206,61 +206,9 @@ class Pe:
 
 # ---------------------------------------------------------------- edits ---
 
-@dataclass
-class Edits:
-    spans: list[tuple[int, bytes, bytes]] = field(default_factory=list)  # offset, retail, link
-    dll_names: dict[str, str] = field(default_factory=dict)              # link -> retail
-    zero_hints: set[str] = field(default_factory=set)                    # dll (lower)
-    timestamp: int | None = None
-    orphans: list[tuple[int, str]] = field(default_factory=list)
-
-
-def read_edits(path: Path = EDITS) -> Edits:
-    from homm3.core.tsv import read as read_tsv
-    edits = Edits()
-    if not path.is_file():
-        return edits                     # an image whose retail LINK wrote as is
-    for row in read_tsv(path)[2]:
-        kind = row["kind"]
-        if kind == "bytes":
-            retail, link = bytes.fromhex(row["retail"]), bytes.fromhex(row["link"])
-            size = int(row["size"])
-            if not len(retail) == len(link) == size:
-                raise ValueError(f"post-link edit {row['offset']}: size {size} disagrees "
-                                 "with its byte strings")
-            edits.spans.append((int(row["offset"], 16), retail, link))
-        elif kind == "import-dll-name":
-            edits.dll_names[row["link"].lower()] = row["retail"]
-        elif kind == "import-hints":
-            edits.zero_hints.add(row["offset"].lower())
-        elif kind == "import-timestamp":
-            edits.timestamp = int(row["retail"], 16)
-        elif kind == "import-orphan":
-            edits.orphans.append((int(row["offset"], 16), row["retail"]))
-        else:
-            raise ValueError(f"unknown post-link edit kind {kind!r}")
-    return edits
-
-
-def link_view(retail: bytes, edits: Edits) -> tuple[bytes, list[str]]:
-    """(retail with every bytes-edit reverted to LINK's bytes, findings for
-    rows that no longer describe retail)."""
-    layout = Pe.read(retail)
-    out = bytearray(retail)
-    findings = []
-    for offset, was, link in edits.spans:
-        if retail[offset:offset + len(was)] != was:
-            findings.append(f"post-link edit {offset:#x}: retail holds "
-                            f"{retail[offset:offset + len(was)].hex()}, not {was.hex()}")
-        out[offset:offset + len(link)] = link
-    for rva, name in edits.orphans:
-        text = name.encode() + b"\0"
-        at = layout.offset(rva)
-        if at is None or retail[at:at + len(text)] != text:
-            findings.append(f"post-link orphan {rva:#x}: retail does not spell {name}")
-            continue
-        out[at:at + len(text)] = bytes(len(text))
-    return bytes(out), findings
+# The table (EDITS), its reader and LINK's view live in homm3.core.post_link,
+# beside the code view the delinker carves from and the step that makes the
+# shipped image out of LINK's.
 
 
 # --------------------------------------------------------------- regions ---

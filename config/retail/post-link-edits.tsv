@@ -1,7 +1,11 @@
 # MANUALLY MANAGED - reviewed bytes of the pinned GOG HEROES3.EXE that no
 # LINK run produces: edits made after linking. `homm3 verify link-diff`
 # compares the candidate link with retail whose stated bytes are reverted
-# to `link`, after checking that retail holds `retail` there.
+# to `link`, after checking that retail holds `retail` there. The `bytes`
+# rows inside a reviewed function extent (the no-CD edits) are reverted in
+# the image the delinker carves function targets from, so those functions
+# score against LINK's bytes; `homm3 link --post-link` applies every row
+# to the candidate to make the shipped image (homm3.core.post_link).
 #
 # Evidence: the archived European Collector's Edition HEROES3.EXE (SHA-256
 # 0da1c7772567f2ad4bf2314d07e8b617c40893c80601b39607cafdf025eb6247, see

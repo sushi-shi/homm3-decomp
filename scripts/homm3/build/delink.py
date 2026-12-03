@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from homm3 import model
 from homm3.build import configure, normalize_objs, synth_pdb
 from homm3.delink import data_manifest
-from homm3.core import common
+from homm3.core import common, post_link
 from homm3.retail_labels import source as labels_source
 from homm3.core.images import path as _image_path
 
@@ -81,7 +81,9 @@ def run(only_units: list[str] | None = None) -> DelinkResult:
     subprocess.run(
         ["vostok-delinker",
          "--pdb-path", str(pdb),
-         "--exe-path", str(common.resolve_exe()),
+         # Function targets come from the bytes LINK wrote: the no-CD edits
+         # inside function extents are reverted (homm3.core.post_link).
+         "--exe-path", str(post_link.link_exe()),
          "--output-path", str(DELINK_DIR),
          "--engine-path", "c:\\proj\\",
          "--reloc-manifest", str(common.HOMM3_DIR /

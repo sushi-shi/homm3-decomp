@@ -217,7 +217,7 @@ def compile_resources(script: Path = SCRIPT, out: Path = OUT) -> Path:
     """Compile and gate the script; returns the .res path."""
     from homm3.build.link import run_wine
     from homm3.core.cc_wrap import ensure_wineserver, find_ci, msvc_dir, winepath_w
-    from homm3.verify.link_diff import link_view, read_edits
+    from homm3.core.post_link import link_view, read_edits
     rc = find_ci(msvc_dir() / "bin", "rc.exe")
     if rc is None:
         raise ValueError(f"no RC.EXE under {msvc_dir()}/bin")
