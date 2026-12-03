@@ -25,7 +25,7 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
         return 1;
     if (gpInputManager->status != baseManager::STATUS_ACTIVE)
         return 1;
-    e = &gpInputManager->m_buffer[gpInputManager->m_tail];
+    e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
     switch (winMsg) {
     case WM_KEYDOWN:
@@ -40,11 +40,11 @@ int keyboardMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long
     if (e->id != 0) {
         int quals = gpInputManager->getCurrQuals();
         e->qualifier = quals;
-        gpInputManager->m_tail++;
-        gpInputManager->m_tail %= 64;
-        if (gpInputManager->m_head == gpInputManager->m_tail) {
-            gpInputManager->m_head++;
-            gpInputManager->m_head %= 64;
+        gpInputManager->iTail++;
+        gpInputManager->iTail %= 64;
+        if (gpInputManager->iHead == gpInputManager->iTail) {
+            gpInputManager->iHead++;
+            gpInputManager->iHead %= 64;
         }
         gpInputManager->extendFlag = 0;
         if (gpWindowManager->status == baseManager::STATUS_ACTIVE) {
@@ -75,7 +75,7 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
     if (gpInputManager->bufferBusy != 0)
         return 1;
     gpInputManager->bufferBusy = 1;
-    e = &gpInputManager->m_buffer[gpInputManager->m_tail];
+    e = &gpInputManager->iBuffer[gpInputManager->iTail];
     e->id = e->codeX = e->codeY = e->mouseX = e->mouseY = e->qualifier = 0;
     bool hasPosition = true;
     switch (winMsg) {
@@ -119,11 +119,11 @@ int mouseMessageHandler(void* hwnd, unsigned winMsg, unsigned wordParam, long lo
     if (e->id != 0) {
         int quals = gpInputManager->getCurrQuals();
         e->qualifier = quals;
-        gpInputManager->m_tail++;
-        gpInputManager->m_tail %= 64;
-        if (gpInputManager->m_head == gpInputManager->m_tail) {
-            gpInputManager->m_head++;
-            gpInputManager->m_head %= 64;
+        gpInputManager->iTail++;
+        gpInputManager->iTail %= 64;
+        if (gpInputManager->iHead == gpInputManager->iTail) {
+            gpInputManager->iHead++;
+            gpInputManager->iHead %= 64;
         }
     }
     gpInputManager->bufferBusy = 0;
@@ -152,9 +152,9 @@ DC_ADDRESS(0x0dd9e4, 0x4a)
 MAC_ADDRESS(0x10e10c, 0x78)
 int inputManager::open(int kFilter)
 {
-    memset(m_buffer, 0, sizeof(m_buffer));
-    m_tail = 0;
-    m_head = 0;
+    memset(iBuffer, 0, sizeof(iBuffer));
+    iTail = 0;
+    iHead = 0;
     keyboardFilter = kFilter;
     makeScanCodeTable();
     id = 4;
@@ -171,8 +171,8 @@ void inputManager::close()
 {
     if (status != STATUS_ACTIVE)
         return;
-    m_tail = 0;
-    m_head = 0;
+    iTail = 0;
+    iHead = 0;
     keyboardFilter = 0;
     status = 0;
 }
@@ -191,8 +191,8 @@ MAC_ADDRESS(0x10e1b0, 0x38)
 void inputManager::flush()
 {
     process1WindowsMessage();
-    m_tail = 0;
-    m_head = 0;
+    iTail = 0;
+    iHead = 0;
 }
 
 VA(0x004ec590, 0xAE)
@@ -203,9 +203,9 @@ message inputManager::getEvent()
     message msg;
 
     pollSound();
-    if (status == STATUS_ACTIVE && m_head != m_tail) {
-        msg = m_buffer[m_head];
-        m_head = (m_head + 1) % 64;
+    if (status == STATUS_ACTIVE && iHead != iTail) {
+        msg = iBuffer[iHead];
+        iHead = (iHead + 1) % 64;
         if (msg.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
             asciiConvert(&msg);
     } else {
@@ -225,9 +225,9 @@ message inputManager::peekEvent()
     message msg;
 
     pollSound();
-    if (status == STATUS_ACTIVE && m_head != m_tail) {
-        msg = m_buffer[m_head];
-        m_head = m_head % 64;
+    if (status == STATUS_ACTIVE && iHead != iTail) {
+        msg = iBuffer[iHead];
+        iHead = iHead % 64;
         if (msg.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
             asciiConvert(&msg);
     } else {
@@ -417,15 +417,15 @@ void inputManager::forceMouseMove()
     if (bufferBusy)
         return;
     bufferBusy = 1;
-    e = &m_buffer[m_tail];
+    e = &iBuffer[iTail];
     e->id = MESSAGE_MOUSE_MOVE;
     gpMouseManager->mouseCoords(e->codeX, e->codeY);
     e->mouseX = e->codeX;
     e->mouseY = e->codeY;
     quals = getCurrQuals();
     e->qualifier = quals;
-    m_tail = (m_tail + 1) % 64;
-    if (m_head == m_tail)
-        m_head = (m_head + 1) % 64;
+    iTail = (iTail + 1) % 64;
+    if (iHead == iTail)
+        iHead = (iHead + 1) % 64;
     bufferBusy = 0;
 }

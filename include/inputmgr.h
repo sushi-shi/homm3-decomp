@@ -128,9 +128,9 @@ class inputManager : public baseManager {
 public:
     // DC inputManager type 0x240a declares iBuffer as message[64].
     // The canonical message constructor supplies Complete's zeroed records.
-    message m_buffer[64];
-    int m_head;
-    int m_tail;
+    message iBuffer[64];
+    int iHead;
+    int iTail;
     int bufferBusy;
     int mouseInstalled;
     // 128 SHORTS, not 256 bytes: AsciiConvert indexes it
