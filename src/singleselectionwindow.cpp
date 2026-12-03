@@ -202,7 +202,7 @@ public:
 
 class CNewSetupInfoMsg : public CNetMsg {
 public:
-    SGameSetupOptions m_setup;  // +0x14
+    SGameSetupOptions m_gameSetupOptions;  // +0x14
     unsigned char m_flag;       // +0x1e0, the window's +0x37f byte
     // Retail stores the preceding flag as one byte; these three bytes
     // align the following integer payload to a four-byte boundary.
@@ -880,7 +880,7 @@ DC_ADDRESS(0x147af4, 0xfc)
 CNewSetupInfoMsg::CNewSetupInfoMsg(SGameSetupOptions* setup)
     : CNetMsg(RS_NEW_SETUP_INFO, sizeof(CNewSetupInfoMsg))
 {
-    m_setup = *setup;
+    m_gameSetupOptions = *setup;
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:557
@@ -6974,7 +6974,7 @@ MAC_ADDRESS(0x181444, 0x108)
 bool TSingleSelectionWindow::onNewSetupInfoMsg(CNetMsg* netMsg)
 {
     CNewSetupInfoMsg* msg = static_cast<CNewSetupInfoMsg*>(netMsg);
-    gpGame->m_setup = msg->m_setup;
+    gpGame->m_setup = msg->m_gameSetupOptions;
     m_randomMapSelected = msg->m_flag;
     m_randomMapOptions.m_mapSize = msg->m_mapSize;
     m_randomMapOptions.m_mapLevels = msg->m_mapLevels;
