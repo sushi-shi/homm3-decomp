@@ -2046,7 +2046,7 @@ public:
     DC_ADDRESS(0x002f84, 0x1c)
     bool compare(const char* value) const
     {
-        return strcmpi(m_code, value) == 0;
+        return strcmpi(code, value) == 0;
     }
     const char* getCode() const;
 
@@ -2054,7 +2054,7 @@ private:
     void encode(const char* value);
     static const char* s_a;
     static const char* s_b;
-    char m_code[200];
+    char code[200];
 };
 SIZE(TCheatCode, 200);
 
@@ -2066,13 +2066,13 @@ inline void TCheatCode::encode(const char* value)
 {
     int i;
     for (i = 0; i < cppMin<int>(static_cast<int>(strlen(value)),
-                               static_cast<int>(sizeof m_code) - 1); i++) {
+                               static_cast<int>(sizeof code) - 1); i++) {
         if (isalpha(value[i]))
-            m_code[i] = s_b[tolower(value[i]) - 'a'];
+            code[i] = s_b[tolower(value[i]) - 'a'];
         else
-            m_code[i] = value[i];
+            code[i] = value[i];
     }
-    m_code[i] = 0;
+    code[i] = 0;
 }
 
 #endif  /* HOMM3_GAME_H */
