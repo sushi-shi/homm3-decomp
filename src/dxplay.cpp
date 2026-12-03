@@ -376,7 +376,7 @@ bool CDPlay::Receive(unsigned long* fromID, unsigned long* toID, CDPlayMsg* msg,
     if (!m_lpDP)
         return false;
     unsigned long buffSize = msg->dataSize;
-    m_hRes = m_lpDP->Receive(fromID, toID, flags, msg->m_data, &buffSize);
+    m_hRes = m_lpDP->Receive(fromID, toID, flags, msg->pData, &buffSize);
     for (;;) {
         if (m_hRes == DPERR_NOMESSAGES)
             return false;
@@ -385,7 +385,7 @@ bool CDPlay::Receive(unsigned long* fromID, unsigned long* toID, CDPlayMsg* msg,
         msg->AllocSize(buffSize);
         if (m_hRes != DPERR_BUFFERTOOSMALL)
             break;
-        m_hRes = m_lpDP->Receive(fromID, toID, flags, msg->m_data, &buffSize);
+        m_hRes = m_lpDP->Receive(fromID, toID, flags, msg->pData, &buffSize);
     }
     if (m_hRes < 0)
         return false;
@@ -405,7 +405,7 @@ bool CDPlay::FlushReceiveQueue()
     buffSize = 0;
     while (1) {
         m_hRes = m_lpDP->Receive(
-            &from, &to, DPRECEIVE_ALL, msg.m_data, &buffSize);
+            &from, &to, DPRECEIVE_ALL, msg.pData, &buffSize);
         if (m_hRes == DPERR_NOMESSAGES)
             return true;
         if (m_hRes == DPERR_BUFFERTOOSMALL)
@@ -433,7 +433,7 @@ VA(0x00497910, 0x180)
 DC_ADDRESS(0x08a828, 0x1a2)
 bool CDPlay::ReceiveSystemMsg(unsigned long toID, CDPlayMsg* msg)
 {
-    DPMSG_GENERIC* generic = static_cast<DPMSG_GENERIC*>(static_cast<void*>(msg->m_data));
+    DPMSG_GENERIC* generic = static_cast<DPMSG_GENERIC*>(static_cast<void*>(msg->pData));
     unsigned long messageType = msg->getId();
     switch (messageType) {
     case DPLAY_SYSMSG_ADDGROUPTOGROUP:
@@ -749,7 +749,7 @@ bool CDPlay::GetPlayerName(unsigned long playerId, char* shortName, int maxShort
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return false;
     name.AllocSize(size + 1);
-    DPNAME* dpName = static_cast<DPNAME*>(static_cast<void*>(name.m_data));
+    DPNAME* dpName = static_cast<DPNAME*>(static_cast<void*>(name.pData));
     m_hRes = m_lpDP->GetPlayerName(playerId, dpName, &size);
     if (m_hRes < 0)
         return false;
@@ -831,7 +831,7 @@ bool CDPlay::GetGroupName(unsigned long groupId, char* shortName, int maxShort, 
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return false;
     name.AllocSize(size + 1);
-    DPNAME* dpName = static_cast<DPNAME*>(static_cast<void*>(name.m_data));
+    DPNAME* dpName = static_cast<DPNAME*>(static_cast<void*>(name.pData));
     m_hRes = m_lpDP->GetGroupName(groupId, dpName, &size);
     if (m_hRes < 0)
         return false;
@@ -1154,7 +1154,7 @@ bool CDPlayLobby::ReceiveLobbyMsg(unsigned long appId, CDPlayMsg* msg)
         return false;
     do {
         m_hRes = m_lpLobby->ReceiveLobbyMessage(
-            0, appId, &flags, msg->m_data, &msg->dataSize);
+            0, appId, &flags, msg->pData, &msg->dataSize);
         if (m_hRes == DPERR_BUFFERTOOSMALL)
             msg->AllocSize(msg->dataSize);
         else if (m_hRes < 0)

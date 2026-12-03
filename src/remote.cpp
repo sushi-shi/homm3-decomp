@@ -208,7 +208,7 @@ bool CDPlayHeroes::pollRemote()
         if (!fromId)
             continue;
         CNetMsg* netMsg =
-            static_cast<CNetMsg*>(static_cast<void*>(dpMsg.m_data));
+            static_cast<CNetMsg*>(static_cast<void*>(dpMsg.pData));
         if (HandleLowLevelMsg(netMsg))
             continue;
         queueMsg(netMsg);

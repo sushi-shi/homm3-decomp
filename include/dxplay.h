@@ -152,7 +152,7 @@ SIZE(CDPlayConnection, 0x98);
 // Destroy(), which frees pData and clears the pair.
 class CDPlayMsg {
 public:
-    unsigned char* m_data;
+    unsigned char* pData;
     unsigned long dataSize;
 
     // Dreamcast dxplay.h:137 (dc 0x8bda8): the constructor's separate line
@@ -161,7 +161,7 @@ public:
     DC_ADDRESS(0x08bda8, 0xa)
     CDPlayMsg()
     {
-        m_data = NULL;
+        pData = NULL;
         dataSize = 0;
     }
 
@@ -182,9 +182,9 @@ public:
     {
         if (dSize < dataSize)
             return true;
-        if (m_data)
-            delete m_data;
-        m_data = new unsigned char[dSize];
+        if (pData)
+            delete pData;
+        pData = new unsigned char[dSize];
         dataSize = dSize;
         return true;
     }
@@ -192,10 +192,10 @@ public:
     DC_ADDRESS(0x08be0c, 0x2c)
     bool Destroy()
     {
-        if (!m_data)
+        if (!pData)
             return false;
-        delete m_data;
-        m_data = NULL;
+        delete pData;
+        pData = NULL;
         dataSize = 0;
         return true;
     }
@@ -206,9 +206,9 @@ public:
     DC_ADDRESS(0x08be38, 0x10)
     unsigned long getId()
     {
-        if (!m_data)
+        if (!pData)
             return 0xFFFFFFFF;
-        return *static_cast<const unsigned long*>(static_cast<const void*>(m_data));
+        return *static_cast<const unsigned long*>(static_cast<const void*>(pData));
     }
 };
 SIZE(CDPlayMsg, 0x08);
