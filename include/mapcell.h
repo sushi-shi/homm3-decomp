@@ -611,13 +611,13 @@ SIZE(ExtraInfoUnion, 4);
 // bytes before Guardians stay implicit so generated copies skip them.
 class TreasureData {
 public:
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_message;
-    unsigned char m_hasCustomGuardians;
-    armyGroup m_guardians;
+    std::basic_string<char, std::char_traits<char>, std::allocator<char> > Message;
+    unsigned char HasCustomGuardians;
+    armyGroup Guardians;
 
     // E:\gamedcs\MapCell.h:333
     DC_ADDRESS(0x0f4790, 0x3c)
-    TreasureData() : m_hasCustomGuardians(0) {}
+    TreasureData() : HasCustomGuardians(0) {}
 };
 SIZE(TreasureData, 0x4c);
 

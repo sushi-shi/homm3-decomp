@@ -1042,9 +1042,9 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
     int value = 0;
     BlackBoxData* blackBox = cell->getBlackBox();
 
-    if (blackBox->m_hasCustomGuardians) {
+    if (blackBox->HasCustomGuardians) {
         value = aiValueOfCombat(
-            currentHero, NULL, blackBox->m_guardians, NULL, cell);
+            currentHero, NULL, blackBox->Guardians, NULL, cell);
     }
 
     if (blackBox->ExperienceBonus > 0) {
@@ -2852,8 +2852,8 @@ MAC_ADDRESS(0x141f90, 0x80)
 static long valueOfCustomItem(const hero* currentHero, NewmapCell* cell, long itemValue)
 {
     TreasureData* treasure = gpAdvManager->getTreasureData(cell);
-    if (treasure->m_hasCustomGuardians)
-        return aiValueOfCombat(currentHero, NULL, treasure->m_guardians, NULL, cell)
+    if (treasure->HasCustomGuardians)
+        return aiValueOfCombat(currentHero, NULL, treasure->Guardians, NULL, cell)
             + itemValue;
     return itemValue;
 }
@@ -3243,9 +3243,9 @@ static long valueOfResource(const hero* currentHero, NewmapCell* cell, playerDat
     } else {
         TreasureData* treasure = gpAdvManager->getTreasureData(cell);
         amount = cell->m_extraInfo & 0x7ffff;
-        if (treasure->m_hasCustomGuardians && treasure->m_guardians.getNumArmies())
+        if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies())
             combatValue = aiValueOfCombat(currentHero, NULL,
-                treasure->m_guardians, NULL, cell);
+                treasure->Guardians, NULL, cell);
     }
     if (resourceType == GOLD)
         amount *= 100;
@@ -3281,10 +3281,10 @@ static int valueOfScroll(const hero* currentHero, NewmapCell* cell)
     if (cell->isCustomized()) {
         TreasureData* treasure = gpAdvManager->getTreasureData(cell);
         spell = cell->m_extraInfo & 0xff;
-        if (treasure->m_hasCustomGuardians
-                && treasure->m_guardians.getNumArmies() != 0)
+        if (treasure->HasCustomGuardians
+                && treasure->Guardians.getNumArmies() != 0)
             value += aiValueOfCombat(currentHero, NULL,
-                treasure->m_guardians, NULL, cell);
+                treasure->Guardians, NULL, cell);
     } else
         spell = cell->m_extraInfo;
 

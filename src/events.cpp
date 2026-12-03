@@ -926,12 +926,12 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
     TreasureData* treasure = getTreasureData(cell);
     short artifactId = cell->getArtifactIndex();
 
-    if (treasure->m_hasCustomGuardians && treasure->m_guardians.getNumArmies()) {
+    if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies()) {
         if (humanPlayer) {
-            if (treasure->m_message.length() > 0) {
+            if (treasure->Message.length() > 0) {
                 overrideBottomView(BVTYPE_NONE, -1);
                 updBottomView(0, 1, 1);
-                normalDialog(treasure->m_message.c_str(), NORMAL_DIALOG_YESNO,
+                normalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
                 std::string firstGuardAmount;
@@ -941,9 +941,9 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
                 armyGroup guardList;
                 guardList.initialize();
                 for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-                    if (treasure->m_guardians.m_armies[i] != eCreatureNone)
-                        guardList.add(treasure->m_guardians.m_armies[i],
-                                       treasure->m_guardians.numTroops[i], -1);
+                    if (treasure->Guardians.m_armies[i] != eCreatureNone)
+                        guardList.add(treasure->Guardians.m_armies[i],
+                                       treasure->Guardians.numTroops[i], -1);
                 }
                 long numArmies = guardList.getNumArmies();
                 firstGuardAmount =
@@ -976,7 +976,7 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
         }
 
         if (doCombat(point, currentHero, &currentHero->heroArmy, -1, NULL, NULL,
-                     &treasure->m_guardians, -1, true, false))
+                     &treasure->Guardians, -1, true, false))
             return;
         currentHero->checkLevel();
         if (humanPlayer) {
@@ -991,8 +991,8 @@ void advManager::doCustomArtifact(hero* currentHero, NewmapCell* cell,
     }
 
     if (humanPlayer) {
-        if (treasure->m_message.length() > 0)
-            normalDialog(treasure->m_message.c_str(),
+        if (treasure->Message.length() > 0)
+            normalDialog(treasure->Message.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
         else
@@ -1432,8 +1432,8 @@ void advManager::doEventBlackBox(hero* currentHero, NewmapCell* cell,
     BlackBoxData* blackBox = cell->getBlackBox();
 
     if (humanPlayer) {
-        if (strlen(blackBox->m_message.c_str()) != 0)
-            normalDialog(blackBox->m_message.c_str(), NORMAL_DIALOG_DEFAULT,
+        if (strlen(blackBox->Message.c_str()) != 0)
+            normalDialog(blackBox->Message.c_str(), NORMAL_DIALOG_DEFAULT,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1443,13 +1443,13 @@ void advManager::doEventBlackBox(hero* currentHero, NewmapCell* cell,
         return;
     }
 
-    if (blackBox->m_hasCustomGuardians && blackBox->m_guardians.getNumArmies()) {
+    if (blackBox->HasCustomGuardians && blackBox->Guardians.getNumArmies()) {
         if (humanPlayer)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GUARDED],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (doCombat(point, currentHero, &currentHero->heroArmy, -1, NULL, NULL,
-                     &blackBox->m_guardians, -1, true, false))
+                     &blackBox->Guardians, -1, true, false))
             return;
         currentHero->checkLevel();
     }
@@ -1473,9 +1473,9 @@ void advManager::handleMapEvent(hero* currentHero, NewmapCell* cell,
 {
     unsigned index = cell->m_extraInfo & 0x3ff;
     BlackBoxData* blackBox = &map->m_blackBoxes[index];
-    const char* text = blackBox->m_message.c_str();
+    const char* text = blackBox->Message.c_str();
 
-    if (blackBox->m_hasCustomGuardians && blackBox->m_guardians.getNumArmies()) {
+    if (blackBox->HasCustomGuardians && blackBox->Guardians.getNumArmies()) {
         if (humanPlayer) {
             if (!*text) {
                 normalDialog(
@@ -1488,7 +1488,7 @@ void advManager::handleMapEvent(hero* currentHero, NewmapCell* cell,
             }
         }
         if (doCombat(point, currentHero, &currentHero->heroArmy, -1, NULL, NULL,
-                     &blackBox->m_guardians, -1, true, false))
+                     &blackBox->Guardians, -1, true, false))
             return;
         currentHero->checkLevel();
     }
@@ -2906,12 +2906,12 @@ void advManager::doCustomResource(NewmapCell* cell, hero* currentHero,
     if (type == GOLD)
         amount = amount * 100;
 
-    if (treasure->m_hasCustomGuardians && treasure->m_guardians.getNumArmies()) {
+    if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies()) {
         if (humanPlayer) {
-            if (treasure->m_message.length() > 0) {
+            if (treasure->Message.length() > 0) {
                 overrideBottomView(BVTYPE_NONE, -1);
                 updBottomView(0, 1, 1);
-                normalDialog(treasure->m_message.c_str(), NORMAL_DIALOG_YESNO,
+                normalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                     return;
@@ -2921,7 +2921,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* currentHero,
         }
 
         if (doCombat(point, currentHero, &currentHero->heroArmy, -1, NULL, NULL,
-                     &treasure->m_guardians, -1, true, false))
+                     &treasure->Guardians, -1, true, false))
             return;
         currentHero->checkLevel();
         currentHero->giveResource(type, amount);
@@ -2939,8 +2939,8 @@ void advManager::doCustomResource(NewmapCell* cell, hero* currentHero,
     }
 
     if (humanPlayer) {
-        if (treasure->m_message.length() > 0)
-            normalDialog(treasure->m_message.c_str(), NORMAL_DIALOG_DEFAULT,
+        if (treasure->Message.length() > 0)
+            normalDialog(treasure->Message.c_str(), NORMAL_DIALOG_DEFAULT,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         char prompt[52];
         strcpy(prompt, g_resourceNames[type]);
@@ -3263,10 +3263,10 @@ void advManager::doCustomSpellScroll(hero* currentHero, NewmapCell* cell,
     // DC events.cpp:3136-3137 calls type_artifact(SpellID) for this scroll.
     type_artifact artifact(spell);
 
-    if (treasure->m_hasCustomGuardians && treasure->m_guardians.getNumArmies()) {
+    if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies()) {
         if (humanPlayer) {
-            if (treasure->m_message.length() > 0) {
-                normalDialog(treasure->m_message.c_str(), NORMAL_DIALOG_YESNO,
+            if (treasure->Message.length() > 0) {
+                normalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                     return;
@@ -3276,7 +3276,7 @@ void advManager::doCustomSpellScroll(hero* currentHero, NewmapCell* cell,
         }
 
         if (doCombat(point, currentHero, &currentHero->heroArmy, -1, NULL, NULL,
-                     &treasure->m_guardians, -1, true, false))
+                     &treasure->Guardians, -1, true, false))
             return;
         currentHero->checkLevel();
         if (humanPlayer) {
@@ -3294,8 +3294,8 @@ void advManager::doCustomSpellScroll(hero* currentHero, NewmapCell* cell,
     }
 
     if (humanPlayer) {
-        if (treasure->m_message.length() > 0) {
-            normalDialog(treasure->m_message.c_str(),
+        if (treasure->Message.length() > 0) {
+            normalDialog(treasure->Message.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
         } else {

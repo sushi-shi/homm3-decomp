@@ -1312,31 +1312,31 @@ DC_ADDRESS(0x0ede58, 0x128)
 MAC_ADDRESS(0x120f14, 0x180)
 int NewfullMap::readTreasureData(TAbstractFile* infile, TreasureData* treasure)
 {
-    NewSMapHeader::readString(infile, treasure->m_message);
+    NewSMapHeader::readString(infile, treasure->Message);
 
     unsigned char charBuffer;
     if (static_cast<unsigned>(infile->read(&charBuffer, 1)) < 1)
         return -1;
-    treasure->m_hasCustomGuardians = charBuffer != 0;
+    treasure->HasCustomGuardians = charBuffer != 0;
 
-    if (treasure->m_hasCustomGuardians) {
+    if (treasure->HasCustomGuardians) {
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
             if (gpGame->m_mapHeader.m_version
                 == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
                 signed char creature;
                 infile->read(&creature, sizeof(creature));
-                treasure->m_guardians.m_armies[i] = creature;
+                treasure->Guardians.m_armies[i] = creature;
             } else {
                 short creature;
                 infile->read(&creature, sizeof(creature));
-                treasure->m_guardians.m_armies[i] = creature;
+                treasure->Guardians.m_armies[i] = creature;
             }
 
             short amount;
             if (static_cast<unsigned>(infile->read(&amount, sizeof(amount)))
                 < sizeof(amount))
                 return -1;
-            treasure->m_guardians.numTroops[i] = amount;
+            treasure->Guardians.numTroops[i] = amount;
         }
     }
 
@@ -1365,13 +1365,13 @@ DC_ADDRESS(0x0ee020, 0x70)
 MAC_ADDRESS(0x121158, 0x90)
 int NewfullMap::saveTreasureData(TAbstractFile* outfile, TreasureData* thisTreasure)
 {
-    game::saveString(outfile, thisTreasure->m_message);
+    game::saveString(outfile, thisTreasure->Message);
 
-    unsigned char charBuffer = thisTreasure->m_hasCustomGuardians;
+    unsigned char charBuffer = thisTreasure->HasCustomGuardians;
     if (static_cast<unsigned>(outfile->write(&charBuffer, 1)) < 1)
         return -1;
-    if (thisTreasure->m_hasCustomGuardians)
-        thisTreasure->m_guardians.save(outfile);
+    if (thisTreasure->HasCustomGuardians)
+        thisTreasure->Guardians.save(outfile);
     return 0;
 }
 
@@ -1405,13 +1405,13 @@ int NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasu
     int count;
     char charBuffer;
 
-    count = game::loadString(infile, thisTreasure.m_message);
+    count = game::loadString(infile, thisTreasure.Message);
     count = readValue(infile, charBuffer);
     if (count < sizeof(charBuffer))
         return -1;
-    thisTreasure.m_hasCustomGuardians = charBuffer != 0;
-    if (thisTreasure.m_hasCustomGuardians)
-        thisTreasure.m_guardians.load(infile);
+    thisTreasure.HasCustomGuardians = charBuffer != 0;
+    if (thisTreasure.HasCustomGuardians)
+        thisTreasure.Guardians.load(infile);
     return 0;
 }
 
