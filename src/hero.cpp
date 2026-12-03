@@ -269,9 +269,9 @@ DATA(0x00679cbc) static TSecondarySkill g_magicSchools[kNumSpellSchools] = {
 
 // Initial contents recovered from the pinned Complete image. One row per
 // artifact: the combination walks below read rows 0..143, and retail bounds
-// that pointer walk at 0x63e998, exactly ARTIFACT_COUNT rows past the start.
+// that pointer walk at 0x63e998, exactly kNumArtifacts rows past the start.
 // hero.obj's .rdata opens with it (0x63e758), and hero.cpp is its only reader.
-DATA(0x0063e758) const signed char g_artifactPrimarySkillBonuses[ARTIFACT_COUNT][4] = {
+DATA(0x0063e758) const signed char g_artifactPrimarySkillBonuses[kNumArtifacts][4] = {
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
     { 0, 0, 0, 0 },
