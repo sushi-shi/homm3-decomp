@@ -140,7 +140,7 @@ TBottomViewNewTurn::TBottomViewNewTurn(heroWindow* parent)
 
     m_icon = new iconWidget(0, 0, 175, 166, id++, iconName, 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
-    m_icon->setIconFrame(0);
+    m_icon->SetIconFrame(0);
     Widgets.push_back(m_icon);
 
     m_frameDelay = 100;
@@ -178,7 +178,7 @@ void TBottomViewNewTurn::animate()
         return;
 
     ++m_frame;
-    m_icon->setIconFrame(m_frame);
+    m_icon->SetIconFrame(m_frame);
     m_icon->draw();
     m_backdrop->draw();
     m_icon->forceUpdate();
@@ -861,7 +861,7 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
 
     m_sand = new iconWidget(98, 51, 58, 64, id++, "HourSand.def",
         0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-    m_sand->setIconFrame(0);
+    m_sand->SetIconFrame(0);
     Widgets.push_back(m_sand);
 
     m_frame = 0;
@@ -939,7 +939,7 @@ void TBottomViewEnemyTurn::animate()
 
     if (m_lastPlayerPos != g_netLocalGamePos) {
         m_lastPlayerPos = g_netLocalGamePos;
-        m_crest->setIconFrame(g_netLocalGamePos);
+        m_crest->SetIconFrame(g_netLocalGamePos);
         m_crest->draw();
         m_crest->forceUpdate();
         if (g_currentPlayer->IsHuman()) {
@@ -978,12 +978,12 @@ void TBottomViewEnemyTurn::animate()
     if (m_frame >= m_sand->Sprite->GetNumFrames(0))
         m_frame = 0;
 
-    m_hourGlass->setIconFrame(m_step);
-    m_sand->setIconFrame(m_frame);
+    m_hourGlass->SetIconFrame(m_step);
+    m_sand->SetIconFrame(m_frame);
     m_sand->draw();
     m_hourGlass->draw();
     m_hourGlass->forceUpdate();
-    m_crest->setIconFrame(g_netLocalGamePos);
+    m_crest->SetIconFrame(g_netLocalGamePos);
     m_crest->draw();
     m_crest->forceUpdate();
 }

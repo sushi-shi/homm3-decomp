@@ -102,22 +102,22 @@ int iconWidget::main(message& msg)
         if (msg.codeY == id) {
             switch (msg.codeX) {
             case WIDGET_SET_ICON_NAME:
-                setSprite(msg.m_extraText);
+                SetSprite(msg.m_extraText);
                 return 1;
             case WIDGET_SET_ICON_FRAME:
-                setIconFrame(msg.extra & 0xFFFF);
+                SetIconFrame(msg.extra & 0xFFFF);
                 return 1;
             case WIDGET_SET_ICON_SEQUENCE:
-                setIconSequence(msg.extra & 0xFFFF);
+                SetIconSequence(msg.extra & 0xFFFF);
                 return 1;
             case WIDGET_SET_ICON_COLOR:
                 BackColor = static_cast<unsigned short>(msg.extra);
                 return 1;
             case WIDGET_SET_PALETTE:
-                setPalette(msg.m_extraText);
+                SetPalette(msg.m_extraText);
                 return 1;
             case WIDGET_SET_PLAYER_PALETTE_COLORS:
-                setPlayerPaletteColors(msg.extra);
+                SetPlayerPaletteColors(msg.extra);
                 return 1;
             }
         }
@@ -354,7 +354,7 @@ void iconWidget::draw() const
 VA(0x004eaff0, 0x3E)
 DC_ADDRESS(0x0d9c7c, 0x28)
 MAC_ADDRESS(0x10cf60, 0x50)
-void iconWidget::setIconFrame(int newFrame)
+void iconWidget::SetIconFrame(int newFrame)
 {
     Frame = newFrame % Sprite->GetNumFrames(seqId);
 }
@@ -364,7 +364,7 @@ void iconWidget::setIconFrame(int newFrame)
 // as Main's inlined WIDGET_SET_ICON_SEQUENCE arm does.
 DC_ADDRESS(0x0d9ca4, 0x8)
 MAC_ADDRESS(0x10cfb0, 0x10)
-void iconWidget::setIconSequence(int new_sequence)
+void iconWidget::SetIconSequence(int new_sequence)
 {
     seqId = new_sequence;
     Frame = 0;
@@ -373,7 +373,7 @@ void iconWidget::setIconSequence(int new_sequence)
 // E:\gamedcs\iconwdgt.cpp:452
 DC_ADDRESS(0x0d9cac, 0x32)
 MAC_ADDRESS(0x10cfc0, 0x60)
-void iconWidget::setPalette(const char* palette_name)
+void iconWidget::SetPalette(const char* palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
@@ -385,7 +385,7 @@ void iconWidget::setPalette(const char* palette_name)
 // E:\gamedcs\iconwdgt.cpp:462
 DC_ADDRESS(0x0d9ce0, 0x84)
 MAC_ADDRESS(0x10d020, 0x54)
-void iconWidget::setPlayerPaletteColors(int whichPlayer)
+void iconWidget::SetPlayerPaletteColors(int whichPlayer)
 {
     ::setPlayerPaletteColors(Sprite->GetPalette(), whichPlayer);
     // DC 465 calls the non-const GetPalette24 reference accessor.
@@ -395,7 +395,7 @@ void iconWidget::setPlayerPaletteColors(int whichPlayer)
 VA(0x004eb030, 0x22)
 DC_ADDRESS(0x0d9d64, 0x2a)
 MAC_ADDRESS(0x10d074, 0x5c)
-void iconWidget::setSprite(const char* new_sprite)
+void iconWidget::SetSprite(const char* new_sprite)
 {
     if (Sprite)
         ResourceManager::Dispose(Sprite);
@@ -405,10 +405,10 @@ void iconWidget::setSprite(const char* new_sprite)
 VA(0x004eb060, 0x1EB)
 DC_ADDRESS(0x0d9d90, 0x158)
 MAC_ADDRESS(0x10d0d0, 0x210)
-void iconWidget::nextRandomFrame()
+void iconWidget::NextRandomFrame()
 {
     if (Frame + 1 < Sprite->GetNumFrames(seqId)) {
-        setIconFrame(Frame + 1);
+        SetIconFrame(Frame + 1);
         return;
     }
     int chosen;
@@ -453,16 +453,16 @@ void iconWidget::nextRandomFrame()
             chosen = cs_postwalk;
         }
     }
-    setIconSequence(chosen);
+    SetIconSequence(chosen);
 }
 
 VA(0x004eb250, 0xED)
 DC_ADDRESS(0x0d9ee8, 0xac)
 MAC_ADDRESS(0x10d2e0, 0x190)
-void iconWidget::nextRandomSiegeEngineFrame()
+void iconWidget::NextRandomSiegeEngineFrame()
 {
     if (Frame + 1 < Sprite->GetNumFrames(seqId)) {
-        setIconFrame(Frame + 1);
+        SetIconFrame(Frame + 1);
         return;
     }
     int chosen;
@@ -486,5 +486,5 @@ void iconWidget::nextRandomSiegeEngineFrame()
         }
         chosen = sequenceList[pick].m_sequenceId;
     } while (Sprite->GetNumFrames(chosen) <= 0);
-    setIconSequence(chosen);
+    SetIconSequence(chosen);
 }

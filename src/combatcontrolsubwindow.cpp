@@ -452,9 +452,9 @@ void TCombatHeroSubWindow::Update(const hero& info, const hero* otherHero,
     sprintf(buffer, "%d", info.getPrimarySkill(3));
     m_knowledgeText->setText(buffer);
 
-    m_moraleIcon->setIconFrame(
+    m_moraleIcon->SetIconFrame(
         mutableInfo.getMorale(otherHero, on_cursed_ground, true) + 3);
-    m_luckIcon->setIconFrame(
+    m_luckIcon->SetIconFrame(
         mutableInfo.getLuck(otherHero, on_cursed_ground, true) + 3);
 
     sprintf(buffer, "%s\n%d/%d", (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL], info.mana,
@@ -663,7 +663,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         owner != NULL ? owner->playerOwner : gpGame->getLocalPlayerGamePos());
 
     if (m_viewLevel == 1) {
-        m_creatureIcon->setIconFrame(info.armyType + 2);
+        m_creatureIcon->SetIconFrame(info.armyType + 2);
         const TCreatureTypeTraits& normalTraits =
             akCreatureTypeTraits[info.armyType];
 
@@ -689,8 +689,8 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         sprintf(buffer, "%d", info.sMonInfo.hitPoints);
         m_speedText->setText(buffer);
 
-        m_moraleIcon->setIconFrame(info.getMorale(1) + 3);
-        m_luckIcon->setIconFrame(info.getLuck(1) + 3);
+        m_moraleIcon->SetIconFrame(info.getMorale(1) + 3);
+        m_luckIcon->SetIconFrame(info.getLuck(1) + 3);
 
         int count = info.numTroopsToShowOverride;
         if (count == -1)
@@ -703,9 +703,9 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
         0, static_cast<int>(info.SpellInfluenceQueue.size()) - 3);
     for (int icon = 0; icon < 3; ++icon) {
         if (spell < info.SpellInfluenceQueue.size()) {
-            m_spellIcons[icon]->setIconFrame(info.SpellInfluenceQueue[spell] + 1);
+            m_spellIcons[icon]->SetIconFrame(info.SpellInfluenceQueue[spell] + 1);
         } else {
-            m_spellIcons[icon]->setIconFrame(0);
+            m_spellIcons[icon]->SetIconFrame(0);
         }
         ++spell;
     }

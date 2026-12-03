@@ -661,9 +661,9 @@ int TViewArmyWindow::windowHandler(message& msg)
 
     if (GameTime::isPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
         if (IsSiegeWeapon(ArmyType)) {
-            SpriteWidget->nextRandomSiegeEngineFrame();
+            SpriteWidget->NextRandomSiegeEngineFrame();
         } else {
-            SpriteWidget->nextRandomFrame();
+            SpriteWidget->NextRandomFrame();
         }
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =

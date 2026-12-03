@@ -338,18 +338,18 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         417, 302, 32, 24, -1, "scnrvict.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     if (vc->Type >= 0)
-        victory->setIconFrame(vc->Type);
+        victory->SetIconFrame(vc->Type);
     else
-        victory->setIconFrame(11);
+        victory->SetIconFrame(11);
     Widgets.push_back(victory);
 
     iconWidget* loss = new iconWidget(
         417, 359, 32, 24, -1, "scnrloss.def", 0, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN);
     if (lc->Type >= 0)
-        loss->setIconFrame(lc->Type);
+        loss->SetIconFrame(lc->Type);
     else
-        loss->setIconFrame(3);
+        loss->SetIconFrame(3);
     Widgets.push_back(loss);
 
     Widgets.push_back(new button(
@@ -374,7 +374,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     case MAP_DIMENSION_EXTRA_LARGE: mapSizeFrame = 3; break;
     default:  mapSizeFrame = 4; break;
     }
-    mapSizeIcon->setIconFrame(mapSizeFrame);
+    mapSizeIcon->SetIconFrame(mapSizeFrame);
 
     // SOURCE-SHAPE RATCHET: Dreamcast scenarioinfo.cpp:661 retains this
     // ordinary member boundary; retail expands its five-widget/message body

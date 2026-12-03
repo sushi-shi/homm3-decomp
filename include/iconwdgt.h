@@ -55,13 +55,13 @@ public:
     virtual bool handleClick(bool down_click,
                                        bool right_click);
 
-    void setIconFrame(int newFrame);
-    void setIconSequence(int new_sequence);
-    void setPalette(const char* palette_name);
-    void setPlayerPaletteColors(int whichPlayer);
-    void setSprite(const char* new_sprite);
-    void nextRandomFrame();
-    void nextRandomSiegeEngineFrame();
+    void SetIconFrame(int newFrame);
+    void SetIconSequence(int new_sequence);
+    void SetPalette(const char* palette_name);
+    void SetPlayerPaletteColors(int whichPlayer);
+    void SetSprite(const char* new_sprite);
+    void NextRandomFrame();
+    void NextRandomSiegeEngineFrame();
 };
 
 #endif  /* HOMM3_ICONWDGT_H */

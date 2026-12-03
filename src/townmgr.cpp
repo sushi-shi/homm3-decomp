@@ -1559,7 +1559,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
                         offsetToMon);
             }
 
-            growth_bonus_icon[count]->setIconFrame(creature + 2);
+            growth_bonus_icon[count]->SetIconFrame(creature + 2);
             growth_bonus_icon[count]->setHelpText(helpText.c_str(),
                                                     rightText.c_str(), 1);
             growth_bonus_icon[count]->setVisible(1);
@@ -1584,7 +1584,7 @@ void TTownScreenWindow::setBonusDisplay(town* currTown)
             helpText = formatString((*g_generalText)[GENERAL_TEXT_GROWTH_PER_WEEK_FORMAT], name);
             rightText = formatString((*g_generalText)[GENERAL_TEXT_WEEKLY_GROWTH_IS_FORMAT], name, 0);
 
-            growth_bonus_icon[count]->setIconFrame(
+            growth_bonus_icon[count]->SetIconFrame(
                 currTown->summoningType + 2);
             growth_bonus_icon[count]->setHelpText(helpText.c_str(),
                                                     rightText.c_str(), 1);
@@ -4279,7 +4279,7 @@ int TBlacksmithWindow::windowHandler(message& msg)
     if (elapsed >= 0) {
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
-        m_machineIcon->setIconFrame(m_machineIcon->Frame + 1);
+        m_machineIcon->SetIconFrame(m_machineIcon->Frame + 1);
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
@@ -4511,7 +4511,7 @@ int TShipWindow::windowHandler(message& msg)
         m_boatFrame++;
         if (m_boatFrame >= m_boatIcon->Sprite->GetNumFrames(7))
             m_boatFrame = 0;
-        m_boatIcon->setIconFrame(m_boatFrame);
+        m_boatIcon->SetIconFrame(m_boatFrame);
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;
@@ -7813,9 +7813,9 @@ int TCastleWindow::windowHandler(message& msg)
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] +=
             max(100, elapsed);
         for (int i = 0; i < TOWN_DWELLING_COUNT; i++)
-            SpriteWidget[i]->nextRandomFrame();
+            SpriteWidget[i]->NextRandomFrame();
         if (use8)
-            SpriteWidget[TOWN_DWELLING_COUNT]->nextRandomFrame();
+            SpriteWidget[TOWN_DWELLING_COUNT]->NextRandomFrame();
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
     }
     return 1;

@@ -195,7 +195,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         Widgets.push_back(new iconWidget(
             21, 38, 58, 64, ATTACKER_PORTRAIT_ID, "TwCrPort.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-        static_cast<iconWidget*>(Widgets.back())->setIconFrame(
+        static_cast<iconWidget*>(Widgets.back())->SetIconFrame(
             gpCombatManager->Armies[0][type].armyType + 2);
     }
 
@@ -236,7 +236,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         Widgets.push_back(new iconWidget(
             392, 38, 58, 64, DEFENDER_PORTRAIT_ID, "TwCrPort.def",
             0, 0, true, 0, iconWidget::ICON_STYLE_PLAIN));
-        static_cast<iconWidget*>(Widgets.back())->setIconFrame(
+        static_cast<iconWidget*>(Widgets.back())->SetIconFrame(
             gpCombatManager->Armies[1][type].armyType + 2);
     }
 

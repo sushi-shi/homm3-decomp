@@ -677,7 +677,7 @@ long type_sacrifice_window::createCreatureIcons(
                 "TwCrPort.def", left_pane);
             Widgets.push_back(selection_widgets[count]);
             creature_widgets.push_back(selection_widgets[count]);
-            selection_widgets[count]->setIconFrame(1);
+            selection_widgets[count]->SetIconFrame(1);
 
             ++count;
             textX += 83;
@@ -750,7 +750,7 @@ static void updateArtifactWidget(iconWidget* slot_widget, type_artifact artifact
         slot_widget->setVisible(false);
         slot_widget->setHelpText(NULL, NULL, true);
     } else {
-        slot_widget->setIconFrame(artifact.type);
+        slot_widget->SetIconFrame(artifact.type);
         slot_widget->setVisible(true);
         slot_widget->setHelpText(
             akArtifactTraits[artifact.type].m_name, NULL, true);
@@ -772,7 +772,7 @@ void type_sacrifice_window::updateSlot(long slot)
         updateArtifactWidget(slot_back_widgets[slot], artifact);
 
         slot_widgets[slot]->setVisible(true);
-        slot_widgets[slot]->setIconFrame(SACRIFICE_ARTIFACT_SLOT_DROP_FRAME);
+        slot_widgets[slot]->SetIconFrame(SACRIFICE_ARTIFACT_SLOT_DROP_FRAME);
         slot_widgets[slot]->setHelpText(
             slot_back_widgets[slot]->getHelpText(), NULL, true);
     } else {
@@ -899,7 +899,7 @@ void type_sacrifice_window::updateCreatureOffering(
             * current_hero->getExperienceBonusFactor());
         std::string result;
 
-        creature.m_iconWidget->setIconFrame(creatureType + 2);
+        creature.m_iconWidget->SetIconFrame(creatureType + 2);
         creature.m_iconWidget->setVisible(true);
         if (!creature.m_sourceSelectionFrame) {
             result = convertWithCommas(creature.m_amount);
@@ -909,7 +909,7 @@ void type_sacrifice_window::updateCreatureOffering(
         creature.m_creatureCountText->setText(result.c_str());
         creature.m_creatureCountText->setVisible(true);
 
-        creature.m_selectionWidget->setIconFrame(creatureType + 2);
+        creature.m_selectionWidget->SetIconFrame(creatureType + 2);
         creature.m_selectionWidget->setVisible(creature.m_amount > 0);
         result = convertWithCommas(totalHits);
         result = formatString(
@@ -1939,7 +1939,7 @@ void type_skeleton_window::update(long group, long index)
     const char* name = GetArmyName(
         type, armies[group]->numTroops[index]);
 
-    army_widget[group][index]->setIconFrame(type + 2);
+    army_widget[group][index]->SetIconFrame(type + 2);
     result = formatString(
         DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
         armies[group]->numTroops[index]);
@@ -2103,7 +2103,7 @@ void type_skeleton_window::createCreatureIcons(
                 icon_x, icon_y, 58, 64, group_number, item_number + count,
                 widget_id++, "TwCrPort.def");
             Widgets.push_back(selection_widgets[count]);
-            selection_widgets[count]->setIconFrame(1);
+            selection_widgets[count]->SetIconFrame(1);
             selection_widgets[count]->setVisible(false);
 
             ++count;

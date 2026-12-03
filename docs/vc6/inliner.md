@@ -1875,7 +1875,7 @@ its DC-proven `validHex` call leaves the caller bytes unchanged. Complete's
 
 ### A do/while scope can retain invariant table stores inside the loop
 
-`iconWidget::nextRandomFrame` (0x4eb060) stopped at 81.0449% with its local
+`iconWidget::NextRandomFrame` (0x4eb060) stopped at 81.0449% with its local
 odds table initialized inside a `for (;;)`, followed by a frame-count test
 and `break`. VC6 moved every table store before the reroll loop, while retail
 reinitializes the table on each attempt. Earlier goto, constness and inline

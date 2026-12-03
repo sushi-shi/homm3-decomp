@@ -890,8 +890,8 @@ The 24-state family emitted 12 distinct objects and reproduced ten elites.
 Moving `CountSameBytes` back to its ordinary TU definition and restoring its
 in-loop bounds checks is independently byte-neutral in `MakeDiff`.
 
-`iconWidget::nextRandomSiegeEngineFrame` (0x4eb250) independently confirms
-the table-lifetime result of `nextRandomFrame` (0x4eb060). DC ends the
+`iconWidget::NextRandomSiegeEngineFrame` (0x4eb250) independently confirms
+the table-lifetime result of `NextRandomFrame` (0x4eb060). DC ends the
 `sequenceList[4]` scope before the retry condition at iconwdgt.cpp:614.
 A `do/while` restores that boundary and reaches 100% from 89.4667%: VC6
 keeps the table stores inside the loop and naturally homes `this` on the

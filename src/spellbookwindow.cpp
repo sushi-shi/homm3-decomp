@@ -334,13 +334,13 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
             setContext(s_lastContext);
             TSpellSchool selectedSchool = s_lastSchool;
             setSchool(selectedSchool);
-            SchoolTabsWidget->setIconFrame(
+            SchoolTabsWidget->SetIconFrame(
                 getPositionFromSchool(selectedSchool));
             gotoPage(s_lastPage);
         } else {
             setContext(eContextAdventure);
             setSchool(eSchoolAll);
-            SchoolTabsWidget->setIconFrame(
+            SchoolTabsWidget->SetIconFrame(
                 getPositionFromSchool(eSchoolAll));
             gotoPage(0);
         }
@@ -348,13 +348,13 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         setContext(context);
         TSpellSchool selectedSchool = s_lastSchool;
         setSchool(selectedSchool);
-        SchoolTabsWidget->setIconFrame(
+        SchoolTabsWidget->SetIconFrame(
             getPositionFromSchool(selectedSchool));
         gotoPage(s_lastPage);
     } else {
         setContext(context);
         setSchool(eSchoolAll);
-        SchoolTabsWidget->setIconFrame(
+        SchoolTabsWidget->SetIconFrame(
             getPositionFromSchool(eSchoolAll));
         gotoPage(0);
     }
@@ -434,7 +434,7 @@ void TSpellbookWindow::gotoPage(int page)
     int widgetIndex;
     if (page == 0 && School != eSchoolAll) {
         HeadingWidget->status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-        HeadingWidget->setIconFrame(getPositionFromSchool(School));
+        HeadingWidget->SetIconFrame(getPositionFromSchool(School));
 
         SpellLevelWidgets[0]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -464,13 +464,13 @@ void TSpellbookWindow::gotoPage(int page)
         SpellID displaySpell = entry.m_id;
         SpellLevelWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-        SpellLevelWidgets[widgetIndex]->setSprite(
+        SpellLevelWidgets[widgetIndex]->SetSprite(
             g_levelSprites[getPositionFromSchool(entry.m_school)]);
-        SpellLevelWidgets[widgetIndex]->setIconFrame(entry.m_mastery);
+        SpellLevelWidgets[widgetIndex]->SetIconFrame(entry.m_mastery);
 
         SpellIconWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-        SpellIconWidgets[widgetIndex]->setIconFrame(displaySpell);
+        SpellIconWidgets[widgetIndex]->SetIconFrame(displaySpell);
 
         if (entry.m_mastery > 0) {
             sprintf(gText,
@@ -541,7 +541,7 @@ void TSpellbookWindow::displayNewSchool(int position)
         videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14, -1, -1);
     setSchool(getSchoolFromPosition(position));
     gotoPage(0);
-    SchoolTabsWidget->setIconFrame(position);
+    SchoolTabsWidget->SetIconFrame(position);
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 

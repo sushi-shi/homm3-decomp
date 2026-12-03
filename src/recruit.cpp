@@ -775,10 +775,10 @@ int recruitUnit::main(message& msg)
             if (g_recruitWindow->m_creatureWidgets[slot]) {
                 if (IsSiegeWeapon(mon_type[slot]))
                     g_recruitWindow->m_creatureWidgets[slot]
-                        ->nextRandomSiegeEngineFrame();
+                        ->NextRandomSiegeEngineFrame();
                 else
                     g_recruitWindow->m_creatureWidgets[slot]
-                        ->nextRandomFrame();
+                        ->NextRandomFrame();
             }
         }
         g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,

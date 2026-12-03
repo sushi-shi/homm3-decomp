@@ -367,7 +367,7 @@ bool CTownDlg::createWin(CSprite* town, int frame, TTownType townType)
             iconX, iconY, 32, 32, slot, "cprsmall.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         add(portrait);
-        portrait->setIconFrame(creature + 2);
+        portrait->SetIconFrame(creature + 2);
         add(new textWidget(iconX - 10, textY, 52, 32,
             akCreatureTypeTraits[creature].m_name, "tiny.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
@@ -383,7 +383,7 @@ bool CTownDlg::createWin(CSprite* town, int frame, TTownType townType)
             iconX, iconY, 32, 32, slot, "cprsmall.def",
             0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         add(portrait);
-        portrait->setIconFrame(creature + 2);
+        portrait->SetIconFrame(creature + 2);
         add(new textWidget(iconX - 10, textY, 52, 32,
             akCreatureTypeTraits[creature].m_name, "tiny.fnt",
             font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));

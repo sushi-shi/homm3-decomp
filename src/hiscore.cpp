@@ -844,12 +844,12 @@ static int highScoreWindowHandler(message& msg)
             writeHighScores();
 
             for (int reset = 0; reset < 11; ++reset) {
-                g_highScoreWindow->Creatures[1][reset]->setSprite(
+                g_highScoreWindow->Creatures[1][reset]->SetSprite(
                     highScoreCreatureImageName(reset, 1));
-                g_highScoreWindow->Creatures[1][reset]->setIconFrame(0);
-                g_highScoreWindow->Creatures[0][reset]->setSprite(
+                g_highScoreWindow->Creatures[1][reset]->SetIconFrame(0);
+                g_highScoreWindow->Creatures[0][reset]->SetSprite(
                     highScoreCreatureImageName(reset, 0));
-                g_highScoreWindow->Creatures[0][reset]->setIconFrame(0);
+                g_highScoreWindow->Creatures[0][reset]->SetIconFrame(0);
             }
             }
             break;

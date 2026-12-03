@@ -441,8 +441,8 @@ void TCampaignBrief::updateBonusIcons()
             m_spriteBonusImages[i]->hide();
         } else {
             m_spriteBonusImages[i]->show();
-            m_spriteBonusImages[i]->setSprite(name);
-            m_spriteBonusImages[i]->setIconFrame(scenario->getStartOptions()->getIconIndex(i));
+            m_spriteBonusImages[i]->SetSprite(name);
+            m_spriteBonusImages[i]->SetIconFrame(scenario->getStartOptions()->getIconIndex(i));
             m_bitmapBonusImages[i]->hide();
         }
         std::string text;

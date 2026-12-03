@@ -121,7 +121,7 @@ the installer and temporary cabinets were removed after verification.
   defined in the class body.
   - Loki calls these out of line, so they are ordinary helpers:
     `font::getCharacterWidth`, `TPalette16::convert24to16`,
-    `CSprite::isValidSeq`, `iconWidget::setIconFrame`/`setIconSequence`,
+    `CSprite::isValidSeq`, `iconWidget::SetIconFrame`/`SetIconSequence`,
     `CDiffFile::GetData`.
   - Loki expands these, so they were declared `inline` (unless the port
     changed them): `adjustPaletteComponent`, `adjustPaletteHue`, `ftol`,

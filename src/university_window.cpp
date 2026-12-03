@@ -226,7 +226,7 @@ type_university_window::type_university_window(
     iconWidget* resourceIcon = new iconWidget(
         216, 208, 32, 32, widgetId++, "resource.def", 0,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-    resourceIcon->setIconFrame(6);
+    resourceIcon->SetIconFrame(6);
     resourceIcon->setHelpText(
         g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD_GOLD), g_generalText->GetText(GENERAL_TEXT_RESOURCES_HELP), true);
     Widgets.push_back(resourceIcon);
@@ -305,26 +305,26 @@ void type_university_window::updateSkillButton(type_university_skill& skill)
 
     if (current_hero->getSecondarySkill(skill.m_skill) > 0) {
         text = g_generalText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL);
-        skill.m_topBar->setIconFrame(0);
-        skill.m_bottomBar->setIconFrame(0);
+        skill.m_topBar->SetIconFrame(0);
+        skill.m_bottomBar->SetIconFrame(0);
     } else if (akHeroClassTraits[current_hero->hero_class]
                    .m_gainSecondarySkillChance[skill.m_skill] == 0) {
         text = g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL);
-        skill.m_topBar->setIconFrame(2);
-        skill.m_bottomBar->setIconFrame(2);
+        skill.m_topBar->SetIconFrame(2);
+        skill.m_bottomBar->SetIconFrame(2);
     } else if (current_hero->numSSs == MAX_SECONDARY_SKILLS) {
         text = g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS);
-        skill.m_topBar->setIconFrame(2);
-        skill.m_bottomBar->setIconFrame(2);
+        skill.m_topBar->SetIconFrame(2);
+        skill.m_bottomBar->SetIconFrame(2);
     } else {
         text = formatString(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_COST_FORMAT), gSecondarySkillLevels[0],
                              akSSkillTraits[skill.m_skill].m_name, TUITION);
         if (skill.m_topBar)
-            skill.m_topBar->setIconFrame(1);
+            skill.m_topBar->SetIconFrame(1);
         if (skill.m_bottomBar)
-            skill.m_bottomBar->setIconFrame(1);
+            skill.m_bottomBar->SetIconFrame(1);
     }
-    skill.m_button->setIconFrame((skill.m_skill + 1) * 3);
+    skill.m_button->SetIconFrame((skill.m_skill + 1) * 3);
     skill.m_button->setHelpText(text.c_str(), NULL, true);
 }
 
