@@ -244,7 +244,9 @@ int TArtifactsDlg::_insertItem(int index, TArtifact artifact, TArtifactSlot slot
 // result (-0x8) where VC6 shares one. Loki's find_if loop with temporary end
 // iterators (as in _insertItem) is byte-identical; declaring the slot before
 // the artifact scores 88.24%. Loki's decode (data & 0xffff,
-// (data & 0xffff0000) >> 16, HeroPropsArtifactsPage) scores 91.00%.
+// (data & 0xffff0000) >> 16, HeroPropsArtifactsPage) scores 91.00%. A decode
+// helper with reference or pointer out-parameters is byte-identical here
+// and in OnEditButton: the expansion promotes them.
 VA(0x0040510b, 0x113)
 void TArtifactsDlg::_removeItem(int index)
 {

@@ -304,7 +304,10 @@ void TRandomGeneratorLevelDlg::OnKillFocusMaxLevelEdit()
 // schedule. Ordinary anchor helpers retain a nested point subtraction; static
 // or inline distance helpers stay out of line; named trigger/object
 // references, separate lhs/rhs delta points, parameter names and comparing
-// the flags inline in the test score lower.
+// the flags inline in the test score lower. In-class member helpers (the
+// distance by object ID or reference, the distance to a point, the squared
+// distance, the offset point) stay calls (33.6-65.8%): the trace shows no
+// budget test for them at all, so no budget arithmetic brings them inline.
 VA(0x004b0483, 0x10b)
 bool TTownDistanceLess::operator()(const TMapObjectRef& lhs, const TMapObjectRef& rhs) const
 {
