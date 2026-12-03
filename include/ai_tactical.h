@@ -213,7 +213,7 @@ protected:
 struct type_AI_spellcaster {
 public:
     // CodeWarrior places the vptr at the first virtual declaration. Mac's
-    // constructor 0x3e444 stores it at +0, then builds m_estimate at +0x20;
+    // constructor 0x3e444 stores it at +0, then builds estimate at +0x20;
     // declaring this before the fields reproduces that layout naturally.
     virtual ~type_AI_spellcaster();
     // +0x00 is the compiler's own vptr (vftable 0x63b7d8, one slot:
@@ -221,7 +221,7 @@ public:
     hero* m_ourHero;  // +0x04 combat->[0x53cc + side*4]
 
 protected:
-    hero* m_enemyHero;  // +0x08 combat->[0x53cc + enemy_side*4]
+    hero* enemy_hero;  // +0x08 combat->[0x53cc + enemy_side*4]
 
 public:
     long m_side;  // +0x0c
@@ -229,20 +229,20 @@ public:
     // Bitmask over army::index of the stacks this caster is allowed
     // to act against: should_attack_now (0x436c60) answers 0 outright
     // when the enemy's bit is clear. Name pending a writer.
-    long m_enemyCanAttack;  // +0x14
-    long m_canBeAttacked;  // +0x18
-    unsigned char m_winLikely;  // +0x1c
+    long enemy_can_attack;  // +0x14
+    long can_be_attacked;  // +0x18
+    unsigned char win_likely;  // +0x1c
     // Original Dreamcast type_AI_spellcaster::is_creature_spell; retail field role agrees.
-    unsigned char m_isCreatureSpell;  // +0x1d
+    unsigned char is_creature_spell;  // +0x1d
     // Dreamcast and retail byte-field boundaries agree: this gap
     // aligns the following four-byte field or aggregate.
     char m_paddingBeforeEstimate[0x2];
     // Original Dreamcast type_AI_spellcaster::estimate; retail field role agrees.
-    type_AI_combat_parameters m_estimate;  // +0x20
+    type_AI_combat_parameters estimate;  // +0x20
     // Original Dreamcast type_AI_spellcaster::enemy_caster; retail field role agrees.
-    type_AI_spellcaster* m_enemyCaster;  // +0x48
+    type_AI_spellcaster* enemy_caster;  // +0x48
     // Original Dreamcast type_AI_spellcaster::owns_enemy_caster; retail field role agrees.
-    unsigned char m_ownsEnemyCaster;  // +0x4c
+    unsigned char owns_enemy_caster;  // +0x4c
     // Dreamcast and retail byte-field boundaries agree: this gap
     // aligns the following four-byte field or aggregate.
     char m_paddingBeforeMeleeEnemies[0x3];
@@ -276,7 +276,7 @@ public:
 protected:
     void initialize(combatManager* combat, long side);
     // dc 0x425a8. "Is anything left on the other side that can still
-    // fight?" - the answer lands in m_winLikely and it is what the two
+    // fight?" - the answer lands in win_likely and it is what the two
     // constructors both end on. Inlined into both in retail.
     void checkSimulation();
     // dc 0x3d7b0. "Is this the last stack on our side that can still
