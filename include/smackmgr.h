@@ -58,9 +58,9 @@ void setPixelFormat(unsigned long redMask, unsigned long greenMask,
 // (0x55c130) independently uses the filename, offset and size fields.
 // Shared with ResourceManager; the archive loader owns these records.
 struct SoundHeaderStruct {
-    char m_filename[40];
-    int m_offset;
-    int m_size;
+    char filename[40];
+    int offset;
+    int size;
 };
 SIZE(SoundHeaderStruct, 0x30);
 

@@ -1415,12 +1415,12 @@ bool ResourceManager::GetSoundFile(const char* localName,
         TSoundHeaderDescriptor& descriptor =
             g_soundHeaderDescriptors[*archive];
         for (; x < *descriptor.m_count; ++x) {
-            if (stricmp((*descriptor.m_sounds)[x].m_filename,
+            if (stricmp((*descriptor.m_sounds)[x].filename,
                          soundName.c_str()) == 0) {
                 SoundHeaderStruct& header = (*descriptor.m_sounds)[x];
-                *size = header.m_size;
+                *size = header.size;
                 data = std::auto_ptr<char>(new char[*size]);
-                SetFilePointer(*descriptor.m_file, header.m_offset, NULL,
+                SetFilePointer(*descriptor.m_file, header.offset, NULL,
                                FILE_BEGIN);
                 ReadFile(*descriptor.m_file, data.get(), *size, &bytesRead, NULL);
                 return true;
