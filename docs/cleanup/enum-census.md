@@ -365,3 +365,37 @@ Second round (ledger 337 pending, 356 retain, 119 canonical, 49 reuse):
 | 88 map and campaign editor blocks | retain | per-class input limits, UI state and each program's resource.h ids |
 | game `ECampaignBonusHero`/`ECampaignBonusResource` | pending, merge decided | one h3c field with the campaign editor's `TScenarioHeroBonus`/`TScenarioBonusResource` constants; -2 is the hero generated at the main town (`getCampaignBonusHero` takes `heroes[0]`; the editor tests `getBGenerateHeroAtMainTown`) |
 | rmg.cpp `ERmgRoadType`/`ERmgRiverType` | pending | copies of the editor's Dreamcast-proven `TRoadType`/`TRiverType`; `tools/homm3-rmg` imports the `RMG_*` names |
+
+### Phase 2, batch 6 (2026-12-03, round 18)
+
+Ledger after the batch: 0 pending, 638 retain, 158 canonical, 77 reuse
+(223 pending before it; the pending ceiling is 0). Every game-side row is
+decided; `homm3 enums --resolve` was refreshed first.
+
+Merges (each one commit):
+
+| Copy | Into | Evidence |
+| --- | --- | --- |
+| cmbtmgr.h `ECombatTerrainValue` (1/6) | `TTerrainType` `eTerrainSand`/`eTerrainSubterranean` | `determineCombatTerrain` stores them into the terrain int it also fills from `getNativeTerrain`, `eTerrainWater` and `GroundSet` |
+| cmbtmgr.h `ECombatMineType` (4/6) | `EGameResource` `CRYSTAL`/`GOLD` | compared with `mine::type`, the mine's resource |
+| philai `AI_HERO_MOVE_SLEEP_DAY` | `EDayOfWeek::DAY_OF_WEEK_SUNDAY` | both compare `game::day` with 7 |
+| singleselectionwindow `EWaitDialogCreatures` | `TCreatureType` `eCreatureDevil`/`eCreatureArchDevil` | the rerolled creature indexes `akCreatureTypeTraits` |
+| rmg.cpp `ERmgExpansionDecorationType` | `TAdventureObjectType` `TERRAIN_DESERT_HILLS` .. `TERRAIN_SWAMP_FOLIAGE` | the object types of `g_rmgDecorationTypes` |
+| `hero::NUM_SPELLS` | `ESpellId::kNumSpells` | Dreamcast `SpellID::kNumSpells`, the extent of the hero's spell tables |
+| `RMG_HERO_COUNT`, `RMG_CREATURE_TYPE_COUNT`, `RMG_TERRAIN_COUNT` | `kNumHeroes`, `kNumCreatureTypes`, `kNumTerrainTypes` | the same per-id arrays; Rust reads `raw::k*` |
+
+Retained with a reason in the ledger: the generator's own limits, columns
+and sentinels (about 60 rmg rows); the DirectPlay and Miles SDK values
+(dxplay, soundmgr); per-window ids and extents; the Victor PCX format
+blocks (canonical, three images); `RMG_PLAYER_COUNT` (kNumPlayers has one
+owner per program while rmg_request.h is shared); `EVictoryHallLevel`/
+`EVictoryCastleLevel` (the editor's Loki-proven `TVCUpgradeTown::THallLevel`/
+`TCastleLevel` name the same bytes but are empty there).
+
+Respelling leads recorded on their rows: Dreamcast `hero::Formation`
+(`GroupedFormation` 1, `PlacementFormation` 2) for `HERO_FORMATION_*`;
+Dreamcast `army::OFFSET_X`/`OFFSET_Y` (196/267) for drawing.h's
+`COMBAT_ARCHER_X/Y_BIAS`; Dreamcast `heroWindow::TAttribute`/`TStatus` for
+`EWindowFlags`/`EWindowStates`; NH3API `combat_hero_seqid` (`chs_defeat`,
+`chs_victory`) for `CombatHeroFrameType`'s `EVENT_2/3`; NH3API
+`ECombatAction` for `EAIOrder` and command.cpp's `g_combatAction*` constants.
