@@ -89,8 +89,8 @@ SIZE(CAnimatedDlg, 0x78);
 // slot 3 holds this class's deleting destructor and message handler.
 class CWaitForReadyPlayersDlg : public CAnimatedDlg {
 public:
-    unsigned long m_startTime;  // +0x78
-    unsigned long m_lastMsg;  // +0x7c
+    unsigned long startTime;  // +0x78
+    unsigned long lastMsg;  // +0x7c
     CNetMsgHandlerPause m_netMsgHandler;  // +0x80
     CWaitForReadyPlayersDlg();
     void wait();
@@ -98,7 +98,7 @@ public:
     bool allPlayersReady();
 
 protected:
-    unsigned char m_playerReady[8];  // +0x90
+    unsigned char playerReady[8];  // +0x90
 
     int onPlayerDrop(CNetMsg* netMsg, message& msg);
 };

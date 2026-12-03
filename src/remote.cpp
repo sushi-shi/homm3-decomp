@@ -1462,10 +1462,10 @@ void CAnimatedDlg::drawWindow(bool update, int lowID, int highID)
 DC_ADDRESS(0x11f8b0, 0x78)
 CWaitForReadyPlayersDlg::CWaitForReadyPlayersDlg()
 {
-    memset(m_playerReady, 0, sizeof(m_playerReady));
-    m_playerReady[giThisGamePos] = 1;
-    m_startTime = 0;
-    m_lastMsg = 0;
+    memset(playerReady, 0, sizeof(playerReady));
+    playerReady[giThisGamePos] = 1;
+    startTime = 0;
+    lastMsg = 0;
 }
 
 // E:\gamedcs\remote.cpp:1718
@@ -1473,8 +1473,8 @@ CWaitForReadyPlayersDlg::CWaitForReadyPlayersDlg()
 DC_ADDRESS(0x11f928, 0xc8)
 void CWaitForReadyPlayersDlg::wait()
 {
-    m_startTime = GameTime::get();
-    sRand(m_startTime);
+    startTime = GameTime::get();
+    sRand(startTime);
 
     int creature = sRandom(0, 111);
     while (creature == eCreatureArchDevil || creature == eCreatureDevil)
@@ -1496,7 +1496,7 @@ MAC_ADDRESS(0x216110, 0x7c)
 bool CWaitForReadyPlayersDlg::allPlayersReady()
 {
     for (int i = 0; i < NUM_PLAYERS; ++i) {
-        if (gpGame->isHuman(i) && !m_playerReady[i])
+        if (gpGame->isHuman(i) && !playerReady[i])
             return false;
     }
     return true;
@@ -1541,16 +1541,16 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
     CAnimatedDlg::handleMessage(msg);
     pollSound();
 
-    if (GameTime::elapsedSince(m_lastMsg) > 1000) {
+    if (GameTime::elapsedSince(lastMsg) > 1000) {
         if (!g_dPlay->isHost()) {
             CReadyToPlayMsg readyMsg;
             transmitRemoteData(&readyMsg, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
-            m_lastMsg = GameTime::get();
+            lastMsg = GameTime::get();
         }
     }
 
-    if (GameTime::elapsedSince(m_startTime) >= 3000) {
+    if (GameTime::elapsedSince(startTime) >= 3000) {
         CNetMsg* netMsg = GetRemoteData(true, NULL);
         if (netMsg) {
             CMessageKill killMsg(netMsg);
@@ -1571,7 +1571,7 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
                     break;
 
                 case RS_READY_TO_PLAY:
-                    m_playerReady[netMsg->m_from] = 1;
+                    playerReady[netMsg->m_from] = 1;
                     if (allPlayersReady() && g_dPlay->isHost())
                         return exitDialog(msg);
                     break;
