@@ -5237,7 +5237,7 @@ building_popup:
                         t, TQuickTownWindow::ViewAll);
                     infowin.x = 0x208;
                     infowin.y = 0x172;
-                    infowin.quickWindowWait();
+                    infowin.QuickWindowWait();
                 } else {
                     int index =
                         townWindow

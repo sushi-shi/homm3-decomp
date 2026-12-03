@@ -138,7 +138,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         114, 42, 34, 34, CASTLE_LEVEL_ID, "itmcls.def", castleLevel,
         0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 
-    initializeArmyDisplay(thisTown->getArmy(), view_level);
+    initialize_army_display(thisTown->getArmy(), view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
@@ -159,7 +159,7 @@ TQuickTownWindow::TQuickTownWindow(const garrison* this_garrison,
         77, 13, 110, 24, gQuickViewText[GARRISON], "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
-    initializeArmyDisplay(this_garrison->garrisonArmy, view_level);
+    initialize_army_display(this_garrison->garrisonArmy, view_level);
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
         if (*it)
             addWidget(*it, -1);
@@ -185,7 +185,7 @@ TQuickTownWindow::~TQuickTownWindow()
 VA(0x00530990, 0x303)
 DC_ADDRESS(0x118564, 0x22e)
 MAC_ADDRESS(0x14cb8c, 0x340)
-void TQuickTownWindow::initializeArmyDisplay(
+void TQuickTownWindow::initialize_army_display(
     const armyGroup& army_group, TQuickTownWindow::TViewLevel view_level)
 {
     int numArmies = army_group.getNumArmies();
@@ -248,7 +248,7 @@ void TQuickTownWindow::center(long new_x, long new_y)
 VA(0x00530d30, 0xD)
 DC_ADDRESS(0x1187f8, 0x50)
 MAC_ADDRESS(0x14cfb0, 0x2c)
-void TQuickTownWindow::quickWindowWait()
+void TQuickTownWindow::QuickWindowWait()
 {
     gpWindowManager->doQuickView(this);
 }

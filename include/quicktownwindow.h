@@ -46,8 +46,8 @@ public:
     TQuickTownWindow(const garrison* this_garrison, TViewLevel view_level);
     virtual ~TQuickTownWindow();
     void center(long new_x, long new_y);
-    void quickWindowWait();
-    void initializeArmyDisplay(const armyGroup& army_group,
+    void QuickWindowWait();
+    void initialize_army_display(const armyGroup& army_group,
                                  TViewLevel view_level);
 };
 SIZE(TQuickTownWindow, 0x4c);

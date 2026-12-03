@@ -7381,7 +7381,7 @@ void advManager::townQuickView(int townId, int x, int y,
                - infoWin.height / 2;
     if (!display_drop_shadow)
         infoWin.type &= ~heroWindow::DROP_SHADOW;
-    infoWin.quickWindowWait();
+    infoWin.QuickWindowWait();
 }
 
 // E:\gamedcs\advmgr.cpp:9243
@@ -7418,7 +7418,7 @@ void advManager::garrisonQuickView(int id, int x, int y)
 
     TQuickTownWindow window(thisGarrison, level);
     window.center(x, y);
-    window.quickWindowWait();
+    window.QuickWindowWait();
 }
 
 // The strength appraisal, declared file-locally (the events.cpp/townmgr.cpp
