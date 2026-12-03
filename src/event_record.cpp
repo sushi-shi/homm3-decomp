@@ -120,7 +120,7 @@ type_event_record* type_record_move_hero::create()
 VA(0x0049a680, 0x6)
 DC_ADDRESS(0x08c7e8, 0x4)
 MAC_ADDRESS(0x0bf1f0, 0x8)
-type_event_record_type type_record_move_hero::getType() const
+type_event_record_type type_record_move_hero::get_type() const
 {
     return const_record_move_hero;
 }
@@ -224,7 +224,7 @@ type_event_record* type_record_teleport::create()
 VA(0x0049a9b0, 0x6)
 DC_ADDRESS(0x08caec, 0x4)
 MAC_ADDRESS(0x0bf710, 0x8)
-type_event_record_type type_record_teleport::getType() const
+type_event_record_type type_record_teleport::get_type() const
 {
     return const_record_teleport;
 }
@@ -257,7 +257,7 @@ type_record_claim_mine::type_record_claim_mine(long _id,
 // The retail slot folds to the shared `mov eax,3; ret` body.
 DC_ADDRESS(0x08cbb0, 0x4)
 MAC_ADDRESS(0x0bf838, 0x8)
-type_event_record_type type_record_claim_mine::getType() const
+type_event_record_type type_record_claim_mine::get_type() const
 {
     return const_record_claim_mine;
 }
@@ -349,7 +349,7 @@ type_record_claim_town::type_record_claim_town(long _id,
 // folds to the shared `mov eax,4; ret` body.
 DC_ADDRESS(0x08cd84, 0x54)
 MAC_ADDRESS(0x0bfc04, 0x8)
-type_event_record_type type_record_claim_town::getType() const
+type_event_record_type type_record_claim_town::get_type() const
 {
     return const_record_claim_town;
 }
@@ -414,7 +414,7 @@ type_event_record* type_record_hide_boat::create()
 VA(0x0049acf0, 0x6)
 DC_ADDRESS(0x08ced8, 0x4)
 MAC_ADDRESS(0x0bfda8, 0x8)
-type_event_record_type type_record_hide_boat::getType() const
+type_event_record_type type_record_hide_boat::get_type() const
 {
     return const_record_hide_boat;
 }
@@ -511,7 +511,7 @@ type_event_record* type_record_show_boat::create()
 VA(0x0049af30, 0x6)
 DC_ADDRESS(0x08d06c, 0x4)
 MAC_ADDRESS(0x0c028c, 0x8)
-type_event_record_type type_record_show_boat::getType() const
+type_event_record_type type_record_show_boat::get_type() const
 {
     return const_record_show_boat;
 }
@@ -597,7 +597,7 @@ type_event_record* type_record_erase::create()
 VA(0x0049b180, 0x6)
 DC_ADDRESS(0x08d2b8, 0x4)
 MAC_ADDRESS(0x0c05f0, 0x8)
-type_event_record_type type_record_erase::getType() const
+type_event_record_type type_record_erase::get_type() const
 {
     return const_record_erase;
 }
@@ -662,7 +662,7 @@ void type_record_erase::undo()
 // E:\gamedcs\event_record.cpp:646
 // The retail slot folds to the shared `mov eax,8; ret` body.
 DC_ADDRESS(0x08d528, 0x4)
-type_event_record_type type_record_hide_hero::getType() const
+type_event_record_type type_record_hide_hero::get_type() const
 {
     return const_record_hide_hero;
 }
@@ -791,7 +791,7 @@ type_event_record* type_record_show_hero::create()
 // E:\gamedcs\event_record.cpp:744
 // The retail slot folds to the shared `mov eax,9; ret` body.
 DC_ADDRESS(0x08d7e8, 0x4)
-type_event_record_type type_record_show_hero::getType() const
+type_event_record_type type_record_show_hero::get_type() const
 {
     return const_record_show_hero;
 }
@@ -893,7 +893,7 @@ type_event_record* type_record_player_death::create()
 VA(0x0049ba30, 0x6)
 DC_ADDRESS(0x08dae8, 0x4)
 MAC_ADDRESS(0x0c141c, 0x8)
-type_event_record_type type_record_player_death::getType() const
+type_event_record_type type_record_player_death::get_type() const
 {
     return const_record_player_death;
 }
@@ -971,7 +971,7 @@ type_event_record* type_record_shroud::create()
 VA(0x0049bc80, 0x6)
 DC_ADDRESS(0x08dcd4, 0x4)
 MAC_ADDRESS(0x0c16d8, 0x8)
-type_event_record_type type_record_shroud::getType() const
+type_event_record_type type_record_shroud::get_type() const
 {
     return const_record_shroud;
 }
@@ -1437,7 +1437,7 @@ bool game::save_recorded_events(TAbstractFile* outfile)
     long count = recorded_events.size();
     outfile->write(&count, sizeof(count));
     for (int i = 0; i < count; ++i) {
-        char type = recorded_events[i]->getType();
+        char type = recorded_events[i]->get_type();
         outfile->write(&type, 1);
         if (!recorded_events[i]->save(outfile))
             return false;

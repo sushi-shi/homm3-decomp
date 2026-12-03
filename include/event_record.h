@@ -44,7 +44,7 @@ class type_event_record {
 public:
     type_event_record();
     virtual ~type_event_record();
-    virtual type_event_record_type getType() const = 0;
+    virtual type_event_record_type get_type() const = 0;
     // Original load/save UAA_NPAX publics prove bool results. Complete
     // retains the TAbstractFile stream abstraction and added load version.
     // Derived ok locals infer bool from binary I/O comparisons, not debug byte width.
@@ -70,7 +70,7 @@ public:
 class type_record_move_hero : public type_event_record {
 public:
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -104,7 +104,7 @@ public:
     type_record_teleport() {}
 
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
 };
 
@@ -114,7 +114,7 @@ public:
 class type_record_claim_mine : public type_event_record {
 public:
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -140,7 +140,7 @@ public:
     type_record_claim_town() {}
 
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
     virtual void undo() OVERRIDE;
 };
@@ -153,7 +153,7 @@ public:
 class type_record_hide_boat : public type_event_record {
 public:
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -186,7 +186,7 @@ public:
 class type_record_show_boat : public type_record_hide_boat {
 public:
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -206,7 +206,7 @@ public:
 class type_record_erase : public type_event_record {
 public:
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -229,7 +229,7 @@ public:
 class type_record_hide_hero : public type_event_record {
 public:
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -253,7 +253,7 @@ public:
 class type_record_show_hero : public type_record_hide_hero {
 public:
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -273,7 +273,7 @@ public:
 class type_record_player_death : public type_event_record {
 public:
     static type_event_record* create();
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
@@ -301,7 +301,7 @@ public:
 
     static type_event_record* create();
 
-    virtual type_event_record_type getType() const OVERRIDE;
+    virtual type_event_record_type get_type() const OVERRIDE;
     virtual bool load(TAbstractFile* infile, int version) OVERRIDE;
     virtual bool save(TAbstractFile* outfile) OVERRIDE;
     virtual void replay(bool draw) OVERRIDE;
