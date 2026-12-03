@@ -3355,7 +3355,7 @@ TRmgObjectPropertiesRef::TRmgObjectPropertiesRef(TObjectType* prototype)
     m_placementRule = NULL;
     m_refCount = 0;
     m_prototypeIndex = 0;
-    m_preferredTerrain = TERRAIN_NONE;
+    m_preferredTerrain = eTerrainNone;
     m_prioritiesInitialized = 0;
 }
 

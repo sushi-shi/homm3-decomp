@@ -6,7 +6,7 @@
 // {Dirt=0, Sand=1, Grass=2, Snow=3, Swamp=4, Rough=5,
 // Subterranean=6, Lava=7, Water=8, Rock=9}.
 enum TTerrainType {
-    TERRAIN_NONE = -1,
+    eTerrainNone = -1,
     eTerrainDirt = 0,
     eTerrainSand = 1,
     eTerrainGrass = 2,
