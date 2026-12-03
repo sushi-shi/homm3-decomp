@@ -14,7 +14,7 @@
 // Absent from retail (documented, not forced): GetLastError,
 // UpdateError, Rename, SetAttribute, GetAttribute (unreferenced -
 // nothing in the image touches sLastError/open), Exists (survives
-// only inlined into Delete/Open as access(s,0)==0; the `inline`
+// only inlined into Delete/Open as _access(s,0)==0; the `inline`
 // definition below reproduces the absence under the non-/Gy profile),
 // File::Init (winfile.h:90 header inline, dc 0x198864), and ALL
 // FOURTEEN CFindFile methods (dc 0x198748..0x198863) - the only
@@ -64,10 +64,12 @@ bool File::Close()
 
 // E:\gamedcs\winfile.cpp:70 - inlined into Delete and Open below, so the
 // body precedes its callers.
+// _access, not the OLDNAMES alias: retail's LIBCMT pulls access.obj
+// directly ahead of wincrt0, where this object names it.
 DC_ADDRESS(0x1984ec, 0x4)
 inline bool File::Exists(const char* sFilename)
 {
-    return access(sFilename, 0) == 0;
+    return _access(sFilename, 0) == 0;
 }
 
 // Original public ?Delete@File@@SA_NPBD@Z proves both spelling and bool.

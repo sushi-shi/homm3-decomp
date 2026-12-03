@@ -141,19 +141,23 @@ void TCustomCampaignWindow::loadCampaignList()
     _finddata_t fileInfo;
     TCampaignBrief::CampaignHeaderStruct* header;
 
-    getcwd(currentDirectory, sizeof(currentDirectory));
+    // _getcwd, not the OLDNAMES alias getcwd: retail's LIBCMT pulls
+    // getcwd.obj directly behind findfile.obj, where this object names it;
+    // an alias resolves only at the end of the library search. chdir keeps
+    // the old name (retail loads chdir.obj late).
+    _getcwd(currentDirectory, sizeof(currentDirectory));
     chdir(DATA_COMPGEN(0x006755ac, mapsDirectory, "Maps"));
-    getcwd(currentDirectory, sizeof(currentDirectory));
+    _getcwd(currentDirectory, sizeof(currentDirectory));
     long findHandle = _findfirst(
         DATA_COMPGEN(0x006755a4, campaignFilePattern, "*.h3c"), &fileInfo);
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
-    getcwd(currentDirectory, sizeof(currentDirectory));
+    _getcwd(currentDirectory, sizeof(currentDirectory));
     if (findHandle == -1)
         return;
 
     do {
         header = new TCampaignBrief::CampaignHeaderStruct(fileInfo.name);
-        getcwd(currentDirectory, sizeof(currentDirectory));
+        _getcwd(currentDirectory, sizeof(currentDirectory));
         if (!header->load()) {
             delete header;
         } else if (header->getNumMaps() == 0) {
@@ -163,10 +167,10 @@ void TCustomCampaignWindow::loadCampaignList()
             header->freeData();
             m_campaignHeaders.push_back(header);
         }
-        getcwd(currentDirectory, sizeof(currentDirectory));
+        _getcwd(currentDirectory, sizeof(currentDirectory));
     } while (_findnext(findHandle, &fileInfo) == 0);
     _findclose(findHandle);
-    getcwd(currentDirectory, sizeof(currentDirectory));
+    _getcwd(currentDirectory, sizeof(currentDirectory));
 
     std::sort(m_campaignHeaders.begin(), m_campaignHeaders.end(),
               CampaignHeaderPointerLess());

@@ -516,10 +516,12 @@ unsigned char SavedGameExists(char* filename)
     char tempText[100];
     sprintf(tempText, "%s%s", filename, g_saveGameSuffix);
     chdir("games");
-    int file = open(tempText, 0);
+    // _open/_close, not the OLDNAMES aliases: retail's LIBCMT pulls open.obj
+    // and close.obj behind fullpath/fprintf, where this object names them.
+    int file = _open(tempText, 0);
     chdir("..");
     if (file != -1) {
-        close(file);
+        _close(file);
         return 1;
     }
     return 0;
