@@ -436,8 +436,8 @@ DC_ADDRESS(0x02a764, 0x80)
 MAC_ADDRESS(0x026ef8, 0xb4)
 void type_AI_combat_data::getChainLightningValue(type_spell_choice& choice, const type_AI_combat_data& defender, long damage) const
 {
-    long excluded = 1 << choice.m_target;
-    long target = choice.m_target;
+    long excluded = 1 << choice.target_hex;
+    long target = choice.target_hex;
     for (long i = 0; i < 3; i++) {
         damage /= 2;
         target = getNextChainLightningTarget(excluded, defender, target, damage);
@@ -454,7 +454,7 @@ DC_ADDRESS(0x02a7e4, 0x82)
 MAC_ADDRESS(0x026fac, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:71f41d05fd02,38.8298): DC 0x2a83c/0x2a83e reads both heroes directly; the getHero facade was inferred from an indistinguishable Mac load.
 void type_AI_combat_data::getAreaValue(type_spell_choice& choice, const type_AI_combat_data& defender, long damage, long extraTargets) const
 {
-    long targetIndex = defender.creatures[choice.m_target].index;
+    long targetIndex = defender.creatures[choice.target_hex].index;
     for (unsigned i = 0; i < defender.creatures.size(); i++) {
         if (abs(targetIndex - defender.creatures[i].index) != 1)
             continue;
@@ -483,7 +483,7 @@ void type_AI_combat_data::getDamageSpellValue(type_spell_choice& choice, const t
         long value = defender.creatures[i].getSpellDamage(choice.spell, current_hero,
                                                            defender.current_hero, damage);
         if (value > choice.value) {
-            choice.m_target = i;  // Target before value, as in DC 569/570.
+            choice.target_hex = i;  // Target before value, as in DC 569/570.
             choice.value = value;
         }
     }
@@ -510,8 +510,8 @@ MAC_ADDRESS(0x027190, 0xc4)
 void type_AI_combat_data::castChainLightning(type_spell_choice& choice, type_AI_combat_data& defender, long damage) const
 {
     type_AI_combat_data& targetData = defender;
-    long excluded = 1 << choice.m_target;
-    long target = choice.m_target;
+    long excluded = 1 << choice.target_hex;
+    long target = choice.target_hex;
     for (long i = 0; i < 3; i++) {
         damage /= 2;
         target = getNextChainLightningTarget(
@@ -531,7 +531,7 @@ DC_ADDRESS(0x02a9e8, 0x94)
 MAC_ADDRESS(0x027254, 0xc8)
 void type_AI_combat_data::castAreaEffect(type_spell_choice& choice, type_AI_combat_data& defender, long damage, long extraTargets) const
 {
-    long targetIndex = defender.creatures[choice.m_target].index;
+    long targetIndex = defender.creatures[choice.target_hex].index;
     for (unsigned i = 0; i < defender.creatures.size(); i++) {
         if (abs(targetIndex - defender.creatures[i].index) != 1)
             continue;
@@ -552,9 +552,9 @@ void type_AI_combat_data::castDamageSpell(type_spell_choice& choice, type_AI_com
 {
     long damage = choice.getMasteryValue()
                   + akSpellTraits[choice.spell].m_power_factor * choice.power;
-    long value = defender.creatures[choice.m_target].getSpellDamage(
+    long value = defender.creatures[choice.target_hex].getSpellDamage(
         choice.spell, current_hero, defender.current_hero, damage);
-    defender.total_combat_value -= defender.creatures[choice.m_target].takeDamage(value);
+    defender.total_combat_value -= defender.creatures[choice.target_hex].takeDamage(value);
     switch (choice.spell) {
     case eSpellChainLightning:
         castChainLightning(choice, defender, damage);
@@ -647,7 +647,7 @@ void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, const h
         if (mass) {
             choice.value += value;
         } else if (choice.value < value) {
-            choice.m_target = i;
+            choice.target_hex = i;
             choice.value = value;
         }
     }
@@ -681,8 +681,8 @@ void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, type_AI
             return;
         if (ourChoice.value >= choice.value)
             return;
-        choice.second_target_hex = choice.m_target;
-        choice.m_target = -1;
+        choice.second_target_hex = choice.target_hex;
+        choice.target_hex = -1;
         return;
     }
     if (akSpellTraits[choice.spell].m_karma > 0)
@@ -698,8 +698,8 @@ void type_AI_combat_data::castEnchantment(type_spell_choice& choice, const hero*
 {
     long value;
     if (spellTargetsASingleArmy(choice.spell, choice.mastery)) {
-        value = creatures[choice.m_target].getEnchantmentValue(choice, castingHero, current_hero);
-        creatures[choice.m_target].castEnchantment(value, increase);
+        value = creatures[choice.target_hex].getEnchantmentValue(choice, castingHero, current_hero);
+        creatures[choice.target_hex].castEnchantment(value, increase);
         return;
     }
     for (long i = creatures.size(); i-- > 0; ) {
@@ -717,9 +717,9 @@ void type_AI_combat_data::castEnchantment(type_spell_choice& choice, type_AI_com
 {
     if (choice.spell == eSpellDispel) {
         if (choice.mastery < eMasteryExpert) {
-            if (choice.m_target < 0) {
+            if (choice.target_hex < 0) {
                 if (choice.second_target_hex >= 0) {
-                    choice.m_target = choice.second_target_hex;
+                    choice.target_hex = choice.second_target_hex;
                     defender.castEnchantment(choice, current_hero, 0);
                 }
             } else {
@@ -758,7 +758,7 @@ void type_AI_combat_data::getSummoningValue(type_spell_choice& choice) const
             long value = monster.getResurrectionValue(choice, current_hero);
             if (value > choice.value) {
                 choice.value = value;
-                choice.m_target = i;
+                choice.target_hex = i;
             }
         }
         break;
@@ -780,7 +780,7 @@ void type_AI_combat_data::castSummoning(type_spell_choice& choice)
         break;
     case eSpellResurrection:
     case eSpellAnimateDead:
-        creatures[choice.m_target].castResurrection(choice, current_hero);
+        creatures[choice.target_hex].castResurrection(choice, current_hero);
         break;
     }
 }
