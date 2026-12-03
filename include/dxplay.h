@@ -60,12 +60,12 @@ enum EDPlayReceiveError {
 class CDPlaySession {
 public:
     unsigned long m_flags;  // +0x00
-    GUID m_guidInstance;  // +0x04
-    GUID m_guidApp;  // +0x14
-    unsigned long m_maxPlayers;  // +0x24
-    unsigned long m_playerCount;  // +0x28
-    char m_sessionName[128];  // +0x2c
-    char m_password[80];  // +0xac
+    GUID guidInstance;  // +0x04
+    GUID guidApp;  // +0x14
+    unsigned long maxPlayers;  // +0x24
+    unsigned long playerCount;  // +0x28
+    char sessionName[128];  // +0x2c
+    char password[80];  // +0xac
     unsigned long m_user1;  // +0xfc
     unsigned long m_user2;  // +0x100
     unsigned long m_user3;  // +0x104
@@ -77,19 +77,19 @@ public:
     {
         if (session) {
             m_flags = session->dwFlags;
-            m_guidInstance = session->guidInstance;
-            m_guidApp = session->guidApplication;
-            m_maxPlayers = session->dwMaxPlayers;
-            m_playerCount = session->dwCurrentPlayers;
+            guidInstance = session->guidInstance;
+            guidApp = session->guidApplication;
+            maxPlayers = session->dwMaxPlayers;
+            playerCount = session->dwCurrentPlayers;
             m_user1 = session->dwUser1;
             m_user2 = session->dwUser2;
             m_user3 = session->dwUser3;
             m_user4 = session->dwUser4;
-            strcpy(m_sessionName, session->lpszSessionNameA);
+            strcpy(sessionName, session->lpszSessionNameA);
             if (session->lpszPasswordA)
-                strcpy(m_password, session->lpszPasswordA);
+                strcpy(password, session->lpszPasswordA);
             else
-                m_password[0] = 0;
+                password[0] = 0;
         }
     }
 
@@ -102,7 +102,7 @@ public:
             return true;
         if (m_flags & 1)
             return true;
-        if (m_playerCount == m_maxPlayers)
+        if (playerCount == maxPlayers)
             return true;
         return false;
     }

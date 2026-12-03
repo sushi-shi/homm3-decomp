@@ -1778,7 +1778,7 @@ unsigned char handleMPlayerLaunch()
             if (g_dPlay->EnumSessions(&sessions, 0, 2)
                 && sessions.getCount() > 0) {
                 if (!g_dPlay->JoinSession(
-                        &sessions.get(0)->m_guidInstance, NULL)) {
+                        &sessions.get(0)->guidInstance, NULL)) {
                     sessions.destroy(1);
                     return 0;
                 }

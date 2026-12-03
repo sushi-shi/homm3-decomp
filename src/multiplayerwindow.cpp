@@ -77,18 +77,18 @@ inline bool CHeroSessions::getSessionInfo(unsigned long index, char* sessName,
     char separator[2];
     separator[0] = static_cast<char>(0xfa);
     separator[1] = 0;
-    char* split = strstr(session->m_sessionName, separator);
-    int nameLength = strlen(session->m_sessionName);
+    char* split = strstr(session->sessionName, separator);
+    int nameLength = strlen(session->sessionName);
     if (split)
-        nameLength = split - session->m_sessionName;
-    strncpy(sessName, session->m_sessionName, nameLength);
+        nameLength = split - session->sessionName;
+    strncpy(sessName, session->sessionName, nameLength);
     sessName[nameLength] = 0;
     if (split)
-        strcpy(userName, &session->m_sessionName[nameLength + 1]);
+        strcpy(userName, &session->sessionName[nameLength + 1]);
     else
         userName[0] = 0;
 
-    numPlayers = session->m_playerCount;
+    numPlayers = session->playerCount;
     status = open;
     if (session->IsJoinDisabled())
         status = closed;
@@ -959,7 +959,7 @@ VA(0x0050fa10, 0x9F)
 DC_ADDRESS(0x100ca0, 0x6a)
 bool TMultiPlayerWindow::joinSession(CDPlaySession* session, const char* password)
 {
-    if (!g_dPlay->JoinSession(&session->m_guidInstance,
+    if (!g_dPlay->JoinSession(&session->guidInstance,
                              const_cast<char*>(password)))
         return false;
 
