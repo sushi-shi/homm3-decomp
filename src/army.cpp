@@ -1695,7 +1695,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
 // DC do_attack calls MarkCreatureEffect directly and Mac expands the
 // marking at each doAttack site. Retail doAttack's three marking sequences
 // fit one expanded helper per site; the slot copy follows
-// combatManager::checkChangeHighlighter's marking.
+// combatManager::CheckChangeHighlighter's marking.
 void army::markForEffect()
 {
     int slot = index;
@@ -3391,7 +3391,7 @@ bool army::simpleMove(int hex, bool restore_facing)
     if (!canFit(hex, 0, NULL))
         return false;
     gpCombatManager->m_lastMovedArmy = NULL;
-    gpCombatManager->turnOffHighlighter(true);
+    gpCombatManager->TurnOffHighlighter(true);
     gpCombatManager->beginObstacleTraversal(this);
     bool moved;
     if (is(creatureFlyingArmy)) {
@@ -3434,7 +3434,7 @@ bool army::attackHex(int hex, bool restore_facing)
     if (!target || target == this)
         return false;
     gpCombatManager->m_lastMovedArmy = NULL;
-    gpCombatManager->turnOffHighlighter(true);
+    gpCombatManager->TurnOffHighlighter(true);
     groupToAttack = cell->armyGroup;
     indexToAttack = cell->armyIndex;
     targetCellIndex = hex;
@@ -3514,7 +3514,7 @@ static TWallTargetId chooseWallTarget(TWallTargetId wall,
     for (long i = 0; i < count; i++) {
         if (targets[i] == wall)
             continue;
-        if (!gpCombatManager->validWallTarget(targets[i]))
+        if (!gpCombatManager->valid_wall_target(targets[i]))
             continue;
         long distance = abs(targets[i] - wall);
         if (distance > best)
@@ -3545,7 +3545,7 @@ MAC_ADDRESS(0x051d54, 0x13c)
 void army::attackWall(int iTargetGridIndex)
 {
     gpCombatManager->m_lastMovedArmy = NULL;
-    gpCombatManager->turnOffHighlighter(true);
+    gpCombatManager->TurnOffHighlighter(true);
     TWallTargetId wall;
     // GetTargetWallIndex returns int in Complete and an enum in Dreamcast.
     wall = TWallTargetId(combatManager::getTargetWallIndex(iTargetGridIndex));
@@ -3568,9 +3568,9 @@ void army::attackWall(int iTargetGridIndex)
     long shots = ballistics.shots;
     for (long i = 0; i < shots; i++) {
         attackWall(wall, ballistics);
-        if (i + 1 < shots && !gpCombatManager->validWallTarget(wall)) {
+        if (i + 1 < shots && !gpCombatManager->valid_wall_target(wall)) {
             wall = chooseWallTarget(wall, g_allTargets, kNumWallTargets);
-            if (!gpCombatManager->validWallTarget(wall))
+            if (!gpCombatManager->valid_wall_target(wall))
                 break;
         }
     }

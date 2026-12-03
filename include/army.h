@@ -30,7 +30,7 @@ inline const char* GetArmyName(int type, int count);
 // (0 the row above on the right, 1 hex + 1, 2 the row below on the right,
 // 3 below left, 4 hex - 1, 5 above left) and corroborated by Dreamcast's
 // type_combat_cursor: an attacker standing on the target's neighbour d
-// strikes toward the opposite direction, and setCombatDirections shows
+// strikes toward the opposite direction, and SetCombatDirections shows
 // const_attack_northeast + (d + 3) % 6, whose members run northeast, east,
 // southeast, southwest, west, northwest (then const_attack_up/down, 13/14,
 // for 6/7).

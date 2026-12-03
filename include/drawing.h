@@ -11,7 +11,7 @@
 // walking down. The war-machine hexes and the fidget time below belong to
 // the same Dreamcast enum. Declared at namespace scope here: as
 // combatManager members, or added to cmbtmgr.h's ECombatGrid beside the
-// other *_GRIDINDEX names, they move combatManager::getCommand in
+// other *_GRIDINDEX names, they move combatManager::GetCommand in
 // command.obj from 100% to 99.95% (measured).
 enum {
     DP_MIN = 0,

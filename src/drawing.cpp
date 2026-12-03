@@ -642,7 +642,7 @@ int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 
     army* currentArmy = getCurrentArmy();
     if (bSetupGrid) {
-        if (isComputerAction()
+        if (is_computer_action()
                 || !IsLocalHuman[currentArmy->getControllingSide()])
             memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
         else

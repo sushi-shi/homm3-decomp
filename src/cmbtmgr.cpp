@@ -686,9 +686,9 @@ int combatManager::open(int newPriority)
     }
 
     glTimers[8] = GameTime::Get();
-    resetCycleTimers();
+    ResetCycleTimers();
     gpInputManager->Flush();
-    resetMouse();
+    ResetMouse();
 
     combatCommand = 0;
     priority = newPriority;
@@ -1158,7 +1158,7 @@ void combatManager::initNonVisualVars()
     SideRetreated[1] = 0;
     winner = 3;
     m_lastMovedArmy = NULL;
-    turnOffHighlighter(false);
+    TurnOffHighlighter(false);
 
     setupAdjacencyArray();
     generateMap();
@@ -1783,7 +1783,7 @@ void combatManager::setNextArmy(int group, int index)
         }
     }
     m_lastMovedArmy = NULL;
-    getControl();
+    GetControl();
 }
 
 VA(0x00465830, 0x76)
@@ -2599,7 +2599,7 @@ void combatManager::raiseDoor()
 }
 
 // E:\gamedcs\cmbtmgr.cpp:3426 The occupancy guards, then the animation;
-// walkTo, FlyTo, teleportTo and processNextAction all call it.
+// walkTo, FlyTo, teleportTo and ProcessNextAction all call it.
 VA(0x004672e0, 0x177)
 DC_ADDRESS(0x0610e0, 0x7e)
 MAC_ADDRESS(0x07357c, 0x94)
@@ -3385,7 +3385,7 @@ MAC_ADDRESS(0x075a1c, 0xc0)
 void combatManager::cheatKillSide(int side)
 {
     markGameAsCheated();
-    turnOffHighlighter(true);
+    TurnOffHighlighter(true);
 
     army* stack = &Armies[side][0];
     for (int slot = 0; slot < numArmies[side]; slot++, stack++) {

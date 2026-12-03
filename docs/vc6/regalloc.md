@@ -834,7 +834,7 @@ It does not prove a hard inline-depth limit.
 
 A four-form canonical-header family resolves part of it: keeping the outer
 `else` and returning the singular/plural conditional expression makes
-`show_creature_spell_error` and `processNextAction` exact, while `CombatMessage`
+`show_creature_spell_error` and `ProcessNextAction` exact, while `CombatMessage`
 rises to 94.5176%. The retained 62-byte name helper stays exact. All 66 header
 consumers were compared; the selected form reproduces with no score losses.
 Early-return controls cause collateral inline changes, so removing the guard's

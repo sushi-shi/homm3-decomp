@@ -230,7 +230,7 @@ combatManager	m_armyGroups	ArmyGroups	normalized	renamed	DC CodeView member list
 combatManager	m_autoCombatOn	autoCombatOn	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:867	17	3	
 combatManager	m_autoRetreatOn	auto_retreat_on	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1082	3	2	
 combatManager	m_castleAttackDone	CastleAttackDone	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:895	2	2	
-combatManager	m_cells	cell	documented	renamed	"Before normalization (Dreamcast)" note include/cmbtmgr.h:648	include/cmbtmgr.h:649	280	11	local/param cell in combatManager::autoResolveCombat; local/param cell in combatManager::berserkAttack; local/param cell in combatManager::chooseDefenseHex; local/param cell in combatManager::chooseMeleeTarget; local/param cell in combatManager::chooseToRun; local/param cell in combatManager::DrawDeadOccupants (+43 more)
+combatManager	m_cells	cell	documented	renamed	"Before normalization (Dreamcast)" note include/cmbtmgr.h:648	include/cmbtmgr.h:649	280	11	local/param cell in combatManager::auto_resolve_combat; local/param cell in combatManager::berserkAttack; local/param cell in combatManager::chooseDefenseHex; local/param cell in combatManager::chooseMeleeTarget; local/param cell in combatManager::chooseToRun; local/param cell in combatManager::DrawDeadOccupants (+43 more)
 combatManager	m_combatCommand	combatCommand	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:891	12	2	
 combatManager	m_combatFringe	combatFringe	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:655	1	1	
 combatManager	m_combatMouseBackground	combatMouseBackground	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:684	4	2	
@@ -280,7 +280,7 @@ combatManager	m_turnNumber	turn_number	normalized	renamed	DC CodeView member lis
 combatManager	m_wallFrame	wall_frame	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1055	7	2	
 combatManager	m_wallImages	wallImages	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1053	14	2	
 combatManager	m_wallLevel	wallLevel	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1054	20	4	
-combatManager	m_winner	winner	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:969	13	3	local/param winner in combatManager::lootDeadHero; local/param winner in combatManager::showEagleEye; references other winner in combatManager::lootDeadHero; references other winner in combatManager::showEagleEye
+combatManager	m_winner	winner	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:969	13	3	local/param winner in combatManager::lootDeadHero; local/param winner in combatManager::show_eagle_eye; references other winner in combatManager::lootDeadHero; references other winner in combatManager::show_eagle_eye
 combatManager	m_yeahPlayedThisRound	YeahPlayedThisRound	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:723	5	3	
 combatManager	s_elevationOverlay	sElevationOverlay	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:467	0	0	
 configStruct	m_animateSpellBook	AnimateSpellBook	normalized	renamed	DC CodeView member list of configStruct	include/prefs.h:43	22	4	

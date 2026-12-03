@@ -178,8 +178,8 @@ First results:
 * `advManager::MoveHero` (0x4805e0): one veto, 0.7779 -> 0.7924
   (partial).
 * `TMultiPlayerWindow::onWidgetDeselect` (0x50f4e0, 24 merges) and
-  `combatManager::processCombatMsg` (0x474d80, 62 merges): no veto helps.
-  This matches the processCombatMsg note: there *retail* merges arms that
+  `combatManager::ProcessCombatMsg` (0x474d80, 62 merges): no veto helps.
+  This matches the ProcessCombatMsg note: there *retail* merges arms that
   we keep, because our arms compare against constants cached in ESI/EDI.
   That is constant-caching state, not a merge decision.
 

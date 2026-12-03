@@ -397,7 +397,7 @@ Adopted (exact functions only):
   `ESpellTargetFlags` stack bits; `isValidTeleport` reads
   `SPELL_TELEPORT` and the mastery names and returns bool literals (as
   `ableToSummonElemental` does); `eSpellEffectChainLightningBolt`,
-  `SPELL_HYPNOTIZE`, `creatureClone`/`creatureSummoned` for `addArmy`'s
+  `SPELL_HYPNOTIZE`, `creatureClone`/`creatureSummoned` for `AddArmy`'s
   attribute flags. `showMassSpell` asked the pow sprite for creature
   sequence `cs_walk`; it is sequence 0, as `armageddon` and `resurrect`
   spell it. Stale narration removed or condensed above

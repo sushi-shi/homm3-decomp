@@ -1909,7 +1909,7 @@ message constructors. No inline-depth control is needed.
 
 ### Return expression and original guard scopes jointly control tail merging
 
-`combatManager::isComputerAction(const army*)` (0x474bf0) stopped at 81.3696%
+`combatManager::is_computer_action(const army*)` (0x474bf0) stopped at 81.3696%
 with a supposed VC6 merged-return limitation. Its source had moved the
 repeated go-solo/control guard after the switch and expanded the final logical
 return into `if (...) return 0; return 1;`.

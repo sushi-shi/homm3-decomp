@@ -295,8 +295,8 @@ events, cmbtmgr, remote, command (commits 8a82e8ed8, 7b1789755,
 | `cmbtmgr.cpp` | combat menu ids 0xb798.. (`APP_MENU_COMBAT_ORDINAL_*` placeholders), manager id 0x200, grid extents 11 rows | placeholders or no name |
 | `remote.cpp` `CChatManager` | 20 hard-coded beside the configurable `m_maxLines` (addChat, resumeTimeOuts, clearChat, lineCounts) | retail |
 | `remote.cpp` | `GetRemoteData(bool, bool*)` ignores its second argument; `CAnimatedDlg::drawWindow` draws the base window twice; `CWaitForRemoteBattleDlg::wait` neither reseeds nor skips the devils, unlike its two siblings; the transfer video 0x3f has no `EVideoId` name | retail |
-| `command.cpp` `automateFirstAidTent` | the wight/wraith arm and the else arm are identical | retail shape |
-| `command.cpp` `getControl`, `addArmy`, `setCombatDirections`, `checkSetMouseDirection` | `int zero` spelling with raw widget ids and status masks; bare loop blocks; FLAGGED volatile | lever code, untouched |
+| `command.cpp` `automate_first_aid_tent` | the wight/wraith arm and the else arm are identical | retail shape |
+| `command.cpp` `GetControl`, `AddArmy`, `SetCombatDirections`, `checkSetMouseDirection` | `int zero` spelling with raw widget ids and status masks; bare loop blocks; FLAGGED volatile | lever code, untouched |
 | `command.cpp` | `m_winner = -1` is `COMBAT_WINNER_NONE` | the enum lives in events.h, not visible here |
 
 ### Coverage after batch 3

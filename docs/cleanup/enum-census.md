@@ -408,8 +408,8 @@ Job 2 of round 18 (native respellings; each one commit):
 | drawing.h `COMBAT_ARCHER_X/Y_BIAS`, army.cpp 196/267 | `army::OFFSET_X`/`OFFSET_Y` | Dreamcast `army::__unnamed`; army's draw and extent helpers use the same pair |
 | csprite.h `CombatHeroSequence` | respelled `combat_hero_seqid` `chs_stand` .. `chs_cast` | NH3API; the members are the sequence strings, as Dreamcast's `hero_seqid`/`creature_seqid` members are |
 | cmbtmgr.h `CombatHeroFrameType` | retired into `combat_hero_seqid` | `cmbtHeroFrameType` is the sequence passed to `GetNumFrames`; EVENT_2/3 are the Doh/Yeah reactions, `chs_defeat`/`chs_victory` |
-| `EAIOrder` + command.cpp `g_combatAction*` | one domain `ECombatAction`, NH3API `COMBAT_ACTION_*` | both are `giNextAction`'s codes and `processNextAction`'s labels; seven rungs stay command-local (`getCommand` population wall, measured) |
-| drawing.h `ECombatDrawPriority`, army `iDrawPriority` literals | Dreamcast `DP_*` | `combatManager::__unnamed`; namespace scope in drawing.h (nested or in cmbtmgr.h it moves `getCommand`) |
+| `EAIOrder` + command.cpp `g_combatAction*` | one domain `ECombatAction`, NH3API `COMBAT_ACTION_*` | both are `giNextAction`'s codes and `ProcessNextAction`'s labels; seven rungs stay command-local (`GetCommand` population wall, measured) |
+| drawing.h `ECombatDrawPriority`, army `iDrawPriority` literals | Dreamcast `DP_*` | `combatManager::__unnamed`; namespace scope in drawing.h (nested or in cmbtmgr.h it moves `GetCommand`) |
 | war-machine hexes, fidget time | Dreamcast `*_GRIDINDEX`, `COMBAT_HERO_FIDGET_TIME` | the same enum; in drawing.h for the same reason |
 | `EWindowFlags`/`EWindowStates` | `heroWindow::TAttribute` (`BACKDROP`, `SAVEBACK`, `DROP_SHADOW`) / `heroWindow::TStatus` (`VISIBLE`) | Dreamcast CodeView; pure rename plus five `heroWindow::` qualifications |
 | literal extents | `kNumCreatureTypes` (`g_deathCreature`), `kNumHeroes` (herospec.h), `kNumPlayers` (`giveArtifact` guard, `playerReady`) | arrays indexed by that id |

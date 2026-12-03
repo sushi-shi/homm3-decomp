@@ -67,7 +67,7 @@ public:
     // the constructor: it lights CREATURE_INFO_STATS_ID when the field is
     // 1 and CREATURE_INFO_SPELLS_ID when it is 2.
     enum ECreatureInfoLevel {
-        // Native processCombatMsg's zero arm leaves creature info hidden.
+        // Native ProcessCombatMsg's zero arm leaves creature info hidden.
         CREATURE_INFO_LEVEL_NONE = 0,
         CREATURE_INFO_LEVEL_VERBOSE = 1,
         CREATURE_INFO_LEVEL_COMPACT = 2

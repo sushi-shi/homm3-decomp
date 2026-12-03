@@ -156,7 +156,7 @@ combatManager::findResurrectionTarget	include/cmbtmgr.h:1727	0x42a3c	types	Spell
 combatManager::findResurrectionTarget	src/spells.cpp:2485	0x153158	types	int iArmyGroup, int targetIndex, unsigned char creature_spell	int side, int hex, long creatureSpell
 combatManager::findSpellTarget	src/spells.cpp:2345	0x152dec	types	SpellID spell, long side, long hex, unsigned char first_target, unsigned char creature_spell	ESpellId spell, long side, long hex, bool firstTarget, long creatureSpell
 combatManager::getFailureReason	src/spells.cpp:1797	0x151b44	count	<no type> __$ReturnUdt, SpellID spell, const char *msg, long hex	ESpellId spell, const char * msg, long hex
-combatManager::getTowerString	src/command.cpp:2752	0x70650	count	<no type> __$ReturnUdt, combatManager::TWallSection wall, long archers, long skill	TWallSection wall, long archers, long skill
+combatManager::get_tower_string	src/command.cpp:2752	0x70650	count	<no type> __$ReturnUdt, combatManager::TWallSection wall, long archers, long skill	TWallSection wall, long archers, long skill
 combatManager::hasValidSpellTarget	src/spells.cpp:2625	0x153580	types	SpellID spellId, TSkillMastery mastery, int casting_side, unsigned char first_target, unsigned char creature_spell	ESpellId spellId, TSkillMastery mastery, int castingSide, bool firstTarget, long creatureSpell
 combatManager::initiateSpell	src/spells.cpp:303	0x14ecbc	count	SpellID spellToCast	ESpellId spellToCast, int creatureSpell
 combatManager::keepAttack	src/cmbtmgr.cpp:1943	0x5feac	types	combatManager::TArcherID iTowerPos	int towerPos

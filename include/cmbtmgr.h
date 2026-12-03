@@ -325,7 +325,7 @@ extern const TCombatHeroSprite g_combatHeroSprites[9][2];
 //   - command.cpp's handlers store the hero cast 1 and the creature cast
 //     10, and its own constants name the other rungs (move 2, defense 3,
 //     retreat 4, surrender 5, wait 8, catapult 9, first-aid cure 11): the
-//     full thirteen-member enum here moves combatManager::getCommand
+//     full thirteen-member enum here moves combatManager::GetCommand
 //     (100% -> 99.95%), so only the rungs read outside command.cpp are
 //     enumerators.
 enum ECombatAction {
@@ -1077,11 +1077,11 @@ public:
     static bool inCastle(int index);
     static bool leftOfMoat(int index);
     void damageWall(TWallTargetId target_wall, int damage);
-    void highlightHex(int hex);
-    void highlightHex(int x, int y);
-    int validAttackHex(int hex);
-    void getHexXY(int hex, int& x, int& y);
-    void setCombatViewArmy(int iNewCombatViewArmy);
+    void HighlightHex(int hex);
+    void HighlightHex(int x, int y);
+    int ValidAttackHex(int hex);
+    void GetHexXY(int hex, int& x, int& y);
+    void SetCombatViewArmy(int iNewCombatViewArmy);
     int getGridIndex(int x, int y) const;
     // The SGTWDEF explosion frame army::attack_wall (0x445fd0) lets
     // play before it lands the DamageWall - the wall visibly breaks
@@ -1115,7 +1115,7 @@ public:
     void close();
     void initializeArchers();
     void updateArmyLuckAndMorale();
-    void doVictory(int winningGroup);
+    void DoVictory(int winningGroup);
     int checkApplyBadMorale(int group, int index);
     void checkApplyGoodMorale(int group, int index);
     // Native LF_FIELDLIST entries 146..147, 149..159 keep the effect, door,
@@ -1200,10 +1200,10 @@ public:
     void UpdateCombatArea();  // 0x493780
     // Original HandleCombatPlayerDrop returns bool and takes message&;
     // native public: ?HandleCombatPlayerDrop@combatManager@@QAA_NKAAUmessage@@@Z.
-    bool handleCombatPlayerDrop(unsigned long dpid, message& msg);
+    bool HandleCombatPlayerDrop(unsigned long dpid, message& msg);
 
 private:
-    bool isComputerAction();
+    bool is_computer_action();
 
 public:
     void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
@@ -1239,7 +1239,7 @@ public:
     }
     // command.cpp:224 (0x474040) paces the frame loop and hands each frame
     // to drawing.cpp's CycleCombatScreen (0x4960d0).
-    void doAnimations();
+    void do_animations();
     void CycleCombatScreen();
     int DrawCreature(const CSprite* sprite, int sequence, int frame,
                      int x, int y, struct SLimitData* limitData,
@@ -1278,13 +1278,13 @@ public:
         SPELL_WALL_SECOND_ROW = 2
     };
     int getSpellWallHex(int base_index, int row_offset, int side);
-    void checkChangeSelector();  // 0x477ac0
-    void checkChangeHighlighter(int current_index);  // 0x478040
+    void CheckChangeSelector();  // 0x477ac0
+    void CheckChangeHighlighter(int current_index);  // 0x478040
     // Original TurnOffSelector/TurnOffHighlighter publics use _N flags.
-    void turnOffSelector(bool draw_it);
-    void turnOffHighlighter(bool draw_it);  // 0x477e10
+    void TurnOffSelector(bool draw_it);
+    void TurnOffHighlighter(bool draw_it);  // 0x477e10
     // Native ?SetCombatGrid@combatManager@@QAAXHHH_N@Z: draw flag is bool.
-    void setCombatGrid(int bCombatShowEntireGrid, int bCombatShowMouseHex, int iCombatGridLevel,
+    void SetCombatGrid(int bCombatShowEntireGrid, int bCombatShowMouseHex, int iCombatGridLevel,
                        bool draw_it_now);  // 0x479fc0
     // Complete adds the arrow-tower early return in army::rangeAttack
     // (0x440160), directly calling KeepAttack (0x465ad0). DC lacks that
@@ -1405,7 +1405,7 @@ public:
                          searchArray* currentSearchArray);
     bool isValidTeleport(const army* this_army, long new_hex);
     void simulateCombat(long our_group, unsigned char checking_surrender);  // 0x422a40
-    bool validWallTarget(TWallTargetId wall);  // 0x476440
+    bool valid_wall_target(TWallTargetId wall);  // 0x476440
     void doCompAI(int whichGroup);  // 0x4221f0
     // command.cpp calls this ai.obj leaf from CheckGetAIMove.
     bool doSpellAI();  // 0x422da0
@@ -1414,7 +1414,7 @@ public:
     // helper's other retail caller sits in ai.obj.
     bool aiCheckRetreat();  // 0x41e570
     void clearEffects();  // 0x5a66b0
-    void checkGetAIMove();
+    void CheckGetAIMove();
     bool ableToSummonElemental(SpellID spell, long side);
     int getNextChainLightningTarget(army* lastTargetArmy,
                                     int bUseSRandom);  // 0x5a61f0
@@ -1423,10 +1423,10 @@ public:
     // through gpCombatManager with (army::group, hex).
     // Original is_outside_placement_boundry has a bool result:
     // ?is_outside_placement_boundry@combatManager@@QAA_NHH@Z.
-    bool isOutsidePlacementBoundry(int group, int index);
+    bool is_outside_placement_boundry(int group, int index);
 
 private:
-    bool automateCatapult();  // 0x473c00
+    bool automate_catapult();  // 0x473c00
     bool attemptShooterDefense(
         const army* currentArmy, searchArray* currentSearchArray,
         const type_AI_combat_parameters* estimate);  // 0x420760
@@ -1443,8 +1443,8 @@ private:
         type_AI_combat_parameters* estimate);
     bool show_creature_spell_error(char* buffer,
                                    const army* current_army);
-    void showEagleEye(int winning_group, int dialog_timeout);
-    void showLootedArtifacts(std::vector<type_artifact>& looted_artifacts,
+    void show_eagle_eye(int winning_group, int dialog_timeout);
+    void show_looted_artifacts(std::vector<type_artifact>& looted_artifacts,
                                int dialog_timeout);
     long simulateActions(std::vector<army*>& list, long i,
                           long our_group);
@@ -1454,16 +1454,16 @@ private:
                                long our_group);  // 0x4227a0
 
 public:
-    bool isComputerAction(const army* currentArmy);
+    bool is_computer_action(const army* currentArmy);
     // DC publishes void(int,int,int); Complete's x86 body changes the result
     // to an unsigned-byte "pointer changed" flag. Its retail field/call graph
     // fixes the three arguments as mouse x, mouse y and combat hex.
     unsigned char checkSetMouseDirection(int x, int y, int hex);
     // 0x476490 / 0x476bd0, the command.obj pair: GetCommand answers
     // "what would clicking this hex do", DoCommand performs it.
-    int getCommand(int newIndex);
-    void doCommand(int command);
-    int rightClick(int newIndex);  // 0x4769c0
+    int GetCommand(int newIndex);
+    void DoCommand(int command);
+    int RightClick(int newIndex);  // 0x4769c0
     // 0x59e900, spells.obj, located from DoCommand's spell-book case, which
     // calls it with `this` only, compares the
     // result against -1 and forwards it straight into InitiateSpell.
@@ -1475,9 +1475,9 @@ public:
     int viewSpells() const;
     // 0x47a100. Claims the first free (or expendable) slot on a side,
     // initialises the stack there and optionally fizzles it in.
-    army* addArmy(int iSide, int iMonType, int iMonQty, int iGridIndex,
+    army* AddArmy(int iSide, int iMonType, int iMonQty, int iGridIndex,
                   int iSetAttributes, int bFizzleItIn);
-    void viewCastleBallista(int bIsQuickInfo);
+    void ViewCastleBallista(int bIsQuickInfo);
     void markTowerForEffect(const army* tower);
     void demonicResurrection(const army* caster, army* target);
     void removeCorpse(army* corpse);
@@ -1528,7 +1528,7 @@ public:
     void ComputeMaxExtent();
 
 private:
-    long getSurrenderCost();  // 0x477a00
+    long get_surrender_cost();  // 0x477a00
 
 public:
     // The three cells a WALL spell occupies, in the order
@@ -1828,40 +1828,40 @@ public:
     unsigned char applyAzureDragonFear(army* selected);
     unsigned char actsBefore(const army* incumbent, const army* candidate);
     virtual int main(message& msg);
-    int processCombatMsg(message& msg);
-    int processNextAction(message& msg, bool automaticTurn);
-    void setCombatDirections(int hex);
+    int ProcessCombatMsg(message& msg);
+    int ProcessNextAction(message& msg, bool automaticTurn);
+    void SetCombatDirections(int hex);
     // DC command.cpp:2800. Complete likewise expands its sole call, while
     // retaining the helper's source-level surrender-dialog boundary.
-    int doSurrender();
-    int checkWin(message* msg);
+    int DoSurrender();
+    int CheckWin(message* msg);
     void finishCreaturePlacement();
-    void resetRound();
+    void ResetRound();
     // The named command rearm helper. 0x4782d0 (1461 B, command.obj) is
     // Dreamcast's named GetControl method; SetNextArmy calls it immediately
     // after clearing lastMovedArmy, re-arming the command bar for the new
     // stack.
 
-    void getControl();
+    void GetControl();
     // DC command.cpp:907. Complete has no standalone copy: ProcessCombatMsg
     // carries this two-compare helper expanded at its sole retail site.
-    int getPointer(int inCombatCommand, int hexIndex);
-    void resetMouse();
-    void resetCycleTimers();
-    void resetCyclingCreatures();
+    int GetPointer(int inCombatCommand, int hexIndex);
+    void ResetMouse();
+    void ResetCycleTimers();
+    void ResetCyclingCreatures();
     // drawing.cpp:326. Dreamcast retains the source member and Complete
     // retains its out-of-line body; this is class structure, not a
     // command-TU declaration view.
     void CombatMessage(int command);
 
 private:
-    std::string getTowerString(TWallSection wall, long archers,
+    std::string get_tower_string(TWallSection wall, long archers,
                                  long skill) const;
-    void autoResolveCombat();
-    bool automateFirstAidTent();
+    void auto_resolve_combat();
+    bool automate_first_aid_tent();
     bool automateTower();
-    void processFirstAid(army* current_army);
-    unsigned char processMoveThenAttack(message& msg);
+    void process_first_aid(army* current_army);
+    unsigned char process_move_then_attack(message& msg);
 };
 SIZE(combatManager::TWallTraits, 0x24);
 

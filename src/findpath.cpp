@@ -889,14 +889,14 @@ void searchArray::SeedCombatPosition(const army* thisArmy, long current_group, l
         if (cell->visited && static_cast<long>(cell->cost) <= base_speed
                 && cell->flight_cost == 0
                 && (!in_placement_phase
-                    || !gpCombatManager->isOutsidePlacementBoundry(
+                    || !gpCombatManager->is_outside_placement_boundry(
                             current_group, i))) {
             gpCombatManager->cell[i].bValidMove = 1;
             if (thisArmy->is(creatureDoubleWide) && !thisArmy->is(creatureSiegeWeapon)) {
                 long second = i + thisArmy->offsetToFront(-1);
                 if (!gpCombatManager->inInvisibleColumn(second)) {
                     if (in_placement_phase
-                            && gpCombatManager->isOutsidePlacementBoundry(
+                            && gpCombatManager->is_outside_placement_boundry(
                                     current_group, second))
                         gpCombatManager->cell[i].bValidMove = 0;
                     else
@@ -1114,7 +1114,7 @@ bool searchArray::FindCombatPath(const army* current_army,
 
     unsigned char siegePressure = 0;
     if (gpCombatManager->combatTown != NULL
-            && gpCombatManager->isComputerAction(current_army)) {
+            && gpCombatManager->is_computer_action(current_army)) {
         if (current_group == 1
                 || gpCombatManager->iDoorStatus != DOOR_UP)
             siegePressure = 1;

@@ -223,7 +223,7 @@ includes `rmg`.
   * 16 have 2 assemblies, `kb` `oldmain` has 5, and `initialize_game_data`
     has 6.
   * Each class is one or a few contiguous k-windows, as §2 predicts. For
-    example, `getCommand` uses class 1 at k = 14..34 and 36.
+    example, `GetCommand` uses class 1 at k = 14..34 and 36.
 * **One mechanism.** With the hash divisor patched to 1, all 18 have
   exactly one assembly over the 64 offsets, and no other function starts to
   vary. In this corpus every period-64 effect is the pseudo-table key
@@ -233,7 +233,7 @@ includes `rmg`.
 
   | kind of difference | class pairs | example |
   | --- | ---: | --- |
-  | same instructions, different order (scheduling only) | 7 | `getCommand`, `doAttack`, `transmitSaveGame`, `giveArtifact` |
+  | same instructions, different order (scheduling only) | 7 | `GetCommand`, `doAttack`, `transmitSaveGame`, `giveArtifact` |
   | different order and different registers, same length | 10 | `aiEnterTown`, `onKeyPress`, `onKillFocus`, `initializeSpells`, `oldmain` |
   | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `doCombat`, `update@recruitUnit`, `createArtifactWidgets` |
 
@@ -249,7 +249,7 @@ includes `rmg`.
     | function | breaks at |
     | --- | --- |
     | `CEnterNameEdit::onKillFocus` | +3 handles |
-    | `getCommand` | +14 |
+    | `GetCommand` | +14 |
     | `CEnterNameEdit::onKeyPress` | ±15 |
     | `monstersSellOut` | +26 / -13 |
     | `town::initializeSpells` | +26 / -29 |

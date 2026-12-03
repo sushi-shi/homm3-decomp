@@ -120,7 +120,7 @@ Where each of the 18 functions' address constants are created:
 | function | address constants (creation point) |
 | --- | --- |
 | `initialize_game_data` | `town::included_buildings`, `gTownEligibleBuildMask`, `gHierarchyMask` (`town.h`); 19 file statics (`initialize.cpp`) |
-| `combatManager::getCommand` | `wallTargets` (`cmbtmgr.h`) |
+| `combatManager::GetCommand` | `wallTargets` (`cmbtmgr.h`) |
 | `CEnterNameEdit::onEnter`/`onKeyPress`/`onKillFocus` | `gConfig` (`prefs.h`, the first include); `basic_string::_Nullstr`'s local static (instantiated at the end of the TU) |
 | `aiEnterTown`, `town::initializeSpells` | `bitNumber` (and `gSpellLimits`) (`town.h`) |
 | `doAttack`, `monstersSellOut`, `recruitUnit::Update` | `gText` (`kb.h`) plus string literals |
@@ -136,7 +136,7 @@ predictor reports it as unknown.
 **Consequence for include order.** A pure reorder keeps the total handle
 count, so symbols created after the reordered includes keep their numbers.
 A reorder therefore shifts a function uniformly only when **all** its
-address constants are created inside the reordered headers. `getCommand`
+address constants are created inside the reordered headers. `GetCommand`
 (one symbol, in `cmbtmgr.h`) qualifies. `initialize_game_data` (file statics),
 the three `CEnterNameEdit` functions (the end-of-TU `_Nullstr` static) and
 every literal-heavy function do not: a reorder gives them a mixed shift.
@@ -176,8 +176,8 @@ function with the prediction. Each prediction was made before its compile.
 | drawing | swap `drawing.h` / `ai_tactical.h` | no function changes (no sensitive function moved) | 47/47 as predicted |
 | drawing | move `CombatMessage` before `show_creature_spell_error` | SCE phase 0→1 | **changed as predicted** (the retail bytes); 46 unchanged |
 | drawing | add a small function above SCE | SCE phase 0→1 | **changed as predicted**; 46 unchanged |
-| command | swap `cmbtmgr.h` / `combatwindow.h` | `getCommand` +4594 ≡ 50: same class | 67/67 as predicted |
-| command | swap `cmbtmgr.h` / `game.h` | `getCommand` +26392 ≡ 24: class 1 | **changed as predicted**; 66 unchanged |
+| command | swap `cmbtmgr.h` / `combatwindow.h` | `GetCommand` +4594 ≡ 50: same class | 67/67 as predicted |
+| command | swap `cmbtmgr.h` / `game.h` | `GetCommand` +26392 ≡ 24: class 1 | **changed as predicted**; 66 unchanged |
 | mapcell | move `readBlackBoxData` above `readBlackBox` | `readBlackBoxData` prefix 2→1, same bytes | 305/305 as predicted |
 | mapcell | move `readEventData` above `readBlackBoxData` | `readBlackBoxData` prefix 2→3 (`~BlackBoxData` now emitted after `readEventData`); `readEventData` 3→2 | **both changed as predicted**; 303 unchanged |
 | singleselectionwindow | swap `prefs.h` / `<algorithm>` | 3 `CEnterNameEdit` functions mixed (+3461 / 0): unknown | none changed; 433 as predicted |

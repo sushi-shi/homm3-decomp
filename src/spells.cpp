@@ -498,11 +498,11 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
                                       : COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         if (shadeLevel && gConfig.bCombatShowMouseHex)
-            setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
+            SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
         updateSpellTargetFromMouse();
         gpWindowManager->DoDialog(NULL, handleCastSpell, 0);
         if (shadeLevel && gConfig.bCombatShowMouseHex)
-            setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
+            SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
                           giNextAction == 0);
         break;
     }
@@ -513,10 +513,10 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         giNextAction = COMBAT_ACTION_CAST_SPELL;
         giNextActionExtra = spellToCast;
         if (shadeLevel && gConfig.bCombatShowMouseHex)
-            setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
+            SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
         gpWindowManager->DoDialog(NULL, handleCastWallSpell, 0);
         if (shadeLevel && gConfig.bCombatShowMouseHex)
-            setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
+            SetCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
                           giNextAction == 0);
         break;
     }
@@ -660,14 +660,14 @@ static int updateSpellTarget(long hex)
         gpMouseManager->SetPointer(spell + 1, mouseManager::SPELL_SET);
         gpCombatManager->spellTargetMessage(spell, hex, true);
         if (!markArea)
-            gpCombatManager->checkChangeHighlighter(hex);
+            gpCombatManager->CheckChangeHighlighter(hex);
     } else {
         result = -1;
         gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
         gpCombatManager->displayFailureReason(
             static_cast<ESpellId>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
             g_generalText->GetText(GENERAL_TEXT_SELECT_SPELL_TARGET), hex);
-        gpCombatManager->turnOffHighlighter(true);
+        gpCombatManager->TurnOffHighlighter(true);
     }
     if (markArea)
         markAreaHighlights(
@@ -875,8 +875,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
     }
 
-    turnOffSelector(true);
-    turnOffHighlighter(true);
+    TurnOffSelector(true);
+    TurnOffHighlighter(true);
 
     army* target;
     if (validHex(targetIndex) && SpellTargetsASingleArmy(spellId, mastery)) {
@@ -1792,7 +1792,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
         cmbtHeroFrameIndex[currControl] = 0;
         DrawFrame(true, false, false, 0, true, false);
     }
-    checkChangeSelector();
+    CheckChangeSelector();
 
     // Dreamcast spells.cpp:1753..1796 exposes the otherwise anonymous
     // Familiar scan, message-string lifetime, two channel effects, and
@@ -1943,13 +1943,13 @@ static int handleSacrificeBeneficiary(message& msg)
             gpMouseManager->SetPointer(eSpellSacrifice + 1,
                                        mouseManager::SPELL_SET);
             gpCombatManager->spellTargetMessage(eSpellSacrifice, hex, true);
-            gpCombatManager->checkChangeHighlighter(hex);
+            gpCombatManager->CheckChangeHighlighter(hex);
         } else {
             g_sacrificeBeneficiaryValidTarget = 0;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->displayFailureReason(
                 eSpellSacrifice, (*g_generalText)[GENERAL_TEXT_CHOOSE_RESURRECTION_TARGET], hex);
-            gpCombatManager->turnOffHighlighter(true);
+            gpCombatManager->TurnOffHighlighter(true);
         }
         break;
     }
@@ -2005,13 +2005,13 @@ static int handleCastSacrifice(message& msg)
             g_sacrificeIndexIsValid = 1;
             gpMouseManager->SetPointer(SELECT_SACRIFICE, mouseManager::COMBAT_SET);
             gpCombatManager->spellTargetMessage(eSpellSacrifice, hex, false);
-            gpCombatManager->checkChangeHighlighter(hex);
+            gpCombatManager->CheckChangeHighlighter(hex);
         } else {
             g_sacrificeIndexIsValid = 0;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->displayFailureReason(
                 eSpellSacrifice, (*g_generalText)[GENERAL_TEXT_CHOOSE_SACRIFICE_TARGET], hex);
-            gpCombatManager->turnOffHighlighter(true);
+            gpCombatManager->TurnOffHighlighter(true);
         }
         break;
     }
@@ -2063,7 +2063,7 @@ DC_ADDRESS(0x152558, 0x262)
 MAC_ADDRESS(0x1937e0, 0x148)
 static int handleCastSpell(message& msg)
 {
-    gpCombatManager->doAnimations();
+    gpCombatManager->do_animations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
@@ -2116,7 +2116,7 @@ static int handleCastWallSpell(message& msg)
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     SpellID spell = static_cast<SpellID>(gpCombatManager->giNextActionExtra) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    gpCombatManager->doAnimations();
+    gpCombatManager->do_animations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
@@ -2214,13 +2214,13 @@ static int handleCastTeleport(message& msg)
             gpMouseManager->SetPointer(eSpellTeleport + 1,
                                        mouseManager::SPELL_SET);
             gpCombatManager->spellTargetMessage(eSpellTeleport, hex, true);
-            gpCombatManager->checkChangeHighlighter(hex);
+            gpCombatManager->CheckChangeHighlighter(hex);
         } else {
             g_castTeleportArmyHex = -1;
             gpMouseManager->SetPointer(SELECT_NULL, mouseManager::COMBAT_SET);
             gpCombatManager->displayFailureReason(
                 eSpellTeleport, (*g_generalText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
-            gpCombatManager->turnOffHighlighter(true);
+            gpCombatManager->TurnOffHighlighter(true);
         }
         g_castTeleportPreviousHex = hex;
         break;
@@ -4016,7 +4016,7 @@ void combatManager::mirrorImage(int targetIndex, int level)
                                     hex = GetAdjacentCellIndexNoArmy(hex, dir);
                                     if (validHex(hex) && !inInvisibleColumn(hex) &&
                                         source->canFit(hex, 0, NULL)) {
-                                        addArmy(currControl, source->armyType,
+                                        AddArmy(currControl, source->armyType,
                                                 source->numTroops, hex,
                                                 creatureClone, 0);
                                         army* mirror = cell[hex].get_army();
@@ -4133,7 +4133,7 @@ void combatManager::summonElemental(SpellID spell, TCreatureType iMonType,
                 .c_str(),
             true, false);
     }
-    addArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
+    AddArmy(currControl, iMonType, count, hex, creatureSummoned, 1);
 }
 
 // DC spells.cpp:4815 proves hexcell& with long group/index (side/slot here).
@@ -4188,7 +4188,7 @@ void combatManager::demonicResurrection(const army* caster, army* target)
 
     long raised = caster->getResurrectionSize(target);
     long origPosition = target->origPos;
-    army* demons = addArmy(caster->getControllingSide(),
+    army* demons = AddArmy(caster->getControllingSide(),
                            eCreatureDemon, raised,
                            target->gridIndex, 0, 1);
     demons->origPos = origPosition;

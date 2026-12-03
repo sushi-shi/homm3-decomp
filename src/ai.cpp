@@ -304,7 +304,7 @@ bool combatManager::aiCheckRetreat()
     if (artifactsValue < 1000
         && Heroes[currControl]->experience < 2000)
         return false;
-    surrenderCost = getSurrenderCost();
+    surrenderCost = get_surrender_cost();
     simulateCombat(currControl, 1);
 
     army* currentArmy;
@@ -772,7 +772,7 @@ bool combatManager::moveToward(const army* current_army, long target_hex, const 
                                 || (enemy_attacks[hex] >= bestDanger
                                     && enemy_attacks[secondHex] >= bestDanger)) {
                             if (!InPlacementPhase
-                                    || !isOutsidePlacementBoundry(
+                                    || !is_outside_placement_boundry(
                                             current_army->group, hex)) {
                                 giNextActionGridIndex = hex;
                                 committed = 1;
@@ -1982,7 +1982,7 @@ void combatManager::placeShooter(const army* current_army)
     gpSearchArray->SeedCombatPosition(current_army, currControl, 127,
                                       InPlacementPhase, -1);
     for (newHex = 0; newHex < COMBAT_GRID_CELLS; newHex++) {
-        if (!validHex(newHex) || isOutsidePlacementBoundry(currControl, newHex))
+        if (!validHex(newHex) || is_outside_placement_boundry(currControl, newHex))
             continue;
         if (!gpSearchArray->get_hex(newHex)->visited)
             continue;
@@ -2038,7 +2038,7 @@ MAC_ADDRESS(0x0245e4, 0x110)  // anchor-callee
 void combatManager::doCompAI(int whichGroup)
 {
     m_lastMovedArmy = NULL;
-    turnOffHighlighter(true);
+    TurnOffHighlighter(true);
     army* currentArmy = getCurrentArmy();
     currentArmy->groupToAttack = -1;
     currentArmy->indexToAttack = -1;

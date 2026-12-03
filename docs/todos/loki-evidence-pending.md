@@ -323,8 +323,8 @@ are image VAs; scores are CUR from full builds.
 - **`hero::initialize(short)` (0x4d8720):** probable Loki body 0x0811e464
   calls `type_obscuring_object::initialize`, the fills, `strncpy`, `giveSS`
   twice, `addSpell`, `random` twice and a mana helper; the source has each.
-- **`combatManager::processCombatMsg` (0x474d80), 94.97:** Loki 0x080c1a70
-  calls `resetMouse`, `turnOffHighlighter` and `setCombatGrid`, which the
+- **`combatManager::ProcessCombatMsg` (0x474d80), 94.97:** Loki 0x080c1a70
+  calls `ResetMouse`, `TurnOffHighlighter` and `SetCombatGrid`, which the
   source already calls.
 - **`TCastleWindow::TCastleWindow` (0x5d86f0), 99.64:** Loki 0x081d9d34 calls
   `vector<int>::insert` where Windows expands it (different libraries).
