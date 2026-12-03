@@ -1420,7 +1420,7 @@ constructor arguments, defaults, display fields, order and array identity,
 with both fresh and reserved vectors and three preexisting-widget counts.
 All initial and refined candidates passed before adoption. The permanent
 `test_filter_widget_recovery` imports the current builder and canonical
-`setDisabledFrame` body; five negative controls reject wrong highlight,
+`set_disabled_frame` body; five negative controls reject wrong highlight,
 disabled frame, defaults, missing append and widget ID. This validates UI
 construction behavior; it is not an x86 ABI model.
 

@@ -22,7 +22,7 @@ enum EKeyCodes {
     KEYCODE_ENTER = H3_NATIVE_KEY_CODE(0x1c, 0x24),
     KEYCODE_A = 0x1e,
     KEYCODE_C = 0x2e,
-    // Button hotkeys: button::setHotkey takes a key message's m_codeX, and
+    // Button hotkeys: button::set_hotkey takes a key message's m_codeX, and
     // the windows give their buttons the standard set-1 code of the letter
     // on the button (adventure map, combat bar, campaign plates).
     KEYCODE_Q = 0x10,

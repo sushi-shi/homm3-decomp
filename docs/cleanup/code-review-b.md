@@ -1220,7 +1220,7 @@ Not applied (this batch):
 - Hotkeys without an enumerator: R (campaignbrief restart), H (overview
   heroes), the digits 1/2/4 of viewwrld's magnify buttons, and eight of the
   adventure map's ten (K, U, Q, Z, M, O, H, E). combatresultswindow's
-  `setHotkey(28/1)` and viewarmywindow's 1/28/U/D: `inputmgr.h` is not
+  `set_hotkey(28/1)` and viewarmywindow's 1/28/U/D: `inputmgr.h` is not
   reachable from those TUs (C2065; includes are lane C's).
 - `castSpell`'s `traits->m_flags & 4` and the 0x20070/0x100/0x8 spell
   flags (no `ESpellTraitFlags` names); `GetText(145/144)` in the inlined

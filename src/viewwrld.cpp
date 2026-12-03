@@ -1362,7 +1362,7 @@ TViewWorldWindow::TViewWorldWindow()
     button* ok = new button(
         726, 538, 66, 32, DIALOG_RETURN_OK, "iOkay32.def", 0, 1, false,
         KEYCODE_ESCAPE, 2);
-    ok->setHotkey(KEYCODE_ENTER);
+    ok->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(ok);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {

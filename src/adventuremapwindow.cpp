@@ -271,70 +271,70 @@ TAdventureMapWindow::TAdventureMapWindow()
         679, 196, 32, 32, KINGDOM_OVERVIEW_ID,
         DATA_COMPGEN(0x0065F3C0, adventureIam002, "iam002.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_K);
+    newButton->set_hotkey(KEYCODE_K);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 196, 32, 32, ELEVATION_TOGGLE_ID,
         DATA_COMPGEN(0x0065F268, adventureIam010, "iam010.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_U);
+    newButton->set_hotkey(KEYCODE_U);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 228, 32, 32, QUEST_LOG_ID,
         DATA_COMPGEN(0x0065F3B4, adventureIam004, "iam004.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_Q);
+    newButton->set_hotkey(KEYCODE_Q);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 228, 32, 32, SLEEP_ID,
         DATA_COMPGEN(0x0065F250, adventureIam005, "iam005.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_Z);
+    newButton->set_hotkey(KEYCODE_Z);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 260, 32, 32, MOVE_ID,
         DATA_COMPGEN(0x0065F3A8, adventureIam006, "iam006.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_M);
+    newButton->set_hotkey(KEYCODE_M);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 260, 32, 32, CAST_SPELL_ID,
         DATA_COMPGEN(0x0065F39C, adventureIam007, "iam007.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_C);
+    newButton->set_hotkey(KEYCODE_C);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 292, 32, 32, ADVENTURE_OPTIONS_ID,
         DATA_COMPGEN(0x0065F390, adventureIam008, "iam008.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_A);
+    newButton->set_hotkey(KEYCODE_A);
     Widgets.push_back(newButton);
 
     newButton = new button(
         711, 292, 32, 32, SYSTEM_OPTIONS_ID,
         DATA_COMPGEN(0x0065F384, adventureIam009, "iam009.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_O);
+    newButton->set_hotkey(KEYCODE_O);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 324, 64, 32, NEXT_HERO_ID,
         DATA_COMPGEN(0x0065F378, adventureIam000, "iam000.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_H);
+    newButton->set_hotkey(KEYCODE_H);
     Widgets.push_back(newButton);
 
     newButton = new button(
         679, 356, 64, 32, END_TURN_ID,
         DATA_COMPGEN(0x0065F36C, adventureIam001, "iam001.def"),
         0, 1, false, 0, 2);
-    newButton->setHotkey(KEYCODE_E);
+    newButton->set_hotkey(KEYCODE_E);
     Widgets.push_back(newButton);
 
     Widgets.push_back(new button(
@@ -1340,8 +1340,8 @@ void TAdventureMapWindow::setSleepImage(int image)
         widgetSetStatus(SLEEP_ID, widget::WIDGET_UPDATE);
 
         button* sleepButton = static_cast<button*>(getWidget(SLEEP_ID));
-        sleepButton->clearHotkeys();
-        sleepButton->setHotkey(g_aiSleepHotkeys[image]);
+        sleepButton->clear_hotkeys();
+        sleepButton->set_hotkey(g_aiSleepHotkeys[image]);
     }
 }
 
@@ -1394,7 +1394,7 @@ void TAdventureMapWindow::setAdvWinButtonPalette(int id, int player)
 {
     widget* w = gpAdvManager->advWindow->getWidget(id);
     if (w)
-        static_cast<button*>(w)->setPlayerPaletteColors(player);
+        static_cast<button*>(w)->SetPlayerPaletteColors(player);
 }
 
 VA(0x00403f60, 0x144)
@@ -1431,7 +1431,7 @@ void TAdventureMapWindow::updateButtons(bool draw, bool update)
 // source-identity bridge and is deliberately retained as a canonical helper.
 
 // E:\gamedcs\button.h:104
-void button::setHotkey(int code)
+void button::set_hotkey(int code)
 {
     // @stub
 }

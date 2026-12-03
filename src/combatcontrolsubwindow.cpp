@@ -61,7 +61,7 @@ type_combat_sub_window::type_combat_sub_window(
         0, 1, false, 0, 2);
     b->setHelpText(gCombatWindowHelp[0].Rollover,
         gCombatWindowHelp[0].RightClick, true);
-    b->setHotkey(KEYCODE_S);
+    b->set_hotkey(KEYCODE_S);
     Widgets.push_back(b);
 
     b = new button(105, 5, 48, 36,
@@ -69,7 +69,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_LEFT_COMMAND_1_ID, "icm002.def", 0, 1, false, 0, 2);
     b->setHelpText(gCombatWindowHelp[1].Rollover,
         gCombatWindowHelp[1].RightClick, true);
-    b->setHotkey(KEYCODE_R);
+    b->set_hotkey(KEYCODE_R);
     Widgets.push_back(b);
 
     b = new button(3, 5, 48, 36,
@@ -77,7 +77,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_LEFT_COMMAND_2_ID, "icm003.def", 0, 1, false, 0, 2);
     b->setHelpText(gCombatWindowHelp[2].Rollover,
         gCombatWindowHelp[2].RightClick, true);
-    b->setHotkey(KEYCODE_O);
+    b->set_hotkey(KEYCODE_O);
     Widgets.push_back(b);
 
     b = new button(156, 5, 48, 36,
@@ -85,7 +85,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_LEFT_COMMAND_3_ID, "icm004.def", 0, 1, false, 0, 2);
     b->setHelpText(gCombatWindowHelp[3].Rollover,
         gCombatWindowHelp[3].RightClick, true);
-    b->setHotkey(KEYCODE_A);
+    b->set_hotkey(KEYCODE_A);
     Widgets.push_back(b);
 
     b = new button(645, 5, 48, 36,
@@ -93,7 +93,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID, "icm005.def", 0, 1, false, 0, 2);
     b->setHelpText(gCombatWindowHelp[6].Rollover,
         gCombatWindowHelp[6].RightClick, true);
-    b->setHotkey(KEYCODE_C);
+    b->set_hotkey(KEYCODE_C);
     Widgets.push_back(b);
 
     b = new button(696, 5, 48, 36,
@@ -101,7 +101,7 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID, "icm006.def", 0, 1, false, 0, 2);
     b->setHelpText(gCombatWindowHelp[7].Rollover,
         gCombatWindowHelp[7].RightClick, true);
-    b->setHotkey(KEYCODE_W);
+    b->set_hotkey(KEYCODE_W);
     Widgets.push_back(b);
 
     b = new button(747, 5, 48, 36,
@@ -109,8 +109,8 @@ type_combat_sub_window::type_combat_sub_window(
         TCombatWindow::COMBAT_RIGHT_COMMAND_2_ID, "icm007.def", 0, 1, false, 0, 2);
     b->setHelpText(gCombatWindowHelp[8].Rollover,
         gCombatWindowHelp[8].RightClick, true);
-    b->setHotkey(KEYCODE_D);
-    b->setHotkey(KEYCODE_SPACE);
+    b->set_hotkey(KEYCODE_D);
+    b->set_hotkey(KEYCODE_SPACE);
     Widgets.push_back(b);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {
@@ -151,7 +151,7 @@ type_combat_sub_window::~type_combat_sub_window()
 //     bitmapBackedTextWidget*, pushed through a widget* conversion;
 //   * the two arrows' handlers are address-taken only (combatwindow.obj,
 //     under their Dreamcast-attested static TCombatWindow names).
-// DC191 names setDisabledFrame and DC199 calls it again: both arrows use the
+// DC191 names set_disabled_frame and DC199 calls it again: both arrows use the
 // canonical setter. Original vector local new_widgets.
 
 // DC136/140 and their retained publics prove these empty virtual methods;
@@ -187,8 +187,8 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         "ComSlide.def", TCombatWindow::scrollUp, 0, 1);
     m_logScrollUpButton->setHelpText(gCombatWindowHelp[5].Rollover,
         gCombatWindowHelp[5].RightClick, true);
-    m_logScrollUpButton->setDisabledFrame(1);
-    m_logScrollUpButton->setHotkey(KEYCODE_KP_8);
+    m_logScrollUpButton->set_disabled_frame(1);
+    m_logScrollUpButton->set_hotkey(KEYCODE_KP_8);
     newWidgets.push_back(m_logScrollUpButton);
 
     m_logScrollDownButton = new type_func_button(624, 24, 18, 17,
@@ -196,8 +196,8 @@ TCombatControlSubWindow::TCombatControlSubWindow(heroWindow* parent)
         "ComSlide.def", TCombatWindow::scrollDown, 2, 3);
     m_logScrollDownButton->setHelpText(gCombatWindowHelp[5].Rollover,
         gCombatWindowHelp[5].RightClick, true);
-    m_logScrollDownButton->setHotkey(KEYCODE_KP_2);
-    m_logScrollDownButton->setDisabledFrame(3);
+    m_logScrollDownButton->set_hotkey(KEYCODE_KP_2);
+    m_logScrollDownButton->set_disabled_frame(3);
     newWidgets.push_back(m_logScrollDownButton);
 
     for (widget** it = newWidgets.begin(); it != newWidgets.end(); ++it) {

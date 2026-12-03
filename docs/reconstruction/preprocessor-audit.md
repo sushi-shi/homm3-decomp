@@ -326,7 +326,7 @@ From that corrected parent, the 162-state parameter/widget-result family
 (`eab37789b1aec9d5d922`) reproduced several exact forms. The adopted simplest
 form, `61d9353994ff116031c4dc5e` (`1-1-1-1-0`), directly appends each new widget
 and the three status/title constructions. It retains the exit-button pointer
-for `setHotkey`. These expressions correspond to DC's construction/append
+for `set_hotkey`. These expressions correspond to DC's construction/append
 statement groups at 4344..4347. No synthetic statements or inline pin are
 needed. Earlier result scopes reached 99.6605%; sixteen induction spellings
 produced one object without further improvement.

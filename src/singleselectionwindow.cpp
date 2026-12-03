@@ -2484,7 +2484,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         414, 535, 166, 40, 186, t,
         0, 1, false, key, 2);
     if (loadMode)
-        b->setHotkey(KEYCODE_ENTER);
+        b->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(b);
 
     // Complete campaign saves may only return from an unfinished scenario.
@@ -2820,7 +2820,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     int i;
     for (i = 0; i < 9; ++i) {
         m_filterCountAButtons[i]->setHighlightFrame(2);
-        m_filterCountAButtons[i]->setDisabledFrame(1);
+        m_filterCountAButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_filterCountAButtons[i]);
     }
 
@@ -2847,7 +2847,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         326, 219, 55, 32, 0x131, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 9; ++i) {
         m_filterCountBButtons[i]->setHighlightFrame(2);
-        m_filterCountBButtons[i]->setDisabledFrame(1);
+        m_filterCountBButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_filterCountBButtons[i]);
     }
 
@@ -2874,7 +2874,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         326, 285, 55, 32, 0x13b, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 9; ++i) {
         m_filterCountCButtons[i]->setHighlightFrame(2);
-        m_filterCountCButtons[i]->setDisabledFrame(1);
+        m_filterCountCButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_filterCountCButtons[i]);
     }
 
@@ -2899,7 +2899,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         326, 351, 55, 32, 0x144, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 8; ++i) {
         m_filterCountDButtons[i]->setHighlightFrame(2);
-        m_filterCountDButtons[i]->setDisabledFrame(1);
+        m_filterCountDButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_filterCountDButtons[i]);
     }
 
@@ -2916,7 +2916,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         326, 419, 55, 32, 0x149, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 4; ++i) {
         m_filterWaterButtons[i]->setHighlightFrame(2);
-        m_filterWaterButtons[i]->setDisabledFrame(1);
+        m_filterWaterButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_filterWaterButtons[i]);
     }
 
@@ -2933,7 +2933,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         326, 485, 55, 32, 0x14e, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 4; ++i) {
         m_filterStrengthButtons[i]->setHighlightFrame(2);
-        m_filterStrengthButtons[i]->setDisabledFrame(1);
+        m_filterStrengthButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_filterStrengthButtons[i]);
     }
 
@@ -7915,7 +7915,7 @@ DC_ADDRESS(0x142e3c, 0x170)
 MAC_ADDRESS(0x1841f4, 0x190)
 void TSingleSelectionWindow::turnChatOn(bool update)
 {
-    chatToggle->setText(g_generalText->GetText(GENERAL_TEXT_HIDE_CHAT));
+    chatToggle->SetText(g_generalText->GetText(GENERAL_TEXT_HIDE_CHAT));
     getWidget(105)->hide();
     m_descriptionWidget->hide();
     getWidget(181)->show();
@@ -7939,7 +7939,7 @@ DC_ADDRESS(0x142fac, 0x11e)
 MAC_ADDRESS(0x184384, 0x184)
 void TSingleSelectionWindow::turnChatOff(unsigned char update)
 {
-    chatToggle->setText(g_generalText->GetText(GENERAL_TEXT_SHOW_CHAT));
+    chatToggle->SetText(g_generalText->GetText(GENERAL_TEXT_SHOW_CHAT));
     getWidget(105)->show();
     m_descriptionWidget->show();
     getWidget(181)->hide();

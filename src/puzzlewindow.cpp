@@ -154,7 +154,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
 
     button* accept = new button(670, 538, 66, 32, ACCEPT_ID,
                                 "iOkay32.def", 0, 1, false, KEYCODE_ENTER, 2);
-    accept->setHotkey(KEYCODE_ESCAPE);
+    accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {

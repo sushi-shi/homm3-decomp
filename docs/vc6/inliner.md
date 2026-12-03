@@ -2829,7 +2829,7 @@ the structures the replay admits. What it found:
 ### University constructor: source ownership recovers the missing expansion
 
 `type_university_window::type_university_window` (0x5ef500) is exact with
-ordinary, canonical `setHotkey` and `push_back` calls. The earlier 88.1533%
+ordinary, canonical `set_hotkey` and `push_back` calls. The earlier 88.1533%
 object had a cached skill-record reference. A passive C2 trace reproduced
 that object: caller `cb=3046`, initial budget 6092; the final hotkey's nested
 three-argument integer-vector insertion had `cb=469` but received 427.

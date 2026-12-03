@@ -390,8 +390,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     button* accept = new button(
         385, 507, 64, 30, DIALOG_RETURN_OK, "iOkay.def",
         0, 1, false, 0, 2);
-    accept->setHotkey(KEYCODE_ENTER);
-    accept->setHotkey(KEYCODE_ESCAPE);
+    accept->set_hotkey(KEYCODE_ENTER);
+    accept->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(accept);
 
     for (widget** it = Widgets.begin(); it != Widgets.end(); ++it) {

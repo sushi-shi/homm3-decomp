@@ -143,8 +143,8 @@ arithmetic results do not make the wrapper and selector interchangeable
 when reconstructing the surrounding call expression.
 
 `TCombatControlSubWindow` (`0x46bc30`) supplies an even smaller helper
-boundary: `button::setDisabledFrame` is one field store. Flattening it in
-the constructor changed scheduling inside the following `setHotkey`
+boundary: `button::set_disabled_frame` is one field store. Flattening it in
+the constructor changed scheduling inside the following `set_hotkey`
 expansion. Restoring the first setter raised 96.3990% to 100%; restoring only
 the second setter was byte-flat. Both calls are positively identified in
 Dreamcast, including the second indirect call through the retained callee

@@ -187,8 +187,8 @@ type_university_window::type_university_window(
     type_func_button* exitButton = new type_func_button(
         200, 313, 64, 30, widgetId++, "iOkay.def",
         exit_click, 0, 1);
-    exitButton->setHotkey(KEYCODE_ESCAPE);
-    exitButton->setHotkey(KEYCODE_ENTER);
+    exitButton->set_hotkey(KEYCODE_ESCAPE);
+    exitButton->set_hotkey(KEYCODE_ENTER);
     exitButton->setHelpText(gUniversityWindowHelp[1].Rollover, NULL, true);
     Widgets.push_back(exitButton);
     selection_widgets.push_back(exitButton);
@@ -257,7 +257,7 @@ type_university_window::type_university_window(
         252, 300, 64, 32, widgetId++, "iCancel.def",
         cancel_click, 0, 1);
     cancelButton->setHelpText(gUniversityWindowHelp[0].Rollover, NULL, true);
-    cancelButton->setHotkey(KEYCODE_ESCAPE);
+    cancelButton->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(cancelButton);
     purchase_widgets.push_back(cancelButton);
 

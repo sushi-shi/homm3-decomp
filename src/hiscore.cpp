@@ -592,7 +592,7 @@ THighScoreWindow::THighScoreWindow()
         726, 346, 41, 199, DIALOG_RETURN_OK,
         DATA_COMPGEN(0x0067f538, highScoreExitButton, "HiScExt.def"),
         0, 1, false, KEYCODE_ENTER, 2);
-    okay->setHotkey(KEYCODE_ESCAPE);
+    okay->set_hotkey(KEYCODE_ESCAPE);
     Widgets.push_back(okay);
     Widgets.push_back(new button(
         726, 114, 41, 199, RESET_ID,

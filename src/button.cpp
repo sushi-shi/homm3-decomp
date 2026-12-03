@@ -95,7 +95,7 @@ inline button::~button()
 // belongs to Main's separate SET_ICON_NAME arm.
 DC_ADDRESS(0x057234, 0x32)
 MAC_ADDRESS(0x062e34, 0x60)
-void button::setPalette(const char* palette_name)
+void button::SetPalette(const char* palette_name)
 {
     TPalette16* newPalette = ResourceManager::GetPalette(palette_name);
     if (newPalette) {
@@ -134,7 +134,7 @@ int button::main(message& msg)
     if (style == WIDGET_STYLE_AUTO_REPEAT && (status & WIDGET_SELECTED)) {
         unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
         if (GameTime::elapsedSince(repeatTime) > 0)
-            return deselect(msg);
+            return Deselect(msg);
     }
     if (m_sleepCount > 0)
         return 0;
@@ -153,7 +153,7 @@ int button::main(message& msg)
             break;
         switch (msg.codeX) {
         case widget::WIDGET_SET_PALETTE:
-            setPalette(msg.m_extraText);
+            SetPalette(msg.m_extraText);
             return 1;
         case widget::WIDGET_SET_ICON_NAME:
             if (buttonIcon)
@@ -161,10 +161,10 @@ int button::main(message& msg)
             buttonIcon = ResourceManager::GetSprite(msg.m_extraText);
             return 1;
         case widget::WIDGET_SET_TEXT:
-            setText(msg.m_extraText);
+            SetText(msg.m_extraText);
             return 1;
         case widget::WIDGET_SET_PLAYER_PALETTE_COLORS:
-            setPlayerPaletteColors(msg.extra);
+            SetPlayerPaletteColors(msg.extra);
             return 1;
         }
         break;
@@ -178,7 +178,7 @@ int button::main(message& msg)
             break;
         for (key = 0; key < hotKeyCodes.size(); key++) {
             if (hotKeyCodes[key] == msg.codeX)
-                return select(msg);
+                return Select(msg);
         }
         return 0;
     }
@@ -191,7 +191,7 @@ int button::main(message& msg)
             break;
         for (key = 0; key < hotKeyCodes.size(); key++) {
             if (hotKeyCodes[key] == msg.codeX)
-                return deselect(msg);
+                return Deselect(msg);
         }
         return 0;
     }
@@ -207,7 +207,7 @@ int button::main(message& msg)
         if (mouseX < x || mouseY < y || mouseX >= x + width
             || mouseY >= y + height)
             return 0;
-        select(msg);
+        Select(msg);
         // Both exits BREAK to one shared selection test and Deselect below.
         for (;;) {
             if (msg.id == MESSAGE_LEFT_BUTTON_UP
@@ -220,9 +220,9 @@ int button::main(message& msg)
                 if (moveX >= x && moveY >= y && moveX < x + width
                     && moveY < y + height) {
                     if (!(status & WIDGET_SELECTED))
-                        select(msg);
+                        Select(msg);
                 } else {
-                    deselect(msg);
+                    Deselect(msg);
                 }
             }
             process1WindowsMessage();
@@ -232,7 +232,7 @@ int button::main(message& msg)
                 break;
         }
         if (status & WIDGET_SELECTED) {
-            deselect(msg);
+            Deselect(msg);
             return 2;
         }
         return 1;
@@ -244,7 +244,7 @@ int button::main(message& msg)
             break;
         if (!(status & WIDGET_SELECTED))
             break;
-        return deselect(msg);
+        return Deselect(msg);
     }
     case MESSAGE_RIGHT_BUTTON_DOWN: {
         if (!(status & WIDGET_DRAWN))
@@ -277,7 +277,7 @@ int button::main(message& msg)
 VA(0x00456860, 0xDA)
 DC_ADDRESS(0x057730, 0x122)
 MAC_ADDRESS(0x0634bc, 0x124)  // linkorder bracket; MemorySample/UpdateScreen callees byte-proven
-int button::select(message& msg)
+int button::Select(message& msg)
 {
     status |= WIDGET_SELECTED;
     if (click_sample) {
@@ -303,7 +303,7 @@ int button::select(message& msg)
 // E:\gamedcs\button.cpp:401
 DC_ADDRESS(0x057854, 0xbc)
 MAC_ADDRESS(0x0635e0, 0xd8)
-int button::deselect(message& msg)
+int button::Deselect(message& msg)
 {
     if (!(status & WIDGET_SELECTED))
         return 0;
@@ -386,7 +386,7 @@ void button::dim() const
 VA(0x004569e0, 0x2E)
 DC_ADDRESS(0x057a28, 0x32)
 MAC_ADDRESS(0x0637e8, 0x54)  // anchor-global
-void button::setPlayerPaletteColors(int whichPlayer)
+void button::SetPlayerPaletteColors(int whichPlayer)
 {
     ::setPlayerPaletteColors(buttonIcon->GetPalette(), whichPlayer);
     ::setPlayerPaletteColors(buttonIcon->GetPalette24(), whichPlayer);
@@ -420,7 +420,7 @@ textButton::textButton(int x, int y, int w, int h, int id, const char* image, co
     : button()
 {
     initialize(x, y, w, h, id, image, normal, selected, end, hotkey, style);
-    setText(text_);
+    SetText(text_);
     Font = ResourceManager::GetFont(font_name);
     textColor = new_color;
 }

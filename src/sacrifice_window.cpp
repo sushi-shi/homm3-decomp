@@ -293,7 +293,7 @@ type_sacrifice_window::type_sacrifice_window(hero* new_hero, int cur_player)
     newWidget = new type_func_button(
         515, 520, 64, 30, widgetId++, "iOkay.def",
         exitClick, 0, 1);
-    static_cast<type_func_button*>(newWidget)->setHotkey(KEYCODE_ENTER);
+    static_cast<type_func_button*>(newWidget)->set_hotkey(KEYCODE_ENTER);
     newWidget->setHelpText(
         gSacrificeWindowHelp[SACRIFICE_HELP_EXIT_BUTTON].Rollover, NULL, true);
     Widgets.push_back(newWidget);

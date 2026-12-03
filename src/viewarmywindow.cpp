@@ -1012,8 +1012,8 @@ void TViewArmyWindow::createOkWidget()
         216, 238, 64, 30, ACCEPT_ID,
         DATA_COMPGEN(0x0068c6ac, viewArmyOkButton, "iOKAY.def"),
         0, 1, false, 0, 2);
-    accept->setHotkey(KEYCODE_ESCAPE);
-    accept->setHotkey(KEYCODE_ENTER);
+    accept->set_hotkey(KEYCODE_ESCAPE);
+    accept->set_hotkey(KEYCODE_ENTER);
     Widgets.push_back(accept);
 }
 
@@ -1031,7 +1031,7 @@ void TViewArmyWindow::createUpgradeWidget()
         75, 237, 46, 32, UPGRADE_ID,
         DATA_COMPGEN(0x00660134, viewArmyUpgradeButton, "iViewCr.def"),
         0, 1, false, 0, 2);
-    upgrade->setHotkey(KEYCODE_U);
+    upgrade->set_hotkey(KEYCODE_U);
     Widgets.push_back(upgrade);
 }
 
@@ -1049,7 +1049,7 @@ void TViewArmyWindow::createDismissWidget()
         20, 237, 46, 32, DISMISS_ID,
         DATA_COMPGEN(0x00660124, viewArmyDismissButton, "iViewCr2.def"),
         0, 1, false, 0, 2);
-    dismiss->setHotkey(KEYCODE_D);
+    dismiss->set_hotkey(KEYCODE_D);
     Widgets.push_back(dismiss);
 }
 

@@ -41,39 +41,39 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     button* action = new button(
         25, 24, 49, 51, VIEW_WORLD_ID,
         "AdvView.def", 0, 1, false, 0, 2);
-    action->setHotkey(ADVENTURE_OPTION_VIEW_HOTKEY);
+    action->set_hotkey(ADVENTURE_OPTION_VIEW_HOTKEY);
     Widgets.push_back(action);
 
     action = new button(
         25, 82, 49, 51, VIEW_PUZZLE_ID,
         "AdvPuz.def", 0, 1, false, 0, 2);
-    action->setHotkey(ADVENTURE_OPTION_PUZZLE_HOTKEY);
+    action->set_hotkey(ADVENTURE_OPTION_PUZZLE_HOTKEY);
     Widgets.push_back(action);
 
     action = new button(
         25, 140, 49, 51, DIG_ID,
         "AdvDig.def", 0, 1, false, 0, 2);
-    action->setHotkey(ADVENTURE_OPTION_DIG_HOTKEY);
+    action->set_hotkey(ADVENTURE_OPTION_DIG_HOTKEY);
     Widgets.push_back(action);
 
     action = new button(
         25, 198, 49, 51, VIEW_SCENARIO_ID,
         "AdvInfo.def", 0, 1, false, 0, 2);
-    action->setHotkey(ADVENTURE_OPTION_INFO_HOTKEY);
+    action->set_hotkey(ADVENTURE_OPTION_INFO_HOTKEY);
     Widgets.push_back(action);
 
     action = new button(
         25, 256, 49, 51, REPLAY_ID,
         "AdvTurn.def", 0, 1, false, 0, 2);
     action->enable(gpGame->replayAvailable());
-    action->setHotkey(ADVENTURE_OPTION_TURN_HOTKEY);
+    action->set_hotkey(ADVENTURE_OPTION_TURN_HOTKEY);
     Widgets.push_back(action);
 
     button* accept = new button(
         203, 313, 64, 32, ADVENTURE_OPTION_ACCEPT_ID,
         "iOk6432.def", 0, 1, true, 0, 2);
-    accept->setHotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_1);
-    accept->setHotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_2);
+    accept->set_hotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_1);
+    accept->set_hotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_2);
     Widgets.push_back(accept);
 
     RolloverWidget = new textWidget(
