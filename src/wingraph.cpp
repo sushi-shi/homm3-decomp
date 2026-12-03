@@ -1159,6 +1159,30 @@ long DDRestoreSurfaces()
     return 0;
 }
 
+// E:\gamedcs\wingraph.cpp:1691..1707. Original name: ResizeWindow.
+// The decorated DC signature is void(int, int), and DDSetFullScreenStatus
+// line 1791 passes the saved window coordinates. The WinCE body is empty;
+// Complete inlines the windowed AdjustWindowRectEx/MoveWindow/WritePrefs
+// sequence into DDSetFullScreenStatus and the linker drops this body.
+// Its place is Dreamcast's, behind DDRestoreSurfaces (0x19a114) and ahead
+// of DDSetFullScreenStatus (0x19a234) and GetDesktopInfo (0x19a418): retail
+// pulled USER32's MoveWindow and AdjustWindowRectEx ahead of EndPaint,
+// GetClientRect and BeginPaint (the order of the names in the import table),
+// so the object listed this body's externals ahead of AppPaint's (0x601820);
+// see docs/vc6/external-order.md.
+DC_ADDRESS(0x19a20c, 0x28)
+void ResizeWindow(int windowX, int windowY)
+{
+    if (!gConfig.wc.bFullScreen) {
+        RECT windowRect = {0, 0, 800, 600};
+        AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
+        MoveWindow(hwndApp, windowX, windowY,
+                   windowRect.right - windowRect.left,
+                   windowRect.bottom - windowRect.top, 1);
+        WritePrefs();
+    }
+}
+
 VA(0x00601460, 0x52)
 DC_ADDRESS(0x19a418, 0x4)
 unsigned char GetDesktopInfo()
@@ -1330,24 +1354,6 @@ unsigned char SetFullScreenStatus(int bFullScreenOn)
         gpMouseManager->Update(true);
     WritePrefs();
     return changed;
-}
-
-// E:\gamedcs\wingraph.cpp:1691..1707. Original name: ResizeWindow.
-// The decorated DC signature is void(int, int), and DDSetFullScreenStatus
-// line 1791 passes the saved window coordinates. The WinCE body is empty;
-// Complete inlines the windowed AdjustWindowRectEx/MoveWindow/WritePrefs
-// sequence.
-DC_ADDRESS(0x19a20c, 0x28)
-void ResizeWindow(int windowX, int windowY)
-{
-    if (!gConfig.wc.bFullScreen) {
-        RECT windowRect = {0, 0, 800, 600};
-        AdjustWindowRectEx(&windowRect, WINDOWED_WINDOW_STYLE, 1, 0);
-        MoveWindow(hwndApp, windowX, windowY,
-                   windowRect.right - windowRect.left,
-                   windowRect.bottom - windowRect.top, 1);
-        WritePrefs();
-    }
 }
 
 // E:\gamedcs\wingraph.cpp:1712 - the mode change itself, one linear

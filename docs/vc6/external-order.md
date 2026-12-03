@@ -1,0 +1,83 @@
+# The order of an object's external references
+
+A VC6 object lists its undefined externals in an order that the code fixes,
+and LINK meets them in that order. The order survives in the linked image as
+the order in which import names and library members were pulled, so retail
+shows, for symbols no earlier object names, which of two functions of one
+source was compiled first, including functions that left no bytes.
+
+## The rule
+
+Measured with the pinned compiler (`cl` 12.00.8168, game flags) on a probe of
+eight functions, each with its own imports and one structure (straight line,
+`if`, `if` with an early return, loop with `break`, loop without, search
+loop followed by a second use, `if`/`else`, `while`), by comparing the
+symbol table with the relocations of each function:
+
+- Functions contribute in the order they are compiled (the order of their
+  code in the object).
+- **Within one function the new externals are listed in reverse order of
+  their first relocation by address.** `a1(); a2(); a3(); a4();` lists `a4,
+  a3, a2, a1`. It is the emitted code that counts, not the source: in
+  `if (x) v = g1(v); else v = g2(v); return g3(v);` the `else` arm is laid
+  out behind the duplicated tail, the relocations run `g1, g3, g2, g3` and
+  the list is `g2, g3, g1`; a loop body that ends in `break` is laid out
+  behind the code that follows the loop and is listed ahead of it.
+- A name already listed by an earlier function is not listed again.
+- Compiler helpers the function needs (`__ftol`, `__fltused`) follow the
+  function's own list.
+- The order does not depend on how many declarations precede the function
+  (1, 2, 3, 7 and 32 extra `extern` declarations ahead of `soundmgr.cpp`
+  give the same list), unlike the allocation effects of
+  [handle-period](handle-period.md).
+
+So a function whose bytes and relocation targets equal retail's contributes
+the same list as retail's did. When retail's order differs for such a
+function, the names were first referred to by code compiled EARLIER in the
+same object: a body the image no longer holds, typically an ordinary
+function whose calls were all expanded and which `/OPT:REF` then dropped.
+
+## Reading retail
+
+LINK takes undefined symbols first come, first served, so the hint/name
+entries of one DLL lie in the order the objects first named its imports
+(the IAT slots are a permutation of that order and say less). Per object,
+walk its functions in address order and collect the imports no earlier
+object names; where retail's order is not the reverse of the first
+relocations, a dropped body stood between.
+
+## Applied
+
+- `wingraph`: retail pulls USER32's `MoveWindow`, `AdjustWindowRectEx` ahead
+  of `EndPaint`, `GetClientRect`, `BeginPaint`. The paint handler
+  (0x601820) supplies the trio; the first two belong to `ResizeWindow`,
+  which retail expands into `DDSetFullScreenStatus` (0x601a00, behind the
+  paint handler). So `ResizeWindow`'s own body was compiled ahead of the
+  paint handler: its Dreamcast place, behind `DDRestoreSurfaces`. With the
+  definition there the object lists the five in retail's order.
+
+## Open: `soundmgr`
+
+Retail's last six mss32 names are `AIL_set_stream_position`,
+`AIL_start_stream`, `AIL_open_stream`, `AIL_set_stream_loop_count`,
+`AIL_stream_position`, `AIL_stream_volume`. `ProcessStopAndPlayMP3`
+(0x59a840, exact) holds the first four at ascending addresses in the order
+open, loop count, set position, start, and by itself lists them `start,
+set_position, loop_count, open`; `ThreadStopMP3` (0x59b080, exact) holds
+position ahead of volume and lists `volume, position`. Retail's order
+therefore needs bodies compiled ahead of these two functions that named
+some of the six first:
+
+- `AIL_set_stream_position`, `AIL_start_stream` and `AIL_open_stream` were
+  all named before `ProcessStopAndPlayMP3` was compiled, in that listing
+  order, and `ProcessStopAndPlayMP3` itself added only
+  `AIL_set_stream_loop_count`;
+- `AIL_stream_position` was named before `ThreadStopMP3`, which added only
+  `AIL_stream_volume`.
+
+Both exact functions reach the manager through `gpSoundManager` inside the
+blocks that search the saved-position table, although `ThreadStopMP3` is a
+member: the mark of expanded non-member helpers (one that saves the
+stream's position, one that restores it). The helpers have no Dreamcast or
+Mac counterpart (the thread code is Windows-only), so their boundaries are
+not fixed by more than the lists above; not applied.
