@@ -1131,16 +1131,17 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // loops index akHeroTraits at each use (retail steps the record offset and
 // keeps the hero counter in memory, which a traits reference does not give)
 // and read the masks through bitset subscripts, Loki's bitset idiom. The
-// edition's availability flag is the new-map constructor's member pointer,
-// chosen once before both loops: retail computes its offset (setge + 0x38)
-// there and keeps it in the version parameter's slot (95.46 -> 96.75).
-// The header's reserved bytes go through readMapReserved: retail's buffer
+// header's reserved bytes go through readMapReserved: retail's buffer
 // shares its slot with the later TRumor temporary, the frame of an
-// expanded helper's local (96.75 -> 97.82). The team loop counter is signed
-// (retail jl). Residual: with a heavier root cost in the replay, retail
-// expands the default TRumor's first string constructor (a _Tidy call), the
-// team info's and the loss holder's _TProperties get() splits. Failed
-// probes: Loki's in-place timed-event count
+// expanded helper's local (95.46 -> 95.96). The team loop counter is signed
+// (retail jl). Residual: retail selects the edition's availability offset
+// once before both loops (setge + 0x38, kept in the version parameter's
+// slot), as in the new-map constructor; that constructor's flagged member
+// pointer reproduces it here too (97.82) but is not adopted for a partial
+// gain. With a heavier root cost in the replay, retail also expands the
+// default TRumor's first string constructor (a _Tidy call), the team info's
+// and the loss holder's _TProperties get() splits. Failed probes: Loki's
+// in-place timed-event count
 // (92.98: the count is no longer copied), calling
 // setVictoryCondition/setLossCondition (92.39), team-info writes through the
 // holder instead of a reference (93.24), subscript writes to the disabled
@@ -1296,20 +1297,23 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStr
     }
     _m_pProperties->m_pVictoryCondition = _reconstructVictoryCondition(header.m_vcData);
     _m_pProperties->m_pLossCondition = _reconstructLossCondition(header.m_lcData);
-    bool THeroTraits::* availableMember = _m_version >= GAME_VERSION_AB
-        ? &THeroTraits::m_availableInExpansion : &THeroTraits::m_availableInOriginal;
     if (fileVersion >= 18) {
         bitset<kNumHeroes> heroesOnMap = getHeroesOnMap();
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
             if (!heroesOnMap[heroID]
-                && (!header.m_availableHeroes[heroID] || !(akHeroTraits[heroID].*availableMember)
+                && (!header.m_availableHeroes[heroID]
+                    || !(_m_version >= GAME_VERSION_AB ? akHeroTraits[heroID].m_availableInExpansion
+                                                       : akHeroTraits[heroID].m_availableInOriginal)
                     || (fileVersion < 20 && akHeroTraits[heroID].m_special)))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
     } else {
         bitset<kNumHeroes> heroesOnMap = getHeroesOnMap();
         for (int heroID = 0; heroID < kNumHeroes; heroID++) {
-            if (!heroesOnMap[heroID] && (akHeroTraits[heroID].m_special || !(akHeroTraits[heroID].*availableMember)))
+            if (!heroesOnMap[heroID]
+                && (akHeroTraits[heroID].m_special
+                    || !(_m_version >= GAME_VERSION_AB ? akHeroTraits[heroID].m_availableInExpansion
+                                                       : akHeroTraits[heroID].m_availableInOriginal)))
                 _m_pProperties->m_disabledHeroes.set(heroID, true);
         }
     }
