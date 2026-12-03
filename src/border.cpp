@@ -133,10 +133,10 @@ void border::draw() const {}
 // Original: coloredBorder::coloredBorder; border.cpp:174
 DC_ADDRESS(0x05459c, 0x78)
 coloredBorder::coloredBorder(int x, int y, int w, int h, int id,
-                             int color, int style)
+                             int color_, int style)
 {
     initialize(x, y, w, h, id, style);
-    m_color = color;
+    color = color_;
 }
 
 // Original: coloredBorder::zBufferDraw; border.cpp:182
@@ -148,7 +148,7 @@ DC_ADDRESS(0x054618, 0x38)
 void coloredBorder::draw() const
 {
     gpWindowManager->screenBitmap->FillRect(x + parentWindow->x,
-        y + parentWindow->y, width, height, m_color);
+        y + parentWindow->y, width, height, color);
 }
 
 // E:\gamedcs\border.cpp:201. Six of the seven arguments go to

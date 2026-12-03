@@ -28,8 +28,8 @@ public:
 // Preserve its ordinary source interface without claiming a retail vtable.
 class coloredBorder : public border {
 public:
-    int m_color;  // DC color; immediately after the platform's widget base.
-    coloredBorder(int x, int y, int w, int h, int id, int color, int style);
+    int color;  // DC color; immediately after the platform's widget base.
+    coloredBorder(int x, int y, int w, int h, int id, int color_, int style);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
     virtual void draw() const;
 };
