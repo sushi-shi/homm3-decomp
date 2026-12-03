@@ -358,7 +358,7 @@ highScoreManager::~highScoreManager()
 VA(0x004e90a0, 0x66)
 DC_ADDRESS(0x0d7b28, 0x5e)
 MAC_ADDRESS(0x10a7d4, 0xa4)
-int highScoreManager::open(int newPriority)
+int highScoreManager::Open(int newPriority)
 {
     char path[351];
     sprintf(path,
@@ -376,14 +376,14 @@ int highScoreManager::open(int newPriority)
 // Original: highScoreManager::Close; hiscore.cpp:711
 // Shares the empty close body.
 DC_ADDRESS(0x0d7b88, 0x44)
-void highScoreManager::close()
+void highScoreManager::Close()
 {
 }
 
 // Original: highScoreManager::Main; hiscore.cpp:721
 // Shares the zero-return body.
 DC_ADDRESS(0x0d7bcc, 0x4)
-int highScoreManager::main(message& msg)
+int highScoreManager::Main(message& msg)
 {
     return 0;
 }

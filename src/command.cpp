@@ -257,7 +257,7 @@ void combatManager::finishCreaturePlacement()
 VA(0x004740d0, 0x5AB)
 DC_ADDRESS(0x06b318, 0x352)
 MAC_ADDRESS(0x0823fc, 0x39c)  // anchor-vtable combatManager slot02 + dispatcher: calls automate_catapult/first_aid + ProcessCombatMsg/CheckWin/ResetRound
-int combatManager::main(message& msg)
+int combatManager::Main(message& msg)
 {
     int result = 1;
     do_animations();

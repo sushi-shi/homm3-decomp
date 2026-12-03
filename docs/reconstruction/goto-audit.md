@@ -280,7 +280,7 @@ evidence against replacing every goto mechanically.
 | `PowEffect` | Inverted frame-count continue guard | 96.2927% | 96.2378% |
 | Multiplayer widget handler | Duplicate exit-flag/return tail only | 97.4932% | 96.4714% |
 | `GetBuildingInfo` | Combined custom-building guard | 100% | 97.7551% |
-| `townManager::main` | Eleven per-arm popup bodies | 90.2738% | 73.3704% |
+| `townManager::Main` | Eleven per-arm popup bodies | 90.2738% | 73.3704% |
 | Resource-trade update | Decimal format in both conditional arms | 88.5391% | 86.8941% |
 | Campaign handler | Shared exit flag | 84.4576% | 83.7571% |
 | System options handler | Full exit/redraw-flag rewrite | 94.3957% | 85.1339% |
@@ -293,7 +293,7 @@ evidence against replacing every goto mechanically.
 | Victory/loss validation | Town-validation result flag | 90.0315% | 89.2426% |
 | RMG zone constructor | Bounded selected-town break | 100% | 98.5294% |
 | Adventure-map hover | Generic-help result flag | 100% | 94.4944% |
-| `townManager::main` | Shared building-popup flag | 90.2738% | 87.0077% |
+| `townManager::Main` | Shared building-popup flag | 90.2738% | 87.0077% |
 | Swap manager | Combined skill cases, right-first selection | 84.0502% | 83.4984% |
 | Recruitment handler | Duplicated abort routing tail | 99.0924% | 95.0161% |
 
@@ -330,7 +330,7 @@ revisit when new source, lifetime or compiler-state evidence appears.
 | [`TAdventureMapWindow::ProcessHover`](../../src/adventuremapwindow.cpp) | `hero_rollover` (Hero locator) | Explicit locator cases score 94.3090% vs 100%. Fully structured selected actions with bool/byte/int results score 70.2472%; preserve DC GetHero-before-GetTown order and the shared hero action. |
 | [`TAdventureMapWindow::ProcessHover`](../../src/adventuremapwindow.cpp) | `town_rollover` (Town selector) | Moving town cases or using a shared town-action result scores 70.2472% vs 100%; all result widths change the retail dispatch layout. |
 | [`TAdventureMapWindow::ProcessHover`](../../src/adventuremapwindow.cpp) | `generic_help` (Default help) | Generic-help results reach 94.4944% vs 100%; the full selected-hero/town/generic partition reaches 70.2472%. Both independent and combined models lose. |
-| [`combatManager::main`](../../src/command.cpp) | `process_action` (Received combat action) | Received-action flags score 81.5489%; a do/continue scope scores 86.8449%, against 97.6611%. Both preserve CMessageKill destruction before the common action and skip local ownership/Berserk checks. |
+| [`combatManager::Main`](../../src/command.cpp) | `process_action` (Received combat action) | Received-action flags score 81.5489%; a do/continue scope scores 86.8449%, against 97.6611%. Both preserve CMessageKill destruction before the common action and skip local ownership/Berserk checks. |
 | [`oldmain`](../../src/kb.cpp) | `runGame` (Campaign replay restart) | While/do replay scopes with play/menu results score 59.9903..60.0568% vs 78.4499%. Moving the video aftermath inside for/while/do replay scopes with bool/byte/int play/skip results gives 59.0584..59.7480%. Both restart paths and player-save lifetimes are covered. |
 | [`oldmain`](../../src/kb.cpp) | `runGame` (Campaign continuation restart) | While/do replay scopes with play/menu results score 59.9903..60.0568% vs 78.4499%. Moving the video aftermath inside for/while/do replay scopes with bool/byte/int play/skip results gives 59.0584..59.7480%. Both restart paths and player-save lifetimes are covered. |
 | [`TMultiPlayerWindow::onWidgetDeselect`](../../src/multiplayerwindow.cpp) | `return_to_main_menu` (Cancel to main menu) | An owned menu action scores 88.8147% vs 98.1199%; preserve existing exit/dialog/cleanup order. Selective menu results reach 89.3733% (Cancel) or 87.9836% (Join/both); combined success/menu scopes also lose. |
@@ -340,18 +340,18 @@ revisit when new source, lifetime or compiler-state evidence appears.
 | [`TMultiPlayerWindow::onWidgetDeselect`](../../src/multiplayerwindow.cpp) | `exit_dialog` (Successful Search) | An owned successful exit scores 94.0872% vs 98.1199%; preserve OnSearch and the existing result tail. Shared success flags reach 97.6022% for Host alone and 97.9836% for Search/both; width, lifetime and actual-helper-result controls stay lower. |
 | [`CSaveGameEdit::ignoreKey`](../../src/singleselectionwindow.cpp) | `ignore` (Shift-period rejection) | Direct return 97.5397%, do/continue 97.8413%, period fallthrough 97.8571%, against 100%. Rejection-default flags reach 93.6905%/94.1667%. Every form retains the live GetKeyState call. |
 | [`combatManager::DoBolt`](../../src/spells.cpp) | `done` (All bolts completed) | DC bComplete governs the draw pass. Inner break plus outer break/guard/continue scores 96.4526%; completed-arm ownership of the sole cleanup/reset/return reaches 97.6170%, against 100%. Reproduced after MirrorImage changed. |
-| [`swapManager::main`](../../src/swapmgr.cpp) | `show_secondary_skill` (Left secondary-skill popup) | Separate left/right assignments plus a shared skill-requested flag score 71.6782%. Combined selector 80.3929%, conditional left/right 83.6259%/83.4984%, against 84.0502%; preserve DC constructor/helper order. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Hall popup) | An independently owned popup scores 86.6755% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Mage Guild popup) | An independently owned popup scores 86.6195% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Castle popup) | An independently owned popup scores 86.6774% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Tavern popup) | An independently owned popup scores 88.4013% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Dock popup) | An independently owned popup scores 88.6837% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Marketplace popup) | An independently owned popup scores 88.4592% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Silo popup) | An independently owned popup scores 88.6132% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Blacksmith popup) | An independently owned popup scores 88.6379% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Extra 1 popup) | An independently owned popup scores 88.5200% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Extra 2 (Dungeon/Stronghold) popup) | An independently owned popup scores 88.6987% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
-| [`townManager::main`](../../src/townmgr.cpp) | `building_popup` (Special popup) | An independently owned popup scores 88.4172% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`swapManager::Main`](../../src/swapmgr.cpp) | `show_secondary_skill` (Left secondary-skill popup) | Separate left/right assignments plus a shared skill-requested flag score 71.6782%. Combined selector 80.3929%, conditional left/right 83.6259%/83.4984%, against 84.0502%; preserve DC constructor/helper order. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Hall popup) | An independently owned popup scores 86.6755% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Mage Guild popup) | An independently owned popup scores 86.6195% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Castle popup) | An independently owned popup scores 86.6774% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Tavern popup) | An independently owned popup scores 88.4013% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Dock popup) | An independently owned popup scores 88.6837% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Marketplace popup) | An independently owned popup scores 88.4592% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Silo popup) | An independently owned popup scores 88.6132% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Blacksmith popup) | An independently owned popup scores 88.6379% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Extra 1 popup) | An independently owned popup scores 88.5200% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Extra 2 (Dungeon/Stronghold) popup) | An independently owned popup scores 88.6987% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
+| [`townManager::Main`](../../src/townmgr.cpp) | `building_popup` (Special popup) | An independently owned popup scores 88.4172% vs 90.2738%. DC arms reach the common popup; keep its string/window lifetime. |
 
 The eleven town-popup sites were tested individually as well as together.
 All copied bodies score 73.3704%; popup-result flags with different widths,

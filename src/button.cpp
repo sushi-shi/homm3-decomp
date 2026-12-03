@@ -213,7 +213,7 @@ int button::main(message& msg)
             if (msg.id == MESSAGE_LEFT_BUTTON_UP
                 || msg.id == MESSAGE_RIGHT_BUTTON_UP)
                 break;
-            gpMouseManager->main(msg);
+            gpMouseManager->Main(msg);
             if (msg.id == MESSAGE_MOUSE_MOVE) {
                 short moveX = msg.codeX - parentWindow->x;
                 short moveY = msg.codeY - parentWindow->y;

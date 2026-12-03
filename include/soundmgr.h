@@ -146,11 +146,11 @@ public:
         DeleteCriticalSection(&section_MP3_change);
         DeleteCriticalSection(&section_MP3_name_change);
     }
-    virtual int open(int newPriority);
-    virtual void close();
+    virtual int Open(int newPriority);
+    virtual void Close();
     // baseManager's third pure slot. Declared so kb's InitMainClasses can
     // `new` this manager; the vftable at 0x63fe54 already carries the slot.
-    virtual int main(message& msg);
+    virtual int Main(message& msg);
     void initializeSamples();
     ds_memsample* MemorySample(sample* sPtr);
     int getSampleInfo(ds_memsample* inSample, short operation);

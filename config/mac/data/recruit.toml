@@ -19,7 +19,7 @@ mac_section = 1
 mac_offset = 0x5408
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Retail recruitUnit::Update and recruitUnit::open use .bss 0x69d5e8 for the sole recruit dialog pointer, defined without an initializer in this TU. Mac update reads the same active window directly from zero-filled TOC storage 1+0x5408 at 0:0x14f540 and 19 later sites; the Mac target has 72 total TOC uses of the cell and no loader pointer. CodeWarrior emits same-TU UDATA with a direct TOC reference, matching this ownership without supplying an initializer."
+evidence = "Retail recruitUnit::Update and recruitUnit::Open use .bss 0x69d5e8 for the sole recruit dialog pointer, defined without an initializer in this TU. Mac update reads the same active window directly from zero-filled TOC storage 1+0x5408 at 0:0x14f540 and 19 later sites; the Mac target has 72 total TOC uses of the cell and no loader pointer. CodeWarrior emits same-TU UDATA with a direct TOC reference, matching this ownership without supplying an initializer."
 
 [[data]]
 retail_va = 0x006aacb0
@@ -40,7 +40,7 @@ mac_section = 1
 mac_offset = 0x553568
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The source-owned CTurnDuration at remote.cpp DATA(0x0069d630) is external to recruit.cpp. Mac recruitUnit::main loads TOC 1+0x708 at 0:0x14fb78; its loader pointer targets zero-filled storage 1+0x553568 immediately before the retained IsExpired call at 0:0x14fb84. This binds its external start address without inferring full object layout or initialization."
+evidence = "The source-owned CTurnDuration at remote.cpp DATA(0x0069d630) is external to recruit.cpp. Mac recruitUnit::Main loads TOC 1+0x708 at 0:0x14fb78; its loader pointer targets zero-filled storage 1+0x553568 immediately before the retained IsExpired call at 0:0x14fb84. This binds its external start address without inferring full object layout or initialization."
 
 [[data]]
 retail_va = 0x0069d808
@@ -50,7 +50,7 @@ mac_section = 1
 mac_offset = 0x553580
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The source-owned g_dPlay pointer at remote.cpp DATA(0x0069d808) is external to recruit.cpp. Mac recruitUnit::main loads TOC 1+0x734 at 0:0x14fbb0; its loader pointer targets zero-filled storage 1+0x553580 immediately before GetNetMsgHandler. This binds the external pointer slot without supplying an initializer."
+evidence = "The source-owned g_dPlay pointer at remote.cpp DATA(0x0069d808) is external to recruit.cpp. Mac recruitUnit::Main loads TOC 1+0x734 at 0:0x14fbb0; its loader pointer targets zero-filled storage 1+0x553580 immediately before GetNetMsgHandler. This binds the external pointer slot without supplying an initializer."
 
 [[data]]
 retail_va = 0x006a7558

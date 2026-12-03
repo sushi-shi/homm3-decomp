@@ -30,7 +30,7 @@ DC_ADDRESS(0x09e520, 0x74)
 MAC_ADDRESS(0x0c3928, 0xdc)
 int executive::InitSystem()
 {
-    if (gpInputManager->open(-1))
+    if (gpInputManager->Open(-1))
         ShutDown(g_generalText->GetText(GENERAL_TEXT_INPUT_DEVICE_INITIALIZATION_ERROR));
     if (AddManager(gpMouseManager, -1))
         ShutDown(g_generalText->GetText(GENERAL_TEXT_MOUSE_INITIALIZATION_ERROR));
@@ -45,7 +45,7 @@ MAC_ADDRESS(0x0c3a04, 0xf0)
 void executive::ShutDownSystem()
 {
     g_shutDownDone = 1;
-    gpSoundManager->close();
+    gpSoundManager->Close();
     EarlyShutDownSystem();
 
     baseManager* thisManager = headManager;
@@ -59,7 +59,7 @@ void executive::ShutDownSystem()
         RemoveManager(gpWindowManager);
     if (gpMouseManager->status == baseManager::STATUS_ACTIVE)
         RemoveManager(gpMouseManager);
-    gpInputManager->close();
+    gpInputManager->Close();
 }
 
 VA(0x004b0a10, 0x10B)
@@ -112,7 +112,7 @@ int executive::AddManager(baseManager* newManager, int newPriority)
             newPriority = tailManager->priority + 1;
     }
     if (!newManager->status) {
-        if (newManager->open(newPriority))
+        if (newManager->Open(newPriority))
             return 3;
     }
     baseManager* current = tailManager;
@@ -147,7 +147,7 @@ void executive::RemoveManager(baseManager* killManager)
 {
     if (!killManager)
         return;
-    killManager->close();
+    killManager->Close();
     baseManager* prev = killManager->prevManager;
     if (!prev) {
         if (headManager == tailManager) {
@@ -249,7 +249,7 @@ void executive::MainLoop()
             if (currentManager->status == baseManager::STATUS_ACTIVE
                     && (msg.id != MESSAGE_MOUSE_MOVE
                         || currentManager != gpWindowManager)) {
-                switch (currentManager->main(msg)) {
+                switch (currentManager->Main(msg)) {
                     case MESSAGE_DISPATCH_CONSUME:
                         dispatch = 0;
                         break;

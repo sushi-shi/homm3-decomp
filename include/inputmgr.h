@@ -149,9 +149,9 @@ public:
 
     inputManager();
 
-    virtual int open(int kFilter);        // slot 0, 0x4ec4d0
-    virtual void close();                 // slot 1, 0x4ec540
-    virtual int main(message& msg);       // slot 2, 0x4ec560
+    virtual int Open(int kFilter);        // slot 0, 0x4ec4d0
+    virtual void Close();                 // slot 1, 0x4ec540
+    virtual int Main(message& msg);       // slot 2, 0x4ec560
     void Flush();
     message GetEvent();
     message PeekEvent();

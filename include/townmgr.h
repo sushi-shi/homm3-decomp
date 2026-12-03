@@ -931,9 +931,9 @@ public:
     void doUniversity();
     void handle_mage_guild_click();
     void SetHeroCommand();
-    virtual int open(int newPriority) OVERRIDE;  // slot 0, 0x5c63c0
-    virtual void close() OVERRIDE;  // slot 1, 0x5c71b0
-    virtual int main(message& msg) OVERRIDE;
+    virtual int Open(int newPriority) OVERRIDE;  // slot 0, 0x5c63c0
+    virtual void Close() OVERRIDE;  // slot 1, 0x5c71b0
+    virtual int Main(message& msg) OVERRIDE;
     void DoTownTavern();
 
 private:

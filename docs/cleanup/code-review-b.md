@@ -62,7 +62,7 @@ hand-applied names:
 
 | Site | Name |
 | --- | --- |
-| 800x600 desktop extents (window constructors, `heroWindowManager::open`, the fizzle clamps, `TPuzzleWindow`, `TAdventureMapWindow`) | `WINDOW_SCREEN_WIDTH/HEIGHT` |
+| 800x600 desktop extents (window constructors, `heroWindowManager::Open`, the fizzle clamps, `TPuzzleWindow`, `TAdventureMapWindow`) | `WINDOW_SCREEN_WIDTH/HEIGHT` |
 | `drawWindow(..., -65535, 65535)` (decimal spelling) | `WINDOW_ALL_WIDGETS_LOW/HIGH` |
 | `mouseManager` status stores and tests | `STATUS_ACTIVE` |
 | `GetBuildingName` index bases | `BUILDING_ID_TOWN_FIRST`, `BUILDING_ID_UPGRADE_FIRST` (the guards above them test those names) |
@@ -123,7 +123,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | Site | Bug |
 | --- | --- |
 | `creature_bank.cpp` `initialize_creature_bank_traits` | the guard admits a 13-row sheet (two headers and one row per bank), but the loop reads one row per bank level: 2 + 11 * 4 |
-| `soundmgr.cpp` `soundManager::open` | the bit-depth downgrade tests for 8-bit output and stores 8 again, so 16-bit output never retries at 8 bits and a failing 8-bit device retries forever |
+| `soundmgr.cpp` `soundManager::Open` | the bit-depth downgrade tests for 8-bit output and stores 8 again, so 16-bit output never retries at 8 bits and a failing 8-bit device retries forever |
 | `soundmgr.cpp` `ThreadStopMP3` | appends to the 50-entry `g_mp3ResumePositions` with no bound check |
 | `misc.cpp` `ReadPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
 | `misc.cpp` `get_available_disk_space` | the 32-bit product wraps once 4 GiB or more is free |

@@ -1444,7 +1444,7 @@ void TTownScreenWindow::UpdateTownLocators()
 // castle/citadel, the Legion artifacts, the horde building, the
 // generator bonus and the Grail. DC records the locals
 // help_text/right_text/iOffsetToMon/i/creature. The neighbouring
-// DoTownKnob/bonus_right_click helpers serve townManager::main.
+// DoTownKnob/bonus_right_click helpers serve townManager::Main.
 // Only positive extra growth enters the breakdown.
 // E:\gamedcs\townmgr.cpp:2562
 VA(0x005c5b40, 0x878)
@@ -1612,7 +1612,7 @@ void TTownScreenWindow::set_bonus_display(town* currTown)
 VA(0x005c63c0, 0x2E1)
 DC_ADDRESS(0x16b718, 0x2ca)
 MAC_ADDRESS(0x1be22c, 0x2f4)
-int townManager::open(int newPriority)
+int townManager::Open(int newPriority)
 {
     gpInputManager->Flush();
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:2733
@@ -2074,7 +2074,7 @@ void townManager::UnloadTown()
 VA(0x005c71b0, 0x9C)
 DC_ADDRESS(0x16c3e8, 0x130)
 MAC_ADDRESS(0x1bf404, 0x11c)
-void townManager::close()
+void townManager::Close()
 {
     UnloadTown();
     if (townWindow) {
@@ -4854,7 +4854,7 @@ void townManager::DrawTown(int update, int incFrame, bool drawHotspots)
 VA(0x005d3240, 0x19CF)
 DC_ADDRESS(0x175160, 0x14d2)
 MAC_ADDRESS(0x1d00c0, 0x19e4)  // anchor-caller(the three pure managers Open/Close/Main) + order-map(handle_hall_click 0x5d30d0 .. DoCommand 0x5d4c10) + anchor-callee(service_sounds/IsExpired/GetLocalPlayer) + arity(ret 4, message&)
-int townManager::main(message& msg)
+int townManager::Main(message& msg)
 {
     int exitFlag = 0;
     char cTemp[400];

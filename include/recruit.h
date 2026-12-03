@@ -219,9 +219,9 @@ public:
     // concrete, which is what `new recruitUnit(...)` at the fort page's
     // buy button and the refugee camp's frame-built one in events.obj
     // (0x4a4600) both need.
-    virtual int open(int newPriority) OVERRIDE;      // slot 0, 0x54fea0
-    virtual void close() OVERRIDE;                   // slot 1, 0x5502d0
-    virtual int main(message& msg) OVERRIDE;         // slot 2, 0x550940
+    virtual int Open(int newPriority) OVERRIDE;      // slot 0, 0x54fea0
+    virtual void Close() OVERRIDE;                   // slot 1, 0x5502d0
+    virtual int Main(message& msg) OVERRIDE;         // slot 2, 0x550940
 
     void Update(bool new_monster, long slot);
     void SetRolloverText(int codeY);

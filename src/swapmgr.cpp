@@ -843,7 +843,7 @@ int swapManager::DrawSwapWin()
 VA(0x005ae750, 0x3A2)
 DC_ADDRESS(0x15c66c, 0x3d8)
 MAC_ADDRESS(0x1a61d8, 0x478)  // full retail body +  dossier
-int swapManager::open(int newPriority)
+int swapManager::Open(int newPriority)
 {
     g_heroScreenDraggedArtifact.type = eArtifactNone;
     m_parent = new TSwapWindow(m_heroes);
@@ -1000,7 +1000,7 @@ CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
 VA(0x005aed20, 0x9B)
 DC_ADDRESS(0x15ca44, 0x98)
 MAC_ADDRESS(0x1a6650, 0x128)
-void swapManager::close()
+void swapManager::Close()
 {
     if (g_heroScreenDraggedArtifact.type != eArtifactNone)
     {
@@ -1522,7 +1522,7 @@ CHeroUpdateMsg::~CHeroUpdateMsg()
 VA(0x005afdf0, 0xABB)
 DC_ADDRESS(0x15d4ac, 0x986)
 MAC_ADDRESS(0x1a7954, 0xdc0)  // full retail dispatcher + DC dossier
-int swapManager::main(message& msg)
+int swapManager::Main(message& msg)
 {
     int exitFlag = 0;
     // Inferred binary carriers for the native Boolean click/shift formals.

@@ -267,9 +267,9 @@ public:
     swapManager(hero* leftHero, hero* rightHero);
 public:
     void Reset();
-    virtual int open(int newPriority);  // baseManager vtable slot 0
-    virtual void close();               // slot 1
-    virtual int main(message& msg);     // slot 2
+    virtual int Open(int newPriority);  // baseManager vtable slot 0
+    virtual void Close();               // slot 1
+    virtual int Main(message& msg);     // slot 2
     int DrawSwapWin();
     inline bool IsLeftHero();
     inline bool IsRightHero();

@@ -511,7 +511,7 @@ inputManager	m_bufferBusy	bufferBusy	normalized	renamed	DC CodeView member list 
 inputManager	m_currWidgetId	currWidgetID	normalized	renamed	DC CodeView member list of inputManager	include/inputmgr.h:127	1	1	
 inputManager	m_extendFlag	extendFlag	normalized	renamed	DC CodeView member list of inputManager	include/inputmgr.h:124	1	1	
 inputManager	m_keyCodeType	keyCodeType	normalized	renamed	DC CodeView member list of inputManager	include/inputmgr.h:123	4	1	
-inputManager	m_keyboardFilter	keyboardFilter	normalized	renamed	DC CodeView member list of inputManager	include/inputmgr.h:122	3	1	local/param keyboardFilter in inputManager::open; references other keyboardFilter in inputManager::open
+inputManager	m_keyboardFilter	keyboardFilter	normalized	renamed	DC CodeView member list of inputManager	include/inputmgr.h:122	3	1	local/param keyboardFilter in inputManager::Open; references other keyboardFilter in inputManager::Open
 inputManager	m_keyboardInstalled	keyboardInstalled	normalized	renamed	DC CodeView member list of inputManager	include/inputmgr.h:121	1	1	
 inputManager	m_mouseInstalled	mouseInstalled	normalized	renamed	DC CodeView member list of inputManager	include/inputmgr.h:115	1	1	
 inputManager	m_prevDialog	prevDialog	normalized	renamed	DC CodeView member list of inputManager	include/inputmgr.h:128	1	1	

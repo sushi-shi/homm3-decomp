@@ -328,7 +328,7 @@ void TRecruitWindow::add_creature_widgets(long start_x, long start_y, long name_
 VA(0x0054fea0, 0x42E)
 DC_ADDRESS(0x11994c, 0x398)
 MAC_ADDRESS(0x14eec8, 0x438)
-int recruitUnit::open(int newPriority)
+int recruitUnit::Open(int newPriority)
 {
     message msg;
     int resCost[NUM_RESOURCES];
@@ -453,7 +453,7 @@ int recruitUnit::open(int newPriority)
 VA(0x005502d0, 0x8C)
 DC_ADDRESS(0x119ce4, 0x80)
 MAC_ADDRESS(0x14f300, 0xcc)
-void recruitUnit::close()
+void recruitUnit::Close()
 {
     gpWindowManager->RemoveWindow(g_recruitWindow);
     delete g_recruitWindow;
@@ -744,7 +744,7 @@ int ExitRecruitUnit(message& msg)
 VA(0x00550940, 0xA08)
 DC_ADDRESS(0x11a30c, 0x970)
 MAC_ADDRESS(0x14fb54, 0xb8c)  // anchor-callee + switch-table bracket
-int recruitUnit::main(message& msg)
+int recruitUnit::Main(message& msg)
 {
     if (g_turnDuration.IsExpired()) {
         return ExitRecruitUnit(msg);

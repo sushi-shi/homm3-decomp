@@ -35,7 +35,7 @@ rva	function_count	class
 0x23a610	15	TAdventureOptionsWindow
 # retail 0x406e6f: ??0advManager@@QAE@XZ stores this vptr
 0x23a678	3	advManager
-# ??_7 site paired in order: 0x406fd0 ?open@advManager@@UAEHH@Z
+# ??_7 site paired in order: 0x406fd0 ?Open@advManager@@UAEHH@Z
 0x23a684	5	CAdvMgrNetMsgHandler
 # retail 0x41b07a: ??0CAdvPopup@@QAE@HHHHI@Z stores this vptr
 0x23a6a8	15	CAdvPopup
@@ -545,7 +545,7 @@ rva	function_count	class
 0x242428	9	TSwapWindow
 # ??_7 site paired in order: 0x5ae500 ??0swapManager@@QAE@PAVhero@@0@Z
 0x24244c	3	swapManager
-# ??_7 site paired in order: 0x5ae750 ?open@swapManager@@UAEHH@Z
+# ??_7 site paired in order: 0x5ae750 ?Open@swapManager@@UAEHH@Z
 0x242458	4	CSwapMgrNetMsgHandler
 # ??_7 site paired in order: 0x5b1790 ??0TSystemOptionsWindow@@QAE@XZ; 0x5b3040 ??1TSystemOptionsWindow@@UAE@XZ
 0x242468	15	TSystemOptionsWindow
@@ -577,7 +577,7 @@ rva	function_count	class
 0x243720	3	townManager
 # ??_7 site paired in order: 0x5c34d0 ??0TTownScreenWindow@@QAE@XZ; 0x5c58e0 ??1TTownScreenWindow@@UAE@XZ
 0x24372c	9	TTownScreenWindow
-# ??_7 site paired in order: 0x5c63c0 ?open@townManager@@UAEHH@Z
+# ??_7 site paired in order: 0x5c63c0 ?Open@townManager@@UAEHH@Z
 0x243750	5	CTownNetMsgHandler
 # ??_7 site paired in order: 0x5c8190 ??0TThievesGuildWindow@@QAE@H@Z; 0x5c9690 ??1TThievesGuildWindow@@UAE@XZ
 0x243764	15	TThievesGuildWindow

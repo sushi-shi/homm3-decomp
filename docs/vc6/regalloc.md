@@ -452,7 +452,7 @@ VC6 emits one of three forms per test:
 
 Retail's hall chains are B, B, D in `TBottomViewTown::TBottomViewTown`
 (0x4521f0), B, D in `townManager::SetupCastle` (0x461190, whose third test
-reads the other mask) and B, B, A in `townManager::main` (0x5d3240); the
+reads the other mask) and B, B, A in `townManager::Main` (0x5d3240); the
 castle chains beside them are A (B, A, A in TBottomViewTown). Our compile gives A, A, A for those hall chains and
 B for the first one or two castle tests. `game::SetupDynamicStuff`
 (0x51bd50) has the same two chains and both sides emit A throughout, so the

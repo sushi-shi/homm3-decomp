@@ -54,7 +54,7 @@ heroWindowManager::heroWindowManager()
 VA(0x006021b0, 0x114)
 DC_ADDRESS(0x19a840, 0x11a)
 MAC_ADDRESS(0x20d1a8, 0x10c)
-int heroWindowManager::open(int newPriority)
+int heroWindowManager::Open(int newPriority)
 {
     InitVideo();
 
@@ -89,7 +89,7 @@ int heroWindowManager::open(int newPriority)
 VA(0x006022d0, 0x46)
 DC_ADDRESS(0x19a95c, 0x62)
 MAC_ADDRESS(0x20d2b4, 0xac)
-void heroWindowManager::close()
+void heroWindowManager::Close()
 {
     if (status != STATUS_ACTIVE)
         return;
@@ -109,7 +109,7 @@ void heroWindowManager::close()
 VA(0x00602320, 0x36)
 DC_ADDRESS(0x19a9c0, 0x46)
 MAC_ADDRESS(0x20d360, 0x78)
-int heroWindowManager::main(message& msg)
+int heroWindowManager::Main(message& msg)
 {
     int result = 0;
 
@@ -128,7 +128,7 @@ DC_ADDRESS(0x19aa08, 0x16)
 MAC_ADDRESS(0x20d3d8, 0x2c)
 int heroWindowManager::ConvertToHover(message& msg)
 {
-    return main(msg);
+    return Main(msg);
 }
 
 VA(0x00602370, 0x3B)
@@ -142,7 +142,7 @@ int heroWindowManager::BroadcastMessage(int msgId, int msgCodeX, int msgCodeY, i
     msg.codeX = msgCodeX;
     msg.codeY = msgCodeY;
     msg.extra = msgExtra;
-    return main(msg);
+    return Main(msg);
 }
 
 // Original DC public AddWindow ends PAVheroWindow@@H_N: update is bool,
@@ -267,7 +267,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                         Process1WindowsMessage();
                         msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
-                        gpMouseManager->main(msg);
+                        gpMouseManager->Main(msg);
                         if (dialogWindow
                             && (msg.id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {
@@ -361,7 +361,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                         Process1WindowsMessage();
                         msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
-                        gpMouseManager->main(msg);
+                        gpMouseManager->Main(msg);
                         if (dialogWindow
                             && (msg.id != MESSAGE_MOUSE_MOVE
                                 || gbSendMouseMoveMessages)) {

@@ -24,7 +24,7 @@ typedef int (*TDialogHandler)(message& msg);
 enum EDialogReturnType {
     DIALOG_RETURN_TIMEOUT = 9999,
     // The exit button's id and reply in the windows that close without a
-    // choice. recruitUnit::open and close broadcast a dim and its undo to
+    // choice. recruitUnit::Open and close broadcast a dim and its undo to
     // this id in every window beneath the recruit dialog.
     DIALOG_RETURN_CLOSE = 0x7800,
     DIALOG_RETURN_CANCEL = 0x7801,
@@ -81,9 +81,9 @@ public:
     // bmpFizzleSource member name.
     Bitmap16Bit* bmpFizzleSource;
     heroWindowManager();
-    virtual int open(int newPriority);
-    virtual void close();
-    virtual int main(message& msg);
+    virtual int Open(int newPriority);
+    virtual void Close();
+    virtual int Main(message& msg);
     void AddWindow(heroWindow* newWindow, int newPriority,
                    bool update);
     void RemoveWindow(heroWindow* killWindow);

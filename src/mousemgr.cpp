@@ -157,7 +157,7 @@ VA_COMPGEN(0x0050cbc0, 0x2C, SCALAR_DELETING_DTOR, mouseManager)
 VA(0x0050cbf0, 0x4A)
 DC_ADDRESS(0x0fea80, 0x34)
 MAC_ADDRESS(0x216e8c, 0x88)
-int mouseManager::open(int newPriority)
+int mouseManager::Open(int newPriority)
 {
     bNoChangePointer = 0;
     Reset();
@@ -172,7 +172,7 @@ int mouseManager::open(int newPriority)
 VA(0x0050cc40, 0x38)
 DC_ADDRESS(0x0feab4, 0x46)
 MAC_ADDRESS(0x216f14, 0x7c)
-void mouseManager::close()
+void mouseManager::Close()
 {
     if (status != STATUS_ACTIVE)
         return;
@@ -206,7 +206,7 @@ void mouseManager::Reset()
 // Shares inputManager::Main's return-zero body.
 DC_ADDRESS(0x0feb18, 0x4)
 MAC_ADDRESS(0x216fb8, 0x8)
-int mouseManager::main(message& msg)
+int mouseManager::Main(message& msg)
 {
     return 0;
 }

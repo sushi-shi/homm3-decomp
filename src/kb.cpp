@@ -1106,7 +1106,7 @@ int oldmain()
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     SetupCDRom();
 
-    if (gpSoundManager->open(-1))
+    if (gpSoundManager->Open(-1))
         ShutDown((*g_generalText)[GENERAL_TEXT_SOUND_INITIALIZATION_ERROR]);
 
     if (giDebugLevel < 9)
@@ -1178,7 +1178,7 @@ int oldmain()
         }
     }
 
-    if (gpHighScoreManager->open(-1))
+    if (gpHighScoreManager->Open(-1))
         ShutDown("Initialization failed!");
 
     gpMouseManager->ShowPointer(false);
@@ -3256,7 +3256,7 @@ void ShutDown(const char* cInExitMessage)
         bInShutDown = true;
         gbClosingApp = 1;
         g_shutDownDone = 1;
-        gpSoundManager->close();
+        gpSoundManager->Close();
 
         if (cInExitMessage) {
             if (gpWindowManager && gpWindowManager->screenBitmap)

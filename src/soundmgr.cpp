@@ -160,7 +160,7 @@ void soundManager::initializeSamples()
 VA(0x005997d0, 0x2BF)
 DC_ADDRESS(0x14b240, 0x30)
 MAC_ADDRESS(0x218578, 0x160)  // vtable slot + Device: string
-int soundManager::open(int newPriority)
+int soundManager::Open(int newPriority)
 {
     m_currentTerrainMusic = 0xff;
     memset(&m_samples, 0,
@@ -261,7 +261,7 @@ int soundManager::open(int newPriority)
 VA(0x00599a90, 0xF1)
 DC_ADDRESS(0x14b270, 0x34)
 MAC_ADDRESS(0x2187f4, 0xf4)
-void soundManager::close()
+void soundManager::Close()
 {
     if (status == STATUS_ACTIVE) {
         gpSoundManager->m_playSounds = 1;
@@ -338,7 +338,7 @@ void soundManager::pauseSamples()
 // Shares the zero-return body.
 DC_ADDRESS(0x14b2a4, 0x4)
 MAC_ADDRESS(0x2188e8, 0x8)
-int soundManager::main(message& msg)
+int soundManager::Main(message& msg)
 {
     return 0;
 }

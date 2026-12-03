@@ -582,7 +582,7 @@ unsigned char combatManager::LoadWallTraitsTable()
 VA(0x00462a20, 0x83F)
 DC_ADDRESS(0x05d60c, 0x662)
 MAC_ADDRESS(0x06e220, 0x5c4)
-int combatManager::open(int newPriority)
+int combatManager::Open(int newPriority)
 {
     SAMPLE2 sample;
 
@@ -717,7 +717,7 @@ int combatManager::open(int newPriority)
 VA(0x00463260, 0x105)
 DC_ADDRESS(0x05dc70, 0x150)
 MAC_ADDRESS(0x06e7e4, 0x154)
-void combatManager::close()
+void combatManager::Close()
 {
     if (!IsQuickCombat())
         gpWindowManager->FadeScreen(1, 4, 1);

@@ -79,9 +79,9 @@ public:
     //   3 ??_GmouseManager 0x50cbc0, with ~mouseManager inlined into it.
     // The written destructor belongs in mousemgr.cpp (CodeView line 344);
     // its expansion inside a generated wrapper does not imply header ownership.
-    virtual int open(int newPriority);
-    virtual void close();  // slot 1, retail 0x50cc40
-    virtual int main(message& msg);  // slot 2, folded onto 0x4ec560
+    virtual int Open(int newPriority);
+    virtual void Close();  // slot 1, retail 0x50cc40
+    virtual int Main(message& msg);  // slot 2, folded onto 0x4ec560
     virtual ~mouseManager();
     void HidePointer();
     void ShowPointer(bool force);

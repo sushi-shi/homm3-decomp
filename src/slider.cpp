@@ -261,7 +261,7 @@ int slider::main(message& msg)
                 || msg.id == MESSAGE_RIGHT_BUTTON_UP)
                 break;
             PollSound();
-            gpMouseManager->main(msg);
+            gpMouseManager->Main(msg);
             if (msg.id == MESSAGE_MOUSE_MOVE) {
                 clickX = msg.codeX - parentWindow->x;
                 clickY = msg.codeY - parentWindow->y;

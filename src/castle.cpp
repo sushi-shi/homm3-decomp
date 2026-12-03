@@ -132,7 +132,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
                 // Residual: retail holds the 64-bit built mask in edx:edi
                 // across the first two tests and ANDs a copy of it, reloading
                 // the town for the third; ours holds the town and ANDs into
-                // the bit. TBottomViewTown's and townManager::main's hall
+                // the bit. TBottomViewTown's and townManager::Main's hall
                 // chains differ the same way. Byte-flat in all three:
                 // HasBuilding with its AND operands swapped, with an implicit
                 // bool return, and the table under its original name

@@ -8539,7 +8539,7 @@ void ResetRandomTownNames()
 
 // Original: game::CheckHeroConsistency; game.cpp:10132
 // The DC release body is empty; Mac keeps an empty body called by
-// townManager::open and philAI::DoAI.
+// townManager::Open and philAI::DoAI.
 DC_ADDRESS(0x0b7554, 0xc)
 MAC_ADDRESS(0x0e2410, 0x4)
 void game::CheckHeroConsistency()

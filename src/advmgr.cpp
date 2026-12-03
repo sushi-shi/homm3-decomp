@@ -629,7 +629,7 @@ advManager::advManager()
 VA(0x00406fd0, 0x7D6)
 DC_ADDRESS(0x006b24, 0x9c8)
 MAC_ADDRESS(0x0074c0, 0x84c)  // anchor-vtable
-int advManager::open(int newPriority)
+int advManager::Open(int newPriority)
 {
     int i;
     int j;
@@ -832,7 +832,7 @@ VA_COMPGEN(0x0057d160, 0x05, IMPLICIT_DTOR, CAdvMgrNetMsgHandler)
 VA(0x004077e0, 0x2D1)
 DC_ADDRESS(0x0074ec, 0x450)
 MAC_ADDRESS(0x007d0c, 0x3f4)  // anchor-vtable
-void advManager::close()
+void advManager::Close()
 {
     int i;
     int j;
@@ -1208,7 +1208,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
 VA(0x004087b0, 0x487)
 DC_ADDRESS(0x008644, 0x52a)
 MAC_ADDRESS(0x008c9c, 0x4a8)
-int advManager::main(message& msg)
+int advManager::Main(message& msg)
 {
     if (status == STATUS_SUSPENDED)
         return 0;
@@ -1905,7 +1905,7 @@ void advManager::ProcessRadarSelect(const message* msg)
                 dragMsg.codeY = advWindow->RadarWidget->y
                                 + advWindow->RadarWidget->width - 1;
 
-            gpMouseManager->main(dragMsg);
+            gpMouseManager->Main(dragMsg);
 
             int dragY = static_cast<int>(
                 (dragMsg.codeY - advWindow->RadarWidget->y) / radarScale);

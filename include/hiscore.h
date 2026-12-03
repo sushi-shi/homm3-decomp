@@ -37,9 +37,9 @@ struct HighScoreRec {
 
     highScoreManager();
     ~highScoreManager();
-    virtual int open(int newPriority);
-    virtual void close();
-    virtual int main(message& msg);
+    virtual int Open(int newPriority);
+    virtual void Close();
+    virtual int Main(message& msg);
 
     void ResetHighScores();
     void ViewHiScore();

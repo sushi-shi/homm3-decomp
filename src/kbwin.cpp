@@ -426,7 +426,7 @@ void GameTime::Delay(int interval)
 }
 
 // Original: InitVideo; kbwin.cpp:851
-// Empty hook; heroWindowManager::open still calls it.
+// Empty hook; heroWindowManager::Open still calls it.
 DC_ADDRESS(0x0e80b4, 0x30)
 MAC_ADDRESS(0x20fcdc, 0x4)
 void InitVideo()

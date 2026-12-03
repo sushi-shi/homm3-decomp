@@ -951,9 +951,9 @@ public:
     std::string BottomViewText;  // +0x3a8
 
     advManager();
-    virtual int open(int newPriority);
-    virtual void close();
-    virtual int main(message& msg);
+    virtual int Open(int newPriority);
+    virtual void Close();
+    virtual int Main(message& msg);
     void UpdateScreen(int bAllowIntermediateMouse, int bForceDraw);
     BlackBoxData* get_black_box(const ExtraInfoUnion* cell) const;
     TreasureData* get_treasure_data(NewmapCell* cell) const;

@@ -33,9 +33,9 @@ public:
     void SetStatus(short newStatus) { status = newStatus; }
 
     baseManager();
-    virtual int open(int) = 0;         // slot 0
-    virtual void close() = 0;          // slot 1
-    virtual int main(message& msg) = 0;  // slot 2, DC ?Main@...@@UAAHAAUmessage@@@Z
+    virtual int Open(int) = 0;         // slot 0
+    virtual void Close() = 0;          // slot 1
+    virtual int Main(message& msg) = 0;  // slot 2, DC ?Main@...@@UAAHAAUmessage@@@Z
 };
 SIZE(baseManager, 56);
 

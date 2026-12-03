@@ -150,7 +150,7 @@ inputManager::inputManager()
 VA(0x004ec4d0, 0x6D)
 DC_ADDRESS(0x0dd9e4, 0x4a)
 MAC_ADDRESS(0x10e10c, 0x78)
-int inputManager::open(int kFilter)
+int inputManager::Open(int kFilter)
 {
     memset(iBuffer, 0, sizeof(iBuffer));
     iTail = 0;
@@ -167,7 +167,7 @@ int inputManager::open(int kFilter)
 VA(0x004ec540, 0x1E)
 DC_ADDRESS(0x0dda30, 0x1e)
 MAC_ADDRESS(0x10e184, 0x24)
-void inputManager::close()
+void inputManager::Close()
 {
     if (status != STATUS_ACTIVE)
         return;
@@ -180,7 +180,7 @@ void inputManager::close()
 VA(0x004ec560, 0x5)
 DC_ADDRESS(0x0dda50, 0x4)
 MAC_ADDRESS(0x10e1a8, 0x8)
-int inputManager::main(message& msg)
+int inputManager::Main(message& msg)
 {
     return 0;
 }

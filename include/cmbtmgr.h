@@ -1112,7 +1112,7 @@ public:
     // ?DoVictory@combatManager@@QAAXH@Z (one int) and
     // ?show_looted_artifacts@combatManager@@AAAXAAV?$vector@Utype_artifact@@...@Z,
     void FreeArmies();
-    void close();
+    void Close();
     void InitializeArchers();
     void UpdateArmyLuckAndMorale();
     void DoVictory(int winningGroup);
@@ -1171,7 +1171,7 @@ public:
     // hex, moving stack and a byte sound-control flag.
     unsigned char applyMoatDamage(int hex, army* stack,
                                 unsigned char playSound);
-    int open(int newPriority);
+    int Open(int newPriority);
     void InitNonVisualVars();
     void SetupAndLoadObstacles();
     void DetermineCombatTerrain();
@@ -1827,7 +1827,7 @@ public:
     static float ComputeDamageModifier(int attack, int defense);
     unsigned char applyAzureDragonFear(army* selected);
     unsigned char actsBefore(const army* incumbent, const army* candidate);
-    virtual int main(message& msg);
+    virtual int Main(message& msg);
     int ProcessCombatMsg(message& msg);
     int ProcessNextAction(message& msg, bool automaticTurn);
     void SetCombatDirections(int hex);

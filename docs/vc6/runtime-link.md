@@ -57,7 +57,7 @@ is unchanged. That explains all seven formerly MAX-exact entries in this PR:
 
 | Function | Parent CUR | PR CUR | Parent MAX → PR MAX |
 | --- | ---: | ---: | ---: |
-| `advManager::main` | 99.7919% | 99.7919% | 100% → 99.7919% |
+| `advManager::Main` | 99.7919% | 99.7919% | 100% → 99.7919% |
 | `TCampaignBrief::~TCampaignBrief` | 62.7417% | 62.7417% | 100% → 62.7417% |
 | `combatManager::DrawFrame` | 98.0274% | 98.0274% | 100% → 98.0274% |
 | `TRmgTreasureGroup::canFitObject` | 87.4868% | 87.4868% | 100% → 87.4868% |
@@ -106,7 +106,7 @@ The trading dialogs retain their own separate window coordinates.
 `widget::onSleepChange` describes the retail-only virtual slot 12; its empty
 out-of-line definition and button's qualified base call remain intact. Removing
 the redundant `emptyText` local keeps `CHeroWindowEx::ProcessHover` exact, as do
-the corrected `heroWindowManager::open` and renamed button override.
+the corrected `heroWindowManager::Open` and renamed button override.
 
 Relative to the linked implementation above, this cleanup changes exact MAX
 from 4,241 to 4,237. Three losses reset unchanged lower CUR scores after a
