@@ -813,98 +813,6 @@ static void moveAllHeroes(long player_id, long* danger_zones)
     gpAdvManager->demobilizeCurrHero(false, true);
 }
 
-VA(0x00526c70, 0x48)
-DC_ADDRESS(0x10f22c, 0xca)
-MAC_ADDRESS(0x140d40, 0x78)  // paired native overload; claim owns the definition
-int aiResourceCost(const playerData* player, const int* resources)
-{
-    int value = 0;
-    for (int resource = 0; resource < NUM_RESOURCES; resource++)
-        value += resources[resource] * player->ai.resource_value[resource];
-    return value;
-}
-
-VA(0x00526cc0, 0x55)
-DC_ADDRESS(0x10f2f8, 0x84)
-MAC_ADDRESS(0x140db8, 0x38)  // paired native overload; claim owns the definition
-int aiResourceCost(long player_id, const int* resources)
-{
-    return aiResourceCost(&gpGame->player[player_id], resources);
-}
-
-// The AI's spell-appraisal curve, one 32-byte row per "times castable"
-// step.  Retail reaches all four columns off the same 32-byte stride
-// (`row << 5` plus 0x640398 / +8 / +0x10 / +0x18), so it is ONE array of
-// four-double rows, not four arrays: get_damage_spell_value walks column
-// `threshold` to pick a row and then evaluates `slope * ratio +
-// intercept` out of that same row, while both it and the summoning arm
-// of get_raw_spell_value index column `cast_curve` by the (clamped)
-// cast count.  Rows 1..12 of the slope/intercept pair are continuous at
-// their own thresholds, which is what makes this a piecewise-linear
-// curve rather than four unrelated tables.
-DATA(0x00640398)
-static const struct {
-    double m_castCurve;
-    double m_threshold;
-    double m_slope;
-    double m_intercept;
-} g_spellValueCurve[14] = {
-    { 0.0,  4.8,   0.0,   4.0   },
-    { 0.83, 1.557, 0.5,   1.6   },
-    { 1.53, 0.752, 0.987, 0.842 },
-    { 2.11, 0.433, 1.452, 0.492 },
-    { 2.59, 0.275, 1.888, 0.303 },
-    { 2.99, 0.186, 2.291, 0.192 },
-    { 3.33, 0.131, 2.657, 0.124 },
-    { 3.6,  0.095, 2.986, 0.081 },
-    { 3.84, 0.071, 3.277, 0.053 },
-    { 4.03, 0.054, 3.353, 0.035 },
-    { 4.19, 0.041, 3.755, 0.023 },
-    { 4.33, 0.032, 3.947, 0.016 },
-    { 4.44, 0.025, 4.112, 0.01  },
-    { 4.53, 0.0,   4.53,  0.0 }
-};
-
-// Original: type_spellvalue::get_summoning_value; philai.cpp:1529
-// Both builds cap the damage ratio, then the cast-count curve contribution.
-// Inlined in getRawSpellValue's summoning arm.
-DC_ADDRESS(0x10f94c, 0x136)
-MAC_ADDRESS(0x1413ac, 0xb0)
-long type_spellvalue::getSummoningValue(long damage, long times_castable) const
-{
-    double damage_ratio = static_cast<double>(damage * 10);
-    damage_ratio /= static_cast<double>(stack_value);
-    if (damage_ratio > 0.9)
-        damage_ratio = 0.9;
-    if (times_castable >= 14)
-        times_castable = 13;
-    double knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
-    if (knowledge_limit > 3.9)
-        knowledge_limit = 3.9;
-    return static_cast<long>(static_cast<double>(stack_value) * knowledge_limit);
-}
-
-// E:\\gamedcs\\philai.cpp:1610. Dreamcast preserves this helper boundary,
-// its one type_creature_value local, the seven-slot scan, push_back and the
-// descending sort; inlined into the constructor.
-DC_ADDRESS(0x10fc6c, 0x84)
-MAC_ADDRESS(0x141658, 0xd0)
-void type_spellvalue::fillCreatureValueList()
-{
-    type_creature_value creature;
-    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        creature.type = our_hero->heroArmy.armies[i];
-        if (creature.type != eCreatureNone) {
-            creature.amount = our_hero->heroArmy.numTroops[i];
-            creature.value = akCreatureTypeTraits[creature.type].AI_value
-                * creature.amount;
-            list.push_back(creature);
-        }
-    }
-    std::sort(list.begin(), list.end(),
-              std::greater<type_creature_value>());
-}
-
 // E:\gamedcs\philai.cpp:1699.  The what-if probe AI_set_hero_bonuses runs
 // six times: bump the valuer's power/duration/mana, re-ask the best spell
 // value, restore, and report the delta against the caller's baseline.
@@ -2293,6 +2201,25 @@ VA(0x00526a90, 0x1d4)
 MAC_ADDRESS(0x1408f0, 0x270)
 static hero* determineHeroToMove(int player_id, unsigned char* is_last_hero);
 
+VA(0x00526c70, 0x48)
+DC_ADDRESS(0x10f22c, 0xca)
+MAC_ADDRESS(0x140d40, 0x78)  // paired native overload; claim owns the definition
+int aiResourceCost(const playerData* player, const int* resources)
+{
+    int value = 0;
+    for (int resource = 0; resource < NUM_RESOURCES; resource++)
+        value += resources[resource] * player->ai.resource_value[resource];
+    return value;
+}
+
+VA(0x00526cc0, 0x55)
+DC_ADDRESS(0x10f2f8, 0x84)
+MAC_ADDRESS(0x140db8, 0x38)  // paired native overload; claim owns the definition
+int aiResourceCost(long player_id, const int* resources)
+{
+    return aiResourceCost(&gpGame->player[player_id], resources);
+}
+
 // Complete's computer-owner purchase wrapper; its declaration belongs to
 // philai.h with this definition. Retail buy_building calls it, then tests
 // builtThisTurn; DC buy_building has no computer-owner trading path.
@@ -2301,6 +2228,83 @@ MAC_ADDRESS(0x140df0, 0x2c)  // anchor-callee type_AI_player::trade_resources + 
 void tradePlayerResources(int playerId, int* costs, int flag)
 {
     g_aiPlayers[playerId].tradeResources(costs, flag);
+}
+
+// The curve is defined here, with the class that reads it: retail's .rdata
+// holds it (0x640398) behind getSkillValue's two local tables (0x640380,
+// 0x64038c) and ahead of g_legionArtifacts (0x640558), so its definition
+// follows getSkillValue (0x524690) in the source.
+// The AI's spell-appraisal curve, one 32-byte row per "times castable"
+// step.  Retail reaches all four columns off the same 32-byte stride
+// (`row << 5` plus 0x640398 / +8 / +0x10 / +0x18), so it is ONE array of
+// four-double rows, not four arrays: get_damage_spell_value walks column
+// `threshold` to pick a row and then evaluates `slope * ratio +
+// intercept` out of that same row, while both it and the summoning arm
+// of get_raw_spell_value index column `cast_curve` by the (clamped)
+// cast count.  Rows 1..12 of the slope/intercept pair are continuous at
+// their own thresholds, which is what makes this a piecewise-linear
+// curve rather than four unrelated tables.
+DATA(0x00640398)
+static const struct {
+    double m_castCurve;
+    double m_threshold;
+    double m_slope;
+    double m_intercept;
+} g_spellValueCurve[14] = {
+    { 0.0,  4.8,   0.0,   4.0   },
+    { 0.83, 1.557, 0.5,   1.6   },
+    { 1.53, 0.752, 0.987, 0.842 },
+    { 2.11, 0.433, 1.452, 0.492 },
+    { 2.59, 0.275, 1.888, 0.303 },
+    { 2.99, 0.186, 2.291, 0.192 },
+    { 3.33, 0.131, 2.657, 0.124 },
+    { 3.6,  0.095, 2.986, 0.081 },
+    { 3.84, 0.071, 3.277, 0.053 },
+    { 4.03, 0.054, 3.353, 0.035 },
+    { 4.19, 0.041, 3.755, 0.023 },
+    { 4.33, 0.032, 3.947, 0.016 },
+    { 4.44, 0.025, 4.112, 0.01  },
+    { 4.53, 0.0,   4.53,  0.0 }
+};
+
+// Original: type_spellvalue::get_summoning_value; philai.cpp:1529
+// Both builds cap the damage ratio, then the cast-count curve contribution.
+// Inlined in getRawSpellValue's summoning arm.
+DC_ADDRESS(0x10f94c, 0x136)
+MAC_ADDRESS(0x1413ac, 0xb0)
+long type_spellvalue::getSummoningValue(long damage, long times_castable) const
+{
+    double damage_ratio = static_cast<double>(damage * 10);
+    damage_ratio /= static_cast<double>(stack_value);
+    if (damage_ratio > 0.9)
+        damage_ratio = 0.9;
+    if (times_castable >= 14)
+        times_castable = 13;
+    double knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
+    if (knowledge_limit > 3.9)
+        knowledge_limit = 3.9;
+    return static_cast<long>(static_cast<double>(stack_value) * knowledge_limit);
+}
+
+// E:\\gamedcs\\philai.cpp:1610. Dreamcast preserves this helper boundary,
+// its one type_creature_value local, the seven-slot scan, push_back and the
+// descending sort; inlined into the constructor.
+DC_ADDRESS(0x10fc6c, 0x84)
+MAC_ADDRESS(0x141658, 0xd0)
+void type_spellvalue::fillCreatureValueList()
+{
+    type_creature_value creature;
+    for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
+        creature.type = our_hero->heroArmy.armies[i];
+        if (creature.type != eCreatureNone) {
+            creature.amount = our_hero->heroArmy.numTroops[i];
+            creature.value = akCreatureTypeTraits[creature.type].AI_value
+                * creature.amount;
+            list.push_back(creature);
+        }
+    }
+    std::sort(list.begin(), list.end(),
+              std::greater<type_creature_value>());
 }
 
 // E:\gamedcs\philai.cpp:1339

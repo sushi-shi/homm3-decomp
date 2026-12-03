@@ -214,19 +214,6 @@ DATA(0x0069cb00) TCategorySlotTraits g_category5SlotTraits(5);
 
 } // namespace
 
-// Retail 0x640288, fifteen relocations in the initializer order above.
-DATA(0x00640288)
-TObjectSlotTraits* const apObjectSlotTraits[OBJECT_SLOT_TRAITS_COUNT] = {
-    &g_dirtSlotTraits,         &g_sandSlotTraits,
-    &g_grassSlotTraits,        &g_snowSlotTraits,
-    &g_swampSlotTraits,        &g_roughSlotTraits,
-    &g_subterraneanSlotTraits, &g_lavaSlotTraits,
-    &g_waterSlotTraits,        &g_allTerrainSlotTraits,
-    &g_category1SlotTraits,    &g_category2SlotTraits,
-    &g_category3SlotTraits,    &g_category4SlotTraits,
-    &g_category5SlotTraits
-};
-
 // Loki's retained _getAImageInfo symbol and class declaration identify this
 // static member; its sole caller is setImageName.
 VA_AT(h3maped, 0x0049062d, 0x3d)
@@ -310,6 +297,21 @@ TObjectType& TObjectType::setImageName(
     _m_shadowMask = aImageInfo[_m_imageNum]._m_shadowMask;
     return *this;
 }
+
+// Retail 0x640288, fifteen relocations in the traits objects' initializer
+// order. Defined behind setImageName: retail's .rdata holds that function's
+// maskExtension (0x640280) between kMaxObjHeight (0x64027c) and this table.
+DATA(0x00640288)
+TObjectSlotTraits* const apObjectSlotTraits[OBJECT_SLOT_TRAITS_COUNT] = {
+    &g_dirtSlotTraits,         &g_sandSlotTraits,
+    &g_grassSlotTraits,        &g_snowSlotTraits,
+    &g_swampSlotTraits,        &g_roughSlotTraits,
+    &g_subterraneanSlotTraits, &g_lavaSlotTraits,
+    &g_waterSlotTraits,        &g_allTerrainSlotTraits,
+    &g_category1SlotTraits,    &g_category2SlotTraits,
+    &g_category3SlotTraits,    &g_category4SlotTraits,
+    &g_category5SlotTraits
+};
 
 VA(0x00514960, 0xAD)
 MAC_ADDRESS(0x223dcc, 0x80)
