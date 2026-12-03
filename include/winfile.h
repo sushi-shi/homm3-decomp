@@ -79,7 +79,7 @@ public:
     char* getLastError();  // dc 0x1984d0, no retail body
 
 protected:
-    char m_lastError[256];
+    char sLastError[256];
     unsigned char open;
 
     void updateError(char* errorText);  // dc 0x1984d8, no retail body
