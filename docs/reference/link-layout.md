@@ -87,8 +87,8 @@ not split objects. `objecttype`'s precompiled part also held `<iostream>`
 after `terrain.h`. Where the masks land is arithmetic over the bytes of
 function bodies ahead of `terrain.h` in the precompiled part; the table of
 what each of the six objects requires is in runtime-link, "The back end
-merges two streams by offset". `objecttype`, `rmg_river`, `rmg_road` and
-`rmg_voronoi` compile that way; `rmg` and `rmg_terrain` do not yet.
+merges two streams by offset". All six compile that way; `rmg_voronoi`'s
+precompiled part is not retail's yet (see the table).
 
 ### Inferred choices in those include blocks
 
@@ -100,8 +100,10 @@ the choice is listed here, to be revisited together.
 | source | window (bytes of bodies ahead of `terrain.h`) | filled by | what would replace it |
 | --- | --- | --- | --- |
 | `objecttype.cpp` | 61,402 to about 62,800; `<map>`, `<string>`, `<vector>` give 60,971 | `exceptions.h` (1,013) ahead of `terrain.h` | the original text of `terrain.h` ahead of its masks (lines 1 to 69 of `E:\gamedcs\terrain.h`) or of `ObjectType.h`'s includes; any 430 to 1,850 bytes give the same object |
-| `rmg_river.cpp`, `rmg_road.cpp` | above 59,400 (behind the source's whole stream) | `terrain.h` as the last include of the block | the include that carried `terrain.h` in `rmg.h`'s tree (see below); every position behind 59,400 gives the same object |
-| `rmg_voronoi.cpp` | 61,000 to 68,000, and `rmg.h` outside the precompiled part | not satisfied: `terrain.h` is last and `rmg.h` precompiled, so the guard precedes the masks and `TRmgVector`'s operators are deferred | a block that ends ahead of `rmg.h` |
+| `rmg.cpp` | 81,428 to 81,616 (four masks behind `TRmgTreasureGroup::canFitObject`, `tryAddObject` at 82,180 of the source's stream, six masks; a mask is 188); the includes ahead of `rmg.h` give 80,405 | `exceptions.h` (1,193 there) ahead of `rmg.h` | the same unknown as in `objecttype.cpp`: 1,023 to 1,211 bytes of bodies read ahead of `terrain.h`'s masks. This window lies inside `objecttype.cpp`'s (431 to 1,829), so one piece of text ahead of the masks would serve both; this tree's helper headers (`bitset_iterator.h`, `packed_bits.h`, `homm3_minmax.h`) and a 16-byte marker per header file are part of the 80,405, so the amount still owed is this tree's, not the original's |
+| `rmg_river.cpp`, `rmg_road.cpp` | above 59,400 (behind the source's whole stream, whose last function is the guard at 57,744) | nothing: `rmg.h` reads `terrain.h` behind `<string>` and `<vector>`, which puts the first mask at 60,985 | not an inferred choice any more. Positions behind 59,400 do not all give the same object: `lineplacement.h`'s inline `~TRiverOp` and `~TRoadOp` stand at 93,757 of the precompiled stream, so a mask position below that gives guard, masks, destructor (now) and one above it gives guard, destructor, masks (`terrain.h` as the last include, until 2026-12-03). Retail folds that destructor into `~TRiverPlacementOp` and shows no body behind the masks, so it does not decide between the two |
+| `rmg_terrain.cpp` | ten masks behind `~TRmgTerrainPainter` (0x5b76f0), ahead of the template tail | nothing: `rmg.h` through `rmg_terrain.h` puts the first mask at 74,945, and the ten come out in that gap | not an inferred choice. The bounds recorded earlier (88,400 to 113,500, with 96,500 for `terrain.h` at the top of `objecttype.h`) were taken with another include order and have not been derived again for this one |
+| `rmg_voronoi.cpp` | 61,000 to 68,000, and `TRmgVector`'s operators and `getRmgSquaredDistance` either outside the precompiled part or ahead of offset 8,700 in it | the masks are met (66,333, through `rmg.h`); the operators are not: they are `rmg.h`'s, 26,300 behind the masks, and are deferred to the object's tail | the header that declared `TRmgPoint` and `TRmgVector` with their inline operators, read ahead of `<string>` and `<vector>` (see "The Voronoi source" below) |
 
 Tested and rejected (2026-12-03): "`objecttype.h` includes `terrain.h`". It
 would explain the three objects whose masks stand directly ahead of that
@@ -115,15 +117,74 @@ rmg_support reach it and run none; h3maped, 9 run them without it and 11
 reach it through `Hero.h`, `GameMap.h` or `GameObject.h` and run none;
 h3ccmped runs no masks at all and 8 of its sources reach it through `Hero.h`
 and `GameObject.h`. Too many exceptions, with original-looking chains.
-What does fit all three images: `rmg.h` reads `terrain.h` directly ahead of
-`objecttype.h`. Every source that reaches `rmg.h` runs the masks in retail
-(game: rmg, rmg_terrain, rmg_river, rmg_road, rmg_voronoi,
-random_object_placer, singleselectionwindow, singleselectionpopups,
-scenarioinfo; h3maped: the same rmg sources; h3ccmped: none reaches it),
-with one exception, rmg_support, whose include of `rmg.h` is this tree's
-(retail's object there is the line-placement source). Not applied yet: it
-gives `rmg_terrain` its masks (K 96.5 KB, window 88.4 to 113.5), and `rmg`
-needs its window of 160 bytes met besides.
+What does fit all three images, and is applied: `rmg.h` reads `terrain.h`
+directly ahead of `objecttype.h`. Checked against retail's initializer
+tables, not against include reach alone (2026-12-03; the mask runs of each
+image located by their code, ten consecutive entries of 89, 96, 97 and
+seven of 95 bytes in the game and ten 39-byte bodies 0x2c apart in the map
+editor, and named by the claimed functions around them):
+
+| image | mask runs | sources that reach `rmg.h` | of those, no run in retail | runs without reaching `rmg.h` |
+| --- | --- | --- | --- | --- |
+| game | 90 | rmg (0x5357e0, deferred), random_object_placer (0x54df90), rmg_river (0x55ef20), rmg_road (0x55f490), rmg_terrain (0x5b7900), rmg_voronoi (0x5fdf50), singleselectionpopups, singleselectionwindow, scenarioinfo | none | 81: every other object with a run includes `terrain.h` itself |
+| h3maped | 116 | rmg (0x499bfb), random_object_placer (0x4af2b0), rmg_river (0x4b39db), rmg_road (0x4b4041), rmg_terrain (0x4ba6b5), rmg_voronoi (0x4cc3fa) | none | 110 |
+| h3ccmped | 0 | none | none | none |
+
+The line-placement source (`rmg_support`, game 0x4f9be0, map editor
+0x4587ed) runs no masks in either image: the game's table has nothing
+between levelupwindow's run (0x4f84b0) and mainmenu's (0x4faed0), the map
+editor's nothing between 0x45804c and 0x458fb1. Its include of `rmg.h` was
+this tree's and is gone, with `tiles.h`, which forwards to `rmg.h`; it
+reads `lineplacement.h`, `rmg_terrain_tile.h` and `TilePoint.h`, and names
+`<string>` itself for the guard that ends its game object (0x4fa570). The sources that read `rmg.h` no longer include
+`terrain.h` themselves, except the three selection-screen sources and the
+editor's `random_object_placer.cpp`, where the second include is inert.
+`build/layoutC/yx/retailmasks.py` (layout lane, ignored) prints the sets.
+
+In `rmg`'s precompiled stream two header bodies still stand later than
+retail's: `TTerrainPlacementOp::TAbstractMap`'s destructor (retail 5.7 to
+6.7 KB behind the first mask, 0x5361a0; here 27.3 KB) and
+`type_random_map::getMapItem` (retail 21.3 to 22.0 KB, 0x5378e0; here
+36.0 KB). So in the original `rmg.h` `terrainplacement.h` followed
+`objecttype.h` at once (masks 1.9 KB, `objecttype.h` 4.0 KB), and 14.0 to
+14.7 KB of the bodies this tree reads between the masks and
+`type_random_map` were not there; `mapcell.h` alone is 14,261, which
+`advmgr_objects.h` brings in. Not applied: it reorders the includes of a
+header nine game units read.
+
+### The Voronoi source
+
+Retail's `rmg_voronoi` object keeps `TRmgVector`'s operators and
+`getRmgSquaredDistance` in place, each behind its first caller (0x5fdb10,
+0x5fdcb0, 0x5fdd40), while the masks stand behind its last template body.
+A precompiled inline body is emitted behind its caller only when the
+source's stream has already passed its offset; the callers stand below
+8,700. Two readings satisfy that, and retail does not choose between them:
+
+- The whole include block was precompiled and the point and vector types
+  stood in a header of their own, read ahead of `<string>` and `<vector>`
+  (58.5 KB together) and so ahead of the masks at 61 to 68 KB; `rmg.h` read
+  that header too. This keeps "`rmg.h` reads `terrain.h`" as the only route
+  to the masks.
+- The precompiled part ended ahead of `rmg.h`, whose whole tree (about
+  50 KB) then opens the source's stream and pushes the masks' place to 111
+  to 118 KB. That needs a precompiled part with `terrain.h` in it and that
+  much ahead of the masks, which the Voronoi source's own includes do not
+  have: a `.pch` left by another source and reused (`/YX` reuses one whose
+  header list is a prefix of the source's includes). The terrain-placement
+  source is the only one whose window as first measured (88.4 to 113.5
+  KB) overlaps, at 111 to 113.5 KB, and it is the `/YX` source compiled before this one if the
+  six were compiled in name order with one `.pch`. But its include list
+  would then have to be the opening of the Voronoi source's, and hold
+  `terrain.h` without `rmg.h`, while `rmg_terrain`'s masks stand directly
+  ahead of `objecttype.h`'s bodies as `rmg`'s do. The same reuse does not
+  explain `rmg`'s window: the `/YX` source ahead of `rmg` is `objecttype`,
+  whose precompiled part holds `<iostream>`'s two initializers, and `rmg`
+  does not run them, so `rmg` wrote its own `.pch`.
+
+Not applied: the first reading moves 250 lines of `rmg.h` into a new
+header, the second needs the terrain-placement source's original include
+block.
 
 ## Seer hut: two objects
 

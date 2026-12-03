@@ -984,6 +984,15 @@ unchanged function (its MAX holds), but it combines with any token change in
 the same build: DoCombat's first measurement coincided with a rename inside
 it, so its MAX reset to the dipped CUR. Build header-declaration cleanups
 separately from renames, and check them with all-units builds of every image.
+A header file counts by itself (2026-12-03): `enum hero_seqid` moved out of
+`hero.h` into a header of its own that `hero.h` includes at the very place
+where the enum stood, with the line numbers behind it kept, takes `events`'
+exact `advManager::ReceiveHeroTownData` to 99.98%; the same enum appended to
+the last header `hero.h` already reads ahead of that place changes nothing.
+And writing an in-class inline body out of line shifts the count for every
+reader of the header: `rmg.h`'s three constructors and one added destructor
+declaration take `singleselectionwindow`'s `CEnterNameEdit::onKillFocus` from
+100 to 99.87% (two locals swap stack slots), each sub-edit alone as well.
 
 ### C9. Measurement hygiene the corpus depends on (model-training caveats)
 objdiff fuzzy gives partial credit for a differing displacement (a 97%

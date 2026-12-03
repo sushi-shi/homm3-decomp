@@ -165,6 +165,22 @@ see the note in cspriteframe.cpp), with `<string>` forced or precompiled
 `gzfile`, `tiles` and `log` have no guard in retail, so they did not see
 the header at all.
 
+Six more game objects take the forced header (2026-12-03): `font`,
+`csprite`, `palette`, `sample`, `resource` and `csequence`. Both editors
+link the same six from the Libraries archive and neither retail image runs
+a guard for them, while the game's objects do (0x4b6190, 0x47c240,
+0x5235e0, 0x566ea0, 0x5587b0, 0x47b8d0). So the sources reach no
+`<istream>` themselves. They did here: `<string>` or `<bitset>` written
+into four of them, `font.h`'s `<string>` (its `std::vector<std::string>&`
+parameter needs only `<vector>`, whose `<stdexcept>` brings `<xstring>`),
+and `hero.h` in csprite.cpp for `hero_seqid`. Without those and on the
+forced profile every function of the six stays exact in all three images,
+the game objects keep their guard and the twelve editor objects have none.
+A header added for `hero_seqid` alone was measured and dropped: a new
+header file shifts the declaration count of every `hero.h` reader by
+itself (behavior catalog C15), so the enum stands at the end of
+`herotraits.h`, the last header `hero.h` reads ahead of it.
+
 `homm3 verify link-diff` pairs these functions between the two images and
 `--detail initializers` lists, per unit, those only one image runs. A
 guard inside one of our units' retail ranges marks a boundary between two
@@ -306,8 +322,8 @@ that includes `terrain.h` parsed it outside any precompiled part, since its
 masks open its code. The Dreamcast roster has a module
 `DC_precompiledheaders` and `includes.h` includes that header there, so a
 project-wide precompiled header existed; whether the other game objects
-used one (with `terrain.h` after it) is open. The build profile for the
-six units has not been changed.
+used one (with `terrain.h` after it) is open. The six units compile on the
+`game_o2_mt_gr_windows_yx` profile (next section).
 
 ### The back end merges two streams by offset
 
@@ -390,18 +406,35 @@ In `objecttype`, `rmg` and `rmg_terrain` the masks stand directly ahead of
 `objecttype.h`'s bodies, so in these sources `terrain.h` was read at the top
 of that header or just before it. `objecttype` is applied (2026-12-03): the
 masks and `<iostream>`'s pair are at retail's place and pair with it (the
-deleting destructor is not, see objecttype.cpp). `rmg_terrain` reaches `objecttype.h` only
-through `rmg_terrain.h`, so no line of the source can carry the include (K
-would be 43 KB ahead of that header and 121 KB behind it); with the include
-inside `objecttype.h` K is 96.5 KB and the masks land right. `rmg` needs K
-22.1 KB lower than this tree's headers give (101.7 KB), that is `objecttype.h`
-reached ahead of about 22 KB of game-header bodies (`mapcell.h`, `struct.h`,
-`town.h`, `widget.h` together are 21,977) and 6 to 7 KB more between
-`terrainplacement.h` and `type_random_map`; the window is 160 bytes wide,
-several header orders satisfy it, and none is applied. The obstacle to
-putting the include into `objecttype.h` is `kbwin`: it reaches that header
-through `game.h` and `advmgr_objects.h` and runs no masks in retail, so one
-of those two includes is not original.
+deleting destructor is not, see objecttype.cpp). For the other five the
+include is `rmg.h`'s: `rmg.h` reads `terrain.h` directly ahead of
+`objecttype.h` (the test against all three images' initializer tables is in
+[link layout](../reference/link-layout.md)). Applied 2026-12-03, with `rmg`
+and `rmg_terrain` on the `/YX` profile as well:
+
+- `rmg_terrain`: first mask at 74,945, the ten behind
+  `~TRmgTerrainPainter` as in retail (the table's 88,400 to 113,500 was
+  measured with another include order and is not derived again).
+- `rmg`: the includes ahead of `rmg.h` put the first mask at 80,405 and all
+  ten between `canFitObject` and `tryAddObject`; retail's four, function,
+  six needs 81,428 to 81,616 (the table's 79,480 to 79,640 was measured
+  before `~TRmgMapItem` and three constructors were written out of `rmg.h`
+  into the source, which moves both streams). `exceptions.h` ahead of
+  `rmg.h` adds 1,193 and gives retail's split; it is an inferred choice,
+  listed with `objecttype`'s in link layout, and both windows admit the
+  same 1,023 to 1,211 bytes.
+- `rmg_river`, `rmg_road`: first mask at 60,985, behind the guard (57,744):
+  guard, ten masks, then `lineplacement.h`'s inline destructor, where
+  `terrain.h` as the last include gave guard, destructor, masks. Retail
+  folds that destructor and shows guard, masks.
+- `rmg_voronoi`: first mask at 66,333, inside its window, but `rmg.h`'s
+  `TRmgVector` operators stay deferred; the two readings of that are in
+  link layout, "The Voronoi source".
+
+Two header bodies of `rmg`'s precompiled stream remain late
+(`TTerrainPlacementOp::TAbstractMap`'s destructor and
+`type_random_map::getMapItem`): `rmg.h`'s include order between the masks
+and `type_random_map` is not retail's yet, see link layout.
 
 ## Library data rows in link-diff are not source
 
