@@ -1302,7 +1302,7 @@ MAC_ADDRESS(0x212fd8, 0x50)
 CAnimatedDlg::CAnimatedDlg()
     : CTextDialog(0x12)
 {
-    m_sprite = NULL;
+    m_pSprite = NULL;
     m_spriteFrame = 0;
     m_lastTick = 0;
     m_palUpdated = 0;
@@ -1317,8 +1317,8 @@ VA(0x00554ab0, 0x55)
 DC_ADDRESS(0x11d250, 0x40)
 CAnimatedDlg::~CAnimatedDlg()
 {
-    if (m_sprite)
-        m_sprite->dispose();
+    if (m_pSprite)
+        m_pSprite->dispose();
 }
 
 VA(0x00554b10, 0x20)
@@ -1327,7 +1327,7 @@ MAC_ADDRESS(0x2130b4, 0x28)
 unsigned char CAnimatedDlg::setup(
     const char* text, font* textFont, const char* spriteName, int sequence)
 {
-    m_spriteName = spriteName;
+    m_sSprite = spriteName;
     m_seq = sequence;
     return CTextDialog::setup(text, textFont);
 }
@@ -1378,11 +1378,11 @@ void CAnimatedDlg::calcDimensions(
     CTextDialog::calcDimensions(
         text, textFont, winX, winY, winWidth, winHeight);
 
-    m_sprite = ResourceManager::GetSprite(m_spriteName);
+    m_pSprite = ResourceManager::GetSprite(m_sSprite);
     int spriteWidth;
     int spriteHeight;
     int minY;
-    calcSpriteDimensions(m_sprite, spriteWidth, spriteHeight, minY);
+    calcSpriteDimensions(m_pSprite, spriteWidth, spriteHeight, minY);
 
     if (spriteWidth > winWidth) {
         winWidth = spriteWidth + 40;
@@ -1401,13 +1401,13 @@ DC_ADDRESS(0x11d490, 0xc8)
 MAC_ADDRESS(0x2132e4, 0xd8)
 void CAnimatedDlg::drawSprite()
 {
-    int s0x = m_sprite->GetCroppedX(m_seq, m_spriteFrame);
-    int s0y = m_sprite->GetCroppedY(m_seq, m_spriteFrame);
-    int sw = m_sprite->GetCroppedWidth(m_seq, m_spriteFrame);
-    int sh = m_sprite->GetCroppedHeight(m_seq, m_spriteFrame);
-    int dx = x + m_spriteX + s0x - m_sprite->GetCroppedX(m_seq, 0);
-    int dy = y + m_spriteY + s0y - m_sprite->GetCroppedY(m_seq, 0);
-    m_sprite->DrawCreature(
+    int s0x = m_pSprite->GetCroppedX(m_seq, m_spriteFrame);
+    int s0y = m_pSprite->GetCroppedY(m_seq, m_spriteFrame);
+    int sw = m_pSprite->GetCroppedWidth(m_seq, m_spriteFrame);
+    int sh = m_pSprite->GetCroppedHeight(m_seq, m_spriteFrame);
+    int dx = x + m_spriteX + s0x - m_pSprite->GetCroppedX(m_seq, 0);
+    int dy = y + m_spriteY + s0y - m_pSprite->GetCroppedY(m_seq, 0);
+    m_pSprite->DrawCreature(
         m_seq, m_spriteFrame, s0x, s0y, sw, sh,
         gpWindowManager->screenBitmap, dx, dy, false, 0);
 }
@@ -1430,7 +1430,7 @@ void CAnimatedDlg::tickAnimation()
     unsigned long lastTick = m_lastTick;
     if (GameTime::elapsedSince(lastTick) >= 200) {
         m_spriteFrame = (m_spriteFrame + 1)
-                      % m_sprite->GetNumFrames(m_seq);
+                      % m_pSprite->GetNumFrames(m_seq);
         m_lastTick = currentTime;
         drawWindow(false, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         gpWindowManager->updateScreen(x, y, width, height);

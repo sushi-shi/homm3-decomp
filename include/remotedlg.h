@@ -75,9 +75,9 @@ protected:
 
     void calcSpriteDimensions(CSprite* sprite, int& maxWidth,
                               int& maxHeight, int& minY);
-    const char* m_spriteName;  // +0x6c
+    const char* m_sSprite;  // +0x6c
     unsigned char m_palUpdated;  // +0x70
-    CSprite* m_sprite;  // +0x74
+    CSprite* m_pSprite;  // +0x74
 };
 SIZE(CAnimatedDlg, 0x78);
 
