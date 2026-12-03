@@ -116,6 +116,29 @@ class LinkDiffTest(unittest.TestCase):
                                    name="??1T@?%Z:\\src\\objecttype.cpp1637@@UAE@XZ")
         self.assertEqual(link_diff.unplaced_key(c), ("objecttype", "??1T@?%anon@@UAE@XZ"))
 
+    def test_runtime_row_is_a_section_start(self):
+        # string.obj's section 27 holds logic_error's RTTI locator pointer,
+        # then the vtable: the row's RVA is the section, the symbol is +4.
+        symbol = lambda name, section, value: type(
+            "Symbol", (), {"name": name, "section": section, "value": value})()
+        member = type("Obj", (), {"symbols": {
+            0: symbol("??_7logic_error@std@@6B@", 27, 4),
+            1: symbol("??_7length_error@std@@6B@", 18, 4),
+            2: symbol("??3@YAXPAX@Z", 1, 0)}})()
+        members = {("libcpmt.lib", "string.obj"): member,
+                   ("libcmt.lib", "delete.obj"): member}
+        row = {"rva": "0x2455b8", "library": "LIBCPMT.LIB", "member": "string.obj",
+               "section": "27", "symbol": "??_7logic_error@std@@6B@"}
+        self.assertEqual(link_diff.runtime_symbol_rva(row, members), 0x2455bc)
+        self.assertEqual(link_diff.runtime_symbol_rva(dict(row, section="18"), members),
+                         0x2455b8, "a symbol defined in another section keeps the start")
+        self.assertEqual(link_diff.runtime_symbol_rva(
+            {"rva": "0x20ab30", "library": "LIBCMT.LIB", "member": "delete.obj",
+             "section": "1", "symbol": "??3@YAXPAX@Z"}, members), 0x20ab30)
+        self.assertEqual(link_diff.runtime_symbol_rva(dict(row, member="other.obj"), members),
+                         0x2455b8, "a member the archives lack keeps the start")
+        self.assertEqual(link_diff.runtime_symbol_rva(dict(row, section="0"), {}), 0x2455b8)
+
     def test_folded_identity_follows_the_mates(self):
         class Ids:
             def lookup(self, unit, name, static=False):

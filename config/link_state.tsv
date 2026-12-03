@@ -1,6 +1,6 @@
-# The last full build's `homm3 verify link-diff` counts for the game, which
+# The last full build's `homm3 verify link-diff` counts for this image, which
 # the README's linked-executable line renders. Rewritten by every full
-# game build (and committed by `homm3 land`); not a gate.
+# build of the image (and committed by `homm3 land`); not a gate.
 region	count
 headers	0
 rich	74

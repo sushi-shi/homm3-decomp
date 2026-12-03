@@ -391,7 +391,7 @@ class Identities:
     names of folded addresses, the reviewed runtime and zlib placements and
     the synth-PDB inventory's data names."""
 
-    def __init__(self) -> None:
+    def __init__(self, lib_dirs: list[Path] = ()) -> None:
         from homm3.core.tsv import read as read_tsv
         from homm3.retail_labels.fragments import all_claims
         from homm3.retail_labels.providers import placements
@@ -408,10 +408,11 @@ class Identities:
         if identities.is_file():
             for row in read_tsv(identities)[2]:
                 add(row.get("unit", ""), row["name"], int(row["rva"], 16))
+        members = _archive_members(lib_dirs)
         for row in read_tsv(ROOT / _image_path("config/retail/runtime-contributions.tsv"))[2]:
             if row["symbol"] not in ("", "-"):
                 member = row["member"].removesuffix(".obj")
-                add(member, row["symbol"], int(row["rva"], 16))
+                add(member, row["symbol"], runtime_symbol_rva(row, members))
         for row in read_tsv(ROOT / _image_path("config/retail/zlib-map.tsv"))[2]:
             add(row["unit"], row["name"], int(row["rva"], 16))
         inventory = ROOT / _image_path("build/gen/symbol_names.csv")
@@ -428,6 +429,50 @@ class Identities:
         if found or static:
             return found or set()
         return self.by_name.get(name, set())
+
+
+def runtime_symbol_rva(row: dict, members: dict[tuple[str, str], object]) -> int:
+    """The retail RVA of a runtime-contributions row's symbol.
+
+    A row places one archive member's COFF section by its START, and names
+    the symbol retail references there. Most symbols open their section, but
+    a library vtable (`??_7...`) sits 4 bytes in, behind its RTTI
+    complete-object-locator pointer: `??_7logic_error@std@@6B@`'s section
+    starts at 0x6455b8 and the vtable is 0x6455bc. The symbol's own offset in
+    the member section (its COFF value) gives the symbol's address; a member
+    the archives do not supply keeps the section start."""
+    start = int(row["rva"], 16)
+    obj = members.get((row["library"].lower(), row["member"].lower()))
+    if obj is None or not str(row.get("section", "")).isdigit():
+        return start
+    number = int(row["section"])
+    for symbol in obj.symbols.values():
+        if symbol.name == row["symbol"] and symbol.section == number:
+            return start + symbol.value
+    return start
+
+
+def _archive_members(lib_dirs: list[Path]) -> dict[tuple[str, str], object]:
+    """{(library file name, member file name), lowercase: object} of the
+    first archive of each name in `lib_dirs`."""
+    from homm3.verify.library_code import archive
+    out: dict[tuple[str, str], object] = {}
+    seen: set[str] = set()
+    for directory in lib_dirs:
+        if not Path(directory).is_dir():
+            continue
+        for path in sorted(Path(directory).iterdir()):
+            if path.suffix.lower() != ".lib" or path.name.lower() in seen:
+                continue
+            seen.add(path.name.lower())
+            try:
+                objects, _imports = archive(path)
+            except (OSError, ValueError):
+                continue
+            for name, obj in objects.items():
+                if name:
+                    out[(path.name.lower(), name.lower())] = obj
+    return out
 
 
 # ---------------------------------------------------------- contributions ---
@@ -947,11 +992,12 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     symbols = read_map(candidate_path.with_suffix(".map"))
     from homm3.build.link import retail_line
     from homm3.core.cc_wrap import msvc_dir
-    identities = Identities()
     line = retail_line()
     searched = [ROOT / folder for folder in (line.libpaths if line else ())]
+    lib_dirs = [candidate_path.parent, *searched, msvc_dir() / "lib"]
+    identities = Identities(lib_dirs)
     contribs = contributions(symbols, identities, ROOT / _image_path("build/objdiff/base"),
-                             [candidate_path.parent, *searched, msvc_dir() / "lib"])
+                             lib_dirs)
     counts["initializers"], details["initializers"] = pair_initializers(
         contribs, symbols, identities, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
