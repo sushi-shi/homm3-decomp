@@ -152,10 +152,10 @@ public:
     void doModal();
 
 private:
-    TUpgradeSlot m_slot[armyGroup::ARMY_GROUP_SLOT_COUNT];   // +0x4c
-    long m_totalCost[armyGroup::ARMY_GROUP_SLOT_COUNT];      // +0x27c
-    int m_upgradeAllButtonState;                             // +0x298
-    widget* m_rolloverWidget;                                // +0x29c
+    TUpgradeSlot slot[armyGroup::ARMY_GROUP_SLOT_COUNT];   // +0x4c
+    long totalCost[armyGroup::ARMY_GROUP_SLOT_COUNT];      // +0x27c
+    int UpgradeAllButtonState;                             // +0x298
+    widget* RolloverWidget;                                // +0x29c
 
 public:
     // DC free HillFortWindowHandler (0xd7458) calls these private methods;
@@ -175,7 +175,7 @@ private:
 
     // Original: GetCreatureType, HillFortWindow.h:170; const receiver proven.
     DC_ADDRESS(0x0d7764, 0x10)
-    TCreatureType getCreatureType(int slotnum) const { return m_slot[slotnum].m_type; }
+    TCreatureType getCreatureType(int slotnum) const { return slot[slotnum].m_type; }
 };
 SIZE(THillFortWindow, 0x2a0);
 

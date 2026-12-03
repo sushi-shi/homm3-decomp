@@ -89,7 +89,7 @@ THillFortWindow::THillFortWindow()
         DATA_COMPGEN(0x0067f1d0, hillFortRolloverBackground,
                      "APhlftrt.pcx"),
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 8));
-    m_rolloverWidget = Widgets.back();
+    RolloverWidget = Widgets.back();
 
     Widgets.push_back(new bitmapBorder(
         0x125, 0x112, 0x42, 0x20, BACKGROUND_ID,
@@ -258,10 +258,10 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
     unsigned char upgradeAllValid = 0;
     unsigned char allUpgraded = 1;
     // Mac clears the two seven-resource arrays through bzero.
-    ZeroMemory(m_totalCost, sizeof m_totalCost);
+    ZeroMemory(totalCost, sizeof totalCost);
 
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-        TUpgradeSlot& s = m_slot[i];
+        TUpgradeSlot& s = slot[i];
         s.m_countText[0] = 0;
         s.m_goldCost[0] = 0;
         s.m_resourceCost[0] = 0;
@@ -289,10 +289,10 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
                 }
                 s.m_cost[GOLD] = static_cast<int>(
                     s.m_cost[GOLD] * g_afUpgradeCostFactor[s.m_level]);
-                m_totalCost[GOLD] += s.m_cost[GOLD];
+                totalCost[GOLD] += s.m_cost[GOLD];
                 for (int r = 0; r < GOLD; r++) {
                     if (s.m_cost[r]) {
-                        m_totalCost[r] += s.m_cost[r];
+                        totalCost[r] += s.m_cost[r];
                         s.m_resourceIndex = r;
                     }
                 }
@@ -404,8 +404,8 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
     char totalCostText[10];
     for (int t = 0; t < NUM_RESOURCES; t++) {
         int totalID = TOTAL_RES_COST_1_ID + t;
-        if (m_totalCost[t] > 0) {
-            sprintf(totalCostText, "%d", m_totalCost[t]);
+        if (totalCost[t] > 0) {
+            sprintf(totalCostText, "%d", totalCost[t]);
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_TEXT;
             msg.codeY = totalID;
@@ -427,17 +427,17 @@ void THillFortWindow::recalculate(unsigned char drawDimmedButtons)
         }
     }
 
-    if (canAfford(m_totalCost, g_currentPlayer->resources) && upgradeAllValid)
-        m_upgradeAllButtonState = UPGRADE_STATE_AFFORDABLE;
+    if (canAfford(totalCost, g_currentPlayer->resources) && upgradeAllValid)
+        UpgradeAllButtonState = UPGRADE_STATE_AFFORDABLE;
     else if (allUpgraded)
-        m_upgradeAllButtonState = UPGRADE_STATE_NONE;
+        UpgradeAllButtonState = UPGRADE_STATE_NONE;
     else
-        m_upgradeAllButtonState = UPGRADE_STATE_TOO_EXPENSIVE;
+        UpgradeAllButtonState = UPGRADE_STATE_TOO_EXPENSIVE;
 
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_NAME;
     msg.codeY = UPGRADE_ALL_BUTTON_ID;
-    msg.m_extraText = g_aszUpgradeAllIcons[m_upgradeAllButtonState];
+    msg.m_extraText = g_aszUpgradeAllIcons[UpgradeAllButtonState];
     broadcastMessage(msg);
 }
 
@@ -446,7 +446,7 @@ DC_ADDRESS(0x0d7124, 0x134)
 MAC_ADDRESS(0x109b3c, 0x260)
 void THillFortWindow::upgradeSlot(int which, unsigned char showMessage)
 {
-    switch (m_slot[which].m_state) {
+    switch (slot[which].m_state) {
     case UPGRADE_STATE_NONE:
         if (showMessage)
             normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALREADY_UPGRADED],
@@ -454,16 +454,16 @@ void THillFortWindow::upgradeSlot(int which, unsigned char showMessage)
         break;
 
     case UPGRADE_STATE_AFFORDABLE:
-        if (m_slot[which].m_type != eCreatureNone && m_slot[which].m_count > 0) {
-            TCreatureType creatureType = m_slot[which].m_type;
+        if (slot[which].m_type != eCreatureNone && slot[which].m_count > 0) {
+            TCreatureType creatureType = slot[which].m_type;
             if (gpGame->isBaseCreature(creatureType)) {
                 TCreatureType upgraded;
-                TCreatureType baseType = m_slot[which].m_type;
+                TCreatureType baseType = slot[which].m_type;
                 upgraded = gpGame->upgradedCreatureType(baseType);
 
                 gpGame->getCurrHero()->heroArmy.m_armies[which] = upgraded;
                 for (int i = 0; i < NUM_RESOURCES; i++)
-                    g_currentPlayer->resources[i] -= m_slot[which].m_cost[i];
+                    g_currentPlayer->resources[i] -= slot[which].m_cost[i];
             }
         }
         break;
@@ -483,7 +483,7 @@ DC_ADDRESS(0x0d7258, 0x9c)
 MAC_ADDRESS(0x109d9c, 0x11c)
 void THillFortWindow::upgradeAll()
 {
-    switch (m_upgradeAllButtonState) {
+    switch (UpgradeAllButtonState) {
     case UPGRADE_STATE_NONE:
         normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALL_UPGRADED],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
