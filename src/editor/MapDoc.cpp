@@ -1496,7 +1496,8 @@ std::auto_ptr<TGameMap> TMapDoc::_readMap(std::streambuf* pStreamBuf)
 // evidenced. The scope also holds the revision resets and SetModifiedFlag:
 // retail runs them before destroying the inflater and string buffer (a
 // block around all five statements gives the whole frame and tail, 94.61;
-// the bare read-back alone 86.74). Retail also swaps the this/parameter registers and overlaps the
+// the bare read-back alone 86.74; a TMapDoc member holding the five stays
+// a call, 71.52). Retail also swaps the this/parameter registers and overlaps the
 // field loads; reference borrowing, direct auto_ptr access, a late capture
 // and player-first stores score lower.
 VA(0x004602c1, 0x29c)
