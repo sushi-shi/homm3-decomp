@@ -271,6 +271,13 @@ Applied (each object's initializers now pair with retail's):
   `previousImage` (0x65f240).
 - `gametypewindow`: `g_gameTypeBackgrounds` (0x6780e8) ahead of
   `g_lastImHoverId` (0x6780f0).
+- `adventuremapwindow`: `Open` catches `const
+  force_feedback::t_enclosure::t_create_failure&` (retail's handler record
+  0x647df0: adjectives 9, type descriptor 0x65f2b0 in that object's own
+  `.data`); the class is declared in `forcefeedback.h`.
+- `objecttype`: the slot-traits destructor's body is in the class in
+  `objecttype.h`; the game object has the deleting destructor behind the
+  masks and ahead of `<iostream>`'s pair, as retail (0x516560).
 - `wingraph`: `ResizeWindow` behind `DDRestoreSurfaces`, its Dreamcast
   place: the order of USER32's names in the import table
   ([external order](../vc6/external-order.md)).
@@ -333,6 +340,15 @@ does not hold back a change that retail proves.
 | --- | --- | --- | --- | --- |
 | `advManager::DoCombat` (0x4ad470) | game | 100 | 99.62 | the duplicate `extern` removals of `cmbtmgr.h` (2026-12-02); 1,335 bytes of link-diff's code-exact |
 | `CEnterNameEdit::OnKillFocus` (0x57cee0) | game | 100 | 99.87 | 51df9ebc5, `rmg.h`: `TRmgMapItem`'s destructor and three constructors written out; two locals swap stack slots, 4 bytes of code-exact |
+
+| `oldmain` (0x4ee3e0, not exact) | game | 89.13 | 89.05 | the slot-traits destructor's body in `objecttype.h` (2026-12-03) |
+| `game::TransmitSaveGame` (0x004cafd0, not exact) | game | 99.98 | 100 | the same change, in the other direction |
+
+The same change was expected to move `advManager::ReceiveHeroTownData`
+(100 to 99.98 when a predecessor tried it); on this tree it stays exact.
+The 75 game units that read `objecttype.h` or `forcefeedback.h` were built
+and show no other row; the editors' readers of `objecttype.h` (117 and 8
+units) have not been measured.
 
 Rows that print on every game build and belong to other work:
 `town::initialize_spells`, `town::BuildBuilding`, `writeMapHeader` (98.03
