@@ -1191,7 +1191,7 @@ at C2 RVA `0x1a418..0x1a427`. It rejects the candidate when both
 `callee->flags73 & 0x300 != 0`. The passive hook at `0x1a412` observes
 these values before the original load; it changes no gate input.
 
-In `TSeerHut::doSeerEvent`, body flags are zero and the two dialog helpers
+In `TSeerHut::DoSeerEvent`, body flags are zero and the two dialog helpers
 have flags `0x568` and `0x5c8`. Both fail this gate, while `hasExpired`
 and `getValue` pass. The rejected helpers never reach a budget test, so
 changing their costs or their caller's budget cannot admit them through

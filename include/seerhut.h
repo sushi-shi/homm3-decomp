@@ -138,15 +138,15 @@ private:
     // Dreamcast preserves this private source boundary. Complete replaces
     // the VMU-era text lookup inside it, but retail expands the revised body
     // into DoSeerEvent's no-quest arm.
-    void doEmptyDialog();
+    void DoEmptyDialog();
     // Dreamcast's next private helper owns the completion dialog and reward
     // application. Complete revises both models and shares the accepted human
     // reward tail with the AI arm, superseding this older event boundary.
-    void doCompletionDialog(hero* current_hero, bool human_player);
+    void DoCompletionDialog(hero* current_hero, bool human_player);
     // Dreamcast proves this nested no-local switch helper as the first call
     // made by DoCompletionDialog. Complete owns the operation on TSeerReward;
     // this older boundary forwards to that canonical helper.
-    int getRewardType();
+    int GetRewardType();
     signed char NameIndex;
 
 public:
@@ -168,7 +168,7 @@ public:
     static void setRandomName(TSeerHut& thisHut);
     // Dreamcast supplies the surviving public name/signature; retail's
     // Complete-era body replaces the monolith with the virtual quest family.
-    void doSeerEvent(hero* current_hero, bool human_player);
+    void DoSeerEvent(hero* current_hero, bool human_player);
     int getValue(hero* currentHero);
     void read(TAbstractFile* infile);
 
@@ -186,19 +186,19 @@ public:
     // reload the quest after the visit test because the virtual text access
     // can change the hut.
     DC_ADDRESS(0x003250, 0x22)
-    bool questActiveforPlayer(
+    bool QuestActiveforPlayer(
         const unsigned char playerNum) const
     {
         return m_quest
             && m_quest->questTexts().m_text4.length()
-            && playerHasInfo(playerNum)
+            && PlayerHasInfo(playerNum)
             && m_quest;
     }
 
     // Original: TSeerHut::PlayerHasInfo; SeerHut.h:117.
     // Native DC ?PlayerHasInfo@TSeerHut@@QBA_NE@Z proves bool return.
     DC_ADDRESS(0x02021c, 0x26)
-    bool playerHasInfo(const unsigned char playerNum) const
+    bool PlayerHasInfo(const unsigned char playerNum) const
     {
         return (m_visitedPlayers & (1 << playerNum)) != 0;
     }
@@ -206,7 +206,7 @@ public:
     // E:\gamedcs\seerhut.h:121. The signed NameIndex load, 16-byte vector
     // stride and c_str() fallback.
     DC_ADDRESS(0x020244, 0x1c)
-    const char* getName() const
+    const char* GetName() const
     {
         return g_seerHutNameList[NameIndex].c_str();
     }

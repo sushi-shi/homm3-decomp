@@ -141,7 +141,7 @@ public:
     // Naming follows Dreamcast TSeerHut::DoSeerEvent (seerhut.cpp:148):
     // DoProposalDialog is the first visit, before the quest is active for
     // the player, and DoProgressDialog the return visit that is not yet
-    // complete. Complete's doSeerEvent and TQuestGuard::doEvent call slot 5
+    // complete. Complete's DoSeerEvent and TQuestGuard::doEvent call slot 5
     // when the player has no information yet and slot 4, with the hero,
     // when the quest is known but unsatisfied; slot 5 shows the first h3m
     // string (m_proposalText, via getProposalDialogText 0x56d310) and slot 4

@@ -1993,7 +1993,7 @@ int TSeerHut::getValue(hero* currentHero)
 {
     int value = m_reward.getValue(currentHero);
 
-    if (!playerHasInfo(currentHero->playerOwner))
+    if (!PlayerHasInfo(currentHero->playerOwner))
         return ::max(value, 20);
 
     if (m_quest && !m_quest->hasExpired()
@@ -2020,15 +2020,15 @@ int TSeerHut::getValue(hero* currentHero)
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)
 MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admitted row
-void TSeerHut::doSeerEvent(hero* current_hero, bool human_player)
+void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
 {
     if (!m_quest || m_quest->hasExpired()) {
         m_visitedPlayers |= 1 << g_netLocalGamePos;
         if (human_player)
-            doEmptyDialog();
+            DoEmptyDialog();
     } else {
         if (human_player) {
-            if (!playerHasInfo(g_netLocalGamePos))
+            if (!PlayerHasInfo(g_netLocalGamePos))
                 m_quest->doProposalDialog();
             else if (!m_quest->isSatisfied(current_hero))
                 m_quest->doProgressDialog(current_hero);
@@ -2062,13 +2062,13 @@ void TSeerHut::doSeerEvent(hero* current_hero, bool human_player)
 // in the TU; Complete replaces its fixed-buffer sprintf with a
 // string-returning formatter. Inlined in the caller.
 DC_ADDRESS(0x12d158, 0x4e)
-void TSeerHut::doEmptyDialog()
+void TSeerHut::DoEmptyDialog()
 {
     std::string text;
     int textIndex = rand() % 3;
     text = formatString(
         g_questTextA[textIndex].m_name.c_str(),
-        getName());
+        GetName());
     normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                  -1, 0, -1, 0, -1, 0);
 }
@@ -2080,11 +2080,11 @@ void TSeerHut::doEmptyDialog()
 // retain the boundary here as Dreamcast source evidence.
 // Original: TSeerHut::DoCompletionDialog; seerhut.cpp:185
 DC_ADDRESS(0x12d1a8, 0x8e)
-void TSeerHut::doCompletionDialog(
+void TSeerHut::DoCompletionDialog(
     hero* current_hero, bool human_player)
 {
     normalDialog(m_quest->getCompletionText().c_str(),
-                 NORMAL_DIALOG_YESNO, -1, -1, getRewardType(),
+                 NORMAL_DIALOG_YESNO, -1, -1, GetRewardType(),
                  m_reward.getRewardExtra(current_hero),
                  -1, 0, -1, 0, -1, 0);
 
@@ -2100,7 +2100,7 @@ void TSeerHut::doCompletionDialog(
 // operation to its separate reward object, as it does for GetRewardExtra.
 // Original: TSeerHut::GetRewardType; seerhut.cpp:414
 DC_ADDRESS(0x12d758, 0x90)
-int TSeerHut::getRewardType()
+int TSeerHut::GetRewardType()
 {
     return m_reward.getRewardType();
 }
@@ -2221,7 +2221,7 @@ int TSeerReward::getValue(const hero* currentHero)
 }
 
 // DC TSeerHut::GiveReward (seerhut.cpp:266) owns the older equivalent
-// switch; Complete moved it to the separate TSeerReward owner (doSeerEvent
+// switch; Complete moved it to the separate TSeerReward owner (DoSeerEvent
 // passes this+5).
 VA(0x00573c80, 0x290)
 MAC_ADDRESS(0x16a138, 0x290)
@@ -2390,7 +2390,7 @@ std::string TSeerHut::getSeerLogText()
     return formatString(
         logFormat.c_str(),
         m_quest->getRequirementText().c_str(),
-        getName());
+        GetName());
 }
 
 // The TQuestGuard pair's TSeerHut twin: this one takes " " and is
@@ -2399,13 +2399,13 @@ VA(0x005741b0, 0x22C)
 MAC_ADDRESS(0x16a7cc, 0x150)
 std::string TSeerHut::getRolloverText(int player) const
 {
-    if (!playerHasInfo(static_cast<unsigned char>(player)))
+    if (!PlayerHasInfo(static_cast<unsigned char>(player)))
         return gQuickViewText[SEER];
 
     std::string text;
     text = formatString(
         g_generalText->GetText(GENERAL_TEXT_SEER_HUT_NAME_FORMAT),
-        getName());
+        GetName());
 
     if (m_quest) {
         text += DATA_COMPGEN(0x00660330, seerHutRolloverSeparator, " ");
@@ -2419,13 +2419,13 @@ VA(0x005743e0, 0x22C)
 MAC_ADDRESS(0x16a91c, 0x150)
 std::string TSeerHut::getQuickInfoText(int player) const
 {
-    if (!playerHasInfo(static_cast<unsigned char>(player)))
+    if (!PlayerHasInfo(static_cast<unsigned char>(player)))
         return gQuickViewText[SEER];
 
     std::string text;
     text = formatString(
         g_generalText->GetText(GENERAL_TEXT_SEER_HUT_NAME_FORMAT),
-        getName());
+        GetName());
 
     if (m_quest) {
         text += DATA_COMPGEN(0x006603b0, seerHutQuickInfoSeparator, "\n\n");

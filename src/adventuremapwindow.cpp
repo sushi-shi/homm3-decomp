@@ -1223,7 +1223,7 @@ void TAdventureMapWindow::updateQuestLogButton(bool update)
         unsigned i;
         for (i = 0; i < gpGame->worldMap.SeerHutList.size(); i++) {
             TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
-            if (hut.questActiveforPlayer(player)) {
+            if (hut.QuestActiveforPlayer(player)) {
                 enabled = 1;
                 break;
             }

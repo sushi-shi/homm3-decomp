@@ -197,7 +197,7 @@ void DoQuestLog(int player)
     int i;
     for (i = 0; i < numberSeerHuts; ++i) {
         TSeerHut& hut = gpGame->worldMap.SeerHutList[i];
-        if (hut.questActiveforPlayer(player))
+        if (hut.QuestActiveforPlayer(player))
             g_questLogWindow->m_seerHutLogList.push_back(i);
     }
 

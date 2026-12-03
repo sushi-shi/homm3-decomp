@@ -4799,7 +4799,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         doEventSeaChest(current_hero, cell, point, human_player);
         break;
     case SEER:
-        map->SeerHutList[cell->m_extraInfo].doSeerEvent(current_hero,
+        map->SeerHutList[cell->m_extraInfo].DoSeerEvent(current_hero,
                                                           human_player);
         break;
     case SEPULCHER:
