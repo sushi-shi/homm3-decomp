@@ -224,12 +224,12 @@ public:
     DC_ADDRESS(0x08be48, 0x28)
     CDPlayPlayer(char* name, unsigned long dpid)
     {
-        strcpy(m_name, name);
+        strcpy(m_sName, name);
         m_dpid = dpid;
     }
 
     DC_ADDRESS(0x14746c, 0xa)
-    char* getName() { return m_name; }
+    char* getName() { return m_sName; }
 
          // DC dxplay.h:210
     DC_ADDRESS(0x11f7ac, 0x8)
@@ -238,7 +238,7 @@ public:
 protected:
     // DC dxplay.h:211
 
-    char m_name[0x100];  // +0x00
+    char m_sName[0x100];  // +0x00
     unsigned long m_dpid;  // +0x100
 };
 SIZE(CDPlayPlayer, 0x104);
