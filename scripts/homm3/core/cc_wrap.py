@@ -287,6 +287,21 @@ def _write_depfile(out, target, src, project_includes):
     dep_list = " ".join(d.replace(" ", "\\ ") for d in deps)
     Path(str(out) + ".d").write_text(f"{target}: {dep_list}\n")
 
+def precompiled_header(flags, out):
+    """An automatic or explicit precompiled header (/YX, /Yc, /Yu) gets a
+    file of its own per object, `<obj>.pch`: every object of an image
+    compiles in one directory, where the default vc60.pch would be shared
+    between unrelated units. Returns the flags with that /Fp added (unless
+    the flags name one) and the file to delete before compiling, so /YX never
+    reuses a stale header (None when no precompiled header is in use)."""
+    flags = list(flags)
+    if not any(f.upper().startswith(("/YX", "/YC", "/YU")) for f in flags):
+        return flags, None
+    if any(f.upper().startswith("/FP") for f in flags):
+        return flags, None
+    pch = Path(out).with_suffix(".pch")
+    return [*flags, f"/Fp{winepath_w(pch)}"], pch
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True); ap.add_argument("--src", required=True)
@@ -301,6 +316,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("WINEDEBUG", "fixme-all,err-kerberos")
     anchor_wine_prefix()
+    flags, pch = precompiled_header(flags, out)
     from homm3.core.project import Project
     project_includes = Project(HOMM3_DIR).includes
     incs = [msvc / "include", *(p for p in project_includes if p.is_dir())]
@@ -323,6 +339,8 @@ def main():
         sys.exit(0)
     ensure_wineserver()
     os.environ["INCLUDE"] = ";".join(winepath_w(p) for p in incs)
+    if pch is not None:
+        pch.unlink(missing_ok=True)
     output, rc, produced = _compile_staged(
         out, lambda staged: ["wine", str(cl), *flags,
                              f"/Fo{winepath_w(staged)}", winepath_w(src)])

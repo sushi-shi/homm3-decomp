@@ -253,3 +253,23 @@ class UnitCompilerTests(unittest.TestCase):
             (other / "bin/cl.exe").write_bytes(b"")
             with patch.dict(os.environ, {"TEST_VC5": str(other)}):
                 self.assertEqual(cc_wrap.compiler_dir("msvc5.0", root), other)
+
+
+class PrecompiledHeaderTests(unittest.TestCase):
+    """/YX, /Yc and /Yu get a per-object .pch beside the object."""
+
+    def test_no_precompiled_header_leaves_flags_alone(self):
+        flags, pch = cc_wrap.precompiled_header(["/O2", "/Gr"], Path("/b/x.obj"))
+        self.assertEqual(flags, ["/O2", "/Gr"])
+        self.assertIsNone(pch)
+
+    def test_yx_gets_its_own_file(self):
+        with patch.object(cc_wrap, "winepath_w", lambda p: f"W:{p}"):
+            flags, pch = cc_wrap.precompiled_header(["/O2", "/YX"], Path("/b/rmg.obj"))
+        self.assertEqual(pch, Path("/b/rmg.pch"))
+        self.assertEqual(flags, ["/O2", "/YX", "/FpW:/b/rmg.pch"])
+
+    def test_named_file_is_respected(self):
+        flags, pch = cc_wrap.precompiled_header(["/Yu", "/Fpall.pch"], Path("/b/a.obj"))
+        self.assertEqual(flags, ["/Yu", "/Fpall.pch"])
+        self.assertIsNone(pch)
