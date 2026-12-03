@@ -69,7 +69,7 @@ void TCampaignMapWnd::initialUpdate()
     _m_regionImages.resize(numScenarios);
     for (unsigned int scenario = 0; scenario < numScenarios; scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
-            pCampaign->getMapTraits().m_regionTraits[scenario];
+            pCampaign->getMapTraits().m_akRegionTraits[scenario];
         TRegionImages& images = _m_regionImages[scenario];
         for (unsigned int color = 0; color < 8; color++) {
             images.m_selected[color] =
@@ -122,7 +122,7 @@ void TCampaignMapWnd::_addTool(unsigned int scenario)
     GetScrollInfo(SB_VERT, &info, SIF_POS);
     int y = info.nPos;
     const TCampaignMapTraits::TRegionTraits& traits =
-        pCampaign->getMapTraits().m_regionTraits[scenario];
+        pCampaign->getMapTraits().m_akRegionTraits[scenario];
     const Bitmap816* pImage = _m_regionImages[scenario].m_selected[0].get();
     CRect rect(CPoint(traits.m_offsetX - x, traits.m_offsetY - y), CSize(pImage->GetWidth(), pImage->GetHeight()));
     _m_pToolTip->AddTool(this, LPSTR_TEXTCALLBACK, &rect, scenario + 1);
@@ -142,7 +142,7 @@ unsigned int TCampaignMapWnd::_getScenario(const CPoint& point)
     unsigned int scenario;
     for (scenario = 0; scenario < pCampaign->getMapTraits().m_numRegions; scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
-            pCampaign->getMapTraits().m_regionTraits[scenario];
+            pCampaign->getMapTraits().m_akRegionTraits[scenario];
         int imageX = point.x - traits.m_offsetX + x;
         int imageY = point.y - traits.m_offsetY + y;
         const Bitmap816* pImage = _m_regionImages[scenario].m_selected[0].get();
@@ -335,7 +335,7 @@ void TCampaignMapWnd::OnPaint()
     for (unsigned int scenario = 0; scenario < pCampaign->getMapTraits().m_numRegions;
          scenario++) {
         const TCampaignMapTraits::TRegionTraits& traits =
-            pCampaign->getMapTraits().m_regionTraits[scenario];
+            pCampaign->getMapTraits().m_akRegionTraits[scenario];
         int color = pCampaign->getScenario(scenario).getRegionColor();
         const Bitmap816* pImage;
         if (scenario == _m_selectedScenario)
@@ -425,7 +425,7 @@ BOOL TCampaignMapWnd::OnToolTipNeedText(UINT id, NMHDR* pNMHDR, LRESULT* pResult
         return FALSE;
     const TCampaign* pCampaign = _m_pClient->getCampaign();
     const TCampaignMapTraits::TRegionTraits& traits =
-        pCampaign->getMapTraits().m_regionTraits[_m_toolScenario];
+        pCampaign->getMapTraits().m_akRegionTraits[_m_toolScenario];
     const TCampaignScenarioMap* pMap = pCampaign->getScenario(_m_toolScenario).getMap();
     if (pMap != NULL)
         strncpy(text, (pMap->m_name + " - " + traits.m_name).c_str(), sizeof(text));

@@ -732,7 +732,7 @@ void TScenarioOptionsCrossoverScenarioDlg::_insertChoice(int index,
                                                          const TScenarioOptionsCrossoverScenario::TChoice& choice)
 {
     const TCampaignScenarioMap* pMap = _m_campaign.getScenario(choice.getScenario()).getMap();
-    const TCampaignMapTraits::TRegionTraits& region = _m_campaign.getMapTraits().m_regionTraits[choice.getScenario()];
+    const TCampaignMapTraits::TRegionTraits& region = _m_campaign.getMapTraits().m_akRegionTraits[choice.getScenario()];
     index = _m_choiceList.InsertString(
         index, TFormattedString("%s - %s\t%s", pMap->m_name.c_str(),
                                 region.m_name,

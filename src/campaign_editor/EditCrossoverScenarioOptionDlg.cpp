@@ -83,7 +83,7 @@ BOOL TEditCrossoverScenarioOptionDlg::OnInitDialog()
             const TCampaignScenarioMap* pMap = _m_pCampaign->getScenario(scenario).getMap();
             int item = _m_scenarioCombo.AddString(
                 TFormattedString("%s - %s", pMap->m_name.c_str(),
-                                 _m_pCampaign->getMapTraits().m_regionTraits[scenario].m_name));
+                                 _m_pCampaign->getMapTraits().m_akRegionTraits[scenario].m_name));
             _m_scenarioCombo.SetItemData(item, scenario);
         }
     }

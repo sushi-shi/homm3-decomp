@@ -645,7 +645,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
     for (int regionIndex = 0;
          regionIndex < mapTraits.m_numRegions; ++regionIndex) {
         const TCampaignMapTraits::TRegionTraits& region =
-            mapTraits.m_regionTraits[regionIndex];
+            mapTraits.m_akRegionTraits[regionIndex];
         int regionX = region.m_offsetX;
         int regionY = region.m_offsetY;
         if (m_campaign->getScenario(regionIndex)->hasMap()) {

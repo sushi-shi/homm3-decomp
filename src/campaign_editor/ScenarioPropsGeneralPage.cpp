@@ -75,7 +75,7 @@ void TScenarioPropsGeneralPage::_fillPrerequisiteList()
         if (pMap == NULL || _m_pCampaign->getBPrerequisite(scenario, _m_scenario))
             continue;
         const TCampaignMapTraits::TRegionTraits& region =
-            _m_pCampaign->getMapTraits().m_regionTraits[scenario];
+            _m_pCampaign->getMapTraits().m_akRegionTraits[scenario];
         int index = _m_prerequisiteList.AddString(
             (pMap->m_name + " - " + region.m_name).c_str());
         _m_prerequisiteList.SetItemData(index, scenario);
@@ -161,7 +161,7 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
     for (unsigned int difficulty = 0; difficulty < TScenario::kNumDifficulties; difficulty++)
         _m_difficultyCombo.SetItemData(_m_difficultyCombo.AddString(akDifficultyNames[difficulty]), difficulty);
     _m_regionTextEdit.LimitText(TScenario::s_kMaxRegionDescLen);
-    _m_regionNameStatic.SetWindowText(_m_pCampaign->getMapTraits().m_regionTraits[_m_scenario].m_name);
+    _m_regionNameStatic.SetWindowText(_m_pCampaign->getMapTraits().m_akRegionTraits[_m_scenario].m_name);
     if (_getScenario().getMap() != NULL) {
         const TCampaignScenarioMap* pMap = _getScenario().getMap();
         _m_scenarioNameStatic.SetWindowText(pMap->m_name.c_str());

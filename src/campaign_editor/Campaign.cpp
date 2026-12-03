@@ -587,7 +587,7 @@ void TCampaign::_TImpl::importText(istream& stream, int version)
         if (!line.empty())
             throw TImportTextFailure();
         getline(stream, line);
-        if (line != pMap->m_name + " - " + g_campaignMapTraits[m_type].m_regionTraits[scenario].m_name)
+        if (line != pMap->m_name + " - " + g_campaignMapTraits[m_type].m_akRegionTraits[scenario].m_name)
             throw TImportTextFailure();
         getline(stream, line);
         if (!line.empty())
@@ -652,7 +652,7 @@ void TCampaign::_TImpl::exportText(ostream& stream, int version) const
         if (rScenario.getMap() == NULL)
             continue;
         const TCampaignScenarioMap* pMap = rScenario.getMap();
-        stream << '\n' << pMap->m_name << " - " << g_campaignMapTraits[m_type].m_regionTraits[scenario].m_name
+        stream << '\n' << pMap->m_name << " - " << g_campaignMapTraits[m_type].m_akRegionTraits[scenario].m_name
                << '\n' << '\n';
         {
             string regionDesc = rScenario.getRegionDesc();

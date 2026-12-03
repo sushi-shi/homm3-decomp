@@ -23,7 +23,7 @@ struct TCampaignMapTraits {
     const char* m_name;
     const char* m_imageName;
     int m_numRegions;
-    const TRegionTraits* m_regionTraits;
+    const TRegionTraits* m_akRegionTraits;
 };
 SIZE(TCampaignMapTraits::TRegionTraits, 108);
 SIZE(TCampaignMapTraits, 16);

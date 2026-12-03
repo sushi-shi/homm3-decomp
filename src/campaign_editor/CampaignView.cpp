@@ -76,7 +76,7 @@ const TCampaign* TCampaignView::getCampaign()
 VA(0x0041c610, 0x85)
 void TCampaignView::selectScenario(int scenario)
 {
-    CString name(GetDocument()->getCampaign()->getMapTraits().m_regionTraits[scenario].m_name);
+    CString name(GetDocument()->getCampaign()->getMapTraits().m_akRegionTraits[scenario].m_name);
     _m_pStatusUI->setScenarioName(name);
 }
 
