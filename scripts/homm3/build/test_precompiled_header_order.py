@@ -1,0 +1,46 @@
+"""A /Yu object is built behind the /Yc object of the same precompiled header."""
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from homm3.build import configure
+
+
+class PrecompiledHeaderOrderTest(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(configure, 'ROOT', self.root))
+        (self.root / 'src').mkdir()
+        for name in ('StdAfx', 'MainFrame', 'Army'):
+            (self.root / f'src/{name}.cpp').write_text('#include "stdafx.h"\n')
+        self.profiles = {'yc': ['/c', '/Ycapp/stdafx.h'], 'yu': ['/c', '/Yuapp/stdafx.h'],
+                         'plain': ['/c']}
+        self.units = [{'unit': 'StdAfx', 'source': 'src/StdAfx.cpp', 'flags': 'yc', 'compare': False},
+                      {'unit': 'MainFrame', 'source': 'src/MainFrame.cpp', 'flags': 'yu'},
+                      {'unit': 'Army', 'source': 'src/Army.cpp', 'flags': 'plain'}]
+
+    def edge(self, graph, unit):
+        return graph.split(f'build build/objdiff/base/{unit}.obj: cl ')[1].split('\n')[0]
+
+    def test_reader_depends_on_the_creator(self):
+        self.assertEqual(configure.precompiled_header_readers(self.profiles, self.units),
+                         {'MainFrame': 'StdAfx'})
+        configure.write_ninja(self.profiles, self.units)
+        graph = (self.root / 'build.ninja').read_text().replace('$\n', '')
+        self.assertIn('build/objdiff/base/StdAfx.obj', self.edge(graph, 'MainFrame'))
+        self.assertNotIn('StdAfx.obj', self.edge(graph, 'Army'))
+        self.assertNotIn('StdAfx.obj', self.edge(graph, 'StdAfx'))
+
+    def test_reader_without_creator_is_an_error(self):
+        with self.assertRaises(SystemExit):
+            configure.precompiled_header_readers(self.profiles, self.units[1:])
+
+    def test_two_creators_are_an_error(self):
+        twice = self.units + [{'unit': 'Other', 'source': 'src/Army.cpp', 'flags': 'yc'}]
+        with self.assertRaises(SystemExit):
+            configure.precompiled_header_readers(self.profiles, twice)
+
+
+if __name__ == '__main__':
+    unittest.main()

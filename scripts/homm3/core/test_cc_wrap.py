@@ -256,23 +256,49 @@ class UnitCompilerTests(unittest.TestCase):
 
 
 class PrecompiledHeaderTests(unittest.TestCase):
-    """/YX, /Yc and /Yu get a per-object .pch beside the object."""
+    """/YX gets a per-object .pch beside the object; /Yc<header> writes and
+    /Yu<header> reads the header's one shared file there."""
 
     def test_no_precompiled_header_leaves_flags_alone(self):
-        flags, pch = cc_wrap.precompiled_header(["/O2", "/Gr"], Path("/b/x.obj"))
+        flags, pch, writes = cc_wrap.precompiled_header(["/O2", "/Gr"], Path("/b/x.obj"))
         self.assertEqual(flags, ["/O2", "/Gr"])
         self.assertIsNone(pch)
+        self.assertIsNone(writes)
 
     def test_yx_gets_its_own_file(self):
         with patch.object(cc_wrap, "winepath_w", lambda p: f"W:{p}"):
-            flags, pch = cc_wrap.precompiled_header(["/O2", "/YX"], Path("/b/rmg.obj"))
+            flags, pch, writes = cc_wrap.precompiled_header(["/O2", "/YX"], Path("/b/rmg.obj"))
         self.assertEqual(pch, Path("/b/rmg.pch"))
         self.assertEqual(flags, ["/O2", "/YX", "/FpW:/b/rmg.pch"])
+        self.assertIsNone(writes)
 
     def test_named_file_is_respected(self):
-        flags, pch = cc_wrap.precompiled_header(["/Yu", "/Fpall.pch"], Path("/b/a.obj"))
+        flags, pch, writes = cc_wrap.precompiled_header(["/Yu", "/Fpall.pch"], Path("/b/a.obj"))
         self.assertEqual(flags, ["/Yu", "/Fpall.pch"])
         self.assertIsNone(pch)
+        self.assertIsNone(writes)
+
+    def test_yc_writes_the_headers_shared_file(self):
+        with patch.object(cc_wrap, "winepath_w", lambda p: f"W:{p}"):
+            flags, pch, writes = cc_wrap.precompiled_header(
+                ["/O2", "/Yccampaign_editor/stdafx.h"], Path("/b/StdAfx.obj"))
+        self.assertEqual(pch, Path("/b/campaign_editor_stdafx.pch"))
+        self.assertEqual(writes, pch)
+        self.assertEqual(flags[-1], "/FpW:/b/campaign_editor_stdafx.pch")
+
+    def test_yu_reads_the_same_file_and_never_deletes_it(self):
+        with patch.object(cc_wrap, "winepath_w", lambda p: f"W:{p}"):
+            flags, pch, writes = cc_wrap.precompiled_header(
+                ["/O2", '/Yu"campaign_editor/stdafx.h"'], Path("/b/MainFrame.obj"))
+        self.assertIsNone(pch)
+        self.assertIsNone(writes)
+        self.assertEqual(flags[-1], "/FpW:/b/campaign_editor_stdafx.pch")
+
+    def test_bare_yc_keeps_a_file_per_object(self):
+        with patch.object(cc_wrap, "winepath_w", lambda p: f"W:{p}"):
+            flags, pch, writes = cc_wrap.precompiled_header(["/Yc"], Path("/b/a.obj"))
+        self.assertEqual(pch, Path("/b/a.pch"))
+        self.assertIsNone(writes)
 
 
 class RetailCompileTests(unittest.TestCase):

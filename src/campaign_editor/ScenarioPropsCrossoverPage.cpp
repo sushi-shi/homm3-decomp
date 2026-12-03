@@ -2,6 +2,7 @@
 // properties sheet (h3ccmped 0x429e30..0x42aa30). The page shows nothing
 // to edit while the scenario has no map.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <afxcmn.h>
 

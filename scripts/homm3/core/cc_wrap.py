@@ -313,20 +313,49 @@ def _write_depfile(out, target, src, project_includes):
     dep_list = " ".join(d.replace(" ", "\\ ") for d in deps)
     Path(str(out) + ".d").write_text(f"{target}: {dep_list}\n")
 
+def _named_header(flag):
+    """The header a /Yc or /Yu flag names (`/Yucampaign_editor/stdafx.h`),
+    or None for /YX and a bare /Yc or /Yu."""
+    if flag.upper().startswith(("/YC", "/YU")) and len(flag) > 3:
+        return flag[3:].strip('"')
+    return None
+
+def shared_pch(header, out):
+    """The one precompiled-header file of `header` in the directory of the
+    image's objects: `campaign_editor/stdafx.h` -> `campaign_editor_stdafx.pch`.
+    The /Yc object writes it and every /Yu object of the same header reads
+    it, as Developer Studio's one `.pch` per project (configure orders the
+    /Yu compiles behind the /Yc one)."""
+    stem = re.sub(r"[\\/]+", "_", str(Path(header).with_suffix("")))
+    return Path(out).parent / f"{stem}.pch"
+
 def precompiled_header(flags, out):
-    """An automatic or explicit precompiled header (/YX, /Yc, /Yu) gets a
-    file of its own per object, `<obj>.pch`: every object of an image
-    compiles in one directory, where the default vc60.pch would be shared
-    between unrelated units. Returns the flags with that /Fp added (unless
-    the flags name one) and the file to delete before compiling, so /YX never
-    reuses a stale header (None when no precompiled header is in use)."""
+    """The precompiled-header file of a compile: (flags with its /Fp added,
+    the file to delete before compiling, the file a /Yc compile writes).
+
+    - /YX (and a bare /Yc or /Yu) gets a file of its own per object,
+      `<obj>.pch`, deleted before compiling, so /YX never reuses a stale
+      header: every object of an image compiles in one directory, where the
+      default vc60.pch would be shared between unrelated units.
+    - /Yc<header> writes, and /Yu<header> reads, the header's one shared
+      file (shared_pch); the /Yc compile deletes it first, a /Yu compile
+      never deletes it.
+    Flags that name a file (/Fp) are left alone. No precompiled header:
+    (flags, None, None)."""
     flags = list(flags)
     if not any(f.upper().startswith(("/YX", "/YC", "/YU")) for f in flags):
-        return flags, None
+        return flags, None, None
     if any(f.upper().startswith("/FP") for f in flags):
-        return flags, None
+        return flags, None, None
+    named = [(f.upper()[:3], _named_header(f)) for f in flags
+             if _named_header(f) is not None]
+    if named:
+        kind, header = named[0]
+        pch = shared_pch(header, out)
+        flags.append(f"/Fp{winepath_w(pch)}")
+        return (flags, pch, pch) if kind == "/YC" else (flags, None, None)
     pch = Path(out).with_suffix(".pch")
-    return [*flags, f"/Fp{winepath_w(pch)}"], pch
+    return [*flags, f"/Fp{winepath_w(pch)}"], pch, None
 
 def retail_compile(src, spelling, second, deps, prefix, includes=(), root=HOMM3_DIR):
     """Stage `src` under the fixed path `spelling`, and each `(spelling,
@@ -409,7 +438,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("WINEDEBUG", "fixme-all,err-kerberos")
     prefix = anchor_wine_prefix()
-    flags, pch = precompiled_header(flags, out)
+    flags, pch, writes_pch = precompiled_header(flags, out)
     from homm3.core.project import Project
     project_includes = Project(HOMM3_DIR).includes
     incs = [msvc / "include", *(p for p in project_includes if p.is_dir())]
@@ -442,7 +471,10 @@ def main():
     # inputs only changed mtime - a fresh worktree seeded by `homm3 worktree
     # new`, a branch switch and back - keep the verified object. Touch it so
     # Ninja sees an output newer than its inputs, as after a real compile.
-    if compile_receipt.matches(out, inputs, flags, retail):
+    # A /Yc object whose header file is gone (a seeded worktree adopts
+    # objects, not .pch files) compiles again: its /Yu readers need the file.
+    if (compile_receipt.matches(out, inputs, flags, retail)
+            and (writes_pch is None or writes_pch.is_file())):
         os.utime(out)
         _write_depfile(out, a.out, src, project_includes)
         sys.exit(0)

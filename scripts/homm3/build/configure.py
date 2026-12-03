@@ -116,6 +116,41 @@ def ninja_selection() -> list[str]:
     return [] if paths.is_game() else ["-f", _image_path("build.ninja")]
 
 
+def precompiled_header_readers(profiles: dict[str, list[str]],
+                               units: list[dict]) -> dict[str, str]:
+    """Unit -> the unit whose compile creates the precompiled header it reads.
+
+    A profile with `/Yc<header>` creates the header's one `.pch` file and a
+    profile with `/Yu<header>` reads it (cc_wrap.shared_pch), so each /Yu
+    object is built behind the /Yc object of the same header, as Developer
+    Studio compiles the project's StdAfx.cpp first. A reader without a
+    creator, or two creators of one header, is a manifest error."""
+    def named(unit, kind):
+        for flag in profiles[unit["flags"]]:
+            if flag.upper().startswith(kind) and len(flag) > 3:
+                return flag[3:].strip('"')
+        return None
+    creators: dict[str, str] = {}
+    for unit in units:
+        header = named(unit, "/YC")
+        if header is None:
+            continue
+        if header in creators:
+            raise SystemExit(f"configure: {creators[header]} and {unit['unit']} both "
+                             f"create the precompiled header {header} (/Yc)")
+        creators[header] = unit["unit"]
+    readers = {}
+    for unit in units:
+        header = named(unit, "/YU")
+        if header is None:
+            continue
+        if header not in creators:
+            raise SystemExit(f"configure: {unit['unit']} reads the precompiled header "
+                             f"{header} (/Yu), which no unit creates (/Yc)")
+        readers[unit["unit"]] = creators[header]
+    return readers
+
+
 def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
     game = paths.is_game()
     # Another image's commands select it explicitly: Ninja does not pass the
@@ -179,6 +214,7 @@ def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
         )
 
         objects = []
+        readers = precompiled_header_readers(profiles, units)
         for unit in units:
             obj = _image_path("build/objdiff/base/%s.obj") % unit["unit"]
             variables = {
@@ -194,6 +230,8 @@ def write_ninja(profiles: dict[str, list[str]], units: list[dict]) -> None:
             variables["retail"] = "--retail-source %s --compiled %d" % (
                 shlex.quote(presented.source).replace("$", "$$"), presented.compiled)
             implicit += ["scripts/homm3/core/retail_source.py", *retail_tables]
+            if unit["unit"] in readers:
+                implicit.append(_image_path("build/objdiff/base/%s.obj") % readers[unit["unit"]])
             writer.build(
                 obj,
                 "cl",

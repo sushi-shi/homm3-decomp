@@ -5,6 +5,7 @@
 // through the campaign editor's RawStream.h, reads the main town's location
 // in each branch and fills a missing hero availability with ~TPlayerMask().
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <algorithm>
 

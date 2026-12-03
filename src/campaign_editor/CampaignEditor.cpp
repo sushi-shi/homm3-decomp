@@ -4,6 +4,7 @@
 // else uses the current directory), opens the resource manager on it and
 // loads the editor's text and trait tables.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,7 @@
 // Campaign.cpp - the campaign model: scenarios, their starting options and
 // the bonuses those options offer.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <string.h>
 

@@ -4,6 +4,7 @@
 // own once, spelling each ellipsis character out as three periods, and
 // points the group's strings into it.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <string.h>
 

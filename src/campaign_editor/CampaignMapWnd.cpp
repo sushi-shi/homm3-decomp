@@ -3,6 +3,7 @@
 // campaign map traits; the window scrolls over the map when it is smaller
 // than the map and draws through an off-screen bitmap.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <string.h>
 

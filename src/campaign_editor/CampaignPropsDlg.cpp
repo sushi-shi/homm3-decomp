@@ -1,6 +1,7 @@
 // CampaignPropsDlg.cpp - the campaign properties dialog (h3ccmped
 // 0x41ba40..0x41c3ec).
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include "va.h"
 #include "campaignmap.h"

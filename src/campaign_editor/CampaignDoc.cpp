@@ -1,5 +1,6 @@
 // CampaignDoc.cpp - the campaign document: loading and saving campaign files.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 // CRT slots 25/26 construct the two <iostream> header statics at
 // 0x4c6f4d/0x4c6f4c and register their matching Init/_Winit destructors.

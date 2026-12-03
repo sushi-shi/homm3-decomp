@@ -1,5 +1,6 @@
 // CampaignView.cpp - the campaign view (h3ccmped 0x41c3f0..0x41ca50).
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include "va.h"
 #include "campaignmap.h"

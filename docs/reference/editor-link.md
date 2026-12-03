@@ -159,10 +159,12 @@ Campaign editor:
   `<string>` and `<bitset>` taken out of `stdafx.h` took the guard from 17
   objects that have it in retail (`ToolkitBase`, `GameMapMask`, `DIBSection`,
   `MemoryDC`, the toolkits, ..., whose sources read nothing else that reaches
-  `<istream>`). So `NewCampaignDlg.cpp` does not read `stdafx.h`, nor
-  `Campaign.h`, which needs `<string>`: it includes `<afxwin.h>` and takes the
-  campaign version enumerations from `campaign_editor/CampaignVersion.h` (a
-  name of this tree; the original header is unknown).
+  `<istream>`). In the campaign editor `stdafx.h` holds MFC only (next
+  section), so `NewCampaignDlg.cpp` reads it like every source and only
+  leaves out `campaign_editor/common.h` and `Campaign.h`, which reach
+  `<string>`; it takes the campaign version enumerations from
+  `campaign_editor/CampaignVersion.h` (a name of this tree; the original
+  header is unknown).
 - `artifact` (shared with the game): retail's two table thunks sit behind
   `makeArtifactSlotMask` and `makeArtifactComponentMask` (0x402490,
   0x402770). Open.
@@ -276,6 +278,87 @@ thunk, a one-byte constructor call, registration, destructor call, 33 bytes
 each). `config/retail/<image>/runtime-contributions.tsv` holds a row for
 every one of these sections, and `homm3 --image KEY verify library-code`
 proves each (h3ccmped 2,477 of 2,477 contributions, h3maped 2,861 of 2,861).
+
+## The campaign editor's precompiled header (2026-12-04)
+
+The campaign editor is an AppWizard MFC project in its precompiled-header
+form: `StdAfx.cpp` (a unit of its own, `compare = false`) creates the header
+with `/Yc`, and the project's sources read it with `/Yu"stdafx.h"`
+(`ccmped_o2_gr_windows_yc`/`_yu` in `config/units.h3ccmped.toml`; `cc_wrap`
+gives both the header's one `.pch` file and `configure` builds every reader
+behind the creator). `stdafx.h` holds exactly AppWizard's MFC block; what the
+sources share beyond it (`<memory>`, `<string>`, `<vector>`, `using namespace
+std`, `exceptions.h`, `ubyte`/`uword`) is `campaign_editor/common.h`, read
+right behind it, which is an INFERRED choice: the original name, and whether
+it was one header, are unknown. The block is shared because the sources' own
+headers (and the map editor's headers they read) spell the library's names
+without `std::` and use the sized integer names, so nearly every source needs
+all of it.
+
+How it was decided: each campaign editor object's code order against
+retail's addresses of the same names inside the object's retail range
+(named sections out of place by longest increasing subsequence; the count
+includes order breaks that no header model moves, so only differences between
+models count). Scratch compiles, `build/editor-link/s7/` of lane E.
+
+| object | no PCH | `/YX`, one `.pch` in build order | `/Yu`, whole old `stdafx.h` | `/Yu`, MFC | `/Yu`, MFC + `<vector>` | `/Yu`, `<vector>` + MFC |
+| --- | --- | --- | --- | --- | --- | --- |
+| `CampaignEditor` | 5 | 19 | 10 | 5 | 0 | 10 |
+| `Campaign` | 40 | 74 | 42 | 40 | 40 | - |
+| `CampaignDoc` | 4 | 11 | 8 | 5 | 3 | 5 |
+| `CampaignMapWnd` | 0 | 2 (bytes) | 2 (bytes) | 0 | 1 | 2 (bytes) |
+| `CampaignPropsDlg` | 4 | 0 | 0 | 0 | 0 (tail) | 0 |
+| `EditCrossoverScenarioOptionDlg` | 0 | 2 | 2 | 0 | 2 | 0 |
+| `EditStartingBonusDlg` | 5 | 5 | 4 | 5 | 4 | 4 |
+| `ScenarioPropsCrossoverPage` | 2 | 0 | 0 | 1 | 0 | 0 |
+| `ScenarioPropsProloguePage` | 2 | 3 | 3 | 2 | 2 | 3 |
+| `GameMapHeader` | 3 | 4 | 3 | 3 | 3 | - |
+| `NewCampaignDlg` | 1 | 0 | - | 0 | 0 | - |
+
+The other objects do not move under any model. "(bytes)":
+`TCampaignMapWnd::initialUpdate` (not exact) compiles differently.
+
+- A precompiled MFC is proven where retail defers MFC inline bodies as only
+  a precompiled stream does: `CampaignPropsDlg` (the deleting destructors of
+  `CStatic`, `CButton`, `CComboBox`, `CEdit`, 0x41c370..0x41c3d0),
+  `ScenarioPropsCrossoverPage` (`CCheckListBox`, 0x42aa00), `NewCampaignDlg`
+  (`CListBox`, 0x429870, the object's last function).
+- The standard library is not precompiled: `std::logic_error`'s and
+  `out_of_range`'s constructors follow their callers in
+  `EditCrossoverScenarioOptionDlg` (0x41d830 behind the first constructor,
+  0x41df70 behind `OnInitDialog`), and `basic_string`'s template tail precedes
+  `CampaignPropsDlg`'s trailing initializer; with `<vector>` (or `<string>`)
+  in the header both move.
+- `/YX` with one `.pch` (Developer Studio's default for a project without
+  `/Yc`) gives exactly the per-object result of each source's whole leading
+  include block: no source's include list extends the previous source's, so
+  every compile writes the file anew. Rejected by `CampaignEditor`,
+  `Campaign` and `CampaignDoc`.
+- Function bytes: the applied form changes no function's bytes in any object
+  (masked at relocations, every object before and after).
+- `Campaign.cpp` keeps no precompiled header: retail compiled it (01:43:22)
+  and `TownTypeTraits.cpp` (01:43:34) before `Campaign Editor.cpp`
+  (01:43:49), which leads the alphabetical link line, so the two had per-file
+  settings of their own (Developer Studio compiles one batch per set of
+  options); the 15 s before `Campaign Editor.cpp` fits the `/Yc` compile of
+  `StdAfx.cpp`. Its object is the same either way. The sources shared with the
+  map editor (`DIBSection`, `MemoryDC`, `Player`, the traits, ...) and with
+  the game keep their profiles: their objects do not move under any model,
+  and they read the map editor's `stdafx.h`.
+- `StdAfx.obj` defines nothing; its link slot (alphabetical, behind
+  `spelldefs`) is a reviewed row of `config/retail/h3ccmped/link-order.tsv`.
+  It is one of the C++ objects of the Rich header (retail 154 at C2 8447).
+- Linked (2026-12-04): code-order 135 -> 131, rich 27 -> 26; code-exact,
+  code-unplaced, code-absent, data and imports unchanged.
+- Open source facts, not the header: `CampaignEditor` (`CWnd::BeginModalState`
+  and `EndModalState`, retail 0x404cd0 in the object's tail) and
+  `CampaignDoc` (`CDocument::IsModified`, `SetModifiedFlag`) need 32 to 69 KB
+  less of the source's own stream ahead of their tails than this tree's
+  sources give: the originals read fewer inline bodies after `stdafx.h`. The
+  first is h3ccmped's one import difference (`EnableWindow`, pulled by
+  `BeginModalState`). `CampaignDoc`'s `??_ETGzDeflatedScenarioMap` (0x416e90)
+  and `ScenarioPropsCrossoverPage`'s `bitset<145>::_Tidy` (0x42a9d0) come out
+  early under the header.
 
 ## Compile paths and seconds
 

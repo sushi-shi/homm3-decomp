@@ -10,5 +10,11 @@
 # and runs a guard too (0x4065a0): the same alphabetical slot. The campaign
 # editor links DIBSection, which uses the 16-bit bitmap classes, but nothing
 # in it calls rgbToEntry, so /OPT:REF drops the object's one function.
+# StdAfx: the precompiled header's /Yc stub defines nothing, so retail's
+# image cannot show it. Placed in the alphabetical slot Developer Studio's
+# object order gives StdAfx.cpp (behind spelldefs, ahead of TownTypeTraits);
+# the one trace is the Rich header: retail counts 154 C++ objects of C2 8447
+# where the candidate had 151 without it.
 unit	after	evidence
 T16bppPalette	artifact	no function survives (/OPT:REF); its guard 0x403280 follows artifact's 0x403250 and precedes Campaign Editor.cpp's first function 0x4032b0; the map editor's object of the same source sits in the same alphabetical slot (0x40657e, guard 0x4065a0, between ArtifactsDlg and BlackBox)
+StdAfx	spelldefs	no code or data (/Yc stub); alphabetical slot between spelldefs and TownTypeTraits; Rich: retail 154 C++ objects at 0xb20ff, 151 without it

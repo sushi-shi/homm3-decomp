@@ -5,6 +5,7 @@
 // three starting hero choices, each edited in its own modal dialog. The
 // page writes the shown dialog's options into the scenario when it is left.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <vector>
 

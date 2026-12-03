@@ -109,6 +109,36 @@ ccmped_o2_gr_windows = [
   "/D_WINDOWS",
 ]
 
+# The campaign editor's precompiled header (docs/reference/editor-link.md,
+# "The campaign editor's precompiled header"): StdAfx.cpp creates it (/Yc),
+# the project's other sources read it (/Yu). cc_wrap gives both the header's
+# one .pch file; configure builds every reader behind the creator.
+ccmped_o2_gr_windows_yc = [
+  "/nologo",
+  "/c",
+  "/O2",
+  "/Op",
+  "/MT",
+  "/GX",
+  "/GR",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/Yccampaign_editor/stdafx.h",
+]
+
+ccmped_o2_gr_windows_yu = [
+  "/nologo",
+  "/c",
+  "/O2",
+  "/Op",
+  "/MT",
+  "/GX",
+  "/GR",
+  "/DNDEBUG",
+  "/D_WINDOWS",
+  "/Yucampaign_editor/stdafx.h",
+]
+
 libraries_o2_gr_windows = [
   "/nologo",
   "/c",
@@ -522,6 +552,18 @@ flags = "ccmped_o2_gr_windows"
 
 # The campaign editor's own objects (src/campaign_editor/, the original's
 # CampaignEditor\)
+# The precompiled header's creator: no code or data of its own.
+[[unit]]
+unit = "StdAfx"
+source = "src/campaign_editor/StdAfx.cpp"
+flags = "ccmped_o2_gr_windows_yc"
+compare = false
+
+# Campaign.cpp keeps no precompiled header: retail compiled it (01:43:22,
+# with TownTypeTraits.cpp at 01:43:34) in a batch of its own ahead of
+# Campaign Editor.cpp (01:43:49), which leads the alphabetical link line,
+# i.e. with per-file settings of its own (config/retail/h3ccmped/
+# source-paths.tsv); its object is the same with or without one.
 [[unit]]
 unit = "Campaign"
 source = "src/campaign_editor/Campaign.cpp"
@@ -530,84 +572,84 @@ flags = "ccmped_o2_gr_windows"
 [[unit]]
 unit = "CampaignDoc"
 source = "src/campaign_editor/CampaignDoc.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignEditorText"
 source = "src/campaign_editor/CampaignEditorText.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignPropsDlg"
 source = "src/campaign_editor/CampaignPropsDlg.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "NewCampaignDlg"
 source = "src/campaign_editor/NewCampaignDlg.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "EditCrossoverScenarioOptionDlg"
 source = "src/campaign_editor/EditCrossoverScenarioOptionDlg.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "EditStartingHeroOptionDlg"
 source = "src/campaign_editor/EditStartingHeroOptionDlg.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "EditStartingBonusDlg"
 source = "src/campaign_editor/EditStartingBonusDlg.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "GameMapHeader"
 source = "src/campaign_editor/GameMapHeader.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsCrossoverPage"
 source = "src/campaign_editor/ScenarioPropsCrossoverPage.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsGeneralPage"
 source = "src/campaign_editor/ScenarioPropsGeneralPage.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsProloguePage"
 source = "src/campaign_editor/ScenarioPropsProloguePage.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsSheet"
 source = "src/campaign_editor/ScenarioPropsSheet.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "ScenarioPropsStartingOptionsPage"
 source = "src/campaign_editor/ScenarioPropsStartingOptionsPage.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignMapWnd"
 source = "src/campaign_editor/CampaignMapWnd.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignView"
 source = "src/campaign_editor/CampaignView.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "MainFrame"
 source = "src/campaign_editor/MainFrame.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"
 
 [[unit]]
 unit = "CampaignEditor"
 source = "src/campaign_editor/CampaignEditor.cpp"
-flags = "ccmped_o2_gr_windows"
+flags = "ccmped_o2_gr_windows_yu"

@@ -1,9 +1,12 @@
 // NewCampaignDlg.cpp - the new campaign dialog (h3ccmped 0x429470..0x42988c).
-// No stdafx.h and no Campaign.h: retail's object runs no
+// It reads the precompiled MFC header like every campaign editor source
+// (retail defers CListBox's deleting destructor, 0x429870, behind the
+// dialog's functions, as only a precompiled header does), but not
+// campaign_editor/common.h or Campaign.h: retail's object runs no
 // std::ctype<wchar_t>::id guard (its last function ends at 0x42988e and
-// Player.cpp's first starts at 0x429890), and both headers reach <istream>
-// through <string>. The MFC classes come from the headers named here.
-#include <afxwin.h>
+// Player.cpp's first starts at 0x429890), and both reach <istream> through
+// <string>.
+#include "campaign_editor/stdafx.h"
 
 #include "va.h"
 #include "campaignmap.h"

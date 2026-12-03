@@ -4,6 +4,7 @@
 // combo (the player's most powerful hero, the hero generated at the main
 // town when the map makes one, or one of the player's heroes).
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <stdio.h>
 

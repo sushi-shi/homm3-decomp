@@ -2,6 +2,7 @@
 // scenario properties sheet (h3ccmped 0x42c060..0x42d910). The movie
 // previews are drawn once from their images and kept.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <string>
 

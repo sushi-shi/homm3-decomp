@@ -2,6 +2,7 @@
 // 0x42d910..0x42e280). A map imported or removed on the general page goes
 // into the campaign copy at once and the other pages follow it.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include "va.h"
 #include "campaign_editor/Campaign.h"

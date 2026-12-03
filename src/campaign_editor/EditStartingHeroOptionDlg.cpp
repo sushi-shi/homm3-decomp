@@ -1,6 +1,7 @@
 // EditStartingHeroOptionDlg.cpp - one starting hero choice of a scenario's
 // starting options (h3ccmped 0x421bc0..0x4224f0).
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include "va.h"
 #include "editor/Player.h"

@@ -2,6 +2,7 @@
 // 0x426920..0x428ab0). CmpEdCmd.txt gives each command its status bar
 // prompt (column 0) and its tool tip (column 1), one row per command.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <map>
 #include <utility>

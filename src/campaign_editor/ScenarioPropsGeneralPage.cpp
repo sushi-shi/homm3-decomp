@@ -4,6 +4,7 @@
 // the other scenarios with maps that do not already require this one; an
 // indirect prerequisite shows checked and disabled.
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include <afxdlgs.h>
 

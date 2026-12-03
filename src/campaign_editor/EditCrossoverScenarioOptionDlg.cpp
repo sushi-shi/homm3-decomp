@@ -1,6 +1,7 @@
 // EditCrossoverScenarioOptionDlg.cpp - one crossover choice of a scenario's
 // starting options (h3ccmped 0x41d640..0x41e210).
 #include "campaign_editor/stdafx.h"
+#include "campaign_editor/common.h"
 
 #include "va.h"
 #include "campaignmap.h"
