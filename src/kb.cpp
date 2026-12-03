@@ -1083,6 +1083,10 @@ void ShowCredits()
 // the loop and the Draw row. The existing SCampaign::getCurrentScenario()
 // at the runGame map-score test is 89.13 -> 89.07%, so that site stays a
 // direct read (placeCrossoverHeroes takes the helper, byte-flat).
+// 2026-12-03 solver window: the eleven free sites must fall after the
+// scored-map ShowProgressBar and before the scoring path's ~string (retail
+// expands that _Tidy). Every call there matches retail, Mac and DC 1557..1690,
+// and no header accessor covers a field this source reads there directly.
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
