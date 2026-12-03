@@ -4580,19 +4580,19 @@ void game::randomizeEvents()
                     break;
 
                 case BLACK_MARKET:
-                    thisMarket.m_artifacts[0] =
+                    thisMarket.artifacts[0] =
                         getRandomArtifactId(ArtifactClassTreasure);
-                    thisMarket.m_artifacts[1] =
+                    thisMarket.artifacts[1] =
                         getRandomArtifactId(ArtifactClassTreasure);
-                    thisMarket.m_artifacts[2] =
+                    thisMarket.artifacts[2] =
                         getRandomArtifactId(ArtifactClassTreasure);
-                    thisMarket.m_artifacts[3] =
+                    thisMarket.artifacts[3] =
                         getRandomArtifactId(ArtifactClassMinor);
-                    thisMarket.m_artifacts[4] =
+                    thisMarket.artifacts[4] =
                         getRandomArtifactId(ArtifactClassMinor);
-                    thisMarket.m_artifacts[5] =
+                    thisMarket.artifacts[5] =
                         getRandomArtifactId(ArtifactClassMinor);
-                    thisMarket.m_artifacts[6] =
+                    thisMarket.artifacts[6] =
                         getRandomArtifactId(ArtifactClassMajor);
                     BlackMarkets.push_back(thisMarket);
                     tempCell->m_extraInfo = BlackMarkets.size() - 1;

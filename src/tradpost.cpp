@@ -1265,7 +1265,7 @@ TSellCreatureWindow::~TSellCreatureWindow()
 DATA(0x006aaa70) static unsigned char g_backpackStart;
 
 // The marketplace artifact list borrows either game::marketArtifacts or a
-// TBlackMarket::m_artifacts array. DC DoBlackMarket's TArtifact* parameter and
+// TBlackMarket::artifacts array. DC DoBlackMarket's TArtifact* parameter and
 // Complete's seven dword slots agree with those recovered producer types.
 DATA(0x006aaa74) static TArtifact* g_marketArtifacts;
 DATA(0x006aaa78) static hero* g_marketHero;

@@ -714,7 +714,7 @@ SIZE(SavedGameHeader, 0x5a4);
 
 struct TBlackMarket {
 public:
-    TArtifact m_artifacts[7];
+    TArtifact artifacts[7];
 };
 SIZE(TBlackMarket, 0x1c);
 

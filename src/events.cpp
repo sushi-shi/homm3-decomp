@@ -4444,7 +4444,7 @@ void advManager::dispatchEvent(hero* currentHero, NewmapCell* cell, type_point p
                                   &gpGame->BlackMarkets[cell->m_extraInfo]);
         else
             doBlackMarket(currentHero,
-                          gpGame->BlackMarkets[cell->m_extraInfo].m_artifacts);
+                          gpGame->BlackMarkets[cell->m_extraInfo].artifacts);
         break;
     case BOAT:
         doEventBoat(currentHero, cell);

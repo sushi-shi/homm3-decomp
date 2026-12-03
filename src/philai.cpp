@@ -200,7 +200,7 @@ DC_ADDRESS(0x10db64, 0x10)
 MAC_ADDRESS(0x13de98, 0x24)
 void aiVisitBlackMarket(hero* currentHero, TBlackMarket* blackMarket)
 {
-    buyArtifacts(currentHero, blackMarket->m_artifacts, 5);
+    buyArtifacts(currentHero, blackMarket->artifacts, 5);
 }
 
 // E:\gamedcs\philai.cpp:123
@@ -401,7 +401,7 @@ static long valueOfBlackMarket(const hero* currentHero,
     long value = 0;
     for (int artifact = 0; artifact < 7; ++artifact)
         value += getArtifactPurchaseValue(
-            market.m_artifacts[artifact], 5, g_currentPlayer->resources);
+            market.artifacts[artifact], 5, g_currentPlayer->resources);
     return value;
 }
 
