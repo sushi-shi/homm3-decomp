@@ -146,7 +146,7 @@ SIZE(CLevelPickWaitDlg, 0x90);
 class CWaitForRemoteBattleDlg : public CAnimatedDlg {
 public:
     int m_playerPos;  // +0x78
-    CCombatInitMsg* m_combatInitMsgPointer;
+    CCombatInitMsg* m_pCombatInitMsg;
     CWaitForRemoteBattleDlg();
     void wait(int playerPos);
     virtual int handleMessage(message& msg);  // slot 3
