@@ -870,25 +870,25 @@ townObject::townObject(int townType, int objPos, const char* basename)
     char defName[16];
     char maskName[16];
 
-    m_currFrame = 0;
-    m_objIcon = NULL;
-    m_objBorder = NULL;
-    m_visible = 1;
+    currFrame = 0;
+    objIcon = NULL;
+    objBorder = NULL;
+    visible = 1;
 
-    m_x = g_townObjectPositions[townType][objPos][1];
-    m_y = g_townObjectPositions[townType][objPos][2];
-    m_objId = objPos;
+    x = g_townObjectPositions[townType][objPos][1];
+    y = g_townObjectPositions[townType][objPos][2];
+    objId = objPos;
 
     sprintf(defName, DATA_COMPGEN(0x0068c1c4, townObjectSpriteFormat,
                                   "%s.def"), basename);
-    m_objIcon = ResourceManager::GetSprite(defName);
-    m_numFrames = m_objIcon->GetNumFrames(0);
-    m_w = m_objIcon->GetWidth();
-    m_h = m_objIcon->GetHeight();
+    objIcon = ResourceManager::GetSprite(defName);
+    numFrames = objIcon->GetNumFrames(0);
+    w = objIcon->GetWidth();
+    h = objIcon->GetHeight();
 
     if (objPos != -1) {
-        m_objBorder = new border(m_x, m_y, m_w, m_h, objPos, 1);
-        if (!m_objBorder)
+        objBorder = new border(x, y, w, h, objPos, 1);
+        if (!objBorder)
             memError();
     }
 
@@ -896,12 +896,12 @@ townObject::townObject(int townType, int objPos, const char* basename)
     if (maskFileName[0] != 0) {
         sprintf(maskName, DATA_COMPGEN(0x0068c1bc, townObjectMaskFormat,
                                        "%s.pcx"), maskFileName);
-        m_objOutline = ResourceManager::GetBitmap816(maskName);
+        objOutline = ResourceManager::GetBitmap816(maskName);
         maskName[1] = 'Z';
-        m_objHotspot = ResourceManager::GetBitmap816(maskName);
+        objHotspot = ResourceManager::GetBitmap816(maskName);
     } else {
-        m_objOutline = NULL;
-        m_objHotspot = NULL;
+        objOutline = NULL;
+        objHotspot = NULL;
     }
 }
 
@@ -912,12 +912,12 @@ DC_ADDRESS(0x16a1a4, 0x80)
 MAC_ADDRESS(0x1b8f54, 0xcc)
 townObject::~townObject()
 {
-    delete m_objBorder;
-    ResourceManager::Dispose(m_objIcon);
-    if (m_objOutline)
-        ResourceManager::Dispose(m_objOutline);
-    if (m_objHotspot)
-        ResourceManager::Dispose(m_objHotspot);
+    delete objBorder;
+    ResourceManager::Dispose(objIcon);
+    if (objOutline)
+        ResourceManager::Dispose(objOutline);
+    if (objHotspot)
+        ResourceManager::Dispose(objHotspot);
     ResourceManager::del_Spr_from_Cache();
 }
 
@@ -926,9 +926,9 @@ DC_ADDRESS(0x16a224, 0x42)
 MAC_ADDRESS(0x1b9020, 0x70)
 void townObject::drawOutline()
 {
-    if (m_objOutline && gConfig.m_townOutlines)
-        m_objOutline->Draw(0, 0, m_w, m_h,
-                           gpWindowManager->screenBitmap, m_x, m_y, true);
+    if (objOutline && gConfig.m_townOutlines)
+        objOutline->Draw(0, 0, w, h,
+                           gpWindowManager->screenBitmap, x, y, true);
 }
 
 // Original: townObject::DrawHotspot; townmgr.cpp:1919
@@ -936,11 +936,11 @@ DC_ADDRESS(0x16a268, 0x48)
 MAC_ADDRESS(0x1b9090, 0x74)
 void townObject::drawHotspot()
 {
-    if (m_objHotspot)
-        m_objHotspot->zBufferDraw(
-            0, 0, m_w, m_h,
+    if (objHotspot)
+        objHotspot->zBufferDraw(
+            0, 0, w, h,
             gpTownManager->townWindow->m_zBuffer,
-            m_x, m_y, m_objId + 1);
+            x, y, objId + 1);
 }
 
 // E:\gamedcs\townmgr.cpp:1925 - the panorama's per-object blitter and
@@ -960,69 +960,69 @@ DC_ADDRESS(0x16a2b0, 0x2ea)
 MAC_ADDRESS(0x1b9104, 0x580)  // anchor-global 0x698784 ("Town Outlines") + anchor-callee CSprite::Draw/Bitmap816::Draw
 void townObject::draw(int incFrame, bool drawHotspots)
 {
-    if (m_visible) {
+    if (visible) {
         town* currTown = gpTownManager->currTown;
-        if (currTown->townType == TOWN_DUNGEON && m_objId == EXTRA_0_ID) {
+        if (currTown->townType == TOWN_DUNGEON && objId == EXTRA_0_ID) {
             if (currTown->hasBuilding(MAGE_GUILD5_ID, false)) {
-                m_objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
-                              m_objIcon->GetWidth(), m_objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, m_x, m_y, false, true);
-                if (m_currFrame != GUILD_LIT_FIRST_FRAME)
-                    m_objIcon->Draw(0, m_currFrame, 0, 0, m_objIcon->GetWidth(),
-                                  m_objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
+                objIcon->Draw(0, GUILD_LIT_FIRST_FRAME, 0, 0,
+                              objIcon->GetWidth(), objIcon->GetHeight(),
+                              gpWindowManager->screenBitmap, x, y, false, true);
+                if (currFrame != GUILD_LIT_FIRST_FRAME)
+                    objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
+                                  objIcon->GetHeight(),
+                                  gpWindowManager->screenBitmap, x, y, false, true);
                 if (incFrame == 1) {
-                    m_currFrame++;
-                    if (m_currFrame == GUILD_LIT_FRAME_END)
-                        m_currFrame = GUILD_LIT_FIRST_FRAME;
+                    currFrame++;
+                    if (currFrame == GUILD_LIT_FRAME_END)
+                        currFrame = GUILD_LIT_FIRST_FRAME;
                 }
             } else {
-                m_objIcon->Draw(0, 0, 0, 0, m_objIcon->GetWidth(),
-                              m_objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, m_x, m_y, false, true);
-                if (m_currFrame != 0)
-                    m_objIcon->Draw(0, m_currFrame, 0, 0, m_objIcon->GetWidth(),
-                                  m_objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
+                objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
+                              objIcon->GetHeight(),
+                              gpWindowManager->screenBitmap, x, y, false, true);
+                if (currFrame != 0)
+                    objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
+                                  objIcon->GetHeight(),
+                                  gpWindowManager->screenBitmap, x, y, false, true);
                 if (incFrame == 1) {
-                    m_currFrame++;
-                    if (m_currFrame == GUILD_LIT_FIRST_FRAME)
-                        m_currFrame = 0;
+                    currFrame++;
+                    if (currFrame == GUILD_LIT_FIRST_FRAME)
+                        currFrame = 0;
                 }
             }
         } else {
             if (currTown->townType == TOWN_CASTLE
-                && (m_objId == DOCK_ID || m_objId == DOCK_WITH_BOAT_ID)) {
+                && (objId == DOCK_ID || objId == DOCK_WITH_BOAT_ID)) {
                 if (currTown->hasBuilding(CASTLE_CITADEL_ID, true))
-                    m_currFrame = 1;
+                    currFrame = 1;
                 else
-                    m_currFrame = 0;
+                    currFrame = 0;
             }
-            if (m_numFrames > 2) {
-                m_objIcon->Draw(0, 0, 0, 0, m_objIcon->GetWidth(),
-                              m_objIcon->GetHeight(),
-                              gpWindowManager->screenBitmap, m_x, m_y, false, true);
-                if (m_currFrame != 0)
-                    m_objIcon->Draw(0, m_currFrame, 0, 0, m_objIcon->GetWidth(),
-                                  m_objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
+            if (numFrames > 2) {
+                objIcon->Draw(0, 0, 0, 0, objIcon->GetWidth(),
+                              objIcon->GetHeight(),
+                              gpWindowManager->screenBitmap, x, y, false, true);
+                if (currFrame != 0)
+                    objIcon->Draw(0, currFrame, 0, 0, objIcon->GetWidth(),
+                                  objIcon->GetHeight(),
+                                  gpWindowManager->screenBitmap, x, y, false, true);
                 if (incFrame == 1) {
-                    m_currFrame++;
-                    if (m_currFrame == m_numFrames)
-                        m_currFrame = 0;
+                    currFrame++;
+                    if (currFrame == numFrames)
+                        currFrame = 0;
                 }
             } else {
-                if (m_numFrames == 0)
-                    m_objIcon->Draw(0, 0, 0, 0,
-                                  m_objIcon->GetWidth(), m_objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
+                if (numFrames == 0)
+                    objIcon->Draw(0, 0, 0, 0,
+                                  objIcon->GetWidth(), objIcon->GetHeight(),
+                                  gpWindowManager->screenBitmap, x, y, false, true);
                 else
-                    m_objIcon->Draw(0, m_currFrame, 0, 0,
-                                  m_objIcon->GetWidth(), m_objIcon->GetHeight(),
-                                  gpWindowManager->screenBitmap, m_x, m_y, false, true);
+                    objIcon->Draw(0, currFrame, 0, 0,
+                                  objIcon->GetWidth(), objIcon->GetHeight(),
+                                  gpWindowManager->screenBitmap, x, y, false, true);
             }
         }
-        if (g_outlinedTownObjectId == m_objId)
+        if (g_outlinedTownObjectId == objId)
             drawOutline();
         if (drawHotspots)
             drawHotspot();
@@ -1905,14 +1905,14 @@ void townManager::setupTown(bool fade)
                     g_townBuildingSprites[currTown->townType][objToLoad]);
                 if (!m_townObjects[m_townObjectCount])
                     memError();
-                if (m_townObjects[m_townObjectCount]->m_objBorder) {
+                if (m_townObjects[m_townObjectCount]->objBorder) {
                     if (!(currTown->hasBuilding(objToLoad, false))) {
-                        m_townObjects[m_townObjectCount]->m_objBorder->status
+                        m_townObjects[m_townObjectCount]->objBorder->status
                             &= ~widget::WIDGET_ACTIVE;
-                        m_townObjects[m_townObjectCount]->m_visible = 0;
+                        m_townObjects[m_townObjectCount]->visible = 0;
                     }
                     townWindow->addWidget(
-                        m_townObjects[m_townObjectCount]->m_objBorder, -1);
+                        m_townObjects[m_townObjectCount]->objBorder, -1);
                 }
                 m_townObjectCount++;
             }
@@ -1925,18 +1925,18 @@ void townManager::setupTown(bool fade)
         for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
             objToLoad = g_townBuildOrder[currTown->townType][i];
             if (objToLoad != -1) {
-                if (m_townObjects[m_townObjectCount]->m_objBorder) {
+                if (m_townObjects[m_townObjectCount]->objBorder) {
                     if (!(currTown->hasBuilding(objToLoad, false))) {
-                        m_townObjects[m_townObjectCount]->m_objBorder->status
+                        m_townObjects[m_townObjectCount]->objBorder->status
                             &= ~widget::WIDGET_ACTIVE;
-                        m_townObjects[m_townObjectCount]->m_visible = 0;
+                        m_townObjects[m_townObjectCount]->visible = 0;
                     } else {
-                        m_townObjects[m_townObjectCount]->m_objBorder->status
+                        m_townObjects[m_townObjectCount]->objBorder->status
                             |= widget::WIDGET_ACTIVE;
-                        m_townObjects[m_townObjectCount]->m_visible = 1;
+                        m_townObjects[m_townObjectCount]->visible = 1;
                     }
                 }
-                m_townObjects[m_townObjectCount]->m_currFrame = 0;
+                m_townObjects[m_townObjectCount]->currFrame = 0;
                 m_townObjectCount++;
             }
         }
@@ -2054,7 +2054,7 @@ void townManager::unloadTown()
     garrisonStrip = NULL;
 
     for (i = 0; i < m_townObjectCount; i++) {
-        townWindow->removeWidget(m_townObjects[i]->m_objBorder);
+        townWindow->removeWidget(m_townObjects[i]->objBorder);
         delete m_townObjects[i];
         m_townObjects[i] = NULL;
     }
@@ -6252,8 +6252,8 @@ MAC_ADDRESS(0x1d3cd0, 0x10c)
 void townManager::cycleOutline(const int objectIndex, const int x, const int y,
                                const int w, const int h)
 {
-    g_outlinedTownObjectId = m_townObjects[objectIndex]->m_objId;
-    TPalette16& pal = m_townObjects[objectIndex]->m_objOutline->GetPalette();
+    g_outlinedTownObjectId = m_townObjects[objectIndex]->objId;
+    TPalette16& pal = m_townObjects[objectIndex]->objOutline->GetPalette();
     unsigned short saved = pal.Palette[96];
 
     for (int i = 128; i < 135; i++) {
@@ -6304,18 +6304,18 @@ void townManager::buildObj(int buildingId)
     type_building_id newBuilding = currTown->buildBuilding(buildingId, true, true);
 
     for (int j = 0; j < m_townObjectCount; j++) {
-        if (currTown->hasBuilding(m_townObjects[j]->m_objId, false)) {
-            m_townObjects[j]->m_visible = 1;
-            m_townObjects[j]->m_objBorder->status |= widget::WIDGET_ACTIVE;
+        if (currTown->hasBuilding(m_townObjects[j]->objId, false)) {
+            m_townObjects[j]->visible = 1;
+            m_townObjects[j]->objBorder->status |= widget::WIDGET_ACTIVE;
         } else {
-            m_townObjects[j]->m_visible = 0;
-            m_townObjects[j]->m_objBorder->status &= ~widget::WIDGET_ACTIVE;
+            m_townObjects[j]->visible = 0;
+            m_townObjects[j]->objBorder->status &= ~widget::WIDGET_ACTIVE;
         }
     }
 
     int builtIndex = -1;
     for (int k = 0; k < m_townObjectCount; k++) {
-        if (m_townObjects[k]->m_objId == newBuilding)
+        if (m_townObjects[k]->objId == newBuilding)
             builtIndex = k;
     }
 
@@ -6337,16 +6337,16 @@ void townManager::buildObj(int buildingId)
             break;
         }
         for (int m = 0; m < m_townObjectCount; m++) {
-            if (m_townObjects[m]->m_objId == extraId)
+            if (m_townObjects[m]->objId == extraId)
                 extraIndex = m;
         }
 
         townObject* hall = m_townObjects[builtIndex];
         townObject* extra = m_townObjects[extraIndex];
-        int boxX = min(hall->m_x, extra->m_x);
-        int boxY = min(hall->m_y, extra->m_y);
-        int boxW = max(hall->m_x + hall->m_w, extra->m_x + extra->m_w) - boxX;
-        int boxH = max(hall->m_y + hall->m_h, extra->m_y + extra->m_h) - boxY;
+        int boxX = min(hall->x, extra->x);
+        int boxY = min(hall->y, extra->y);
+        int boxW = max(hall->x + hall->w, extra->x + extra->w) - boxX;
+        int boxH = max(hall->y + hall->h, extra->y + extra->h) - boxY;
         gpWindowManager->saveFizzleSourceX(boxX, boxY, boxW, boxH);
 
         drawTown(0, 1, true);
@@ -6360,23 +6360,23 @@ void townManager::buildObj(int buildingId)
         if (currTown->townType == TOWN_DUNGEON
             && newBuilding == MAGE_GUILD5_ID
             && (currTown->hasBuilding(EXTRA_0_ID, false)))
-            m_townObjects[19]->m_currFrame += 10;
+            m_townObjects[19]->currFrame += 10;
 
-        gpWindowManager->saveFizzleSourceX(m_townObjects[builtIndex]->m_x,
-                                           m_townObjects[builtIndex]->m_y,
-                                           m_townObjects[builtIndex]->m_w,
-                                           m_townObjects[builtIndex]->m_h);
+        gpWindowManager->saveFizzleSourceX(m_townObjects[builtIndex]->x,
+                                           m_townObjects[builtIndex]->y,
+                                           m_townObjects[builtIndex]->w,
+                                           m_townObjects[builtIndex]->h);
 
         drawTown(0, 1, true);
 
         sample = loadPlaySample("buildtwn.82M");
-        gpWindowManager->fizzleForwardX(m_townObjects[builtIndex]->m_x,
-                                        m_townObjects[builtIndex]->m_y,
-                                        m_townObjects[builtIndex]->m_w,
-                                        m_townObjects[builtIndex]->m_h, 0x42);
-        cycleOutline(builtIndex, m_townObjects[builtIndex]->m_x,
-                     m_townObjects[builtIndex]->m_y, m_townObjects[builtIndex]->m_w,
-                     m_townObjects[builtIndex]->m_h);
+        gpWindowManager->fizzleForwardX(m_townObjects[builtIndex]->x,
+                                        m_townObjects[builtIndex]->y,
+                                        m_townObjects[builtIndex]->w,
+                                        m_townObjects[builtIndex]->h, 0x42);
+        cycleOutline(builtIndex, m_townObjects[builtIndex]->x,
+                     m_townObjects[builtIndex]->y, m_townObjects[builtIndex]->w,
+                     m_townObjects[builtIndex]->h);
     }
 
     waitEndSample(sample, -1);

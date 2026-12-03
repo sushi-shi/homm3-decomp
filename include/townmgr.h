@@ -100,20 +100,20 @@ public:
         GUILD_LIT_FIRST_FRAME = 10,
         GUILD_LIT_FRAME_END = 20
     };
-    int m_numFrames;  // +0x00
-    int m_currFrame;  // +0x04
-    int m_x;  // +0x08
-    int m_y;  // +0x0c
-    int m_w;  // +0x10
-    int m_h;  // +0x14
+    int numFrames;  // +0x00
+    int currFrame;  // +0x04
+    int x;  // +0x08
+    int y;  // +0x0c
+    int w;  // +0x10
+    int h;  // +0x14
 
     townObject(int townType, int objPos, const char* basename);
-    int m_visible;  // +0x18
-    int m_objId;  // +0x1c
-    CSprite* m_objIcon;  // +0x20
-    Bitmap816* m_objOutline;  // +0x24
-    Bitmap816* m_objHotspot;  // +0x28
-    border* m_objBorder;  // +0x2c
+    int visible;  // +0x18
+    int objId;  // +0x1c
+    CSprite* objIcon;  // +0x20
+    Bitmap816* objOutline;  // +0x24
+    Bitmap816* objHotspot;  // +0x28
+    border* objBorder;  // +0x2c
     // The DC roster gives it its own row (dc 0x16a1a4, 128 SH4 bytes)
     // and retail has NO out-of-line body for it: townmgr.obj's first
     // carve row is the constructor at 0x5c2ea0 (the `%s.def` sprintf +
