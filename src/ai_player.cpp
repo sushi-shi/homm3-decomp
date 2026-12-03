@@ -242,12 +242,12 @@ protected:
     void markTowns(hero* enemyHero, searchArray* currentSearchArray);
 
 public:
-    int m_currentPlayerId;
+    int current_player_id;
 
     // E:\gamedcs\ai_player.cpp:89
     DC_ADDRESS(0x02dd40, 0x22)
     MAC_ADDRESS(0x02ae18, 0x10)
-    type_town_threat_checker(int newPlayer) { m_currentPlayerId = newPlayer; }
+    type_town_threat_checker(int newPlayer) { current_player_id = newPlayer; }
     void checkTowns();
     virtual void clearMarks() const;
     virtual unsigned char isMarked(const town* ourTown) const;
@@ -263,7 +263,7 @@ void type_town_threat_checker::checkTowns()
 
     for (int playerId = 0; playerId < NUM_PLAYERS; ++playerId) {
         const playerData& player = gpGame->player[playerId];
-        if (!gpGame->onSameTeam(playerId, m_currentPlayerId)
+        if (!gpGame->onSameTeam(playerId, current_player_id)
             && !gpGame->m_playerDisabled[playerId]) {
             for (int heroIndex = 0; heroIndex < player.numHeroes;
                  ++heroIndex) {
@@ -297,7 +297,7 @@ MAC_ADDRESS(0x02b03c, 0x1ac)
 void type_town_threat_checker::markTowns(hero* enemyHero,
                                          searchArray* currentSearchArray)
 {
-    playerData& player = gpGame->player[m_currentPlayerId];
+    playerData& player = gpGame->player[current_player_id];
 
     for (int townIndex = 0; townIndex < player.numTowns; ++townIndex) {
         town* ourTown = gpGame->getTown(player.m_townIds[townIndex]);
@@ -378,8 +378,8 @@ DC_ADDRESS(0x02dff4, 0xa0)
 MAC_ADDRESS(0x02b244, 0xc0)
 void type_garrison_purchaser::markTown(town* ourTown) const
 {
-    type_AI_creature_purchaser purchaser(m_currentPlayerId, ourTown);
-    playerData* player = &gpGame->player[m_currentPlayerId];
+    type_AI_creature_purchaser purchaser(current_player_id, ourTown);
+    playerData* player = &gpGame->player[current_player_id];
     unsigned char hasAngelicAlliance = player->hasGivenArtifact(eArtifactAngelicAlliance);
     purchaser.setSubtractMode(false);
     purchaser.doPurchase(&ourTown->getArmy(), 3, NULL, player->resources,
