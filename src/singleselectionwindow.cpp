@@ -822,7 +822,7 @@ public:
         int ret = CAnimatedDlg::handleMessage(msg);
         m_pNetMsg = GetRemoteData(true, NULL);
         if (m_pNetMsg && m_pNetMsg->m_dpidFrom == m_waitForDPID)
-            return exitDialog(msg);
+            return ExitDialog(msg);
         return ret;
     }
 

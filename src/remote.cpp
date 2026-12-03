@@ -1506,7 +1506,7 @@ int CWaitForReadyPlayersDlg::onPlayerDrop(CNetMsg* pNetMsg, message& msg)
     if (gamePos != -1)
         gpGame->player[gamePos].clearNetInfo();
     if (allPlayersReady())
-        return exitDialog(msg);
+        return ExitDialog(msg);
     return 0;
 }
 
@@ -1568,11 +1568,11 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
                 case RS_READY_TO_PLAY:
                     playerReady[netMsg->m_from] = 1;
                     if (allPlayersReady() && g_dPlay->isHost())
-                        return exitDialog(msg);
+                        return ExitDialog(msg);
                     break;
 
                 case RS_ALL_READY_TO_PLAY:
-                    return exitDialog(msg);
+                    return ExitDialog(msg);
 
                 case RS_CHAT_MSG:
                     receiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
@@ -2211,7 +2211,7 @@ int CLevelPickWaitDlg::handleMessage(message& msg)
         switch (netMsg->m_subType) {
             case RS_HERO_LEVEL_UPDATE:
                 onHeroLevelUpdate(netMsg);
-                return exitDialog(msg);
+                return ExitDialog(msg);
 
             case RS_PLAYER_DROPPED:
                 return onPlayerDrop(netMsg, msg);
@@ -2247,7 +2247,7 @@ int CLevelPickWaitDlg::onPlayerDrop(CNetMsg* pNetMsg, message& msg)
     if (gamePos == m_fromWho) {
         m_playerDropped = 1;
         handlePlayerDrop(pNetMsg->m_dpidFrom);
-        return exitDialog(msg);
+        return ExitDialog(msg);
     }
     handlePlayerDrop(pNetMsg->m_dpidFrom);
     return 0;
@@ -2337,7 +2337,7 @@ int CWaitForRemoteBattleDlg::handleMessage(message& msg)
             case RS_COMBAT_INIT:
                 m_combatInitMsg.readMessage(netMsg);
                 m_combatInitMsgReceived = 1;
-                return exitDialog(msg);
+                return ExitDialog(msg);
 
             case RS_CHAT_MSG:
                 receiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
@@ -2358,7 +2358,7 @@ int CWaitForRemoteBattleDlg::onPlayerDrop(CNetMsg* pNetMsg, message& msg)
     int gamePos = gpGame->getGamePosFromDPID(pNetMsg->m_dpidFrom);
     handlePlayerDrop(pNetMsg->m_dpidFrom);
     if (gamePos == m_playerPos)
-        return exitDialog(msg);
+        return ExitDialog(msg);
     return 0;
 }
 

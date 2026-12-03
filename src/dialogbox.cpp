@@ -216,7 +216,7 @@ void CTextDialog::calcDimensions(const char* cText, font* pFont,
 VA(0x00490b20, 0x2C)
 DC_ADDRESS(0x081f98, 0x16)
 MAC_ADDRESS(0x0a2344, 0x2c)
-int CTextDialog::exitDialog(message& msg)
+int CTextDialog::ExitDialog(message& msg)
 {
     msg.id = MESSAGE_WIDGET;
     gpWindowManager->dialogReturn = msg.codeY;
@@ -228,7 +228,7 @@ int CTextDialog::exitDialog(message& msg)
 VA(0x00490b50, 0x17)
 DC_ADDRESS(0x081fb0, 0x50)
 MAC_ADDRESS(0x0a2370, 0x38)
-void CTextDialog::updateText(const char* cNewText)
+void CTextDialog::UpdateText(const char* cNewText)
 {
     if (pTextWidget)
         pTextWidget->setText(cNewText);

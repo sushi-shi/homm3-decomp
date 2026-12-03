@@ -35,9 +35,9 @@ public:
     CTextDialog(const char* cText, font* pFont, unsigned winType);
     CTextDialog(unsigned winType);
 
-    int exitDialog(message& msg);
+    int ExitDialog(message& msg);
     virtual unsigned char setup(const char* cText, font* pFont);
-    virtual void updateText(const char* cNewText);
+    virtual void UpdateText(const char* cNewText);
 
 protected:
     textWidget* pTextWidget;
