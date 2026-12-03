@@ -14,9 +14,9 @@ data	60
 data-unplaced	252
 bss-conflicts	0
 untranslated	31
-code-nonexact	72283
-code-nonexact-size	199488
-code-nonexact-aligned	9323
+code-nonexact	70253
+code-nonexact-size	199356
+code-nonexact-aligned	9177
 initializers	1
 retail-code	2328058
 retail-data	358684
