@@ -862,7 +862,7 @@ void combatManager::loadArmies(unsigned char is_surrounded)
         armyGroup* group = ArmyGroups[side];
         const unsigned char grouped =
             combatHero && (combatHero->formation & 1) && IsHuman[side];
-        const int layout = group->getNumArmies() - 1;
+        const int layout = group->GetNumArmies() - 1;
         int placed = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             if (ArmyGroups[side]->m_armies[i] == eCreatureNone)
@@ -1452,9 +1452,9 @@ void combatManager::combineGroups(armyGroup* src, armyGroup* dest)
 
     int i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        if (dest->isMember(src->armies[i])) {
-            dest->add(src->m_armies[i], src->numTroops[i], -1);
-            src->dismiss(i);
+        if (dest->IsMember(src->armies[i])) {
+            dest->Add(src->m_armies[i], src->numTroops[i], -1);
+            src->Dismiss(i);
         }
     }
 
@@ -1462,8 +1462,8 @@ void combatManager::combineGroups(armyGroup* src, armyGroup* dest)
         if (src->m_armies[i] != eCreatureNone) {
             for (int j = 0; j < armyGroup::ARMY_GROUP_SLOT_COUNT; ++j) {
                 if (dest->m_armies[j] == eCreatureNone) {
-                    dest->add(src->m_armies[i], src->numTroops[i], j);
-                    src->dismiss(i);
+                    dest->Add(src->m_armies[i], src->numTroops[i], j);
+                    src->Dismiss(i);
                 }
             }
         }
@@ -3698,7 +3698,7 @@ void combatManager::raiseSkeletons(int side)
 {
     if (SkeletonsCreated > 0) {
         bool added;
-        added = ArmyGroups[side]->add(
+        added = ArmyGroups[side]->Add(
             skeleton_type, SkeletonsCreated, -1);
         if (!added) {
             TCreatureType upgradedType =
@@ -3706,7 +3706,7 @@ void combatManager::raiseSkeletons(int side)
 
             skeleton_type = upgradedType;
             SkeletonsCreated = (SkeletonsCreated * 2 + 2) / 3;
-            added = ArmyGroups[side]->add(
+            added = ArmyGroups[side]->Add(
                 skeleton_type, SkeletonsCreated, -1);
         }
         if (added)

@@ -1791,7 +1791,7 @@ void hero::deallocate(bool bGameLoaded, bool remote_move)
 
     if (!gbSurrenderWin) {
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++)
-            heroArmy.dismiss(slot);
+            heroArmy.Dismiss(slot);
     }
 
     int pos = player->findHero(id);
@@ -3630,7 +3630,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                     gpGame->viewArmy(g_currentHero->heroArmy, slot, g_currentHero,
                                      NULL, 0x77, 0x14,
                                      !castleOpen
-                                         && g_currentHero->heroArmy.getNumArmies() > 1,
+                                         && g_currentHero->heroArmy.GetNumArmies() > 1,
                                      rightMouse);
                     if (!rightMouse)
                         giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
@@ -3649,7 +3649,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                                    == g_currentHero->heroArmy
                                           .m_armies[giHeroScreenSrcIndex])) {
                         g_heroScreenArmyStripLive = 0;
-                        g_currentHero->heroArmy.splitArmy(
+                        g_currentHero->heroArmy.SplitArmy(
                             giHeroScreenSrcIndex, &g_currentHero->heroArmy, slot,
                             0, 0);
                     } else if (g_currentHero->heroArmy.m_armies[slot]
@@ -3661,7 +3661,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                         g_currentHero->heroArmy.m_armies[giHeroScreenSrcIndex] =
                             eCreatureNone;
                     } else {
-                        g_currentHero->heroArmy.swap(slot, &g_currentHero->heroArmy,
+                        g_currentHero->heroArmy.Swap(slot, &g_currentHero->heroArmy,
                                                  giHeroScreenSrcIndex);
                     }
                     giHeroScreenSrcIndex = HERO_SCREEN_NO_ARMY_SLOT;
@@ -5951,8 +5951,8 @@ int hero::getManaCost(int whichSpell, const armyGroup* enemy,
     TSkillMastery mastery = this->getSpellLevel(whichSpell, magicTerrain);
     int cost = akSpellTraits[whichSpell].m_manaCost[mastery];
     if (enemy) {
-        if (enemy->isMember(eCreaturePegasus)
-            || enemy->isMember(eCreatureSilverPegasus))
+        if (enemy->IsMember(eCreaturePegasus)
+            || enemy->IsMember(eCreatureSilverPegasus))
             cost += 2;
         if (hasArmy(eCreatureMage) || hasArmy(eCreatureArchMage))
             cost -= 2;
@@ -6206,7 +6206,7 @@ MAC_ADDRESS(0x106ce0, 0x54)
 TSkillMastery hero::getIdentifyLevel() const
 {
     if (identifyLevel < eMasteryExpert
-        && heroArmy.getCreatureTotal(eCreatureRogue) != 0)
+        && heroArmy.get_creature_total(eCreatureRogue) != 0)
         return eMasteryExpert;
     return identifyLevel;
 }
@@ -6248,12 +6248,12 @@ bool hero::isMobile() const
     if (flags & HERO_FLAG_IN_BOAT) {
         cost = minimumTerrainCost(
             cell, currMobility, getSecondarySkill(eSecSkillPathfinding), -1, -1,
-            heroArmy.getCreatureTotal(eCreatureNomad) > 0);
+            heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
         cost = minimumTerrainCost(
             cell, currMobility, getSecondarySkill(eSecSkillPathfinding),
             flightLevel, waterWalkLevel,
-            heroArmy.getCreatureTotal(eCreatureNomad) > 0);
+            heroArmy.get_creature_total(eCreatureNomad) > 0);
     }
     return currMobility >= cost;
 }

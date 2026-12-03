@@ -1730,7 +1730,7 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     if (count < sizeof(charBuffer))
         return -1;
     number = charBuffer;
-    thisBox.Creatures.initialize();
+    thisBox.Creatures.Initialize();
     for (x = 0; x < number; ++x) {
         thisBox.Creatures.m_armies[x] =
             readMapCreatureId(infile, mapVersion);
@@ -1882,7 +1882,7 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
             return -1;
     }
 
-    int numArmies = thisBox->Creatures.getNumArmies();
+    int numArmies = thisBox->Creatures.GetNumArmies();
     value = numArmies;
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
@@ -2040,7 +2040,7 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
     if (count < sizeof(charBuffer))
         return -1;
     number = charBuffer;
-    thisBox.Creatures.initialize();
+    thisBox.Creatures.Initialize();
     for (x = 0; x < number; ++x) {
         thisBox.Creatures.m_armies[x] =
             readSavedCreatureId(infile, saveVersion);

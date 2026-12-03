@@ -901,7 +901,7 @@ reproduced objects. No volatile data or artificial inliner input is needed.
 
 ## A conditional return can restore delayed register saves
 
-`armyGroup::getMorale` (0x44ae60) and `getArmyMorale` (0x44b100) reach
+`armyGroup::GetMorale` (0x44ae60) and `GetArmyMorale` (0x44b100) reach
 100% from 98.5654% and 96.5625% with
 `return applyLimits ? limit(-3, morale, 3) : morale;`. DC armygrp.cpp:1021
 and 1062 each place the condition and helper call in one final statement.
@@ -948,7 +948,7 @@ positions for the real hit locals are exact; no AI-tactical sibling moves.
 
 ### Army merge: duplicated success statements and commit order
 
-`armyGroup::merge` (0x44b620) closes from 84.8547% to 100% after restoring
+`armyGroup::Merge` (0x44b620) closes from 84.8547% to 100% after restoring
 DC's indexed while loops and failure-only duplicate-search index increment.
 Each successful destination arm clears the source count/type and advances its
 index. SH4 shares those emitted statements, while the gap at 1209–1212 leaves
@@ -1001,7 +1001,7 @@ return boundary, not an exhausted compiler limit.
 
 ### Shared spell-immunity returns follow source condition groups
 
-`getSpellWorkChance` (0x44a4d0) closes from 96.6018% by restoring the
+`get_spell_work_chance` (0x44a4d0) closes from 96.6018% by restoring the
 table-read order observed at DC342/343/344 and the condition groups at
 DC367/369, 456/458 and 464/466. Reading creature attributes before forming
 the spell-record pointer gives 98.3393%. Combining Destroy Undead's trait

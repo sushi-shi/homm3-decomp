@@ -2259,11 +2259,11 @@ std::string getArmyHelpText(const armyGroup* source,
                               unsigned char showFullList)
 {
     armyGroup consolidatedArmy;
-    consolidatedArmy.initialize();
+    consolidatedArmy.Initialize();
     int i;
     for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         if (source->m_armies[i] != eCreatureNone)
-            consolidatedArmy.add(source->m_armies[i], source->numTroops[i], -1);
+            consolidatedArmy.Add(source->m_armies[i], source->numTroops[i], -1);
     }
 
     std::string result;
@@ -2278,20 +2278,20 @@ std::string getArmyHelpText(const armyGroup* source,
                 result += g_generalText->GetText(
                     GENERAL_TEXT_ARMY_ENTRY_SEPARATOR);
             }
-            result += armyGroup::getArmySizeName(
+            result += armyGroup::GetArmySizeName(
                 consolidatedArmy.numTroops[i], 2);
             result += " ";
             result += GetArmyName(consolidatedArmy.m_armies[i], 2);
         }
     } else {
-        int amount = consolidatedArmy.getCreatureTotal();
+        int amount = consolidatedArmy.get_creature_total();
         const char* armyName;
         if (consolidatedArmy.m_armies[1] == eCreatureNone) {
             armyName = GetArmyName(consolidatedArmy.m_armies[0], 2);
         } else {
             armyName = g_generalText->GetText(GENERAL_TEXT_GENERIC_CREATURE_PLURAL);
         }
-        result += armyGroup::getArmySizeName(amount, 2);
+        result += armyGroup::GetArmySizeName(amount, 2);
         result += " ";
         result += armyName;
     }
@@ -3033,7 +3033,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
             // DC 3918 and retail retain its dword mask. Use the named view.
             sprintf(gText, DATA_COMPGEN(
                 0x00660344, rolloverMonsterFormat, "%s %s"),
-                armyGroup::getArmySizeName(testCell->m_monsterInfo.qty, 1),
+                armyGroup::GetArmySizeName(testCell->m_monsterInfo.qty, 1),
                 creatureName);
         }
         break;
@@ -3350,7 +3350,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
 // wagon/tomb/water_wheel/windmill builders are inlined. The fifth,
 // getMineHelpText, is a Complete-only five-parameter sibling of the
 // creature-bank builder (it also calls getArmyHelpText and
-// armyGroup::hasCreatures).
+// armyGroup::HasCreatures).
 
 // E:\gamedcs\advmgr.cpp:2762
 // DC 2767/2773 access the unvisited/visited labels and DC 2771/2778 call
@@ -3368,7 +3368,7 @@ static void getCreatureBankHelpText(char* buffer, NewmapCell* cell, type_creatur
     } else {
         unsigned long testFlag = cell->m_extraInfo;
         if ((testFlag & 0x02000000)
-            || !cell->getCreatureBank().guards.hasCreatures()) {
+            || !cell->getCreatureBank().guards.HasCreatures()) {
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         } else if (show_full_list) {
             strcat(buffer,
@@ -3411,7 +3411,7 @@ void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
     }
 
     armyGroup* guards = &currentMine->m_guards;
-    if (guards->hasCreatures()) {
+    if (guards->HasCreatures()) {
         strcat(buffer, separator);
         strcat(buffer,
                getArmyHelpText(guards, showFullList).c_str());
@@ -3602,7 +3602,7 @@ type_adventure_cursor advManager::getGarrisonCursor(NewmapCell* currCell)
     if (currCell->is_trigger) {
         garrison& mapGarrison = *gpGame->getGarrison(currCell->m_extraInfo);
         if (!gpGame->onSameTeam(mapGarrison.playerOwner, g_netLocalGamePos)
-            && mapGarrison.garrisonArmy.hasCreatures())
+            && mapGarrison.garrisonArmy.HasCreatures())
             return ADV_SWORD_POINTER;
     }
     return getNormalCursor(currCell);
@@ -8275,7 +8275,7 @@ void advManager::showRoute(int bUpdateScreen, int bReseed, int bChangeButton)
         bShowRoute = 1;
         testMobility = curr->currMobility;
         point = curr->getLocation();
-        native_terrain = curr->heroArmy.getNativeTerrain();
+        native_terrain = curr->heroArmy.GetNativeTerrain();
 
         for (i = gpSearchArray->getPathSteps() - 1; i >= 0; i--) {
             dir = gpSearchArray->getStep(i);

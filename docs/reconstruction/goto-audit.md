@@ -135,7 +135,7 @@ The dispatcher and playback pass adds these 49 removals:
 | `updateGrid`, `drawWallAt` | 2 | Canonical computer/controlling-side helpers and ordinary wall `if`/`else` |
 | `CDPlayLobby::connect` | 1 | Existing ordinary `GetConnectionSettings(0, 0)` |
 | Scholar and town events | 5 | DC-named `ScholarAwards` fallback state; direct end-game call/return |
-| `getSpellWorkChance` | 1 | Direct Dispel success return |
+| `get_spell_work_chance` | 1 | Direct Dispel success return |
 | Mouse input and turn-duration chat | 2 | Position-handled flag and positive display scope |
 | `NextBinkFrame` | 2 | Positive video/frame readiness guard |
 | Windows message pump | 2 | Outer event loop with peek-dispatch `continue` and iconic pump |
@@ -270,7 +270,7 @@ evidence against replacing every goto mechanically.
 | `slider::main` | Direct base calls/returns | 100% | 89.6667% |
 | System options handler | Direct consume returns | 94.3957% | 92.3189% |
 | `CSaveGameEdit::ignoreKey` | Direct return, retaining `GetKeyState` | 100% | 97.5397% |
-| `armyGroup::getArmyLuck` | Break from all terrain-switch arms | 100% | 78.6737% |
+| `armyGroup::GetArmyLuck` | Break from all terrain-switch arms | 100% | 78.6737% |
 | `advManager::drawShroud` | Combined lookup guard and `else` | 100% | 47.7198% |
 | `creditsWait` | Switch completion flag | 100% | 99.0393% |
 | Intro playback | Combined event condition and break | 100% | 84.6629% |
@@ -289,7 +289,7 @@ evidence against replacing every goto mechanically.
 | `checkSetMouseDirection` | Direct rejection return | 97.6434% | 93.7273% |
 | `doAdvCommand` | Guarded decrementing do/while | 83.3621% | 80.0299% |
 | `earlySetup` | Conventional for scans or found flag | 95.3801% | 94.2515% |
-| `getSpellWorkChance` | Legal artifact selector plus resistance returns | 88.5071% | 83.1607% |
+| `get_spell_work_chance` | Legal artifact selector plus resistance returns | 88.5071% | 83.1607% |
 | Victory/loss validation | Town-validation result flag | 90.0315% | 89.2426% |
 | RMG zone constructor | Bounded selected-town break | 100% | 98.5294% |
 | Adventure-map hover | Generic-help result flag | 100% | 94.4944% |
@@ -519,7 +519,7 @@ Relative to `2f737f67`, 4,748 current scores are unchanged and four improve:
 | Function | Before | Current |
 | --- | ---: | ---: |
 | `army::doAttack` | 99.9040% | **99.9424%** |
-| `armyGroup::getMoraleDescription` | 93.0566% | **93.1409%** |
+| `armyGroup::get_morale_description` | 93.0566% | **93.1409%** |
 | `advManager::doTreasureDialog` | 83.0357% | **94.4643%** |
 | `oldmain` | 77.4155% | **78.4499%** |
 
@@ -568,7 +568,7 @@ jumps, with three labels syntactically beginning a terminal return.
 
 | Function or group | Removed | Retained source form |
 | --- | ---: | --- |
-| `getSpellWorkChance` | 7 | Separate canonical artifact calls, corrected switch routing and shared hero resistance; header `IsMindSpell` |
+| `get_spell_work_chance` | 7 | Separate canonical artifact calls, corrected switch routing and shared hero resistance; header `IsMindSpell` |
 | `border::main` | 3 | Negative inactive-widget arm with dispatch in `else`, positive mouse-hit and selected scopes |
 | `iconWidget::main` | 5 | Positive mouse-hit and selected scopes, direct zero exits and ordinary `setPalette` |
 | `searchArray::findCombatPath` | 3 | Direction index propagates the successful scan through ordinary breaks |
@@ -643,7 +643,7 @@ The full build preserves all 4,752 identities, historical peaks and
 
 | Function | Before | Current |
 | --- | ---: | ---: |
-| `getSpellWorkChance` | 88.5071% | **96.6018%** |
+| `get_spell_work_chance` | 88.5071% | **96.6018%** |
 | `border::main` | 94.9505% | **100%** |
 | `searchArray::findCombatPath` | 90.2669% | **92.2920%** |
 | `iconWidget::main` | 95.7040% | **99.9639%** |
@@ -867,8 +867,8 @@ inlining control, dummy operation or release-budget adjustment.
 | `advManager::getSoundId` | 2 | Trigger/object switch and terrain switch are opposite arms; switch breaks reach the invalid tail | 1504 / 101 | 96.9031% |
 | `army::setLuck` | 1 | Clover switch in a single do scope; neutral towns continue | 224 / 7 | 100% |
 | `army::setMorale` | 2 | Holy switch scope and full Evil Fog conditional scope | 316 / 13 | 100% |
-| `armyGroup::getArmyMorale` | 2 | Holy switch scope and full Evil Fog/elemental scope | 460 / 17 | 96.5625% |
-| `armyGroup::getArmyLuck` | 1 | Clover switch scope with neutral continue and original default | 240 / 7 | 100% |
+| `armyGroup::GetArmyMorale` | 2 | Holy switch scope and full Evil Fog/elemental scope | 460 / 17 | 96.5625% |
+| `armyGroup::GetArmyLuck` | 1 | Clover switch scope with neutral continue and original default | 240 / 7 | 100% |
 | `applyMoraleMagicTerrain` | 1 | Ordinary helper keeps the good-town adjustment after a do/continue switch | 2108 / 126 | 93.1409% |
 | `combatManager::placeLargeObstacle` | 1 | Matching pick arm owns placement and return | 264 / 9 | 100% |
 | `advManager::doCombat` | 1 | Remote completion continues from a do scope, destroying the wait dialog before aftermath | 5444 / 220 | 98.5379% |

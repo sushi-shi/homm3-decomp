@@ -1397,7 +1397,7 @@ static long valueOfBuilding(town* current_town, type_building_id building,
                 && current_town->threatening_heroes)
                 // Mac valueOfBuilding calls the mutable getArmy at 0x1b6fdc;
                 // Windows folds both overload bodies at 0x5c1460.
-                return current_town->getArmy().getAIValue() / 20;
+                return current_town->getArmy().get_AI_value() / 20;
             break;
         }
         return 0;
@@ -1933,7 +1933,7 @@ static void moveCreatures(armyGroup* army, TCreatureType type, short amount)
 {
     if (!army)
         return;
-    if (army->add(type, amount, -1))
+    if (army->Add(type, amount, -1))
         return;
     long weakestValue = -akCreatureTypeTraits[type].AI_value * amount;
     short weakestSlot = -1;
@@ -1948,8 +1948,8 @@ static void moveCreatures(armyGroup* army, TCreatureType type, short amount)
     }
     if (weakestSlot < 0)
         return;
-    army->dismiss(weakestSlot);
-    army->add(type, amount, weakestSlot);
+    army->Dismiss(weakestSlot);
+    army->Add(type, amount, weakestSlot);
 }
 
 VA(0x0042c040, 0x15)
@@ -1987,7 +1987,7 @@ VA(0x0042c060, 0xC3)
 MAC_ADDRESS(0x02fa08, 0xc8)
 void type_AI_creature_swapper::getAlignments()
 {
-    alignment_count = army->getAlignments(alignments);
+    alignment_count = army->GetAlignments(alignments);
     if (!m_hasAngelicAlliance) {
         return;
     }
@@ -2019,9 +2019,9 @@ void type_AI_creature_swapper::addCreatures(
         short oldAmount = army->numTroops[slot];
 
         moveCreatures(adjacent_army, oldType, oldAmount);
-        army->dismiss(slot);
+        army->Dismiss(slot);
     }
-    army->add(type, amount, slot);
+    army->Add(type, amount, slot);
 }
 
 VA(0x0042c280, 0x126)
@@ -2072,7 +2072,7 @@ long type_AI_creature_swapper::doBestSwap(bool can_take_all)
     TCreatureType swapType = adjacent_army->armies[bestSourceSlot];
     if (static_cast<short>(adjacent_army->numTroops[bestSourceSlot])
         == bestAmount)
-        adjacent_army->dismiss(bestSourceSlot);
+        adjacent_army->Dismiss(bestSourceSlot);
     else
         adjacent_army->numTroops[bestSourceSlot] -= bestAmount;
     addCreatures(swapType, bestAmount, bestArmySlot);
@@ -2116,7 +2116,7 @@ void type_AI_creature_swapper::doSwap(hero* currentHero,
     aiConsolidateArmy(*army);
     dumpExtraCreature();
     do {
-    } while (doBestSwap(adjacent_army->getNumArmies() > 1) > 0);
+    } while (doBestSwap(adjacent_army->GetNumArmies() > 1) > 0);
     aiArrangeArmy(*army);
 }
 
@@ -2147,7 +2147,7 @@ long type_AI_creature_swapper::getSwapValue(
 
     long swapValue;
     do {
-        swapValue = doBestSwap(adjacent_army->getNumArmies() > 1);
+        swapValue = doBestSwap(adjacent_army->GetNumArmies() > 1);
         value += swapValue;
     } while (swapValue > 0);
     return value;
@@ -2159,28 +2159,28 @@ MAC_ADDRESS(0x02fffc, 0x11c)
 void type_AI_creature_swapper::dumpExtraCreature()
 {
     if (!adjacent_army
-        || adjacent_army->getNumArmies() == armyGroup::ARMY_GROUP_SLOT_COUNT
-        || army->getNumArmies() == 1)
+        || adjacent_army->GetNumArmies() == armyGroup::ARMY_GROUP_SLOT_COUNT
+        || army->GetNumArmies() == 1)
         return;
 
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         TCreatureType type = army->armies[slot];
         if (type != eCreatureNone) {
-            if (adjacent_army->getNumArmies()
+            if (adjacent_army->GetNumArmies()
                     == armyGroup::ARMY_GROUP_SLOT_COUNT
-                || army->getNumArmies() == 1)
+                || army->GetNumArmies() == 1)
                 return;
 
             int count = army->numTroops[slot];
-            army->dismiss(slot);
+            army->Dismiss(slot);
             getAlignments();
 
             short addSlot;
             if (valueOfAddingArmy(type, count, addSlot, false) <= 0) {
-                adjacent_army->add(type, count, -1);
-                if (adjacent_army->getNumArmies()
+                adjacent_army->Add(type, count, -1);
+                if (adjacent_army->GetNumArmies()
                         == armyGroup::ARMY_GROUP_SLOT_COUNT
-                    || army->getNumArmies() == 1)
+                    || army->GetNumArmies() == 1)
                     return;
             } else {
                 army->armies[slot] = type;
@@ -2281,7 +2281,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     int alignment = gpGame->getAlignment(type);
     alignment = normalizeAlignment(alignment);
 
-    if (alignments[alignment + 1] == 0 && army->getNumArmies() > 0) {
+    if (alignments[alignment + 1] == 0 && army->GetNumArmies() > 0) {
         // getAlignment carries Complete's version-0 elemental exception;
         // only a Necropolis stack needs the higher morale threshold. The Mac
         // body (0x30354..0x30390) has no game-version arm and re-expands
@@ -2292,7 +2292,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
         else
             minimumMorale = 1;
 
-        if (army->getMorale(NULL, NULL, NULL, NULL, false,
+        if (army->GetMorale(NULL, NULL, NULL, NULL, false,
                            m_hasAngelicAlliance, false)
                 + morale < minimumMorale) {
             int index;
@@ -2330,7 +2330,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     if (slowestSpeed > traits->speed) {
         long oldMove = move_constants.m_land[slowestSpeed];
         long newMove = move_constants.m_land[traits->speed];
-        long armyValue = army->getAIValue() + 500;
+        long armyValue = army->get_AI_value() + 500;
         value += static_cast<long>(
             static_cast<double>(newMove) * armyValue
             / static_cast<double>(oldMove)
@@ -2348,7 +2348,7 @@ long type_AI_creature_swapper::valueOfAddingArmy(
     }
 
     if (!badMorale && !must_replace_creature
-        && (army->getNumArmies() < 6 || !adjacent_army)) {
+        && (army->GetNumArmies() < 6 || !adjacent_army)) {
         for (index = 0; index < armyGroup::ARMY_GROUP_SLOT_COUNT; ++index) {
             if (army->armies[index] == eCreatureNone) {
                 slot = index;
@@ -2607,7 +2607,7 @@ void aiConsolidateArmy(armyGroup& current_army)
                 if (current_army.armies[duplicate] == type) {
                     current_army.numTroops[first] +=
                         current_army.numTroops[duplicate];
-                    current_army.dismiss(duplicate);
+                    current_army.Dismiss(duplicate);
                 }
             }
         }
@@ -2628,7 +2628,7 @@ void aiArrangeArmy(armyGroup& current_army)
             entry.amount = static_cast<short>(current_army.numTroops[i]);
             entry.value = akCreatureTypeTraits[type].speed;
             values.push_back(entry);
-            current_army.dismiss(i);
+            current_army.Dismiss(i);
         }
     }
     std::sort(values.begin(), values.end());
@@ -2639,7 +2639,7 @@ void aiArrangeArmy(armyGroup& current_army)
         entry = values[shooter];
         if (akCreatureTypeTraits[entry.type].attributes
             & creatureShootingArmy) {
-            current_army.add(entry.type, entry.amount, slot);
+            current_army.Add(entry.type, entry.amount, slot);
             slot += 2;
             if (slot >= armyGroup::ARMY_GROUP_SLOT_COUNT)
                 slot = 1;
@@ -2653,7 +2653,7 @@ void aiArrangeArmy(armyGroup& current_army)
               & creatureShootingArmy)) {
             while (current_army.armies[freeSlot] != eCreatureNone)
                 ++freeSlot;
-            current_army.add(entry.type, entry.amount, freeSlot);
+            current_army.Add(entry.type, entry.amount, freeSlot);
         }
     }
 }
@@ -2673,7 +2673,7 @@ static void splitArmies(hero* current_hero, const hero* enemy_hero,
                         const armyGroup& enemy)
 {
     armyGroup& currentArmy = current_hero->heroArmy;
-    int openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - currentArmy.getNumArmies();
+    int openSlots = armyGroup::ARMY_GROUP_SLOT_COUNT - currentArmy.GetNumArmies();
     if (openSlots <= 0) {
         return;
     }
@@ -2794,7 +2794,7 @@ static long splitArmy(armyGroup* currentArmy, short index, short limit,
     for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (currentArmy->armies[slot] == eCreatureNone) {
             long per = currentArmy->numTroops[index] / remaining;
-            currentArmy->add(type, per, slot);
+            currentArmy->Add(type, per, slot);
             currentArmy->numTroops[index] -= per;
             --remaining;
             if (remaining <= 1)
@@ -4540,7 +4540,7 @@ DC_ADDRESS(0x0362b8, 0x26)
 MAC_ADDRESS(0x036d08, 0x50)
 long type_combat_artifact::getValue(const hero* owner, unsigned char, unsigned char) const
 {
-    return owner->heroArmy.getAIValue() * m_bonus / 100;
+    return owner->heroArmy.get_AI_value() * m_bonus / 100;
 }
 
 VA(0x004325a0, 0x40)
@@ -4550,7 +4550,7 @@ long type_might_artifact::getValue(const hero* owner, unsigned char, unsigned ch
 {
     if (exact)
         return 0;
-    return owner->heroArmy.getAIValue() * m_bonus / 40;
+    return owner->heroArmy.get_AI_value() * m_bonus / 40;
 }
 
 VA(0x004325e0, 0x21)
@@ -4590,7 +4590,7 @@ long type_base_necromancy_artifact::getValue(
     }
     if (effect <= 0)
         return 0;
-    return owner->heroArmy.getAIValue() * effect / 250;
+    return owner->heroArmy.get_AI_value() * effect / 250;
 }
 
 // E:\gamedcs\ai_player.cpp:5152
@@ -4611,7 +4611,7 @@ DC_ADDRESS(0x03652c, 0x2a)
 MAC_ADDRESS(0x037144, 0x54)
 long type_movement_artifact::getValue(const hero* owner, unsigned char, unsigned char) const
 {
-    return (owner->heroArmy.getAIValue() + 2500) * m_bonus / 100;
+    return (owner->heroArmy.get_AI_value() + 2500) * m_bonus / 100;
 }
 
 VA(0x00432720, 0x54)
@@ -4623,7 +4623,7 @@ long type_spellcaster_artifact::getValue(const hero* owner, unsigned char, unsig
         return 0;
     if (owner->SSLevel[eSecSkillWisdom] == 0)
         return 0;
-    return owner->heroArmy.getAIValue() * m_bonus / 100;
+    return owner->heroArmy.get_AI_value() * m_bonus / 100;
 }
 
 // The morale/luck effects weight AI_value_of_morale/AI_value_of_luck (fastcall
@@ -4644,7 +4644,7 @@ long type_morale_artifact::getValue(const hero* owner, unsigned char equipped, u
     if (equipped)
         morale -= m_bonus;
     return static_cast<long>(aiValueOfMorale(morale, m_bonus)
-                             * owner->heroArmy.getAIValue());
+                             * owner->heroArmy.get_AI_value());
 }
 
 VA(0x004327f0, 0x68)
@@ -4658,7 +4658,7 @@ long type_luck_artifact::getValue(const hero* owner, unsigned char equipped, uns
     if (equipped)
         luck -= m_bonus;
     return static_cast<long>(aiValueOfLuck(luck, m_bonus)
-                             * owner->heroArmy.getAIValue());
+                             * owner->heroArmy.get_AI_value());
 }
 
 VA(0x00432860, 0x21)
@@ -4722,9 +4722,9 @@ long type_antimagic_artifact::getValue(const hero* owner, unsigned char equipped
 {
     long value;
     if (m_bonus == 0)
-        value = owner->heroArmy.getAIValue() / 5;
+        value = owner->heroArmy.get_AI_value() / 5;
     else
-        value = owner->heroArmy.getAIValue() / 8;
+        value = owner->heroArmy.get_AI_value() / 8;
     if (exact)
         return value;
     if (!equipped)
@@ -4742,7 +4742,7 @@ DC_ADDRESS(0x036afc, 0x142)
 MAC_ADDRESS(0x0378c4, 0xe4)
 long type_antimorale_artifact::getValue(const hero* owner, unsigned char, unsigned char exact) const
 {
-    long army = owner->heroArmy.getAIValue();
+    long army = owner->heroArmy.get_AI_value();
     long result = static_cast<long>(aiValueOfMorale(0, 2) * army);
     if (exact)
         return result;
@@ -4757,7 +4757,7 @@ DC_ADDRESS(0x036c90, 0x142)
 MAC_ADDRESS(0x0379e0, 0xe4)
 long type_antiluck_artifact::getValue(const hero* owner, unsigned char equipped, unsigned char exact) const
 {
-    long army = owner->heroArmy.getAIValue();
+    long army = owner->heroArmy.get_AI_value();
     long result = static_cast<long>(aiValueOfLuck(0, 2) * army);
     if (exact)
         return result;
@@ -5047,7 +5047,7 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
         value += value * owner->getSecondarySkill(
             eSecSkillBattlefieldBallistics) / 2;
         long armyValue =
-            owner->heroArmy.getAIValue()
+            owner->heroArmy.get_AI_value()
             * (const_cast<hero*>(owner)->getPrimarySkillTotal() + 40)
             / 40;
         return armyValue * value / (armyValue + value);
@@ -5248,9 +5248,9 @@ static long getFullValue(const hero* our_hero)
                 hasAlliance = our_hero->isWieldingArtifact(
                     eArtifactAngelicAlliance);
 
-            long morale = our_hero->heroArmy.getArmyMorale(
+            long morale = our_hero->heroArmy.GetArmyMorale(
                 i, our_hero, NULL, -1, hasAlliance, 1);
-            long luck = our_hero->heroArmy.getArmyLuck(
+            long luck = our_hero->heroArmy.GetArmyLuck(
                 i, our_hero, NULL, -1, 1);
             value = static_cast<long>(
                 (aiValueOfMorale(0, morale) + 1.0) *

@@ -463,7 +463,7 @@ void army::setLuck(const hero* ownerHero, const armyGroup* ownerGroup,
         && (!otherHero || !otherHero->isWieldingArtifact(
             eArtifactHourglassOfTheEvilHour))) {
         if (ownerGroup) {
-            luck = ownerGroup->getLuck(
+            luck = ownerGroup->GetLuck(
                 ownerHero, ownerTown, otherHero, otherGroup, false, false);
         }
         if (spellInfluence[eSpellFortune])
@@ -495,7 +495,7 @@ void army::setMorale(const hero* ownerHero, const armyGroup* ownerGroup,
     int value = 0;
     if (magicTerrain != MAGIC_TERRAIN_CURSED_GROUND && !is(creatureNoMorale)) {
         if (ownerGroup) {
-            value = ownerGroup->getMorale(
+            value = ownerGroup->GetMorale(
                 ownerHero, ownerTown, otherHero, otherGroup, false,
                 groupAlignments, false);
         }

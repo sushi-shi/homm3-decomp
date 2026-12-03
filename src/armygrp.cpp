@@ -50,7 +50,7 @@ static TSplitWindow* g_splitWindow;
 VA(0x004496a0, 0x16)
 DC_ADDRESS(0x04dae4, 0x22)
 MAC_ADDRESS(0x056454, 0x94)
-bool armyGroup::hasCreatures() const
+bool armyGroup::HasCreatures() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (m_armies[i] != eCreatureNone)
@@ -60,10 +60,10 @@ bool armyGroup::hasCreatures() const
 }
 
 // Dreamcast armygrp.cpp:62 and Mac place this standalone helper between
-// hasCreatures and splitSliderCallback; inlined at the same-TU calls.
+// HasCreatures and SplitSliderCallback; inlined at the same-TU calls.
 DC_ADDRESS(0x04db08, 0x80)
 MAC_ADDRESS(0x0564e8, 0xf4)
-void TSplitWindow::updateSplitArmy(unsigned char bUpdate)
+void TSplitWindow::UpdateSplitArmy(unsigned char bUpdate)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -86,13 +86,13 @@ void TSplitWindow::updateSplitArmy(unsigned char bUpdate)
 VA(0x004496c0, 0xC3)
 DC_ADDRESS(0x04db88, 0x2e)
 MAC_ADDRESS(0x0565dc, 0x50)
-void splitSliderCallback(int state, heroWindow* parent_window)
+void SplitSliderCallback(int state, heroWindow* parent_window)
 {
     g_splitWindow->m_destinationTroops =
         g_splitWindow->m_minimumTransfer + state;
     g_splitWindow->m_sourceTroops =
         g_splitWindow->m_totalTroops - g_splitWindow->m_destinationTroops;
-    g_splitWindow->updateSplitArmy(1);
+    g_splitWindow->UpdateSplitArmy(1);
 }
 
 VA(0x00449790, 0x65B)
@@ -141,7 +141,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
     Widgets.push_back(m_destinationEntry);
 
     m_splitSlider = new slider(
-        21, 194, 257, 16, 6, 10, splitSliderCallback,
+        21, 194, 257, 16, 6, 10, SplitSliderCallback,
         slider::BROWN, 0, false);
     Widgets.push_back(m_splitSlider);
 
@@ -184,7 +184,7 @@ TSplitWindow::~TSplitWindow()
 VA(0x00449e90, 0x2EF)
 DC_ADDRESS(0x04e180, 0x206)
 MAC_ADDRESS(0x057204, 0x318)
-void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned char inSrcRestricted, unsigned char inDestRestricted)
+void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned char inSrcRestricted, unsigned char inDestRestricted)
 {
     g_splitWindow = new TSplitWindow(0xb1, 0x14, armies[srcIndex]);
     if (!g_splitWindow)
@@ -204,8 +204,8 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
 
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
     msg.codeY = 6;
-    if ((inSrcRestricted && getNumArmies() == 1)
-        || (inDestRestricted && ag->getNumArmies() == 1)) {
+    if ((inSrcRestricted && GetNumArmies() == 1)
+        || (inDestRestricted && ag->GetNumArmies() == 1)) {
         g_splitWindow->m_sourceMustKeep = 1;
         msg.extra = g_splitWindow->m_totalTroops;
     } else {
@@ -214,7 +214,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     }
     g_splitWindow->BroadcastMessage(msg);
 
-    if (inDestRestricted && ag->getNumArmies() == 1)
+    if (inDestRestricted && ag->GetNumArmies() == 1)
         g_splitWindow->m_minimumTransfer = 1;
     else
         g_splitWindow->m_minimumTransfer = 0;
@@ -225,7 +225,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
     g_splitWindow->BroadcastMessage(msg);
 
     g_splitWindow->m_destinationEntry->setFocus(true);
-    g_splitWindow->updateSplitArmy(0);
+    g_splitWindow->UpdateSplitArmy(0);
     g_splitWindow->doModal(false);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
@@ -254,7 +254,7 @@ void armyGroup::splitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
 // it.
 DC_ADDRESS(0x04e388, 0xa0)
 MAC_ADDRESS(0x05751c, 0x118)
-void TSplitWindow::setRolloverText(int codeY)
+void TSplitWindow::SetRolloverText(int codeY)
 {
     switch (codeY) {
     case DIALOG_RETURN_CANCEL:
@@ -336,7 +336,7 @@ int TSplitWindow::windowHandler(message& msg)
         gpWindowManager->ConvertToHover(msg);
         if (msg.codeY != gpWindowManager->lastHover) {
             gpWindowManager->lastHover = msg.codeY;
-            setRolloverText(msg.codeY);
+            SetRolloverText(msg.codeY);
         }
         return MESSAGE_DISPATCH_CONSUME;
 
@@ -348,7 +348,7 @@ int TSplitWindow::windowHandler(message& msg)
         return MESSAGE_DISPATCH_FORWARD;
     }
     if (updateArmy)
-        updateSplitArmy(1);
+        UpdateSplitArmy(1);
     return MESSAGE_DISPATCH_CONSUME;
 }
 
@@ -389,7 +389,7 @@ const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments()
 VA(0x0044a4d0, 0x52E)
 DC_ADDRESS(0x04e644, 0x3f2)
 MAC_ADDRESS(0x0579bc, 0x574)  // linkorder
-float getSpellWorkChance(SpellID spell, TCreatureType target_army_type, const hero* const casting_hero, const hero* const target_hero)
+float get_spell_work_chance(SpellID spell, TCreatureType target_army_type, const hero* const casting_hero, const hero* const target_hero)
 {
     float chance;
     const TCreatureTypeTraits* creatureRec = &akCreatureTypeTraits[target_army_type];
@@ -592,7 +592,7 @@ DC_ADDRESS(0x04eab8, 0x16)
 MAC_ADDRESS(0x058050, 0x30)
 armyGroup::armyGroup()
 {
-    initialize();
+    Initialize();
 }
 
 VA(0x0044aaa0, 0x5A)
@@ -600,7 +600,7 @@ DC_ADDRESS(0x04ead0, 0x5a)
 MAC_ADDRESS(0x058080, 0x8c)
 armyGroup::armyGroup(TCreatureType type, int amount)
 {
-    initialize();
+    Initialize();
     for (short i = 0;
             i < ARMY_GROUP_SLOT_COUNT && amount > 0; ++i) {
         m_armies[i] = type;
@@ -613,7 +613,7 @@ armyGroup::armyGroup(TCreatureType type, int amount)
 VA(0x0044ab00, 0x1D)
 DC_ADDRESS(0x04eb2c, 0x24)
 MAC_ADDRESS(0x05810c, 0x40)
-void armyGroup::initialize()
+void armyGroup::Initialize()
 {
     memset(m_armies, 0xFF, sizeof(m_armies));
     memset(numTroops, 0, sizeof(numTroops));
@@ -622,7 +622,7 @@ void armyGroup::initialize()
 VA(0x0044ab20, 0x3A)
 DC_ADDRESS(0x04eb50, 0x36)
 MAC_ADDRESS(0x05814c, 0x48)
-unsigned char armyGroup::hasAllUndead() const
+unsigned char armyGroup::HasAllUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (m_armies[i] == eCreatureNone)
@@ -637,7 +637,7 @@ unsigned char armyGroup::hasAllUndead() const
 // Inlined at its morale consumers; no retail body.
 DC_ADDRESS(0x04eb88, 0x36)
 MAC_ADDRESS(0x058194, 0x48)
-unsigned char armyGroup::hasSomeUndead() const
+unsigned char armyGroup::HasSomeUndead() const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (m_armies[i] == eCreatureNone)
@@ -651,7 +651,7 @@ unsigned char armyGroup::hasSomeUndead() const
 VA(0x0044ab60, 0x19)
 DC_ADDRESS(0x04ebc0, 0x10)
 MAC_ADDRESS(0x0581dc, 0x1c)
-void armyGroup::dismiss(int whichIndex)
+void armyGroup::Dismiss(int whichIndex)
 {
     m_armies[whichIndex] = eCreatureNone;
     numTroops[whichIndex] = 0;
@@ -660,7 +660,7 @@ void armyGroup::dismiss(int whichIndex)
 VA(0x0044ab80, 0x21)
 DC_ADDRESS(0x04ebd0, 0x20)
 MAC_ADDRESS(0x0581f8, 0x94)
-unsigned char armyGroup::isMember(TCreatureType monType) const
+unsigned char armyGroup::IsMember(TCreatureType monType) const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (m_armies[i] == monType)
@@ -674,7 +674,7 @@ unsigned char armyGroup::isMember(TCreatureType monType) const
 VA(0x0044abb0, 0x97)
 DC_ADDRESS(0x04ebf0, 0xa6)
 MAC_ADDRESS(0x05828c, 0x17c)
-int armyGroup::getAlignments(unsigned char* alignments) const
+int armyGroup::GetAlignments(unsigned char* alignments) const
 {
     unsigned char local[10];
     if (!alignments)
@@ -702,15 +702,15 @@ int armyGroup::getAlignments(unsigned char* alignments) const
 // Complete getMorale additionally groups allied alignments before applying
 // this adjustment, through getMoraleAlignmentCount's shared census.
 DC_ADDRESS(0x04ec98, 0x16)
-int armyGroup::getHomogeneityMoraleAdjust() const
+int armyGroup::GetHomogeneityMoraleAdjust() const
 {
-    return 2 - getAlignments(NULL);
+    return 2 - GetAlignments(NULL);
 }
 
 VA(0x0044ac50, 0x2E)
 DC_ADDRESS(0x04ecb0, 0x2a)
 MAC_ADDRESS(0x058408, 0xcc)
-int armyGroup::canJoin(int monType) const
+int armyGroup::CanJoin(int monType) const
 {
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
         if (m_armies[i] == monType || m_armies[i] == eCreatureNone)
@@ -722,7 +722,7 @@ int armyGroup::canJoin(int monType) const
 VA(0x0044ac80, 0x39)
 DC_ADDRESS(0x04ecdc, 0x4a)
 MAC_ADDRESS(0x0584d4, 0x54)
-long armyGroup::getAIValue() const
+long armyGroup::get_AI_value() const
 {
     long value = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -734,12 +734,12 @@ long armyGroup::getAIValue() const
 
 // Original: armyGroup::GetNumArmies; armygrp.cpp:804.
 // The older DC body belongs to armygrp.cpp; Mac places its body after
-// getAIValue and before add. Complete's hero bottom-view count inlines it,
+// get_AI_value and before add. Complete's hero bottom-view count inlines it,
 // so the original TU/placement is unresolved.
 VA(0x0044acc0, 0x14)
 DC_ADDRESS(0x04ed28, 0x24)
 MAC_ADDRESS(0x058528, 0x7c)
-int armyGroup::getNumArmies() const
+int armyGroup::GetNumArmies() const
 {
     int numArmies = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -752,7 +752,7 @@ int armyGroup::getNumArmies() const
 VA(0x0044ace0, 0x76)
 DC_ADDRESS(0x04ed4c, 0x80)
 MAC_ADDRESS(0x0585a4, 0x16c)
-int armyGroup::add(int armyType, int newNumTroops, int newIndex)
+int armyGroup::Add(int armyType, int newNumTroops, int newIndex)
 {
     if (newIndex == -1) {
         for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -782,7 +782,7 @@ int armyGroup::add(int armyType, int newNumTroops, int newIndex)
 VA(0x0044ad60, 0x36)
 DC_ADDRESS(0x04edcc, 0x3a)
 MAC_ADDRESS(0x058710, 0x3c)
-void armyGroup::swap(int srcIndex, armyGroup* destGroup, int destIndex)
+void armyGroup::Swap(int srcIndex, armyGroup* destGroup, int destIndex)
 {
     int army = m_armies[srcIndex];
     m_armies[srcIndex] = destGroup->m_armies[destIndex];
@@ -794,7 +794,7 @@ void armyGroup::swap(int srcIndex, armyGroup* destGroup, int destIndex)
 
 // Original: armyGroup::DamageGroup; armygrp.cpp:885
 DC_ADDRESS(0x04ee08, 0x180)
-void armyGroup::damageGroup(float casualtyRate)
+void armyGroup::DamageGroup(float casualtyRate)
 {
     int limit = static_cast<int>(casualtyRate * 100.0);
     unsigned char first = 1;
@@ -810,7 +810,7 @@ void armyGroup::damageGroup(float casualtyRate)
                 --casualties;
             numTroops[slot] -= casualties;
             if (numTroops[slot] <= 0 || casualtyRate >= 1.0) {
-                dismiss(slot);
+                Dismiss(slot);
             }
             first = 0;
         } else {
@@ -822,7 +822,7 @@ void armyGroup::damageGroup(float casualtyRate)
 VA(0x0044ada0, 0x16)
 DC_ADDRESS(0x04ef88, 0x2e)
 MAC_ADDRESS(0x05874c, 0x94)
-int armyGroup::getCreatureTotal() const
+int armyGroup::get_creature_total() const
 {
     int total = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
@@ -835,7 +835,7 @@ int armyGroup::getCreatureTotal() const
 VA(0x0044adc0, 0x20)
 DC_ADDRESS(0x04efb8, 0x32)
 MAC_ADDRESS(0x0587e0, 0x94)
-int armyGroup::getCreatureTotal(TCreatureType monType) const
+int armyGroup::get_creature_total(TCreatureType monType) const
 {
     int total = 0;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; i++) {
@@ -848,7 +848,7 @@ int armyGroup::getCreatureTotal(TCreatureType monType) const
 VA(0x0044ade0, 0x79)
 DC_ADDRESS(0x04efec, 0x8a)
 MAC_ADDRESS(0x058874, 0xd0)
-const char* armyGroup::getArmySizeName(int howMany, int iNameSet)
+const char* armyGroup::GetArmySizeName(int howMany, int iNameSet)
 {
     if (howMany < 5)
         return gArmySizeNames[0][iNameSet];
@@ -872,7 +872,7 @@ const char* armyGroup::getArmySizeName(int howMany, int iNameSet)
 VA(0x0044ae60, 0x29A)
 DC_ADDRESS(0x04f078, 0xe8)
 MAC_ADDRESS(0x058944, 0x21c)  // MAC_ABSTRACTION_FROM(tokens1:d9fa6c33b77e,90.7407): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
+int armyGroup::GetMorale(const hero* ownerHero, const town* ownerTown,
                          const hero* otherHero, const armyGroup* otherGroup,
                          bool onCursedGround,
                          unsigned char groupAlignments,
@@ -884,7 +884,7 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
     if (ownerHero)
         morale = ownerHero->getMorale(otherHero, false, false);
     unsigned char alignments[kNumTownTypes + 1];
-    int numAlignments = getAlignments(alignments);
+    int numAlignments = GetAlignments(alignments);
     if (groupAlignments) {
         int grouped = 0;
         for (int a = -1; a < kNumTownTypes; ++a) {
@@ -897,13 +897,13 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
             numAlignments += 1 - grouped;
     }
     morale += 2 - numAlignments;
-    if (hasSomeUndead())
+    if (HasSomeUndead())
         morale--;
-    if (isMember(eCreatureAngel) || isMember(eCreatureArchangel))
+    if (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel))
         morale++;
     if (otherGroup
-        && (otherGroup->isMember(eCreatureBoneDragon)
-            || otherGroup->isMember(eCreatureGhostDragon)))
+        && (otherGroup->IsMember(eCreatureBoneDragon)
+            || otherGroup->IsMember(eCreatureGhostDragon)))
         morale--;
     if (ownerTown) {
         if (ownerTown->hasBuilding(TAVERN_ID, false))
@@ -921,7 +921,7 @@ int armyGroup::getMorale(const hero* ownerHero, const town* ownerTown,
 VA(0x0044b100, 0x1C9)
 DC_ADDRESS(0x04f160, 0xac)
 MAC_ADDRESS(0x058b60, 0x270)
-int armyGroup::getArmyMorale(int index, const hero* ownerHero,
+int armyGroup::GetArmyMorale(int index, const hero* ownerHero,
                              const town* ownerTown, int mode,
                              unsigned char groupAlignments,
                              unsigned char applyLimits) const
@@ -930,7 +930,7 @@ int armyGroup::getArmyMorale(int index, const hero* ownerHero,
         return 0;
     if (akCreatureTypeTraits[m_armies[index]].attributes & creatureNoMorale)
         return 0;
-    int morale = getMorale(ownerHero, ownerTown, NULL, NULL, false,
+    int morale = GetMorale(ownerHero, ownerTown, NULL, NULL, false,
                            groupAlignments, false);
     if (mode == MAGIC_TERRAIN_HOLY_GROUND) {
         int type = m_armies[index];
@@ -962,7 +962,7 @@ int armyGroup::getArmyMorale(int index, const hero* ownerHero,
 VA(0x0044b2d0, 0xEB)
 DC_ADDRESS(0x04f20c, 0xdc)
 MAC_ADDRESS(0x058dd0, 0x178)
-int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero* otherHero, const armyGroup* otherGroup, bool on_cursed_ground, bool apply_limits) const
+int armyGroup::GetLuck(const hero* ownerHero, const town* ownerTown, const hero* otherHero, const armyGroup* otherGroup, bool on_cursed_ground, bool apply_limits) const
 {
     if (on_cursed_ground)
         return 0;
@@ -975,8 +975,8 @@ int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero*
     if (ownerHero)
         luck = ownerHero->getLuck(otherHero, false, false);
     if (otherGroup
-        && (otherGroup->isMember(eCreatureDevil)
-            || otherGroup->isMember(eCreatureArchDevil)))
+        && (otherGroup->IsMember(eCreatureDevil)
+            || otherGroup->IsMember(eCreatureArchDevil)))
         luck--;
     if (ownerTown && ownerTown->townType == TOWN_RAMPART
         && ownerTown->hasBuilding(EXTRA_0_ID, true))
@@ -989,11 +989,11 @@ int armyGroup::getLuck(const hero* ownerHero, const town* ownerTown, const hero*
 VA(0x0044b3c0, 0xED)
 DC_ADDRESS(0x04f2e8, 0x3e)
 MAC_ADDRESS(0x058f48, 0x178)
-int armyGroup::getArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int mode, unsigned char applyLimits) const
+int armyGroup::GetArmyLuck(int index, const hero* ownerHero, const town* ownerTown, int mode, unsigned char applyLimits) const
 {
     if (mode == MAGIC_TERRAIN_CURSED_GROUND)
         return 0;
-    int luck = getLuck(ownerHero, ownerTown, NULL, NULL, false, false);
+    int luck = GetLuck(ownerHero, ownerTown, NULL, NULL, false, false);
     if (mode == MAGIC_TERRAIN_CLOVER_FIELD) {
         int creature = m_armies[index];
         if (classifyTownAlignment(gpGame->getAlignment(creature))
@@ -1010,7 +1010,7 @@ int armyGroup::getArmyLuck(int index, const hero* ownerHero, const town* ownerTo
 VA(0x0044b4b0, 0x162)
 DC_ADDRESS(0x04f328, 0xa4)
 MAC_ADDRESS(0x0590c0, 0x140)
-long modifySpellDamage(long damage, SpellID spell, TCreatureType creature)
+long modify_spell_damage(long damage, SpellID spell, TCreatureType creature)
 {
     switch (creature) {
     case eCreatureAirElemental:
@@ -1063,7 +1063,7 @@ long modifySpellDamage(long damage, SpellID spell, TCreatureType creature)
 VA(0x0044b620, 0x1FE)
 DC_ADDRESS(0x04f3cc, 0x21e)
 MAC_ADDRESS(0x059200, 0x3c4)
-unsigned char armyGroup::merge(armyGroup* ag)
+unsigned char armyGroup::Merge(armyGroup* ag)
 {
     armyGroup ag1;
     armyGroup ag2;
@@ -1132,7 +1132,7 @@ unsigned char armyGroup::merge(armyGroup* ag)
 VA(0x0044b820, 0x140)
 DC_ADDRESS(0x04f5ec, 0x11a)
 MAC_ADDRESS(0x0595c4, 0x170)
-void armyGroup::mergeArmies(armyGroup& source)
+void armyGroup::merge_armies(armyGroup& source)
 {
     for (;;) {
         int bestIndex = -1;
@@ -1154,7 +1154,7 @@ void armyGroup::mergeArmies(armyGroup& source)
                 continue;
             long gain = akCreatureTypeTraits[source.m_armies[j]].AI_value
                         * source.numTroops[j];
-            if (!canJoin(source.m_armies[j]))
+            if (!CanJoin(source.m_armies[j]))
                 gain -= weakestValue;
             if (gain > bestGain) {
                 bestGain = gain;
@@ -1163,9 +1163,9 @@ void armyGroup::mergeArmies(armyGroup& source)
         }
         if (bestIndex < 0)
             return;
-        if (canJoin(source.m_armies[bestIndex])) {
-            add(source.m_armies[bestIndex], source.numTroops[bestIndex], -1);
-            source.dismiss(bestIndex);
+        if (CanJoin(source.m_armies[bestIndex])) {
+            Add(source.m_armies[bestIndex], source.numTroops[bestIndex], -1);
+            source.Dismiss(bestIndex);
         } else {
             std::swap(source.m_armies[bestIndex], m_armies[weakestIndex]);
             std::swap(source.numTroops[bestIndex], numTroops[weakestIndex]);
@@ -1184,7 +1184,7 @@ void armyGroup::mergeArmies(armyGroup& source)
 VA(0x0044b960, 0x859)
 DC_ADDRESS(0x04f708, 0x3aa)
 MAC_ADDRESS(0x059734, 0x714)  // retail-body signature
-std::string armyGroup::getMoraleDescription(
+std::string armyGroup::get_morale_description(
     TCreatureType creature, int morale, const hero* ownerHero,
     const town* ownerTown, const hero* other_hero,
     const armyGroup* other_group, int magicTerrain,
@@ -1197,7 +1197,7 @@ std::string armyGroup::getMoraleDescription(
     if (akCreatureTypeTraits[creature].attributes & creatureNoMorale)
         return g_moraleInfo[28];
 
-    int currentMorale = getMorale(
+    int currentMorale = GetMorale(
         ownerHero, ownerTown, other_hero, other_group, false,
         groupAlignments, false);
     std::string result;
@@ -1227,7 +1227,7 @@ std::string armyGroup::getMoraleDescription(
     }
 
     unsigned char alignments[kNumTownTypes + 1];
-    int numAlignments = getAlignments(alignments);
+    int numAlignments = GetAlignments(alignments);
     if (groupAlignments) {
         int grouped = 0;
         for (int alignment = -1; alignment < kNumTownTypes; ++alignment) {
@@ -1252,13 +1252,13 @@ std::string armyGroup::getMoraleDescription(
         result += g_moraleInfo[30];
     }
 
-    if (hasSomeUndead())
+    if (HasSomeUndead())
         result += g_moraleInfo[31];
 
     TCreatureType angel_type;
-    if (isMember(eCreatureAngel) || isMember(eCreatureArchangel)) {
+    if (IsMember(eCreatureAngel) || IsMember(eCreatureArchangel)) {
         angel_type = eCreatureAngel;
-        if (isMember(eCreatureArchangel))
+        if (IsMember(eCreatureArchangel))
             angel_type = eCreatureArchangel;
         result += format_string(g_moraleInfo[32],
                                 GetArmyName(angel_type, 2));
@@ -1266,9 +1266,9 @@ std::string armyGroup::getMoraleDescription(
 
     if (other_group) {
         TCreatureType dragonType = eCreatureNone;
-        if (other_group->isMember(eCreatureBoneDragon))
+        if (other_group->IsMember(eCreatureBoneDragon))
             dragonType = eCreatureBoneDragon;
-        if (other_group->isMember(eCreatureGhostDragon))
+        if (other_group->IsMember(eCreatureGhostDragon))
             dragonType = eCreatureGhostDragon;
         if (dragonType != eCreatureNone)
             result += format_string(
@@ -1323,7 +1323,7 @@ std::string armyGroup::getMoraleDescription(
 VA(0x0044c1c0, 0x3C5)
 DC_ADDRESS(0x04fab4, 0x1e2)
 MAC_ADDRESS(0x059e48, 0x3a8)  // retail-body signature
-std::string armyGroup::getLuckDescription(
+std::string armyGroup::get_luck_description(
     TCreatureType creature, int luck, const hero* ourHero,
     const town* ourTown, const hero* enemyHero,
     const armyGroup* enemyGroup, int magicTerrain) const
@@ -1340,7 +1340,7 @@ std::string armyGroup::getLuckDescription(
                                  eArtifactHourglassOfTheEvilHour].m_name);
     }
 
-    int currentLuck = getLuck(
+    int currentLuck = GetLuck(
         ourHero, ourTown, enemyHero, enemyGroup, false, false);
     std::string result;
     if (ourHero)
@@ -1358,9 +1358,9 @@ std::string armyGroup::getLuckDescription(
 
     if (enemyGroup) {
         TCreatureType devilType = eCreatureNone;
-        if (enemyGroup->isMember(eCreatureDevil))
+        if (enemyGroup->IsMember(eCreatureDevil))
             devilType = eCreatureDevil;
-        if (enemyGroup->isMember(eCreatureArchDevil))
+        if (enemyGroup->IsMember(eCreatureArchDevil))
             devilType = eCreatureArchDevil;
         if (devilType != eCreatureNone)
             result += format_string(g_moraleInfo[33],
@@ -1392,7 +1392,7 @@ std::string armyGroup::getLuckDescription(
 VA(0x0044c590, 0x76)
 DC_ADDRESS(0x04fc98, 0x9c)
 MAC_ADDRESS(0x05a1f0, 0x90)
-TTerrainType armyGroup::getNativeTerrain() const
+TTerrainType armyGroup::GetNativeTerrain() const
 {
     TTerrainType native = eTerrainNone;
     for (int i = 0; i < ARMY_GROUP_SLOT_COUNT; ++i) {

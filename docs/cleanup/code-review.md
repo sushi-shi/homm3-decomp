@@ -511,7 +511,7 @@ functions is not a gate, per the brief).
 | `bottomviewsubwindow.h` | hero-banner ids and the resource message's two ids | the hero banner copies `TQuickHeroWindow`'s Dreamcast roster (2001..2011) |
 | `campaignbrief.h` | note: Complete renumbers the bonus row after `CHOICE_3_ID`; `AddBonusIcons` uses `CHOICE_1..3_ID` | ids 229..242 hold other widgets than the Dreamcast names say, so they stay numeric |
 | `dxplay.h` | `EDPlayConnectionFlags` removed | duplicate of dplobby.h's `DPLCONNECTION_CREATESESSION` |
-| `armygrp.h` | `getArmyMorale`'s `arg5` is `groupAlignments` | forwarded to `getMorale`'s parameter of that name |
+| `armygrp.h` | `GetArmyMorale`'s `arg5` is `groupAlignments` | forwarded to `getMorale`'s parameter of that name |
 | `kb.h` | `TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT` | array bound and kb.cpp's four loops |
 | `overview.h` | `*_SECOND_ROW_FIRST_ID` become `*_COUNT_FIRST_ID` | `SetupDynamicStuff` creates the quantity labels there |
 | `spelleffect_type.h` | `eSpellEffectAcidBreath = 81`; `eSpellEffectPoof` moves to 82 | Complete's effect table rows; the header's earlier note that an added enumerator reschedules `doCombat` no longer holds (`doCombat` stays 100) |

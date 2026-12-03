@@ -523,7 +523,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         cheatUsed = true;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             if (currentHero->heroArmy.m_armies[slot] == eCreatureNone)
-                currentHero->heroArmy.add(eCreatureArchangel, 5, slot);
+                currentHero->heroArmy.Add(eCreatureArchangel, 5, slot);
         }
         gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(agentsCode)
@@ -531,7 +531,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         cheatUsed = true;
         for (int slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; slot++) {
             if (currentHero->heroArmy.m_armies[slot] == eCreatureNone)
-                currentHero->heroArmy.add(eCreatureBlackKnight, 10, slot);
+                currentHero->heroArmy.Add(eCreatureBlackKnight, 10, slot);
         }
         gpAdvManager->updBottomView(true, true, true);
     } else if (code.compare(lotsOfGunsCode)

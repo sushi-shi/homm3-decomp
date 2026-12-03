@@ -966,7 +966,7 @@ void type_sacrifice_window::setCreatureMode()
         NULL, true);
     creature_name_widget->set_visible(false);
     all_creatures_button->enable(
-        current_hero->heroArmy.getCreatureTotal() > 1);
+        current_hero->heroArmy.get_creature_total() > 1);
     artifacts_button->enable(can_sacrifice_artifacts);
     updateExperience();
 }
@@ -1364,7 +1364,7 @@ int type_sacrifice_window::sacrifice(message& msg)
                 army->numTroops[group] -=
                     window->creature_offerings[group].m_amount;
                 if (army->numTroops[group] <= 0)
-                    army->dismiss(group);
+                    army->Dismiss(group);
                 window->creature_offerings[group].m_amount = 0;
                 window->updateCreatureOffering(
                     window->creature_offerings[group]);
@@ -1375,7 +1375,7 @@ int type_sacrifice_window::sacrifice(message& msg)
             window->updateCreatureOffering(window->current_creature);
             window->creature_name_widget->set_visible(false);
             window->all_creatures_button->enable(
-                army->getCreatureTotal() > 1);
+                army->get_creature_total() > 1);
             window->creature_slider->setResolution(1);
             window->creature_slider->setState(0);
             window->creature_slider->enable(0);
@@ -1797,7 +1797,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
                 SAVEBACK | DROP_SHADOW)
 {
     long widgetId = 100;
-    selected_creatures.initialize();
+    selected_creatures.Initialize();
     armies[0] = new_army;
     armies[1] = &selected_creatures;
     selected_group = -1;
@@ -1917,7 +1917,7 @@ void type_skeleton_window::updateButtons()
             break;
     }
     sacrifice_button->enable(i < armyGroup::ARMY_GROUP_SLOT_COUNT);
-    all_creatures_button->enable(armies[0]->hasCreatures());
+    all_creatures_button->enable(armies[0]->HasCreatures());
 }
 
 VA(0x00566030, 0x45D)
@@ -2005,10 +2005,10 @@ void type_skeleton_window::creatureClick(
     } else {
         if (creatureType
             == armies[selected_group]->armies[selected_index]) {
-            armies[side]->add(
+            armies[side]->Add(
                 creatureType,
                 armies[selected_group]->numTroops[selected_index], slot);
-            armies[selected_group]->dismiss(selected_index);
+            armies[selected_group]->Dismiss(selected_index);
         } else {
             long troops = armies[side]->numTroops[slot];
             armies[side]->armies[slot] =
@@ -2131,8 +2131,8 @@ static void moveAllArmies(armyGroup* source, armyGroup* dest)
         long destIndex = i;
         if (dest->armies[i] != eCreatureNone)
             destIndex = -1;
-        dest->add(source->armies[i], source->numTroops[i], destIndex);
-        source->dismiss(i);
+        dest->Add(source->armies[i], source->numTroops[i], destIndex);
+        source->Dismiss(i);
     }
 }
 

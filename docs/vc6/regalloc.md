@@ -2005,7 +2005,7 @@ return discrepancy.
 
 ## Parameter writes can change empty-allocator scratch homes
 
-`armyGroup::getLuckDescription` at `0x44c1c0` previously used `[ebp+0xb]`
+`armyGroup::get_luck_description` at `0x44c1c0` previously used `[ebp+0xb]`
 for its empty `allocator<char>` byte, while retail used `[ebp+0x13]`.
 That difference did not prove a narrow `luck` parameter: Dreamcast records
 `int luck`, and retail subtracts two from its full dword home at `[ebp+0x10]`.

@@ -398,7 +398,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             town* garrison = gpGame->getTown(player->towns[townIndex]);
             if (garrison->townType == faction) {
-                garrison->getArmy().add(creature, m_count, -1);
+                garrison->getArmy().Add(creature, m_count, -1);
                 return;
             }
         }
@@ -406,17 +406,17 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
     hero* target = getCampaignBonusHero(m_hero, whichPlayer);
     if (target == NULL)
         return;
-    if (target->heroArmy.add(m_creature, m_count, -1) != 0)
+    if (target->heroArmy.Add(m_creature, m_count, -1) != 0)
         return;
     int i;
     for (i = 0; i < player->numHeroes; ++i) {
         hero* other = gpGame->getHero(player->heroes[i]);
-        if (other->heroArmy.add(m_creature, m_count, -1) != 0)
+        if (other->heroArmy.Add(m_creature, m_count, -1) != 0)
             return;
     }
     for (i = 0; i < player->numTowns; ++i) {
         town* garrison = gpGame->getTown(player->towns[i]);
-        if (garrison->getArmy().add(m_creature, m_count, -1) != 0)
+        if (garrison->getArmy().Add(m_creature, m_count, -1) != 0)
             return;
     }
 }
@@ -1494,15 +1494,15 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         }
     }
 
-    currentHero->heroArmy.initialize();
+    currentHero->heroArmy.Initialize();
     for (slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
         if (sourceHero->heroArmy.m_armies[slot] != -1
             && m_crossoverCreatures[sourceHero->heroArmy.m_armies[slot]]) {
-            currentHero->heroArmy.add(sourceHero->heroArmy.m_armies[slot],
+            currentHero->heroArmy.Add(sourceHero->heroArmy.m_armies[slot],
                                   sourceHero->heroArmy.numTroops[slot], -1);
         }
     }
-    if (currentHero->heroArmy.getCreatureTotal() == 0)
+    if (currentHero->heroArmy.get_creature_total() == 0)
         gpGame->setRandomHeroArmies(currentHero->id, 0, 0);
 
     if (m_retainSpellbook) {

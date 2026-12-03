@@ -188,7 +188,7 @@ MAC_ADDRESS(0x14cb8c, 0x340)
 void TQuickTownWindow::initialize_army_display(
     const armyGroup& army_group, TQuickTownWindow::TViewLevel view_level)
 {
-    int numArmies = army_group.getNumArmies();
+    int numArmies = army_group.GetNumArmies();
     if (numArmies <= 0 || view_level < ViewArmyTypes)
         return;
 
@@ -220,7 +220,7 @@ void TQuickTownWindow::initialize_army_display(
                     quantityText.str(), "tiny.fnt", font::WHITE, -1,
                     font::CENTER_JUSTIFIED, 0, 8));
             } else {
-                quantityText << armyGroup::getArmySizeName(count, 0)
+                quantityText << armyGroup::GetArmySizeName(count, 0)
                               << std::ends;
                 Widgets.push_back(new textWidget(
                     g_quickTownArmyPositions[displaySlot][0],

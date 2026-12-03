@@ -446,12 +446,12 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         nextMoveMinCost = minimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->getSecondarySkill(eSecSkillPathfinding),
             -1, -1,
-            curr->heroArmy.getCreatureTotal(eCreatureNomad) > 0);
+            curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     } else {
         nextMoveMinCost = minimumTerrainCost(
             destCell, curr->currMobility - curMoveCost, curr->getSecondarySkill(eSecSkillPathfinding),
             curr->flightLevel, curr->waterWalkLevel,
-            curr->heroArmy.getCreatureTotal(eCreatureNomad) > 0);
+            curr->heroArmy.get_creature_total(eCreatureNomad) > 0);
     }
 
     if (!bIsRemoteMove && curr->currMobility < curMoveCost) {

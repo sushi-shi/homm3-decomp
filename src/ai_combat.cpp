@@ -45,7 +45,7 @@ long type_monster_data::getEnchantmentValue(type_spell_choice& choice, const her
     if (turns > 5)
         turns = 5;
     long spellValue = akSpellTraits[choice.spell].m_AI_value[choice.mastery];
-    float chance = getSpellWorkChance(choice.spell, type, casting_hero, target_hero);
+    float chance = get_spell_work_chance(choice.spell, type, casting_hero, target_hero);
     return static_cast<long>(spellValue * turns * total_value * chance / 500.0);
 }
 
@@ -81,7 +81,7 @@ long type_monster_data::getResurrectionValue(type_spell_choice& choice, const he
 {
     if (original_number <= number)
         return 0;
-    if (getSpellWorkChance(choice.spell, type, casting_hero, casting_hero) == 0.0)
+    if (get_spell_work_chance(choice.spell, type, casting_hero, casting_hero) == 0.0)
         return 0;
     long hitPoints = choice.getMasteryValue()
                  + akSpellTraits[choice.spell].m_power_factor * choice.power;
@@ -115,10 +115,10 @@ long type_monster_data::getSpellDamage(SpellID spell, const hero* casting_hero, 
 {
     if (total_value == 0)
         return 0;
-    damage = static_cast<long>(getSpellWorkChance(spell, type, casting_hero, target_hero) * damage);
+    damage = static_cast<long>(get_spell_work_chance(spell, type, casting_hero, target_hero) * damage);
     if (damage == 0)
         return 0;
-    damage = modifySpellDamage(damage, spell, type);
+    damage = modify_spell_damage(damage, spell, type);
     if (damage == 0)
         return 0;
     damage = const_cast<hero*>(casting_hero)->modifySpellDamage(spell, damage, NULL);
@@ -371,7 +371,7 @@ void type_AI_combat_data::adjustArmy(unsigned char dismiss_hero)
 {
     if (total_combat_value == 0) {
         for (short i = 0; i != armyGroup::ARMY_GROUP_SLOT_COUNT; i++)
-            current_army->dismiss(i);
+            current_army->Dismiss(i);
         if (current_hero && dismiss_hero)
             gpAdvManager->heroLoses(current_hero, 0);
         return;
@@ -381,7 +381,7 @@ void type_AI_combat_data::adjustArmy(unsigned char dismiss_hero)
         if (unit.index < 0)
             continue;
         if (unit.number == 0)
-            current_army->dismiss(unit.index);
+            current_army->Dismiss(unit.index);
         else
             current_army->numTroops[unit.index] = unit.number;
     }
@@ -1236,7 +1236,7 @@ void createSkeletons(const hero* currentHero, const armyGroup* deadArmy, armyGro
     }
     if (total < 1)
         total = 1;
-    destination.add(skeleton, total, -1);
+    destination.Add(skeleton, total, -1);
 }
 
 // E:\gamedcs\ai_combat.cpp:1440
@@ -1395,8 +1395,8 @@ long aiValueOfCombat(const hero* attacking_hero, const hero* defending_hero,
     // DC1612 first computes get_creature_total for its short-amount helper.
     // Complete passes the whole defeated army to its species-aware helper.
     createSkeletons(attacking_hero, &defending_army, localArmy);
-    long originalValue = attacking_hero->heroArmy.getAIValue();
-    long armyLoss = originalValue - localArmy.getAIValue();
+    long originalValue = attacking_hero->heroArmy.get_AI_value();
+    long armyLoss = originalValue - localArmy.get_AI_value();
     value -= armyLoss;
     if (value < 0 && armyLoss * 4 < originalValue)
         value = 0;
@@ -1408,7 +1408,7 @@ long aiValueOfCombat(const hero* attacking_hero, const hero* defending_hero,
         if (defending_town)
             defenderPlayer = defending_town->playerOwner;
         value = static_cast<long>(
-            static_cast<float>(defending_army.getAIValue())
+            static_cast<float>(defending_army.get_AI_value())
             * type_AI_player::getAttackBonus(defenderPlayer)
             + static_cast<float>(value));
 
@@ -1454,7 +1454,7 @@ DC_ADDRESS(0x02c628, 0x40)
 MAC_ADDRESS(0x029710, 0x80)  // corroborates (hd-crossbuild + ida)
 long aiApproximateStrength(const hero* current_hero, const armyGroup& current_army)
 {
-    long value = current_army.getAIValue();
+    long value = current_army.get_AI_value();
     if (current_hero == NULL)
         return value;
     return static_cast<long>(current_hero->getCombatValueModifier() * value);

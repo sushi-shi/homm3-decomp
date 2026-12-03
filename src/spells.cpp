@@ -1878,7 +1878,7 @@ std::string combatManager::getFailureReason(ESpellId spell, const char* msg,
             && target->getOwningSide() != currControl)
             return format_string((*g_generalText)[GENERAL_TEXT_SPELL_FRIENDLY_TARGET_ONLY_FORMAT],
                                  spellTraits->m_name);
-        if (getSpellWorkChance(spell, target->armyType,
+        if (get_spell_work_chance(spell, target->armyType,
                                   Heroes[currControl], NULL) <= 0.0) {
             if (spell == eSpellResurrection || spell == eSpellAnimateDead
                 || spell == eSpellSacrifice)
@@ -4395,7 +4395,7 @@ long combatManager::modifySpellDamage(long baseDamage, SpellID spellType,
     if (targetArmy) {
         // Native ModifySpellDamage keeps its int spell formal; the creature
         // modifier independently takes the SpellID enum.
-        damage = ::modifySpellDamage(
+        damage = ::modify_spell_damage(
             damage, static_cast<ESpellId>(spellType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                                      targetArmy->armyType);
         damage = modifySpellDamageForSpells(damage, spellType, targetArmy);
@@ -4720,12 +4720,12 @@ float combatManager::spellCastWorkChance(SpellID spell, long side,
     // Native SpellCastWorkChance takes int; get_spell_work_chance takes
     // the SpellID enum, so this is an actual interface boundary.
     if (benefit <= 0 && target->isInAura())
-        return getSpellWorkChance(
+        return get_spell_work_chance(
         static_cast<ESpellId>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
             creature, castingHero,
                                      targetHero)
             * 0.8f;
-    return getSpellWorkChance(
+    return get_spell_work_chance(
         static_cast<ESpellId>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
         creature, castingHero, targetHero);
 }

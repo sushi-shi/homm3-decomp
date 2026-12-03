@@ -104,7 +104,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
             0, false, 0, iconWidget::ICON_STYLE_PLAIN));
     }
 
-    if (view_level >= ViewSome && thisHero->heroArmy.getNumArmies() > 0) {
+    if (view_level >= ViewSome && thisHero->heroArmy.GetNumArmies() > 0) {
         TCreatureType disguiseCreature = eCreatureNone;
         if (thisHero->disguiseLevel != eMasteryInvalid &&
             thisHero->disguiseLevel <= eMasteryAdvanced) {
@@ -175,7 +175,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                     quantityText.str(), "tiny.fnt", font::WHITE,
                     widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             } else {
-                quantityText << armyGroup::getArmySizeName(count, 0)
+                quantityText << armyGroup::GetArmySizeName(count, 0)
                               << std::ends;
                 widgets.push_back(new textWidget(
                     g_armyPos[displaySlot][0],

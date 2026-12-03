@@ -238,8 +238,8 @@ int getTerrainCost(hero* current_hero, type_point start, int direction, int move
     long mastery = current_hero->getSecondarySkill(eSecSkillPathfinding);
     return calcTerrainCost(from, direction, move_left, mastery,
                            dest->RoadSet, flying, waterWalking,
-                           current_hero->heroArmy.getNativeTerrain(),
-                           current_hero->heroArmy.getCreatureTotal(
+                           current_hero->heroArmy.GetNativeTerrain(),
+                           current_hero->heroArmy.get_creature_total(
                                eCreatureNomad) > 0);
 }
 
@@ -521,7 +521,7 @@ void searchArray::testPossibleDirections(const hero* current_hero, pathCell& sou
     const NewmapCell* const srcCell = gpAdvManager->getCell(source);
     TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->GroundSet);
     unsigned char hasNomad =
-        current_hero->heroArmy.getCreatureTotal(eCreatureNomad) > 0;
+        current_hero->heroArmy.get_creature_total(eCreatureNomad) > 0;
 
     pathCell dest;
 

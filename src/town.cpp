@@ -607,7 +607,7 @@ DC_ADDRESS(0x16654c, 0x54)
 MAC_ADDRESS(0x1b3414, 0x4c)
 int town::hasGarrison()
 {
-    return occupyingHero >= 0 || getArmy().hasCreatures();
+    return occupyingHero >= 0 || getArmy().HasCreatures();
 }
 
 VA(0x005be030, 0x1D3)
@@ -1600,7 +1600,7 @@ static void initializeArmy(town* current_town, const TownExtra* town_setup)
             for (int tier = 0; tier < 4; tier++) {
                 if (Random(1, 100) <= g_townInitArmyChance[tier]) {
                     int creature = gDwellingType[current_town->townType][tier];
-                    current_town->getArmy().add(creature,
+                    current_town->getArmy().Add(creature,
                         Random(g_townInitArmyLow[tier], g_townInitArmyHigh[tier]),
                         -1);
                 }

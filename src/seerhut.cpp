@@ -1196,7 +1196,7 @@ unsigned char type_creature_quest::isSatisfied(hero* currentHero)
     if (m_types.size() == 0)
         return 0;
     for (unsigned i = 0; i < m_types.size(); ++i)
-        if (currentHero->heroArmy.getCreatureTotal(m_types[i]) < m_counts[i])
+        if (currentHero->heroArmy.get_creature_total(m_types[i]) < m_counts[i])
             return 0;
     return 1;
 }
@@ -1214,7 +1214,7 @@ void type_creature_quest::takePayment(hero* currentHero)
                 break;
             }
             m_counts[i] -= currentHero->heroArmy.numTroops[slot];
-            currentHero->heroArmy.dismiss(slot);
+            currentHero->heroArmy.Dismiss(slot);
         }
     }
 }
@@ -1232,7 +1232,7 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
     type_dialog_resource resource;
 
     for (unsigned i = 0; i < m_types.size(); ++i) {
-        if (currentHero->heroArmy.getCreatureTotal(m_types[i]) < m_counts[i]) {
+        if (currentHero->heroArmy.get_creature_total(m_types[i]) < m_counts[i]) {
             text = format_string(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
                 m_counts[i], GetArmyName(m_types[i], m_counts[i]));
@@ -2302,7 +2302,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
         break;
 
     case eRewardCreature:
-        if (!currentHero->heroArmy.add(m_value.m_creature.m_creatureType,
+        if (!currentHero->heroArmy.Add(m_value.m_creature.m_creatureType,
                                    m_value.m_creature.m_count, -1)) {
             if (humanPlayer) {
                 TCreatureType creature;

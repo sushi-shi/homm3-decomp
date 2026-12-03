@@ -278,7 +278,7 @@ Adopted (exact functions only; the skip list is CUR or MAX below 100):
   `EAIOrder` comment names it as a witness); `ePriSkillAttack`;
   `CREATURE_PIKEMAN/HALBERDIER`; the screen copy in `setupAnimation`.
 - armygrp: split-window entry ids; creature flag bits and `eSchoolFire`
-  in `getSpellWorkChance` (plus two fall-through markers);
+  in `get_spell_work_chance` (plus two fall-through markers);
   `CREATURE_NONE`; `TOWN_TYPE_COUNT` for the alignment loop.
 - event_record: `NUM_PLAYERS`, `sizeof(count)`.
 - ai_combat: `ePriSkillAttack/Defense/Power`; a fall-through marker.
@@ -297,7 +297,7 @@ Adopted (exact functions only; the skip list is CUR or MAX below 100):
   `widget::WIDGET_DESELECT` (as viewarmywindow already spells it).
 - Comments: stale descriptions corrected (`rangeAttack`'s "faithful
   artifacts" no longer match the `hasArmy` guard; `simpleMove`/`attackHex`
-  clear the attack target, not a grid identity; `getArmyMorale`;
+  clear the attack target, not a grid identity; `GetArmyMorale`;
   `DDSetFullScreenStatus`), `field_0`/`field_c`/`field_38` spellings
   replaced, an orphaned obscureCell note moved to
   `type_record_hide_boat::undo`, four overview data notes moved back onto
@@ -343,7 +343,7 @@ Header proposals (new this batch):
 2. `dxplay.h`: `DPLAY_CONNECTION_CREATE_SESSION = 0x2` duplicates the SDK's
    `DPLCONNECTION_CREATESESSION` (TestLobbied spells the SDK name,
    Connect the alias).
-3. `armygrp.h` `getArmyMorale`: rename the `arg5` parameter to
+3. `armygrp.h` `GetArmyMorale`: rename the `arg5` parameter to
    `groupAlignments` (the getMorale formal it forwards to).
 4. `spelleffect_type.h`: row 81 is AcidBreath in Complete but the
    enumerator is `eSpellEffectPoof` (the comment there says a rename
@@ -408,7 +408,7 @@ Adopted (exact functions only):
 - philai: `wantsSkill` uses `kNumSecSkillsPerHero`/`kNumSecSkills`; the
   `type_spellvalue` constructor reads `ePriSkillPower`;
   `valueOfPyramid`'s guardians are `CREATURE_GOLD_GOLEM`/
-  `CREATURE_DIAMOND_GOLEM` (`armyGroup::add`'s `armyType`) and its
+  `CREATURE_DIAMOND_GOLEM` (`armyGroup::Add`'s `armyType`) and its
   Wisdom test `eMasteryExpert`. `getSkillValue`'s dated probe chronicle
   (non-exact, comment only) is condensed to the current residual, the
   source facts the body keeps and the probes that did not help.

@@ -157,10 +157,10 @@ unsigned char VictoryConditionStruct::CheckForTotalCreatures()
                 int i;
                 for (i = 0; i < g_currentPlayer->numHeroes; ++i)
                     total += gpGame->getHero(g_currentPlayer->heroes[i])
-                        ->heroArmy.getCreatureTotal(CreatureType);
+                        ->heroArmy.get_creature_total(CreatureType);
                 for (i = 0; i < g_currentPlayer->numTowns; ++i)
                     total += gpGame->getTown(g_currentPlayer->towns[i])
-                        ->getArmy().getCreatureTotal(CreatureType);
+                        ->getArmy().get_creature_total(CreatureType);
                 if (total >= NumCreatures) {
                     playerWinner = static_cast<signed char>(g_netLocalGamePos);
                     GameWon = 1;

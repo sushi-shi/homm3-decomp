@@ -1052,7 +1052,7 @@ public:
     DC_ADDRESS(0x0d58f8, 0x1c)
     bool hasArmy(TCreatureType type) const
     {
-        return heroArmy.isMember(type);
+        return heroArmy.IsMember(type);
     }
 
     // E:\gamedcs\Hero.h:707

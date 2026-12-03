@@ -447,7 +447,7 @@ void generator::initialize(long new_owner)
         type[slot] = eCreatureNone;
         population[slot] = 0;
     }
-    guards.initialize();
+    guards.Initialize();
 
     const TCreatureType* types;
     int typeCount;
@@ -476,7 +476,7 @@ DC_ADDRESS(0x0a3320, 0xfc)
 MAC_ADDRESS(0x0ca86c, 0xa8)
 void generator::grow(int unusedArg)
 {
-    guards.initialize();
+    guards.Initialize();
     for (long i = 0; i < 4; i++) {
         if (type[i] != eCreatureNone) {
             population[i] = akCreatureTypeTraits[type[i]].growthRate;
@@ -485,7 +485,7 @@ void generator::grow(int unusedArg)
             const TCreatureTypeTraits* traits =
                 &akCreatureTypeTraits[type[i]];
             if (traits->level >= 4)
-                guards.add(type[i], population[i] * 3, -1);
+                guards.Add(type[i], population[i] * 3, -1);
         }
     }
 }
@@ -562,7 +562,7 @@ void game::calculateProduction()
 
         // Mac calculateProduction calls the mutable getArmy at 0xcac1c.
         // Windows folds both overload bodies at 0x5c1460.
-        if (currentTown.getArmy().getCreatureTotal(eCreatureCrystalDragon) > 0)
+        if (currentTown.getArmy().get_creature_total(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currentTown.playerOwner] = 1;
 
         if (currentTown.townType == TOWN_RAMPART && day == 1) {
@@ -600,7 +600,7 @@ void game::calculateProduction()
         const hero& currHero = heroPool[i];
         if (currHero.playerOwner == -1)
             continue;
-        if (currHero.heroArmy.getCreatureTotal(eCreatureCrystalDragon) > 0)
+        if (currHero.heroArmy.get_creature_total(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currHero.playerOwner] = 1;
         long (&production)[NUM_RESOURCES] =
             player[currHero.playerOwner].ai.turnProductionResource;
@@ -738,11 +738,11 @@ int game::loadMinePool(TAbstractFile* infile, int saveVersion)
             minePool[x].m_guards.load(infile);
         } else {
             armyGroup* guards = &minePool[x].m_guards;
-            guards->initialize();
+            guards->Initialize();
             int typeValue = readValue<signed char>(infile);
             int amountValue = readValue<signed char>(infile);
             if (typeValue != -1 && amountValue > 0)
-                guards->add(typeValue, amountValue, -1);
+                guards->Add(typeValue, amountValue, -1);
         }
 
         if (readValue(infile, count) < sizeof(unsigned char))
@@ -1118,7 +1118,7 @@ bool playerData::addGarrisonHero(town* our_town)
         return false;
 
     ourHero = gpGame->getHero(our_town->occupyingHero);
-    if (!ourHero->heroArmy.merge(&our_town->getArmy()))
+    if (!ourHero->heroArmy.Merge(&our_town->getArmy()))
         return false;
 
     gpGame->record_hide_hero(ourHero, ourHero->playerOwner, 0);
@@ -3459,11 +3459,11 @@ void game::giveTroopsToNeutralTown(int iTownId)
     TCreatureType upgradedValue = gDwellingType[townType][monsterLevel + TOWN_DWELLING_COUNT];
     creature = gDwellingType[townType][monsterLevel];
     upgradedCreature = upgradedValue;
-    if (townArmy.getCreatureTotal(upgradedCreature))
+    if (townArmy.get_creature_total(upgradedCreature))
         creature = upgradedCreature;
 
     long amount = akCreatureTypeTraits[creature].growthRate;
-    if (!townArmy.canJoin(creature)) {
+    if (!townArmy.CanJoin(creature)) {
         long worstArmy = -1;
         long worstValue = akCreatureTypeTraits[creature].AI_value * amount;
         for (long slot = 0; slot < armyGroup::ARMY_GROUP_SLOT_COUNT; ++slot) {
@@ -3476,10 +3476,10 @@ void game::giveTroopsToNeutralTown(int iTownId)
         }
         if (worstArmy < 0)
             return;
-        townArmy.dismiss(worstArmy);
+        townArmy.Dismiss(worstArmy);
     }
 
-    townArmy.add(creature, amount, -1);
+    townArmy.Add(creature, amount, -1);
     if (currentTown->population[monsterLevel] < amount)
         currentTown->population[monsterLevel] = 0;
     else
@@ -6621,7 +6621,7 @@ void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
     if (bIsRemoteMove)
         return;
 
-    thisTown->getArmy().initialize();
+    thisTown->getArmy().Initialize();
     if (thisTown->playerOwner != -1) {
         player[newPlayerOwner].towns[player[newPlayerOwner].numTowns] =
             static_cast<char>(townId);
@@ -6820,7 +6820,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
         viewArmyWindow->DoModal();
         switch (gpWindowManager->dialogReturn) {
         case TViewArmyWindow::DISMISS_ID:
-            group.dismiss(iarmy);
+            group.Dismiss(iarmy);
             break;
         case TViewArmyWindow::UPGRADE_ID: {
             long upgradeCost[NUM_RESOURCES];

@@ -780,7 +780,7 @@ static hero* determineHeroToMove(int player_id, unsigned char* is_last_hero)
             if (garrisonHeroId < 0 || currentTown->occupyingHero >= 0)
                 continue;
             currentHero = gpGame->getHero(garrisonHeroId);
-            int creatureCount = currentHero->heroArmy.getCreatureTotal();
+            int creatureCount = currentHero->heroArmy.get_creature_total();
             if (!creatureCount)
                 continue;
             if (!currentHero->currMobility || currentHero->IsSleeping)
@@ -1004,7 +1004,7 @@ static inline int valueOfBlackBox(const hero* current_hero, NewmapCell* cell)
         int creature = blackBox->Creatures.m_armies[slot];
         if (creature == eCreatureNone)
             continue;
-        if (current_hero->heroArmy.canJoin(creature)) {
+        if (current_hero->heroArmy.CanJoin(creature)) {
             value += blackBox->Creatures.numTroops[slot]
                 * akCreatureTypeTraits[creature].AI_value;
         }
@@ -1235,7 +1235,7 @@ static long valueOfHeroEvent(const hero* current_hero,
             hasAngelicAlliance) / 2;
         if (move_cost >= current_hero->maxMobility
             && swapper.getArmyIncrease()
-                   < current_hero->heroArmy.getAIValue())
+                   < current_hero->heroArmy.get_AI_value())
             return 0;
         return value;
     }
@@ -1297,7 +1297,7 @@ static long valueOfHillFort(const hero* current_hero,
     }
 
     if (move_cost > 500
-        && 3 * value < current_hero->heroArmy.getAIValue())
+        && 3 * value < current_hero->heroArmy.get_AI_value())
         return 0;
     return value;
 }
@@ -1318,7 +1318,7 @@ static int valueOfLibrary(const hero* current_hero, NewmapCell* cell)
         return 0;
     return 2 * current_hero->getValueOfPower()
         + 2 * current_hero->getValueOfKnowledge()
-        + current_hero->heroArmy.getAIValue() * 4 / 40;
+        + current_hero->heroArmy.get_AI_value() * 4 / 40;
 }
 
 // E:\\gamedcs\\philai.cpp:2567. The source helper indexes the lighthouse's
@@ -1847,8 +1847,8 @@ void considerGarrisoning(hero* current_hero, town* current_town)
                    secondHero, hasAngelicAlliance);
 
     if (!secondHero) {
-        current_hero->heroArmy.mergeArmies(current_town->getArmy());
-        current_town->getArmy().initialize();
+        current_hero->heroArmy.merge_armies(current_town->getArmy());
+        current_town->getArmy().Initialize();
     }
 }
 
@@ -2180,9 +2180,9 @@ static void moveHero(hero* current_hero, long* danger_zones,
                         currentTown->garrisonHero);
                     if ((garrisonHero->currMobility > 0
                          && !garrisonHero->IsSleeping)
-                        || (currentTown->getArmy().getCreatureTotal() > 0
-                            && currentTown->getArmy().getAIValue()
-                                   < current_hero->heroArmy.getAIValue()))
+                        || (currentTown->getArmy().get_creature_total() > 0
+                            && currentTown->getArmy().get_AI_value()
+                                   < current_hero->heroArmy.get_AI_value()))
                         currentTown->swapHeroes();
                 }
             }
@@ -2323,7 +2323,7 @@ type_spellvalue::type_spellvalue(const hero* new_hero)
         mana = 0;
         stack_value = 0;
     } else {
-        stack_value = our_hero->heroArmy.getAIValue();
+        stack_value = our_hero->heroArmy.get_AI_value();
         power = our_hero->getPrimarySkill(ePriSkillPower);
         duration = power
             + our_hero->getSpellDurationBonus();
@@ -2372,7 +2372,7 @@ long type_spellvalue::getMassDamageSpellValue(SpellID spell, TSkillMastery maste
         int creature = our_hero->heroArmy.m_armies[i];
         if (creature != eCreatureNone) {
             TCreatureType creatureType = H3_ENUM_DECODE(TCreatureType, creature);
-            double chance = getSpellWorkChance(ESpellId(spell), creatureType, our_hero, NULL);
+            double chance = get_spell_work_chance(ESpellId(spell), creatureType, our_hero, NULL);
             total = static_cast<long>(
                 static_cast<double>(akCreatureTypeTraits[creature].AI_value)
                 * static_cast<double>(our_hero->heroArmy.numTroops[i])
@@ -2413,7 +2413,7 @@ long type_spellvalue::getEnchantmentValue(SpellID spell, TSkillMastery mastery,
     long total = 0;
     for (long i = 0; i < list.size() && i < times_castable; i++) {
         if (traits->m_karma > 0
-            && getSpellWorkChance(ESpellId(spell), list[i].type, our_hero, NULL) == 0.0)
+            && get_spell_work_chance(ESpellId(spell), list[i].type, our_hero, NULL) == 0.0)
             continue;
         total += traits->m_AI_value[mastery] * list[i].value
             * totalDuration;
@@ -2512,7 +2512,7 @@ MAC_ADDRESS(0x141990, 0xa0)
 float valueOfExperience(const hero* current_hero, const armyGroup& current_army)
 {
     int increment = current_hero->getExperienceIncrement();
-    float armyValue = float(current_army.getAIValue());
+    float armyValue = float(current_army.get_AI_value());
     return (float(gHeroGoldCost) + armyValue) / float(increment * 40);
 }
 
@@ -2713,12 +2713,12 @@ DC_ADDRESS(0x111b7c, 0xc6)
 MAC_ADDRESS(0x143fc8, 0xd8)
 int hero::moraleIncreaseValue(int value)
 {
-    if (heroArmy.hasAllUndead())
+    if (heroArmy.HasAllUndead())
         return 0;
 
     double value_added = aiValueOfMorale(getMorale(NULL, false, true), value);
     value_added *= (getPrimarySkillTotal() + 40)
-                   * heroArmy.getAIValue() / 40;
+                   * heroArmy.get_AI_value() / 40;
     return static_cast<int>(value_added);
 }
 
@@ -2739,7 +2739,7 @@ int hero::luckIncreaseValue(int value)
 
     double valueAdded = aiValueOfLuck(luck, value);
     valueAdded *= (getPrimarySkillTotal() + 40)
-                   * heroArmy.getAIValue() / 40;
+                   * heroArmy.get_AI_value() / 40;
     return static_cast<int>(valueAdded);
 }
 
@@ -2790,7 +2790,7 @@ unsigned char aiBribeMonsters(const hero* current_hero, NewmapCell* cell,
 {
     armyGroup monsterArmy(type, amount);
     playerData* player = current_hero->getPlayer();
-    long bribeWorth = static_cast<long>(monsterArmy.getAIValue()
+    long bribeWorth = static_cast<long>(monsterArmy.get_AI_value()
         - gold_cost * player->ai.resource_value[GOLD]);
     long fightWorth = aiValueOfCombat(current_hero, NULL, monsterArmy, NULL, cell);
     return bribeWorth > fightWorth;
@@ -2905,7 +2905,7 @@ static int valueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
                               g_netLocalGamePos))
         return 0;
     if (currentGenerator.getOwner() != g_netLocalGamePos
-        && currentGenerator.guards.hasCreatures()) {
+        && currentGenerator.guards.HasCreatures()) {
         value = aiValueOfCombat(current_hero, NULL,
                                    currentGenerator.guards, NULL, cell);
     }
@@ -2926,7 +2926,7 @@ static int valueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
     if (move_cost >= 400
         && currentGenerator.getOwner() == g_netLocalGamePos
         && purchaser.getArmyIncrease()
-               < current_hero->heroArmy.getAIValue() / 3)
+               < current_hero->heroArmy.get_AI_value() / 3)
         purchaseValue = 0;
     value += purchaseValue;
 
@@ -3044,7 +3044,7 @@ static int valueOfMine(const hero* current_hero, NewmapCell* cell)
     if (sameTeam)
         return 0;
 
-    if (currentMine->m_guards.hasCreatures()) {
+    if (currentMine->m_guards.HasCreatures()) {
         value = aiValueOfCombat(current_hero, NULL, currentMine->m_guards, NULL,
                                    cell);
         if (value <= -500000000)
@@ -3133,7 +3133,7 @@ static int valueOfPrison(NewmapCell* cell, playerData* player)
     if (g_currentPlayer->numHeroes >= playerData::HERO_SLOT_COUNT)
         return 0;
     hero& prisoner = gpGame->heroPool[cell->m_extraInfo];
-    long armyValue = prisoner.heroArmy.getAIValue();
+    long armyValue = prisoner.heroArmy.get_AI_value();
     return static_cast<int>(player->ai.resource_value[GOLD] * 2500.0
         + armyValue);
 }
@@ -3152,8 +3152,8 @@ static long valueOfPyramid(const hero* current_hero, NewmapCell* cell)
     armyGroup guardians;
     long value = 0;
     long count = 0;
-    guardians.add(eCreatureGoldGolem, 40, -1);
-    guardians.add(eCreatureDiamondGolem, 20, -1);
+    guardians.Add(eCreatureGoldGolem, 40, -1);
+    guardians.Add(eCreatureDiamondGolem, 20, -1);
 
     if (current_hero->getSecondarySkill(eSecSkillWisdom) >= eMasteryExpert) {
         for (int spell = 0; spell < kNumSpells; spell++) {
@@ -3247,7 +3247,7 @@ static long valueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
     } else {
         TreasureData* treasure = gpAdvManager->getTreasureData(cell);
         amount = cell->m_extraInfo & 0x7ffff;
-        if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies())
+        if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies())
             combatValue = aiValueOfCombat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     }
@@ -3286,7 +3286,7 @@ static int valueOfScroll(const hero* current_hero, NewmapCell* cell)
         TreasureData* treasure = gpAdvManager->getTreasureData(cell);
         spell = cell->m_extraInfo & 0xff;
         if (treasure->HasCustomGuardians
-                && treasure->Guardians.getNumArmies() != 0)
+                && treasure->Guardians.GetNumArmies() != 0)
             value += aiValueOfCombat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     } else
@@ -3304,9 +3304,9 @@ MAC_ADDRESS(0x144c58, 0x170)
 static int valueOfSirens(const hero* current_hero)
 {
     armyGroup army = current_hero->heroArmy;
-    int oldValue = army.getAIValue();
+    int oldValue = army.get_AI_value();
     int experience = aiVisitSirens(current_hero, army);
-    int value = oldValue - army.getAIValue();
+    int value = oldValue - army.get_AI_value();
     value = value
         * (const_cast<hero*>(current_hero)->getPrimarySkillTotal() + 40)
         / 40;
@@ -3478,7 +3478,7 @@ static long valueOfReinforcing(hero* current_hero, town* current_town, short mov
 
     if (move_cost >= 400) {
         if (purchaser.getArmyIncrease()
-            < current_hero->heroArmy.getAIValue() / 3)
+            < current_hero->heroArmy.get_AI_value() / 3)
             return 0;
     }
 

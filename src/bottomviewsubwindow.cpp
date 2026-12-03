@@ -697,7 +697,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     Widgets.push_back(new textWidget(144, 54, 28, 12, gText, "tiny.fnt",
         font::WHITE, 0x7d6, 1, 0, 8));
 
-    int numArmies = which->getArmy().getNumArmies();
+    int numArmies = which->getArmy().GetNumArmies();
     if (numArmies > 0) {
         int id = 0x7d9;
         // DC lines 452/457/476 distinguish army slots from packed display

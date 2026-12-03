@@ -1436,7 +1436,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 int armySlot = codeY - OVERVIEW_HERO_ARMY_FIRST_ID;
                 gpGame->viewArmy(currHero->heroArmy, armySlot, currHero, NULL,
                                  119, 20,
-                                 currHero->heroArmy.getNumArmies() > 1,
+                                 currHero->heroArmy.GetNumArmies() > 1,
                                  bRightMouse);
                 if (!bRightMouse)
                     SetupDynamicStuff(1, 1);
@@ -1638,7 +1638,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 gpGame->viewArmy(
                     currTown->getArmy(),
                     armySlot, NULL, currTown, 119, 20,
-                    !garrison || garrison->heroArmy.getNumArmies() > 1,
+                    !garrison || garrison->heroArmy.GetNumArmies() > 1,
                     bRightMouse);
                 if (!bRightMouse)
                     SetupDynamicStuff(1, 1);

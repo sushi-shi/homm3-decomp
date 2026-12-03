@@ -184,13 +184,13 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     // another order.
     // DC lines 98/107 append the returned strings, and retail retains the
     // append calls. Complete reloads ArmyType for each added creature arg.
-    morale_help += group->getMoraleDescription(
+    morale_help += group->get_morale_description(
         ArmyType, getMorale(), thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain,
         groupAlignments);
 
     create_luck_widget(this_army->getLuck(0));
-    luck_help += group->getLuckDescription(
+    luck_help += group->get_luck_description(
         ArmyType, luck, thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain);
 
@@ -301,14 +301,14 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
     create_hitpoints_widget(typeTraits->hitPoints, traits.hitPoints);
     create_speed_widget(typeTraits->speed, traits.speed);
 
-    create_morale_widget(group->getArmyMorale(
+    create_morale_widget(group->GetArmyMorale(
         iarmy, thisHero, thisTown, -1, groupAlignments, 0));
-    morale_help = group->getMoraleDescription(
+    morale_help = group->get_morale_description(
         ArmyType, morale, thisHero, thisTown,
         NULL, NULL, -1, groupAlignments);
 
-    create_luck_widget(group->getArmyLuck(iarmy, thisHero, thisTown, -1, 1));
-    luck_help = group->getLuckDescription(
+    create_luck_widget(group->GetArmyLuck(iarmy, thisHero, thisTown, -1, 1));
+    luck_help = group->get_luck_description(
         ArmyType, luck, thisHero, thisTown,
         NULL, NULL, -1);
 

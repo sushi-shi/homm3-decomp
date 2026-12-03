@@ -929,8 +929,8 @@ int recruitUnit::main(message& msg)
                             thisHero->giveArtifact(type_artifact(eArtifactAmmoCart), 1, 1);
                         }
                     }
-                } else if (currArmyGroup->canJoin(monsterType)) {
-                    currArmyGroup->add(monsterType, numberToBuy, -1);
+                } else if (currArmyGroup->CanJoin(monsterType)) {
+                    currArmyGroup->Add(monsterType, numberToBuy, -1);
                 } else {
                     if (bCurrArmyGroupIsTownGarrison) {
                         normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],

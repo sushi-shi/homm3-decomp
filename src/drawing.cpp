@@ -254,7 +254,7 @@ bool combatManager::showCreatureSpellError(
 
         switch (current_army->armyType) {
         case eCreatureOgreMage: {
-            if (getSpellWorkChance(eSpellBloodLust,
+            if (get_spell_work_chance(eSpellBloodLust,
                                       targetArmy->armyType, NULL, NULL) > 0.0f) {
                 break;
             }

@@ -122,7 +122,7 @@ unsigned char initialize_creature_bank_traits()
 
         type_creature_bank_level* level = traits->m_levels;
         for (int levelIndex = 0; levelIndex < CREATURE_BANK_LEVEL_COUNT; ++levelIndex) {
-            level->m_guards.initialize();
+            level->m_guards.Initialize();
             for (int slot = 0; slot < CREATURE_BANK_GUARD_TYPE_COUNT + 1; ++slot) {
                 if (guardTypes[bank][slot] == eCreatureNone)
                     break;
@@ -159,7 +159,7 @@ static void split_slot(armyGroup* currentArmyGroup, long slot, long groups)
             break;
         long amount = currentArmyGroup->numTroops[slot] / groupsLeft;
         currentArmyGroup->numTroops[slot] -= amount;
-        currentArmyGroup->add(currentArmyGroup->m_armies[slot], amount, freeSlot);
+        currentArmyGroup->Add(currentArmyGroup->m_armies[slot], amount, freeSlot);
     }
 }
 
@@ -208,7 +208,7 @@ void initialize_creature_bank(type_creature_bank& bank,
         bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassTreasure));
 
     long slot = 0;
-    switch (bank.guards.getNumArmies()) {
+    switch (bank.guards.GetNumArmies()) {
     case CREATURE_BANK_GUARDS_ONE_STACK:
         split_slot(&bank.guards, 0, 5);
         slot = 2;

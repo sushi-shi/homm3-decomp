@@ -821,7 +821,7 @@ void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell,
         overrideBottomView(BVTYPE_NONE, -1);
         updBottomView(0, 1, 1);
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
-                armyGroup::getArmySizeName(amount, 2),
+                armyGroup::GetArmySizeName(amount, 2),
                 GetArmyName(monster_type, 2),
                 GetArmyName(monster_type, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1,
@@ -926,7 +926,7 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
     TreasureData* treasure = getTreasureData(cell);
     short artifactId = cell->getArtifactIndex();
 
-    if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies()) {
+    if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         if (human_player) {
             if (treasure->Message.length() > 0) {
                 overrideBottomView(BVTYPE_NONE, -1);
@@ -939,15 +939,15 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
                 std::string firstGuard;
                 std::string msg;
                 armyGroup guardList;
-                guardList.initialize();
+                guardList.Initialize();
                 for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
                     if (treasure->Guardians.m_armies[i] != eCreatureNone)
-                        guardList.add(treasure->Guardians.m_armies[i],
+                        guardList.Add(treasure->Guardians.m_armies[i],
                                        treasure->Guardians.numTroops[i], -1);
                 }
-                long numArmies = guardList.getNumArmies();
+                long numArmies = guardList.GetNumArmies();
                 firstGuardAmount =
-                    armyGroup::getArmySizeName(guardList.numTroops[0], 2);
+                    armyGroup::GetArmySizeName(guardList.numTroops[0], 2);
                 guards = GetArmyName(guardList.m_armies[0], 2);
                 firstGuard = guards;
                 if (numArmies > 1) {
@@ -957,7 +957,7 @@ void advManager::doCustomArtifact(hero* current_hero, NewmapCell* cell,
                             guards += (*g_generalText)[GENERAL_TEXT_LIST_AND];
                         else
                             guards += ", ";
-                        guards += armyGroup::getArmySizeName(
+                        guards += armyGroup::GetArmySizeName(
                             guardList.numTroops[i], 2);
                         guards += " ";
                         guards += GetArmyName(guardList.m_armies[i], 2);
@@ -1382,8 +1382,8 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             addReward(msg, alternate, rewards, RES_MONSTER,
                        MAKELONG(type, amount));
         }
-        if (current_hero->heroArmy.add(type, amount, -1)) {
-            newCreatures.dismiss(i);
+        if (current_hero->heroArmy.Add(type, amount, -1)) {
+            newCreatures.Dismiss(i);
         } else if (human_player) {
             joinDialogNeeded = true;
         } else {
@@ -1443,7 +1443,7 @@ void advManager::doEventBlackBox(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    if (BlackBox->HasCustomGuardians && BlackBox->Guardians.getNumArmies()) {
+    if (BlackBox->HasCustomGuardians && BlackBox->Guardians.GetNumArmies()) {
         if (human_player)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GUARDED],
@@ -1475,7 +1475,7 @@ void advManager::handleMapEvent(hero* current_hero, NewmapCell* cell,
     BlackBoxData* blackBox = &map->BlackBoxList[index];
     const char* text = blackBox->Message.c_str();
 
-    if (blackBox->HasCustomGuardians && blackBox->Guardians.getNumArmies()) {
+    if (blackBox->HasCustomGuardians && blackBox->Guardians.GetNumArmies()) {
         if (human_player) {
             if (!*text) {
                 normalDialog(
@@ -1707,7 +1707,7 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
     generator& currentGenerator = gpGame->generatorPool[generatorId];
 
     if (!gpGame->onSameTeam(currentGenerator.getOwner(), g_netLocalGamePos)) {
-        if (currentGenerator.guards.hasCreatures()) {
+        if (currentGenerator.guards.HasCreatures()) {
             if (human_player) {
                 std::string prompt;
                 int i;
@@ -1717,12 +1717,12 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 }
                 TCreatureType guardType =
                     TCreatureType(currentGenerator.guards.m_armies[i]);
-                long guardQty = currentGenerator.guards.getCreatureTotal();
+                long guardQty = currentGenerator.guards.get_creature_total();
                 overrideBottomView(BVTYPE_NONE, -1);
                 updBottomView(0, 1, 1);
                 prompt = format_string(
                     (*g_generalText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generatorName,
-                    armyGroup::getArmySizeName(guardQty, 2),
+                    armyGroup::GetArmySizeName(guardQty, 2),
                     GetArmyName(guardType, 2));
                 normalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
@@ -1776,7 +1776,7 @@ void advManager::doEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 if (currentGenerator.population[i] == 0) {
                     result += format_string((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                         akCreatureTypeTraits[creature].m_plural_name);
-                } else if (!current_hero->heroArmy.add(
+                } else if (!current_hero->heroArmy.Add(
                                creature, currentGenerator.population[i],
                                -1)) {
                     result += format_string((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
@@ -2562,7 +2562,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
         return;
     }
 
-    if (currentMine->m_guards.hasCreatures()) {
+    if (currentMine->m_guards.HasCreatures()) {
         if (human) {
             overrideBottomView(BVTYPE_NONE, -1);
             updBottomView(0, 1, 1);
@@ -2581,7 +2581,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
         }
 
         if (currentMine->playerOwner < 0
-            && currentMine->m_guards.getNumArmies() == 1) {
+            && currentMine->m_guards.GetNumArmies() == 1) {
             int guardCount = currentMine->m_guards.numTroops[0];
             if (combatMonsterEvent(
                     current_hero, currentMine->m_guards.armies[0],
@@ -2591,7 +2591,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* current_hero,
                 currentMine->m_guards.numTroops[0] = guardCount;
                 return;
             }
-            currentMine->m_guards.initialize();
+            currentMine->m_guards.Initialize();
             if (human)
                 normalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MINE_CLEARED],
@@ -2906,7 +2906,7 @@ void advManager::doCustomResource(NewmapCell* cell, hero* current_hero,
     if (type == GOLD)
         amount = amount * 100;
 
-    if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies()) {
+    if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         if (human_player) {
             if (treasure->Message.length() > 0) {
                 overrideBottomView(BVTYPE_NONE, -1);
@@ -3263,7 +3263,7 @@ void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell,
     // DC events.cpp:3136-3137 calls type_artifact(SpellID) for this scroll.
     type_artifact artifact(spell);
 
-    if (treasure->HasCustomGuardians && treasure->Guardians.getNumArmies()) {
+    if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         if (human_player) {
             if (treasure->Message.length() > 0) {
                 normalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO,
@@ -3799,7 +3799,7 @@ bool advManager::monstersJoin(hero* current_hero, NewmapCell* cell,
     }
 
     gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
-    if (!current_hero->heroArmy.add(monType, numMons, -1)) {
+    if (!current_hero->heroArmy.Add(monType, numMons, -1)) {
         if (human_player)
             doMonsterJoinDialog(current_hero, monType, numMons);
         else
@@ -3862,7 +3862,7 @@ bool advManager::monstersSellOut(hero* current_hero, NewmapCell* cell,
 
     gpGame->worldMap.notifyMonsterDefeated(point, current_hero->playerOwner);
     gpGame->player[current_hero->playerOwner].resources[GOLD] -= cost;
-    if (!current_hero->heroArmy.add(monType, numMons, -1)) {
+    if (!current_hero->heroArmy.Add(monType, numMons, -1)) {
         if (human_player)
             doMonsterJoinDialog(current_hero, monType, numMons);
         else
@@ -4575,7 +4575,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         garrison* thisGarrison = gpGame->getGarrison(cell->m_extraInfo);
         if (!gpGame->onSameTeam(thisGarrison->playerOwner,
                                 g_netLocalGamePos)) {
-            if (thisGarrison->garrisonArmy.hasCreatures()) {
+            if (thisGarrison->garrisonArmy.HasCreatures()) {
                 if (doCombat(point, current_hero, &current_hero->heroArmy,
                              thisGarrison->playerOwner, 0, 0,
                              &thisGarrison->garrisonArmy, -1, 1, 0))
@@ -5143,7 +5143,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
             thisTown->view(0);
         else
             aiEnterTown(currentHero, thisTown);
-    } else if (!thisTown->getArmy().hasCreatures()
+    } else if (!thisTown->getArmy().HasCreatures()
                && (thisTown->occupyingHero < 0
                    || thisTown->occupyingHero == currentHero->id)) {
         if (thisTown->garrisonHero > -1) {
@@ -5184,7 +5184,7 @@ void advManager::townEvent(NewmapCell* cell, type_point point,
                 checkEndGame(0);
                 return;
             }
-            defender->heroArmy.mergeArmies(thisTown->getArmy());
+            defender->heroArmy.merge_armies(thisTown->getArmy());
             defendingArmy = &defender->heroArmy;
         } else {
             if (thisTown->garrisonHero < 0)
@@ -5230,7 +5230,7 @@ void advManager::eventSound(int eventID, int extraInfo)
     switch (eventID) {
     case MINE: {
         mine* currentMine = gpGame->getMine(extraInfo);
-        if (currentMine->m_guards.hasCreatures())
+        if (currentMine->m_guards.HasCreatures())
             sampleName = DATA_COMPGEN(0x00677898, mineGuardSampleName,
                                       "mystery.wav");
         else
@@ -5411,7 +5411,7 @@ void advManager::generatorEvent(hero* who, NewmapCell* eventCell, type_point poi
             if (currentGenerator.population[i] == 0) {
                 result += format_string((*g_generalText)[GENERAL_TEXT_NO_CREATURES_TO_RECRUIT_FORMAT],
                     akCreatureTypeTraits[creature].m_plural_name);
-            } else if (!who->heroArmy.add(creature,
+            } else if (!who->heroArmy.Add(creature,
                                       currentGenerator.population[i], -1)) {
                 result += format_string((*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT],
                     GetArmyName(creature, currentGenerator.population[i]));
@@ -5470,7 +5470,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
 {
     type_creature_bank& bank = cell->getCreatureBank();
     TCreatureType leaderMonster = eCreatureNone;
-    long creatureCount = bank.guards.getCreatureTotal();
+    long creatureCount = bank.guards.get_creature_total();
     if (human_player) {
         int best = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
@@ -5557,7 +5557,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
     }
 
     if (bank.reward_creatures > 0) {
-        if (!who->heroArmy.add(bank.reward_creature, bank.reward_creatures,
+        if (!who->heroArmy.Add(bank.reward_creature, bank.reward_creatures,
                            -1)) {
             if (human_player)
                 doMonsterJoinDialog(
@@ -5712,9 +5712,9 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     // Retail reuses one qword slot for the numerator, denominator and result;
     // the embedded assignment is the only source form that reproduces that
     // x87 reload order; split statements and explicit casts keep a second slot.
-    double ratio = who->heroArmy.getAIValue()
+    double ratio = who->heroArmy.get_AI_value()
         * (who->getPrimarySkillTotal() + 40) / 40;
-    ratio = (ratio = static_cast<double>(who->heroArmy.getAIValue())) / combatValue;
+    ratio = (ratio = static_cast<double>(who->heroArmy.get_AI_value())) / combatValue;
 
     int numGroups = 7;
     for (int thresholdIndex = 5;
@@ -5794,7 +5794,7 @@ int advManager::combatMonsterEvent(hero* who, TCreatureType monType, int* numMon
 
     int result = doCombat(point, who, &who->heroArmy, -1, NULL, NULL,
                           &armyGroupForCombat, eventSeed, true, false);
-    *numMons = armyGroupForCombat.getCreatureTotal(monType);
+    *numMons = armyGroupForCombat.get_creature_total(monType);
     mobilizeCurrHero(0, false, true);
     return result;
 }
@@ -5848,7 +5848,7 @@ void advManager::doWhirlpool(hero* who)
         }
     }
 
-    if (who->heroArmy.getNumArmies() > 1) {
+    if (who->heroArmy.GetNumArmies() > 1) {
         who->heroArmy.numTroops[weakestArmy] >>= 1;
         if (!who->heroArmy.numTroops[weakestArmy])
             who->heroArmy.m_armies[weakestArmy] = eCreatureNone;

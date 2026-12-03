@@ -618,7 +618,7 @@ public:
         mapX = -1;
         mapY = -1;
         mapZ = -1;
-        m_guards.initialize();
+        m_guards.Initialize();
     }
 };
 SIZE(mine, 0x40);

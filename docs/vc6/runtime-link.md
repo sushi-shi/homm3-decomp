@@ -69,7 +69,7 @@ The comparison is commit `66275fba` against its parent `e4b68c84`. These seven
 current scores did not worsen; their source hashes changed when declarations,
 names and data access were corrected. HIST retains the previous exact peaks.
 Across all 20 MAX decreases, 18 have unchanged CUR, one has lower CUR
-(`armyGroup::getMoraleDescription`) and one has slightly higher CUR
+(`armyGroup::get_morale_description`) and one has slightly higher CUR
 (`type_monster_quest::setDefaultText`).
 
 Two existing functions gained MAX 100% (`army::doAttack` and

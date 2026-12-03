@@ -2947,7 +2947,7 @@ void TSellCreatureWindow::computeTradeRatios(int inLeftResource, int inRightReso
     if (ratio >= 1.0f) {
         *bInLeftDenominated = 0;
         *iInTradeRatio = static_cast<long>(ratio + 0.5);
-        if (g_marketHero->heroArmy.getNumArmies() == 1)
+        if (g_marketHero->heroArmy.GetNumArmies() == 1)
             *iInMaxUnitsToTrade =
                 (g_marketHero->heroArmy.numTroops[inLeftResource] - 1) / *iInTradeRatio;
         else
@@ -2961,7 +2961,7 @@ void TSellCreatureWindow::computeTradeRatios(int inLeftResource, int inRightReso
         } else {
             *bInLeftDenominated = 1;
             *iInTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
-            if (g_marketHero->heroArmy.getNumArmies() == 1)
+            if (g_marketHero->heroArmy.GetNumArmies() == 1)
                 *iInMaxUnitsToTrade =
                     g_marketHero->heroArmy.numTroops[inLeftResource] - 1;
             else

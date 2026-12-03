@@ -2164,7 +2164,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char join_dialog)
 {
     command = -1;
     unsigned char restricted = 0;
-    if (srcStrip->m_group->getNumArmies() == 1) {
+    if (srcStrip->m_group->GetNumArmies() == 1) {
         if (currTown) {
             if (srcStrip == heroStrip || currTown->garrisonHero != -1) {
                 if (destStrip != srcStrip)
@@ -4081,8 +4081,8 @@ MAC_ADDRESS(0x1cd10c, 0xa8)
 void doMonsterJoinDialog(hero* inHero, TCreatureType type, int amount)
 {
     armyGroup monsters;
-    monsters.initialize();
-    monsters.add(type, amount, -1);
+    monsters.Initialize();
+    monsters.Add(type, amount, -1);
 
     type_monster_join_window joinWindow(inHero, &monsters, 0);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
@@ -5591,14 +5591,14 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
                              destStrip->m_thisHero, NULL, 0x77, 0x14,
                              !castleOpen
                                  && (destStrip != heroStrip
-                                     || destStrip->m_group->getNumArmies() > 1),
+                                     || destStrip->m_group->GetNumArmies() > 1),
                              false);
         } else {
             gpGame->viewArmy(*destStrip->m_group, destIndex,
                              destStrip->m_thisHero, currTown, 0x77, 0x14,
                              !castleOpen
                                  && (!destStrip->m_thisHero
-                                     || destStrip->m_group->getNumArmies() > 1),
+                                     || destStrip->m_group->GetNumArmies() > 1),
                              false);
             townBank->Update(true, true);
         }
@@ -5634,7 +5634,7 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
 
     case TOWN_COMMAND_SWAP_ARMY:
         if (g_currentPlayer->isLocalHuman()) {
-            srcStrip->m_group->swap(srcIndex, destStrip->m_group, destIndex);
+            srcStrip->m_group->Swap(srcIndex, destStrip->m_group, destIndex);
             resetStrips();
         }
         break;
@@ -5657,7 +5657,7 @@ void townManager::doCommand(int inCommand, unsigned char isGarrison,
     case TOWN_COMMAND_SPLIT_ARMY:
         if (g_currentPlayer->isLocalHuman()) {
             divideStatus = 0;
-            srcStrip->m_group->splitArmy(
+            srcStrip->m_group->SplitArmy(
                 srcIndex, destStrip->m_group, destIndex,
                 srcStrip != garrisonStrip
                     || (currTown && currTown->garrisonHero != -1),
@@ -5746,7 +5746,7 @@ void townManager::moveHeroFromGarrison()
         return;
     }
 
-    if (currTown->getArmy().getNumArmies() == 0) {
+    if (currTown->getArmy().GetNumArmies() == 0) {
         normalDialog(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_NEEDS_ARMY),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;

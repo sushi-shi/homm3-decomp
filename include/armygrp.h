@@ -756,7 +756,7 @@ enum ESpellTraitFlags {
     // (isValidCaliphSpell): the shields, protections, Anti-Magic, Magic
     // Mirror, Cure, Bless .. Fortune, Slayer, Frenzy and Counterstrike.
     SPELL_FLAG_CALIPH_SPELL = 0x800,
-    // No effect on a siege weapon: getSpellWorkChance returns 0 for a
+    // No effect on a siege weapon: get_spell_work_chance returns 0 for a
     // war machine target (Bloodlust, Berserk, Blind, the resurrections,
     // Paralyze ...).
     SPELL_FLAG_NOT_ON_SIEGE_WEAPON = 0x1000,
@@ -925,51 +925,51 @@ public:
     armyGroup();
     armyGroup(TCreatureType type, int amount);
     int numTroops[ARMY_GROUP_SLOT_COUNT];
-    void initialize();
-    int getAlignments(unsigned char* alignments) const;
-    int getHomogeneityMoraleAdjust() const;
-    void damageGroup(float casualtyRate);
-    long getAIValue() const;
-    int getCreatureTotal() const;
-    int getCreatureTotal(TCreatureType monType) const;
-    unsigned char isMember(TCreatureType monType) const;
-    int canJoin(int monType) const;
-    unsigned char hasAllUndead() const;
+    void Initialize();
+    int GetAlignments(unsigned char* alignments) const;
+    int GetHomogeneityMoraleAdjust() const;
+    void DamageGroup(float casualtyRate);
+    long get_AI_value() const;
+    int get_creature_total() const;
+    int get_creature_total(TCreatureType monType) const;
+    unsigned char IsMember(TCreatureType monType) const;
+    int CanJoin(int monType) const;
+    unsigned char HasAllUndead() const;
     // Dreamcast armygrp.cpp:668. Complete retains the same source helper at
     // its morale consumers; VC6 /Ob2 expands the loop and /OPT:REF removes
     // the unreferenced out-of-line copy from retail.
-    unsigned char hasSomeUndead() const;
-    unsigned char merge(armyGroup* ag);
-    void mergeArmies(armyGroup& source);
-    void splitArmy(int srcIndex, armyGroup* ag, int destIndex,
+    unsigned char HasSomeUndead() const;
+    unsigned char Merge(armyGroup* ag);
+    void merge_armies(armyGroup& source);
+    void SplitArmy(int srcIndex, armyGroup* ag, int destIndex,
                    unsigned char inSrcRestricted,
                    unsigned char inDestRestricted);
-    bool hasCreatures() const;
-    TTerrainType getNativeTerrain() const;
+    bool HasCreatures() const;
+    TTerrainType GetNativeTerrain() const;
     // Original DC GetLuck/GetMorale publics end in _N3@Z: both the
     // cursed-ground and apply-limits flags are bool, despite CodeView's
     // lowered unsigned-char display. Complete's added grouping byte is
     // independent of those two native flags.
-    int getLuck(const class hero* ownerHero, const class town* ownerTown,
+    int GetLuck(const class hero* ownerHero, const class town* ownerTown,
                 const class hero* otherHero, const armyGroup* otherGroup,
                 bool on_cursed_ground,
                 bool apply_limits) const;
-    int getMorale(const class hero* ownerHero, const class town* ownerTown,
+    int GetMorale(const class hero* ownerHero, const class town* ownerTown,
                   const class hero* otherHero, const armyGroup* otherGroup,
                   bool onCursedGround,
                   unsigned char groupAlignments,
                   bool applyLimits) const;
-    int getArmyMorale(int index, const class hero* ownerHero,
+    int GetArmyMorale(int index, const class hero* ownerHero,
                       const class town* ownerTown, int mode,
                       unsigned char groupAlignments,
                       unsigned char applyLimits) const;
-    int getArmyLuck(int index, const class hero* ownerHero,
+    int GetArmyLuck(int index, const class hero* ownerHero,
                     const class town* ownerTown, int mode,
                     unsigned char applyLimits) const;
     // The older DC description publics also use _N for cursed ground.
     // Complete replaces it with the multi-valued magicTerrain argument.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
-        getMoraleDescription(TCreatureType creature, int morale,
+        get_morale_description(TCreatureType creature, int morale,
                                const class hero* ownerHero,
                                const class town* ownerTown,
                                const class hero* otherHero,
@@ -980,7 +980,7 @@ public:
     // parameter relative to the older Dreamcast prototype. The body indexes
     // creature traits from the first argument and returns with `ret 20h`.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
-        getLuckDescription(TCreatureType creature, int luck,
+        get_luck_description(TCreatureType creature, int luck,
                              const class hero* ourHero,
                              const class town* ourTown,
                              const class hero* enemyHero,
@@ -988,19 +988,19 @@ public:
                              int magicTerrain) const;
     int save(TAbstractFile* outfile);
     int load(TAbstractFile* infile);
-    int add(int armyType, int newNumTroops, int newIndex);
-    void dismiss(int whichIndex);
-    void swap(int srcIndex, armyGroup* destGroup, int destIndex);
-    int getNumArmies() const;
-    static const char* getArmySizeName(int howMany, int iNameSet);
+    int Add(int armyType, int newNumTroops, int newIndex);
+    void Dismiss(int whichIndex);
+    void Swap(int srcIndex, armyGroup* destGroup, int destIndex);
+    int GetNumArmies() const;
+    static const char* GetArmySizeName(int howMany, int iNameSet);
 };
 SIZE(armyGroup, 56);
 
 // Live prototypes (claimed armygrp.cpp bodies; ai_combat's spell-work
 // chain calls both).
-float getSpellWorkChance(SpellID spell, TCreatureType target_army_type,
+float get_spell_work_chance(SpellID spell, TCreatureType target_army_type,
                             const class hero* const casting_hero,
                             const class hero* const target_hero);            // 0x44a4d0
-long modifySpellDamage(long damage, SpellID spell, TCreatureType creature);  // 0x44b4b0
+long modify_spell_damage(long damage, SpellID spell, TCreatureType creature);  // 0x44b4b0
 
 #endif  /* HOMM3_ARMYGRP_H */

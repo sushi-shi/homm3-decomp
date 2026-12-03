@@ -1291,7 +1291,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
         {
             g_splitArmyMode = 0;
             if (CanModHero(m_destinationHeroIndex))
-                m_heroes[m_sourceHeroIndex]->heroArmy.splitArmy(
+                m_heroes[m_sourceHeroIndex]->heroArmy.SplitArmy(
                     m_sourceArmySlot, &m_heroes[m_destinationHeroIndex]->heroArmy, m_destinationArmySlot, 1, 1);
         }
         else
@@ -2227,7 +2227,7 @@ void swapManager::ViewMon()
 {
     gpGame->viewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
                      NULL, 0x77, 0x14,
-                     m_heroes[m_sourceHeroIndex]->heroArmy.getNumArmies() > 1, false);
+                     m_heroes[m_sourceHeroIndex]->heroArmy.GetNumArmies() > 1, false);
 }
 
 VA(0x005b0da0, 0x141)
@@ -2244,7 +2244,7 @@ void swapManager::SwapMons()
     armyGroup* destination = &m_heroes[m_destinationHeroIndex]->heroArmy;
 
     if (destination->m_armies[m_destinationArmySlot] == source->m_armies[m_sourceArmySlot]) {
-        if (source->getNumArmies() == 1)
+        if (source->GetNumArmies() == 1)
             return;
         destination->numTroops[m_destinationArmySlot] += source->numTroops[m_sourceArmySlot];
         source->m_armies[m_sourceArmySlot] = eCreatureNone;
@@ -2253,14 +2253,14 @@ void swapManager::SwapMons()
     }
 
     if (source != destination) {
-        if (source->getNumArmies() == 1
+        if (source->GetNumArmies() == 1
             && destination->m_armies[m_destinationArmySlot] == eCreatureNone)
             return;
         if (!CanModHero(m_destinationHeroIndex)
             && destination->m_armies[m_destinationArmySlot] != eCreatureNone)
             return;
     }
-    source->swap(m_sourceArmySlot, destination, m_destinationArmySlot);
+    source->Swap(m_sourceArmySlot, destination, m_destinationArmySlot);
 }
 
 // E:\gamedcs\swapmgr.cpp:2072

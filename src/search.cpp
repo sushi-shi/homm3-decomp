@@ -715,7 +715,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     }
 
     pathCell nextCell;
-    TTerrainType nativeTerrain = current_hero->heroArmy.getNativeTerrain();
+    TTerrainType nativeTerrain = current_hero->heroArmy.GetNativeTerrain();
 
     while (queue.size()) {
         cell = queue.back();
