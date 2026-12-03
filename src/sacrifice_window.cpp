@@ -1865,10 +1865,10 @@ type_skeleton_window::type_skeleton_window(armyGroup* newArmy)
         g_transformerWindowHelp[TRANSFORMER_HELP_EXIT].Rollover, NULL, true);
     Widgets.push_back(exitButton);
 
-    m_rolloverText = new textWidget(
+    rollover_widget = new textWidget(
         8, 459, 585, 19, "", "smalfont.fnt",
         font::PRIMARY, widgetId++, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_rolloverText);
+    Widgets.push_back(rollover_widget);
 
     for (long i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i)
         update(0, i);
@@ -2065,9 +2065,9 @@ MAC_ADDRESS(0x15cc70, 0x8c)
 void type_skeleton_window::handleWidgetHover(widget* currentWidget)
 {
     if (!currentWidget->getHelpText())
-        m_rolloverText->setText("");
+        rollover_widget->setText("");
     else
-        m_rolloverText->setText(currentWidget->getHelpText());
+        rollover_widget->setText(currentWidget->getHelpText());
     drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
 }
 

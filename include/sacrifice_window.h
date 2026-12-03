@@ -300,7 +300,7 @@ SIZE(type_army_slot_widget, 0x50);
 // the derived fields at the offsets recorded below.
 class type_skeleton_window : public CAdvPopup {
 public:
-    textWidget* m_rolloverText;  // +0x60
+    textWidget* rollover_widget;  // +0x60
 
     type_skeleton_window(armyGroup* newArmy);
 
