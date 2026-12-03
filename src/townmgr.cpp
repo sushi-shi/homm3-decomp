@@ -5262,6 +5262,19 @@ building_popup:
                     townWindow->bonus_right_click(
                         code - TTownScreenWindow::BONUS_0_ID);
                 break;
+            // Mac 0x1d1034/0x1d104c emits the two bonus arms back to back;
+            // CodeWarrior keeps case arms in source order.
+            case TTownScreenWindow::BONUS_0_TEXT_ID:
+            case TTownScreenWindow::BONUS_1_TEXT_ID:
+            case TTownScreenWindow::BONUS_2_TEXT_ID:
+            case TTownScreenWindow::BONUS_3_TEXT_ID:
+            case TTownScreenWindow::BONUS_4_TEXT_ID:
+            case TTownScreenWindow::BONUS_5_TEXT_ID:
+            case TTownScreenWindow::BONUS_6_TEXT_ID:
+                if (rclick)
+                    townWindow->bonus_right_click(
+                        code - TTownScreenWindow::BONUS_0_TEXT_ID);
+                break;
             case TTownScreenWindow::TOWN_UP_ARROW_ID:
             case TTownScreenWindow::TOWN_DOWN_ARROW_ID:
                 strcpy(cTemp,
@@ -5359,17 +5372,6 @@ building_popup:
                     }
                 }
                 break;
-            case TTownScreenWindow::BONUS_0_TEXT_ID:
-            case TTownScreenWindow::BONUS_1_TEXT_ID:
-            case TTownScreenWindow::BONUS_2_TEXT_ID:
-            case TTownScreenWindow::BONUS_3_TEXT_ID:
-            case TTownScreenWindow::BONUS_4_TEXT_ID:
-            case TTownScreenWindow::BONUS_5_TEXT_ID:
-            case TTownScreenWindow::BONUS_6_TEXT_ID:
-                if (rclick)
-                    townWindow->bonus_right_click(
-                        code - TTownScreenWindow::BONUS_0_TEXT_ID);
-                break;
             case TTownScreenWindow::TOWN_GARRISON_0_SELECTOR_ID:
             case TTownScreenWindow::TOWN_GARRISON_1_SELECTOR_ID:
             case TTownScreenWindow::TOWN_GARRISON_2_SELECTOR_ID:
@@ -5455,12 +5457,17 @@ building_popup:
             break;
         }
         case widget::WIDGET_DESELECT:
+            // DC line 6454 and Mac 0x1d1840 put the divide arm before the
+            // town arrows, and Mac 0x1d1854 the up arrow before the down.
             switch (msg.codeY) {
-            case TTownScreenWindow::TOWN_DOWN_ARROW_ID: {
-                TTownScreenWindow* win =
-                    townWindow;
-                win->DoTownKnob(false);
-                RedrawTownScreen();
+            case TTownScreenWindow::DIVIDE_ID: {
+                // DC line 6454 and Mac 0x1d1820 set the split mode before
+                // redrawing both strips (retail 0x5d481a).
+                divideStatus = 1;
+                TCreatureType creatureType =
+                    TCreatureType(srcStrip->m_group->m_armies[srcIndex]);
+                garrisonStrip->Draw(creatureType);
+                heroStrip->Draw(creatureType);
                 break;
             }
             case TTownScreenWindow::TOWN_UP_ARROW_ID: {
@@ -5470,14 +5477,11 @@ building_popup:
                 RedrawTownScreen();
                 break;
             }
-            case TTownScreenWindow::DIVIDE_ID: {
-                // DC line 6454 and Mac 0x1d1820 set the split mode before
-                // redrawing both strips (retail 0x5d481a).
-                divideStatus = 1;
-                TCreatureType creatureType =
-                    TCreatureType(srcStrip->m_group->m_armies[srcIndex]);
-                garrisonStrip->Draw(creatureType);
-                heroStrip->Draw(creatureType);
+            case TTownScreenWindow::TOWN_DOWN_ARROW_ID: {
+                TTownScreenWindow* win =
+                    townWindow;
+                win->DoTownKnob(false);
+                RedrawTownScreen();
                 break;
             }
             case DIALOG_RETURN_CLOSE:
@@ -5505,11 +5509,18 @@ building_popup:
         break;
     }
     case MESSAGE_KEY_UP:
+        // Mac 0x1d1950..0x1d1a68 emits keypad 8, keypad 2, then space.
         switch (msg.codeX) {
-        case KEYCODE_SPACE:
-            if (currTown->occupyingHero != -1
-                && currTown->garrisonHero != -1)
-                DoCommand(9, 0, NULL);
+        case KEYCODE_KP_8:
+            if (g_currentTownIndex > 0) {
+                TTownScreenWindow* win =
+                    townWindow;
+                win->DoTownKnob(true);
+                g_currentTownIndex--;
+                int townId = thisPlayer->towns[g_currentTownIndex];
+                currTown = gpGame->GetTown(townId);
+                ChangeTown(true);
+            }
             break;
         case KEYCODE_KP_2:
             if (g_currentTownIndex
@@ -5523,16 +5534,10 @@ building_popup:
                 ChangeTown(true);
             }
             break;
-        case KEYCODE_KP_8:
-            if (g_currentTownIndex > 0) {
-                TTownScreenWindow* win =
-                    townWindow;
-                win->DoTownKnob(true);
-                g_currentTownIndex--;
-                int townId = thisPlayer->towns[g_currentTownIndex];
-                currTown = gpGame->GetTown(townId);
-                ChangeTown(true);
-            }
+        case KEYCODE_SPACE:
+            if (currTown->occupyingHero != -1
+                && currTown->garrisonHero != -1)
+                DoCommand(9, 0, NULL);
             break;
         }
         break;
