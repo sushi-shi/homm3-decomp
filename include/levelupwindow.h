@@ -38,11 +38,11 @@ public:
     virtual ~TLevelUpWindow();
     virtual int windowHandler(message& msg); // slot 9
 
-    int m_leftSkill;   // +0x60 retail (+0x58 DC)
-    int m_rightSkill;  // +0x64 retail (+0x5c DC)
+    int left_skill;   // +0x60 retail (+0x58 DC)
+    int right_skill;  // +0x64 retail (+0x5c DC)
 
 private:
-    int m_selected;     // +0x68 retail (+0x60 DC)
+    int Selected;     // +0x68 retail (+0x60 DC)
 };
 SIZE(TLevelUpWindow, 0x6c);
 
