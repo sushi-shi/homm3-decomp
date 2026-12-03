@@ -31,14 +31,65 @@ def _image() -> bytes:
 class _Memory:
     """An image read by RVA, for the initializer pairing tests."""
 
-    def __init__(self, blocks: dict[int, bytes], base: int = 0x400000):
+    def __init__(self, blocks: dict[int, bytes], base: int = 0x400000, sections=()):
         self.blocks, self.base = blocks, base
+        #: (name, rva, vsize, raw, rawsize), as link_diff.Pe keeps them
+        self.sections = list(sections)
+
+    def section(self, name: str):
+        return next((s for s in self.sections if s[0] == name), None)
+
+    def inside(self, rva: int) -> bool:
+        return 0 <= rva < max((s[1] + s[2] for s in self.sections), default=1 << 31)
 
     def read_at(self, rva: int, size: int) -> bytes | None:
         for start, data in self.blocks.items():
             if start <= rva and rva + size <= start + len(data):
                 return data[rva - start:rva - start + size]
         return None
+
+
+_TEXT = 0x60500020                # code, 16-aligned
+_DATA = 0xC0300040                # initialized data, 4-aligned
+_BSS = 0xC0300080                 # uninitialized data, 4-aligned
+_COMDAT = 0x1000
+
+
+class _Obj:
+    """A COFF object: sections with their bytes, symbols and relocations."""
+
+    def __init__(self):
+        self.sections, self.symbols, self.relocations, self.raw = [], {}, [], {}
+
+    def section(self, raw, name=".text", flags=_TEXT, size=None):
+        index = len(self.sections) + 1
+        section = type("Section", (), {
+            "index": index, "raw_size": len(raw) if size is None else size,
+            "characteristics": flags, "name": name})()
+        self.sections.append(section)
+        self.raw[index] = bytes(raw)
+        return section
+
+    def symbol(self, name, section=0, value=0, storage=2):
+        self.symbols[len(self.symbols)] = type("Symbol", (), {
+            "name": name, "section": section, "value": value, "storage_class": storage})()
+        return len(self.symbols) - 1
+
+    def reloc(self, section, site, symbol, typ=None):
+        self.relocations.append(type("Reloc", (), {
+            "section": section.index, "site": site, "symbol_index": symbol,
+            "typ": link_diff._REL_DIR32 if typ is None else typ})())
+
+    def section_bytes(self, section):
+        return self.raw[section.index]
+
+    def contribution(self, tag, section, **placed):
+        return link_diff.Contribution(tag, self, section, **placed)
+
+
+#: An image of `.text` 0x1000..0x3000, `.rdata` ..0x4000, `.data` ..0x8000.
+_LAYOUT = ((".text", 0x1000, 0x2000, 0, 0), (".rdata", 0x3000, 0x1000, 0, 0),
+           (".data", 0x4000, 0x4000, 0, 0))
 
 
 def _section(tag: str, index: int, raw: bytes, *, relocations=(), candidate=None,
@@ -129,39 +180,42 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(ids.lookup("MapDoc", ours), set(), "only within its own unit")
         self.assertEqual(ids.lookup("FindDlg", retail), {0x1d6c6})
 
-    def test_uninitialized_symbols_are_placed_by_their_references(self):
-        # A code section references two .bss symbols A (+0) and B (+4) of its
-        # own object; retail laid the section out B, A. A third field reaches
-        # A in the candidate but retail's A+4: one conflicting reference.
-        symbol = lambda name, section, value, sc=2: type(
-            "Symbol", (), {"name": name, "section": section, "value": value,
-                           "storage_class": sc})()
-        reloc = lambda site, index: type("Reloc", (), {
-            "section": 1, "typ": link_diff._REL_DIR32, "site": site, "symbol_index": index})()
-        obj = type("Obj", (), {
-            "symbols": {0: symbol("_A", 2, 0), 1: symbol("_B", 2, 4, 3)},
-            "relocations": [reloc(0, 1), reloc(4, 0), reloc(8, 0)]})()
-        code_section = type("Section", (), {"index": 1, "raw_size": 12,
-                                             "characteristics": 0x20, "name": ".text"})()
-        bss_section = type("Section", (), {"index": 2, "raw_size": 8,
-                                            "characteristics": link_diff._UNINITIALIZED,
-                                            "name": ".bss"})()
-        code = link_diff.Contribution("x.obj", obj, code_section, candidate=0x401000,
-                                      retail=0x1000, name="_f")
-        bss = link_diff.Contribution("x.obj", obj, bss_section, candidate=0x403000)
+    def _bss_case(self):
+        """x.obj: a function with five fields into its own `.bss` (A, 4 B at
+        +0; B, 4 B at +4) and a COMMON `_c`. Retail laid `.bss` out B, A."""
+        obj = _Obj()
+        code = obj.section(struct.pack("<5i", 0, 0, 4, -4, 0))
+        bss = obj.section(b"", ".bss", _BSS, size=8)
+        a, b = obj.symbol("_A", bss.index, 0), obj.symbol("_B", bss.index, 4, 3)
+        # &B, &A, A + 4 (a loop's end pointer), B - 4 (a biased base), &A
+        for site, symbol in enumerate((b, a, a, b, a)):
+            obj.reloc(code, 4 * site, symbol)
+        f = obj.contribution("x.obj", code, candidate=0x401000, retail=0x1000, name="_f")
+        bss = obj.contribution("x.obj", bss, candidate=0x406000)
         common = link_diff.Contribution(link_diff.COMMON_TAG, None,
                                         link_diff._CommonSection(4), name="_c",
-                                        candidate=0x403008, retail=0x6000)
-        self.assertTrue(bss.uninitialized and common.uninitialized and not code.uninitialized)
-        candidate = _Memory({0x1000: struct.pack("<3I", 0x403004, 0x403000, 0x403000)})
-        expected = _Memory({0x1000: struct.pack("<3I", 0x405000, 0x405004, 0x405008)})
-        contribs = {("x.obj", 1): code, ("x.obj", 2): bss, (link_diff.COMMON_TAG, "_c"): common}
+                                        candidate=0x406008, retail=0x7000)
+        return f, bss, common
+
+    def test_uninitialized_symbols_are_placed_by_the_symbols_that_name_them(self):
+        f, bss, common = self._bss_case()
+        self.assertTrue(bss.uninitialized and common.uninitialized and not f.uninitialized)
+        # Candidate: A 0x6000, B 0x6004. Retail: B 0x5000, A 0x5004. A + 4
+        # reaches B's first byte in the candidate and 0x5008 in retail; B - 4
+        # reaches A in the candidate and 0x4ffc in retail. Neither is a
+        # reference to the neighbour. The last field is a real conflict: the
+        # candidate names A where retail names 0x5008.
+        candidate = _Memory({0x1000: struct.pack("<5I", 0x406004, 0x406000, 0x406004,
+                                                   0x406000, 0x406000)})
+        expected = _Memory({0x1000: struct.pack("<5I", 0x405000, 0x405004, 0x405008,
+                                                  0x404ffc, 0x405008)}, sections=_LAYOUT)
+        contribs = {("x.obj", 1): f, ("x.obj", 2): bss, (link_diff.COMMON_TAG, "_c"): common}
         conflicts, details, slots = link_diff.place_uninitialized(contribs, expected, candidate)
         self.assertEqual({s.name: s.retail for s in slots},
-                         {"_A": 0x5004, "_B": 0x5000, "_c": 0x6000})
+                         {"_A": 0x5004, "_B": 0x5000, "_c": 0x7000})
         self.assertEqual(conflicts, 1)
         self.assertEqual(len(details), 1)
-        self.assertIn("_A (4 B): 1 of 2", details[0])
+        self.assertIn("_A (4 B): 1 of 3", details[0])
         self.assertEqual(bss.retail, 0x5000, "the section takes its lowest placed symbol")
         layout = link_diff.bss_layout(slots, expected)
         self.assertEqual(len(layout), 1)
@@ -169,9 +223,158 @@ class LinkDiffTest(unittest.TestCase):
         candidate.directory = lambda index: (0, 0)
         ids = type("Ids", (), {"lookup": lambda self, *a, **k: set()})()
         with mock.patch.object(link_diff, "import_table", return_value=[]):
-            translate = link_diff.Translator([code, bss], [], ids, expected, candidate, slots)
-        self.assertIn(0x5000, translate(0x3004))      # B (and one past A's end)
-        self.assertEqual(translate(0x3000), {0x5004})
+            translate = link_diff.Translator([f, bss], [], ids, expected, candidate, slots)
+        self.assertEqual(translate(0x6004, end=False), {0x5000}, "a symbol's own address")
+        self.assertEqual(translate(0x6004), {0x5000, 0x5008}, "B, or one past A")
+        self.assertEqual(translate(0x6000), {0x5004})
+        # compare reads each field through its symbol: only the conflict differs.
+        self.assertEqual(link_diff.compare(f, expected, candidate, translate, ids), (4, 0, 0))
+
+    def test_a_vote_must_name_retail_data(self):
+        # The same function placed on bytes that are no addresses votes nothing.
+        f, bss, _common = self._bss_case()
+        candidate = _Memory({0x1000: struct.pack("<5I", 0x406004, 0x406000, 0x406004,
+                                                   0x406000, 0x406000)})
+        expected = _Memory({0x1000: struct.pack("<5I", 0x90909090, 0x401234, 0, 1, 2)},
+                           sections=_LAYOUT)
+        contribs = {("x.obj", 1): f, ("x.obj", 2): bss}
+        conflicts, _details, slots = link_diff.place_uninitialized(contribs, expected, candidate)
+        self.assertEqual((conflicts, [s.retail for s in slots]), (0, [None, None]))
+
+    def test_a_field_without_a_slot_symbol_votes_by_the_address_it_reaches(self):
+        # A library object addresses its `.bss` through the section, +4.
+        obj = _Obj()
+        code = obj.section(struct.pack("<i", 4))
+        bss = obj.section(b"", ".bss", _BSS, size=8)
+        obj.symbol("_A", bss.index, 0)
+        obj.symbol("_B", bss.index, 4, 3)
+        obj.reloc(code, 0, obj.symbol(".bss", bss.index, 0, 3))
+        f = obj.contribution("l.obj", code, candidate=0x401000, retail=0x1000)
+        contribs = {("l.obj", 1): f,
+                    ("l.obj", 2): obj.contribution("l.obj", bss, candidate=0x406000)}
+        candidate = _Memory({0x1000: struct.pack("<I", 0x406004)})
+        expected = _Memory({0x1000: struct.pack("<I", 0x405014)}, sections=_LAYOUT)
+        _conflicts, _details, slots = link_diff.place_uninitialized(contribs, expected, candidate)
+        self.assertEqual({s.name: s.retail for s in slots}, {"_A": None, "_B": 0x5014})
+
+    def test_absolute_fields_compare_as_bytes(self):
+        # `mov eax, fs:__except_list`: the external resolves to 0 in both images.
+        obj = _Obj()
+        code = obj.section(b"\x64\xa1" + bytes(4))
+        obj.reloc(code, 2, obj.symbol("__except_list"))
+        f = obj.contribution("x.obj", code, candidate=0x401000, retail=0x1000)
+        candidate = _Memory({0x1000: b"\x64\xa1" + bytes(4)}, sections=_LAYOUT)
+        expected = _Memory({0x1000: b"\x64\xa1" + bytes(4)}, sections=_LAYOUT)
+        translate = lambda rva, end=True: set()
+        ids = type("Ids", (), {"lookup": lambda self, *a, **k: set()})()
+        self.assertEqual(link_diff.compare(f, expected, candidate, translate, ids), (0, 0, 0))
+        other = _Memory({0x1000: b"\x64\xa1\x04\0\0\0"}, sections=_LAYOUT)
+        self.assertEqual(link_diff.compare(f, other, candidate, translate, ids), (1, 0, 0))
+
+    def test_unnamed_sections_get_their_candidate_address_from_a_reference(self):
+        # initnum.obj: `.bss` of function-local statics the map does not list,
+        # and a COMDAT whose symbol resolves to another object's copy.
+        obj = _Obj()
+        code = obj.section(struct.pack("<2i", 4, 0))
+        bss = obj.section(b"", ".bss", _BSS, size=12)
+        comdat = obj.section(b"\xc3", ".text", _TEXT | _COMDAT)
+        obj.reloc(code, 0, obj.symbol("_grping", bss.index, 8, 3))
+        obj.reloc(code, 4, obj.symbol("?inl@@YAXXZ", comdat.index, 0))
+        f = obj.contribution("LIBCMT:initnum.obj", code, candidate=0x401000)
+        contribs = {("LIBCMT:initnum.obj", s.index): c for s, c in (
+            (code, f), (bss, obj.contribution("LIBCMT:initnum.obj", bss)),
+            (comdat, obj.contribution("LIBCMT:initnum.obj", comdat)))}
+        candidate = _Memory({0x1000: struct.pack("<2I", 0x40600c, 0x401800)})
+        self.assertEqual(link_diff.place_candidate(contribs, candidate), 1)
+        self.assertEqual(contribs[("LIBCMT:initnum.obj", 2)].candidate, 0x406000)
+        self.assertIsNone(contribs[("LIBCMT:initnum.obj", 3)].candidate)
+
+    def test_a_discarded_copy_of_another_body_is_not_placed(self):
+        # f calls the COMDAT `?equal`; LINK kept another object's compilation
+        # of it (two other bytes). The discarded section is not at that address.
+        obj = _Obj()
+        code = obj.section(b"\xe8" + bytes(4) + b"\xc3")
+        comdat = obj.section(b"\x8b\xc1\xc3", ".text", _TEXT | _COMDAT)
+        obj.reloc(code, 1, obj.symbol("?equal@@YAXXZ", comdat.index, 0),
+                  typ=link_diff._REL_REL32)
+        f = obj.contribution("l.obj", code, candidate=0x401000, retail=0x1000)
+        other = obj.contribution("l.obj", comdat)
+        contribs = {("l.obj", 1): f, ("l.obj", 2): other}
+        image = {0x1000: b"\xe8" + struct.pack("<i", 0x1800 - 0x1005) + b"\xc3",
+                 0x1800: b"\x33\xc0\xc3"}
+        candidate = _Memory(dict(image))
+        expected = _Memory(dict(image), sections=_LAYOUT)
+        link_diff.propagate(contribs, expected, candidate)
+        self.assertEqual((other.candidate, other.retail), (None, None))
+        candidate.blocks[0x1800] = expected.blocks[0x1800] = b"\x8b\xc1\xc3"
+        f.same = None
+        link_diff.propagate(contribs, expected, candidate)
+        self.assertEqual((other.candidate, other.retail), (0x401800, 0x1800))
+
+    def test_external_references_place_the_object_that_defines_the_symbol(self):
+        # Two identical callers name `__pctype`, 8 bytes into ctype.obj's
+        # `.data`, which no reviewed row places; a wrongly placed pointer
+        # table (nothing but fields) votes for a place outside any section.
+        caller = _Obj()
+        code = caller.section(b"\xa1" + bytes(4))
+        caller.reloc(code, 1, caller.symbol("__pctype"))
+        table = _Obj()
+        pointers = table.section(bytes(4), ".data", _DATA)
+        table.reloc(pointers, 0, table.symbol("__pctype"))
+        ctype = _Obj()
+        data = ctype.section(bytes(16), ".data", _DATA)
+        ctype.symbol("__pctype", data.index, 8)
+        d = ctype.contribution("LIBCMT:ctype.obj", data, candidate=0x405000)
+        contribs = {
+            ("a.obj", 1): caller.contribution("a.obj", code, candidate=0x401000, retail=0x1000),
+            ("b.obj", 1): caller.contribution("b.obj", code, candidate=0x401010, retail=0x1010),
+            ("t.obj", 1): table.contribution("t.obj", pointers, candidate=0x405100,
+                                             retail=0x4100),
+            ("LIBCMT:ctype.obj", 1): d}
+        candidate = _Memory({0x1000: b"\xa1" + struct.pack("<I", 0x405008),
+                             0x1010: b"\xa1" + struct.pack("<I", 0x405008),
+                             0x5100: struct.pack("<I", 0x405008)})
+        expected = _Memory({0x1000: b"\xa1" + struct.pack("<I", 0x404208),
+                            0x1010: b"\xa1" + struct.pack("<I", 0x404208),
+                            0x4100: struct.pack("<I", 0x12345678)}, sections=_LAYOUT)
+        self.assertEqual(link_diff.place_referenced(contribs, expected, candidate), 1)
+        self.assertEqual(d.retail, 0x4200)
+        self.assertEqual(link_diff.place_referenced(contribs, expected, candidate), 0)
+        # A place in a section of the other kind is refused.
+        d.retail = None
+        expected.blocks[0x1000] = expected.blocks[0x1010] = b"\xa1" + struct.pack("<I", 0x401808)
+        for c in contribs.values():
+            c.same = None
+        self.assertEqual(link_diff.place_referenced(contribs, expected, candidate), 0)
+        self.assertIsNone(d.retail)
+
+    def test_library_sections_are_placed_beside_their_placed_neighbours(self):
+        # iostream.obj: a ten-byte initializer thunk, the body it calls and a
+        # named function, one behind another; only the function has a row.
+        obj = _Obj()
+        thunk = obj.section(b"\xe8" + bytes(4) + b"\xe9" + bytes(4), flags=0x60100020)
+        body = obj.section(b"\xb9" + bytes(4) + b"\xc3", flags=0x60100020)
+        named = obj.section(b"\x8b\xc1\xc3", flags=0x60100020)
+        inner = obj.symbol("_$E16", body.index, 0, 3)
+        obj.reloc(thunk, 1, inner, typ=link_diff._REL_REL32)
+        obj.reloc(thunk, 6, inner, typ=link_diff._REL_REL32)
+        obj.reloc(body, 1, obj.symbol("_cin"))
+        tag = "libcpmt:iostream.obj"
+        a = obj.contribution(tag, thunk, candidate=0x401000, name="_$E18")
+        b = obj.contribution(tag, body, candidate=0x40100a, name="_$E16")
+        c = obj.contribution(tag, named, candidate=0x401010, retail=0x2010, name="?f@@YAXXZ")
+        contribs = {(tag, s.index): x for s, x in ((thunk, a), (body, b), (named, c))}
+        image = b"\xe8" + bytes(4) + b"\xe9" + bytes(4) + b"\xb9" + bytes(4) + b"\xc3\x8b\xc1\xc3"
+        candidate = _Memory({0x1000: image})
+        expected = _Memory({0x2000: image}, sections=_LAYOUT)
+        self.assertEqual(link_diff.place_siblings(contribs, expected, candidate, {"libcpmt"}), 2)
+        self.assertEqual((a.retail, b.retail), (0x2000, 0x200a))
+        # Not for an image object, and not where retail holds other bytes.
+        for x in (a, b):
+            x.retail = None
+        self.assertEqual(link_diff.place_siblings(contribs, expected, candidate, set()), 0)
+        expected.blocks[0x2000] = image[:10] + b"\xb8" + image[11:]
+        self.assertEqual(link_diff.place_siblings(contribs, expected, candidate, {"libcpmt"}), 0)
 
     def test_runtime_row_is_a_section_start(self):
         # string.obj's section 27 holds logic_error's RTTI locator pointer,
@@ -222,6 +425,69 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(link_diff._home(rvas, sizes={0x1200: 0x2400}),
                          (0x1000, 0x4300))
 
+    def test_homes_are_where_the_objects_own_functions_are(self):
+        inline_symbol = lambda index: type("Symbol", (), {
+            "name": ".text", "section": index, "value": 0, "storage_class": 3,
+            "aux_count": 1, "offset": 0})()
+
+        def obj(tag, own=(), inline=(), **more):
+            o = _Obj()
+            o.data = bytes(18 + 14) + bytes([link_diff._SELECT_ANY]) + bytes(8)
+            out = []
+            for rva in own:
+                out.append(o.contribution(tag, o.section(b"\xc3"), candidate=0x500000 + rva,
+                                          retail=rva))
+            for rva in inline:
+                section = o.section(b"\xc3")
+                o.symbols[len(o.symbols)] = inline_symbol(section.index)
+                out.append(o.contribution(tag, section, candidate=0x500000 + rva, retail=rva))
+            for rva, extra in more.items():
+                rva = int(rva[1:], 16)
+                name = extra.pop("section", ".text")
+                out.append(o.contribution(tag, o.section(b"\xc3", name),
+                                          candidate=0x500000 + rva, retail=rva, **extra))
+            return out
+        # Army: its functions, then template members; font (an archive member):
+        # three header bodies kept in Army's range, its own code far behind;
+        # artifact: one header body kept in Army's range, its functions, and a
+        # template member behind them; stdafx: nothing of its own.
+        objects = {
+            "Army.obj": obj("Army.obj", own=(0x1000, 0x1100), inline=(0x1600, 0x1800)),
+            "artifact.obj": obj("artifact.obj", own=(0x1ee0, 0x2360),
+                                inline=(0x1180, 0x1ec0, 0x3010)),
+            "Libraries:font.obj": obj("Libraries:font.obj", own=(0x4a000, 0x4a100),
+                                      inline=(0x1200, 0x1300, 0x1400)),
+            "stdafx.obj": obj("stdafx.obj", inline=(0x1700,)),
+            "Libraries:gamecontext.obj": obj("Libraries:gamecontext.obj",
+                                             inline=(0x49780, 0x497e0))}
+        # gamecontext has only header bodies, between the others' ranges:
+        # they are its range. stdafx's lies inside Army's: no range.
+        self.assertEqual(link_diff._homes(objects), {
+            "Army.obj": (0x1000, 0x1800), "artifact.obj": (0x1ec0, 0x3010),
+            "Libraries:font.obj": (0x4a000, 0x4a100),
+            "Libraries:gamecontext.obj": (0x49780, 0x497e0)})
+
+    def test_homes_leave_out_folds_and_funclets(self):
+        # rmg_river: two functions of its own, `setLineType` placed through its
+        # fold-mate inside rmg_road (retail kept road's copy), `setTile` at an
+        # address road's name shares, and funclets far behind.
+        obj = _Obj()
+        placed = lambda rva, name=".text", **more: obj.contribution(
+            "rmg_river.obj", obj.section(b"\xc3", name), candidate=0x500000 + rva,
+            retail=rva, **more)
+        sections = [placed(0x1000), placed(0x1100),
+                    placed(0x2330, mates=("?setLineType@TRoadOp@@UAEXXZ",)),
+                    placed(0x2350),
+                    placed(0x9000, ".text$x"), placed(0x9010, ".text$x"),
+                    placed(0x9020, ".text$x"), placed(0x9030, ".text$x")]
+        names_at = {0x2350: {"?setTile@TRiverOp@@UAEXXZ", "?setTile@TRoadOp@@UAEXXZ"}}
+        self.assertEqual(link_diff._homes({"rmg_river.obj": sections}, names_at),
+                         {"rmg_river.obj": (0x1000, 0x1100)})
+        self.assertEqual(link_diff._homes({"rmg_river.obj": sections}),
+                         {"rmg_river.obj": (0x1000, 0x2350)})
+        self.assertEqual(link_diff._homes({"x.obj": sections[4:]}), {},
+                         "funclets alone give no range")
+
     def test_initializer_table_skips_the_empty_slots(self):
         image = _Memory({0x100: struct.pack("<4I", 0, 0x401000, 0, 0x402000)})
         self.assertEqual(link_diff._initializer_table(image, 0x100, 0x110), [0x1000, 0x2000])
@@ -236,6 +502,32 @@ class LinkDiffTest(unittest.TestCase):
         self.assertFalse(link_diff._same_initializer(c, other, 0x1000, 8))
         tail = _section("a.obj", 1, body + b"\x55" * 8, relocations=[2])
         self.assertFalse(link_diff._same_initializer(tail, retail, 0x1000, 8))
+
+    def test_same_initializer_follows_a_tail_jump_in_the_retail_inventory(self):
+        # The /O1 `<string>` guard: 25 bytes ending `jmp $E19`, padded to 32;
+        # the editors' census counts it and the 12-byte body behind it as one
+        # 44-byte function.
+        guard = (b"\x8a\x0d" + bytes(4) + b"\xb0\x01\x84\xc8\x75\x08\x0a\xc8\x88\x0d"
+                 + bytes(4) + b"\xe9" + bytes(4) + b"\x90" * 7)
+        obj = _Obj()
+        section = obj.section(guard)
+        flag = obj.symbol("??_B?1???id@?$ctype@G@std@@$D@@9@51")
+        obj.reloc(section, 2, flag)
+        obj.reloc(section, 16, flag)
+        obj.reloc(section, 21, obj.symbol("_$E19", 2, 0, 3), typ=link_diff._REL_REL32)
+        c = obj.contribution("Army.obj", section)
+        retail_body = bytearray(guard) + b"\x68\xd0\x1e\x40\x00\xe8\x4e\xdf\x04\x00\x59\xc3"
+        retail_body[2:6] = retail_body[16:20] = b"\xa4\xe2\x4c\x00"
+        retail_body[21:25] = struct.pack("<i", 7)
+        retail = _Memory({0x1ea0: bytes(retail_body)})
+        self.assertTrue(link_diff._same_initializer(c, retail, 0x1ea0, 44))
+        # A longer retail function is the same initializer only behind a jump.
+        plain = _section("a.obj", 1, b"\x55\x8b\xec\xc3")
+        longer = _Memory({0x1000: b"\x55\x8b\xec\xc3\x90\x90\xc3"})
+        self.assertFalse(link_diff._same_initializer(plain, longer, 0x1000, 7))
+        retail_body[25] = 0xCC                # the padding must agree too
+        self.assertFalse(link_diff._same_initializer(
+            c, _Memory({0x1ea0: bytes(retail_body)}), 0x1ea0, 44))
 
     def test_pair_initializers_by_table_order_inside_the_object(self):
         mask, guard = b"\x55\x8b\xec\xc3", b"\x8a\x0d\xb0\xc3"
@@ -265,7 +557,21 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual((a_mask.retail, a_guard.retail, b_mask.retail),
                          (0x1f00, 0x2100, 0x2f00))
         self.assertEqual(unpaired, 1)
-        self.assertEqual(findings, ["retail near b: 1 initializer(s) no candidate runs"])
+        self.assertEqual(findings, ["retail after b: 1 initializer(s) no candidate runs"])
+        # The per-entry list: b.obj's own mask loses its pair and shows up too.
+        b_mask.retail = None
+        with mock.patch.object(link_diff, "retail_code", return_value=sizes):
+            count, findings, listing = link_diff.unpaired_initializers(
+                contribs, symbols, identities, retail, candidate)
+        self.assertEqual(count, 3)
+        self.assertEqual(findings, ["candidate b: 1 of 1 initializer(s) without a retail "
+                                    "counterpart",
+                                    "retail after b: 1 initializer(s) no candidate runs",
+                                    "retail between a and b: 1 initializer(s) no candidate "
+                                    "runs"])
+        self.assertEqual(listing, ["candidate b _$E1 0x502000 (4 B): no relocated field",
+                                   "retail between a and b 0x402f00 (4 B): 558becc3",
+                                   "retail after b 0x404f00 (4 B): 558becc3"])
 
     def test_a_header_inline_body_does_not_bound_the_initializers(self):
         # rmg_river under /YX: its code, the guard, rmg.h's deferred header-inline

@@ -37,14 +37,42 @@ contribution by contribution:
   code-absent    retail game/library code bytes no candidate contribution
                  covers
   data        the same contribution compare over initialized data
+  data-unplaced  candidate initialized data with no retail identity
+  bss-conflicts  references to one uninitialized symbol (`.bss`, COMMON)
+                 that reach different retail addresses: uninitialized data
+                 has no bytes, so it counts here and nowhere else
+  untranslated   relocated fields of placed contributions whose target is
+                 linked but has no retail identity (it is unplaced code or
+                 data): four bytes each that are neither equal nor different
+                 until the target is placed
   rsrc        resource bytes (raw, relative to the section)
 
 Informational only: `code-nonexact` (differing bytes inside functions the
 ledger scores below 100), `raw-<section>`/`size` (the plain file
-comparison, which becomes meaningful once the layout agrees) and
+comparison, which becomes meaningful once the layout agrees),
 `initializers` (entries of the CRT's C++ initializer table that have no
 counterpart in the other image; `--detail initializers` lists them per
-unit).
+unit and `--detail initializer-list` one by one) and `bss-layout` (objects
+whose `.bss` symbols retail orders differently, detail only).
+
+How a contribution gets its retail address, in this order:
+
+  1. a name: a source claim, an image's placement, a reviewed runtime or
+     zlib row, the fold-mates of an ICF-folded copy (`contributions`);
+  2. the initializer tables, for an image object's `_$E<n>`
+     (`pair_initializers`);
+  3. the layout of retail's own object, for a toolchain library member's
+     sections beside a placed one (`place_siblings`);
+  4. a reference: a relocated field of a placed contribution whose bytes
+     agree with retail names a symbol, and the retail field says where
+     that symbol is. Same object: `propagate`; another object:
+     `place_referenced`; uninitialized data, symbol by symbol:
+     `place_uninitialized`.
+
+Passes 3 and 4 repeat until nothing moves. A field is always read through
+the symbol it names and its addend, never through the address the sum
+reaches: `table + size` reaches whatever follows the table and `table - 4`
+whatever precedes it, in each image's own layout.
 
 A unit's dynamic initializers (`_$E<n>`) carry no claim: VC6 numbers them
 per compiland, and a header's statics give every including unit its own.
@@ -93,7 +121,7 @@ GATED = ("headers", "rich", "imports", "rsrc")
 #: code and data contributions, which still move when non-exact functions
 #: or header COMDAT emission change. Each joins GATED once it reaches 0.
 TRACKED = ("code-exact", "code-order", "code-unplaced", "code-absent", "data",
-           "data-unplaced", "bss-conflicts")
+           "data-unplaced", "bss-conflicts", "untranslated")
 
 _EXECUTE = 0x20000000
 _CODE = 0x20
@@ -140,6 +168,12 @@ class Pe:
     def read_at(self, rva: int, size: int) -> bytes | None:
         at = self.offset(rva)
         return None if at is None else self.data[at:at + size]
+
+    def inside(self, rva: int) -> bool:
+        """Whether `rva` lies in the image (headers and sections, with their
+        uninitialized tails), i.e. may be the address of something linked."""
+        return 0 <= rva < max(start + max(vsize, rawsize)
+                              for _name, start, vsize, _raw, rawsize in self.sections)
 
     def section(self, name: str):
         return next((s for s in self.sections if s[0] == name), None)
@@ -400,9 +434,13 @@ class Identities:
         #: by (unit, name with its anonymous namespace's build path dropped)
         self.by_anonymous: dict[tuple[str, str], set[int]] = defaultdict(set)
 
+        #: the names each retail RVA is known by (two: an ICF fold, or an alias)
+        self.names_at: dict[int, set[str]] = defaultdict(set)
+
         def add(unit: str, name: str, rva: int) -> None:
             self.by_unit[(unit, name)].add(rva)
             self.by_name[name].add(rva)
+            self.names_at[rva].add(name)
             if "?%" in name:
                 self.by_anonymous[(unit, anonymous_key(name))].add(rva)
 
@@ -413,7 +451,12 @@ class Identities:
             for row in read_tsv(identities)[2]:
                 add(row.get("unit", ""), row["name"], int(row["rva"], 16))
         members = _archive_members(lib_dirs)
+        #: the toolchain's libraries (lowercase stem): their members are
+        #: retail's own objects, byte for byte
+        self.runtime_libraries: set[str] = set()
         for row in read_tsv(ROOT / _image_path("config/retail/runtime-contributions.tsv"))[2]:
+            if row["library"].lower().endswith(".lib"):
+                self.runtime_libraries.add(row["library"].lower().removesuffix(".lib"))
             if row["symbol"] not in ("", "-"):
                 member = row["member"].removesuffix(".obj")
                 add(member, row["symbol"], runtime_symbol_rva(row, members))
@@ -501,6 +544,8 @@ class Contribution:
     retail: int | None = None        # RVA in retail
     name: str = ""
     mates: tuple[str, ...] = ()      # other names ICF folded onto this copy
+    #: `_same_bytes` at one placement: (candidate, retail, result)
+    same: tuple | None = field(default=None, repr=False, compare=False)
 
     @property
     def size(self) -> int:
@@ -609,7 +654,7 @@ def contributions(symbols: list[MapSymbol], identities: Identities, objs_dir: Pa
                     if len(rvas) == 1:
                         c.retail = next(iter(rvas)) - symbol.value
                         c.name = symbol.name
-            if c.retail is None and c.candidate is not None:
+            if c.retail is None and c.candidate is not None and not c.uninitialized:
                 c.retail = _folded_identity(c, named[section.index], at, identities)
             if not c.name and named[section.index]:
                 c.name = min(named[section.index], key=lambda s: s.value).name
@@ -669,13 +714,89 @@ def _addend(c: Contribution, reloc) -> int:
 
 
 def _same_bytes(c: Contribution, expected: Pe, candidate: Pe) -> bool:
+    """Whether `c` holds the same bytes at its two addresses outside its
+    relocated fields (remembered per placement: the placing passes ask again)."""
+    if c.same is not None and c.same[:2] == (c.candidate, c.retail):
+        return c.same[2]
     got = candidate.read_at(c.candidate - candidate.base, c.size)
     want = expected.read_at(c.retail, c.size)
     if not got or not want or len(got) < c.size or len(want) < c.size:
+        result = False
+    else:
+        skip = {i for r in _fields(c) if c.obj.symbols[r.symbol_index].section >= 0
+                for i in range(r.site, r.site + 4)}
+        result = all(got[i] == want[i] for i in range(c.size) if i not in skip)
+    c.same = (c.candidate, c.retail, result)
+    return result
+
+
+_COMDAT = 0x1000
+
+
+def _holds(c: Contribution, candidate: Pe, va: int) -> bool:
+    """Whether the candidate holds `c`'s own bytes at `va` (outside its
+    relocated fields). A symbol of a discarded COMDAT resolves to the copy
+    LINK kept, and that copy may be another compilation of the same function
+    (libcpmt's `istreambuf_iterator::equal` beside a game object's, which
+    inlines `_Peek`): the discarded section is not at that address, and its
+    relocation sites would read arbitrary bytes there as addresses."""
+    if c.uninitialized:
+        return True
+    got = candidate.read_at(va - candidate.base, c.size)
+    raw = c.obj.section_bytes(c.section)
+    if not got or len(got) < c.size or len(raw) < c.size:
         return False
-    skip = {i for r in _fields(c) if c.obj.symbols[r.symbol_index].section >= 0
-            for i in range(r.site, r.site + 4)}
-    return all(got[i] == want[i] for i in range(c.size) if i not in skip)
+    skip = {i for r in _fields(c) for i in range(r.site, r.site + 4)}
+    return all(got[i] == raw[i] for i in range(c.size) if i not in skip)
+
+
+def _fits(c: Contribution, expected: Pe, base: int) -> bool:
+    """Whether `c` at retail RVA `base` lies inside one retail section of its
+    own kind (code in `.text`, data elsewhere). A contribution of nothing but
+    fields agrees with any retail bytes, so a wrongly placed one names
+    arbitrary values as the addresses of what it references."""
+    home = next((name for name, rva, vsize, _raw, rawsize in expected.sections
+                 if rva <= base and base + c.size <= rva + max(vsize, rawsize)), None)
+    return home is not None and (home == ".text") == c.code
+
+
+def place_candidate(contribs: dict[tuple[str, int], Contribution], candidate: Pe) -> int:
+    """Give the sections no map symbol names their candidate address.
+
+    The map lists no static data, so a section that holds only statics (a C
+    library object's `.bss` of function-local statics, LIBCMT initnum.obj's
+    `dec_pnt`, `thous_sep`, `grping`) has no address from `contributions`,
+    and neither its bytes nor the references into it would be compared. A
+    relocated field of any linked contribution of the same object that names
+    one of its symbols holds that symbol's address plus the object's addend:
+    plain linker arithmetic on the candidate alone. Only non-COMDAT sections
+    are placed this way: LINK keeps every one of them, while a COMDAT may be
+    a discarded duplicate whose symbol resolves to another object's copy.
+    Returns the number of sections placed."""
+    placed = 0
+    queue = [c for c in contribs.values() if c.candidate is not None and not c.uninitialized]
+    while queue:
+        c = queue.pop()
+        for reloc in _fields(c):
+            symbol = c.obj.symbols[reloc.symbol_index]
+            if symbol.section <= 0:
+                continue
+            other = contribs.get((c.tag, symbol.section))
+            if other is None or other.candidate is not None \
+                    or other.section.characteristics & _COMDAT:
+                continue
+            try:
+                got = _target(c, reloc, candidate, c.candidate - candidate.base)
+            except TypeError:                 # a field outside the image
+                continue
+            va = got - _addend(c, reloc) - symbol.value + candidate.base
+            if not _holds(other, candidate, va):
+                continue
+            other.candidate = va
+            placed += 1
+            if not other.uninitialized:
+                queue.append(other)
+    return placed
 
 
 def propagate(contribs: dict[tuple[str, int], Contribution], expected: Pe,
@@ -708,14 +829,140 @@ def propagate(contribs: dict[tuple[str, int], Contribution], expected: Pe,
             want_base = want - symbol.value
             changed = False
             if other.candidate is None:
+                if not _holds(other, candidate, got_base):
+                    continue              # a discarded copy of another body
                 other.candidate, changed = got_base, True
             if other.retail is None:
-                other.retail, changed = want_base, True
+                if _fits(other, expected, want_base):
+                    other.retail, changed = want_base, True
             elif other.retail != want_base:
                 conflicts += 1
             if changed and other.candidate is not None and other.retail is not None:
                 queue.append(other)
     return conflicts
+
+
+def _alignment(section) -> int:
+    bits = (section.characteristics >> 20) & 0xF
+    return 1 << (bits - 1) if bits else 1
+
+
+def _runtime_member(tag: str, libraries) -> bool:
+    """Whether `tag` is a member of one of the toolchain's `libraries`."""
+    return ":" in tag and tag.split(":", 1)[0].lower() in libraries
+
+
+def place_siblings(contribs: dict, expected: Pe, candidate: Pe, libraries) -> int:
+    """Place the sections of a toolchain library member next to its placed ones.
+
+    A member of LIBCMT, LIBCPMT or NAFXCW is retail's own object, so LINK laid
+    its sections out the same way in both images: those of one section name
+    in the object's order, each on its own alignment, behind one another. A
+    section directly behind (or before) a placed one in the candidate
+    therefore has a computed retail address: the neighbour's end rounded up
+    to its alignment (or, backwards, the same distance before it). It is
+    taken only when the bytes there agree with the section's outside its
+    relocated fields and at least one byte is no field, which fails where
+    retail kept another object's copy of a COMDAT. This is how a library's
+    initializers and their `atexit` bodies are placed (libcpmt iostream.obj's
+    `_$E18`..`_$E60` behind `?_Ungetc@std@@...`): ten-byte thunks that agree
+    with one another in every byte cannot be told apart by bytes and table
+    order alone. Returns the number of sections placed."""
+    groups: dict[tuple[str, str], list[Contribution]] = defaultdict(list)
+    for (tag, _index), c in contribs.items():
+        if c.candidate is not None and c.size and not c.uninitialized \
+                and c.obj is not None and _runtime_member(tag, libraries):
+            groups[(tag, c.section.name)].append(c)
+
+    def agrees(c: Contribution, rva: int) -> bool:
+        got = candidate.read_at(c.candidate - candidate.base, c.size)
+        want = expected.read_at(rva, c.size) if rva >= 0 else None
+        if not got or not want or len(got) < c.size or len(want) < c.size:
+            return False
+        skip = {i for r in _fields(c) if c.obj.symbols[r.symbol_index].section >= 0
+                for i in range(r.site, r.site + 4)}
+        return len(skip) < c.size and _fits(c, expected, rva) and all(
+            got[i] == want[i] for i in range(c.size) if i not in skip)
+
+    placed = 0
+    for sections in groups.values():
+        sections.sort(key=lambda c: c.candidate)
+        moved = True
+        while moved:
+            moved = False
+            for a, b in zip(sections, sections[1:]):
+                align = _alignment(b.section)
+                if b.candidate != -(-(a.candidate + a.size) // align) * align:
+                    continue              # not neighbours in the candidate
+                if a.retail is not None and b.retail is None:
+                    rva = -(-(a.retail + a.size) // align) * align
+                    if agrees(b, rva):
+                        b.retail, moved = rva, True
+                        placed += 1
+                elif b.retail is not None and a.retail is None:
+                    rva = b.retail - (b.candidate - a.candidate)
+                    if rva % _alignment(a.section) == 0 and agrees(a, rva):
+                        a.retail, moved = rva, True
+                        placed += 1
+    return placed
+
+
+def place_referenced(contribs: dict, expected: Pe, candidate: Pe) -> int:
+    """Place contributions through the references OTHER objects make to them.
+
+    `propagate` follows a field to a section of the same object. A field that
+    names an external symbol says as much about the object that defines it:
+    in a placed contribution whose bytes agree with retail outside its
+    fields, the candidate field holds the symbol's address plus an addend and
+    the retail field the retail address of the same symbol plus the same
+    addend. The symbol lies at a known offset inside one linked contribution,
+    so the retail field places that contribution. This is how library data
+    with no reviewed row gets its place (LIBCMT's `__pctype` through every
+    identical `isdigit` caller) and a header COMDAT no placement names through
+    its identical callers.
+
+    Every reference votes; an unplaced contribution takes the retail address
+    most of them agree on, provided it lies inside one retail section of its
+    own kind (code in `.text`, data elsewhere): a contribution of nothing but
+    fields agrees with any retail bytes, so a wrongly placed one may vote
+    anything. ICF-folded twins share a candidate address and take the same
+    place. Contributions that already have an identity keep it, and `.bss` is
+    `place_uninitialized`'s. Returns the number of contributions placed; the
+    caller repeats `propagate` and this until nothing moves."""
+    spans = sorted({(c.candidate - candidate.base, c.size) for c in contribs.values()
+                    if c.candidate is not None and c.size and not c.uninitialized})
+    starts = [start for start, _size in spans]
+    votes: dict[tuple[int, int], Counter] = defaultdict(Counter)
+    for c in contribs.values():
+        if c.uninitialized or c.candidate is None or c.retail is None \
+                or not _same_bytes(c, expected, candidate):
+            continue
+        for reloc in _fields(c):
+            if c.obj.symbols[reloc.symbol_index].section != 0:
+                continue                  # its own object's (propagate) or absolute
+            try:
+                got = _target(c, reloc, candidate, c.candidate - candidate.base)
+                want = _target(c, reloc, expected, c.retail)
+            except TypeError:                 # a field outside either image
+                continue
+            addend = _addend(c, reloc)
+            index = bisect.bisect_right(starts, got - addend) - 1
+            if index < 0 or got - addend >= starts[index] + spans[index][1]:
+                continue
+            votes[spans[index]][want - got + starts[index]] += 1
+    placed = 0
+    for c in contribs.values():
+        if c.retail is not None or c.candidate is None or c.uninitialized:
+            continue
+        tally = votes.get((c.candidate - candidate.base, c.size))
+        if not tally:
+            continue
+        base = max(tally, key=lambda rva: (tally[rva], -rva))
+        if not _fits(c, expected, base):
+            continue
+        c.retail = base
+        placed += 1
+    return placed
 
 
 @dataclass
@@ -762,37 +1009,59 @@ def place_uninitialized(contribs: dict, expected: Pe, candidate: Pe,
     """Place `.bss` and COMMON symbols through the references to them.
 
     Every relocated field of a placed contribution whose bytes agree with
-    retail outside its fields reaches some address on each side; when the
-    candidate's lies inside an uninitialized symbol, the retail one says
-    where that symbol is in retail (field target minus the offset into it).
+    retail outside its fields names a symbol and holds its address plus an
+    addend on each side. When the candidate's symbol is an uninitialized one,
+    the retail field minus the same addend says where that symbol is in
+    retail. The symbol decides, not the address the field reaches: a loop's
+    end pointer (`table + size`) reaches the first byte of whatever follows
+    the table and a biased base (`table - 4`) the last bytes of what precedes
+    it, in each image's own layout. Only a field whose symbol opens no slot
+    (a library object addressing its section) is read through the address it
+    reaches.
+
     VC6 does not keep declaration order inside `.bss` (retail lays terrain.h's
     ten masks out Lava, Rock, Dirt, ...), so each symbol is placed on its own:
     an unplaced one takes the address most of its references agree on, a
-    placed one (a DATA claim, a reviewed COMMON) keeps its identity.
+    placed one (a DATA claim, a reviewed COMMON) keeps its identity. A vote
+    counts only when it names an address inside retail's `.data`, which holds
+    its uninitialized data too: a contribution of nothing but fields agrees
+    with any retail bytes, so a wrongly placed one would vote anything.
 
     Returns (references that disagree with their symbol's address, one line
     per symbol with any, the slots). That count is the `bss-conflicts`
     region: a reference that reaches another retail symbol than its fellows,
     i.e. a different static or a different layout in that object."""
+    data = expected.section(".data")
+    low, high = (data[1], data[1] + max(data[2], data[4])) if data else (0, 1 << 32)
     slots = sorted(uninitialized_slots(contribs, identities),
                    key=lambda s: s.owner.candidate + s.offset)
     starts = [s.owner.candidate - candidate.base + s.offset for s in slots]
+    opens = {start: index for index, start in reversed(list(enumerate(starts)))}
     votes: dict[int, Counter] = defaultdict(Counter)
     for c in contribs.values():
         if c.uninitialized or c.candidate is None or c.retail is None \
                 or not _same_bytes(c, expected, candidate):
             continue
         for reloc in _fields(c):
-            if c.obj.symbols[reloc.symbol_index].section < 0:
+            symbol = c.obj.symbols[reloc.symbol_index]
+            if symbol.section < 0:
                 continue
             try:
                 got = _target(c, reloc, candidate, c.candidate - candidate.base)
                 want = _target(c, reloc, expected, c.retail)
             except TypeError:                 # a field outside either image
                 continue
-            index = bisect.bisect_right(starts, got) - 1
-            if index >= 0 and got < starts[index] + slots[index].size:
-                votes[index][want - (got - starts[index])] += 1
+            addend = _addend(c, reloc)
+            index = None if symbol.name.startswith(".") else opens.get(got - addend)
+            if index is not None:
+                base = want - addend
+            else:
+                index = bisect.bisect_right(starts, got) - 1
+                if index < 0 or got >= starts[index] + slots[index].size:
+                    continue
+                base = want - (got - starts[index])
+            if low <= base < high:
+                votes[index][base] += 1
     conflicts, details = 0, []
     for index, slot in enumerate(slots):
         tally = votes.get(index)
@@ -841,8 +1110,10 @@ def bss_layout(slots: list[Slot], expected: Pe) -> list[str]:
 class Translator:
     """Candidate RVA -> the retail RVAs it may stand for: those of every
     contribution placed there (ICF-folded twins share one address) or of
-    the uninitialized symbol there (`place_uninitialized`), else the nearest
-    preceding map symbol with a retail identity, and for import slots the
+    the uninitialized symbol there (`place_uninitialized`); nothing inside a
+    linked contribution or symbol that has no retail identity; elsewhere
+    (what no loaded object covers: an import library's thunks) the nearest
+    preceding map symbol with a retail identity; and for import slots the
     import tables."""
 
     def __init__(self, contribs: list[Contribution], symbols: list[MapSymbol],
@@ -860,6 +1131,15 @@ class Translator:
                     slot.retail)
         self.spans = sorted((start, size, retails) for (start, size), retails in at.items())
         self.starts = [s for s, _n, _r in self.spans]
+        # What is linked but has no retail identity: an address inside it
+        # stands for nothing, whatever named symbol precedes it.
+        unknown = {(c.candidate - candidate.base, c.size) for c in contribs
+                   if c.candidate is not None and c.retail is None
+                   and not c.uninitialized and c.size}
+        unknown |= {(slot.owner.candidate - candidate.base + slot.offset, slot.size)
+                    for slot in slots if slot.retail is None and slot.size}
+        self.unknown = sorted(unknown - set(at))
+        self.unknown_starts = [start for start, _size in self.unknown]
         anchors: dict[int, set[int]] = defaultdict(set)
         for sym in symbols:
             for retail in identities.lookup(unit_of(sym.tag), sym.name, sym.static):
@@ -879,20 +1159,25 @@ class Translator:
         start, size = candidate.directory(12)
         self.iat = (start, start + size)
 
-    def __call__(self, rva: int) -> set[int]:
+    def __call__(self, rva: int, end: bool = True) -> set[int]:
+        """`end`: the end of a contribution is a valid target too (a one-past
+        pointer, when all that is known is the address a field reaches). The
+        address of a SYMBOL is never the end of what precedes it."""
         if self.iat[0] <= rva < self.iat[1]:
             slot = self.slots.get(rva - rva % 4)
             return set() if slot is None else {slot + rva % 4}
         out: set[int] = set()
         index = bisect.bisect_right(self.starts, rva) - 1
-        # The end of a contribution is a valid target (one-past pointers).
         while index >= 0 and self.starts[index] + 0x10000 > rva:
             start, size, retails = self.spans[index]
-            if start <= rva <= start + size:
+            if start <= rva < start + size or rva == start or (end and rva == start + size):
                 out |= {retail + rva - start for retail in retails}
             index -= 1
         if out:
             return out
+        index = bisect.bisect_right(self.unknown_starts, rva) - 1
+        if index >= 0 and rva < self.unknown[index][0] + self.unknown[index][1]:
+            return set()
         index = bisect.bisect_right(self.anchor_starts, rva) - 1
         if index >= 0 and rva - self.anchors[index][0] < 0x10000:
             start, retails = self.anchors[index]
@@ -921,14 +1206,24 @@ def compare(c: Contribution, expected: Pe, candidate: Pe, translate: Translator,
     for reloc in _fields(c):
         if c.obj.symbols[reloc.symbol_index].section < 0:
             continue                      # an absolute symbol: compare the bytes
+        got_target = _target(c, reloc, candidate, c.candidate - candidate.base)
+        if not candidate.inside(got_target):
+            continue                      # an absolute (`__except_list`): bytes
         skip.update(range(reloc.site, reloc.site + 4))
-        targets = translate(_target(c, reloc, candidate, c.candidate - candidate.base))
+        # The field holds its symbol's address plus an addend: the symbol's
+        # address is what stands for a retail one, whatever the sum reaches.
+        addend = _addend(c, reloc)
+        symbol = c.obj.symbols[reloc.symbol_index]
+        if symbol.name.startswith("."):   # a section, not a symbol: by address
+            targets = translate(got_target)
+        else:
+            targets = {retail + addend
+                       for retail in translate(got_target - addend, end=False)}
         retail_target = _target(c, reloc, expected, c.retail)
         if retail_target in targets:
             continue
-        symbol = c.obj.symbols[reloc.symbol_index]
         named = identities.lookup(unit, symbol.name, symbol.storage_class == 3)
-        if named and retail_target - _addend(c, reloc) in named:
+        if named and retail_target - addend in named:
             elsewhere += 1
         elif not targets:
             unknown += 1
@@ -972,9 +1267,27 @@ def retail_initializer_bounds(identities: Identities, expected: Pe) -> tuple[int
 
 def _same_initializer(c: Contribution, expected: Pe, rva: int, size: int) -> bool:
     """`c`'s section and the retail function at `rva` agree outside `c`'s
-    relocated fields; the section may carry alignment padding after it."""
+    relocated fields; the section may carry alignment padding after it.
+
+    The retail function may also be LONGER than the section when the section
+    ends in a jump: an image's function inventory that was read from the code
+    (an editor's census) follows a tail jump into the body right behind it
+    and counts both as one function. Under `/O1` the `<string>` guard is such
+    a pair: 25 bytes ending `jmp $E<n>`, padding, then the 12-byte `atexit`
+    registration the jump reaches (44 bytes in the inventory, two sections of
+    32 and 16 in the object). The whole section, padding included, must then
+    agree with retail."""
     raw = c.obj.section_bytes(c.section)
-    if not size or size > len(raw) or any(b not in (0x90, 0xCC) for b in raw[size:]):
+    if not size:
+        return False
+    if size > len(raw):
+        body = len(raw.rstrip(b"\x90\xcc"))
+        jump = body >= 5 and raw[body - 5] == 0xE9 and any(
+            r.site == body - 4 and r.typ == _REL_REL32 for r in _fields(c))
+        if not jump:
+            return False
+        size = len(raw)
+    elif any(b not in (0x90, 0xCC) for b in raw[size:]):
         return False
     want = expected.read_at(rva, size)
     if not want or len(want) < size:
@@ -986,8 +1299,7 @@ def _same_initializer(c: Contribution, expected: Pe, rva: int, size: int) -> boo
 def _home(rvas: list[int], gap: int = 0x2000,
           sizes: dict[int, int] | None = None) -> tuple[int, int]:
     """The retail range an object's own code occupies: the longest run of its
-    placed sections' sorted addresses with no step above `gap`. A header
-    COMDAT that an earlier object kept lies far outside it. A step is
+    placed sections' sorted addresses with no step above `gap`. A step is
     measured from the END of the previous section when `sizes` gives it, so
     one function longer than `gap` (rmg's 8.7 KiB initializeObjectGenerators)
     does not cut its object's range in two."""
@@ -999,6 +1311,64 @@ def _home(rvas: list[int], gap: int = 0x2000,
         if run[2] > best[2]:
             best = run
     return best[0], best[1]
+
+
+def _homes(objects: dict[str, list[Contribution]],
+           names_at: dict[int, set[str]] | None = None) -> dict[str, tuple[int, int]]:
+    """{tag: the retail range of its `.text` code} for every object that has
+    a function of its own source placed.
+
+    The range is the `_home` of those functions. Header-inline and template
+    bodies (`_select_any`) do not say where an object's code is: LINK keeps
+    the first object's copy, so a small archive member (the Libraries' font)
+    has more of them placed among the leading objects than it has code of its
+    own, and in a small image every one of them is "near" the next. They
+    only extend the range towards its neighbours: an object's tail of
+    template members and deferred initializers is its own, up to the first
+    function of the next object's source, and its lead begins behind the
+    previous object's tail.
+
+    Left out altogether: a section placed through its ICF fold-mates
+    (`mates`) or at a retail address known by two names (`names_at`), since
+    a fold has one address for both bodies, inside one of the two objects
+    (rmg_river's and rmg_road's identical `TRiverOp` and `TRoadOp` members,
+    of which retail kept road's and river's by turns); and exception
+    funclets, which LINK sorts into `.text$x` behind every `.text`.
+
+    An object with no function of its own placed (the Libraries'
+    gamecontext: initializers and two `bitset` members) takes the `_home` of
+    its header bodies when that lies between the other objects' ranges, and
+    has no range when it lies inside one (those bodies are another object's
+    copies): the caller then reads its place from the candidate's link
+    order."""
+    names_at = names_at or {}
+    core: dict[str, tuple[int, int]] = {}
+    inline: dict[str, list[int]] = {}
+    for tag, sections in objects.items():
+        text = [c for c in sections if c.retail is not None and c.section.name == ".text"
+                and not c.mates and len(names_at.get(c.retail, ())) < 2]
+        own = [c for c in text if not _select_any(c)]
+        inline[tag] = [c.retail for c in text if _select_any(c)]
+        if own:
+            core[tag] = _home(sorted(c.retail for c in own),
+                              sizes={c.retail: c.size for c in own})
+    order = sorted(core, key=lambda tag: core[tag])
+    out = {}
+    before = -1                           # where the object before this one ends
+    for i, tag in enumerate(order):
+        low, high = core[tag]
+        after = core[order[i + 1]][0] if i + 1 < len(order) else 1 << 32
+        out[tag] = (min((rva for rva in inline[tag] if before < rva < low), default=low),
+                    max((rva for rva in inline[tag] if high < rva < after), default=high))
+        before = out[tag][1]
+    taken = sorted(out.values())
+    for tag, rvas in inline.items():
+        if tag in core or not rvas:
+            continue
+        low, high = _home(sorted(rvas))
+        if not any(a <= high and low <= b for a, b in taken):
+            out[tag] = (low, high)
+    return out
 
 
 #: IMAGE_COMDAT_SELECT_ANY: an inline or template body any object may supply.
@@ -1040,17 +1410,19 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     object (the previous object's code when it leads its object, the next
     one's when it trails), and whose bytes agree outside the relocated
     fields. Within those limits a unit's initializers are aligned in order.
-    A header-inline or template body (`_select_any`) is no neighbour: `/YX`
-    moves it, and the copy retail kept may be another object's.
+    What stays unpaired is tried again with the header-inline and template
+    bodies (`_select_any`) left out of the neighbours: `/YX` moves them, and
+    the copy retail kept may be another object's.
+    The members of the toolchain's libraries are not paired here: their
+    initializers are ten-byte thunks that agree with one another in every
+    byte, and `place_siblings` computes their addresses instead.
     Returns the number of table entries left unpaired on either side and
-    their description."""
-    by_name = {s.name: s.va for s in symbols}
-    got_a, got_z = by_name.get("___xc_a"), by_name.get("___xc_z")
-    bounds = retail_initializer_bounds(identities, expected)
-    if not got_a or not got_z or bounds is None:
+    their description (`unpaired_initializers`, which `measure` asks again
+    once every placing pass has run)."""
+    tables = _initializer_tables(symbols, identities, expected, candidate)
+    if tables is None:
         return 0, []
-    got = _initializer_table(candidate, got_a - candidate.base, got_z - candidate.base)
-    want = _initializer_table(expected, *bounds)
+    got, want = tables
     sizes = dict(retail_code())
     placed = {c.retail for c in contribs.values() if c.retail is not None}
     free = sorted(rva for rva in want if rva not in placed)
@@ -1063,12 +1435,7 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     for (tag, _index), c in sorted(contribs.items(), key=lambda item: item[0]):
         if c.code and c.candidate is not None:
             objects[tag].append(c)
-    main: dict[str, tuple[int, int]] = {}
-    for tag, sections in objects.items():
-        rvas = sorted(c.retail for c in sections if c.retail is not None)
-        if rvas:
-            main[tag] = _home(rvas, sizes={c.retail: c.size for c in sections
-                                           if c.retail is not None})
+    main = _homes(objects, getattr(identities, "names_at", None))
     order = sorted(main, key=lambda tag: main[tag])
 
     def pending(c: Contribution) -> bool:
@@ -1080,68 +1447,163 @@ def pair_initializers(contribs: dict[tuple[str, int], Contribution],
     linked = sorted(objects, key=lambda tag: min(c.candidate for c in objects[tag]))
     homeless = [tag for tag in linked if tag not in main]
     taken: set[int] = set()
-    unpaired: dict[str, tuple[int, int]] = {}
+    libraries = getattr(identities, "runtime_libraries", ())
     for tag in order + homeless:
         sections = objects[tag]
         mine = [c for c in sections if pending(c)]
         if not mine:
             continue
+        if _runtime_member(tag, libraries):
+            continue                      # retail's own object: `place_siblings`
         if tag in main:
-            low, high = main[tag]
-            anchored = [c.retail if c.retail is not None and low <= c.retail <= high
-                        and not _select_any(c) else None for c in sections]
             i = order.index(tag)
             before = main[order[i - 1]][1] if i else 0
             after = main[order[i + 1]][0] if i + 1 < len(order) else 1 << 32
         else:
-            anchored = [None] * len(sections)
             at = linked.index(tag)
             before = next((main[t][1] for t in reversed(linked[:at]) if t in main), 0)
             after = next((main[t][0] for t in linked[at + 1:] if t in main), 1 << 32)
-        windows = []
-        for c in mine:
-            at = sections.index(c)
-            lower = next((r for r in reversed(anchored[:at]) if r is not None), before)
-            upper = next((r for r in anchored[at + 1:] if r is not None), after)
-            windows.append((lower, upper))
-        paired = sorted(zip(mine, windows), key=lambda item: run[item[0].candidate - candidate.base])
-        mine = [c for c, _w in paired]
-        windows = [w for _c, w in paired]
-        pool = [rva for rva in free if before < rva < after and rva not in taken]
-        n, m = len(mine), len(pool)
-        same = [[windows[a][0] < pool[b] < windows[a][1]
-                 and _same_initializer(mine[a], expected, pool[b], sizes.get(pool[b], 0))
-                 for b in range(m)] for a in range(n)]
-        best = [[0] * (m + 1) for _ in range(n + 1)]
-        for a in range(n - 1, -1, -1):
-            for b in range(m - 1, -1, -1):
-                best[a][b] = (best[a + 1][b + 1] + 1 if same[a][b]
-                              else max(best[a + 1][b], best[a][b + 1]))
-        a = b = 0
-        while a < n and b < m:
-            if same[a][b] and best[a][b] == best[a + 1][b + 1] + 1:
-                mine[a].retail = pool[b]
-                taken.add(pool[b])
-                a += 1
-                b += 1
-            elif best[a + 1][b] >= best[a][b + 1]:
-                a += 1
-            else:
-                b += 1
-        left = sum(1 for c in mine if c.retail is None)
-        if left:
-            unpaired[unit_of(tag)] = (left, len(mine))
-    findings = [f"candidate {unit}: {left} of {total} initializer(s) without a retail "
-                f"counterpart" for unit, (left, total) in sorted(unpaired.items())]
-    starts = [main[tag][0] for tag in order]
-    lost: dict[str, int] = defaultdict(int)
-    for rva in free:
-        if rva not in taken:
-            i = max(bisect.bisect_right(starts, rva) - 1, 0)
-            lost[unit_of(order[i]) if order else "?"] += 1
-    findings += [f"retail near {unit}: {count} initializer(s) no candidate runs"
-                 for unit, count in sorted(lost.items())]
-    return sum(left for left, _total in unpaired.values()) + sum(lost.values()), findings
+        # First between every placed neighbour; then, for what is left, past
+        # the header-inline bodies (the pairs of the first round bound it).
+        for inline_bounds in (True, False):
+            mine = [c for c in mine if c.retail is None]
+            if not mine:
+                break
+            anchored = [None] * len(sections)
+            if tag in main:
+                low, high = main[tag]
+                anchored = [c.retail if c.retail is not None and low <= c.retail <= high
+                            and (inline_bounds or not _select_any(c)) else None
+                            for c in sections]
+            windows = []
+            for c in mine:
+                at = sections.index(c)
+                lower = next((r for r in reversed(anchored[:at]) if r is not None), before)
+                upper = next((r for r in anchored[at + 1:] if r is not None), after)
+                windows.append((lower, upper))
+            paired = sorted(zip(mine, windows),
+                            key=lambda item: run[item[0].candidate - candidate.base])
+            mine = [c for c, _w in paired]
+            windows = [w for _c, w in paired]
+            pool = [rva for rva in free if before < rva < after and rva not in taken]
+            same = [[windows[a][0] < rva < windows[a][1]
+                     and _same_initializer(c, expected, rva, sizes.get(rva, 0))
+                     for rva in pool] for a, c in enumerate(mine)]
+            _align(mine, pool, same, taken)
+    place_siblings(contribs, expected, candidate, libraries)
+    count, findings, _listing = unpaired_initializers(contribs, symbols, identities,
+                                                      expected, candidate)
+    return count, findings
+
+
+def _initializer_tables(symbols: list[MapSymbol], identities: Identities, expected: Pe,
+                        candidate: Pe) -> tuple[list[int], list[int]] | None:
+    """(the candidate's, retail's) initializer table as RVAs, or None when
+    either image's `__xc_a`..`__xc_z` is unknown."""
+    by_name = {s.name: s.va for s in symbols}
+    got_a, got_z = by_name.get("___xc_a"), by_name.get("___xc_z")
+    bounds = retail_initializer_bounds(identities, expected)
+    if not got_a or not got_z or bounds is None:
+        return None
+    return (_initializer_table(candidate, got_a - candidate.base, got_z - candidate.base),
+            _initializer_table(expected, *bounds))
+
+
+def unpaired_initializers(contribs: dict, symbols: list[MapSymbol], identities: Identities,
+                          expected: Pe, candidate: Pe) -> tuple[int, list[str], list[str]]:
+    """The initializer table entries with no counterpart in the other image:
+    (their number, one line per unit, one line per entry).
+
+    A candidate entry is unpaired while its function has no retail address;
+    a retail entry while no candidate contribution is placed on it. A retail
+    entry is located by the functions of the objects' own sources placed
+    around it: `in X` between two functions of one unit, `between X and Y`
+    where X's last function precedes it and Y's first follows (X's trailing
+    guard, Y's leading `terrain.h` masks, or a functionless object linked
+    between the two). The per-entry lines name what a candidate initializer
+    references and show a retail one's size and first bytes, which is enough
+    to tell a `terrain.h` mask, a `<string>` guard and a thunk apart."""
+    tables = _initializer_tables(symbols, identities, expected, candidate)
+    if tables is None:
+        return 0, [], []
+    got, want = tables
+    sizes = dict(retail_code())
+    code: dict[int, Contribution] = {}
+    objects: dict[str, list[Contribution]] = defaultdict(list)
+    covered = set()
+    for (tag, _index), c in sorted(contribs.items(), key=lambda item: str(item[0])):
+        if not c.code or c.candidate is None:
+            continue
+        code.setdefault(c.candidate - candidate.base, c)
+        objects[tag].append(c)
+        if c.retail is not None:
+            covered.add(c.retail)
+    own = sorted((c.retail, tag) for tag, sections in objects.items() for c in sections
+                 if c.retail is not None and c.section.name == ".text"
+                 and not _select_any(c) and not _INITIALIZER.fullmatch(c.name))
+    starts = [rva for rva, _tag in own]
+    totals: Counter = Counter()
+    left: Counter = Counter()
+    listing = []
+    for rva in got:
+        c = code.get(rva)
+        unit = unit_of(c.tag) if c is not None else "?"
+        totals[unit] += 1
+        if c is not None and c.retail is not None:
+            continue
+        left[unit] += 1
+        names = []
+        for reloc in (_fields(c) if c is not None else ()):
+            name = c.obj.symbols[reloc.symbol_index].name
+            if name not in names:
+                names.append(name)
+        listing.append(f"candidate {unit} {c.name if c is not None else '?'} "
+                       f"{rva + candidate.base:#x} ({c.size if c is not None else 0} B): "
+                       + (", ".join(names[:4]) or "no relocated field"))
+    findings = [f"candidate {unit}: {count} of {totals[unit]} initializer(s) without a "
+                f"retail counterpart" for unit, count in sorted(left.items())]
+    lost: Counter = Counter()
+    for rva in want:
+        if rva in covered:
+            continue
+        k = bisect.bisect_right(starts, rva)
+        before = unit_of(own[k - 1][1]) if k else None
+        after = unit_of(own[k][1]) if k < len(own) else None
+        where = ("?" if before is None and after is None else
+                 f"in {before}" if before == after else
+                 f"before {after}" if before is None else
+                 f"after {before}" if after is None else
+                 f"between {before} and {after}")
+        lost[where] += 1
+        size = sizes.get(rva, 0)
+        body = expected.read_at(rva, min(size, 24) or 16) or b""
+        listing.append(f"retail {where} {rva + expected.base:#x} ({size} B): {body.hex()}")
+    findings += [f"retail {where}: {count} initializer(s) no candidate runs"
+                 for where, count in sorted(lost.items())]
+    return sum(left.values()) + sum(lost.values()), findings, listing
+
+
+def _align(mine: list[Contribution], pool: list[int], same: list[list[bool]],
+           taken: set[int]) -> None:
+    """Give `mine`, in order, the retail addresses of `pool` (in order) that
+    `same` allows, as many as possible (a longest common subsequence)."""
+    n, m = len(mine), len(pool)
+    best = [[0] * (m + 1) for _ in range(n + 1)]
+    for a in range(n - 1, -1, -1):
+        for b in range(m - 1, -1, -1):
+            best[a][b] = (best[a + 1][b + 1] + 1 if same[a][b]
+                          else max(best[a + 1][b], best[a][b + 1]))
+    a = b = 0
+    while a < n and b < m:
+        if same[a][b] and best[a][b] == best[a + 1][b + 1] + 1:
+            mine[a].retail = pool[b]
+            taken.add(pool[b])
+            a += 1
+            b += 1
+        elif best[a + 1][b] >= best[a][b + 1]:
+            a += 1
+        else:
+            b += 1
 
 
 def ledger_scores() -> dict[int, float]:
@@ -1207,9 +1669,15 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     identities = Identities(lib_dirs)
     contribs = contributions(symbols, identities, ROOT / _image_path("build/objdiff/base"),
                              lib_dirs)
+    place_candidate(contribs, candidate)
     counts["initializers"], details["initializers"] = pair_initializers(
         contribs, symbols, identities, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
+    while place_referenced(contribs, expected, candidate) \
+            + place_siblings(contribs, expected, candidate, identities.runtime_libraries):
+        counts["placement-conflicts"] = propagate(contribs, expected, candidate)
+    counts["initializers"], details["initializers"], details["initializer-list"] = \
+        unpaired_initializers(contribs, symbols, identities, expected, candidate)
     counts["bss-conflicts"], details["bss-conflicts"], slots = place_uninitialized(
         contribs, expected, candidate, identities)
     details["bss-layout"] = bss_layout(slots, expected)
