@@ -116,6 +116,50 @@ class LinkDiffTest(unittest.TestCase):
                                    name="??1T@?%Z:\\src\\objecttype.cpp1637@@UAE@XZ")
         self.assertEqual(link_diff.unplaced_key(c), ("objecttype", "??1T@?%anon@@UAE@XZ"))
 
+    def test_uninitialized_symbols_are_placed_by_their_references(self):
+        # A code section references two .bss symbols A (+0) and B (+4) of its
+        # own object; retail laid the section out B, A. A third field reaches
+        # A in the candidate but retail's A+4: one conflicting reference.
+        symbol = lambda name, section, value, sc=2: type(
+            "Symbol", (), {"name": name, "section": section, "value": value,
+                           "storage_class": sc})()
+        reloc = lambda site, index: type("Reloc", (), {
+            "section": 1, "typ": link_diff._REL_DIR32, "site": site, "symbol_index": index})()
+        obj = type("Obj", (), {
+            "symbols": {0: symbol("_A", 2, 0), 1: symbol("_B", 2, 4, 3)},
+            "relocations": [reloc(0, 1), reloc(4, 0), reloc(8, 0)]})()
+        code_section = type("Section", (), {"index": 1, "raw_size": 12,
+                                             "characteristics": 0x20, "name": ".text"})()
+        bss_section = type("Section", (), {"index": 2, "raw_size": 8,
+                                            "characteristics": link_diff._UNINITIALIZED,
+                                            "name": ".bss"})()
+        code = link_diff.Contribution("x.obj", obj, code_section, candidate=0x401000,
+                                      retail=0x1000, name="_f")
+        bss = link_diff.Contribution("x.obj", obj, bss_section, candidate=0x403000)
+        common = link_diff.Contribution(link_diff.COMMON_TAG, None,
+                                        link_diff._CommonSection(4), name="_c",
+                                        candidate=0x403008, retail=0x6000)
+        self.assertTrue(bss.uninitialized and common.uninitialized and not code.uninitialized)
+        candidate = _Memory({0x1000: struct.pack("<3I", 0x403004, 0x403000, 0x403000)})
+        expected = _Memory({0x1000: struct.pack("<3I", 0x405000, 0x405004, 0x405008)})
+        contribs = {("x.obj", 1): code, ("x.obj", 2): bss, (link_diff.COMMON_TAG, "_c"): common}
+        conflicts, details, slots = link_diff.place_uninitialized(contribs, expected, candidate)
+        self.assertEqual({s.name: s.retail for s in slots},
+                         {"_A": 0x5004, "_B": 0x5000, "_c": 0x6000})
+        self.assertEqual(conflicts, 1)
+        self.assertEqual(len(details), 1)
+        self.assertIn("_A (4 B): 1 of 2", details[0])
+        self.assertEqual(bss.retail, 0x5000, "the section takes its lowest placed symbol")
+        layout = link_diff.bss_layout(slots, expected)
+        self.assertEqual(len(layout), 1)
+        self.assertIn("1 of 2 symbol(s)", layout[0])
+        candidate.directory = lambda index: (0, 0)
+        ids = type("Ids", (), {"lookup": lambda self, *a, **k: set()})()
+        with mock.patch.object(link_diff, "import_table", return_value=[]):
+            translate = link_diff.Translator([code, bss], [], ids, expected, candidate, slots)
+        self.assertIn(0x5000, translate(0x3004))      # B (and one past A's end)
+        self.assertEqual(translate(0x3000), {0x5004})
+
     def test_runtime_row_is_a_section_start(self):
         # string.obj's section 27 holds logic_error's RTTI locator pointer,
         # then the vtable: the row's RVA is the section, the symbol is +4.

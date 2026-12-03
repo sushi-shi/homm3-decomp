@@ -93,7 +93,7 @@ GATED = ("headers", "rich", "imports", "rsrc")
 #: code and data contributions, which still move when non-exact functions
 #: or header COMDAT emission change. Each joins GATED once it reaches 0.
 TRACKED = ("code-exact", "code-order", "code-unplaced", "code-absent", "data",
-           "data-unplaced")
+           "data-unplaced", "bss-conflicts")
 
 _EXECUTE = 0x20000000
 _CODE = 0x20
@@ -495,6 +495,11 @@ class Contribution:
     def code(self) -> bool:
         return bool(self.section.characteristics & (_EXECUTE | _CODE))
 
+    @property
+    def uninitialized(self) -> bool:
+        """A `.bss` section or a COMMON symbol: an address range, no bytes."""
+        return bool(self.section.characteristics & _UNINITIALIZED)
+
 
 def _objects(tags: set[str], objs_dir: Path, lib_dirs: list[Path]) -> dict[str, object]:
     from homm3.compare.canonicalize import CoffObject
@@ -530,18 +535,42 @@ def _linked(section) -> bool:
                 or section.name.startswith((".debug", ".drectve")))
 
 
+def _uninitialized(section) -> bool:
+    return bool(section.characteristics & _UNINITIALIZED and section.raw_size
+                and not section.characteristics & 0x800)
+
+
+@dataclass
+class _CommonSection:
+    """A COMMON symbol's linker-allocated storage, as a contribution's section."""
+    raw_size: int
+    index: int = 0
+    name: str = ".bss"
+    characteristics: int = _UNINITIALIZED
+
+
+#: The map's tag for linker-allocated COMMON storage.
+COMMON_TAG = "<common>"
+
+
 def contributions(symbols: list[MapSymbol], identities: Identities, objs_dir: Path,
                   lib_dirs: list[Path]) -> dict[tuple[str, int], Contribution]:
     """{(tag, section number): contribution} of every linked object section,
     placed in the candidate by a map symbol it defines and in retail by that
-    symbol's retail identity. `propagate` places the rest."""
+    symbol's retail identity. `propagate` places the rest.
+
+    A `.bss` section is a contribution too, and so is each COMMON symbol
+    (keyed `(COMMON_TAG, name)`, sized by its largest declaration): they hold
+    no bytes, but their addresses are what references into uninitialized
+    data are compared through. `place_uninitialized` places them."""
     by_tag: dict[str, dict[str, int]] = defaultdict(dict)
     at: dict[tuple[str, int], list[MapSymbol]] = defaultdict(list)
     for sym in symbols:
         by_tag[sym.tag].setdefault(sym.name, sym.va)
         at[(sym.tag, sym.va)].append(sym)
-    objects = _objects(set(by_tag), objs_dir, lib_dirs)
+    objects = _objects({tag for tag in by_tag if tag != COMMON_TAG}, objs_dir, lib_dirs)
     out = {}
+    commons: dict[str, int] = {}
     for tag, obj in objects.items():
         placed = by_tag[tag]
         unit = unit_of(tag)
@@ -550,8 +579,10 @@ def contributions(symbols: list[MapSymbol], identities: Identities, objs_dir: Pa
             if symbol.section > 0 and symbol.storage_class in (2, 3) \
                     and not symbol.name.startswith("."):
                 named[symbol.section].append(symbol)
+            elif symbol.section == 0 and symbol.storage_class == 2 and symbol.value > 0:
+                commons[symbol.name] = max(commons.get(symbol.name, 0), symbol.value)
         for section in obj.sections:
-            if not _linked(section):
+            if not (_linked(section) or _uninitialized(section)):
                 continue
             c = Contribution(tag, obj, section)
             for symbol in sorted(named[section.index], key=lambda s: s.value):
@@ -568,6 +599,16 @@ def contributions(symbols: list[MapSymbol], identities: Identities, objs_dir: Pa
             if not c.name and named[section.index]:
                 c.name = min(named[section.index], key=lambda s: s.value).name
             out[(tag, section.index)] = c
+    common_at = by_tag.get(COMMON_TAG, {})
+    for name, size in sorted(commons.items()):
+        if name not in common_at:
+            continue                      # a library object's COMMON nobody kept
+        c = Contribution(COMMON_TAG, None, _CommonSection(size), name=name,
+                         candidate=common_at[name])
+        rvas = identities.lookup(COMMON_TAG, name)
+        if len(rvas) == 1:
+            c.retail = next(iter(rvas))
+        out[(COMMON_TAG, name)] = c
     return out
 
 
@@ -635,7 +676,7 @@ def propagate(contribs: dict[tuple[str, int], Contribution], expected: Pe,
     while queue:
         c = queue.pop()
         key = (c.tag, c.section.index)
-        if key in done or not _same_bytes(c, expected, candidate):
+        if key in done or c.uninitialized or not _same_bytes(c, expected, candidate):
             continue
         done.add(key)
         for reloc in _fields(c):
@@ -643,8 +684,8 @@ def propagate(contribs: dict[tuple[str, int], Contribution], expected: Pe,
             if symbol.section <= 0:
                 continue
             other = contribs.get((c.tag, symbol.section))
-            if other is None:
-                continue
+            if other is None or other.uninitialized:
+                continue                  # `.bss` is placed symbol by symbol
             addend = _addend(c, reloc) if reloc.typ == _REL_DIR32 else _addend(c, reloc)
             got = _target(c, reloc, candidate, c.candidate - candidate.base) - addend
             want = _target(c, reloc, expected, c.retail) - addend
@@ -662,19 +703,146 @@ def propagate(contribs: dict[tuple[str, int], Contribution], expected: Pe,
     return conflicts
 
 
+@dataclass
+class Slot:
+    """One uninitialized symbol: a `.bss` symbol (sized to the next one in its
+    section) or a COMMON symbol, at its address in each image."""
+    owner: Contribution
+    name: str
+    offset: int                           # within the owner
+    size: int
+    retail: int | None = None
+
+
+def uninitialized_slots(contribs: dict, identities: Identities | None = None) -> list[Slot]:
+    """The symbols of every placed-in-the-candidate uninitialized contribution,
+    each with its own retail identity (a DATA claim, a reviewed COMMON) when
+    it has exactly one: never its section's base plus its offset, since VC6
+    reorders a section's statics."""
+    slots = []
+    for c in contribs.values():
+        if not c.uninitialized or c.candidate is None:
+            continue
+        if c.obj is None:                 # COMMON: one symbol, the whole range
+            slots.append(Slot(c, c.name, 0, c.size, c.retail))
+            continue
+        own = sorted({(s.value, s.name, s.storage_class == 3) for s in c.obj.symbols.values()
+                      if s.section == c.section.index and s.storage_class in (2, 3)
+                      and not s.name.startswith(".")})
+        if not own or own[0][0] != 0:
+            own.insert(0, (0, "", False))
+        for (value, name, static), (end, _n, _s) in zip(own, own[1:] + [(c.size, "", False)]):
+            if end <= value:
+                continue
+            rvas = identities.lookup(unit_of(c.tag), name, static) \
+                if identities is not None and name else set()
+            slots.append(Slot(c, name or c.name, value, end - value,
+                              next(iter(rvas)) if len(rvas) == 1 else None))
+    return slots
+
+
+def place_uninitialized(contribs: dict, expected: Pe, candidate: Pe,
+                        identities: Identities | None = None
+                        ) -> tuple[int, list[str], list[Slot]]:
+    """Place `.bss` and COMMON symbols through the references to them.
+
+    Every relocated field of a placed contribution whose bytes agree with
+    retail outside its fields reaches some address on each side; when the
+    candidate's lies inside an uninitialized symbol, the retail one says
+    where that symbol is in retail (field target minus the offset into it).
+    VC6 does not keep declaration order inside `.bss` (retail lays terrain.h's
+    ten masks out Lava, Rock, Dirt, ...), so each symbol is placed on its own:
+    an unplaced one takes the address most of its references agree on, a
+    placed one (a DATA claim, a reviewed COMMON) keeps its identity.
+
+    Returns (references that disagree with their symbol's address, one line
+    per symbol with any, the slots). That count is the `bss-conflicts`
+    region: a reference that reaches another retail symbol than its fellows,
+    i.e. a different static or a different layout in that object."""
+    slots = sorted(uninitialized_slots(contribs, identities),
+                   key=lambda s: s.owner.candidate + s.offset)
+    starts = [s.owner.candidate - candidate.base + s.offset for s in slots]
+    votes: dict[int, Counter] = defaultdict(Counter)
+    for c in contribs.values():
+        if c.uninitialized or c.candidate is None or c.retail is None \
+                or not _same_bytes(c, expected, candidate):
+            continue
+        for reloc in _fields(c):
+            if c.obj.symbols[reloc.symbol_index].section < 0:
+                continue
+            try:
+                got = _target(c, reloc, candidate, c.candidate - candidate.base)
+                want = _target(c, reloc, expected, c.retail)
+            except TypeError:                 # a field outside either image
+                continue
+            index = bisect.bisect_right(starts, got) - 1
+            if index >= 0 and got < starts[index] + slots[index].size:
+                votes[index][want - (got - starts[index])] += 1
+    conflicts, details = 0, []
+    for index, slot in enumerate(slots):
+        tally = votes.get(index)
+        if not tally:
+            continue
+        if slot.retail is None:
+            slot.retail = max(tally, key=lambda base: (tally[base], -base))
+        against = sum(n for base, n in tally.items() if base != slot.retail)
+        if against:
+            conflicts += against
+            others = ", ".join(f"{base + expected.base:#x} x{n}" for base, n
+                               in tally.most_common() if base != slot.retail)
+            details.append(f"{slot.retail + expected.base:#x} {slot.owner.tag} {slot.name} "
+                           f"({slot.size} B): {against} of {sum(tally.values())} "
+                           f"reference(s) reach another address ({others})")
+    for c in {id(s.owner): s.owner for s in slots}.values():
+        if c.retail is None:              # reported only: its lowest placed symbol
+            c.retail = min((s.retail for s in slots if s.owner is c and s.retail is not None),
+                           default=None)
+    return conflicts, details, slots
+
+
+def bss_layout(slots: list[Slot], expected: Pe) -> list[str]:
+    """Objects whose placed `.bss` symbols are not at their candidate offsets
+    from one another in retail: VC6 laid that object's statics out in a
+    different order or size (informational, `--detail bss-layout`)."""
+    out = []
+    by_owner: dict[int, list[Slot]] = defaultdict(list)
+    for slot in slots:
+        if slot.owner.obj is not None and slot.retail is not None:
+            by_owner[id(slot.owner)].append(slot)
+    for owned in by_owner.values():
+        if len(owned) < 2:
+            continue
+        base = min(s.retail - s.offset for s in owned)
+        moved = [s for s in owned if s.retail - s.offset != base]
+        if moved:
+            c = owned[0].owner
+            out.append(f"{c.tag} .bss ({c.size} B): {len(moved)} of {len(owned)} symbol(s) "
+                       f"off their candidate offset, e.g. "
+                       + ", ".join(f"{s.name} +{s.offset:#x} -> +{s.retail - base:#x}"
+                                   for s in moved[:3]))
+    return out
+
+
 class Translator:
     """Candidate RVA -> the retail RVAs it may stand for: those of every
-    contribution placed there (ICF-folded twins share one address), else
-    the nearest preceding map symbol with a retail identity (COMMON and
-    other uninitialized data), and for import slots the import tables."""
+    contribution placed there (ICF-folded twins share one address) or of
+    the uninitialized symbol there (`place_uninitialized`), else the nearest
+    preceding map symbol with a retail identity, and for import slots the
+    import tables."""
 
     def __init__(self, contribs: list[Contribution], symbols: list[MapSymbol],
-                 identities: Identities, expected: Pe, candidate: Pe):
+                 identities: Identities, expected: Pe, candidate: Pe,
+                 slots: list[Slot] = ()):
         self.base = candidate.base
         at: dict[tuple[int, int], set[int]] = defaultdict(set)
         for c in contribs:
-            if c.candidate is not None and c.retail is not None:
+            if c.candidate is not None and c.retail is not None and not c.uninitialized:
                 at[(c.candidate - candidate.base, c.size)].add(c.retail)
+        # Uninitialized data maps symbol by symbol: VC6 reorders `.bss`.
+        for slot in slots:
+            if slot.retail is not None:
+                at[(slot.owner.candidate - candidate.base + slot.offset, slot.size)].add(
+                    slot.retail)
         self.spans = sorted((start, size, retails) for (start, size), retails in at.items())
         self.starts = [s for s, _n, _r in self.spans]
         anchors: dict[int, set[int]] = defaultdict(set)
@@ -1001,8 +1169,11 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     counts["initializers"], details["initializers"] = pair_initializers(
         contribs, symbols, identities, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
+    counts["bss-conflicts"], details["bss-conflicts"], slots = place_uninitialized(
+        contribs, expected, candidate, identities)
+    details["bss-layout"] = bss_layout(slots, expected)
     linked = [c for c in contribs.values() if c.candidate is not None]
-    translate = Translator(linked, symbols, identities, expected, candidate)
+    translate = Translator(linked, symbols, identities, expected, candidate, slots)
     scores = ledger_scores()
     for region in ("code-exact", "code-nonexact", "code-unplaced", "data",
                    "data-unplaced", "untranslated", "target-elsewhere"):
@@ -1012,6 +1183,8 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     covered: list[tuple[int, int]] = []
     order = []
     for c in sorted(linked, key=lambda c: (c.candidate, c.tag, c.section.index)):
+        if c.uninitialized:
+            continue                    # no bytes: placed for its references only
         if (c.candidate, c.retail) in seen:
             continue                                  # an ICF-folded twin
         seen.add((c.candidate, c.retail))
