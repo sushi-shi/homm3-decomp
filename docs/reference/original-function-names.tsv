@@ -1,0 +1,12 @@
+# Functions whose Dreamcast procedure name differs from the former project spelling only by case or underscores
+# (lane D item 1, 2026-12-03): renamed to the Dreamcast spelling. via: claim = the function's own DC_ADDRESS claim
+# (source = the Dreamcast procedure name at dc_offset); hierarchy = an override renamed with the claimed virtual function
+# named by source; overload = an overload sibling of source renamed with it (one identifier in C++). definition = where
+# the definition was at the rename.
+scope	former_name	dreamcast_name	dc_offset	status	via	source	definition
+	initializeCampaignMapTraitsTable	InitializeCampaignMapTraitsTable	0x5af64	renamed	claim	InitializeCampaignMapTraitsTable	src/campaignmap.cpp:624
+	initializeSpellTraits	InitializeSpellTraits	0x14e39c	renamed	claim	InitializeSpellTraits	src/spelldefs.cpp:194
+	isMindSpell	IsMindSpell	0x4fd34	renamed	claim	IsMindSpell	include/spelldefs.h:14
+	spellTargetsASingleArmy	SpellTargetsASingleArmy	0x14e278	renamed	claim	SpellTargetsASingleArmy	src/spelldefs.cpp:109
+TQuickTownWindow	initializeArmyDisplay	initialize_army_display	0x118564	renamed	claim	TQuickTownWindow::initialize_army_display	src/quicktownwindow.cpp:188
+TQuickTownWindow	quickWindowWait	QuickWindowWait	0x1187f8	renamed	claim	TQuickTownWindow::QuickWindowWait	src/quicktownwindow.cpp:251
