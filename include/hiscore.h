@@ -144,7 +144,7 @@ public:
     int CreatureFrames[2][11];
 
 private:
-    unsigned char m_isStandard;
+    unsigned char bIsStandard;
 
 public:
     // The preceding byte field and following four-byte field establish
@@ -157,8 +157,8 @@ public:
     void update();
 
 private:
-    int m_creatureFrame;
-    unsigned long m_lastServe;
+    int iCreatureFrame;
+    unsigned long lLastServe;
     Bitmap816* hiScoreBack[2];
 };
 SIZE(THighScoreWindow, 0x110);

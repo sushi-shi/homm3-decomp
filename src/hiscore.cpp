@@ -581,9 +581,9 @@ THighScoreWindow::THighScoreWindow()
     int i;
     button* okay;
 
-    m_isStandard = gpHighScoreManager->m_highScoreType == 1;
-    m_creatureFrame = 0;
-    m_lastServe = GameTime::get();
+    bIsStandard = gpHighScoreManager->m_highScoreType == 1;
+    iCreatureFrame = 0;
+    lLastServe = GameTime::get();
     g_highScoreWindow = this;
 
     Widgets.reserve(18);
@@ -640,7 +640,7 @@ THighScoreWindow::THighScoreWindow()
         DATA_COMPGEN(0x0067f4f8, highScoreBackground1, "hiscore.pcx"));
 
     for (i = 0; i < 11; ++i) {
-        g_highScoreWindow->Creatures[g_highScoreWindow->m_isStandard][i]
+        g_highScoreWindow->Creatures[g_highScoreWindow->bIsStandard][i]
             ->show();
     }
 }
@@ -684,14 +684,14 @@ void THighScoreWindow::update()
     getWidget(CAMPAIGN_ID)->sendMessage(widget::WIDGET_CLEAR_STATUS,
                                   widget::WIDGET_HIGHLIGHTED);
 
-    if (m_isStandard)
+    if (bIsStandard)
         getWidget(STANDARD_ID)->sendMessage(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
     else
         getWidget(CAMPAIGN_ID)->sendMessage(widget::WIDGET_SET_STATUS,
                                              widget::WIDGET_HIGHLIGHTED);
 
-    hiScoreBack[m_isStandard]->Draw(x, y, width, height,
+    hiScoreBack[bIsStandard]->Draw(x, y, width, height,
                                    gpWindowManager->screenBitmap, 0, 0,
                                    false);
 
@@ -704,7 +704,7 @@ void THighScoreWindow::update()
         0xa3, 0xb, 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     const char* landHeading;
-    if (m_isStandard)
+    if (bIsStandard)
         landHeading = g_generalText->GetText(GENERAL_TEXT_LAND);
     else
         landHeading = g_generalText->GetText(GENERAL_TEXT_CAMPAIGN);
@@ -714,15 +714,15 @@ void THighScoreWindow::update()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
     const char* valueHeading;
-    if (m_isStandard)
+    if (bIsStandard)
         valueHeading = g_generalText->GetText(GENERAL_TEXT_DAYS);
     else
         valueHeading = g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE);
     medFont->DrawBoundedString(
         valueHeading, gpWindowManager->screenBitmap,
-        0x213, 0xb, m_isStandard ? 0x34 : 0x7a, 0x1a, font::PRIMARY,
+        0x213, 0xb, bIsStandard ? 0x34 : 0x7a, 0x1a, font::PRIMARY,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    if (m_isStandard) {
+    if (bIsStandard) {
         medFont->DrawBoundedString(
             g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_SCORE), gpWindowManager->screenBitmap,
             0x259, 0xb, 0x34, 0x1a, font::PRIMARY,
@@ -731,11 +731,11 @@ void THighScoreWindow::update()
 
     int i = 0;
     for (int rowY = 0x35; rowY < 0x25b; ++i, rowY += 0x32) {
-        int color = g_highScoreRanks[m_isStandard] == i
+        int color = g_highScoreRanks[bIsStandard] == i
                         ? font::HEADING_HIGHLIGHT
                         : font::PRIMARY;
         highScoreManager::HighScoreRec& currentRec =
-            gpHighScoreManager->m_highScores[m_isStandard][i];
+            gpHighScoreManager->m_highScores[bIsStandard][i];
 
         sprintf(gText, DATA_COMPGEN(0x00660a1c, highScoreDecimalFormat, "%d"),
                 i + 1);
@@ -753,7 +753,7 @@ void THighScoreWindow::update()
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
         int value;
-        if (m_isStandard)
+        if (bIsStandard)
             value = currentRec.m_days;
         else
             value = currentRec.m_score;
@@ -761,10 +761,10 @@ void THighScoreWindow::update()
                 value);
         medFont->DrawBoundedString(
             gText, gpWindowManager->screenBitmap,
-            0x213, rowY, m_isStandard ? 0x34 : 0x7a, 0x1a, font::TColor(color),
+            0x213, rowY, bIsStandard ? 0x34 : 0x7a, 0x1a, font::TColor(color),
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
 
-        if (m_isStandard) {
+        if (bIsStandard) {
             sprintf(gText,
                     DATA_COMPGEN(0x00660a1c, highScoreDecimalFormat, "%d"),
                     currentRec.m_score);
@@ -784,11 +784,11 @@ MAC_ADDRESS(0x10bc94, 0xe8)
 static void updateCreatures()
 {
     for (int row = 0; row < 11; ++row) {
-        g_highScoreWindow->Creatures[g_highScoreWindow->m_isStandard][row]
+        g_highScoreWindow->Creatures[g_highScoreWindow->bIsStandard][row]
             ->hide();
-        g_highScoreWindow->Creatures[!g_highScoreWindow->m_isStandard][row]
+        g_highScoreWindow->Creatures[!g_highScoreWindow->bIsStandard][row]
             ->hide();
-        g_highScoreWindow->Creatures[g_highScoreWindow->m_isStandard][row]
+        g_highScoreWindow->Creatures[g_highScoreWindow->bIsStandard][row]
             ->show();
     }
     g_highScoreWindow->update();
@@ -822,12 +822,12 @@ static int highScoreWindowHandler(message& msg)
 
         switch (msg.codeY) {
         case THighScoreWindow::STANDARD_ID:
-            g_highScoreWindow->m_isStandard = 1;
+            g_highScoreWindow->bIsStandard = 1;
             updateCreatures();
             break;
 
         case THighScoreWindow::CAMPAIGN_ID:
-            g_highScoreWindow->m_isStandard = 0;
+            g_highScoreWindow->bIsStandard = 0;
             updateCreatures();
             break;
 
@@ -865,15 +865,15 @@ static int highScoreWindowHandler(message& msg)
     }
     else {
         unsigned long now = GameTime::get();
-        if (GameTime::elapsed(now, g_highScoreWindow->m_lastServe) <= 200)
+        if (GameTime::elapsed(now, g_highScoreWindow->lLastServe) <= 200)
             return MESSAGE_DISPATCH_CONSUME;
 
-        g_highScoreWindow->m_lastServe = now;
+        g_highScoreWindow->lLastServe = now;
         for (int frame = 0; frame < 11; ++frame) {
             int& frameNumber = g_highScoreWindow
-                ->CreatureFrames[g_highScoreWindow->m_isStandard][frame];
+                ->CreatureFrames[g_highScoreWindow->bIsStandard][frame];
             iconWidget*& creature = g_highScoreWindow
-                ->Creatures[g_highScoreWindow->m_isStandard][frame];
+                ->Creatures[g_highScoreWindow->bIsStandard][frame];
             ++frameNumber;
             if (frameNumber >= creature->Sprite->GetNumFrames(0))
                 frameNumber = 0;
