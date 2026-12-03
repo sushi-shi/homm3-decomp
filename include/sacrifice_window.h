@@ -16,8 +16,8 @@ class type_func_button;
 // DC field list: a 16-byte type_artifact-derived record, with the wearable
 // source slot at +8 and the displayed sacrifice value at +12.
 struct type_artifact_offering : public type_artifact {
-    long m_source;
-    long m_value;
+    long source;
+    long value;
 
     // CodeView marks default construction generated (dc 0x128714).
     // Its base call passes -1 to type_artifact(TArtifact), so the inherited

@@ -95,27 +95,27 @@ void type_artifact_offering::set(const type_artifact& artifact, TArtifactSlot sl
         akArtifactTraits[artifact.type].m_class;
     type = artifact.type;
     m_extra = artifact.m_extra;
-    m_source = slot;
-    m_value = 0;
+    source = slot;
+    value = 0;
 
     // These are the shared ARTRAITS.TXT masks, read directly from m_class.
     switch (artifactClass) {
     case ArtifactClassTreasure:
-        m_value = 1000;
+        value = 1000;
         break;
     case ArtifactClassMinor:
-        m_value = 1500;
+        value = 1500;
         break;
     case ArtifactClassMajor:
-        m_value = 3000;
+        value = 3000;
         break;
     case ArtifactClassRelic:
-        m_value = 6000;
+        value = 6000;
         break;
     }
     // DC 151 reloads m_value after the factor call and multiplies in single
     // precision, as the compound form does.
-    m_value *= owner->getExperienceBonusFactor();
+    value *= owner->getExperienceBonusFactor();
 }
 
 // E:\gamedcs\sacrifice_window.cpp:170
@@ -849,7 +849,7 @@ static void updateOffering(iconWidget* artifactWidget,
         valueWidget->setVisible(false);
         valueWidget->setHelpText(NULL, NULL, true);
     } else {
-        valueWidget->setText(convertWithCommas(offering.m_value).c_str());
+        valueWidget->setText(convertWithCommas(offering.value).c_str());
         valueWidget->setVisible(true);
         valueWidget->setHelpText(
             g_sacrificeWindowHelp[SACRIFICE_HELP_ARTIFACT_OFFERING_VALUE].m_text,
@@ -981,7 +981,7 @@ void type_sacrifice_window::pickUpArtifact(
 {
     holding_artifact.set(artifact, TArtifactSlot(slot), current_hero);
     if (newArtifact) {
-        total_experience += holding_artifact.m_value;
+        total_experience += holding_artifact.value;
         updateExperience();
     }
     updateOffering(current_artifact_widget, current_artifact_value,
@@ -1002,7 +1002,7 @@ void type_sacrifice_window::putDownArtifact(
     unsigned char changeExperience)
 {
     if (changeExperience) {
-        total_experience -= holding_artifact.m_value;
+        total_experience -= holding_artifact.value;
         updateExperience();
     }
     holding_artifact.type = eArtifactNone;
@@ -1152,7 +1152,7 @@ void type_sacrifice_window::offeringClick(
                 artifact_offerings[slot].type = eArtifactNone;
                 updateArtifactOffering(slot);
                 pickUpArtifact(
-                    oldArtifact, oldArtifact.m_source, 0);
+                    oldArtifact, oldArtifact.source, 0);
             }
         }
     } else if (!rightClick) {
@@ -1160,7 +1160,7 @@ void type_sacrifice_window::offeringClick(
         updateArtifactOffering(slot);
         putDownArtifact(0);
         if (oldArtifact.type != eArtifactNone)
-            pickUpArtifact(oldArtifact, oldArtifact.m_source, 0);
+            pickUpArtifact(oldArtifact, oldArtifact.source, 0);
     }
 }
 
@@ -1236,7 +1236,7 @@ bool type_sacrifice_window::addArtifact(
         return false;
 
     artifact_offerings[i].set(artifact, source, current_hero);
-    total_experience += artifact_offerings[i].m_value;
+    total_experience += artifact_offerings[i].value;
     updateArtifactOffering(i);
     return true;
 }
@@ -1430,8 +1430,8 @@ MAC_ADDRESS(0x15abb0, 0x94)
 void type_sacrifice_window::returnArtifact(
     const type_artifact_offering& artifact)
 {
-    if (artifact.m_source < kNumArtifactSlots + 1) {
-        if (current_hero->equipArtifact(artifact, artifact.m_source))
+    if (artifact.source < kNumArtifactSlots + 1) {
+        if (current_hero->equipArtifact(artifact, artifact.source))
             return;
         if (current_hero->equipArtifact(artifact, -1))
             return;
