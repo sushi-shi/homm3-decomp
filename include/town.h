@@ -514,10 +514,12 @@ public:
     __int64 get_building_mask() const { return full_building_mask; }
     long get_castle_growth_bonus(TCreatureType creature) const;
 
-    // DC Town.h:305-306 returns generatorBonus[dwelling].
-    // set_bonus_display calls this header helper; inlined.
+    // DC Town.h:305-306 returns generatorBonus[dwelling] by value
+    // (?get_generator_bonus@town@@QBAJJ@Z). set_bonus_display calls this
+    // header helper; inlined. A const long& return costs set_bonus_display
+    // 100 -> 96.47% (its HasBuilding masks stay cached, retail reloads them).
     DC_ADDRESS(0x181404, 0x12)
-    const long& get_generator_bonus(long dwelling) const { return generator_bonus[dwelling]; }
+    long get_generator_bonus(long dwelling) const { return generator_bonus[dwelling]; }
     // Original ?get_gold_income@town@@QBAF_N@Z proves bool includeSilo.
     short get_gold_income(bool include_silo) const;
     // Original ?get_horde@town@@QBA?AW4type_building_id@@J@Z proves enum return.
