@@ -149,6 +149,118 @@ class StagingTests(unittest.TestCase):
             retail_source.stage(self.prefix, r"Editor\Map Editor.cpp", self.source)
 
 
+class PresentationTests(unittest.TestCase):
+    """Every unit is compiled under a spelling that does not depend on where
+    the checkout is."""
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())) / "a-checkout"
+        (self.root / "config/retail").mkdir(parents=True)
+        (self.root / "src/editor").mkdir(parents=True)
+        self.units = [{"unit": "forcefeedback", "source": "src/forcefeedback.cpp"},
+                      {"unit": "army", "source": "src/army.cpp"},
+                      {"unit": "adler32", "source": "vendor/zlib-1.1.3/adler32.c"}]
+
+    def write(self, name: str, text: str) -> None:
+        (self.root / "config/retail" / name).write_text(text)
+
+    def test_proven_then_table_then_tree(self):
+        self.write("source-paths.tsv", "unit\tretail_source\tcompiled\tnumber\tevidence\n"
+                   f"forcefeedback\t{GAME}\t2000-09-01T01:26:05Z\t210603558\t0x6778c0\n")
+        self.write("compile-paths.tsv", "unit\tsource\tbasis\n"
+                   "army\tC:\\Dev\\Heroes 3 Exp 2\\Game\\army.cpp\tinferred: directory\n")
+        rows = retail_source.presentations(self.root, self.units)
+        self.assertEqual(rows["forcefeedback"],
+                         retail_source.Presentation(GAME, 967771565, "retail"))
+        self.assertEqual(rows["army"], retail_source.Presentation(
+            r"C:\Dev\Heroes 3 Exp 2\Game\army.cpp", retail_source.FIXED_SECOND, "table"))
+        self.assertEqual(rows["adler32"], retail_source.Presentation(
+            r"C:\Dev\Heroes 3 Exp 2\vendor\zlib-1.1.3\adler32.c",
+            retail_source.FIXED_SECOND, "tree"))
+
+    def test_the_spelling_does_not_hold_the_checkout_path(self):
+        elsewhere = self.root.parent / "another-checkout-with-a-longer-name"
+        self.assertEqual(retail_source.tree_spelling(self.root, self.root / "src/army.cpp"),
+                         retail_source.tree_spelling(elsewhere, elsewhere / "src/army.cpp"))
+        with self.assertRaises(ValueError):
+            retail_source.tree_spelling(self.root, elsewhere / "src/army.cpp")
+
+    def test_tables_must_name_units_once(self):
+        self.write("compile-paths.tsv", "unit\tsource\tbasis\n"
+                   "nosuch\tC:\\Dev\\x.cpp\tinferred\n")
+        with self.assertRaisesRegex(ValueError, "names no manifest unit: nosuch"):
+            retail_source.presentations(self.root, self.units)
+        self.write("compile-paths.tsv", "unit\tsource\tbasis\n"
+                   "army\tC:\\Dev\\x.cpp\t \n")
+        with self.assertRaisesRegex(ValueError, "states its basis"):
+            retail_source.presentations(self.root, self.units)
+
+    def test_include_directories_take_table_or_tree_spellings(self):
+        self.write("include-paths.tsv", "directory\tspelling\tbasis\n"
+                   "toolchain:msvc6.0/include\tC:\\VC98\\INCLUDE\tinferred\n"
+                   "build/mfc\tC:\\VC98\\MFC\\INCLUDE\tinferred\n")
+        sdk = self.root.parent / "toolchain/msvc/include"
+        got = retail_source.include_spellings(
+            self.root, [sdk, self.root / "build/mfc", self.root / "include"], {sdk: "msvc6.0"})
+        self.assertEqual([name for name, _directory in got], [
+            r"C:\VC98\INCLUDE", r"C:\VC98\MFC\INCLUDE", r"C:\Dev\Heroes 3 Exp 2\include"])
+        with self.assertRaisesRegex(ValueError, "no row for toolchain:msvc5.0/include"):
+            retail_source.include_spellings(self.root, [sdk], {sdk: "msvc5.0"})
+        with self.assertRaisesRegex(ValueError, "outside the checkout"):
+            retail_source.include_spellings(self.root, [sdk], {})
+
+    def test_tracked_tables_are_well_formed(self):
+        import tomllib
+        retail_source.read_include_paths(HOMM3_DIR / retail_source.INCLUDE_TABLE)
+        for image, manifest in ((None, "config/units.toml"),
+                                ("h3maped", "config/units.h3maped.toml"),
+                                ("h3ccmped", "config/units.h3ccmped.toml")):
+            units = tomllib.loads((HOMM3_DIR / manifest).read_text())["unit"]
+            rows = retail_source.presentations(HOMM3_DIR, units, image)
+            self.assertEqual(len(rows), len(units))
+            self.assertEqual(len({row.source.lower() for row in rows.values()}), len(rows),
+                             "two units of one image share a spelling")
+
+
+class TreeStagingTests(unittest.TestCase):
+    def setUp(self):
+        self.base = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = self.base / "checkout"
+        self.prefix = self.base / "prefix"
+        (self.prefix / "drive_c").mkdir(parents=True)
+        (self.prefix / "dosdevices").mkdir()
+        (self.prefix / "dosdevices/c:").symlink_to("../drive_c")
+        (self.root / "src/editor").mkdir(parents=True)
+        (self.root / "src/editor/X.cpp").write_text("x\n")
+        (self.root / "build/mfc-sp3/include").mkdir(parents=True)
+
+    def test_a_top_level_directory_is_linked(self):
+        spelling = retail_source.stage_tree(self.prefix, self.root, self.root / "src/editor/X.cpp")
+        self.assertEqual(spelling, r"C:\Dev\Heroes 3 Exp 2\src\editor\X.cpp")
+        self.assertTrue((self.prefix / "drive_c/Dev/Heroes 3 Exp 2/src").is_symlink())
+        self.assertTrue(retail_source.names(self.prefix, spelling, self.root / "src/editor/X.cpp"))
+
+    def test_below_build_the_directory_itself_is_linked(self):
+        retail_source.stage_tree(self.prefix, self.root, self.root / "build/mfc-sp3/include")
+        drive = self.prefix / "drive_c/Dev/Heroes 3 Exp 2"
+        self.assertFalse((drive / "build").is_symlink())
+        self.assertTrue((drive / "build/mfc-sp3/include").is_symlink())
+
+    def test_another_checkout_takes_the_link_and_is_noticed(self):
+        spelling = retail_source.stage_tree(self.prefix, self.root, self.root / "src/editor/X.cpp")
+        other = self.base / "other"
+        (other / "src/editor").mkdir(parents=True)
+        (other / "src/editor/X.cpp").write_text("y\n")
+        retail_source.stage_tree(self.prefix, other, other / "src/editor/X.cpp")
+        self.assertFalse(retail_source.names(self.prefix, spelling, self.root / "src/editor/X.cpp"))
+        self.assertTrue(retail_source.names(self.prefix, spelling, other / "src/editor/X.cpp"))
+
+    def test_a_real_directory_is_not_replaced(self):
+        (self.prefix / "drive_c/Dev/Heroes 3 Exp 2/src").mkdir(parents=True)
+        with self.assertRaises(FileExistsError):
+            retail_source.stage_tree(self.prefix, self.root, self.root / "src/editor/X.cpp")
+
+
 class FrozenClockTests(unittest.TestCase):
     def test_environment_freezes_utc_wall_time_only(self):
         with tempfile.NamedTemporaryFile() as library:

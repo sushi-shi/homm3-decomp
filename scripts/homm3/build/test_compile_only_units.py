@@ -45,8 +45,11 @@ class CompileOnlyUnitsTest(unittest.TestCase):
                                r"'C:\\Dev\\Heroes 3 Exp 2\\Game\\ForceFeedback.cpp' +"
                                r"--compiled 967771565")
         self.assertRegex(hook, r"hook.obj: cl[^\n]*config/retail/source-paths.tsv")
-        self.assertNotIn('retail =', rest.split('build ')[0])
-        self.assertNotIn('source-paths.tsv', rest.split('\n')[0])
+        # A unit without a row is still compiled under a fixed spelling and
+        # second: the checkout under retail's project root.
+        self.assertRegex(rest.split('build ')[0],
+                         r"retail = --retail-source "
+                         r"'C:\\Dev\\Heroes 3 Exp 2\\src\\hook.cpp' +--compiled +967766400")
 
     def test_retail_compile_identity_must_name_a_unit(self):
         table = self.root / 'config/retail/source-paths.tsv'

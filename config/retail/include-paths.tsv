@@ -1,0 +1,19 @@
+# The spelling CL is given for each include directory
+# (homm3.core.retail_source.include_spellings, homm3.core.cc_wrap). VC6's
+# front end stores the path of every header it opens, and the heap addresses
+# that follow decide the order of RTTI groups and per-class function batches
+# (docs/vc6/emission-order.md), so the directories are spelled the same in
+# every checkout: each spelling is a symbolic link in the Wine prefix's drive.
+#
+# directory: a tree path, or `toolchain:<compiler>/include` for a manifest
+#   compiler's own headers. A tree directory without a row is spelled as the
+#   checkout under retail's project root, `C:\Dev\Heroes 3 Exp 2\<tree path>`.
+# spelling: the drive-absolute directory.
+# basis: where the spelling comes from. No retail image holds an include
+#   path, so none of these is proven: `inferred` is the product's default
+#   installation directory, `fixed choice` is ours and not retail's.
+directory	spelling	basis
+toolchain:msvc6.0/include	C:\Program Files\Microsoft Visual Studio\VC98\INCLUDE	inferred: Visual C++ 6.0's default installation directory, as its IDE lists it
+build/homm3-toolchain-vc6-sp3/msvc/mfc/INCLUDE	C:\Program Files\Microsoft Visual Studio\VC98\MFC\INCLUDE	inferred: Visual C++ 6.0's default installation directory, as its IDE lists it
+toolchain:msvc5.0/include	C:\Program Files\DevStudio\VC\INCLUDE	inferred: Visual C++ 5.0's default installation directory (the Victor library's compiler)
+toolchain:msvc6-rtm/include	C:\Program Files\Microsoft Visual Studio RTM\VC98\INCLUDE	fixed choice: the RTM pressing's headers need a directory of their own in the prefix; not retail's

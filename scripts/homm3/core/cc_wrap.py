@@ -24,8 +24,17 @@ which reaches the image through RTTI type descriptors. The retail path is a
 symbolic link to the source inside the prefix's drive, made (or corrected)
 by each such compile, so the prefix still carries no state a compile depends
 on. `__FILE__` and the object's `.file` record take the retail spelling too.
-Headers are not staged: every include resolves through INCLUDE, and a source
-with a header beside it is refused.
+A source staged alone refuses a header beside it; every include resolves
+through INCLUDE.
+
+The build gives every unit such a spelling and second (homm3.build.configure,
+retail_source.presentations): a unit without retail evidence is presented as
+the checkout under retail's project root, and the include directories take
+fixed spellings as well (retail_source.include_spellings), each a symbolic
+link in the prefix's drive. The object then does not depend on where the
+checkout is: VC6 orders RTTI groups and per-class function batches by heap
+addresses that move with the length of every path it stores
+(docs/vc6/emission-order.md).
 
 Toolchain + prefix come from `nix develop .#build` (MSVC_DIR, WINEPREFIX,
 HOMM3_FAKETIME_LIB).
@@ -319,42 +328,74 @@ def precompiled_header(flags, out):
     pch = Path(out).with_suffix(".pch")
     return [*flags, f"/Fp{winepath_w(pch)}"], pch
 
-def retail_compile(src, spelling, second, deps, prefix):
-    """Stage `src` under retail's path `spelling` and return what CL is given
-    and how it runs: (source argument, run function).
+def retail_compile(src, spelling, second, deps, prefix, includes=(), root=HOMM3_DIR):
+    """Stage `src` under the fixed path `spelling`, and each `(spelling,
+    directory)` of `includes`, and return what CL is given and how it runs:
+    (source argument, run function).
 
-    Quoted includes search the directory of the including file first. The
-    staged directory holds the source alone, so a header beside the source
-    would resolve from the checkout path and not from retail's: refuse it.
-    The run function fails a compile whose staged link no longer names
-    `src` afterwards (another checkout compiling through the same prefix)."""
+    A spelling that is the checkout's own (`retail_source.tree_spelling`)
+    presents the whole tree directory, headers beside the source included.
+    Any other spelling stages the source alone in a directory of its own:
+    quoted includes search the directory of the including file first, so a
+    header beside the source would resolve from the checkout path; refuse it.
+    The run function fails a compile after which a spelling no longer names
+    its file (another checkout compiling through the same prefix)."""
     from homm3.core import retail_source
+    try:
+        whole = spelling == retail_source.tree_spelling(root, src)
+    except ValueError:
+        whole = False
     beside = [d for d in deps if Path(d).parent == Path(src).parent]
-    if beside:
+    if beside and not whole:
         die(f"{Path(src).name} includes a file beside itself ({Path(beside[0]).name}); "
             f"a source compiled from its retail path {spelling} resolves its "
             "includes through INCLUDE only")
+    staged = [(spelling, Path(src))]
     try:
-        retail_source.stage(prefix, spelling, src)
+        if whole:
+            retail_source.stage_tree(prefix, root, src)
+        else:
+            retail_source.stage(prefix, spelling, src)
+        for name, directory in includes:
+            try:
+                tree = name == retail_source.tree_spelling(root, directory)
+            except ValueError:
+                tree = False
+            if tree:
+                retail_source.stage_tree(prefix, root, directory)
+            else:
+                retail_source.stage_directory(prefix, name, directory)
+            staged.append((name, Path(directory)))
         env = retail_source.frozen_clock(second) if second is not None else None
     except (OSError, ValueError, RuntimeError) as error:
         die(str(error))
 
-    def run(cmd, staged):
-        output, rc = _run_cl(cmd, staged, env)
-        if not retail_source.is_staged(prefix, spelling, src):
-            return (output + f"\n[cc_wrap] {spelling} stopped naming {src} during the "
-                    "compile: another checkout uses this Wine prefix\n"), rc or 1
+    def run(cmd, out):
+        output, rc = _run_cl(cmd, out, env)
+        for name, path in staged:
+            if not retail_source.names(prefix, name, path):
+                return (output + f"\n[cc_wrap] {name} stopped naming {path} during the "
+                        "compile: another checkout uses this Wine prefix\n"), rc or 1
         return output, rc
     return spelling, run
+
+
+def default_compiler(root=HOMM3_DIR):
+    from homm3 import manifest
+    path = Path(root) / "config/units.toml"
+    if not path.is_file():
+        return "msvc6.0"
+    return manifest.load(path).get("build", {}).get("compiler", "msvc6.0")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True); ap.add_argument("--src", required=True)
-    ap.add_argument("--retail-source", help="the path retail's CL was given for this source")
+    ap.add_argument("--retail-source",
+                    help="the fixed path CL is given for this source: retail's, "
+                         "or the checkout's under retail's project root")
     ap.add_argument("--compiled", type=int,
-                    help="the UTC second (since 1970) retail compiled it at")
+                    help="the UTC second (since 1970) the compiler's clock is frozen at")
     ap.add_argument("flags", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     if a.compiled is not None and not a.retail_source:
@@ -374,8 +415,17 @@ def main():
     incs = [msvc / "include", *(p for p in project_includes if p.is_dir())]
     from homm3.core import compile_receipt
     deps = scan_header_deps(src, *incs)
-    retail = ({"source": a.retail_source, "compiled": a.compiled}
-              if a.retail_source else None)
+    retail = spelled_incs = None
+    if a.retail_source:
+        from homm3.core import retail_source
+        try:
+            spelled_incs = retail_source.include_spellings(
+                HOMM3_DIR, incs,
+                {msvc / "include": unit_compiler(src) or default_compiler()})
+        except ValueError as error:
+            die(str(error))
+        retail = {"source": a.retail_source, "compiled": a.compiled,
+                  "includes": [name for name, _directory in spelled_incs]}
     inputs = compile_receipt.snapshot([
         src, *deps,
         *[p for p in (msvc / 'bin').iterdir()
@@ -397,12 +447,14 @@ def main():
         _write_depfile(out, a.out, src, project_includes)
         sys.exit(0)
     ensure_wineserver()
-    os.environ["INCLUDE"] = ";".join(winepath_w(p) for p in incs)
     if pch is not None:
         pch.unlink(missing_ok=True)
     if retail:
-        spelled, run = retail_compile(src, a.retail_source, a.compiled, deps, prefix)
+        os.environ["INCLUDE"] = ";".join(retail["includes"])
+        spelled, run = retail_compile(src, a.retail_source, a.compiled, deps, prefix,
+                                      spelled_incs)
     else:
+        os.environ["INCLUDE"] = ";".join(winepath_w(p) for p in incs)
         spelled, run = winepath_w(src), _run_cl
     output, rc, produced = _compile_staged(
         out, lambda staged: ["wine", str(cl), *flags,

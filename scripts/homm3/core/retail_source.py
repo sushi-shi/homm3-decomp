@@ -24,6 +24,19 @@ against the image (every row proven at its address, every scope in a row).
 homm3.build.configure passes a row to homm3.core.cc_wrap, which stages the
 source under the retail spelling inside the Wine prefix (`stage`) and runs CL
 with the frozen clock (`frozen_clock`).
+
+Every other unit is compiled under fixed spellings too (`presentation`,
+`include_spellings`), because what CL is told decides more than names: the
+front end orders RTTI groups and per-class function batches by the heap
+address of each class, which moves with every string it stored earlier
+(docs/vc6/emission-order.md), and a name with a fresh namespace number gives
+another `.bss` layout. A unit with a row in
+config/retail/[<image>/]compile-paths.tsv gets that row's spelling (retail's
+directory where a sibling unit proves it); any other unit is presented as the
+checkout under retail's project root, `C:\\Dev\\Heroes 3 Exp 2\\<tree path>`.
+Include directories follow config/retail/include-paths.tsv or the same tree
+rule. None of these seconds or tree spellings is retail's; they make every
+checkout compile the same object.
 """
 from __future__ import annotations
 
@@ -40,6 +53,16 @@ TABLE = "config/retail/source-paths.tsv"
 HEADER = ["unit", "retail_source", "compiled", "number", "evidence"]
 #: A drive-absolute DOS path to a C or C++ source, as the IDE passed it to CL.
 _PATH = re.compile(r"[A-Za-z]:(\\[^\\/:*?\"<>|@\t\r\n]+)+\.[A-Za-z]+")
+#: A drive-absolute DOS directory.
+_DIRECTORY = re.compile(r"[A-Za-z]:(\\[^\\/:*?\"<>|@\t\r\n]+)+")
+#: Retail's project directory: every proven source path starts with it.
+PROJECT_ROOT = "C:\\Dev\\Heroes 3 Exp 2"
+COMPILE_TABLE = "config/retail/compile-paths.tsv"
+COMPILE_HEADER = ["unit", "source", "basis"]
+#: One table for all images: the include directories are the toolchain's and
+#: the tree's, whichever image compiles.
+INCLUDE_TABLE = "config/retail/include-paths.tsv"
+INCLUDE_HEADER = ["directory", "spelling", "basis"]
 _STAMP = "%Y-%m-%dT%H:%M:%SZ"
 _MASK = 0xFFFFFFFF
 _MULTIPLIER, _INCREMENT = 214013, 2531011      # the MSVC CRT's rand()
@@ -208,6 +231,191 @@ def frozen_clock(second: int, library: str | None = None) -> dict[str, str]:
     return {"LD_PRELOAD": library, "TZ": "UTC",
             "FAKETIME": at.strftime("%Y-%m-%d %H:%M:%S"),
             "FAKETIME_DONT_FAKE_MONOTONIC": "1"}
+
+
+# ------------------------------------------- every unit, every checkout ---
+
+#: The second the clock is frozen at for a unit whose retail second is not
+#: known. Not retail's: a constant, so that an anonymous namespace gets the
+#: same number, and its statics the same `.bss` layout, in every compile.
+FIXED_SECOND = 967766400        # 2000-09-01T00:00:00Z
+
+
+@dataclass(frozen=True)
+class Presentation:
+    """What CL is told about one unit: the spelling of its source, the second
+    of its clock, and where the two come from (`retail`: proven by the image,
+    source-paths.tsv; `table`: compile-paths.tsv; `tree`: the checkout under
+    PROJECT_ROOT)."""
+    source: str
+    compiled: int
+    basis: str
+
+
+def tree_spelling(root: Path, path: Path) -> str:
+    """`path` of the checkout `root` as CL is told it: under retail's project
+    root, whatever directory the checkout is in."""
+    relative = Path(os.path.abspath(path)).relative_to(Path(os.path.abspath(root)))
+    return "\\".join((PROJECT_ROOT, *relative.parts))
+
+
+def read_compile_paths(path: Path) -> dict[str, tuple[str, str]]:
+    """{unit: (spelling, basis)} of a compile-paths table; absent: none."""
+    from homm3.core import tsv
+    path = Path(path)
+    if not path.is_file():
+        return {}
+    _banner, header, rows = tsv.read(path)
+    if header != COMPILE_HEADER:
+        raise ValueError(f"{path}: header must be {' '.join(COMPILE_HEADER)}")
+    result: dict[str, tuple[str, str]] = {}
+    for row in rows:
+        if row["unit"] in result:
+            raise ValueError(f"{path}: duplicate unit {row['unit']}")
+        if _PATH.fullmatch(row["source"]) is None:
+            raise ValueError(f"{path}: {row['unit']}: not a drive-absolute "
+                             f"source path: {row['source']!r}")
+        if not row["basis"].strip():
+            raise ValueError(f"{path}: {row['unit']}: a row states its basis")
+        result[row["unit"]] = (row["source"], row["basis"])
+    return result
+
+
+def read_include_paths(path: Path) -> dict[str, str]:
+    """{directory: spelling} of the include-paths table; absent: none. A
+    directory is a tree path or `toolchain:<compiler>/include`."""
+    from homm3.core import tsv
+    path = Path(path)
+    if not path.is_file():
+        return {}
+    _banner, header, rows = tsv.read(path)
+    if header != INCLUDE_HEADER:
+        raise ValueError(f"{path}: header must be {' '.join(INCLUDE_HEADER)}")
+    result: dict[str, str] = {}
+    for row in rows:
+        if row["directory"] in result:
+            raise ValueError(f"{path}: duplicate directory {row['directory']}")
+        if _DIRECTORY.fullmatch(row["spelling"]) is None:
+            raise ValueError(f"{path}: {row['directory']}: not a drive-absolute "
+                             f"directory: {row['spelling']!r}")
+        result[row["directory"]] = row["spelling"]
+    if len(set(result.values())) != len(result):
+        raise ValueError(f"{path}: two directories share a spelling")
+    return result
+
+
+def presentations(root: Path, units: list[dict], image: str | None = None
+                  ) -> dict[str, Presentation]:
+    """Every manifest unit's presentation: its proven row, else its
+    compile-paths row, else the tree spelling of its source."""
+    proven = load(root, image)
+    table = read_compile_paths(Path(root) / _image_path(COMPILE_TABLE, image))
+    names = {unit["unit"] for unit in units}
+    for label, rows in ((TABLE, proven), (COMPILE_TABLE, table)):
+        unknown = sorted(set(rows) - names)
+        if unknown:
+            raise ValueError("%s names no manifest unit: %s" % (
+                _image_path(label, image), ", ".join(unknown)))
+    both = sorted(set(proven) & set(table))
+    if both:
+        raise ValueError("%s repeats proven units: %s" % (
+            _image_path(COMPILE_TABLE, image), ", ".join(both)))
+    result = {}
+    for unit in units:
+        name = unit["unit"]
+        if name in proven:
+            result[name] = Presentation(proven[name].path, proven[name].compiled, "retail")
+        elif name in table:
+            result[name] = Presentation(table[name][0], FIXED_SECOND, "table")
+        else:
+            result[name] = Presentation(
+                tree_spelling(root, Path(root) / unit["source"]), FIXED_SECOND, "tree")
+    return result
+
+
+def include_spellings(root: Path, directories: list[Path], toolchain: dict[Path, str]
+                      ) -> list[tuple[str, Path]]:
+    """[(spelling, directory)] for CL's include path, in order. `toolchain`
+    names the compilers' own include directories (`{path: "msvc6.0"}`), which
+    lie outside the checkout. A directory with a row in include-paths.tsv
+    takes that spelling; any other tree directory its tree spelling."""
+    table = read_include_paths(Path(root) / INCLUDE_TABLE)
+    result = []
+    for directory in directories:
+        directory = Path(directory)
+        if directory in toolchain:
+            key = f"toolchain:{toolchain[directory]}/include"
+            if key not in table:
+                raise ValueError(f"{INCLUDE_TABLE} has no row for {key}")
+            result.append((table[key], directory))
+            continue
+        try:
+            key = Path(os.path.abspath(directory)).relative_to(
+                Path(os.path.abspath(root))).as_posix()
+        except ValueError:
+            raise ValueError(f"include directory {directory} is outside the "
+                             "checkout and is no toolchain's") from None
+        result.append((table.get(key) or tree_spelling(root, directory), directory))
+    return result
+
+
+def _link(target: Path, destination: Path) -> None:
+    """Make `target` a symbolic link to `destination`, atomically."""
+    try:
+        if target.is_symlink() and Path(os.readlink(target)) == destination:
+            return
+    except OSError:
+        pass
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists() and not target.is_symlink():
+        raise FileExistsError(f"{target} exists and is not a staged link")
+    scratch = target.with_name(f".{target.name}.{os.getpid()}.staging")
+    scratch.unlink(missing_ok=True)
+    scratch.symlink_to(destination)
+    os.replace(scratch, target)
+
+
+def _drive_path(prefix: Path, spelling: str) -> Path:
+    if _DIRECTORY.fullmatch(spelling) is None:
+        raise ValueError(f"not a drive-absolute path: {spelling!r}")
+    drive = Path(prefix) / "dosdevices" / (spelling[0].lower() + ":")
+    if not drive.exists():
+        raise FileNotFoundError(f"the Wine prefix has no drive {spelling[:2]} ({drive})")
+    return drive.joinpath(*spelling[3:].split("\\"))
+
+
+def stage_directory(prefix: Path, spelling: str, directory: Path) -> Path:
+    """Make the DOS directory `spelling` name `directory` in the Wine prefix:
+    a symbolic link, under real parent directories."""
+    target = _drive_path(prefix, spelling)
+    _link(target, Path(os.path.abspath(directory)))
+    return target
+
+
+def stage_tree(prefix: Path, root: Path, path: Path) -> str:
+    """Present the checkout path `path` under PROJECT_ROOT and return its
+    spelling. The link is made at the path's top-level tree directory
+    (`src`, `include`, `vendor`), so every file below it, and every header
+    beside a source, is reached under the same fixed spelling; below
+    `build`, which holds the prefix itself, at the directory given."""
+    root = Path(os.path.abspath(root))
+    relative = Path(os.path.abspath(path)).relative_to(root)
+    if relative.parts[0] == "build":
+        linked = relative if (root / relative).is_dir() else relative.parent
+    else:
+        linked = Path(relative.parts[0])
+    if not (root / linked).is_dir():
+        raise ValueError(f"{path} is not below a directory of the checkout")
+    stage_directory(prefix, tree_spelling(root, root / linked), root / linked)
+    return tree_spelling(root, root / relative)
+
+
+def names(prefix: Path, spelling: str, path: Path) -> bool:
+    """Whether the DOS path `spelling` reaches `path` in the Wine prefix."""
+    try:
+        return os.path.samefile(_drive_path(prefix, spelling), path)
+    except (OSError, ValueError):
+        return False
 
 
 # ------------------------------------------------------------- evidence ---

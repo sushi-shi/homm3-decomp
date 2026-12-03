@@ -344,6 +344,47 @@ class RetailCompileTests(unittest.TestCase):
         with self.assertRaises(SystemExit), patch("sys.stderr"):
             cc_wrap.retail_compile(self.source, self.SPELLING, None, [str(beside)], self.prefix)
 
+    def test_the_tree_spelling_presents_the_directory_with_its_headers(self):
+        beside = self.source.with_name("local.h")
+        beside.write_text("\n")
+        include = self.root / "include"
+        include.mkdir()
+        sdk = self.root / "elsewhere/msvc/include"
+        sdk.mkdir(parents=True)
+        spelling = retail_source.tree_spelling(self.root, self.source)
+        self.assertEqual(spelling, r"C:\Dev\Heroes 3 Exp 2\src\editor\MapEditor.cpp")
+        includes = [(r"C:\Program Files\Microsoft Visual Studio\VC98\INCLUDE", sdk),
+                    (retail_source.tree_spelling(self.root, include), include)]
+        with patch.object(cc_wrap, "_run_cl", lambda cmd, out, env=None: ("", 0)):
+            spelled, run = cc_wrap.retail_compile(
+                self.source, spelling, 967766400, [str(beside)], self.prefix,
+                includes, root=self.root)
+            self.assertEqual(run(["wine", "cl", spelled], self.root / "x.obj"), ("", 0))
+        drive = self.prefix / "drive_c"
+        self.assertTrue((drive / "Dev/Heroes 3 Exp 2/src").is_symlink())
+        self.assertTrue(os.path.samefile(drive / "Dev/Heroes 3 Exp 2/src/editor/local.h", beside))
+        self.assertTrue(os.path.samefile(drive / "Dev/Heroes 3 Exp 2/include", include))
+        self.assertTrue(os.path.samefile(
+            drive / "Program Files/Microsoft Visual Studio/VC98/INCLUDE", sdk))
+
+    def test_an_include_directory_taken_by_another_checkout_fails(self):
+        include = self.root / "include"
+        include.mkdir()
+        other = self.root / "other/include"
+        other.mkdir(parents=True)
+        name = r"C:\Program Files\Microsoft Visual Studio\VC98\INCLUDE"
+
+        def stolen(cmd, out, env=None):
+            retail_source.stage_directory(self.prefix, name, other)
+            return "compiled", 0
+
+        with patch.object(cc_wrap, "_run_cl", stolen):
+            _spelled, run = cc_wrap.retail_compile(self.source, self.SPELLING, None, [],
+                                                   self.prefix, [(name, include)])
+            output, rc = run(["wine", "cl"], self.root / "x.obj")
+        self.assertEqual(rc, 1)
+        self.assertIn("another checkout uses this Wine prefix", output)
+
     def test_a_frozen_clock_needs_the_build_shell(self):
         with patch.dict(os.environ, {"HOMM3_FAKETIME_LIB": ""}), \
                 self.assertRaises(SystemExit), patch("sys.stderr"):
