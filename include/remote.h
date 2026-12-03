@@ -132,11 +132,11 @@ public:
                                       bool, bool);
     friend int transmitRemoteData(CNetMsg*, int,
                                   bool, bool);
-    CDPlayMsg m_dpMsg;  // +0x60
-    std::deque<CNetMsg*> m_msgQueue;  // +0x68..+0x97
+    CDPlayMsg dpMsg;  // +0x60
+    std::deque<CNetMsg*> msgQueue;  // +0x68..+0x97
     char m_localIpAddress[80];  // +0x98..+0xe7
-    unsigned long m_confirmId;  // +0xe8
-    unsigned long m_currMessageId;  // +0xec
+    unsigned long confirmId;  // +0xe8
+    unsigned long currMessageId;  // +0xec
 
 protected:
     CNetMsgHandler* m_netMsgHandler;  // +0xf0

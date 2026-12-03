@@ -109,7 +109,7 @@ DC_ADDRESS(0x11b96c, 0xcc)
 CDPlayHeroes::CDPlayHeroes()
 {
     m_localIpAddress[0] = 0;
-    m_confirmId = 0;
+    confirmId = 0;
     m_netMsgHandler = NULL;
 }
 
@@ -122,10 +122,10 @@ DC_ADDRESS(0x11ba80, 0x58)
 MAC_ADDRESS(0x210814, 0x80)
 void CDPlayHeroes::destroyMsgQueue()
 {
-    while (!m_msgQueue.empty()) {
-        CNetMsg* netMsg = m_msgQueue.front();
+    while (!msgQueue.empty()) {
+        CNetMsg* netMsg = msgQueue.front();
         destroyMsg(netMsg);
-        m_msgQueue.pop_front();
+        msgQueue.pop_front();
     }
 }
 
@@ -201,14 +201,14 @@ bool CDPlayHeroes::pollRemote()
     unsigned long toId;
 
     while (1) {
-        if (!Receive(&fromId, &toId, &m_dpMsg, 1))
+        if (!Receive(&fromId, &toId, &dpMsg, 1))
             break;
         if (fromId == g_thisNetPlayerInfo.dpid)
             continue;
         if (!fromId)
             continue;
         CNetMsg* netMsg =
-            static_cast<CNetMsg*>(static_cast<void*>(m_dpMsg.m_data));
+            static_cast<CNetMsg*>(static_cast<void*>(dpMsg.m_data));
         if (HandleLowLevelMsg(netMsg))
             continue;
         queueMsg(netMsg);
@@ -324,13 +324,13 @@ CNetMsg* CDPlayHeroes::GetRemoteData(bool removeFromQueue,
         *wasCompressed = false;
     if (!gbRemoteOn)
         return NULL;
-    if (m_msgQueue.empty())
+    if (msgQueue.empty())
         return NULL;
 
-    CNetMsg* netMsg = m_msgQueue.front();
+    CNetMsg* netMsg = msgQueue.front();
     if (netMsg) {
         if (removeFromQueue)
-            m_msgQueue.pop_front();
+            msgQueue.pop_front();
 
         if (netMsg->isCompressed()) {
             CNetMsg* uncompressedMsg = uncompressMsg(netMsg);
@@ -546,7 +546,7 @@ void CDPlayHeroes::queueMsg(CNetMsg* netMsg)
     void* storage = new char[netMsg->m_size];
     memcpy(storage, netMsg, netMsg->m_size);
     CNetMsg* newMsg = static_cast<CNetMsg*>(storage);
-    m_msgQueue.push_back(newMsg);
+    msgQueue.push_back(newMsg);
 }
 
 // DC788 records both guard tests together, followed by Copy at 789.
