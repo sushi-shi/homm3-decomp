@@ -222,7 +222,7 @@ void combatManager::doAnimations()
     if (GameTime::isPast(glTimers[0])) {
         pollSound();
         long interval = static_cast<long>(
-            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 100.0f);
+            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
         glTimers[0] =
             GameTime::nextFrameTime(glTimers[0], interval);
     }
@@ -709,7 +709,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
     case eCreatureArrowTower:
         if (m_creaturePlacement)
             return false;
-        if (autoCombatOn && gConfig.m_combatBallista)
+        if (autoCombatOn && gConfig.AutoBallista)
             return true;
         if (owner == NULL)
             return true;
@@ -721,7 +721,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
     case eCreatureCatapult:
         if (m_creaturePlacement)
             return false;
-        if (autoCombatOn && gConfig.m_combatCatapult)
+        if (autoCombatOn && gConfig.AutoCatapult)
             return true;
         if (owner->getSecondarySkill(eSecSkillSiegeBallistics) == 0)
             return true;
@@ -731,7 +731,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
     case eCreatureFirstAidTent:
         if (m_creaturePlacement)
             return false;
-        if (autoCombatOn && gConfig.m_combatFirstAidTent)
+        if (autoCombatOn && gConfig.AutoFirstAidTent)
             return true;
         if (owner->getSecondarySkill(eSecSkillFirstAid) == 0)
             return true;
@@ -739,7 +739,7 @@ bool combatManager::isComputerAction(const army* currentArmy)
             return true;
         break;
     default:
-        if (autoCombatOn && gConfig.m_combatAutoCreatures)
+        if (autoCombatOn && gConfig.AutoCreatures)
             return true;
         if (g_goSolo && m_thisNetHasControl)
             return true;
@@ -954,7 +954,7 @@ int combatManager::processCombatMsg(message& msg)
                 m_combatWindow->m_creatureSubWindows[3]->unShow();
 
                 if (gridIndex == RIGHT_GENERAL_GRIDINDEX) {
-                    if (Heroes[1] && gConfig.m_combatArmyInfoLevel) {
+                    if (Heroes[1] && gConfig.iCombatViewArmy) {
                         m_combatWindow->m_heroSubWindows[1]->update(
                             *Heroes[1], Heroes[0],
                             m_magicTerrain
@@ -962,7 +962,7 @@ int combatManager::processCombatMsg(message& msg)
                         m_combatWindow->m_heroSubWindows[1]->show();
                     }
                 } else if (gridIndex == LEFT_GENERAL_GRIDINDEX) {
-                    if (Heroes[0] && gConfig.m_combatArmyInfoLevel) {
+                    if (Heroes[0] && gConfig.iCombatViewArmy) {
                         m_combatWindow->m_heroSubWindows[0]->update(
                             *Heroes[0], Heroes[1],
                             m_magicTerrain
@@ -973,7 +973,7 @@ int combatManager::processCombatMsg(message& msg)
                     if (cell[gridIndex].hasArmy()) {
                         army* stack = cell[gridIndex].getArmy();
                         hero* owner = stack->getOwner();
-                        switch (gConfig.m_combatArmyInfoLevel) {
+                        switch (gConfig.iCombatViewArmy) {
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
                             break;
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE:
@@ -1048,25 +1048,25 @@ int combatManager::processCombatMsg(message& msg)
         switch (msg.codeX) {
         case KEYCODE_F5:
             setCombatViewArmy(
-                (gConfig.m_combatArmyInfoLevel + 1) % 3);
+                (gConfig.iCombatViewArmy + 1) % 3);
             break;
 
         case KEYCODE_F6:
-            setCombatGrid(!gConfig.m_showCombatGrid,
-                          gConfig.m_showCombatMouseHex,
-                          gConfig.m_combatShadeLevel, true);
+            setCombatGrid(!gConfig.bCombatShowEntireGrid,
+                          gConfig.bCombatShowMouseHex,
+                          gConfig.iCombatGridLevel, true);
             break;
 
         case KEYCODE_F7:
-            setCombatGrid(gConfig.m_showCombatGrid,
-                          !gConfig.m_showCombatMouseHex,
-                          gConfig.m_combatShadeLevel, true);
+            setCombatGrid(gConfig.bCombatShowEntireGrid,
+                          !gConfig.bCombatShowMouseHex,
+                          gConfig.iCombatGridLevel, true);
             break;
 
         case KEYCODE_F8:
-            setCombatGrid(gConfig.m_showCombatGrid,
-                          gConfig.m_showCombatMouseHex,
-                          !gConfig.m_combatShadeLevel, true);
+            setCombatGrid(gConfig.bCombatShowEntireGrid,
+                          gConfig.bCombatShowMouseHex,
+                          !gConfig.iCombatGridLevel, true);
             break;
 
         case KEYCODE_KP_8:
@@ -1477,7 +1477,7 @@ int combatManager::rightClick(int newIndex)
                                                     m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
             m_combatWindow->m_heroSubWindows[1]->show();
             gpWindowManager->doQuickView(NULL);
-            if (gConfig.m_combatArmyInfoLevel)
+            if (gConfig.iCombatViewArmy)
                 return 0;
             m_combatWindow->m_heroSubWindows[1]->unShow();
         }
@@ -1490,7 +1490,7 @@ int combatManager::rightClick(int newIndex)
                                                     m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS);
             m_combatWindow->m_heroSubWindows[0]->show();
             gpWindowManager->doQuickView(NULL);
-            if (gConfig.m_combatArmyInfoLevel)
+            if (gConfig.iCombatViewArmy)
                 return 0;
             m_combatWindow->m_heroSubWindows[0]->unShow();
         }
@@ -2662,7 +2662,7 @@ DC_ADDRESS(0x070398, 0x28)
 MAC_ADDRESS(0x087f14, 0x44)
 void combatManager::setCombatViewArmy(int newCombatViewArmy)
 {
-    gConfig.m_combatArmyInfoLevel = newCombatViewArmy;
+    gConfig.iCombatViewArmy = newCombatViewArmy;
     drawFrame(true, false, false, 0, true, false);
     writePrefs();
 }
@@ -2675,15 +2675,15 @@ void combatManager::setCombatGrid(int combatShowEntireGrid,
                                   int combatGridLevel,
                                   bool drawItNow)
 {
-    if (gConfig.m_showCombatGrid == combatShowEntireGrid
-            && gConfig.m_showCombatMouseHex == combatShowMouseHex
-            && gConfig.m_combatShadeLevel == combatGridLevel)
+    if (gConfig.bCombatShowEntireGrid == combatShowEntireGrid
+            && gConfig.bCombatShowMouseHex == combatShowMouseHex
+            && gConfig.iCombatGridLevel == combatGridLevel)
         return;
 
     updateMouseGrid(-1, 0);
-    gConfig.m_showCombatGrid = combatShowEntireGrid;
-    gConfig.m_showCombatMouseHex = combatShowMouseHex;
-    gConfig.m_combatShadeLevel = combatGridLevel;
+    gConfig.bCombatShowEntireGrid = combatShowEntireGrid;
+    gConfig.bCombatShowMouseHex = combatShowMouseHex;
+    gConfig.iCombatGridLevel = combatGridLevel;
 
     m_backgroundDrawn = 0;
     if (combatGridLevel)

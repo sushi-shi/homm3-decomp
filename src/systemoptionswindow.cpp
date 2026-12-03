@@ -197,19 +197,19 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     for (widgetId = MUSIC_VOLUME_0_ID; widgetId <= MUSIC_VOLUME_9_ID; ++widgetId)
         getWidget(widgetId)->sendMessage(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.m_musicVolume + MUSIC_VOLUME_0_ID)->sendMessage(
+    getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.m_musicVolume + MUSIC_VOLUME_0_ID)->sendMessage(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.m_musicVolume);
+    getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->sendMessage(
+        widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
 
     for (widgetId = EFFECTS_VOLUME_0_ID; widgetId <= EFFECTS_VOLUME_9_ID;
          ++widgetId)
         getWidget(widgetId)->sendMessage(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.m_soundVolume + EFFECTS_VOLUME_0_ID)->sendMessage(
+    getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.m_soundVolume + EFFECTS_VOLUME_0_ID)->sendMessage(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.m_soundVolume);
+    getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->sendMessage(
+        widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
 
     for (widgetId = HERO_SPEED_WALK_ID; widgetId <= HERO_SPEED_JUMP_ID; ++widgetId)
         getWidget(widgetId)->sendMessage(widget::WIDGET_CLEAR_STATUS,
@@ -265,7 +265,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
     for (widgetId = VIDEO_QUALITY_LOW; widgetId <= VIDEO_QUALITY_HIGH; ++widgetId)
         getWidget(widgetId)->sendMessage(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(gConfig.m_binkVideo + VIDEO_QUALITY_LOW)->sendMessage(
+    getWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 
     updateSystemOptions(true);
@@ -406,11 +406,11 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case VIDEO_QUALITY_LOW:
                     case VIDEO_QUALITY_HIGH:
                     {
-                        gConfig.m_binkVideo = id - VIDEO_QUALITY_LOW;
+                        gConfig.PreferBink = id - VIDEO_QUALITY_LOW;
                         for (int i = VIDEO_QUALITY_LOW; i <= VIDEO_QUALITY_HIGH; ++i)
                             getWidget(i)->sendMessage(widget::WIDGET_CLEAR_STATUS,
                                                       widget::WIDGET_DIMMED);
-                        getWidget(gConfig.m_binkVideo + VIDEO_QUALITY_LOW)
+                        getWidget(gConfig.PreferBink + VIDEO_QUALITY_LOW)
                             ->sendMessage(widget::WIDGET_SET_STATUS,
                                           widget::WIDGET_DIMMED);
                         prefsChanged = true;
@@ -485,22 +485,22 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case MUSIC_VOLUME_8_ID:
                     case MUSIC_VOLUME_9_ID:
                     {
-                        if (!gConfig.m_musicVolume && !gpSoundManager->ds)
+                        if (!gConfig.musicOn && !gpSoundManager->ds)
                         {
                             normalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
                                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                             return MESSAGE_DISPATCH_CONSUME;
                         }
-                        gConfig.m_musicVolume = id - MUSIC_VOLUME_0_ID;
+                        gConfig.musicOn = id - MUSIC_VOLUME_0_ID;
                         for (int i = MUSIC_VOLUME_0_ID; i <= MUSIC_VOLUME_9_ID; ++i)
                             getWidget(i)->sendMessage(
                                 widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-                        getWidget(gConfig.m_musicVolume + MUSIC_VOLUME_0_ID)
+                        getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
                             ->sendMessage(
                                 widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-                        getWidget(gConfig.m_musicVolume + MUSIC_VOLUME_0_ID)
-                            ->sendMessage(widget::WIDGET_SET_ICON_FRAME, gConfig.m_musicVolume);
+                        getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)
+                            ->sendMessage(widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
                         save = gpSoundManager->m_playSounds;
                         gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
                         gpSoundManager->adjustMusicVolumes();
@@ -521,7 +521,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     case EFFECTS_VOLUME_8_ID:
                     case EFFECTS_VOLUME_9_ID:
                     {
-                        if (!gConfig.m_soundVolume && !gpSoundManager->ds)
+                        if (!gConfig.soundOn && !gpSoundManager->ds)
                         {
                             normalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
@@ -529,16 +529,16 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                                 -1, 0);
                             return MESSAGE_DISPATCH_CONSUME;
                         }
-                        gConfig.m_soundVolume = id - EFFECTS_VOLUME_0_ID;
-                        gConfig.lastSoundVolume = gConfig.m_soundVolume;
+                        gConfig.soundOn = id - EFFECTS_VOLUME_0_ID;
+                        gConfig.lastSoundVolume = gConfig.soundOn;
                         for (int i = EFFECTS_VOLUME_0_ID; i <= EFFECTS_VOLUME_9_ID; ++i)
                             getWidget(i)->sendMessage(
                                 widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-                        getWidget(gConfig.m_soundVolume + EFFECTS_VOLUME_0_ID)
+                        getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
                             ->sendMessage(
                                 widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-                        getWidget(gConfig.m_soundVolume + EFFECTS_VOLUME_0_ID)
-                            ->sendMessage(widget::WIDGET_SET_ICON_FRAME, gConfig.m_soundVolume);
+                        getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)
+                            ->sendMessage(widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
                         save = gpSoundManager->m_playSounds;
                         gpSoundManager->m_playSounds = MESSAGE_DISPATCH_CONSUME;
                         gpSoundManager->adjustSoundVolumes();

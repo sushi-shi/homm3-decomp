@@ -3067,7 +3067,7 @@ void TSingleSelectionWindow::setupLoadGameMode()
         g_hotSeatMan = NULL;
     } else {
         g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
+        strcpy(g_thisNetPlayerInfo.m_name, gConfig.cNetName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         setNewPlayerSlot(&g_thisNetPlayerInfo);
     }
@@ -3129,7 +3129,7 @@ void TSingleSelectionWindow::setupNewGameMode()
         g_hotSeatMan = NULL;
     } else {
         g_thisNetPlayerInfo.dpid = 1;
-        strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
+        strcpy(g_thisNetPlayerInfo.m_name, gConfig.cNetName);
         g_thisNetPlayerInfo.m_version = g_videoGameState;
         setNewPlayerSlot(&g_thisNetPlayerInfo);
     }
@@ -6952,7 +6952,7 @@ bool TSingleSelectionWindow::onGameTransmitInitMsg(CNetMsg* netMsg)
     // Loads the received RMT%sRC.BIN file named in the preferences, then
     // saves the original-game snapshot as orig.dat, as
     // advManager::loadRemote does.
-    gpGame->loadGame(gConfig.m_rcFile, 0, 1);
+    gpGame->loadGame(gConfig.cCurRemoteReceive, 0, 1);
     gpGame->saveGame(
         DATA_COMPGEN(0x00660410, remoteOriginalSaveName, "orig.dat"),
         false, false, false, true);
@@ -8183,7 +8183,7 @@ void TSingleSelectionWindow::onNameChange(int gamePos, const char* newName)
     setFocus(-1);
     if (player) {
         strcpy(player->m_name, newName);
-        strcpy(gConfig.m_networkDefaultName, newName);
+        strcpy(gConfig.cNetName, newName);
         writePrefs();
     }
     textWidget* w = static_cast<textWidget*>(getWidget(gamePos + 345));

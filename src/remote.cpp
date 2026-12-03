@@ -1154,9 +1154,9 @@ unsigned char initRemote(eNetGameType mpType, const char* userName)
 
     g_thisNetPlayerInfo = CNetPlayerInfo();
 
-    strcpy(gConfig.m_networkDefaultName, userName);
+    strcpy(gConfig.cNetName, userName);
     strcpy(g_thisNetPlayerInfo.m_name,
-           gConfig.m_networkDefaultName);
+           gConfig.cNetName);
     writePrefs();
     gbRemoteOn = 1;
     return 1;
@@ -1798,11 +1798,11 @@ unsigned char handleMPlayerLaunch()
         }
     }
 
-    initRemote(MP_TCP, gConfig.m_networkDefaultName);
+    initRemote(MP_TCP, gConfig.cNetName);
 
     int version = g_videoGameState;
     g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
-        gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
+        gConfig.cNetName, &version, sizeof(version), NULL);
     if (!g_thisNetPlayerInfo.dpid)
         return 0;
 
@@ -1810,7 +1810,7 @@ unsigned char handleMPlayerLaunch()
     g_logFile.log(DATA_COMPGEN(0x00682be0, remoteMPlayerConnected,
                             "Successful MPlayer connection."));
     strcpy(g_thisNetPlayerInfo.m_name,
-           gConfig.m_networkDefaultName);
+           gConfig.cNetName);
     return 1;
 }
 
@@ -1875,23 +1875,23 @@ unsigned char lobbyLaunchConnect()
 
     g_logFile.log(DATA_COMPGEN(0x00682c7c, lobbyConnected,
                             "Successful connect!"));
-    strncpy(gConfig.m_networkDefaultName,
+    strncpy(gConfig.cNetName,
             connection->lpPlayerName->lpszShortNameA, 21);
     delete connection;
     // Original bug: the name field is char[21], so this terminator lands on
     // the byte after it in gConfig.
-    gConfig.m_networkDefaultName[21] = 0;
+    gConfig.cNetName[21] = 0;
     g_logFile.log(DATA_COMPGEN(0x00682c6c, lobbyUserName,
                             "Username=[%s]"),
-                gConfig.m_networkDefaultName);
+                gConfig.cNetName);
 
     iMPNetProtocol = MP_TCP;
     giNumHumanPlayers = 1;
     iMPBaseType = 1;
-    initRemote(MP_TCP, gConfig.m_networkDefaultName);
+    initRemote(MP_TCP, gConfig.cNetName);
     int version = g_videoGameState;
     g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
-        gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
+        gConfig.cNetName, &version, sizeof(version), NULL);
     if (!g_thisNetPlayerInfo.dpid)
         return 0;
     g_thisNetPlayerInfo.m_version = version;
@@ -2049,8 +2049,8 @@ void onPlayerDropUpdateMsg(unsigned long dpid)
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     CHourGlass hourGlass(true);
-    if (!gpGame->loadGame(gConfig.m_scFile, 0, 0)) {
-        gpGame->loadGame(gConfig.m_rcFile, 0, 0);
+    if (!gpGame->loadGame(gConfig.cCurRemoteSend, 0, 0)) {
+        gpGame->loadGame(gConfig.cCurRemoteReceive, 0, 0);
     }
 
     dlg.close(1);

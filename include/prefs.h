@@ -30,8 +30,8 @@ struct configStruct {
     // Speed" and 1 is "Walk Speed"; animateMove indexes it with the local
     // human flag (`[eax*4+0x698758]`).
     int walkSpeed[2];             // +0x00
-    int m_musicVolume;              // +0x08  "Music Volume"
-    int m_soundVolume;              // +0x0c  "Sound Volume"
+    int musicOn;              // +0x08  "Music Volume"
+    int soundOn;              // +0x0c  "Sound Volume"
     int lastMusicVolume;          // +0x10  "Last Music Volume"
     int lastSoundVolume;          // +0x14  "Last Sound Volume"
     int AutoSave;                 // +0x18  "Autosave"
@@ -43,31 +43,31 @@ struct configStruct {
     int AnimateSpellBook;         // +0x30  "Animate SpellBook"
     int WindowScrollSpeed;        // +0x34  "Window Scroll Speed"
     int BlackoutComputer;         // +0x38  "Blackout Computer"
-    int m_combatAutoCreatures;      // +0x3c  "Combat Auto Creatures"
-    int m_combatAutoSpells;         // +0x40  "Combat Auto Spells"
-    int m_combatCatapult;           // +0x44  "Combat Catapult"
-    int m_combatBallista;           // +0x48  "Combat Ballista"
-    int m_combatFirstAidTent;       // +0x4c  "Combat First Aid Tent"
-    int m_binkVideo;                // +0x50  "Bink Video"
-    windowConfig m_windowConfig;    // +0x54  original wc; four ints through +0x60
-    int m_showCombatGrid;           // +0x64  "Show Combat Grid"
-    int m_showCombatMouseHex;       // +0x68  "Show Combat Mouse Hex"
-    int m_combatShadeLevel;         // +0x6c  "Combat Shade Level"
-    int m_combatArmyInfoLevel;      // +0x70  "Combat Army Info Level"
-    char m_dosDigitalDriver[13];    // +0x74
-    char m_dosMidiDriver[13];       // +0x81
-    char m_dontTryRedbook;          // +0x8e
+    int AutoCreatures;      // +0x3c  "Combat Auto Creatures"
+    int AutoSpells;         // +0x40  "Combat Auto Spells"
+    int AutoCatapult;           // +0x44  "Combat Catapult"
+    int AutoBallista;           // +0x48  "Combat Ballista"
+    int AutoFirstAidTent;       // +0x4c  "Combat First Aid Tent"
+    int PreferBink;                // +0x50  "Bink Video"
+    windowConfig wc;    // +0x54  original wc; four ints through +0x60
+    int bCombatShowEntireGrid;           // +0x64  "Show Combat Grid"
+    int bCombatShowMouseHex;       // +0x68  "Show Combat Mouse Hex"
+    int iCombatGridLevel;         // +0x6c  "Combat Shade Level"
+    int iCombatViewArmy;      // +0x70  "Combat Army Info Level"
+    char cDOSDigitalDriver[13];    // +0x74
+    char cDOSMIDIDriver[13];       // +0x81
+    char bDontTryRedbook;          // +0x8e
     // DC configStruct::bFirstInstall (+0x8f) is primitive 0x70, plain char.
-    char m_firstInstall;            // +0x8f  masked to one bit by checkConfigFile
+    char bFirstInstall;            // +0x8f  masked to one bit by checkConfigFile
     // Three-character id generateUniqueSystemID draws when the stored one
     // is shorter; it names this machine's RMT%sRC/RD/SC.BIN files below.
     // Original Dreamcast cUniqueSystemID.
     char cUniqueSystemID[4];        // +0x90  "Unique System ID"
-    int m_combatSpeed;              // +0x94  "Combat Speed"
-    char m_rcFile[13];              // +0x98  "RMT%sRC.BIN" destination
-    char m_rdFile[13];              // +0xa5  "RMT%sRD.BIN" destination
-    char m_scFile[13];              // +0xb2  "RMT%sSC.BIN" destination
-    char m_networkDefaultName[21];  // +0xbf  "Network Default Name"
+    int iCombatSpeed;              // +0x94  "Combat Speed"
+    char cCurRemoteReceive[13];              // +0x98  "RMT%sRC.BIN" destination
+    char cRemoteReceiveDiff[13];              // +0xa5  "RMT%sRD.BIN" destination
+    char cCurRemoteSend[13];              // +0xb2  "RMT%sSC.BIN" destination
+    char cNetName[21];  // +0xbf  "Network Default Name"
 };
 SIZE(configStruct, 212);
 

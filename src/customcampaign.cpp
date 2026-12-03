@@ -2444,7 +2444,7 @@ void TCampaignBrief::MapTextStruct::play()
     unsigned char finished = 0;
     unsigned char speechStarted = 0;
     int mp3Started = 0;
-    int savedVolume = gConfig.m_musicVolume;
+    int savedVolume = gConfig.musicOn;
     long nextScroll = GameTime::get() + g_campaignScrollInterval;
     int textHeight = bigFont->LineLength(m_subtitles.c_str(),
                                             g_campaignSubtitleWidth)
@@ -2591,7 +2591,7 @@ void TCampaignBrief::MapTextStruct::play()
                 }
             } else if (music && AIL_stream_status(g_mp3Stream)
                                     != AIL_STREAM_PLAYING) {
-                gConfig.m_musicVolume /= 2;
+                gConfig.musicOn /= 2;
                 gpSoundManager->startMP3(music, 0, 1);
                 mp3Started = 1;
             }
@@ -2634,7 +2634,7 @@ void TCampaignBrief::MapTextStruct::play()
         speech->dispose();
     }
     delete strip;
-    gConfig.m_musicVolume = savedVolume;
+    gConfig.musicOn = savedVolume;
     videoClose();
 }
 

@@ -345,7 +345,7 @@ void combatManager::combatMessage(int command)
 
     case SELECT_ATTACK:
         distance = getDistance(currentArmy->gridIndex, lastMoveToIndex);
-        if (gConfig.m_combatArmyInfoLevel) {
+        if (gConfig.iCombatViewArmy) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT), targetArmy->getName(),
                     getEstimatedDamage(currentArmy, targetArmy, false,
                                          distance).c_str());
@@ -362,7 +362,7 @@ void combatManager::combatMessage(int command)
         long targetHits = targetArmy->getTotalHitPoints(false);
         long currentHits = currentArmy->getTotalHitPoints(false);
         long expectedDamage = aiGetAttackDamage(*(currentArmy), currentHits, *(targetArmy), true, distance);
-        if (!gConfig.m_combatArmyInfoLevel) {
+        if (!gConfig.iCombatViewArmy) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
         } else if (currentArmy->m_monInfo.numShots == 1) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT), targetArmy->getName(),
@@ -604,7 +604,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
     if (thisArmy->armyType == eCreatureArrowTower)
         return;
     // DC 0x842c8 tests gConfig+0x6c, the shade preference.
-    if (!gConfig.m_combatShadeLevel && !m_creaturePlacement)
+    if (!gConfig.iCombatGridLevel && !m_creaturePlacement)
         return;
 
     thisArmy->getAttackMask(thisArmy->gridIndex, 2, -1);
@@ -652,8 +652,8 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
     if (postGridIsClean)
         g_combatGridPosted = 0;
 
-    if (!gConfig.m_combatShadeLevel && !m_creaturePlacement
-            && !gConfig.m_showCombatGrid && !DebugShowBlockedHexes)
+    if (!gConfig.iCombatGridLevel && !m_creaturePlacement
+            && !gConfig.bCombatShowEntireGrid && !DebugShowBlockedHexes)
         return 0;
 
     unsigned char update = 0;
@@ -669,7 +669,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
         }
     }
 
-    if (gConfig.m_combatShadeLevel || m_creaturePlacement) {
+    if (gConfig.iCombatGridLevel || m_creaturePlacement) {
         unsigned char newGrid = 0;
         unsigned char oldGrid = 0;
         unsigned char changed = 0;
@@ -733,7 +733,7 @@ int combatManager::updateGrid(int postGridIsClean, int setupGrid)
         }
     }
 
-    if (gConfig.m_showCombatGrid
+    if (gConfig.bCombatShowEntireGrid
             && (!g_combatGridPosted || update)) {
         for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
             if (!inInvisibleColumn(i)) {
@@ -825,7 +825,7 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
         return;
     if (isQuickCombat())
         return;
-    if (!gConfig.m_showCombatMouseHex)
+    if (!gConfig.bCombatShowMouseHex)
         return;
     if (newMouseGridIndex == lastMouseGridIndex && !forceUpdate)
         return;
@@ -1110,7 +1110,7 @@ void combatManager::drawFrame(bool update,
     }
 
     m_combatWindow->drawChatText(0);
-    if (gConfig.m_combatArmyInfoLevel)
+    if (gConfig.iCombatViewArmy)
         drawCreatureAndHeroSubwindows();
 
     if (doDelayTil) {
@@ -1119,7 +1119,7 @@ void combatManager::drawFrame(bool update,
             glTimers[0],
             static_cast<long>(
                 delay
-                * combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]));
+                * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]));
     }
 
     if (update) {

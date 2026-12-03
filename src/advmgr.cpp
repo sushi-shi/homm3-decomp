@@ -1241,7 +1241,7 @@ int advManager::main(message& msg)
     if (gbForegroundApp)
         checkScreenScroll();
 
-    if (!gbNoSound && gConfig.m_musicVolume) {
+    if (!gbNoSound && gConfig.musicOn) {
         unsigned long ambientStamp = giForceSwitchMusic;
         if (ambientStamp && GameTime::elapsedSince(ambientStamp) > 6000) {
             giForceSwitchMusic = 0;
@@ -7887,7 +7887,7 @@ void advManager::setEnvironmentOrigin(type_point point, int reset)
     if (point.x == -1)
         return;
 
-    if (!gConfig.m_soundVolume)
+    if (!gConfig.soundOn)
         return;
 
     touchedSounds = 0;
@@ -8742,7 +8742,7 @@ void advManager::loadRemote(unsigned char makeOrig)
     WeekType weekType = giWeekType;
     int weekTypeExtra = giWeekTypeExtra;
 
-    gpGame->loadGame(gConfig.m_rcFile, 0, 1);
+    gpGame->loadGame(gConfig.cCurRemoteReceive, 0, 1);
     if (makeOrig)
         gpGame->saveGame("orig.dat", false, false, false, true);
 

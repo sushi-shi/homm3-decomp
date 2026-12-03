@@ -1030,7 +1030,7 @@ void army::animateMissile(army* armyToAttack)
         gpCombatManager->animateMagicArrow(startX, startY, armyToAttack);
     } else if (is(creatureShootsRay)) {
         GameTime::delay(static_cast<long>(
-            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 115.0f));
+            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 115.0f));
         long color;
         switch (armyType) {
         case eCreatureArchMage:
@@ -1070,7 +1070,7 @@ void army::animateMissile(army* armyToAttack)
         Bitmap16Bit saved(width, height);
         SLimitData updateArea = heroWindowManager::s_nullLimits;
         const int missileperiod = static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 33.0f);
+            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
         long frame = 0;
         if (nframes > 0) {
@@ -1881,7 +1881,7 @@ void army::doAttack(int direction)
     if (armyToAttack->numTroops > 0
         && armyToAttack->canRetaliate(*this) && !killed) {
         GameTime::delay(static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 150.0f));
+            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
         gpCombatManager->m_currentSide = 1 - gpCombatManager->m_currentSide;
         armyToAttack->doAttack(this, counterDirection);
         gpCombatManager->m_currentSide = 1 - gpCombatManager->m_currentSide;
@@ -1892,7 +1892,7 @@ void army::doAttack(int direction)
     if (is(creatureTwoAttacks) && armyToAttack->numTroops > 0 && !is(creatureShootingArmy)
         && !isIncapacitated() && numTroops > 0) {
         GameTime::delay(static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 150.0f));
+            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
         doAttack(armyToAttack, direction);
     }
     if (!armyToAttack->is(creatureImmobilized)) {
@@ -3986,11 +3986,11 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
     if (sequence == cs_walk)
         frameDelay = static_cast<int>(
             static_cast<float>(m_monFrameInfo.m_walkCycleTime)
-            * combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]
+            * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(stdIcon->GetNumFrames(0)));
     else
         frameDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 100.0f);
+            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
 
     SLimitData bounds = gpCombatManager->Extent;
     for (currFrameIndex = startFrame;

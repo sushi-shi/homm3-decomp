@@ -802,9 +802,9 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool viewFromGame)
             memError();
     }
 
-    oldVolume = gConfig.m_musicVolume;
+    oldVolume = gConfig.musicOn;
     if (viewFromGame)
-        gConfig.m_musicVolume /= 2;
+        gConfig.musicOn /= 2;
     m_campaign->startMusic();
 
     if (viewFromGame) {
@@ -942,7 +942,7 @@ MAC_ADDRESS(0x0677d4, 0x164)
 TCampaignBrief::~TCampaignBrief()
 {
     if (g_saveHeader) {
-        gConfig.m_musicVolume = oldVolume;
+        gConfig.musicOn = oldVolume;
         gpSoundManager->switchAmbientMusic(
             giTerrainToMusicTrack[gpAdvManager->lastTerrain]);
         backupGameHeaders(gpGame, g_saveHeader);
@@ -1243,7 +1243,7 @@ static int campaignBriefHandler(message& msg)
 
         int gamePos = brief->m_campaign->getScenario(selected)
                           ->getStartOptionPlayer(choice);
-        strcpy(gpGame->player[gamePos].m_name, gConfig.m_networkDefaultName);
+        strcpy(gpGame->player[gamePos].m_name, gConfig.cNetName);
         giThisGamePos = gamePos;
         brief->m_campaign->startScenario(selected, choice);
         incProgressBar(true);

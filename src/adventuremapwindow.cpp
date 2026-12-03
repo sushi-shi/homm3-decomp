@@ -476,12 +476,12 @@ void CAdventurMapChatEdit::sendChat(const char* chat, int toWho)
             g_mapVisibilityBit = 0xff;
         g_goSolo = true;
         g_soloPos = gpGame->getLocalPlayerGamePos();
-        gConfig.m_combatBallista = 1;
-        gConfig.m_combatCatapult = 1;
-        gConfig.m_combatAutoCreatures = 1;
-        gConfig.m_combatFirstAidTent = 1;
-        gConfig.m_combatAutoSpells = 1;
-        gConfig.m_combatSpeed = 2;
+        gConfig.AutoBallista = 1;
+        gConfig.AutoCatapult = 1;
+        gConfig.AutoCreatures = 1;
+        gConfig.AutoFirstAidTent = 1;
+        gConfig.AutoSpells = 1;
+        gConfig.iCombatSpeed = 2;
         gConfig.walkSpeed[0] = 4;
         gConfig.walkSpeed[1] = 4;
     }

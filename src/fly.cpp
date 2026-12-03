@@ -189,7 +189,7 @@ int army::fly(int destIndex)
         float y = static_cast<float>(startY);
         const int flyPeriod = static_cast<long>(
             static_cast<float>(m_monFrameInfo.m_walkCycleTime)
-            * combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]
+            * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(numFlapFrames));
 
         for (loop = 0; loop < ttlLoops; loop++) {

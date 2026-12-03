@@ -428,30 +428,30 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case eSpellInferno:
     case eSpellMeteorShower:
     case eSpellBerserk: {
-        int shadeLevel = gConfig.m_combatShadeLevel;
+        int shadeLevel = gConfig.iCombatGridLevel;
         m_nextAction = creatureSpell == 1 ? AI_ORDER_CREATURE_SPELL
                                       : AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
-        if (shadeLevel && gConfig.m_showCombatMouseHex)
-            setCombatGrid(gConfig.m_showCombatGrid, 1, 0, true);
+        if (shadeLevel && gConfig.bCombatShowMouseHex)
+            setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
         updateSpellTargetFromMouse();
         gpWindowManager->doDialog(NULL, handleCastSpell, 0);
-        if (shadeLevel && gConfig.m_showCombatMouseHex)
-            setCombatGrid(gConfig.m_showCombatGrid, 1, 1,
+        if (shadeLevel && gConfig.bCombatShowMouseHex)
+            setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
                           m_nextAction == 0);
         break;
     }
 
     case eSpellForceField:
     case eSpellFireWall: {
-        int shadeLevel = gConfig.m_combatShadeLevel;
+        int shadeLevel = gConfig.iCombatGridLevel;
         m_nextAction = AI_ORDER_CAST_SPELL;
         m_nextActionExtra = spellToCast;
-        if (shadeLevel && gConfig.m_showCombatMouseHex)
-            setCombatGrid(gConfig.m_showCombatGrid, 1, 0, true);
+        if (shadeLevel && gConfig.bCombatShowMouseHex)
+            setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 0, true);
         gpWindowManager->doDialog(NULL, handleCastWallSpell, 0);
-        if (shadeLevel && gConfig.m_showCombatMouseHex)
-            setCombatGrid(gConfig.m_showCombatGrid, 1, 1,
+        if (shadeLevel && gConfig.bCombatShowMouseHex)
+            setCombatGrid(gConfig.bCombatShowEntireGrid, 1, 1,
                           m_nextAction == 0);
         break;
     }
@@ -2013,7 +2013,7 @@ static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex)
                 changed = 1;
         }
     }
-    if (gConfig.m_showCombatMouseHex) {
+    if (gConfig.bCombatShowMouseHex) {
         std::vector<long> hexes;
         if (spell == eSpellBerserk) {
             gpCombatManager->markBerserkAreaEffect(hex, mastery, hexes);
@@ -2133,7 +2133,7 @@ static int handleCastWallSpell(message& msg)
             g_castWallIndexToCastOn = hex;
             gpMouseManager->setPointer(spell + 1, mouseManager::SPELL_SET);
             gpCombatManager->spellTargetMessage(spell, hex, true);
-            if (gConfig.m_showCombatMouseHex
+            if (gConfig.bCombatShowMouseHex
                 && spell != eSpellForceField) {
                 std::vector<long> hexes;
                 gpCombatManager->markWallAreaEffect(hex, mastery, hexes);
@@ -2145,7 +2145,7 @@ static int handleCastWallSpell(message& msg)
             gpCombatManager->displayFailureReason(
                 static_cast<ESpellId>(spell) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */,
                 (*g_generalText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
-            if (gConfig.m_showCombatMouseHex
+            if (gConfig.bCombatShowMouseHex
                 && spell != eSpellForceField) {
 #if defined(HOMM3_TARGET_MAC)
                 std::vector<long> hexes;
@@ -3458,7 +3458,7 @@ void combatManager::doBolt(int handleResets, int sourceX, int sourceY,
 
     delay = static_cast<long>(
         static_cast<float>(delay)
-        * combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]);
+        * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]);
     unsigned long delayTil = GameTime::get() + delay;
     int maxBolt = 1;
 
@@ -3759,7 +3759,7 @@ void combatManager::chainLightning(int index, int level, int power)
                     curX = destX;
                     curY = destY;
                     GameTime::delay(static_cast<long>(
-                        combatManager::s_combatSpeedMod[gConfig.m_combatSpeed]
+                        combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
                         * 100.0f));
                     drawFrame(true, false, false, 0, true, false);
                 }
@@ -4493,7 +4493,7 @@ void combatManager::earthquake(int level)
         gpMouseManager->hidePointer();
         SaveScreenPostGrid->Grab(gpWindowManager->screenBitmap, 0, 0);
         const int shakeDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 15.0f);
+            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         for (int pass = 0; pass < 3; ++pass) {
             for (int step = 0; step < 15; step++) {
                 unsigned long shakeTil = GameTime::get() + shakeDelay;
@@ -4539,7 +4539,7 @@ void combatManager::earthquake(int level)
     if (drawn != 0
         && !isQuickCombat()) {
         const int frameDelay = static_cast<int>(
-            combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 15.0f);
+            combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 15.0f);
         CSprite* blast = ResourceManager::GetSprite("SGEXPL.DEF");
         launchSample("WallHit.82m", -1, 3);
         for (int frame = 0; frame < blast->GetNumFrames(0); frame++) {

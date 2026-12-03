@@ -447,7 +447,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
                                     font::PRIMARY, USER_NAME_HEADER_ID,
                                     font::CENTER_JUSTIFIED, 0, 8);
     playerName = new CMultiPlayerWindowEdit(19, 436, 334, 18, 21,
-                                            gConfig.m_networkDefaultName, "smalfont.fnt",
+                                            gConfig.cNetName, "smalfont.fnt",
                                             font::WHITE, 0, NULL, 0, PLAYER_NAME_ID, 0x100, 0,
                                             7, 5);
 
@@ -504,7 +504,7 @@ TMultiPlayerWindow::TMultiPlayerWindow()
     cancel->setHelpText(g_multiSelectionHelp[24].m_text,
                           g_multiSelectionHelp[24].m_rclick, false);
 
-    deleteTempSaveGame(gConfig.m_scFile);
+    deleteTempSaveGame(gConfig.cCurRemoteSend);
 
     goMainMenu();
 }
@@ -965,8 +965,8 @@ bool TMultiPlayerWindow::joinSession(CDPlaySession* session, const char* passwor
 
     int version = g_videoGameState;
     g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
-        gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
-    strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
+        gConfig.cNetName, &version, sizeof(version), NULL);
+    strcpy(g_thisNetPlayerInfo.m_name, gConfig.cNetName);
     g_thisNetPlayerInfo.m_version = version;
 
     if (g_dPlay->getLastError())
@@ -986,7 +986,7 @@ bool TMultiPlayerWindow::hostSession(const char* sessName, const char* password)
     char fullName[256];
     sprintf(fullName,
             DATA_COMPGEN(0x006816e4, multiplayerSessionNameFormat, "%s%c%s"),
-            sessName, 0xfa, gConfig.m_networkDefaultName);
+            sessName, 0xfa, gConfig.cNetName);
 
     unsigned long flags = DPSESSION_MIGRATEHOST;
     if (g_sessionKeepAlive)
@@ -1000,11 +1000,11 @@ bool TMultiPlayerWindow::hostSession(const char* sessName, const char* password)
 
     int version = g_videoGameState;
     g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
-        gConfig.m_networkDefaultName, &version, sizeof(version), NULL);
+        gConfig.cNetName, &version, sizeof(version), NULL);
     if (!g_thisNetPlayerInfo.dpid)
         return false;
 
-    strcpy(g_thisNetPlayerInfo.m_name, gConfig.m_networkDefaultName);
+    strcpy(g_thisNetPlayerInfo.m_name, gConfig.cNetName);
     g_thisNetPlayerInfo.m_version = version;
 
     if (iMPNetProtocol == MP_TCP)
@@ -1090,7 +1090,7 @@ bool TMultiPlayerWindow::onHost()
 
     iMPExtendedType = 1;
     iMPBaseType = 1;
-    strcpy(gConfig.m_networkDefaultName, playerName->getText());
+    strcpy(gConfig.cNetName, playerName->getText());
 
     CMPInputDlg sessDlg(20, 20);
     sessDlg.field1->setText(g_generalText->GetText(GENERAL_TEXT_MY_GAME));
@@ -1343,7 +1343,7 @@ bool TMultiPlayerWindow::onJoin()
     iMPExtendedType = 2;
     iMPBaseType = 1;
     gbWaitForRemoteReceive = 1;
-    strcpy(gConfig.m_networkDefaultName, playerName->getText());
+    strcpy(gConfig.cNetName, playerName->getText());
 
     char userName[256];
     char sessName[256];

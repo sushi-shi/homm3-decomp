@@ -87,27 +87,27 @@ void checkConfigFile()
     gConfig.TownOutlines &= 1;
     // DC and Mac both retain this second mask.
     gConfig.AnimateSpellBook &= 1;
-    gConfig.m_showCombatGrid &= 1;
-    gConfig.m_showCombatMouseHex &= 1;
-    gConfig.m_combatShadeLevel &= 1;
-    gConfig.m_combatAutoCreatures &= 1;
-    gConfig.m_combatAutoSpells &= 1;
-    gConfig.m_combatCatapult &= 1;
-    gConfig.m_combatBallista &= 1;
-    gConfig.m_combatFirstAidTent &= 1;
+    gConfig.bCombatShowEntireGrid &= 1;
+    gConfig.bCombatShowMouseHex &= 1;
+    gConfig.iCombatGridLevel &= 1;
+    gConfig.AutoCreatures &= 1;
+    gConfig.AutoSpells &= 1;
+    gConfig.AutoCatapult &= 1;
+    gConfig.AutoBallista &= 1;
+    gConfig.AutoFirstAidTent &= 1;
     gConfig.AutoSave &= 1;
     gConfig.BlackoutComputer &= 1;
-    gConfig.m_windowConfig.m_showMenu &= 1;
-    gConfig.m_windowConfig.m_fullScreen &= 1;
+    gConfig.wc.m_showMenu &= 1;
+    gConfig.wc.m_fullScreen &= 1;
     gbFirstTimeThrough &= 1;
-    gConfig.m_firstInstall &= 1;
+    gConfig.bFirstInstall &= 1;
 
-    if (gConfig.m_combatArmyInfoLevel < 0 ||
-            gConfig.m_combatArmyInfoLevel > 2)
-        gConfig.m_combatArmyInfoLevel = 0;
-    if (gConfig.m_combatSpeed < 0 ||
-            gConfig.m_combatSpeed > 2)
-        gConfig.m_combatSpeed = 0;
+    if (gConfig.iCombatViewArmy < 0 ||
+            gConfig.iCombatViewArmy > 2)
+        gConfig.iCombatViewArmy = 0;
+    if (gConfig.iCombatSpeed < 0 ||
+            gConfig.iCombatSpeed > 2)
+        gConfig.iCombatSpeed = 0;
     if (gConfig.WindowScrollSpeed < 0 ||
             gConfig.WindowScrollSpeed > 2)
         gConfig.WindowScrollSpeed = 1;
@@ -117,15 +117,15 @@ void checkConfigFile()
     if (gConfig.walkSpeed[1] <= 0 ||
             gConfig.walkSpeed[1] > 4)
         gConfig.walkSpeed[1] = 2;
-    if (gConfig.m_musicVolume < 0 ||
-            gConfig.m_musicVolume > 9)
-        gConfig.m_musicVolume = 5;
-    if (gConfig.m_soundVolume < 0 ||
-            gConfig.m_soundVolume > 9)
-        gConfig.m_soundVolume = 5;
+    if (gConfig.musicOn < 0 ||
+            gConfig.musicOn > 9)
+        gConfig.musicOn = 5;
+    if (gConfig.soundOn < 0 ||
+            gConfig.soundOn > 9)
+        gConfig.soundOn = 5;
 
-    gConfig.lastMusicVolume = gConfig.m_musicVolume;
-    gConfig.lastSoundVolume = gConfig.m_soundVolume;
+    gConfig.lastMusicVolume = gConfig.musicOn;
+    gConfig.lastSoundVolume = gConfig.soundOn;
     if (strlen(gConfig.cUniqueSystemID) < 3)
         generateUniqueSystemID();
 }
@@ -304,22 +304,22 @@ DC_ADDRESS(0x0fda8c, 0xec)
 MAC_ADDRESS(0x13107c, 0xc8)
 void setGameDefaults()
 {
-    gConfig.m_musicVolume = 5;
+    gConfig.musicOn = 5;
     gConfig.lastMusicVolume = 5;
-    gConfig.m_soundVolume = 5;
+    gConfig.soundOn = 5;
     gConfig.lastSoundVolume = 5;
-    gConfig.m_windowConfig.m_x = 10;
-    gConfig.m_windowConfig.m_y = 10;
+    gConfig.wc.m_x = 10;
+    gConfig.wc.m_y = 10;
     setDefaultSystemOptions();
     setDefaultCombatOptions();
     gConfig.AutoSave = 1;
     gConfig.BlackoutComputer = 0;
-    gConfig.m_windowConfig.m_showMenu = 1;
-    gConfig.m_windowConfig.m_fullScreen = 1;
+    gConfig.wc.m_showMenu = 1;
+    gConfig.wc.m_fullScreen = 1;
     gbFirstTimeThrough = 1;
-    strcpy(gConfig.m_networkDefaultName, "Player");
+    strcpy(gConfig.cNetName, "Player");
     generateUniqueSystemID();
-    gConfig.m_firstInstall = 0;
+    gConfig.bFirstInstall = 0;
 
     getcwd(gcRegAppPath, sizeof(gcRegAppPath));
     strcat(gcRegAppPath,
@@ -341,16 +341,16 @@ MAC_ADDRESS(0x131180, 0x3c)
 void setDefaultCombatOptions()
 {
     gConfig.AnimateSpellBook = 1;
-    gConfig.m_showCombatGrid = 0;
-    gConfig.m_showCombatMouseHex = 0;
-    gConfig.m_combatShadeLevel = 0;
-    gConfig.m_combatArmyInfoLevel = 0;
-    gConfig.m_combatSpeed = 0;
-    gConfig.m_combatAutoCreatures = 1;
-    gConfig.m_combatAutoSpells = 1;
-    gConfig.m_combatCatapult = 1;
-    gConfig.m_combatBallista = 1;
-    gConfig.m_combatFirstAidTent = 1;
+    gConfig.bCombatShowEntireGrid = 0;
+    gConfig.bCombatShowMouseHex = 0;
+    gConfig.iCombatGridLevel = 0;
+    gConfig.iCombatViewArmy = 0;
+    gConfig.iCombatSpeed = 0;
+    gConfig.AutoCreatures = 1;
+    gConfig.AutoSpells = 1;
+    gConfig.AutoCatapult = 1;
+    gConfig.AutoBallista = 1;
+    gConfig.AutoFirstAidTent = 1;
 }
 
 // Mac reads a native preferences file: its branches call checkConfigFile
@@ -362,13 +362,13 @@ void readPrefs()
 {
     memset(&gConfig, 0, sizeof(gConfig));
     readPrefsFromRegistry();
-    sprintf(gConfig.m_rcFile,
+    sprintf(gConfig.cCurRemoteReceive,
         DATA_COMPGEN(0x0067fea8, readPrefsRcFileFormat, "RMT%sRC.BIN"),
         gConfig.cUniqueSystemID);
-    sprintf(gConfig.m_rdFile,
+    sprintf(gConfig.cRemoteReceiveDiff,
         DATA_COMPGEN(0x0067fe9c, readPrefsRdFileFormat, "RMT%sRD.BIN"),
         gConfig.cUniqueSystemID);
-    sprintf(gConfig.m_scFile,
+    sprintf(gConfig.cCurRemoteSend,
         DATA_COMPGEN(0x0067fe90, readPrefsScFileFormat, "RMT%sSC.BIN"),
         gConfig.cUniqueSystemID);
     writePrefsToRegistry();
@@ -418,7 +418,7 @@ static void readPrefsFromRegistry()
         cbData = 4;
         if (RegQueryValueExA(key, g_prefMusicVolume, NULL, &type,
                 static_cast<BYTE*>(static_cast<void*>(
-                    &gConfig.m_musicVolume)), &cbData)
+                    &gConfig.musicOn)), &cbData)
                 != ERROR_SUCCESS) {
             memset(&gConfig, 0, sizeof(gConfig));
             setGameDefaults();
@@ -429,10 +429,10 @@ static void readPrefsFromRegistry()
 
         RegQueryValueExA(key, g_prefMusicVolume, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_musicVolume)), &cbData);
+                &gConfig.musicOn)), &cbData);
         RegQueryValueExA(key, g_prefSoundVolume, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_soundVolume)), &cbData);
+                &gConfig.soundOn)), &cbData);
         RegQueryValueExA(key, g_prefLastMusicVolume, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
                 &gConfig.lastMusicVolume)), &cbData);
@@ -483,7 +483,7 @@ static void readPrefsFromRegistry()
                 &giTestBlit)), &cbData);
         RegQueryValueExA(key, g_prefBinkVideo, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_binkVideo)), &cbData);
+                &gConfig.PreferBink)), &cbData);
 
         cbData = 4;
         RegQueryValueExA(key, g_prefUniqueSystemId, NULL, &type,
@@ -495,53 +495,53 @@ static void readPrefsFromRegistry()
         cbData = 31;
         RegQueryValueExA(key, g_prefNetworkDefaultName, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                gConfig.m_networkDefaultName)), &cbData);
+                gConfig.cNetName)), &cbData);
         cbData = 4;
         RegQueryValueExA(key, g_prefAutosave, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
                 &gConfig.AutoSave)), &cbData);
         RegQueryValueExA(key, g_prefShowCombatGrid, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_showCombatGrid)), &cbData);
+                &gConfig.bCombatShowEntireGrid)), &cbData);
         RegQueryValueExA(key, g_prefShowCombatMouseHex, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_showCombatMouseHex)), &cbData);
+                &gConfig.bCombatShowMouseHex)), &cbData);
         RegQueryValueExA(key, g_prefCombatShadeLevel, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_combatShadeLevel)), &cbData);
+                &gConfig.iCombatGridLevel)), &cbData);
         RegQueryValueExA(key, g_prefCombatArmyInfoLevel, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_combatArmyInfoLevel)), &cbData);
+                &gConfig.iCombatViewArmy)), &cbData);
         RegQueryValueExA(key, g_prefCombatAutoCreatures, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_combatAutoCreatures)), &cbData);
+                &gConfig.AutoCreatures)), &cbData);
         RegQueryValueExA(key, g_prefCombatAutoSpells, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_combatAutoSpells)), &cbData);
+                &gConfig.AutoSpells)), &cbData);
         RegQueryValueExA(key, g_prefCombatCatapult, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_combatCatapult)), &cbData);
+                &gConfig.AutoCatapult)), &cbData);
         RegQueryValueExA(key, g_prefCombatBallista, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_combatBallista)), &cbData);
+                &gConfig.AutoBallista)), &cbData);
         RegQueryValueExA(key, g_prefCombatFirstAidTent, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_combatFirstAidTent)), &cbData);
+                &gConfig.AutoFirstAidTent)), &cbData);
         RegQueryValueExA(key, g_prefCombatSpeed, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_combatSpeed)), &cbData);
+                &gConfig.iCombatSpeed)), &cbData);
         RegQueryValueExA(key, g_prefMainGameShowMenu, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_windowConfig.m_showMenu)), &cbData);
+                &gConfig.wc.m_showMenu)), &cbData);
         RegQueryValueExA(key, g_prefMainGameX, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_windowConfig.m_x)), &cbData);
+                &gConfig.wc.m_x)), &cbData);
         RegQueryValueExA(key, g_prefMainGameY, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_windowConfig.m_y)), &cbData);
+                &gConfig.wc.m_y)), &cbData);
         RegQueryValueExA(key, g_prefMainGameFullScreen, NULL, &type,
             static_cast<BYTE*>(static_cast<void*>(
-                &gConfig.m_windowConfig.m_fullScreen)), &cbData);
+                &gConfig.wc.m_fullScreen)), &cbData);
 
         cbData = 350;
         getcwd(appPath, sizeof(appPath));
@@ -565,14 +565,14 @@ static void readPrefsFromRegistry()
         strcpy(gcRegCDRomPath, gcRegAppPath);
         RegCloseKey(key);
 
-        if (gConfig.m_windowConfig.m_x > getDesktopWidth() - 800)
-            gConfig.m_windowConfig.m_x = getDesktopWidth() - 800;
-        if (gConfig.m_windowConfig.m_y > getDesktopHeight() - 600)
-            gConfig.m_windowConfig.m_y = getDesktopHeight() - 600;
-        if (gConfig.m_windowConfig.m_x < 0)
-            gConfig.m_windowConfig.m_x = 0;
-        if (gConfig.m_windowConfig.m_y < 0)
-            gConfig.m_windowConfig.m_y = 0;
+        if (gConfig.wc.m_x > getDesktopWidth() - 800)
+            gConfig.wc.m_x = getDesktopWidth() - 800;
+        if (gConfig.wc.m_y > getDesktopHeight() - 600)
+            gConfig.wc.m_y = getDesktopHeight() - 600;
+        if (gConfig.wc.m_x < 0)
+            gConfig.wc.m_x = 0;
+        if (gConfig.wc.m_y < 0)
+            gConfig.wc.m_y = 0;
 
     }
     checkConfigFile();
@@ -588,10 +588,10 @@ void writePrefsToRegistry()
             &key) == ERROR_SUCCESS) {
         RegSetValueExA(key, g_prefMusicVolume, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_musicVolume)), 4);
+                &gConfig.musicOn)), 4);
         RegSetValueExA(key, g_prefSoundVolume, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_soundVolume)), 4);
+                &gConfig.soundOn)), 4);
         RegSetValueExA(key, g_prefLastMusicVolume, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gConfig.lastMusicVolume)), 4);
@@ -627,7 +627,7 @@ void writePrefsToRegistry()
                 &gConfig.WindowScrollSpeed)), 4);
         RegSetValueExA(key, g_prefBinkVideo, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_binkVideo)), 4);
+                &gConfig.PreferBink)), 4);
         RegSetValueExA(key, g_prefBlackoutComputer, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gConfig.BlackoutComputer)), 4);
@@ -648,52 +648,52 @@ void writePrefsToRegistry()
                 gConfig.cUniqueSystemID)), sizeof(gConfig.cUniqueSystemID));
         RegSetValueExA(key, g_prefNetworkDefaultName, 0, REG_SZ,
             static_cast<const BYTE*>(static_cast<const void*>(
-                gConfig.m_networkDefaultName)), sizeof(gConfig.m_networkDefaultName));
+                gConfig.cNetName)), sizeof(gConfig.cNetName));
         RegSetValueExA(key, g_prefAutosave, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
                 &gConfig.AutoSave)), 4);
         RegSetValueExA(key, g_prefShowCombatGrid, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_showCombatGrid)), 4);
+                &gConfig.bCombatShowEntireGrid)), 4);
         RegSetValueExA(key, g_prefShowCombatMouseHex, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_showCombatMouseHex)), 4);
+                &gConfig.bCombatShowMouseHex)), 4);
         RegSetValueExA(key, g_prefCombatShadeLevel, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_combatShadeLevel)), 4);
+                &gConfig.iCombatGridLevel)), 4);
         RegSetValueExA(key, g_prefCombatArmyInfoLevel, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_combatArmyInfoLevel)), 4);
+                &gConfig.iCombatViewArmy)), 4);
         RegSetValueExA(key, g_prefCombatAutoCreatures, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_combatAutoCreatures)), 4);
+                &gConfig.AutoCreatures)), 4);
         RegSetValueExA(key, g_prefCombatAutoSpells, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_combatAutoSpells)), 4);
+                &gConfig.AutoSpells)), 4);
         RegSetValueExA(key, g_prefCombatCatapult, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_combatCatapult)), 4);
+                &gConfig.AutoCatapult)), 4);
         RegSetValueExA(key, g_prefCombatBallista, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_combatBallista)), 4);
+                &gConfig.AutoBallista)), 4);
         RegSetValueExA(key, g_prefCombatFirstAidTent, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_combatFirstAidTent)), 4);
+                &gConfig.AutoFirstAidTent)), 4);
         RegSetValueExA(key, g_prefCombatSpeed, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_combatSpeed)), 4);
+                &gConfig.iCombatSpeed)), 4);
         RegSetValueExA(key, g_prefMainGameShowMenu, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_windowConfig.m_showMenu)), 4);
+                &gConfig.wc.m_showMenu)), 4);
         RegSetValueExA(key, g_prefMainGameX, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_windowConfig.m_x)), 4);
+                &gConfig.wc.m_x)), 4);
         RegSetValueExA(key, g_prefMainGameY, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_windowConfig.m_y)), 4);
+                &gConfig.wc.m_y)), 4);
         RegSetValueExA(key, g_prefMainGameFullScreen, 0, REG_DWORD,
             static_cast<const BYTE*>(static_cast<const void*>(
-                &gConfig.m_windowConfig.m_fullScreen)), 4);
+                &gConfig.wc.m_fullScreen)), 4);
         RegCloseKey(key);
     }
 }

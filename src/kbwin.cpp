@@ -90,7 +90,7 @@ static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
         if (!RegisterClassA(&appClass))
             return 0;
     }
-    if (gConfig.m_windowConfig.m_fullScreen) {
+    if (gConfig.wc.m_fullScreen) {
         windowStyle = WS_POPUP | WS_VISIBLE;
         windowExStyle = WS_EX_TOPMOST;
     } else {
@@ -100,11 +100,11 @@ static int appInit(HINSTANCE instance, HINSTANCE previousInstance, int sw)
     windowRect.top = windowRect.left = 0;
     windowRect.right = WINDOW_SCREEN_WIDTH;
     windowRect.bottom = WINDOW_SCREEN_HEIGHT;
-    AdjustWindowRect(&windowRect, windowStyle, gConfig.m_windowConfig.m_fullScreen == 0);
+    AdjustWindowRect(&windowRect, windowStyle, gConfig.wc.m_fullScreen == 0);
     g_hwndApp = CreateWindowExA(windowExStyle, g_appName, g_title, windowStyle,
-        gConfig.m_windowConfig.m_x, gConfig.m_windowConfig.m_y,
+        gConfig.wc.m_x, gConfig.wc.m_y,
         windowRect.right - windowRect.left, windowRect.bottom - windowRect.top,
-        NULL, gConfig.m_windowConfig.m_fullScreen ? NULL : gDefaultMenu, instance, NULL);
+        NULL, gConfig.wc.m_fullScreen ? NULL : gDefaultMenu, instance, NULL);
     if (!g_hwndApp)
         return 0;
     initGraphics();
@@ -139,10 +139,10 @@ static LRESULT CALLBACK appWndProc(HWND window, UINT message, WPARAM messagePara
             g_appWindowStyle = GetWindowLongA(g_hwndApp, GWL_STYLE);
             if (!(g_appWindowStyle & (WS_MINIMIZE | WS_MAXIMIZE)) && !gbClosingApp) {
                 immMouseWindowMoved();
-                if (!gConfig.m_windowConfig.m_fullScreen) {
+                if (!gConfig.wc.m_fullScreen) {
                     GetWindowRect(window, &g_rcAppWindow);
-                    gConfig.m_windowConfig.m_x = g_rcAppWindow.left;
-                    gConfig.m_windowConfig.m_y = g_rcAppWindow.top;
+                    gConfig.wc.m_x = g_rcAppWindow.left;
+                    gConfig.wc.m_y = g_rcAppWindow.top;
                     writePrefs();
                 }
             }
@@ -277,14 +277,14 @@ LRESULT appCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
             gpMouseManager->showSystemCursor(false);
             break;
         case KBWIN_MENU_HELP:
-            if (gConfig.m_windowConfig.m_fullScreen)
+            if (gConfig.wc.m_fullScreen)
                 SetForegroundWindow(GetDesktopWindow());
             WinHelpA(g_hwndApp,
                 DATA_COMPGEN(0x0067fa20, appCommandHelpFile, ".\\HEROES3.HLP"),
                 HELP_FINDER, 0);
             break;
         case KBWIN_MENU_FULLSCREEN:
-            if (!setFullScreenStatus(1 - gConfig.m_windowConfig.m_fullScreen))
+            if (!setFullScreenStatus(1 - gConfig.wc.m_fullScreen))
                 normalDialog(
                     DATA_COMPGEN(0x0067f9b8, appCommandColorModeText,
                         "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game."),
@@ -331,7 +331,7 @@ void kbChangeMenu(HMENU newMenu)
     else
         g_currMenu = newMenu;
     g_activeMenu = newMenu;
-    if (!gConfig.m_windowConfig.m_fullScreen) {
+    if (!gConfig.wc.m_fullScreen) {
         if (newMenu) {
             SetMenu(g_hwndApp, newMenu);
             DrawMenuBar(g_hwndApp);

@@ -8747,13 +8747,13 @@ int game::transmitSaveGame(int toWho, int thisPlayerDead,
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
 
-    saveGame(gConfig.m_scFile, false, false, !inGame, true);
+    saveGame(gConfig.cCurRemoteSend, false, false, !inGame, true);
 
     char fileName[351];
     sprintf(fileName,
             DATA_COMPGEN(0x00660358, processSearchFoundFormat, "%s%s"),
             DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"),
-            gConfig.m_scFile);
+            gConfig.cCurRemoteSend);
 
     if (inGame) {
         File file;
@@ -9356,7 +9356,7 @@ int game::receiveSaveGame(int fileSize, int fullGameCRC, int fromWho,
     sprintf(fileName,
             DATA_COMPGEN(0x00660358, processSearchFoundFormat, "%s%s"),
             DATA_COMPGEN(0x00677d88, dataDirectoryPrefix, ".\\DATA\\"),
-            gConfig.m_rcFile);
+            gConfig.cCurRemoteReceive);
     int handle = open(fileName,
                        _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
                        _S_IWRITE);

@@ -124,7 +124,7 @@ void BinkManager::openBink(int id, int x, int y, int w, int h, int loop,
                    bool useDirtyRects)
 {
     if (gbNoSound == 0 && gpSoundManager->ds != NULL
-        && gConfig.m_soundVolume != 0)
+        && gConfig.soundOn != 0)
         g_binkSound = 1;
     else
         g_binkSound = 0;

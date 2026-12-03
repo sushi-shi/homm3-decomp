@@ -90,7 +90,7 @@ enum ESoundBitsPerSample {
 };
 
 // The soundManager::ConvertVolume iVolumeType domain. Byte-proven:
-// 101 selects gConfig.m_musicVolume and every other value the sound
+// 101 selects gConfig.musicOn and every other value the sound
 // volume;
 // SetMusicVolume passes 101, MemorySample and ModifySample pass 100.
 // NAMES are unattested ordinal placeholders.

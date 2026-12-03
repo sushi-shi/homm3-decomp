@@ -503,8 +503,8 @@ int earlySetup()
     initMainClasses();
     unsigned char desktopOk = getDesktopInfo();
     readPrefs();
-    if (!gConfig.m_windowConfig.m_fullScreen && !desktopOk) {
-        gConfig.m_windowConfig.m_fullScreen = 1;
+    if (!gConfig.wc.m_fullScreen && !desktopOk) {
+        gConfig.wc.m_fullScreen = 1;
         writePrefs();
     }
     ResourceManager::SetPath(
@@ -1128,7 +1128,7 @@ int oldmain()
     g_chatMan.init();
 
     if (gbFirstTimeThrough && !gbNoCDRom) {
-        gConfig.m_binkVideo = 0;
+        gConfig.PreferBink = 0;
         videoPlay(27, 0, 0, 800, 600);
 
         // Numerator first, as retail orders it; see the oldmain note.
@@ -1149,7 +1149,7 @@ int oldmain()
             && giTestDecomp < 40
             && giTestBlit < 25
             && giTestRead < 10)
-            gConfig.m_binkVideo = 1;
+            gConfig.PreferBink = 1;
 
         if (g_lobbyLaunched)
             writePrefs();
@@ -1601,15 +1601,15 @@ static int doNewGame()
             strcpy(gpGame->m_setup.m_filename,
                    DATA_COMPGEN(0x0067f6e8, oldMainTutorialMap,
                                 "tutorial.tut"));
-            gConfig.m_showCombatMouseHex = 1;
-            gConfig.m_combatShadeLevel = 1;
+            gConfig.bCombatShowMouseHex = 1;
+            gConfig.iCombatGridLevel = 1;
 
             gpGame->resetGame(0, 0, NULL);
             incProgressBar(true);
 
             gpGame->player[0].isLocal = 1;
             gpGame->player[0].isHuman = 1;
-            strcpy(gpGame->player[0].m_name, gConfig.m_networkDefaultName);
+            strcpy(gpGame->player[0].m_name, gConfig.cNetName);
 
             for (int i = 0; i < NUM_PLAYERS; ++i) {
                 g_newMapStartingBonus[i] = 3;

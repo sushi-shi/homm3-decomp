@@ -587,8 +587,8 @@ int combatManager::open(int newPriority)
     SAMPLE2 sample;
 
     gpMouseManager->m_noChangePointer = 1;
-    int savedShowMouseHex = gConfig.m_showCombatMouseHex;
-    gConfig.m_showCombatMouseHex = 0;
+    int savedShowMouseHex = gConfig.bCombatShowMouseHex;
+    gConfig.bCombatShowMouseHex = 0;
     m_combatShowIt = 0;
     gpSoundManager->stopAllSamples(1);
     ResourceManager::del_Spr_from_Cache();  // DC cmbtmgr.cpp:599
@@ -671,7 +671,7 @@ int combatManager::open(int newPriority)
         CheckMenuItem(g_activeMenu, 0xb79c, 0);
         CheckMenuItem(g_activeMenu, 0xb79b, 0);
         gpWindowManager->updateScreen();
-        gConfig.m_showCombatMouseHex = savedShowMouseHex;
+        gConfig.bCombatShowMouseHex = savedShowMouseHex;
         gpMouseManager->m_noChangePointer = 0;
         gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         gpMouseManager->showPointer(false);
@@ -2527,7 +2527,7 @@ void combatManager::makeCreaturesVanish()
         gpWindowManager->fizzleForwardX(
             x, y, width, height,
             static_cast<int>(
-                combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 150.0f));
+                combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 150.0f));
     }
 }
 
@@ -2811,7 +2811,7 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
     SLimitData updateArea;
     updateArea = heroWindowManager::s_nullLimits;
     const int missilePeriod = static_cast<int>(
-        combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 100.0f);
+        combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
@@ -2909,7 +2909,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
     SLimitData updateArea = heroWindowManager::s_nullLimits;
     drawFrame(false, false, false, 0, true, false);
     const int arrowDelay = static_cast<int>(
-        combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 33.0f);
+        combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
     int frame = 0;
     for (int step = 0; step < nframes; step++) {
@@ -3023,7 +3023,7 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
     SLimitData updateArea = heroWindowManager::s_nullLimits;
     drawFrame(false, false, false, 0, true, false);
     const int arrowDelay = static_cast<int>(
-        combatManager::s_combatSpeedMod[gConfig.m_combatSpeed] * 33.0f);
+        combatManager::s_combatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
     for (int step = 0; step < nframes; step++) {
         unsigned long nextFrameTime = GameTime::get() + arrowDelay;

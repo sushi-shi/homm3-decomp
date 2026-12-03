@@ -176,40 +176,40 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     for (int music = MUSIC_VOLUME_0_ID; music <= MUSIC_VOLUME_9_ID; ++music)
         getWidget(music)->sendMessage(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.m_musicVolume + MUSIC_VOLUME_0_ID)->sendMessage(
+    getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.m_musicVolume + MUSIC_VOLUME_0_ID)->sendMessage(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.m_musicVolume);
+    getWidget(gConfig.musicOn + MUSIC_VOLUME_0_ID)->sendMessage(
+        widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
 
     for (int effects = EFFECTS_VOLUME_0_ID; effects <= EFFECTS_VOLUME_9_ID;
          ++effects)
         getWidget(effects)->sendMessage(
             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.m_soundVolume + EFFECTS_VOLUME_0_ID)->sendMessage(
+    getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-    getWidget(gConfig.m_soundVolume + EFFECTS_VOLUME_0_ID)->sendMessage(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.m_soundVolume);
+    getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->sendMessage(
+        widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
 
     highlightCombatSpeed();
     highlightGrid();
     highlightMovementShadow();
     highlightMouseShadow();
     getWidget(AUTO_CREATURES_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_combatAutoCreatures);
+        gConfig.AutoCreatures);
     getWidget(AUTO_SPELLS_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_combatAutoSpells);
+        gConfig.AutoSpells);
     getWidget(AUTO_CATAPULT_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_combatCatapult);
+        gConfig.AutoCatapult);
     getWidget(AUTO_BALLISTA_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_combatBallista);
+        gConfig.AutoBallista);
     getWidget(AUTO_FIRST_AID_TENT_ID)->sendMessage(
-        widget::WIDGET_SET_ICON_FRAME, gConfig.m_combatFirstAidTent);
+        widget::WIDGET_SET_ICON_FRAME, gConfig.AutoFirstAidTent);
     getWidget(CREATURE_INFO_STATS_ID)->sendMessage(
         widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_combatArmyInfoLevel == CREATURE_INFO_LEVEL_VERBOSE);
+        gConfig.iCombatViewArmy == CREATURE_INFO_LEVEL_VERBOSE);
     getWidget(CREATURE_INFO_SPELLS_ID)->sendMessage(
         widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_combatArmyInfoLevel == CREATURE_INFO_LEVEL_COMPACT);
+        gConfig.iCombatViewArmy == CREATURE_INFO_LEVEL_COMPACT);
     getWidget(ANIMATE_SPELLBOOK_ID)->sendMessage(
         widget::WIDGET_SET_ICON_FRAME, gConfig.AnimateSpellBook);
 
@@ -268,7 +268,7 @@ void TCombatOptionsWindow::highlightCombatSpeed()
     for (int speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
         getWidget(speed)->sendMessage(widget::WIDGET_CLEAR_STATUS,
             widget::WIDGET_DIMMED_NODRAW);
-    getWidget(gConfig.m_combatSpeed + ANIMATION_SPEED_0_ID)->sendMessage(
+    getWidget(gConfig.iCombatSpeed + ANIMATION_SPEED_0_ID)->sendMessage(
         widget::WIDGET_SET_STATUS, widget::WIDGET_DIMMED_NODRAW);
 }
 
@@ -278,7 +278,7 @@ MAC_ADDRESS(0x07d5e4, 0x34)
 void TCombatOptionsWindow::highlightGrid()
 {
     getWidget(VIEW_HEX_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_showCombatGrid);
+        gConfig.bCombatShowEntireGrid);
 }
 
 // E:\gamedcs\combatoptionswindow.cpp:254
@@ -287,7 +287,7 @@ MAC_ADDRESS(0x07d618, 0x34)
 void TCombatOptionsWindow::highlightMovementShadow()
 {
     getWidget(MOVEMENT_SHADOW_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_combatShadeLevel);
+        gConfig.iCombatGridLevel);
 }
 
 // E:\gamedcs\combatoptionswindow.cpp:265
@@ -296,7 +296,7 @@ MAC_ADDRESS(0x07d64c, 0x34)
 void TCombatOptionsWindow::highlightMouseShadow()
 {
     getWidget(SHADOW_CURSOR_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
-        gConfig.m_showCombatMouseHex);
+        gConfig.bCombatShowMouseHex);
 }
 
 // Original: UpdateCombatOptions(int bFirstUpdate), DC 0x68098,
@@ -357,32 +357,32 @@ static int combatOptionsWindowHandler(message& msg)
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_CREATURES_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatAutoCreatures);
+                        gConfig.AutoCreatures);
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_SPELLS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatAutoSpells);
+                        gConfig.AutoSpells);
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_CATAPULT_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatCatapult);
+                        gConfig.AutoCatapult);
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_BALLISTA_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatBallista);
+                        gConfig.AutoBallista);
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_FIRST_AID_TENT_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatFirstAidTent);
+                        gConfig.AutoFirstAidTent);
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::CREATURE_INFO_STATS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatArmyInfoLevel
+                        gConfig.iCombatViewArmy
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatArmyInfoLevel
+                        gConfig.iCombatViewArmy
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::ANIMATE_SPELLBOOK_ID)->sendMessage(
@@ -403,24 +403,24 @@ static int combatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::MUSIC_VOLUME_7_ID:
                 case TCombatOptionsWindow::MUSIC_VOLUME_8_ID:
                 case TCombatOptionsWindow::MUSIC_VOLUME_9_ID: {
-                    if (!gConfig.m_musicVolume && !gpSoundManager->ds) {
+                    if (!gConfig.musicOn && !gpSoundManager->ds) {
                         normalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         break;
                     }
-                    gConfig.m_musicVolume = id - TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
+                    gConfig.musicOn = id - TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
                     for (int music = TCombatOptionsWindow::MUSIC_VOLUME_0_ID;
                          music <= TCombatOptionsWindow::MUSIC_VOLUME_9_ID; ++music)
                         g_combatOptionsWindow->getWidget(music)->sendMessage(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-                    g_combatOptionsWindow->getWidget(gConfig.m_musicVolume
+                    g_combatOptionsWindow->getWidget(gConfig.musicOn
                             + TCombatOptionsWindow::MUSIC_VOLUME_0_ID)->sendMessage(
                         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-                    g_combatOptionsWindow->getWidget(gConfig.m_musicVolume
+                    g_combatOptionsWindow->getWidget(gConfig.musicOn
                             + TCombatOptionsWindow::MUSIC_VOLUME_0_ID)->sendMessage(
-                        widget::WIDGET_SET_ICON_FRAME, gConfig.m_musicVolume);
+                        widget::WIDGET_SET_ICON_FRAME, gConfig.musicOn);
                     gpSoundManager->adjustMusicVolumes();
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
@@ -437,26 +437,26 @@ static int combatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::EFFECTS_VOLUME_7_ID:
                 case TCombatOptionsWindow::EFFECTS_VOLUME_8_ID:
                 case TCombatOptionsWindow::EFFECTS_VOLUME_9_ID: {
-                    if (!gConfig.m_soundVolume && !gpSoundManager->ds) {
+                    if (!gConfig.soundOn && !gpSoundManager->ds) {
                         normalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         break;
                     }
-                    gConfig.m_soundVolume = id - TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
-                    gConfig.lastSoundVolume = gConfig.m_soundVolume;
+                    gConfig.soundOn = id - TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
+                    gConfig.lastSoundVolume = gConfig.soundOn;
                     for (int effects = TCombatOptionsWindow::EFFECTS_VOLUME_0_ID;
                          effects <= TCombatOptionsWindow::EFFECTS_VOLUME_9_ID;
                          ++effects)
                         g_combatOptionsWindow->getWidget(effects)->sendMessage(
                             widget::WIDGET_CLEAR_STATUS, widget::WIDGET_DRAWN);
-                    g_combatOptionsWindow->getWidget(gConfig.m_soundVolume
+                    g_combatOptionsWindow->getWidget(gConfig.soundOn
                             + TCombatOptionsWindow::EFFECTS_VOLUME_0_ID)->sendMessage(
                         widget::WIDGET_SET_STATUS, widget::WIDGET_DRAWN);
-                    g_combatOptionsWindow->getWidget(gConfig.m_soundVolume
+                    g_combatOptionsWindow->getWidget(gConfig.soundOn
                             + TCombatOptionsWindow::EFFECTS_VOLUME_0_ID)->sendMessage(
-                        widget::WIDGET_SET_ICON_FRAME, gConfig.m_soundVolume);
+                        widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
                     gpSoundManager->adjustSoundVolumes();
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
@@ -474,51 +474,51 @@ static int combatOptionsWindowHandler(message& msg)
                     break;
 
                 case TCombatOptionsWindow::AUTO_CREATURES_ID:
-                    gConfig.m_combatAutoCreatures ^= 1;
+                    gConfig.AutoCreatures ^= 1;
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_CREATURES_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatAutoCreatures);
+                        gConfig.AutoCreatures);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::AUTO_SPELLS_ID:
-                    gConfig.m_combatAutoSpells ^= 1;
+                    gConfig.AutoSpells ^= 1;
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_SPELLS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatAutoSpells);
+                        gConfig.AutoSpells);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::AUTO_CATAPULT_ID:
-                    gConfig.m_combatCatapult ^= 1;
+                    gConfig.AutoCatapult ^= 1;
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_CATAPULT_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatCatapult);
+                        gConfig.AutoCatapult);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::AUTO_BALLISTA_ID:
-                    gConfig.m_combatBallista ^= 1;
+                    gConfig.AutoBallista ^= 1;
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_BALLISTA_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatBallista);
+                        gConfig.AutoBallista);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::AUTO_FIRST_AID_TENT_ID:
-                    gConfig.m_combatFirstAidTent ^= 1;
+                    gConfig.AutoFirstAidTent ^= 1;
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_FIRST_AID_TENT_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatFirstAidTent);
+                        gConfig.AutoFirstAidTent);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
@@ -526,7 +526,7 @@ static int combatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::ANIMATION_SPEED_0_ID:
                 case TCombatOptionsWindow::ANIMATION_SPEED_1_ID:
                 case TCombatOptionsWindow::ANIMATION_SPEED_2_ID: {
-                    gConfig.m_combatSpeed =
+                    gConfig.iCombatSpeed =
                         id - TCombatOptionsWindow::ANIMATION_SPEED_0_ID;
                     g_combatOptionsWindow->highlightCombatSpeed();
                     prefsChanged = 1;
@@ -535,61 +535,61 @@ static int combatOptionsWindowHandler(message& msg)
                 }
 
                 case TCombatOptionsWindow::CREATURE_INFO_STATS_ID:
-                    if (gConfig.m_combatArmyInfoLevel
+                    if (gConfig.iCombatViewArmy
                             != TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE) {
-                        gConfig.m_combatArmyInfoLevel =
+                        gConfig.iCombatViewArmy =
                             TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE;
                         g_combatOptionsWindow->getWidget(
                             TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME, 0);
                     } else {
-                        gConfig.m_combatArmyInfoLevel = 0;
+                        gConfig.iCombatViewArmy = 0;
                     }
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::CREATURE_INFO_STATS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatArmyInfoLevel
+                        gConfig.iCombatViewArmy
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_VERBOSE);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID:
-                    if (gConfig.m_combatArmyInfoLevel
+                    if (gConfig.iCombatViewArmy
                             != TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT) {
-                        gConfig.m_combatArmyInfoLevel =
+                        gConfig.iCombatViewArmy =
                             TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT;
                         g_combatOptionsWindow->getWidget(
                             TCombatOptionsWindow::CREATURE_INFO_STATS_ID)
                             ->sendMessage(widget::WIDGET_SET_ICON_FRAME, 0);
                     } else {
-                        gConfig.m_combatArmyInfoLevel = 0;
+                        gConfig.iCombatViewArmy = 0;
                     }
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::CREATURE_INFO_SPELLS_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
-                        gConfig.m_combatArmyInfoLevel
+                        gConfig.iCombatViewArmy
                             == TCombatOptionsWindow::CREATURE_INFO_LEVEL_COMPACT);
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::VIEW_HEX_ID:
-                    gConfig.m_showCombatGrid ^= 1;
+                    gConfig.bCombatShowEntireGrid ^= 1;
                     g_combatOptionsWindow->highlightGrid();
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::MOVEMENT_SHADOW_ID:
-                    gConfig.m_combatShadeLevel ^= 1;
+                    gConfig.iCombatGridLevel ^= 1;
                     g_combatOptionsWindow->highlightMovementShadow();
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::SHADOW_CURSOR_ID:
-                    gConfig.m_showCombatMouseHex ^= 1;
+                    gConfig.bCombatShowMouseHex ^= 1;
                     g_combatOptionsWindow->highlightMouseShadow();
                     prefsChanged = 1;
                     g_combatOptionsWindow->m_prefsChanged = 1;
