@@ -8457,10 +8457,10 @@ void game::showHeroesLogo()
     gpAdvManager->m_heroLogoShowing = 1;
     heroLogo = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00677eb8, heroesLogoBitmapName, "aishield.pcx"));
-    x = gpAdvManager->advWindow->m_radarWidget->x;
-    y = gpAdvManager->advWindow->m_radarWidget->y;
-    w = gpAdvManager->advWindow->m_radarWidget->width;
-    h = gpAdvManager->advWindow->m_radarWidget->height;
+    x = gpAdvManager->advWindow->RadarWidget->x;
+    y = gpAdvManager->advWindow->RadarWidget->y;
+    w = gpAdvManager->advWindow->RadarWidget->width;
+    h = gpAdvManager->advWindow->RadarWidget->height;
     heroLogo->Draw(0, 0, w, h, gpWindowManager->screenBitmap, x, y, false);
     gpWindowManager->updateScreen(x, y, w, h);
     heroLogo->dispose();
@@ -8491,7 +8491,7 @@ void game::waitForPlayer(char* text, int playerId)
     gpAdvManager->advWindow->updateTownLocators(0, true, false);
     gpAdvManager->advWindow->updateQuestLogButton(true);
     gpAdvManager->advWindow->updateButtons(true, false);
-    gpAdvManager->advWindow->m_resourceDisplay->clear();
+    gpAdvManager->advWindow->ResourceDisplay->clear();
     showHeroesLogo();
     gpWindowManager->updateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);

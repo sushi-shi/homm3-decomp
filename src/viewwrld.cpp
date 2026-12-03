@@ -1685,7 +1685,7 @@ DC_ADDRESS(0x1962fc, 0x1e0)
 MAC_ADDRESS(0x209c38, 0x2a8)
 void TViewWorldWindow::updateRadar(int mrx, int mry, float radarDivisor)
 {
-    const widget* radar = gpAdvManager->advWindow->m_radarWidget;
+    const widget* radar = gpAdvManager->advWindow->RadarWidget;
     int rx = radar->x;
     int ry = radar->y;
     int rw = radar->width;

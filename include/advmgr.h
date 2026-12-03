@@ -590,9 +590,9 @@ public:
     // InMapArea independently proves MapWidget's retail offset and reads
     // its widget x/y/width/height fields. Dreamcast declares both
     // `const widget*`; every reader only takes the widget's bounds.
-    const widget* m_radarWidget;
-    const widget* m_mapWidget;
-    textWidget* m_chatTextWidget;  // +0x54, CompleteDraw's chat update target
+    const widget* RadarWidget;
+    const widget* MapWidget;
+    textWidget* ChatTextWidget;  // +0x54, CompleteDraw's chat update target
     // Retail heroWindow is 8 bytes wider than the Dreamcast base (0x4c
     // versus 0x44). Applying that independently proven shift to the DC
     // TAdventureMapWindow member roster puts chatEdit@0x50 at retail
@@ -601,17 +601,17 @@ public:
     // byte-proven textEntryWidget::bHasFocus field. Dreamcast's member roster
     // supplies the stronger source type CChatEdit*; Complete retains the same
     // inherited field offset.
-    CChatEdit* m_chatEdit;
+    CChatEdit* chatEdit;
     // UpdateResourceDisplay (0x403f00) calls through this +0x5c field.
-    class TResourceDisplay* m_resourceDisplay;
+    class TResourceDisplay* ResourceDisplay;
     class bitmapBackedTextWidget* m_rolloverTextWidget;  // +0x60
-    int m_topHero;
-    int m_topTown;
+    int topHero;
+    int topTown;
 
 private:
     // DC member name at +0x64; retail's independently proven 8-byte base
     // shift places it at +0x6c, exactly where animate_bottom_view reads it.
-    unsigned char m_animateInBackground;
+    unsigned char animate_in_background;
 
 public:
     // Dreamcast places three alignment bytes after animate_in_background.
@@ -629,7 +629,7 @@ public:
 
 private:
     // ClearBottomView (0x403ee0) owns and clears the pointer at +0x98.
-    class type_bottom_view_window* m_bottomView;
+    class type_bottom_view_window* bottom_view;
 
 public:
     // Complete-only owned popup state: Open constructs it and Close deletes

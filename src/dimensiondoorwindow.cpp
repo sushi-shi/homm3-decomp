@@ -22,7 +22,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
 {
     Widgets.reserve(2);
 
-    const widget* mapWidget = gpAdvManager->advWindow->m_mapWidget;
+    const widget* mapWidget = gpAdvManager->advWindow->MapWidget;
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
         mapWidget->width, mapWidget->height, 0, 1));
 
@@ -166,7 +166,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
 {
     Widgets.reserve(2);
 
-    const widget* mapWidget = gpAdvManager->advWindow->m_mapWidget;
+    const widget* mapWidget = gpAdvManager->advWindow->MapWidget;
     Widgets.push_back(new border(mapWidget->x, mapWidget->y,
         mapWidget->width, mapWidget->height, 0, 1));
 

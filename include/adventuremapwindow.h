@@ -9,7 +9,7 @@
 DC_ADDRESS(0x0bd0a0, 0x14)
 inline void TAdventureMapWindow::setBackgroundAnimation(unsigned char enable)
 {
-    m_animateInBackground = enable;
+    animate_in_background = enable;
 }
 
 class message;
