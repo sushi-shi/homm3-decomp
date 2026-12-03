@@ -93,16 +93,23 @@ def run(only_units: list[str] | None = None) -> DelinkResult:
 
     _build, _profiles, units = configure.load_manifest()
     TARGET_DIR.mkdir(parents=True, exist_ok=True)
-    copied, missing = 0, []
+    copied, missing, compile_only = 0, [], []
     for unit in units:
         name = unit["unit"]
         source = DELINK_DIR / f"{name}.c.obj"
-        if source.is_file():
+        if not source.is_file():
+            missing.append(name)
+        elif unit.get("compare", True) is False:
+            # A compile-only unit may still own data claims (dpnetwin's GUID,
+            # random_object_placer's editor claims), so the delinker writes
+            # an object for it; it is not a comparison target, and configure
+            # refuses one.
+            compile_only.append(name)
+        else:
             shutil.copy2(source, TARGET_DIR / f"{name}.c.obj")
             copied += 1
-        else:
-            missing.append(name)
-    expected = {f"{u['unit']}.c.obj" for u in units} - {f'{u}.c.obj' for u in missing}
+    expected = ({f"{u['unit']}.c.obj" for u in units}
+                - {f'{u}.c.obj' for u in missing + compile_only})
     for stale in TARGET_DIR.glob('*.c.obj'):
         if stale.name not in expected:
             stale.unlink()
