@@ -56,11 +56,12 @@ static const int g_spellGivingArtifacts[9] = {
 DATA(0x006939f8)
 static TArtifactTraits g_artifactTraitsStorage[kNumArtifacts];
 
-// Dreamcast original: aArtifactSlotTraitsImp, mangled in this file's
-// anonymous namespace without `static`
+// Dreamcast and Loki h3maped spelling ({anonymous}::aArtifactSlotTraitsImp),
+// mangled in this file's anonymous namespace without `static`
 // (`?aArtifactSlotTraitsImp@?%E:\gamedcs\artifact.cpp2645527351@@3PAUTArtifactSlotTraits@@A`).
+// Former project name g_artifactSlotTraitsStorage.
 DATA(0x00694bf8)
-TArtifactSlotTraits g_artifactSlotTraitsStorage[kNumArtifactSlots + 1];
+TArtifactSlotTraits aArtifactSlotTraitsImp[kNumArtifactSlots + 1];
 
 } // namespace
 
@@ -235,7 +236,7 @@ const TArtifactSlotMask g_artifactSlotMasks[15] = {
 VA_COMPGEN(0x0044cc00, 0x145, STATIC_CTOR, g_artifactSlotMasks)
 
 DATA(0x00660b64)
-const TArtifactSlotTraits (&akArtifactSlotTraits)[19] = g_artifactSlotTraitsStorage;
+const TArtifactSlotTraits (&akArtifactSlotTraits)[19] = aArtifactSlotTraitsImp;
 
 DATA(0x00660b68)
 const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = g_artifactTraitsStorage;
@@ -415,13 +416,13 @@ bool InitializeArtifactTraitsTable()
         const char* source = slotsSheet->GetRow(slot)[0];
         unsigned length = strlen(source) + 1;
         memcpy(destination, source, length);
-        g_artifactSlotTraitsStorage[slot].m_name = destination;
+        aArtifactSlotTraitsImp[slot].m_name = destination;
         destination += length;
 
         int mask = 0;
         while (!g_artifactSlotMasks[mask].test(slot))
             ++mask;
-        g_artifactSlotTraitsStorage[slot].m_type = mask;
+        aArtifactSlotTraitsImp[slot].m_type = mask;
     }
     return true;
 }

@@ -59,6 +59,12 @@ likely unblock it.
   - *Name probe:* Loki's `aArtifactTraitsImp`/`aArtifactSlotTraitsImp` for
     the two storage arrays still leaves a non-retail order, and gives 89.31
     (from 89.40).
+  - *Taken (2026-12-03, lane D2):* the slot-traits storage is now
+    `aArtifactSlotTraitsImp`, the spelling both Dreamcast and Loki h3maped
+    export. The later rule that pure renames are never blocked by score
+    (MAX resets, HIST keeps the peak) overrides the probe above. The
+    traits storage keeps its project name: Loki h3maped does not export
+    `aArtifactTraitsImp`.
   - *Also:* the 89.40 ↔ 89.36 movements follow the declaration offset
     (period 64, docs/vc6/handle-period.md), not `.bss` layout. On one tree
     the row also flipped between full rebuilds with byte-identical
