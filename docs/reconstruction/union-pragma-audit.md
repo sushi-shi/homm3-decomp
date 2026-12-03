@@ -883,12 +883,12 @@ auto-inline-off) and **67 unions**.
 
 Native marketplace ownership removes another union without changing any of
 the five affected objects' section bytes or relocation destinations. Restoring
-the DC-proven artifact getters and four ordinary `setupNewTrade` calls also
+the DC-proven artifact getters and four ordinary `SetupNewTrade` calls also
 retires tradpost's final depth fence. Its handler moves 90.6792% to 81.9322%
 while every other tradpost score stays fixed; the retained ratio body is exact
 and the old handler peak remains in HIST. The missing resource-arm call is a
 measured nested-inline budget residual, not a semantic change or a reason to
-flatten the helper again. The ordinary `countMarkets` and its recovered
+flatten the helper again. The ordinary `CountMarkets` and its recovered
 `HasBuilding` query are whole-object byte-neutral. See the
 [source families](../vc6/source-families.md#marketplace-ratio-accessor-and-setup-boundaries)
 for complete controls and native contract tests. The full build passes at

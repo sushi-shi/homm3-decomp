@@ -214,7 +214,7 @@ int netValueOfLocation(hero* current_hero,
                        searchArray* search_array);
 const std::bitset<kNumTownTypes>& getAngelicAllianceAlignments();
 int CanBuy(const town* currTown, int buildingId);
-double getTradeRatio(EGameResource source, EGameResource dest,
+double get_trade_ratio(EGameResource source, EGameResource dest,
                      double efficiency);
 
 // DC source63 has the global initializer's generated call to its ordinary
@@ -565,7 +565,7 @@ void type_AI_player::calculateDemand()
             }
         }
         resource_value[valueResource] = average_value
-            * getMarketValue(EGameResource(valueResource));
+            * get_market_value(EGameResource(valueResource));
         player->ai.resource_value[valueResource] = resource_value[valueResource];
     }
 
@@ -1160,11 +1160,11 @@ bool type_AI_player::canTradeResources(const int* cost, int* supply,
         if (supply[i] > 0) {
             EGameResource resource = H3_ENUM_DECODE(EGameResource, i);
             marketValue = static_cast<long>(
-                getMarketValue(resource) * supply[i]
+                get_market_value(resource) * supply[i]
                 * efficiency + marketValue);
         } else if (supply[i] != 0) {
             long onHand = player->resources[i];
-            long value = getMarketValue(EGameResource(i));
+            long value = get_market_value(EGameResource(i));
             for (unsigned int j = 0; j < trade_qty.size(); ++j) {
                 if (trade_qty[j] * cost[i] > onHand) {
                     baseCost[j] += (trade_qty[j] * cost[i] - onHand)
@@ -1251,7 +1251,7 @@ void type_AI_player::doResourceTrade(int* supply)
         for (int dest = 0; dest < NUM_RESOURCES; ++dest) {
             if (supply[dest] >= 0)
                 continue;
-            double ratio = getTradeRatio(H3_ENUM_DECODE(EGameResource, source),
+            double ratio = get_trade_ratio(H3_ENUM_DECODE(EGameResource, source),
                                          H3_ENUM_DECODE(EGameResource, dest),
                                          efficiency);
             long traded = static_cast<long>(0.99999 - supply[dest] * ratio);

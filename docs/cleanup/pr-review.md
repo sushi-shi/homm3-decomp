@@ -237,7 +237,7 @@ losses**. The corrected #191 experiment's command loss is separately recorded.
 | #206 | `customcampaign` | `rehomeCampaignHeroSetup` 99.9526 → 100; `completeCurrentMap` 99.9847 → 100 |
 | #207 | `singleselectionwindow` | `finish` 87.0155 → 100; `getHeaders` 94.7119 → 100; `setNewPlayerSlot` 98.8866 → 100; collateral `onMapFileNameMsg` 91.1860 → 96.6777 (still non-exact) |
 | #208 | `systemoptionswindow` | Constructor 98.3461 → 100 |
-| #209 | `tradpost` | `TGiveResourceWindow::update` 99.9819 → 100 |
+| #209 | `tradpost` | `TGiveResourceWindow::Update` 99.9819 → 100 |
 | #210 | `rmg` | `initializeZones` 96.6803 → 100; `placeZoneTreasures` 99.9892 → 100 |
 | #215 | Coordinator nine-unit context | `recenterZone` 95.5000 → 100 (game) |
 

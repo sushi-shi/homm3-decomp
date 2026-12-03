@@ -5085,7 +5085,7 @@ int townManager::main(message& msg)
                     goto building_popup;
                 else if (g_currentPlayer->isLocalHuman()
                            && currTown->playerOwner == g_netLocalGamePos) {
-                    doMarketplace();
+                    DoMarketplace();
                     townBank->Update(true, true);
                     resetStrips();
                 }
@@ -5115,7 +5115,7 @@ int townManager::main(message& msg)
                     showBuildingInfo(code, 1);
                 } else switch (currTown->townType) {
                 case TOWN_STRONGHOLD:
-                    doFreelancersGuild(currTown);
+                    DoFreelancersGuild(currTown);
                     townBank->Update(true, true);
                     resetStrips();
                     break;
@@ -5197,7 +5197,7 @@ int townManager::main(message& msg)
                     case TOWN_TOWER:
                     case TOWN_DUNGEON:
                     case TOWN_CONFLUX:
-                        doArtifactMerchants();
+                        DoArtifactMerchants();
                         townBank->Update(true, true);
                         resetStrips();
                         break;

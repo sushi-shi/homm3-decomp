@@ -4,7 +4,7 @@ mac_section = 1
 mac_offset = 0x5856a
 mac_size = 5
 sha256 = "6ba9e98ee41d90eead55775f37c624d3b16ab8f1783fb400ee5e8fd09d1914d0"
-evidence = "Native TBuyArtifactWindow::update loads TOC 1+0x33d4 -> 1+0x5856a into r29 at 0x1f6b88 and passes it as the reciprocal-price sprintf format at 0x1f7194. Its complete five-byte payload is 1/%d followed by NUL, exactly the candidate local literal @7458. This is the only full occurrence in the initialized section."
+evidence = "Native TBuyArtifactWindow::Update loads TOC 1+0x33d4 -> 1+0x5856a into r29 at 0x1f6b88 and passes it as the reciprocal-price sprintf format at 0x1f7194. Its complete five-byte payload is 1/%d followed by NUL, exactly the candidate local literal @7458. This is the only full occurrence in the initialized section."
 
 [[data]]
 retail_va = 0x0068c4a0
@@ -13,7 +13,7 @@ mac_section = 1
 mac_offset = 0x583e0
 mac_size = 32
 sha256 = "e243a9090b52bac5b28e8a3b1b6b0f4dac291a863f981ef2dac28a1d3b12ad76"
-evidence = "The full eight-int resource value-widget Y table matches Windows initialized data at 0x68c4a0 and Mac data 1+0x583e0: 230,230,230,309,309,309,388,497; 497 is the Y of the constructors' bottom text widgets. Native TBuyArtifactWindow::update loads TOC 1+0x33d8 into r28 at 0x1f6b8c and indexed entry at 0x1f70b0 before the WIDGET_SET_Y broadcast at 0x1f70b8. Candidate source owns the same initialized payload."
+evidence = "The full eight-int resource value-widget Y table matches Windows initialized data at 0x68c4a0 and Mac data 1+0x583e0: 230,230,230,309,309,309,388,497; 497 is the Y of the constructors' bottom text widgets. Native TBuyArtifactWindow::Update loads TOC 1+0x33d8 into r28 at 0x1f6b8c and indexed entry at 0x1f70b0 before the WIDGET_SET_Y broadcast at 0x1f70b8. Candidate source owns the same initialized payload."
 
 [[data]]
 retail_va = 0x0068c4c0
@@ -22,7 +22,7 @@ mac_section = 1
 mac_offset = 0x58400
 mac_size = 32
 sha256 = "7dc2e06c803c91dd42bf17a8a52f03cfb42a73acf2d6928696bfac2c23322720"
-evidence = "The initialized eight-int creature quantity-widget Y table agrees at Windows 0x68c4c0 and Mac 1+0x58400: 191,191,191,289,289,289,387,518; 518 is the Y of the sell-creature window's bottom text widget. Native TSellCreatureWindow::update retains resource-row base 1+0x583e0 in r28 at 0x1f7984; its creature WIDGET_SET_Y arm adds index*4 at 0x1f7f74 and loads +0x20 at 0x1f7f78 before broadcast. This explicitly proves the adjacent second table rather than admitting a payload-only guess."
+evidence = "The initialized eight-int creature quantity-widget Y table agrees at Windows 0x68c4c0 and Mac 1+0x58400: 191,191,191,289,289,289,387,518; 518 is the Y of the sell-creature window's bottom text widget. Native TSellCreatureWindow::Update retains resource-row base 1+0x583e0 in r28 at 0x1f7984; its creature WIDGET_SET_Y arm adds index*4 at 0x1f7f74 and loads +0x20 at 0x1f7f78 before broadcast. This explicitly proves the adjacent second table rather than admitting a payload-only guess."
 
 [[data]]
 retail_va = 0x6aaa90
@@ -32,7 +32,7 @@ mac_section = 1
 mac_offset = 0x5ab8
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static selected artifact/resource index has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::update uses direct TOC storage 1+0x5ab8: 0x1f6bb4 tests -1; 0x1f6c74 indexes the resource-name table. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "Source-owned static selected artifact/resource index has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5ab8: 0x1f6bb4 tests -1; 0x1f6c74 indexes the resource-name table. Same-TU UDATA identity only; this does not supply runtime values."
 
 [[data]]
 retail_va = 0x6aaacc
@@ -42,7 +42,7 @@ mac_section = 1
 mac_offset = 0x5ab4
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static left artifact slot has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::update uses direct TOC storage 1+0x5ab4: 0x1f6bec tests -1; 0x1f6c54 indexes the market-artifact list. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "Source-owned static left artifact slot has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5ab4: 0x1f6bec tests -1; 0x1f6c54 indexes the market-artifact list. Same-TU UDATA identity only; this does not supply runtime values."
 
 [[data]]
 retail_va = 0x6aaa80
@@ -52,7 +52,7 @@ mac_section = 1
 mac_offset = 0x5a88
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static inverted trade ratio flag has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::update uses direct TOC storage 1+0x5a88: 0x1f6bf8 selects quantity one versus the give-quantity value. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "Source-owned static inverted trade ratio flag has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5a88: 0x1f6bf8 selects quantity one versus the give-quantity value. Same-TU UDATA identity only; this does not supply runtime values."
 
 [[data]]
 retail_va = 0x6aaac0
@@ -62,7 +62,7 @@ mac_section = 1
 mac_offset = 0x5aac
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static give quantity has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::update uses direct TOC storage 1+0x5aac: 0x1f6c0c retains the units-per-trade value in r24. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "Source-owned static give quantity has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5aac: 0x1f6c0c retains the units-per-trade value in r24. Same-TU UDATA identity only; this does not supply runtime values."
 
 [[data]]
 retail_va = 0x6aaab0
@@ -72,7 +72,7 @@ mac_section = 1
 mac_offset = 0x5ab0
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static right trade amount has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::update uses direct TOC storage 1+0x5ab0: 0x1f6e14 gates the buy button; 0x1f6f74 passes it to the amount formatter. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "Source-owned static right trade amount has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5ab0: 0x1f6e14 gates the buy button; 0x1f6f74 passes it to the amount formatter. Same-TU UDATA identity only; this does not supply runtime values."
 
 [[data]]
 retail_va = 0x6aaa74
@@ -82,7 +82,7 @@ mac_section = 1
 mac_offset = 0x5a6c
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static market artifact-list pointer has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::update uses direct TOC storage 1+0x5a6c: 0x1f6c5c loads it before the left-slot artifact name lookup. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "Source-owned static market artifact-list pointer has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5a6c: 0x1f6c5c loads it before the left-slot artifact name lookup. Same-TU UDATA identity only; this does not supply runtime values."
 
 [[data]]
 retail_va = 0x6aaaac
@@ -92,7 +92,7 @@ mac_section = 1
 mac_offset = 0x5a7c
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static left-denominated ratio flag has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::update uses direct TOC storage 1+0x5a7c: 0x1f6ca0 selects accepted/instructions text IDs 163/164. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "Source-owned static left-denominated ratio flag has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5a7c: 0x1f6ca0 selects accepted/instructions text IDs 163/164. Same-TU UDATA identity only; this does not supply runtime values."
 
 [[data]]
 retail_va = 0x6aaac4
@@ -102,7 +102,7 @@ mac_section = 1
 mac_offset = 0x5a84
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static market source enum has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::update uses direct TOC storage 1+0x5a84: 0x1f6d18 dispatches subtitle source cases zero, one and two. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "Source-owned static market source enum has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5a84: 0x1f6d18 dispatches subtitle source cases zero, one and two. Same-TU UDATA identity only; this does not supply runtime values."
 
 [[data]]
 retail_va = 0x678344
@@ -111,7 +111,7 @@ mac_section = 1
 mac_offset = 0x43270
 mac_size = 44
 sha256 = "c9edb0dbebe5d1cd52fdb41a06d36122a4a62f61e02a22dccf5458c5e88f8f57"
-evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x678344 and pinned Mac payload1+0x43270. The owning retained computeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f8280 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
+evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x678344 and pinned Mac payload1+0x43270. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f8280 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
 
 [[data]]
 retail_va = 0x678370
@@ -120,7 +120,7 @@ mac_section = 1
 mac_offset = 0x4329c
 mac_size = 44
 sha256 = "4fe572a6c80bb5eca020d18e335fd0f20e4061fc999ee8cf844292308efa3749"
-evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x678370 and pinned Mac payload1+0x4329c. The owning retained computeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f83c8 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
+evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x678370 and pinned Mac payload1+0x4329c. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f83c8 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
 
 [[data]]
 retail_va = 0x67839c
@@ -129,7 +129,7 @@ mac_section = 1
 mac_offset = 0x432c8
 mac_size = 44
 sha256 = "4723b338c666efa694657313899949a90843c95cd391a88c880f167b8126e360"
-evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x67839c and pinned Mac payload1+0x432c8. The owning retained computeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f85f4 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
+evidence = "All eleven float initializers agree with the Windows initialized-data payload at 0x67839c and pinned Mac payload1+0x432c8. The owning retained ComputeTradeRatios helper loads this table through a reviewed TOC pointer at 0x1f85f4 and indexes it by g_marketCount. Ordinary initialized storage, not a synthesized compiler-control literal."
 
 [[data]]
 retail_va = 0x006aaa98
@@ -139,7 +139,7 @@ mac_section = 1
 mac_offset = 0x5a80
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static g_marketCount is the index capped at ten by countMarkets. Native TBuyArtifactWindow::computeTradeRatios reads direct zero-initialized storage1+0x5a80 at0x1f83b4, shifts it by two at0x1f83c0 and selects one float from the eleven-element artifact-purchase efficiency table at0x1f83d4. Same-TU UDATA identity only."
+evidence = "Source-owned static g_marketCount is the index capped at ten by CountMarkets. Native TBuyArtifactWindow::ComputeTradeRatios reads direct zero-initialized storage1+0x5a80 at0x1f83b4, shifts it by two at0x1f83c0 and selects one float from the eleven-element artifact-purchase efficiency table at0x1f83d4. Same-TU UDATA identity only."
 
 [[data]]
 retail_va = 0x68c480
@@ -148,7 +148,7 @@ mac_section = 1
 mac_offset = 0x583c0
 mac_size = 16
 sha256 = "77b2f33dc7d4cb7e6debedb72e7c624c7ef6187044e76f5c154ff3bebbb3cdbc"
-evidence = "Both retail payloads prove g_marketValues has a zero sentinel followed by seven unsigned-short resource values. Native getMarketValue0x1f8144/0x1f8150 loads the table base then the index*2+2 element. Windows folds +2 into the absolute operand (the retained getMarketValue body uses0x68c482). The source now owns the complete initialized sixteen-byte table and its ordinary +1 index."
+evidence = "Both retail payloads prove g_marketValues has a zero sentinel followed by seven unsigned-short resource values. Native getMarketValue0x1f8144/0x1f8150 loads the table base then the index*2+2 element. Windows folds +2 into the absolute operand (the retained get_market_value body uses0x68c482). The source now owns the complete initialized sixteen-byte table and its ordinary +1 index."
 
 [[data]]
 retail_va = 0x68c490
@@ -205,7 +205,7 @@ mac_section = 1
 mac_offset = 0x5a68
 mac_size = 1
 sha256 = "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
-evidence = "Native TBuyArtifactWindow::update passes the empty NUL string through direct TOC1+0x5a68 at0x1f71a4 before sprintf0x1f71a8. The candidate anonymous literal @7459 is the same complete one-byte empty string."
+evidence = "Native TBuyArtifactWindow::Update passes the empty NUL string through direct TOC1+0x5a68 at0x1f71a4 before sprintf0x1f71a8. The candidate anonymous literal @7459 is the same complete one-byte empty string."
 
 [[data]]
 retail_va = 0x6aaa78
@@ -243,7 +243,7 @@ mac_section = 1
 mac_offset = 0x5af8
 mac_size = 4
 sha256 = "de620abd6d3615746360c1d15ce3a56291236d37424124054a49d25e947ffc4d"
-evidence = "Native TSellArtifactWindow::computeTradeRatios loads direct float1.0 at1f8530 and again1f8544 for the minimum output clamp. Its complete pinned4byte payload3f800000 matches the candidate emitted constant; no guessed destination."
+evidence = "Native TSellArtifactWindow::ComputeTradeRatios loads direct float1.0 at1f8530 and again1f8544 for the minimum output clamp. Its complete pinned4byte payload3f800000 matches the candidate emitted constant; no guessed destination."
 
 [[data]]
 retail_va = 0x006994fc
@@ -253,4 +253,4 @@ mac_section = 1
 mac_offset = 0x528934
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Canonical external town-manager pointer gpTownManager, owned by KB. Native TTradeResourceWindow::update loads TOC1+978 -> storage1+528934 into r25 at1f5b10;1f5ef0/ef4 dereferences the cell and manager's townToView+38, then town type+4 is compared to2/5. The same manager/town chain feeds the building17 bitset check1f5f18..58 and building21 check in the following arm. Pinned external storage is four zero bytes; initializer and pointee are not scored."
+evidence = "Canonical external town-manager pointer gpTownManager, owned by KB. Native TTradeResourceWindow::Update loads TOC1+978 -> storage1+528934 into r25 at1f5b10;1f5ef0/ef4 dereferences the cell and manager's townToView+38, then town type+4 is compared to2/5. The same manager/town chain feeds the building17 bitset check1f5f18..58 and building21 check in the following arm. Pinned external storage is four zero bytes; initializer and pointee are not scored."

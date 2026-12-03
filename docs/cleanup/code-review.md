@@ -328,7 +328,7 @@ image; none of these files or headers reaches the editor images.
 | `singleselectionwindow.h` | `SSW_FILTER_PLAYERS/HUMANS/TEAMS/VERSION/CATEGORY/DURATION_*`, `SSW_FILTER_MAP_*`, `SSW_FILTER_OPTIONS`, `SSW_RANDOM_MAPS` | `SSW_RANDOM_MAP_HUMANS/HUMAN_TEAMS/COMPUTERS/COMPUTER_TEAMS/WATER/MONSTERS_*`, `SSW_RANDOM_MAP_SIZE_*`, `SSW_RANDOM_MAP_UNDERGROUND`, `SSW_RANDOM_MAP_OPTIONS`, `SSW_SHOW_RANDOM_MAPS` | the m_randomMapOptions field each arm writes; createRandomMapOptionWidgets |
 | `singleselectionwindow.cpp` | setupAdvancedOptions' thirteen widget pointers (playerName, townButton, heroIcon, ...) | the roles of their ids (typeText, flagButton, bonusPrev, ...) | constructor; DC records only i, nextColor, strNbr |
 
-`TTradeResourceWindow::update` (non-exact, CUR = MAX 99.7801) changed only
+`TTradeResourceWindow::Update` (non-exact, CUR = MAX 99.7801) changed only
 by the renamed enumerators; its CUR held.
 
 ### Other adopted changes
@@ -353,7 +353,7 @@ by the renamed enumerators; its CUR held.
 | Site | Bug |
 | --- | --- |
 | `multiplayerwindow.cpp` `GetIPAddress` | failure returns leave the socket open and WinSock started; `gethostbyname` used unchecked |
-| `tradpost.cpp` `TSellArtifactWindow::computeTradeRatios` | backpack index ignores `g_backpackStart` (the sale and the widgets apply it): a scrolled backpack is priced from the unscrolled row |
+| `tradpost.cpp` `TSellArtifactWindow::ComputeTradeRatios` | backpack index ignores `g_backpackStart` (the sale and the widgets apply it): a scrolled backpack is priced from the unscrolled row |
 | `singleselectionwindow.cpp` `generateRandomMap` | clamps computer teams to the human count instead of `computerPlayerCount` |
 
 ### Findings not applied (batch 4)
@@ -364,7 +364,7 @@ by the renamed enumerators; its CUR held.
 | `sacrifice_window` `updateAllSlots` | `>= 2 ? 19 : 18` | its `MAC_ABSTRACTION_FROM` line pins the current token hash |
 | `sacrifice_window` `g_deathCreature[145]` | Complete creature count has no game-wide name | rmg.h's `RMG_CREATURE_TYPE_COUNT` became Dreamcast `kNumCreatureTypes` (armygrp.h) in round 18: a lead for this extent |
 | `tradpost` give/sell-creature `update` | one `int widgetOff = 6` serves as the WIDGET_CLEAR_STATUS command and as the ACTIVE\|DRAWN mask | a single local in exact code; renaming or splitting is codegen-relevant |
-| `tradpost` `TSellCreatureWindow::update` | the `resource` loop indexes army slots on its first side | retail (NUM_RESOURCES == ARMY_GROUP_SLOT_COUNT) |
+| `tradpost` `TSellCreatureWindow::Update` | the `resource` loop indexes army slots on its first side | retail (NUM_RESOURCES == ARMY_GROUP_SLOT_COUNT) |
 | `singleselectionwindow` | `GENERAL_TEXT_RANDOM_HERO` (523) also captions random towns and bonuses: the row is likely plain "Random" | textresource.h rename reaches every image; not measured |
 | `singleselectionwindow` | `getDisplayFace` reads the custom portrait it has just found to be -1 (getHeroInPos reads the hero id); random-town draw uses the random-hero bitmap's size; `beginSavedGame` repeats a two-line block; `onNameClick` null-tests then dereferences; `onBadVersionMsg` passes 20000 as the dialog x | retail; noted at the first site only |
 | `singleselectionwindow` `setNewPlayerSlot`, `getCommonGameVersion` | bare `{ for ... }` blocks | lever-like; untouched |

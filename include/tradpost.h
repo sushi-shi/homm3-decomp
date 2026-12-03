@@ -159,32 +159,32 @@ class slider;
 // byte primitive in their dossiers is lowered bool, not an unsigned-char
 // source contract. Keep the recovered bool interface across the family.
 class TTradeResourceWindow : public CAdvPopup {
-    void setWidgetOn(short id);
-    void setWidgetOff(short id);
-    void setWidgetDisabled(short id);
-    void setupNewTrade();
+    void SetWidgetOn(short id);
+    void SetWidgetOff(short id);
+    void SetWidgetDisabled(short id);
+    void SetupNewTrade();
     slider* m_resourceSlider;   // +0x60, set by the ctor (TradeResourceSlider)
     int m_lastHoverId;          // +0x64, last widget the hover handler rolled over
     // Dreamcast tradpost.cpp:2181, original ComputeTradeRatios (private).
-    void computeTradeRatios(int inLeftResource, int inRightResource,
+    void ComputeTradeRatios(int inLeftResource, int inRightResource,
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
 
 public:
     TTradeResourceWindow(int x2, int y2);
-    void update(bool bUpdate);
-    void setRolloverText(int codeY);
+    void Update(bool bUpdate);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TTradeResourceWindow();
 };
 SIZE(TTradeResourceWindow, 0x68);
 
 class TGiveResourceWindow : public CAdvPopup {
-    void setWidgetOn(short id);
-    void setWidgetOff(short id);
-    void setWidgetDisabled(short id);
-    void setupNewTrade();
-    void computeTradeRatios(int inLeftResource, int inRightResource,
+    void SetWidgetOn(short id);
+    void SetWidgetOff(short id);
+    void SetWidgetDisabled(short id);
+    void SetupNewTrade();
+    void ComputeTradeRatios(int inLeftResource, int inRightResource,
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
 public:
@@ -203,27 +203,27 @@ public:
     int m_lastHoverId;          // +0x88, last widget the hover handler rolled over
 
     TGiveResourceWindow(int x2, int y2);
-    void update(bool bUpdate);
-    void setRolloverText(int codeY);
+    void Update(bool bUpdate);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TGiveResourceWindow();
 };
 SIZE(TGiveResourceWindow, 0x8c);
 
 class TBuyArtifactWindow : public CAdvPopup {
-    void setWidgetOn(short id);
-    void setWidgetOff(short id);
-    void setWidgetDisabled(short id);
-    void setupNewTrade();
-    void computeTradeRatios(int inLeftResource, int inRightResource,
+    void SetWidgetOn(short id);
+    void SetWidgetOff(short id);
+    void SetWidgetDisabled(short id);
+    void SetupNewTrade();
+    void ComputeTradeRatios(int inLeftResource, int inRightResource,
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
     int m_lastHoverId;          // +0x60, last widget the hover handler rolled over
 
 public:
     TBuyArtifactWindow(int x2, int y2);
-    void update(bool bUpdate);
-    void setRolloverText(int codeY);
+    void Update(bool bUpdate);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TBuyArtifactWindow();
 };
@@ -234,24 +234,24 @@ private:
     int m_lastHoverId;          // +0x60, last widget the hover handler rolled over
     // Original SetWidgetOn/Off/Disabled and ComputeTradeRatios publics
     // encode AAAX: private ordinary helpers, as in the other market windows.
-    void setWidgetOn(short id);
-    void setWidgetOff(short id);
-    void setWidgetDisabled(short id);
-    void computeTradeRatios(int inLeftResource, int inRightResource,
+    void SetWidgetOn(short id);
+    void SetWidgetOff(short id);
+    void SetWidgetDisabled(short id);
+    void ComputeTradeRatios(int inLeftResource, int inRightResource,
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
-    void setupNewTrade();
-    void updateMarketBackpack();
-    void incrementBackpackStart();
-    void decrementBackpackStart();
+    void SetupNewTrade();
+    void UpdateMarketBackpack();
+    void increment_backpack_start();
+    void decrement_backpack_start();
     // Original ?update_sell_artifact_widget@TSellArtifactWindow@@AAAXAAUmessage@@J@Z
     // proves a private ordinary helper and a mutable message reference.
-    void updateSellArtifactWidget(message& msg, long i);
+    void update_sell_artifact_widget(message& msg, long i);
 
 public:
     TSellArtifactWindow(int x2, int y2);
-    void update(bool bUpdate);
-    void setRolloverText(int codeY);
+    void Update(bool bUpdate);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TSellArtifactWindow();
 };
@@ -261,33 +261,33 @@ class TSellCreatureWindow : public CAdvPopup {
 private:
     // Original SetWidgetOn/Off/Disabled and ComputeTradeRatios publics
     // encode AAAX: private ordinary helpers, as in the other market windows.
-    void setWidgetOn(short id);
-    void setWidgetOff(short id);
-    void setWidgetDisabled(short id);
-    void computeTradeRatios(int inLeftResource, int inRightResource,
+    void SetWidgetOn(short id);
+    void SetWidgetOff(short id);
+    void SetWidgetDisabled(short id);
+    void ComputeTradeRatios(int inLeftResource, int inRightResource,
                             int* iInTradeRatio, int* bInLeftDenominated,
                             int* iInMaxUnitsToTrade);
-    void setupNewTrade();
+    void SetupNewTrade();
     slider* m_creatureSlider;   // +0x60, set by the ctor (SellCreatureSlider)
     int m_lastHoverId;          // +0x64, last widget the hover handler rolled over
 
 public:
     TSellCreatureWindow(int x2, int y2);
-    void update(bool bUpdate);
-    void setRolloverText(int codeY);
+    void Update(bool bUpdate);
+    void SetRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TSellCreatureWindow();
 };
 SIZE(TSellCreatureWindow, 0x68);
 
-long getMarketValue(EGameResource resource);
+long get_market_value(EGameResource resource);
 
-void doTradingPost();
-void doMarketplace();
-void doArtifactMerchants();
+void DoTradingPost();
+void DoMarketplace();
+void DoArtifactMerchants();
 void doFreelancersGuild(hero* inHero);
-void doFreelancersGuild(town* currentTown);
-void doBlackMarket(hero* inHero, TArtifact* blackArtifacts);
+void DoFreelancersGuild(town* currentTown);
+void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts);
 
 // Retail .data 0x678344. The public retail name carries this spelling;
 // calculate_demand indexes entries 1..10 after clamping the number of

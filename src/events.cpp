@@ -4443,7 +4443,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             aiVisitBlackMarket(current_hero,
                                   &gpGame->BlackMarkets[cell->m_extraInfo]);
         else
-            doBlackMarket(current_hero,
+            DoBlackMarket(current_hero,
                           gpGame->BlackMarkets[cell->m_extraInfo].artifacts);
         break;
     case BOAT:
@@ -4909,7 +4909,7 @@ void advManager::dispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     case TRADING_POST:
         if (human_player)
-            doTradingPost();
+            DoTradingPost();
         break;
     case TRAINING_GROUNDS:
         doEventTrainingGrounds(current_hero, cell, human_player);

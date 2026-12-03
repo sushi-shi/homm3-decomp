@@ -817,11 +817,11 @@ and arrays whose direct Mac TOC accesses cannot yet be modeled honestly.
 The pair and data coordinates remain ignored proposals; Windows is unchanged
 at 96.4609%, with 29/29 CFG blocks and 17/17 calls.
 
-`TSellCreatureWindow::update` has a reviewed, ignored Mac proposal at
+`TSellCreatureWindow::Update` has a reviewed, ignored Mac proposal at
 0:0x1f7964..0x1f8144 (2016 bytes). The canonical source compiles to a
 2164-byte Mac body and both sides have 63 direct calls, but one branch calls
-`setWidgetOff` four times on Mac where the Windows source calls
-`setWidgetDisabled`. The helper bodies distinguish their message codes, so
+`SetWidgetOff` four times on Mac where the Windows source calls
+`SetWidgetDisabled`. The helper bodies distinguish their message codes, so
 the branch is a genuine port difference. Windows stays 98.7522%, with
 52/52 CFG blocks and 57 agreeing calls; no Mac byte score is claimed.
 

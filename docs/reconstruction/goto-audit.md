@@ -197,7 +197,7 @@ there are no copied container bodies or new inlining controls. The combined
 family improves Load from 63.4030% to 76.9004% and Save from 80.2448% to 96.5761%.
 
 A switch may need **more ordinary source statements** to produce fewer artificial
-joins. `TSellCreatureWindow::setRolloverText` gives each arm its original
+joins. `TSellCreatureWindow::SetRolloverText` gives each arm its original
 `strcpy`/`sprintf` and ends with `break`; VC6 then merges the appropriate copies.
 This removes five gotos and restores 100% from 90.2612%, while retaining
 `GetArmyName`. Similarly, Dreamcast's dialog exit flags preserve exactness in
@@ -577,7 +577,7 @@ jumps, with three labels syntactically beginning a terminal return.
 | Multiplayer widget handler | 2 | Connection-failure result with original cleanup order |
 | System-options handler | 2 | Preference-change result and positive accepted-command scope |
 | Main-menu handler | 1 | Confirmation result preserving the existing update assignments |
-| `TTradeResourceWindow::update` | 1 | Ordinary `computeTradeRatios` and its three recovered output locals |
+| `TTradeResourceWindow::Update` | 1 | Ordinary `ComputeTradeRatios` and its three recovered output locals |
 | `checkSetMouseDirection` | 1 | One failure scope containing the separate quick/computer guards |
 | `validateVictoryLossConditions` | 1 | Direct final return for a valid loss-condition town |
 | **Total** | **31** | **12 functions** |

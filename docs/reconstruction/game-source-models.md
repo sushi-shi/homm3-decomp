@@ -106,7 +106,7 @@ DC rows 2235/2237 prove the two artifact getters; rows 2961/2990 reach the
 same `SetupNewTrade` as the arrow arms. Restoring those source calls is not
 conditional on a higher fuzzy score.
 
-The selected `c55c83a118bd50486be2a0a8` keeps one ordinary `setupNewTrade`,
+The selected `c55c83a118bd50486be2a0a8` keeps one ordinary `SetupNewTrade`,
 uses it at all four sites, and removes tradpost's final depth fence. Of 67
 raw emitted functions, only `windowHandler` changes bytes; all other tracked
 scores stay fixed, including the retained ratio helper at 100%. Production
@@ -116,7 +116,7 @@ retained in HIST. The direct unfenced/flattened control gives 80.5105%; the
 explicit right-value local and getter flattening do not recover the lost call.
 
 The difference is measured at the named site, not inferred from a call census:
-retail function +0x509 calls `computeTradeRatios` in resource selection, while
+retail function +0x509 calls `ComputeTradeRatios` in resource selection, while
 the natural candidate expands it and shares a selection tail. A byte-identity
 gated C2 trace has caller cost 872 / initial budget 1744; its first two setup
 copies admit the cost-153 ratio helper against nested budgets 189 and 188.

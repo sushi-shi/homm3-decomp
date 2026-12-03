@@ -1429,7 +1429,7 @@ static long getArtifactPurchasePrice(TArtifact artifact, long marketCount,
 
     for (int i = WOOD; i < GOLD; i++) {
         EGameResource resource = H3_ENUM_DECODE(EGameResource, i);
-        long amount = price * 2 / getMarketValue(resource);
+        long amount = price * 2 / get_market_value(resource);
         if (amount <= g_currentPlayer->resources[i]) {
             long value = static_cast<long>(static_cast<double>(amount)
                 * g_currentPlayer->ai.resource_value[i]);

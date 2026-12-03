@@ -2354,9 +2354,9 @@ scope pair (see docs/matching/dc-line-tables.md, "Braced bodies").
   Dreamcast scope pair and were reverted in the round-6 audit;
   `validSpellTarget`, `initiateSpell` and `castSpell` returned to 73.65%,
   90.79% and their pre-cliff values.
-- The sell-artifact `computeTradeRatios` keeps its Dreamcast market-value
+- The sell-artifact `ComputeTradeRatios` keeps its Dreamcast market-value
   row; its braces were unsupported and reverted, so the sell handler's first
-  `setupNewTrade` site (budget 165) again expands it (93.60% -> 83.13%).
+  `SetupNewTrade` site (budget 165) again expands it (93.60% -> 83.13%).
 - In game.cpp's save helpers, braced returns cost 2 each and were not
   adopted.
 
