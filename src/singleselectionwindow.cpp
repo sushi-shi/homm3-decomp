@@ -3061,8 +3061,8 @@ void TSingleSelectionWindow::setupLoadGameMode()
 
             CAutoArray<CDPlayPlayer> playerArray;
             g_dPlay->EnumPlayers(&playerArray, NULL, 0);
-            for (int i = 0; i < playerArray.getCount(); ++i) {
-                CDPlayPlayer* curr = playerArray.get(i);
+            for (int i = 0; i < playerArray.GetCount(); ++i) {
+                CDPlayPlayer* curr = playerArray.Get(i);
                 std::auto_ptr<int> version(static_cast<int*>(
                     g_dPlay->getPlayerData(curr->getId(), NULL, 0)));
                 if (!version.get())
@@ -3123,8 +3123,8 @@ void TSingleSelectionWindow::setupNewGameMode()
 
             CAutoArray<CDPlayPlayer> playerArray;
             g_dPlay->EnumPlayers(&playerArray, NULL, 0);
-            for (int i = 0; i < playerArray.getCount(); ++i) {
-                CDPlayPlayer* curr = playerArray.get(i);
+            for (int i = 0; i < playerArray.GetCount(); ++i) {
+                CDPlayPlayer* curr = playerArray.Get(i);
                 std::auto_ptr<int> version(static_cast<int*>(
                     g_dPlay->getPlayerData(curr->getId(), NULL, 0)));
                 if (!version.get())

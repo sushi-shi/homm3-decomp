@@ -263,7 +263,7 @@ bool CDPlay::EnumConnections(CAutoArray<CDPlayConnection>* pConnectionArray)
     if (!m_lpDP)
         return false;
     m_pConnectionArray = pConnectionArray;
-    pConnectionArray->destroy(1);
+    pConnectionArray->Destroy(1);
     m_hRes = m_lpDP->EnumConnections(NULL, enumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAY);
     bool ok = m_hRes >= 0;
@@ -295,7 +295,7 @@ DC_ADDRESS(0x08a484, 0x44)
 bool CDPlay::EnumGroups(CAutoArray<CDPlayGroup>* pGroupArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pGroupArray = pGroupArray;
-    pGroupArray->destroy(1);
+    pGroupArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroups(lpGuidInstance, enumGroupsCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
@@ -306,7 +306,7 @@ DC_ADDRESS(0x08a4c8, 0x44)
 bool CDPlay::EnumPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    pPlayerArray->destroy(1);
+    pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumPlayers(lpGuidInstance, enumPlayersCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
@@ -317,7 +317,7 @@ DC_ADDRESS(0x08a50c, 0x4c)
 bool CDPlay::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    pPlayerArray->destroy(1);
+    pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, enumPlayersCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
@@ -330,7 +330,7 @@ bool CDPlay::EnumSessions(CAutoArray<CDPlaySession>* pSessionArray, unsigned lon
     if (!m_lpDP)
         return false;
     m_pSessionArray = pSessionArray;
-    m_pSessionArray->destroy(1);
+    m_pSessionArray->Destroy(1);
     DPSESSIONDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(desc);
@@ -425,7 +425,7 @@ bool CDPlay::AddSessionEnum(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long
     if (dwFlags & DPESC_TIMEDOUT)
         return false;
     CDPlaySession* session = new CDPlaySession(lpDPSessionDesc);
-    m_pSessionArray->add(session);
+    m_pSessionArray->Add(session);
     return true;
 }
 
@@ -473,7 +473,7 @@ DC_ADDRESS(0x08a9cc, 0x46)
 bool CDPlay::AddGroupEnum(unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags)
 {
     CDPlayGroup* group = new CDPlayGroup(lpName->lpszShortNameA, dpid);
-    m_pGroupArray->add(group);
+    m_pGroupArray->Add(group);
     return true;
 }
 
@@ -482,7 +482,7 @@ DC_ADDRESS(0x08aa14, 0x46)
 bool CDPlay::AddPlayerEnum(unsigned long dpid, const DPNAME* lpName, unsigned long dwFlags)
 {
     CDPlayPlayer* player = new CDPlayPlayer(lpName->lpszShortNameA, dpid);
-    m_pPlayerArray->add(player);
+    m_pPlayerArray->Add(player);
     return true;
 }
 
@@ -492,7 +492,7 @@ bool CDPlay::AddConnectionEnum(const GUID* lpguidSP, void* lpConnection, unsigne
 {
     CDPlayConnection* conn = new CDPlayConnection(lpguidSP, dwConnectionSize,
         lpConnection, lpName->lpszShortNameA);
-    m_pConnectionArray->add(conn);
+    m_pConnectionArray->Add(conn);
     return true;
 }
 
@@ -1177,8 +1177,8 @@ CDPlayConnection* CDPlayLobby::createTCPIPConnection(
     if (pConnAppend) {
         if (!EnumAddress(pConnAppend->pConnection, pConnAppend->size, &addresses))
             return NULL;
-        while (count < addresses.getCount()) {
-            CDPlayAddressElement* element = addresses.get(count);
+        while (count < addresses.GetCount()) {
+            CDPlayAddressElement* element = addresses.Get(count);
             elements[count].guidDataType = element->m_guid;
             elements[count].dwDataSize = element->m_size;
             elements[count].lpData = element->m_pData;
@@ -1223,8 +1223,8 @@ CDPlayConnection* CDPlayLobby::createIPXConnection(char* sName, CDPlayConnection
     if (pConnAppend) {
         if (!EnumAddress(pConnAppend->pConnection, pConnAppend->size, &addresses))
             return NULL;
-        while (count < addresses.getCount()) {
-            CDPlayAddressElement* elem = addresses.get(count);
+        while (count < addresses.GetCount()) {
+            CDPlayAddressElement* elem = addresses.Get(count);
             elements[count].guidDataType = elem->m_guid;
             elements[count].dwDataSize = elem->m_size;
             elements[count].lpData = elem->m_pData;
@@ -1330,7 +1330,7 @@ bool CDPlayLobby::EnumLobbyConnections(CAutoArray<CDPlayConnection>* pConnection
     if (!m_lpDP)
         return false;
     m_pConnectionArray = pConnectionArray;
-    pConnectionArray->destroy(1);
+    pConnectionArray->Destroy(1);
     m_hRes = m_lpDP->EnumConnections(&m_guid, enumConnectionsCallback, this,
                                      DPCONNECTION_DIRECTPLAYLOBBY);
     bool ok = m_hRes >= 0;
@@ -1342,7 +1342,7 @@ DC_ADDRESS(0x08b968, 0x48)
 bool CDPlayLobby::EnumGroupsInGroup(CAutoArray<CDPlayGroup>* pGroupArray, unsigned long dpidParent, unsigned long dwFlags)
 {
     m_pGroupArray = pGroupArray;
-    pGroupArray->destroy(1);
+    pGroupArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupsInGroup(dpidParent, NULL, enumGroupsCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
@@ -1353,7 +1353,7 @@ DC_ADDRESS(0x08b9b0, 0x46)
 bool CDPlayLobby::EnumGroupPlayers(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    pPlayerArray->destroy(1);
+    pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, NULL, enumPlayersCallback, this, dwFlags);
     bool ok = m_hRes >= 0;
     return ok;
@@ -1364,7 +1364,7 @@ DC_ADDRESS(0x08b9f8, 0x70)
 bool CDPlayLobby::EnumGroupPlayersRemote(CAutoArray<CDPlayPlayer>* pPlayerArray, unsigned long dpidGroup, _GUID* lpGuidInstance, unsigned long dwFlags)
 {
     m_pPlayerArray = pPlayerArray;
-    pPlayerArray->destroy(1);
+    pPlayerArray->Destroy(1);
     m_hRes = m_lpDP->EnumGroupPlayers(dpidGroup, lpGuidInstance, enumPlayersCallback, this,
                                       dwFlags | DPENUMPLAYERS_SESSION);
     bool ok = m_hRes >= 0;
@@ -1376,7 +1376,7 @@ DC_ADDRESS(0x08ba68, 0x46)
 bool CDPlayLobby::EnumAddress(void* pConn, unsigned long size, CAutoArray<CDPlayAddressElement>* pArray)
 {
     m_pAddressArray = pArray;
-    pArray->destroy(1);
+    pArray->Destroy(1);
     m_hRes = m_lpLobby->EnumAddress(EnumAddressCallback, pConn, size, this);
     bool ok = m_hRes >= 0;
     return ok;
@@ -1387,7 +1387,7 @@ DC_ADDRESS(0x08bab0, 0x4c)
 bool CDPlayLobby::AddAddressEnum(const GUID* guid, unsigned long dataSize, const void* pData)
 {
     CDPlayAddressElement* element = new CDPlayAddressElement(guid, pData, dataSize);
-    m_pAddressArray->add(element);
+    m_pAddressArray->Add(element);
     return true;
 }
 
@@ -1402,8 +1402,8 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
         return false;
     CAutoArray<CDPlayAddressElement> addresses;
     EnumAddress(buf, size, &addresses);
-    for (unsigned long i = 0; i < addresses.getCount(); ++i) {
-        CDPlayAddressElement* elem = addresses.get(i);
+    for (unsigned long i = 0; i < addresses.GetCount(); ++i) {
+        CDPlayAddressElement* elem = addresses.Get(i);
         if (memcmp(&elem->m_guid, &DPAID_INet, sizeof(GUID)) == 0) {
             strcpy(sIPAddress, elem->m_pData);
             break;

@@ -1771,10 +1771,10 @@ unsigned char handleMPlayerLaunch()
         CAutoArray<CDPlaySession> sessions;
         for (int attempt = 0; attempt < 3; ++attempt) {
             if (g_dPlay->EnumSessions(&sessions, 0, 2)
-                && sessions.getCount() > 0) {
+                && sessions.GetCount() > 0) {
                 if (!g_dPlay->JoinSession(
-                        &sessions.get(0)->guidInstance, NULL)) {
-                    sessions.destroy(1);
+                        &sessions.Get(0)->guidInstance, NULL)) {
+                    sessions.Destroy(1);
                     return 0;
                 }
                 connected = true;
@@ -1782,7 +1782,7 @@ unsigned char handleMPlayerLaunch()
             }
             Sleep(1000);
         }
-        sessions.destroy(1);
+        sessions.Destroy(1);
 
         if (!connected) {
             normalDialog(g_generalText->GetText(GENERAL_TEXT_RECONNECT_FAILED),
@@ -1927,8 +1927,8 @@ MAC_ADDRESS(0x213ce8, 0x94)
 inline unsigned char isValidHuman(
     CAutoArray<CDPlayPlayer>& playerArray, unsigned long dpid)
 {
-    for (unsigned long i = 0; i < playerArray.getCount(); ++i) {
-        if (playerArray.get(i)->getId() == dpid)
+    for (unsigned long i = 0; i < playerArray.GetCount(); ++i) {
+        if (playerArray.Get(i)->getId() == dpid)
             return 1;
     }
     return 0;
@@ -1954,8 +1954,8 @@ void updateCurrentPlayers()
                g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     }
 
-    giNumHumanPlayers = playerArray.getCount();
-    playerArray.destroy(1);
+    giNumHumanPlayers = playerArray.GetCount();
+    playerArray.Destroy(1);
 }
 
 VA(0x00556430, 0x1A1)

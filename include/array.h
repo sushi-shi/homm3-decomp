@@ -48,7 +48,7 @@ public:
     DC_ADDRESS(0x1496c8, 0x50)
     virtual ~CAutoArray()
     {
-        destroy(1);
+        Destroy(1);
     }
 
     DC_ADDRESS(0x08bfac, 0x64)
@@ -57,10 +57,10 @@ public:
     DC_ADDRESS(0x08c0c0, 0x58)
     DC_ADDRESS(0x08c180, 0x64)
     DC_ADDRESS(0x149718, 0x88)
-    void destroy(unsigned char deleteData = 1)
+    void Destroy(unsigned char deleteData = 1)
     {
         for (unsigned long i = 0; i < m_size; ++i) {
-            T* element = get(i);
+            T* element = Get(i);
             if (deleteData)
                 delete element;
         }
@@ -80,7 +80,7 @@ public:
     DC_ADDRESS(0x1030bc, 0x68)
     DC_ADDRESS(0x11ff9c, 0x68)
     DC_ADDRESS(0x1497a0, 0xb0)
-    virtual unsigned char add(T* element)
+    virtual unsigned char Add(T* element)
     {
         if (m_allocSize <= m_size) {
             m_allocSize += m_step;
@@ -92,14 +92,14 @@ public:
             m_array = grown;
         }
         ++m_size;
-        return put(m_size - 1, element);
+        return Put(m_size - 1, element);
     }
 
     DC_ADDRESS(0x08c24c, 0x14)
     DC_ADDRESS(0x103124, 0x14)
     DC_ADDRESS(0x120004, 0x14)
     DC_ADDRESS(0x149850, 0x26)
-    virtual T* get(unsigned long elementNbr)
+    virtual T* Get(unsigned long elementNbr)
     {
         if (elementNbr >= m_size)
             return NULL;
@@ -110,7 +110,7 @@ public:
     DC_ADDRESS(0x103138, 0x16)
     DC_ADDRESS(0x120018, 0x16)
     DC_ADDRESS(0x149878, 0x2a)
-    virtual unsigned char put(unsigned long elementNbr, T* element)
+    virtual unsigned char Put(unsigned long elementNbr, T* element)
     {
         if (elementNbr >= m_size)
             return 0;
@@ -124,7 +124,7 @@ public:
     DC_ADDRESS(0x103150, 0x3a)
     DC_ADDRESS(0x120030, 0x3a)
     DC_ADDRESS(0x1498a4, 0x64)
-    virtual unsigned char deleteElement(unsigned long elementNbr)
+    virtual unsigned char Delete(unsigned long elementNbr)
     {
         if (elementNbr >= m_size)
             return 0;
@@ -138,15 +138,15 @@ public:
     DC_ADDRESS(0x10318c, 0x6e)
     DC_ADDRESS(0x12006c, 0x6e)
     DC_ADDRESS(0x149908, 0xa2)
-    virtual unsigned char insert(unsigned long nextElementNbr, T* element)
+    virtual unsigned char Insert(unsigned long nextElementNbr, T* element)
     {
         if (nextElementNbr >= m_size)
             return 0;
-        T* lastElement = get(m_size - 1);
+        T* lastElement = Get(m_size - 1);
         for (unsigned long i = m_size - 1; i > nextElementNbr; --i)
             m_array[i] = m_array[i - 1];
-        put(nextElementNbr, element);
-        add(lastElement);
+        Put(nextElementNbr, element);
+        Add(lastElement);
         return 1;
     }
 
@@ -154,7 +154,7 @@ public:
     DC_ADDRESS(0x1031fc, 0x4)
     DC_ADDRESS(0x1200dc, 0x4)
     DC_ADDRESS(0x1499ac, 0xc)
-    virtual unsigned long getCount() { return m_size; }
+    virtual unsigned long GetCount() { return m_size; }
 
 protected:
     unsigned long m_step;       // +0x04
