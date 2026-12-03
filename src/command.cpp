@@ -971,8 +971,8 @@ int combatManager::processCombatMsg(message& msg)
                         mainWindow->m_heroSubWindows[0]->show();
                     }
                 } else if (validHex(gridIndex)) {
-                    if (cell[gridIndex].hasArmy()) {
-                        army* stack = cell[gridIndex].getArmy();
+                    if (cell[gridIndex].HasArmy()) {
+                        army* stack = cell[gridIndex].get_army();
                         hero* owner = stack->getOwner();
                         switch (gConfig.iCombatViewArmy) {
                         case TCombatOptionsWindow::CREATURE_INFO_LEVEL_NONE:
@@ -1332,7 +1332,7 @@ int combatManager::getCommand(int newIndex)
         return SELECT_NULL;
 
     if (gbRemoteOn && gbThisNetHasControl == 0)
-        return cell[newIndex].hasArmy() ? SELECT_ARMY_INFO
+        return cell[newIndex].HasArmy() ? SELECT_ARMY_INFO
                                            : CBT_ARROW_POINTER;
 
     if (newIndex == RIGHT_GENERAL_GRIDINDEX) {
@@ -1382,10 +1382,10 @@ int combatManager::getCommand(int newIndex)
     currentArmy->indexToAttack = -1;
     hexcell* tcell = &cell[newIndex];
 
-    if (tcell->hasArmy()
+    if (tcell->HasArmy()
             && currentArmy->armyType != eCreatureCatapult) {
         long targetSide;
-        army* target = tcell->getArmy();
+        army* target = tcell->get_army();
         targetSide = target->getOwningSide();
 
         if (InPlacementPhase)
@@ -1504,9 +1504,9 @@ int combatManager::rightClick(int newIndex)
     }
 
     if (validHex(newIndex)
-            && cell[newIndex].hasArmy()) {
+            && cell[newIndex].HasArmy()) {
         gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-        viewArmy(cell[newIndex].getArmy(), 1);
+        viewArmy(cell[newIndex].get_army(), 1);
         resetMouse();
         return 0;
     }
@@ -1595,7 +1595,7 @@ void combatManager::doCommand(int command)
         gpMouseManager->setPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
         if (!validHex(lastCellIndex))
             break;
-        viewArmy(cell[lastCellIndex].getArmy(), 0);
+        viewArmy(cell[lastCellIndex].get_army(), 0);
         resetMouse();
         break;
 
@@ -1955,8 +1955,8 @@ void combatManager::checkChangeHighlighter(int current_index)
         return;
 
     army* currentArmy;
-    if (validHex(current_index) && cell[current_index].hasArmy())
-        currentArmy = cell[current_index].getArmy();
+    if (validHex(current_index) && cell[current_index].HasArmy())
+        currentArmy = cell[current_index].get_army();
     else
         currentArmy = NULL;
 
@@ -1965,7 +1965,7 @@ void combatManager::checkChangeHighlighter(int current_index)
 
     resetLimitCreature();
     if (highlighterOn) {
-        if (cell[highlighterIndex].hasArmy())
+        if (cell[highlighterIndex].HasArmy())
             markCreatureEffect(cell[highlighterIndex].armyGroup,
                                cell[highlighterIndex].armyIndex);
         highlighterOn = 0;
@@ -2334,7 +2334,7 @@ MAC_ADDRESS(0x086fa4, 0x22c)
 void combatManager::processFirstAid(army* current_army)
 {
     if (validHex(giNextActionGridIndex)) {
-        army* targetArmy = cell[giNextActionGridIndex].getArmy();
+        army* targetArmy = cell[giNextActionGridIndex].get_army();
         int maximum = sRandom(
             1, static_cast<int>(
                    current_army->getController()->getFirstAidFactor()
@@ -2724,7 +2724,7 @@ army* combatManager::addArmy(int iSide, int iMonType, int iMonQty,
             break;
         }
     } }
-    if (slot == -1 || cell[iGridIndex].hasArmy())
+    if (slot == -1 || cell[iGridIndex].HasArmy())
         return NULL;
 
     army* newArmy = &Armies[iSide][slot];

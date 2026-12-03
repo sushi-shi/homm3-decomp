@@ -312,7 +312,7 @@ static void markAreaHighlights(SpellID spell, TSkillMastery mastery, long hex)
         while (i--) {
             if (!combatManager::validHex(hexes[i]))
                 continue;
-            army* target = gpCombatManager->cell[hexes[i]].getArmy();
+            army* target = gpCombatManager->cell[hexes[i]].get_army();
             if (target && !target->isInAreaHighlight())
                 hexes.erase(hexes.begin() + i);
         }
@@ -653,8 +653,8 @@ static int updateSpellTarget(long hex)
                 static_cast<ESpellId>(spell), mastery, hex, gpCombatManager->currControl, true,
                 creatureSpell)
             && (spell != eSpellChainLightning
-                || !gpCombatManager->cell[hex].hasArmy()
-                || gpCombatManager->cell[hex].getArmy()->getOwningSide()
+                || !gpCombatManager->cell[hex].HasArmy()
+                || gpCombatManager->cell[hex].get_army()->getOwningSide()
                     != gpCombatManager->currControl)) {
         result = hex;
         gpMouseManager->setPointer(spell + 1, mouseManager::SPELL_SET);
@@ -991,7 +991,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             } while (hex >= 0
                      && (inInvisibleColumn(hex)
                          || (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
-                         || cell[hex].hasArmy()
+                         || cell[hex].HasArmy()
                          || cell[hex].iBodiesInHex > 0));
             if (hex < 0)
                 break;
@@ -1045,7 +1045,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             } while (hex >= 0
                      && (inInvisibleColumn(hex)
                          || (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
-                         || cell[hex].hasArmy()
+                         || cell[hex].HasArmy()
                          || cell[hex].iBodiesInHex > 0));
             if (hex < 0)
                 break;
@@ -1581,7 +1581,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // the two stack-state writes independently.
     case eSpellSacrifice:
         if (validHex(secondaryIndex)) {
-            army* sacrificeArmy = cell[secondaryIndex].getArmy();
+            army* sacrificeArmy = cell[secondaryIndex].get_army();
             long hitPointsResurrected =
                 (akCreatureTypeTraits[sacrificeArmy->armyType].hitPoints
                  + traits->m_mastery_bonus[mastery] + power)
@@ -1862,7 +1862,7 @@ std::string combatManager::getFailureReason(ESpellId spell, const char* msg,
                | SPELL_TARGET_MASS_AT_EXPERT)) {
         if (!validHex(hex))
             return msg;
-        army* target = cell[hex].getArmy();
+        army* target = cell[hex].get_army();
         if (!target)
             return msg;
         if (target->getSpellTime(eSpellAntiMagic)
@@ -1999,9 +1999,9 @@ static int handleCastSacrifice(message& msg)
         if (gpCombatManager->validSpellTarget(eSpellSacrifice, mastery, hex,
                                               gpCombatManager->currControl,
                                               false, 0)
-            && gpCombatManager->cell[hex].getArmy()
+            && gpCombatManager->cell[hex].get_army()
                 != gpCombatManager->cell[gpCombatManager->giNextActionGridIndex]
-                       .getArmy()) {
+                       .get_army()) {
             g_sacrificeIndexIsValid = 1;
             gpMouseManager->setPointer(SELECT_SACRIFICE, mouseManager::COMBAT_SET);
             gpCombatManager->spellTargetMessage(eSpellSacrifice, hex, false);
@@ -2293,7 +2293,7 @@ static int handleGetTeleportDestination(message& msg)
         const hexcell* sourceCell = &gpCombatManager->cell[sourceHex];
         if (!gpCombatManager->validHex(sourceHex))
             break;
-        army* sourceArmy = sourceCell->getArmy();
+        army* sourceArmy = sourceCell->get_army();
         if (gpCombatManager->isValidTeleport(sourceArmy, hex)) {
             g_teleportDestinationHex = hex;
             gpMouseManager->setPointer(SELECT_TELEPORT, mouseManager::COMBAT_SET);
@@ -2353,7 +2353,7 @@ army* combatManager::findSpellTarget(ESpellId spell, long side, long hex,
         if (firstTarget)
             target = findResurrectionTarget(side, hex, creatureSpell);
         else
-            target = cell[hex].getArmy();
+            target = cell[hex].get_army();
         break;
     case eSpellResurrection:
         target = findResurrectionTarget(side, hex, creatureSpell);
@@ -2362,7 +2362,7 @@ army* combatManager::findSpellTarget(ESpellId spell, long side, long hex,
         target = findAnimateDeadTarget(side, hex);
         break;
     default:
-        target = cell[hex].getArmy();
+        target = cell[hex].get_army();
         break;
     }
     return target;
@@ -2442,7 +2442,7 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
             long hex = getSpellWallHex(targetIndex, i, currControl);
             const hexcell* tcell = &cell[hex];
             if (!validHex(hex) || inInvisibleColumn(hex)
-                || (tcell->attributes & hexcell::IS_OBSTACLIZED) || tcell->hasArmy())
+                || (tcell->attributes & hexcell::IS_OBSTACLIZED) || tcell->HasArmy())
                 return false;
         }
         return true;
@@ -2456,7 +2456,7 @@ bool combatManager::validSpellTarget(ESpellId spellId, TSkillMastery mastery,
                 hex--;
             const hexcell* tcell = &cell[hex];
             if (!validHex(hex) || inInvisibleColumn(hex)
-                || (tcell->attributes & hexcell::IS_OBSTACLIZED) || tcell->hasArmy())
+                || (tcell->attributes & hexcell::IS_OBSTACLIZED) || tcell->HasArmy())
                 return false;
         }
         return true;
@@ -2487,8 +2487,8 @@ army* combatManager::findResurrectionTarget(int side, int hex,
     if (!validHex(hex))
         return NULL;
     const hexcell& tcell = cell[hex];
-    if (tcell.hasArmy()) {
-        army* target = tcell.getArmy();
+    if (tcell.HasArmy()) {
+        army* target = tcell.get_army();
         if (target->getOwningSide() != side)
             return NULL;
         if (!target->is(creatureAlive))
@@ -2510,13 +2510,13 @@ army* combatManager::findResurrectionTarget(int side, int hex,
         if (!corpse->is(creatureAlive))
             continue;
         if (tcell.deadPartOfDouble[i] == 0) {
-            if (cell[hex + 1].hasArmy())
+            if (cell[hex + 1].HasArmy())
                 continue;
             if (cell[hex + 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
         if (tcell.deadPartOfDouble[i] == 1) {
-            if (cell[hex - 1].hasArmy())
+            if (cell[hex - 1].HasArmy())
                 continue;
             if (cell[hex - 1].attributes & hexcell::IS_BLOCKED)
                 continue;
@@ -2542,7 +2542,7 @@ army* combatManager::findDemonicResurrectionTarget(int iArmyGroup, int targetInd
     hexcell* tcell = &cell[targetIndex];
     if (tcell->attributes & hexcell::IS_BLOCKED)
         return NULL;
-    if (tcell->hasArmy())
+    if (tcell->HasArmy())
         return NULL;
     for (int i = tcell->iBodiesInHex - 1; i >= 0; i--) {
         int deadSide = tcell->deadArmyGroup[i];
@@ -2552,13 +2552,13 @@ army* combatManager::findDemonicResurrectionTarget(int iArmyGroup, int targetInd
         if (!(Armies[deadSide][deadSlot].is(creatureAlive)))
             continue;
         if (tcell->deadPartOfDouble[i] == 0) {
-            if (cell[targetIndex + 1].hasArmy())
+            if (cell[targetIndex + 1].HasArmy())
                 continue;
             if (cell[targetIndex + 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
         if (tcell->deadPartOfDouble[i] == 1) {
-            if (cell[targetIndex - 1].hasArmy())
+            if (cell[targetIndex - 1].HasArmy())
                 continue;
             if (cell[targetIndex - 1].attributes & hexcell::IS_BLOCKED)
                 continue;
@@ -2576,8 +2576,8 @@ army* combatManager::findAnimateDeadTarget(int iArmyGroup, int targetIndex)
     if (!validHex(targetIndex))
         return NULL;
     hexcell* tcell = &cell[targetIndex];
-    if (tcell->hasArmy()) {
-        army* target = tcell->getArmy();
+    if (tcell->HasArmy()) {
+        army* target = tcell->get_army();
         if (target->getOwningSide() != iArmyGroup)
             return NULL;
         if (!target->is(creatureUndead))
@@ -2598,13 +2598,13 @@ army* combatManager::findAnimateDeadTarget(int iArmyGroup, int targetIndex)
         if (!corpse->is(creatureUndead))
             continue;
         if (tcell->deadPartOfDouble[i] == 0) {
-            if (cell[targetIndex + 1].hasArmy())
+            if (cell[targetIndex + 1].HasArmy())
                 continue;
             if (cell[targetIndex + 1].attributes & hexcell::IS_BLOCKED)
                 continue;
         }
         if (tcell->deadPartOfDouble[i] == 1) {
-            if (cell[targetIndex - 1].hasArmy())
+            if (cell[targetIndex - 1].HasArmy())
                 continue;
             if (cell[targetIndex - 1].attributes & hexcell::IS_BLOCKED)
                 continue;
@@ -2629,8 +2629,8 @@ bool combatManager::hasValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
     for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
         if (inInvisibleColumn(i))
             continue;
-        if (spellId == eSpellChainLightning && cell[i].hasArmy()
-            && cell[i].getArmy()->getOwningSide() == castingSide)
+        if (spellId == eSpellChainLightning && cell[i].HasArmy()
+            && cell[i].get_army()->getOwningSide() == castingSide)
             continue;
         if (validSpellTarget(spellId, mastery, i, castingSide, firstTarget,
                              creatureSpell))
@@ -2769,7 +2769,7 @@ void combatManager::markAreaEffect(long target_hex, long radius,
     while (i-- > 0) {
         if (!validHex(hexes[i]))
             continue;
-        army* target = cell[hexes[i]].getArmy();
+        army* target = cell[hexes[i]].get_army();
         if (target == NULL)
             continue;
         if (target->is(creatureImmobilized))
@@ -2794,7 +2794,7 @@ void combatManager::markBerserkAreaEffect(long hex, long mastery,
     while (i-- > 0) {
         if (!validHex(hexes[i]))
             continue;
-        army* target = cell[hexes[i]].getArmy();
+        army* target = cell[hexes[i]].get_army();
         if (target == NULL)
             continue;
         if (target->is(creatureImmobilized))
@@ -3734,7 +3734,7 @@ void combatManager::chainLightning(int index, int level, int power)
 
     { for (int i = 0; i < g_chainLightningTargets[level]; i++) {
         if (validHex(index)) {
-            army* target = cell[index].getArmy();
+            army* target = cell[index].get_army();
             if (!isQuickCombat()) {
                 if (i == 0) {
                     spellEffect(eSpellEffectChainLightning_Bolt, target, 0,
@@ -3968,7 +3968,7 @@ void combatManager::mirrorImage(int targetIndex, int level)
 {
     if (!validHex(targetIndex))
         return;
-    army* source = cell[targetIndex].getArmy();
+    army* source = cell[targetIndex].get_army();
     long hex;
     {
         for (int distance = 1; distance < 11; distance++) {
@@ -4019,7 +4019,7 @@ void combatManager::mirrorImage(int targetIndex, int level)
                                         addArmy(currControl, source->armyType,
                                                 source->numTroops, hex,
                                                 creatureClone, 0);
-                                        army* mirror = cell[hex].getArmy();
+                                        army* mirror = cell[hex].get_army();
                                         mirror->sMonInfo.attributes |= creatureSummoned;
                                         mirror->iRoundsLeftBeforeVanish =
                                             Heroes[currControl]->getSpellDurationBonus()
@@ -4767,7 +4767,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_RESURRECT_TARGET_FORMAT],
                     target->getName());
         } else {
-            target = tcell->getArmy();
+            target = tcell->get_army();
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_SACRIFICE_TARGET_FORMAT],
                     target->getName());
         }
@@ -4781,7 +4781,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
             mainWindow->combatMessage((*g_generalText)[GENERAL_TEXT_TELEPORT_HERE], false, false);
             return;
         }
-        target = tcell->getArmy();
+        target = tcell->get_army();
         break;
     case eSpellRemoveObstacle:
         strcpy(gText, (*g_generalText)[GENERAL_TEXT_COMBAT_REMOVE_OBSTACLE_TARGET]);
@@ -4802,7 +4802,7 @@ void combatManager::spellTargetMessage(SpellID spellId, int targetIndex,
         target = NULL;
         break;
     default:
-        target = tcell->getArmy();
+        target = tcell->get_army();
         break;
     }
 

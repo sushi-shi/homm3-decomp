@@ -1174,7 +1174,7 @@ bool combatManager::chooseDefenseHex(const army* currentArmy, const army* client
         if (!combatManager::validHex(hex))
             continue;
         hexcell* tcell = &cell[hex];
-        army* occupant = tcell->getArmy();
+        army* occupant = tcell->get_army();
         if (occupant != NULL && occupant != currentArmy)
             continue;
         (*openHexes)++;
@@ -1993,7 +1993,7 @@ void combatManager::placeShooter(const army* current_army)
             long adjacent = current_army->getAdjacentHex(newHex, dir);
             if (!validHex(adjacent))
                 continue;
-            army* other = cell[adjacent].getArmy();
+            army* other = cell[adjacent].get_army();
             if (other != NULL && other != current_army) {
                 if (other->is(creatureShootingArmy))
                     value = 1000;
@@ -2174,7 +2174,7 @@ void combatManager::simulateMeleeAttack(army* current_army, long hex,
             long adjacent = current_army->getAdjacentHex(hex, direction);
             if (!validHex(adjacent))
                 continue;
-            army* victim = cell[adjacent].getArmy();
+            army* victim = cell[adjacent].get_army();
             if (!victim)
                 continue;
             long bit = 1 << victim->index;
@@ -2198,7 +2198,7 @@ void combatManager::simulateMeleeAttack(army* current_army, long hex,
         behindHex = current_army->getAdjacentCellIndex(behindHex, direction);
         if (!validHex(behindHex))
             return;
-        army* behind = cell[behindHex].getArmy();
+        army* behind = cell[behindHex].get_army();
         if (!behind || behind == target)
             return;
         simulateSimpleAttack(current_army, behind, 0, 0, 1);
@@ -2262,7 +2262,7 @@ long combatManager::simulateActions(std::vector<army*>& list, long i,
         long hex = giNextActionGridIndex;
         if (!validHex(hex))
             continue;
-        army* target = cell[hex].getArmy();
+        army* target = cell[hex].get_army();
         if (!target)
             continue;
         if (shooting) {

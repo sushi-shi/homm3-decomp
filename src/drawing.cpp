@@ -61,7 +61,7 @@ static void getCreatureSpellMessage(char* buffer,
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_RESURRECT_CURSOR_FORMAT), targetArmy->getName());
         break;
     case eCreatureMasterGenie:
-        targetArmy = gpCombatManager->cell[current_hex].getArmy();
+        targetArmy = gpCombatManager->cell[current_hex].get_army();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_COMBAT_CAST_SPELL_CURSOR_FORMAT), targetArmy->getName());
         break;
     case eCreaturePitLord:
@@ -73,7 +73,7 @@ static void getCreatureSpellMessage(char* buffer,
     // retail expansion places format 27 before the named format 28; both
     // a negative if/else and an early switch break reproduce that ordering.
     case eCreatureFaerieDragon:
-        targetArmy = gpCombatManager->cell[current_hex].getArmy();
+        targetArmy = gpCombatManager->cell[current_hex].get_army();
         if (!targetArmy) {
             sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_FORMAT),
                     akSpellTraits[current_army->m_faerieDragonSpell].m_name);
@@ -84,31 +84,31 @@ static void getCreatureSpellMessage(char* buffer,
         }
         break;
     case eCreatureStormElemental:
-        targetArmy = gpCombatManager->cell[current_hex].getArmy();
+        targetArmy = gpCombatManager->cell[current_hex].get_army();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellProtectionFromAir].m_name,
                 targetArmy->getName());
         break;
     case eCreatureIceElemental:
-        targetArmy = gpCombatManager->cell[current_hex].getArmy();
+        targetArmy = gpCombatManager->cell[current_hex].get_army();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellProtectionFromWater].m_name,
                 targetArmy->getName());
         break;
     case eCreatureEnergyElemental:
-        targetArmy = gpCombatManager->cell[current_hex].getArmy();
+        targetArmy = gpCombatManager->cell[current_hex].get_army();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellProtectionFromFire].m_name,
                 targetArmy->getName());
         break;
     case eCreatureMagmaElemental:
-        targetArmy = gpCombatManager->cell[current_hex].getArmy();
+        targetArmy = gpCombatManager->cell[current_hex].get_army();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellProtectionFromEarth].m_name,
                 targetArmy->getName());
         break;
     case eCreatureOgreMage:
-        targetArmy = gpCombatManager->cell[current_hex].getArmy();
+        targetArmy = gpCombatManager->cell[current_hex].get_army();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
                 akSpellTraits[eSpellBloodLust].m_name,
                 targetArmy->getName());
@@ -194,7 +194,7 @@ bool combatManager::showCreatureSpellError(
         int i;
 
         tcell = &cell[lastCellIndex];
-        targetArmy = tcell->getArmy();
+        targetArmy = tcell->get_army();
         if (!targetArmy) {
             if (tcell->attributes & hexcell::IS_BLOCKED) {
                 return false;
@@ -392,7 +392,7 @@ void combatManager::combatMessage(int command)
 
     case SELECT_ARMY_INFO:
         if (validHex(lastCellIndex)) {
-            army* viewedArmy = cell[lastCellIndex].getArmy();
+            army* viewedArmy = cell[lastCellIndex].get_army();
             if (viewedArmy)
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_VIEW_INFO_FORMAT),
                         viewedArmy->getName(1));
@@ -622,8 +622,8 @@ void combatManager::setupGridForArmy(const army* thisArmy)
                        + thisArmy->offsetToFront(-1)) {
             iCurDrawGridShade[i] = 1;
         } else if (cell[i].bValidMove || cell[i].front_move) {
-            if (cell[i].hasArmy()) {
-                if (cell[i].getArmy()->getOwningSide()
+            if (cell[i].HasArmy()) {
+                if (cell[i].get_army()->getOwningSide()
                         != thisArmy->getControllingSide())
                     iCurDrawGridShade[i] = 1;
             } else
@@ -1086,7 +1086,7 @@ void combatManager::drawFrame(bool update,
                     drawObstacleAt(hexIndex);
                 }
 
-                if (cell[hexIndex].hasArmy())
+                if (cell[hexIndex].HasArmy())
                     drawOccupant(hexIndex, drawPriority, 0);
             }
         }
@@ -1274,7 +1274,7 @@ void combatManager::drawDeadOccupants(int index)
 {
     hexcell& tcell = cell[index];
     for (int body = 0; body < tcell.iBodiesInHex; body++) {
-        army* dead = tcell.getDeadArmy(body);
+        army* dead = tcell.get_dead_army(body);
         if (tcell.deadPartOfDouble[body] != dead->facing)
             dead->drawToBuffer(tcell.refX, tcell.refY, 0);
     }
@@ -1291,7 +1291,7 @@ void combatManager::drawOccupant(int index, int iDrawPriority,
 
     const hexcell& hex = cell[index];
     int row = gridY(index);
-    army* occupant = hex.getArmy();
+    army* occupant = hex.get_army();
     if (iDrawPriority != DP_ALL
             && iDrawPriority != occupant->iDrawPriority)
         return;

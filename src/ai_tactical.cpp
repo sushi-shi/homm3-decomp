@@ -374,7 +374,7 @@ long type_AI_attack_hex_chooser::getHexAttackValue(long hex, long& checked)
         long index = gpCombatManager->gAdjacentIndex[hex][direction];
         if (!gpCombatManager->validHex(index))
             continue;
-        army* neighbor = gpCombatManager->cell[index].getArmy();
+        army* neighbor = gpCombatManager->cell[index].get_army();
         if (!neighbor)
             continue;
         if (neighbor->getOwningSide() == gpCombatManager->currControl)
@@ -535,7 +535,7 @@ static long getMultiHeadBonus(long our_group, const army* our_army, long our_hex
         long hex = our_army->getAdjacentHex(our_hex, i);
         if (!gpCombatManager->validHex(hex))
             continue;
-        army* target = gpCombatManager->cell[hex].getArmy();
+        army* target = gpCombatManager->cell[hex].get_army();
         if (target == NULL)
             continue;
         if (target->getOwningSide() == our_group)
@@ -564,7 +564,7 @@ static long getBreathBonus(long our_group, const army* our_army, long our_hex, l
     long hex = our_army->getAdjacentCellIndex(breathHex, direction);
     if (!gpCombatManager->validHex(hex))
         return 0;
-    army* target = gpCombatManager->cell[hex].getArmy();
+    army* target = gpCombatManager->cell[hex].get_army();
     if (target == NULL || target == enemy)
         return 0;
     long damage = our_army->getAverageDamage(*target, false, troop_count, true, 0);
@@ -927,7 +927,7 @@ long type_AI_spellcaster::getChainLightningValue(long power, TSkillMastery maste
         long hex = gpCombatManager->getNextChainLightningTarget(target, 0);
         if (!gpCombatManager->validHex(hex))
             break;
-        target = gpCombatManager->cell[hex].getArmy();
+        target = gpCombatManager->cell[hex].get_army();
         damage = damage / 2;
     }
     return getMassDamageEffect(enemyDamage, friendlyDamage);
@@ -2797,7 +2797,7 @@ long type_AI_spellcaster::getFaerieDragonSpellValue(
 
     type_spell_choice choice(static_cast<ESpellId>(spell), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                               mastery, power, power);
-    army* target = gpCombatManager->cell[hex].getArmy();
+    army* target = gpCombatManager->cell[hex].get_army();
     long baseDamage;
     switch (spell) {
     case eSpellMagicArrow:

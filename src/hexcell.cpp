@@ -25,10 +25,10 @@ hexcell::hexcell()
 VA(0x004e7170, 0x3C)
 DC_ADDRESS(0x0d6138, 0x3e)
 MAC_ADDRESS(0x1081f8, 0x40)
-army* hexcell::getArmy() const
+army* hexcell::get_army() const
 {
     // Dreamcast hexcell.cpp:39 calls the canonical HexCell.h helper.
-    if (hasArmy())
+    if (HasArmy())
         return &gpCombatManager->Armies[armyGroup][armyIndex];
     return NULL;
 }
@@ -36,7 +36,7 @@ army* hexcell::getArmy() const
 VA(0x004e71b0, 0x4D)
 DC_ADDRESS(0x0d6178, 0x44)
 MAC_ADDRESS(0x108238, 0x44)
-army* hexcell::getDeadArmy(int i) const
+army* hexcell::get_dead_army(int i) const
 {
     if (deadArmyGroup[i] < 0)
         return NULL;

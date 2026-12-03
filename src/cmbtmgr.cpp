@@ -2607,14 +2607,14 @@ void combatManager::testRaiseDoor()
 {
     if (!combatTown || iDoorStatus != DOOR_DOWN)
         return;
-    if (cell[DOOR_GRIDINDEX].hasArmy()
+    if (cell[DOOR_GRIDINDEX].HasArmy()
             || cell[DOOR_GRIDINDEX].iBodiesInHex)
         return;
-    if (cell[COMBAT_HEX_GATE_MOAT].hasArmy()
+    if (cell[COMBAT_HEX_GATE_MOAT].HasArmy()
             || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
         return;
     if (combatTown->townType == TOWN_FORTRESS
-            && (cell[COMBAT_HEX_OUTER_MOAT].hasArmy()
+            && (cell[COMBAT_HEX_OUTER_MOAT].HasArmy()
                 || cell[COMBAT_HEX_OUTER_MOAT].iBodiesInHex))
         return;
 
@@ -3441,7 +3441,7 @@ bool combatManager::enemyIsAdjacent(const army* current_army, int grid_index,
     for (int i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
         int hex = gAdjacentIndex[grid_index][i];
         if (hex >= 0) {
-            army* a = cell[hex].getArmy();
+            army* a = cell[hex].get_army();
             if (current_army->isEnemy(a) && a != excluded)
                 return true;
         }
@@ -3559,10 +3559,10 @@ unsigned char combatManager::doorCanBeLowered() const
 {
     if (currControl != 1)
         return 0;
-    if (cell[COMBAT_HEX_GATE_MOAT].hasArmy()
+    if (cell[COMBAT_HEX_GATE_MOAT].HasArmy()
         || cell[COMBAT_HEX_GATE_MOAT].iBodiesInHex)
         return 0;
-    if (cell[COMBAT_HEX_OUTER_MOAT].hasArmy()
+    if (cell[COMBAT_HEX_OUTER_MOAT].HasArmy()
         || cell[COMBAT_HEX_OUTER_MOAT].iBodiesInHex)
         return 0;
     return 1;

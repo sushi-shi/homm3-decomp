@@ -109,8 +109,8 @@ public:
     // ?get_dead_army@hexcell@@QBAPAVarmy@@H@Z) - the roster text at the
     // foot of this header cannot express that, and combatManager's own
     // const enemy_is_adjacent could not compile without it.
-    army* getArmy() const;
-    army* getDeadArmy(int i) const;
+    army* get_army() const;
+    army* get_dead_army(int i) const;
 
     // DC HexCell.h:85; inlined in UpdateGrid's union loop with
     // SLimitData::Include.
@@ -126,7 +126,7 @@ public:
     // DoorCanBeLowered to call it. Original public ?HasArmy@hexcell@@QBA_NXZ
     // proves the bool result.
     DC_ADDRESS(0x04cc68, 0xa)
-    bool hasArmy() const
+    bool HasArmy() const
     {
         return armyGroup >= 0;
     }

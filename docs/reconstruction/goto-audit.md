@@ -477,7 +477,7 @@ label syntactically begins a terminal return.
 | --- | ---: | --- |
 | Army-group luck and terrain-description helpers | 6 | Default `break`, per-arm adjustments and returns; preserve out-of-range town behavior |
 | `combatManager::isWinner` | 3 | Canonical `army::is` calls, first-scan result, guarded opponent scan |
-| `combatManager::hexIsBlocked` | 2 | Ordinary `doorCanBeLowered`, const `hexcell::hasArmy`, positive bridge guard and outer `else` |
+| `combatManager::hexIsBlocked` | 2 | Ordinary `doorCanBeLowered`, const `hexcell::HasArmy`, positive bridge guard and outer `else` |
 | `combatManager::automateCatapult` | 1 | Selected-target result before fallback selection |
 | `advManager::doTreasureDialog` | 2 | Choice result with the gold arm first and the separate explicit-gold return |
 | `oldmain` | 2 | Scored-campaign result and picker cancellation `break` |

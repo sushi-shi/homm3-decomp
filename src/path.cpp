@@ -104,11 +104,11 @@ int army::validAttack(int currIndex, int direction, int criteria, int iLiteralIn
                 return 1;
             break;
         case ATTACK_CRITERIA_ENEMY:
-            if (hc->hasArmy() && isEnemy(hc->getArmy()))
+            if (hc->HasArmy() && isEnemy(hc->get_army()))
                 return 1;
             break;
         case ATTACK_CRITERIA_OCCUPIED:
-            if (hc->hasArmy())
+            if (hc->HasArmy())
                 return 1;
             break;
     }

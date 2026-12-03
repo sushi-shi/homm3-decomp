@@ -1073,7 +1073,7 @@ bool searchArray::checkEnemyArmies(long hex, long cost,
 {
     if (!combatManager::validHex(hex))
         return false;
-    const army* enemy = gpCombatManager->cell[hex].getArmy();
+    const army* enemy = gpCombatManager->cell[hex].get_army();
     if (enemy == NULL)
         return false;
     if (enemy->getOwningSide() == current_group)
