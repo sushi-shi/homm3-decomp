@@ -12,21 +12,21 @@
 // unsigned-byte debug storage records (ai_creature_value.h:29/35).
 struct type_creature_value {
 public:
-    TCreatureType m_type;
-    long m_value;
-    short m_amount;
+    TCreatureType type;
+    long value;
+    short amount;
 
     DC_ADDRESS(0x037e28, 0xa)
     MAC_ADDRESS(0x03c048, 0x20)
     bool operator<(const type_creature_value& arg) const
     {
-        return m_value < arg.m_value;
+        return value < arg.value;
     }
 
     DC_ADDRESS(0x037e34, 0xa)
     bool operator>(const type_creature_value& arg) const
     {
-        return m_value > arg.m_value;
+        return value > arg.value;
     }
 };
 

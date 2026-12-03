@@ -893,11 +893,11 @@ void type_spellvalue::fillCreatureValueList()
 {
     type_creature_value creature;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
-        creature.m_type = our_hero->heroArmy.m_armyTypes[i];
-        if (creature.m_type != eCreatureNone) {
-            creature.m_amount = our_hero->heroArmy.numTroops[i];
-            creature.m_value = akCreatureTypeTraits[creature.m_type].AI_value
-                * creature.m_amount;
+        creature.type = our_hero->heroArmy.m_armyTypes[i];
+        if (creature.type != eCreatureNone) {
+            creature.amount = our_hero->heroArmy.numTroops[i];
+            creature.value = akCreatureTypeTraits[creature.type].AI_value
+                * creature.amount;
             list.push_back(creature);
         }
     }
@@ -2409,9 +2409,9 @@ long type_spellvalue::getEnchantmentValue(SpellID spell, TSkillMastery mastery,
     long total = 0;
     for (long i = 0; i < list.size() && i < timesCastable; i++) {
         if (traits->m_karma > 0
-            && getSpellWorkChance(ESpellId(spell), list[i].m_type, our_hero, NULL) == 0.0)
+            && getSpellWorkChance(ESpellId(spell), list[i].type, our_hero, NULL) == 0.0)
             continue;
-        total += traits->m_AI_value[mastery] * list[i].m_value
+        total += traits->m_AI_value[mastery] * list[i].value
             * totalDuration;
     }
     return total / 700;

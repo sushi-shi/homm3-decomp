@@ -490,10 +490,10 @@ void type_AI_player::calculateDemand()
     }
 
     std::vector<type_creature_value> creatures(kNumCreatureTypes);
-    for (creature.m_type = TCreatureType(0); creature.m_type < kNumCreatureTypes;
-         creature.m_type = TCreatureType(creature.m_type + 1)) {
-        creatures[creature.m_type].m_type = creature.m_type;
-        creatures[creature.m_type].m_amount = 0;
+    for (creature.type = TCreatureType(0); creature.type < kNumCreatureTypes;
+         creature.type = TCreatureType(creature.type + 1)) {
+        creatures[creature.type].type = creature.type;
+        creatures[creature.type].amount = 0;
     }
 
     int dwellingTownIndex;
@@ -502,21 +502,21 @@ void type_AI_player::calculateDemand()
         town* currentTown = gpGame->getTown(
             player->m_townIds[dwellingTownIndex]);
         for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
-            creature.m_amount = currentTown->population[dwelling];
+            creature.amount = currentTown->population[dwelling];
             if (gpGame->day >= 5) {
-                creature.m_amount += currentTown->getGrowthRate(dwelling);
+                creature.amount += currentTown->getGrowthRate(dwelling);
             }
-            if (creature.m_amount > 0) {
-                creature.m_type = g_dwellingType[currentTown->townType][dwelling];
-                creatures[creature.m_type].m_amount += creature.m_amount;
+            if (creature.amount > 0) {
+                creature.type = g_dwellingType[currentTown->townType][dwelling];
+                creatures[creature.type].amount += creature.amount;
             }
         }
     }
 
-    for (creature.m_type = TCreatureType(0); creature.m_type < kNumCreatureTypes;
-         creature.m_type = TCreatureType(creature.m_type + 1))
-        creatures[creature.m_type].m_value = creatures[creature.m_type].m_amount
-            * akCreatureTypeTraits[creature.m_type].AI_value;
+    for (creature.type = TCreatureType(0); creature.type < kNumCreatureTypes;
+         creature.type = TCreatureType(creature.type + 1))
+        creatures[creature.type].value = creatures[creature.type].amount
+            * akCreatureTypeTraits[creature.type].AI_value;
 
     std::sort(creatures.begin(), creatures.end(),
               std::greater<type_creature_value>());
@@ -528,8 +528,8 @@ void type_AI_player::calculateDemand()
         int costResource;
         for (costResource = 0; costResource < NUM_RESOURCES; costResource++)
             resource_demand[costResource] +=
-                akCreatureTypeTraits[creature.m_type].cost[costResource]
-                * creature.m_amount;
+                akCreatureTypeTraits[creature.type].cost[costResource]
+                * creature.amount;
     }
 
     int markets = 0;
@@ -873,11 +873,11 @@ void type_AI_player::calculateReserve()
         dwelling = 0;
         for (; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
             if (currentTown->population[dwelling] > 0) {
-                creature_info.m_type = g_dwellingType[currentTown->townType][dwelling];
+                creature_info.type = g_dwellingType[currentTown->townType][dwelling];
                 short amount = currentTown->population[dwelling];
-                creature_info.m_amount = amount;
-                short value = amount * akCreatureTypeTraits[creature_info.m_type].AI_value;
-                creature_info.m_value = value;
+                creature_info.amount = amount;
+                short value = amount * akCreatureTypeTraits[creature_info.type].AI_value;
+                creature_info.value = value;
                 creatures.push_back(creature_info);
             }
         }
@@ -890,10 +890,10 @@ void type_AI_player::calculateReserve()
         for (short creature = static_cast<short>(creatures.size() - 1);
              creature >= 0 && creature >= creatures.size() - 2;
              creature--) {
-            getMonsterCost(creatures[creature].m_type, cost);
+            getMonsterCost(creatures[creature].type, cost);
             for (short resource = 0; resource < NUM_RESOURCES; resource++)
                 total_cost[resource] += cost[resource]
-                    * creatures[creature].m_amount;
+                    * creatures[creature].amount;
         }
 
         for (short reserveResource = 0; reserveResource < NUM_RESOURCES; reserveResource++) {
@@ -2624,9 +2624,9 @@ void aiArrangeArmy(armyGroup& currentArmy)
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
         TCreatureType type = currentArmy.m_armyTypes[i];
         if (type != eCreatureNone) {
-            entry.m_type = type;
-            entry.m_amount = static_cast<short>(currentArmy.numTroops[i]);
-            entry.m_value = akCreatureTypeTraits[type].speed;
+            entry.type = type;
+            entry.amount = static_cast<short>(currentArmy.numTroops[i]);
+            entry.value = akCreatureTypeTraits[type].speed;
             values.push_back(entry);
             currentArmy.dismiss(i);
         }
@@ -2637,9 +2637,9 @@ void aiArrangeArmy(armyGroup& currentArmy)
     for (int shooter = static_cast<int>(values.size()) - 1; shooter >= 0;
          --shooter) {
         entry = values[shooter];
-        if (akCreatureTypeTraits[entry.m_type].attributes
+        if (akCreatureTypeTraits[entry.type].attributes
             & creatureShootingArmy) {
-            currentArmy.add(entry.m_type, entry.m_amount, slot);
+            currentArmy.add(entry.type, entry.amount, slot);
             slot += 2;
             if (slot >= armyGroup::ARMY_GROUP_SLOT_COUNT)
                 slot = 1;
@@ -2649,11 +2649,11 @@ void aiArrangeArmy(armyGroup& currentArmy)
     int freeSlot = 0;
     for (unsigned int walker = 0; walker < values.size(); ++walker) {
         entry = values[walker];
-        if (!(akCreatureTypeTraits[entry.m_type].attributes
+        if (!(akCreatureTypeTraits[entry.type].attributes
               & creatureShootingArmy)) {
             while (currentArmy.m_armyTypes[freeSlot] != eCreatureNone)
                 ++freeSlot;
-            currentArmy.add(entry.m_type, entry.m_amount, freeSlot);
+            currentArmy.add(entry.type, entry.amount, freeSlot);
         }
     }
 }
