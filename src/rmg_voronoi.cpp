@@ -274,7 +274,11 @@ void TRmgHalfEdge::flip()
 // Editor residual (59.01): VC6 /O1 keeps the endpoint differences ahead of
 // the edge where retail forward-substitutes them into their tests. Reversed
 // compares (edge < first) 56.66, two separate if statements 51.74 (and the
-// game's addSite 56.93), the origin reference bound first is identical.
+// game's addSite 56.93), the origin reference bound first is identical;
+// const distance locals 59.01 (addSite 56.93), declarations ahead of the
+// snapshot and the getOppositeSitePosition() snapshot are byte-identical,
+// an opposite reference 63.54 (addSite 95.22). Retail's editor body is the
+// in-test form's exact schedule (edge, then each distance at its test).
 MAC_ADDRESS(0x25c3ec, 0xf8)
 unsigned char TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
 {

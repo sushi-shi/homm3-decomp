@@ -6656,6 +6656,16 @@ void type_random_map_generator::repairWaterZoneBorders()
 // Residual: both images keep the step cost in a fresh frame slot and the
 // direction in the dead object argument's slot, the reverse of this build;
 // the editor also spills the trigger row and keeps the object type in edi.
+// Game inline budget (trace, rmg without /YX): retail expands costs'
+// pop_back erase (calls the mutable int* std::copy, __h3cg std_copy$Int, and
+// _Destroy) but calls positions' erase. Both erase sites (cb 70) see the
+// depth-1 budget 1214 over the sites left: 19 at positions' pop_back (63),
+// 18 at costs' (67). Exactly one fewer depth-1 site after costs' pop_back
+// (positions 67, costs 71) or 1260..1329 left there reproduces retail: a
+// bare field for one bounds accessor gives 92.33 -> 96.44 with all calls
+// agreeing (not adopted: no evidence for that site). !positions.empty()
+// leaves 1256 (costs 69), byte-identical. Residual after it: the this/object
+// spills and the step-cost/direction slots.
 VA(0x005402A0, 0x32A)
 MAC_ADDRESS(0x24260c, 0x434) // anchor-vtable + generator/map layouts; retail-only
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
@@ -11847,13 +11857,15 @@ ERandomMapResult TRandomMapRequest::generate(const char* fileName, type_progress
 }
 
 // The branch queue naturally emits its destructor with list teardown expanded.
-// Retail carveBranchingPaths unwind thunk 0x62fdb8 passes its queue at
-// EBP-0x68 to 0x54c6a0; the emitted queue destructor has the same 77 bytes
-// and delete relocations at +0x23/+0x3a. No standalone list destructor is
-// emitted. The list member operations below retain their own native owners.
+// Retail carveBranchingPaths unwind thunk 0x62fdb8 passes its branch list
+// at EBP-0x68 to 0x54c6a0: the list destructor itself (77 bytes, delete
+// relocations at +0x23/+0x3a), byte-identical to the one the plain
+// std::list (718a79313, Mac evidence) emits. The former queue<list>
+// destructor claim had the same bytes and no longer has an emitted owner.
+// The list member operations below retain their own native owners.
 // Eight-byte coordinate values and 16-byte linked nodes identify list<TRmgPoint>;
 // erase's iterator result is returned through a hidden stack pointer.
-VA_COMPGEN(0x0054C6A0, 0x4D, QUEUE_LIST_DTOR, TRmgPoint)
+VA_COMPGEN(0x0054C6A0, 0x4D, LIST_DTOR, TRmgPoint)
 
 VA_COMPGEN(0x0054D000, 0x5E, LIST_INSERT_SINGLE, TRmgPoint)
 
