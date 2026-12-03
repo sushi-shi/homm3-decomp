@@ -10,10 +10,10 @@
 // list).
 class executive {
 public:
-    baseManager* m_headManager;
-    baseManager* m_tailManager;
-    baseManager* m_currentManager;
-    long m_dialogReturn;
+    baseManager* headManager;
+    baseManager* tailManager;
+    baseManager* currentManager;
+    long dialogReturn;
 
     executive();
     int initSystem();
