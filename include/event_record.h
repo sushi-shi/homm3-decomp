@@ -296,6 +296,9 @@ public:
         unsigned short m_newValue;
     };
 
+    // Defined out of line ahead of create() in event_record.cpp (see there).
+    type_record_shroud();
+
     static type_event_record* create();
 
     virtual type_event_record_type getType() const OVERRIDE;

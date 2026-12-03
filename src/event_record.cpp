@@ -941,7 +941,17 @@ void type_record_player_death::undo()
 {
 }
 
-MAC_COMPGEN_ADDRESS(0x0c1634, 0x5c, CLASS_CTOR, type_record_shroud)
+// The constructor is written out, ahead of create(): retail emits the class's
+// deleting destructor (0x49bbd0) and destructor (0x49bc00) BEFORE create
+// (0x49bc30), so a body ahead of create was the first to need the vtable, and
+// Mac keeps a constructor body in exactly that place (0xc1634, between
+// type_record_player_death::undo and create). VC6 expands it at its three
+// callers, and /OPT:REF then drops the unreferenced body, which is why
+// retail has no bytes for it.
+MAC_ADDRESS(0x0c1634, 0x5c)
+type_record_shroud::type_record_shroud()
+{
+}
 
 VA_COMPGEN(0x0049bbd0, 0x21, SCALAR_DELETING_DTOR, type_record_shroud)
 
