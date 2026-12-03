@@ -300,7 +300,7 @@ SIZE(CCombatInitMsg, 0xb40);
 class CGameTransmitInitMsg : public CNetMsg {
 public:
     unsigned long m_fileSize;
-    unsigned long m_fullGameCrc;
+    unsigned long m_fullGameCRC;
     unsigned long m_thisPlayerDead;
     unsigned char m_isDiff;
     unsigned char m_makeOrig;
@@ -315,7 +315,7 @@ public:
                          bool makeOrig)
         : CNetMsg(RS_GAME_TRANSMIT_INIT, sizeof(CGameTransmitInitMsg)),
           m_fileSize(fileSize),
-          m_fullGameCrc(fullGameCRC),
+          m_fullGameCRC(fullGameCRC),
           m_thisPlayerDead(thisPlayerDead),
           m_isDiff(isDiff),
           m_makeOrig(makeOrig)

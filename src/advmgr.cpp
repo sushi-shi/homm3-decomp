@@ -275,7 +275,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         }
         CGameTransmitInitMsg* msg =
             static_cast<CGameTransmitInitMsg*>(netMsg);
-        if (gpGame->receiveSaveGame(msg->m_fileSize, msg->m_fullGameCrc,
+        if (gpGame->receiveSaveGame(msg->m_fileSize, msg->m_fullGameCRC,
                                     msg->m_from, 1, msg->m_isDiff)) {
             if (msg->m_thisPlayerDead)
                 handleRemoteDeadPlayerExit(msg->m_from, 1);

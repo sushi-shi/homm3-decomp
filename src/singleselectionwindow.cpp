@@ -6935,7 +6935,7 @@ bool TSingleSelectionWindow::onGameTransmitInitMsg(CNetMsg* netMsg)
     updatePlayerPositions(false);
 
     int returnValue = gpGame->receiveSaveGame(
-        msg->m_fileSize, msg->m_fullGameCrc, msg->m_from,
+        msg->m_fileSize, msg->m_fullGameCRC, msg->m_from,
         0, msg->m_isDiff);
     if (!returnValue) {
         unloadProgressBar();
