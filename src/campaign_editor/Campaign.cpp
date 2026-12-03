@@ -1095,6 +1095,8 @@ TScenario::_TImpl::_TImpl(int numScenarios)
 // Retail homes the `this` copy below the assignment's TRefCountingAutoPtr
 // temporary; a for-loop first-player search, an unsigned first player or a
 // new-map pointer do not swap them (first player declared first: 95.12%).
+// compile-m (2026-12-03): M=2, the current state is the best (96.90%), so
+// the residue is source, not TU state.
 VA(0x00408dd0, 0x573)
 void TScenario::_TImpl::setMap(auto_ptr<TCampaignScenarioMap> pMap)
 {

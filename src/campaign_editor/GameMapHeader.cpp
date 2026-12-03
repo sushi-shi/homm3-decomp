@@ -145,8 +145,13 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // TCustomHero, long counts, the town location after the if) and a file-static
 // player-slot reader lower it. Inline replay (2026-12-03): retail's calls fit
 // exactly with TBitsetIterator::operator!= free (a friend non-member form costs
-// 40, neutral in h3maped) plus a root cb of 1405..1420 (now 1516); the free
-// != alone scores 86.78%. No natural source of the -100 root tuples is known.
+// 40, neutral in h3maped) plus a root cb of 1405..1424 (now 1516); the free
+// != alone scores 86.78%. Equivalently, k free root sites after the last one
+// (the custom-hero name's destructor) with cb about 1424 + 20k; no other
+// insertion point fits. Compile check (2026-12-03): eleven dead trailing
+// inline calls give exactly retail's calls and 95.38%, so the model holds; no
+// natural source of the missing tuples or trailing sites is known. An inline
+// THeroIdentity reader starves its name read (67.51%).
 VA(0x00422b70, 0xd4a)
 TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
 {
