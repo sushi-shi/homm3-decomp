@@ -167,12 +167,12 @@ class TTradeResourceWindow : public CAdvPopup {
     int m_lastHoverId;          // +0x64, last widget the hover handler rolled over
     // Dreamcast tradpost.cpp:2181, original ComputeTradeRatios (private).
     void computeTradeRatios(int inLeftResource, int inRightResource,
-                            int* inTradeRatio, int* inLeftDenominated,
-                            int* inMaxUnitsToTrade);
+                            int* iInTradeRatio, int* bInLeftDenominated,
+                            int* iInMaxUnitsToTrade);
 
 public:
     TTradeResourceWindow(int x2, int y2);
-    void update(bool update);
+    void update(bool bUpdate);
     void setRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TTradeResourceWindow();
@@ -185,8 +185,8 @@ class TGiveResourceWindow : public CAdvPopup {
     void setWidgetDisabled(short id);
     void setupNewTrade();
     void computeTradeRatios(int inLeftResource, int inRightResource,
-                            int* inTradeRatio, int* inLeftDenominated,
-                            int* inMaxUnitsToTrade);
+                            int* iInTradeRatio, int* bInLeftDenominated,
+                            int* iInMaxUnitsToTrade);
 public:
     // +0x60. The 0x46..0x4c recipient buttons index gPlayerColorNames by this
     // per-slot player-colour array; SetRolloverText's byte-proven
@@ -203,7 +203,7 @@ public:
     int m_lastHoverId;          // +0x88, last widget the hover handler rolled over
 
     TGiveResourceWindow(int x2, int y2);
-    void update(bool update);
+    void update(bool bUpdate);
     void setRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TGiveResourceWindow();
@@ -216,13 +216,13 @@ class TBuyArtifactWindow : public CAdvPopup {
     void setWidgetDisabled(short id);
     void setupNewTrade();
     void computeTradeRatios(int inLeftResource, int inRightResource,
-                            int* inTradeRatio, int* inLeftDenominated,
-                            int* inMaxUnitsToTrade);
+                            int* iInTradeRatio, int* bInLeftDenominated,
+                            int* iInMaxUnitsToTrade);
     int m_lastHoverId;          // +0x60, last widget the hover handler rolled over
 
 public:
     TBuyArtifactWindow(int x2, int y2);
-    void update(bool update);
+    void update(bool bUpdate);
     void setRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TBuyArtifactWindow();
@@ -238,8 +238,8 @@ private:
     void setWidgetOff(short id);
     void setWidgetDisabled(short id);
     void computeTradeRatios(int inLeftResource, int inRightResource,
-                            int* inTradeRatio, int* inLeftDenominated,
-                            int* inMaxUnitsToTrade);
+                            int* iInTradeRatio, int* bInLeftDenominated,
+                            int* iInMaxUnitsToTrade);
     void setupNewTrade();
     void updateMarketBackpack();
     void incrementBackpackStart();
@@ -250,7 +250,7 @@ private:
 
 public:
     TSellArtifactWindow(int x2, int y2);
-    void update(bool update);
+    void update(bool bUpdate);
     void setRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TSellArtifactWindow();
@@ -265,15 +265,15 @@ private:
     void setWidgetOff(short id);
     void setWidgetDisabled(short id);
     void computeTradeRatios(int inLeftResource, int inRightResource,
-                            int* inTradeRatio, int* inLeftDenominated,
-                            int* inMaxUnitsToTrade);
+                            int* iInTradeRatio, int* bInLeftDenominated,
+                            int* iInMaxUnitsToTrade);
     void setupNewTrade();
     slider* m_creatureSlider;   // +0x60, set by the ctor (SellCreatureSlider)
     int m_lastHoverId;          // +0x64, last widget the hover handler rolled over
 
 public:
     TSellCreatureWindow(int x2, int y2);
-    void update(bool update);
+    void update(bool bUpdate);
     void setRolloverText(int codeY);
     virtual int windowHandler(message& msg);   // slot 9
     virtual ~TSellCreatureWindow();

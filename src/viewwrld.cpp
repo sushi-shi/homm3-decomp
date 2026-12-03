@@ -1458,7 +1458,7 @@ int viewWorldUndergroundHandler(message& msg)
 VA(0x005fbf90, 0x2A3)
 DC_ADDRESS(0x195b48, 0x1e6)
 MAC_ADDRESS(0x209020, 0x27c)
-void advManager::viewWorld(int whatToDraw, TSkillMastery level)
+void advManager::viewWorld(int iWhatToDraw, TSkillMastery level)
 {
     g_inViewWorld = 1;
     g_viewArtifacts = false;
@@ -1468,7 +1468,7 @@ void advManager::viewWorld(int whatToDraw, TSkillMastery level)
     g_vwTerrains = false;
     g_viewMines = false;
 
-    switch (whatToDraw) {
+    switch (iWhatToDraw) {
     case eSpellViewEarth:
         switch (level) {
         case eMasteryAdvanced:
@@ -1538,7 +1538,7 @@ VA(0x005fc240, 0x274)
 DC_ADDRESS(0x195d30, 0x2ca)
 MAC_ADDRESS(0x20929c, 0x514)  // anchor-caller ViewWorld, anchor-callee UpdateRadar
 // Original init@TViewWorldWindow@@QAAXUtype_point@@_N@Z proves bool updateFlag.
-void TViewWorldWindow::init(type_point newCenter, bool updateFlag)
+void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
     int i;
 
@@ -1557,16 +1557,16 @@ void TViewWorldWindow::init(type_point newCenter, bool updateFlag)
 
     origin.y = 0;
     origin.x = 0;
-    origin.z = newCenter.z;
+    origin.z = new_center.z;
     if (viewable_width != MAP_WIDTH) {
-        origin.x = newCenter.x - (viewable_width >> 1);
+        origin.x = new_center.x - (viewable_width >> 1);
         if (origin.x < 0)
             origin.x = 0;
         if (origin.x + viewable_width >= MAP_WIDTH)
             origin.x = MAP_WIDTH - viewable_width;
     }
     if (viewable_height != MAP_HEIGHT) {
-        origin.y = newCenter.y - (viewable_height >> 1);
+        origin.y = new_center.y - (viewable_height >> 1);
         if (origin.y < 0)
             origin.y = 0;
         if (origin.y + viewable_height >= MAP_HEIGHT)
@@ -1683,7 +1683,7 @@ void TViewWorldWindow::updateViewWorld(message& msg)
 VA(0x005fc8f0, 0x213)
 DC_ADDRESS(0x1962fc, 0x1e0)
 MAC_ADDRESS(0x209c38, 0x2a8)
-void TViewWorldWindow::updateRadar(int mrx, int mry, float radarDivisor)
+void TViewWorldWindow::updateRadar(int mrx, int mry, float fRadarDivisor)
 {
     const widget* radar = gpAdvManager->advWindow->RadarWidget;
     int rx = radar->x;
@@ -1702,8 +1702,8 @@ void TViewWorldWindow::updateRadar(int mrx, int mry, float radarDivisor)
     if (mry >= ry + rh)
         mry = ry + MAP_HEIGHT * 2 - 1;
 
-    origin.x = static_cast<int>((mrx - rx) / radarDivisor) - g_viewHalfWidth;
-    origin.y = static_cast<int>((mry - ry) / radarDivisor) - g_viewHalfHeight;
+    origin.x = static_cast<int>((mrx - rx) / fRadarDivisor) - g_viewHalfWidth;
+    origin.y = static_cast<int>((mry - ry) / fRadarDivisor) - g_viewHalfHeight;
     origin.x = max(static_cast<int>(origin.x), 0);
     origin.y = max(static_cast<int>(origin.y), 0);
     origin.x = min(static_cast<int>(origin.x),

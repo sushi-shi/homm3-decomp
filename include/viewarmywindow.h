@@ -32,9 +32,9 @@ public:
         DISMISS_ID = 0x7803
     };
 
-    TViewArmyWindow(int armyType, int x0, int y0, unsigned char showOk);
-    TViewArmyWindow(const army* thisArmy, int x0, int y0,
-                    bool showOk);
+    TViewArmyWindow(int army_type, int x0, int y0, unsigned char show_ok);
+    TViewArmyWindow(const army* this_army, int x0, int y0,
+                    bool show_ok);
     // Complete adds the tenth groupAlignments argument (ret 0x28) and
     // uses the mutable group pointer required by GetArmyMorale/GetArmyLuck.
     TViewArmyWindow(armyGroup* group, int iarmy, const hero* thisHero,
@@ -83,20 +83,20 @@ private:
 
     // Original declaration order from both complete DC class records,
     // 0x1a93/0x4aff. Bodies and named source-call boundaries remain in the TU.
-    void createBackgroundWidget(const hero* thisHero);
+    void createBackgroundWidget(const hero* this_hero);
     void createNameWidget(const char* name);
-    void createPortraitWidget(const char* spriteName, TTownType townType, int count);
-    void createAttackWidget(int normalAttackSkill, int currentAttackSkill);
-    void createDefenseWidget(int normalDefenseSkill, int currentDefenseSkill);
-    void createDamageWidget(const TCreatureTypeTraits& traits, const hero* ourHero);
+    void createPortraitWidget(const char* sprite_name, TTownType town_type, int count);
+    void createAttackWidget(int normal_attack_skill, int current_attack_skill);
+    void createDefenseWidget(int normal_defense_skill, int current_defense_skill);
+    void createDamageWidget(const TCreatureTypeTraits& traits, const hero* our_hero);
     void createShotsWidget(const TCreatureTypeTraits& traits,
-                           int normalShots, int currentShots);
-    void createHitpointsWidget(int normalHitpoints, int currentHitpoints);
-    void createHitpointsLeftWidget(int hitpointsLeft);
-    void createSpeedWidget(int normalSpeed, int currentSpeed);
-    void createMoraleWidget(int newMorale);
-    void createLuckWidget(int newLuck);
-    void createSpellInfluenceWidgets(const army* thisArmy);
+                           int normal_shots, int current_shots);
+    void createHitpointsWidget(int normal_hitpoints, int current_hitpoints);
+    void createHitpointsLeftWidget(int hitpoints_left);
+    void createSpeedWidget(int normal_speed, int current_speed);
+    void createMoraleWidget(int new_morale);
+    void createLuckWidget(int new_luck);
+    void createSpellInfluenceWidgets(const army* this_army);
     void createOkWidget();
     void createUpgradeWidget();
     void createDismissWidget();

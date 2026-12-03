@@ -29,7 +29,7 @@ public:
     CSprite* m_sprite;
     int m_frame;
 
-    CSpriteWidget(int xPos, int yPos, CSprite* sprite, int spriteFrame);
+    CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int spriteFrame);
     virtual int main(message& msg);  // slot 2, retail 0x575a10
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
     virtual void draw() const;             // slot 4, retail 0x575750
@@ -44,7 +44,7 @@ class CBitmapWidget : public widget {
 public:
     Bitmap816* m_image;
 
-    CBitmapWidget(int xPos, int yPos, Bitmap816* image);
+    CBitmapWidget(int xPos, int yPos, Bitmap816* pImage);
     virtual int main(message& msg);  // slot 2, folds onto 0x575a10
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const; // slot 3
     virtual void draw() const;             // slot 4, retail 0x575a20
@@ -148,7 +148,7 @@ class CBonusDlg : public CSingleSelPopup {
 public:
     CBonusDlg(bool newGameMode);
     bool createWin(const char* title, CSprite* sprite, int frame, const char* botTitle, const char* description);
-    bool createWin(const char* title, Bitmap816* image, const char* botTitle, const char* description);
+    bool createWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description);
 };
 
 class CHeroDlg : public CSingleSelPopup {

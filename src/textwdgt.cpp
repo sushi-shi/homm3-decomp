@@ -63,17 +63,17 @@ textWidget::~textWidget()
 // are shared with the retained parameterized constructor.
 DC_ADDRESS(0x164d68, 0x6c)
 void textWidget::initialize(int x, int y, int w, int h, int id, int style,
-                             const char* text, const char* fontName,
-                             font::TColor color, unsigned int justify,
+                             const char* _text, const char* _font,
+                             font::TColor _color, unsigned int _justify,
                              unsigned char focusable)
 {
     widget::initialize(x, y, w, h, id, style);
-    Font = ResourceManager::GetFont(fontName);
-    if (text) {
-        Text = text;
+    Font = ResourceManager::GetFont(_font);
+    if (_text) {
+        Text = _text;
     }
-    Justify = justify;
-    Color = color;
+    Justify = _justify;
+    Color = _color;
 }
 
 // E:\gamedcs\textwdgt.cpp:120
@@ -214,12 +214,12 @@ iconBackedTextWidget::iconBackedTextWidget()
 // Original: iconBackedTextWidget::iconBackedTextWidget; textwdgt.cpp:272
 DC_ADDRESS(0x165090, 0x7e)
 iconBackedTextWidget::iconBackedTextWidget(
-    int x, int y, int w, int h, const char* text, const char* fontName,
-    const char* backName, font::TColor color, int id, unsigned int justify,
+    int x, int y, int w, int h, const char* text, const char* font,
+    const char* back, font::TColor color, int id, unsigned int justify,
     int style)
-    : textWidget(x, y, w, h, text, fontName, color, id, justify, 0, style)
+    : textWidget(x, y, w, h, text, font, color, id, justify, 0, style)
 {
-    Background = ResourceManager::GetSprite(backName);
+    Background = ResourceManager::GetSprite(back);
     BackgroundFrame = 0;
 }
 
@@ -255,12 +255,12 @@ VA(0x005bc760, 0x7B)
 DC_ADDRESS(0x1651d8, 0x7a)
 MAC_ADDRESS(0x1b1934, 0x74)
 bitmapBackedTextWidget::bitmapBackedTextWidget(
-    int x, int y, int w, int h, const char* text, const char* fontName,
-    const char* backName, font::TColor color, int id, unsigned justify,
+    int x, int y, int w, int h, const char* text, const char* font,
+    const char* back, font::TColor color, int id, unsigned justify,
     int style)
-    : textWidget(x, y, w, h, text, fontName, color, id, justify, 0, style)
+    : textWidget(x, y, w, h, text, font, color, id, justify, 0, style)
 {
-    Background = ResourceManager::GetBitmap816(backName);
+    Background = ResourceManager::GetBitmap816(back);
 }
 
 // Claim-only home for the ordinary textWidget definition above. Retail

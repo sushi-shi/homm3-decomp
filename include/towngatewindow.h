@@ -37,9 +37,9 @@ private:
     bool adventure_spell;
 
 public:
-    TTownGateWindow(bool adventureSpell);
+    TTownGateWindow(bool _adventure_spell);
     virtual ~TTownGateWindow();
-    void addTown(int newTown);
+    void addTown(int new_town);
 
 private:
     void updateTownLocator(int i);

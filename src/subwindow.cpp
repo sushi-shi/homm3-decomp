@@ -25,8 +25,8 @@ VA_COMPGEN(0x005aa390, 0x21, SCALAR_DELETING_DTOR, TSubWindow)
 VA(0x005aa3c0, 0x4F)
 DC_ADDRESS(0x158dac, 0x66)
 MAC_ADDRESS(0x19b8c8, 0x94)
-TSubWindow::TSubWindow(int inX, int inY, int w, int h, heroWindow* parentWindow)
-    : X(inX), Y(inY), Width(w), Height(h), ParentWindow(parentWindow),
+TSubWindow::TSubWindow(int x, int y, int w, int h, heroWindow* parent_window)
+    : X(x), Y(y), Width(w), Height(h), ParentWindow(parent_window),
       FirstWidgetID(0xffff), LastWidgetID(0xffff0001), Background(NULL)
 {
 }
@@ -43,13 +43,13 @@ TSubWindow::~TSubWindow()
 VA(0x005aa470, 0x25)
 DC_ADDRESS(0x158e60, 0x1c)
 MAC_ADDRESS(0x19b9f0, 0x18)
-void TSubWindow::initialize(int inX, int inY, int w, int h, heroWindow* parentWindow)
+void TSubWindow::initialize(int x, int y, int w, int h, heroWindow* parent_window)
 {
-    X = inX;
-    Y = inY;
+    X = x;
+    Y = y;
     Width = w;
     Height = h;
-    ParentWindow = parentWindow;
+    ParentWindow = parent_window;
 }
 
 VA(0x005aa4a0, 0x45)
@@ -76,13 +76,13 @@ void TSubWindow::removeWidget(widget* killWidget)
 VA(0x005aa4f0, 0x63)
 DC_ADDRESS(0x158ed0, 0x7c)
 MAC_ADDRESS(0x19ba74, 0xa4)
-void TSubWindow::draw(unsigned char update, int lowID, int highID)
+void TSubWindow::draw(unsigned char update, int iLowID, int iHighID)
 {
-    if (lowID == heroWindow::MIN_WIDGET_ID)
-        lowID = FirstWidgetID;
-    if (highID == heroWindow::MAX_WIDGET_ID)
-        highID = LastWidgetID;
-    ParentWindow->drawWindow(false, lowID, highID);
+    if (iLowID == heroWindow::MIN_WIDGET_ID)
+        iLowID = FirstWidgetID;
+    if (iHighID == heroWindow::MAX_WIDGET_ID)
+        iHighID = LastWidgetID;
+    ParentWindow->drawWindow(false, iLowID, iHighID);
     if (update) {
         // DC selects a full combat refresh for its combat-mode branch;
         // Complete has only this ordinary parent-relative rectangle path.

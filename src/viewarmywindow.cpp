@@ -91,21 +91,21 @@ const int g_luckHelpIndex = 10;
 VA(0x005f3360, 0x7B5)
 DC_ADDRESS(0x190abc, 0x3bc)
 MAC_ADDRESS(0x1ff748, 0x650)  // direct caller + CrStkPU.pcx
-TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
-                                 bool showOk)
+TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
+                                 bool show_ok)
     : CAdvPopup(x0, y0, 298, 311,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-      ArmyType(thisArmy->armyType),
-      ArmySize(thisArmy->numTroops),
+      ArmyType(this_army->armyType),
+      ArmySize(this_army->numTroops),
       ShowingUpgradeButton(0),
       ShowingDismissButton(0),
-      ShowingOkButton(showOk)
+      ShowingOkButton(show_ok)
 {
     // The stack's OWN traits row is the copy embedded in army at +0x74
     // (army.h's sMonInfo slice); the table row is the unmodified one.
-    const TCreatureTypeTraits* stackTraits = &thisArmy->sMonInfo;
+    const TCreatureTypeTraits* stackTraits = &this_army->sMonInfo;
     const TCreatureTypeTraits& typeTraits =
-        akCreatureTypeTraits[thisArmy->armyType];
+        akCreatureTypeTraits[this_army->armyType];
 
     // At 97.20% (before the 2026-11-29 reorder noted below) every block,
     // reloc and call agreed, and the sole residual was one stack slot -
@@ -121,37 +121,37 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // and the independently proven bool getAdjustedAttack formal, rather
     // than materializing an unsigned byte and normalizing it again at
     // the call. VC6 restores the retail call prefix (97.01 -> 97.20).
-    bool shooting = thisArmy->canShoot(NULL);
-    int attack = thisArmy->getAdjustedAttack(NULL, shooting);
-    int defense = thisArmy->getAdjustedDefense(NULL, true);
+    bool shooting = this_army->canShoot(NULL);
+    int attack = this_army->getAdjustedAttack(NULL, shooting);
+    int defense = this_army->getAdjustedDefense(NULL, true);
     if (shooting) {
-        attack = max(attack, thisArmy->getAdjustedAttack(NULL, false));
+        attack = max(attack, this_army->getAdjustedAttack(NULL, false));
     }
 
     Widgets.reserve(NWIDGETS);
 
-    createBackgroundWidget(thisArmy->getController());
+    createBackgroundWidget(this_army->getController());
 
     // DC line 70 calls army::GetName; its canonical inline definition owns
     // the singular/plural lookup and invalid-type fallback.
-    createNameWidget(thisArmy->getName());
+    createNameWidget(this_army->getName());
 
     createPortraitWidget(stackTraits->m_sprite_name,
-                           static_cast<TTownType>(stackTraits->townType), thisArmy->numTroops); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                           static_cast<TTownType>(stackTraits->townType), this_army->numTroops); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
     createAttackWidget(typeTraits.attackSkill, attack);
     createDefenseWidget(typeTraits.defenseSkill, defense);
     createShotsWidget(*stackTraits, typeTraits.numShots,
                         stackTraits->numShots);
-    createDamageWidget(*stackTraits, thisArmy->getController());
+    createDamageWidget(*stackTraits, this_army->getController());
     createHitpointsWidget(typeTraits.hitPoints, stackTraits->hitPoints);
     createHitpointsLeftWidget(stackTraits->hitPoints
-                                 - thisArmy->residualDamage);
-    createSpeedWidget(typeTraits.speed, thisArmy->getSpeed());
+                                 - this_army->residualDamage);
+    createSpeedWidget(typeTraits.speed, this_army->getSpeed());
 
-    createMoraleWidget(thisArmy->getMorale(0));
+    createMoraleWidget(this_army->getMorale(0));
 
-    int side = thisArmy->getOwningSide();
-    hero* thisHero = thisArmy->getOwner();
+    int side = this_army->getOwningSide();
+    hero* thisHero = this_army->getOwner();
     const town* ourTown = NULL;
     hero* enemyHero = gpCombatManager->Heroes[1 - side];
     armyGroup* group = gpCombatManager->ArmyGroups[side];
@@ -189,13 +189,13 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
         enemyHero, enemies, gpCombatManager->m_magicTerrain,
         groupAlignments);
 
-    createLuckWidget(thisArmy->getLuck(0));
+    createLuckWidget(this_army->getLuck(0));
     luck_help += group->getLuckDescription(
         ArmyType, luck, thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain);
 
-    createSpellInfluenceWidgets(thisArmy);
-    if (showOk)
+    createSpellInfluenceWidgets(this_army);
+    if (show_ok)
         createOkWidget();
 
     // Complete places the rollover before the Faerie Dragon action slot;
@@ -207,10 +207,10 @@ TViewArmyWindow::TViewArmyWindow(const army* thisArmy, int x0, int y0,
     // The bottom-left action slot: the Faerie Dragon's own cast button
     // when it is this side's turn and the stack still has its spell,
     // otherwise the creature's special-ability blurb.
-    if (showOk
-            && thisArmy->getControllingSide()
+    if (show_ok
+            && this_army->getControllingSide()
                    == gpCombatManager->currControl
-            && thisArmy->armyType == eCreatureFaerieDragon
+            && this_army->armyType == eCreatureFaerieDragon
             && stackTraits->m_hasSpell > 0
             && !gpCombatManager->InPlacementPhase) {
         Widgets.push_back(new bitmapBorder(
@@ -356,16 +356,16 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 VA(0x005f4210, 0x3C1)
 DC_ADDRESS(0x19148c, 0x1d2)
 MAC_ADDRESS(0x200290, 0x2a4)
-TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
-                                 unsigned char showOk)
+TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
+                                 unsigned char show_ok)
     : CAdvPopup(x0, y0, 298, 311,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-      ArmyType(TCreatureType(armyType)),
+      ArmyType(TCreatureType(army_type)),
       ShowingUpgradeButton(0),
       ShowingDismissButton(0),
-      ShowingOkButton(showOk)
+      ShowingOkButton(show_ok)
 {
-    const TCreatureTypeTraits* traits = &akCreatureTypeTraits[armyType];
+    const TCreatureTypeTraits* traits = &akCreatureTypeTraits[army_type];
 
     Widgets.reserve(NWIDGETS);
 
@@ -374,7 +374,7 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
     createBackgroundWidget(NULL);
     createNameWidget(traits->m_plural_name);
 
-    int townType = gpGame->getAlignment(armyType);
+    int townType = gpGame->getAlignment(army_type);
     createPortraitWidget(traits->m_sprite_name, static_cast<TTownType>(townType), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
 
     createAttackWidget(traits->attackSkill, traits->attackSkill);
@@ -384,7 +384,7 @@ TViewArmyWindow::TViewArmyWindow(int armyType, int x0, int y0,
     createHitpointsWidget(traits->hitPoints, traits->hitPoints);
     createSpeedWidget(traits->speed, traits->speed);
 
-    if (showOk)
+    if (show_ok)
         createOkWidget();
 
     if (traits->special_ability) {
@@ -695,7 +695,7 @@ int viewArmyCastSpellHandler(message& msg)
 // constructors.
 DC_ADDRESS(0x191e08, 0xc2)
 MAC_ADDRESS(0x2010b8, 0x118)
-void TViewArmyWindow::createBackgroundWidget(const hero* thisHero)
+void TViewArmyWindow::createBackgroundWidget(const hero* this_hero)
 {
     bitmapBorder* plate = new bitmapBorder(
         0, 0, 298, 311, BACKGROUND_ID,
@@ -705,8 +705,8 @@ void TViewArmyWindow::createBackgroundWidget(const hero* thisHero)
     // final call. In the battle constructor, the shared ternary-call probe
     // changes the following widget insert/GetName schedules. These original
     // arms recover their retail instructions under VC6.
-    if (thisHero != NULL && thisHero->playerOwner >= 0) {
-        plate->setPlayerPaletteColors(thisHero->playerOwner);
+    if (this_hero != NULL && this_hero->playerOwner >= 0) {
+        plate->setPlayerPaletteColors(this_hero->playerOwner);
     } else {
         plate->setPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
     }
@@ -734,16 +734,16 @@ void TViewArmyWindow::createNameWidget(const char* name)
 VA(0x005f5060, 0x2D6)
 DC_ADDRESS(0x191f2c, 0x154)
 MAC_ADDRESS(0x2012cc, 0x27c)  // ctor call set + CrBkg table + Verd10B.fnt
-void TViewArmyWindow::createPortraitWidget(const char* spriteName,
-                                             TTownType townType, int count)
+void TViewArmyWindow::createPortraitWidget(const char* sprite_name,
+                                             TTownType town_type, int count)
 {
     Widgets.push_back(new bitmapBorder(
         21, 48, 100, 130, SPRITE_BACKGROUND_ID,
-        g_creatureBackgroundNames[townType + 1],
+        g_creatureBackgroundNames[town_type + 1],
         0x800));
 
     SpriteWidget = new iconWidget(
-        21, 48, 100, 130, SPRITE_ID, spriteName, 0, 2, false, 0,
+        21, 48, 100, 130, SPRITE_ID, sprite_name, 0, 2, false, 0,
         iconWidget::ICON_STYLE_CREATURE);
     Widgets.push_back(SpriteWidget);
 
@@ -760,17 +760,17 @@ void TViewArmyWindow::createPortraitWidget(const char* spriteName,
 VA(0x005f5340, 0x28E)
 DC_ADDRESS(0x192080, 0xde)
 MAC_ADDRESS(0x201548, 0x1f0)  // widget IDs + primary-skill table + format literals
-void TViewArmyWindow::createAttackWidget(int normalAttackSkill,
-                                           int currentAttackSkill)
+void TViewArmyWindow::createAttackWidget(int normal_attack_skill,
+                                           int current_attack_skill)
 {
     Widgets.push_back(new textWidget(
         154, 48, 122, 17, g_statNames[0], "smalfont.fnt",
         font::PRIMARY, ATTACK_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    if (normalAttackSkill == currentAttackSkill)
-        sprintf(gText, "%d", normalAttackSkill);
+    if (normal_attack_skill == current_attack_skill)
+        sprintf(gText, "%d", normal_attack_skill);
     else
-        sprintf(gText, "%d(%d)", normalAttackSkill, currentAttackSkill);
+        sprintf(gText, "%d(%d)", normal_attack_skill, current_attack_skill);
 
     Widgets.push_back(new textWidget(
         154, 48, 122, 17, gText, "smalfont.fnt",
@@ -781,18 +781,18 @@ void TViewArmyWindow::createAttackWidget(int normalAttackSkill,
 VA(0x005f55d0, 0x28E)
 DC_ADDRESS(0x192160, 0x10c)
 MAC_ADDRESS(0x201738, 0x1f0)  // widget IDs + primary-skill table + format literals
-void TViewArmyWindow::createDefenseWidget(int normalDefenseSkill,
-                                            int currentDefenseSkill)
+void TViewArmyWindow::createDefenseWidget(int normal_defense_skill,
+                                            int current_defense_skill)
 {
     Widgets.push_back(new textWidget(
         154, 66, 122, 17, g_statNames[1], "smalfont.fnt",
         font::PRIMARY, DEFENSE_LABEL_ID, font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    if (normalDefenseSkill == currentDefenseSkill)
-        sprintf(gText, "%d", normalDefenseSkill);
+    if (normal_defense_skill == current_defense_skill)
+        sprintf(gText, "%d", normal_defense_skill);
     else
-        sprintf(gText, "%d(%d)", normalDefenseSkill,
-                currentDefenseSkill);
+        sprintf(gText, "%d(%d)", normal_defense_skill,
+                current_defense_skill);
 
     Widgets.push_back(new textWidget(
         154, 66, 122, 17, gText, "smalfont.fnt",
@@ -815,7 +815,7 @@ VA(0x005f5860, 0x2C2)
 DC_ADDRESS(0x19226c, 0x154)
 MAC_ADDRESS(0x201928, 0x270)  // widget IDs + text-record field + "%d - %d"
 void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
-                                           const hero* ourHero)
+                                           const hero* our_hero)
 {
     Widgets.push_back(new textWidget(
         154, 104, 122, 17,
@@ -825,9 +825,9 @@ void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
 
     int low = traits.damageLowBound;
     int high = traits.damageHighBound;
-    if (ourHero != NULL && ArmyType == eCreatureBallista) {
-        low *= ourHero->getPrimarySkill(ePriSkillAttack) + 1;
-        high *= ourHero->getPrimarySkill(ePriSkillAttack) + 1;
+    if (our_hero != NULL && ArmyType == eCreatureBallista) {
+        low *= our_hero->getPrimarySkill(ePriSkillAttack) + 1;
+        high *= our_hero->getPrimarySkill(ePriSkillAttack) + 1;
     }
 
     if (low == high)
@@ -851,7 +851,7 @@ VA(0x005f5b30, 0x29D)
 DC_ADDRESS(0x1923c0, 0xf0)
 MAC_ADDRESS(0x201b98, 0x210)  // widget IDs + text-record field + format literals
 void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
-                                          int normalShots, int currentShots)
+                                          int normal_shots, int current_shots)
 {
     if (traits.attributes & creatureShootingArmy) {
         Widgets.push_back(new textWidget(
@@ -860,10 +860,10 @@ void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
             "smalfont.fnt", font::PRIMARY, SHOTS_LABEL_ID,
             font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-        if (normalShots == currentShots)
-            sprintf(gText, "%d", normalShots);
+        if (normal_shots == current_shots)
+            sprintf(gText, "%d", normal_shots);
         else
-            sprintf(gText, "%d(%d)", normalShots, currentShots);
+            sprintf(gText, "%d(%d)", normal_shots, current_shots);
 
         Widgets.push_back(new textWidget(
             154, 85, 122, 17, gText, "smalfont.fnt",
@@ -875,8 +875,8 @@ void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
 VA(0x005f5dd0, 0x297)
 DC_ADDRESS(0x1924b0, 0x122)
 MAC_ADDRESS(0x201da8, 0x204)  // widget IDs + text-record field + format literals
-void TViewArmyWindow::createHitpointsWidget(int normalHitpoints,
-                                              int currentHitpoints)
+void TViewArmyWindow::createHitpointsWidget(int normal_hitpoints,
+                                              int current_hitpoints)
 {
     Widgets.push_back(new textWidget(
         154, 123, 122, 17,
@@ -884,10 +884,10 @@ void TViewArmyWindow::createHitpointsWidget(int normalHitpoints,
         "smalfont.fnt", font::PRIMARY, HEALTH_LABEL_ID,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    if (normalHitpoints == currentHitpoints)
-        sprintf(gText, "%d", normalHitpoints);
+    if (normal_hitpoints == current_hitpoints)
+        sprintf(gText, "%d", normal_hitpoints);
     else
-        sprintf(gText, "%d(%d)", normalHitpoints, currentHitpoints);
+        sprintf(gText, "%d(%d)", normal_hitpoints, current_hitpoints);
 
     Widgets.push_back(new textWidget(
         154, 123, 122, 17, gText, "smalfont.fnt",
@@ -898,7 +898,7 @@ void TViewArmyWindow::createHitpointsWidget(int normalHitpoints,
 VA(0x005f6070, 0x27D)
 DC_ADDRESS(0x1925d4, 0x100)
 MAC_ADDRESS(0x201fac, 0x1e0)  // widget IDs + text-record field + integer format
-void TViewArmyWindow::createHitpointsLeftWidget(int hitpointsLeft)
+void TViewArmyWindow::createHitpointsLeftWidget(int hitpoints_left)
 {
     Widgets.push_back(new textWidget(
         154, 142, 122, 17,
@@ -906,7 +906,7 @@ void TViewArmyWindow::createHitpointsLeftWidget(int hitpointsLeft)
         "smalfont.fnt", font::PRIMARY, HEALTH_REMAINING_LABEL_ID,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    sprintf(gText, "%d", hitpointsLeft);
+    sprintf(gText, "%d", hitpoints_left);
 
     Widgets.push_back(new textWidget(
         154, 142, 122, 17, gText, "smalfont.fnt",
@@ -917,8 +917,8 @@ void TViewArmyWindow::createHitpointsLeftWidget(int hitpointsLeft)
 VA(0x005f62f0, 0x2BE)
 DC_ADDRESS(0x1926d4, 0x100)
 MAC_ADDRESS(0x20218c, 0x240)  // widget IDs + text-record field + clamped formats
-void TViewArmyWindow::createSpeedWidget(int normalSpeed,
-                                          int currentSpeed)
+void TViewArmyWindow::createSpeedWidget(int normal_speed,
+                                          int current_speed)
 {
     Widgets.push_back(new textWidget(
         154, 161, 122, 17,
@@ -926,12 +926,12 @@ void TViewArmyWindow::createSpeedWidget(int normalSpeed,
         "smalfont.fnt", font::PRIMARY, SPEED_LABEL_ID,
         font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    normalSpeed = max(0, normalSpeed);
-    currentSpeed = max(0, currentSpeed);
-    if (normalSpeed == currentSpeed)
-        sprintf(gText, "%d", normalSpeed);
+    normal_speed = max(0, normal_speed);
+    current_speed = max(0, current_speed);
+    if (normal_speed == current_speed)
+        sprintf(gText, "%d", normal_speed);
     else
-        sprintf(gText, "%d(%d)", normalSpeed, currentSpeed);
+        sprintf(gText, "%d(%d)", normal_speed, current_speed);
 
     Widgets.push_back(new textWidget(
         154, 161, 122, 17, gText, "smalfont.fnt",
@@ -944,9 +944,9 @@ void TViewArmyWindow::createSpeedWidget(int normalSpeed,
 // helper.
 DC_ADDRESS(0x1927d4, 0xb8)
 MAC_ADDRESS(0x2023cc, 0x130)
-void TViewArmyWindow::createMoraleWidget(int newMorale)
+void TViewArmyWindow::createMoraleWidget(int new_morale)
 {
-    morale = newMorale;
+    morale = new_morale;
     Widgets.push_back(new iconWidget(
         23, 189, 42, 38, MORALE_ID,
         DATA_COMPGEN(0x0068c68c, viewArmyMoraleIcons, "imrl42.def"),
@@ -956,9 +956,9 @@ void TViewArmyWindow::createMoraleWidget(int newMorale)
 // DC shows the same store-then-reload ownership as createMoraleWidget.
 DC_ADDRESS(0x19288c, 0x74)
 MAC_ADDRESS(0x2024fc, 0x130)
-void TViewArmyWindow::createLuckWidget(int newLuck)
+void TViewArmyWindow::createLuckWidget(int new_luck)
 {
-    luck = newLuck;
+    luck = new_luck;
     Widgets.push_back(new iconWidget(
         77, 189, 42, 38, LUCK_ID,
         DATA_COMPGEN(0x0068c680, viewArmyLuckIcons, "ilck42.def"),
@@ -972,18 +972,18 @@ void TViewArmyWindow::createLuckWidget(int newLuck)
 VA(0x005f65b0, 0x2B5)
 DC_ADDRESS(0x192900, 0x128)
 MAC_ADDRESS(0x20262c, 0x1b0)  // queue iterator arithmetic + SpellInt.def + widget ids
-void TViewArmyWindow::createSpellInfluenceWidgets(const army* thisArmy)
+void TViewArmyWindow::createSpellInfluenceWidgets(const army* this_army)
 {
     int widgetX = 127;
     int widgetId = AFFECTING_SPELLS_0_ID;
     // DC 0x19292e calls includes.h's by-value max.
     unsigned int spell = max(
-        0, static_cast<int>(thisArmy->SpellInfluenceQueue.size()) - NSPELLS);
+        0, static_cast<int>(this_army->SpellInfluenceQueue.size()) - NSPELLS);
 
     for (int xp = 0; xp < NSPELLS; ++xp) {
-        if (spell < thisArmy->SpellInfluenceQueue.size()) {
-            Influence[xp] = thisArmy->SpellInfluenceQueue[spell];
-            Duration[xp] = thisArmy->getSpellTime(Influence[xp]);
+        if (spell < this_army->SpellInfluenceQueue.size()) {
+            Influence[xp] = this_army->SpellInfluenceQueue[spell];
+            Duration[xp] = this_army->getSpellTime(Influence[xp]);
             Widgets.push_back(new iconWidget(
                 widgetX, 186, 48, 36, widgetId,
                 DATA_COMPGEN(0x006700a4, viewArmySpellIcons, "spellint.def"),

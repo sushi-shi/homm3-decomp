@@ -26,15 +26,15 @@ static const int g_resourceDisplayOrder[NUM_RESOURCES] = {
 VA(0x00558ba0, 0x2A1)
 DC_ADDRESS(0x120c54, 0x294)
 MAC_ADDRESS(0x151684, 0x328)  // anchor-global
-TResourceDisplay::TResourceDisplay(heroWindow* parent, bool isSmall)
-    : IsSmall(isSmall)
+TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
+    : IsSmall(is_small)
 {
     if (IsSmall) {
         initialize(7, 0x23f, 0x2e2, 0x16, parent);
     } else {
         initialize(3, 0x23f, 0x31a, 0x16, parent);
     }
-    if (isSmall) {
+    if (is_small) {
         BackgroundWidget = new bitmapBorder(
             0, 0, 0x2e2, 0x16, 1000, "kresbar.pcx", 0x800);
     } else {
@@ -49,7 +49,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool isSmall)
     int textX;
     int spacing;
     int borderWidth;
-    if (isSmall) {
+    if (is_small) {
         textX = 0x1d;
         spacing = 0x4c;
         borderWidth = 0x1a;
@@ -75,7 +75,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool isSmall)
         ++borderId;
     }
 
-    if (isSmall) {
+    if (is_small) {
         DayWidget = new textWidget(
             0x22b, 3, 0xb2, 0x12, NULL, "smalfont.fnt", font::WHITE,
             DAY_ID, font::CENTER_JUSTIFIED, 0, 8);

@@ -89,20 +89,20 @@ void soundManager::setMusicVolume()
 VA(0x005996c0, 0x97)
 DC_ADDRESS(0x14b170, 0x7c)
 MAC_ADDRESS(0x218434, 0xdc)
-int soundManager::convertVolume(int volumeValue, int volumeType)
+int soundManager::convertVolume(int iVolumeValue, int iVolumeType)
 {
     int result = 0;
-    if (volumeType == VOLUME_TYPE_101) {
+    if (iVolumeType == VOLUME_TYPE_101) {
         const int& setting = gConfig.musicOn;
         if (setting >= 1 && setting <= 10) {
-            result = (setting + 1) * volumeValue / 10;
+            result = (setting + 1) * iVolumeValue / 10;
             if (result < 1)
                 result = 1;
         }
     } else {
         const int& setting = gConfig.soundOn;
         if (setting >= 1 && setting <= 10) {
-            result = (setting + 1) * volumeValue / 10;
+            result = (setting + 1) * iVolumeValue / 10;
             if (result < 1)
                 result = 1;
         }
@@ -346,7 +346,7 @@ int soundManager::main(message& msg)
 VA(0x00599d90, 0xEA)
 DC_ADDRESS(0x14b2a8, 0x18)
 MAC_ADDRESS(0x2188f0, 0x78)
-void soundManager::stopAllSamples(int stopMusicToo)
+void soundManager::stopAllSamples(int bStopMusicToo)
 {
     if (gbNoSound)
         return;
@@ -359,7 +359,7 @@ void soundManager::stopAllSamples(int stopMusicToo)
     for (int i = 0; i < m_sampleNum; i++)
         AIL_end_sample(m_sampleHandles[i]);
     LeaveCriticalSection(&section_sound_call);
-    if (stopMusicToo)
+    if (bStopMusicToo)
         stopMP3();
 }
 
@@ -398,7 +398,7 @@ void soundManager::waitSample(ds_memsample* sample, int time)
 VA(0x00599f40, 0xE1)
 DC_ADDRESS(0x14b37c, 0xb0)
 MAC_ADDRESS(0x218a48, 0x100)
-void soundManager::modifySample(ds_memsample* inSample, short functionId, long value)
+void soundManager::modifySample(ds_memsample* inSample, short sFunction, long value)
 {
     if (gbNoSound)
         return;
@@ -413,7 +413,7 @@ void soundManager::modifySample(ds_memsample* inSample, short functionId, long v
     for (int i = 0; i < m_sampleNum; i++) {
         if (inSample == m_sampleHandles[i])
             found = i;
-        switch (functionId) {
+        switch (sFunction) {
         case SAMPLE_MODIFY_1:
         case SAMPLE_MODIFY_100:
             AIL_set_sample_volume(inSample, convertVolume(value, VOLUME_TYPE_100));
@@ -504,11 +504,11 @@ void soundManager::switchAmbientMusic(int newMusicFileId)
 VA(0x0059a210, 0x1DB)
 DC_ADDRESS(0x14b528, 0x11c)
 MAC_ADDRESS(0x218d54, 0x194)
-ds_memsample* soundManager::memorySample(sample* samplePointer)
+ds_memsample* soundManager::memorySample(sample* sPtr)
 {
-    if (!gbNoSound && ds && (m_playSounds || g_goSolo) && gConfig.soundOn && samplePointer
-        && m_samples && samplePointer->memSample.memVolume) {
-        SoundChannelRange* range = &g_soundChannels[samplePointer->memSample.memCindex];
+    if (!gbNoSound && ds && (m_playSounds || g_goSolo) && gConfig.soundOn && sPtr
+        && m_samples && sPtr->memSample.memVolume) {
+        SoundChannelRange* range = &g_soundChannels[sPtr->memSample.memCindex];
         EnterCriticalSection(&section_sound_call);
         int slot = range->m_first;
         while (slot < range->m_last) {
@@ -517,7 +517,7 @@ ds_memsample* soundManager::memorySample(sample* samplePointer)
             slot++;
         }
         if (slot == range->m_last) {
-            if (samplePointer->memSample.memCindex == SOUND_CHANNEL_COUNT) {
+            if (sPtr->memSample.memCindex == SOUND_CHANNEL_COUNT) {
                 LeaveCriticalSection(&section_sound_call);
                 return NULL;
             }
@@ -529,16 +529,16 @@ ds_memsample* soundManager::memorySample(sample* samplePointer)
         }
 
         ds_memsample* handle = m_sampleHandles[slot];
-        g_ailDriverState[slot] = static_cast<short>(samplePointer->memSample.memVolume);
+        g_ailDriverState[slot] = static_cast<short>(sPtr->memSample.memVolume);
         AIL_init_sample(handle);
-        AIL_set_sample_file(handle, samplePointer->memSample.m_data, 0);
-        AIL_set_sample_loop_count(handle, samplePointer->memSample.memLooping);
+        AIL_set_sample_file(handle, sPtr->memSample.m_data, 0);
+        AIL_set_sample_loop_count(handle, sPtr->memSample.memLooping);
         if (gConfig.soundOn)
-            AIL_set_sample_volume(handle, convertVolume(samplePointer->memSample.memVolume, VOLUME_TYPE_100));
+            AIL_set_sample_volume(handle, convertVolume(sPtr->memSample.memVolume, VOLUME_TYPE_100));
         else
             AIL_set_sample_volume(handle, 0);
         AIL_start_sample(handle);
-        samplePointer->memSample.memHSample = handle;
+        sPtr->memSample.memHSample = handle;
         LeaveCriticalSection(&section_sound_call);
 
         gpSoundManager->serviceSounds();
@@ -575,11 +575,11 @@ void clearMemSample(SAMPLE2 sample2)
 VA(0x0059a470, 0x43)
 DC_ADDRESS(0x14b698, 0x54)
 MAC_ADDRESS(0x218f58, 0xa8)
-SAMPLE2 loadPlaySample(const char* sampleName)
+SAMPLE2 loadPlaySample(const char* cSampleName)
 {
-    if (!sampleName)
+    if (!cSampleName)
         return NULL_SAMPLE2;
-    sample* loaded = ResourceManager::GetSample(sampleName);
+    sample* loaded = ResourceManager::GetSample(cSampleName);
     if (!loaded)
         return NULL_SAMPLE2;
     loaded->memSample.memCindex = 2;
@@ -592,11 +592,11 @@ SAMPLE2 loadPlaySample(const char* sampleName)
 VA(0x0059a4c0, 0xCE)
 DC_ADDRESS(0x14b6ec, 0x94)
 MAC_ADDRESS(0x219000, 0xa0)
-void waitEndSample(SAMPLE2 sample2, int milliWait)
+void waitEndSample(SAMPLE2 sample2, int iMilliWait)
 {
-    if (milliWait < 0)
-        milliWait = 4000;
-    unsigned long deadline = GameTime::get() + milliWait;
+    if (iMilliWait < 0)
+        iMilliWait = 4000;
+    unsigned long deadline = GameTime::get() + iMilliWait;
     while (sample2.playSample && gpSoundManager->getSampleInfo(
                sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)) {
         if (GameTime::isPast(deadline))
@@ -610,7 +610,7 @@ void waitEndSample(SAMPLE2 sample2, int milliWait)
 VA(0x0059a590, 0x112)
 DC_ADDRESS(0x14b780, 0x5e)
 MAC_ADDRESS(0x219150, 0x118)
-void launchSample(const char* sampleName, int maxTime, int channel)
+void launchSample(const char* sample_name, int max_time, int channel)
 {
     if (gbNoSound)
         return;
@@ -620,13 +620,13 @@ void launchSample(const char* sampleName, int maxTime, int channel)
         return;
     if (!gConfig.soundOn)
         return;
-    if (!sampleName)
+    if (!sample_name)
         return;
-    if (maxTime < 0)
-        maxTime = 10000;
+    if (max_time < 0)
+        max_time = 10000;
     LaunchedSample* launched = new LaunchedSample;
-    launched->m_sample2.resSample = ResourceManager::GetSample(sampleName);
-    launched->m_maxTime = maxTime;
+    launched->m_sample2.resSample = ResourceManager::GetSample(sample_name);
+    launched->m_maxTime = max_time;
     if (!launched->m_sample2.resSample) {
         delete launched;
         return;
@@ -810,7 +810,7 @@ void soundManager::resumeStream()
 VA(0x0059acb0, 0x355)
 DC_ADDRESS(0x14b924, 0x50)
 MAC_ADDRESS(0x21938c, 0x344)
-void soundManager::startMP3(const char* filename, int loopCount, unsigned char stopSamples)
+void soundManager::startMP3(const char* filename, int loopCount, unsigned char bStopSamples)
 {
     if (gbNoSound)
         return;
@@ -830,14 +830,14 @@ void soundManager::startMP3(const char* filename, int loopCount, unsigned char s
             LeaveCriticalSection(&section_sound_call);
             if (streamStatus == AIL_STREAM_PLAYING)
                 return;
-            if (stopSamples)
+            if (bStopSamples)
                 stopAllSamples(1);
             resumeStream();
         } else {
             strcpy(g_waitingStream, filename);
             g_waitingLoop = loopCount;
             LeaveCriticalSection(&section_MP3_name_change);
-            if (stopSamples)
+            if (bStopSamples)
                 stopAllSamples(0);
             EnterCriticalSection(&section_sound_call);
             AIL_serve();

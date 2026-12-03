@@ -29,8 +29,8 @@ public:
                const char* fontName, font::TColor color, int id,
                unsigned justify, int backColor, unsigned char focusable);
     void initialize(int x, int y, int w, int h, int id, int style,
-                    const char* text, const char* fontName, font::TColor color,
-                    unsigned int justify, unsigned char focusable);
+                    const char* _text, const char* _font, font::TColor _color,
+                    unsigned int _justify, unsigned char focusable);
     virtual ~textWidget();  // retail 0x5bc3b0
     virtual int main(message& msg);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
@@ -62,7 +62,7 @@ class iconBackedTextWidget : public textWidget {
 public:
     iconBackedTextWidget();
     iconBackedTextWidget(int x, int y, int w, int h, const char* text,
-                         const char* fontName, const char* backName,
+                         const char* font, const char* back,
                          font::TColor color, int id, unsigned int justify,
                          int style);
     virtual void zBufferDraw(unsigned short* zBuffer, int id) const;
@@ -86,7 +86,7 @@ public:
     Bitmap816* Background;
     bitmapBackedTextWidget();
     bitmapBackedTextWidget(int x, int y, int w, int h, const char* text,
-                           const char* fontName, const char* backName,
+                           const char* font, const char* back,
                            font::TColor color, int id, unsigned justify,
                            int style);
     // Implicit destructor; CodeView dc 0x1653b0 compgenx.

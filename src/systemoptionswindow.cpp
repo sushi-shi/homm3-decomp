@@ -628,11 +628,11 @@ int TSystemOptionsWindow::windowHandler(message& msg)
 // proves bool firstUpdate; the lowered CodeView byte is not a byte contract.
 DC_ADDRESS(0x160ce8, 0xa8)
 MAC_ADDRESS(0x1ad0d4, 0x12c)
-void TSystemOptionsWindow::updateSystemOptions(bool firstUpdate)
+void TSystemOptionsWindow::updateSystemOptions(bool bFirstUpdate)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
-    if (firstUpdate && gbRemoteOn) {
+    if (bFirstUpdate && gbRemoteOn) {
         getWidget(TMainMenu::RESTART_ID)->enable(0);
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_ACTIVE;
@@ -645,7 +645,7 @@ void TSystemOptionsWindow::updateSystemOptions(bool firstUpdate)
         msg.extra = widget::WIDGET_ACTIVE;
         broadcastMessage(msg);
     }
-    if (!firstUpdate)
+    if (!bFirstUpdate)
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 

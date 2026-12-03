@@ -281,26 +281,26 @@ public:
     void swapSide();
     void onChatUpdate();
     void updateArtifactWidget(long id, TArtifact artifact);
-    void updateSlot(int hero, TArtifactSlot slot);
+    void updateSlot(int iHero, TArtifactSlot slot);
     void updateAllSlots();
-    void updateBackpackItem(int hero, int i);
-    void updateBackpack(int hero);
+    void updateBackpackItem(int iHero, int i);
+    void updateBackpack(int iHero);
 private:
     // Original AAAXHHH_N / AAAXJJ_N publics prove private Boolean flags.
-    void handleMonster(int hero, int monster, int rightMouse, bool shift);
-    void handleArtifactClick(long side, long id, bool rightClick);
-    void handleBackpackClick(long side, long id, bool rightClick);
+    void handleMonster(int iHero, int iMonster, int bRightMouse, bool bShift);
+    void handleArtifactClick(long side, long id, bool right_click);
+    void handleBackpackClick(long side, long id, bool right_click);
 
 public:
     void swapMons();
     void viewMon();
     void setRolloverText(int codeY);
     void update();
-    void handleHeroUpdateMsg(CNetMsg* netMsg);
+    void handleHeroUpdateMsg(CNetMsg* pNetMsg);
     void onWidgetDeselect(message& msg, int& exitFlag);
     void onReceiveFromAlly();
     void onGiveMeStuffMsg();
-    bool canModHero(int whichHero);
+    bool canModHero(int hero);
 };
 
 #endif  /* HOMM3_SWAPMGR_H */

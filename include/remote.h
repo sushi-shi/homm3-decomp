@@ -96,36 +96,36 @@ public:
     CDPlayHeroes();
     virtual ~CDPlayHeroes();
     void destroyMsgQueue();
-    virtual bool SysMsgHost(DPMSG_GENERIC* message, unsigned long toId);
-    virtual bool SysMsgSessionLost(DPMSG_GENERIC* message, unsigned long toId);
+    virtual bool SysMsgHost(DPMSG_GENERIC* pSysMsg, unsigned long toID);
+    virtual bool SysMsgSessionLost(DPMSG_GENERIC* pSysMsg, unsigned long toID);
     virtual bool SysMsgDestroyPlayerOrGroup(
-        DPMSG_DESTROYPLAYERORGROUP* message, unsigned long toId);
+        DPMSG_DESTROYPLAYERORGROUP* pSysMsg, unsigned long toID);
     virtual bool SysMsgCreatePlayerOrGroup(
-        DPMSG_CREATEPLAYERORGROUP* message, unsigned long toId);
+        DPMSG_CREATEPLAYERORGROUP* pSysMsg, unsigned long toID);
     bool pollRemote();
     // Reached from the free GetRemoteData wrapper (with a literal 0) and
     // from CNetMsgHandler::CheckHandleNet (with the literal pair (1, 0)).
     // Native public: ?GetRemoteData@CDPlayHeroes@@QAAPAVCNetMsg@@_NPA_N@Z.
     CNetMsg* GetRemoteData(bool removeFromQueue, bool* wasCompressed);
-    bool transmitRemoteData(CNetMsg* msg, int toWho,
+    bool transmitRemoteData(CNetMsg* pMsg, int toWho,
                             bool compressMsg, bool guaranteed);
-    bool transmitRemoteDataDPID(CNetMsg* msg, unsigned long dpidTo,
+    bool transmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                                 bool compressMsg, bool guaranteed);
     // DC remote.cpp:578. The free transmit wrappers stamp
     // their sender fields and optional compression, then call this retrying
     // DirectPlay sender with the final message buffer.
-    bool sendIt(CNetMsg* msg, unsigned long dpidTo, bool guaranteed);
-    void setNetMsgHandler(CNetMsgHandler* netMsgHandler);
+    bool sendIt(CNetMsg* pMsg, unsigned long dpidTo, bool guaranteed);
+    void setNetMsgHandler(CNetMsgHandler* pNetMsgHandler);
     CNetMsgHandler* getNetMsgHandler();
     void handlePlayerDrop(unsigned long dpid);
     void handleHostXFer();
     void handleNewPlayer(unsigned long dpid, char* name, void* data, unsigned long size);
 
 protected:
-    void queueMsg(CNetMsg* netMsg);
-    CNetMsg* compressMsg(CNetMsg* netMsg);
-    CNetMsg* uncompressMsg(CNetMsg* netMsg);
-    bool HandleLowLevelMsg(CNetMsg* netMsg);
+    void queueMsg(CNetMsg* pNetMsg);
+    CNetMsg* compressMsg(CNetMsg* pNetMsg);
+    CNetMsg* uncompressMsg(CNetMsg* pNetMsg);
+    bool HandleLowLevelMsg(CNetMsg* pNetMsg);
 
 public:
     friend int transmitRemoteDataDPID(CNetMsg*, unsigned long,
@@ -183,11 +183,11 @@ public:
     // CodeView defines these as variadic members (remote.cpp:857..990).
     // On x86 cdecl passes this before format on the stack; retail's caller
     // cleanup and [ebp+8]/[ebp+0xc]/[ebp+0x10] layout preserve that member ABI.
-    void __cdecl addChat(const char* format, ...);
-    void __cdecl playerDropMsg(const char* format, ...);
-    void __cdecl turnDurationMsg(const char* format, ...);
-    void __cdecl systemMsg(const char* format, ...);
-    void __cdecl playerEnterMsg(const char* format, ...);
+    void __cdecl addChat(const char* cChatMsg, ...);
+    void __cdecl playerDropMsg(const char* cChatMsg, ...);
+    void __cdecl turnDurationMsg(const char* cChatMsg, ...);
+    void __cdecl systemMsg(const char* cChatMsg, ...);
+    void __cdecl playerEnterMsg(const char* cChatMsg, ...);
 
 protected:
     CChatStr* msgArray;  // +0x00
@@ -287,11 +287,11 @@ static const unsigned long NET_BROADCAST_DPID = 0;
 // following justification is W4EJustify. Preserve that connected interface.
 class CChatEdit : public textEntryWidget {
 public:
-    CChatEdit(int textWidgetX, int textWidgetY, int w, int h, int textSize, char* text,
-              char* fontName, int colorIndex,
+    CChatEdit(int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char* textString,
+              char* textFontName, int colorIndex,
               font::EJustify justification,
-              char* backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle,
-              int readType, int insetX, int insetY);
+              char* backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle,
+              int iReadType, int textInsetX, int textInsetY);
     virtual int onKeyPress(message* msg);  // slot 15
     virtual unsigned char ignoreKey(message* msg);  // slot 16
     virtual void updateScreen();  // slot 19
@@ -404,7 +404,7 @@ public:
     void checkForWarning();
     void pause();
     void resume();
-    friend void __cdecl CChatManager::turnDurationMsg(const char* format, ...);
+    friend void __cdecl CChatManager::turnDurationMsg(const char* cChatMsg, ...);
 
 protected:
     unsigned long m_lastWarned;
@@ -437,7 +437,7 @@ protected:
 };
 SIZE(CHourGlass, 1);
 
-void destroyMsg(CNetMsg* netMsg);
+void destroyMsg(CNetMsg* pNetMsg);
 
 // remote.h:537 in DC. This four-byte owner exists solely to release a
 // dequeued message on every return arm of the owning dispatcher.
@@ -498,7 +498,7 @@ public:
         m_inPopup = pOtherNetMsgHandler->isInPopup();
         m_pAbortPopupMsg = pOtherNetMsgHandler->getAbortPopupMsg();
     }
-    void setAbortPopupMsg(CNetMsg* netMsg);
+    void setAbortPopupMsg(CNetMsg* pNetMsg);
 
     DC_ADDRESS(0x020204, 0x16)
     void setInPopup(bool b) { m_inPopup = b; }
@@ -512,7 +512,7 @@ protected:
     // arms store the abort message directly at nine sites rather than
     // through SetAbortPopupMsg.
     bool m_inPopup;  // +0x04
-    virtual CNetMsg* handleNetMsg(CNetMsg* netMsg) = 0;  // slot 3
+    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg) = 0;  // slot 3
     char m_paddingBeforeAbortPopupMsg[3];
     CNetMsg* m_pAbortPopupMsg;  // +0x08
 };
@@ -571,19 +571,19 @@ SIZE(CAdvMgrNetMsgHandler, 0x0c);
 void handlePlayerDrop(unsigned long dpid);
 void onPlayerDropUpdateMsg(unsigned long dpid);
 void handlePlayerDead(int deadGuy, unsigned char showMsg);
-void handlePlayerWon(CNetMsg* netMsg);
-void handlePlayerLost(CNetMsg* netMsg);
-void handleNormalWinMsg(CNetMsg* netMsg);
+void handlePlayerWon(CNetMsg* pNetMsg);
+void handlePlayerLost(CNetMsg* pNetMsg);
+void handleNormalWinMsg(CNetMsg* pNetMsg);
 
 unsigned char getQueueSize(int toWho, unsigned long& numMsgs, unsigned long& queueSize);
-void receiveChat(char* chatString, int fromPlayer);
+void receiveChat(char* cChat, int fromWho);
 
-int transmitRemoteData(CNetMsg* msg, int toWho,
+int transmitRemoteData(CNetMsg* pMsg, int toWho,
                        bool compressMsg, bool guaranteed);
-int transmitRemoteDataDPID(CNetMsg* msg, unsigned long dpidTo,
+int transmitRemoteDataDPID(CNetMsg* pMsg, unsigned long dpidTo,
                            bool compressMsg, bool guaranteed);
 // Native public: ?GetRemoteData@@YAPAVCNetMsg@@_NPA_N@Z.
-CNetMsg* GetRemoteData(bool removeFromQueue, bool* wasCompressed);
+CNetMsg* GetRemoteData(bool bRemoveFromBuffer, bool* wasCompressed);
 unsigned long calcCrcLong(const unsigned char* buf, unsigned len);
 // DC remote.cpp:1411, dc 0x11ce68; retail ReceiveSaveGame keeps this
 // cleanup boundary out of line on both fatal in-game receive paths.
@@ -593,7 +593,7 @@ unsigned long calcCrcLong(const unsigned char* buf, unsigned len);
 extern int giEndSequence;
 void remoteCleanup();
 void pollRemote();
-void sendChat(const char* chatString, int toWho);
+void sendChat(const char* cChat, int toWho);
 unsigned char lobbyLaunchConnect();
 // Dreamcast names this network-launch state directly; retail oldmain tests
 // it only while handling the missing-CD startup result.

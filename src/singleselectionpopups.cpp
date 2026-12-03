@@ -180,15 +180,15 @@ void CSpriteWidget::draw() const
 // that builds a sprite icon. Stores the sprite/frame past the widget base
 // and normalises frame against sequence 0's count.
 DC_ADDRESS(0x12f018, 0x94)
-CSpriteWidget::CSpriteWidget(int xPos, int yPos, CSprite* sprite, int frameArg)
+CSpriteWidget::CSpriteWidget(int xPos, int yPos, CSprite* pSprite, int frame)
 {
-    m_sprite = sprite;
-    m_frame = frameArg;
+    m_sprite = pSprite;
+    m_frame = frame;
     x = xPos;
     y = yPos;
-    width = sprite->GetWidth();
-    height = sprite->GetHeight();
-    m_frame %= sprite->GetNumFrames(0);
+    width = pSprite->GetWidth();
+    height = pSprite->GetHeight();
+    m_frame %= pSprite->GetNumFrames(0);
 }
 
 // Original: CSpriteWidget::zBufferDraw; singleselectionpopups.cpp:67
@@ -203,13 +203,13 @@ VA_COMPGEN(0x005757b0, 0x21, SCALAR_DELETING_DTOR, CSpriteWidget)  // dc 0x12f11
 VA(0x005757e0, 0x226)
 DC_ADDRESS(0x12e1cc, 0x1d4)
 MAC_ADDRESS(0x16bf54, 0x25c)
-bool CBonusDlg::createWin(const char* title, Bitmap816* image, const char* botTitle, const char* description)
+bool CBonusDlg::createWin(const char* title, Bitmap816* pImage, const char* botTitle, const char* description)
 {
     if (!setup(300, 225, 200, 150))
         return false;
     add(new textWidget(10, 26, width - 20, 36, title, "medfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
-    add(new CBitmapWidget((width - image->GetWidth()) / 2, 60, image));
+    add(new CBitmapWidget((width - pImage->GetWidth()) / 2, 60, pImage));
     add(new textWidget(10, 95, width - 20, 18, botTitle, "smalfont.fnt",
         font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
     add(new textWidget(15, 120, width - 30, height - 120, description,
@@ -242,13 +242,13 @@ void CBitmapWidget::draw() const
 // CreateWin callers. Stores the image past the widget base with the
 // bitmap's own extent.
 DC_ADDRESS(0x12f168, 0x78)
-CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* image)
+CBitmapWidget::CBitmapWidget(int xPos, int yPos, Bitmap816* pImage)
 {
-    m_image = image;
+    m_image = pImage;
     x = xPos;
     y = yPos;
-    width = image->GetWidth();
-    height = image->GetHeight();
+    width = pImage->GetWidth();
+    height = pImage->GetHeight();
 }
 
 // E:\gamedcs\singleselectionpopups.cpp:121

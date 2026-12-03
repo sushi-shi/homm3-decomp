@@ -68,7 +68,7 @@ public:
     virtual void draw() const;                            // slot 4
     virtual int getRealHeight() const;                    // slot 5
     virtual int getRealWidth() const;                     // slot 6
-    virtual void enable(unsigned char on);          // slot 9
+    virtual void enable(unsigned char arg);          // slot 9
     virtual void onSetFocus();                      // slot 10
     virtual void onKillFocus();                     // slot 11
     virtual void setResolution(int num);            // slot 13
@@ -91,7 +91,7 @@ public:
     void keyAccel(int x1, int x2, int x3, int x4, int key);
 
 protected:
-    void initialize(const char* resourceName);
+    void initialize(const char* resource_name);
     void setKnob(int inX);
 
 };

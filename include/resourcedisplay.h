@@ -57,7 +57,7 @@ public:
     bitmapBorder* BackgroundWidget;
     textWidget* DayWidget;
 
-    TResourceDisplay(heroWindow* parent, bool isSmall);
+    TResourceDisplay(heroWindow* parent, bool is_small);
     virtual ~TResourceDisplay();
     void update(bool drawRequested, bool update);
     void clear();

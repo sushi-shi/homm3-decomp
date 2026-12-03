@@ -42,8 +42,8 @@ void Close();
 void Expunge();
 unsigned char Report(const char* filename);
 void SetPath(const char* path);
-void SetPixelFormat(unsigned long redMask, unsigned long greenMask,
-                    unsigned long blueMask);             // 0x55a6b0
+void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
+                    unsigned long blue_mask);             // 0x55a6b0
 CSprite* GetSprite(const char* name);
 font* GetFont(const char* name);
 // Dreamcast and retail oldmain load the same Players.pal through the 24-bit
@@ -56,7 +56,7 @@ Bitmap16Bit* GetBitmap16(const char* name);
 void GetBackdrop(const char* resName, Bitmap16Bit* destBmap);
 TTextResource* GetText(const char* name);
 TSpreadsheetResource* GetSpreadsheet(const char* name);
-void AddToCache(resource* value);
+void AddToCache(resource* r);
 // Dreamcast resourcemanager.cpp:2377; expanded by Complete's cache getters.
 resource* GetFromCache(const char* name);
 

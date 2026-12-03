@@ -84,7 +84,7 @@ public:
     DC_ADDRESS(0x0bccdc, 0x1e)
     VictoryConditionStruct()
       : Type(eVCNone), GameWon(0), playerWinner(-1) {}
-    int appliesToPlayer(long playerId) const;
+    int appliesToPlayer(long player_id) const;
     // 0x5f1b10, CheckForTotalResources' twin. advManager::DoEvent
     // (0x4aaaa0) calls the pair back to back on the same
     // `gpGame->mapHeader.victoryCondition`, each followed by its own
@@ -92,17 +92,17 @@ public:
     unsigned char checkForTotalCreatures();
     unsigned char checkForTotalResources();
     unsigned char checkForUpgradedTown();
-    bool checkForHeroDefeatWin(int winningPlayer, const hero* loser);
+    bool checkForHeroDefeatWin(int winning_player, const hero* loser);
     bool isTownCaptureTarget(town* thisTown);
     unsigned char checkForTownCaptureWin();
     // `?CheckForDefeatedMonsterWin@VictoryConditionStruct@@QAA_NPBVhero@@
     // Utype_point@@@Z` fixes the whole signature - public, bool, a const
     bool checkForDefeatedMonsterWin(const hero* thisHero,
-                                    const type_point monsterLoc);
+                                    const type_point monster_loc);
     unsigned char checkForFlaggedGeneratorWin();
     unsigned char checkForFlaggedMineWin();
     unsigned char checkForArtifactTransportWin(const hero* thisHero,
-                                               const type_point townLoc);
+                                               const type_point town_loc);
     unsigned char isGrailTarget(town* thisTown);
     // Shared comparison expanded in Mac 0x1fdf0c and retained 0x1fe124.
     // Callers own the point lifetimes; no instance state is needed here.
@@ -144,8 +144,8 @@ public:
       : Type(eLCNone), GameLost(false), playerLoser(-1) {}
     bool checkForDefeatedHeroLoss(const hero* loser);
     unsigned char heroKilled(const hero* loser);
-    bool checkForDefeatedTownLoss(int oldOwner,
-                                           const town* lostTown);
+    bool checkForDefeatedTownLoss(int old_owner,
+                                           const town* lost_town);
     bool checkForTimeLimitExpired();
     void recordLoss(signed char player);
 };

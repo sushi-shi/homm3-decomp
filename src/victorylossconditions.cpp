@@ -18,10 +18,10 @@ inline void LossConditionStruct::recordLoss(signed char player)
 VA(0x005f15a0, 0x63)
 DC_ADDRESS(0x18fdc4, 0x34)
 MAC_ADDRESS(0x1fd30c, 0xc0)
-int VictoryConditionStruct::appliesToPlayer(long playerId) const
+int VictoryConditionStruct::appliesToPlayer(long player_id) const
 {
     if (!AppliesToComputer) {
-        int team = gpGame->getTeam(playerId);
+        int team = gpGame->getTeam(player_id);
         if (gpGame->isHumanTeam(team))
             return 1;
         return 0;
@@ -281,14 +281,14 @@ VA(0x005f2100, 0x53)
 DC_ADDRESS(0x190244, 0x80)
 MAC_ADDRESS(0x1fe094, 0x90)
 bool VictoryConditionStruct::checkForHeroDefeatWin(
-    const int winningPlayer, const hero* loser)
+    const int winning_player, const hero* loser)
 {
     if (Type == eVCDefeatHero
         && loser
         && g_currentPlayer
         && !gpGame->playerDead[g_netLocalGamePos]
         && loser->id == HeroID) {
-        playerWinner = winningPlayer;
+        playerWinner = winning_player;
         GameWon = 1;
         return true;
     }
@@ -347,7 +347,7 @@ VA(0x005f2390, 0x267)
 DC_ADDRESS(0x19040c, 0x7a)
 MAC_ADDRESS(0x1fe468, 0x3a8)
 bool VictoryConditionStruct::checkForDefeatedMonsterWin(
-    const hero* thisHero, const type_point monsterLoc)
+    const hero* thisHero, const type_point monster_loc)
 {
     if (Type == eVCDefeatAllMonsters) {
         type_point pos;
@@ -356,7 +356,7 @@ bool VictoryConditionStruct::checkForDefeatedMonsterWin(
                 for (pos.x = 0; pos.x < MAP_WIDTH; ++pos.x) {
                     NewmapCell* cell = gpGame->getCell(pos);
                     if (cell->is_trigger && cell->type == MONSTER) {
-                        if (!(pos == monsterLoc))
+                        if (!(pos == monster_loc))
                             return false;
                     }
                 }
@@ -369,7 +369,7 @@ bool VictoryConditionStruct::checkForDefeatedMonsterWin(
         && g_currentPlayer
         && !gpGame->playerDead[g_netLocalGamePos]) {
         type_point pos(MonsterX, MonsterY, MonsterZ);
-        if (monsterLoc == pos) {
+        if (monster_loc == pos) {
             playerWinner = thisHero->playerOwner;
             GameWon = 1;
             return true;
@@ -445,7 +445,7 @@ VA(0x005f2860, 0x1DE)
 DC_ADDRESS(0x190620, 0xb2)
 MAC_ADDRESS(0x1feba0, 0x2bc)
 unsigned char VictoryConditionStruct::checkForArtifactTransportWin(
-    const hero* thisHero, const type_point townLoc)
+    const hero* thisHero, const type_point town_loc)
 {
     if (Type != eVCTransportArtifact) {
         return 0;
@@ -455,7 +455,7 @@ unsigned char VictoryConditionStruct::checkForArtifactTransportWin(
 
     if (gpGame->isHumanAlly(g_netLocalGamePos) || AppliesToComputer) {
         type_point target(TownX, TownY, TownZ);
-        if (target == townLoc) {
+        if (target == town_loc) {
             if (thisHero->hasArtifact(ArtifactNum)) {
                 playerWinner = thisHero->playerOwner;
                 GameWon = 1;
@@ -658,14 +658,14 @@ VA(0x005f2e40, 0xD9)
 DC_ADDRESS(0x19074c, 0x70)
 MAC_ADDRESS(0x1ff304, 0x140)
 bool LossConditionStruct::checkForDefeatedTownLoss(
-    const int oldOwner, const town* lostTown)
+    const int old_owner, const town* lost_town)
 {
     if (Type != eLCLoseTown)
         return false;
 
     type_point target(TownX, TownY, TownZ);
-    if (target == lostTown->getLocation()) {
-        recordLoss(static_cast<signed char>(oldOwner));
+    if (target == lost_town->getLocation()) {
+        recordLoss(static_cast<signed char>(old_owner));
         return GameLost;
     }
     return false;

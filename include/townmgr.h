@@ -107,7 +107,7 @@ public:
     int w;  // +0x10
     int h;  // +0x14
 
-    townObject(int townType, int objPos, const char* basename);
+    townObject(int iTownType, int iObjPos, const char* basename);
     int visible;  // +0x18
     int objId;  // +0x1c
     CSprite* objIcon;  // +0x20
@@ -388,7 +388,7 @@ public:
     // Role-derived name: setupThievesGuild creates TResourceDisplay
     // here, and the destructor deletes that same resource-strip object.
     TResourceDisplay* m_resourceDisplay;
-    TThievesGuildWindow(int numGuilds);
+    TThievesGuildWindow(int num_guilds);
     virtual ~TThievesGuildWindow();
     // Retail 0x5dda10, the compiland's second largest body and the
     // constructor's last statement.
@@ -475,8 +475,8 @@ public:
     // Dreamcast is_join_dialog is a byte at +0x64; retail places it
     // at +0x6c. These three bytes align the 0x70-byte base extent.
     char m_tailPadding[3];
-    type_garrison_base_window(hero* inHero, int garrisonOwner,
-                              armyGroup& garrisonArmy);
+    type_garrison_base_window(hero* inHero, int garrison_owner,
+                              armyGroup& garrison_army);
     virtual ~type_garrison_base_window();
 
 protected:
@@ -508,7 +508,7 @@ public:
 
 class TGarrisonWindow : public type_garrison_base_window {
 public:
-    TGarrisonWindow(hero* inHero, int garrisonOwner, armyGroup& garrisonArmy);
+    TGarrisonWindow(hero* inHero, int garrison_owner, armyGroup& garrison_army);
 
     // Implicit destructor; CodeView dc 0x181684 compgenx.
 };
@@ -529,10 +529,10 @@ public:
     int m_field68;  // +0x68  cleared by the constructor
     iconWidget* m_machineIcon;  // +0x6c
 
-    TBlacksmithWindow(int heroID, int inTownType);
+    TBlacksmithWindow(int heroID, int townType);
     virtual ~TBlacksmithWindow();
-    void setRightClickText(int id);
-    void setRolloverText(int id);
+    void setRightClickText(int codeY);
+    void setRolloverText(int codeY);
     virtual int windowHandler(message& msg) OVERRIDE;   // slot 9, 0x5d1c60
 };
 
@@ -570,7 +570,7 @@ public:
     textWidget* m_rolloverText;  // +0x60
     int m_buildingId;  // +0x64
 
-    TBuyBuildWindow(int x2, int y2, int id);
+    TBuyBuildWindow(int x2, int y2, int Id);
     virtual ~TBuyBuildWindow();
     void setRolloverText(int codeY);
     void setRightClickText(int codeY);
@@ -617,7 +617,7 @@ public:
     TTavernWindow(int x2, int y2);
     virtual ~TTavernWindow();
     void setRolloverText(int id);
-    virtual int open(int zOrder, bool update);  // slot 1
+    virtual int open(int newPriority, bool update);  // slot 1
     virtual void close(unsigned char update);            // slot 2
     virtual int windowHandler(message& msg) OVERRIDE;    // slot 9, 0x5d7b30
 };
@@ -865,7 +865,7 @@ public:
     // DC public ?DrawTown@townManager@@QAAXHH_N@Z; NB11 lowers bool to a byte.
     void drawTown(int update, int incFrame, bool drawHotspots);
     void newStrips();
-    void armyCommand(strip* whichStrip, int i, int shift, unsigned char joinDialog);
+    void armyCommand(strip* whichStrip, int i, int shift, unsigned char join_dialog);
     void swapHeroes();
     void moveHeroToGarrison();
     // +0x1cc, seven bytes - the dwelling slot each of the fort page's
@@ -879,7 +879,7 @@ public:
     void resetStrips();
     void setCommandAndText(message& msg);
     void showText();
-    void setArmyCommand(int splitEnabled, unsigned char joinDialog);
+    void setArmyCommand(int splitEnabled, unsigned char join_dialog);
     void doCommand(int inCommand, unsigned char isGarrison,
                    type_garrison_base_window* garrisonWindow);
     void cycleOutline(const int objectIndex, const int x, const int y,
@@ -888,7 +888,7 @@ public:
     // the town page and, if the player confirms, debits the cost.
     // `bQuickView` shows the panel read-only through DoQuickView instead
     // of running the dialog, and makes the result unconditionally 0.
-    int buyBuild(int buildingId, int infoOnly, int quickView);
+    int buyBuild(int buildingId, int infoOnly, int bQuickView);
     // Retail 0x5d6a80. Commits a purchase to the town: builds it,
     // re-syncs every panorama object's visibility, fizzles the new
     // building in over the saved rectangle and cycles its outline.
@@ -919,7 +919,7 @@ public:
 private:
     void doSkeletonTransformer();
     void doHall();
-    void selectArmy(strip* fromStrip, long slot, unsigned char isOwnerCell);
+    void selectArmy(strip* whichStrip, long i, unsigned char join_dialog);
     void showBuildingInfo(int buildingId, unsigned char rightClick);
 
 public:

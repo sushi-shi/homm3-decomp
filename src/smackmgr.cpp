@@ -863,41 +863,41 @@ Smack* openSmackerTrack(const char* stem, unsigned long flags,
 
 VA(0x00598a40, 0xA2)
 DC_ADDRESS(0x14ad24, 0xd8)
-void SmackManager::setPixelFormat(unsigned long redMask,
-                                  unsigned long greenMask,
-                                  unsigned long blueMask)
+void SmackManager::setPixelFormat(unsigned long red_mask,
+                                  unsigned long green_mask,
+                                  unsigned long blue_mask)
 {
     g_redShift = 0;
-    while (!(redMask & 1) && redMask) {
+    while (!(red_mask & 1) && red_mask) {
         ++g_redShift;
-        redMask >>= 1;
+        red_mask >>= 1;
     }
     g_redBits = 0;
-    while (redMask) {
+    while (red_mask) {
         ++g_redBits;
-        redMask >>= 1;
+        red_mask >>= 1;
     }
 
     g_greenShift = 0;
-    while (!(greenMask & 1) && greenMask) {
+    while (!(green_mask & 1) && green_mask) {
         ++g_greenShift;
-        greenMask >>= 1;
+        green_mask >>= 1;
     }
     g_greenBits = 0;
-    while (greenMask) {
+    while (green_mask) {
         ++g_greenBits;
-        greenMask >>= 1;
+        green_mask >>= 1;
     }
 
     g_blueShift = 0;
-    while (!(blueMask & 1) && blueMask) {
+    while (!(blue_mask & 1) && blue_mask) {
         ++g_blueShift;
-        blueMask >>= 1;
+        blue_mask >>= 1;
     }
     g_blueBits = 0;
-    while (blueMask) {
+    while (blue_mask) {
         ++g_blueBits;
-        blueMask >>= 1;
+        blue_mask >>= 1;
     }
 }
 

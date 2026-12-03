@@ -37,10 +37,10 @@ public:
 
     // E:\gamedcs\textntry.cpp:44
     DC_ADDRESS(0x163750, 0x2c)
-    void save(int saveX, int saveY)
+    void save(int x, int y)
     {
         m_saved = 1;
-        Grab(gpWindowManager->screenBitmap, saveX, saveY);
+        Grab(gpWindowManager->screenBitmap, x, y);
     }
 
     // E:\gamedcs\textntry.cpp:50
@@ -454,7 +454,7 @@ void textEntryWidget::draw() const
 VA(0x005bb660, 0x2E7)
 DC_ADDRESS(0x1633d8, 0x202)
 MAC_ADDRESS(0x1b0510, 0x230)
-void textEntryWidget::setupDisplayString(char* core, unsigned short inCursorIndex)
+void textEntryWidget::setupDisplayString(char* cCore, unsigned short inCursorIndex)
 {
     if (GameTime::isPast(glTimers[0])) {
         cursorFlashOn = static_cast<signed char>(1 - cursorFlashOn);
@@ -462,12 +462,12 @@ void textEntryWidget::setupDisplayString(char* core, unsigned short inCursorInde
     }
 
     if (inCursorIndex > 0)
-        Text = std::string(core).substr(0, inCursorIndex);
+        Text = std::string(cCore).substr(0, inCursorIndex);
     else
         Text.erase();
 
-    if (strlen(core) > inCursorIndex)
-        Text.append(core + inCursorIndex);
+    if (strlen(cCore) > inCursorIndex)
+        Text.append(cCore + inCursorIndex);
 
     if (type == FIELD_68_SCROLLED) {
         char shown[300];
@@ -491,9 +491,9 @@ void textEntryWidget::setupDisplayString(char* core, unsigned short inCursorInde
 VA(0x005bb950, 0xD0)
 DC_ADDRESS(0x1635dc, 0x24)
 MAC_ADDRESS(0x1b0740, 0x58)
-void textEntryWidget::setText(const char* newText)
+void textEntryWidget::setText(const char* new_text)
 {
-    textWidget::setText(newText);
+    textWidget::setText(new_text);
     cursorIndex = static_cast<unsigned short>(Text.size());
 }
 

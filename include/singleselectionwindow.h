@@ -360,7 +360,7 @@ public:
     CNetPlayerHandlerPlayer* getPlayer(unsigned long dpid);
     // Original native publics prove _N returns for these five predicates.
     bool isFaceTaken(int face, int exclude);
-    bool addNewPlayer(CNetPlayerInfo* netPlayer);
+    bool addNewPlayer(CNetPlayerInfo* pNetPlayer);
     bool playerExists(unsigned long dpid);
     bool setNextPlayer(int pos);
     bool setComputer(int pos);
@@ -382,7 +382,7 @@ public:
     CSingleSelectionNetMsgHandler();
     virtual CNetMsg* checkHandleNet(bool inPopup,
                                     bool* msgReceived);  // slot 1
-    virtual CNetMsg* handleNetMsg(CNetMsg* netMsg);  // slot 3
+    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg);  // slot 3
 
     bool m_wasCompressed;  // +0x0c; native GetRemoteData bool* output contract.
 };
@@ -694,7 +694,7 @@ public:
     // OnGameHeaderInfoInitMsg, OnGameHeaderInfoMsg, OnSetAsHostMsg,
     // OnBadVersionMsg, OnMapFileNameMsg and CheckMissingHeaders. Their
     // primitive 0x20 formal records are lowered bool storage.
-    bool onGameTransmitInitMsg(CNetMsg* netMsg);
+    bool onGameTransmitInitMsg(CNetMsg* pNetMsg);
     void updateRandomMapOptionWidgets();
     void refreshRandomMapOptionWidgets();
     void toggleGeneratedMapList();
@@ -703,7 +703,7 @@ public:
     // DC SetHumanSlot (dc 0x13b22c, 0.84x): re-seat the human players
     // against the refreshed slot attributes.
     void setHumanSlot();
-    bool handleNetMsg(CNetMsg* netMsg, bool& cancel);
+    bool handleNetMsg(CNetMsg* pNetMsg, bool& cancel);
     void onSortMaps(int how);
     bool onBeginGame();
     void onPlayerPosClick(int pos);
@@ -729,55 +729,55 @@ public:
     // Complete-only random-map helpers at 0x5879a0 and 0x5860e0. Their
     // provisional role names describe the byte-decoded caller contract.
     unsigned char generateRandomMap(const char* name);
-    void setCurrentMap(int map, bool update);
+    void setCurrentMap(int map, bool bUpdate);
     void drawHeroAdvancedOption(int playerPos, unsigned char update,
                                 int position);
     void onDeleteFile();
-    bool onNewSetupInfoMsg(CNetMsg* netMsg);
+    bool onNewSetupInfoMsg(CNetMsg* pNetMsg);
     bool assignPlayerToOpenHumanSlot(unsigned long dpid);
-    bool onNewPlayerMsg(CNetMsg* netMsg);
+    bool onNewPlayerMsg(CNetMsg* pNetMsg);
     // DC ordinary OnPlayerDroppedMsg, line 6937; QAA_N return.
-    bool onPlayerDroppedMsg(CNetMsg* netMsg);
+    bool onPlayerDroppedMsg(CNetMsg* pNetMsg);
     // DC ordinary OnNewMapHeaderInfo, source line 6968; QAA_N return.
-    bool onNewMapHeaderInfo(CNetMsg* netMsg);
-    bool onGameHeaderInfoInitMsg(CNetMsg* netMsg);
+    bool onNewMapHeaderInfo(CNetMsg* pNetMsg);
+    bool onGameHeaderInfoInitMsg(CNetMsg* pNetMsg);
     void onGameHeaderInfoInitMsgEx(CNetMsg* netMsg);
     void makeHeroFilter();
-    void sortMaps(int how, bool sendSortMsg, bool update);
-    bool onSetAsHostMsg(CNetMsg* netMsg);
-    bool onGameHeaderInfoMsg(CNetMsg* netMsg);
-    bool onGameHeaderInfoEndMsg(CNetMsg* netMsg);
-    bool onScrollMsg(CNetMsg* netMsg);
-    bool onBadVersionMsg(CNetMsg* netMsg);
+    void sortMaps(int how, bool sendSortMsg, bool bUpdate);
+    bool onSetAsHostMsg(CNetMsg* pNetMsg);
+    bool onGameHeaderInfoMsg(CNetMsg* pNetMsg);
+    bool onGameHeaderInfoEndMsg(CNetMsg* pNetMsg);
+    bool onScrollMsg(CNetMsg* pNetMsg);
+    bool onBadVersionMsg(CNetMsg* pNetMsg);
     void setFilter(int size);
-    void sendChat(unsigned long dpid, const char* chat);
-    void receiveChat(unsigned long dpid, char* chat,
+    void sendChat(unsigned long dpid, const char* cChat);
+    void receiveChat(unsigned long dpid, char* cChat,
                      bool inPopup);
     void displayChat();
-    void onRequestHeroFaceMsg(CNetMsg* netMsg,
+    void onRequestHeroFaceMsg(CNetMsg* pNetMsg,
                               bool inPopup);
-    void onRequestHeroFaceReplyMsg(CNetMsg* netMsg,
+    void onRequestHeroFaceReplyMsg(CNetMsg* pNetMsg,
                                    bool inPopup);
-    void onPingMsg(CNetMsg* netMsg);
+    void onPingMsg(CNetMsg* pNetMsg);
     // Native ?OnPingResponseMsg@TSingleSelectionWindow@@QAAXPAVCNetMsg@@_N@Z.
-    void onPingResponseMsg(CNetMsg* netMsg, bool inPopup);
-    void getHeroFace(int which, CNetPlayerHandlerPlayer* player);
-    void onSetAGRMsg(CNetMsg* netMsg, bool inPopup);
-    void onNewHostMsg(CNetMsg* netMsg);
-    void onUpdatePlayerPosMsg(CNetMsg* netMsg);
+    void onPingResponseMsg(CNetMsg* pNetMsg, bool inPopup);
+    void getHeroFace(int which, CNetPlayerHandlerPlayer* pPlayer);
+    void onSetAGRMsg(CNetMsg* pNetMsg, bool inPopup);
+    void onNewHostMsg(CNetMsg* pNetMsg);
+    void onUpdatePlayerPosMsg(CNetMsg* pNetMsg);
     void checkFaces();
     // Always returns 1 (retail sets al on every exit); DC agrees.
-    bool onMapFileNameMsg(CNetMsg* netMsg);
-    bool onHeaderConfirmMsg(CNetMsg* netMsg);
-    bool onReqHeaderConfirmMsg(CNetMsg* netMsg);
-    bool onMapHeaderRequestMsg(CNetMsg* netMsg);
+    bool onMapFileNameMsg(CNetMsg* pNetMsg);
+    bool onHeaderConfirmMsg(CNetMsg* pNetMsg);
+    bool onReqHeaderConfirmMsg(CNetMsg* pNetMsg);
+    bool onMapHeaderRequestMsg(CNetMsg* pNetMsg);
     bool checkMissingHeaders(unsigned long dpidHost);
     void turnOffScenarioOptions();
     void turnOffAdvancedOptions();
-    bool onClickMsg(CNetMsg* netMsg);
+    bool onClickMsg(CNetMsg* pNetMsg);
     void turnChatOn(bool update);
     void turnChatOff(unsigned char update);
-    void onTownUpdateMsg(CNetMsg* netMsg, bool inPopup);
+    void onTownUpdateMsg(CNetMsg* pNetMsg, bool inPopup);
     void updateNameLists();
     void updateTown(int pos, TTownType town, unsigned char inPopup);
     void setNewPlayerSlot(CNetPlayerInfo* playerInfo);

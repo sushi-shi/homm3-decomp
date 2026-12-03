@@ -27,11 +27,11 @@
 VA(0x0056a0d0, 0x282)
 DC_ADDRESS(0x12b2e0, 0x110)
 MAC_ADDRESS(0x161498, 0x41c)  // anchor-global
-int searchArray::buildPath(const hero* currentHero, long limit)
+int searchArray::buildPath(const hero* current_hero, long limit)
 {
-    type_point source(currentHero->mapX, currentHero->mapY, currentHero->mapZ);
-    type_point dest(currentHero->targetX, currentHero->targetY,
-                    currentHero->targetZ);
+    type_point source(current_hero->mapX, current_hero->mapY, current_hero->mapZ);
+    type_point dest(current_hero->targetX, current_hero->targetY,
+                    current_hero->targetZ);
     pathCell* currentPathCell;
     bool flying = false;
     int previousCost = 0x30d400;
@@ -136,27 +136,27 @@ bool check_adjacent_monster(const hero* current_hero,
 VA(0x0056a400, 0x32F)
 DC_ADDRESS(0x12b4a8, 0x34c)
 MAC_ADDRESS(0x161998, 0x3e4)  // exhaustive search.obj order-map
-void searchArray::enterLith(const hero* currentHero,
+void searchArray::enterLith(const hero* current_hero,
                              const std::vector<type_point>& list,
-                             long cellType, long excluded,
-                             pathCell& entryPoint, long limit,
-                             type_search_type searchType)
+                             long cell_type, long excluded,
+                             pathCell& entry_point, long limit,
+                             type_search_type search_type)
 {
-    if (entryPoint.cost > 0
-        && check_adjacent_monster(currentHero, entryPoint, searchType))
+    if (entry_point.cost > 0
+        && check_adjacent_monster(current_hero, entry_point, search_type))
         return;
     int count = list.size();
     type_point monster;
     long barrierValue = 0;
-    if (searchType >= const_AI_search && cellType != LITH_TWOWAY) {
+    if (search_type >= const_AI_search && cell_type != LITH_TWOWAY) {
         for (int i = 0; i < count; i++) {
             type_point exitPoint = list[i];
             NewmapCell* cell = gpGame->getCell(exitPoint);
-            if (cell->type == cellType && cell->m_extraInfo != excluded
+            if (cell->type == cell_type && cell->m_extraInfo != excluded
                 && cell->is_trigger) {
                 if (gpAdvManager->findAdjacentMonster(
-                        exitPoint, monster, entryPoint.monster)) {
-                    long value = aiValueOfEvent(currentHero, monster);
+                        exitPoint, monster, entry_point.monster)) {
+                    long value = aiValueOfEvent(current_hero, monster);
                     if (value <= -500000000)
                         return;
                     if (barrierValue > value)
@@ -165,35 +165,35 @@ void searchArray::enterLith(const hero* currentHero,
             }
         }
     }
-    pathCell exitCell = entryPoint;
+    pathCell exitCell = entry_point;
     for (int i = 0; i < count; i++) {
         type_point exitPoint = list[i];
         NewmapCell* cell = gpGame->getCell(exitPoint);
         if (cell->type == HERO) {
             if (gpGame->onSameTeam(gpGame->getHero(cell->m_extraInfo)->playerOwner,
-                                   currentHero->playerOwner))
+                                   current_hero->playerOwner))
                 continue;
-        } else if (cell->type != cellType || cell->m_extraInfo == excluded
+        } else if (cell->type != cell_type || cell->m_extraInfo == excluded
                    || !cell->is_trigger) {
             continue;
         }
-        monster = entryPoint.monster;
-        if (searchType >= const_AI_search && cellType != LITH_TWOWAY)
+        monster = entry_point.monster;
+        if (search_type >= const_AI_search && cell_type != LITH_TWOWAY)
             gpAdvManager->findAdjacentMonster(exitPoint, monster,
-                                              entryPoint.monster);
+                                              entry_point.monster);
         exitCell.x = exitPoint.x;
         exitCell.y = exitPoint.y;
         exitCell.z = exitPoint.z;
-        if (cellType == WHIRLPOOL) {
+        if (cell_type == WHIRLPOOL) {
             barrierValue -= 500;
             exitCell.adjusted_cost =
-                entryPoint.adjusted_cost + (count - 1) * 16;
+                entry_point.adjusted_cost + (count - 1) * 16;
         } else {
             exitCell.adjusted_cost =
-                entryPoint.adjusted_cost + (count - 1) * 100;
+                entry_point.adjusted_cost + (count - 1) * 100;
         }
-        pushPoint(entryPoint, exitCell, entryPoint.direction, 0, limit,
-                  entryPoint.barrier_value + barrierValue, monster,
+        pushPoint(entry_point, exitCell, entry_point.direction, 0, limit,
+                  entry_point.barrier_value + barrierValue, monster,
                   cell->type == HERO);
     }
 }
@@ -202,10 +202,10 @@ void searchArray::enterLith(const hero* currentHero,
 VA(0x0056a730, 0x111)
 DC_ADDRESS(0x12b7f4, 0x10c)
 MAC_ADDRESS(0x161d7c, 0x1b8)
-void searchArray::enterGate(const pathCell& cell, const NewmapCell* mapCell,
+void searchArray::enterGate(const pathCell& cell, const NewmapCell* map_cell,
                              long limit)
 {
-    type_point exitPoint = gpGame->getUndergroundGateExit(mapCell);
+    type_point exitPoint = gpGame->getUndergroundGateExit(map_cell);
     const int noGateExit = 0xff;
     if (exitPoint.x != noGateExit) {
         pathCell exitCell = cell;
@@ -224,7 +224,7 @@ void searchArray::enterGate(const pathCell& cell, const NewmapCell* mapCell,
 // Inlined in enter_trigger's boat arm.
 DC_ADDRESS(0x12b900, 0x88)
 MAC_ADDRESS(0x161f34, 0xf8)
-void searchArray::boardBoat(const hero* currentHero, pathCell& cell)
+void searchArray::boardBoat(const hero* current_hero, pathCell& cell)
 {
     if (pay_transition_costs && !cell.in_boat) {
         cell.cost += cell.move_left;
@@ -247,20 +247,20 @@ void searchArray::boardBoat(const hero* currentHero, pathCell& cell)
 VA(0x0056a850, 0x27E)
 DC_ADDRESS(0x12b988, 0x240)
 MAC_ADDRESS(0x16202c, 0x35c)  // exhaustive search.obj order-map MAC_ABSTRACTION_FROM(tokens1:599c6f83f8ff,39.8402): hasBuilding preserves the getBuildingMask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
-void searchArray::enterTown(const hero* currentHero, long startTown,
-                             const pathCell& currentPathCell, long limit,
-                             type_search_type searchType)
+void searchArray::enterTown(const hero* current_hero, long start_town,
+                             const pathCell& path_cell, long limit,
+                             type_search_type search_type)
 {
-    const town* ourTown = gpGame->getTown(startTown);
-    if (!gpGame->onSameTeam(ourTown->playerOwner, currentHero->playerOwner))
+    const town* ourTown = gpGame->getTown(start_town);
+    if (!gpGame->onSameTeam(ourTown->playerOwner, current_hero->playerOwner))
         return;
     if (ourTown->townType != TOWN_INFERNO)
         return;
     long barrierValue = 0;
     int gates = 0;
     int* cost = ourTown->getBuildCostArray(EXTRA_1_ID);
-    playerData* player = currentHero->getPlayer();
-    if (searchType == const_AI_search) {
+    playerData* player = current_hero->getPlayer();
+    if (search_type == const_AI_search) {
         gates = 2;
         for (int i = 0; i < NUM_RESOURCES; i++) {
             if (cost[i] > 0) {
@@ -281,14 +281,14 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
     pathCell newCell;
     for (int i = 0; i < player->numTowns; i++) {
         int townId = player->towns[i];
-        if (townId == startTown)
+        if (townId == start_town)
             continue;
         town* otherTown = gpGame->getTown(townId);
         if (otherTown->townType != TOWN_INFERNO)
             continue;
         if (otherTown->occupyingHero >= 0)
             continue;
-        newCell = currentPathCell;
+        newCell = path_cell;
         if (!otherTown->hasBuilding(EXTRA_1_ID, true)) {
             if (!otherTown->canBuild(EXTRA_1_ID))
                 continue;
@@ -300,7 +300,7 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
         newCell.y = otherTown->mapY;
         newCell.z = otherTown->mapZ;
         newCell.castle_gate = 1;
-        pushPoint(currentPathCell, newCell, 0, 0, limit,
+        pushPoint(path_cell, newCell, 0, 0, limit,
                   newCell.barrier_value + barrierValue, newCell.monster,
                   0);
     }
@@ -309,12 +309,12 @@ void searchArray::enterTown(const hero* currentHero, long startTown,
 VA(0x0056aad0, 0x68)
 DC_ADDRESS(0x12bbc8, 0x74)
 MAC_ADDRESS(0x162388, 0x104)
-bool searchArray::enterHostileTrigger(const hero* currentHero,
+bool searchArray::enterHostileTrigger(const hero* current_hero,
                                               pathCell& cell)
 {
     if (cell != cell.monster) {
         type_point point = cell;
-        long value = aiValueOfEvent(currentHero, point);
+        long value = aiValueOfEvent(current_hero, point);
         if (value <= -500000000)
             return 0;
         if (value < 0) {
@@ -456,12 +456,12 @@ bool searchArray::enter_trigger(const hero* current_hero,
 // SeedPosition calls it; inlined at the only call site.
 DC_ADDRESS(0x12bedc, 0x104)
 MAC_ADDRESS(0x1629ec, 0x22c)
-static unsigned char checkSummonBoat(const hero* currentHero)
+static unsigned char checkSummonBoat(const hero* current_hero)
 {
-    if (!currentHero->canSummonBoat())
+    if (!current_hero->canSummonBoat())
         return 0;
 
-    type_point point = currentHero->getLocation();
+    type_point point = current_hero->getLocation();
     type_point newPoint;
     // DC has no breakpoint row for source line 502 between new_point (501)
     // and the loop (503). The original VC6-era spelling declares the
@@ -484,20 +484,20 @@ static unsigned char checkSummonBoat(const hero* currentHero)
 VA(0x0056b050, 0x3E7)
 DC_ADDRESS(0x12bfe0, 0x38c)
 MAC_ADDRESS(0x162c18, 0x45c)
-void searchArray::checkTownPortal(const hero* currentHero,
-                                    const pathCell& startCell,
+void searchArray::checkTownPortal(const hero* current_hero,
+                                    const pathCell& start_cell,
                                     long maxMobility)
 {
-    if (!currentHero->spellIsAvailable(eSpellTownPortal))
+    if (!current_hero->spellIsAvailable(eSpellTownPortal))
         return;
-    if (currentHero->mana < currentHero->getManaCost(eSpellTownPortal) + 20)
+    if (current_hero->mana < current_hero->getManaCost(eSpellTownPortal) + 20)
         return;
-    if (startCell.in_boat)
+    if (start_cell.in_boat)
         return;
     std::vector<type_point> destinations;
-    playerData* player = currentHero->getPlayer();
+    playerData* player = current_hero->getPlayer();
     int i;
-    if (currentHero->getSpellLevel(eSpellTownPortal) >= eMasteryAdvanced) {
+    if (current_hero->getSpellLevel(eSpellTownPortal) >= eMasteryAdvanced) {
         for (i = 0; i < player->numTowns; i++) {
             town* currentTown = gpGame->getTown(player->towns[i]);
             if (currentTown->occupyingHero < 0)
@@ -508,10 +508,10 @@ void searchArray::checkTownPortal(const hero* currentHero,
         long closest = 0;
         for (i = 0; i < player->numTowns; i++) {
             town* currentTown = gpGame->getTown(player->towns[i]);
-            if (currentTown->mapZ != startCell.z)
+            if (currentTown->mapZ != start_cell.z)
                 continue;
-            int deltaY = currentTown->mapY - startCell.y;
-            int deltaX = currentTown->mapX - startCell.x;
+            int deltaY = currentTown->mapY - start_cell.y;
+            int deltaX = currentTown->mapX - start_cell.x;
             int distance = deltaX * deltaX + deltaY * deltaY;
             if (!closestTown || distance < closest) {
                 closestTown = currentTown;
@@ -525,22 +525,22 @@ void searchArray::checkTownPortal(const hero* currentHero,
         destinations.push_back(closestTown->getLocation());
     }
     pathCell newCell;
-    int cost = currentHero->getSpellLevel(eSpellTownPortal) == eMasteryExpert
+    int cost = current_hero->getSpellLevel(eSpellTownPortal) == eMasteryExpert
         ? 200 : 300;
     for (unsigned int destinationIndex = 0;
          destinationIndex < destinations.size(); destinationIndex++) {
-        newCell = startCell;
+        newCell = start_cell;
         newCell.x = destinations[destinationIndex].x;
         newCell.y = destinations[destinationIndex].y;
         newCell.z = destinations[destinationIndex].z;
         newCell.town_portal = 1;
-        int distance = abs(newCell.z - startCell.z)
+        int distance = abs(newCell.z - start_cell.z)
                 * (MAP_WIDTH + MAP_HEIGHT) / 2
-            + abs(newCell.x - startCell.x)
-            + abs(newCell.y - startCell.y);
+            + abs(newCell.x - start_cell.x)
+            + abs(newCell.y - start_cell.y);
         newCell.adjusted_cost += (distance + 4) * 50;
-        pushPoint(startCell, newCell, 0, cost, maxMobility, 0,
-                  startCell.monster, 0);
+        pushPoint(start_cell, newCell, 0, cost, maxMobility, 0,
+                  start_cell.monster, 0);
     }
 }
 
@@ -569,20 +569,20 @@ void searchArray::enterStartTrigger(const hero* currentHero,
 VA(0x0056b440, 0x8EC)
 DC_ADDRESS(0x12c36c, 0x728)
 MAC_ADDRESS(0x1631a0, 0xbac)  // exhaustive search.obj order-map
-void searchArray::seedPosition(hero* currentHero, type_point start,
+void searchArray::seedPosition(hero* current_hero, type_point start,
                                type_point target, int maxMobility,
-                               bool isBoat,
-                               type_search_type searchType,
-                               int curTempMobility,
-                               bool seedContinuation)
+                               bool is_boat,
+                               type_search_type search_type,
+                               int iCurTempMobility,
+                               bool bSeedContinuation)
 {
     TSkillMastery pathfinding =
-        currentHero->getSecondarySkill(eSecSkillPathfinding);
-    this_turns_movement = curTempMobility;
+        current_hero->getSecondarySkill(eSecSkillPathfinding);
+    this_turns_movement = iCurTempMobility;
     // Complete snapshots the validity byte directly (`mov dl,[hero+6]`).
     // The native bool accessor returns its bool field without normalization.
-    unsigned char wasOnMap = currentHero->isOnMap();
-    currentHero->restoreCell();
+    unsigned char wasOnMap = current_hero->isOnMap();
+    current_hero->restoreCell();
 
     limit_reached = 0;
     pay_transition_costs = 0;
@@ -590,66 +590,66 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
     can_cast_teleport = 0;
     can_cast_flight = 0;
     can_cast_water_walk = 0;
-    land_movement = currentHero->getMobility(false);
-    sea_movement = currentHero->getMobility(true);
-    flight_level = currentHero->flightLevel;
-    water_walk_level = currentHero->waterWalkLevel;
+    land_movement = current_hero->getMobility(false);
+    sea_movement = current_hero->getMobility(true);
+    flight_level = current_hero->flightLevel;
+    water_walk_level = current_hero->waterWalkLevel;
 
-    if (currentHero->isWieldingArtifact(eArtifactAngelWings))
+    if (current_hero->isWieldingArtifact(eArtifactAngelWings))
         flight_level = eMasteryExpert;
-    if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation))
+    if (current_hero->isWieldingArtifact(eArtifactBootsOfLevitation))
         water_walk_level = eMasteryExpert;
 
-    unsigned char flying = flight_level > eMasteryInvalid && !isBoat;
+    unsigned char flying = flight_level > eMasteryInvalid && !is_boat;
     unsigned char waterWalking =
-        water_walk_level > eMasteryInvalid && !isBoat;
+        water_walk_level > eMasteryInvalid && !is_boat;
 
-    if (searchType >= const_AI_search) {
+    if (search_type >= const_AI_search) {
         pay_transition_costs = 1;
-        if (searchType == const_AI_search) {
-            if (currentHero->spellIsAvailable(eSpellDimensionDoor)
-                && currentHero->getManaCost(eSpellDimensionDoor) + 20
-                       <= currentHero->mana)
+        if (search_type == const_AI_search) {
+            if (current_hero->spellIsAvailable(eSpellDimensionDoor)
+                && current_hero->getManaCost(eSpellDimensionDoor) + 20
+                       <= current_hero->mana)
                 can_cast_teleport = 1;
 
-            can_summon_boat = checkSummonBoat(currentHero);
+            can_summon_boat = checkSummonBoat(current_hero);
 
-            if (currentHero->isWieldingArtifact(eArtifactAngelWings)) {
+            if (current_hero->isWieldingArtifact(eArtifactAngelWings)) {
                 can_cast_flight = 1;
             } else {
                 can_cast_flight =
-                    currentHero->spellIsAvailable(eSpellFly)
-                    && currentHero->getManaCost(eSpellFly) + 20
-                           <= currentHero->mana;
-                flight_level = currentHero->getSpellLevel(eSpellFly);
+                    current_hero->spellIsAvailable(eSpellFly)
+                    && current_hero->getManaCost(eSpellFly) + 20
+                           <= current_hero->mana;
+                flight_level = current_hero->getSpellLevel(eSpellFly);
             }
 
-            if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation)) {
+            if (current_hero->isWieldingArtifact(eArtifactBootsOfLevitation)) {
                 can_cast_water_walk = 1;
             } else {
                 can_cast_water_walk =
-                    currentHero->spellIsAvailable(eSpellWaterWalk)
-                    && currentHero->getManaCost(eSpellWaterWalk) + 20
-                           <= currentHero->mana;
+                    current_hero->spellIsAvailable(eSpellWaterWalk)
+                    && current_hero->getManaCost(eSpellWaterWalk) + 20
+                           <= current_hero->mana;
                 water_walk_level =
-                    currentHero->getSpellLevel(eSpellWaterWalk);
+                    current_hero->getSpellLevel(eSpellWaterWalk);
             }
 
-            if (currentHero->flightLevel > eMasteryInvalid
-                && flight_level > currentHero->flightLevel)
-                flight_level = currentHero->flightLevel;
-            if (currentHero->waterWalkLevel > eMasteryInvalid
-                && water_walk_level > currentHero->waterWalkLevel)
-                water_walk_level = currentHero->waterWalkLevel;
+            if (current_hero->flightLevel > eMasteryInvalid
+                && flight_level > current_hero->flightLevel)
+                flight_level = current_hero->flightLevel;
+            if (current_hero->waterWalkLevel > eMasteryInvalid
+                && water_walk_level > current_hero->waterWalkLevel)
+                water_walk_level = current_hero->waterWalkLevel;
         }
     }
 
     if (cellData == NULL)
         init();
 
-    if (!seedContinuation) {
+    if (!bSeedContinuation) {
         gpAdvManager->fullySeeded = 0;
-        if (searchType == const_normal_search) {
+        if (search_type == const_normal_search) {
             clear(water_walk_level > eMasteryInvalid
                       || flight_level > eMasteryInvalid,
                   0, gpGame->getNumMapLevels());
@@ -667,11 +667,11 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
     type_point monster(0xff, 0xff, -1);
     pathCell cell;
 
-    if (!seedContinuation) {
+    if (!bSeedContinuation) {
         cell.x = start.x;
         cell.y = start.y;
         cell.z = start.z;
-        cell.in_boat = isBoat;
+        cell.in_boat = is_boat;
         cell.cost = 0;
         cell.danger_value = 0;
         // Dreamcast's older order is flying, move_left, transition flags,
@@ -685,12 +685,12 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         cell.m_startAtTrigger = 0;
         cell.flying = flying;
         cell.water_walking = waterWalking;
-        cell.move_left = curTempMobility;
+        cell.move_left = iCurTempMobility;
         cell.can_stop = 1;
 
         // Complete adds terrain-aware stopping here. Use the canonical
         // Hero.h helpers (checkTerrain=1), which own the private canLand call.
-        if (currentHero->isFlying(true) || currentHero->canWalkOnWater(true))
+        if (current_hero->isFlying(true) || current_hero->canWalkOnWater(true))
             cell.can_stop = 0;
 
         // Complete inserts the can-land rule before materializing this value;
@@ -700,22 +700,22 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
 
         pushPoint(cell, cell, 2, 0, maxMobility, 0, monster, 0);
 
-        if (searchType >= const_AI_enemy_search) {
+        if (search_type >= const_AI_enemy_search) {
             int startTown = gpGame->getTownId(
                 cell.x, cell.y, cell.z);
             if (startTown >= 0) {
-                enterTown(currentHero, startTown, cell, maxMobility,
-                           searchType);
+                enterTown(current_hero, startTown, cell, maxMobility,
+                           search_type);
             } else {
-                enterStartTrigger(currentHero, &cell, maxMobility, searchType);
+                enterStartTrigger(current_hero, &cell, maxMobility, search_type);
             }
         }
-        if (searchType == const_AI_search)
-            checkTownPortal(currentHero, cell, maxMobility);
+        if (search_type == const_AI_search)
+            checkTownPortal(current_hero, cell, maxMobility);
     }
 
     pathCell nextCell;
-    TTerrainType nativeTerrain = currentHero->heroArmy.getNativeTerrain();
+    TTerrainType nativeTerrain = current_hero->heroArmy.getNativeTerrain();
 
     while (queue.size()) {
         cell = queue.back();
@@ -732,11 +732,11 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         cell.town_portal = 0;
         cell.castle_gate = 0;
         cell.m_startAtTrigger = 0;
-        long turnMobility = curTempMobility - cell.cost;
+        long turnMobility = iCurTempMobility - cell.cost;
 
         if (cell.m_isTrigger) {
-            if (!enter_trigger(currentHero, cell, maxMobility,
-                               searchType))
+            if (!enter_trigger(current_hero, cell, maxMobility,
+                               search_type))
                 continue;
         }
 
@@ -749,7 +749,7 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
 
         // DC also calls the three-coordinate GetMapExtra at this site.
         if (!cell.flying && !cell.dimension_door
-            && searchType < const_AI_search
+            && search_type < const_AI_search
             && (getMapExtra(cell.x,
                             cell.y,
                             cell.z)
@@ -759,9 +759,9 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
                 cell, monster, cell.monster))
             adjacentMonster = true;
 
-        testPossibleDirections(currentHero, cell, turnMobility,
+        testPossibleDirections(current_hero, cell, turnMobility,
                                maxMobility, adjacentMonster, monster,
-                               pathfinding, searchType, nativeTerrain);
+                               pathfinding, search_type, nativeTerrain);
 
         // Retail retains separate obscureCell expansions for this exit and
         // the exhausted queue because its loop keeps searchType in EDI (from
@@ -773,14 +773,14 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
         // forms leave VC6 sharing them.
         if (target.isValid() && getCell(target, false)->visited) {
             if (wasOnMap)
-                currentHero->obscureCell();
+                current_hero->obscureCell();
             return;
         }
     }
 
     gpAdvManager->fullySeeded = 1;
     if (wasOnMap)
-        currentHero->obscureCell();
+        current_hero->obscureCell();
 }
 
 VA_COMPGEN(0x0056bd30, 0x33, VECTOR_ERASE, pathCell)

@@ -296,7 +296,7 @@ int combatManager::main(message& msg)
         // The retail command header retains the Dreamcast two-argument
         // prototype even though remote.cpp's Complete wrapper ignores the
         // compression out-parameter.
-        CNetMsg* GetRemoteData(bool removeFromQueue,
+        CNetMsg* GetRemoteData(bool bRemoveFromBuffer,
                                bool* wasCompressed);
         void receiveChat(char* chat, int fromWho);
 

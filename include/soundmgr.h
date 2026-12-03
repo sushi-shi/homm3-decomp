@@ -45,16 +45,16 @@ void __cdecl waitEndSampleThread(void* arglist);
 // the empty pair LoadPlaySample returns on either failure path.
 extern SAMPLE2 NULL_SAMPLE2;
 
-SAMPLE2 loadPlaySample(const char* sampleName);
+SAMPLE2 loadPlaySample(const char* cSampleName);
 void clearMemSample(SAMPLE2 sample2);
-void waitEndSample(SAMPLE2 sample2, int milliWait);
+void waitEndSample(SAMPLE2 sample2, int iMilliWait);
 
 namespace ResourceManager {
 sample* GetSample(const char* name);
 }
-SAMPLE2 loadPlaySample(const char* sampleName);
-void waitEndSample(SAMPLE2 sample2, int milliWait);
-void launchSample(const char* sampleName, int maxTime, int channel);
+SAMPLE2 loadPlaySample(const char* cSampleName);
+void waitEndSample(SAMPLE2 sample2, int iMilliWait);
+void launchSample(const char* sample_name, int max_time, int channel);
 
 // The AIL_sample_status return domain. Only the three members this TU
 // compares against are modelled, and each one's ROLE is byte-proven -
@@ -152,17 +152,17 @@ public:
     // `new` this manager; the vftable at 0x63fe54 already carries the slot.
     virtual int main(message& msg);
     void initializeSamples();
-    ds_memsample* memorySample(sample* samplePointer);
+    ds_memsample* memorySample(sample* sPtr);
     int getSampleInfo(ds_memsample* inSample, short operation);
     void switchAmbientMusic(int newMusicFileId);
-    void stopAllSamples(int stopMusicToo);
+    void stopAllSamples(int bStopMusicToo);
     void stopSample(ds_memsample* inSample);
     void waitSample(ds_memsample* sample, int time);
-    void modifySample(ds_memsample* inSample, short functionId, long value);
+    void modifySample(ds_memsample* inSample, short sFunction, long value);
     void adjustSoundVolumes();
     void adjustMusicVolumes();
     int musicPlaying();
-    void startMP3(const char* filename, int loopCount, unsigned char stopSamples);
+    void startMP3(const char* filename, int loopCount, unsigned char bStopSamples);
     void stopMP3();
     void resumeStream();          // 0x59ac00
     void resumeSamples();         // 0x599b90, name provisional
@@ -172,7 +172,7 @@ public:
     void serviceSounds();
 
     void setMusicVolume();                              // 0x5994b0
-    int convertVolume(int volumeValue, int volumeType);  // 0x5996c0
+    int convertVolume(int iVolumeValue, int iVolumeType);  // 0x5996c0
     void threadStopMP3();                               // 0x59b080
 };
 

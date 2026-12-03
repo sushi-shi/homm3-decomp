@@ -1126,8 +1126,8 @@ public:
     void lootDeadHero(int side,
                       std::vector<type_artifact>& looted_artifacts);
     void calculateGainedExperience(int side, int* experience_gained);
-    bool checkFireWall(long hex, army* currentArmy, bool isWalking);
-    bool checkLandmine(long hex, army* currentArmy, bool isWalking);
+    bool checkFireWall(long hex, army* current_army, bool is_walking);
+    bool checkLandmine(long hex, army* current_army, bool is_walking);
     unsigned char shouldLowerDoor(army* this_army, long hex) const;
     int experienceValueOfStack(int whichGroup);
     void makeCreaturesVanish();
@@ -1301,7 +1301,7 @@ public:
     enum ESpellWallRowOffset {
         SPELL_WALL_SECOND_ROW = 2
     };
-    int getSpellWallHex(int baseIndex, int rowOffset, int side);
+    int getSpellWallHex(int base_index, int row_offset, int side);
     void checkChangeSelector();  // 0x477ac0
     void checkChangeHighlighter(int current_index);  // 0x478040
     // Original TurnOffSelector/TurnOffHighlighter publics use _N flags.
@@ -1427,7 +1427,7 @@ public:
                          unsigned char meleeOnly,
                          const type_AI_combat_parameters* data,
                          searchArray* currentSearchArray);
-    bool isValidTeleport(const army* thisArmy, long newHex);
+    bool isValidTeleport(const army* this_army, long new_hex);
     void simulateCombat(long our_group, unsigned char checking_surrender);  // 0x422a40
     bool validWallTarget(TWallTargetId wall);  // 0x476440
     void doCompAI(int whichGroup);  // 0x4221f0
@@ -1441,7 +1441,7 @@ public:
     void checkGetAIMove();
     bool ableToSummonElemental(SpellID spell, long side);
     int getNextChainLightningTarget(army* lastTargetArmy,
-                                    int useSRandom);  // 0x5a61f0
+                                    int bUseSRandom);  // 0x5a61f0
     // command.obj's leaf (0x4763f0, claimed in src/command.cpp); ai.cpp
     // and findpath.cpp are both located callers and both reach it
     // through gpCombatManager with (army::group, hex).
@@ -1505,7 +1505,7 @@ public:
     void markTowerForEffect(const army* tower);
     void demonicResurrection(const army* caster, army* target);
     void removeCorpse(army* corpse);
-    void removeCorpse(hexcell& hex, long side, long slot);  // 0x5a7320
+    void removeCorpse(hexcell& hex, long group, long index);  // 0x5a7320
     // DC public symbols encode firstTarget, redirected and validation results
     // as native bool (_N); the lowered debug records spell them T_UCHAR.
     // Keep creatureSpell integral for Complete's artifact caster value 2.
@@ -1529,7 +1529,7 @@ public:
                           long creatureSpell);  // 0x5a39c0
     // Retained resurrection body 0x5a7560, also called by Archangels.
     // Original DC ?Resurrect@combatManager@@QAAXPAVarmy@@J_N@Z proves bool.
-    void resurrect(army* targetArmy, long hitPointsResurrected,
+    void resurrect(army* target_army, long hit_points_resurrected,
                    bool temporary);
     // Dreamcast spells.cpp:4984. Complete has no separate retail body:
     // VC6 expands this source helper into CastSpell's shared
@@ -1605,31 +1605,31 @@ public:
     //     creature domain.
     //   * Earthquake's `level` indexes akSpellTraits' mastery_bonus row
     //     for the number of wall sections to bring down.
-    void showMassSpell(bool (&effected)[2][20], int spellEffect,
-                       bool showWince);  // 0x5a67c0
-    void summonElemental(SpellID spell, TCreatureType monType,
-                         int spellPower, int level);  // 0x5a7080
-    void resetBoltAngle(SBolt* bolt);  // 0x5a5260
-    void drawBolt(SBolt* bolt, int drawLength);  // 0x5a5440
-    void addBolt(SBolt* bolt, int sourceX, int sourceY, int destX,
-                 int destY, int splitFrequency, int startThickness,
-                 int endThickness, int color, int angleDistortMin,
-                 int angleDistortMax, int segmentLength,
-                 int distortAlways);
+    void showMassSpell(bool (&bEffected)[2][20], int spellEffect,
+                       bool bShowWince);  // 0x5a67c0
+    void summonElemental(SpellID spell, TCreatureType iMonType,
+                         int iSpellPower, int level);  // 0x5a7080
+    void resetBoltAngle(SBolt* psBolt);  // 0x5a5260
+    void drawBolt(SBolt* psBolt, int iDrawLength);  // 0x5a5440
+    void addBolt(SBolt* psBolt, int iSourceX, int iSourceY, int iDestX,
+                 int iDestY, int iSplitFrequency, int iStartThickness,
+                 int iEndThickness, int iColor, int iAngleDistortMin,
+                 int iAngleDistortMax, int iSegmentLength,
+                 int bDistortAlways);
     // 0x59fde0 (68 B), the Enchanter's shot resolution army::
     // animate_missile hands its volley to instead of a missile flight
     // (three stack arguments: the launch point and the target stack).
     // Name provisional - no roster row reaches it.
     void animateMagicArrow(int x, int y, army* target);
     void spellTargetMessage(SpellID spellId, int targetIndex,
-                            bool firstTarget);  // 0x5a8690
-    void doBolt(int handleResets, int sourceX, int sourceY, int destX,
-                int destY, int splitFrequency, int maxSplitLength,
-                int startThickness, int endThickness, int color,
-                int angleDistortMin, int angleDistortMax,
-                int segmentLength, int drawsPerSegment,
-                int distortAlways, int delay,
-                int flashLighten);  // 0x5a5c20
+                            bool first_target);  // 0x5a8690
+    void doBolt(int bHandleResets, int iSourceX, int iSourceY, int iDestX,
+                int iDestY, int iSplitFrequency, int iMaxSplitLength,
+                int iStartThickness, int iEndThickness, int iColor,
+                int iAngleDistortMin, int iAngleDistortMax,
+                int iSegmentLength, int iDrawsPerSegment,
+                int bDistortAlways, int iDelay,
+                int bFlashLighten);  // 0x5a5c20
     void displayFailureReason(ESpellId spell, const char* msg,
                                 long hex);  // 0x5a2c60
 
@@ -1638,14 +1638,14 @@ private:
                                    long hex);  // 0x5a2880
 
 public:
-    void markAreaEffect(long hex, long radius,
-                          unsigned char includeCenter,
-                          std::vector<long>& hexes);  // 0x5a4170
+    void markAreaEffect(long target_hex, long radius,
+                          unsigned char include_center,
+                          std::vector<long>& result);  // 0x5a4170
     void markBerserkAreaEffect(long hex, long mastery,
                                   std::vector<long>& hexes);  // 0x5a4430
     // DC spells.cpp:3214; expanded into HandleCastWallSpell, no retail
     // body of its own.
-    void markWallAreaEffect(long targetHex, TSkillMastery mastery,
+    void markWallAreaEffect(long target_hex, TSkillMastery mastery,
                                std::vector<long>& result);
     // CodeView declares the axial helpers static and defines them in
     // spells.cpp:3103/3121/3138 using the Win32 POINT record.
@@ -1677,7 +1677,7 @@ public:
                         long creatureSpell) const;  // 0x5a8640
     army* findResurrectionTarget(int side, int hex,
                                    long creatureSpell);
-    army* findAnimateDeadTarget(int side, int hex);
+    army* findAnimateDeadTarget(int iArmyGroup, int targetIndex);
 
 private:
     // 0x5a3950, the selector in front of the two rows above: it bounds the
@@ -1709,7 +1709,7 @@ public:
         SPELL_CASTER_CREATURE = 1,
         SPELL_CASTER_ARTIFACT = 2
     };
-    void showSpellMessage(int isMonsterSpell, SpellID spellId,
+    void showSpellMessage(int bIsMonsterSpell, SpellID spellId,
                           army* targetArmy);  // 0x5a8950
     // Dreamcast spells.cpp:5041 emits this inline helper separately;
     // Complete VC6 expands its only surviving call into CastSpell's
@@ -1820,12 +1820,12 @@ public:
     DC_ADDRESS(0x027fa0, 0x34)
     TObstacle& getObstacle(int index) { return Obstacles[index]; }
 
-    army* findDemonicResurrectionTarget(int side, int hex);
+    army* findDemonicResurrectionTarget(int iArmyGroup, int targetIndex);
     void markAreaEffect(SpellID spell, long hex, long mastery,
                           std::vector<army*>& targets);
-    void markAreaEffect(long hex, long radius,
-                              unsigned char includeCenter,
-                              std::vector<army*>& targets);
+    void markAreaEffect(long target_hex, long radius,
+                              unsigned char include_center,
+                              std::vector<army*>& result);
     void markBerserkAreaEffect(long hex, long mastery,
                                   std::vector<army*>& targets);
     // DC ?SetupCombat@combatManager@@QAAXUtype_point@@PAVhero@@PAVarmyGroup@@

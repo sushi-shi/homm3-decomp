@@ -23,7 +23,7 @@ struct type_artifact_offering : public type_artifact {
     // Its base call passes -1 to type_artifact(TArtifact), so the inherited
     // default-argument path supplies construction without written wrappers.
 
-    void set(const type_artifact& artifact, TArtifactSlot slot, const hero* owner);
+    void set(const type_artifact& arg, TArtifactSlot slot, const hero* this_hero);
 };
 SIZE(type_artifact_offering, 16);
 
@@ -123,7 +123,7 @@ SIZE(type_creature_offering, 0x20);
 // callback widgets need the real derived type, not a synthetic window view.
 class type_sacrifice_window : public CAdvPopup {
 public:
-    type_sacrifice_window(hero* newHero, int curPlayer);
+    type_sacrifice_window(hero* new_hero, int cur_player);
 
 private:
     hero* current_hero;
@@ -162,12 +162,12 @@ public:
     virtual ~type_sacrifice_window();
 
     void artifactClick(long slot, unsigned char rightClick);
-    void backpackClick(long slot, unsigned char rightClick);
-    void creatureClick(long slot, unsigned char rightClick,
-                        unsigned char leftPane);
-    void offeringClick(long slot, unsigned char rightClick);
+    void backpackClick(long slot, unsigned char right_click);
+    void creatureClick(long slot, unsigned char right_click,
+                        unsigned char left_pane);
+    void offeringClick(long slot, unsigned char right_click);
 
-    virtual void handleWidgetHover(widget* currentWidget);  // slot 4
+    virtual void handleWidgetHover(widget* current_widget);  // slot 4
     virtual void doModal(bool fadeIn);                        // slot 6
     virtual int windowHandler(message& msg);                   // slot 9
     virtual int exitDialog(message& msg);                      // slot 14
@@ -175,23 +175,23 @@ public:
 private:
     bool addArtifact(type_artifact artifact, TArtifactSlot source);
     void clear();
-    void createArtifactWidgets(long& widgetId, int curPlayer);
+    void createArtifactWidgets(long& widget_id, int cur_player);
     long createCreatureIcons(
-        long iconX, long iconY, long columns, long rows,
-        long itemNumber, long& widgetId, iconWidget** iconWidgets,
-        iconWidget** selectionWidgets, textWidget** textWidgets,
-        unsigned char leftPane);
-    void createCreatureWidgets(long& widgetId, int curPlayer);
+        long icon_x, long icon_y, long columns, long rows,
+        long item_number, long& widget_id, iconWidget** icon_widgets,
+        iconWidget** selection_widgets, textWidget** text_widgets,
+        unsigned char left_pane);
+    void createCreatureWidgets(long& widget_id, int cur_player);
     void emptyBackpack();
     static int emptyBackpack(message& msg);
     long getMaxAmount(long slot) const;
     void pickUpArtifact(type_artifact artifact, long slot,
                           unsigned char newArtifact);
-    void putDownArtifact(unsigned char changeExperience);
+    void putDownArtifact(unsigned char change_experience);
     void returnArtifact(const type_artifact_offering& artifact);
     void setArtifactMode();
     void setCreatureMode();
-    void setCreatureSacrifice(long slot, long newAmount);
+    void setCreatureSacrifice(long slot, long new_amount);
     void updateBackpack();
     void updateExperience();
     void updateAllSlots();
@@ -200,7 +200,7 @@ private:
     void updateSlot(long slot);
     static int allArtifacts(message& msg);
     static int allCreatures(message& msg);
-    static void creatureSliderChange(int state, heroWindow* parentWindow);
+    static void creatureSliderChange(int state, heroWindow* parent_window);
     static int exitClick(message& msg);
     static int maxCreatures(message& msg);
     static int sacrifice(message& msg);
@@ -246,8 +246,8 @@ public:
 
     type_doll_slot_widget(const type_doll_slot_definition& def, long _id);
 
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
 };
 SIZE(type_doll_slot_widget, 0x4c);
 
@@ -256,10 +256,10 @@ public:
     long m_slot;
 
     type_backpack_slot_widget(const type_icon_definition& def,
-                              long newSlot, long _id);
+                              long _slot, long _id);
 
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
 };
 SIZE(type_backpack_slot_widget, 0x4c);
 
@@ -268,11 +268,11 @@ public:
     long m_itemNumber;
 
     type_artifact_offering_widget(long new_x, long new_y, long new_width, long new_height,
-                                  long newItemNumber, long new_id,
+                                  long new_item_number, long new_id,
                                   const char* image);
 
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
 };
 SIZE(type_artifact_offering_widget, 0x4c);
 
@@ -285,12 +285,12 @@ public:
     long m_slot;
     unsigned char m_leftPane;
 
-    type_army_slot_widget(long newX, long newY, long newW, long newH,
-                          long newSlot, long newId, const char* image,
-                          unsigned char newLeftPane);
+    type_army_slot_widget(long new_x, long new_y, long new_w, long new_h,
+                          long new_slot, long new_id, const char* image,
+                          unsigned char _left_pane);
 
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
 };
 SIZE(type_army_slot_widget, 0x50);
 
@@ -302,20 +302,20 @@ class type_skeleton_window : public CAdvPopup {
 public:
     textWidget* rollover_widget;  // +0x60
 
-    type_skeleton_window(armyGroup* newArmy);
+    type_skeleton_window(armyGroup* new_army);
 
     virtual ~type_skeleton_window();
-    void creatureClick(long side, long slot, unsigned char rightClick);
-    virtual void handleWidgetHover(widget* currentWidget);  // slot 4
+    void creatureClick(long side, long slot, unsigned char right_click);
+    virtual void handleWidgetHover(widget* current_widget);  // slot 4
     virtual int windowHandler(message& msg);                   // slot 9
     virtual int exitDialog(message& msg);                      // slot 14
 
 private:
     void createCreatureIcons(
-        long iconX, long iconY, long columns, long rows,
-        long groupNumber, long itemNumber, long& widgetId,
-        iconWidget** iconWidgets, iconWidget** selectionWidgets,
-        textWidget** textWidgets);
+        long icon_x, long icon_y, long columns, long rows,
+        long group_number, long item_number, long& widget_id,
+        iconWidget** icon_widgets, iconWidget** selection_widgets,
+        textWidget** text_widgets);
     void unselect();
     void update(long group, long index);
     void updateButtons();
@@ -349,12 +349,12 @@ public:
     long m_group;
     long m_slot;
 
-    type_transformer_slot(long newX, long newY, long newW, long newH,
-                          long newGroup, long newSlot, long newId,
+    type_transformer_slot(long new_x, long new_y, long new_w, long new_h,
+                          long new_group, long new_slot, long new_id,
                           const char* image);
 
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
 };
 SIZE(type_transformer_slot, 0x50);
 

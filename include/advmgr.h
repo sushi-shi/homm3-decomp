@@ -1422,7 +1422,7 @@ public:
     void enableButtons();
     int mouseInScrollZone();
     void processMapChangeNew(class CMapChange* change);
-    void viewWorld(int whatToDraw, TSkillMastery level);
+    void viewWorld(int iWhatToDraw, TSkillMastery level);
     int inMapArea(int x, int y);
     type_point get_mouse_map_point() const;
     unsigned short* getRouteArrayPtr(int x, int y, int z);

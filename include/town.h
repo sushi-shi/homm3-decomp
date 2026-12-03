@@ -519,7 +519,7 @@ public:
     DC_ADDRESS(0x181404, 0x12)
     const long& getGeneratorBonus(long dwelling) const { return generator_bonus[dwelling]; }
     // Original ?get_gold_income@town@@QBAF_N@Z proves bool includeSilo.
-    short getGoldIncome(bool includeSilo) const;
+    short getGoldIncome(bool include_silo) const;
     // Original ?get_horde@town@@QBA?AW4type_building_id@@J@Z proves enum return.
     type_building_id getHorde(long dwelling) const;
     long getHordeBonus(long dwelling) const;
@@ -588,12 +588,12 @@ public:
         return hasBuilding(HALL_CAPITOL_ID, false);
     }
     void setSummoningGenerator();
-    int getPortraitFrame(bool isSmall) const;
+    int getPortraitFrame(bool is_small) const;
     town();
     // Original town publics prove _N returns for can_build, can_ever_build,
     // buy_building, is_legal_building, is_disabled and InitializeBuildingCostsTables.
     // Preserve retail parameter ABI: native can_ever_build used an older short.
-    bool canBuild(short buildingId) const;
+    bool canBuild(short building_id) const;
     bool canEverBuild(int buildingId) const;
     // 0x5bfe50.
     void changeGeneratorBonus(TCreatureType creature, long change);
@@ -614,11 +614,11 @@ public:
     // 0x5bfeb0 (dc 0x167c3c) and 0x5c0670 (dc 0x16842c).
     void giveEventReward(const TTownEvent& thisEvent);
     // 0x5bfdd0.
-    void increasePopulation(TCreatureType bonusCreature,
-                             TCreatureType alternateBonus, long bonusAmount);
-    void initialize(const TownExtra* townSetup);
+    void increasePopulation(TCreatureType bonus_creature,
+                             TCreatureType alternate_bonus, long bonus_amount);
+    void initialize(const TownExtra* town_setup);
     bool isLegalBuilding(type_building_id building) const;
-    void setLegalBuildings(__int64 disabledBuildings);
+    void setLegalBuildings(__int64 disabled_buildings);
     bool isDisabled(type_building_id building) const;
     // Dreamcast's LF_FIELDLIST puts these immediately before update_shipyard,
     // in this order. BuildBuilding calls both, and retail inlines both into
@@ -631,8 +631,8 @@ public:
     int hasGarrison();
     // 0x5bede0. DC signature; buy_building is the only claimed caller
     // and it pushes exactly these three.
-    type_building_id buildBuilding(int buildingId, bool setBuiltFlag,
-                                   bool applySpecialEffect);
+    type_building_id buildBuilding(int buildingId, bool SetBuiltFlag,
+                                   bool apply_special_effect);
     int load(TAbstractFile* infile, int saveVersion);
     // 0x5bd2f0. game::Save's town-pool loop is its only consumer: it
     // calls it on towns[i] with edi striding 0x168 == sizeof(town).
@@ -641,7 +641,7 @@ public:
     // sizeof(town), which is what identifies it.
     int save(TAbstractFile* outfile);
     // 0x5c12e0. Charges and places one of the player's tavern offers.
-    void hire(hero* newHero, long playerId);
+    void hire(hero* new_hero, long player_id);
     // 0x5be030. CreateTownHeroes (0x4ca040) closes each starting town
     // with `GiveSpells(NULL)` right after PlaceInMap; hire needs its
     // direct town-spell handoff, and advManager::TownEvent closes every
@@ -652,7 +652,7 @@ public:
     // obscures.
     // 0x5be210. Enters the shared town manager and restores the visiting
     // hero as the adventure-map context on return.
-    void view(int alreadyFaded);
+    void view(int bAlreadyFaded);
     // 0x5be450. Exchanges the garrison and visiting heroes.
     void swapHeroes();
     // 0x5be600. Rolls and publishes the five Mage Guild spell rows.

@@ -142,7 +142,7 @@ private:
     // Dreamcast's next private helper owns the completion dialog and reward
     // application. Complete revises both models and shares the accepted human
     // reward tail with the AI arm, superseding this older event boundary.
-    void doCompletionDialog(hero* currentHero, bool humanPlayer);
+    void doCompletionDialog(hero* current_hero, bool human_player);
     // Dreamcast proves this nested no-local switch helper as the first call
     // made by DoCompletionDialog. Complete owns the operation on TSeerReward;
     // this older boundary forwards to that canonical helper.
@@ -168,7 +168,7 @@ public:
     static void setRandomName(TSeerHut& thisHut);
     // Dreamcast supplies the surviving public name/signature; retail's
     // Complete-era body replaces the monolith with the virtual quest family.
-    void doSeerEvent(hero* currentHero, bool humanPlayer);
+    void doSeerEvent(hero* current_hero, bool human_player);
     int getValue(hero* currentHero);
     void read(TAbstractFile* infile);
 

@@ -521,11 +521,11 @@ CScenarioInfoDlg::~CScenarioInfoDlg()
 VA(0x005698a0, 0x1E)
 DC_ADDRESS(0x12ab00, 0x20)
 MAC_ADDRESS(0x160514, 0x34)
-int CScenarioInfoDlg::onWidgetDeselect(int id, bool& exitFlag)
+int CScenarioInfoDlg::onWidgetDeselect(int id, bool& bExitFlag)
 {
     if (id == SCENARIO_INFO_ACCEPT_ID)
-        exitFlag = true;
-    return CHeroWindowEx::onWidgetDeselect(id, exitFlag);
+        bExitFlag = true;
+    return CHeroWindowEx::onWidgetDeselect(id, bExitFlag);
 }
 
 VA(0x005698c0, 0xF2)

@@ -64,12 +64,12 @@ DATA(0x00641d94) static const char* const g_levelSprites[] = {
 
 // E:\gamedcs\spellbookwindow.cpp:82
 DC_ADDRESS(0x14d3a4, 0x28)
-int TSpellbookWindow::getPositionFromSchool(unsigned schoolMask)
+int TSpellbookWindow::getPositionFromSchool(unsigned school_mask)
 {
-    if (schoolMask == eSchoolAll)
+    if (school_mask == eSchoolAll)
         return kNumSpellSchools;
     for (int position = 0; position < kNumSpellSchools; ++position) {
-        if (schoolMask & (1 << position))
+        if (school_mask & (1 << position))
             return position;
     }
     return 0;
@@ -79,9 +79,9 @@ int TSpellbookWindow::getPositionFromSchool(unsigned schoolMask)
 // DisplayNewSchool; inlined in its caller, which still emits a separate
 // body.
 DC_ADDRESS(0x14d3cc, 0x12)
-TSpellSchool TSpellbookWindow::getSchoolFromPosition(int position)
+TSpellSchool TSpellbookWindow::getSchoolFromPosition(int j)
 {
-    return position < kNumSpellSchools ? (TSpellSchool)(1 << position)
+    return j < kNumSpellSchools ? (TSpellSchool)(1 << j)
                         : eSchoolAll;
 }
 

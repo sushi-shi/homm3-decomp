@@ -197,8 +197,8 @@ private:
                                       unsigned char rollover);
 
     int convertID2HelpID(int id) const;
-    static int getPositionFromSchool(unsigned schoolMask);
-    static TSpellSchool getSchoolFromPosition(int position);
+    static int getPositionFromSchool(unsigned school_mask);
+    static TSpellSchool getSchoolFromPosition(int j);
     void displayNewSchool(int position);
 };
 SIZE(TSpellbookWindow, 0xcc);

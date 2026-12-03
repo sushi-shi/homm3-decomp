@@ -29,7 +29,7 @@
 // Retail scalar state; startup initial values come from the pinned image.
 DATA(0x0069ca28) TMultiPlayerWindow* g_multiPlayerWindow;
 
-unsigned char initRemote(eNetGameType netGameType, const char* userName);
+unsigned char initRemote(eNetGameType netGameType, const char* sUserName);
 unsigned char initConnection(char* address, _DPCOMPORTADDRESS* comportInfo);
 
 // Original: AddHelp; multiplayerwindow.cpp:94

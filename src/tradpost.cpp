@@ -26,9 +26,9 @@
 #include "widget.h"
 #include "winmgr.h"
 
-static void tradeResourceSlider(int state, heroWindow* parentWindow);
-static void giveResourceSlider(int state, heroWindow* parentWindow);
-static void sellCreatureSlider(int state, heroWindow* parentWindow);
+static void tradeResourceSlider(int state, heroWindow* parent_window);
+static void giveResourceSlider(int state, heroWindow* parent_window);
+static void sellCreatureSlider(int state, heroWindow* parent_window);
 
 // The shared body all six market entry points tail into once they have
 // seeded the static market state. The Dreamcast roster has it `static`;
@@ -258,7 +258,7 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
 VA(0x005e1600, 0x14)
 DC_ADDRESS(0x181a34, 0x1a)
 MAC_ADDRESS(0x1e3560, 0x30)
-static void tradeResourceSlider(int state, heroWindow* parentWindow)
+static void tradeResourceSlider(int state, heroWindow* parent_window)
 {
     g_rightAmount = state;
     g_tradeWindow->update(true);
@@ -482,7 +482,7 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
 VA(0x005e3670, 0x14)
 DC_ADDRESS(0x181a50, 0x1a)
 MAC_ADDRESS(0x1e3590, 0x30)
-static void giveResourceSlider(int state, heroWindow* parentWindow)
+static void giveResourceSlider(int state, heroWindow* parent_window)
 {
     g_rightAmount = state;
     g_giveWindow->update(true);
@@ -1225,7 +1225,7 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
 VA(0x005e9c60, 0x14)
 DC_ADDRESS(0x181a6c, 0x1a)
 MAC_ADDRESS(0x1e35c0, 0x30)
-static void sellCreatureSlider(int state, heroWindow* parentWindow)
+static void sellCreatureSlider(int state, heroWindow* parent_window)
 {
     g_rightAmount = state;
     g_sellCreatureWindow->update(true);
@@ -1822,7 +1822,7 @@ void TSellCreatureWindow::setWidgetDisabled(short id)
 VA(0x005ea6e0, 0x862)
 DC_ADDRESS(0x188fa4, 0x602)
 MAC_ADDRESS(0x1f5ad8, 0x900)  // ordermap clean run + arity ret 4
-void TTradeResourceWindow::update(bool update)
+void TTradeResourceWindow::update(bool bUpdate)
 {
     int tempMaxUnitsToTrade;
     int tempLeftDenominated;
@@ -2024,14 +2024,14 @@ void TTradeResourceWindow::update(bool update)
         }
     }
 
-    if (update)
+    if (bUpdate)
         drawWindow(true, 0xffff0001, 0xffff);
 }
 
 VA(0x005eaf50, 0x744)
 DC_ADDRESS(0x1895a8, 0x504)
 MAC_ADDRESS(0x1f63d8, 0x794)
-void TGiveResourceWindow::update(bool update)
+void TGiveResourceWindow::update(bool bUpdate)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -2217,7 +2217,7 @@ void TGiveResourceWindow::update(bool update)
         }
     }
 
-    if (update)
+    if (bUpdate)
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -2233,7 +2233,7 @@ void TGiveResourceWindow::update(bool update)
 VA(0x005eb6a0, 0x7d9)
 DC_ADDRESS(0x189aac, 0x580)
 MAC_ADDRESS(0x1f6b6c, 0x774)  // ordermap clean run + arity ret 4
-void TBuyArtifactWindow::update(bool update)
+void TBuyArtifactWindow::update(bool bUpdate)
 {
     int tempMaxUnitsToTrade;
     int tempLeftDenominated;
@@ -2415,14 +2415,14 @@ void TBuyArtifactWindow::update(bool update)
         }
     }
 
-    if (update)
+    if (bUpdate)
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA(0x005ebe80, 0x6cb)
 DC_ADDRESS(0x18a02c, 0x522)
 MAC_ADDRESS(0x1f72e0, 0x684)
-void TSellArtifactWindow::update(bool update)
+void TSellArtifactWindow::update(bool bUpdate)
 {
     int tempMaxUnitsToTrade;
     int tempLeftDenominated;
@@ -2575,7 +2575,7 @@ void TSellArtifactWindow::update(bool update)
         }
     }
 
-    if (update)
+    if (bUpdate)
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -2590,7 +2590,7 @@ void TSellArtifactWindow::update(bool update)
 VA(0x005ec550, 0x7ba)
 DC_ADDRESS(0x18a550, 0x63a)
 MAC_ADDRESS(0x1f7964, 0x7e0)  // ordermap clean run + arity ret 4
-void TSellCreatureWindow::update(bool update)
+void TSellCreatureWindow::update(bool bUpdate)
 {
     int tempMaxUnitsToTrade;
     int tempLeftDenominated;
@@ -2808,7 +2808,7 @@ void TSellCreatureWindow::update(bool update)
         }
     }
 
-    if (update)
+    if (bUpdate)
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
@@ -2843,21 +2843,21 @@ double getTradeRatio(EGameResource source, EGameResource dest, double efficiency
 DC_ADDRESS(0x18ad48, 0x140)
 MAC_ADDRESS(0x1f823c, 0xc0)
 void TTradeResourceWindow::computeTradeRatios(int inLeftResource,
-    int inRightResource, int* inTradeRatio, int* inLeftDenominated,
-    int* inMaxUnitsToTrade)
+    int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
+    int* iInMaxUnitsToTrade)
 {
     float leftValue = static_cast<float>(g_marketValues[inLeftResource + 1])
         * fTradingPostEfficency[g_marketCount];
     float ratio = static_cast<float>(g_marketValues[inRightResource + 1]) / leftValue;
     if (ratio >= 1.0f) {
-        *inLeftDenominated = 0;
-        *inTradeRatio = static_cast<long>(ratio + 0.5);
-        *inMaxUnitsToTrade =
-            g_currentPlayer->resources[inLeftResource] / *inTradeRatio;
+        *bInLeftDenominated = 0;
+        *iInTradeRatio = static_cast<long>(ratio + 0.5);
+        *iInMaxUnitsToTrade =
+            g_currentPlayer->resources[inLeftResource] / *iInTradeRatio;
     } else {
-        *inLeftDenominated = 1;
-        *inTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
-        *inMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource];
+        *bInLeftDenominated = 1;
+        *iInTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
+        *iInMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource];
     }
 }
 
@@ -2865,12 +2865,12 @@ void TTradeResourceWindow::computeTradeRatios(int inLeftResource,
 DC_ADDRESS(0x18ae88, 0x6c)
 MAC_ADDRESS(0x1f833c, 0x2c)
 void TGiveResourceWindow::computeTradeRatios(int inLeftResource,
-    int inRightResource, int* inTradeRatio, int* inLeftDenominated,
-    int* inMaxUnitsToTrade)
+    int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
+    int* iInMaxUnitsToTrade)
 {
-    *inLeftDenominated = 0;
-    *inTradeRatio = 1;
-    *inMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource];
+    *bInLeftDenominated = 0;
+    *iInTradeRatio = 1;
+    *iInMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource];
 }
 
 // Original: TBuyArtifactWindow::ComputeTradeRatios; tradpost.cpp:2209
@@ -2878,22 +2878,22 @@ void TGiveResourceWindow::computeTradeRatios(int inLeftResource,
 DC_ADDRESS(0x18aef4, 0xe0)
 MAC_ADDRESS(0x1f8368, 0xf4)
 void TBuyArtifactWindow::computeTradeRatios(int inLeftResource,
-    int inRightResource, int* inTradeRatio, int* inLeftDenominated,
-    int* inMaxUnitsToTrade)
+    int inRightResource, int* iInTradeRatio, int* bInLeftDenominated,
+    int* iInMaxUnitsToTrade)
 {
-    *inLeftDenominated = 0;
+    *bInLeftDenominated = 0;
     float leftValue = static_cast<float>(g_artifactMarketValues[inLeftResource + 1])
         * fArtifactEfficency[g_marketCount];
     float artifactValue = static_cast<float>(
         akArtifactTraits[g_marketArtifacts[inRightResource]].m_cost);
     if (leftValue == 0.0f || artifactValue == 0.0f) {
-        *inTradeRatio = 0;
-        *inMaxUnitsToTrade = 0;
+        *iInTradeRatio = 0;
+        *iInMaxUnitsToTrade = 0;
     } else {
         float ratio = artifactValue / leftValue;
-        *inTradeRatio = static_cast<long>(ratio + 0.5);
-        *inMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource]
-            / *inTradeRatio;
+        *iInTradeRatio = static_cast<long>(ratio + 0.5);
+        *iInMaxUnitsToTrade = g_currentPlayer->resources[inLeftResource]
+            / *iInTradeRatio;
     }
 }
 
@@ -2903,7 +2903,7 @@ void TBuyArtifactWindow::computeTradeRatios(int inLeftResource,
 VA(0x005ecdc0, 0xbb)
 DC_ADDRESS(0x18afd4, 0x140)
 MAC_ADDRESS(0x1f845c, 0x118)
-void TSellArtifactWindow::computeTradeRatios(int inLeftResource, int inRightResource, int* inTradeRatio, int* inLeftDenominated, int* inMaxUnitsToTrade)
+void TSellArtifactWindow::computeTradeRatios(int inLeftResource, int inRightResource, int* iInTradeRatio, int* bInLeftDenominated, int* iInMaxUnitsToTrade)
 {
     type_artifact artifact;
     if (inLeftResource < kNumArtifactSlots)
@@ -2923,9 +2923,9 @@ void TSellArtifactWindow::computeTradeRatios(int inLeftResource, int inRightReso
     if (result < 1.0f)
         result = 1.0f;
 
-    *inLeftDenominated = 1;
-    *inTradeRatio = static_cast<long>(result + 0.5);
-    *inMaxUnitsToTrade = 1;
+    *bInLeftDenominated = 1;
+    *iInTradeRatio = static_cast<long>(result + 0.5);
+    *iInMaxUnitsToTrade = 1;
 }
 
 // E:\gamedcs\tradpost.cpp:2250
@@ -2937,34 +2937,34 @@ void TSellArtifactWindow::computeTradeRatios(int inLeftResource, int inRightReso
 VA(0x005ece80, 0x157)
 DC_ADDRESS(0x18b114, 0x1d4)
 MAC_ADDRESS(0x1f8574, 0x1e4)  // anchor-callee (TSellCreatureWindow::Update+WindowHandler) + GetNumArmies
-void TSellCreatureWindow::computeTradeRatios(int inLeftResource, int inRightResource, int* inTradeRatio, int* inLeftDenominated, int* inMaxUnitsToTrade)
+void TSellCreatureWindow::computeTradeRatios(int inLeftResource, int inRightResource, int* iInTradeRatio, int* bInLeftDenominated, int* iInMaxUnitsToTrade)
 {
     float denominator = static_cast<float>(akCreatureTypeTraits[
                             g_marketHero->heroArmy.m_armies[inLeftResource]].cost[GOLD])
                       * fCreatureEfficency[g_marketCount];
     float ratio = static_cast<float>(g_marketValues[inRightResource + 1]) / denominator;
     if (ratio >= 1.0f) {
-        *inLeftDenominated = 0;
-        *inTradeRatio = static_cast<long>(ratio + 0.5);
+        *bInLeftDenominated = 0;
+        *iInTradeRatio = static_cast<long>(ratio + 0.5);
         if (g_marketHero->heroArmy.getNumArmies() == 1)
-            *inMaxUnitsToTrade =
-                (g_marketHero->heroArmy.numTroops[inLeftResource] - 1) / *inTradeRatio;
+            *iInMaxUnitsToTrade =
+                (g_marketHero->heroArmy.numTroops[inLeftResource] - 1) / *iInTradeRatio;
         else
-            *inMaxUnitsToTrade =
-                g_marketHero->heroArmy.numTroops[inLeftResource] / *inTradeRatio;
+            *iInMaxUnitsToTrade =
+                g_marketHero->heroArmy.numTroops[inLeftResource] / *iInTradeRatio;
     } else {
         if (ratio == 0.0f) {
-            *inLeftDenominated = 1;
-            *inTradeRatio = 0;
-            *inMaxUnitsToTrade = 0;
+            *bInLeftDenominated = 1;
+            *iInTradeRatio = 0;
+            *iInMaxUnitsToTrade = 0;
         } else {
-            *inLeftDenominated = 1;
-            *inTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
+            *bInLeftDenominated = 1;
+            *iInTradeRatio = static_cast<long>(1.0f / ratio + 0.5);
             if (g_marketHero->heroArmy.getNumArmies() == 1)
-                *inMaxUnitsToTrade =
+                *iInMaxUnitsToTrade =
                     g_marketHero->heroArmy.numTroops[inLeftResource] - 1;
             else
-                *inMaxUnitsToTrade =
+                *iInMaxUnitsToTrade =
                     g_marketHero->heroArmy.numTroops[inLeftResource];
         }
     }

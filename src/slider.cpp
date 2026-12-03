@@ -37,17 +37,17 @@ slider::slider() : widget(0, 0, 0, 0, 0, 0)
 VA(0x00596050, 0x7D)
 DC_ADDRESS(0x149a48, 0xa0)
 MAC_ADDRESS(0x1892ac, 0xb4)
-void slider::initialize(const char* resourceName)
+void slider::initialize(const char* resource_name)
 {
     if (width > height) {
         length = width;
-        sliderSprite = ResourceManager::GetSprite(resourceName);
+        sliderSprite = ResourceManager::GetSprite(resource_name);
         sliderBitmap = ResourceManager::GetBitmap816(
             DATA_COMPGEN(0x00683980, sliderHorizontalBitmap, "slider.pcx"));
         knob_start = sliderSprite->GetWidth();
     } else {
         length = height;
-        sliderSprite = ResourceManager::GetSprite(resourceName);
+        sliderSprite = ResourceManager::GetSprite(resource_name);
         sliderBitmap = ResourceManager::GetBitmap816(
             DATA_COMPGEN(0x00683974, sliderVerticalBitmap, "sliderV.pcx"));
         knob_start = sliderSprite->GetHeight();
@@ -619,9 +619,9 @@ void slider::onKillFocus()
 VA(0x00597140, 0x45)
 DC_ADDRESS(0x14abb0, 0x4c)
 MAC_ADDRESS(0x18ab44, 0x74)
-void slider::enable(unsigned char on)
+void slider::enable(unsigned char arg)
 {
-    if (on) {
+    if (arg) {
         sendMessage(WIDGET_CLEAR_STATUS, WIDGET_DISABLED);
         sendMessage(WIDGET_CLEAR_STATUS, WIDGET_STYLE_AUTO_REPEAT);
     } else {

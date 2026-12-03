@@ -65,7 +65,7 @@ public:
     hero* m_thisHero;
 
     strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
-          long newOwner, hero* newHero, armyGroup* groupToDraw, int firstId,
+          long new_owner, hero* new_hero, armyGroup* groupToDraw, int firstId,
           unsigned char update, heroWindow* inWin);
     // Defined out of line in strip.cpp, keeping its body hidden from callers.
     // Retail's `delete strip` calls a real out-of-line body before
@@ -78,8 +78,8 @@ public:
     // inline, or leaving it undeclared, drops the call and blocks every
     // body that frees a strip.
     ~strip();
-    void draw(TCreatureType divideCreature);
-    void drawIcons(unsigned char update, TCreatureType divideCreature);
+    void draw(TCreatureType divide_creature);
+    void drawIcons(unsigned char update, TCreatureType divide_creature);
 
 protected:
     void drawNumber(int i);

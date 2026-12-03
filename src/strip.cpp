@@ -22,13 +22,13 @@ VA(0x005a9d20, 0x57)
 DC_ADDRESS(0x158880, 0x62)
 MAC_ADDRESS(0x19af44, 0x6c)
 strip::strip(int inX, int inY, int inPos, int newIcons, int newIconFrame,
-             long newOwner, hero* newHero, armyGroup* groupToDraw,
+             long new_owner, hero* new_hero, armyGroup* groupToDraw,
              int firstId, unsigned char update, heroWindow* inWin)
 {
     m_x = inX;
     m_y = inY;
-    m_owner = newOwner;
-    m_thisHero = newHero;
+    m_owner = new_owner;
+    m_thisHero = new_hero;
     m_pos = inPos;
     m_icons = newIcons;
     m_iconFrame = newIconFrame;
@@ -48,9 +48,9 @@ strip::~strip()
 VA(0x005a9d80, 0x30)
 DC_ADDRESS(0x1588e8, 0x28)
 MAC_ADDRESS(0x19aff0, 0x50)
-void strip::draw(TCreatureType divideCreature)
+void strip::draw(TCreatureType divide_creature)
 {
-    drawIcons(1, divideCreature);
+    drawIcons(1, divide_creature);
     gpWindowManager->updateScreen(m_x, m_y, 494, 64);
 }
 
@@ -59,7 +59,7 @@ void strip::draw(TCreatureType divideCreature)
 VA(0x005a9db0, 0x2A2)
 DC_ADDRESS(0x158910, 0xf0)
 MAC_ADDRESS(0x19b040, 0x15c)
-void strip::drawIcons(unsigned char update, TCreatureType divideCreature)
+void strip::drawIcons(unsigned char update, TCreatureType divide_creature)
 {
     int i;
 
@@ -73,16 +73,16 @@ void strip::drawIcons(unsigned char update, TCreatureType divideCreature)
                 drawMonster(i, type + 2);
                 sprintf(gText, "%d", m_group->numTroops[i]);
                 drawNumber(i);
-                if (divideCreature == type && i != m_current)
+                if (divide_creature == type && i != m_current)
                     drawSelector(i + 1);
             } else {
                 drawMonster(i, 0);
-                if (divideCreature != eCreatureNone)
+                if (divide_creature != eCreatureNone)
                     drawSelector(i + 1);
             }
         }
     }
-    if (divideCreature == eCreatureNone && m_current > -2)
+    if (divide_creature == eCreatureNone && m_current > -2)
         drawSelector(m_current + 1);
     if (update)
         m_win->drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);

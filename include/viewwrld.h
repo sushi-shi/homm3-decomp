@@ -61,14 +61,14 @@ private:
 public:
     TViewWorldWindow();
     virtual ~TViewWorldWindow();
-    void init(type_point newCenter, bool updateFlag);
+    void init(type_point new_center, bool updateFlag);
     using CAdvPopup::drawWindow;
     void drawWindow();
     virtual int windowHandler(message& msg);
 
 private:
     int convertID2HelpID(int id) const;
-    void updateRadar(int mrx, int mry, float radarDivisor);
+    void updateRadar(int mrx, int mry, float fRadarDivisor);
     void updateViewWorld(message& msg);
 };
 SIZE(TViewWorldWindow, 0x78);

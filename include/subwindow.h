@@ -18,13 +18,13 @@ class widget;
 class TSubWindow {
 public:
     TSubWindow();
-    TSubWindow(int x, int y, int w, int h, heroWindow* parentWindow);
+    TSubWindow(int x, int y, int w, int h, heroWindow* parent_window);
     virtual ~TSubWindow();
 
-    void initialize(int inX, int inY, int w, int h, heroWindow* parentWindow);
+    void initialize(int x, int y, int w, int h, heroWindow* parent_window);
     void addWidget(widget* newWidget, int newPriority);
     void removeWidget(widget* killWidget);
-    void draw(unsigned char update, int lowID, int highID);
+    void draw(unsigned char update, int iLowID, int iHighID);
     void saveBackground();
     void restoreBackground();
 

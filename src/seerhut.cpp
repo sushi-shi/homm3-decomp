@@ -2020,39 +2020,39 @@ int TSeerHut::getValue(hero* currentHero)
 VA(0x00573670, 0x400)
 DC_ADDRESS(0x12d0e4, 0x74)
 MAC_ADDRESS(0x169bfc, 0x2d4)  // code plus two retail switch tables in the admitted row
-void TSeerHut::doSeerEvent(hero* currentHero, bool humanPlayer)
+void TSeerHut::doSeerEvent(hero* current_hero, bool human_player)
 {
     if (!m_quest || m_quest->hasExpired()) {
         m_visitedPlayers |= 1 << g_netLocalGamePos;
-        if (humanPlayer)
+        if (human_player)
             doEmptyDialog();
     } else {
-        if (humanPlayer) {
+        if (human_player) {
             if (!playerHasInfo(g_netLocalGamePos))
                 m_quest->doProposalDialog();
-            else if (!m_quest->isSatisfied(currentHero))
-                m_quest->doProgressDialog(currentHero);
+            else if (!m_quest->isSatisfied(current_hero))
+                m_quest->doProgressDialog(current_hero);
         }
 
         m_visitedPlayers |= 1 << g_netLocalGamePos;
-        if (!m_quest->isSatisfied(currentHero))
+        if (!m_quest->isSatisfied(current_hero))
             return;
 
-        if (humanPlayer) {
+        if (human_player) {
             normalDialog(m_quest->getCompletionText().c_str(),
                          NORMAL_DIALOG_YESNO, -1, -1, m_reward.getRewardType(),
-                         m_reward.getRewardExtra(currentHero),
+                         m_reward.getRewardExtra(current_hero),
                          -1, 0, -1, 0, -1, 0);
 
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
                 && gpWindowManager->dialogReturn
                        != DIALOG_RETURN_CHOICE_1)
                 return;
-        } else if (getValue(currentHero) <= 0)
+        } else if (getValue(current_hero) <= 0)
             return;
 
-        m_quest->takePayment(currentHero);
-        m_reward.giveReward(currentHero, humanPlayer);
+        m_quest->takePayment(current_hero);
+        m_reward.giveReward(current_hero, human_player);
         m_quest = NULL;
         return;
     }
@@ -2081,17 +2081,17 @@ void TSeerHut::doEmptyDialog()
 // Original: TSeerHut::DoCompletionDialog; seerhut.cpp:185
 DC_ADDRESS(0x12d1a8, 0x8e)
 void TSeerHut::doCompletionDialog(
-    hero* currentHero, bool humanPlayer)
+    hero* current_hero, bool human_player)
 {
     normalDialog(m_quest->getCompletionText().c_str(),
                  NORMAL_DIALOG_YESNO, -1, -1, getRewardType(),
-                 m_reward.getRewardExtra(currentHero),
+                 m_reward.getRewardExtra(current_hero),
                  -1, 0, -1, 0, -1, 0);
 
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT
         || gpWindowManager->dialogReturn == DIALOG_RETURN_CHOICE_1) {
-        m_quest->takePayment(currentHero);
-        m_reward.giveReward(currentHero, humanPlayer);
+        m_quest->takePayment(current_hero);
+        m_reward.giveReward(current_hero, human_player);
         m_quest = NULL;
     }
 }

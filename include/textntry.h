@@ -91,11 +91,11 @@ public:
     virtual ~textEntryWidget();
     virtual int main(message& msg);
     virtual void draw() const;
-    void setupDisplayString(char* core, unsigned short inCursorIndex);
+    void setupDisplayString(char* cCore, unsigned short inCursorIndex);
     char getCharPressed(message* msg);
     virtual void onSetFocus();
     virtual void onKillFocus();
-    virtual void setText(const char* newText);
+    virtual void setText(const char* new_text);
     virtual void setFocus(bool state);
     virtual int onKeyPress(message* msg);
     virtual unsigned char ignoreKey(message* msg);

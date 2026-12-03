@@ -45,7 +45,7 @@ public:
 
     unsigned char bPrefsChanged;   // +0x60
 
-    void updateSystemOptions(bool firstUpdate);
+    void updateSystemOptions(bool bFirstUpdate);
 
 private:
     int quickCombatSave;           // +0x64

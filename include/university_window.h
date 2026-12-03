@@ -26,11 +26,11 @@ public:
 
 public:
     type_university_skill_button(long _x, long _y, long _width, long _height,
-                                 long newId, const char* image,
-                                 TSecondarySkill newSkill);
-    virtual bool handleClick(bool downClick,
-                                       bool rightClick);
-    void setSkill(TSecondarySkill newSkill, bool newClick);
+                                 long new_id, const char* _image,
+                                 TSecondarySkill new_skill);
+    virtual bool handleClick(bool down_click,
+                                       bool right_click);
+    void setSkill(TSecondarySkill new_skill, bool new_click);
 };
 SIZE(type_university_skill_button, 0x50);
 
@@ -82,14 +82,14 @@ public:
     // gates one extra 0x48-byte widget on it.
     type_university_window(hero* newHero, const type_university* university,
                            unsigned char townUniversity);
-    virtual void doModal(bool fade);  // slot 6
+    virtual void doModal(bool bFade);  // slot 6
 
     // DC message-reference override; retail slot 9 folds at 0x5666f0.
     virtual int windowHandler(message& msg);
     void skillClick(TSecondarySkill skill);
 
 protected:
-    virtual void handleWidgetHover(widget* currentWidget);  // slot 4
+    virtual void handleWidgetHover(widget* current_widget);  // slot 4
 
 public:
     virtual int exitDialog(message& msg);  // slot 14

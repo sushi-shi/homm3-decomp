@@ -176,7 +176,7 @@ public:
 
     // E:\gamedcs\spelldefs.cpp:323
     DC_ADDRESS(0x14e7ac, 0x4)
-    void set(char* value) { m_string = value; }
+    void set(char* pStr) { m_string = pStr; }
 
     // E:\gamedcs\spelldefs.cpp:325
     DC_ADDRESS(0x14e7b0, 0x4)

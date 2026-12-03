@@ -800,8 +800,8 @@ DATA(0x006aa9f8) const type_artifact g_blacksmithArtifacts[kNumTownTypes] = {
 
 void setWinText(heroWindow* win, int winId);
 
-static char* getBuildingInfo(const town* thisTown, int buildingId,
-                             unsigned char includeTitle, unsigned char extended);
+static char* getBuildingInfo(const town* this_town, int buildingId,
+                             unsigned char bIncludeTitle, unsigned char extended);
 // DC DoTavern is (static); DoMapTavern calls it before its body.
 static unsigned char doTavern();
 
@@ -846,26 +846,26 @@ public:
     // Inlined in townManager::Open.
     // E:\gamedcs\townmgr.cpp:1830
     DC_ADDRESS(0x181418, 0x50)
-    CTownNetMsgHandler(TResourceDisplay* display)
+    CTownNetMsgHandler(TResourceDisplay* pResourceDisplay)
     {
-        setResourceDisplay(display);
+        setResourceDisplay(pResourceDisplay);
     }
 
     // Inlined at both DoHall hand-over sites.
     // E:\gamedcs\townmgr.cpp:1836
     DC_ADDRESS(0x181468, 0x4)
-    void setResourceDisplay(TResourceDisplay* display)
+    void setResourceDisplay(TResourceDisplay* pResourceDisplay)
     {
-        m_resourceDisplay = display;
+        m_resourceDisplay = pResourceDisplay;
     }
-    virtual void handleGiftMsg(CNetMsg* netMsg) OVERRIDE;
+    virtual void handleGiftMsg(CNetMsg* pNetMsg) OVERRIDE;
 };
 SIZE(CTownNetMsgHandler, 0x10);
 
 VA(0x005c2ea0, 0x147)
 DC_ADDRESS(0x16a0b0, 0xf4)
 MAC_ADDRESS(0x1b8d90, 0x1c4)
-townObject::townObject(int townType, int objPos, const char* basename)
+townObject::townObject(int iTownType, int iObjPos, const char* basename)
 {
     char defName[16];
     char maskName[16];
@@ -875,9 +875,9 @@ townObject::townObject(int townType, int objPos, const char* basename)
     objBorder = NULL;
     visible = 1;
 
-    x = g_townObjectPositions[townType][objPos][1];
-    y = g_townObjectPositions[townType][objPos][2];
-    objId = objPos;
+    x = g_townObjectPositions[iTownType][iObjPos][1];
+    y = g_townObjectPositions[iTownType][iObjPos][2];
+    objId = iObjPos;
 
     sprintf(defName, DATA_COMPGEN(0x0068c1c4, townObjectSpriteFormat,
                                   "%s.def"), basename);
@@ -886,13 +886,13 @@ townObject::townObject(int townType, int objPos, const char* basename)
     w = objIcon->GetWidth();
     h = objIcon->GetHeight();
 
-    if (objPos != -1) {
-        objBorder = new border(x, y, w, h, objPos, 1);
+    if (iObjPos != -1) {
+        objBorder = new border(x, y, w, h, iObjPos, 1);
         if (!objBorder)
             memError();
     }
 
-    const char* maskFileName = g_townObjectNames[townType][objPos];
+    const char* maskFileName = g_townObjectNames[iTownType][iObjPos];
     if (maskFileName[0] != 0) {
         sprintf(maskName, DATA_COMPGEN(0x0068c1bc, townObjectMaskFormat,
                                        "%s.pcx"), maskFileName);
@@ -1694,9 +1694,9 @@ int townManager::open(int newPriority)
 VA(0x005c66b0, 0x20)
 DC_ADDRESS(0x18146c, 0x2c)
 MAC_ADDRESS(0x1e3208, 0x3c)
-void CTownNetMsgHandler::handleGiftMsg(CNetMsg* netMsg)
+void CTownNetMsgHandler::handleGiftMsg(CNetMsg* pNetMsg)
 {
-    CAdvMgrNetMsgHandler::handleGiftMsg(netMsg);
+    CAdvMgrNetMsgHandler::handleGiftMsg(pNetMsg);
     m_resourceDisplay->update(true, true);
 }
 
@@ -2160,7 +2160,7 @@ void townManager::setHeroCommand()
 VA(0x005c7400, 0x391)
 DC_ADDRESS(0x16c6a8, 0x296)
 MAC_ADDRESS(0x1bf77c, 0x454)
-void townManager::setArmyCommand(int splitEnabled, unsigned char joinDialog)
+void townManager::setArmyCommand(int splitEnabled, unsigned char join_dialog)
 {
     command = -1;
     unsigned char restricted = 0;
@@ -2184,7 +2184,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char joinDialog)
 
     long selOwner = srcStrip->m_owner;
     if (selOwner != g_netLocalGamePos) {
-        selectArmy(destStrip, destIndex, joinDialog);
+        selectArmy(destStrip, destIndex, join_dialog);
         return;
     }
 
@@ -2228,7 +2228,7 @@ void townManager::setArmyCommand(int splitEnabled, unsigned char joinDialog)
     }
 
     if (destStrip->m_owner != selOwner) {
-        selectArmy(destStrip, destIndex, joinDialog);
+        selectArmy(destStrip, destIndex, join_dialog);
         return;
     }
     sprintf(townText, g_townCommand[7],
@@ -2527,13 +2527,13 @@ void townManager::setCommandAndText(message& msg)
 VA(0x005c8080, 0x108)
 DC_ADDRESS(0x16d0dc, 0x104)
 MAC_ADDRESS(0x1c05b0, 0x154)
-void townManager::selectArmy(strip* fromStrip, long slot,
-                              unsigned char isOwnerCell)
+void townManager::selectArmy(strip* whichStrip, long i,
+                              unsigned char join_dialog)
 {
-    currStrip = fromStrip;
-    currIndex = slot;
+    currStrip = whichStrip;
+    currIndex = i;
 
-    if (!fromStrip->m_group || fromStrip->m_group->m_armies[slot] < 0) {
+    if (!whichStrip->m_group || whichStrip->m_group->m_armies[i] < 0) {
         strcpy(townText, g_townCommand[11]);
         command = -2;
         return;
@@ -2543,13 +2543,13 @@ void townManager::selectArmy(strip* fromStrip, long slot,
         currStrip->m_group->m_armies[currIndex],
         currStrip->m_group->numTroops[currIndex]);
 
-    if (isOwnerCell) {
-        if (!fromStrip->m_pos)
+    if (join_dialog) {
+        if (!whichStrip->m_pos)
             sprintf(townText, g_townCommand[33], name);
         else
             sprintf(townText, g_townCommand[34], name);
     } else {
-        if (!fromStrip->m_pos)
+        if (!whichStrip->m_pos)
             sprintf(townText, g_townCommand[12], name);
         else
             sprintf(townText, g_townCommand[32], name);
@@ -2562,15 +2562,15 @@ void townManager::selectArmy(strip* fromStrip, long slot,
 DC_ADDRESS(0x16d1e0, 0x5a)
 MAC_ADDRESS(0x1c0704, 0x88)
 void townManager::armyCommand(strip* whichStrip, int i, int shift,
-                              unsigned char joinDialog)
+                              unsigned char join_dialog)
 {
     if (whichStrip->m_group) {
         if (srcIndex >= 0 && srcStrip->m_owner == g_netLocalGamePos) {
             destStrip = whichStrip;
             destIndex = i;
-            setArmyCommand(divideStatus || shift, joinDialog);
+            setArmyCommand(divideStatus || shift, join_dialog);
         } else {
-            selectArmy(whichStrip, i, joinDialog);
+            selectArmy(whichStrip, i, join_dialog);
         }
     }
 }
@@ -2594,7 +2594,7 @@ void townManager::showText()
 VA(0x005c8190, 0x14C8)
 DC_ADDRESS(0x16d298, 0xbf8)
 MAC_ADDRESS(0x1c085c, 0x21f4)
-TThievesGuildWindow::TThievesGuildWindow(int numGuilds)
+TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
     : CAdvPopup(0, 0, 800, 600, WINDOW_FLAG_SAVE_BACKGROUND)
 {
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:3861
@@ -2718,7 +2718,7 @@ TThievesGuildWindow::TThievesGuildWindow(int numGuilds)
     }
 
     setWinText(this, 14);
-    setupThievesGuild(numGuilds);
+    setupThievesGuild(num_guilds);
 }
 
 VA_COMPGEN(0x005c9660, 0x21, SCALAR_DELETING_DTOR, TThievesGuildWindow)
@@ -3546,8 +3546,8 @@ VA(0x005ce830, 0x1D20)
 DC_ADDRESS(0x171554, 0x1530)
 MAC_ADDRESS(0x1c9800, 0x2d70)
 type_garrison_base_window::type_garrison_base_window(hero* inHero,
-                                                     int garrisonOwner,
-                                                     armyGroup& garrisonArmy)
+                                                     int garrison_owner,
+                                                     armyGroup& garrison_army)
     : CAdvPopup(125, 102, 549, 392,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
@@ -3735,8 +3735,8 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     broadcastMessage(msg);
 
     gpTownManager->garrisonStrip = new strip(x + 28, y + 126, 0, 161,
-                                         garrisonOwner, garrisonOwner, NULL,
-                                         &garrisonArmy, 100, 0, this);
+                                         garrison_owner, garrison_owner, NULL,
+                                         &garrison_army, 100, 0, this);
     if (!gpTownManager->garrisonStrip)
         memError();
     gpTownManager->heroStrip = new strip(x + 28, y + 222, 1, 162,
@@ -4038,9 +4038,9 @@ VA_COMPGEN(0x005d0d90, 0x6B, IMPLICIT_DTOR, type_monster_join_window)
 VA(0x005d0e00, 0x28C)
 DC_ADDRESS(0x1730b8, 0x154)
 MAC_ADDRESS(0x1cce04, 0x238)
-TGarrisonWindow::TGarrisonWindow(hero* inHero, int garrisonOwner,
-                                 armyGroup& garrisonArmy)
-    : type_garrison_base_window(inHero, garrisonOwner, garrisonArmy)
+TGarrisonWindow::TGarrisonWindow(hero* inHero, int garrison_owner,
+                                 armyGroup& garrison_army)
+    : type_garrison_base_window(inHero, garrison_owner, garrison_army)
 {
     widget* newWidget = new textWidget(0, 20, width, 30,
                                        g_generalText->GetText(GENERAL_TEXT_TOWN_GARRISON),
@@ -4104,12 +4104,12 @@ void doMonsterJoinDialog(hero* inHero, armyGroup* monsters, int flags)
 VA(0x005d1360, 0x69A)
 DC_ADDRESS(0x1732e8, 0x734)
 MAC_ADDRESS(0x1cd298, 0xc54)
-TBlacksmithWindow::TBlacksmithWindow(int heroID, int inTownType)
+TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     : CAdvPopup(235, 106, 329, 388,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
-    int cost = akCreatureTypeTraits[g_blacksmithMachines[inTownType]].cost[6];
-    m_townType = inTownType;
+    int cost = akCreatureTypeTraits[g_blacksmithMachines[townType]].cost[6];
+    m_townType = townType;
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:5218
     Widgets.reserve(12);
 
@@ -4206,7 +4206,7 @@ TBlacksmithWindow::~TBlacksmithWindow()
 VA(0x005d1aa0, 0xB3)
 DC_ADDRESS(0x173a88, 0x78)
 MAC_ADDRESS(0x1cdf9c, 0x9c)
-void TBlacksmithWindow::setRightClickText(int id)
+void TBlacksmithWindow::setRightClickText(int codeY)
 {
     type_artifact machine = g_blacksmithArtifacts[m_townType];
     normalDialog(machine.getDescription().c_str(), NORMAL_DIALOG_POPUP, -1, 28,
@@ -4220,9 +4220,9 @@ void TBlacksmithWindow::setRightClickText(int id)
 VA(0x005d1b60, 0xF6)
 DC_ADDRESS(0x173b00, 0xc8)
 MAC_ADDRESS(0x1ce038, 0x148)
-void TBlacksmithWindow::setRolloverText(int id)
+void TBlacksmithWindow::setRolloverText(int codeY)
 {
-    switch (id) {
+    switch (codeY) {
     case DIALOG_RETURN_CANCEL:
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DO_NOT_BUILD_FORMAT),
                 akCreatureTypeTraits[g_blacksmithMachines[m_townType]].m_name);
@@ -4306,16 +4306,16 @@ int TBlacksmithWindow::windowHandler(message& msg)
 VA(0x005d1d30, 0x1BE)
 DC_ADDRESS(0x173ce0, 0x202)
 MAC_ADDRESS(0x1ce2d8, 0x238)  // anchor-callee(TBlacksmithWindow ctor 0x5d1360) + arity
-void doBlacksmith(int heroId, int townType)
+void doBlacksmith(int heroID, int type)
 {
-    if (heroId == -1) {
+    if (heroID == -1) {
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT), g_neutralBuildingNames[16]);
         normalDialog(gText,
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
 
-    g_blacksmithWindow = new TBlacksmithWindow(heroId, townType);
+    g_blacksmithWindow = new TBlacksmithWindow(heroID, type);
     if (!g_blacksmithWindow)
         memError();
     g_blacksmithWindow->doModal(false);
@@ -4324,14 +4324,14 @@ void doBlacksmith(int heroId, int townType)
     if (g_currentPlayer->isLocalHuman()
         && gpWindowManager->dialogReturn
                == DIALOG_RETURN_OK) {
-        gpGame->getHero(heroId)->giveArtifact(
-            g_blacksmithArtifacts[townType], 1, 1);
+        gpGame->getHero(heroID)->giveArtifact(
+            g_blacksmithArtifacts[type], 1, 1);
         const int* cost =
-            akCreatureTypeTraits[g_blacksmithMachines[townType]].cost;
+            akCreatureTypeTraits[g_blacksmithMachines[type]].cost;
         for (int i = 0; i < NUM_RESOURCES; i++)
             g_currentPlayer->resources[GOLD] -= cost[i];
         sprintf(gText, g_townCommand[31],
-                akCreatureTypeTraits[g_blacksmithMachines[townType]].m_name);
+                akCreatureTypeTraits[g_blacksmithMachines[type]].m_name);
         normalDialog(gText,
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
@@ -4596,10 +4596,10 @@ void townManager::doPortalOfSummoning()
 VA(0x005d2a40, 0x335)
 DC_ADDRESS(0x174f78, 0x1e8)
 MAC_ADDRESS(0x1cf8f0, 0x208)
-static char* getBuildingInfo(const town* thisTown, int buildingId, unsigned char includeTitle, unsigned char extended)
+static char* getBuildingInfo(const town* this_town, int buildingId, unsigned char bIncludeTitle, unsigned char extended)
 {
     char buffer[400];
-    int type = thisTown->townType;
+    int type = this_town->townType;
 
     if (buildingId < SPECIAL_BUILDING_ID) {
         if (buildingId == BLACKSMITH_ID)
@@ -4617,13 +4617,13 @@ static char* getBuildingInfo(const town* thisTown, int buildingId, unsigned char
             }
             if (buildingId == EXTRA_0_ID || buildingId == SPECIAL_BUILDING_ID) {
                 strcat(buffer, DATA_COMPGEN(0x006603b0, quickInfoSeparator, "\n\n"));
-                if (thisTown->pond_amount == 0) {
+                if (this_town->pond_amount == 0) {
                     strcat(buffer, g_generalText->GetText(GENERAL_TEXT_MYSTIC_POND_EMPTY));
                 } else {
                     strcat(buffer, formatString(
                                        g_generalText->GetText(GENERAL_TEXT_MYSTIC_POND_REWARD_FORMAT),
-                                       thisTown->pond_amount,
-                                       g_resourceNames[thisTown->pond_resource])
+                                       this_town->pond_amount,
+                                       g_resourceNames[this_town->pond_resource])
                                        .c_str());
                 }
             }
@@ -4633,7 +4633,7 @@ static char* getBuildingInfo(const town* thisTown, int buildingId, unsigned char
         return g_infoText;
     }
 
-    if (includeTitle) {
+    if (bIncludeTitle) {
         sprintf(g_infoText, DATA_COMPGEN(0x0068c3b8, buildingTitleFormat, "{%s}\n\n"),
                 getBuildingName(type, buildingId));
         strcat(g_infoText, buffer);
@@ -5827,12 +5827,12 @@ void townManager::resetStrips()
 VA(0x005d55c0, 0x578)
 DC_ADDRESS(0x178ab8, 0x56c)
 MAC_ADDRESS(0x1d267c, 0xaf8)
-TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int id)
+TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
     : CAdvPopup(x2, y2, 0x18b, 0x208,
                 WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED)
 {
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:7211
-    m_buildingId = id;
+    m_buildingId = Id;
     Widgets.reserve(18);
 
     Widgets.push_back(new bitmapBorder(0, 0, width, height, 1,
@@ -6073,7 +6073,7 @@ void TBuyBuildWindow::setPrerequisiteText(const town* currentTown, int building)
 VA(0x005d5f30, 0x8DA)
 DC_ADDRESS(0x1793b4, 0x54a)
 MAC_ADDRESS(0x1d35a4, 0x53c)  // arity(ret 0xc, 3 args) + anchor-callee TBuyBuildWindow ctor
-int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
+int townManager::buyBuild(int buildingId, int infoOnly, int bQuickView)
 {
     int resourceX[7][7] = {
         { 164,   0,   0,   0,   0,   0,   0 },
@@ -6136,7 +6136,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
     ResourceManager::Dispose(resourceIcon);
 
     objToBuild = -1;
-    if (quickView) {
+    if (bQuickView) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
         msg.extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         msg.codeY = DIALOG_RETURN_OK;
@@ -6166,7 +6166,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int quickView)
     }
 
     delete window;
-    if (quickView)
+    if (bQuickView)
         return 0;
     return gpWindowManager->dialogReturn == DIALOG_RETURN_OK;
 }
@@ -6738,11 +6738,11 @@ int TTavernWindow::windowHandler(message& msg)
 VA(0x005d7e20, 0x42)
 DC_ADDRESS(0x17ad3c, 0x3a)
 MAC_ADDRESS(0x1d5c14, 0x84)
-int TTavernWindow::open(int zOrder, bool update)
+int TTavernWindow::open(int newPriority, bool update)
 {
     ResourceManager::del_Spr_from_Cache();
     videoOpen(6, 0x110, 0x68, 0, 0, 1, true, true);
-    int result = heroWindow::open(zOrder, update);
+    int result = heroWindow::open(newPriority, update);
     if (result)
         videoClose();
     return result;

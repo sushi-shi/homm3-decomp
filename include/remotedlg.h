@@ -54,15 +54,15 @@ class CAnimatedDlg : public CTextDialog {
 public:
     CAnimatedDlg();
     virtual ~CAnimatedDlg();
-    virtual unsigned char setup(const char* text, font* textFont,
-                                const char* spriteName, int sequence);  // slot 13
-    virtual void calcDimensions(const char* text, font* currentFont,
+    virtual unsigned char setup(const char* cText, font* pFont,
+                                const char* sSprite, int seq);  // slot 13
+    virtual void calcDimensions(const char* cText, font* currentFont,
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);  // slot 12
     virtual int handleMessage(message& msg);  // slot 3
     // Original DC DrawWindow@CAnimatedDlg@@UAAX_NHH@Z proves bool.
-    virtual void drawWindow(bool update, int lowID,
-                            int highID);  // slot 5
+    virtual void drawWindow(bool update, int iLowID,
+                            int iHighIDtrue);  // slot 5
     void tickAnimation();
     void drawSprite();
 
@@ -73,7 +73,7 @@ protected:
     int m_spriteFrame;  // +0x64
     int m_seq;  // +0x68
 
-    void calcSpriteDimensions(CSprite* sprite, int& maxWidth,
+    void calcSpriteDimensions(CSprite* pSprite, int& maxWidth,
                               int& maxHeight, int& minY);
     const char* m_sSprite;  // +0x6c
     unsigned char m_palUpdated;  // +0x70
@@ -100,7 +100,7 @@ public:
 protected:
     unsigned char playerReady[8];  // +0x90
 
-    int onPlayerDrop(CNetMsg* netMsg, message& msg);
+    int onPlayerDrop(CNetMsg* pNetMsg, message& msg);
 };
 SIZE(CWaitForReadyPlayersDlg, 0x98);
 
@@ -130,8 +130,8 @@ public:
     virtual int handleMessage(message& msg);  // slot 3
 
 protected:
-    int onPlayerDrop(CNetMsg* netMsg, message& msg);
-    void onHeroLevelUpdate(CNetMsg* netMsg);
+    int onPlayerDrop(CNetMsg* pNetMsg, message& msg);
+    void onHeroLevelUpdate(CNetMsg* pNetMsg);
 };
 SIZE(CLevelPickWaitDlg, 0x90);
 
@@ -152,7 +152,7 @@ public:
     virtual int handleMessage(message& msg);  // slot 3
 
 protected:
-    int onPlayerDrop(CNetMsg* netMsg, message& msg);
+    int onPlayerDrop(CNetMsg* pNetMsg, message& msg);
 
 public:
     // Public tail: advManager::DoCombat reads the received flag and
@@ -183,7 +183,7 @@ class CSaveScreen : public Bitmap16Bit {
 public:
     CSaveScreen(int w, int h);
     void save(int x, int y);
-    void restore(unsigned char update);
+    void restore(unsigned char updateScreen);
     unsigned char isSaved();
 
 protected:
@@ -247,7 +247,7 @@ public:
     // when the progress window, rather than the adventure view, owns it.
     CGameTransferSmack smack;  // +0x58
     CGameTransferDlg(unsigned char sending);
-    virtual void calcDimensions(const char* text, font* currentFont,
+    virtual void calcDimensions(const char* cText, font* pFont,
                                 int& winX, int& winY,
                                 int& winWidth, int& winHeight);  // slot 12
 

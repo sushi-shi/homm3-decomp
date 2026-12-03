@@ -22,15 +22,15 @@
 // constructor line 41 is the matching source-private current-window store.
 DATA(0x006aa608) static TTownGateWindow* g_townGateWindow;
 
-static void townGateSliderCallback(int state, heroWindow* parentWindow);
+static void townGateSliderCallback(int state, heroWindow* parent_window);
 
 VA(0x005c1ab0, 0x882)
 DC_ADDRESS(0x1690b0, 0x774)
 MAC_ADDRESS(0x1b7448, 0xfc4)
-TTownGateWindow::TTownGateWindow(bool adventureSpell)
+TTownGateWindow::TTownGateWindow(bool _adventure_spell)
   : CAdvPopup(247, 65, 306, 469,
               WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-    topTown(0), selectedTown(-1), adventure_spell(adventureSpell)
+    topTown(0), selectedTown(-1), adventure_spell(_adventure_spell)
 {
     g_townGateWindow = this;
 
@@ -139,9 +139,9 @@ TTownGateWindow::~TTownGateWindow()
 VA(0x005c2400, 0x1AF)
 DC_ADDRESS(0x169890, 0x1c)
 MAC_ADDRESS(0x1b860c, 0x94)
-void TTownGateWindow::addTown(int newTown)
+void TTownGateWindow::addTown(int new_town)
 {
-    Towns.push_back(newTown);
+    Towns.push_back(new_town);
 }
 
 VA(0x005c25b0, 0x1B5)
@@ -278,7 +278,7 @@ int TTownGateWindow::windowHandler(message& msg)
 VA(0x005c2980, 0x89)
 DC_ADDRESS(0x169ba8, 0x64)
 MAC_ADDRESS(0x1b8b7c, 0x54)
-static void townGateSliderCallback(int state, heroWindow* parentWindow)
+static void townGateSliderCallback(int state, heroWindow* parent_window)
 {
     g_townGateWindow->topTown = state;
     g_townGateWindow->updateTownLocators();

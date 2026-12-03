@@ -48,8 +48,8 @@ void restartSmacker();
 int playSmacker(int id, int x, int y, int w, int h);
 void gotoSmackerFrame(unsigned long frame);  // 0x5990a0
 void closeSmacker();                                     // 0x599050
-void setPixelFormat(unsigned long redMask, unsigned long greenMask,
-                    unsigned long blueMask);             // 0x598a40
+void setPixelFormat(unsigned long red_mask, unsigned long green_mask,
+                    unsigned long blue_mask);             // 0x598a40
 }
 
 // Dreamcast SoundHeaderStruct proves filename[40], signed int offset/size

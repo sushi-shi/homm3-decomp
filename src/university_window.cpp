@@ -38,11 +38,11 @@ DATA(0x00643b80) static const POINT g_buttonPositions[4] = {
 // ?set_skill@type_university_skill_button@@QAAXW4TSecondarySkill@@_N@Z
 // proves the Boolean click parameter.
 DC_ADDRESS(0x18fad8, 0xa)
-void type_university_skill_button::setSkill(TSecondarySkill newSkill,
-                                             bool newClick)
+void type_university_skill_button::setSkill(TSecondarySkill new_skill,
+                                             bool new_click)
 {
-    m_skill = newSkill;
-    m_click = newClick;
+    m_skill = new_skill;
+    m_click = new_click;
 }
 
 // E:\gamedcs\university_window.cpp:65. Inlined at both allocations in the
@@ -51,12 +51,12 @@ void type_university_skill_button::setSkill(TSecondarySkill newSkill,
 DC_ADDRESS(0x18e6ac, 0x7c)
 MAC_ADDRESS(0x1fa678, 0x70)
 type_university_skill_button::type_university_skill_button(
-    long _x, long _y, long _width, long _height, long newId,
-    const char* image, TSecondarySkill newSkill)
-    : iconWidget(_x, _y, _width, _height, newId, image,
-                 newSkill * 3, 0, false, 0, ICON_STYLE_PLAIN)
+    long _x, long _y, long _width, long _height, long new_id,
+    const char* _image, TSecondarySkill new_skill)
+    : iconWidget(_x, _y, _width, _height, new_id, _image,
+                 new_skill * 3, 0, false, 0, ICON_STYLE_PLAIN)
 {
-    m_skill = newSkill;
+    m_skill = new_skill;
     m_click = 0;
 }
 
@@ -66,10 +66,10 @@ VA(0x005ef490, 0x6A)
 DC_ADDRESS(0x18e728, 0x66)
 MAC_ADDRESS(0x1fa6e8, 0xb4)  // vtable slot 13 + skill_click call
 bool type_university_skill_button::handleClick(
-    bool downClick, bool rightClick)
+    bool down_click, bool right_click)
 {
-    if (downClick) {
-        if (rightClick) {
+    if (down_click) {
+        if (right_click) {
             normalDialog(akSSkillTraits[m_skill].m_levelNames[0],
                          NORMAL_DIALOG_POPUP,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -332,10 +332,10 @@ VA(0x005f0a20, 0x92)
 DC_ADDRESS(0x18f508, 0x22)
 MAC_ADDRESS(0x1fc914, 0x44)
 
-void type_university_window::doModal(bool fade)
+void type_university_window::doModal(bool bFade)
 {
     setSelectionMode();
-    heroWindow::doModal(fade);
+    heroWindow::doModal(bFade);
 }
 
 VA(0x005f0ac0, 0x2F2)
@@ -407,10 +407,10 @@ int type_university_window::windowHandler(message& msg)
 VA(0x005f0dc0, 0x38)
 DC_ADDRESS(0x18f868, 0x48)
 MAC_ADDRESS(0x1fcd50, 0x8c)
-void type_university_window::handleWidgetHover(widget* currentWidget)
+void type_university_window::handleWidgetHover(widget* current_widget)
 {
     // DC 420 obtains the help pointer once before the 422..425 arms.
-    const char* helpText = currentWidget->getHelpText();
+    const char* helpText = current_widget->getHelpText();
     if (!helpText)
         rollover_widget->setText("");
     else

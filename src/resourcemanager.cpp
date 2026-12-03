@@ -251,11 +251,11 @@ DC_ADDRESS(0x122984, 0x72)
 MAC_ADDRESS(0x1521d0, 0x40)
 // The pair's conversion constructs TCacheMapKey from getName(), retaining
 // DC 0x1229a0. Mac's backend is a hash/pointer array instead of the tree.
-void ResourceManager::AddToCache(resource* value)
+void ResourceManager::AddToCache(resource* r)
 {
-    assert(*value->get_Name() != 0);
-    g_resourceCache.insert(std::make_pair(value->get_Name(), value));
-    value->AddRef();
+    assert(*r->get_Name() != 0);
+    g_resourceCache.insert(std::make_pair(r->get_Name(), r));
+    r->AddRef();
 }
 
 // The ostringstream used by both missing-resource reporters makes VC6 retain
@@ -736,48 +736,48 @@ void ResourceManager::SetPath(const char* path)
 VA(0x0055a6b0, 0xEF)
 DC_ADDRESS(0x1218c4, 0x168)
 MAC_ADDRESS(0x152c38, 0x16c)
-void ResourceManager::SetPixelFormat(unsigned long redMask,
-                                     unsigned long greenMask,
-                                     unsigned long blueMask)
+void ResourceManager::SetPixelFormat(unsigned long red_mask,
+                                     unsigned long green_mask,
+                                     unsigned long blue_mask)
 {
-    CSprite::SetPixelFormat(redMask, greenMask, blueMask);
-    Bitmap16Bit::SetPixelFormat(redMask, greenMask, blueMask);
-    TPalette16::SetPixelFormat(redMask, greenMask, blueMask);
-    RedMask = redMask;
-    GreenMask = greenMask;
-    BlueMask = blueMask;
+    CSprite::SetPixelFormat(red_mask, green_mask, blue_mask);
+    Bitmap16Bit::SetPixelFormat(red_mask, green_mask, blue_mask);
+    TPalette16::SetPixelFormat(red_mask, green_mask, blue_mask);
+    RedMask = red_mask;
+    GreenMask = green_mask;
+    BlueMask = blue_mask;
 
     RedShift = 0;
-    while (!(redMask & 1) && redMask) {
-        redMask >>= 1;
+    while (!(red_mask & 1) && red_mask) {
+        red_mask >>= 1;
         ++RedShift;
     }
     RedBits = 0;
-    while (redMask) {
+    while (red_mask) {
         ++RedBits;
-        redMask >>= 1;
+        red_mask >>= 1;
     }
 
     GreenShift = 0;
-    while (!(greenMask & 1) && greenMask) {
-        greenMask >>= 1;
+    while (!(green_mask & 1) && green_mask) {
+        green_mask >>= 1;
         ++GreenShift;
     }
     GreenBits = 0;
-    while (greenMask) {
+    while (green_mask) {
         ++GreenBits;
-        greenMask >>= 1;
+        green_mask >>= 1;
     }
 
     BlueShift = 0;
-    while (!(blueMask & 1) && blueMask) {
-        blueMask >>= 1;
+    while (!(blue_mask & 1) && blue_mask) {
+        blue_mask >>= 1;
         ++BlueShift;
     }
     BlueBits = 0;
-    while (blueMask) {
+    while (blue_mask) {
         ++BlueBits;
-        blueMask >>= 1;
+        blue_mask >>= 1;
     }
 }
 

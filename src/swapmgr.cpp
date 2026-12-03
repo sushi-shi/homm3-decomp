@@ -674,9 +674,9 @@ TSwapWindow::TSwapWindow(hero** heroes)
 VA(0x005ae370, 0x1D)
 DC_ADDRESS(0x15f13c, 0x28)
 MAC_ADDRESS(0x1aa048, 0x48)
-void CSwapManagerChatEdit::sendChat(const char* chat, int toWho)
+void CSwapManagerChatEdit::sendChat(const char* sChat, int toWho)
 {
-    ::sendChat(chat, toWho);
+    ::sendChat(sChat, toWho);
     sendChatCleanup();
 }
 
@@ -744,7 +744,7 @@ public:
     // E:\gamedcs\swapmgr.cpp:512
     DC_ADDRESS(0x15f1e4, 0x44)
     CSwapMgrNetMsgHandler() { m_field0c = 0; }
-    virtual CNetMsg* handleNetMsg(CNetMsg* netMsg) OVERRIDE;
+    virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg) OVERRIDE;
 
     unsigned char m_field0c;  // Prior provisional spelling: field_0c.
     char m_paddingAfterExitRequested[3];
@@ -947,40 +947,40 @@ int swapManager::open(int newPriority)
 VA(0x005aeb00, 0x213)
 DC_ADDRESS(0x15f228, 0x100)
 MAC_ADDRESS(0x1a9e84, 0x144)
-CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
+CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
 {
-    switch (netMsg->m_subType)
+    switch (pNetMsg->m_subType)
     {
     case RS_PLAYER_DROPPED: {
         if (m_inPopup)
         {
-            m_pAbortPopupMsg = netMsg;
+            m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
         int otherPlayer = g_swapManager->getOtherHero()->playerOwner;
-        if (gpGame->getGamePosFromDPID(netMsg->m_dpidFrom)
+        if (gpGame->getGamePosFromDPID(pNetMsg->m_dpidFrom)
             == otherPlayer)
             m_field0c = 1;
-        handlePlayerDrop(netMsg->m_dpidFrom);
+        handlePlayerDrop(pNetMsg->m_dpidFrom);
         break;
     }
 
     case RS_HERO_UPDATE:
-        g_swapManager->handleHeroUpdateMsg(netMsg);
+        g_swapManager->handleHeroUpdateMsg(pNetMsg);
         break;
 
     case RS_TRADE_REQUEST_DONE:
         if (m_inPopup)
         {
-            m_pAbortPopupMsg = netMsg;
+            m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
         m_field0c = 1;
         break;
 
     case RS_CHAT_MSG:
-        receiveChat(static_cast<CChatMsg*>(netMsg)->m_sMsg,
-                    netMsg->m_from);
+        receiveChat(static_cast<CChatMsg*>(pNetMsg)->m_sMsg,
+                    pNetMsg->m_from);
         break;
 
     case RS_GIVE_ME_STUFF:
@@ -988,12 +988,12 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         break;
 
     default:
-        CNetMsgHandler::handleNetMsg(netMsg);
+        CNetMsgHandler::handleNetMsg(pNetMsg);
         break;
     }
 
-    if (netMsg)
-        destroyMsg(netMsg);
+    if (pNetMsg)
+        destroyMsg(pNetMsg);
     return NULL;
 }
 
@@ -1108,13 +1108,13 @@ inline void swapManager::updateArtifactWidget(long id, TArtifact artifact)
 VA(0x005aef00, 0x24C)
 DC_ADDRESS(0x15cd2c, 0x8e)
 MAC_ADDRESS(0x1a6aa0, 0x17c)
-void swapManager::updateSlot(int hero, TArtifactSlot slot)
+void swapManager::updateSlot(int iHero, TArtifactSlot slot)
 {
-    int artifact = m_heroes[hero]->getArtifact(TArtifactSlot(slot)).type;
+    int artifact = m_heroes[iHero]->getArtifact(TArtifactSlot(slot)).type;
     if (artifact == eArtifactNone)
     {
         int type = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = m_heroes[hero]->m_artifactSlotCounts[type];
+        unsigned int remaining = m_heroes[iHero]->m_artifactSlotCounts[type];
         if (remaining > 0)
         {
             const std::bitset<kNumArtifactSlots + 1>& slots = g_artifactSlotMasks[type];
@@ -1128,7 +1128,7 @@ void swapManager::updateSlot(int hero, TArtifactSlot slot)
                     artifact = 0x91;
                     break;
                 }
-                if (m_heroes[hero]->getArtifact(TArtifactSlot(i)).type == eArtifactNone
+                if (m_heroes[iHero]->getArtifact(TArtifactSlot(i)).type == eArtifactNone
                     && --remaining == 0)
                     break;
             }
@@ -1136,28 +1136,28 @@ void swapManager::updateSlot(int hero, TArtifactSlot slot)
     }
 
     if (g_heroScreenDraggedArtifact.type != eArtifactNone
-        && m_heroes[hero]->canReplaceArtifactInSlot(
+        && m_heroes[iHero]->canReplaceArtifactInSlot(
                g_heroScreenDraggedArtifact.type, slot))
     {
         int converted;
         converted = artifact;
         updateArtifactWidget(
-            kSwapLeftArtifactUnderlay0 + hero * (kNumArtifactSlots + 1) + slot,
+            kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
             TArtifact(converted));
         converted = 0x90;
         updateArtifactWidget(
-            kSwapRolloverLeftArtifact0 + hero * (kNumArtifactSlots + 1) + slot,
+            kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
             TArtifact(converted));
     }
     else
     {
         updateArtifactWidget(
-            kSwapLeftArtifactUnderlay0 + hero * (kNumArtifactSlots + 1) + slot,
+            kSwapLeftArtifactUnderlay0 + iHero * (kNumArtifactSlots + 1) + slot,
             eArtifactNone);
         int converted;
         converted = artifact;
         updateArtifactWidget(
-            kSwapRolloverLeftArtifact0 + hero * (kNumArtifactSlots + 1) + slot,
+            kSwapRolloverLeftArtifact0 + iHero * (kNumArtifactSlots + 1) + slot,
             TArtifact(converted));
     }
 }
@@ -1183,14 +1183,14 @@ void swapManager::updateAllSlots()
 // in UpdateBackpack, with the parameterized subscript.
 DC_ADDRESS(0x15ce20, 0x84)
 MAC_ADDRESS(0x1a6c8c, 0x108)
-void swapManager::updateBackpackItem(int hero, int i)
+void swapManager::updateBackpackItem(int iHero, int i)
 {
     message msg;
-    type_artifact artifact = m_heroes[hero]->getBackpack(i);
+    type_artifact artifact = m_heroes[iHero]->getBackpack(i);
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
     // Complete shifts the backpack widget band by two from Dreamcast's 0x57.
-    msg.codeY = kSwapRolloverLeftBackpack0 + 5 * hero + i;
+    msg.codeY = kSwapRolloverLeftBackpack0 + 5 * iHero + i;
     if (artifact.type == eArtifactNone)
     {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
@@ -1210,55 +1210,55 @@ void swapManager::updateBackpackItem(int hero, int i)
 VA(0x005af150, 0x157)
 DC_ADDRESS(0x15cea4, 0xb0)
 MAC_ADDRESS(0x1a6d94, 0x160)
-void swapManager::updateBackpack(int hero)
+void swapManager::updateBackpack(int iHero)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
 
     for (int i = 0; i < 5; ++i)
-        updateBackpackItem(hero, i);
+        updateBackpackItem(iHero, i);
 
-    msg.codeX = (m_heroes[hero]->getLastBackpackIndex() + 1 > 5)
+    msg.codeX = (m_heroes[iHero]->getLastBackpackIndex() + 1 > 5)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
-    msg.codeY = kSwapLeftBackpackLeft + hero;
+    msg.codeY = kSwapLeftBackpackLeft + iHero;
     m_parent->broadcastMessage(msg);
 
-    msg.codeY = kSwapLeftBackpackRight + hero;
+    msg.codeY = kSwapLeftBackpackRight + iHero;
     m_parent->broadcastMessage(msg);
 
-    msg.codeX = (m_heroes[hero]->getLastBackpackIndex() + 1 <= 5)
+    msg.codeX = (m_heroes[iHero]->getLastBackpackIndex() + 1 <= 5)
         ? widget::WIDGET_CLEAR_STATUS : widget::WIDGET_SET_STATUS;
     msg.extra = widget::WIDGET_ACTIVE;
-    msg.codeY = kSwapLeftBackpackLeft + hero;
+    msg.codeY = kSwapLeftBackpackLeft + iHero;
     m_parent->broadcastMessage(msg);
 
-    msg.codeY = kSwapLeftBackpackRight + hero;
+    msg.codeY = kSwapLeftBackpackRight + iHero;
     m_parent->broadcastMessage(msg);
 }
 
 VA(0x005af2b0, 0x2DD)
 DC_ADDRESS(0x15cf54, 0x1fc)
 MAC_ADDRESS(0x1a6ef4, 0x2b0)
-void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shift)
+void swapManager::handleMonster(int iHero, int iMonster, int bRightMouse, bool bShift)
 {
-    if (rightMouse)
+    if (bRightMouse)
     {
-        if (m_heroes[hero]->heroArmy.m_armies[monster] != eCreatureNone)
-            gpGame->viewArmy(m_heroes[hero]->heroArmy, monster, m_heroes[hero],
+        if (m_heroes[iHero]->heroArmy.m_armies[iMonster] != eCreatureNone)
+            gpGame->viewArmy(m_heroes[iHero]->heroArmy, iMonster, m_heroes[iHero],
                              NULL, 0x77, 0x14, false, true);
         return;
     }
 
     if (m_armySelectionPending)
     {
-        if (m_heroes[hero]->heroArmy.m_armies[monster] != eCreatureNone
-            && canModHero(hero))
+        if (m_heroes[iHero]->heroArmy.m_armies[iMonster] != eCreatureNone
+            && canModHero(iHero))
         {
-            m_sourceHeroIndex = hero;
+            m_sourceHeroIndex = iHero;
             m_destinationHeroIndex = -1;
             m_armySelectionPending = 0;
-            m_sourceArmySlot = monster;
+            m_sourceArmySlot = iMonster;
             m_destinationArmySlot = -1;
 
             if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
@@ -1278,13 +1278,13 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
         return;
     }
 
-    m_destinationHeroIndex = hero;
-    m_destinationArmySlot = monster;
-    if (m_sourceHeroIndex == hero && m_sourceArmySlot == monster)
+    m_destinationHeroIndex = iHero;
+    m_destinationArmySlot = iMonster;
+    if (m_sourceHeroIndex == iHero && m_sourceArmySlot == iMonster)
         viewMon();
     else if (m_heroes[m_sourceHeroIndex]->playerOwner == g_netLocalGamePos)
     {
-        if ((g_splitArmyMode || shift)
+        if ((g_splitArmyMode || bShift)
             && (m_heroes[m_destinationHeroIndex]->heroArmy.m_armies[m_destinationArmySlot] == eCreatureNone
                 || m_heroes[m_destinationHeroIndex]->heroArmy.m_armies[m_destinationArmySlot]
                        == m_heroes[m_sourceHeroIndex]->heroArmy.m_armies[m_sourceArmySlot]))
@@ -1311,7 +1311,7 @@ void swapManager::handleMonster(int hero, int monster, int rightMouse, bool shif
 VA(0x005af590, 0x3F7)
 DC_ADDRESS(0x15d150, 0x190)
 MAC_ADDRESS(0x1a71a4, 0x450)  // Main roster/callees + full retail body
-void swapManager::handleArtifactClick(long side, long id, bool rightClick)
+void swapManager::handleArtifactClick(long side, long id, bool right_click)
 {
     TArtifactSlot slot =
         static_cast<TArtifactSlot>(id) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
@@ -1322,7 +1322,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
         if (oldArtifact.type == eArtifactNone)
             return;
 
-        if (rightClick) {
+        if (right_click) {
             if (oldArtifact.type == eArtifactSpellbook) {
                 normalDialog(
                     (*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
@@ -1355,11 +1355,11 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
                         return;
                     }
 
-                    ourHero->viewArtifact(oldArtifact, rightClick);
+                    ourHero->viewArtifact(oldArtifact, right_click);
                     return;
                 }
 
-                ourHero->viewArtifact(oldArtifact, rightClick);
+                ourHero->viewArtifact(oldArtifact, right_click);
             }
             return;
         }
@@ -1384,7 +1384,7 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
         return;
     }
 
-    if (rightClick)
+    if (right_click)
         return;
     if (!ourHero->canReplaceArtifactInSlot(
             g_heroScreenDraggedArtifact.type, slot))
@@ -1427,15 +1427,15 @@ void swapManager::handleArtifactClick(long side, long id, bool rightClick)
 VA(0x005af990, 0x251)
 DC_ADDRESS(0x15d2e0, 0x160)
 MAC_ADDRESS(0x1a75f4, 0x1a8)  // roster bracket + body/callees
-void swapManager::handleBackpackClick(long side, long id, bool rightClick)
+void swapManager::handleBackpackClick(long side, long id, bool right_click)
 {
     hero* ourHero = m_heroes[side];
     type_artifact oldArtifact = ourHero->getBackpack(id);
 
     if (g_heroScreenDraggedArtifact.type == eArtifactNone) {
         if (oldArtifact.type != eArtifactNone && canModHero(side)) {
-            if (rightClick) {
-                ourHero->viewArtifact(oldArtifact, rightClick);
+            if (right_click) {
+                ourHero->viewArtifact(oldArtifact, right_click);
                 return;
             }
             g_heroScreenDraggedArtifact = oldArtifact;
@@ -1446,7 +1446,7 @@ void swapManager::handleBackpackClick(long side, long id, bool rightClick)
                 g_heroScreenDraggedArtifact.type,
                 mouseManager::ARTIFACT_SET);
         }
-    } else if (!rightClick) {
+    } else if (!right_click) {
         if (!ourHero->addToBackpack(g_heroScreenDraggedArtifact, id)) {
             normalDialog(
                 ourHero
@@ -2346,9 +2346,9 @@ inline void swapManager::onChatUpdate()
 // UpdateBackpack(0/1), Update, DrawSwapWin helper order; inlined.
 DC_ADDRESS(0x15ebac, 0xaa)
 MAC_ADDRESS(0x1a91f8, 0x7a0)
-void swapManager::handleHeroUpdateMsg(CNetMsg* netMsg)
+void swapManager::handleHeroUpdateMsg(CNetMsg* pNetMsg)
 {
-    CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(netMsg);
+    CHeroUpdateMsg* update = static_cast<CHeroUpdateMsg*>(pNetMsg);
     gpGame->heroPool[update->m_leftHero.id] = update->m_leftHero;
     gpGame->heroPool[update->m_rightHero.id] = update->m_rightHero;
 
@@ -2478,7 +2478,7 @@ hero* swapManager::getOurHero()
 
 DC_ADDRESS(0x15ee98, 0x82)
 MAC_ADDRESS(0x1a9ca4, 0x110)
-bool swapManager::canModHero(int whichHero)
+bool swapManager::canModHero(int hero)
 {
     // Complete lowers this helper as false guards followed by one true tail in
     // handle_backpack_click, HandleMonster and SwapMons; the older Dreamcast
@@ -2486,14 +2486,14 @@ bool swapManager::canModHero(int whichHero)
     // order are the DC-proved ones.
     if (iMPNetProtocol == MP_HOTSEAT) {
         if (!gpGame->onSameTeam(
-                m_heroes[whichHero]->playerOwner,
+                m_heroes[hero]->playerOwner,
                 gpGame->getLocalPlayerGamePos()))
             return false;
         return true;
     }
     if (m_humanPlayerTrade && !m_givingToAlly)
         return false;
-    return m_heroes[whichHero]->playerOwner == gpGame->getLocalPlayerGamePos();
+    return m_heroes[hero]->playerOwner == gpGame->getLocalPlayerGamePos();
 }
 
 // E:\gamedcs\swapmgr.cpp:2287
