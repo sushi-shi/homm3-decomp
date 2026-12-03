@@ -30,16 +30,16 @@ MAC_ADDRESS(0x1b7448, 0xfc4)
 TTownGateWindow::TTownGateWindow(bool adventureSpell)
   : CAdvPopup(247, 65, 306, 469,
               WINDOW_FLAG_SAVE_BACKGROUND | WINDOW_FLAG_SHADOWED),
-    m_topTown(0), m_selectedTown(-1), m_adventureSpell(adventureSpell)
+    topTown(0), selectedTown(-1), adventure_spell(adventureSpell)
 {
     g_townGateWindow = this;
 
-    const char* title = m_adventureSpell
+    const char* title = adventure_spell
         ? akSpellTraits[eSpellTownPortal].m_name : NULL;
-    const char* selectTown = m_adventureSpell
+    const char* selectTown = adventure_spell
         ? g_generalText->GetText(GENERAL_TEXT_SELECT_DESTINATION) : NULL;
 
-    m_towns.reserve(72 * gpGame->getNumAllies(g_netLocalGamePos));
+    Towns.reserve(72 * gpGame->getNumAllies(g_netLocalGamePos));
     Widgets.reserve(17);
 
     Widgets.push_back(new bitmapBorder(
@@ -80,7 +80,7 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
     Widgets.push_back(new bitmapBorder(
         14, 151, 262, 24, SELECTOR_ID, "TPGateS.pcx", 0x800));
 
-    if (m_adventureSpell) {
+    if (adventure_spell) {
         Widgets.push_back(new iconWidget(
             111, 44, 83, 61, ICON_ID, "SpellScr.def",
             9, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
@@ -141,7 +141,7 @@ DC_ADDRESS(0x169890, 0x1c)
 MAC_ADDRESS(0x1b860c, 0x94)
 void TTownGateWindow::addTown(int newTown)
 {
-    m_towns.push_back(newTown);
+    Towns.push_back(newTown);
 }
 
 VA(0x005c25b0, 0x1B5)
@@ -154,23 +154,23 @@ void TTownGateWindow::updateTownLocator(int i)
     msg.codeY = TOWN_0_ID + i;
     msg.m_extra = widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
 
-    if (m_topTown + i >= m_towns.size()) {
+    if (topTown + i >= Towns.size()) {
         msg.codeX = widget::WIDGET_CLEAR_STATUS;
     } else {
         msg.codeX = widget::WIDGET_SET_STATUS;
         broadcastMessage(msg);
 
-        strcpy(gText, gpGame->getTownName(m_towns[m_topTown + i]));
+        strcpy(gText, gpGame->getTownName(Towns[topTown + i]));
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.m_extraText = gText;
         broadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_COLOR;
-        const town* whichTown = gpGame->getTown(m_towns[m_topTown + i]);
-        if ((whichTown->hasBuilding(EXTRA_1_ID, true) || m_adventureSpell)
+        const town* whichTown = gpGame->getTown(Towns[topTown + i]);
+        if ((whichTown->hasBuilding(EXTRA_1_ID, true) || adventure_spell)
             && whichTown->occupyingHero < 0) {
             msg.m_extra = font::PRIMARY;
-            if (m_topTown + i == m_selectedTown) {
+            if (topTown + i == selectedTown) {
                 broadcastMessage(msg);
                 msg.codeX = widget::WIDGET_SET_STATUS;
                 msg.codeY = SELECTOR_ID;
@@ -219,7 +219,7 @@ void TTownGateWindow::doModal()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_SLIDER_RESOLUTION;
     msg.codeY = SLIDER_ID;
-    msg.m_extra = m_towns.size() - (NUM_TOWN_ENTRIES - 1);
+    msg.m_extra = Towns.size() - (NUM_TOWN_ENTRIES - 1);
     broadcastMessage(msg);
 
     updateTownLocators();
@@ -248,8 +248,8 @@ int TTownGateWindow::windowHandler(message& msg)
         switch (msg.codeX) {
         case widget::WIDGET_SELECT:
             if (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_8_ID) {
-                g_townGateWindow->m_selectedTown =
-                    g_townGateWindow->m_topTown + msg.codeY - TOWN_0_ID;
+                g_townGateWindow->selectedTown =
+                    g_townGateWindow->topTown + msg.codeY - TOWN_0_ID;
                 if (g_currentPlayer->isLocalHuman())
                     getWidget(DIALOG_RETURN_OK)->enable(1);
                 g_townGateWindow->updateTownLocators();
@@ -263,7 +263,7 @@ int TTownGateWindow::windowHandler(message& msg)
                 return MESSAGE_DISPATCH_FORWARD;
             case DIALOG_RETURN_OK:
                 gpWindowManager->dialogReturn =
-                    g_townGateWindow->m_towns[g_townGateWindow->m_selectedTown];
+                    g_townGateWindow->Towns[g_townGateWindow->selectedTown];
                 msg.codeX = msg.codeY = widget::WIDGET_END_DIALOG;
                 return MESSAGE_DISPATCH_FORWARD;
             default:
@@ -280,7 +280,7 @@ DC_ADDRESS(0x169ba8, 0x64)
 MAC_ADDRESS(0x1b8b7c, 0x54)
 static void townGateSliderCallback(int state, heroWindow* parentWindow)
 {
-    g_townGateWindow->m_topTown = state;
+    g_townGateWindow->topTown = state;
     g_townGateWindow->updateTownLocators();
     g_townGateWindow->drawWindow(true,
         WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);

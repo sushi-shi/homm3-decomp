@@ -31,10 +31,10 @@ public:
     };
 
 private:
-    std::vector<int> m_towns;
-    int m_topTown;
-    int m_selectedTown;
-    bool m_adventureSpell;
+    std::vector<int> Towns;
+    int topTown;
+    int selectedTown;
+    bool adventure_spell;
 
 public:
     TTownGateWindow(bool adventureSpell);
