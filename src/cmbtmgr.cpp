@@ -887,7 +887,7 @@ void combatManager::loadArmies(unsigned char is_surrounded)
         if (combatHero && !is_surrounded) {
             if (fortificationLevel > 0 && side == 0) {
                 Armies[0][placed].init(eCreatureCatapult, 1, combatHero,
-                                       side, placed, 0x77, -1);
+                                       side, placed, LEFT_CATAPULT_GRIDINDEX, -1);
                 Armies[0][placed].loadResources();
                 placed++;
             }
@@ -895,7 +895,9 @@ void combatManager::loadArmies(unsigned char is_surrounded)
                 if (!fortificationLevel || side != 1) {
                     Armies[side][placed].init(eCreatureBallista, 1,
                                               combatHero, side, placed,
-                                              side ? 0x43 : 0x33, -1);
+                                              side ? RIGHT_BALLISTA_GRIDINDEX
+                                                   : LEFT_BALLISTA_GRIDINDEX,
+                                              -1);
                     Armies[side][placed].loadResources();
                     placed++;
                 }
@@ -903,13 +905,17 @@ void combatManager::loadArmies(unsigned char is_surrounded)
             if (combatHero->isWieldingArtifact(eArtifactFirstAidTent)) {
                 Armies[side][placed].init(eCreatureFirstAidTent, 1,
                                           combatHero, side, placed,
-                                          side ? 0xa9 : 0x99, -1);
+                                          side ? RIGHT_FIRSTAID_GRIDINDEX
+                                               : LEFT_FIRSTAID_GRIDINDEX,
+                                          -1);
                 Armies[side][placed].loadResources();
                 placed++;
             }
             if (combatHero->isWieldingArtifact(eArtifactAmmoCart)) {
                 Armies[side][placed].init(eCreatureAmmoCart, 1, combatHero,
-                                          side, placed, side ? 0x20 : 0x12,
+                                          side, placed,
+                                          side ? RIGHT_AMMOCART_GRIDINDEX
+                                               : LEFT_AMMOCART_GRIDINDEX,
                                           -1);
                 Armies[side][placed].loadResources();
                 placed++;

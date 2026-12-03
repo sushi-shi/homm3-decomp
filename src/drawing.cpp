@@ -1879,7 +1879,7 @@ void combatManager::cycleCombatScreen()
             }
         } else if (cmbtHeroFrameType[side] == chs_stand
                    && GameTime::elapsedSince(
-                          cmbtHeroLastFidgetTime[side]) > 4500) {
+                          cmbtHeroLastFidgetTime[side]) > COMBAT_HERO_FIDGET_TIME) {
             bHeroEffect[side] = 1;
             nextCmbtHeroFrameType[side] = chs_fidget;
         }

@@ -8,9 +8,11 @@
 // DP_MAX (walls, corpses and obstacles first) and each army's
 // iDrawPriority by animation, walking up 3 .. walking down 7. drawOccupant
 // draws every occupant for DP_ALL and skips the moat redraw for a stack
-// walking down. Declared at namespace scope: as combatManager members
-// (or nested anywhere in cmbtmgr.h) they move combatManager::getCommand
-// in command.obj from 100% to 99.95% (measured).
+// walking down. The war-machine hexes and the fidget time below belong to
+// the same Dreamcast enum. Declared at namespace scope here: as
+// combatManager members, or added to cmbtmgr.h's ECombatGrid beside the
+// other *_GRIDINDEX names, they move combatManager::getCommand in
+// command.obj from 100% to 99.95% (measured).
 enum {
     DP_MIN = 0,
     DP_WALLS = 0,
@@ -22,7 +24,19 @@ enum {
     DP_ATTACKING = 6,
     DP_WALKING_DOWN = 7,
     DP_MAX = 7,
-    DP_ALL = 8
+    DP_ALL = 8,
+    // The same Dreamcast enum's war-machine hexes (the catapult stands at
+    // 119, attacker only; ballista, first-aid tent and ammo cart left and
+    // right) and the idle time before a combat hero fidgets.
+    LEFT_AMMOCART_GRIDINDEX = 18,
+    RIGHT_AMMOCART_GRIDINDEX = 32,
+    LEFT_BALLISTA_GRIDINDEX = 51,
+    RIGHT_BALLISTA_GRIDINDEX = 67,
+    LEFT_CATAPULT_GRIDINDEX = 119,
+    RIGHT_CATAPULT_GRIDINDEX = 135,
+    LEFT_FIRSTAID_GRIDINDEX = 153,
+    RIGHT_FIRSTAID_GRIDINDEX = 169,
+    COMBAT_HERO_FIDGET_TIME = 4500
 };
 
 enum ECombatWallDrawingConstants {
