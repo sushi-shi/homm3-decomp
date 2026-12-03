@@ -407,7 +407,7 @@ void generator::removeBonus()
 VA(0x004b87a0, 0xB8)
 DC_ADDRESS(0x0a3178, 0xd8)
 MAC_ADDRESS(0x0ca624, 0xf8)
-inline void generator::updateBonus()
+void generator::updateBonus()
 {
     if (playerOwner < 0)
         return;
