@@ -32,10 +32,6 @@ public:
     enum ERetailDialogIDs {
         LEVELUP_ACCEPT_ID = 0x7802
     };
-    enum ESelectionKeys {
-        LEVELUP_SELECT_LEFT_KEY = 2,
-        LEVELUP_SELECT_RIGHT_KEY = 3
-    };
 
     TLevelUpWindow(hero* thisHero, int gainedSkill,
                    int firstChoice, int secondChoice);

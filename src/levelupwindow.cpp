@@ -211,7 +211,7 @@ int TLevelUpWindow::windowHandler(message& msg)
 
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
-        case LEVELUP_SELECT_RIGHT_KEY: {
+        case KEYCODE_2: {
             if (g_levelUpWindow->m_rightSkill == -1)
                 break;
             widget* leftBorder = g_levelUpWindow->getWidget(SKILLBORDER_1_ID);
@@ -226,7 +226,7 @@ int TLevelUpWindow::windowHandler(message& msg)
             return MESSAGE_DISPATCH_CONSUME;
         }
 
-        case LEVELUP_SELECT_LEFT_KEY: {
+        case KEYCODE_1: {
             if (g_levelUpWindow->m_leftSkill == -1)
                 break;
             widget* leftBorder = g_levelUpWindow->getWidget(SKILLBORDER_1_ID);

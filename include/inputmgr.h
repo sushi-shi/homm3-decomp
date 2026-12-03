@@ -76,6 +76,9 @@ enum EKeyCodes {
     KEYCODE_KP_2 = 0x50,
     KEYCODE_KP_3 = 0x51,
     KEYCODE_KP_0 = 0x52,
+    // The level-up dialog picks its left skill with the 1 key (scan
+    // code 2) and its right skill with KEYCODE_2 (TLevelUpWindow's handler).
+    KEYCODE_1 = 0x02,
     // The filename-charset rows CSaveGameEdit::IgnoreKey (0x57cfe0)
     // dispatches: its 0x53-entry byte-index table files exactly these
     // scan codes into its reject / shift-reject arms, fixing each
