@@ -288,21 +288,6 @@ enum ECombatGateHex {
     DOOR_GRIDINDEX = 0x60
 };
 
-// Two additional TTerrainType values needed only by combat terrain
-// selection. Kept out of armygrp.h's include-sensitive enum: adding
-// enumerators there perturbs VC6 code generation in initialize.obj.
-enum ECombatTerrainValue {
-    COMBAT_TERRAIN_SAND = 1,
-    COMBAT_TERRAIN_SUBTERRANEAN = 6
-};
-
-// Mine type sentinels that force an underground combat background.
-// Their values are retail-proven; their semantic names are not.
-enum ECombatMineType {
-    COMBAT_MINE_TYPE_4 = 4,
-    COMBAT_MINE_TYPE_6 = 6
-};
-
 // The eighteen combat hero animations, indexed [townType][sex]: DC's
 // ?sCmbtHero@combatManager@@0QAY01$$CBUSCmbtHero@1@A is a [][2] table, and
 // the two-dimensional subscript is byte-identical in LoadIcons/CastSpell.

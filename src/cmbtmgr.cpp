@@ -1306,18 +1306,18 @@ void combatManager::determineCombatTerrain()
         terrain = eTerrainWater;
         OnBoats = 1;
     } else if (map_point.z > 0) {
-        terrain = COMBAT_TERRAIN_SUBTERRANEAN;
+        terrain = eTerrainSubterranean;
     } else if (EventCell->getMapObject() == MINE
             && EventCell->is_trigger
             && (gpGame->getMine(EventCell->getMapExtraInfo())->type
-                    == COMBAT_MINE_TYPE_6
+                    == GOLD
                 || gpGame->getMine(EventCell->getMapExtraInfo())->type
-                    == COMBAT_MINE_TYPE_4
+                    == CRYSTAL
                 || gpGame->getMine(EventCell->getMapExtraInfo())->is_abandoned)) {
-        terrain = COMBAT_TERRAIN_SUBTERRANEAN;
+        terrain = eTerrainSubterranean;
     } else if (EventCell->m_flags0011 & 0x200) {
         m_magicTerrain = 0;
-        terrain = COMBAT_TERRAIN_SAND;
+        terrain = eTerrainSand;
     } else {
         terrain = EventCell->GroundSet;
     }
