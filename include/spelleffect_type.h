@@ -11,8 +11,7 @@
 enum TSpellEffectID {
     eSpellEffectNone = -1,
     eSpellEffectPrayer = 0,
-    // Original eSpellEffectLightning_Bolt.
-    eSpellEffectLightningBolt = 1,
+    eSpellEffectLightning_Bolt = 1,
     eSpellEffectAirShield = 2,
     eSpellEffectBacklash = 3,
     eSpellEffectAnimateDead = 4,
@@ -24,10 +23,8 @@ enum TSpellEffectID {
     eSpellEffectDecay = 10,
     eSpellEffectFireShield = 11,
     eSpellEffectFirestorm = 12,
-    // Original eSpellEffectDisruptiveRay_Ray.
-    eSpellEffectDisruptiveRayRay = 13,
-    // Original eSpellEffectDisruptiveRay_Burst.
-    eSpellEffectDisruptiveRayBurst = 14,
+    eSpellEffectDisruptiveRay_Ray = 13,
+    eSpellEffectDisruptiveRay_Burst = 14,
     eSpellEffectFear = 15,
     eSpellEffectMeteorShower = 16,
     eSpellEffectFrenzy = 17,
@@ -45,36 +42,27 @@ enum TSpellEffectID {
     eSpellEffectSacredBreath = 29,
     eSpellEffectSorrow = 30,
     eSpellEffectTailWind = 31,
-    // Original eSpellEffectForcefield_2.
-    eSpellEffectForcefield2 = 32,
-    // Original eSpellEffectForcefield_3.
-    eSpellEffectForcefield3 = 33,
+    eSpellEffectForcefield_2 = 32,
+    eSpellEffectForcefield_3 = 33,
     eSpellEffectRemoveObstacle = 34,
     eSpellEffectBerserk = 35,
     eSpellEffectBless = 36,
-    // Original eSpellEffectChainLightning_Bolt.
-    eSpellEffectChainLightningBolt = 37,
-    // Original eSpellEffectChainLightning_Dust.
-    eSpellEffectChainLightningDust = 38,
+    eSpellEffectChainLightning_Bolt = 37,
+    eSpellEffectChainLightning_Dust = 38,
     eSpellEffectCure = 39,
     eSpellEffectCurse = 40,
     eSpellEffectDispel = 41,
     eSpellEffectForgetfulness = 42,
-    // Original eSpellEffectFirewall_2.
-    eSpellEffectFirewall2 = 43,
-    // Original eSpellEffectFirewall_3.
-    eSpellEffectFirewall3 = 44,
+    eSpellEffectFirewall_2 = 43,
+    eSpellEffectFirewall_3 = 44,
     eSpellEffectFrostRing = 45,
-    // Original eSpellEffectIceRay_Burst.
-    eSpellEffectIceRayBurst = 46,
+    eSpellEffectIceRay_Burst = 46,
     eSpellEffectLandMine = 47,
     eSpellEffectMisfortune = 48,
-    // Original eSpellEffectLightning_Dust.
-    eSpellEffectLightningDust = 49,
+    eSpellEffectLightning_Dust = 49,
     eSpellEffectResurrection = 50,
     eSpellEffectSacrifice_Slay = 51,
-    // Original eSpellEffectSacrifice_Resurrect.
-    eSpellEffectSacrificeResurrect = 52,
+    eSpellEffectSacrifice_Resurrect = 52,
     eSpellEffectSpontaneousCombustion = 53,
     eSpellEffectToughSkin = 54,
     eSpellEffectQuicksand = 55,
@@ -82,20 +70,13 @@ enum TSpellEffectID {
     eSpellEffectLandMineExplosion = 57,
     eSpellEffectDispelQuicksand = 58,
     eSpellEffectDispelLandMine = 59,
-    // Original eSpellEffectDispelForcefield_2.
-    eSpellEffectDispelForcefield2 = 60,
-    // Original eSpellEffectDispelForcefield_3.
-    eSpellEffectDispelForcefield3 = 61,
-    // Original eSpellEffectDispelFirewall_2.
-    eSpellEffectDispelFirewall2 = 62,
-    // Original eSpellEffectDispelFirewall_3.
-    eSpellEffectDispelFirewall3 = 63,
-    // Original eSpellEffectMagicBolt_Burst.
-    eSpellEffectMagicBoltBurst = 64,
-    // Original eSpellEffectFirewall_1.
-    eSpellEffectFirewall1 = 65,
-    // Original eSpellEffectDispelFirewall_1.
-    eSpellEffectDispelFirewall1 = 66,
+    eSpellEffectDispelForcefield_2 = 60,
+    eSpellEffectDispelForcefield_3 = 61,
+    eSpellEffectDispelFirewall_2 = 62,
+    eSpellEffectDispelFirewall_3 = 63,
+    eSpellEffectMagicBolt_Burst = 64,
+    eSpellEffectFirewall_1 = 65,
+    eSpellEffectDispelFirewall_1 = 66,
     eSpellEffectPoison = 67,
     eSpellEffectBind = 68,
     eSpellEffectDisease = 69,
@@ -108,8 +89,7 @@ enum TSpellEffectID {
     eSpellEffectMagicChannel_Spew = 76,
     eSpellEffectMagicDrain = 77,
     eSpellEffectMagicResistance = 78,
-    // Original eSpellEffectRegenerate.
-    eSpellEffectRegeneration = 79,
+    eSpellEffectRegenerate = 79,
     eSpellEffectDeathStare = 80,
     // Complete inserts row 81, "AcidBreath" (the name is the table's; no
     // native enumerator survives), and Poof moves to row 82 (see above).

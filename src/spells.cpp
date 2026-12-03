@@ -1023,8 +1023,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     }
 
     case SPELL_FORCE_FIELD: {
-        spellEffect(mastery >= eMasteryAdvanced ? eSpellEffectForcefield3
-                                               : eSpellEffectForcefield2,
+        spellEffect(mastery >= eMasteryAdvanced ? eSpellEffectForcefield_3
+                                               : eSpellEffectForcefield_2,
                     targetIndex, 100, true);
         const TObstacleInfo* shape = &s_wallObstacleInfo[0];
         if (mastery >= eMasteryAdvanced)
@@ -1038,8 +1038,8 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
             1,
             0,
             2,
-            mastery >= eMasteryAdvanced ? eSpellEffectDispelForcefield3
-                                       : eSpellEffectDispelForcefield2
+            mastery >= eMasteryAdvanced ? eSpellEffectDispelForcefield_3
+                                       : eSpellEffectDispelForcefield_2
         };
         Obstacles.push_back(newWall);
         placeObstacle(newWall, Obstacles.size() - 1, targetIndex, hexcell::IS_STONEWALL | hexcell::IS_BLOCKED);
@@ -1064,7 +1064,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
                 1,
                 damage,
                 2,
-                eSpellEffectDispelFirewall1
+                eSpellEffectDispelFirewall_1
             };
             Obstacles.push_back(newWall);
             // Placement rereads the stored byte after push_back:
@@ -1132,7 +1132,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     // Mac's table at data1+0x5311c maps both to code0+0x191420.
     case SPELL_TITANS_LIGHTNING_BOLT:
     case SPELL_LIGHTNING_BOLT: {
-        spellEffect(eSpellEffectLightningBolt, target, 10, false);
+        spellEffect(eSpellEffectLightning_Bolt, target, 10, false);
         int damage = computeSpellDamage(spellId, power,
                                         mastery, castingHero, otherHero,
                                         target, 1);
@@ -3738,7 +3738,7 @@ void combatManager::chainLightning(int index, int level, int power)
             army* target = cell[index].getArmy();
             if (!isQuickCombat()) {
                 if (i == 0) {
-                    spellEffect(eSpellEffectChainLightningBolt, target, 0,
+                    spellEffect(eSpellEffectChainLightning_Bolt, target, 0,
                                 false);
                     curX = target->midX();
                     curY = target->midY();

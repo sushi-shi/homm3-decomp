@@ -1629,14 +1629,14 @@ void army::doPostAttack(army* target, int attackDamage, int killedCount,
                             DATA_COMPGEN(0x00660a30,
                                          lightningBoltSampleName,
                                          "LightBlt.wav"));
-                        gpCombatManager->spellEffect(eSpellEffectLightningBolt, target, 10, false);
+                        gpCombatManager->spellEffect(eSpellEffectLightning_Bolt, target, 10, false);
                     }
                     long killed = target->damage(damage);
                     gpCombatManager->damageMessage(
                         akSpellTraits[SPELL_LIGHTNING_BOLT].m_name, 1,
                         damage, target, killed);
                     target->m_showPowEffect = 1;
-                    gpCombatManager->powEffect(eSpellEffectLightningDust, 1);
+                    gpCombatManager->powEffect(eSpellEffectLightning_Dust, 1);
                     if (!gpCombatManager->isQuickCombat())
                         waitEndSample(sample, -1);
                 }
@@ -4146,7 +4146,7 @@ void army::newTurn()
                 gpCombatManager->m_combatWindow->combatMessage(
                     text.c_str(), true, false);
                 gpCombatManager->spellEffect(
-                    eSpellEffectRegeneration, this, 100,
+                    eSpellEffectRegenerate, this, 100,
                     false);
                 waitEndSample(sample, -1);
             }

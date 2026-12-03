@@ -2351,7 +2351,7 @@ void combatManager::processFirstAid(army* currentArmy)
                 g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), currentArmy->getName(),
                 targetArmy->getName(), result);
             m_combatWindow->combatMessage(text.c_str(), true, false);
-            spellEffect(eSpellEffectRegeneration, targetArmy, 100, false);
+            spellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
             waitEndSample(sample, -1);
         }
     }
