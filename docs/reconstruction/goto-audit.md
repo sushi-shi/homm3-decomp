@@ -168,12 +168,12 @@ restoring the helper itself. `getLocalPlayer` with a direct caller return scores
 84.5588%; calling the existing ordinary `getLocalPlayerGamePos` preserves 100%.
 VC6 expands that helper even though its definition follows the caller.
 
-Likewise, `shouldAttackNow` had treated its first scan as caller source and
+Likewise, `should_attack_now` had treated its first scan as caller source and
 attributed the residual to register allocation. Dreamcast line 864 calls
 `is_last_action`. Restoring that call raises 86.6781% to 94.2671% and removes
 the scan's success label. The helper's existing inline status is unchanged.
 
-`castSpell` calls the restored ordinary, const `spellsNotRequired` member.
+`castSpell` calls the restored ordinary, const `spells_not_required` member.
 Its early returns expand into the same shared assignment block that the copied
 body had represented with `healing_only_done`; the caller remains exact.
 
@@ -185,7 +185,7 @@ compiler controls and has been corrected.
 
 The ranged-attack calculation is a second strong helper control. Its old note
 claimed that two jumps into a shared quotient return were needed for exactness.
-Dreamcast instead calls `getSimpleAttackEffect`, `IsIncapacitated` and
+Dreamcast instead calls `get_simple_attack_effect`, `IsIncapacitated` and
 `cannot_attack`. All eight combinations of restoring those existing boundaries
 preserve 100%, including the fully structured caller.
 
@@ -257,7 +257,7 @@ evidence against replacing every goto mechanically.
 | --- | --- | ---: | ---: |
 | Adventure options handler | Direct consume returns | 100% | 87.4684% |
 | `advManager::getSoundId` | Direct invalid returns | 96.9031% | 94.5074% |
-| `getRangedAttackValue` | Direct quotient returns | 100% | 88.1132% |
+| `get_ranged_attack_value` | Direct quotient returns | 100% | 88.1132% |
 | `border::main` | Direct zero returns | 94.9505% | 91.7822% |
 | Combat options handler | Direct consume returns | 83.3598% | 81.7140% |
 | `combatManager::IsWinner` | Direct winning returns | 100% | 81.9178% |
@@ -372,7 +372,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | Function | Before | After |
 | --- | ---: | ---: |
 | `army::ValidPath` | 95.7377% | **100%** |
-| `type_AI_spellcaster::shouldAttackNow` | 86.6781% | **94.2671%** |
+| `type_AI_spellcaster::should_attack_now` | 86.6781% | **94.2671%** |
 | `game::load` | 60.5547% | **76.9004%** |
 | `game::save` | 76.9208% | **96.5761%** |
 | `army::doAttack` | 98.8868% | **99.9424%** |

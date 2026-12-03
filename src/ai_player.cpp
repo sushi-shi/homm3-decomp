@@ -4630,8 +4630,8 @@ long type_spellcaster_artifact::getValue(const hero* owner, unsigned char, unsig
 // free functions defined in philai.cpp, declared there and in ai_tactical.h)
 // by the hero's whole-army value. Declared locally here, as philai.cpp does,
 // to avoid pulling ai_tactical.h into this TU.
-double aiValueOfMorale(long morale, long change);
-double aiValueOfLuck(long luck, long change);
+double AI_value_of_morale(long morale, long change);
+double AI_value_of_luck(long luck, long change);
 
 VA(0x00432780, 0x68)
 DC_ADDRESS(0x03662c, 0xaa)
@@ -4643,7 +4643,7 @@ long type_morale_artifact::getValue(const hero* owner, unsigned char equipped, u
     int morale = owner->getMorale(NULL, false, false);
     if (equipped)
         morale -= m_bonus;
-    return static_cast<long>(aiValueOfMorale(morale, m_bonus)
+    return static_cast<long>(AI_value_of_morale(morale, m_bonus)
                              * owner->heroArmy.get_AI_value());
 }
 
@@ -4657,7 +4657,7 @@ long type_luck_artifact::getValue(const hero* owner, unsigned char equipped, uns
     int luck = owner->getLuck(NULL, false, false);
     if (equipped)
         luck -= m_bonus;
-    return static_cast<long>(aiValueOfLuck(luck, m_bonus)
+    return static_cast<long>(AI_value_of_luck(luck, m_bonus)
                              * owner->heroArmy.get_AI_value());
 }
 
@@ -4743,12 +4743,12 @@ MAC_ADDRESS(0x0378c4, 0xe4)
 long type_antimorale_artifact::getValue(const hero* owner, unsigned char, unsigned char exact) const
 {
     long army = owner->heroArmy.get_AI_value();
-    long result = static_cast<long>(aiValueOfMorale(0, 2) * army);
+    long result = static_cast<long>(AI_value_of_morale(0, 2) * army);
     if (exact)
         return result;
     int morale = owner->getMorale(NULL, false, true);
     if (morale > 0)
-        result = static_cast<long>(aiValueOfMorale(morale, -morale) * army + result);
+        result = static_cast<long>(AI_value_of_morale(morale, -morale) * army + result);
     return result;
 }
 
@@ -4758,12 +4758,12 @@ MAC_ADDRESS(0x0379e0, 0xe4)
 long type_antiluck_artifact::getValue(const hero* owner, unsigned char equipped, unsigned char exact) const
 {
     long army = owner->heroArmy.get_AI_value();
-    long result = static_cast<long>(aiValueOfLuck(0, 2) * army);
+    long result = static_cast<long>(AI_value_of_luck(0, 2) * army);
     if (exact)
         return result;
     int luck = owner->getLuck(NULL, false, true);
     if (luck > 0)
-        result = static_cast<long>(aiValueOfLuck(luck, -luck) * army + result);
+        result = static_cast<long>(AI_value_of_luck(luck, -luck) * army + result);
     return result;
 }
 
@@ -5253,8 +5253,8 @@ static long get_full_value(const hero* our_hero)
             long luck = our_hero->heroArmy.GetArmyLuck(
                 i, our_hero, NULL, -1, 1);
             value = static_cast<long>(
-                (aiValueOfMorale(0, morale) + 1.0) *
-                    (aiValueOfLuck(0, luck) + 1.0) *
+                (AI_value_of_morale(0, morale) + 1.0) *
+                    (AI_value_of_luck(0, luck) + 1.0) *
                     (akCreatureTypeTraits[creature].AI_value *
                      our_hero->heroArmy.numTroops[i]) +
                 value);

@@ -10,7 +10,7 @@ the SH4 body extent. Neither value is a Windows VA. For example:
 ```cpp
 DC_ADDRESS(0x041e5c, 0x78)
 MAC_ADDRESS(0x0459a4, 0xb0)
-void type_AI_spellcaster::considerSummon(type_spell_choice& choice) const
+void type_AI_spellcaster::consider_summon(type_spell_choice& choice) const
 ```
 
 Use `VA(...)`, `DC_ADDRESS(...)`, `MAC_ADDRESS(...)` order, one macro per

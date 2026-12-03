@@ -27,8 +27,8 @@
 #include "town.h"
 #include "tradpost.h"
 
-double aiValueOfMorale(long morale, long change);
-double aiValueOfLuck(long luck, long change);
+double AI_value_of_morale(long morale, long change);
+double AI_value_of_luck(long luck, long change);
 long AI_get_value_of_artifact(type_artifact artifact, const hero* owner,
                               unsigned char equipped, unsigned char exact);
 long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
@@ -1126,19 +1126,19 @@ static long valueOfIdol(const hero* current_hero, long move_cost)
     if (move_cost <= current_hero->currMobility) {
         if (gpGame->day == DAY_OF_WEEK_SUNDAY)
             return static_cast<long>(
-                aiValueOfMorale(
+                AI_value_of_morale(
                     current_hero->getMorale(NULL, false, true), 1)
-                + aiValueOfLuck(
+                + AI_value_of_luck(
                     current_hero->getLuck(NULL, false, true), 1));
         if (gpGame->day & 1)
-            return static_cast<long>(aiValueOfLuck(
+            return static_cast<long>(AI_value_of_luck(
                 current_hero->getLuck(NULL, false, true), 1));
-        return static_cast<long>(aiValueOfMorale(
+        return static_cast<long>(AI_value_of_morale(
             current_hero->getMorale(NULL, false, true), 1));
     }
     return static_cast<long>(
-        aiValueOfMorale(current_hero->getMorale(NULL, false, true), 1)
-        + aiValueOfLuck(current_hero->getLuck(NULL, false, true), 1) / 2);
+        AI_value_of_morale(current_hero->getMorale(NULL, false, true), 1)
+        + AI_value_of_luck(current_hero->getLuck(NULL, false, true), 1) / 2);
 }
 
 // E:\\gamedcs\\philai.cpp:2274. Dreamcast recovers this as one expression
@@ -2612,7 +2612,7 @@ void philAI::getTurnAIVars(int whichPlayer)
     }
     // FLAGGED FOR CLEANUP (lever accepted for 100%, 2026-11-28): the embedded assignment pins the numerator's
     // reload ahead of the divisor's conversion, as in combatMonsterEvent,
-    // ResetBoltAngle and getFrenzyValue. It is not a developer spelling.
+    // ResetBoltAngle and get_frenzy_value. It is not a developer spelling.
     double numerator;
     g_currentPlayer->ai.turnValueOfAvgArtifact =
         static_cast<float>((numerator = static_cast<double>(totalArtifactValue))
@@ -2716,7 +2716,7 @@ int hero::moraleIncreaseValue(int value)
     if (heroArmy.HasAllUndead())
         return 0;
 
-    double value_added = aiValueOfMorale(getMorale(NULL, false, true), value);
+    double value_added = AI_value_of_morale(getMorale(NULL, false, true), value);
     value_added *= (getPrimarySkillTotal() + 40)
                    * heroArmy.get_AI_value() / 40;
     return static_cast<int>(value_added);
@@ -2737,7 +2737,7 @@ int hero::luckIncreaseValue(int value)
             return 0;
     }
 
-    double valueAdded = aiValueOfLuck(luck, value);
+    double valueAdded = AI_value_of_luck(luck, value);
     valueAdded *= (getPrimarySkillTotal() + 40)
                    * heroArmy.get_AI_value() / 40;
     return static_cast<int>(valueAdded);
@@ -3198,9 +3198,9 @@ static int valueOfRallyFlag(const hero* current_hero, long& move_cost)
 
     return static_cast<int>(
         valueOfMoveSource(current_hero, 0x10000, 200, move_cost)
-        + aiValueOfLuck(
+        + AI_value_of_luck(
             current_hero->getLuck(NULL, false, true), 1)
-        + aiValueOfMorale(
+        + AI_value_of_morale(
             current_hero->getMorale(NULL, false, true), 1));
 }
 
@@ -3836,10 +3836,10 @@ long aiValueOfEvent(const hero* current_hero, type_point point,
         if (move_cost > current_hero->currMobility)
             return 0;
         if (cell->PlayerKnowsCell(current_hero->playerOwner))
-            return static_cast<int>(aiValueOfLuck(
+            return static_cast<int>(AI_value_of_luck(
                 current_hero->getLuck(NULL, false, true),
                 cell->m_fountainInfo.m_luck));
-        return static_cast<int>(aiValueOfLuck(
+        return static_cast<int>(AI_value_of_luck(
             current_hero->getLuck(NULL, false, true), 1));
     case FOUNTAIN_OF_YOUTH:
         return valueOfMoveSource(

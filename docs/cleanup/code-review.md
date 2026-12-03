@@ -402,7 +402,7 @@ only by these enumerator renames; its CUR held.
 ### Other adopted changes
 
 - Comments: stale field_NN, DC-era global spellings and wrong roles
-  (ai_tactical checkSimulation's flag bits, castSpell, teleport and
+  (ai_tactical check_simulation's flag bits, castSpell, teleport and
   resurrect notes; mapcell's hero, shipyard, placement and event notes;
   hero's skill-award and class-name notes); score narration removed from
   functions that are now exact (mapcell readBlackBox, readObject; hero
@@ -447,7 +447,7 @@ only by these enumerator renames; its CUR held.
 | `mapcell.cpp` | `is_diggable` `m_flags0011 & 0x40` is `m_passable`; `getSpecialTerrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
 | `mapcell.cpp` | treasure/black-box index packing into `m_extraInfo` is hand-coded bit arithmetic (caps 4000/400); event extra-info masks; lighthouse mine type 100 (also hero's `mineTypesOwned(owner, 100)`) | no named view or constant |
 | `ai_tactical.cpp` | `m_flags & 0x200` (damage spells), `& 1`, `& 0x4000`, `& 0x70` (= the three spelldefs.h target flags) | spelldefs.h is not included; see the header proposal for `SPELL_FLAG_DAMAGE` |
-| `ai_tactical.cpp` `getDiseaseValue` | prices resistance with `SPELL_WEAKNESS`; `getBacklashValue` copies an army it never uses | retail |
+| `ai_tactical.cpp` `get_disease_value` | prices resistance with `SPELL_WEAKNESS`; `get_backlash_value` copies an army it never uses | retail |
 | `townmgr.cpp` SetCommandAndText | assignment inside the panorama condition; case labels inside if/else arms of the hall/castle icon cases | exact; control-flow change not attempted |
 
 ### Coverage after batch 5

@@ -276,7 +276,7 @@ type_AI_creature_purchaser::do_purchase	src/ai_player.cpp:2529	0x32288	count	arm
 type_AI_creature_purchaser::get_purchase_value	src/ai_player.cpp:2562	0x322f8	count	const armyGroup *new_army, short new_morale, const armyGroup *new_adjacent_army, const long *new_funds	const armyGroup * newArmy, short newMorale, const armyGroup * newAdjacentArmy, const long *const newFunds, unsigned char newHasAngelicAlliance
 type_AI_creature_swapper::do_swap	src/ai_player.cpp:2106	0x31808	count	hero *current_hero, armyGroup *source_army, hero *second_hero	hero * currentHero, armyGroup * sourceArmy, hero * secondHero, unsigned char newHasAngelicAlliance
 type_AI_creature_swapper::get_swap_value	src/ai_player.cpp:2131	0x31864	count	const hero *current_hero, const armyGroup *source_army, const hero *second_hero	const hero * currentHero, const armyGroup * sourceArmy, const hero * secondHero, unsigned char newHasAngelicAlliance
-type_AI_spellcaster::getCancelValue	src/ai_tactical.cpp:1751	0x40248	types	army &current_army, unsigned char bad_spells_only	army * currentArmy, unsigned char badSpellsOnly
+type_AI_spellcaster::get_cancel_value	src/ai_tactical.cpp:1751	0x40248	types	army &current_army, unsigned char bad_spells_only	army * currentArmy, unsigned char badSpellsOnly
 type_artifact::getDescription	src/hero.cpp:2428	0xcd8b8	count	<no type> __$ReturnUdt	
 type_combat_sub_window::setRollover	src/combatcontrolsubwindow.cpp:160	0x64f60	count		const char *
 type_combat_sub_window::setRolloverButtons	src/combatcontrolsubwindow.cpp:165	0x64f64	count		long, long

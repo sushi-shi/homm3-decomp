@@ -1671,7 +1671,7 @@ index types or sharing the hex local was byte-flat. All thirteen retail CFG
 blocks match after the damage local, and the exact padded 240-byte function
 has SHA-256 `0db9e77505e353b05f2a08f719afd06ca5da16de4600205c4e0218c5323b6f55`.
 
-`type_AI_spellcaster::getProtectionValue` (0x4396e0) provides a second
+`type_AI_spellcaster::get_protection_value` (0x4396e0) provides a second
 control. Splitting mana-cost calculation from the comparison with current
 mana reaches 94.5232%; materializing the complete base damage before
 `modifySpellDamage` reaches 89.5106%. Together they reach 100%, restoring
@@ -2148,14 +2148,14 @@ interleaves, and neither matches retail's dword divisor. Treat this as one
 open stack-bin difference across those four functions rather than four
 spelling problems.
 
-`getFrenzyValue` (0x4375d0) is a fifth site, in double precision like
+`get_frenzy_value` (0x4375d0) is a fifth site, in double precision like
 `combatMonsterEvent`. An assignment expression as the dividend,
 `quotient = (numerator = double(a)) / b`, also interleaves and reproduces
 all five bodies exactly, because the assignment's value is loaded before the
 divisor is converted. Like the `volatile` dividend it pins the load from the
 source and is no developer spelling, so neither is kept: the three functions
 that used the assignment expression carry the ordinary division again
-(`combatMonsterEvent` 99.2966%, `ResetBoltAngle` 98.7602%, `getFrenzyValue`
+(`combatMonsterEvent` 99.2966%, `ResetBoltAngle` 98.7602%, `get_frenzy_value`
 98.9849%). In `combatMonsterEvent` eighteen ordinary spellings all score
 that same 99.2966%: explicit and implicit casts, split and compound division,
 named numerator and denominator locals, an int first statement, and ten

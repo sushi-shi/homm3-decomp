@@ -2077,7 +2077,7 @@ helper chain reaches 89.6300%, then removing the `completeDraw` pin reaches
 
 ### A generated destructor match does not establish its source owner
 
-`getCureValue` (0x439c30) reaches 100% after restoring `army::~army` as an
+`get_cure_value` (0x439c30) reaches 100% after restoring `army::~army` as an
 ordinary definition in `army.cpp` and reading the top-creature damage before
 forming the healing sum. Retail places the destructor at 0x43d400, immediately
 after `army::army()` and before `army::playSample`. The earlier COMDAT pairing

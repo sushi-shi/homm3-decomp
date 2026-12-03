@@ -802,7 +802,7 @@ public:
     void castSpell(long hex);
     // Complete retains this ordinary destructor in Army code at 0x43d400,
     // immediately after army(). Its body owns the member cleanup; callers
-    // such as getCureValue keep the call. DC attributes it to an ai.cpp use site.
+    // such as get_cure_value keep the call. DC attributes it to an ai.cpp use site.
     ~army();
     void chooseFaerieDragonSpell();
     unsigned char castEnchanterSpell();

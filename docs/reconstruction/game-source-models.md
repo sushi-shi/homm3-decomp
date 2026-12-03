@@ -713,7 +713,7 @@ scores across five TUs** checked. It crosses ordinary mass/group definitions,
 the existing effect fence/deletion, and pasted-table/pasted-accessor/canonical
 ordinary-summon forms. The fully canonical, unfenced corner `[1,1,1,2]`,
 `6442401e5b4a12b3a56f8e26`, preserves every score. Removing the pin while
-retaining the pasted mastery-table expression instead lowers considerSpell
+retaining the pasted mastery-table expression instead lowers consider_spell
 to **80.5073%**. Restoring the accessor, even before lifting the summon body,
 recovers the exact required inline split. A real source call in one arm can
 therefore repair an earlier arm's inline decision without caller padding.
@@ -732,7 +732,7 @@ then exhausted **16 states / six objects**, all six representative objects
 reproduced. DC row 973 forms the target address before row 975's damage call;
 the family tests a direct address, named pointer/reference and named damage
 result, crossed with four ordered mass-result lifetimes. The pointer and
-reference targets both make **considerSpell 100%**; direct addresses and named
+reference targets both make **consider_spell 100%**; direct addresses and named
 damage results stay at 98.1927%, regardless of the mass-result alternative.
 Only the caller's score changes among all 92 tactical rows.
 

@@ -1494,7 +1494,7 @@ precondition, and the taken arm performs real pointer updates. It therefore
 does not present a constant-return diamond to the select pass and cannot
 justify an extra operation or helper in `TestLobbied`.
 Extending this comparison to exact functions larger than 500 bytes finds
-two more compare/store/restore/branch sites: `getProtectionValue` at
+two more compare/store/restore/branch sites: `get_protection_value` at
 `0x43990f` stores state for the expanded duration calculation, and
 `LoadSoundHeaders` at `0x598687` stores the opened campaign archive handle
 before a branch that reads and allocates headers. Neither is a constant-bool

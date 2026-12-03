@@ -83,7 +83,7 @@ long type_monster_data::get_resurrection_value(type_spell_choice& choice, const 
         return 0;
     if (get_spell_work_chance(choice.spell, type, casting_hero, casting_hero) == 0.0)
         return 0;
-    long hitPoints = choice.getMasteryValue()
+    long hitPoints = choice.get_mastery_value()
                  + akSpellTraits[choice.spell].m_power_factor * choice.power;
     if (casting_hero)
         hitPoints += const_cast<hero*>(casting_hero)->getHeroSpellBonus(
@@ -477,7 +477,7 @@ DC_ADDRESS(0x02a868, 0xce)
 MAC_ADDRESS(0x027064, 0x12c)
 void type_AI_combat_data::get_damage_spell_value(type_spell_choice& choice, const type_AI_combat_data& defender) const
 {
-    long damage = choice.getMasteryValue()
+    long damage = choice.get_mastery_value()
                   + akSpellTraits[choice.spell].m_power_factor * choice.power;
     for (long i = defender.creatures.size(); i-- > 0; ) {
         long value = defender.creatures[i].get_spell_damage(choice.spell, current_hero,
@@ -550,7 +550,7 @@ DC_ADDRESS(0x02aa7c, 0xbe)
 MAC_ADDRESS(0x02731c, 0x130)  // MAC_ABSTRACTION_FROM(tokens1:2e83d8cf12a8,47.7564): DC 0x2aaba/0x2aabc reads both heroes directly; the getHero facade was inferred from an indistinguishable Mac load.
 void type_AI_combat_data::cast_damage_spell(type_spell_choice& choice, type_AI_combat_data& defender) const
 {
-    long damage = choice.getMasteryValue()
+    long damage = choice.get_mastery_value()
                   + akSpellTraits[choice.spell].m_power_factor * choice.power;
     long value = defender.creatures[choice.target_hex].get_spell_damage(
         choice.spell, current_hero, defender.current_hero, damage);
@@ -589,7 +589,7 @@ MAC_ADDRESS(0x027498, 0xa0)
 long type_AI_combat_data::get_mass_damage_value(type_spell_choice& choice, const hero* casting_hero) const
 {
     long value = 0;
-    long damage = choice.getMasteryValue()
+    long damage = choice.get_mastery_value()
                   + akSpellTraits[choice.spell].m_power_factor * choice.power;
     for (long i = creatures.size(); i-- > 0; )
         value += creatures[i].get_spell_damage(choice.spell, casting_hero, current_hero, damage);
@@ -623,7 +623,7 @@ void type_AI_combat_data::cast_mass_damage_spell(
     const hero* casting_hero)
 {
     long value = 0;
-    long damage = choice.getMasteryValue()
+    long damage = choice.get_mastery_value()
                   + akSpellTraits[choice.spell].m_power_factor * choice.power;
     for (long i = creatures.size(); i-- > 0; ) {
         value += creatures[i].get_spell_damage(

@@ -765,7 +765,7 @@ enum ESpellTraitFlags {
     // generator and the editors never offer such a spell.
     SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000,
     // An enchantment the AI casts on its own side at once, not only on the
-    // stack about to act (considerSingleEnchantment): Shield, Air Shield,
+    // stack about to act (consider_single_enchantment): Shield, Air Shield,
     // Fire Shield, the protections, Anti-Magic, Magic Mirror, Stone Skin,
     // Counterstrike.
     SPELL_FLAG_AI_CAST_AT_ONCE = 0x4000,

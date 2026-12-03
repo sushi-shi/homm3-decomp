@@ -361,7 +361,7 @@ void combatManager::CombatMessage(int command)
                                 targetArmy->gridIndex);
         long targetHits = targetArmy->getTotalHitPoints(false);
         long currentHits = currentArmy->getTotalHitPoints(false);
-        long expectedDamage = aiGetAttackDamage(*(currentArmy), currentHits, *(targetArmy), true, distance);
+        long expectedDamage = AI_get_attack_damage(*(currentArmy), currentHits, *(targetArmy), true, distance);
         if (!gConfig.iCombatViewArmy) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
         } else if (currentArmy->sMonInfo.numShots == 1) {

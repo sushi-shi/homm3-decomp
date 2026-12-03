@@ -26,7 +26,7 @@ coverage gaps.
 ## Corrected identities
 
 Mac `0x46c1c` is a `deque<int>` copy constructor, not the implicit whole-army
-copy constructor at Windows `0x437a00`. In Mac `getBacklashValue`, instructions
+copy constructor at Windows `0x437a00`. In Mac `get_backlash_value`, instructions
 at `0x4359c` and `0x435a8` pass source/destination plus `0x420`; the call at
 `0x435ac` copies `army::m_spellInfluenceQueue`. The surrounding whole-army
 copy expands in that caller. Retain the natural implicit C++ copy operation.

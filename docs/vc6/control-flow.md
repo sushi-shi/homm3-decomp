@@ -939,7 +939,7 @@ The 72-state initialization family changed no bitmap sibling.
 
 ### Updated parameters versus duplicate start values
 
-`type_AI_combat_parameters::getSimpleAttackEffect` (0x435b90) reaches
+`type_AI_combat_parameters::get_simple_attack_effect` (0x435b90) reaches
 exact from 99.1053% when the simulated-damage adjustments update the two
 by-value total parameters, as DC lines 300/304 show. Only the simulation
 output hit counters need separate locals. The old duplicate start pair and
@@ -971,11 +971,11 @@ retail-correct; no register-steering channel permutation is required.
 
 ### Attack timing and Chain Lightning: helper and statement boundaries
 
-`type_AI_spellcaster::shouldAttackNow` (0x436c60) closes 94.2671% to 100%
+`type_AI_spellcaster::should_attack_now` (0x436c60) closes 94.2671% to 100%
 by restoring DC's `Is(1u << 16)` after the target-time and shooting calls,
 removing an early flags cache. The single compound condition at DC880 reaches
 the same bytes independently. Canonical `Is`/`IsIncapacitated` calls preserve
-the ordinary `isLastAction` helper's natural expansion in all three callers;
+the ordinary `is_last_action` helper's natural expansion in all three callers;
 partial restoration can de-inline two callers, as the 64-state controls show.
 
 `combatManager::GetNextChainLightningTarget` (0x5a61f0) closes 91.1017% to

@@ -1079,7 +1079,7 @@ concurrent work, not attributed to this override reduction.
 The tactical mass/summon recovery removes the final ai_tactical depth override
 and its forced-inline mass declaration. Restoring the summon mastery accessor
 preserves all 347 scores across five consumers without that fence. Naming the
-group loop's target then raises **considerSpell from 98.1927% to 100%**, with
+group loop's target then raises **consider_spell from 98.1927% to 100%**, with
 all other 91 tactical scores fixed. The 24-state boundary and 16-state lifetime
 families, strict raw-object comparisons and actual-body native tests are
 documented in the [tactical controls](../vc6/source-families.md#tactical-masssummon-boundaries-and-exact-spell-dispatch).
