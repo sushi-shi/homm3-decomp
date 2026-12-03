@@ -5367,7 +5367,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         {
             int intBuffer;
             infile->read(&intBuffer, sizeof(intBuffer));
-            m_victoryCondition.m_resourceAmount = intBuffer;
+            m_victoryCondition.NumResources = intBuffer;
         }
         break;
     }
@@ -5515,7 +5515,7 @@ int NewSMapHeader::saveVictoryCondition(char type, TAbstractFile* outfile)
         count = outfile->write(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        intBuffer = m_victoryCondition.m_resourceAmount;
+        intBuffer = m_victoryCondition.NumResources;
         count = outfile->write(&intBuffer, sizeof(intBuffer));
         if (count < sizeof(intBuffer))
             return -1;
@@ -5640,7 +5640,7 @@ int NewSMapHeader::loadVictoryCondition(char type, TAbstractFile* infile,
         count = readLittleEndianValue(infile, intBuffer);
         if (count < sizeof(intBuffer))
             return -1;
-        m_victoryCondition.m_resourceAmount = intBuffer;
+        m_victoryCondition.NumResources = intBuffer;
         return 0;
     }
 

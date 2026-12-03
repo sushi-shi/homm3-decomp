@@ -181,7 +181,7 @@ unsigned char VictoryConditionStruct::checkForTotalResources()
         && g_currentPlayer
         && !gpGame->m_playerDisabled[g_netLocalGamePos]) {
         if (gpGame->isHumanAlly(g_netLocalGamePos) || AppliesToComputer) {
-            if (g_currentPlayer->resources[ResourceType] >= m_resourceAmount) {
+            if (g_currentPlayer->resources[ResourceType] >= NumResources) {
                 playerWinner = static_cast<signed char>(g_netLocalGamePos);
                 GameWon = 1;
                 return 1;

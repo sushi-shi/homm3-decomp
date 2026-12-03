@@ -2638,25 +2638,25 @@ bool displayVCWinLoss(VictoryConditionStruct& victoryCondition,
 
             if (gameWon) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_RESOURCE_COUNT_VICTORY_FORMAT),
-                        victoryCondition.m_resourceAmount,
+                        victoryCondition.NumResources,
                         g_resourceNames[victoryCondition.ResourceType]);
             } else {
                 if (remoteCheck) {
                     if (getTeamNames(victoryCondition.playerWinner,
                                      names)) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_TEAM_RESOURCE_COUNT_VICTORY_FORMAT), names,
-                                victoryCondition.m_resourceAmount,
+                                victoryCondition.NumResources,
                                 g_resourceNames[
                                     victoryCondition.ResourceType]);
                     } else {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_REMOTE_PLAYER_RESOURCE_COUNT_VICTORY_FORMAT), names,
-                                victoryCondition.m_resourceAmount,
+                                victoryCondition.NumResources,
                                 g_resourceNames[
                                     victoryCondition.ResourceType]);
                     }
                 } else {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ENEMY_RESOURCE_COUNT_VICTORY_FORMAT),
-                            victoryCondition.m_resourceAmount,
+                            victoryCondition.NumResources,
                             g_resourceNames[victoryCondition.ResourceType]);
                 }
             }

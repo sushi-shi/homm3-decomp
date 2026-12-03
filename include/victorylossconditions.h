@@ -94,7 +94,7 @@ public:
     TCreatureType CreatureType;
     int NumCreatures;
     int ResourceType;
-    int m_resourceAmount;
+    int NumResources;
     int TownX;
     int TownY;
     int TownZ;
