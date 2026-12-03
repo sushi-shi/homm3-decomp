@@ -4270,10 +4270,10 @@ bool advManager::scanForHeroOrBoat(int srcX, int srcY, int z,
                     getCell(type_point(srcX + cx, srcY + cy, z));
                 if (tempCell->m_type == type && tempCell->m_isTrigger
                     && tempCell->m_extraInfo != ~0UL) {
-                    parts[partNum].m_isValid = true;
-                    parts[partNum].m_x = cx;
-                    parts[partNum].m_y = cy;
-                    parts[partNum].m_id = tempCell->m_extraInfo;
+                    parts[partNum].IsValid = true;
+                    parts[partNum].X = cx;
+                    parts[partNum].Y = cy;
+                    parts[partNum].id = tempCell->m_extraInfo;
                     found = true;
                 }
             }
@@ -4355,7 +4355,7 @@ void advManager::drawHeroPart(int part, TDrawParts& heroParts, int baseX,
                               int baseY, int tilex, int tiley, int tilew,
                               int tileh)
 {
-    hero* currHero = gpGame->getHero(heroParts.m_id);
+    hero* currHero = gpGame->getHero(heroParts.id);
 
     int heroCellY = part % 3;
     int heroCellX = part / 3;
@@ -4419,7 +4419,7 @@ void advManager::drawHeroPartShadow(int part, TDrawParts& heroParts,
                                     int baseX, int baseY, int tilex,
                                     int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->getHero(heroParts.m_id);
+    hero* currHero = gpGame->getHero(heroParts.id);
 
     int heroCellY = part % 3;
     int heroCellX = part / 3;
@@ -4487,7 +4487,7 @@ void advManager::drawBoatPart(int part, TDrawParts& boatParts, int baseX,
                               int baseY, int tilex, int tiley, int tilew,
                               int tileh)
 {
-    boat* currBoat = gpGame->getBoat(boatParts.m_id);
+    boat* currBoat = gpGame->getBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
     if (!getCell(currBoat->getLocation())->m_isBeachBorder) {
@@ -4517,7 +4517,7 @@ void advManager::drawBoatPartShadow(int part, TDrawParts& boatParts,
                                     int baseX, int baseY, int tilex,
                                     int tiley, int tilew, int tileh)
 {
-    boat* currBoat = gpGame->getBoat(boatParts.m_id);
+    boat* currBoat = gpGame->getBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
     if (!getCell(currBoat->getLocation())->m_isBeachBorder) {
@@ -4717,10 +4717,10 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     continue;
                 }
                 for (part = partLow; part <= partHigh; ++part) {
-                    if (heroParts[part].m_isValid)
+                    if (heroParts[part].IsValid)
                         drawHeroPart(part, heroParts[part], baseX, baseY,
                                      tilex, tiley, tilew, tileh);
-                    if (boatParts[part].m_isValid)
+                    if (boatParts[part].IsValid)
                         drawBoatPart(part, boatParts[part], baseX, baseY,
                                      tilex, tiley, tilew, tileh);
                 }
@@ -4756,10 +4756,10 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
         partLow = 0;
         partHigh = 5;
         for (part = partLow; part <= partHigh; ++part) {
-            if (heroParts[part].m_isValid)
+            if (heroParts[part].IsValid)
                 drawHeroPart(part, heroParts[part], baseX, baseY,
                              tilex, tiley, tilew, tileh);
-            if (boatParts[part].m_isValid)
+            if (boatParts[part].IsValid)
                 drawBoatPart(part, boatParts[part], baseX, baseY,
                              tilex, tiley, tilew, tileh);
         }
@@ -4946,10 +4946,10 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
         int partLow = 0;
         int partHigh = 5;
         for (part = partLow; part <= partHigh; ++part) {
-            if (heroParts[part].m_isValid)
+            if (heroParts[part].IsValid)
                 drawHeroPartShadow(part, heroParts[part], baseX, baseY,
                                    tilex, tiley, tilew, tileh);
-            if (boatParts[part].m_isValid)
+            if (boatParts[part].IsValid)
                 drawBoatPartShadow(part, boatParts[part], baseX, baseY,
                                    tilex, tiley, tilew, tileh);
         }

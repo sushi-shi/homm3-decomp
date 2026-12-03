@@ -269,7 +269,7 @@ DC_ADDRESS(0x19308c, 0x34c)
 MAC_ADDRESS(0x203150, 0x530)
 void advManager::vwDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->getHero(heroParts.m_id);
+    hero* currHero = gpGame->getHero(heroParts.id);
 
     int heroCellY = part % 3;
     int heroCellX = part / 3;
@@ -331,7 +331,7 @@ DC_ADDRESS(0x1933d8, 0x34c)
 MAC_ADDRESS(0x203680, 0x530)
 void advManager::vwDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->getHero(heroParts.m_id);
+    hero* currHero = gpGame->getHero(heroParts.id);
 
     int heroCellY = part % 3;
     int heroCellX = part / 3;
@@ -393,7 +393,7 @@ DC_ADDRESS(0x193724, 0x1a8)
 MAC_ADDRESS(0x203bb0, 0x298)
 void advManager::vwDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    boat* currBoat = gpGame->getBoat(boatParts.m_id);
+    boat* currBoat = gpGame->getBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
     NewmapCell* boatCell = getCell(currBoat->getLocation());
@@ -423,7 +423,7 @@ DC_ADDRESS(0x1938cc, 0x1a8)
 MAC_ADDRESS(0x203e48, 0x298)
 void advManager::vwDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    boat* currBoat = gpGame->getBoat(boatParts.m_id);
+    boat* currBoat = gpGame->getBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
     NewmapCell* boatCell = getCell(currBoat->getLocation());
@@ -617,7 +617,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 }
 
                 for (part = partLow; part <= partHigh; ++part) {
-                    if (heroParts[part].m_isValid) {
+                    if (heroParts[part].IsValid) {
                         drewSomething = 1;
                         vwDrawHeroPart(part, heroParts[part], baseX, baseY,
                                        0, 0, 32, 32);
@@ -641,7 +641,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 
                 for (boatPart = boatPartLow; boatPart <= boatPartHigh;
                      ++boatPart) {
-                    if (boatParts[boatPart].m_isValid) {
+                    if (boatParts[boatPart].IsValid) {
                         drewSomething = 1;
                         vwDrawBoatPart(boatPart, boatParts[boatPart], baseX, baseY,
                                        0, 0, 32, 32);
@@ -677,7 +677,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             int fallbackHeroPart;
             for (fallbackHeroPart = 0; fallbackHeroPart <= 5;
                  ++fallbackHeroPart) {
-                if (heroParts[fallbackHeroPart].m_isValid) {
+                if (heroParts[fallbackHeroPart].IsValid) {
                     drewSomething = 1;
                     vwDrawHeroPart(fallbackHeroPart,
                                    heroParts[fallbackHeroPart],
@@ -690,7 +690,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             int fallbackBoatPart;
             for (fallbackBoatPart = 0; fallbackBoatPart <= 5;
                  ++fallbackBoatPart) {
-                if (boatParts[fallbackBoatPart].m_isValid) {
+                if (boatParts[fallbackBoatPart].IsValid) {
                     drewSomething = 1;
                     vwDrawBoatPart(fallbackBoatPart,
                                    boatParts[fallbackBoatPart],
@@ -855,7 +855,7 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     if (foundHero && explored) {
         for (int part = 0; part <= 5; ++part) {
-            if (heroParts[part].m_isValid) {
+            if (heroParts[part].IsValid) {
                 drewSomething = 1;
                 vwDrawHeroPartShadow(part, heroParts[part], baseX, baseY,
                                      0, 0, 32, 32);
@@ -865,7 +865,7 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     if (foundBoat && explored) {
         for (int boatPart = 0; boatPart <= 5; ++boatPart) {
-            if (boatParts[boatPart].m_isValid) {
+            if (boatParts[boatPart].IsValid) {
                 drewSomething = 1;
                 vwDrawBoatPartShadow(boatPart, boatParts[boatPart],
                                      baseX, baseY, 0, 0, 32, 32);

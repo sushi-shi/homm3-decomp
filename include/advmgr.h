@@ -477,13 +477,13 @@ extern unsigned char g_completeDrawMessageBypass;
 // surviving CodeView signature/layout evidence.
 struct TDrawParts {
 public:
-    bool m_isValid;
-    int m_x;
-    int m_y;
-    int m_id;
+    bool IsValid;
+    int X;
+    int Y;
+    int id;
 
     DC_ADDRESS(0x01eff0, 0xe)
-    TDrawParts() : m_isValid(false) {}
+    TDrawParts() : IsValid(false) {}
 };
 SIZE(TDrawParts, 0x10);
 
