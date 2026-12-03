@@ -2226,9 +2226,9 @@ DC_ADDRESS(0x00beac, 0x1a)
 MAC_ADDRESS(0x00bf14, 0x14)
 type_cell_adjuster::type_cell_adjuster()
 {
-    m_obscuringHero = NULL;
-    m_obscuringBoat = NULL;
-    m_mobileHero = NULL;
+    obscuring_hero = NULL;
+    obscuring_boat = NULL;
+    mobile_hero = NULL;
 }
 
 // Retail-reconstructed. The body consolidates repeated creature
@@ -2301,12 +2301,12 @@ NewmapCell* type_cell_adjuster::getTriggerCell(NewmapCell* mapCell, int x, int y
 
     if (x == advManager::HERO_VIEW_TILE_X && y == advManager::HERO_VIEW_TILE_Y
             && gpGame->getCurrHeroId() != -1) {
-        m_mobileHero = gpGame->getCurrHero();
-        if (m_mobileHero && !m_mobileHero->isOnMap()) {
-            m_mobileHero->obscureCell();
+        mobile_hero = gpGame->getCurrHero();
+        if (mobile_hero && !mobile_hero->isOnMap()) {
+            mobile_hero->obscureCell();
             return mapCell;
         }
-        m_mobileHero = NULL;
+        mobile_hero = NULL;
     }
 
     NewmapCell* triggerCell = mapCell->getTriggerCell();
@@ -2315,11 +2315,11 @@ NewmapCell* type_cell_adjuster::getTriggerCell(NewmapCell* mapCell, int x, int y
 
     if (triggerCell->m_type != mapCell->m_type) {
         if (triggerCell->m_type == HERO) {
-            m_obscuringHero = gpGame->getHero(triggerCell->m_extraInfo);
-            m_obscuringHero->restoreCell();
+            obscuring_hero = gpGame->getHero(triggerCell->m_extraInfo);
+            obscuring_hero->restoreCell();
         } else if (triggerCell->m_type == BOAT) {
-            m_obscuringBoat = gpGame->getBoat(triggerCell->m_extraInfo);
-            m_obscuringBoat->restoreCell();
+            obscuring_boat = gpGame->getBoat(triggerCell->m_extraInfo);
+            obscuring_boat->restoreCell();
         }
     }
     return triggerCell;
@@ -2332,17 +2332,17 @@ DC_ADDRESS(0x00c038, 0x5c)
 MAC_ADDRESS(0x00c0d4, 0x80)
 void type_cell_adjuster::restoreCell()
 {
-    if (m_obscuringHero) {
-        m_obscuringHero->obscureCell();
-        m_obscuringHero = NULL;
+    if (obscuring_hero) {
+        obscuring_hero->obscureCell();
+        obscuring_hero = NULL;
     }
-    if (m_obscuringBoat) {
-        m_obscuringBoat->obscureCell();
-        m_obscuringBoat = NULL;
+    if (obscuring_boat) {
+        obscuring_boat->obscureCell();
+        obscuring_boat = NULL;
     }
-    if (m_mobileHero) {
-        m_mobileHero->restoreCell();
-        m_mobileHero = NULL;
+    if (mobile_hero) {
+        mobile_hero->restoreCell();
+        mobile_hero = NULL;
     }
 }
 

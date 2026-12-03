@@ -26,9 +26,9 @@ public:
     void restoreCell();
 
 protected:
-    hero* m_obscuringHero;
-    boat* m_obscuringBoat;
-    hero* m_mobileHero;
+    hero* obscuring_hero;
+    boat* obscuring_boat;
+    hero* mobile_hero;
 };
 SIZE(type_cell_adjuster, 0xc);
 
