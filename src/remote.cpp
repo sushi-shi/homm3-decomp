@@ -108,9 +108,9 @@ VA_COMPGEN(0x005522f0, 0x21, SCALAR_DELETING_DTOR, CDPlayHeroes)
 DC_ADDRESS(0x11b96c, 0xcc)
 CDPlayHeroes::CDPlayHeroes()
 {
-    m_localIpAddress[0] = 0;
+    sLocalIPAddress[0] = 0;
     confirmId = 0;
-    m_netMsgHandler = NULL;
+    m_pNetMsgHandler = NULL;
 }
 
 // E:\gamedcs\remote.cpp:155,160 - DestroyMsgQueue is inlined into the
@@ -555,10 +555,10 @@ DC_ADDRESS(0x11c268, 0x28)
 MAC_ADDRESS(0x2110ec, 0x60)
 void CDPlayHeroes::setNetMsgHandler(CNetMsgHandler* netMsgHandler)
 {
-    CNetMsgHandler* old = m_netMsgHandler;
-    m_netMsgHandler = netMsgHandler;
-    if (old && m_netMsgHandler)
-        m_netMsgHandler->copy(old);
+    CNetMsgHandler* old = m_pNetMsgHandler;
+    m_pNetMsgHandler = netMsgHandler;
+    if (old && m_pNetMsgHandler)
+        m_pNetMsgHandler->copy(old);
 }
 
 VA(0x005537a0, 0x7)
@@ -566,7 +566,7 @@ DC_ADDRESS(0x11c290, 0x6)
 MAC_ADDRESS(0x21114c, 0x8)
 CNetMsgHandler* CDPlayHeroes::getNetMsgHandler()
 {
-    return m_netMsgHandler;
+    return m_pNetMsgHandler;
 }
 
 // Original: CChatManager::CChatManager; remote.cpp:804

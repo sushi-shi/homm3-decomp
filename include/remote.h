@@ -134,12 +134,12 @@ public:
                                   bool, bool);
     CDPlayMsg dpMsg;  // +0x60
     std::deque<CNetMsg*> msgQueue;  // +0x68..+0x97
-    char m_localIpAddress[80];  // +0x98..+0xe7
+    char sLocalIPAddress[80];  // +0x98..+0xe7
     unsigned long confirmId;  // +0xe8
     unsigned long currMessageId;  // +0xec
 
 protected:
-    CNetMsgHandler* m_netMsgHandler;  // +0xf0
+    CNetMsgHandler* m_pNetMsgHandler;  // +0xf0
 };
 SIZE(CDPlayHeroes, 0xf4);
 
