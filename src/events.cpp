@@ -2556,8 +2556,8 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
                              type_point point, bool human)
 {
     mine* currentMine = gpGame->getMine(cell->m_extraInfo);
-    if (gpGame->onSameTeam(currentMine->m_playerOwner, g_netLocalGamePos)) {
-        if (currentMine->m_playerOwner == g_netLocalGamePos && human)
+    if (gpGame->onSameTeam(currentMine->playerOwner, g_netLocalGamePos)) {
+        if (currentMine->playerOwner == g_netLocalGamePos && human)
             doMonsterJoinDialog(currentHero, &currentMine->m_guards, 1);
         return;
     }
@@ -2566,7 +2566,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
         if (human) {
             overrideBottomView(BVTYPE_NONE, -1);
             updBottomView(0, 1, 1);
-            if (currentMine->m_playerOwner < 0)
+            if (currentMine->playerOwner < 0)
                 normalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MINE_GUARDED_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -2580,7 +2580,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
             return;
         }
 
-        if (currentMine->m_playerOwner < 0
+        if (currentMine->playerOwner < 0
             && currentMine->m_guards.getNumArmies() == 1) {
             int guardCount = currentMine->m_guards.numTroops[0];
             if (combatMonsterEvent(
@@ -2597,7 +2597,7 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MINE_CLEARED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else if (doCombat(point, currentHero, &currentHero->heroArmy,
-                            currentMine->m_playerOwner, NULL, NULL,
+                            currentMine->playerOwner, NULL, NULL,
                             &currentMine->m_guards, -1, true, false)) {
             return;
         }
@@ -2605,9 +2605,9 @@ void advManager::doEventMine(NewmapCell* cell, hero* currentHero,
     }
 
     if (human)
-        normalDialog(g_mineEventText[currentMine->m_type],
-                     NORMAL_DIALOG_DEFAULT, -1, -1, currentMine->m_type,
-                     -gMineCharacteristics[currentMine->m_type], -1, 0, -1, 0,
+        normalDialog(g_mineEventText[currentMine->type],
+                     NORMAL_DIALOG_DEFAULT, -1, -1, currentMine->type,
+                     -gMineCharacteristics[currentMine->type], -1, 0, -1, 0,
                      -1, 0);
     gpGame->claimMine(cell->m_extraInfo, g_netLocalGamePos, const_normal_action);
 }
@@ -4332,7 +4332,7 @@ MAC_ADDRESS(0x0af094, 0x114)
 inline void advManager::doEventLighthouse(NewmapCell* cell,
                                           unsigned char humanPlayer)
 {
-    if (!gpGame->onSameTeam(gpGame->getMine(cell->m_extraInfo)->m_playerOwner,
+    if (!gpGame->onSameTeam(gpGame->getMine(cell->m_extraInfo)->playerOwner,
                             g_netLocalGamePos)) {
         if (humanPlayer)
             normalDialog(

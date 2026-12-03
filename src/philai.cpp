@@ -1422,7 +1422,7 @@ MAC_ADDRESS(0x143b54, 0x80)
 static int valueOfLighthouse(NewmapCell* cell)
 {
     if (gpGame->onSameTeam(
-            gpGame->getMine(cell->m_extraInfo)->m_playerOwner,
+            gpGame->getMine(cell->m_extraInfo)->playerOwner,
             g_netLocalGamePos))
         return 0;
     return 1000;
@@ -3035,8 +3035,8 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
 {
     mine* currentMine = gpGame->getMine(cell->m_extraInfo);
     long value = 0;
-    int mineType = currentMine->m_type;
-    int sameTeam = onMySide(currentMine->m_playerOwner);
+    int mineType = currentMine->type;
+    int sameTeam = onMySide(currentMine->playerOwner);
     if (sameTeam)
         return 0;
 
@@ -3052,7 +3052,7 @@ static int valueOfMine(const hero* currentHero, NewmapCell* cell)
         static_cast<double>(gMineCharacteristics[mineType])
         * player->ai.m_resourceValue[mineType] * 2.0);
     value += static_cast<int>(static_cast<float>(income)
-        * (type_AI_player::getAttackBonus(currentMine->m_playerOwner)
+        * (type_AI_player::getAttackBonus(currentMine->playerOwner)
            + 1.0f));
 
     if (gpGame->m_mapHeader.m_victoryCondition.Type

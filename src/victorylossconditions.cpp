@@ -417,7 +417,7 @@ unsigned char VictoryConditionStruct::checkForFlaggedMineWin()
         return 0;
 
     for (unsigned int i = 0; i < gpGame->minePool.size(); ++i) {
-        int owner = gpGame->getMine(i)->m_playerOwner;
+        int owner = gpGame->getMine(i)->playerOwner;
         if (!gpGame->onSameTeam(owner, g_netLocalGamePos))
             return 0;
     }

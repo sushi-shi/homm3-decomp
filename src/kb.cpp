@@ -2297,7 +2297,7 @@ void playerDead(int whichPlayer)
     }
 
     for (i = 0; i < gpGame->minePool.size(); i++) {
-        if (gpGame->minePool[i].m_playerOwner == whichPlayer)
+        if (gpGame->minePool[i].playerOwner == whichPlayer)
             gpGame->claimMine(i, -1, const_normal_action);
     }
 

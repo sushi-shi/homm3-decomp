@@ -1309,11 +1309,11 @@ void combatManager::determineCombatTerrain()
         terrain = COMBAT_TERRAIN_SUBTERRANEAN;
     } else if (m_combatCell->getMapObject() == MINE
             && m_combatCell->m_isTrigger
-            && (gpGame->getMine(m_combatCell->getMapExtraInfo())->m_type
+            && (gpGame->getMine(m_combatCell->getMapExtraInfo())->type
                     == COMBAT_MINE_TYPE_6
-                || gpGame->getMine(m_combatCell->getMapExtraInfo())->m_type
+                || gpGame->getMine(m_combatCell->getMapExtraInfo())->type
                     == COMBAT_MINE_TYPE_4
-                || gpGame->getMine(m_combatCell->getMapExtraInfo())->m_isAbandoned)) {
+                || gpGame->getMine(m_combatCell->getMapExtraInfo())->is_abandoned)) {
         terrain = COMBAT_TERRAIN_SUBTERRANEAN;
     } else if (m_combatCell->m_flags0011 & 0x200) {
         m_magicTerrain = 0;

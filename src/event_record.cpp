@@ -250,7 +250,7 @@ type_record_claim_mine::type_record_claim_mine(long id,
 {
     m_id = id;
     m_newOwner = newOwner;
-    m_oldOwner = gpGame->getMine(id)->m_playerOwner;
+    m_oldOwner = gpGame->getMine(id)->playerOwner;
 }
 
 // E:\gamedcs\event_record.cpp:255
@@ -305,7 +305,7 @@ void type_record_claim_mine::replay(bool draw)
     gpGame->claimMine(m_id, m_newOwner, const_recorded_action);
     if (draw) {
         mine& claimed = *gpGame->getMine(m_id);
-        if (getMapExtra(claimed.m_mapX, claimed.m_mapY, claimed.m_mapZ)
+        if (getMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
             & g_mapVisibilityBit) {
             gpAdvManager->completeDraw(false);
             gpAdvManager->updateScreen(0, 0);
@@ -318,7 +318,7 @@ DC_ADDRESS(0x08ccd8, 0x24)
 MAC_ADDRESS(0x0bfaac, 0x24)
 void type_record_claim_mine::undo()
 {
-    gpGame->getMine(m_id)->m_playerOwner = m_oldOwner;
+    gpGame->getMine(m_id)->playerOwner = m_oldOwner;
 }
 
 VA(0x0049abe0, 0x7)
@@ -1059,8 +1059,8 @@ MAC_ADDRESS(0x0c1a88, 0x124)
 void game::recordClaimMine(long id, long newOwner)
 {
     mine& currentMine = minePool[id];
-    type_point location(currentMine.m_mapX, currentMine.m_mapY,
-                        currentMine.m_mapZ);
+    type_point location(currentMine.mapX, currentMine.mapY,
+                        currentMine.mapZ);
     CMCClaimMine msg(id, newOwner);
     sendMapChange(&msg);
     m_eventRecords.push_back(new type_record_claim_mine(id, newOwner));

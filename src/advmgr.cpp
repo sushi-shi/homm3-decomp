@@ -2878,11 +2878,11 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
     case LIGHTHOUSE: {
         strcpy(gText, g_quickViewText[testCell->m_type]);
         if (testCell->m_isTrigger) {
-            if (gpGame->getMine(testCell->m_extraInfo)->m_playerOwner != -1) {
+            if (gpGame->getMine(testCell->m_extraInfo)->playerOwner != -1) {
                 sprintf(tempText, DATA_COMPGEN(
                     0x00660334, rolloverOwnerSuffixFormat, " - %s"),
                     g_ownedByColor[
-                        gpGame->getMine(testCell->m_extraInfo)->m_playerOwner]);
+                        gpGame->getMine(testCell->m_extraInfo)->playerOwner]);
                 strcat(gText, tempText);
             }
         }
@@ -3374,9 +3374,9 @@ void getMineHelpText(char* buffer, NewmapCell* cell, long playerId,
                        const char* separator, unsigned char showFullList)
 {
     mine* currentMine = gpGame->getMine(cell->m_extraInfo);
-    int owner = currentMine->m_playerOwner;
-    int mineType = currentMine->m_type;
-    if (currentMine->m_isAbandoned)
+    int owner = currentMine->playerOwner;
+    int mineType = currentMine->type;
+    if (currentMine->is_abandoned)
         strcpy(buffer, g_mineDescriptions[7]);
     else
         strcpy(buffer, g_mineDescriptions[mineType]);
@@ -4326,7 +4326,7 @@ int getFlaggedObjectOwner(NewmapCell* thisCell)
         break;
     case LIGHTHOUSE:
     case MINE:
-        owner = gpGame->getMine(extraInfo)->m_playerOwner;
+        owner = gpGame->getMine(extraInfo)->playerOwner;
         break;
     case GARRISON:
         owner = gpGame->getGarrison(extraInfo)->m_playerOwner;
@@ -5634,7 +5634,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
                             NewmapCell* trigger_cell = currCell->getTriggerCell();
                             if (trigger_cell) {
                                 int owner = gpGame->getMine(
-                                    trigger_cell->getMapExtraInfo())->m_playerOwner;
+                                    trigger_cell->getMapExtraInfo())->playerOwner;
                                 color = g_systemPalette->Palette[64 + owner];
                             }
                         }
@@ -6460,12 +6460,12 @@ void advManager::quickInfo(int cellX, int cellY, int z)
                 strcpy(gText, g_quickViewText[testCell->m_type]);
                 if (testCell->m_isTrigger) {
                     // DC8106/8108 index the mine twice, with no owner local.
-                    if (gpGame->getMine(testCell->m_extraInfo)->m_playerOwner
+                    if (gpGame->getMine(testCell->m_extraInfo)->playerOwner
                         != -1) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c4, quickInfoVisitFormat, "\n\n%s"),
                                 g_ownedByColor[gpGame->getMine(
-                                    testCell->m_extraInfo)->m_playerOwner]);
+                                    testCell->m_extraInfo)->playerOwner]);
                         strcat(gText, tempText);
                     }
                 }
@@ -7975,9 +7975,9 @@ e_looping_sound_id advManager::getSoundId(int x, int y, int z)
             default: return invalid_sound;
             }
         case MINE: {
-            int type = gpGame->getMine(thisCell->m_extraInfo)->m_type;
+            int type = gpGame->getMine(thisCell->m_extraInfo)->type;
             unsigned char abandoned =
-                gpGame->getMine(thisCell->m_extraInfo)->m_isAbandoned;
+                gpGame->getMine(thisCell->m_extraInfo)->is_abandoned;
             if (abandoned)
                 return abandoned_mine_sound;
             switch (type) {

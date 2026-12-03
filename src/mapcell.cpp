@@ -2289,22 +2289,22 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
 
     if (static_cast<unsigned>(infile->read(&owner, 1)) < 1)
         return -1;
-    tempMine.m_playerOwner = owner;
+    tempMine.playerOwner = owner;
     if (static_cast<unsigned>(infile->read(padding, 3)) < 3)
         return -1;
 
     CObjectType& objectType = ObjectTypes[mineObject->TypeID];
     if (objectType.m_objectType != LIGHTHOUSE)
-        tempMine.m_type = static_cast<char>(objectType.m_extra);
+        tempMine.type = static_cast<char>(objectType.m_extra);
     else
-        tempMine.m_type = 100;
+        tempMine.type = 100;
 
     int x;
     int y;
     mineObject->findTrigger(x, y);
-    tempMine.m_mapX = static_cast<unsigned char>(x);
-    tempMine.m_mapY = static_cast<unsigned char>(y);
-    tempMine.m_mapZ = mineObject->z;
+    tempMine.mapX = static_cast<unsigned char>(x);
+    tempMine.mapY = static_cast<unsigned char>(y);
+    tempMine.mapZ = mineObject->z;
 
     gpGame->minePool.push_back(tempMine);
     mineObject->m_extraInfo = gpGame->minePool.size() - 1;
@@ -2343,7 +2343,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
                 break;
         }
     }
-    tempMine.m_type = static_cast<char>(type);
+    tempMine.type = static_cast<char>(type);
 
     if (static_cast<unsigned>(infile->read(padding, 3)) < 3)
         return -1;
@@ -2351,10 +2351,10 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     int x;
     int y;
     mineObject->findTrigger(x, y);
-    tempMine.m_mapX = static_cast<unsigned char>(x);
-    tempMine.m_mapY = static_cast<unsigned char>(y);
-    tempMine.m_mapZ = mineObject->z;
-    tempMine.m_isAbandoned = 1;
+    tempMine.mapX = static_cast<unsigned char>(x);
+    tempMine.mapY = static_cast<unsigned char>(y);
+    tempMine.mapZ = mineObject->z;
+    tempMine.is_abandoned = 1;
 
     gpGame->minePool.push_back(tempMine);
     mineObject->m_extraInfo = gpGame->minePool.size() - 1;

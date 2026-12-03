@@ -540,10 +540,10 @@ void game::calculateProduction()
     long mineId;
     for (mineId = 0; mineId < minePool.size(); ++mineId) {
         mine& currentMine = minePool[mineId];
-        if (currentMine.m_playerOwner >= 0 && currentMine.m_type < GOLD) {
-            player[currentMine.m_playerOwner]
-                .ai.m_turnProductionResource[currentMine.m_type] +=
-                    g_mineProduction[currentMine.m_type];
+        if (currentMine.playerOwner >= 0 && currentMine.type < GOLD) {
+            player[currentMine.playerOwner]
+                .ai.m_turnProductionResource[currentMine.type] +=
+                    g_mineProduction[currentMine.type];
         }
     }
 
@@ -731,15 +731,15 @@ int game::loadMinePool(TAbstractFile* infile, int saveVersion)
         if (readValue(infile, charBuffer)
             < sizeof(charBuffer))
             return -1;
-        minePool[x].m_playerOwner = charBuffer;
+        minePool[x].playerOwner = charBuffer;
         if (readValue(infile, charBuffer)
             < sizeof(charBuffer))
             return -1;
-        minePool[x].m_type = charBuffer;
+        minePool[x].type = charBuffer;
         if (readValue(infile, charBuffer)
             < sizeof(charBuffer))
             return -1;
-        minePool[x].m_isAbandoned = charBuffer != 0;
+        minePool[x].is_abandoned = charBuffer != 0;
 
         if (saveVersion >= 25) {
             minePool[x].m_guards.load(infile);
@@ -754,13 +754,13 @@ int game::loadMinePool(TAbstractFile* infile, int saveVersion)
 
         if (readValue(infile, count) < sizeof(unsigned char))
             return -1;
-        minePool[x].m_mapX = static_cast<unsigned char>(count);
+        minePool[x].mapX = static_cast<unsigned char>(count);
         if (readValue(infile, count) < sizeof(unsigned char))
             return -1;
-        minePool[x].m_mapY = static_cast<unsigned char>(count);
+        minePool[x].mapY = static_cast<unsigned char>(count);
         if (readValue(infile, count) < sizeof(unsigned char))
             return -1;
-        minePool[x].m_mapZ = static_cast<unsigned char>(count);
+        minePool[x].mapZ = static_cast<unsigned char>(count);
     }
     return 0;
 }
@@ -782,30 +782,30 @@ int game::saveMinePool(TAbstractFile* outfile)
         return -1;
 
     for (x = 0; x < minePool.size(); ++x) {
-        charBuffer = minePool[x].m_playerOwner;
+        charBuffer = minePool[x].playerOwner;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(charBuffer))
             return -1;
-        charBuffer = minePool[x].m_type;
+        charBuffer = minePool[x].type;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(charBuffer))
             return -1;
-        charBuffer = minePool[x].m_isAbandoned;
+        charBuffer = minePool[x].is_abandoned;
         count = writeScalar(outfile, charBuffer);
         if (count < sizeof(charBuffer))
             return -1;
 
         minePool[x].m_guards.save(outfile);
 
-        ucharBuffer = minePool[x].m_mapX;
+        ucharBuffer = minePool[x].mapX;
         count = writeScalar(outfile, ucharBuffer);
         if (count < sizeof(ucharBuffer))
             return -1;
-        ucharBuffer = minePool[x].m_mapY;
+        ucharBuffer = minePool[x].mapY;
         count = writeScalar(outfile, ucharBuffer);
         if (count < sizeof(ucharBuffer))
             return -1;
-        ucharBuffer = minePool[x].m_mapZ;
+        ucharBuffer = minePool[x].mapZ;
         count = writeScalar(outfile, ucharBuffer);
         if (count < sizeof(ucharBuffer))
             return -1;
@@ -1769,7 +1769,7 @@ int game::mineTypesOwned(int whichPlayer, int mineType)
     int count = 0;
 
     for (unsigned i = 0; i < minePool.size(); i++) {
-        if (minePool[i].m_playerOwner == whichPlayer && minePool[i].m_type == mineType)
+        if (minePool[i].playerOwner == whichPlayer && minePool[i].type == mineType)
             count++;
     }
     return count;
@@ -2185,8 +2185,8 @@ int game::getMineId(int x, int y, int z)
 {
     int i;
     for (i = 0; i < minePool.size(); ++i) {
-        if (minePool[i].m_mapX == x && minePool[i].m_mapY == y
-            && minePool[i].m_mapZ == z)
+        if (minePool[i].mapX == x && minePool[i].mapY == y
+            && minePool[i].mapZ == z)
             return i;
     }
     return -1;
@@ -4820,11 +4820,11 @@ void game::randomizeEvents()
 
                 case MINE:
                     id = getMineId(x, y, z);
-                    if (minePool[id].m_isAbandoned) {
+                    if (minePool[id].is_abandoned) {
                         minePool[id].m_guards.m_armies[0] = eCreatureTroglodyte;
                         minePool[id].m_guards.numTroops[0] = random(100, 200);
                     }
-                    claimMine(id, minePool[id].m_playerOwner,
+                    claimMine(id, minePool[id].playerOwner,
                               const_initialization_action);
                     break;
 
@@ -6670,13 +6670,13 @@ MAC_ADDRESS(0x0dcd68, 0x10c)
 void game::claimMine(int mineId, int newPlayerOwner, type_action_type actionType)
 {
     mine& currentMine = minePool[mineId];
-    type_point location(currentMine.m_mapX, currentMine.m_mapY,
-                        currentMine.m_mapZ);
+    type_point location(currentMine.mapX, currentMine.mapY,
+                        currentMine.mapZ);
 
     if (actionType == const_normal_action)
         recordClaimMine(mineId, newPlayerOwner);
 
-    currentMine.m_playerOwner = newPlayerOwner;
+    currentMine.playerOwner = newPlayerOwner;
     if (newPlayerOwner != -1)
         setVisibility(location.x, location.y, location.z,
                       newPlayerOwner, 3, 0);
@@ -7090,7 +7090,7 @@ int game::computeDailyGold(int whichPlayer, bool includeSilo)
     int i;
 
     for (i = 0; i < minePool.size(); ++i) {
-        if (minePool[i].m_playerOwner == whichPlayer && minePool[i].m_type == GOLD)
+        if (minePool[i].playerOwner == whichPlayer && minePool[i].type == GOLD)
             gold += 1000;
     }
 
@@ -7185,9 +7185,9 @@ void game::resetAllPlayerVisibility()
     }
 
     for (i = 0; i < minePool.size(); ++i) {
-        if (minePool[i].m_playerOwner != -1) {
-            setVisibility(minePool[i].m_mapX, minePool[i].m_mapY, minePool[i].m_mapZ,
-                          minePool[i].m_playerOwner, 3, 0);
+        if (minePool[i].playerOwner != -1) {
+            setVisibility(minePool[i].mapX, minePool[i].mapY, minePool[i].mapZ,
+                          minePool[i].playerOwner, 3, 0);
         }
     }
 

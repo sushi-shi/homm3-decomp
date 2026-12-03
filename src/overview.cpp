@@ -1136,11 +1136,11 @@ void game::overview()
     memset(res, 0, sizeof(res));
 
     for (unsigned mineIndex = 0; mineIndex < minePool.size(); mineIndex++) {
-        if (minePool[mineIndex].m_playerOwner == gpGame->getLocalPlayerGamePos()
-                && !minePool[mineIndex].m_isAbandoned
-                && minePool[mineIndex].m_type >= 0
-                && minePool[mineIndex].m_type <= 6)
-            res[minePool[mineIndex].m_type]++;
+        if (minePool[mineIndex].playerOwner == gpGame->getLocalPlayerGamePos()
+                && !minePool[mineIndex].is_abandoned
+                && minePool[mineIndex].type >= 0
+                && minePool[mineIndex].type <= 6)
+            res[minePool[mineIndex].type]++;
     }
 
     for (int resource = 0; resource < NUM_RESOURCES; resource++) {
@@ -1988,12 +1988,12 @@ TOverviewWindow::TOverviewWindow()
     int localPlayer = gpGame->getLocalPlayerGamePos();
 
     for (i = 0; i < gpGame->minePool.size(); ++i) {
-        if (gpGame->minePool[i].m_playerOwner != localPlayer)
+        if (gpGame->minePool[i].playerOwner != localPlayer)
             continue;
 
-        if (gpGame->minePool[i].m_isAbandoned) {
+        if (gpGame->minePool[i].is_abandoned) {
             addFlaggableItem('U');
-        } else if (gpGame->minePool[i].m_type == mine::MINE_TYPE_LIGHTHOUSE) {
+        } else if (gpGame->minePool[i].type == mine::MINE_TYPE_LIGHTHOUSE) {
             addFlaggableItem('R');
         }
     }

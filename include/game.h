@@ -593,29 +593,29 @@ public:
     // +0x00/+0x01, both retail-proven: MineTypesOwned sign-extends
     // each and compares it against an int parameter. Dreamcast records
     // both as signed char.
-    signed char m_playerOwner;
-    signed char m_type;
+    signed char playerOwner;
+    signed char type;
     // Retail abandoned-mine loading sets it; NewMap installs the guards
     // for these mines and the overview counts them separately.
-    unsigned char m_isAbandoned;
+    unsigned char is_abandoned;
     char m_paddingBeforeGuards;
     armyGroup m_guards;
     // NH3API confirms PC +0x3c. Map loading stores the trigger coordinate.
-    unsigned char m_mapX;
+    unsigned char mapX;
     // NH3API confirms PC +0x3d. Map loading stores the trigger coordinate.
-    unsigned char m_mapY;
+    unsigned char mapY;
     // NH3API confirms PC +0x3e. Map loading stores the trigger coordinate.
-    unsigned char m_mapZ;
+    unsigned char mapZ;
     // One byte after mapZ; it rounds the retail mine stride to 0x40.
     char m_paddingAfterCoordinates;
 
     DC_ADDRESS(0x0bce00, 0x52)
     mine()
-        : m_playerOwner(-1), m_type(-1), m_isAbandoned(0)
+        : playerOwner(-1), type(-1), is_abandoned(0)
     {
-        m_mapX = -1;
-        m_mapY = -1;
-        m_mapZ = -1;
+        mapX = -1;
+        mapY = -1;
+        mapZ = -1;
         m_guards.initialize();
     }
 };
