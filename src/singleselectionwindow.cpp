@@ -1045,13 +1045,13 @@ public:
 // E:\gamedcs\singleselectionwindow.cpp:703
 class CNewHostMsg : public CNetMsg {
 public:
-    unsigned long m_dpidNewHost;  // +0x14
+    unsigned long m_dpidHost;  // +0x14
 
     DC_ADDRESS(0x147e74, 0x30)
     CNewHostMsg(unsigned long dpidNewHost)
         : CNetMsg(RS_NEW_HOST, sizeof(CNewHostMsg))
     {
-        m_dpidNewHost = dpidNewHost;
+        m_dpidHost = dpidNewHost;
     }
 };
 
@@ -7462,7 +7462,7 @@ void TSingleSelectionWindow::onNewHostMsg(CNetMsg* netMsg)
     turnChatOn(true);
     char text[0x100];
     CNetPlayerHandlerPlayer* p =
-        m_players.getPlayer(static_cast<CNewHostMsg*>(netMsg)->m_dpidNewHost);
+        m_players.getPlayer(static_cast<CNewHostMsg*>(netMsg)->m_dpidHost);
     if (p)
         sprintf(text, g_generalText->GetText(GENERAL_TEXT_NEW_HOST_FORMAT), p->m_name);
     else
