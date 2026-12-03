@@ -186,6 +186,36 @@ Not applied: the first reading moves 250 lines of `rmg.h` into a new
 header, the second needs the terrain-placement source's original include
 block.
 
+Two more facts bear on it (2026-12-03):
+
+- `getRmgPointOrientation` belongs to the same group of inline bodies.
+  Retail has `addSite` (0x5fd790), `getRmgPointOrientation` (0x5fdae0),
+  `getRmgSquaredDistance` (0x5fdb10), `buildVertices` (0x5fdb40), and
+  `addSite` is the first function that keeps a call to either. Mac has both
+  ahead of `isPointOnSegment` (0x25c2b4 and 0x25c3b4 against 0x25c3ec), so
+  both were defined ahead of their callers; two inline bodies that wait for
+  `addSite` and then come out in the order of their definitions give
+  retail's run. An ordinary function defined ahead of its callers would be
+  emitted there, not behind `addSite`. Tried and withdrawn:
+  `getRmgSquaredDistance` as an ordinary function of the Voronoi source
+  behind `getRmgPointOrientation` gives retail's place, but `addSite`
+  (exact) falls to 95.43%: its expanded `isPointOnSegment` has the shape of
+  a callee whose body was visible. So `getRmgPointOrientation` is `inline`,
+  defined directly ahead of `getRmgSquaredDistance`; in this tree it is an
+  ordinary function of the source, which gives the same place for it and
+  leaves the other body in `rmg.h`.
+- That narrows both readings to one requirement: the seven bodies (five
+  operators, orientation, distance) had stream offsets below `addSite`'s
+  referrals, that is below about 8,000, while the masks stood at 61 to 68
+  KB. The operators alone would also be satisfied by any offset below
+  `vector::insert`'s (51,690), the first kept template body behind
+  `buildVertices`; the two predicates are what demands the low offset.
+
+Still not applied: making `getRmgPointOrientation` inline in `rmg.h` puts it
+in the precompiled stream beside the others, 26 KB behind the masks, and
+moves it from the right place to the tail until the header question is
+answered.
+
 ## Seer hut: two objects
 
 - Object A, 0x56bd90..0x56c58f, no mask run: the `g_seerHutTextB`
