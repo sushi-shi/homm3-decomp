@@ -2851,3 +2851,103 @@ type_spellvalue	getMassDamageSpellValue	get_mass_damage_spell_value	0x10f648	ren
 type_spellvalue	getRawSpellValue	get_raw_spell_value	0x10fa84	renamed	claim	type_spellvalue::get_raw_spell_value	src/philai.cpp:2425
 type_spellvalue	getSummoningValue	get_summoning_value	0x10f94c	renamed	claim	type_spellvalue::get_summoning_value	src/philai.cpp:2273
 type_spellvalue	getValueOfIncrease	get_value_of_increase	0x10fe64	renamed	claim	type_spellvalue::get_value_of_increase	src/philai.cpp:820
+CAdvMgrNetMsgHandler	handleGiftMsg	HandleGiftMsg	0x61cc	renamed	claim	CAdvMgrNetMsgHandler::HandleGiftMsg	src/advmgr.cpp:484
+CAdvMgrNetMsgHandler	handleNetMsg	HandleNetMsg	0x58f0	renamed	claim	CAdvMgrNetMsgHandler::HandleNetMsg	src/advmgr.cpp:273
+CNetMsgHandler	checkHandleNet	CheckHandleNet	0x11ef60	renamed	claim	CNetMsgHandler::CheckHandleNet	src/remote.cpp:2572
+CNetMsgHandler	handleNetMsg	HandleNetMsg	0x11efd0	renamed	claim	CNetMsgHandler::HandleNetMsg	src/remote.cpp:2615
+CNetMsgHandlerPause	checkHandleNet	CheckHandleNet	0x11f80c	renamed	claim	CNetMsgHandlerPause::CheckHandleNet	include/remote.h:540
+CNetMsgHandlerPause	handleNetMsg	HandleNetMsg	0x11f810	renamed	claim	CNetMsgHandlerPause::HandleNetMsg	include/remote.h:550
+CNewPlayerUpdateProc	finish	Finish	0x1484c8	renamed	claim	CNewPlayerUpdateProc::Finish	src/singleselectionwindow.cpp:1974
+CNewPlayerUpdateProc	go	Go	0x1480cc	renamed	claim	CNewPlayerUpdateProc::Go	src/singleselectionwindow.cpp:1652
+CNewPlayerUpdateProc	tick	Tick	0x148130	renamed	claim	CNewPlayerUpdateProc::Tick	src/singleselectionwindow.cpp:1670
+CSingleSelectionNetMsgHandler	checkHandleNet	CheckHandleNet	0x1451a0	renamed	claim	CSingleSelectionNetMsgHandler::CheckHandleNet	src/singleselectionwindow.cpp:8561
+CSingleSelectionNetMsgHandler	handleNetMsg	HandleNetMsg	0x1451e8	renamed	claim	CSingleSelectionNetMsgHandler::HandleNetMsg	src/singleselectionwindow.cpp:8572
+CSwapMgrNetMsgHandler	handleNetMsg	HandleNetMsg	0x15f228	renamed	claim	CSwapMgrNetMsgHandler::HandleNetMsg	src/swapmgr.cpp:948
+CTownNetMsgHandler	handleGiftMsg	HandleGiftMsg	0x18146c	renamed	claim	CTownNetMsgHandler::HandleGiftMsg	src/townmgr.cpp:1695
+TCombatControlSubWindow	disableAllButtons	DisableAllButtons	0x65298	renamed	claim	TCombatControlSubWindow::DisableAllButtons	src/combatcontrolsubwindow.cpp:267
+TCombatControlSubWindow	setRollover	set_rollover	0x65274	renamed	claim	TCombatControlSubWindow::set_rollover	src/combatcontrolsubwindow.cpp:232
+TCombatControlSubWindow	setRolloverButtons	set_rollover_buttons	0x65270	renamed	claim	TCombatControlSubWindow::set_rollover_buttons	src/combatcontrolsubwindow.cpp:225
+TCombatPlacementSubWindow	disableAllButtons	DisableAllButtons	0x65478	renamed	claim	TCombatPlacementSubWindow::DisableAllButtons	src/combatcontrolsubwindow.cpp:321
+advManager	close	Close	0x74ec	renamed	claim	advManager::Close	src/advmgr.cpp:833
+advManager	main	Main	0x8644	renamed	claim	advManager::Main	src/advmgr.cpp:1209
+advManager	open	Open	0x6b24	renamed	claim	advManager::Open	src/advmgr.cpp:630
+baseManager	close	Close		renamed	hierarchy	advManager::close	include/basemgr.h:37
+baseManager	main	Main		renamed	hierarchy	advManager::main	include/basemgr.h:38
+baseManager	open	Open		renamed	hierarchy	advManager::open	include/basemgr.h:36
+combatManager	close	Close	0x5dc70	renamed	claim	combatManager::Close	src/cmbtmgr.cpp:718
+combatManager	main	Main	0x6b318	renamed	claim	combatManager::Main	src/command.cpp:258
+combatManager	open	Open	0x5d60c	renamed	claim	combatManager::Open	src/cmbtmgr.cpp:583
+heroWindowManager	close	Close	0x19a95c	renamed	claim	heroWindowManager::Close	src/winmgr.cpp:90
+heroWindowManager	main	Main	0x19a9c0	renamed	claim	heroWindowManager::Main	src/winmgr.cpp:110
+heroWindowManager	open	Open	0x19a840	renamed	claim	heroWindowManager::Open	src/winmgr.cpp:55
+highScoreManager	close	Close	0xd7b88	renamed	claim	highScoreManager::Close	src/hiscore.cpp:378
+highScoreManager	main	Main	0xd7bcc	renamed	claim	highScoreManager::Main	src/hiscore.cpp:385
+highScoreManager	open	Open	0xd7b28	renamed	claim	highScoreManager::Open	src/hiscore.cpp:359
+inputManager	close	Close	0xdda30	renamed	claim	inputManager::Close	src/inputmgr.cpp:168
+inputManager	main	Main	0xdda50	renamed	claim	inputManager::Main	src/inputmgr.cpp:181
+inputManager	open	Open	0xdd9e4	renamed	claim	inputManager::Open	src/inputmgr.cpp:151
+mouseManager	close	Close	0xfeab4	renamed	claim	mouseManager::Close	src/mousemgr.cpp:173
+mouseManager	main	Main	0xfeb18	renamed	claim	mouseManager::Main	src/mousemgr.cpp:207
+mouseManager	open	Open	0xfea80	renamed	claim	mouseManager::Open	src/mousemgr.cpp:158
+recruitUnit	close	Close	0x119ce4	renamed	claim	recruitUnit::Close	src/recruit.cpp:454
+recruitUnit	main	Main	0x11a30c	renamed	claim	recruitUnit::Main	src/recruit.cpp:745
+recruitUnit	open	Open	0x11994c	renamed	claim	recruitUnit::Open	src/recruit.cpp:329
+soundManager	close	Close	0x14b270	renamed	claim	soundManager::Close	src/soundmgr.cpp:262
+soundManager	main	Main	0x14b2a4	renamed	claim	soundManager::Main	src/soundmgr.cpp:339
+soundManager	open	Open	0x14b240	renamed	claim	soundManager::Open	src/soundmgr.cpp:161
+swapManager	close	Close	0x15ca44	renamed	claim	swapManager::Close	src/swapmgr.cpp:1001
+swapManager	main	Main	0x15d4ac	renamed	claim	swapManager::Main	src/swapmgr.cpp:1523
+swapManager	open	Open	0x15c66c	renamed	claim	swapManager::Open	src/swapmgr.cpp:844
+t_map_list_update	finish	Finish		renamed	hierarchy	CNewPlayerUpdateProc::finish	src/singleselectionwindow.cpp:320
+t_map_list_update	go	Go		renamed	hierarchy	CNewPlayerUpdateProc::go	src/singleselectionwindow.cpp:318
+t_map_list_update	tick	Tick		renamed	hierarchy	CNewPlayerUpdateProc::tick	src/singleselectionwindow.cpp:319
+townManager	close	Close	0x16c3e8	renamed	claim	townManager::Close	src/townmgr.cpp:2075
+townManager	main	Main	0x175160	renamed	claim	townManager::Main	src/townmgr.cpp:4855
+townManager	open	Open	0x16b718	renamed	claim	townManager::Open	src/townmgr.cpp:1613
+type_angelic_alliance_artifact	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/ai_player.h:488
+type_antiluck_artifact	getValue	get_value	0x36c90	renamed	claim	type_antiluck_artifact::get_value	src/ai_player.cpp:4756
+type_antimagic_artifact	getValue	get_value	0x36a1c	renamed	claim	type_antimagic_artifact::get_value	src/ai_player.cpp:4719
+type_antimorale_artifact	getValue	get_value	0x36afc	renamed	claim	type_antimorale_artifact::get_value	src/ai_player.cpp:4741
+type_artifact_effect	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/ai_player.h:284
+type_base_necromancy_artifact	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/ai_player.h:371
+type_combat_artifact	getValue	get_value	0x362b8	renamed	claim	type_combat_artifact::get_value	src/ai_player.cpp:4539
+type_combat_sub_window	disableAllButtons	DisableAllButtons	0x64f68	renamed	claim	type_combat_sub_window::DisableAllButtons	src/combatcontrolsubwindow.cpp:242
+type_combat_sub_window	setRollover	set_rollover	0x64f60	renamed	claim	type_combat_sub_window::set_rollover	src/combatcontrolsubwindow.cpp:159
+type_combat_sub_window	setRolloverButtons	set_rollover_buttons	0x64f64	renamed	claim	type_combat_sub_window::set_rollover_buttons	src/combatcontrolsubwindow.cpp:164
+type_creature_growth_artifact	getValue	get_value	0x3704c	renamed	claim	type_creature_growth_artifact::get_value	src/ai_player.cpp:4809
+type_duration_artifact	getValue	get_value	0x36814	renamed	claim	type_duration_artifact::get_value	src/ai_player.cpp:4665
+type_elixir_of_life_artifact	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/ai_player.h:495
+type_event_record	getType	get_type		renamed	hierarchy	type_record_move_hero::getType	include/event_record.h:47
+type_garrison_purchaser	clearMarks	clear_marks	0x2dfec	renamed	claim	type_garrison_purchaser::clear_marks	src/ai_player.cpp:363
+type_garrison_purchaser	isMarked	is_marked	0x2dff0	renamed	claim	type_garrison_purchaser::is_marked	src/ai_player.cpp:370
+type_garrison_purchaser	markTown	mark_town	0x2dff4	renamed	claim	type_garrison_purchaser::mark_town	src/ai_player.cpp:377
+type_income_artifact	getValue	get_value	0x36f54	renamed	claim	type_income_artifact::get_value	src/ai_player.cpp:4799
+type_knowledge_artifact	getValue	get_value	0x363f0	renamed	claim	type_knowledge_artifact::get_value	src/ai_player.cpp:4567
+type_luck_artifact	getValue	get_value	0x36720	renamed	claim	type_luck_artifact::get_value	src/ai_player.cpp:4651
+type_might_artifact	getValue	get_value	0x36320	renamed	claim	type_might_artifact::get_value	src/ai_player.cpp:4547
+type_morale_artifact	getValue	get_value	0x3662c	renamed	claim	type_morale_artifact::get_value	src/ai_player.cpp:4637
+type_movement_artifact	getValue	get_value	0x3652c	renamed	claim	type_movement_artifact::get_value	src/ai_player.cpp:4610
+type_necromancy_artifact	getValue	get_value	0x36450	renamed	claim	type_necromancy_artifact::get_value	src/ai_player.cpp:4600
+type_power_artifact	getValue	get_value	0x36390	renamed	claim	type_power_artifact::get_value	src/ai_player.cpp:4557
+type_record_claim_mine	getType	get_type	0x8cbb0	renamed	claim	type_record_claim_mine::get_type	src/event_record.cpp:258
+type_record_claim_town	getType	get_type	0x8cd84	renamed	claim	type_record_claim_town::get_type	src/event_record.cpp:350
+type_record_erase	getType	get_type	0x8d2b8	renamed	claim	type_record_erase::get_type	src/event_record.cpp:598
+type_record_hide_boat	getType	get_type	0x8ced8	renamed	claim	type_record_hide_boat::get_type	src/event_record.cpp:415
+type_record_hide_hero	getType	get_type	0x8d528	renamed	claim	type_record_hide_hero::get_type	src/event_record.cpp:664
+type_record_move_hero	getType	get_type	0x8c7e8	renamed	claim	type_record_move_hero::get_type	src/event_record.cpp:121
+type_record_player_death	getType	get_type	0x8dae8	renamed	claim	type_record_player_death::get_type	src/event_record.cpp:894
+type_record_show_boat	getType	get_type	0x8d06c	renamed	claim	type_record_show_boat::get_type	src/event_record.cpp:512
+type_record_show_hero	getType	get_type	0x8d7e8	renamed	claim	type_record_show_hero::get_type	src/event_record.cpp:793
+type_record_shroud	getType	get_type	0x8dcd4	renamed	claim	type_record_shroud::get_type	src/event_record.cpp:972
+type_record_teleport	getType	get_type	0x8caec	renamed	claim	type_record_teleport::get_type	src/event_record.cpp:225
+type_school_artifact	getValue	get_value	0x3687c	renamed	claim	type_school_artifact::get_value	src/ai_player.cpp:4675
+type_scouting_artifact	getValue	get_value	0x36258	renamed	claim	type_scouting_artifact::get_value	src/ai_player.cpp:4523
+type_shooter_bonus_artifact	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/ai_player.h:481
+type_spell_artifact	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/ai_player.h:473
+type_spellcaster_artifact	getValue	get_value	0x3659c	renamed	claim	type_spellcaster_artifact::get_value	src/ai_player.cpp:4618
+type_statue_of_legion_artifact	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/ai_player.h:502
+type_tome_artifact	getValue	get_value	0x36e28	renamed	claim	type_tome_artifact::get_value	src/ai_player.cpp:4771
+type_town_threat_checker	clearMarks	clear_marks	0x2de68	renamed	claim	type_town_threat_checker::clear_marks	src/ai_player.cpp:286
+type_town_threat_checker	isMarked	is_marked	0x2dfa0	renamed	claim	type_town_threat_checker::is_marked	src/ai_player.cpp:334
+type_town_threat_checker	markTown	mark_town	0x2dfa4	renamed	claim	type_town_threat_checker::mark_town	src/ai_player.cpp:341
+type_undead_king_cloak_artifact	getValue	get_value		renamed	hierarchy	type_scouting_artifact::getValue	include/ai_player.h:439
