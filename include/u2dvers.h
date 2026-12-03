@@ -10,7 +10,7 @@
 // pointer at +0; callers allocate four bytes for the object.
 class TFileVersionInfo {
 public:
-    char* m_data;
+    char* VersionData;
 
 public:
     TFileVersionInfo(const char* filename);

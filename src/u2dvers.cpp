@@ -11,11 +11,11 @@ TFileVersionInfo::TFileVersionInfo(const char* filename)
     unsigned long size = GetFileVersionInfoSizeA(
         const_cast<char*>(filename), &ignoredHandle);
     if (size > 0) {
-        m_data = new char[size];
-        if (m_data)
-            GetFileVersionInfoA(const_cast<char*>(filename), 0, size, m_data);
+        VersionData = new char[size];
+        if (VersionData)
+            GetFileVersionInfoA(const_cast<char*>(filename), 0, size, VersionData);
     } else {
-        m_data = NULL;
+        VersionData = NULL;
     }
 }
 
@@ -23,8 +23,8 @@ VA(0x005eedf0, 0xE)
 DC_ADDRESS(0x18e3b4, 0x4)
 TFileVersionInfo::~TFileVersionInfo()
 {
-    if (m_data)
-        delete[] m_data;
+    if (VersionData)
+        delete[] VersionData;
 }
 
 VA(0x005eee00, 0x265)
@@ -39,7 +39,7 @@ bool TFileVersionInfo::getVersionInfo(const char* name, std::string* buffer) con
     DATA(0x00643b40) static const char usEnglishAnsiBlock[] =
         "\\StringFileInfo\\040904e4\\";
     bool found = false;
-    if (m_data) {
+    if (VersionData) {
         std::string subBlock;
         subBlock = usEnglishUnicodeBlock;
         subBlock += name;
@@ -49,12 +49,12 @@ bool TFileVersionInfo::getVersionInfo(const char* name, std::string* buffer) con
         // buffer the caller copies out.
         void* value;
         unsigned int length;
-        found = VerQueryValueA(m_data, const_cast<char*>(subBlock.c_str()),
+        found = VerQueryValueA(VersionData, const_cast<char*>(subBlock.c_str()),
                 &value, &length) != 0;
         if (!found) {
             subBlock = usEnglishAnsiBlock;
             subBlock += name;
-            found = VerQueryValueA(m_data, const_cast<char*>(subBlock.c_str()),
+            found = VerQueryValueA(VersionData, const_cast<char*>(subBlock.c_str()),
                     &value, &length) != 0;
         }
 
