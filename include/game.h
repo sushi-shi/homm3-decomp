@@ -1393,7 +1393,7 @@ public:
     void randomizeHeroPool();
     void replaceRecruit(int playerPos, long recruitSlot);
     bool growCoverOfDarkness();
-    void initNewGame(int difficulty, int campaignMap,
+    void InitNewGame(int difficulty, int campaignMap,
                      NewSMapHeader* mapHeader, TAbstractFile* infile);
     void resetGame(int difficulty, int campaignMap, NewSMapHeader* defaultMapHeader);
 
@@ -1708,7 +1708,7 @@ public:
     // one).
     DC_ADDRESS(0x002f4c, 0x1c)
     int getNumMapLevels() { return worldMap.getNumLevels(); }
-    void showScenInfo();
+    void ShowScenInfo();
 
     // DC Game.h:1197. The Dreamcast keeps this header helper as a row;
     // retail expands the map's byte flag plus one at both cheat loops.
@@ -1718,8 +1718,8 @@ public:
     inline const std::vector<type_point>& getLithExits(long color) const;
     inline const std::vector<type_point>& getWhirlpools() const;
     NewmapCell* getCell(type_point point);
-    void getLossConditionText(char* rText);
-    void getVictoryConditionText(char* rText);
+    void GetLossConditionText(char* rText);
+    void GetVictoryConditionText(char* rText);
 
     // Accessor boundary inferred from the existing property interface and
     // external field operations; these additional names are project names.

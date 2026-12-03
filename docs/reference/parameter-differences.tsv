@@ -193,7 +193,7 @@ game::getNewHeroId	src/game.cpp:2053	0xa6cd4	count	TTownType alignment, THeroCla
 game::getPuzzleOrigin	src/game.cpp:10161	0xbc0c0	count	type_point *__$ReturnUdt	
 game::getRandomSpell	src/game.cpp:7866	0xb4e04	types	const int spell_level	const std::bitset<5> spellLevels
 game::getUndergroundGateExit	src/game.cpp:10020	0xbb490	count	type_point *__$ReturnUdt, const NewmapCell *cell	const NewmapCell * cell
-game::initNewGame	src/newgame.cpp:69	0x1034fc	count	NewSMapHeader *psMapHeaderDefault	int difficulty, int campaignMap, NewSMapHeader * mapHeader, TAbstractFile * infile
+game::InitNewGame	src/newgame.cpp:69	0x1034fc	count	NewSMapHeader *psMapHeaderDefault	int difficulty, int campaignMap, NewSMapHeader * mapHeader, TAbstractFile * infile
 game::loadGarrisonPool	src/game.cpp:821	0xa438c	count	void *infile	TAbstractFile * infile, int saveVersion
 game::loadHeroPool	src/game.cpp:1548	0xa5bf4	count	void *infile	TAbstractFile * infile, int saveVersion
 game::loadMap	src/game.cpp:5092	0xadb88	types	char *mapName	TAbstractFile * mapFile
@@ -206,7 +206,7 @@ game::recordHideHero	src/event_record.cpp:1109	0x8e148	count	hero *current_hero,
 game::recordShowHero	src/event_record.cpp:1127	0x8e1d0	types	hero *current_hero, char owner, type_point location, unsigned char is_boat	hero * who, signed char owner, type_point point, unsigned char reset
 game::setWeeklyRecruits	src/game.cpp:7381	0xb3e60	count	THeroID *recruits, TTownType alignment	int playerPos
 generator::grow	src/game.cpp:484	0xa3320	count		int unusedArg
-getAlignmentCount	src/newgame.cpp:24	0x103494	types	unsigned char legal_alignments	int legalAlignments
+get_alignment_count	src/newgame.cpp:24	0x103494	types	unsigned char legal_alignments	int legalAlignments
 getArtifactPurchasePrice	src/philai.cpp:1511	0x10d7b8	types	TArtifact artifact, long market_count, EGameResource &best_resource	TArtifact artifact, long marketCount, EGameResource * bestResource
 getCampaignName	src/campaignbrief.cpp:1279	0x5ab48	count	<no type> __$ReturnUdt	
 getEstimatedDamage	src/drawing.cpp:149	0x833b4	count	<no type> __$ReturnUdt, const army *currArmy, army *target, unsigned char ranged, long distance	const army * currentArmy, army * targetArmy, bool ranged, long distance
@@ -245,7 +245,7 @@ matchPuzzle	src/puzzlewindow.cpp:591	0x115be8	count	<no type> __$ReturnUdt, long
 minimumTerrainCost	src/findpath.cpp:209	0x9f154	count	const NewmapCell *cell, int points_left, TSkillMastery iPathfinding, TSkillMastery flying, TSkillMastery water_walking	const NewmapCell * cell, int pointsLeft, long pathfinding, long flying, long waterWalking, unsigned char hasNomad
 mouseManager::restoreUnderlying	src/mousemgr.cpp:478	0xff328	types	IDirectDrawSurface4 *surface, const tagRECT &dst_rect	IDirectDrawSurface * surface, const RECT & dstRect
 mouseManager::saveAndDraw	src/mousemgr.cpp:457	0xff268	types	IDirectDrawSurface4 *dst_surface, IDirectDrawSurface4 *save_surface, const tagRECT &dst_rect, int x, int y	IDirectDrawSurface * dstSurface, IDirectDrawSurface * saveSurface, const RECT & dstRect, int x, int y
-pickAlignment	src/newgame.cpp:39	0x1034b4	types	unsigned char legal_alignments, unsigned char getFirstAvail	int legalAlignments, bool getFirstAvail
+pick_alignment	src/newgame.cpp:39	0x1034b4	types	unsigned char legal_alignments, unsigned char getFirstAvail	int legalAlignments, bool getFirstAvail
 pickNextAlignment	src/singleselectionwindow.cpp:5461	0x10380c	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
 pickPrevAlignment	src/singleselectionwindow.cpp:5446	0x1037f8	types	unsigned char legal_alignments, TTownType type	int legalAlignments, TTownType type
 playerData::load	src/game.cpp:1246	0xa51b0	count	void *infile	TAbstractFile * infile, int saveVersion

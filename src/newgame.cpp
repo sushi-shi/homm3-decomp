@@ -21,7 +21,7 @@
 VA(0x005132b0, 0x1B)
 DC_ADDRESS(0x103494, 0x20)
 MAC_ADDRESS(0x132158, 0xc4)
-long getAlignmentCount(int legalAlignments)
+long get_alignment_count(int legalAlignments)
 {
     long count = 0;
     for (int i = 0; i < kNumTownTypes; ++i) {
@@ -36,9 +36,9 @@ long getAlignmentCount(int legalAlignments)
 VA(0x005132d0, 0x50)
 DC_ADDRESS(0x1034b4, 0x48)
 MAC_ADDRESS(0x13221c, 0x184)
-TTownType pickAlignment(int legalAlignments, bool getFirstAvail)
+TTownType pick_alignment(int legalAlignments, bool getFirstAvail)
 {
-    long count = getAlignmentCount(legalAlignments);
+    long count = get_alignment_count(legalAlignments);
     int which = 1;
 
     if (!getFirstAvail && count > 0)
@@ -66,7 +66,7 @@ const int g_setupPlayerPosComputer = 10;
 VA(0x00513320, 0x41A)
 DC_ADDRESS(0x1034fc, 0x2f8)
 MAC_ADDRESS(0x1323a0, 0x3bc)
-void game::initNewGame(int difficulty, int campaignMap,
+void game::InitNewGame(int difficulty, int campaignMap,
                        NewSMapHeader* mapHeader, TAbstractFile* infile)
 {
     int humanCount = 0;
@@ -106,7 +106,7 @@ void game::initNewGame(int difficulty, int campaignMap,
         } else {
             sSetup.handicap[slot] = 0;
 
-            sSetup.alignment[slot] = pickAlignment(
+            sSetup.alignment[slot] = pick_alignment(
                 this->sMapHeader.PlayerSlotAttributes[slot].m_legalAlignments, false);
             sSetup.playerPos[slot] = -1;
             sSetup.canFlipFromToComputer[slot] = -1;
@@ -145,7 +145,7 @@ void game::initNewGame(int difficulty, int campaignMap,
 VA(0x00513740, 0xBC)
 DC_ADDRESS(0x103824, 0x64)
 MAC_ADDRESS(0x13275c, 0x94)
-void game::showScenInfo()
+void game::ShowScenInfo()
 {
     if (gbInCampaign) {
         TCampaignBrief campaignBrief(false, true);
@@ -161,7 +161,7 @@ void game::showScenInfo()
 VA(0x00513800, 0x1D5)
 DC_ADDRESS(0x103888, 0x17e)
 MAC_ADDRESS(0x1327f0, 0x278)
-void game::getLossConditionText(char* rText)
+void game::GetLossConditionText(char* rText)
 {
     // Dreamcast lines 646, 655 and 662 retain TTextResource::operator[]
     // for the hero, time-limit and standard-loss text lookups.
@@ -204,7 +204,7 @@ void game::getLossConditionText(char* rText)
 VA(0x005139e0, 0x64C)
 DC_ADDRESS(0x103a08, 0x5ac)
 MAC_ADDRESS(0x132a68, 0x820)
-void game::getVictoryConditionText(char* rText)
+void game::GetVictoryConditionText(char* rText)
 {
     VictoryConditionStruct& victory = sMapHeader.m_victoryCondition;
     if (victory.Type != -1) {

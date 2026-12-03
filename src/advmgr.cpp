@@ -1511,7 +1511,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_I:
         gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-        gpGame->showScenInfo();
+        gpGame->ShowScenInfo();
         if (gpWindowManager->dialogReturn != SYSOPT_CAMPAIGN_BRIEF_RESTART)
             break;
         normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
@@ -9085,7 +9085,7 @@ void advManager::doAdventureOptions()
         gpGame->playRecordedEvents();
         break;
     case TAdventureOptionsWindow::VIEW_SCENARIO_ID:
-        gpGame->showScenInfo();
+        gpGame->ShowScenInfo();
         break;
     case TAdventureOptionsWindow::DIG_ID:
         processSearch(-1, -1, -1);

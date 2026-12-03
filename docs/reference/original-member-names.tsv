@@ -334,7 +334,7 @@ game	m_heroes	heroPool	documented	renamed	"Before normalization (Dreamcast)" not
 game	m_isTutorial	is_tutorial	normalized	renamed	DC CodeView member list of game	include/game.h:1104	20	9	
 game	m_marketArtifacts	marketArtifacts	normalized	renamed	DC CodeView member list of game	include/game.h:1082	20	3	
 game	m_mines	minePool	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1154	include/game.h:1155	64	8	
-game	m_month	month	normalized	renamed	DC CodeView member list of game	include/game.h:1079	13	6	local/param month in game::getLossConditionText; references other month in game::getLossConditionText
+game	m_month	month	normalized	renamed	DC CodeView member list of game	include/game.h:1079	13	6	local/param month in game::GetLossConditionText; references other month in game::GetLossConditionText
 game	m_newGameWin	newGameWin	normalized	renamed	DC CodeView member list of game	include/game.h:1023	0	0	
 game	m_numDeadPlayers	numDeadPlayers	normalized	renamed	DC CodeView member list of game	include/game.h:1070	5	2	
 game	m_numObelisks	numObelisks	normalized	renamed	DC CodeView member list of game	include/game.h:1170	14	3	
@@ -344,7 +344,7 @@ game	m_spellAllocInfo	spellAllocInfo	normalized	renamed	DC CodeView member list 
 game	m_towns	townPool	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1122	include/game.h:1123	91	11	
 game	m_ultimateRadius	ultimateRadius	normalized	renamed	DC CodeView member list of game	include/game.h:1089	11	2	
 game	m_viewFrame	viewFrame	normalized	renamed	DC CodeView member list of game	include/game.h:1189	1	1	
-game	m_week	week	normalized	renamed	DC CodeView member list of game	include/game.h:1078	23	6	local/param week in game::getLossConditionText; references other week in game::getLossConditionText
+game	m_week	week	normalized	renamed	DC CodeView member list of game	include/game.h:1078	23	6	local/param week in game::GetLossConditionText; references other week in game::GetLossConditionText
 game	m_worldMap	worldMap	normalized	renamed	DC CodeView member list of game	include/game.h:1110	92	17	
 garrison	m_garrisonArmy	garrisonArmy	normalized	renamed	DC CodeView member list of garrison	include/game.h:809	12	7	
 garrison	m_mapX	mapX	normalized	renamed	DC CodeView member list of garrison	include/game.h:816	8	4	

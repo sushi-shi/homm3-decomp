@@ -214,8 +214,8 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         663, 448, 83, 48, tempText, "smalfont.fnt", font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    gpGame->getVictoryConditionText(victoryText);
-    gpGame->getLossConditionText(lossText);
+    gpGame->GetVictoryConditionText(victoryText);
+    gpGame->GetLossConditionText(lossText);
     Widgets.push_back(new textWidget(
         453, 299, 288, 32, victoryText, "smalfont.fnt", font::WHITE, 100,
         font::VERT_CENTER_JUSTIFIED, 0, 8));

@@ -10225,7 +10225,7 @@ void game::resetGame(int difficulty, int campaignMap,
     gbGameOver = 0;
     g_buildAllBuildings = 0;
     setupOrigData();
-    initNewGame(difficulty, campaignMap, defaultMapHeader, NULL);
+    InitNewGame(difficulty, campaignMap, defaultMapHeader, NULL);
     g_turnDuration.clear();
     gbThisNetGotAdventureControl = 0;
     TSpellbookWindow::reset();

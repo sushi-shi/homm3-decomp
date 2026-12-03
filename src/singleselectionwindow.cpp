@@ -3342,7 +3342,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
     strcpy(m_localHeader.m_description, (*g_generalText)[GENERAL_TEXT_RANDOM_MAP_SCENARIO_DESCRIPTION]);
     m_localHeader.m_header = header;
 
-    gpGame->initNewGame(gpGame->sSetup.difficulty, 0, &header, NULL);
+    gpGame->InitNewGame(gpGame->sSetup.difficulty, 0, &header, NULL);
     m_localHeader.m_setup = gpGame->sSetup;
     m_currentHeader = &m_localHeader;
 
@@ -4121,7 +4121,7 @@ int TSingleSelectionWindow::getHeader(char* dir, char* filename, GameSelectionHe
 
     const SGameSetupOptions* setup;
     if (!loadMode && !saveGameMode) {
-        gpGame->initNewGame(1, 0, NULL, NULL);
+        gpGame->InitNewGame(1, 0, NULL, NULL);
         if (!gpGame->sSetup.bThisFileInitialized)
             return 1;
         header->m_header = gpGame->sMapHeader;
@@ -6383,7 +6383,7 @@ void TSingleSelectionWindow::updatePlayerPositions(bool updateCurPlayer)
                     gpGame->sSetup.alignment[i] =
                         m_currentHeader->m_setup.alignment[i];
                 else if (gpGame->sSetup.playerPos[i] >= 0)
-                    gpGame->sSetup.alignment[i] = pickAlignment(
+                    gpGame->sSetup.alignment[i] = pick_alignment(
                         gpGame->sMapHeader.PlayerSlotAttributes[i]
                             .m_legalAlignments, false);
             }
@@ -7996,7 +7996,7 @@ bool TSingleSelectionWindow::hasMultipleTowns(int gamePos)
         &mp->PlayerSlotAttributes[gamePos];
     if (slotAtt->m_hasRandomAlignment)
         return 0;
-    long alignmentCount = getAlignmentCount(
+    long alignmentCount = get_alignment_count(
         static_cast<unsigned short>(slotAtt->m_legalAlignments));
     if (alignmentCount > 1)
         return 1;
@@ -8128,7 +8128,7 @@ TTownType TSingleSelectionWindow::getDisplayTown(int gamePos)
         &gpGame->sMapHeader.PlayerSlotAttributes[gamePos];
     if (slotAtt->m_hasRandomAlignment || hasMultipleTowns(gamePos))
         return static_cast<TTownType>(player->m_townIndex) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    return pickAlignment(
+    return pick_alignment(
         static_cast<unsigned short>(slotAtt->m_legalAlignments), true);
 }
 

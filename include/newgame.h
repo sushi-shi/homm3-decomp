@@ -7,14 +7,14 @@
 // (TCampaignBrief::RESTART_ID) and latches the main loop's restart command
 // (TMainMenu::RESTART_ID, 107) into gGameCommand (global.h). The tree used
 // to call these EXIT and QUIT: our naming error. A copy of those two
-// domains, kept while showScenInfo is below its MAX.
+// domains, kept while ShowScenInfo is below its MAX.
 enum ENewGameDialogCommand {
     NEWGAME_CAMPAIGN_BRIEF_RESTART = 111,
     NEWGAME_COMMAND_RESTART = 107
 };
 
-long getAlignmentCount(int legalAlignments);
-TTownType pickAlignment(int legalAlignments,
+long get_alignment_count(int legalAlignments);
+TTownType pick_alignment(int legalAlignments,
                          bool getFirstAvail);
 
 // Complete keeps these ordinary definitions in singleselectionwindow.cpp,

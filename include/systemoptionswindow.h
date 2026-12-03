@@ -28,8 +28,8 @@ enum ESystemOptionsCommand {
     SYSOPT_RESTART = 107,
     SYSOPT_MAIN_MENU = 108,
     // 111 is TCampaignBrief::RESTART_ID (Dreamcast CodeView): the campaign
-    // brief that game::showScenInfo shows replies with it, and both
-    // advManager::ProcessKeyPress (after showScenInfo) and ProcessDeSelect
+    // brief that game::ShowScenInfo shows replies with it, and both
+    // advManager::ProcessKeyPress (after ShowScenInfo) and ProcessDeSelect
     // (after the adventure options' View Scenario) answer it with the
     // restart confirm, latching SYSOPT_RESTART on accept.
     SYSOPT_CAMPAIGN_BRIEF_RESTART = 111

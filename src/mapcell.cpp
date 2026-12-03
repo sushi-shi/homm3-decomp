@@ -2759,7 +2759,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
                  || g_videoGameState == GAME_CONTEXT_COMPLETE)
                 && gpGame->m_gameVersion >= GAME_VERSION_AB)
                 legalAlignments = 0x1ff;
-            tempTown.townType = pickAlignment(legalAlignments, false);
+            tempTown.townType = pick_alignment(legalAlignments, false);
         } else {
             tempTown.townType = gpGame->sSetup.alignment[tempTown.playerOwner];
         }
@@ -3128,7 +3128,7 @@ void NewfullMap::resolveRandomDwellings()
             }
             alignment = gpGame->townExtraPool[townIndex].townType;
         } else {
-            alignment = pickAlignment(dwelling.m_factionMask, false);
+            alignment = pick_alignment(dwelling.m_factionMask, false);
         }
 
         TCreatureType creature = gDwellingType[alignment][random(dwelling.m_minLevel, dwelling.m_maxLevel)];
