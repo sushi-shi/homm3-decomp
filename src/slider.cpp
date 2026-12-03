@@ -178,7 +178,7 @@ void slider::KeyAccel(int x1, int x2, int x3, int x4, int key)
     draw();
     unsigned long repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
     while (GameTime::ElapsedSince(repeatTime) <= 0) {
-        pollSound();
+        PollSound();
         Process1WindowsMessage();
         repeatTime = glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT];
     }
@@ -260,7 +260,7 @@ int slider::main(message& msg)
             if (msg.id == MESSAGE_LEFT_BUTTON_UP
                 || msg.id == MESSAGE_RIGHT_BUTTON_UP)
                 break;
-            pollSound();
+            PollSound();
             gpMouseManager->main(msg);
             if (msg.id == MESSAGE_MOUSE_MOVE) {
                 clickX = msg.codeX - parentWindow->x;

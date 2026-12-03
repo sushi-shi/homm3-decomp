@@ -137,7 +137,7 @@ MAC_ADDRESS(0x21e638, 0xb8)
 static int campaignSetSodHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_SHADOW_OF_DEATH_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -157,7 +157,7 @@ MAC_ADDRESS(0x21e6f0, 0xb8)
 static int campaignSetArmHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_ARMAGEDDONS_BLADE_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -177,7 +177,7 @@ MAC_ADDRESS(0x21e7a8, 0xb8)
 static int campaignSetCusHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_CUSTOM_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -197,7 +197,7 @@ MAC_ADDRESS(0x21e860, 0xb8)
 static int campaignSetExitHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_EXIT_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -217,7 +217,7 @@ MAC_ADDRESS(0x21e918, 0xb8)
 static int campaignSetRoeHandler(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_SET_RESTORATION_OF_ERATHIA_HELP),
             NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return MESSAGE_DISPATCH_CONSUME;
@@ -247,7 +247,7 @@ int TCampaignSetWindow::handleMessage(message& msg)
 {
     unsigned char hoverChanged = 0;
 
-    pollSound();
+    PollSound();
 
     if (msg.id == MESSAGE_MOUSE_MOVE) {
         int hovered = findWidget(msg.mouseX, msg.mouseY);

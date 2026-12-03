@@ -258,7 +258,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     HideText();

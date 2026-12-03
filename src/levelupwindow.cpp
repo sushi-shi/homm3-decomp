@@ -197,7 +197,7 @@ int TLevelUpWindow::windowHandler(message& msg)
         }
     }
 
-    pollSound();
+    PollSound();
 
     unsigned long deadline = giDialogTimeout;
     if (deadline && GameTime::IsPast(deadline)) {
@@ -257,14 +257,14 @@ int TLevelUpWindow::windowHandler(message& msg)
             switch (msg.codeY) {
             case SKILLICON_1_ID:
             case SKILLBORDER_1_ID:
-                normalDialog(
+                NormalDialog(
                     akSSkillTraits[g_levelUpWindow->left_skill / 3 - 1]
                         .m_levelNames[g_levelUpWindow->left_skill % 3],
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             case SKILLICON_2_ID:
             case SKILLBORDER_2_ID:
-                normalDialog(
+                NormalDialog(
                     akSSkillTraits[g_levelUpWindow->right_skill / 3 - 1]
                         .m_levelNames[g_levelUpWindow->right_skill % 3],
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

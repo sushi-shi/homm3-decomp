@@ -185,7 +185,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     // DC 130..136 send the status bits directly: the Dreamcast compiler
@@ -347,7 +347,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
     if (result)
         return result;
 
-    pollSound();
+    PollSound();
 
     bool exitFlag = false;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
@@ -358,7 +358,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
             int id = msg.codeY;
             int helpID = convertID2HelpID(id);
             if (helpID >= 0)
-                normalDialog(gSystemOptionsHelp[helpID].RightClick,
+                NormalDialog(gSystemOptionsHelp[helpID].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     }
@@ -388,7 +388,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                 if (id == TMainMenu::LOAD_GAME_ID || id == TMainMenu::MAIN_MENU_ID ||
                     id == TMainMenu::QUIT_ID)
                 {
-                    normalDialog(
+                    NormalDialog(
                         (*g_generalText)[GENERAL_TEXT_UNSAVED_GAME_COMMAND_CONFIRM],
                         NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
@@ -487,7 +487,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     {
                         if (!gConfig.musicOn && !gpSoundManager->ds)
                         {
-                            normalDialog(
+                            NormalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
                                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                             return MESSAGE_DISPATCH_CONSUME;
@@ -523,7 +523,7 @@ int TSystemOptionsWindow::windowHandler(message& msg)
                     {
                         if (!gConfig.soundOn && !gpSoundManager->ds)
                         {
-                            normalDialog(
+                            NormalDialog(
                                 (*g_generalText)[GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE],
                                 MESSAGE_DISPATCH_CONSUME, -1, -1, -1, 0, -1, 0, -1, 0,
                                 -1, 0);

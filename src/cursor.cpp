@@ -276,7 +276,7 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell, bool b
         && (iOrigX != curr->mapX || iOrigY != curr->mapY)) {
         if (!((curr->flags & hero::HERO_FLAG_IN_BOAT)
               && returnCell && returnCell->type == ANCHOR_POINT)
-            && (getMapExtra(curr->mapX, curr->mapY, curr->mapZ) & MAP_EXTRA_MONSTER)
+            && (GetMapExtra(curr->mapX, curr->mapY, curr->mapZ) & MAP_EXTRA_MONSTER)
             && (!returnCell || returnCell->type != BOAT)) {
             if (!curr->isFlying(false) || standEnd
                 || curr->getTarget() == curr->getLocation())
@@ -970,7 +970,7 @@ void advManager::OnDeadPlayer(CMapChange* pMapChange)
     CMCDeadPlayer* change = static_cast<CMCDeadPlayer*>(pMapChange);
     sprintf(gText, (*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
             gpGame->getPlayerName(change->m_playerPos));
-    normalDialog(gText,
+    NormalDialog(gText,
         NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, change->m_playerPos,
                  -1, -1, -1, 5000, -1, 0);
 }

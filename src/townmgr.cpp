@@ -889,7 +889,7 @@ townObject::townObject(int iTownType, int iObjPos, const char* basename)
     if (iObjPos != -1) {
         objBorder = new border(x, y, w, h, iObjPos, 1);
         if (!objBorder)
-            memError();
+            MemError();
     }
 
     const char* maskFileName = g_townObjectNames[iTownType][iObjPos];
@@ -1341,7 +1341,7 @@ TTownScreenWindow::TTownScreenWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
         ++it;
     }
 }
@@ -1618,11 +1618,11 @@ int townManager::open(int newPriority)
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:2733
     startMouseThread();
     gpGame->checkHeroConsistency();
-    pollSound();
+    PollSound();
 
     townWindow = new TTownScreenWindow;
     if (!townWindow)
-        memError();
+        MemError();
 
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] = GameTime::Get() + 150;
     objToBuild = -1;
@@ -1788,7 +1788,7 @@ void TTownScreenWindow::bonusRightClick(long id)
         int popupX = w->x + w->width;
         int popupY = w->y;
         const char* popupText = w->get_rclick_text();
-        normalDialog(popupText,
+        NormalDialog(popupText,
             NORMAL_DIALOG_POPUP, popupX, popupY,
             RES_MONSTER, creature, -1, 0, -1, 0, -1, 0);
     }
@@ -1904,7 +1904,7 @@ void townManager::setupTown(bool fade)
                     currTown->townType, objToLoad,
                     g_townBuildingSprites[currTown->townType][objToLoad]);
                 if (!objects[numObjects])
-                    memError();
+                    MemError();
                 if (objects[numObjects]->objBorder) {
                     if (!(currTown->HasBuilding(objToLoad, false))) {
                         objects[numObjects]->objBorder->status
@@ -1996,7 +1996,7 @@ void townManager::newStrips()
             garrisonHero, &garrisonHero->heroArmy,
             0x64, 0, townWindow);
         if (!garrisonStrip)
-            memError();
+            MemError();
     } else {
         garrisonStrip = new strip(
             0xf1, 0x183, 0, 0xa1,
@@ -2004,7 +2004,7 @@ void townManager::newStrips()
             &currTown->get_army(),
             0x64, 0, townWindow);
         if (!garrisonStrip)
-            memError();
+            MemError();
     }
 
     if (currTown->occupyingHero != -1) {
@@ -2015,7 +2015,7 @@ void townManager::newStrips()
             visitingHero, &visitingHero->heroArmy,
             0x7c, 0, townWindow);
         if (!heroStrip)
-            memError();
+            MemError();
         if (currTown->HasBuilding(MAGE_GUILD_ID, true))
             currTown->GiveSpells(NULL);
     } else {
@@ -2023,7 +2023,7 @@ void townManager::newStrips()
             0xf1, 0x1e3, 1, 0xa2, -1,
             gpGame->getLocalPlayerGamePos(), NULL, NULL, -1, 0, townWindow);
         if (!heroStrip)
-            memError();
+            MemError();
     }
 
     destStrip = NULL;
@@ -2714,7 +2714,7 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     SetWinText(this, 14);
@@ -2819,22 +2819,22 @@ int TThievesGuildWindow::windowHandler(message& msg)
                     switch (msg.codeY) {
                     case RANK_A0: case RANK_A1: case RANK_A2: case RANK_A3:
                     case RANK_A4: case RANK_A5: case RANK_A6: case RANK_A7:
-                        normalDialog(gStatDesc[0], NORMAL_DIALOG_POPUP, -1, -1,
+                        NormalDialog(gStatDesc[0], NORMAL_DIALOG_POPUP, -1, -1,
                                      -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
                     case RANK_B0: case RANK_B1: case RANK_B2: case RANK_B3:
                     case RANK_B4: case RANK_B5: case RANK_B6: case RANK_B7:
-                        normalDialog(gStatDesc[1], NORMAL_DIALOG_POPUP, -1, -1,
+                        NormalDialog(gStatDesc[1], NORMAL_DIALOG_POPUP, -1, -1,
                                      -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
                     case RANK_C0: case RANK_C1: case RANK_C2: case RANK_C3:
                     case RANK_C4: case RANK_C5: case RANK_C6: case RANK_C7:
-                        normalDialog(gStatDesc[2], NORMAL_DIALOG_POPUP, -1, -1,
+                        NormalDialog(gStatDesc[2], NORMAL_DIALOG_POPUP, -1, -1,
                                      -1, 0, -1, 0, -1, 0, -1, 0);
                         return MESSAGE_DISPATCH_CONSUME;
                     }
                 } else {
-                    normalDialog(gStatDesc[3], NORMAL_DIALOG_POPUP, -1, -1,
+                    NormalDialog(gStatDesc[3], NORMAL_DIALOG_POPUP, -1, -1,
                                  -1, 0, -1, 0, -1, 0, -1, 0);
                     return MESSAGE_DISPATCH_CONSUME;
                 }
@@ -3130,7 +3130,7 @@ THallWindow::THallWindow(int which)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -3306,7 +3306,7 @@ TMageGuildWindow::TMageGuildWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -3426,7 +3426,7 @@ int TMageGuildWindow::windowHandler(message& msg)
                 int column = slot % 6;
                 if (thisTown->townType == TOWN_CONFLUX
                     && thisTown->HasBuilding(HOLY_GRAIL_ID, true)) {
-                    normalDialog(
+                    NormalDialog(
                         format_string(
                             g_generalText->GetText(GENERAL_TEXT_ARTIFACT_MAKES_ALL_SPELLS_AVAILABLE_FORMAT),
                             GetBuildingName(TOWN_CONFLUX, HOLY_GRAIL_ID))
@@ -3438,7 +3438,7 @@ int TMageGuildWindow::windowHandler(message& msg)
                 if (column >= thisTown->maxTownSpellAvailable[level])
                     return 1;
                 int spell = thisTown->townSpells[level][column];
-                normalDialog(akSpellTraits[spell].m_description[0],
+                NormalDialog(akSpellTraits[spell].m_description[0],
                              qualifier ? NORMAL_DIALOG_POPUP
                                        : NORMAL_DIALOG_DEFAULT,
                              -1, -1, RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
@@ -3503,18 +3503,18 @@ void townManager::handleMageGuildClick()
             && currentHero->id == eHeroSolmyr
             && gpGame->sCampaign.iCurrentCampaign
                    == CAMPAIGN_YOG) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_YOG_REJECTS_MAGIC),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
         if (g_currentPlayer->resources[GOLD] < 500) {
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_SPELLBOOK_CANNOT_AFFORD),
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 0, -1, 0, -1, 0,
                 -1, 0);
             return;
         }
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_SPELLBOOK_PURCHASE_PROMPT),
             NORMAL_DIALOG_YESNO, -1, -1, RES_ARTIFACT, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
@@ -3526,7 +3526,7 @@ void townManager::handleMageGuildClick()
 
     dialogWindow = new TMageGuildWindow();
     if (!dialogWindow)
-        memError();
+        MemError();
     setupMage(dialogWindow);
 
     createPopupBank(dialogWindow);
@@ -3713,7 +3713,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     message msg;
@@ -3738,12 +3738,12 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
                                          garrison_owner, garrison_owner, NULL,
                                          &garrison_army, 100, 0, this);
     if (!gpTownManager->garrisonStrip)
-        memError();
+        MemError();
     gpTownManager->heroStrip = new strip(x + 28, y + 222, 1, 162,
                                          inHero->portrait, inHero->playerOwner,
                                          inHero, &inHero->heroArmy, 124, 0, this);
     if (!gpTownManager->heroStrip)
-        memError();
+        MemError();
 
     gpTownManager->currTown = NULL;
     gpTownManager->destStrip = NULL;
@@ -4154,7 +4154,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     if (!g_currentPlayer->isLocalHuman())
@@ -4209,7 +4209,7 @@ MAC_ADDRESS(0x1cdf9c, 0x9c)
 void TBlacksmithWindow::setRightClickText(int codeY)
 {
     type_artifact artifact = g_blacksmithArtifacts[m_townType];
-    normalDialog(artifact.getDescription().c_str(), NORMAL_DIALOG_POPUP, -1, 28,
+    NormalDialog(artifact.getDescription().c_str(), NORMAL_DIALOG_POPUP, -1, 28,
                  -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
@@ -4310,14 +4310,14 @@ void doBlacksmith(int heroID, int type)
 {
     if (heroID == -1) {
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT), gNeutralBuildingNames[16]);
-        normalDialog(gText,
+        NormalDialog(gText,
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
 
     g_blacksmithWindow = new TBlacksmithWindow(heroID, type);
     if (!g_blacksmithWindow)
-        memError();
+        MemError();
     g_blacksmithWindow->doModal(false);
     delete g_blacksmithWindow;
 
@@ -4332,7 +4332,7 @@ void doBlacksmith(int heroID, int type)
             g_currentPlayer->resources[GOLD] -= cost[i];
         sprintf(gText, g_townCommand[31],
                 akCreatureTypeTraits[g_blacksmithMachines[type]].m_name);
-        normalDialog(gText,
+        NormalDialog(gText,
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 }
@@ -4395,7 +4395,7 @@ TShipWindow::TShipWindow(int townType)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     if (!g_currentPlayer->isLocalHuman())
@@ -4527,7 +4527,7 @@ void doShipyard(int type)
 {
     g_shipWindow = new TShipWindow(type);
     if (!g_shipWindow)
-        memError();
+        MemError();
     g_shipWindow->doModal(false);
     delete g_shipWindow;
 }
@@ -4539,7 +4539,7 @@ void townManager::doHall()
 {
     dialogWindow = new THallWindow(currTown->townType);
     if (!dialogWindow)
-        memError();
+        MemError();
     SetupCastle(dialogWindow, 0);
 
     createPopupBank(dialogWindow);
@@ -4584,11 +4584,11 @@ void townManager::doPortalOfSummoning()
                                         eCreatureNone, NULL, eCreatureNone, NULL,
                                         eCreatureNone, NULL);
         if (!g_recruitUnit)
-            memError();
+            MemError();
         gpExec->DoDialog(g_recruitUnit);
         delete g_recruitUnit;
     } else {
-        normalDialog(g_townCommand[30],
+        NormalDialog(g_townCommand[30],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 }
@@ -4648,7 +4648,7 @@ MAC_ADDRESS(0x1cfaf8, 0xd4)
 void townManager::showBuildingInfo(int buildingId, unsigned char rightClick)
 {
     std::string info(getBuildingInfo(currTown, buildingId, 1, 1));
-    normalDialog(info.c_str(),
+    NormalDialog(info.c_str(),
                  rightClick ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT, -1, -1,
                  currTown->townType + 0x16, buildingId,
                  -1, 0, -1, 0, -1, 0);
@@ -4735,7 +4735,7 @@ void townManager::doSkeletonTransformer()
 
 // Accepting the offer does NOT open the hall. The confirm arm consumes
 // the artifact, builds the Grail and returns - the grail-win check
-// tail-calls checkEndGame(0) and both arms leave through the plain epilogue, so
+// tail-calls CheckEndGame(0) and both arms leave through the plain epilogue, so
 // DoHall is unreachable from inside it. Only the refuse arm, the
 // already-built arm and the not-a-grail-carrier arm reach the page.
 
@@ -4757,17 +4757,17 @@ void townManager::handleHallClick()
         && !(currTown->HasBuilding(HOLY_GRAIL_ID, false))
         && g_currentPlayer->isLocalHuman()) {
         if (currTown->is_legal_building(HOLY_GRAIL_ID)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 townHero->removeArtifact(eArtifactHolyGrail);
                 buildObj(HOLY_GRAIL_ID);
                 if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
-                    checkEndGame(0);
+                    CheckEndGame(0);
                 return;
             }
         } else if (!gpGame->bGrailAsked) {
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_GRAIL_TOWN_LACKS_FAITH),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             gpGame->bGrailAsked = 1;
@@ -4827,10 +4827,10 @@ void townManager::drawTown(int update, int incFrame, bool drawHotspots)
                    WINDOW_SCREEN_WIDTH * WINDOW_SCREEN_HEIGHT
                        * sizeof(townWindow->zBuffer[0]));
     panorama->Draw2();
-    pollSound();
+    PollSound();
     for (int i = 0; i < numObjects; i++) {
         objects[i]->draw(incFrame, drawHotspots);
-        pollSound();
+        PollSound();
     }
     if (update)
         gpWindowManager->UpdateScreen(0, 0, 800, 374);
@@ -4935,7 +4935,7 @@ int townManager::main(message& msg)
                     g_recruitUnit = new recruitUnit(
                         currTown, code - DWELLING_0_ID, 1);
                     if (!g_recruitUnit)
-                        memError();
+                        MemError();
                     gpExec->DoDialog(g_recruitUnit);
                     delete g_recruitUnit;
                     redrawTownScreen();
@@ -4955,7 +4955,7 @@ int townManager::main(message& msg)
                                           [code - HORDE_ID],
                         1);
                     if (!g_recruitUnit)
-                        memError();
+                        MemError();
                     gpExec->DoDialog(g_recruitUnit);
                     delete g_recruitUnit;
                     redrawTownScreen();
@@ -4975,7 +4975,7 @@ int townManager::main(message& msg)
                                            [code - HORDE_2_ID],
                         1);
                     if (!g_recruitUnit)
-                        memError();
+                        MemError();
                     gpExec->DoDialog(g_recruitUnit);
                     delete g_recruitUnit;
                     redrawTownScreen();
@@ -5012,7 +5012,7 @@ int townManager::main(message& msg)
                 else {
                     TCastleWindow* castleWin = new TCastleWindow;
                     if (!castleWin)
-                        memError();
+                        MemError();
                     setupWell(castleWin);
                     castleWin->CastleBank =
                         new TResourceDisplay(castleWin, true);
@@ -5070,7 +5070,7 @@ int townManager::main(message& msg)
                             }
                         }
                     } else {
-                        normalDialog(g_generalText->GetText(GENERAL_TEXT_BOAT_BUILD_BLOCKED), 1, 208, 40,
+                        NormalDialog(g_generalText->GetText(GENERAL_TEXT_BOAT_BUILD_BLOCKED), 1, 208, 40,
                                      -1, 0, -1, 0, -1, 0, -1, 0);
                     }
                     gpWindowManager->BroadcastMessage(
@@ -5097,7 +5097,7 @@ int townManager::main(message& msg)
                     sprintf(cTemp,
                             getBuildingInfo(currTown, MARKETPLACE_SILO_ID,
                                             1, 1));
-                    normalDialog(cTemp, 1, -1, -1, currTown->townType + 0x16,
+                    NormalDialog(cTemp, 1, -1, -1, currTown->townType + 0x16,
                                  MARKETPLACE_SILO_ID, -1, 0, -1, 0, -1, 0);
                 }
                 break;
@@ -5140,7 +5140,7 @@ int townManager::main(message& msg)
                         break;
                     case TOWN_INFERNO:
                         if (currTown->occupyingHero == -1)
-                            normalDialog(g_generalText->GetText(GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY), 1,
+                            NormalDialog(g_generalText->GetText(GENERAL_TEXT_TOWN_GATE_VISITING_HERO_ONLY), 1,
                                          -1, -1, -1, 0, -1, 0, -1, 0,
                                          -1, 0);
                         else
@@ -5163,7 +5163,7 @@ int townManager::main(message& msg)
                         strcpy(cTemp,
                                getBuildingInfo(currTown, EXTRA_1_ID,
                                                1, 1));
-                        normalDialog(cTemp, 1, -1, -1,
+                        NormalDialog(cTemp, 1, -1, -1,
                                      currTown->townType + 0x16, EXTRA_1_ID,
                                      -1, 0, -1, 0, -1, 0);
                         break;
@@ -5182,7 +5182,7 @@ int townManager::main(message& msg)
                         strcpy(cTemp,
                                getBuildingInfo(currTown, EXTRA_2_ID,
                                                1, 1));
-                        normalDialog(cTemp, 1, -1, -1,
+                        NormalDialog(cTemp, 1, -1, -1,
                                      currTown->townType + 0x16, EXTRA_2_ID,
                                      -1, 0, -1, 0, -1, 0);
                     }
@@ -5205,7 +5205,7 @@ int townManager::main(message& msg)
                         strcpy(cTemp,
                                getBuildingInfo(currTown, SPECIAL_BUILDING_ID,
                                                1, 1));
-                        normalDialog(cTemp, 1, -1, -1,
+                        NormalDialog(cTemp, 1, -1, -1,
                                      currTown->townType + 0x16,
                                      SPECIAL_BUILDING_ID, -1, 0, -1, 0, -1, 0);
                         break;
@@ -5216,11 +5216,11 @@ int townManager::main(message& msg)
                 if (rclick) {
 building_popup:
                     strcpy(cTemp, getBuildingInfo(currTown, code, 1, 1));
-                    normalDialog(cTemp, 4, -1, -1, currTown->townType + 0x16,
+                    NormalDialog(cTemp, 4, -1, -1, currTown->townType + 0x16,
                                  code, -1, 0, -1, 0, -1, 0);
                 } else {
                     strcpy(cTemp, getBuildingInfo(currTown, code, 1, 1));
-                    normalDialog(cTemp, 1, -1, -1, currTown->townType + 0x16,
+                    NormalDialog(cTemp, 1, -1, -1, currTown->townType + 0x16,
                                  code, -1, 0, -1, 0, -1, 0);
                 }
                 break;
@@ -5267,10 +5267,10 @@ building_popup:
                 strcpy(cTemp,
                        gAdventureWindowHelp[code - 0x89].RightClick);
                 if (rclick)
-                    normalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
+                    NormalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 else
-                    normalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
+                    NormalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 break;
             case TResourceDisplay::WOOD_ICON_ID:
@@ -5287,10 +5287,10 @@ building_popup:
                                - TResourceDisplay::
                                      WOOD_ICON_ID]].RightClick);
                 if (rclick)
-                    normalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
+                    NormalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 else
-                    normalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
+                    NormalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 break;
             case TResourceDisplay::WOOD_ID:
@@ -5307,10 +5307,10 @@ building_popup:
                                code
                                - TResourceDisplay::WOOD_ID]].RightClick);
                 if (rclick)
-                    normalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
+                    NormalDialog(cTemp, 4, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 else
-                    normalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
+                    NormalDialog(cTemp, 1, -1, -1, -1, 0, -1, 0, -1, 0,
                                  -1, 0);
                 break;
             case TTownScreenWindow::HALL_ICON_ID:
@@ -5326,7 +5326,7 @@ building_popup:
                         building = HALL_CAPITOL_ID;
                     strcpy(cTemp,
                            getBuildingInfo(currTown, building, 1, 1));
-                    normalDialog(cTemp, 4, -1, -1, currTown->townType + 0x16,
+                    NormalDialog(cTemp, 4, -1, -1, currTown->townType + 0x16,
                                  building, -1, 0, -1, 0, -1, 0);
                 }
                 break;
@@ -5335,7 +5335,7 @@ building_popup:
                     if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
                         strcpy(cTemp, getBuildingInfo(currTown,
                                                      CASTLE_FORT_ID, 1, 1));
-                        normalDialog(cTemp, 4, -1, -1,
+                        NormalDialog(cTemp, 4, -1, -1,
                                      currTown->townType + 0x16,
                                      CASTLE_FORT_ID, -1, 0, -1, 0, -1, 0);
                     } else if (currTown->HasBuilding(CASTLE_CITADEL_ID,
@@ -5343,7 +5343,7 @@ building_popup:
                         strcpy(cTemp,
                                getBuildingInfo(currTown,
                                                CASTLE_CITADEL_ID, 1, 1));
-                        normalDialog(cTemp, 4, -1, -1,
+                        NormalDialog(cTemp, 4, -1, -1,
                                      currTown->townType + 0x16,
                                      CASTLE_CITADEL_ID, -1, 0, -1, 0,
                                      -1, 0);
@@ -5352,7 +5352,7 @@ building_popup:
                         strcpy(cTemp,
                                getBuildingInfo(currTown,
                                                CASTLE_CASTLE_ID, 1, 1));
-                        normalDialog(cTemp, 4, -1, -1,
+                        NormalDialog(cTemp, 4, -1, -1,
                                      currTown->townType + 0x16,
                                      CASTLE_CASTLE_ID, -1, 0, -1, 0,
                                      -1, 0);
@@ -5710,7 +5710,7 @@ void townManager::moveHeroToGarrison()
     if (!player->addGarrisonHero(currTown)) {
         // General text 276 - the refusal this page prints when the
         // garrison will not take the hero.
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_NO_ROOM),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_NO_ROOM),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -5741,13 +5741,13 @@ void townManager::moveHeroFromGarrison()
     if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
         std::string text;
         text = format_string(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_LIMIT_FORMAT), player->numHeroes);
-        normalDialog(text.c_str(),
+        NormalDialog(text.c_str(),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
 
     if (currTown->get_army().GetNumArmies() == 0) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_NEEDS_ARMY),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_TOWN_HERO_NEEDS_ARMY),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -5877,7 +5877,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     if (gbRemoteOn && !g_currentPlayer->isLocalHuman()
@@ -6102,7 +6102,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int bQuickView)
 
     TBuyBuildWindow* window = new TBuyBuildWindow(0xca, 0x28, buildingId);
     if (window == NULL)
-        memError();
+        MemError();
 
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -6120,7 +6120,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int bQuickView)
             resourceY[numResources - 1][i] + 40, 68, 20, gText,
             "smalfont.fnt", font::PRIMARY, -1, 1, 0, 8);
         if (amountText == NULL)
-            memError();
+            MemError();
         window->Widgets.push_back(amountText);
         window->AddWidget(amountText, -1);
 
@@ -6129,7 +6129,7 @@ int townManager::buyBuild(int buildingId, int infoOnly, int bQuickView)
             resourceY[numResources - 1][i], thisWidth, 32, -1,
             "Resource.def", resources[i], 0, false, 0, 0x10);
         if (icon == NULL)
-            memError();
+            MemError();
         window->Widgets.push_back(icon);
         window->AddWidget(icon, -1);
     }
@@ -6263,7 +6263,7 @@ void townManager::cycleOutline(const int objectIndex, const int x, const int y,
         drawTown(0, 1, true);
 
         gpWindowManager->UpdateScreen(x, y, w, h);
-        pollSound();
+        PollSound();
         GameTime::DelayTil(nextFrame);
     }
 
@@ -6380,7 +6380,7 @@ void townManager::buildObj(int buildingId)
     }
 
     WaitEndSample(sample, -1);
-    pollSound();
+    PollSound();
     g_outlinedTownObjectId = -1;
     objToBuild = -1;
     gpWindowManager->BroadcastMessage(MESSAGE_WIDGET,
@@ -6527,7 +6527,7 @@ TTavernWindow::TTavernWindow(int x2, int y2)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -6658,7 +6658,7 @@ int TTavernWindow::windowHandler(message& msg)
             case THIEVES_GUILD_BUTTON_ID:
                 g_thievesGuildWindow = new TThievesGuildWindow(-1);
                 if (!g_thievesGuildWindow)
-                    memError();
+                    MemError();
                 VideoPause();
                 g_thievesGuildWindow->doModal(false);
                 VideoResume();
@@ -6784,7 +6784,7 @@ static unsigned char doTavern()
     castleOpen = 1;
     g_tavernWindow = new TTavernWindow(0xca, 0x30);
     if (!g_tavernWindow)
-        memError();
+        MemError();
     SetWinText(g_tavernWindow, 0x16);
 
     message msg;
@@ -6907,7 +6907,7 @@ void townManager::doTownTavern()
                           gpGame->getLocalPlayerGamePos(), g_tavernHero,
                           &g_tavernHero->heroArmy, 0x7c, 0, townWindow);
     if (!heroStrip)
-        memError();
+        MemError();
 
     SAMPLE2 sample = LoadPlaySample("buildtwn.82M");
     divideStatus = 0;
@@ -6937,7 +6937,7 @@ void townManager::doTownGate()
 {
     TTownGateWindow* gateWindow = new TTownGateWindow(false);
     if (gateWindow == NULL)
-        memError();
+        MemError();
 
     playerData* player = gpGame->getLocalPlayer();
     SetWinText(gateWindow, 24);
@@ -7000,7 +7000,7 @@ void townManager::moveHero(town* fromTown, town* toTown)
 // own two unbraced arms. Retail likewise stores castleType in each arm; a
 // single value-ternary assignment scores lower (99.90%).
 // DC 8622..8628, Mac retail and Windows retail all register the widgets in
-// place (retail calls vector begin/end, AddWidget and memError here), not
+// place (retail calls vector begin/end, AddWidget and MemError here), not
 // through heroWindow::AddWidgetsToMessageStream. Dreamcast's scopes record
 // every single-statement use8 else arm unbraced (one scope where a braced
 // arm has two) and no separate summoned-type statement before the strcpy
@@ -7502,7 +7502,7 @@ TCastleWindow::TCastleWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -7634,7 +7634,7 @@ void TCastleWindow::recruit(int i)
     if (gpTownManager->currTown->HasBuilding(DWELLING_0_ID + dwelling, true)) {
         g_recruitUnit = new recruitUnit(gpTownManager->currTown, dwelling, 1);
         if (!g_recruitUnit)
-            memError();
+            MemError();
         gpExec->DoDialog(g_recruitUnit);
         delete g_recruitUnit;
         CastleBank->Update(true, true);
@@ -7746,7 +7746,7 @@ int TCastleWindow::windowHandler(message& msg)
                     &gpTownManager->currTown->summoningPopulation,
                     eCreatureNone, NULL, eCreatureNone, NULL, eCreatureNone, NULL);
                 if (!g_recruitUnit)
-                    memError();
+                    MemError();
                 gpExec->DoDialog(g_recruitUnit);
                 delete g_recruitUnit;
                 CastleBank->Update(true, true);
@@ -7768,10 +7768,10 @@ int TCastleWindow::windowHandler(message& msg)
                            g_resourceHelpIndices[
                                msg.codeY - TResourceDisplay::WOOD_ID]].RightClick);
                 if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
-                    normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
+                    NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
                         0, -1, 0, -1, 0);
                 else
-                    normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                         -1, 0, -1, 0, -1, 0);
                 break;
 
@@ -7786,10 +7786,10 @@ int TCastleWindow::windowHandler(message& msg)
                            g_resourceHelpIndices[
                                msg.codeY - TResourceDisplay::WOOD_ICON_ID]].RightClick);
                 if (msg.codeX == widget::WIDGET_RIGHT_SELECT)
-                    normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
+                    NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1,
                         0, -1, 0, -1, 0);
                 else
-                    normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                         -1, 0, -1, 0, -1, 0);
                 break;
             }

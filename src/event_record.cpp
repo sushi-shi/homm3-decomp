@@ -305,7 +305,7 @@ void type_record_claim_mine::replay(bool draw)
     gpGame->claimMine(m_id, m_newOwner, const_recorded_action);
     if (draw) {
         mine& claimed = *gpGame->getMine(m_id);
-        if (getMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
+        if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
             & g_mapVisibilityBit) {
             gpAdvManager->completeDraw(false);
             gpAdvManager->updateScreen(0, 0);
@@ -370,7 +370,7 @@ void type_record_claim_town::replay(bool draw)
     gpGame->townPool[m_id].playerOwner = m_newOwner;
     if (draw) {
         town& claimed = gpGame->townPool[m_id];
-        if (getMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
+        if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
             & g_mapVisibilityBit) {
             gpAdvManager->completeDraw(false);
             gpAdvManager->updateScreen(0, 0);
@@ -552,7 +552,7 @@ void type_record_show_boat::replay(bool draw)
     m_currentBoat->mapY = m_location.y;
     m_currentBoat->mapZ = m_location.z;
     m_currentBoat->obscureCell();
-    if (draw && (getMapExtra(m_location.x, m_location.y, m_location.z)
+    if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         gpAdvManager->completeDraw(false);
         gpAdvManager->updateScreen(0, 0);
@@ -640,7 +640,7 @@ void type_record_erase::replay(bool draw)
     NewmapCell* cell = gpGame->getCell(m_location);
     gpAdvManager->mobilizeCurrHero(1, false, draw);
     gpAdvManager->eraseObj(cell, m_location, false);
-    if (draw && (getMapExtra(m_location.x, m_location.y, m_location.z)
+    if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         gpAdvManager->completeDraw(false);
         gpAdvManager->updateScreen(0, 0);
@@ -843,7 +843,7 @@ void type_record_show_hero::replay(bool draw)
     else
         m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
 
-    if (draw && (getMapExtra(m_location.x, m_location.y, m_location.z)
+    if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         if (g_currentPlayer->m_currHeroId != m_currentHero->id
             || !gpAdvManager->bCurHeroMobile) {
@@ -928,7 +928,7 @@ void type_record_player_death::replay(bool draw)
         std::string text;
         text = format_string((*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
                              gpGame->getPlayerName(m_extra));
-        normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_extra,
+        NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_extra,
                      -1, -1, -1, 5000, -1, 0);
     }
 }
@@ -1043,7 +1043,7 @@ void type_record_shroud::replay(bool draw)
             != (g_mapVisibilityBit & change.m_oldValue)) {
             changed = 1;
         }
-        *getMapExtraPtr(change.x, change.y, change.z) = change.m_newValue;
+        *GetMapExtraPtr(change.x, change.y, change.z) = change.m_newValue;
     }
     if (draw && changed) {
         gpAdvManager->completeDraw(false);
@@ -1059,7 +1059,7 @@ void type_record_shroud::undo()
     int i = m_changes.size();
     while (i--) {
         type_shroud_change change = m_changes[i];
-        *getMapExtraPtr(change.x, change.y, change.z) = change.m_oldValue;
+        *GetMapExtraPtr(change.x, change.y, change.z) = change.m_oldValue;
     }
 }
 
@@ -1197,7 +1197,7 @@ void game::SetVisibility(const int startX, const int startY, const int z,
             if (sqrt(static_cast<double>(
                     (startX - x) * (startX - x)
                     + (startY - y) * (startY - y))) <= distance) {
-                unsigned short* oldValue = getMapExtraPtr(x, y, z);
+                unsigned short* oldValue = GetMapExtraPtr(x, y, z);
                 unsigned short newValue = *oldValue | teamMask;
                 if (*oldValue != newValue) {
                     record->add_change(x, y, z, *oldValue, newValue);
@@ -1249,7 +1249,7 @@ void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
             if (sqrt(static_cast<double>(
                     (start_x - x) * (start_x - x)
                     + (start_y - y) * (start_y - y))) <= distance) {
-                unsigned short* oldValue = getMapExtraPtr(x, y, z);
+                unsigned short* oldValue = GetMapExtraPtr(x, y, z);
                 unsigned short newValue = *oldValue & enemyMask;
                 if (*oldValue != newValue) {
                     record->add_change(x, y, z, *oldValue, newValue);

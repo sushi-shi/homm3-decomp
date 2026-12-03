@@ -145,7 +145,7 @@ void checkDoMain(int bForceMouseCheck, int bMouseOnly)
     if (GameTime::ElapsedSince(g_lastFrameRateTimer) > 15
         || GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
         Process1WindowsMessage();
-        pollSound();
+        PollSound();
         if (GameTime::IsPast(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT])) {
             if (!bMouseOnly)
                 bSpecialHideCursor = 0;
@@ -1868,7 +1868,7 @@ void aiEnterTown(hero* current_hero, town* current_town)
         current_hero->removeArtifact(eArtifactHolyGrail);
         current_town->BuildBuilding(HOLY_GRAIL_ID, true, true);
         if (gpGame->sMapHeader.m_victoryCondition.CheckForGrailBuildingWin())
-            checkEndGame(0);
+            CheckEndGame(0);
     }
 
     hero* garrisonHero = NULL;
@@ -2094,7 +2094,7 @@ DC_ADDRESS(0x10f16c, 0xc0)
 MAC_ADDRESS(0x140c2c, 0x114)  // anchor-callee
 void philAI::doAI(int whichPlayer)
 {
-    pollSound();
+    PollSound();
     gpAdvManager->updBottomView(false, true, true);
     if (!gbGameOver) {
         if (!giLimitPlayer || whichPlayer == giLimitPlayer) {

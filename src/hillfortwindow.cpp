@@ -178,7 +178,7 @@ THillFortWindow::THillFortWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     UpdateHillFort(1);
@@ -449,7 +449,7 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
     switch (slot[which].m_state) {
     case UPGRADE_STATE_NONE:
         if (show_message)
-            normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALREADY_UPGRADED],
+            NormalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALREADY_UPGRADED],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
 
@@ -470,7 +470,7 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
 
     case UPGRADE_STATE_TOO_EXPENSIVE:
         if (show_message)
-            normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ONE],
+            NormalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ONE],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     }
@@ -485,11 +485,11 @@ void THillFortWindow::UpgradeAll()
 {
     switch (UpgradeAllButtonState) {
     case UPGRADE_STATE_NONE:
-        normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALL_UPGRADED],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_ALL_UPGRADED],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case UPGRADE_STATE_TOO_EXPENSIVE:
-        normalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ALL],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_HILL_FORT_CANNOT_AFFORD_ALL],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case UPGRADE_STATE_AFFORDABLE:
@@ -513,10 +513,10 @@ void THillFortWindow::HandleClick(message& msg)
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
                 gpGame->getCurrHero()->name, gpGame->getCurrHero()->getClassName());
         if (rightClick)
-            normalDialog(gText,
+            NormalDialog(gText,
                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         else
-            normalDialog(gText,
+            NormalDialog(gText,
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
 
@@ -558,7 +558,7 @@ DC_ADDRESS(0x0d7458, 0x294)
 MAC_ADDRESS(0x10a0c8, 0x32c)  // DoModal address-take
 static int HillFortWindowHandler(message& msg)
 {
-    pollSound();
+    PollSound();
     bool closeWindow = false;
 
     if (msg.id == MESSAGE_KEY_DOWN) {

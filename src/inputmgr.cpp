@@ -202,7 +202,7 @@ message inputManager::GetEvent()
 {
     message localEvent;
 
-    pollSound();
+    PollSound();
     if (status == STATUS_ACTIVE && iHead != iTail) {
         localEvent = iBuffer[iHead];
         iHead = (iHead + 1) % 64;
@@ -224,7 +224,7 @@ message inputManager::PeekEvent()
 {
     message localEvent;
 
-    pollSound();
+    PollSound();
     if (status == STATUS_ACTIVE && iHead != iTail) {
         localEvent = iBuffer[iHead];
         iHead = iHead % 64;

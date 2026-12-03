@@ -198,7 +198,7 @@ int combatManager::viewSpells() const
         return -1;
 
     if (OnAntiMagicGarrison) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_ADVENTURE_SPELL),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
         return -1;
@@ -207,7 +207,7 @@ int combatManager::viewSpells() const
     for (i = 0; i < 2; ++i) {
         if (Heroes[i]
             && Heroes[i]->isWieldingArtifact(eArtifactOrbOfInhibition)) {
-            normalDialog(
+            NormalDialog(
                 format_string(
                     g_generalText->GetText(GENERAL_TEXT_ANTI_MAGIC_ARTIFACT_FORMAT), Heroes[i]->name,
                     akArtifactTraits[eArtifactOrbOfInhibition].m_name)
@@ -235,7 +235,7 @@ int combatManager::viewSpells() const
 
     int level = akSpellTraits[gpWindowManager->dialogReturn].m_level;
     if (level > 1 && m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_CURSED_GROUND_HIGH_LEVEL_SPELL),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1,
                      0, -1, 0);
         return -1;
@@ -249,7 +249,7 @@ int combatManager::viewSpells() const
                     g_generalText->GetText(GENERAL_TEXT_ARTIFACT_BLOCKS_HIGH_LEVEL_SPELLS_FORMAT),
                     akArtifactTraits[eArtifactRecantersCloak].m_name,
                     Heroes[currControl]->name);
-                normalDialog(message.c_str(),
+                NormalDialog(message.c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 return -1;
             }
@@ -387,7 +387,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case eSpellLandMine:
         if (OnNativeTerrain[1 - currControl]) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         } else {
@@ -398,7 +398,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case eSpellEarthquake:
         if (fortificationLevel <= 0) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_EARTHQUAKE_NO_WALLS),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_EARTHQUAKE_NO_WALLS),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
         } else {
@@ -450,7 +450,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case eSpellForgetfulness:
     case eSpellBlind: {
         if (!hasValidSpellTarget(spellToCast, mastery, currControl, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             break;
@@ -524,7 +524,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
     case eSpellTeleport:
         g_teleportSourcePicked = 0;
         if (!hasValidSpellTarget(spellToCast, mastery, currControl, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
@@ -540,13 +540,13 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case eSpellSacrifice:
         if (!hasValidSpellTarget(spellToCast, mastery, currControl, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
         }
         if (!hasValidSpellTarget(spellToCast, mastery, currControl, false, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
@@ -561,7 +561,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
 
     case eSpellRemoveObstacle:
         if (!hasValidSpellTarget(spellToCast, mastery, currControl, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_WILL_NOT_AFFECT_ANYTHING),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_WILL_NOT_AFFECT_ANYTHING),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
@@ -575,12 +575,12 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
         if (numArmies[currControl] >= 20) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_SUMMON_ARMY_LIMIT_FORMAT),
                     numArmies[currControl]);
-            normalDialog(gText,
+            NormalDialog(gText,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
         if (!hasValidSpellTarget(spellToCast, mastery, currControl, true, 0)) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_SPELL_NO_VALID_TARGET),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             return;
@@ -608,7 +608,7 @@ void combatManager::initiateSpell(ESpellId spellToCast, int creatureSpell)
             const char* creatureNameText = GetArmyName(SummonedElemental[side], 2);
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ELEMENTAL_SUMMON_LIMIT_FORMAT), castingHero->name,
                     creatureNameText, gender);
-            normalDialog(gText,
+            NormalDialog(gText,
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
@@ -847,7 +847,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
     if (!isMonsterSpell) {
         if (!can_cast_spells(currControl, true)) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT), castingHero->name);
-            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             return;
         }
@@ -4057,7 +4057,7 @@ void combatManager::mirrorImage(int targetIndex, int level)
             }
         }
     }
-    normalDialog((*g_generalText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED],
+    NormalDialog((*g_generalText)[GENERAL_TEXT_MIRROR_IMAGE_FAILED],
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     return;
 }
@@ -4496,7 +4496,7 @@ void combatManager::earthquake(int level)
         for (int pass = 0; pass < 3; ++pass) {
             for (int step = 0; step < 15; step++) {
                 unsigned long shakeTil = GameTime::Get() + shakeDelay;
-                pollSound();
+                PollSound();
                 SaveScreenPostGrid->Draw(0, 0, SaveScreenPostGrid->GetWidth(), SaveScreenPostGrid->GetHeight(),
                                  gpWindowManager->screenBitmap,
                                  g_earthquakeShakeOffsets[step][0],

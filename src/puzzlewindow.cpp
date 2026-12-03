@@ -161,7 +161,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     gpSoundManager->StopAllSamples(1);
@@ -219,7 +219,7 @@ int TPuzzleWindow::windowHandler(message& msg)
     if (result)
         return result;
 
-    pollSound();
+    PollSound();
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
         case KEYCODE_ESCAPE:

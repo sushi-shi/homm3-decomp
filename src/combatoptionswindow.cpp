@@ -168,7 +168,7 @@ TCombatOptionsWindow::TCombatOptionsWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     // As in systemoptionswindow.cpp, DC calls send_message directly for the
@@ -314,7 +314,7 @@ MAC_ADDRESS(0x07d680, 0x6f4)  // DoModal address-take + complete message CFG
 static int CombatOptionsWindowHandler(message& msg)
 {
     unsigned char exitFlag = 0;
-    pollSound();
+    PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
@@ -323,7 +323,7 @@ static int CombatOptionsWindowHandler(message& msg)
             if (id >= 0) {
                 int helpID = g_combatOptionsWindow->convertID2HelpID(id);
                 if (helpID >= 0)
-                    normalDialog(gCombatOptionsHelp[helpID].RightClick,
+                    NormalDialog(gCombatOptionsHelp[helpID].RightClick,
                         NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
         }
@@ -404,7 +404,7 @@ static int CombatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::MUSIC_VOLUME_8_ID:
                 case TCombatOptionsWindow::MUSIC_VOLUME_9_ID: {
                     if (!gConfig.musicOn && !gpSoundManager->ds) {
-                        normalDialog(
+                        NormalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -438,7 +438,7 @@ static int CombatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::EFFECTS_VOLUME_8_ID:
                 case TCombatOptionsWindow::EFFECTS_VOLUME_9_ID: {
                     if (!gConfig.soundOn && !gpSoundManager->ds) {
-                        normalDialog(
+                        NormalDialog(
                             g_generalText->GetText(
                                 GENERAL_TEXT_SYSTEM_OPTIONS_AUDIO_UNAVAILABLE),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);

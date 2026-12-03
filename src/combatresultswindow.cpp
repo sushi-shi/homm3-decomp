@@ -398,7 +398,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     VideoOpen(videoId, 272, 89, 0, 0, 1, true, true);
@@ -458,7 +458,7 @@ static int CombatResultsWindowHandler(message& msg)
 {
     unsigned char exitFlag = 0;
 
-    pollSound();
+    PollSound();
 
     if (msg.id != MESSAGE_KEY_DOWN) {
         if (msg.id == MESSAGE_WIDGET

@@ -326,7 +326,7 @@ VA(0x0056d4b0, 0x9F)
 MAC_ADDRESS(0x1648a0, 0x80)
 void type_experience_quest::doProgressDialog(hero* currentHero)
 {
-    normalDialog(getProgressDialogText().c_str(),
+    NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
                  m_requiredLevel, -1, 0, -1, 0, -1, 0);
 }
@@ -335,7 +335,7 @@ VA(0x0056d550, 0x9B)
 MAC_ADDRESS(0x164920, 0x80)
 void type_experience_quest::doProposalDialog()
 {
-    normalDialog(getProposalDialogText().c_str(),
+    NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE,
                  m_requiredLevel, -1, 0, -1, 0, -1, 0);
 }
@@ -432,7 +432,7 @@ void type_skill_quest::showSkillRequirementsDialog(
             dialogResources.push_back(resource);
         }
     }
-    extendedDialog(text, dialogResources, -1, -1, 0);
+    extended_dialog(text, dialogResources, -1, -1, 0);
 }
 
 // Slot 4 reports only the primary-skill requirements the visiting hero still
@@ -667,7 +667,7 @@ VA(0x0056e410, 0x99)
 MAC_ADDRESS(0x16567c, 0x74)
 void type_defeat_hero_quest::doProgressDialog(hero* currentHero)
 {
-    normalDialog(getProgressDialogText().c_str(),
+    NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -676,7 +676,7 @@ VA(0x0056e4b0, 0x95)
 MAC_ADDRESS(0x1656f0, 0x74)
 void type_defeat_hero_quest::doProposalDialog()
 {
-    normalDialog(getProposalDialogText().c_str(),
+    NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -805,7 +805,7 @@ VA(0x0056ec00, 0x9F)
 MAC_ADDRESS(0x165cc8, 0x80)
 void type_monster_quest::doProgressDialog(hero* currentHero)
 {
-    normalDialog(getProgressDialogText().c_str(),
+    NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
                  m_monsterId, -1, 0, -1, 0, -1, 0);
 }
@@ -814,7 +814,7 @@ VA(0x0056eca0, 0x9B)
 MAC_ADDRESS(0x165d48, 0x80)
 void type_monster_quest::doProposalDialog()
 {
-    normalDialog(getProposalDialogText().c_str(),
+    NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, RES_MONSTER,
                  m_monsterId, -1, 0, -1, 0, -1, 0);
 }
@@ -1066,7 +1066,7 @@ void type_artifact_quest::showArtifactRequirementsDialog(
         resource.qualifier = artifacts[i];
         dialogResources.push_back(resource);
     }
-    extendedDialog(text, dialogResources, -1, -1, 0);
+    extended_dialog(text, dialogResources, -1, -1, 0);
 }
 
 VA(0x0056fcb0, 0x1EE)
@@ -1256,7 +1256,7 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
     } else {
         text = m_progressText;
     }
-    extendedDialog(text.c_str(), dialogResources, -1, -1, 0);
+    extended_dialog(text.c_str(), dialogResources, -1, -1, 0);
 }
 
 // Slot 5 shows every requested creature stack. With no custom proposal text,
@@ -1301,7 +1301,7 @@ void type_creature_quest::doProposalDialog()
     } else {
         text = getProposalDialogText();
     }
-    extendedDialog(text.c_str(), dialogResources, -1, -1, 0);
+    extended_dialog(text.c_str(), dialogResources, -1, -1, 0);
 }
 
 VA(0x00570e60, 0x208)
@@ -1486,7 +1486,7 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
     } else {
         text = m_progressText;
     }
-    extendedDialog(text.c_str(), dialogResources, -1, -1, 0);
+    extended_dialog(text.c_str(), dialogResources, -1, -1, 0);
 }
 
 VA(0x00571ae0, 0x9A)
@@ -1502,7 +1502,7 @@ void type_resource_quest::doProposalDialog()
             dialogResources.push_back(resource);
         }
     }
-    extendedDialog(m_proposalText.c_str(), dialogResources, -1, -1, 0);
+    extended_dialog(m_proposalText.c_str(), dialogResources, -1, -1, 0);
 }
 
 // These three serializers differ between retails: Windows transfers the
@@ -1574,7 +1574,7 @@ VA(0x00571f20, 0x99)
 MAC_ADDRESS(0x168818, 0x74)
 void type_be_hero_quest::doProgressDialog(hero* currentHero)
 {
-    normalDialog(getProgressDialogText().c_str(),
+    NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -1583,7 +1583,7 @@ VA(0x00571fc0, 0x95)
 MAC_ADDRESS(0x16888c, 0x74)
 void type_be_hero_quest::doProposalDialog()
 {
-    normalDialog(getProposalDialogText().c_str(),
+    NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -1677,7 +1677,7 @@ VA(0x00572510, 0x99)
 MAC_ADDRESS(0x168d4c, 0x74)
 void type_belong_to_player_quest::doProgressDialog(hero* currentHero)
 {
-    normalDialog(getProgressDialogText().c_str(),
+    NormalDialog(getProgressDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -1686,7 +1686,7 @@ VA(0x005725b0, 0x95)
 MAC_ADDRESS(0x168dc0, 0x74)
 void type_belong_to_player_quest::doProposalDialog()
 {
-    normalDialog(getProposalDialogText().c_str(),
+    NormalDialog(getProposalDialogText().c_str(),
                  NORMAL_DIALOG_DEFAULT, -1, -1, -1,
                  0, -1, 0, -1, 0, -1, 0);
 }
@@ -1792,7 +1792,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
     if (m_quest->hasExpired()) {
         if (humanPlayer) {
             const TSeerHutTextColumn* row = m_quest->getTextColumn();
-            normalDialog(row->m_name.c_str(),
+            NormalDialog(row->m_name.c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         return;
@@ -1810,7 +1810,7 @@ void TQuestGuard::doEvent(hero* currentHero, bool humanPlayer,
         return;
 
     if (humanPlayer) {
-        normalDialog(m_quest->getCompletionText().c_str(),
+        NormalDialog(m_quest->getCompletionText().c_str(),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT
             && gpWindowManager->dialogReturn != DIALOG_RETURN_CHOICE_1)
@@ -2039,7 +2039,7 @@ void TSeerHut::DoSeerEvent(hero* current_hero, bool human_player)
             return;
 
         if (human_player) {
-            normalDialog(m_quest->getCompletionText().c_str(),
+            NormalDialog(m_quest->getCompletionText().c_str(),
                          NORMAL_DIALOG_YESNO, -1, -1, m_reward.getRewardType(),
                          m_reward.getRewardExtra(current_hero),
                          -1, 0, -1, 0, -1, 0);
@@ -2069,7 +2069,7 @@ void TSeerHut::DoEmptyDialog()
     text = format_string(
         g_questTextA[textIndex].m_name.c_str(),
         GetName());
-    normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+    NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                  -1, 0, -1, 0, -1, 0);
 }
 
@@ -2083,7 +2083,7 @@ DC_ADDRESS(0x12d1a8, 0x8e)
 void TSeerHut::DoCompletionDialog(
     hero* current_hero, bool human_player)
 {
-    normalDialog(m_quest->getCompletionText().c_str(),
+    NormalDialog(m_quest->getCompletionText().c_str(),
                  NORMAL_DIALOG_YESNO, -1, -1, GetRewardType(),
                  m_reward.getRewardExtra(current_hero),
                  -1, 0, -1, 0, -1, 0);

@@ -226,7 +226,7 @@ int button::main(message& msg)
                 }
             }
             Process1WindowsMessage();
-            pollSound();
+            PollSound();
             msg = gpInputManager->GetEvent();
             if (msg.id == MESSAGE_LEFT_BUTTON_UP)
                 break;

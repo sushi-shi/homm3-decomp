@@ -122,7 +122,7 @@ body is saved at any size, an external one only below 175), so a caller that
 expands a large body is the retail evidence for `static` or `inline`.
 - evidence: ten Dreamcast-global helpers that carried `static` for this
   reason (`setTownHelp`, `setHeroHelp`, `setPyramidHelp`, `addItem`,
-  `exitNormalDialog`, `SetDefaultSystemOptions`, `showStatus`,
+  `ExitNormalDialog`, `SetDefaultSystemOptions`, `showStatus`,
   `SiegeMonsterToSiegeArtifact`, `isValidHuman`, `updateTurnDuration`):
   external again, all eight units keep every function's bytes, and the only
   relocation to each emitted body is its own `.debug$F` record
@@ -1495,7 +1495,7 @@ A wider scan of all 12,022 admitted retail function ranges, without a score
 filter, finds 19 instances of the narrow compare/test, memory-destination
 MOV, POP(s), conditional-branch sequence. All have scored owners, and
 TestLobbied is the only non-exact owner. Five additional large-function
-sites are EH-state stores: `initMainClasses`, three `num_get::do_get`
+sites are EH-state stores: `InitMainClasses`, three `num_get::do_get`
 instantiations and the town-screen constructor. Their branches retain real
 construction/destruction work, not a constant-bool result selection. These
 sites do not justify adding a cleanup lifetime to the lobby probe. The scan

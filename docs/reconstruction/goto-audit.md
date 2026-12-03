@@ -139,9 +139,9 @@ The dispatcher and playback pass adds these 49 removals:
 | Mouse input and turn-duration chat | 2 | Position-handled flag and positive display scope |
 | `NextBinkFrame` | 2 | Positive video/frame readiness guard |
 | Windows message pump | 2 | Outer event loop with peek-dispatch `continue` and iconic pump |
-| `earlySetup` | 4 | Two explicit head-tested loops |
-| `eventWindowHandler` | 3 | Per-answer stores and forward returns |
-| `displayVCWinLoss` | 5 | Campaign artifact `if`/`else` formatting and shared announcement tail |
+| `EarlySetup` | 4 | Two explicit head-tested loops |
+| `EventWindowHandler` | 3 | Per-answer stores and forward returns |
+| `DisplayVCWinLoss` | 5 | Campaign artifact `if`/`else` formatting and shared announcement tail |
 | RMG treasure policy and terrain repair | 2 | Policy `if`/`else` and outer gap-loop `break` |
 | **Total** | **49** | **17 functions** |
 
@@ -272,9 +272,9 @@ evidence against replacing every goto mechanically.
 | `CSaveGameEdit::ignoreKey` | Direct return, retaining `GetKeyState` | 100% | 97.5397% |
 | `armyGroup::GetArmyLuck` | Break from all terrain-switch arms | 100% | 78.6737% |
 | `advManager::drawShroud` | Combined lookup guard and `else` | 100% | 47.7198% |
-| `creditsWait` | Switch completion flag | 100% | 99.0393% |
+| `CreditsWait` | Switch completion flag | 100% | 99.0393% |
 | Intro playback | Combined event condition and break | 100% | 84.6629% |
-| `congratsWait` | Combined event condition and break | 100% | 73.4633% |
+| `CongratsWait` | Combined event condition and break | 100% | 73.4633% |
 | `placeLargeObstacle` | Break, then negative-ID guard | 100% | 83.0899% |
 | `placeLargeObstacle` | Negative-ID guard inside retry loop | 100% | 93.7079% |
 | `powEffect` | Inverted frame-count continue guard | 96.2927% | 96.2378% |
@@ -288,7 +288,7 @@ evidence against replacing every goto mechanically.
 | `slider::main` | Direct handled-message return after break recovery | 100% | 99.9877% |
 | `checkSetMouseDirection` | Direct rejection return | 97.6434% | 93.7273% |
 | `doAdvCommand` | Guarded decrementing do/while | 83.3621% | 80.0299% |
-| `earlySetup` | Conventional for scans or found flag | 95.3801% | 94.2515% |
+| `EarlySetup` | Conventional for scans or found flag | 95.3801% | 94.2515% |
 | `get_spell_work_chance` | Legal artifact selector plus resistance returns | 88.5071% | 83.1607% |
 | Victory/loss validation | Town-validation result flag | 90.0315% | 89.2426% |
 | RMG zone constructor | Bounded selected-town break | 100% | 98.5294% |
@@ -382,9 +382,9 @@ current scores are unchanged and twenty improve from the original audit baseline
 | Artifact-purchase update | 88.6580% | **89.2899%** |
 | `doAdvCommand` | 83.3621% | **84.9679%** |
 | `show_creature_spell_error` | 92.3889% | **100%** |
-| `earlySetup` | 95.3801% | **99.5994%** |
-| `eventWindowHandler` | 91.7323% | **99.3701%** |
-| `displayVCWinLoss` | 94.9521% | **97.3784%** |
+| `EarlySetup` | 95.3801% | **99.5994%** |
+| `EventWindowHandler` | 91.7323% | **99.3701%** |
+| `DisplayVCWinLoss` | 94.9521% | **97.3784%** |
 | `splitArmies` | 97.7143% | **98.8238%** |
 | `SummonBoat` | 91.1018% | **91.5769%** |
 | `summonElemental` | 93.4375% | **99.0144%** |
@@ -873,10 +873,10 @@ inlining control, dummy operation or release-budget adjustment.
 | `combatManager::placeLargeObstacle` | 1 | Matching pick arm owns placement and return | 264 / 9 | 100% |
 | `advManager::doCombat` | 1 | Remote completion continues from a do scope, destroying the wait dialog before aftermath | 5444 / 220 | 98.5379% |
 | `game::validateVictoryLossConditions` | 2 | Failed town-team checks continue from one validation scope | 1791 / 5 | 90.0315% |
-| `earlySetup` | 2 | Found result with the original two explicit head-tested scans | 1251 / 122 | 99.5994% |
-| `creditsWait` | 1 | Normal frame in switch default continues the playback loop | 1032 / 57 | 100% |
+| `EarlySetup` | 2 | Found result with the original two explicit head-tested scans | 1251 / 122 | 99.5994% |
+| `CreditsWait` | 1 | Normal frame in switch default continues the playback loop | 1032 / 57 | 100% |
 | `playFramedVideo` | 1 | Event-local done result checked after the switch | 248 / 17 | 100% |
-| `congratsWait` | 2 | Normal frame in switch default; key/mouse breaks leave playback | 884 / 52 | 100% |
+| `CongratsWait` | 2 | Normal frame in switch default; key/mouse breaks leave playback | 884 / 52 | 100% |
 | `TRmgZone::TRmgZone` | 1 | Chosen result gates the existing selected-town fallback | 208 / 1 | 100% |
 | `combatManager::mirrorImage` | 1 | Valid fit arm owns the single placement/animation action and return | 1032 / 15 | 100% |
 | `TSystemOptionsWindow::windowHandler` | 2 | Do scope shares confirmation and command translation | 1526 / 96 | 94.3957% |

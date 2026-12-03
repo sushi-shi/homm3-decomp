@@ -81,7 +81,7 @@ void dpsd(int iDPErr, char* cFile, int iLine)
             DATA_COMPGEN(0x00682a48, remoteDirectPlayError,
                          "DirectPlay Error:\n\n'%s'\n\n  File:'%s'\n Line# %d"),
             cTemp, cFile, iLine);
-    shutDown(gText);
+    ShutDown(gText);
     g_inside = 0;
 }
 
@@ -288,10 +288,10 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
 #endif
             if (dpid == g_thisNetPlayerInfo.dpid) {
                 remoteCleanup();
-                normalDialog(
+                NormalDialog(
                     g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                shutDown(NULL);
+                ShutDown(NULL);
             }
             else {
                 handlePlayerDrop(dpid);
@@ -489,13 +489,13 @@ bool CDPlayHeroes::sendIt(CNetMsg* pMsg, unsigned long dpidTo,
             return true;
 
         if (retries >= 5 && !sent) {
-            normalDialogTimeOut(
+            NormalDialogTimeOut(
                 g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
                 NORMAL_DIALOG_YESNO, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 retries = -1;
             } else {
-                shutDown(NULL);
+                ShutDown(NULL);
                 return false;
             }
         }
@@ -1534,7 +1534,7 @@ MAC_ADDRESS(0x215e2c, 0x2e4)
 int CWaitForReadyPlayersDlg::handleMessage(message& msg)
 {
     CAnimatedDlg::handleMessage(msg);
-    pollSound();
+    PollSound();
 
     if (GameTime::ElapsedSince(lastMsg) > 1000) {
         if (!g_dPlay->IsHost()) {
@@ -1558,11 +1558,11 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
                     break;
 
                 case RS_SESSION_LOST:
-                    normalDialog(
+                    NormalDialog(
                         g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
-                    shutDown(NULL);
+                    ShutDown(NULL);
                     break;
 
                 case RS_READY_TO_PLAY:
@@ -1785,7 +1785,7 @@ unsigned char handleMPlayerLaunch()
         sessions.Destroy(1);
 
         if (!connected) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_RECONNECT_FAILED),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_RECONNECT_FAILED),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             remoteCleanup();
@@ -2086,7 +2086,7 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
 
         if (showMsg) {
             strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_PLAYER_DEFEATED));
-            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }
 
@@ -2096,12 +2096,12 @@ void handlePlayerDead(int deadGuy, unsigned char showMsg)
         if (!g_goSolo && showMsg) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_PLAYER_DEFEATED_FORMAT),
                     gpGame->getPlayerName(deadGuy));
-            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_COLOR, deadGuy, -1, -1, -1, 5000, -1, 0);
         }
 
         if (deadGuy == g_playerTurn) {
-            int nextPlayer = getNextHumanPlayer(deadGuy);
+            int nextPlayer = GetNextHumanPlayer(deadGuy);
             g_currentPlayer = &gpGame->player[nextPlayer];
             g_netLocalGamePos = nextPlayer;
             g_playerTurn = nextPlayer;
@@ -2122,7 +2122,7 @@ void handlePlayerWon(CNetMsg* pNetMsg)
     gameWon = 0;
     gameLost = 0;
     gbGameOver = 1;
-    displayVCWinLoss(message->m_victoryConditionStruct,
+    DisplayVCWinLoss(message->m_victoryConditionStruct,
                      gameWon, gameLost, true);
     if (gameLost)
         giEndSequence = 0;
@@ -2140,7 +2140,7 @@ void handlePlayerLost(CNetMsg* pNetMsg)
     int gameWon;
     gameWon = 0;
     gameLost = 0;
-    displayLCWinLoss(message->m_lossConditionStruct,
+    DisplayLCWinLoss(message->m_lossConditionStruct,
                      gameWon, gameLost, true);
     if (gameLost)
         giEndSequence = 0;
@@ -2158,12 +2158,12 @@ void handleNormalWinMsg(CNetMsg* pNetMsg)
     int localPlayer = gpGame->getLocalPlayerGamePos();
 
     if (gpGame->onSameTeam(message->m_gamePos, localPlayer)) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         giEndSequence = 1;
         bDefeatedAllPlayers = 1;
     } else {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_DEFEAT),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_DEFEAT),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         giEndSequence = 0;
     }
@@ -2203,7 +2203,7 @@ MAC_ADDRESS(0x214874, 0x178)
 int CLevelPickWaitDlg::handleMessage(message& msg)
 {
     CAnimatedDlg::handleMessage(msg);
-    pollSound();
+    PollSound();
 
     CNetMsg* netMsg = GetRemoteData(true, NULL);
     if (netMsg) {
@@ -2221,10 +2221,10 @@ int CLevelPickWaitDlg::handleMessage(message& msg)
                 break;
 
             case RS_SESSION_LOST:
-                normalDialog(
+                NormalDialog(
                     g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                shutDown(NULL);
+                ShutDown(NULL);
                 break;
 
             case RS_CHAT_MSG:
@@ -2311,7 +2311,7 @@ MAC_ADDRESS(0x214cb0, 0x1b8)
 int CWaitForRemoteBattleDlg::handleMessage(message& msg)
 {
     CAnimatedDlg::handleMessage(msg);
-    pollSound();
+    PollSound();
 
     CNetMsg* netMsg = GetRemoteData(true, NULL);
     if (netMsg) {
@@ -2328,10 +2328,10 @@ int CWaitForRemoteBattleDlg::handleMessage(message& msg)
                 break;
 
             case RS_SESSION_LOST:
-                normalDialog(
+                NormalDialog(
                     g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                shutDown(NULL);
+                ShutDown(NULL);
                 break;
 
             case RS_COMBAT_INIT:
@@ -2626,10 +2626,10 @@ CNetMsg* CNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         break;
 
     case RS_SESSION_LOST:
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        shutDown(NULL);
+        ShutDown(NULL);
         break;
     }
 

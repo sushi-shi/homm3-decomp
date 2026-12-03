@@ -14,7 +14,7 @@
 #include "crt_process.h"
 #include "kbwin.h"
 
-void pollSound();
+void PollSound();
 
 class sample;
 

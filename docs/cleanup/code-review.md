@@ -25,7 +25,7 @@ domain and the enclosing function is exact:
 | `heroWindow`, `TDialogBox`, `CAdvPopup`, `CHeroWindowEx`, `CSingleSelPopup` constructors | `winType` | `EWindowFlags` (`0x12` = `WINDOW_FLAG_SAVE_BACKGROUND \| WINDOW_FLAG_SHADOWED`) |
 | `new textWidget(...)` | `justify` | `font::EJustify` |
 | `new iconWidget(...)` | `style` | `iconWidget::EIconStyle` |
-| `normalDialog`, `normalDialogTimeOut` | `mbType` | `EMBType` (the five DC names only; the `ORDINAL_n` placeholders are not used) |
+| `NormalDialog`, `NormalDialogTimeOut` | `mbType` | `EMBType` (the five DC names only; the `ORDINAL_n` placeholders are not used) |
 | `new button(...)` | `id` `0x7801`/`0x7802` | `DIALOG_RETURN_CANCEL`/`DIALOG_RETURN_OK` |
 | `drawWindow`/`draw(update, low, high)` | `0xffff0001, 0xffff` | `WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH` |
 | `transmitRemoteData` | recipient `0x7f` | `NET_MESSAGE_RECIPIENT_ALL` |
@@ -112,7 +112,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 ## Levers and pins seen
 
 - `mainmenu.cpp` `MainMenuHandler` (`LEVER:` eec66f3a9, "FLAGGED FOR
-  CLEANUP"): untouched, including its literal `normalDialog` types 1/2/4.
+  CLEANUP"): untouched, including its literal `NormalDialog` types 1/2/4.
   Its long comment still says the reference form "lives on the levers
   branch"; it is in this branch now.
 - `seerhut.cpp`, `game.cpp` (`game::save`), `rmg.cpp`
@@ -154,7 +154,7 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
   `LEVER`/`FLAGGED FOR CLEANUP` marker) over events, cmbtmgr, remote,
   command, swapmgr, sacrifice_window, multiplayerwindow, tradpost,
   singleselectionwindow, hero and townmgr. New domain this batch:
-  `normalDialog`'s resource-icon types (`resType1/2/3`) as `EGameResource`
+  `NormalDialog`'s resource-icon types (`resType1/2/3`) as `EGameResource`
   (`RES_ARTIFACT`, `RES_SPELL`, `RES_GOOD_MORALE`, ...). mapcell, town and
   ai_tactical had no such site.
 - hillfortwindow: four loops over resources were bounded by
@@ -171,8 +171,8 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
   `TSkillMastery` name. creaturetype: the upgraded-dwelling offset is
   `TOWN_DWELLING_COUNT`. cursor: the default stand sequence is `hs_stand_e`.
 - Removed redundant TU-local redeclarations whose owner header is already
-  included: `memError` (hiscore), `remoteCleanup` (multiplayerwindow),
-  `checkEndGame` (town, with its stale "must not widen its include
+  included: `MemError` (hiscore), `remoteCleanup` (multiplayerwindow),
+  `CheckEndGame` (town, with its stale "must not widen its include
   closure" comment; town.cpp includes kb.h).
 - mainmenu: the lever comment now names the lever instead of saying it
   lives on a levers branch (comment only).
@@ -261,7 +261,7 @@ mixed (first argument on the opening line, the rest at +4, the last line
 paren-aligned) or over 80 columns. Every statement that commit touched
 was re-packed to the surrounding style: the pre-commit layout where it
 still fits, otherwise paren-aligned or broken after the paren, keeping
-normalDialog's type/extra pairs together when possible. Tokens are
+NormalDialog's type/extra pairs together when possible. Tokens are
 unchanged in all nine changed files (checked per statement and per
 file). tradpost, sacrifice_window, town, cmbtmgr and ai_tactical needed
 nothing; cursor's one call is the second lane's.
@@ -340,10 +340,10 @@ by the renamed enumerators; its CUR held.
 - DirectPlay SDK names (dplay.h) for session flags, enumeration masks and
   the two HRESULTs in multiplayerwindow and singleselectionwindow.
 - singleselectionwindow: nine TU-local redeclarations whose owner headers
-  are included were removed (random/SRand twice, showProgressBar,
-  unloadProgressBar, WritePrefs, shutDown, pollSound, remoteCleanup,
+  are included were removed (random/SRand twice, ShowProgressBar,
+  UnloadProgressBar, WritePrefs, shutDown, PollSound, remoteCleanup,
   saveValid); this also returned `CEnterNameEdit::onKillFocus` to CUR 100
-  (MAX was already 100). town: the file-local `extendedDialog` prototype.
+  (MAX was already 100). town: the file-local `extended_dialog` prototype.
 - Comments: orphaned declaration notes, stale "@stub"/"carcass" and
   field_NN references, truncated sentences, and the selection-window
   constructor's percentage log condensed to its source facts.
@@ -440,7 +440,7 @@ only by these enumerator renames; its CUR held.
 | `hero.h`/`game.h` | `hero::m_hasCustomName`/`m_customName` and `HeroExtra::m_customName`/`m_name` are the custom BIOGRAPHY flag and text (getBiography returns them; readHeroData reads them from the h3m biography slot); `HeroExtra::m_hasCustomName`/`m_nameBuffer` are the name | rename touches customcampaign.cpp (second lane); proposal |
 | `hero.cpp` (many) | `m_flags` bits: 0x20000 retreat/tavern hold, 0x400000/0x800000 luck/morale cheats, 0x1000000 infinite movement, 2 stables, and the visit bits applyBattleWinTemps clears | EHeroFlags header batch (item 2) |
 | `hero.cpp` | `fill_n(m_backpack, 64, ...)` keeps 64 | `fill_n` deduces the enum type of `HERO_BACKPACK_CAPACITY` and VC6 rejects `--` on it |
-| `hero.cpp` `giveArtifact` | raw normalDialog type 2/8, `m_owner < 8` beside `< NUM_PLAYERS` | FLAGGED lever, untouched |
+| `hero.cpp` `giveArtifact` | raw NormalDialog type 2/8, `m_owner < 8` beside `< NUM_PLAYERS` | FLAGGED lever, untouched |
 | `hero.cpp` handleArtifactClick/handleBackpackClick | `getGameVersion() >= 2` | inlined into the non-exact windowHandler |
 | `hero.cpp` | `giveResource`'s `gpGame->isHuman(m_owner);` and checkLevel's `g_currentPlayer->isLocalHuman();` discard their results | retail shape |
 | `mapcell.cpp` `TTimedEvent::Save/Load` | literal widths 1/2 | Load's `MAC_ABSTRACTION_FROM` pins its token hash; the pair stays symmetric |

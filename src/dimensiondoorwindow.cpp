@@ -30,7 +30,7 @@ TDimensionDoorWindow::TDimensionDoorWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -174,7 +174,7 @@ TSkuttleBoatWindow::TSkuttleBoatWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 

@@ -79,7 +79,7 @@ source shape of the construction differs. Seen so far:
 - **Member initializer vs body assignment.** type_spell_scroll: the map
   editor's expansion stores the vtable before m_spell. A member initializer
   runs before the vptr store, a body assignment after it.
-- Not yet resolved by shape: calculateNormalDialogSize's zero loop (both
+- Not yet resolved by shape: CalculateNormalDialogSize's zero loop (both
   arrays, retail second array first), SCampaign::completeCurrentMap,
   fillZoneArea's flag byte, TObstacleToolkit's constructor locals.
 

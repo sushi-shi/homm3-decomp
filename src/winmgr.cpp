@@ -60,7 +60,7 @@ int heroWindowManager::open(int newPriority)
 
     screenBitmap = new Bitmap16Bit(0, 0);
     if (screenBitmap == NULL)
-        memError();
+        MemError();
 
     // DC winmgr.cpp:112 calls these four InitWin accessors.
     screenBitmap->reference(InitWin.GetWidth(), InitWin.GetHeight(),
@@ -263,7 +263,7 @@ int heroWindowManager::DoDialog(heroWindow* dialogWindow,
                     msg.extra = 0;
                     msg.window = NULL;
                     while (!endFlag) {
-                        pollSound();
+                        PollSound();
                         Process1WindowsMessage();
                         msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
@@ -357,7 +357,7 @@ int heroWindowManager::DoDialogDraw(heroWindow* dialogWindow,
                     gpInputManager->Flush();
                     dialogReturn = -1;
                     while (!endFlag) {
-                        pollSound();
+                        PollSound();
                         Process1WindowsMessage();
                         msg = gpInputManager->GetEvent();
                         msg.window = dialogWindow;
@@ -428,7 +428,7 @@ void heroWindowManager::DoQuickView(heroWindow* window)
             try {
                 for (;;) {
                     message msg;
-                    pollSound();
+                    PollSound();
                     Process1WindowsMessage();
                     msg = gpInputManager->GetEvent();
                     unsigned char done =
@@ -474,7 +474,7 @@ void heroWindowManager::UpdateScreen(int x, int y, int width, int height)
     if (isWaitingForFadeIn)
         return;
     gpMouseManager->Disable();  // DC 0x19b280; no mutation in release.
-    pollSound();
+    PollSound();
     if (x < 0)
         x = 0;
     if (y < 0)
@@ -485,7 +485,7 @@ void heroWindowManager::UpdateScreen(int x, int y, int width, int height)
         height = WINDOW_SCREEN_HEIGHT - y;
     BlitToScreenWithPointer(x, y, width, height);
     gpMouseManager->Enable();  // DC winmgr.cpp:899.
-    pollSound();
+    PollSound();
 }
 
 // Original: heroWindowManager::BlitToScreenWithPointer; winmgr.cpp:964
@@ -657,7 +657,7 @@ void heroWindowManager::FizzleForward(int startX, int startY, int width,
             source.m_bytes += target.GetPitch();
             oldDestination.m_bytes += bmpFizzleSource->GetPitch();
         }
-        pollSound();
+        PollSound();
         BlitToScreenWithPointer(startX, startY, width, height);
         GameTime::DelayTil(nextFrameTime);
     }
@@ -759,7 +759,7 @@ void heroWindowManager::FizzleForwardX(int startX, int startY, int width,
                     source.m_bytes += bmpFizzleSource->GetPitch();
                 }
 
-                pollSound();
+                PollSound();
                 BlitToScreenWithPointer(startX, startY, width, height);
                 GameTime::DelayTil(deadline);
             }
@@ -791,7 +791,7 @@ void heroWindowManager::NextFlashFrame(int startX, int startY, int width,
                                       int height, int iFadeTime)
 {
     unsigned long next_frame_time = GameTime::Get() + iFadeTime;
-    pollSound();
+    PollSound();
     BlitToScreenWithPointer(startX, startY, width, height);
     GameTime::DelayTil(next_frame_time);
 }

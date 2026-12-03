@@ -643,7 +643,7 @@ int combatManager::open(int newPriority)
     } else {
         mainWindow = new TCombatWindow(InPlacementPhase);
         if (!mainWindow)
-            memError();
+            MemError();
         gpWindowManager->AddWindow(mainWindow, -1, true);
     }
 
@@ -702,7 +702,7 @@ int combatManager::open(int newPriority)
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
             && !isQuickCombat()) {
-        normalDialogTimeOut(
+        NormalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_PLACEMENT_HELP),
             NORMAL_DIALOG_DEFAULT, 10000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         gpGame->player[iPlayer[currControl]].placement_help_enabled = 0;

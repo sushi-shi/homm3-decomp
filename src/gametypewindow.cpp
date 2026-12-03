@@ -85,7 +85,7 @@ TGameTypeWindow::TGameTypeWindow(bool loadGameMode)
             if (*it)
                 AddWidget(*it, -1);
             else
-                memError();
+                MemError();
         }
     }
 }
@@ -125,7 +125,7 @@ static int GameTypeWindowHandler(message& msg)
     unsigned char exitFlag = 0;
     unsigned char redraw = 0;
 
-    pollSound();
+    PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
@@ -152,7 +152,7 @@ static int GameTypeWindowHandler(message& msg)
                 break;
             }
             if (helpIndex >= 0)
-                normalDialog(gNewGameHelp[helpIndex].RightClick,
+                NormalDialog(gNewGameHelp[helpIndex].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {

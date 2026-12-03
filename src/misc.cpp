@@ -723,7 +723,7 @@ long FileSize(char* filename)
 {
     FILE* stream = fopen(filename, DATA_COMPGEN(0x0067ff20, fileSizeOpenMode, "r+b"));
     if (!stream)
-        fileError(filename);
+        FileError(filename);
     fseek(stream, 0, SEEK_END);
     long size = ftell(stream);
     fseek(stream, 0, SEEK_SET);

@@ -589,13 +589,13 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         // campaign teardown in reverse case order.
         switch (m_campaign->m_fileError) {
         case CampaignHeaderStruct::CAMPAIGN_FILE_OPEN_FAILED:
-            normalDialog(
+            NormalDialog(
                 format_string(g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), campaignFilename).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                 0);
             break;
         case CampaignHeaderStruct::CAMPAIGN_FILE_VERSION_UNSUPPORTED:
-            normalDialog(
+            NormalDialog(
                 format_string(g_generalText->GetText(GENERAL_TEXT_CAMPAIGN_FILE_PARSE_ERROR_FORMAT), campaignFilename).c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                 0);
@@ -802,7 +802,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     oldVolume = gConfig.musicOn;
@@ -1075,7 +1075,7 @@ static int CampaignBriefHandler(message& msg)
             || (id >= 235 && id <= 239)) {
             widget* w = brief->GetWidget(id);
             if (w) {
-                normalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP, -1, -1,
+                NormalDialog(w->get_rclick_text(), NORMAL_DIALOG_POPUP, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
             }
         } else {
@@ -1093,10 +1093,10 @@ static int CampaignBriefHandler(message& msg)
                         std::string text;
                         text = brief->m_campaign->getScenario(helpID)
                                 ->getRegionDescription();
-                        normalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
+                        NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1,
                                      -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
-                        normalDialog(gCampaignBriefHelp[helpID].RightClick,
+                        NormalDialog(gCampaignBriefHelp[helpID].RightClick,
                                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                      -1, 0, -1, 0, -1, 0);
                     }
@@ -1234,24 +1234,24 @@ static int CampaignBriefHandler(message& msg)
             || selected != GAME_SCENARIO_2)
             gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
 
-        showProgressBar();
-        incProgressBar(true);
+        ShowProgressBar();
+        IncProgressBar(true);
 
         NewSMapHeader mapHeader;
         brief->m_campaign->loadScenario(selected, &mapHeader);
         gpGame->resetGame(difficulty, selected, &mapHeader);
         gpGame->sCampaign.applyBriefingChoice(choice);
         memset(g_newMapStartingBonus, 3, sizeof(g_newMapStartingBonus));
-        incProgressBar(true);
+        IncProgressBar(true);
 
         int gamePos = brief->m_campaign->getScenario(selected)
                           ->getStartOptionPlayer(choice);
         strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
         giThisGamePos = gamePos;
         brief->m_campaign->startScenario(selected, choice);
-        incProgressBar(true);
+        IncProgressBar(true);
         gpSoundManager->StopMP3();
-        incProgressBar(true);
+        IncProgressBar(true);
         exitFlag = 1;
         break;
     }

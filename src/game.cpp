@@ -3324,7 +3324,7 @@ bool game::saveGame(const char* filename, bool bDetermineSuffix,
         saveGameTimer.stop();
         return true;
     } catch (const TGzFile::TOpenFailure&) {
-        normalDialog(
+        NormalDialog(
             format_string(
                 g_generalText->GetText(GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT),
                 filename).c_str(),
@@ -6630,7 +6630,7 @@ void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
         if (check_end_game
             && sMapHeader.m_victoryCondition.IsTownCaptureTarget(thisTown)
             && sMapHeader.m_victoryCondition.CheckForTownCaptureWin())
-            ::checkEndGame(0);
+            ::CheckEndGame(0);
 
         SetVisibility(townPool[townId].mapX, townPool[townId].mapY,
                       townPool[townId].mapZ, newPlayerOwner, 5, 0);
@@ -6675,7 +6675,7 @@ void game::claimMine(int mineId, int newPlayerOwner, type_action_type action_typ
                       newPlayerOwner, 3, 0);
 
     if (action_type && sMapHeader.m_victoryCondition.CheckForFlaggedMineWin())
-        checkEndGame(0);
+        CheckEndGame(0);
 }
 
 VA(0x004c67b0, 0x1A4)
@@ -6695,7 +6695,7 @@ void game::claimGenerator(int generatorId, int newPlayerOwner)
     }
 
     if (sMapHeader.m_victoryCondition.CheckForFlaggedGeneratorWin())
-        checkEndGame(0);
+        CheckEndGame(0);
 }
 
 VA(0x004c6960, 0xC9)
@@ -6896,7 +6896,7 @@ void game::nextPlayer()
     sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.CheckForUpgradedTown();
     sMapHeader.m_victoryCondition.CheckForGrailBuildingWin();
-    checkEndGame(0);
+    CheckEndGame(0);
     if (gbGameOver)
         return;
 
@@ -6947,7 +6947,7 @@ void game::nextPlayer()
                 perDay();
                 if (gbRemoteOn) {
                     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
-                    ::checkEndGame(0);
+                    ::CheckEndGame(0);
                     if (gbGameOver)
                         return;
                 }
@@ -6967,7 +6967,7 @@ void game::nextPlayer()
         int save = gbRemoteOn;
         gbRemoteOn = 1;
         g_goSolo = false;
-        normalDialogTimeOut(
+        NormalDialogTimeOut(
             (*g_generalText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
             NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         gbRemoteOn = save;
@@ -7285,7 +7285,7 @@ void game::perDay()
     }
 
     if (sMapHeader.m_victoryCondition.CheckForTotalResources())
-        checkEndGame(0);
+        CheckEndGame(0);
 
     for (i = 0; i < kNumHeroes; ++i) {
         hero& currHero = heroPool[i];
@@ -8291,7 +8291,7 @@ void game::makeTerrainVisible(int whichPlayer, unsigned short visMask)
                 unsigned int mask = visMask;
                 NewmapCell* cell = worldMap.cell(x, y, z);
                 if (mask & (1 << cell->GroundSet))
-                    *getMapExtraPtr(x, y, z) |= playerMask;
+                    *GetMapExtraPtr(x, y, z) |= playerMask;
             }
         }
     }
@@ -8354,10 +8354,10 @@ void game::setupAdjacentMons()
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 if (gpAdvManager->findAdjacentMonster(
                         type_point(x, y, z), monster, excluded)) {
-                    unsigned short* extraByte = getMapExtraPtr(x, y, z);
+                    unsigned short* extraByte = GetMapExtraPtr(x, y, z);
                     *extraByte |= MAP_EXTRA_MONSTER;
                 } else {
-                    unsigned short* extraByte = getMapExtraPtr(x, y, z);
+                    unsigned short* extraByte = GetMapExtraPtr(x, y, z);
                     *extraByte &= mask;
                 }
             }
@@ -8490,7 +8490,7 @@ void game::waitForPlayer(char* cText, int iPlayer)
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
     gbAllBlack = 0;
-    normalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer,
+    NormalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer,
                  -1, 0, -1, 0, -1, 0);
     WaitEndSample(sample2, -1);
 
@@ -8659,7 +8659,7 @@ void game::processOnMapHeroes()
 // abort returns, and keep the end-message temporary scoped before resends.
 //
 // Retail corrections: +0xa6 tests status 1 (active); +0x21c/+0x247 call
-// fileError on compression failure, as DC lines 10215/10222 also do. Only
+// FileError on compression failure, as DC lines 10215/10222 also do. Only
 // the initial removal calls File::Delete. At +0x39f, idiv uses the quotient
 // totalBlocks as dividend and fileSize as divisor. DC line 10289 also passes
 // those operands to __modls: preserve totalBlocks % fileSize despite its
@@ -8778,12 +8778,12 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                                            xferDiffWriteMode, "wb6"));
                 returnValue = compressedFile.write(diff, diffSize);
             } catch (const TGzFile::TOpenFailure&) {
-                fileError(diffFilename);
-                shutDown(NULL);
+                FileError(diffFilename);
+                ShutDown(NULL);
             }
             if (returnValue != static_cast<int>(diffSize)) {
-                fileError(diffFilename);
-                shutDown(NULL);
+                FileError(diffFilename);
+                ShutDown(NULL);
             }
             delete diff;
             strcpy(fileName, diffFilename);
@@ -8798,7 +8798,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     int fileSize = ::FileSize(fileName);
     int handle = open(fileName, _O_BINARY);
     if (handle == -1) {
-        fileError(fileName);
+        FileError(fileName);
         return 0;
     }
 
@@ -8815,7 +8815,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                              isDiff, makeOrig);
     int iReturn = transmitRemoteData(&msg, iToWho, false, true);
     if (!iReturn)
-        shutDown(NULL);
+        ShutDown(NULL);
 
     int totalBlocks = fileSize / GAME_TRANSMIT_PAYLOAD_SIZE;
     int bytesLeft = fileSize;
@@ -8856,7 +8856,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         bytesLeft = fileSize;
         curBlock = 0;
         while (bytesLeft > 0) {
-            pollSound();
+            PollSound();
             checkDoMain(0, 1);
 
             if (bytesLeft >= GAME_TRANSMIT_PAYLOAD_SIZE)
@@ -8893,7 +8893,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     int retryCount = 0;
 
     while (!done) {
-        pollSound();
+        PollSound();
         checkDoMain(0, 1);
         pConfirmMsg = GetRemoteData(true, NULL);
         CMessageKill kill(pConfirmMsg);
@@ -8906,7 +8906,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                             "Timeout sending save game [%d]"),
                         retryCount);
             if (retryCount > 1) {
-                normalDialog(
+                NormalDialog(
                     g_generalText->GetText(GENERAL_TEXT_DIRECTPLAY_SEND_RETRY_PROMPT),
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn
@@ -9093,12 +9093,12 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     transferSmack->start();
 
     while (!done) {
-        pollSound();
+        PollSound();
         checkDoMain(0, 1);
 
         if (GameTime::ElapsedSince(lastDataReceiveTime)
                 > GAME_TRANSMIT_TIMEOUT) {
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_NETWORK_RECEIVE_RETRY_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -9118,11 +9118,11 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             } else {
                 if (inGame) {
                     remoteCleanup();
-                    normalDialog(
+                    NormalDialog(
                         g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
-                    shutDown(NULL);
+                    ShutDown(NULL);
                 } else {
                     unsigned long killDPID = player[iFromWho].dpid;
                     g_dPlay->DestroyPlayer(player[iFromWho].dpid);
@@ -9247,7 +9247,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             case RS_PLAYER_DROPPED:
                 if (getGamePosFromDPID(netMsg->m_dpidFrom) == iFromWho) {
                     remoteCleanup();
-                    normalDialog(
+                    NormalDialog(
                         g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION),
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
@@ -9286,15 +9286,15 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             0x00677fa0, xferDiffFilename, "data\\diff.dat");
         File::Delete(diffFilename);
         // Mac checks path creation and data-fork opening separately, with a
-        // fileError call for each. Windows File::Open has one error path.
+        // FileError call for each. Windows File::Open has one error path.
         if (!file.Open(diffFilename, modeWrite)) {
-            fileError(diffFilename);
-            shutDown(NULL);
+            FileError(diffFilename);
+            ShutDown(NULL);
         }
         if (!file.Write(data, iFileSize)) {
             file.Close();
-            fileError(diffFilename);
-            shutDown(NULL);
+            FileError(diffFilename);
+            ShutDown(NULL);
         }
         file.Close();
         delete[] data;
@@ -9307,31 +9307,31 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 DATA_COMPGEN(0x00677d6c, gzReadMode, "rb"));
             bytesRead = gzfile.read(newSave, diffSize);
         } catch (const TGzFile::TOpenFailure&) {
-            fileError(diffFilename);
-            shutDown(NULL);
+            FileError(diffFilename);
+            ShutDown(NULL);
         }
 
         if (bytesRead != diffSize) {
-            fileError(diffFilename);
-            shutDown(NULL);
+            FileError(diffFilename);
+            ShutDown(NULL);
         }
 
         const char* origFilename = DATA_COMPGEN(
             0x00677fb0, xferOriginalFilename, "data\\orig.dat");
         if (!file.Open(origFilename, modeRead)) {
-            fileError(origFilename);
-            shutDown(NULL);
+            FileError(origFilename);
+            ShutDown(NULL);
         }
         unsigned long size = file.GetLength();
         if (!size) {
-            fileError(origFilename);
-            shutDown(NULL);
+            FileError(origFilename);
+            ShutDown(NULL);
         }
         unsigned char* orig = new unsigned char[size];
         if (!file.Read(orig, size)) {
             file.Close();
-            fileError(origFilename);
-            shutDown(NULL);
+            FileError(origFilename);
+            ShutDown(NULL);
         }
         file.Close();
 
@@ -9354,7 +9354,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                        _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
                        _S_IWRITE);
     if (handle == -1)
-        fileError(fileName);
+        FileError(fileName);
     write(handle, data, iFileSize);
     close(handle);
 
@@ -9400,7 +9400,7 @@ void game::doNewTurn()
     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
     sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.checkForTimeSurvival();
-    checkEndGame(0);
+    CheckEndGame(0);
     checkForTimeEvent();
     checkForTownEvent();
 
@@ -9425,7 +9425,7 @@ void game::doNewTurn()
         }
 
         if (g_currentPlayer->isLocalHuman()) {
-            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_COLOR, g_netLocalGamePos, -1, 0, -1, 0, -1, 0);
         }
     }
@@ -9492,7 +9492,7 @@ void game::doNewTurn()
     launch_sample(sample, 30000, 3);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gpAdvManager->advWindow->set_background_animation(1);
-    normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
     gpAdvManager->advWindow->set_background_animation(0);
 }
@@ -9838,7 +9838,7 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
 
     if (g_currentPlayer->isLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-        extendedDialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
+        extended_dialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
 
         if (gbInCampaign) {
             short currentTurn = getCurrentTurn();

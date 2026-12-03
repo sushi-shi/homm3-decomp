@@ -115,8 +115,8 @@ original exact functions stayed exact, and eight more reached 100%:
 | `TLevelUpWindow` | 0x004f8880 | 99.1299% | Visibility/hotkey/text helpers and widget-result lifetimes. |
 | `VideoRealignBuffers` | 0x005971f0 | 88.9254% | Existing `Bitmap16Bit::GetMap(x,y)` interface. |
 | `SmackManager::NextSmackerFrame` | 0x00598eb0 | 90.7265% | Assign the actual dirty flag from the short-circuit predicate, then test it. |
-| `eventWindowHandler` | 0x004f0fc0 | 99.3701% | DC OK-arm `if`/`else` and shared reply normalization. |
-| `checkEndGame` | 0x004f2ce0 | 88.5571% | Player-record lifetime, handled/outcome statements, enemy-mask consumption and initialization order. |
+| `EventWindowHandler` | 0x004f0fc0 | 99.3701% | DC OK-arm `if`/`else` and shared reply normalization. |
+| `CheckEndGame` | 0x004f2ce0 | 88.5571% | Player-record lifetime, handled/outcome statements, enemy-mask consumption and initialization order. |
 | `THallWindow` | 0x005c9be0 | 99.6605% | Const coordinate arrays, town-parameter indexing, construction/append expressions and real exit-button lifetime. |
 | `VideoPlay` | 0x005972d0 | 87.1912% | Store both persistent screen coordinates before copying them into the deferred-update `POINT`. |
 
@@ -134,7 +134,7 @@ where a caller's score fell. Their earlier peaks remain in HIST.
 | `setRolloverText` | 96.1491% | Canonical helpers and generator references restored. DC fountain query and the retail/DC four-term flag sum retained through a tail-merging score dip; quest-string inlining and switch-arm residuals remain. |
 | `quickInfo` | 95.5740% | Generator evaluations, cell-type name indexes, fountain query, visited carriers and nested guards restored. Composed formatting tails now expand the quest-string destructor correctly; hero/cell inlining and tail scheduling remain. |
 | `VideoDrawRects` | 90.3379% | Individual DirectDraw object scopes improve the existing `BinkRect` bounds reconstruction. A retained 89.7123% scalar candidate reproduces every DirectDraw stack address; union-loop registers and scheduling remain unresolved. |
-| `calculateNormalDialogSize` | 99.9762% | DC5430’s per-element cursor and ordered chained-zero initialization improve the match. Nine array-address operands and two exchanged field-load operands remain; array/center-element binding controls did not close them. |
+| `CalculateNormalDialogSize` | 99.9762% | DC5430’s per-element cursor and ordered chained-zero initialization improve the match. Nine array-address operands and two exchanged field-load operands remain; array/center-element binding controls did not close them. |
 
 The one-off source families are archived in [Git history](https://github.com/sushi-shi/homm3-decomp/commits/a9e013a71/scripts/experiments).
 Their reported results used isolated candidates, unchanged-source controls
@@ -415,7 +415,7 @@ The fresh DC5430 group at `0xe5ea8` increments the current icon index inside
 its placement loop; a separate counter advances at `0xe5e74`. The source had
 indexed `firstInRow + k` and advanced `firstInRow` after the row. Restoring
 `m_icons[firstInRow]` and the per-element increment raised
-`calculateNormalDialogSize` from **93.8074% to 99.9719%**. Both states in
+`CalculateNormalDialogSize` from **93.8074% to 99.9719%**. Both states in
 `dfd00b78016955893f91` emitted distinct objects and reproduced; the adopted
 `091ea12557bf81417b095134` preserves all 45 exact `kb` siblings. The full
 checkpoint passed, retaining every historical peak.

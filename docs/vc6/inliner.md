@@ -279,7 +279,7 @@ C2's side is §3's `0x1d23d`: the reader stores the record's cost into
 ```sh
 homm3 vc6 cb viewarmywindow --fn 'armyGroup *'          # cost and save bit
 homm3 vc6 cb viewarmywindow --fn 'armyGroup *' --explain   # cost per source line
-homm3 vc6 cb src/kb.cpp --fn displayLCWinLoss --explain --tuples
+homm3 vc6 cb src/kb.cpp --fn DisplayLCWinLoss --explain --tuples
 homm3 vc6 cb --verify all                                # re-prove the grammar
 ```
 
@@ -300,7 +300,7 @@ every recorded cost equals the tuple count. Unrecorded bodies are inline
 functions the unit never references (C2 never sees their cost). Every `cb`
 the budget-trace lane read out of C2 agrees: TViewArmyWindow's group
 constructor 1075, VWDrawShroud 497, VWDrawAdvObjShadow 946,
-displayLCWinLoss 523, calculateDemand 1132, aiAttemptMove 1097,
+DisplayLCWinLoss 523, calculateDemand 1132, aiAttemptMove 1097,
 hero::initialize 848, readTownData 1243, NewSMapHeader::load 1436,
 CScenarioInfoDlg 4346, getMoraleDescription 1281, getLuckDescription 650,
 isWieldingArtifact 149.
@@ -521,7 +521,7 @@ chosen. Results for the 2026-10-10 cb windows:
 
 | root | MAX | inside the window | residual |
 |---|---|---|---|
-| displayLCWinLoss (0x4f2960) | 81.85 | 100 | none: landed, see below |
+| DisplayLCWinLoss (0x4f2960) | 81.85 | 100 | none: landed, see below |
 | hero::initialize(short) (0x4d8720) | 97.36 | 99.97 | one commuted `[base+index]` in the inlined `_Eos` |
 | CScenarioInfoDlg() (0x567290) | 99.46 | 99.92 | vptr store scheduling in an inlined widget constructor |
 | VWDrawShroud (0x5f9940) | 88.36 | 97.92 | lookup and hflip reuse parameter homes; retail gives them locals (frame 0x10) |
@@ -530,7 +530,7 @@ chosen. Results for the 2026-10-10 cb windows:
 | VWDrawAdvObjShadow (0x5f8be0) | 87.65 | 87.04 (lower) | the "incomplete" window does not reproduce |
 | aiAttemptMove (0x42fee0) | 87.70 | 77.01 (lower) | the "incomplete" window does not reproduce |
 
-displayLCWinLoss landed with evidenced zero-code statements only. DC
+DisplayLCWinLoss landed with evidenced zero-code statements only. DC
 3473..3486 and 3528..3538 each hold an empty braced else of the
 same-team test (zero-length scope pairs at dc 0xe3604 and 0xe36c4), and
 CodeView lists the local `bShowedEndMessage`, which no DC instruction
@@ -553,7 +553,7 @@ carrier only where the cost the carrier supplies is at most that:
 | CDPlayHeroes::compressMsg | 426 only | exact | exact | removed: neither line table nor codegen needs it |
 | type_AI_creature_purchaser::doPurchase (2) | 2627..2628 | buyCreatures 51.62, valueOfHiring 79.17 | | VERIFY: the cost is expression-dependent |
 | game::saveString | 2532 only | saveSignPool 6.5, saveRumours 27.56 | | VERIFY; nothing proves a statement |
-| displayLCWinLoss (2) | empty else scopes | below 568 | | VERIFY (above) |
+| DisplayLCWinLoss (2) | empty else scopes | below 568 | | VERIFY (above) |
 
 ### 4.3 The historical titration (2026-08)
 
@@ -3257,7 +3257,7 @@ Across the 54 game units with non-exact rows, the scan settled two cases:
   setRecruits so the nested clearRecruits gets 117 against its cost 116.
   Dreamcast game.cpp:8563 takes `&heroes[i]` in the weekly-visit loop, and
   retail walks the rows without getHero's guard; the direct row closes it.
-- `displayLCWinLoss` (0x4f2960) needed more caller cost; DC 3467/3472 and
+- `DisplayLCWinLoss` (0x4f2960) needed more caller cost; DC 3467/3472 and
   3519/3524 record coincident scope pairs (braced bodies) on both remote
   game-over arms, and restoring them raises 79.09 -> 81.85%.
 

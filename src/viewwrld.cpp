@@ -462,7 +462,7 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     unsigned char explored =
-        (getMapExtra(srcX, srcY, z) & g_mapVisibilityBit) != 0;
+        (GetMapExtra(srcX, srcY, z) & g_mapVisibilityBit) != 0;
 
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
     int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
@@ -523,7 +523,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     // stores `and eax, edi` to a separate home. Its name is not recorded
     // (register locals are absent from CodeView); `explored` is the
     // project's. One reassigned playerBit measured 96.50%.
-    int explored = getMapExtra(srcX, srcY, z) & playerBit;
+    int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW,
         baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
@@ -789,7 +789,7 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
     NewmapCell* thisCell = getCell(type_point(srcX, srcY, z));
     int playerBit = 1 << gpGame->getLocalPlayerGamePos();
 
-    int explored = getMapExtra(srcX, srcY, z) & playerBit;
+    int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
     int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH,
         baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
@@ -897,7 +897,7 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->getLocalPlayerGamePos();
 
-    if (!(playerBit & getMapExtra(srcX, srcY, z)) && !g_vwTerrains)
+    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
 
     if (!thisCell->RiverSet)
@@ -946,7 +946,7 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->getLocalPlayerGamePos();
 
-    if (!(playerBit & getMapExtra(srcX, srcY, z)) && !g_vwTerrains)
+    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
 
     if (!thisCell->RoadSet)
@@ -1006,7 +1006,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->getLocalPlayerGamePos();
 
-    if (!(playerBit & getMapExtra(srcX, srcY, z))) {
+    if (!(playerBit & GetMapExtra(srcX, srcY, z))) {
         if (!g_vwTerrains) {
             return;
         }
@@ -1021,7 +1021,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     unsigned char drawShroud;
 
     if (!gbAllBlack
-        && ((getMapExtra(srcX, srcY, z) & g_mapVisibilityBit)
+        && ((GetMapExtra(srcX, srcY, z) & g_mapVisibilityBit)
             || gbDrawingPuzzle)) {
         drawShroud = false;
     } else {
@@ -1084,7 +1084,7 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->getLocalPlayerGamePos();
 
-    if (!(playerBit & getMapExtra(srcX, srcY, z)) && !g_vwTerrains)
+    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
 
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
@@ -1136,7 +1136,7 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->getLocalPlayerGamePos();
 
-    if (!(playerBit & getMapExtra(srcX, srcY, z)) && !g_vwTerrains)
+    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
 
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
@@ -1369,7 +1369,7 @@ TViewWorldWindow::TViewWorldWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     message msg;

@@ -275,7 +275,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "OVSlot.def", 6, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -293,7 +293,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "itpt.def", currTown->GetPortraitFrame(false),
                 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -310,7 +310,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "itmtl.def", lookup, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -327,7 +327,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "itmcl.def", lookup, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -349,7 +349,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     akHeroTraits[occupyingHero->portrait].m_large_portrait_name,
                     0x800);
                 if (!bitmapBorderDynamic[row * 70 + curBitmap])
-                    memError();
+                    MemError();
                 g_overWin->AddWidget(bitmapBorderDynamic[row * 70 + curBitmap], -1);
                 curBitmap++;
             }
@@ -369,7 +369,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                                 .m_armies[item] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
-                        memError();
+                        MemError();
                     g_overWin->AddWidget(
                         iconWidgetDynamic[row * 70 + curIcon], -1);
                     curIcon++;
@@ -399,7 +399,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     akHeroTraits[occupyingHero->portrait].m_large_portrait_name,
                     0x800);
                 if (!bitmapBorderDynamic[row * 70 + curBitmap])
-                    memError();
+                    MemError();
                 g_overWin->AddWidget(bitmapBorderDynamic[row * 70 + curBitmap], -1);
                 curBitmap++;
 
@@ -415,7 +415,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                             occupyingHero->heroArmy.m_armies[item] + 2,
                             0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                         if (!iconWidgetDynamic[row * 70 + curIcon])
-                            memError();
+                            MemError();
                         g_overWin->AddWidget(
                             iconWidgetDynamic[row * 70 + curIcon], -1);
                         curIcon++;
@@ -467,7 +467,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     "cprsmall.def", creature + 2, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN);
                 if (!iconWidgetDynamic[row * 70 + curIcon])
-                    memError();
+                    MemError();
                 g_overWin->AddWidget(
                     iconWidgetDynamic[row * 70 + curIcon], -1);
                 curIcon++;
@@ -490,7 +490,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     "cprsmall.def", creature + 2, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN);
                 if (!iconWidgetDynamic[row * 70 + curIcon])
-                    memError();
+                    MemError();
                 g_overWin->AddWidget(
                     iconWidgetDynamic[row * 70 + curIcon], -1);
                 curIcon++;
@@ -519,7 +519,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         "cprsmall.def", currTown->summoningType + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
-                        memError();
+                        MemError();
                     g_overWin->AddWidget(
                         iconWidgetDynamic[row * 70 + curIcon], -1);
                     curIcon++;
@@ -540,7 +540,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         "cprsmall.def", currTown->summoningType + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
-                        memError();
+                        MemError();
                     g_overWin->AddWidget(
                         iconWidgetDynamic[row * 70 + curIcon], -1);
 
@@ -568,7 +568,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -586,7 +586,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 akHeroTraits[currHero->portrait].m_large_portrait_name,
                 0x800);
             if (!bitmapBorderDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(bitmapBorderDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -608,7 +608,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     "pskil32.def", item, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN);
                 if (!iconWidgetDynamic[row * 70 + curIcon])
-                    memError();
+                    MemError();
                 g_overWin->AddWidget(
                     iconWidgetDynamic[row * 70 + curIcon], -1);
                 curIcon++;
@@ -621,7 +621,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "ILCK30.def", luck + 3, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -632,7 +632,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "IMRL30.def", morale + 3, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -647,7 +647,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         "cprsmall.def", currHero->heroArmy.m_armies[item] + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
-                        memError();
+                        MemError();
                     g_overWin->AddWidget(
                         iconWidgetDynamic[row * 70 + curIcon], -1);
                     curIcon++;
@@ -671,7 +671,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "un32.def", currHero->id, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -681,7 +681,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "pskil32.def", 4, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -702,7 +702,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "pskil32.def", 5, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN);
             if (!iconWidgetDynamic[row * 70 + curIcon])
-                memError();
+                MemError();
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
@@ -728,7 +728,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                             + currHero->getSecondarySkill(TSecondarySkill(lookup)) + 2,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
-                        memError();
+                        MemError();
                     g_overWin->AddWidget(
                         iconWidgetDynamic[row * 70 + curIcon], -1);
                     curIcon++;
@@ -761,7 +761,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         "artifact.def", artifact.type,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
-                        memError();
+                        MemError();
                     g_overWin->AddWidget(
                         iconWidgetDynamic[row * 70 + curIcon], -1);
 
@@ -778,7 +778,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_LEFT_ID,
                     "hsbtns3.def", 0, 1, false, 0, 2);
                 if (!buttonDynamic[row * 3 + curButton])
-                    memError();
+                    MemError();
                 g_overWin->AddWidget(buttonDynamic[row * 3 + curButton], -1);
                 curButton++;
 
@@ -787,7 +787,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                     rowWidgetId + OVERVIEW_HERO_BACKPACK_SCROLL_RIGHT_ID,
                     "hsbtns5.def", 0, 1, false, 0, 2);
                 if (!buttonDynamic[row * 3 + curButton])
-                    memError();
+                    MemError();
                 g_overWin->AddWidget(buttonDynamic[row * 3 + curButton], -1);
                 curButton++;
             } else {
@@ -803,7 +803,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                         "artifact.def", artifact.type,
                         0, false, 0, iconWidget::ICON_STYLE_PLAIN);
                     if (!iconWidgetDynamic[row * 70 + curIcon])
-                        memError();
+                        MemError();
                     g_overWin->AddWidget(
                         iconWidgetDynamic[row * 70 + curIcon], -1);
                     curIcon++;
@@ -826,7 +826,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "OvButn3.def", (*g_generalText)[GENERAL_TEXT_EQUIPPED],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!textButtonDynamic[row * 3 + curTextButton])
-                memError();
+                MemError();
             g_overWin->AddWidget(textButtonDynamic[row * 3 + curTextButton], -1);
             curTextButton++;
 
@@ -836,7 +836,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "OvButn3.def", (*g_generalText)[GENERAL_TEXT_MISCELLANEOUS],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!textButtonDynamic[row * 3 + curTextButton])
-                memError();
+                MemError();
             g_overWin->AddWidget(textButtonDynamic[row * 3 + curTextButton], -1);
             curTextButton++;
 
@@ -846,7 +846,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
                 "OvButn3.def", (*g_generalText)[GENERAL_TEXT_BACKPACK],
                 "smalfont.fnt", 0, 1, false, 0, 2, font::HEADING);
             if (!textButtonDynamic[row * 3 + curTextButton])
-                memError();
+                MemError();
             g_overWin->AddWidget(textButtonDynamic[row * 3 + curTextButton], -1);
             curTextButton++;
 
@@ -1117,7 +1117,7 @@ void game::Overview()
 
     g_overWin = new TOverviewWindow();
     if (!g_overWin)
-        memError();
+        MemError();
 
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
@@ -1349,7 +1349,7 @@ static void show_artifact(hero* currHero,
             currHero->getSpecialTerrain());
         spell_book_window.doModal(false);
     } else if (artifact.type != eArtifactNone) {
-        normalDialog(
+        NormalDialog(
             artifact.getDescription().c_str(),
             right_mouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                         : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1391,19 +1391,19 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             switch (codeY) {
             case OVERVIEW_HERO_ARTIFACT_PAGE_1_ID:
                 if (bRightMouse)
-                    normalDialog(g_overviewText[8],
+                    NormalDialog(g_overviewText[8],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_2_ID:
                 if (bRightMouse)
-                    normalDialog(g_overviewText[9],
+                    NormalDialog(g_overviewText[9],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
             case OVERVIEW_HERO_ARTIFACT_PAGE_3_ID:
                 if (bRightMouse)
-                    normalDialog(g_overviewText[10],
+                    NormalDialog(g_overviewText[10],
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                                  -1, 0, -1, 0, -1, 0);
                 break;
@@ -1455,7 +1455,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     codeY - OVERVIEW_HERO_SECONDARY_SKILL_FIRST_ID);
                 int frame = skill * 3
                     + currHero->getSecondarySkill(TSecondarySkill(skill)) + 2;
-                normalDialog(
+                NormalDialog(
                     akSSkillTraits[skill].m_levelNames[
                         currHero->getSecondarySkill(TSecondarySkill(skill)) - 1],
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1510,7 +1510,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 1:
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 2:
             case OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID + 3:
-                normalDialog(
+                NormalDialog(
                     gStatDesc[codeY - OVERVIEW_HERO_PRIMARY_STAT_FIRST_ID],
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1518,13 +1518,13 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 break;
 
             case OVERVIEW_HERO_MORALE_ID:
-                gpGame->showMoraleInfo(
+                gpGame->ShowMoraleInfo(
                     currHero,
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE);
                 break;
             case OVERVIEW_HERO_LUCK_ID:
-                gpGame->showLuckInfo(
+                gpGame->ShowLuckInfo(
                     currHero,
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE);
@@ -1536,7 +1536,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                 sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT], level,
                         hero::getExperience(level + 1),
                         currHero->experience);
-                normalDialog(
+                NormalDialog(
                     gText,
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1547,7 +1547,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_MANA_ID:
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT), currHero->name,
                         currHero->mana, currHero->getMaxMana());
-                normalDialog(
+                NormalDialog(
                     gText,
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1557,7 +1557,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
             case OVERVIEW_HERO_SPECIALTY_ID:
                 strcpy(gText,
                        g_heroSpecificAbilities[currHero->id].m_longText);
-                normalDialog(
+                NormalDialog(
                     gText,
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                 : hero::PRIMARY_STAT_DIALOG_TYPE,
@@ -1706,7 +1706,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                     recruitUnit* recruit =
                         new recruitUnit(currTown, dwelling, 0);
                     if (!recruit)
-                        memError();
+                        MemError();
                     gpExec->DoDialog(recruit);
                     delete recruit;
                     overviewBank->Update(true, false);
@@ -1728,7 +1728,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                         eCreatureNone, NULL, eCreatureNone, NULL,
                         eCreatureNone, NULL);
                     if (!recruit)
-                        memError();
+                        MemError();
                     gpExec->DoDialog(recruit);
                     delete recruit;
                     overviewBank->Update(true, false);
@@ -1741,13 +1741,13 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
         switch (codeY) {
         case OVERVIEW_SELECT_HEROES_ID:
             if (bRightMouse)
-                normalDialog(g_overviewText[6],
+                NormalDialog(g_overviewText[6],
                              NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case OVERVIEW_SELECT_TOWNS_ID:
             if (bRightMouse)
-                normalDialog(g_overviewText[7],
+                NormalDialog(g_overviewText[7],
                              NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
@@ -1764,10 +1764,10 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                    gAdventureWindowHelp[
                        g_overviewHelpIds[codeY - OVERVIEW_HELP_FIRST_ID]].RightClick);
             if (bRightMouse)
-                normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
+                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             else
-                normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
 
@@ -1783,10 +1783,10 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
                        g_overviewHelpIds[
                            codeY - OVERVIEW_HELP_SECOND_BAND_FIRST_ID]].RightClick);
             if (bRightMouse)
-                normalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
+                NormalDialog(gText, NORMAL_DIALOG_POPUP, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             else
-                normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         }
@@ -1982,7 +1982,7 @@ TOverviewWindow::TOverviewWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     int localPlayer = gpGame->getLocalPlayerGamePos();

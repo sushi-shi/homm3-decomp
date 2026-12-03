@@ -313,9 +313,9 @@ Leads worth native evidence:
 - `townManager::main`: `doSkeletonTransformer` costs 167 and is expanded at
   budget 8377; only a body of 175 or more (never saved) leaves retail's
   call, i.e. retail's helper is at least 8 tuples heavier.
-- `oldmain`: about eleven free candidate calls after `showProgressBar();`
+- `oldmain`: about eleven free candidate calls after `ShowProgressBar();`
   (src/kb.cpp:1285) and before the campaign-file string's destructor keep
-  the four `drawProgressCount` calls out of line (cb window 2939..2987);
+  the four `DrawProgressCount` calls out of line (cb window 2939..2987);
   the root-cb-only answer needs cb 2394..2443, 500 tuples lighter.
 - h3maped `addObject`: five or more free sites after `costs.push_back(0);`
   (src/rmg.cpp:6510) refuse both nested inserts and let both push_back

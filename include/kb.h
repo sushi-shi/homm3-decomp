@@ -60,7 +60,7 @@ enum EMBType {
 // CodeView marks them compiler-generated, and retail expands this aggregate's
 // teardown while retaining type_dialog_icon's element destructor boundary.
 struct TNormalDialogInfo {
-    // Two rows of four icons at most (calculateNormalDialogSize).
+    // Two rows of four icons at most (CalculateNormalDialogSize).
     enum { NORMAL_DIALOG_ICON_COUNT = 8 };
 
     std::string dialog_text;
@@ -219,42 +219,42 @@ extern font* tinyFont;
 extern font* medFont;
 extern font* bigFont;
 
-unsigned short getMapExtra(int x, int y, int z);
-unsigned short* getMapExtraPtr(int x, int y, int z);
+unsigned short GetMapExtra(int x, int y, int z);
+unsigned short* GetMapExtraPtr(int x, int y, int z);
 
 // Live prototypes (claimed kb.cpp bodies; called from kbwin's
 // AppCommand and exec's DoDialog).
-void shutDown(const char* cInExitMessage);               // 0x4f3690
+void ShutDown(const char* cInExitMessage);               // 0x4f3690
 // DC ?bInShutDown@@3_NA, retail .bss 0x69958d: ShutDown's re-entry
 // guard (kb.cpp owns the definition).
 extern bool bInShutDown;
 // Dreamcast kb.cpp:4187 tears the CD/serial layer down; Complete's body
 // is EMPTY - executive::ShutDownSystem's call lands on the image-wide
 // `ret` at 0x5bc690 that /OPT:ICF folded every empty function onto.
-void earlyShutDownSystem();
-void fileError(const char* cBuf);                        // 0x4f3a60
+void EarlyShutDownSystem();
+void FileError(const char* cBuf);                        // 0x4f3a60
 // The five .rdata score multipliers game::get_map_score indexes with
 // setup.difficulty; kb.cpp owns the definition.
 DATA(0x0067f558) extern float g_mapScoreDifficultyFactor[];
-int handleAppSpecificMenuCommands(int idItem);           // 0x4f4350
-void cleanUpMenus();                                     // 0x4f4b50
-int getNextHumanPlayer(int start);                       // 0x4f4ba0
-void normalDialog(const char* cText, int iMBType, int x, int y,
+int HandleAppSpecificMenuCommands(int idItem);           // 0x4f4350
+void CleanUpMenus();                                     // 0x4f4b50
+int GetNextHumanPlayer(int start);                       // 0x4f4ba0
+void NormalDialog(const char* cText, int iMBType, int x, int y,
     int iResType1, int iResExtra1, int iResType2, int iResExtra2,
     int iSpecial, int iTimeout, int iResType3, int iResExtra3);  // 0x4f6570
-void normalDialogTimeOut(const char* cText, int iMBType, int timeOut,
+void NormalDialogTimeOut(const char* cText, int iMBType, int timeOut,
     int x, int y, int iResType1, int iResExtra1, int iResType2,
     int iResExtra2, int iSpecial, int iResType3, int iResExtra3); // 0x4f6530
-void doNormalDialog(TNormalDialogInfo dialog_info);              // 0x4f6990
+void DoNormalDialog(TNormalDialogInfo dialog_info);              // 0x4f6990
 // DC kb.cpp:5385 (dc 0xe5960); retail 0x4f5d80 (1,296 B), claimed in kb.cpp.
 // NormalDialog sizes its info block through it before DoNormalDialog.
-void calculateNormalDialogSize(TNormalDialogInfo& dialog_info);
-int eventWindowHandler(message& msg);
-TDialogBox* getCurrentNormalDialog();
-void extendedDialog(const char* text,
+void CalculateNormalDialogSize(TNormalDialogInfo& dialog_info);
+int EventWindowHandler(message& msg);
+TDialogBox* GetCurrentNormalDialog();
+void extended_dialog(const char* text,
     std::vector<type_dialog_resource>& resources,
     long x, long y, long timeout);
-void __fastcall getQuickviewSize(const char* text, int* width,
+void __fastcall get_quickview_size(const char* text, int* width,
                                    int* height);                 // 0x4f62a0
 // kb.cpp bodies kbwin's WinMain / AppWndProc call.
 // WinMain's first gate. The retail row at 0x4ed650 is the Dreamcast
@@ -262,11 +262,11 @@ void __fastcall getQuickviewSize(const char* text, int* width,
 // GetDesktopInfo, ReadPrefs/WritePrefs, ResourceManager::SetPath/Open and
 // then the whole LoadGameData table run - NOT InitMainClasses, whose own
 // body is the twelve manager `new`s at 0x4edb40.
-int earlySetup();                                        // 0x4ed650
+int EarlySetup();                                        // 0x4ed650
 int oldmain();
-void creditsWait();
-void showCredits();
-void lostGame();
+void CreditsWait();
+void ShowCredits();
+void LostGame();
 // Retail-only dword paired with the Dreamcast-named giHighMemBuffer in
 // oldmain's low-debug-memory defaults. No surviving source symbol names it.
 extern int giTotalHighMem;
@@ -274,18 +274,18 @@ extern int giTotalHighMem;
 // null-checks its result calls it (67 B at 0x4f42c0, no args, sprintf
 // into gText then ShutDown). DC kb.obj MemError, dc 0xe44f0/64 B,
 // kb.cpp:4168 - arity and role both agree.
-void memError();
-void handleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg);
-int gameUnsaved();                                       // 0x4f4310
-void checkEndGame(int bForceWin);                        // 0x4f2ce0
-bool displayVCWinLoss(VictoryConditionStruct& VictoryCondition,
+void MemError();
+void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg);
+int GameUnsaved();                                       // 0x4f4310
+void CheckEndGame(int bForceWin);                        // 0x4f2ce0
+bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck);
-bool displayLCWinLoss(LossConditionStruct& LossCondition,
+bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck);
 // PC-only zero-fill storage.  The command-line initialization path clears
 // this word and philAI::DoAI is its only reader; no source symbol survives.
 extern int giLimitPlayer;
-int trueFalseDialogHandler(message* msg);
+int TrueFalseDialogHandler(message* msg);
 
 // kb.cpp's shared text scratch buffer (.bss 0x6973d8 in kb's band;
 // kbwin's WinMain sprintf's the already-running message into it,
@@ -298,11 +298,11 @@ DATA(0x006973d8) extern char gText[];
 extern unsigned char gbForegroundApp;
 
 // Original IncProgressBar@@YAX_N@Z: the public symbol preserves native bool.
-void incProgressBar(bool bUpdate);
-void showProgressBar();
-void drawProgressCount();
-void unloadProgressBar();
+void IncProgressBar(bool bUpdate);
+void ShowProgressBar();
+void DrawProgressCount();
+void UnloadProgressBar();
 // Original: NullHandler, kb.cpp:2270.
-int nullHandler(message& msg);
+int NullHandler(message& msg);
 
 #endif  /* HOMM3_KB_H */

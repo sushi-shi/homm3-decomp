@@ -1285,9 +1285,9 @@ public:
     void record_erase_object(NewmapCell* cell, type_point point);  // 0x49c390
     void record_show_boat(boat* current_boat, type_point point);  // 0x49c900
     void calculateProduction();
-    short getBaseMapScore() const;
+    short get_base_map_score() const;
     short getCurrentTurn() const;
-    short getMapScore() const;
+    short get_map_score() const;
     void perDay();
     void perWeek();
     void perMonth();
@@ -1431,8 +1431,8 @@ public:
                      type_point destination);  // 0x49cd50
     void record_player_death(char player_id);
     void record_teleport(hero* current_hero, type_point destination);  // 0x49cf50
-    void showLuckInfo(hero* thisHero, int iMBType);
-    void showMoraleInfo(hero* thisHero, int iMBType);
+    void ShowLuckInfo(hero* thisHero, int iMBType);
+    void ShowMoraleInfo(hero* thisHero, int iMBType);
     void record_hide_hero(hero* who, char newOwner,
                           unsigned char townGarrison);
 

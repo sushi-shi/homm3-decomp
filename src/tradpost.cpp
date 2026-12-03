@@ -279,7 +279,7 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -494,7 +494,7 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -705,7 +705,7 @@ TBuyArtifactWindow::TBuyArtifactWindow(int x2, int y2)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -999,7 +999,7 @@ TSellArtifactWindow::TSellArtifactWindow(int x2, int y2)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -1228,7 +1228,7 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -1364,7 +1364,7 @@ void DoArtifactMerchants()
     if (gpTownManager->currTown->occupyingHero == -1) {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT],
                 gSpecialBuildingNames[gpTownManager->currTown->townType][0]);
-        normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
     }
@@ -1400,7 +1400,7 @@ void DoFreelancersGuild(town* currentTown)
     if (currentTown->occupyingHero == -1) {
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_VISITING_HERO_ONLY_FORMAT),
                 gSpecialBuildingNames[currentTown->townType][4]);
-        normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
     }
@@ -1482,7 +1482,7 @@ static void DoMarket()
         case MARKET_WINDOW_TRADE:
             g_tradeWindow = new TTradeResourceWindow(g_marketWindowX, g_marketWindowY);
             if (g_tradeWindow == NULL)
-                memError();
+                MemError();
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
@@ -1502,7 +1502,7 @@ static void DoMarket()
         case MARKET_WINDOW_GIVE: {
             g_giveWindow = new TGiveResourceWindow(g_marketWindowX, g_marketWindowY);
             if (g_giveWindow == NULL)
-                memError();
+                MemError();
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
@@ -1530,7 +1530,7 @@ static void DoMarket()
         case MARKET_WINDOW_BUY:
             g_buyWindow = new TBuyArtifactWindow(g_marketWindowX, g_marketWindowY);
             if (g_buyWindow == NULL)
-                memError();
+                MemError();
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
@@ -1550,7 +1550,7 @@ static void DoMarket()
         case MARKET_WINDOW_SELL_ARTIFACT:
             g_sellArtWindow = new TSellArtifactWindow(g_marketWindowX, g_marketWindowY);
             if (g_sellArtWindow == NULL)
-                memError();
+                MemError();
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
@@ -1570,7 +1570,7 @@ static void DoMarket()
         case MARKET_WINDOW_SELL_CREATURE:
             g_sellCreatureWindow = new TSellCreatureWindow(g_marketWindowX, g_marketWindowY);
             if (g_sellCreatureWindow == NULL)
-                memError();
+                MemError();
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
@@ -3619,7 +3619,7 @@ int TSellArtifactWindow::windowHandler(message& msg)
             case MARKET_ARTIFACT_SLOT_13_ID: case MARKET_ARTIFACT_SLOT_14_ID:
             case MARKET_ARTIFACT_SLOT_15_ID: case MARKET_ARTIFACT_SLOT_16_ID:
             case MARKET_ARTIFACT_SLOT_17_ID:
-                normalDialog(
+                NormalDialog(
                     (*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;

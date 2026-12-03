@@ -71,7 +71,7 @@ The six reached walls are:
 
 * `advManager::drawHeroPart` 0x40fe30, `VWDrawHeroPart` 0x5f7500 and
   `VWDrawHeroPartShadow` 0x5f7900: one site each, the fifth getMap, +16.
-* `displayLCWinLoss` 0x4f2960: the LossConditionStruct constructor at two
+* `DisplayLCWinLoss` 0x4f2960: the LossConditionStruct constructor at two
   sites.
 * `NewfullMap::readBlackBox` 0x4ff6b0: the spell resize's
   erase -> _Destroy, +26 at depth 3.
@@ -190,7 +190,7 @@ similarity of at least 0.95, plus the inline-state walls, applying each
 wall's saved inline rules first. No veto reached retail. Four improved
 partially:
 
-* `displayVCWinLoss` 0x4f15e0: 0.9868 -> 0.9927
+* `DisplayVCWinLoss` 0x4f15e0: 0.9868 -> 0.9927
 * `initiateSpell` 0x59ec50: 0.9532 -> 0.9699
 * `onSearch` 0x511660: 0.8618 -> 0.8815
 * `SeedPosition` 0x56b440: 0.9611 -> 0.9652

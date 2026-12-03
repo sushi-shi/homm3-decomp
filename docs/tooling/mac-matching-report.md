@@ -97,7 +97,7 @@ reviewed inputs in [config/mac](../../config/mac/).
 
 Mac exposed many retained calls to small helpers and helped recover their
 boundaries. In particular, SEERHUT's shared dialog helper and KB's
-`sendPlayerLost` remain ordinary source helpers: marking them `inline` would
+`SendPlayerLost` remain ordinary source helpers: marking them `inline` would
 misrepresent the Mac call pattern. These bodies now live in their normal owning
 headers/source. The Mac compiler now reads the ordinary headers directly;
 the former extracted fragments and declaration views have been removed. Their
@@ -693,7 +693,7 @@ source: Windows matches 264/264 bytes with 15/15 CFG blocks and seven calls;
 Mac matches 412/412 bytes with six calls. Its older nonexact baseline was
 stale, so it needs no source rewrite.
 
-KB `displayVCWinLoss` now has a scored Mac pair at
+KB `DisplayVCWinLoss` now has a scored Mac pair at
 0:0x113208..0x114754, including its reviewed 14-entry switch table. Adding
 an explicit `case -1` reproduces the Dreamcast/Mac `type+1` dispatch prelude,
 14-entry table shape and 56-byte table extent. Windows remains 97.38% with
@@ -702,7 +702,7 @@ an explicit `case -1` reproduces the Dreamcast/Mac `type+1` dispatch prelude,
 vector accessor call identities differ. The setter's separate `%d` literal
 binding lets its Mac pair score 51.20% with 105/105 calls.
 
-KB `displayLCWinLoss` now keeps `sendPlayerLost` as an ordinary canonical
+KB `DisplayLCWinLoss` now keeps `SendPlayerLost` as an ordinary canonical
 helper. Dreamcast emits the standalone body and Mac retains its three calls;
 CodeWarrior also emits those calls from the shared source once the false
 `inline` qualifier is removed. Windows remains 79.11% with 46/46 CFG blocks;
@@ -855,7 +855,7 @@ implicit map-header assignment absent from the minimal view. The pair is not
 admitted; Windows remains 92.1064%, and the admitted CAMPAIGNBRIEF control
 remains 66.99% on Mac.
 
-`calculateNormalDialogSize` remains Windows 99.9762%, with 87/87 CFG blocks
+`CalculateNormalDialogSize` remains Windows 99.9762%, with 87/87 CFG blocks
 and five agreeing calls. Its admitted Mac pair has a 2700-byte retail body.
 A temporary MSL `max<long>` const-reference declaration view plus a
 source-backed width-field cast scored 24.37% (658/2700 bytes, 2548-byte

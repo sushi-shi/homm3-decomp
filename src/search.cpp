@@ -104,7 +104,7 @@ bool check_adjacent_monster(const hero* current_hero,
                             type_search_type search_type)
 {
     type_point monster;
-    if (getMapExtra(entry_point.x,
+    if (GetMapExtra(entry_point.x,
                     entry_point.y,
                     entry_point.z)
         & MAP_EXTRA_MONSTER) {
@@ -750,7 +750,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         // DC also calls the three-coordinate GetMapExtra at this site.
         if (!cell.flying && !cell.dimension_door
             && search_type < const_AI_search
-            && (getMapExtra(cell.x,
+            && (GetMapExtra(cell.x,
                             cell.y,
                             cell.z)
                 & MAP_EXTRA_MONSTER)

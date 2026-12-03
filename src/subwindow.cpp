@@ -97,10 +97,10 @@ MAC_ADDRESS(0x19bb18, 0x9c)
 void TSubWindow::SaveBackground()
 {
     Background = new Bitmap16Bit(Width, Height);
-    pollSound();
+    PollSound();
     Background->Grab(gpWindowManager->screenBitmap,
         X + ParentWindow->x, Y + ParentWindow->y);
-    pollSound();
+    PollSound();
 }
 
 VA(0x005aa610, 0x7A)

@@ -326,7 +326,7 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     if (context == eContextNeither) {
@@ -588,7 +588,7 @@ int TSpellbookWindow::windowHandler(message& msg)
     if (handled)
         return handled;
 
-    pollSound();
+    PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
@@ -596,13 +596,13 @@ int TSpellbookWindow::windowHandler(message& msg)
             int id = msg.codeY;
             if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                 SpellID spell = SpellMap[id - SPELL_0_ID];
-                normalDialog(get_spell_description(spell, &Hero, 0).c_str(),
+                NormalDialog(get_spell_description(spell, &Hero, 0).c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
             } else {
                 int helpId = convertID2HelpID(id);
                 if (helpId >= 0)
-                    normalDialog(gSpellbookHelp[helpId].RightClick,
+                    NormalDialog(gSpellbookHelp[helpId].RightClick,
                                  NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
             }
@@ -703,11 +703,11 @@ int TSpellbookWindow::windowHandler(message& msg)
                     } else {
                         sprintf(gText, (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_INSUFFICIENT_FORMAT],
                                 manaCost, Hero.mana);
-                        normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+                        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                                      -1, 0, -1, 0);
                     }
                 } else {
-                    normalDialog(
+                    NormalDialog(
                         get_spell_description(spell, &Hero, 0).c_str(),
                         NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell, -1, 0,
                         -1, 0, -1, 0);

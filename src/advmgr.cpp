@@ -293,7 +293,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
         if (gpGame->receiveSaveGame(msg->m_fileSize, msg->m_fullGameCRC,
                                     msg->m_from, 1, msg->m_isDiff)) {
             if (msg->m_thisPlayerDead)
-                handleRemoteDeadPlayerExit(msg->m_from, 1);
+                HandleRemoteDeadPlayerExit(msg->m_from, 1);
             gpAdvManager->loadRemote(msg->m_makeOrig);
         }
         break;
@@ -472,7 +472,7 @@ void CAdvMgrNetMsgHandler::handleGiftRequestMsg(CNetMsg* pNetMsg)
     resource.resource = gift->m_resource;
     resource.qualifier = 0;
     resources.push_back(resource);
-    extendedDialog(text.c_str(), resources, -1, -1, 15000);
+    extended_dialog(text.c_str(), resources, -1, -1, 15000);
     resources.clear();
 }
 
@@ -505,7 +505,7 @@ void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* pNetMsg)
     resource.resource = gift->m_resource;
     resource.qualifier = gift->m_qty;
     resources.push_back(resource);
-    extendedDialog(text.c_str(), resources, -1, -1, 15000);
+    extended_dialog(text.c_str(), resources, -1, -1, 15000);
     resources.clear();
 
     // Before normalization: player.
@@ -645,7 +645,7 @@ int advManager::open(int newPriority)
                (gpGame->getNumMapLevels()) * MAP_HEIGHT * MAP_WIDTH
                    * sizeof(unsigned short));
         if (pRouteArray == NULL)
-            memError();
+            MemError();
     }
 
     bShowRoute = 0;
@@ -656,7 +656,7 @@ int advManager::open(int newPriority)
     if (advWindow == NULL) {
         advWindow = new TAdventureMapWindow();
         if (advWindow == NULL)
-            memError();
+            MemError();
     }
     gpWindowManager->AddWindow(advWindow, 0, true);
     if (gpGame->getNumMapLevels() < 2)
@@ -682,22 +682,22 @@ int advManager::open(int newPriority)
             cacheGraphic(ResourceManager::GetBitmap816(g_advCachedGraphicNames[cacheIndex]));
         }
         if (cacheIndex == CACHED_GRAPHIC_TICK)
-            incProgressBar(true);
+            IncProgressBar(true);
     }
-    incProgressBar(true);
+    IncProgressBar(true);
 
     monAttackSprites =
         ResourceManager::GetSprite(DATA_COMPGEN(0x00660318, monAttackSpriteName,
                                "avwattak.def"));
     for (i = 0; i < kNumTerrainTypes; i++)
         groundTileset[i] = ResourceManager::GetSprite(g_groundTilesetNames[i]);
-    incProgressBar(true);
+    IncProgressBar(true);
     for (i = 1; i < 5; i++)
         riverTileset[i] = ResourceManager::GetSprite(g_riverTilesetNames[i]);
-    incProgressBar(true);
+    IncProgressBar(true);
     for (i = 1; i < 4; i++)
         roadTileset[i] = ResourceManager::GetSprite(g_roadTilesetNames[i]);
-    incProgressBar(true);
+    IncProgressBar(true);
     borderTileset =
         ResourceManager::GetSprite(DATA_COMPGEN(0x00660310, borderTilesetName, "edg.def"));
     arrowTileset =
@@ -714,13 +714,13 @@ int advManager::open(int newPriority)
         ResourceManager::GetSprite(DATA_COMPGEN(0x006602c8, starTilesetName, "tshrc.def"));
     cloudIcons =
         ResourceManager::GetSprite(DATA_COMPGEN(0x006602bc, cloudIconsName, "tshre.def"));
-    incProgressBar(true);
+    IncProgressBar(true);
     for (i = 0; i < kNumHeroClasses; i++) {
         cursorIcons[i] = ResourceManager::GetSprite(g_cursorIconNames[i]);
         if (i == CURSOR_ICON_TICK)
-            incProgressBar(true);
+            IncProgressBar(true);
     }
-    incProgressBar(true);
+    IncProgressBar(true);
     for (i = 0; i < 3; i++) {
         boatIcons[i] = ResourceManager::GetSprite(g_boatIconNames[i]);
         boatFrothIcons[i] = ResourceManager::GetSprite(g_boatFrothIconNames[i]);
@@ -728,7 +728,7 @@ int advManager::open(int newPriority)
             boatFlagIcons[i][j] =
                 ResourceManager::GetSprite(g_boatFlagIconNames[i][j]);
     }
-    incProgressBar(true);
+    IncProgressBar(true);
     for (i = 0; i < kNumPlayers; i++)
         flagIcons[i] = ResourceManager::GetSprite(g_flagIconNames[i]);
     radarIcons =
@@ -753,7 +753,7 @@ int advManager::open(int newPriority)
         GameTime::Get() + ADVENTURE_ANIMATION_INTERVAL;
     bShowIt = g_currentPlayer->isLocalHuman();
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
-    showProgressBar();
+    ShowProgressBar();
     gpWindowManager->FadeScreen(1, 4, 1);
 
     forceNewHover();
@@ -1222,7 +1222,7 @@ int advManager::main(message& msg)
     if (g_turnDuration.isExpired()) {
         // Row 202 of the general text, the turn-timer expiry notice. No
         // surviving symbol names the row.
-        normalDialogTimeOut((*g_generalText)[GENERAL_TEXT_TURN_TIME_EXPIRED],
+        NormalDialogTimeOut((*g_generalText)[GENERAL_TEXT_TURN_TIME_EXPIRED],
                             NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
                             -1, 0, -1, 0, -1, -1, 0);
         g_turnDuration.clear();
@@ -1472,7 +1472,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
             break;
         // Rows 68/69/70 are the new-game, load-game and exit confirms;
         // their enum names describe those roles because no source symbol survives.
-        normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -1484,7 +1484,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
     case KEYCODE_L:
         if (gpGame->isMultiplayer())
             break;
-        normalDialog((*g_generalText)[GENERAL_TEXT_LOAD_GAME_PROMPT],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_LOAD_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -1495,7 +1495,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
 
     case KEYCODE_ESCAPE:
         VideoPause();
-        normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         VideoResume();
@@ -1514,7 +1514,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         gpGame->ShowScenInfo();
         if (gpWindowManager->dialogReturn != SYSOPT_CAMPAIGN_BRIEF_RESTART)
             break;
-        normalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_RESTART_GAME_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -1668,7 +1668,7 @@ int advManager::processSelect(const message& msg, type_point& trigger_point, New
         && msg.codeY >= ADV_HELP_ID_FIRST && msg.codeY <= ADV_HELP_ID_LAST) {
         // Row 110 is the only help string the whole adventure-button band
         // answers with; its enum name describes that role.
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_STATUS_WINDOW_HELP),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_STATUS_WINDOW_HELP),
                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
@@ -1732,7 +1732,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
     case TAdventureMapWindow::ADVENTURE_OPTIONS_ID:
         doAdventureOptions();
         if (gpWindowManager->dialogReturn == SYSOPT_CAMPAIGN_BRIEF_RESTART) {
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -1751,7 +1751,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
             && gConfig.MoveReminder) {
             // Row 56 is the "you still have heroes who can move" confirm;
             // its enum name describes that role.
-            normalDialog(g_generalText->GetText(GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT),
+            NormalDialog(g_generalText->GetText(GENERAL_TEXT_END_TURN_HEROES_CAN_MOVE_PROMPT),
                          NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
@@ -1831,7 +1831,7 @@ MAC_ADDRESS(0x00a240, 0x59c)
 void advManager::processRadarSelect(const message* msg)
 {
     if (msg->qualifier & MESSAGE_MODIFIER_RIGHT) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_WORLD_MAP_HELP),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_WORLD_MAP_HELP),
                      NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
@@ -3914,7 +3914,7 @@ int advManager::processSearch(int x, int y, int z)
             g_currentPlayer->puzzle_guess = invalidPoint;
             return 1;
         }
-        normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NEEDS_FULL_MOVE],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NEEDS_FULL_MOVE],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -3926,7 +3926,7 @@ int advManager::processSearch(int x, int y, int z)
             g_currentPlayer->puzzle_guess = invalidPoint;
             return 1;
         }
-        normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -3948,13 +3948,13 @@ int advManager::processSearch(int x, int y, int z)
     }
 
     if (currCell->GroundSet == eTerrainWater) {
-        normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_WATER],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_WATER],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
 
     if (!currCell->isDiggable()) {
-        normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOT_DIGGABLE],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOT_DIGGABLE],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -3972,7 +3972,7 @@ int advManager::processSearch(int x, int y, int z)
         if (currHero->getNumberInBackpack(true)
                 >= HERO_BACKPACK_CAPACITY) {
             if (g_currentPlayer->IsHuman())
-                normalDialog(
+                NormalDialog(
                     (*g_generalText)[GENERAL_TEXT_SEARCH_BACKPACK_FULL_FOUND],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
@@ -3991,10 +3991,10 @@ int advManager::processSearch(int x, int y, int z)
                                      processSearchFoundFormat, "%s%s"),
                         (*g_generalText)[GENERAL_TEXT_SEARCH_FOUND_PREFIX],
                         akArtifactTraits[eArtifactHolyGrail].m_name);
-                normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+                NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
 
-                normalDialog(type_artifact(eArtifactHolyGrail)
+                NormalDialog(type_artifact(eArtifactHolyGrail)
                                  .getDescription().c_str(),
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                              -1, 0, -1, 0);
@@ -4005,7 +4005,7 @@ int advManager::processSearch(int x, int y, int z)
             gpGame->ultimateValid = 0;
         }
     } else if (g_currentPlayer->IsHuman()) {
-        normalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOTHING_FOUND],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_SEARCH_NOTHING_FOUND],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     }
 
@@ -4074,7 +4074,7 @@ DC_ADDRESS(0x010788, 0x514)
 MAC_ADDRESS(0x00f948, 0x5e0)
 void advManager::completeDraw(int start_x, int start_y, int z, bool bForceDraw, bool bUpdateBottomView)
 {
-    pollSound();
+    PollSound();
 
     if (!bForceDraw && !bShowIt && !gbRemoteOn)
         return;
@@ -4181,7 +4181,7 @@ void advManager::completeDraw(int start_x, int start_y, int z, bool bForceDraw, 
         chatMan.addChat(g_completeDrawFpsText);
     }
 
-    pollSound();
+    PollSound();
 
     if (!gbDrawingPuzzle) {
         chatMan.updateWidget(advWindow->ChatTextWidget, true, 20);
@@ -4219,46 +4219,46 @@ int advManager::getCloudLookup(int srcX, int srcY, int z)
         iLookup |= 0x64;
 
     if (!iLookup) {
-        if (!(getMapExtra(srcX, srcY - 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX, srcY - 1, z) & g_mapVisibilityBit))
             iLookup = 1;
-        if (!(getMapExtra(srcX + 1, srcY, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX + 1, srcY, z) & g_mapVisibilityBit))
             iLookup |= 2;
-        if (!(getMapExtra(srcX, srcY + 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX, srcY + 1, z) & g_mapVisibilityBit))
             iLookup |= 4;
-        if (!(getMapExtra(srcX - 1, srcY, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX - 1, srcY, z) & g_mapVisibilityBit))
             iLookup |= 8;
-        if (!(getMapExtra(srcX + 1, srcY - 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX + 1, srcY - 1, z) & g_mapVisibilityBit))
             iLookup |= 0x10;
-        if (!(getMapExtra(srcX + 1, srcY + 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX + 1, srcY + 1, z) & g_mapVisibilityBit))
             iLookup |= 0x20;
-        if (!(getMapExtra(srcX - 1, srcY + 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX - 1, srcY + 1, z) & g_mapVisibilityBit))
             iLookup |= 0x40;
-        if (!(getMapExtra(srcX - 1, srcY - 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX - 1, srcY - 1, z) & g_mapVisibilityBit))
             iLookup |= 0x80;
     } else {
         if (!(iLookup & 1)
-            && !(getMapExtra(srcX, srcY - 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX, srcY - 1, z) & g_mapVisibilityBit))
             iLookup |= 1;
         if (!(iLookup & 2)
-            && !(getMapExtra(srcX + 1, srcY, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX + 1, srcY, z) & g_mapVisibilityBit))
             iLookup |= 2;
         if (!(iLookup & 4)
-            && !(getMapExtra(srcX, srcY + 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX, srcY + 1, z) & g_mapVisibilityBit))
             iLookup |= 4;
         if (!(iLookup & 8)
-            && !(getMapExtra(srcX - 1, srcY, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX - 1, srcY, z) & g_mapVisibilityBit))
             iLookup |= 8;
         if (!(iLookup & 0x10)
-            && !(getMapExtra(srcX + 1, srcY - 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX + 1, srcY - 1, z) & g_mapVisibilityBit))
             iLookup |= 0x10;
         if (!(iLookup & 0x20)
-            && !(getMapExtra(srcX + 1, srcY + 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX + 1, srcY + 1, z) & g_mapVisibilityBit))
             iLookup |= 0x20;
         if (!(iLookup & 0x40)
-            && !(getMapExtra(srcX - 1, srcY + 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX - 1, srcY + 1, z) & g_mapVisibilityBit))
             iLookup |= 0x40;
         if (!(iLookup & 0x80)
-            && !(getMapExtra(srcX - 1, srcY - 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX - 1, srcY - 1, z) & g_mapVisibilityBit))
             iLookup |= 0x80;
     }
 
@@ -5195,7 +5195,7 @@ void advManager::drawShroud(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     if (!gbAllBlack
-        && (getMapExtra(srcX, srcY, z) & g_mapVisibilityBit))
+        && (GetMapExtra(srcX, srcY, z) & g_mapVisibilityBit))
         return;
 
     do {
@@ -5589,7 +5589,7 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
 
             visible =
                 !gbAllBlack
-                && (playerBit & getMapExtra(x, y, z)) && x >= 0
+                && (playerBit & GetMapExtra(x, y, z)) && x >= 0
                 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
             if (view_mines && currCell->type == MINE)
                 visible = true;
@@ -6964,7 +6964,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
         strcat(gText, debugText);
     }
 
-    getQuickviewSize(gText, &width, &height);
+    get_quickview_size(gText, &width, &height);
 
     x = cellX * 32;
     y = cellY * 32;
@@ -6979,7 +6979,7 @@ void advManager::quickInfo(int cellX, int cellY, int z)
         y = 552 - height;
     }
 
-    normalDialog(gText, NORMAL_DIALOG_POPUP, x, y, -1, 0, -1, 0, -1, 0, -1,
+    NormalDialog(gText, NORMAL_DIALOG_POPUP, x, y, -1, 0, -1, 0, -1, 0, -1,
                  0);
 }
 
@@ -7356,7 +7356,7 @@ void advManager::townQuickView(int townId, int x, int y,
             }
         }
 
-        normalDialog(msg.c_str(), NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
+        NormalDialog(msg.c_str(), NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         return;
     }
@@ -7858,7 +7858,7 @@ bool saveGame(bool bCampaignWinMode)
                    DATA_COMPGEN(0x006603ec, saveExtensionDot, "."));
             char text[100];
             sprintf(text, g_generalText->GetText(GENERAL_TEXT_GAME_SAVED_FORMAT), g_saveGameName);
-            normalDialog(text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+            NormalDialog(text, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }
     }
@@ -8655,7 +8655,7 @@ void popupPlayerTurnInfo()
 
         int dialogReturn;
         do {
-            normalDialogTimeOut(text, NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
+            NormalDialogTimeOut(text, NORMAL_DIALOG_DEFAULT, 15000, -1, -1,
                                 RES_COLOR, gpGame->getLocalPlayerGamePos(),
                                 -1, 0, -1, -1, 0);
             dialogReturn = gpWindowManager->dialogReturn;
@@ -8687,7 +8687,7 @@ void advManager::startLocalPlayerTurn()
     if (g_currentPlayer->isLocalHuman()) {
         if (g_goSolo) {
             g_goSolo = false;
-            normalDialogTimeOut(g_generalText->GetText(GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE),
+            NormalDialogTimeOut(g_generalText->GetText(GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE),
                                 NORMAL_DIALOG_YESNO, 2000, -1, -1,
                                 -1, 0, -1, 0, -1, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
@@ -8733,13 +8733,13 @@ void advManager::startLocalPlayerTurn()
         g_lastCheaterState = 1;
         sprintf(gText, DATA_COMPGEN(0x0066040c, turnPopupLineFormat, "%s\n"),
                 g_generalText->GetText(GENERAL_TEXT_CHEAT_DETECTED));
-        normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
     if (giDebugLevel > 0 && !g_lastDebugState) {
         g_lastDebugState = 1;
         sprintf(gText, "%s\n", g_generalText->GetText(GENERAL_TEXT_DEBUG_LEVEL_DETECTED));
-        normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+        NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
 }
@@ -8976,14 +8976,14 @@ DC_ADDRESS(0x01df7c, 0xec)
 MAC_ADDRESS(0x01b330, 0xd8)
 int mapExtraPosAndAdjacentsSet(int x, int y, int z, unsigned char bit)
 {
-    if (getMapExtra(x, y, z) & bit)
+    if (GetMapExtra(x, y, z) & bit)
         return 1;
 
     for (int x2 = x - 1; x2 <= x + 1; ++x2) {
         if (x2 >= 0 && x2 < MAP_WIDTH) {
             for (int y2 = y - 1; y2 <= y + 1; ++y2) {
                 if (y2 >= 0 && y2 < MAP_HEIGHT
-                    && (getMapExtra(x2, y2, z) & bit))
+                    && (GetMapExtra(x2, y2, z) & bit))
                     return 1;
             }
         }
@@ -9118,7 +9118,7 @@ bool advManager::doSystemOptions()
     switch (gpWindowManager->dialogReturn) {
     case SYSOPT_RESTART:
         result = gpWindowManager->dialogReturn;
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_RESTART_GAME_PROMPT),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)

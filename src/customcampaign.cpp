@@ -2475,7 +2475,7 @@ void TCampaignBrief::MapTextStruct::play()
         strip = new Bitmap16Bit(g_campaignSubtitleWidth,
                                 textHeight + bigFont->fs.height);
         if (!strip)
-            memError();
+            MemError();
         strip->FillRect(0, 0, strip->GetWidth(), strip->GetHeight(), 0);
         bigFont->DrawBoundedString(m_subtitles.c_str(), strip, 0, 0,
                                      strip->GetWidth(), strip->GetHeight(),
@@ -2517,7 +2517,7 @@ void TCampaignBrief::MapTextStruct::play()
     }
 
     do {
-        pollSound();
+        PollSound();
         Process1WindowsMessage();
         if (VideoNeedsUpdate())
             VideoDrawRects();
@@ -2760,7 +2760,7 @@ void SCampaign::completeCurrentMap(
 
     scenario.m_days = gpGame->getCurrentTurn();
     scenario.m_completed = true;
-    scenario.m_score = gpGame->getMapScore();
+    scenario.m_score = gpGame->get_map_score();
     scenario.m_completeOrder = 0;
 
     if (scenario.m_index < 0) {

@@ -339,7 +339,7 @@ game	m_newGameWin	newGameWin	normalized	renamed	DC CodeView member list of game	
 game	m_numDeadPlayers	numDeadPlayers	normalized	renamed	DC CodeView member list of game	include/game.h:1070	5	2	
 game	m_numObelisks	numObelisks	normalized	renamed	DC CodeView member list of game	include/game.h:1170	14	3	
 game	m_numPlayers	numPlayers	normalized	renamed	DC CodeView member list of game	include/game.h:1069	8	2	
-game	m_players	player	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1111	include/game.h:1112	369	26	local/param player in game::getBaseMapScore; local/param player in game::heroIdToHeroPos; local/param player in game::isHumanTeam; local/param player in game::record_show_hero; local/param player in game::replaceRecruit; local/param player in game::setSummoningGenerators (+10 more)
+game	m_players	player	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1111	include/game.h:1112	369	26	local/param player in game::get_base_map_score; local/param player in game::heroIdToHeroPos; local/param player in game::isHumanTeam; local/param player in game::record_show_hero; local/param player in game::replaceRecruit; local/param player in game::setSummoningGenerators (+10 more)
 game	m_spellAllocInfo	spellAllocInfo	normalized	renamed	DC CodeView member list of game	include/game.h:1028	6	1	
 game	m_towns	townPool	documented	renamed	"Before normalization (Dreamcast)" note include/game.h:1122	include/game.h:1123	91	11	
 game	m_ultimateRadius	ultimateRadius	normalized	renamed	DC CodeView member list of game	include/game.h:1089	11	2	

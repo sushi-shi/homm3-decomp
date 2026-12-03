@@ -302,7 +302,7 @@ are image VAs; scores are CUR from full builds.
 ### Era differences (RoE versus Complete)
 
 - **`hero::giveArtifact` (0x4e3070), 96.54.** Loki 0x081294c8 (99 bytes):
-  equip or backpack, then `CheckForArtifactWin` and `checkEndGame(0)`. No
+  equip or backpack, then `CheckForArtifactWin` and `CheckEndGame(0)`. No
   combination-artifact path.
 - **`advManager::quickInfo` (0x4137c0), 93.13.** Loki 0x08065d68 builds its
   text through twelve rollover helpers it shares with `setRolloverText`
@@ -315,10 +315,10 @@ are image VAs; scores are CUR from full builds.
 
 ### Shapes Loki confirms (no change)
 
-- **`displayLCWinLoss` (0x4f2960), 81.85:** Loki 0x081371d0 (callers
-  `checkEndGame`, `handlePlayerLost`) keeps `sendPlayerLost` out of line
+- **`DisplayLCWinLoss` (0x4f2960), 81.85:** Loki 0x081371d0 (callers
+  `CheckEndGame`, `handlePlayerLost`) keeps `SendPlayerLost` out of line
   (0x08136288) and expands `onSameTeam` and `getTown`, as the source does.
-  Its `checkEndGame` (0x0813745c) keeps `checkPlayerLoss` and `getEnemyCount`
+  Its `CheckEndGame` (0x0813745c) keeps `check_player_loss` and `GetEnemyCount`
   as calls (0x08135c80, 0x08137090).
 - **`hero::initialize(short)` (0x4d8720):** probable Loki body 0x0811e464
   calls `type_obscuring_object::initialize`, the fills, `strncpy`, `giveSS`

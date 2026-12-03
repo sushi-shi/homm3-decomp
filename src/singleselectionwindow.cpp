@@ -533,7 +533,7 @@ unsigned char saveValid(const char* filename)
     unsigned char exitFlag = 0;
 
     if (get_available_disk_space() < 0x100000) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_INSUFFICIENT_SAVE_DISK_SPACE),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 0;
@@ -546,7 +546,7 @@ unsigned char saveValid(const char* filename)
         gpWindowManager->dialogReturn = DIALOG_RETURN_ACCEPT;
         if (savedGameExists(tempText)) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_OVERWRITE_SAVE_PROMPT_FORMAT), tempText);
-            normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
+            NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         }
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -2507,7 +2507,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     m_versionIcon = ResourceManager::GetSprite("ScSelC.def");
@@ -3505,7 +3505,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
                     gameType = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
                 }
                 const char* compatibilityMessage = (*g_generalText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
-                normalDialog(
+                NormalDialog(
                     format_string(
                         compatibilityMessage,
                         gameType).c_str(),
@@ -3529,7 +3529,7 @@ void TSingleSelectionWindow::setupAdvancedOptions()
                     gameType = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
                 }
                 const char* compatibilityMessage = (*g_generalText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
-                normalDialog(
+                NormalDialog(
                     format_string(
                         compatibilityMessage,
                         gameType).c_str(),
@@ -5413,17 +5413,17 @@ unsigned char TSingleSelectionWindow::generateRandomMap(const char* name)
     case RANDOM_MAP_OK:
         return 1;
     case RANDOM_MAP_OPEN_FAILED:
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_FILE_CREATE_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case RANDOM_MAP_WRITE_FAILED:
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_FILE_WRITE_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
     case RANDOM_MAP_GENERATION_FAILED:
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_RANDOM_MAP_GENERATION_FAILED),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         break;
@@ -5742,7 +5742,7 @@ int TSingleSelectionWindow::onWidgetDeselect(message* msg,
 
     case SSW_GENERATE_RANDOM_MAP: {
         if (generateRandomMap(getRandomMapName().c_str()))
-            normalDialog((*g_generalText)[GENERAL_TEXT_RANDOM_MAP_CREATED],
+            NormalDialog((*g_generalText)[GENERAL_TEXT_RANDOM_MAP_CREATED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
         break;
@@ -6167,11 +6167,11 @@ MAC_ADDRESS(0x17f4d0, 0x6a8)  // anchor-vtable vtbl 0x241cac slot9 (WindowHandle
 int TSingleSelectionWindow::windowHandler(message& msg)
 {
     unsigned char redraw = 0;
-    pollSound();
+    PollSound();
 
     if (loadMode && notifyNoSaved) {
         notifyNoSaved = 0;
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_NO_SAVED_GAMES),
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_NO_SAVED_GAMES),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         GetWidget(186)->enable(0);
         drawWindow(false, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -6457,7 +6457,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
             destroyMsg(pNetMsg);
             remoteCleanup();
             cancel = true;
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_HOST_LAUNCHED_WITHOUT_PLAYER),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return true;
@@ -6469,10 +6469,10 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     }
         // fall through - a failed transfer is a lost session
     case RS_SESSION_LOST:
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_REMOTE_SESSION_DESTROYED),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-        shutDown(NULL);
+        ShutDown(NULL);
         break;
     case RS_PLAYER_DROPPED:
         onPlayerDroppedMsg(pNetMsg);
@@ -6480,7 +6480,7 @@ bool TSingleSelectionWindow::handleNetMsg(CNetMsg* pNetMsg, bool& cancel)
     case RS_SET_AS_HOST:
         if (gbNoCDRom) {
             remoteCleanup();
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_HOST_LEFT_GAME_CD_REQUIRED),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             cancel = true;
@@ -6933,7 +6933,7 @@ bool TSingleSelectionWindow::onGameTransmitInitMsg(CNetMsg* pNetMsg)
     CGameTransmitInitMsg* msg =
         static_cast<CGameTransmitInitMsg*>(pNetMsg);
 
-    showProgressBar();
+    ShowProgressBar();
     g_netLocalGamePos = msg->m_from;
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     updatePlayerPositions(false);
@@ -6942,7 +6942,7 @@ bool TSingleSelectionWindow::onGameTransmitInitMsg(CNetMsg* pNetMsg)
         msg->m_fileSize, msg->m_fullGameCRC, msg->m_from,
         0, msg->m_isDiff);
     if (!returnValue) {
-        unloadProgressBar();
+        UnloadProgressBar();
         drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         this->update();
         return false;
@@ -7678,7 +7678,7 @@ bool TSingleSelectionWindow::onBeginGame()
                 gameType = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
             }
             const char* versionMessage = (*g_generalText)[GENERAL_TEXT_SAVED_GAME_VERSION_REQUIREMENT_FORMAT];
-            normalDialog(format_string(versionMessage, gameType).c_str(),
+            NormalDialog(format_string(versionMessage, gameType).c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             return 0;
@@ -7699,7 +7699,7 @@ bool TSingleSelectionWindow::onBeginGame()
                 gameType = (*g_generalText)[GENERAL_TEXT_SHADOW_OF_DEATH];
             }
             const char* versionMessage = (*g_generalText)[GENERAL_TEXT_MAP_VERSION_REQUIREMENT_FORMAT];
-            normalDialog(format_string(versionMessage, gameType).c_str(),
+            NormalDialog(format_string(versionMessage, gameType).c_str(),
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             return 0;
@@ -7711,14 +7711,14 @@ bool TSingleSelectionWindow::onBeginGame()
         return 0;
 
     if (SelectionHeaders.size() == 0 && !m_randomMapSelected) {
-        normalDialog((*g_generalText)[GENERAL_TEXT_NO_MAPS_TO_PLAY],
+        NormalDialog((*g_generalText)[GENERAL_TEXT_NO_MAPS_TO_PLAY],
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 0;
     }
 
     CNetPlayerHandlerPlayer* player = getThisPlayer();
     if (!loadMode && player->m_playerPos == -1) {
-        normalDialog(
+        NormalDialog(
             (*g_generalText)[GENERAL_TEXT_MULTIPLAYER_POSITION_REQUIRED],
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 0;
@@ -7726,7 +7726,7 @@ bool TSingleSelectionWindow::onBeginGame()
 
     if (isMultiPlayer()) {
         if (m_players.getPlayerCount(true) < 2) {
-            normalDialog(
+            NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_MULTIPLAYER_REQUIRES_TWO_PLAYERS],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return 0;
@@ -7743,7 +7743,7 @@ bool TSingleSelectionWindow::onBeginGame()
         ::operator delete(sessionDesc);
     }
 
-    showProgressBar();
+    ShowProgressBar();
 
     if (loadMode)
         return beginSavedGame();
@@ -7755,14 +7755,14 @@ DC_ADDRESS(0x142870, 0x176)
 MAC_ADDRESS(0x183bb4, 0x1a8)
 bool TSingleSelectionWindow::beginSavedGame()
 {
-    incProgressBar(true);
+    IncProgressBar(true);
     updateTurnDuration();
 
     if (!isMultiPlayer()) {
         setHumanSlot();
     }
 
-    incProgressBar(true);
+    IncProgressBar(true);
 
     if (gbRemoteOn) {
         CLaunchingGameMsg msg;
@@ -7782,7 +7782,7 @@ bool TSingleSelectionWindow::beginSavedGame()
     giWeekTypeExtra = weekTypeExtra;
     g_playerTurn = g_netLocalGamePos;
 
-    incProgressBar(true);
+    IncProgressBar(true);
 
     if (!isMultiPlayer()) {
         CNetPlayerHandlerPlayer* player = m_players.getPlayer(1);
@@ -7804,7 +7804,7 @@ bool TSingleSelectionWindow::beginSavedGame()
         }
     }
 
-    incProgressBar(true);
+    IncProgressBar(true);
     return 1;
 }
 
@@ -7829,7 +7829,7 @@ bool TSingleSelectionWindow::beginNewGame()
     gpGame->setMapSize(gpGame->sMapHeader.Size, gpGame->sMapHeader.Size);
     updateTurnDuration();
     updatePlayerPositions(true);
-    incProgressBar(true);
+    IncProgressBar(true);
 
     if (gbRemoteOn) {
         CLaunchingGameMsg msg;
@@ -7837,7 +7837,7 @@ bool TSingleSelectionWindow::beginNewGame()
     }
 
     gpGame->setupOrigData();
-    incProgressBar(true);
+    IncProgressBar(true);
 
     strcpy(gMapName, gpGame->sSetup.m_filename);
     memset(g_startingHeroOverrides, -1, sizeof(g_startingHeroOverrides));
@@ -7849,7 +7849,7 @@ bool TSingleSelectionWindow::beginNewGame()
     }
     gpGame->newMap(gpGame->sSetup.m_path, gMapName, g_startingHeroOverrides,
                    gameVersionClass);
-    incProgressBar(true);
+    IncProgressBar(true);
 
     if (gbRemoteOn) {
         CNewMapHeaderInfoMsg mapHeaderMsg(&gpGame->sMapHeader);
@@ -7866,7 +7866,7 @@ bool TSingleSelectionWindow::beginNewGame()
         }
     }
 
-    incProgressBar(true);
+    IncProgressBar(true);
     return true;
 }
 
@@ -8486,7 +8486,7 @@ bool TSingleSelectionWindow::onBadVersionMsg(CNetMsg* pNetMsg)
     CBadVersionMsg* pMsg = static_cast<CBadVersionMsg*>(pNetMsg);
     remoteCleanup();
     sprintf(gText, pMsg->m_errText, gameVersion, pMsg->m_version);
-    normalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000, -1, -1, 0, -1, 0, -1, 0,
+    NormalDialog(gText, NORMAL_DIALOG_DEFAULT, 20000, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
     return true;
 }
@@ -8504,7 +8504,7 @@ void TSingleSelectionWindow::onDeleteFile()
         return;
     char* fileName = SelectionHeaders[currentMap].m_setup.m_filename;
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DELETE_SAVE_PROMPT_FORMAT), fileName);
-    normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
+    NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
         return;

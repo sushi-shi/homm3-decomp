@@ -82,7 +82,7 @@ TMainMenu::TMainMenu()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     if (g_lobbyLaunched) {
@@ -166,7 +166,7 @@ static int MainMenuHandler(message& msg)
 
     if (checkDiskSpace) {
         if (get_available_disk_space() < 5 * 1024 * 1024) {
-            normalDialog((*g_generalText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
+            NormalDialog((*g_generalText)[GENERAL_TEXT_MAIN_MENU_LOW_DISK],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             done = 1;
             gpWindowManager->dialogReturn = TMainMenu::QUIT_ID;
@@ -184,18 +184,18 @@ static int MainMenuHandler(message& msg)
             const char* drive = g_cdRomErr == CD_ROM_RESTORATION_OF_ERATHIA_DISC
                 ? (*g_generalText)[GENERAL_TEXT_RESTORATION_OF_ERATHIA]
                 : (*g_generalText)[GENERAL_TEXT_ARMAGEDDONS_BLADE];
-            normalDialog(format_string(
+            NormalDialog(format_string(
                 (*g_generalText)[GENERAL_TEXT_WRONG_CD_EDITION_FORMAT],
                 drive, fill, fill, fill, fill).c_str(),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
 #if defined(HOMM3_TARGET_MAC)
             // Mac 0x11cec8..0x11cf10 passes the generic text unformatted.
-            normalDialog(
+            NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 #else
-            normalDialog(format_string(
+            NormalDialog(format_string(
                 (*g_generalText)[GENERAL_TEXT_CD_REQUIRED_GENERIC_FORMAT],
                 fill, fill, fill, fill).c_str(),
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -205,7 +205,7 @@ static int MainMenuHandler(message& msg)
         mainMenu->bShowCDMessage = 0;
     }
 
-    pollSound();
+    PollSound();
     if (gpWindowManager->isWaitingForFadeIn)
         gpWindowManager->FadeScreen(0, 4, 0);
 
@@ -222,7 +222,7 @@ static int MainMenuHandler(message& msg)
             default: helpID = -1; break;
             }
             if (helpID >= 0 && !g_lobbyLaunched)
-                normalDialog(gMainMenuHelp[helpID].RightClick, 4, -1, -1,
+                NormalDialog(gMainMenuHelp[helpID].RightClick, 4, -1, -1,
                              -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
@@ -235,7 +235,7 @@ static int MainMenuHandler(message& msg)
             if (msg.codeY == TMainMenu::QUIT_ID) {
                 VideoPause();
                 if (!g_lobbyLaunched) {
-                    normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
+                    NormalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                                  2, -1, -1, -1, 0, -1, 0,
                                  -1, 0, -1, 0);
                     VideoResume();

@@ -416,7 +416,7 @@ void WriteHighScores()
     int file = ::open(path, _O_BINARY | _O_CREAT | _O_TRUNC | _O_WRONLY,
                      _S_IWRITE);
     if (file == -1) {
-        fileError(g_highScoreFileName);
+        FileError(g_highScoreFileName);
     } else {
         ::write(file, gpHighScoreManager->m_highScores,
                sizeof(gpHighScoreManager->m_highScores));
@@ -631,7 +631,7 @@ THighScoreWindow::THighScoreWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     hiScoreBack[0] = ResourceManager::GetBitmap816(
@@ -802,7 +802,7 @@ MAC_ADDRESS(0x10bd7c, 0x300)
 static int HighScoreWindowHandler(message& msg)
 {
     bool endDialog = false;
-    pollSound();
+    PollSound();
 
     if (msg.id == MESSAGE_KEY_DOWN) {
         switch (msg.codeX) {
@@ -833,7 +833,7 @@ static int HighScoreWindowHandler(message& msg)
 
         case THighScoreWindow::RESET_ID:
             {
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_RESET_HIGH_SCORES_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)

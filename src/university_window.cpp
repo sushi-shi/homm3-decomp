@@ -70,7 +70,7 @@ bool type_university_skill_button::handleClick(
 {
     if (down_click) {
         if (right_click) {
-            normalDialog(akSSkillTraits[m_skill].m_levelNames[0],
+            NormalDialog(akSSkillTraits[m_skill].m_levelNames[0],
                          NORMAL_DIALOG_POPUP,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return true;
@@ -271,7 +271,7 @@ type_university_window::type_university_window(
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -347,18 +347,18 @@ void type_university_window::skill_click(TSecondarySkill skill)
     unsigned int i;
 
     if (current_hero->getSecondarySkill(skill) > 0) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_ALREADY_KNOWS_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
     if (akHeroClassTraits[current_hero->hero_class]
             .m_gainSecondarySkillChance[skill] == 0) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_THIS_SKILL), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
     if (current_hero->numSSs == MAX_SECONDARY_SKILLS) {
-        normalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS), NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(g_generalText->GetText(GENERAL_TEXT_HERO_CANNOT_LEARN_ANY_MORE_SKILLS), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         return;
     }
@@ -424,7 +424,7 @@ MAC_ADDRESS(0x1fcddc, 0xcc)
 int type_university_window::cancel_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(gUniversityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP,
+        NormalDialog(gUniversityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -447,7 +447,7 @@ MAC_ADDRESS(0x1fcea8, 0xb4)
 int type_university_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
-        normalDialog(gUniversityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP,
+        NormalDialog(gUniversityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP,
                      -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }
@@ -485,7 +485,7 @@ int type_university_window::purchase_click(message& msg)
         result = format_string(
             gUniversityWindowHelp[2].RightClick, gSecondarySkillLevels[0],
             skillName, TUITION);
-        normalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
+        NormalDialog(result.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
                      RES_SECONDARY_SKILL, skill * 3 + 3, -1, 0, -1, 0, -1, 0);
         return 1;
     }

@@ -35,7 +35,7 @@ bytes	0x2d0	1	01	00	header bytes behind the load-configuration entry	SafeDisc-er
 bytes	0x2e0	8	2c02690000000001	0000000000000000	header bytes behind the load-configuration entry	SafeDisc-era header data; Collector's zero
 bytes	0xfd4	18	426f475f202a39302e30262121202059793e	000000000000000000000000000000000000	SafeDisc signature	BoG_ *90.0&!!  Yy> (BurnOutSharp GetSafeDiscVersion)
 bytes	0xff4	12	010000003200000014000000	000000000000000000000000	SafeDisc version 1.50.020	version DWORDs 1, 50, 20 after the signature
-bytes	0xed9df	1	eb	75	earlySetup: CD check jne made jmp	no-CD edit; Collector's jne
+bytes	0xed9df	1	eb	75	EarlySetup: CD check jne made jmp	no-CD edit; Collector's jne
 bytes	0x10bd64	29	a1c4856900a338886900eb1d9090909090909090909090909090909090	85c07425bf1012690083c9ff33c0f2aef7d12bf98bc18bf7bf38886900	ReadPrefsFromRegistry: CD path test replaced, NOP fill	no-CD edit; Collector's test/repne scasb sequence
 bytes	0x10c1c0	6	b807000000c3	558bec81ec3c	SetupCDDrive entry made mov eax,7; ret	no-CD edit over the original prologue; the original body stays behind it
 bytes	0x10c2a9	1	03	05	SetupCDDrive: drive-type compare	no-CD edit (DRIVE_CDROM 5 made DRIVE_FIXED 3); Collector's 5

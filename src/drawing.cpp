@@ -1100,7 +1100,7 @@ void combatManager::DrawFrame(bool update,
             DrawObject(wallImages[eWallSectionDoorRope][1],
                        traits.m_x, traits.m_y);
         }
-        pollSound();
+        PollSound();
     }
 
     if (fortificationLevel > eFortificationNone) {

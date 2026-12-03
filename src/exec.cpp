@@ -31,11 +31,11 @@ MAC_ADDRESS(0x0c3928, 0xdc)
 int executive::InitSystem()
 {
     if (gpInputManager->open(-1))
-        shutDown(g_generalText->GetText(GENERAL_TEXT_INPUT_DEVICE_INITIALIZATION_ERROR));
+        ShutDown(g_generalText->GetText(GENERAL_TEXT_INPUT_DEVICE_INITIALIZATION_ERROR));
     if (AddManager(gpMouseManager, -1))
-        shutDown(g_generalText->GetText(GENERAL_TEXT_MOUSE_INITIALIZATION_ERROR));
+        ShutDown(g_generalText->GetText(GENERAL_TEXT_MOUSE_INITIALIZATION_ERROR));
     if (AddManager(gpWindowManager, -1))
-        shutDown(g_generalText->GetText(GENERAL_TEXT_WINDOWS_INITIALIZATION_ERROR));
+        ShutDown(g_generalText->GetText(GENERAL_TEXT_WINDOWS_INITIALIZATION_ERROR));
     return 0;
 }
 
@@ -46,7 +46,7 @@ void executive::ShutDownSystem()
 {
     g_shutDownDone = 1;
     gpSoundManager->close();
-    earlyShutDownSystem();
+    EarlyShutDownSystem();
 
     baseManager* thisManager = headManager;
     while (thisManager) {
@@ -82,13 +82,13 @@ int executive::DoDialog(baseManager* newDialog)
         m = m->nextManager;
     }
     if (AddManager(newDialog, -1))
-        shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
+        ShutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
     if (dialogExec.AddManager(gpMouseManager, -1))
-        shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
+        ShutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
     if (dialogExec.AddManager(gpWindowManager, -1))
-        shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
+        ShutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
     if (dialogExec.AddManager(newDialog, -1))
-        shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
+        ShutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
     dialogExec.MainLoop();
     RemoveManager(newDialog);
     for (i = 0; i < count; i++) {
@@ -187,7 +187,7 @@ void executive::CallManager(baseManager* newManager)
         }
         try {
             if (AddManager(newManager, -1))
-                shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
+                ShutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
             try {
                 MainLoop();
             } catch (...) {
@@ -201,7 +201,7 @@ void executive::CallManager(baseManager* newManager)
                 gpAdvManager->advWindow->sleepAllWidgets(0);
             } else {
                 if (AddManager(saved, -1))
-                    shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
+                    ShutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
             }
             throw;
         }
@@ -217,7 +217,7 @@ void executive::CallManager(baseManager* newManager)
                 gpWindowManager->FadeScreen(0, 4, 0);
         } else {
             if (AddManager(saved, -1))
-                shutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
+                ShutDown(g_generalText->GetText(GENERAL_TEXT_ADD_MANAGER_ERROR));
         }
     } catch (...) {
         currentManager = saved;

@@ -667,7 +667,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -848,7 +848,7 @@ int swapManager::open(int newPriority)
     g_heroScreenDraggedArtifact.type = eArtifactNone;
     m_parent = new TSwapWindow(m_heroes);
     if (!m_parent)
-        memError();
+        MemError();
 
     Reset();
 
@@ -1324,7 +1324,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
 
         if (right_click) {
             if (oldArtifact.type == eArtifactSpellbook) {
-                normalDialog(
+                NormalDialog(
                     (*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                     NORMAL_DIALOG_POPUP, -1, 28, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
@@ -1366,7 +1366,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
 
         if (slot == eArtifactSlotSpellbook
             || slot == eArtifactSlotWarMachine4) {
-            normalDialog((*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
+            NormalDialog((*g_generalText)[GENERAL_TEXT_ITEM_CANNOT_BE_TRADED],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
             return;
@@ -1395,7 +1395,7 @@ void swapManager::handle_artifact_click(long side, long id, bool right_click)
         && gpGame->sCampaign.isCurrentScenario(CAMPAIGN_AB,
                                                 ARMAGEDDONS_BLADE_MAP)
         && ourHero->id != eHeroGelu) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_ARMAGEDDONS_BLADE_GELU_ONLY),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return;
@@ -1448,7 +1448,7 @@ void swapManager::handle_backpack_click(long side, long id, bool right_click)
         }
     } else if (!right_click) {
         if (!ourHero->addToBackpack(g_heroScreenDraggedArtifact, id)) {
-            normalDialog(
+            NormalDialog(
                 ourHero
                     ->getBackpackError(
                         g_heroScreenDraggedArtifact.type)
@@ -1634,7 +1634,7 @@ int swapManager::main(message& msg)
                            akSSkillTraits[skill].m_levelNames[
                                m_heroes[skillHero]->getSecondarySkill(
                                    TSecondarySkill(skill)) - 1]);
-                    normalDialog(
+                    NormalDialog(
                         gText,
                         rightMouse
                             ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1816,7 +1816,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverMoraleLeft:
                     if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
-                        gpGame->showMoraleInfo(
+                        gpGame->ShowMoraleInfo(
                             m_heroes[0],
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1826,7 +1826,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLuckLeft:
                     if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
-                        gpGame->showLuckInfo(
+                        gpGame->ShowLuckInfo(
                             m_heroes[0],
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1841,7 +1841,7 @@ int swapManager::main(message& msg)
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
                                 level, hero::getExperience(level + 1),
                                 m_heroes[0]->experience);
-                        normalDialog(
+                        NormalDialog(
                             gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1857,7 +1857,7 @@ int swapManager::main(message& msg)
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
                                 m_heroes[0]->name, m_heroes[0]->mana,
                                 m_heroes[0]->getMaxMana());
-                        normalDialog(
+                        NormalDialog(
                             gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1872,7 +1872,7 @@ int swapManager::main(message& msg)
                     {
                         strcpy(gText,
                                g_heroSpecificAbilities[m_heroes[0]->id].m_longText);
-                        normalDialog(
+                        NormalDialog(
                             gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1886,7 +1886,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverMoraleRight:
                     if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
-                        gpGame->showMoraleInfo(
+                        gpGame->ShowMoraleInfo(
                             m_heroes[1],
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1896,7 +1896,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverLuckRight:
                     if (g_heroScreenDraggedArtifact.type
                         == eArtifactNone)
-                        gpGame->showLuckInfo(
+                        gpGame->ShowLuckInfo(
                             m_heroes[1],
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1911,7 +1911,7 @@ int swapManager::main(message& msg)
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_EXPERIENCE_DETAILS_FORMAT),
                                 level, hero::getExperience(level + 1),
                                 m_heroes[1]->experience);
-                        normalDialog(
+                        NormalDialog(
                             gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1927,7 +1927,7 @@ int swapManager::main(message& msg)
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT),
                                 m_heroes[1]->name, m_heroes[1]->mana,
                                 m_heroes[1]->getMaxMana());
-                        normalDialog(
+                        NormalDialog(
                             gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1942,7 +1942,7 @@ int swapManager::main(message& msg)
                     {
                         strcpy(gText,
                                g_heroSpecificAbilities[m_heroes[1]->id].m_longText);
-                        normalDialog(
+                        NormalDialog(
                             gText,
                             rightMouse
                                 ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
@@ -1987,7 +1987,7 @@ int swapManager::main(message& msg)
                 case kSwapRolloverSplitLeft:
                 case kSwapRolloverSplitRight:
                     if (rightMouse)
-                        normalDialog(g_heroScreen[32], NORMAL_DIALOG_POPUP,
+                        NormalDialog(g_heroScreen[32], NORMAL_DIALOG_POPUP,
                                      -1, -1, -1, 0,
                                      -1, 0, -1, 0, -1, 0);
                     break;

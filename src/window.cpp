@@ -314,7 +314,7 @@ void heroWindow::drawWindow(bool update, int iLowID, int iHighID)
     msg.codeX = widget::WIDGET_DRAW;
     widget* current = headWidget;
     while (current) {
-        pollSound();
+        PollSound();
         if (iLowID == heroWindow::MIN_WIDGET_ID && iHighID == heroWindow::MAX_WIDGET_ID)
             current->main(msg);
         else if (iLowID <= current->id && current->id <= iHighID)
@@ -552,7 +552,7 @@ void heroWindow::AddWidgetsToMessageStream()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -634,7 +634,7 @@ unsigned char CHeroWindowEx::processRightSelect(int id)
         return 0;
     if (strlen(text) == 0)
         return 0;
-    normalDialog(text, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
+    NormalDialog(text, NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     return 1;
 }
 

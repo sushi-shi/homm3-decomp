@@ -162,7 +162,7 @@ TSplitWindow::TSplitWindow(int x2, int y2, TCreatureType thisArmy)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -188,7 +188,7 @@ void armyGroup::SplitArmy(int srcIndex, armyGroup* ag, int destIndex, unsigned c
 {
     g_splitWindow = new TSplitWindow(0xb1, 0x14, armies[srcIndex]);
     if (!g_splitWindow)
-        memError();
+        MemError();
 
     g_splitWindow->m_sourceTroops = numTroops[srcIndex];
     g_splitWindow->m_destinationTroops = ag->numTroops[destIndex];

@@ -438,7 +438,7 @@ TAdventureMapWindow::TAdventureMapWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     bottom_view = NULL;
@@ -598,10 +598,10 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
         cheatUsed = true;
-        checkEndGame(2);
+        CheckEndGame(2);
     } else if (code.compare(redPillCode)) {
         cheatUsed = true;
-        checkEndGame(1);
+        CheckEndGame(1);
     } else if (code.compare(thereIsNoSpoonCode)
                && currentHero) {
         cheatUsed = true;
@@ -826,8 +826,8 @@ unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
         const char* text = gAdventureWindowHelp[helpID].RightClick;
         int width;
         int height;
-        getQuickviewSize(text, &width, &height);
-        normalDialog(text, NORMAL_DIALOG_POPUP, 592 - width, (600 - height) / 2 - 10,
+        get_quickview_size(text, &width, &height);
+        NormalDialog(text, NORMAL_DIALOG_POPUP, 592 - width, (600 - height) / 2 - 10,
             -1, 0, -1, 0, -1, 0, -1, 0);
         return 1;
     }

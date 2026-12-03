@@ -428,7 +428,7 @@ Not applied:
 | --- | --- | --- |
 | `overview.cpp` `SetupNewOverviewType` | `195 + (type != n)` as `OVERVIEW_SELECT_HEROES_ID + (...)` | lowers the function 100 -> 94.05% (enum + bool); reverted |
 | `overview.cpp` `game::Overview`, `windowHandler` | `msg.m_codeY = 197/20+i/27`, `updateScreen(0, 0, 800, 600)` | CUR below 100 / non-exact |
-| `spells.cpp` `castSpell` | `normalDialog(..., 1, ...)`, `getSpellTime(60)`, `spellEffect(1, ...)`, `WidgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
+| `spells.cpp` `castSpell` | `NormalDialog(..., 1, ...)`, `getSpellTime(60)`, `spellEffect(1, ...)`, `WidgetSetStatus(0x7d8, 0x4008)`, `traits->m_flags & 4` | non-exact (99.98) |
 | `spells.cpp` `showSpellCastFailure` | `GetText(145/144)` | inline expanded into the non-exact `castSpell` |
 | `spells.cpp` | `m_nextAction = 0`, `m_numArmies >= 20`, the 799/555 combat clamps, `m_flags & 0x20070/0x100/0x8` | no name for that value |
 | `spells.cpp` `ableToSummonElemental` | `m_summonedElemental[side] == -1` | `int` field; `CREATURE_NONE` not fixed by its type |
@@ -490,7 +490,7 @@ buttons); `AddBonusIcons`' `static_cast<void>(sizeof(...))` statements
 look like compiler steering (left; flagged for the coordinator); a
 duplicated `VA(...)VA(...)` text inside the second `@carcass` block
 (line ~1312; the label tooling parses those blocks); the handler's
-`normalDialog(..., 4, ...)` types and `235..239`/`243` bounds
+`NormalDialog(..., 4, ...)` types and `235..239`/`243` bounds
 (non-exact); `static_cast<font::TColor>(8)/(2)` in the constructor
 (non-exact; `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT`).
 
@@ -579,24 +579,24 @@ Header lead (repeat): `g_ctaShooter` here, in ai_combat and viewarmywindow.
 Validation: `homm3 build --fast ai_player` after each commit, 129/135 at
 MAX 100, no MAX change; max-drops 0.
 
-kb (read whole; `earlySetup`, `oldmain` and the helpers inlined only into
-them, such as `setupCDRom`, `doNewGame`, `doLoadGame`, `loadGameData`,
-`initVars`, keep their tokens):
+kb (read whole; `EarlySetup`, `oldmain` and the helpers inlined only into
+them, such as `SetupCDRom`, `DoNewGame`, `DoLoadGame`, `LoadGameData`,
+`InitVars`, keep their tokens):
 - `WINDOW_SCREEN_WIDTH/HEIGHT` for the full-screen updates and
-  `calculateNormalDialogSize`'s centring; `font::` justification for
+  `CalculateNormalDialogSize`'s centring; `font::` justification for
   `DrawBoundedString`; `widget::WIDGET_END_DIALOG` for the dialog-exit
   stores; `WINDOW_ALL_WIDGETS_LOW/HIGH`; `NET_MESSAGE_RECIPIENT_ALL`;
   `NORMAL_DIALOG_DEFAULT`; `RES_COLOR` and the luck/morale `RES_*` icons;
   `VICTORY_CONDITION_NONE`; `NUM_PLAYERS` for the seat walk; the
-  `doNormalDialog` window flags and `WIDGET_SET_PLAYER_PALETTE_COLORS`;
-  `waitHandler`'s lower bound is the file's `g_dialogReturnClose`.
+  `DoNormalDialog` window flags and `WIDGET_SET_PLAYER_PALETTE_COLORS`;
+  `WaitHandler`'s lower bound is the file's `g_dialogReturnClose`.
 - Comments: the startup-reader roster said its callees were unclaimed;
-  `doSinglePlayerWindow`'s header contradicted its goto body;
-  `doCampaignWindow(bool, int)`, `displayVCWinLoss` and
-  `calculateNormalDialogSize` lose dated score chronicles (functions exact).
-- Quirk marked: `calculateNormalDialogSize` re-centres a box that ends one
-  pixel short of the screen edge. Quirks not marked: `congratsWait`'s
-  `smk` is always NULL; `showCongrats` passes a creature name as the
+  `DoSinglePlayerWindow`'s header contradicted its goto body;
+  `doCampaignWindow(bool, int)`, `DisplayVCWinLoss` and
+  `CalculateNormalDialogSize` lose dated score chronicles (functions exact).
+- Quirk marked: `CalculateNormalDialogSize` re-centres a box that ends one
+  pixel short of the screen edge. Quirks not marked: `CongratsWait`'s
+  `smk` is always NULL; `ShowCongrats` passes a creature name as the
   `sprintf` format; the second icon row's baseline is computed from row 0's
   label height.
 - Not applied: `font::TColor(281/284)` (no names), `TNormalDialogInfo`'s
@@ -605,10 +605,10 @@ them, such as `setupCDRom`, `doNewGame`, `doLoadGame`, `loadGameData`,
   brace-less chains are needed).
 - Header proposals: `kb.h:236` says `g_mapScoreDifficultyFactor`'s owning
   TU is not located (kb.cpp:67 owns it); `kb.h:248` calls
-  `calculateNormalDialogSize` unclaimed (0x4f5d80 is claimed); a count
+  `CalculateNormalDialogSize` unclaimed (0x4f5d80 is claimed); a count
   constant for `TNormalDialogInfo::m_icons[8]`.
 - Validation: `homm3 build --fast kb`, 60/62 at MAX 100, no MAX change;
-  `earlySetup` and `oldmain` keep CUR.
+  `EarlySetup` and `oldmain` keep CUR.
 
 ## Batch 10 (advmgr, shared sources)
 
@@ -627,8 +627,8 @@ signature; the cached-graphics note). The uncommitted edit was reapplied
 whole after checking each site.
 
 Adopted (exact functions only):
-- Dialog types `NORMAL_DIALOG_*` and `RES_COLOR` at the `normalDialog`
-  and `normalDialogTimeOut` sites; `NET_MESSAGE_RECIPIENT_ALL`.
+- Dialog types `NORMAL_DIALOG_*` and `RES_COLOR` at the `NormalDialog`
+  and `NormalDialogTimeOut` sites; `NET_MESSAGE_RECIPIENT_ALL`.
 - `EAdvCommand` names for the `m_advCommand` stores in both hover
   handlers; `processHover`'s body is re-indented (tokens unchanged).
 - `HERO_VIEW_TILE_X/Y` for every view-origin offset (`processRadarSelect`,
@@ -686,7 +686,7 @@ Not applied:
 | Site | Finding | Reason |
 | --- | --- | --- |
 | `doAdvCommand` | `buildPath(..., 0xea5f)` | non-exact |
-| `quickInfo` | `normalDialog(gText, 4, ...)`, the 600/552 clamps | non-exact |
+| `quickInfo` | `NormalDialog(gText, 4, ...)`, the 600/552 clamps | non-exact |
 | draw family (`drawAdvObj` ... `drawGround`) | the 600/544 view clip | no name (`ADVENTURE_SCREEN_WIDTH` is 608) |
 | `viewPuzzle` | the 8, 8, 592, 544 map rectangle | no name |
 | `showRoute` | `+= 0x19` (the out-of-range arrow set), route marks 1 and `+ 2` | no names |
@@ -1121,8 +1121,8 @@ Consistency pass, not done:
   window and icon flags, `CREATURE_NONE`), viewarmywindow's battle
   constructor, `castSpell` in spells, overview's `windowHandler`,
   campaignbrief's handler, philai's `getPrimarySkill` arguments, advmgr's
-  `doAdvCommand` (`0xea5f`) and `quickInfo` (`normalDialog` type 4), kb's
-  `earlySetup`, the non-exact game.cpp and customcampaign bodies beyond
+  `doAdvCommand` (`0xea5f`) and `quickInfo` (`NormalDialog` type 4), kb's
+  `EarlySetup`, the non-exact game.cpp and customcampaign bodies beyond
   batch 12's four.
 - A site-by-site check of lane A's other names (`SPELL_FLAG_DAMAGE`,
   `VIDEO_ID_PAGE_TURN_*`, creature flags, recruit, hiscore and bottom-view
@@ -1228,7 +1228,7 @@ Not applied (this batch):
 - campaignbrief's 235..239 and 243 widget bounds; `doAdvCommand`'s
   `buildPath` limit 0xea5f (59999 elsewhere); `quickInfo`'s 600/552
   viewport clamps; philai's 2000/1000 gold prices: no names.
-- kb `earlySetup` and its single-call helpers (`loadGameData`, `initVars`):
+- kb `EarlySetup` and its single-call helpers (`LoadGameData`, `InitVars`):
   nothing to name. customcampaign's non-exact bodies: the retain flags
   1..16, campaign versions 4/5, music cue 0x25 and save versions 26/28/36
   have no names. game.cpp has no non-exact body beyond batch 12's four.

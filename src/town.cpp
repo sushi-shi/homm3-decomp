@@ -471,7 +471,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         int maxMana = townHero->getMaxMana() * 2;
         if (townHero->mana < maxMana) {
             if (gpGame->isLocalHuman(playerOwner))
-                normalDialog((*g_generalText)[GENERAL_TEXT_MANA_VORTEX_VISIT], // Mana Vortex
+                NormalDialog((*g_generalText)[GENERAL_TEXT_MANA_VORTEX_VISIT], // Mana Vortex
                              NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                              -1, 0);
             townHero->mana = static_cast<short>(maxMana);
@@ -485,7 +485,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         townHero->maxMobility += g_stablesMovementBonus;
         townHero->currMobility += g_stablesMovementBonus;
         if (gpGame->isLocalHuman(townHero->playerOwner))
-            normalDialog((*g_generalText)[GENERAL_TEXT_STABLES_VISIT], // Stables
+            NormalDialog((*g_generalText)[GENERAL_TEXT_STABLES_VISIT], // Stables
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
     }
@@ -495,7 +495,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->adjustPrimarySkill(ePriSkillKnowledge, 1);
         if (gpGame->isLocalHuman(townHero->playerOwner))
-            normalDialog(
+            NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_WALL_OF_KNOWLEDGE_VISIT], // Wall of Knowledge
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_KNOWLEDGE, 1,
                 -1, 0, -1, 0, -1, 0);
@@ -506,7 +506,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         townHero->TownSpecialGrantedMask[id] = true;
         townHero->adjustPrimarySkill(ePriSkillPower, 1);
         if (gpGame->isLocalHuman(townHero->playerOwner))
-            normalDialog(
+            NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_ORDER_OF_FIRE_VISIT], // Order of Fire
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_POWER, 1,
                 -1, 0, -1, 0, -1, 0);
@@ -517,7 +517,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
         int experience = static_cast<int>(
             townHero->getExperienceBonusFactor() * 1000.0f);
         if (gpGame->isLocalHuman(townHero->playerOwner))
-            normalDialog(
+            NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_BATTLE_SCHOLAR_ACADEMY_VISIT], // Battle Scholar Academy
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_EXPERIENCE, experience,
                 -1, 0, -1, 0, -1, 0);
@@ -528,7 +528,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
     if (townType == TOWN_STRONGHOLD && HasBuilding(EXTRA_2_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         if (gpGame->isLocalHuman(townHero->playerOwner))
-            normalDialog(
+            NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_HALL_OF_VALHALLA_VISIT], // Hall of Valhalla
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_ATTACK, 1,
                 -1, 0, -1, 0, -1, 0);
@@ -539,7 +539,7 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
     if (townType == TOWN_FORTRESS && HasBuilding(SPECIAL_BUILDING_ID, false)
         && townHero->TownSpecialGrantedMask[id] == 0) {
         if (gpGame->isLocalHuman(townHero->playerOwner))
-            normalDialog(
+            NormalDialog(
                 (*g_generalText)[GENERAL_TEXT_CAGE_OF_WARLORDS_VISIT], // Cage of Warlords
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_PRIMARY_SKILL_DEFENSE, 1,
                 -1, 0, -1, 0, -1, 0);
@@ -1019,7 +1019,7 @@ type_building_id town::BuildBuilding(int buildingId,
         gpGame->convertObject(gpGame->worldMap.cell(mapX, mapY, mapZ));
     }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForUpgradedTown())
-        checkEndGame(0);
+        CheckEndGame(0);
 
     if (townType == TOWN_TOWER) {
         if (buildingId == EXTRA_0_ID) {
@@ -1380,7 +1380,7 @@ static void show_building_rewards(const town* this_town,
                          this_town->m_name.c_str(), text.c_str());
     if (g_currentPlayer->isLocalHuman()
         && g_netLocalGamePos == this_town->playerOwner)
-        extendedDialog(text.c_str(), rewards, -1, -1, 0);
+        extended_dialog(text.c_str(), rewards, -1, -1, 0);
     rewards.clear();
 }
 
@@ -1411,7 +1411,7 @@ static void show_creature_rewards(const town* this_town,
                          firstCount, msg.c_str(), this_town->m_name.c_str());
     if (g_currentPlayer->isLocalHuman()
         && g_netLocalGamePos == this_town->playerOwner)
-        extendedDialog(msg.c_str(), rewards, -1, -1, 0);
+        extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     rewards.clear();
 }
 

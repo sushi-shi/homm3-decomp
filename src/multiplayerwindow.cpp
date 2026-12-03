@@ -742,7 +742,7 @@ DC_ADDRESS(0x100ed0, 0xc2)
 bool TMultiPlayerWindow::OnModemHost()
 {
     if (!InitRemote(iMPNetProtocol, NULL, NULL)) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -784,7 +784,7 @@ inline bool TMultiPlayerWindow::OnIPX()
         return true;
     }
 
-    normalDialog(
+    NormalDialog(
         g_generalText->GetText(GENERAL_TEXT_IPX_CONNECTION_INITIALIZATION_ERROR),
         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
     return false;
@@ -867,7 +867,7 @@ int TMultiPlayerWindow::onWidgetDeselect(int id, bool& bExitFlag)
     case ONLINE_ID:
         chdir("online");
         ShellExecuteA(hwndApp, "open", "autorun.exe", NULL, NULL, SW_SHOWNORMAL);
-        shutDown(NULL);
+        ShutDown(NULL);
         break;
 
     case HOST_ID:
@@ -949,7 +949,7 @@ MAC_ADDRESS(0x21b148, 0x44)  // anchor-vtable 0x6400a0 slot 9 (WindowHandler); r
                       // GameTime::Get) DC keeps in RefreshSessions/CheckSessions.
 int TMultiPlayerWindow::windowHandler(message& msg)
 {
-    pollSound();
+    PollSound();
     CheckSessions();
 
     return CHeroWindowEx::windowHandler(msg);
@@ -1052,7 +1052,7 @@ DC_ADDRESS(0x100f94, 0xc4)
 bool TMultiPlayerWindow::OnDirectHost()
 {
     if (!InitRemote(MP_SERIAL, NULL, NULL)) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -1065,7 +1065,7 @@ bool TMultiPlayerWindow::OnDirectHost()
     if (!HostSession(g_generalText->GetText(GENERAL_TEXT_SERIAL_SESSION), NULL)) {
         ShowCursor(0);
         if (g_dPlay->GetLastError() != g_dplayErrorUserCancel)
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_HOST_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         gpWindowManager->dialogReturn = DIALOG_RETURN_CANCEL;
@@ -1235,7 +1235,7 @@ bool TMultiPlayerWindow::OnModemJoin()
 {
     if (!InitRemote(MP_MODEM, NULL, NULL)) {
         if (g_dPlay->GetLastError() != g_dplayErrorUserCancel)
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_MODEM_CONNECTION_INITIALIZATION_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -1259,7 +1259,7 @@ bool TMultiPlayerWindow::OnModemJoin()
     if (!pSessions->GetCount()) {
         ShowCursor(0);
         if (g_dPlay->GetLastError() != g_dplayErrorUserCancel)
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_NETWORK_NO_SESSIONS_FOUND),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -1270,7 +1270,7 @@ bool TMultiPlayerWindow::OnModemJoin()
     Sleep(1000);
     if (!JoinSession(session, NULL)) {
         if (g_dPlay->GetLastError() != g_dplayErrorUserCancel)
-            normalDialog(
+            NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -1283,7 +1283,7 @@ DC_ADDRESS(0x101374, 0x19c)
 bool TMultiPlayerWindow::OnDirectJoin()
 {
     if (!InitRemote(MP_SERIAL, NULL, NULL)) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_SERIAL_CONNECTION_INITIALIZATION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -1310,7 +1310,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
 
     if (!pSessions->GetCount()) {
         ShowCursor(0);
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_NETWORK_GAME_NOT_FOUND),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         remoteCleanup();
@@ -1321,7 +1321,7 @@ bool TMultiPlayerWindow::OnDirectJoin()
     ShowCursor(0);
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -1381,7 +1381,7 @@ bool TMultiPlayerWindow::OnJoin()
     const char* errorText = g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR);
     if (g_dPlay->GetLastError() == DPERR_INVALIDPASSWORD)
         errorText = g_generalText->GetText(GENERAL_TEXT_INVALID_PASSWORD);
-    normalDialog(errorText, NORMAL_DIALOG_DEFAULT, -1, -1,
+    NormalDialog(errorText, NORMAL_DIALOG_DEFAULT, -1, -1,
                  -1, 0, -1, 0, -1, 0, -1, 0);
     return false;
 }
@@ -1432,7 +1432,7 @@ bool TMultiPlayerWindow::OnTCP()
     char ipAddress[80];
 
     if (!InitRemote(MP_TCP, NULL, NULL)) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -1501,7 +1501,7 @@ bool TMultiPlayerWindow::OnSearch()
 
     remoteCleanup();
     if (!InitRemote(MP_TCP, searchDlg.field1->GetText(), NULL)) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_TCP_IP_CONNECTION_INITIALIZATION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         return false;
@@ -1514,7 +1514,7 @@ bool TMultiPlayerWindow::OnSearch()
         DPENUMSESSIONS_ALL | DPENUMSESSIONS_PASSWORDREQUIRED);
 
     if (!pSessions->GetCount()) {
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_IP_ADDRESS_WAS_NOT_FOUND),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         remoteCleanup();
@@ -1529,13 +1529,13 @@ bool TMultiPlayerWindow::OnSearch()
     CDPlaySession* session = pSessions->Get(0);
     if (!JoinSession(session, NULL)) {
         long lastError = g_dPlay->GetLastError();
-        normalDialog(
+        NormalDialog(
             g_generalText->GetText(GENERAL_TEXT_SESSION_CONNECTION_ERROR),
             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         // Original DC local name: sErr.
         char sErr[256];
         g_dPlay->GetErrorDesc(lastError, sErr);
-        normalDialog(sErr, NORMAL_DIALOG_DEFAULT, -1, -1,
+        NormalDialog(sErr, NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         remoteCleanup();
         InitRemote(MP_TCP, NULL, NULL);

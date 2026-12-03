@@ -104,7 +104,7 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     message msg;

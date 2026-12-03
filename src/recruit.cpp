@@ -282,7 +282,7 @@ TRecruitWindow::TRecruitWindow(int x2, int y2, int altResource,
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -335,7 +335,7 @@ int recruitUnit::open(int newPriority)
 
     g_recruitWindow = new TRecruitWindow(143, 16, altResource, this);
     if (!g_recruitWindow)
-        memError();
+        MemError();
 
     g_recruitWindow->m_recruitInfo = this;
     numberToBuy = 0;
@@ -914,7 +914,7 @@ int recruitUnit::main(message& msg)
                     & creatureSiegeWeapon) {
                     if (thisHero->getNumberInBackpack(true) + numberToBuy
                         > HERO_BACKPACK_CAPACITY) {
-                        normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
+                        NormalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_BACKPACK_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                         exitFlag = 0;
                         break;
@@ -933,12 +933,12 @@ int recruitUnit::main(message& msg)
                     currArmyGroup->Add(monsterType, numberToBuy, -1);
                 } else {
                     if (bCurrArmyGroupIsTownGarrison) {
-                        normalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
+                        NormalDialog((*g_generalText)[GENERAL_TEXT_RECRUIT_GARRISON_FULL],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     } else {
                         const char* creatureName =
                             GetArmyName(monsterType, numberToBuy);
-                        normalDialog(format_string(
+                        NormalDialog(format_string(
                             (*g_generalText)[GENERAL_TEXT_RECRUIT_INSUFFICIENT_PROVISIONS_FORMAT], creatureName).c_str(),
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                     }
@@ -1188,7 +1188,7 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
     TRecruitQuickWindow* recruitWindow =
         new TRecruitQuickWindow(356, 16);
     if (!recruitWindow)
-        memError();
+        MemError();
 
     recruitWindow->AddWidget(
         new bitmapBorder(0, 0, 161, 324, 0,

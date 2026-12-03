@@ -221,7 +221,7 @@ void combatManager::do_animations()
         return;
 
     if (GameTime::IsPast(glTimers[0])) {
-        pollSound();
+        PollSound();
         long interval = static_cast<long>(
             combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 100.0f);
         glTimers[0] =
@@ -850,7 +850,7 @@ int combatManager::ProcessCombatMsg(message& msg)
 
             case TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID:
                 if (!Heroes[currControl]) {
-                    normalDialog(
+                    NormalDialog(
                         (*g_generalText)[GENERAL_TEXT_COMBAT_NO_HERO_FOR_SPELL],
                         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1,
                         0);
@@ -861,7 +861,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 return MESSAGE_DISPATCH_CONSUME;
 
             case TCombatWindow::COMBAT_LEFT_COMMAND_1_ID:
-                normalDialog(
+                NormalDialog(
                     (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_PROMPT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
@@ -873,7 +873,7 @@ int combatManager::ProcessCombatMsg(message& msg)
                 if (DoSurrender()) {
                     if (gpGame->player[iPlayer[currControl]].resources[GOLD]
                             < g_surrenderCost) {
-                        normalDialog(
+                        NormalDialog(
                             (*g_generalText)[GENERAL_TEXT_COMBAT_NOT_ENOUGH_GOLD],
                             NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                             -1, 0);
@@ -1568,7 +1568,7 @@ void combatManager::DoCommand(int command)
             if (spell == -1)
                 break;
             if (bSpellsCast[currControl] && !DebugNoSpellLimit) {
-                normalDialog(
+                NormalDialog(
                     g_generalText->GetText(GENERAL_TEXT_COMBAT_SPELL_ALREADY_CAST),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
@@ -1656,7 +1656,7 @@ void combatManager::show_eagle_eye(int winning_group, int dialog_timeout)
                               SRandom(1, 7))
                     .c_str(),
                 -1, 3);
-            extendedDialog(msg.c_str(), rewards, -1, -1, dialog_timeout);
+            extended_dialog(msg.c_str(), rewards, -1, -1, dialog_timeout);
             rewards.clear();
         }
     }
@@ -1688,7 +1688,7 @@ void combatManager::show_looted_artifacts(
                               SRandom(1, 7))
                     .c_str(),
                 -1, 3);
-            extendedDialog(g_generalText->GetText(GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT), rewards, -1, -1,
+            extended_dialog(g_generalText->GetText(GENERAL_TEXT_COMBAT_CAPTURED_ARTIFACT), rewards, -1, -1,
                             dialog_timeout);
             rewards.clear();
         }
@@ -1897,7 +1897,7 @@ inline int combatManager::DoSurrender()
     g_surrenderCost = get_surrender_cost();
     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SURRENDER_OFFER_FORMAT),
             Heroes[1 - currControl]->name, g_surrenderCost);
-    normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
+    NormalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
     return gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT;
 }
@@ -2068,7 +2068,7 @@ void combatManager::CheckGetAIMove()
             if (auto_retreat_on) {
                 std::string result = format_string(
                     (*g_generalText)[GENERAL_TEXT_COMBAT_RETREAT_OVERWHELMED_FORMAT], Heroes[currControl]->name);
-                normalDialog(result.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
+                NormalDialog(result.c_str(), NORMAL_DIALOG_YESNO, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn
                         == DIALOG_RETURN_DECLINE) {
@@ -2102,7 +2102,7 @@ void combatManager::CheckGetAIMove()
                         msg = format_string((*g_generalText)[GENERAL_TEXT_COMBAT_SAVE_ARMY_PROMPT_FORMAT],
                                             Heroes[currControl]->name,
                                             g_surrenderCost);
-                        normalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
+                        NormalDialog(msg.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
                                      GOLD, g_surrenderCost, -1, 0, -1, 0,
                                      -1, 0);
                         if (gpWindowManager->dialogReturn
@@ -2407,7 +2407,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
         if (!transmitRemoteData(&combatMsg,
                                 iCombatControlNetPos[1 - currControl],
                                 false, true))
-            shutDown(NULL);
+            ShutDown(NULL);
     }
 
     army* currentArmy = getCurrentArmy();
@@ -2489,7 +2489,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
                 || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_RETREAT_FORMAT],
                     Heroes[currControl]->name);
-            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         } else {
             any_action_taken = 1;
@@ -2503,7 +2503,7 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
                 || (Heroes[1] && Heroes[1]->isWieldingArtifact(eArtifactShacklesOfWar))) {
             sprintf(gText, (*g_generalText)[GENERAL_TEXT_SHACKLES_PREVENT_SURRENDER_FORMAT],
                     Heroes[currControl]->name);
-            normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
+            NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);
         } else {
             any_action_taken = 1;
@@ -2786,7 +2786,7 @@ void combatManager::ViewCastleBallista(int bIsQuickInfo)
                                 (numArchers + 1) / 2, skill);
     }
 
-    normalDialog(msg.c_str(),
+    NormalDialog(msg.c_str(),
                  bIsQuickInfo ? NORMAL_DIALOG_POPUP : NORMAL_DIALOG_DEFAULT,
                  -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 }
@@ -2806,7 +2806,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
     }
 
     if (gamePos == iPlayer[0]) {
-        normalDialogTimeOut(
+        NormalDialogTimeOut(
             g_generalText->GetText(GENERAL_TEXT_COMBAT_LOCAL_PLAYER_DROPPED),
             NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         msg.id = MESSAGE_EXECUTIVE;
@@ -2814,7 +2814,7 @@ bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
         return true;
     }
 
-    normalDialogTimeOut(
+    NormalDialogTimeOut(
         g_generalText->GetText(GENERAL_TEXT_COMBAT_REMOTE_PLAYER_DROPPED),
         NORMAL_DIALOG_DEFAULT, 15000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
     SideRetreated[1] = 1;

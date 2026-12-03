@@ -57,7 +57,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previousInstance, LPSTR cmdLine
     memset(g_commandLine, 0, sizeof(g_commandLine));
     strncpy(g_commandLine, cmdLine, sizeof(g_commandLine) - 1);
     timeBeginPeriod(1);
-    if (!earlySetup())
+    if (!EarlySetup())
         return 0;
     if (!AppInit(instance, previousInstance, sw))
         return 0;
@@ -166,9 +166,9 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
                 return 0;
             break;
         case WM_CLOSE:
-            if (window == hwndApp && gameUnsaved()) {
+            if (window == hwndApp && GameUnsaved()) {
                 VideoPause();
-                normalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
+                NormalDialog((*g_generalText)[GENERAL_TEXT_QUIT],
                     NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 VideoResume();
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
@@ -182,7 +182,7 @@ static LRESULT CALLBACK AppWndProc(HWND window, UINT message, WPARAM messagePara
             // fall through
         case WM_QUIT:
             if (!g_shutDownDone)
-                shutDown(NULL);
+                ShutDown(NULL);
             return 0;
         case WM_ACTIVATEAPP: {
             if (window != hwndApp)
@@ -226,7 +226,7 @@ DC_ADDRESS(0x0e7fb8, 0x18)
 void AppExit()
 {
     CleanUpWinGraphics();
-    cleanUpMenus();
+    CleanUpMenus();
 }
 
 // Mac retains the shared event pump with Mac OS polling; this Windows body
@@ -285,13 +285,13 @@ LRESULT AppCommand(HWND window, UINT message, WPARAM messageParam, LPARAM messag
             break;
         case KBWIN_MENU_FULLSCREEN:
             if (!SetFullScreenStatus(1 - gConfig.wc.bFullScreen))
-                normalDialog(
+                NormalDialog(
                     DATA_COMPGEN(0x0067f9b8, appCommandColorModeText,
                         "This game runs in 65536 color mode. You must switch the desktop to this mode before playing the game."),
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             break;
         default:
-            return handleAppSpecificMenuCommands(command);
+            return HandleAppSpecificMenuCommands(command);
     }
     return 0;
 }
@@ -318,7 +318,7 @@ BOOL CALLBACK appAbout(HWND dialog, UINT message, WPARAM messageParam, LPARAM me
                 EndDialog(dialog, 1);
             return 1;
     }
-    pollSound();
+    PollSound();
     return 0;
 }
 
@@ -413,7 +413,7 @@ void GameTime::DelayTil(unsigned long time)
 {
     while (!GameTime::IsPast(time)) {
         Process1WindowsMessage();
-        pollSound();
+        PollSound();
     }
 }
 

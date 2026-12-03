@@ -139,7 +139,7 @@ unsigned char TDialogBox::setup(int winX, int winY,
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     return 1;

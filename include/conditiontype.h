@@ -11,7 +11,7 @@
 // the rest follow its RTTI-proven TVC*/TLC* condition classes.
 enum TVictoryConditionType {
     // VictoryConditionStruct initializes Type to -1; DC and Mac
-    // displayVCWinLoss both dispatch this empty condition separately. A
+    // DisplayVCWinLoss both dispatch this empty condition separately. A
     // map or save stores the byte 0xff.
     eVCNone = -1,
     // 0x5f1610 CheckForArtifactWin's main arm gates on `cmp Type,0`.

@@ -263,7 +263,7 @@ rva	function_count	class
 0x23ec48	14	iconWidget
 # retail 0x4ec494: ??0inputManager@@QAE@XZ stores this vptr
 0x23fe10	3	inputManager
-# ??_7 site paired in order: 0x4f6990 ?doNormalDialog@@YIXUTNormalDialogInfo@@@Z
+# ??_7 site paired in order: 0x4f6990 ?DoNormalDialog@@YIXUTNormalDialogInfo@@@Z
 0x23fe1c	14	type_normal_dialog_frame
 0x23fe54	3	soundManager
 # ??_7 site paired in order: 0x4f8880 ??0TLevelUpWindow@@QAE@PAVhero@@HHH@Z; 0x4f9730 ??1TLevelUpWindow@@UAE@XZ

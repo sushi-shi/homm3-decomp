@@ -89,7 +89,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
             if (*it)
                 AddWidget(*it, -1);
             else
-                memError();
+                MemError();
         } while (++it != Widgets.end());
     }
 
@@ -157,14 +157,14 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
         return result;
 
     unsigned char closeDialog = false;
-    pollSound();
+    PollSound();
 
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT) {
         if (msg.codeX == widget::WIDGET_SELECT
             || msg.codeX == widget::WIDGET_RIGHT_SELECT) {
             int helpID = convertID2HelpID(msg.codeY);
             if (helpID != -1)
-                normalDialog(gAdventureOptionsHelp[helpID].RightClick,
+                NormalDialog(gAdventureOptionsHelp[helpID].RightClick,
                     NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {

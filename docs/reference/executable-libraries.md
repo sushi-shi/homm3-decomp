@@ -318,7 +318,7 @@ Open items, in the order they block a byte-identical link:
   retail keeps the original body behind the patched entry
   (`0x50c1c6..0x50c599`), so the original function is the source a
   byte-identical link needs, with the stated entry edit on top. The same
-  holds for the CD edits in `earlySetup` and `ReadPrefsFromRegistry`, both
+  holds for the CD edits in `EarlySetup` and `ReadPrefsFromRegistry`, both
   non-exact today; `mciSendStringA` (WINMM) is referenced only from that body.
 - **Vendor import libraries** (`homm3.build.import_libraries`). mss32,
   binkw32 and smackw32 are the `/IMPLIB` of a stub DLL whose `__stdcall`

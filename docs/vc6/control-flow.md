@@ -682,7 +682,7 @@ mouse movement at +0x79. Restoring Dreamcast's deferred `exitFlag` alone did
 not fix this. The decisive additional source fact is the unchanged-hover
 **early return** before the status update (DC hero.cpp:3507..3508). Replacing
 the inverted conditional around the update with that guard places the shared
-return at +0x79 and restores all fifteen direct `normalDialog` calls. The
+return at +0x79 and restores all fifteen direct `NormalDialog` calls. The
 six help arms had previously jumped to a shared dialog-call tail.
 
 The corrected caller also rereads the selected army slot after `updateArmies`
@@ -816,7 +816,7 @@ byte-flat, but retains the evidenced source boundary.
 
 Two semantic errors had survived the earlier register-allocation diagnosis:
 the status guard used suspended (2) instead of active (1), and compression
-failure called `File::deleteFile` instead of `fileError`. The wrong error calls
+failure called `File::deleteFile` instead of `FileError`. The wrong error calls
 score identically when relocation differences are ignored. Read the named
 call sequence and unmasked operands, not just the percentage. Retail and DC
 also both compute the unusual `totalBlocks % fileSize`; substituting the

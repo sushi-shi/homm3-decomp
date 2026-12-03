@@ -391,7 +391,7 @@ void soundManager::WaitSample(ds_memsample* sample, int time)
         if (GameTime::IsPast(deadline))
             return;
         Process1WindowsMessage();
-        pollSound();
+        PollSound();
     }
 }
 
@@ -602,7 +602,7 @@ void WaitEndSample(SAMPLE2 sample2, int iMilliWait)
         if (GameTime::IsPast(lWaitTil))
             break;
         Process1WindowsMessage();
-        pollSound();
+        PollSound();
     }
     ClearMemSample(sample2);
 }

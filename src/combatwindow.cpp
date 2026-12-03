@@ -123,7 +123,7 @@ TCombatWindow::TCombatWindow(unsigned char do_placement)
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     if (do_placement) {
@@ -297,8 +297,8 @@ unsigned char TCombatWindow::ProcessRightSelect(const message& msg)
     const char* text = gCombatWindowHelp[helpID].RightClick;
     int width;
     int height;
-    getQuickviewSize(text, &width, &height);
-    normalDialog(text, NORMAL_DIALOG_POPUP, (WINDOW_SCREEN_WIDTH - width) / 2,
+    get_quickview_size(text, &width, &height);
+    NormalDialog(text, NORMAL_DIALOG_POPUP, (WINDOW_SCREEN_WIDTH - width) / 2,
         (WINDOW_SCREEN_HEIGHT - height) / 2,
         -1, 0, -1, 0, -1, 0, -1, 0);
     return 1;

@@ -586,7 +586,7 @@ int NewfullMap::read(TAbstractFile* infile, int size, unsigned char twoLayers,
             return -1;
     }
 
-    incProgressBar(true);
+    IncProgressBar(true);
 
     ObjectTypes.clear();
     Objects.clear();
@@ -727,7 +727,7 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
             return -1;
     }
 
-    incProgressBar(true);
+    IncProgressBar(true);
 
     ObjectTypes.clear();
     Objects.clear();
@@ -775,7 +775,7 @@ int NewfullMap::load(TAbstractFile* infile, int size, unsigned char twoLayers,
     if (count < 0)
         return -1;
 
-    incProgressBar(true);
+    IncProgressBar(true);
     return 0;
 }
 
@@ -3926,13 +3926,13 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         if (count < 0)
             return -1;
         if (x == ObjectTypes.size() / 2)
-            incProgressBar(true);
+            IncProgressBar(true);
         if (count == READ_OBJECT_TYPE_DEFAULT_MASK)
             InvalidPlacementList.push_back(x);
     }
 
     rebuildObjectTypeIndex();
-    incProgressBar(true);
+    IncProgressBar(true);
 
     std::vector<CSprite*> oldSprites;
     oldSprites.resize(Sprites.size());
@@ -3944,16 +3944,16 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         Sprites[x] =
             ResourceManager::GetSprite(ObjectTypes[x].ImageName.c_str());
         if (x == ObjectTypes.size() / 3)
-            incProgressBar(true);
+            IncProgressBar(true);
         if (x == ObjectTypes.size() / 3 * 2)
-            incProgressBar(true);
+            IncProgressBar(true);
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
         oldSprites[x]->dispose();
     oldSprites.clear();
 
-    incProgressBar(true);
+    IncProgressBar(true);
 
     count = infile->read(&intBuffer, sizeof(intBuffer));
     if (count < sizeof(intBuffer)) {
@@ -3988,7 +3988,7 @@ int NewfullMap::readMapObjects(TAbstractFile* infile, int mapVersion)
         Objects[x].frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
 
-    incProgressBar(true);
+    IncProgressBar(true);
     return 1;
 }
 
@@ -4050,7 +4050,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
             return -1;
     }
 
-    incProgressBar(true);
+    IncProgressBar(true);
     rebuildObjectTypeIndex();
 
     std::vector<CSprite*> oldSprites;
@@ -4063,16 +4063,16 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
         Sprites[x] =
             ResourceManager::GetSprite(ObjectTypes[x].ImageName.c_str());
         if (x == ObjectTypes.size() / 3)
-            incProgressBar(true);
+            IncProgressBar(true);
         if (x == ObjectTypes.size() / 3 * 2)
-            incProgressBar(true);
+            IncProgressBar(true);
     }
 
     for (x = 0; x < oldSprites.size(); ++x)
         ResourceManager::Dispose(oldSprites[x]);
     oldSprites.clear();
 
-    incProgressBar(true);
+    IncProgressBar(true);
 
     count = readValue(infile, intBuffer);
     if (count < sizeof(intBuffer))
@@ -4086,7 +4086,7 @@ int NewfullMap::loadMapObjects(TAbstractFile* infile)
         Objects[x].frameOffset = static_cast<unsigned char>(Random(0, 255));
     }
 
-    incProgressBar(true);
+    IncProgressBar(true);
     return 1;
 }
 

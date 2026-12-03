@@ -1118,7 +1118,7 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
               cTemp,
               cFile,
               iLine);
-    shutDown(gText);
+    ShutDown(gText);
     g_inDirectDrawError = 0;
 }
 

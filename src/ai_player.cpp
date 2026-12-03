@@ -634,7 +634,7 @@ void type_AI_player::endTurn()
         }
     }
     if (msg.length() > 0)
-        normalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
+        NormalDialog(msg.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
                      -1, 0, -1, 0, -1, 0);
 }
 
@@ -744,7 +744,7 @@ void type_AI_player::makeGift(long player_id)
         message = format_string(
             g_generalText->GetText(GENERAL_TEXT_AI_GIFT_RECEIVED_FORMAT),
             gColors[team]);
-        extendedDialog(message.c_str(), list, -1, -1, 0);
+        extended_dialog(message.c_str(), list, -1, -1, 0);
     }
 
     list.clear();
@@ -778,7 +778,7 @@ void type_AI_player::makeGift(long player_id)
         int timeout = 0;
         if (g_turnDuration.isOn())
             timeout = 15000;
-        extendedDialog(message.c_str(), list, -1, -1, timeout);
+        extended_dialog(message.c_str(), list, -1, -1, timeout);
     }
 }
 
@@ -3051,7 +3051,7 @@ static void unblockLith(hero* current_hero,
             continue;
         if (gpGame->worldMap.cell(point.x, point.y, point.z)->is_trigger)
             continue;
-        if (getMapExtra(point.x, point.y, point.z) & MAP_EXTRA_MONSTER)
+        if (GetMapExtra(point.x, point.y, point.z) & MAP_EXTRA_MONSTER)
             continue;
         pathCell* currentPathCell =
             gpSearchArray->get_cell(point, false);
@@ -4478,7 +4478,7 @@ long aiValueOfObservatory(type_point origin, long player_id, long range)
                                         + (point.y - origin.y)
                                           * (point.y - origin.y))) > distance)
                 continue;
-            if (getMapExtra(point.x, point.y, point.z) & playerBit)
+            if (GetMapExtra(point.x, point.y, point.z) & playerBit)
                 continue;
 
             ++value;

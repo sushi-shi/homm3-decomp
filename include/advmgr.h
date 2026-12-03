@@ -1491,7 +1491,7 @@ private:
 DC_ADDRESS(0x01f084, 0x4c)
 inline int getMapExtra(type_point point)
 {
-    return ::getMapExtra(point.x, point.y, point.z);
+    return ::GetMapExtra(point.x, point.y, point.z);
 }
 
 // Retail .bss 0x699268 (DC ?gpAdvManager@@3PAVadvManager@@A).

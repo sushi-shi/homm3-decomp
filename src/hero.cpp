@@ -1682,7 +1682,7 @@ MAC_ADDRESS(0x0f58f8, 0xd0)  // stat-dialog semantics and two-argument ABI
 void hero::viewStat(int whichStat, int isQuickView)
 {
     unsigned short statValue = getPrimarySkill(whichStat);
-    normalDialog(gStatDesc[whichStat],
+    NormalDialog(gStatDesc[whichStat],
                  isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                              : hero::PRIMARY_STAT_DIALOG_TYPE,
                  -1, PRIMARY_STAT_DIALOG_Y,
@@ -1698,13 +1698,13 @@ MAC_ADDRESS(0x0f59c8, 0x124)
 void hero::viewArtifact(const type_artifact& artifact, int isQuickView)
 {
     if (artifact.type == eArtifactSpellScroll) {
-        normalDialog(artifact.getDescription().c_str(),
+        NormalDialog(artifact.getDescription().c_str(),
                      isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                  : hero::PRIMARY_STAT_DIALOG_TYPE,
                      -1, PRIMARY_STAT_DIALOG_Y, RES_SPELL, artifact.spell,
                      -1, 0, -1, 0, -1, 0);
     } else {
-        normalDialog(artifact.getDescription().c_str(),
+        NormalDialog(artifact.getDescription().c_str(),
                      isQuickView ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                  : hero::PRIMARY_STAT_DIALOG_TYPE,
                      -1, PRIMARY_STAT_DIALOG_Y, -1, 0, -1, 0, -1, 0,
@@ -1721,7 +1721,7 @@ int hero::showDisassembleArtifactDialog(int artifact)
     std::string text = record.getDescription();
     text += "\n\n";
     text += g_generalText->GetText(GENERAL_TEXT_COMBINATION_ARTIFACT_DISASSEMBLY_PROMPT);
-    normalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
+    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
                  -1, 0, -1, 0, -1, 0, -1, 0);
     return gpWindowManager->dialogReturn;
 }
@@ -1746,7 +1746,7 @@ int hero::showAssembleArtifactDialog(int artifact)
     text += "\n\n";
     text += format_string((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                           akArtifactTraits[assembled].m_name);
-    normalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
+    NormalDialog(text.c_str(), NORMAL_DIALOG_YESNO, -1, PRIMARY_STAT_DIALOG_Y,
                  RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
     return gpWindowManager->dialogReturn;
 }
@@ -2708,7 +2708,7 @@ static void handleArtifactClick(long code, unsigned char right_mouse)
                     g_currentHero->getSpecialTerrain());
                 spellBookWindow.doModal(false);
             } else if (slot == eArtifactSlotWarMachine4) {
-                normalDialog(
+                NormalDialog(
                     g_generalText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 3, -1, 0, -1,
                     0, -1, 0);
@@ -2899,7 +2899,7 @@ void hero::offerCombinationArtifactAssembly(long slot)
     int assembled = g_combinationArtifacts[targetCombo].m_artifactId;
     std::string prompt = format_string((*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                                        akArtifactTraits[assembled].m_name);
-    normalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
+    NormalDialog(prompt.c_str(), NORMAL_DIALOG_YESNO, -1, -1,
                  RES_ARTIFACT, assembled, -1, 0, -1, 0, -1, 0);
     if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
         assembleCombinationArtifact(targetCombo, slot);
@@ -3211,7 +3211,7 @@ static void handleBackpackClick(long code, unsigned char right_mouse)
                 g_heroScreenDraggedArtifact, index)) {
             std::string msg = g_currentHero->getBackpackError(
                 g_heroScreenDraggedArtifact.type);
-            normalDialog(msg.c_str(),
+            NormalDialog(msg.c_str(),
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
@@ -3255,7 +3255,7 @@ int THeroScreenWindow::exitDialog(message& msg)
 // Restoring that flag alone leaves the shared consume return too late.
 // The unchanged-hover EARLY RETURN (DC 3507..3508), together with the flag,
 // places the consume return at retail's exact +0x79. Both sides now retain
-// all fifteen normalDialog calls; the old end-of-function return merged
+// all fifteen NormalDialog calls; the old end-of-function return merged
 // help-dialog tails. The explicit rightMouse 1/0 assignments follow DC
 // 3499..3502 and are byte-identical to the normalized expression here.
 
@@ -3484,7 +3484,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             break;
         switch (msg.codeY) {
         case DISMISS_ID:
-            normalDialog((*g_generalText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
+            NormalDialog((*g_generalText)[GENERAL_TEXT_DISMISS_HERO_PROMPT], 2, -1, -1, -1, 0,
                          -1, 0, -1, 0, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
                 exitFlag = 1;
@@ -3542,7 +3542,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case PORTRAIT_ID:
             if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
-            normalDialog(g_currentHero->getBiography(),
+            NormalDialog(g_currentHero->getBiography(),
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3551,7 +3551,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case MORALE_ID:
             if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
-            gpGame->showMoraleInfo(g_currentHero,
+            gpGame->ShowMoraleInfo(g_currentHero,
                                    rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                                : hero::PRIMARY_STAT_DIALOG_TYPE);
             break;
@@ -3559,7 +3559,7 @@ int THeroScreenWindow::windowHandler(message& msg)
         case LUCK_ID:
             if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
-            gpGame->showLuckInfo(g_currentHero,
+            gpGame->ShowLuckInfo(g_currentHero,
                                  rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                              : hero::PRIMARY_STAT_DIALOG_TYPE);
             break;
@@ -3570,7 +3570,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             if (g_heroScreenDraggedArtifact.type != eArtifactNone)
                 break;
             strcpy(gText, g_currentHero->getSpecificAbilityText());
-            normalDialog(gText,
+            NormalDialog(gText,
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3585,7 +3585,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                 sprintf(gText, (*g_generalText)[GENERAL_TEXT_HERO_SPELL_POINTS_DETAILS_FORMAT],
                         g_currentHero->name, g_currentHero->mana,
                         g_currentHero->getMaxMana());
-                normalDialog(gText,
+                NormalDialog(gText,
                              rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                          : hero::PRIMARY_STAT_DIALOG_TYPE,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3601,7 +3601,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                     g_currentHero->Level,
                     hero::getExperience(g_currentHero->Level + 1),
                     g_currentHero->experience);
-            normalDialog(gText,
+            NormalDialog(gText,
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -3722,32 +3722,32 @@ int THeroScreenWindow::windowHandler(message& msg)
 
         case QUEST_LOG_ID:
             if (rightMouse)
-                normalDialog(gAdventureWindowHelp[4].RightClick, 4, -1, -1, -1, 0,
+                NormalDialog(gAdventureWindowHelp[4].RightClick, 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case DISMISS_ID:
             if (rightMouse)
-                normalDialog(g_heroScreen[28], 4, -1, -1, -1, 0,
+                NormalDialog(g_heroScreen[28], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case FORMATION_LOOSE_ID:
             if (rightMouse)
-                normalDialog(g_heroScreen[29], 4, -1, -1, -1, 0,
+                NormalDialog(g_heroScreen[29], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case FORMATION_TIGHT_ID:
             if (rightMouse)
-                normalDialog(g_heroScreen[30], 4, -1, -1, -1, 0,
+                NormalDialog(g_heroScreen[30], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case TACTICS_ID:
             if (rightMouse)
-                normalDialog(g_heroScreen[31], 4, -1, -1, -1, 0,
+                NormalDialog(g_heroScreen[31], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
         case SPLIT_ID:
             if (rightMouse)
-                normalDialog(g_heroScreen[32], 4, -1, -1, -1, 0,
+                NormalDialog(g_heroScreen[32], 4, -1, -1, -1, 0,
                              -1, 0, -1, 0, -1, 0);
             break;
 
@@ -3778,7 +3778,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             strcpy(gText,
                    akSSkillTraits[skill]
                        .m_levelNames[g_currentHero->SSLevel[skill] - 1]);
-            normalDialog(gText,
+            NormalDialog(gText,
                          rightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE
                                      : hero::PRIMARY_STAT_DIALOG_TYPE,
                          -1, -1, 0x14,
@@ -4228,7 +4228,7 @@ THeroScreenWindow::THeroScreenWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -4341,7 +4341,7 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
 
     g_heroScreenWindow = new THeroScreenWindow();
     if (!g_heroScreenWindow)
-        memError();
+        MemError();
     SetWinText(g_heroScreenWindow, g_heroScreenWinText);
 
     if (g_currentPlayer->isLocalHuman()
@@ -5204,7 +5204,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
                         std::string prompt = format_string(
                             (*g_generalText)[GENERAL_TEXT_COMBINATION_ARTIFACT_ASSEMBLY_PROMPT_FORMAT],
                             akArtifactTraits[assembled].m_name);
-                        normalDialog(prompt.c_str(), 2, -1, -1, 8,
+                        NormalDialog(prompt.c_str(), 2, -1, -1, 8,
                                      assembled, -1, 0, -1, 0, -1, 0);
                         if (gpWindowManager->dialogReturn ==
                             DIALOG_RETURN_ACCEPT)
@@ -5229,7 +5229,7 @@ unsigned char hero::giveArtifact(const type_artifact& artifact,
 
     if (checkEnd
         && gpGame->sMapHeader.m_victoryCondition.CheckForArtifactWin()) {
-        checkEndGame(0);
+        CheckEndGame(0);
     }
     return 1;
 }
@@ -5270,7 +5270,7 @@ int hero::giveExperience(int howMuch, int bCheckLevel,
                 && gpGame->isLocalHuman(playerOwner)) {
                 std::string text =
                     format_string((*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
-                normalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
+                NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_EXPERIENCE, 0, -1, 0, -1, 0, -1, 0);
             }
             return 0;

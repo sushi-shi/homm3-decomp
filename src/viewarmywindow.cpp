@@ -231,7 +231,7 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -336,7 +336,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 
     // The upgrade button greys itself out when the player cannot pay.
@@ -402,7 +402,7 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -509,7 +509,7 @@ MAC_ADDRESS(0x200864, 0x814)  // direct caller + convertID2HelpID + help table
 int TViewArmyWindow::windowHandler(message& msg)
 {
     unsigned char exitFlag;
-    pollSound();
+    PollSound();
 
     int result = CAdvPopup::windowHandler(msg);
     if (result)
@@ -561,7 +561,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                 break;
             }
             if (text.length() > 0)
-                normalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
+                NormalDialog(text.c_str(), NORMAL_DIALOG_POPUP, -1, -1,
                              resType, 0, -1, 0, -1, 0, -1, 0);
         }
     } else if (msg.id == MESSAGE_WIDGET) {
@@ -582,7 +582,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                 }
                 if (resource >= 0)
                     amount = cost[resource];
-                normalDialog(g_generalText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
+                NormalDialog(g_generalText->GetText(GENERAL_TEXT_UPGRADE_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, GOLD, cost[GOLD],
                              resource, amount, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
@@ -590,7 +590,7 @@ int TViewArmyWindow::windowHandler(message& msg)
                 break;
             }
             case DISMISS_ID:
-                normalDialog(g_generalText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
+                NormalDialog(g_generalText->GetText(GENERAL_TEXT_DISMISS_ARMY_PROMPT),
                              NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT)
                     exitFlag = 1;

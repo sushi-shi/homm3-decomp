@@ -340,7 +340,7 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
         while (1) {
             if (g_playingBink.m_bink == NULL)
                 break;
-            pollSound();
+            PollSound();
             Process1WindowsMessage();
             message msg = gpInputManager->GetEvent();
             switch (msg.id) {

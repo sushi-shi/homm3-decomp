@@ -109,7 +109,7 @@ TQuestLogWindow::TQuestLogWindow()
         if (*it)
             AddWidget(*it, -1);
         else
-            memError();
+            MemError();
     }
 }
 
@@ -175,7 +175,7 @@ int TQuestLogWindow::windowHandler(message& msg)
 {
     int result = CAdvPopup::windowHandler(msg);
     if (!result)
-        result = trueFalseDialogHandler(&msg);
+        result = TrueFalseDialogHandler(&msg);
     return result;
 }
 
@@ -191,7 +191,7 @@ void DoQuestLog(int player)
 
     g_questLogWindow = new TQuestLogWindow;
     if (!g_questLogWindow)
-        memError();
+        MemError();
 
     int numberSeerHuts = gpGame->worldMap.SeerHutList.size();
     int i;

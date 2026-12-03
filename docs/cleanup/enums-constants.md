@@ -126,7 +126,7 @@ callee's parameter or the written field fixes.
 | `EWindowFlags` | Reuse | `heroWindow::m_type` bits; the window constructors' `winType` and `university_window`'s `m_type` store. `0x12` = `SAVE_BACKGROUND \| SHADOWED`, `1` = `FIXED_LAYER`, `0` stays 0. |
 | `font::EJustify` | Reuse | `textWidget`'s `justify` and `DrawBoundedString`'s `justification`; 5 = `CENTER \| VERT_CENTER`. |
 | `iconWidget::EIconStyle` | Reuse | `iconWidget`'s `style` formal; `draw` switches on it. |
-| `EMBType` | Reuse (named members only) | `normalDialog`'s `mbType`. The `NORMAL_DIALOG_ORDINAL_n` placeholders are not substituted for numbers. |
+| `EMBType` | Reuse (named members only) | `NormalDialog`'s `mbType`. The `NORMAL_DIALOG_ORDINAL_n` placeholders are not substituted for numbers. |
 | `EDialogReturnType` | Reuse | `DIALOG_RETURN_OK/CANCEL` for button ids 0x7802/0x7801 (the handlers already test those names) and `DIALOG_RETURN_TIMEOUT` for the 9999 dialog return. |
 | `EWindowDrawIds` | Reuse | `0xffff0001, 0xffff` (and `-0xffff, 0xffff`) draw ranges. Not used for `TSubWindow`'s inverted `m_lowId(0xffff)`/`m_highId(0xffff0001)` empty-range initializer. |
 | `EWindowMetrics` | Reuse | The 800x600 desktop extent and the 1600-byte pitch (`WINDOW_SCREEN_WIDTH * 2`) in `bitmapBorder::zBufferDraw`. Not applied to unrelated 800/600 values. |
@@ -154,7 +154,7 @@ image that compiles them, no MAX change.
 | Hero boat flag | Retain (attempted, reverted) | `hero::HERO_FLAG_IN_BOAT = 0x40000` is the right name at the right owner, but the new identifier in `hero.h` lowers exact `game::transmitSaveGame`; the 44 sites stay literal. |
 | Walk-speed bases | Canonical (new) | `TSystemOptionsWindow::HERO_SPEED_BASE_ID`/`AI_SPEED_BASE_ID`; retires the `MUSIC_TYPE_MIDI_ID` and `HERO_SPEED_GALLOP_ID` coincidences. |
 | Strip, quest-log ids | Canonical (new) | `EStripWidgetIds`; `TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS/SLIDER_ID`. Names invented from the documented layouts. |
-| `EGameResource` in `normalDialog` | Reuse | `resType1/2/3` select the dialog icon; `RES_*` names from `town.h`. `resExtra` operands stay numeric (they are frame or amount values). |
+| `EGameResource` in `NormalDialog` | Reuse | `resType1/2/3` select the dialog icon; `RES_*` names from `town.h`. `resExtra` operands stay numeric (they are frame or amount values). |
 | `NUM_RESOURCES` vs `ARMY_GROUP_SLOT_COUNT` | Separate | hillfortwindow's resource loops used the army-slot count; both are 7, but the arrays are resource-indexed. |
 | `WIDGET_CLEAR_STATUS` as a status mask | Retire use | hillfortwindow passed the command value 6 as the cleared status; it is `WIDGET_ACTIVE \| WIDGET_DRAWN`. |
 | `TSpellSchool`, `TSkillMastery` | Reuse | spelldefs' school bits (column order Earth, Water, Fire, Air) and mass-spell mastery limits. |
