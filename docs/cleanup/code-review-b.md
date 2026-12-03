@@ -100,7 +100,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 ## Adopted changes
 
 - Named constants as tabled above.
-- Casts: `getSchoolFromPosition`'s C-style cast becomes `static_cast`; three
+- Casts: `GetSchoolFromPosition`'s C-style cast becomes `static_cast`; three
   `(TCreatureType)-1` casts become `CREATURE_NONE`.
 - Comments:
   - Stale score narration removed or condensed where the function is now

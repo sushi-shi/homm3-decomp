@@ -403,10 +403,10 @@ named local inventory; they do not prove the temporary-coordinate spellings.
 
 ### A bound helper result changes a later return-copy decision
 
-`getLevelString` is a real ordinary static helper: DC117 initializes its five
+`get_level_string` is a real ordinary static helper: DC117 initializes its five
 text pointers and DC119 reads the spell level, subtracts one, and indexes the
 table. Binding that index before the lookup makes its C1 size 117 instead of
-112. The `getSpellDescription` body stays unchanged (`cb=388`, budget 1000),
+112. The `get_spell_description` body stays unchanged (`cb=388`, budget 1000),
 but its later string copy constructor receives root budget 367 instead of 372.
 Its nested `_Tidy`, cost 152, then sees budget 149 instead of 152 and remains
 a call, exactly as in retail. Replaying the same C1 streams through the clean

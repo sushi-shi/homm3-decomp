@@ -114,7 +114,7 @@ public:
 
     // E:\gamedcs\SpellbookWindow.h:222
     DC_ADDRESS(0x14d32c, 0x10)
-    void setSchool(TSpellSchool school)
+    void SetSchool(TSpellSchool school)
     {
         School = school;
         s_lastSchool = school;
@@ -122,14 +122,14 @@ public:
 
     // E:\gamedcs\SpellbookWindow.h:230
     DC_ADDRESS(0x14d33c, 0x6)
-    unsigned getSchool() const
+    unsigned GetSchool() const
     {
         return School;
     }
 
     // E:\gamedcs\SpellbookWindow.h:236
     DC_ADDRESS(0x14d344, 0x20)
-    void setContext(TSpellContext context)
+    void SetContext(TSpellContext context)
     {
         if (context == eContextAdventure)
             ContextMask = eAdventureContextMask;
@@ -140,27 +140,27 @@ public:
 
     // E:\gamedcs\SpellbookWindow.h:248
     DC_ADDRESS(0x14d364, 0x6)
-    unsigned getContextMask() const
+    unsigned GetContextMask() const
     {
         return ContextMask;
     }
-    void gotoPage(int page);
+    void GotoPage(int page);
     int getPage();
 
     // E:\gamedcs\SpellbookWindow.h:258
     DC_ADDRESS(0x14d36c, 0x1c)
-    void previousPage()
+    void PreviousPage()
     {
-        gotoPage(Page - 1);
+        GotoPage(Page - 1);
     }
 
     // E:\gamedcs\SpellbookWindow.h:264
     DC_ADDRESS(0x14d388, 0x1c)
-    void nextPage()
+    void NextPage()
     {
-        gotoPage(Page + 1);
+        GotoPage(Page + 1);
     }
-    static void reset();
+    static void Reset();
     virtual int windowHandler(message& msg);
 
 private:
@@ -192,14 +192,14 @@ private:
 
     static int s_lastPage;
 
-    std::string getSpellDescription(SpellID spell,
+    std::string get_spell_description(SpellID spell,
                                       const hero* currentHero,
                                       unsigned char rollover);
 
     int convertID2HelpID(int id) const;
-    static int getPositionFromSchool(unsigned school_mask);
-    static TSpellSchool getSchoolFromPosition(int j);
-    void displayNewSchool(int position);
+    static int GetPositionFromSchool(unsigned school_mask);
+    static TSpellSchool GetSchoolFromPosition(int j);
+    void DisplayNewSchool(int position);
 };
 SIZE(TSpellbookWindow, 0xcc);
 SIZE(TSpellbookWindow::TSpellbookEntry, 0x0c);

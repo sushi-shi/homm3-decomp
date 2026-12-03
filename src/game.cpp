@@ -10228,7 +10228,7 @@ void game::resetGame(int difficulty, int campaignMap,
     InitNewGame(difficulty, campaignMap, defaultMapHeader, NULL);
     g_turnDuration.clear();
     gbThisNetGotAdventureControl = 0;
-    TSpellbookWindow::reset();
+    TSpellbookWindow::Reset();
     memset(GuardFlags, 0, sizeof(GuardFlags));
 }
 

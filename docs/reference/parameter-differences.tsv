@@ -89,7 +89,7 @@ TSingleSelectionWindow::setNewPlayerSlot	src/singleselectionwindow.cpp:8711	0x13
 TSingleSelectionWindow::setupScenarioOptions	src/singleselectionwindow.cpp:3360	0x135f04	count		unsigned char randomMaps
 TSingleSelectionWindow::update	src/singleselectionwindow.cpp:4548	0x13a380	count	message &msg	
 TSpellbookWindow::TSpellbookWindow	src/spellbookwindow.cpp:167	0x14be88	types	const hero &h, const armyGroup *g, TSpellbookWindow::TSpellContext context, unsigned char on_magic_plains	const hero & h, const armyGroup * g, TSpellbookWindow::TSpellContext context, int magicTerrain
-TSpellbookWindow::getSpellDescription	src/spellbookwindow.cpp:130	0x14bcf4	count	<no type> __$ReturnUdt, SpellID spell, const hero *current_hero, unsigned char rollover	SpellID spell, const hero * currentHero, unsigned char rollover
+TSpellbookWindow::get_spell_description	src/spellbookwindow.cpp:130	0x14bcf4	count	<no type> __$ReturnUdt, SpellID spell, const hero *current_hero, unsigned char rollover	SpellID spell, const hero * currentHero, unsigned char rollover
 TTimedEvent::Load	src/mapcell.cpp:189	0xebbbc	count	void *infile	TAbstractFile * infile, int saveVersion
 TTimedEvent::Read	src/mapcell.cpp:79	0xeb7d0	count	void *infile	TAbstractFile * infile, int saveVersion
 TTownEvent::load	src/mapcell.cpp:304	0xebeec	count	void *infile	TAbstractFile * infile, int saveVersion

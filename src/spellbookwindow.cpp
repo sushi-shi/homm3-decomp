@@ -64,7 +64,7 @@ DATA(0x00641d94) static const char* const g_levelSprites[] = {
 
 // E:\gamedcs\spellbookwindow.cpp:82
 DC_ADDRESS(0x14d3a4, 0x28)
-int TSpellbookWindow::getPositionFromSchool(unsigned school_mask)
+int TSpellbookWindow::GetPositionFromSchool(unsigned school_mask)
 {
     if (school_mask == eSchoolAll)
         return kNumSpellSchools;
@@ -79,7 +79,7 @@ int TSpellbookWindow::getPositionFromSchool(unsigned school_mask)
 // DisplayNewSchool; inlined in its caller, which still emits a separate
 // body.
 DC_ADDRESS(0x14d3cc, 0x12)
-TSpellSchool TSpellbookWindow::getSchoolFromPosition(int j)
+TSpellSchool TSpellbookWindow::GetSchoolFromPosition(int j)
 {
     return j < kNumSpellSchools ? (TSpellSchool)(1 << j)
                         : eSchoolAll;
@@ -88,7 +88,7 @@ TSpellSchool TSpellbookWindow::getSchoolFromPosition(int j)
 VA(0x0059ba80, 0x1D)
 DC_ADDRESS(0x14bc58, 0x28)
 MAC_ADDRESS(0x18ad78, 0x2c)
-void TSpellbookWindow::reset()
+void TSpellbookWindow::Reset()
 {
     s_lastSchool = const_invalid_school;
     s_lastPage = -1;
@@ -97,14 +97,14 @@ void TSpellbookWindow::reset()
 }
 
 // Dreamcast retains this source-private helper out of line, as does Mac;
-// inlined in getSpellDescription.
+// inlined in get_spell_description.
 DC_ADDRESS(0x14bc80, 0x74)
 MAC_ADDRESS(0x18ada4, 0xec)
-static const char* getLevelString(SpellID spell)
+static const char* get_level_string(SpellID spell)
 {
     // Retail: construction guard 0x6a34dc and the five label pointers at
-    // 0x6a34f8 (stored by the inlined copies in getSpellDescription and
-    // gotoPage, indexed by getSpellDescription).
+    // 0x6a34f8 (stored by the inlined copies in get_spell_description and
+    // GotoPage, indexed by get_spell_description).
     DATA_COMPGEN_GUARD(0x006a34dc, levelStringsGuard, levelStrings)
     DATA(0x006a34f8)
     static const char* levelStrings[] = {
@@ -116,18 +116,18 @@ static const char* getLevelString(SpellID spell)
     };
     // DC117 initializes the five labels; DC119 reads the level, subtracts
     // one and indexes this table. Capture that actual index before lookup.
-    // Binding it keeps getSpellDescription's return copy calling _Tidy as
+    // Binding it keeps get_spell_description's return copy calling _Tidy as
     // retail does; folded back into the subscript, that _Tidy expands.
     int index = akSpellTraits[spell].m_level - 1;
     return levelStrings[index];
 }
 
 // E:\gamedcs\spellbookwindow.cpp:128
-// The ordinary getLevelString helper takes the bound lookup index.
+// The ordinary get_level_string helper takes the bound lookup index.
 VA(0x0059baa0, 0x341)
 DC_ADDRESS(0x14bcf4, 0x194)
 MAC_ADDRESS(0x18ae90, 0x21c)  // retail widens DC's magic-plains byte to the Complete magic-terrain field at +0x6c;
-std::string TSpellbookWindow::getSpellDescription(
+std::string TSpellbookWindow::get_spell_description(
     SpellID spell, const hero* currentHero, unsigned char rollover)
 {
     const TSpellTraits* traits = &akSpellTraits[spell];
@@ -146,7 +146,7 @@ std::string TSpellbookWindow::getSpellDescription(
             }
         }
         result += " (";
-        result += getLevelString(spell);
+        result += get_level_string(spell);
         result += ")";
     } else if (currentHero && (traits->m_flags & SPELL_FLAG_DAMAGE)) {
         int power = currentHero->getPrimarySkill(ePriSkillPower);
@@ -331,32 +331,32 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
 
     if (context == eContextNeither) {
         if (s_lastContext != eContextInvalid) {
-            setContext(s_lastContext);
+            SetContext(s_lastContext);
             TSpellSchool selectedSchool = s_lastSchool;
-            setSchool(selectedSchool);
+            SetSchool(selectedSchool);
             SchoolTabsWidget->SetIconFrame(
-                getPositionFromSchool(selectedSchool));
-            gotoPage(s_lastPage);
+                GetPositionFromSchool(selectedSchool));
+            GotoPage(s_lastPage);
         } else {
-            setContext(eContextAdventure);
-            setSchool(eSchoolAll);
+            SetContext(eContextAdventure);
+            SetSchool(eSchoolAll);
             SchoolTabsWidget->SetIconFrame(
-                getPositionFromSchool(eSchoolAll));
-            gotoPage(0);
+                GetPositionFromSchool(eSchoolAll));
+            GotoPage(0);
         }
     } else if (s_lastContext == context) {
-        setContext(context);
+        SetContext(context);
         TSpellSchool selectedSchool = s_lastSchool;
-        setSchool(selectedSchool);
+        SetSchool(selectedSchool);
         SchoolTabsWidget->SetIconFrame(
-            getPositionFromSchool(selectedSchool));
-        gotoPage(s_lastPage);
+            GetPositionFromSchool(selectedSchool));
+        GotoPage(s_lastPage);
     } else {
-        setContext(context);
-        setSchool(eSchoolAll);
+        SetContext(context);
+        SetSchool(eSchoolAll);
         SchoolTabsWidget->SetIconFrame(
-            getPositionFromSchool(eSchoolAll));
-        gotoPage(0);
+            GetPositionFromSchool(eSchoolAll));
+        GotoPage(0);
     }
 }
 
@@ -400,7 +400,7 @@ void TSpellbookWindow::close(unsigned char update)
 VA(0x0059c9a0, 0x691)
 DC_ADDRESS(0x14c904, 0x50c)
 MAC_ADDRESS(0x18c5d8, 0x5c4)
-void TSpellbookWindow::gotoPage(int page)
+void TSpellbookWindow::GotoPage(int page)
 {
     if (page < 0)
         return;
@@ -434,7 +434,7 @@ void TSpellbookWindow::gotoPage(int page)
     int widgetIndex;
     if (page == 0 && School != eSchoolAll) {
         HeadingWidget->status |= widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
-        HeadingWidget->SetIconFrame(getPositionFromSchool(School));
+        HeadingWidget->SetIconFrame(GetPositionFromSchool(School));
 
         SpellLevelWidgets[0]->status &=
             ~(widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -465,7 +465,7 @@ void TSpellbookWindow::gotoPage(int page)
         SpellLevelWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         SpellLevelWidgets[widgetIndex]->SetSprite(
-            g_levelSprites[getPositionFromSchool(entry.m_school)]);
+            g_levelSprites[GetPositionFromSchool(entry.m_school)]);
         SpellLevelWidgets[widgetIndex]->SetIconFrame(entry.m_mastery);
 
         SpellIconWidgets[widgetIndex]->status |=
@@ -477,7 +477,7 @@ void TSpellbookWindow::gotoPage(int page)
                     DATA_COMPGEN(0x00684bec, spellInfoWithMastery,
                                  "{%s}\n%s/%s\n%s: %d"),
                     akSpellTraits[displaySpell].m_name,
-                    getLevelString(displaySpell),
+                    get_level_string(displaySpell),
                     gAbbSecondarySkillLevels[entry.m_mastery - 1],
                     (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                     Hero.getManaCost(
@@ -487,7 +487,7 @@ void TSpellbookWindow::gotoPage(int page)
                     DATA_COMPGEN(0x00684bdc, spellInfoWithoutMastery,
                                  "{%s}\n%s\n%s: %d"),
                     akSpellTraits[displaySpell].m_name,
-                    getLevelString(displaySpell), (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
+                    get_level_string(displaySpell), (*g_generalText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                     Hero.getManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
         }
@@ -532,15 +532,15 @@ void TSpellbookWindow::gotoPage(int page)
 
 DC_ADDRESS(0x14ce10, 0x58)
 MAC_ADDRESS(0x18cc00, 0xec)
-void TSpellbookWindow::displayNewSchool(int position)
+void TSpellbookWindow::DisplayNewSchool(int position)
 {
-    if (getSchool() == getSchoolFromPosition(position))
+    if (GetSchool() == GetSchoolFromPosition(position))
         return;
 
     if (gConfig.AnimateSpellBook)
         videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14, -1, -1);
-    setSchool(getSchoolFromPosition(position));
-    gotoPage(0);
+    SetSchool(GetSchoolFromPosition(position));
+    GotoPage(0);
     SchoolTabsWidget->SetIconFrame(position);
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
@@ -596,7 +596,7 @@ int TSpellbookWindow::windowHandler(message& msg)
             int id = msg.codeY;
             if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                 SpellID spell = SpellMap[id - SPELL_0_ID];
-                normalDialog(getSpellDescription(spell, &Hero, 0).c_str(),
+                normalDialog(get_spell_description(spell, &Hero, 0).c_str(),
                              NORMAL_DIALOG_POPUP, -1, -1,
                              RES_SPELL, spell, -1, 0, -1, 0, -1, 0);
             } else {
@@ -614,7 +614,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (gConfig.AnimateSpellBook)
                     videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
-                previousPage();
+                PreviousPage();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
@@ -624,26 +624,26 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (gConfig.AnimateSpellBook)
                     videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
-                nextPage();
+                NextPage();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
 
         case KEYCODE_KP_8: { // up
-            int schoolPosition = getPositionFromSchool(School);
+            int schoolPosition = GetPositionFromSchool(School);
             int tab = g_schoolToTab[schoolPosition] - 1;
             if (tab < 0)
                 tab = 4;
-            displayNewSchool(g_tabToSchool[tab]);
+            DisplayNewSchool(g_tabToSchool[tab]);
             break;
         }
 
         case KEYCODE_KP_2: { // down
-            int schoolPosition = getPositionFromSchool(School);
+            int schoolPosition = GetPositionFromSchool(School);
             int tab = g_schoolToTab[schoolPosition] + 1;
             if (tab >= 5)
                 tab = 0;
-            displayNewSchool(g_tabToSchool[tab]);
+            DisplayNewSchool(g_tabToSchool[tab]);
             break;
         }
 
@@ -652,8 +652,8 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (gConfig.AnimateSpellBook)
                     videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
-                setContext(eContextAdventure);
-                gotoPage(0);
+                SetContext(eContextAdventure);
+                GotoPage(0);
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
@@ -663,8 +663,8 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (gConfig.AnimateSpellBook)
                     videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
-                setContext(eContextCombat);
-                gotoPage(0);
+                SetContext(eContextCombat);
+                GotoPage(0);
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
             }
             break;
@@ -692,9 +692,9 @@ int TSpellbookWindow::windowHandler(message& msg)
             case SPELL_11_ID: {
                 SpellID spell = SpellMap[msg.codeY - SPELL_0_ID];
                 if ((AllowedContext == eContextCombat
-                     && getContextMask() == eCombatContextMask)
+                     && GetContextMask() == eCombatContextMask)
                     || (AllowedContext == eContextAdventure
-                        && getContextMask() == eAdventureContextMask)) {
+                        && GetContextMask() == eAdventureContextMask)) {
                     int manaCost = Hero.getManaCost(
                         spell, EnemyGroup, m_magicTerrain);
                     if (manaCost <= Hero.mana) {
@@ -708,7 +708,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                     }
                 } else {
                     normalDialog(
-                        getSpellDescription(spell, &Hero, 0).c_str(),
+                        get_spell_description(spell, &Hero, 0).c_str(),
                         NORMAL_DIALOG_DEFAULT, -1, -1, RES_SPELL, spell, -1, 0,
                         -1, 0, -1, 0);
                 }
@@ -720,27 +720,27 @@ int TSpellbookWindow::windowHandler(message& msg)
             case WATER_SCHOOL_ID:
             case EARTH_SCHOOL_ID:
             case ALL_SCHOOL_ID:
-                displayNewSchool(msg.codeY - AIR_SCHOOL_ID);
+                DisplayNewSchool(msg.codeY - AIR_SCHOOL_ID);
                 break;
 
             case COMBAT_SPELLS_ID:
-                if (getContextMask() != eCombatContextMask) {
+                if (GetContextMask() != eCombatContextMask) {
                     if (gConfig.AnimateSpellBook)
                         videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                                   -1, -1);
-                    setContext(eContextCombat);
-                    gotoPage(0);
+                    SetContext(eContextCombat);
+                    GotoPage(0);
                     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 }
                 break;
 
             case ADVENTURE_SPELLS_ID:
-                if (getContextMask() != eAdventureContextMask) {
+                if (GetContextMask() != eAdventureContextMask) {
                     if (gConfig.AnimateSpellBook)
                         videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                                   -1, -1);
-                    setContext(eContextAdventure);
-                    gotoPage(0);
+                    SetContext(eContextAdventure);
+                    GotoPage(0);
                     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 }
                 break;
@@ -749,7 +749,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (gConfig.AnimateSpellBook)
                     videoPlay(VIDEO_ID_PAGE_TURN_LEFT, x + 13, y + 14,
                               -1, -1);
-                previousPage();
+                PreviousPage();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 break;
 
@@ -757,7 +757,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                 if (gConfig.AnimateSpellBook)
                     videoPlay(VIDEO_ID_PAGE_TURN_RIGHT, x + 13, y + 14,
                               -1, -1);
-                nextPage();
+                NextPage();
                 drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
                 break;
 
@@ -775,7 +775,7 @@ int TSpellbookWindow::windowHandler(message& msg)
                 gpMouseManager->setPointer(1, mouseManager::DEFAULT_SET);
                 if (id >= SPELL_0_ID && id <= SPELL_11_ID) {
                     SpellID spell = SpellMap[id - SPELL_0_ID];
-                    rollover = getSpellDescription(spell, &Hero, 1);
+                    rollover = get_spell_description(spell, &Hero, 1);
                 } else {
                     int helpId = convertID2HelpID(id);
                     if (helpId >= 0)
