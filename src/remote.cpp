@@ -2373,7 +2373,7 @@ MAC_ADDRESS(0x214eec, 0x48)
 CSaveScreen::CSaveScreen(int w, int h)
     : Bitmap16Bit(w, h)
 {
-    m_screenSaved = 0;
+    screenSaved = 0;
     m_x = 0;
     m_y = 0;
 }
@@ -2389,7 +2389,7 @@ void CSaveScreen::save(int x, int y)
 {
     m_x = x;
     m_y = y;
-    m_screenSaved = 1;
+    screenSaved = 1;
     Grab(gpWindowManager->screenBitmap, x, y);
 }
 
@@ -2398,7 +2398,7 @@ DC_ADDRESS(0x11ebc8, 0x92)
 MAC_ADDRESS(0x214f88, 0xb8)
 void CSaveScreen::restore(unsigned char update)
 {
-    if (m_screenSaved) {
+    if (screenSaved) {
         Draw(0, 0, GetWidth(), GetHeight(), gpWindowManager->screenBitmap,
              m_x, m_y, false);
         if (update)
@@ -2411,7 +2411,7 @@ DC_ADDRESS(0x11ec5c, 0x8)
 MAC_ADDRESS(0x215040, 0x8)
 unsigned char CSaveScreen::isSaved()
 {
-    return m_screenSaved;
+    return screenSaved;
 }
 
 VA(0x00557410, 0x1E)

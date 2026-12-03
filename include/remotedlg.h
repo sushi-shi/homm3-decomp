@@ -187,7 +187,7 @@ public:
     unsigned char isSaved();
 
 protected:
-    unsigned char m_screenSaved;  // +0x38
+    unsigned char screenSaved;  // +0x38
     int m_x;  // +0x3c
     int m_y;  // +0x40
 };
