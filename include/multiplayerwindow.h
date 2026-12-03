@@ -54,7 +54,7 @@ public:
     };
     CHotSeatEdit* edit[8];  // +0x50
     textWidget* m_rollover;  // +0x70
-    THelpText m_hotSeatHelp[20];
+    THelpText gHotSeatHelp[20];
     CHotSeatDlg();
     virtual ~CHotSeatDlg();
     virtual int onWidgetDeselect(int id, bool& exitFlag);
