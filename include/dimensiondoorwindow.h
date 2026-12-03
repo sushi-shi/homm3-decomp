@@ -36,7 +36,7 @@ public:
     virtual int exitDialog(message& msg);
 
 private:
-    textWidget* m_rolloverWidget;
+    textWidget* RolloverWidget;
 };
 SIZE(TSkuttleBoatWindow, 0x64);
 
