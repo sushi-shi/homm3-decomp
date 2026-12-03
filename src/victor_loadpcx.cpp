@@ -186,7 +186,7 @@ int __stdcall loadpcx(const char* filename, imgdes* image)
                     victorInitializeGrayscalePalette(image);
                 }
             }
-            if (image->m_bitmap)
+            if (image->hBitmap)
                 victorUploadPalette(image);
         }
     }

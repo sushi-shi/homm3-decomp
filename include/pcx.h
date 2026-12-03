@@ -71,7 +71,7 @@ struct imgdes {
     int colors;
     int imgtype;
     BITMAPINFOHEADER* bmh;
-    HBITMAP m_bitmap;
+    HBITMAP hBitmap;
 };
 
 int __stdcall pcxinfo(const char* filename, PcxData* data);

@@ -338,14 +338,14 @@ int __cdecl victorAllocateImage(imgdes* image, int width, int height,
     } else {
         HWND desktop = GetDesktopWindow();
         HDC dc = GetDC(desktop);
-        image->m_bitmap = g_victorCreateDibSection(dc,
+        image->hBitmap = g_victorCreateDibSection(dc,
             static_cast<const BITMAPINFO*>(static_cast<const void*>(header)),
             DIB_RGB_COLORS, static_cast<void**>(static_cast<void*>(&image->ibuff)),
             NULL, 0);
         ReleaseDC(desktop, dc);
-        if (!image->m_bitmap || !image->ibuff) {
-            if (image->m_bitmap)
-                DeleteObject(image->m_bitmap);
+        if (!image->hBitmap || !image->ibuff) {
+            if (image->hBitmap)
+                DeleteObject(image->hBitmap);
             GlobalUnlock(GlobalHandle(header));
             GlobalFree(GlobalHandle(header));
             return -14;
@@ -366,7 +366,7 @@ VA(0x006037a0, 0x6e)  // anchor-caller PCX importers + Win32 ownership calls; ex
 void __stdcall freeimage(imgdes* image)
 {
     unsigned int bytes;
-    if (image->m_bitmap)
+    if (image->hBitmap)
         bytes = image->colors * sizeof(RGBQUAD) + sizeof(BITMAPINFOHEADER);
     else
         bytes = image->bmh->biSizeImage;
@@ -375,8 +375,8 @@ void __stdcall freeimage(imgdes* image)
             GlobalUnlock(GlobalHandle(image->bmh));
             GlobalFree(GlobalHandle(image->bmh));
         }
-        if (image->m_bitmap)
-            DeleteObject(image->m_bitmap);
+        if (image->hBitmap)
+            DeleteObject(image->hBitmap);
         memset(image, 0, sizeof(*image));
     }
 }
@@ -389,12 +389,12 @@ VA(0x00603810, 0x9a)  // anchor-caller loadpcx + GDI selection/cleanup + imgdes 
 int __stdcall victorUploadPalette(imgdes* image)
 {
     int status = 0;
-    if (image->m_bitmap && image->colors) {
+    if (image->hBitmap && image->colors) {
         HWND desktop = GetDesktopWindow();
         HDC desktopDc = GetDC(desktop);
         HDC memoryDc = CreateCompatibleDC(desktopDc);
         if (memoryDc) {
-            HGDIOBJ previous = SelectObject(memoryDc, image->m_bitmap);
+            HGDIOBJ previous = SelectObject(memoryDc, image->hBitmap);
             g_victorSetDibColorTable(memoryDc, 0, image->colors, image->palette);
             SelectObject(memoryDc, previous);
             DeleteDC(memoryDc);
