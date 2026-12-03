@@ -11,7 +11,7 @@
 
 // DC S_LPROC32: TU-local. Declared before the header so the friend binds to it.
 class message;
-static int mainMenuHandler(message& msg);
+static int MainMenuHandler(message& msg);
 #include "mainmenu.h"
 
 #include "button.h"
@@ -31,10 +31,10 @@ static int mainMenuHandler(message& msg);
 DATA(0x00699660) static TMainMenu* mainMenu;
 // Set after the one-time missing-CD notice has been shown. The constructor
 // uses it only as the persistent suppression latch; the disk-space check has
-// its own static local in mainMenuHandler.
+// its own static local in MainMenuHandler.
 DATA(0x00699674) static unsigned char g_cdMessageShown;
 // Despite the name, the lobby-launch timestamp: the constructor stamps it
-// when the game was started from a lobby, and mainMenuHandler starts a new
+// when the game was started from a lobby, and MainMenuHandler starts a new
 // game once ten seconds have elapsed since then.
 DATA(0x00699678) static unsigned long g_lastDiskSpaceCheck;
 
@@ -112,10 +112,10 @@ TMainMenu::~TMainMenu()
 VA(0x004fb6e0, 0x2C)
 DC_ADDRESS(0x0ea5ec, 0x2c)
 MAC_ADDRESS(0x11cc78, 0x58)
-void TMainMenu::doModal()
+void TMainMenu::DoModal()
 {
     gpSoundManager->startMP3("MainMenu", 0, 1);
-    gpWindowManager->doDialog(this, mainMenuHandler, 0);
+    gpWindowManager->doDialog(this, MainMenuHandler, 0);
 }
 
 // E:\gamedcs\mainmenu.cpp:135
@@ -156,7 +156,7 @@ void TMainMenu::doModal()
 VA(0x004fb710, 0x484)
 DC_ADDRESS(0x0ea618, 0x398)
 MAC_ADDRESS(0x11ccd0, 0x574)  // admitted row includes the jump table/padding; decoded body ends at +0x46d
-static int mainMenuHandler(message& msg)
+static int MainMenuHandler(message& msg)
 {
     // Original DC names: lastIMHoverID, check_disk_space.
     DATA(0x0067fa60) static int lastImHoverId = -1;

@@ -40,9 +40,9 @@ public:
 
     TMainMenu();
     virtual ~TMainMenu();
-    void doModal();
+    void DoModal();
 
-    friend int mainMenuHandler(message& msg);
+    friend int MainMenuHandler(message& msg);
 
     unsigned char bShowCDMessage;
 

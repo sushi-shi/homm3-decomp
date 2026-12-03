@@ -1216,7 +1216,7 @@ int oldmain()
                 videoResume();
                 {
                     TMainMenu mainMenu;
-                    mainMenu.doModal();
+                    mainMenu.DoModal();
                 }
                 videoPause();
 
@@ -1251,7 +1251,7 @@ int oldmain()
             gbInSetupDialog = 1;
             {
                 TMainMenu mainMenu;
-                mainMenu.doModal();
+                mainMenu.DoModal();
             }
             gbInSetupDialog = 0;
             command = gpWindowManager->dialogReturn;

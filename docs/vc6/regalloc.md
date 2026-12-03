@@ -2094,7 +2094,7 @@ shim. This validates this observation, not a complete stack-allocator model.
 
 ### The last-created memory local does not join an earlier bin
 
-`mainMenuHandler` (0x4fb710) builds one `formatString` temporary in each arm
+`MainMenuHandler` (0x4fb710) builds one `formatString` temporary in each arm
 of an if/else. Retail keeps both at `[ebp-0x20]` (frame 0x14) and drops the
 inlined destructor's three `_Tidy` zeroing stores in both arms. The same
 source compiled here gave two slots (frame 0x24), kept the zeroing stores of
@@ -2122,7 +2122,7 @@ earlier bin, and the symbols before it share when their arms exclude each
 other. Read a retail frame that is one aggregate smaller than the candidate's
 as "a later address-taken local is missing from the source model", and look
 for an output argument, a reference parameter of an inline helper or a small
-aggregate near the end of the function. In `mainMenuHandler` neither
+aggregate near the end of the function. In `MainMenuHandler` neither
 Dreamcast nor Mac shows which local that was, so the exact form is kept off
 the main branch. `matchPuzzle` (0x52cf10, frame 0x80 against 0x84) does not
 respond to the same probe; its unshared pair is an inlined `max` argument

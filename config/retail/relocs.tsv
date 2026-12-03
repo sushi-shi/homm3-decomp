@@ -25,7 +25,7 @@
 # 153 pointer-shaped words without a relocation removed; the evidence and
 # owning member stay in reloc-evidence.tsv.
 # REVIEWED 2026-09-30: 0xfb747 is the 5 MiB free-disk-space threshold
-# in mainMenuHandler (retail 4fb746: 3d00005000), not a code pointer.
+# in MainMenuHandler (retail 4fb746: 3d00005000), not a code pointer.
 # The GetAvailableDiskSpace result and DC 0xea640 establish the scalar use.
 site_rva	kind
 0x1050	dir32

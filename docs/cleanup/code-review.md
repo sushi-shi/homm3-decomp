@@ -111,7 +111,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 
 ## Levers and pins seen
 
-- `mainmenu.cpp` `mainMenuHandler` (`LEVER:` eec66f3a9, "FLAGGED FOR
+- `mainmenu.cpp` `MainMenuHandler` (`LEVER:` eec66f3a9, "FLAGGED FOR
   CLEANUP"): untouched, including its literal `normalDialog` types 1/2/4.
   Its long comment still says the reference form "lives on the levers
   branch"; it is in this branch now.
