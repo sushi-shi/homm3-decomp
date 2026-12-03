@@ -1983,8 +1983,8 @@ TSeerHut::TSeerHut()
 {
     m_quest = NULL;
     m_visitedPlayers = 0;
-    m_nameIndex = 0;
-    m_completedByPlayer = 0;
+    NameIndex = 0;
+    CompletedByPlayer = 0;
 }
 
 VA(0x005735a0, 0xC3)
@@ -2371,10 +2371,10 @@ int TSeerHut::save(TAbstractFile* outfile)
 
     outfile->write(&m_reward, sizeof(m_reward));
 
-    writeValue<unsigned char>(outfile, m_completedByPlayer);
+    writeValue<unsigned char>(outfile, CompletedByPlayer);
     writeValue<unsigned char>(outfile, m_visitedPlayers);
     {
-        unsigned char value = m_nameIndex;
+        unsigned char value = NameIndex;
         return outfile->write(&value, sizeof(value));
     }
 }
@@ -2491,7 +2491,7 @@ void TSeerHut::read(TAbstractFile* infile)
         m_quest = readQuestFromMap(infile, true);
     }
 
-    m_completedByPlayer = 0;
+    CompletedByPlayer = 0;
     m_reward.m_rewardType = readValue<unsigned char>(infile);
 
     switch (m_reward.m_rewardType) {
@@ -2581,7 +2581,7 @@ void TSeerHut::read(TAbstractFile* infile)
 
     unsigned int hut;
     for (hut = 0; hut < gpGame->worldMap.SeerHutList.size(); ++hut)
-        nameAvailable[gpGame->worldMap.SeerHutList[hut].m_nameIndex] = false;
+        nameAvailable[gpGame->worldMap.SeerHutList[hut].NameIndex] = false;
 
     int pick = rand()
         % (nameAvailable.size() - gpGame->worldMap.SeerHutList.size());
@@ -2592,7 +2592,7 @@ void TSeerHut::read(TAbstractFile* infile)
                 break;
         }
     }
-    m_nameIndex = chosen;
+    NameIndex = chosen;
 }
 
 // Complete reuses one byte scratch for every scalar read, through the
@@ -2608,11 +2608,11 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         infile->read(&intBuffer, sizeof(intBuffer));
         infile->read(&m_reward, sizeof(m_reward));
         unsigned char noQuest = readValue<unsigned char>(infile) != 0;
-        m_completedByPlayer = readValue<unsigned char>(infile);
+        CompletedByPlayer = readValue<unsigned char>(infile);
         m_visitedPlayers = readValue<unsigned char>(infile);
         readValue<unsigned char>(infile);  // reserved legacy byte
         int textRow = readValue<unsigned char>(infile);
-        m_nameIndex = readValue<unsigned char>(infile);
+        NameIndex = readValue<unsigned char>(infile);
         if (noQuest || intBuffer == -1)
             m_quest = NULL;
         else
@@ -2624,9 +2624,9 @@ void TSeerHut::load(TAbstractFile* infile, int saveVersion)
         if (newQuest)
             newQuest->load(infile, saveVersion);
         infile->read(&m_reward, sizeof(m_reward));
-        m_completedByPlayer = readValue<unsigned char>(infile);
+        CompletedByPlayer = readValue<unsigned char>(infile);
         m_visitedPlayers = readValue<unsigned char>(infile);
-        m_nameIndex = readValue<unsigned char>(infile);
+        NameIndex = readValue<unsigned char>(infile);
     }
 }
 

@@ -147,7 +147,7 @@ private:
     // made by DoCompletionDialog. Complete owns the operation on TSeerReward;
     // this older boundary forwards to that canonical helper.
     int getRewardType();
-    signed char m_nameIndex;
+    signed char NameIndex;
 
 public:
     // DC save 0x12d8c0 writes the old object in member order. Retail load
@@ -156,7 +156,7 @@ public:
     // bytes retain QuestCompleted/playerInfo/Type/NameIndex ordering.
     // Complete retains this byte through save/load even
     // though completion behavior now belongs to the quest object.
-    unsigned char m_completedByPlayer;
+    unsigned char CompletedByPlayer;
 
     // E:\gamedcs\SeerHut.h:108; the body is out of line in seerhut.cpp.
     TSeerHut();
@@ -208,7 +208,7 @@ public:
     DC_ADDRESS(0x020244, 0x1c)
     const char* getName() const
     {
-        return g_seerHutNameList[m_nameIndex].c_str();
+        return g_seerHutNameList[NameIndex].c_str();
     }
 
     // DC GetQuestArtifactName (SeerHut.h:123, 0x20260) looked up the one
