@@ -2120,14 +2120,14 @@ MAC_ADDRESS(0x2144bc, 0xb8)
 void handlePlayerWon(CNetMsg* netMsg)
 {
     CPlayerWonMsg* message = static_cast<CPlayerWonMsg*>(netMsg);
-    gpGame->m_mapHeader.m_victoryCondition = message->m_victoryCondition;
+    gpGame->m_mapHeader.m_victoryCondition = message->m_victoryConditionStruct;
 
     int gameLost;
     int gameWon;
     gameWon = 0;
     gameLost = 0;
     gbGameOver = 1;
-    displayVCWinLoss(message->m_victoryCondition,
+    displayVCWinLoss(message->m_victoryConditionStruct,
                      gameWon, gameLost, true);
     if (gameLost)
         giEndSequence = 0;

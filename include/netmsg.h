@@ -550,8 +550,8 @@ SIZE(CHeroLevelUpdateMsg, 0x3c);
 // victory form; Dreamcast supplies the class and member roles.
 class CPlayerWonMsg : public CNetMsg {
 public:
-    int m_gamePos;
-    VictoryConditionStruct m_victoryCondition;
+    int m_winner;
+    VictoryConditionStruct m_victoryConditionStruct;
 
     // Dreamcast netmsg.h:505 fixes the reference parameter and statement
     // order; inlined in DisplayVCWinLoss.
@@ -560,8 +560,8 @@ public:
                   VictoryConditionStruct& victoryConditionStruct)
       : CNetMsg(RS_PLAYER_WON, sizeof(CPlayerWonMsg))
     {
-        this->m_gamePos = gamePos;
-        m_victoryCondition = victoryConditionStruct;
+        this->m_winner = gamePos;
+        m_victoryConditionStruct = victoryConditionStruct;
     }
 };
 SIZE(CPlayerWonMsg, 0x64);
