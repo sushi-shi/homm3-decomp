@@ -30,7 +30,7 @@ public:
 
     // Original: baseManager::SetStatus; basemgr.h:41
     DC_ADDRESS(0x15efd0, 0x4)
-    void setStatus(short newStatus) { status = newStatus; }
+    void SetStatus(short newStatus) { status = newStatus; }
 
     baseManager();
     virtual int open(int) = 0;         // slot 0

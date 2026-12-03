@@ -1014,7 +1014,7 @@ void swapManager::close()
     if (g_dPlay)
         g_dPlay->setNetMsgHandler(m_previousNetMsgHandler);
     delete m_netMsgHandler;
-    gpAdvManager->setStatus(STATUS_ACTIVE);
+    gpAdvManager->SetStatus(STATUS_ACTIVE);
     gpAdvManager->enableButtons();
     gpAdvManager->reseed(0, 0);
 }
