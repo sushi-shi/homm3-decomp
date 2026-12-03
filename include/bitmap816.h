@@ -29,9 +29,9 @@ private:
 
 public:
     // Before normalization (Dreamcast): Palette.
-    TPalette16 m_p16;
+    TPalette16 Palette;
     // Before normalization (Dreamcast): Palette24.
-    TPalette24 m_p24;
+    TPalette24 Palette24;
 
 public:
     Bitmap816(int w, int h);
@@ -71,16 +71,16 @@ public:
 
     // Original: Bitmap816::GetPalette; Bitmap816.h:72
     DC_ADDRESS(0x02017c, 0x10)
-    TPalette16& GetPalette() { return m_p16; }
+    TPalette16& GetPalette() { return Palette; }
 
     // Original: Bitmap816::GetPalette; Bitmap816.h:73
     DC_ADDRESS(0x19c5e8, 0x8)
-    const TPalette16& GetPalette() const { return m_p16; }
+    const TPalette16& GetPalette() const { return Palette; }
 
     // Original: Bitmap816::GetPalette24; Bitmap816.h:74
     // Complete embeds both palettes; DC stored pointers to the same types.
     DC_ADDRESS(0x054300, 0x8)
-    TPalette24& GetPalette24() { return m_p24; }
+    TPalette24& GetPalette24() { return Palette24; }
 
     // DC Bitmap816.h:98/99; inlined in masked Darken.
     DC_ADDRESS(0x052570, 0xe)

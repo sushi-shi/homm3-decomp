@@ -36,7 +36,7 @@ MAC_ADDRESS(0x05daf0, 0xc4)
 Bitmap816::Bitmap816(const char* name, int w, int h, unsigned char* data,
                      TPalette16* palette16, int dataSize)
     : resource(name, RType_bitmap),
-      ImageSize(w * h), Width(w), Height(h), Pitch(w), m_p16(palette16)
+      ImageSize(w * h), Width(w), Height(h), Pitch(w), Palette(palette16)
 {
     DataSize = dataSize ? dataSize : ImageSize;
     map = new unsigned char[DataSize];
@@ -71,7 +71,7 @@ Bitmap816::Bitmap816(const char* name, const char* path,
 
 // DC unlocks/releases the optional surface; Complete's heap buffer needs
 // only delete[]. DC deletes palette pointers, whereas Complete destroys the
-// embedded m_p24/m_p16 automatically after this body.
+// embedded Palette24/Palette automatically after this body.
 // The game's unwind map has two cleanup states, not three: its compile
 // sees <new>'s non-throwing `operator delete(void*) _THROW0()`, and
 // ~TPalette24 carries no exception specification. The editors' Libraries
@@ -107,7 +107,7 @@ void Bitmap816::import(int w, int h, unsigned char* data,
     // directly from p16 had lost the evidenced constructor/destructor pair.
     // This import overload has no proven retained Complete counterpart.
     TPalette16 palette(&p16);
-    m_p16 = &palette;
+    Palette = &palette;
 }
 
 // Original: Bitmap816::clear; bitmap816.cpp:221
@@ -157,7 +157,7 @@ int Bitmap816::importPCXFile(const char* filename, int rbits, int rshift,
     }
 
     for (int i = 0; i < 256; ++i) {
-        m_p16.Palette[i] =
+        Palette.Palette[i] =
             static_cast<unsigned short>(
                 ((pcxfile.palette[i].rgbRed >> (8 - rbits)) << rshift) |
                 ((pcxfile.palette[i].rgbGreen >> (8 - gbits)) << gshift) |
@@ -248,7 +248,7 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                 for (int x = 0; x < sw; ++x) {
                     unsigned char pixel = *in++;
                     if (pixel)
-                        *out = m_p16.Palette[pixel];
+                        *out = Palette.Palette[pixel];
                     ++out;
                 }
                 dst = static_cast<unsigned short*>(static_cast<void*>(
@@ -261,7 +261,7 @@ void Bitmap816::Draw(int sx, int sy, int sw, int sh, unsigned short* dst,
                 unsigned short* out = dst;
                 const unsigned char* in = src;
                 for (int x = 0; x < sw; ++x) {
-                    *out++ = m_p16.Palette[*in++];
+                    *out++ = Palette.Palette[*in++];
                 }
                 dst = static_cast<unsigned short*>(static_cast<void*>(
                     static_cast<unsigned char*>(static_cast<void*>(dst))
@@ -306,7 +306,7 @@ DC_ADDRESS(0x05427c, 0x18)
 MAC_ADDRESS(0x05dfe0, 0x34)
 void Bitmap816::SetPalette(const unsigned short* pal)
 {
-    memcpy(m_p16.Palette, pal, sizeof(m_p16.Palette));
+    memcpy(Palette.Palette, pal, sizeof(Palette.Palette));
 }
 
 VA(0x0044fe60, 0x16)
@@ -314,7 +314,7 @@ DC_ADDRESS(0x054294, 0x6)
 MAC_ADDRESS(0x05e014, 0x24)
 void Bitmap816::SetPalette(TPalette24* pal24)
 {
-    m_p24 = *pal24;
+    Palette24 = *pal24;
 }
 
 VA(0x0044fe80, 0x40)
