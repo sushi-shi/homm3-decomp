@@ -453,17 +453,17 @@ rva	function_count	class
 0x2411f0	7	TRoadOp
 # ??_7 site paired in order: 0x55f3b0 ??0TRoadPlacementOp@@QAE@PAVTAbstractMap@TRoadOp@@HABU?$TRmgCoordinatePoint@I@@@Z
 0x24120c	7	TRoadPlacementOp
-# ??_7 site paired in order: 0x560380 ?createArtifactWidgets@type_sacrifice_window@@AAEXAAJH@Z
+# ??_7 site paired in order: 0x560380 ?create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z
 0x241540	14	type_doll_slot_widget
-# ??_7 site paired in order: 0x560380 ?createArtifactWidgets@type_sacrifice_window@@AAEXAAJH@Z
+# ??_7 site paired in order: 0x560380 ?create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z
 0x241578	14	type_backpack_slot_widget
-# ??_7 site paired in order: 0x560380 ?createArtifactWidgets@type_sacrifice_window@@AAEXAAJH@Z
+# ??_7 site paired in order: 0x560380 ?create_artifact_widgets@type_sacrifice_window@@AAEXAAJH@Z
 0x2415b0	14	type_artifact_offering_widget
-# ??_7 site paired in order: 0x5610f0 ?createCreatureWidgets@type_sacrifice_window@@AAEXAAJH@Z; 0x561f70 ?createCreatureIcons@type_sacrifice_window@@AAEJJJJJJAAJPAPAViconWidget@@1PAPAVtextWidget@@E@Z
+# ??_7 site paired in order: 0x5610f0 ?create_creature_widgets@type_sacrifice_window@@AAEXAAJH@Z; 0x561f70 ?create_creature_icons@type_sacrifice_window@@AAEJJJJJJAAJPAPAViconWidget@@1PAPAVtextWidget@@E@Z
 0x2415e8	14	type_army_slot_widget
 # ??_7 site paired in order: 0x55fdd0 ??0type_sacrifice_window@@QAE@PAVhero@@H@Z; 0x5623a0 ??1type_sacrifice_window@@UAE@XZ
 0x241620	15	type_sacrifice_window
-# ??_7 site paired in order: 0x566760 ?createCreatureIcons@type_skeleton_window@@AAEXJJJJJJAAJPAPAViconWidget@@1PAPAVtextWidget@@@Z
+# ??_7 site paired in order: 0x566760 ?create_creature_icons@type_skeleton_window@@AAEXJJJJJJAAJPAPAViconWidget@@1PAPAVtextWidget@@@Z
 0x24165c	14	type_transformer_slot
 # ??_7 site paired in order: 0x5654f0 ??0type_skeleton_window@@QAE@PAVarmyGroup@@@Z; 0x565f60 ??1type_skeleton_window@@UAE@XZ
 0x241694	15	type_skeleton_window

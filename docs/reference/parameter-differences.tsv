@@ -175,7 +175,7 @@ combatManager::spellCastWorks	src/spells.cpp:4737	0x157828	types	int spellId, in
 combatManager::UpdateMouseGrid	src/drawing.cpp:812	0x849c4	count	int iNewMouseGridIndex, std::vector<long,std::allocator<long> > &hexes	int newMouseGridIndex, std::vector<long> & hexes, unsigned char forceUpdate
 combatManager::validSpellTarget	src/spells.cpp:2407	0x152edc	types	SpellID spellId, TSkillMastery mastery, int targetIndex, int casting_side, unsigned char first_target, unsigned char creature_spell	ESpellId spellId, TSkillMastery mastery, int targetIndex, int castingSide, bool firstTarget, long creatureSpell
 combatManager::validSpellTargetArmy	src/spells.cpp:2471	0x153104	types	int spellId, int casting_side, const army *targetArmy, unsigned char first_target, unsigned char creature_spell	SpellID spellId, int castingSide, const army * targetArmy, bool firstTarget, long creatureSpell
-convertWithCommas	src/sacrifice_window.cpp:709	0x1258ac	count	<no type> __$ReturnUdt, long value	long value
+convert_with_commas	src/sacrifice_window.cpp:709	0x1258ac	count	<no type> __$ReturnUdt, long value	long value
 cppMax	include/DC_precompiledheaders.h:11	0x20d04	types	const int &_X, const int &_Y	const T & left, const T & right
 cppMin	include/DC_precompiledheaders.h:22	0x3b88	types	const int &_X, const int &_Y	const T & left, const T & right
 cppMin	include/DC_precompiledheaders.h:22	0x4d044	types	const double &_X, const double &_Y	const T & left, const T & right
@@ -297,8 +297,8 @@ type_record_player_death::load	src/event_record.cpp:904	0x8daec	count	void *infi
 type_record_show_boat::load	src/event_record.cpp:522	0x8d070	count	void *infile	TAbstractFile * infile, int version
 type_record_show_hero::load	src/event_record.cpp:802	0x8d7ec	count	void *infile	TAbstractFile * infile, int version
 type_record_shroud::load	src/event_record.cpp:972	0x8dcd8	count	void *infile	TAbstractFile * infile, int version
-type_sacrifice_window::artifactClick	src/sacrifice_window.cpp:1019	0x1262e4	types	TArtifactSlot slot, unsigned char right_click	long slot, unsigned char rightClick
-type_sacrifice_window::pickUpArtifact	src/sacrifice_window.cpp:979	0x1261e4	types	type_artifact artifact, TArtifactSlot slot, unsigned char new_artifact	type_artifact artifact, long slot, unsigned char newArtifact
+type_sacrifice_window::artifact_click	src/sacrifice_window.cpp:1019	0x1262e4	types	TArtifactSlot slot, unsigned char right_click	long slot, unsigned char rightClick
+type_sacrifice_window::pick_up_artifact	src/sacrifice_window.cpp:979	0x1261e4	types	type_artifact artifact, TArtifactSlot slot, unsigned char new_artifact	type_artifact artifact, long slot, unsigned char newArtifact
 type_spell_choice::type_spell_choice	src/ai_tactical.cpp:652	0x3d5b0	types	SpellID new_spell, TSkillMastery new_mastery, long new_power, long new_duration	ESpellId newSpell, TSkillMastery newMastery, long newPower, long newDuration
 type_town_threat_checker::type_town_threat_checker	src/ai_player.cpp:250	0x2dd40	types	long new_player	int newPlayer
 type_university_window::type_university_window	src/university_window.cpp:99	0x18e790	count	hero *new_hero, const type_university *university	hero * newHero, const type_university * university, unsigned char townUniversity

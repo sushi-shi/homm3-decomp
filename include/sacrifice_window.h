@@ -97,17 +97,17 @@ SIZE(type_doll_slot_definition, 0x18);
 // pointers followed by the group/amount pair at +0x18/+0x1c.
 struct type_creature_offering {
     iconWidget* m_iconWidget;
-    // createCreatureWidgets 0x5610f0 assigns the source grid's selection
+    // create_creature_widgets 0x5610f0 assigns the source grid's selection
     // frames from createCreatureIcons' iconWidget** output. Role-derived name.
     iconWidget* m_sourceSelectionFrame;
-    // updateCreatureOffering 0x562da0 displays the available stack count,
+    // update_creature_offering 0x562da0 displays the available stack count,
     // or the selected amount for the current-creature editor record.
     textWidget* m_creatureCountText;
     iconWidget* m_selectionWidget;
     // The same builder supplies the offered-creature grid's selection
     // frame; its producer also proves iconWidget*, not an untyped widget view.
     iconWidget* m_offeringSelectionFrame;
-    // updateCreatureOffering formats sacrificeValue * amount * the hero's
+    // update_creature_offering formats sacrifice_value * amount * the hero's
     // experience bonus here, using the experience label text. Role-derived name.
     textWidget* m_experienceText;
     long m_group;
@@ -161,11 +161,11 @@ public:
     // 0x563150. Bodies still deferred.
     virtual ~type_sacrifice_window();
 
-    void artifactClick(long slot, unsigned char rightClick);
-    void backpackClick(long slot, unsigned char right_click);
-    void creatureClick(long slot, unsigned char right_click,
+    void artifact_click(long slot, unsigned char rightClick);
+    void backpack_click(long slot, unsigned char right_click);
+    void creature_click(long slot, unsigned char right_click,
                         unsigned char left_pane);
-    void offeringClick(long slot, unsigned char right_click);
+    void offering_click(long slot, unsigned char right_click);
 
     virtual void handleWidgetHover(widget* current_widget);  // slot 4
     virtual void doModal(bool fadeIn);                        // slot 6
@@ -173,41 +173,41 @@ public:
     virtual int exitDialog(message& msg);                      // slot 14
 
 private:
-    bool addArtifact(type_artifact artifact, TArtifactSlot source);
+    bool add_artifact(type_artifact artifact, TArtifactSlot source);
     void clear();
-    void createArtifactWidgets(long& widget_id, int cur_player);
-    long createCreatureIcons(
+    void create_artifact_widgets(long& widget_id, int cur_player);
+    long create_creature_icons(
         long icon_x, long icon_y, long columns, long rows,
         long item_number, long& widget_id, iconWidget** icon_widgets,
         iconWidget** selection_widgets, textWidget** text_widgets,
         unsigned char left_pane);
-    void createCreatureWidgets(long& widget_id, int cur_player);
-    void emptyBackpack();
-    static int emptyBackpack(message& msg);
-    long getMaxAmount(long slot) const;
-    void pickUpArtifact(type_artifact artifact, long slot,
+    void create_creature_widgets(long& widget_id, int cur_player);
+    void empty_backpack();
+    static int empty_backpack(message& msg);
+    long get_max_amount(long slot) const;
+    void pick_up_artifact(type_artifact artifact, long slot,
                           unsigned char newArtifact);
-    void putDownArtifact(unsigned char change_experience);
-    void returnArtifact(const type_artifact_offering& artifact);
-    void setArtifactMode();
-    void setCreatureMode();
-    void setCreatureSacrifice(long slot, long new_amount);
-    void updateBackpack();
-    void updateExperience();
-    void updateAllSlots();
-    void updateArtifactOffering(long slot);
-    void updateCreatureOffering(type_creature_offering& creature);
-    void updateSlot(long slot);
-    static int allArtifacts(message& msg);
-    static int allCreatures(message& msg);
-    static void creatureSliderChange(int state, heroWindow* parent_window);
-    static int exitClick(message& msg);
-    static int maxCreatures(message& msg);
+    void put_down_artifact(unsigned char change_experience);
+    void return_artifact(const type_artifact_offering& artifact);
+    void set_artifact_mode();
+    void set_creature_mode();
+    void set_creature_sacrifice(long slot, long new_amount);
+    void update_backpack();
+    void update_experience();
+    void update_all_slots();
+    void update_artifact_offering(long slot);
+    void update_creature_offering(type_creature_offering& creature);
+    void update_slot(long slot);
+    static int all_artifacts(message& msg);
+    static int all_creatures(message& msg);
+    static void creature_slider_change(int state, heroWindow* parent_window);
+    static int exit_click(message& msg);
+    static int max_creatures(message& msg);
     static int sacrifice(message& msg);
-    static int sacrificeArtifacts(message& msg);
-    static int sacrificeCreatures(message& msg);
-    static int scrollBackpackLeft(message& msg);
-    static int scrollBackpackRight(message& msg);
+    static int sacrifice_artifacts(message& msg);
+    static int sacrifice_creatures(message& msg);
+    static int scroll_backpack_left(message& msg);
+    static int scroll_backpack_right(message& msg);
     // DC places the current-artifact/slider/button pointers at +0x88..+0xb0.
     // Retail's proven 8-byte base delta moves that run to +0x90..+0xb8;
     // update_experience independently proves sacrifice_button at +0xa4.
@@ -305,22 +305,22 @@ public:
     type_skeleton_window(armyGroup* new_army);
 
     virtual ~type_skeleton_window();
-    void creatureClick(long side, long slot, unsigned char right_click);
+    void creature_click(long side, long slot, unsigned char right_click);
     virtual void handleWidgetHover(widget* current_widget);  // slot 4
     virtual int windowHandler(message& msg);                   // slot 9
     virtual int exitDialog(message& msg);                      // slot 14
 
 private:
-    void createCreatureIcons(
+    void create_creature_icons(
         long icon_x, long icon_y, long columns, long rows,
         long group_number, long item_number, long& widget_id,
         iconWidget** icon_widgets, iconWidget** selection_widgets,
         textWidget** text_widgets);
     void unselect();
     void update(long group, long index);
-    void updateButtons();
-    static int allCreatures(message& msg);
-    static int exitClick(message& msg);
+    void update_buttons();
+    static int all_creatures(message& msg);
+    static int exit_click(message& msg);
     static int sacrifice(message& msg);
     type_func_button* sacrifice_button;         // +0x64
     type_func_button* all_creatures_button;     // +0x68

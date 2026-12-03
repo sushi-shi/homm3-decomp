@@ -69,7 +69,7 @@ When retail stores one object's fields in another order than ours, the
 source shape of the construction differs. Seen so far:
 
 - **A later store to the same member.** type_sacrifice_window::
-  createArtifactWidgets: the default-constructed offering stores its payload
+  create_artifact_widgets: the default-constructed offering stores its payload
   -1 before its id. Dreamcast line 455 assigns the id again after the
   generated constructor; VC6 drops the constructor's id store and keeps the
   later one, so the payload lands first. Other default type_artifact

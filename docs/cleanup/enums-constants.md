@@ -97,7 +97,7 @@ The parser's Dreamcast line layout was inspected with
 lifetime or helper boundary was changed to imitate that layout.
 
 `homm3 status update --write-readme` banked the measurements with no MAX
-reset or lost historical peak. The unchanged-source `createArtifactWidgets`
+reset or lost historical peak. The unchanged-source `create_artifact_widgets`
 row moved from CUR 100% to 99.5747%; its source hash, MAX 100% and HIST 100%
 are unchanged. This is recorded TU/compiler-state noise, not a reason to
 introduce source changes to steer that row back.

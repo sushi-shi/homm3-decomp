@@ -124,7 +124,7 @@ Where each of the 18 functions' address constants are created:
 | `CEnterNameEdit::onEnter`/`onKeyPress`/`onKillFocus` | `gConfig` (`prefs.h`, the first include); `basic_string::_Nullstr`'s local static (instantiated at the end of the TU) |
 | `aiEnterTown`, `town::initializeSpells` | `bitNumber` (and `gSpellLimits`) (`town.h`) |
 | `doAttack`, `monstersSellOut`, `recruitUnit::Update` | `gText` (`kb.h`) plus string literals |
-| `transmitSaveGame`, `oldmain`, `loadTemplates`, `writeMapHeader`, `createArtifactWidgets` | mostly string literals (created at first use, often in the function itself) |
+| `transmitSaveGame`, `oldmain`, `loadTemplates`, `writeMapHeader`, `create_artifact_widgets` | mostly string literals (created at first use, often in the function itself) |
 | `doCombat` | five globals from `remote.h`, `events.h`, `cmbtmgr.h`, `advmgr.h` |
 | `giveArtifact`, `TRmgQuestCreatureDef::generate` | template statics, vtables, exception-info symbols (end of TU / unit) |
 

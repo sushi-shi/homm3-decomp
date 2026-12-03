@@ -564,7 +564,7 @@ TownExtra consolidation subsequently recovers 79.3242% in the production
 source without probe noise; its constructor comment records the recovery.
 
 The same TownExtra consolidation produces the sacrifice-window dip above.
-A disposable Gruntz forest search before createArtifactWidgets (baseline plus
+A disposable Gruntz forest search before create_artifact_widgets (baseline plus
 16 variants, seed 20260906) finds two islands. All 16 forests recover the prior
 99.9983%; the baseline stays at 99.5918%. No probe noise is retained. The
 function comment records the EBX reload/loop-boundary residual.
@@ -583,7 +583,7 @@ The source comment records the result; temporary details are in
 `/tmp/homm3-remaining-audit/events-include-islands/results-scored.json`.
 
 The canonical map-view consolidation changes the current rows shown above.
-It recovers createArtifactWidgets to 99.9983%, returns customcampaign 0x88880
+It recovers create_artifact_widgets to 99.9983%, returns customcampaign 0x88880
 to 53.9715%, and leaves doCombat at 98.5379%. New renderer/onKeyPress losses
 and the renewed selection-header constructor dip require recovery work;
 previous island-search results do not prove current reproduction.

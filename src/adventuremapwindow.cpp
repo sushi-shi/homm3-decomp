@@ -1385,7 +1385,7 @@ void TAdventureMapWindow::DrawChatText(bool update)
 
 // Original: TAdvMenu::SetAdvWinButtonPalette; adventuremapwindow.cpp:1273
 // Complete owns these menu buttons directly in TAdventureMapWindow; its
-// updateButtons body inlines GetWidget and the button palette call. Mac
+// update_buttons body inlines GetWidget and the button palette call. Mac
 // receives id and player and loads the window through gpAdvManager; no
 // instance pointer is passed.
 DC_ADDRESS(0x001238, 0x22)

@@ -967,7 +967,7 @@ exact `advManager::doCombat` (0x4ad470) falls to 99.62% and its unwind
 funclets lose their retail placement (link-diff code-absent +63); restoring
 the pair restores 100%. In a second batch (drops from `advmgr.h`, `events.h`,
 `hero.h`, `kb.h`, `philai.h`, `text.h`, `town.h`, `townmgr.h`),
-`type_sacrifice_window::createArtifactWidgets` falls to 99.57% (code-absent
+`type_sacrifice_window::create_artifact_widgets` falls to 99.57% (code-absent
 +165, its fifteen funclets) only when both halves of the batch are applied;
 either half alone keeps 100%. That is a count, not a particular declaration:
 the [period-64 handle effect](handle-period.md), reached by deleting

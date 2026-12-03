@@ -988,7 +988,7 @@ and mouse-thread helpers, and `readObject`'s seer insertion (a small caller gain
 but four exact retained STL bodies disappear). This bounds simple deletion at
 that source state, not further source recovery.
 
-That distinction matters in `type_sacrifice_window::updateSlot`: restoring
+That distinction matters in `type_sacrifice_window::update_slot`: restoring
 Dreamcast's `getArtifact` accessor and first ordinary `updateArtifactWidget`
 call removes the override embedded in a pasted helper copy. All 55 scores stay
 fixed, and the **entire raw object** stays identical: 200 sections, 1678

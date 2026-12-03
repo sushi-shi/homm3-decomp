@@ -235,7 +235,7 @@ includes `rmg`.
   | --- | ---: | --- |
   | same instructions, different order (scheduling only) | 7 | `GetCommand`, `doAttack`, `transmitSaveGame`, `giveArtifact` |
   | different order and different registers, same length | 10 | `aiEnterTown`, `onKeyPress`, `onKillFocus`, `initializeSpells`, `oldmain` |
-  | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `doCombat`, `update@recruitUnit`, `createArtifactWidgets` |
+  | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `doCombat`, `update@recruitUnit`, `create_artifact_widgets` |
 
   None of the differences was stack-displacement-only, inlining or call
   structure. Everything happens inside register allocation:
