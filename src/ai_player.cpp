@@ -4681,7 +4681,7 @@ long type_school_artifact::getValue(const hero* owner, unsigned char equipped,
         return 0;
 
     type_spellvalue caster(owner);
-    if (!caster.canCastSpells())
+    if (!caster.can_cast_spells())
         return 0;
 
     long power = owner->getPrimarySkill(ePriSkillPower);
@@ -4703,9 +4703,9 @@ long type_school_artifact::getValue(const hero* owner, unsigned char equipped,
         if (!(akSpellTraits[spell].m_flags & SPELL_FLAG_DAMAGE))
             continue;
 
-        caster.setPower(power);
+        caster.set_power(power);
         long value = caster.getRawSpellValue(spell);
-        caster.setPower(baseValue);
+        caster.set_power(baseValue);
         value = caster.getRawSpellValue(spell) - value;
         if (m_bonus < 0)
             bestValue = min(value, bestValue);
@@ -4777,7 +4777,7 @@ long type_tome_artifact::getValue(const hero* owner, unsigned char equipped,
         return 0;
 
     type_spellvalue caster(owner);
-    if (!caster.canCastSpells())
+    if (!caster.can_cast_spells())
         return 0;
 
     long bestValue = 0;
@@ -4864,7 +4864,7 @@ long type_spell_artifact::getValue(const hero* owner, unsigned char equipped,
         return 0;
 
     type_spellvalue caster(owner);
-    if (!caster.canCastSpells())
+    if (!caster.can_cast_spells())
         return 0;
     long value = caster.getRawSpellValue(m_spell);
     return value;

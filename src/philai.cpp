@@ -2492,7 +2492,7 @@ MAC_ADDRESS(0x141800, 0x100)
 long aiGetSpellValue(const hero* our_hero, SpellID spell)
 {
     type_spellvalue value(our_hero);
-    if (!value.canCastSpells())
+    if (!value.can_cast_spells())
         return 0;
 
     long raw = value.getRawSpellValue(spell);
@@ -2536,8 +2536,8 @@ void aiSetHeroBonuses(hero* our_hero)
         caster.getValueOfIncrease(baseValue, 0, 0, 30) / 3, 10);
     our_hero->setValueOfKnowledge(value);
 
-    long initialMana = caster.getMana();
-    caster.setMana(our_hero->mana);
+    long initialMana = caster.get_mana();
+    caster.set_mana(our_hero->mana);
     baseValue = caster.getBestSpellValue(SPELL_FLAG_AI_CLASS_MASK);
 
     if (our_hero->mana >= initialMana)
