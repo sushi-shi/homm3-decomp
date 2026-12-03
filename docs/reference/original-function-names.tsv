@@ -3155,3 +3155,11 @@ type_university_window	doModal	DoModal	0x18f508	renamed	claim	type_university_wi
 type_university_window	exitDialog	ExitDialog	0x18faa4	renamed	claim	type_university_window::ExitDialog	src/university_window.cpp:510
 type_university_window	handleWidgetHover	handle_widget_hover	0x18f868	renamed	claim	type_university_window::handle_widget_hover	src/university_window.cpp:408
 type_university_window	windowHandler	WindowHandler	0x18f7e4	renamed	claim	type_university_window::WindowHandler	src/university_window.cpp:393
+TMapDoc	_onTerrainTypeChanged	onTerrainTypeChanged		renamed	loki	Loki h3maped onTerrainTypeChanged__7TMapDocbUiUi12TTerrainType	src/editor/MapDoc.cpp:1551
+TMapDoc	_onTerrainUpdated	onTerrainUpdated		renamed	loki	Loki h3maped onTerrainUpdated__7TMapDocbUiUiUiUi	include/editor/MapDoc.h:223
+TMapDoc	_onRiversUpdated	onRiversUpdated		renamed	loki	Loki h3maped onRiversUpdated__7TMapDocbUiUiUiUi	include/editor/MapDoc.h:229
+TMapDoc	_onRoadsUpdated	onRoadsUpdated		renamed	loki	Loki h3maped onRoadsUpdated__7TMapDocbUiUiUiUi	include/editor/MapDoc.h:235
+THeroPropsSheet	_getPSecSkillsPage	getPSecSkillsPage		renamed	loki	Loki h3maped getPSecSkillsPage__15THeroPropsSheet	include/editor/HeroPropsSheet.h:54
+THeroPropsSheet	_getPArtifactsPage	getPArtifactsPage		renamed	loki	Loki h3maped getPArtifactsPage__15THeroPropsSheet	include/editor/HeroPropsSheet.h:55
+TMapSpecsTimedEventsPage	_addToEventList	_addToEventListBox		renamed	loki	Loki h3maped _addToEventListBox__24TMapSpecsTimedEventsPageUi (body equal apart from GTK)	src/editor/MapSpecsTimedEventsPage.cpp:48
+TTownPropsTimedEventsPage	_addToEventList	_addToEventListBox		renamed	loki	Loki h3maped _addToEventListBox__25TTownPropsTimedEventsPageUi (body equal apart from GTK)	src/editor/TownPropsTimedEventsPage.cpp:41
