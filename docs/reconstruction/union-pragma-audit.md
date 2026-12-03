@@ -246,7 +246,7 @@ preconditions, and compile to no runtime assertion branch or call.
 |---|---|---|---|
 | `hero::giveSS` (0x4e22d0) | hero.cpp:4628..4631 | Skill index within `m_skillLevel` | `setSS` 100 → 3.8; `checkLevel` 87.1338 → 49.8180; two other callers lose |
 | `advManager::getNormalCursor` (0x40e280) | advmgr.cpp:4531..4532 | Historical non-null-cell hypothesis; subsequently removed | Historical `processHover` 91.6263 → 63.9466 |
-| `type_AI_creature_purchaser::doPurchase` (0x42d690) | ai_player.cpp:2627..2628 | Non-null army and funds; adjacent army remains optional | `markTown` 100 → 0; `buyCreatures` 97.7723 → 52.4409; `valueOfHiring` 99.9522 → 79.2183 |
+| `type_AI_creature_purchaser::do_purchase` (0x42d690) | ai_player.cpp:2627..2628 | Non-null army and funds; adjacent army remains optional | `markTown` 100 → 0; `buy_creatures` 97.7723 → 52.4409; `value_of_hiring` 99.9522 → 79.2183 |
 | `CDPlayHeroes::compressMsg` (0x5532b0) | remote.cpp:426 | Non-null message, size at least its wire header | Four member/free transmit rows 100 → 0 |
 | `hero::getHeroSpellBonus` (0x4e5ff0) | hero.cpp:6429..6430 | Hero ID within the ability array | `modifySpellDamage` 100 → 32.6226 |
 
@@ -1095,8 +1095,8 @@ no source edit lowers MAX and no banked RVA is lost. This is a verified stopping
 checkpoint requested by the user, not evidence that further improvements have
 been exhausted.
 
-The resumed AI turn-close recovery removes the append fence from `endTurn`
-(0x428dd0). DC's ordinary protected `purchaseBuildings()` boundary, direct
+The resumed AI turn-close recovery removes the append fence from `end_turn`
+(0x428dd0). DC's ordinary protected `purchase_buildings()` boundary, direct
 `msg += format_string(...)`, signed-short warning index and retail's positive
 length test raise the function **89.5263% → 100%** without changing any of the
 other 436 scores across five header consumers. The 60-state family and native
@@ -1119,7 +1119,7 @@ Restore the vector-reference interfaces, canonical game accessors, real
 player-level artifact overload, typed temporary, and the two
 `GetMapExtra(type_point)` calls. Move that inline overload into its evidenced
 AdvMgr.h owner and remove both TU-local copies. Together these changes raise
-**findAllDestinations from 96.3651% to 96.9365%**, naturally restoring the
+**find_all_destinations from 96.3651% to 96.9365%**, naturally restoring the
 missing vector-size call and both formerly forced Grail calls. The
 [Grail controls](../vc6/source-families.md#grail-destination-and-shared-map-extra-boundaries)
 document all 24 final states, ten reproduced elites, 2340 scores across 34

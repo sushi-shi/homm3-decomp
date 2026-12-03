@@ -281,7 +281,7 @@ bool combatManager::AICheckRetreat()
             artifact = Heroes[currControl]->getArtifact(TArtifactSlot(i));
             if (artifact.type == eArtifactNone)
                 continue;
-            long artifactValue = aiGetValueOfArtifact(
+            long artifactValue = AI_get_value_of_artifact(
                 artifact, iPlayer[currControl]);
             artifactsValue += max(
                 artifactValue,
@@ -293,7 +293,7 @@ bool combatManager::AICheckRetreat()
             artifact = Heroes[currControl]->getBackpack(i);
             if (artifact.type == eArtifactNone)
                 continue;
-            long artifactValue = aiGetValueOfArtifact(
+            long artifactValue = AI_get_value_of_artifact(
                 artifact, iPlayer[currControl]);
             artifactsValue += max(
                 artifactValue,

@@ -18,7 +18,7 @@
 
 // ai_player.cpp:4643. Kept local because findpath's narrow include set does
 // not otherwise depend on the ai_player class declarations.
-long aiGetShipCost(const hero* our_hero, type_point point);
+long AI_get_ship_cost(const hero* our_hero, type_point point);
 
 VA(0x004b1330, 0x3B)
 DC_ADDRESS(0x09ed40, 0x48)
@@ -756,7 +756,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 boatCell.adjusted_cost += 500;
                 if (!(can_summon_boat && !source.magic_forbidden))
                     boatCell.barrier_value +=
-                        aiGetShipCost(current_hero, boatCell);
+                        AI_get_ship_cost(current_hero, boatCell);
                 if (pay_transition_costs) {
                     if (source.move_left < boatCost)
                         boatCost = source.move_left + land_movement;

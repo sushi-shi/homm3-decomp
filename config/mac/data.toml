@@ -8,7 +8,7 @@ mac_section = 1
 mac_offset = 0x528940
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "External game pointer storage in zero-filled Mac data; loader proves TOC slot 1+0x630 -> 1+0x528940. GetNextHumanPlayer and buyCreatures load this cell before Mac game member access. Full ordinary KB object confirms source-owned gpGame RW4 zero UDATA and indirect IL uses; strict same-TU binding validates the authored storage against native bytes."
+evidence = "External game pointer storage in zero-filled Mac data; loader proves TOC slot 1+0x630 -> 1+0x528940. GetNextHumanPlayer and buy_creatures load this cell before Mac game member access. Full ordinary KB object confirms source-owned gpGame RW4 zero UDATA and indirect IL uses; strict same-TU binding validates the authored storage against native bytes."
 
 [[data]]
 retail_va = 0x00679c88

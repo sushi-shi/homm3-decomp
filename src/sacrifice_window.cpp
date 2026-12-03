@@ -1293,7 +1293,7 @@ int type_sacrifice_window::empty_backpack(message& msg)
 // The all-artifacts callback first offers each of the sixteen admissible doll
 // slots, then expands empty_backpack to fill whatever offering slots remain.
 // all_artifacts inlines updateBackpack after emptyBackpack's nested
-// addArtifact; the unbraced emptyBackpack loop body, `m_value *=` and the
+// add_artifact; the unbraced emptyBackpack loop body, `m_value *=` and the
 // const-reference update_offering keep set, update_artifact_offering and
 // updateBackpack's size call out of line there (docs/vc6/inliner.md).
 VA(0x00564340, 0x35f)

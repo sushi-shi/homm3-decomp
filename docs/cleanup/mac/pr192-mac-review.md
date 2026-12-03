@@ -2,7 +2,7 @@
 
 Recommendation: retain the original `teleportTo(current_hero, path[destination_index].m_point, ...)` argument and reject #192's final `start_point` copy. Do not add a platform fork or a Mac abstraction waiver. The change adds no recovered helper or independently proven source fact. Its Windows gain alone does not justify the Mac regression.
 
-Measured results for `attemptTeleport` (Windows VA `0x00430ab0`, Mac section offset `0x0340a4`):
+Measured results for `attempt_teleport` (Windows VA `0x00430ab0`, Mac section offset `0x0340a4`):
 
 | Source spelling | Windows | Mac |
 | --- | ---: | ---: |

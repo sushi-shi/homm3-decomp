@@ -913,12 +913,12 @@ same source lifetime recovered in `hero::getMorale`.
 
 ### Short player scan and max argument lifetime
 
-`fillProhibitedArray` (0x429d50) reaches exact when DC line 966's short
+`fill_prohibited_array` (0x429d50) reaches exact when DC line 966's short
 `for` counter and the existing includes.h value-taking `max` boundary are
 restored together. The counter restores retail's playerDisabled SIB order;
 the wrapper copies both operands into the temporary homes used at line 969.
 Either alone leaves 99.6752% or 99.9678%. The ordinary adjacent
-`sumPlayerDwellings(long)` naturally expands at both calls without forceinline.
+`sum_player_dwellings(long)` naturally expands at both calls without forceinline.
 All 64 source states were measured and no AI-player sibling moved.
 
 ### Shared fallback after a backtracking loop

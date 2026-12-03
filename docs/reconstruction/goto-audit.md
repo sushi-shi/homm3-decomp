@@ -149,7 +149,7 @@ The final search adds these 25 removals:
 
 | Functions | Removed | Adopted source form |
 | --- | ---: | --- |
-| `splitArmies` | 6 | Scoped calculation with early breaks and existing arrangement calls |
+| `split_armies` | 6 | Scoped calculation with early breaks and existing arrangement calls |
 | `damage_message`, combat-results handler | 2 | Wiped-out result and existing dialog exit flag |
 | Dragon City event | 1 | Guard the AI appraisal before the shared creature-bank event |
 | `LODFile::pointAt` | 2 | Restored ordinary `getDataPtr` helper |
@@ -385,7 +385,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | `EarlySetup` | 95.3801% | **99.5994%** |
 | `EventWindowHandler` | 91.7323% | **99.3701%** |
 | `DisplayVCWinLoss` | 94.9521% | **97.3784%** |
-| `splitArmies` | 97.7143% | **98.8238%** |
+| `split_armies` | 97.7143% | **98.8238%** |
 | `SummonBoat` | 91.1018% | **91.5769%** |
 | `SummonElemental` | 93.4375% | **99.0144%** |
 | Multiplayer widget handler | 97.4932% | **98.1199%** |

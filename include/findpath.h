@@ -26,7 +26,7 @@ enum type_search_type {
     const_AI_alternate_search
 };
 
-// A movement allowance no path exhausts: buildPath's limit and
+// A movement allowance no path exhausts: build_path's limit and
 // SeedPosition's mobility when a route must not be cut short
 // (the route shown for a hero, the AI's treasure scan, a walking hero's
 // path in doAdvCommand). No native name survives.

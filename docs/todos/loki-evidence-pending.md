@@ -374,7 +374,7 @@ setup) is wrong and has no candidate yet.
 
 ### Not paired yet
 
-`game::loadMap`, `hero::initialize(const HeroExtra*)`, `aiChooseDestination`
+`game::loadMap`, `hero::initialize(const HeroExtra*)`, `AI_choose_destination`
 and `giveBlackBoxReward` have no reliable pair (best call-sequence candidates:
 none for loadMap, 0x080e8964 for giveBlackBoxReward with 27 of 86 paired
 callees in order).

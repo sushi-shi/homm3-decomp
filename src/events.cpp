@@ -759,7 +759,7 @@ void advManager::doEventArena(hero* current_hero, NewmapCell* cell,
     current_hero->setVisitedArena(cell);
 }
 
-void aiEquipArtifacts(hero* currentHero);
+void AI_equip_artifacts(hero* currentHero);
 
 long aiValueOfEvent(const hero* current_hero, type_point point);
 
@@ -778,7 +778,7 @@ void advManager::giveArtifact(hero* current_hero, type_point point,
     artifact.type = cell->GetArtifactIndex();
     current_hero->giveArtifact(artifact, 1, 1);
     if (!human_player)
-        aiEquipArtifacts(current_hero);
+        AI_equip_artifacts(current_hero);
 
     eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     current_hero->checkLevel();
@@ -1323,7 +1323,7 @@ bool advManager::giveBlackBoxReward(const char* text, hero* current_hero,
             artifact.type = BlackBox->Artifacts[i];
             current_hero->giveArtifact(artifact, 1, 1);
             if (!human_player)
-                aiEquipArtifacts(current_hero);
+                AI_equip_artifacts(current_hero);
             rewardGiven = true;
         }
     }
@@ -3081,7 +3081,7 @@ void advManager::doEventSeaChest(hero* current_hero, NewmapCell* cell,
         current_hero->giveArtifact(artifact, 1, 1);
         current_hero->giveResource(GOLD, 1000);
         if (!human_player)
-            aiEquipArtifacts(current_hero);
+            AI_equip_artifacts(current_hero);
         break;
     }
 
@@ -3106,7 +3106,7 @@ void advManager::doEventSurvivor(hero* current_hero, NewmapCell* cell,
         artifact.type = TArtifact(cell->m_extraInfo);
         current_hero->giveArtifact(artifact, 1, 1);
         if (!human_player)
-            aiEquipArtifacts(current_hero);
+            AI_equip_artifacts(current_hero);
     } else {
         if (human_player)
             NormalDialog(
@@ -3141,7 +3141,7 @@ void advManager::doEventSkeleton(hero* currentHero, ExtraInfoUnion* cell,
             }
             currentHero->giveArtifact(artifact, 1, 1);
             if (!humanPlayer)
-                aiEquipArtifacts(currentHero);
+                AI_equip_artifacts(currentHero);
         } else {
             if (humanPlayer) {
                 sprintf(gText,
@@ -3288,7 +3288,7 @@ void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell,
         }
         current_hero->giveArtifact(artifact, 1, 1);
         if (!human_player)
-            aiEquipArtifacts(current_hero);
+            AI_equip_artifacts(current_hero);
         eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         return;
     }
@@ -3309,7 +3309,7 @@ void advManager::doCustomSpellScroll(hero* current_hero, NewmapCell* cell,
     }
     current_hero->giveArtifact(artifact, 1, 1);
     if (!human_player)
-        aiEquipArtifacts(current_hero);
+        AI_equip_artifacts(current_hero);
     eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
 
@@ -3344,7 +3344,7 @@ void advManager::doEventSpellScroll(hero* current_hero, NewmapCell* cell,
     }
     current_hero->giveArtifact(scroll, 1, 1);
     if (!human_player)
-        aiEquipArtifacts(current_hero);
+        AI_equip_artifacts(current_hero);
 
     eraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
 }
@@ -3517,7 +3517,7 @@ void advManager::doEventTreasure(hero* current_hero, NewmapCell* cell,
             }
             current_hero->giveArtifact(artifact, 1, 1);
             if (!human_player)
-                aiEquipArtifacts(current_hero);
+                AI_equip_artifacts(current_hero);
         } else {
             doTreasureDialog(current_hero, 1000, human_player);
         }
@@ -3636,7 +3636,7 @@ void advManager::doEventWagon(hero* currentHero, ExtraInfoUnion* cell,
         }
         currentHero->giveArtifact(artifact, 1, 1);
         if (!humanPlayer)
-            aiEquipArtifacts(currentHero);
+            AI_equip_artifacts(currentHero);
     } else {
         EGameResource resource = cell->GetWagonResource();
         short amount = cell->GetWagonAmount();
@@ -3676,7 +3676,7 @@ void advManager::monstersGiveReward(hero* current_hero, NewmapCell* cell,
             type_artifact artifact(reward->Artifact);
             current_hero->giveArtifact(artifact, 1, 1);
             if (!human_player)
-                aiEquipArtifacts(current_hero);
+                AI_equip_artifacts(current_hero);
         }
     }
 
@@ -4114,7 +4114,7 @@ void advManager::doEventWarriorTomb(hero* currentHero, ExtraInfoUnion* cell,
         }
         currentHero->giveArtifact(artifact, 1, 1);
         if (!humanPlayer)
-            aiEquipArtifacts(currentHero);
+            AI_equip_artifacts(currentHero);
         cell->empty_tomb();
     } else {
         if (humanPlayer)
@@ -6273,11 +6273,11 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                                  rightTown, rightHero, rightArmyGroup,
                                  point.x, point.y, iSeed, alternate_layout);
     if (!leftHuman)
-        aiArrangeArmyForCombat(leftHero, rightHero, *rightArmyGroup);
+        AI_arrange_army_for_combat(leftHero, rightHero, *rightArmyGroup);
     if (!rightHuman && rightHero
         && rightHero->SSLevel[eSecSkillBattleTactics]
                > leftHero->SSLevel[eSecSkillBattleTactics])
-        aiArrangeArmyForCombat(rightHero, leftHero, *leftArmyGroup);
+        AI_arrange_army_for_combat(rightHero, leftHero, *leftArmyGroup);
     if (giHighMemBuffer > 2900)
         gAdvDisposeLevel = 2;
     else if (giHighMemBuffer > 900)

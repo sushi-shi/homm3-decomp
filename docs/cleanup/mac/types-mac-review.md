@@ -36,10 +36,10 @@ the two drops below retain exactly the baseline scores.
 
 ## #205: available target regression
 
-- `type_AI_creature_swapper::valueOfAddingArmy`, Windows `0x0042c830`,
+- `type_AI_creature_swapper::value_of_adding_army`, Windows `0x0042c830`,
   Mac `0:0x302b0`: **23.3805668% → 18.9484127%**. Candidate code size grows
   from 988 to 1008 bytes.
-- `type_AI_creature_swapper::chooseWeakestArmy`, Windows `0x0042c690`:
+- `type_AI_creature_swapper::choose_weakest_army`, Windows `0x0042c690`:
   46.0784314% → 46.0784314%.
 - The Mac-only `normalizeAlignment` helper is not a scored row in this
   selected-unit report. Its preservation is not independently established

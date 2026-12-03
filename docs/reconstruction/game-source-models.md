@@ -762,7 +762,7 @@ min/max or whole-TU source-reconstruction debt.
 
 ### AI turn-close purchase and warning boundaries
 
-`type_AI_player::endTurn` (0x428dd0) stood at 89.5263% behind a string-append
+`type_AI_player::end_turn` (0x428dd0) stood at 89.5263% behind a string-append
 fence. DC ai_player.cpp:439 positively calls the ordinary `purchase_buildings`
 member, whose body at 0x31094 owns `prohibited_creatures` and calls
 `fill_prohibited_array` followed by the `purchase_building` loop. Complete
@@ -782,7 +782,7 @@ The family used the pre-adoption source `3be2cd52` and recorded context
 **`6d71af72491811a3bd28`**. All **60/60 states** compiled,
 producing **60 distinct objects** and **ten reproduced elites**. All **437
 tracked scores across five current header consumers** are checked; only
-endTurn changes in the entire family. The reproduced opposite corner and
+end_turn changes in the entire family. The reproduced opposite corner and
 winner **`[14,1,1]` / `eb3fa06f257171a880de80b2`** reaches **100%** with the
 ordinary purchase member, temporary `+=`, short index and positive length.
 

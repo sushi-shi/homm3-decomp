@@ -291,9 +291,9 @@ that scores higher than the current one:
 | `initialize_game_data` | 94.07 | 100 | offset 13..26 | real handles not yet identified |
 | `aiEnterTown` | 99.96 | 100 | phase 0 | no arrangement gives 0 (see below) |
 | `transmitSaveGame` | 97.40 | 97.43 (= MAX) | offset 5, 8, 9.. | lead only |
-| `AICheckRetreat`, `purchaseBuilding`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `SetupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
+| `AICheckRetreat`, `purchase_building`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `SetupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
 | `TSingleSelectionWindow` ctor, `getHeaders` | 96.41, 94.69 | 96.90, 95.79 | callee prefix | reachability unconfirmed |
-| `aiAttemptMove`, `giveArtifact`, `type_quest::loadFromMap`, `type_skill_quest::doProgressDialog` | | +0.02..+1.03 | callee prefix with template members | reachability unconfirmed |
+| `AI_AttemptMove`, `giveArtifact`, `type_quest::loadFromMap`, `type_skill_quest::doProgressDialog` | | +0.02..+1.03 | callee prefix with template members | reachability unconfirmed |
 
 **Phase 0 mid-TU.** Seven functions are closer to retail with phase 0, and
 none of them is the first function in its TU. `aiEnterTown` is exact
@@ -339,7 +339,7 @@ only moves CUR between MAX and lower classes (`aiEnterTown`, `doAttack`,
 * **Phase 0 needed, not first in the TU:** `aiEnterTown` (exact at phase 0,
   k = 4..56), and better-not-exact `type_dialog_icon::set` (99.95 -> 99.97),
   `doCombat` (97.82 -> 97.83), `hero::initialize` (97.36 -> 97.40),
-  `AICheckRetreat` (95.24 -> 95.71), `purchaseBuilding` (94.13 -> 94.29)
+  `AICheckRetreat` (95.24 -> 95.71), `purchase_building` (94.13 -> 94.29)
   and `openConnectionPath` (79.94 -> 80.52). Every one of them has an
   earlier optimized function in its TU, so no added declaration, include or
   reorder short of making it first can give phase 0. The phase-0 assembly
@@ -347,7 +347,7 @@ only moves CUR between MAX and lower classes (`aiEnterTown`, `doAttack`,
   arguments; read it as a source lead (that compare is not constant in the
   original at that point; §7a of [phase-flag.md](phase-flag.md)).
 * **Callee prefix only:** `addObject` (67.86 -> 75.52), `getHeaders`,
-  `loadFromMap`, `placeSeerHutForArtifact`, `aiAttemptMove`,
+  `loadFromMap`, `placeSeerHutForArtifact`, `AI_AttemptMove`,
   `doProgressDialog`, `TSingleSelectionWindow` ctor, `createRiverToOutlet`,
   `carveBranchingPaths`, `loadTemplates`, `onMapFileNameMsg`, `loadMap`.
   The axis over-generates (above), so each needs a real edit to show it.

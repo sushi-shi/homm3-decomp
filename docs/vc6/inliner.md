@@ -300,7 +300,7 @@ every recorded cost equals the tuple count. Unrecorded bodies are inline
 functions the unit never references (C2 never sees their cost). Every `cb`
 the budget-trace lane read out of C2 agrees: TViewArmyWindow's group
 constructor 1075, VWDrawShroud 497, VWDrawAdvObjShadow 946,
-DisplayLCWinLoss 523, calculateDemand 1132, aiAttemptMove 1097,
+DisplayLCWinLoss 523, calculate_demand 1132, AI_AttemptMove 1097,
 hero::initialize 848, readTownData 1243, NewSMapHeader::load 1436,
 CScenarioInfoDlg 4346, getMoraleDescription 1281, getLuckDescription 650,
 isWieldingArtifact 149.
@@ -525,10 +525,10 @@ chosen. Results for the 2026-10-10 cb windows:
 | hero::initialize(short) (0x4d8720) | 97.36 | 99.97 | one commuted `[base+index]` in the inlined `_Eos` |
 | CScenarioInfoDlg() (0x567290) | 99.46 | 99.92 | vptr store scheduling in an inlined widget constructor |
 | VWDrawShroud (0x5f9940) | 88.36 | 97.92 | lookup and hflip reuse parameter homes; retail gives them locals (frame 0x10) |
-| calculateDemand (0x428740) | 93.40 | 97.43 | 16-bit growth sum and register allocation |
+| calculate_demand (0x428740) | 93.40 | 97.43 | 16-bit growth sum and register allocation |
 | readTownData (0x5019f0) | 98.47 | 98.47 | already in its window; the alignment-byte slot |
 | VWDrawAdvObjShadow (0x5f8be0) | 87.65 | 87.04 (lower) | the "incomplete" window does not reproduce |
-| aiAttemptMove (0x42fee0) | 87.70 | 77.01 (lower) | the "incomplete" window does not reproduce |
+| AI_AttemptMove (0x42fee0) | 87.70 | 77.01 (lower) | the "incomplete" window does not reproduce |
 
 DisplayLCWinLoss landed with evidenced zero-code statements only. DC
 3473..3486 and 3528..3538 each hold an empty braced else of the
@@ -551,7 +551,7 @@ carrier only where the cost the carrier supplies is at most that:
 | hero::giveSS | 4628..4631 | exact | checkLevel 51.95, setSS 3.8, initialize | assert |
 | hero::getHeroSpellBonus (2) | 6429..6430 | exact | modifySpellDamage 32.59 | asserts |
 | CDPlayHeroes::compressMsg | 426 only | exact | exact | removed: neither line table nor codegen needs it |
-| type_AI_creature_purchaser::doPurchase (2) | 2627..2628 | buyCreatures 51.62, valueOfHiring 79.17 | | VERIFY: the cost is expression-dependent |
+| type_AI_creature_purchaser::do_purchase (2) | 2627..2628 | buy_creatures 51.62, value_of_hiring 79.17 | | VERIFY: the cost is expression-dependent |
 | game::saveString | 2532 only | saveSignPool 6.5, saveRumours 27.56 | | VERIFY; nothing proves a statement |
 | DisplayLCWinLoss (2) | empty else scopes | below 568 | | VERIFY (above) |
 
@@ -1660,7 +1660,7 @@ decision are still unresolved.
 
 ### Restore the outer helper before diagnosing a nested inline limit
 
-`considerHiring` (0x431800) had copied `totalArtifactValue`'s two loops into
+`consider_hiring` (0x431800) had copied `totalArtifactValue`'s two loops into
 its body and pinned the equipped-slot valuation. Restoring the existing
 ordinary helper call, proved by Dreamcast ai_player.cpp:4483, removes the pin
 and raises 75.3838% to 89.7071%. The backpack valuation expands but its
@@ -2015,14 +2015,14 @@ compiland; no new retail function claims are needed.
 
 ## Preserve an aggregate assignment before forcing its setter inline
 
-`aiChooseDestination` (0x42e0b0) had forced both ordinary source helpers
+`AI_choose_destination` (0x42e0b0) had forced both ordinary source helpers
 inline and pinned eight nested statements. Dreamcast's fieldlist already
 identified `searchArray::valid_rectangle` as a `tagRECT`, but the header had
 split it into four longs. Its reconstructed setter consequently performed
 four assignments instead of the single statement at FindPath.h:258.
 
 Restoring the aggregate and header assignment reaches 82.96397%, above the
-81.88646% prior MAX, with ordinary `markStrategicMap`/`unblockLith` and the
+81.88646% prior MAX, with ordinary `mark_strategic_map`/`unblock_lith` and the
 proven `game::getCell` call. The four-assignment ordinary form reaches only
 78.54367%; its setter costs 62 in the trace against a budget of 47 and stays
 out of line. Header and out-of-class aggregate assignments are byte-identical.
@@ -2239,7 +2239,7 @@ as different behavior.
 
 ### Release-elided preconditions can retire small-helper overrides
 
-The `giveSS`, `getNormalCursor`, `doPurchase`, `compressMsg` and
+The `giveSS`, `getNormalCursor`, `do_purchase`, `compressMsg` and
 `getHeroSpellBonus` controls in [the union/pragma audit](../reconstruction/union-pragma-audit.md#small-helpers-release-verification-recovery)
 replace five `auto_inline(off)` regions with meaningful
 `HOMM3_RELEASE_VERIFY` input/array preconditions. Each has a possible leading
@@ -3246,7 +3246,7 @@ edit of a divergent root in milliseconds: removing one candidate site with
 its subtree, inserting free sites after any site in a game-owned body, or
 moving the root's cb. Two filters keep the output honest. Count a retail
 call that reaches an untraced label with the same leading name as an ICF
-fold (processHover's `_Destroy`, checkTradeSupply's `insert`), not a
+fold (processHover's `_Destroy`, check_trade_supply's `insert`), not a
 decision difference. And mark any fix that newly expands a site the trace
 refused: its children are unknown, so the predicted call counts are
 incomplete.

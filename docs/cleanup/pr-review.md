@@ -53,7 +53,7 @@ are recorded separately below; “no static blocker” does not mean byte-verifi
 | [#202](https://github.com/sushi-shi/homm3-decomp/pull/202) | [5304445fa962](https://github.com/sushi-shi/homm3-decomp/commit/5304445fa9623127eea6e330bf9d2a55067bc135) | Verified isolated target at 100%; ordinary countdown loops in existing scopes. |
 | [#203](https://github.com/sushi-shi/homm3-decomp/pull/203) | [ca740ddc8589](https://github.com/sushi-shi/homm3-decomp/commit/ca740ddc858977cdbd5c1ab397e32655d469e70c) | Verified isolated target at 100%; native names and ordinary pointer reuse. |
 | [#204](https://github.com/sushi-shi/homm3-decomp/pull/204) | [8c00622c85a9](https://github.com/sushi-shi/homm3-decomp/commit/8c00622c85a962e6f568052d141fd9595f684b7c) | Blocked: committed inline_depth(0) and unsupported platform store-order fork. |
-| [#205](https://github.com/sushi-shi/homm3-decomp/pull/205) | [f79ca22a26db](https://github.com/sushi-shi/homm3-decomp/commit/f79ca22a26db43077d6ddb28082cc654717d0629) | Windows targets reach 100%; Mac valueOfAddingArmy drops 23.3806 to18.9484. Hold pending source-backed preservation resolution; retain supported getAlignment recovery. |
+| [#205](https://github.com/sushi-shi/homm3-decomp/pull/205) | [f79ca22a26db](https://github.com/sushi-shi/homm3-decomp/commit/f79ca22a26db43077d6ddb28082cc654717d0629) | Windows targets reach 100%; Mac value_of_adding_army drops 23.3806 to18.9484. Hold pending source-backed preservation resolution; retain supported getAlignment recovery. |
 | [#206](https://github.com/sushi-shi/homm3-decomp/pull/206) | [6fd55e1fc74e](https://github.com/sushi-shi/homm3-decomp/commit/6fd55e1fc74e19df8f54ccfc7026fb43c031532c) | Windows targets reach 100%; Mac completeCurrentMap drops 68.2190 to67.8105. Hold full candidate pending correction. |
 | [#207](https://github.com/sushi-shi/homm3-decomp/pull/207) | [d1c7d737633b](https://github.com/sushi-shi/homm3-decomp/commit/d1c7d737633bdf41a06d94ed9925292742e48752) | Three isolated targets reach 100%; payload layout retained and Mac-supported guarded returns. |
 | [#208](https://github.com/sushi-shi/homm3-decomp/pull/208) | [51bc31aca836](https://github.com/sushi-shi/homm3-decomp/commit/51bc31aca836fffe7fe797c42d6f1c5917b8dd3c) | Verified isolated target at 100%; ordinary coordinates and widget-ID reuse. |
@@ -222,9 +222,9 @@ losses**. The corrected #191 experiment's command loss is separately recorded.
 
 | PR/candidate | Compared units | Target observations |
 | --- | --- | --- |
-| #192 | Coordinator nine-unit context below | `attemptTeleport` 99.9755 → 100 |
+| #192 | Coordinator nine-unit context below | `attempt_teleport` 99.9755 → 100 |
 | #193 | Coordinator nine-unit context | `readBlackBox` 95.6262 → 100 |
-| #194 | Coordinator nine-unit context | `doBestPurchase` 97.2922 → 100 |
+| #194 | Coordinator nine-unit context | `do_best_purchase` 97.2922 → 100 |
 | #195 raw and shared | Coordinator nine-unit context, including `hero` and `rmg` | `playerData::save` 99.9557 → 100 for both |
 | #196 | `soundmgr` | `waitEndSampleThread` 91.9474 → 100 |
 | #197 | `questlogwindow`, `advmgr`, `hero`, `swapmgr` | `DoQuestLog` 96.5417 → 100 |
@@ -233,7 +233,7 @@ losses**. The corrected #191 experiment's command loss is separately recorded.
 | #201 | `army` | `doAttack` 99.9232 → 100 |
 | #202 | `adventuremapwindow` | Constructor 98.4879 → 100 |
 | #203 | `advmgr` | `processHover` 99.7070 → 100 |
-| #205 | `ai_player` | `chooseWeakestArmy` 90.1357 → 100; `valueOfAddingArmy` 94.2397 → 100 |
+| #205 | `ai_player` | `choose_weakest_army` 90.1357 → 100; `value_of_adding_army` 94.2397 → 100 |
 | #206 | `customcampaign` | `rehomeCampaignHeroSetup` 99.9526 → 100; `completeCurrentMap` 99.9847 → 100 |
 | #207 | `singleselectionwindow` | `finish` 87.0155 → 100; `getHeaders` 94.7119 → 100; `setNewPlayerSlot` 98.8866 → 100; collateral `onMapFileNameMsg` 91.1860 → 96.6777 (still non-exact) |
 | #208 | `systemoptionswindow` | Constructor 98.3461 → 100 |
@@ -337,7 +337,7 @@ moved the new guard-count enum into its owning creature-bank header.
 ## Final #192 disposition
 
 The full Mac preservation check found its sole regression in #192:
-`attemptTeleport` 79.3785% to78.4819%. A natural assignment-expression
+`attempt_teleport` 79.3785% to78.4819%. A natural assignment-expression
 variant lowered it further to77.4373%; the direct-call control reproduced
 79.3785%. DC4145 copies the selected point into the argument independently
 of start_point, and Mac0x345d4 passes the selected point without storing it

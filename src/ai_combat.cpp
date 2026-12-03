@@ -1409,7 +1409,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
             defenderPlayer = defending_town->playerOwner;
         value = static_cast<long>(
             static_cast<float>(defending_army.get_AI_value())
-            * type_AI_player::getAttackBonus(defenderPlayer)
+            * type_AI_player::get_attack_bonus(defenderPlayer)
             + static_cast<float>(value));
 
         if (defending_hero) {

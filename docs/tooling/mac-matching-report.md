@@ -240,7 +240,7 @@ homm3 mac calls
 For example, the integrated report records `hero::updateArmies` with 12 retail
 calls, 12 candidate calls and agreeing ordered targets, while its Mac byte score
 is 97.7431%. That directs investigation toward the remaining instructions.
-`buyCreatures` has 22 retail calls and 25 candidate calls, directing attention
+`buy_creatures` has 22 retail calls and 25 candidate calls, directing attention
 to the specific additional helpers and their visibility.
 
 These counts describe static call sites, not runtime execution frequency.
@@ -311,7 +311,7 @@ Concrete work discovered by the expanded campaign:
 Subsequent focused matching added TU-static and class-static data support,
 canonical helper references without Windows VAs, and reviewed code-section
 literals and named const arrays. Actual Mac comparisons now run for
-`getTurnAIVars` and `doBestPurchase`. The test count above belongs to the
+`getTurnAIVars` and `do_best_purchase`. The test count above belongs to the
 earlier tooling checkpoint; the current full build reran the integrated gates.
 
 The ResourceManager lane independently bounded and SHA-verified CodeWarrior's
@@ -375,7 +375,7 @@ raised Mac from 11.41% to 95.71% (379/396 bytes), with all 11 calls aligned
 and six other exact Hero Mac controls preserved. Windows remains 97.66% with
 10/10 calls; its residual begins at an inlined experience-cap assignment.
 
-`attemptTeleport` is paired through its later Windows VA redeclaration and
+`attempt_teleport` is paired through its later Windows VA redeclaration and
 earlier canonical source definition. The Mac body at 0:0x340a4 has all nine
 reviewed calls and data identities resolved. Its first byte comparison is
 30.28%, with a 1420-byte candidate versus 1396-byte retail body and a
@@ -482,7 +482,7 @@ The Dreamcast-recorded `philAI::buyArtifacts` loop tail was restored as a
 calls aligned, and 95.45% byte agreement, up from 73.11%. Windows remains
 98.13%, with 15/15 CFG blocks and 8/8 calls. A focused PHILAI build passed.
 
-The AI_PLAYER lane admitted `valueOfHiring` at Mac code 0:0x35070..0x357e0.
+The AI_PLAYER lane admitted `value_of_hiring` at Mac code 0:0x35070..0x357e0.
 Its Mac view now uses the canonical searchArray::get_cell body and CodeWarrior
 MSL pointer-vector push_back expansion. Reviewed retained library constructors,
 accessors, reserve and destructor spans were added to `runtime.toml`; their
@@ -495,7 +495,7 @@ wrapper calls against the same exact pinned accessor body. Mac now has 22/22
 ordered calls and scores 686/1904 bytes (36.03%), with an 1848-byte candidate.
 The prior 37.92% byte score dipped, but the corrected call boundary is
 source-backed and the other six AI_PLAYER Mac controls retained their reported
-results, including exact `getSwapValue`.
+results, including exact `get_swap_value`.
 
 The HERO initializer exposed a Mac linker ambiguity: five separate CodeWarrior
 anonymous constants all contain one zero byte, so payload-only pairing cannot
@@ -727,8 +727,8 @@ with exact CFG blocks rising from 8 to 30 out of 102; Dreamcast audit
 findings fell to zero. The independently located Mac body at
 0:0x2ed58..0x2f178 expands those same checks. A temporary evidence-backed
 Mac view compiles the canonical 1144-byte caller, but four earlier same-TU
-static helpers (`valueOfBuilding`, `getRequirements`, `getFullCost`,
-`markValues`) lack complete projected bodies and references. The pair remains
+static helpers (`value_of_building`, `get_requirements`, `get_full_cost`,
+`mark_values`) lack complete projected bodies and references. The pair remains
 unadmitted, with a reviewed ignored proposal rather than a false call or byte
 verdict.
 

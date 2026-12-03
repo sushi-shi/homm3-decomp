@@ -480,7 +480,7 @@ campaignbrief (read whole; constructor, `select`, `updateAllyEnemyFlags`
 and `CampaignBriefHandler` non-exact): the call-table domains in the two
 difficulty callbacks and `AddBonusIcons`; a leak note on `getCampaignName`
 (the loaded header is never deleted); the constructor comment's stale
-"Current residual (85.29%)" sentence removed. ai_player `endTurn`: one
+"Current residual (85.29%)" sentence removed. ai_player `end_turn`: one
 `NORMAL_DIALOG_DEFAULT` from the same helper pass.
 Not applied in campaignbrief: the bonus widget ids 226..241 have DC
 names (`CHOICE_n_ID`, `CHOICE_n_HIGHLIGHT_ID`, `BONUS_TEXT_ID`,
@@ -512,35 +512,35 @@ secret-score threshold (no game-side names; 155 equals
 
 ## Batch 9
 
-ai_player read whole. The non-exact bodies (`calculateDemand`,
-`canTradeResources`, `purchaseBuilding`, `aiChooseDestination`,
-`aiAttemptMove`, `valueOfHiring`) and the helpers inlined only into them
-(`valueOfBuilding` and its appraisers, `unblockLith`, `markStrategicMap`)
+ai_player read whole. The non-exact bodies (`calculate_demand`,
+`can_trade_resources`, `purchase_building`, `AI_choose_destination`,
+`AI_AttemptMove`, `value_of_hiring`) and the helpers inlined only into them
+(`value_of_building` and its appraisers, `unblock_lith`, `mark_strategic_map`)
 received comments only; the TU-local `g_ctaShooter` stays (header lead).
 
 Adopted (exact functions only):
-- `TOWN_DWELLING_SLOTS` for the 14-slot dwelling scans (`calculateReserve`,
-  `sumPlayerDwellings`, `fillProhibitedArray`, `valueOfCastleUpgrade`,
+- `TOWN_DWELLING_SLOTS` for the 14-slot dwelling scans (`calculate_reserve`,
+  `sum_player_dwellings`, `fill_prohibited_array`, `value_of_castle_upgrade`,
   `type_AI_creature_purchaser::set`), `TOWN_DWELLING_COUNT` for
-  `valueOfDwellingUpgrade`'s base slot (as philai and town spell them);
-  `ARMY_GROUP_SLOT_COUNT` in `splitArmies`' free-slot count; `ePriSkill*`
+  `value_of_dwelling_upgrade`'s base slot (as philai and town spell them);
+  `ARMY_GROUP_SLOT_COUNT` in `split_armies`' free-slot count; `ePriSkill*`
   for `getPrimarySkill`; `ARTIFACT_NONE` for two artifact-id tests;
   `eArtifactSlotSpellbook` bounds the three equipped-slot scans (they stop
-  at the spellbook); `hero::HERO_FLAG_IN_BOAT` in `attemptStep` and
-  `attemptTeleport`. The `(m_flags >> 18) & 1` seeds stay shifts, as in
+  at the spellbook); `hero::HERO_FLAG_IN_BOAT` in `attempt_step` and
+  `attempt_teleport`. The `(m_flags >> 18) & 1` seeds stay shifts, as in
   event_record.
-- `attemptStep` reads mapcell's `m_canBuildShip` bit instead of
+- `attempt_step` reads mapcell's `m_canBuildShip` bit instead of
   `m_cellFlags & 0x800` (byte-identical); its "first admitted reader"
   comment went.
 - The second and third TU-local declarations of `aiResourceCost` and
   `CanBuy` are removed (no score change).
 - Comments: dated score chronicles condensed to their source facts and
-  failed probes where the function is now exact (`buyCreatures`,
-  `markDestinations`, `findAllDestinations`, `checkHolyGrail`,
-  `calculateImprovement`, `initializeArtifactEffects`); the non-exact
-  `aiChooseDestination` notes regrouped without the superseded budget
+  failed probes where the function is now exact (`buy_creatures`,
+  `mark_destinations`, `find_all_destinations`, `check_holy_grail`,
+  `calculate_improvement`, `initialize_artifact_effects`); the non-exact
+  `AI_choose_destination` notes regrouped without the superseded budget
   trace and static-linkage state. The folded-helper note named the wrong
-  caller for `checkHolyGrail`; a garbled DC line reference, `field_02`,
+  caller for `check_holy_grail`; a garbled DC line reference, `field_02`,
   doubled backslashes and a "claimed @stub" queue note were fixed.
   83 misaligned signature continuation lines realigned (tokens checked
   identical).
@@ -549,30 +549,30 @@ Original bugs marked:
 
 | Site | Bug |
 | --- | --- |
-| `calculateReserve` | `creature >= creatures.size() - 2` is unsigned: a town with a single stack wraps the bound and reserves nothing |
-| `splitArmies` | `split_army`'s limit is `short` (DC signature): the strongest enemy stack value, and five times it, is truncated to 16 bits |
-| `markDestinations` | the remaining-distance test is the reverse of `aiChooseDestination`'s tail: a target beyond this turn's movement adds 0, a nearer one wraps the unsigned difference |
-| `hireHeroes` | `secondValue` is read uninitialised when the second recruit slot is empty |
+| `calculate_reserve` | `creature >= creatures.size() - 2` is unsigned: a town with a single stack wraps the bound and reserves nothing |
+| `split_armies` | `split_army`'s limit is `short` (DC signature): the strongest enemy stack value, and five times it, is truncated to 16 bits |
+| `mark_destinations` | the remaining-distance test is the reverse of `AI_choose_destination`'s tail: a target beyond this turn's movement adds 0, a nearer one wraps the unsigned difference |
+| `hire_heroes` | `secondValue` is read uninitialised when the second recruit slot is empty |
 | `type_AI_initializer` | the one-use loop marks indices 0..36, not the listed object types (comment existed; now says so) |
-| `removeNegativeArtifacts`, `addArtifact`, `aiSwapArtifacts` | quirk: the scans stop at the spellbook, so Complete's fifth misc slot is never considered |
+| `remove_negative_artifacts`, `add_artifact`, `AI_swap_artifacts` | quirk: the scans stop at the spellbook, so Complete's fifth misc slot is never considered |
 
-Retail quirks seen, not marked: `makeGift` repeats its `isHuman` early
-return after the AI arm; `netValueOfLocation`'s critical-target arm and its
-fall-through return the same value; `calculateDemand` divides the
+Retail quirks seen, not marked: `make_gift` repeats its `isHuman` early
+return after the AI arm; `net_value_of_location`'s critical-target arm and its
+fall-through return the same value; `calculate_demand` divides the
 six-resource sum by five (already described there).
 
 Not applied:
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `calculateDemand`, `valueOfHiring` | `dwelling < 14`, `short population[14]`, `averageResource < 6` | non-exact |
-| `fillProhibitedArray` | `resource < 6` (non-gold resources) | no name for that bound |
-| `buyMageGuild` | `building >= 5` (past `MAGE_GUILD5_ID`) | no clearer name |
+| `calculate_demand`, `value_of_hiring` | `dwelling < 14`, `short population[14]`, `averageResource < 6` | non-exact |
+| `fill_prohibited_array` | `resource < 6` (non-gold resources) | no name for that bound |
+| `buy_mage_guild` | `building >= 5` (past `MAGE_GUILD5_ID`) | no clearer name |
 | `type_AI_creature_purchaser(long, generator*)` | `i < 4` over `generator::m_type[4]` | no name |
-| `aiEquipArtifacts`, `aiSwapArtifacts` | source slot `19` with a null source hero | the value is never read; no domain |
-| `aiBuildShip`, `aiGetShipCost` | boat price 10 wood / 1000 gold | no name |
+| `AI_equip_artifacts`, `AI_swap_artifacts` | source slot `19` with a null source hero | the value is never read; no domain |
+| `AI_build_ship`, `AI_get_ship_cost` | boat price 10 wood / 1000 gold | no name |
 | `type_shooter_bonus_artifact`, `type_elixir_of_life_artifact` | `m_armies[i] != -1` | `int` field (as before) |
-| `purchaseBuilding` | condensing its chronology | non-exact; left as the matching lane's notes |
+| `purchase_building` | condensing its chronology | non-exact; left as the matching lane's notes |
 
 Header lead (repeat): `g_ctaShooter` here, in ai_combat and viewarmywindow.
 
@@ -685,7 +685,7 @@ Not applied:
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `doAdvCommand` | `buildPath(..., 0xea5f)` | non-exact |
+| `doAdvCommand` | `build_path(..., 0xea5f)` | non-exact |
 | `quickInfo` | `NormalDialog(gText, 4, ...)`, the 600/552 clamps | non-exact |
 | draw family (`drawAdvObj` ... `drawGround`) | the 600/544 view clip | no name (`ADVENTURE_SCREEN_WIDTH` is 608) |
 | `viewPuzzle` | the 8, 8, 592, 544 map rectangle | no name |
@@ -1107,7 +1107,7 @@ Consistency pass, the part that is done (each in its own commit):
   quickInfo (advmgr) and aiValueOfEvent, valueOfIdol (philai); non-exact,
   scores unchanged.
 - `SPELL_BERSERK` in army's doAttack; `TOWN_DWELLING_SLOTS` in ai_player's
-  calculateDemand and valueOfHiring; non-exact, scores unchanged.
+  calculate_demand and value_of_hiring; non-exact, scores unchanged.
 - The Recanter's Cloak copies in ai_combat.cpp and spells.cpp: lane A
   retired both file constants on main (the sites spell
   `ARTIFACT_RECANTERS_CLOAK`), so this lane's initializer edit was dropped
@@ -1226,7 +1226,7 @@ Not applied (this batch):
   flags (no `ESpellTraitFlags` names); `GetText(145/144)` in the inlined
   `ShowSpellCastFailure` (no `GENERAL_TEXT_*` names).
 - campaignbrief's 235..239 and 243 widget bounds; `doAdvCommand`'s
-  `buildPath` limit 0xea5f (59999 elsewhere); `quickInfo`'s 600/552
+  `build_path` limit 0xea5f (59999 elsewhere); `quickInfo`'s 600/552
   viewport clamps; philai's 2000/1000 gold prices: no names.
 - kb `EarlySetup` and its single-call helpers (`LoadGameData`, `InitVars`):
   nothing to name. customcampaign's non-exact bodies: the retain flags

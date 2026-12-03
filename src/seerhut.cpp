@@ -23,7 +23,7 @@
 #include "textresource.h"
 #include "winmgr.h"
 
-void aiEquipArtifacts(hero* currentHero);
+void AI_equip_artifacts(hero* currentHero);
 void aiJoinDecision(hero* current_hero, TCreatureType creature, short amount);
 void do_monster_join_dialog(hero* currentHero, TCreatureType creature,
                             int amount);
@@ -966,7 +966,7 @@ int type_artifact_quest::getAIPaymentValue(int player)
     for (unsigned i = 0; i < m_artifacts.size(); ++i) {
         type_artifact wanted(m_artifacts[i]);
 
-        total += aiGetValueOfArtifact(wanted, player);
+        total += AI_get_value_of_artifact(wanted, player);
     }
     return total;
 }
@@ -2203,7 +2203,7 @@ int TSeerReward::getValue(const hero* currentHero)
     case eRewardArtifact: {
         if (const_cast<hero*>(currentHero)->getNumberInBackpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
-        return aiGetValueOfArtifact(
+        return AI_get_value_of_artifact(
             type_artifact(static_cast<TArtifact>(m_value.m_dwords[0]) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */),
             currentHero->playerOwner);
     }
@@ -2289,7 +2289,7 @@ void TSeerReward::giveReward(hero* currentHero, bool humanPlayer)
             artifact.type = TArtifact(m_value.m_dwords[0]);
             currentHero->giveArtifact(artifact, 1, 1);
             if (!humanPlayer)
-                aiEquipArtifacts(currentHero);
+                AI_equip_artifacts(currentHero);
         }
         break;
 

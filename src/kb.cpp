@@ -442,7 +442,7 @@ unsigned char InitializeCreatureAnimationTraitsTable();
 bool initializeArtifactEventText();
 bool initializeRandomSignText();
 unsigned char InitializeCampaignMapTraitsTable();
-void aiInitialize();
+void AI_initialize();
 void ReadPrefs();
 void WritePrefs();
 int SetupCDDrive();
@@ -522,7 +522,7 @@ int EarlySetup()
         ShutDown(DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
             "Initialization failed!"));
     gpGame->worldMap.loadObjectTypeTemplates();
-    aiInitialize();
+    AI_initialize();
     if (!InterpretCommandLine())
         return 1;
     g_cdRomErr = SetupCDDrive();
@@ -3267,7 +3267,7 @@ void ShutDown(const char* cInExitMessage)
                        MB_ICONHAND);
         }
 
-        aiShutDown();
+        AI_shut_down();
         if (caligFont) {
             caligFont->dispose();
             caligFont = NULL;

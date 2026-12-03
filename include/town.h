@@ -531,7 +531,7 @@ public:
     // DC Town.h:311, selected in advmgr.obj. Line 312
     // calls the canonical three-short type_point constructor with mapX/Y/Z
     // and returns the value through the hidden UDT-result buffer.
-    // The CodeView constructor call stands; canTakeTown does not need a
+    // The CodeView constructor call stands; can_take_town does not need a
     // second helper definition.
     DC_ADDRESS(0x01fdac, 0x68)
     type_point get_location() const

@@ -18,24 +18,24 @@ class generator;
 struct type_artifact;
 
 // E:\gamedcs\ai_player.cpp:3013
-void aiMarkDangerZones(hero* current_hero, long* danger_zones);
+void AI_mark_danger_zones(hero* current_hero, long* danger_zones);
 
 // Five-entry AI hero caps indexed by game difficulty. Dreamcast names both
 // compiland statics; retail hire_heroes proves these corresponding addresses.
 extern int g_heroLimits[5];
 extern int g_globalLimits[5];
 
-long aiGetValueOfArtifact(type_artifact artifact, const hero* owner,
+long AI_get_value_of_artifact(type_artifact artifact, const hero* owner,
                               unsigned char equipped, unsigned char exact);
-long aiGetValueOfArtifact(const type_artifact& artifact, long player_id);
-void aiSwapArtifacts(hero* source, hero* dest);
-long aiGetEquipValue(type_artifact artifact, const hero* our_hero,
+long AI_get_value_of_artifact(const type_artifact& artifact, long player_id);
+void AI_swap_artifacts(hero* source, hero* dest);
+long AI_get_equip_value(type_artifact artifact, const hero* our_hero,
                         unsigned char exact);
 // This overload values the artifact across a player's heroes. CodeView
 // proves the const reference and long player id; retail retains 0x433aa0.
 // E:\gamedcs\ai_player.cpp:5684
-long aiGetValueOfArtifact(const type_artifact& artifact, long player_id);
-long aiGetShipCost(const hero* our_hero, type_point point);
+long AI_get_value_of_artifact(const type_artifact& artifact, long player_id);
+long AI_get_ship_cost(const hero* our_hero, type_point point);
 
 // Full DC layout (classes.csv: 152 B, 6 members, 2 statics) and every
 // offset is corroborated by a retail reader: reset_magus_hut_value
@@ -55,7 +55,7 @@ public:
     // DC ai_player.h:263; inlined into AI_initialize (the team-word store).
     DC_ADDRESS(0x037dec, 0x4)
     void init(short new_team) { team = new_team; }
-    static float getAttackBonus(short player);  // 0x428710
+    static float get_attack_bonus(short player);  // 0x428710
 
 protected:
     short team;
@@ -66,29 +66,29 @@ protected:
     double resource_value[NUM_RESOURCES];
 
 public:
-    void calculateDemand();  // 0x428740
-    void endTurn();  // 0x428dd0
+    void calculate_demand();  // 0x428740
+    void end_turn();  // 0x428dd0
 
     DC_ADDRESS(0x114bc0, 0x4)
-    long getMagusHutValue() const { return magus_hut_value; }
+    long get_magus_hut_value() const { return magus_hut_value; }
 
     // DC ai_player.h:273-274: clear the cached value.
     DC_ADDRESS(0x037df0, 0x6)
-    void clearMagusHutValue() { magus_hut_value = 0; }
+    void clear_magus_hut_value() { magus_hut_value = 0; }
     // DC ai_player.h:278 (dc 0x37df8, ?...@@QBANW4EGameResource@@@Z);
     // inlined into type_income_artifact::get_value, whose by-value double
     // return temp at [ebp-8] is what the retail bytes home under /Op.
-    long getResourceValue(int* const resources) const;
+    long get_resource_value(int* const resources) const;
 
     DC_ADDRESS(0x037df8, 0xe)
-    double getResourceValue(enum EGameResource resource) const
+    double get_resource_value(enum EGameResource resource) const
     {
         return resource_value[resource];
     }
-    void startTurn();  // 0x4297c0
+    void start_turn();  // 0x4297c0
 
     DC_ADDRESS(0x114bc4, 0x14)
-    static void setAttackBonuses(float computer_bonus,
+    static void set_attack_bonuses(float computer_bonus,
                                    float human_bonus)
     {
         s_attackComputerBonus = computer_bonus;
@@ -96,30 +96,30 @@ public:
     }
 
 protected:
-    void makeGift(long player_id);  // 0x429110
+    void make_gift(long player_id);  // 0x429110
 
 public:
-    void buyCreatures(hero* current_hero, town* current_town);  // 0x42ba60
-    void buyMageGuild(hero* current_hero, town* current_town);  // 0x42beb0
-    bool hireHeroes();
-    void resetMagusHutValue();  // 0x429ab0
-    void tradeResources(const int* cost, long number);
+    void buy_creatures(hero* current_hero, town* current_town);  // 0x42ba60
+    void buy_mage_guild(hero* current_hero, town* current_town);  // 0x42beb0
+    bool hire_heroes();
+    void reset_magus_hut_value();  // 0x429ab0
+    void trade_resources(const int* cost, long number);
 
 protected:
-    bool buildMarkets(int* supply);
-    void calculateReserve();  // 0x429ad0
-    bool canTradeResources(const int* const cost, int* const supply,
+    bool build_markets(int* supply);
+    void calculate_reserve();  // 0x429ad0
+    bool can_trade_resources(const int* const cost, int* const supply,
                              std::vector<long>& trade_qty);
-    bool checkTradeSupply(const int* const cost, long number, int* const supply,
+    bool check_trade_supply(const int* const cost, long number, int* const supply,
                             std::vector<long>& trade_qty);
-    void doResourceTrade(int* supply);
-    long getTotalValue(long basic_value, int* const cost);  // 0x42a150
+    void do_resource_trade(int* supply);
+    long get_total_value(long basic_value, int* const cost);  // 0x42a150
     // DC LF_ONEMETHOD protected; retail 0x42ae00 (the per-town pricing
     // pass purchase_buildings drives).
-    bool purchaseBuilding(bool* prohibited_creatures);
+    bool purchase_building(bool* prohibited_creatures);
     // DC ?purchase_buildings@type_AI_player@@IAAXXZ: ordinary protected
     // helper; the prohibited-creature array belongs to its body.
-    void purchaseBuildings();
+    void purchase_buildings();
     DATA(0x006604fc) static float s_attackHumanBonus;
     DATA(0x006604f8) static float s_attackComputerBonus;
 };
@@ -173,24 +173,24 @@ public:
     type_AI_creature_swapper();
 
 protected:
-    void addCreatures(TCreatureType type, short amount, short slot);
-    long chooseWeakestArmy(bool is_shooter, bool check_alignments);
-    long doBestSwap(bool can_take_all);
-    void dumpExtraCreature();
-    long valueOfAddingArmy(TCreatureType type, short count,
+    void add_creatures(TCreatureType type, short amount, short slot);
+    long choose_weakest_army(bool is_shooter, bool check_alignments);
+    long do_best_swap(bool can_take_all);
+    void dump_extra_creature();
+    long value_of_adding_army(TCreatureType type, short count,
                               short& slot, bool must_replace_creature);
 
 public:
-    void doSwap(hero* currentHero, armyGroup* sourceArmy,
+    void do_swap(hero* currentHero, armyGroup* sourceArmy,
                  hero* secondHero,
                  unsigned char newHasAngelicAlliance);
-    long getSwapValue(const hero* currentHero,
+    long get_swap_value(const hero* currentHero,
                         const armyGroup* sourceArmy,
                         const hero* secondHero,
                         unsigned char newHasAngelicAlliance);
 
     DC_ADDRESS(0x114bd8, 0x4)
-    long getArmyIncrease() const { return army_value_increase; }
+    long get_army_increase() const { return army_value_increase; }
 };
 SIZE(type_AI_creature_swapper, 0x20);
 
@@ -208,18 +208,18 @@ public:
     void set(TCreatureType type, short* amount);
 
 protected:
-    long doBestPurchase(bool trade_allowed);
+    long do_best_purchase(bool trade_allowed);
     long player_id;
     long* funds;
     unsigned char subtract_cost_mode;
     std::vector<type_creature_source> creatures;
 
 public:
-    void doPurchase(armyGroup* newArmy, short newMorale,
+    void do_purchase(armyGroup* newArmy, short newMorale,
                      armyGroup* newAdjacentArmy, long* const newFunds,
                      bool allowTrade,
                      unsigned char newHasAngelicAlliance);
-    long getPurchaseValue(const armyGroup* newArmy, short newMorale,
+    long get_purchase_value(const armyGroup* newArmy, short newMorale,
                             const armyGroup* newAdjacentArmy,
                             const long* const newFunds,
                             unsigned char newHasAngelicAlliance);
@@ -227,14 +227,14 @@ public:
     DC_ADDRESS(0x037e20, 0x6)
     // Original DC ?set_subtract_mode@type_AI_creature_purchaser@@QAAX_N@Z
     // proves the bool argument independently of the lowered byte record.
-    void setSubtractMode(bool arg) { subtract_cost_mode = arg; }
+    void set_subtract_mode(bool arg) { subtract_cost_mode = arg; }
 };
 SIZE(type_AI_creature_purchaser, 0x3c);
 
-void aiConsolidateArmy(armyGroup& current_army);
+void AI_consolidate_army(armyGroup& current_army);
 // 0x42d8e0 - do_swap's tail call (0x42c485), also reached from
 // buy_creatures (0x42bbae), split_armies (0x42dd47/5b) and 0x431d9d.
-void aiArrangeArmy(armyGroup& current_army);
+void AI_arrange_army(armyGroup& current_army);
 
 // DC fieldlist: 16 B - a public type_point base (LF_BCLASS at +0), then
 // value(+4), move_cost(+8), is_nearby(+12), is_critical(+13).
@@ -251,7 +251,7 @@ public:
     // (compgenx). The type_point base supplies its implicit construction.
 };
 
-int aiChooseDestination(hero* current_hero, long max_distance,
+int AI_choose_destination(hero* current_hero, long max_distance,
                           HeroDestination& best_point,
                           long& best_raw_value,
                           bool allow_spells,
@@ -271,7 +271,7 @@ extern unsigned char g_oneUseEvents[];
 DATA(0x006925ac)
 extern long AI_event_visibility_values[];
 
-long aiValueOfObservatory(struct type_point origin, long player_id, long range);
+long AI_value_of_observatory(struct type_point origin, long player_id, long range);
 
 // --- type_antimorale_artifact ---
 

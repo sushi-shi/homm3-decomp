@@ -43,9 +43,9 @@ rva	function_count	class
 0x23aba8	3	TAllocationFailure
 # ??_7 site paired in order: 0x49a0c0 ??0TRuntimeError@@QAE@PBD@Z; 0x41b7b0 ??0TRuntimeError@@QAE@ABV0@@Z
 0x23abb4	3	TRuntimeError
-# ??_7 site paired in order: 0x428dd0 ?endTurn@type_AI_player@@QAEXXZ; 0x4297c0 ?startTurn@type_AI_player@@QAEXXZ
+# ??_7 site paired in order: 0x428dd0 ?end_turn@type_AI_player@@QAEXXZ; 0x4297c0 ?start_turn@type_AI_player@@QAEXXZ
 0x23b670	3	type_town_threat_checker
-# ??_7 site paired in order: 0x428dd0 ?endTurn@type_AI_player@@QAEXXZ; 0x4297c0 ?startTurn@type_AI_player@@QAEXXZ
+# ??_7 site paired in order: 0x428dd0 ?end_turn@type_AI_player@@QAEXXZ; 0x4297c0 ?start_turn@type_AI_player@@QAEXXZ
 0x23b67c	3	type_garrison_purchaser
 # retail 0x4324db: ??_Gtype_artifact_effect@@UAEPAXI@Z stores this vptr
 0x23b6b0	2	type_artifact_effect

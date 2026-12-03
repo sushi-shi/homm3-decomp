@@ -189,7 +189,7 @@ mac_section = 1
 mac_offset = 0x29408
 mac_size = 4
 sha256 = "1b9e0fe7b740b4e583727aa1c9d27ff8c01491f911d2de0747f8c997ef6b3498"
-evidence = "Dreamcast type_AI_player has static float attack_computer_bonus and public ?attack_computer_bonus@type_AI_player@@1MA at seg3 0x26c0. Windows getTurnAIVars relocs +0xde/+0x134 target 0x6604f8, whose pinned bytes are little-endian float 0.5. Mac getTurnAIVars stores through TOC 1+0x854 to 1+0x29408, also read by type_AI_player::getAttackBonus at 0x2b424; its big-endian bytes are float 0.5. The defining translation unit is unproven, so this binds the canonical class declaration without claiming an initializer."
+evidence = "Dreamcast type_AI_player has static float attack_computer_bonus and public ?attack_computer_bonus@type_AI_player@@1MA at seg3 0x26c0. Windows getTurnAIVars relocs +0xde/+0x134 target 0x6604f8, whose pinned bytes are little-endian float 0.5. Mac getTurnAIVars stores through TOC 1+0x854 to 1+0x29408, also read by type_AI_player::get_attack_bonus at 0x2b424; its big-endian bytes are float 0.5. The defining translation unit is unproven, so this binds the canonical class declaration without claiming an initializer."
 
 [[data]]
 retail_va = 0x006604fc
@@ -200,7 +200,7 @@ mac_section = 1
 mac_offset = 0x2940c
 mac_size = 4
 sha256 = "1b9e0fe7b740b4e583727aa1c9d27ff8c01491f911d2de0747f8c997ef6b3498"
-evidence = "Dreamcast type_AI_player has static float attack_human_bonus and public ?attack_human_bonus@type_AI_player@@1MA at seg3 0x26c4. Windows getTurnAIVars relocs +0xe8/+0x122 target 0x6604fc, whose pinned bytes are little-endian float 0.5. Mac getTurnAIVars stores through TOC 1+0x858 to 1+0x2940c, also read by type_AI_player::getAttackBonus at 0x2b418; its big-endian bytes are float 0.5. The defining translation unit is unproven, so this binds the canonical class declaration without claiming an initializer."
+evidence = "Dreamcast type_AI_player has static float attack_human_bonus and public ?attack_human_bonus@type_AI_player@@1MA at seg3 0x26c4. Windows getTurnAIVars relocs +0xe8/+0x122 target 0x6604fc, whose pinned bytes are little-endian float 0.5. Mac getTurnAIVars stores through TOC 1+0x858 to 1+0x2940c, also read by type_AI_player::get_attack_bonus at 0x2b418; its big-endian bytes are float 0.5. The defining translation unit is unproven, so this binds the canonical class declaration without claiming an initializer."
 
 [[constants]]
 units = ["philai"]

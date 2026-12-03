@@ -29,7 +29,7 @@ public:
 // gpExec->DoDialog.
 extern executive* gpExec;
 
-void aiShutDown();
+void AI_shut_down();
 
 // philai.obj's cooperative main-loop pump. ai_player.obj calls it between
 // each enemy mobility calculation and path seed; keeping the declaration in
