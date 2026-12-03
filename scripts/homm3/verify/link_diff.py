@@ -69,9 +69,13 @@ How a contribution gets its retail address, in this order:
      agree with retail names a symbol, and the retail field says where
      that symbol is. Same object: `propagate`; another object:
      `place_referenced`; uninitialized data, symbol by symbol:
-     `place_uninitialized`.
+     `place_uninitialized`;
+  5. the layout, for initialized data that nothing placed names: the
+     candidate's chain of contributions between two placed ones, replayed
+     from the first one's retail address, must arrive at the second one's
+     (`place_between`).
 
-Passes 3 and 4 repeat until nothing moves. A field is always read through
+Passes 3 to 5 repeat until nothing moves. A field is always read through
 the symbol it names and its addend, never through the address the sum
 reaches: `table + size` reaches whatever follows the table and `table - 4`
 whatever precedes it, in each image's own layout.
@@ -659,8 +663,13 @@ def contributions(symbols: list[MapSymbol], identities: Identities, objs_dir: Pa
                     if len(rvas) == 1:
                         c.retail = next(iter(rvas)) - symbol.value
                         c.name = symbol.name
-            if c.retail is None and c.candidate is not None and not c.uninitialized:
-                c.retail = _folded_identity(c, named[section.index], at, identities)
+            if c.candidate is not None and not c.uninitialized:
+                # The mates are noted for a body that has its own name too:
+                # it may be the copy the candidate kept of a fold retail
+                # keeps inside another object (`_homes`).
+                folded = _folded_identity(c, named[section.index], at, identities)
+                if c.retail is None:
+                    c.retail = folded
             if not c.name and named[section.index]:
                 c.name = min(named[section.index], key=lambda s: s.value).name
             out[(tag, section.index)] = c
@@ -1429,12 +1438,14 @@ def _homes(objects: dict[str, list[Contribution]],
     function of the next object's source, and its lead begins behind the
     previous object's tail.
 
-    Left out altogether: a section placed through its ICF fold-mates
+    Left out altogether: a section the candidate folded with another name
     (`mates`) or at a retail address known by two names (`names_at`), since
     a fold has one address for both bodies, inside one of the two objects
     (rmg_river's and rmg_road's identical `TRiverOp` and `TRoadOp` members,
-    of which retail kept road's and river's by turns); and exception
-    funclets, which LINK sorts into `.text$x` behind every `.text`.
+    of which retail kept road's and river's by turns: an image's placements
+    name such an address once, by the first unit's spelling, so river's
+    `isBlocked` is "placed" at road's copy, behind RiverToolkit's code); and
+    exception funclets, which LINK sorts into `.text$x` behind every `.text`.
 
     An object with no function of its own placed (the Libraries'
     gamecontext: initializers and two `bitset` members) takes the `_home` of
@@ -1773,6 +1784,123 @@ def unplaced_key(c: Contribution) -> tuple[str, str]:
     return (unit if "?%anon" in name or name.startswith("_$") else "*"), name
 
 
+def _output_section(image, rva: int) -> str | None:
+    """The name of the image section that holds `rva`."""
+    return next((name for name, start, vsize, _raw, rawsize in image.sections
+                 if start <= rva < start + max(vsize, rawsize)), None)
+
+
+#: How many placed contributions `place_between` tries as a chain's end on
+#: each side of an unplaced one.
+_BETWEEN_ANCHORS = 6
+
+
+def place_between(contribs: dict, expected: Pe, candidate: Pe) -> int:
+    """Place initialized data that nothing placed names by the layout around it.
+
+    Some data has no identity from a name or from a reference: a GUID of
+    uuid.lib whose only reader LINK dropped as an unreferenced COMDAT (the
+    member stays, its `.rdata` is no COMDAT), LIBCMT fpexcept.obj's function
+    name strings (their table is a function-local static no kept code
+    reads), a table that only a function with differing bytes reads.
+
+    LINK lays the contributions of an output section out one behind another,
+    each on its own alignment. The candidate's layout between two placed
+    contributions is therefore a chain that can be replayed from the first
+    one's retail address: each link on its alignment behind its predecessor
+    (a stretch no contribution accounts for, a section of statics the map
+    does not list, keeps its length), the replay arriving exactly at the
+    second one's retail address. Then nothing between the two changed size
+    and every link has a computed retail address. An unplaced link takes it
+    when retail holds its bytes there outside the relocated fields, which
+    fails wherever retail's object lays its data out differently (the Victor
+    tables).
+
+    A placed COMDAT inside the chain need not agree with the replay: its
+    identity is the copy retail kept, which may be another object's, so it
+    counts as a link of its size and the next placed contributions are
+    tried as the chain's end, `_BETWEEN_ANCHORS` on each side, nearest
+    first. A placed non-COMDAT section that disagrees ends the search on its
+    side: the layouts differ there. Contributions that share a candidate
+    address (identical copies of one COMDAT, of which LINK kept one) are one
+    link and take one place: the placed copy's, where one of them has an
+    identity. Code is not placed this way: every code identity comes from a
+    name, a table or a reference. Returns the number of contributions placed."""
+    links: dict[int, list[Contribution]] = defaultdict(list)
+    for c in contribs.values():
+        if c.candidate is not None and c.size and c.obj is not None and not c.code \
+                and not c.uninitialized and not _import_table(c):
+            links[c.candidate].append(c)
+    order = sorted(links)
+
+    def up(address: int, c: Contribution) -> int:
+        align = _alignment(c.section)
+        return -(-address // align) * align
+
+    def anchors(indices) -> list[tuple[int, int]]:
+        """(index, retail RVA) of the placed links met along `indices`, up to
+        the first non-COMDAT one."""
+        out: list[tuple[int, int]] = []
+        for index in indices:
+            group = links[order[index]]
+            rvas = sorted({c.retail for c in group if c.retail is not None})
+            out += [(index, rva) for rva in rvas]
+            if len(out) >= _BETWEEN_ANCHORS or any(
+                    c.retail is not None and not c.section.characteristics & _COMDAT
+                    for c in group):
+                break
+        return out
+
+    def replay(start: int, rva: int, stop: int) -> dict[int, int] | None:
+        """{index: retail RVA} of the links behind `start` up to `stop`."""
+        head = links[order[start]][0]
+        end, at = order[start] + head.size, rva + head.size
+        out = {}
+        for index in range(start + 1, stop + 1):
+            head = links[order[index]][0]
+            gap = order[index] - up(end, head)
+            here = up(at, head) + gap
+            if gap < 0 or here % _alignment(head.section):
+                return None
+            out[index] = here
+            end, at = order[index] + head.size, here + head.size
+        return out
+
+    def agrees(c: Contribution, rva: int) -> bool:
+        if not _fits(c, expected, rva):
+            return False
+        got = candidate.read_at(c.candidate - candidate.base, c.size)
+        want = expected.read_at(rva, c.size)
+        if not got or not want or len(got) < c.size or len(want) < c.size:
+            return False
+        skip = {i for r in _fields(c) for i in range(r.site, r.site + 4)}
+        return all(got[i] == want[i] for i in range(c.size) if i not in skip)
+
+    def place(index: int) -> int | None:
+        ends = anchors(range(index + 1, len(order)))
+        for start, rva in anchors(range(index - 1, -1, -1)):
+            for stop, want in ends:
+                found = replay(start, rva, stop)
+                if found is not None and found[stop] == want:
+                    return found[index]
+        return None
+
+    placed = 0
+    for index, address in enumerate(order):
+        group = links[address]
+        rvas = {c.retail for c in group if c.retail is not None}
+        if len(rvas) > 1:
+            continue
+        rva = next(iter(rvas)) if rvas else place(index)
+        if rva is None:
+            continue
+        for c in group:
+            if c.retail is None and agrees(c, rva):
+                c.retail = rva
+                placed += 1
+    return placed
+
+
 def measure(candidate_path: Path = CANDIDATE) -> Report:
     retail = common.load_image()[0].data
     edits = read_edits()
@@ -1802,7 +1930,8 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     place_handlers(contribs, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
     while place_referenced(contribs, expected, candidate) \
-            + place_siblings(contribs, expected, candidate, identities.runtime_libraries):
+            + place_siblings(contribs, expected, candidate, identities.runtime_libraries) \
+            + place_between(contribs, expected, candidate):
         counts["placement-conflicts"] = propagate(contribs, expected, candidate)
     counts["initializers"], details["initializers"], details["initializer-list"] = \
         unpaired_initializers(contribs, symbols, identities, expected, candidate)

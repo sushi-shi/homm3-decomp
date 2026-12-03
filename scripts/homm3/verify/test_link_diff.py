@@ -460,6 +460,83 @@ class LinkDiffTest(unittest.TestCase):
         expected.blocks[0x2000] = image[:10] + b"\xb8" + image[11:]
         self.assertEqual(link_diff.place_siblings(contribs, expected, candidate, {"libcpmt"}), 0)
 
+    def _data_layout(self, pieces):
+        """Contributions of one object laid out as `pieces` says:
+        (name, bytes, flags, candidate VA, retail RVA or None)."""
+        obj = _Obj()
+        contribs, blocks = {}, {}
+        for name, raw, flags, va, rva in pieces:
+            section = obj.section(raw, ".rdata", flags)
+            contribs[("uuid:guids.obj", section.index)] = obj.contribution(
+                "uuid:guids.obj", section, candidate=va, retail=rva, name=name)
+            blocks[va - 0x400000] = raw
+        return obj, contribs, _Memory(blocks)
+
+    def test_data_between_two_placed_contributions_is_placed_by_the_layout(self):
+        # A GUID and a string nothing kept reads, between two placed tables.
+        # The paddings differ (4 bytes before the last table in the
+        # candidate, 12 in retail): the replay puts each link on its own
+        # alignment and still arrives at the second table.
+        plain4, plain8, plain16 = 0x40300040, 0x40400040, 0x40500040
+        guid, text = bytes(range(16)), b"exp\0"
+        obj, contribs, candidate = self._data_layout((
+            ("_first", b"\1" * 6, plain4, 0x403000, 0x3404),
+            ("_IID_IDropTarget", guid, plain8, 0x403008, None),
+            ("??_C@_03CDGJ@exp?$AA@", text, plain4 | _COMDAT, 0x403018, None),
+            ("_last", b"\2" * 8, plain16, 0x403020, 0x3430)))
+        first, a, b, last = contribs.values()
+        retail = {0x3404: b"\1" * 6, 0x3410: guid, 0x3420: text, 0x3430: b"\2" * 8}
+        expected = _Memory(dict(retail), sections=_LAYOUT)
+        self.assertEqual(link_diff.place_between(contribs, expected, candidate), 2)
+        self.assertEqual((a.retail, b.retail), (0x3410, 0x3420))
+        # Retail holds other bytes there: that link stays unplaced.
+        a.retail = b.retail = None
+        expected.blocks[0x3420] = b"log\0"
+        self.assertEqual(link_diff.place_between(contribs, expected, candidate), 1)
+        self.assertEqual((a.retail, b.retail), (0x3410, None))
+        # The second table lies elsewhere: something between changed size.
+        a.retail, last.retail = None, 0x3440
+        expected = _Memory(dict(retail), sections=_LAYOUT)
+        self.assertEqual(link_diff.place_between(contribs, expected, candidate), 0)
+        # Nothing is placed without a placed contribution on each side.
+        last.retail = None
+        self.assertEqual(link_diff.place_between(contribs, expected, candidate), 0)
+
+    def test_a_chain_passes_a_comdat_placed_elsewhere_and_keeps_unlisted_stretches(self):
+        # Three vtables, the middle one's identity being another object's
+        # copy; a table nothing names; eight bytes of statics the map does
+        # not list; the next placed table.
+        vtable, plain = 0x40300040 | _COMDAT, 0x40300040
+        table = bytes(range(0x20, 0x2c))
+        pieces = (("??_7A@@6B@", b"\3" * 16, vtable, 0x403000, 0x3100),
+                  ("??_7B@@6B@", b"\4" * 16, vtable, 0x403010, 0x3800),
+                  ("_table", table, plain, 0x403020, None),
+                  ("_next", b"\5" * 4, plain, 0x403034, 0x3134))
+        obj, contribs, candidate = self._data_layout(pieces)
+        unplaced = list(contribs.values())[2]
+        expected = _Memory({0x3100: b"\3" * 16, 0x3110: b"\4" * 16, 0x3120: table,
+                            0x3134: b"\5" * 4}, sections=_LAYOUT)
+        self.assertEqual(link_diff.place_between(contribs, expected, candidate), 1)
+        self.assertEqual(unplaced.retail, 0x3120)
+        # A plain section placed elsewhere is where the layouts differ: the
+        # search does not reach past it.
+        unplaced.retail = None
+        list(contribs.values())[1].section.characteristics = plain
+        self.assertEqual(link_diff.place_between(contribs, expected, candidate), 0)
+
+    def test_an_identical_copy_takes_the_place_of_the_copy_that_has_one(self):
+        # arccore.obj's and arcex.obj's `??_R0PAVCArchiveException@@@8`: LINK
+        # kept one, both have its candidate address, one has an identity.
+        descriptor = bytes(4) * 2 + b".PAVCArchiveException@@\0"
+        obj, contribs, candidate = self._data_layout((
+            ("??_R0PAVCArchiveException@@@8", descriptor, 0x40400040 | _COMDAT, 0x403000, 0x3100),
+            ("??_R0PAVCArchiveException@@@8", descriptor, 0x40400040 | _COMDAT, 0x403000, None)))
+        kept, copy = contribs.values()
+        expected = _Memory({0x3100: descriptor}, sections=_LAYOUT)
+        self.assertEqual(link_diff.place_between(contribs, expected, candidate), 1)
+        self.assertEqual(copy.retail, 0x3100)
+        self.assertEqual(link_diff.place_between(contribs, expected, candidate), 0)
+
     def test_runtime_row_is_a_section_start(self):
         # string.obj's section 27 holds logic_error's RTTI locator pointer,
         # then the vtable: the row's RVA is the section, the symbol is +4.
@@ -496,6 +573,27 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual(link_diff._folded_identity(c, own, at, Ids()), 0x1000)
         self.assertEqual(c.mates, ("?a@@YAXXZ", "?c@@YAXXZ"))
         self.assertIsNone(link_diff._folded_identity(c, own, {}, Ids()))
+
+    def test_fold_mates_are_noted_for_a_body_with_its_own_name(self):
+        # rmg_river's `isBlocked` is the copy the candidate kept of its fold
+        # with road's; the placements name retail's copy (inside rmg_road)
+        # by river's spelling. It has an identity and is no part of river's
+        # own range.
+        obj = _Obj()
+        body = obj.section(b"\xc3" * 8)
+        obj.symbol("?isBlocked@TRiverOp@@UAEHXZ", body.index)
+        symbols = [link_diff.MapSymbol(0x401000, name, "rmg_river.obj", False)
+                   for name in ("?isBlocked@TRiverOp@@UAEHXZ", "?isBlocked@TRoadOp@@UAEHXZ")]
+
+        class Ids:
+            def lookup(self, unit, name, static=False):
+                return {"?isBlocked@TRiverOp@@UAEHXZ": {0x2223}}.get(name, set())
+        with mock.patch.object(link_diff, "_objects", return_value={"rmg_river.obj": obj}):
+            contribs = link_diff.contributions(symbols, Ids(), Path("."), [])
+        c = contribs[("rmg_river.obj", body.index)]
+        self.assertEqual((c.candidate, c.retail, c.mates),
+                         (0x401000, 0x2223, ("?isBlocked@TRoadOp@@UAEHXZ",)))
+        self.assertEqual(link_diff._homes({"rmg_river.obj": [c]}), {})
 
     def test_home_is_the_longest_run_of_near_addresses(self):
         # Two far-away COMDATs an earlier object kept do not widen the range.
