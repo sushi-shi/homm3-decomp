@@ -30,7 +30,7 @@ public:
                                  TSecondarySkill new_skill);
     virtual bool handleClick(bool down_click,
                                        bool right_click);
-    void setSkill(TSecondarySkill new_skill, bool new_click);
+    void set_skill(TSecondarySkill new_skill, bool new_click);
 };
 SIZE(type_university_skill_button, 0x50);
 
@@ -86,7 +86,7 @@ public:
 
     // DC message-reference override; retail slot 9 folds at 0x5666f0.
     virtual int windowHandler(message& msg);
-    void skillClick(TSecondarySkill skill);
+    void skill_click(TSecondarySkill skill);
 
 protected:
     virtual void handleWidgetHover(widget* current_widget);  // slot 4
@@ -95,11 +95,11 @@ public:
     virtual int exitDialog(message& msg);  // slot 14
 
 protected:
-    void setSelectionMode();
-    void updateSkillButton(type_university_skill& skill);
-    static int cancelClick(message& msg);
-    static int exitClick(message& msg);
-    static int purchaseClick(message& msg);
+    void set_selection_mode();
+    void update_skill_button(type_university_skill& skill);
+    static int cancel_click(message& msg);
+    static int exit_click(message& msg);
+    static int purchase_click(message& msg);
 };
 SIZE(type_university_window, 0xf8);
 

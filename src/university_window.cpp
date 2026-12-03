@@ -38,7 +38,7 @@ DATA(0x00643b80) static const POINT g_buttonPositions[4] = {
 // ?set_skill@type_university_skill_button@@QAAXW4TSecondarySkill@@_N@Z
 // proves the Boolean click parameter.
 DC_ADDRESS(0x18fad8, 0xa)
-void type_university_skill_button::setSkill(TSecondarySkill new_skill,
+void type_university_skill_button::set_skill(TSecondarySkill new_skill,
                                              bool new_click)
 {
     m_skill = new_skill;
@@ -79,7 +79,7 @@ bool type_university_skill_button::handleClick(
         if (m_click)
             return true;
 
-        static_cast<type_university_window*>(parentWindow)->skillClick(m_skill);
+        static_cast<type_university_window*>(parentWindow)->skill_click(m_skill);
         return true;
     }
 
@@ -186,7 +186,7 @@ type_university_window::type_university_window(
 
     type_func_button* exitButton = new type_func_button(
         200, 313, 64, 30, widgetId++, "iOkay.def",
-        exitClick, 0, 1);
+        exit_click, 0, 1);
     exitButton->setHotkey(KEYCODE_ESCAPE);
     exitButton->setHotkey(KEYCODE_ENTER);
     exitButton->setHelpText(gUniversityWindowHelp[1].Rollover, NULL, true);
@@ -245,7 +245,7 @@ type_university_window::type_university_window(
 
     purchase_button = new type_func_button(
         148, 300, 64, 32, widgetId++, "iBuy30.def",
-        purchaseClick, 0, 1);
+        purchase_click, 0, 1);
     Widgets.push_back(purchase_button);
     purchase_widgets.push_back(purchase_button);
 
@@ -255,7 +255,7 @@ type_university_window::type_university_window(
 
     type_func_button* cancelButton = new type_func_button(
         252, 300, 64, 32, widgetId++, "iCancel.def",
-        cancelClick, 0, 1);
+        cancel_click, 0, 1);
     cancelButton->setHelpText(gUniversityWindowHelp[0].Rollover, NULL, true);
     cancelButton->setHotkey(KEYCODE_ESCAPE);
     Widgets.push_back(cancelButton);
@@ -279,7 +279,7 @@ type_university_window::type_university_window(
 // into DoModal and cancel_click.
 DC_ADDRESS(0x18f428, 0xe0)
 MAC_ADDRESS(0x1fc830, 0xe4)
-void type_university_window::setSelectionMode()
+void type_university_window::set_selection_mode()
 {
     int i;
     for (i = 0; i < purchase_widgets.size(); ++i)
@@ -288,7 +288,7 @@ void type_university_window::setSelectionMode()
         selection_widgets[i]->show();
 
     for (i = 0; i < 4; ++i)
-        updateSkillButton(skills[i]);
+        update_skill_button(skills[i]);
     selected_skill.m_skill = eSecSkillNone;
 }
 
@@ -299,7 +299,7 @@ VA_COMPGEN(0x005ef460, 0x21, SCALAR_DELETING_DTOR, type_university_skill_button)
 VA(0x005f0790, 0x284)
 DC_ADDRESS(0x18f2f8, 0x130)
 MAC_ADDRESS(0x1fc604, 0x22c)
-void type_university_window::updateSkillButton(type_university_skill& skill)
+void type_university_window::update_skill_button(type_university_skill& skill)
 {
     std::string text;
 
@@ -334,14 +334,14 @@ MAC_ADDRESS(0x1fc914, 0x44)
 
 void type_university_window::doModal(bool bFade)
 {
-    setSelectionMode();
+    set_selection_mode();
     heroWindow::doModal(bFade);
 }
 
 VA(0x005f0ac0, 0x2F2)
 DC_ADDRESS(0x18f52c, 0x2b6)
 MAC_ADDRESS(0x1fc958, 0x39c)
-void type_university_window::skillClick(TSecondarySkill skill)
+void type_university_window::skill_click(TSecondarySkill skill)
 {
     std::string helpText;
     unsigned int i;
@@ -374,12 +374,12 @@ void type_university_window::skillClick(TSecondarySkill skill)
     newText = formatString(g_generalText->GetText(GENERAL_TEXT_UNIVERSITY_TUITION_FORMAT), gSecondarySkillLevels[0],
                              skillName, TUITION);
     selected_skill.m_skill = skill;
-    selected_skill.m_button->setSkill(skill, true);
+    selected_skill.m_button->set_skill(skill, true);
     selected_skill.m_textWidget->setText(skillName);
     purchase_text_widget->setText(newText.c_str());
     newText = formatString(g_generalText->GetText(GENERAL_TEXT_PURCHASE_FORMAT), skillName);
     purchase_button->setHelpText(newText.c_str(), NULL, true);
-    updateSkillButton(selected_skill);
+    update_skill_button(selected_skill);
     purchase_button->enable(
         current_hero->getPlayer()->resources[GOLD] >= TUITION);
     drawWindow(true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -421,7 +421,7 @@ void type_university_window::handleWidgetHover(widget* current_widget)
 VA(0x005f0e00, 0xE4)
 DC_ADDRESS(0x18f8b0, 0x6c)
 MAC_ADDRESS(0x1fcddc, 0xcc)
-int type_university_window::cancelClick(message& msg)
+int type_university_window::cancel_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(gUniversityWindowHelp[0].RightClick, NORMAL_DIALOG_POPUP,
@@ -433,7 +433,7 @@ int type_university_window::cancelClick(message& msg)
         && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)) {
         type_university_window* window =
             static_cast<type_university_window*>(msg.window);
-        window->setSelectionMode();
+        window->set_selection_mode();
         window->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return 1;
@@ -444,7 +444,7 @@ int type_university_window::cancelClick(message& msg)
 VA(0x005f0ef0, 0x65)
 DC_ADDRESS(0x18f91c, 0x5e)
 MAC_ADDRESS(0x1fcea8, 0xb4)
-int type_university_window::exitClick(message& msg)
+int type_university_window::exit_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         normalDialog(gUniversityWindowHelp[1].RightClick, NORMAL_DIALOG_POPUP,
@@ -473,7 +473,7 @@ int type_university_window::exitClick(message& msg)
 VA(0x005f0f60, 0x21D)
 DC_ADDRESS(0x18f97c, 0x128)
 MAC_ADDRESS(0x1fcf5c, 0x164)  // constructor callback xref + selected-skill tail
-int type_university_window::purchaseClick(message& msg)
+int type_university_window::purchase_click(message& msg)
 {
     if (msg.codeX == widget::WIDGET_RIGHT_SELECT) {
         // DC 482 constructs result before the window/skill reads at 484/486.
@@ -497,7 +497,7 @@ int type_university_window::purchaseClick(message& msg)
         playerData* player = window->current_hero->getPlayer();
         player->resources[GOLD] -= TUITION;
         window->current_hero->giveSS(window->selected_skill.m_skill, 1);
-        window->setSelectionMode();
+        window->set_selection_mode();
         window->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         return 1;
