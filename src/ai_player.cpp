@@ -3890,9 +3890,12 @@ static unsigned char attempt_teleport(hero* current_hero,
 }
 
 // E:\gamedcs\ai_player.cpp:4155
+// An ordinary static helper: Mac AI_attempt_move calls its retained body
+// twice (0x34b4c/0x34b58), which CodeWarrior does only for a non-inline
+// function; VC6 still expands both sites (byte-flat against `inline`).
 DC_ADDRESS(0x034a7c, 0x8c)
 MAC_ADDRESS(0x034618, 0xbc)
-static inline void check_gate_purchase(type_point point)
+static void check_gate_purchase(type_point point)
 {
     int townId = gpGame->GetTownId(point.x, point.y, point.z);
     if (townId >= 0) {

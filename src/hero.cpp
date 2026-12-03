@@ -521,8 +521,11 @@ unsigned char InitializeHeroSpecificAbilitiesTable()
 }
 
 // Original: hero::GetSpecificAbilityText; hero.cpp:254
+// Inline: Mac's hero-screen handler expands it (the candidate called it out
+// of line), as Dreamcast's line 3718 does; Windows retail has no body and
+// expands it either way (byte-flat).
 DC_ADDRESS(0x0ca7c0, 0x12)
-const char* hero::GetSpecificAbilityText()
+inline const char* hero::GetSpecificAbilityText()
 {
     return g_heroSpecificAbilities[id].m_longText;
 }
