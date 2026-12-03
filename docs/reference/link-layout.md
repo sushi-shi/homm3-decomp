@@ -345,6 +345,17 @@ candidate, with the same definitions at the same places, keeps window's
 `CHeroWindowEx::OnWidgetDeselect`, which `adventureoptionswindow.obj`
 (second on the line) is the first to name.
 
+Another case of the same kind (2026-12-03): retail's 0x41bed0, in
+objnames' run (the fourth object), is the scalar deleting destructor that
+calls `~runtime_error` (0x4b6be0). It is `??_Gruntime_error`, which
+objnames, objecttype and forcefeedback all define (each constructs a
+`runtime_error`), folded with forcefeedback's identical
+`??_Gt_create_failure`: retail keeps objnames' copy, the candidate
+forcefeedback's (code-order row `0x41bed0 forcefeedback.obj
+??_Gruntime_error follows ??0t_enclosure`). So objnames need not construct
+or destroy `t_create_failure`; the claim in `forcefeedback.cpp` names the
+fold group, and the row waits for the survivor rule.
+
 ## Count-sensitive functions
 
 Functions whose current score moved although their own tokens did not: a

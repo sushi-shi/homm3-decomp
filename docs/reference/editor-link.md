@@ -433,7 +433,14 @@ layout differs under its first symbol. Read that way
 - `resourcemanager` (both editors and the game): retail holds a second,
   unreferenced `"dfault24.pcx"` between `"default.pcx"` and the referenced
   one (game 0x641098, h3ccmped 0x4913a0): a loader with its own fallback name
-  that no image calls. Open.
+  that no image calls. VC6 emits no unreferenced local static array (probe
+  2026-12-03: a second, unused `static const char[]` in a function compiles
+  to nothing), so it is not an unused static in `loadBitmap16`: a function
+  defined between `GetBitmap816` and `loadBitmap16` named it and `/OPT:REF`
+  dropped the function. Dreamcast has 100 unrecorded lines between
+  `GetBitmap816` (729..805) and `GetBitmap16` (906); the Mac has no body
+  between them (`GetBitmap816` 0x152df8 + 0x1d0 = `loadBitmap16`). No native
+  body, so open.
 
 ## Data that nothing names
 
