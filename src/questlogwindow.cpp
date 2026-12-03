@@ -22,7 +22,20 @@
 
 DATA(0x0069cd20) static TQuestLogWindow* g_questLogWindow;
 
-static void questSliderCallback(int state, heroWindow* parent_window);
+// Dreamcast (0x1165dc) and Mac (0x148fe4) place the slider callback ahead
+// of the constructor. VC6 defers the file-static body until the
+// constructor takes its address, so retail links it between that
+// constructor and ??_G (0x52e170).
+VA(0x0052e170, 0x3A)
+DC_ADDRESS(0x1165dc, 0x28)
+MAC_ADDRESS(0x148fe4, 0x54)
+static void questSliderCallback(int state, heroWindow* parent_window)
+{
+    g_questLogWindow->m_firstVisibleQuest = state;
+    g_questLogWindow->updateQuestLocators();
+    g_questLogWindow->drawWindow(
+        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
+}
 
 VA(0x0052d8c0, 0x8AF)
 DC_ADDRESS(0x116604, 0x568)
@@ -98,17 +111,6 @@ TQuestLogWindow::TQuestLogWindow()
         else
             memError();
     }
-}
-
-VA(0x0052e170, 0x3A)
-DC_ADDRESS(0x1165dc, 0x28)
-MAC_ADDRESS(0x148fe4, 0x54)
-static void questSliderCallback(int state, heroWindow* parent_window)
-{
-    g_questLogWindow->m_firstVisibleQuest = state;
-    g_questLogWindow->updateQuestLocators();
-    g_questLogWindow->drawWindow(
-        true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
 
 VA_COMPGEN(0x0052e1b0, 0x21, SCALAR_DELETING_DTOR, TQuestLogWindow)

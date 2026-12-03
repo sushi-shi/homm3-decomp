@@ -26,18 +26,14 @@
 #include "widget.h"
 #include "winmgr.h"
 
-static void tradeResourceSlider(int state, heroWindow* parent_window);
-static void giveResourceSlider(int state, heroWindow* parent_window);
-static void sellCreatureSlider(int state, heroWindow* parent_window);
-
 // The shared body all six market entry points tail into once they have
 // seeded the static market state. The Dreamcast roster has it `static`;
 // retail keeps it out of line because six call sites reach it.
 static void doMarket();
 
-// Market state the slider callbacks reach (declared ahead of their
-// definitions inside the dialog band below; the rest of the file-static
-// market state block follows the dialogs, where its consumers start).
+// Market state the slider callbacks reach (defined ahead of them; the
+// rest of the file-static market state block follows the dialogs, where
+// its consumers start).
 // gRightAmount is the pending right-side quantity the resource-trade
 // handlers drive. The window pointers are the constructed dialog objects;
 // DoMarket news one per gMarketWindow value, keeps its pointer here for
@@ -46,6 +42,38 @@ DATA(0x006aaab0) static int g_rightAmount;
 DATA(0x006aaab4) static TTradeResourceWindow* g_tradeWindow;
 DATA(0x006aaa8c) static TGiveResourceWindow* g_giveWindow;
 DATA(0x006aaabc) static TSellCreatureWindow* g_sellCreatureWindow;
+
+// The three slider callbacks precede the dialogs, as in Dreamcast
+// (0x181a34, 0x181a50, 0x181a6c before the first constructor at 0x181a88)
+// and Mac. VC6 defers each file-static body until its constructor takes
+// its address, so retail links each one between that constructor and
+// the dialog's ??_G (0x5e1600, 0x5e3670, 0x5e9c60).
+VA(0x005e1600, 0x14)
+DC_ADDRESS(0x181a34, 0x1a)
+MAC_ADDRESS(0x1e3560, 0x30)
+static void tradeResourceSlider(int state, heroWindow* parentWindow)
+{
+    g_rightAmount = state;
+    g_tradeWindow->update(true);
+}
+
+VA(0x005e3670, 0x14)
+DC_ADDRESS(0x181a50, 0x1a)
+MAC_ADDRESS(0x1e3590, 0x30)
+static void giveResourceSlider(int state, heroWindow* parentWindow)
+{
+    g_rightAmount = state;
+    g_giveWindow->update(true);
+}
+
+VA(0x005e9c60, 0x14)
+DC_ADDRESS(0x181a6c, 0x1a)
+MAC_ADDRESS(0x1e35c0, 0x30)
+static void sellCreatureSlider(int state, heroWindow* parentWindow)
+{
+    g_rightAmount = state;
+    g_sellCreatureWindow->update(true);
+}
 
 // --- the five marketplace dialog (constructor, ??_G, destructor) triples ---
 // Each dialog is emitted as (constructor, ??_G, destructor) in image order;
@@ -253,15 +281,6 @@ TTradeResourceWindow::TTradeResourceWindow(int x2, int y2)
         else
             memError();
     }
-}
-
-VA(0x005e1600, 0x14)
-DC_ADDRESS(0x181a34, 0x1a)
-MAC_ADDRESS(0x1e3560, 0x30)
-static void tradeResourceSlider(int state, heroWindow* parent_window)
-{
-    g_rightAmount = state;
-    g_tradeWindow->update(true);
 }
 
 VA_COMPGEN(0x005e1620, 0x21, SCALAR_DELETING_DTOR, TTradeResourceWindow)
@@ -477,15 +496,6 @@ TGiveResourceWindow::TGiveResourceWindow(int x2, int y2)
         else
             memError();
     }
-}
-
-VA(0x005e3670, 0x14)
-DC_ADDRESS(0x181a50, 0x1a)
-MAC_ADDRESS(0x1e3590, 0x30)
-static void giveResourceSlider(int state, heroWindow* parent_window)
-{
-    g_rightAmount = state;
-    g_giveWindow->update(true);
 }
 
 VA_COMPGEN(0x005e3690, 0x21, SCALAR_DELETING_DTOR, TGiveResourceWindow)
@@ -1220,15 +1230,6 @@ TSellCreatureWindow::TSellCreatureWindow(int x2, int y2)
         else
             memError();
     }
-}
-
-VA(0x005e9c60, 0x14)
-DC_ADDRESS(0x181a6c, 0x1a)
-MAC_ADDRESS(0x1e35c0, 0x30)
-static void sellCreatureSlider(int state, heroWindow* parent_window)
-{
-    g_rightAmount = state;
-    g_sellCreatureWindow->update(true);
 }
 
 VA_COMPGEN(0x005e9c80, 0x21, SCALAR_DELETING_DTOR, TSellCreatureWindow)

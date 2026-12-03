@@ -1132,10 +1132,6 @@ DATA(0x00641ae8) static const int g_turnDurationMinutes[10] = {
     1, 2, 4, 6, 8, 10, 15, 20, 25, 30
 };
 
-static void sliderChatWindow(int state, heroWindow* parentWindow);
-static void sliderDuration(int state, heroWindow* parentWindow);
-static void sliderFileMenu(int state, heroWindow* parentWindow);
-
 // The live TSingleSelectionWindow (set for the dialog's lifetime; every
 // widget callback and net handler reaches the window through it). All 35
 // retail references sit inside this TU's span, so the cell is file-static.
@@ -1227,6 +1223,37 @@ bool initializeTurnDurationText()
     for (int x = 0; x < 11; x++)
         g_turnDurationText[x] = g_turnDurationTextResource->GetText(x);
     return true;
+}
+
+// The three slider callbacks sit here in Dreamcast (lines 985..994, ahead
+// of CNetPlayerHandler) and Mac. VC6 defers each file-static body until
+// the window constructor takes its address, so retail links them behind
+// that constructor's first inline callees (0x57c7d0..0x57c990).
+// E:\gamedcs\singleselectionwindow.cpp:985
+VA(0x0057C7D0, 0x1B)
+DC_ADDRESS(0x13035c, 0x1e)
+MAC_ADDRESS(0x16ec50, 0x28)
+static void sliderChatWindow(int state, heroWindow* parent_window)
+{
+    g_singleSelectionWindow->onChatWindowSlider(state);
+}
+
+// E:\gamedcs\singleselectionwindow.cpp:989
+VA(0x0057C7F0, 0x194)
+DC_ADDRESS(0x13037c, 0x60)
+MAC_ADDRESS(0x16ec78, 0x28)
+static void sliderDuration(int state, heroWindow* parent_window)
+{
+    g_singleSelectionWindow->onDurationSlider(state);
+}
+
+// E:\gamedcs\singleselectionwindow.cpp:994
+VA(0x0057C990, 0x1C)
+DC_ADDRESS(0x1303dc, 0x1e)
+MAC_ADDRESS(0x16eca0, 0x28)
+static void sliderFileMenu(int state, heroWindow* parent_window)
+{
+    g_singleSelectionWindow->onFileMenuSlider(state);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:1005
@@ -2535,33 +2562,6 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         for (int i = 107; i <= 111; ++i)
             getWidget(i)->enable(0);
     }
-}
-
-// E:\gamedcs\singleselectionwindow.cpp:985
-VA(0x0057C7D0, 0x1B)
-DC_ADDRESS(0x13035c, 0x1e)
-MAC_ADDRESS(0x16ec50, 0x28)
-static void sliderChatWindow(int state, heroWindow* parent_window)
-{
-    g_singleSelectionWindow->onChatWindowSlider(state);
-}
-
-// E:\gamedcs\singleselectionwindow.cpp:989
-VA(0x0057C7F0, 0x194)
-DC_ADDRESS(0x13037c, 0x60)
-MAC_ADDRESS(0x16ec78, 0x28)
-static void sliderDuration(int state, heroWindow* parent_window)
-{
-    g_singleSelectionWindow->onDurationSlider(state);
-}
-
-// E:\gamedcs\singleselectionwindow.cpp:994
-VA(0x0057C990, 0x1C)
-DC_ADDRESS(0x1303dc, 0x1e)
-MAC_ADDRESS(0x16eca0, 0x28)
-static void sliderFileMenu(int state, heroWindow* parent_window)
-{
-    g_singleSelectionWindow->onFileMenuSlider(state);
 }
 
 VA(0x0057C9B0, 0x12)
