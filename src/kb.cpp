@@ -4473,10 +4473,10 @@ void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo)
 
     dialogInfo.width = max(dialogInfo.width, dialogInfo.text_widget_width + 50);
     dialogInfo.width = (dialogInfo.width + 63) & ~63;
-    if (dialogInfo.m_mbType == NORMAL_DIALOG_POPUP
+    if (dialogInfo.iMBType == NORMAL_DIALOG_POPUP
         && dialogInfo.width < 128)
         dialogInfo.width = 128;
-    else if (dialogInfo.m_mbType != NORMAL_DIALOG_POPUP
+    else if (dialogInfo.iMBType != NORMAL_DIALOG_POPUP
         && dialogInfo.width < 256)
         dialogInfo.width = 256;
     dialogInfo.text_widget_width = dialogInfo.width - 50;
@@ -4489,7 +4489,7 @@ void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo)
             boxHeight += icon_height[j] + label_height[j];
         boxHeight += 20 * (iconRows - 1);
     }
-    if (dialogInfo.m_mbType != NORMAL_DIALOG_POPUP)
+    if (dialogInfo.iMBType != NORMAL_DIALOG_POPUP)
         boxHeight += 50;
     dialogInfo.height = (boxHeight + 63) & ~63;
     dialogInfo.height = max(dialogInfo.height, 128);
@@ -4506,7 +4506,7 @@ void calculateNormalDialogSize(TNormalDialogInfo& dialogInfo)
         return;
 
     int iconY = dialogInfo.height - label_height[0] - 30;
-    if (dialogInfo.m_mbType != NORMAL_DIALOG_POPUP)
+    if (dialogInfo.iMBType != NORMAL_DIALOG_POPUP)
         iconY -= 50;
     if (iconRows == g_dialogIconMaxRows)
         iconY -= icon_height[1] + label_height[1] + 20;
@@ -4574,7 +4574,7 @@ void getQuickviewSize(const char* text, int* width, int* height)
 {
     TNormalDialogInfo dialogInfo;
     dialogInfo.dialog_text = text;
-    dialogInfo.m_mbType = NORMAL_DIALOG_POPUP;
+    dialogInfo.iMBType = NORMAL_DIALOG_POPUP;
     dialogInfo.x = -1;
     dialogInfo.y = -1;
     for (int i = 0; i < TNormalDialogInfo::NORMAL_DIALOG_ICON_COUNT; i++)
@@ -4636,8 +4636,8 @@ void normalDialog(const char* text, int mbType, int x, int y,
     dialogInfo.height = 128;
     dialogInfo.text_widget_x = 20;
     dialogInfo.text_widget_y = 30;
-    dialogInfo.m_mbType = static_cast<EMBType>(mbType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
-    dialogInfo.m_special = special;
+    dialogInfo.iMBType = static_cast<EMBType>(mbType) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+    dialogInfo.iSpecial = special;
     dialogInfo.timeout = timeout;
     dialogInfo.icons[0].set(static_cast<EGameResource>(resType1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resExtra1);
     dialogInfo.icons[1].set(static_cast<EGameResource>(resType2) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resExtra2);
@@ -4697,7 +4697,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
     saveNormalDialogWindow = g_normalDialogWindow;
     saveNormalDialogType = giNormalDialogMBType;
     saveNormalDialogSelection = g_normalDialogSelection;
-    giNormalDialogMBType = dialogInfo.m_mbType;
+    giNormalDialogMBType = dialogInfo.iMBType;
     g_normalDialogSelection = -1;
 
     g_normalDialogWindow = new TDialogBox(
@@ -4748,7 +4748,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
     int centerButtonLoc = (dialogInfo.width - 66) / 2;
     int buttonY = dialogInfo.height - 62;
 
-    switch (dialogInfo.m_mbType) {
+    switch (dialogInfo.iMBType) {
     case NORMAL_DIALOG_YESNO: {
         bitmapBorder* acceptBorder = new bitmapBorder(
             leftButtonLoc, buttonY, 66, 32, 0x7869,
@@ -4801,7 +4801,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
             DIALOG_RETURN_OK,
             DATA_COMPGEN(0x00670160, normalDialogOkayButton, "iOkay.def"),
             0, 1, false, KEYCODE_ENTER, 2);
-        if (dialogInfo.m_mbType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
+        if (dialogInfo.iMBType == NORMAL_DIALOG_CHOOSE_OPTIONAL)
             okayButton->enable(0);
         widgets.push_back(okayBorder);
         widgets.push_back(okayButton);
@@ -4902,7 +4902,7 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
         widgets.push_back(frame);
     }
 
-    if (dialogInfo.m_special == 1) {
+    if (dialogInfo.iSpecial == 1) {
         long textWidth = medFont->LineWidth(
             g_generalText->GetText(GENERAL_TEXT_LEVEL_UP_OR));
         long textHeight = medFont->fs.height;
@@ -4932,10 +4932,10 @@ void doNormalDialog(TNormalDialogInfo dialogInfo)
     if (g_goSolo)
         giDialogTimeout = GameTime::get() + 2000;
 
-    if (dialogInfo.m_mbType == NORMAL_DIALOG_ORDINAL_6
-            || dialogInfo.m_mbType == NORMAL_DIALOG_ORDINAL_5) {
+    if (dialogInfo.iMBType == NORMAL_DIALOG_ORDINAL_6
+            || dialogInfo.iMBType == NORMAL_DIALOG_ORDINAL_5) {
         gpWindowManager->doDialog(g_normalDialogWindow, waitHandler, 0);
-    } else if (dialogInfo.m_mbType == NORMAL_DIALOG_POPUP) {
+    } else if (dialogInfo.iMBType == NORMAL_DIALOG_POPUP) {
         gpWindowManager->doQuickView(g_normalDialogWindow);
     } else {
         gpWindowManager->doDialog(
@@ -5005,8 +5005,8 @@ void extendedDialog(const char* text,
         dialogInfo.height = 128;
         dialogInfo.text_widget_x = 25;
         dialogInfo.text_widget_y = 30;
-        dialogInfo.m_mbType = NORMAL_DIALOG_DEFAULT;
-        dialogInfo.m_special = -1;
+        dialogInfo.iMBType = NORMAL_DIALOG_DEFAULT;
+        dialogInfo.iSpecial = -1;
 
         int icon;
         for (icon = 0; icon < count; ++icon) {

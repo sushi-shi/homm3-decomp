@@ -76,8 +76,8 @@ struct TNormalDialogInfo {
     // The compiler supplies the three-byte alignment gap before icons.
     // Retail's implicit record copy skips it on both x86 and PowerPC.
     type_dialog_icon icons[NORMAL_DIALOG_ICON_COUNT];
-    EMBType m_mbType;
-    int m_special;
+    EMBType iMBType;
+    int iSpecial;
     int timeout;
 };
 SIZE(TNormalDialogInfo, 0x2a0);
