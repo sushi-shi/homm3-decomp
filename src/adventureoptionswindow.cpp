@@ -76,11 +76,11 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     accept->setHotkey(ADVENTURE_OPTION_ACCEPT_HOTKEY_2);
     Widgets.push_back(accept);
 
-    m_rolloverWidget = new textWidget(
+    RolloverWidget = new textWidget(
         6, 360, 275, 20, "", "smalfont.fnt", font::PRIMARY,
         ROLLOVER_ID,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_rolloverWidget);
+    Widgets.push_back(RolloverWidget);
 
     widget** first = Widgets.begin();
     if (first != Widgets.end()) {
@@ -186,7 +186,7 @@ int TAdventureOptionsWindow::windowHandler(message& msg)
             } else {
                 gpMouseManager->setPointer(0, mouseManager::DEFAULT_SET);
             }
-            m_rolloverWidget->setText(rollover);
+            RolloverWidget->setText(rollover);
             drawWindow(true, WINDOW_ALL_WIDGETS_LOW, WINDOW_ALL_WIDGETS_HIGH);
         }
     }

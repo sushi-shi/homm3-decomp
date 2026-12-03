@@ -44,7 +44,7 @@ public:
     virtual int windowHandler(message& msg);
 
 private:
-    textWidget* m_rolloverWidget;
+    textWidget* RolloverWidget;
     int convertID2HelpID(int id) const;
 };
 SIZE(TAdventureOptionsWindow, 0x64);
