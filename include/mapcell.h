@@ -361,9 +361,9 @@ SIZE(type_cell_visited_info, 4);
 // two lanes and nothing between them.
 struct type_pyramid_info {
 public:
-    unsigned long m_guarded : 1;
-    unsigned long m_unused : 12;
-    signed long m_spell : 8;
+    unsigned long guarded : 1;
+    unsigned long unused : 12;
+    signed long spell : 8;
     unsigned long m_tail : 11;
 };
 SIZE(type_pyramid_info, 4);
@@ -1487,18 +1487,18 @@ inline void ExtraInfoUnion::setMagicSpring(short id, bool full)
 // Native get_pyramid_spell/set_pyramid publics both name the SpellID enum;
 // ESpellId is that domain here, unlike the legacy int alias SpellID.
 DC_ADDRESS(0x09c864, 0xa)
-inline ESpellId ExtraInfoUnion::getPyramidSpell() const { return ESpellId(m_pyramidInfo.m_spell); }
+inline ESpellId ExtraInfoUnion::getPyramidSpell() const { return ESpellId(m_pyramidInfo.spell); }
 
 DC_ADDRESS(0x09c870, 0x6)
-inline bool ExtraInfoUnion::pyramidIsGuarded() const { return m_pyramidInfo.m_guarded; }
+inline bool ExtraInfoUnion::pyramidIsGuarded() const { return m_pyramidInfo.guarded; }
 
 // E:\gamedcs\MapCell.h:1056
 VA(0x004c2330, 0x27)
 DC_ADDRESS(0x09c878, 0x20)
 inline void ExtraInfoUnion::setPyramid(bool guards, ESpellId newSpell)
 {
-    m_pyramidInfo.m_guarded = guards;
-    m_pyramidInfo.m_spell = newSpell;
+    m_pyramidInfo.guarded = guards;
+    m_pyramidInfo.spell = newSpell;
 }
 
 // All four scholar reward fields are signed.

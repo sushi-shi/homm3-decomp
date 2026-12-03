@@ -1059,10 +1059,10 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
 
     case PYRAMID:
         legacy.m_value = cell->m_extraInfo;
-        cell->m_pyramidInfo.m_guarded = legacy.m_pyramidInfo.m_guarded;
+        cell->m_pyramidInfo.guarded = legacy.m_pyramidInfo.m_guarded;
         cell->m_cellVisitedInfo.m_visited =
             legacy.m_pyramidInfo.m_visitedBits;
-        cell->m_pyramidInfo.m_spell = legacy.m_pyramidInfo.m_spell;
+        cell->m_pyramidInfo.spell = legacy.m_pyramidInfo.m_spell;
         break;
 
     case TREASURE_CHEST:
