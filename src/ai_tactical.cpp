@@ -1983,7 +1983,7 @@ long type_AI_spellcaster::getHypnotizeValue(const army* enemy, type_enchant_data
             continue;
         if (enemyRow->is(creatureImmobilized))
             continue;
-        if (!gpCombatManager->cell[enemyRow->gridIndex].m_validMove)
+        if (!gpCombatManager->cell[enemyRow->gridIndex].bValidMove)
             continue;
         total = max(getTraitorValue(enemy, enemyRow), total);
     }

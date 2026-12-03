@@ -621,7 +621,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
                    && i == thisArmy->gridIndex
                        + thisArmy->offsetToFront(-1)) {
             m_curDrawGridShade[i] = 1;
-        } else if (cell[i].m_validMove || cell[i].front_move) {
+        } else if (cell[i].bValidMove || cell[i].front_move) {
             if (cell[i].hasArmy()) {
                 if (cell[i].getArmy()->getOwningSide()
                         != thisArmy->getControllingSide())

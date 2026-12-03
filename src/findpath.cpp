@@ -829,13 +829,13 @@ unsigned char searchArray::validMoveAdjacent(const army* currentArmy, int hex)
     for (long i = 0; i < COMBAT_DIRECTION_COUNT; i++) {
         int adjacent = gpCombatManager->m_adjacentCells[hex][i];
         if (combatManager::validHex(adjacent)
-            && gpCombatManager->cell[adjacent].m_validMove
+            && gpCombatManager->cell[adjacent].bValidMove
             && !isMoat(adjacent))
             return 1;
         if (currentArmy->is(creatureDoubleWide)) {
             adjacent -= currentArmy->offsetToFront(-1);
             if (combatManager::validHex(adjacent)
-                && gpCombatManager->cell[adjacent].m_validMove
+                && gpCombatManager->cell[adjacent].bValidMove
                 && !isMoat(adjacent))
                 return 1;
         }
@@ -891,14 +891,14 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
                 && (!inPlacementPhase
                     || !gpCombatManager->isOutsidePlacementBoundry(
                             currentGroup, i))) {
-            gpCombatManager->cell[i].m_validMove = 1;
+            gpCombatManager->cell[i].bValidMove = 1;
             if (thisArmy->is(creatureDoubleWide) && !thisArmy->is(creatureSiegeWeapon)) {
                 long second = i + thisArmy->offsetToFront(-1);
                 if (!gpCombatManager->inInvisibleColumn(second)) {
                     if (inPlacementPhase
                             && gpCombatManager->isOutsidePlacementBoundry(
                                     currentGroup, second))
-                        gpCombatManager->cell[i].m_validMove = 0;
+                        gpCombatManager->cell[i].bValidMove = 0;
                     else
                         gpCombatManager->cell[second].front_move = 1;
                 }
@@ -913,10 +913,10 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
         for (long j = 0; j < gpCombatManager->numArmies[other]; j++, enemy++) {
             if (!enemy->is(creatureImmobilized)
                     && enemy->armyType != eCreatureArrowTower) {
-                gpCombatManager->cell[enemy->gridIndex].m_validMove = 1;
+                gpCombatManager->cell[enemy->gridIndex].bValidMove = 1;
                 if (enemy->is(creatureDoubleWide))
                     gpCombatManager->cell[enemy->getSecondGridIndex()]
-                            .m_validMove = 1;
+                            .bValidMove = 1;
             }
         }
     }
@@ -937,12 +937,12 @@ void searchArray::markTeleport(const army* currentArmy, long currentGroup)
         if (!gpCombatManager->inInvisibleColumn(hex)
                 && currentArmy->canFit(hex, 0, NULL)
                 && gpCombatManager->isValidTeleport(currentArmy, hex)) {
-            gpCombatManager->cell[hex].m_validMove = 1;
+            gpCombatManager->cell[hex].bValidMove = 1;
             cell->flight_cost = 0;
             cell->cost = 1;
             cell->visited = 1;
         } else {
-            gpCombatManager->cell[hex].m_validMove = 0;
+            gpCombatManager->cell[hex].bValidMove = 0;
             cell->visited = 0;
         }
     }
@@ -1056,9 +1056,9 @@ void searchArray::markEnemy(long hex, long cost)
 {
     hexcell* combatCell = &gpCombatManager->cell[hex];
     pathCell* cell = getHex(hex);
-    if (combatCell->m_validMove && cell->cost <= cost)
+    if (combatCell->bValidMove && cell->cost <= cost)
         return;
-    combatCell->m_validMove = 1;
+    combatCell->bValidMove = 1;
     cell->cost = static_cast<unsigned short>(cost);
 }
 
@@ -1130,7 +1130,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
     }
 
     for (long clearHex = 0; clearHex < COMBAT_GRID_CELLS; clearHex++) {
-        gpCombatManager->cell[clearHex].m_validMove = 0;
+        gpCombatManager->cell[clearHex].bValidMove = 0;
         gpCombatManager->cell[clearHex].front_move = 0;
     }
 

@@ -84,9 +84,9 @@ public:
     // ai_tactical's get_hypnotize_value (0x43a500) skips any stack
     // whose gridIndex cell has it clear, right after seeding the
     // search. DC name bValidMove (hexcell@74).
-    unsigned char m_validMove;       // +0x4a
+    unsigned char bValidMove;       // +0x4a
     // Set for the TAIL hex of a two-hex stack while its anchor hex gets
-    // m_validMove: searchArray::SeedCombatPosition (0x4b2da0) marks the two
+    // bValidMove: searchArray::SeedCombatPosition (0x4b2da0) marks the two
     // halves through the two different bytes. Name pending a writer.
     unsigned char front_move;       // +0x4b
     unsigned char mouse_shaded;

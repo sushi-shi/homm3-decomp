@@ -1018,7 +1018,7 @@ void combatManager::markMultiheadedEnemy(const army* ourArmy, const army* enemy,
             continue;
         if (estimate.simulated && other->getTotalHitPoints(true) == 0)
             continue;
-        if (!cell[other->gridIndex].m_validMove)
+        if (!cell[other->gridIndex].bValidMove)
             continue;
         const pathCell* pathHex = currentSearchArray->getHex(other->gridIndex);
         if (pathHex->cost > enemy->getSpeed())
@@ -1098,7 +1098,7 @@ void combatManager::markEnemyAttacks(const army* ourArmy, long* enemyAttacks, lo
             if (friendly->armyType == eCreatureArrowTower)
                 continue;
             const pathCell* pathHex = gpSearchArray->getHex(friendly->gridIndex);
-            if (cell[friendly->gridIndex].m_validMove
+            if (cell[friendly->gridIndex].bValidMove
                     && pathHex->cost <= enemy->getSpeed())
                 break;
         }
@@ -1781,7 +1781,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
 
         long change = 0;
         unsigned char isBlockingAction = 0;
-        if (cell[enemy->gridIndex].m_validMove
+        if (cell[enemy->gridIndex].bValidMove
                 && (gpGame->m_setup.difficulty >= 2 || IsHuman[ourGroup])
                 && !currentArmy->cannotAttack()
                 && !enemy->is(creatureMultiHeaded)) {
@@ -2357,7 +2357,7 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
                 continue;
             if (meleeOnly && theirs->expected_move_order >= ours->expected_move_order)
                 continue;
-            if (!shooter && !cell[theirs->gridIndex].m_validMove)
+            if (!shooter && !cell[theirs->gridIndex].bValidMove)
                 continue;
             if (data->simulated && theirs->getTotalHitPoints(true) == 0)
                 continue;

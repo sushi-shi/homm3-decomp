@@ -3291,7 +3291,7 @@ void army::getBerserkTargets(std::vector<army*>& armies) const
             if (canShootTarget) {
                 value = combatManager::getDistance(gridIndex, target->gridIndex);
             } else {
-                if (!gpCombatManager->cell[target->gridIndex].m_validMove)
+                if (!gpCombatManager->cell[target->gridIndex].bValidMove)
                     continue;
                 value = gpSearchArray->getHex(target->gridIndex)->cost;
             }

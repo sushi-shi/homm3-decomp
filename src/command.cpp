@@ -420,7 +420,7 @@ void combatManager::setCombatDirections(int hex)
         firstHex = m_adjacentCells[hex][targetIndex];
         if (!validHex(firstHex))
             continue;
-        firstIsValid = cell[firstHex].m_validMove
+        firstIsValid = cell[firstHex].bValidMove
                 && currentArmy->canFit(firstHex, 0, NULL)
                 && !gpSearchArray->isMoat(firstHex);
         if (firstIsValid && currentArmy->is(creatureDoubleWide)
@@ -438,7 +438,7 @@ void combatManager::setCombatDirections(int hex)
             continue;
 
         secondHex = firstHex - currentArmy->offsetToFront(-1);
-        secondIsValid = cell[secondHex].m_validMove
+        secondIsValid = cell[secondHex].bValidMove
                 && currentArmy->canFit(secondHex, 0, NULL)
                 && !gpSearchArray->isMoat(secondHex);
         if (secondIsValid && currentArmy->is(creatureDoubleWide)
@@ -1453,7 +1453,7 @@ int combatManager::getCommand(int newIndex)
         gpSearchArray->seedCombatPosition(currentArmy, m_currentSide,
                                           currentArmy->m_monInfo.speed,
                                           m_creaturePlacement, -1);
-        if (cell[newIndex].m_validMove || cell[newIndex].front_move)
+        if (cell[newIndex].bValidMove || cell[newIndex].front_move)
             return (currentArmy->is(creatureFlyingArmy)) ? SELECT_FLY
                                                          : SELECT_MOVE;
     }
