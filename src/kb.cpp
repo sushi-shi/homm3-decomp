@@ -3333,7 +3333,7 @@ static unsigned char loadGameData()
         return 0;
     if (!initializeCustomCampaignText())
         return 0;
-    if (!initializeSeerHutText())
+    if (!InitializeSeerHutText())
         return 0;
     if (!initializeMineEventText())
         return 0;

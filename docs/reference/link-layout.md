@@ -92,7 +92,7 @@ after `terrain.h`.
   initializer (0x56bd90), `TSeerHutTextColumn`'s and `TSeerHutQuestText`'s
   members, the `g_seerHutTextA` (0x56c030) and `g_seerHutNames` (0x56c080)
   initializers, `loadSeerHutTextColumn` (0x56c120), the `g_seerHutNameList`
-  reference initializer (0x56c3d0), `initializeSeerHutText` (0x56c3e0),
+  reference initializer (0x56c3d0), `InitializeSeerHutText` (0x56c3e0),
   guard 0x56c570. This tree's `seerhuttext`.
 - Object B, 0x56c590..0x574e4f: mask run, `joinTextList` (0x56c960) and
   the quest classes, guard 0x574e30. This tree's `seerhut`.

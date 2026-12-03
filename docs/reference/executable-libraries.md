@@ -302,7 +302,7 @@ Open items, in the order they block a byte-identical link:
   placement operations with their pattern tables (0x55ed70.., 0x55f2f0..)
   and the line walker (0x4f9f00.., with rmg_support's pattern table) are
   their own units since 2026-10-09. Two more interleavings: seerhuttext's 0x56c120/0x56c960
-  around seerhut's `initializeSeerHutText` (0x56c3e0; Dreamcast places it in
+  around seerhut's `InitializeSeerHutText` (0x56c3e0; Dreamcast places it in
   seerhut.cpp, so the two units are probably one object), and
   singleselectionwindow's 0x576e00/0x576e80 inside singleselectionpopups' run.
   The victor units follow retail's member pull order except the PCX kernels,

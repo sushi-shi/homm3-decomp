@@ -12,7 +12,7 @@
 #include "seerrewardtype.h"
 
 // E:\gamedcs\seerhut.cpp:50; native ?InitializeSeerHutText@@YA_NXZ.
-bool initializeSeerHutText();
+bool InitializeSeerHutText();
 
 class hero;
 class NewmapCell;
