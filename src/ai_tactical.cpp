@@ -1223,8 +1223,8 @@ long type_AI_spellcaster::getDefenseBoostValue(const army* ourArmy, const army* 
                 < ourArmy->m_monInfo.hitPoints)
             return 0;
     }
-    if ((melee_enemies[ourArmy->index].m_totalDamage
-                + ranged_enemies[ourArmy->index].m_totalDamage) * estimate.rounds_left
+    if ((melee_enemies[ourArmy->index].total_damage
+                + ranged_enemies[ourArmy->index].total_damage) * estimate.rounds_left
             + ourArmy->m_topCreatureDamage < ourArmy->m_monInfo.hitPoints)
         return 0;
     double scale = getDuration(duration, 0);
@@ -1237,7 +1237,7 @@ DC_ADDRESS(0x03ec10, 0x124)
 MAC_ADDRESS(0x0403c0, 0x5a0)
 long type_AI_spellcaster::getDefenseSkillValue(const army* ourArmy, long duration, long bonus) const
 {
-    const army* enemy = worst_enemies[ourArmy->index].m_enemy;
+    const army* enemy = worst_enemies[ourArmy->index].enemy;
     if (!enemy)
         return 0;
     army testArmy = *ourArmy;
@@ -1309,11 +1309,11 @@ DC_ADDRESS(0x03ef90, 0xf0)
 MAC_ADDRESS(0x040c70, 0xd4)
 long type_AI_spellcaster::getAirShieldValue(const army* ourArmy, type_enchant_data caster) const
 {
-    const army* enemy = ranged_enemies[ourArmy->index].m_enemy;
+    const army* enemy = ranged_enemies[ourArmy->index].enemy;
     if (enemy == NULL)
         return 0;
-    long melee = melee_enemies[ourArmy->index].m_totalDamage;
-    long ranged = ranged_enemies[ourArmy->index].m_totalDamage;
+    long melee = melee_enemies[ourArmy->index].total_damage;
+    long ranged = ranged_enemies[ourArmy->index].total_damage;
     double increase = static_cast<double>(ranged + melee)
         / static_cast<double>(ranged * akSpellTraits[eSpellAirShield].m_mastery_bonus[caster.mastery] / 100
                               + melee);
@@ -1325,11 +1325,11 @@ DC_ADDRESS(0x03f080, 0xd6)
 MAC_ADDRESS(0x040d44, 0xd4)
 long type_AI_spellcaster::getShieldValue(const army* ourArmy, type_enchant_data caster) const
 {
-    const army* enemy = melee_enemies[ourArmy->index].m_enemy;
+    const army* enemy = melee_enemies[ourArmy->index].enemy;
     if (enemy == NULL)
         return 0;
-    long ranged = ranged_enemies[ourArmy->index].m_totalDamage;
-    long melee = melee_enemies[ourArmy->index].m_totalDamage;
+    long ranged = ranged_enemies[ourArmy->index].total_damage;
+    long melee = melee_enemies[ourArmy->index].total_damage;
     double increase = static_cast<double>(melee + ranged)
         / static_cast<double>(melee * akSpellTraits[eSpellShield].m_mastery_bonus[caster.mastery] / 100
                               + ranged);
@@ -1866,10 +1866,10 @@ long type_AI_spellcaster::getCounterstrokeValue(const army* ourArmy, type_enchan
         return 0;
     long bonus = akSpellTraits[eSpellCounterstrike].m_mastery_bonus[caster.mastery];
     // DC 0x40692 retains min.
-    long extra = min(melee_enemies[ourArmy->index].m_count - mult, bonus);
+    long extra = min(melee_enemies[ourArmy->index].count - mult, bonus);
     if (extra <= 0)
         return 0;
-    const army* target = melee_enemies[ourArmy->index].m_enemy;
+    const army* target = melee_enemies[ourArmy->index].enemy;
     if (target == NULL)
         return 0;
     long ourHits = ourArmy->getTotalHitPoints(false);
@@ -1898,13 +1898,13 @@ long type_AI_spellcaster::getFireShieldValue(const army* ourArmy, type_enchant_d
 {
     if (win_likely)
         return 0;
-    long count = melee_enemies[ourArmy->index].m_count;
+    long count = melee_enemies[ourArmy->index].count;
     long amount = caster.getMasteryValue();
     if (ourArmy->armyType == eCreatureEfreetSultan)
         amount -= 20;
     if (amount <= 0)
         return 0;
-    const army* target = melee_enemies[ourArmy->index].m_enemy;
+    const army* target = melee_enemies[ourArmy->index].enemy;
     if (!target || target->is(creatureImmuneToFireSpells))
         return 0;
     long reflected = target->getAverageDamage(*ourArmy, false,
@@ -2645,11 +2645,11 @@ void type_AI_spellcaster::setMeleeEnemies()
         const army* target = ourArmy->getAITarget();
         if (!target || ourArmy->canShoot(NULL) || ourArmy->getAITargetTime() > 1)
             continue;
-        melee_enemies[i].m_enemy = target;
+        melee_enemies[i].enemy = target;
         long damage = target->getAverageDamage(*ourArmy, false, target->numTroops, false, 0);
-        melee_enemies[i].m_damage = damage;
-        melee_enemies[i].m_totalDamage = damage;
-        melee_enemies[i].m_count = 1;
+        melee_enemies[i].damage = damage;
+        melee_enemies[i].total_damage = damage;
+        melee_enemies[i].count = 1;
     }
 }
 
@@ -2660,7 +2660,7 @@ void type_AI_spellcaster::setWorstEnemies()
 {
     for (long i = 0; i < gpCombatManager->numArmies[m_side]; i++) {
         worst_enemies[i] = melee_enemies[i];
-        if (ranged_enemies[i].m_damage > worst_enemies[i].m_damage)
+        if (ranged_enemies[i].damage > worst_enemies[i].damage)
             worst_enemies[i] = ranged_enemies[i];
     }
 }
@@ -2673,11 +2673,11 @@ void type_AI_spellcaster::addEnemy(type_AI_enemy_data& sum, const army* ourArmy,
                                  const army* enemy, bool ranged)
 {
     long damage = enemy->getAverageDamage(*ourArmy, ranged, enemy->numTroops, false, 0);
-    sum.m_count++;
-    sum.m_totalDamage += damage;
-    if (damage > sum.m_damage) {
-        sum.m_damage = damage;
-        sum.m_enemy = enemy;
+    sum.count++;
+    sum.total_damage += damage;
+    if (damage > sum.damage) {
+        sum.damage = damage;
+        sum.enemy = enemy;
     }
     enemy_can_attack |= 1 << enemy->index;
 }
@@ -2709,7 +2709,7 @@ void type_AI_spellcaster::findEnemyAttacks()
         if (ourArmy->armyType == eCreatureArrowTower)
             continue;
         army* enemy = &gpCombatManager->Armies[m_enemySide][0];
-        const army* meleeEnemy = melee_enemies[i].m_enemy;
+        const army* meleeEnemy = melee_enemies[i].enemy;
         for (long j = 0; j < gpCombatManager->numArmies[m_enemySide]; j++, enemy++) {
             if (enemy->cannotAttack())
                 continue;

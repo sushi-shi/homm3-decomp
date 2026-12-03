@@ -21,10 +21,10 @@ struct pathCell;
 // whole 0x140-byte block cleared by one rep stosd of 0x50 dwords.
 struct type_AI_enemy_data {
 public:
-    const army* m_enemy;  // +0x00
-    long m_damage;  // +0x04
-    long m_count;  // +0x08
-    long m_totalDamage;  // +0x0c
+    const army* enemy;  // +0x00
+    long damage;  // +0x04
+    long count;  // +0x08
+    long total_damage;  // +0x0c
 };
 
 // The 0..3 rungs of that index. Byte-proven as a domain by
