@@ -544,9 +544,9 @@ void THillFortWindow::HandleClick(message& msg)
             TViewArmyWindow viewArmy(creature, 0x77, 0x20, !rightClick);
             viewArmy.centerWindow(-1, -1);
             if (rightClick)
-                viewArmy.quickView();
+                viewArmy.QuickView();
             else
-                viewArmy.doModal();
+                viewArmy.DoModal();
         }
         break;
     }

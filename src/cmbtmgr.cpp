@@ -3127,9 +3127,9 @@ void combatManager::viewArmy(army* thisArmy, int isQuickView)
         TViewArmyWindow* view = new TViewArmyWindow(
             thisArmy, x, y, static_cast<unsigned char>(!isQuickView));
         if (isQuickView) {
-            view->quickView();
+            view->QuickView();
         } else {
-            view->doModal();
+            view->DoModal();
             if (gpWindowManager->dialogReturn == TViewArmyWindow::OK_ID) {
                 initiateSpell(
                     static_cast<ESpellId>(thisArmy->m_faerieDragonSpell), 1); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */

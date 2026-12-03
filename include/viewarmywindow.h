@@ -42,8 +42,8 @@ public:
                     unsigned char showDismiss, unsigned char showOk,
                     unsigned char groupAlignments);
     virtual ~TViewArmyWindow();
-    void doModal();
-    void quickView();
+    void DoModal();
+    void QuickView();
     virtual int windowHandler(message& msg);
 
 private:
@@ -83,24 +83,24 @@ private:
 
     // Original declaration order from both complete DC class records,
     // 0x1a93/0x4aff. Bodies and named source-call boundaries remain in the TU.
-    void createBackgroundWidget(const hero* this_hero);
-    void createNameWidget(const char* name);
-    void createPortraitWidget(const char* sprite_name, TTownType town_type, int count);
-    void createAttackWidget(int normal_attack_skill, int current_attack_skill);
-    void createDefenseWidget(int normal_defense_skill, int current_defense_skill);
-    void createDamageWidget(const TCreatureTypeTraits& traits, const hero* our_hero);
-    void createShotsWidget(const TCreatureTypeTraits& traits,
+    void create_background_widget(const hero* this_hero);
+    void create_name_widget(const char* name);
+    void create_portrait_widget(const char* sprite_name, TTownType town_type, int count);
+    void create_attack_widget(int normal_attack_skill, int current_attack_skill);
+    void create_defense_widget(int normal_defense_skill, int current_defense_skill);
+    void create_damage_widget(const TCreatureTypeTraits& traits, const hero* our_hero);
+    void create_shots_widget(const TCreatureTypeTraits& traits,
                            int normal_shots, int current_shots);
-    void createHitpointsWidget(int normal_hitpoints, int current_hitpoints);
-    void createHitpointsLeftWidget(int hitpoints_left);
-    void createSpeedWidget(int normal_speed, int current_speed);
-    void createMoraleWidget(int new_morale);
-    void createLuckWidget(int new_luck);
-    void createSpellInfluenceWidgets(const army* this_army);
-    void createOkWidget();
-    void createUpgradeWidget();
-    void createDismissWidget();
-    void createRolloverWidget();
+    void create_hitpoints_widget(int normal_hitpoints, int current_hitpoints);
+    void create_hitpoints_left_widget(int hitpoints_left);
+    void create_speed_widget(int normal_speed, int current_speed);
+    void create_morale_widget(int new_morale);
+    void create_luck_widget(int new_luck);
+    void create_spell_influence_widgets(const army* this_army);
+    void create_ok_widget();
+    void create_upgrade_widget();
+    void create_dismiss_widget();
+    void create_rollover_widget();
     int convertID2HelpID(int id) const;
 
     // Dreamcast ArmyType; DC CodeView proves TCreatureType and retail
@@ -108,7 +108,7 @@ private:
     TCreatureType ArmyType;
     int ArmySize;
     // Inferred helpers; no native record. The combat constructor passes the
-    // morale to its description through getMorale(), and createLuckWidget
+    // morale to its description through getMorale(), and create_luck_widget
     // limits getLuck(): retail holds both values the way an inlined getter's
     // result is held (TViewArmyWindow constructor 97.80 -> 99.02).
     int getMorale() const { return morale; }

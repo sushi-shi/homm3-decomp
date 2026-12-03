@@ -6815,9 +6815,9 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
         &group, iarmy, this_hero, this_town, x, y, upgradeToType, show_dismiss,
         !isQuickView, hasAngelicAlliance);
     if (isQuickView) {
-        viewArmyWindow->quickView();
+        viewArmyWindow->QuickView();
     } else {
-        viewArmyWindow->doModal();
+        viewArmyWindow->DoModal();
         switch (gpWindowManager->dialogReturn) {
         case TViewArmyWindow::DISMISS_ID:
             group.dismiss(iarmy);

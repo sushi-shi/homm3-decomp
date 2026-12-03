@@ -1642,9 +1642,9 @@ void type_sacrifice_window::creatureClick(
                 static_cast<unsigned char>(!right_click));
             viewArmyWindow.centerWindow(-1, -1);
             if (right_click)
-                viewArmyWindow.quickView();
+                viewArmyWindow.QuickView();
             else
-                viewArmyWindow.doModal();
+                viewArmyWindow.DoModal();
         }
     } else {
         if (current_creature.m_group >= 0) {
@@ -1992,9 +1992,9 @@ void type_skeleton_window::creatureClick(
                 static_cast<unsigned char>(!right_click));
             viewArmyWindow.centerWindow(-1, -1);
             if (right_click)
-                viewArmyWindow.quickView();
+                viewArmyWindow.QuickView();
             else
-                viewArmyWindow.doModal();
+                viewArmyWindow.DoModal();
         }
     } else if (selected_group < 0) {
         selected_index = slot;

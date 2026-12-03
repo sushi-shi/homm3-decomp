@@ -825,9 +825,9 @@ int recruitUnit::main(message& msg)
                     TViewArmyWindow view_army_window(
                         MonType1, 0x77, 0x20, !rightClick);
                     if (rightClick)
-                        view_army_window.quickView();
+                        view_army_window.QuickView();
                     else
-                        view_army_window.doModal();
+                        view_army_window.DoModal();
                 }
                 break;
 
@@ -843,9 +843,9 @@ int recruitUnit::main(message& msg)
                     TViewArmyWindow view_army_window(
                         MonType2, 0x77, 0x20, !rightClick);
                     if (rightClick)
-                        view_army_window.quickView();
+                        view_army_window.QuickView();
                     else
-                        view_army_window.doModal();
+                        view_army_window.DoModal();
                 }
                 break;
 
@@ -861,9 +861,9 @@ int recruitUnit::main(message& msg)
                     TViewArmyWindow view_army_window(
                         MonType3, 0x77, 0x20, !rightClick);
                     if (rightClick)
-                        view_army_window.quickView();
+                        view_army_window.QuickView();
                     else
-                        view_army_window.doModal();
+                        view_army_window.DoModal();
                 }
                 break;
 
@@ -879,9 +879,9 @@ int recruitUnit::main(message& msg)
                     TViewArmyWindow view_army_window(
                         MonType4, 0x77, 0x20, !rightClick);
                     if (rightClick)
-                        view_army_window.quickView();
+                        view_army_window.QuickView();
                     else
-                        view_army_window.doModal();
+                        view_army_window.DoModal();
                 }
                 break;
             }

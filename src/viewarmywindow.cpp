@@ -130,25 +130,25 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
 
     Widgets.reserve(NWIDGETS);
 
-    createBackgroundWidget(this_army->getController());
+    create_background_widget(this_army->getController());
 
     // DC line 70 calls army::GetName; its canonical inline definition owns
     // the singular/plural lookup and invalid-type fallback.
-    createNameWidget(this_army->getName());
+    create_name_widget(this_army->getName());
 
-    createPortraitWidget(stackTraits->m_sprite_name,
+    create_portrait_widget(stackTraits->m_sprite_name,
                            static_cast<TTownType>(stackTraits->townType), this_army->numTroops); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-    createAttackWidget(typeTraits.attackSkill, attack);
-    createDefenseWidget(typeTraits.defenseSkill, defense);
-    createShotsWidget(*stackTraits, typeTraits.numShots,
+    create_attack_widget(typeTraits.attackSkill, attack);
+    create_defense_widget(typeTraits.defenseSkill, defense);
+    create_shots_widget(*stackTraits, typeTraits.numShots,
                         stackTraits->numShots);
-    createDamageWidget(*stackTraits, this_army->getController());
-    createHitpointsWidget(typeTraits.hitPoints, stackTraits->hitPoints);
-    createHitpointsLeftWidget(stackTraits->hitPoints
+    create_damage_widget(*stackTraits, this_army->getController());
+    create_hitpoints_widget(typeTraits.hitPoints, stackTraits->hitPoints);
+    create_hitpoints_left_widget(stackTraits->hitPoints
                                  - this_army->residualDamage);
-    createSpeedWidget(typeTraits.speed, this_army->getSpeed());
+    create_speed_widget(typeTraits.speed, this_army->getSpeed());
 
-    createMoraleWidget(this_army->getMorale(0));
+    create_morale_widget(this_army->getMorale(0));
 
     int side = this_army->getOwningSide();
     hero* thisHero = this_army->getOwner();
@@ -172,13 +172,13 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
     // morale description then read iMorale directly: retail holds that value
     // as an inlined getter's result (docs/vc6/regalloc.md, 3a-1), and with
     // getMorale() there the DC order is 98.57 and the branch-first order
-    // 98.40. createLuckWidget reads the luck through getLuck() for its limit
+    // 98.40. create_luck_widget reads the luck through getLuck() for its limit
     // (98.57 -> 99.02).
     // Measured and rejected at that state: getLuck() as the luck
     // description's argument (94.92), a luck or magic-terrain local before
     // that call (98.47, 98.69), getMorale() or the parameter inside
-    // createMoraleWidget (98.38..98.54), the parameter inside
-    // createLuckWidget (98.79).
+    // create_morale_widget (98.38..98.54), the parameter inside
+    // create_luck_widget (98.79).
     // Residual: retail loads iLuck into EAX before the luck description's
     // other arguments, and the luck limit's three temporaries are stored in
     // another order.
@@ -189,20 +189,20 @@ TViewArmyWindow::TViewArmyWindow(const army* this_army, int x0, int y0,
         enemyHero, enemies, gpCombatManager->m_magicTerrain,
         groupAlignments);
 
-    createLuckWidget(this_army->getLuck(0));
+    create_luck_widget(this_army->getLuck(0));
     luck_help += group->getLuckDescription(
         ArmyType, luck, thisHero, ourTown,
         enemyHero, enemies, gpCombatManager->m_magicTerrain);
 
-    createSpellInfluenceWidgets(this_army);
+    create_spell_influence_widgets(this_army);
     if (show_ok)
-        createOkWidget();
+        create_ok_widget();
 
     // Complete places the rollover before the Faerie Dragon action slot;
     // retail calls this builder before the button/blurb branch. The older
     // DC rows 113/114 instead put its blurb before create_rollover_widget.
     // WindowHandler retains this widget to retarget its text.
-    createRolloverWidget();
+    create_rollover_widget();
 
     // The bottom-left action slot: the Faerie Dragon's own cast button
     // when it is this side's turn and the stack still has its spell,
@@ -282,45 +282,45 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
 
     Widgets.reserve(NWIDGETS);
 
-    createBackgroundWidget(thisHero);
+    create_background_widget(thisHero);
 
     // DC line 159 passes the literal 2 to GetArmyName for a plural name.
-    createNameWidget(GetArmyName(ArmyType, 2));
+    create_name_widget(GetArmyName(ArmyType, 2));
 
     int townType = gpGame->getAlignment(ArmyType);
-    createPortraitWidget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+    create_portrait_widget(traits.m_sprite_name, static_cast<TTownType>(townType), /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
                            group->numTroops[iarmy]);
 
     if (thisHero)
         thisHero->applyCreatureStatBonuses(ArmyType, &traits);
 
-    createAttackWidget(typeTraits->attackSkill, traits.attackSkill);
-    createDefenseWidget(typeTraits->defenseSkill, traits.defenseSkill);
-    createShotsWidget(traits, traits.numShots, traits.numShots);
-    createDamageWidget(traits, thisHero);
-    createHitpointsWidget(typeTraits->hitPoints, traits.hitPoints);
-    createSpeedWidget(typeTraits->speed, traits.speed);
+    create_attack_widget(typeTraits->attackSkill, traits.attackSkill);
+    create_defense_widget(typeTraits->defenseSkill, traits.defenseSkill);
+    create_shots_widget(traits, traits.numShots, traits.numShots);
+    create_damage_widget(traits, thisHero);
+    create_hitpoints_widget(typeTraits->hitPoints, traits.hitPoints);
+    create_speed_widget(typeTraits->speed, traits.speed);
 
-    createMoraleWidget(group->getArmyMorale(
+    create_morale_widget(group->getArmyMorale(
         iarmy, thisHero, thisTown, -1, groupAlignments, 0));
     morale_help = group->getMoraleDescription(
         ArmyType, morale, thisHero, thisTown,
         NULL, NULL, -1, groupAlignments);
 
-    createLuckWidget(group->getArmyLuck(iarmy, thisHero, thisTown, -1, 1));
+    create_luck_widget(group->getArmyLuck(iarmy, thisHero, thisTown, -1, 1));
     luck_help = group->getLuckDescription(
         ArmyType, luck, thisHero, thisTown,
         NULL, NULL, -1);
 
     if (showOk)
-        createOkWidget();
+        create_ok_widget();
 
     if (upgrade != -1) {
-        createUpgradeWidget();
+        create_upgrade_widget();
         ShowingUpgradeButton = 1;
     }
     if (showDismiss) {
-        createDismissWidget();
+        create_dismiss_widget();
         ShowingDismissButton = 1;
     } else if (upgrade == -1 && traits.special_ability) {
         Widgets.push_back(new textWidget(
@@ -328,7 +328,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
             font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     }
 
-    createRolloverWidget();
+    create_rollover_widget();
 
     MEMSET_LOCAL(Influence, -1, sizeof(Influence), 3, i);
 
@@ -371,21 +371,21 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
 
     // No hero owns a bare creature type, so the plate takes the local
     // player's colours unconditionally.
-    createBackgroundWidget(NULL);
-    createNameWidget(traits->m_plural_name);
+    create_background_widget(NULL);
+    create_name_widget(traits->m_plural_name);
 
     int townType = gpGame->getAlignment(army_type);
-    createPortraitWidget(traits->m_sprite_name, static_cast<TTownType>(townType), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+    create_portrait_widget(traits->m_sprite_name, static_cast<TTownType>(townType), 0); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
 
-    createAttackWidget(traits->attackSkill, traits->attackSkill);
-    createDefenseWidget(traits->defenseSkill, traits->defenseSkill);
-    createShotsWidget(*traits, traits->numShots, traits->numShots);
-    createDamageWidget(*traits, NULL);
-    createHitpointsWidget(traits->hitPoints, traits->hitPoints);
-    createSpeedWidget(traits->speed, traits->speed);
+    create_attack_widget(traits->attackSkill, traits->attackSkill);
+    create_defense_widget(traits->defenseSkill, traits->defenseSkill);
+    create_shots_widget(*traits, traits->numShots, traits->numShots);
+    create_damage_widget(*traits, NULL);
+    create_hitpoints_widget(traits->hitPoints, traits->hitPoints);
+    create_speed_widget(traits->speed, traits->speed);
 
     if (show_ok)
-        createOkWidget();
+        create_ok_widget();
 
     if (traits->special_ability) {
         Widgets.push_back(new textWidget(
@@ -393,7 +393,7 @@ TViewArmyWindow::TViewArmyWindow(int army_type, int x0, int y0,
             font::WHITE, -1, font::LEFT_JUSTIFIED, 0, 8));
     }
 
-    createRolloverWidget();
+    create_rollover_widget();
 
     int i;
     MEMSET(Influence, -1, sizeof(Influence), i);
@@ -459,7 +459,7 @@ int TViewArmyWindow::convertID2HelpID(int id) const
 // HillFortWindow's right-click path invokes the common quick-view wrapper.
 DC_ADDRESS(0x191764, 0x40)
 MAC_ADDRESS(0x200790, 0x2c)
-void TViewArmyWindow::quickView()
+void TViewArmyWindow::QuickView()
 {
     gpWindowManager->doQuickView(this);
 }
@@ -467,7 +467,7 @@ void TViewArmyWindow::quickView()
 VA(0x005f47f0, 0x5C)
 DC_ADDRESS(0x1917a4, 0x60)
 MAC_ADDRESS(0x2007bc, 0xa8)
-void TViewArmyWindow::doModal()
+void TViewArmyWindow::DoModal()
 {
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
         GameTime::Get() + VIEW_ARMY_DELAY;
@@ -695,7 +695,7 @@ int viewArmyCastSpellHandler(message& msg)
 // constructors.
 DC_ADDRESS(0x191e08, 0xc2)
 MAC_ADDRESS(0x2010b8, 0x118)
-void TViewArmyWindow::createBackgroundWidget(const hero* this_hero)
+void TViewArmyWindow::create_background_widget(const hero* this_hero)
 {
     bitmapBorder* plate = new bitmapBorder(
         0, 0, 298, 311, BACKGROUND_ID,
@@ -715,7 +715,7 @@ void TViewArmyWindow::createBackgroundWidget(const hero* this_hero)
 
 DC_ADDRESS(0x191ecc, 0x60)
 MAC_ADDRESS(0x2011d0, 0xfc)
-void TViewArmyWindow::createNameWidget(const char* name)
+void TViewArmyWindow::create_name_widget(const char* name)
 {
     Widgets.push_back(new textWidget(
         20, 21, 258, 19, name, "smalfont.fnt",
@@ -734,7 +734,7 @@ void TViewArmyWindow::createNameWidget(const char* name)
 VA(0x005f5060, 0x2D6)
 DC_ADDRESS(0x191f2c, 0x154)
 MAC_ADDRESS(0x2012cc, 0x27c)  // ctor call set + CrBkg table + Verd10B.fnt
-void TViewArmyWindow::createPortraitWidget(const char* sprite_name,
+void TViewArmyWindow::create_portrait_widget(const char* sprite_name,
                                              TTownType town_type, int count)
 {
     Widgets.push_back(new bitmapBorder(
@@ -760,7 +760,7 @@ void TViewArmyWindow::createPortraitWidget(const char* sprite_name,
 VA(0x005f5340, 0x28E)
 DC_ADDRESS(0x192080, 0xde)
 MAC_ADDRESS(0x201548, 0x1f0)  // widget IDs + primary-skill table + format literals
-void TViewArmyWindow::createAttackWidget(int normal_attack_skill,
+void TViewArmyWindow::create_attack_widget(int normal_attack_skill,
                                            int current_attack_skill)
 {
     Widgets.push_back(new textWidget(
@@ -781,7 +781,7 @@ void TViewArmyWindow::createAttackWidget(int normal_attack_skill,
 VA(0x005f55d0, 0x28E)
 DC_ADDRESS(0x192160, 0x10c)
 MAC_ADDRESS(0x201738, 0x1f0)  // widget IDs + primary-skill table + format literals
-void TViewArmyWindow::createDefenseWidget(int normal_defense_skill,
+void TViewArmyWindow::create_defense_widget(int normal_defense_skill,
                                             int current_defense_skill)
 {
     Widgets.push_back(new textWidget(
@@ -814,7 +814,7 @@ void TViewArmyWindow::createDefenseWidget(int normal_defense_skill,
 VA(0x005f5860, 0x2C2)
 DC_ADDRESS(0x19226c, 0x154)
 MAC_ADDRESS(0x201928, 0x270)  // widget IDs + text-record field + "%d - %d"
-void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
+void TViewArmyWindow::create_damage_widget(const TCreatureTypeTraits& traits,
                                            const hero* our_hero)
 {
     Widgets.push_back(new textWidget(
@@ -850,7 +850,7 @@ void TViewArmyWindow::createDamageWidget(const TCreatureTypeTraits& traits,
 VA(0x005f5b30, 0x29D)
 DC_ADDRESS(0x1923c0, 0xf0)
 MAC_ADDRESS(0x201b98, 0x210)  // widget IDs + text-record field + format literals
-void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
+void TViewArmyWindow::create_shots_widget(const TCreatureTypeTraits& traits,
                                           int normal_shots, int current_shots)
 {
     if (traits.attributes & creatureShootingArmy) {
@@ -875,7 +875,7 @@ void TViewArmyWindow::createShotsWidget(const TCreatureTypeTraits& traits,
 VA(0x005f5dd0, 0x297)
 DC_ADDRESS(0x1924b0, 0x122)
 MAC_ADDRESS(0x201da8, 0x204)  // widget IDs + text-record field + format literals
-void TViewArmyWindow::createHitpointsWidget(int normal_hitpoints,
+void TViewArmyWindow::create_hitpoints_widget(int normal_hitpoints,
                                               int current_hitpoints)
 {
     Widgets.push_back(new textWidget(
@@ -898,7 +898,7 @@ void TViewArmyWindow::createHitpointsWidget(int normal_hitpoints,
 VA(0x005f6070, 0x27D)
 DC_ADDRESS(0x1925d4, 0x100)
 MAC_ADDRESS(0x201fac, 0x1e0)  // widget IDs + text-record field + integer format
-void TViewArmyWindow::createHitpointsLeftWidget(int hitpoints_left)
+void TViewArmyWindow::create_hitpoints_left_widget(int hitpoints_left)
 {
     Widgets.push_back(new textWidget(
         154, 142, 122, 17,
@@ -917,7 +917,7 @@ void TViewArmyWindow::createHitpointsLeftWidget(int hitpoints_left)
 VA(0x005f62f0, 0x2BE)
 DC_ADDRESS(0x1926d4, 0x100)
 MAC_ADDRESS(0x20218c, 0x240)  // widget IDs + text-record field + clamped formats
-void TViewArmyWindow::createSpeedWidget(int normal_speed,
+void TViewArmyWindow::create_speed_widget(int normal_speed,
                                           int current_speed)
 {
     Widgets.push_back(new textWidget(
@@ -944,7 +944,7 @@ void TViewArmyWindow::createSpeedWidget(int normal_speed,
 // helper.
 DC_ADDRESS(0x1927d4, 0xb8)
 MAC_ADDRESS(0x2023cc, 0x130)
-void TViewArmyWindow::createMoraleWidget(int new_morale)
+void TViewArmyWindow::create_morale_widget(int new_morale)
 {
     morale = new_morale;
     Widgets.push_back(new iconWidget(
@@ -953,10 +953,10 @@ void TViewArmyWindow::createMoraleWidget(int new_morale)
         limit(-3, morale, 3) + 3, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
 }
 
-// DC shows the same store-then-reload ownership as createMoraleWidget.
+// DC shows the same store-then-reload ownership as create_morale_widget.
 DC_ADDRESS(0x19288c, 0x74)
 MAC_ADDRESS(0x2024fc, 0x130)
-void TViewArmyWindow::createLuckWidget(int new_luck)
+void TViewArmyWindow::create_luck_widget(int new_luck)
 {
     luck = new_luck;
     Widgets.push_back(new iconWidget(
@@ -972,7 +972,7 @@ void TViewArmyWindow::createLuckWidget(int new_luck)
 VA(0x005f65b0, 0x2B5)
 DC_ADDRESS(0x192900, 0x128)
 MAC_ADDRESS(0x20262c, 0x1b0)  // queue iterator arithmetic + SpellInt.def + widget ids
-void TViewArmyWindow::createSpellInfluenceWidgets(const army* this_army)
+void TViewArmyWindow::create_spell_influence_widgets(const army* this_army)
 {
     int widgetX = 127;
     int widgetId = AFFECTING_SPELLS_0_ID;
@@ -1001,7 +1001,7 @@ void TViewArmyWindow::createSpellInfluenceWidgets(const army* this_army)
 VA(0x005f6870, 0x264)
 DC_ADDRESS(0x192a28, 0xae)
 MAC_ADDRESS(0x2027dc, 0x1c4)
-void TViewArmyWindow::createOkWidget()
+void TViewArmyWindow::create_ok_widget()
 {
     Widgets.push_back(new bitmapBorder(
         215, 237, 66, 32, OK_BORDER_ID,
@@ -1020,7 +1020,7 @@ void TViewArmyWindow::createOkWidget()
 VA(0x005f6ae0, 0x265)
 DC_ADDRESS(0x192ad8, 0x66)
 MAC_ADDRESS(0x2029a0, 0x1ac)
-void TViewArmyWindow::createUpgradeWidget()
+void TViewArmyWindow::create_upgrade_widget()
 {
     Widgets.push_back(new bitmapBorder(
         74, 236, 48, 34, -1,
@@ -1038,7 +1038,7 @@ void TViewArmyWindow::createUpgradeWidget()
 VA(0x005f6d50, 0x265)
 DC_ADDRESS(0x192b40, 0x9c)
 MAC_ADDRESS(0x202b4c, 0x1ac)
-void TViewArmyWindow::createDismissWidget()
+void TViewArmyWindow::create_dismiss_widget()
 {
     Widgets.push_back(new bitmapBorder(
         19, 236, 48, 34, -1,
@@ -1055,7 +1055,7 @@ void TViewArmyWindow::createDismissWidget()
 
 DC_ADDRESS(0x192bdc, 0x78)
 MAC_ADDRESS(0x202cf8, 0xec)
-void TViewArmyWindow::createRolloverWidget()
+void TViewArmyWindow::create_rollover_widget()
 {
     RolloverWidget = new bitmapBackedTextWidget(
         7, 285, 284, 19, NULL, "smalfont.fnt",

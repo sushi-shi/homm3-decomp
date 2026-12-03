@@ -179,7 +179,7 @@ values lose those reloads. Preserve the actual helper responsibilities when
 diagnosing register differences in the expanded caller.
 
 Recheck old invariant experiments against the current compiler context.
-`createDamageWidget`'s retained `!Widgets.empty()` expression is now
+`create_damage_widget`'s retained `!Widgets.empty()` expression is now
 byte-neutral when removed, independently of restoring its recorded traits
 reference and text subscript. Nine states across six consumers distinguish
 those effects. The historical one-site inliner explanation is no reason to
