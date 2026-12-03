@@ -245,7 +245,7 @@ preconditions, and compile to no runtime assertion branch or call.
 | Helper | DC gap | Retained precondition | Deletion-only negative control |
 |---|---|---|---|
 | `hero::giveSS` (0x4e22d0) | hero.cpp:4628..4631 | Skill index within `m_skillLevel` | `setSS` 100 → 3.8; `checkLevel` 87.1338 → 49.8180; two other callers lose |
-| `advManager::getNormalCursor` (0x40e280) | advmgr.cpp:4531..4532 | Historical non-null-cell hypothesis; subsequently removed | Historical `processHover` 91.6263 → 63.9466 |
+| `advManager::get_normal_cursor` (0x40e280) | advmgr.cpp:4531..4532 | Historical non-null-cell hypothesis; subsequently removed | Historical `ProcessHover` 91.6263 → 63.9466 |
 | `type_AI_creature_purchaser::do_purchase` (0x42d690) | ai_player.cpp:2627..2628 | Non-null army and funds; adjacent army remains optional | `markTown` 100 → 0; `buy_creatures` 97.7723 → 52.4409; `value_of_hiring` 99.9522 → 79.2183 |
 | `CDPlayHeroes::CompressMsg` (0x5532b0) | remote.cpp:426 | Non-null message, size at least its wire header | Four member/free transmit rows 100 → 0 |
 | `hero::getHeroSpellBonus` (0x4e5ff0) | hero.cpp:6429..6430 | Hero ID within the ability array | `modifySpellDamage` 100 → 32.6226 |
@@ -275,7 +275,7 @@ Historical contexts, in the table's order, are `2ff41da5e8b0e579044c`,
 `192a25c02fd05fa8e2d1`, `51f3cf10f7743637ddfb`, `8845e9f7b12b05bd6fd7`, and
 `faf7fbb799ec071bd270`.
 
-The `getNormalCursor` precondition is no longer retained. Both DC line 4548
+The `get_normal_cursor` precondition is no longer retained. Both DC line 4548
 and Mac 0xe5b0..0xe5c0 positively preserve a second trigger check in the
 shipwreck arm, which the earlier reconstruction had removed. After recovering
 that condition, the invariant-deletion control
@@ -348,7 +348,7 @@ symbol spelling; both source helpers remain present.
 The coupled boat recovery keeps native `bool boat::getHflip()` (public
 `?GetHflip@boat@@QAA_NXZ`) and all four calls recorded by DC. Removing the
 inferred scalar-wrapper VERIFY restores both 591-byte boat routines and the
-108-byte retained `advManager::getCell` to 100%. Each boat's map-call relocation
+108-byte retained `advManager::GetCell` to 100%. Each boat's map-call relocation
 at `+0x9b` reaches the verified 49-byte worker. Replacing the getter with a raw
 facing comparison had hidden this helper-boundary problem, not recovered
 the original caller source. Both CSprite shadow overloads also use the
@@ -366,7 +366,7 @@ context `97a44b2604db9f8bccb6` (four distinct objects, four repeated elites).
 The unchecked model gives both boats 100%; storage-only and initialized
 storage give 92.1619%, and a complete coordinate-domain check gives 90.8048%.
 The last two also lower retained `getCell` to 94.4595%. The unchecked model
-additionally recovers `drawHeroPartShadow` to 100%. Two non-exact callers'
+additionally recovers `DrawHeroPartShadow` to 100%. Two non-exact callers'
 CUR scores dip, with their unchanged-source MAX/HIST retained; no exact
 caller is lost. Six addressing/getter-expression states and three GetCell
 guard/return models had not improved either boat. These are compiler/source
@@ -377,7 +377,7 @@ This does not reclassify them as necessary. The assertion controls directly
 demonstrate why a pragma-deletion-only census cannot establish necessity.
 
 At that checkpoint the seven remaining auto-inline regions had bounded next actions:
-`ConvertVolume`, `checkDimNextHeroBut`, and `~CAnimatedDlg` have no leading
+`ConvertVolume`, `CheckDimNextHeroBut`, and `~CAnimatedDlg` have no leading
 DC gap supporting an assertion; the destructor's sprite is explicitly
 optional. `AppCommand` is a four-byte DC platform stub and `stopMouseThread`
 is mostly PC-only teardown, so missing PC statements are not assertion proof.
@@ -467,7 +467,7 @@ geometry accessors gives 84.7692%, and omitting the validity boundary gives
 The final production object matches the selected family object in all 55
 sections, 237 relocation destinations and function locations.
 
-The drawing pass restores `advManager::getCell`'s scalar-invalid/point-valid
+The drawing pass restores `advManager::GetCell`'s scalar-invalid/point-valid
 helper calls and retires `drawBoatCell` and `drawGroundCell`. Both boat
 callers use `game::getBoat` and `getLocation` and improve 98.2619% to 100%;
 ground drawing and every other tracked advmgr score are unchanged. Omitting

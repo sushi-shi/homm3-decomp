@@ -53,8 +53,8 @@ introduced. The original and expanded `advmgr.cpp` and `misc.cpp`
 preprocessed token streams agree with includes removed for that comparison;
 the subsequent VC6 object comparison also verifies the real include state.
 
-The Dreamcast/retail evidence pass was run for `setRolloverText` (0x40b150),
-`quickInfo` (0x4137c0), `ReadPrefsFromRegistry` (0x50b7b0), `TPalette16::Gray`
+The Dreamcast/retail evidence pass was run for `SetRolloverText` (0x40b150),
+`QuickInfo` (0x4137c0), `ReadPrefsFromRegistry` (0x50b7b0), `TPalette16::Gray`
 (0x522d50), and the three constructors below: `dreamcast show`,
 `dreamcast asm --blocks`, `dreamcast inline-clues`, and `sema diff` with
 `--summary`, `--structure`, and verified `--source`. The Dreamcast registry
@@ -131,8 +131,8 @@ where a caller's score fell. Their earlier peaks remain in HIST.
 | --- | ---: | --- |
 | `type_dialog_icon::set` | 99.1667% | Nine string receiver/result states and twelve word-scan expression/lifetime states did not recover two nested `_Eos` call decisions; earlier de-inlining controls also failed. |
 | `ReadPrefsFromRegistry` | 95.9319% | Retail's patched four-byte copy/jump, 17 NOPs and stranded copy tail differ from the canonical inline `strcpy`. A direct assignment control does not reproduce those bytes. |
-| `setRolloverText` | 96.1491% | Canonical helpers and generator references restored. DC fountain query and the retail/DC four-term flag sum retained through a tail-merging score dip; quest-string inlining and switch-arm residuals remain. |
-| `quickInfo` | 95.5740% | Generator evaluations, cell-type name indexes, fountain query, visited carriers and nested guards restored. Composed formatting tails now expand the quest-string destructor correctly; hero/cell inlining and tail scheduling remain. |
+| `SetRolloverText` | 96.1491% | Canonical helpers and generator references restored. DC fountain query and the retail/DC four-term flag sum retained through a tail-merging score dip; quest-string inlining and switch-arm residuals remain. |
+| `QuickInfo` | 95.5740% | Generator evaluations, cell-type name indexes, fountain query, visited carriers and nested guards restored. Composed formatting tails now expand the quest-string destructor correctly; hero/cell inlining and tail scheduling remain. |
 | `VideoDrawRects` | 90.3379% | Individual DirectDraw object scopes improve the existing `BinkRect` bounds reconstruction. A retained 89.7123% scalar candidate reproduces every DirectDraw stack address; union-loop registers and scheduling remain unresolved. |
 | `CalculateNormalDialogSize` | 99.9762% | DC5430’s per-element cursor and ordered chained-zero initialization improve the match. Nine array-address operands and two exchanged field-load operands remain; array/center-element binding controls did not close them. |
 
@@ -345,7 +345,7 @@ the final result.
 
 ### Quick-info source composition
 
-The continued pass raised `quickInfo` from 94.7326% to **95.5740%**, preserving
+The continued pass raised `QuickInfo` from 94.7326% to **95.5740%**, preserving
 all 93 exact `advmgr` siblings and every incoming HIST peak. The full evidence
 pass included `show`, `lines`, `asm --blocks`, `inline-clues`, `audit`, and the
 retail summary/structure/source/call views. DC's observed source span is

@@ -63,8 +63,8 @@ MAC_ADDRESS(0x0bf050, 0xa8)
 static void set_player(char new_player)
 {
     if (g_netLocalGamePos != new_player) {
-        gpAdvManager->deactivateCurrTown(false);
-        gpAdvManager->deactivateCurrHero(false);
+        gpAdvManager->DeactivateCurrTown(false);
+        gpAdvManager->DeactivateCurrHero(false);
     }
     g_netLocalGamePos = new_player;
     g_currentPlayer = &gpGame->player[new_player];
@@ -167,7 +167,7 @@ void type_record_move_hero::replay(bool draw)
 
     if (g_currentPlayer->m_currHeroId != m_currentHero->id
         || !gpAdvManager->bCurHeroMobile) {
-        gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
+        gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
     }
 
     m_currentHero->facing = m_direction;
@@ -307,8 +307,8 @@ void type_record_claim_mine::replay(bool draw)
         mine& claimed = *gpGame->getMine(m_id);
         if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
             & g_mapVisibilityBit) {
-            gpAdvManager->completeDraw(false);
-            gpAdvManager->updateScreen(0, 0);
+            gpAdvManager->CompleteDraw(false);
+            gpAdvManager->UpdateScreen(0, 0);
         }
     }
 }
@@ -372,8 +372,8 @@ void type_record_claim_town::replay(bool draw)
         town& claimed = gpGame->townPool[m_id];
         if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
             & g_mapVisibilityBit) {
-            gpAdvManager->completeDraw(false);
-            gpAdvManager->updateScreen(0, 0);
+            gpAdvManager->CompleteDraw(false);
+            gpAdvManager->UpdateScreen(0, 0);
         }
     }
 }
@@ -469,8 +469,8 @@ void type_record_hide_boat::replay(bool draw)
     m_currentBoat->occupying_hero = m_occupyingHero;
     m_currentBoat->restoreCell();
     if (draw) {
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 }
 
@@ -554,8 +554,8 @@ void type_record_show_boat::replay(bool draw)
     m_currentBoat->obscureCell();
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 }
 
@@ -638,14 +638,14 @@ MAC_ADDRESS(0x0c07e8, 0x144)
 void type_record_erase::replay(bool draw)
 {
     NewmapCell* cell = gpGame->getCell(m_location);
-    gpAdvManager->mobilizeCurrHero(1, false, draw);
+    gpAdvManager->MobilizeCurrHero(1, false, draw);
     gpAdvManager->EraseObj(cell, m_location, false);
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
-    gpAdvManager->demobilizeCurrHero(false, draw);
+    gpAdvManager->DemobilizeCurrHero(false, draw);
 }
 
 VA(0x0049b370, 0x83)
@@ -738,7 +738,7 @@ void type_record_hide_hero::replay(bool draw)
         if (g_netLocalGamePos == m_prevOwner) {
             if (g_currentPlayer->m_currHeroId != m_currentHero->id
                 || !gpAdvManager->bCurHeroMobile) {
-                gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
+                gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
             }
         }
         m_currentHero->restoreCell();
@@ -751,8 +751,8 @@ void type_record_hide_hero::replay(bool draw)
         gpAdvManager->bCurHeroMobile = 0;
     }
     if (draw) {
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 }
 
@@ -847,10 +847,10 @@ void type_record_show_hero::replay(bool draw)
                  & g_mapVisibilityBit)) {
         if (g_currentPlayer->m_currHeroId != m_currentHero->id
             || !gpAdvManager->bCurHeroMobile) {
-            gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
+            gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
         }
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 }
 
@@ -1046,8 +1046,8 @@ void type_record_shroud::replay(bool draw)
         *GetMapExtraPtr(change.x, change.y, change.z) = change.m_newValue;
     }
     if (draw && changed) {
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 }
 
@@ -1325,8 +1325,8 @@ void game::play_recorded_events()
     while (size--)
         recorded_events[size]->undo();
 
-    gpAdvManager->completeDraw(false);
-    gpAdvManager->updateScreen(0, 0);
+    gpAdvManager->CompleteDraw(false);
+    gpAdvManager->UpdateScreen(0, 0);
 
     size = recorded_events.size();
     unsigned char interrupted = 0;
@@ -1360,14 +1360,14 @@ void game::play_recorded_events()
     set_player(savedPlayer);
 
     if (currHero != NULL)
-        gpAdvManager->setHeroContext(currHero->id, 0, false, true);
+        gpAdvManager->SetHeroContext(currHero->id, 0, false, true);
     if (currTown != NULL)
-        gpAdvManager->setTownContext(currTown->id, false, true);
+        gpAdvManager->SetTownContext(currTown->id, false, true);
 
     gConfig.walkSpeed[0] = savedWalkSpeed;
     gConfig.BlackoutComputer = savedSuppress;
-    gpAdvManager->completeDraw(false);
-    gpAdvManager->updateScreen(0, 0);
+    gpAdvManager->CompleteDraw(false);
+    gpAdvManager->UpdateScreen(0, 0);
 }
 
 VA(0x0049da70, 0x41)

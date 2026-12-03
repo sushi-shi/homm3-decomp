@@ -684,7 +684,7 @@ void town::View(int bAlreadyFaded)
     if (heroId != -1) {
         hero* visitingHero = gpGame->getHero(heroId);
         if (visitingHero->playerOwner == giCurWatchPlayer) {
-            gpAdvManager->setHeroContext(visitingHero->id, 0, false, true);
+            gpAdvManager->SetHeroContext(visitingHero->id, 0, false, true);
             gAdvDisposeLevel = 0;
             g_townViewActive = 0;
             return;

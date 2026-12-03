@@ -695,7 +695,7 @@ the repaired early return does not imply that the whole function is exact.
 
 ## Recover indexed expressions before preserving strength-reduced counters
 
-`advManager::setEnvironmentOrigin` (0x4183d0) reached 100% from 75.4080%
+`advManager::SetEnvironmentOrigin` (0x4183d0) reached 100% from 75.4080%
 by restoring two Dreamcast source facts. The sound-priority assignment occurs
 in both arms of the reset conditional (advmgr.cpp:9800 and 9803), and the
 ring scan computes each coordinate from the original point, priority, and
@@ -1067,7 +1067,7 @@ does not imply equivalent VC6 return merging elsewhere in the function.
 
 ## Shared switch exits can control register-save placement
 
-`advManager::processKeyPress` (0x408c40) reaches 100% from 99.0329% by
+`advManager::ProcessKeyPress` (0x408c40) reaches 100% from 99.0329% by
 restoring the keypad's scroll-or-direction `if/else` arms and making the other
 successful commands break to the post-switch movement guard. DC lines
 1718..1722 record the first conditional keypad join; Complete Mac

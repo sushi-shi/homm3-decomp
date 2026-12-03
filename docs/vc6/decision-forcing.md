@@ -69,7 +69,7 @@ they rarely explain a wall on their own.
 
 The six reached walls are:
 
-* `advManager::drawHeroPart` 0x40fe30, `VWDrawHeroPart` 0x5f7500 and
+* `advManager::DrawHeroPart` 0x40fe30, `VWDrawHeroPart` 0x5f7500 and
   `VWDrawHeroPartShadow` 0x5f7900: one site each, the fifth getMap, +16.
 * `DisplayLCWinLoss` 0x4f2960: the LossConditionStruct constructor at two
   sites.

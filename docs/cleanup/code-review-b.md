@@ -613,16 +613,16 @@ them, such as `SetupCDRom`, `DoNewGame`, `DoLoadGame`, `LoadGameData`,
 ## Batch 10 (advmgr, shared sources)
 
 advmgr was reviewed by two workers. The first read it from the top to
-`insertSound` (three commits to `quickInfo`, and an edit from the bottom
-views to `insertSound` that it left uncommitted). The second audited that
-work against its base, re-read the bottom views to `insertSound`, and read
-`showRoute` to the end. `doAdvCommand`, `setRolloverText`, `updateRadar`
-and `quickInfo` are non-exact and received comments only.
+`InsertSound` (three commits to `QuickInfo`, and an edit from the bottom
+views to `InsertSound` that it left uncommitted). The second audited that
+work against its base, re-read the bottom views to `InsertSound`, and read
+`ShowRoute` to the end. `DoAdvCommand`, `SetRolloverText`, `UpdateRadar`
+and `QuickInfo` are non-exact and received comments only.
 
 Audit of the inherited work: every token change is a named constant in an
 exact function whose callee parameter or written field fixes the domain.
 Three comments were corrected (the `g_inViewWorld` note named the wrong
-readers; the `inMapArea` bug note sat between the address lines and the
+readers; the `InMapArea` bug note sat between the address lines and the
 signature; the cached-graphics note). The uncommitted edit was reapplied
 whole after checking each site.
 
@@ -630,71 +630,71 @@ Adopted (exact functions only):
 - Dialog types `NORMAL_DIALOG_*` and `RES_COLOR` at the `NormalDialog`
   and `NormalDialogTimeOut` sites; `NET_MESSAGE_RECIPIENT_ALL`.
 - `EAdvCommand` names for the `m_advCommand` stores in both hover
-  handlers; `processHover`'s body is re-indented (tokens unchanged).
-- `HERO_VIEW_TILE_X/Y` for every view-origin offset (`processRadarSelect`,
-  `setTownContext`, `setHeroContext`, `screenScroll`,
-  `setInitialMapOrigin`), as advmgr.h's note on that enum describes.
+  handlers; `ProcessHover`'s body is re-indented (tokens unchanged).
+- `HERO_VIEW_TILE_X/Y` for every view-origin offset (`ProcessRadarSelect`,
+  `SetTownContext`, `SetHeroContext`, `ScreenScroll`,
+  `SetInitialMapOrigin`), as advmgr.h's note on that enum describes.
 - Widget and window names: `ELEVATION_TOGGLE_ID`, `NEXT_HERO_ID`,
   `ROLLOVER_TEXT_ID`, `widget::WIDGET_DIMMED`, `MESSAGE_WIDGET` with
   `widget::WIDGET_SET_TEXT`, `WINDOW_ALL_WIDGETS_LOW/HIGH`,
-  `WINDOW_SCREEN_WIDTH/HEIGHT`. `setHeroContext` and `mouseInScrollZone`
-  spelled the screen extent `HOVER_SCREEN_*`; `checkScreenScroll` now
-  uses `HOVER_SCROLL_MARGIN/RIGHT/BOTTOM`, as `mouseInScrollZone` does.
+  `WINDOW_SCREEN_WIDTH/HEIGHT`. `SetHeroContext` and `MouseInScrollZone`
+  spelled the screen extent `HOVER_SCREEN_*`; `CheckScreenScroll` now
+  uses `HOVER_SCROLL_MARGIN/RIGHT/BOTTOM`, as `MouseInScrollZone` does.
 - `CAdvPopup`: the exit message is `MESSAGE_WIDGET`,
   `widget::WIDGET_END_DIALOG`, `DIALOG_RETURN_CANCEL` (the fields are
   copied into `message::m_id`, `m_codeX` and `m_dialogReturn`).
 - `hero::HERO_FLAG_IN_BOAT`; `TREE_OF_KNOWLEDGE`/`WITCH_HUT` and
   `TreeOfKnowledgeInfo`/`WitchHutInfo` as table indices; `GOLD`;
-  `CREATURE_NONE` in `townQuickView` (as `getArmyHelpText` spells it);
+  `CREATURE_NONE` in `TownQuickView` (as `getArmyHelpText` spells it);
   `SINGLE_SELECTION_SAVE_GAME`; `NUM_PLAYERS` for the seat walk;
   `kNumTerrainTypes` for the walk-sample reload; `m_currTownId = -1`
   (the field is a signed char; the store was spelled `0xff`); `false`/
   `true` in the `bool` bottom-view updaters.
-- `trimLoopingSounds` bounded a sound id from below by
+- `TrimLoopingSounds` bounded a sound id from below by
   `minotaur_generator_sound` (the enumerator that happens to be 0); it now
-  reads `>= 0`. `showRoute`'s path limit `0xea5f` is spelled 59999 like
-  `seedTo`'s.
+  reads `>= 0`. `ShowRoute`'s path limit `0xea5f` is spelled 59999 like
+  `SeedTo`'s.
 - The second TU-local declaration of `saveGame`, which followed its
   definition, is removed.
 - Comments: dated score chronicles condensed to source facts and failed
-  probes (`open`, `doAdvCommand`, `setRolloverText`, `drawAdvObj`,
-  `quickInfo`); `setRolloverText`'s note no longer says its four helper
+  probes (`open`, `DoAdvCommand`, `SetRolloverText`, `DrawAdvObj`,
+  `QuickInfo`); `SetRolloverText`'s note no longer says its four helper
   arms stay direct (they call the helpers); orphaned notes moved onto
-  `gGameCommand`, `g_inViewWorld` and removed above `screenScroll`;
-  stale claims fixed (`setTownContext` caches the player; `setHeroContext`
+  `gGameCommand`, `g_inViewWorld` and removed above `ScreenScroll`;
+  stale claims fixed (`SetTownContext` caches the player; `SetHeroContext`
   has more than three callers; `CAdvPopup::windowHandler` gates on
-  `gbRemoteOn`; `viewPuzzle`).
+  `gbRemoteOn`; `ViewPuzzle`).
 
 Original bugs and quirks marked:
 
 | Site | Bug |
 | --- | --- |
-| `inMapArea` | the right edge is `m_y + m_width` (the widget's origin is (8, 8), so the test holds) |
-| `close`, `doSystemOptions` | eleven walk samples are loaded, ten disposed: `cursorSamples[10]` (flying) leaks |
-| `processRadarSelect` | the drag clamps use `m_width` for y and `MAP_WIDTH` for the row (square maps) |
-| `drawGround` | the bottom border bounds `srcX` by `MAP_HEIGHT` |
-| `insertSound`, `setEnvironmentOrigin` | `m_touchedSounds` is a 32-bit mask indexed by sound ids up to 69; ids 32 and up alias lower bits |
-| `computeAdvNetControl` | the second seat walk advances before it tests: it skips the seat after the local one and tests the local seat last, so an enabled local human is always its result |
-| `setInitialMapOrigin` | quirk: the last arm re-tests `isLocalHuman`, which is false there |
-| `doSystemOptions` | quirk: the remobilization is repeated |
+| `InMapArea` | the right edge is `m_y + m_width` (the widget's origin is (8, 8), so the test holds) |
+| `close`, `DoSystemOptions` | eleven walk samples are loaded, ten disposed: `cursorSamples[10]` (flying) leaks |
+| `ProcessRadarSelect` | the drag clamps use `m_width` for y and `MAP_WIDTH` for the row (square maps) |
+| `DrawGround` | the bottom border bounds `srcX` by `MAP_HEIGHT` |
+| `InsertSound`, `SetEnvironmentOrigin` | `m_touchedSounds` is a 32-bit mask indexed by sound ids up to 69; ids 32 and up alias lower bits |
+| `ComputeAdvNetControl` | the second seat walk advances before it tests: it skips the seat after the local one and tests the local seat last, so an enabled local human is always its result |
+| `SetInitialMapOrigin` | quirk: the last arm re-tests `isLocalHuman`, which is false there |
+| `DoSystemOptions` | quirk: the remobilization is repeated |
 
-Rejected probe: `trimLoopingSounds` with `soundId > invalid_sound`
-(`checkLoadSample`'s spelling) scores 100 -> 95.59; reverted.
+Rejected probe: `TrimLoopingSounds` with `soundId > invalid_sound`
+(`CheckLoadSample`'s spelling) scores 100 -> 95.59; reverted.
 
 Not applied:
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `doAdvCommand` | `build_path(..., 0xea5f)` | non-exact |
-| `quickInfo` | `NormalDialog(gText, 4, ...)`, the 600/552 clamps | non-exact |
-| draw family (`drawAdvObj` ... `drawGround`) | the 600/544 view clip | no name (`ADVENTURE_SCREEN_WIDTH` is 608) |
-| `viewPuzzle` | the 8, 8, 592, 544 map rectangle | no name |
-| `showRoute` | `+= 0x19` (the out-of-range arrow set), route marks 1 and `+ 2` | no names |
-| `monsterQuickView` | `m_extraInfo & 0xfff`, `<< 15 >> 27`, `& 0x20000` | the monster cell fields have no accessor names here |
-| `insertSound`, `setEnvironmentOrigin` | priority sentinel `0x7f`, `memCindex = 3` | no names |
-| `checkScreenScroll` | the 70 ms scroll interval (four sites) | would need a new local |
+| `DoAdvCommand` | `build_path(..., 0xea5f)` | non-exact |
+| `QuickInfo` | `NormalDialog(gText, 4, ...)`, the 600/552 clamps | non-exact |
+| draw family (`DrawAdvObj` ... `DrawGround`) | the 600/544 view clip | no name (`ADVENTURE_SCREEN_WIDTH` is 608) |
+| `ViewPuzzle` | the 8, 8, 592, 544 map rectangle | no name |
+| `ShowRoute` | `+= 0x19` (the out-of-range arrow set), route marks 1 and `+ 2` | no names |
+| `MonsterQuickView` | `m_extraInfo & 0xfff`, `<< 15 >> 27`, `& 0x20000` | the monster cell fields have no accessor names here |
+| `InsertSound`, `SetEnvironmentOrigin` | priority sentinel `0x7f`, `memCindex = 3` | no names |
+| `CheckScreenScroll` | the 70 ms scroll interval (four sites) | would need a new local |
 | `getMineHelpText` | `gMineDescriptions[7]` (abandoned mine row) | no name |
-| `screenScroll`, `processRadarSelect` | upper clamps `MAP_WIDTH - 10`, `MAP_HEIGHT - 9` | no name |
+| `ScreenScroll`, `ProcessRadarSelect` | upper clamps `MAP_WIDTH - 10`, `MAP_HEIGHT - 9` | no name |
 
 Header proposals: `advmgr.h` `EHoverBounds::HOVER_SCREEN_WIDTH/HEIGHT`
 duplicate `WINDOW_SCREEN_*` and have no user left in advmgr.cpp; a name
@@ -751,13 +751,13 @@ line-by-line read. Comments only:
 - Bug mark: `handleNetMsg` answers `RS_RESET_VISIBILITY` with
   `SetVisibility` (retail, Dreamcast and Mac agree), so a remote Cover of
   Darkness uncovers its area for the visitor's team.
-- Quirks noted in the non-exact bodies: `updateRadar`'s view-world marker
+- Quirks noted in the non-exact bodies: `UpdateRadar`'s view-world marker
   for a large map is frame 10 at both the full and the far scale (frame 8
-  is never selected); `quickInfo` reads the four per-player visit masks
+  is never selected); `QuickInfo` reads the four per-player visit masks
   (dead guy, lean-to, magic spring, mystical garden) from
-  `g_currentPlayer` where `setRolloverText` reads the local player's, and
+  `g_currentPlayer` where `SetRolloverText` reads the local player's, and
   its lean-to line uses the rollover's format.
-- `drawHeroPart`: `HeroCellY`/`HeroCellX` are the Dreamcast names; Y holds
+- `DrawHeroPart`: `HeroCellY`/`HeroCellX` are the Dreamcast names; Y holds
   the column and X the row.
 
 cspriteframe (read whole; compiled by all three images). No static, local
@@ -815,14 +815,14 @@ in `setupPuzzlePieces` is untouched.
   `playerData::load`/`save`, the four generator slots, the 64-boat cap and
   the save-version thresholds 25/28/37 at their non-hero uses have no
   names; `m_difficulty > 2` would need `>= g_gameDifficultyExpert`, a
-  different compare; `updBottomView(1, 1, 1)` passes int literals for
+  different compare; `UpdBottomView(1, 1, 1)` passes int literals for
   `bool` parameters at 43 sites tree-wide.
 
 Proposals for lane A (headers, enum and constant names):
 1. `advmgr.h` `ECursorTypeState` `CURSOR_TYPE_8`/`CURSOR_TYPE_34` are
-   `BOAT` (8) and `HERO` (34) of `TAdventureObjectType`: `setHeroContext`
+   `BOAT` (8) and `HERO` (34) of `TAdventureObjectType`: `SetHeroContext`
    picks between them by `HERO_FLAG_IN_BOAT`, `DoEventBoat` stores 8 on
-   boarding and `DoEventAnchor` 34 on landing, and `seedTo` passes
+   boarding and `DoEventAnchor` 34 on landing, and `SeedTo` passes
    `m_cursorType == 8` as `SeedPosition`'s in-boat argument. The header
    note says no name covers the domain.
 2. `advmgr.h` `ADVENTURE_ANIMATION_MAX_ELAPSED` (180) is the animation
@@ -834,8 +834,8 @@ Proposals for lane A (headers, enum and constant names):
    `LAST + 1` by `LAST + 1`.
 4. `mapcell.h` `CObjectType::m_suppressDraw` is the Dreamcast `IsUnderlay`
    member (the roster comment at mapcell.h:751 lists it; mapcell.cpp
-   copies `getBUnderlay()` into it): `drawUnderlay` draws exactly these
-   objects and `drawAdvObj`/`drawAdvObjShadow` skip them.
+   copies `getBUnderlay()` into it): `DrawUnderlay` draws exactly these
+   objects and `DrawAdvObj`/`DrawAdvObjShadow` skip them.
 5. `videogamestate.h`/`gamecontext.h`: `g_videoGameState` is the
    installed-product context (its backing int is `g_defaultGameContext`,
    3 in Complete). It indexes `g_gameContextFeatures` and
@@ -999,9 +999,9 @@ Proposals for lane A:
 
 Remaining for this lane: rmg.cpp and rmg_terrain.cpp (not read); the final
 consistency pass (item 4 of the lane brief), including the 43
-`updBottomView(1, 1, 1)`-style sites, `ARTIFACT_RECANTERS_CLOAK` for the
-two `= 0x53` copies, the hero visit bits in `setRolloverText` and
-`quickInfo`, and `m_armies[...] != -1`.
+`UpdBottomView(1, 1, 1)`-style sites, `ARTIFACT_RECANTERS_CLOAK` for the
+two `= 0x53` copies, the hero visit bits in `SetRolloverText` and
+`QuickInfo`, and `m_armies[...] != -1`.
 
 Validation (rebased onto `4884411ff`): single-unit fast builds after each
 step (game 289/294 at MAX 100; artifact, herodefs, objecttype and
@@ -1099,12 +1099,12 @@ to change. Two rows carry `eSecSkillNone` with `eMasteryBasic` (lines 86
 and 137, retail data).
 
 Consistency pass, the part that is done (each in its own commit):
-- `updBottomView`'s three `bool` arguments are `true`/`false` at the 21
+- `UpdBottomView`'s three `bool` arguments are `true`/`false` at the 21
   sites in this lane's six files.
 - `CREATURE_NONE` for the empty army slot at four exact sites
   (adventuremapwindow twice, creature_bank, game).
-- `hero::HERO_FLAG_*` for the 38 visit-bit tests in setRolloverText,
-  quickInfo (advmgr) and AI_value_of_event, value_of_idol (philai); non-exact,
+- `hero::HERO_FLAG_*` for the 38 visit-bit tests in SetRolloverText,
+  QuickInfo (advmgr) and AI_value_of_event, value_of_idol (philai); non-exact,
   scores unchanged.
 - `SPELL_BERSERK` in army's doAttack; `TOWN_DWELLING_SLOTS` in ai_player's
   calculate_demand and value_of_hiring; non-exact, scores unchanged.
@@ -1121,7 +1121,7 @@ Consistency pass, not done:
   window and icon flags, `CREATURE_NONE`), viewarmywindow's battle
   constructor, `castSpell` in spells, overview's `windowHandler`,
   campaignbrief's handler, philai's `getPrimarySkill` arguments, advmgr's
-  `doAdvCommand` (`0xea5f`) and `quickInfo` (`NormalDialog` type 4), kb's
+  `DoAdvCommand` (`0xea5f`) and `QuickInfo` (`NormalDialog` type 4), kb's
   `EarlySetup`, the non-exact game.cpp and customcampaign bodies beyond
   batch 12's four.
 - A site-by-site check of lane A's other names (`SPELL_FLAG_DAMAGE`,
@@ -1193,8 +1193,8 @@ kept CUR = MAX to the last digit):
 | overview `windowHandler` | `WINDOW_SCREEN_WIDTH/HEIGHT` (2) | 98.29183 |
 | campaignbrief constructor, `CampaignBriefHandler` | `NORMAL_DIALOG_DEFAULT` (2), `font::HEADING_HIGHLIGHT`/`PRIMARY_HIGHLIGHT` for four `static_cast<font::TColor>`, justify (7), `WINDOW_SCREEN_*` (2); `NORMAL_DIALOG_POPUP` (3) | 99.81708, 91.02702 |
 | philai `get_skill_value` | `ePriSkillAttack/Power/Knowledge` (13) | 99.94382 |
-| advmgr `quickInfo` | `NORMAL_DIALOG_POPUP` | 98.95628 |
-| advmgr `setRolloverText`, `quickInfo` | the six idol, temple and fountain visit sums: `hero::HERO_FLAG_*` for twelve `0x...UL` terms | 98.86061, 98.95628 |
+| advmgr `QuickInfo` | `NORMAL_DIALOG_POPUP` | 98.95628 |
+| advmgr `SetRolloverText`, `QuickInfo` | the six idol, temple and fountain visit sums: `hero::HERO_FLAG_*` for twelve `0x...UL` terms | 98.86061, 98.95628 |
 | button hotkeys (recruit, hiscore, puzzlewindow, armygrp, campaignbrief, viewwrld, overview, kb, adventuremapwindow) | `KEYCODE_ESCAPE/ENTER` and the letters with names (`C`, `S`, `V`, `P`, `T`, `A`) | exact, except the campaignbrief constructor |
 | ai_combat `type_AI_combat_data` | `m_magicTerrain = MAGIC_TERRAIN_INVALID` | exact |
 
@@ -1225,8 +1225,8 @@ Not applied (this batch):
 - `castSpell`'s `traits->m_flags & 4` and the 0x20070/0x100/0x8 spell
   flags (no `ESpellTraitFlags` names); `GetText(145/144)` in the inlined
   `ShowSpellCastFailure` (no `GENERAL_TEXT_*` names).
-- campaignbrief's 235..239 and 243 widget bounds; `doAdvCommand`'s
-  `build_path` limit 0xea5f (59999 elsewhere); `quickInfo`'s 600/552
+- campaignbrief's 235..239 and 243 widget bounds; `DoAdvCommand`'s
+  `build_path` limit 0xea5f (59999 elsewhere); `QuickInfo`'s 600/552
   viewport clamps; philai's 2000/1000 gold prices: no names.
 - kb `EarlySetup` and its single-call helpers (`LoadGameData`, `InitVars`):
   nothing to name. customcampaign's non-exact bodies: the retain flags
@@ -1249,8 +1249,8 @@ For lane A (headers, enums, constants):
    read as literals in spells, army and armygrp.
 4. `TBottomViewTown`'s widget ids (town portrait, size, fort, garrison
    border, silo icons, gold text, army slots) have no names.
-5. The adventure map's 600x552 viewport (quickInfo clamps, the draw
-   family's 600/544 clip, `viewPuzzle`'s 8, 8, 592, 544) and the path
+5. The adventure map's 600x552 viewport (QuickInfo clamps, the draw
+   family's 600/544 clip, `ViewPuzzle`'s 8, 8, 592, 544) and the path
    limit 59999.
 6. Earlier batches' header proposals (top of this record, batch 9's kb.h
    notes) that main does not yet carry.

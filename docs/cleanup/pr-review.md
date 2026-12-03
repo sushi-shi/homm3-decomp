@@ -232,7 +232,7 @@ losses**. The corrected #191 experiment's command loss is separately recorded.
 | #199 | `game` | Filename `newMap` 99.3800 → 100 |
 | #201 | `army` | `doAttack` 99.9232 → 100 |
 | #202 | `adventuremapwindow` | Constructor 98.4879 → 100 |
-| #203 | `advmgr` | `processHover` 99.7070 → 100 |
+| #203 | `advmgr` | `ProcessHover` 99.7070 → 100 |
 | #205 | `ai_player` | `choose_weakest_army` 90.1357 → 100; `value_of_adding_army` 94.2397 → 100 |
 | #206 | `customcampaign` | `rehomeCampaignHeroSetup` 99.9526 → 100; `completeCurrentMap` 99.9847 → 100 |
 | #207 | `singleselectionwindow` | `finish` 87.0155 → 100; `getHeaders` 94.7119 → 100; `setNewPlayerSlot` 98.8866 → 100; collateral `onMapFileNameMsg` 91.1860 → 96.6777 (still non-exact) |

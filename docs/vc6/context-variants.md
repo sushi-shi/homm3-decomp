@@ -113,7 +113,7 @@ The other 14 are explained by dependency source:
   normalisation after a call, army's member constant, or a changed local
   table.
 * In 5, a callee's body changed, and the nested inline call sequence
-  differs between O and H: processKeyPress, cspriteframe's `clip`,
+  differs between O and H: ProcessKeyPress, cspriteframe's `clip`,
   overview, and rmg `prepareJunctionZone`/`tryPlaceAdditionalTown`.
 
 No context channel can bring these back, and the tool reports *source
@@ -140,7 +140,7 @@ For the reachable walls, the context the source must recreate is:
 | wall | context giving retail |
 | --- | --- |
 | `VWDrawHeroPart` 0x5f7500, `VWDrawHeroPartShadow` 0x5f7900 | root cost >= 657 (captured 649) |
-| `advManager::drawHeroPart` 0x40fe30 | root cost >= 719 (captured 707) |
+| `advManager::DrawHeroPart` 0x40fe30 | root cost >= 719 (captured 707) |
 | `DisplayLCWinLoss` 0x4f2960 | `LossConditionStruct` constructor cost <= 40 |
 | `CNewPlayerUpdateProc::finish` 0x5795a0 | `CNetMsg` constructor cost 58 |
 | `NewfullMap::readBlackBox` 0x4ff6b0 | spell-vector `size`/`copy`/`_Destroy` cost <= 40 |

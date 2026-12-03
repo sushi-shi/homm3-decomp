@@ -17,7 +17,7 @@ Workers tested each downloaded PR delta in their own SSD cleanup context, not co
 | [#199](https://github.com/sushi-shi/homm3-decomp/pull/199) | 79 → 79 | 80 → 80 | 38 → 38 | 0 / 0 | Available siblings preserved; edited newMap unavailable (TOC literal). |
 | [#201](https://github.com/sushi-shi/homm3-decomp/pull/201) | 56 → 56 | 36 → 36 | 20 → 20 | 0 / 0 | Available siblings preserved; edited doAttack unavailable (TOC literal). |
 | [#202](https://github.com/sushi-shi/homm3-decomp/pull/202) | 20 → 20 | 16 → 16 | 17 → 17 | 0 / 0 | Available siblings preserved; edited constructor unavailable in both states, so changed-target Mac preservation remains unverified. |
-| [#203](https://github.com/sushi-shi/homm3-decomp/pull/203) | 58 → 58 | 56 → 56 | 32 → 32 | 0 / 0 | Available siblings preserved; edited processHover unavailable in both states. |
+| [#203](https://github.com/sushi-shi/homm3-decomp/pull/203) | 58 → 58 | 56 → 56 | 32 → 32 | 0 / 0 | Available siblings preserved; edited ProcessHover unavailable in both states. |
 | [#205](https://github.com/sushi-shi/homm3-decomp/pull/205) | 67 → 67 | 37 → 37 | 26 → 26 | 1 / 0 | value_of_adding_army 23.3805668 → 18.9484127%; supported helper recovery needs a separate preservation decision. |
 | [#206](https://github.com/sushi-shi/homm3-decomp/pull/206) | 69 → 69 | 37 → 37 | 34 → 34 | 1 / 0 | Hold: completeCurrentMap 68.2189542 → 67.8104575%; rehome target unchanged. |
 | [#207](https://github.com/sushi-shi/homm3-decomp/pull/207) | 49 → 49 | 83 → 83 | 20 → 20 | 0 / 0 | Available siblings preserved; three Windows targets and collateral onMapFileNameMsg unavailable. |
@@ -46,7 +46,7 @@ Detailed evidence: [naming-mac-review.md](mac/naming-mac-review.md). Baseline an
 
 Reviewed heads: #203 `ca740ddc858977cdbd5c1ab397e32655d469e70c`; #208 `51bc31aca836fffe7fe797c42d6f1c5917b8dd3c`; #209 `a4747241e2ee6a41f69552d230384ce1cca49d27`.
 
-For #203, `advManager::processHover` (`0x0040e360`) cannot resolve its `type_point::is_valid` call relocation at `+0xfc`. All 58 available siblings are unchanged, but the edited target is not verified. For #208, all four unit bodies remain unavailable: constructor anonymous TOC payload (`@2216` baseline/`@2221` candidate), destructor vtable, `doModal`'s `WritePrefs` call, and handler click-sample data. Zero scored rows cannot establish preservation. All selected claims emitted full-TU bodies in these three units; missing scores are linking/reference gaps.
+For #203, `advManager::ProcessHover` (`0x0040e360`) cannot resolve its `type_point::is_valid` call relocation at `+0xfc`. All 58 available siblings are unchanged, but the edited target is not verified. For #208, all four unit bodies remain unavailable: constructor anonymous TOC payload (`@2216` baseline/`@2221` candidate), destructor vtable, `doModal`'s `WritePrefs` call, and handler click-sample data. Zero scored rows cannot establish preservation. All selected claims emitted full-TU bodies in these three units; missing scores are linking/reference gaps.
 
 For #209, `TGiveResourceWindow::Update` (`0x005eaf50`) loses 0.0515463918 percentage points on Mac, 35.7731958763 → 35.7216494845. This is the changed function itself, not unchanged-source collateral. Its quantity alias restores no canonical helper or independently proven original source fact. Hold this candidate rather than waive preservation solely for its Windows gain. No new correction variant was tested in this review.
 

@@ -207,7 +207,7 @@ header) rather than per-function source.
      calling `getBackpack(slot)`. This conflicts with the helper rule and
      needs review.
    - Expression shapes: `getIconIndex` uses `?:` (55.6 → 100);
-     `getRouteArrayPtr` computes `x + y*W + z*W*H` (40.4 → 100);
+     `GetRouteArrayPtr` computes `x + y*W + z*W*H` (40.4 → 100);
      `town::get_build_cost` has a separate `cost` local (50 → 100);
      `ValueOfPowerSchool` writes the `&` operands in the other order (85 → 100).
    - Class layout: CodeWarrior places the vptr where the first virtual

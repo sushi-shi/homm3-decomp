@@ -543,8 +543,8 @@ public:
     short GetCampfireSize() const;
     enum EGameResource GetCampfireResource() const;
     enum EGameResource GetArtifactResourceCost() const;
-    BlackBoxData* getBlackBox() const;
-    type_creature_bank& getCreatureBank() const;
+    BlackBoxData* get_black_box() const;
+    type_creature_bank& get_creature_bank() const;
     void clear_visited_bits();
     short get_custom_index() const;
     short GetItemId() const;
@@ -580,7 +580,7 @@ public:
     int GetSeaChestReward() const;
     TArtifact GetSeaChestArtifact() const;
     WiseTreePrices GetTreePrice() const;
-    type_university* getUniversity() const;
+    type_university* get_university() const;
     void EmptyWagon();
     short GetWagonAmount() const;
     TArtifact GetWagonArtifact() const;
@@ -782,7 +782,7 @@ public:
     TAdventureObjectType Type;
     int Extra;
     // Dreamcast IsUnderlay: the constructor copies TObjectType's
-    // getBUnderlay() and drawUnderlay draws exactly these objects.
+    // getBUnderlay() and DrawUnderlay draws exactly these objects.
     unsigned char IsUnderlay;
     // +0x41 remains implicit alignment, but retail's generated assignment
     // explicitly copies a word at +0x42; the old pad_41[3] hid that real
@@ -1406,7 +1406,7 @@ inline short ExtraInfoUnion::get_custom_index() const { return m_monsterInfo.ind
 
 // Original public ?GetItemId@ExtraInfoUnion@@QBAFXZ returns short. The
 // short result is what narrows retail's id loads to a byte in DoEventSkeleton
-// (0x4a55e1), aiValueOfEvent (0x528723) and quickInfo's garden; an int
+// (0x4a55e1), aiValueOfEvent (0x528723) and QuickInfo's garden; an int
 // result loses DoEventSkeleton's exact match.
 DC_ADDRESS(0x01fa80, 0x12)
 inline short ExtraInfoUnion::GetItemId() const { return m_skeletonInfo.m_id; }

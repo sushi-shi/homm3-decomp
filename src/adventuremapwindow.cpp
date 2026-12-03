@@ -525,7 +525,7 @@ static void CheckAdvCheatCode(std::string& chatString)
             if (currentHero->heroArmy.m_armies[slot] == eCreatureNone)
                 currentHero->heroArmy.Add(eCreatureArchangel, 5, slot);
         }
-        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(agentsCode)
                && currentHero) {
         cheatUsed = true;
@@ -533,7 +533,7 @@ static void CheckAdvCheatCode(std::string& chatString)
             if (currentHero->heroArmy.m_armies[slot] == eCreatureNone)
                 currentHero->heroArmy.Add(eCreatureBlackKnight, 10, slot);
         }
-        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(lotsOfGunsCode)
                && currentHero) {
         cheatUsed = true;
@@ -558,7 +558,7 @@ static void CheckAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->flags |= hero::HERO_FLAG_CHEAT_LUCK;
-        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(nebuchadnezzarCode)
                && currentHero) {
         cheatUsed = true;
@@ -570,26 +570,26 @@ static void CheckAdvCheatCode(std::string& chatString)
                && currentHero) {
         cheatUsed = true;
         currentHero->flags |= hero::HERO_FLAG_CHEAT_MORALE;
-        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;
         g_currentPlayer->extraPuzzlePieces = 0x30;
-        gpAdvManager->viewPuzzle();
+        gpAdvManager->ViewPuzzle();
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->getNumMapLevels(); level++)
             gpGame->SetVisibility(0, 0, level, g_netLocalGamePos, 200, 0);
         if (currentHero)
-            gpAdvManager->reseed(0, 0);
-        gpAdvManager->redrawAdvScreen(1, 0);
+            gpAdvManager->Reseed(0, 0);
+        gpAdvManager->RedrawAdvScreen(1, 0);
     } else if (code.compare(ignoranceIsBlissCode)) {
         cheatUsed = true;
         for (int level = 0; level < gpGame->getNumMapLevels(); level++)
             gpGame->ResetVisibility(0, 0, level, -1, 200);
         gpGame->resetAllPlayerVisibility();
         if (currentHero)
-            gpAdvManager->reseed(0, 0);
-        gpAdvManager->redrawAdvScreen(1, 0);
+            gpAdvManager->Reseed(0, 0);
+        gpAdvManager->RedrawAdvScreen(1, 0);
     } else if (code.compare(theConstructCode)) {
         cheatUsed = true;
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
@@ -612,7 +612,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         }
         for (int spell = 0; spell < kNumSpells; spell++)
             currentHero->addSpell(spell);
-        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(zionCode)) {
         cheatUsed = true;
         g_buildAllBuildings = !g_buildAllBuildings;
@@ -622,7 +622,7 @@ static void CheckAdvCheatCode(std::string& chatString)
             ResourceManager::RemapGraphics();
         else
             ResourceManager::SaturateGraphics();
-        gpAdvManager->redrawAdvScreen(1, 0);
+        gpAdvManager->RedrawAdvScreen(1, 0);
     }
 
     if (cheatUsed) {
@@ -798,7 +798,7 @@ unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
         if (topHero + slot >= player->numHeroes)
             return 0;
 
-        gpAdvManager->heroQuickView(player->heroes[topHero + slot], 508,
+        gpAdvManager->HeroQuickView(player->heroes[topHero + slot], 508,
             portrait->y + portrait->height / 2, false);
         return 1;
     }
@@ -812,7 +812,7 @@ unsigned char TAdventureMapWindow::ProcessRightSelect(const message* msg)
         if (!portrait)
             return 0;
 
-        gpAdvManager->townQuickView(
+        gpAdvManager->TownQuickView(
             player->towns[topTown + msg->codeY - TOWN_0_ID], 508,
             portrait->y + portrait->height / 2, false);
         return 1;

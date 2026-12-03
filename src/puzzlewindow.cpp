@@ -548,7 +548,7 @@ static long check_match(long player, long firstX, long firstY,
                 continue;
             if (!puzzleMap[firstX][firstY].visible)
                 continue;
-            if (!(getMapExtra(point) & playerMask))
+            if (!(GetMapExtra(point) & playerMask))
                 continue;
             // DC check_match and Mac call operator== on the constructed tile
             // with the board tile as its argument.

@@ -130,7 +130,7 @@ The dispatcher and playback pass adds these 49 removals:
 
 | Functions | Removed | Adopted source form |
 | --- | ---: | --- |
-| `doAdvCommand` | 9 | Guarded movement loop, inner event-loop break and landing scope; canonical `hideRoute`, flight and water-walking helpers |
+| `DoAdvCommand` | 9 | Guarded movement loop, inner event-loop break and landing scope; canonical `HideRoute`, flight and water-walking helpers |
 | `show_creature_spell_error` | 11 | Positive initial scope, direct target-rejection returns and spell-switch breaks |
 | `UpdateGrid`, `DrawWallAt` | 2 | Canonical computer/controlling-side helpers and ordinary wall `if`/`else` |
 | `CDPlayLobby::connect` | 1 | Existing ordinary `GetConnectionSettings(0, 0)` |
@@ -256,7 +256,7 @@ evidence against replacing every goto mechanically.
 | Function | Structured probe | Control score | Probe score |
 | --- | --- | ---: | ---: |
 | Adventure options handler | Direct consume returns | 100% | 87.4684% |
-| `advManager::getSoundId` | Direct invalid returns | 96.9031% | 94.5074% |
+| `advManager::GetSoundId` | Direct invalid returns | 96.9031% | 94.5074% |
 | `get_ranged_attack_value` | Direct quotient returns | 100% | 88.1132% |
 | `border::main` | Direct zero returns | 94.9505% | 91.7822% |
 | Combat options handler | Direct consume returns | 83.3598% | 81.7140% |
@@ -271,7 +271,7 @@ evidence against replacing every goto mechanically.
 | System options handler | Direct consume returns | 94.3957% | 92.3189% |
 | `CSaveGameEdit::ignoreKey` | Direct return, retaining `GetKeyState` | 100% | 97.5397% |
 | `armyGroup::GetArmyLuck` | Break from all terrain-switch arms | 100% | 78.6737% |
-| `advManager::drawShroud` | Combined lookup guard and `else` | 100% | 47.7198% |
+| `advManager::DrawShroud` | Combined lookup guard and `else` | 100% | 47.7198% |
 | `CreditsWait` | Switch completion flag | 100% | 99.0393% |
 | Intro playback | Combined event condition and break | 100% | 84.6629% |
 | `CongratsWait` | Combined event condition and break | 100% | 73.4633% |
@@ -287,7 +287,7 @@ evidence against replacing every goto mechanically.
 | Main menu | Set update flag before quit confirmation | 93.1746% | 92.2451% |
 | `slider::main` | Direct handled-message return after break recovery | 100% | 99.9877% |
 | `checkSetMouseDirection` | Direct rejection return | 97.6434% | 93.7273% |
-| `doAdvCommand` | Guarded decrementing do/while | 83.3621% | 80.0299% |
+| `DoAdvCommand` | Guarded decrementing do/while | 83.3621% | 80.0299% |
 | `EarlySetup` | Conventional for scans or found flag | 95.3801% | 94.2515% |
 | `get_spell_work_chance` | Legal artifact selector plus resistance returns | 88.5071% | 83.1607% |
 | Victory/loss validation | Town-validation result flag | 90.0315% | 89.2426% |
@@ -299,7 +299,7 @@ evidence against replacing every goto mechanically.
 
 Several costs have a specific compiler explanation. Neutral/default terrain
 arms collapse VC6's compressed selector table when written as plain breaks.
-Direct invalid returns in `getSoundId` enable a branchless constant selection.
+Direct invalid returns in `GetSoundId` enable a branchless constant selection.
 The terrain-ring predicate differs only in which duplicate return block receives
 three branches. A tiny score loss can therefore represent a real branch-target
 difference. None of these findings justifies converting every goto mechanically.
@@ -380,7 +380,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | Combat options handler | 83.3598% | **85.9186%** |
 | Sell-creature rollover | 90.2612% | **100%** |
 | Artifact-purchase update | 88.6580% | **89.2899%** |
-| `doAdvCommand` | 83.3621% | **84.9679%** |
+| `DoAdvCommand` | 83.3621% | **84.9679%** |
 | `show_creature_spell_error` | 92.3889% | **100%** |
 | `EarlySetup` | 95.3801% | **99.5994%** |
 | `EventWindowHandler` | 91.7323% | **99.3701%** |
@@ -395,7 +395,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 The final search raises eight current scores and lowers none. Across the
 isolated worktree follow-ups, eighteen improve. One existing historical gap
 needs explicit separation from current-score changes:
-`doAdvCommand` starts with CUR 83.3621% and MAX/HIST 94.3953%. Editing its own
+`DoAdvCommand` starts with CUR 83.3621% and MAX/HIST 94.3953%. Editing its own
 source resets MAX; the final CUR/MAX is 84.9679%, while HIST retains 94.3953%.
 This pass improves the current implementation but does not recover that older peak.
 
@@ -447,7 +447,7 @@ preserved. No new helper forks or inlining controls resolve the merge.
 The destination's canonical map accessor, string I/O members, saved-header
 reset and popup ownership changes are retained. Against the isolated audit,
 13 current scores rise and 16 fall; those are separate from the destination
-comparison. The movement includes `doAdvCommand` at 80.8250% (destination
+comparison. The movement includes `DoAdvCommand` at 80.8250% (destination
 77.1728%, audit 84.9679%), `game::load` at 78.2645% (destination 64.2804%, audit
 76.9004%) and `army::doAttack` at 99.9040% (destination 98.8868%, audit 99.9424%).
 The earlier isolated percentages describe their own compiler context.
@@ -864,7 +864,7 @@ inlining control, dummy operation or release-budget adjustment.
 
 | Function | Removed | Adopted source form | Compiled bytes / references | Unchanged score |
 | --- | ---: | --- | ---: | ---: |
-| `advManager::getSoundId` | 2 | Trigger/object switch and terrain switch are opposite arms; switch breaks reach the invalid tail | 1504 / 101 | 96.9031% |
+| `advManager::GetSoundId` | 2 | Trigger/object switch and terrain switch are opposite arms; switch breaks reach the invalid tail | 1504 / 101 | 96.9031% |
 | `army::setLuck` | 1 | Clover switch in a single do scope; neutral towns continue | 224 / 7 | 100% |
 | `army::setMorale` | 2 | Holy switch scope and full Evil Fog conditional scope | 316 / 13 | 100% |
 | `armyGroup::GetArmyMorale` | 2 | Holy switch scope and full Evil Fog/elemental scope | 460 / 17 | 96.5625% |

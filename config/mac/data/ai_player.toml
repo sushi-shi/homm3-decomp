@@ -77,7 +77,7 @@ mac_section = 1
 mac_offset = 0x52c085
 mac_size = 1
 sha256 = "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
-evidence = "src/game.cpp owns DATA(0x69ccc4) unsigned char g_curPlayerBit. Mac net_value_of_location reads its byte through loader TOC1+0x78c -> zero-filled data1+0x52c085 at code0+0x32b34/0x32b3c, then intersects it with the getMapExtra result at0x32b40 before refunding the final movement step. This external-consumer storage binding preserves the one-byte current-player visibility mask."
+evidence = "src/game.cpp owns DATA(0x69ccc4) unsigned char g_curPlayerBit. Mac net_value_of_location reads its byte through loader TOC1+0x78c -> zero-filled data1+0x52c085 at code0+0x32b34/0x32b3c, then intersects it with the GetMapExtra result at0x32b40 before refunding the final movement step. This external-consumer storage binding preserves the one-byte current-player visibility mask."
 
 [[constants]]
 units = ["ai_player"]

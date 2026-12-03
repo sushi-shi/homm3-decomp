@@ -537,8 +537,8 @@ batches. At that checkpoint, these scores differed from the 332-entry start:
 | GameSelectionHeadersStruct constructor | 79.2582% | 73.1483% |
 | game::processOnMapTowns | 80.3907% | 94.3642% |
 | army copy constructor | 66.4292% | 100% |
-| advManager::drawAdvObj | 87.9441% | 87.7661% |
-| advManager::drawAdvObjShadow | 85.2335% | 85.1872% |
+| advManager::DrawAdvObj | 87.9441% | 87.7661% |
+| advManager::DrawAdvObjShadow | 85.2335% | 85.1872% |
 | TRmgGenerator::writeMapHeader | 95.6987% | 95.7066% |
 
 At that pre-merge checkpoint, every other current score agreed, no identities
@@ -589,8 +589,8 @@ and the renewed selection-header constructor dip require recovery work;
 previous island-search results do not prove current reproduction.
 
 Renderer recovery probe: baseline plus 16 Gruntz forests at each of two
-placements (before includes and before drawAdvObj), seed 20260906. All 34
-trials retain drawAdvObj 87.7661% and drawAdvObjShadow 85.1872%; neither
+placements (before includes and before DrawAdvObj), seed 20260906. All 34
+trials retain DrawAdvObj 87.7661% and DrawAdvObjShadow 85.1872%; neither
 placement recovers the prior scores. No noise is retained. These results
 rule out those sampled compiler-state variations, not all possible recovery.
 
@@ -612,8 +612,8 @@ branch has nine current-score differences:
 
 | Function | Incoming decomp | Integrated current |
 | --- | ---: | ---: |
-| advManager::drawAdvObj | 87.9441% | 87.7661% |
-| advManager::drawAdvObjShadow | 85.2335% | 85.1872% |
+| advManager::DrawAdvObj | 87.9441% | 87.7661% |
+| advManager::DrawAdvObjShadow | 85.2335% | 85.1872% |
 | army copy constructor | 66.4292% | 100% |
 | army::doAttack | 98.9251% | 98.8868% |
 | game::processOnMapTowns | 80.3907% | 94.3642% |

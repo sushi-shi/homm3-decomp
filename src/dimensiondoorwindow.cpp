@@ -66,8 +66,8 @@ int TDimensionDoorWindow::windowHandler(message& msg)
 
     unsigned long lastFrame = glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
     if (GameTime::ElapsedSince(lastFrame) > 0) {
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 
     int mouseX = msg.mouseX;
@@ -83,14 +83,14 @@ int TDimensionDoorWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        if (gpAdvManager->inMapArea(mouseX, mouseY)) {
+        if (gpAdvManager->InMapArea(mouseX, mouseY)) {
             int cellX = mouseX / 32;
             int cellY = mouseY / 32;
             if (gpAdvManager->lastHoverX != cellX
                 || gpAdvManager->lastHoverY != cellY) {
                 gpAdvManager->lastHoverX = cellX;
                 gpAdvManager->lastHoverY = cellY;
-                NewmapCell* cell = gpAdvManager->getCell(
+                NewmapCell* cell = gpAdvManager->GetCell(
                     gpAdvManager->get_mouse_map_point());
                 if (!(cell->m_flags0011 & 0x100) && !cell->is_trigger) {
                     gpWindowManager->dialogReturn = 1;
@@ -204,8 +204,8 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
 
     unsigned long lastFrame = glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT];
     if (GameTime::ElapsedSince(lastFrame) > 0) {
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
     }
 
     int mouseX = msg.mouseX;
@@ -221,14 +221,14 @@ int TSkuttleBoatWindow::windowHandler(message& msg)
         break;
 
     case MESSAGE_MOUSE_MOVE:
-        if (gpAdvManager->inMapArea(mouseX, mouseY)) {
+        if (gpAdvManager->InMapArea(mouseX, mouseY)) {
             int cellX = mouseX / 32;
             int cellY = mouseY / 32;
             if (gpAdvManager->lastHoverX != cellX
                 || gpAdvManager->lastHoverY != cellY) {
                 gpAdvManager->lastHoverX = cellX;
                 gpAdvManager->lastHoverY = cellY;
-                NewmapCell* cell = gpAdvManager->getCell(
+                NewmapCell* cell = gpAdvManager->GetCell(
                     gpAdvManager->get_mouse_map_point());
                 if (cell->type == BOAT && cell->is_trigger) {
                     gpWindowManager->dialogReturn = 1;

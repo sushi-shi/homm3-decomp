@@ -112,7 +112,7 @@ advManager::do_event_water_wheel	src/events.cpp:4137	0x97a9c	types	hero *current
 advManager::do_event_windmill	src/events.cpp:4191	0x97cac	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
 advManager::do_event_witch_hut	src/events.cpp:4217	0x97dc8	types	hero *current_hero, NewmapCell *cell, unsigned char human_player	hero * currentHero, ExtraInfoUnion * cell, bool humanPlayer
 advManager::DoNetCombat	src/events.cpp:5915	0x9b788	types	CCombatInitMsg *pCombatInitMsg	CNetMsg * netMsg
-advManager::getMapCenter	include/advmgr.h:1315	0x1f000	count	<no type> __$ReturnUdt	
+advManager::get_map_center	include/advmgr.h:1315	0x1f000	count	<no type> __$ReturnUdt	
 advManager::get_mouse_map_point	src/advmgr.cpp:941	0x7a04	count	<no type> __$ReturnUdt	
 AI_attempt_puzzle_guess	src/puzzlewindow.cpp:468	0x115f64	count	<no type> __$ReturnUdt, long player	long player
 AI_RecruitRefugees	src/philai.cpp:2745	0x112208	types	hero *current_hero, TCreatureType type, short &number	hero * currentHero, TCreatureType type, short * number

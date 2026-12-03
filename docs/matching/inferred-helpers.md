@@ -115,7 +115,7 @@ methods moved `initialize.cpp` out of retail's class (initialize_game_data 100
 three without padding: `type_building_id` gains its 200 remaining
 enumerators (generic and per-town aliases), and `e_looping_sound_id`
 replaces its 70 ordinal placeholders with the 122 Dreamcast names
-(`getSoundId` now returns the named sounds).
+(`GetSoundId` now returns the named sounds).
 
 The CNetPlayerHandler accessors had made `onPlayerPosClick` exact by
 raising `isFaceTaken`'s cost. Dreamcast's own `isFaceTaken` shape

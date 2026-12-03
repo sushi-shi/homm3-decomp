@@ -5642,7 +5642,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
     case TOWN_COMMAND_VIEW_HERO:
         if (isGarrison) {
             heroView(destStrip->m_thisHero->id, 1, 0, 0);
-            gpAdvManager->redrawAdvScreen(0, 0);
+            gpAdvManager->RedrawAdvScreen(0, 0);
             garrisonWindow->drawWindow(false, heroWindow::MIN_WIDGET_ID,
                                        heroWindow::MAX_WIDGET_ID);
             gpWindowManager->UpdateScreen();

@@ -309,8 +309,8 @@ commit lists those functions.
 | `THeroClass` | `classKnight` -> `eClassKnight` | the two Conflux classes in the same style. 3 game and 1 h3maped accepted resets |
 | `EResourceType` | `RESOURCE_TYPE_*` -> `RType_*` | by value; Dreamcast's `RType_misc`/`RType_bitmap8` (second names of 0 and 16) not added; the reserved 74..78 become `RType_reserved_74..78`. No new reset |
 | `TWallTargetId` | `WALL_TARGET_n` -> `eTarget*`, `kNumWallTargets` | roles checked against the ballistics and DamageWall arms. 3 new game resets |
-| `advManager::EBottomViewType` | `BOTTOM_VIEW_*` -> `BVTYPE_*` | roles checked against overrideBottomView's timeouts. 12 new game resets |
-| `type_creature_bank_type` | `CREATURE_BANK_*` -> `const_*_bank`, `const_creature_bank_types` | 2 new game resets (quickInfo, setRolloverText) |
+| `advManager::EBottomViewType` | `BOTTOM_VIEW_*` -> `BVTYPE_*` | roles checked against OverrideBottomView's timeouts. 12 new game resets |
+| `type_creature_bank_type` | `CREATURE_BANK_*` -> `const_*_bank`, `const_creature_bank_types` | 2 new game resets (QuickInfo, SetRolloverText) |
 | `type_event_record_type` | `RECORD_*` -> `const_record_*` | no new reset |
 | `hexcell::TAttributes` | `obstacleOrigin` .. `stoneWall`, `obstacleMask`, `magicObstacleMask` -> `IS_OBSTACLE_ORIGIN` .. `IS_STONEWALL`, `IS_OBSTACLIZED`, `IS_MAGIC_OBSTACLE` | only `hexcell::`-qualified references (locals named `blocked` are not the bit). 5 new game resets |
 | `TCarryOverPoolNumber` | `ePool1/2/Choice/Both` -> `e_pool_1/2/choice/both` | declared only; no reset |
@@ -322,8 +322,8 @@ commit lists those functions.
 | `TAdventureOptionsWindow::EWidgetIDs` | `ADVENTURE_OPTION_BACKGROUND/ROLLOVER_ID` -> `BACKGROUND_ID`, `ROLLOVER_ID` | Dreamcast's separate `EOtherWidgetIDs` type not split out; no reset |
 | `TCreatureType` (rest) | the 54 remaining `CREATURE_X` -> `eCreatureX` | the coordinator's decision: NH3API's names in Dreamcast's style, Complete's identity deciding (58 `eCreatureWalkingDead`, 59 `eCreatureZombie`); `armygrp.h` lists Dreamcast's 25 beta spellings. 10 new game resets |
 | `TAdventureOptionsWindow::EOtherWidgetIDs` | `BACKGROUND_ID`, `ROLLOVER_ID` split out of `EWidgetIDs` | as Dreamcast declares them; no reset |
-| `ESystemOptionsCommand`, `ENewGameDialogCommand` | `SYSOPT_COMMAND_n`, `SYSOPT_QUIT` (107), `NEWGAME_COMMAND_QUIT`, `NEWGAME_CAMPAIGN_BRIEF_EXIT` -> `SYSOPT_NEW_GAME` .. `SYSOPT_MAIN_MENU`, `SYSOPT_RESTART`, `SYSOPT_CAMPAIGN_BRIEF_RESTART`, `NEWGAME_COMMAND_RESTART`, `NEWGAME_CAMPAIGN_BRIEF_RESTART` | copies of Dreamcast's `TMainMenu::EGameCommandIDs` (`gGameCommand`) and `TCampaignBrief::RESTART_ID`; 107 is Restart (our misnaming). Ledger `reuse`; the qualified merge waits for processKeyPress, processDeSelect, doSystemOptions and ShowScenInfo (CUR below MAX). 3 new game resets |
-| `TAdventureMapWindow` ids | `ROLLOVER_TEXT_ID` -> `EOtherWidgetIDs::ROLLOVER_ID`; `HELP_WIDGET_1001..1015_ID` -> `TResourceDisplay::WOOD_ID` .. `GOLD_ICON_ID` in convertID2HelpID | processHover keeps `HELP_WIDGET_1001_ID`/`_1015_ID` (CUR below MAX). 1 new game reset |
+| `ESystemOptionsCommand`, `ENewGameDialogCommand` | `SYSOPT_COMMAND_n`, `SYSOPT_QUIT` (107), `NEWGAME_COMMAND_QUIT`, `NEWGAME_CAMPAIGN_BRIEF_EXIT` -> `SYSOPT_NEW_GAME` .. `SYSOPT_MAIN_MENU`, `SYSOPT_RESTART`, `SYSOPT_CAMPAIGN_BRIEF_RESTART`, `NEWGAME_COMMAND_RESTART`, `NEWGAME_CAMPAIGN_BRIEF_RESTART` | copies of Dreamcast's `TMainMenu::EGameCommandIDs` (`gGameCommand`) and `TCampaignBrief::RESTART_ID`; 107 is Restart (our misnaming). Ledger `reuse`; the qualified merge waits for ProcessKeyPress, ProcessDeSelect, DoSystemOptions and ShowScenInfo (CUR below MAX). 3 new game resets |
+| `TAdventureMapWindow` ids | `ROLLOVER_TEXT_ID` -> `EOtherWidgetIDs::ROLLOVER_ID`; `HELP_WIDGET_1001..1015_ID` -> `TResourceDisplay::WOOD_ID` .. `GOLD_ICON_ID` in convertID2HelpID | ProcessHover keeps `HELP_WIDGET_1001_ID`/`_1015_ID` (CUR below MAX). 1 new game reset |
 
 ### Phase 2, batch 5 (2026-12-03)
 

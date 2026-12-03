@@ -775,21 +775,21 @@ build left Windows byte-flat at 94.52% with exact 13/13 CFG blocks and four
 calls. The remaining Mac differences are caster frame and stack offsets,
 with no supported source correction yet.
 
-The ADVMGR `setHeroContext` Mac counterpart is independently bounded at
+The ADVMGR `SetHeroContext` Mac counterpart is independently bounded at
 0:0x18220..0x187b4. An evidence-backed -O3 declaration view now compiles
 the canonical source as a named 1792-byte CodeWarrior body with 55 references.
 Six source DATA bindings are pinned through reviewed Mac TOC pointers.
-Restoring the canonical `deactivateCurrTown`, `hideRoute` and
-`deactivateCurrHero` calls at the top of the body aligns their first three
+Restoring the canonical `DeactivateCurrTown`, `HideRoute` and
+`DeactivateCurrHero` calls at the top of the body aligns their first three
 Mac calls with the target and shrinks the named candidate to 1696 bytes.
 The focused ADVMGR build leaves Windows byte-flat at 99.2746%, with 80/80
 CFG blocks and 39 calls. Later candidate calls still differ from Mac retail
 and remain unresolved, so the pair is an ignored proposal without a linked
 byte score.
 
-`advManager::screenScroll` is independently bounded at Mac
+`advManager::ScreenScroll` is independently bounded at Mac
 0:0x19c48..0x19e50 (520 bytes). Restoring the Dreamcast and Mac supported
-`updateRadar`, `completeDraw` and `updateScreen` calls leaves Windows
+`UpdateRadar`, `CompleteDraw` and `updateScreen` calls leaves Windows
 97.8177% with 34/34 exact CFG blocks and nine agreeing calls in a focused
 ADVMGR build. The current Mac candidate is 504 bytes with one extra `limit`
 call from an incomplete inline declaration view; the pair remains a proposal

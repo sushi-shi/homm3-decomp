@@ -208,10 +208,10 @@ void executive::CallManager(baseManager* newManager)
         if (saved == gpAdvManager) {
             gpAdvManager->status = baseManager::STATUS_ACTIVE;
             gpAdvManager->advWindow->sleepAllWidgets(0);
-            gpAdvManager->redrawAdvScreen(1, 0);
+            gpAdvManager->RedrawAdvScreen(1, 0);
             KBChangeMenu(gDefaultMenu);
-            gpAdvManager->forceNewHover();
-            gpAdvManager->overrideBottomView(
+            gpAdvManager->ForceNewHover();
+            gpAdvManager->OverrideBottomView(
                 advManager::BVTYPE_NONE, -1);
             if (gpWindowManager->isWaitingForFadeIn)
                 gpWindowManager->FadeScreen(0, 4, 0);

@@ -2053,10 +2053,10 @@ operations before treating a nested library decision as fixed compiler state.
 
 ### Compound bitfield updates can cross a nested constructor frontier
 
-`advManager::showRoute` (0x418dd0) reaches 100% from 83.0188% by restoring
+`advManager::ShowRoute` (0x418dd0) reaches 100% from 83.0188% by restoring
 Dreamcast's canonical helper calls, function-scope locals, point assignment,
 and separately evaluated route-array pointers. The private clearing helper
-was a duplicate of `hideRoute`; restoring the member's own `completeDraw`
+was a duplicate of `HideRoute`; restoring the member's own `CompleteDraw`
 and `updateScreen` calls makes the earlier “unreachable constructor” diagnosis
 obsolete. The point-site depth pin and both drawing-helper pins are removed.
 
@@ -2071,8 +2071,8 @@ pre-inline costs; no dummy expression or artificial declaration is necessary.
 
 The final production object matches all 47 CFG blocks, 30 branches and three
 returns. Removing only the point pin had scored 79.3968%; restoring canonical
-calls while leaving `hideRoute` flattened scored 60.9062%. Restoring the full
-helper chain reaches 89.6300%, then removing the `completeDraw` pin reaches
+calls while leaving `HideRoute` flattened scored 60.9062%. Restoring the full
+helper chain reaches 89.6300%, then removing the `CompleteDraw` pin reaches
 95.2198%. Removing the `updateScreen` pin at that checkpoint is byte-flat.
 
 ### A generated destructor match does not establish its source owner
@@ -2163,7 +2163,7 @@ conversion at the invented direct selector call. The recovered `int` and
 to 91.2989/92.2569%; bypassing the wrapper gives 88.5008/90.1918%.
 
 Across the affected include closure, `CheckApplyBadMorale` reaches 100% and
-`SetupDynamicStuff` improves to 91.8605%. `townQuickView`'s unchanged body
+`SetupDynamicStuff` improves to 91.8605%. `TownQuickView`'s unchanged body
 moves from 93.0922 to 92.8927%; its MAX/HIST remain 93.0922. Keep the shared
 source declarations and measure that collateral rather than restoring local
 variants to recover compiler state.
@@ -2239,7 +2239,7 @@ as different behavior.
 
 ### Release-elided preconditions can retire small-helper overrides
 
-The `giveSS`, `getNormalCursor`, `do_purchase`, `compressMsg` and
+The `giveSS`, `get_normal_cursor`, `do_purchase`, `compressMsg` and
 `getHeroSpellBonus` controls in [the union/pragma audit](../reconstruction/union-pragma-audit.md#small-helpers-release-verification-recovery)
 replace five `auto_inline(off)` regions with meaningful
 `HOMM3_RELEASE_VERIFY` input/array preconditions. Each has a possible leading
@@ -2249,7 +2249,7 @@ affected TUs also agrees with the pinned controls. The gaps do not recover
 assertion text, and these results do not license inserting arbitrary void
 expressions or asserting optional inputs.
 
-The `getNormalCursor` hypothesis was subsequently retired: recovering its
+The `get_normal_cursor` hypothesis was subsequently retired: recovering its
 native shipwreck trigger check leaves the invariant deletion score-flat across
 advmgr. The condition is positive DC/Mac evidence; the line gap alone never
 proved VERIFY. See the linked audit for the reproduced control.
@@ -3246,7 +3246,7 @@ edit of a divergent root in milliseconds: removing one candidate site with
 its subtree, inserting free sites after any site in a game-owned body, or
 moving the root's cb. Two filters keep the output honest. Count a retail
 call that reaches an untraced label with the same leading name as an ICF
-fold (processHover's `_Destroy`, check_trade_supply's `insert`), not a
+fold (ProcessHover's `_Destroy`, check_trade_supply's `insert`), not a
 decision difference. And mark any fix that newly expands a site the trace
 refused: its children are unknown, so the predicted call counts are
 incomplete.
@@ -3323,7 +3323,7 @@ Three reusable results from trying `cell()` as the carrier:
   a second use, so `cell(x - 1, y, z)` materializes a `lea` instead of folding
   the `-1` into the displacement (98.13% against 99.99% for a member-only
   check), and member reads of `m_size` hoist loads in functions such as
-  `advManager::getCell` (100 -> 94.46%) although no decision moved. A
+  `advManager::GetCell` (100 -> 94.46%) although no decision moved. A
   constant-condition arm, `static_cast<void>(1 ? 0 : (x < m_size && y))`,
   costs the same tuples and leaves the bytes: 100.00% here, no hero change,
   only decision flips elsewhere.

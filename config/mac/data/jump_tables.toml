@@ -49,7 +49,7 @@ mac_offset = 0x2902c
 mac_size = 32
 reference_offset = 0xa0
 sha256 = "42956ac188e2eaad23fefcd1427ab8d1081b72da13159151b6f113fcaebfe6a0"
-evidence = "Mac screenScroll at code 0+0x19cdc bounds unsigned dir to 0..7, then code 0+0x19ce8 reads TOC 1+0x1c18 -> data 1+0x2902c and branches through its eight loader-relocated words. They point in order to 0+0x19cfc, 0x19d04, 0x19d10, 0x19d18, 0x19d24, 0x19d2c, 0x19d38, 0x19d40, all inside the 0+0x19c48..0x19e50 owner. The candidate emits one eight-word local switch table whose entry relocs target its own function; all 32 entry bytes remain scored after rebasing."
+evidence = "Mac ScreenScroll at code 0+0x19cdc bounds unsigned dir to 0..7, then code 0+0x19ce8 reads TOC 1+0x1c18 -> data 1+0x2902c and branches through its eight loader-relocated words. They point in order to 0+0x19cfc, 0x19d04, 0x19d10, 0x19d18, 0x19d24, 0x19d2c, 0x19d38, 0x19d40, all inside the 0+0x19c48..0x19e50 owner. The candidate emits one eight-word local switch table whose entry relocs target its own function; all 32 entry bytes remain scored after rebasing."
 
 [[jump_tables]]
 owner_va = 0x005f2a40

@@ -673,7 +673,7 @@ void recruitUnit::Update(bool new_monster, long slot)
 
 // E:\gamedcs\recruit.cpp:666 / :693. Dreamcast and Mac retain both helpers
 // as functions. VC6 expands them into Main and /OPT:REF leaves no standalone
-// recruit-band row. Keeping setRolloverText inline is a working hypothesis:
+// recruit-band row. Keeping SetRolloverText inline is a working hypothesis:
 // with its body ordinary and visible here, VC6 retains the call and Main drops
 // from 99.95448% to 87.196785%. The small exit helper needs no inline keyword:
 // VC6 auto-inlines it while Mac retains its call.
@@ -739,7 +739,7 @@ int ExitRecruitUnit(message& msg)
 // (DC 1069/1070, Mac 0x1506a8).
 // The admitted Mac Main pair is currently unavailable: CodeWarrior emits an
 // anonymous 16-byte zero template for DC's const mon_type[4] array that Mac
-// retail never loads; Main also expands setRolloverText in the candidate while
+// retail never loads; Main also expands SetRolloverText in the candidate while
 // Mac retail calls its retained helper.
 VA(0x00550940, 0xA08)
 DC_ADDRESS(0x11a30c, 0x970)
@@ -960,7 +960,7 @@ int recruitUnit::main(message& msg)
                     exitFlag = 1;
                 } else {
                     Update(true, selectedPosition);
-                    gpAdvManager->updBottomView(true, true, true);
+                    gpAdvManager->UpdBottomView(true, true, true);
                     g_recruitWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                                 heroWindow::MAX_WIDGET_ID);
                 }

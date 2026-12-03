@@ -1778,8 +1778,8 @@ void hero::deallocate(bool bGameLoaded, bool remote_move)
     int oldOwner = playerOwner;
     playerData* player = &gpGame->player[oldOwner];
     if (bGameLoaded) {
-        gpAdvManager->mobilizeCurrHero(0, false, true);
-        gpAdvManager->hideRoute(0, 0, 0);
+        gpAdvManager->MobilizeCurrHero(0, false, true);
+        gpAdvManager->HideRoute(0, 0, 0);
     }
 
     if (flags & HERO_FLAG_IN_BOAT) {
@@ -4335,7 +4335,7 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     g_heroScreenHeroId = iHeroID;
     g_heroScreenDraggedArtifact.type = eArtifactNone;
     g_heroScreenArmyStripLive = 0;
-    gpAdvManager->trimLoopingSounds(4);
+    gpAdvManager->TrimLoopingSounds(4);
 
     g_currentHero = gpGame->getHero(iHeroID);
 
@@ -4347,9 +4347,9 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     if (g_currentPlayer->isLocalHuman()
         && g_currentPlayer->m_currHeroId == g_currentHero->id) {
         type_point position = g_currentHero->getLocation();
-        NewmapCell* cell = gpAdvManager->getCell(position);
+        NewmapCell* cell = gpAdvManager->GetCell(position);
         if (cell->type != HERO || !cell->is_trigger)
-            gpAdvManager->demobilizeCurrHero(false, false);
+            gpAdvManager->DemobilizeCurrHero(false, false);
     }
 
     playerData* localPlayer = gpGame->getLocalPlayer();
@@ -4360,7 +4360,7 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
         gpWindowManager->DoQuickView(g_heroScreenWindow);
     } else {
         g_heroScreenWindow->doModal(false);
-        gpAdvManager->reseed(0, 0);
+        gpAdvManager->Reseed(0, 0);
     }
     delete g_heroScreenWindow;
 
@@ -4368,7 +4368,7 @@ int heroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
         g_currentHero->deallocate(true, false);
         if (!bAlreadyFaded) {
             gpAdvManager->FizzleCenter(0);
-            gpAdvManager->updateRadar(true, true, false, false, false);
+            gpAdvManager->UpdateRadar(true, true, false, false, false);
             gpAdvManager->advWindow->UpdateHeroLocators(-1, true, true);
         }
         return 1;
@@ -6243,7 +6243,7 @@ DC_ADDRESS(0x0d5644, 0xca)
 MAC_ADDRESS(0x106e6c, 0x12c)
 bool hero::isMobile() const
 {
-    NewmapCell* cell = gpAdvManager->getCell(getLocation());
+    NewmapCell* cell = gpAdvManager->GetCell(getLocation());
     int cost;
     if (flags & HERO_FLAG_IN_BOAT) {
         cost = MinimumTerrainCost(

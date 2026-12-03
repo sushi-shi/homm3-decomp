@@ -2070,7 +2070,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
         g_playerDrop = 1;
         gpGame->nextPlayer();
     } else {
-        gpAdvManager->startLocalPlayerTurn();
+        gpAdvManager->StartLocalPlayerTurn();
     }
 }
 

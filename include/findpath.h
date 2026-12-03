@@ -29,7 +29,7 @@ enum type_search_type {
 // A movement allowance no path exhausts: build_path's limit and
 // SeedPosition's mobility when a route must not be cut short
 // (the route shown for a hero, the AI's treasure scan, a walking hero's
-// path in doAdvCommand). No native name survives.
+// path in DoAdvCommand). No native name survives.
 enum EPathMobilityLimit {
     PATH_UNLIMITED_MOBILITY = 59999
 };

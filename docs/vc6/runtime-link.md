@@ -110,9 +110,9 @@ the corrected `heroWindowManager::open` and renamed button override.
 
 Relative to the linked implementation above, this cleanup changes exact MAX
 from 4,241 to 4,237. Three losses reset unchanged lower CUR scores after a
-source rename (`processDeSelect`, `processSelect`, `updateMouseGrid`). The
+source rename (`ProcessDeSelect`, `ProcessSelect`, `updateMouseGrid`). The
 system-options constructor has a new CUR/MAX decrease from 100% to 99.3013%
-after accessing the shared preferences object. `screenScroll` and `EarlySetup`
+after accessing the shared preferences object. `ScreenScroll` and `EarlySetup`
 also reset already-inexact MAX to unchanged CUR. HIST retains every prior peak.
 Exact CUR is 4,176, and executable MAX is 96.87%.
 

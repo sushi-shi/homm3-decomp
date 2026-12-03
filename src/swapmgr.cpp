@@ -918,7 +918,7 @@ int swapManager::open(int newPriority)
 
     UpdateBackpack(0);
     UpdateBackpack(1);
-    gpAdvManager->disableButtons();
+    gpAdvManager->DisableButtons();
     Update();
 
     gpWindowManager->AddWindow(m_parent, -1, true);
@@ -1015,8 +1015,8 @@ void swapManager::close()
         g_dPlay->SetNetMsgHandler(m_previousNetMsgHandler);
     delete m_netMsgHandler;
     gpAdvManager->SetStatus(STATUS_ACTIVE);
-    gpAdvManager->enableButtons();
-    gpAdvManager->reseed(0, 0);
+    gpAdvManager->EnableButtons();
+    gpAdvManager->Reseed(0, 0);
 }
 
 VA(0x005aedc0, 0x140)

@@ -117,7 +117,7 @@ Applied (each object's initializers now pair with retail's):
 - `remote`: `chatMan`, `logFile`, `g_thisNetPlayerInfo`,
   `g_turnDuration` (0x5521c0..0x5522b0), all before `calc_crc_long`.
 - `advmgr`: `g_advMapViewLimits` (0x405db0) after
-  `initializeExtraInfoText`, before `ExtraInfoUnion::getBlackBox`.
+  `InitializeExtraInfoText`, before `ExtraInfoUnion::get_black_box`.
 - `rmg`: `g_rmgDirections` (0x530da0) before `type_progress_bar`'s
   constructor; `g_rmgShipyardWaterOffsets` (0x541910) between
   `floodConnectionRegion` and `canPlaceShipyard`.

@@ -22,8 +22,8 @@ public:
     // Ordinary DC constructor; body stays in advmgr.cpp before its callers.
     type_cell_adjuster();
     ~type_cell_adjuster();
-    NewmapCell* getTriggerCell(NewmapCell* map_cell, int x, int y);
-    void restoreCell();
+    NewmapCell* get_trigger_cell(NewmapCell* map_cell, int x, int y);
+    void restore_cell();
 
 protected:
     hero* obscuring_hero;
@@ -43,7 +43,7 @@ extern int
     g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
 extern char g_completeDrawFpsText[];
 
-// GARRISON's two object subtypes (getSoundId's garrison and anti-magic
+// GARRISON's two object subtypes (GetSoundId's garrison and anti-magic
 // garrison sounds). Project names; no native enumerator survives.
 enum EGarrisonType {
     GARRISON_NORMAL = 0,

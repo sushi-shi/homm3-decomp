@@ -593,8 +593,8 @@ void advManager::EraseAndFizzle(NewmapCell* eventCell, type_point point,
     unsigned char savedPause = animCtrPaused;
     animCtrPaused = 1;
 
-    completeDraw(false);
-    updateScreen(0, 0);
+    CompleteDraw(false);
+    UpdateScreen(0, 0);
     EraseObj(eventCell, point, true);
     FizzleCenter(fizzleSound);
 
@@ -613,7 +613,7 @@ DC_ADDRESS(0x0903b4, 0x2a4)
 MAC_ADDRESS(0x0a9580, 0x400)  // dc-bracket forced, ret 0xc=p4
 void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned char human_player)
 {
-    mobilizeCurrHero(0, false, true);
+    MobilizeCurrHero(0, false, true);
 
     if (!gpGame->onSameTeam(cell->m_shipyardInfo.owner, g_netLocalGamePos))
         gpGame->claimShipyard(point, g_netLocalGamePos);
@@ -736,8 +736,8 @@ void advManager::DoEventArena(hero* current_hero, NewmapCell* cell,
 
     int whichStat = 0;
     if (human_player) {
-        overrideBottomView(BVTYPE_NONE, -1);
-        updBottomView(0, 1, 1);
+        OverrideBottomView(BVTYPE_NONE, -1);
+        UpdBottomView(0, 1, 1);
         NormalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_ARENA],
                      NORMAL_DIALOG_CHOOSE_OPTIONAL, -1, -1,
                      RES_PRIMARY_SKILL_ATTACK, 2, RES_PRIMARY_SKILL_DEFENSE, 2,
@@ -772,7 +772,7 @@ MAC_ADDRESS(0x0a9c7c, 0xac)
 void advManager::GiveArtifact(hero* current_hero, type_point point,
                               bool human_player)
 {
-    NewmapCell* cell = getCell(point);
+    NewmapCell* cell = GetCell(point);
 
     type_artifact artifact;
     artifact.type = cell->GetArtifactIndex();
@@ -818,8 +818,8 @@ void advManager::FightForArtifact(hero* current_hero, NewmapCell* cell,
     short artifact = cell->GetArtifactIndex();
 
     if (human_player) {
-        overrideBottomView(BVTYPE_NONE, -1);
-        updBottomView(0, 1, 1);
+        OverrideBottomView(BVTYPE_NONE, -1);
+        UpdBottomView(0, 1, 1);
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
                 armyGroup::GetArmySizeName(amount, 2),
                 GetArmyName(monster_type, 2),
@@ -929,8 +929,8 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         if (human_player) {
             if (treasure->Message.length() > 0) {
-                overrideBottomView(BVTYPE_NONE, -1);
-                updBottomView(0, 1, 1);
+                OverrideBottomView(BVTYPE_NONE, -1);
+                UpdBottomView(0, 1, 1);
                 NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
@@ -1403,7 +1403,7 @@ bool advManager::GiveBlackBoxReward(const char* text, hero* current_hero,
         current_hero->giveExperience(experienceGained, 1, true);
     if (human_player)
         advWindow->UpdateHeroLocators(-1, true, true);
-    updBottomView(1, 1, 1);
+    UpdBottomView(1, 1, 1);
     return rewardGiven;
 }
 
@@ -1429,7 +1429,7 @@ MAC_ADDRESS(0x0ab74c, 0x268)
 void advManager::DoEventBlackBox(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
-    BlackBoxData* BlackBox = cell->getBlackBox();
+    BlackBoxData* BlackBox = cell->get_black_box();
 
     if (human_player) {
         if (strlen(BlackBox->Message.c_str()) != 0)
@@ -1548,8 +1548,8 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
         cursorBaseFrame = 0;
         cursorSequence = heroBoat->getStandSequence();
         cursorVisible = 1;
-        completeDraw(false);
-        updateScreen(0, 0);
+        CompleteDraw(false);
+        UpdateScreen(0, 0);
     }
 }
 
@@ -1557,7 +1557,7 @@ void advManager::DoEventBoat(hero* current_hero, NewmapCell* cell)
 // inside it.
 
 // DC 1361 gives the dialog one unbraced if-body; only the closing
-// setEnvironmentOrigin is braced (DC 1369).
+// SetEnvironmentOrigin is braced (DC 1369).
 VA(0x004a1120, 0x1C4)
 DC_ADDRESS(0x0922e8, 0xc6)
 MAC_ADDRESS(0x0ac3dc, 0x124)
@@ -1576,7 +1576,7 @@ void advManager::DoEventCampfire(hero* current_hero, NewmapCell* cell,
 
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
     if (human_player) {
-        setEnvironmentOrigin(current_hero->getLocation(), 1);
+        SetEnvironmentOrigin(current_hero->getLocation(), 1);
     }
 }
 
@@ -1637,8 +1637,8 @@ void advManager::DoEventCoverOfDarkness(NewmapCell* cell, type_point point,
     }
     gpGame->ResetVisibility(point.x, point.y, point.z, g_netLocalGamePos, 20);
     gpGame->resetAllPlayerVisibility();
-    completeDraw(false);
-    updateScreen(0, 0);
+    CompleteDraw(false);
+    UpdateScreen(0, 0);
 }
 
 VA(0x004a15a0, 0x301)
@@ -1664,8 +1664,8 @@ void advManager::DoEventCreatureBank(hero* current_hero, NewmapCell* cell,
     if (human_player) {
         dialogText = format_string((*g_adventureEventText)[ADV_EVENT_TEXT_CREATURE_BANK_PROMPT_FORMAT],
                                     name.c_str());
-        overrideBottomView(BVTYPE_NONE, -1);
-        updBottomView(0, 1, 1);
+        OverrideBottomView(BVTYPE_NONE, -1);
+        UpdBottomView(0, 1, 1);
         NormalDialog(dialogText.c_str(),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -1718,8 +1718,8 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
                 TCreatureType guardType =
                     TCreatureType(currentGenerator.guards.m_armies[i]);
                 long guardQty = currentGenerator.guards.get_creature_total();
-                overrideBottomView(BVTYPE_NONE, -1);
-                updBottomView(0, 1, 1);
+                OverrideBottomView(BVTYPE_NONE, -1);
+                UpdBottomView(0, 1, 1);
                 prompt = format_string(
                     (*g_generalText)[GENERAL_TEXT_GUARDED_OBJECT_PROMPT_FORMAT], generatorName,
                     armyGroup::GetArmySizeName(guardQty, 2),
@@ -1848,8 +1848,8 @@ void advManager::do_event_dragon_city(hero* current_hero, NewmapCell* cell,
             return;
         }
     } else if (human_player) {
-        overrideBottomView(BVTYPE_NONE, -1);
-        updBottomView(0, 1, 1);
+        OverrideBottomView(BVTYPE_NONE, -1);
+        UpdBottomView(0, 1, 1);
         NormalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_DRAGON_CITY_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
@@ -2170,7 +2170,7 @@ MAC_ADDRESS(0x0aeab8, 0x1c0)
 void advManager::do_event_hero(hero* current_hero, NewmapCell* cell,
                              type_point point, bool human_player)
 {
-    demobilizeCurrHero(false, true);
+    DemobilizeCurrHero(false, true);
 
     hero* target_hero = gpGame->getHero(cell->m_extraInfo);
     if (human_player || target_hero->belongsToHuman()) {
@@ -2423,8 +2423,8 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
 
     TPrimarySkill skill = ePriSkillPower;
     if (human_player) {
-        overrideBottomView(BVTYPE_NONE, -1);
-        updBottomView(0, 1, 1);
+        OverrideBottomView(BVTYPE_NONE, -1);
+        UpdBottomView(0, 1, 1);
         NormalDialog(
             (*g_adventureEventText)[ADV_EVENT_TEXT_MAGIC_SCHOOL_CHOOSE],
             NORMAL_DIALOG_CHOOSE_OPTIONAL, -1, -1, RES_PRIMARY_SKILL_POWER, 1,
@@ -2485,7 +2485,7 @@ void advManager::DoEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
     }
     if (humanPlayer)
         advWindow->UpdateHeroLocators(-1, true, true);
-    updBottomView(1, 1, 1);
+    UpdBottomView(1, 1, 1);
 }
 
 VA(0x004a3730, 0x17E)
@@ -2521,7 +2521,7 @@ void advManager::DoEventMagicWell(hero* currentHero, ExtraInfoUnion* cell,
     g->setInfoFlag(MagicWellInfo, g_netLocalGamePos);
     if (humanPlayer)
         advWindow->UpdateHeroLocators(-1, true, true);
-    updBottomView(1, 1, 1);
+    UpdBottomView(1, 1, 1);
 }
 
 VA(0x004a38b0, 0xE4)
@@ -2564,8 +2564,8 @@ void advManager::DoEventMine(NewmapCell* cell, hero* current_hero,
 
     if (currentMine->m_guards.HasCreatures()) {
         if (human) {
-            overrideBottomView(BVTYPE_NONE, -1);
-            updBottomView(0, 1, 1);
+            OverrideBottomView(BVTYPE_NONE, -1);
+            UpdBottomView(0, 1, 1);
             if (currentMine->playerOwner < 0)
                 NormalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_MINE_GUARDED_PROMPT],
@@ -2724,8 +2724,8 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     ColorCyclingEnabled = 0;
     unsigned char oldAnimCtrPaused = animCtrPaused;
     animCtrPaused = 1;
-    completeDraw(false);
-    updateScreen(0, 0);
+    CompleteDraw(false);
+    UpdateScreen(0, 0);
     EraseObj(cell, point, true);
 
     // The hero pool is indexed directly, with no getHero sentinel guard.
@@ -2767,8 +2767,8 @@ void advManager::do_event_pyramid(hero* current_hero, NewmapCell* cell,
                                 type_point point, bool human_player)
 {
     if (human_player) {
-        overrideBottomView(BVTYPE_NONE, -1);
-        updBottomView(0, 1, 1);
+        OverrideBottomView(BVTYPE_NONE, -1);
+        UpdBottomView(0, 1, 1);
         NormalDialog(g_adventureEventText->GetText(
                          ADV_EVENT_TEXT_PYRAMID_PROMPT),
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -2857,7 +2857,7 @@ void advManager::DoEventRallyFlag(hero* current_hero, NewmapCell* cell,
     advWindow->UpdateHeroLocators(-1, false, false);
     if (human_player)
         advWindow->UpdateHeroLocators(-1, true, true);
-    updBottomView(1, 1, 1);
+    UpdBottomView(1, 1, 1);
 }
 
 void AI_RecruitRefugees(hero* currentHero, TCreatureType type, short* number);
@@ -2909,8 +2909,8 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
     if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies()) {
         if (human_player) {
             if (treasure->Message.length() > 0) {
-                overrideBottomView(BVTYPE_NONE, -1);
-                updBottomView(0, 1, 1);
+                OverrideBottomView(BVTYPE_NONE, -1);
+                UpdBottomView(0, 1, 1);
                 NormalDialog(treasure->Message.c_str(), NORMAL_DIALOG_YESNO,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
@@ -2932,7 +2932,7 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
             sprintf(gText,
                     (*g_adventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
                     prompt);
-            bvResMsg(gText, type, amount);
+            BVResMsg(gText, type, amount);
         }
         EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
         return;
@@ -2948,7 +2948,7 @@ void advManager::DoCustomResource(NewmapCell* cell, hero* current_hero,
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
                 prompt);
-        bvResMsg(gText, type, amount);
+        BVResMsg(gText, type, amount);
     }
     current_hero->giveResource(type, amount);
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
@@ -2982,7 +2982,7 @@ void advManager::DoEventResource(NewmapCell* cell, hero* current_hero,
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_RESOURCE_PICKUP_FORMAT],
                 prompt);
-        bvResMsg(gText, type, amount);
+        BVResMsg(gText, type, amount);
     }
 
     EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
@@ -3476,8 +3476,8 @@ void advManager::DoTreasureDialog(hero* current_hero, int amount,
                                       * (amount - 500));
 
     if (human_player) {
-        overrideBottomView(BVTYPE_NONE, -1);
-        updBottomView(0, 1, 1);
+        OverrideBottomView(BVTYPE_NONE, -1);
+        UpdBottomView(0, 1, 1);
         NormalDialog(
             (*g_adventureEventText)[ADV_EVENT_TEXT_TREASURE_GOLD_OR_EXPERIENCE],
             NORMAL_DIALOG_CHOOSE, -1, -1, GOLD, amount, RES_EXPERIENCE,
@@ -3808,7 +3808,7 @@ bool advManager::monsters_join(hero* current_hero, NewmapCell* cell,
 
     monsters_give_reward(current_hero, cell, human_player);
     if (human_player)
-        updBottomView(1, 1, 1);
+        UpdBottomView(1, 1, 1);
 
     EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
     return true;
@@ -3872,7 +3872,7 @@ bool advManager::monsters_sell_out(hero* current_hero, NewmapCell* cell,
     monsters_give_reward(current_hero, cell, human_player);
     if (human_player) {
         advWindow->UpdateResourceDisplay(true, true);
-        updBottomView(1, 1, 1);
+        UpdBottomView(1, 1, 1);
     }
 
     EraseAndFizzle(cell, point, FIZZLE_SOUND_KILL_FADE);
@@ -4010,8 +4010,8 @@ void advManager::DoEventWanderingMonster(NewmapCell* cell, hero* current_hero,
     monAttackObjIndex = cell->object_type_index;
     monAttackSpriteIndex = cell->objectIndex;
     monAttackFlip = current_hero->mapX < point.x;
-    completeDraw(false);
-    updateScreen(0, 0);
+    CompleteDraw(false);
+    UpdateScreen(0, 0);
     DoWanderingMonsterResult(cell, current_hero, point, human_player);
     monAttackObjIndex = -1;
     monAttackSpriteIndex = -1;
@@ -4049,8 +4049,8 @@ void advManager::DoEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
 
     int whichStat = 0;
     if (humanPlayer) {
-        overrideBottomView(BVTYPE_NONE, -1);
-        updBottomView(0, 1, 1);
+        OverrideBottomView(BVTYPE_NONE, -1);
+        UpdBottomView(0, 1, 1);
         NormalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_WAR_SCHOOL_CHOOSE],
                      NORMAL_DIALOG_CHOOSE_OPTIONAL, -1, -1,
                      RES_PRIMARY_SKILL_ATTACK, 1, RES_PRIMARY_SKILL_DEFENSE, 1,
@@ -4409,7 +4409,7 @@ MAC_ADDRESS(0x0b5b24, 0x1f6c)  // anchor-callee cell->type jump table + ret 0x10
 void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point point, bool human_player)
 {
     int eventType = cell->type;
-    mobilizeCurrHero(1, 0, 0);
+    MobilizeCurrHero(1, 0, 0);
 
     switch (eventType) {
     case ALTAR_OF_SACRIFICE:
@@ -4421,7 +4421,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                     current_hero, gpGame->getLocalPlayerGamePos());
                 sacrificeWindow.CenterWindow(-1, -1);
                 sacrificeWindow.doModal(0);
-                reseed(0, 0);
+                Reseed(0, 0);
             }
             gpGame->setInfoFlag(const_sacrifice_info, g_netLocalGamePos);
         }
@@ -4501,8 +4501,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 gpGame->cartographerMask[cell->objectIndex]);
             gpGame->cartographerFlags[cell->objectIndex]
                 |= g_curPlayerBit;
-            completeDraw(false);
-            updateScreen(0, 0);
+            CompleteDraw(false);
+            UpdateScreen(0, 0);
         }
         break;
     case CLOVER_FIELD:
@@ -4617,7 +4617,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 handler->SetInPopup(0);
         }
         type_point savedOrigin = map_origin;
-        demobilizeCurrHero(0, 1);
+        DemobilizeCurrHero(0, 1);
         for (int z = 0; z < gpGame->getNumMapLevels(); z++) {
             for (int x = 0; x < MAP_WIDTH; x++) {
                 for (int y = 0; y < MAP_HEIGHT; y++) {
@@ -4631,9 +4631,9 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                             map_origin.x = x - 9;
                             map_origin.y = y - 8;
                             map_origin.z = z;
-                            completeDraw(false);
-                            updateRadar(1, 1, 0, 0, 0);
-                            updateScreen(0, 0);
+                            CompleteDraw(false);
+                            UpdateRadar(1, 1, 0, 0, 0);
+                            UpdateScreen(0, 0);
                             GameTime::DelayTil(GameTime::Get() + 2000);
                         }
                     }
@@ -4642,8 +4642,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         }
         map_origin = savedOrigin;
         if (human_player) {
-            completeDraw(false);
-            updateScreen(0, 0);
+            CompleteDraw(false);
+            UpdateScreen(0, 0);
         }
         break;
     }
@@ -4710,7 +4710,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                 NormalDialog((*g_adventureEventText)[
                                  ADV_EVENT_TEXT_OBELISK],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
-                viewPuzzle();
+                ViewPuzzle();
             } else {
                 computeUALoc(current_hero->playerOwner);
             }
@@ -4732,8 +4732,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 20, 0);
         if (human_player) {
-            completeDraw(false);
-            updateScreen(0, 0);
+            CompleteDraw(false);
+            UpdateScreen(0, 0);
         }
         break;
     case PILLAR_OF_FIRE:
@@ -4748,8 +4748,8 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         gpGame->SetVisibility(point.x, point.y, point.z,
                               g_netLocalGamePos, 20, 0);
         if (human_player) {
-            completeDraw(false);
-            updateScreen(0, 0);
+            CompleteDraw(false);
+            UpdateScreen(0, 0);
         }
         break;
     case OCEAN_BOTTLE: {
@@ -4899,7 +4899,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         guildWindow->doModal(0);
         if (guildWindow)
             delete guildWindow;
-        redrawAdvScreen(1, 0);
+        RedrawAdvScreen(1, 0);
         break;
     }
     case TOWN:
@@ -4949,13 +4949,13 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
     case UNIVERSITY:
         if (!human_player || g_goSolo) {
             AI_visit_university(current_hero,
-                                cell->getUniversity());
+                                cell->get_university());
         } else {
             gpMouseManager->SetPointer(0, mouseManager::ADVENTURE_SET);
             gpMouseManager->ShowPointer(1);
             {
                 type_university_window universityWindow(
-                    current_hero, cell->getUniversity(), 0);
+                    current_hero, cell->get_university(), 0);
                 universityWindow.CenterWindow(-1, -1);
                 universityWindow.doModal(0);
             }
@@ -5016,17 +5016,17 @@ void advManager::DoEvent(NewmapCell* eventCell, type_point point)
 {
     hero* thisHero = gpGame->getCurrHero();
 
-    reseed(0, 0);
+    Reseed(0, 0);
     EventSound(eventCell);
     DispatchEvent(thisHero, eventCell, point, true);
 
-    updateRadar(true, true, false, false, false);
+    UpdateRadar(true, true, false, false, false);
     advWindow->UpdateHeroLocators(-1, true, false);
     advWindow->UpdateTownLocators(-1, true, false);
     advWindow->UpdateQuestLogButton(true);
     advWindow->UpdateSpellButton(thisHero);
     advWindow->UpdateSleepButton(thisHero);
-    updBottomView(1, 1, 1);
+    UpdBottomView(1, 1, 1);
     advWindow->UpdateResourceDisplay(true, true);
 
     if (!gpSoundManager->MP3Playing)
@@ -5046,7 +5046,7 @@ void advManager::DoEvent(NewmapCell* eventCell, type_point point)
 // The 0x18-byte CMCEraseObject goes out through SendMapChange, and the
 // final SetEnvironmentOrigin re-centres on the radar origin offset by the
 // adventure viewport's own (9, 8) - advManager::HERO_VIEW_TILE_X/Y, the
-// pair type_cell_adjuster::getTriggerCell tests its view cell against.
+// pair type_cell_adjuster::get_trigger_cell tests its view cell against.
 VA(0x004aabb0, 0x239)
 DC_ADDRESS(0x099bac, 0x1ea)
 MAC_ADDRESS(0x0b7cbc, 0x230)
@@ -5092,7 +5092,7 @@ void advManager::EraseObj(NewmapCell* thisCell, type_point point,
     CMCEraseObject message(point);
     SendMapChange(&message);
 
-    setEnvironmentOrigin(getMapCenter(), 1);
+    SetEnvironmentOrigin(get_map_center(), 1);
 }
 
 VA(0x004aadf0, 0x1DC)
@@ -5115,7 +5115,7 @@ void advManager::HeroSwap(hero* leftHero, hero* rightHero)
 
     gpExec->DoDialog(manager);
     delete manager;
-    redrawAdvScreen(1, 0);
+    RedrawAdvScreen(1, 0);
 }
 
 VA(0x004aafd0, 0x431)
@@ -5129,7 +5129,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
     hero* currentHero = gpGame->getCurrHero();
     int oldOwner = thisTown->playerOwner;
 
-    demobilizeCurrHero(false, true);
+    DemobilizeCurrHero(false, true);
 
     if (gpGame->onSameTeam(thisTown->playerOwner, g_netLocalGamePos)) {
         if (thisTown->playerOwner == g_netLocalGamePos
@@ -5157,7 +5157,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
         CheckEndGame(0);
         if (gbGameOver)
             return;
-        updateRadar(true, true, false, false, false);
+        UpdateRadar(true, true, false, false, false);
         advWindow->UpdateHeroLocators(-1, true, true);
         advWindow->UpdateTownLocators(-1, true, true);
         if (gpGame->sMapHeader.m_victoryCondition
@@ -5205,7 +5205,7 @@ void advManager::TownEvent(NewmapCell* cell, type_point point,
                 CheckEndGame(0);
             if (gbGameOver)
                 return;
-            updateRadar(true, true, false, false, false);
+            UpdateRadar(true, true, false, false, false);
             advWindow->UpdateHeroLocators(-1, true, true);
             advWindow->UpdateTownLocators(-1, true, true);
         }
@@ -5468,7 +5468,7 @@ DC_ADDRESS(0x09a898, 0x532)
 MAC_ADDRESS(0x0b8ca8, 0x618)  // anchor-callee ExtraInfoUnion::get_creature_bank, ret 0x14=p6
 int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type_point point, unsigned char human_player)
 {
-    type_creature_bank& bank = cell->getCreatureBank();
+    type_creature_bank& bank = cell->get_creature_bank();
     TCreatureType leaderMonster = eCreatureNone;
     long creatureCount = bank.guards.get_creature_total();
     if (human_player) {
@@ -5482,13 +5482,13 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
         }
     }
 
-    demobilizeCurrHero(false, true);
+    DemobilizeCurrHero(false, true);
     int seed = point.y * 0x36814 + point.z * 0x3d0b5 + point.x * 0x29875
                + 0x14075;
     SRand(seed);
     int winner = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
                           seed, true, true);
-    mobilizeCurrHero(0, false, true);
+    MobilizeCurrHero(0, false, true);
     if (winner)
         return 0;
 
@@ -5693,7 +5693,7 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
         }
     };
 
-    demobilizeCurrHero(false, true);
+    DemobilizeCurrHero(false, true);
 
     const int eventSeed = point.x * 0x3c907 + point.z * 0x4bb5f
                      + point.y * 0x4386d + 0x25ea7;
@@ -5795,7 +5795,7 @@ int advManager::CombatMonsterEvent(hero* who, TCreatureType monType, int* numMon
     int result = DoCombat(point, who, &who->heroArmy, -1, NULL, NULL,
                           &armyGroupForCombat, eventSeed, true, false);
     *numMons = armyGroupForCombat.get_creature_total(monType);
-    mobilizeCurrHero(0, false, true);
+    MobilizeCurrHero(0, false, true);
     return result;
 }
 
@@ -5810,14 +5810,14 @@ void advManager::HeroLoses(hero* who, int vanish_sound)
     if (!who)
         return;
 
-    completeDraw(false);
-    updateScreen(0, 0);
+    CompleteDraw(false);
+    UpdateScreen(0, 0);
 
     int owner = who->playerOwner;
     who->deallocate(true, false);
     FizzleCenter(vanish_sound);
 
-    updateRadar(true, true, false, false, false);
+    UpdateRadar(true, true, false, false, false);
     advWindow->UpdateHeroLocators(-1, true, true);
     if (gpGame->sMapHeader.m_lossCondition.heroKilled(who)) {
         gpGame->sMapHeader.m_lossCondition.playerLoser = owner;
@@ -5883,7 +5883,7 @@ void advManager::FizzleCenter(int whichSound)
     launch_sample(gText, -1, 3);
     gpMouseManager->HidePointer();
     gpWindowManager->SaveFizzleSourceX(0xc0, 0xa0, 0xe0, 0xe0);
-    completeDraw(false);
+    CompleteDraw(false);
     gpWindowManager->FizzleForwardX(0xc0, 0xa0, 0xe0, 0xe0, 0x41);
     gpMouseManager->ShowPointer(false);
 }
@@ -5941,9 +5941,9 @@ int advManager::DoNetCombat(CNetMsg* netMsg)
     int leftPlayer = leftHero->playerOwner;
     if (gbRemoteOn && !gbThisNetGotAdventureControl) {
         if (rightHero)
-            setHeroContext(rightHero->id, 0, true, true);
+            SetHeroContext(rightHero->id, 0, true, true);
         else if (rightTown)
-            setTownContext(rightTown->id, true, true);
+            SetTownContext(rightTown->id, true, true);
     }
 
     winner = DoCombat(point, leftHero, leftArmyGroup, rightPlayer,
@@ -6155,8 +6155,8 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     unsigned char leftHuman = leftPlayer >= 0 && gpGame->isHuman(leftPlayer);
     if (iSeed == -1)
         iSeed = Random(1, 1000);
-    demobilizeCurrHero(false, true);
-    reseed(0, 0);
+    DemobilizeCurrHero(false, true);
+    Reseed(0, 0);
 
     unsigned char replay = 0;
     if (g_goSolo && g_goSoloTest)
@@ -6189,7 +6189,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                     winningPlayer, loser))
                 CheckEndGame(0);
         }
-        mobilizeCurrHero(0, false, true);
+        MobilizeCurrHero(0, false, true);
         return winner;
     }
 
@@ -6390,7 +6390,7 @@ combatFinished:
     } else {
         SetNoDialogMenus(1);
     }
-    mobilizeCurrHero(0, false, true);
+    MobilizeCurrHero(0, false, true);
     if (bFinishHeroes) {
         gbRetreatWin = 0;
         gbSurrenderWin = 0;

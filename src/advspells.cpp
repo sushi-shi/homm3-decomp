@@ -31,9 +31,9 @@ void advManager::CheckCastSpell()
     if (gpGame->getCurrHeroId() == -1)
         return;
 
-    mobilizeCurrHero(0, false, true);
-    completeDraw(false);
-    updateScreen(0, 0);
+    MobilizeCurrHero(0, false, true);
+    CompleteDraw(false);
+    UpdateScreen(0, 0);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     hero* currentHero = gpGame->getCurrHero();
@@ -63,7 +63,7 @@ void advManager::CheckCastSpell()
         CastSpell(gpWindowManager->dialogReturn);
     }
 
-    updBottomView(1, 1, 1);
+    UpdBottomView(1, 1, 1);
 }
 
 // E:\gamedcs\advspells.cpp:93
@@ -152,7 +152,7 @@ void advManager::SummonBoat(TSkillMastery level)
         return;
 
     type_point point = who->getLocation();
-    if (getCell(point)->GroundSet == eTerrainWater) {
+    if (GetCell(point)->GroundSet == eTerrainWater) {
         if (gpGame->isLocalHuman(who->playerOwner)) {
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_SUMMON_BOAT_ALREADY_AT_SEA_FORMAT],
@@ -172,7 +172,7 @@ void advManager::SummonBoat(TSkillMastery level)
         y = who->mapY + normalDirTable[direction].m_y;
         if (x >= 0 && x < MAP_WIDTH && y >= 0
             && y < MAP_HEIGHT) {
-            NewmapCell* cell = getCell(type_point(x, y, who->mapZ));
+            NewmapCell* cell = GetCell(type_point(x, y, who->mapZ));
             if (cell->m_typeValue == 0 && cell->GroundSet == eTerrainWater) {
                 foundWater = true;
                 break;
@@ -203,7 +203,7 @@ void advManager::SummonBoat(TSkillMastery level)
                                       32 * ((theBoat->mapX - map_origin.x) + 3), 32 * ((theBoat->mapY - map_origin.y) + 2));
                 boatLimits.Clip(g_advMapViewLimits);
                 gpWindowManager->SaveFizzleSourceX(boatLimits);
-                completeDraw(false);
+                CompleteDraw(false);
                 gpWindowManager->FizzleForwardX(boatLimits, -1);
             }
             theBoat->mapX = x;
@@ -229,10 +229,10 @@ void advManager::SummonBoat(TSkillMastery level)
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boatLimits);
-        completeDraw(false);
+        CompleteDraw(false);
         gpWindowManager->FizzleForwardX(boatLimits, -1);
-        updateScreen(0, 0);
-        reseed(0, 0);
+        UpdateScreen(0, 0);
+        Reseed(0, 0);
         WaitEndSample(sample, -1);
     } else if (gpGame->isLocalHuman(who->playerOwner)) {
         sprintf(gText,
@@ -272,7 +272,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         // The CONST get_map_center overload
         // (?get_map_center@advManager@@QBE...).
         boat& theBoat = *gpGame->getBoat(
-            getCell(get_mouse_map_point())
+            GetCell(get_mouse_map_point())
                 ->m_extraInfo);
         theBoat.restoreCell();
 
@@ -288,10 +288,10 @@ void advManager::SkuttleBoat(TSkillMastery level)
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boatLimits);
-        completeDraw(false);
+        CompleteDraw(false);
         gpWindowManager->FizzleForwardX(boatLimits, -1);
         theBoat.allocated = 0;
-        reseed(0, 0);
+        Reseed(0, 0);
         WaitEndSample(sample, -1);
     } else {
         if (gpGame->isLocalHuman(who->playerOwner)) {
@@ -349,7 +349,7 @@ void advManager::DimensionDoor(TSkillMastery level)
 
     type_point destination = get_mouse_map_point();
     if (destination.is_valid() && gpWindowManager->dialogReturn == 1) {
-        NewmapCell* cell = getCell(destination);
+        NewmapCell* cell = GetCell(destination);
         if (((who->flags & hero::HERO_FLAG_IN_BOAT) != 0
              && cell->GroundSet != eTerrainWater)
             || ((who->flags & hero::HERO_FLAG_IN_BOAT) == 0
@@ -359,7 +359,7 @@ void advManager::DimensionDoor(TSkillMastery level)
                     (*g_generalText)[GENERAL_TEXT_DIMENSION_DOOR_BLOCKED],
                     NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             }
-            updateRadar(true, true, false, false, false);
+            UpdateRadar(true, true, false, false, false);
         } else {
             TeleportTo(who, destination, traits.m_sample, false, true, false);
         }
@@ -368,12 +368,12 @@ void advManager::DimensionDoor(TSkillMastery level)
             who->currMobility = 0;
         who->useSpell(who->getManaCost(eSpellDimensionDoor));
         advWindow->UpdateHeroLocator(-1, true, true);
-        reseed(0, 0);
+        Reseed(0, 0);
         ++who->dWalkSpellsCast;
         return;
     }
 
-    updateRadar(true, true, false, false, false);
+    UpdateRadar(true, true, false, false, false);
     NormalDialog(
         g_generalText->GetText(GENERAL_TEXT_ADVENTURE_SPELL_NO_TARGET),
         NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -531,7 +531,7 @@ void advManager::WaterWalk(TSkillMastery level)
 
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->walkOnWater(level);
-    reseed(0, 0);
+    Reseed(0, 0);
     who->useSpell(who->getManaCost(eSpellWaterWalk));
     WaitEndSample(sample, -1);
 }
@@ -572,7 +572,7 @@ void advManager::Flight(TSkillMastery level)
 
     SAMPLE2 sample = LoadPlaySample(traits->m_sample);
     who->fly(level);
-    reseed(0, 0);
+    Reseed(0, 0);
     WaitEndSample(sample, -1);
 }
 
@@ -600,22 +600,22 @@ void advManager::TeleportTo(hero* who, type_point destination,
         gpGame->record_teleport(who, destination);
     }
 
-    NewmapCell* newCell = getCell(destination);
-    getCell(who->getLocation());
+    NewmapCell* newCell = GetCell(destination);
+    GetCell(who->getLocation());
 
     unsigned char wasMobilized = bCurHeroMobile;
-    setHeroContext(who->id, 0, false, draw_changes);
+    SetHeroContext(who->id, 0, false, draw_changes);
 
     SAMPLE2 teleportSample;
     teleportSample.playSample = NULL;
     if (draw_changes || g_currentPlayer->isLocalHuman()) {
         teleportSample = LoadPlaySample(sample_name);
-        completeDraw(false);
+        CompleteDraw(false);
         if (draw_changes && !g_currentPlayer->isLocalHuman()) {
             if ((gConfig.BlackoutComputer == 0
-                 && mapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
+                 && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                                g_mapVisibilityBit))
-                || mapExtraPosAndAdjacentsSet(destination.x, destination.y,
+                || MapExtraPosAndAdjacentsSet(destination.x, destination.y,
                                               destination.z,
                                               g_mapVisibilityBit)) {
                 bShowIt = 1;
@@ -625,7 +625,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
         }
     }
     if (bShowIt)
-        hideRoute(1, 1, 1);
+        HideRoute(1, 1, 1);
 
     if (!bIsRemoteMove) {
         if (bShowIt || g_currentPlayer->isLocalHuman()) {
@@ -651,7 +651,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
         && !bIsRemoteMove) {
         if (bShowIt) {
             gpWindowManager->SaveFizzleSourceX(8, 8, 0x250, 0x220);
-            gpAdvManager->redrawAdvScreen(0, 0);
+            gpAdvManager->RedrawAdvScreen(0, 0);
             gpWindowManager->FizzleForwardX(8, 8, 0x250, 0x220, -1);
             if (teleportSample.playSample != NULL)
                 WaitEndSample(teleportSample, -1);
@@ -663,10 +663,10 @@ void advManager::TeleportTo(hero* who, type_point destination,
     }
 
     if (!wasMobilized)
-        demobilizeCurrHero(false, draw_changes);
+        DemobilizeCurrHero(false, draw_changes);
 
     if (bShowIt) {
-        setEnvironmentOrigin(getMapCenter(), 1);
+        SetEnvironmentOrigin(get_map_center(), 1);
     }
 
     if (newCell->GroundSet != lastTerrain && bShowIt) {
@@ -674,11 +674,11 @@ void advManager::TeleportTo(hero* who, type_point destination,
         gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 
-    reseed(0, 0);
+    Reseed(0, 0);
     if (bShowIt) {
-        updateRadar(true, true, false, false, false);
-        completeDraw(false);
-        forceNewHover();
+        UpdateRadar(true, true, false, false, false);
+        CompleteDraw(false);
+        ForceNewHover();
     }
 
     bShowIt = oldShowIt;

@@ -951,7 +951,7 @@ TCampaignBrief::~TCampaignBrief()
         backupGameHeaders(gpGame, saveHeader);
         delete saveHeader;
         saveHeader = NULL;
-        gpAdvManager->redrawAdvScreen(1, 0);
+        gpAdvManager->RedrawAdvScreen(1, 0);
     }
 
     delete m_campaign;

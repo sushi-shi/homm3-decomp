@@ -188,7 +188,7 @@ int giTestBlit = 0;
 // then retail's initialized 0x67f56c; see there).
 DATA(0x00699534) int gbDoMemCheck = 0;
 // Dreamcast's gbAllBlack: retail reads this cell in drawShroud,
-// updateRadar, completeDraw, updBottomView, the locator updates and
+// updateRadar, completeDraw, UpdBottomView, the locator updates and
 // game::showComputerScreen; Dreamcast's gbSkipIntro and gbDoMemCheck have no
 // reference at all.
 DATA(0x00699538) int gbAllBlack = 0;
@@ -420,9 +420,9 @@ void PollSound()
 // CODEVIEW comments.
 unsigned char initializeRandomTavernText();
 unsigned char initialize_creature_bank_traits();
-unsigned char initializeCreatureGeneratorNames();
+unsigned char InitializeCreatureGeneratorNames();
 void InitializeAdvObjectTypeTraitsTable();
-unsigned char initializeExtraInfoText();
+unsigned char InitializeExtraInfoText();
 unsigned char initializeHeroSpecificAbilitiesTable();
 unsigned char initializeCampaignMusicTable();
 static int InterpretCommandLine();
@@ -959,7 +959,7 @@ const int g_gameResultCampaignMapScored = 2;
 // and ShowCongrats is defined further down this file; both are declared
 // locally for the same reason.
 void WaitForReadyToPlayMsg();
-bool saveGame(bool bCampaignWinMode);
+bool SaveGame(bool bCampaignWinMode);
 static void ShowCongrats(int hsType);
 
 static int DoNewGame();
@@ -1372,7 +1372,7 @@ int oldmain()
         runGame:
             campaignScored = false;
             gpWindowManager->colorCyclingOn = 1;
-            computeAdvNetControl();
+            ComputeAdvNetControl();
             gbGameInitialized = 1;
             gpSoundManager->StopAllSamples(1);
 
@@ -1443,7 +1443,7 @@ int oldmain()
                     // Complete reloads gpGame here (+0x1572), after the
                     // header load; the following epilogue keeps cached ESI.
                     gpGame->sCampaign.completeCurrentMap(&campaignBrief);
-                    saveGame(true);
+                    SaveGame(true);
                     campaign.playScenarioEpilogue(&campaignBrief);
                     if ((campaign.iCurrentCampaign == CAMPAIGN_GOOD3
                          && campaign.CampaignComplete())
@@ -3365,7 +3365,7 @@ static unsigned char LoadGameData()
         return 0;
     if (!initialize_creature_bank_traits())
         return 0;
-    if (!initializeCreatureGeneratorNames())
+    if (!InitializeCreatureGeneratorNames())
         return 0;
     if (!InitializeAdventureEventText())
         return 0;
@@ -3398,7 +3398,7 @@ static unsigned char LoadGameData()
         return 0;
     if (!initializeTurnDurationText())
         return 0;
-    if (!initializeExtraInfoText())
+    if (!InitializeExtraInfoText())
         return 0;
     if (!combatManager::LoadWallTraitsTable())
         return 0;
@@ -3815,10 +3815,10 @@ int HandleAppSpecificMenuCommands(int idItem)
                                   g_netLocalGamePos, APP_MENU_REVEAL_RADIUS, 1);
         }
         if (currentHero)
-            gpAdvManager->reseed(0, 0);
-        gpAdvManager->updateRadar(true, true, false, false, false);
-        gpAdvManager->completeDraw(false);
-        gpAdvManager->updateScreen(0, 0);
+            gpAdvManager->Reseed(0, 0);
+        gpAdvManager->UpdateRadar(true, true, false, false, false);
+        gpAdvManager->CompleteDraw(false);
+        gpAdvManager->UpdateScreen(0, 0);
         break;
     }
 
@@ -3896,7 +3896,7 @@ int HandleAppSpecificMenuCommands(int idItem)
                 gpGame->giveArmy(
                     &gpGame->getHeroReference(gpGame->getCurrHeroId()).heroArmy,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
-                gpAdvManager->updBottomView(true, true, true);
+                gpAdvManager->UpdBottomView(true, true, true);
             }
             break;
         }

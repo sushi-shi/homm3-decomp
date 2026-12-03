@@ -700,7 +700,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
 
     originalDestination = destination;
     unsigned char destinationWasUnvisited =
-        !(getMapExtra(originalDestination)
+        !(GetMapExtra(originalDestination)
           & g_curPlayerBit);
     int townId = gpGame->getTownId(current_hero->mapX, current_hero->mapY,
                                     current_hero->mapZ);
@@ -717,7 +717,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     AI_AttemptMove(current_hero, destination, rawValue, explore_mode);
 
     if (destinationWasUnvisited && explore_mode
-        && (getMapExtra(originalDestination)
+        && (GetMapExtra(originalDestination)
             & g_curPlayerBit)) {
         g_aiPlayers[g_netLocalGamePos].reset_magus_hut_value();
         explore_mode = false;
@@ -770,7 +770,7 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     if (selectedHero)
         return selectedHero;
     *is_last_hero = 0;
-    gpAdvManager->demobilizeCurrHero(false, true);
+    gpAdvManager->DemobilizeCurrHero(false, true);
     player->m_currHeroId = -1;
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
         for (short townIndex = 0; townIndex < player->numTowns; ++townIndex) {
@@ -810,7 +810,7 @@ static void move_all_heroes(long player_id, long* danger_zones)
         if (gbGameOver)
             break;
     }
-    gpAdvManager->demobilizeCurrHero(false, true);
+    gpAdvManager->DemobilizeCurrHero(false, true);
 }
 
 // E:\gamedcs\philai.cpp:1699.  The what-if probe AI_set_hero_bonuses runs
@@ -948,7 +948,7 @@ static inline int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
 {
     // Both native builds initialize value before the retained data accessor.
     int value = 0;
-    BlackBoxData* blackBox = cell->getBlackBox();
+    BlackBoxData* blackBox = cell->get_black_box();
 
     if (blackBox->HasCustomGuardians) {
         value = AI_value_of_combat(
@@ -1021,7 +1021,7 @@ static long value_of_bank(const hero* current_hero, NewmapCell* cell)
 
     ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
         static_cast<void*>(cell));
-    type_creature_bank& bank = info->getCreatureBank();
+    type_creature_bank& bank = info->get_creature_bank();
     if (cell->m_extraInfo & 0x2000000)
         return 0;
 
@@ -1924,7 +1924,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
         }
     }
 
-    gpAdvManager->demobilizeCurrHero(false, false);
+    gpAdvManager->DemobilizeCurrHero(false, false);
     if (garrisonHero)
         current_town->ApplySpecialBuildingEffect(garrisonHero);
     if (current_town->occupyingHero != -1) {
@@ -2010,7 +2010,7 @@ static long valueOfUniversity(const hero* currentHero,
 }
 
 // Mac retains this event adapter immediately after valueOfUniversity at
-// code0+0x13ebfc. It calls ExtraInfoUnion::getUniversity and then the
+// code0+0x13ebfc. It calls ExtraInfoUnion::get_university and then the
 // three-argument appraisal with mustPay=1; VC6 expands it in the event arm.
 DC_ADDRESS(0x113c1c, 0xa0)
 MAC_ADDRESS(0x13ebfc, 0x40)
@@ -2018,7 +2018,7 @@ static long value_of_university(const hero* current_hero, NewmapCell* cell)
 {
     ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
         static_cast<void*>(cell));
-    return valueOfUniversity(current_hero, info->getUniversity(), 1);
+    return valueOfUniversity(current_hero, info->get_university(), 1);
 }
 
 VA(0x00525ca0, 0x11e)
@@ -2095,7 +2095,7 @@ MAC_ADDRESS(0x140c2c, 0x114)  // anchor-callee
 void philAI::DoAI(int whichPlayer)
 {
     PollSound();
-    gpAdvManager->updBottomView(false, true, true);
+    gpAdvManager->UpdBottomView(false, true, true);
     if (!gbGameOver) {
         if (!giLimitPlayer || whichPlayer == giLimitPlayer) {
             int mapSize = (MAP_WIDTH * MAP_HEIGHT) * gpGame->getNumMapLevels();
@@ -2138,7 +2138,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
     gpAdvManager->advWindow->animate_bottom_view(0);
     if (current_hero->currMobility > 0) {
         if (!gConfig.BlackoutComputer && !gbRemoteOn
-            && mapExtraPosAndAdjacentsSet(
+            && MapExtraPosAndAdjacentsSet(
                 current_hero->mapX, current_hero->mapY, current_hero->mapZ,
                 g_mapVisibilityBit))
             bShowIt = 1;
@@ -2148,8 +2148,8 @@ static void MoveHero(hero* current_hero, long* danger_zones,
         if (gpGame->getCurrHero() == current_hero) {
             is_last_hero = 0;
         } else {
-            gpAdvManager->demobilizeCurrHero(false, true);
-            gpAdvManager->setHeroContext(current_hero->id, 1, false, true);
+            gpAdvManager->DemobilizeCurrHero(false, true);
+            gpAdvManager->SetHeroContext(current_hero->id, 1, false, true);
             memset(danger_zones, 0,
                    MAP_WIDTH * MAP_HEIGHT * gpGame->getNumMapLevels()
                        * sizeof(long));
@@ -2171,7 +2171,7 @@ static void MoveHero(hero* current_hero, long* danger_zones,
                                         current_hero->mapZ);
         if (townId >= 0) {
             town* currentTown = gpGame->getTown(townId);
-            gpAdvManager->demobilizeCurrHero(false, true);
+            gpAdvManager->DemobilizeCurrHero(false, true);
             if (currentTown->playerOwner == current_hero->playerOwner) {
                 if (currentTown->garrisonHero < 0) {
                     player->addGarrisonHero(currentTown);
@@ -3766,7 +3766,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
                        long& move_cost)
 {
     playerData* player = current_hero->getPlayer();
-    NewmapCell* cell = gpAdvManager->getCell(point);
+    NewmapCell* cell = gpAdvManager->GetCell(point);
     if (!cell->is_trigger)
         return 0;
 

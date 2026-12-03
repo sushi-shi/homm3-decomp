@@ -1068,8 +1068,8 @@ void game::Overview()
     message msg;
     msg.id = MESSAGE_WIDGET;
 
-    gpAdvManager->trimLoopingSounds(4);
-    gpAdvManager->demobilizeCurrHero(0, 1);
+    gpAdvManager->TrimLoopingSounds(4);
+    gpAdvManager->DemobilizeCurrHero(0, 1);
     gpWindowManager->FadeScreen(1, 4, 1);
 
     int titleSlot;

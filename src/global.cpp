@@ -244,9 +244,9 @@ DATA(0x00697340) char gcBotViewText[152];
 DATA(0x0069733c) void* hMainWindow;
 // Original gText is 768 bytes in DC; retail's next datum starts at +0x300.
 DATA(0x006973d8) char gText[768];
-// Original DC name: gGameCommand. The exit-command latch: processKeyPress's
-// N, L, ESC and I arms, processDeSelect's adventure-options arm and
-// doSystemOptions store the command the front end reads once the adventure
+// Original DC name: gGameCommand. The exit-command latch: ProcessKeyPress's
+// N, L, ESC and I arms, ProcessDeSelect's adventure-options arm and
+// DoSystemOptions store the command the front end reads once the adventure
 // loop ends.
 DATA(0x006976d8) int gGameCommand;
 DATA(0x006976dc) int giTCPHostStatus;

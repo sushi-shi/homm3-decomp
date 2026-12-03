@@ -121,7 +121,7 @@ change is the inliner's save gate ([inliner.md](inliner.md): a file-`static`
 body is saved at any size, an external one only below 175), so a caller that
 expands a large body is the retail evidence for `static` or `inline`.
 - evidence: ten Dreamcast-global helpers that carried `static` for this
-  reason (`setTownHelp`, `setHeroHelp`, `setPyramidHelp`, `addItem`,
+  reason (`set_town_help`, `set_hero_help`, `set_pyramid_help`, `addItem`,
   `ExitNormalDialog`, `SetDefaultSystemOptions`, `ShowStatus`,
   `SiegeMonsterToSiegeArtifact`, `IsValidHuman`, `updateTurnDuration`):
   external again, all eight units keep every function's bytes, and the only
@@ -1171,7 +1171,7 @@ DEFENDER first, no if/else ordering reproduces it: 69.3 / 74.5);
 - probe: `d09_switch_source_order.cpp` (PASS — bodies emitted 3333, 1111,
   2222, 4444 in source order under a 4-entry value-mapped jump table)
 
-`advManager::getSoundId` (0x418620) supplies a native cross-architecture
+`advManager::GetSoundId` (0x418620) supplies a native cross-architecture
 control: Mac keeps separate equal-valued return arms that the reconstructed
 source had grouped. Restoring their order and separate returns raises Windows
 96.9031 → 99.3202. Mac also keeps creature case 6 at 0x191fc apart from the

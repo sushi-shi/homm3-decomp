@@ -562,9 +562,9 @@ SIZE(CNetMsgHandlerPause, 0x10);
 class CAdvMgrNetMsgHandler : public CNetMsgHandler {
 protected:
     virtual CNetMsg* handleNetMsg(CNetMsg* pNetMsg);
-    void handleGiftRequestMsg(CNetMsg* pNetMsg);
+    void HandleGiftRequestMsg(CNetMsg* pNetMsg);
     virtual void handleGiftMsg(CNetMsg* pNetMsg);
-    void handleTradeRequestMsg(CNetMsg* pNetMsg);
+    void HandleTradeRequestMsg(CNetMsg* pNetMsg);
 };
 SIZE(CAdvMgrNetMsgHandler, 0x0c);
 

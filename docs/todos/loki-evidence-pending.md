@@ -304,8 +304,8 @@ are image VAs; scores are CUR from full builds.
 - **`hero::giveArtifact` (0x4e3070), 96.54.** Loki 0x081294c8 (99 bytes):
   equip or backpack, then `CheckForArtifactWin` and `CheckEndGame(0)`. No
   combination-artifact path.
-- **`advManager::quickInfo` (0x4137c0), 93.13.** Loki 0x08065d68 builds its
-  text through twelve rollover helpers it shares with `setRolloverText`
+- **`advManager::QuickInfo` (0x4137c0), 93.13.** Loki 0x08065d68 builds its
+  text through twelve rollover helpers it shares with `SetRolloverText`
   (0x0805c058..0x0805cde4); Complete's quick-view table has no RoE form.
 - **`type_quest::load`/`loadFromMap`, the `setDefaultText` overrides.** SoD's
   quest classes: no type name, `__tf` or vtable in the image.
@@ -351,8 +351,8 @@ values. Normal-form similarity, compiled against Loki:
   `combatManager::ValidSpellTarget`, 90.54:** control flow and call sets
   equal; layout, constants and (ValidSpellTarget) RoE's `bool` final
   parameter where Complete's mangled name has `long`.
-- **`advManager::updateRadar`:** Loki calls `NewfullMap::zCell` where retail
-  calls `getMapExtra`; otherwise the flag bytes differ (+0xd/+0xe).
+- **`advManager::UpdateRadar`:** Loki calls `NewfullMap::zCell` where retail
+  calls `GetMapExtra`; otherwise the flag bytes differ (+0xd/+0xe).
 - **`combatManager::InitiateSpell`:** RoE has no mouse-target update before
   the dialog and tests the mirror as `duration && value >= random(1, 100)`
   (fields +0x214/+0x4a0), so it does not settle Complete's
@@ -368,7 +368,7 @@ values. Normal-form similarity, compiled against Loki:
 Four pairs the call graph had given to a neighbour were settled against
 the compiled bodies (`config/loki/game.toml [[pairs.reviewed]]`):
 `ValidSpellTarget` is 0x081a71c8 (0x081a797c is `HasValidSpellTarget`) and
-`updateRadar(type_point, ...)` is 0x0806511c (0x08065d04 is the `bool`
+`UpdateRadar(type_point, ...)` is 0x0806511c (0x08065d04 is the `bool`
 overload). `combatManager::NextArmy`'s pair (0x08174190, a net-handler
 setup) is wrong and has no candidate yet.
 

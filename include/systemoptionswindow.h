@@ -7,13 +7,13 @@
 // the byte-proven 0x60 CAdvPopup base. Dreamcast CodeView names both members;
 // retail DoModal independently proves their preference/Quick Combat roles.
 // The dialogReturn command band the window's buttons post (codeY) and
-// advManager::DoSystemOptions dispatches; processKeyPress latches the same
+// advManager::DoSystemOptions dispatches; ProcessKeyPress latches the same
 // values into gGameCommand (0x6976d8) for its N, L and Escape keys. They
 // are Dreamcast CodeView's TMainMenu::EGameCommandIDs (NEW_GAME_ID 101 ..
 // MAIN_MENU_ID 108), the main loop's command domain: kb.cpp's dispatch
 // switches on gGameCommand with those names. This enum is a copy of that
-// domain, kept under its own names because its consumers (processKeyPress,
-// processDeSelect, doSystemOptions) are below their MAX, which blocks the
+// domain, kept under its own names because its consumers (ProcessKeyPress,
+// ProcessDeSelect, DoSystemOptions) are below their MAX, which blocks the
 // qualified TMainMenu:: spelling for now. 106 saves in place; 107 runs the
 // restart confirm (general text 68, GENERAL_TEXT_RESTART_GAME_PROMPT)
 // first. The tree used to call 107 SYSOPT_QUIT: our naming error, not the

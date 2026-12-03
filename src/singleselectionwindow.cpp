@@ -6955,7 +6955,7 @@ bool TSingleSelectionWindow::onGameTransmitInitMsg(CNetMsg* pNetMsg)
 
     // Loads the received RMT%sRC.BIN file named in the preferences, then
     // saves the original-game snapshot as orig.dat, as
-    // advManager::loadRemote does.
+    // advManager::LoadRemote does.
     gpGame->loadGame(gConfig.cCurRemoteReceive, 0, 1);
     gpGame->saveGame(
         DATA_COMPGEN(0x00660410, remoteOriginalSaveName, "orig.dat"),

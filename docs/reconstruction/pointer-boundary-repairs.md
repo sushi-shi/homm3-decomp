@@ -121,7 +121,7 @@ unchanged. Malformed-stream validation was not added.
 `TAdventureMapWindow` (`0x401510`) constructs the sole radar widget at
 `(630, 26, 144, 144)` in its `(0, 0, 800, 600)` window. The reference search
 finds no reassignment or coordinate mutation of that widget; view-world uses
-the same widget. `updateRadar`'s supported square map sizes are 36, 72, 108
+the same widget. `UpdateRadar`'s supported square map sizes are 36, 72, 108
 and 144.
 
 The row cursor is an `unsigned short*` while its increment uses the byte
@@ -274,7 +274,7 @@ pointer-boundary work.
 
 Outside the listed repairs and mouse/puzzle helper restorations, the initial
 score movement is `CEnterNameEdit::onKeyPress` **99.8868 → 100%**. The mechanical
-`MouseCoords` call update does **not** lower `processWaitingHover`'s CUR:
+`MouseCoords` call update does **not** lower `ProcessWaitingHover`'s CUR:
 it stays 95.1433%. Its changed source hash resets MAX from the older 96.1467%
 peak to 95.1433%, while HIST keeps 96.1467%. This distinction matters when
 reading the generated ledger. Canonical `MouseCoords` and `DDBlit` symbol

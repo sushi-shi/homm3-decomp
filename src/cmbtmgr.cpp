@@ -988,7 +988,7 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     g_combatSeed = iSeed;
     SRand(x * 0x1aed3 + y * 0x28f79 + 0x13ea1);
     map_point = point;
-    EventCell = gpAdvManager->getCell(point);
+    EventCell = gpAdvManager->GetCell(point);
     auto_retreat_on = 1;
     if (leftHero)
         iPlayer[0] = leftHero->playerOwner;
@@ -1388,7 +1388,7 @@ const char* combatManager::GetBackgroundName()
                 background = DATA_COMPGEN(
                     0x0066ff40, beachCombatBackground, "CmBkBch.pcx");
             } else {
-                int nearbyTrees = gpAdvManager->moreTreesNear(map_point);
+                int nearbyTrees = gpAdvManager->MoreTreesNear(map_point);
                 int terrainType = combatTerrain;
                 background = g_terrainCombatBackgrounds[terrainType]
                     [nearbyTrees];

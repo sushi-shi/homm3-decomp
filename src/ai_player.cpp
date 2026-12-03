@@ -2943,9 +2943,9 @@ static void mark_strategic_map(
 
     for (short i = 0; i < destinations.size(); ++i) {
         point = destinations[i];
-        NewmapCell* cell = gpAdvManager->getCell(point);
+        NewmapCell* cell = gpAdvManager->GetCell(point);
         int type = cell->type;
-        if (!(getMapExtra(point)
+        if (!(GetMapExtra(point)
               & g_curPlayerBit)) {
             strategic_map[point.z * levelSize
                           + point.y * MAP_WIDTH + point.x]
@@ -3338,9 +3338,9 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         pathCell* cell = search_array->get_visited_cell(j);
         if (!allow_spells && cell->cost < cell->adjusted_cost)
             continue;
-        NewmapCell* mapCell = gpAdvManager->getCell(*cell);
+        NewmapCell* mapCell = gpAdvManager->GetCell(*cell);
         if (!mapCell->is_trigger
-            && ((getMapExtra(*cell) & g_curPlayerBit)
+            && ((GetMapExtra(*cell) & g_curPlayerBit)
                 || g_currentPlayer->numTowns == 0))
             continue;
         if (!current_hero->isInPatrolRadius(*cell))
@@ -3375,7 +3375,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         point.move_cost = cell->adjusted_cost;
         if (hiring_hero)
             point.move_cost = 10000;
-        if (!(getMapExtra(point) & g_curPlayerBit)
+        if (!(GetMapExtra(point) & g_curPlayerBit)
             && g_currentPlayer->numTowns > 0) {
             if (explore_mode) {
                 point.value = 100000;
@@ -3486,7 +3486,7 @@ static long mark_destinations(hero* current_hero, long max_distance,
                 extraCost -= friendly->currMobility;
         }
 
-        targetCell = gpAdvManager->getCell(point);
+        targetCell = gpAdvManager->GetCell(point);
         gpAdvManager->advWindow->animate_bottom_view(0);
         friendlySearch.SeedPosition(
             friendly, point, type_point(-1, -1, -1),
@@ -3530,10 +3530,10 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
                        searchArray* search_array)
 {
     type_point point = destination;
-    NewmapCell* cell = gpAdvManager->getCell(point);
+    NewmapCell* cell = gpAdvManager->GetCell(point);
     int type = cell->type;
     if (cell->is_trigger && akAdvObjectTypeTraits[type].m_blocksLanding
-        && (getMapExtra(point) & g_curPlayerBit)) {
+        && (GetMapExtra(point) & g_curPlayerBit)) {
         point = path_cell->last_point;
         destination.move_cost -= path_cell->cost;
         // The refund changes the active path cell, not just its cost.
@@ -3551,7 +3551,7 @@ int net_value_of_location(hero* current_hero, HeroDestination& destination,
     type_point monsterPos;
     if (!akAdvObjectTypeTraits[type].m_blocksLanding) {
         point = destination;
-        if (gpAdvManager->findAdjacentMonster(point, monsterPos, point)) {
+        if (gpAdvManager->FindAdjacentMonster(point, monsterPos, point)) {
             if (path_cell->monster != monsterPos
                 && value >= -500000000)
                 value += AI_value_of_event(current_hero, monsterPos,
@@ -3953,7 +3953,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     if (g_currentPlayer->puzzle_guess == current_hero->getLocation()
         && current_hero->getLocation() == current_hero->getTarget()) {
         if (current_hero->currMobility == current_hero->maxMobility)
-            gpAdvManager->processSearch(current_hero->mapX, current_hero->mapY,
+            gpAdvManager->ProcessSearch(current_hero->mapX, current_hero->mapY,
                                         current_hero->mapZ);
         else
             current_hero->currMobility = 0;
@@ -3967,7 +3967,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     }
 
     if (path[0].m_startAtTrigger) {
-        gpAdvManager->mobilizeCurrHero(0, false, true);
+        gpAdvManager->MobilizeCurrHero(0, false, true);
         type_point point = current_hero->getLocation();
         NewmapCell* cell = gpGame->getCell(point);
         gpAdvManager->DoAIEvent(cell, current_hero,
@@ -4402,7 +4402,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
     for (i = 0; i < destinations.size(); ++i) {
         destination = destinations[i];
         pathCell* cell = search_array.get_cell(destination, false);
-        NewmapCell* mapCell = gpAdvManager->getCell(destination);
+        NewmapCell* mapCell = gpAdvManager->GetCell(destination);
         if (mapCell->type == HERO && mapCell->is_trigger
             && gpGame->getHero(mapCell->m_extraInfo)->playerOwner == playerId) {
             cell->barrier_value = destination.value;

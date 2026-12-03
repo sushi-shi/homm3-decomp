@@ -60,7 +60,7 @@ mac_section = 1
 mac_offset = 0x54e280
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "The source-owned gRecruitHelp array at text.cpp DATA(0x006a7558) is external to recruit.cpp. Mac setRolloverText loads TOC 1+0xe28 at 0:0x14fa44; its loader pointer targets the zero-filled help array start 1+0x54e280, then reads entries at +0, +8 and +0x10 for maximum, cancel and accept. This binds only its external start address."
+evidence = "The source-owned gRecruitHelp array at text.cpp DATA(0x006a7558) is external to recruit.cpp. Mac SetRolloverText loads TOC 1+0xe28 at 0:0x14fa44; its loader pointer targets the zero-filled help array start 1+0x54e280, then reads entries at +0, +8 and +0x10 for maximum, cancel and accept. This binds only its external start address."
 
 [[constants]]
 units = ["recruit"]

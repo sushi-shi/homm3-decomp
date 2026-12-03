@@ -3270,7 +3270,7 @@ bool game::saveGame(const char* filename, bool bDetermineSuffix,
 
     saveGameTimer.start();
     if (!bCampaignWinMode)
-        gpAdvManager->demobilizeCurrHero(false, true);
+        gpAdvManager->DemobilizeCurrHero(false, true);
 
     if (bDetermineSuffix) {
         strcpy(nameNoExtension, filename);
@@ -6918,17 +6918,17 @@ void game::nextPlayer()
             if (!playerDead[i] && isHuman(i))
                 ++humans;
         }
-        gpAdvManager->drawRolloverText(
+        gpAdvManager->DrawRolloverText(
             const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
         saveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
-        gpAdvManager->drawRolloverText(
+        gpAdvManager->DrawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerEmptyRollover, ""));
     }
 
     if (gpGame->player[g_netLocalGamePos].iDeathCountDown > 0)
         --gpGame->player[g_netLocalGamePos].iDeathCountDown;
-    gpAdvManager->deactivateCurrTown(false);
-    gpAdvManager->deactivateCurrHero(false);
+    gpAdvManager->DeactivateCurrTown(false);
+    gpAdvManager->DeactivateCurrHero(false);
 
     lastWasHuman = player[g_netLocalGamePos].IsHuman();
     weekSave = false;
@@ -6958,10 +6958,10 @@ void game::nextPlayer()
 
     if (g_goSolo && weekSave
         && (!gbRemoteOn || giNumHumanPlayers == 1)) {
-        gpAdvManager->drawRolloverText(
+        gpAdvManager->DrawRolloverText(
             const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
         saveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
-        gpAdvManager->drawRolloverText(
+        gpAdvManager->DrawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerSoloEmptyRollover, ""));
 
         int save = gbRemoteOn;
@@ -7011,10 +7011,10 @@ void game::nextPlayer()
 
     if (!g_currentPlayer->isLocalHuman()) {
         gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
-        gpAdvManager->hideRoute(1, 0, 1);
+        gpAdvManager->HideRoute(1, 0, 1);
         turnOnAIMusic();
         SetNoDialogMenus(0);
-        gpAdvManager->overrideBottomView(advManager::BVTYPE_HOLD, -1);
+        gpAdvManager->OverrideBottomView(advManager::BVTYPE_HOLD, -1);
         showComputerScreen();
         bShowIt = 0;
 
@@ -7040,10 +7040,10 @@ void game::nextPlayer()
                 nextPlayer();
                 return;
             }
-            gpAdvManager->updateRadar(true, true, false, false, false);
+            gpAdvManager->UpdateRadar(true, true, false, false, false);
             g_playerTurn = g_netLocalGamePos;
         }
-        gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, -1);
+        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, -1);
     } else {
         SetNoDialogMenus(1);
         gpInputManager->Flush();
@@ -7068,7 +7068,7 @@ void game::nextPlayer()
         g_turnDuration.Start();
     doNewTurn();
     if (g_currentPlayer->isLocalHuman())
-        gpAdvManager->forceNewHover();
+        gpAdvManager->ForceNewHover();
 }
 
 // Original DC public ?ComputeDailyGold@game@@QAAHH_N@Z proves bool
@@ -7722,7 +7722,7 @@ void game::perMonth()
     }
 
     setMarketArtifacts();
-    gpAdvManager->completeDraw(false);
+    gpAdvManager->CompleteDraw(false);
 }
 
 // E:\gamedcs\game.cpp:8707
@@ -8352,7 +8352,7 @@ void game::setupAdjacentMons()
     for (z = 0; z < getNumMapLevels(); ++z) {
         for (x = 0; x < MAP_WIDTH; ++x) {
             for (y = 0; y < MAP_HEIGHT; ++y) {
-                if (gpAdvManager->findAdjacentMonster(
+                if (gpAdvManager->FindAdjacentMonster(
                         type_point(x, y, z), monster, excluded)) {
                     unsigned short* extraByte = GetMapExtraPtr(x, y, z);
                     *extraByte |= MAP_EXTRA_MONSTER;
@@ -8386,7 +8386,7 @@ MAC_ADDRESS(0x0e19d4, 0x50)
 void game::cancelComputerScreen()
 {
     bShowIt = 1;
-    gpAdvManager->updateRadar(true, true, false, false, false);
+    gpAdvManager->UpdateRadar(true, true, false, false, false);
     setComputerScreenWidgetsEnabled(1);
 }
 
@@ -8401,20 +8401,20 @@ void game::showComputerScreen()
         unsigned char iSavegbThisNetHumanPlayer = g_currentPlayer->isLocalHuman();
         g_currentPlayer->isLocal = 1;
         gbAllBlack = 1;
-        gpAdvManager->completeDraw(true);
+        gpAdvManager->CompleteDraw(true);
         gpAdvManager->advWindow->UpdateHeroLocators(-1, true, false);
         gpAdvManager->advWindow->UpdateTownLocators(-1, true, false);
         gpAdvManager->advWindow->UpdateQuestLogButton(true);
-        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->UpdBottomView(true, true, true);
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-        gpAdvManager->updateScreen(0, 1);
+        gpAdvManager->UpdateScreen(0, 1);
         gbAllBlack = 0;
         g_currentPlayer->isLocal = iSavegbThisNetHumanPlayer;
     } else {
         gpAdvManager->advWindow->UpdateHeroLocators(-1, true, false);
         gpAdvManager->advWindow->UpdateTownLocators(-1, true, false);
         gpAdvManager->advWindow->UpdateQuestLogButton(true);
-        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->UpdBottomView(true, true, true);
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
         gpAdvManager->advWindow->drawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
@@ -8470,16 +8470,16 @@ void game::waitForPlayer(char* cText, int iPlayer)
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gbAllBlack = 1;
     if (g_currentPlayer->isLocalHuman())
-        gpAdvManager->overrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
+        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
     else
-        gpAdvManager->overrideBottomView(advManager::BVTYPE_NONE, 9999999);
+        gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, 9999999);
 
     gpSoundManager->m_playSounds = 1;
     gpSoundManager->StopMP3();
     SAMPLE2 sample2 = LoadPlaySample(
         DATA_COMPGEN(0x00677ec8, newWeekSample, "NewWeek.wav"));
 
-    gpAdvManager->completeDraw(true);
+    gpAdvManager->CompleteDraw(true);
     gpAdvManager->advWindow->UpdateHeroLocators(0, true, false);
     gpAdvManager->advWindow->UpdateTownLocators(0, true, false);
     gpAdvManager->advWindow->UpdateQuestLogButton(true);
@@ -8726,7 +8726,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                            bool inGame, bool makeOrig)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
-    gpAdvManager->trimLoopingSounds(4);
+    gpAdvManager->TrimLoopingSounds(4);
 
     CGameTransmitMainMsg* gameTransmitMainMsg =
         CGameTransmitMainMsg::CreateMsg(GAME_TRANSMIT_PAYLOAD_SIZE);
@@ -8738,7 +8738,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     gpSoundManager->m_playSounds = changeSounds;
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
-        gpAdvManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
+        gpAdvManager->BVMessage(g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
 
     saveGame(gConfig.cCurRemoteSend, false, false, !inGame, true);
 
@@ -9016,8 +9016,8 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                 CChatMsg* receivedMsg = static_cast<CChatMsg*>(pConfirmMsg);
                 ReceiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
                 if (inGame) {
-                    gpAdvManager->completeDraw(false);
-                    gpAdvManager->updateScreen(0, 0);
+                    gpAdvManager->CompleteDraw(false);
+                    gpAdvManager->UpdateScreen(0, 0);
                 }
                 break;
             }
@@ -9041,10 +9041,10 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                           unsigned char inGame, unsigned char isDiff)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
-    gpAdvManager->trimLoopingSounds(4);
+    gpAdvManager->TrimLoopingSounds(4);
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
-        gpAdvManager->bvMessage(g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
+        gpAdvManager->BVMessage(g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
 
     int lastDataReceiveTime = GameTime::Get();
     int changeSounds = gpSoundManager->m_currentTerrainMusic;
@@ -9264,8 +9264,8 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                 CChatMsg* receivedMsg = static_cast<CChatMsg*>(netMsg);
                 ReceiveChat(receivedMsg->m_sMsg, receivedMsg->m_from);
                 if (inGame) {
-                    gpAdvManager->completeDraw(false);
-                    gpAdvManager->updateScreen(0, 0);
+                    gpAdvManager->CompleteDraw(false);
+                    gpAdvManager->UpdateScreen(0, 0);
                 }
                 break;
             }
@@ -9362,9 +9362,9 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     delete[] data;
 
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE) {
-        gpAdvManager->overrideBottomView(
+        gpAdvManager->OverrideBottomView(
             advManager::BVTYPE_NONE, -1);
-        gpAdvManager->updBottomView(true, true, true);
+        gpAdvManager->UpdBottomView(true, true, true);
     }
 
     if (changeSounds != -1) {
@@ -9407,10 +9407,10 @@ void game::doNewTurn()
     if (g_currentPlayer->isLocalHuman())
         gpSoundManager->m_playSounds = 1;
     gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
-    gpAdvManager->setInitialMapOrigin();
-    gpAdvManager->redrawAdvScreen(0, 0);
-    gpAdvManager->overrideBottomView(advManager::BVTYPE_NEW_TURN, -1);
-    gpAdvManager->updBottomView(true, true, false);
+    gpAdvManager->SetInitialMapOrigin();
+    gpAdvManager->RedrawAdvScreen(0, 0);
+    gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, -1);
+    gpAdvManager->UpdBottomView(true, true, false);
     gpWindowManager->UpdateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
@@ -9430,14 +9430,14 @@ void game::doNewTurn()
         }
     }
 
-    gpAdvManager->deactivateCurrHero(false);
+    gpAdvManager->DeactivateCurrHero(false);
     newHero = g_currentPlayer->nextHero();
     if (newHero >= 0) {
-        gpAdvManager->setHeroContext(newHero, 0, false, true);
+        gpAdvManager->SetHeroContext(newHero, 0, false, true);
     } else if (g_currentPlayer->numTowns > 0) {
-        gpAdvManager->setTownContext(g_currentPlayer->towns[0], false, true);
+        gpAdvManager->SetTownContext(g_currentPlayer->towns[0], false, true);
     }
-    gpAdvManager->checkDimNextHeroBut();
+    gpAdvManager->CheckDimNextHeroBut();
 
     if (day != 1
         || (month == 1 && week == 1)) {
@@ -9796,7 +9796,7 @@ void game::setSpecialRumour()
     } else {
         type_point point(ultimateX, ultimateY,
                                     ultimateZ);
-        const NewmapCell* cell = gpAdvManager->getCell(point);
+        const NewmapCell* cell = gpAdvManager->GetCell(point);
         sprintf(cCurRumour,
                 g_generalText->GetText(GENERAL_TEXT_RUMOR_GRAIL_TERRAIN_FORMAT),
                 g_rumourTerrainDescriptions[cell->GroundSet]);

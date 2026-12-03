@@ -108,7 +108,7 @@ bool check_adjacent_monster(const hero* current_hero,
                     entry_point.y,
                     entry_point.z)
         & MAP_EXTRA_MONSTER) {
-        if (gpAdvManager->findAdjacentMonster(entry_point, monster,
+        if (gpAdvManager->FindAdjacentMonster(entry_point, monster,
                                               entry_point.monster)) {
             if (search_type == const_AI_enemy_search)
                 return true;
@@ -154,7 +154,7 @@ void searchArray::enter_lith(const hero* current_hero,
             NewmapCell* cell = gpGame->getCell(exitPoint);
             if (cell->type == cell_type && cell->m_extraInfo != excluded
                 && cell->is_trigger) {
-                if (gpAdvManager->findAdjacentMonster(
+                if (gpAdvManager->FindAdjacentMonster(
                         exitPoint, monster, entry_point.monster)) {
                     long value = AI_value_of_event(current_hero, monster);
                     if (value <= -500000000)
@@ -179,7 +179,7 @@ void searchArray::enter_lith(const hero* current_hero,
         }
         monster = entry_point.monster;
         if (search_type >= const_AI_search && cell_type != LITH_TWOWAY)
-            gpAdvManager->findAdjacentMonster(exitPoint, monster,
+            gpAdvManager->FindAdjacentMonster(exitPoint, monster,
                                               entry_point.monster);
         exitCell.x = exitPoint.x;
         exitCell.y = exitPoint.y;
@@ -351,7 +351,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
                                 pathCell& cell, long limit,
                                 type_search_type search_type)
 {
-    NewmapCell* mapCell = gpAdvManager->getCell(cell);
+    NewmapCell* mapCell = gpAdvManager->GetCell(cell);
     int type = mapCell->type;
     if (search_type == const_normal_search && type != GARRISON
         && type != BORDER_GATE)
@@ -742,7 +742,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
 
         bool adjacentMonster = false;
         if (cell.in_boat) {
-            if (gpAdvManager->getCell(cell)->GroundSet
+            if (gpAdvManager->GetCell(cell)->GroundSet
                 != eTerrainWater)
                 continue;
         }
@@ -755,7 +755,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                             cell.z)
                 & MAP_EXTRA_MONSTER)
             && cell != start
-            && gpAdvManager->findAdjacentMonster(
+            && gpAdvManager->FindAdjacentMonster(
                 cell, monster, cell.monster))
             adjacentMonster = true;
 

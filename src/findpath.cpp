@@ -518,7 +518,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                                          type_search_type search_type,
                                          TTerrainType native_terrain)
 {
-    const NewmapCell* const srcCell = gpAdvManager->getCell(source);
+    const NewmapCell* const srcCell = gpAdvManager->GetCell(source);
     TTerrainType sourceTerrain = H3_ENUM_DECODE(TTerrainType, srcCell->GroundSet);
     unsigned char hasNomad =
         current_hero->heroArmy.get_creature_total(eCreatureNomad) > 0;
@@ -536,7 +536,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 continue;
         }
 
-        NewmapCell* destCell = gpAdvManager->getCell(dest);
+        NewmapCell* destCell = gpAdvManager->GetCell(dest);
         const int terrain = destCell->GroundSet;
         unsigned char teleportRequired = 0;
         unsigned char flyingRequired = 0;
@@ -588,10 +588,10 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             flyingRequired = 1;
         }
 
-        if (!(getMapExtra(dest) & g_curPlayerBit)
+        if (!(GetMapExtra(dest) & g_curPlayerBit)
                 && search_type != const_AI_enemy_search) {
             if (g_currentPlayer->IsHuman()
-                    || (!(getMapExtra(source) & g_curPlayerBit)
+                    || (!(GetMapExtra(source) & g_curPlayerBit)
                         && g_currentPlayer->numTowns > 0)) {
                 dest.can_stop = 0;
                 flyingRequired = 1;
