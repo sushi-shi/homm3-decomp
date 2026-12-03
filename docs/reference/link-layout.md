@@ -122,9 +122,12 @@ away from where `link-diff` pairs retail's; claimed functions exact):
   read, precompiled, or reused through `/Yu` or `/YX` (the counter travels
   in the `.pch`), so nothing ahead of its code reached `<string>`.
 - What retail cannot distinguish from the tree: a project-wide `/YX`
-  with `#pragma hdrstop` behind a prefix that has no function bodies and
-  no `windows.h` in the 139, and none in the six. Its objects are the
-  tree's.
+  with `#pragma hdrstop` behind a common prefix that has no function
+  bodies and no `windows.h` in the other 139 sources, and no `hdrstop` in
+  the six. That form is consistent with retail and its objects are
+  byte-identical to the tree's, so nothing distinguishes it and nothing is
+  applied. A project uses its precompiled-header setting everywhere, so
+  the game may well have had one for every source, invisibly.
 
 ### Inferred choices in those include blocks
 
