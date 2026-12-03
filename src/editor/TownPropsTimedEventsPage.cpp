@@ -43,8 +43,8 @@ int TTownPropsTimedEventsPage::_addToEventListBox(unsigned int eventNum)
     const TTown::TTimedEvent& event = _m_events[eventNum];
     unsigned int firstOccurence = event.getFirstOccurence();
     int pos;
-    for (pos = _m_eventsList.GetCount(); pos > 0; pos--) {
-        unsigned int prevEventNum = _m_eventsList.GetItemData(pos - 1);
+    for (pos = _m_eventList.GetCount(); pos > 0; pos--) {
+        unsigned int prevEventNum = _m_eventList.GetItemData(pos - 1);
         unsigned int prevFirstOccurence = _m_events[prevEventNum].getFirstOccurence();
         if (firstOccurence > prevFirstOccurence
             || (firstOccurence == prevFirstOccurence && eventNum > prevEventNum))
@@ -52,8 +52,8 @@ int TTownPropsTimedEventsPage::_addToEventListBox(unsigned int eventNum)
     }
     CString name;
     name.Format(kTimedEventNameFmtStr, firstOccurence + 1, event.getName().c_str());
-    int index = _m_eventsList.InsertString(pos, name);
-    _m_eventsList.SetItemData(index, eventNum);
+    int index = _m_eventList.InsertString(pos, name);
+    _m_eventList.SetItemData(index, eventNum);
     return index;
 }
 
@@ -80,7 +80,7 @@ void TTownPropsTimedEventsPage::DoDataExchange(CDataExchange* pDX)
     DDX_Control(pDX, IDC_EVENTS_REMOVE_BUTTON, _m_removeButton);
     DDX_Control(pDX, IDC_EVENTS_EDIT_BUTTON, _m_editButton);
     DDX_Control(pDX, IDC_EVENTS_ADD_BUTTON, _m_addButton);
-    DDX_Control(pDX, IDC_TOWN_EVENTS_LIST, _m_eventsList);
+    DDX_Control(pDX, IDC_TOWN_EVENTS_LIST, _m_eventList);
 }
 
 VA(0x004c7c4d, 0x6)
@@ -141,9 +141,9 @@ void TTownPropsTimedEventsPage::OnAddEventButton()
     if (sheet.DoModal() == IDOK) {
         unsigned int newEventNum = _m_events.size();
         _m_events.push_back(sheet.getEvent());
-        _m_eventsList.SetCurSel(_addToEventListBox(newEventNum));
+        _m_eventList.SetCurSel(_addToEventListBox(newEventNum));
         OnSelChangeEventsList();
-        if (_m_eventsList.GetCount() >= s_kMaxNumEvents)
+        if (_m_eventList.GetCount() >= s_kMaxNumEvents)
             _m_addButton.EnableWindow(FALSE);
         _m_removeAllButton.EnableWindow(TRUE);
     }
@@ -153,14 +153,14 @@ VA(0x004c7f98, 0x115)
 void TTownPropsTimedEventsPage::OnEditEventButton()
 {
     assert(g_list_length(_m_eventList->children) == _m_events.size());
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
+    int curSel = _m_eventList.GetCurSel();
+    unsigned int eventNum = _m_eventList.GetItemData(curSel);
     TEditTownEventSheet sheet(this, _m_playersPresent, _getNewTown()->getTownType(), _m_newMap.getVersion(),
                               _m_events[eventNum]);
     if (sheet.DoModal() == IDOK) {
         _m_events[eventNum] = sheet.getEvent();
-        _m_eventsList.DeleteString(curSel);
-        _m_eventsList.SetCurSel(_addToEventListBox(eventNum));
+        _m_eventList.DeleteString(curSel);
+        _m_eventList.SetCurSel(_addToEventListBox(eventNum));
         OnSelChangeEventsList();
     }
 }
@@ -169,20 +169,20 @@ VA(0x004c80ad, 0x156)
 void TTownPropsTimedEventsPage::OnRemoveEventButton()
 {
     assert(g_list_length(_m_eventList->children) == _m_events.size());
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
+    int curSel = _m_eventList.GetCurSel();
+    unsigned int eventNum = _m_eventList.GetItemData(curSel);
     _m_events.erase(_m_events.begin() + eventNum);
-    _m_eventsList.DeleteString(curSel);
-    int count = _m_eventsList.GetCount();
+    _m_eventList.DeleteString(curSel);
+    int count = _m_eventList.GetCount();
     if (count > 0) {
         if (count < s_kMaxNumEvents)
             _m_addButton.EnableWindow(TRUE);
         for (int i = 0; i < count; i++) {
-            unsigned int itemEventNum = _m_eventsList.GetItemData(i);
+            unsigned int itemEventNum = _m_eventList.GetItemData(i);
             if (itemEventNum > eventNum)
-                _m_eventsList.SetItemData(i, itemEventNum - 1);
+                _m_eventList.SetItemData(i, itemEventNum - 1);
         }
-        _m_eventsList.SetCurSel(curSel < count ? curSel : count - 1);
+        _m_eventList.SetCurSel(curSel < count ? curSel : count - 1);
         OnSelChangeEventsList();
     } else {
         _m_addButton.EnableWindow(TRUE);
@@ -199,9 +199,9 @@ VA(0x004c8203, 0x55)
 void TTownPropsTimedEventsPage::OnRemoveAllEventButton()
 {
     assert(_m_events.size() > 0);
-    int count = _m_eventsList.GetCount();
-    if (_m_eventsList.GetCurSel() == LB_ERR)
-        _m_eventsList.SetCurSel(0);
+    int count = _m_eventList.GetCount();
+    if (_m_eventList.GetCurSel() == LB_ERR)
+        _m_eventList.SetCurSel(0);
     for (; count > 0; count--)
         OnRemoveEventButton();
 }
@@ -211,16 +211,16 @@ void TTownPropsTimedEventsPage::OnSelChangeEventsList()
 {
     _m_editButton.EnableWindow(TRUE);
     _m_removeButton.EnableWindow(TRUE);
-    int count = _m_eventsList.GetCount();
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
+    int count = _m_eventList.GetCount();
+    int curSel = _m_eventList.GetCurSel();
+    unsigned int eventNum = _m_eventList.GetItemData(curSel);
     if (curSel > 0)
-        _m_moveUpButton.EnableWindow(_m_events[_m_eventsList.GetItemData(curSel - 1)].getFirstOccurence()
+        _m_moveUpButton.EnableWindow(_m_events[_m_eventList.GetItemData(curSel - 1)].getFirstOccurence()
                                      == _m_events[eventNum].getFirstOccurence());
     else
         _m_moveUpButton.EnableWindow(FALSE);
     if (curSel < count - 1)
-        _m_moveDownButton.EnableWindow(_m_events[_m_eventsList.GetItemData(curSel + 1)].getFirstOccurence()
+        _m_moveDownButton.EnableWindow(_m_events[_m_eventList.GetItemData(curSel + 1)].getFirstOccurence()
                                        == _m_events[eventNum].getFirstOccurence());
     else
         _m_moveDownButton.EnableWindow(FALSE);
@@ -243,7 +243,7 @@ void TTownPropsTimedEventsPage::OnDblClkEventsList()
 VA(0x004c833e, 0x47)
 int TTownPropsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT nIndex)
 {
-    if (nKey == VK_DELETE && _m_eventsList.GetCurSel() != LB_ERR) {
+    if (nKey == VK_DELETE && _m_eventList.GetCurSel() != LB_ERR) {
         OnRemoveEventButton();
         return -2;
     }
@@ -253,26 +253,26 @@ int TTownPropsTimedEventsPage::OnVKeyToItem(UINT nKey, CListBox* pListBox, UINT 
 VA(0x004c8385, 0xb7)
 void TTownPropsTimedEventsPage::OnMoveUpButton()
 {
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
-    unsigned int prevEventNum = _m_eventsList.GetItemData(curSel - 1);
+    int curSel = _m_eventList.GetCurSel();
+    unsigned int eventNum = _m_eventList.GetItemData(curSel);
+    unsigned int prevEventNum = _m_eventList.GetItemData(curSel - 1);
     swap(_m_events[eventNum], _m_events[prevEventNum]);
-    _m_eventsList.SetItemData(curSel - 1, eventNum);
-    _m_eventsList.DeleteString(curSel);
-    _m_eventsList.SetCurSel(_addToEventListBox(prevEventNum));
+    _m_eventList.SetItemData(curSel - 1, eventNum);
+    _m_eventList.DeleteString(curSel);
+    _m_eventList.SetCurSel(_addToEventListBox(prevEventNum));
     OnSelChangeEventsList();
 }
 
 VA(0x004c843c, 0xc6)
 void TTownPropsTimedEventsPage::OnMoveDownButton()
 {
-    int count = _m_eventsList.GetCount();
-    int curSel = _m_eventsList.GetCurSel();
-    unsigned int eventNum = _m_eventsList.GetItemData(curSel);
-    unsigned int nextEventNum = _m_eventsList.GetItemData(curSel + 1);
+    int count = _m_eventList.GetCount();
+    int curSel = _m_eventList.GetCurSel();
+    unsigned int eventNum = _m_eventList.GetItemData(curSel);
+    unsigned int nextEventNum = _m_eventList.GetItemData(curSel + 1);
     swap(_m_events[eventNum], _m_events[nextEventNum]);
-    _m_eventsList.SetItemData(curSel + 1, eventNum);
-    _m_eventsList.DeleteString(curSel);
-    _m_eventsList.SetCurSel(_addToEventListBox(nextEventNum));
+    _m_eventList.SetItemData(curSel + 1, eventNum);
+    _m_eventList.DeleteString(curSel);
+    _m_eventList.SetCurSel(_addToEventListBox(nextEventNum));
     OnSelChangeEventsList();
 }

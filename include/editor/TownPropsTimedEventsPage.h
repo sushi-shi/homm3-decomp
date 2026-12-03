@@ -33,7 +33,7 @@ public:
     CButton _m_removeButton;
     CButton _m_editButton;
     CButton _m_addButton;
-    CListBox _m_eventsList;
+    CListBox _m_eventList;
 
     virtual BOOL OnInitDialog();
     virtual void OnOK();
