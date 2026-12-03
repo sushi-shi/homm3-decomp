@@ -880,7 +880,7 @@ by retail.
 
 ## Separate bounds exits and loop scopes can determine epilogue order
 
-`CDiffMaker::findNextSame` (0x491050) reaches 100% from 84.1667% by
+`CDiffMaker::FindNextSame` (0x491050) reaches 100% from 84.1667% by
 restoring the nested `for` scopes from DC diff.cpp:142/144 together with
 the separate failure checks at 146..150. Either change alone leaves the
 old result. Together they put the failure epilogue before success, matching

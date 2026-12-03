@@ -32,7 +32,7 @@ CDiffFile::CDiffFile()
 // E:\gamedcs\diff.cpp:57
 DC_ADDRESS(0x0822e4, 0x6)
 MAC_ADDRESS(0x0a25c8, 0x8)
-unsigned char* CDiffFile::getData()
+unsigned char* CDiffFile::GetData()
 {
     // Payload follows the serialized size word in the same allocation.
     return static_cast<unsigned char*>(static_cast<void*>(this + 1));
@@ -41,10 +41,10 @@ unsigned char* CDiffFile::getData()
 VA(0x00490f60, 0xc5)
 DC_ADDRESS(0x0822ec, 0x8a)
 MAC_ADDRESS(0x0a25d0, 0xcc)
-void* CDiffFile::apply(unsigned char* oldSaveGame, int oldSaveGameSize)
+void* CDiffFile::Apply(unsigned char* oldSaveGame, int oldSaveGameSize)
 {
     unsigned char* newSaveGame = new unsigned char[m_numBytes];
-    unsigned char* diffData = getData();
+    unsigned char* diffData = GetData();
     unsigned int resultOffset = 0;
     int oldOffset = 0;
     unsigned int diffOffset = 0;
@@ -86,7 +86,7 @@ CDiffMaker::CDiffMaker(unsigned char* oldData, int oldSize,
 // E:\gamedcs\diff.cpp:115. Ordinary helper defined before MakeDiff.
 DC_ADDRESS(0x08238c, 0x4c)
 MAC_ADDRESS(0x0a26b0, 0x5c)
-int CDiffMaker::countSameBytes(int oldOffset, int newOffset)
+int CDiffMaker::CountSameBytes(int oldOffset, int newOffset)
 {
     int count = 0;
     // Original bug: the byte comparison runs before the two bounds checks,
@@ -105,7 +105,7 @@ int CDiffMaker::countSameBytes(int oldOffset, int newOffset)
 VA(0x00491050, 0xed)
 DC_ADDRESS(0x0823d8, 0xae)
 MAC_ADDRESS(0x0a270c, 0x108)
-bool CDiffMaker::findNextSame(int oldOffset, int newOffset,
+bool CDiffMaker::FindNextSame(int oldOffset, int newOffset,
                               int& oldCount, int& newCount)
 {
     oldCount = 1;
@@ -148,7 +148,7 @@ bool CDiffMaker::findNextSame(int oldOffset, int newOffset,
 VA(0x00491140, 0x1bf)
 DC_ADDRESS(0x082488, 0x130)
 MAC_ADDRESS(0x0a2814, 0x1c0)  // linkorder + calls FindNextSame and emits 12-byte records
-CDiffFile* CDiffMaker::makeDiff(unsigned long& diffSize)
+CDiffFile* CDiffMaker::MakeDiff(unsigned long& diffSize)
 {
     diffSize = 0;
     int oldOffset = 0;
@@ -160,12 +160,12 @@ CDiffFile* CDiffMaker::makeDiff(unsigned long& diffSize)
     diffOffset += sizeof(unsigned int);
 
     for (;;) {
-        int sameCount = countSameBytes(oldOffset, newOffset);
+        int sameCount = CountSameBytes(oldOffset, newOffset);
 
         if (!sameCount) {
             int oldCount = 0;
             int newCount = 0;
-            if (findNextSame(oldOffset, newOffset, oldCount, newCount)) {
+            if (FindNextSame(oldOffset, newOffset, oldCount, newCount)) {
                 CDiffHeader diffHeader(newCount, true, oldCount);
                 memcpy(static_cast<unsigned char*>(static_cast<void*>(diff)) + diffOffset,
                        &diffHeader, sizeof(CDiffHeader));

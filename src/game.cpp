@@ -8764,7 +8764,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
             file.Close();
 
             CDiffMaker diffMaker(old, oldSize, newValue, newSize);
-            CDiffFile* diff = diffMaker.makeDiff(diffSize);
+            CDiffFile* diff = diffMaker.MakeDiff(diffSize);
             delete[] old;
             delete[] newValue;
 
@@ -9338,7 +9338,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
         CDiffFile* diffFile =
             static_cast<CDiffFile*>(static_cast<void*>(newSave));
         unsigned char* temp =
-            static_cast<unsigned char*>(diffFile->apply(orig, size));
+            static_cast<unsigned char*>(diffFile->Apply(orig, size));
         iFileSize = diffFile->m_numBytes;
         delete[] orig;
         delete[] newSave;

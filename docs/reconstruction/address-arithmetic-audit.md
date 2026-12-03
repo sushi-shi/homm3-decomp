@@ -92,7 +92,7 @@ collateral. The relevant source comments retain the specific evidence.
 | `TBottomViewTown` constructor, `0x4521f0` | Index the two-dimensional coordinate table by occupied display slot; skip empty army slots without advancing display position. DC lines 452/457/476 distinguish the two indices. | 94.0054 → 94.8000 |
 | `TQuickHeroWindow` constructor, `0x52ead0` | Index the coordinate rows and both named army arrays; remove the negative read from `m_numTroops` into `m_armies`. DC lines 144/159/163 support these accesses. | 94.1662 → 94.1662 |
 | `TQuickTownWindow::initialize_army_display`, `0x530990` | Index coordinate rows and `m_armies`/`m_numTroops` separately; remove the `currentArmy[7]` cross-member read. DC lines 187/192/202/215/248 preserve packed display positions. | 100 → 100 |
-| `CDiffFile::getBase`, expanded in `CDiffMaker::makeDiff`, `0x491140` | Return the byte representation of `this` instead of subtracting the size word from `m_data`. Keep the canonical inline helper and its calls. | 83.9244 → 83.9244 |
+| `CDiffFile::getBase`, expanded in `CDiffMaker::MakeDiff`, `0x491140` | Return the byte representation of `this` instead of subtracting the size word from `m_data`. Keep the canonical inline helper and its calls. | 83.9244 → 83.9244 |
 | `CDiffHeader::getData` | Express the payload boundary as the byte address after the header (`this + 1`), not the end of its padding member. The 12-byte serialized header is retail-proven. This accessor has no emitted caller in the current tree. | No emitted body |
 
 The indexed building-cost loops are a useful compiler finding: VC6 performs

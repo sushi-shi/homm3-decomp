@@ -85,7 +85,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
 
 | Site | Bug |
 | --- | --- |
-| `diff.cpp` `CDiffMaker::countSameBytes` | compares before the bounds checks: reads one byte past either buffer |
+| `diff.cpp` `CDiffMaker::CountSameBytes` | compares before the bounds checks: reads one byte past either buffer |
 | `newgame.cpp` `getVictoryConditionText` | the north (0) and south (4) tests repeat x conditions; monsters top/bottom middle are described as centre |
 | `campaignwindow.cpp` `~TCampaignWindow` | closes only preview rows 0..5; rows 6..19 keep their Bink handles |
 | `customcampaignwindow.cpp` `updateList` | both colour arms highlight the map count (comment only: may be intended) |

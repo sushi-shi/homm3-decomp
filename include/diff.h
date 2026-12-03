@@ -10,9 +10,9 @@ private:
 public:
     unsigned int m_numBytes;
 
-    unsigned char* getData();
+    unsigned char* GetData();
 
-    void* apply(unsigned char* oldSaveGame, int oldSaveGameSize);
+    void* Apply(unsigned char* oldSaveGame, int oldSaveGameSize);
 };
 
 class CDiffMaker
@@ -26,11 +26,11 @@ public:
     CDiffMaker(unsigned char* oldData, int oldSize,
                unsigned char* newData, int newSize);
 
-    CDiffFile* makeDiff(unsigned long& diffSize);
+    CDiffFile* MakeDiff(unsigned long& diffSize);
 
 protected:
-    int countSameBytes(int oldOffset, int newOffset);
-    bool findNextSame(int oldOffset, int newOffset,
+    int CountSameBytes(int oldOffset, int newOffset);
+    bool FindNextSame(int oldOffset, int newOffset,
                       int& oldCount, int& newCount);
 };
 

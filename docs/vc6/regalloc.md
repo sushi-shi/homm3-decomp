@@ -787,7 +787,7 @@ dead duplicate read of the same member.
 The first occurrence of an entry-live pointer plus an unscaled index was a
 measured frontier for those particular source models, not a proof that no
 source reconstruction can match. `hero::getPrimarySkillTotal` and
-`CDiffFile::apply` are now exact after recovering source facts. In `apply`,
+`CDiffFile::Apply` are now exact after recovering source facts. In `apply`,
 Dreamcast line 63 obtains the payload pointer immediately after allocation,
 before the three offset initializers. Caching that pointer recovers all three
 SIB operands at 100%; repeated `getData()` calls score 99.6429%. Restoring the
