@@ -271,7 +271,15 @@ SIZE(TObjectTypeTable, 0x10);
 // ObjectType.cpp).
 class TObjectSlotTraits {
 public:
-    virtual ~TObjectSlotTraits();
+    // Written here: in the game's objecttype object the deleting destructor
+    // (0x516560) stands between the terrain.h masks (0x516190) and
+    // <iostream>'s two initializers (0x516590), the place of this header in
+    // that source's precompiled stream; Loki keeps the body among the
+    // vague-linkage ones (0x837bce0). The body in the header shifts the
+    // declaration count of every reader: see "Count-sensitive functions" in
+    // docs/reference/link-layout.md.
+    MAC_ADDRESS(0x224728, 0x48)
+    virtual ~TObjectSlotTraits() {}
     virtual bool contains(const TObjectType& objectType) const = 0;
 };
 

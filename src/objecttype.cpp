@@ -80,23 +80,12 @@ const unsigned int kNumObjectTypeReserved = 16;
 // eTerrainRock), the all-terrain traits, and five category traits for 1..5
 // (Loki asserts category > eCategoryGeneric && category <
 // kNumSlotCategories). The table at 0x640288 lists them in that order.
-// The base destructor is an inline function: retail emits no body of its own
-// for it (the 7-byte store of the base vptr at 0x514530 is the derived
-// classes' implicit destructors, folded) and its deleting destructor
-// (0x516560) follows the terrain.h masks and precedes <iostream>'s
-// initializers: the place of objecttype.h in this source's precompiled
-// stream (see the include block), so the original body was in that header;
-// Loki keeps it among the vague-linkage bodies (0x837bce0). It is written
-// here all the same: in objecttype.h (in the class or behind it) this object
-// is right at that spot too, but the header reaches 41 units and the extra
-// body moves the exact advManager::receiveHeroTownData (events) to 99.98%
-// (measured 2026-12-03; the declaration-count effect, behavior-catalog C15).
-// Here its deleting destructor is emitted behind the first slot-traits
-// constructor instead, one order break.
-MAC_ADDRESS(0x224728, 0x48)
-inline TObjectSlotTraits::~TObjectSlotTraits()
-{
-}
+// The base destructor is an inline function, written in the class in
+// objecttype.h: retail emits no body of its own for it (the 7-byte store of
+// the base vptr at 0x514530 is the derived classes' implicit destructors,
+// folded) and its deleting destructor (0x516560) follows the terrain.h masks
+// and precedes <iostream>'s initializers, the place of objecttype.h in this
+// source's precompiled stream (see the include block).
 
 namespace {
 

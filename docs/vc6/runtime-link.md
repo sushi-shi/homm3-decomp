@@ -405,8 +405,9 @@ from this tree:
 In `objecttype`, `rmg` and `rmg_terrain` the masks stand directly ahead of
 `objecttype.h`'s bodies, so in these sources `terrain.h` was read at the top
 of that header or just before it. `objecttype` is applied (2026-12-03): the
-masks and `<iostream>`'s pair are at retail's place and pair with it (the
-deleting destructor is not, see objecttype.cpp). For the other five the
+masks and `<iostream>`'s pair are at retail's place and pair with it, and
+the slot-traits deleting destructor stands between them since its body is
+written in `objecttype.h`. For the other five the
 include is `rmg.h`'s: `rmg.h` reads `terrain.h` directly ahead of
 `objecttype.h` (the test against all three images' initializer tables is in
 [link layout](../reference/link-layout.md)). Applied 2026-12-03, with `rmg`
