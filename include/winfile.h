@@ -67,14 +67,14 @@ public:
     virtual bool Close();
     virtual bool Open(const char* sFilename, FileMode mode);
     virtual bool IsOpen();
-    virtual unsigned long read(void* pData, unsigned long dBytes);
-    virtual unsigned long write(void* pData, unsigned long dBytes);
-    virtual unsigned long seek(unsigned long dBytesToSeek, unsigned long dStart);
-    virtual unsigned long seekBegin();
-    virtual unsigned long seekEnd();
-    virtual unsigned long seekCur(int seekAmt);
-    virtual unsigned long getPosition();
-    virtual unsigned long getLength();
+    virtual unsigned long Read(void* pData, unsigned long dBytes);
+    virtual unsigned long Write(void* pData, unsigned long dBytes);
+    virtual unsigned long Seek(unsigned long dBytesToSeek, unsigned long dStart);
+    virtual unsigned long SeekBegin();
+    virtual unsigned long SeekEnd();
+    virtual unsigned long SeekCur(int seekAmt);
+    virtual unsigned long GetPosition();
+    virtual unsigned long GetLength();
 
     char* getLastError();  // dc 0x1984d0, no retail body
 
@@ -90,7 +90,7 @@ private:
     // contributor segment is attributed to winfile.h); inlined into the
     // constructor.
     DC_ADDRESS(0x198864, 0xc)
-    void init()
+    void Init()
     {
         m_hFile = NULL;
         open = FALSE;

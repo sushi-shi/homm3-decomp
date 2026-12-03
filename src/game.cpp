@@ -8752,15 +8752,15 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
         File file;
         if (file.Open(DATA_COMPGEN(0x00677fb0, xferOriginalFilename,
                                   "data\\orig.dat"), modeRead)) {
-            unsigned long oldSize = file.getLength();
+            unsigned long oldSize = file.GetLength();
             unsigned char* old = new unsigned char[oldSize];
-            file.read(old, oldSize);
+            file.Read(old, oldSize);
             file.Close();
 
             file.Open(fileName, modeRead);
-            unsigned long newSize = file.getLength();
+            unsigned long newSize = file.GetLength();
             unsigned char* newValue = new unsigned char[newSize];
-            file.read(newValue, newSize);
+            file.Read(newValue, newSize);
             file.Close();
 
             CDiffMaker diffMaker(old, oldSize, newValue, newSize);
@@ -9291,7 +9291,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             fileError(diffFilename);
             shutDown(NULL);
         }
-        if (!file.write(data, iFileSize)) {
+        if (!file.Write(data, iFileSize)) {
             file.Close();
             fileError(diffFilename);
             shutDown(NULL);
@@ -9322,13 +9322,13 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             fileError(origFilename);
             shutDown(NULL);
         }
-        unsigned long size = file.getLength();
+        unsigned long size = file.GetLength();
         if (!size) {
             fileError(origFilename);
             shutDown(NULL);
         }
         unsigned char* orig = new unsigned char[size];
-        if (!file.read(orig, size)) {
+        if (!file.Read(orig, size)) {
             file.Close();
             fileError(origFilename);
             shutDown(NULL);

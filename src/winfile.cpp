@@ -32,7 +32,7 @@ VA(0x005ffb20, 0x14)
 DC_ADDRESS(0x198434, 0x34)
 File::File()
 {
-    init();
+    Init();
 }
 
 VA(0x005ffb40, 0x15)
@@ -110,7 +110,7 @@ bool File::Open(const char* sFilename, FileMode mode)
 
 VA(0x005ffc50, 0x30)
 DC_ADDRESS(0x1985b8, 0x2c)
-unsigned long File::write(void* pData, unsigned long dBytes)
+unsigned long File::Write(void* pData, unsigned long dBytes)
 {
     unsigned long dBytesWritten;
 
@@ -122,7 +122,7 @@ unsigned long File::write(void* pData, unsigned long dBytes)
 
 VA(0x005ffc80, 0x30)
 DC_ADDRESS(0x1985e4, 0x2c)
-unsigned long File::read(void* pData, unsigned long dBytes)
+unsigned long File::Read(void* pData, unsigned long dBytes)
 {
     unsigned long dBytesRead;
 
@@ -134,7 +134,7 @@ unsigned long File::read(void* pData, unsigned long dBytes)
 
 VA(0x005ffcb0, 0x16)
 DC_ADDRESS(0x198610, 0x20)
-unsigned long File::seekEnd()
+unsigned long File::SeekEnd()
 {
     if (!m_hFile)
         return 0;
@@ -144,7 +144,7 @@ unsigned long File::seekEnd()
 
 VA(0x005ffcd0, 0x16)
 DC_ADDRESS(0x198630, 0x20)
-unsigned long File::seekBegin()
+unsigned long File::SeekBegin()
 {
     if (!m_hFile)
         return 0;
@@ -154,7 +154,7 @@ unsigned long File::seekBegin()
 
 VA(0x005ffcf0, 0x21)
 DC_ADDRESS(0x198650, 0x1e)
-unsigned long File::seekCur(int seekAmt)
+unsigned long File::SeekCur(int seekAmt)
 {
     if (!m_hFile)
         return 0;
@@ -164,7 +164,7 @@ unsigned long File::seekCur(int seekAmt)
 
 VA(0x005ffd20, 0x4E)
 DC_ADDRESS(0x198670, 0x74)
-unsigned long File::seek(unsigned long dBytesToSeek, unsigned long dStart)
+unsigned long File::Seek(unsigned long dBytesToSeek, unsigned long dStart)
 {
     if (!m_hFile)
         return 0;
@@ -178,7 +178,7 @@ unsigned long File::seek(unsigned long dBytesToSeek, unsigned long dStart)
 
 VA(0x005ffd70, 0x16)
 DC_ADDRESS(0x1986e4, 0x20)
-unsigned long File::getPosition()
+unsigned long File::GetPosition()
 {
     if (!m_hFile)
         return 0;
@@ -188,7 +188,7 @@ unsigned long File::getPosition()
 
 VA(0x005ffd90, 0x32)
 DC_ADDRESS(0x198704, 0x44)
-unsigned long File::getLength()
+unsigned long File::GetLength()
 {
     unsigned long dPosition;
     unsigned long dLength;
@@ -196,8 +196,8 @@ unsigned long File::getLength()
     if (!m_hFile)
         return 0;
 
-    dPosition = getPosition();
-    dLength = seekEnd();
-    seek(dPosition, 0);
+    dPosition = GetPosition();
+    dLength = SeekEnd();
+    Seek(dPosition, 0);
     return dLength;
 }
