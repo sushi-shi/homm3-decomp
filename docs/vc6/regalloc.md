@@ -1802,14 +1802,14 @@ an allocator limit.
 
 ### Per-case state writes prevent false shared tails
 
-`combatOptionsWindowHandler` (0x46f7b0) closes at 100% after restoring its
+`CombatOptionsWindowHandler` (0x46f7b0) closes at 100% after restoring its
 command switch and the ownership of its preference writes. The inner switch
 alone reaches 96.4205% from 85.9186%; a twelve-state dispatch/flag family
 reproduces that result with either case order or byte/bool flags. The retained
 case order follows Dreamcast's select-before-deselect source grouping.
 
 The remaining case tails were merged because an earlier reconstruction moved
-the window's `m_prefsChanged` store into `updateCombatOptions`. DC lines
+the window's `m_prefsChanged` store into `UpdateCombatOptions`. DC lines
 605/606, 613/614 and 621/622 explicitly distinguish the local redraw flag
 from the per-case window-member store. Retail corroborates those stores with
 three different scratch-register reloads. Restoring them recovers all 63 CFG

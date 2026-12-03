@@ -10,7 +10,7 @@ class textWidget;
 // procedure; declaring it before the class lets the friend name it. Retail
 // /Gr passes the message by reference in ECX, matching DoDialog's
 // byte-proven TDialogHandler type.
-static int combatOptionsWindowHandler(message& msg);
+static int CombatOptionsWindowHandler(message& msg);
 
 // Retail's destructor proves the heroWindow base and vtable 0x63d448.
 // DoModal reads/writes bPrefsChanged at +0x4c; the constructor's final
@@ -80,7 +80,7 @@ public:
 
     TCombatOptionsWindow();
     virtual ~TCombatOptionsWindow();
-    void doModal();
+    void DoModal();
 
 private:
     textWidget* RolloverWidget;   // +0x50
@@ -89,13 +89,13 @@ private:
 public:
     // DC CombatOptionsWindowHandler (0x67b7c) directly calls these private
     // methods; retail 0x46f7b0 expands them. Preserve the callback friendship.
-    friend int combatOptionsWindowHandler(message& msg);
+    friend int CombatOptionsWindowHandler(message& msg);
 
 private:
-    void highlightCombatSpeed();
-    void highlightGrid();
-    void highlightMovementShadow();
-    void highlightMouseShadow();
+    void HighlightCombatSpeed();
+    void HighlightGrid();
+    void HighlightMovementShadow();
+    void HighlightMouseShadow();
 };
 SIZE(TCombatOptionsWindow, 0x54);
 

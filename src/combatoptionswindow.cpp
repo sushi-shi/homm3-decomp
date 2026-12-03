@@ -190,10 +190,10 @@ TCombatOptionsWindow::TCombatOptionsWindow()
     getWidget(gConfig.soundOn + EFFECTS_VOLUME_0_ID)->sendMessage(
         widget::WIDGET_SET_ICON_FRAME, gConfig.soundOn);
 
-    highlightCombatSpeed();
-    highlightGrid();
-    highlightMovementShadow();
-    highlightMouseShadow();
+    HighlightCombatSpeed();
+    HighlightGrid();
+    HighlightMovementShadow();
+    HighlightMouseShadow();
     getWidget(AUTO_CREATURES_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
         gConfig.AutoCreatures);
     getWidget(AUTO_SPELLS_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
@@ -243,16 +243,16 @@ int TCombatOptionsWindow::convertID2HelpID(int id) const
     return -1;
 }
 
-static void updateCombatOptions(int bFirstUpdate);
+static void UpdateCombatOptions(int bFirstUpdate);
 
 VA(0x0046f780, 0x28)
 DC_ADDRESS(0x067a40, 0x38)
 MAC_ADDRESS(0x07d50c, 0x60)
-void TCombatOptionsWindow::doModal()
+void TCombatOptionsWindow::DoModal()
 {
     bPrefsChanged = 0;
-    updateCombatOptions(1);
-    gpWindowManager->doDialog(this, combatOptionsWindowHandler, 0);
+    UpdateCombatOptions(1);
+    gpWindowManager->doDialog(this, CombatOptionsWindowHandler, 0);
     if (bPrefsChanged)
         writePrefs();
 }
@@ -263,7 +263,7 @@ void TCombatOptionsWindow::doModal()
 // E:\gamedcs\combatoptionswindow.cpp:230
 DC_ADDRESS(0x067a78, 0x52)
 MAC_ADDRESS(0x07d56c, 0x78)
-void TCombatOptionsWindow::highlightCombatSpeed()
+void TCombatOptionsWindow::HighlightCombatSpeed()
 {
     for (int speed = ANIMATION_SPEED_0_ID; speed <= ANIMATION_SPEED_2_ID; ++speed)
         getWidget(speed)->sendMessage(widget::WIDGET_CLEAR_STATUS,
@@ -275,7 +275,7 @@ void TCombatOptionsWindow::highlightCombatSpeed()
 // E:\gamedcs\combatoptionswindow.cpp:243
 DC_ADDRESS(0x067acc, 0x22)
 MAC_ADDRESS(0x07d5e4, 0x34)
-void TCombatOptionsWindow::highlightGrid()
+void TCombatOptionsWindow::HighlightGrid()
 {
     getWidget(VIEW_HEX_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
         gConfig.bCombatShowEntireGrid);
@@ -284,7 +284,7 @@ void TCombatOptionsWindow::highlightGrid()
 // E:\gamedcs\combatoptionswindow.cpp:254
 DC_ADDRESS(0x067af0, 0x22)
 MAC_ADDRESS(0x07d618, 0x34)
-void TCombatOptionsWindow::highlightMovementShadow()
+void TCombatOptionsWindow::HighlightMovementShadow()
 {
     getWidget(MOVEMENT_SHADOW_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
         gConfig.iCombatGridLevel);
@@ -293,7 +293,7 @@ void TCombatOptionsWindow::highlightMovementShadow()
 // E:\gamedcs\combatoptionswindow.cpp:265
 DC_ADDRESS(0x067b14, 0x68)
 MAC_ADDRESS(0x07d64c, 0x34)
-void TCombatOptionsWindow::highlightMouseShadow()
+void TCombatOptionsWindow::HighlightMouseShadow()
 {
     getWidget(SHADOW_CURSOR_ID)->sendMessage(widget::WIDGET_SET_ICON_FRAME,
         gConfig.bCombatShowMouseHex);
@@ -311,7 +311,7 @@ void TCombatOptionsWindow::highlightMouseShadow()
 VA(0x0046f7b0, 0x72A)
 DC_ADDRESS(0x067b7c, 0x51c)
 MAC_ADDRESS(0x07d680, 0x6f4)  // DoModal address-take + complete message CFG
-static int combatOptionsWindowHandler(message& msg)
+static int CombatOptionsWindowHandler(message& msg)
 {
     unsigned char exitFlag = 0;
     pollSound();
@@ -350,10 +350,10 @@ static int combatOptionsWindowHandler(message& msg)
                 switch (id) {
                 case TCombatOptionsWindow::DEFAULT_ID: {
                     setDefaultCombatOptions();
-                    g_combatOptionsWindow->highlightCombatSpeed();
-                    g_combatOptionsWindow->highlightGrid();
-                    g_combatOptionsWindow->highlightMovementShadow();
-                    g_combatOptionsWindow->highlightMouseShadow();
+                    g_combatOptionsWindow->HighlightCombatSpeed();
+                    g_combatOptionsWindow->HighlightGrid();
+                    g_combatOptionsWindow->HighlightMovementShadow();
+                    g_combatOptionsWindow->HighlightMouseShadow();
                     g_combatOptionsWindow->getWidget(
                         TCombatOptionsWindow::AUTO_CREATURES_ID)->sendMessage(
                         widget::WIDGET_SET_ICON_FRAME,
@@ -528,7 +528,7 @@ static int combatOptionsWindowHandler(message& msg)
                 case TCombatOptionsWindow::ANIMATION_SPEED_2_ID: {
                     gConfig.iCombatSpeed =
                         id - TCombatOptionsWindow::ANIMATION_SPEED_0_ID;
-                    g_combatOptionsWindow->highlightCombatSpeed();
+                    g_combatOptionsWindow->HighlightCombatSpeed();
                     prefsChanged = 1;
                     g_combatOptionsWindow->bPrefsChanged = 1;
                     break;
@@ -576,21 +576,21 @@ static int combatOptionsWindowHandler(message& msg)
 
                 case TCombatOptionsWindow::VIEW_HEX_ID:
                     gConfig.bCombatShowEntireGrid ^= 1;
-                    g_combatOptionsWindow->highlightGrid();
+                    g_combatOptionsWindow->HighlightGrid();
                     prefsChanged = 1;
                     g_combatOptionsWindow->bPrefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::MOVEMENT_SHADOW_ID:
                     gConfig.iCombatGridLevel ^= 1;
-                    g_combatOptionsWindow->highlightMovementShadow();
+                    g_combatOptionsWindow->HighlightMovementShadow();
                     prefsChanged = 1;
                     g_combatOptionsWindow->bPrefsChanged = 1;
                     break;
 
                 case TCombatOptionsWindow::SHADOW_CURSOR_ID:
                     gConfig.bCombatShowMouseHex ^= 1;
-                    g_combatOptionsWindow->highlightMouseShadow();
+                    g_combatOptionsWindow->HighlightMouseShadow();
                     prefsChanged = 1;
                     g_combatOptionsWindow->bPrefsChanged = 1;
                     break;
@@ -599,7 +599,7 @@ static int combatOptionsWindowHandler(message& msg)
                     break;
                 }
                 if (prefsChanged)
-                    updateCombatOptions(0);
+                    UpdateCombatOptions(0);
             }
 
         }
@@ -619,7 +619,7 @@ static int combatOptionsWindowHandler(message& msg)
 // DC combatoptionswindow.cpp:651..654, source-private ordinary helper.
 DC_ADDRESS(0x068098, 0x38)
 MAC_ADDRESS(0x07dd74, 0x4c)
-static void updateCombatOptions(int bFirstUpdate)
+static void UpdateCombatOptions(int bFirstUpdate)
 {
     if (!bFirstUpdate) {
         g_combatOptionsWindow->drawWindow(true,

@@ -3063,7 +3063,7 @@ MAC_ADDRESS(0x074c18, 0x7c)
 void combatManager::combatSystemOptions()
 {
     TCombatOptionsWindow CSPanel;
-    CSPanel.doModal();
+    CSPanel.DoModal();
     bBackgroundDrawn = 0;
     updateGrid(0, 1);
     drawFrame(true, false, false, 0, true, false);
