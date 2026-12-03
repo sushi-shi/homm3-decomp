@@ -1731,7 +1731,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
     int choice = campaign->briefing_choice;
     int player = getStartOptions()->getPlayer(choice);
     int slot = getStartOptions()->getCrossoverPoolIndex(this, choice);
-    campaign->m_mapScores[campaign->iCurMap].m_index = slot;
+    campaign->getCurrentScenario()->m_index = slot;
 
     std::vector<hero> heroes;
     std::vector<HeroPlaceholderData> placeholders =

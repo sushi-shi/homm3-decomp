@@ -1080,6 +1080,14 @@ void ShowCredits()
 // Draw pattern is independent of them. The solver's fits need root cb
 // 2398..2447 (ours 2951) or eleven free candidate sites that no DC or Mac
 // call evidence identifies.
+// 2026-12-03 lane G: a DrawProgressCount cost of 166..173 (ours 99) alone
+// reproduces retail's four restart refusals and the fifth expansion
+// (`predict-inline --cost`), but the saved budget then expands the second
+// ShowProgressBar's GetMap, which retail calls; no byte-identical heavier
+// DrawProgressCount spelling is known. DC 240..247 shows only the guard,
+// the loop and the Draw row. The existing SCampaign::getCurrentScenario()
+// at the runGame map-score test is 89.13 -> 89.07%, so that site stays a
+// direct read (placeCrossoverHeroes takes the helper, byte-flat).
 VA(0x004ee3e0, 0x1C04)
 DC_ADDRESS(0x0e0158, 0x11b4)
 MAC_ADDRESS(0x10fd68, 0x12b8)
