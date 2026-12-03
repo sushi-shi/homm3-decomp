@@ -58,13 +58,17 @@ whose `.bss` symbols retail orders differently, detail only).
 How a contribution gets its retail address, in this order:
 
   1. a name: a source claim, an image's placement, a reviewed runtime or
-     zlib row, the fold-mates of an ICF-folded copy (`contributions`);
+     zlib row, the fold-mates of an ICF-folded copy (`contributions`); an
+     import thunk is a contribution too, named by its `thunk` row
+     (`import_thunks`);
   2. the initializer tables, for an image object's `_$E<n>`
      (`pair_initializers`);
   3. the layout of retail's own object, for a toolchain library member's
      sections beside a placed one (`place_siblings`), and the exception
      structure (prologue, handler stub, FuncInfo) for the funclets and
-     tables of a function whose own bytes differ (`place_handlers`);
+     tables of a function whose own bytes differ (`place_handlers`), and
+     its `atexit` registrations for the cleanup stubs of its local statics
+     (`place_cleanups`);
   4. a reference: a relocated field of a placed contribution whose bytes
      agree with retail names a symbol, and the retail field says where
      that symbol is. Same object: `propagate`; another object:
@@ -686,6 +690,65 @@ def contributions(symbols: list[MapSymbol], identities: Identities, objs_dir: Pa
     return out
 
 
+class _ImportThunk:
+    """An import thunk, `jmp dword ptr [__imp_X]`, as a one-section object.
+
+    LINK builds the six bytes from an import library's short member, which
+    is no COFF section, so no loaded object accounts for them."""
+
+    BODY = b"\xff\x25" + bytes(4)
+
+    def __init__(self, name: str, index: int):
+        make = lambda kind, **fields: type(kind, (), fields)()
+        #: code, readable, executable, 2-byte aligned
+        self.section = make("Section", index=index, name=".text", raw_size=len(self.BODY),
+                            characteristics=0x60200020)
+        self.sections = [self.section]
+        self.symbols = {
+            0: make("Symbol", name=name, section=index, value=0, storage_class=2),
+            1: make("Symbol", name="__imp_" + name, section=0, value=0, storage_class=2)}
+        self.relocations = [make("Reloc", section=index, site=2, symbol_index=1,
+                                 typ=_REL_DIR32)]
+
+    def section_bytes(self, _section) -> bytes:
+        return self.BODY
+
+
+def import_thunks(contribs: dict, symbols: list[MapSymbol], identities: Identities,
+                  candidate: Pe) -> int:
+    """Add the candidate's import thunks as contributions.
+
+    A map symbol of a library member that no contribution defines, where the
+    candidate holds `ff 25` and the address of a slot of its import address
+    table, is the thunk LINK built for an import (thirteen in each editor:
+    VERSION's three in front of zlib, ten behind the C runtime). Its retail
+    identity is the reviewed `thunk` row of that name; the slot it reads is
+    compared through the import tables (`Translator`). Returns the number
+    added."""
+    start, size = candidate.directory(12)
+    defined = {(c.tag, symbol.name) for c in contribs.values() if c.obj is not None
+               for symbol in c.obj.symbols.values() if symbol.section > 0}
+    added = 0
+    for sym in sorted(symbols, key=lambda sym: sym.va):
+        if ":" not in sym.tag or (sym.tag, sym.name) in defined:
+            continue
+        body = candidate.read_at(sym.va - candidate.base, 6)
+        if not body or len(body) < 6 or body[:2] != _ImportThunk.BODY[:2]:
+            continue
+        slot = struct.unpack_from("<I", body, 2)[0] - candidate.base
+        if not start <= slot < start + size:
+            continue
+        added += 1
+        thunk = _ImportThunk(sym.name, 0x10000 + added)
+        c = Contribution(sym.tag, thunk, thunk.section, candidate=sym.va, name=sym.name)
+        rvas = identities.lookup(unit_of(sym.tag), sym.name)
+        if len(rvas) == 1:
+            c.retail = next(iter(rvas))
+        contribs[(sym.tag, thunk.section.index)] = c
+        defined.add((sym.tag, sym.name))
+    return added
+
+
 def _folded_identity(c: Contribution, own: list, at: dict, identities: Identities) -> int | None:
     """The retail RVA of an ICF-folded contribution through its fold-mates.
 
@@ -968,6 +1031,67 @@ def place_handlers(contribs: dict, expected: Pe, candidate: Pe) -> int:
                                           struct.unpack("<I", handler)[0] - expected.base):
                 placed += 1
             break
+    return placed
+
+
+_PUSH = re.compile(rb"\x68(?=(....))", re.S)
+
+
+def place_cleanups(contribs: dict, expected: Pe, candidate: Pe) -> int:
+    """Place the cleanup stubs a function with differing bytes registers.
+
+    A function-local static with a destructor leaves `push offset _$E<n>`
+    and a call of `_atexit` in its function and the stub `_$E<n>` behind it
+    in the object. No claim names the stub, and `propagate` reads the fields
+    of byte-identical contributions only, so the stubs of a non-exact
+    function (FindDlg's `TPatterns` constructor registers thirteen) had no
+    address in either image: unplaced in the candidate, absent in retail.
+    Both images push in source order. The candidate's pushes of code
+    addresses are the function's `push` fields that reach its `.text`;
+    retail's are the `push imm32` whose operand is the start of a function
+    of its inventory. Where the two lists are equally long, the k-th retail
+    operand is the address of the k-th candidate target, and an unplaced
+    stub of the same object takes it when retail holds the stub's bytes
+    there outside its relocated fields. Returns the number of stubs placed."""
+    sizes = dict(retail_code())
+    text = candidate.section(".text")
+    if text is None:
+        return 0
+    placed = 0
+    for c in list(contribs.values()):
+        if not c.code or c.uninitialized or c.candidate is None or c.retail is None \
+                or c.obj is None or _same_bytes(c, expected, candidate):
+            continue
+        raw = c.obj.section_bytes(c.section)
+        mine = []
+        for reloc in sorted(_fields(c), key=lambda reloc: reloc.site):
+            if not reloc.site or raw[reloc.site - 1] != 0x68 or reloc.typ != _REL_DIR32:
+                continue
+            reached = _target(c, reloc, candidate, c.candidate - candidate.base)
+            symbol = c.obj.symbols[reloc.symbol_index]
+            other = contribs.get((c.tag, symbol.section)) if symbol.section > 0 else None
+            if text[1] <= reached < text[1] + text[2] \
+                    and (other is None or other.section.name == ".text"):
+                mine.append(other)            # not the handler of its own frame
+        if not any(stub is not None and stub.retail is None for stub in mine):
+            continue
+        body = expected.read_at(c.retail, sizes.get(c.retail, c.size)) or b""
+        theirs = [rva for rva in (struct.unpack("<I", found[1])[0] - expected.base
+                                  for found in _PUSH.finditer(body)) if rva in sizes]
+        if len(theirs) != len(mine):
+            continue
+        for stub, rva in zip(mine, theirs):
+            if stub is None or stub.retail is not None or not stub.code \
+                    or not _INITIALIZER.fullmatch(stub.name) or not _fits(stub, expected, rva):
+                continue
+            own = stub.obj.section_bytes(stub.section)
+            want = expected.read_at(rva, stub.size)
+            skip = {i for r in _fields(stub) for i in range(r.site, r.site + 4)}
+            if want is None or len(want) < stub.size or any(
+                    own[i] != want[i] for i in range(stub.size) if i not in skip):
+                continue
+            stub.retail = rva
+            placed += 1
     return placed
 
 
@@ -1726,18 +1850,26 @@ def _import_table(c: Contribution) -> bool:
     return c.section.name.startswith(".idata")
 
 
-def stale_objects(objs_dir: Path, identities: Path) -> list[str]:
-    """Objects compiled after `build/gen/address_identities.tsv` was written.
+def stale_objects(objs_dir: Path, identities: Path, delinked: Path | None = None) -> list[str]:
+    """Objects compiled after the last delink run.
 
-    That table (homm3.delink.reloc_pairing) names unit-local bodies by their
-    symbols of the compile it saw: `_$E22` as the body of rmg_river's
-    pattern-table initializer, an anonymous namespace's fold-mates. A
-    recompile renumbers or respells them, and until `homm3 delink --unit`
-    has run for the unit the old row gives the new symbol of that name a
-    wrong retail address. Returns the units to delink, oldest table wins."""
+    `build/gen/address_identities.tsv` (homm3.delink.reloc_pairing) names
+    unit-local bodies by their symbols of the compile it saw: `_$E22` as the
+    body of rmg_river's pattern-table initializer, an anonymous namespace's
+    fold-mates. A recompile renumbers or respells them, and until `homm3
+    delink --unit` has run the old row gives the new symbol of that name a
+    wrong retail address. Every delink run rebuilds the table from every
+    unit's current object, but leaves the file alone when its content did
+    not change, so the table's own time is not the run's: the run rewrites
+    each object of `delinked` (build/delink), and the newest time of either
+    is when the table last agreed with the objects. Returns the units
+    compiled since."""
     if not identities.is_file() or not objs_dir.is_dir():
         return []
     written = identities.stat().st_mtime
+    if delinked is not None and delinked.is_dir():
+        written = max([written, *(path.stat().st_mtime for path in delinked.iterdir()
+                                  if path.suffix.lower() == ".obj")])
     return sorted(path.stem for path in objs_dir.iterdir()
                   if path.suffix.lower() == ".obj" and path.stat().st_mtime > written)
 
@@ -1921,13 +2053,16 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     lib_dirs = [candidate_path.parent, *searched, msvc_dir() / "lib"]
     identities = Identities(lib_dirs)
     details["stale"] = stale_objects(ROOT / _image_path("build/objdiff/base"),
-                                     ROOT / _image_path("build/gen/address_identities.tsv"))
+                                     ROOT / _image_path("build/gen/address_identities.tsv"),
+                                     ROOT / _image_path("build/delink"))
     contribs = contributions(symbols, identities, ROOT / _image_path("build/objdiff/base"),
                              lib_dirs)
+    import_thunks(contribs, symbols, identities, candidate)
     place_candidate(contribs, candidate)
     counts["initializers"], details["initializers"] = pair_initializers(
         contribs, symbols, identities, expected, candidate)
     place_handlers(contribs, expected, candidate)
+    place_cleanups(contribs, expected, candidate)
     counts["placement-conflicts"] = propagate(contribs, expected, candidate)
     while place_referenced(contribs, expected, candidate) \
             + place_siblings(contribs, expected, candidate, identities.runtime_libraries) \

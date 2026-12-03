@@ -413,6 +413,43 @@ class LinkDiffTest(unittest.TestCase):
         self.assertEqual([c.retail for c in contribs.values()], [0x1100, None, None])
         self.assertIsNone(contribs[("x.obj", 2)].candidate)
 
+    def test_cleanup_stubs_of_a_differing_function_are_placed_by_its_pushes(self):
+        # A function with two local statics: `push offset _$E30` twice, its
+        # bytes differing from retail's in one instruction; the stubs behind
+        # it. Retail pushes 0x2040 and 0x2060 in the same order.
+        obj = _Obj()
+        body = b"\x68" + bytes(4) + b"\x90\x68" + bytes(4) + b"\xc3"
+        function = obj.section(body)
+        first = obj.section(b"\xb9" + bytes(4) + b"\xc3")
+        second = obj.section(b"\xb9" + bytes(4) + b"\xc2")
+        obj.reloc(function, 1, obj.symbol("_$E29", first.index, 0, 3))
+        obj.reloc(function, 7, obj.symbol("_$E30", second.index, 0, 3))
+        obj.reloc(first, 1, obj.symbol("_a"))
+        obj.reloc(second, 1, obj.symbol("_b"))
+        f = obj.contribution("FindDlg.obj", function, candidate=0x401000, retail=0x2000, name="?f@@YAXXZ")
+        a = obj.contribution("FindDlg.obj", first, candidate=0x401040, name="_$E29")
+        b = obj.contribution("FindDlg.obj", second, candidate=0x401060, name="_$E30")
+        contribs = {("FindDlg.obj", x.section.index): x for x in (f, a, b)}
+        push = lambda va: b"\x68" + struct.pack("<I", va)
+        candidate = _Memory({0x1000: push(0x401040) + b"\x90" + push(0x401060) + b"\xc3"},
+                            sections=((".text", 0x1000, 0x1000, 0, 0),))
+        retail = {0x2000: push(0x402040) + b"\x91" + push(0x402060) + b"\xc3",
+                  0x2040: b"\xb9\x10\x50\x40\x00\xc3", 0x2060: b"\xb9\x20\x50\x40\x00\xc2"}
+        expected = _Memory(dict(retail), sections=_LAYOUT)
+        inventory = [(0x2000, 12), (0x2040, 6), (0x2060, 6)]
+        with mock.patch.object(link_diff, "retail_code", return_value=inventory):
+            self.assertEqual(link_diff.place_cleanups(contribs, expected, candidate), 2)
+            self.assertEqual((a.retail, b.retail), (0x2040, 0x2060))
+            # Another number of pushes in retail: nothing is paired.
+            a.retail = b.retail = None
+            expected.blocks[0x2000] = push(0x402040) + b"\x91\x90" + bytes(4) + b"\xc3"
+            self.assertEqual(link_diff.place_cleanups(contribs, expected, candidate), 0)
+            # Retail holds other bytes at the second address: that stub stays.
+            expected = _Memory({**retail, 0x2060: b"\xb9\x20\x50\x40\x00\xc3"},
+                               sections=_LAYOUT)
+            self.assertEqual(link_diff.place_cleanups(contribs, expected, candidate), 1)
+            self.assertEqual((a.retail, b.retail), (0x2040, None))
+
     def test_import_tables_and_stale_identities(self):
         obj = _Obj()
         descriptor = obj.contribution("kernel32:KERNEL32.dll", obj.section(bytes(20), ".idata$2"))
@@ -431,6 +468,43 @@ class LinkDiffTest(unittest.TestCase):
             table.write_text("")
             os.utime(table, (100, 100))
             self.assertEqual(link_diff.stale_objects(objs, table), ["rmg_river"])
+            # A delink that leaves the table's content alone does not touch
+            # the file; the objects it writes say when it ran.
+            delinked = Path(tmp) / "delink"
+            delinked.mkdir()
+            (delinked / "widget.c.obj").write_bytes(b"")
+            os.utime(delinked / "widget.c.obj", (150, 150))
+            self.assertEqual(link_diff.stale_objects(objs, table, delinked), ["rmg_river"])
+            os.utime(delinked / "widget.c.obj", (250, 250))
+            self.assertEqual(link_diff.stale_objects(objs, table, delinked), [])
+
+    def test_import_thunks_are_contributions(self):
+        # `jmp [__imp__RtlUnwind@16]` at 0x401000; the slot is IAT 0x403010.
+        class Image(_Memory):
+            def directory(self, index):
+                return (0x3000, 0x40) if index == 12 else (0, 0)
+        thunk = b"\xff\x25" + struct.pack("<I", 0x403010)
+        candidate = Image({0x1000: thunk + b"\xff\x25" + struct.pack("<I", 0x405000) + b"\xc3"})
+        symbols = [link_diff.MapSymbol(0x401000, "_RtlUnwind@16", "kernel32:KERNEL32.dll", False),
+                   link_diff.MapSymbol(0x401006, "_notAnImport", "x:y.obj", False),
+                   link_diff.MapSymbol(0x40100c, "_ret", "x:y.obj", False),
+                   link_diff.MapSymbol(0x401000, "_main", "main.obj", False)]
+
+        class Ids:
+            def lookup(self, unit, name, static=False):
+                return {"_RtlUnwind@16": {0x5f340}}.get(name, set())
+        contribs = {}
+        self.assertEqual(link_diff.import_thunks(contribs, symbols, Ids(), candidate), 1)
+        (key, c), = contribs.items()
+        self.assertEqual((key[0], c.name, c.candidate, c.retail, c.size, c.code),
+                         ("kernel32:KERNEL32.dll", "_RtlUnwind@16", 0x401000, 0x5f340, 6, True))
+        (reloc,) = link_diff._fields(c)
+        self.assertEqual((reloc.site, c.obj.symbols[reloc.symbol_index].name),
+                         (2, "__imp__RtlUnwind@16"))
+        self.assertEqual(link_diff._target(c, reloc, candidate, 0x1000), 0x3010)
+        self.assertTrue(link_diff._holds(c, candidate, 0x401000))
+        # A symbol an object's section defines is that section's, not a thunk.
+        self.assertEqual(link_diff.import_thunks(contribs, symbols, Ids(), candidate), 0)
 
     def test_library_sections_are_placed_beside_their_placed_neighbours(self):
         # iostream.obj: a ten-byte initializer thunk, the body it calls and a

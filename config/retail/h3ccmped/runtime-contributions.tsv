@@ -929,6 +929,10 @@ rva	size	kind	library	member	section	symbol	evidence	ownership
 0x5f364	6	thunk	WINSPOOL.LIB	-	0	_ClosePrinter@4	native library call relocation; exact FF25 jump through the named IAT slot	-
 0x5f36a	6	thunk	WINSPOOL.LIB	-	0	_DocumentPropertiesA@24	native library call relocation; exact FF25 jump through the named IAT slot	-
 0x5f370	6	thunk	WINSPOOL.LIB	-	0	_OpenPrinterA@12	native library call relocation; exact FF25 jump through the named IAT slot	-
+0x3e8c0	6	thunk	VERSION.LIB	-	0	_VerQueryValueA@16	import thunk: retail holds jmp [IAT slot of VERSION.dll!VerQueryValueA] here; one of VERSION's three thunks, between NAFXCW's plain members and zlib	-
+0x3e8c6	6	thunk	VERSION.LIB	-	0	_GetFileVersionInfoA@16	import thunk: retail holds jmp [IAT slot of VERSION.dll!GetFileVersionInfoA] here; one of VERSION's three thunks, between NAFXCW's plain members and zlib	-
+0x3e8cc	6	thunk	VERSION.LIB	-	0	_GetFileVersionInfoSizeA@8	import thunk: retail holds jmp [IAT slot of VERSION.dll!GetFileVersionInfoSizeA] here; one of VERSION's three thunks, between NAFXCW's plain members and zlib	-
+0x5f376	6	thunk	OLEDLG.LIB	-	0	_OleUIBusyA@4	import thunk: retail holds jmp [IAT slot of oledlg.dll ordinal 8] here; the last of the ten thunks behind the C runtime, directly behind WINSPOOL's three	-
 0x62ab7	24	code	NAFXCW.LIB	appmodul.obj	5	_WinMain@16	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x62acf	30	code	NAFXCW.LIB	appmodul.obj	8	?AfxInitialize@@YGHHK@Z	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
 0x62aed	19	code	NAFXCW.LIB	dllmodul.obj	8	?AfxTermDllState@@YAXXZ	complete pinned native section: every byte, named relocation and reviewed DIR32 site verifies in the closed library call graph	whole-section
