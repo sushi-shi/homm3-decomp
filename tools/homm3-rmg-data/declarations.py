@@ -17,6 +17,7 @@ DOMAIN_TYPES = (
     'EObjectMaskFrame', 'TSpellSchool', 'EKeyColor', 'TSecondarySkill',
     'EQuestType', 'TSeerRewardType', 'EMapFormatVersion',
     'ECartographerType', 'type_creature_bank_type', 'EGameResourceCount', 'ESpellId',
+    'TRoadType', 'TRiverType',
 )
 RECORDS = (
     'TRandomMapRequest', 'TRmgTerrainPatternEntry', 'TRmgTerrainTransitionEntry',

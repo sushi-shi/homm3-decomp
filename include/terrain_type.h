@@ -26,4 +26,31 @@ enum TTerrainType {
     eTerrainCursedGround = 14
 };
 
+// A map cell's river and road kinds, 0 for none: Dreamcast's CodeView enums
+// TRiverType and TRoadType, member for member. The map editor paints them
+// and the random map generator (rmg.cpp) lays them. Loki h3maped mangles them as
+// enums (TCell::setRiverType(TRiverType), TMapView::_setRiverType(TRiverType),
+// TMapDoc::startRiverPlacementOp(bool, TRiverType, unsigned int, unsigned
+// int) and the road twins), and TCell's setters assert "newRiverType <
+// kNumRiverTypes" and "newRoadType < kNumRoadTypes".
+// The kinds follow the river and road tilesets (clrrvr, icyrvr, mudrvr,
+// lavrvr; dirtrd, gravrd, cobbrd) and the map view's tool commands.
+enum TRiverType {
+    eRiverNone,
+    eRiverClear,
+    eRiverIcy,
+    eRiverMuddy,
+    eRiverLava,
+    kNumRiverTypes
+};
+
+enum TRoadType {
+    eRoadNone,
+    eRoadDirt,
+    eRoadGravel,
+    eRoadCobblestone,
+    kNumRoadTypes
+};
+
+
 #endif  // HOMM3_TERRAIN_TYPE_H

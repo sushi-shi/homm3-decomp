@@ -359,18 +359,10 @@ enum ERmgRoadStepCost {
     RMG_ROAD_DIAGONAL_FACTOR = 3
 };
 
-// Road-layer types, dirt through cobblestone; zero is no road.
-enum ERmgRoadType {
-    RMG_ROAD_DIRT = 1,
-    RMG_ROAD_GRAVEL = 2,
-    RMG_ROAD_COBBLESTONE = 3,
-    RMG_ROAD_TYPE_COUNT = RMG_ROAD_COBBLESTONE
-};
-
-// River-layer line types the generator paints; zero is no river.
-enum ERmgRiverType {
-    RMG_RIVER_CLEAR = 1,
-    RMG_RIVER_ICY = 2
+// The number of real road kinds (TRoadType's eRoadDirt..eRoadCobblestone)
+// the generator picks from.
+enum ERmgRoadTypeCount {
+    RMG_ROAD_TYPE_COUNT = eRoadCobblestone
 };
 
 // Artifact ids an AB map knows: it ends before the SoD combination artifacts.
@@ -10062,7 +10054,7 @@ VA(0x00548290, 0x26E)
 MAC_ADDRESS(0x24c6d4, 0x1d8)
 void type_random_map_generator::createRoads()
 {
-    int roadType = rand() % RMG_ROAD_TYPE_COUNT + RMG_ROAD_DIRT;
+    int roadType = rand() % RMG_ROAD_TYPE_COUNT + eRoadDirt;
 #if defined(HOMM3_RMG_HOTFIX)
     for (unsigned int first = 0; first + 1 < m_roadTargets.size(); ++first)
 #else
@@ -10118,10 +10110,10 @@ void type_random_map_generator::createRiverToJoin(TRmgMapPosition source)
     int riverType;
     if (mapItem->getLandType() == eTerrainSnow) {
         sourceIsSnow = 1;
-        riverType = RMG_RIVER_ICY;
+        riverType = eRiverIcy;
     } else {
         sourceIsSnow = 0;
-        riverType = RMG_RIVER_CLEAR;
+        riverType = eRiverClear;
     }
     TRmgMapPosition position;
     TRmgMapPosition nextPosition;

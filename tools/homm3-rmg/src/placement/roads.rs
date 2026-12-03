@@ -256,11 +256,11 @@ impl PlacementMap<'_> {
     ) -> Result<(), PlacementError> {
         self.prepare_object_context(objects, catalog)?;
         let value =
-            rng.below(NonZeroU32::new(raw::RMG_ROAD_TYPE_COUNT).unwrap()) + raw::RMG_ROAD_DIRT;
+            rng.below(NonZeroU32::new(raw::RMG_ROAD_TYPE_COUNT).unwrap()) + raw::eRoadDirt;
         let kind = match value {
-            raw::RMG_ROAD_DIRT => RoadType::Dirt,
-            raw::RMG_ROAD_GRAVEL => RoadType::Gravel,
-            raw::RMG_ROAD_COBBLESTONE => RoadType::Cobblestone,
+            raw::eRoadDirt => RoadType::Dirt,
+            raw::eRoadGravel => RoadType::Gravel,
+            raw::eRoadCobblestone => RoadType::Cobblestone,
             _ => unreachable!("canonical road type range"),
         };
         if self.road_targets.is_empty() && !catalog.behavior().is_hotfix() {

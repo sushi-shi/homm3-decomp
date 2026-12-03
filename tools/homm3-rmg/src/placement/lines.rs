@@ -13,20 +13,20 @@ use crate::{
 #[repr(u32)]
 pub enum RoadType {
     /// Dirt track.
-    Dirt = raw::RMG_ROAD_DIRT,
+    Dirt = raw::eRoadDirt,
     /// Gravel road.
-    Gravel = raw::RMG_ROAD_GRAVEL,
+    Gravel = raw::eRoadGravel,
     /// Cobblestone road.
-    Cobblestone = raw::RMG_ROAD_COBBLESTONE,
+    Cobblestone = raw::eRoadCobblestone,
 }
 /// River graphics selected from the source cell's terrain.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u32)]
 pub enum RiverType {
     /// Dry non-snow terrain.
-    Clear = raw::RMG_RIVER_CLEAR,
+    Clear = raw::eRiverClear,
     /// Snow terrain.
-    Icy = raw::RMG_RIVER_ICY,
+    Icy = raw::eRiverIcy,
 }
 /// A line layer retains frame/reflection data independently of its presence.
 /// Fields are private so only a painter can construct a frame for its layer.

@@ -68,30 +68,6 @@ class TRandomGenerator;
 class TQuestGuard;
 class TWitchHut;
 
-// A cell's river and road kinds, 0 for none. Loki h3maped mangles them as
-// enums (TCell::setRiverType(TRiverType), TMapView::_setRiverType(TRiverType),
-// TMapDoc::startRiverPlacementOp(bool, TRiverType, unsigned int, unsigned
-// int) and the road twins), and TCell's setters assert "newRiverType <
-// kNumRiverTypes" and "newRoadType < kNumRoadTypes".
-// The kinds follow the river and road tilesets (clrrvr, icyrvr, mudrvr,
-// lavrvr; dirtrd, gravrd, cobbrd) and the map view's tool commands.
-enum TRiverType {
-    eRiverNone,
-    eRiverClear,
-    eRiverIcy,
-    eRiverMuddy,
-    eRiverLava,
-    kNumRiverTypes
-};
-
-enum TRoadType {
-    eRoadNone,
-    eRoadDirt,
-    eRoadGravel,
-    eRoadCobblestone,
-    kNumRoadTypes
-};
-
 typedef unsigned int TMapLayerObjectID;
 
 // The artifacts a map may disable: the properties' mask is five dwords
