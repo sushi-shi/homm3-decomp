@@ -798,7 +798,7 @@ Two further controls make the same limit concrete. Restoring the canonical
 `TSpreadsheetResource::GetSpreadsheet(row, column)` calls in
 `initializeHighScoreDefaults` closes four first-loop SIB transpositions
 (99.3846% to 100%). Removing the extra `bankGuardTypes` pointer view from
-`initializeCreatureBankTraits` restores the two-cursor copy and the string
+`initialize_creature_bank_traits` restores the two-cursor copy and the string
 terminator's SIB order (97.5355% to 100%). Each result was reproduced with a
 negative control and checked across the owning TU. These are recovered
 interfaces and lifetimes, not arbitrary handle-population changes.

@@ -41,10 +41,10 @@ type_creature_bank_traits::type_creature_bank_traits()
 
 // E:\gamedcs\creature_bank.cpp:32; original initialize_creature_bank_level.
 // DC proves static linkage and both reference parameters; inlined in
-// initializeCreatureBankTraits.
+// initialize_creature_bank_traits.
 DC_ADDRESS(0x070fe0, 0x14a)
 MAC_ADDRESS(0x0893bc, 0x19c)
-static void initializeCreatureBankLevel(type_creature_bank_level& traits,
+static void initialize_creature_bank_level(type_creature_bank_level& traits,
                                        const std::vector<char*>& resource)
 {
     int column = 2;
@@ -77,7 +77,7 @@ static void initializeCreatureBankLevel(type_creature_bank_level& traits,
 VA(0x0047ab30, 0x254)
 DC_ADDRESS(0x07112c, 0xec)
 MAC_ADDRESS(0x089558, 0x1ac)
-unsigned char initializeCreatureBankTraits()
+unsigned char initialize_creature_bank_traits()
 {
     TSpreadsheetResource* sheet = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x006703a8, creatureBankSpreadsheetName, "crbanks.txt"));
@@ -130,7 +130,7 @@ unsigned char initializeCreatureBankTraits()
             }
             level->m_rewardCreature = rewardTypes[bank];
 
-            initializeCreatureBankLevel(*level, sheet->GetRow(row));
+            initialize_creature_bank_level(*level, sheet->GetRow(row));
 
             ++row;
             ++level;
@@ -147,7 +147,7 @@ unsigned char initializeCreatureBankTraits()
 // slot being split and is carried across the whole run.
 DC_ADDRESS(0x071218, 0xb8)
 MAC_ADDRESS(0x089704, 0x9c)
-static void splitSlot(armyGroup* currentArmyGroup, long slot, long groups)
+static void split_slot(armyGroup* currentArmyGroup, long slot, long groups)
 {
     long freeSlot = slot;
     long groupsLeft = groups;
@@ -179,7 +179,7 @@ static void splitSlot(armyGroup* currentArmyGroup, long slot, long groups)
 VA(0x0047ad90, 0x36E)
 DC_ADDRESS(0x0712d0, 0x210)
 MAC_ADDRESS(0x0897a0, 0x348)
-void initializeCreatureBank(type_creature_bank& bank,
+void initialize_creature_bank(type_creature_bank& bank,
                               type_creature_bank_type type)
 {
     int roll = random(1, 100);
@@ -210,17 +210,17 @@ void initializeCreatureBank(type_creature_bank& bank,
     long slot = 0;
     switch (bank.guards.getNumArmies()) {
     case CREATURE_BANK_GUARDS_ONE_STACK:
-        splitSlot(&bank.guards, 0, 5);
+        split_slot(&bank.guards, 0, 5);
         slot = 2;
         break;
     case CREATURE_BANK_GUARDS_TWO_STACKS:
-        splitSlot(&bank.guards, 1, 2);
-        splitSlot(&bank.guards, 0, 3);
+        split_slot(&bank.guards, 1, 2);
+        split_slot(&bank.guards, 0, 3);
         slot = 3;
         break;
     case CREATURE_BANK_GUARDS_THREE_STACKS:
-        splitSlot(&bank.guards, 1, 2);
-        splitSlot(&bank.guards, 0, 2);
+        split_slot(&bank.guards, 1, 2);
+        split_slot(&bank.guards, 0, 2);
         slot = 0;
         break;
     }

@@ -419,7 +419,7 @@ void pollSound()
 // bodies are claimed elsewhere but whose owner headers carry them only as
 // CODEVIEW comments.
 unsigned char initializeRandomTavernText();
-unsigned char initializeCreatureBankTraits();
+unsigned char initialize_creature_bank_traits();
 unsigned char initializeCreatureGeneratorNames();
 void InitializeAdvObjectTypeTraitsTable();
 unsigned char initializeExtraInfoText();
@@ -3363,7 +3363,7 @@ static unsigned char loadGameData()
         return 0;
     if (!initializeSecondarySkillLevelNames())
         return 0;
-    if (!initializeCreatureBankTraits())
+    if (!initialize_creature_bank_traits())
         return 0;
     if (!initializeCreatureGeneratorNames())
         return 0;

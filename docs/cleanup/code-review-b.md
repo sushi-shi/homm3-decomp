@@ -122,7 +122,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 
 | Site | Bug |
 | --- | --- |
-| `creature_bank.cpp` `initializeCreatureBankTraits` | the guard admits a 13-row sheet (two headers and one row per bank), but the loop reads one row per bank level: 2 + 11 * 4 |
+| `creature_bank.cpp` `initialize_creature_bank_traits` | the guard admits a 13-row sheet (two headers and one row per bank), but the loop reads one row per bank level: 2 + 11 * 4 |
 | `soundmgr.cpp` `soundManager::open` | the bit-depth downgrade tests for 8-bit output and stores 8 again, so 16-bit output never retries at 8 bits and a failing 8-bit device retries forever |
 | `soundmgr.cpp` `threadStopMP3` | appends to the 50-entry `g_mp3ResumePositions` with no bound check |
 | `misc.cpp` `readPrefsFromRegistry` | queries up to 31 bytes into the 21-byte network name |
@@ -145,7 +145,7 @@ army, armygrp, bottomviewsubwindow, event_record. Partly read: text (to
 | `spellbookwindow.cpp` | `m_flags & 0x200` (damage spell), `videoPlay(0x24/0x25)`, help indices 0..10 | no names (header proposals) |
 | `hiscore.cpp` | icon ids `1004 + i`/`1015 + i`, background id 500, rows 11, families 2 | no enumerators |
 | `slider.cpp` `select` | the horizontal knob is a literal 16 wide, the vertical one `m_knobStart` | retail behaviour |
-| `creature_bank.cpp` `splitSlot` | `m_armies[...] != -1` | `m_armies` is `int`; the creature domain is not fixed by its type |
+| `creature_bank.cpp` `split_slot` | `m_armies[...] != -1` | `m_armies` is `int`; the creature domain is not fixed by its type |
 | `window.cpp`, `winmgr.cpp` | broadcast results 1..2, `open` returning 3, manager ids 16/32/0x40/0x4000 | no proven names |
 | `winmgr.cpp` | `ScreenLimits(0, 0, 799, 599)` | data initializer; left literal |
 | `text.cpp` | loader loop bounds | deliberately the retail bounds (file comment) |

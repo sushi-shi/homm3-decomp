@@ -4423,7 +4423,7 @@ void game::matchUndergroundGates()
 // hut keeps bitset<28>(unsigned long) (0x4cf870), operator[] x2 (labelled
 // bitset<145>) and reference::operator= instead of _Tidy and two set calls.
 // The same budget results from ~300 more units expanded before the wagon.
-// Mac's 93-call stream and DC's direct initializeCreatureBank,
+// Mac's 93-call stream and DC's direct initialize_creature_bank,
 // getRandomArtifactId and push_back calls rule out an extracted bank or
 // black-market helper; the missing source fact is not yet identified.
 // 2026-11-23: DC 5190 advances numDeadGuy once after both setSkeleton arms
@@ -4603,7 +4603,7 @@ void game::randomizeEvents()
                             creature_banks.size();
                         tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
-                        initializeCreatureBank(bank,
+                        initialize_creature_bank(bank,
                             type_creature_bank_type(tempCell->objectIndex));
                         creature_banks.push_back(bank);
                     }
@@ -4668,7 +4668,7 @@ void game::randomizeEvents()
                             creature_banks.size();
                         tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
-                        initializeCreatureBank(bank,
+                        initialize_creature_bank(bank,
                                                  const_derelict_bank);
                         creature_banks.push_back(bank);
                     }
@@ -4681,7 +4681,7 @@ void game::randomizeEvents()
                             creature_banks.size();
                         tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
-                        initializeCreatureBank(bank,
+                        initialize_creature_bank(bank,
                                                  const_sepulcher_bank);
                         creature_banks.push_back(bank);
                     }
@@ -4694,7 +4694,7 @@ void game::randomizeEvents()
                             creature_banks.size();
                         tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
-                        initializeCreatureBank(bank,
+                        initialize_creature_bank(bank,
                                                  const_shipwreck_bank);
                         creature_banks.push_back(bank);
                     }
@@ -4707,7 +4707,7 @@ void game::randomizeEvents()
                             creature_banks.size();
                         tempCell->m_creatureBankInfo.empty = 0;
                         type_creature_bank bank;
-                        initializeCreatureBank(bank,
+                        initialize_creature_bank(bank,
                                                  const_dragon_bank);
                         creature_banks.push_back(bank);
                     }
