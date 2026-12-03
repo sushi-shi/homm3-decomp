@@ -3340,6 +3340,8 @@ void TGameMap::_TImpl::_onPlayableAdded(const TPlayableObject* pPlayable, bool b
 // the TTeamInfo get() expands at 54) but the accessor itself is vetoed 12/9
 // and stays a call (86.82). Reference-assignment spellings of the two
 // availability set() calls add two sites (share 2108/41 = 51, 97.03).
+// Loki's has-teams test through the non-const handle
+// (`_m_pProperties->m_pTeamInfo->getBHasTeams()`) scores 93.10.
 VA(0x00427b17, 0x3d1)
 void TGameMap::_TImpl::_onRemovingPlayable(const TPlayableObject* pPlayable)
 {
@@ -3572,6 +3574,9 @@ void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
 // _TPlayerBookkeeping reference for the owner block (as _onTownAdded
 // spells it) removes two and scores 74.79. The on-map flag goes through the
 // bitset subscript proxy, Loki's idiom for these masks (82.05 -> 83.27).
+// A _registerHero member holding the hero-ref insert (a twin of
+// _registerLinkable) stays a call while _registerLinkable still expands
+// (56.91).
 VA(0x004284d0, 0x130)
 void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
 {
