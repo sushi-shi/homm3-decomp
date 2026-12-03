@@ -3743,7 +3743,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     processOnMapTowns();
     aiExamineMap();
     if (campaignContext != NULL)
-        gpGame->sCampaign.doPreLoadCustomization();
+        gpGame->sCampaign.DoPreLoadCustomization();
     processOnMapHeroes();
     if (campaignContext != NULL)
         campaignContext->placeCrossoverHeroes();

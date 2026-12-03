@@ -205,14 +205,14 @@ public:
     int findLatestCrossoverScenario(int slot);
     void playScenarioEpilogue(TCampaignBrief::CampaignHeaderStruct* header);
     void applyBriefingChoice(int option);
-    void doPreLoadCustomization();
+    void DoPreLoadCustomization();
     // E:\gamedcs\CustomCampaign.h:212, dc 0xe6ef8
     // Original CampaignComplete@SCampaign@@QAA_NXZ (native bool, mutable).
     // DC's older fixed-array body also marks campaignCompleted. Retail's
     // 67-byte vector scan has no such store; preserve the Complete behavior.
-    bool campaignComplete();
-    int getScore() const;
-    int getTotalTime() const;
+    bool CampaignComplete();
+    int get_score() const;
+    int get_total_time() const;
     // Provisional name; PlaceCrossoverHeroes retains this lookup's nested
     // vector::size calls while expanding the ordinary member itself.
     hero* findCrossoverHero(int heroId);

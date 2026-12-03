@@ -247,7 +247,7 @@ int TStreamBufFile::write(const void* data, int size)
 VA(0x00483f50, 0x26)
 DC_ADDRESS(0x0a8ba0, 0xcc)
 MAC_ADDRESS(0x091c5c, 0xdc)
-int heroPower(hero* this_hero)
+int hero_power(hero* this_hero)
 {
     int primary = this_hero->getPrimarySkillTotal();
     int skills = 0;
@@ -269,8 +269,8 @@ VA(0x00483f80, 0x9B)
 MAC_ADDRESS(0x091d38, 0xbc)  // retained written predicate; score/experience/hero-id ordering
 bool CrossoverHeroStronger::operator()(hero& lhs, hero& rhs) const
 {
-    int leftValue = heroPower(&lhs);
-    int rightValue = heroPower(&rhs);
+    int leftValue = hero_power(&lhs);
+    int rightValue = hero_power(&rhs);
     if (leftValue != rightValue)
         return leftValue > rightValue;
     leftValue += lhs.experience;
@@ -324,7 +324,7 @@ void TCampaignSpellBonus::apply(int whichPlayer) const
 }
 
 // The shared hero picker. numHeroes is re-read from the record on every
-// pass, and heroPower is inlined at both sites of the natural best-first
+// pass, and hero_power is inlined at both sites of the natural best-first
 // expression.
 VA(0x004840d0, 0x155)
 MAC_ADDRESS(0x091e3c, 0x158)
@@ -337,7 +337,7 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
         for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
             int heroId = player->heroes[heroIndex];
             hero* candidate = gpGame->getHero(heroId);
-            if (!best || heroPower(best) < heroPower(candidate))
+            if (!best || hero_power(best) < hero_power(candidate))
                 best = candidate;
         }
         return best;
@@ -1363,7 +1363,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
 VA(0x00486440, 0x145)
 DC_ADDRESS(0x07d22c, 0x148)
 MAC_ADDRESS(0x0944d8, 0x170)  // ; MAC_ABSTRACTION_FROM(tokens1:fb3d7c91633f,15.4891): canonical getCrossoverHeroes owns both indexed pool queries; private pool storage, availability writes and rehome helper calls are preserved.
-void SCampaign::doPreLoadCustomization()
+void SCampaign::DoPreLoadCustomization()
 {
     unsigned int poolIndex;
     for (poolIndex = carryover_pool.size(); poolIndex--;) {
@@ -2725,7 +2725,7 @@ const int g_campaignMapOrdinal07 = 7;
 VA(0x004897d0, 0x43)
 DC_ADDRESS(0x0e6ef8, 0x3a)
 MAC_ADDRESS(0x098448, 0x3c)
-bool SCampaign::campaignComplete()
+bool SCampaign::CampaignComplete()
 {
     for (unsigned int i = 0; i < m_mapScores.size(); ++i) {
         if (!m_mapScores[i].m_completed)
@@ -2745,7 +2745,7 @@ bool SCampaign::campaignComplete()
 // One signed index serves the score, excluded-hero, player-hero and town
 // loops. Retain the native heroId/pool acquisition order.
 // Every guarded statement is braced; the unbraced spelling leaves the
-// garrison push_back's insert wrapper and getScore's later size() out of
+// garrison push_back's insert wrapper and get_score's later size() out of
 // line, unlike retail.
 VA(0x00489820, 0x600)
 MAC_ADDRESS(0x098484, 0x4b0)  // anchor-caller(oldmain end-of-campaign arm), retail-only
@@ -2843,13 +2843,13 @@ void SCampaign::completeCurrentMap(
 
     getCrossoverArtifacts(m_crossoverArrayIndex).clear();
 
-    if (campaignComplete()) {
+    if (CampaignComplete()) {
         bCampaignCompleted[iCurrentCampaign] = 1;
         if (iCurrentCampaign >= CAMPAIGN_AB
             && iCurrentCampaign < CAMPAIGN_CRAG && !bIsCheater) {
-            // Mac completeCurrentMap +0x480 calls the retained getScore
+            // Mac completeCurrentMap +0x480 calls the retained get_score
             // body, then compares its result with 350.
-            if (getScore() >= 350) {
+            if (get_score() >= 350) {
                 bSecretActive = 1;
             }
         }
@@ -3286,7 +3286,7 @@ VA_COMPGEN(0x0054D330, 0x246, VECTOR_INSERT, type_artifact)
 VA(0x0048b200, 0x80)
 DC_ADDRESS(0x07d374, 0x4a)
 MAC_ADDRESS(0x0999c0, 0x74)
-int SCampaign::getScore() const
+int SCampaign::get_score() const
 {
     int totalScore = 0;
     int numScores = 0;
@@ -3306,7 +3306,7 @@ int SCampaign::getScore() const
 VA(0x0048b280, 0x57)
 DC_ADDRESS(0x07d3c0, 0x60)
 MAC_ADDRESS(0x099a34, 0x44)
-int SCampaign::getTotalTime() const
+int SCampaign::get_total_time() const
 {
     int totalTime = 0;
 

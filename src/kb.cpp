@@ -1446,9 +1446,9 @@ int oldmain()
                     saveGame(true);
                     campaign.playScenarioEpilogue(&campaignBrief);
                     if ((campaign.iCurrentCampaign == CAMPAIGN_GOOD3
-                         && campaign.campaignComplete())
+                         && campaign.CampaignComplete())
                         || (campaign.iCurrentCampaign == CAMPAIGN_FINAL
-                            && campaign.campaignComplete())) {
+                            && campaign.CampaignComplete())) {
                         if (campaign.iCurrentCampaign == CAMPAIGN_GOOD3)
                             playFramedVideo(
                                 32,
@@ -1472,7 +1472,7 @@ int oldmain()
                 else
                     nextCampaign = (campaign.iCurrentCampaign >= 13) + 1;
 
-                if (campaign.campaignComplete()
+                if (campaign.CampaignComplete()
                     && giEndSequence
                            != g_gameResultCampaignMapScored) {
                     showCongrats(0);
@@ -1489,7 +1489,7 @@ int oldmain()
                     }
                 } else if (giEndSequence
                                == g_gameResultCampaignMapScored
-                           && campaign.campaignComplete()) {
+                           && campaign.CampaignComplete()) {
                     if (campaign.iCurrentCampaign != CAMPAIGN_CUSTOM) {
                         doCampaignWindow(false, nextCampaign);
                     }
@@ -3720,9 +3720,9 @@ static void showCongrats(int hsType)
             g_mapScoreDifficultyFactor[gpGame->sSetup.difficulty] * 100.0f);
         landName = gpGame->sMapHeader.Name.c_str();
     } else {
-        score = gpGame->sCampaign.getScore();
+        score = gpGame->sCampaign.get_score();
         baseScore = score;
-        dayz = gpGame->sCampaign.getTotalTime();
+        dayz = gpGame->sCampaign.get_total_time();
         rating = 100;
         landName = getCampaignName();
     }
