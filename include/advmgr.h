@@ -604,7 +604,7 @@ public:
     CChatEdit* chatEdit;
     // UpdateResourceDisplay (0x403f00) calls through this +0x5c field.
     class TResourceDisplay* ResourceDisplay;
-    class bitmapBackedTextWidget* m_rolloverTextWidget;  // +0x60
+    class bitmapBackedTextWidget* RolloverWidget;  // +0x60
     int topHero;
     int topTown;
 

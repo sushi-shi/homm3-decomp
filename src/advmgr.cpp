@@ -2362,7 +2362,7 @@ void advManager::drawRolloverText(char* text)
     advWindow->drawWindow(false, TAdventureMapWindow::ROLLOVER_ID,
                             TAdventureMapWindow::ROLLOVER_ID);
 
-    widget* rollover = advWindow->m_rolloverTextWidget;
+    widget* rollover = advWindow->RolloverWidget;
     gpWindowManager->updateScreen(advWindow->x + rollover->x,
                                   advWindow->y + rollover->y,
                                   rollover->width, rollover->height);

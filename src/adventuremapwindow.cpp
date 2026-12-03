@@ -410,12 +410,12 @@ TAdventureMapWindow::TAdventureMapWindow()
         }
     }
 
-    m_rolloverTextWidget = new bitmapBackedTextWidget(
+    RolloverWidget = new bitmapBackedTextWidget(
         8, 556, 592, 18, NULL,
         DATA_COMPGEN(0x0065F2F8, adventureSmallFont, "smalfont.fnt"),
         DATA_COMPGEN(0x0065F308, adventureRolloverBack, "AdRollvr.pcx"),
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 8);
-    Widgets.push_back(m_rolloverTextWidget);
+    Widgets.push_back(RolloverWidget);
 
     ChatTextWidget = new textWidget(
         54, 100, 520, 440, NULL,
@@ -940,9 +940,9 @@ generic_help:
         broadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_TEXT,
             ROLLOVER_ID, reinterpret_cast<int>(rolloverText));
         drawWindow(false, ROLLOVER_ID, ROLLOVER_ID);
-        gpWindowManager->updateScreen(x + m_rolloverTextWidget->x,
-            y + m_rolloverTextWidget->y, m_rolloverTextWidget->width,
-            m_rolloverTextWidget->height);
+        gpWindowManager->updateScreen(x + RolloverWidget->x,
+            y + RolloverWidget->y, RolloverWidget->width,
+            RolloverWidget->height);
     }
     return true;
 }
