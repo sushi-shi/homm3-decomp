@@ -1699,7 +1699,7 @@ public:
     //   2 names an ARTIFACT, out of akArtifactTraits;
     //   everything else names the casting hero, heroes[currentSide].
     // 1 is corroborated from outside this body - retail's ResetRound
-    // calls 0x5a8950 with exactly (1, SPELL_POISON, this) - and 2 by
+    // calls 0x5a8950 with exactly (1, eSpellPoison, this) - and 2 by
     // combatManager::SetNextArmy (0x465330), whose two auto-cast
     // artifacts are precisely the two rows the 2-arm special-cases.
     // The parameter keeps its int width and its roster name; the enum
@@ -1727,7 +1727,7 @@ public:
     army* findResurrectionTarget(ESpellId spell, long group, long hex,
                                    bool creatureSpell)
     {
-        if (spell == SPELL_ANIMATE_DEAD)
+        if (spell == eSpellAnimateDead)
             return findAnimateDeadTarget(group, hex);
         return findResurrectionTarget(group, hex, creatureSpell);
     }

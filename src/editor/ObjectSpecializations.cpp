@@ -554,7 +554,7 @@ std::string TGameArtifact::getTypeName() const
 
 VA(0x0048ec67, 0x74)
 TSpellScroll::TSpellScroll(const TObjectType& objType)
-    : TGameObject(objType), TTreasure(objType), _m_spell(SPELL_MAGIC_ARROW)
+    : TGameObject(objType), TTreasure(objType), _m_spell(eSpellMagicArrow)
 {
 }
 
@@ -580,7 +580,7 @@ void TSpellScroll::setSpell(ESpellId newSpell)
 VA(0x0048ed7c, 0x1e)
 bool TSpellScroll::isCustomized() const
 {
-    return TTreasure::isCustomized() || _m_spell != SPELL_MAGIC_ARROW;
+    return TTreasure::isCustomized() || _m_spell != eSpellMagicArrow;
 }
 
 VA(0x0048ed9a, 0x42)
@@ -711,14 +711,14 @@ void TSign::exportText(std::ostream* pOStream, EGameVersion version) const
 VA(0x0048f341, 0x54)
 TScholar::TScholar(const TObjectType& objType)
     : TGameObject(objType), _m_rewardType(eRewardRandom), _m_primarySkill(TPrimarySkill(0)),
-      _m_secondarySkill(TSecondarySkill(0)), _m_spell(SPELL_MAGIC_ARROW)
+      _m_secondarySkill(TSecondarySkill(0)), _m_spell(eSpellMagicArrow)
 {
 }
 
 VA(0x0048f395, 0xbd)
 TScholar::TScholar(const TObjectType& objType, TRawIStream* pIStream, int version)
     : TGameObject(objType), _m_primarySkill(TPrimarySkill(0)), _m_secondarySkill(TSecondarySkill(0)),
-      _m_spell(SPELL_MAGIC_ARROW)
+      _m_spell(eSpellMagicArrow)
 {
     signed char rewardType;
     signed char reward;
@@ -825,7 +825,7 @@ void THolyGrail::write(TRawOStream* pOStream, int version) const
 }
 
 VA(0x0048f5c5, 0x45)
-TShrine::TShrine(const TObjectType& objType) : TGameObject(objType), _m_spell(SPELL_NONE)
+TShrine::TShrine(const TObjectType& objType) : TGameObject(objType), _m_spell(eSpellNone)
 {
 }
 
@@ -841,16 +841,16 @@ TShrine::TShrine(const TObjectType& objType, TRawIStream* pIStream, int version)
     assert(objType.getType() == SHRINE1 || objType.getType() == SHRINE2 || objType.getType() == SHRINE3);
     assert(pIStream != NULL);
     if (version < 11) {
-        _m_spell = SPELL_NONE;
+        _m_spell = eSpellNone;
     } else {
         signed char spell;
         *pIStream >> spell;
         assert(spell >= eSpellNone && spell < kNumSpells);
         int newSpell = spell;
-        if (newSpell != SPELL_NONE
+        if (newSpell != eSpellNone
             && (akSpellTraits[newSpell].m_level != getSpellLevel() || (akSpellTraits[newSpell].m_flags & 0x2000)
                 || akSpellTraits[newSpell].m_schoolBits == 0))
-            newSpell = SPELL_NONE;
+            newSpell = eSpellNone;
         setSpell(ESpellId(newSpell));
         signed char aReserved[kNumShrineReserved];
         *pIStream >> aReserved;
@@ -874,7 +874,7 @@ int TShrine::getSpellLevel() const
 VA(0x0048f70c, 0xa)
 bool TShrine::isCustomized() const
 {
-    return _m_spell != SPELL_NONE;
+    return _m_spell != eSpellNone;
 }
 
 VA(0x0048f716, 0x30)

@@ -2336,8 +2336,8 @@ long type_spellvalue::getDamageSpellValue(SpellID spell, TSkillMastery mastery,
 {
     long damage = akSpellTraits[spell].m_AI_value[mastery]
         * (power + mastery);
-    if (spell == SPELL_TITANS_LIGHTNING_BOLT)
-        damage = akSpellTraits[SPELL_TITANS_LIGHTNING_BOLT].m_mastery_bonus[0];
+    if (spell == eSpellTitansLightningBolt)
+        damage = akSpellTraits[eSpellTitansLightningBolt].m_mastery_bonus[0];
     damage = const_cast<hero*>(our_hero)->modifySpellDamage(spell, damage, NULL);
 
     double ratio = static_cast<double>(damage * 10);

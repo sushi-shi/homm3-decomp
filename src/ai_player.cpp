@@ -1897,8 +1897,8 @@ void type_AI_player::buyMageGuild(hero* currentHero, town* currentTown)
     if ((currentHero->getPrimarySkill(ePriSkillPower) < 3
          || currentHero->getPrimarySkill(ePriSkillKnowledge) < 3)
         && (building > 0
-            || currentHero->spellIsAvailable(SPELL_CURE)
-            || currentHero->spellIsAvailable(SPELL_DISPEL)))
+            || currentHero->spellIsAvailable(eSpellCure)
+            || currentHero->spellIsAvailable(eSpellDispel)))
         return;
 
     if (building > 0
@@ -3637,7 +3637,7 @@ bool attemptStep(hero* currentHero, pathCell& currentPathCell,
             gpAdvManager->stopCursor(true);
             if (currentHero->canSummonBoat()) {
                 if (firstStep)
-                    gpAdvManager->castSpell(SPELL_SUMMON_BOAT);
+                    gpAdvManager->castSpell(eSpellSummonBoat);
                 return false;
             }
             if (cell->m_canBuildShip)
@@ -3786,18 +3786,18 @@ static unsigned char attemptTeleport(hero* current_hero,
 
     if (!path[step].last_can_stop)
         return 0;
-    if (!current_hero->spellIsAvailable(SPELL_DIMENSION_DOOR))
+    if (!current_hero->spellIsAvailable(eSpellDimensionDoor))
         return 0;
     if (current_hero->getSpecialTerrainObjectType() == CURSED_GROUND)
         return 0;
 
-    mana_cost = current_hero->getManaCost(SPELL_DIMENSION_DOOR);
+    mana_cost = current_hero->getManaCost(eSpellDimensionDoor);
     if (mana_cost + 20 > current_hero->mana)
         return 0;
 
-    long mastery = current_hero->getSpellLevel(SPELL_DIMENSION_DOOR);
+    long mastery = current_hero->getSpellLevel(eSpellDimensionDoor);
     if (current_hero->dWalkSpellsCast
-        >= akSpellTraits[SPELL_DIMENSION_DOOR].m_mastery_bonus[mastery]) {
+        >= akSpellTraits[eSpellDimensionDoor].m_mastery_bonus[mastery]) {
         if (path[step].dimension_door) {
             if (step == 0)
                 current_hero->currMobility = 0;
@@ -3999,9 +3999,9 @@ void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
             gpAdvManager->teleportTo(currentHero, path[step], NULL,
                                      false, true, false);
             currentHero->useSpell(
-                currentHero->getManaCost(SPELL_TOWN_PORTAL));
+                currentHero->getManaCost(eSpellTownPortal));
             currentHero->currMobility -=
-                currentHero->getSpellLevel(SPELL_TOWN_PORTAL)
+                currentHero->getSpellLevel(eSpellTownPortal)
                         == eMasteryExpert
                     ? 200
                     : 300;
@@ -4020,14 +4020,14 @@ void aiAttemptMove(hero* currentHero, HeroDestination& bestPoint,
         // final path destructor still stays a call: retail expands it, which
         // needs a root cb of 1165..1188 against 1111 here (1097 before).
         if (path[step].flying) {
-            if (!checkMoveSpell(currentHero, path, step, SPELL_FLY,
+            if (!checkMoveSpell(currentHero, path, step, eSpellFly,
                                   currentHero->isFlying(false)))
                 return;
         }
 
         if (path[step].water_walking) {
             if (!checkMoveSpell(
-                    currentHero, path, step, SPELL_WATER_WALK,
+                    currentHero, path, step, eSpellWaterWalk,
                     currentHero->isFlying(false)
                         || currentHero->canWalkOnWater(false)))
                 return;

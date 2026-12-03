@@ -488,16 +488,16 @@ void searchArray::checkTownPortal(const hero* currentHero,
                                     const pathCell& startCell,
                                     long maxMobility)
 {
-    if (!currentHero->spellIsAvailable(SPELL_TOWN_PORTAL))
+    if (!currentHero->spellIsAvailable(eSpellTownPortal))
         return;
-    if (currentHero->mana < currentHero->getManaCost(SPELL_TOWN_PORTAL) + 20)
+    if (currentHero->mana < currentHero->getManaCost(eSpellTownPortal) + 20)
         return;
     if (startCell.in_boat)
         return;
     std::vector<type_point> destinations;
     playerData* player = currentHero->getPlayer();
     int i;
-    if (currentHero->getSpellLevel(SPELL_TOWN_PORTAL) >= eMasteryAdvanced) {
+    if (currentHero->getSpellLevel(eSpellTownPortal) >= eMasteryAdvanced) {
         for (i = 0; i < player->numTowns; i++) {
             town* currentTown = gpGame->getTown(player->m_townIds[i]);
             if (currentTown->occupyingHero < 0)
@@ -525,7 +525,7 @@ void searchArray::checkTownPortal(const hero* currentHero,
         destinations.push_back(closestTown->getLocation());
     }
     pathCell newCell;
-    int cost = currentHero->getSpellLevel(SPELL_TOWN_PORTAL) == eMasteryExpert
+    int cost = currentHero->getSpellLevel(eSpellTownPortal) == eMasteryExpert
         ? 200 : 300;
     for (unsigned int destinationIndex = 0;
          destinationIndex < destinations.size(); destinationIndex++) {
@@ -607,8 +607,8 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
     if (searchType >= const_AI_search) {
         pay_transition_costs = 1;
         if (searchType == const_AI_search) {
-            if (currentHero->spellIsAvailable(SPELL_DIMENSION_DOOR)
-                && currentHero->getManaCost(SPELL_DIMENSION_DOOR) + 20
+            if (currentHero->spellIsAvailable(eSpellDimensionDoor)
+                && currentHero->getManaCost(eSpellDimensionDoor) + 20
                        <= currentHero->mana)
                 can_cast_teleport = 1;
 
@@ -618,21 +618,21 @@ void searchArray::seedPosition(hero* currentHero, type_point start,
                 can_cast_flight = 1;
             } else {
                 can_cast_flight =
-                    currentHero->spellIsAvailable(SPELL_FLY)
-                    && currentHero->getManaCost(SPELL_FLY) + 20
+                    currentHero->spellIsAvailable(eSpellFly)
+                    && currentHero->getManaCost(eSpellFly) + 20
                            <= currentHero->mana;
-                flight_level = currentHero->getSpellLevel(SPELL_FLY);
+                flight_level = currentHero->getSpellLevel(eSpellFly);
             }
 
             if (currentHero->isWieldingArtifact(eArtifactBootsOfLevitation)) {
                 can_cast_water_walk = 1;
             } else {
                 can_cast_water_walk =
-                    currentHero->spellIsAvailable(SPELL_WATER_WALK)
-                    && currentHero->getManaCost(SPELL_WATER_WALK) + 20
+                    currentHero->spellIsAvailable(eSpellWaterWalk)
+                    && currentHero->getManaCost(eSpellWaterWalk) + 20
                            <= currentHero->mana;
                 water_walk_level =
-                    currentHero->getSpellLevel(SPELL_WATER_WALK);
+                    currentHero->getSpellLevel(eSpellWaterWalk);
             }
 
             if (currentHero->flightLevel > eMasteryInvalid

@@ -86,31 +86,31 @@ static void getCreatureSpellMessage(char* buffer,
     case eCreatureStormElemental:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
-                akSpellTraits[SPELL_PROTECTION_FROM_AIR].m_name,
+                akSpellTraits[eSpellProtectionFromAir].m_name,
                 targetArmy->getName());
         break;
     case eCreatureIceElemental:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
-                akSpellTraits[SPELL_PROTECTION_FROM_WATER].m_name,
+                akSpellTraits[eSpellProtectionFromWater].m_name,
                 targetArmy->getName());
         break;
     case eCreatureEnergyElemental:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
-                akSpellTraits[SPELL_PROTECTION_FROM_FIRE].m_name,
+                akSpellTraits[eSpellProtectionFromFire].m_name,
                 targetArmy->getName());
         break;
     case eCreatureMagmaElemental:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
-                akSpellTraits[SPELL_PROTECTION_FROM_EARTH].m_name,
+                akSpellTraits[eSpellProtectionFromEarth].m_name,
                 targetArmy->getName());
         break;
     case eCreatureOgreMage:
         targetArmy = gpCombatManager->cell[currentHex].getArmy();
         sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_CAST_SPELL_ON_TARGET_FORMAT),
-                akSpellTraits[SPELL_BLOODLUST].m_name,
+                akSpellTraits[eSpellBloodLust].m_name,
                 targetArmy->getName());
         break;
     }
@@ -155,8 +155,8 @@ static std::string getEstimatedDamage(const army* currentArmy,
     long high = currentArmy->m_monInfo.damageHighBound * currentArmy->numTroops;
     std::string result;
 
-    if (currentArmy->getSpellTime(SPELL_BLESS)
-        || currentArmy->getSpellTime(SPELL_CURSE)) {
+    if (currentArmy->getSpellTime(eSpellBless)
+        || currentArmy->getSpellTime(eSpellCurse)) {
         low = high = currentArmy->computeBaseDamage(1);
     } else if (currentArmy->armyType == eCreatureBallista) {
         hero* controller = currentArmy->getController();
@@ -254,12 +254,12 @@ bool combatManager::showCreatureSpellError(
 
         switch (currentArmy->armyType) {
         case eCreatureOgreMage: {
-            if (getSpellWorkChance(SPELL_BLOODLUST,
+            if (getSpellWorkChance(eSpellBloodLust,
                                       targetArmy->armyType, NULL, NULL) > 0.0f) {
                 break;
             }
             sprintf(buffer, g_generalText->GetText(GENERAL_TEXT_SPELL_IMMUNITY_FORMAT), targetArmy->getName(2),
-                    akSpellTraits[SPELL_BLOODLUST].m_name);
+                    akSpellTraits[eSpellBloodLust].m_name);
             return true;
         }
 

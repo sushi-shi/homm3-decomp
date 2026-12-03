@@ -396,7 +396,7 @@ void TStartingBonusSpellDlg::DoDataExchange(CDataExchange* pDX)
 BOOL TStartingBonusSpellDlg::OnInitDialog()
 {
     GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SEditStartingBonusDlgText::kSpellStaticStr);
-    _m_spell = SPELL_MAGIC_ARROW;
+    _m_spell = eSpellMagicArrow;
     TStartingHeroBonusDlg::OnInitDialog();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_schoolBits != 0)
@@ -706,7 +706,7 @@ VA(0x0041f790, 0xda)
 BOOL TStartingBonusSpellScrollDlg::OnInitDialog()
 {
     GetDlgItem(IDC_SPELL_STATIC)->SetWindowText(SEditStartingBonusDlgText::kSpellStaticStr);
-    _m_spell = SPELL_MAGIC_ARROW;
+    _m_spell = eSpellMagicArrow;
     TStartingHeroBonusDlg::OnInitDialog();
     for (unsigned int spell = 0; spell < kNumSpells; spell++) {
         if (!(akSpellTraits[spell].m_flags & 0x2000) && akSpellTraits[spell].m_schoolBits != 0)
@@ -1115,7 +1115,7 @@ TEditStartingBonusDlg::TEditStartingBonusDlg(CWnd* pParent, const TCampaignScena
         _m_pBonus = pBonus->clone();
     else
         _m_pBonus = std::auto_ptr<TScenarioStartingBonus>(
-            new TScenarioBonusSpell(TScenarioHeroBonus::kMostPowerfulHero, SPELL_MAGIC_ARROW));
+            new TScenarioBonusSpell(TScenarioHeroBonus::kMostPowerfulHero, eSpellMagicArrow));
     if (_m_pBonus.get() == NULL)
         throw TAllocationFailure();
     _m_pTypeDlgs = std::auto_ptr<_TTypeDlgs>(new _TTypeDlgs(this, pMap, player, campaignVersion));
@@ -1134,7 +1134,7 @@ std::auto_ptr<TScenarioStartingBonus> TEditStartingBonusDlg::releaseBonus()
 {
     std::auto_ptr<TScenarioStartingBonus> pBonus(_m_pBonus);
     _m_pBonus = std::auto_ptr<TScenarioStartingBonus>(
-        new TScenarioBonusSpell(TScenarioHeroBonus::kMostPowerfulHero, SPELL_MAGIC_ARROW));
+        new TScenarioBonusSpell(TScenarioHeroBonus::kMostPowerfulHero, eSpellMagicArrow));
     if (_m_pBonus.get() == NULL)
         throw TAllocationFailure();
     return pBonus;

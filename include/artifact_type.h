@@ -174,20 +174,20 @@ enum TArtifact {
     eArtifactCapeOfVelocity = 0x63,
     // The ONE artifact hero::get_spell_level (0x4e5080) and
     // hero::GetManaCost (0x4e5240) special-case, and they special-case
-    // it against exactly one spell: id 0x1a, SPELL_ARMAGEDDON. Wearing
+    // it against exactly one spell: id 0x1a, eSpellArmageddon. Wearing
     // it makes Armageddon EXPERT regardless of the hero's schools -
     // the Armageddon's Blade rule. 128 is past the DC's AB-era roster
     // (the blade is a Shadow of Death artifact), but the pairing with
-    // SPELL_ARMAGEDDON is the identification, and 128 sits in the same
+    // eSpellArmageddon is the identification, and 128 sits in the same
     // Complete-era band the combat artifact roster already byte-proves
     // twice (0x86 / 0x89).
     eArtifactArmageddonsBlade = 0x80,
     // The two combination artifacts that auto-cast at the top of their
     // owner's combat turn, and combatManager::SetNextArmy (0x465330) is
     // the one body that proves both. It asks hero::IsWieldingArtifact
-    // for 0x81 and casts exactly SPELL_PRAYER; it asks for 0x84 and
-    // casts exactly SPELL_SLOW, SPELL_CURSE, SPELL_WEAKNESS and
-    // SPELL_MISFORTUNE, in that order. Those two spell sets ARE the
+    // for 0x81 and casts exactly eSpellPrayer; it asks for 0x84 and
+    // casts exactly eSpellSlow, eSpellCurse, eSpellWeakness and
+    // eSpellMisfortune, in that order. Those two spell sets ARE the
     // identification - the Angelic Alliance's Prayer and the Armor of
     // the Damned's Slow/Curse/Weakness/Misfortune - and both ids fall
     // exactly where the Complete-era combination run this header

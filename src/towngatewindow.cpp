@@ -35,7 +35,7 @@ TTownGateWindow::TTownGateWindow(bool adventureSpell)
     g_townGateWindow = this;
 
     const char* title = m_adventureSpell
-        ? akSpellTraits[SPELL_TOWN_PORTAL].m_name : NULL;
+        ? akSpellTraits[eSpellTownPortal].m_name : NULL;
     const char* selectTown = m_adventureSpell
         ? g_generalText->GetText(GENERAL_TEXT_SELECT_DESTINATION) : NULL;
 

@@ -346,7 +346,7 @@ int combatManager::main(message& msg)
 
     if (m_thisNetHasControl) {
         army* currentArmy = getCurrentArmy();
-        if (currentArmy->getSpellTime(SPELL_BERSERK)) {
+        if (currentArmy->getSpellTime(eSpellBerserk)) {
             currentArmy->goBerserk();
             if (checkWin(&msg))
                 return MESSAGE_DISPATCH_FORWARD;

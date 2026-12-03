@@ -70,7 +70,7 @@ BOOL TShrinePropsDlg::OnInitDialog()
     GetDlgItem(IDC_CUSTOM_SPELL_RADIO)->SetWindowText(SShrinePropsDlgText::kCustomSpellRadioStr);
     _m_bModified = false;
     _m_spell = _m_pShrine->getSpell();
-    _m_spellChoice = _m_spell != SPELL_NONE;
+    _m_spellChoice = _m_spell != eSpellNone;
     CDialog::OnInitDialog();
     int level = _m_pShrine->getSpellLevel();
     CString format;
@@ -102,7 +102,7 @@ void TShrinePropsDlg::OnOK()
     if (_m_spellChoice)
         _m_spell = ESpellId(_m_spellList.GetItemData(_m_spellList.GetCurSel()));
     else
-        _m_spell = SPELL_NONE;
+        _m_spell = eSpellNone;
     _m_bModified = _m_bModified || _m_spell != _m_pShrine->getSpell();
 }
 

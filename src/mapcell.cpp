@@ -2175,7 +2175,7 @@ int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
     case const_scholar_spell:
         if (isRandom) {
             std::vector<ESpellId> candidates;
-            for (ESpellId spell = SPELL_SUMMON_BOAT;
+            for (ESpellId spell = eSpellSummonBoat;
                  spell < hero::NUM_SPELLS;
                  spell = H3_ENUM_DECODE(ESpellId, spell + 1)) {
                 if (akSpellTraits[spell].m_schoolBits

@@ -808,7 +808,7 @@ BOOL TRewardSpellDlg::OnInitDialog()
             _m_spellCombo.SetItemData(_m_spellCombo.AddString(akSpellTraits[spell].m_name), spell);
     }
     int index;
-    for (index = 0; _m_spellCombo.GetItemData(index) != SPELL_MAGIC_ARROW; index++)
+    for (index = 0; _m_spellCombo.GetItemData(index) != eSpellMagicArrow; index++)
         ;
     _m_spellCombo.SetCurSel(index);
     return TRUE;

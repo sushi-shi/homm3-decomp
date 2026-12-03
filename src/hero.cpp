@@ -1508,18 +1508,18 @@ std::bitset<hero::NUM_SPELLS> markArtifactSpells(int artifactId)
         break;
     }
     case eArtifactArmageddonsBlade:
-        result[SPELL_ARMAGEDDON] = true;
+        result[eSpellArmageddon] = true;
         break;
     case eArtifactSeaCaptainsHat:
-        result[SPELL_SUMMON_BOAT] = true;
-        result[SPELL_SCUTTLE_BOAT] = true;
+        result[eSpellSummonBoat] = true;
+        result[eSpellScuttleBoat] = true;
         break;
     case eArtifactTitansThunder:
-        result[SPELL_TITANS_LIGHTNING_BOLT] = true;
+        result[eSpellTitansLightningBolt] = true;
         break;
     }
     if (artifactId != eArtifactTitansThunder)
-        result[SPELL_TITANS_LIGHTNING_BOLT] = false;
+        result[eSpellTitansLightningBolt] = false;
     return result;
 }
 
@@ -5853,7 +5853,7 @@ DC_ADDRESS(0x0d4e4c, 0x1c)
 MAC_ADDRESS(0x10600c, 0x84)
 TSkillMastery hero::getSpellLevel(SpellID spell, int magicTerrain) const
 {
-    if (spell == SPELL_ARMAGEDDON
+    if (spell == eSpellArmageddon
         && isWieldingArtifact(eArtifactArmageddonsBlade))
         return eMasteryExpert;
     return getSpellSchoolLevel(akSpellTraits[spell].m_school, magicTerrain);
@@ -5946,7 +5946,7 @@ MAC_ADDRESS(0x10621c, 0xec)
 int hero::getManaCost(int whichSpell, const armyGroup* enemy,
     int magicTerrain) const
 {
-    if (whichSpell == SPELL_TITANS_LIGHTNING_BOLT)
+    if (whichSpell == eSpellTitansLightningBolt)
         return 0;
     TSkillMastery mastery = this->getSpellLevel(whichSpell, magicTerrain);
     int cost = akSpellTraits[whichSpell].m_manaCost[mastery];
@@ -6053,13 +6053,13 @@ DC_ADDRESS(0x0d524c, 0x64)
 MAC_ADDRESS(0x106614, 0xd0)
 bool hero::canSummonBoat() const
 {
-    if (!spellIsAvailable(SPELL_SUMMON_BOAT))
+    if (!spellIsAvailable(eSpellSummonBoat))
         return 0;
 
     TSkillMastery baseMastery = getSpellLevel(
-        SPELL_SUMMON_BOAT, MAGIC_TERRAIN_INVALID);
+        eSpellSummonBoat, MAGIC_TERRAIN_INVALID);
 
-    int cost = getManaCost(SPELL_SUMMON_BOAT);
+    int cost = getManaCost(eSpellSummonBoat);
     if (mana < cost)
         return 0;
     if (findSummonableBoat())
@@ -6134,7 +6134,7 @@ void hero::fly(int level)
 {
     // The original setter takes int; the stored field has the mastery domain.
     flightLevel = static_cast<TSkillMastery>(level);
-    useSpell(getManaCost(SPELL_FLY));
+    useSpell(getManaCost(eSpellFly));
 }
 
 VA(0x004e5aa0, 0xE0)
@@ -6219,7 +6219,7 @@ MAC_ADDRESS(0x106d34, 0x138)
 bool hero::isInIdentifyRange(const type_point& location) const
 {
     TSkillMastery identifyMastery = getIdentifyLevel();
-    int range = akSpellTraits[SPELL_VISIONS].m_mastery_bonus[identifyMastery]
+    int range = akSpellTraits[eSpellVisions].m_mastery_bonus[identifyMastery]
         * getPrimarySkill(ePriSkillPower);
     if (range < 3)
         range = 3;
@@ -6270,22 +6270,22 @@ int hero::getHeroSpellBonus(SpellID spellId, int targetLevel, int value) const
     if (g_heroSpecificAbilities[id].m_type == eHeroAbilitySpell
         && static_cast<int>(g_heroSpecificAbilities[id].m_skill) == spellId) {
         switch (spellId) {
-        case SPELL_BLOODLUST:
-        case SPELL_PRECISION:
-        case SPELL_WEAKNESS:
-        case SPELL_STONE_SKIN:
-        case SPELL_PRAYER:
-        case SPELL_HASTE:
+        case eSpellBloodLust:
+        case eSpellPrecision:
+        case eSpellWeakness:
+        case eSpellStoneSkin:
+        case eSpellPrayer:
+        case eSpellHaste:
             return g_buffSpecialtyBonus[targetLevel];
-        case SPELL_SLAYER:
+        case eSpellSlayer:
             return g_slayerSpecialtyBonus[targetLevel];
-        case SPELL_FORTUNE:
+        case eSpellFortune:
             return 3 - value;
-        case SPELL_FIRE_WALL:
+        case eSpellFireWall:
             return value;
-        case SPELL_DISRUPTING_RAY:
+        case eSpellDisruptingRay:
             return 2;
-        case SPELL_MAGIC_ARROW:
+        case eSpellMagicArrow:
             return value >> 1;
         }
         bonus = static_cast<int>(

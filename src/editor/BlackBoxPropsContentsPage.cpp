@@ -1144,7 +1144,7 @@ TSelectSpellDlg::TSelectSpellDlg(CWnd* pParent, const std::bitset<kNumSpells>& a
       _m_spell(spell),
       _m_abAvailableSpell(abAvailableSpell)
 {
-    if (_m_spell != SPELL_NONE)
+    if (_m_spell != eSpellNone)
         _m_abAvailableSpell.set(_m_spell, true);
 }
 
@@ -1179,7 +1179,7 @@ BOOL TSelectSpellDlg::OnInitDialog()
             && _m_abAvailableSpell[spell])
             _m_list.SetItemData(_m_list.AddString(akSpellTraits[spell].m_name), spell);
     }
-    if (_m_spell != SPELL_NONE) {
+    if (_m_spell != eSpellNone) {
         int index = 0;
         while (_m_list.GetItemData(index) != _m_spell)
             index++;
@@ -1298,7 +1298,7 @@ void TSpellsDlg::OnOK()
 VA(0x0040a3f4, 0x10e)
 void TSpellsDlg::OnAddButton()
 {
-    TSelectSpellDlg dlg(this, _m_abAvailableSpell, SPELL_NONE);
+    TSelectSpellDlg dlg(this, _m_abAvailableSpell, eSpellNone);
     if (dlg.DoModal() == IDOK) {
         SpellID spell = dlg.getSpell();
         _m_abAvailableSpell.set(spell, false);

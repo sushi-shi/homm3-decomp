@@ -333,7 +333,7 @@ void initializeTraitsTable()
             artifacts.setSlot(eArtifactSlotSpellbook, eArtifactSpellbook);
             traits.m_prototype.setArtifacts(artifacts);
         }
-        if (heroTraits.m_startingSpell != SPELL_NONE) {
+        if (heroTraits.m_startingSpell != eSpellNone) {
             THeroPrototype::TSpells spells;
             spells[heroTraits.m_startingSpell] = true;
             traits.m_prototype.setSpells(spells);
@@ -542,7 +542,7 @@ void THero::read(TRawIStream* pIStream, int version)
             int startingSpell = spell;
             if (_m_bCustomSpells = startingSpell != -2) {
                 std::bitset<kNumSpells> spells;
-                if (startingSpell != SPELL_NONE)
+                if (startingSpell != eSpellNone)
                     spells.set(startingSpell);
                 setSpells(spells);
             }
@@ -722,7 +722,7 @@ void THero::write(TRawOStream* pOStream, int version) const
                 writeBitset(*pOStream, _m_spells);
         } else if (_m_bCustomSpells) {
             if (_m_spells.none()) {
-                *pOStream << static_cast<signed char>(SPELL_NONE);
+                *pOStream << static_cast<signed char>(eSpellNone);
             } else {
                 unsigned int spell = 0;
                 while (!_m_spells.test(spell))

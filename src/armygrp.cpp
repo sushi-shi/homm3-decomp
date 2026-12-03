@@ -398,7 +398,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
     if (targetHero && spellRec->m_level <= 4
         && targetHero->isWieldingArtifact(eArtifactPowerOfTheDragonFather))
         return 0.0f;  // Power of the Dragon Father
-    if (spell == SPELL_DISPEL) {
+    if (spell == eSpellDispel) {
         if (targetHero
             && targetHero->isWieldingArtifact(eArtifactSphereOfPermanence))
             return 0.0f;
@@ -411,7 +411,7 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
     if (targetArmyType == eCreatureArrowTower)
         return 0.0f;
     switch (spell) {
-    case SPELL_BLIND:
+    case eSpellBlind:
         if ((targetHero
                 && targetHero->isWieldingArtifact(eArtifactPendantOfSecondSight))
             || targetArmyType == eCreatureTroglodyte
@@ -419,32 +419,32 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             || (attrs & creatureUndead))
             return 0.0f;
         break;
-    case SPELL_BERSERK:
+    case eSpellBerserk:
         if (targetHero
             && targetHero->isWieldingArtifact(eArtifactPendantOfDispassion))
             return 0.0f;
         break;
-    case SPELL_LIGHTNING_BOLT:
-    case SPELL_CHAIN_LIGHTNING:
+    case eSpellLightningBolt:
+    case eSpellChainLightning:
         if (targetHero
             && targetHero->isWieldingArtifact(eArtifactPendantOfAgitation))
             return 0.0f;
         break;
-    case SPELL_HYPNOTIZE:
+    case eSpellHypnotize:
         if (targetHero
             && targetHero->isWieldingArtifact(eArtifactPendantOfFreeWill))
             return 0.0f;
         break;
-    case SPELL_FORGETFULNESS:
+    case eSpellForgetfulness:
         if (targetHero
             && targetHero->isWieldingArtifact(eArtifactPendantOfTotalRecall))
             return 0.0f;
         // fall through
-    case SPELL_PRECISION:
+    case eSpellPrecision:
         if (!(attrs & creatureShootingArmy))
             return 0.0f;
         break;
-    case SPELL_CURSE:
+    case eSpellCurse:
         if (attrs & creatureUndead)
             return 0.0f;
         if (creatureRec->damageHighBound == 0)
@@ -453,46 +453,46 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             && targetHero->isWieldingArtifact(eArtifactPendantOfHoliness))
             return 0.0f;
         break;
-    case SPELL_RESURRECTION:
+    case eSpellResurrection:
         if (attrs & creatureUndead)
             return 0.0f;
         break;
-    case SPELL_BLESS:
+    case eSpellBless:
         if (attrs & creatureUndead)
             return 0.0f;
         // fall through
-    case SPELL_FORTUNE:
-    case SPELL_MISFORTUNE:
-    case SPELL_SLAYER:
+    case eSpellFortune:
+    case eSpellMisfortune:
+    case eSpellSlayer:
         if (creatureRec->damageHighBound == 0)
             return 0.0f;
         break;
-    case SPELL_ANIMATE_DEAD:
+    case eSpellAnimateDead:
         if (!(attrs & creatureUndead))
             return 0.0f;
         break;
-    case SPELL_DEATH_RIPPLE:
+    case eSpellDeathRipple:
         if ((attrs & creatureUndead)
             || (targetHero
                 && targetHero->isWieldingArtifact(eArtifactPendantOfLife)))
             return 0.0f;
         break;
-    case SPELL_DESTROY_UNDEAD:
+    case eSpellDestroyUndead:
         if ((!(attrs & creatureUndead))
             || (targetHero
                 && targetHero->isWieldingArtifact(eArtifactPendantOfDeath)))
             return 0.0f;
         break;
-    case SPELL_MIRTH:
-    case SPELL_SORROW:
+    case eSpellMirth:
+    case eSpellSorrow:
         if (attrs & creatureNoMorale)
             return 0.0f;
         break;
-    case SPELL_STONE:
+    case eSpellStone:
         if (targetArmyType == eCreatureTroglodyte || targetArmyType == eCreatureInfernalTroglodyte)
             return 0.0f;
         break;
-    case SPELL_POISON:
+    case eSpellPoison:
         if (!(attrs & creatureAlive))
             return 0.0f;
         if (targetArmyType == eCreatureStoneGargoyle || targetArmyType == eCreatureObsidianGargoyle)
@@ -523,19 +523,19 @@ float getSpellWorkChance(SpellID spell, TCreatureType targetArmyType, const hero
             break;
         case eCreatureAirElemental:
         case eCreatureStormElemental:
-            if (spell == SPELL_METEOR_SHOWER || spell == SPELL_BLIND)
+            if (spell == eSpellMeteorShower || spell == eSpellBlind)
                 return 0.0f;
             break;
         case eCreatureEarthElemental:
         case eCreatureMagmaElemental:
-            if (spell == SPELL_ARMAGEDDON || spell == SPELL_LIGHTNING_BOLT
-                || spell == SPELL_CHAIN_LIGHTNING
-                || spell == SPELL_TITANS_LIGHTNING_BOLT)
+            if (spell == eSpellArmageddon || spell == eSpellLightningBolt
+                || spell == eSpellChainLightning
+                || spell == eSpellTitansLightningBolt)
                 return 0.0f;
             break;
         case eCreatureWaterElemental:
         case eCreatureIceElemental:
-            if (spell == SPELL_ICE_BOLT || spell == SPELL_FROST_RING)
+            if (spell == eSpellIceBolt || spell == eSpellFrostRing)
                 return 0.0f;
             break;
         case eCreatureGreenDragon:
@@ -1015,31 +1015,31 @@ long modifySpellDamage(long damage, SpellID spell, TCreatureType creature)
     switch (creature) {
     case eCreatureAirElemental:
     case eCreatureStormElemental:
-        if (spell == SPELL_ARMAGEDDON || spell == SPELL_LIGHTNING_BOLT
-            || spell == SPELL_CHAIN_LIGHTNING
-            || spell == SPELL_TITANS_LIGHTNING_BOLT) {
+        if (spell == eSpellArmageddon || spell == eSpellLightningBolt
+            || spell == eSpellChainLightning
+            || spell == eSpellTitansLightningBolt) {
             damage *= 2;
             break;
         }
         break;
     case eCreatureFireElemental:
     case eCreatureEnergyElemental:
-        if (spell == SPELL_ICE_BOLT || spell == SPELL_FROST_RING) {
+        if (spell == eSpellIceBolt || spell == eSpellFrostRing) {
             damage *= 2;
             break;
         }
         break;
     case eCreatureEarthElemental:
     case eCreatureMagmaElemental:
-        if (spell == SPELL_METEOR_SHOWER) {
+        if (spell == eSpellMeteorShower) {
             damage *= 2;
             break;
         }
         break;
     case eCreatureWaterElemental:
     case eCreatureIceElemental:
-        if (spell == SPELL_FIREBALL || spell == SPELL_INFERNO
-            || spell == SPELL_ARMAGEDDON) {
+        if (spell == eSpellFireball || spell == eSpellInferno
+            || spell == eSpellArmageddon) {
             damage *= 2;
             break;
         }

@@ -7902,7 +7902,7 @@ ESpellId game::getRandomSpell(const std::bitset<5> spellLevels)
     }
     if (ordinal > 0)
         return getRandomSpell(spellLevels);
-    return SPELL_NONE;
+    return eSpellNone;
 }
 
 MAC_ADDRESS(0x0e07f4, 0x68)

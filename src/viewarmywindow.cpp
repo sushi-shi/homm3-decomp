@@ -614,17 +614,17 @@ int TViewArmyWindow::windowHandler(message& msg)
                         && Influence[hoverID - AFFECTING_SPELLS_0_ID] != -1) {
                         const int& spell =
                             Influence[hoverID - AFFECTING_SPELLS_0_ID];
-                        if (spell == SPELL_BIND)
+                        if (spell == eSpellBind)
                             sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_BIND));
-                        else if (spell == SPELL_BERSERK)
+                        else if (spell == eSpellBerserk)
                             sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_BERSERK));
-                        else if (spell == SPELL_DISRUPTING_RAY)
+                        else if (spell == eSpellDisruptingRay)
                             sprintf(gText,
                                     g_generalText->GetText(GENERAL_TEXT_ARMY_SPELL_FOREVER_FORMAT),
                                     akSpellTraits[spell].m_name,

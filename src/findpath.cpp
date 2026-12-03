@@ -710,7 +710,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
                 continue;
             dest.dimension_door = 1;
             dest.adjusted_cost += 500;
-            cost = currentHero->getSpellLevel(SPELL_DIMENSION_DOOR) == eMasteryExpert
+            cost = currentHero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
                 ? 200 : 300;
         }
 
@@ -724,7 +724,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             dest.adjusted_cost += 500;
             if (can_cast_teleport) {
                 dest.dimension_door = 1;
-                cost = currentHero->getSpellLevel(SPELL_DIMENSION_DOOR) == eMasteryExpert
+                cost = currentHero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
                     ? 200 : 300;
             } else {
                 if (source.in_boat)
@@ -779,7 +779,7 @@ void searchArray::testPossibleDirections(const hero* currentHero, pathCell& sour
             if (can_cast_teleport) {
                 dest.adjusted_cost += 500;
                 dest.dimension_door = 1;
-                cost = currentHero->getSpellLevel(SPELL_DIMENSION_DOOR) == eMasteryExpert
+                cost = currentHero->getSpellLevel(eSpellDimensionDoor) == eMasteryExpert
                     ? 200 : 300;
             } else if (flight_level <= water_walk_level) {
                 if (!currentHero->isWieldingArtifact(eArtifactBootsOfLevitation))
@@ -878,7 +878,7 @@ void searchArray::seedCombatPosition(const army* thisArmy, long currentGroup, lo
     } else {
         if (baseSpeed < 0)
             baseSpeed = thisArmy->getSpeed();
-        if (thisArmy->getSpellTime(SPELL_BIND))
+        if (thisArmy->getSpellTime(eSpellBind))
             limit = 0;
     }
     findCombatPath(thisArmy, currentGroup, -1, inPlacementPhase, limit,
@@ -1139,7 +1139,7 @@ bool searchArray::findCombatPath(const army* currentArmy,
     } else {
         if (baseSpeed < 0)
             baseSpeed = currentArmy->getSpeed();
-        if (baseSpeed == 0 || currentArmy->getSpellTime(SPELL_BIND))
+        if (baseSpeed == 0 || currentArmy->getSpellTime(eSpellBind))
             limit = 0;
     }
 

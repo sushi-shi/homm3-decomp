@@ -642,7 +642,7 @@ void town::giveSpells(hero* forceHero) const
                                 && akSpellTraits[spell].m_level
                                     < currentHero->getSecondarySkill(
                                         eSecSkillWisdom) + 3
-                                && spell != SPELL_TITANS_LIGHTNING_BOLT)
+                                && spell != eSpellTitansLightningBolt)
                                 currentHero->addSpell(spell);
                         }
                     } else {
@@ -814,7 +814,7 @@ void town::initializeSpells(const TownExtra* townSetup)
             if (spell < hero::NUM_SPELLS)
                 continue;
             if (totalWeight == 0) {
-                m_mageGuildSpells[level - 1][slot] = SPELL_NONE;
+                m_mageGuildSpells[level - 1][slot] = eSpellNone;
                 continue;
             }
             int roll = random(1, totalWeight);

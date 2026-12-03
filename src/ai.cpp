@@ -605,8 +605,8 @@ static long getMoveOrder(const army* currentArmy)
     if (currentArmy->armyType == eCreatureFirstAidTent
             || currentArmy->armyType == eCreatureAmmoCart)
         return -100000;
-    if (currentArmy->getSpellTime(SPELL_BLIND) > 1
-            || currentArmy->getSpellTime(SPELL_STONE) > 1)
+    if (currentArmy->getSpellTime(eSpellBlind) > 1
+            || currentArmy->getSpellTime(eSpellStone) > 1)
         return -10000;
     if (currentArmy->is(creatureDone)
             || const_cast<army*>(currentArmy)->isIncapacitated())
@@ -685,7 +685,7 @@ DC_ADDRESS(0x024a34, 0x12e)
 MAC_ADDRESS(0x020f94, 0x15c)
 long combatManager::getAttackChange(const army* currentArmy, const army* enemy, type_AI_combat_parameters& data)
 {
-    if (enemy->getSpellTime(SPELL_STONE) || enemy->retaliationCount == 0)
+    if (enemy->getSpellTime(eSpellStone) || enemy->retaliationCount == 0)
         return 0;
     if (enemy->retaliationCount > 1)
         return 0;
@@ -718,7 +718,7 @@ DC_ADDRESS(0x024b64, 0x2f8)
 MAC_ADDRESS(0x0210f0, 0x3cc)
 bool combatManager::moveToward(const army* currentArmy, long targetHex, const long* enemyAttacks, unsigned char considerWaiting)
 {
-    if (!currentArmy->getSpellTime(SPELL_BIND) && currentArmy->getSpeed()) {
+    if (!currentArmy->getSpellTime(eSpellBind) && currentArmy->getSpeed()) {
         gpSearchArray->findCombatPath(currentArmy, m_currentSide, targetHex,
                                       m_creaturePlacement, 0x7f, -1);
         if (static_cast<long>(gpSearchArray->getPathSteps()) > 0) {
@@ -852,9 +852,9 @@ long combatManager::getAreaEffect(long side, const army* ourArmy, long markedEne
         for (SpellID spell = 10; spell < hero::NUM_SPELLS; spell++) {
             if (!castingHero->spellIsAvailable(spell))
                 continue;
-            if (spell == SPELL_FROST_RING || spell == SPELL_FIREBALL
-                    || spell == SPELL_INFERNO
-                    || spell == SPELL_METEOR_SHOWER) {
+            if (spell == eSpellFrostRing || spell == eSpellFireball
+                    || spell == eSpellInferno
+                    || spell == eSpellMeteorShower) {
                 TSkillMastery mastery =
                     castingHero->getSpellLevel(spell, m_magicTerrain);
                 if (castingHero->getManaCost(spell, ArmyGroups[1 - side],
@@ -1284,7 +1284,7 @@ bool combatManager::chooseToRun(const army* ourArmy, const long* enemyAttacks, c
     }
 
     if (worstDanger >= 0 || ourArmy->isIncapacitated()
-        || ourArmy->getSpellTime(SPELL_BIND))
+        || ourArmy->getSpellTime(eSpellBind))
         return false;
 
     long bestDistance = 0;
@@ -1653,7 +1653,7 @@ void combatManager::markFirewalls(const army* currentArmy, long* enemyAttacks, t
             continue;
         TObstacle* obstacle = &getObstacle(cell[i].obstacleIndex);
         long base = obstacle->m_damage;
-        long damage = modifySpellDamage(base, SPELL_FIRE_WALL,
+        long damage = modifySpellDamage(base, eSpellFireWall,
                                         Heroes[obstacle->m_owner],
                                         Heroes[estimate->getGroup()],
                                         currentArmy, 0);
@@ -1769,7 +1769,7 @@ bool combatManager::chooseMeleeTarget(const army* currentArmy, bool teleport, lo
             continue;
         if (estimate.simulated && enemy->getTotalHitPoints(true) == 0)
             continue;
-        if (currentArmy->getSpeed() == 0 || currentArmy->getSpellTime(SPELL_BIND)) {
+        if (currentArmy->getSpeed() == 0 || currentArmy->getSpellTime(eSpellBind)) {
             const pathCell* stand = gpSearchArray->getHex(enemy->gridIndex);
             if (stand->cost > 0)
                 continue;
@@ -2119,7 +2119,7 @@ DC_ADDRESS(0x027318, 0xc0)
 MAC_ADDRESS(0x0248e4, 0x120)
 long combatManager::computeFireShieldDamage(long damage, const army* attacker, const army* target, long targetHits) const
 {
-    if (!target->getSpellTime(SPELL_FIRE_SHIELD)
+    if (!target->getSpellTime(eSpellFireShield)
             && target->armyType != eCreatureEfreetSultan)
         return 0;
     if (attacker->is(creatureImmuneToFireSpells))
@@ -2128,7 +2128,7 @@ long combatManager::computeFireShieldDamage(long damage, const army* attacker, c
     damage = static_cast<long>(target->getFireShieldStrength() * damage);
     hero* targetHero = attacker->getController();
     hero* castingHero = target->getController();
-    return modifySpellDamage(damage, SPELL_FIRE_SHIELD, castingHero,
+    return modifySpellDamage(damage, eSpellFireShield, castingHero,
                              targetHero, attacker, 0);
 }
 
@@ -2239,7 +2239,7 @@ long combatManager::simulateActions(std::vector<army*>& list, long i,
 
     for (; i < list.size(); i++) {
         army* currentArmy = list[i];
-        if (currentArmy->cannotAttack() || currentArmy->getSpellTime(SPELL_BERSERK))
+        if (currentArmy->cannotAttack() || currentArmy->getSpellTime(eSpellBerserk))
             continue;
         if (currentArmy->armyType == eCreatureCatapult)
             continue;
@@ -2328,13 +2328,13 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
             continue;
         if (data->simulated && ours->getTotalHitPoints(true) == 0)
             continue;
-        if (ours->getSpellTime(SPELL_STONE) > 1)
+        if (ours->getSpellTime(eSpellStone) > 1)
             continue;
-        if (ours->getSpellTime(SPELL_BLIND) > 1)
+        if (ours->getSpellTime(eSpellBlind) > 1)
             continue;
-        if (ours->getSpellTime(SPELL_HYPNOTIZE))
+        if (ours->getSpellTime(eSpellHypnotize))
             continue;
-        if (ours->getSpellTime(SPELL_BERSERK))
+        if (ours->getSpellTime(eSpellBerserk))
             continue;
         if (ours == currentArmy)
             continue;

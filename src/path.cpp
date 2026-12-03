@@ -19,7 +19,7 @@ int army::findPath(int fpTargetCellIndex, int maxMoves, unsigned char moveUnlimi
     else
         moves = 99;
     // Dreamcast path.cpp:36/40 names these two army header helpers.
-    if (getSpellTime(SPELL_BIND))
+    if (getSpellTime(eSpellBind))
         moves = 0;
     int group = getControllingSide();
     return gpSearchArray->findCombatPath(this, group, fpTargetCellIndex,

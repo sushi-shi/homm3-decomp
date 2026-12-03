@@ -327,7 +327,7 @@ void type_AI_combat_data::checkWallArcheryPenalty(const town* enemyTown)
         wall_speed_limit = 6;
     }
     if (current_hero) {
-        if (current_hero->spellIsAvailable(SPELL_EARTHQUAKE)) {
+        if (current_hero->spellIsAvailable(eSpellEarthquake)) {
             wall_archery_penalty = 0;
             wall_speed_limit = 0;
         }
@@ -411,7 +411,7 @@ long type_AI_combat_data::getNextChainLightningTarget(long excluded, const type_
     for (i = start; i-- > 0; ) {
         if (excluded & (1 << i))
             continue;
-        if (defender.creatures[i].getSpellDamage(SPELL_CHAIN_LIGHTNING, current_hero,
+        if (defender.creatures[i].getSpellDamage(eSpellChainLightning, current_hero,
                                                   defender.current_hero, damage) > 0)
             break;
     }
@@ -420,7 +420,7 @@ long type_AI_combat_data::getNextChainLightningTarget(long excluded, const type_
     for (i = start; (unsigned)++i < defender.creatures.size(); ) {
         if (excluded & (1 << i))
             continue;
-        if (defender.creatures[i].getSpellDamage(SPELL_CHAIN_LIGHTNING, current_hero,
+        if (defender.creatures[i].getSpellDamage(eSpellChainLightning, current_hero,
                                                   defender.current_hero, damage) > 0)
             break;
     }
@@ -490,15 +490,15 @@ void type_AI_combat_data::getDamageSpellValue(type_spell_choice& choice, const t
     if (choice.value <= 0)
         return;
     switch (choice.spell) {
-    case SPELL_CHAIN_LIGHTNING:
+    case eSpellChainLightning:
         getChainLightningValue(choice, defender, damage);
         break;
-    case SPELL_FROST_RING:
-    case SPELL_FIREBALL:
-    case SPELL_METEOR_SHOWER:
+    case eSpellFrostRing:
+    case eSpellFireball:
+    case eSpellMeteorShower:
         getAreaValue(choice, defender, damage, 1);
         break;
-    case SPELL_INFERNO:
+    case eSpellInferno:
         getAreaValue(choice, defender, damage, 2);
         break;
     }
@@ -556,15 +556,15 @@ void type_AI_combat_data::castDamageSpell(type_spell_choice& choice, type_AI_com
         choice.spell, current_hero, defender.current_hero, damage);
     defender.total_combat_value -= defender.creatures[choice.m_target].takeDamage(value);
     switch (choice.spell) {
-    case SPELL_CHAIN_LIGHTNING:
+    case eSpellChainLightning:
         castChainLightning(choice, defender, damage);
         break;
-    case SPELL_FROST_RING:
-    case SPELL_FIREBALL:
-    case SPELL_METEOR_SHOWER:
+    case eSpellFrostRing:
+    case eSpellFireball:
+    case eSpellMeteorShower:
         castAreaEffect(choice, defender, damage, 1);
         break;
-    case SPELL_INFERNO:
+    case eSpellInferno:
         castAreaEffect(choice, defender, damage, 2);
         break;
     }
@@ -659,17 +659,17 @@ MAC_ADDRESS(0x027720, 0x160)
 void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, type_AI_combat_data& defender) const
 {
     if (!defender.can_cast_spells) {
-        if (choice.spell == SPELL_DISPEL
-            || choice.spell == SPELL_ANTI_MAGIC
-            || choice.spell == SPELL_PROTECTION_FROM_AIR
-            || choice.spell == SPELL_PROTECTION_FROM_FIRE
-            || choice.spell == SPELL_PROTECTION_FROM_WATER
-            || choice.spell == SPELL_PROTECTION_FROM_EARTH
-            || choice.spell == SPELL_MAGIC_MIRROR
-            || choice.spell == SPELL_CURE)
+        if (choice.spell == eSpellDispel
+            || choice.spell == eSpellAntiMagic
+            || choice.spell == eSpellProtectionFromAir
+            || choice.spell == eSpellProtectionFromFire
+            || choice.spell == eSpellProtectionFromWater
+            || choice.spell == eSpellProtectionFromEarth
+            || choice.spell == eSpellMagicMirror
+            || choice.spell == eSpellCure)
             return;
     }
-    if (choice.spell == SPELL_DISPEL) {
+    if (choice.spell == eSpellDispel) {
         getEnchantmentValue(choice, current_hero);
         if (choice.mastery < eMasteryAdvanced)
             return;
@@ -715,7 +715,7 @@ DC_ADDRESS(0x02af04, 0xb2)
 MAC_ADDRESS(0x027958, 0x114)
 void type_AI_combat_data::castEnchantment(type_spell_choice& choice, type_AI_combat_data& defender)
 {
-    if (choice.spell == SPELL_DISPEL) {
+    if (choice.spell == eSpellDispel) {
         if (choice.mastery < eMasteryExpert) {
             if (choice.m_target < 0) {
                 if (choice.second_target_hex >= 0) {
@@ -745,14 +745,14 @@ MAC_ADDRESS(0x027a6c, 0xb8)
 void type_AI_combat_data::getSummoningValue(type_spell_choice& choice) const
 {
     switch (choice.spell) {
-    case SPELL_HYPNOTIZE:
-    case SPELL_SUMMON_FIRE_ELEMENTAL:
-    case SPELL_SUMMON_EARTH_ELEMENTAL:
-    case SPELL_SUMMON_WATER_ELEMENTAL:
-    case SPELL_SUMMON_AIR_ELEMENTAL:
+    case eSpellHypnotize:
+    case eSpellSummonFireElemental:
+    case eSpellSummonEarthElemental:
+    case eSpellSummonWaterElemental:
+    case eSpellSummonAirElemental:
         break;
-    case SPELL_RESURRECTION:
-    case SPELL_ANIMATE_DEAD:
+    case eSpellResurrection:
+    case eSpellAnimateDead:
         for (long i = creatures.size(); i-- > 0; ) {
             const type_monster_data& monster = creatures[i];
             long value = monster.getResurrectionValue(choice, current_hero);
@@ -772,14 +772,14 @@ MAC_ADDRESS(0x027b24, 0x64)
 void type_AI_combat_data::castSummoning(type_spell_choice& choice)
 {
     switch (choice.spell) {
-    case SPELL_HYPNOTIZE:
-    case SPELL_SUMMON_FIRE_ELEMENTAL:
-    case SPELL_SUMMON_EARTH_ELEMENTAL:
-    case SPELL_SUMMON_WATER_ELEMENTAL:
-    case SPELL_SUMMON_AIR_ELEMENTAL:
+    case eSpellHypnotize:
+    case eSpellSummonFireElemental:
+    case eSpellSummonEarthElemental:
+    case eSpellSummonWaterElemental:
+    case eSpellSummonAirElemental:
         break;
-    case SPELL_RESURRECTION:
-    case SPELL_ANIMATE_DEAD:
+    case eSpellResurrection:
+    case eSpellAnimateDead:
         creatures[choice.m_target].castResurrection(choice, current_hero);
         break;
     }
@@ -855,7 +855,7 @@ void type_AI_combat_data::castSpell(
         }
     }
 
-    if (bestChoice.spell == SPELL_NONE)
+    if (bestChoice.spell == eSpellNone)
         return;
 
     mana -= bestManaCost;

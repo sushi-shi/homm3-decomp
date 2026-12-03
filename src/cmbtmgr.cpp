@@ -1713,19 +1713,19 @@ void combatManager::setNextArmy(int group, int index)
             if (castingHero) {
                 if (castingHero->isWieldingArtifact(
                         eArtifactAngelicAlliance)) {
-                    if (hasValidSpellTarget(SPELL_PRAYER, eMasteryExpert, m_currentSide, true, 2))
-                        castSpell(SPELL_PRAYER, -1, 2, -1, eMasteryExpert, 10);
+                    if (hasValidSpellTarget(eSpellPrayer, eMasteryExpert, m_currentSide, true, 2))
+                        castSpell(eSpellPrayer, -1, 2, -1, eMasteryExpert, 10);
                 }
                 if (castingHero->isWieldingArtifact(
                         eArtifactArmorOfTheDamned)) {
-                    if (hasValidSpellTarget(SPELL_SLOW, eMasteryExpert, m_currentSide, true, 2))
-                        castSpell(SPELL_SLOW, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(SPELL_CURSE, eMasteryExpert, m_currentSide, true, 2))
-                        castSpell(SPELL_CURSE, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(SPELL_WEAKNESS, eMasteryExpert, m_currentSide, true, 2))
-                        castSpell(SPELL_WEAKNESS, -1, 2, -1, eMasteryExpert, 50);
-                    if (hasValidSpellTarget(SPELL_MISFORTUNE, eMasteryExpert, m_currentSide, true, 2))
-                        castSpell(SPELL_MISFORTUNE, -1, 2, -1, eMasteryExpert, 50);
+                    if (hasValidSpellTarget(eSpellSlow, eMasteryExpert, m_currentSide, true, 2))
+                        castSpell(eSpellSlow, -1, 2, -1, eMasteryExpert, 50);
+                    if (hasValidSpellTarget(eSpellCurse, eMasteryExpert, m_currentSide, true, 2))
+                        castSpell(eSpellCurse, -1, 2, -1, eMasteryExpert, 50);
+                    if (hasValidSpellTarget(eSpellWeakness, eMasteryExpert, m_currentSide, true, 2))
+                        castSpell(eSpellWeakness, -1, 2, -1, eMasteryExpert, 50);
+                    if (hasValidSpellTarget(eSpellMisfortune, eMasteryExpert, m_currentSide, true, 2))
+                        castSpell(eSpellMisfortune, -1, 2, -1, eMasteryExpert, 50);
                 }
             }
             m_artifactCast[m_currentSide] = 0;
@@ -2222,8 +2222,8 @@ void combatManager::setupAndLoadObstacles()
                     damage = g_moatDamage[TOWN_TOWER];
                     if (Heroes[1]) {
                         long cast = computeSpellDamage(
-                            SPELL_LAND_MINE, m_spellPower[1],
-                            Heroes[1]->getSpellLevel(SPELL_LAND_MINE,
+                            eSpellLandMine, m_spellPower[1],
+                            Heroes[1]->getSpellLevel(eSpellLandMine,
                                                        m_magicTerrain),
                             NULL, NULL, NULL, 0);
                         if (cast > damage)
@@ -2231,12 +2231,12 @@ void combatManager::setupAndLoadObstacles()
                     }
                 } else if (Heroes[1]) {
                     damage = computeSpellDamage(
-                        SPELL_LAND_MINE, m_spellPower[1],
-                        Heroes[1]->getSpellLevel(SPELL_LAND_MINE,
+                        eSpellLandMine, m_spellPower[1],
+                        Heroes[1]->getSpellLevel(eSpellLandMine,
                                                    m_magicTerrain),
                         NULL, NULL, NULL, 0);
                 } else {
-                    damage = computeSpellDamage(SPELL_LAND_MINE, 3, 0,
+                    damage = computeSpellDamage(eSpellLandMine, 3, 0,
                                                 NULL, NULL, NULL, 0);
                 }
 
@@ -3418,7 +3418,7 @@ void combatManager::checkRebirth()
 
             stack->m_monInfo.attributes |= creatureDone;
             if (!isQuickCombat())
-                launchSample(akSpellTraits[SPELL_RESURRECTION].m_sample,
+                launchSample(akSpellTraits[eSpellResurrection].m_sample,
                               -1, 3);
             resurrect(stack, stack->m_monInfo.hitPoints * resurrected, false);
         }

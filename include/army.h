@@ -627,7 +627,7 @@ public:
     // +0x24 shift retaliationCount 1072/+0x454 fixes for this run;
     // slayerLevel 1128/+0x48c two lines above is the same shift).
     // ResetRound adds it to the round's retaliation allowance exactly
-    // while spellInfluence[SPELL_COUNTERSTRIKE] is standing.
+    // while spellInfluence[eSpellCounterstrike] is standing.
     // DC army.joustBonus (members.csv army@1132), the same +0x24 shift
     // one slot earlier - and the name is exactly what the field does:
     // do_multi_head_attack (0x440310) hands it straight to

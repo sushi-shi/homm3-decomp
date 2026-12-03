@@ -1469,7 +1469,7 @@ void advManager::viewWorld(int whatToDraw, TSkillMastery level)
     g_viewMines = false;
 
     switch (whatToDraw) {
-    case SPELL_VIEW_EARTH:
+    case eSpellViewEarth:
         switch (level) {
         case eMasteryAdvanced:
             g_viewMines = true;
@@ -1485,7 +1485,7 @@ void advManager::viewWorld(int whatToDraw, TSkillMastery level)
             break;
         }
         break;
-    case SPELL_VIEW_AIR:
+    case eSpellViewAir:
         switch (level) {
         case eMasteryAdvanced:
             g_viewHeroes = true;

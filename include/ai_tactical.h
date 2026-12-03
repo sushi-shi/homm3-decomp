@@ -341,7 +341,7 @@ protected:
     long getForgetfulnessValue(const army* enemy, type_enchant_data caster) const;
     // The luck twin of get_mirth_value / get_sorrow_value below;
     // get_enchantment_function (0x43b690) address-takes it for the
-    // SPELL_FORTUNE row of its dispatch.
+    // eSpellFortune row of its dispatch.
     long getFortuneValue(const army* ourArmy, type_enchant_data caster) const;
     long getFrenzyValue(const army* ourArmy, type_enchant_data caster) const;
     long getHasteValue(const army* ourArmy, type_enchant_data caster) const;
