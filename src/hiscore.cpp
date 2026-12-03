@@ -566,7 +566,7 @@ static const char* highScoreCreatureImageName(int index, int scoreType)
     int score = gpHighScoreManager->m_highScores[scoreType][index].m_score;
     int monsterType = highScoreManager::getMonType(score, scoreType);
     return gpGame->worldMap.findObjectType(
-        MONSTER, monsterType)->m_imageName.c_str();
+        MONSTER, monsterType)->ImageName.c_str();
 }
 
 // Four controls precede two 11-icon score families, each calling the

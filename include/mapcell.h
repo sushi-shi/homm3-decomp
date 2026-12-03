@@ -749,10 +749,10 @@ public:
     // string from 12 to 16 bytes and every offset after it moves by four,
     // which saveObjectType then confirms one Write at a time.
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
-        m_imageName;
+        ImageName;
     // Dreamcast field list 0x309c records Width/Height as T_RCHAR.
-    char m_width;
-    char m_height;
+    char Width;
+    char Height;
     // +0x12..+0x13 is alignment before the first bitset.  Keep it implicit:
     // retail's generated assignment skips these bytes.
     std::bitset<OBJECT_MASK_CELLS> m_drawCells;
@@ -780,10 +780,10 @@ public:
     // loadObjectType stores one full dword at +0x38. A scalar preserves
     // that field and its single generated copy; no alternative view exists.
     TAdventureObjectType m_objectType;
-    int m_extra;
+    int Extra;
     // Dreamcast IsUnderlay: the constructor copies TObjectType's
     // getBUnderlay() and drawUnderlay draws exactly these objects.
-    unsigned char m_isUnderlay;
+    unsigned char IsUnderlay;
     // +0x41 remains implicit alignment, but retail's generated assignment
     // explicitly copies a word at +0x42; the old pad_41[3] hid that real
     // field and also made VC6 copy the otherwise-skipped +0x41 byte.

@@ -4612,7 +4612,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         map->Objects[objCell->m_objectIndex].TypeID];
                     if (objType->m_drawCells[CObjectType::_getBitPos(
                             objCell->m_cellX, objCell->m_cellY)]
-                        && !objType->m_isUnderlay) {
+                        && !objType->IsUnderlay) {
                         if (gbDrawingPuzzle) {
                             switch (objType->m_objectType) {
                             case TERRAIN_BRUSH:
@@ -4657,8 +4657,8 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                                 sprite->DrawAdvObj(
                                     (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
                                         % sprite->GetNumFrames(0),
-                                    tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                                    tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                                    tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                                    tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                                     tilew, tileh, gpWindowManager->screenBitmap,
                                     baseX, baseY + 8, false);
                                 break;
@@ -4677,8 +4677,8 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             sprite->DrawAdvObjWithFlag(
                                 (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
                                     % sprite->GetNumFrames(0),
-                                tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                                tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                                tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                                tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                                 tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + 8,
                                 g_systemPalette->Palette[64 + owner], false);
@@ -4686,16 +4686,16 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                             sprite = monAttackSprites;
                             sprite->DrawAdvObj(
                                 monAttackSpriteIndex * 2 + monAttackFlip,
-                                tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                                tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                                tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                                tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                                 tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + 8, false);
                         } else {
                             sprite->DrawAdvObj(
                                 (animCtr + map->Objects[objCell->m_objectIndex].m_animationOffset)
                                     % sprite->GetNumFrames(0),
-                                tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                                tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                                tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                                tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                                 tilew, tileh, gpWindowManager->screenBitmap,
                                 baseX, baseY + 8, false);
                         }
@@ -4840,7 +4840,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
             map->Objects[objCell->m_objectIndex].TypeID];
 
         if (!objType->m_shadowCells[CObjectType::_getBitPos(
-                objCell->m_cellX, objCell->m_cellY)] || objType->m_isUnderlay)
+                objCell->m_cellX, objCell->m_cellY)] || objType->IsUnderlay)
             continue;
 
         if (gbDrawingPuzzle) {
@@ -4894,16 +4894,16 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                         % sprite->GetNumFrames(0);
             sprite->DrawAdvObjShadow(
                 frame,
-                tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                 tilew, tileh, gpWindowManager->screenBitmap,
                 baseX, baseY + 8, false);
         } else {
             if (objCell->m_objectIndex == monAttackObjIndex) {
                 monAttackSprites->DrawAdvObjShadow(
                     monAttackSpriteIndex * 2 + monAttackFlip,
-                    tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                    tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                    tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                    tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                     tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8, false);
             } else {
@@ -4913,8 +4913,8 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                             % sprite->GetNumFrames(0);
                 sprite->DrawAdvObjShadow(
                     frame,
-                    tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                    tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                    tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                    tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                     tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8, false);
             }
@@ -5272,7 +5272,7 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                 map->Objects[objCell->m_objectIndex].TypeID];
             sprite = map->Sprites[
                 map->Objects[objCell->m_objectIndex].TypeID];
-            if (!objType->m_isUnderlay)
+            if (!objType->IsUnderlay)
                 continue;
 
             // DC line 6862 retains the canonical hasFlag boundary.
@@ -5296,8 +5296,8 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 
                 sprite->DrawAdvObjWithFlag(
                     frame,
-                    tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                    tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                    tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                    tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                     tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8,
                     g_systemPalette->Palette[64 + owner], false);
@@ -5309,8 +5309,8 @@ void advManager::drawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 
                 sprite->DrawAdvObj(
                     frame,
-                    tilex + (objType->m_width - objCell->m_cellX - 1) * 32,
-                    tiley + (objType->m_height - objCell->m_cellY - 1) * 32,
+                    tilex + (objType->Width - objCell->m_cellX - 1) * 32,
+                    tiley + (objType->Height - objCell->m_cellY - 1) * 32,
                     tilew, tileh, gpWindowManager->screenBitmap,
                     baseX, baseY + 8, false);
             }

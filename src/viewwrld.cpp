@@ -568,7 +568,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     if (!objType->m_drawCells[
                             CObjectType::_getBitPos(objCell->m_cellX,
                                                     objCell->m_cellY)]
-                        || objType->m_isUnderlay)
+                        || objType->IsUnderlay)
                         continue;
 
                     drewSomething = 1;
@@ -585,8 +585,8 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                              + map->Objects[objCell->m_objectIndex]
                                    .m_animationOffset)
                                 % sprPtr->GetNumFrames(0),
-                            (objType->m_width - objCell->m_cellX - 1) * 32,
-                            (objType->m_height - objCell->m_cellY - 1) * 32,
+                            (objType->Width - objCell->m_cellX - 1) * 32,
+                            (objType->Height - objCell->m_cellY - 1) * 32,
                             32, 32, g_memoryBuffer, 0, 0,
                             g_systemPalette->Palette[64 + owner], false);
                     } else {
@@ -595,8 +595,8 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                              + map->Objects[objCell->m_objectIndex]
                                    .m_animationOffset)
                                 % sprPtr->GetNumFrames(0),
-                            (objType->m_width - objCell->m_cellX - 1) * 32,
-                            (objType->m_height - objCell->m_cellY - 1) * 32,
+                            (objType->Width - objCell->m_cellX - 1) * 32,
+                            (objType->Height - objCell->m_cellY - 1) * 32,
                             32, 32, g_memoryBuffer, 0, 0, false);
                     }
                 }
@@ -821,7 +821,7 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
         if (!objType->m_shadowCells[
                 CObjectType::_getBitPos(objCell->m_cellX, objCell->m_cellY)]
-            || objType->m_isUnderlay)
+            || objType->IsUnderlay)
             continue;
 
         drewSomething = 1;
@@ -829,8 +829,8 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
             (animCtr
              + map->Objects[objCell->m_objectIndex].m_animationOffset)
                 % sprPtr->GetNumFrames(0),
-            (objType->m_width - objCell->m_cellX - 1) * 32,
-            (objType->m_height - objCell->m_cellY - 1) * 32,
+            (objType->Width - objCell->m_cellX - 1) * 32,
+            (objType->Height - objCell->m_cellY - 1) * 32,
             32, 32, g_memoryBuffer, 0, 0, false);
     }
 
@@ -1105,7 +1105,7 @@ void advManager::vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
             CSprite* sprPtr = map->Sprites[
                 map->Objects[objCell->m_objectIndex].TypeID];
 
-            if (objType->m_isUnderlay) {
+            if (objType->IsUnderlay) {
                 drewSomething = 1;
 
                 sprPtr->DrawAdvObj(
@@ -1113,8 +1113,8 @@ void advManager::vwDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
                      + map->Objects[objCell->m_objectIndex]
                            .m_animationOffset)
                         % sprPtr->GetNumFrames(0),
-                    (objType->m_width - objCell->m_cellX - 1) * 32,
-                    (objType->m_height - objCell->m_cellY - 1) * 32,
+                    (objType->Width - objCell->m_cellX - 1) * 32,
+                    (objType->Height - objCell->m_cellY - 1) * 32,
                     32, 32, g_memoryBuffer, 0, 0, false);
             }
         }

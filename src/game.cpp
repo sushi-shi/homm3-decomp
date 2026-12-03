@@ -8079,7 +8079,7 @@ void game::convertObject(NewmapCell* tempCell)
             strcpy(tempText,
                    worldMap.findObjectType(MONSTER,
                                                   tempCell->objectIndex)
-                       ->m_imageName.c_str());
+                       ->ImageName.c_str());
             tempCell->m_type = MONSTER;
             type = MONSTER;
             break;
@@ -8100,18 +8100,18 @@ void game::convertObject(NewmapCell* tempCell)
     }
 
     int oldType = objectType->m_objectType;
-    std::string& imageName = objectType->m_imageName;
+    std::string& imageName = objectType->ImageName;
     imageName = tempText;
     objectType->m_objectType = type;
-    objectType->m_extra = tempCell->objectIndex;
+    objectType->Extra = tempCell->objectIndex;
     CSprite* tempSprite =
-        ResourceManager::GetSprite(objectType->m_imageName.c_str());
+        ResourceManager::GetSprite(objectType->ImageName.c_str());
     worldMap.Sprites.push_back(tempSprite);
 
-    for (int vert = 0; vert < objectType->m_height; vert++) {
+    for (int vert = 0; vert < objectType->Height; vert++) {
         if (object->y - vert < 0 || object->y - vert >= MAP_HEIGHT)
             continue;
-        for (int horiz = 0; horiz < objectType->m_width; horiz++) {
+        for (int horiz = 0; horiz < objectType->Width; horiz++) {
             if (object->x - horiz < 0 || object->x - horiz >= MAP_WIDTH)
                 continue;
             NewmapCell* newCell = worldMap.cell(object->x - horiz,
