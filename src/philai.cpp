@@ -707,7 +707,7 @@ static void moveHero(hero* current_hero, unsigned char is_last_hero,
     if (townId != -1) {
         gpGame->getTown(townId);
         if (rv < 75
-            && gpGame->day == philAI::AI_HERO_MOVE_SLEEP_DAY) {
+            && gpGame->day == DAY_OF_WEEK_SUNDAY) {
             current_hero->IsSleeping = 1;
             return;
         }

@@ -244,17 +244,6 @@ enum ERmgMonolithSubtypeLimits {
     RMG_PRE_SOD_MONOLITH_SUBTYPE_COUNT = 3
 };
 
-// Expansion decoration object types; the shared object type enum has no
-// enumerators for them.
-enum ERmgExpansionDecorationType {
-    RMG_OBJECT_DESERT_HILLS        = 206,
-    RMG_OBJECT_DIRT_HILLS          = 207,
-    RMG_OBJECT_GRASS_HILLS         = 208,
-    RMG_OBJECT_ROUGH_HILLS         = 209,
-    RMG_OBJECT_SUBTERRANEAN_ROCKS  = 210,
-    RMG_OBJECT_SWAMP_FOLIAGE       = 211
-};
-
 // Weighted placement counts reach about (count + 1) times the product of a
 // zone's enabled densities; half the s32 range leaves room for their total.
 enum ERmgDensityLimit {
@@ -578,9 +567,9 @@ static const int g_rmgDecorationTypes[45] = {
     TERRAIN_SAND_PIT, TERRAIN_SHRUB, TERRAIN_SKULL, TERRAIN_STALAGMITE,
     TERRAIN_STUMP, TERRAIN_TAR_PIT, TERRAIN_TREE, TERRAIN_VINE,
     TERRAIN_VOLCANIC_VENT, TERRAIN_VOLCANO, TERRAIN_WILLOW_TREE,
-    TERRAIN_YUCCA_TREE, TERRAIN_REEF, RMG_OBJECT_DESERT_HILLS,
-    RMG_OBJECT_DIRT_HILLS, RMG_OBJECT_GRASS_HILLS, RMG_OBJECT_ROUGH_HILLS,
-    RMG_OBJECT_SUBTERRANEAN_ROCKS, RMG_OBJECT_SWAMP_FOLIAGE
+    TERRAIN_YUCCA_TREE, TERRAIN_REEF, TERRAIN_DESERT_HILLS,
+    TERRAIN_DIRT_HILLS, TERRAIN_GRASS_HILLS, TERRAIN_ROUGH_HILLS,
+    TERRAIN_SUBTERRANEAN_ROCKS, TERRAIN_SWAMP_FOLIAGE
 };
 DATA(0x006409A0)
 static const int g_rmgLandRiverDeltaIndex[RMG_CARDINAL_DIRECTION_COUNT] = {2, 0, 3, 1};

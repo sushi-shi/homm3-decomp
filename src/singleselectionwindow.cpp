@@ -803,8 +803,8 @@ public:
         int creature;
         do {
             creature = sRandom(0, 111);
-        } while (creature == WAIT_CREATURE_ARCH_DEVIL
-                 || creature == WAIT_CREATURE_DEVIL);
+        } while (creature == eCreatureArchDevil
+                 || creature == eCreatureDevil);
         setup(text, medFont,
               akCreatureTypeTraits[creature].m_sprite_name, 0);
         doModal(false);

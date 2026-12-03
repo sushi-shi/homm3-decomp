@@ -16,14 +16,6 @@
 const char* getResourceBonusCaption(int townType);
 const char* getResourceBonusDescription(int townType);
 
-// Devil / Arch Devil, ids fixed by army.h's Inferno-run arithmetic
-// (Demon 0x30 opens it, 0x35..0x37 close it); the wait dialog rerolls
-// its random flavor creature past both.
-enum EWaitDialogCreatures {
-    WAIT_CREATURE_DEVIL = 0x36,
-    WAIT_CREATURE_ARCH_DEVIL = 0x37
-};
-
 // The sort columns SortMaps' jump table dispatches (`how`), in the file
 // list's column order. Retail table 0x5852e0 routes 1 to Size and 3 to
 // Players. These values are carried in RS_SORT_MAPS messages.
