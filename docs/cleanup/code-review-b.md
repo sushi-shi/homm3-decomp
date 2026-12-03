@@ -309,7 +309,7 @@ Original bugs marked:
 | Site | Bug |
 | --- | --- |
 | `army.cpp` `enchanterSpellHasTarget` | `targets` never advances: the side's first stack is tested n times |
-| `ai_combat.cpp` `castMassDamageSpell` | the running `value` is not reset, so each stack also takes the previous stack's damage |
+| `ai_combat.cpp` `cast_mass_damage_spell` | the running `value` is not reset, so each stack also takes the previous stack's damage |
 | `viewarmywindow.cpp` `convertID2HelpID` | `SPEED_LABEL_ID` maps to row 7 (remaining health); `SPEED_ID` is 8 |
 | `seerhut.cpp` `TSeerReward::getValue` | the luck arm discards its value and falls into the resource arm |
 | `viewwrld.cpp` `VWDrawGround` | quirk: the entry guard already returned off-map, so the border arm never runs (and tests srcX against `MAP_HEIGHT`) |
@@ -331,7 +331,7 @@ Not applied:
 | `army.cpp` `doAttack(army*, int)` | `m_spellInfluence[59]` is `SPELL_BERSERK` | non-exact (99.96) |
 | `viewarmywindow.cpp` battle constructor | `CAdvPopup(..., 0x12)`, justify 0 | non-exact (99.02) |
 | `seerhut.cpp` `showSkillRequirementsDialog` | `0x1f + i` is `RES_PRIMARY_SKILL_ATTACK + i` | inlined into a lever body (`type_skill_quest::doProgressDialog`) |
-| `ai_combat.cpp` `aiAutoCombat`, `aiValueOfCombat` | `attackerLuck`/`defenderLuck` hold combat modifiers | DC names (`attacker_luck`) |
+| `ai_combat.cpp` `AI_auto_combat`, `AI_value_of_combat` | `attackerLuck`/`defenderLuck` hold combat modifiers | DC names (`attacker_luck`) |
 | `wingraph.cpp`, `drawing.cpp` `DrawFrame` | 800/600 and 800/556 | window.h not visible in wingraph; 556 is the combat area, no name |
 | `armygrp.cpp` | `m_flags & 0x1000`, `& 0x800` spell flags | no names |
 | `event_record.cpp` | boat bit `0x40000` / `>> 18` | header proposal already made |

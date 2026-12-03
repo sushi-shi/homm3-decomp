@@ -537,19 +537,19 @@ Before that correction, `generate-general-melee-boundary-family.py` exhausted
 **12 states / six objects**, all six reproduced, in context
 `7e95efb5c8032fc9c974`. It crossed canonical versus pasted/pinned melee with
 separate/joint zero guards and shared/branch-scoped ratios. Replacing only the
-paste with the DC-proven ordinary call lowered chooseMelee from 90.9329% to
+paste with the DC-proven ordinary call lowered choose_melee from 90.9329% to
 77.6098%; removing only its fence scored zero despite retaining the emitted
 caller. Those results did not refute the source call at DC line 1346.
 
-With native container ownership, the canonical call raises **chooseMelee,
-doGeneralMelee and the two-side getEnchantmentValue to 100%**. One override
-is retired. All 42 chooseMelee CFG blocks agree, and the retained general-melee
-body also matches. Two displayed chooseMelee call-name differences are proved
+With native container ownership, the canonical call raises **choose_melee,
+do_general_melee and the two-side getEnchantmentValue to 100%**. One override
+is retired. All 42 choose_melee CFG blocks agree, and the retained general-melee
+body also matches. Two displayed choose_melee call-name differences are proved
 shared bodies: its 38-byte vector destructor equals retail's widget-vector
 destructor at `0x46a650`, and its three-byte `_Destroy` equals the artifact
 instantiation at `0x404140`. They are not wrong helper calls.
 
-The owner change has real collateral: initializeCreatures falls from 91.9548%
+The owner change has real collateral: initialize_creatures falls from 91.9548%
 to 82.6704%, and the previously exact `_Unguarded_partition` body at `0x427c30`
 is no longer emitted because it expands into the initializer. Its compiler-
 generated claim and historical peak remain; a passing banked-RVA gate does
@@ -560,10 +560,10 @@ remain exact. This must not be hidden as claim removal or a normalization fix.
 states / nine objects**, context `6de4e0a94f21173ed59e`: the force modifier's
 real early initialization and three public sort-argument lifetimes. DC line
 222 and retail's entry argument copy support the declaration initializer;
-it recovers initializeCreatures to **83.4275%**. Direct calls, a vector
+it recovers initialize_creatures to **83.4275%**. Direct calls, a vector
 reference and named iterators score identically.
 `generate-ai-classifier-boundary-family.py` verified all nine parents and extended them with the
-ordinary/inline, const/mutable and original/hoisted `getCatagory` interface.
+ordinary/inline, const/mutable and original/hoisted `get_catagory` interface.
 Context `2027c66d848baf9eadfa` exhausts **72 states / 27 objects** and reproduces
 ten elites per generation. Those declaration choices do not change scores;
 the adopted ordinary const helper follows DC `0x2a52c` in its real source
@@ -591,7 +591,7 @@ comments: class `0x5a07` / field list `0x5a4c` names `current_hero`,
 Those names now own the corresponding `m_` members. The cleanup preserves
 every raw byte and relocation destination in both consumers (77 ai_combat
 sections / 462 destinations). A follow-up public-symbol check corrects the
-initial return-type reading: chooseMelee's `0x5a2b` debug record uses primitive
+initial return-type reading: choose_melee's `0x5a2b` debug record uses primitive
 `0x20` for byte storage, but its decorated public contains `IBA_N` and proves
 `bool`. The byte-return ABI and byte-consuming callers do not distinguish
 these source types. The declaration and definition therefore retain `bool`.
@@ -637,7 +637,7 @@ object. Both old mass fences and the false helper clone are removed.
 
 The remaining castSpell difference is a real nested-boundary mismatch, not
 the old allocator-only diagnosis. Its first mass expansion expands
-`getSpellDamage` where retail calls it and retains `takeDamage` where retail
+`get_spell_damage` where retail calls it and retains `take_damage` where retail
 expands it. The resulting extra branches/frame slot explain the source diff's
 first prologue mismatch. Retail keeps both calls in the second mass expansion.
 The current CFG has 100 blocks / 60 conditionals against 92 / 55 in retail;
@@ -659,7 +659,7 @@ parameters. Retail's two operand homes do not prove that invalid declaration.
 Context `5468aea93d306459a4f1` exhausts/reproduces **eight states / eight objects**,
 also checking ordinary versus inherited-inline mass/enchantment valuation
 definitions. The ordinary definitions are score-flat. Canonical min/max
-preserve every score except getResurrectionValue's 100% → 92.9310% dip.
+preserve every score except get_resurrection_value's 100% → 92.9310% dip.
 Production reproduces the all-canonical corner's 77 sections / 462 relocation
 destinations and the unchanged ai_player object.
 
@@ -675,7 +675,7 @@ Production reproduces the selected 77-section / 462-relocation object; retail
 review confirms nine CFG blocks, four named calls and zero instruction deltas.
 
 `test-ai-mass-damage-boundary.py` extracted both the actual canonical mass loop
-and `takeDamage`; at native `-O0` and `-O2`, 328 stack-array cases check reverse
+and `take_damage`; at native `-O0` and `-O2`, 328 stack-array cases check reverse
 order, the capped loop carry, hero/damage arguments, stack counts and total
 combat value. Six deliberate faults, including the inherited uncapped carry,
 are rejected. `test-ai-resurrection-value.py` checked 3456 bounded input cases,

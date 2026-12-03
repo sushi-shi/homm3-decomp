@@ -3930,7 +3930,7 @@ int advManager::getForceModifier(float strength_ratio)
 }
 
 // `?AI_approximate_strength@@YIJPBVhero@@@Z`.
-long aiApproximateStrength(const hero* current_hero);
+long AI_approximate_strength(const hero* current_hero);
 
 // The Easy-difficulty bonus is the reason `setup.difficulty` is read at
 // all: on difficulty 0 a HUMAN player's diplomacy counts one grade
@@ -3957,7 +3957,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
     }
 
     float strengthRatio =
-        static_cast<float>(aiApproximateStrength(current_hero))
+        static_cast<float>(AI_approximate_strength(current_hero))
         / static_cast<float>(akCreatureTypeTraits[monType].AI_value
                              * numTroops);
     short likeModifier = getLikeModifier(current_hero, monType);
@@ -6166,7 +6166,7 @@ int advManager::doCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
         int winningPlayer;
         int winner;
         NewmapCell* target = gpGame->getCell(point);
-        if (aiQuickCombat(leftHero, rightHero, *rightArmyGroup, rightTown,
+        if (AI_quick_combat(leftHero, rightHero, *rightArmyGroup, rightTown,
                             target))
             winner = 0;
         else

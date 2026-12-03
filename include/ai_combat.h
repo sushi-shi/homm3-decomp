@@ -70,19 +70,19 @@ public:
     type_speed_catagory catagory;  // +0x38
     long value;  // +0x3c
     long total_value;  // +0x40
-    long getSpellDamage(SpellID spell, const hero* casting_hero,
+    long get_spell_damage(SpellID spell, const hero* casting_hero,
                           const hero* target_hero, long damage) const;
 
-    long getEnchantmentValue(type_spell_choice& choice,
+    long get_enchantment_value(type_spell_choice& choice,
                                const hero* casting_hero,
                                const hero* target_hero) const;
-    long getResurrectionValue(type_spell_choice& choice,
+    long get_resurrection_value(type_spell_choice& choice,
                                 const hero* casting_hero) const;
     // Ordinary TU helper, expanded at both Complete call sites.
-    void castEnchantment(long spell_value, unsigned char increase);
-    void castResurrection(type_spell_choice& choice,
+    void cast_enchantment(long spell_value, unsigned char increase);
+    void cast_resurrection(type_spell_choice& choice,
                            const hero* casting_hero);
-    long takeDamage(long damage);
+    long take_damage(long damage);
 
     DC_ADDRESS(0x02c698, 0xa)
     MAC_ADDRESS(0x02a760, 0x20)
@@ -122,7 +122,7 @@ SIZE(type_monster_data, 0x48);
 class type_AI_combat_data {
 public:
     // DC ai_combat.h:245-246, dc 0x2c6a4; retained const mana getter.
-    long getMana() const;
+    long get_mana() const;
     std::vector<type_monster_data> creatures;  // +0x00
     // The battlefield's magic terrain, the value combatManager keeps as
     // m_magicTerrain: set from the cell's special terrain and passed with
@@ -167,117 +167,117 @@ public:
                         double base_modifier, const hero* _enemy_hero,
                         const town* enemy_town, NewmapCell* map_cell);
     type_AI_combat_data(const type_AI_combat_data& __that);
-    void adjustArmy(unsigned char dismiss_hero);
-    void doAftermath(type_AI_combat_data& defender, town* enemy_town);
-    void simulateCombat(type_AI_combat_data& defender);
+    void adjust_army(unsigned char dismiss_hero);
+    void do_aftermath(type_AI_combat_data& defender, town* enemy_town);
+    void simulate_combat(type_AI_combat_data& defender);
 
 protected:
-    void castAreaEffect(type_spell_choice& choice, type_AI_combat_data& defender,
+    void cast_area_effect(type_spell_choice& choice, type_AI_combat_data& defender,
                           long damage, long extra_targets) const;
-    void castChainLightning(type_spell_choice& choice,
+    void cast_chain_lightning(type_spell_choice& choice,
                               type_AI_combat_data& defender, long damage) const;
-    void castDamageSpell(type_spell_choice& choice,
+    void cast_damage_spell(type_spell_choice& choice,
                            type_AI_combat_data& defender) const;
-    void castEnchantment(type_spell_choice& choice, const hero* casting_hero,
+    void cast_enchantment(type_spell_choice& choice, const hero* casting_hero,
                           unsigned char increase);
-    void castEnchantment(type_spell_choice& choice, type_AI_combat_data& defender);
-    void castMassDamageSpell(type_spell_choice& choice,
+    void cast_enchantment(type_spell_choice& choice, type_AI_combat_data& defender);
+    void cast_mass_damage_spell(type_spell_choice& choice,
                                 const hero* casting_hero);
-    void getSummoningValue(type_spell_choice& choice) const;
-    void castSummoning(type_spell_choice& choice);
-    void castSpell(type_AI_combat_data& defender, type_speed_catagory round);
-    void castSpells(type_AI_combat_data& defender, type_speed_catagory round);
-    void checkWallArcheryPenalty(const town* enemy_town);
-    bool chooseMelee(const type_AI_combat_data& enemy,
+    void get_summoning_value(type_spell_choice& choice) const;
+    void cast_summoning(type_spell_choice& choice);
+    void cast_spell(type_AI_combat_data& defender, type_speed_catagory round);
+    void cast_spells(type_AI_combat_data& defender, type_speed_catagory round);
+    void check_wall_archery_penalty(const town* enemy_town);
+    bool choose_melee(const type_AI_combat_data& enemy,
                       type_speed_catagory current_round) const;
-    void doMeleeCombat(type_speed_catagory attacker_speed,
+    void do_melee_combat(type_speed_catagory attacker_speed,
                          type_AI_combat_data& defender);
-    void doMeleeCombat(type_AI_combat_data& defender);
-    void doGeneralMelee(type_AI_combat_data& defender);
-    void doRangedCombat(type_AI_combat_data& defender);
-    void getAreaValue(type_spell_choice& choice,
+    void do_melee_combat(type_AI_combat_data& defender);
+    void do_general_melee(type_AI_combat_data& defender);
+    void do_ranged_combat(type_AI_combat_data& defender);
+    void get_area_value(type_spell_choice& choice,
                         const type_AI_combat_data& defender,
                         long damage, long extra_targets) const;
-    armyGroup* getArmy() const;
+    armyGroup* get_army() const;
 
 public:
     // DC ai_combat.h:255-256, 0x2c6ac: load this+24 and return. Retail
-    // expands the corresponding this+0x1c load in chooseMelee. Vector
+    // expands the corresponding this+0x1c load in choose_melee. Vector
     // cardinality is creatures.size(), not this game accessor.
-    long getTotal() const;
+    long get_total() const;
 
 protected:
-    long getAttack(type_speed_catagory speed_limit,
+    long get_attack(type_speed_catagory speed_limit,
                     unsigned char shooters_blocked) const;
-    void getDamageSpellValue(type_spell_choice& choice,
+    void get_damage_spell_value(type_spell_choice& choice,
                                 const type_AI_combat_data& defender) const;
-    type_speed_catagory getCatagory(TCreatureType creature, long speed) const;
-    void getChainLightningValue(type_spell_choice& choice,
+    type_speed_catagory get_catagory(TCreatureType creature, long speed) const;
+    void get_chain_lightning_value(type_spell_choice& choice,
                                    const type_AI_combat_data& defender,
                                    long damage) const;
-    void getEnchantmentValue(type_spell_choice& choice,
+    void get_enchantment_value(type_spell_choice& choice,
                                const hero* casting_hero) const;
-    void getEnchantmentValue(type_spell_choice& choice,
+    void get_enchantment_value(type_spell_choice& choice,
                                type_AI_combat_data& defender) const;
-    long getFastestSpeed() const;
-    long getFinalMeleeValue() const;
-    hero* getHero() const;
-    long getMassDamageValue(type_spell_choice& choice,
+    long get_fastest_speed() const;
+    long get_final_melee_value() const;
+    hero* get_hero() const;
+    long get_mass_damage_value(type_spell_choice& choice,
                                const hero* casting_hero) const;
-    void getMassDamageValue(type_spell_choice& choice,
+    void get_mass_damage_value(type_spell_choice& choice,
                                type_AI_combat_data& defender) const;
-    long getNextChainLightningTarget(long excluded,
+    long get_next_chain_lightning_target(long excluded,
                                          const type_AI_combat_data& defender,
                                          long start, long damage) const;
-    unsigned char hasCreature(TCreatureType creature) const;
-    long inflictCatagoryDamage(long damage, type_speed_catagory catagory);
-    void inflictDamage(long damage, long blocker_speed);
-    long inflictMeleeDamage(long damage, long start, long speed_limit);
-    void initializeCreatures(double base_modifier, const hero* enemy_hero);
+    unsigned char has_creature(TCreatureType creature) const;
+    long inflict_catagory_damage(long damage, type_speed_catagory catagory);
+    void inflict_damage(long damage, long blocker_speed);
+    long inflict_melee_damage(long damage, long start, long speed_limit);
+    void initialize_creatures(double base_modifier, const hero* enemy_hero);
     void kill();
 };
 
 // Getter body order recorded at ai_combat.h:245, 250, 255 and 260.
 DC_ADDRESS(0x02c6a4, 0x4)
-inline long type_AI_combat_data::getMana() const
+inline long type_AI_combat_data::get_mana() const
 {
     return mana;
 }
 
 DC_ADDRESS(0x02c6a8, 0x4)
-inline armyGroup* type_AI_combat_data::getArmy() const
+inline armyGroup* type_AI_combat_data::get_army() const
 {
     return current_army;
 }
 
 DC_ADDRESS(0x02c6ac, 0x4)
-inline long type_AI_combat_data::getTotal() const
+inline long type_AI_combat_data::get_total() const
 {
     return total_combat_value;
 }
 
 DC_ADDRESS(0x02c6b0, 0x4)
-inline hero* type_AI_combat_data::getHero() const
+inline hero* type_AI_combat_data::get_hero() const
 {
     return current_hero;
 }
 
-bool aiQuickCombat(hero* attacking_hero, hero* defending_hero,
+bool AI_quick_combat(hero* attacking_hero, hero* defending_hero,
                               armyGroup& defending_army, town* defending_town,
                               NewmapCell* cell);
-void aiAutoCombat(hero* attacking_hero, hero* defending_hero,
+void AI_auto_combat(hero* attacking_hero, hero* defending_hero,
                     armyGroup& attacking_army, armyGroup& defending_army,
                     const town* defending_town, NewmapCell* cell);
-long aiValueOfCombat(const hero* attacking_hero,
+long AI_value_of_combat(const hero* attacking_hero,
                         const hero* defending_hero,
                         const armyGroup& defending_army,
                         const town* defending_town,
                         NewmapCell* cell);
 
-long aiValueOfCombat(const hero* attacking_hero, TCreatureType type, long size,
+long AI_value_of_combat(const hero* attacking_hero, TCreatureType type, long size,
                      NewmapCell* cell);
 
-long aiApproximateStrength(const hero* current_hero);
-long aiApproximateStrength(const hero* current_hero, const armyGroup& current_army);
+long AI_approximate_strength(const hero* current_hero);
+long AI_approximate_strength(const hero* current_hero, const armyGroup& current_army);
 
 #endif  /* HOMM3_AI_COMBAT_H */

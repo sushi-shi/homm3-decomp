@@ -772,7 +772,7 @@ enum ESpellTraitFlags {
     // The AI's class of the spell, one bit of 15..20 per spell. Both
     // appraisers switch on `m_flags & SPELL_FLAG_AI_CLASS_MASK`:
     // type_spellvalue::getRawSpellValue (0x5273d0) picks one valuation per
-    // class, and type_AI_combat_data::castSpell picks the quick-combat
+    // class, and type_AI_combat_data::cast_spell picks the quick-combat
     // cast (it has no arm for SPECIAL). DAMAGE_ONCE is a damage spell
     // counted for one cast only: quick combat casts it in the opening
     // round. Names are role-derived from those arms; the values are retail

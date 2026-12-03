@@ -324,9 +324,9 @@ static unsigned char canTakeTown(const hero* attacking_hero, const town* defendi
                                  defending_town, cell);
     type_AI_combat_data defender(NULL, &defendingArmy, 0.75, attacking_hero, NULL,
                                  cell);
-    attacker.simulateCombat(defender);
+    attacker.simulate_combat(defender);
     // Dreamcast ai_player.cpp:82 calls the canonical combat-value accessor.
-    return attacker.getTotal() > 0;
+    return attacker.get_total() > 0;
 }
 
 // Original: type_town_threat_checker::is_marked; ai_player.cpp:179
@@ -2814,7 +2814,7 @@ MAC_ADDRESS(0x031500, 0x1f4)
 static void markDangerZones(const hero* our_hero, hero* enemy_hero,
                             long* danger_zones)
 {
-    long value = aiValueOfCombat(
+    long value = AI_value_of_combat(
         our_hero, enemy_hero, enemy_hero->heroArmy, NULL, NULL);
     if (value < 0) {
         int mobility = enemy_hero->getMobility() + 300;

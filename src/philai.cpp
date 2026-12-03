@@ -73,7 +73,7 @@ long type_AI_creature_swapper::getSwapValue(
     const hero* currentHero, const armyGroup* sourceArmy,
     const hero* secondHero, unsigned char newHasAngelicAlliance);
 
-long aiValueOfCombat(const hero* attacking_hero, const hero* defending_hero,
+long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
     const armyGroup& defending_army, const town* defending_town,
     NewmapCell* cell);
 static long valueOfReinforcing(hero* current_hero, town* current_town,
@@ -898,7 +898,7 @@ static inline int valueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
     if (info->isDefendedArtifact()) {
         armyGroup monsters(info->getArtifactDefender(),
                            info->m_artifactInfo.guard_qty);
-        return aiValueOfCombat(current_hero, NULL, monsters, NULL, cell) + value;
+        return AI_value_of_combat(current_hero, NULL, monsters, NULL, cell) + value;
     }
 
     switch (info->getArtifactPrice()) {
@@ -951,7 +951,7 @@ static inline int valueOfBlackBox(const hero* current_hero, NewmapCell* cell)
     BlackBoxData* blackBox = cell->getBlackBox();
 
     if (blackBox->HasCustomGuardians) {
-        value = aiValueOfCombat(
+        value = AI_value_of_combat(
             current_hero, NULL, blackBox->Guardians, NULL, cell);
     }
 
@@ -1025,7 +1025,7 @@ static long valueOfBank(const hero* current_hero, NewmapCell* cell)
     if (cell->m_extraInfo & 0x2000000)
         return 0;
 
-    value = aiValueOfCombat(current_hero, NULL, bank.guards, NULL, cell);
+    value = AI_value_of_combat(current_hero, NULL, bank.guards, NULL, cell);
     if (value <= -500000000)
         return value;
 
@@ -1097,7 +1097,7 @@ static long valueOfGarrison(const hero* current_hero, NewmapCell* cell)
     if (gpGame->onSameTeam(currentGarrison->playerOwner,
                            current_hero->playerOwner))
         return 0;
-    return aiValueOfCombat(
+    return AI_value_of_combat(
         current_hero, NULL, currentGarrison->garrisonArmy, NULL, cell);
 }
 
@@ -1199,7 +1199,7 @@ static long valueOfHeroEvent(const hero* current_hero,
             return 0;
 
         short townId = static_cast<short>(gpGame->getTownId(x, y, z));
-        long value = aiValueOfCombat(
+        long value = AI_value_of_combat(
             current_hero, secondHero, secondHero->heroArmy, NULL, cell);
         if (move_cost <= current_hero->currMobility)
             value = static_cast<long>(
@@ -2792,7 +2792,7 @@ unsigned char aiBribeMonsters(const hero* current_hero, NewmapCell* cell,
     playerData* player = current_hero->getPlayer();
     long bribeWorth = static_cast<long>(monsterArmy.get_AI_value()
         - gold_cost * player->ai.resource_value[GOLD]);
-    long fightWorth = aiValueOfCombat(current_hero, NULL, monsterArmy, NULL, cell);
+    long fightWorth = AI_value_of_combat(current_hero, NULL, monsterArmy, NULL, cell);
     return bribeWorth > fightWorth;
 }
 
@@ -2857,7 +2857,7 @@ static long valueOfCustomItem(const hero* current_hero, NewmapCell* cell, long i
 {
     TreasureData* treasure = gpAdvManager->getTreasureData(cell);
     if (treasure->HasCustomGuardians)
-        return aiValueOfCombat(current_hero, NULL, treasure->Guardians, NULL, cell)
+        return AI_value_of_combat(current_hero, NULL, treasure->Guardians, NULL, cell)
             + item_value;
     return item_value;
 }
@@ -2906,7 +2906,7 @@ static int valueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
         return 0;
     if (currentGenerator.getOwner() != g_netLocalGamePos
         && currentGenerator.guards.HasCreatures()) {
-        value = aiValueOfCombat(current_hero, NULL,
+        value = AI_value_of_combat(current_hero, NULL,
                                    currentGenerator.guards, NULL, cell);
     }
 
@@ -2958,7 +2958,7 @@ static long valueOfEnemyTown(const hero* current_hero, const town* enemy_town, s
         defendingHero = gpGame->getHero(enemy_town->garrisonHero);
 
     long townValue = 0;
-    long combatValue = aiValueOfCombat(
+    long combatValue = AI_value_of_combat(
         current_hero, defendingHero, enemy_town->getArmy(), enemy_town,
         cell);
     if (combatValue <= -500000000) {
@@ -3045,7 +3045,7 @@ static int valueOfMine(const hero* current_hero, NewmapCell* cell)
         return 0;
 
     if (currentMine->m_guards.HasCreatures()) {
-        value = aiValueOfCombat(current_hero, NULL, currentMine->m_guards, NULL,
+        value = AI_value_of_combat(current_hero, NULL, currentMine->m_guards, NULL,
                                    cell);
         if (value <= -500000000)
             return value;
@@ -3075,7 +3075,7 @@ static long valueOfMonsters(const hero* current_hero, NewmapCell* cell, type_poi
     TCreatureType type = TCreatureType(typedCreature);
     armyGroup monsters(type,
         static_cast<unsigned short>(cell->m_extraInfo) & 0xfff);
-    long value = aiValueOfCombat(current_hero, NULL, monsters, NULL, cell);
+    long value = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
     if (value <= -500000000)
         return value;
 
@@ -3167,7 +3167,7 @@ static long valueOfPyramid(const hero* current_hero, NewmapCell* cell)
         value = value / count;
     }
 
-    return aiValueOfCombat(current_hero, NULL, guardians, NULL, cell) + value;
+    return AI_value_of_combat(current_hero, NULL, guardians, NULL, cell) + value;
 }
 
 VA(0x0052a510, 0xdf)
@@ -3248,7 +3248,7 @@ static long valueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
         TreasureData* treasure = gpAdvManager->getTreasureData(cell);
         amount = cell->m_extraInfo & 0x7ffff;
         if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies())
-            combatValue = aiValueOfCombat(current_hero, NULL,
+            combatValue = AI_value_of_combat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     }
     if (resourceType == GOLD)
@@ -3287,7 +3287,7 @@ static int valueOfScroll(const hero* current_hero, NewmapCell* cell)
         spell = cell->m_extraInfo & 0xff;
         if (treasure->HasCustomGuardians
                 && treasure->Guardians.GetNumArmies() != 0)
-            value += aiValueOfCombat(current_hero, NULL,
+            value += AI_value_of_combat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     } else
         spell = cell->m_extraInfo;
@@ -3367,7 +3367,7 @@ static long valueOfTown(const hero* current_hero, int x, int y, int z, short mov
         if (currentTown->occupyingHero >= 0) {
             hero* visitingHero =
                 gpGame->getHero(currentTown->occupyingHero);
-            aiValueOfCombat(current_hero, visitingHero,
+            AI_value_of_combat(current_hero, visitingHero,
                                visitingHero->heroArmy, NULL, cell);
         }
         return valueOfEnemyTown(current_hero, currentTown, move_cost,

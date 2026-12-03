@@ -1118,7 +1118,7 @@ type_monster_data	m_rangedModifier	ranged_modifier	normalized	renamed	DC CodeVie
 type_monster_data	m_speed	speed	normalized	renamed	DC CodeView member list of type_monster_data	include/ai_combat.h:63	2	1	
 type_monster_data	m_totalValue	total_value	normalized	renamed	DC CodeView member list of type_monster_data	include/ai_combat.h:73	21	1	
 type_monster_data	m_type	type	normalized	renamed	DC CodeView member list of type_monster_data	include/ai_combat.h:60	7	1	
-type_monster_data	m_value	value	normalized	renamed	DC CodeView member list of type_monster_data	include/ai_combat.h:72	16	2	local/param value in type_monster_data::getEnchantmentValue; local/param value in type_monster_data::getResurrectionValue; references other value in type_monster_data::getEnchantmentValue; references other value in type_monster_data::getResurrectionValue
+type_monster_data	m_value	value	normalized	renamed	DC CodeView member list of type_monster_data	include/ai_combat.h:72	16	2	local/param value in type_monster_data::get_enchantment_value; local/param value in type_monster_data::get_resurrection_value; references other value in type_monster_data::get_enchantment_value; references other value in type_monster_data::get_resurrection_value
 type_obscuring_object	m_extraInfo	extra_info	normalized	renamed	DC CodeView member list of type_obscuring_object	include/hero.h:168	15	2	
 type_obscuring_object	m_obscuredLocation	obscured_location	normalized	renamed	DC CodeView member list of type_obscuring_object	include/hero.h:90	9	1	
 type_obscuring_object	m_valid	valid	normalized	renamed	DC CodeView member list of type_obscuring_object	include/hero.h:89	21	2	

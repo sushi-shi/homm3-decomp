@@ -758,8 +758,8 @@ void startMouseThread();
 void stopMouseThread();
 // ai_combat.h owns this pair; this compiland needs nothing else out of it.
 // SetupThievesGuild and GetCategoryStats rank heroes with it.
-long aiApproximateStrength(const hero* current_hero);
-long aiApproximateStrength(const hero* current_hero,
+long AI_approximate_strength(const hero* current_hero);
+long AI_approximate_strength(const hero* current_hero,
                              const armyGroup& current_army);
 // The scoreboard's statistics pair, defined (with their claims) after
 // SetupThievesGuild in link order; declared here so the builder above
@@ -8144,7 +8144,7 @@ void TThievesGuildWindow::setupThievesGuild(int iThievesGuilds)
         iBestHeroValue = 0;
         for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
             hero* h = gpGame->getHero(gpGame->player[playerIndex].heroes[i]);
-            long strength = aiApproximateStrength(h);
+            long strength = AI_approximate_strength(h);
             if (strength > iBestHeroValue) {
                 iBestHeroValue = strength;
                 iBestHero = h;
@@ -8322,13 +8322,13 @@ void getCategoryStats(int whichCat, long* value, signed char* index)
             case TG_STAT_ARMY_STRENGTH: {
                 long strength = 0;
                 for (int h = 0; h < gpGame->player[i].numHeroes; h++) {
-                    strength += aiApproximateStrength(
+                    strength += AI_approximate_strength(
                         gpGame->getHero(gpGame->player[i].heroes[h]));
                 }
                 for (int t = 0; t < gpGame->player[i].numTowns; t++) {
                     town* thisTown = gpGame->getTown(gpGame->player[i].towns[t]);
                     if (thisTown->hasGarrison())
-                        strength += aiApproximateStrength(NULL, thisTown->getArmy());
+                        strength += AI_approximate_strength(NULL, thisTown->getArmy());
                 }
                 value[i] = strength;
                 break;

@@ -325,12 +325,12 @@ AI castSpell (0x425bd0) closes from 86.7910% when its pasted resurrection
 valuation loop returns to the ordinary, const getSummoningValue helper
 called at DC1033. This reduces the caller's expansion budget and restores
 both unrelated mass-damage call decisions. The full restoration also keeps
-DC988's SpellIsAvailable and DC1072's castSummoning calls. All 23 named
+DC988's SpellIsAvailable and DC1072's cast_summoning calls. All 23 named
 retail calls then occur at the same offsets, with every sibling score in
 ai_combat and ai_player unchanged.
 
 Eighteen source states produce eighteen objects and ten reproduced finalists.
-Restoring only castSummoning lowers the caller to 79.8398% with a range
+Restoring only cast_summoning lowers the caller to 79.8398% with a range
 guard or 79.8008% with a switch; restoring the value helper alone or both
 helpers reaches exact. Both complete DC switches and equivalent ranges
 work, so retain the evidenced switches and all three calls. The earlier
@@ -338,7 +338,7 @@ mass-helper and Familiar-helper families had exhausted local alternatives
 without finding this separate source boundary. A nonlocal pasted helper
 can be the cause of apparently unrelated nested inline decisions.
 
-AI initializeCreatures (0x424120) reaches exact by recovering two source
+AI initialize_creatures (0x424120) reaches exact by recovering two source
 bindings and correcting one value. DC283 computes speed before the unit
 stores and preserves it through the classifier call; DC284 captures the
 attribute flags for the later ranged branches. Retail independently keeps
@@ -355,14 +355,14 @@ are exact. The separate coverage audit accounts for every retail body and
 flanking gap, plus the expanded, dropped and library-only Dreamcast records;
 the owning source records that function-coverage closure.
 
-AI doAftermath (0x426ee0) demonstrates why linkage must accompany a recovered
+AI do_aftermath (0x426ee0) demonstrates why linkage must accompany a recovered
 helper boundary. Dreamcast marks do_eagle_eye static. Restoring that ordinary
 static helper and its two SpellIsAvailable calls preserves the exact caller;
 the older forced-inline failure did not justify a pasted body. Seven source
 states emit five reproduced objects: ordered guards with either a break or
 first-success return remain exact, while one combined condition gives
 89.0061%. The helper stays static and has no retained retail body. Restoring
-the reference-qualified AI interfaces and canonical getTotal, getMana and
+the reference-qualified AI interfaces and canonical get_total, get_mana and
 valueOfExperience calls also preserves all current scores, including callers
 in events, command and townmgr.
 

@@ -7423,7 +7423,7 @@ void advManager::garrisonQuickView(int id, int x, int y)
 
 // The strength appraisal, declared file-locally (the events.cpp/townmgr.cpp
 // precedent for ai_combat.obj's address).
-long aiApproximateStrength(const hero* current_hero);
+long AI_approximate_strength(const hero* current_hero);
 
 VA(0x00417150, 0x2C9)
 DC_ADDRESS(0x019e80, 0x3b0)
@@ -7453,7 +7453,7 @@ void advManager::monsterQuickView(const NewmapCell* cell, int cellx, int celly)
             int like = getLikeModifier(currHero, type);
             const int diplomacy = currHero->getSecondarySkill(eSecSkillDiplomacy);
             const float strengthRatio =
-                static_cast<float>(aiApproximateStrength(currHero))
+                static_cast<float>(AI_approximate_strength(currHero))
                 / static_cast<float>(akCreatureTypeTraits[type].AI_value
                                      * count);
             int force = getForceModifier(strengthRatio);

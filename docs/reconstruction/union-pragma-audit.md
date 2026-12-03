@@ -1039,16 +1039,16 @@ for the signed-loop residual and shared-COMDAT qualification.
 Native AI combat ownership retires all **three ai_combat overrides**: the
 general-melee call replaces a fenced pasted copy, and one correct ordinary
 mass-damage helper replaces two fenced caller-specific versions. The native
-vector copy/size claims now have their actual STL owners; `getTotal` returns
+vector copy/size claims now have their actual STL owners; `get_total` returns
 combat value instead of a falsely identified vector length. The ordinary
 Familiar predicate, const valuation interfaces and canonical value-returning
 min/max are restored too. See the
 [container/melee controls](../vc6/source-families.md#ai-combat-container-ownership-and-canonical-melee)
 and [mass/value controls](../vc6/source-families.md#ai-mass-damage-familiar-predicate-and-value-wrapper-boundaries).
 
-chooseMelee, doGeneralMelee and two-side getEnchantmentValue become exact.
-getResurrectionValue's initial min-wrapper dip is recovered to 100% with a
-named capped value. Real residuals remain: initializeCreatures is 83.4275%
+choose_melee, do_general_melee and two-side getEnchantmentValue become exact.
+get_resurrection_value's initial min-wrapper dip is recovered to 100% with a
+named capped value. Real residuals remain: initialize_creatures is 83.4275%
 against its old 91.9548% HIST, its retained `_Unguarded_partition` body is
 currently absent, and corrected/unpinned castSpell is 86.7910% against the
 incorrect-dataflow version's 93.0273% HIST. No body/claim disappearance is

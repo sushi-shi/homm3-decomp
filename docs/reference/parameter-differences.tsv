@@ -180,7 +180,7 @@ cppMax	include/DC_precompiledheaders.h:11	0x20d04	types	const int &_X, const int
 cppMin	include/DC_precompiledheaders.h:22	0x3b88	types	const int &_X, const int &_Y	const T & left, const T & right
 cppMin	include/DC_precompiledheaders.h:22	0x4d044	types	const double &_X, const double &_Y	const T & left, const T & right
 create_AI_puzzle_map	src/puzzlewindow.cpp:442	0x115944	types	long player, unsigned char *visible, long puzzle_x, long puzzle_y, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, unsigned char * visible, long puzzleX, long puzzleY, type_AI_puzzle_tile (&)[19][17] puzzleMap
-createSkeletons	src/ai_combat.cpp:1215	0x2bd6c	types	const hero *current_hero, short amount, armyGroup &destination	const hero * currentHero, const armyGroup * deadArmy, armyGroup & destination
+create_skeletons	src/ai_combat.cpp:1215	0x2bd6c	types	const hero *current_hero, short amount, armyGroup &destination	const hero * currentHero, const armyGroup * deadArmy, armyGroup & destination
 DDBlit	src/wingraph.cpp:279	0x199170	types	IDirectDrawSurface4 *dst_surface, const tagRECT &udst_rect, IDirectDrawSurface4 *src_surface, const tagRECT &usrc_rect, unsigned long flags	IDirectDrawSurface * dstSurface, const tagRECT & dstRect, IDirectDrawSurface * srcSurface, const tagRECT & srcRect, unsigned long flags
 DDCreateSurface	src/wingraph.cpp:438	0x1992b0	count	unsigned long width, unsigned long height, int bPrimary, IDirectDrawSurface4 **oldsurface	unsigned long width, unsigned long height, int primary
 doFreelancersGuild	src/tradpost.cpp:1397	0x188518	count		town * currentTown

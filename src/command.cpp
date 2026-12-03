@@ -1202,7 +1202,7 @@ void combatManager::auto_resolve_combat()
     // ai_combat.cpp's free function is __fastcall; its one-use declaration
     // stays at block scope (a file-scope declarator changes command.obj's
     // GetCommand).
-    void aiAutoCombat(hero* attacking_hero, hero* defending_hero,
+    void AI_auto_combat(hero* attacking_hero, hero* defending_hero,
                         armyGroup& attacking_army, armyGroup& defending_army,
                         const town* defending_town, NewmapCell* cell);
 
@@ -1211,7 +1211,7 @@ void combatManager::auto_resolve_combat()
     for (side = 0; side < 2; side++)
         localArmies[side] = *ArmyGroups[side];
 
-    aiAutoCombat(Heroes[0], Heroes[1], localArmies[0], localArmies[1],
+    AI_auto_combat(Heroes[0], Heroes[1], localArmies[0], localArmies[1],
                    combatTown, EventCell);
 
     for (side = 0; side < 2; side++) {
