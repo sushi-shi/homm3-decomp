@@ -13,16 +13,7 @@ unit	name	bytes	reason
 *	?get@?$TRefCountingPtr@VTTeamInfo@@@@QAEPAVTTeamInfo@@XZ	22	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
 *	?insert@?$map@IVTMapObjectRef@@U?$less@I@std@@V?$allocator@VTMapObjectRef@@@3@@std@@QAE?AU?$pair@Viterator@?$_Tree@IU?$pair@$$CBIVTMapObjectRef@@@std@@U_Kfn@?$map@IVTMapObjectRef@@U?$less@I@std@@V?$allocator@VTMapObjectRef@@@3@@2@U?$less@I@2@V?$allocator@VTMapObjectRef@@@2@@std@@_N@2@ABU?$pair@$$CBIVTMapObjectRef@@@2@@Z	40	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
 *	?isRecommendedTerrain@TObjectType@@QBE_NH@Z	48	first editor link: a header COMDAT body the image's placements do not name (no retail identity in this image)
-Army	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 ArmyDlg	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-DIBSection	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-EditArtifactDlg	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-EditCreatureStackDlg	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-EditQuestDlg	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-EditTimedEventGeneralPage	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-EditTimedEventResourcesPage	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-EditTimedEventSheet	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-EraseToolkit	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 FindDlg	??0TArtifactPattern@?%anon@@QAE@H@Z	44	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 FindDlg	??0TCreatureBankPattern@?%anon@@QAE@H@Z	37	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 FindDlg	??0TCreaturePattern@?%anon@@QAE@H@Z	45	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
@@ -113,16 +104,13 @@ GUIGameObject	??_ETGUIPrison@?%anon@@UAEPAXI@Z	49	first editor link: an anonymou
 GUIGameObject	??_ETGUIRandomHero@?%anon@@UAEPAXI@Z	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 GUIGameObject	??_ETGUITown@?%anon@@UAEPAXI@Z	49	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 GameMap	??0?$_Tree@HU?$pair@$$CBHPBUTCappedObjectTypeInfo@?%anon@@@std@@U_Kfn@?$map@HPBUTCappedObjectTypeInfo@?%anon@@U?$less@H@std@@V?$allocator@PBUTCappedObjectTypeInfo@?%anon@@@4@@2@U?$less@H@2@V?$allocator@PBUTCappedObjectTypeInfo@?%anon@@@2@@std@@QAE@ABU?$less@H@1@_NABV?$allocator@PBUTCappedObjectTypeInfo@?%anon@@@1@@Z	38	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+GameMap	??1?$TLossConditionRHSEquivalencyTester@VTLCLoseHero@@@?%anon@@UAE@XZ	7	link on lane C's includes: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 GameMap	??_E?$TLossConditionRHSEquivalencyTester@VTLCLoseHero@@@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 GameMap	??_E?$TVictoryConditionRHSEquivalencyTester@VTVCAccumulateCreature@@@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 GameMap	_$E*	10	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-GameMapMask	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-GameResource	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 Hero	_$E*	22	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-HeroPropsSecSkillsPage	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-HeroPrototypePropsGeneralPage	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-MFCFileBuf	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 MapDoc	??1TStreamBufFile@?%anon@@UAE@XZ	7	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapDoc	??_ETRepaintMapOp@?%anon@@UAEPAXI@Z	28	link on lane C's includes: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapDoc	??_ETStreamBufFile@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapDoc	??_ETTheObjectFactory@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapDoc	_$E*	32	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
@@ -131,7 +119,7 @@ MapEditor	??1TSplashWnd@?%anon@@UAE@XZ	67	first editor link: an anonymous-namesp
 MapEditor	??_ETMapDocTemplate@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapEditor	??_ETSplashWnd@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapEditorText	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-MapSpecsGeneralPage	??_ETRepaintMapOp@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
+MapSpecsArtifactsPage	_$E*	28	link on lane C's includes: the `<string>` guard (`std::ctype<unsigned short>::id`, 28 B); retail's object runs the same body, but its atexit target is the empty `ret` ICF keeps (retail 0x45f6da, the candidate another copy), so the pair fails on that relocation: ICF representative, not object content
 MapSpecsLossCondPage	??1TTimeExpiresDlg@?%anon@@UAE@XZ	53	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapSpecsLossCondPage	??_ETLoseHeroDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapSpecsLossCondPage	??_ETLoseTownDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
@@ -149,58 +137,44 @@ MapSpecsVictoryCondPage	??_ETTransportArtifactDlg@?%anon@@UAEPAXI@Z	28	first edi
 MapSpecsVictoryCondPage	??_ETUpgradeTownDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapView	??_ETMapValidationDlg@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 MapViewingWnd	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-MemoryDC	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 MiniMapWnd	_$E*	16	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 ObjectSpecializations	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 ObjectSprites	_$E*	556	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-ObstacleToolkit	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-PannerCtrl	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-Player	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-PrimarySkillTraits	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-RandomCreatureTraits	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-ResourceQuantities	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 ResourceQuantitiesDlg	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-RiverToolkit	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-Rumor	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-SelectArtifactDlg	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-SkillMasteryTraits	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-TerrainToolkit	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 TileHRuler	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 TilePoint	_$E*	110	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 TileVRuler	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-ToolkitBase	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 TownPropsBuildingsPage	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-TownTypeTraits	_$E*	1276	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
 VictoryCondition	_$E*	468	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-WorldDirections	_$E*	440	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 artifact	_$E*	975	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-csequence	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
-csprite	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+auxdata	_$E*	32	link on lane C's includes: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+csequence	_$E*	48	editor link: the `<string>` guard (`std::ctype<unsigned short>::id`) ending the object; retail's Libraries archive runs it only in gamecontext, lodfile and textresource: object content (which members reach `<string>`)
+csprite	_$E*	48	editor link: the `<string>` guard (`std::ctype<unsigned short>::id`) ending the object; retail's Libraries archive runs it only in gamecontext, lodfile and textresource: object content (which members reach `<string>`)
 dockstat	_$E*	16	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
 except	_$E*	64	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
-font	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+font	_$E*	48	editor link: the `<string>` guard (`std::ctype<unsigned short>::id`) ending the object; retail's Libraries archive runs it only in gamecontext, lodfile and textresource: object content (which members reach `<string>`)
 gamecontext	_$E*	352	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-iostream	_$E*	42	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
 locale	_$E*	42	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
-lodfile	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+lodfile	_$E*	48	editor link: the `<string>` guard (`std::ctype<unsigned short>::id`) ending the object; retail's object runs the same guard body, but its atexit target is the empty `ret` that ICF keeps, a different copy in retail, so the pair fails on that relocation: ICF representative, not object content
 objecttype	??1TAllTerrainSlotTraits@?%anon@@UAE@XZ	7	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 objecttype	??_ETAllTerrainSlotTraits@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 objecttype	_$E*	677	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 oledata	_$E*	32	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
 oleinit	_$E*	15	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
-palette	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
+palette	_$E*	48	editor link: the `<string>` guard (`std::ctype<unsigned short>::id`) ending the object; retail's Libraries archive runs it only in gamecontext, lodfile and textresource: object content (which members reach `<string>`)
 random_object_placer	??_Et_random_object_placer@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
-resource	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
+resource	_$E*	48	editor link: the `<string>` guard (`std::ctype<unsigned short>::id`) ending the object; retail's Libraries archive runs it only in gamecontext, lodfile and textresource: object content (which members reach `<string>`)
 resourcemanager	??_Et_lod_file_adapter@?%anon@ResourceManager@@UAEPAXI@Z	32	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
-rmg	_$E*	207	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
+rmg	_$E*	116	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 rmg_river	_$E*	28	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 rmg_road	_$E*	67	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
 rmg_terrain	??_ETNormalTerrainTypeTraits@?%anon@@UAEPAXI@Z	28	first editor link: an anonymous-namespace class's compiler-generated destructor the image's placements do not name
 rmg_terrain	_$E*	1	first editor link: dynamic initializers without a retail counterpart in the object's range (`--detail initializers`): object content
-sample	_$E*	1168	first editor link: the ten `terrain.h` mask initializers and the `<string>` guard; retail's object runs neither: object content (its includes)
-textresource	_$E*	48	first editor link: the `<string>` guard (`std::ctype<wchar_t>::id`) ending the object; retail's object runs none: object content (which objects reached `<string>`)
-wincore	_$E*	49	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+sample	_$E*	48	editor link: the `<string>` guard (`std::ctype<unsigned short>::id`) ending the object; retail's Libraries archive runs it only in gamecontext, lodfile and textresource: object content (which members reach `<string>`)
+textresource	_$E*	48	editor link: the `<string>` guard (`std::ctype<unsigned short>::id`) ending the object; retail's object runs the same guard body, but its atexit target is the empty `ret` that ICF keeps, a different copy in retail, so the pair fails on that relocation: ICF representative, not object content
+wincore	_$E*	267	link on lane C's includes: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
 winctrl2	_$E*	49	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
 winctrl3	_$E*	32	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
 wingdi	_$E*	162	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
+wiostrea	_$E*	288	link on lane C's includes: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)
 xlocale	_$E*	33	first editor link: a library member's initializers (MFC/LIBCPMT): no retail table entry pairs inside its retail range (`--detail initializers`)

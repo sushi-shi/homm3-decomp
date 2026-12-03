@@ -3,12 +3,12 @@
 # moves closer to retail, never raise it to admit a regression.
 region	count
 headers	0
-rich	35
+rich	31
 imports	408
 rsrc	0
-code-exact	21098
-code-order	543
-code-unplaced	27669
-code-absent	14089
-data	15681
-data-unplaced	11818
+code-exact	21054
+code-order	524
+code-unplaced	12685
+code-absent	14430
+data	15731
+data-unplaced	11823

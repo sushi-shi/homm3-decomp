@@ -77,17 +77,12 @@ kept from the game's line.
   link with a first object whose `.drectve` names `libcpmt` first gives
   retail's plain `.text` order exactly (LIBCPMT, LIBCMT, imports, CTL3D32S,
   `appmodul`, victor) and lowers code-order from 165 to 151.
-- Unresolved symbols (2026-12-02): the shared `creaturetype` references
-  `g_dwellingType` (`town.cpp`, linked by neither editor) from
-  `IsBaseCreature`, `UpgradedCreatureType` and `downgradedCreatureType` in
-  both editors. The map editor also misses `g_creatureGenerator1Types`
-  (`game.cpp`) and `akMapFileVersion`, which `GameMap.h` declares
-  at 0x541460 and `MapDoc`, `Monster`, `ObjectSpecializations` and
-  `TimedEvent` read but no editor source defines. Retail either defines
-  them in the editor or its objects never referenced them; until the
-  sources say which, each editor's build fails its candidate link. The
-  first measurements (`config/link_state.<image>.tsv`) were taken from a
-  `/FORCE:UNRESOLVED` relink of the same response file.
+- Both editors link with no unresolved symbol. `creaturetype.cpp` defines
+  `g_dwellingType` and `g_creatureGenerator1Types` in all three images, as
+  retail places them. `ResourcePropsGeneralPage.cpp` defines
+  `akMapFileVersion` (0x541460, the first item in that object's `.rdata`)
+  and includes `GameMap.h`, whose `extern` declaration gives the `const`
+  table external linkage.
 - `gzfile` is a map-editor object although none of its code survives.
   `rmg`'s `TRandomMapRequest::generate`, a `/Gy` COMDAT that `/OPT:REF`
   drops because the editor never calls it, references `TGzFile`'s
@@ -108,9 +103,14 @@ kept from the game's line.
   so those counts do not decide the placement.
 - Each object's initializers, header COMDATs and anonymous-namespace
   destructors without a retail identity are listed with their reason in
-  `config/link_unplaced.<image>.tsv`. Most editor objects run the
-  `<string>` guard and many the ten `terrain.h` masks that the retail
-  objects do not run.
+  `config/link_unplaced.<image>.tsv`. Most of the editors' initializer
+  rows are one `<string>` guard (`std::ctype<unsigned short>::id`) that
+  retail's object runs too. Each guard registers the empty `ret` that ICF
+  keeps, and retail kept a different copy (h3ccmped 0x401ed0, h3maped
+  0x45f6da), so the pair fails on that relocation alone. Counted directly,
+  the editor objects run as many guards as retail (h3ccmped 36, h3maped
+  157 against 158). The Libraries archive runs it in nine members, and
+  retail's only in gamecontext, lodfile and textresource.
 
 ## Resources
 
