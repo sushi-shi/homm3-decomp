@@ -101,16 +101,84 @@ kept from the game's line.
   move by tens to hundreds of bytes in either direction with the profile
   and placement, because the inputs change which identical body ICF keeps,
   so those counts do not decide the placement.
-- Each object's initializers, header COMDATs and anonymous-namespace
-  destructors without a retail identity are listed with their reason in
-  `config/link_unplaced.<image>.tsv`. Most of the editors' initializer
-  rows are one `<string>` guard (`std::ctype<unsigned short>::id`) that
-  retail's object runs too. Each guard registers the empty `ret` that ICF
-  keeps, and retail kept a different copy (h3ccmped 0x401ed0, h3maped
-  0x45f6da), so the pair fails on that relocation alone. Counted directly,
-  the editor objects run as many guards as retail (h3ccmped 36, h3maped
-  157 against 158). The Libraries archive runs it in nine members, and
-  retail's only in gamecontext, lodfile and textresource.
+- The `<string>` guard under `/O1` is two sections: 25 bytes ending
+  `jmp`, padded to 32, and the 12-byte `atexit` registration it jumps to.
+  The editors' census (`config/retail/<image>/functions.tsv`) counts both
+  as one 44-byte function (0x401ea0 in h3ccmped). The destructor it
+  registers is the one-byte `ret` that ICF folds with every other empty
+  function; retail kept the first object's copy (h3ccmped 0x401ed0,
+  h3maped 0x45f6da), the candidate another object's, and `link-diff` reads
+  a fold through every name at its address.
+
+## Initializers per object (2026-12-03)
+
+`homm3 --image KEY verify link-diff --detail initializers --detail
+initializer-list` lists the entries of each image's initializer table that
+have no counterpart in the other image; a retail entry is located between
+the functions around it. What the lists said on that date, after the
+toolchain libraries' own initializers were placed
+(`build/editor-link/initializers-<image>.txt` holds the full lists of that
+measurement):
+
+Campaign editor, 24 entries, 9 of retail's 346 and 15 of the candidate's 352:
+
+- A functionless object with nothing but the guard (0x403280) links between
+  `artifact` (guard 0x403250) and `CampaignEditor` (0x4032b0): the
+  candidate has no such object, and its `NewCampaignDlg` runs a guard that
+  retail's does not.
+- `Campaign`: retail runs two `call`/`jmp` initializers (static objects
+  with a destructor) at the END of the object, 0x410810 and 0x410850,
+  behind its template members; the candidate's two (`_$E216`, `_$E222`)
+  open the object.
+- `artifact` (shared with the game): retail's two table thunks sit behind
+  `makeArtifactSlotMask` and `makeArtifactComponentMask` (0x402490,
+  0x402770); the candidate emits each thunk and body before the helper.
+- The Libraries archive: `font`, `csprite`, `palette`, `sample`, `resource`
+  and `csequence` run a guard that retail's members do not; retail runs it
+  in `lodfile` (0x44a620), `gamecontext` (0x44a8c0) and `textresource`
+  (0x44c750). Retail links `gamecontext` right behind `lodfile`
+  (0x44a650..0x44a8c0); the candidate's archive has it behind `palette`.
+- LIBCPMT's members load in another order: retail's table runs `string`,
+  `locale0`, `locale`, `iostream`, `wiostrea`, `strstrea`, `wlocale`,
+  `xlocale`; the candidate's `string`, `iostream`, `wiostrea`, `locale0`,
+  `locale`, `strstrea`, `wlocale`, `xlocale`. This goes with the first
+  object's default-library order above.
+- Left by the tooling: `locale`'s, `wlocale`'s and `xlocale`'s single
+  initializers (retail 0x44d1c6, 0x44f33f, 0x44f360) and NAFXCW `app3d`'s
+  second one (0x47d508). Those members have no placed section beside the
+  initializer, so nothing computes its address; a reviewed
+  `runtime-contributions.tsv` row would.
+
+Map editor, 210 entries, 109 of retail's and 101 of the candidate's:
+
+- Retail runs the ten `terrain.h` masks directly before the first function
+  of `objecttype` (thunks from 0x48fde5), `rmg` (0x499bf6), `rmg_river`
+  (0x4b39d6), `rmg_road` (0x4b403c), `rmg_terrain` (0x4ba6b0) and
+  `rmg_voronoi` (0x4cc3f5): the six sources whose game objects hold the
+  same initializers deferred into their code
+  ([runtime-link](../vc6/runtime-link.md)). The candidate's six run none.
+  Two more runs have no candidate: before `HeroPropsSecSkillsPage`
+  (0x4531d0) and inside `HeroPrototypePropsGeneralPage`'s range (0x455b4a).
+- The candidate runs masks retail does not in `ArmyDlg`, `MapEditorText`,
+  `MapViewingWnd`, `ResourceQuantitiesDlg`, `RoadToolkit`, `TimedEvent` and
+  `VictoryCondition` (each includes `terrain.h` directly, or reaches it).
+  `MapViewingWnd`, `ResourceQuantitiesDlg` and `VictoryCondition` also run a
+  guard, and retail's objects end without one (`ResourceQuantitiesDlg`'s
+  last function is followed by `rmg_river`'s masks).
+- `TimedEvent`: retail runs two 22-byte initializers of static objects
+  with a destructor (0x4c0188, 0x4c01a8) before its first function; the
+  candidate has none.
+- `Hero`: retail initializes `akHeroPrimarySkillTraits` and
+  `akHeroSkillMasteryTraits` in ONE 21-byte function (0x44af3c: two
+  load/store pairs and a `ret`); the candidate emits two 11-byte
+  functions. A 22-byte constructor initializer (0x449fdd) precedes `Hero`.
+- `objecttype`: retail's ten slot-traits initializers (0x4900fd..0x49025e)
+  and the candidate's (`g_dirtSlotTraits` ..) have the same size and do not
+  pair.
+- `MapDoc` (`theObjectFactory`, retail 0x45da96) and `MiniMapWnd`
+  (`s_kClientSize`, retail 0x487a9e): one initializer each whose bytes
+  differ. `artifact`, the Libraries' guards and the four library
+  initializers are as in the campaign editor.
 
 ## Resources
 

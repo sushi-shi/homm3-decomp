@@ -267,10 +267,36 @@ object is the same when the `.pch` is created and when it is reused):
   six after), after `pickTransitionTile` (rmg_terrain; retail: after
   `~TRmgTerrainPainter`) and after the slot-traits classes (objecttype;
   retail: after `~ctype<char>`, before the `<iostream>` pair).
-- Open: whether the deferred copies of header-inline bodies under `/YX`
-  are what raises code-unplaced (they may lose their retail identity), and
-  whether the pairer should look past a header-inline body placed between
-  a unit's guard and its masks (both handed to the link-diff owner).
+- Answered (2026-12-03, `link-diff` reworked): the trial's rises were the
+  comparison's, not the objects'.
+  - code-unplaced: rmg_river and rmg_road have identical `TRiverOp` and
+    `TRoadOp` members, which ICF folds; retail kept river's `setTile`
+    (0x55edc0) and road's `setLineType` and `getTile` (0x55f330, 0x55f350).
+    `link-diff` read each folded copy as a function of the object that
+    names it, so road's range began inside river's and river's pairing
+    window ended at 0x55edc0, before its guard (0x55ef00) and masks
+    (0x55ef20..0x55f290). Each unpaired mask is about 96 bytes of
+    code-unplaced. The deferred `~TRiverOp` bounded the window as well.
+  - code-exact: the trial was measured without a delink.
+    `build/gen/address_identities.tsv` names `_$E22` as the body of the
+    pattern-table initializer (0x55ed90 in river, 0x55f310 in road); under
+    `/YX` the masks are numbered first and `_$E22` is the Dirt mask, which
+    was then compared at that address (92 and 91 bytes). After
+    `homm3 delink --unit rmg_river --unit rmg_road --unit rmg_voronoi --unit
+    widget` the row names `_$E52`.
+  - Re-measured with both corrected, the same tree with and without the
+    trial: code-absent 11,959 to 10,065, unpaired initializers 102 to 82,
+    code-order 278 to 274; code-exact (89), code-unplaced (2,400), data and
+    data-unplaced do not move. Every initializer of river and road pairs.
+- The map editor's retail image shows the other side of the same header.
+  Its objects of these six sources run the ten masks directly BEFORE their
+  first function, as an ordinary include at the top of a source does: the
+  thunks at 0x48fde5 (objecttype), 0x499bf6 (rmg), 0x4b39d6 (rmg_river),
+  0x4b403c (rmg_road), 0x4ba6b0 (rmg_terrain) and 0x4cc3f5 (rmg_voronoi),
+  ten each, 0x2c apart (`homm3 --image h3maped verify link-diff --detail
+  initializer-list`). So the sources themselves reach `terrain.h` before
+  their own code, and it is the game's build that precompiles it; the
+  candidate's editor objects of the six run no masks at present.
 
 So these six objects, all sources the game shares with the map editor,
 were compiled against a precompiled header that held `terrain.h` (and, for
