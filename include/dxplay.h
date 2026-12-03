@@ -59,32 +59,32 @@ enum EDPlayReceiveError {
 // layout and disjoint member sets, and this is the union.
 class CDPlaySession {
 public:
-    unsigned long m_flags;  // +0x00
+    unsigned long dwFlags;  // +0x00
     GUID guidInstance;  // +0x04
     GUID guidApp;  // +0x14
     unsigned long maxPlayers;  // +0x24
     unsigned long playerCount;  // +0x28
     char sessionName[128];  // +0x2c
     char password[80];  // +0xac
-    unsigned long m_user1;  // +0xfc
-    unsigned long m_user2;  // +0x100
-    unsigned long m_user3;  // +0x104
-    unsigned long m_user4;  // +0x108
+    unsigned long dwUser1;  // +0xfc
+    unsigned long dwUser2;  // +0x100
+    unsigned long dwUser3;  // +0x104
+    unsigned long dwUser4;  // +0x108
 
     // E:\gamedcs\dxplay.h:57
     DC_ADDRESS(0x08bca0, 0x8c)
     CDPlaySession(const DPSESSIONDESC2* session)
     {
         if (session) {
-            m_flags = session->dwFlags;
+            dwFlags = session->dwFlags;
             guidInstance = session->guidInstance;
             guidApp = session->guidApplication;
             maxPlayers = session->dwMaxPlayers;
             playerCount = session->dwCurrentPlayers;
-            m_user1 = session->dwUser1;
-            m_user2 = session->dwUser2;
-            m_user3 = session->dwUser3;
-            m_user4 = session->dwUser4;
+            dwUser1 = session->dwUser1;
+            dwUser2 = session->dwUser2;
+            dwUser3 = session->dwUser3;
+            dwUser4 = session->dwUser4;
             strcpy(sessionName, session->lpszSessionNameA);
             if (session->lpszPasswordA)
                 strcpy(password, session->lpszPasswordA);
@@ -98,9 +98,9 @@ public:
     DC_ADDRESS(0x101d58, 0x2a)
     bool IsJoinDisabled()
     {
-        if (m_flags & 0x20)
+        if (dwFlags & 0x20)
             return true;
-        if (m_flags & 1)
+        if (dwFlags & 1)
             return true;
         if (playerCount == maxPlayers)
             return true;
@@ -110,7 +110,7 @@ public:
     DC_ADDRESS(0x101d84, 0x14)
     bool IsPasswordProtected()
     {
-        if (m_flags & 0x400)
+        if (dwFlags & 0x400)
             return true;
         return false;
     }
