@@ -470,19 +470,19 @@ void textEntryWidget::setupDisplayString(char* cCore, unsigned short inCursorInd
         Text.append(cCore + inCursorIndex);
 
     if (type == FIELD_68_SCROLLED) {
-        char shown[300];
+        char cDisplay[300];
         for (;;) {
-            strcpy(shown, Text.substr(displayOffset).c_str());
-            if (Font->LineWidth(shown) <= textWidth)
+            strcpy(cDisplay, Text.substr(displayOffset).c_str());
+            if (Font->LineWidth(cDisplay) <= textWidth)
                 break;
-            shown[inCursorIndex - displayOffset + 1] = 0;
-            if (Font->LineWidth(shown) <= textWidth)
+            cDisplay[inCursorIndex - displayOffset + 1] = 0;
+            if (Font->LineWidth(cDisplay) <= textWidth)
                 break;
             displayOffset++;
         }
         if (displayOffset > 0) {
-            strcpy(shown, Text.substr(displayOffset - 1).c_str());
-            if (Font->LineWidth(shown) <= textWidth)
+            strcpy(cDisplay, Text.substr(displayOffset - 1).c_str());
+            if (Font->LineWidth(cDisplay) <= textWidth)
                 displayOffset--;
         }
     }

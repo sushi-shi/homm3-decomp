@@ -342,10 +342,10 @@ DC_ADDRESS(0x0ffb40, 0x30)
 MAC_ADDRESS(0x219e54, 0x94)
 void deleteTempSaveGame(const char* filename)
 {
-    char buffer[450];
+    char cBuf[450];
     if (!strnicmp(filename, "RMT", 3)) {
-        sprintf(buffer, "%s%s", ".\\DATA\\", filename);
-        DeleteFileA(buffer);
+        sprintf(cBuf, "%s%s", ".\\DATA\\", filename);
+        DeleteFileA(cBuf);
     }
 }
 

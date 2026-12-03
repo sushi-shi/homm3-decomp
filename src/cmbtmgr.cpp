@@ -993,20 +993,20 @@ void combatManager::setupCombat(type_point point, hero* leftHero, armyGroup* lef
     ArmyGroups[0] = leftArmyGroup;
     Heroes[1] = rightHero;
     ArmyGroups[1] = rightArmyGroup;
-    for (int side = 0; side < 2; side++) {
-        if (iPlayer[side] >= 0) {
-            IsHuman[side] = gpGame->isHuman(iPlayer[side]);
-            IsLocalHuman[side] = gpGame->isLocalHuman(iPlayer[side]);
-            m_hasAngelicAlliance[side] =
-                gpGame->player[iPlayer[side]].hasGivenArtifact(eArtifactAngelicAlliance);
+    for (int i = 0; i < 2; i++) {
+        if (iPlayer[i] >= 0) {
+            IsHuman[i] = gpGame->isHuman(iPlayer[i]);
+            IsLocalHuman[i] = gpGame->isLocalHuman(iPlayer[i]);
+            m_hasAngelicAlliance[i] =
+                gpGame->player[iPlayer[i]].hasGivenArtifact(eArtifactAngelicAlliance);
         } else {
-            IsHuman[side] = 0;
-            IsLocalHuman[side] = 0;
-            m_hasAngelicAlliance[side] = 0;
+            IsHuman[i] = 0;
+            IsLocalHuman[i] = 0;
+            m_hasAngelicAlliance[i] = 0;
         }
-        m_artifactCast[side] = 1;
-        bSpellsCast[side] = 0;
-        m_turnSinceLastEnchanter[side] = 30000;
+        m_artifactCast[i] = 1;
+        bSpellsCast[i] = 0;
+        m_turnSinceLastEnchanter[i] = 30000;
     }
     if (rightTown) {
         if (rightTown->hasBuilding(CASTLE_FORT_ID, false)) {
@@ -3056,8 +3056,8 @@ DC_ADDRESS(0x0622bc, 0x9c)
 MAC_ADDRESS(0x074c18, 0x7c)
 void combatManager::combatSystemOptions()
 {
-    TCombatOptionsWindow options;
-    options.doModal();
+    TCombatOptionsWindow CSPanel;
+    CSPanel.doModal();
     bBackgroundDrawn = 0;
     updateGrid(0, 1);
     drawFrame(true, false, false, 0, true, false);

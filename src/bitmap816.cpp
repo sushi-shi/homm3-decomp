@@ -322,6 +322,6 @@ DC_ADDRESS(0x05429c, 0x64)
 MAC_ADDRESS(0x05e038, 0x4c)
 void Bitmap816::ResetPalette()
 {
-    TPalette16 converted(GetPalette24());
-    SetPalette(converted.Palette);
+    TPalette16 pal16(GetPalette24());
+    SetPalette(pal16.Palette);
 }

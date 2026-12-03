@@ -646,7 +646,7 @@ DC_ADDRESS(0x197eb4, 0x92)
 MAC_ADDRESS(0x20c094, 0x104)  // anchor-vtable (slot 9 of 0x243ce8)
 int CHeroWindowEx::windowHandler(message& msg)
 {
-    bool exitFlag = false;
+    bool bExitFlag = false;
 
     if ((msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         && (msg.codeX == widget::WIDGET_SELECT
@@ -658,11 +658,11 @@ int CHeroWindowEx::windowHandler(message& msg)
             return 1;
     } else if (msg.id == MESSAGE_WIDGET
                && msg.codeX == widget::WIDGET_DESELECT) {
-        onWidgetDeselect(msg.codeY, exitFlag);
+        onWidgetDeselect(msg.codeY, bExitFlag);
     } else {
         return 0;
     }
-    if (exitFlag) {
+    if (bExitFlag) {
         msg.id = MESSAGE_WIDGET;
         msg.codeY = widget::WIDGET_END_DIALOG;
         msg.codeX = widget::WIDGET_END_DIALOG;

@@ -2627,13 +2627,13 @@ bool combatManager::hasValidSpellTarget(ESpellId spellId, TSkillMastery mastery,
                                         bool firstTarget,
                                         long creatureSpell)
 {
-    for (int hex = 0; hex < COMBAT_GRID_CELLS; hex++) {
-        if (inInvisibleColumn(hex))
+    for (int i = 0; i < COMBAT_GRID_CELLS; i++) {
+        if (inInvisibleColumn(i))
             continue;
-        if (spellId == eSpellChainLightning && cell[hex].hasArmy()
-            && cell[hex].getArmy()->getOwningSide() == castingSide)
+        if (spellId == eSpellChainLightning && cell[i].hasArmy()
+            && cell[i].getArmy()->getOwningSide() == castingSide)
             continue;
-        if (validSpellTarget(spellId, mastery, hex, castingSide, firstTarget,
+        if (validSpellTarget(spellId, mastery, i, castingSide, firstTarget,
                              creatureSpell))
             return true;
     }

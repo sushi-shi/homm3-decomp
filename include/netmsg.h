@@ -366,10 +366,10 @@ public:
         // DC netmsg.h:342 exposes this source local and its lifetime. The
         // later ReceiveSaveGame call still uses the separately proven
         // GetData helper boundary.
-        unsigned char* temp =
+        unsigned char* pTemp =
             static_cast<unsigned char*>(static_cast<void*>(this))
             + sizeof(CGameTransmitMainMsg);
-        memcpy(temp, pData, blockSize);
+        memcpy(pTemp, pData, blockSize);
         m_size = getSize();
     }
 

@@ -456,31 +456,31 @@ void army::setLuck(const hero* ownerHero, const armyGroup* ownerGroup,
                    const town* ownerTown, const hero* otherHero,
                    const armyGroup* otherGroup, int magicTerrain)
 {
-    int value = 0;
+    int luck = 0;
     if (magicTerrain != MAGIC_TERRAIN_CURSED_GROUND
         && (!ownerHero || !ownerHero->isWieldingArtifact(
             eArtifactHourglassOfTheEvilHour))
         && (!otherHero || !otherHero->isWieldingArtifact(
             eArtifactHourglassOfTheEvilHour))) {
         if (ownerGroup) {
-            value = ownerGroup->getLuck(
+            luck = ownerGroup->getLuck(
                 ownerHero, ownerTown, otherHero, otherGroup, false, false);
         }
         if (spellInfluence[eSpellFortune])
-            value += fortuneBonus;
+            luck += fortuneBonus;
         if (spellInfluence[eSpellMisfortune])
-            value -= misfortunePenalty;
+            luck -= misfortunePenalty;
 
         if (magicTerrain == MAGIC_TERRAIN_CLOVER_FIELD) {
             if (classifyTownAlignment(sMonInfo.townType)
                 == moralAlignmentNeutral)
-                value += 2;
+                luck += 2;
         }
 
-        if (armyType == eCreatureHalfling && value < 1)
-            value = 1;
+        if (armyType == eCreatureHalfling && luck < 1)
+            luck = 1;
     }
-    iLuck = value;
+    iLuck = luck;
 }
 
 // Complete extends the DC signature with a seventh, byte-wide alignment gate.
@@ -946,13 +946,13 @@ void army::walk(int direction, bool end_walk, bool initial_walk)
         setupAnimation();
     if (needToTurn(direction))
         turn(initial_walk);
-    int nextCell = getAdjacentCellIndex(gridIndex, direction);
+    int next_cell = getAdjacentCellIndex(gridIndex, direction);
     g_walkingFrom = gridIndex;
-    g_walkingTo = nextCell;
+    g_walkingTo = next_cell;
     g_walkingYMod = 0;
     if (is(creatureDoubleWide)) {
         g_walkingFrom2 = gridIndex + offsetToFront(-1);
-        g_walkingTo2 = nextCell + offsetToFront(-1);
+        g_walkingTo2 = next_cell + offsetToFront(-1);
     } else {
         g_walkingFrom2 = -1;
         g_walkingTo2 = -1;
@@ -971,8 +971,8 @@ void army::walk(int direction, bool end_walk, bool initial_walk)
         playAnimation(cs_walk, -1, 0);
     }
     gpCombatManager->removeArmyFromGrid(*this);
-    gridIndex = nextCell;
-    gpCombatManager->placeArmyInGrid(*this, nextCell);
+    gridIndex = next_cell;
+    gpCombatManager->placeArmyInGrid(*this, next_cell);
     g_walkingFrom = -1;
     g_walkingFrom2 = -1;
     g_walkingTo = -1;
@@ -2749,21 +2749,21 @@ long army::adjustDamage(army* enemy, long base_damage, bool bIsShot,
         *fire_damage = 0;
     if (!enemy)
         return 0;
-    int totalDamage = base_damage
+    int total_damage = base_damage
         + computeAttackerDamageBonuses(
             base_damage, bIsShot, enemy, simulated, distance)
         + enemy->computeDefenderDamageBonuses(base_damage);
     if (fire_damage) {
         *fire_damage = gpCombatManager->computeFireShieldDamage(
-            totalDamage, this, enemy, enemy->getTotalHitPoints(false));
+            total_damage, this, enemy, enemy->getTotalHitPoints(false));
     }
-    totalDamage = static_cast<long>(
-        totalDamage * computeAttackerDamageReduction(enemy, bIsShot));
-    totalDamage = static_cast<long>(
-        totalDamage * enemy->computeDefenderDamageReduction(bIsShot));
-    if (totalDamage <= 0)
-        totalDamage = 1;
-    return totalDamage;
+    total_damage = static_cast<long>(
+        total_damage * computeAttackerDamageReduction(enemy, bIsShot));
+    total_damage = static_cast<long>(
+        total_damage * enemy->computeDefenderDamageReduction(bIsShot));
+    if (total_damage <= 0)
+        total_damage = 1;
+    return total_damage;
 }
 
 // E:\gamedcs\army.cpp:3406

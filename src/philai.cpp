@@ -872,16 +872,16 @@ DC_ADDRESS(0x10f94c, 0x136)
 MAC_ADDRESS(0x1413ac, 0xb0)
 long type_spellvalue::getSummoningValue(long damage, long times_castable) const
 {
-    double damageRatio = static_cast<double>(damage * 10);
-    damageRatio /= static_cast<double>(stack_value);
-    if (damageRatio > 0.9)
-        damageRatio = 0.9;
+    double damage_ratio = static_cast<double>(damage * 10);
+    damage_ratio /= static_cast<double>(stack_value);
+    if (damage_ratio > 0.9)
+        damage_ratio = 0.9;
     if (times_castable >= 14)
         times_castable = 13;
-    double knowledgeLimit = damageRatio * g_spellValueCurve[times_castable].m_castCurve;
-    if (knowledgeLimit > 3.9)
-        knowledgeLimit = 3.9;
-    return static_cast<long>(static_cast<double>(stack_value) * knowledgeLimit);
+    double knowledge_limit = damage_ratio * g_spellValueCurve[times_castable].m_castCurve;
+    if (knowledge_limit > 3.9)
+        knowledge_limit = 3.9;
+    return static_cast<long>(static_cast<double>(stack_value) * knowledge_limit);
 }
 
 // E:\\gamedcs\\philai.cpp:1610. Dreamcast preserves this helper boundary,
@@ -2712,10 +2712,10 @@ int hero::moraleIncreaseValue(int value)
     if (heroArmy.hasAllUndead())
         return 0;
 
-    double valueAdded = aiValueOfMorale(getMorale(NULL, false, true), value);
-    valueAdded *= (getPrimarySkillTotal() + 40)
+    double value_added = aiValueOfMorale(getMorale(NULL, false, true), value);
+    value_added *= (getPrimarySkillTotal() + 40)
                    * heroArmy.getAIValue() / 40;
-    return static_cast<int>(valueAdded);
+    return static_cast<int>(value_added);
 }
 
 // DC LuckIncreaseValue(const hero*, int), philai.cpp:2728, becomes this hero
@@ -4090,8 +4090,8 @@ DC_ADDRESS(0x114b44, 0x44)
 MAC_ADDRESS(0x147048, 0x34)
 long aiValueOfEvent(const hero* current_hero, type_point point)
 {
-    long moveCost = 0;
-    return aiValueOfEvent(current_hero, point, moveCost);
+    long move_cost = 0;
+    return aiValueOfEvent(current_hero, point, move_cost);
 }
 
 // COMDAT pairing: std::_Unguarded_insert<type_creature_value, greater>.

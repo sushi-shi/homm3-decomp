@@ -34,9 +34,9 @@ void ExtraInfoUnion::setCellVisited(short player)
     // DC mapcell.cpp:49 calls the canonical Game.h GetTeam member.
     int team = gpGame->getTeam(player);
 
-    for (int i = 0; i < kNumPlayers; ++i) {
-        if (gpGame->sMapHeader.teamInfo[i] == team)
-            m_cellVisitedInfo.m_visited |= 1 << i;
+    for (int x = 0; x < kNumPlayers; ++x) {
+        if (gpGame->sMapHeader.teamInfo[x] == team)
+            m_cellVisitedInfo.m_visited |= 1 << x;
     }
 }
 
@@ -126,14 +126,14 @@ DC_ADDRESS(0x0eb9a0, 0x98)
 MAC_ADDRESS(0x11d874, 0xc4)
 int NewfullMap::saveTimedEventList(TAbstractFile* outfile)
 {
-    int intBuffer;
+    int int_buffer;
     int count;
     int x;
     int err;
 
-    intBuffer = TimedEventList.size();
-    count = writeLittleEndianValue(outfile, intBuffer);
-    if (count < sizeof(intBuffer))
+    int_buffer = TimedEventList.size();
+    count = writeLittleEndianValue(outfile, int_buffer);
+    if (count < sizeof(int_buffer))
         return -1;
 
     for (x = 0; x < TimedEventList.size(); ++x) {
@@ -239,14 +239,14 @@ DC_ADDRESS(0x0ebd24, 0x98)
 MAC_ADDRESS(0x11df10, 0xbc)
 int NewfullMap::saveTownEventList(TAbstractFile* outfile)
 {
-    int intBuffer;
+    int int_buffer;
     int count;
     int x;
     int err;
 
-    intBuffer = TownEventList.size();
-    count = writeScalar(outfile, intBuffer);
-    if (count < sizeof(intBuffer))
+    int_buffer = TownEventList.size();
+    count = writeScalar(outfile, int_buffer);
+    if (count < sizeof(int_buffer))
         return -1;
 
     for (x = 0; x < TownEventList.size(); ++x) {
@@ -360,12 +360,12 @@ MAC_ADDRESS(0x11e34c, 0x98)
 TAdventureObjectType NewmapCell::getMapObject() const
 {
     if (type == HERO) {
-        const hero* currentHero = gpGame->getHero(m_extraInfo);
-        return currentHero->getObscuredObject();
+        const hero* current_hero = gpGame->getHero(m_extraInfo);
+        return current_hero->getObscuredObject();
     }
     if (type == BOAT) {
-        const boat* currentBoat = gpGame->getBoat(m_extraInfo);
-        return currentBoat->getObscuredObject();
+        const boat* current_boat = gpGame->getBoat(m_extraInfo);
+        return current_boat->getObscuredObject();
     }
     return type;
 }
@@ -389,12 +389,12 @@ MAC_ADDRESS(0x11e454, 0xc0)
 bool NewmapCell::cellIsTrigger() const
 {
     if (type == HERO) {
-        hero* obscurer = gpGame->getHero(m_extraInfo);
-        return obscurer->getObscuredTrigger();
+        hero* current_hero = gpGame->getHero(m_extraInfo);
+        return current_hero->getObscuredTrigger();
     }
     if (type == BOAT) {
-        boat* obscurer = gpGame->getBoat(m_extraInfo);
-        return obscurer->getObscuredTrigger();
+        boat* current_boat = gpGame->getBoat(m_extraInfo);
+        return current_boat->getObscuredTrigger();
     }
     return is_trigger;
 }
@@ -410,9 +410,9 @@ bool NewmapCell::isDiggable() const
     if (!(m_flags0011 & 0x40))
         return false;
 
-    TAdventureObjectType objectType = getMapObject();
-    if (objectType != ANCHOR_POINT) {
-        if (objectType != HOLY_GRAIL && objectType != NOTHING)
+    TAdventureObjectType object_type = getMapObject();
+    if (object_type != ANCHOR_POINT) {
+        if (object_type != HOLY_GRAIL && object_type != NOTHING)
             return false;
     } else {
         for (long i = 0; i < ObjectCellList.size(); ++i) {
@@ -1201,10 +1201,10 @@ DC_ADDRESS(0x0eda4c, 0x6c)
 MAC_ADDRESS(0x120ab8, 0x80)
 type_point CObject::getTrigger() const
 {
-    int resultX;
-    int resultY;
-    findTrigger(resultX, resultY);
-    return type_point(resultX, resultY, z);
+    int result_x;
+    int result_y;
+    findTrigger(result_x, result_y);
+    return type_point(result_x, result_y, z);
 }
 
 VA(0x004fec30, 0x106)
@@ -1403,13 +1403,13 @@ MAC_ADDRESS(0x1212ac, 0xa0)
 int NewfullMap::loadTreasureData(TAbstractFile* infile, TreasureData& thisTreasure)
 {
     int count;
-    char charBuffer;
+    char char_buffer;
 
     count = game::loadString(infile, thisTreasure.Message);
-    count = readValue(infile, charBuffer);
-    if (count < sizeof(charBuffer))
+    count = readValue(infile, char_buffer);
+    if (count < sizeof(char_buffer))
         return -1;
-    thisTreasure.HasCustomGuardians = charBuffer != 0;
+    thisTreasure.HasCustomGuardians = char_buffer != 0;
     if (thisTreasure.HasCustomGuardians)
         thisTreasure.Guardians.load(infile);
     return 0;
@@ -1785,14 +1785,14 @@ DC_ADDRESS(0x0eeb3c, 0xa0)
 MAC_ADDRESS(0x1220f8, 0xc4)
 int NewfullMap::saveBlackBoxList(TAbstractFile* outfile)
 {
-    short shortBuffer;
+    short short_buffer;
     int count;
     int x;
     int err;
 
-    shortBuffer = static_cast<short>(BlackBoxList.size());
-    count = outfile->write(&shortBuffer, sizeof(shortBuffer));
-    if (count < sizeof(shortBuffer))
+    short_buffer = static_cast<short>(BlackBoxList.size());
+    count = outfile->write(&short_buffer, sizeof(short_buffer));
+    if (count < sizeof(short_buffer))
         return -1;
 
     for (x = 0; x < BlackBoxList.size(); x++) {
@@ -2520,14 +2520,14 @@ DC_ADDRESS(0x0f06e8, 0xa0)
 MAC_ADDRESS(0x123f44, 0xc4)
 int NewfullMap::saveMonsterList(TAbstractFile* outfile)
 {
-    short shortBuffer;
+    short short_buffer;
     int count;
     int x;
     int err;
 
-    shortBuffer = static_cast<short>(CustomMonsterList.size());
-    count = outfile->write(&shortBuffer, sizeof(shortBuffer));
-    if (count < sizeof(shortBuffer))
+    short_buffer = static_cast<short>(CustomMonsterList.size());
+    count = outfile->write(&short_buffer, sizeof(short_buffer));
+    if (count < sizeof(short_buffer))
         return -1;
 
     for (x = 0; x < CustomMonsterList.size(); x++) {
@@ -3493,28 +3493,28 @@ DC_ADDRESS(0x0f1b1c, 0xda)
 MAC_ADDRESS(0x126268, 0x108)
 int NewfullMap::saveObject(TAbstractFile* outfile, CObject& tempObject)
 {
-    unsigned short ushortBuffer;
+    unsigned short ushort_buffer;
     int count;
-    char charBuffer;
+    char char_buffer;
 
-    charBuffer = tempObject.x;
-    count = outfile->write(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    char_buffer = tempObject.x;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
-    charBuffer = tempObject.y;
-    count = outfile->write(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    char_buffer = tempObject.y;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
-    charBuffer = tempObject.z;
-    count = outfile->write(&charBuffer, sizeof(charBuffer));
-    if (count < sizeof(charBuffer))
+    char_buffer = tempObject.z;
+    count = outfile->write(&char_buffer, sizeof(char_buffer));
+    if (count < sizeof(char_buffer))
         return -1;
 
-    ushortBuffer = tempObject.TypeID;
-    count = outfile->write(&ushortBuffer, sizeof(ushortBuffer));
-    if (count < sizeof(ushortBuffer))
+    ushort_buffer = tempObject.TypeID;
+    count = outfile->write(&ushort_buffer, sizeof(ushort_buffer));
+    if (count < sizeof(ushort_buffer))
         return -1;
     return 0;
 }
@@ -3999,13 +3999,13 @@ DC_ADDRESS(0x0f3018, 0x174)
 MAC_ADDRESS(0x1276b8, 0x138)
 int NewfullMap::saveMapObjects(TAbstractFile* outfile)
 {
-    int intBuffer;
+    int int_buffer;
     int count;
     int x;
 
-    intBuffer = ObjectTypes.size();
-    count = outfile->write(&intBuffer, sizeof(intBuffer));
-    if (count < sizeof(intBuffer))
+    int_buffer = ObjectTypes.size();
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
 
     for (x = 0; x < ObjectTypes.size(); ++x) {
@@ -4014,9 +4014,9 @@ int NewfullMap::saveMapObjects(TAbstractFile* outfile)
             return -1;
     }
 
-    intBuffer = Objects.size();
-    count = outfile->write(&intBuffer, sizeof(intBuffer));
-    if (count < sizeof(intBuffer))
+    int_buffer = Objects.size();
+    count = outfile->write(&int_buffer, sizeof(int_buffer));
+    if (count < sizeof(int_buffer))
         return -1;
 
     for (x = 0; x < Objects.size(); ++x) {

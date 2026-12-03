@@ -71,13 +71,13 @@ void dpsd(int iDPErr, char* cFile, int iLine)
         return;
 
     g_inside = 1;
-    char errorText[200];
+    char cTemp[200];
     if (!g_dPlay)
-        strcpy(errorText,
+        strcpy(cTemp,
                DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
                             "Initialization failed!"));
     else
-        g_dPlay->getErrorDesc(g_dPlay->getLastError(), errorText);
+        g_dPlay->getErrorDesc(g_dPlay->getLastError(), cTemp);
 
     MessageBeep(0);
     MessageBeep(0);
@@ -85,7 +85,7 @@ void dpsd(int iDPErr, char* cFile, int iLine)
     sprintf(gText,
             DATA_COMPGEN(0x00682a48, remoteDirectPlayError,
                          "DirectPlay Error:\n\n'%s'\n\n  File:'%s'\n Line# %d"),
-            errorText, cFile, iLine);
+            cTemp, cFile, iLine);
     shutDown(gText);
     g_inside = 0;
 }
@@ -1379,19 +1379,19 @@ void CAnimatedDlg::calcDimensions(
         cText, pFont, winX, winY, winWidth, winHeight);
 
     m_pSprite = ResourceManager::GetSprite(m_sSprite);
-    int spriteWidth;
-    int spriteHeight;
+    int spW;
+    int spH;
     int minY;
-    calcSpriteDimensions(m_pSprite, spriteWidth, spriteHeight, minY);
+    calcSpriteDimensions(m_pSprite, spW, spH, minY);
 
-    if (spriteWidth > winWidth) {
-        winWidth = spriteWidth + 40;
+    if (spW > winWidth) {
+        winWidth = spW + 40;
         winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
     }
     winHeight += 20;
-    m_spriteX = (winWidth - spriteWidth) / 2;
+    m_spriteX = (winWidth - spW) / 2;
     m_spriteY = winHeight - minY;
-    winHeight = m_spriteY + spriteHeight + 20;
+    winHeight = m_spriteY + spH + 20;
     winX = (WINDOW_SCREEN_WIDTH - winWidth) / 2;
     winY = (WINDOW_SCREEN_HEIGHT - winHeight) / 2;
 }
@@ -2472,20 +2472,20 @@ void CGameTransferSmack::setPercentage(float pct)
     SmackManager::gotoSmackerFrame(m_lastFrame);
     drawCurrentFrame();
 
-    char text[256];
-    char percentageText[256];
+    char cText[256];
+    char sPct[256];
     if (m_sending)
-        strcpy(text, g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
+        strcpy(cText, g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
     else
-        strcpy(text, g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
-    sprintf(percentageText,
+        strcpy(cText, g_generalText->GetText(GENERAL_TEXT_RECEIVING_GAME));
+    sprintf(sPct,
             DATA_COMPGEN(0x00682e40, transferPercentageFormat, "\n%0.0f%%"),
             pct * 100.0f);
-    strcat(text, percentageText);
+    strcat(cText, sPct);
 
     if (m_drawText) {
         medFont->DrawBoundedString(
-            text, gpWindowManager->screenBitmap, m_x, m_y, 160, 160,
+            cText, gpWindowManager->screenBitmap, m_x, m_y, 160, 160,
             font::PRIMARY,
             font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
     }

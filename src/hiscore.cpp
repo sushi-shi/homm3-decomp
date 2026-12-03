@@ -394,8 +394,8 @@ MAC_ADDRESS(0x10a884, 0x38)
 void highScoreManager::viewHiScore()
 {
     // Original local: high_score_window. DC733/734 retains this modal call.
-    THighScoreWindow highScoreWindow;
-    highScoreWindow.doModal();
+    THighScoreWindow high_score_window;
+    high_score_window.doModal();
 }
 
 // Inlined into AddScoreToHighScore, its sole use.

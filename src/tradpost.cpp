@@ -2827,13 +2827,13 @@ DC_ADDRESS(0x18ab9c, 0x1ac)
 MAC_ADDRESS(0x1f8158, 0xe4)
 double getTradeRatio(EGameResource source, EGameResource dest, double efficiency)
 {
-    double ratio = static_cast<double>(g_marketValues[dest + 1])
+    double result = static_cast<double>(g_marketValues[dest + 1])
                  / (static_cast<double>(g_marketValues[source + 1]) * efficiency);
-    if (ratio >= 1.0)
-        ratio = static_cast<double>(static_cast<long>(ratio + 0.999));
+    if (result >= 1.0)
+        result = static_cast<double>(static_cast<long>(result + 0.999));
     else
-        ratio = 1.0 / static_cast<double>(static_cast<long>(1.0 / ratio));
-    return ratio;
+        result = 1.0 / static_cast<double>(static_cast<long>(1.0 / result));
+    return result;
 }
 
 // E:\gamedcs\tradpost.cpp:2181

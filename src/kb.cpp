@@ -1816,8 +1816,8 @@ MAC_ADDRESS(0x111808, 0x58)
 static int doMultiPlayerWindow()
 {
     {
-        TMultiPlayerWindow multiPlayerWindow;
-        multiPlayerWindow.doModal(false);
+        TMultiPlayerWindow multi_player_window;
+        multi_player_window.doModal(false);
     }
     return gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL;
 }
@@ -1912,8 +1912,8 @@ MAC_ADDRESS(0x111abc, 0x60)
 static int pickLoadGame()
 {
     {
-        TSingleSelectionWindow singleSelectionWindow(1);
-        singleSelectionWindow.doModal(false);
+        TSingleSelectionWindow single_selection_window(1);
+        single_selection_window.doModal(false);
     }
     if (gpWindowManager->dialogReturn != DIALOG_RETURN_CANCEL)
         return 1;
@@ -3528,10 +3528,10 @@ DC_ADDRESS(0x0e3dfc, 0x4c)
 MAC_ADDRESS(0x11560c, 0x88)
 void fileError(const char* cBuf)
 {
-    char temp[500];
+    char cTemp[500];
 
-    sprintf(temp, g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), cBuf);
-    normalDialog(temp, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
+    sprintf(cTemp, g_generalText->GetText(GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT), cBuf);
+    normalDialog(cTemp, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                  -1, 0);
 }
 

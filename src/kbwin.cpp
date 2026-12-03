@@ -236,19 +236,19 @@ DC_ADDRESS(0x0e7fd0, 0x42)
 MAC_ADDRESS(0x20f90c, 0x350)
 void process1WindowsMessage()
 {
-    MSG message;
+    MSG winMsg;
     g_inMessageLoop = 1;
     while (1) {
-        if (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE)) {
-            TranslateMessage(&message);
-            DispatchMessageA(&message);
+        if (PeekMessageA(&winMsg, NULL, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&winMsg);
+            DispatchMessageA(&winMsg);
             continue;
         }
         if (IsIconic(hwndApp) && !gbRemoteOn) {
             do {
-                if (GetMessageA(&message, NULL, 0, 0)) {
-                    TranslateMessage(&message);
-                    DispatchMessageA(&message);
+                if (GetMessageA(&winMsg, NULL, 0, 0)) {
+                    TranslateMessage(&winMsg);
+                    DispatchMessageA(&winMsg);
                 }
             } while (IsIconic(hwndApp) && !gbRemoteOn);
         } else {

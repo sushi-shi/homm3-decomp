@@ -200,21 +200,21 @@ DC_ADDRESS(0x0dda74, 0x19e)
 MAC_ADDRESS(0x10e1e8, 0x15c)
 message inputManager::getEvent()
 {
-    message msg;
+    message localEvent;
 
     pollSound();
     if (status == STATUS_ACTIVE && iHead != iTail) {
-        msg = iBuffer[iHead];
+        localEvent = iBuffer[iHead];
         iHead = (iHead + 1) % 64;
-        if (msg.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
-            asciiConvert(&msg);
+        if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
+            asciiConvert(&localEvent);
     } else {
-        msg.id = 0;
-        msg.codeY = 0;
-        msg.codeX = 0;
-        msg.qualifier = 0;
+        localEvent.id = 0;
+        localEvent.codeY = 0;
+        localEvent.codeX = 0;
+        localEvent.qualifier = 0;
     }
-    return msg;
+    return localEvent;
 }
 
 VA(0x004ec640, 0xAD)
@@ -222,21 +222,21 @@ DC_ADDRESS(0x0ddc14, 0xf2)
 MAC_ADDRESS(0x10e344, 0x154)
 message inputManager::peekEvent()
 {
-    message msg;
+    message localEvent;
 
     pollSound();
     if (status == STATUS_ACTIVE && iHead != iTail) {
-        msg = iBuffer[iHead];
+        localEvent = iBuffer[iHead];
         iHead = iHead % 64;
-        if (msg.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
-            asciiConvert(&msg);
+        if (localEvent.id == MESSAGE_KEY_DOWN && keyCodeType == 0)
+            asciiConvert(&localEvent);
     } else {
-        msg.id = 0;
-        msg.codeY = 0;
-        msg.codeX = 0;
-        msg.qualifier = 0;
+        localEvent.id = 0;
+        localEvent.codeY = 0;
+        localEvent.codeX = 0;
+        localEvent.qualifier = 0;
     }
-    return msg;
+    return localEvent;
 }
 
 // Original: inputManager::GetCurrQuals; inputmgr.cpp:970

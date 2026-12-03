@@ -300,10 +300,10 @@ DC_ADDRESS(0x1902c4, 0x7a)
 MAC_ADDRESS(0x1fe124, 0x184)
 unsigned char VictoryConditionStruct::isGrailTarget(town* thisTown)
 {
-    type_point anyTownLoc(-1, -1, -1);
-    type_point grailTownLoc(TownX, TownY, TownZ);
-    type_point thisTownLoc = thisTown->getLocation();
-    return isGrailTarget(thisTownLoc, grailTownLoc, anyTownLoc);
+    type_point any_town_loc(-1, -1, -1);
+    type_point grail_town_loc(TownX, TownY, TownZ);
+    type_point this_town_loc = thisTown->getLocation();
+    return isGrailTarget(this_town_loc, grail_town_loc, any_town_loc);
 }
 
 VA(0x005f2260, 0x34)

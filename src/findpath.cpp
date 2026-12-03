@@ -1041,10 +1041,10 @@ bool searchArray::buildCombatPath(const army* current_army,
     }
 
     while (end_hex != start_hex) {
-        pathCell* stepCell = getHex(end_hex);
-        result.push_back(stepCell);
+        pathCell* pCell = getHex(end_hex);
+        result.push_back(pCell);
         end_hex = current_army->getAdjacentCellIndex(
-            end_hex, oppositeDirection(stepCell->direction));
+            end_hex, oppositeDirection(pCell->direction));
     }
     return result.size() > 0;
 }

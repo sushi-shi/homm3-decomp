@@ -675,11 +675,11 @@ void type_AI_combat_data::getEnchantmentValue(type_spell_choice& choice, type_AI
             return;
         // The whole 0x24-byte record is copied, and the ourChoice value is
         // compared after the second pass.
-        type_spell_choice ourChoice = choice;
+        type_spell_choice our_choice = choice;
         defender.getEnchantmentValue(choice, current_hero);
         if (choice.mastery != eMasteryAdvanced)
             return;
-        if (ourChoice.value >= choice.value)
+        if (our_choice.value >= choice.value)
             return;
         choice.second_target_hex = choice.target_hex;
         choice.target_hex = -1;

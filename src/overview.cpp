@@ -1344,10 +1344,10 @@ static void showArtifact(hero* currHero,
                                  unsigned char right_mouse)
 {
     if (artifact.type == eArtifactSpellbook) {
-        TSpellbookWindow spellBookWindow(
+        TSpellbookWindow spell_book_window(
             *currHero, NULL, TSpellbookWindow::eContextNeither,
             currHero->getSpecialTerrain());
-        spellBookWindow.doModal(false);
+        spell_book_window.doModal(false);
     } else if (artifact.type != eArtifactNone) {
         normalDialog(
             artifact.getDescription().c_str(),

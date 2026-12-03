@@ -2581,12 +2581,12 @@ DC_ADDRESS(0x16d23c, 0x5a)
 MAC_ADDRESS(0x1c078c, 0xd0)
 void townManager::showText()
 {
-    message textMessage;
-    textMessage.id = MESSAGE_WIDGET;
-    textMessage.codeX = widget::WIDGET_SET_TEXT;
-    textMessage.codeY = 0x97;
-    textMessage.m_extraText = townText;
-    townWindow->broadcastMessage(textMessage);
+    message msg;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 0x97;
+    msg.m_extraText = townText;
+    townWindow->broadcastMessage(msg);
     townWindow->drawWindow(false, 0x97, 0x97);
     gpWindowManager->updateScreen(7, 0x22b, 0x2de, 0x13);
 }
@@ -3855,12 +3855,12 @@ DC_ADDRESS(0x172c68, 0x38)
 MAC_ADDRESS(0x1cc7cc, 0xe0)
 void type_garrison_base_window::showText()
 {
-    message textMessage;
-    textMessage.id = MESSAGE_WIDGET;
-    textMessage.codeX = widget::WIDGET_SET_TEXT;
-    textMessage.codeY = 0xc9;
-    textMessage.m_extraText = gpTownManager->townText;
-    broadcastMessage(textMessage);
+    message msg;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 0xc9;
+    msg.m_extraText = gpTownManager->townText;
+    broadcastMessage(msg);
     drawWindow(false, 0xc8, 0xc9);
     gpWindowManager->updateScreen(x + 7, y + 0x171, 0x217, 0x13);
 }
@@ -4042,17 +4042,17 @@ TGarrisonWindow::TGarrisonWindow(hero* inHero, int garrison_owner,
                                  armyGroup& garrison_army)
     : type_garrison_base_window(inHero, garrison_owner, garrison_army)
 {
-    widget* newWidget = new textWidget(0, 20, width, 30,
+    widget* new_widget = new textWidget(0, 20, width, 30,
                                        g_generalText->GetText(GENERAL_TEXT_TOWN_GARRISON),
                                        "bigfont.fnt", font::HEADING,
                                        203, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(newWidget);
-    addWidget(newWidget, -1);
+    Widgets.push_back(new_widget);
+    addWidget(new_widget, -1);
 
-    newWidget = new iconWidget(190, 50, 128, 64, 202, "AVCgar10.def",
+    new_widget = new iconWidget(190, 50, 128, 64, 202, "AVCgar10.def",
                                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-    Widgets.push_back(newWidget);
-    addWidget(newWidget, -1);
+    Widgets.push_back(new_widget);
+    addWidget(new_widget, -1);
 }
 
 VA_COMPGEN(0x005d1090, 0x21, SCALAR_DELETING_DTOR, TGarrisonWindow)
@@ -4095,10 +4095,10 @@ DC_ADDRESS(0x1732a8, 0x3e)
 MAC_ADDRESS(0x1cd214, 0x84)
 void doMonsterJoinDialog(hero* inHero, armyGroup* monsters, int flags)
 {
-    type_monster_join_window joinWindow(inHero, monsters, flags);
+    type_monster_join_window monster_window(inHero, monsters, flags);
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->showPointer(true);
-    joinWindow.doModal(false);
+    monster_window.doModal(false);
 }
 
 VA(0x005d1360, 0x69A)
@@ -4208,8 +4208,8 @@ DC_ADDRESS(0x173a88, 0x78)
 MAC_ADDRESS(0x1cdf9c, 0x9c)
 void TBlacksmithWindow::setRightClickText(int codeY)
 {
-    type_artifact machine = g_blacksmithArtifacts[m_townType];
-    normalDialog(machine.getDescription().c_str(), NORMAL_DIALOG_POPUP, -1, 28,
+    type_artifact artifact = g_blacksmithArtifacts[m_townType];
+    normalDialog(artifact.getDescription().c_str(), NORMAL_DIALOG_POPUP, -1, 28,
                  -1, 0, -1, 0, -1, 0, -1, 0);
 }
 
@@ -7531,12 +7531,12 @@ DC_ADDRESS(0x17f4f8, 0x54)
 MAC_ADDRESS(0x1e0bf8, 0xd0)
 void TCastleWindow::showText()
 {
-    message textMessage;
-    textMessage.id = MESSAGE_WIDGET;
-    textMessage.codeX = widget::WIDGET_SET_TEXT;
-    textMessage.codeY = 0x8a;
-    textMessage.m_extraText = gText;
-    broadcastMessage(textMessage);
+    message msg;
+    msg.id = MESSAGE_WIDGET;
+    msg.codeX = widget::WIDGET_SET_TEXT;
+    msg.codeY = 0x8a;
+    msg.m_extraText = gText;
+    broadcastMessage(msg);
     drawWindow(false, 0x89, 0x8a);
     gpWindowManager->updateScreen(10, 0x22c, 0x2d6, 0x13);
 }

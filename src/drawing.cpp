@@ -1391,9 +1391,9 @@ DC_ADDRESS(0x085b50, 0xda)
 int combatManager::drawCreatureAlpha(const CSprite* sprite, int sequence,
     int frame, int x, int y, SLimitData* psLimitData, bool isFlipped, int iColor)
 {
-    SLimitData computedLimits;
+    SLimitData temp_limit_data;
     if (!psLimitData)
-        psLimitData = &computedLimits;
+        psLimitData = &temp_limit_data;
     if (SaveBiggestExtent || LimitToExtent) {
         computeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
                       SaveBiggestExtent);
@@ -1554,23 +1554,23 @@ MAC_ADDRESS(0x0a77c0, 0x1bc)
 int combatManager::drawWall(const Bitmap816* image, int x, int y,
                             int w, int h, int dx, int dy)
 {
-    SLimitData limits(dx, dy, dx + w - 1, dy + h - 1);
+    SLimitData psLimitData(dx, dy, dx + w - 1, dy + h - 1);
 
-    limits.clip(combatManager::CombatAreaLimits);
+    psLimitData.clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
-        Extent.include(limits);
+        Extent.include(psLimitData);
     }
 
     if (ComputeExtentOnly)
         return 0;
 
     if (LimitToExtent) {
-        if (!limits.intersects(Extent))
+        if (!psLimitData.intersects(Extent))
             return 0;
     }
 
-    image->Draw(x, y, w, limits.iMaxY - dy + 1,
+    image->Draw(x, y, w, psLimitData.iMaxY - dy + 1,
                 gpWindowManager->screenBitmap, dx, dy, true);
     return 1;
 }
@@ -1580,25 +1580,25 @@ DC_ADDRESS(0x086098, 0x134)
 MAC_ADDRESS(0x0a797c, 0x1b0)
 int combatManager::drawObject(const Bitmap816* image, int x, int y)
 {
-    SLimitData limits(x, y,
+    SLimitData psLimitData(x, y,
                       x + image->GetWidth() - 1,
                       y + image->GetHeight() - 1);
 
-    limits.clip(combatManager::CombatAreaLimits);
+    psLimitData.clip(combatManager::CombatAreaLimits);
 
     if (SaveBiggestExtent) {
-        Extent.include(limits);
+        Extent.include(psLimitData);
     }
 
     if (ComputeExtentOnly)
         return 0;
 
     if (LimitToExtent) {
-        if (!limits.intersects(Extent))
+        if (!psLimitData.intersects(Extent))
             return 0;
     }
 
-    image->Draw(0, 0, image->GetWidth(), limits.iMaxY - y + 1,
+    image->Draw(0, 0, image->GetWidth(), psLimitData.iMaxY - y + 1,
                 gpWindowManager->screenBitmap, x, y, true);
     return 1;
 }

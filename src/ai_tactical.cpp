@@ -814,9 +814,9 @@ DC_ADDRESS(0x03da7c, 0x40)
 MAC_ADDRESS(0x03ea08, 0x84)
 long type_AI_spellcaster::getDamageSpellValue(const army* enemy, type_enchant_data caster) const
 {
-    long baseDamage = akSpellTraits[caster.spell].m_power_factor * caster.power
+    long base_damage = akSpellTraits[caster.spell].m_power_factor * caster.power
                        + caster.getMasteryValue();
-    return getDamageValue(caster.spell, baseDamage, enemy_hero, enemy);
+    return getDamageValue(caster.spell, base_damage, enemy_hero, enemy);
 }
 
 // E:\gamedcs\ai_tactical.cpp:965
@@ -1013,9 +1013,9 @@ MAC_ADDRESS(0x03f278, 0x9c)
 long type_AI_spellcaster::getAttackBoostValue(const army* our_army,
     const army* enemy, long duration, double increase) const
 {
-    long oldDamage = our_army->getAverageDamage(*enemy, our_army->canShoot(NULL),
+    long old_damage = our_army->getAverageDamage(*enemy, our_army->canShoot(NULL),
         our_army->numTroops, true, 0);
-    return getAttackBoostValue(our_army, enemy, oldDamage, duration, increase);
+    return getAttackBoostValue(our_army, enemy, old_damage, duration, increase);
 }
 
 VA(0x00437430, 0x198)
@@ -1341,14 +1341,14 @@ DC_ADDRESS(0x03f158, 0xb0)
 MAC_ADDRESS(0x040e18, 0xe8)
 long type_AI_spellcaster::getSlayerValue(const army* our_army, type_enchant_data caster) const
 {
-    const army* target = our_army->getAITarget();
-    if (target != NULL && our_army->getAITargetTime() <= 1) {
-        if (target->is(creatureKing1)
-                || (target->is(creatureKing2)
+    const army* enemy = our_army->getAITarget();
+    if (enemy != NULL && our_army->getAITargetTime() <= 1) {
+        if (enemy->is(creatureKing1)
+                || (enemy->is(creatureKing2)
                     && caster.mastery >= eMasteryAdvanced)
-                || (target->is(creatureKing3)
+                || (enemy->is(creatureKing3)
                     && caster.mastery >= eMasteryExpert)) {
-            return getAttackSkillValue(our_army, target, caster.duration,
+            return getAttackSkillValue(our_army, enemy, caster.duration,
                                           akSpellTraits[eSpellSlayer]
                                               .m_mastery_bonus[caster.mastery]);
         }
@@ -1786,8 +1786,8 @@ DC_ADDRESS(0x040348, 0x78)
 MAC_ADDRESS(0x042258, 0x4f0)
 long type_AI_spellcaster::getDispelValue(const army* our_army, type_enchant_data caster) const
 {
-    army testArmy = *our_army;
-    return getCancelValue(&testArmy, 0);
+    army current_army = *our_army;
+    return getCancelValue(&current_army, 0);
 }
 
 // DC ai_tactical.cpp:2199 names the by-value min wrapper.
@@ -1834,7 +1834,7 @@ DC_ADDRESS(0x0405d4, 0x54)
 MAC_ADDRESS(0x04329c, 0x520)
 long type_AI_spellcaster::getBacklashValue(const army* our_army, type_enchant_data caster) const
 {
-    army testArmy = *our_army;
+    army current_army = *our_army;
     return getProtectionValue(our_army, eSchoolAll, 5, caster.duration,
                                 (50 - caster.getMasteryValue()) * 2);
 }

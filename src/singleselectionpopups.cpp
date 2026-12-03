@@ -285,7 +285,7 @@ DC_ADDRESS(0x12e3f0, 0x29e)
 MAC_ADDRESS(0x16c204, 0x3e4)
 bool CHeroDlg::createWin(Bitmap816* heroPick, const char* heroName, CSprite* specialtyIcon, int frame, const char* specialtyName, const char* desc)
 {
-    char tempText[256];
+    char sTemp[256];
 
     if (!setup(250, 172, 300, 256))
         return false;
@@ -295,9 +295,9 @@ bool CHeroDlg::createWin(Bitmap816* heroPick, const char* heroName, CSprite* spe
         -1, font::CENTER_JUSTIFIED, 0, 8));
     add(new CBitmapWidget((width - heroPick->GetWidth()) / 2, 56, heroPick));
 
-    sprintf(tempText, DATA_COMPGEN(
+    sprintf(sTemp, DATA_COMPGEN(
         0x0066033c, rolloverOwnedObjectFormat, "%s - %s"), heroName, desc);
-    add(new textWidget(30, 91, width - 60, 18, tempText,
+    add(new textWidget(30, 91, width - 60, 18, sTemp,
         "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 
     add(new textWidget(30, 122, width - 60, 36,

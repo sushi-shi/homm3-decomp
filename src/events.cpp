@@ -813,7 +813,7 @@ MAC_ADDRESS(0x0a9dcc, 0x290)
 void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell,
                                   type_point point, bool human_player)
 {
-    TCreatureType monsterType = cell->getArtifactDefender();
+    TCreatureType monster_type = cell->getArtifactDefender();
     int amount = cell->m_artifactInfo.guard_qty;
     short artifact = cell->getArtifactIndex();
 
@@ -822,8 +822,8 @@ void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell,
         updBottomView(0, 1, 1);
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_GUARDED_ARTIFACT_PROMPT_FORMAT],
                 armyGroup::getArmySizeName(amount, 2),
-                getArmyName(monsterType, 2),
-                getArmyName(monsterType, 2));
+                getArmyName(monster_type, 2),
+                getArmyName(monster_type, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT) {
@@ -836,7 +836,7 @@ void advManager::fightForArtifact(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    if (combatMonsterEvent(current_hero, monsterType, &amount, cell, point,
+    if (combatMonsterEvent(current_hero, monster_type, &amount, cell, point,
                            eCreatureNone, 0, 0,
                            eCreatureNone, 0, 0))
         return;
@@ -1429,11 +1429,11 @@ MAC_ADDRESS(0x0ab74c, 0x268)
 void advManager::doEventBlackBox(hero* current_hero, NewmapCell* cell,
                                  type_point point, bool human_player)
 {
-    BlackBoxData* blackBox = cell->getBlackBox();
+    BlackBoxData* BlackBox = cell->getBlackBox();
 
     if (human_player) {
-        if (strlen(blackBox->Message.c_str()) != 0)
-            normalDialog(blackBox->Message.c_str(), NORMAL_DIALOG_DEFAULT,
+        if (strlen(BlackBox->Message.c_str()) != 0)
+            normalDialog(BlackBox->Message.c_str(), NORMAL_DIALOG_DEFAULT,
                          -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         normalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_PROMPT],
                      NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1443,19 +1443,19 @@ void advManager::doEventBlackBox(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    if (blackBox->HasCustomGuardians && blackBox->Guardians.getNumArmies()) {
+    if (BlackBox->HasCustomGuardians && BlackBox->Guardians.getNumArmies()) {
         if (human_player)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_GUARDED],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         if (doCombat(point, current_hero, &current_hero->heroArmy, -1, NULL, NULL,
-                     &blackBox->Guardians, -1, true, false))
+                     &BlackBox->Guardians, -1, true, false))
             return;
         current_hero->checkLevel();
     }
 
     if (!giveBlackBoxReward("", current_hero, cell, point,
-                            human_player, blackBox)) {
+                            human_player, BlackBox)) {
         if (human_player)
             normalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_BLACK_BOX_NOTHING],
@@ -1632,8 +1632,8 @@ void advManager::doEventCoverOfDarkness(NewmapCell* cell, type_point point,
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 
     if (gbRemoteOn) {
-        CResetVisibilityMsg message(point, g_netLocalGamePos, 20);
-        transmitRemoteData(&message, NET_MESSAGE_RECIPIENT_ALL, false, true);
+        CResetVisibilityMsg msg(point, g_netLocalGamePos, 20);
+        transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
     gpGame->resetVisibility(point.x, point.y, point.z, g_netLocalGamePos, 20);
     gpGame->resetAllPlayerVisibility();
@@ -2172,18 +2172,18 @@ void advManager::doEventHero(hero* current_hero, NewmapCell* cell,
 {
     demobilizeCurrHero(false, true);
 
-    hero* otherHero = gpGame->getHero(cell->m_extraInfo);
-    if (human_player || otherHero->belongsToHuman()) {
+    hero* target_hero = gpGame->getHero(cell->m_extraInfo);
+    if (human_player || target_hero->belongsToHuman()) {
         gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
         gpMouseManager->showPointer(true);
     }
 
-    if (gpGame->onSameTeam(otherHero->playerOwner, g_netLocalGamePos)) {
-        exchangeSpells(current_hero, otherHero);
+    if (gpGame->onSameTeam(target_hero->playerOwner, g_netLocalGamePos)) {
+        exchangeSpells(current_hero, target_hero);
         if (human_player)
-            heroSwap(current_hero, otherHero);
+            heroSwap(current_hero, target_hero);
         else
-            aiFriendlyHeroMeeting(current_hero, otherHero);
+            aiFriendlyHeroMeeting(current_hero, target_hero);
         return;
     }
 
@@ -2192,8 +2192,8 @@ void advManager::doEventHero(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    doCombat(point, current_hero, &current_hero->heroArmy, otherHero->playerOwner, NULL,
-             otherHero, &otherHero->heroArmy, -1, true, false);
+    doCombat(point, current_hero, &current_hero->heroArmy, target_hero->playerOwner, NULL,
+             target_hero, &target_hero->heroArmy, -1, true, false);
 }
 
 // E:\gamedcs\events.cpp:1898. Allied heroes exchange every spell the other
@@ -3742,13 +3742,13 @@ MAC_ADDRESS(0x0b3d24, 0x18c)
 void advManager::monstersFlee(hero* current_hero, NewmapCell* cell,
                               type_point point, bool human_player)
 {
-    TCreatureType monType;
-    monType = TCreatureType(cell->objectIndex);
+    TCreatureType type;
+    type = TCreatureType(cell->objectIndex);
 
     if (human_player) {
         sprintf(gText,
                 (*g_adventureEventText)[ADV_EVENT_TEXT_MONSTERS_FLEE_FORMAT],
-                getArmyName(monType, 2));
+                getArmyName(type, 2));
         normalDialog(gText, NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0,
                      -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_ACCEPT) {
@@ -4371,10 +4371,10 @@ inline void advManager::doEventWhirlpool(hero* current_hero,
                                          NewmapCell* cell,
                                          unsigned char human_player)
 {
-    type_point exitPoint;
-    if (gpGame->getRandomWhirlpool(cell->m_extraInfo, exitPoint)) {
+    type_point exit_point;
+    if (gpGame->getRandomWhirlpool(cell->m_extraInfo, exit_point)) {
         stopCursor(true);
-        gpAdvManager->teleportTo(current_hero, exitPoint, NULL, false, true, false);
+        gpAdvManager->teleportTo(current_hero, exit_point, NULL, false, true, false);
     }
 }
 
@@ -5014,18 +5014,18 @@ DC_ADDRESS(0x099abc, 0xf0)
 MAC_ADDRESS(0x0b7b28, 0x194)
 void advManager::doEvent(NewmapCell* eventCell, type_point point)
 {
-    hero* currentHero = gpGame->getCurrHero();
+    hero* thisHero = gpGame->getCurrHero();
 
     reseed(0, 0);
     eventSound(eventCell);
-    dispatchEvent(currentHero, eventCell, point, true);
+    dispatchEvent(thisHero, eventCell, point, true);
 
     updateRadar(true, true, false, false, false);
     advWindow->updateHeroLocators(-1, true, false);
     advWindow->updateTownLocators(-1, true, false);
     advWindow->updateQuestLogButton(true);
-    advWindow->updateSpellButton(currentHero);
-    advWindow->updateSleepButton(currentHero);
+    advWindow->updateSpellButton(thisHero);
+    advWindow->updateSleepButton(thisHero);
     updBottomView(1, 1, 1);
     advWindow->updateResourceDisplay(true, true);
 
@@ -5590,8 +5590,8 @@ DC_ADDRESS(0x09adcc, 0x166)
 MAC_ADDRESS(0x0b9324, 0x15c)
 void advManager::doEventUndeadLair(hero* current_hero, NewmapCell* cell, const char* question_text, const char* empty_text, const char* reward_text, unsigned long visited_flag, type_point point)
 {
-    unsigned char humanPlayer = current_hero->belongsToHuman();
-    if (humanPlayer) {
+    unsigned char human_player = current_hero->belongsToHuman();
+    if (human_player) {
         normalDialog(question_text, NORMAL_DIALOG_YESNO, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE)
@@ -5602,7 +5602,7 @@ void advManager::doEventUndeadLair(hero* current_hero, NewmapCell* cell, const c
 
     cell->setCellVisited(current_hero->playerOwner);
     if (cell->m_extraInfo & 0x2000000) {
-        if (humanPlayer)
+        if (human_player)
             normalDialog(empty_text, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_BAD_MORALE, 0, -1, 0, -1, 0, -1, 0);
         if (current_hero->flags & visited_flag)
@@ -5613,7 +5613,7 @@ void advManager::doEventUndeadLair(hero* current_hero, NewmapCell* cell, const c
     }
 
     creatureBankEvent(current_hero, cell, "", point,
-                      humanPlayer);
+                      human_player);
 }
 
 // E:\gamedcs\events.cpp:5851.

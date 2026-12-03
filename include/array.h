@@ -128,8 +128,8 @@ public:
     {
         if (elementNbr >= m_size)
             return 0;
-        for (unsigned long i = elementNbr; i < m_size - 1; ++i)
-            m_array[i] = m_array[i + 1];
+        for (unsigned long index = elementNbr; index < m_size - 1; ++index)
+            m_array[index] = m_array[index + 1];
         --m_size;
         return 1;
     }

@@ -1019,26 +1019,26 @@ MAC_ADDRESS(0x159d18, 0x1d4)
 void type_sacrifice_window::artifactClick(
     long slot, unsigned char rightClick)
 {
-    type_artifact oldArtifact = current_hero->getArtifact(TArtifactSlot(slot));
+    type_artifact old_artifact = current_hero->getArtifact(TArtifactSlot(slot));
 
     if (holding_artifact.type == eArtifactNone) {
-        if (oldArtifact.type == eArtifactNone)
+        if (old_artifact.type == eArtifactNone)
             return;
 
         if (rightClick) {
-            current_hero->viewArtifact(oldArtifact, rightClick);
+            current_hero->viewArtifact(old_artifact, rightClick);
             return;
         }
 
-        if (oldArtifact.type == eArtifactSpellbook) {
-            TSpellbookWindow spellbook(
+        if (old_artifact.type == eArtifactSpellbook) {
+            TSpellbookWindow spell_book_window(
                 *current_hero, NULL, TSpellbookWindow::eContextNeither,
                 current_hero->getSpecialTerrain());
-            spellbook.doModal(false);
+            spell_book_window.doModal(false);
             return;
         }
 
-        if (oldArtifact.type == eArtifactCatapult) {
+        if (old_artifact.type == eArtifactCatapult) {
             normalDialog(
                 (*g_generalText)[GENERAL_TEXT_SACRIFICE_CANNOT_SACRIFICE_ARTIFACT],
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -1047,7 +1047,7 @@ void type_sacrifice_window::artifactClick(
 
         current_hero->removeArtifact(slot);
         updateSlot(slot);
-        pickUpArtifact(oldArtifact, slot, 1);
+        pickUpArtifact(old_artifact, slot, 1);
         return;
     }
 
@@ -1057,13 +1057,13 @@ void type_sacrifice_window::artifactClick(
             holding_artifact.type, slot))
         return;
 
-    if (oldArtifact.type != eArtifactNone)
+    if (old_artifact.type != eArtifactNone)
         current_hero->removeArtifact(slot);
     current_hero->equipArtifact(holding_artifact, slot);
     updateSlot(slot);
     putDownArtifact(1);
-    if (oldArtifact.type != eArtifactNone)
-        pickUpArtifact(oldArtifact, slot, 1);
+    if (old_artifact.type != eArtifactNone)
+        pickUpArtifact(old_artifact, slot, 1);
 }
 
 // E:\gamedcs\sacrifice_window.cpp:1127
@@ -1093,17 +1093,17 @@ MAC_ADDRESS(0x159fa4, 0x13c)  // widget call edge + dc name/order
 void type_sacrifice_window::backpackClick(
     long slot, unsigned char right_click)
 {
-    type_artifact oldArtifact = current_hero->getBackpack(slot);
+    type_artifact old_artifact = current_hero->getBackpack(slot);
 
     if (holding_artifact.type == eArtifactNone) {
-        if (oldArtifact.type != eArtifactNone) {
+        if (old_artifact.type != eArtifactNone) {
             if (right_click) {
                 current_hero->viewArtifact(
-                    oldArtifact, right_click);
+                    old_artifact, right_click);
             } else {
                 current_hero->removeBackpackArtifact(slot);
                 updateBackpack();
-                pickUpArtifact(oldArtifact, SACRIFICE_BACKPACK_SOURCE_SLOT, 1);
+                pickUpArtifact(old_artifact, SACRIFICE_BACKPACK_SOURCE_SLOT, 1);
             }
         }
     } else if (!right_click) {
@@ -1141,26 +1141,26 @@ MAC_ADDRESS(0x15a120, 0x118)
 void type_sacrifice_window::offeringClick(
     long slot, unsigned char right_click)
 {
-    type_artifact_offering oldArtifact = artifact_offerings[slot];
+    type_artifact_offering old_artifact = artifact_offerings[slot];
 
     if (holding_artifact.type == eArtifactNone) {
-        if (oldArtifact.type != eArtifactNone) {
+        if (old_artifact.type != eArtifactNone) {
             if (right_click) {
                 current_hero->viewArtifact(
-                    oldArtifact, right_click);
+                    old_artifact, right_click);
             } else {
                 artifact_offerings[slot].type = eArtifactNone;
                 updateArtifactOffering(slot);
                 pickUpArtifact(
-                    oldArtifact, oldArtifact.source, 0);
+                    old_artifact, old_artifact.source, 0);
             }
         }
     } else if (!right_click) {
         artifact_offerings[slot] = holding_artifact;
         updateArtifactOffering(slot);
         putDownArtifact(0);
-        if (oldArtifact.type != eArtifactNone)
-            pickUpArtifact(oldArtifact, oldArtifact.source, 0);
+        if (old_artifact.type != eArtifactNone)
+            pickUpArtifact(old_artifact, old_artifact.source, 0);
     }
 }
 

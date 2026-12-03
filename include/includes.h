@@ -110,8 +110,8 @@ public:
     DC_ADDRESS(0x0bc7ec, 0x7c)
     void reset()
     {
-        for (int i = 0; i < Available.size(); ++i)
-            Available[i] = true;
+        for (int x = 0; x < Available.size(); ++x)
+            Available[x] = true;
         NumbersLeft = Available.size();
     }
 };

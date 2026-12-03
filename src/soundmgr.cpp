@@ -596,10 +596,10 @@ void waitEndSample(SAMPLE2 sample2, int iMilliWait)
 {
     if (iMilliWait < 0)
         iMilliWait = 4000;
-    unsigned long deadline = GameTime::get() + iMilliWait;
+    unsigned long lWaitTil = GameTime::get() + iMilliWait;
     while (sample2.playSample && gpSoundManager->getSampleInfo(
                sample2.playSample, soundManager::SAMPLE_INFO_PLAYING)) {
-        if (GameTime::isPast(deadline))
+        if (GameTime::isPast(lWaitTil))
             break;
         process1WindowsMessage();
         pollSound();

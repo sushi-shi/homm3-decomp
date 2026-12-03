@@ -790,10 +790,10 @@ DC_ADDRESS(0x19bbd4, 0x80)
 void heroWindowManager::nextFlashFrame(int startX, int startY, int width,
                                       int height, int iFadeTime)
 {
-    unsigned long nextFrameTime = GameTime::get() + iFadeTime;
+    unsigned long next_frame_time = GameTime::get() + iFadeTime;
     pollSound();
     blitToScreenWithPointer(startX, startY, width, height);
-    GameTime::delayTil(nextFrameTime);
+    GameTime::delayTil(next_frame_time);
 }
 
 // Original: heroWindowManager::Flash; winmgr.cpp:1463

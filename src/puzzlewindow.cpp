@@ -328,11 +328,11 @@ type_AI_puzzle_tile::type_AI_puzzle_tile(NewmapCell* cell, type_point point)
                 point.z == gpGame->ultimateZ;
 
     if (cell->object_type_index >= 0) {
-        CObject& cellObject =
+        CObject& cell_object =
             gpGame->worldMap.Objects[cell->object_type_index];
-        object_type = cellObject.getType();
-        object_x = cellObject.x - point.x;
-        object_y = cellObject.y - point.y;
+        object_type = cell_object.getType();
+        object_x = cell_object.x - point.x;
+        object_y = cell_object.y - point.y;
     }
 }
 

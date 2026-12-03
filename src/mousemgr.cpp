@@ -442,12 +442,12 @@ DC_ADDRESS(0x0ff22c, 0x3a)
 MAC_ADDRESS(0x21774c, 0xa8)
 void mouseManager::mouseCoords(int& x, int& y)
 {
-    POINT cursor;
-    GetCursorPos(&cursor);
-    cursor.x &= ~1;
-    ScreenToClient(hwndApp, &cursor);
-    x = cursor.x;
-    y = cursor.y;
+    POINT Point;
+    GetCursorPos(&Point);
+    Point.x &= ~1;
+    ScreenToClient(hwndApp, &Point);
+    x = Point.x;
+    y = Point.y;
 }
 
 // E:\gamedcs\mousemgr.cpp:798. The signature proves const RECT&, and lines
@@ -460,13 +460,13 @@ void mouseManager::saveAndDraw(
     const RECT& dstRect, int x, int y)
 {
     if (!IsRectEmpty(&dstRect)) {
-        RECT saveRect = {0, 0, dstRect.right - dstRect.left,
+        RECT save_rect = {0, 0, dstRect.right - dstRect.left,
                          dstRect.bottom - dstRect.top};
-        RECT sourceRect = saveRect;
-        OffsetRect(&sourceRect, dstRect.left - x, dstRect.top - y);
-        ddBlit(saveSurface, saveRect, dstSurface, dstRect, DDBLT_WAIT);
+        RECT src_rect = save_rect;
+        OffsetRect(&src_rect, dstRect.left - x, dstRect.top - y);
+        ddBlit(saveSurface, save_rect, dstSurface, dstRect, DDBLT_WAIT);
         if (iHideCount == 0)
-            ddBlit(dstSurface, dstRect, g_ddsMouseSurface, sourceRect,
+            ddBlit(dstSurface, dstRect, g_ddsMouseSurface, src_rect,
                 DDBLT_WAIT | DDBLT_KEYSRC);
     }
 }
@@ -479,12 +479,12 @@ void mouseManager::restoreUnderlying(
     IDirectDrawSurface* surface, const RECT& dstRect)
 {
     if (!IsRectEmpty(&dstRect)) {
-        RECT sourceRect;
-        sourceRect.left = 0;
-        sourceRect.top = 0;
-        sourceRect.right = dstRect.right - dstRect.left;
-        sourceRect.bottom = dstRect.bottom - dstRect.top;
-        ddBlit(surface, dstRect, g_ddsMouseSaveSurface, sourceRect,
+        RECT src_rect;
+        src_rect.left = 0;
+        src_rect.top = 0;
+        src_rect.right = dstRect.right - dstRect.left;
+        src_rect.bottom = dstRect.bottom - dstRect.top;
+        ddBlit(surface, dstRect, g_ddsMouseSaveSurface, src_rect,
             DDBLT_WAIT);
     }
 }

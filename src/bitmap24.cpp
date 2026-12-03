@@ -61,10 +61,10 @@ Bitmap24Bit::Bitmap24Bit(const char* name, const char* path)
     : resource(name, RType_bitmap24),
       m_dataSize(0), m_imageSize(0), m_width(0), m_height(0), m_data(NULL)
 {
-    char filename[261];
-    strcpy(filename, path);
-    strcat(filename, name);
-    importPCXFile(filename);
+    char fileName[261];
+    strcpy(fileName, path);
+    strcat(fileName, name);
+    importPCXFile(fileName);
 }
 
 VA(0x0044eec0, 0x22)
