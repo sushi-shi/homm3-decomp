@@ -4486,7 +4486,7 @@ void TSingleSelectionWindow::drawBasicMapInfo()
             && (loadMode != 0 || saveGameMode != 0 || m_randomMapMode != 0)) {
 #if defined(HOMM3_TARGET_MAC)
         char dateBuf[100];
-        FileTime& st = m_headersA[m_currentMap].m_fileTime;
+        FileTime& st = m_headersA[currentMap].m_fileTime;
         sprintf(dateBuf,
                 DATA_COMPGEN(0x006837c0, saveDateFormat,
                              "%d/%d/%d - %d:%02d"),
