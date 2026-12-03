@@ -569,7 +569,7 @@ SIZE(CPlayerWonMsg, 0x64);
 class CPlayerLostMsg : public CNetMsg {
 public:
     int m_loser;
-    LossConditionStruct m_lossCondition;
+    LossConditionStruct m_lossConditionStruct;
 
     // kb.obj's SendPlayerLost builds this at all three DisplayLCWinLoss
     // arms. The member's own default constructor runs before the body's
@@ -579,7 +579,7 @@ public:
       : CNetMsg(RS_PLAYER_LOST, sizeof(CPlayerLostMsg))
     {
         this->m_loser = loser;
-        m_lossCondition = lossConditionStruct;
+        m_lossConditionStruct = lossConditionStruct;
     }
 };
 SIZE(CPlayerLostMsg, 0x3c);

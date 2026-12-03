@@ -2145,7 +2145,7 @@ void handlePlayerLost(CNetMsg* netMsg)
     int gameWon;
     gameWon = 0;
     gameLost = 0;
-    displayLCWinLoss(message->m_lossCondition,
+    displayLCWinLoss(message->m_lossConditionStruct,
                      gameWon, gameLost, true);
     if (gameLost)
         giEndSequence = 0;
