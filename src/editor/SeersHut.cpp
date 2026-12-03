@@ -40,7 +40,7 @@ public:
     virtual void visit(const TSeersHut::TRewardCreature& reward);
 
 private:
-    void writeType(TRewardType type) { *_m_pOStream << static_cast<signed char>(type); }
+    void writeType(TSeerRewardType type) { *_m_pOStream << static_cast<signed char>(type); }
 
     TRawOStream* _m_pOStream;
     int _m_version;
