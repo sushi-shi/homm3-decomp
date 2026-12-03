@@ -710,7 +710,7 @@ their retail code remains authoritative.
 
 | Function | Removed | Adopted source form | Unchanged score |
 | --- | ---: | --- | ---: |
-| `chooseMeleeTarget` | 1 | Separate positive defensive scope before common commit stores | 91.6697% |
+| `choose_melee_target` | 1 | Separate positive defensive scope before common commit stores | 91.6697% |
 | `applyLuckMagicTerrain` | 1 | Neutral-town return inside the existing ordinary helper | Caller 92.3623% |
 | `drawShroud` | 2 | One breakable cloud scope followed by the star fallback | 100% |
 | `powEffect` | 1 | Positive attack-threshold arm with `else continue` | 96.2927% |

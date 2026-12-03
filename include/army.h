@@ -1056,7 +1056,7 @@ inline int army::offsetToFront(int direction) const
     }
 
     // E:\gamedcs\Army.h:752 The older DC helper clears
-    // expectedDamage, target, time and value; Complete's findAITargets
+    // expectedDamage, target, time and value; Complete's find_AI_targets
     // clears target, value, possibleTargets and time in this order, leaving
     // expectedDamage intact.
 DC_ADDRESS(0x027ccc, 0x16)

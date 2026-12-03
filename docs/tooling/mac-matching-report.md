@@ -333,19 +333,19 @@ function's own source hash includes that definition, so a body edit cannot
 inherit an obsolete MAX. A regression case was added; the user deferred its
 execution with the rest of the test suite.
 
-`combatManager::doCompAI` is exact on both targets after restoring the
+`combatManager::DoCompAI` is exact on both targets after restoring the
 Dreamcast supported nested `else if`: Windows has 9/9 exact CFG blocks and
 5/5 calls, and Mac matches all 272 bytes with the same five calls. The
-`chooseBallistaTarget` source-scope correction kept Windows at 99.89% and
+`ChooseBallistaTarget` source-scope correction kept Windows at 99.89% and
 raised Mac to 97.56% (921/944 bytes); its remaining differences are local
 homes and second-scan registers, with ordered calls intact.
 
-`chooseMeleeTarget` has a reviewed Mac body at 0:0x23724..0x242d4. All 30
+`choose_melee_target` has a reviewed Mac body at 0:0x23724..0x242d4. All 30
 direct Mac call destinations resolve and align, including the three retained
-`moveToward` sites. Its candidate is 3000 versus 2992 retail bytes and matches
+`move_toward` sites. Its candidate is 3000 versus 2992 retail bytes and matches
 601 candidate bytes (20.03%); differences begin in prologue/register layout.
 The focused AI rebuild succeeded. Windows remains 97.08% with 164/166
-aligned CFG blocks, 28 aligned calls, one retail-only final `moveToward` call,
+aligned CFG blocks, 28 aligned calls, one retail-only final `move_toward` call,
 and 9 versus 10 returns. A final-flag operand-order probe
 and an array declaration-order probe were rejected after their comparisons;
 no source change was kept solely for a score gain.
@@ -745,14 +745,14 @@ lacks six canonical dependencies used by that body.
 The remaining difference is register allocation and three size-only blocks.
 Its Mac view lacks the search-array methods needed for a scored pair.
 
-`aiCheckRetreat` now uses an explicit early `return 0` supported by
+`AICheckRetreat` now uses an explicit early `return 0` supported by
 Dreamcast lines 164–165 and Mac retail. Windows stayed at 94.51% with all
 78 CFG blocks, 54 branches and 12 calls aligned; Mac rose from 13.66% to
 15.05% with all nine calls aligned. The remaining Windows difference is
 register selection, with no source-backed declaration-order correction from
 the one-shot diagnostic.
 
-`combatManager::chooseBallistaTarget` now reuses one loop counter in its two
+`combatManager::ChooseBallistaTarget` now reuses one loop counter in its two
 scans, consistent with Dreamcast's shared index register. Mac improved from
 97.56% to 97.99% (925/944 bytes) with all 14 calls aligned and an unchanged
 body size. A focused VC6 build kept Windows at 99.89% with all 40 CFG blocks,

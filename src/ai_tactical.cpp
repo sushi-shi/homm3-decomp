@@ -155,7 +155,7 @@ void type_AI_combat_parameters::simulateSingleAttack(const army& current_army, l
     long damage = aiGetAttackDamage(current_army, our_hits, enemy, ranged,
                                    distance);
     if (!ranged) {
-        long fire = gpCombatManager->computeFireShieldDamage(
+        long fire = gpCombatManager->compute_fire_shield_damage(
             damage, &current_army, &enemy, enemy_hits);
         if (fire > 0) {
             our_hits -= fire;
@@ -304,13 +304,13 @@ type_AI_combat_parameters::type_AI_combat_parameters(const combatManager* combat
     }
     // Direct group fields: DC's four get_total_combat_value calls have no
     // get_group/get_enemy_group calls.
-    friendly_combat_value = combat->getTotalCombatValue(this->our_group, lowest_attack,
+    friendly_combat_value = combat->get_total_combat_value(this->our_group, lowest_attack,
                                                lowest_defense, true);
-    awake_friendly_value = combat->getTotalCombatValue(this->our_group, lowest_attack,
+    awake_friendly_value = combat->get_total_combat_value(this->our_group, lowest_attack,
                                                     lowest_defense, false);
-    enemy_combat_value = combat->getTotalCombatValue(enemy_group, lowest_attack,
+    enemy_combat_value = combat->get_total_combat_value(enemy_group, lowest_attack,
                                                  lowest_defense, true);
-    awake_enemy_value = combat->getTotalCombatValue(enemy_group, lowest_attack,
+    awake_enemy_value = combat->get_total_combat_value(enemy_group, lowest_attack,
                                                       lowest_defense, false);
     if (friendly_combat_value * 2 < enemy_combat_value
             && (gpGame->sSetup.difficulty > 0
@@ -707,11 +707,11 @@ type_AI_spellcaster::type_AI_spellcaster(combatManager* combat, long side,
     is_creature_spell = creature_spell;
     long enemy = 1 - side;
     initialize(combat, side);
-    combat->findMoveOrder(NULL);
-    combat->simulateCombat(side, 0);
+    combat->find_move_order(NULL);
+    combat->simulate_combat(side, 0);
     checkSimulation();
     for (long group = 0; group < 2; group++)
-        gpCombatManager->findAITargets(group, NULL, 0, &estimate, NULL);
+        gpCombatManager->find_AI_targets(group, NULL, 0, &estimate, NULL);
     findEnemyAttacks();
     enemy_caster = new type_AI_spellcaster(this, combat, enemy, creature_spell);
     owns_enemy_caster = 1;
@@ -1634,7 +1634,7 @@ MAC_ADDRESS(0x041bd8, 0x2d8)
 long type_AI_spellcaster::getProtectionValue(const army* our_army,
     TSpellSchool school, long level, long duration, long amount) const
 {
-    if (!gpCombatManager->canCastSpells(enemy_group, true))
+    if (!gpCombatManager->can_cast_spells(enemy_group, true))
         return 0;
     if (win_likely)
         return 0;
@@ -2104,8 +2104,8 @@ void type_AI_spellcaster::considerTeleport(type_spell_choice& choice) const
         if (ourArmy->canShoot(NULL))
             continue;
         moved = 1;
-        long before = gpCombatManager->chooseMeleeAction(ourArmy, false, false, our_group);
-        long gain = gpCombatManager->chooseMeleeAction(ourArmy, true, false, our_group)
+        long before = gpCombatManager->choose_melee_action(ourArmy, false, false, our_group);
+        long gain = gpCombatManager->choose_melee_action(ourArmy, true, false, our_group)
                     - before;
         if (gpCombatManager->giNextAction != COMBAT_ACTION_ARMY_MELEE_ATTACK)
             continue;
@@ -2123,7 +2123,7 @@ void type_AI_spellcaster::considerTeleport(type_spell_choice& choice) const
     }
     if (moved) {
         for (long group = 0; group < 2; group++)
-            gpCombatManager->findAITargets(group, NULL, 0, &estimate, NULL);
+            gpCombatManager->find_AI_targets(group, NULL, 0, &estimate, NULL);
     }
 }
 

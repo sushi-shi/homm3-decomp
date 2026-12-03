@@ -34,7 +34,7 @@
 VA(0x0041e190, 0x2A8)
 DC_ADDRESS(0x023450, 0x2fe)
 MAC_ADDRESS(0x01f2b4, 0x3b0)  // order-map(DC ai.obj head) + anchor-callee find_AI_targets // MAC_ABSTRACTION_FROM(tokens1:faad412b5038,97.9873): isIncapacitated now reads durations through getSpellTime; native Mac 0x1f38c expands spell slots 62/70/74.
-int combatManager::chooseBallistaTarget(int target_group, int attack_skill, int average_damage)
+int combatManager::ChooseBallistaTarget(int target_group, int attack_skill, int average_damage)
 {
     long bestValue = 0;
     long result = -1;
@@ -42,7 +42,7 @@ int combatManager::chooseBallistaTarget(int target_group, int attack_skill, int 
     double damage;
     long value;
 
-    findAITargets(target_group, NULL, 0, &estimate, NULL);
+    find_AI_targets(target_group, NULL, 0, &estimate, NULL);
 
     long i;
     { for (i = 0; i < numArmies[target_group]; i++) {
@@ -106,7 +106,7 @@ int combatManager::chooseBallistaTarget(int target_group, int attack_skill, int 
 VA(0x0041e440, 0x129)
 DC_ADDRESS(0x023750, 0x14c)
 MAC_ADDRESS(0x01f664, 0x210)
-bool combatManager::failedSiege()
+bool combatManager::failed_siege()
 {
     DATA(0x0063abc0) static const TWallTargetId walls[4] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
@@ -229,7 +229,7 @@ bool combatManager::failedSiege()
 VA(0x0041e570, 0x546)
 DC_ADDRESS(0x02389c, 0x690)
 MAC_ADDRESS(0x01f874, 0x7e4)  // order-map(DC ai.obj head) + anchor-callee failed_siege
-bool combatManager::aiCheckRetreat()
+bool combatManager::AICheckRetreat()
 {
     // Native NB11 records these scalar/array declarations outside S_BLOCK32.
     // Keep their acquisitions at their original statements below.
@@ -272,7 +272,7 @@ bool combatManager::aiCheckRetreat()
         && (combatTown->townType != TOWN_STRONGHOLD
             || !combatTown->hasBuilding(SPECIAL_BUILDING_ID, true)))
         return false;
-    if (failedSiege())
+    if (failed_siege())
         return true;
 
     long artifactsValue = 0;
@@ -305,7 +305,7 @@ bool combatManager::aiCheckRetreat()
         && Heroes[currControl]->experience < 2000)
         return false;
     surrenderCost = get_surrender_cost();
-    simulateCombat(currControl, 1);
+    simulate_combat(currControl, 1);
 
     army* currentArmy;
     long remaining;
@@ -380,7 +380,7 @@ DC_ADDRESS(0x023f2c, 0xe0)
 MAC_ADDRESS(0x020058, 0x128)
 // Original DC public ?get_total_combat_value@combatManager@@QBAJJJJ_N@Z
 // proves bool includeCripples; the three numeric parameters remain long.
-long combatManager::getTotalCombatValue(long side, long lowest_attack, long lowest_defense, bool include_cripples) const
+long combatManager::get_total_combat_value(long side, long lowest_attack, long lowest_defense, bool include_cripples) const
 {
     long total = 0;
     const army* currentArmy = Armies[side];
@@ -403,7 +403,7 @@ long combatManager::getTotalCombatValue(long side, long lowest_attack, long lowe
 VA(0x0041eda0, 0xFD)
 DC_ADDRESS(0x02400c, 0xd8)
 MAC_ADDRESS(0x020180, 0x114)
-static long getAreaAttackValue(const army& current_army, long hex, long our_group, type_AI_combat_parameters& data)
+static long get_area_attack_value(const army& current_army, long hex, long our_group, type_AI_combat_parameters& data)
 {
     std::vector<army*> targets;
     long total = 0;
@@ -426,7 +426,7 @@ static long getAreaAttackValue(const army& current_army, long hex, long our_grou
 VA(0x0041eb80, 0x220)
 DC_ADDRESS(0x0240e4, 0x1b8)
 MAC_ADDRESS(0x020318, 0x2ac)
-long combatManager::chooseShooterTarget(const army* current_army, type_AI_combat_parameters& data, long& best_value) const
+long combatManager::choose_shooter_target(const army* current_army, type_AI_combat_parameters& data, long& best_value) const
 {
     long bestTarget = -1;
     long hex;
@@ -451,9 +451,9 @@ long combatManager::chooseShooterTarget(const army* current_army, type_AI_combat
         hex = target->gridIndex;
         long value;
         if (isAreaEffect) {
-            value = getAreaAttackValue(*current_army, hex, ourGroup, data);
+            value = get_area_attack_value(*current_army, hex, ourGroup, data);
             if (target->is(creatureDoubleWide)) {
-                long secondValue = getAreaAttackValue(
+                long secondValue = get_area_attack_value(
                     *current_army, target->getSecondGridIndex(), ourGroup,
                     data);
                 if (secondValue > value) {
@@ -486,7 +486,7 @@ long combatManager::chooseShooterTarget(const army* current_army, type_AI_combat
 VA(0x0041eea0, 0x1B9)
 DC_ADDRESS(0x02429c, 0x28e)
 MAC_ADDRESS(0x0205c4, 0x3cc)
-bool combatManager::chooseCyclopsAction(long best_value, long side, type_AI_combat_parameters& estimate)
+bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_combat_parameters& estimate)
 {
     DATA(0x0063abd0) static const TWallTargetId walls[4] = {
         eTargetUpperWall, eTargetMidUpperWall, eTargetMidLowerWall, eTargetLowerWall
@@ -506,7 +506,7 @@ bool combatManager::chooseCyclopsAction(long best_value, long side, type_AI_comb
     if (!count)
         return false;
 
-    findAITargets(side, NULL, 0, &estimate, NULL);
+    find_AI_targets(side, NULL, 0, &estimate, NULL);
     count = 0;
     { for (long i = 0; i < numArmies[side]; i++) {
             army* currentArmy = &Armies[side][i];
@@ -554,15 +554,15 @@ VA(0x0041f060, 0xD1)
 DC_ADDRESS(0x02452c, 0xd8)
 MAC_ADDRESS(0x020990, 0x124)
 // Original DC public ?choose_shooter_action@combatManager@@AAAXPBVarmy@@_NJ@Z.
-void combatManager::chooseShooterAction(const army* current_army, bool simulated, long side)
+void combatManager::choose_shooter_action(const army* current_army, bool simulated, long side)
 {
     long bestValue = 0;
     type_AI_combat_parameters data(this, side);
     data.simulated = simulated;
-    findAITargets(1 - side, NULL, 0, &data, NULL);
-    long actionValue = chooseShooterTarget(current_army, data, bestValue);
+    find_AI_targets(1 - side, NULL, 0, &data, NULL);
+    long actionValue = choose_shooter_target(current_army, data, bestValue);
     if (!simulated && current_army->is(creatureCatapult)
-            && chooseCyclopsAction(bestValue, side, data))
+            && choose_cyclops_action(bestValue, side, data))
         return;
     if (actionValue < 0) {
         giNextAction = 3;
@@ -570,7 +570,7 @@ void combatManager::chooseShooterAction(const army* current_army, bool simulated
     }
     if (data.kills_only && !bestValue) {
         data.kills_only = false;
-        actionValue = chooseShooterTarget(current_army, data, bestValue);
+        actionValue = choose_shooter_target(current_army, data, bestValue);
     }
     giNextAction = COMBAT_ACTION_ARMY_SHOOT_ATTACK;
     giNextActionGridIndex = actionValue;
@@ -600,7 +600,7 @@ struct func_moves_before {
 // the two disabled counters is the retail test.
 DC_ADDRESS(0x024604, 0x90)
 MAC_ADDRESS(0x020ab4, 0xe0)
-static long getMoveOrder(const army* current_army)
+static long get_move_order(const army* current_army)
 {
     if (current_army->armyType == eCreatureFirstAidTent
             || current_army->armyType == eCreatureAmmoCart)
@@ -619,7 +619,7 @@ static long getMoveOrder(const army* current_army)
 VA(0x0041f140, 0x23F)
 DC_ADDRESS(0x024694, 0x21e)
 MAC_ADDRESS(0x020b94, 0x2b4)
-void combatManager::findMoveOrder(std::vector<army*>* result)
+void combatManager::find_move_order(std::vector<army*>* result)
 {
     std::vector<army*> order;
     for (long side = 0; side < 2; side++) {
@@ -629,7 +629,7 @@ void combatManager::findMoveOrder(std::vector<army*>* result)
                 continue;
             if (currentArmy->is(creatureImmobilized))
                 continue;
-            currentArmy->expected_move_order = getMoveOrder(currentArmy);
+            currentArmy->expected_move_order = get_move_order(currentArmy);
             order.push_back(currentArmy);
         }
     }
@@ -659,10 +659,10 @@ void combatManager::findMoveOrder(std::vector<army*>* result)
 // E:\gamedcs\ai.cpp:696, original get_attack_value.
 // DC proves this ordinary file-static helper, its data reference,
 // named double combat_value, and separate integer-return branches; inlined
-// in getAttackChange below.
+// in get_attack_change below.
 DC_ADDRESS(0x0248b4, 0x180)
 MAC_ADDRESS(0x020e48, 0x14c)
-static long getAttackValue(const army* current_army, const army* enemy,
+static long get_attack_value(const army* current_army, const army* enemy,
                            long enemy_hit_points, type_AI_combat_parameters& data)
 {
     if (enemy_hit_points <= 0)
@@ -683,7 +683,7 @@ static long getAttackValue(const army* current_army, const army* enemy,
 VA(0x0041f3b0, 0x1C2)
 DC_ADDRESS(0x024a34, 0x12e)
 MAC_ADDRESS(0x020f94, 0x15c)
-long combatManager::getAttackChange(const army* current_army, const army* enemy, type_AI_combat_parameters& data)
+long combatManager::get_attack_change(const army* current_army, const army* enemy, type_AI_combat_parameters& data)
 {
     if (enemy->getSpellTime(eSpellStone) || enemy->retaliationCount == 0)
         return 0;
@@ -702,7 +702,7 @@ long combatManager::getAttackChange(const army* current_army, const army* enemy,
             continue;
         if ((friendly->getAIPossibleTargets() & (1 << enemy->index)) == 0)
             continue;
-        long change = getAttackValue(friendly, enemy, enemyHits, data);
+        long change = get_attack_value(friendly, enemy, enemyHits, data);
         change -= friendly->getAITargetValue();
         if (friendly->getAITarget() == enemy && change > 0)
             committed += change;
@@ -716,7 +716,7 @@ long combatManager::getAttackChange(const army* current_army, const army* enemy,
 VA(0x0041f580, 0x304)
 DC_ADDRESS(0x024b64, 0x2f8)
 MAC_ADDRESS(0x0210f0, 0x3cc)
-bool combatManager::moveToward(const army* current_army, long target_hex, const long* enemy_attacks, unsigned char consider_waiting)
+bool combatManager::move_toward(const army* current_army, long target_hex, const long* enemy_attacks, unsigned char consider_waiting)
 {
     if (!current_army->getSpellTime(eSpellBind) && current_army->getSpeed()) {
         gpSearchArray->FindCombatPath(current_army, currControl, target_hex,
@@ -811,7 +811,7 @@ bool combatManager::moveToward(const army* current_army, long target_hex, const 
 VA(0x0041f890, 0x8F)
 DC_ADDRESS(0x024e5c, 0x98)
 MAC_ADDRESS(0x0214bc, 0xd8)
-bool combatManager::canCastSpells(long side, bool hero_spell) const
+bool combatManager::can_cast_spells(long side, bool hero_spell) const
 {
     if (!hero_spell && m_magicTerrain == COMBAT_SPELL_RESTRICTION_NO_CREATURE_SPELLS)
         return false;
@@ -832,7 +832,7 @@ bool combatManager::canCastSpells(long side, bool hero_spell) const
 VA(0x0041f920, 0x234)
 DC_ADDRESS(0x024ef4, 0x1ec)
 MAC_ADDRESS(0x021594, 0x254)
-long combatManager::getAreaEffect(long side, const army* our_army, long marked_enemies, const type_AI_combat_parameters& estimate) const
+long combatManager::get_area_effect(long side, const army* our_army, long marked_enemies, const type_AI_combat_parameters& estimate) const
 {
     long total = 0;
     const army* enemy = Armies[side];
@@ -846,7 +846,7 @@ long combatManager::getAreaEffect(long side, const army* our_army, long marked_e
             total += enemy->getAverageDamage(*our_army, false, enemy->numTroops,
                                                true, 0);
     }
-    if (canCastSpells(side, true)) {
+    if (can_cast_spells(side, true)) {
         hero* castingHero = Heroes[side];
         long best = 0;
         for (SpellID spell = 10; spell < kNumSpells; spell++) {
@@ -884,7 +884,7 @@ long combatManager::getAreaEffect(long side, const army* our_army, long marked_e
 // Original: get_enemy_attack_limit; ai.cpp:1000
 DC_ADDRESS(0x0250e0, 0x42)
 MAC_ADDRESS(0x0217e8, 0x78)
-static long getEnemyAttackLimit(const army* our_army,
+static long get_enemy_attack_limit(const army* our_army,
                                 const type_AI_combat_parameters& estimate)
 {
     long hitPoints = our_army->getTotalHitPoints(estimate.simulated);
@@ -896,14 +896,14 @@ static long getEnemyAttackLimit(const army* our_army,
 VA(0x0041fb60, 0x1F6)
 DC_ADDRESS(0x025124, 0x1e4)
 MAC_ADDRESS(0x021860, 0x23c)
-void combatManager::markFriendlyArmies(const army* our_army, long* enemy_attacks, long marked_enemies, const type_AI_combat_parameters& estimate) const
+void combatManager::mark_friendly_armies(const army* our_army, long* enemy_attacks, long marked_enemies, const type_AI_combat_parameters& estimate) const
 {
     long enemySide = estimate.getEnemyGroup();
-    long areaEffect = getAreaEffect(enemySide, our_army, marked_enemies,
+    long areaEffect = get_area_effect(enemySide, our_army, marked_enemies,
                                        estimate);
     unsigned char checked[COMBAT_GRID_CELLS];
     memset(checked, 0, COMBAT_GRID_CELLS);
-    long floorValue = getEnemyAttackLimit(our_army, estimate);
+    long floorValue = get_enemy_attack_limit(our_army, estimate);
     const army* friendly = Armies[estimate.getGroup()];
     for (long i = 0; i < numArmies[estimate.getGroup()]; i++, friendly++) {
         if (friendly->is(creatureImmobilized))
@@ -952,7 +952,7 @@ void combatManager::markFriendlyArmies(const army* our_army, long* enemy_attacks
     }
 }
 
-static void findAttackHexes(const army* ourArmy, long targetHex, long start,
+static void find_attack_hexes(const army* ourArmy, long targetHex, long start,
                               long stop, long limitCost,
                               const searchArray* currentSearchArray,
                               std::vector<long>* result);
@@ -969,19 +969,19 @@ static void findAttackHexes(const army* ourArmy, long targetHex, long start,
 // a reference in DC CodeView.
 DC_ADDRESS(0x0253a8, 0xa4)
 MAC_ADDRESS(0x021bc0, 0x100)
-static void findAttackHexes(const army* our_army, const army* enemy, const searchArray* search_array, std::vector<long>& result)
+static void find_attack_hexes(const army* our_army, const army* enemy, const searchArray* search_array, std::vector<long>& result)
 {
     result.clear();
     long sides = (our_army->is(creatureDoubleWide)) ? 8 : 6;
-    findAttackHexes(our_army, our_army->gridIndex, 0, sides,
+    find_attack_hexes(our_army, our_army->gridIndex, 0, sides,
                       enemy->getSpeed(), search_array, &result);
     if (enemy->is(creatureDoubleWide)) {
         long secondHex = our_army->gridIndex - enemy->offsetToFront(-1);
         if (enemy->facing == 0)
-            findAttackHexes(our_army, secondHex, 0, 3, enemy->getSpeed(),
+            find_attack_hexes(our_army, secondHex, 0, 3, enemy->getSpeed(),
                               search_array, &result);
         else
-            findAttackHexes(our_army, secondHex, 3, 6, enemy->getSpeed(),
+            find_attack_hexes(our_army, secondHex, 3, 6, enemy->getSpeed(),
                               search_array, &result);
     }
 }
@@ -1001,7 +1001,7 @@ static void findAttackHexes(const army* our_army, const army* enemy, const searc
 VA(0x0041fd60, 0x2F6)
 DC_ADDRESS(0x02544c, 0x254)
 MAC_ADDRESS(0x021cc0, 0x27c)  // anchor-callee
-void combatManager::markMultiheadedEnemy(const army* our_army, const army* enemy, long* enemy_attacks, long limit_value, searchArray* search_array, const type_AI_combat_parameters& estimate) const
+void combatManager::mark_multiheaded_enemy(const army* our_army, const army* enemy, long* enemy_attacks, long limit_value, searchArray* search_array, const type_AI_combat_parameters& estimate) const
 {
     const army* other = Armies[estimate.getGroup()];
     long value = -estimate.getSimpleAttackEffect(*(enemy), *(our_army), false, 0);
@@ -1024,7 +1024,7 @@ void combatManager::markMultiheadedEnemy(const army* our_army, const army* enemy
         if (pathHex->cost > enemy->getSpeed())
             continue;
         memset(counted, 0, COMBAT_GRID_CELLS);
-        findAttackHexes(other, enemy, search_array, hexes);
+        find_attack_hexes(other, enemy, search_array, hexes);
         for (long j = hexes.size(); j-- > 0; ) {
             long hex = hexes[j];
             long directions = enemy->getMultiHeadDirections(
@@ -1054,7 +1054,7 @@ void combatManager::markMultiheadedEnemy(const army* our_army, const army* enemy
 VA(0x00420060, 0x1FB)
 DC_ADDRESS(0x025308, 0x9e)
 MAC_ADDRESS(0x021a9c, 0x124)
-static void findAttackHexes(const army* ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray* currentSearchArray, std::vector<long>* result)
+static void find_attack_hexes(const army* ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray* currentSearchArray, std::vector<long>* result)
 {
     for (long direction = start; direction < stop; direction++) {
         long hex = ourArmy->get_adjacent_hex(targetHex, direction);
@@ -1072,11 +1072,11 @@ static void findAttackHexes(const army* ourArmy, long targetHex, long start, lon
 VA(0x00420260, 0x368)
 DC_ADDRESS(0x0256a0, 0x2f8)
 MAC_ADDRESS(0x021fc0, 0x424)
-void combatManager::markEnemyAttacks(const army* our_army, long* enemy_attacks, long& dangerous_enemies, const type_AI_combat_parameters& estimate) const
+void combatManager::mark_enemy_attacks(const army* our_army, long* enemy_attacks, long& dangerous_enemies, const type_AI_combat_parameters& estimate) const
 {
     long side = estimate.getGroup();
     long enemySide = estimate.getEnemyGroup();
-    long floorValue = getEnemyAttackLimit(our_army, estimate);
+    long floorValue = get_enemy_attack_limit(our_army, estimate);
     const army* enemy = Armies[enemySide];
     dangerous_enemies = 0;
     for (long i = 0; i < numArmies[enemySide]; i++, enemy++) {
@@ -1106,7 +1106,7 @@ void combatManager::markEnemyAttacks(const army* our_army, long* enemy_attacks, 
             dangerous_enemies |= 1 << enemy->index;
             if (enemy->is(creatureMultiHeaded) && gpGame->sSetup.difficulty >= 2
                     && !IsHuman[side])
-                markMultiheadedEnemy(our_army, enemy, enemy_attacks,
+                mark_multiheaded_enemy(our_army, enemy, enemy_attacks,
                                        floorValue, gpSearchArray, estimate);
             continue;
         }
@@ -1160,7 +1160,7 @@ void combatManager::markEnemyAttacks(const army* our_army, long* enemy_attacks, 
 VA(0x004205d0, 0x185)
 DC_ADDRESS(0x025998, 0x172)
 MAC_ADDRESS(0x0223e4, 0x1ec)  // linkorder
-bool combatManager::chooseDefenseHex(const army* currentArmy, const army* client, long* bestHex, long* openHexes, searchArray* currentSearchArray)
+bool combatManager::choose_defense_hex(const army* currentArmy, const army* client, long* bestHex, long* openHexes, searchArray* currentSearchArray)
 {
     long bestTravelTime;
     long bestHexesCovered;
@@ -1217,7 +1217,7 @@ bool combatManager::chooseDefenseHex(const army* currentArmy, const army* client
 VA(0x00420760, 0x187)
 DC_ADDRESS(0x025b0c, 0x174)
 MAC_ADDRESS(0x0225d0, 0x1ac)
-bool combatManager::attemptShooterDefense(const army* currentArmy, searchArray* currentSearchArray, const type_AI_combat_parameters* estimate)
+bool combatManager::attempt_shooter_defense(const army* currentArmy, searchArray* currentSearchArray, const type_AI_combat_parameters* estimate)
 {
     long hex;
 
@@ -1237,7 +1237,7 @@ bool combatManager::attemptShooterDefense(const army* currentArmy, searchArray* 
             continue;
         if (client->is(creatureNoMeleePenalty))
             continue;
-        if (!chooseDefenseHex(currentArmy, client, &hex, &openHexes,
+        if (!choose_defense_hex(currentArmy, client, &hex, &openHexes,
                                 currentSearchArray))
             continue;
         long time = InPlacementPhase
@@ -1264,14 +1264,14 @@ bool combatManager::attemptShooterDefense(const army* currentArmy, searchArray* 
         giNextAction = 3;
         return true;
     }
-    moveToward(currentArmy, bestHex, NULL, 0);
+    move_toward(currentArmy, bestHex, NULL, 0);
     return true;
 }
 
 VA(0x004208f0, 0x184)
 DC_ADDRESS(0x025c80, 0x178)
 MAC_ADDRESS(0x02277c, 0x248)
-bool combatManager::chooseToRun(const army* our_army, const long* enemy_attacks, const searchArray* search_array)
+bool combatManager::choose_to_run(const army* our_army, const long* enemy_attacks, const searchArray* search_array)
 {
     if (gpGame->sSetup.difficulty < 2
         && !IsHuman[our_army->group])
@@ -1314,7 +1314,7 @@ bool combatManager::chooseToRun(const army* our_army, const long* enemy_attacks,
 
     if (bestHex < 0 || bestHex == our_army->gridIndex)
         return false;
-    return moveToward(our_army, bestHex, enemy_attacks, 0);
+    return move_toward(our_army, bestHex, enemy_attacks, 0);
 }
 
 // Per side it sums get_total_combat_value over every stack that can
@@ -1328,7 +1328,7 @@ bool combatManager::chooseToRun(const army* our_army, const long* enemy_attacks,
 VA(0x00420a80, 0x264)
 DC_ADDRESS(0x025df8, 0x214)
 MAC_ADDRESS(0x0229c4, 0x28c)
-bool combatManager::hasRangedAdvantage(type_AI_combat_parameters& data)
+bool combatManager::has_ranged_advantage(type_AI_combat_parameters& data)
 {
     long totalValue[2];
     long shooterValue[2];
@@ -1348,7 +1348,7 @@ bool combatManager::hasRangedAdvantage(type_AI_combat_parameters& data)
                     shooterValue[side] += value;
             }
         }
-        if (Heroes[side] != NULL && canCastSpells(side, true)) {
+        if (Heroes[side] != NULL && can_cast_spells(side, true)) {
             type_spellvalue valuer(Heroes[side]);
             valuer.set_stack_value(totalValue[side]);
             shooterValue[side] += valuer.getBestSpellValue(SPELL_FLAG_AI_DAMAGE);
@@ -1399,7 +1399,7 @@ VA_COMPGEN(0x00420cf0, 0x26, IMPLICIT_DTOR, type_spellvalue)
 VA(0x00420d20, 0x1D5)
 DC_ADDRESS(0x02600c, 0x132)
 MAC_ADDRESS(0x022cb8, 0x1ac)  // anchor-callee
-bool combatManager::chooseCreatureSpell(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
+bool combatManager::choose_creature_spell(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
     // Dreamcast calls getGroup again in the loop; Complete caches the side
     // before construction.
@@ -1502,7 +1502,7 @@ DC_ADDRESS(0x026140, 0x324)
 MAC_ADDRESS(0x022f94, 0x2e4)  // anchor-callee
 // Original DC public ?choose_resurrect_action@combatManager@@AAA_NPBVarmy@@AAJAAVtype_AI_combat_parameters@@@Z
 // proves a private bool result; the existing output references are native.
-bool combatManager::chooseResurrectAction(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
+bool combatManager::choose_resurrect_action(const army* current_army, long& best_value, type_AI_combat_parameters& estimate)
 {
     long bestTargetHex = -1;  // Original: best_target_hex.
     if (!current_army->canCastResurrect())
@@ -1575,23 +1575,23 @@ bool combatManager::chooseResurrectAction(const army* current_army, long& best_v
 VA(0x00421280, 0x166)
 DC_ADDRESS(0x026464, 0x96)
 MAC_ADDRESS(0x023278, 0x148)
-bool combatManager::chooseSpellAction(const army* currentArmy, long* bestValue, type_AI_combat_parameters* estimate)
+bool combatManager::choose_spell_action(const army* currentArmy, long* bestValue, type_AI_combat_parameters* estimate)
 {
     if (InPlacementPhase)
         return false;
-    if (!canCastSpells(estimate->getGroup(), false))
+    if (!can_cast_spells(estimate->getGroup(), false))
         return false;
     if (currentArmy->sMonInfo.m_hasSpell == 0)
         return false;
     switch (currentArmy->armyType) {
     case eCreatureArchangel:
     case eCreaturePitLord:
-        if (chooseResurrectAction(currentArmy, *bestValue, *estimate))
+        if (choose_resurrect_action(currentArmy, *bestValue, *estimate))
             return true;
         break;
     case eCreatureMasterGenie:
     case eCreatureOgreMage:
-        if (chooseCreatureSpell(currentArmy, *bestValue, *estimate))
+        if (choose_creature_spell(currentArmy, *bestValue, *estimate))
             return true;
         break;
     case eCreatureFaerieDragon:
@@ -1602,7 +1602,7 @@ bool combatManager::chooseSpellAction(const army* currentArmy, long* bestValue, 
     return false;
 }
 
-// The five bombardable wall sections shouldStayInCastle walks (cmbtmgr.h);
+// The five bombardable wall sections should_stay_in_castle walks (cmbtmgr.h);
 // ai.obj's .rdata holds the table right behind its two function-local wall
 // tables (0x63abc0, 0x63abd0).
 DATA(0x0063abe0) const long g_castleWallGateTargets[5] = { 6, 8, 9, 10, 12 };
@@ -1616,7 +1616,7 @@ DATA(0x0063abe0) const long g_castleWallGateTargets[5] = { 6, 8, 9, 10, 12 };
 VA(0x004213f0, 0xF5)
 DC_ADDRESS(0x0264fc, 0x102)
 MAC_ADDRESS(0x0233c0, 0x160)
-bool combatManager::shouldStayInCastle(type_AI_combat_parameters* estimate)
+bool combatManager::should_stay_in_castle(type_AI_combat_parameters* estimate)
 {
     if (!fortificationLevel)
         return false;
@@ -1629,7 +1629,7 @@ bool combatManager::shouldStayInCastle(type_AI_combat_parameters* estimate)
         if (!hexIsBlocked(wallTargets[*target].getBlockedHex()))
             return false;
     } }
-    if (!hasRangedAdvantage(*estimate))
+    if (!has_ranged_advantage(*estimate))
         return false;
     const army* ourArmy = &Armies[estimate->getGroup()][0];
     for (long i = 0; i < numArmies[estimate->getGroup()]; i++, ourArmy++) {
@@ -1646,7 +1646,7 @@ DC_ADDRESS(0x026600, 0xd4)
 MAC_ADDRESS(0x023520, 0xdc)
 // Original bug (here and in markMoat): lowest_attack is passed as both the
 // attack and the defence floor of getLossCombatValue.
-void combatManager::markFirewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters* estimate)
+void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, type_AI_combat_parameters* estimate)
 {
     for (long i = 0; i < COMBAT_GRID_CELLS; i++) {
         if ((cell[i].attributes & hexcell::IS_FIREWALL) == 0)
@@ -1726,7 +1726,7 @@ DC_ADDRESS(0x0266d4, 0x80c)
 MAC_ADDRESS(0x023724, 0xbb0)  // linkorder
 // Original DC public encodes private bool, bool teleport, and two references:
 // ?choose_melee_target@combatManager@@AAA_NPBVarmy@@_NAAJAAVtype_AI_combat_parameters@@@Z
-bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, long& action_value, type_AI_combat_parameters& estimate)
+bool combatManager::choose_melee_target(const army* current_army, bool teleport, long& action_value, type_AI_combat_parameters& estimate)
 {
     long enemyAttacks[COMBAT_GRID_CELLS];
 
@@ -1742,14 +1742,14 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
     long budget = 127;
     memset(enemyAttacks, 0, sizeof(enemyAttacks));
 
-    markFirewalls(current_army, enemyAttacks, &estimate);
+    mark_firewalls(current_army, enemyAttacks, &estimate);
     if (gpGame->m_gameVersion >= 2)
         markMoat(current_army, enemyAttacks, &estimate);
     if (gpGame->sSetup.difficulty > 0 || IsHuman[ourGroup])
-        markEnemyAttacks(current_army, enemyAttacks, markedEnemies,
+        mark_enemy_attacks(current_army, enemyAttacks, markedEnemies,
                            estimate);
     if (gpGame->sSetup.difficulty >= 2 || IsHuman[ourGroup])
-        markFriendlyArmies(current_army, enemyAttacks, markedEnemies,
+        mark_friendly_armies(current_army, enemyAttacks, markedEnemies,
                              estimate);
 
     if (current_army->isIncapacitated())
@@ -1759,7 +1759,7 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
     else
         gpSearchArray->SeedCombatPosition(current_army, ourGroup, budget,
                                           InPlacementPhase, -1);
-    unsigned char stayingInCastle = shouldStayInCastle(&estimate);
+    unsigned char stayingInCastle = should_stay_in_castle(&estimate);
 
     for (long i = 0; i < numArmies[enemyGroup]; i++) {
         army* enemy = &Armies[enemyGroup][i];
@@ -1787,7 +1787,7 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
                 && !enemy->is(creatureMultiHeaded)) {
             const pathCell* reach = gpSearchArray->get_hex(enemy->gridIndex);
             if (reach->cost <= current_army->getSpeed())
-                change = getAttackChange(current_army, enemy, estimate);
+                change = get_attack_change(current_army, enemy, estimate);
         }
 
         type_AI_attack_hex_chooser chooser(current_army, enemy, enemyAttacks,
@@ -1812,7 +1812,7 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
                 isBlockingAction = 1;
                 change = chooser.getHexValue();
             }
-        } else if (change < 0 && hasRangedAdvantage(estimate)) {
+        } else if (change < 0 && has_ranged_advantage(estimate)) {
             change = chooser.getHexValue();
             isBlockingAction = 1;
         } else {
@@ -1870,13 +1870,13 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
         return true;
     }
     if (!estimate.simulated && !InPlacementPhase
-            && chooseSpellAction(current_army, &action_value, &estimate))
+            && choose_spell_action(current_army, &action_value, &estimate))
         return true;
     if (bestIsBlockingAction) {
         action_value = bestHexValue;
         if (bestHex == current_army->gridIndex)
             return false;
-        moveToward(current_army, bestHex, enemyAttacks,
+        move_toward(current_army, bestHex, enemyAttacks,
                     static_cast<unsigned char>(!estimate.simulated
                                                && bestTime > 1));
         return true;
@@ -1898,7 +1898,7 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
                 hex--;
             }
             if (hex > current_army->gridIndex) {
-                moveToward(current_army, hex, enemyAttacks, 0);
+                move_toward(current_army, hex, enemyAttacks, 0);
                 return true;
             }
             giNextAction = 3;
@@ -1909,17 +1909,17 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
             || (bestValue < 0 && bestValue < bestHexValue
                 && !current_army->is(creatureSummoned)
                 && (gpGame->sSetup.difficulty > 0 || IsHuman[ourGroup])
-                && hasRangedAdvantage(estimate))) {
+                && has_ranged_advantage(estimate))) {
         action_value = 0;
         if (!estimate.simulated
-                && getAreaEffect(enemyGroup, current_army,
+                && get_area_effect(enemyGroup, current_army,
                                    markedEnemies,
                                    estimate) == 0
-                && attemptShooterDefense(current_army, gpSearchArray, &estimate))
+                && attempt_shooter_defense(current_army, gpSearchArray, &estimate))
             return true;
         if (bestTarget == NULL) {
             if (!estimate.simulated
-                    && chooseToRun(current_army, enemyAttacks, gpSearchArray))
+                    && choose_to_run(current_army, enemyAttacks, gpSearchArray))
                 return true;
             return false;
         }
@@ -1936,7 +1936,7 @@ bool combatManager::chooseMeleeTarget(const army* current_army, bool teleport, l
         return false;
     // An ordinary int 0/1 argument.
     int shouldMoveToward = !estimate.simulated && bestTime > 1;
-    moveToward(current_army, bestHex, enemyAttacks,
+    move_toward(current_army, bestHex, enemyAttacks,
                shouldMoveToward);
     return true;
 }
@@ -1945,16 +1945,16 @@ VA(0x00421f80, 0xD5)
 DC_ADDRESS(0x026ee0, 0xc6)
 MAC_ADDRESS(0x0242d4, 0x124)
 // Original DC public ?choose_melee_action@combatManager@@QAAJPBVarmy@@_N1J@Z.
-long combatManager::chooseMeleeAction(const army* current_army, bool teleport, bool simulated, long side)
+long combatManager::choose_melee_action(const army* current_army, bool teleport, bool simulated, long side)
 {
     type_AI_combat_parameters data(this, side);
     data.simulated = simulated;
-    findMoveOrder(NULL);
-    findAITargets(side, current_army, 1, &data, NULL);
+    find_move_order(NULL);
+    find_AI_targets(side, current_army, 1, &data, NULL);
     long actionValue = 0;
-    if (chooseMeleeTarget(current_army, teleport, actionValue, data))
+    if (choose_melee_target(current_army, teleport, actionValue, data))
         return actionValue;
-    if (!simulated && chooseSpellAction(current_army, &actionValue, &data))
+    if (!simulated && choose_spell_action(current_army, &actionValue, &data))
         return actionValue;
     if (!in_second_phase && (gpGame->sSetup.difficulty >= 2 || IsHuman[side])) {
         giNextAction = 8;
@@ -1967,7 +1967,7 @@ long combatManager::chooseMeleeAction(const army* current_army, bool teleport, b
 VA(0x00422060, 0x18E)
 DC_ADDRESS(0x026fa8, 0x18e)
 MAC_ADDRESS(0x0243f8, 0x1ec)
-void combatManager::placeShooter(const army* current_army)
+void combatManager::place_shooter(const army* current_army)
 {
     long bestHex;
     long bestOpenHexes;
@@ -2035,7 +2035,7 @@ void combatManager::placeShooter(const army* current_army)
 VA(0x004221f0, 0xD0)
 DC_ADDRESS(0x027138, 0xc8)
 MAC_ADDRESS(0x0245e4, 0x110)  // anchor-callee
-void combatManager::doCompAI(int whichGroup)
+void combatManager::DoCompAI(int whichGroup)
 {
     m_lastMovedArmy = NULL;
     TurnOffHighlighter(true);
@@ -2053,11 +2053,11 @@ void combatManager::doCompAI(int whichGroup)
     giNextAction = 3;
     if (action == 1) {
         if (InPlacementPhase)
-            placeShooter(currentArmy);
+            place_shooter(currentArmy);
         else
-            chooseShooterAction(currentArmy, false, currControl);
+            choose_shooter_action(currentArmy, false, currControl);
     } else {
-        chooseMeleeAction(currentArmy, false, false, currControl);
+        choose_melee_action(currentArmy, false, false, currControl);
     }
 }
 
@@ -2076,7 +2076,7 @@ void combatManager::doCompAI(int whichGroup)
 VA(0x004222c0, 0x175)
 DC_ADDRESS(0x027200, 0x116)
 MAC_ADDRESS(0x0246f4, 0x1f0)
-void combatManager::berserkAttack(army* current_army, const army* target)
+void combatManager::berserk_attack(army* current_army, const army* target)
 {
     current_army->groupToAttack = target->group;
     current_army->indexToAttack = target->index;
@@ -2102,7 +2102,7 @@ void combatManager::berserkAttack(army* current_army, const army* target)
     if (pathHex->cost > current_army->getSpeed()) {
         current_army->groupToAttack = -1;
         current_army->indexToAttack = -1;
-        moveToward(current_army, step, NULL, 0);
+        move_toward(current_army, step, NULL, 0);
         return;
     }
     giNextAction = COMBAT_ACTION_ARMY_MELEE_ATTACK;
@@ -2117,7 +2117,7 @@ void combatManager::berserkAttack(army* current_army, const army* target)
 VA(0x00422440, 0x99)
 DC_ADDRESS(0x027318, 0xc0)
 MAC_ADDRESS(0x0248e4, 0x120)
-long combatManager::computeFireShieldDamage(long damage, const army* attacker, const army* target, long target_hits) const
+long combatManager::compute_fire_shield_damage(long damage, const army* attacker, const army* target, long target_hits) const
 {
     if (!target->getSpellTime(eSpellFireShield)
             && target->armyType != eCreatureEfreetSultan)
@@ -2137,7 +2137,7 @@ long combatManager::computeFireShieldDamage(long damage, const army* attacker, c
 // breath_attack, before computing fire-shield retaliation.
 DC_ADDRESS(0x0273d8, 0x92)
 MAC_ADDRESS(0x024a04, 0xc4)
-static void simulateSimpleAttack(army* current_army, army* target,
+static void simulate_simple_attack(army* current_army, army* target,
                                    long distance, unsigned char ranged,
                                    unsigned char breath_attack)
 {
@@ -2147,7 +2147,7 @@ static void simulateSimpleAttack(army* current_army, army* target,
     long damage = aiGetAttackDamage(*(current_army), hits, *(target), ranged, distance);
     if (!ranged && !breath_attack) {
         long targetHits = target->getTotalHitPoints(true);
-        long burn = gpCombatManager->computeFireShieldDamage(
+        long burn = gpCombatManager->compute_fire_shield_damage(
             damage, current_army, target, targetHits);
         if (burn > 0)
             current_army->setAIExpectedDamage(
@@ -2159,7 +2159,7 @@ static void simulateSimpleAttack(army* current_army, army* target,
 VA(0x004224e0, 0x2B4)
 DC_ADDRESS(0x02746c, 0x17c)
 MAC_ADDRESS(0x024ac8, 0x1f0)
-void combatManager::simulateMeleeAttack(army* current_army, long hex,
+void combatManager::simulate_melee_attack(army* current_army, long hex,
                                           army* target, long enemy_hex,
                                           long our_group)
 {
@@ -2183,12 +2183,12 @@ void combatManager::simulateMeleeAttack(army* current_army, long hex,
             if (victim->group == our_group)
                 continue;
             hit |= bit;
-            simulateSimpleAttack(current_army, victim, 0, 0, 0);
+            simulate_simple_attack(current_army, victim, 0, 0, 0);
         }
         return;
     }
 
-    simulateSimpleAttack(current_army, target,
+    simulate_simple_attack(current_army, target,
                            gpSearchArray->get_hex(hex)->cost, 0, 0);
 
     if (current_army->is(creatureHasExtendedAttack)) {
@@ -2201,14 +2201,14 @@ void combatManager::simulateMeleeAttack(army* current_army, long hex,
         army* behind = cell[behindHex].get_army();
         if (!behind || behind == target)
             return;
-        simulateSimpleAttack(current_army, behind, 0, 0, 1);
+        simulate_simple_attack(current_army, behind, 0, 0, 1);
     }
 }
 
 VA(0x004227a0, 0xDB)
 DC_ADDRESS(0x0275e8, 0xb0)
 MAC_ADDRESS(0x024cb8, 0x140)
-void combatManager::simulateMeleeAttack(army* current_army, army* target,
+void combatManager::simulate_melee_attack(army* current_army, army* target,
                                           long our_group)
 {
     long hex = giNextActionExtra;
@@ -2216,23 +2216,23 @@ void combatManager::simulateMeleeAttack(army* current_army, army* target,
         return;
 
     long hitPoints = target->getTotalHitPoints(false);
-    simulateMeleeAttack(current_army, hex, target, target->gridIndex,
+    simulate_melee_attack(current_army, hex, target, target->gridIndex,
                           our_group);
 
     if (target->canRetaliate(*current_army)
         && (gpGame->sSetup.difficulty > 0 || IsHuman[our_group]))
-        simulateMeleeAttack(target, target->gridIndex, current_army, hex,
+        simulate_melee_attack(target, target->gridIndex, current_army, hex,
                               1 - our_group);
 
     if (current_army->is(creatureTwoAttacks) && target->getAIExpectedDamage() < hitPoints)
-        simulateMeleeAttack(current_army, hex, target, target->gridIndex,
+        simulate_melee_attack(current_army, hex, target, target->gridIndex,
                               our_group);
 }
 
 VA(0x00422880, 0x1B5)
 DC_ADDRESS(0x027698, 0x15c)
 MAC_ADDRESS(0x024df8, 0x22c) // MAC_ABSTRACTION_FROM(tokens1:bd8843fe9317,99.6403): isIncapacitated now reads durations through getSpellTime; native Mac 0x24e4c expands spell slots 62/70/74.
-long combatManager::simulateActions(std::vector<army*>& list, long i,
+long combatManager::simulate_actions(std::vector<army*>& list, long i,
                                      long our_group)
 {
     type_AI_combat_parameters data(this, our_group);
@@ -2250,11 +2250,11 @@ long combatManager::simulateActions(std::vector<army*>& list, long i,
 
         unsigned char shooting = currentArmy->canShoot(NULL);
         if (shooting) {
-            chooseShooterAction(currentArmy, true, our_group);
+            choose_shooter_action(currentArmy, true, our_group);
             if (giNextAction != COMBAT_ACTION_ARMY_SHOOT_ATTACK)
                 continue;
         } else {
-            chooseMeleeAction(currentArmy, false, true, our_group);
+            choose_melee_action(currentArmy, false, true, our_group);
             if (giNextAction != COMBAT_ACTION_ARMY_MELEE_ATTACK)
                 continue;
         }
@@ -2266,9 +2266,9 @@ long combatManager::simulateActions(std::vector<army*>& list, long i,
         if (!target)
             continue;
         if (shooting) {
-            simulateSimpleAttack(currentArmy, target, 0, 1, 0);
+            simulate_simple_attack(currentArmy, target, 0, 1, 0);
         } else {
-            simulateMeleeAttack(currentArmy, target, our_group);
+            simulate_melee_attack(currentArmy, target, our_group);
         }
     }
     return i;
@@ -2277,7 +2277,7 @@ long combatManager::simulateActions(std::vector<army*>& list, long i,
 VA(0x00422a40, 0xD8)
 DC_ADDRESS(0x0277f4, 0x92)
 MAC_ADDRESS(0x025024, 0xdc)
-void combatManager::simulateCombat(long our_group, unsigned char checking_surrender)
+void combatManager::simulate_combat(long our_group, unsigned char checking_surrender)
 {
     std::vector<army*> order;
     long savedAction = giNextAction;
@@ -2285,12 +2285,12 @@ void combatManager::simulateCombat(long our_group, unsigned char checking_surren
     long savedGridIndex = giNextActionGridIndex;
     long savedGridIndex2 = giNextActionGridIndex2;
 
-    findMoveOrder(&order);
+    find_move_order(&order);
     for (unsigned i = 0; i < order.size(); i++)
         order[i]->setAIExpectedDamage(0);
-    long stoppedAt = simulateActions(order, 0, our_group);
+    long stoppedAt = simulate_actions(order, 0, our_group);
     if (checking_surrender)
-        simulateActions(order, stoppedAt, 1 - our_group);
+        simulate_actions(order, stoppedAt, 1 - our_group);
 
     giNextAction = savedAction;
     giNextActionExtra = savedExtra;
@@ -2305,7 +2305,7 @@ void combatManager::simulateCombat(long our_group, unsigned char checking_surren
 VA(0x00422b20, 0x278)
 DC_ADDRESS(0x027888, 0x28e)
 MAC_ADDRESS(0x025100, 0x2d4)  // anchor-caller(choose_shooter_action/choose_melee_action) + anchor-callee(SeedCombatPosition)
-void combatManager::findAITargets(long ourGroup, const army* currentArmy,
+void combatManager::find_AI_targets(long ourGroup, const army* currentArmy,
                                     unsigned char meleeOnly,
                                     const type_AI_combat_parameters* data,
                                     searchArray* currentSearchArray)
@@ -2383,7 +2383,7 @@ void combatManager::findAITargets(long ourGroup, const army* currentArmy,
 VA(0x00422da0, 0x1AD)
 DC_ADDRESS(0x027b18, 0x15c)
 MAC_ADDRESS(0x0253d4, 0x170)
-bool combatManager::doSpellAI()
+bool combatManager::DoSpellAI()
 {
     giNextAction = 0;
     if (bSpellsCast[currControl])
@@ -2399,11 +2399,11 @@ bool combatManager::doSpellAI()
         && !isQuickCombat())
         return false;
     long side = currControl;
-    if (!canCastSpells(side, true))
+    if (!can_cast_spells(side, true))
         return false;
 
     type_AI_spellcaster caster(this, currControl, 0);
-    if (caster.castSpell(aiCheckRetreat()))
+    if (caster.castSpell(AICheckRetreat()))
         return true;
     giNextAction = 0;
     return false;

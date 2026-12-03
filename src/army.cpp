@@ -2754,7 +2754,7 @@ long army::adjustDamage(army* enemy, long base_damage, bool bIsShot,
             base_damage, bIsShot, enemy, simulated, distance)
         + enemy->computeDefenderDamageBonuses(base_damage);
     if (fire_damage) {
-        *fire_damage = gpCombatManager->computeFireShieldDamage(
+        *fire_damage = gpCombatManager->compute_fire_shield_damage(
             total_damage, this, enemy, enemy->getTotalHitPoints(false));
     }
     total_damage = static_cast<long>(
@@ -3328,7 +3328,7 @@ void army::goBerserk()
             gpCombatManager->PlayDoh[getOwningSide()] = 1;
         return;
     }
-    gpCombatManager->berserkAttack(this, target);
+    gpCombatManager->berserk_attack(this, target);
 }
 
 VA(0x00445840, 0x66)
@@ -4231,7 +4231,7 @@ bool army::canCastResurrect(long hex) const
     if (!canCastResurrect())
         return false;
     long side = getControllingSide();
-    if (!gpCombatManager->canCastSpells(side, false))
+    if (!gpCombatManager->can_cast_spells(side, false))
         return false;
     army* target;
     if (armyType == eCreaturePitLord)
@@ -4306,7 +4306,7 @@ bool army::canCastSpell(long hex) const
 {
     if (sMonInfo.m_hasSpell == 0)
         return false;
-    if (!gpCombatManager->canCastSpells(getControllingSide(), false))
+    if (!gpCombatManager->can_cast_spells(getControllingSide(), false))
         return false;
     if (!combatManager::validHex(hex))
         return false;
@@ -4568,7 +4568,7 @@ VA(0x00447fe0, 0x27E)
 MAC_ADDRESS(0x054700, 0x1f4)
 unsigned char army::castEnchanterSpell()
 {
-    if (!gpCombatManager->canCastSpells(gpCombatManager->currControl,
+    if (!gpCombatManager->can_cast_spells(gpCombatManager->currControl,
                                           false))
         return 0;
 

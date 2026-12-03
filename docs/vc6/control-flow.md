@@ -851,7 +851,7 @@ is acceptable without establishing which facing selects it.
 
 ## Explicit early returns can restore register lifetimes
 
-`combatManager::placeShooter` (0x422060) reaches 100% from 82.4884% by
+`combatManager::place_shooter` (0x422060) reaches 100% from 82.4884% by
 restoring DC's combined entry condition and its two explicit action-8 returns
 (ai.cpp:2191/2193 and 2255/2257). A shared `goto wait` produced the right broad
 behavior and branch count, but kept `this` in ESI and spilled the neighbor
@@ -987,8 +987,8 @@ objects, with no other spells score changes.
 
 ### Integer-return branches inside an ordinary helper
 
-`combatManager::getAttackChange` (0x41f3b0) reaches 100% from 96.3533%
-when the canonical file-static `getAttackValue` is restored at DC line696,
+`combatManager::get_attack_change` (0x41f3b0) reaches 100% from 96.3533%
+when the canonical file-static `get_attack_value` is restored at DC line696,
 before its caller at731, with the proven data reference. Its kills-only and
 ordinary branches each return their floating expression directly as a long.
 A shared named double followed by one integer return forces an extra /Op

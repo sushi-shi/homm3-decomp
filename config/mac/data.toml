@@ -121,7 +121,7 @@ mac_section = 1
 mac_offset = 0x3e38
 mac_size = 8
 sha256 = "07af8387624cf8f36152797d2f561246f21237d1d22b5c13006eacfa6f475e43"
-evidence = "IEEE binary64 signed-int conversion bias 0x4330000080000000. Mac chooseBallistaTarget loads it through loader-relocated TOC 1+0x1cfc at code 0x1f310 and 0x1f4c8, converting averageDamage before both target scans."
+evidence = "IEEE binary64 signed-int conversion bias 0x4330000080000000. Mac ChooseBallistaTarget loads it through loader-relocated TOC 1+0x1cfc at code 0x1f310 and 0x1f4c8, converting averageDamage before both target scans."
 
 [[data]]
 retail_va=0x006973d8

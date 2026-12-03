@@ -1308,70 +1308,70 @@ public:
     // ahead of retail through this region) and the body's own
     // find_AI_targets / get_loss_combat_value calls all name it
     // ChooseBallistaTarget with these three parameters.
-    int chooseBallistaTarget(int target_group, int attack_skill,
+    int ChooseBallistaTarget(int target_group, int attack_skill,
                              int average_damage);
     void cheatKillSide(int side);  // 0x4693a0
     void checkRebirth();  // 0x469440
-    bool canCastSpells(long side, bool hero_spell) const;  // 0x41f890
-    long computeFireShieldDamage(long damage, const army* attacker,
+    bool can_cast_spells(long side, bool hero_spell) const;  // 0x41f890
+    long compute_fire_shield_damage(long damage, const army* attacker,
                                     const army* target,
                                     long target_hits) const;
     // (?damage_message@combatManager@@QAAXPBDJJPBVarmy@@J@Z) fixes both
     void damageMessage(const char* attacker, long attacker_qty,
                         long damage, const army* defender,
                         long deaths);  // 0x469a90
-    void findMoveOrder(std::vector<army*>* result);
-    long getTotalCombatValue(long side, long lowest_attack,
+    void find_move_order(std::vector<army*>* result);
+    long get_total_combat_value(long side, long lowest_attack,
                                 long lowest_defense,
                                 bool include_cripples) const;
     CSprite* loadSpellEffect(int effect);  // 0x5a92f0
 
 private:
-    bool chooseToRun(const army* our_army,
+    bool choose_to_run(const army* our_army,
                                 const long* enemy_attacks,
                                 const searchArray* search_array);  // 0x4208f0
-    long getAttackChange(const army* current_army, const army* enemy,
+    long get_attack_change(const army* current_army, const army* enemy,
                            type_AI_combat_parameters& data);  // 0x41f3b0
-    void markFirewalls(const army* currentArmy, long* enemyAttacks,
+    void mark_firewalls(const army* currentArmy, long* enemyAttacks,
                         type_AI_combat_parameters* estimate);  // 0x4214f0
-    bool moveToward(const army* current_army, long target_hex,
+    bool move_toward(const army* current_army, long target_hex,
                               const long* enemy_attacks,
                               unsigned char consider_waiting);  // 0x41f580
 
 public:
     void markMoat(const army* currentArmy, long* enemyAttacks,
                    type_AI_combat_parameters* estimate);  // 0x421590
-    bool chooseCyclopsAction(long best_value, long side,
+    bool choose_cyclops_action(long best_value, long side,
                                         type_AI_combat_parameters& estimate);  // 0x41eea0
 
 private:
-    bool chooseCreatureSpell(const army* current_army,
+    bool choose_creature_spell(const army* current_army,
                                         long& best_value,
                                         type_AI_combat_parameters& estimate);  // 0x420d20
-    bool chooseMeleeTarget(const army* current_army,
+    bool choose_melee_target(const army* current_army,
                            bool teleport,
                            long& action_value,
                            type_AI_combat_parameters& estimate);  // 0x421680
-    bool chooseResurrectAction(
+    bool choose_resurrect_action(
         const army* current_army, long& best_value,
         type_AI_combat_parameters& estimate);  // 0x421000
-    long chooseShooterTarget(const army* current_army,
+    long choose_shooter_target(const army* current_army,
                                type_AI_combat_parameters& data,
                                long& best_value) const;  // 0x41eb80
-    bool chooseSpellAction(const army* currentArmy,
+    bool choose_spell_action(const army* currentArmy,
                                       long* bestValue,
                                       type_AI_combat_parameters* estimate);
-    long getAreaEffect(long side, const army* our_army,
+    long get_area_effect(long side, const army* our_army,
                          long marked_enemies,
                          const type_AI_combat_parameters& estimate) const;  // 0x41f920
     // Recorded const-reference interface; getSimpleAttackEffect is const.
-    void markEnemyAttacks(const army* our_army, long* enemy_attacks,
+    void mark_enemy_attacks(const army* our_army, long* enemy_attacks,
                             long& dangerous_enemies,
                             const type_AI_combat_parameters& estimate) const;  // 0x420260
-    void markFriendlyArmies(const army* our_army, long* enemy_attacks,
+    void mark_friendly_armies(const army* our_army, long* enemy_attacks,
                               long marked_enemies,
                               const type_AI_combat_parameters& estimate) const;  // 0x41fb60
-    void markMultiheadedEnemy(const army* our_army, const army* enemy,
+    void mark_multiheaded_enemy(const army* our_army, const army* enemy,
                                 long* enemy_attacks, long limit_value,
                                 searchArray* search_array,
                                 const type_AI_combat_parameters& estimate) const;  // 0x41fd60
@@ -1385,10 +1385,10 @@ private:
         type_AI_combat_parameters& estimate);  // 0x420f00
 
 public:
-    void berserkAttack(army* current_army, const army* target);  // 0x4222c0
-    long chooseMeleeAction(const army* current_army, bool teleport,
+    void berserk_attack(army* current_army, const army* target);  // 0x4222c0
+    long choose_melee_action(const army* current_army, bool teleport,
                              bool simulated, long side);  // 0x421f80
-    bool failedSiege();  // 0x41e440
+    bool failed_siege();  // 0x41e440
     // 0x422b20 (632 B). The DC roster puts combatManager::find_AI_targets in
     // ai.obj (ai.cpp:2608, dc 0x27888) with exactly these five parameters,
     // and the DC xref graph lists it as a callee of choose_shooter_action,
@@ -1399,20 +1399,20 @@ public:
     // CodeView ai.cpp:2608 (dc 0x27888) declares a const parameters
     // receiver. Its calculations are const too; the old non-const claim
     // came from our reconstructed declaration, not the retail bytes.
-    void findAITargets(long ourGroup, const army* currentArmy,
+    void find_AI_targets(long ourGroup, const army* currentArmy,
                          unsigned char meleeOnly,
                          const type_AI_combat_parameters* data,
                          searchArray* currentSearchArray);
     bool isValidTeleport(const army* this_army, long new_hex);
-    void simulateCombat(long our_group, unsigned char checking_surrender);  // 0x422a40
+    void simulate_combat(long our_group, unsigned char checking_surrender);  // 0x422a40
     bool valid_wall_target(TWallTargetId wall);  // 0x476440
-    void doCompAI(int whichGroup);  // 0x4221f0
+    void DoCompAI(int whichGroup);  // 0x4221f0
     // command.cpp calls this ai.obj leaf from CheckGetAIMove.
-    bool doSpellAI();  // 0x422da0
+    bool DoSpellAI();  // 0x422da0
     // command.cpp:3038. The retail call at 0x477f3d occupies the exact
     // AICheckRetreat statement slot in Dreamcast CheckGetAIMove, and the
     // helper's other retail caller sits in ai.obj.
-    bool aiCheckRetreat();  // 0x41e570
+    bool AICheckRetreat();  // 0x41e570
     void clearEffects();  // 0x5a66b0
     void CheckGetAIMove();
     bool ableToSummonElemental(SpellID spell, long side);
@@ -1427,30 +1427,30 @@ public:
 
 private:
     bool automate_catapult();  // 0x473c00
-    bool attemptShooterDefense(
+    bool attempt_shooter_defense(
         const army* currentArmy, searchArray* currentSearchArray,
         const type_AI_combat_parameters* estimate);  // 0x420760
-    bool chooseDefenseHex(const army* currentArmy,
+    bool choose_defense_hex(const army* currentArmy,
                                      const army* client, long* bestHex,
                                      long* openHexes,
                                      searchArray* currentSearchArray);  // 0x4205d0
-    void chooseShooterAction(const army* current_army,
+    void choose_shooter_action(const army* current_army,
                                bool simulated, long side);  // 0x41f060
-    bool hasRangedAdvantage(
+    bool has_ranged_advantage(
         type_AI_combat_parameters& data);  // 0x420a80
-    void placeShooter(const army* current_army);  // 0x422060
-    bool shouldStayInCastle(
+    void place_shooter(const army* current_army);  // 0x422060
+    bool should_stay_in_castle(
         type_AI_combat_parameters* estimate);
     bool show_creature_spell_error(char* buffer,
                                    const army* current_army);
     void show_eagle_eye(int winning_group, int dialog_timeout);
     void show_looted_artifacts(std::vector<type_artifact>& looted_artifacts,
                                int dialog_timeout);
-    long simulateActions(std::vector<army*>& list, long i,
+    long simulate_actions(std::vector<army*>& list, long i,
                           long our_group);
-    void simulateMeleeAttack(army* current_army, long hex, army* target,
+    void simulate_melee_attack(army* current_army, long hex, army* target,
                                long enemy_hex, long our_group);  // 0x4224e0
-    void simulateMeleeAttack(army* current_army, army* target,
+    void simulate_melee_attack(army* current_army, army* target,
                                long our_group);  // 0x4227a0
 
 public:

@@ -1761,7 +1761,7 @@ padded caller, SHA-256
 
 ### Restore predicate calls before forcing a nested call
 
-`combatManager::simulateMeleeAttack` (0x4224e0) reached 100% after restoring
+`combatManager::simulate_melee_attack` (0x4224e0) reached 100% after restoring
 Dreamcast's `army::Is` and `combatManager::ValidHex` calls, the retail
 positive post-decrement loop test, and the separate breath-coordinate
 statements at DC ai.cpp:2473/2474. Replacing the predicates with raw shifts
@@ -1769,7 +1769,7 @@ and comparisons had left too much budget for the first nested fire-shield
 calculation. The prior note incorrectly concluded that this site needed a pin.
 
 The exact caller costs 376 with initial budget 1000. Inside the canonical
-`simulateSimpleAttack`, `computeFireShieldDamage` costs 143: its multi-head
+`simulate_simple_attack`, `compute_fire_shield_damage` costs 143: its multi-head
 site receives 139 and stays a call; its plain-attack site receives 157 and
 expands. Predicate/loop recovery alone reaches 97.0988%; separating the two
 adjacent-cell calls fixes the remaining direction lifetime and reaches 100%.

@@ -845,7 +845,7 @@ void combatManager::castSpell(SpellID spellId, int targetIndex,
 
     int manaCost = 0;
     if (!isMonsterSpell) {
-        if (!canCastSpells(currControl, true)) {
+        if (!can_cast_spells(currControl, true)) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_SPELL_INCANTATION_NO_EFFECT_FORMAT), castingHero->name);
             normalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                          -1, 0, -1, 0);

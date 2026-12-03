@@ -2062,7 +2062,7 @@ void combatManager::CheckGetAIMove()
             && gpGame->isHuman(iPlayer[currControl]))
         isHuman = 1;
 
-    if (!InPlacementPhase && aiCheckRetreat()) {
+    if (!InPlacementPhase && AICheckRetreat()) {
         unsigned char proceed = 1;
         if (isHuman) {
             if (auto_retreat_on) {
@@ -2120,7 +2120,7 @@ void combatManager::CheckGetAIMove()
         }
     }
 
-    doCompAI(currControl);
+    DoCompAI(currControl);
 }
 
 // E:\gamedcs\command.cpp:3131
@@ -2251,7 +2251,7 @@ void combatManager::GetControl()
 
     ResetMouse();
     giNextAction = zero;
-    doSpellAI();
+    DoSpellAI();
 }
 
 VA(0x00478890, 0x6E)

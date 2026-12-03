@@ -2059,7 +2059,7 @@ void combatManager::chooseArrowTowerAction()
     if (getCurrentArmy()->gridIndex != MAIN_BUILDING_GRIDINDEX)
         numArchers = (numArchers + 1) / 2;
 
-    int target = chooseBallistaTarget(0, archerLevel, numArchers * 6 / 2);
+    int target = ChooseBallistaTarget(0, archerLevel, numArchers * 6 / 2);
     if (target < 0) {
         giNextAction = COMBAT_ACTION_SKIP_TURN;
         return;
