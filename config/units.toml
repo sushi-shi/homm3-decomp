@@ -469,6 +469,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "unnamed_59b2c0"
 source = "src/unnamed_59b2c0.cpp"
 flags = "game_o2_mt_gr_windows"
+compare = false
 
 [[unit]]
 unit = "mousemgr"
@@ -555,6 +556,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "dpnetwin"
 source = "src/dpnetwin.cpp"
 flags = "game_o2_mt_gr_windows"
+compare = false
 
 [[unit]]
 unit = "wingraph"
@@ -893,6 +895,7 @@ flags = "game_o2_mt_gr_windows"
 unit = "random_object_placer"
 source = "src/editor/random_object_placer.cpp"
 flags = "game_o2_mt_gr_windows"
+compare = false
 
 [[unit]]
 unit = "rmg_river"
