@@ -29,7 +29,7 @@ TFileVersionInfo::~TFileVersionInfo()
 
 VA(0x005eee00, 0x265)
 DC_ADDRESS(0x18e3b8, 0x4)
-bool TFileVersionInfo::getVersionInfo(const char* name, std::string* buffer) const
+bool TFileVersionInfo::GetVersionInfo(const char* name, std::string* buffer) const
 {
     // The PC implementation is absent from DC's stub. Both WinAPI results
     // are normalized to bool. Both language/code-page prefixes are their

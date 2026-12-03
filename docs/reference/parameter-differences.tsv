@@ -78,7 +78,7 @@ TBuyBuildWindow::setPrerequisiteText	src/townmgr.cpp:5926	0x179090	types	const t
 TBuyBuildWindow::setRightClickText	src/townmgr.cpp:6206	0x1799b8	count		int
 TCampaignWindow::TCampaignWindow	src/campaignwindow.cpp:134	0x5b570	count	int newCampaign	unsigned char newGame, int newCampaign
 TCombatControlSubWindow::setRolloverButtons	src/combatcontrolsubwindow.cpp:226	0x65270	count		long, long
-TFileVersionInfo::getProductVersion	include/u2dvers.h:24	0x147650	types	std::basic_string<char,std::char_traits<char>,std::allocator<char> > *product_version	std::string * productVersion
+TFileVersionInfo::GetProductVersion	include/u2dvers.h:24	0x147650	types	std::basic_string<char,std::char_traits<char>,std::allocator<char> > *product_version	std::string * productVersion
 TResourceDisplay::Update	src/resourcedisplay.cpp:122	0x120fa0	count	unsigned char draw, unsigned char update, unsigned char inMap	bool drawRequested, bool update
 TSeerHut::load	src/seerhut.cpp:2604	0x12d8e4	count	void *infile	TAbstractFile * infile, int saveVersion
 TShipWindow::setRightClickText	src/townmgr.cpp:4442	0x174654	count		int

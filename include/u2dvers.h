@@ -21,13 +21,13 @@ public:
     // Both DC publics return native bool (QBA_N / ABA_N), despite their
     // lowered unsigned-char debug records.
     DC_ADDRESS(0x147650, 0x2c)
-    bool getProductVersion(std::string* productVersion) const
+    bool GetProductVersion(std::string* productVersion) const
     {
-        return getVersionInfo("ProductVersion", productVersion);
+        return GetVersionInfo("ProductVersion", productVersion);
     }
 
 private:
-    bool getVersionInfo(const char* name, std::string* buffer) const;
+    bool GetVersionInfo(const char* name, std::string* buffer) const;
 };
 SIZE(TFileVersionInfo, 4);
 
