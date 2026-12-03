@@ -20,7 +20,7 @@ is not done in the decomp.
 **Names can change bytes.** Identifier spelling is occasionally VC6 compiler
 state. In `cspriteframe.cpp`, renaming `CSpriteFrame::draw` to Dreamcast's
 `Draw` changes instruction selection in later functions of the unit, taking
-`drawSpellEffect` from 99.34 to 100 (#178, [behavior-catalog
+`DrawSpellEffect` from 99.34 to 100 (#178, [behavior-catalog
 C12](../vc6/behavior-catalog.md)). Most renames are byte-neutral. The
 mechanism is an open item: [VC6 name-keyed compiler
 state](../todos/vc6-name-keyed-state.md). After a rename, refresh targets with

@@ -231,7 +231,7 @@ void combatManager::doAnimations()
     if (GameTime::IsPast(glTimers[8])
             && !gbProcessingCombatAction) {
         gbProcessingCombatAction = 1;
-        cycleCombatScreen();
+        CycleCombatScreen();
         gbProcessingCombatAction = 0;
     }
 }
@@ -514,8 +514,8 @@ VA_COMPGEN(0x0047a670, 0x11, TREE_BEGIN, int_set)
 DC_ADDRESS(0x06bde0, 0x28)
 void combatManager::highlightHex(int hex)
 {
-    updateMouseGrid(hex, 0);
-    drawFrame(true, false, false, 0, true, false);
+    UpdateMouseGrid(hex, 0);
+    DrawFrame(true, false, false, 0, true, false);
 }
 
 // Original: combatManager::HighlightHex; command.cpp:866
@@ -820,7 +820,7 @@ int combatManager::processCombatMsg(message& msg)
                 mainWindow->m_creatureSubWindows[1]->UnShow();
                 mainWindow->m_creatureSubWindows[2]->UnShow();
                 mainWindow->m_creatureSubWindows[3]->UnShow();
-                drawFrame(true, false, false, 0, true, false);
+                DrawFrame(true, false, false, 0, true, false);
                 doCommand(combatCommand);
             }
             break;
@@ -901,7 +901,7 @@ int combatManager::processCombatMsg(message& msg)
                 finishCreaturePlacement();
                 nextArmy(true);
                 bBackgroundDrawn = 0;
-                drawFrame(true, false, false, 0, true, false);
+                DrawFrame(true, false, false, 0, true, false);
                 break;
             }
             break;
@@ -919,7 +919,7 @@ int combatManager::processCombatMsg(message& msg)
             break;
 
         int gridIndex = getGridIndex(mouseX, mouseY);
-        updateMouseGrid(gridIndex, 0);
+        UpdateMouseGrid(gridIndex, 0);
 
         if (!inCombatArea(mouseX, mouseY)) {
             turnOffHighlighter(true);
@@ -1040,7 +1040,7 @@ int combatManager::processCombatMsg(message& msg)
         if (combatCommand != lastCommand
                 || (combatCommand == SELECT_ATTACK && pointerChanged)) {
             lastCommand = combatCommand;
-            combatMessage(combatCommand);
+            CombatMessage(combatCommand);
         }
         return MESSAGE_DISPATCH_CONSUME;
     }
@@ -1181,7 +1181,7 @@ void combatManager::resetRound()
             if (obstacle->m_duration == 0) {
                 removeObstacle(obstacle - Obstacles.begin());
                 if (obstacle->m_dispelEffect != eSpellEffectNone)
-                    spellEffect(obstacle->m_dispelEffect, obstacle->m_hex, 100, false);
+                    SpellEffect(obstacle->m_dispelEffect, obstacle->m_hex, 100, false);
             }
         }
     }
@@ -1914,14 +1914,14 @@ void combatManager::checkChangeSelector()
     if (m_lastMovedArmy == currentArmy)
         return;
 
-    updateGrid(0, 1);
+    UpdateGrid(0, 1);
     m_lastMovedArmy = currentArmy;
     if (!currentArmy->is(creatureImmobilized)
             && currentArmy->currFrameType != cs_wait) {
         currentArmy->currFrameType = cs_wait;
         currentArmy->currFrameIndex = 0;
     }
-    drawFrame(true, false, false, 0, true, false);
+    DrawFrame(true, false, false, 0, true, false);
 }
 
 VA(0x00477b60, 0xB6)
@@ -1933,7 +1933,7 @@ void combatManager::turnOffSelector(bool draw_it)
         return;
 
     if (draw_it) {
-        resetLimitCreature();
+        ResetLimitCreature();
         if (!m_lastMovedArmy->is(creatureImmobilized))
             markCreatureEffect(m_lastMovedArmy->getOwningSide(),
                                m_lastMovedArmy->index);
@@ -1941,7 +1941,7 @@ void combatManager::turnOffSelector(bool draw_it)
 
     m_lastMovedArmy = NULL;
     if (draw_it)
-        drawFrame(true, true, false, 0, true, false);
+        DrawFrame(true, true, false, 0, true, false);
 }
 
 VA(0x00477c20, 0x1E4)
@@ -1963,7 +1963,7 @@ void combatManager::checkChangeHighlighter(int current_index)
     if (currentArmy && currentArmy->gridIndex == highlighterIndex)
         return;
 
-    resetLimitCreature();
+    ResetLimitCreature();
     if (highlighterOn) {
         if (cell[highlighterIndex].HasArmy())
             markCreatureEffect(cell[highlighterIndex].armyGroup,
@@ -1987,7 +1987,7 @@ void combatManager::checkChangeHighlighter(int current_index)
         markCreatureEffect(currentArmy->getOwningSide(), slot);
     }
 
-    drawFrame(true, true, false, 0, true, false);
+    DrawFrame(true, true, false, 0, true, false);
 }
 
 VA(0x00477e10, 0xC2)
@@ -1999,7 +1999,7 @@ void combatManager::turnOffHighlighter(bool draw_it)
         return;
 
     if (draw_it) {
-        resetLimitCreature();
+        ResetLimitCreature();
         markCreatureEffect(cell[highlighterIndex].armyGroup,
                            cell[highlighterIndex].armyIndex);
     }
@@ -2007,7 +2007,7 @@ void combatManager::turnOffHighlighter(bool draw_it)
     highlighterOn = 0;
     highlighterIndex = -1;
     if (draw_it)
-        drawFrame(true, true, false, 0, true, false);
+        DrawFrame(true, true, false, 0, true, false);
 }
 
 // Complete-only bool is inferred from exclusively 0/1 returns. Mac retains
@@ -2352,7 +2352,7 @@ void combatManager::processFirstAid(army* current_army)
                 g_generalText->GetText(GENERAL_TEXT_FIRST_AID_HEAL_FORMAT), current_army->getName(),
                 targetArmy->getName(), result);
             mainWindow->combat_message(text.c_str(), true, false);
-            spellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
+            SpellEffect(eSpellEffectRegenerate, targetArmy, 100, false);
             WaitEndSample(sample, -1);
         }
     }
@@ -2386,10 +2386,10 @@ int combatManager::processNextAction(message& msg, bool automaticTurn)
     if (!isQuickCombat()) {
         if (giNextAction)
             gpMouseManager->SetPointer(CBT_ARROW_POINTER, mouseManager::COMBAT_SET);
-        updateMouseGrid(-1, 1);
+        UpdateMouseGrid(-1, 1);
         memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
-        if (updateGrid(0, 0))
-            drawFrame(true, false, false, 0, true, false);
+        if (UpdateGrid(0, 0))
+            DrawFrame(true, false, false, 0, true, false);
     }
 
     if (gbThisNetHasControl && gbRemoteOn
@@ -2618,7 +2618,7 @@ void combatManager::resetCyclingCreatures()
     }
 
     if (cyclingCreatures) {
-        computeMaxExtent();
+        ComputeMaxExtent();
         for (int side = 0; side < 2; side++) {
             for (int slot = 0; slot < numArmies[side]; slot++) {
                 army* stack = &Armies[side][slot];
@@ -2631,7 +2631,7 @@ void combatManager::resetCyclingCreatures()
         }
         cmbtHeroLastFidgetTime[0] =
             cmbtHeroLastFidgetTime[1] = GameTime::Get();
-        drawFrame(true, true, false, 0, true, false);
+        DrawFrame(true, true, false, 0, true, false);
     }
 }
 
@@ -2664,7 +2664,7 @@ MAC_ADDRESS(0x087f14, 0x44)
 void combatManager::setCombatViewArmy(int iNewCombatViewArmy)
 {
     gConfig.iCombatViewArmy = iNewCombatViewArmy;
-    drawFrame(true, false, false, 0, true, false);
+    DrawFrame(true, false, false, 0, true, false);
     WritePrefs();
 }
 
@@ -2681,16 +2681,16 @@ void combatManager::setCombatGrid(int bCombatShowEntireGrid,
             && gConfig.iCombatGridLevel == iCombatGridLevel)
         return;
 
-    updateMouseGrid(-1, 0);
+    UpdateMouseGrid(-1, 0);
     gConfig.bCombatShowEntireGrid = bCombatShowEntireGrid;
     gConfig.bCombatShowMouseHex = bCombatShowMouseHex;
     gConfig.iCombatGridLevel = iCombatGridLevel;
 
     bBackgroundDrawn = 0;
     if (iCombatGridLevel)
-        setupGridForArmy(getCurrentArmy());
+        SetupGridForArmy(getCurrentArmy());
     if (draw_it_now)
-        drawFrame(true, false, false, 0, true, false);
+        DrawFrame(true, false, false, 0, true, false);
     resetMouse();
     WritePrefs();
 }
@@ -2737,11 +2737,11 @@ army* combatManager::addArmy(int iSide, int iMonType, int iMonQty,
 
     if (bFizzleItIn
             && !isQuickCombat()) {
-        resetLimitCreature();
+        ResetLimitCreature();
         markCreatureEffect(iSide, slot);
-        computeMaxExtent();
+        ComputeMaxExtent();
         gpWindowManager->SaveFizzleSourceX(Extent);
-        drawFrame(false, false, false, 0, true, false);
+        DrawFrame(false, false, false, 0, true, false);
         gpWindowManager->FizzleForwardX(Extent, 75);
     }
     return newArmy;

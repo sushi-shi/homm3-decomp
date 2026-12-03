@@ -3866,7 +3866,7 @@ int handleAppSpecificMenuCommands(int idItem)
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79B, MF_CHECKED);
         else
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79B, MF_UNCHECKED);
-        gpCombatManager->drawFrame(true, false, false, 0, true, false);
+        gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;
 
     case APP_MENU_COMBAT_ORDINAL_B79C:
@@ -3877,13 +3877,13 @@ int handleAppSpecificMenuCommands(int idItem)
         else
             CheckMenuItem(g_activeMenu, APP_MENU_COMBAT_ORDINAL_B79C, MF_UNCHECKED);
         gpCombatManager->bBackgroundDrawn = 0;
-        gpCombatManager->drawFrame(true, false, false, 0, true, false);
+        gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;
 
     case APP_MENU_COMBAT_REBUILD_OBSTACLES:
         markGameAsCheated();
         gpCombatManager->placeAllObstacles();
-        gpCombatManager->drawFrame(true, false, false, 0, true, false);
+        gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         break;
 
     case APP_MENU_COMBAT_ORDINAL_B79E:

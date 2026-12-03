@@ -93,7 +93,7 @@
 
 // EFFECT: the first function of an including TU is no longer the first one
 // C2 compiles, so it receives the phase flag as 1 (docs/vc6/phase-flag.md),
-// which showCreatureSpellError needs. overview.cpp, whose retail range opens
+// which show_creature_spell_error needs. overview.cpp, whose retail range opens
 // with the run as well, includes it too.
 
 #ifndef HOMM3_TERRAIN_H

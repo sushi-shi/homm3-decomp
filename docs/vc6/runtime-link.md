@@ -59,7 +59,7 @@ is unchanged. That explains all seven formerly MAX-exact entries in this PR:
 | --- | ---: | ---: | ---: |
 | `advManager::main` | 99.7919% | 99.7919% | 100% → 99.7919% |
 | `TCampaignBrief::~TCampaignBrief` | 62.7417% | 62.7417% | 100% → 62.7417% |
-| `combatManager::drawFrame` | 98.0274% | 98.0274% | 100% → 98.0274% |
+| `combatManager::DrawFrame` | 98.0274% | 98.0274% | 100% → 98.0274% |
 | `TRmgTreasureGroup::canFitObject` | 87.4868% | 87.4868% | 100% → 87.4868% |
 | `type_belong_to_player_quest::setDefaultText` | 87.4421% | 87.4421% | 100% → 87.4421% |
 | `type_resource_quest::setDefaultText` | 91.2333% | 91.2333% | 100% → 91.2333% |

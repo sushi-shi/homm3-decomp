@@ -59,7 +59,7 @@ function reaches the inliner. The O and H snapshots were diffed, and each
 non-pointer dword was transplanted alone into the H replay.
 
 * Across the 21 cases, exactly one dword changes the result.
-* drawing's `showCreatureSpellError` becomes the O bytes when `0x9f120 = 1`
+* drawing's `show_creature_spell_error` becomes the O bytes when `0x9f120 = 1`
   is written.
 
 The per-function driver `0x13615` sets that flag to 1 in phase 1
@@ -101,7 +101,7 @@ bytes for 7:
 
 | case | channel value that gives MAX |
 | --- | --- |
-| drawing `showCreatureSpellError` | phase=1 |
+| drawing `show_creature_spell_error` | phase=1 |
 | customcampaign `completeCurrentMap` | root-cost 1052..1056 |
 | customcampaign `ScenarioStruct::read` | cost of a `bitset_iterator` comparison or `bitset::reference` conversion = 41 |
 | rmg `placeZoneTreasures`, `placeKeyTentGuard`, `assembleTreasureGroup` | cost[`getMapItem(int,int)`] = 41 |

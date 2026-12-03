@@ -80,7 +80,7 @@ function left 0.
 
 | function | retail needs | ours | clue |
 | --- | ---: | ---: | --- |
-| `combatManager::showCreatureSpellError` (drawing, first in the unit) | 1 | 0 | Retail's drawing range opens with the ten `terrain.h` mask initializers (see below), as Dreamcast's drawing.obj does. Including `terrain.h` gives 100. |
+| `combatManager::show_creature_spell_error` (drawing, first in the unit) | 1 | 0 | Retail's drawing range opens with the ten `terrain.h` mask initializers (see below), as Dreamcast's drawing.obj does. Including `terrain.h` gives 100. |
 | `loadSeerHutTextColumn` (seerhuttext, 99.96%) | 1 | 0 | Retail opens the unit with the initializer pairs of the two column tables and the name vector, and the generated constructors and destructors, all before `0x56c120`. Defining the tables above the loader reproduces those sizes and that order, and gives 100. |
 | `aiEnterTown` (philai, 99.96%) | 0 | 1 | Retail has it 14th by address, after `considerGarrisoning` (`0x525200`), yet retail needs it to be the unit's first globally optimized function. Either the 13 retail functions before it did not go through the global optimizer (for example, they sat in a `#pragma optimize("g", off)` region), or retail's address order is not its compile order here. Open. |
 
@@ -99,7 +99,7 @@ head of the TU that follows, not the tail of the one before:
 
 So in every unit whose retail range opens with the run, the first own
 function receives phase 1. Including `terrain.h` in those units (branch
-`match/state-walls`) brought `showCreatureSpellError` to 100 and reproduces
+`match/state-walls`) brought `show_creature_spell_error` to 100 and reproduces
 each object's head.
 
 Retail's own address order is a weak guide to the first compiled function.
@@ -222,7 +222,7 @@ predicted variants is reported.
     k = 2, 13, 27, 48 (487 functions, 0 mismatches). `initialize_game_data`
     matches at all 64 offsets at both placements.
   * Phase: the setter reproduces the real reorder for
-    `showCreatureSpellError`.
+    `show_creature_spell_error`.
   * Callee bit: the setter reproduces the real reorder for
     `readBlackBoxData` and `readEventData`.
 * **Ground truth.** Of the 21 CUR≠MAX functions with unchanged source:

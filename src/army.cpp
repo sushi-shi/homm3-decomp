@@ -655,7 +655,7 @@ void army::drawToBuffer(int x, int y, int bNumBoxOnly)
         int drawX =
             facing == 0 ? x - stdIcon->GetWidth() + OFFSET_X : x - OFFSET_X;
         long drawY = y - OFFSET_Y;
-        gpCombatManager->drawCreature(
+        gpCombatManager->DrawCreature(
             stdIcon, currFrameType, currFrameIndex, drawX, drawY, NULL,
             gridIndex, facing == 0, g_systemPalette->Palette[highlight]);
 
@@ -692,7 +692,7 @@ void army::drawToBuffer(int x, int y, int bNumBoxOnly)
         }
         long numboxX = x + (facing == 0 ? -xoff : xoff);
         long numboxY = y + yoff;
-        if (gpCombatManager->drawObject(
+        if (gpCombatManager->DrawObject(
                 gpCombatManager->NumberWindow, numboxX, numboxY)) {
             if (numSpellInfluences == 0) {
                 gpWindowManager->screenBitmap->Colorize(
@@ -741,7 +741,7 @@ void army::drawToBuffer(int x, int y, int bNumBoxOnly)
                 powY = midY() - gpCombatManager->gCurLoadedSpellIcon->GetHeight() / 2;
                 break;
             }
-            gpCombatManager->drawSpellEffect(
+            gpCombatManager->DrawSpellEffect(
                 gpCombatManager->gCurLoadedSpellIcon,
                 gpCombatManager->gCurSpellEffectFrame, powX, powY, facing == 0,
                 (static_cast<unsigned long>(x) >> 8) & 1);
@@ -994,9 +994,9 @@ void army::animateMissile(army* armyToAttack)
 
     int targetX = armyToAttack->midX();
     int targetY = armyToAttack->midY();
-    gpCombatManager->resetLimitCreature();
+    gpCombatManager->ResetLimitCreature();
     gpCombatManager->markCreatureEffect(group, index);
-    gpCombatManager->computeMaxExtent();
+    gpCombatManager->ComputeMaxExtent();
 
     int startX;
     int startY;
@@ -1017,7 +1017,7 @@ void army::animateMissile(army* armyToAttack)
         frames = stdIcon->GetNumFrames(currFrameType);
     long delay = sMonFrameInfo.iAttackStartCycleTime / frames;
     for (currFrameIndex = 0; currFrameIndex < frames; currFrameIndex++) {
-        gpCombatManager->drawFrame(true, true, false, delay, true, true);
+        gpCombatManager->DrawFrame(true, true, false, delay, true, true);
     }
     currFrameIndex--;
 
@@ -1093,12 +1093,12 @@ void army::animateMissile(army* armyToAttack)
                 updateArea.Clip(combatManager::CombatAreaLimits);
                 // DC army.cpp:1335/1336 retains the extent calls.
                 if (!gpCombatManager->scrollTo(updateArea, true, true, true))
-                    gpCombatManager->updateCombatArea(updateArea);
+                    gpCombatManager->UpdateCombatArea(updateArea);
                 GameTime::DelayTil(nextFrameTime);
             }
         }
         saved.Draw(0, 0, width, height, gpWindowManager->screenBitmap, x, y, false);
-        gpCombatManager->updateCombatArea(x, y, width, height);  // DC army.cpp:1348
+        gpCombatManager->UpdateCombatArea(x, y, width, height);  // DC army.cpp:1348
     }
 }
 
@@ -1135,11 +1135,11 @@ void army::rangeAttack(army* armyToAttack)
                 x + spr->GetWidth() / 2,
                 y + spr->GetHeight() / 2, true, true, true);
             for (long frame = 0; frame < spr->GetNumFrames(0); frame++) {
-                gpCombatManager->drawFrame(false, false, false, 50, true, true);
-                gpCombatManager->drawSpellEffect(spr, frame, x, y, false, false);
-                gpCombatManager->updateCombatArea();
+                gpCombatManager->DrawFrame(false, false, false, 50, true, true);
+                gpCombatManager->DrawSpellEffect(spr, frame, x, y, false, false);
+                gpCombatManager->UpdateCombatArea();
             }
-            gpCombatManager->drawFrame(true, false, false, 0, true, false);
+            gpCombatManager->DrawFrame(true, false, false, 0, true, false);
             ResourceManager::Dispose(spr);
         }
         gpCombatManager->clearEffects();
@@ -1193,11 +1193,11 @@ void army::rangeAttack(army* armyToAttack)
             long x = armyToAttack->midX() - spr->GetWidth() / 2;
             long y = armyToAttack->midY() - spr->GetHeight() / 2;
             for (long frame = 0; frame < spr->GetNumFrames(0); frame++) {
-                gpCombatManager->drawFrame(false, false, false, 100, true, true);
-                gpCombatManager->drawSpellEffect(spr, frame, x, y, false, false);
-                gpCombatManager->updateCombatArea();
+                gpCombatManager->DrawFrame(false, false, false, 100, true, true);
+                gpCombatManager->DrawSpellEffect(spr, frame, x, y, false, false);
+                gpCombatManager->UpdateCombatArea();
             }
-            gpCombatManager->drawFrame(true, false, false, 0, true, false);
+            gpCombatManager->DrawFrame(true, false, false, 0, true, false);
             ResourceManager::Dispose(spr);
         }
         gpCombatManager->clearEffects();
@@ -1474,7 +1474,7 @@ void army::doFireShield(long damageAmount)
     long side;
     int i;
     army* a;
-    gpCombatManager->resetLimitCreature();
+    gpCombatManager->ResetLimitCreature();
     // Direct side read: DC DoFireShield has no get_owning_side call.
     gpCombatManager->markCreatureEffect(group, index);
     for (side = 0; side < 2; side++) {
@@ -1562,7 +1562,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                     SAMPLE2 sample = LoadPlaySample(
                         DATA_COMPGEN(0x00660a40, drainLifeSampleName,
                                      "DrainLif.wav"));
-                    gpCombatManager->spellEffect(eSpellEffectDrainLife, this, 100, false);
+                    gpCombatManager->SpellEffect(eSpellEffectDrainLife, this, 100, false);
                     WaitEndSample(sample, -1);
                 }
             }
@@ -1597,7 +1597,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                         text.c_str(), true, false);
                     sample = LoadPlaySample(
                         akSpellTraits[eSpellDeathStare].m_sample);
-                    gpCombatManager->spellEffect(eSpellEffectDeathStare, target, 100, false);
+                    gpCombatManager->SpellEffect(eSpellEffectDeathStare, target, 100, false);
                 }
                 target->damage(damage);
                 gpCombatManager->powEffect(eSpellEffectNone, 1);
@@ -1629,7 +1629,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                             DATA_COMPGEN(0x00660a30,
                                          lightningBoltSampleName,
                                          "LightBlt.wav"));
-                        gpCombatManager->spellEffect(eSpellEffectLightning_Bolt, target, 10, false);
+                        gpCombatManager->SpellEffect(eSpellEffectLightning_Bolt, target, 10, false);
                     }
                     long killed = target->damage(damage);
                     gpCombatManager->damageMessage(
@@ -1680,7 +1680,7 @@ void army::doPostAttack(army* target, int iDamage, int iKilled,
                     akSpellTraits[eSpellAcidBreathDefense].m_name, 1,
                     damage, target, killed);
                 if (!gpCombatManager->isQuickCombat()) {
-                    gpCombatManager->spellEffect(eSpellEffectAcidBreath, target,
+                    gpCombatManager->SpellEffect(eSpellEffectAcidBreath, target,
                                                  100, false);
                     WaitEndSample(sample, -1);
                 }
@@ -1769,7 +1769,7 @@ bool army::doAttack(army* armyToAttack, int direction)
             }
         }
     }
-    gpCombatManager->resetLimitCreature();
+    gpCombatManager->ResetLimitCreature();
     markForEffect();
     checkLuck();
     int damage = 0;
@@ -1792,7 +1792,7 @@ bool army::doAttack(army* armyToAttack, int direction)
         if (behind)
             damageEnemy(behind, &nextDamage, &nextKilled, false);
     }
-    gpCombatManager->computeMaxExtent();
+    gpCombatManager->ComputeMaxExtent();
     bShowAttackFrames = 1;
     if (armyType != eCreatureHydra && armyType != eCreatureChaosHydra
         && !gpCombatManager->isQuickCombat()) {
@@ -1969,7 +1969,7 @@ bool army::walkTo(int destIndex, bool restore_facing)
                 endWalk();
                 currFrameType = cs_wait;
                 currFrameIndex = 0;
-                gpCombatManager->drawFrame(true, false, false, 0, true, false);
+                gpCombatManager->DrawFrame(true, false, false, 0, true, false);
             }
             gpCombatManager->lowerDoor();
             gpCombatManager->Extent = heroWindowManager::NullLimits;
@@ -2017,7 +2017,7 @@ bool army::walkTo(int destIndex, bool restore_facing)
     }
     IsMoving = 0;
     cancelSpellType(ARMY_CANCEL_SPELLS_AFTER_MOVE);
-    gpCombatManager->drawFrame(true, false, false, 0, true, false);
+    gpCombatManager->DrawFrame(true, false, false, 0, true, false);
     gpCombatManager->testRaiseDoor();
     return succeeded;
 }
@@ -2046,7 +2046,7 @@ inline void army::checkLuck()
                           -1, 3);
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_LUCK_FORMAT), getName());
             gpCombatManager->mainWindow->combat_message(gText, true, false);
-            gpCombatManager->spellEffect(
+            gpCombatManager->SpellEffect(
                 eSpellEffectFortune, this, 100, false);
         }
     }
@@ -2625,7 +2625,7 @@ int army::computeAttackerDamageBonuses(int base_damage,
                 SAMPLE2 sample = LoadPlaySample(
                     DATA_COMPGEN(0x00660a50, deathBlowSampleName,
                                  "Deathblo.wav"));
-                gpCombatManager->spellEffect(
+                gpCombatManager->SpellEffect(
                     eSpellEffectDeathBlow, defender, 100,
                     false);
                 WaitEndSample(sample, -1);
@@ -3699,9 +3699,9 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
                                             "WallMiss.82m")
                              : DATA_COMPGEN(0x00660a78, wallHitSampleName,
                                             "WallHit.82m"));
-    gpCombatManager->resetLimitCreature();
+    gpCombatManager->ResetLimitCreature();
     gpCombatManager->markCreatureEffect(group, index);
-    gpCombatManager->computeMaxExtent();
+    gpCombatManager->ComputeMaxExtent();
     ds_memsample* shootSample =
         gpSoundManager->MemorySample(armySample[SHOOT_SAMPLE]);
 
@@ -3710,7 +3710,7 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
                            : sMonFrameInfo.iAttackFrames;
     long delay = sMonFrameInfo.iAttackStartCycleTime / numFrames;
     for (currFrameIndex = 0; currFrameIndex < numFrames; currFrameIndex++) {
-        gpCombatManager->drawFrame(true, true, false, delay, true, true);
+        gpCombatManager->DrawFrame(true, true, false, delay, true, true);
     }
 
     currFrameType = cs_wait;
@@ -3734,7 +3734,7 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
         if (frame == combatManager::WALL_EXPLOSION_HIT_FRAME
             && levelsDestroyed != 0)
             gpCombatManager->damageWall(wall, levelsDestroyed);
-        gpCombatManager->drawFrame(false, false, true, 100, false, true);
+        gpCombatManager->DrawFrame(false, false, true, 100, false, true);
         explosion->Draw(0, frame, 0, 0,
                         gpCombatManager->Extent.Width(),
                         gpCombatManager->Extent.Height(),
@@ -3744,11 +3744,11 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
         // DC army.cpp:4719/4720: the fixed-viewport scroll and area update.
         if (!gpCombatManager->scrollTo(gpCombatManager->Extent,
                                        true, true, true))
-            gpCombatManager->updateCombatArea(
+            gpCombatManager->UpdateCombatArea(
                 gpCombatManager->Extent);
     }
     ResourceManager::Dispose(explosion);
-    gpCombatManager->drawFrame(true, false, false, 0, true, false);
+    gpCombatManager->DrawFrame(true, false, false, 0, true, false);
     gpSoundManager->WaitSample(shootSample, -1);
     gpSoundManager->WaitSample(hitSample, -1);
     if (sample2b)
@@ -3958,7 +3958,7 @@ void army::setupAnimation()
     gpCombatManager->ComputeExtentOnly = 0;
     gpCombatManager->SaveBiggestExtent = false;
     LetsPretendImNotHere = 1;
-    gpCombatManager->drawFrame(false, false, false, 0, true, false);
+    gpCombatManager->DrawFrame(false, false, false, 0, true, false);
     LetsPretendImNotHere = 0;
     gpWindowManager->screenBitmap->Draw(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT,
@@ -4018,7 +4018,7 @@ void army::playAnimation(int sequence, int nframes, int start_frame)
         gpCombatManager->Extent = frame;
 
         gpCombatManager->LimitToExtent = 1;
-        gpCombatManager->drawFrame(false, false, false, 0, false, false);
+        gpCombatManager->DrawFrame(false, false, false, 0, false, false);
         gpCombatManager->LimitToExtent = 0;
         GameTime::DelayTil(glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]);
         glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT]
@@ -4145,7 +4145,7 @@ void army::newTurn()
                         getName());
                 gpCombatManager->mainWindow->combat_message(
                     text.c_str(), true, false);
-                gpCombatManager->spellEffect(
+                gpCombatManager->SpellEffect(
                     eSpellEffectRegenerate, this, 100,
                     false);
                 WaitEndSample(sample, -1);
@@ -4628,10 +4628,10 @@ void army::castSpell(long hex)
             shouldTurn = 1;
         if ((targetX < myX && facing == 1) || shouldTurn)
             turn(true);
-        gpCombatManager->resetLimitCreature();
+        gpCombatManager->ResetLimitCreature();
         // Direct side read: DC CastSpell has no get_owning_side call.
         gpCombatManager->markCreatureEffect(group, index);
-        gpCombatManager->computeMaxExtent();
+        gpCombatManager->ComputeMaxExtent();
         long dx = targetX - myX;
         long dy = targetY - myY;
         if (dx < 0)
@@ -4665,7 +4665,7 @@ void army::castSpell(long hex)
         long delay = sMonFrameInfo.iAttackStartCycleTime / frames;
         for (currFrameIndex = 0; currFrameIndex < frames;
              currFrameIndex++) {
-            gpCombatManager->drawFrame(true, true, false, delay, true, true);
+            gpCombatManager->DrawFrame(true, true, false, delay, true, true);
         }
         currFrameIndex = frames - 1;
     }

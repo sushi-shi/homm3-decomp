@@ -871,13 +871,13 @@ shape that took `type_record_shroud::load` 84 -> 100 - costs 0.64 there.
 ### C12. A member function's identifier spelling is TU state
 `cspriteframe` (2026-10-06): with every flip/alpha parameter `bool` (DC `_N`
 manglings), renaming only `CSpriteFrame::draw` changes the instruction
-selection of later functions in the TU. `drawSpellEffect`'s two blend loops
+selection of later functions in the TU. `DrawSpellEffect`'s two blend loops
 emit retail's dword `mov ebx,[s_div2mask]; and edx,ebx` / `and ebx,dword
 [s_div2mask]` under the names `Draw` (DC's original), `drawz`, `drawA` or
 `drawB`, but word-sized `and dx,word [s_div2mask]` under `draw` or `drawRle`;
 `drawCreatureImpl` (93.70 <-> 95.88) and `drawAdvObjWithFlagAlpha` move with
 it. Retyping `draw`'s two flags `unsigned char` (which changes the decorated
-name) has the same effect. Removing `drawSpellEffect`'s own `draw` call does
+name) has the same effect. Removing `DrawSpellEffect`'s own `draw` call does
 not, so it is not a call-site conversion. Treat a residual that flips with an
 unrelated symbol's spelling as name-keyed compiler state, not missing source:
 the project's normalized names cannot reproduce the original table.
@@ -912,7 +912,7 @@ for C/zlib and still contains SP3 C1XX, so it alone is not a C++ RTM test.
 No production profile changed. The editors' Rich totals do not uniquely
 attribute this compiland: reviewed identical library sections can represent
 several possible archive members.
-- evidence: `src/cspriteframe.cpp` drawSpellEffect and drawTileShadow notes
+- evidence: `src/cspriteframe.cpp` DrawSpellEffect and drawTileShadow notes
 - status: observed; the width is the global's placement, the order behind it unmodelled
 - probe: none (needs the full TU)
 
@@ -922,7 +922,7 @@ after every function; only the first function it optimizes in a TU starts
 from the zeroed back-end state. With 0, branches whose compare has a constant
 outcome (typically inside an inlined helper called with constant arguments)
 are folded one stage later, which can change argument push scheduling.
-`combatManager::showCreatureSpellError` (0x4922f0) is retail-exact only with
+`combatManager::show_creature_spell_error` (0x4922f0) is retail-exact only with
 1; it lost that when two dynamically initialized statics were moved out of
 `drawing.cpp` (3f0b03da3) and it became the TU's first function.
 - evidence: [phase-flag.md](phase-flag.md)

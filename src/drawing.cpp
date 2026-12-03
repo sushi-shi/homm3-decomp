@@ -43,7 +43,7 @@ DATA(0x006969d4) int g_combatGridPosted;
 // and four shared cases are the helper's.
 DC_ADDRESS(0x0831b4, 0x124)
 MAC_ADDRESS(0x0a3678, 0x624)
-static void getCreatureSpellMessage(char* buffer,
+static void get_creature_spell_message(char* buffer,
                                        const army* current_army,
                                        long current_hex)
 {
@@ -117,7 +117,7 @@ static void getCreatureSpellMessage(char* buffer,
 }
 
 DC_ADDRESS(0x0832d8, 0xda)
-static std::string formatRounded(long amount, long high)
+static std::string format_rounded(long amount, long high)
 {
     if (high < 1000)
         return format_string(
@@ -146,7 +146,7 @@ static std::string formatRounded(long amount, long high)
 }
 
 DC_ADDRESS(0x0833b4, 0x196)
-static std::string getEstimatedDamage(const army* currentArmy,
+static std::string get_estimated_damage(const army* currentArmy,
                                         army* targetArmy,
                                         bool ranged,
                                         long distance)
@@ -169,13 +169,13 @@ static std::string getEstimatedDamage(const army* currentArmy,
     high = currentArmy->adjustDamage(targetArmy, high, ranged, true,
                                       distance, NULL);
     if (low == high) {
-        result = formatRounded(high, high);
+        result = format_rounded(high, high);
     } else {
         result = format_string(
             DATA_COMPGEN(0x006772dc, estimatedDamageRangeFormat,
                          "%s-%s"),
-            formatRounded(low, high).c_str(),
-            formatRounded(high, high).c_str());
+            format_rounded(low, high).c_str(),
+            format_rounded(high, high).c_str());
     }
     return result;
 }
@@ -183,7 +183,7 @@ static std::string getEstimatedDamage(const army* currentArmy,
 VA(0x004922f0, 0x54C)
 DC_ADDRESS(0x08354c, 0x3a2)
 MAC_ADDRESS(0x0a3f84, 0x724)
-bool combatManager::showCreatureSpellError(
+bool combatManager::show_creature_spell_error(
     char* buffer, const army* current_army)
 {
     if (validHex(lastCellIndex) && (current_army->armyType == eCreatureArchangel
@@ -312,7 +312,7 @@ bool combatManager::showCreatureSpellError(
 VA(0x00492840, 0xB8E)
 DC_ADDRESS(0x0838f0, 0x4c0)
 MAC_ADDRESS(0x0a46a8, 0x7c4)  // retail CFG/calls + DC source shape
-void combatManager::combatMessage(int command)
+void combatManager::CombatMessage(int command)
 {
     if (!bCombatShowIt
             || isQuickCombat())
@@ -347,7 +347,7 @@ void combatManager::combatMessage(int command)
         distance = getDistance(currentArmy->gridIndex, lastMoveToIndex);
         if (gConfig.iCombatViewArmy) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_DAMAGE_FORMAT), targetArmy->getName(),
-                    getEstimatedDamage(currentArmy, targetArmy, false,
+                    get_estimated_damage(currentArmy, targetArmy, false,
                                          distance).c_str());
         } else {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
@@ -366,12 +366,12 @@ void combatManager::combatMessage(int command)
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT), targetArmy->getName());
         } else if (currentArmy->sMonInfo.numShots == 1) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_LAST_SHOT_FORMAT), targetArmy->getName(),
-                    getEstimatedDamage(currentArmy, targetArmy, true,
+                    get_estimated_damage(currentArmy, targetArmy, true,
                                          distance).c_str());
         } else {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_COMBAT_SHOOT_CURSOR_FORMAT), targetArmy->getName(),
                     currentArmy->sMonInfo.numShots,
-                    getEstimatedDamage(currentArmy, targetArmy, true,
+                    get_estimated_damage(currentArmy, targetArmy, true,
                                          distance).c_str());
         }
         highPriority = true;
@@ -415,7 +415,7 @@ void combatManager::combatMessage(int command)
     }
 
     case SELECT_CREATURE_SPELL:
-        getCreatureSpellMessage(gText, currentArmy, lastCellIndex);
+        get_creature_spell_message(gText, currentArmy, lastCellIndex);
         break;
 
     case SELECT_FIRST_AID:
@@ -435,7 +435,7 @@ void combatManager::combatMessage(int command)
             || command == SELECT_MOVE
             || command == SELECT_FLY
             || command == SELECT_ARMY_INFO) {
-        if (showCreatureSpellError(gText, currentArmy))
+        if (show_creature_spell_error(gText, currentArmy))
             highPriority = true;
     }
     mainWindow->combat_message(gText, false, highPriority);
@@ -445,19 +445,19 @@ VA(0x004933d0, 0x27A)
 MAC_ADDRESS(0x0a3d7c, 0x208)
 // The tooltip's callers pass false/true shooting modes, forwarded unchanged
 // to adjustDamage, whose original DC public proves bool.
-static std::string getEstimatedDamage(const army* currentArmy,
+static std::string get_estimated_damage(const army* currentArmy,
                                         army* targetArmy,
                                         bool ranged,
                                         long distance);
 
 VA(0x00493650, 0xBD)
 MAC_ADDRESS(0x0a3c9c, 0xe0)
-static std::string formatRounded(long amount, long high);
+static std::string format_rounded(long amount, long high);
 
 VA(0x00493710, 0x63)
 DC_ADDRESS(0x083db0, 0xa8)
 MAC_ADDRESS(0x0a4e6c, 0x84)
-void combatManager::resetLimitCreature()
+void combatManager::ResetLimitCreature()
 {
     memset(bCreatureEffect, 0, sizeof bCreatureEffect);
     bHeroEffect[0] = 0;
@@ -471,7 +471,7 @@ void combatManager::resetLimitCreature()
 VA(0x00493780, 0x44)
 DC_ADDRESS(0x083e58, 0x34)
 MAC_ADDRESS(0x0a4ef0, 0x7c)  // MAC_ABSTRACTION_FROM(tokens1:a5bce575ad68,100.0000): restore DC 0x83e80's coordinate update overload; Mac expands the same bounds, but the wrapper changes width/height instruction scheduling.
-void combatManager::updateCombatArea()
+void combatManager::UpdateCombatArea()
 {
     if (!isQuickCombat()
             && bCombatShowIt) {
@@ -490,7 +490,7 @@ void combatManager::updateCombatArea()
 // DC drawing.cpp:679/680 (dc 0x84248) owns the older seven-coordinate
 // ScrollTo facade. Its single body is now visible in cmbtmgr.h: Complete's
 // combat missile callers also fold its fixed-viewport delegation across TUs.
-// Mac 0xa4ef0+0x7c ends exactly at setupGridForArmy 0xa4f6c, leaving no
+// Mac 0xa4ef0+0x7c ends exactly at SetupGridForArmy 0xa4f6c, leaving no
 // separate facade at this older source-order slot. No explicit inline
 // qualifier is recovered from that placement inference.
 
@@ -506,21 +506,21 @@ void combatManager::updateCombatArea()
 
 // E:\gamedcs\drawing.cpp:689
 // RETAIL_LOCATED(0x004937d0, 0x155): not reconstructed; dc-callgraph unique, dc 0x842a8
-void combatManager::setupGridForArmy(const army* thisArmy)
+void combatManager::SetupGridForArmy(const army* thisArmy)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:755
 // RETAIL_LIVE(0x00493930, 0x3c0): reconstructed below; anchor-global, dc 0x84420
-int combatManager::updateGrid(int bPostGridIsClean, int bSetupGrid)
+int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:919
 // RETAIL_LOCATED(0x00493cf0, 0x1ab): not reconstructed; dc-callgraph unique, dc 0x847dc
-void combatManager::drawBackground()
+void combatManager::DrawBackground()
 {
     // @stub
 }
@@ -528,7 +528,7 @@ void combatManager::drawBackground()
 // E:\gamedcs\drawing.cpp:982
 // RETAIL_LIVE(0x00493ea0, 0x4ca): reconstructed below; dc order/callgraph,
 // dc 0x849c4; Complete adds a trailing force-refresh flag
-void combatManager::updateMouseGrid(int iNewMouseGridIndex,
+void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     std::vector<long>& hexes,
                                     unsigned char forceUpdate)
 {
@@ -537,56 +537,56 @@ void combatManager::updateMouseGrid(int iNewMouseGridIndex,
 
 // E:\gamedcs\drawing.cpp:1141
 // RETAIL_LOCATED(0x00494440, 0x7d5): not reconstructed; anchor-global, dc 0x84e2c
-void combatManager::drawFrame(unsigned char update, unsigned char bLimitCreatureEffect, unsigned char bLimitDraw, int iDelay, unsigned char bRefreshBackground, unsigned char bDoDelayTil)
+void combatManager::DrawFrame(unsigned char update, unsigned char bLimitCreatureEffect, unsigned char bLimitDraw, int iDelay, unsigned char bRefreshBackground, unsigned char bDoDelayTil)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:1426
 // RETAIL_LIVE(0x00494c20, 0x31c): reconstructed below; callee-set, dc 0x85478
-void combatManager::drawWallAt(int hex_index, int dx)
+void combatManager::DrawWallAt(int hex_index, int dx)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:1602
 // RETAIL_LIVE(0x00494f40, 0x147): reconstructed below; callee-set, dc 0x85844
-void combatManager::drawOccupant(int index, int iDrawPriority, int bNumBoxOnly)
+void combatManager::DrawOccupant(int index, int iDrawPriority, int bNumBoxOnly)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:1661
 // RETAIL_LIVE(0x00495090, 0x114): reconstructed below; dc caller edge, dc 0x85978
-int combatManager::drawArcher(const CSprite* sprite, int sequence, int frame, int x, int y, SLimitData* psLimitData, unsigned char isFlipped)
+int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame, int x, int y, SLimitData* psLimitData, unsigned char isFlipped)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:1699
 // RETAIL_LIVE(0x004951b0, 0xfd): reconstructed below; caller-edge, dc 0x85a48
-int combatManager::drawCreature(const CSprite* sprite, int sequence, int frame, int x, int y, SLimitData* psLimitData, int id, unsigned char isFlipped, int iColor)
+int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame, int x, int y, SLimitData* psLimitData, int id, unsigned char isFlipped, int iColor)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:1772
 // RETAIL_LIVE(0x004952b0, 0xfb): reconstructed below; caller-edge, dc 0x85c2c
-int combatManager::drawCombatHero(const CSprite* sprite, int sequence, int frame, int x, int y, SLimitData* psLimitData, unsigned char isFlipped)
+int combatManager::DrawCombatHero(const CSprite* sprite, int sequence, int frame, int x, int y, SLimitData* psLimitData, unsigned char isFlipped)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:1804
 // RETAIL_LIVE(0x004953b0, 0x144): reconstructed below; caller-edge, dc 0x85d00
-int combatManager::drawSpellEffect(const CSprite* sprite, int frame, int x, int y, unsigned char isFlipped, unsigned char isAlpha)
+int combatManager::DrawSpellEffect(const CSprite* sprite, int frame, int x, int y, unsigned char isFlipped, unsigned char isAlpha)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:1836
 // RETAIL_LIVE(0x00495500, 0x142): reconstructed below; caller-edge, dc 0x85e3c
-int combatManager::drawSpriteObject(const CSprite* sprite, int frame, int x, int y, unsigned char isFlipped)
+int combatManager::DrawSpriteObject(const CSprite* sprite, int frame, int x, int y, unsigned char isFlipped)
 {
     // @stub
 }
@@ -597,7 +597,7 @@ int combatManager::drawSpriteObject(const CSprite* sprite, int frame, int x, int
 VA(0x004937d0, 0x155)
 DC_ADDRESS(0x0842a8, 0x176)
 MAC_ADDRESS(0x0a4f6c, 0x1c8)
-void combatManager::setupGridForArmy(const army* thisArmy)
+void combatManager::SetupGridForArmy(const army* thisArmy)
 {
     if (isQuickCombat())
         return;
@@ -635,7 +635,7 @@ void combatManager::setupGridForArmy(const army* thisArmy)
 VA(0x00493930, 0x3c0)
 DC_ADDRESS(0x084420, 0x3bc)
 MAC_ADDRESS(0x0a5134, 0x4b8)
-int combatManager::updateGrid(int bPostGridIsClean, int bSetupGrid)
+int combatManager::UpdateGrid(int bPostGridIsClean, int bSetupGrid)
 {
     if (isQuickCombat())
         return 0;
@@ -646,7 +646,7 @@ int combatManager::updateGrid(int bPostGridIsClean, int bSetupGrid)
                 || !IsLocalHuman[currentArmy->getControllingSide()])
             memset(iCurDrawGridShade, 0, sizeof(iCurDrawGridShade));
         else
-            setupGridForArmy(currentArmy);
+            SetupGridForArmy(currentArmy);
     }
 
     if (bPostGridIsClean)
@@ -754,7 +754,7 @@ int combatManager::updateGrid(int bPostGridIsClean, int bSetupGrid)
 VA(0x00493cf0, 0x1ab)
 DC_ADDRESS(0x0847dc, 0x1e8)
 MAC_ADDRESS(0x0a55ec, 0x230)
-void combatManager::drawBackground()
+void combatManager::DrawBackground()
 {
     if (isQuickCombat())
         return;
@@ -795,7 +795,7 @@ void combatManager::drawBackground()
 
     SaveScreenPostGrid->Draw(0x3a, 0x56, 0x2ab, 0x1d8,
                      SaveScreenPreGrid, 0, 0, false);
-    updateGrid(1, 0);
+    UpdateGrid(1, 0);
     SaveScreenPostGrid->Draw(0, 0, 800, 556,
                      gpWindowManager->screenBitmap, 0, 0, false);
     bBackgroundDrawn = 1;
@@ -809,7 +809,7 @@ MAC_ADDRESS(0x0a581c, 0x5d8)
 // SaveExtent and both recorded int locals. UpdateCombatArea goes through
 // the const-reference Windows extent overload. Keep the DC-proven
 // vector<long> and canonical clear().
-void combatManager::updateMouseGrid(int newMouseGridIndex,
+void combatManager::UpdateMouseGrid(int newMouseGridIndex,
                                     std::vector<long>& hexes,
                                     unsigned char forceUpdate)
 {
@@ -894,8 +894,8 @@ void combatManager::updateMouseGrid(int newMouseGridIndex,
         Extent.Width(), Extent.Height(),
         gpWindowManager->screenBitmap,
         Extent.iMinX, Extent.iMinY, false);
-    drawFrame(false, false, false, 0, true, false);
-    updateCombatArea(Extent);
+    DrawFrame(false, false, false, 0, true, false);
+    UpdateCombatArea(Extent);
 
     Extent = saveExtent;
     LimitToExtent = saveLimitToExtent;
@@ -910,7 +910,7 @@ VA(0x00494390, 0xA7)
 DC_ADDRESS(0x084dac, 0x80)
 // DC retains ValidHex and InInvisibleColumn; both inlined.
 MAC_ADDRESS(0x0a5df4, 0x178)
-void combatManager::updateMouseGrid(int iNewMouseGridIndex,
+void combatManager::UpdateMouseGrid(int iNewMouseGridIndex,
                                     int bAllowDuringAction)
 {
     if (gbProcessingCombatAction && !bAllowDuringAction)
@@ -924,7 +924,7 @@ void combatManager::updateMouseGrid(int iNewMouseGridIndex,
         iNewMouseGridIndex = -1;
     }
 
-    updateMouseGrid(iNewMouseGridIndex, hexes, 0);
+    UpdateMouseGrid(iNewMouseGridIndex, hexes, 0);
 }
 
 // Complete keeps the DC six-stage battlefield compositor. The first pass
@@ -948,7 +948,7 @@ void combatManager::updateMouseGrid(int iNewMouseGridIndex,
 VA(0x00494440, 0x7d5)
 DC_ADDRESS(0x084e2c, 0x5c8)
 MAC_ADDRESS(0x0a5f6c, 0x758)  // anchor-global + retail arity
-void combatManager::drawFrame(bool update,
+void combatManager::DrawFrame(bool update,
                               bool bLimitCreatureEffect,
                               bool bLimitDraw, int iDelay,
                               bool bRefreshBackground,
@@ -964,7 +964,7 @@ void combatManager::drawFrame(bool update,
     SLimitData tempLimits;
 
     if (bLimitCreatureEffect) {
-        computeMaxExtent();
+        ComputeMaxExtent();
         LimitToExtent = 1;
     }
 
@@ -980,7 +980,7 @@ void combatManager::drawFrame(bool update,
                 mainWindow->m_chatWidget->x,
                 mainWindow->m_chatWidget->y, false);
         } else {
-            drawBackground();
+            DrawBackground();
         }
     } else if (bRefreshBackground) {
         if (bBackgroundDrawn) {
@@ -996,7 +996,7 @@ void combatManager::drawFrame(bool update,
                                  0, 0, false);
             }
         } else {
-            drawBackground();
+            DrawBackground();
         }
     }
 
@@ -1014,7 +1014,7 @@ void combatManager::drawFrame(bool update,
                             || (obstacle.m_owner != currControl
                                 && !IsLocalHuman[currControl])
                             || DebugShowHiddenObjects) {
-                        drawObstacle(tcell);
+                        DrawObstacle(tcell);
                     }
                 }
             }
@@ -1024,29 +1024,29 @@ void combatManager::drawFrame(bool update,
     if (fortificationLevel > eFortificationNone) {
         const TWallTraits& traits =
             s_wallTraits[combatTown->townType][eWallSectionBackWall];
-        drawObject(wallImages[eWallSectionBackWall][0],
+        DrawObject(wallImages[eWallSectionBackWall][0],
                    traits.m_x, traits.m_y);
     }
 
     if (Heroes[0]) {
-        drawCombatHero(cmbtHeroFlag[0], 0, cmbtHeroFlagFrame[0],
+        DrawCombatHero(cmbtHeroFlag[0], 0, cmbtHeroFlagFrame[0],
                        29, 20,
                        &sCmbtHeroFlagLimitData[0], false);
-        drawCombatHero(cmbtHero[0], cmbtHeroFrameType[0], cmbtHeroFrameIndex[0],
+        DrawCombatHero(cmbtHero[0], cmbtHeroFrameType[0], cmbtHeroFrameIndex[0],
                        -43, -19,
                        &sCmbtHeroLimitData[0], false);
     }
     if (Heroes[1]) {
-        drawCombatHero(cmbtHeroFlag[1], 0, cmbtHeroFlagFrame[1],
+        DrawCombatHero(cmbtHeroFlag[1], 0, cmbtHeroFlagFrame[1],
                        755, 20,
                        &sCmbtHeroFlagLimitData[1], false);
-        drawCombatHero(cmbtHero[1], cmbtHeroFrameType[1], cmbtHeroFrameIndex[1],
+        DrawCombatHero(cmbtHero[1], cmbtHeroFrameType[1], cmbtHeroFrameIndex[1],
                        693, -19,
                        &sCmbtHeroLimitData[1], true);
     }
 
     if (fortificationLevel > eFortificationNone)
-        drawWallAt(255, 1);
+        DrawWallAt(255, 1);
 
     for (row = 0; row < 11; row++) {
         if (fortificationLevel > eFortificationNone
@@ -1054,7 +1054,7 @@ void combatManager::drawFrame(bool update,
                 && iDoorStatus != DOOR_UP) {
             const TWallTraits& traits =
                 s_wallTraits[combatTown->townType][eWallSectionDoor];
-            drawObject(wallImages[eWallSectionDoor][iDoorStatus],
+            DrawObject(wallImages[eWallSectionDoor][iDoorStatus],
                        traits.m_x, traits.m_y);
         }
 
@@ -1079,15 +1079,15 @@ void combatManager::drawFrame(bool update,
 
                 if (fortificationLevel > eFortificationNone
                         && drawPriority == DP_WALLS) {
-                    drawWallAt(hexIndex, xChange);
+                    DrawWallAt(hexIndex, xChange);
                 } else if (drawPriority == DP_DEAD_ARMIES) {
-                    drawDeadOccupants(hexIndex);
+                    DrawDeadOccupants(hexIndex);
                 } else if (drawPriority == DP_OBSTACLES) {
-                    drawObstacleAt(hexIndex);
+                    DrawObstacleAt(hexIndex);
                 }
 
                 if (cell[hexIndex].HasArmy())
-                    drawOccupant(hexIndex, drawPriority, 0);
+                    DrawOccupant(hexIndex, drawPriority, 0);
             }
         }
 
@@ -1097,21 +1097,21 @@ void combatManager::drawFrame(bool update,
                 && wallImages[eWallSectionDoorRope][1]) {
             const TWallTraits& traits =
                 s_wallTraits[combatTown->townType][eWallSectionDoorRope];
-            drawObject(wallImages[eWallSectionDoorRope][1],
+            DrawObject(wallImages[eWallSectionDoorRope][1],
                        traits.m_x, traits.m_y);
         }
         pollSound();
     }
 
     if (fortificationLevel > eFortificationNone) {
-        drawWallAt(200, -1);
+        DrawWallAt(200, -1);
         if (fortificationLevel > eFortificationNone)
-            drawWallAt(251, -1);
+            DrawWallAt(251, -1);
     }
 
     mainWindow->DrawChatText(0);
     if (gConfig.iCombatViewArmy)
-        drawCreatureAndHeroSubwindows();
+        DrawCreatureAndHeroSubwindows();
 
     if (bDoDelayTil) {
         GameTime::DelayTil(glTimers[0]);
@@ -1124,12 +1124,12 @@ void combatManager::drawFrame(bool update,
 
     if (update) {
         if (!bLimitCreatureEffect && !bLimitDraw) {
-            updateCombatArea();
+            UpdateCombatArea();
             return;
         }
 
         Extent.Clip(combatManager::CombatAreaLimits);
-        updateCombatArea(Extent);
+        UpdateCombatArea(Extent);
     }
 
     if (bLimitCreatureEffect || bLimitDraw)
@@ -1139,7 +1139,7 @@ void combatManager::drawFrame(bool update,
 // Dreamcast drawing.cpp:1399; inlined in DrawFrame.
 DC_ADDRESS(0x0853f4, 0x84)
 MAC_ADDRESS(0x0a66c4, 0xb4)
-void combatManager::drawObstacleAt(int hex_index)
+void combatManager::DrawObstacleAt(int hex_index)
 {
     hexcell& tcell = cell[hex_index];
     if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
@@ -1151,7 +1151,7 @@ void combatManager::drawObstacleAt(int hex_index)
                     || (obstacle.m_owner != currControl
                         && !IsLocalHuman[currControl])
                     || DebugShowHiddenObjects)
-                drawObstacle(tcell);
+                DrawObstacle(tcell);
         }
     }
 }
@@ -1159,7 +1159,7 @@ void combatManager::drawObstacleAt(int hex_index)
 VA(0x00494c20, 0x31c)
 DC_ADDRESS(0x085478, 0x35a)
 MAC_ADDRESS(0x0a6778, 0x36c)
-void combatManager::drawWallAt(int hex_index, int dx)
+void combatManager::DrawWallAt(int hex_index, int dx)
 {
     const TWallTraits* const wtTable = s_wallTraits[combatTown->townType];
 
@@ -1183,7 +1183,7 @@ void combatManager::drawWallAt(int hex_index, int dx)
                     || (hex_index == wallHex && !gridY(wallHex))) {
                 const int sw = cell[wallHex].hexULX - traits.m_x;
                 if (sw > 0)
-                    drawWall(image, 0, 0, sw, image->GetHeight(),
+                    DrawWall(image, 0, 0, sw, image->GetHeight(),
                              traits.m_x, traits.m_y);
             } else if (hex_index
                     == wallHex - dx * COMBAT_GRID_ROW_STRIDE
@@ -1194,7 +1194,7 @@ void combatManager::drawWallAt(int hex_index, int dx)
                 if (sw > 0) {
                     const int sx = c.hexULX - traits.m_x
                                    + COMBAT_WALL_HEX_WIDTH;
-                    drawWall(image, sx, 0, sw, image->GetHeight(),
+                    DrawWall(image, sx, 0, sw, image->GetHeight(),
                              c.hexULX + COMBAT_WALL_HEX_WIDTH, traits.m_y);
                 }
             }
@@ -1212,7 +1212,7 @@ void combatManager::drawWallAt(int hex_index, int dx)
                 int remainingWidth = image->GetWidth() - sourceX;
                 if (width > remainingWidth)
                     width = remainingWidth;
-                drawWall(image, sourceX, 0, width, image->GetHeight(),
+                DrawWall(image, sourceX, 0, width, image->GetHeight(),
                          destX, traits.m_y);
             }
         }
@@ -1251,7 +1251,7 @@ void combatManager::drawWallAt(int hex_index, int dx)
                     }
                     int drawY = archer->m_y - army::OFFSET_Y;
 
-                    drawArcher(
+                    DrawArcher(
                         archer->m_sprite, archer->m_sequence, archer->m_frame,
                         drawX, drawY, NULL,
                         !archer->m_facing,
@@ -1261,7 +1261,7 @@ void combatManager::drawWallAt(int hex_index, int dx)
                 }
             }
 
-            drawWall(image, 0, 0, image->GetWidth(), image->GetHeight(),
+            DrawWall(image, 0, 0, image->GetWidth(), image->GetHeight(),
                      traits.m_x, traits.m_y);
         }
     }
@@ -1270,7 +1270,7 @@ void combatManager::drawWallAt(int hex_index, int dx)
 // Dreamcast drawing.cpp:1581; the corpse walk is inlined in DrawFrame.
 DC_ADDRESS(0x0857d4, 0x70)
 MAC_ADDRESS(0x0a6ae4, 0x84)
-void combatManager::drawDeadOccupants(int index)
+void combatManager::DrawDeadOccupants(int index)
 {
     hexcell& tcell = cell[index];
     for (int body = 0; body < tcell.iBodiesInHex; body++) {
@@ -1283,7 +1283,7 @@ void combatManager::drawDeadOccupants(int index)
 VA(0x00494f40, 0x147)
 DC_ADDRESS(0x085844, 0x134)
 MAC_ADDRESS(0x0a6b68, 0x194)
-void combatManager::drawOccupant(int index, int iDrawPriority,
+void combatManager::DrawOccupant(int index, int iDrawPriority,
                                  int bNumBoxOnly)
 {
     if (!validHex(index))
@@ -1310,13 +1310,13 @@ void combatManager::drawOccupant(int index, int iDrawPriority,
 
     if (index == g_moatHexes[row]
             || (moatIsWide && index == g_innerMoatHexes[row]))
-        drawMoatOverlay(index);
+        DrawMoatOverlay(index);
 
     if (occupant->is(creatureDoubleWide)) {
         int front = index + occupant->offsetToFront(-1);
         if (front == g_moatHexes[row]
                 || (moatIsWide && front == g_innerMoatHexes[row]))
-            drawMoatOverlay(front);
+            DrawMoatOverlay(front);
     }
 
     occupant->drawToBuffer(hex.refX, hex.refY, 1);
@@ -1325,7 +1325,7 @@ void combatManager::drawOccupant(int index, int iDrawPriority,
 VA(0x00495090, 0x114)
 DC_ADDRESS(0x085978, 0xce)
 MAC_ADDRESS(0x0a6cfc, 0x1bc)
-int combatManager::drawArcher(const CSprite* sprite, int sequence, int frame,
+int combatManager::DrawArcher(const CSprite* sprite, int sequence, int frame,
                               int x, int y, SLimitData* limits,
                               bool isFlipped,
                               unsigned char colorRow)
@@ -1335,7 +1335,7 @@ int combatManager::drawArcher(const CSprite* sprite, int sequence, int frame,
         limits = &computedLimits;
 
     if (SaveBiggestExtent || LimitToExtent) {
-        computeExtent(sprite, sequence, frame, x, y, limits, isFlipped,
+        ComputeExtent(sprite, sequence, frame, x, y, limits, isFlipped,
                       SaveBiggestExtent);
         if (ComputeExtentOnly)
             return 0;
@@ -1359,7 +1359,7 @@ int combatManager::drawArcher(const CSprite* sprite, int sequence, int frame,
 VA(0x004951b0, 0xfd)
 DC_ADDRESS(0x085a48, 0x108)
 MAC_ADDRESS(0x0a6eb8, 0x19c)
-int combatManager::drawCreature(const CSprite* sprite, int sequence, int frame,
+int combatManager::DrawCreature(const CSprite* sprite, int sequence, int frame,
                                 int x, int y, SLimitData* psLimitData, int id,
                                 bool isFlipped, int iColor)
 {
@@ -1368,7 +1368,7 @@ int combatManager::drawCreature(const CSprite* sprite, int sequence, int frame,
         psLimitData = &computedLimits;
 
     if (SaveBiggestExtent || LimitToExtent) {
-        computeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
+        ComputeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
                       SaveBiggestExtent);
         if (ComputeExtentOnly)
             return 0;
@@ -1388,14 +1388,14 @@ int combatManager::drawCreature(const CSprite* sprite, int sequence, int frame,
 
 // Original: combatManager::DrawCreatureAlpha; drawing.cpp:1738
 DC_ADDRESS(0x085b50, 0xda)
-int combatManager::drawCreatureAlpha(const CSprite* sprite, int sequence,
+int combatManager::DrawCreatureAlpha(const CSprite* sprite, int sequence,
     int frame, int x, int y, SLimitData* psLimitData, bool isFlipped, int iColor)
 {
     SLimitData temp_limit_data;
     if (!psLimitData)
         psLimitData = &temp_limit_data;
     if (SaveBiggestExtent || LimitToExtent) {
-        computeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
+        ComputeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
                       SaveBiggestExtent);
         if (ComputeExtentOnly)
             return 0;
@@ -1413,7 +1413,7 @@ int combatManager::drawCreatureAlpha(const CSprite* sprite, int sequence,
 VA(0x004952b0, 0xfb)
 DC_ADDRESS(0x085c2c, 0xd2)
 MAC_ADDRESS(0x0a7054, 0x198)
-int combatManager::drawCombatHero(const CSprite* sprite, int sequence,
+int combatManager::DrawCombatHero(const CSprite* sprite, int sequence,
                                   int frame, int x, int y,
                                   SLimitData* psLimitData,
                                   bool isFlipped)
@@ -1423,7 +1423,7 @@ int combatManager::drawCombatHero(const CSprite* sprite, int sequence,
         psLimitData = &computedLimits;
 
     if (SaveBiggestExtent || LimitToExtent) {
-        computeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
+        ComputeExtent(sprite, sequence, frame, x, y, psLimitData, isFlipped,
                       SaveBiggestExtent);
         if (ComputeExtentOnly)
             return 0;
@@ -1444,7 +1444,7 @@ int combatManager::drawCombatHero(const CSprite* sprite, int sequence,
 VA(0x004953b0, 0x144)
 DC_ADDRESS(0x085d00, 0x13c)
 MAC_ADDRESS(0x0a71ec, 0x1f8)
-int combatManager::drawSpellEffect(const CSprite* sprite, int frame,
+int combatManager::DrawSpellEffect(const CSprite* sprite, int frame,
                                    int x, int y,
                                    bool isFlipped,
                                    bool isAlpha)
@@ -1479,7 +1479,7 @@ int combatManager::drawSpellEffect(const CSprite* sprite, int frame,
 VA(0x00495500, 0x142)
 DC_ADDRESS(0x085e3c, 0xde)
 MAC_ADDRESS(0x0a73e4, 0x1f4)
-int combatManager::drawSpriteObject(const CSprite* sprite, int frame,
+int combatManager::DrawSpriteObject(const CSprite* sprite, int frame,
                                     int x, int y,
                                     bool isFlipped)
 {
@@ -1510,7 +1510,7 @@ int combatManager::drawSpriteObject(const CSprite* sprite, int frame,
 VA(0x00495650, 0xD9)
 DC_ADDRESS(0x085f1c, 0x54)
 MAC_ADDRESS(0x0a75d8, 0x14c)
-int combatManager::drawCreatureAndHeroSubwindows()
+int combatManager::DrawCreatureAndHeroSubwindows()
 {
     if (mainWindow->m_heroSubWindows[0]->IsShown())
         mainWindow->m_heroSubWindows[0]->Draw(
@@ -1538,11 +1538,11 @@ int combatManager::drawCreatureAndHeroSubwindows()
 VA(0x00495730, 0x73)
 DC_ADDRESS(0x085f70, 0x64)
 MAC_ADDRESS(0x0a7724, 0x9c)
-int combatManager::drawObstacle(const hexcell& c)
+int combatManager::DrawObstacle(const hexcell& c)
 {
     TObstacle& obstacle = getObstacle(c.obstacleIndex);
     int yOffset = 42 * (obstacle.m_shape->m_minRow - 1);
-    return drawSpriteObject(
+    return DrawSpriteObject(
         obstacle.m_sprite,
         ObstacleAnimationFrame % obstacle.m_sprite->GetNumFrames(0),
         c.hexULX, c.hexULY - yOffset, false);
@@ -1551,7 +1551,7 @@ int combatManager::drawObstacle(const hexcell& c)
 VA(0x004957b0, 0x125)
 DC_ADDRESS(0x085fd4, 0xc2)
 MAC_ADDRESS(0x0a77c0, 0x1bc)
-int combatManager::drawWall(const Bitmap816* image, int x, int y,
+int combatManager::DrawWall(const Bitmap816* image, int x, int y,
                             int w, int h, int dx, int dy)
 {
     SLimitData psLimitData(dx, dy, dx + w - 1, dy + h - 1);
@@ -1578,7 +1578,7 @@ int combatManager::drawWall(const Bitmap816* image, int x, int y,
 VA(0x004958e0, 0x129)
 DC_ADDRESS(0x086098, 0x134)
 MAC_ADDRESS(0x0a797c, 0x1b0)
-int combatManager::drawObject(const Bitmap816* image, int x, int y)
+int combatManager::DrawObject(const Bitmap816* image, int x, int y)
 {
     SLimitData psLimitData(x, y,
                       x + image->GetWidth() - 1,
@@ -1606,7 +1606,7 @@ int combatManager::drawObject(const Bitmap816* image, int x, int y)
 VA(0x00495a10, 0x1d7)
 DC_ADDRESS(0x0861cc, 0x1b2)
 MAC_ADDRESS(0x0a7b2c, 0x28c)
-int combatManager::drawMoatOverlay(int index)
+int combatManager::DrawMoatOverlay(int index)
 {
     const hexcell& tcell = cell[index];
     const TWallTraits& traits =
@@ -1659,7 +1659,7 @@ int combatManager::drawMoatOverlay(int index)
 VA(0x00495bf0, 0x35e)
 DC_ADDRESS(0x086380, 0x32c)
 MAC_ADDRESS(0x0a7db8, 0x408)
-void combatManager::computeMaxExtent()
+void combatManager::ComputeMaxExtent()
 {
     int side;
     for (side = 0; side < 2; side++) {
@@ -1678,10 +1678,10 @@ void combatManager::computeMaxExtent()
 
     for (side = 0; side < 2; side++) {
         if (bHeroEffect[side] || bFlagEffect[side]) {
-            computeExtent(cmbtHero[side], cmbtHeroFrameType[side],
+            ComputeExtent(cmbtHero[side], cmbtHeroFrameType[side],
                           cmbtHeroFrameIndex[side], side ? 693 : -43, -19,
                           &sCmbtHeroLimitData[side], side != 0, true);
-            computeExtent(cmbtHeroFlag[side], 0,
+            ComputeExtent(cmbtHeroFlag[side], 0,
                           cmbtHeroFlagFrame[side],
                           side ? 755 : 29, 20,
                           &sCmbtHeroFlagLimitData[side], 0, true);
@@ -1694,7 +1694,7 @@ void combatManager::computeMaxExtent()
             CSprite* sprite = obstacle->m_sprite;
             if (sprite && sprite->GetNumFrames(0) > 1) {
                 int yOffset = 42 * (obstacle->m_shape->m_minRow - 1);
-                computeExtent(
+                ComputeExtent(
                     sprite, 0, ObstacleAnimationFrame % sprite->GetNumFrames(0),
                     cell[obstacle->m_hex].hexULX,
                     cell[obstacle->m_hex].hexULY - yOffset,
@@ -1725,7 +1725,7 @@ void combatManager::computeMaxExtent()
                 if (archer.m_type == eCreatureMedusa)
                     drawX += 5;
             }
-            drawArcher(archer.m_sprite, archer.m_sequence, archer.m_frame,
+            DrawArcher(archer.m_sprite, archer.m_sequence, archer.m_frame,
                        drawX, archer.m_y - army::OFFSET_Y, NULL,
                        !archer.m_facing, 0);
             ComputeExtentOnly = 0;
@@ -1739,7 +1739,7 @@ void combatManager::computeMaxExtent()
 VA(0x00495f50, 0x17c)
 DC_ADDRESS(0x0866ac, 0x10e)
 MAC_ADDRESS(0x0a81c0, 0x1e8)
-void combatManager::computeExtent(const CSprite* sprite, int sequence,
+void combatManager::ComputeExtent(const CSprite* sprite, int sequence,
                                   int frame, int x, int y,
                                   SLimitData* psLimitData, int isFlipped,
                                   bool SaveBiggestExtent)
@@ -1771,9 +1771,9 @@ void combatManager::computeExtent(const CSprite* sprite, int sequence,
 VA(0x004960d0, 0x76a)
 DC_ADDRESS(0x0867bc, 0x6e2)
 MAC_ADDRESS(0x0a83a8, 0x8ec)
-void combatManager::cycleCombatScreen()
+void combatManager::CycleCombatScreen()
 {
-    resetLimitCreature();
+    ResetLimitCreature();
 
     int side;
     for (side = 0; side < 2; side++) {
@@ -1885,7 +1885,7 @@ void combatManager::cycleCombatScreen()
         }
     }
 
-    computeMaxExtent();
+    ComputeMaxExtent();
 
     if (cyclingCreatures) {
         for (side = 0; side < 2; side++) {
@@ -1941,7 +1941,7 @@ void combatManager::cycleCombatScreen()
     ObstacleAnimationFrame++;
     g_systemPalette->Cycle(96, 103, -1);
     g_systemPalette->Cycle(112, 119, -1);
-    drawFrame(true, true, false, 0, true, false);
+    DrawFrame(true, true, false, 0, true, false);
     GameTime::Get();
     glTimers[8] =
         GameTime::NextFrameTime(glTimers[8], 100);
@@ -1950,7 +1950,7 @@ void combatManager::cycleCombatScreen()
 VA(0x00496840, 0x1c5)
 DC_ADDRESS(0x086ea0, 0x19c)
 MAC_ADDRESS(0x0a8c94, 0x29c)
-void combatManager::spellEffect(int effect, army* target_army, int iDelay,
+void combatManager::SpellEffect(int effect, army* target_army, int iDelay,
                                 bool bDoWince)
 {
     if (isQuickCombat())
@@ -1979,29 +1979,29 @@ void combatManager::spellEffect(int effect, army* target_army, int iDelay,
                 gCurSpellEffectFrame = frame;
             else
                 gCurSpellEffectFrame = gCurLoadedSpellIcon->GetNumFrames(cs_walk);
-            drawFrame(true, false, false, 100, true, true);
+            DrawFrame(true, false, false, 100, true, true);
             frame++;
         }
         target_army->currFrameType = cs_wait;
         target_army->currFrameIndex = 0;
         if (frame >= gCurLoadedSpellIcon->GetNumFrames(cs_walk))
-            drawFrame(true, false, false, 0, true, false);
+            DrawFrame(true, false, false, 0, true, false);
     }
 
     playImmEffect(g_spellEffectTraits[effect].m_immName, 1);
     while (frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk)) {
         gCurSpellEffectFrame = frame;
-        drawFrame(true, false, false, iDelay, true, true);
+        DrawFrame(true, false, false, iDelay, true, true);
         frame++;
     }
     target_army->bShowPowEffect = 0;
-    drawFrame(true, false, false, iDelay, true, true);
+    DrawFrame(true, false, false, iDelay, true, true);
 }
 
 VA(0x00496a10, 0x23d)
 DC_ADDRESS(0x08703c, 0x23a)
 MAC_ADDRESS(0x0a8f30, 0x278)
-void combatManager::spellEffect(int effect, int hex, int iDelay,
+void combatManager::SpellEffect(int effect, int hex, int iDelay,
                                 bool leave_last_frame)
 {
     if (isQuickCombat())
@@ -2038,7 +2038,7 @@ void combatManager::spellEffect(int effect, int hex, int iDelay,
 
     playImmEffect(g_spellEffectTraits[effect].m_immName, 1);
     for (int frame = 0; frame < gCurLoadedSpellIcon->GetNumFrames(cs_walk); frame++) {
-        drawFrame(false, false, false, iDelay, true, true);
+        DrawFrame(false, false, false, iDelay, true, true);
 
         Bitmap16Bit* screen = gpWindowManager->screenBitmap;
         gCurLoadedSpellIcon->DrawSpellEffect(
@@ -2048,32 +2048,32 @@ void combatManager::spellEffect(int effect, int hex, int iDelay,
         // update only when ScrollTo did not redraw the viewport.
         if (!scrollTo(x, y, gCurLoadedSpellIcon->GetWidth(), gCurLoadedSpellIcon->GetHeight(),
                       true, true, true))
-            updateCombatArea();
+            UpdateCombatArea();
     }
 
     if (!leave_last_frame)
-        drawFrame(true, false, false, iDelay, true, true);
+        DrawFrame(true, false, false, iDelay, true, true);
 }
 
 #if 0  // @carcass
 
 // E:\gamedcs\drawing.cpp:2093
 // RETAIL_LOCATED(0x00495bf0, 0x35e): not reconstructed; anchor-global, dc 0x86380
-void combatManager::computeMaxExtent()
+void combatManager::ComputeMaxExtent()
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:2214
 // RETAIL_LOCATED(0x00495f50, 0x17c): not reconstructed; dc-bracket forced, dc 0x866ac
-void combatManager::computeExtent(const CSprite* sprite, int sequence, int frame, int x, int y, SLimitData* psLimitData, int isFlipped, unsigned char SaveBiggestExtent)
+void combatManager::ComputeExtent(const CSprite* sprite, int sequence, int frame, int x, int y, SLimitData* psLimitData, int isFlipped, unsigned char SaveBiggestExtent)
 {
     // @stub
 }
 
 // E:\gamedcs\drawing.cpp:2257
 // RETAIL_LOCATED(0x004960d0, 0x76a): not reconstructed; anchor-global, dc 0x867bc
-void combatManager::cycleCombatScreen()
+void combatManager::CycleCombatScreen()
 {
     // @stub
 }

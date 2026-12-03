@@ -135,11 +135,11 @@ The flag therefore permits CFG edits. Measured reads from five units:
 
 `0x13315` folds the same constant compare and branch pattern before the
 driver, without reading the flag. It does not catch the
-`showCreatureSpellError` compares, whose operands become constant only
+`show_creature_spell_error` compares, whose operands become constant only
 after the driver's per-symbol reset and sweep. This is a hypothesis for why
 those compares remain.
 
-## 5. `showCreatureSpellError`, mechanistically
+## 5. `show_creature_spell_error`, mechanistically
 
 The function is at VA `0x4922f0` in the drawing TU. It is compiled first in
 the current tree, so it starts with flag 0.
@@ -230,7 +230,7 @@ Within a TU, compile order is:
 **drawing.cpp history (measured):**
 
 * At `11ad7f73d`, `drawing.cpp` defined `combatManager::s_visibleCombatAreaLimits`
-  and `CombatAreaLimits` above `showCreatureSpellError`. Both have
+  and `CombatAreaLimits` above `show_creature_spell_error`. Both have
   `SLimitData` constructors, so their initializers `_$E60` and `_$E63` were
   compiled first, and the function received 1 and matched retail.
 * `3f0b03da3` moved those definitions out of the TU. The function became the
@@ -305,7 +305,7 @@ reason to rearrange compile order.
   constructs set it.
 * The exact source meaning of operand kind 2 in the 20 reads that compare
   a kind-2 operand with a constant.
-* What retail compiled before `showCreatureSpellError`.
+* What retail compiled before `show_creature_spell_error`.
 * Whether the retail terrain-mask tails, placed at the end of each object
   although declared in a header, indicate a deferred initializer form. That
   form would not precede a TU's first function.

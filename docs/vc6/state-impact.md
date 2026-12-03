@@ -174,7 +174,7 @@ function with the prediction. Each prediction was made before its compile.
 | initialize | swap `terrain.h` / `town.h` | `initialize_game_data` mixed shift (−209 / 0): unknown | it did not change; 23 others as predicted |
 | initialize | typedef between the headers and the file statics | mixed (0 / +1): unknown | it did not change; 33 as predicted |
 | drawing | swap `drawing.h` / `ai_tactical.h` | no function changes (no sensitive function moved) | 47/47 as predicted |
-| drawing | move `combatMessage` before `showCreatureSpellError` | SCE phase 0→1 | **changed as predicted** (the retail bytes); 46 unchanged |
+| drawing | move `CombatMessage` before `show_creature_spell_error` | SCE phase 0→1 | **changed as predicted** (the retail bytes); 46 unchanged |
 | drawing | add a small function above SCE | SCE phase 0→1 | **changed as predicted**; 46 unchanged |
 | command | swap `cmbtmgr.h` / `combatwindow.h` | `getCommand` +4594 ≡ 50: same class | 67/67 as predicted |
 | command | swap `cmbtmgr.h` / `game.h` | `getCommand` +26392 ≡ 24: class 1 | **changed as predicted**; 66 unchanged |

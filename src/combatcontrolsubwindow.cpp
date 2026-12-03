@@ -731,7 +731,7 @@ void TCombatCreatureSubWindow::Show()
         }
         Draw(0, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
         // DC 0x6695c retains the four-coordinate combat facade.
-        gpCombatManager->updateCombatArea(
+        gpCombatManager->UpdateCombatArea(
             X + ParentWindow->x, Y + ParentWindow->y, Width, Height);
         m_shown = true;
     }

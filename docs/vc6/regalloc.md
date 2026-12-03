@@ -824,7 +824,7 @@ inline declarations and that source call are proven by Dreamcast Army.h
 810/815. The drawing caller's higher score after bypassing the wrapper was
 an inlining diagnostic, not evidence that the original source bypassed it.
 
-The restored `combatMessage` has a measured pre-inline cost of 1062 and an
+The restored `CombatMessage` has a measured pre-inline cost of 1062 and an
 initial budget of 2124. Its first three name-wrapper sites pass nested budgets
 70, 75 and 84 to a `GetArmyName` body costing 86. All three leaf expansions
 are rejected; later sites with budgets 96 and above expand. Retail calls the
@@ -834,7 +834,7 @@ It does not prove a hard inline-depth limit.
 
 A four-form canonical-header family resolves part of it: keeping the outer
 `else` and returning the singular/plural conditional expression makes
-`showCreatureSpellError` and `processNextAction` exact, while `combatMessage`
+`show_creature_spell_error` and `processNextAction` exact, while `CombatMessage`
 rises to 94.5176%. The retained 62-byte name helper stays exact. All 66 header
 consumers were compared; the selected form reproduces with no score losses.
 Early-return controls cause collateral inline changes, so removing the guard's
@@ -864,8 +864,8 @@ residual was source semantics and compiler CSE, not an allocator plateau.
 
 The drawing source-fact family separately restores both functions' name calls,
 grid-setup accessor calls and const locals: 64 source states, 16 emitted
-objects, reproduced controls. Restoring the names gives `combatMessage`
-90.2999% and `showCreatureSpellError` 88.2444%; their former 92.7545% and
+objects, reproduced controls. Restoring the names gives `CombatMessage`
+90.2999% and `show_creature_spell_error` 88.2444%; their former 92.7545% and
 100% peaks remain in history. The other four source restorations retain exact
 scores. The full checkpoint leaves all other TUs unchanged.
 

@@ -131,8 +131,8 @@ The dispatcher and playback pass adds these 49 removals:
 | Functions | Removed | Adopted source form |
 | --- | ---: | --- |
 | `doAdvCommand` | 9 | Guarded movement loop, inner event-loop break and landing scope; canonical `hideRoute`, flight and water-walking helpers |
-| `showCreatureSpellError` | 11 | Positive initial scope, direct target-rejection returns and spell-switch breaks |
-| `updateGrid`, `drawWallAt` | 2 | Canonical computer/controlling-side helpers and ordinary wall `if`/`else` |
+| `show_creature_spell_error` | 11 | Positive initial scope, direct target-rejection returns and spell-switch breaks |
+| `UpdateGrid`, `DrawWallAt` | 2 | Canonical computer/controlling-side helpers and ordinary wall `if`/`else` |
 | `CDPlayLobby::connect` | 1 | Existing ordinary `GetConnectionSettings(0, 0)` |
 | Scholar and town events | 5 | DC-named `ScholarAwards` fallback state; direct end-game call/return |
 | `get_spell_work_chance` | 1 | Direct Dispel success return |
@@ -204,7 +204,7 @@ This removes five gotos and restores 100% from 90.2612%, while retaining
 both dimension-door handlers where duplicated direct exits lose 16–18 points.
 
 
-`showCreatureSpellError` shows why coupled scopes matter. Replacing all eleven
+`show_creature_spell_error` shows why coupled scopes matter. Replacing all eleven
 jumps with false returns scored only 68.3889%. A positive initial scope, direct
 returns from target rejection and ordinary switch breaks together reproduce
 100%, up from 92.3889%. Its CFG, instructions and named 14-call stream agree.
@@ -262,7 +262,7 @@ evidence against replacing every goto mechanically.
 | Combat options handler | Direct consume returns | 83.3598% | 81.7140% |
 | `combatManager::isWinner` | Direct winning returns | 100% | 81.9178% |
 | `combatManager::hexIsBlocked` | Direct zero returns | 100% | 75.6098% |
-| `showCreatureSpellError` | Direct false returns | 92.3889% | 68.3889% |
+| `show_creature_spell_error` | Direct false returns | 92.3889% | 68.3889% |
 | `iconWidget::main` | Direct zero returns | 95.7040% | 89.5668% |
 | `NewfullMap::load` | Direct failure returns | 56.7217% | 53.5994% |
 | `ResourceManager::GetBitmap816` | Direct cached-result return | 94.5542% | 91.6626% |
@@ -381,7 +381,7 @@ current scores are unchanged and twenty improve from the original audit baseline
 | Sell-creature rollover | 90.2612% | **100%** |
 | Artifact-purchase update | 88.6580% | **89.2899%** |
 | `doAdvCommand` | 83.3621% | **84.9679%** |
-| `showCreatureSpellError` | 92.3889% | **100%** |
+| `show_creature_spell_error` | 92.3889% | **100%** |
 | `earlySetup` | 95.3801% | **99.5994%** |
 | `eventWindowHandler` | 91.7323% | **99.3701%** |
 | `displayVCWinLoss` | 94.9521% | **97.3784%** |

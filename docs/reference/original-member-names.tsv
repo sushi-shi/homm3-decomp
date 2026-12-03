@@ -123,7 +123,7 @@ armyGroup	m_numTroops	numTroops	normalized	renamed	DC CodeView member list of ar
 baseManager	m_id	id	normalized	renamed	DC CodeView member list of baseManager	include/basemgr.h:26	10	10	local/param id in advManager::doEventCreatureGenerator; local/param id in advManager::doEventLeanTo; local/param id in advManager::doEventMagicSpring; local/param id in advManager::doEventMysticalGarden; local/param id in advManager::garrisonQuickView; local/param id in advManager::generatorEvent (+23 more)
 baseManager	m_nextManager	nextManager	normalized	renamed	DC CodeView member list of baseManager	include/basemgr.h:24	21	2	
 baseManager	m_prevManager	prevManager	normalized	renamed	DC CodeView member list of baseManager	include/basemgr.h:25	14	2	
-baseManager	m_priority	priority	normalized	renamed	DC CodeView member list of baseManager	include/basemgr.h:27	12	11	local/param priority in advManager::setEnvironmentOrigin; local/param priority in combatManager::combatMessage; local/param priority in combatManager::drawFrame; references other priority in advManager::setEnvironmentOrigin; references other priority in combatManager::combatMessage; references other priority in combatManager::drawFrame
+baseManager	m_priority	priority	normalized	renamed	DC CodeView member list of baseManager	include/basemgr.h:27	12	11	local/param priority in advManager::setEnvironmentOrigin; local/param priority in combatManager::CombatMessage; local/param priority in combatManager::DrawFrame; references other priority in advManager::setEnvironmentOrigin; references other priority in combatManager::CombatMessage; references other priority in combatManager::DrawFrame
 baseManager	m_status	status	normalized	renamed	DC CodeView member list of baseManager	include/basemgr.h:29	58	17	
 Bitmap816	m_p16	Palette	documented	renamed	"Before normalization (Dreamcast)" note include/bitmap816.h:31	include/bitmap816.h:32	18	2	
 Bitmap816	m_p24	Palette24	documented	renamed	"Before normalization (Dreamcast)" note include/bitmap816.h:33	include/bitmap816.h:34	4	2	
@@ -230,7 +230,7 @@ combatManager	m_armyGroups	ArmyGroups	normalized	renamed	DC CodeView member list
 combatManager	m_autoCombatOn	autoCombatOn	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:867	17	3	
 combatManager	m_autoRetreatOn	auto_retreat_on	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1082	3	2	
 combatManager	m_castleAttackDone	CastleAttackDone	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:895	2	2	
-combatManager	m_cells	cell	documented	renamed	"Before normalization (Dreamcast)" note include/cmbtmgr.h:648	include/cmbtmgr.h:649	280	11	local/param cell in combatManager::autoResolveCombat; local/param cell in combatManager::berserkAttack; local/param cell in combatManager::chooseDefenseHex; local/param cell in combatManager::chooseMeleeTarget; local/param cell in combatManager::chooseToRun; local/param cell in combatManager::drawDeadOccupants (+43 more)
+combatManager	m_cells	cell	documented	renamed	"Before normalization (Dreamcast)" note include/cmbtmgr.h:648	include/cmbtmgr.h:649	280	11	local/param cell in combatManager::autoResolveCombat; local/param cell in combatManager::berserkAttack; local/param cell in combatManager::chooseDefenseHex; local/param cell in combatManager::chooseMeleeTarget; local/param cell in combatManager::chooseToRun; local/param cell in combatManager::DrawDeadOccupants (+43 more)
 combatManager	m_combatCommand	combatCommand	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:891	12	2	
 combatManager	m_combatFringe	combatFringe	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:655	1	1	
 combatManager	m_combatMouseBackground	combatMouseBackground	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:684	4	2	
@@ -243,7 +243,7 @@ combatManager	m_effected	ArmyEffected	documented	renamed	"Before normalization (
 combatManager	m_extent	Extent	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:966	80	6	
 combatManager	m_fortificationLevel	fortificationLevel	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:907	52	6	
 combatManager	m_heroes	Heroes	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:709	216	10	
-combatManager	m_highlighterIndex	highlighterIndex	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:884	13	4	local/param highlighterIndex in combatManager::cycleCombatScreen; references other highlighterIndex in combatManager::cycleCombatScreen
+combatManager	m_highlighterIndex	highlighterIndex	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:884	13	4	local/param highlighterIndex in combatManager::CycleCombatScreen; references other highlighterIndex in combatManager::CycleCombatScreen
 combatManager	m_highlighterOn	highlighterOn	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:882	9	4	
 combatManager	m_iconWidgetWL	iconWidgetWL	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:916	0	0	
 combatManager	m_inSecondPhase	in_second_phase	normalized	renamed	DC CodeView member list of combatManager	include/cmbtmgr.h:1031	11	4	

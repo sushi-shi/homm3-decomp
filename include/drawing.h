@@ -4,9 +4,9 @@
 #include "cmbtmgr.h"
 
 // Dreamcast CodeView's combatManager draw-pass constants (DP_*, an
-// anonymous enum of combatManager there): drawFrame's passes DP_MIN ..
+// anonymous enum of combatManager there): DrawFrame's passes DP_MIN ..
 // DP_MAX (walls, corpses and obstacles first) and each army's
-// iDrawPriority by animation, walking up 3 .. walking down 7. drawOccupant
+// iDrawPriority by animation, walking up 3 .. walking down 7. DrawOccupant
 // draws every occupant for DP_ALL and skips the moat redraw for a stack
 // walking down. The war-machine hexes and the fidget time below belong to
 // the same Dreamcast enum. Declared at namespace scope here: as

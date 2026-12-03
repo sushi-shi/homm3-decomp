@@ -322,7 +322,7 @@ calls `restoreCell` twice for a non-garrison hero; `dxplay`
 `armygrp` `getLuckDescription` formats the devil penalty and the residual
 with `g_moraleInfo[33]`/`[36]` (morale rows); `drawing`
 `spellEffect(int, int hex, ...)` leaves x/y unset for an unknown
-placement nibble; `drawFrame` repeats its fortification test.
+placement nibble; `DrawFrame` repeats its fortification test.
 
 Not applied:
 
@@ -332,7 +332,7 @@ Not applied:
 | `viewarmywindow.cpp` battle constructor | `CAdvPopup(..., 0x12)`, justify 0 | non-exact (99.02) |
 | `seerhut.cpp` `showSkillRequirementsDialog` | `0x1f + i` is `RES_PRIMARY_SKILL_ATTACK + i` | inlined into a lever body (`type_skill_quest::doProgressDialog`) |
 | `ai_combat.cpp` `aiAutoCombat`, `aiValueOfCombat` | `attackerLuck`/`defenderLuck` hold combat modifiers | DC names (`attacker_luck`) |
-| `wingraph.cpp`, `drawing.cpp` `drawFrame` | 800/600 and 800/556 | window.h not visible in wingraph; 556 is the combat area, no name |
+| `wingraph.cpp`, `drawing.cpp` `DrawFrame` | 800/600 and 800/556 | window.h not visible in wingraph; 556 is the combat area, no name |
 | `armygrp.cpp` | `m_flags & 0x1000`, `& 0x800` spell flags | no names |
 | `event_record.cpp` | boat bit `0x40000` / `>> 18` | header proposal already made |
 

@@ -6,7 +6,7 @@
 // Complete retains the Dreamcast ordinals 0..80 and int-wide storage, then
 // inserts one row: g_spellEffectTraits (.rdata 0x641e08) has 83 rows, row 81
 // is "c0acid.def"/"AcidBreath" and row 82 is "poof.def"/"Poof", and both
-// combatManager::spellEffect overloads (0x496840 and its hex twin) reject
+// combatManager::SpellEffect overloads (0x496840 and its hex twin) reject
 // `effect >= 83`. kNumSpellEffects (DC 82) therefore counts 83 here.
 enum TSpellEffectID {
     eSpellEffectNone = -1,

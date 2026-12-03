@@ -112,7 +112,7 @@ byte-ownership check removed `TBlendMask`: retail's `s_div2mask` is a two-byte
 unsigned short at 0x6968a4, followed by the distinct RLE code byte at 0x6968a6.
 The previous four-byte union overlapped that byte. The natural declaration
 preserves the mask's low-half semantics but leaves instruction-width residuals
-in drawCreatureImpl, drawAdvObjWithFlagAlpha and drawSpellEffect; the wider
+in drawCreatureImpl, drawAdvObjWithFlagAlpha and DrawSpellEffect; the wider
 retail reads do not establish a four-byte allocation.
 
 | Owner / member | Count | Why retained / removal condition |

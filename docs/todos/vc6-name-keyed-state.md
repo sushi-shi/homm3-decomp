@@ -11,7 +11,7 @@ doesn't model this channel.
   `CSpriteFrame::draw` in `cspriteframe.cpp` changes instruction selection in
   later functions of that unit.
   - Under `Draw` (Dreamcast's original), `drawz`, `drawA` or `drawB`,
-    `drawSpellEffect`'s blend loops emit retail's dword
+    `DrawSpellEffect`'s blend loops emit retail's dword
     `mov ebx,[s_div2mask]; and edx,ebx`.
   - Under `draw` or `drawRle` they emit the word-sized
     `and dx,word [s_div2mask]`.
@@ -19,7 +19,7 @@ doesn't model this channel.
     it.
 - **It's the decorated name.** Retyping `draw`'s two flags from `bool` to
   `unsigned char`, which changes only the decorated name, has the same effect.
-  Removing `drawSpellEffect`'s own call to `draw` does not, so it is not a
+  Removing `DrawSpellEffect`'s own call to `draw` does not, so it is not a
   call-site conversion.
 - **It's usually neutral.** The 2026-10-07 DC-bool interface sweep changed the
   decorated names of about 340 functions with no Windows MAX movement apart
@@ -29,7 +29,7 @@ doesn't model this channel.
 - **Original spellings alone don't reproduce retail.** On 2026-10-08, every
   `CSpriteFrame` method and static was renamed to its Loki-proven spelling
   (`Draw*`, `Clip`, `Crop`, `GetMap`, `div2mask`…). That lost all of `Draw`'s
-  gains: `drawSpellEffect` went back to 99.34, and `DrawTileShadow` fell from
+  gains: `DrawSpellEffect` went back to 99.34, and `DrawTileShadow` fell from
   its 99.90 MAX to 99.87. So the result depends on the unit's whole set of
   names, not on one name being original. The rename diff is not kept; it is
   reproducible from the Loki symbol table.
@@ -108,4 +108,4 @@ period-64 handle effect (`docs/vc6/handle-period.md`, #186).
 ## Status
 
 Open. Recorded 2026-10-08 with PR #178 (`CSpriteFrame::draw` → `Draw`:
-`drawSpellEffect` 99.34 → 100).
+`DrawSpellEffect` 99.34 → 100).

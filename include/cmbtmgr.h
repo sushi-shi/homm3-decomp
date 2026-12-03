@@ -1121,9 +1121,9 @@ public:
     // Native LF_FIELDLIST entries 146..147, 149..159 keep the effect, door,
     // projectile and line-of-sight declarations together. Preserve the
     // current Complete signatures and the canonical effect-marking body.
-    void spellEffect(int effect, int hex, int iDelay,
+    void SpellEffect(int effect, int hex, int iDelay,
                      bool leave_last_frame);          // 0x496a10
-    void spellEffect(int effect, army* target_army, int iDelay,
+    void SpellEffect(int effect, army* target_army, int iDelay,
                      bool bDoWince);
     DC_ADDRESS(0x04cc74, 0x18)
     void markCreatureEffect(int group, int index)
@@ -1193,11 +1193,11 @@ public:
     static unsigned char loadWallTraitsTable();
     void raiseSkeletons(int side);
     void learnSpellFromEagleEye(int side);
-    void resetLimitCreature();
-    void setupGridForArmy(const army* thisArmy);
-    int updateGrid(int bPostGridIsClean, int bSetupGrid);
-    void drawBackground();
-    void updateCombatArea();  // 0x493780
+    void ResetLimitCreature();
+    void SetupGridForArmy(const army* thisArmy);
+    int UpdateGrid(int bPostGridIsClean, int bSetupGrid);
+    void DrawBackground();
+    void UpdateCombatArea();  // 0x493780
     // Original HandleCombatPlayerDrop returns bool and takes message&;
     // native public: ?HandleCombatPlayerDrop@combatManager@@QAA_NKAAUmessage@@@Z.
     bool handleCombatPlayerDrop(unsigned long dpid, message& msg);
@@ -1206,26 +1206,26 @@ private:
     bool isComputerAction();
 
 public:
-    void updateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
+    void UpdateMouseGrid(int iNewMouseGridIndex, std::vector<long>& hexes,
                          unsigned char forceUpdate);
-    void updateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
+    void UpdateMouseGrid(int iNewMouseGridIndex, int bAllowDuringAction);
     // Preserve DC UpdateCombatArea's extent and coordinate facade. The
     // Windows fixed-viewport definitions, the extent's const-reference
     // parameter and their platform evidence are below. The coordinate
     // ScrollTo facades are visible above.
-    void updateCombatArea(const SLimitData& area);
-    void updateCombatArea(int x, int y, int width, int height);
+    void UpdateCombatArea(const SLimitData& area);
+    void UpdateCombatArea(int x, int y, int width, int height);
     bool scrollTo(SLimitData extent, bool draw,
                   bool doscrollX, bool doscrollY);
     // Dreamcast's LF_FIELDLIST fixes this complete renderer band (entries
     // 197..212). Keep even the helpers which Complete inlines away: their
     // declaration order and source boundaries are compiler-state evidence.
-    void drawFrame(bool update,
+    void DrawFrame(bool update,
                    bool bLimitCreatureEffect,
                    bool bLimitDraw, int iDelay,
                    bool bRefreshBackground,
                    bool bDoDelayTil);
-    int drawArcher(const CSprite* sprite, int sequence, int frame,
+    int DrawArcher(const CSprite* sprite, int sequence, int frame,
                    int x, int y, SLimitData* limits,
                    bool isFlipped, unsigned char colorRow);
 
@@ -1240,33 +1240,33 @@ public:
     // command.cpp:224 (0x474040) paces the frame loop and hands each frame
     // to drawing.cpp's CycleCombatScreen (0x4960d0).
     void doAnimations();
-    void cycleCombatScreen();
-    int drawCreature(const CSprite* sprite, int sequence, int frame,
+    void CycleCombatScreen();
+    int DrawCreature(const CSprite* sprite, int sequence, int frame,
                      int x, int y, struct SLimitData* limitData,
                      int id, bool isFlipped, int iColor);
-    int drawCreatureAlpha(const CSprite* sprite, int sequence, int frame,
+    int DrawCreatureAlpha(const CSprite* sprite, int sequence, int frame,
                           int x, int y, SLimitData* psLimitData,
                           bool isFlipped, int iColor);
-    int drawCombatHero(const CSprite* sprite, int sequence, int frame,
+    int DrawCombatHero(const CSprite* sprite, int sequence, int frame,
                        int x, int y, SLimitData* psLimitData,
                        bool isFlipped);
-    int drawSpriteObject(const CSprite* sprite, int frame, int x, int y,
+    int DrawSpriteObject(const CSprite* sprite, int frame, int x, int y,
                          bool isFlipped);
-    int drawSpellEffect(const CSprite* sprite, int frame, int x, int y,
+    int DrawSpellEffect(const CSprite* sprite, int frame, int x, int y,
                         bool isFlipped, bool isAlpha);
-    int drawWall(const Bitmap816* image, int x, int y, int w, int h,
+    int DrawWall(const Bitmap816* image, int x, int y, int w, int h,
                  int dx, int dy);
-    int drawObject(const Bitmap816* image, int x, int y);
-    int drawObstacle(const hexcell& c);
-    int drawMoatOverlay(int index);
-    void drawOccupant(int index, int iDrawPriority, int bNumBoxOnly);
-    void drawDeadOccupants(int index);
-    void drawWallAt(int hex_index, int dx);
-    void drawObstacleAt(int hex_index);
-    int drawCreatureAndHeroSubwindows();
+    int DrawObject(const Bitmap816* image, int x, int y);
+    int DrawObstacle(const hexcell& c);
+    int DrawMoatOverlay(int index);
+    void DrawOccupant(int index, int iDrawPriority, int bNumBoxOnly);
+    void DrawDeadOccupants(int index);
+    void DrawWallAt(int hex_index, int dx);
+    void DrawObstacleAt(int hex_index);
+    int DrawCreatureAndHeroSubwindows();
 
 private:
-    void computeExtent(const CSprite* sprite, int sequence, int frame,
+    void ComputeExtent(const CSprite* sprite, int sequence, int frame,
                        int x, int y, SLimitData* psLimitData, int isFlipped,
                        bool SaveBiggestExtent);
 
@@ -1441,7 +1441,7 @@ private:
     void placeShooter(const army* current_army);  // 0x422060
     bool shouldStayInCastle(
         type_AI_combat_parameters* estimate);
-    bool showCreatureSpellError(char* buffer,
+    bool show_creature_spell_error(char* buffer,
                                    const army* current_army);
     void showEagleEye(int winning_group, int dialog_timeout);
     void showLootedArtifacts(std::vector<type_artifact>& looted_artifacts,
@@ -1525,7 +1525,7 @@ public:
                                     const army* target) const;  // 0x5a7bb0
     // 0x495bf0, carried by drawing.obj (drawing.cpp:2093) and located
     // there already; declared here because AddArmy calls it.
-    void computeMaxExtent();
+    void ComputeMaxExtent();
 
 private:
     long getSurrenderCost();  // 0x477a00
@@ -1852,7 +1852,7 @@ public:
     // drawing.cpp:326. Dreamcast retains the source member and Complete
     // retains its out-of-line body; this is class structure, not a
     // command-TU declaration view.
-    void combatMessage(int command);
+    void CombatMessage(int command);
 
 private:
     std::string getTowerString(TWallSection wall, long archers,
@@ -2035,15 +2035,15 @@ extern const long g_castleWallGateTargets[5];   // 0x63abe0
 // is a fixed-viewport stub like the extent one instead of building and
 // forwarding a rectangle. Each extra expansion level costs the missile
 // animators (shootBallisticMissile, shootAnimatedMissile, shootMissile,
-// army::animateMissile and attackWall, powEffect, drawFrame,
+// army::animateMissile and attackWall, powEffect, DrawFrame,
 // updateMouseGrid) the budget for their final bitmap Draw's getMap. Defining
 // the stub in the class body instead perturbs events.cpp's doCombat.
-inline void combatManager::updateCombatArea(int x, int y, int width, int height)
+inline void combatManager::UpdateCombatArea(int x, int y, int width, int height)
 {
     gpWindowManager->UpdateScreen(x, y, width, height);
 }
 
-inline void combatManager::updateCombatArea(const SLimitData& area)
+inline void combatManager::UpdateCombatArea(const SLimitData& area)
 {
     gpWindowManager->UpdateScreen(area.iMinX, area.iMinY, area.Width(), area.Height());
 }

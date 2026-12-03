@@ -497,7 +497,7 @@ Where the original may have had such statements:
     for both constructor casts with the assertions measured campaign 89.25%;
     that alternative is not adopted. Dreamcast has no GzBuf compiland.
   - GetArmyName (CreatureType.h; DC 296..307 leaves 297..298
-    unrecorded): its assert costs combatMessage (0x492840) 100 -> 98.07.
+    unrecorded): its assert costs CombatMessage (0x492840) 100 -> 98.07.
 * Ported since, all byte-neutral: CSpriteFrame.cpp's 71 (the renderers'
   only inline callee, Clip, expands under every budget), TTextResource's
   two scan-loop checks (Dreamcast leaves exactly textresource.cpp 87 and
@@ -2369,7 +2369,7 @@ candidate site to C2's divisor even when it expands to nothing new:
 - `combatManager::freeIcons` pasted `->dispose()` where Dreamcast calls
   `ResourceManager::Dispose`; the existing inline helper restores retail's
   retained `vector::_Destroy` call (94.33% -> 99.94%).
-- Passing a local `SLimitData` by value to `updateCombatArea` moved
+- Passing a local `SLimitData` by value to `UpdateCombatArea` moved
   retail's register allocation in the missile animators (99.98% -> 95.14%),
   while the same call on `m_extent` raised `army::attackWall`
   (89.90% -> 90.91%). Measure each site; a by-value temporary is a real
@@ -3086,7 +3086,7 @@ score history follows the retail RVA across the regenerated labels.
 implementation visible through cmbtmgr.h. The CE renderer scrolls, clips and
 translates a viewport; Complete presents the accumulated screen rectangle
 without those operations. Preserve the extent-to-four-int
-`updateCombatArea` call and give the Windows leaf its four-int Window call.
+`UpdateCombatArea` call and give the Windows leaf its four-int Window call.
 The coordinate `scrollTo` facades are visible in cmbtmgr.h: Complete
 combat missile callers also preserve the seven-coordinate source call
 across translation units, with its fixed-viewport operation folded away.
@@ -3106,7 +3106,7 @@ and the seven-argument coordinate `scrollTo` is a fixed-viewport stub
 like the extent one. Every extra expansion level in that chain costs the
 missile animators the budget for their final bitmap Draw's `getMap`.
 Together these reproduce the three combatManager missile animators,
-army::animateMissile, army::attackWall, powEffect, drawFrame and
+army::animateMissile, army::attackWall, powEffect, DrawFrame and
 updateMouseGrid (91-98.5% under the CE chain); earthquake rises
 89.14 -> 91.21% and Fly is unchanged. Defining the stub in the class body
 rather than with the other out-of-class Windows definitions perturbs

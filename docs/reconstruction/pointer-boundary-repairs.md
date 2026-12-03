@@ -86,7 +86,7 @@ hide an invalid cursor, and no production pointer is converted to an integer.
 | Sprite `drawAdvObjShadowImpl` | Relative byte displacement; visited-row pointer only | 99.9404 → 94.3325 |
 | Sprite `drawTile` | Independent relative displacements for forward/reverse and raw-source rows | 81.4249 → 79.3933 |
 | Sprite `drawTileShadow` | Relative displacement in either direction | 99.9308 → 92.0317 |
-| Sprite `drawSpellEffect` | Relative byte displacement; visited-row pointer only | 100 → 98.0214 |
+| Sprite `DrawSpellEffect` | Relative byte displacement; visited-row pointer only | 100 → 98.0214 |
 | Bitmap816 `markPuzzle` | Guard final sample and final grid/source row steps | 100 → 60.6300 |
 | `FizzleForwardX` | Guard only the nonzero-origin screen row step | 84.1098 → 84.7843 |
 | Victor `flipimage` | Stop after the last paired copy in both depth branches | 77.8629 → 73.8105 |

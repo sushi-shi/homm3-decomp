@@ -147,7 +147,7 @@ int army::Fly(int destIndex)
     if (gpCombatManager->shouldLowerDoor(this, destIndex)) {
         currFrameType = cs_wait;
         currFrameIndex = 0;
-        gpCombatManager->drawFrame(true, false, false, 0, true, false);
+        gpCombatManager->DrawFrame(true, false, false, 0, true, false);
         gpCombatManager->lowerDoor();
     }
 
@@ -220,7 +220,7 @@ int army::Fly(int destIndex)
                 GameTime::DelayTil(glTimers[0]);
                 glTimers[0] = GameTime::NextFrameTime(glTimers[0], flyPeriod);
                 if (!scrolled)
-                    gpCombatManager->updateCombatArea(ttlExtent);
+                    gpCombatManager->UpdateCombatArea(ttlExtent);
             }
         }
     }

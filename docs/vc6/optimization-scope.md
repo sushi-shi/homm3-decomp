@@ -437,7 +437,7 @@ separate indices leaves the SIB mismatch, and an extra text-argument local
 is unnecessary. Dreamcast proves both searches but records no named locals,
 so the shared index remains a retail-tested source hypothesis.
 
-The same real-lifetime distinction explains `combatManager::drawFrame`'s
+The same real-lifetime distinction explains `combatManager::DrawFrame`'s
 remaining two-load exchange after the priority traversal. Sharing the column
 counter between the earlier underlay walk and the priority walk recovers
 retail's ECX/EDI reload order. All loop initializations, bounds, steps and

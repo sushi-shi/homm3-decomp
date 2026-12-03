@@ -662,7 +662,7 @@ int combatManager::open(int newPriority)
     }
 
     if (!isQuickCombat()) {
-        drawFrame(true, false, false, 0, true, false);
+        DrawFrame(true, false, false, 0, true, false);
         mainWindow->drawWindow(true, heroWindow::MIN_WIDGET_ID,
                                    heroWindow::MAX_WIDGET_ID);
         glTimers[0] = GameTime::Get();
@@ -1494,14 +1494,14 @@ void combatManager::checkApplyGoodMorale(int group, int index)
     if (!isQuickCombat()) {
         SAMPLE2 sample = LoadPlaySample(
             DATA_COMPGEN(0x0066ff6c, goodMoraleSampleName, "GoodMrle.wav"));
-        spellEffect(20, stack, 100, false);
+        SpellEffect(20, stack, 100, false);
         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_GOOD_MORALE_FORMAT),
             stack->getName());
         mainWindow->combat_message(gText, true, false);
         WaitEndSample(sample, -1);
     }
-    updateGrid(0, 1);
-    drawFrame(true, false, false, 0, true, false);
+    UpdateGrid(0, 1);
+    DrawFrame(true, false, false, 0, true, false);
 }
 
 VA(0x00464b40, 0x1FB)
@@ -1521,7 +1521,7 @@ int combatManager::checkApplyBadMorale(int group, int index)
                         g_generalText->GetText(GENERAL_TEXT_BAD_MORALE_FORMAT),
                         stack->getName());
                     mainWindow->combat_message(gText, true, false);
-                    spellEffect(30, stack, 100, true);
+                    SpellEffect(30, stack, 100, true);
                     WaitEndSample(sample, -1);
                 }
                 return 1;
@@ -1563,7 +1563,7 @@ unsigned char combatManager::applyAzureDragonFear(army* selected)
                 GetArmyName(eCreatureAzureDragon, azureDragons),
                 selected->getName());
         mainWindow->combat_message(gText, true, false);
-        spellEffect(15, selected, 100, true);
+        SpellEffect(15, selected, 100, true);
         WaitEndSample(sample, -1);
     }
     return 1;
@@ -1768,7 +1768,7 @@ void combatManager::setNextArmy(int group, int index)
                             drained->name);
                     if (mainWindow)
                         mainWindow->combat_message(result.c_str(), true, false);
-                    spellEffect(77, stack, 100, false);
+                    SpellEffect(77, stack, 100, false);
                     WaitEndSample(sample, -1);
                 }
             }
@@ -1998,11 +1998,11 @@ void combatManager::keepAttack(int towerPos)
         archer->m_sequence = armyDir;
         delay = info->iAttackStartCycleTime / frames;
 
-        resetLimitCreature();
+        ResetLimitCreature();
         bArcherEffect[archerIndex] = 1;
         for (archer->m_frame = 0; archer->m_frame < frames;
                 archer->m_frame++)
-            drawFrame(true, true, false, delay, true, true);
+            DrawFrame(true, true, false, delay, true, true);
         if (archer->m_frame > 0)
             archer->m_frame--;
 
@@ -2037,13 +2037,13 @@ void combatManager::keepAttack(int towerPos)
         while (archer->m_frame
                 < archer->m_sprite->GetNumFrames(armyDir) - 1) {
             archer->m_frame++;
-            drawFrame(true, true, false, delay, true, true);
+            DrawFrame(true, true, false, delay, true, true);
         }
     }
     archer->m_facing = 0;
     archer->m_sequence = cs_wait;
     archer->m_frame = 0;
-    drawFrame(true, false, false, 0, true, false);
+    DrawFrame(true, false, false, 0, true, false);
 
     if (!isQuickCombat())
         WaitEndSample(sample, -1);
@@ -2498,7 +2498,7 @@ void combatManager::makeCreaturesVanish()
     int side;
     int index;
     if (!isQuickCombat()) {
-        resetLimitCreature();
+        ResetLimitCreature();
         for (side = 0; side < 2; side++) {
             for (index = 0; index < numArmies[side]; index++) {
                 if (!bCreatureVanish[side][index])
@@ -2506,7 +2506,7 @@ void combatManager::makeCreaturesVanish()
                 markCreatureEffect(side, index);
             }
         }
-        computeMaxExtent();
+        ComputeMaxExtent();
         x = Extent.iMinX;
         y = Extent.iMinY;
         width = Extent.Width();
@@ -2529,7 +2529,7 @@ void combatManager::makeCreaturesVanish()
 
     if (!isQuickCombat()) {
         gpWindowManager->SaveFizzleSourceX(x, y, width, height);
-        drawFrame(false, false, true, 0, true, false);
+        DrawFrame(false, false, true, 0, true, false);
         gpWindowManager->FizzleForwardX(
             x, y, width, height,
             static_cast<int>(
@@ -2572,7 +2572,7 @@ void combatManager::lowerDoor()
     Extent = combatManager::DrawbridgeLimits;
     for (int state = DOOR_UP; state >= DOOR_DOWN; state--) {
         iDoorStatus = state;
-        drawFrame(true, false, true, 100, true, true);
+        DrawFrame(true, false, true, 100, true, true);
     }
     gpSearchArray->lowerDoor();
     WaitEndSample(sample, -1);
@@ -2593,7 +2593,7 @@ void combatManager::raiseDoor()
     Extent = combatManager::DrawbridgeLimits;
     for (int state = DOOR_DOWN; state <= DOOR_UP; state++) {
         iDoorStatus = state;
-        drawFrame(true, false, true, 100, true, true);
+        DrawFrame(true, false, true, 100, true, true);
     }
     WaitEndSample(sample, -1);
 }
@@ -2837,7 +2837,7 @@ void combatManager::shootBallisticMissile(int startX, int startY, int destX,
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 3717
         updateArea.Clip(combatManager::CombatAreaLimits);
-        updateCombatArea(updateArea);
+        UpdateCombatArea(updateArea);
         saved.Draw(0, 0, width, height,
                    gpWindowManager->screenBitmap, x, y, false);
         ++frame;
@@ -2913,7 +2913,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
 
     Bitmap16Bit saved(width, height);
     SLimitData updateArea = heroWindowManager::NullLimits;
-    drawFrame(false, false, false, 0, true, false);
+    DrawFrame(false, false, false, 0, true, false);
     const int arrowDelay = static_cast<int>(
         combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
@@ -2936,7 +2936,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
         updateArea.Include(SLimitData(
             x, y, x + width - 1, y + height - 1));
         updateArea.Clip(combatManager::CombatAreaLimits);
-        updateCombatArea(updateArea);  // DC 3874
+        UpdateCombatArea(updateArea);  // DC 3874
         ++frame;
         if (frame >= missile->GetNumFrames(0))
             frame = 0;
@@ -2945,7 +2945,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
 
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
-    updateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:3890
+    UpdateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:3890
     ResourceManager::Dispose(missile);
 }
 
@@ -2962,7 +2962,7 @@ void combatManager::shootAnimatedMissile(int startX, int startY, int destX,
 // DC cmbtmgr.cpp:3990/4004/4008/4030 retains the bitmap Draw/Grab and const
 // CSprite bitmap Draw overloads. DC 3953/3957 separates the frame-count loop
 // from the inner angle break (exit when the average angle is below angle,
-// including unordered input). ARROW_DELAY follows drawFrame (DC
+// including unordered input). ARROW_DELAY follows DrawFrame (DC
 // 3974/3978/3980).
 VA(0x00468220, 0x48F)
 DC_ADDRESS(0x061e60, 0x45c)
@@ -3027,7 +3027,7 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
 
     Bitmap16Bit saved(width, height);
     SLimitData updateArea = heroWindowManager::NullLimits;
-    drawFrame(false, false, false, 0, true, false);
+    DrawFrame(false, false, false, 0, true, false);
     const int arrowDelay = static_cast<int>(
         combatManager::CombatSpeedMod[gConfig.iCombatSpeed] * 33.0f);
 
@@ -3048,13 +3048,13 @@ void combatManager::shootMissile(int startX, int startY, int destX, int destY,
         scrollTo(x, y, x + width - 1, y + height - 1,
                  true, true, true);  // DC 4016
         updateArea.Clip(combatManager::CombatAreaLimits);
-        updateCombatArea(updateArea);  // DC 4022
+        UpdateCombatArea(updateArea);  // DC 4022
         GameTime::DelayTil(nextFrameTime);
     }
 
     saved.Draw(0, 0, width, height,
                gpWindowManager->screenBitmap, x, y, false);
-    updateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:4033
+    UpdateCombatArea(x, y, width, height);  // DC cmbtmgr.cpp:4033
 }
 
 VA(0x004686b0, 0x7B)
@@ -3065,8 +3065,8 @@ void combatManager::combatSystemOptions()
     TCombatOptionsWindow CSPanel;
     CSPanel.DoModal();
     bBackgroundDrawn = 0;
-    updateGrid(0, 1);
-    drawFrame(true, false, false, 0, true, false);
+    UpdateGrid(0, 1);
+    DrawFrame(true, false, false, 0, true, false);
 }
 
 VA(0x00468730, 0x8E)
@@ -3230,7 +3230,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
         numFrames = max(numFrames, winceFrames + attackFrames - 1);
 
         if (bResetLimitCreature)
-            this->resetLimitCreature();
+            this->ResetLimitCreature();
 
         for (side = 0; side < 2; side++) {
             for (slot = 0; slot < numArmies[side]; slot++) {
@@ -3242,7 +3242,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             }
         }
 
-        computeMaxExtent();
+        ComputeMaxExtent();
         if (spellEffect != eSpellEffectNone)
             playImmEffect(g_spellEffectTraits[spellEffect].m_immName, 1);
 
@@ -3305,9 +3305,9 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                     && frameCount < gCurLoadedSpellIcon->GetNumFrames(0))
                 gCurSpellEffectFrame = frameCount;
 
-            drawFrame(false, true, false, 100, true, true);
+            DrawFrame(false, true, false, 100, true, true);
             // DC cmbtmgr.cpp:4389 retains this rectangle helper.
-            updateCombatArea(Extent);
+            UpdateCombatArea(Extent);
         }
     }
 
@@ -3345,10 +3345,10 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
                 }
             }
             if (framesChanged)
-                drawFrame(true, true, false, 100, true, true);
+                DrawFrame(true, true, false, 100, true, true);
         }
         if (bResetLimitCreature)
-            this->resetLimitCreature();
+            this->ResetLimitCreature();
     }
 
     memset(bCreatureVanish, 0, sizeof(bCreatureVanish));
@@ -3377,7 +3377,7 @@ void combatManager::powEffect(TSpellEffectID spellEffect, int bResetLimitCreatur
             stack.numTroopsToShowOverride = -1;
         }
     }
-    drawFrame(true, false, false, 0, true, false);
+    DrawFrame(true, false, false, 0, true, false);
 }
 
 VA(0x004693a0, 0x9F)
