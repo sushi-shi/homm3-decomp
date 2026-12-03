@@ -103,9 +103,9 @@ public:
     };
 
     // First text-entry field; the wider PC base places it at +0x50.
-    CHighScoreEdit* m_field1;
-    textWidget* m_header1;
-    textWidget* m_rollover;
+    CHighScoreEdit* field1;
+    textWidget* header1;
+    textWidget* rollover;
 
     // DC293..326 places the constructor body in hiscore.cpp. The declaration
     // stays in this header, with an inline definition beside the other methods.

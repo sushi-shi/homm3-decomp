@@ -274,33 +274,33 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
         DATA_COMPGEN(0x0067f4e8, highScoreNameBackground, "HighName.pcx"),
         0x800));
 
-    m_field1 = new CHighScoreEdit(
+    field1 = new CHighScoreEdit(
         18, 105, 199, 23, maxChars,
         DATA_COMPGEN(0x00691210, highScoreInputEmptyText, ""),
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
         font::WHITE, font::VERT_CENTER_JUSTIFIED, NULL, 0, FIELD1_ID,
         0x100, 0, 7, 5);
-    m_header1 = new textWidget(
+    header1 = new textWidget(
         13, 13, 205, 100, g_generalText->GetText(GENERAL_TEXT_HIGH_SCORE_NAME_PROMPT),
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
         font::WHITE, -1, font::CENTER_JUSTIFIED, 0, 8);
-    Widgets.push_back(m_field1);
-    Widgets.push_back(m_header1);
+    Widgets.push_back(field1);
+    Widgets.push_back(header1);
     Widgets.push_back(new button(
         84, 143, 64, 32, OKAY_ID,
         DATA_COMPGEN(0x0067f4dc, highScoreOkayButton, "mubchck.def"),
         0, 1, false, KEYCODE_ENTER, 2));
 
-    m_rollover = new textWidget(
+    rollover = new textWidget(
         8, 186, 216, 18, NULL,
         DATA_COMPGEN(0x0065f2f8, highScoreSmallFont, "smalfont.fnt"),
         font::PRIMARY, ROLLOVER_ID, font::CENTER_JUSTIFIED, 32, 8);
-    Widgets.push_back(m_rollover);
+    Widgets.push_back(rollover);
 
     addWidgetsToMessageStream();
-    setFocus(m_field1->id);
-    m_field1->setFocus(true);
-    m_field1->setAutoDraw(1);
+    setFocus(field1->id);
+    field1->setFocus(true);
+    field1->setAutoDraw(1);
 }
 
 // DC360/362 rejects an active empty field, then DC366 returns success.
@@ -310,8 +310,8 @@ inline CHSInputDlg::CHSInputDlg(int maxChars)
 DC_ADDRESS(0x0d91cc, 0x38)
 bool CHSInputDlg::onOK()
 {
-    if (m_field1->status & widget::WIDGET_ACTIVE) {
-        if (!strlen(m_field1->getText()))
+    if (field1->status & widget::WIDGET_ACTIVE) {
+        if (!strlen(field1->getText()))
             return false;
     }
     return true;
@@ -459,11 +459,11 @@ int highScoreManager::addScoreToHighScore(int score, int days,
 
     {
         CHSInputDlg hsDlg(40);
-        hsDlg.m_field1->setText(gpGame->getLocalPlayer()->getName());
+        hsDlg.field1->setText(gpGame->getLocalPlayer()->getName());
         hsDlg.doModal(false);
 
         memset(&scores[rank], 0, sizeof(scores[rank]));
-        strcpy(scores[rank].m_playerName, hsDlg.m_field1->getText());
+        strcpy(scores[rank].m_playerName, hsDlg.field1->getText());
     }
 
     strcpy(scores[rank].m_land,
@@ -536,7 +536,7 @@ DC_ADDRESS(0x0d9204, 0x6)
 MAC_ADDRESS(0x10c228, 0x8)
 textWidget* CHSInputDlg::getRolloverWidget()
 {
-    return m_rollover;
+    return rollover;
 }
 
 VA_COMPGEN(0x004e9800, 0x21, SCALAR_DELETING_DTOR, CHSInputDlg)
