@@ -2402,12 +2402,12 @@ void swapManager::onWidgetDeselect(message& msg, int& exitFlag)
 
     case kSwapLeftQuestLog:
         if (isLeftHero())
-            doQuestLog(g_netLocalGamePos);
+            DoQuestLog(g_netLocalGamePos);
         break;
 
     case kSwapRightQuestLog:
         if (isRightHero())
-            doQuestLog(g_netLocalGamePos);
+            DoQuestLog(g_netLocalGamePos);
         break;
 
     case kSwapSplitLeft:

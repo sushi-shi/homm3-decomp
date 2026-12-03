@@ -36,14 +36,14 @@ public:
     virtual ~TQuestLogWindow();
     virtual int windowHandler(message& msg);
 
-    void updateQuestLocator(int i);
-    void updateQuestLocators();
+    void UpdateQuestLocator(int i);
+    void UpdateQuestLocators();
 };
 SIZE(TQuestLogWindow, 0x74);
 
 // Defined in src/questlogwindow.cpp. Declared here for its second
 // consumer: THeroScreenWindow::WindowHandler's quest-log button arm calls
 // it with the current hero's owner (/Gr, the id in ecx).
-void doQuestLog(int player);
+void DoQuestLog(int player);
 
 #endif  /* HOMM3_QUESTLOGWINDOW_H */

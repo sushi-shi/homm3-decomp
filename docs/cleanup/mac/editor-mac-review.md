@@ -21,19 +21,19 @@ Total: 141 → 141 scored pairs, 80 → 80 exact; 0 availability losses, 0 newly
 
 Both runs report zero selected Windows-VA claims without a full-TU body. The 135 emitted-but-unavailable pairs are missing resolved-reference evidence, not zero-score results. Unavailability reasons are unchanged between runs.
 
-## doQuestLog limitation and direct emitted-code check
+## DoQuestLog limitation and direct emitted-code check
 
-`doQuestLog` (Windows `0x0052e430`, Mac `0:0x14a280`) is unavailable in both retail Mac comparisons because of:
+`DoQuestLog` (Windows `0x0052e430`, Mac `0:0x14a280`) is unavailable in both retail Mac comparisons because of:
 
 > unreviewed UDATA symbol `g_questLogWindow`
 
 The emitted `.doQuestLog__Fi` hunk is 1048 bytes in both builds; its bytes and all symbolic cross-references are identical: **False**. The candidate changes this emitted function. Because both versions have the unresolved global binding, the linked retail score cannot establish whether this change improves or worsens the Mac comparison.
 
-Across the four full-TU listings, **one emitted code hunk changed**: `doQuestLog`. Exactly two bytes differ, at function offsets `+0x2ff` and `+0x357`; all 29 symbolic cross-references are identical. The two changed instructions are the matching temporary store/load: baseline `stw r0,0xac(r1)` / `lwz r6,0xac(r1)` become candidate `stw r0,0xa4(r1)` / `lwz r6,0xa4(r1)`. All other emitted code hunks retain their bytes and cross-references. No new data/TOC/function-descriptor admissions or compiler-profile changes were made.
+Across the four full-TU listings, **one emitted code hunk changed**: `DoQuestLog`. Exactly two bytes differ, at function offsets `+0x2ff` and `+0x357`; all 29 symbolic cross-references are identical. The two changed instructions are the matching temporary store/load: baseline `stw r0,0xac(r1)` / `lwz r6,0xac(r1)` become candidate `stw r0,0xa4(r1)` / `lwz r6,0xa4(r1)`. All other emitted code hunks retain their bytes and cross-references. No new data/TOC/function-descriptor admissions or compiler-profile changes were made.
 
 ## Verdict
 
-PR197 preserves all available Mac scores and availability. The target function itself remains unavailable for a linked retail score verdict and its emitted code changes. Therefore this run finds no regression among the 141 scored pairs but does **not** establish Mac preservation of doQuestLog. The controlled Windows 100% result remains verified; the target-specific Mac gap must accompany any integration decision.
+PR197 preserves all available Mac scores and availability. The target function itself remains unavailable for a linked retail score verdict and its emitted code changes. Therefore this run finds no regression among the 141 scored pairs but does **not** establish Mac preservation of DoQuestLog. The controlled Windows 100% result remains verified; the target-specific Mac gap must accompany any integration decision.
 
 ## Evidence files
 

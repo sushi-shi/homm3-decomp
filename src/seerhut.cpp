@@ -579,7 +579,7 @@ std::string type_skill_quest::skillRequirementText(
 // edit is shared: every caller inlines questTexts, and the 2026-10-10
 // re-audit measured the reference local at net -4 exact (monster
 // setDefaultText, artifact doProgressDialog and creature doProposalDialog
-// 100 -> 96.71/94.87/93.23, doQuestLog 96.54 -> 87.88, two TU-state dips),
+// 100 -> 96.71/94.87/93.23, DoQuestLog 96.54 -> 87.88, two TU-state dips),
 // the row local at -6. Open-coding either local here instead is flat;
 // calling questTexts() per use instead of the texts local gives 55.47%.
 // empty() guards in place of length() == 0 are byte-flat (49.31%).

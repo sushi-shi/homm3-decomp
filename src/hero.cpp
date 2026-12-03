@@ -3521,7 +3521,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             drawWindow(true, 0xffff0001, 0xffff);
             break;
         case QUEST_LOG_ID:
-            doQuestLog(g_currentHero->playerOwner);
+            DoQuestLog(g_currentHero->playerOwner);
             break;
         }
         break;

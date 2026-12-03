@@ -1689,7 +1689,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
 
     switch (msg.codeY) {
     case TAdventureMapWindow::QUEST_LOG_ID:
-        doQuestLog(gpGame->getLocalPlayerGamePos());
+        DoQuestLog(gpGame->getLocalPlayerGamePos());
         break;
 
     case TAdventureMapWindow::HERO_UP_ID:

@@ -29,10 +29,10 @@ DATA(0x0069cd20) static TQuestLogWindow* g_questLogWindow;
 VA(0x0052e170, 0x3A)
 DC_ADDRESS(0x1165dc, 0x28)
 MAC_ADDRESS(0x148fe4, 0x54)
-static void questSliderCallback(int state, heroWindow* parent_window)
+static void QuestSliderCallback(int state, heroWindow* parent_window)
 {
     g_questLogWindow->m_firstVisibleQuest = state;
-    g_questLogWindow->updateQuestLocators();
+    g_questLogWindow->UpdateQuestLocators();
     g_questLogWindow->drawWindow(
         true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
 }
@@ -98,7 +98,7 @@ TQuestLogWindow::TQuestLogWindow()
         font::CENTER_JUSTIFIED, 0, 8));
 
     Widgets.push_back(new slider(
-        335, 112, 16, 343, QUEST_LOG_SLIDER_ID, 10, questSliderCallback,
+        335, 112, 16, 343, QUEST_LOG_SLIDER_ID, 10, QuestSliderCallback,
         slider::BROWN, QUEST_LOG_VISIBLE_ROWS, false));
     Widgets.push_back(new button(
         324, 470, 32, 32, DIALOG_RETURN_OK, "QLexit.def",
@@ -133,7 +133,7 @@ TQuestLogWindow::~TQuestLogWindow()
 VA(0x0052e270, 0x19F)
 DC_ADDRESS(0x116bd8, 0xa0)
 MAC_ADDRESS(0x14a0c0, 0x134)
-void TQuestLogWindow::updateQuestLocator(int i)
+void TQuestLogWindow::UpdateQuestLocator(int i)
 {
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -161,10 +161,10 @@ void TQuestLogWindow::updateQuestLocator(int i)
 // after increasing the visible list to 16 rows.
 DC_ADDRESS(0x116c78, 0x2a)
 MAC_ADDRESS(0x14a1f4, 0x4c)
-void TQuestLogWindow::updateQuestLocators()
+void TQuestLogWindow::UpdateQuestLocators()
 {
     for (int i = 0; i < QUEST_LOG_VISIBLE_ROWS; ++i)
-        updateQuestLocator(i);
+        UpdateQuestLocator(i);
 }
 
 // E:\gamedcs\questlogwindow.cpp:111
@@ -183,7 +183,7 @@ int TQuestLogWindow::windowHandler(message& msg)
 VA(0x0052e430, 0x27E)
 DC_ADDRESS(0x116ccc, 0x15c)
 MAC_ADDRESS(0x14a280, 0x3e0)  // ; Complete adds QuestGuardList
-void doQuestLog(int player)
+void DoQuestLog(int player)
 {
     message msg;
 
@@ -214,7 +214,7 @@ void doQuestLog(int player)
         - (TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS - 1);
     g_questLogWindow->broadcastMessage(msg);
 
-    g_questLogWindow->updateQuestLocators();
+    g_questLogWindow->UpdateQuestLocators();
     g_questLogWindow->doModal(false);
     delete g_questLogWindow;
 }

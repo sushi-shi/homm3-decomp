@@ -227,7 +227,7 @@ losses**. The corrected #191 experiment's command loss is separately recorded.
 | #194 | Coordinator nine-unit context | `doBestPurchase` 97.2922 → 100 |
 | #195 raw and shared | Coordinator nine-unit context, including `hero` and `rmg` | `playerData::save` 99.9557 → 100 for both |
 | #196 | `soundmgr` | `waitEndSampleThread` 91.9474 → 100 |
-| #197 | `questlogwindow`, `advmgr`, `hero`, `swapmgr` | `doQuestLog` 96.5417 → 100 |
+| #197 | `questlogwindow`, `advmgr`, `hero`, `swapmgr` | `DoQuestLog` 96.5417 → 100 |
 | #198 | `mapcell`, `game` | `upgradeCellExtraInfo` 96.2635 → 100 |
 | #199 | `game` | Filename `newMap` 99.3800 → 100 |
 | #201 | `army` | `doAttack` 99.9232 → 100 |

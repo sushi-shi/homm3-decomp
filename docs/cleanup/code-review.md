@@ -393,7 +393,7 @@ images (all-units fast builds).
 | `hero.h` `EHeroScreenWidgetId` | `HERO_NAME_ID` (0x81) | `DISMISS_ID` | its deselect asks `GENERAL_TEXT_DISMISS_HERO_PROMPT`; button `hsbtns2.def`, hotkey D; the dismiss dialogReturn is this id |
 | `hero.h` | `FORMATION_ID` (0x7e), `HERO_FORMATION_GROUPED` (2) | `TACTICS_ID`, `HERO_FORMATION_TACTICS` | SetupHeroView enables the button only for a hero with Battle Tactics and highlights it from `m_formation & 2` |
 | `hero.h` | `WIDGET_7A_ID`/`WIDGET_7C_ID` | `FORMATION_LOOSE_ID`/`FORMATION_TIGHT_ID` | clear/set `HERO_FORMATION_TIGHT`; hotkeys L/T |
-| `hero.h` | `WIDGET_80_ID`, `MIXED_ARMY_ID`, `WIDGET_7800_ID` | `QUEST_LOG_ID`, `SPLIT_ID`, `EXIT_ID` | doQuestLog (hotkey Q); the split latch; the exit button |
+| `hero.h` | `WIDGET_80_ID`, `MIXED_ARMY_ID`, `WIDGET_7800_ID` | `QUEST_LOG_ID`, `SPLIT_ID`, `EXIT_ID` | DoQuestLog (hotkey Q); the split latch; the exit button |
 | `hero.h` | `WIDGET_6B/76/8B`, `6C/70/77`, `6D/71/78` | `SPECIALTY_LABEL/ICON/TEXT_ID`, `EXPERIENCE_LABEL/TEXT/ICON_ID`, `MANA_LABEL/TEXT/ICON_ID` | what SetupHeroView writes into each and the WindowHandler arm each triplet shares |
 
 `THeroScreenWindow::windowHandler` (non-exact, CUR = MAX 98.3244) changed
