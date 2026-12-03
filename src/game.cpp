@@ -3439,7 +3439,7 @@ int game::loadGame(const char* filename, int isOrigData, int isQuickLoad)
     }
 }
 
-// DC records townArmy as armyGroup&. m_towns is subscripted directly,
+// DC records townArmy as armyGroup&. townPool is subscripted directly,
 // without getTown's sentinel guard.
 VA(0x004bf570, 0x203)
 DC_ADDRESS(0x0aa3f0, 0x308)
@@ -6591,7 +6591,7 @@ int __fastcall NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
     return length;
 }
 
-// DC game.cpp:7290 subscripts m_towns and 7317 names IsComputerTeam followed
+// DC game.cpp:7290 subscripts townPool and 7317 names IsComputerTeam followed
 // by IsHumanTeam on GetTeam results, not the getTown/isHumanAlly wrappers.
 VA(0x004c61e0, 0x4A8)
 DC_ADDRESS(0x0b1230, 0x518)
@@ -8555,7 +8555,7 @@ void game::checkHeroConsistency()
 
 // E:\gamedcs\game.cpp:9833
 // Complete's town-name lookup has a 16-pointer faction stride, matching
-// initializeTownNameText. m_towns is subscripted directly and the string
+// initializeTownNameText. townPool is subscripted directly and the string
 // assigned.
 VA(0x004caa70, 0x39C)
 DC_ADDRESS(0x0b69f4, 0x290)
