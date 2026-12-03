@@ -426,8 +426,8 @@ void type_skill_quest::showSkillRequirementsDialog(
     type_dialog_resource resource;
     for (int i = 0; i < kNumPrimarySkills; ++i) {
         if (skills[i] > 0) {
-            resource.m_resource = 0x1f + i;
-            resource.m_qualifier = 0x10000
+            resource.resource = 0x1f + i;
+            resource.qualifier = 0x10000
                 | static_cast<unsigned short>(skills[i]);
             dialogResources.push_back(resource);
         }
@@ -1062,8 +1062,8 @@ void type_artifact_quest::showArtifactRequirementsDialog(
     type_dialog_resource resource;
     // Both retail loops assign the descriptor kind on each iteration.
     for (unsigned i = 0; i < artifacts.size(); ++i) {
-        resource.m_resource = RES_ARTIFACT;
-        resource.m_qualifier = artifacts[i];
+        resource.resource = RES_ARTIFACT;
+        resource.qualifier = artifacts[i];
         dialogResources.push_back(resource);
     }
     extendedDialog(text, dialogResources, -1, -1, 0);
@@ -1238,8 +1238,8 @@ void type_creature_quest::doProgressDialog(hero* currentHero)
                 m_counts[i], getArmyName(m_types[i], m_counts[i]));
             requirements.push_back(text);
 
-            resource.m_resource = RES_MONSTER;
-            resource.m_qualifier =
+            resource.resource = RES_MONSTER;
+            resource.qualifier =
                 (static_cast<unsigned long>(
                     static_cast<unsigned short>(m_counts[i])) << 16)
                 | static_cast<unsigned short>(m_types[i]);
@@ -1282,8 +1282,8 @@ void type_creature_quest::doProposalDialog()
             m_counts[i], getArmyName(m_types[i], m_counts[i]));
         requirements.push_back(text);
 
-        resource.m_resource = RES_MONSTER;
-        resource.m_qualifier =
+        resource.resource = RES_MONSTER;
+        resource.qualifier =
             (static_cast<unsigned long>(
                 static_cast<unsigned short>(m_counts[i])) << 16)
             | static_cast<unsigned short>(m_types[i]);
@@ -1471,8 +1471,8 @@ void type_resource_quest::doProgressDialog(hero* currentHero)
                 m_resources[i], g_resourceNames[i]);
             requirements.push_back(text);
 
-            resource.m_resource = i;
-            resource.m_qualifier = m_resources[i];
+            resource.resource = i;
+            resource.qualifier = m_resources[i];
             dialogResources.push_back(resource);
         }
     }
@@ -1497,8 +1497,8 @@ void type_resource_quest::doProposalDialog()
     for (int i = 0; i <= GOLD; ++i) {
         if (m_resources[i] > 0) {
             type_dialog_resource resource;
-            resource.m_resource = i;
-            resource.m_qualifier = m_resources[i];
+            resource.resource = i;
+            resource.qualifier = m_resources[i];
             dialogResources.push_back(resource);
         }
     }

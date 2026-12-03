@@ -1127,8 +1127,8 @@ static void addReward(std::string& text, const std::string& alternate,
                       EGameResource resource, long qualifier)
 {
     type_dialog_resource reward;
-    reward.m_resource = resource;
-    reward.m_qualifier = qualifier;
+    reward.resource = resource;
+    reward.qualifier = qualifier;
     rewards.push_back(reward);
     if (text.length() == 0)
         text = alternate;
@@ -2270,8 +2270,8 @@ static void exchangeSpells(hero* firstHero, hero* secondHero)
     type_dialog_resource spellInfo;
 
     msg = formatString((*g_generalText)[GENERAL_TEXT_SCHOLAR_MAGIC_INTRO_FORMAT], firstHero->name);
-    spellInfo.m_resource = RES_SECONDARY_SKILL;
-    spellInfo.m_qualifier = eSecSkillMagicScholar * 3
+    spellInfo.resource = RES_SECONDARY_SKILL;
+    spellInfo.qualifier = eSecSkillMagicScholar * 3
                            + firstHero->getSecondarySkill(eSecSkillMagicScholar) + 2;
     spellsExchanged.push_back(spellInfo);
 
@@ -2289,8 +2289,8 @@ static void exchangeSpells(hero* firstHero, hero* secondHero)
         msg += (*g_generalText)[GENERAL_TEXT_LEARNS_FRAGMENT];
         for (int i = 0; i < spellsLearned.size(); i++) {
             if (i < learnedIconCount) {
-                spellInfo.m_resource = RES_SPELL;
-                spellInfo.m_qualifier = spellsLearned[i];
+                spellInfo.resource = RES_SPELL;
+                spellInfo.qualifier = spellsLearned[i];
                 spellsExchanged.push_back(spellInfo);
             }
             if (i > 0) {
@@ -2312,8 +2312,8 @@ static void exchangeSpells(hero* firstHero, hero* secondHero)
         msg += (*g_generalText)[GENERAL_TEXT_TEACHES_FRAGMENT];
         for (int i = 0; i < spellsTaught.size(); i++) {
             if (i < taughtIconCount) {
-                spellInfo.m_resource = RES_SPELL;
-                spellInfo.m_qualifier = spellsTaught[i];
+                spellInfo.resource = RES_SPELL;
+                spellInfo.qualifier = spellsTaught[i];
                 spellsExchanged.push_back(spellInfo);
             }
             if (i > 0) {
@@ -5499,8 +5499,8 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_
         type_dialog_resource resource;
 
         if (bank.reward_creatures > 0) {
-            resource.m_resource = RES_MONSTER;
-            resource.m_qualifier = bank.reward_creature;
+            resource.resource = RES_MONSTER;
+            resource.qualifier = bank.reward_creature;
             resources.push_back(resource);
             result = formatString(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
@@ -5511,8 +5511,8 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_
 
         unsigned int i;
         for (i = 0; i < bank.artifacts.size(); i++) {
-            resource.m_resource = RES_ARTIFACT;
-            resource.m_qualifier = bank.artifacts[i];
+            resource.resource = RES_ARTIFACT;
+            resource.qualifier = bank.artifacts[i];
             resources.push_back(resource);
             result = formatString(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_NAME_WITH_ARTICLE_FORMAT],
@@ -5522,15 +5522,15 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_
 
         for (int j = 0; j <= 6; j++) {
             if (bank.resources[j] > 0) {
-                resource.m_resource = j;
-                resource.m_qualifier = bank.resources[j];
+                resource.resource = j;
+                resource.qualifier = bank.resources[j];
                 if (j == GOLD && bank.artifacts.size() > 0)
-                    resource.m_resource = RES_SMALL_GOLD;
+                    resource.resource = RES_SMALL_GOLD;
                 resources.push_back(resource);
                 result = formatString(
                     DATA_COMPGEN(0x006778a4, resourceQuantityFormat,
                                  "%d %s"),
-                    resource.m_qualifier, g_resourceNames[j]);
+                    resource.qualifier, g_resourceNames[j]);
                 rewardStrings.push_back(result);
             }
         }

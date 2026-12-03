@@ -9837,8 +9837,8 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
         if (j <= GOLD && resToShow < 0)
             resToShow -= 100000;
         if (resToShow) {
-            reward.m_resource = j;
-            reward.m_qualifier = resToShow;
+            reward.resource = j;
+            reward.qualifier = resToShow;
             rewards.push_back(reward);
         }
     }

@@ -5010,7 +5010,7 @@ void extendedDialog(const char* text,
 
         int icon;
         for (icon = 0; icon < count; ++icon) {
-            dialogInfo.icons[icon].set(static_cast<EGameResource>(resources[i].m_resource) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resources[i].m_qualifier);
+            dialogInfo.icons[icon].set(static_cast<EGameResource>(resources[i].resource) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */, resources[i].qualifier);
             ++i;
         }
         // DC 5943 advances the index before set.

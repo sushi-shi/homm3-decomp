@@ -727,13 +727,13 @@ void type_AI_player::makeGift(long playerId)
     for (resource = 0; resource < NUM_RESOURCES; resource++) {
         if (surplus[resource] > 0) {
             type_dialog_resource displayedResource;
-            displayedResource.m_resource = resource;
-            displayedResource.m_qualifier = surplus[resource];
+            displayedResource.resource = resource;
+            displayedResource.qualifier = surplus[resource];
             if (gpGame->player[playerId].isLocalHuman()) {
                 list.push_back(displayedResource);
             } else if (gbRemoteOn) {
-                CGiftMsg msg(g_netLocalGamePos, displayedResource.m_resource,
-                             displayedResource.m_qualifier);
+                CGiftMsg msg(g_netLocalGamePos, displayedResource.resource,
+                             displayedResource.qualifier);
                 transmitRemoteData(&msg, playerId, false, true);
             }
         }
@@ -751,12 +751,12 @@ void type_AI_player::makeGift(long playerId)
     for (resource = 0; resource < NUM_RESOURCES; resource++) {
         if (surplus[resource] < 0) {
             type_dialog_resource requestedResource;
-            requestedResource.m_resource = resource;
-            requestedResource.m_qualifier = 0;
+            requestedResource.resource = resource;
+            requestedResource.qualifier = 0;
             if (gpGame->player[playerId].isLocalHuman()) {
                 list.push_back(requestedResource);
             } else if (gbRemoteOn) {
-                CGiftRequestMsg msg(g_netLocalGamePos, requestedResource.m_resource);
+                CGiftRequestMsg msg(g_netLocalGamePos, requestedResource.resource);
                 transmitRemoteData(&msg, playerId, false, true);
             }
         }
@@ -768,7 +768,7 @@ void type_AI_player::makeGift(long playerId)
                 g_generalText->GetText(
                     GENERAL_TEXT_AI_SINGLE_RESOURCE_REQUEST_FORMAT),
                 g_colors[team],
-                g_resourceNames[list[0].m_resource]);
+                g_resourceNames[list[0].resource]);
         } else {
             message = formatString(
                 g_generalText->GetText(

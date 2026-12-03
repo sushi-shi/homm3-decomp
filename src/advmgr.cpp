@@ -454,8 +454,8 @@ void CAdvMgrNetMsgHandler::handleGiftRequestMsg(CNetMsg* netMsg)
     // Before normalization: list.
     std::vector<type_dialog_resource> resources;
     type_dialog_resource resource;
-    resource.m_resource = gift->m_resource;
-    resource.m_qualifier = 0;
+    resource.resource = gift->m_resource;
+    resource.qualifier = 0;
     resources.push_back(resource);
     extendedDialog(text.c_str(), resources, -1, -1, 15000);
     resources.clear();
@@ -487,8 +487,8 @@ void CAdvMgrNetMsgHandler::handleGiftMsg(CNetMsg* netMsg)
     // Before normalization: list.
     std::vector<type_dialog_resource> resources;
     type_dialog_resource resource;
-    resource.m_resource = gift->m_resource;
-    resource.m_qualifier = gift->m_qty;
+    resource.resource = gift->m_resource;
+    resource.qualifier = gift->m_qty;
     resources.push_back(resource);
     extendedDialog(text.c_str(), resources, -1, -1, 15000);
     resources.clear();

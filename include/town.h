@@ -350,11 +350,11 @@ struct type_dialog_resource {
 public:
     // Retail only proves a four-byte resource index in the dialog vector;
     // the DC enum name is semantic evidence, not an x86 layout requirement.
-    int m_resource;
+    int resource;
     // UNSIGNED: show_creature_rewards
     // splits the packed count|creature dword with `shr 16`, which a
     // signed long cannot produce.
-    unsigned long m_qualifier;
+    unsigned long qualifier;
 };
 SIZE(type_dialog_resource, 8);
 

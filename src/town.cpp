@@ -1374,7 +1374,7 @@ static void showBuildingRewards(const town* thisTown,
             else
                 text += ", ";
         }
-        text += getBuildingName(thisTown->townType, rewards[i].m_qualifier);
+        text += getBuildingName(thisTown->townType, rewards[i].qualifier);
     }
     text = formatString(g_generalText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
                          thisTown->m_name.c_str(), text.c_str());
@@ -1395,8 +1395,8 @@ static void showCreatureRewards(const town* thisTown,
 {
     std::string msg;
     for (int i = 0; i < rewards.size(); i++) {
-        long count = rewards[i].m_qualifier >> 16;
-        int creature = static_cast<unsigned short>(rewards[i].m_qualifier);
+        long count = rewards[i].qualifier >> 16;
+        int creature = static_cast<unsigned short>(rewards[i].qualifier);
         if (i > 0) {
             if (i == rewards.size() - 1)
                 msg += g_generalText->GetText(GENERAL_TEXT_LIST_AND);
@@ -1406,7 +1406,7 @@ static void showCreatureRewards(const town* thisTown,
         }
         msg += getArmyName(creature, count);
     }
-    long firstCount = rewards[0].m_qualifier >> 16;
+    long firstCount = rewards[0].qualifier >> 16;
     msg = formatString(g_generalText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
                          firstCount, msg.c_str(), thisTown->m_name.c_str());
     if (g_currentPlayer->isLocalHuman()
@@ -1450,8 +1450,8 @@ void town::giveEventReward(const TTownEvent& thisEvent)
     for (i = 0; i < MAX_BUILDING_TYPE; i++) {
         if (grantable & bitNumber[i]) {
             buildBuilding(i, false, true);
-            reward.m_resource = townType + RES_BUILDING_TT_0;
-            reward.m_qualifier = i;
+            reward.resource = townType + RES_BUILDING_TT_0;
+            reward.qualifier = i;
             rewards.push_back(reward);
             if (rewards.size() == g_rewardDialogBatch)
                 showBuildingRewards(this, rewards);
@@ -1465,15 +1465,15 @@ void town::giveEventReward(const TTownEvent& thisEvent)
             if (hasBuilding(DWELLING_0_UPG_ID + i, true)) {
                 population[i + TOWN_DWELLING_COUNT] +=
                     thisEvent.m_generatorBonuses[i];
-                reward.m_resource = RES_MONSTER;
-                reward.m_qualifier = (thisEvent.m_generatorBonuses[i] << 16)
+                reward.resource = RES_MONSTER;
+                reward.qualifier = (thisEvent.m_generatorBonuses[i] << 16)
                     | static_cast<unsigned short>(
                           g_dwellingType[townType][i + TOWN_DWELLING_COUNT]);
                 rewards.push_back(reward);
             } else if (hasBuilding(DWELLING_0_ID + i, true)) {
                 population[i] += thisEvent.m_generatorBonuses[i];
-                reward.m_resource = RES_MONSTER;
-                reward.m_qualifier = (thisEvent.m_generatorBonuses[i] << 16)
+                reward.resource = RES_MONSTER;
+                reward.qualifier = (thisEvent.m_generatorBonuses[i] << 16)
                     | static_cast<unsigned short>(
                           g_dwellingType[townType][i]);
                 rewards.push_back(reward);

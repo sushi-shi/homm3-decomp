@@ -1630,8 +1630,8 @@ void combatManager::showEagleEye(int winningGroup, int dialogTimeout)
     while (x != m_eagleEyeData[winningGroup].end()) {
         SpellID spell = *x;
         x++;
-        reward.m_resource = VICTORY_DIALOG_SPELL_ROW;
-        reward.m_qualifier = spell;
+        reward.resource = VICTORY_DIALOG_SPELL_ROW;
+        reward.qualifier = spell;
         if (rewards.size() == 0) {
             // General text 222 is the "<hero> learns <spell>" opener;
             // its enum name describes those two arguments.
@@ -1673,8 +1673,8 @@ void combatManager::showLootedArtifacts(
     type_dialog_resource reward;
 
     while (artifact != lootedArtifacts.end()) {
-        reward.m_resource = VICTORY_DIALOG_ARTIFACT_ROW;
-        reward.m_qualifier =
+        reward.resource = VICTORY_DIALOG_ARTIFACT_ROW;
+        reward.qualifier =
             (static_cast<unsigned short>(artifact->m_extra) << 16)
             | static_cast<unsigned short>(artifact->type);
         rewards.push_back(reward);
