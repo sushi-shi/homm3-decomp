@@ -49,53 +49,53 @@ rva	function_count	class
 0x23b67c	3	type_garrison_purchaser
 # retail 0x4324db: ??_Gtype_artifact_effect@@UAEPAXI@Z stores this vptr
 0x23b6b0	2	type_artifact_effect
-# retail slot 1 names type_scouting_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_scouting_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b6b8	2	type_scouting_artifact
 # retail 0x432548: ??0type_combat_artifact@@QAE@J@Z stores this vptr
 0x23b6c0	2	type_combat_artifact
-# retail slot 1 names type_might_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_might_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b6c8	2	type_might_artifact
-# retail slot 1 names type_power_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_power_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b6d0	2	type_power_artifact
-# retail slot 1 names type_knowledge_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_knowledge_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b6d8	2	type_knowledge_artifact
-# retail slot 1 names type_necromancy_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_necromancy_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b6e4	2	type_necromancy_artifact
-# retail slot 1 names type_movement_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_movement_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b6ec	2	type_movement_artifact
-# retail slot 1 names type_spellcaster_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_spellcaster_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b6f4	2	type_spellcaster_artifact
-# retail slot 1 names type_morale_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_morale_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b6fc	2	type_morale_artifact
-# retail slot 1 names type_luck_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_luck_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b704	2	type_luck_artifact
-# retail slot 1 names type_duration_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_duration_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b70c	2	type_duration_artifact
-# retail slot 1 names type_school_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_school_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b714	2	type_school_artifact
-# retail slot 1 names type_antimagic_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_antimagic_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b71c	2	type_antimagic_artifact
-# retail slot 1 names type_antimorale_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_antimorale_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b724	2	type_antimorale_artifact
-# retail slot 1 names type_antiluck_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_antiluck_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b72c	2	type_antiluck_artifact
-# retail slot 1 names type_tome_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_tome_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b734	2	type_tome_artifact
-# retail slot 1 names type_income_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_income_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b73c	2	type_income_artifact
-# retail slot 1 names type_creature_growth_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_creature_growth_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b744	2	type_creature_growth_artifact
-# retail slot 1 names type_spell_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_spell_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b74c	2	type_spell_artifact
-# retail slot 1 names type_shooter_bonus_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_shooter_bonus_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b754	2	type_shooter_bonus_artifact
-# retail slot 1 names type_angelic_alliance_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_angelic_alliance_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b75c	2	type_angelic_alliance_artifact
-# retail slot 1 names type_undead_king_cloak_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_undead_king_cloak_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b764	2	type_undead_king_cloak_artifact
-# retail slot 1 names type_statue_of_legion_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_statue_of_legion_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b770	2	type_statue_of_legion_artifact
-# retail slot 1 names type_elixir_of_life_artifact::getValue; src/ai_player.cpp, declaration in include/ai_player.h
+# retail slot 1 names type_elixir_of_life_artifact::get_value; src/ai_player.cpp, declaration in include/ai_player.h
 0x23b778	2	type_elixir_of_life_artifact
 0x23b7d8	1	type_AI_spellcaster
 # ??_7 site paired in order: 0x449790 ??0TSplitWindow@@QAE@HHW4TCreatureType@@@Z; 0x449e20 ??1TSplitWindow@@UAE@XZ

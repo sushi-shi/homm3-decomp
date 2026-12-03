@@ -881,7 +881,7 @@ is also **exact, 12/12 CFG blocks**. `doProgressDialog` remains unfinished at
 58.11% Windows; its supported shared helper calls were retained. The later
 64-pair full build passed; the separate test suite was not rerun.
 
-`type_necromancy_artifact::getValue` supplied a useful port-difference
+`type_necromancy_artifact::get_value` supplied a useful port-difference
 control. Dreamcast names a reference-returning minimum helper, but Windows
 retail first copies both arguments into stack homes. Replacing the current
 by-value minimum with the equivalent reference helper reduced Windows from
