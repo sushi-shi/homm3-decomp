@@ -3708,12 +3708,12 @@ void advManager::monstersFight(hero* currentHero, NewmapCell* cell,
 {
     TCreatureType monType;
     monType = TCreatureType(cell->objectIndex);
-    int numMons = cell->m_monsterInfo.m_qty;
+    int numMons = cell->m_monsterInfo.qty;
     int survived = combatMonsterEvent(currentHero, monType, &numMons,
                                       cell, point,
                                       eCreatureNone, 0, 0,
                                       eCreatureNone, 0, 0);
-    cell->m_monsterInfo.m_qty = numMons;
+    cell->m_monsterInfo.qty = numMons;
 
     if (!survived) {
         monstersGiveReward(currentHero, cell, humanPlayer);
@@ -3781,7 +3781,7 @@ bool advManager::monstersJoin(hero* currentHero, NewmapCell* cell,
 {
     TCreatureType monType;
     monType = TCreatureType(cell->objectIndex);
-    int numMons = cell->m_monsterInfo.m_qty;
+    int numMons = cell->m_monsterInfo.qty;
 
     if (humanPlayer) {
         sprintf(gText,
@@ -3827,7 +3827,7 @@ bool advManager::monstersSellOut(hero* currentHero, NewmapCell* cell,
 {
     TCreatureType monType;
     monType = TCreatureType(cell->objectIndex);
-    int numMons = cell->m_monsterInfo.m_qty;
+    int numMons = cell->m_monsterInfo.qty;
     int cost = akCreatureTypeTraits[monType].cost[GOLD] * numMons;
 
     if (cost > gpGame->player[currentHero->playerOwner].resources[GOLD])
@@ -3944,8 +3944,8 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
 {
     TCreatureType monType;
     monType = TCreatureType(cell->objectIndex);
-    int numTroops = cell->m_monsterInfo.m_qty;
-    int disposition = cell->m_monsterInfo.m_disposition;
+    int numTroops = cell->m_monsterInfo.qty;
+    int disposition = cell->m_monsterInfo.disposition;
 
     if (cell->isCustomized()) {
         MonsterData* customMonster =
@@ -3995,7 +3995,7 @@ void advManager::doWanderingMonsterResult(NewmapCell* cell,
         }
     }
 
-    if (wantToFight || cell->m_monsterInfo.m_neverFlee)
+    if (wantToFight || cell->m_monsterInfo.never_flee)
         monstersFight(currentHero, cell, point, humanPlayer);
     else
         monstersFlee(currentHero, cell, point, humanPlayer);

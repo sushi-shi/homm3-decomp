@@ -1048,13 +1048,13 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
 
     case MONSTER:
         legacy.m_value = cell->m_extraInfo;
-        cell->m_monsterInfo.m_qty = legacy.m_monsterInfo.m_qty;
-        cell->m_monsterInfo.m_disposition = legacy.m_monsterInfo.m_disposition;
-        cell->m_monsterInfo.m_neverFlee = legacy.m_monsterInfo.m_neverFlee;
-        cell->m_monsterInfo.m_dontGrow = legacy.m_monsterInfo.m_dontGrow;
-        cell->m_monsterInfo.m_index = legacy.m_monsterInfo.m_index;
+        cell->m_monsterInfo.qty = legacy.m_monsterInfo.m_qty;
+        cell->m_monsterInfo.disposition = legacy.m_monsterInfo.m_disposition;
+        cell->m_monsterInfo.never_flee = legacy.m_monsterInfo.m_neverFlee;
+        cell->m_monsterInfo.dont_grow = legacy.m_monsterInfo.m_dontGrow;
+        cell->m_monsterInfo.index = legacy.m_monsterInfo.m_index;
         cell->m_monsterInfo.m_growthRemainder = 0;
-        cell->m_monsterInfo.m_custom = legacy.m_monsterInfo.m_custom;
+        cell->m_monsterInfo.custom = legacy.m_monsterInfo.m_custom;
         break;
 
     case PYRAMID:
@@ -2425,7 +2425,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     short quantity;
     if (readLittleEndianValue(infile, quantity) < sizeof(quantity))
         return -1;
-    monsterObject->m_monsterInfo.m_qty = quantity;
+    monsterObject->m_monsterInfo.qty = quantity;
 
     // DC records unsigned char_buffer at line 2598, then the signed
     // disposition result separately across the switch arms at 2606..2630.
@@ -2455,7 +2455,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     default:
         break;
     }
-    monsterObject->m_monsterInfo.m_disposition = disposition;
+    monsterObject->m_monsterInfo.disposition = disposition;
 
     if (readValue(infile, charBuffer)
         < sizeof(charBuffer))
@@ -2486,20 +2486,20 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
         if (customIndex < 4000) {
             CustomMonsterList.push_back(tempMonster);
-            monsterObject->m_monsterInfo.m_custom = 1;
-            monsterObject->m_monsterInfo.m_index = customIndex;
+            monsterObject->m_monsterInfo.custom = 1;
+            monsterObject->m_monsterInfo.index = customIndex;
         }
     }
 
     if (readValue(infile, charBuffer) < sizeof(charBuffer))
         return -1;
-    monsterObject->m_monsterInfo.m_neverFlee = charBuffer & 1;
+    monsterObject->m_monsterInfo.never_flee = charBuffer & 1;
 
     if (readValue(infile, charBuffer) < sizeof(charBuffer))
         return -1;
     // Retail clears bits 27..30 in the same masked store as this flag
     // (bit 18; mask 0x87fbffff), hence the m_growthRemainder store.
-    monsterObject->m_monsterInfo.m_dontGrow = charBuffer & 1;
+    monsterObject->m_monsterInfo.dont_grow = charBuffer & 1;
     monsterObject->m_monsterInfo.m_growthRemainder = 0;
 
     char padding[2];

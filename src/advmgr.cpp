@@ -3018,7 +3018,7 @@ void advManager::setRolloverText(NewmapCell* testCell, int rx, int ry)
             // DC 3918 and retail retain its dword mask. Use the named view.
             sprintf(gText, DATA_COMPGEN(
                 0x00660344, rolloverMonsterFormat, "%s %s"),
-                armyGroup::getArmySizeName(testCell->m_monsterInfo.m_qty, 1),
+                armyGroup::getArmySizeName(testCell->m_monsterInfo.qty, 1),
                 creatureName);
         }
         break;

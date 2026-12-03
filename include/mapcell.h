@@ -128,15 +128,15 @@ SIZE(ShipyardInfo, 4);
 #endif
 struct MonsterInfo {
 public:
-    unsigned long m_qty : 12;
-    signed long m_disposition : 5;
-    unsigned long m_neverFlee : 1;
-    unsigned long m_dontGrow : 1;
-    unsigned long m_index : 8;
+    unsigned long qty : 12;
+    signed long disposition : 5;
+    unsigned long never_flee : 1;
+    unsigned long dont_grow : 1;
+    unsigned long index : 8;
     // The weekly growth's fraction in sixteenths of a creature: perWeek
     // grows (m_qty << 4) + this by a tenth and keeps the low four bits.
     unsigned long m_growthRemainder : 4;
-    unsigned long m_custom : 1;
+    unsigned long custom : 1;
 };
 #if defined(__MWERKS__)
 #pragma reverse_bitfields off
@@ -1402,7 +1402,7 @@ inline void ExtraInfoUnion::clearVisitedBits() { m_cellVisitedInfo.m_visited = 0
 // MonstersGiveReward (0x4a6b30) and DoWanderingMonsterResult (0x4a7740)
 // both extract that eight-bit field before indexing the custom list.
 DC_ADDRESS(0x09c7c8, 0xc)
-inline short ExtraInfoUnion::getCustomIndex() const { return m_monsterInfo.m_index; }
+inline short ExtraInfoUnion::getCustomIndex() const { return m_monsterInfo.index; }
 
 // Original public ?GetItemId@ExtraInfoUnion@@QBAFXZ returns short. The
 // short result is what narrows retail's id loads to a byte in doEventSkeleton

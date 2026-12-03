@@ -4830,7 +4830,7 @@ void game::randomizeEvents()
 
                 case MONSTER:
                     if ((tempCell->m_extraInfo & 0xfff) == 0) {
-                        tempCell->m_monsterInfo.m_qty =
+                        tempCell->m_monsterInfo.qty =
                             getRandomNumTroops(tempCell->objectIndex);
                     }
                     break;
@@ -7584,14 +7584,14 @@ void game::perWeek()
                     break;
 
                 case MONSTER: {
-                    if (!mapCell->m_monsterInfo.m_dontGrow) {
-                        count = (mapCell->m_monsterInfo.m_qty << 4)
+                    if (!mapCell->m_monsterInfo.dont_grow) {
+                        count = (mapCell->m_monsterInfo.qty << 4)
                                 + mapCell->m_monsterInfo.m_growthRemainder;
                         increase = count / 10;
                         count += increase;
                         if (count > 64000)
                             count = 64000;
-                        mapCell->m_monsterInfo.m_qty = count >> 4;
+                        mapCell->m_monsterInfo.qty = count >> 4;
                         mapCell->m_monsterInfo.m_growthRemainder = count;
                     }
                     break;
@@ -7718,8 +7718,8 @@ void game::perMonth()
                         && random(1, g_monthMonsterSpawnRollMax) == 1) {
                         insertObject(x, y, z, RANDOM_MONSTER,
                                      giMonthTypeExtra, 0);
-                        tempCell->m_monsterInfo.m_qty = 2 * getRandomNumTroops(giMonthTypeExtra);
-                        tempCell->m_monsterInfo.m_disposition =
+                        tempCell->m_monsterInfo.qty = 2 * getRandomNumTroops(giMonthTypeExtra);
+                        tempCell->m_monsterInfo.disposition =
                             random(1, g_monthMonsterDispositionMax);
                     }
                 }
