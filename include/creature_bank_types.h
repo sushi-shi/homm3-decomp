@@ -20,11 +20,11 @@
 // bytes before artifacts stay implicit so generated copies skip them.
 struct type_creature_bank {
 public:
-    armyGroup m_guards;
-    int m_resources[NUM_RESOURCES];
-    TCreatureType m_rewardCreature;
-    signed char m_rewardCreatures;
-    std::vector<TArtifact> m_artifacts;
+    armyGroup guards;
+    int resources[NUM_RESOURCES];
+    TCreatureType reward_creature;
+    signed char reward_creatures;
+    std::vector<TArtifact> artifacts;
     // Raw DC publics encode bool (QAA_N) for both record operations.
     bool load(void* input);
     bool save(void* output);

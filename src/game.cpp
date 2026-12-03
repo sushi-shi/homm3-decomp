@@ -2559,17 +2559,17 @@ bool type_creature_bank::load(void* input)
 {
     TAbstractFile* infile = static_cast<TAbstractFile*>(input);
 
-    if (infile->read(&m_guards, sizeof(m_guards)) != sizeof(m_guards))
+    if (infile->read(&guards, sizeof(guards)) != sizeof(guards))
         return false;
-    if (infile->read(m_resources, sizeof(m_resources)) != sizeof(m_resources))
+    if (infile->read(resources, sizeof(resources)) != sizeof(resources))
         return false;
-    if (infile->read(&m_rewardCreature, sizeof(m_rewardCreature)) !=
-        sizeof(m_rewardCreature))
+    if (infile->read(&reward_creature, sizeof(reward_creature)) !=
+        sizeof(reward_creature))
         return false;
-    if (infile->read(&m_rewardCreatures, sizeof(m_rewardCreatures)) !=
-        sizeof(m_rewardCreatures))
+    if (infile->read(&reward_creatures, sizeof(reward_creatures)) !=
+        sizeof(reward_creatures))
         return false;
-    return loadVector(infile, m_artifacts);
+    return loadVector(infile, artifacts);
 }
 
 // Original: type_creature_bank::save; game.cpp:2790
@@ -2581,11 +2581,11 @@ MAC_ADDRESS(0x0cf3e0, 0xb0)
 bool type_creature_bank::save(void* output)
 {
     TAbstractFile* outfile = static_cast<TAbstractFile*>(output);
-    outfile->write(&m_guards, sizeof(m_guards));
-    outfile->write(m_resources, sizeof(m_resources));
-    outfile->write(&m_rewardCreature, sizeof(m_rewardCreature));
-    outfile->write(&m_rewardCreatures, sizeof(m_rewardCreatures));
-    return saveVector(outfile, m_artifacts);
+    outfile->write(&guards, sizeof(guards));
+    outfile->write(resources, sizeof(resources));
+    outfile->write(&reward_creature, sizeof(reward_creature));
+    outfile->write(&reward_creatures, sizeof(reward_creatures));
+    return saveVector(outfile, artifacts);
 }
 
 // E:\gamedcs\Game.h:1301

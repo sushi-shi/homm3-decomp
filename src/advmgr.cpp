@@ -3353,15 +3353,15 @@ static void getCreatureBankHelpText(char* buffer, NewmapCell* cell, type_creatur
     } else {
         unsigned long testFlag = cell->m_extraInfo;
         if ((testFlag & 0x02000000)
-            || !cell->getCreatureBank().m_guards.hasCreatures()) {
+            || !cell->getCreatureBank().guards.hasCreatures()) {
             strcat(buffer, g_generalText->GetText(GENERAL_TEXT_VISITED_OBJECT));
         } else if (showFullList) {
             strcat(buffer,
-                getArmyHelpText(&cell->getCreatureBank().m_guards, 1).c_str());
+                getArmyHelpText(&cell->getCreatureBank().guards, 1).c_str());
         } else {
             strcat(buffer, "(");
             strcat(buffer,
-                getArmyHelpText(&cell->getCreatureBank().m_guards, 0).c_str());
+                getArmyHelpText(&cell->getCreatureBank().guards, 0).c_str());
             strcat(buffer, ")");
         }
     }

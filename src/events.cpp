@@ -5470,14 +5470,14 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_
 {
     type_creature_bank& bank = cell->getCreatureBank();
     TCreatureType leaderMonster = eCreatureNone;
-    long creatureCount = bank.m_guards.getCreatureTotal();
+    long creatureCount = bank.guards.getCreatureTotal();
     if (humanPlayer) {
         int best = 0;
         for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
-            if (bank.m_guards.m_armies[i] != eCreatureNone
-                && akCreatureTypeTraits[bank.m_guards.m_armies[i]].AI_value > best) {
-                best = akCreatureTypeTraits[bank.m_guards.m_armies[i]].AI_value;
-                leaderMonster = TCreatureType(bank.m_guards.m_armies[i]);
+            if (bank.guards.m_armies[i] != eCreatureNone
+                && akCreatureTypeTraits[bank.guards.m_armies[i]].AI_value > best) {
+                best = akCreatureTypeTraits[bank.guards.m_armies[i]].AI_value;
+                leaderMonster = TCreatureType(bank.guards.m_armies[i]);
             }
         }
     }
@@ -5486,7 +5486,7 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_
     int seed = point.y * 0x36814 + point.z * 0x3d0b5 + point.x * 0x29875
                + 0x14075;
     sRand(seed);
-    int winner = doCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.m_guards,
+    int winner = doCombat(point, who, &who->heroArmy, -1, NULL, NULL, &bank.guards,
                           seed, true, true);
     mobilizeCurrHero(0, false, true);
     if (winner)
@@ -5498,33 +5498,33 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_
         std::string result;
         type_dialog_resource resource;
 
-        if (bank.m_rewardCreatures > 0) {
+        if (bank.reward_creatures > 0) {
             resource.m_resource = RES_MONSTER;
-            resource.m_qualifier = bank.m_rewardCreature;
+            resource.m_qualifier = bank.reward_creature;
             resources.push_back(resource);
             result = formatString(
                 DATA_COMPGEN(0x006778a4, resourceQuantityFormat, "%d %s"),
-                bank.m_rewardCreatures,
-                getArmyName(bank.m_rewardCreature, bank.m_rewardCreatures));
+                bank.reward_creatures,
+                getArmyName(bank.reward_creature, bank.reward_creatures));
             rewardStrings.push_back(result);
         }
 
         unsigned int i;
-        for (i = 0; i < bank.m_artifacts.size(); i++) {
+        for (i = 0; i < bank.artifacts.size(); i++) {
             resource.m_resource = RES_ARTIFACT;
-            resource.m_qualifier = bank.m_artifacts[i];
+            resource.m_qualifier = bank.artifacts[i];
             resources.push_back(resource);
             result = formatString(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_ARTIFACT_NAME_WITH_ARTICLE_FORMAT],
-                akArtifactTraits[bank.m_artifacts[i]].m_name);
+                akArtifactTraits[bank.artifacts[i]].m_name);
             rewardStrings.push_back(result);
         }
 
         for (int j = 0; j <= 6; j++) {
-            if (bank.m_resources[j] > 0) {
+            if (bank.resources[j] > 0) {
                 resource.m_resource = j;
-                resource.m_qualifier = bank.m_resources[j];
-                if (j == GOLD && bank.m_artifacts.size() > 0)
+                resource.m_qualifier = bank.resources[j];
+                if (j == GOLD && bank.artifacts.size() > 0)
                     resource.m_resource = RES_SMALL_GOLD;
                 resources.push_back(resource);
                 result = formatString(
@@ -5556,28 +5556,28 @@ int advManager::creatureBankEvent(hero* who, NewmapCell* cell, char* text, type_
         extendedDialog(rewardText.c_str(), resources, -1, -1, 0);
     }
 
-    if (bank.m_rewardCreatures > 0) {
-        if (!who->heroArmy.add(bank.m_rewardCreature, bank.m_rewardCreatures,
+    if (bank.reward_creatures > 0) {
+        if (!who->heroArmy.add(bank.reward_creature, bank.reward_creatures,
                            -1)) {
             if (humanPlayer)
                 doMonsterJoinDialog(
-                    who, bank.m_rewardCreature,
-                    bank.m_rewardCreatures);
+                    who, bank.reward_creature,
+                    bank.reward_creatures);
             else
                 aiJoinDecision(who,
-                                 bank.m_rewardCreature,
-                                 bank.m_rewardCreatures);
+                                 bank.reward_creature,
+                                 bank.reward_creatures);
         }
     }
 
     unsigned int k;
-    for (k = 0; k < bank.m_artifacts.size(); k++) {
-        type_artifact artifact(bank.m_artifacts[k]);
+    for (k = 0; k < bank.artifacts.size(); k++) {
+        type_artifact artifact(bank.artifacts[k]);
         who->giveArtifact(artifact, 1, 1);
     }
 
     for (int m = 0; m <= 6; m++)
-        who->giveResource(m, bank.m_resources[m]);
+        who->giveResource(m, bank.resources[m]);
 
     // Windows and Mac retail both store the bit in place; no setter call.
     cell->m_creatureBankInfo.m_empty = 1;

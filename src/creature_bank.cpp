@@ -192,45 +192,45 @@ void initializeCreatureBank(type_creature_bank& bank,
 
     const type_creature_bank_level* level =
         &g_constCreatureBankTraits[type].m_levels[which];
-    bank.m_guards = level->m_guards;
-    memcpy(bank.m_resources, level->m_resources, sizeof(bank.m_resources));
-    bank.m_rewardCreature = level->m_rewardCreature;
-    bank.m_rewardCreatures = level->m_rewardCreatures;
+    bank.guards = level->m_guards;
+    memcpy(bank.resources, level->m_resources, sizeof(bank.resources));
+    bank.reward_creature = level->m_rewardCreature;
+    bank.reward_creatures = level->m_rewardCreatures;
 
     int drawn;
     for (drawn = 0; drawn < level->m_relicArtifacts; ++drawn)
-        bank.m_artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassRelic));
+        bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassRelic));
     for (drawn = 0; drawn < level->m_majorArtifacts; ++drawn)
-        bank.m_artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassMajor));
+        bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassMajor));
     for (drawn = 0; drawn < level->m_minorArtifacts; ++drawn)
-        bank.m_artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassMinor));
+        bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassMinor));
     for (drawn = 0; drawn < level->m_treasureArtifacts; ++drawn)
-        bank.m_artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassTreasure));
+        bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassTreasure));
 
     long slot = 0;
-    switch (bank.m_guards.getNumArmies()) {
+    switch (bank.guards.getNumArmies()) {
     case CREATURE_BANK_GUARDS_ONE_STACK:
-        splitSlot(&bank.m_guards, 0, 5);
+        splitSlot(&bank.guards, 0, 5);
         slot = 2;
         break;
     case CREATURE_BANK_GUARDS_TWO_STACKS:
-        splitSlot(&bank.m_guards, 1, 2);
-        splitSlot(&bank.m_guards, 0, 3);
+        splitSlot(&bank.guards, 1, 2);
+        splitSlot(&bank.guards, 0, 3);
         slot = 3;
         break;
     case CREATURE_BANK_GUARDS_THREE_STACKS:
-        splitSlot(&bank.m_guards, 1, 2);
-        splitSlot(&bank.m_guards, 0, 2);
+        splitSlot(&bank.guards, 1, 2);
+        splitSlot(&bank.guards, 0, 2);
         slot = 0;
         break;
     }
 
     if (random(1, 100) <= level->m_upgradeChance) {
-        TCreatureType current = bank.m_guards.m_armyTypes[slot];
+        TCreatureType current = bank.guards.m_armyTypes[slot];
         if (gpGame->isBaseCreature(current)) {
-            TCreatureType promoted = bank.m_guards.m_armyTypes[slot];
+            TCreatureType promoted = bank.guards.m_armyTypes[slot];
             int upgraded = gpGame->upgradedCreatureType(promoted);
-            bank.m_guards.m_armies[slot] = upgraded;
+            bank.guards.m_armies[slot] = upgraded;
         }
     }
 }

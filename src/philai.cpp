@@ -1117,17 +1117,17 @@ static long valueOfBank(const hero* currentHero, NewmapCell* cell)
     if (cell->m_extraInfo & 0x2000000)
         return 0;
 
-    value = aiValueOfCombat(currentHero, NULL, bank.m_guards, NULL, cell);
+    value = aiValueOfCombat(currentHero, NULL, bank.guards, NULL, cell);
     if (value <= -500000000)
         return value;
 
-    value += aiResourceCost(currentHero->playerOwner, bank.m_resources);
+    value += aiResourceCost(currentHero->playerOwner, bank.resources);
 
-    if (bank.m_rewardCreatures > 0)
-        value += bank.m_rewardCreatures
-            * akCreatureTypeTraits[bank.m_rewardCreature].AI_value;
+    if (bank.reward_creatures > 0)
+        value += bank.reward_creatures
+            * akCreatureTypeTraits[bank.reward_creature].AI_value;
 
-    value = bank.m_artifacts.size()
+    value = bank.artifacts.size()
         * g_currentPlayer->ai.m_turnValueOfAvgArtifact + value;
     return value;
 }
