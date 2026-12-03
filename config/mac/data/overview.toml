@@ -29,7 +29,7 @@ evidence = "Canonical external executive pointer. ProcessIconSelect137118 loads 
 
 [[data]]
 retail_va = 0x0069873c
-source = "src/overview.cpp"
+source = "src/global.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -40,7 +40,7 @@ evidence = "Source-owned externally linked int giOverviewReturnActionExtra. Nati
 
 [[data]]
 retail_va = 0x006985c0
-source = "src/overview.cpp"
+source = "src/global.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1

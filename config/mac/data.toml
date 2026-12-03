@@ -125,7 +125,7 @@ evidence = "IEEE binary64 signed-int conversion bias 0x4330000080000000. Mac Cho
 
 [[data]]
 retail_va=0x006973d8
-source = "src/kb.cpp"
+source = "src/global.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section=1

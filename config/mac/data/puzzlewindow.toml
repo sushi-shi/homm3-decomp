@@ -1,6 +1,6 @@
 [[data]]
 retail_va = 0x006976e8
-source = "src/puzzlewindow.cpp"
+source = "src/global.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x527020

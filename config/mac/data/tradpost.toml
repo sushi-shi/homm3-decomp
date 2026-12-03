@@ -106,7 +106,7 @@ evidence = "Source-owned static market source enum has zero-initialized storage 
 
 [[data]]
 retail_va = 0x678344
-source = "src/tradpost.cpp"
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x43270
 mac_size = 44
@@ -115,7 +115,7 @@ evidence = "All eleven float initializers agree with the Windows initialized-dat
 
 [[data]]
 retail_va = 0x678370
-source = "src/tradpost.cpp"
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x4329c
 mac_size = 44
@@ -124,7 +124,7 @@ evidence = "All eleven float initializers agree with the Windows initialized-dat
 
 [[data]]
 retail_va = 0x67839c
-source = "src/tradpost.cpp"
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x432c8
 mac_size = 44

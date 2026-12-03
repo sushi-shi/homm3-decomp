@@ -219,7 +219,7 @@ def load_data(root: Path) -> list[DataPair]:
                     raise SourceError(f"{source}: DATA({va:#x}) same_tu_external requires external linkage")
             else:
                 match = re.fullmatch(r'\s*(?:(?:static|const|unsigned|signed|long|short)\s+)*'
-                                     r'\w+\s+(\w+(?:::\w+)*)\s*(?:\[[^\]]*\]\s*)*=.*;',
+                                     r'\w+(?:\s+|\s*\*\s*)(\w+(?:::\w+)*)\s*(?:\[[^\]]*\]\s*)*=.*;',
                                      declaration, re.DOTALL)
             name = match.group(1) if match else None
             definition = raw[start:end + 1].strip()

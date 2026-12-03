@@ -41,6 +41,26 @@ evidence = "Complete reviewed static-member initializer and consumer."
             self.assertEqual(pair.definition, "")
             self.assertTrue(pair.declaration_only)
 
+    def test_initialized_pointer_definition_binds_by_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "config/mac").mkdir(parents=True)
+            (root / "config/units.toml").write_text("")
+            (root / "src").mkdir()
+            (root / "src/owner.cpp").write_text("DATA(0x00400200) font* smallFont = NULL;\n")
+            (root / "config/mac/data.toml").write_text(f'''[[data]]
+retail_va = 0x00400200
+source = "src/owner.cpp"
+mac_section = 1
+mac_offset = 0x40
+mac_size = 4
+sha256 = "{sha256(bytes(4)).hexdigest()}"
+evidence = "A pointer global defined with an explicit null initializer."
+''')
+            pair, = load_data(root)
+            self.assertEqual(pair.name, "smallFont")
+            self.assertEqual(pair.definition, "font* smallFont = NULL;")
+
     def test_external_scalar_reference_uses_storage_without_copying_initializer(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -30,9 +30,7 @@ evidence = "game::PerDay at Mac code0+0xdeb5c indexes the source-owned static co
 
 [[data]]
 retail_va = 0x006972b8
-source = "src/kb.cpp"
-same_tu_definition = true
-same_tu_external = true
+source = "src/game.cpp"
 mac_section = 1
 mac_offset = 0x526bfc
 mac_size = 4
@@ -108,7 +106,7 @@ evidence = "newMap copies seven tutorial resources from Windows 0x6779c8. Mac da
 
 [[data]]
 retail_va = 0x00698400
-source = "src/hero.cpp"
+source = "src/global.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x527e3c
@@ -118,7 +116,7 @@ evidence = "newMap's setup guard is owned by DATA gbInNewGameSetup in hero.cpp a
 
 [[data]]
 retail_va = 0x00678170
-source = "src/game.cpp"
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x430e4
 mac_size = 140
@@ -127,7 +125,7 @@ evidence = "The five seven-resource human difficulty rows exactly match the sour
 
 [[data]]
 retail_va = 0x006781fc
-source = "src/game.cpp"
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x43170
 mac_size = 140
@@ -180,7 +178,7 @@ evidence = "Mac calculate_production loads TOC1+0x253c -> section1+0x4260c at0xc
 
 [[data]]
 retail_va = 0x00697750
-source = "src/game.cpp"
+source = "src/global.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -191,7 +189,7 @@ evidence = "Ordinary game.cpp owns the uninitialized int giWeekType. Native PerW
 
 [[data]]
 retail_va = 0x006983fc
-source = "src/game.cpp"
+source = "src/global.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1

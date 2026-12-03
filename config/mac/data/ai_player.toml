@@ -11,7 +11,7 @@ evidence = "Mac value_of_hiring 0:0x351bc directly loads the four-byte IEEE floa
 
 [[data]]
 retail_va = 0x0067814c
-source = "src/game.cpp"
+source = "src/global.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x430c0

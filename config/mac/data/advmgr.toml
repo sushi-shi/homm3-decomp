@@ -22,7 +22,7 @@ evidence = "Source DATA declaration names the Complete draw-message bypass byte.
 
 [[data]]
 retail_va = 0x006989c8
-source = "src/advmgr.cpp"
+source = "src/global.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x527e40

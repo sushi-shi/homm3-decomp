@@ -30,7 +30,7 @@ evidence = "Mac initialize at 0xf456c reads TOC 1+0x5e0 -> pointer cell 1+0x49ed
 
 [[data]]
 retail_va = 0x0069774c
-source = "src/game.cpp"
+source = "src/global.cpp"
 same_tu_definition = true
 same_tu_external = true
 mac_section = 1
@@ -70,7 +70,7 @@ evidence = "Mac remove_artifact at 0x1038c4 loads TOC 1+0x7c8 -> pointer cell 1+
 
 [[data]]
 retail_va = 0x0063e758
-source = "src/artifact.cpp"
+source = "src/hero.cpp"
 declaration_only = true
 mac_section = 0
 mac_offset = 0x2a4d90

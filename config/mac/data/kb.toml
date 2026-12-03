@@ -2,7 +2,7 @@
 # bind external Mac storage addresses; their initial contents are not scored.
 [[data]]
 retail_va = 0x00699274
-source = "src/remote.cpp"
+source = "src/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528988
@@ -12,7 +12,7 @@ evidence = "The Mac single-player helper loads its comparison scalar through TOC
 
 [[data]]
 retail_va = 0x006993e0
-source = "src/remote.cpp"
+source = "src/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528af4
@@ -22,9 +22,7 @@ evidence = "The Mac single-player helper passes TOC 1+0xd04 -> 1+0x528af4 direct
 
 [[data]]
 retail_va = 0x00698a08
-source = "src/kb.cpp"
-same_tu_definition = true
-same_tu_external = true
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x527090
 mac_size = 4
@@ -33,9 +31,7 @@ evidence = "The Mac dialog-icon setter loads its font pointer cell through TOC 1
 
 [[data]]
 retail_va = 0x00698a0c
-source = "src/kb.cpp"
-same_tu_definition = true
-same_tu_external = true
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x52708c
 mac_size = 4
@@ -74,7 +70,7 @@ evidence = "The Mac spell arm loads TOC 1+0x6c8 -> pointer cell 1+0x52450 at 0x1
 
 [[data]]
 retail_va = 0x0067f578
-source = "src/townmgr.cpp"
+source = "src/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x4aa64
@@ -146,7 +142,7 @@ evidence = "Windows ShowCongrats reads retail soundManager pointer 0x6993c4 befo
 
 [[data]]
 retail_va = 0x006993cc
-source = "src/hiscore.cpp"
+source = "src/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528944

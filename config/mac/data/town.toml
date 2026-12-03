@@ -31,7 +31,7 @@ evidence = "Native get_growth_rate loads TOC 1+0x31e8 -> code-section data 0+0x2
 
 [[data]]
 retail_va = 0x0066cd98
-source = "src/town.cpp"
+source = "src/castle.cpp"
 declaration_only = false
 mac_section = 1
 mac_offset = 0x354c8
@@ -41,7 +41,7 @@ evidence = "Mac initialize_spells and ai_player::buyCreatures load TOC 1+0x690 -
 
 [[data]]
 retail_va = 0x006782a4
-source = "src/town.cpp"
+source = "src/global.cpp"
 declaration_only = false
 mac_section = 1
 mac_offset = 0x43218
@@ -51,7 +51,7 @@ evidence = "Mac initialize_spells loads TOC 1+0x111c -> 1+0x43218 and uses the f
 
 [[data]]
 retail_va = 0x00697798
-source = "src/town.cpp"
+source = "src/global.cpp"
 declaration_only = false
 same_tu_definition = true
 same_tu_array = true

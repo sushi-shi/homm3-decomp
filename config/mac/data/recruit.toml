@@ -2,7 +2,7 @@
 
 [[data]]
 retail_va = 0x00698998
-source = "src/kb.cpp"
+source = "src/global.cpp"
 same_tu_definition = true
 same_tu_array = true
 mac_section = 1

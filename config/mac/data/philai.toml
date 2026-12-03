@@ -3,7 +3,7 @@
 
 [[data]]
 retail_va = 0x006989c0
-source = "src/advmgr.cpp"
+source = "src/global.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x527e38
@@ -13,9 +13,7 @@ evidence = "Windows MoveHero stores and restores the DATA-claimed bShowIt at 0x6
 
 [[data]]
 retail_va = 0x006972b8
-source = "src/kb.cpp"
-same_tu_definition = true
-same_tu_external = true
+source = "src/game.cpp"
 mac_section = 1
 mac_offset = 0x526bfc
 mac_size = 4
@@ -34,7 +32,7 @@ evidence = "Windows MoveHero clears the DATA-claimed g_unnamed69ccd4 after the g
 
 [[data]]
 retail_va = 0x00698758
-source = "src/misc.cpp"
+source = "src/global.cpp"
 declaration_only = true
 mac_symbol = "gConfig"
 mac_section = 1
@@ -45,7 +43,7 @@ evidence = "Windows MoveHero reads gConfig.m_blackoutComputer at +0x38 from DATA
 
 [[data]]
 retail_va = 0x0069954c
-source = "src/kbwin.cpp"
+source = "src/kb.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x528990
@@ -65,7 +63,7 @@ evidence = "Windows MoveHero passes the DATA-claimed g_mapVisibilityBit to MapEx
 
 [[data]]
 retail_va = 0x006783c8
-source = "src/game.cpp"
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x432f4
 mac_size = 4
@@ -74,7 +72,7 @@ evidence = "Windows DATA 0x6783c8 is MAP_WIDTH. Mac ConvertObject loads TOC 1+0x
 
 [[data]]
 retail_va = 0x006783cc
-source = "src/game.cpp"
+source = "src/global.cpp"
 mac_section = 1
 mac_offset = 0x432f8
 mac_size = 4
@@ -152,7 +150,7 @@ evidence = "Source-owned g_aiWaterMapFraction initializes to double 1.0 and is l
 
 [[data]]
 retail_va = 0x00691684
-source = "src/game.cpp"
+source = "src/advmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x634f0
@@ -162,7 +160,7 @@ evidence = "Windows GetTurnAIVars relocation +0x0f targets data_291684, the DATA
 
 [[data]]
 retail_va = 0x00691680
-source = "src/game.cpp"
+source = "src/advmgr.cpp"
 declaration_only = true
 mac_section = 1
 mac_offset = 0x634f4
