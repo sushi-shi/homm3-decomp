@@ -304,7 +304,7 @@ fn state(
         });
     }
     text.push(' ');
-    for artifact in 0..raw::ARTIFACT_COUNT {
+    for artifact in 0..raw::kNumArtifacts {
         text.push(
             if ready.quest_artifact_used(ArtifactId::parse(artifact).unwrap()) {
                 '1'

@@ -537,7 +537,7 @@ void type_university_window::~type_university_window()
 // cRandomSignText (`?cRandomSignText@@3PAPBDA`).
 DATA(0x00696a18) TTextResource* g_adventureEventText;
 DATA(0x00696a1c) TTextResource* g_randomSignTextResource;
-DATA(0x00696a2c) const char* g_artifactEventText[ARTIFACT_COUNT];
+DATA(0x00696a2c) const char* g_artifactEventText[kNumArtifacts];
 DATA(0x00696c70) TTextResource* g_artifactEventTextResource;
 DATA(0x00696c74) const char* g_randomSignText[25];
 
@@ -562,7 +562,7 @@ bool initializeArtifactEventText()
         DATA_COMPGEN(0x00677720, artEventTextName, "artevent.txt"));
     if (!g_artifactEventTextResource)
         return false;
-    for (int i = 0; i < ARTIFACT_COUNT; i++)
+    for (int i = 0; i < kNumArtifacts; i++)
         g_artifactEventText[i] = g_artifactEventTextResource->GetText(i);
     return true;
 }

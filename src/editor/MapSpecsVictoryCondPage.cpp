@@ -510,7 +510,7 @@ BOOL TAquireArtifactDlg::OnInitDialog()
     TVictoryConditionDlg::OnInitDialog();
     int index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
     _m_artifactCombo.SetItemData(index, eArtifactHolyGrail);
-    int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? ARTIFACT_COUNT
+    int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
                        : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
     for (int artifact = 0; artifact < numArtifacts; artifact++) {
         if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {
@@ -1083,7 +1083,7 @@ BOOL TTransportArtifactDlg::OnInitDialog()
     if (_m_aTownsOnMap.size() > 0) {
         int index = _m_artifactCombo.AddString(akArtifactTraits[eArtifactHolyGrail].m_name);
         _m_artifactCombo.SetItemData(index, eArtifactHolyGrail);
-        int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? ARTIFACT_COUNT
+        int numArtifacts = _m_mapVersion >= GAME_VERSION_SOD ? kNumArtifacts
                            : (_m_mapVersion >= GAME_VERSION_AB ? kNumABArtifacts : kNumRoEArtifacts);
         for (int artifact = 0; artifact < numArtifacts; artifact++) {
             if (!akArtifactTraits[artifact].m_disabled && !(akArtifactTraits[artifact].m_class & ArtifactClassSpecial)) {

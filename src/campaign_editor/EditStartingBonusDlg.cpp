@@ -644,7 +644,7 @@ BOOL TStartingBonusArtifactDlg::OnInitDialog()
     TStartingHeroBonusDlg::OnInitDialog();
     int numArtifacts;
     if (_m_campaignVersion >= eCampaignVersionShadowOfDeath)
-        numArtifacts = ARTIFACT_COUNT;
+        numArtifacts = kNumArtifacts;
     else
         numArtifacts = _m_campaignVersion >= eCampaignVersionArmageddonsBlade ? 129 : 127;
     for (int artifact = 0; artifact < numArtifacts; artifact++) {

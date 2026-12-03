@@ -160,7 +160,7 @@ pub(super) fn write(
     out.zero(31)?;
     if expansion(version) {
         let count = if version == MapVersion::ShadowOfDeath {
-            raw::ARTIFACT_COUNT
+            raw::kNumArtifacts
         } else {
             raw::eArtifactAngelicAlliance
         } as usize;

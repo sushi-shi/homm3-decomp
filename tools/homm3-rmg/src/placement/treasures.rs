@@ -37,14 +37,14 @@ impl From<PlacementError> for TreasureValueError {
 pub(super) struct QuestState {
     pub(super) next_seer: i32,
     pub(super) pool_low: bool,
-    pub(super) used: [bool; raw::ARTIFACT_COUNT as usize],
+    pub(super) used: [bool; raw::kNumArtifacts as usize],
 }
 impl Default for QuestState {
     fn default() -> Self {
         Self {
             next_seer: 0,
             pool_low: false,
-            used: [false; raw::ARTIFACT_COUNT as usize],
+            used: [false; raw::kNumArtifacts as usize],
         }
     }
 }

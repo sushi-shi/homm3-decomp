@@ -121,7 +121,7 @@ bool VictoryConditionStruct::checkForArtifactWin()
         if (comboIdx == -1)
             return false;
 
-        const std::bitset<ARTIFACT_COUNT>& components =
+        const std::bitset<kNumArtifacts>& components =
             g_combinationArtifacts[comboIdx].m_components;
         for (j = 0; j < g_currentPlayer->numHeroes; ++j) {
             int remaining = components.count();
@@ -465,7 +465,7 @@ unsigned char VictoryConditionStruct::checkForArtifactTransportWin(
             if (comboIdx == -1)
                 return 0;
 
-            const std::bitset<ARTIFACT_COUNT>& components =
+            const std::bitset<kNumArtifacts>& components =
                 g_combinationArtifacts[comboIdx].m_components;
             int remaining = components.count();
             for (int i = 0;; ++i) {
@@ -572,9 +572,9 @@ bool LossConditionStruct::checkForDefeatedHeroLoss(const hero* loser)
             if (map == g_map2 || map == g_map3 || map == g_map4) {
                 if (loser->hasArtifact(eArtifactAngelicAlliance))
                     return true;
-                const std::bitset<ARTIFACT_COUNT>& components =
+                const std::bitset<kNumArtifacts>& components =
                     g_combinationArtifacts[0].m_components;
-                for (int i = 0; i < ARTIFACT_COUNT; ++i) {
+                for (int i = 0; i < kNumArtifacts; ++i) {
                     if (components.test(i)
                         && loser->hasArtifact(i))
                         return true;

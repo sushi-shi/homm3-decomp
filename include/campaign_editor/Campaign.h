@@ -14,6 +14,7 @@
 #include "va.h"
 #include "artifact_type.h"
 #include "campaignmap.h"
+#include "heroid.h"
 #include "primaryskill.h"
 #include "editor/Army.h"
 #include "editor/Array.h"
@@ -416,10 +417,10 @@ public:
         std::map<int, std::string> m_heroes;
     };
 
-    // The map's players are the editor's (editor/Player.h). The hero count
-    // equals the map editor's THeroID::kNumHeroes; editor/Hero.h would bring
-    // in the map editor's RawStream.h ahead of the campaign editor's copy.
-    enum { kNumPlayers = ::kNumPlayers, kNumHeroes = 156 };
+    // The map's players are the editor's (editor/Player.h) and its heroes
+    // THeroID's (heroid.h, not editor/Hero.h, which would bring in the map
+    // editor's RawStream.h ahead of the campaign editor's copy).
+    enum { kNumPlayers = ::kNumPlayers, kNumHeroes = ::kNumHeroes };
 
     TCampaignScenarioMap(const std::string& fileName, std::streambuf* pStreamBuf, int campaignVersion,
                          bool bAnyVersion);
@@ -482,15 +483,15 @@ public:
 
     // The creature and artifact planes: every creature type and artifact
     // (the game's crossover reader sizes them the same way, customcampaign.cpp).
-    enum { kNumCreatures = kNumCreatureTypes, kNumArtifacts = ARTIFACT_COUNT };
+    enum { kNumCreatures = kNumCreatureTypes, kNumArtifacts = ::kNumArtifacts };
     // The planes as earlier campaign file formats stored them. The pages
     // offer the same artifacts to the older campaign versions: 129 for
     // Armageddon's Blade (the write's older plane), 127 for Restoration of
     // Erathia.
     enum {
         kNumOldCreatures = 138,
-        kNumOldArtifacts = 129,
-        kNumOriginalArtifacts = 127
+        kNumOldArtifacts = kNumABArtifacts,
+        kNumOriginalArtifacts = kNumRoEArtifacts
     };
 
     TScenarioCrossover();

@@ -13,9 +13,10 @@
 //
 // Spellings: eArtifactNone and the ids 0..126 are Dreamcast CodeView's
 // TArtifact enumerators; Complete's 127..143 take NH3API's names in the
-// same style. ARTIFACT_COUNT counts Complete's 144 and keeps its name:
-// Dreamcast's kNumArtifacts is RoE's 127, and the random map generator's
-// Rust crates import ARTIFACT_COUNT.
+// same style. kNumArtifacts counts Complete's 144: Dreamcast's enumerator
+// of that name is RoE's 127, and the Loki map editor's asserts spell the
+// same name for its 144 (the editor's copy in editor/GameMap.h retired),
+// as kNumCreatureTypes and kNumHeroes carry Complete's counts.
 enum TArtifact {
     eArtifactNone = -1,
     // Retail witness: hero::TransferArtifacts (0x4e23d0) refuses to move
@@ -169,7 +170,7 @@ enum TArtifact {
     eArtifactRingOfLife = 0x5f,
     eArtifactVialOfLifeblood = 0x60,
     eArtifactElixirOfLife = 0x83,
-    ARTIFACT_COUNT = 144,
+    kNumArtifacts = 144,
     eArtifactNecklaceOfSwiftness = 0x61,
     eArtifactCapeOfVelocity = 0x63,
     // The ONE artifact hero::get_spell_level (0x4e5080) and
@@ -279,7 +280,7 @@ enum TArtifact {
     eArtifactStatueOfLegion = 133,
     eArtifactAdmiralsHat = 136,
     // The ids no consumer above had named; with them TArtifact holds
-    // every id below ARTIFACT_COUNT. Dreamcast TArtifact names 0..126
+    // every id below kNumArtifacts. Dreamcast TArtifact names 0..126
     // (eArtifactCentaursAxe = 7 .. eArtifactEndlessPurseOfGold = 117,
     // with Inexhaustable for 112 and 114); the spellings are NH3API's,
     // as above, and NH3API alone names Complete's 138 and 140..143.
@@ -330,6 +331,17 @@ enum TArtifact {
     eArtifactDiplomatsSuit = 141,
     eArtifactMiredInNeutrality = 142,
     eArtifactIronfistOfTheOgre = 143
+};
+
+// The artifacts the earlier editions know: Restoration of Erathia's ids end
+// at eArtifactVialOfDragonBlood (Dreamcast's kNumArtifacts, 127) and
+// Armageddon's Blade's before the first SoD combination artifact. The map
+// editor's artifact lists, victory conditions and monster treasure stop at
+// these for older maps, the campaign editor's crossover planes for older
+// campaign files, and the random map generator for AB maps.
+enum {
+    kNumRoEArtifacts = eArtifactVialOfDragonBlood,
+    kNumABArtifacts = eArtifactAngelicAlliance
 };
 
 #endif // HOMM3_ARTIFACT_TYPE_H

@@ -5105,7 +5105,7 @@ bool game::loadMap(TAbstractFile* mapFile)
     }
 
     int artifact;
-    for (artifact = 0; artifact < ARTIFACT_COUNT; ++artifact) {
+    for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
         m_artifactDisabled[artifact] = akArtifactTraits[artifact].m_disabled;
     }
 
@@ -5115,18 +5115,18 @@ bool game::loadMap(TAbstractFile* mapFile)
         } else {
             artifact = 129;
         }
-        for (; artifact < ARTIFACT_COUNT; ++artifact) {
+        for (; artifact < kNumArtifacts; ++artifact) {
             m_artifactDisabled[artifact] = 1;
         }
     }
 
     if (m_mapHeader.m_version != MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        std::bitset<ARTIFACT_COUNT> disabledArtifacts;
+        std::bitset<kNumArtifacts> disabledArtifacts;
         if (m_mapHeader.m_version != MAP_FORMAT_ARMAGEDDONS_BLADE) {
-            std::bitset<ARTIFACT_COUNT> serializedArtifacts = readPackedBits<ARTIFACT_COUNT>(mapFile);
+            std::bitset<kNumArtifacts> serializedArtifacts = readPackedBits<kNumArtifacts>(mapFile);
             disabledArtifacts = serializedArtifacts;
         } else {
-            for (artifact = 0; artifact < ARTIFACT_COUNT; ++artifact) {
+            for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
                 bool isComboArtifact = akArtifactTraits[artifact].m_comboType != -1;
                 disabledArtifacts[artifact] = isComboArtifact;
             }
@@ -5134,11 +5134,11 @@ bool game::loadMap(TAbstractFile* mapFile)
             std::bitset<129> serializedArtifacts = readPackedBits<129>(mapFile);
             std::copy(bitset_iterator<129>(serializedArtifacts, 0),
                       bitset_iterator<129>(serializedArtifacts, 129),
-                      bitset_iterator<ARTIFACT_COUNT>(disabledArtifacts, 0));
+                      bitset_iterator<kNumArtifacts>(disabledArtifacts, 0));
         }
 
-        std::transform(m_artifactDisabled, m_artifactDisabled + ARTIFACT_COUNT,
-                       bitset_iterator<ARTIFACT_COUNT>(disabledArtifacts, 0),
+        std::transform(m_artifactDisabled, m_artifactDisabled + kNumArtifacts,
+                       bitset_iterator<kNumArtifacts>(disabledArtifacts, 0),
                        m_artifactDisabled, std::logical_or<unsigned char>());
     }
 
@@ -5148,7 +5148,7 @@ bool game::loadMap(TAbstractFile* mapFile)
 
         for (int spell = 0; spell < hero::NUM_SPELLS; ++spell) {
             if (serializedSpells[spell]) {
-                for (artifact = 0; artifact < ARTIFACT_COUNT; ++artifact) {
+                for (artifact = 0; artifact < kNumArtifacts; ++artifact) {
                     if (akArtifactTraits[artifact].m_givesSpells) {
                         m_artifactDisabled[artifact] =
                             m_artifactDisabled[artifact]
@@ -7819,7 +7819,7 @@ TArtifact game::getRandomArtifactId(int artifactClass)
 
     totalInClass = 0;
     unallocatedInClass = 0;
-    for (i = 0; i < ARTIFACT_COUNT; ++i) {
+    for (i = 0; i < kNumArtifacts; ++i) {
         if (!akArtifactTraits[i].m_disabled
             && (akArtifactTraits[i].m_class & artifactClass)) {
             ++totalInClass;
@@ -7831,7 +7831,7 @@ TArtifact game::getRandomArtifactId(int artifactClass)
     curCount = 0;
     if (unallocatedInClass) {
         x = random(0, unallocatedInClass - 1);
-        for (i = 0; i < ARTIFACT_COUNT; ++i) {
+        for (i = 0; i < kNumArtifacts; ++i) {
             if (!akArtifactTraits[i].m_disabled
                 && (akArtifactTraits[i].m_class & artifactClass)
                 && !m_artifactUsed[i]) {
@@ -7844,7 +7844,7 @@ TArtifact game::getRandomArtifactId(int artifactClass)
         return TArtifact(i);
     } else {
         curCount = 0;
-        for (i = 0; i < ARTIFACT_COUNT; ++i) {
+        for (i = 0; i < kNumArtifacts; ++i) {
             if (!akArtifactTraits[i].m_disabled
                 && (akArtifactTraits[i].m_class & artifactClass)) {
                 m_artifactUsed[i] = m_artifactDisabled[i];

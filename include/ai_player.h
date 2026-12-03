@@ -287,7 +287,7 @@ public:
 
 // Dreamcast names this table `const_artifact_effects`; retail indexes the
 // 144 vector objects directly with a 16-byte stride.
-extern std::vector<type_artifact_effect*> g_constArtifactEffects[ARTIFACT_COUNT];
+extern std::vector<type_artifact_effect*> g_constArtifactEffects[kNumArtifacts];
 
 // Complete's 0x63ac7c sentinel stream selects the concrete effect class
 // created for each artifact. The numeric order is retail's jump table at

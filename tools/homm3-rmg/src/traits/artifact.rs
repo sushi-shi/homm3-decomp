@@ -10,7 +10,7 @@ impl ArtifactId {
     #[must_use]
     pub fn parse(value: i32) -> Option<Self> {
         let value = u8::try_from(value).ok()?;
-        (i32::from(value) < raw::ARTIFACT_COUNT).then_some(Self(value))
+        (i32::from(value) < raw::kNumArtifacts).then_some(Self(value))
     }
     /// Native table and serialized index.
     #[must_use]
@@ -19,9 +19,9 @@ impl ArtifactId {
     }
     /// Every Complete-era artifact in table order.
     pub fn all() -> impl Iterator<Item = Self> {
-        const { assert!(0 < raw::ARTIFACT_COUNT && raw::ARTIFACT_COUNT <= 1 << u8::BITS) };
+        const { assert!(0 < raw::kNumArtifacts && raw::kNumArtifacts <= 1 << u8::BITS) };
         #[allow(clippy::cast_sign_loss)]
-        (0..=u8::MAX).map(Self).take(raw::ARTIFACT_COUNT as usize)
+        (0..=u8::MAX).map(Self).take(raw::kNumArtifacts as usize)
     }
 }
 
@@ -84,7 +84,7 @@ impl ArtifactTraits {
 
 /// Fixed artifact table; parsing does not copy names, descriptions or prices.
 #[derive(Clone, Debug)]
-pub struct ArtifactCatalog([ArtifactTraits; raw::ARTIFACT_COUNT as usize]);
+pub struct ArtifactCatalog([ArtifactTraits; raw::kNumArtifacts as usize]);
 impl ArtifactCatalog {
     /// Parse the rows consumed by the native artifact loader.
     ///

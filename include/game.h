@@ -1069,8 +1069,8 @@ public:
     // the caller's player position through Dinkumware bitset::test(), and
     // the hero-placement path sets the same bit through bitset::set().
     std::bitset<NUM_PLAYERS> m_heroPoolMap[kNumHeroes];  // +0x4dfb4
-    unsigned char m_artifactUsed[ARTIFACT_COUNT];
-    unsigned char m_artifactDisabled[ARTIFACT_COUNT];
+    unsigned char m_artifactUsed[kNumArtifacts];
+    unsigned char m_artifactDisabled[kNumArtifacts];
 
     // Before normalization (Dreamcast): InfoFlags.
     unsigned char InfoFlags[32];

@@ -149,7 +149,7 @@ DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[7][4] = {
 // the narrow plane below it.
 static const int g_campaignVersionWideArtifacts = 6;
 static const int g_crossoverCreatureBits = kNumCreatureTypes;
-static const int g_crossoverArtifactBits = ARTIFACT_COUNT;
+static const int g_crossoverArtifactBits = kNumArtifacts;
 static const int g_crossoverLegacyArtifactBits = 129;
 
 static const int g_crossoverPrimaryArtifactSlots = 16;

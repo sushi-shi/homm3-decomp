@@ -2596,7 +2596,7 @@ void philAI::getTurnAIVars(int whichPlayer)
     long artifactCount = 0;
     long totalArtifactValue = 0;
     for (int artifactId = eArtifactFirstAidTent + 1;
-         artifactId < ARTIFACT_COUNT; ++artifactId) {
+         artifactId < kNumArtifacts; ++artifactId) {
         if (!akArtifactTraits[artifactId].m_disabled) {
             ++artifactCount;
             // The loop walks ordinal storage; type_artifact consumes the

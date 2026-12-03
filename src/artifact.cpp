@@ -54,7 +54,7 @@ static const int g_spellGivingArtifacts[9] = {
 // becomes a compact slot-class index; its old constructor is not a Windows
 // source claim. The two recipe/mask cinits below are separate table owners.
 DATA(0x006939f8)
-static TArtifactTraits g_artifactTraitsStorage[ARTIFACT_COUNT];
+static TArtifactTraits g_artifactTraitsStorage[kNumArtifacts];
 
 // Dreamcast original: aArtifactSlotTraitsImp, mangled in this file's
 // anonymous namespace without `static`
@@ -86,9 +86,9 @@ static std::bitset<kNumArtifactSlots + 1> makeArtifactSlotMask(unsigned count, .
 
 VA(0x0044c830, 0x122)
 MAC_ADDRESS(0x05a610, 0xfc)
-static std::bitset<ARTIFACT_COUNT> makeArtifactComponentMask(unsigned count, ...)
+static std::bitset<kNumArtifacts> makeArtifactComponentMask(unsigned count, ...)
 {
-    std::bitset<ARTIFACT_COUNT> mask;
+    std::bitset<kNumArtifacts> mask;
     va_list components;
     va_start(components, count);
     try {
@@ -235,7 +235,7 @@ DATA(0x00660b64)
 const TArtifactSlotTraits (&akArtifactSlotTraits)[19] = g_artifactSlotTraitsStorage;
 
 DATA(0x00660b68)
-const TArtifactTraits (&akArtifactTraits)[ARTIFACT_COUNT] = g_artifactTraitsStorage;
+const TArtifactTraits (&akArtifactTraits)[kNumArtifacts] = g_artifactTraitsStorage;
 
 DATA(0x00660b6c)
 const TCombinationArtifact* g_combinationArtifacts = g_combinationArtifactTable;
@@ -311,7 +311,7 @@ bool InitializeArtifactTraitsTable()
 
         unsigned stringBytes = 0;
         int id;
-        for (id = 0; id < ARTIFACT_COUNT; ++id) {
+        for (id = 0; id < kNumArtifacts; ++id) {
             const char* name = traitsSheet->GetSpreadsheet(id + 2, 0);
             const char* description = traitsSheet->GetSpreadsheet(id + 2, 22);
             stringBytes += strlen(description) + strlen(name) + 2;
@@ -333,7 +333,7 @@ bool InitializeArtifactTraitsTable()
 
         char* destination = artifactStrings.get();
         int row = 2;
-        for (id = 0; id < ARTIFACT_COUNT; ++id) {
+        for (id = 0; id < kNumArtifacts; ++id) {
             const TSpreadsheetResource::TStringVector& values =
                 traitsSheet->GetRow(row);
             TArtifactTraits& traits = g_artifactTraitsStorage[id];
@@ -372,8 +372,8 @@ bool InitializeArtifactTraitsTable()
             g_artifactTraitsStorage[combination.m_artifactId];
         assembled.m_comboType = combo;
         assembled.m_cost = 0;
-        TConstBitsetIterator<ARTIFACT_COUNT> current(combination.m_components, 0);
-        TConstBitsetIterator<ARTIFACT_COUNT> end(combination.m_components, ARTIFACT_COUNT);
+        TConstBitsetIterator<kNumArtifacts> current(combination.m_components, 0);
+        TConstBitsetIterator<kNumArtifacts> end(combination.m_components, kNumArtifacts);
         for (; (current = std::find_if(current, end,
                     std::bind2nd(std::not_equal_to<bool>(), false))) != end;
              ++current) {
@@ -429,7 +429,7 @@ DC_ADDRESS(0x050058, 0x7ba)
 static inline void InitializeArtifactTraits(int id,
     const TSpreadsheetResource::TStringVector& resource)
 {
-    assert(id >= 0 && id < ARTIFACT_COUNT);
+    assert(id >= 0 && id < kNumArtifacts);
     assert(resource.size() >= 23);
     TArtifactTraits& traits = g_artifactTraitsStorage[id];
     std::bitset<kNumArtifactSlots + 1> allowableSlots;

@@ -1177,7 +1177,7 @@ mod tests {
         use crate::{request::Levels, traits::ArtifactCatalog};
         let artifact_bytes = format!(
             "header\r\nheader\r\n{}",
-            format!("{}\r\n", "\t".repeat(22)).repeat(raw::ARTIFACT_COUNT as usize)
+            format!("{}\r\n", "\t".repeat(22)).repeat(raw::kNumArtifacts as usize)
         );
         let artifacts = ArtifactCatalog::parse(artifact_bytes.as_bytes()).unwrap();
         let rules = rules();
@@ -1266,7 +1266,7 @@ mod tests {
         let blank = format!("{}\r\n", "\t".repeat(22));
         let artifact_bytes = format!(
             "header\r\nheader\r\n{}",
-            blank.repeat(raw::ARTIFACT_COUNT as usize)
+            blank.repeat(raw::kNumArtifacts as usize)
         );
         let mut rows = required_rows();
         rows.push(row("seer.def", raw::SEER, 0));

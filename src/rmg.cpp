@@ -367,7 +367,7 @@ enum ERmgRoadTypeCount {
 
 // Artifact ids an AB map knows: it ends before the SoD combination artifacts.
 enum ERmgArtifactCount {
-    RMG_AB_ARTIFACT_COUNT = eArtifactAngelicAlliance
+    RMG_AB_ARTIFACT_COUNT = kNumABArtifacts
 };
 
 // Quest zone ranking. A zone's score is its connection distance from the
@@ -10994,8 +10994,8 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     memset(reserved, 0, sizeof(reserved));
     outfile->write(reserved, sizeof(reserved));
 
-    std::bitset<ARTIFACT_COUNT> disabledArtifacts;
-    for (int artifactIndex = 0; artifactIndex < ARTIFACT_COUNT; ++artifactIndex) {
+    std::bitset<kNumArtifacts> disabledArtifacts;
+    for (int artifactIndex = 0; artifactIndex < kNumArtifacts; ++artifactIndex) {
         disabledArtifacts[artifactIndex] =
             akArtifactTraits[artifactIndex].m_comboType != -1;
     }
@@ -11009,8 +11009,8 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     } else if (m_mapVersion >= 1) {
         std::bitset<129> legacyDisabledArtifacts;
         std::copy(
-            bitset_iterator<ARTIFACT_COUNT>(disabledArtifacts, 0),
-            bitset_iterator<ARTIFACT_COUNT>(disabledArtifacts, 0) + 129,
+            bitset_iterator<kNumArtifacts>(disabledArtifacts, 0),
+            bitset_iterator<kNumArtifacts>(disabledArtifacts, 0) + 129,
             bitset_iterator<129>(legacyDisabledArtifacts, 0));
 
         writePackedBits(outfile, legacyDisabledArtifacts);
@@ -11381,7 +11381,7 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
     int index;
     // Only treasure-class artifacts (retail tests bit 2 at 0x54b4db and
     // 0x54b536).
-    for (index = 0; index < ARTIFACT_COUNT; ++index) {
+    for (index = 0; index < kNumArtifacts; ++index) {
         if (!akArtifactTraits[index].m_disabled && !m_usedQuestArtifacts[index]
             && (akArtifactTraits[index].m_class & ArtifactClassTreasure)) {
             ++available;
@@ -11392,7 +11392,7 @@ unsigned char type_random_map_generator::placeSeerHutForArtifact(t_quest_artifac
     if (!available)
         return 0;
     int selected = rand() % available;
-    for (index = 0; index < ARTIFACT_COUNT; ++index) {
+    for (index = 0; index < kNumArtifacts; ++index) {
         if (!akArtifactTraits[index].m_disabled && !m_usedQuestArtifacts[index]
             && (akArtifactTraits[index].m_class & ArtifactClassTreasure)
             && selected-- <= 0)
@@ -11737,7 +11737,7 @@ bool type_random_map_generator::hasRequiredPrototypes() const
     if (prototypes[SEER].size()) {
         if (!hasRmgSelectablePrototype(prototypes[RANDOM_ARTIFACT], 0, eTerrainDirt))
             return false;
-        for (s32 artifact = eArtifactSpellbook; artifact < ARTIFACT_COUNT; ++artifact) {
+        for (s32 artifact = eArtifactSpellbook; artifact < kNumArtifacts; ++artifact) {
             if (isRmgQuestArtifactEligible(artifact)
                 && findRmgPrototypeSubtypeIndex(prototypes[ARTIFACT], artifact)
                     == prototypes[ARTIFACT].size())

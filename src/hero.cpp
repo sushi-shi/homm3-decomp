@@ -1547,9 +1547,9 @@ void hero::updateSpellList()
                 }
                 int comboType = akArtifactTraits[artifactId].m_comboType;
                 if (comboType != -1) {
-                    const std::bitset<ARTIFACT_COUNT>& components =
+                    const std::bitset<kNumArtifacts>& components =
                         g_combinationArtifacts[comboType].m_components;
-                    for (int component = 0; component < ARTIFACT_COUNT; component++) {
+                    for (int component = 0; component < kNumArtifacts; component++) {
                         if (components.test(component) &&
                             akArtifactTraits[component].m_givesSpells) {
                             std::bitset<NUM_SPELLS> granted = markArtifactSpells(component);
@@ -2809,7 +2809,7 @@ MAC_ADDRESS(0x0f83ec, 0xc8)
 // proxy/set boundary; giveArtifact changes from 95.9069% to 95.3968%.
 unsigned char hero::hasCombinationArtifactComponents(int combination)
 {
-    std::bitset<ARTIFACT_COUNT> missingComponents =
+    std::bitset<kNumArtifacts> missingComponents =
         g_combinationArtifacts[combination].m_components;
     for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
         int artifactId = getArtifact(TArtifactSlot(slot)).type;
@@ -2823,7 +2823,7 @@ VA(0x004dbf30, 0x133)
 MAC_ADDRESS(0x0f84b4, 0x184)
 unsigned char hero::assembleCombinationArtifact(int combination, long slot)
 {
-    std::bitset<ARTIFACT_COUNT> components =
+    std::bitset<kNumArtifacts> components =
         g_combinationArtifacts[combination].m_components;
     if (slot != -1) {
         components[getArtifact(TArtifactSlot(slot)).type] = false;
@@ -2856,9 +2856,9 @@ void hero::disassembleCombinationArtifact(long slot)
         akArtifactTraits[equipped[slot].type].m_comboType;
     removeArtifact(slot);
 
-    const std::bitset<ARTIFACT_COUNT>& components =
+    const std::bitset<kNumArtifacts>& components =
         g_combinationArtifacts[combination].m_components;
-    for (int artifactId = 0; artifactId < ARTIFACT_COUNT; artifactId++) {
+    for (int artifactId = 0; artifactId < kNumArtifacts; artifactId++) {
         if (components.test(artifactId)) {
             // Complete enumerates all 144 component bits, beyond DC's 128 artifact ids; each set bit becomes a typed artifact record.
             type_artifact artifact(static_cast<TArtifact>(artifactId) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */);
@@ -4817,7 +4817,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                         for (; src != m_artifactSlotCounts + 15; ++dst, ++src)
                             *dst = *src;
 
-                        const std::bitset<ARTIFACT_COUNT>& components =
+                        const std::bitset<kNumArtifacts>& components =
                             g_combinationArtifacts[combination].m_components;
                         bool keptSlot = false;
                         bool slotFits = true;
@@ -4854,7 +4854,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                                 break;
                             }
                             counts[componentClass]++;
-                        } while (++component < ARTIFACT_COUNT);
+                        } while (++component < kNumArtifacts);
                         if (!slotFits)
                             skipSlot = true;
                     }
@@ -4939,10 +4939,10 @@ bool hero::equipArtifact(const type_artifact& artifact, long slot)
     int combinationIndex =
         akArtifactTraits[artifact.type].m_comboType;
     if (combinationIndex != -1) {
-        const std::bitset<ARTIFACT_COUNT>& components =
+        const std::bitset<kNumArtifacts>& components =
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
-        for (int component = 0; component < ARTIFACT_COUNT; component++) {
+        for (int component = 0; component < kNumArtifacts; component++) {
             if (components.test(component)) {
                 for (int skill = 0; skill < kNumPrimarySkills; skill++)
                     adjustPrimarySkill(skill,
@@ -4994,10 +4994,10 @@ void hero::removeArtifact(long slot)
     int combinationIndex =
         akArtifactTraits[artifact.type].m_comboType;
     if (combinationIndex != -1) {
-        const std::bitset<ARTIFACT_COUNT>& components =
+        const std::bitset<kNumArtifacts>& components =
             g_combinationArtifacts[combinationIndex].m_components;
         bool keptSlot = false;
-        for (int component = 0; component < ARTIFACT_COUNT; component++) {
+        for (int component = 0; component < kNumArtifacts; component++) {
             if (components.test(component)) {
                 for (int skill = 0; skill < kNumPrimarySkills; skill++)
                     adjustPrimarySkill(skill,

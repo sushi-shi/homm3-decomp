@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 
+#include "artifact_type.h"
 #include "gameversion.h"
 #include "secondaryskill.h"
 #include "terrain_type.h"
@@ -70,17 +71,9 @@ class TWitchHut;
 
 typedef unsigned int TMapLayerObjectID;
 
-// The artifacts a map may disable: the properties' mask is five dwords
-// (h3maped 0x429d07 copies it whole).
-enum { kNumArtifacts = 144 };
+// The artifacts a map may disable are TArtifact's kNumArtifacts: the
+// properties' mask is five dwords (h3maped 0x429d07 copies it whole).
 
-// The artifacts the earlier editions offer: the artifact lists of the map
-// specifications, the victory conditions and the monster treasure stop at
-// these for Restoration of Erathia and Armageddon's Blade maps.
-enum {
-    kNumRoEArtifacts = 127,
-    kNumABArtifacts = 129
-};
 
 // A rumor: a name and a text of at most s_kMaxTextLen characters, either
 // both empty or both with something besides white space. The rumor

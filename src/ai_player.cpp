@@ -4496,7 +4496,7 @@ long aiValueOfObservatory(type_point origin, long playerId, long range)
 // it between aiValueOfObservatory and the artifact-effect classes: VC6 emits
 // a dynamic initializer where its object is defined.
 DATA(0x00692e18)
-std::vector<type_artifact_effect*> g_constArtifactEffects[ARTIFACT_COUNT];
+std::vector<type_artifact_effect*> g_constArtifactEffects[kNumArtifacts];
 
 VA_COMPGEN(0x004324b0, 0x18, DEFAULT_CTOR_CLOSURE, type_artifact_effect)
 
@@ -5106,9 +5106,9 @@ long aiGetValueOfArtifact(type_artifact artifact, const hero* owner, unsigned ch
 
     int combination = akArtifactTraits[artifact.type].m_comboType;
     if (combination != -1) {
-        const std::bitset<ARTIFACT_COUNT>& components =
+        const std::bitset<kNumArtifacts>& components =
             g_combinationArtifacts[combination].m_components;
-        for (int component = 0; component < ARTIFACT_COUNT; ++component) {
+        for (int component = 0; component < kNumArtifacts; ++component) {
             if (components[component]) {
                 std::vector<type_artifact_effect*>::iterator effect =
                     g_constArtifactEffects[component].begin();
@@ -5764,7 +5764,7 @@ DC_ADDRESS(0x037c70, 0xbc)
 MAC_ADDRESS(0x039688, 0x88)
 void aiShutDown()
 {
-    for (int i = 0; i < ARTIFACT_COUNT; ++i) {
+    for (int i = 0; i < kNumArtifacts; ++i) {
         for (unsigned int j = 0; j < g_constArtifactEffects[i].size(); ++j)
             delete g_constArtifactEffects[i][j];
         g_constArtifactEffects[i].clear();
