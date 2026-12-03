@@ -1216,8 +1216,8 @@ bool advManager::giveBlackBoxReward(const char* text, hero* currentHero,
     }
 
     for (i = 0; i < blackBox->SecondarySkills.size(); i++) {
-        TSecondarySkill skill = blackBox->SecondarySkills[i].m_type;
-        TSkillMastery level = blackBox->SecondarySkills[i].m_level;
+        TSecondarySkill skill = blackBox->SecondarySkills[i].type;
+        TSkillMastery level = blackBox->SecondarySkills[i].level;
         unsigned char skillGiven = 0;
         if (currentHero->SSLevel[skill] == 0
             && currentHero->numSSs < kNumSecSkillsPerHero) {

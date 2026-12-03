@@ -1068,8 +1068,8 @@ static inline int valueOfBlackBox(const hero* currentHero, NewmapCell* cell)
          secondaryIndex < blackBox->SecondarySkills.size();
          ++secondaryIndex) {
         TSecondarySkill skill =
-            blackBox->SecondarySkills[secondaryIndex].m_type;
-        int level = blackBox->SecondarySkills[secondaryIndex].m_level;
+            blackBox->SecondarySkills[secondaryIndex].type;
+        int level = blackBox->SecondarySkills[secondaryIndex].level;
         if (currentHero->getSecondarySkill(skill) == 0
             && currentHero->numSSs < kNumSecSkillsPerHero)
             value += level * primarySkillValue;

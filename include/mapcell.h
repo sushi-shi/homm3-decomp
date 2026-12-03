@@ -628,8 +628,8 @@ SIZE(TreasureData, 0x4c);
 // loadBlackBox widens each serialized byte into its four-byte enum slot.
 struct SecondarySkillData {
 public:
-    TSecondarySkill m_type;
-    TSkillMastery m_level;
+    TSecondarySkill type;
+    TSkillMastery level;
 };
 SIZE(SecondarySkillData, 8);
 

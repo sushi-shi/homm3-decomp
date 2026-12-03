@@ -1674,13 +1674,13 @@ int NewfullMap::readBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
                 return -1;
             // Mac 0x121b14..0x121b68 directly stores each decoded enum word.
             int skillType = charBuffer;
-            thisBox.SecondarySkills[x].m_type =
+            thisBox.SecondarySkills[x].type =
                 H3_ENUM_DECODE(TSecondarySkill, skillType);
             count = infile->read(&charBuffer, sizeof(charBuffer));
             if (count < sizeof(charBuffer))
                 return -1;
             int skillLevel = charBuffer;
-            thisBox.SecondarySkills[x].m_level =
+            thisBox.SecondarySkills[x].level =
                 H3_ENUM_DECODE(TSkillMastery, skillLevel);
         }
     }
@@ -1856,10 +1856,10 @@ int NewfullMap::saveBlackBox(TAbstractFile* outfile, BlackBoxData* thisBox)
     if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
         return -1;
     for (i = 0; i < thisBox->SecondarySkills.size(); ++i) {
-        value = thisBox->SecondarySkills[i].m_type;
+        value = thisBox->SecondarySkills[i].type;
         if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
             return -1;
-        value = thisBox->SecondarySkills[i].m_level;
+        value = thisBox->SecondarySkills[i].level;
         if (static_cast<unsigned>(outfile->write(&value, 1)) < 1)
             return -1;
     }
@@ -2006,12 +2006,12 @@ int NewfullMap::loadBlackBox(TAbstractFile* infile, BlackBoxData& thisBox,
         if (count < sizeof(charBuffer))
             return -1;
         // Mac 0x12298c..0x1229d8 stores enum words directly after each read.
-        thisBox.SecondarySkills[x].m_type =
+        thisBox.SecondarySkills[x].type =
             H3_ENUM_DECODE(TSecondarySkill, charBuffer);
         count = infile->read(&charBuffer, sizeof(charBuffer));
         if (count < sizeof(charBuffer))
             return -1;
-        thisBox.SecondarySkills[x].m_level =
+        thisBox.SecondarySkills[x].level =
             H3_ENUM_DECODE(TSkillMastery, charBuffer);
     }
 
