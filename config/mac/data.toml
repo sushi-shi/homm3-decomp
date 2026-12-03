@@ -69,7 +69,7 @@ evidence="TOC 1+0x2c00; four 24-byte context rows, initialized by code 0x154af4;
 
 [[data]]
 retail_va=0x00697738
-source="src/hero.cpp"
+source="src/global.cpp"
 declaration_only=true
 mac_section=1
 mac_offset=0x527d3c

@@ -759,7 +759,7 @@ void TRmgMapItem::clear()
 // callers and /OPT:REF drops the unreferenced body, so retail has no bytes
 // for it. Mac stores its fourth argument as the level count; all callers
 // pass 1 through the default.
-MAC_ADDRESS(0x22d320, 0x74)
+MAC_ADDRESS(0x22d320, 0x2c)
 type_random_map::type_random_map(TRmgMapItem* items, int width, int height, int levels)
 {
     m_mapItems = items;
