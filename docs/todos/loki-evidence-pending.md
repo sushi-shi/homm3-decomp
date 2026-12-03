@@ -317,7 +317,7 @@ are image VAs; scores are CUR from full builds.
 
 - **`DisplayLCWinLoss` (0x4f2960), 81.85:** Loki 0x081371d0 (callers
   `CheckEndGame`, `HandlePlayerLost`) keeps `SendPlayerLost` out of line
-  (0x08136288) and expands `onSameTeam` and `getTown`, as the source does.
+  (0x08136288) and expands `OnSameTeam` and `GetTown`, as the source does.
   Its `CheckEndGame` (0x0813745c) keeps `check_player_loss` and `GetEnemyCount`
   as calls (0x08135c80, 0x08137090).
 - **`hero::initialize(short)` (0x4d8720):** probable Loki body 0x0811e464
@@ -346,7 +346,7 @@ values. Normal-form similarity, compiled against Loki:
 - **`CAdventurMapChatEdit::sendChat`, 98.92:** only `m_parentWindow` (+0x28
   against +0x2c) and the `setFocus` slot (0x64 against 0x6c) differ; the
   Windows wall (77.17) is the Dinkumware string site, outside Loki's reach.
-- **`game::setupPuzzlePieces`, 96.47; `type_dialog_icon::set`, 95.90;
+- **`game::SetupPuzzlePieces`, 96.47; `type_dialog_icon::set`, 95.90;
   `TRecruitWindow::TRecruitWindow`, 94.09; `TSystemOptionsWindow`, 90.34;
   `combatManager::ValidSpellTarget`, 90.54:** control flow and call sets
   equal; layout, constants and (ValidSpellTarget) RoE's `bool` final
@@ -374,7 +374,7 @@ setup) is wrong and has no candidate yet.
 
 ### Not paired yet
 
-`game::loadMap`, `hero::initialize(const HeroExtra*)`, `AI_choose_destination`
+`game::LoadMap`, `hero::initialize(const HeroExtra*)`, `AI_choose_destination`
 and `GiveBlackBoxReward` have no reliable pair (best call-sequence candidates:
-none for loadMap, 0x080e8964 for GiveBlackBoxReward with 27 of 86 paired
+none for LoadMap, 0x080e8964 for GiveBlackBoxReward with 27 of 86 paired
 callees in order).

@@ -199,13 +199,13 @@ void initialize_creature_bank(type_creature_bank& bank,
 
     int drawn;
     for (drawn = 0; drawn < level->m_relicArtifacts; ++drawn)
-        bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassRelic));
+        bank.artifacts.push_back(gpGame->GetRandomArtifactId(ArtifactClassRelic));
     for (drawn = 0; drawn < level->m_majorArtifacts; ++drawn)
-        bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassMajor));
+        bank.artifacts.push_back(gpGame->GetRandomArtifactId(ArtifactClassMajor));
     for (drawn = 0; drawn < level->m_minorArtifacts; ++drawn)
-        bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassMinor));
+        bank.artifacts.push_back(gpGame->GetRandomArtifactId(ArtifactClassMinor));
     for (drawn = 0; drawn < level->m_treasureArtifacts; ++drawn)
-        bank.artifacts.push_back(gpGame->getRandomArtifactId(ArtifactClassTreasure));
+        bank.artifacts.push_back(gpGame->GetRandomArtifactId(ArtifactClassTreasure));
 
     long slot = 0;
     switch (bank.guards.GetNumArmies()) {

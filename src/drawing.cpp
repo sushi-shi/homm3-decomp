@@ -1846,7 +1846,7 @@ void combatManager::CycleCombatScreen()
         } else if (cmbtHeroFrameType[side] == chs_stand
                    && !DohPlayedThisRound[side] && PlayDoh[side]) {
             int player = iPlayer[currControl];
-            if (player != -1 && gpGame->isLocalHuman(player)) {
+            if (player != -1 && gpGame->IsLocalHuman(player)) {
                 PlayYeah[side] = 0;
                 PlayDoh[side] = 0;
                 DohPlayedThisRound[side] = 1;
@@ -1863,7 +1863,7 @@ void combatManager::CycleCombatScreen()
         } else if (cmbtHeroFrameType[side] == chs_stand
                    && !YeahPlayedThisRound[side] && PlayYeah[side]) {
             int player = iPlayer[currControl];
-            if (player != -1 && gpGame->isLocalHuman(player)) {
+            if (player != -1 && gpGame->IsLocalHuman(player)) {
                 PlayYeah[side] = 0;
                 PlayDoh[side] = 0;
                 YeahPlayedThisRound[side] = 1;

@@ -257,7 +257,7 @@ bool combatManager::AICheckRetreat()
     playerData* player = &gpGame->player[Heroes[currControl]->playerOwner];
     long numTowns = player->numTowns;
     for (long i = 0; i < numTowns; i++) {
-        town* currentTown = gpGame->getTown(player->towns[i]);
+        town* currentTown = gpGame->GetTown(player->towns[i]);
         if (currentTown->HasBuilding(TAVERN_ID, true)) {
             count++;
             if (combatTown == currentTown)
@@ -2393,7 +2393,7 @@ bool combatManager::DoSpellAI()
     if (get_current_army()->Is(creatureSiegeWeapon))
         return false;
     if (iPlayer[currControl] >= 0
-        && gpGame->isHuman(iPlayer[currControl])
+        && gpGame->IsHuman(iPlayer[currControl])
         && !((autoCombatOn || g_goSolo)
              && gConfig.AutoSpells)
         && !IsQuickCombat())

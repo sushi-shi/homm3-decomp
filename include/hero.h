@@ -522,7 +522,7 @@ public:
     // moraleBonus/luckBonus: ApplyBattleWinTemps clears every one
     // of them together with the two bonuses, and the morale and luck
     // descriptions print a line per set bit. The well mark lasts the
-    // day and the stables mark the week (game::perDay, game::perWeek).
+    // day and the stables mark the week (game::PerDay, game::PerWeek).
     enum EHeroFlags {
         HERO_FLAG_VISITED_MAGIC_WELL = 0x1,
         HERO_FLAG_VISITED_STABLES = 0x2,
@@ -545,8 +545,8 @@ public:
         // Set by deallocate on a hero who retreated or surrendered into
         // the tavern: he keeps his spent mana and movement, and the
         // weekly tavern refresh leaves him in his slot. Cleared when
-        // the owner's turn comes round (game::nextPlayer) and by
-        // game::perDay.
+        // the owner's turn comes round (game::NextPlayer) and by
+        // game::PerDay.
         HERO_FLAG_FLED_TO_TAVERN = 0x20000,
         HERO_FLAG_IN_BOAT = 0x40000,
         HERO_FLAG_VISITED_SIRENS = 0x100000,

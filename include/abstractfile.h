@@ -31,7 +31,7 @@ public:
 // The rmg record writers (78 braced fields) and the seer-hut quest writers
 // (7) were such braced scopes: each is byte-identical as a writeValue call,
 // where merely dropping the braces moves bytes.
-// town::save, SavedGameHeader::save, and the NewSMapHeader and mapcell
+// town::save, SavedGameHeader::Save, and the NewSMapHeader and mapcell
 // readers still stage by hand, and several of them sit below 100%
 // on frame-size residuals. Check each against its own retail bytes before
 // converting - a staging local that is genuinely two distinct variables

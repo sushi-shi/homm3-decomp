@@ -74,7 +74,7 @@ public:
         void read(TAbstractFile* infile);
     };
 
-    // StartScenario passes this exact nested record to game::newMap.
+    // StartScenario passes this exact nested record to game::NewMap.
     struct ScenarioStruct {
         std::string m_name;
         int m_offset;

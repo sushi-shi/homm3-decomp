@@ -46,7 +46,7 @@ enum TVictoryConditionType {
 
 enum TLossConditionType {
     // LossConditionStruct initializes Type to -1, the validation clears a
-    // condition it cannot keep to -1 and NewSMapHeader::save writes no
+    // condition it cannot keep to -1 and NewSMapHeader::Save writes no
     // payload for it; a map or save stores the byte 0xff.
     eLCNone = -1,
     eLCLoseTown = 0,

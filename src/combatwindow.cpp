@@ -178,7 +178,7 @@ MAC_ADDRESS(0x081584, 0xb0)  // vtable slot + SendChat/IsMultiplayer
 void CCombatChatEdit::sendChat(const char* sChat, int toWho)
 {
     std::string chatString(sChat);
-    if (!gpGame->isMultiplayer()) {
+    if (!gpGame->IsMultiplayer()) {
         CheckCombatCheatCode(chatString);
     }
 

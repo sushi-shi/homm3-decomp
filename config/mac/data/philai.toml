@@ -70,7 +70,7 @@ mac_section = 1
 mac_offset = 0x432f4
 mac_size = 4
 sha256 = "a5e537813128ccca735d65a9027cd5057d164fc78f25e55128e17a501851d585"
-evidence = "Windows DATA 0x6783c8 is MAP_WIDTH. Mac convertObject loads TOC 1+0x76c -> initialized 72 at 1+0x432f4 into r28 and compares object x at +4 minus horizontal offset against that value at 0xe0f38..0xe0f4c. MoveHero multiplies the two equal dimensions, which does not establish their order."
+evidence = "Windows DATA 0x6783c8 is MAP_WIDTH. Mac ConvertObject loads TOC 1+0x76c -> initialized 72 at 1+0x432f4 into r28 and compares object x at +4 minus horizontal offset against that value at 0xe0f38..0xe0f4c. MoveHero multiplies the two equal dimensions, which does not establish their order."
 
 [[data]]
 retail_va = 0x006783cc
@@ -79,7 +79,7 @@ mac_section = 1
 mac_offset = 0x432f8
 mac_size = 4
 sha256 = "a5e537813128ccca735d65a9027cd5057d164fc78f25e55128e17a501851d585"
-evidence = "Windows DATA 0x6783cc is MAP_HEIGHT. Mac convertObject loads TOC 1+0x770 -> initialized 72 at 1+0x432f8 into r29 and compares object y at +5 minus vertical offset against that value at 0xe0f18..0xe0f2c. MoveHero multiplies the two equal dimensions, which does not establish their order."
+evidence = "Windows DATA 0x6783cc is MAP_HEIGHT. Mac ConvertObject loads TOC 1+0x770 -> initialized 72 at 1+0x432f8 into r29 and compares object y at +5 minus vertical offset against that value at 0xe0f18..0xe0f2c. MoveHero multiplies the two equal dimensions, which does not establish their order."
 
 [[data]]
 retail_va = 0x0069cca8
@@ -89,7 +89,7 @@ mac_section = 1
 mac_offset = 0x52c080
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Windows MoveHero passes DATA-claimed g_netLocalGamePos to isHumanAlly. Mac MoveHero loads TOC 1+0x624 -> zero-filled 1+0x52c080 at 0x140748 before the sole player-to-team lookup and isHumanTeam call."
+evidence = "Windows MoveHero passes DATA-claimed g_netLocalGamePos to is_human_ally. Mac MoveHero loads TOC 1+0x624 -> zero-filled 1+0x52c080 at 0x140748 before the sole player-to-team lookup and IsHumanTeam call."
 
 [[data]]
 retail_va = 0x00699268

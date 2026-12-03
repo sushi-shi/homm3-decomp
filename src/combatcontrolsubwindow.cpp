@@ -52,7 +52,7 @@ type_combat_sub_window::type_combat_sub_window(
     if (gamePos >= 0)
         background->SetPlayerPaletteColors(gamePos);
     else
-        background->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+        background->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(background);
 
     // The hotkeys are scancodes: S, R, O, A, C, W, then D and SPACE.
@@ -660,7 +660,7 @@ void TCombatCreatureSubWindow::Update(const army& info, const hero* owner)
     char buffer[64];
 
     m_backgroundWidget->SetPlayerPaletteColors(
-        owner != NULL ? owner->playerOwner : gpGame->getLocalPlayerGamePos());
+        owner != NULL ? owner->playerOwner : gpGame->GetLocalPlayerGamePos());
 
     if (m_viewLevel == 1) {
         m_creatureIcon->SetIconFrame(info.armyType + 2);

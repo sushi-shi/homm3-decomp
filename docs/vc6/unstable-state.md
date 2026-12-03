@@ -290,7 +290,7 @@ that scores higher than the current one:
 | --- | ---: | ---: | --- | --- |
 | `initialize_game_data` | 94.07 | 100 | offset 13..26 | real handles not yet identified |
 | `AI_enter_town` | 99.96 | 100 | phase 0 | no arrangement gives 0 (see below) |
-| `transmitSaveGame` | 97.40 | 97.43 (= MAX) | offset 5, 8, 9.. | lead only |
+| `TransmitSaveGame` | 97.40 | 97.43 (= MAX) | offset 5, 8, 9.. | lead only |
 | `AICheckRetreat`, `purchase_building`, `hero::initialize`, `type_dialog_icon::set`, `TCampaignBrief` ctor, `SetupDynamicStuff` | | +0.003..+0.47 | phase 0 | not first in their TU |
 | `TSingleSelectionWindow` ctor, `GetHeaders` | 96.41, 94.69 | 96.90, 95.79 | callee prefix | reachability unconfirmed |
 | `AI_AttemptMove`, `GiveArtifact`, `type_quest::loadFromMap`, `type_skill_quest::doProgressDialog` | | +0.02..+1.03 | callee prefix with template members | reachability unconfirmed |
@@ -332,7 +332,7 @@ Only 35 of the 244 compared functions respond to phase or offset at all
 (25 to phase, 10 to offset, 2 to both). No non-exact function has an
 assembly above MAX at its current phase under any offset: the offset axis
 only moves CUR between MAX and lower classes (`AI_enter_town`, `do_attack`,
-`transmitSaveGame`, `writeMapHeader`, `oldmain`, ...).
+`TransmitSaveGame`, `writeMapHeader`, `oldmain`, ...).
 
 * **Phase 1 needed, ours 0:** `loadSeerHutTextColumn`. Defining its unit's
   tables above it, as retail's object order shows, gives the phase and 100.
@@ -349,7 +349,7 @@ only moves CUR between MAX and lower classes (`AI_enter_town`, `do_attack`,
 * **Callee prefix only:** `addObject` (67.86 -> 75.52), `GetHeaders`,
   `loadFromMap`, `placeSeerHutForArtifact`, `AI_AttemptMove`,
   `doProgressDialog`, `TSingleSelectionWindow` ctor, `createRiverToOutlet`,
-  `carveBranchingPaths`, `loadTemplates`, `OnMapFileNameMsg`, `loadMap`.
+  `carveBranchingPaths`, `loadTemplates`, `OnMapFileNameMsg`, `LoadMap`.
   The axis over-generates (above), so each needs a real edit to show it.
 
 The extended `state-sweep` (header trials at both placements, 30 each, ten

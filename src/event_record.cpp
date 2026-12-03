@@ -135,7 +135,7 @@ bool type_record_move_hero::load(TAbstractFile* infile, int version)
     int heroId;
     if (infile->read(&heroId, sizeof(heroId)) != sizeof(heroId))
         return false;
-    m_currentHero = gpGame->getHero(heroId);
+    m_currentHero = gpGame->GetHero(heroId);
     if (infile->read(&m_direction, 1) != 1)
         return false;
     if (infile->read(&m_source, sizeof(m_source)) != sizeof(m_source))
@@ -250,7 +250,7 @@ type_record_claim_mine::type_record_claim_mine(long _id,
 {
     m_id = _id;
     m_newOwner = _owner;
-    m_oldOwner = gpGame->getMine(_id)->playerOwner;
+    m_oldOwner = gpGame->GetMine(_id)->playerOwner;
 }
 
 // E:\gamedcs\event_record.cpp:255
@@ -302,9 +302,9 @@ DC_ADDRESS(0x08cc6c, 0x6c)
 MAC_ADDRESS(0x0bf9e8, 0xc4)
 void type_record_claim_mine::replay(bool draw)
 {
-    gpGame->claimMine(m_id, m_newOwner, const_recorded_action);
+    gpGame->ClaimMine(m_id, m_newOwner, const_recorded_action);
     if (draw) {
-        mine& claimed = *gpGame->getMine(m_id);
+        mine& claimed = *gpGame->GetMine(m_id);
         if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
             & g_mapVisibilityBit) {
             gpAdvManager->CompleteDraw(false);
@@ -318,7 +318,7 @@ DC_ADDRESS(0x08ccd8, 0x24)
 MAC_ADDRESS(0x0bfaac, 0x24)
 void type_record_claim_mine::undo()
 {
-    gpGame->getMine(m_id)->playerOwner = m_oldOwner;
+    gpGame->GetMine(m_id)->playerOwner = m_oldOwner;
 }
 
 VA(0x0049abe0, 0x7)
@@ -441,7 +441,7 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
         m_previousOccupyingHero = -1;
         m_occupyingHero = -1;
     }
-    m_currentBoat = gpGame->getBoat(boatId);
+    m_currentBoat = gpGame->GetBoat(boatId);
     return true;
 }
 
@@ -637,7 +637,7 @@ DC_ADDRESS(0x08d3c8, 0xa4)
 MAC_ADDRESS(0x0c07e8, 0x144)
 void type_record_erase::replay(bool draw)
 {
-    NewmapCell* cell = gpGame->getCell(m_location);
+    NewmapCell* cell = gpGame->get_cell(m_location);
     gpAdvManager->MobilizeCurrHero(1, false, draw);
     gpAdvManager->EraseObj(cell, m_location, false);
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
@@ -654,7 +654,7 @@ MAC_ADDRESS(0x0c092c, 0xc0)
 void type_record_erase::undo()
 {
     gpGame->worldMap.PlaceObject(m_objectId, 0);
-    NewmapCell* cell = gpGame->getCell(m_location);
+    NewmapCell* cell = gpGame->get_cell(m_location);
     cell->m_extraInfo = m_extraInfo;
     cell->objectIndex = m_objectIndex;
 }
@@ -698,7 +698,7 @@ bool type_record_hide_hero::load(TAbstractFile* infile, int version)
     int heroId;
     if (infile->read(&heroId, sizeof(heroId)) != sizeof(heroId))
         return false;
-    m_currentHero = gpGame->getHero(heroId);
+    m_currentHero = gpGame->GetHero(heroId);
     if (infile->read(&m_newOwner, 1) != 1)
         return false;
     if (infile->read(&m_prevOwner, 1) != 1)
@@ -927,7 +927,7 @@ void type_record_player_death::replay(bool draw)
     if (draw) {
         std::string text;
         text = format_string((*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT],
-                             gpGame->getPlayerName(m_extra));
+                             gpGame->GetPlayerName(m_extra));
         NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, m_extra,
                      -1, -1, -1, 5000, -1, 0);
     }
@@ -1081,7 +1081,7 @@ DC_ADDRESS(0x08e058, 0x60)
 MAC_ADDRESS(0x0c1bac, 0x124)
 void game::record_claim_town(long id, long new_owner)
 {
-    getTown(id);
+    GetTown(id);
     CMCClaimTown msg(id, new_owner);
     SendMapChange(&msg);
     recorded_events.push_back(new type_record_claim_town(id, new_owner));
@@ -1182,7 +1182,7 @@ void game::SetVisibility(const int startX, const int startY, const int z,
     if (whichPlayer < 0 || whichPlayer >= kNumPlayers)
         return;
 
-    unsigned short teamMask = getTeamMask(whichPlayer);
+    unsigned short teamMask = GetTeamMask(whichPlayer);
     double distance = range + 0.5;
     type_record_shroud* record = new type_record_shroud();
 
@@ -1233,7 +1233,7 @@ void game::ResetVisibility(int start_x, int start_y, int z, int whichPlayer,
 {
     unsigned short enemyMask = 0x100;
     if (whichPlayer != -1)
-        enemyMask = getTeamMask(whichPlayer) | 0x100;
+        enemyMask = GetTeamMask(whichPlayer) | 0x100;
 
     double distance = range + 0.5;
     type_record_shroud* record = new type_record_shroud();
@@ -1304,20 +1304,20 @@ void game::play_recorded_events()
     playerData* actingPlayer = g_currentPlayer;
 
     town* currTown;
-    hero* currHero = gpGame->getCurrHero();
+    hero* currHero = gpGame->GetCurrHero();
 
     g_completeDrawMessageBypass = 1;
 
     if (actingPlayer->currTown >= 0)
-        currTown = gpGame->getTown(actingPlayer->currTown);
+        currTown = gpGame->GetTown(actingPlayer->currTown);
     else
         currTown = NULL;
 
     if (currHero == NULL && currTown == NULL) {
         if (actingPlayer->numHeroes > 0) {
-            currHero = gpGame->getHero(actingPlayer->heroes[0]);
+            currHero = gpGame->GetHero(actingPlayer->heroes[0]);
         } else {
-            currTown = gpGame->getTown(actingPlayer->towns[0]);
+            currTown = gpGame->GetTown(actingPlayer->towns[0]);
         }
     }
 

@@ -535,7 +535,7 @@ batches. At that checkpoint, these scores differed from the 332-entry start:
 | CEnterNameEdit::onKillFocus | 100% | 99.8710% |
 | CEnterNameEdit::onKeyPress | 100% | 99.8868% |
 | GameSelectionHeadersStruct constructor | 79.2582% | 73.1483% |
-| game::processOnMapTowns | 80.3907% | 94.3642% |
+| game::ProcessOnMapTowns | 80.3907% | 94.3642% |
 | army copy constructor | 66.4292% | 100% |
 | advManager::DrawAdvObj | 87.9441% | 87.7661% |
 | advManager::DrawAdvObjShadow | 85.2335% | 85.1872% |
@@ -616,7 +616,7 @@ branch has nine current-score differences:
 | advManager::DrawAdvObjShadow | 85.2335% | 85.1872% |
 | army copy constructor | 66.4292% | 100% |
 | army::do_attack | 98.9251% | 98.8868% |
-| game::processOnMapTowns | 80.3907% | 94.3642% |
+| game::ProcessOnMapTowns | 80.3907% | 94.3642% |
 | TRmgGenerator::writeMapHeader | 94.1017% | 93.2864% |
 | GameSelectionHeadersStruct constructor | 79.2582% | 73.1483% |
 | CEnterNameEdit::onKeyPress | 100% | 99.8868% |
@@ -764,7 +764,7 @@ Immersion placeholders are now resolved.
 
 ## Terrain-music byte: pass 81
 
-The incoming receiveSaveGame reconstruction provides a consumer beyond the
+The incoming ReceiveSaveGame reconstruction provides a consumer beyond the
 sound-manager initializer. Retail 0x4cbdb7 sign-extends the byte at +0x80,
 saves it in EBP-0x60, and 0x4cc6f6..0x4cc716 passes it to
 SwitchAmbientMusic unless it is -1, restoring music after the transfer.

@@ -137,7 +137,7 @@ TPuzzleWindow::TPuzzleWindow(int puzzlenum)
     bitmapBorder* backgroundBorder =
         new bitmapBorder(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, BACKGROUND_ID,
                          "puzzle.pcx", 0x800);
-    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new bitmapBorder(607, 3, 190, 71, -1,
@@ -417,7 +417,7 @@ static unsigned char mark_AI_puzzle(long player, unsigned char* visible)
         puzzle = 0;
     if (gpGame->ultimateX < 0 || !gpGame->ultimateValid)
         return 0;
-    if (!gpGame->setupPuzzlePieces(player, 0))
+    if (!gpGame->SetupPuzzlePieces(player, 0))
         return 0;
     memset(visible, 1, 17 * 19);
     for (int i = 0; i < TPuzzleWindow::PUZZLE_PIECE_COUNT; ++i) {
@@ -451,7 +451,7 @@ static void create_AI_puzzle_map(long player, unsigned char* visible,
         for (int col = 0; col < 19; ++col) {
             point.x = puzzleX + col;
             if (point.is_valid() && visible[row * 19 + col]) {
-                NewmapCell* mapCell = gpGame->getCell(point);
+                NewmapCell* mapCell = gpGame->get_cell(point);
                 puzzleMap[col][row] =
                     type_AI_puzzle_tile(mapCell, point);
             }
@@ -467,13 +467,13 @@ DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
 type_point AI_attempt_puzzle_guess(long player)
 {
-    int found = gpGame->setupPuzzlePieces(player, 1);
+    int found = gpGame->SetupPuzzlePieces(player, 1);
     double uncovered =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);
     if (g_puzzleGuessThreshold[gpGame->sSetup.difficulty] <= uncovered) {
         unsigned char visible[17 * 19];
         if (mark_AI_puzzle(player, visible)) {
-            type_point origin = gpGame->getPuzzleOrigin();
+            type_point origin = gpGame->get_puzzle_origin();
             type_AI_puzzle_tile puzzleMap[19][17];
 
             create_AI_puzzle_map(player, visible, origin.x, origin.y, puzzleMap);
@@ -493,7 +493,7 @@ type_point AI_attempt_puzzle_guess(long player)
                      ++current.y) {
                     if (!current.is_valid())
                         continue;
-                    if (!gpGame->getCell(current)->is_diggable())
+                    if (!gpGame->get_cell(current)->is_diggable())
                         continue;
 
                     type_point index;
@@ -552,7 +552,7 @@ static long check_match(long player, long firstX, long firstY,
                 continue;
             // DC check_match and Mac call operator== on the constructed tile
             // with the board tile as its argument.
-            if (type_AI_puzzle_tile(gpGame->getCell(point), point)
+            if (type_AI_puzzle_tile(gpGame->get_cell(point), point)
                 == puzzleMap[firstX][firstY])
                 ++matches;
             else
@@ -641,7 +641,7 @@ static type_point match_puzzle(long player, type_AI_puzzle_tile (&puzzleMap)[19]
                       MAP_WIDTH - extents.bottom + firstY);
     rect.bottom = min(rect.bottom, MAP_HEIGHT);
 
-    for (point.z = 0; point.z < gpGame->getNumMapLevels(); ++point.z) {
+    for (point.z = 0; point.z < gpGame->GetNumMapLevels(); ++point.z) {
         for (point.y = rect.top; point.y < rect.bottom; ++point.y) {
             for (point.x = rect.left; point.x < rect.right; ++point.x) {
                 int count =

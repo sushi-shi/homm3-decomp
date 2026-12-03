@@ -160,7 +160,7 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
     if (tilew > 0 && tileh > 0) {
         int owner = -1;
         if (thisCell->type == HERO)
-            owner = gpGame->getHero(thisCell->m_extraInfo)->playerOwner;
+            owner = gpGame->GetHero(thisCell->m_extraInfo)->playerOwner;
         else if (hasFlag(thisCell->type))
             owner = GetFlaggedObjectOwner(thisCell);
 
@@ -269,13 +269,13 @@ DC_ADDRESS(0x19308c, 0x34c)
 MAC_ADDRESS(0x203150, 0x530)
 void advManager::VWDrawHeroPart(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->getHero(heroParts.id);
+    hero* currHero = gpGame->GetHero(heroParts.id);
 
     int heroCellY = part % 3;
     int heroCellX = part / 3;
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
+        boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
         NewmapCell* heroCell = GetCell(currHero->get_location());
 
         if (!heroCell->IsBeachBorder) {
@@ -331,13 +331,13 @@ DC_ADDRESS(0x1933d8, 0x34c)
 MAC_ADDRESS(0x203680, 0x530)
 void advManager::VWDrawHeroPartShadow(int part, TDrawParts& heroParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    hero* currHero = gpGame->getHero(heroParts.id);
+    hero* currHero = gpGame->GetHero(heroParts.id);
 
     int heroCellY = part % 3;
     int heroCellX = part / 3;
 
     if (currHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        boat* currBoat = gpGame->getHeroBoat(currHero->id, true);
+        boat* currBoat = gpGame->GetHeroBoat(currHero->id, true);
         NewmapCell* heroCell = GetCell(currHero->get_location());
 
         if (!heroCell->IsBeachBorder) {
@@ -393,7 +393,7 @@ DC_ADDRESS(0x193724, 0x1a8)
 MAC_ADDRESS(0x203bb0, 0x298)
 void advManager::VWDrawBoatPart(int part, TDrawParts& boatParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    boat* currBoat = gpGame->getBoat(boatParts.id);
+    boat* currBoat = gpGame->GetBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
     NewmapCell* boatCell = GetCell(currBoat->get_location());
@@ -423,7 +423,7 @@ DC_ADDRESS(0x1938cc, 0x1a8)
 MAC_ADDRESS(0x203e48, 0x298)
 void advManager::VWDrawBoatPartShadow(int part, TDrawParts& boatParts, int baseX, int baseY, int tilex, int tiley, int tilew, int tileh)
 {
-    boat* currBoat = gpGame->getBoat(boatParts.id);
+    boat* currBoat = gpGame->GetBoat(boatParts.id);
     int boatCellY = part % 3;
     int boatCellX = part / 3;
     NewmapCell* boatCell = GetCell(currBoat->get_location());
@@ -514,7 +514,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
-    int playerBit = 1 << gpGame->getLocalPlayerGamePos();
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
     // Retail, Dreamcast and Mac all keep the raw mask (no 0/1 normalization).
     // The masked bits are a second local: Dreamcast lines 586 and 588 leave
@@ -736,7 +736,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
 // which the baseX-first comma declaration cannot produce; the swap alone is
 // worth 83.9809 -> 87.0563 and also fixes the prologue (retail loads srcX
 // before `push ebx`) and srcX's register. Mac 0x204f54/0x204f6c
-// calls getLocalPlayerGamePos before GetMapExtra; CodeWarrior evaluates the
+// calls GetLocalPlayerGamePos before GetMapExtra; CodeWarrior evaluates the
 // joined `(1 << pos) & GetMapExtra(...)` the other way round, so the mask
 // uses VWDrawAdvObj's two-statement form. As there, the masked bits are a
 // second local: Dreamcast writes 1 << pos to playerBit's CodeView home
@@ -787,7 +787,7 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         return;
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
-    int playerBit = 1 << gpGame->getLocalPlayerGamePos();
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
@@ -895,7 +895,7 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
-    int playerBit = 1 << gpGame->getLocalPlayerGamePos();
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
     if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
@@ -944,7 +944,7 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
-    int playerBit = 1 << gpGame->getLocalPlayerGamePos();
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
     if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
@@ -1004,7 +1004,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
-    int playerBit = 1 << gpGame->getLocalPlayerGamePos();
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
     if (!(playerBit & GetMapExtra(srcX, srcY, z))) {
         if (!g_vwTerrains) {
@@ -1082,7 +1082,7 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
-    int playerBit = 1 << gpGame->getLocalPlayerGamePos();
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
     if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
@@ -1134,7 +1134,7 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 
     NewmapCell* thisCell = GetCell(type_point(srcX, srcY, z));
 
-    int playerBit = 1 << gpGame->getLocalPlayerGamePos();
+    int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
     if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
         return;
@@ -1221,7 +1221,7 @@ TViewWorldWindow::TViewWorldWindow()
         608, 194, 188, 49, g_generalText->GetText(GENERAL_TEXT_VIEW_WORLD), "bigfont.fnt",
         font::HEADING, 15, font::CENTER_JUSTIFIED, 0, 8));
 
-    int firstFrame = gpGame->getLocalPlayerGamePos() * 19;
+    int firstFrame = gpGame->GetLocalPlayerGamePos() * 19;
     Widgets.push_back(new iconWidget(
         612, 254, 32, 32, 21, "VWsymbol.def", firstFrame, 0, false, 0,
         iconWidget::ICON_STYLE_PLAIN));
@@ -1381,12 +1381,12 @@ TViewWorldWindow::TViewWorldWindow()
 
     m_undergroundButton->send_message(
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
-        gpGame->getLocalPlayerGamePos());
+        gpGame->GetLocalPlayerGamePos());
     m_surfaceButton->send_message(
         widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
-        gpGame->getLocalPlayerGamePos());
+        gpGame->GetLocalPlayerGamePos());
 
-    if (origin.z == 1 || gpGame->getNumMapLevels() == 1)
+    if (origin.z == 1 || gpGame->GetNumMapLevels() == 1)
         m_undergroundButton->hide();
     if (origin.z == 0)
         m_surfaceButton->hide();
@@ -1578,7 +1578,7 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
-    if (gpGame->getNumMapLevels() > 1) {
+    if (gpGame->GetNumMapLevels() > 1) {
         if (origin.z == 1) {
             m_undergroundButton->hide();
             m_surfaceButton->show();

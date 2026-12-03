@@ -301,7 +301,7 @@ functions the unit never references (C2 never sees their cost). Every `cb`
 the budget-trace lane read out of C2 agrees: TViewArmyWindow's group
 constructor 1075, VWDrawShroud 497, VWDrawAdvObjShadow 946,
 DisplayLCWinLoss 523, calculate_demand 1132, AI_AttemptMove 1097,
-hero::initialize 848, readTownData 1243, NewSMapHeader::load 1436,
+hero::initialize 848, readTownData 1243, NewSMapHeader::Load 1436,
 CScenarioInfoDlg 4346, get_morale_description 1281, get_luck_description 650,
 IsWieldingArtifact 149.
 
@@ -552,7 +552,7 @@ carrier only where the cost the carrier supplies is at most that:
 | hero::GetHeroSpellBonus (2) | 6429..6430 | exact | modify_spell_damage 32.59 | asserts |
 | CDPlayHeroes::CompressMsg | 426 only | exact | exact | removed: neither line table nor codegen needs it |
 | type_AI_creature_purchaser::do_purchase (2) | 2627..2628 | buy_creatures 51.62, value_of_hiring 79.17 | | VERIFY: the cost is expression-dependent |
-| game::saveString | 2532 only | saveSignPool 6.5, saveRumours 27.56 | | VERIFY; nothing proves a statement |
+| game::saveString | 2532 only | SaveSignPool 6.5, SaveRumours 27.56 | | VERIFY; nothing proves a statement |
 | DisplayLCWinLoss (2) | empty else scopes | below 568 | | VERIFY (above) |
 
 ### 4.3 The historical titration (2026-08)
@@ -1664,7 +1664,7 @@ decision are still unresolved.
 its body and pinned the equipped-slot valuation. Restoring the existing
 ordinary helper call, proved by Dreamcast ai_player.cpp:4483, removes the pin
 and raises 75.3838% to 89.7071%. The backpack valuation expands but its
-`game::getHero` stays out of line; the equipped-slot valuation remains a call.
+`game::GetHero` stays out of line; the equipped-slot valuation remains a call.
 The old flattened body could not reproduce those contextual decisions.
 
 The final 100% source also preserves Dreamcast's player reference and named
@@ -1926,7 +1926,7 @@ score dip disproved the recovered source structure.
 
 ### Constructor return temporaries can remove a false register-allocation wall
 
-`game::getUndergroundGateExit` (0x4cde40) stopped at 81.4103% with invalid
+`game::get_underground_gate_exit` (0x4cde40) stopped at 81.4103% with invalid
 coordinates assigned into its result local before returning. That kept the
 result's high word live across map indexing, introduced another saved register,
 and reused the cached word where retail reloads an invalid-result temporary.
@@ -1946,7 +1946,7 @@ is byte-identical as well.
 
 `TTavernWindow::SetRolloverText` (0x5d7920) stopped at 81.4136% with a folded
 hero/name address and a different shared `strcpy` expansion. Restoring the
-portrait's Dreamcast-proven `game::getHero` call alone reaches 100%, including
+portrait's Dreamcast-proven `game::GetHero` call alone reaches 100%, including
 the split `lea hero; add 0x23` and retail's gold/rumour/default copy join.
 A named pointer to the flattened array entry had not reproduced that boundary.
 Restoring the hire arm's getter leaves the exact bytes unchanged.
@@ -2023,7 +2023,7 @@ four assignments instead of the single statement at FindPath.h:258.
 
 Restoring the aggregate and header assignment reaches 82.96397%, above the
 81.88646% prior MAX, with ordinary `mark_strategic_map`/`unblock_lith` and the
-proven `game::getCell` call. The four-assignment ordinary form reaches only
+proven `game::get_cell` call. The four-assignment ordinary form reaches only
 78.54367%; its setter costs 62 in the trace against a budget of 47 and stays
 out of line. Header and out-of-class aggregate assignments are byte-identical.
 Removing the eight pins is also byte-identical after restoring ordinary
@@ -2283,7 +2283,7 @@ source lines. The reconstructed inline-in-condition spellings omitted that
 compiler input. Restoring count removes both reader auto-inline fences with
 the entire game object unchanged. The writer additionally needs its meaningful
 stream verification; either change alone fails to preserve the out-of-line
-calls in `saveSignPool` and `saveRumours`.
+calls in `SaveSignPool` and `SaveRumours`.
 
 The object writer at 0x503640 is a useful negative control against the idea
 that adding count always solves this boundary. Count alone fails, and the
@@ -2426,7 +2426,7 @@ assignment fixes hero::initialize, setDefaultText and sendChat. Two after
 the first temporary's destructor fix both `type_quest` loaders. In each
 function, these changes flip only the retail boundaries. A candidate before
 the site does not work: it raises earlier remaining counts and leaves the
-final divisor unchanged. `perWeek`'s `clearRecruits` needs the opposite
+final divisor unchanged. `PerWeek`'s `clear_recruits` needs the opposite
 change: fewer remaining candidates or more budget.
 
 ## The vector single-insert wrapper is refused only one level down
@@ -3010,7 +3010,7 @@ beside the owning function.
 helpers recover their Dreamcast file-static linkage, reference parameter and
 definition order together with the selector's separate priority rejections,
 staged values and the caller's nested guards. The first movement phase keeps
-its selector call; the second expands it while retaining `getTown` and
+its selector call; the second expands it while retaining `GetTown` and
 `getHero`. The standalone selector (`0x526a90`) and inner movement helper
 (`0x5267b0`) remain exact. No inline-control pragma or release assertion is
 needed.
@@ -3022,7 +3022,7 @@ eligible sibling even though neither call expands. The first selector costs
 473 against a child budget of 396 and stays out of line. The second gets
 689, expands, and divides its remaining budget by two eligible siblings:
 `getPrimarySkill` receives 108 and costs 81; the remaining 27 refuses both
-`getTown` (45) and `getHero` (41). Merely relocating the earlier external
+`GetTown` (45) and `getHero` (41). Merely relocating the earlier external
 pointer-parameter bodies did not restore that sibling.
 
 The two remaining stores independently distinguish source order: Dreamcast
@@ -3036,7 +3036,7 @@ reference removes that unsupported exception.
 
 ### Returned scalar values recover save-header cleanup (2026-09-20)
 
-`SavedGameHeader::load` (`0x4bc750`) reaches 100% through one ordinary
+`SavedGameHeader::Load` (`0x4bc750`) reaches 100% through one ordinary
 `readValue<T>(TAbstractFile*)` template for its six unchecked native scalar
 reads. Each call reads into a local and returns that value; short/char
 conversions and discarded read counts remain unchanged. The checked ID read
@@ -3055,21 +3055,21 @@ not recovered operations; the real scalar-reader boundaries replace them.
 
 ### Separate read, decode and application responsibilities (2026-09-20)
 
-`game::load` (`0x4bcda0`) reaches 98.1693% with ordinary snapshot
+`game::Load` (`0x4bcda0`) reaches 98.1693% with ordinary snapshot
 application and packed-bit decoding helpers. The caller keeps the saved
 header alive, tests its read before applying state, and owns the bitset's
 construction, packed byte read and final member copy. The decoder owns only
 unsigned bit assignments. Its interface and the application helper's name
 and external binding are inferred, without standalone retail claims.
 The native output-reference scalar reader preserves the actual byte count;
-its returned-value overload keeps `SavedGameHeader::load` exact.
+its returned-value overload keeps `SavedGameHeader::Load` exact.
 
-The remaining retail expansion is `loadVector<type_university>`. The prefix,
+The remaining retail expansion is `load_vector<type_university>`. The prefix,
 stack slots, packed proxy call and cleanup already match. Sharing a complete
 packed reader with campaign changes the call boundary; sharing unsigned
 indexing with mapcell contradicts its signed division instructions. Broader
 native range/scalar readers expand the university call but alter the final
-failure cleanup or `isLocalHuman` decision. Named fill objects likewise
+failure cleanup or `IsLocalHuman` decision. Named fill objects likewise
 change the otherwise matching vector lifetimes. None of those diagnostic
 variants is adopted. No inline-control pragma or release assertion is added.
 
@@ -3253,8 +3253,8 @@ incomplete.
 
 Across the 54 game units with non-exact rows, the scan settled two cases:
 
-- `game::perWeek` (0x4c8780) needed one fewer root candidate after
-  setRecruits so the nested clearRecruits gets 117 against its cost 116.
+- `game::PerWeek` (0x4c8780) needed one fewer root candidate after
+  set_recruits so the nested clear_recruits gets 117 against its cost 116.
   Dreamcast game.cpp:8563 takes `&heroes[i]` in the weekly-visit loop, and
   retail walks the rows without getHero's guard; the direct row closes it.
 - `DisplayLCWinLoss` (0x4f2960) needed more caller cost; DC 3467/3472 and
@@ -3262,7 +3262,7 @@ Across the 54 game units with non-exact rows, the scan settled two cases:
   game-over arms, and restoring them raises 79.09 -> 81.85%.
 
 Most remaining divergences want a caller-cost increase of 10..80 units.
-Blanket bracing supplies that and lifts readTownData, loadMap,
+Blanket bracing supplies that and lifts readTownData, LoadMap,
 TViewArmyWindow::windowHandler and type_monster_quest::setDefaultText by
 5..9 points, but Dreamcast lists single scopes (unbraced bodies) at those
 statements, so the braces are not evidence (see dc-line-tables.md, "Braced
@@ -3295,7 +3295,7 @@ write have no free-site solution: they need cost changes instead.
 
 ## A shared inline's cost is a constraint from every TU that uses it (2026-11-28)
 
-`game::randomizeEvents` (0x4c0cc0, 93.69%) keeps five calls we expand
+`game::RandomizeEvents` (0x4c0cc0, 93.69%) keeps five calls we expand
 (`SetWagon(resource, amount)`; the witch hut's bitset<28> constructor,
 `operator[]` x2 and `reference::operator=`). With the root's 259 traced sites
 saved (`predict-inline --tu game --json`), `--load` replays each hypothesis in
@@ -3332,14 +3332,14 @@ Three reusable results from trying `cell()` as the carrier:
   against `zCell`'s 59) that are exact at 37. Built across 24 units that call
   `cell` or `getCell`, the neutral carrier (non-const overload only; the
   const one adds nothing) takes 25 rows from exact (14 advmgr, 3 ai_player,
-  2 puzzlewindow, one each in game's own `claimShipyard`, mapcell, overview,
+  2 puzzlewindow, one each in game's own `ClaimShipyard`, mapcell, overview,
   philai, events, town) and lifts one CUR (customcampaign
   `initializeCrossoverHero` 96.16 -> 97.31); live carriers add artifact
   losses (22 advmgr, 3 mapcell, 5 hero). Replay `--cost` on every including unit's trace
   (`predict-inline --tu U --json`, then `--root` per symbol) before spending a
   shared accessor's cost on one caller; a window that no other TU tolerates
   says cell() is not that cost in retail.
-- **Nearby functions can pull the opposite way.** `validateVictoryLossConditions`
+- **Nearby functions can pull the opposite way.** `ValidateVictoryLossConditions`
   (same TU, no decision change at any cost) gains 98.16 -> 99.94 whenever a
   live check reads all three coordinates and loses (96.26) when it reads only
   `z`, so a score move in a sibling is not evidence for the carrier.

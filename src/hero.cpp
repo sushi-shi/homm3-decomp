@@ -625,7 +625,7 @@ DC_ADDRESS(0x0caac8, 0x3a)
 mine* type_obscuring_object::get_obscured_mine() const
 {
     if (valid && type == MINE && was_trigger)
-        return gpGame->getMine(extra_info);
+        return gpGame->GetMine(extra_info);
     return NULL;
 }
 
@@ -635,7 +635,7 @@ MAC_ADDRESS(0x0f2244, 0x60)
 town* type_obscuring_object::get_obscured_town() const
 {
     if (valid && type == TOWN && was_trigger)
-        return gpGame->getTown(extra_info);
+        return gpGame->GetTown(extra_info);
     return NULL;
 }
 
@@ -689,7 +689,7 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
 {
     if (!valid) {
         obscured_location = get_location();
-        NewmapCell* cell = gpGame->getCell(obscured_location);
+        NewmapCell* cell = gpGame->get_cell(obscured_location);
         valid = true;
         type = cell->type;
         was_trigger = cell->is_trigger;
@@ -699,7 +699,7 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
         cell->m_extraInfo = id;
 
         if (type == TOWN && was_trigger)
-            gpGame->getTown(extra_info)->occupyingHero = id;
+            gpGame->GetTown(extra_info)->occupyingHero = id;
     }
 }
 
@@ -710,14 +710,14 @@ MAC_ADDRESS(0x0f25e4, 0x104)
 void type_obscuring_object::restore_cell()
 {
     if (valid) {
-        NewmapCell* cell = gpGame->getCell(obscured_location);
+        NewmapCell* cell = gpGame->get_cell(obscured_location);
         valid = false;
         cell->type = type;
         cell->is_trigger = was_trigger;
         cell->m_extraInfo = extra_info;
 
         if (type == TOWN && was_trigger)
-            gpGame->getTown(extra_info)->occupyingHero = -1;
+            gpGame->GetTown(extra_info)->occupyingHero = -1;
     }
 }
 
@@ -1240,7 +1240,7 @@ void hero::initialize(const HeroExtra* setup)
         if (gbInCampaign
             && gpGame->sCampaign.isCurrentScenario(g_startLevelCampaign,
                                                     g_startLevelScenario)) {
-            int level = gpGame->getHero(g_startLevelHeroId)->Level
+            int level = gpGame->GetHero(g_startLevelHeroId)->Level
                        + g_startLevelBonus;
             amount = GetExperience(level);
         }
@@ -1294,7 +1294,7 @@ bool hero::belongs_to_human() const
 {
     if (playerOwner < 0)
         return 0;
-    return gpGame->isHuman(playerOwner) != 0;
+    return gpGame->IsHuman(playerOwner) != 0;
 }
 
 // DC public ?get_equipped_artifacts@hero@@QBAJ_N@Z proves bool
@@ -1447,7 +1447,7 @@ void hero::UseSpell(int cost)
     int remainingMana = max(mana - cost, 0);
     mana = remainingMana;
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE &&
-        g_currentPlayer->isLocalHuman())
+        g_currentPlayer->IsLocalHuman())
         gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
 }
 
@@ -1760,9 +1760,9 @@ MAC_ADDRESS(0x0f5d3c, 0x554)
 void hero::Deallocate(bool bGameLoaded, bool remote_move)
 {
     unsigned char freedTownVisitor = 0;
-    int townId = gpGame->getTownId(mapX, mapY, mapZ);
+    int townId = gpGame->GetTownId(mapX, mapY, mapZ);
     if (townId >= 0) {
-        town* visited = gpGame->getTown(townId);
+        town* visited = gpGame->GetTown(townId);
         if (visited->garrisonHero == id) {
             visited->garrisonHero = -1;
             freedTownVisitor = 1;
@@ -1783,7 +1783,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (flags & HERO_FLAG_IN_BOAT) {
-        gpGame->getHeroBoat(id, true)->allocated = 0;
+        gpGame->GetHeroBoat(id, true)->allocated = 0;
         flags &= ~HERO_FLAG_IN_BOAT;
     }
 
@@ -1794,7 +1794,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
             heroArmy.Dismiss(slot);
     }
 
-    int pos = player->findHero(id);
+    int pos = player->FindHero(id);
     if (pos >= 0) {
         for (int i = pos; i < player->numHeroes - 1; i++)
             player->heroes[i] = player->heroes[i + 1];
@@ -1850,7 +1850,7 @@ void hero::Deallocate(bool bGameLoaded, bool remote_move)
     }
 
     if (!gbSurrenderWin)
-        gpGame->setRandomHeroArmies(id, 0, true);
+        gpGame->SetRandomHeroArmies(id, 0, true);
 }
 
 VA(0x004da3a0, 0x76)
@@ -2068,14 +2068,14 @@ void hero::CheckLevel()
             }
 
             if (!gbInNewGameSetup && playerOwner >= 0 &&
-                gpGame->isLocalHuman(playerOwner)) {
+                gpGame->IsLocalHuman(playerOwner)) {
                 launch_sample("nwherolv.82m", -1, 3);
                 if (gbRemoteOn)
-                    g_currentPlayer->isLocalHuman();
+                    g_currentPlayer->IsLocalHuman();
 
                 if (skills[0] == eSecSkillNone) {
                     TLevelUpWindow window(this, stat, -1, -1);
-                    if (gpGame->isMultiplayer() &&
+                    if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
                     window.doModal(false);
@@ -2083,7 +2083,7 @@ void hero::CheckLevel()
                     TLevelUpWindow window(
                         this, stat,
                         skills[0] * 3 + 3 + SSLevel[skills[0]], -1);
-                    if (gpGame->isMultiplayer() &&
+                    if (gpGame->IsMultiplayer() &&
                         g_turnDuration.IsExpired())
                         giDialogTimeout = 15000;
                     window.doModal(false);
@@ -2101,7 +2101,7 @@ void hero::CheckLevel()
                             this, stat,
                             skills[0] * 3 + 3 + SSLevel[skills[0]],
                             skills[1] * 3 + 3 + SSLevel[skills[1]]);
-                        if (gpGame->isMultiplayer() &&
+                        if (gpGame->IsMultiplayer() &&
                             g_turnDuration.IsExpired())
                             giDialogTimeout = 15000;
                         window.doModal(false);
@@ -2712,7 +2712,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                     g_generalText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 3, -1, 0, -1,
                     0, -1, 0);
-            } else if (g_currentPlayer->isLocalHuman()) {
+            } else if (g_currentPlayer->IsLocalHuman()) {
                 g_heroScreenDraggedArtifact = oldArtifact;
                 g_currentHero->remove_artifact(slot);
                 g_currentHero->UpdateStats();
@@ -3018,7 +3018,7 @@ std::string hero::get_morale_description() const
         // Direct row: DC get_morale_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->getTown(player.towns[i]);
+            town* ownedTown = gpGame->GetTown(player.towns[i]);
             // Dreamcast hero.cpp:2989 names town::HasBuilding here.
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == TOWN_CASTLE) {
@@ -3148,7 +3148,7 @@ std::string hero::get_luck_description() const
         // Direct row: DC get_luck_description has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->getTown(player.towns[i]);
+            town* ownedTown = gpGame->GetTown(player.towns[i]);
             // Dreamcast hero.cpp:3149 names town::HasBuilding here.
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true)
                 && ownedTown->townType == TOWN_RAMPART) {
@@ -3193,7 +3193,7 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
             return;
         }
 
-        if (!g_currentPlayer->isLocalHuman())
+        if (!g_currentPlayer->IsLocalHuman())
             return;
         g_heroScreenDraggedArtifact = oldArtifact;
         g_currentHero->remove_backpack_artifact(static_cast<short>(index));
@@ -3445,7 +3445,7 @@ int THeroScreenWindow::windowHandler(message& msg)
     if (result)
         return result;
 
-    playerData* localPlayer = gpGame->getLocalPlayer();
+    playerData* localPlayer = gpGame->GetLocalPlayer();
     bool rightMouse;
     if (msg.qualifier & MESSAGE_MODIFIER_RIGHT)
         rightMouse = true;
@@ -3627,7 +3627,7 @@ int THeroScreenWindow::windowHandler(message& msg)
                                    != eCreatureNone)
                            || (!rightMouse && giHeroScreenSrcIndex == slot)) {
                     g_heroScreenArmyStripLive = 0;
-                    gpGame->viewArmy(g_currentHero->heroArmy, slot, g_currentHero,
+                    gpGame->ViewArmy(g_currentHero->heroArmy, slot, g_currentHero,
                                      NULL, 0x77, 0x14,
                                      !castleOpen
                                          && g_currentHero->heroArmy.GetNumArmies() > 1,
@@ -3700,7 +3700,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             if (rightMouse) {
                 // DC local: infowin.
                 TQuickHeroWindow infoWin(
-                    gpGame->getHero(localPlayer->heroes[
+                    gpGame->GetHero(localPlayer->heroes[
                         m_topHero + msg.codeY - HERO_LOCATOR_0_ID]),
                     TQuickHeroWindow::ViewAll);
                 infoWin.x = 0x1a4;
@@ -3715,7 +3715,7 @@ int THeroScreenWindow::windowHandler(message& msg)
             g_heroScreenHeroPosition =
                 m_topHero + msg.codeY - HERO_LOCATOR_0_ID;
             g_currentHero =
-                gpGame->getHero(localPlayer->heroes[g_heroScreenHeroPosition]);
+                gpGame->GetHero(localPlayer->heroes[g_heroScreenHeroPosition]);
             SetupHeroView();
             drawWindow(true, 0xffff0001, 0xffff);
             break;
@@ -4262,13 +4262,13 @@ DC_ADDRESS(0x0d2c80, 0xa2)
 MAC_ADDRESS(0x101fa0, 0x110)
 void THeroScreenWindow::UpdateHeroLocator(int iWhich)
 {
-    playerData* localPlayer = gpGame->getLocalPlayer();
+    playerData* localPlayer = gpGame->GetLocalPlayer();
     if (iWhich >= localPlayer->numHeroes) {
         WidgetClearStatus(iWhich + HERO_LOCATOR_0_ID, widget::WIDGET_ACTIVE);
         return;
     }
 
-    hero* displayedHero = gpGame->getHero(
+    hero* displayedHero = gpGame->GetHero(
         localPlayer->heroes[m_topHero + iWhich]);
     const char* portraitName =
         akHeroTraits[displayedHero->portrait].m_small_portrait_name;
@@ -4337,14 +4337,14 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     g_heroScreenArmyStripLive = 0;
     gpAdvManager->TrimLoopingSounds(4);
 
-    g_currentHero = gpGame->getHero(iHeroID);
+    g_currentHero = gpGame->GetHero(iHeroID);
 
     g_heroScreenWindow = new THeroScreenWindow();
     if (!g_heroScreenWindow)
         MemError();
     SetWinText(g_heroScreenWindow, g_heroScreenWinText);
 
-    if (g_currentPlayer->isLocalHuman()
+    if (g_currentPlayer->IsLocalHuman()
         && g_currentPlayer->m_currHeroId == g_currentHero->id) {
         type_point position = g_currentHero->get_location();
         NewmapCell* cell = gpAdvManager->GetCell(position);
@@ -4352,8 +4352,8 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
             gpAdvManager->DemobilizeCurrHero(false, false);
     }
 
-    playerData* localPlayer = gpGame->getLocalPlayer();
-    g_heroScreenHeroPosition = localPlayer->findHero(g_currentHero->id);
+    playerData* localPlayer = gpGame->GetLocalPlayer();
+    g_heroScreenHeroPosition = localPlayer->FindHero(g_currentHero->id);
     g_heroScreenWindow->SetupHeroView();
 
     if (bQuickView) {
@@ -4390,7 +4390,7 @@ void THeroScreenWindow::SetupHeroView()
     if (gpGame->sMapHeader.m_lossCondition.CheckForDefeatedHeroLoss(g_currentHero))
         noDismiss = 1;
 
-    playerData* localPlayer = gpGame->getLocalPlayer();
+    playerData* localPlayer = gpGame->GetLocalPlayer();
 
     message msg;
     msg.id = MESSAGE_WIDGET;
@@ -4401,7 +4401,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.window = NULL;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     BroadcastMessage(msg);
 
     strcpy(gText, g_currentHero->name);
@@ -4574,7 +4574,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
     BroadcastMessage(msg);
 
-    if (!g_currentPlayer->isLocalHuman()) {
+    if (!g_currentPlayer->IsLocalHuman()) {
         GetWidget(ARMY_SLOT_0_ID)->enable(0);
         GetWidget(ARMY_SLOT_1_ID)->enable(0);
         GetWidget(ARMY_SLOT_2_ID)->enable(0);
@@ -5197,7 +5197,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
                 && hasCombinationArtifactComponents(targetCombo)) {
                 playerData& player = gpGame->player[playerOwner];
                 if (announce) {
-                    if (playerOwner == gpGame->getLocalPlayerGamePos() &&
+                    if (playerOwner == gpGame->GetLocalPlayerGamePos() &&
                         !player.m_assembledCombinations[targetCombo]) {
                         int assembled =
                             g_combinationArtifacts[targetCombo].m_artifactId;
@@ -5238,7 +5238,7 @@ unsigned char hero::GiveArtifact(const type_artifact& artifact,
 DC_ADDRESS(0x0d3e40, 0x46)
 int hero::GiveRandomArtifact()
 {
-    type_artifact artifact(gpGame->getRandomArtifactId(
+    type_artifact artifact(gpGame->GetRandomArtifactId(
         ArtifactClassTreasure | ArtifactClassMinor | ArtifactClassMajor));
     if (artifact.type == eArtifactNone)
         GiveResource(GOLD, 1000);
@@ -5267,7 +5267,7 @@ int hero::GiveExperience(int howMuch, int bCheckLevel,
             if (experience > cap)
                 experience = cap;
             if (static_cast<unsigned char>(show_cap_window)
-                && gpGame->isLocalHuman(playerOwner)) {
+                && gpGame->IsLocalHuman(playerOwner)) {
                 std::string text =
                     format_string((*g_generalText)[GENERAL_TEXT_HERO_EXPERIENCE_LIMIT_FORMAT], name);
                 NormalDialog(text.c_str(), NORMAL_DIALOG_DEFAULT, -1, -1,
@@ -5299,7 +5299,7 @@ void hero::GiveResource(int whichRes, int howMuch)
         && gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
 
-    gpGame->isHuman(playerOwner);
+    gpGame->IsHuman(playerOwner);
 }
 
 // The mastery-scaled getters below (getLuck through GetFirstAidFactor, and
@@ -5348,7 +5348,7 @@ int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
         // Direct row, not getPlayer(): DC GetLuck has no get_player call.
         playerData& player = gpGame->player[playerOwner];
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->getTown(player.towns[i]);
+            town* ownedTown = gpGame->GetTown(player.towns[i]);
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true) &&
                 ownedTown->townType == TOWN_RAMPART) {
                 luck += 2;
@@ -5395,7 +5395,7 @@ int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
     if (playerOwner >= 0) {
         playerData& player = *get_player();
         for (int i = 0; i < player.numTowns; i++) {
-            town* ownedTown = gpGame->getTown(player.towns[i]);
+            town* ownedTown = gpGame->GetTown(player.towns[i]);
             if (ownedTown->HasBuilding(HOLY_GRAIL_ID, true) &&
                 ownedTown->townType == TOWN_CASTLE) {
                 morale += 2;
@@ -5447,7 +5447,7 @@ float hero::GetNecromancyFactor(unsigned char apply_limit) const
         if (playerOwner >= 0) {
             playerData& player = *get_player();
             for (int i = 0; i < player.numTowns; i++) {
-                town* ownedTown = gpGame->getTown(player.towns[i]);
+                town* ownedTown = gpGame->GetTown(player.towns[i]);
                 if (ownedTown->townType == TOWN_NECROPOLIS) {
                     if (ownedTown->HasBuilding(EXTRA_0_ID, true))
                         factor += 0.1f;
@@ -5736,7 +5736,7 @@ int hero::GetMobility(bool sea_movement) const
         mobility = GetNavigationFactor();
 
         if (playerOwner != -1)
-            mobility += gpGame->mineTypesOwned(playerOwner, 100) *
+            mobility += gpGame->MineTypesOwned(playerOwner, 100) *
                         move_constants.m_lighthouseBonus;
 
         if (IsWieldingArtifact(eArtifactSeaCaptainsHat))
@@ -5784,7 +5784,7 @@ int hero::GetMobility(bool sea_movement) const
     // Likely original bug (retail behaviour, kept): the bound is 6, not
     // kNumPlayers, so computer players 6 and 7 never get the hard-difficulty
     // movement bonus.
-    if (playerOwner >= 0 && playerOwner < 6 && !gpGame->isHuman(playerOwner) &&
+    if (playerOwner >= 0 && playerOwner < 6 && !gpGame->IsHuman(playerOwner) &&
         gpGame->sSetup.difficulty > 2) {
         mobility += 75;
         // Not getPlayer(): DC GetMobility has no get_player call, and there
@@ -5832,7 +5832,7 @@ TAdventureObjectType hero::getSpecialTerrainObjectType()
     if (invalid == point)
         return NOTHING;
 
-    const NewmapCell* cell = gpGame->getCell(point);
+    const NewmapCell* cell = gpGame->get_cell(point);
     return cell->get_special_terrain();
 }
 
@@ -5844,7 +5844,7 @@ inline int hero::get_special_terrain() const
     type_point location = get_location();
     if (location == type_point(-1, -1, -1))
         return MAGIC_TERRAIN_INVALID;
-    NewmapCell* cell = gpGame->getCell(location);
+    NewmapCell* cell = gpGame->get_cell(location);
     return cell->getMagicTerrainType();
 }
 
@@ -6028,7 +6028,7 @@ DC_ADDRESS(0x0d519c, 0xb0)
 MAC_ADDRESS(0x106508, 0x10c)
 boat* hero::find_summonable_boat() const
 {
-    boat* result = gpGame->getHeroBoat(id, false);
+    boat* result = gpGame->GetHeroBoat(id, false);
     if (result)
         return result;
 
@@ -6066,7 +6066,7 @@ bool hero::can_summon_boat() const
         return 1;
     if (baseMastery < eMasteryAdvanced)
         return 0;
-    return gpGame->getNewBoatId() != -1;
+    return gpGame->get_new_boat_id() != -1;
 }
 
 VA(0x004e56b0, 0x21)
@@ -6178,7 +6178,7 @@ DC_ADDRESS(0x0d5548, 0x70)
 MAC_ADDRESS(0x106b98, 0x140)
 bool hero::can_land() const
 {
-    NewmapCell* cell = gpGame->getCell(get_location());
+    NewmapCell* cell = gpGame->get_cell(get_location());
     if ((cell->GroundSet == eTerrainWater)
         == ((flags & HERO_FLAG_IN_BOAT) == 0)) {
         return false;
@@ -6422,10 +6422,10 @@ VA_COMPGEN(0x0048d940, 0x26, VECTOR_UFILL, int)
 // COMDAT pairing: bitset<144>::test.
 VA_COMPGEN(0x0044d4d0, 0x37, BITSET_TEST, Bitset144)
 
-// The bitset<70> cleanup shared by loadMap, markArtifactSpells and
+// The bitset<70> cleanup shared by LoadMap, markArtifactSpells and
 // readTownData.
 VA_COMPGEN(0x004cfa10, 0x25, BITSET_TIDY, Bitset70)
 
 // bitset<70>::reference::operator=, called by markArtifactSpells and
-// game::loadMap.
+// game::LoadMap.
 VA_COMPGEN(0x004cefa0, 0x67, BITSET_REFERENCE_ASSIGN, Bitset70)

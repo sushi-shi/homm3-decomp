@@ -68,7 +68,7 @@ void searchArray::Init()
     valid_rectangle.right = MAP_WIDTH;
     valid_rectangle.top = 0;
     valid_rectangle.bottom = MAP_HEIGHT;
-    cellData = new pathCell[gpGame->getNumMapLevels() * MAP_HEIGHT
+    cellData = new pathCell[gpGame->GetNumMapLevels() * MAP_HEIGHT
             * MAP_WIDTH * 2];
     bIsMoatSlowed = new bool[COMBAT_GRID_CELLS];
 }
@@ -224,9 +224,9 @@ int GetTerrainCost(hero* current_hero, type_point start, int direction, int move
 {
     const int destX = start.x + normalDirTable[direction].m_x;
     const int destY = start.y + normalDirTable[direction].m_y;
-    NewmapCell* from = gpGame->getCell(start);
+    NewmapCell* from = gpGame->get_cell(start);
     type_point to(destX, destY, start.z);
-    NewmapCell* dest = gpGame->getCell(to);
+    NewmapCell* dest = gpGame->get_cell(to);
     long flying = current_hero->flightLevel;
     long waterWalking = current_hero->waterWalkLevel;
     if (current_hero->IsWieldingArtifact(eArtifactAngelWings))
@@ -339,7 +339,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
         point.magic_forbidden = 0;
         if (can_cast_teleport || can_summon_boat || can_cast_flight
                 || can_cast_water_walk) {
-            NewmapCell* mapCell = gpGame->getCell(point);
+            NewmapCell* mapCell = gpGame->get_cell(point);
             TAdventureObjectType special = mapCell->get_special_terrain();
             if (special == CURSED_GROUND || special == GARRISON)
                 point.magic_forbidden = 1;
@@ -634,9 +634,9 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                     type_point corner2 = source;
                     corner1.x = corner1.x + normalDirTable[direction].m_x;
                     corner2.y = corner2.y + normalDirTable[direction].m_y;
-                    if (gpGame->getCell(corner1)->GroundSet
+                    if (gpGame->get_cell(corner1)->GroundSet
                                 != eTerrainWater
-                            || gpGame->getCell(corner2)->GroundSet
+                            || gpGame->get_cell(corner2)->GroundSet
                                 != eTerrainWater)
                         teleportRequired = 1;
                 }
@@ -679,7 +679,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
         }
 
         if (destCell->type == HERO && destCell->is_trigger) {
-            hero* other = gpGame->getHero(destCell->m_extraInfo);
+            hero* other = gpGame->GetHero(destCell->m_extraInfo);
             if (other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY
                     && other->playerOwner != current_hero->playerOwner) {
                 flyingRequired = 1;

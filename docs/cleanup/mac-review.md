@@ -88,7 +88,7 @@ Reviewed heads: #198 `8d6f0e14708568d4f4ddff31b118e67d24aa9a25`; #199 `2b6cbbba8
 
 #198's `upgradeCellExtraInfo` (`0x004fe6c0`, Mac `0:0x1203e8`) improves 33.3791 → 77.0604%, while the other 107 scored mapcell/game pairs remain unchanged. It is improved, not Mac-exact. The explicit calling-convention spelling is already neutralized by the CodeWarrior prefix; the game TU was included as a header consumer.
 
-#199's filename `game::newMap` (`0x004c0520`) remains unavailable due anonymous TOC literal `@7863`. The other overload's available score does not verify this changed overload, and EH metadata is outside the Mac scorer's coverage.
+#199's filename `game::NewMap` (`0x004c0520`) remains unavailable due anonymous TOC literal `@7863`. The other overload's available score does not verify this changed overload, and EH metadata is outside the Mac scorer's coverage.
 
 #210's `TRmgTreasureGroup::reset` (`0x00535040`) cannot resolve its vector-deleter `clear` call at `+0x24`; `initializeZones` (`0x0053bcb0`) cannot resolve a vector indexing call at `+0x334`; `placeZoneTreasures` (`0x00547360`) lacks a reviewed payload for anonymous literal `@1039`. The exact available `assembleTreasureGroup` is a different function and does not substitute for those targets.
 

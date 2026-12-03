@@ -262,7 +262,7 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
         GetWidget(i + ENEMY_FLAG1_ID)->hide();
         GetWidget(i + ALLY_FLAG1_ID)->hide();
         if (gpGame->sSetup.playerPos[i] >= 0) {
-            if (gpGame->onSameTeam(i, g_campaignBriefPlayerSlot)) {
+            if (gpGame->OnSameTeam(i, g_campaignBriefPlayerSlot)) {
                 int id = ALLY_FLAG1_ID + allyFlag;
                 GetWidget(id)->show();
                 GetWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
@@ -572,7 +572,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
         m_selectedScenario = gpGame->sCampaign.iCurMap;
     } else {
         for (int i = 0; i < kNumPlayers; ++i)
-            gpGame->player[i].init();
+            gpGame->player[i].Init();
         gpGame->sCampaign.briefing_choice = -1;
     }
 
@@ -623,7 +623,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
             gpGame->sSetup.bThisFileInitialized = 0;
             if (scenario->hasMap()) {
                 m_campaign->loadScenario(i, &mapHeader);
-                gpGame->setupOrigData();
+                gpGame->SetupOrigData();
                 gpGame->InitNewGame(
                     scenario->getDifficulty(), i, &mapHeader, NULL);
             }

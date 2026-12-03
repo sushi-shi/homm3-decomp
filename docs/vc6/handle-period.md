@@ -233,7 +233,7 @@ includes `rmg`.
 
   | kind of difference | class pairs | example |
   | --- | ---: | --- |
-  | same instructions, different order (scheduling only) | 7 | `GetCommand`, `do_attack`, `transmitSaveGame`, `GiveArtifact` |
+  | same instructions, different order (scheduling only) | 7 | `GetCommand`, `do_attack`, `TransmitSaveGame`, `GiveArtifact` |
   | different order and different registers, same length | 10 | `AI_enter_town`, `onKeyPress`, `onKillFocus`, `initialize_spells`, `oldmain` |
   | different instruction count (substitution, hoisting, addressing) | 8 | all five of `initialize_game_data`'s, `DoCombat`, `update@recruitUnit`, `create_artifact_widgets` |
 
@@ -259,7 +259,7 @@ includes `rmg`.
   * In 10 functions no class is retail; their residue lies elsewhere. Some
     of them have a class closer to retail than k=0 (instruction-stream
     similarity):
-    * `game::transmitSaveGame`: 98.61 at k=5 against 98.50 at k=0. Its
+    * `game::TransmitSaveGame`: 98.61 at k=5 against 98.50 at k=0. Its
       ledger has CUR 97.4042 below MAX 97.4264.
     * army's `do_attack`: 99.23 at k=7 against 99.04.
 
@@ -298,7 +298,7 @@ includes `rmg`.
   handles (initialize_game_data 100 -> 94.07; retail then needed +6..+19).
   Completing `type_building_id` with its 200 remaining Dreamcast
   enumerators (+200, i.e. +8) restores it. The same edits left
-  `monsters_sell_out` (retail k = 3..25 or 32..63) and `transmitSaveGame`
+  `monsters_sell_out` (retail k = 3..25 or 32..63) and `TransmitSaveGame`
   (its better class at 3, 7, 26..28, 30..39, 48..59) at k = 0; the
   Dreamcast `e_looping_sound_id` names in advmgr.h (+50) restore both.
 * 2026-10-09: completing TCreatureType (the 57 ids the editors' town
@@ -340,9 +340,9 @@ breaks them, and so does a new local, block or literal in an earlier body.
 **Walls.** The other lane's 242 stable walls contain no function that needs
 a declaration offset ([unstable-state.md](unstable-state.md)). Among the
 period-64 functions, `initialize_game_data` is the only regression that
-recovers. `transmitSaveGame` (CUR 97.4042 < MAX 97.4264) and army's
+recovers. `TransmitSaveGame` (CUR 97.4042 < MAX 97.4264) and army's
 `do_attack` have a better non-zero class, but not retail.
-* `transmitSaveGame`'s relevant handles include 13 string literals, most
+* `TransmitSaveGame`'s relevant handles include 13 string literals, most
   of them first used inside the function itself.
 * Its better class needs k ≡ 5..18 and other windows. Locals, blocks or
   literals added earlier in the TU, or **earlier in its own body before

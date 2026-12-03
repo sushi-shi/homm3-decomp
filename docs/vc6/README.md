@@ -44,7 +44,7 @@ difference.
 
 `homm3 sema diff --asm` masks stack-slot displacements. A 99.98% byte result
 can therefore show identical masked assembly and CFG while two locals occupy
-the opposite stack slots. In `game::loadMinePool` at 0x004b9340, raw base and
+the opposite stack slots. In `game::LoadMinePool` at 0x004b9340, raw base and
 target COFF disassembly showed the signed guard bytes swapped at `[ebp-1]` and
 `[ebp-2]`; `--why-bytes` reported the first alignment as a missing instruction.
 Inspect the raw normalized objects for this specific residual before changing

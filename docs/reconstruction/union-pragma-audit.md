@@ -45,12 +45,12 @@ lifetimes and TU state still need recovery before removing those dependencies.
 | `NewmapCell::TObjectCell` in `mapcell.h` | `m_objectIndex` / `m_objectIndexAlias` | Same unsigned-short field and same offset; retain canonical `m_objectIndex`, update renderers. |
 | Same record | `m_layer` / `m_height` | Same signed-byte layer; retain `m_layer`, update renderer. Packed nibble/byte offsets remain a real union. |
 | `File` in `winfile.h` | HANDLE / integer `m_fileValue` | Canonical `void*` handle plus `return 0` in seven null-handle guards reproduces the whole TU's code and named relocations. The old claim that explicit zero could not match was false for the current source state. |
-| `game::giveTroopsToNeutralTown` | `TNeutralWeightAddress` and its address-to-integer helper | DC game.cpp:3967/3969 positively establishes a signed level index, six-entry bound and indexed weight subtraction. VC6 strength reduction recreates retail's signed pointer/end comparison from that loop; both indexed guard formulations stay 100%. |
+| `game::GiveTroopsToNeutralTown` | `TNeutralWeightAddress` and its address-to-integer helper | DC game.cpp:3967/3969 positively establishes a signed level index, six-entry bound and indexed weight subtraction. VC6 strength reduction recreates retail's signed pointer/end comparison from that loop; both indexed guard formulations stay 100%. |
 | Puzzle coordinate tables | `TPuzzleCoordinatePointer` byte/short pointer alias | Retail 0x52c6c0/0x52c9b0 reads signed words with a 96-short puzzle-row stride. Declare short tables and use typed row pointers. `UpdatePuzzle` remains 100%; `AI_attempt_puzzle_guess` preserves 97.1621%. |
-| `SavedGameHeader::reset` | Byte/dword `isHuman` local | Store the bool result directly in the integer flag array. Removing this matching-only representation costs 100% → 98.2888% in this one function; the old DC Reset predates Complete's loop. |
+| `SavedGameHeader::Reset` | Byte/dword `isHuman` local | Store the bool result directly in the integer flag array. Removing this matching-only representation costs 100% → 98.2888% in this one function; the old DC Reset predates Complete's loop. |
 | `TViewArmyWindow` | Three local `shownType` enum adapters | DC CodeView proves `ArmyType` is `TCreatureType`. Restore that member type and use it directly; retain the proven int constructor parameter and int `Upgrade` boundaries. Both affected constructors improve when their canonical name-helper calls are restored too. |
-| `game::load` / `game::save` | `TGatePairVectorPointerAlias` and its forced wrapper | Restore the common `loadVector` / `saveVector` templates with bool results and native vector references. The long-vector resize restores retail's zero-filled new elements; the point/long retained writers have identical bytes. Six Load fences disappear, both callers improve, and both claimed writers remain exact. |
-| `game::randomizeUniversity` | `TUniversitySkillsPointerAlias` and its forced wrapper | Restore the DC-proven native aggregate. Retail's elemental-school initializer is Conflux-specific, not a generic record constructor. The map local remains 99.7464%, Load improves to 81.2284%, and explicit Conflux initialization preserves the retained body and all four call/expansion sites. Shared-header collateral is measured below. |
+| `game::Load` / `game::Save` | `TGatePairVectorPointerAlias` and its forced wrapper | Restore the common `load_vector` / `save_vector` templates with bool results and native vector references. The long-vector resize restores retail's zero-filled new elements; the point/long retained writers have identical bytes. Six Load fences disappear, both callers improve, and both claimed writers remain exact. |
+| `game::randomize_university` | `TUniversitySkillsPointerAlias` and its forced wrapper | Restore the DC-proven native aggregate. Retail's elemental-school initializer is Conflux-specific, not a generic record constructor. The map local remains 99.7464%, Load improves to 81.2284%, and explicit Conflux initialization preserves the retained body and all four call/expansion sites. Shared-header collateral is measured below. |
 | Marketplace artifact state | `TMarketArtifactList` byte/enum/integer pointer views | DC `DoBlackMarket` takes `TArtifact*`; both actual producers already own seven-element `TArtifact` arrays. Correct the entry signature, pass `TBlackMarket::m_artifacts`, and use one native pointer throughout. All five header consumers preserve their whole raw COFF section bytes, function locations and relocation destinations under the evidenced signature rename. |
 | `NewfullMap::readObjectType` | Full-width integer/enum `convertedType` | Read the four-byte wire value into its native enum local and commit only after the short-read guard. This is a Complete ownership hypothesis, not the DC `int_buffer` spelling. The diagnostic queries the committed record, positively supported by DC row 3619. Only 18 stack-displacement bytes change; the function retains 99.9633% and all other mapcell functions are byte-identical. |
 | `initialize_creature_bank_traits` | Reward-table `creatureTypeFromInt` | DC proves both tables are mutable function-static `TCreatureType` arrays owned by this loader. Restore those owners, the enum's consumed names and the direct enum assignment. All 66 emitted dwords match writable retail data; the reader's canonical static helper also lifts the loader from 89.4550% to 97.5355%. |
@@ -156,7 +156,7 @@ improved. Generated records also compare emitted code and named relocations.
 
 The first 18 include the six inactive `army.cpp` directives. All 18 were removed.
 Seven of the eight individually improving regions were removed after testing
-their combinations; the eighth conflicts with the selected `loadMap` pair.
+their combinations; the eighth conflicts with the selected `LoadMap` pair.
 A second complete sweep against the cleaned-up headers tested the remaining
 264 regions: 257 loss-only, five mixed, and two score-flat/code-different.
 That sweep exposed one further removable emission anchor, described below.
@@ -188,7 +188,7 @@ above remains a historical control, not the new-tree census.
 
 Important baseline exceptions and interactions:
 
-- `game.cpp:6850`: removing any one of the three `loadMap` bitset pins helps
+- `game.cpp:6850`: removing any one of the three `LoadMap` bitset pins helps
   on the original baseline, but removing all three gives 62.3643% versus
   63.8664%. All eight subsets were compiled. The selected two deletions give
   63.9902% and remove more overrides than the best single-deletion score.
@@ -213,7 +213,7 @@ Important baseline exceptions and interactions:
 The additional removal is `game.cpp:18764`, the pin inside the explicit
 `bitset<8>::reset` specialization. On the original baseline its deletion loses
 the exact `_Tidy<8>` body. After the real Load constructor pin is removed,
-`game::load` itself calls `_Tidy<8>` at +0xb76 and keeps the exact body emitted.
+`game::Load` itself calls `_Tidy<8>` at +0xb76 and keeps the exact body emitted.
 Only the **untracked** reset wrapper changes (14-byte call wrapper versus
 9-byte inlined zero store). A three-state control compared unchanged source,
 pin removal, and whole-specialization removal: every tracked game score agrees.
@@ -290,8 +290,8 @@ for `game::loadString` (a7414), `game::saveString` (a750c), and
 `NewSMapHeader::readString` (b1110). Restoring those statements removes the
 reader fences without assertions. The writer additionally needs the meaningful
 `outfile != 0` verification, permitted by the gap at game.cpp:2532. Count
-alone or verification alone still expands the writer into `saveSignPool` and
-`saveRumours`, taking those exact callers to 6.5% and 18.895% respectively.
+alone or verification alone still expands the writer into `SaveSignPool` and
+`SaveRumours`, taking those exact callers to 6.5% and 18.895% respectively.
 The map reader's apparent leading gap belongs to the preceding function;
 no assertion is inferred there.
 
@@ -407,7 +407,7 @@ boundaries too. The 16-state family raises the manager from 88.6223% to
 auto-inline override still expands it into `handleNetMsg`, lowering that
 caller from 89.7408% to 85.9113%; no fabricated assertion replaces the fence.
 
-`SavedGameHeader::reset` uses the real implicit campaign/map-header assignments,
+`SavedGameHeader::Reset` uses the real implicit campaign/map-header assignments,
 replacing the pasted member walks and their three depth fences. Its empty
 `resetAssignmentSurface` helper and call are removed, not replaced by other
 compiler work. The 54-state family separates both assignment spellings,
@@ -469,7 +469,7 @@ sections, 237 relocation destinations and function locations.
 
 The drawing pass restores `advManager::GetCell`'s scalar-invalid/point-valid
 helper calls and retires `drawBoatCell` and `drawGroundCell`. Both boat
-callers use `game::getBoat` and `get_location` and improve 98.2619% to 100%;
+callers use `game::GetBoat` and `get_location` and improve 98.2619% to 100%;
 ground drawing and every other tracked advmgr score are unchanged. Omitting
 the location accessor while restoring the cell helper gives 90.8714% in the
 boat twins. Restoring all hero/underlay calls as well gives
@@ -766,13 +766,13 @@ different emitted code. The last is the already known untracked derived
 destructor consequence of removing the `CNewPlayerUpdateTask` fence; score
 identity alone does not validate its removal.
 
-Both newly byte-identical regions belong to `game::load`: the creature-bank
-`loadObjectVector` call and the final successful return. A separate four-state
+Both newly byte-identical regions belong to `game::Load`: the creature-bank
+`load_object_vector` call and the final successful return. A separate four-state
 family tests unchanged, each individual deletion and their combination; all
 four produce one identical game object. Strict comparison confirms all 822
 sections, 5287 relocation destinations and function locations unchanged.
 Both directives are removed without changing any helper call, C++ statement
-or cleanup scope. The intervening `isLocalHuman` fence remains. The new census
+or cleanup scope. The intervening `IsLocalHuman` fence remains. The new census
 is **224 inline overrides** (218 depth-zero, six auto-inline-off) in **32 TUs**.
 
 ## Reproduction and verification
@@ -1180,7 +1180,7 @@ the override and union counts remain 213 and 63.
 `TSingleSelectionWindow::HandleNetMsg` now calls the ordinary
 `OnNewMapHeaderInfo` helper attested at DC line 6529 / definition line 6968.
 Complete's later serialized receiver uses the already modeled
-`CNewMapHeaderInfoMsg`: construct, receive, call `setupOrigData`, and clean up.
+`CNewMapHeaderInfoMsg`: construct, receive, call `SetupOrigData`, and clean up.
 The former flattened arm omitted the receive entirely and pinned only a bare
 header constructor. Recovering the real owner removes that depth-zero region.
 The dispatcher and its caller also recover DC's `bool` / `bool&` interface;

@@ -212,7 +212,7 @@ failure forms all lose. Their specific scores remain beside the functions.
 The puzzle helper restoration is deliberately retained despite the caller
 falling **97.1621 → 89.3151%**. Six boundary states emit six reproduced objects;
 the flattened control wins numerically but violates the positive helper
-evidence. The restored `bitset` proxy and `game::getCell` calls expose nested
+evidence. The restored `bitset` proxy and `game::get_cell` calls expose nested
 `bitset::test` and `NewfullMap::cell` expansions where retail retains calls.
 The frame is eight bytes larger than retail. The standalone `bitset::test`
 body is now un-emitted (CUR 0%, MAX/HIST 100%); its claim is preserved. Twelve

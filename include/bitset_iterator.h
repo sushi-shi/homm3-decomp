@@ -22,7 +22,7 @@ public:
     {
     }
 
-    // Mac getRandomMonster 0xdff38..0xdff6c advances a zero-offset temporary
+    // Mac GetRandomMonster 0xdff38..0xdff6c advances a zero-offset temporary
     // before copying its result into the fill range. By-value addition keeps
     // that lifetime and value semantics; free-function placement is inferred
     // because no native member declaration survives.
@@ -48,7 +48,7 @@ public:
         return *this;
     }
 
-    // Mac getRandomMonster 0xdffa0 compares owner before position. A
+    // Mac GetRandomMonster 0xdffa0 compares owner before position. A
     // symmetric comparison preserves that operation and lets VC6 expand it
     // inside std::fill, as retail does, while retaining operator*'s call.
     // Free-function placement is inferred; no native declaration survives.

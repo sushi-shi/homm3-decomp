@@ -23,7 +23,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT = 7,
     GENERAL_TEXT_PLAYER_BANISHED_FORMAT = 8,
     GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT = 9,
-    // game::saveGame's report when the save file cannot be opened,
+    // game::SaveGame's report when the save file cannot be opened,
     // formatted with the file's name.
     GENERAL_TEXT_SAVE_GAME_FAILED_FORMAT = 10,
     GENERAL_TEXT_FILE_OPEN_ERROR_FORMAT = 11,
@@ -281,7 +281,7 @@ enum EGeneralTextIndex {
     // the highest non-gold resource the upgrade costs (a folded
     // [Text._First + 0x340] in TViewArmyWindow::WindowHandler).
     GENERAL_TEXT_UPGRADE_ARMY_PROMPT = 208,
-    // game::setSpecialRumour's rows: one per thieves'-guild standings
+    // game::SetSpecialRumour's rows: one per thieves'-guild standings
     // category 6..9 (209..212, the first plus the category's offset,
     // formatted with the leading player's name), and the grail's
     // terrain (formatted with the terrain's description).
@@ -334,7 +334,7 @@ enum EGeneralTextIndex {
     GENERAL_TEXT_CHEATER = 261,
     GENERAL_TEXT_MISCELLANEOUS = 262,
     GENERAL_TEXT_BACKPACK = 263,
-    // game::setSpecialRumour's grail direction, above ground or below
+    // game::SetSpecialRumour's grail direction, above ground or below
     // (ultimateZ), formatted with the compass direction.
     GENERAL_TEXT_RUMOR_GRAIL_ABOVE_GROUND_FORMAT = 264,
     GENERAL_TEXT_RUMOR_GRAIL_BELOW_GROUND_FORMAT = 265,

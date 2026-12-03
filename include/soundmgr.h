@@ -123,7 +123,7 @@ public:
     int m_samples;
     ds_memsample* m_sampleHandles[14];
     int m_sampleNum;
-    // NH3API currentTerrainMusic; retail receiveSaveGame 0x4cbdb7 reads
+    // NH3API currentTerrainMusic; retail ReceiveSaveGame 0x4cbdb7 reads
     // +80 with MOVSX byte and later restores it through SwitchAmbientMusic.
     // Keep the retail signed-byte width: NH3API's int32 declaration differs.
     signed char m_currentTerrainMusic;

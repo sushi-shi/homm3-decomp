@@ -1213,7 +1213,7 @@ void PollRemote()
     if (gbGameOver || !gbRemoteOn || !g_dPlay)
         return;
 
-    if (g_currentPlayer && g_currentPlayer->isLocalHuman()) {
+    if (g_currentPlayer && g_currentPlayer->IsLocalHuman()) {
         if (g_lastActiveUpdate == 0) {
             g_lastActiveUpdate = GameTime::Get();
         } else if (GameTime::ElapsedSince(g_lastActiveUpdate)
@@ -1240,7 +1240,7 @@ void SendChat(const char* cChat, int toWho)
             chatMan.SystemMsg(g_generalText->GetText(GENERAL_TEXT_CHAT_PING_ALL));
         } else {
             chatMan.SystemMsg(g_generalText->GetText(GENERAL_TEXT_CHAT_PING_PLAYER_FORMAT),
-                gpGame->getPlayerName(toWho));
+                gpGame->GetPlayerName(toWho));
         }
 
         CPingMsg msg(GameTime::Get(), RS_PING);
@@ -1261,7 +1261,7 @@ void SendChat(const char* cChat, int toWho)
         chatMan.AddChat(
             DATA_COMPGEN(0x00682b44, chatNonHumanLineFormat,
                          "%s: (%s:%s) %s"),
-            gpGame->getPlayerName(gpGame->getLocalPlayerGamePos()),
+            gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos()),
             g_generalText->GetText(GENERAL_TEXT_CHAT_WHISPER_TO_LINE_TAG),
             recipientName,
             cChat);
@@ -1274,7 +1274,7 @@ void SendChat(const char* cChat, int toWho)
     } else {
         chatMan.AddChat(
             DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
-            gpGame->getPlayerName(gpGame->getLocalPlayerGamePos()),
+            gpGame->GetPlayerName(gpGame->GetLocalPlayerGamePos()),
             cChat);
     }
 
@@ -1288,7 +1288,7 @@ MAC_ADDRESS(0x212f90, 0x48)
 void ReceiveChat(char* cChat, int fromWho)
 {
     chatMan.AddChat(DATA_COMPGEN(0x00682ab4, chatPlayerLineFormat, "%s: %s"),
-        gpGame->getPlayerName(fromWho), cChat);
+        gpGame->GetPlayerName(fromWho), cChat);
 }
 
 VA(0x00554a50, 0x22)
@@ -1438,11 +1438,11 @@ MAC_ADDRESS(0x2134d0, 0xc4)
 void CAnimatedDlg::drawWindow(bool update, int iLowID, int iHighIDtrue)
 {
     if (!m_palUpdated) {
-        if (gpGame->getLocalPlayer()) {
+        if (gpGame->GetLocalPlayer()) {
             for (int id = beginID; id <= endID; ++id)
                 BroadcastMessage(
                     MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS,
-                    id, gpGame->getLocalPlayerGamePos());
+                    id, gpGame->GetLocalPlayerGamePos());
         }
         m_palUpdated = 1;
     }
@@ -1491,7 +1491,7 @@ MAC_ADDRESS(0x216110, 0x7c)
 bool CWaitForReadyPlayersDlg::AllPlayersReady()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
-        if (gpGame->isHuman(i) && !playerReady[i])
+        if (gpGame->IsHuman(i) && !playerReady[i])
             return false;
     }
     return true;
@@ -1502,9 +1502,9 @@ bool CWaitForReadyPlayersDlg::AllPlayersReady()
 DC_ADDRESS(0x11fc3c, 0x70)
 int CWaitForReadyPlayersDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
-    int gamePos = gpGame->getGamePosFromDPID(pNetMsg->m_dpidFrom);
+    int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
     if (gamePos != -1)
-        gpGame->player[gamePos].clearNetInfo();
+        gpGame->player[gamePos].ClearNetInfo();
     if (AllPlayersReady())
         return ExitDialog(msg);
     return 0;
@@ -1814,7 +1814,7 @@ DC_ADDRESS(0x11dbbc, 0x22c)
 unsigned char LobbyLaunchConnect()
 {
     strcpy(gMapName, gpGame->sSetup.m_filename);
-    gpGame->sMapHeader.get(
+    gpGame->sMapHeader.Get(
         gpGame->sSetup.m_path, gpGame->sSetup.m_filename, 0);
 
     if (gbMPlayer) {
@@ -1916,7 +1916,7 @@ int GetPriorPlayer(int gamePos)
         --gamePos;
         if (gamePos < 0)
             gamePos = kNumPlayers - 1;
-    } while (!gpGame->isHuman(gamePos));
+    } while (!gpGame->IsHuman(gamePos));
     return gamePos;
 }
 
@@ -1982,7 +1982,7 @@ void HandlePlayerDrop(unsigned long dpid)
         g_playerTurn = priorPlayer;
 
         if (g_dPlay->IsHost()) {
-            if (g_netLocalGamePos == gpGame->getLocalPlayerGamePos()) {
+            if (g_netLocalGamePos == gpGame->GetLocalPlayerGamePos()) {
                 logFile.Log(DATA_COMPGEN(
                                 0x00682dc8, hostWasLastPlayerLog,
                                 "Host [%d] was last player... time to recover..."),
@@ -2010,9 +2010,9 @@ void HandleNewHost()
 {
     logFile.Log(DATA_COMPGEN(0x00682e14, handleNewHostLog,
                             "HandleNewHost"));
-    if (!gpGame->isHuman(g_playerTurn)) {
+    if (!gpGame->IsHuman(g_playerTurn)) {
         g_netLocalGamePos = GetPriorPlayer(g_netLocalGamePos);
-        if (g_netLocalGamePos == gpGame->getLocalPlayerGamePos()) {
+        if (g_netLocalGamePos == gpGame->GetLocalPlayerGamePos()) {
             OnPlayerDropUpdateMsg(-1);
         } else {
             CPlayerDropUpdateMsg msg(-1);
@@ -2044,31 +2044,31 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     CHourGlass hourGlass(true);
-    if (!gpGame->loadGame(gConfig.cCurRemoteSend, 0, 0)) {
-        gpGame->loadGame(gConfig.cCurRemoteReceive, 0, 0);
+    if (!gpGame->LoadGame(gConfig.cCurRemoteSend, 0, 0)) {
+        gpGame->LoadGame(gConfig.cCurRemoteReceive, 0, 0);
     }
 
     dlg.close(1);
     hourGlass.Stop();
     UpdateCurrentPlayers();
 
-    int playerPos = gpGame->getGamePosFromDPID(dpid);
+    int playerPos = gpGame->GetGamePosFromDPID(dpid);
     if (playerPos != -1) {
-        gpGame->player[playerPos].clearNetInfo();
+        gpGame->player[playerPos].ClearNetInfo();
     }
 
-    g_netLocalGamePos = gpGame->getLocalPlayerGamePos();
+    g_netLocalGamePos = gpGame->GetLocalPlayerGamePos();
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     g_curPlayerBit = 1 << g_netLocalGamePos;
 
     g_playerTurn = g_netLocalGamePos;
 
-    giCurWatchPlayer = gpGame->getLocalPlayerGamePos();
+    giCurWatchPlayer = gpGame->GetLocalPlayerGamePos();
     g_mapVisibilityBit = 1 << giCurWatchPlayer;
 
     if (g_weMoved) {
         g_playerDrop = 1;
-        gpGame->nextPlayer();
+        gpGame->NextPlayer();
     } else {
         gpAdvManager->StartLocalPlayerTurn();
     }
@@ -2095,7 +2095,7 @@ void HandlePlayerDead(int deadGuy, unsigned char showMsg)
     } else {
         if (!g_goSolo && showMsg) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_PLAYER_DEFEATED_FORMAT),
-                    gpGame->getPlayerName(deadGuy));
+                    gpGame->GetPlayerName(deadGuy));
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_COLOR, deadGuy, -1, -1, -1, 5000, -1, 0);
         }
@@ -2155,9 +2155,9 @@ void HandleNormalWinMsg(CNetMsg* pNetMsg)
 {
     CNormalWinMsg* message = static_cast<CNormalWinMsg*>(pNetMsg);
     gbGameOver = 1;
-    int localPlayer = gpGame->getLocalPlayerGamePos();
+    int localPlayer = gpGame->GetLocalPlayerGamePos();
 
-    if (gpGame->onSameTeam(message->m_gamePos, localPlayer)) {
+    if (gpGame->OnSameTeam(message->m_gamePos, localPlayer)) {
         NormalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY),
                      NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         giEndSequence = 1;
@@ -2243,7 +2243,7 @@ DC_ADDRESS(0x11e848, 0x4c)
 MAC_ADDRESS(0x2149ec, 0x88)
 int CLevelPickWaitDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
-    int gamePos = gpGame->getGamePosFromDPID(pNetMsg->m_dpidFrom);
+    int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
     if (gamePos == m_fromWho) {
         m_playerDropped = 1;
         HandlePlayerDrop(pNetMsg->m_dpidFrom);
@@ -2270,7 +2270,7 @@ void CLevelPickWaitDlg::OnHeroLevelUpdate(CNetMsg* pNetMsg)
 {
     CHeroLevelUpdateMsg* levelMsg =
         static_cast<CHeroLevelUpdateMsg*>(pNetMsg);
-    hero* targetHero = gpGame->getHero(levelMsg->m_hero);
+    hero* targetHero = gpGame->GetHero(levelMsg->m_hero);
     if (targetHero) {
         memcpy(targetHero->SSLevel, levelMsg->m_ssLevel,
                sizeof(levelMsg->m_ssLevel));
@@ -2355,7 +2355,7 @@ DC_ADDRESS(0x11eaf8, 0x46)
 MAC_ADDRESS(0x214e68, 0x84)
 int CWaitForRemoteBattleDlg::OnPlayerDrop(CNetMsg* pNetMsg, message& msg)
 {
-    int gamePos = gpGame->getGamePosFromDPID(pNetMsg->m_dpidFrom);
+    int gamePos = gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom);
     HandlePlayerDrop(pNetMsg->m_dpidFrom);
     if (gamePos == m_playerPos)
         return ExitDialog(msg);
@@ -2668,7 +2668,7 @@ DC_ADDRESS(0x11f090, 0x78)
 MAC_ADDRESS(0x21570c, 0xac)
 bool CTurnDuration::IsExpired()
 {
-    if ((!g_currentPlayer || g_currentPlayer->isLocalHuman())
+    if ((!g_currentPlayer || g_currentPlayer->IsLocalHuman())
             && IsOn()
             && m_pauseTime <= 0) {
         if (m_turnStartTime > 0
@@ -2700,7 +2700,7 @@ void CTurnDuration::CheckForWarning()
         return;
     if (g_currentPlayer == NULL)
         return;
-    if (!g_currentPlayer->isLocalHuman())
+    if (!g_currentPlayer->IsLocalHuman())
         return;
     if (m_pauseTime > 0)
         return;

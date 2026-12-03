@@ -772,7 +772,7 @@ compiled by the pinned SP3 CL at the game profile (`build/p30/sibprobe*.cpp`):
    neither hoisting `int player_index;` to function scope nor swapping it
    with `players_left` moves the byte - that row's second occurrence of an
    already-used pair is the flip our C2 makes and retail does not.
-   `game::save@playerData`'s frame-slot variant of the same question - x at
+   `game::Save@playerData`'s frame-slot variant of the same question - x at
    -0x8/-0xc against retail's -0xc/-0x8 - is inert under ALL 48
    permutations of its six local declarations, which re-confirms section
    3's "creation order means the first ASSIGNMENT, not the declaration" for
@@ -2133,7 +2133,7 @@ copy and a later bitfield scratch.
 Under `/Op`, `float(a) / float(b)` rounds each integer conversion through a
 stack slot. A census of the retail image finds the
 `fild/fstp X; fld X; fild/fstp X; fdiv X` order at only three sites (0x474ae4
-`checkSetMouseDirection`, 0x4baf71 `setupPuzzlePieces`, 0x5a52d7
+`checkSetMouseDirection`, 0x4baf71 `SetupPuzzlePieces`, 0x5a52d7
 `ResetBoltAngle`); `CombatMonsterEvent` (0x4ac580) has the double-precision
 form. Thirty other conversion pairs use VC6's ordinary order, where both
 conversions precede the load. In each interleaved site the divisor's

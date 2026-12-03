@@ -68,7 +68,7 @@ THillFortWindow::THillFortWindow()
     : heroWindow(0x32, 0x32, 0x28c, 0x15c, SAVEBACK)
 {
     g_hillFortWindow = this;
-    hero* currentHero = gpGame->getCurrHero();
+    hero* currentHero = gpGame->GetCurrHero();
 
     Widgets.reserve(NWIDGETS);
 
@@ -253,7 +253,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
     msg.extra = 0;
     msg.window = NULL;
 
-    hero* currHero = gpGame->getCurrHero();
+    hero* currHero = gpGame->GetCurrHero();
 
     unsigned char upgradeAllValid = 0;
     unsigned char allUpgraded = 1;
@@ -461,7 +461,7 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
                 TCreatureType baseType = slot[which].m_type;
                 upgraded = gpGame->upgradedCreatureType(baseType);
 
-                gpGame->getCurrHero()->heroArmy.m_armies[which] = upgraded;
+                gpGame->GetCurrHero()->heroArmy.m_armies[which] = upgraded;
                 for (int i = 0; i < NUM_RESOURCES; i++)
                     g_currentPlayer->resources[i] -= slot[which].m_cost[i];
             }
@@ -511,7 +511,7 @@ void THillFortWindow::HandleClick(message& msg)
     case HERO_PORTRAIT_ID:
         sprintf(gText,
                 g_generalText->GetText(GENERAL_TEXT_HERO_ROLLOVER_FORMAT),
-                gpGame->getCurrHero()->name, gpGame->getCurrHero()->getClassName());
+                gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->getClassName());
         if (rightClick)
             NormalDialog(gText,
                 NORMAL_DIALOG_POPUP, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -611,7 +611,7 @@ static int HillFortWindowHandler(message& msg)
         case THillFortWindow::HERO_PORTRAIT_ID:
             sprintf(gText,
                     (*g_generalText)[GENERAL_TEXT_HERO_ROLLOVER_FORMAT],
-                    gpGame->getCurrHero()->name, gpGame->getCurrHero()->getClassName());
+                    gpGame->GetCurrHero()->name, gpGame->GetCurrHero()->getClassName());
             msg.m_extraText = gText;
             break;
 
@@ -683,7 +683,7 @@ static void UpdateHillFort(unsigned char bFirstUpdate)
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
         msg.codeY = THillFortWindow::BACKGROUND_ID;
-        msg.extra = gpGame->getLocalPlayerGamePos();
+        msg.extra = gpGame->GetLocalPlayerGamePos();
         g_hillFortWindow->BroadcastMessage(msg);
     } else {
         g_hillFortWindow->Recalculate(1);

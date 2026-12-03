@@ -287,7 +287,7 @@ DATA(0x006983f8) int bSpecialHideCursor;
 DATA(0x006983fc) int giWeekTypeExtra;
 // Retail .bss 0x698400. 0x4bfe70 sets it for the whole of its
 // scenario-setup pass and clears it at the end; every reader treats
-// nonzero as "suppress the interactive path" - game::claimTown skips its
+// nonzero as "suppress the interactive path" - game::ClaimTown skips its
 // notify call, CheckLevel skips the level-up window entirely. Eight
 // references image-wide, three in hero::CheckLevel. Dreamcast's
 // gbInNewGameSetup at this position.
@@ -317,7 +317,7 @@ configStruct gConfig;
 // Original DC name: gbRemoteGameOpen.
 DATA(0x00698830) int gbRemoteGameOpen;
 // DC PerMonth stores the effect to giMonthType and the creature to
-// giMonthTypeExtra; retail perMonth writes the effect to 0x698834.
+// giMonthTypeExtra; retail PerMonth writes the effect to 0x698834.
 DATA(0x00698834) int giMonthType;
 DATA(0x00698838)
 char gcRegCDRomPath[350];

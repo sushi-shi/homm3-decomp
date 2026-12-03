@@ -1110,9 +1110,9 @@ MAC_ADDRESS(0x1b994c, 0x3a7c)
 TTownScreenWindow::TTownScreenWindow()
     : heroWindow(0, 0, 800, 600, BACKDROP)
 {
-    topTown = gpGame->getLocalPlayer()->findTown(gpTownManager->currTown->id) - 1;
-    if (topTown > gpGame->getLocalPlayer()->numTowns - 3)
-        topTown = gpGame->getLocalPlayer()->numTowns - 3;
+    topTown = gpGame->GetLocalPlayer()->FindTown(gpTownManager->currTown->id) - 1;
+    if (topTown > gpGame->GetLocalPlayer()->numTowns - 3)
+        topTown = gpGame->GetLocalPlayer()->numTowns - 3;
     if (topTown < 0)
         topTown = 0;
 
@@ -1378,7 +1378,7 @@ void TTownScreenWindow::UpdateTownLocator(int i)
     msg.window = NULL;
     msg.id = MESSAGE_WIDGET;
 
-    playerData* player = gpGame->getLocalPlayer();
+    playerData* player = gpGame->GetLocalPlayer();
     msg.codeY = i + 0x9b;
     if (i >= player->numTowns) {
         msg.codeX = widget::WIDGET_SET_ICON_FRAME;
@@ -1396,7 +1396,7 @@ void TTownScreenWindow::UpdateTownLocator(int i)
     BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    msg.extra = gpGame->getTown(townId)->GetPortraitFrame(true);
+    msg.extra = gpGame->GetTown(townId)->GetPortraitFrame(true);
     BroadcastMessage(msg);
 
     if (i + topTown != g_currentTownIndex)
@@ -1429,7 +1429,7 @@ void TTownScreenWindow::UpdateTownLocators()
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS, 0x98,
                          widget::WIDGET_DIMMED_NODRAW);
 
-    if (topTown >= gpGame->getLocalPlayer()->numTowns - 3)
+    if (topTown >= gpGame->GetLocalPlayer()->numTowns - 3)
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_SET_STATUS, 0x99,
                          widget::WIDGET_DIMMED_NODRAW);
     else
@@ -1617,7 +1617,7 @@ int townManager::open(int newPriority)
     gpInputManager->Flush();
     ResourceManager::del_Spr_from_Cache();  // DC townmgr.cpp:2733
     StartMouseThread();
-    gpGame->checkHeroConsistency();
+    gpGame->CheckHeroConsistency();
     PollSound();
 
     townWindow = new TTownScreenWindow;
@@ -1655,7 +1655,7 @@ int townManager::open(int newPriority)
     strcpy(townText, "");
     g_outlinedTownObjectId = -1;
 
-    g_currentTownIndex = gpGame->getLocalPlayer()->findTown(currTown->id);
+    g_currentTownIndex = gpGame->GetLocalPlayer()->FindTown(currTown->id);
     SetupExtraStuff();
 
     townBank = new TResourceDisplay(townWindow, false);
@@ -1670,10 +1670,10 @@ int townManager::open(int newPriority)
 
     if (currTown->garrisonHero != -1)
         currTown->ApplySpecialBuildingEffect(
-            gpGame->getHero(currTown->garrisonHero));
+            gpGame->GetHero(currTown->garrisonHero));
     if (currTown->occupyingHero != -1)
         currTown->ApplySpecialBuildingEffect(
-            gpGame->getHero(currTown->occupyingHero));
+            gpGame->GetHero(currTown->occupyingHero));
 
     if (gbRemoteOn) {
         CTownNetMsgHandler* handler =
@@ -1761,7 +1761,7 @@ DC_ADDRESS(0x16b030, 0x52)
 MAC_ADDRESS(0x1bd774, 0x90)
 void TTownScreenWindow::DoTownKnob(bool up)
 {
-    playerData* player = gpGame->getLocalPlayer();
+    playerData* player = gpGame->GetLocalPlayer();
     if (up) {
         if (topTown > 0)
             topTown--;
@@ -1859,7 +1859,7 @@ void townManager::SetupTown(bool fade)
     g_turnDuration.Pause();
     currTown->update_shipyard();
 
-    sprintf(gText, gpGame->getTownName(currTown->id));
+    sprintf(gText, gpGame->GetTownName(currTown->id));
     msg.codeX = widget::WIDGET_SET_TEXT;
     msg.codeY = 149;
     msg.m_extraText = gText;
@@ -1880,10 +1880,10 @@ void townManager::SetupTown(bool fade)
     msg.codeY = 154;
     townWindow->BroadcastMessage(msg);
 
-    gpGame->getLocalPlayer();
+    gpGame->GetLocalPlayer();
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 148;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     townWindow->BroadcastMessage(msg);
 
     if (!fade)
@@ -1988,10 +1988,10 @@ MAC_ADDRESS(0x1befc0, 0x308)  // MAC_ABSTRACTION_FROM(tokens1:dfa462667662,13.78
 void townManager::NewStrips()
 {
     if (currTown->garrisonHero != -1) {
-        hero* garrisonHero = gpGame->getHero(currTown->garrisonHero);
+        hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
         garrisonStrip = new strip(
             0xf1, 0x183, 0, 0xa2,
-            gpGame->getHero(currTown->garrisonHero)->portrait,
+            gpGame->GetHero(currTown->garrisonHero)->portrait,
             currTown->playerOwner,
             garrisonHero, &garrisonHero->heroArmy,
             0x64, 0, townWindow);
@@ -2008,7 +2008,7 @@ void townManager::NewStrips()
     }
 
     if (currTown->occupyingHero != -1) {
-        hero* visitingHero = gpGame->getHero(currTown->occupyingHero);
+        hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
         heroStrip = new strip(
             0xf1, 0x1e3, 1, 0xa2,
             visitingHero->portrait, visitingHero->playerOwner,
@@ -2021,7 +2021,7 @@ void townManager::NewStrips()
     } else {
         heroStrip = new strip(
             0xf1, 0x1e3, 1, 0xa2, -1,
-            gpGame->getLocalPlayerGamePos(), NULL, NULL, -1, 0, townWindow);
+            gpGame->GetLocalPlayerGamePos(), NULL, NULL, -1, 0, townWindow);
         if (!heroStrip)
             MemError();
     }
@@ -2117,8 +2117,8 @@ void townManager::SetHeroCommand()
     if (!destStrip)
         return;
 
-    hero* visitingHero = gpGame->getHero(currTown->occupyingHero);
-    hero* garrisonHero = gpGame->getHero(currTown->garrisonHero);
+    hero* visitingHero = gpGame->GetHero(currTown->occupyingHero);
+    hero* garrisonHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (srcStrip == destStrip) {
         hero* clickedHero = garrisonHero;
@@ -2336,7 +2336,7 @@ void townManager::SetCommandAndText(message& msg)
                 strcpy(townText, g_townCommand[11]);
                 command = -2;
             } else {
-                hero* garrison = gpGame->getHero(currTown->garrisonHero);
+                hero* garrison = gpGame->GetHero(currTown->garrisonHero);
                 sprintf(townText, g_townCommand[12], garrison->name);
                 command = 0;
             }
@@ -2357,7 +2357,7 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::PORTRAIT_ID:
     case TTownScreenWindow::VISITING_PORTRAIT_SELECTOR_ID:
         if (srcIndex == -1
-            && heroStrip->m_owner == gpGame->getLocalPlayerGamePos()) {
+            && heroStrip->m_owner == gpGame->GetLocalPlayerGamePos()) {
             destStrip = heroStrip;
             destIndex = -1;
             SetHeroCommand();
@@ -2369,7 +2369,7 @@ void townManager::SetCommandAndText(message& msg)
             currIndex = -1;
             visiting = (currTown->occupyingHero == -1)
                            ? NULL
-                           : gpGame->getHero(currTown->occupyingHero);
+                           : gpGame->GetHero(currTown->occupyingHero);
             sprintf(townText, g_townCommand[32], visiting->name);
             command = 0;
         }
@@ -2419,7 +2419,7 @@ void townManager::SetCommandAndText(message& msg)
     case TTownScreenWindow::TOWN_1_ID:
     case TTownScreenWindow::TOWN_2_ID: {
         sprintf(townText, g_townCommand[4],
-                gpGame->getTownName(gpGame->getLocalPlayer()->towns[
+                gpGame->GetTownName(gpGame->GetLocalPlayer()->towns[
                     townWindow->topTown
                     + code - TTownScreenWindow::TOWN_0_ID]));
         break;
@@ -2602,7 +2602,7 @@ TThievesGuildWindow::TThievesGuildWindow(int num_guilds)
 
     bitmapBorder* backgroundBorder = new bitmapBorder(0, 0, 800, 600, 0,
                                                 "TPRank.pcx", 0x800);
-    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new iconWidget(317, 7, 66, 540, 700, "PRStrips.def",
@@ -2753,7 +2753,7 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     switch (codeY) {
     case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
     case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
-        strcpy(gText, gpGame->getHero(g_heroWidgetMap[codeY - HERO_P0])->name);
+        strcpy(gText, gpGame->GetHero(g_heroWidgetMap[codeY - HERO_P0])->name);
         break;
     case CREATURE_P0: case CREATURE_P1: case CREATURE_P2: case CREATURE_P3:
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
@@ -2842,15 +2842,15 @@ int TThievesGuildWindow::windowHandler(message& msg)
                 switch (msg.codeY) {
                 case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
                 case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
-                    if (gpGame->getLocalPlayerGamePos() == m_owners[msg.codeY - HERO_P0])
+                    if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - HERO_P0])
                         HeroView(g_heroWidgetMap[msg.codeY - HERO_P0], 1, 0, 1);
                     return MESSAGE_DISPATCH_CONSUME;
                 case CREATURE_P0: case CREATURE_P1: case CREATURE_P2:
                 case CREATURE_P3: case CREATURE_P4: case CREATURE_P5:
                 case CREATURE_P6: case CREATURE_P7:
-                    if (gpGame->getLocalPlayerGamePos() == m_owners[msg.codeY - CREATURE_P0]) {
+                    if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - CREATURE_P0]) {
                         int player = msg.codeY - CREATURE_P0;
-                        gpGame->viewArmy(g_creatureArmies[player],
+                        gpGame->ViewArmy(g_creatureArmies[player],
                                          g_creatureWidgetMap1[player],
                                          NULL, NULL, 0x77, 0x14, false, true);
                     }
@@ -3494,11 +3494,11 @@ void townManager::handle_mage_guild_click()
 {
     hero* currentHero;
     if (currTown->occupyingHero != -1)
-        currentHero = gpGame->getHero(currTown->occupyingHero);
+        currentHero = gpGame->GetHero(currTown->occupyingHero);
     else
-        currentHero = gpGame->getHero(currTown->garrisonHero);
+        currentHero = gpGame->GetHero(currTown->garrisonHero);
 
-    if (currentHero && !currentHero->HasArtifact(eArtifactSpellbook) && g_currentPlayer->isLocalHuman()) {
+    if (currentHero && !currentHero->HasArtifact(eArtifactSpellbook) && g_currentPlayer->IsLocalHuman()) {
         if (gbInCampaign
             && currentHero->id == eHeroSolmyr
             && gpGame->sCampaign.iCurrentCampaign
@@ -3725,7 +3725,7 @@ type_garrison_base_window::type_garrison_base_window(hero* inHero,
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = BACKGROUND_ID;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     BroadcastMessage(msg);
 
     gpTownManager->divideStatus = 0;
@@ -3872,7 +3872,7 @@ void type_garrison_base_window::ViewArmy()
 {
     strip* thisStrip = gpTownManager->currStrip;
     if (thisStrip->m_group->m_armies[gpTownManager->currIndex] != -1)
-        gpGame->viewArmy(*thisStrip->m_group, gpTownManager->currIndex, thisStrip->m_thisHero, NULL, 119, 20, false, true);
+        gpGame->ViewArmy(*thisStrip->m_group, gpTownManager->currIndex, thisStrip->m_thisHero, NULL, 119, 20, false, true);
 }
 
 // The garrison dialog's handler. It reads its window out of the MESSAGE
@@ -3885,7 +3885,7 @@ void type_garrison_base_window::ViewArmy()
 // manager's dispatch on whatever command the last setCommandAndText
 // left in m_command, then rewrites the line. A RIGHT click is the info
 // panel - the slot is latched into the manager's currStrip/currIndex
-// pair and handed to game::viewArmy with the strip's own hero.
+// pair and handed to game::ViewArmy with the strip's own hero.
 
 // The divide button's deselect commits the split: it lights the divide
 // latch and repaints BOTH strips with the creature that is being divided.
@@ -4157,7 +4157,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
             MemError();
     }
 
-    if (!g_currentPlayer->isLocalHuman())
+    if (!g_currentPlayer->IsLocalHuman())
         GetWidget(DIALOG_RETURN_OK)->enable(0);
     SetWinText(this, 25);
 
@@ -4170,11 +4170,11 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     BroadcastMessage(msg);
 
-    hero* visitor = gpGame->getHero(gpTownManager->currTown->occupyingHero);
-    if (gpGame->player[gpGame->getLocalPlayerGamePos()].resources[GOLD] < cost
+    hero* visitor = gpGame->GetHero(gpTownManager->currTown->occupyingHero);
+    if (gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[GOLD] < cost
         || visitor->HasArtifact(g_blacksmithArtifacts[m_townType].type)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = DIALOG_RETURN_OK;
@@ -4321,10 +4321,10 @@ void DoBlacksmith(int heroID, int type)
     g_blacksmithWindow->doModal(false);
     delete g_blacksmithWindow;
 
-    if (g_currentPlayer->isLocalHuman()
+    if (g_currentPlayer->IsLocalHuman()
         && gpWindowManager->dialogReturn
                == DIALOG_RETURN_OK) {
-        gpGame->getHero(heroID)->GiveArtifact(
+        gpGame->GetHero(heroID)->GiveArtifact(
             g_blacksmithArtifacts[type], 1, 1);
         const int* cost =
             akCreatureTypeTraits[g_blacksmithMachines[type]].cost;
@@ -4353,7 +4353,7 @@ TShipWindow::TShipWindow(int townType)
 
     bitmapBorder* backgroundBorder = new bitmapBorder(0, 0, width, height, 0,
                                                 "TPShip.pcx", 0x800);
-    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new textWidget(0, 15, width, 30, NULL, "bigfont.fnt",
@@ -4398,12 +4398,12 @@ TShipWindow::TShipWindow(int townType)
             MemError();
     }
 
-    if (!g_currentPlayer->isLocalHuman())
+    if (!g_currentPlayer->IsLocalHuman())
         GetWidget(DIALOG_RETURN_OK)->enable(0);
     SetWinText(this, 12);
 
-    if (!(gpGame->player[gpGame->getLocalPlayerGamePos()].resources[GOLD] >= 1000
-        && gpGame->player[gpGame->getLocalPlayerGamePos()].resources[0] >= 10)) {
+    if (!(gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[GOLD] >= 1000
+        && gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[0] >= 10)) {
         // Built inline rather than through heroWindow's Widget*Status
         // pair; only codeX and extra are re-stored for the second broadcast.
         message msg;
@@ -4671,12 +4671,12 @@ void townManager::doUniversity()
 {
     hero* townHero = NULL;
     if (currTown->occupyingHero >= 0)
-        townHero = gpGame->getHero(currTown->occupyingHero);
+        townHero = gpGame->GetHero(currTown->occupyingHero);
     else if (currTown->garrisonHero >= 0)
-        townHero = gpGame->getHero(currTown->garrisonHero);
+        townHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (srcStrip && srcStrip == garrisonStrip && currTown->garrisonHero >= 0)
-        townHero = gpGame->getHero(currTown->garrisonHero);
+        townHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (!townHero) {
         showBuildingInfo(EXTRA_0_ID, 0);
@@ -4708,7 +4708,7 @@ void townManager::DoSkeletonTransformer()
 {
     armyGroup* transformGroup;
     if (currTown->occupyingHero >= 0) {
-        hero* visitor = gpGame->getHero(currTown->occupyingHero);
+        hero* visitor = gpGame->GetHero(currTown->occupyingHero);
         transformGroup = &visitor->heroArmy;
     } else
         transformGroup = &currTown->get_army();
@@ -4749,13 +4749,13 @@ void townManager::handle_hall_click()
 {
     hero* townHero;
     if (currTown->occupyingHero != -1)
-        townHero = gpGame->getHero(currTown->occupyingHero);
+        townHero = gpGame->GetHero(currTown->occupyingHero);
     else
-        townHero = gpGame->getHero(currTown->garrisonHero);
+        townHero = gpGame->GetHero(currTown->garrisonHero);
 
     if (townHero && townHero->HasArtifact(eArtifactHolyGrail)
         && !(currTown->HasBuilding(HOLY_GRAIL_ID, false))
-        && g_currentPlayer->isLocalHuman()) {
+        && g_currentPlayer->IsLocalHuman()) {
         if (currTown->is_legal_building(HOLY_GRAIL_ID)) {
             NormalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4799,7 +4799,7 @@ DC_ADDRESS(0x176b88, 0x66)
 MAC_ADDRESS(0x1d207c, 0x74)
 void townManager::SwapHeroes()
 {
-    if (!g_currentPlayer->isLocalHuman())
+    if (!g_currentPlayer->IsLocalHuman())
         return;
 
     currTown->SwapHeroes();
@@ -4858,7 +4858,7 @@ int townManager::main(message& msg)
 {
     int exitFlag = 0;
     char cTemp[400];
-    playerData* thisPlayer = gpGame->getLocalPlayer();
+    playerData* thisPlayer = gpGame->GetLocalPlayer();
     bool msgReceived;
 
     gpSoundManager->serviceSounds();
@@ -5048,23 +5048,23 @@ int townManager::main(message& msg)
                     gpWindowManager->BroadcastMessage(
                         MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
                         DIALOG_RETURN_CLOSE, 0x4008);
-                    if (gpGame->getBoatsBuilt() < 0x40) {
+                    if (gpGame->GetBoatsBuilt() < 0x40) {
                         DoShipyard(currTown->townType);
                         townBank->Update(true, true);
                         if (gpWindowManager->dialogReturn
                             == DIALOG_RETURN_OK) {
-                            if (gpGame->createBoat(
+                            if (gpGame->CreateBoat(
                                     currTown->boatX,
                                     currTown->boatY,
                                     currTown->mapZ,
-                                    gpGame->getLocalPlayerGamePos(), false, 1)
+                                    gpGame->GetLocalPlayerGamePos(), false, 1)
                                 != -1) {
                                 BuildObj(DOCK_WITH_BOAT_ID);
                                 gpGame->player[
-                                    gpGame->getLocalPlayerGamePos()]
+                                    gpGame->GetLocalPlayerGamePos()]
                                     .resources[6] -= 1000;
                                 gpGame->player[
-                                    gpGame->getLocalPlayerGamePos()]
+                                    gpGame->GetLocalPlayerGamePos()]
                                     .resources[0] -= 10;
                                 townBank->Update(true, true);
                             }
@@ -5083,7 +5083,7 @@ int townManager::main(message& msg)
             case MARKETPLACE_ID:
                 if (rclick)
                     goto building_popup;
-                else if (g_currentPlayer->isLocalHuman()
+                else if (g_currentPlayer->IsLocalHuman()
                            && currTown->playerOwner == g_netLocalGamePos) {
                     DoMarketplace();
                     townBank->Update(true, true);
@@ -5232,7 +5232,7 @@ building_popup:
                         townWindow
                             ->topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID];
-                    town* t = gpGame->getTown(townId);
+                    town* t = gpGame->GetTown(townId);
                     TQuickTownWindow infowin(
                         t, TQuickTownWindow::ViewAll);
                     infowin.x = 0x208;
@@ -5246,7 +5246,7 @@ building_popup:
                     if (g_currentTownIndex != index) {
                         g_currentTownIndex = index;
                         int townId = thisPlayer->towns[index];
-                        currTown = gpGame->getTown(townId);
+                        currTown = gpGame->GetTown(townId);
                         ChangeTown(true);
                     }
                 }
@@ -5393,7 +5393,7 @@ building_popup:
                                    VISITING_PORTRAIT_SELECTOR_ID
                         && currTown->occupyingHero != -1) {
                         hero* h =
-                            gpGame->getHero(currTown->occupyingHero);
+                            gpGame->GetHero(currTown->occupyingHero);
                         TQuickHeroWindow infowin(
                             h, TQuickHeroWindow::ViewAll);
                         infowin.x = 0x140;
@@ -5404,7 +5404,7 @@ building_popup:
                                           GARRISON_PORTRAIT_SELECTOR_ID
                                && currTown->garrisonHero != -1) {
                         hero* h =
-                            gpGame->getHero(currTown->garrisonHero);
+                            gpGame->GetHero(currTown->garrisonHero);
                         TQuickHeroWindow infowin(
                             h, TQuickHeroWindow::ViewAll);
                         infowin.x = 0x140;
@@ -5437,7 +5437,7 @@ building_popup:
                         if (currStrip->m_group
                             && currStrip->m_group->m_armies[currIndex]
                                    != -1) {
-                            gpGame->viewArmy(*currStrip->m_group,
+                            gpGame->ViewArmy(*currStrip->m_group,
                                              currIndex,
                                              currStrip->m_thisHero,
                                              currTown, 0x77, 0x14, false, true);
@@ -5513,13 +5513,13 @@ building_popup:
             break;
         case KEYCODE_KP_2:
             if (g_currentTownIndex
-                < gpGame->getLocalPlayer()->numTowns - 1) {
+                < gpGame->GetLocalPlayer()->numTowns - 1) {
                 TTownScreenWindow* win =
                     townWindow;
                 win->DoTownKnob(false);
                 g_currentTownIndex++;
                 int townId = thisPlayer->towns[g_currentTownIndex];
-                currTown = gpGame->getTown(townId);
+                currTown = gpGame->GetTown(townId);
                 ChangeTown(true);
             }
             break;
@@ -5530,7 +5530,7 @@ building_popup:
                 win->DoTownKnob(true);
                 g_currentTownIndex--;
                 int townId = thisPlayer->towns[g_currentTownIndex];
-                currTown = gpGame->getTown(townId);
+                currTown = gpGame->GetTown(townId);
                 ChangeTown(true);
             }
             break;
@@ -5587,14 +5587,14 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         if (!destStrip)
             return;
         if (isGarrison) {
-            gpGame->viewArmy(*destStrip->m_group, destIndex,
+            gpGame->ViewArmy(*destStrip->m_group, destIndex,
                              destStrip->m_thisHero, NULL, 0x77, 0x14,
                              !castleOpen
                                  && (destStrip != heroStrip
                                      || destStrip->m_group->GetNumArmies() > 1),
                              false);
         } else {
-            gpGame->viewArmy(*destStrip->m_group, destIndex,
+            gpGame->ViewArmy(*destStrip->m_group, destIndex,
                              destStrip->m_thisHero, currTown, 0x77, 0x14,
                              !castleOpen
                                  && (!destStrip->m_thisHero
@@ -5610,7 +5610,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
             return;
         if (!destStrip)
             return;
-        if (g_currentPlayer->isLocalHuman()) {
+        if (g_currentPlayer->IsLocalHuman()) {
             if (destStrip != srcStrip) {
                 armyGroup* destGroup = destStrip->m_group;
                 int creature = srcStrip->m_group->m_armies[srcIndex];
@@ -5633,7 +5633,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         break;
 
     case TOWN_COMMAND_SWAP_ARMY:
-        if (g_currentPlayer->isLocalHuman()) {
+        if (g_currentPlayer->IsLocalHuman()) {
             srcStrip->m_group->Swap(srcIndex, destStrip->m_group, destIndex);
             ResetStrips();
         }
@@ -5655,7 +5655,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         break;
 
     case TOWN_COMMAND_SPLIT_ARMY:
-        if (g_currentPlayer->isLocalHuman()) {
+        if (g_currentPlayer->IsLocalHuman()) {
             divideStatus = 0;
             srcStrip->m_group->SplitArmy(
                 srcIndex, destStrip->m_group, destIndex,
@@ -5668,21 +5668,21 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         break;
 
     case TOWN_COMMAND_MOVE_HERO_TO_GARRISON:
-        if (g_currentPlayer->isLocalHuman()) {
+        if (g_currentPlayer->IsLocalHuman()) {
             MoveHeroToGarrison();
             ResetStrips();
         }
         break;
 
     case TOWN_COMMAND_MOVE_HERO_FROM_GARRISON:
-        if (g_currentPlayer->isLocalHuman()) {
+        if (g_currentPlayer->IsLocalHuman()) {
             MoveHeroFromGarrison();
             ResetStrips();
         }
         break;
 
     case TOWN_COMMAND_SWAP_HEROES:
-        if (g_currentPlayer->isLocalHuman()) {
+        if (g_currentPlayer->IsLocalHuman()) {
             SwapHeroes();
             ResetStrips();
         }
@@ -5704,10 +5704,10 @@ void townManager::MoveHeroToGarrison()
 {
     playerData* player = &gpGame->player[currTown->playerOwner];
 
-    if (!g_currentPlayer->isLocalHuman())
+    if (!g_currentPlayer->IsLocalHuman())
         return;
 
-    if (!player->addGarrisonHero(currTown)) {
+    if (!player->add_garrison_hero(currTown)) {
         // General text 276 - the refusal this page prints when the
         // garrison will not take the hero.
         NormalDialog(g_generalText->GetText(GENERAL_TEXT_GARRISON_NO_ROOM),
@@ -5735,7 +5735,7 @@ void townManager::MoveHeroFromGarrison()
 {
     playerData* player = &gpGame->player[currTown->playerOwner];
 
-    if (!g_currentPlayer->isLocalHuman())
+    if (!g_currentPlayer->IsLocalHuman())
         return;
 
     if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
@@ -5880,7 +5880,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
             MemError();
     }
 
-    if (gbRemoteOn && !g_currentPlayer->isLocalHuman()
+    if (gbRemoteOn && !g_currentPlayer->IsLocalHuman()
         || gpTownManager->currTown->playerOwner != g_netLocalGamePos)
         GetWidget(DIALOG_RETURN_OK)->enable(0);
 
@@ -5967,7 +5967,7 @@ void TBuyBuildWindow::set_prerequisite_text(const town* currentTown, int buildin
     }
 
     if (building == HALL_CAPITOL_ID) {
-        if (gpGame->player[currentTown->playerOwner].hasCapitol()) {
+        if (gpGame->player[currentTown->playerOwner].HasCapitol()) {
             m_rolloverText->setText(g_hallInfo[0]);
             return;
         }
@@ -6108,7 +6108,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 1;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     window->BroadcastMessage(msg);
 
     CSprite* resourceIcon = ResourceManager::GetSprite("Resource.def");
@@ -6421,7 +6421,7 @@ void townManager::SetupMage(heroWindow* mageWin)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     mageWin->BroadcastMessage(msg);
 
     for (int level = 0; level < 5; level++) {
@@ -6550,7 +6550,7 @@ DC_ADDRESS(0x17a7a0, 0x288)
 MAC_ADDRESS(0x1d5600, 0x270)
 void TTavernWindow::SetRolloverText(int codeY)
 {
-    playerData* player = gpGame->getLocalPlayer();
+    playerData* player = gpGame->GetLocalPlayer();
 
     switch (codeY) {
     case RECRUIT_0_ID:
@@ -6559,7 +6559,7 @@ void TTavernWindow::SetRolloverText(int codeY)
             gText[0] = 0;
         else
             sprintf(gText, g_tavernInfo[4],
-                    gpGame->getHero(player->recruits[codeY - RECRUIT_0_ID])->name);
+                    gpGame->GetHero(player->recruits[codeY - RECRUIT_0_ID])->name);
         break;
 
     case THIEVES_GUILD_BUTTON_ID:
@@ -6567,7 +6567,7 @@ void TTavernWindow::SetRolloverText(int codeY)
         break;
 
     case HIRE_BUTTON_ID:
-        if (g_currentPlayer->isLocalHuman()) {
+        if (g_currentPlayer->IsLocalHuman()) {
             if (g_currentPlayer->resources[GOLD] < gHeroGoldCost) {
                 strcpy(gText, g_tavernInfo[0]);
             } else if (g_currentPlayer->numHeroes
@@ -6579,7 +6579,7 @@ void TTavernWindow::SetRolloverText(int codeY)
             } else if (player->recruits[m_selectedRecruit] == -1) {
                 gText[0] = 0;
             } else {
-                hero* recruit = gpGame->getHero(player->recruits[m_selectedRecruit]);
+                hero* recruit = gpGame->GetHero(player->recruits[m_selectedRecruit]);
                 sprintf(gText, g_tavernInfo[3], recruit->name,
                         recruit->getClassName());
             }
@@ -6648,7 +6648,7 @@ int TTavernWindow::windowHandler(message& msg)
     if (result)
         return result;
 
-    playerData* player = gpGame->getLocalPlayer();
+    playerData* player = gpGame->GetLocalPlayer();
 
     switch (msg.id) {
     case MESSAGE_WIDGET:
@@ -6688,7 +6688,7 @@ int TTavernWindow::windowHandler(message& msg)
                     msg.codeY = 9 - m_selectedRecruit;
                     BroadcastMessage(msg);
 
-                    g_tavernHero = gpGame->getHero(recruitId);
+                    g_tavernHero = gpGame->GetHero(recruitId);
                     const hero* currentHero = g_tavernHero;
                     int artifacts = g_tavernHero->get_number_in_backpack(false)
                                   + currentHero->get_equipped_artifacts(false);
@@ -6796,18 +6796,18 @@ static unsigned char DoTavern()
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     g_tavernWindow->BroadcastMessage(msg);
 
     msg.m_extraText = gText;
-    if (g_currentPlayer->isLocalHuman()) {
+    if (g_currentPlayer->IsLocalHuman()) {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 2;
         g_tavernWindow->BroadcastMessage(msg);
     }
 
-    playerData* player = gpGame->getLocalPlayer();
+    playerData* player = gpGame->GetLocalPlayer();
     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), gHeroGoldCost);
     msg.codeY = 4;
     g_tavernWindow->BroadcastMessage(msg);
@@ -6817,12 +6817,12 @@ static unsigned char DoTavern()
         g_tavernHero = NULL;
         g_tavernWindow->WidgetClearStatus(8, widget::WIDGET_DRAWN);
     } else {
-        g_tavernHero = gpGame->getHero(recruit);
+        g_tavernHero = gpGame->GetHero(recruit);
         g_tavernWindow->WidgetClearStatus(9, widget::WIDGET_DRAWN);
         msg.codeX = widget::WIDGET_SET_IMAGE;
         msg.codeY = 5;
         msg.m_extraText =
-            akHeroTraits[gpGame->getHero(player->recruits[0])->portrait]
+            akHeroTraits[gpGame->GetHero(player->recruits[0])->portrait]
                 .m_large_portrait_name;
         g_tavernWindow->BroadcastMessage(msg);
     }
@@ -6833,11 +6833,11 @@ static unsigned char DoTavern()
     } else {
         msg.codeY = 6;
         msg.m_extraText =
-            akHeroTraits[gpGame->getHero(player->recruits[1])->portrait]
+            akHeroTraits[gpGame->GetHero(player->recruits[1])->portrait]
                 .m_large_portrait_name;
         g_tavernWindow->BroadcastMessage(msg);
         if (g_tavernHero == NULL)
-            g_tavernHero = gpGame->getHero(recruit);
+            g_tavernHero = gpGame->GetHero(recruit);
     }
 
     if (g_tavernHero) {
@@ -6867,7 +6867,7 @@ static unsigned char DoTavern()
     }
 
     // Both retail builds disable recruitment for nonlocal players.
-    if (!g_currentPlayer->isLocalHuman())
+    if (!g_currentPlayer->IsLocalHuman())
         g_tavernWindow->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(0);
     g_tavernWindow->doModal(false);
     delete g_tavernWindow;
@@ -6896,15 +6896,15 @@ void townManager::DoTownTavern()
     if (!DoTavern())
         return;
 
-    currTown->hire(g_tavernHero, gpGame->getLocalPlayerGamePos());
+    currTown->hire(g_tavernHero, gpGame->GetLocalPlayerGamePos());
     RedrawTownScreen();
     gpWindowManager->SaveFizzleSourceX(0xf1, 0x1e3, 0x1ee, 0x40);
 
     if (heroStrip)
         delete heroStrip;
     heroStrip = new strip(0xf1, 0x1e3, 1, 0xa2,
-                          gpGame->getHero(currTown->occupyingHero)->portrait,
-                          gpGame->getLocalPlayerGamePos(), g_tavernHero,
+                          gpGame->GetHero(currTown->occupyingHero)->portrait,
+                          gpGame->GetLocalPlayerGamePos(), g_tavernHero,
                           &g_tavernHero->heroArmy, 0x7c, 0, townWindow);
     if (!heroStrip)
         MemError();
@@ -6918,7 +6918,7 @@ void townManager::DoTownTavern()
     gpWindowManager->FizzleForwardX(0xf1, 0x1e3, 0x1ee, 0x40, -1);
     WaitEndSample(sample, -1);
     currTown->ApplySpecialBuildingEffect(
-        gpGame->getHero(currTown->occupyingHero));
+        gpGame->GetHero(currTown->occupyingHero));
 }
 
 // Inferno's Castle Gate: pick another Inferno town of the player's that
@@ -6939,13 +6939,13 @@ void townManager::DoTownGate()
     if (gateWindow == NULL)
         MemError();
 
-    playerData* player = gpGame->getLocalPlayer();
+    playerData* player = gpGame->GetLocalPlayer();
     SetWinText(gateWindow, 24);
 
     int i;
     for (i = 0; i < player->numTowns; i++) {
         int townId = player->towns[i];
-        town* otherTown = gpGame->getTown(townId);
+        town* otherTown = gpGame->GetTown(townId);
         if (otherTown != currTown && otherTown->townType == TOWN_INFERNO
             && (otherTown->HasBuilding(EXTRA_1_ID, true))
             && otherTown->occupyingHero < 0)
@@ -6958,14 +6958,14 @@ void townManager::DoTownGate()
     if (gpWindowManager->dialogReturn != -1) {
         int selectedTown = gpWindowManager->dialogReturn;
         town* fromTown = currTown;
-        town* toTown = gpGame->getTown(selectedTown);
+        town* toTown = gpGame->GetTown(selectedTown);
         currTown = toTown;
         MoveHero(fromTown, toTown);
 
         ChangeTown(true);
 
         currTown->ApplySpecialBuildingEffect(
-            gpGame->getHero(currTown->occupyingHero));
+            gpGame->GetHero(currTown->occupyingHero));
     } else {
         RedrawTownScreen();
     }
@@ -6977,7 +6977,7 @@ MAC_ADDRESS(0x1d65b4, 0xb4)
 void townManager::MoveHero(town* fromTown, town* toTown)
 {
     int heroId = fromTown->occupyingHero;
-    hero* movingHero = gpGame->getHero(heroId);
+    hero* movingHero = gpGame->GetHero(heroId);
     gpAdvManager->TeleportTo(movingHero, toTown->get_location(), NULL, false, false, false);
     toTown->GiveSpells(NULL);
 }
@@ -7849,7 +7849,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     wellWin->BroadcastMessage(msg);
 
     int i;
@@ -8014,7 +8014,7 @@ void townManager::SetupWell(TCastleWindow* wellWin)
 // lighter initializer) change the fill code: 81.43%.
 // CUR 98.91 -> 98.34%: 894b545ab's if/return getPrimarySkill costs more to inline.
 // The solver now wants this root 55..142 units heavier, getPrimarySkill at
-// cb 41..59 or game::getHero at 40 or less. A scope-depth audit of DC
+// cb 41..59 or game::GetHero at 40 or less. A scope-depth audit of DC
 // 9284..9589 finds one brace difference only (the dead-player count at
 // 9302/9303 is an unbraced loop body, applied: 2 units lighter, byte-flat);
 // every other arm and loop body already has DC's braces, and i/index2 are
@@ -8054,9 +8054,9 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
     // DC line 9243 constructs the original `msg` before the player/stat passes.
     message msg;
 
-    int gamePos = gpGame->getLocalPlayerGamePos();
+    int gamePos = gpGame->GetLocalPlayerGamePos();
     if (iThievesGuilds == -1)
-        iThievesGuilds = gpGame->getNumThievesGuilds(gamePos);
+        iThievesGuilds = gpGame->GetNumThievesGuilds(gamePos);
 
     int numStats;
     if (iThievesGuilds >= 5)
@@ -8143,7 +8143,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         iBestHero = NULL;
         iBestHeroValue = 0;
         for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
-            hero* h = gpGame->getHero(gpGame->player[playerIndex].heroes[i]);
+            hero* h = gpGame->GetHero(gpGame->player[playerIndex].heroes[i]);
             long strength = AI_approximate_strength(h);
             if (strength > iBestHeroValue) {
                 iBestHeroValue = strength;
@@ -8154,7 +8154,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             g_heroWidgetMap[column] = iBestHero->id;
             // DC 9413/9414 re-fetch the hero by the recorded id before
             // reading its portrait; retail expands that getHero here.
-            int portrait = gpGame->getHero(g_heroWidgetMap[column])->portrait;
+            int portrait = gpGame->GetHero(g_heroWidgetMap[column])->portrait;
             Widgets.push_back(new bitmapBorder(
                 66 * column + 0x104, 0x168, 0x30, 0x20,
                 column + HERO_P0,
@@ -8219,7 +8219,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         iBestMonster = -1;
         iBestMonsterValue = 0;
         for (i = 0; i < gpGame->player[playerIndex].numTowns; i++) {
-            town* t = gpGame->getTown(gpGame->player[playerIndex].towns[i]);
+            town* t = gpGame->GetTown(gpGame->player[playerIndex].towns[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
                 if (t->get_army().m_armies[index2] != -1
                     && t->get_army().numTroops[index2] > 0
@@ -8235,7 +8235,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             }
         }
         for (i = 0; i < gpGame->player[playerIndex].numHeroes; i++) {
-            hero* h = gpGame->getHero(gpGame->player[playerIndex].heroes[i]);
+            hero* h = gpGame->GetHero(gpGame->player[playerIndex].heroes[i]);
             for (index2 = 0; index2 < TOWN_DWELLING_COUNT; index2++) {
                 if (h->heroArmy.m_armies[index2] != -1
                     && h->heroArmy.numTroops[index2] > 0
@@ -8269,7 +8269,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
 
 // 0x4baba0 (claimed in src/game.cpp), which has no header declaration of
 // its own; this is the file-local fallback the header discipline allows.
-int getNumObelisks(int whichPlayer);
+int GetNumObelisks(int whichPlayer);
 
 VA(0x005dee70, 0x2F0)
 DC_ADDRESS(0x1810b0, 0x29e)
@@ -8308,12 +8308,12 @@ void GetCategoryStats(int whichCat, long* value, signed char* index)
                          + gpGame->player[i].resources[MERCURY];
                 break;
             case TG_STAT_OBELISKS:
-                value[i] = getNumObelisks(i);
+                value[i] = GetNumObelisks(i);
                 break;
             case TG_STAT_ARTIFACTS: {
                 value[i] = 0;
                 for (int h = 0; h < gpGame->player[i].numHeroes; h++) {
-                    hero* thisHero = gpGame->getHero(gpGame->player[i].heroes[h]);
+                    hero* thisHero = gpGame->GetHero(gpGame->player[i].heroes[h]);
                     value[i] += thisHero->get_number_in_backpack(true)
                               + thisHero->get_equipped_artifacts(true);
                 }
@@ -8323,10 +8323,10 @@ void GetCategoryStats(int whichCat, long* value, signed char* index)
                 long strength = 0;
                 for (int h = 0; h < gpGame->player[i].numHeroes; h++) {
                     strength += AI_approximate_strength(
-                        gpGame->getHero(gpGame->player[i].heroes[h]));
+                        gpGame->GetHero(gpGame->player[i].heroes[h]));
                 }
                 for (int t = 0; t < gpGame->player[i].numTowns; t++) {
-                    town* thisTown = gpGame->getTown(gpGame->player[i].towns[t]);
+                    town* thisTown = gpGame->GetTown(gpGame->player[i].towns[t]);
                     if (thisTown->HasGarrison())
                         strength += AI_approximate_strength(NULL, thisTown->get_army());
                 }
@@ -8334,7 +8334,7 @@ void GetCategoryStats(int whichCat, long* value, signed char* index)
                 break;
             }
             case TG_STAT_INCOME:
-                value[i] = gpGame->computeDailyGold(i, true);
+                value[i] = gpGame->ComputeDailyGold(i, true);
                 break;
             }
         }

@@ -118,7 +118,7 @@ records the failed controls; Git history retains the experiment.
 `NewfullMap::newfullMapFn00505EA0` (`0x505ea0`) deliberately computes
 `&m_objectTypeIndex[objectType][i]` after a reverse search, including `i == -1`
 on a miss. This is a real before-begin result, not a valid portable sentinel.
-The known `game::convertObject` caller immediately dereferences it to get the
+The known `game::ConvertObject` caller immediately dereferences it to get the
 monster definition; its usable contract requires a matching definition.
 `newfullMapFn00505F20` similarly uses the reverse-search result unchecked.
 Changing the failure result to null alone would change retail behavior without

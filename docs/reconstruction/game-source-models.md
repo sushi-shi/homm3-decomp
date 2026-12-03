@@ -228,18 +228,18 @@ VC6 inlining or overflowing multiplication semantics.
 ### Joint recheck of byte-neutral Load fences
 
 The complete post-integration deletion audit at `d7f7be28` finds two
-individually byte-neutral `game::load` fences. Before adopting them,
+individually byte-neutral `game::Load` fences. Before adopting them,
 `generate-redundant-load-fence-family.py` exhausted the four combinations in
 context `c37c4b8bdc6f290cfc35`: four scored states, one emitted object identity,
 one reproduced elite. This separate joint control prevents assuming that two
 individually inert directives are also inert together.
 
 The combined `87c339c85bd6535c153b4761` removes only the creature-bank
-`loadObjectVector` fence and the normal-return fence. Against the unchanged
+`load_object_vector` fence and the normal-return fence. Against the unchanged
 `3c3d0c896d77feef57c45b36`, strict raw comparison passes all 822 sections,
 5287 relocation destinations and function positions. Every game score stays
 fixed. Source statements, helper interfaces, return scopes and the remaining
-`isLocalHuman` directive are unchanged. The source generator records the
+`IsLocalHuman` directive are unchanged. The source generator records the
 pre-adoption anchors; the complete audit snapshots remain separate controls.
 
 ### Compiler-generated text-dialog teardown
@@ -1355,9 +1355,9 @@ local roster and retail narrow writes to test byte-buffer reuse/scope,
 unsigned-word staging, the signed map-extra size, loop-index declaration
 lifetime and the native-bool vector writer result. Context
 `0db47607a4972b3ef94c` exhausts 48 states, emits six distinct objects and
-reproduces ten candidates. `game::save` ranges from 59.2838% to 59.6005%
+reproduces ten candidates. `game::Save` ranges from 59.2838% to 59.6005%
 against 59.5944% unchanged; every other game row holds. The tiny gain does
-not recover the `SavedGameHeader::reset`/`save` calls or the retail frame,
+not recover the `SavedGameHeader::Reset`/`save` calls or the retail frame,
 so none of these alternatives is adopted.
 
 `generate-save-header-placement-family.py` separately compared the existing
@@ -1365,7 +1365,7 @@ class location, moving it beside the late inline definitions, and embedding
 those same bodies inside the class there. Field order, signatures, body
 operations and `game.h` ownership stay fixed. Compiler dependency records
 select all 64 affected TUs. Moving the class alone is score-neutral; embedding
-the methods does not improve `game::save` and slightly lowers two unrelated
+the methods does not improve `game::Save` and slightly lowers two unrelated
 rows. The existing class structure is retained. Context
 `183778ec3eb1bc6b45bb` scores all three states, produces two distinct objects
 and reproduces both retained candidates against a fixed snapshot. A prior
@@ -1767,7 +1767,7 @@ changing their canonical source definitions or adding callers:
 | --- | --- | --- |
 | bitset<4>::test, 0x4cf960 | singleselectionwindow | Retail readMapPlayerSlot and SetNewPlayerSlot share the 52-byte body and its _Xran call. |
 | bitset<4>::_Xran, 0x4d1850 | singleselectionwindow | The feature-test and advanced-options paths call it; all 203 instruction bytes agree outside relocations. |
-| bitset<70>::_Tidy, 0x4cfa10 | hero | Retail markArtifactSpells, loadMap and readTownData use the three-word fill/six-bit trim; all 37 bytes agree without relocations. |
+| bitset<70>::_Tidy, 0x4cfa10 | hero | Retail markArtifactSpells, LoadMap and readTownData use the three-word fill/six-bit trim; all 37 bytes agree without relocations. |
 | ScenarioStruct deleting destructor, 0x488eb0 | campaignbrief | Its scenario delete loop emits the 33-byte wrapper shared by retail CampaignHeaderStruct::load and selectCampaign; both calls agree. |
 
 The _Xran proof includes exception metadata. Both implementations install

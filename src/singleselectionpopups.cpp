@@ -482,7 +482,7 @@ void CTeamAlignmentDlg::GetTeams()
         for (int other = player + 1; other < kNumPlayers; ++other) {
             if (gpGame->sSetup.playerPos[other] < 0)
                 continue;
-            if (gpGame->onSameTeam(player, other)) {
+            if (gpGame->OnSameTeam(player, other)) {
                 assigned[other] = 1;
                 teams[teamCount] |= 1 << other;
             }

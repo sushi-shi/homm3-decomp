@@ -1260,10 +1260,10 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
             int experience;
             if (defeatedHero && Random(0, 100) < 60) {
                 retreated = 1;
-                experience = gpGame->experienceValueOfStack(
+                experience = gpGame->ExperienceValueOfStack(
                     defeatedArmy, NULL);
             } else {
-                experience = gpGame->experienceValueOfStack(
+                experience = gpGame->ExperienceValueOfStack(
                     defeatedArmy, defeatedHero);
             }
             experience = static_cast<int>(
@@ -1276,7 +1276,7 @@ void type_AI_combat_data::do_aftermath(type_AI_combat_data& defender, town* enem
                 defeatedHero->TransferArtifacts(current_hero);
 
             if (enemy_town)
-                gpGame->claimTown(enemy_town->id, current_hero->playerOwner, false, true);
+                gpGame->ClaimTown(enemy_town->id, current_hero->playerOwner, false, true);
         }
     } else if (current_hero) {
         current_hero->remove_artifact(eArtifactHolyGrail);
@@ -1370,7 +1370,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         && defending_hero->belongs_to_human())
         humanCombat = 1;
     if ((defending_town && defending_town->playerOwner >= 0
-         && gpGame->isHuman(defending_town->playerOwner))
+         && gpGame->IsHuman(defending_town->playerOwner))
         || humanCombat)
         defenderLuck = g_defenseEstimates[gpGame->sSetup.difficulty];
 
@@ -1383,7 +1383,7 @@ long AI_value_of_combat(const hero* attacking_hero, const hero* defending_hero,
         return -1000000000;
 
     attacker.adjust_army(1);
-    long experience = gpGame->experienceValueOfStack(&defending_army, NULL);
+    long experience = gpGame->ExperienceValueOfStack(&defending_army, NULL);
     float experienceValue = static_cast<float>(experience);
     experience = static_cast<long>(
         experienceValue

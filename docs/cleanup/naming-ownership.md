@@ -44,7 +44,7 @@ references and remain explicitly unavailable; this check does not certify
 those bodies. No Mac data/descriptor inventory was added to force a score.
 
 The banked report refreshes `VideoOpen`'s source hash without a score loss.
-The unchanged-source `game::transmitSaveGame` CUR moved from 97.4264% to
+The unchanged-source `game::TransmitSaveGame` CUR moved from 97.4264% to
 97.4042%; its MAX and HIST both remain 97.4264%. This is recorded TU-state
 variation, with no corrective source change.
 

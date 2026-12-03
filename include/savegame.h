@@ -10,7 +10,7 @@
 // selector. Dreamcast's giNumHumanPlayers; kb.cpp owns the definition.
 extern int giNumHumanPlayers;
 
-// Retail 0x69fda4: saved human-player flags shared by game::load and the
+// Retail 0x69fda4: saved human-player flags shared by game::Load and the
 // selection window's saved-game and lobby slot restoration.
 extern int g_wasHuman[8];
 

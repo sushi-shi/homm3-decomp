@@ -79,7 +79,7 @@ instruction-order difference as proof of a platform difference:
 
 | Owner | Shared source |
 |---|---|
-| `game::loadMinePool` | One unsigned byte count and the existing scalar-reader helpers; Windows stays exact. |
+| `game::LoadMinePool` | One unsigned byte count and the existing scalar-reader helpers; Windows stays exact. |
 | `value_of_war_factory` | One cost-pointer traversal for both compilers. |
 | `philAI::GetTurnAIVars` | One bonus formula; signed-byte difficulty makes the quarter arithmetic exact. |
 | `NewfullMap::rebuildObjectTypeIndex` | One declaration order, comparison and unsigned-short conversion. |

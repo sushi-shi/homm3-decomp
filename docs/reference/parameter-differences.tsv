@@ -32,11 +32,11 @@ CSpriteWidget::zBufferDraw	src/singleselectionpopups.cpp:197	0x12f0c4	count		uns
 CSwapManagerChatEdit::CSwapManagerChatEdit	src/swapmgr.cpp:62	0x15f0a4	types	int textWidgetX, int textWidgetY, int textWidgetWidth, int textWidgetHeight, int textStringSize, char *textString, char *textFontName, int colorIndex, font::EJustify justification, char *backgroundIconName, int backgroundFrame, int textWidgetId, int textWidgetStyle, int iReadType, int textInsetX, int textInsetY	int textWidgetX, int textWidgetY, int w, int h, int textSize, char * text, char * fontName, font::TColor color, font::EJustify justification, char * backgroundIcon, int backgroundFrame, int textWidgetId, int textWidgetStyle, int readType, int insetX, int insetY
 ExtraInfoUnion::set_pyramid	include/mapcell.h:1498	0x9c878	types	unsigned char guards, SpellID new_spell	bool guards, ESpellId newSpell
 ExtraInfoUnion::SetSkeleton	include/mapcell.h:1556	0x9c8e4	types	short id, unsigned char has_treasure, short artifact	int id, bool hasTreasure, short artifact
-NewSMapHeader::get	src/game.cpp:6545	0xb0ea8	count	const char *filename	const char * path, const char * filename, int campaignMap
-NewSMapHeader::load	src/game.cpp:6371	0xb0754	count	void *infile	TAbstractFile * infile, int saveVersion
+NewSMapHeader::Get	src/game.cpp:6545	0xb0ea8	count	const char *filename	const char * path, const char * filename, int campaignMap
+NewSMapHeader::Load	src/game.cpp:6371	0xb0754	count	void *infile	TAbstractFile * infile, int saveVersion
 NewSMapHeader::loadLossCondition	src/game.cpp:5798	0xaf488	count	char type, void *infile	char type, TAbstractFile * infile, int saveVersion
 NewSMapHeader::loadVictoryCondition	src/game.cpp:5607	0xaeb64	count	char type, void *infile	char type, TAbstractFile * infile, int saveVersion
-NewSMapHeader::read	src/game.cpp:5953	0xaf64c	count	void *infile	TAbstractFile * infile, int campaignMap
+NewSMapHeader::Read	src/game.cpp:5953	0xaf64c	count	void *infile	TAbstractFile * infile, int campaignMap
 NewfullMap::calc_cell_extra	src/mapcell.cpp:4215	0xf3a24	types	NewmapCell &thisCell, unsigned char bSetExtraInfo	NewmapCell * thisCell, unsigned char setExtraInfo
 NewfullMap::CalculateCellExtra	src/mapcell.cpp:4319	0xf42f0	types	NewmapCell &thisCell, unsigned char bSetExtraInfo	NewmapCell * thisCell, unsigned char setExtraInfo
 NewfullMap::GenerateHeightMap	src/mapcell.cpp:4101	0xf33fc	types	const CObject &obj, char (&map)[8][6]	const CObject * object, signed char[8][6] heightMap
@@ -186,24 +186,24 @@ do_monster_join_dialog	src/townmgr.cpp:4096	0x1732a8	count	hero *inHero, armyGro
 find_attack_hexes	src/ai.cpp:1057	0x25308	types	const army *our_army, long target_hex, long start, long stop, long limit_cost, const searchArray *search_array, std::vector<long,std::allocator<long> > &result	const army * ourArmy, long targetHex, long start, long stop, long limitCost, const searchArray * currentSearchArray, std::vector<long> * result
 format_rounded	src/drawing.cpp:120	0x832d8	count	<no type> __$ReturnUdt, long amount, long high	long amount, long high
 format_string	src/misc.cpp:770	0xfe10c	count	<no type> __$ReturnUdt, const char *format	const char * format
-game::createTownHeroes	src/game.cpp:8249	0xb5cdc	count		THeroID * startingHeroIds
-game::getNewHeroId	src/game.cpp:2053	0xa6cd4	count	TTownType alignment, THeroClass excluded, unsigned char prefer_alignment	int playerPos, THeroClass excluded, bool preferAlignment, THeroClass preferredClass
-game::getPuzzleOrigin	src/game.cpp:10161	0xbc0c0	count	type_point *__$ReturnUdt	
-game::getRandomSpell	src/game.cpp:7866	0xb4e04	types	const int spell_level	const std::bitset<5> spellLevels
-game::getUndergroundGateExit	src/game.cpp:10020	0xbb490	count	type_point *__$ReturnUdt, const NewmapCell *cell	const NewmapCell * cell
+game::CreateTownHeroes	src/game.cpp:8249	0xb5cdc	count		THeroID * startingHeroIds
+game::GetNewHeroId	src/game.cpp:2053	0xa6cd4	count	TTownType alignment, THeroClass excluded, unsigned char prefer_alignment	int playerPos, THeroClass excluded, bool preferAlignment, THeroClass preferredClass
+game::get_puzzle_origin	src/game.cpp:10161	0xbc0c0	count	type_point *__$ReturnUdt	
+game::GetRandomSpell	src/game.cpp:7866	0xb4e04	types	const int spell_level	const std::bitset<5> spellLevels
+game::get_underground_gate_exit	src/game.cpp:10020	0xbb490	count	type_point *__$ReturnUdt, const NewmapCell *cell	const NewmapCell * cell
 game::InitNewGame	src/newgame.cpp:69	0x1034fc	count	NewSMapHeader *psMapHeaderDefault	int difficulty, int campaignMap, NewSMapHeader * mapHeader, TAbstractFile * infile
-game::loadGarrisonPool	src/game.cpp:821	0xa438c	count	void *infile	TAbstractFile * infile, int saveVersion
-game::loadHeroPool	src/game.cpp:1548	0xa5bf4	count	void *infile	TAbstractFile * infile, int saveVersion
-game::loadMap	src/game.cpp:5092	0xadb88	types	char *mapName	TAbstractFile * mapFile
-game::loadMinePool	src/game.cpp:721	0xa3e5c	count	void *infile	TAbstractFile * infile, int saveVersion
-game::loadPlayerData	src/game.cpp:1465	0xa5998	count	void *infile	TAbstractFile * infile, int saveVersion
+game::LoadGarrisonPool	src/game.cpp:821	0xa438c	count	void *infile	TAbstractFile * infile, int saveVersion
+game::LoadHeroPool	src/game.cpp:1548	0xa5bf4	count	void *infile	TAbstractFile * infile, int saveVersion
+game::LoadMap	src/game.cpp:5092	0xadb88	types	char *mapName	TAbstractFile * mapFile
+game::LoadMinePool	src/game.cpp:721	0xa3e5c	count	void *infile	TAbstractFile * infile, int saveVersion
+game::LoadPlayerData	src/game.cpp:1465	0xa5998	count	void *infile	TAbstractFile * infile, int saveVersion
 game::load_recorded_events	src/event_record.cpp:1398	0x8ead0	count	void *infile	TAbstractFile * infile, int version
-game::newMap	src/game.cpp:3699	0xaada4	count	char *MapName, THeroID *playerHeroFaces	TAbstractFile * mapFile, THeroID * playerHeroFaces, TCampaignBrief::ScenarioStruct * campaignContext, int gameVersion
+game::NewMap	src/game.cpp:3699	0xaada4	count	char *MapName, THeroID *playerHeroFaces	TAbstractFile * mapFile, THeroID * playerHeroFaces, TCampaignBrief::ScenarioStruct * campaignContext, int gameVersion
 game::record_hide_boat	src/event_record.cpp:1099	0x8e108	count	boat *current_boat	boat * currentBoat, unsigned char occupied, int occupyingHero
 game::record_hide_hero	src/event_record.cpp:1109	0x8e148	count	hero *current_hero, char old_owner	hero * who, char newOwner, unsigned char townGarrison
 game::record_show_hero	src/event_record.cpp:1127	0x8e1d0	types	hero *current_hero, char owner, type_point location, unsigned char is_boat	hero * who, signed char owner, type_point point, unsigned char reset
-game::setWeeklyRecruits	src/game.cpp:7381	0xb3e60	count	THeroID *recruits, TTownType alignment	int playerPos
-generator::grow	src/game.cpp:484	0xa3320	count		int unusedArg
+game::set_weekly_recruits	src/game.cpp:7381	0xb3e60	count	THeroID *recruits, TTownType alignment	int playerPos
+generator::Grow	src/game.cpp:484	0xa3320	count		int unusedArg
 get_alignment_count	src/newgame.cpp:24	0x103494	types	unsigned char legal_alignments	int legalAlignments
 get_artifact_purchase_price	src/philai.cpp:1511	0x10d7b8	types	TArtifact artifact, long market_count, EGameResource &best_resource	TArtifact artifact, long marketCount, EGameResource * bestResource
 getCampaignName	src/campaignbrief.cpp:1279	0x5ab48	count	<no type> __$ReturnUdt	
@@ -232,12 +232,12 @@ iconWidget::zBufferDraw	src/iconwdgt.cpp:184	0xd96e4	count		unsigned short * zBu
 inputManager::GetEvent	src/inputmgr.cpp:201	0xdda74	count	message *__$ReturnUdt	
 inputManager::PeekEvent	src/inputmgr.cpp:223	0xddc14	count	message *__$ReturnUdt	
 KBChangeMenu	src/kbwin.cpp:327	0xe801c	count		HMENU newMenu
-loadObjectVector	src/game.cpp:2605	0xc1950	types	void *infile, std::vector<generator,std::allocator<generator> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
-loadObjectVector	src/game.cpp:2605	0xc1b6c	types	void *infile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
-loadVector	src/game.cpp:2566	0xc184c	types	void *infile, std::vector<enum TArtifact,std::allocator<enum TArtifact> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
-loadVector	src/game.cpp:2566	0xc19e8	types	void *infile, std::vector<type_point,std::allocator<type_point> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
-loadVector	src/game.cpp:2566	0xc1a68	types	void *infile, std::vector<long,std::allocator<long> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
-loadVector	src/game.cpp:2566	0xc1ae8	types	void *infile, std::vector<type_university,std::allocator<type_university> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+load_object_vector	src/game.cpp:2605	0xc1950	types	void *infile, std::vector<generator,std::allocator<generator> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+load_object_vector	src/game.cpp:2605	0xc1b6c	types	void *infile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+load_vector	src/game.cpp:2566	0xc184c	types	void *infile, std::vector<enum TArtifact,std::allocator<enum TArtifact> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+load_vector	src/game.cpp:2566	0xc19e8	types	void *infile, std::vector<type_point,std::allocator<type_point> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+load_vector	src/game.cpp:2566	0xc1a68	types	void *infile, std::vector<long,std::allocator<long> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
+load_vector	src/game.cpp:2566	0xc1ae8	types	void *infile, std::vector<type_university,std::allocator<type_university> > &dest_vector	TAbstractFile * infile, std::vector<T> & destVector
 mark_spells	src/hero.cpp:1469	0xcc360	count	unsigned char *spell_list, TSpellSchool school	TSpellSchool school
 match_puzzle	src/puzzlewindow.cpp:591	0x115be8	count	<no type> __$ReturnUdt, long player, type_AI_puzzle_tile (&puzzle_map)[13][12]	long player, type_AI_puzzle_tile (&)[19][17] puzzleMap
 MinimumTerrainCost	src/findpath.cpp:209	0x9f154	count	const NewmapCell *cell, int points_left, TSkillMastery iPathfinding, TSkillMastery flying, TSkillMastery water_walking	const NewmapCell * cell, int pointsLeft, long pathfinding, long flying, long waterWalking, unsigned char hasNomad
@@ -251,12 +251,12 @@ ProcessStopAndPlayMP3	src/soundmgr.cpp:701	0x14b7f4	count		void * arglist
 QuickViewRecruit	src/recruit.cpp:1164	0x11b028	types	char MonType, short *numMon	TCreatureType monType, short * numMon
 ResizeWindow	src/wingraph.cpp:1341	0x19a20c	count		int windowX, int windowY
 sample::sample	src/sample.cpp:14	0x129b3c	count	long channel, long volume, long loop	const char * newName, const void * src, long len, long channel, long volume, long loop
-saveObjectVector	src/game.cpp:2624	0xc1d38	types	void *outfile, std::vector<generator,std::allocator<generator> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
-saveObjectVector	src/game.cpp:2624	0xc1f64	types	void *outfile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
-saveVector	src/game.cpp:2587	0xc18cc	types	void *outfile, std::vector<enum TArtifact,std::allocator<enum TArtifact> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
-saveVector	src/game.cpp:2587	0xc1dd4	types	void *outfile, std::vector<type_point,std::allocator<type_point> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
-saveVector	src/game.cpp:2587	0xc1e58	types	void *outfile, std::vector<long,std::allocator<long> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
-saveVector	src/game.cpp:2587	0xc1edc	types	void *outfile, std::vector<type_university,std::allocator<type_university> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+save_object_vector	src/game.cpp:2624	0xc1d38	types	void *outfile, std::vector<generator,std::allocator<generator> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+save_object_vector	src/game.cpp:2624	0xc1f64	types	void *outfile, std::vector<type_creature_bank,std::allocator<type_creature_bank> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+save_vector	src/game.cpp:2587	0xc18cc	types	void *outfile, std::vector<enum TArtifact,std::allocator<enum TArtifact> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+save_vector	src/game.cpp:2587	0xc1dd4	types	void *outfile, std::vector<type_point,std::allocator<type_point> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+save_vector	src/game.cpp:2587	0xc1e58	types	void *outfile, std::vector<long,std::allocator<long> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
+save_vector	src/game.cpp:2587	0xc1edc	types	void *outfile, std::vector<type_university,std::allocator<type_university> > &src_vector	TAbstractFile * outfile, std::vector<T> & srcVector
 SetMenus	src/kbwin.cpp:362	0xe8054	count		HMENU menu, int enabled
 slider::zBufferDraw	src/slider.cpp:469	0x14a6ac	count		unsigned short * zBuffer, int id
 split_army	src/ai_player.cpp:2781	0x325bc	types	armyGroup &current_army, short index, short limit, short open_slots	armyGroup * currentArmy, short index, short limit, short openSlots

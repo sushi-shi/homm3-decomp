@@ -31,7 +31,7 @@ byte-identical to the `homm1-decomp-buka` and `homm2-buka` targets.
   which is 42 armies × 4).
 - We compiled all 138 TUs with SP5 plus that one field. 558 functions
   (261 KB) then match Buka only, and just 138 (57 KB) still match GOG only.
-- `game::getRandomMonster` (GOG MAX 99.02) is byte-exact against Buka under
+- `game::GetRandomMonster` (GOG MAX 99.02) is byte-exact against Buka under
   SP5. Its source is therefore right, and the GOG gap comes from SP3 or TU state.
 - Stability: SP5 is no steadier than SP3 on this `/O2` code. Between each
   CUR≠MAX function's MAX commit and HEAD, functions whose source hash was
@@ -156,7 +156,7 @@ Case study: `VictoryConditionStruct::CheckForArtifactWin` (0x5f1610) went from
 Mac 41.4% to 96.8%. Every step was a source fact visible in the Mac code:
 
 1. `pieces.erase(it);` discards the result.
-2. The redundant `team >= 0 &&` goes; `isHumanTeam` already guards.
+2. The redundant `team >= 0 &&` goes; `IsHumanTeam` already guards.
 3. `!g_currentPlayer || playerDisabled[...]` is one guard.
 4. The combination search sits inside `if (comboIdx != -1) { … }`.
 5. `components.test(i)` and `h->hasArtifact(i)` are tested directly, with no
@@ -202,7 +202,7 @@ header) rather than per-function source.
    - The original used `ZeroMemory`/`CopyMemory`: 25 functions call `bzero`
      and 7 call `BlockMoveData`.
    - Callees that retail expands were declared `inline`, for example
-     `type_event_record::load/save` and `isHumanTeam`.
+     `type_event_record::load/save` and `IsHumanTeam`.
    - `get_last_backpack_index` reads `m_backpack[slot]` directly instead of
      calling `getBackpack(slot)`. This conflicts with the helper rule and
      needs review.

@@ -109,7 +109,7 @@ TSwapWindow::TSwapWindow(hero** heroes)
             "trrecb.def", 0, 1, false, 0, 2);
         UpdateArrows();
     } else {
-        if (heroes[1]->playerOwner != gpGame->getLocalPlayerGamePos()) {
+        if (heroes[1]->playerOwner != gpGame->GetLocalPlayerGamePos()) {
             Widgets.push_back(new bitmapBorder(
                 0x16e, 0xfa, 0x43, 0x10f, 0,
                 "trarrowr.pcx", 0x800));
@@ -769,8 +769,8 @@ swapManager::swapManager(hero* leftHero, hero* rightHero)
     m_humanPlayerTrade = 0;
     if (gbRemoteOn
         && leftHero->playerOwner != rightHero->playerOwner
-        && gpGame->isHuman(leftHero->playerOwner)
-        && gpGame->isHuman(rightHero->playerOwner))
+        && gpGame->IsHuman(leftHero->playerOwner)
+        && gpGame->IsHuman(rightHero->playerOwner))
     {
         m_humanPlayerTrade = 1;
         if (IsLeftHero())
@@ -856,7 +856,7 @@ int swapManager::open(int newPriority)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     m_parent->BroadcastMessage(msg);
 
     msg.codeX = widget::WIDGET_SET_STATUS;
@@ -958,7 +958,7 @@ CNetMsg* CSwapMgrNetMsgHandler::handleNetMsg(CNetMsg* pNetMsg)
             return NULL;
         }
         int otherPlayer = g_swapManager->GetOtherHero()->playerOwner;
-        if (gpGame->getGamePosFromDPID(pNetMsg->m_dpidFrom)
+        if (gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom)
             == otherPlayer)
             m_field0c = 1;
         HandlePlayerDrop(pNetMsg->m_dpidFrom);
@@ -1245,7 +1245,7 @@ void swapManager::HandleMonster(int iHero, int iMonster, int bRightMouse, bool b
     if (bRightMouse)
     {
         if (m_heroes[iHero]->heroArmy.m_armies[iMonster] != eCreatureNone)
-            gpGame->viewArmy(m_heroes[iHero]->heroArmy, iMonster, m_heroes[iHero],
+            gpGame->ViewArmy(m_heroes[iHero]->heroArmy, iMonster, m_heroes[iHero],
                              NULL, 0x77, 0x14, false, true);
         return;
     }
@@ -2225,7 +2225,7 @@ DC_ADDRESS(0x15e85c, 0x5e)
 MAC_ADDRESS(0x1a8cd4, 0xa0)
 void swapManager::ViewMon()
 {
-    gpGame->viewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
+    gpGame->ViewArmy(m_heroes[m_sourceHeroIndex]->heroArmy, m_destinationArmySlot, m_heroes[m_sourceHeroIndex],
                      NULL, 0x77, 0x14,
                      m_heroes[m_sourceHeroIndex]->heroArmy.GetNumArmies() > 1, false);
 }
@@ -2424,7 +2424,7 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
 
     case kSwapTradeRequestDone:
         if (gbRemoteOn
-            && g_currentPlayer->isLocalHuman()
+            && g_currentPlayer->IsLocalHuman()
             && m_humanPlayerTrade)
         {
             TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);
@@ -2441,7 +2441,7 @@ DC_ADDRESS(0x15edf8, 0x2a)
 MAC_ADDRESS(0x1a9bcc, 0x4c)
 inline bool swapManager::IsLeftHero()
 {
-    if (m_heroes[0]->playerOwner == gpGame->getLocalPlayerGamePos())
+    if (m_heroes[0]->playerOwner == gpGame->GetLocalPlayerGamePos())
         return true;
     return false;
 }
@@ -2452,7 +2452,7 @@ DC_ADDRESS(0x15ee24, 0x2a)
 MAC_ADDRESS(0x1a9c18, 0x4c)
 inline bool swapManager::IsRightHero()
 {
-    if (m_heroes[1]->playerOwner == gpGame->getLocalPlayerGamePos())
+    if (m_heroes[1]->playerOwner == gpGame->GetLocalPlayerGamePos())
         return true;
     return false;
 }
@@ -2485,15 +2485,15 @@ bool swapManager::CanModHero(int hero)
     // direct-return expressions do not. The calls, predicates and statement
     // order are the DC-proved ones.
     if (iMPNetProtocol == MP_HOTSEAT) {
-        if (!gpGame->onSameTeam(
+        if (!gpGame->OnSameTeam(
                 m_heroes[hero]->playerOwner,
-                gpGame->getLocalPlayerGamePos()))
+                gpGame->GetLocalPlayerGamePos()))
             return false;
         return true;
     }
     if (m_humanPlayerTrade && !m_givingToAlly)
         return false;
-    return m_heroes[hero]->playerOwner == gpGame->getLocalPlayerGamePos();
+    return m_heroes[hero]->playerOwner == gpGame->GetLocalPlayerGamePos();
 }
 
 // E:\gamedcs\swapmgr.cpp:2287

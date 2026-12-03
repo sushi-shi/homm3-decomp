@@ -39,7 +39,7 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
     const char* selectTown = adventure_spell
         ? g_generalText->GetText(GENERAL_TEXT_SELECT_DESTINATION) : NULL;
 
-    Towns.reserve(72 * gpGame->getNumAllies(g_netLocalGamePos));
+    Towns.reserve(72 * gpGame->GetNumAllies(g_netLocalGamePos));
     Widgets.reserve(17);
 
     Widgets.push_back(new bitmapBorder(
@@ -111,7 +111,7 @@ TTownGateWindow::TTownGateWindow(bool _adventure_spell)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     BroadcastMessage(msg);
 
     msg.id = MESSAGE_WIDGET;
@@ -160,13 +160,13 @@ void TTownGateWindow::UpdateTownLocator(int i)
         msg.codeX = widget::WIDGET_SET_STATUS;
         BroadcastMessage(msg);
 
-        strcpy(gText, gpGame->getTownName(Towns[topTown + i]));
+        strcpy(gText, gpGame->GetTownName(Towns[topTown + i]));
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.m_extraText = gText;
         BroadcastMessage(msg);
 
         msg.codeX = widget::WIDGET_SET_COLOR;
-        const town* whichTown = gpGame->getTown(Towns[topTown + i]);
+        const town* whichTown = gpGame->GetTown(Towns[topTown + i]);
         if ((whichTown->HasBuilding(EXTRA_1_ID, true) || adventure_spell)
             && whichTown->occupyingHero < 0) {
             msg.extra = font::PRIMARY;
@@ -250,7 +250,7 @@ int TTownGateWindow::windowHandler(message& msg)
             if (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_8_ID) {
                 g_townGateWindow->selectedTown =
                     g_townGateWindow->topTown + msg.codeY - TOWN_0_ID;
-                if (g_currentPlayer->isLocalHuman())
+                if (g_currentPlayer->IsLocalHuman())
                     GetWidget(DIALOG_RETURN_OK)->enable(1);
                 g_townGateWindow->UpdateTownLocators();
             }

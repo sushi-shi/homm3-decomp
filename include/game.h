@@ -301,7 +301,7 @@ SIZE(type_map_hero_identity, 0x14);
 // ??0type_map_hero_info, campaignbrief's _Tree::_Copy and game's
 // _Tree::erase.
 // The map keyed by hero ID has a different first-word role from the player
-// roster above: game::loadMap copies it into HeroExtra::portraitNumber after
+// roster above: game::LoadMap copies it into HeroExtra::portraitNumber after
 // comparing the complete -1 dword. NH3API HeroIdentity::portrait/name and
 // HeroPlayerInfo::players supply these semantic names; its byte portrait and
 // inherited/STLport-era offset descriptions do not override retail layout.
@@ -399,7 +399,7 @@ public:
     unsigned char mapHasNotBeenSaved;
     unsigned char m_maxHeroLevel;
     // Original numTeams and teamInfo use plain char (DC 0x24ef/0x68fd).
-    // The retained Windows getTeam body sign-extends each team byte.
+    // The retained Windows GetTeam body sign-extends each team byte.
     char numTeams;
     char teamInfo[kNumPlayers];
     // +0x15..+0x17: alignment hole. Retail's synthesized GameSelection-
@@ -443,14 +443,14 @@ public:
     std::string Name;
     std::string Description;
     std::bitset<156> m_availableHeroes;
-    int get(const char* path, const char* filename, int campaignMap);
+    int Get(const char* path, const char* filename, int campaignMap);
     // Complete's scenario reader consumes the abstract stream and the
     // selected campaign-map ordinal (`ret 8` at retail 0x4c4390).
-    int read(TAbstractFile* infile, int campaignMap);
-    int save(TAbstractFile* outfile);
+    int Read(TAbstractFile* infile, int campaignMap);
+    int Save(TAbstractFile* outfile);
     // Retail carries the save-version argument absent from the Dreamcast
     // declarator; the 0x4c5630 body returns with `ret 8`.
-    int load(TAbstractFile* infile, int saveVersion);
+    int Load(TAbstractFile* infile, int saveVersion);
     // DC game.cpp:7232 and the class method record name this static
     // string-reference reader. Retail 0x4c6010 uses the same two-register
     // ABI as game's short-length reader, with a dword map length instead.
@@ -487,7 +487,7 @@ public:
     // containers, so it is memberwise where DC game.h:312 used memcpy. DC
     // lines 314/315 preserve the two string operator= boundaries.
     DC_ADDRESS(0x14741c, 0x50)
-    void assignData(CMapHeaderData* pData, char* sName, char* sDesc)
+    void AssignData(CMapHeaderData* pData, char* sName, char* sDesc)
     {
         static_cast<CMapHeaderData&>(*this) = *pData;
         Name = sName;
@@ -564,22 +564,22 @@ protected:
 public:
     char m_paddingAfterTownId[3];
     generator();
-    void initialize(long new_owner);
+    void Initialize(long new_owner);
 
     // Dreamcast's generator-event xref records three calls to get_owner;
     // inlined in retail.
     DC_ADDRESS(0x01feac, 0xe)
-    inline long getOwner() const { return playerOwner; }
+    inline long get_owner() const { return playerOwner; }
     // Raw DC publics for load/save return bool (QAA_N); Complete ports the file argument.
     bool load(TAbstractFile* infile);
     // update_bonus's negative twin. Retail has no retained row between
     // generator::save and update_bonus; its known callers expand the body.
     // That does not establish the original inline spelling.
-    inline void removeBonus();
+    inline void remove_bonus();
     bool save(TAbstractFile* outfile);
-    inline void setOwner(long owner);
-    void updateBonus();
-    void grow(int unusedArg);
+    inline void set_owner(long owner);
+    void update_bonus();
+    void Grow(int unusedArg);
 
 };
 SIZE(generator, 0x5c);
@@ -683,7 +683,7 @@ SIZE(CampaignScenarioPreview, 0x4d4);
 
 // Placement recovery control: moving this class beside its inline bodies,
 // or embedding the same bodies inside it there, does not recover the
-// retained Reset/Save calls in game::save. The three-state 64-TU family
+// retained Reset/Save calls in game::Save. The three-state 64-TU family
 // preserves every field and helper; the embedded form only perturbs two
 // unrelated callers slightly downward. Keep the existing header structure.
 class SavedGameHeader {
@@ -708,9 +708,9 @@ public:
     int m_humanPlayer[kNumPlayers];
     int m_currentPlayer;
     SavedGameHeader();
-    void reset();
-    int save(TAbstractFile* outfile);
-    int load(TAbstractFile* infile);
+    void Reset();
+    int Save(TAbstractFile* outfile);
+    int Load(TAbstractFile* infile);
 };
 SIZE(SavedGameHeader, 0x5a4);
 
@@ -916,28 +916,28 @@ public:
     // gpGame->players[townToView->owner] with the town it is showing,
     // and branches on the byte result - the arity and the return type
     // both.
-    bool addGarrisonHero(town* our_town);
-    int buildingsOwned(int townType, int buildingId, int mageLevel);
-    bool hasMobileHero();
-    int nextHero();
-    int nextTown();
-    int numOfGivenArtifact(int iWhichArtifact) const;
-    int findHero(int id) const;
-    int findTown(int id) const;
+    bool add_garrison_hero(town* our_town);
+    int BuildingsOwned(int townType, int buildingId, int mageLevel);
+    bool HasMobileHero();
+    int NextHero();
+    int NextTown();
+    int NumOfGivenArtifact(int iWhichArtifact) const;
+    int FindHero(int id) const;
+    int FindTown(int id) const;
     // ?IsHuman@playerData@@QBA_NXZ / ?IsLocalHuman@playerData@@QBA_NXZ
-    bool isLocalHuman() const;
-    char* getName();
-    void setName(char* cNewName);
-    void assignNetInfo(CNetPlayerInfo* pNetPlayerInfo);
-    void getNetInfo(CNetPlayerInfo* pNetPlayerInfo);
-    void clearNetInfo();
+    bool IsLocalHuman() const;
+    char* GetName();
+    void SetName(char* cNewName);
+    void AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo);
+    void GetNetInfo(CNetPlayerInfo* pNetPlayerInfo);
+    void ClearNetInfo();
     // 0x4b9f40 (claimed in src/game.cpp). town::can_build,
     // can_ever_build and get_buildable_mask all call it on
     // gpGame->players[town->owner] to veto a second Capitol.
-    bool hasCapitol();
-    void init();
+    bool HasCapitol();
+    void Init();
     bool hasGivenArtifact(int artifact);
-    void guessGrailLocation(long player_id);  // 0x4bae50
+    void guess_grail_location(long player_id);  // 0x4bae50
 };
 #pragma pack(pop)
 SIZE(playerData, 360);
@@ -1169,18 +1169,18 @@ public:
         type_point m_point;
     };
     std::vector<MonsterIdentifier> m_monsterIdentifiers;
-    NewfullMap* getWorldMapData();
+    NewfullMap* GetWorldMapData();
     type_point getMonsterLocationByIdentifier(int identifier);
-    THeroID getStartingHeroId(TTownType alignment, int playerPos,
+    THeroID GetStartingHeroId(TTownType alignment, int playerPos,
                           int mapPosition);  // 0x4bb400
-    int scan(signed char* whichList, int start, int length);
-    int randomScan(signed char* whichList, int start, int length,
+    int Scan(signed char* whichList, int start, int length);
+    int RandomScan(signed char* whichList, int start, int length,
                    signed char scanValue);
-    int getNewBoatId();  // 0x4bb170
+    int get_new_boat_id();  // 0x4bb170
     // Original CreateBoat public encodes _NC: bool remote move, signed type.
-    int createBoat(int x, int y, int z, int owner,
+    int CreateBoat(int x, int y, int z, int owner,
                    bool bIsRemoteMove, signed char type);  // 0x4bb250
-    THeroID getNewHeroId(int playerPos, THeroClass excluded,
+    THeroID GetNewHeroId(int playerPos, THeroClass excluded,
                         bool preferAlignment,
                         THeroClass preferredClass);  // 0x4bb5e0
     // Retail 0x486110, customcampaign.obj's own game member and
@@ -1191,65 +1191,65 @@ public:
     // no Dreamcast row covers it.
     void rehomeCampaignHeroSetup(int heroId);  // 0x486110
     // DC game.cpp:10132
-    type_point getPuzzleOrigin() const;  // 0x4cea70
-    void setRandomHeroArmies(int iHero, int bCheat,
+    type_point get_puzzle_origin() const;  // 0x4cea70
+    void SetRandomHeroArmies(int iHero, int bCheat,
                              bool minimal);  // 0x4c9730
-    TArtifact getRandomArtifactId(int ArtifactClass);  // 0x4c94d0
-    void setupTowns();
-    void checkHeroConsistency();
-    int getRandomNumTroops(int whichMon);
+    TArtifact GetRandomArtifactId(int ArtifactClass);  // 0x4c94d0
+    void SetupTowns();
+    void CheckHeroConsistency();
+    int GetRandomNumTroops(int whichMon);
     void SetupDynamicStuff(int bUpdate, int bForceUpdate);  // 0x51bd50
     void SetupNewOverviewType(int iWhichType,
                               bool bUpdate);  // 0x51e330
     int ProcessIconSelect(int codeY, bool bRightMouse);  // 0x51ee50
-    playerData* getLocalPlayer();
-    int getLastHuman() const;
-    int getLocalPlayerGamePos() const;  // 0x4cea20
-    ESpellId getRandomSpell(std::bitset<5> spellLevels);  // 0x4c95a0
-    ESpellId getRandomSpell(int level);
-    boat* getHeroBoat(int id, bool occupied);  // 0x4ce900
-    int getHeroId(type_point hero_location);
-    int getMineId(int x, int y, int z);
-    int getGarrisonId(int x, int y, int z);
-    int heroIdToHeroPos(playerData* pPlayer, int id);
-    int townIdToTownPos(playerData* pPlayer, int id);
-    int getTownId(int x, int y, int z);  // 0x4bb870
-    int mineTypesOwned(int iWhichPlayer, int iMineType);  // 0x4bae70
-    int getGeneratorId(int x, int y, int z);  // 0x4bb900
-    int getBoatsBuilt();  // 0x4cce30
+    playerData* GetLocalPlayer();
+    int GetLastHuman() const;
+    int GetLocalPlayerGamePos() const;  // 0x4cea20
+    ESpellId GetRandomSpell(std::bitset<5> spellLevels);  // 0x4c95a0
+    ESpellId GetRandomSpell(int level);
+    boat* GetHeroBoat(int id, bool occupied);  // 0x4ce900
+    int GetHeroId(type_point hero_location);
+    int GetMineId(int x, int y, int z);
+    int GetGarrisonId(int x, int y, int z);
+    int HeroIDToHeroPos(playerData* pPlayer, int id);
+    int TownIDToTownPos(playerData* pPlayer, int id);
+    int GetTownId(int x, int y, int z);  // 0x4bb870
+    int MineTypesOwned(int iWhichPlayer, int iMineType);  // 0x4bae70
+    int GetGeneratorId(int x, int y, int z);  // 0x4bb900
+    int GetBoatsBuilt();  // 0x4cce30
     // 0x4baf00, its link-order neighbour. countOnly stops at the piece
     // count; otherwise the shared puzzlePiecesRemoved bitset is re-rolled.
-    int setupPuzzlePieces(int whichPlayer, int countOnly);
-    void giveArmy(armyGroup* thisMonInfo, int iMonType,
+    int SetupPuzzlePieces(int whichPlayer, int countOnly);
+    void GiveArmy(armyGroup* thisMonInfo, int iMonType,
                   int iMonNum, int slot);  // 0x4ca340
-    int experienceValueOfStack(const armyGroup* whichGroup,
+    int ExperienceValueOfStack(const armyGroup* whichGroup,
                                const hero* whichHero);  // 0x4ca3b0
-    void insertObject(int x, int y, int z, int objType,
+    void InsertObject(int x, int y, int z, int objType,
                       int objectIndex, int extraInfo);  // 0x4c9890
-    bool isLocalHuman(int gamePos) const;  // 0x4ce970
-    char* getPlayerName(int gamePos);  // 0x4ceb60
-    int getGamePosFromDPID(unsigned long dpid) const;  // 0x4cec20
+    bool IsLocalHuman(int gamePos) const;  // 0x4ce970
+    char* GetPlayerName(int gamePos);  // 0x4ceb60
+    int GetGamePosFromDPID(unsigned long dpid) const;  // 0x4cec20
     // Same `_N`-and-const family as playerData's pair above.
-    bool isLastHuman(int gamePos) const;  // 0x4cec50
-    bool isMultiplayer() const;  // 0x4cec90
+    bool IsLastHuman(int gamePos) const;  // 0x4cec50
+    bool IsMultiplayer() const;  // 0x4cec90
     // 0x4ca040. Retail carries a parameter the Dreamcast declarator
     // (`?CreateTownHeroes@game@@QAAXXZ`, no arguments) does not: the body
     // ends `ret 4`, tests [ebp+8] for null once per slot and separately
     // strength-reduces it into a four-byte-stride walker it dereferences,
     // i.e. an eight-entry hero-ID array of pre-chosen starting heroes that
     // overrides GetStartingHeroId for human players.
-    void createTownHeroes(THeroID* startingHeroIds);
+    void CreateTownHeroes(THeroID* startingHeroIds);
     int getAlignment(int creature) const;
-    TTownType getPlayerAlignment(int player_id) const;
-    void claimShipyard(type_point location, int newPlayerOwner);  // 0x4c6a30
+    TTownType get_alignment(int player_id) const;
+    void ClaimShipyard(type_point location, int newPlayerOwner);  // 0x4c6a30
     // Original ClaimTown public ends in _N0: both latches are bool.
-    void claimTown(int townId, int newPlayerOwner,
+    void ClaimTown(int townId, int newPlayerOwner,
                    bool bIsRemoteMove,
                    bool check_end_game);  // 0x4c61e0
-    void claimMine(int mineId, int newPlayerOwner,
+    void ClaimMine(int mineId, int newPlayerOwner,
                    type_action_type action_type);  // 0x4c66e0
-    void claimGenerator(int generatorId, int newPlayerOwner);  // 0x4c67b0
-    void claimGarrison(int garrisonId, int newPlayerOwner);  // 0x4c6960
+    void ClaimGenerator(int generatorId, int newPlayerOwner);  // 0x4c67b0
+    void ClaimGarrison(int garrisonId, int newPlayerOwner);  // 0x4c6960
     void record_claim_mine(long id, long new_owner);  // 0x49bf90
 
     void record_claim_town(long id, long new_owner);
@@ -1261,36 +1261,36 @@ public:
     static int __fastcall loadString(TAbstractFile* infile, std::string& s);
 
 private:
-    int loadRumours(TAbstractFile* infile);  // 0x4bbe40
-    int saveRumours(TAbstractFile* outfile);  // 0x4bbc20
-    int loadSignPool(TAbstractFile* infile);  // 0x4b9070
-    int saveSignPool(TAbstractFile* outfile);  // 0x4b9270
+    int LoadRumours(TAbstractFile* infile);  // 0x4bbe40
+    int SaveRumours(TAbstractFile* outfile);  // 0x4bbc20
+    int LoadSignPool(TAbstractFile* infile);  // 0x4b9070
+    int SaveSignPool(TAbstractFile* outfile);  // 0x4b9270
 
 public:
-    bool isHumanAlly(int player_number) const;
+    bool is_human_ally(int player_number) const;
     // event_record.obj owns 0x49d6c0's body.
     void clear_event_records(char player_id);
-    type_point getUndergroundGateExit(const NewmapCell* cell) const;
-    bool getRandomLithExit(long color, type_point& result) const;
-    bool getRandomLith(const std::vector<type_point>& points,
+    type_point get_underground_gate_exit(const NewmapCell* cell) const;
+    bool get_random_lith_exit(long color, type_point& result) const;
+    bool get_random_lith(const std::vector<type_point>& points,
                                   type_point& result, long cell_type,
                                   long excluded) const;  // 0x4cdb80
-    bool getRandomLith(long color, long excluded,
+    bool get_random_lith(long color, long excluded,
                                   type_point& result) const;
-    bool getRandomWhirlpool(long excluded, type_point& result) const;
+    bool get_random_whirlpool(long excluded, type_point& result) const;
     // event_record.cpp:1061 in the DC roster (dc 0x8e0b8). advManager::
     // EraseObj is its caller and pins the retail row: a 0x18-byte record
     // built with `new`, two vtable stores and the cell's +0x00/+0x22/+0x24
     // copied into it, reached with the cell and the point on the stack.
     void record_erase_object(NewmapCell* cell, type_point point);  // 0x49c390
     void record_show_boat(boat* current_boat, type_point point);  // 0x49c900
-    void calculateProduction();
+    void calculate_production();
     short get_base_map_score() const;
-    short getCurrentTurn() const;
+    short get_current_turn() const;
     short get_map_score() const;
-    void perDay();
-    void perWeek();
-    void perMonth();
+    void PerDay();
+    void PerWeek();
+    void PerMonth();
     void SetVisibility(const int startX, const int startY, const int z,
                        const int whichPlayer, int range,
                        unsigned char remote_move);  // 0x49cdd0
@@ -1299,127 +1299,127 @@ public:
     // order. DoEventCoverOfDarkness is its caller.
     void ResetVisibility(int start_x, int start_y, int z,
                          int whichPlayer, int range);
-    void resetAllPlayerVisibility();
-    void turnOnAIMusic();  // 0x4c6f80
-    void turnOffAIMusic();
+    void ResetAllPlayerVisibility();
+    void TurnOnAIMusic();  // 0x4c6f80
+    void TurnOffAIMusic();
     // The Dreamcast dump names it `?SetupAdjacentMons@game@@QAAXXZ`, public.
-    void setupAdjacentMons();
-    void showComputerScreen();
+    void SetupAdjacentMons();
+    void ShowComputerScreen();
     // Open hands it the formatted turn banner and the acting game position
     // when the protocol is hotseat.
-    void waitForPlayer(char* cText, int iPlayer);  // 0x4ca840
-    int transmitSaveGame(int iToWho, int thisPlayerDead,
+    void WaitForPlayer(char* cText, int iPlayer);  // 0x4ca840
+    int TransmitSaveGame(int iToWho, int thisPlayerDead,
                          bool inGame, bool makeOrig);
     // DC game.cpp:10587 names the received-save body. Retail's transmit-init
     // handlers independently prove the five arguments and 0x4cbd40 entry.
-    int receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
+    int ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                         unsigned char inGame, unsigned char isDiff);
-    void doNewTurn();
-    void showHeroesLogo();
-    void setMapSize(int width, int height);  // 0x4ccef0
-    void checkForTimeEvent();  // 0x4cd910
-    void giveTimeEventReward(const TTimedEvent* thisEvent);  // 0x4cd710
-    void giveTownEventReward(const TTownEvent& thisEvent);
-    void checkForTownEvent();  // 0x4cda10
-    bool isHuman(int gamePos) const;  // 0x4ce940
+    void DoNewTurn();
+    void ShowHeroesLogo();
+    void SetMapSize(int width, int height);  // 0x4ccef0
+    void CheckForTimeEvent();  // 0x4cd910
+    void GiveTimeEventReward(const TTimedEvent* thisEvent);  // 0x4cd710
+    void GiveTownEventReward(const TTownEvent& thisEvent);
+    void CheckForTownEvent();  // 0x4cda10
+    bool IsHuman(int gamePos) const;  // 0x4ce940
 
 private:
-    int loadMinePool(TAbstractFile* infile, int saveVersion);
+    int LoadMinePool(TAbstractFile* infile, int saveVersion);
 
 public:
     void recordMonsterIdentifier(int identifier, type_point point);
 
 private:
-    int loadGarrisonPool(TAbstractFile* infile, int saveVersion);
+    int LoadGarrisonPool(TAbstractFile* infile, int saveVersion);
     int loadTownPool(TAbstractFile* infile, int saveVersion);
-    int loadPlayerData(TAbstractFile* infile, int saveVersion);
-    int loadHeroPool(TAbstractFile* infile, int saveVersion);
-    int savePlayerData(TAbstractFile* outfile);
-    int saveHeroPool(TAbstractFile* outfile);
+    int LoadPlayerData(TAbstractFile* infile, int saveVersion);
+    int LoadHeroPool(TAbstractFile* infile, int saveVersion);
+    int SavePlayerData(TAbstractFile* outfile);
+    int SaveHeroPool(TAbstractFile* outfile);
 
 public:
-    int loadGame(const char* filename, int bIsOrigData, int bIsQuickLoad);
-    bool saveGame(const char* filename, bool bDetermineSuffix,
+    int LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad);
+    bool SaveGame(const char* filename, bool bDetermineSuffix,
                   bool bCampaignWinMode, bool compressIt, bool xferFile);
 
 private:
-    int load(TAbstractFile* infile);  // 0x4bcda0
-    int loadBlackMarkets(TAbstractFile* infile);
-    int saveBlackMarkets(TAbstractFile* outfile);
-    int saveMinePool(TAbstractFile* outfile);  // 0x4b9580
-    int saveGarrisonPool(TAbstractFile* outfile);  // 0x4b98c0
-    int loadBoatPool(TAbstractFile* infile);  // 0x4b9a00
-    int saveBoatPool(TAbstractFile* outfile);  // 0x4b9c40
-    int loadObeliskPool(TAbstractFile* infile);
-    int saveObeliskPool(TAbstractFile* outfile);
-    int saveTownPool(TAbstractFile* outfile);
+    int Load(TAbstractFile* infile);  // 0x4bcda0
+    int LoadBlackMarkets(TAbstractFile* infile);
+    int SaveBlackMarkets(TAbstractFile* outfile);
+    int SaveMinePool(TAbstractFile* outfile);  // 0x4b9580
+    int SaveGarrisonPool(TAbstractFile* outfile);  // 0x4b98c0
+    int LoadBoatPool(TAbstractFile* infile);  // 0x4b9a00
+    int SaveBoatPool(TAbstractFile* outfile);  // 0x4b9c40
+    int LoadObeliskPool(TAbstractFile* infile);
+    int SaveObeliskPool(TAbstractFile* outfile);
+    int SaveTownPool(TAbstractFile* outfile);
 
 public:
     // 0x4bf780 (dc 0xaa7e0).
-    void validateVictoryLossConditions(bool check_map_locations);
-    void giveTroopsToNeutralTowns();
-    void giveTroopsToNeutralTown(int iTownId);  // 0x4bf570
-    void setupOrigData();
-    void newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
+    void ValidateVictoryLossConditions(bool check_map_locations);
+    void GiveTroopsToNeutralTowns();
+    void GiveTroopsToNeutralTown(int iTownId);  // 0x4bf570
+    void SetupOrigData();
+    void NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                 TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion);
-    unsigned char newMap(const char* mapPath, const char* mapName,
+    unsigned char NewMap(const char* mapPath, const char* mapName,
                          THeroID* playerHeroFaces, int gameVersion);
-    void setupFirstPlayer();
-    bool loadMap(TAbstractFile* mapFile);
+    void SetupFirstPlayer();
+    bool LoadMap(TAbstractFile* mapFile);
     void applyMapHeaderAvailability();
     void readMapHeroSetups(TAbstractFile* mapFile, int mapVersion);
-    void randomizeHolyGrail();
-    void randomizeEvents();
-    void processOnMapTowns();
-    void processOnMapHeroes();
-    void initRandomArtifacts();
+    void RandomizeHolyGrail();
+    void RandomizeEvents();
+    void ProcessOnMapTowns();
+    void ProcessOnMapHeroes();
+    void InitRandomArtifacts();
 
 private:
     // Raw LF_FIELDLIST 0x3edc orders this shared pair as written. Its
     // private access flag is DC-only: retail decorates both as public QAEX.
-    void matchUndergroundGates();
-    void randomizeUniversity(NewmapCell* cell);
+    void match_underground_gates();
+    void randomize_university(NewmapCell* cell);
 
 public:
-    void setRecruits();
+    void set_recruits();
 
 private:
     // Original DC clear_recruits and set_weekly_recruits carry private
     // AAAX mangling. The Complete helpers are called only by game methods.
-    void setWeeklyRecruits(int playerPos);
-    void clearRecruits(THeroID recruits[2]);
+    void set_weekly_recruits(int playerPos);
+    void clear_recruits(THeroID recruits[2]);
 
 public:
-    void randomizeHeroPool();
+    void RandomizeHeroPool();
     void replaceRecruit(int playerPos, long recruitSlot);
-    bool growCoverOfDarkness();
+    bool GrowCoverOfDarkness();
     void InitNewGame(int difficulty, int campaignMap,
                      NewSMapHeader* mapHeader, TAbstractFile* infile);
     void resetGame(int difficulty, int campaignMap, NewSMapHeader* defaultMapHeader);
 
 private:
-    int save(TAbstractFile* outfile);  // 0x4be3f0
-    void setMarketArtifacts();
-    void setSummoningGenerators();
-    void setupNewRumour();
-    void setCannedRumour();
-    void setMapRumour();
-    void setSpecialRumour();
+    int Save(TAbstractFile* outfile);  // 0x4be3f0
+    void SetMarketArtifacts();
+    void SetSummoningGenerators();
+    void SetupNewRumour();
+    void SetCannedRumour();
+    void SetMapRumour();
+    void SetSpecialRumour();
 
 public:
     void clear_event_records();
     void record_show_hero(hero* who, signed char owner, type_point point,
                           unsigned char reset);  // 0x49cb20
-    void processRandomObjects();  // 0x4c9dd0
+    void ProcessRandomObjects();  // 0x4c9dd0
     // The random-object pass and the monster roll it drives. Both bodies
     // are claimed in game.cpp.
-    TCreatureType getRandomMonster(int minLevel, int maxLevel);  // 0x4c92c0
-    int computeDailyGold(int iWhichPlayer, bool include_silo);
-    void cancelComputerScreen();
-    void makeTerrainVisible(int whichPlayer, unsigned short visMask);
+    TCreatureType GetRandomMonster(int minLevel, int maxLevel);  // 0x4c92c0
+    int ComputeDailyGold(int iWhichPlayer, bool include_silo);
+    void CancelComputerScreen();
+    void MakeTerrainVisible(int whichPlayer, unsigned short visMask);
     // 0x4c9990. town::destroy_extra_capitol calls it, and
     // ProcessRandomObjects calls it once per random-object case.
-    void convertObject(NewmapCell* tempCell);
+    void ConvertObject(NewmapCell* tempCell);
     // The four remaining recorders, all located by the same vtable-store
     // evidence as their claimed siblings: each expands `new type_record_X`
     // in line and the class it constructs is named by the derived vftable
@@ -1439,7 +1439,7 @@ public:
     // Dreamcast's public symbol is `?OnSameTeam@game@@QBA_NHH@Z`: bool.
     VA(0x005296d0, 0x37)  // hd-crossbuild + anchor-callee x3
     DC_ADDRESS(0x01febc, 0x40)
-    bool onSameTeam(int player1, int player2) const
+    bool OnSameTeam(int player1, int player2) const
     {
         if (player1 < 0 || player2 < 0)
             return false;
@@ -1484,12 +1484,12 @@ public:
     VA(0x0042b9e0, 0x45)
     DC_ADDRESS(0x037f64, 0x58)
     MAC_ADDRESS(0x02d3e4, 0x94)  // guarded team scan + named IsHuman callee
-    bool isHumanTeam(int teamNum) const
+    bool IsHumanTeam(int teamNum) const
     {
         if (teamNum >= 0) {
             for (int playerPos = 0; playerPos < kNumPlayers; ++playerPos) {
                 if (sMapHeader.teamInfo[playerPos] == teamNum
-                    && gpGame->isHuman(playerPos))
+                    && gpGame->IsHuman(playerPos))
                     return true;
             }
         }
@@ -1500,16 +1500,16 @@ public:
     // boundary, a wrapper over IsHumanTeam. The DC public
     // ?IsComputerTeam@game@@QBA_NH@Z proves bool.
     DC_ADDRESS(0x0bce7c, 0x38)
-    inline bool isComputerTeam(int teamNum) const
+    inline bool IsComputerTeam(int teamNum) const
     {
         if (teamNum < 0)
             return false;
-        return !isHumanTeam(teamNum);
+        return !IsHumanTeam(teamNum);
     }
 
     VA(0x004a5960, 0x16)  // exact selected events.obj COMDAT
     DC_ADDRESS(0x037fbc, 0x1c)
-    int getTeam(int playerNum) const
+    int GetTeam(int playerNum) const
     {
         if (playerNum < 0)
             return playerNum;
@@ -1519,11 +1519,11 @@ public:
     // Game.h:877. DispatchEvent's obelisk arm and MoveHero name this helper
     // and its nested GetTeam; both are inlined there.
     DC_ADDRESS(0x08f270, 0x58)
-    unsigned char getTeamMask(int playerNum) const
+    unsigned char GetTeamMask(int playerNum) const
     {
         unsigned char mask = 0;
         if (playerNum >= 0 && playerNum < kNumPlayers) {
-            int team = getTeam(playerNum);
+            int team = GetTeam(playerNum);
             for (int i = 0; i < kNumPlayers; ++i) {
                 if (sMapHeader.teamInfo[i] == team)
                     mask |= 1 << i;
@@ -1536,11 +1536,11 @@ public:
     // TTownGateWindow's constructor.
     DC_ADDRESS(0x169c0c, 0x54)
     MAC_ADDRESS(0x1b840c, 0x138)
-    unsigned char getNumAllies(int playerNum) const
+    unsigned char GetNumAllies(int playerNum) const
     {
         unsigned char numAllies = 0;
         if (playerNum >= 0 && playerNum < kNumPlayers) {
-            int team = getTeam(playerNum);
+            int team = GetTeam(playerNum);
             for (int i = 0; i < kNumPlayers; ++i) {
                 if (sMapHeader.teamInfo[i] == team)
                     ++numAllies;
@@ -1558,11 +1558,11 @@ public:
     // advmgr.h supplies its definition, retaining the attested parameter
     // domain even in this include order.
     DC_ADDRESS(0x09ca1c, 0x68)
-    void setInfoFlag(enum GlobalInfoFlags flag, const int playerNum)
+    void SetInfoFlag(enum GlobalInfoFlags flag, const int playerNum)
     {
         if (playerNum < 0 || playerNum >= kNumPlayers)
             return;
-        int team = getTeam(playerNum);
+        int team = GetTeam(playerNum);
         for (int i = 0; i < kNumPlayers; i++) {
             if (sMapHeader.teamInfo[i] == team)
                 InfoFlags[flag] |= 1 << i;
@@ -1573,7 +1573,7 @@ public:
     // proves bool; a signed [0,8) player guard and the byte bitset at
     // +0x4e344.
     DC_ADDRESS(0x01fefc, 0x44)
-    bool getInfoFlag(enum GlobalInfoFlags flag, const int playerNum) const
+    bool GetInfoFlag(enum GlobalInfoFlags flag, const int playerNum) const
     {
         if (playerNum < 0 || playerNum >= kNumPlayers)
             return false;
@@ -1581,7 +1581,7 @@ public:
     }
     void play_recorded_events();
     unsigned char replay_available() const;
-    int getNumThievesGuilds(int iWhichPlayer);
+    int GetNumThievesGuilds(int iWhichPlayer);
 
 private:
     // Original AAA_N publics prove private bool results for both helpers.
@@ -1593,11 +1593,11 @@ private:
     // temporarily restoring any hero or boat obscuring a cell so the
     // shipyard underneath is visible. game::Load's tail is the caller
     // the Dreamcast xref graph records.
-    void setupShipyards();
+    void setup_shipyards();
 
 public:
     // Original DC ViewArmy public ends HH_N3@Z: both UI flags are bool.
-    void viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
+    void ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
                   const town* this_town, int x, int y,
                   bool show_dismiss, bool isQuickView);
     void Overview();
@@ -1605,7 +1605,7 @@ public:
     // Original Game.h:973/974/979 separates the null and valid return paths.
     VA(0x004317d0, 0x26)  // hd-crossbuild + exact body/callers x15
     DC_ADDRESS(0x002eb0, 0x24)
-    hero* getHero(int which)
+    hero* GetHero(int which)
     {
         if (which == -1)
             return NULL;
@@ -1630,23 +1630,23 @@ public:
     // DC retains GetCurrHeroId inside this helper, and GetCurrTownId inside
     // GetCurrTown.
     DC_ADDRESS(0x002ed4, 0x44)
-    hero* getCurrHero()
+    hero* GetCurrHero()
     {
-        if (getCurrHeroId() != -1)
-            return &heroPool[getCurrHeroId()];
+        if (GetCurrHeroId() != -1)
+            return &heroPool[GetCurrHeroId()];
         return NULL;
     }
 
     // DC-attested inline Game.h member, inlined in CheckCastSpell.
     DC_ADDRESS(0x002f18, 0xc)
-    int getCurrHeroId()
+    int GetCurrHeroId()
     {
         return g_currentPlayer->m_currHeroId;
     }
 
     VA(0x0042ba30, 0x24)  // hd-crossbuild + exact body/callers x5
     DC_ADDRESS(0x002f24, 0x28)
-    town* getTown(int which)
+    town* GetTown(int which)
     {
         if (which == -1)
             return NULL;
@@ -1657,42 +1657,42 @@ public:
     // The const overload indexes directly; the non-const overload above
     // separately handles the -1 sentinel.
     DC_ADDRESS(0x169c60, 0x1c)
-    const town* getTown(int which) const { return &townPool[which]; }
+    const town* GetTown(int which) const { return &townPool[which]; }
 
     DC_ADDRESS(0x01ff40, 0x58)
-    town* getCurrTown()
+    town* GetCurrTown()
     {
-        if (getCurrTownId() != -1)
-            return &townPool[getCurrTownId()];
+        if (GetCurrTownId() != -1)
+            return &townPool[GetCurrTownId()];
         return NULL;
     }
 
     // Original: game::GetCurrTownId; game.h:1024
     DC_ADDRESS(0x01ff98, 0x14)
-    int getCurrTownId() { return g_currentPlayer->currTown; }
-    bool townAlreadyBuiltOn(int id) const;
+    int GetCurrTownId() { return g_currentPlayer->currTown; }
+    bool TownAlreadyBuiltOn(int id) const;
 
     // DC `game::GetTownName` (?GetTownName@game@@QBAPBDH@Z), inline-only. DC
     // retains the const GetTown overload, which indexes without the
     // non-const overload's -1 sentinel check.
     DC_ADDRESS(0x169c7c, 0x1c)
-    const char* getTownName(int iTownId) const
+    const char* GetTownName(int iTownId) const
     {
-        return getTown(iTownId)->m_name.c_str();
+        return GetTown(iTownId)->m_name.c_str();
     }
 
     // Original: game::GetMine; Game.h:1036
     DC_ADDRESS(0x09ca84, 0x1c)
-    mine* getMine(int which) { return &minePool[which]; }
+    mine* GetMine(int which) { return &minePool[which]; }
 
     // Game.h:1056; inlined in DispatchEvent and philai's value_of_garrison.
     DC_ADDRESS(0x01ffac, 0x30)
-    garrison* getGarrison(int which) { return &garrisonPool[which]; }
+    garrison* GetGarrison(int which) { return &garrisonPool[which]; }
 
     // DC `game::GetBoat`, declared inline in Game.h; inlined at the map-cell
     // call sites.
     DC_ADDRESS(0x01ffdc, 0x30)
-    boat* getBoat(int which)
+    boat* GetBoat(int which)
     {
         return &boatPool[which];
     }
@@ -1702,22 +1702,22 @@ public:
     // game::NextPlayer (dc 0xb1fd0) is the very next DC roster row after
     // TurnOffAIMusic (dc 0xb1fc0). ProcessDeSelect's END_TURN arm calls it
     // once the "heroes can still move" confirm is past.
-    void nextPlayer();
+    void NextPlayer();
 
     // DC Game.h:1197; inlined at both cheat loops (the map's byte flag plus
     // one).
     DC_ADDRESS(0x002f4c, 0x1c)
-    int getNumMapLevels() { return worldMap.GetNumLevels(); }
+    int GetNumMapLevels() { return worldMap.GetNumLevels(); }
     void ShowScenInfo();
 
     // DC Game.h:1197. The Dreamcast keeps this header helper as a row;
     // retail expands the map's byte flag plus one at both cheat loops.
     // DC game.h:1405, dc 0x12cabc: const reference to the whirlpool list.
     // searchArray::enterTrigger passes its address to enter_lith in retail.
-    inline const std::vector<type_point>& getLiths(long color) const;
-    inline const std::vector<type_point>& getLithExits(long color) const;
-    inline const std::vector<type_point>& getWhirlpools() const;
-    NewmapCell* getCell(type_point point);
+    inline const std::vector<type_point>& get_liths(long color) const;
+    inline const std::vector<type_point>& get_lith_exits(long color) const;
+    inline const std::vector<type_point>& get_whirlpools() const;
+    NewmapCell* get_cell(type_point point);
     void GetLossConditionText(char* rText);
     void GetVictoryConditionText(char* rText);
 
@@ -1759,8 +1759,8 @@ extern int giWeekTypeExtra;
 extern int giMonthType;
 extern int giMonthTypeExtra;
 // Original bool gbInCampaign (DC public ?gbInCampaign@@3_NA, data 0x2c9cc).
-// Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::reset and
-// game::load copy it directly to/from the canonical saved-header bool.
+// Retail 0x69774c selects H3SVC versus H3SVG. SavedGameHeader::Reset and
+// game::Load copy it directly to/from the canonical saved-header bool.
 // This is not DC's separate campaignMode selection-window flag (0x327d8).
 // Declared behind giWeekType: the two names collide in VC6's order of
 // global.obj's uninitialized objects, and retail places gbInCampaign
@@ -1823,7 +1823,7 @@ extern int g_sandAnim;
 // no Dreamcast or NH3API symbol covers this byte.
 extern unsigned char g_curPlayerBit;
 // E:\gamedcs\philai.cpp:4126 (`?AI_examine_map@@YAXXZ`); defined in
-// philai.cpp, called by game::newMap and game::load.
+// philai.cpp, called by game::NewMap and game::Load.
 void __cdecl AI_examine_map();
 // hero.cpp owns the DATA claim on 0x698400 (name unattested,
 // address-ordinal placeholder) and game.obj is a second reader, so this
@@ -1842,7 +1842,7 @@ extern int gbInNewGameSetup;
 DATA(0x0069cca8)
 extern int g_netLocalGamePos;                // .bss 0x69cca8
 
-void startAITheme();
+void StartAITheme();
 // 0x699554: the same answer for every other protocol, handed back
 // unchecked.
 extern int giThisGamePos;                   // .bss 0x699554
@@ -1854,8 +1854,8 @@ unsigned char initImmMouse(void* instance, void* hwnd);  // 0x4b6890
 void immMouseWindowMoved();
 unsigned char playImmEffect(const char* effectName, int count);  // 0x4b69f0
 
-unsigned char initializeRandomTavernText();
-void computeUALoc(int whichPlayer);                   // 0x4baed0
+unsigned char InitializeRandomTavernText();
+void ComputeUALoc(int whichPlayer);                   // 0x4baed0
 
 // Canonical Game.h inline definitions after all referenced layouts/globals.
 
@@ -1865,7 +1865,7 @@ void computeUALoc(int whichPlayer);                   // 0x4baed0
 VA(0x004bc750, 0x3D5)
 DC_ADDRESS(0x0bcfe4, 0x78)
 MAC_ADDRESS(0x0cfc34, 0x3a4)
-inline int SavedGameHeader::load(TAbstractFile* infile)
+inline int SavedGameHeader::Load(TAbstractFile* infile)
 {
     std::string openedName;
     unsigned char inputWasProvided = infile != NULL;
@@ -1914,7 +1914,7 @@ inline int SavedGameHeader::load(TAbstractFile* infile)
 
     char compatibilityBuffer[32];
     infile->read(compatibilityBuffer, sizeof(compatibilityBuffer));
-    if (m_mapHeader.load(infile, version) < 0)
+    if (m_mapHeader.Load(infile, version) < 0)
         return -1;
     if (m_mapSetup.load(infile, version) < 0)
         return -1;
@@ -1942,9 +1942,9 @@ inline int SavedGameHeader::load(TAbstractFile* infile)
 // calls are GetTeam followed by IsHumanTeam; this wrapper takes a player,
 // not a team. No standalone Windows VA is claimed for the wrapper.
 DC_ADDRESS(0x037fd8, 0x28)
-inline bool game::isHumanAlly(int player_number) const
+inline bool game::is_human_ally(int player_number) const
 {
-    return isHumanTeam(getTeam(player_number));
+    return IsHumanTeam(GetTeam(player_number));
 }
 
 // Complete's retained body and ClaimTown expansion prove the creature-domain
@@ -1964,7 +1964,7 @@ inline int game::getAlignment(int creature) const
 // ?get_alignment@game@@QBA?AW4TTownType@@H@Z proves the const member,
 // player-id parameter and town-type result.
 DC_ADDRESS(0x02000c, 0x58)
-inline TTownType game::getPlayerAlignment(int player_id) const
+inline TTownType game::get_alignment(int player_id) const
 {
     return player_id >= 0
         ? sSetup.alignment[player_id] : eTownNeutral;
@@ -1974,7 +1974,7 @@ inline TTownType game::getPlayerAlignment(int player_id) const
 // inlines it.
 VA(0x0042ed80, 0x4D)  // anchor-global
 DC_ADDRESS(0x038000, 0x3c)
-inline NewmapCell* game::getCell(type_point point)
+inline NewmapCell* game::get_cell(type_point point)
 {
     return worldMap.cell(point.x, point.y, point.z);
 }
@@ -1983,28 +1983,28 @@ inline NewmapCell* game::getCell(type_point point)
 // DC and Mac completeCurrentMap preserve day + (week - 1) * 7 +
 // (month - 1) * 28 before the signed-short return.
 DC_ADDRESS(0x0bd05c, 0x44)
-inline short game::getCurrentTurn() const
+inline short game::get_current_turn() const
 {
     return day + (week - 1) * 7 + (month - 1) * 28;
 }
 
 // Original: game::get_liths; Game.h:1395
 DC_ADDRESS(0x12ca94, 0x14)
-inline const std::vector<type_point>& game::getLiths(long color) const
+inline const std::vector<type_point>& game::get_liths(long color) const
 {
     return two_way_liths[color];
 }
 
 // Original: game::get_lith_exits; Game.h:1400
 DC_ADDRESS(0x12caa8, 0x14)
-inline const std::vector<type_point>& game::getLithExits(long color) const
+inline const std::vector<type_point>& game::get_lith_exits(long color) const
 {
     return lith_exits[color];
 }
 
 // E:\gamedcs\Game.h:1405.
 DC_ADDRESS(0x12cabc, 0xc)
-inline const std::vector<type_point>& game::getWhirlpools() const
+inline const std::vector<type_point>& game::get_whirlpools() const
 {
     return whirlpools;
 }
@@ -2012,7 +2012,7 @@ inline const std::vector<type_point>& game::getWhirlpools() const
 // Dreamcast Game.h:1410 names this ordinary inline query; ai_player.obj
 // retains a copy and THallWindow inlines it.
 DC_ADDRESS(0x03803c, 0x28)
-inline bool game::townAlreadyBuiltOn(int id) const
+inline bool game::TownAlreadyBuiltOn(int id) const
 {
     return townPool[id].builtThisTurn != 0;
 }

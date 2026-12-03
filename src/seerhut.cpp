@@ -136,7 +136,7 @@ unsigned char type_quest::hasExpired() const
 {
     if (m_limit < 0)
         return 0;
-    return m_limit < gpGame->getCurrentTurn();
+    return m_limit < gpGame->get_current_turn();
 }
 
 // Slot 11's base body is the savegame counterpart of LoadFromMap: flag,
@@ -264,7 +264,7 @@ VA(0x0056d040, 0x1F7)
 MAC_ADDRESS(0x16450c, 0x108)  // anchor-caller(both base dialog getters) + the row-column-51 read, retail-only
 std::string type_quest::getTimeLimitText()
 {
-    int days = gpGame->getCurrentTurn();
+    int days = gpGame->get_current_turn();
     std::string text(DATA_COMPGEN(0x00660330, questTimeLimitSeparator, " "));
     int remainingDays = m_limit - days;
     const TSeerHutTextColumn* row = getTextColumn();
@@ -636,7 +636,7 @@ VA(0x0056e240, 0xF2)
 MAC_ADDRESS(0x165520, 0x54)
 std::string type_defeat_hero_quest::getRequirementText()
 {
-    return gpGame->getHero(m_defeatedHero)->name;
+    return gpGame->GetHero(m_defeatedHero)->name;
 }
 
 VA(0x0056e340, 0x8B)
@@ -644,7 +644,7 @@ MAC_ADDRESS(0x165574, 0xc8)
 std::string type_defeat_hero_quest::getQuestDescription()
 {
     return format_string(questTexts().m_text3.c_str(),
-                         gpGame->getHero(m_defeatedHero)->name);
+                         gpGame->GetHero(m_defeatedHero)->name);
 }
 
 VA(0x0056e3d0, 0x06)
@@ -741,7 +741,7 @@ void type_defeat_hero_quest::setDefaultText()
     hero* defeatedHero;
     for (m_defeatedHero = kNumHeroes - 1; m_defeatedHero > -1;
          --m_defeatedHero) {
-        defeatedHero = gpGame->getHero(m_defeatedHero);
+        defeatedHero = gpGame->GetHero(m_defeatedHero);
         if (defeatedHero->m_order == m_mapHero)
             break;
     }
@@ -891,7 +891,7 @@ void type_monster_quest::save(TAbstractFile* file)
 // and describes the point by map third (plus an underground suffix). Those
 // two strings are the varargs for each of the three localized text columns.
 // The packed-point lookup and guarded plural-name lookup are the existing
-// game::getCell and GetArmyName helpers. Every arm of the nine-direction
+// game::get_cell and GetArmyName helpers. Every arm of the nine-direction
 // if/else ladder is braced; the standalone guards stay unbraced. No
 // Dreamcast body exists for this Complete code.
 VA(0x0056ef20, 0x57C)
@@ -903,7 +903,7 @@ void type_monster_quest::setDefaultText()
         return;
 
     const TSeerHutQuestText& texts = questTexts();
-    m_monsterId = gpGame->getCell(m_position)->objectIndex;
+    m_monsterId = gpGame->get_cell(m_position)->objectIndex;
     const char* monsterName = GetArmyName(m_monsterId, 0);
 
     std::string direction;
@@ -1592,7 +1592,7 @@ VA(0x00572060, 0xF2)
 MAC_ADDRESS(0x168900, 0x54)
 std::string type_be_hero_quest::getRequirementText()
 {
-    return gpGame->getHero(m_requiredHero)->name;
+    return gpGame->GetHero(m_requiredHero)->name;
 }
 
 VA(0x00572160, 0x8B)
@@ -1600,7 +1600,7 @@ MAC_ADDRESS(0x168954, 0xc8)
 std::string type_be_hero_quest::getQuestDescription()
 {
     return format_string(questTexts().m_text3.c_str(),
-                         gpGame->getHero(m_requiredHero)->name);
+                         gpGame->GetHero(m_requiredHero)->name);
 }
 
 VA(0x005721f0, 0x06)
@@ -1647,7 +1647,7 @@ VA(0x00572270, 0x276)
 MAC_ADDRESS(0x168b6c, 0x184)
 void type_be_hero_quest::setDefaultText()
 {
-    hero* requiredHero = gpGame->getHero(m_requiredHero);
+    hero* requiredHero = gpGame->GetHero(m_requiredHero);
     const TSeerHutQuestText& texts = questTexts();
     if (m_proposalText.length() == 0)
         m_proposalText = format_string(texts.m_text0.c_str(),

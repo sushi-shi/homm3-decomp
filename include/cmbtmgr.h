@@ -747,7 +747,7 @@ public:
     bool ArmyEffected[2][20];  // +0x547c
     // Per-side "this side is played by a human" latches, the original
     // Dreamcast IsHuman/IsLocalHuman. SetupCombat stamps them with
-    // game::isHuman and game::isLocalHuman of the side's player, and with 0
+    // game::IsHuman and game::IsLocalHuman of the side's player, and with 0
     // for a side without one. On the easiest difficulty the combat AI skips
     // part of its lookahead, except while it fights for a human side.
     unsigned char IsHuman[2];  // +0x54a4

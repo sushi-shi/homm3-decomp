@@ -345,7 +345,7 @@ int recruitUnit::open(int newPriority)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     g_recruitWindow->BroadcastMessage(msg);
 
     const char* creatureName = GetArmyName(monsterType, 2);
@@ -441,7 +441,7 @@ int recruitUnit::open(int newPriority)
     strcpy(cMgrName,
         DATA_COMPGEN(0x00682a18, recruitManagerName, "recruitManager"));
 
-    if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {
+    if (gbRemoteOn && !g_currentPlayer->IsLocalHuman()) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
     }
@@ -586,7 +586,7 @@ void recruitUnit::Update(bool new_monster, long slot)
         maxAvail = *numAvail;
     numberToBuy = min(numberToBuy, maxAvail);
 
-    if (gbRemoteOn && !g_currentPlayer->isLocalHuman()) {
+    if (gbRemoteOn && !g_currentPlayer->IsLocalHuman()) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
         g_recruitWindow->m_quantitySlider->enable(0);
@@ -1199,7 +1199,7 @@ void QuickViewRecruit(TCreatureType monType, short* numMon)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     recruitWindow->BroadcastMessage(msg);
 
     recruitWindow->AddWidget(new textWidget(0, 20, 161, 20,

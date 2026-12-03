@@ -868,7 +868,7 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
                                               m_magicTerrain);
         castingHero->UseSpell(manaCost);
         bSpellsCast[currControl] = 1;
-        if (gpGame->isHuman(iPlayer[currControl]) && !DebugNoSpellLimit
+        if (gpGame->IsHuman(iPlayer[currControl]) && !DebugNoSpellLimit
             && !IsQuickCombat())
             mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_RIGHT_COMMAND_0_ID,

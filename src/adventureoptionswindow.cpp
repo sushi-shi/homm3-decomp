@@ -35,7 +35,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 289, 387, BACKGROUND_ID,
         "AdvOpts.pcx", 0x800);
-    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     button* action = new button(
@@ -93,12 +93,12 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
         } while (++it != Widgets.end());
     }
 
-    if (gpGame->getCurrHeroId() == -1) {
+    if (gpGame->GetCurrHeroId() == -1) {
         widget* dig = GetWidget(DIG_ID);
         dig->enable(0);
     }
 
-    if (!g_currentPlayer->isLocalHuman()) {
+    if (!g_currentPlayer->IsLocalHuman()) {
         widget* turn = GetWidget(REPLAY_ID);
         turn->enable(0);
         widget* dig = GetWidget(DIG_ID);

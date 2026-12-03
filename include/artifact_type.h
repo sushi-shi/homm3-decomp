@@ -285,7 +285,7 @@ enum TArtifact {
     // with Inexhaustable for 112 and 114); the spellings are NH3API's,
     // as above, and NH3API alone names Complete's 138 and 140..143.
     // artifact.cpp's g_combinationArtifactTable and g_disabledArtifacts
-    // and game.cpp's resource-producing artifacts use them; game::perDay
+    // and game.cpp's resource-producing artifacts use them; game::PerDay
     // is the retail body that identifies 138: its wearer's mana is
     // restored in full instead of by the Mysticism increment.
     eArtifactCentaursAxe = 7,

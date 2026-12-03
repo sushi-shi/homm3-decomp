@@ -118,9 +118,9 @@ type_point AI_attempt_puzzle_guess(long player);
 // calls used by the native tree scopes (0x60b598/0x60b634).
 
 template <class T>
-bool saveObjectVector(TAbstractFile* outfile, std::vector<T>& srcVector);
+bool save_object_vector(TAbstractFile* outfile, std::vector<T>& srcVector);
 template <class T>
-bool loadObjectVector(TAbstractFile* infile, std::vector<T>& destVector);
+bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector);
 
 const int g_savedCreatureNone = 0xff;
 const int g_savedMapCoordinateNone = 0xff;
@@ -157,7 +157,7 @@ const int g_campaignVictoryOverrideDays = 112;
 // 0x2ffc). Complete retains the same four rare-resource ids in retail
 // game.obj at 0x63e668; PerDay indexes it with Random(0, 3) for the
 // Rampart's Mystic Pond.
-// saveGame and loadGame share one .rdata copy (0x63e65c) ahead of this
+// saveGame and LoadGame share one .rdata copy (0x63e65c) ahead of this
 // unit's other constant tables; the pooled "%s%s" format stays in .data.
 DATA(0x0063e65c) static const char g_gamesDirectoryPrefix[] = ".\\GAMES\\";
 DATA(0x0063e668) static const int g_resources[4] = {
@@ -271,7 +271,7 @@ const int g_gameDifficultyImpossible = 4;
 VA(0x004b8410, 0x33)
 DC_ADDRESS(0x0a2af8, 0x62)
 MAC_ADDRESS(0x0c9fa8, 0xa0)
-unsigned char initializeRandomTavernText()
+unsigned char InitializeRandomTavernText()
 {
     g_randomTavernText = ResourceManager::GetText(
         DATA_COMPGEN(0x00677d20, randomTavernTextName, "randtvrn.txt"));
@@ -387,7 +387,7 @@ bool generator::save(TAbstractFile* outfile)
 // header declaration returns that same enum.
 DC_ADDRESS(0x0a30c4, 0xb2)
 MAC_ADDRESS(0x0ca52c, 0xf8)
-void generator::removeBonus()
+void generator::remove_bonus()
 {
     if (playerOwner < 0)
         return;
@@ -398,7 +398,7 @@ void generator::removeBonus()
         return;
 
     for (long i = 0; i < player.numTowns; i++) {
-        town* currentTown = gpGame->getTown(player.towns[i]);
+        town* currentTown = gpGame->GetTown(player.towns[i]);
         if (currentTown->townType == alignment)
             currentTown->change_generator_bonus(type[0], -1);
     }
@@ -407,7 +407,7 @@ void generator::removeBonus()
 VA(0x004b87a0, 0xB8)
 DC_ADDRESS(0x0a3178, 0xd8)
 MAC_ADDRESS(0x0ca624, 0xf8)
-void generator::updateBonus()
+void generator::update_bonus()
 {
     if (playerOwner < 0)
         return;
@@ -419,7 +419,7 @@ void generator::updateBonus()
         return;
 
     for (int index = 0; index < player.numTowns; index++) {
-        town* currentTown = gpGame->getTown(player.towns[index]);
+        town* currentTown = gpGame->GetTown(player.towns[index]);
         if (currentTown->townType == townType)
             currentTown->change_generator_bonus(type[0], 1);
     }
@@ -428,20 +428,20 @@ void generator::updateBonus()
 // E:\gamedcs\game.cpp:557
 DC_ADDRESS(0x0a3250, 0x38)
 MAC_ADDRESS(0x0ca71c, 0x5c)
-void generator::setOwner(long owner)
+void generator::set_owner(long owner)
 {
     if (owner == playerOwner)
         return;
 
-    removeBonus();
+    remove_bonus();
     playerOwner = owner;
-    updateBonus();
+    update_bonus();
 }
 
 VA(0x004b8860, 0x1F7)
 DC_ADDRESS(0x0a3288, 0x96)
 MAC_ADDRESS(0x0ca778, 0xf4)
-void generator::initialize(long new_owner)
+void generator::Initialize(long new_owner)
 {
     for (int slot = 0; slot < 4; slot++) {
         type[slot] = eCreatureNone;
@@ -467,14 +467,14 @@ void generator::initialize(long new_owner)
         type[typeCount] = types[typeCount];
     }
 
-    grow(1);
-    setOwner(new_owner);
+    Grow(1);
+    set_owner(new_owner);
 }
 
 VA(0x004b8a60, 0x88)
 DC_ADDRESS(0x0a3320, 0xfc)
 MAC_ADDRESS(0x0ca86c, 0xa8)
-void generator::grow(int unusedArg)
+void generator::Grow(int unusedArg)
 {
     guards.Initialize();
     for (long i = 0; i < 4; i++) {
@@ -493,7 +493,7 @@ void generator::grow(int unusedArg)
 // DC game.cpp:627 fixes the resource parameter as EGameResource.
 DC_ADDRESS(0x0a341c, 0x58)
 MAC_ADDRESS(0x0ca914, 0x64)
-static long getDayBonus(EGameResource resource, long week_bonus, long day)
+static long get_day_bonus(EGameResource resource, long week_bonus, long day)
 {
     long result = week_bonus / 7;
     long remainder = week_bonus % 7;
@@ -514,7 +514,7 @@ static long getDayBonus(EGameResource resource, long week_bonus, long day)
 VA(0x004b8af0, 0x573)
 DC_ADDRESS(0x0a3474, 0x7f2)
 MAC_ADDRESS(0x0ca978, 0x878)  // mine/town/player production consumers
-void game::calculateProduction()
+void game::calculate_production()
 {
     long playerId;
     long i;
@@ -560,7 +560,7 @@ void game::calculateProduction()
                 production[i] += siloIncome[i];
         }
 
-        // Mac calculateProduction calls the mutable getArmy at 0xcac1c.
+        // Mac calculate_production calls the mutable getArmy at 0xcac1c.
         // Windows folds both overload bodies at 0x5c1460.
         if (currentTown.get_army().get_creature_total(eCreatureCrystalDragon) > 0)
             crystalDragonIncome[currentTown.playerOwner] = 1;
@@ -579,21 +579,21 @@ void game::calculateProduction()
             continue;
         playerData& currentPlayer = player[playerId];
         long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
-        int cornucopias = currentPlayer.numOfGivenArtifact(
+        int cornucopias = currentPlayer.NumOfGivenArtifact(
             eArtifactCornucopia) * 5;
-        production[SULFUR] += cornucopias + currentPlayer.numOfGivenArtifact(
+        production[SULFUR] += cornucopias + currentPlayer.NumOfGivenArtifact(
             eArtifactEversmokingRingOfSulfur);
-        production[MERCURY] += cornucopias + currentPlayer.numOfGivenArtifact(
+        production[MERCURY] += cornucopias + currentPlayer.NumOfGivenArtifact(
             eArtifactEverpouringVialOfMercury);
-        production[GEMS] += cornucopias + currentPlayer.numOfGivenArtifact(
+        production[GEMS] += cornucopias + currentPlayer.NumOfGivenArtifact(
             eArtifactRingOfInfiniteGems);
-        production[WOOD] += currentPlayer.numOfGivenArtifact(
+        production[WOOD] += currentPlayer.NumOfGivenArtifact(
             eArtifactInexhaustableCartOfLumber);
-        production[ORE] += currentPlayer.numOfGivenArtifact(
+        production[ORE] += currentPlayer.NumOfGivenArtifact(
             eArtifactInexhaustableCartOfOre);
-        production[CRYSTAL] += cornucopias + currentPlayer.numOfGivenArtifact(
+        production[CRYSTAL] += cornucopias + currentPlayer.NumOfGivenArtifact(
             eArtifactEverflowingCrystalCloak);
-        production[GOLD] += computeDailyGold(playerId, false);
+        production[GOLD] += ComputeDailyGold(playerId, false);
     }
 
     for (i = 0; i < kNumHeroes; ++i) {
@@ -618,18 +618,18 @@ void game::calculateProduction()
 
     if (sSetup.difficulty > 2) {
         for (playerId = 0; playerId < kNumPlayers; ++playerId) {
-            if (isHuman(playerId) || playerDead[playerId])
+            if (IsHuman(playerId) || playerDead[playerId])
                 continue;
             playerData& currentPlayer = player[playerId];
             long (&production)[NUM_RESOURCES] = currentPlayer.ai.turnProductionResource;
-            production[WOOD] += getDayBonus(
+            production[WOOD] += get_day_bonus(
                 WOOD, production[WOOD] * 7 / 4, day);
-            production[ORE] += getDayBonus(
+            production[ORE] += get_day_bonus(
                 ORE, production[ORE] * 7 / 4, day);
             for (resource = WOOD; resource < GOLD;
                  resource = EGameResource(resource + 1)) {
                 long weeklyBonus = (sSetup.difficulty - 2) * production[resource];
-                production[resource] += getDayBonus(
+                production[resource] += get_day_bonus(
                     resource, weeklyBonus, day);
             }
         }
@@ -652,7 +652,7 @@ void game::calculateProduction()
 VA(0x004b9070, 0x1B3)
 DC_ADDRESS(0x0a3c68, 0xe8)
 MAC_ADDRESS(0x0cb1f0, 0x118)
-int game::loadSignPool(TAbstractFile* infile)
+int game::LoadSignPool(TAbstractFile* infile)
 {
     int count;
     int x;
@@ -662,7 +662,7 @@ int game::loadSignPool(TAbstractFile* infile)
     if (count < sizeof(char_buffer))
         return -1;
 
-    // Original bug: the count travels through a signed char (saveSignPool
+    // Original bug: the count travels through a signed char (SaveSignPool
     // writes it the same way), so more than 127 signs resize to a negative
     // count here. The mine, garrison, boat and town pools use an unsigned
     // byte.
@@ -683,7 +683,7 @@ int game::loadSignPool(TAbstractFile* infile)
 VA(0x004b9270, 0xCF)
 DC_ADDRESS(0x0a3d50, 0x10c)
 MAC_ADDRESS(0x0cb308, 0xfc)
-int game::saveSignPool(TAbstractFile* outfile)
+int game::SaveSignPool(TAbstractFile* outfile)
 {
     // DC game.cpp:874..888 records int count, int x, char char_buffer.
     int count;
@@ -711,7 +711,7 @@ int game::saveSignPool(TAbstractFile* outfile)
 VA(0x004b9340, 0x240)
 DC_ADDRESS(0x0a3e5c, 0x2b0)
 MAC_ADDRESS(0x0cb404, 0x2a4)  // anchor-global (ClaimMine vector) + read-slot
-int game::loadMinePool(TAbstractFile* infile, int saveVersion)
+int game::LoadMinePool(TAbstractFile* infile, int saveVersion)
 {
     unsigned char count;
     int x;
@@ -762,7 +762,7 @@ int game::loadMinePool(TAbstractFile* infile, int saveVersion)
 VA(0x004b9580, 0x165)
 DC_ADDRESS(0x0a410c, 0x280)
 MAC_ADDRESS(0x0cb6a8, 0x214)
-int game::saveMinePool(TAbstractFile* outfile)
+int game::SaveMinePool(TAbstractFile* outfile)
 {
     int count;
     int x;
@@ -811,7 +811,7 @@ int game::saveMinePool(TAbstractFile* outfile)
 VA(0x004b96f0, 0x1CB)
 DC_ADDRESS(0x0a438c, 0x1bc)
 MAC_ADDRESS(0x0cb8bc, 0x1f8)
-int game::loadGarrisonPool(TAbstractFile* infile, int saveVersion)
+int game::LoadGarrisonPool(TAbstractFile* infile, int saveVersion)
 {
     int count;
     int x;
@@ -858,7 +858,7 @@ int game::loadGarrisonPool(TAbstractFile* infile, int saveVersion)
 VA(0x004b98c0, 0x139)
 DC_ADDRESS(0x0a4548, 0x1a0)
 MAC_ADDRESS(0x0cbab4, 0x1c8)
-int game::saveGarrisonPool(TAbstractFile* outfile)
+int game::SaveGarrisonPool(TAbstractFile* outfile)
 {
     int count;
     int x;
@@ -901,7 +901,7 @@ int game::saveGarrisonPool(TAbstractFile* outfile)
 VA(0x004b9a00, 0x239)
 DC_ADDRESS(0x0a46e8, 0x296)
 MAC_ADDRESS(0x0cbc7c, 0x28c)
-int game::loadBoatPool(TAbstractFile* infile)
+int game::LoadBoatPool(TAbstractFile* infile)
 {
     unsigned short ushort_buffer;
     int count;
@@ -957,7 +957,7 @@ int game::loadBoatPool(TAbstractFile* infile)
 VA(0x004b9c40, 0x1AD)
 DC_ADDRESS(0x0a4980, 0x288)
 MAC_ADDRESS(0x0cbf08, 0x260)
-int game::saveBoatPool(TAbstractFile* outfile)
+int game::SaveBoatPool(TAbstractFile* outfile)
 {
     unsigned short ushort_buffer;
     int count;
@@ -1008,11 +1008,11 @@ int game::saveBoatPool(TAbstractFile* outfile)
 }
 
 // E:\gamedcs\game.cpp:1235; original LoadObeliskPool.
-// Inlined in game::load.
+// Inlined in game::Load.
 // Original locals: count, char_buffer.
 DC_ADDRESS(0x0a4c08, 0x5e)
 MAC_ADDRESS(0x0cc168, 0x9c)
-int game::loadObeliskPool(TAbstractFile* infile)
+int game::LoadObeliskPool(TAbstractFile* infile)
 {
     char charBuffer;
     int count = readValue(infile, charBuffer);
@@ -1026,11 +1026,11 @@ int game::loadObeliskPool(TAbstractFile* infile)
 }
 
 // E:\gamedcs\game.cpp:1256; original SaveObeliskPool.
-// The ordinary writer mirrors the reader; inlined in game::save.
+// The ordinary writer mirrors the reader; inlined in game::Save.
 // Original locals: count, char_buffer.
 DC_ADDRESS(0x0a4c68, 0x5e)
 MAC_ADDRESS(0x0cc204, 0x9c)
-int game::saveObeliskPool(TAbstractFile* outfile)
+int game::SaveObeliskPool(TAbstractFile* outfile)
 {
     char charBuffer = numObelisks;
     int count = outfile->write(&charBuffer, sizeof(charBuffer));
@@ -1052,7 +1052,7 @@ playerData::playerData()
 VA(0x004b9e20, 0x115)
 DC_ADDRESS(0x0a4d58, 0x128)
 MAC_ADDRESS(0x0cc360, 0x10c)
-void playerData::init()
+void playerData::Init()
 {
     numHeroes = 0;
     m_currHeroId = -1;
@@ -1083,13 +1083,13 @@ void playerData::init()
     quickCombat = 0;
     placement_help_enabled = 1;
     m_assembledCombinations.reset();
-    clearNetInfo();
+    ClearNetInfo();
 }
 
 VA(0x004b9f40, 0x71)
 DC_ADDRESS(0x0a4e80, 0x66)
 MAC_ADDRESS(0x0cc46c, 0x90)
-bool playerData::hasCapitol()
+bool playerData::HasCapitol()
 {
     int i = 0;
     int townCount = numTowns;
@@ -1097,7 +1097,7 @@ bool playerData::hasCapitol()
     if (townCount <= 0)
         return false;
     do {
-        if (gpGame->getTown(towns[i])->IsCapitol())
+        if (gpGame->GetTown(towns[i])->IsCapitol())
             return true;
     } while (++i < townCount);
     return false;
@@ -1106,7 +1106,7 @@ bool playerData::hasCapitol()
 VA(0x004b9fc0, 0x167)
 DC_ADDRESS(0x0a4ee8, 0x1c2)
 MAC_ADDRESS(0x0cc4fc, 0x1bc)
-bool playerData::addGarrisonHero(town* our_town)
+bool playerData::add_garrison_hero(town* our_town)
 {
     int i;
     hero* ourHero;
@@ -1117,7 +1117,7 @@ bool playerData::addGarrisonHero(town* our_town)
     if (our_town->garrisonHero >= 0)
         return false;
 
-    ourHero = gpGame->getHero(our_town->occupyingHero);
+    ourHero = gpGame->GetHero(our_town->occupyingHero);
     if (!ourHero->heroArmy.Merge(&our_town->get_army()))
         return false;
 
@@ -1128,7 +1128,7 @@ bool playerData::addGarrisonHero(town* our_town)
         SendMapChange(&hideHero);
     }
 
-    found = findHero(ourHero->id);
+    found = FindHero(ourHero->id);
     ourHero->restore_cell();
 
     for (i = found; i < numHeroes - 1; ++i)
@@ -1153,7 +1153,7 @@ bool playerData::addGarrisonHero(town* our_town)
 // Inlined in AssignNetInfo.
 DC_ADDRESS(0x0a50ac, 0x5c)
 MAC_ADDRESS(0x0cc6b8, 0x28)
-void playerData::setName(char* cNewName)
+void playerData::SetName(char* cNewName)
 {
     strncpy(cName, cNewName, 20);
 }
@@ -1161,16 +1161,16 @@ void playerData::setName(char* cNewName)
 VA(0x004ba130, 0x34)
 DC_ADDRESS(0x0a5108, 0x2e)
 MAC_ADDRESS(0x0cc6e0, 0x4c)
-void playerData::assignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
+void playerData::AssignNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 {
-    setName(pNetPlayerInfo->sName);
+    SetName(pNetPlayerInfo->sName);
     dpid = pNetPlayerInfo->dpid;
     isHuman = 1;
 }
 
 // Original: playerData::GetNetInfo; game.cpp:1395
 DC_ADDRESS(0x0a5138, 0x2e)
-void playerData::getNetInfo(CNetPlayerInfo* pNetPlayerInfo)
+void playerData::GetNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 {
     strcpy(pNetPlayerInfo->sName, cName);
     pNetPlayerInfo->dpid = dpid;
@@ -1179,7 +1179,7 @@ void playerData::getNetInfo(CNetPlayerInfo* pNetPlayerInfo)
 VA(0x004ba170, 0x4E)
 DC_ADDRESS(0x0a5168, 0x48)
 MAC_ADDRESS(0x0cc72c, 0x5c)
-void playerData::clearNetInfo()
+void playerData::ClearNetInfo()
 {
     strcpy(cName, g_generalText->GetText(GENERAL_TEXT_DEFAULT_PLAYER_NAME));
     dpid = 0;
@@ -1452,10 +1452,10 @@ int playerData::save(TAbstractFile* outfile)
 
 // Original: game::LoadPlayerData; game.cpp:1668
 // DC's ordinary helper has x and err locals and returns the element error;
-// the caller maps a negative result to -1. Inlined in game::load.
+// the caller maps a negative result to -1. Inlined in game::Load.
 DC_ADDRESS(0x0a5998, 0x54)
 MAC_ADDRESS(0x0cd278, 0x80)
-int game::loadPlayerData(TAbstractFile* infile, int saveVersion)
+int game::LoadPlayerData(TAbstractFile* infile, int saveVersion)
 {
     for (int x = 0; x < kNumPlayers; ++x) {
         int err = player[x].load(infile, saveVersion);
@@ -1466,10 +1466,10 @@ int game::loadPlayerData(TAbstractFile* infile, int saveVersion)
 }
 
 // Original: game::SavePlayerData; game.cpp:1683
-// Inlined in game::save; eight player records.
+// Inlined in game::Save; eight player records.
 DC_ADDRESS(0x0a59ec, 0x54)
 MAC_ADDRESS(0x0cd2f8, 0x70)
-int game::savePlayerData(TAbstractFile* outfile)
+int game::SavePlayerData(TAbstractFile* outfile)
 {
     for (int x = 0; x < kNumPlayers; ++x) {
         int err = player[x].save(outfile);
@@ -1482,7 +1482,7 @@ int game::savePlayerData(TAbstractFile* outfile)
 // E:\gamedcs\game.cpp:1698
 // Original LoadTownPool; uchar_buffer -> townCount. Complete passes the save
 // version to town::load. DC returns the element error unchanged, while the
-// game::load caller maps any negative result to -1.
+// game::Load caller maps any negative result to -1.
 MAC_ADDRESS(0x0cd368, 0xb4)
 int game::loadTownPool(TAbstractFile* infile, int saveVersion)
 {
@@ -1500,10 +1500,10 @@ int game::loadTownPool(TAbstractFile* infile, int saveVersion)
 }
 
 // E:\gamedcs\game.cpp:1722
-// Original SaveTownPool; uchar_buffer -> townCount. Inlined in game::save.
+// Original SaveTownPool; uchar_buffer -> townCount. Inlined in game::Save.
 DC_ADDRESS(0x0a5af8, 0xa4)
 MAC_ADDRESS(0x0cd41c, 0xb8)
-int game::saveTownPool(TAbstractFile* outfile)
+int game::SaveTownPool(TAbstractFile* outfile)
 {
     unsigned char townCount = townPool.size();
     int count = outfile->write(&townCount, sizeof(townCount));
@@ -1518,14 +1518,14 @@ int game::saveTownPool(TAbstractFile* outfile)
 }
 
 // Original: game::SaveHeroPool; game.cpp:1745
-// Inlined in game::save. Complete writes all 156 hero records; the older
+// Inlined in game::Save. Complete writes all 156 hero records; the older
 // pressing's pool was 128.
 DC_ADDRESS(0x0a5b9c, 0x56)
 MAC_ADDRESS(0x0cd4d4, 0x70)
-int game::saveHeroPool(TAbstractFile* outfile)
+int game::SaveHeroPool(TAbstractFile* outfile)
 {
     // Complete's 156-entry loop uses an unsigned bound (`jb`) in its
-    // expansion inside game::save; the older Dreamcast roster had 128 heroes.
+    // expansion inside game::Save; the older Dreamcast roster had 128 heroes.
     for (unsigned int x = 0; x < kNumHeroes; ++x) {
         int err = heroPool[x].save(outfile);
         if (err < 0)
@@ -1535,10 +1535,10 @@ int game::saveHeroPool(TAbstractFile* outfile)
 }
 
 // Original: game::LoadHeroPool; game.cpp:1760
-// Inlined in game::load, which reads 128 or 156 records by save version.
+// Inlined in game::Load, which reads 128 or 156 records by save version.
 DC_ADDRESS(0x0a5bf4, 0x56)
 MAC_ADDRESS(0x0cd544, 0x7c)
-int game::loadHeroPool(TAbstractFile* infile, int saveVersion)
+int game::LoadHeroPool(TAbstractFile* infile, int saveVersion)
 {
     int heroCount = kNumHeroes;
     if (saveVersion < g_saveVersionCompleteHeroRoster)
@@ -1554,7 +1554,7 @@ int game::loadHeroPool(TAbstractFile* infile, int saveVersion)
 VA(0x004ba9e0, 0x2D)
 DC_ADDRESS(0x0a5c4c, 0x4a)
 MAC_ADDRESS(0x0cd5c0, 0x44)
-int playerData::findHero(int id) const
+int playerData::FindHero(int id) const
 {
     if (id != -1) {
         for (int i = 0; i < numHeroes; i++) {
@@ -1568,7 +1568,7 @@ int playerData::findHero(int id) const
 VA(0x004baa10, 0x2E)
 DC_ADDRESS(0x0a5c98, 0x76)
 MAC_ADDRESS(0x0cd604, 0x48)
-int playerData::findTown(int id) const
+int playerData::FindTown(int id) const
 {
     if (id != -1) {
         for (int i = 0; i < numTowns; i++) {
@@ -1582,17 +1582,17 @@ int playerData::findTown(int id) const
 VA(0x004baa40, 0xFA)
 DC_ADDRESS(0x0a5d10, 0xfc)
 MAC_ADDRESS(0x0cd64c, 0x128)
-int playerData::nextHero()
+int playerData::NextHero()
 {
-    int cur = findHero(m_currHeroId);
+    int cur = FindHero(m_currHeroId);
 
     for (int i = cur + 1; i < numHeroes; i++) {
-        hero* h = gpGame->getHero(heroes[i]);
+        hero* h = gpGame->GetHero(heroes[i]);
         if (h->IsMobile() && !h->IsSleeping)
             return heroes[i];
     }
     for (int j = 0; j <= cur; j++) {
-        hero* h = gpGame->getHero(heroes[j]);
+        hero* h = gpGame->GetHero(heroes[j]);
         if (h->IsMobile() && !h->IsSleeping)
             return heroes[j];
     }
@@ -1602,7 +1602,7 @@ int playerData::nextHero()
 VA(0x004bab40, 0x43)
 DC_ADDRESS(0x0a5e0c, 0xa4)
 MAC_ADDRESS(0x0cd774, 0x94)
-int playerData::nextTown()
+int playerData::NextTown()
 {
     // Retail quirk: the selected town is g_currentPlayer's, not this
     // player's.
@@ -1620,15 +1620,15 @@ int playerData::nextTown()
 VA(0x004bab90, 0x10)
 DC_ADDRESS(0x0a5eb0, 0x38)
 MAC_ADDRESS(0x0cd808, 0x2c)
-bool playerData::hasMobileHero()
+bool playerData::HasMobileHero()
 {
-    return nextHero() != -1;
+    return NextHero() != -1;
 }
 
 VA(0x004baba0, 0x29)
 DC_ADDRESS(0x0a5ee8, 0x48)
 MAC_ADDRESS(0x0cd834, 0x128)
-int getNumObelisks(int whichPlayer)
+int GetNumObelisks(int whichPlayer)
 {
     int numFound = 0;
 
@@ -1641,11 +1641,11 @@ int getNumObelisks(int whichPlayer)
 
 // Original: playerData::BuildingsOwned; game.cpp:1873
 DC_ADDRESS(0x0a5f30, 0xbe)
-int playerData::buildingsOwned(int townType, int buildingId, int mageLevel)
+int playerData::BuildingsOwned(int townType, int buildingId, int mageLevel)
 {
     int count = 0;
     for (int i = 0; i < numTowns; ++i) {
-        town* tempTown = gpGame->getTown(towns[i]);
+        town* tempTown = gpGame->GetTown(towns[i]);
         if (buildingId < DWELLING_0_ID || tempTown->townType == townType) {
             if (buildingId == MAGE_GUILD_ID) {
                 if (tempTown->HasBuilding(MAGE_GUILD_ID, false)
@@ -1662,12 +1662,12 @@ int playerData::buildingsOwned(int townType, int buildingId, int mageLevel)
 VA(0x004babd0, 0xDC)
 DC_ADDRESS(0x0a5ff0, 0x122)
 MAC_ADDRESS(0x0cd95c, 0x120)
-int playerData::numOfGivenArtifact(int iWhichArtifact) const
+int playerData::NumOfGivenArtifact(int iWhichArtifact) const
 {
     int count = 0;
 
     for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
-        hero* currentHero = gpGame->getHero(heroes[heroIndex]);
+        hero* currentHero = gpGame->GetHero(heroes[heroIndex]);
         for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
             if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
                 count++;
@@ -1675,9 +1675,9 @@ int playerData::numOfGivenArtifact(int iWhichArtifact) const
     }
 
     for (int townIndex = 0; townIndex < numTowns; townIndex++) {
-        town* currentTown = gpGame->getTown(towns[townIndex]);
+        town* currentTown = gpGame->GetTown(towns[townIndex]);
         if (currentTown->garrisonHero >= 0) {
-            hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
+            hero* currentHero = gpGame->GetHero(currentTown->garrisonHero);
             for (int slot = 0; slot < kNumArtifactSlots + 1; slot++) {
                 if (currentHero->get_artifact(TArtifactSlot(slot)).type == iWhichArtifact)
                     count++;
@@ -1693,15 +1693,15 @@ MAC_ADDRESS(0x0cda7c, 0x128)  // hd-crossbuild + anchor-callee
 bool playerData::hasGivenArtifact(int artifact)
 {
     for (int heroIndex = 0; heroIndex < numHeroes; heroIndex++) {
-        hero* currentHero = gpGame->getHero(heroes[heroIndex]);
+        hero* currentHero = gpGame->GetHero(heroes[heroIndex]);
         if (currentHero->IsWieldingArtifact(artifact))
             return true;
     }
 
     for (int townIndex = 0; townIndex < numTowns; townIndex++) {
-        town* currentTown = gpGame->getTown(towns[townIndex]);
+        town* currentTown = gpGame->GetTown(towns[townIndex]);
         if (currentTown->garrisonHero >= 0) {
-            hero* currentHero = gpGame->getHero(currentTown->garrisonHero);
+            hero* currentHero = gpGame->GetHero(currentTown->garrisonHero);
             if (currentHero->IsWieldingArtifact(artifact))
                 return true;
         }
@@ -1713,7 +1713,7 @@ bool playerData::hasGivenArtifact(int artifact)
 VA(0x004bad80, 0x1A)
 DC_ADDRESS(0x0a6114, 0x2e)
 MAC_ADDRESS(0x0cdba4, 0x4c)
-bool playerData::isLocalHuman() const
+bool playerData::IsLocalHuman() const
 {
     if (IsHuman() && isLocal)
         return true;
@@ -1734,7 +1734,7 @@ bool playerData::IsHuman() const
 VA(0x004badb0, 0x9C)
 DC_ADDRESS(0x0a6180, 0xb0)
 MAC_ADDRESS(0x0cdc08, 0xd0)
-char* playerData::getName()
+char* playerData::GetName()
 {
     if ((!IsHuman() && strcmpi(cName, g_generalText->GetText(
             GENERAL_TEXT_DEFAULT_PLAYER_NAME)) == 0) ||
@@ -1748,7 +1748,7 @@ char* playerData::getName()
 VA(0x004bae50, 0x1B)
 DC_ADDRESS(0x0a6230, 0x44)
 MAC_ADDRESS(0x0cdcd8, 0x38)
-void playerData::guessGrailLocation(long player_id)
+void playerData::guess_grail_location(long player_id)
 {
     type_point guess = AI_attempt_puzzle_guess(player_id);
     puzzle_guess = guess;
@@ -1757,7 +1757,7 @@ void playerData::guessGrailLocation(long player_id)
 VA(0x004bae70, 0x55)
 DC_ADDRESS(0x0a6274, 0xb4)
 MAC_ADDRESS(0x0cdd10, 0x54)
-int game::mineTypesOwned(int iWhichPlayer, int iMineType)
+int game::MineTypesOwned(int iWhichPlayer, int iMineType)
 {
     int count = 0;
 
@@ -1771,9 +1771,9 @@ int game::mineTypesOwned(int iWhichPlayer, int iMineType)
 VA(0x004baed0, 0x2C)
 DC_ADDRESS(0x0a6328, 0x28)
 MAC_ADDRESS(0x0cdd64, 0x3c)
-void computeUALoc(int whichPlayer)
+void ComputeUALoc(int whichPlayer)
 {
-    gpGame->player[whichPlayer].guessGrailLocation(whichPlayer);
+    gpGame->player[whichPlayer].guess_grail_location(whichPlayer);
 }
 
 // E:\gamedcs\game.cpp:1999
@@ -1804,7 +1804,7 @@ void computeUALoc(int whichPlayer)
 VA(0x004baf00, 0x25A)
 DC_ADDRESS(0x0a6350, 0x272)
 MAC_ADDRESS(0x0cdda0, 0x220)  // linkorder
-int game::setupPuzzlePieces(int whichPlayer, int countOnly)
+int game::SetupPuzzlePieces(int whichPlayer, int countOnly)
 {
     long piece;
     float percentObelisksFound;
@@ -1814,20 +1814,20 @@ int game::setupPuzzlePieces(int whichPlayer, int countOnly)
     int extraPieces;
     int piecesRemoved;
 
-    piecesRemoved = getNumObelisks(whichPlayer);
+    piecesRemoved = GetNumObelisks(whichPlayer);
     extraPieces = g_obeliskCount - numObelisks;
     // FLAGGED FOR CLEANUP: `volatile` is a codegen lever here; nothing
     // shares the value. The natural form, static_cast<float>(
-    // getNumObelisks(whichPlayer)) / numObelisks, scores 98.9637%;
+    // GetNumObelisks(whichPlayer)) / numObelisks, scores 98.9637%;
     // Dreamcast names only the two float locals declared above.
     volatile float foundObelisks =
-        static_cast<float>(getNumObelisks(whichPlayer));
+        static_cast<float>(GetNumObelisks(whichPlayer));
     percentObelisksFound = foundObelisks / numObelisks;
     percentExtraPieces =
         (percentObelisksFound * percentObelisksFound + percentObelisksFound) / 2.0f;
     piecesRemoved = static_cast<int>(
         piecesRemoved + extraPieces * percentExtraPieces);
-    if (getNumObelisks(whichPlayer) == numObelisks)
+    if (GetNumObelisks(whichPlayer) == numObelisks)
         piecesRemoved = g_obeliskCount;
 
     piecesRemoved += player[whichPlayer].extraPuzzlePieces;
@@ -1869,7 +1869,7 @@ int game::setupPuzzlePieces(int whichPlayer, int countOnly)
 VA(0x004bb160, 0x7)
 DC_ADDRESS(0x0a65c4, 0xe)
 MAC_ADDRESS(0x0cdfc0, 0xc)
-NewfullMap* game::getWorldMapData()
+NewfullMap* game::GetWorldMapData()
 {
     return &worldMap;
 }
@@ -1877,7 +1877,7 @@ NewfullMap* game::getWorldMapData()
 VA(0x004bb170, 0xD6)
 DC_ADDRESS(0x0a65d4, 0xba)
 MAC_ADDRESS(0x0cdfcc, 0xa4)
-int game::getNewBoatId()
+int game::get_new_boat_id()
 {
     unsigned int i;
     for (i = 0; i < boatPool.size(); i++) {
@@ -1896,9 +1896,9 @@ int game::getNewBoatId()
 VA(0x004bb250, 0x1AA)
 DC_ADDRESS(0x0a6690, 0x12c)
 MAC_ADDRESS(0x0ce070, 0x158)
-int game::createBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed char type)
+int game::CreateBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed char type)
 {
-    int id = getNewBoatId();
+    int id = get_new_boat_id();
     if (id == -1)
         return -1;
 
@@ -1927,7 +1927,7 @@ int game::createBoat(int x, int y, int z, int owner, bool bIsRemoteMove, signed 
 
 // Original: game::Scan; game.cpp:2158
 DC_ADDRESS(0x0a67bc, 0x94)
-int game::scan(signed char* whichList, int start, int length)
+int game::Scan(signed char* whichList, int start, int length)
 {
     for (int i = start; i < start + length; ++i) {
         if (whichList[i] == -1)
@@ -1938,7 +1938,7 @@ int game::scan(signed char* whichList, int start, int length)
 
 // Original: game::RandomScan; game.cpp:2173
 DC_ADDRESS(0x0a6850, 0x86)
-int game::randomScan(signed char* whichList, int start, int length,
+int game::RandomScan(signed char* whichList, int start, int length,
                      signed char scanValue)
 {
     TPickANumber picker(start, start + length - 1);
@@ -1954,7 +1954,7 @@ int game::randomScan(signed char* whichList, int start, int length,
 VA(0x004bb400, 0x1DC)
 DC_ADDRESS(0x0a68d8, 0x3fc)
 MAC_ADDRESS(0x0ce1c8, 0x1d0)
-THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosition)
+THeroID game::GetStartingHeroId(TTownType alignment, int playerPos, int mapPosition)
 {
     THeroID heroArray[kNumHeroes];
     THeroClass heroClass1 = eClassKnight;
@@ -2043,7 +2043,7 @@ THeroID game::getStartingHeroId(TTownType alignment, int playerPos, int mapPosit
 VA(0x004bb5e0, 0x282)
 DC_ADDRESS(0x0a6cd4, 0x2fe)
 MAC_ADDRESS(0x0ce398, 0x78c)  // anchor-global
-THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
+THeroID game::GetNewHeroId(int playerPos, THeroClass excluded,
                           bool preferAlignment,
                           THeroClass preferredClass)
 {
@@ -2058,7 +2058,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
 
     totalCount = 0;
 
-    TTownType alignment = getPlayerAlignment(playerPos);
+    TTownType alignment = get_alignment(playerPos);
 
     ZeroMemory(counts, sizeof(counts));
     for (heroClass = eClassKnight; heroClass < kNumHeroClasses;
@@ -2149,7 +2149,7 @@ THeroID game::getNewHeroId(int playerPos, THeroClass excluded,
 VA(0x004bb870, 0x89)
 DC_ADDRESS(0x0a6fd4, 0xa6)
 MAC_ADDRESS(0x0ceb24, 0x5c)
-int game::getTownId(int x, int y, int z)
+int game::GetTownId(int x, int y, int z)
 {
     for (unsigned i = 0; i < townPool.size(); i++) {
         if (townPool[i].mapX == x && townPool[i].mapY == y && townPool[i].mapZ == z)
@@ -2160,7 +2160,7 @@ int game::getTownId(int x, int y, int z)
 
 // Original: game::GetHeroId; game.cpp:2390
 DC_ADDRESS(0x0a707c, 0x90)
-int game::getHeroId(type_point hero_location)
+int game::GetHeroId(type_point hero_location)
 {
     for (int i = 0; i < kNumHeroes; ++i) {
         if (heroPool[i].get_location() == hero_location)
@@ -2174,7 +2174,7 @@ int game::getHeroId(type_point hero_location)
 // Inlined in RandomizeEvents's LIGHTHOUSE and MINE arms.
 DC_ADDRESS(0x0a710c, 0xa6)
 MAC_ADDRESS(0x0ceb80, 0x5c)
-int game::getMineId(int x, int y, int z)
+int game::GetMineId(int x, int y, int z)
 {
     int i;
     for (i = 0; i < minePool.size(); ++i) {
@@ -2188,7 +2188,7 @@ int game::getMineId(int x, int y, int z)
 VA(0x004bb900, 0x87)
 DC_ADDRESS(0x0a71b4, 0xc2)
 MAC_ADDRESS(0x0cebdc, 0x5c)
-int game::getGeneratorId(int x, int y, int z)
+int game::GetGeneratorId(int x, int y, int z)
 {
     for (unsigned i = 0; i < generatorPool.size(); i++) {
         if (generatorPool[i].mapX == x && generatorPool[i].mapY == y &&
@@ -2227,7 +2227,7 @@ int __fastcall game::loadString(TAbstractFile* infile, std::string& s)
 
 // Original: game::GetGarrisonId; game.cpp:2433
 DC_ADDRESS(0x0a7278, 0xa6)
-int game::getGarrisonId(int x, int y, int z)
+int game::GetGarrisonId(int x, int y, int z)
 {
     for (int i = 0; i < garrisonPool.size(); ++i) {
         if (garrisonPool[i].mapX == x && garrisonPool[i].mapY == y
@@ -2241,7 +2241,7 @@ int game::getGarrisonId(int x, int y, int z)
 // DC retains this ordinary utility without a recorded named caller. Keep its
 // source operation without assigning it a retail address or inventing a use.
 DC_ADDRESS(0x0a7320, 0xf2)
-void generateStandardFileName(char* cLongName, char* cRetName)
+void GenerateStandardFileName(char* cLongName, char* cRetName)
 {
     char* period = strrchr(cLongName, '.');
     if (!period) {
@@ -2301,7 +2301,7 @@ int __fastcall game::saveString(TAbstractFile* outfile, std::string& s)
 VA(0x004bbc20, 0x21E)
 DC_ADDRESS(0x0a75d0, 0x1f8)
 MAC_ADDRESS(0x0cee2c, 0x194)
-int game::saveRumours(TAbstractFile* outfile)
+int game::SaveRumours(TAbstractFile* outfile)
 {
     int rumourListSize;
     int count;
@@ -2337,7 +2337,7 @@ int game::saveRumours(TAbstractFile* outfile)
 VA(0x004bbe40, 0x294)
 DC_ADDRESS(0x0a77c8, 0x192)
 MAC_ADDRESS(0x0cefc0, 0x1b8)
-int game::loadRumours(TAbstractFile* infile)
+int game::LoadRumours(TAbstractFile* infile)
 {
     unsigned char value;
     std::basic_string<char, std::char_traits<char>, std::allocator<char> >
@@ -2379,7 +2379,7 @@ SavedGameHeader::SavedGameHeader()
 VA(0x004bc350, 0x271)
 DC_ADDRESS(0x0bcf00, 0x6c)
 MAC_ADDRESS(0x0cf6f0, 0x330)  // anchor-caller (game::Save) + layout
-void SavedGameHeader::reset()
+void SavedGameHeader::Reset()
 {
     if (gbInCampaign)
         strcpy(id, "H3SVC");
@@ -2411,7 +2411,7 @@ void SavedGameHeader::reset()
 VA(0x004bc5d0, 0x17A)
 DC_ADDRESS(0x0bcf6c, 0x78)
 MAC_ADDRESS(0x0cfa20, 0x214)  // anchor-layout + game::Save caller
-int SavedGameHeader::save(TAbstractFile* outfile)
+int SavedGameHeader::Save(TAbstractFile* outfile)
 {
     char fileNameBuffer[0x15f];
     char compatibilityBuffer[32];
@@ -2427,7 +2427,7 @@ int SavedGameHeader::save(TAbstractFile* outfile)
         sizeof(compatibilityBuffer))
         return -1;
 
-    if (m_mapHeader.save(outfile) < 0)
+    if (m_mapHeader.Save(outfile) < 0)
         return -1;
     if (m_mapSetup.save(outfile) < 0)
         return -1;
@@ -2455,7 +2455,7 @@ int SavedGameHeader::save(TAbstractFile* outfile)
 VA(0x004bcb30, 0x26C)
 DC_ADDRESS(0x0a8144, 0x28a)
 MAC_ADDRESS(0x0d02a8, 0x274)  // sole caller game::Load
-void game::setupShipyards()
+void game::setup_shipyards()
 {
     type_point location;
     hero* obscuringHero = NULL;
@@ -2468,18 +2468,18 @@ void game::setupShipyards()
     // Original bug: y is bounded by MAP_WIDTH and x by MAP_HEIGHT
     // (harmless: maps are square).
     for (location.z = 0;
-         location.z < gpGame->getNumMapLevels();
+         location.z < gpGame->GetNumMapLevels();
          ++location.z) {
         for (location.y = 0; location.y < MAP_WIDTH; ++location.y) {
             for (location.x = 0; location.x < MAP_HEIGHT; ++location.x) {
-                NewmapCell* mapCell = gpGame->getCell(location);
+                NewmapCell* mapCell = gpGame->get_cell(location);
 
                 if (mapCell->type == HERO) {
-                    obscuringHero = gpGame->getHero(mapCell->m_extraInfo);
+                    obscuringHero = gpGame->GetHero(mapCell->m_extraInfo);
                     obscuringHero->restore_cell();
                 }
                 if (mapCell->type == BOAT) {
-                    obscuringBoat = gpGame->getBoat(mapCell->m_extraInfo);
+                    obscuringBoat = gpGame->GetBoat(mapCell->m_extraInfo);
                     obscuringBoat->restore_cell();
                 }
 
@@ -2505,10 +2505,10 @@ void game::setupShipyards()
     }
 }
 
-// E:\gamedcs\game.cpp:2654. Inlined in game::save; Mac retains it.
+// E:\gamedcs\game.cpp:2654. Inlined in game::Save; Mac retains it.
 DC_ADDRESS(0x0a795c, 0xc6)
 MAC_ADDRESS(0x0cf178, 0xb0)
-int game::saveBlackMarkets(TAbstractFile* outfile)
+int game::SaveBlackMarkets(TAbstractFile* outfile)
 {
     char black_market_list_size = BlackMarkets.size();
     int count = outfile->write(&black_market_list_size, sizeof(black_market_list_size));
@@ -2520,12 +2520,12 @@ int game::saveBlackMarkets(TAbstractFile* outfile)
     return 0;
 }
 
-// E:\gamedcs\game.cpp:2672. Inlined in game::load; Mac retains it.
+// E:\gamedcs\game.cpp:2672. Inlined in game::Load; Mac retains it.
 // Original LoadBlackMarkets; black_market_list_size -> blackMarketListSize.
 // DC calls clear, resize and operator[].
 DC_ADDRESS(0x0a7a24, 0x98)
 MAC_ADDRESS(0x0cf228, 0xc8)
-int game::loadBlackMarkets(TAbstractFile* infile)
+int game::LoadBlackMarkets(TAbstractFile* infile)
 {
     BlackMarkets.clear();
     char black_market_list_size;
@@ -2547,7 +2547,7 @@ int game::loadBlackMarkets(TAbstractFile* infile)
 // Retail Load's gate-pair arm zeroes its fill before resize:
 // that is the native long default, not the old point-vector pointer union.
 // Complete's native count reader preserves the short output and byte count.
-// The point and long calls expand in game::load. Direct payload-result
+// The point and long calls expand in game::Load. Direct payload-result
 // returns change the retained creature-bank reader, so keep the two DC guards.
 // The generic university fill stays an aggregate; its elemental-school
 // initializer belongs only to the Conflux consumers (see type_university).
@@ -2556,7 +2556,7 @@ DC_ADDRESS(0x0c184c, 0x80)
 DC_ADDRESS(0x0c19e8, 0x80)
 DC_ADDRESS(0x0c1a68, 0x80)
 DC_ADDRESS(0x0c1ae8, 0x84)
-bool loadVector(TAbstractFile* infile, std::vector<T>& destVector)
+bool load_vector(TAbstractFile* infile, std::vector<T>& destVector)
 {
     short count;
     if (readValue(infile, count) < sizeof(count))
@@ -2577,7 +2577,7 @@ DC_ADDRESS(0x0c18cc, 0x84)
 DC_ADDRESS(0x0c1dd4, 0x84)
 DC_ADDRESS(0x0c1e58, 0x84)
 DC_ADDRESS(0x0c1edc, 0x88)
-bool saveVector(TAbstractFile* outfile, std::vector<T>& srcVector)
+bool save_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
 {
     short count = srcVector.size();
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
@@ -2595,7 +2595,7 @@ bool saveVector(TAbstractFile* outfile, std::vector<T>& srcVector)
 template <class T>
 DC_ADDRESS(0x0c1950, 0x98)
 DC_ADDRESS(0x0c1b6c, 0x98)
-bool loadObjectVector(TAbstractFile* infile, std::vector<T>& destVector)
+bool load_object_vector(TAbstractFile* infile, std::vector<T>& destVector)
 {
     short count;
     if (readValue(infile, count) < sizeof(count))
@@ -2614,7 +2614,7 @@ bool loadObjectVector(TAbstractFile* infile, std::vector<T>& destVector)
 template <class T>
 DC_ADDRESS(0x0c1d38, 0x9c)
 DC_ADDRESS(0x0c1f64, 0x9c)
-bool saveObjectVector(TAbstractFile* outfile, std::vector<T>& srcVector)
+bool save_object_vector(TAbstractFile* outfile, std::vector<T>& srcVector)
 {
     short count = srcVector.size();
     if (outfile->write(&count, sizeof(count)) < sizeof(count))
@@ -2646,13 +2646,13 @@ bool type_creature_bank::load(void* infile)
     if (inputFile->read(&reward_creatures, sizeof(reward_creatures)) !=
         sizeof(reward_creatures))
         return false;
-    return loadVector(inputFile, artifacts);
+    return load_vector(inputFile, artifacts);
 }
 
 // Original: type_creature_bank::save; game.cpp:2790
 // DC2791..2794 write the four fixed bands without checking each result;
 // DC2795 returns save_vector for the artifact tail. Inlined in
-// saveObjectVector<type_creature_bank>.
+// save_object_vector<type_creature_bank>.
 DC_ADDRESS(0x0a7b60, 0x64)
 MAC_ADDRESS(0x0cf3e0, 0xb0)
 bool type_creature_bank::save(void* outfile)
@@ -2662,10 +2662,10 @@ bool type_creature_bank::save(void* outfile)
     outputFile->write(resources, sizeof(resources));
     outputFile->write(&reward_creature, sizeof(reward_creature));
     outputFile->write(&reward_creatures, sizeof(reward_creatures));
-    return saveVector(outputFile, artifacts);
+    return save_vector(outputFile, artifacts);
 }
 
-// Complete reading belongs to SavedGameHeader::load. The caller tests
+// Complete reading belongs to SavedGameHeader::Load. The caller tests
 // its result before restoring any game state and retains the snapshot for
 // later version tests. This ordinary application phase owns the stores
 // below. Mac retains the source boundary; its name and free-function binding
@@ -2701,10 +2701,10 @@ void applySavedGameHeader(const SavedGameHeader& saved)
 VA(0x004bcda0, 0xEC2)
 DC_ADDRESS(0x0a83d0, 0x778)
 MAC_ADDRESS(0x0d051c, 0x1eac)  // anchor-callee set (4 claimed pool loaders) + 'H3SVG'
-int game::load(TAbstractFile* infile)
+int game::Load(TAbstractFile* infile)
 {
     SavedGameHeader saved;
-    if (saved.load(infile))
+    if (saved.Load(infile))
         return -1;
     applySavedGameHeader(saved);
 
@@ -2719,7 +2719,7 @@ int game::load(TAbstractFile* infile)
     clear_event_records();
     // DC calls SetMapSize later (game.cpp:3193), just before the map-extra
     // plane.
-    setMapSize(sMapHeader.Size, sMapHeader.Size);
+    SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
     if (saved.version >= 41) {
         iWhichPlayerFoundGrail = readValue<char>(infile);
@@ -2740,39 +2740,39 @@ int game::load(TAbstractFile* infile)
     else
         MEMSET(m_ssDisabled, 0, sizeof(m_ssDisabled), i);
 
-    if (loadRumours(infile) < 0)
+    if (LoadRumours(infile) < 0)
         return -1;
 
-    if (loadBlackMarkets(infile) < 0)
+    if (LoadBlackMarkets(infile) < 0)
         return -1;
 
     if (worldMap.Load(infile, sMapHeader.Size, sMapHeader.HasTwoLayers,
                       saved.version) < 0)
         return -1;
-    if (loadSignPool(infile) < 0)
+    if (LoadSignPool(infile) < 0)
         return -1;
-    if (loadMinePool(infile, saved.version) < 0)
-        return -1;
-
-    if (!loadObjectVector(infile, generatorPool))
+    if (LoadMinePool(infile, saved.version) < 0)
         return -1;
 
-    if (loadGarrisonPool(infile, saved.version) < 0)
+    if (!load_object_vector(infile, generatorPool))
         return -1;
-    if (loadBoatPool(infile) < 0)
+
+    if (LoadGarrisonPool(infile, saved.version) < 0)
+        return -1;
+    if (LoadBoatPool(infile) < 0)
         return -1;
 
     // DC line 3073 calls LoadObeliskPool.
-    if (loadObeliskPool(infile) < 0)
+    if (LoadObeliskPool(infile) < 0)
         return -1;
 
-    if (loadPlayerData(infile, saved.version) < 0)
+    if (LoadPlayerData(infile, saved.version) < 0)
         return -1;
 
     if (loadTownPool(infile, saved.version) < 0)
         return -1;
 
-    if (loadHeroPool(infile, saved.version) < 0)
+    if (LoadHeroPool(infile, saved.version) < 0)
         return -1;
 
     if (saved.version < 31) {
@@ -2808,7 +2808,7 @@ int game::load(TAbstractFile* infile)
         }
     }
 
-    // These scalar fields mirror game::save, with each read checked before
+    // These scalar fields mirror game::Save, with each read checked before
     // assigning the decoded value.
     count = infile->read(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue))
@@ -2842,7 +2842,7 @@ int game::load(TAbstractFile* infile)
         return -1;
     ultimateValid = byteValue != 0;
     // A separate guarded byte, read into the same slot again before the
-    // version test; game::save's mirror writes m_gameVersion as its own
+    // version test; game::Save's mirror writes m_gameVersion as its own
     // eighth scalar.
     count = infile->read(&byteValue, sizeof(byteValue));
     if (count < sizeof(byteValue))
@@ -2897,21 +2897,21 @@ int game::load(TAbstractFile* infile)
 
     // The map-extra plane, the mirror of game::Save's write: HasTwoLevels
     // read through the GLOBAL gpGame rather than this->worldMap.
-    int mapExtraSize = (MAP_HEIGHT * MAP_WIDTH) * gpGame->getNumMapLevels();
+    int mapExtraSize = (MAP_HEIGHT * MAP_WIDTH) * gpGame->GetNumMapLevels();
     count = infile->read(mapExtra, mapExtraSize * sizeof(unsigned short));
     if (count < mapExtraSize * sizeof(unsigned short))
         return -1;
 
     int poolCount = saved.version >= 32 ? 8 : 3;
     for (i = 0; i < poolCount; ++i)
-        loadVector(infile, two_way_liths[i]);
+        load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
-        loadVector(infile, lith_exits[i]);
-    loadVector(infile, whirlpools);
-    loadVector(infile, underground_gates);
-    loadVector(infile, underground_gate_exits);
-    loadVector(infile, university_pool);
-    loadObjectVector(infile, creature_banks);
+        load_vector(infile, lith_exits[i]);
+    load_vector(infile, whirlpools);
+    load_vector(infile, underground_gates);
+    load_vector(infile, underground_gate_exits);
+    load_vector(infile, university_pool);
+    load_object_vector(infile, creature_banks);
 
     if (!load_recorded_events(infile, saved.version))
         return -1;
@@ -2921,10 +2921,10 @@ int game::load(TAbstractFile* infile)
     g_curPlayerBit = 1 << g_netLocalGamePos;
     if (!gbRemoteOn)
         giCurWatchPlayer = g_netLocalGamePos;
-    setupShipyards();
+    setup_shipyards();
     g_mapVisibilityBit = 1 << giCurWatchPlayer;
-    bShowIt = gpGame->isLocalHuman(g_netLocalGamePos);
-    setupAdjacentMons();
+    bShowIt = gpGame->IsLocalHuman(g_netLocalGamePos);
+    SetupAdjacentMons();
     AI_examine_map();
 
     return 0;
@@ -3012,14 +3012,14 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 // narrowing their lifetimes changes the frame. The hero-pool membership byte
 // is an indexed one-byte array, local to the hero loop.
 // The scalar write groups own no locals; removing their artificial scopes and
-// testing saveVector directly preserves the natural lifetime of saved.
+// testing save_vector directly preserves the natural lifetime of saved.
 // The hero-pool masks go through the canonical packed-bit writer: retail's
 // loop (0x4be6f1..0x4be73b) is its body - packed[0] cleared in the dead
 // argument slot, bitset<8>::test called, `packed[index >> 3] |= 1 << (index
 // & 7)` over an unsigned index, an unchecked one-byte write. As a charged
-// root candidate (cb 107) it leaves the two lith-pool loops' saveVector calls
+// root candidate (cb 107) it leaves the two lith-pool loops' save_vector calls
 // and the following destructor copies retail's budget (92.81 -> 98.43%; a
-// pasted loop expanded both saveVector calls).
+// pasted loop expanded both save_vector calls).
 // Dreamcast 3637/3638 computes MapExtraSize in its own statement and scales
 // it at the write and at the test; retail forms levels*width*height in EAX
 // and `lea edi,[eax+eax]` (98.43 -> 98.97%).
@@ -3040,7 +3040,7 @@ int SGameSetupOptions::load(TAbstractFile* infile, int saveVersion)
 VA(0x004be3f0, 0xAA5)
 DC_ADDRESS(0x0a8cd0, 0xcfe)
 MAC_ADDRESS(0x0d2954, 0x1ba8)  // SavedGameHeader + write/pool callee sequence
-int game::save(TAbstractFile* outfile)
+int game::Save(TAbstractFile* outfile)
 {
     char byteValue;
     unsigned char extraByteValue;
@@ -3049,8 +3049,8 @@ int game::save(TAbstractFile* outfile)
     int zero;
     int count;
     SavedGameHeader saved;
-    saved.reset();
-    if (saved.save(outfile) < 0)
+    saved.Reset();
+    if (saved.Save(outfile) < 0)
         return -1;
 
     writeValue<char>(outfile, iWhichPlayerFoundGrail);
@@ -3058,10 +3058,10 @@ int game::save(TAbstractFile* outfile)
     outfile->write(m_artifactUsed, sizeof(m_artifactUsed));
     outfile->write(m_ssDisabled, sizeof(m_ssDisabled));
 
-    if (saveRumours(outfile) < 0)
+    if (SaveRumours(outfile) < 0)
         return -1;
 
-    if (saveBlackMarkets(outfile) < 0)
+    if (SaveBlackMarkets(outfile) < 0)
         return -1;
 
     if (worldMap.Save(outfile, sMapHeader.Size, sMapHeader.HasTwoLayers) < 0)
@@ -3071,30 +3071,30 @@ int game::save(TAbstractFile* outfile)
     // makes the old condition pin byte-inert: 59.5944% with or without it.
     // Control with the previous helper and no pin gives 50.1717%; both
     // retained helper bodies are exact. Keep the source facts, not the pin.
-    if (saveSignPool(outfile) < 0)
+    if (SaveSignPool(outfile) < 0)
         return -1;
-    if (saveMinePool(outfile) < 0)
+    if (SaveMinePool(outfile) < 0)
         return -1;
 
-    if (!saveObjectVector(outfile, generatorPool))
+    if (!save_object_vector(outfile, generatorPool))
         return -1;
 
     int i;
-    if (saveGarrisonPool(outfile) < 0)
+    if (SaveGarrisonPool(outfile) < 0)
         return -1;
-    if (saveBoatPool(outfile) < 0)
-        return -1;
-
-    if (saveObeliskPool(outfile) < 0)
+    if (SaveBoatPool(outfile) < 0)
         return -1;
 
-    if (savePlayerData(outfile) < 0)
+    if (SaveObeliskPool(outfile) < 0)
         return -1;
 
-    if (saveTownPool(outfile) < 0)
+    if (SavePlayerData(outfile) < 0)
         return -1;
 
-    if (saveHeroPool(outfile) < 0)
+    if (SaveTownPool(outfile) < 0)
+        return -1;
+
+    if (SaveHeroPool(outfile) < 0)
         return -1;
 
     count = outfile->write(heroAllocInfo, sizeof(heroAllocInfo));
@@ -3225,7 +3225,7 @@ int game::save(TAbstractFile* outfile)
     // `lea edi,[eax+eax]` follows both imuls. The count is computed once
     // into one local because a virtual call sits between its two uses.
     int mapExtraSize =
-        gpGame->getNumMapLevels() * MAP_HEIGHT * MAP_WIDTH;
+        gpGame->GetNumMapLevels() * MAP_HEIGHT * MAP_WIDTH;
     count = outfile->write(mapExtra, mapExtraSize * sizeof(unsigned short));
     if (count < mapExtraSize * sizeof(unsigned short))
         return -1;
@@ -3234,18 +3234,18 @@ int game::save(TAbstractFile* outfile)
     // Only the two lith loops test the result: the last five writes are
     // unchecked.
     for (i = 0; i < 8; ++i) {
-        if (!saveVector(outfile, two_way_liths[i]))
+        if (!save_vector(outfile, two_way_liths[i]))
             return -1;
     }
     for (i = 0; i < 8; ++i) {
-        if (!saveVector(outfile, lith_exits[i]))
+        if (!save_vector(outfile, lith_exits[i]))
             return -1;
     }
-    saveVector(outfile, whirlpools);
-    saveVector(outfile, underground_gates);
-    saveVector(outfile, underground_gate_exits);
-    saveVector(outfile, university_pool);
-    saveObjectVector(outfile, creature_banks);
+    save_vector(outfile, whirlpools);
+    save_vector(outfile, underground_gates);
+    save_vector(outfile, underground_gate_exits);
+    save_vector(outfile, university_pool);
+    save_object_vector(outfile, creature_banks);
 
     // Retail calls ~SavedGameHeader out of line at both final exits. The
     // recovered caller mass now selects that cleanup naturally.
@@ -3260,7 +3260,7 @@ int game::save(TAbstractFile* outfile)
 VA(0x004beea0, 0x2F6)
 DC_ADDRESS(0x0a99d0, 0x4b8)
 MAC_ADDRESS(0x0d44fc, 0x2e8)
-bool game::saveGame(const char* filename, bool bDetermineSuffix,
+bool game::SaveGame(const char* filename, bool bDetermineSuffix,
                     bool bCampaignWinMode, bool compressIt, bool xferFile)
 {
     char nameNoExtension[351] = {0};
@@ -3319,7 +3319,7 @@ bool game::saveGame(const char* filename, bool bDetermineSuffix,
     try {
         {
             TGzFile outfile(fullPath, compression);
-            save(&outfile);
+            Save(&outfile);
         }
         saveGameTimer.stop();
         return true;
@@ -3336,7 +3336,7 @@ bool game::saveGame(const char* filename, bool bDetermineSuffix,
 VA(0x004bf1a0, 0x183)
 DC_ADDRESS(0x0a9e88, 0x246)
 MAC_ADDRESS(0x0d47e4, 0x3fc)
-void game::setupOrigData()
+void game::SetupOrigData()
 {
     int i;
 
@@ -3389,9 +3389,9 @@ void game::setupOrigData()
 VA(0x004bf330, 0x23B)
 DC_ADDRESS(0x0aa0d0, 0x31e)
 MAC_ADDRESS(0x0d4be0, 0x14c)
-int game::loadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
+int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
 {
-    setupOrigData();
+    SetupOrigData();
     if (bIsOrigData)
         return 0;
 
@@ -3425,7 +3425,7 @@ int game::loadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
         underground_gate_exits.clear();
         m_monsterIdentifiers.clear();
 
-        load(&infile);
+        Load(&infile);
         return 1;
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
@@ -3437,10 +3437,10 @@ int game::loadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
 VA(0x004bf570, 0x203)
 DC_ADDRESS(0x0aa3f0, 0x308)
 MAC_ADDRESS(0x0d4d2c, 0x2d4)
-void game::giveTroopsToNeutralTown(int iTownId)
+void game::GiveTroopsToNeutralTown(int iTownId)
 {
     town* currentTown = &townPool[iTownId];
-    long weekNumber = getCurrentTurn() / 7;
+    long weekNumber = get_current_turn() / 7;
     int maxRoll = min(weekNumber, 8) + 1;
     int roll = Random(0, maxRoll) + Random(0, maxRoll)
               + Random(0, maxRoll);
@@ -3502,18 +3502,18 @@ void game::giveTroopsToNeutralTown(int iTownId)
 // Original: game::GiveTroopsToNeutralTowns; game.cpp:4029
 DC_ADDRESS(0x0aa6f8, 0xe8)
 MAC_ADDRESS(0x0d5000, 0x13c)
-void game::giveTroopsToNeutralTowns()
+void game::GiveTroopsToNeutralTowns()
 {
     for (int i = 0; i < townPool.size(); ++i) {
         if (townPool[i].playerOwner < 0) {
             if (townPool[i].IsCastle()) {
                 if (Random(0, 100)
                     < g_neutralTownFortifiedReinforcementChance)
-                    giveTroopsToNeutralTown(i);
+                    GiveTroopsToNeutralTown(i);
             } else {
                 if (Random(0, 100)
                     < g_neutralTownOpenReinforcementChance)
-                    giveTroopsToNeutralTown(i);
+                    GiveTroopsToNeutralTown(i);
             }
         }
     }
@@ -3554,7 +3554,7 @@ void game::giveTroopsToNeutralTowns()
 VA(0x004bf780, 0x6E2)
 DC_ADDRESS(0x0aa7e0, 0x5c4)
 MAC_ADDRESS(0x0d513c, 0x960)  // order-map + whole-function identity
-void game::validateVictoryLossConditions(bool check_map_locations)
+void game::ValidateVictoryLossConditions(bool check_map_locations)
 {
     int i;
     if (sMapHeader.m_victoryCondition.Type == eVCAquireArtifact
@@ -3612,7 +3612,7 @@ void game::validateVictoryLossConditions(bool check_map_locations)
             type_point poolheroLoc(heroPool[i].mapX, heroPool[i].mapY,
                                    heroPool[i].mapZ);
             if (vcheroLoc == poolheroLoc) {
-                if (isHumanTeam(heroPool[i].playerOwner)) {
+                if (IsHumanTeam(heroPool[i].playerOwner)) {
                     sMapHeader.m_victoryCondition.Type = eVCNone;
                 } else {
                     sMapHeader.m_victoryCondition.HeroID = i;
@@ -3637,9 +3637,9 @@ void game::validateVictoryLossConditions(bool check_map_locations)
     }
 
     if (sMapHeader.m_victoryCondition.Type == eVCCaptureTown) {
-        town* thisTown = getTown(getTownId(
+        town* thisTown = GetTown(GetTownId(
             sMapHeader.m_victoryCondition.TownX, sMapHeader.m_victoryCondition.TownY, sMapHeader.m_victoryCondition.TownZ));
-        if (isHumanTeam(getTeam(thisTown->playerOwner)))
+        if (IsHumanTeam(GetTeam(thisTown->playerOwner)))
             sMapHeader.m_victoryCondition.Type = eVCNone;
     }
 
@@ -3652,11 +3652,11 @@ void game::validateVictoryLossConditions(bool check_map_locations)
             if (lcheroLoc == poolheroLoc) {
                 int numHumanTeams = 0;
                 for (int team = 0; team < kNumPlayers; ++team) {
-                    if (isHumanTeam(team))
+                    if (IsHumanTeam(team))
                         ++numHumanTeams;
                 }
                 if (numHumanTeams > 1
-                    || isComputerTeam(getTeam(heroPool[i].playerOwner))) {
+                    || IsComputerTeam(GetTeam(heroPool[i].playerOwner))) {
                     sMapHeader.m_lossCondition.Type = eLCNone;
                 } else {
                     sMapHeader.m_lossCondition.HeroID = i;
@@ -3669,15 +3669,15 @@ void game::validateVictoryLossConditions(bool check_map_locations)
     }
 
     if (sMapHeader.m_lossCondition.Type == eLCLoseTown) {
-        town* thisTown = getTown(getTownId(
+        town* thisTown = GetTown(GetTownId(
             sMapHeader.m_lossCondition.TownX, sMapHeader.m_lossCondition.TownY, sMapHeader.m_lossCondition.TownZ));
         int numHumanTeams = 0;
         for (int team = 0; team < kNumPlayers; ++team) {
-            if (isHumanTeam(team))
+            if (IsHumanTeam(team))
                 ++numHumanTeams;
         }
         if (numHumanTeams > 1
-            || isComputerTeam(getTeam(thisTown->playerOwner))
+            || IsComputerTeam(GetTeam(thisTown->playerOwner))
             || thisTown->playerOwner == -1)
             sMapHeader.m_lossCondition.Type = eLCNone;
     }
@@ -3689,12 +3689,12 @@ void game::validateVictoryLossConditions(bool check_map_locations)
 VA(0x004bfe70, 0x6A8)
 DC_ADDRESS(0x0aada4, 0xb2a)
 MAC_ADDRESS(0x0d5a9c, 0x8b4)
-void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
+void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                   TCampaignBrief::ScenarioStruct* campaignContext, int gameVersion)
 {
     gbInNewGameSetup = 1;
 
-    randomizeHeroPool();
+    RandomizeHeroPool();
 
     numPlayers = kNumPlayers;
     numDeadPlayers = 0;
@@ -3724,7 +3724,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         }
     }
 
-    loadMap(mapFile);
+    LoadMap(mapFile);
 
     for (int playerIndex = 0; playerIndex < kNumPlayers; ++playerIndex) {
         player[playerIndex].color = static_cast<signed char>(playerIndex);
@@ -3735,19 +3735,19 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     }
 
     clear_event_records();
-    initRandomArtifacts();
-    processRandomObjects();
-    randomizeEvents();
-    matchUndergroundGates();
-    randomizeHolyGrail();
-    processOnMapTowns();
+    InitRandomArtifacts();
+    ProcessRandomObjects();
+    RandomizeEvents();
+    match_underground_gates();
+    RandomizeHolyGrail();
+    ProcessOnMapTowns();
     AI_examine_map();
     if (campaignContext != NULL)
         gpGame->sCampaign.DoPreLoadCustomization();
-    processOnMapHeroes();
+    ProcessOnMapHeroes();
     if (campaignContext != NULL)
         campaignContext->placeCrossoverHeroes();
-    createTownHeroes(playerHeroFaces);
+    CreateTownHeroes(playerHeroFaces);
 
     for (unsigned int mapDataIndex = 0;
          mapDataIndex < worldMap.m_mapObjectData.size(); ++mapDataIndex) {
@@ -3761,12 +3761,12 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
             && player[disabledPlayer].numTowns == 0;
 
     week = 1;
-    setRecruits();
+    set_recruits();
 
-    validateVictoryLossConditions(true);
+    ValidateVictoryLossConditions(true);
 
     if (gbInCampaign && sCampaign.iCurrentCampaign == CAMPAIGN_YOG) {
-        hero* campaignHero = getHero(eHeroSolmyr);
+        hero* campaignHero = GetHero(eHeroSolmyr);
         if (campaignHero->get_artifact(eArtifactSlotSpellbook).type
             != eArtifactNone)
             campaignHero->remove_artifact(eArtifactSlotSpellbook);
@@ -3799,7 +3799,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
         if (!gbInCampaign) {
             int bonus = g_newMapStartingBonus[setupPlayer];
             unsigned char hasHero = true;
-            if (getHero(player[setupPlayer].heroes[0]) == NULL)
+            if (GetHero(player[setupPlayer].heroes[0]) == NULL)
                 hasHero = false;
             if (bonus == NEW_MAP_BONUS_RANDOM) {
                 if (hasHero)
@@ -3817,10 +3817,10 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
                     heroId = player[setupPlayer].heroes[0];
                 if (heroId == -1)
                     break;
-                hero* bonusHero = getHero(heroId);
+                hero* bonusHero = GetHero(heroId);
                 if (bonusHero != NULL) {
                     type_artifact artifact(
-                        getRandomArtifactId(ArtifactClassTreasure));
+                        GetRandomArtifactId(ArtifactClassTreasure));
                     bonusHero->GiveArtifact(artifact, 1, 1);
                 }
                 break;
@@ -3891,10 +3891,10 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     if (campaignContext != NULL)
         campaignContext->giveCrossoverArtifacts();
 
-    setupAdjacentMons();
-    setupNewRumour();
+    SetupAdjacentMons();
+    SetupNewRumour();
 
-    setMarketArtifacts();
+    SetMarketArtifacts();
 
     gbInNewGameSetup = 0;
 }
@@ -3907,7 +3907,7 @@ void game::newMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
 // participates in the TOpenFailure catch and its VC6 EH state.
 VA(0x004c0520, 0x106)
 MAC_ADDRESS(0x0d6350, 0xc0)  // anchor-callers + contiguous catch funclets, retail-only
-unsigned char game::newMap(const char* mapPath, const char* mapName,
+unsigned char game::NewMap(const char* mapPath, const char* mapName,
                            THeroID* playerHeroFaces, int gameVersion)
 {
     strcpy(gText, mapPath);
@@ -3918,7 +3918,7 @@ unsigned char game::newMap(const char* mapPath, const char* mapName,
     try {
         TGzFile mapFile(
             gText, DATA_COMPGEN(0x00677d6c, newMapGzReadMode, "rb"));
-        newMap(&mapFile, playerHeroFaces, NULL, gameVersion);
+        NewMap(&mapFile, playerHeroFaces, NULL, gameVersion);
         return 1;
     } catch (const TGzFile::TOpenFailure&) {
         return 0;
@@ -3930,13 +3930,13 @@ unsigned char game::newMap(const char* mapPath, const char* mapName,
 VA(0x004c0630, 0xB1)
 DC_ADDRESS(0x0ab8d0, 0x9a)
 MAC_ADDRESS(0x0d6410, 0xbc)
-void game::setupFirstPlayer()
+void game::SetupFirstPlayer()
 {
     // DC locals: startingPos, localPlayer. The calls at dc 0xab8f8 and
     // 0xab942 name IsHuman and GetLocalPlayerGamePos.
     int startingPos = 0;
     while (startingPos < kNumPlayers) {
-        if (isHuman(startingPos))
+        if (IsHuman(startingPos))
             break;
         ++startingPos;
     }
@@ -3945,7 +3945,7 @@ void game::setupFirstPlayer()
     g_currentPlayer = &player[startingPos];
     g_curPlayerBit = static_cast<unsigned char>(1 << startingPos);
 
-    int localPlayer = getLocalPlayerGamePos();
+    int localPlayer = GetLocalPlayerGamePos();
     giCurWatchPlayer = localPlayer;
     g_mapVisibilityBit = static_cast<unsigned char>(1 << localPlayer);
     g_playerTurn = startingPos;
@@ -3954,7 +3954,7 @@ void game::setupFirstPlayer()
 // E:\gamedcs\game.cpp:4509.
 DC_ADDRESS(0x0ab96c, 0x66)
 MAC_ADDRESS(0x0d64cc, 0xb4)
-static void randomizeScholar(NewmapCell* cell)
+static void RandomizeScholar(NewmapCell* cell)
 {
     if (cell->GetScholarAward() != const_scholar_primary_skill) {
         // DC game.cpp:4515 keeps Random inside the SetScholar expression.
@@ -3969,7 +3969,7 @@ static void randomizeScholar(NewmapCell* cell)
 // 0xd65b4 stores zero into the same four-bit field.
 DC_ADDRESS(0x0ab9d4, 0x2c8)
 MAC_ADDRESS(0x0d6580, 0x50)
-static void randomizeArtifact(NewmapCell* cell)
+static void RandomizeArtifact(NewmapCell* cell)
 {
     if (!cell->IsCustomized()) {
         Random(0, 99);
@@ -3977,12 +3977,12 @@ static void randomizeArtifact(NewmapCell* cell)
     }
 }
 
-// Mac retains this helper; randomizeEvents and perWeek call it. It stores
+// Mac retains this helper; RandomizeEvents and PerWeek call it. It stores
 // creature and growth.
 MAC_ADDRESS(0x0d65d0, 0x5c)
 static void randomizeRefugeeCamp(NewmapCell* cell)
 {
-    TCreatureType creature = gpGame->getRandomMonster(0, 6);
+    TCreatureType creature = gpGame->GetRandomMonster(0, 6);
     cell->objectIndex = creature;
     cell->m_extraInfo = akCreatureTypeTraits[creature].growthRate;
 }
@@ -3990,7 +3990,7 @@ static void randomizeRefugeeCamp(NewmapCell* cell)
 // E:\gamedcs\game.cpp:4613.
 DC_ADDRESS(0x0abc9c, 0xb0)
 MAC_ADDRESS(0x0d662c, 0x9c)
-static void randomizeSeaChest(NewmapCell* cell)
+static void RandomizeSeaChest(NewmapCell* cell)
 {
     int i = Random(0, 99);
     if (i < 20) {
@@ -4002,17 +4002,17 @@ static void randomizeSeaChest(NewmapCell* cell)
     else {
         cell->m_seaChestInfo.reward = 2;
         cell->m_seaChestInfo.artifact =
-            gpGame->getRandomArtifactId(ArtifactClassTreasure);
+            gpGame->GetRandomArtifactId(ArtifactClassTreasure);
     }
 }
 
 DC_ADDRESS(0x0abd4c, 0x5c)
 MAC_ADDRESS(0x0d66c8, 0x64)
-static void randomizeShrine(NewmapCell* cell, const int level)
+static void RandomizeShrine(NewmapCell* cell, const int level)
 {
     ESpellId spell = cell->GetShrineSpell();
     if (spell == -1) {
-        spell = gpGame->getRandomSpell(level);
+        spell = gpGame->GetRandomSpell(level);
         cell->m_shrineInfo.spell = spell;
     }
     cell->clear_visited_bits();
@@ -4022,7 +4022,7 @@ static void randomizeShrine(NewmapCell* cell, const int level)
 // Inlined in RandomizeEvents.
 DC_ADDRESS(0x0abda8, 0x86)
 MAC_ADDRESS(0x0d672c, 0x118)
-static void randomizeWagon(NewmapCell* cell)
+static void randomize_wagon(NewmapCell* cell)
 {
     int i = Random(0, 99);
     // DC game.cpp:4662 has both Random calls in SetWagon's expression.
@@ -4032,7 +4032,7 @@ static void randomizeWagon(NewmapCell* cell)
     if (i < 10)
         cell->EmptyWagon();
     else if (i < 50) {
-        TArtifact artifact = gpGame->getRandomArtifactId(
+        TArtifact artifact = gpGame->GetRandomArtifactId(
             ArtifactClassTreasure | ArtifactClassMinor);
         cell->SetWagon(artifact);
     }
@@ -4043,7 +4043,7 @@ static void randomizeWagon(NewmapCell* cell)
 // E:\gamedcs\game.cpp:4681
 DC_ADDRESS(0x0abe30, 0x5e)
 MAC_ADDRESS(0x0d6844, 0x60)
-static void randomizeWiseTree(short id, NewmapCell* cell)
+static void RandomizeWiseTree(short id, NewmapCell* cell)
 {
     cell->m_treeInfo.id = id;
     cell->clear_visited_bits();
@@ -4053,7 +4053,7 @@ static void randomizeWiseTree(short id, NewmapCell* cell)
 // E:\gamedcs\game.cpp:4691.
 DC_ADDRESS(0x0abe90, 0xe6)
 MAC_ADDRESS(0x0d68a4, 0xe8)
-static void randomizeTreasure(NewmapCell* cell)
+static void RandomizeTreasure(NewmapCell* cell)
 {
     int i = Random(0, 99);
     if (gpGame->is_tutorial)
@@ -4067,7 +4067,7 @@ static void randomizeTreasure(NewmapCell* cell)
         cell->m_treasureInfo.m_gold = 4;
     else {
         cell->m_treasureInfo.artifact =
-            gpGame->getRandomArtifactId(ArtifactClassTreasure);
+            gpGame->GetRandomArtifactId(ArtifactClassTreasure);
         cell->m_treasureInfo.m_hasArtifact = 1;
     }
 }
@@ -4076,7 +4076,7 @@ static void randomizeTreasure(NewmapCell* cell)
 // E:\gamedcs\game.cpp:4724
 DC_ADDRESS(0x0abf78, 0x6e)
 MAC_ADDRESS(0x0d698c, 0xa0)
-static void randomizeTomb(NewmapCell* cell)
+static void randomize_tomb(NewmapCell* cell)
 {
     int level;
     int i = Random(0, 99);
@@ -4088,13 +4088,13 @@ static void randomizeTomb(NewmapCell* cell)
         level = ArtifactClassMajor;
     else
         level = ArtifactClassRelic;
-    cell->set_tomb(gpGame->getRandomArtifactId(level));
+    cell->set_tomb(gpGame->GetRandomArtifactId(level));
 }
 
 // E:\gamedcs\game.cpp:4753.
 DC_ADDRESS(0x0abfe8, 0x60)
 MAC_ADDRESS(0x0d6a2c, 0x118)
-static void randomizePyramid(NewmapCell* cell)
+static void randomize_pyramid(NewmapCell* cell)
 {
     std::vector<int> possibleSpells;
     int i;
@@ -4105,7 +4105,7 @@ static void randomizePyramid(NewmapCell* cell)
             possibleSpells.push_back(i);
     }
 
-    // Mac 0xd6af8 and retail randomizeEvents both store the drawn spell
+    // Mac 0xd6af8 and retail RandomizeEvents both store the drawn spell
     // back into i's address-taken home before passing it to set_pyramid.
     i = possibleSpells[Random(0, possibleSpells.size() - 1)];
     cell->set_pyramid(true, ESpellId(i));
@@ -4121,7 +4121,7 @@ static void randomizePyramid(NewmapCell* cell)
 VA(0x004c06f0, 0x179)
 DC_ADDRESS(0x0ac048, 0x11e)
 MAC_ADDRESS(0x0d6b44, 0x13c)  // dc-order + member receiver
-void game::randomizeUniversity(NewmapCell* cell)
+void game::randomize_university(NewmapCell* cell)
 {
     type_university university;
     std::bitset<kNumSecSkills> availableSkills;
@@ -4163,7 +4163,7 @@ void game::randomizeUniversity(NewmapCell* cell)
 // TSecondarySkill local but predates Complete's mask filtering.
 DC_ADDRESS(0x0ac168, 0x3a)
 MAC_ADDRESS(0x0d6c80, 0x16c)
-static void randomizeWitchHut(NewmapCell* cell)
+static void randomize_witch_hut(NewmapCell* cell)
 {
     std::bitset<kNumSecSkills> possibleSkills(cell->m_extraInfo);
     cell->m_extraInfo = 0;
@@ -4194,7 +4194,7 @@ static void randomizeWitchHut(NewmapCell* cell)
 VA(0x004c0870, 0x22A)
 DC_ADDRESS(0x0ac1a4, 0x2ee)
 MAC_ADDRESS(0x0d6dec, 0x270)
-void game::randomizeHolyGrail()
+void game::RandomizeHolyGrail()
 {
     if (ultimateRadius == 0 && ultimateX != -1) {
         ultimateValid = 1;
@@ -4206,7 +4206,7 @@ void game::randomizeHolyGrail()
             return;
         ultimateX = MAP_WIDTH / 2;
         ultimateY = MAP_HEIGHT / 2;
-        ultimateZ = Random(1, getNumMapLevels()) - 1;
+        ultimateZ = Random(1, GetNumMapLevels()) - 1;
         ultimateRadius = 0x7f;
     }
 
@@ -4226,7 +4226,7 @@ void game::randomizeHolyGrail()
     if (ultimateYHigh > MAP_WIDTH - 9)
         ultimateYHigh = MAP_WIDTH - 9;
 
-    for (int z = 0; z < getNumMapLevels(); ++z) {
+    for (int z = 0; z < GetNumMapLevels(); ++z) {
         for (int x = ultimateXLow; x <= ultimateXHigh; ++x) {
             for (int y = ultimateYLow; y <= ultimateYHigh; ++y) {
                 NewmapCell* tempCell =
@@ -4263,7 +4263,7 @@ void game::randomizeHolyGrail()
 VA(0x004c0aa0, 0xBE)
 DC_ADDRESS(0x0ac494, 0x1a6)
 MAC_ADDRESS(0x0d705c, 0x104)
-void game::initRandomArtifacts()
+void game::InitRandomArtifacts()
 {
     std::copy(m_artifactDisabled,
               m_artifactDisabled + sizeof(m_artifactDisabled), m_artifactUsed);
@@ -4271,7 +4271,7 @@ void game::initRandomArtifacts()
     int z;
     int x;
     int y;
-    for (z = 0; z < getNumMapLevels(); ++z) {
+    for (z = 0; z < GetNumMapLevels(); ++z) {
         for (x = 0; x < MAP_WIDTH; ++x) {
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 NewmapCell* tempCell = worldMap.cell(x, y, z);
@@ -4288,7 +4288,7 @@ void game::initRandomArtifacts()
 VA(0x004c0b60, 0x160)
 DC_ADDRESS(0x0ac63c, 0x2d4)
 MAC_ADDRESS(0x0d7160, 0x180)  // dc-order + NewMap caller
-void game::matchUndergroundGates()
+void game::match_underground_gates()
 {
     long distance;
     type_point current_gate;
@@ -4393,7 +4393,7 @@ void game::matchUndergroundGates()
 // against our eight, with the other nine sites in each object agreeing
 // exactly. Do not go looking for an eighteenth source call site.
 // DC records int new_owner; Mac 0xd7f08..0xd7f50 widens the saved byte
-// before passing it to claimShipyard. Keep that procedure local and the
+// before passing it to ClaimShipyard. Keep that procedure local and the
 // point constructors as call-argument temporaries at the recorded push_back
 // and claim sites; all canonical helper calls remain intact. Mac 0xd7dfc
 // calls randomizeRefugeeCamp, so the refugee-camp arm uses that shared helper
@@ -4419,17 +4419,17 @@ void game::matchUndergroundGates()
 // source families, preserving every canonical body/call and sibling MAX.
 // Inline replay (2026-10-25): this caller at cb 2701..2725 (ours 2868)
 // reproduces every retail call difference once folded labels are read:
-// randomizeWagon keeps setWagon(resource, amount) (0x4c2360) and the witch
+// randomize_wagon keeps setWagon(resource, amount) (0x4c2360) and the witch
 // hut keeps bitset<28>(unsigned long) (0x4cf870), operator[] x2 (labelled
 // bitset<145>) and reference::operator= instead of _Tidy and two set calls.
 // The same budget results from ~300 more units expanded before the wagon.
 // Mac's 93-call stream and DC's direct initialize_creature_bank,
-// getRandomArtifactId and push_back calls rule out an extracted bank or
+// GetRandomArtifactId and push_back calls rule out an extracted bank or
 // black-market helper; the missing source fact is not yet identified.
 // 2026-11-23: DC 5190 advances numDeadGuy once after both SetSkeleton arms
 // (retail duplicates that increment into each arm); DC 5283/5284 read the
-// garrison index from the cell without id; DC 5309 stores getMineId through
-// a fresh cell lookup; randomizePyramid stores its draw back into i as Mac
+// garrison index from the cell without id; DC 5309 stores GetMineId through
+// a fresh cell lookup; randomize_pyramid stores its draw back into i as Mac
 // 0xd6af8 does; the witch-hut scan ends at --choice <= 0 (Mac addic./ble).
 // Together 90.8205 -> 93.69%. Neutral DC shapes kept: obelisk 5410/5411
 // as two statements and SHIPWRECK_SURVIVOR's draw in i (DC sp+0x68).
@@ -4445,7 +4445,7 @@ void game::matchUndergroundGates()
 // m_creatureBankInfo.m_visitedBits (byte-flat). Failed probes: the DC form
 // without a lith pool pointer (93.50%), m_monsterInfo.m_qty for the 0xfff
 // test (93.20%).
-// 2026-11-28 budget census (`predict-inline --tu game --root randomizeEvents`
+// 2026-11-28 budget census (`predict-inline --tu game --root RandomizeEvents`
 // with --cb, --add, --cost, --solve; docs/vc6/inliner.md, "A shared inline's
 // cost is a constraint from every TU"). Retail keeps five calls we expand:
 // setWagon(resource, amount) and, in the witch hut, the bitset<28> ctor,
@@ -4470,13 +4470,13 @@ void game::matchUndergroundGates()
 //    x/y read costs the `x - 1` and `x + cellX - 2` displacement folds. Not
 //    kept: the text is invented and cost 56 is charged at every cell() site,
 //    so 25 rows that are exact now leave 100% (14 advmgr rows, 3 ai_player,
-//    2 puzzlewindow, game's own claimShipyard 72.15%, mapcell StampObject,
+//    2 puzzlewindow, game's own ClaimShipyard 72.15%, mapcell StampObject,
 //    overview's TOverviewWindow constructor, philai moveHero, events
 //    DoCombat, town BuildBuilding) and only customcampaign
 //    initializeCrossoverHero gains (CUR 96.16 -> 97.31). The const overload
 //    adds nothing. Retail's cell() is therefore not 55..57.
 //  - One cell-side setter for the bank arms' three stores: root cb 2777 but
-//    charged at every site (86.38%; randomizeWitchHut and set_tomb stay calls).
+//    charged at every site (86.38%; randomize_witch_hut and set_tomb stay calls).
 //  - Free accessor sites: nothing in DC or the retail code supports any.
 //  - Dreamcast's CodeView scopes declare thismarket (+095..+104), luckbonus
 //    (+259..+268), restype/resqty (+288..+292), newowner (+498..+500) and
@@ -4487,7 +4487,7 @@ void game::matchUndergroundGates()
 //    not the difference either.
 // Earlier probes, measured at 87.01% and rejected: reordering the black-box
 // arms so the relic comes second (-0.20); pinning the two-argument setWagon
-// (-1.51, a knock-on re-price); narrowing randomizeShrine's bitset pin to
+// (-1.51, a knock-on re-price); narrowing RandomizeShrine's bitset pin to
 // the subscript alone so the ctor expands onto retail's `_Tidy` call
 // (-0.50). At that state retail emitted a separate jump-table arm for
 // g_blackBoxRandomRelic (0x4c19d1) where this build's cross-jumper folded
@@ -4495,7 +4495,7 @@ void game::matchUndergroundGates()
 VA(0x004c0cc0, 0x1668)
 DC_ADDRESS(0x0ac910, 0x1278)
 MAC_ADDRESS(0x0d72e0, 0xebc)  // NewMap caller + dc order
-void game::randomizeEvents()
+void game::RandomizeEvents()
 {
     unsigned long numTrainingGround = 0;
     unsigned long numDefenseTower = 0;
@@ -4528,7 +4528,7 @@ void game::randomizeEvents()
     int newOwner;
     NewmapCell::TObjectCell* thisObj;
 
-    for (z = 0; z < getNumMapLevels(); ++z) {
+    for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
                 tempCell = worldMap.cell(x, y, z);
@@ -4541,32 +4541,32 @@ void game::randomizeEvents()
                     break;
 
                 case ARTIFACT:
-                    randomizeArtifact(tempCell);
+                    RandomizeArtifact(tempCell);
                     break;
 
                 case BLACK_BOX:
                     if (static_cast<short>(tempCell->m_extraInfo) < 0) {
                         switch (-static_cast<short>(tempCell->m_extraInfo)) {
                         case g_blackBoxRandomAny:
-                            tempCell->m_extraInfo = getRandomArtifactId(
+                            tempCell->m_extraInfo = GetRandomArtifactId(
                                 ArtifactClassTreasure | ArtifactClassMinor
                                 | ArtifactClassMajor);
                             break;
                         case g_blackBoxRandomTreasure:
                             tempCell->m_extraInfo =
-                                getRandomArtifactId(ArtifactClassTreasure);
+                                GetRandomArtifactId(ArtifactClassTreasure);
                             break;
                         case g_blackBoxRandomMinor:
                             tempCell->m_extraInfo =
-                                getRandomArtifactId(ArtifactClassMinor);
+                                GetRandomArtifactId(ArtifactClassMinor);
                             break;
                         case g_blackBoxRandomMajor:
                             tempCell->m_extraInfo =
-                                getRandomArtifactId(ArtifactClassMajor);
+                                GetRandomArtifactId(ArtifactClassMajor);
                             break;
                         case g_blackBoxRandomRelic:
                             tempCell->m_extraInfo =
-                                getRandomArtifactId(ArtifactClassRelic);
+                                GetRandomArtifactId(ArtifactClassRelic);
                             break;
                         }
                     }
@@ -4574,19 +4574,19 @@ void game::randomizeEvents()
 
                 case BLACK_MARKET:
                     thisMarket.artifacts[0] =
-                        getRandomArtifactId(ArtifactClassTreasure);
+                        GetRandomArtifactId(ArtifactClassTreasure);
                     thisMarket.artifacts[1] =
-                        getRandomArtifactId(ArtifactClassTreasure);
+                        GetRandomArtifactId(ArtifactClassTreasure);
                     thisMarket.artifacts[2] =
-                        getRandomArtifactId(ArtifactClassTreasure);
+                        GetRandomArtifactId(ArtifactClassTreasure);
                     thisMarket.artifacts[3] =
-                        getRandomArtifactId(ArtifactClassMinor);
+                        GetRandomArtifactId(ArtifactClassMinor);
                     thisMarket.artifacts[4] =
-                        getRandomArtifactId(ArtifactClassMinor);
+                        GetRandomArtifactId(ArtifactClassMinor);
                     thisMarket.artifacts[5] =
-                        getRandomArtifactId(ArtifactClassMinor);
+                        GetRandomArtifactId(ArtifactClassMinor);
                     thisMarket.artifacts[6] =
-                        getRandomArtifactId(ArtifactClassMajor);
+                        GetRandomArtifactId(ArtifactClassMajor);
                     BlackMarkets.push_back(thisMarket);
                     tempCell->m_extraInfo = BlackMarkets.size() - 1;
                     break;
@@ -4610,8 +4610,8 @@ void game::randomizeEvents()
                     break;
 
                 case CREATURE_GENERATOR_1:
-                    id = getGeneratorId(x, y, z);
-                    claimGenerator(id, generatorPool[id].getOwner());
+                    id = GetGeneratorId(x, y, z);
+                    ClaimGenerator(id, generatorPool[id].get_owner());
                     break;
 
                 case g_retailCreatureGenerator2:
@@ -4635,8 +4635,8 @@ void game::randomizeEvents()
                     break;
 
                 case CREATURE_GENERATOR_4:
-                    id = getGeneratorId(x, y, z);
-                    claimGenerator(id, generatorPool[id].getOwner());
+                    id = GetGeneratorId(x, y, z);
+                    ClaimGenerator(id, generatorPool[id].get_owner());
                     break;
 
                 case DEAD_GUY:
@@ -4646,7 +4646,7 @@ void game::randomizeEvents()
                         if (Random(0, 99) < 20) {
                             tempCell->SetSkeleton(
                                 numDeadGuy, true,
-                                getRandomArtifactId(ArtifactClassTreasure
+                                GetRandomArtifactId(ArtifactClassTreasure
                                                     | ArtifactClassMinor));
                         }
                         else {
@@ -4736,11 +4736,11 @@ void game::randomizeEvents()
                     {
                         // DC 5283/5284 read the garrison index from the
                         // cell for each call, without the id local.
-                        garrison* g = getGarrison(tempCell->m_extraInfo);
+                        garrison* g = GetGarrison(tempCell->m_extraInfo);
                         // DC game.cpp:5284 calls the ordinary helper. Its
                         // expansion retains CMCClaimGarrison's constructor
                         // without a pin; the standalone helper stays exact.
-                        claimGarrison(tempCell->m_extraInfo, g->playerOwner);
+                        ClaimGarrison(tempCell->m_extraInfo, g->playerOwner);
                     }
                     break;
 
@@ -4759,9 +4759,9 @@ void game::randomizeEvents()
                     break;
 
                 case LIGHTHOUSE:
-                    // DC 5309 stores getMineId through a fresh cell lookup
+                    // DC 5309 stores GetMineId through a fresh cell lookup
                     // without the id local; retail recomputes that address.
-                    worldMap.cell(x, y, z)->m_extraInfo = getMineId(x, y, z);
+                    worldMap.cell(x, y, z)->m_extraInfo = GetMineId(x, y, z);
                     break;
 
                 case LITH_ONEWAY_EXIT:
@@ -4812,19 +4812,19 @@ void game::randomizeEvents()
                     break;
 
                 case MINE:
-                    id = getMineId(x, y, z);
+                    id = GetMineId(x, y, z);
                     if (minePool[id].is_abandoned) {
                         minePool[id].m_guards.m_armies[0] = eCreatureTroglodyte;
                         minePool[id].m_guards.numTroops[0] = Random(100, 200);
                     }
-                    claimMine(id, minePool[id].playerOwner,
+                    ClaimMine(id, minePool[id].playerOwner,
                               const_initialization_action);
                     break;
 
                 case MONSTER:
                     if ((tempCell->m_extraInfo & 0xfff) == 0) {
                         tempCell->m_monsterInfo.qty =
-                            getRandomNumTroops(tempCell->objectIndex);
+                            GetRandomNumTroops(tempCell->objectIndex);
                     }
                     break;
 
@@ -4849,7 +4849,7 @@ void game::randomizeEvents()
                     break;
 
                 case PYRAMID:
-                    randomizePyramid(tempCell);
+                    randomize_pyramid(tempCell);
                     break;
 
                 case REFUGEE_CAMP:
@@ -4875,11 +4875,11 @@ void game::randomizeEvents()
                     break;
 
                 case SCHOLAR:
-                    randomizeScholar(tempCell);
+                    RandomizeScholar(tempCell);
                     break;
 
                 case SEA_CHEST:
-                    randomizeSeaChest(tempCell);
+                    RandomizeSeaChest(tempCell);
                     break;
 
                 case SHIPWRECK_SURVIVOR:
@@ -4887,16 +4887,16 @@ void game::randomizeEvents()
                     i = Random(0, 99);
                     if (i < 55)
                         tempCell->m_extraInfo =
-                            getRandomArtifactId(ArtifactClassTreasure);
+                            GetRandomArtifactId(ArtifactClassTreasure);
                     else if (i < 75)
                         tempCell->m_extraInfo =
-                            getRandomArtifactId(ArtifactClassMinor);
+                            GetRandomArtifactId(ArtifactClassMinor);
                     else if (i < 95)
                         tempCell->m_extraInfo =
-                            getRandomArtifactId(ArtifactClassMajor);
+                            GetRandomArtifactId(ArtifactClassMajor);
                     else
                         tempCell->m_extraInfo =
-                            getRandomArtifactId(ArtifactClassRelic);
+                            GetRandomArtifactId(ArtifactClassRelic);
                     break;
 
                 case SHIPYARD:
@@ -4906,21 +4906,21 @@ void game::randomizeEvents()
                         if (tempCell->m_shipyardInfo.owner != -1) {
                             newOwner = tempCell->m_shipyardInfo.owner;
                             tempCell->m_shipyardInfo.owner = -1;
-                            claimShipyard(type_point(x, y, z), newOwner);
+                            ClaimShipyard(type_point(x, y, z), newOwner);
                         }
                     }
                     break;
 
                 case SHRINE1:
-                    randomizeShrine(tempCell, g_shrineLevelOne);
+                    RandomizeShrine(tempCell, g_shrineLevelOne);
                     break;
 
                 case SHRINE2:
-                    randomizeShrine(tempCell, g_shrineLevelTwo);
+                    RandomizeShrine(tempCell, g_shrineLevelTwo);
                     break;
 
                 case SHRINE3:
-                    randomizeShrine(tempCell, g_shrineLevelThree);
+                    RandomizeShrine(tempCell, g_shrineLevelThree);
                     break;
 
                 case TRAINING_GROUNDS:
@@ -4928,19 +4928,19 @@ void game::randomizeEvents()
                     break;
 
                 case TREASURE_CHEST:
-                    randomizeTreasure(tempCell);
+                    RandomizeTreasure(tempCell);
                     break;
 
                 case TREE_OF_KNOWLEDGE:
-                    randomizeWiseTree(static_cast<short>(numTreeOfKnowledge++), tempCell);
+                    RandomizeWiseTree(static_cast<short>(numTreeOfKnowledge++), tempCell);
                     break;
 
                 case UNIVERSITY:
-                    randomizeUniversity(tempCell);
+                    randomize_university(tempCell);
                     break;
 
                 case WAGON:
-                    randomizeWagon(tempCell);
+                    randomize_wagon(tempCell);
                     break;
 
                 case WAR_SCHOOL:
@@ -4948,7 +4948,7 @@ void game::randomizeEvents()
                     break;
 
                 case WARRIOR_TOMB:
-                    randomizeTomb(tempCell);
+                    randomize_tomb(tempCell);
                     break;
 
                 case WATER_WHEEL:
@@ -4991,7 +4991,7 @@ void game::randomizeEvents()
                     break;
 
                 case WITCH_HUT:
-                    randomizeWitchHut(tempCell);
+                    randomize_witch_hut(tempCell);
                     break;
                 }
             }
@@ -5001,16 +5001,16 @@ void game::randomizeEvents()
 
 // DC 1177..1181 writes resource, amount, full, has_artifact, visited_bits.
 // The Complete masks prove the corresponding five fields. Retail retains
-// this call inside randomizeWagon and emits the body here, between game.cpp's
+// this call inside randomize_wagon and emits the body here, between game.cpp's
 // functions (0x4c2360).
 // FLAGGED FOR CLEANUP: the Dreamcast line table owns this body in MapCell.h
 // as an inline (E:\gamedcs\MapCell.h:1176). As a header inline our
-// randomizeEvents expands the call (nested budget 96 against cost 87) and no
+// RandomizeEvents expands the call (nested budget 96 against cost 87) and no
 // body is emitted, which takes this function from 100% to 0%. PR #230 dropped
 // the keyword in the header, which emitted a strong definition in every
 // including unit and broke the candidate link (LNK2005). One ordinary
 // definition here keeps the exact body and links. It returns to MapCell.h as
-// an inline once randomizeEvents' budget is recovered.
+// an inline once RandomizeEvents' budget is recovered.
 VA(0x004c2360, 0x27)
 DC_ADDRESS(0x0bcac8, 0x74)
 void ExtraInfoUnion::SetWagon(EGameResource resource, short amount)
@@ -5082,14 +5082,14 @@ VA_COMPGEN(0x004c2420, 0x26, IMPLICIT_DTOR, type_creature_bank)
 VA(0x004c2450, 0x88E)
 DC_ADDRESS(0x0adb88, 0x3b0)
 MAC_ADDRESS(0x0d82cc, 0xbcc)  // sole NewMap caller + full stream/callee sequence
-bool game::loadMap(TAbstractFile* mapFile)
+bool game::LoadMap(TAbstractFile* mapFile)
 {
-    if (sMapHeader.read(mapFile, sCampaign.iCurMap) < 0) {
+    if (sMapHeader.Read(mapFile, sCampaign.iCurMap) < 0) {
         return false;
     }
 
     applyMapHeaderAvailability();
-    setMapSize(sMapHeader.Size, sMapHeader.Size);
+    SetMapSize(sMapHeader.Size, sMapHeader.Size);
 
     if (m_gameVersion < 1) {
         for (int heroId = 128; heroId < kNumHeroes; ++heroId) {
@@ -5462,7 +5462,7 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
     }
     }
 
-    gpGame->validateVictoryLossConditions(false);
+    gpGame->ValidateVictoryLossConditions(false);
     return 0;
 }
 
@@ -5755,7 +5755,7 @@ int NewSMapHeader::readLossCondition(char type, TAbstractFile* infile)
 // Dreamcast records short_buffer here, and Mac 0xda4c0..0xda4d8 stores the
 // day limit in one slot, swaps it in place and tests the checked write. The
 // hero id is the unchecked value write (Mac 0xda494 swaps it on the way into
-// its own slot). Expanded in NewSMapHeader::save, the two get retail's two
+// its own slot). Expanded in NewSMapHeader::Save, the two get retail's two
 // separate frame slots.
 DC_ADDRESS(0x0af2b4, 0x1d4)
 MAC_ADDRESS(0x0da3e0, 0x138)
@@ -5943,7 +5943,7 @@ void CMapHeaderData::TPlayerSlotAttributes::readMapPlayerSlot(
 VA(0x004c4390, 0x92E)
 DC_ADDRESS(0x0af64c, 0xb3a)
 MAC_ADDRESS(0x0dab84, 0xa60)  // DC Read + LoadMap/Get callers + stream order
-int NewSMapHeader::read(TAbstractFile* infile, int campaignMap)
+int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 {
     char padding[g_mapHeaderPaddingSize];
     int count;
@@ -6195,7 +6195,7 @@ void game::applyMapHeaderAvailability()
 VA(0x004c4f10, 0x71D)
 DC_ADDRESS(0x0b0188, 0x5cc)
 MAC_ADDRESS(0x0db804, 0x6f0)  // game::Save caller + DC identity + stream-write order
-int NewSMapHeader::save(TAbstractFile* outfile)
+int NewSMapHeader::Save(TAbstractFile* outfile)
 {
     char enumBuffer;
     int count;
@@ -6361,7 +6361,7 @@ int NewSMapHeader::save(TAbstractFile* outfile)
 VA(0x004c5630, 0x7CD)
 DC_ADDRESS(0x0b0754, 0x752)
 MAC_ADDRESS(0x0dbef4, 0x8b8)  // DC Load + saved-header callers + helper edges
-int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
+int NewSMapHeader::Load(TAbstractFile* infile, int saveVersion)
 {
     char enumBuffer;
     int count;
@@ -6535,7 +6535,7 @@ int NewSMapHeader::load(TAbstractFile* infile, int saveVersion)
 VA(0x004c5e00, 0x210)
 DC_ADDRESS(0x0b0ea8, 0x266)
 MAC_ADDRESS(0x0dc7ac, 0xcc)  // DC Get + five PC callers + TGzFile/Read edges
-int NewSMapHeader::get(const char* path, const char* filename,
+int NewSMapHeader::Get(const char* path, const char* filename,
                        int campaignMap)
 {
     std::string fullPath(path);
@@ -6546,7 +6546,7 @@ int NewSMapHeader::get(const char* path, const char* filename,
         TGzFile infile(
             fullPath.c_str(),
             DATA_COMPGEN(0x00677d6c, newMapGetGzReadMode, "rb"));
-        int result = read(&infile, campaignMap);
+        int result = Read(&infile, campaignMap);
         if (result < 0)
             return -1;
     } catch (const TGzFile::TOpenFailure&) {
@@ -6585,11 +6585,11 @@ int __fastcall NewSMapHeader::readString(TAbstractFile* infile, std::string& s)
 }
 
 // DC game.cpp:7290 subscripts townPool and 7317 names IsComputerTeam followed
-// by IsHumanTeam on GetTeam results, not the getTown/isHumanAlly wrappers.
+// by IsHumanTeam on GetTeam results, not the getTown/is_human_ally wrappers.
 VA(0x004c61e0, 0x4A8)
 DC_ADDRESS(0x0b1230, 0x518)
 MAC_ADDRESS(0x0dc98c, 0x3dc)
-void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool check_end_game)
+void game::ClaimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool check_end_game)
 {
     town* thisTown = &townPool[townId];
     long old_owner = thisTown->playerOwner;
@@ -6604,17 +6604,17 @@ void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
 
     if (!bIsRemoteMove) {
         for (i = 0; i < generatorPool.size(); i++) {
-            if (generatorPool[i].getOwner() == old_owner
-                || generatorPool[i].getOwner() == newPlayerOwner)
-                generatorPool[i].removeBonus();
+            if (generatorPool[i].get_owner() == old_owner
+                || generatorPool[i].get_owner() == newPlayerOwner)
+                generatorPool[i].remove_bonus();
         }
     }
 
     if (thisTown->playerOwner != -1) {
-        if (isComputerTeam(getTeam(thisTown->playerOwner))
-            && isHumanTeam(getTeam(newPlayerOwner)))
+        if (IsComputerTeam(GetTeam(thisTown->playerOwner))
+            && IsHumanTeam(GetTeam(newPlayerOwner)))
             thisTown->builtThisTurn = 0;
-        gpGame->getTown(townId)->Deallocate();
+        gpGame->GetTown(townId)->Deallocate();
     }
 
     thisTown->playerOwner = newPlayerOwner;
@@ -6643,7 +6643,7 @@ void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
             if (thisTown->HasBuilding(HOLY_GRAIL_ID, false)) {
                 gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
                                       newPlayerOwner, MAP_WIDTH, 0);
-                if (gpGame->getNumMapLevels() > 1)
+                if (gpGame->GetNumMapLevels() > 1)
                     gpGame->SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
                                           newPlayerOwner, MAP_WIDTH, 0);
             }
@@ -6651,16 +6651,16 @@ void game::claimTown(int townId, int newPlayerOwner, bool bIsRemoteMove, bool ch
     }
 
     for (i = 0; i < generatorPool.size(); i++) {
-        if (generatorPool[i].getOwner() == old_owner
-            || generatorPool[i].getOwner() == newPlayerOwner)
-            generatorPool[i].updateBonus();
+        if (generatorPool[i].get_owner() == old_owner
+            || generatorPool[i].get_owner() == newPlayerOwner)
+            generatorPool[i].update_bonus();
     }
 }
 
 VA(0x004c66e0, 0xCB)
 DC_ADDRESS(0x0b1748, 0xde)
 MAC_ADDRESS(0x0dcd68, 0x10c)
-void game::claimMine(int mineId, int newPlayerOwner, type_action_type action_type)
+void game::ClaimMine(int mineId, int newPlayerOwner, type_action_type action_type)
 {
     mine& currentMine = minePool[mineId];
     type_point location(currentMine.mapX, currentMine.mapY,
@@ -6681,12 +6681,12 @@ void game::claimMine(int mineId, int newPlayerOwner, type_action_type action_typ
 VA(0x004c67b0, 0x1A4)
 DC_ADDRESS(0x0b1828, 0x15e)
 MAC_ADDRESS(0x0dce74, 0x11c)
-void game::claimGenerator(int generatorId, int newPlayerOwner)
+void game::ClaimGenerator(int generatorId, int newPlayerOwner)
 {
     generator& current_generator = generatorPool[generatorId];
     SendMapChange(&CMCClaimGenerator(generatorId, newPlayerOwner));
 
-    current_generator.setOwner(newPlayerOwner);
+    current_generator.set_owner(newPlayerOwner);
     if (newPlayerOwner != -1) {
         type_point location(current_generator.mapX, current_generator.mapY,
                             current_generator.mapZ);
@@ -6701,7 +6701,7 @@ void game::claimGenerator(int generatorId, int newPlayerOwner)
 VA(0x004c6960, 0xC9)
 DC_ADDRESS(0x0b1988, 0xc8)
 MAC_ADDRESS(0x0dcf90, 0xfc)
-void game::claimGarrison(int garrisonId, int newPlayerOwner)
+void game::ClaimGarrison(int garrisonId, int newPlayerOwner)
 {
     garrison& current_garrison = garrisonPool[garrisonId];
     type_point location(current_garrison.mapX, current_garrison.mapY,
@@ -6720,14 +6720,14 @@ void game::claimGarrison(int garrisonId, int newPlayerOwner)
 VA(0x004c6a30, 0x21F)
 DC_ADDRESS(0x0b1a50, 0x23c)
 MAC_ADDRESS(0x0dd08c, 0x298)
-void game::claimShipyard(type_point location, int newPlayerOwner)
+void game::ClaimShipyard(type_point location, int newPlayerOwner)
 {
     // Original DC locals: cell, this_hero, current_player, i.
     // DC 7462 acquires cell before 7464 initializes the hero pointer.
     NewmapCell* cell = worldMap.cell(location.x, location.y, location.z);
     hero* thisHero = NULL;
     if (cell->type == HERO) {
-        thisHero = gpGame->getHero(cell->m_extraInfo);
+        thisHero = gpGame->GetHero(cell->m_extraInfo);
         thisHero->restore_cell();
     }
 
@@ -6765,7 +6765,7 @@ void game::claimShipyard(type_point location, int newPlayerOwner)
 VA(0x004c6c50, 0x2EB)
 DC_ADDRESS(0x0b1c8c, 0x28e)
 MAC_ADDRESS(0x0dd324, 0x3e8)
-void game::viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
+void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
                     const town* this_town, int x, int y,
                     bool show_dismiss, bool isQuickView)
 {
@@ -6838,7 +6838,7 @@ void game::viewArmy(armyGroup& group, int iarmy, const hero* this_hero,
 // Original GetRandomNumTroops, game.cpp:7572; inlined in RandomizeEvents.
 DC_ADDRESS(0x0b1f1c, 0x42)
 MAC_ADDRESS(0x0dd70c, 0x38)
-int game::getRandomNumTroops(int whichMon)
+int game::GetRandomNumTroops(int whichMon)
 {
     return Random(akCreatureTypeTraits[whichMon].wanderingLow,
                   akCreatureTypeTraits[whichMon].wanderingHigh);
@@ -6847,7 +6847,7 @@ int game::getRandomNumTroops(int whichMon)
 VA(0x004c6f40, 0x3F)
 DC_ADDRESS(0x0b1f60, 0x44)
 MAC_ADDRESS(0x0dd744, 0x54)
-void startAITheme()
+void StartAITheme()
 {
     char tempName[40];
 
@@ -6859,16 +6859,16 @@ void startAITheme()
 VA(0x004c6f80, 0x4F)
 DC_ADDRESS(0x0b1fa4, 0x1c)
 MAC_ADDRESS(0x0dd798, 0x30)
-void game::turnOnAIMusic()
+void game::TurnOnAIMusic()
 {
-    startAITheme();
+    StartAITheme();
     gpSoundManager->m_playSounds = 0;
 }
 
 VA(0x004c6fd0, 0x10)
 DC_ADDRESS(0x0b1fc0, 0x10)
 MAC_ADDRESS(0x0dd7c8, 0x14)
-void game::turnOffAIMusic()
+void game::TurnOffAIMusic()
 {
     gpSoundManager->m_playSounds = 1;
 }
@@ -6882,7 +6882,7 @@ void game::turnOffAIMusic()
 VA(0x004c6fe0, 0x947)
 DC_ADDRESS(0x0b1fd0, 0xb04)
 MAC_ADDRESS(0x0dd7dc, 0x89c)  // dc-name/order + retail caller/callee/body
-void game::nextPlayer()
+void game::NextPlayer()
 {
     int toWho;
     int humans;
@@ -6908,19 +6908,19 @@ void game::nextPlayer()
             heroPool[recruitId].flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
     }
 
-    if (g_currentPlayer->isLocalHuman())
+    if (g_currentPlayer->IsLocalHuman())
         g_turnDuration.Clear();
     g_curHourGlassPhase = 0;
 
-    if (g_currentPlayer->isLocalHuman() && gConfig.AutoSave) {
+    if (g_currentPlayer->IsLocalHuman() && gConfig.AutoSave) {
         humans = 0;
         for (i = 0; i < kNumPlayers; ++i) {
-            if (!playerDead[i] && isHuman(i))
+            if (!playerDead[i] && IsHuman(i))
                 ++humans;
         }
         gpAdvManager->DrawRolloverText(
             const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
-        saveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+        SaveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerEmptyRollover, ""));
     }
@@ -6944,7 +6944,7 @@ void game::nextPlayer()
             lastWasHuman = !lastWasHuman;
             if (lastWasHuman) {
                 weekSave = true;
-                perDay();
+                PerDay();
                 if (gbRemoteOn) {
                     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
                     ::CheckEndGame(0);
@@ -6960,7 +6960,7 @@ void game::nextPlayer()
         && (!gbRemoteOn || giNumHumanPlayers == 1)) {
         gpAdvManager->DrawRolloverText(
             const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
-        saveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
+        SaveGame((*g_generalText)[GENERAL_TEXT_AUTOSAVE_NAME], true, false, true, false);
         gpAdvManager->DrawRolloverText(
             DATA_COMPGEN(0x00691210, nextPlayerSoloEmptyRollover, ""));
 
@@ -6997,28 +6997,28 @@ void game::nextPlayer()
     for (i = 0; i < 2; ++i) {
         if (player[g_netLocalGamePos].recruits[i] == eHeroNone)
             continue;
-        hero* temp = getHero(player[g_netLocalGamePos].recruits[i]);
+        hero* temp = GetHero(player[g_netLocalGamePos].recruits[i]);
         temp->maxMobility = temp->currMobility = temp->GetMobility();
     }
     for (i = 0; i < player[g_netLocalGamePos].numTowns; ++i) {
-        town* currentTown = getTown(player[g_netLocalGamePos].towns[i]);
+        town* currentTown = GetTown(player[g_netLocalGamePos].towns[i]);
         if (currentTown->garrisonHero >= 0) {
-            hero* currentHero = getHero(currentTown->garrisonHero);
+            hero* currentHero = GetHero(currentTown->garrisonHero);
             currentHero->maxMobility = currentHero->currMobility = currentHero->GetMobility();
             currentHero->IsSleeping = 0;
         }
     }
 
-    if (!g_currentPlayer->isLocalHuman()) {
+    if (!g_currentPlayer->IsLocalHuman()) {
         gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
         gpAdvManager->HideRoute(1, 0, 1);
-        turnOnAIMusic();
+        TurnOnAIMusic();
         SetNoDialogMenus(0);
         gpAdvManager->OverrideBottomView(advManager::BVTYPE_HOLD, -1);
-        showComputerScreen();
+        ShowComputerScreen();
         bShowIt = 0;
 
-        if (gbRemoteOn && isHuman(g_netLocalGamePos)) {
+        if (gbRemoteOn && IsHuman(g_netLocalGamePos)) {
             bool makeOrig = false;
             gbThisNetGotAdventureControl = 0;
             toWho = g_netLocalGamePos;
@@ -7026,18 +7026,18 @@ void game::nextPlayer()
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
                 g_playerDrop = 0;
             }
-            if (gpGame->isLastHuman(gpGame->getLocalPlayerGamePos())) {
+            if (gpGame->IsLastHuman(gpGame->GetLocalPlayerGamePos())) {
                 toWho = NET_MESSAGE_RECIPIENT_ALL;
                 g_playerDrop = 0;
                 makeOrig = true;
             }
-            int save = gpGame->transmitSaveGame(toWho, 0, true, makeOrig);
+            int save = gpGame->TransmitSaveGame(toWho, 0, true, makeOrig);
             if (!save && g_playerDrop) {
                 g_netLocalGamePos = giCurPlayerSave;
                 g_playerDrop = 0;
                 g_currentPlayer = &gpGame->player[g_netLocalGamePos];
                 g_curPlayerBit = 1 << g_netLocalGamePos;
-                nextPlayer();
+                NextPlayer();
                 return;
             }
             gpAdvManager->UpdateRadar(true, true, false, false, false);
@@ -7054,20 +7054,20 @@ void game::nextPlayer()
             char textBuffer[256];
             sprintf(textBuffer, (*g_generalText)[
                         GENERAL_TEXT_PLAYER_TURN_FORMAT],
-                    g_currentPlayer->getName());
-            waitForPlayer(textBuffer, g_netLocalGamePos);
+                    g_currentPlayer->GetName());
+            WaitForPlayer(textBuffer, g_netLocalGamePos);
         }
 
-        if (g_currentPlayer->isLocalHuman()
+        if (g_currentPlayer->IsLocalHuman()
             || (gbRemoteOn && g_currentPlayer->IsHuman())) {
-            cancelComputerScreen();
+            CancelComputerScreen();
         }
     }
 
-    if (g_currentPlayer->isLocalHuman())
+    if (g_currentPlayer->IsLocalHuman())
         g_turnDuration.Start();
-    doNewTurn();
-    if (g_currentPlayer->isLocalHuman())
+    DoNewTurn();
+    if (g_currentPlayer->IsLocalHuman())
         gpAdvManager->ForceNewHover();
 }
 
@@ -7076,7 +7076,7 @@ void game::nextPlayer()
 VA(0x004c7930, 0x266)
 DC_ADDRESS(0x0b2ad4, 0x55c)
 MAC_ADDRESS(0x0de078, 0x308)
-int game::computeDailyGold(int iWhichPlayer, bool include_silo)
+int game::ComputeDailyGold(int iWhichPlayer, bool include_silo)
 {
     const playerData& p = player[iWhichPlayer];
     int iGold = 0;
@@ -7091,21 +7091,21 @@ int game::computeDailyGold(int iWhichPlayer, bool include_silo)
         if (townPool[i].playerOwner == iWhichPlayer) {
             iGold += townPool[i].get_gold_income(include_silo);
             if (townPool[i].garrisonHero >= 0)
-                iGold += getHero(townPool[i].garrisonHero)->GetEstatesBonus();
+                iGold += GetHero(townPool[i].garrisonHero)->GetEstatesBonus();
         }
     }
 
-    iGold += p.numOfGivenArtifact(
+    iGold += p.NumOfGivenArtifact(
                  eArtifactEndlessSackOfGold) * 1000;
-    iGold += p.numOfGivenArtifact(
+    iGold += p.NumOfGivenArtifact(
                  eArtifactEndlessBagOfGold) * 750;
-    iGold += p.numOfGivenArtifact(
+    iGold += p.NumOfGivenArtifact(
                  eArtifactEndlessPurseOfGold) * 500;
 
     for (i = 0; i < p.numHeroes; ++i)
-        iGold += getHero(p.heroes[i])->GetEstatesBonus();
+        iGold += GetHero(p.heroes[i])->GetEstatesBonus();
 
-    if (!isHuman(iWhichPlayer)) {
+    if (!IsHuman(iWhichPlayer)) {
         if (sSetup.difficulty == g_gameDifficultyEasy)
             iGold = static_cast<int>(iGold * 0.75);
         if (sSetup.difficulty == g_gameDifficultyExpert)
@@ -7126,7 +7126,7 @@ int game::computeDailyGold(int iWhichPlayer, bool include_silo)
 VA(0x004c7ba0, 0xAC)
 DC_ADDRESS(0x0b3030, 0x14c)
 MAC_ADDRESS(0x0de380, 0xb8)  // MAC_ABSTRACTION_FROM(tokens1:dfc52e9173c5,100.0000): HasBuilding now delegates its active-mask read to canonical get_building_mask; CW changes expansion context of this false-arm call.
-bool game::growCoverOfDarkness()
+bool game::GrowCoverOfDarkness()
 {
     bool changed = false;
     for (int i = 0; i < townPool.size(); ++i) {
@@ -7144,7 +7144,7 @@ bool game::growCoverOfDarkness()
 VA(0x004c7c50, 0x389)
 DC_ADDRESS(0x0b317c, 0x6da)
 MAC_ADDRESS(0x0de438, 0x3e0)
-void game::resetAllPlayerVisibility()
+void game::ResetAllPlayerVisibility()
 {
     int i;
     for (i = 0; i < kNumHeroes; ++i) {
@@ -7169,7 +7169,7 @@ void game::resetAllPlayerVisibility()
                 && townPool[i].HasBuilding(HOLY_GRAIL_ID, false)) {
                 SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 0,
                               townPool[i].playerOwner, MAP_WIDTH, 0);
-                if (getNumMapLevels() > 1) {
+                if (GetNumMapLevels() > 1) {
                     SetVisibility(MAP_WIDTH / 2, MAP_HEIGHT / 2, 1,
                                   townPool[i].playerOwner, MAP_WIDTH, 0);
                 }
@@ -7185,9 +7185,9 @@ void game::resetAllPlayerVisibility()
     }
 
     for (i = 0; i < generatorPool.size(); ++i) {
-        if (generatorPool[i].getOwner() != -1) {
+        if (generatorPool[i].get_owner() != -1) {
             SetVisibility(generatorPool[i].mapX, generatorPool[i].mapY,
-                          generatorPool[i].mapZ, generatorPool[i].getOwner(),
+                          generatorPool[i].mapZ, generatorPool[i].get_owner(),
                           3, 0);
         }
     }
@@ -7200,7 +7200,7 @@ void game::resetAllPlayerVisibility()
         }
     }
 
-    for (int z = 0; z < gpGame->getNumMapLevels(); ++z) {
+    for (int z = 0; z < gpGame->GetNumMapLevels(); ++z) {
         for (int y = 0; y < MAP_HEIGHT; ++y) {
             for (int x = 0; x < MAP_WIDTH; ++x) {
                 NewmapCell* tempCell = gpGame->worldMap.cell(x, y, z);
@@ -7221,25 +7221,25 @@ void game::resetAllPlayerVisibility()
 VA(0x004c7fe0, 0x462)
 DC_ADDRESS(0x0b3858, 0x532)
 MAC_ADDRESS(0x0de818, 0x6e4)
-void game::perDay()
+void game::PerDay()
 {
     ++day;
     if (!gbGameOver) {
         if (day > 7) {
             day = 1;
-            perWeek();
+            PerWeek();
         }
         if (static_cast<unsigned short>(week) > 4) {
             week = 1;
-            perMonth();
+            PerMonth();
         }
     }
 
     int i;
     for (i = 0; i < townPool.size(); ++i) {
         if (gpGame->sSetup.difficulty >= 2
-            || isHumanAlly(townPool[i].playerOwner)
-            || !townAlreadyBuiltOn(i)) {
+            || is_human_ally(townPool[i].playerOwner)
+            || !TownAlreadyBuiltOn(i)) {
             townPool[i].builtThisTurn = 0;
         } else {
             --townPool[i].builtThisTurn;
@@ -7257,8 +7257,8 @@ void game::perDay()
         currHero.dWalkSpellsCast = 0;
     }
 
-    if (growCoverOfDarkness())
-        resetAllPlayerVisibility();
+    if (GrowCoverOfDarkness())
+        ResetAllPlayerVisibility();
 
     if (day == 1) {
         for (long townId = 0; townId < townPool.size(); ++townId) {
@@ -7274,7 +7274,7 @@ void game::perDay()
         }
     }
 
-    calculateProduction();
+    calculate_production();
     for (i = 0; i < kNumPlayers; ++i) {
         if (!playerDead[i]) {
             long (&production)[NUM_RESOURCES] = player[i].ai.turnProductionResource;
@@ -7304,16 +7304,16 @@ void game::perDay()
     }
 
     for (i = 0; i < townPool.size(); ++i) {
-        town* currTown = getTown(i);
+        town* currTown = GetTown(i);
         if (currTown->HasBuilding(MAGE_GUILD_ID, true)) {
             if (currTown->occupyingHero != -1) {
-                hero* currHero = getHero(currTown->occupyingHero);
+                hero* currHero = GetHero(currTown->occupyingHero);
                 int maxMana = currHero->GetMaxMana();
                 if (maxMana > currHero->mana)
                     currHero->mana = static_cast<short>(maxMana);
             }
             if (currTown->garrisonHero != -1) {
-                hero* currHero = getHero(currTown->garrisonHero);
+                hero* currHero = GetHero(currTown->garrisonHero);
                 int maxMana = currHero->GetMaxMana();
                 if (maxMana > currHero->mana)
                     currHero->mana = static_cast<short>(maxMana);
@@ -7329,7 +7329,7 @@ void game::perDay()
 // hero pointer old_hero.
 DC_ADDRESS(0x0b3d8c, 0x74)
 MAC_ADDRESS(0x0deefc, 0x9c)
-void game::clearRecruits(THeroID recruits[2])
+void game::clear_recruits(THeroID recruits[2])
 {
     hero* old_hero;
     THeroID hero_id;
@@ -7338,7 +7338,7 @@ void game::clearRecruits(THeroID recruits[2])
     for (recruit = 0; recruit < 2; ++recruit) {
         hero_id = recruits[recruit];
         if (hero_id >= 0) {
-            old_hero = getHero(hero_id);
+            old_hero = GetHero(hero_id);
             if (old_hero->flags & hero::HERO_FLAG_FLED_TO_TAVERN)
                 continue;
             heroAllocInfo[hero_id] = -1;
@@ -7350,15 +7350,15 @@ void game::clearRecruits(THeroID recruits[2])
 // Original: get_new_hero; game.cpp:8290. The static function's THeroID
 // result and hero_id loop local retain the native hero-ID domain.
 // Original bug: with no free hero of the class the result is kNumHeroes, not
-// eHeroNone, and setWeeklyRecruits (the tutorial's only caller) tests for -1:
+// eHeroNone, and set_weekly_recruits (the tutorial's only caller) tests for -1:
 // it would store 156 as the recruit and write heroAllocInfo[156].
 DC_ADDRESS(0x0b3e00, 0x5e)
 MAC_ADDRESS(0x0def98, 0x114)
-static THeroID getNewHero(THeroClass hero_class)
+static THeroID get_new_hero(THeroClass hero_class)
 {
     THeroID hero_id = THeroID(0);
     for (; hero_id < kNumHeroes; hero_id = THeroID(hero_id + 1)) {
-        if (gpGame->getHero(hero_id)->hero_class == hero_class
+        if (gpGame->GetHero(hero_id)->hero_class == hero_class
             && gpGame->heroAllocInfo[hero_id] == -1)
             return hero_id;
     }
@@ -7371,7 +7371,7 @@ static THeroID getNewHero(THeroClass hero_class)
 VA(0x004c8450, 0x248)
 DC_ADDRESS(0x0b3e60, 0x1ee)
 MAC_ADDRESS(0x0df0ac, 0x238)  // MAC_ABSTRACTION_FROM(tokens1:1f05a99c1752,29.3706): DC function-scope hero, class, id and backpack locals restore the Windows lifetimes; CW allocates them differently (masked 88 -> 81 of 142).
-void game::setWeeklyRecruits(int playerPos)
+void game::set_weekly_recruits(int playerPos)
 {
     playerData* pPlayer = &player[playerPos];
     hero* newHero;
@@ -7389,20 +7389,20 @@ void game::setWeeklyRecruits(int playerPos)
             otherClass = kNumHeroClasses;
         else
         {
-            otherClass = getHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
+            otherClass = GetHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
         }
 
         if (is_tutorial
             && static_cast<unsigned short>(week) <= 2) {
             if (week == 1) {
-                heroId = getNewHero(eClassCleric);
+                heroId = get_new_hero(eClassCleric);
             } else if (recruitSlot == 0) {
-                heroId = getNewHero(eClassPagan);
+                heroId = get_new_hero(eClassPagan);
             } else {
-                heroId = getNewHero(eClassHeretic);
+                heroId = get_new_hero(eClassHeretic);
             }
         } else {
-            heroId = getNewHeroId(
+            heroId = GetNewHeroId(
                 playerPos, otherClass, recruitSlot == 0, kNumHeroClasses);
         }
 
@@ -7411,7 +7411,7 @@ void game::setWeeklyRecruits(int playerPos)
             continue;
 
         heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
-        newHero = getHero(heroId);
+        newHero = GetHero(heroId);
         backpackSlot = HERO_BACKPACK_CAPACITY;
         while (backpackSlot--) {
             artifact = newHero->get_backpack(backpackSlot);
@@ -7421,7 +7421,7 @@ void game::setWeeklyRecruits(int playerPos)
         }
 
         newHero->mana = static_cast<short>(newHero->GetMaxMana());
-        setRandomHeroArmies(heroId, 0, false);
+        SetRandomHeroArmies(heroId, 0, false);
     }
 }
 
@@ -7433,15 +7433,15 @@ void game::replaceRecruit(int playerPos, long recruitSlot)
     playerData* pPlayer = &player[playerPos];
     if (pPlayer->recruits[1 - recruitSlot] != eHeroNone)
     {
-        otherClass = getHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
+        otherClass = GetHero(pPlayer->recruits[1 - recruitSlot])->hero_class;
     }
 
-    THeroID heroId = getNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
+    THeroID heroId = GetNewHeroId(playerPos, otherClass, false, kNumHeroClasses);
     pPlayer->recruits[recruitSlot] = heroId;
     if (heroId != eHeroNone) {
         heroAllocInfo[heroId] = hero::HERO_AVAILABILITY_TAVERN_POOL;
         heroPool[heroId].mana = static_cast<short>(heroPool[heroId].GetMaxMana());
-        setRandomHeroArmies(heroId, 0, true);
+        SetRandomHeroArmies(heroId, 0, true);
     }
 }
 
@@ -7450,15 +7450,15 @@ void game::replaceRecruit(int playerPos, long recruitSlot)
 // (receiver+0xe188) is gone from the desktop layout.
 DC_ADDRESS(0x0b40f4, 0xea)
 MAC_ADDRESS(0x0df448, 0x90)
-void game::setRecruits()
+void game::set_recruits()
 {
     long i;
     for (i = 0; i < kNumPlayers; ++i)
-        clearRecruits(player[i].recruits);
+        clear_recruits(player[i].recruits);
     for (i = 0; i < kNumPlayers; ++i) {
         if (playerDead[i])
             continue;
-        setWeeklyRecruits(i);
+        set_weekly_recruits(i);
     }
 }
 
@@ -7473,7 +7473,7 @@ void game::setRecruits()
 VA(0x004c8780, 0x7B7)
 DC_ADDRESS(0x0b41e0, 0x5d8)
 MAC_ADDRESS(0x0df4d8, 0x6bc)  // PerDay/PerMonth bracket + dc lines/callees; MAC_ABSTRACTION_FROM(tokens1:1041d282a786,21.8677): DC-evidenced recoveries since this checkpoint (57336c584 weekly-visit hero row, e01fd6b03 calendar domain, cell helpers in place of the ExtraInfoUnion casts, DC traits spellings); CW reallocates the loop.
-void game::perWeek()
+void game::PerWeek()
 {
     hero* obscuringHero;
     int align;
@@ -7549,14 +7549,14 @@ void game::perWeek()
 
     ++week;
 
-    setRecruits();
+    set_recruits();
 
     for (i = 0; i < generatorPool.size(); ++i) {
         generator* currentGenerator = &generatorPool[i];
-        currentGenerator->grow(0);
+        currentGenerator->Grow(0);
     }
 
-    for (z = 0; z < getNumMapLevels(); ++z) {
+    for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
                 mapCell = worldMap.cell(x, y, z);
@@ -7567,7 +7567,7 @@ void game::perWeek()
                     obscuringHero = NULL;
                 } else {
                     // DC game.cpp:8476 names GetHero here.
-                    obscuringHero = getHero(mapCell->m_extraInfo);
+                    obscuringHero = GetHero(mapCell->m_extraInfo);
                     obscuringHero->restore_cell();
                 }
 
@@ -7632,16 +7632,16 @@ void game::perWeek()
             currHero->flags -= hero::HERO_FLAG_VISITED_STABLES;
     }
 
-    setupNewRumour();
-    giveTroopsToNeutralTowns();
+    SetupNewRumour();
+    GiveTroopsToNeutralTowns();
 
-    setSummoningGenerators();
+    SetSummoningGenerators();
 }
 
 VA(0x004c8f40, 0x378)
 DC_ADDRESS(0x0b47b8, 0x39e)
 MAC_ADDRESS(0x0dfb94, 0x340)
-void game::perMonth()
+void game::PerMonth()
 {
     const int NUM_CREATURE_MONTH_CREATURES = 14;
     int growth;
@@ -7675,7 +7675,7 @@ void game::perMonth()
         // get_growth_rate(14) asks for building id MAX_BUILDING_TYPE, which
         // is not a building, so that pass does nothing.
         for (j = 0; j <= NUM_CREATURE_MONTH_CREATURES; ++j) {
-            currTown = getTown(i);
+            currTown = GetTown(i);
             growth = currTown->get_growth_rate(j);
             if (growth > 0) {
                 if (giMonthType == g_monthEffectCreature
@@ -7697,7 +7697,7 @@ void game::perMonth()
     }
 
     if (giMonthType == g_monthEffectCreature) {
-        for (z = 0; z < getNumMapLevels(); ++z) {
+        for (z = 0; z < GetNumMapLevels(); ++z) {
             // Original bug: y is bounded by the width and x by the height
             // (maps are square).
             for (y = 0; y < MAP_WIDTH; ++y) {
@@ -7709,19 +7709,19 @@ void game::perMonth()
                         && tempCell->GroundSet != eTerrainRock
                         && tempCell->type != EVENT
                         && Random(1, g_monthMonsterSpawnRollMax) == 1) {
-                        insertObject(x, y, z, RANDOM_MONSTER,
+                        InsertObject(x, y, z, RANDOM_MONSTER,
                                      giMonthTypeExtra, 0);
-                        tempCell->m_monsterInfo.qty = 2 * getRandomNumTroops(giMonthTypeExtra);
+                        tempCell->m_monsterInfo.qty = 2 * GetRandomNumTroops(giMonthTypeExtra);
                         tempCell->m_monsterInfo.disposition =
                             Random(1, g_monthMonsterDispositionMax);
                     }
                 }
             }
         }
-        setupAdjacentMons();
+        SetupAdjacentMons();
     }
 
-    setMarketArtifacts();
+    SetMarketArtifacts();
     gpAdvManager->CompleteDraw(false);
 }
 
@@ -7745,7 +7745,7 @@ void game::perMonth()
 VA(0x004c92c0, 0x202)
 DC_ADDRESS(0x0b4b58, 0x12a)
 MAC_ADDRESS(0x0dfed4, 0x398)  // MAC_ABSTRACTION_FROM(tokens1:38ec85859b6c,28.1385): native iterator addition replaces the provisional fromOffset factory; by-value temporary copies shift CW stack and register allocation.
-TCreatureType game::getRandomMonster(int minLevel, int maxLevel)
+TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
 {
     int i;
     int curCount;
@@ -7802,7 +7802,7 @@ TCreatureType game::getRandomMonster(int minLevel, int maxLevel)
 VA(0x004c94d0, 0xCD)
 DC_ADDRESS(0x0b4c84, 0x180)
 MAC_ADDRESS(0x0e0278, 0x398)
-TArtifact game::getRandomArtifactId(int ArtifactClass)
+TArtifact game::GetRandomArtifactId(int ArtifactClass)
 {
     int UnallocatedInClass;
     int TotalInClass;
@@ -7846,8 +7846,8 @@ TArtifact game::getRandomArtifactId(int ArtifactClass)
             }
         }
         if (curCount > 0)
-            return getRandomArtifactId(ArtifactClass);
-        return getRandomArtifactId(g_allRandomArtifactClasses);
+            return GetRandomArtifactId(ArtifactClass);
+        return GetRandomArtifactId(g_allRandomArtifactClasses);
     }
 }
 
@@ -7856,7 +7856,7 @@ TArtifact game::getRandomArtifactId(int ArtifactClass)
 VA(0x004c95a0, 0x18E)
 DC_ADDRESS(0x0b4e04, 0x19c)
 MAC_ADDRESS(0x0e0610, 0x1e4)
-ESpellId game::getRandomSpell(const std::bitset<5> spellLevels)
+ESpellId game::GetRandomSpell(const std::bitset<5> spellLevels)
 {
     int availableCount = 0;
     int spell;
@@ -7894,16 +7894,16 @@ ESpellId game::getRandomSpell(const std::bitset<5> spellLevels)
         }
     }
     if (ordinal > 0)
-        return getRandomSpell(spellLevels);
+        return GetRandomSpell(spellLevels);
     return eSpellNone;
 }
 
 MAC_ADDRESS(0x0e07f4, 0x68)
-ESpellId game::getRandomSpell(int level)
+ESpellId game::GetRandomSpell(int level)
 {
     std::bitset<5> spellLevels;
     spellLevels[level - 1] = true;
-    return getRandomSpell(spellLevels);
+    return GetRandomSpell(spellLevels);
 }
 
 // Original: game::RandomizeHeroPool; game.cpp:8896
@@ -7911,12 +7911,12 @@ ESpellId game::getRandomSpell(int level)
 // last-Wisdom/last-magic-school tracking bytes; Mac retains the body.
 DC_ADDRESS(0x0b4fa0, 0xf4)
 MAC_ADDRESS(0x0e085c, 0xb4)
-void game::randomizeHeroPool()
+void game::RandomizeHeroPool()
 {
     int heroIndex;
     for (heroIndex = 0; heroIndex < kNumHeroes; ++heroIndex) {
         heroPool[heroIndex].experience = Random(0, 50) + 40;
-        setRandomHeroArmies(heroIndex, 0, false);
+        SetRandomHeroArmies(heroIndex, 0, false);
         int mobility = heroPool[heroIndex].GetMobility();
         heroPool[heroIndex].currMobility = mobility;
         heroPool[heroIndex].maxMobility = mobility;
@@ -7934,7 +7934,7 @@ void game::randomizeHeroPool()
 VA(0x004c9730, 0x159)
 DC_ADDRESS(0x0b5094, 0x268)
 MAC_ADDRESS(0x0e0910, 0x1c4)
-void game::setRandomHeroArmies(int iHero, int bCheat, bool minimal)
+void game::SetRandomHeroArmies(int iHero, int bCheat, bool minimal)
 {
     armyGroup* currentArmy = &heroPool[iHero].heroArmy;
     const THeroTraits* traits = &akHeroTraits[iHero];
@@ -7986,7 +7986,7 @@ void game::setRandomHeroArmies(int iHero, int bCheat, bool minimal)
 VA(0x004c9890, 0xFD)
 DC_ADDRESS(0x0b52fc, 0x1fc)
 MAC_ADDRESS(0x0e0ad4, 0x114)
-void game::insertObject(int x, int y, int z, int objType, int objectIndex, int extraInfo)
+void game::InsertObject(int x, int y, int z, int objType, int objectIndex, int extraInfo)
 {
     if (objType == RANDOM_MONSTER)
         objType = MONSTER;
@@ -8047,7 +8047,7 @@ void game::insertObject(int x, int y, int z, int objType, int objectIndex, int e
 VA(0x004c9990, 0x43A)
 DC_ADDRESS(0x0b54f8, 0x416)
 MAC_ADDRESS(0x0e0be8, 0x448)  // anchor-global
-void game::convertObject(NewmapCell* tempCell)
+void game::ConvertObject(NewmapCell* tempCell)
 {
     char tempText[100];
 
@@ -8078,7 +8078,7 @@ void game::convertObject(NewmapCell* tempCell)
             break;
         case RANDOM_TOWN:
         case TOWN: {
-            town* thisTown = gpGame->getTown(tempCell->get_map_extraInfo());
+            town* thisTown = gpGame->GetTown(tempCell->get_map_extraInfo());
             if (thisTown->IsCapitol()) {
                 strcpy(tempText, g_townCapitolObjectDefs[tempCell->objectIndex]);
             } else {
@@ -8129,12 +8129,12 @@ void game::convertObject(NewmapCell* tempCell)
 VA(0x004c9dd0, 0x270)
 DC_ADDRESS(0x0b5910, 0x3ca)
 MAC_ADDRESS(0x0e1030, 0x3c0)
-void game::processRandomObjects()
+void game::ProcessRandomObjects()
 {
     int y, z, x;
     NewmapCell* tempCell;
 
-    for (z = 0; z < getNumMapLevels(); ++z) {
+    for (z = 0; z < GetNumMapLevels(); ++z) {
         for (y = 0; y < MAP_HEIGHT; ++y) {
             for (x = 0; x < MAP_WIDTH; ++x) {
                 tempCell = worldMap.cell(x, y, z);
@@ -8145,87 +8145,87 @@ void game::processRandomObjects()
                 case RANDOM_MONSTER:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomMonster(0, 6));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomMonster(0, 6));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_1:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomMonster(0, 0));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomMonster(0, 0));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_2:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomMonster(1, 1));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomMonster(1, 1));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_3:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomMonster(2, 2));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomMonster(2, 2));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_4:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomMonster(3, 3));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomMonster(3, 3));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_5:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomMonster(4, 4));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomMonster(4, 4));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_6:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomMonster(5, 5));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomMonster(5, 5));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_MONSTER_7:
                     tempCell->type = MONSTER;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomMonster(6, 6));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomMonster(6, 6));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_RESOURCE:
                     tempCell->type = RESOURCE;
                     tempCell->objectIndex = static_cast<short>(Random(0, 6));
-                    convertObject(tempCell);
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT:
                     tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomArtifactId(
+                        static_cast<short>(GetRandomArtifactId(
                             ArtifactClassTreasure | ArtifactClassMinor
                             | ArtifactClassMajor));
-                    convertObject(tempCell);
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_1:
                     tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomArtifactId(ArtifactClassTreasure));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomArtifactId(ArtifactClassTreasure));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_2:
                     tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomArtifactId(ArtifactClassMinor));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomArtifactId(ArtifactClassMinor));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_3:
                     tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomArtifactId(ArtifactClassMajor));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomArtifactId(ArtifactClassMajor));
+                    ConvertObject(tempCell);
                     break;
                 case RANDOM_ARTIFACT_4:
                     tempCell->type = ARTIFACT;
                     tempCell->objectIndex =
-                        static_cast<short>(getRandomArtifactId(ArtifactClassRelic));
-                    convertObject(tempCell);
+                        static_cast<short>(GetRandomArtifactId(ArtifactClassRelic));
+                    ConvertObject(tempCell);
                     break;
                 }
             }
@@ -8239,7 +8239,7 @@ void game::processRandomObjects()
 VA(0x004ca040, 0x1F1)
 DC_ADDRESS(0x0b5cdc, 0x2a2)
 MAC_ADDRESS(0x0e13f0, 0x1dc)  // linkorder
-void game::createTownHeroes(THeroID* startingHeroIds)
+void game::CreateTownHeroes(THeroID* startingHeroIds)
 {
     THeroID heroId;
     int i;
@@ -8248,8 +8248,8 @@ void game::createTownHeroes(THeroID* startingHeroIds)
         if (!sMapHeader.PlayerSlotAttributes[i].m_generateHero)
             continue;
 
-        town* thisTown = getTown(
-            getTownId(sMapHeader.PlayerSlotAttributes[i].m_castleLoc.x,
+        town* thisTown = GetTown(
+            GetTownId(sMapHeader.PlayerSlotAttributes[i].m_castleLoc.x,
                       sMapHeader.PlayerSlotAttributes[i].m_castleLoc.y,
                       sMapHeader.PlayerSlotAttributes[i].m_castleLoc.z));
 
@@ -8258,9 +8258,9 @@ void game::createTownHeroes(THeroID* startingHeroIds)
             && startingHeroIds[i] != eHeroNone)
             heroId = startingHeroIds[i];
         else if (gbInCampaign)
-            heroId = getStartingHeroId(sSetup.alignment[i], i, 0);
+            heroId = GetStartingHeroId(sSetup.alignment[i], i, 0);
         else
-            heroId = getStartingHeroId(sSetup.alignment[i], i, 0);
+            heroId = GetStartingHeroId(sSetup.alignment[i], i, 0);
 
         if (sSetup.startingHero[i] == -1)
             sSetup.startingHero[i] = heroId;
@@ -8272,7 +8272,7 @@ void game::createTownHeroes(THeroID* startingHeroIds)
             && gpGame->sCampaign.iCurrentCampaign == g_startLevelCampaign
             && gpGame->sCampaign.iCurMap == g_startLevelScenario)
             heroPool[heroId].GiveExperience(
-                hero::GetExperience(gpGame->getHero(g_startLevelHeroId)->Level
+                hero::GetExperience(gpGame->GetHero(g_startLevelHeroId)->Level
                                     + g_startLevelBonus),
                 1, false);
     }
@@ -8281,11 +8281,11 @@ void game::createTownHeroes(THeroID* startingHeroIds)
 VA(0x004ca240, 0xF6)
 DC_ADDRESS(0x0b5f80, 0xd2)
 MAC_ADDRESS(0x0e15cc, 0x1bc)
-void game::makeTerrainVisible(int whichPlayer, unsigned short visMask)
+void game::MakeTerrainVisible(int whichPlayer, unsigned short visMask)
 {
-    unsigned char players = getTeamMask(whichPlayer);
+    unsigned char players = GetTeamMask(whichPlayer);
     unsigned short playerMask = players;
-    for (int z = 0; z < getNumMapLevels(); ++z) {
+    for (int z = 0; z < GetNumMapLevels(); ++z) {
         for (int x = 0; x < MAP_WIDTH; ++x) {
             for (int y = 0; y < MAP_HEIGHT; ++y) {
                 unsigned int mask = visMask;
@@ -8299,7 +8299,7 @@ void game::makeTerrainVisible(int whichPlayer, unsigned short visMask)
 
 VA(0x004ca340, 0x6F)
 DC_ADDRESS(0x0b6054, 0xbe)
-void game::giveArmy(armyGroup* thisMonInfo, int iMonType, int iMonNum, int slot)
+void game::GiveArmy(armyGroup* thisMonInfo, int iMonType, int iMonNum, int slot)
 {
     if (slot >= 0) {
         thisMonInfo->m_armies[slot] = iMonType;
@@ -8324,7 +8324,7 @@ void game::giveArmy(armyGroup* thisMonInfo, int iMonType, int iMonNum, int slot)
 VA(0x004ca3b0, 0x58)
 DC_ADDRESS(0x0b6114, 0xbc)
 MAC_ADDRESS(0x0e1788, 0x50)
-int game::experienceValueOfStack(const armyGroup* whichGroup, const hero* whichHero)
+int game::ExperienceValueOfStack(const armyGroup* whichGroup, const hero* whichHero)
 {
     int expValue = 0;
     for (int i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; ++i) {
@@ -8340,7 +8340,7 @@ int game::experienceValueOfStack(const armyGroup* whichGroup, const hero* whichH
 VA(0x004ca410, 0x116)
 DC_ADDRESS(0x0b61d0, 0x128)
 MAC_ADDRESS(0x0e17d8, 0x138)
-void game::setupAdjacentMons()
+void game::SetupAdjacentMons()
 {
     type_point excluded(0xff, 0xff, 0xff);
     type_point monster;
@@ -8349,7 +8349,7 @@ void game::setupAdjacentMons()
     int z;
     unsigned short mask = ~MAP_EXTRA_MONSTER;
 
-    for (z = 0; z < getNumMapLevels(); ++z) {
+    for (z = 0; z < GetNumMapLevels(); ++z) {
         for (x = 0; x < MAP_WIDTH; ++x) {
             for (y = 0; y < MAP_HEIGHT; ++y) {
                 if (gpAdvManager->FindAdjacentMonster(
@@ -8383,7 +8383,7 @@ static void setComputerScreenWidgetsEnabled(unsigned char enabled)
 VA(0x004ca530, 0x80)
 DC_ADDRESS(0x0b62f8, 0x64)
 MAC_ADDRESS(0x0e19d4, 0x50)
-void game::cancelComputerScreen()
+void game::CancelComputerScreen()
 {
     bShowIt = 1;
     gpAdvManager->UpdateRadar(true, true, false, false, false);
@@ -8393,12 +8393,12 @@ void game::cancelComputerScreen()
 VA(0x004ca5b0, 0x1C9)
 DC_ADDRESS(0x0b635c, 0x1dc)
 MAC_ADDRESS(0x0e1a24, 0x1d8)
-void game::showComputerScreen()
+void game::ShowComputerScreen()
 {
     setComputerScreenWidgetsEnabled(0);
 
     if (gConfig.BlackoutComputer && !g_currentPlayer->IsHuman()) {
-        unsigned char iSavegbThisNetHumanPlayer = g_currentPlayer->isLocalHuman();
+        unsigned char iSavegbThisNetHumanPlayer = g_currentPlayer->IsLocalHuman();
         g_currentPlayer->isLocal = 1;
         gbAllBlack = 1;
         gpAdvManager->CompleteDraw(true);
@@ -8423,13 +8423,13 @@ void game::showComputerScreen()
     }
 
     if (!g_currentPlayer->IsHuman())
-        showHeroesLogo();
+        ShowHeroesLogo();
 }
 
 VA(0x004ca780, 0xB4)
 DC_ADDRESS(0x0b6538, 0x108)
 MAC_ADDRESS(0x0e1bfc, 0x100)
-void game::showHeroesLogo()
+void game::ShowHeroesLogo()
 {
     CNetMsgHandler* pNetMsgHandler;
     Bitmap816* heroLogo;
@@ -8462,14 +8462,14 @@ void game::showHeroesLogo()
 VA(0x004ca840, 0x19C)
 DC_ADDRESS(0x0b6640, 0x236)
 MAC_ADDRESS(0x0e1cfc, 0x21c)
-void game::waitForPlayer(char* cText, int iPlayer)
+void game::WaitForPlayer(char* cText, int iPlayer)
 {
     if (!gbBlackoutPlayer || giNumHumanPlayers <= 1 || gbRemoteOn)
         return;
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gbAllBlack = 1;
-    if (g_currentPlayer->isLocalHuman())
+    if (g_currentPlayer->IsLocalHuman())
         gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
     else
         gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, 9999999);
@@ -8485,7 +8485,7 @@ void game::waitForPlayer(char* cText, int iPlayer)
     gpAdvManager->advWindow->UpdateQuestLogButton(true);
     gpAdvManager->advWindow->UpdateButtons(true, false);
     gpAdvManager->advWindow->ResourceDisplay->Clear();
-    showHeroesLogo();
+    ShowHeroesLogo();
     gpWindowManager->UpdateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
@@ -8502,7 +8502,7 @@ void game::waitForPlayer(char* cText, int iPlayer)
 // Original: game::SetupTowns; game.cpp:9798
 // The DC release body is empty.
 DC_ADDRESS(0x0b6878, 0x6)
-void game::setupTowns()
+void game::SetupTowns()
 {
 }
 
@@ -8514,10 +8514,10 @@ DATA(0x006971a0)
 static TPickRandomTownName g_randomTownNames[kNumTownTypes];
 
 // E:\gamedcs\game.cpp:9803
-// Inlined in processOnMapTowns; Mac retains it.
+// Inlined in ProcessOnMapTowns; Mac retains it.
 DC_ADDRESS(0x0b6944, 0x72)
 MAC_ADDRESS(0x0e1f18, 0x80)
-const char* getRandomTownName(int townType)
+const char* GetRandomTownName(int townType)
 {
     int guess = g_randomTownNames[townType].Pick();
     while (guess == -1) {
@@ -8531,7 +8531,7 @@ const char* getRandomTownName(int townType)
 // Inlined at its source call; Mac retains it.
 DC_ADDRESS(0x0b69b8, 0x3a)
 MAC_ADDRESS(0x0e1f98, 0x8c)
-void resetRandomTownNames()
+void ResetRandomTownNames()
 {
     for (int x = 0; x < kNumTownTypes; ++x)
         g_randomTownNames[x].Reset();
@@ -8542,7 +8542,7 @@ void resetRandomTownNames()
 // townManager::open and philAI::DoAI.
 DC_ADDRESS(0x0b7554, 0xc)
 MAC_ADDRESS(0x0e2410, 0x4)
-void game::checkHeroConsistency()
+void game::CheckHeroConsistency()
 {
 }
 
@@ -8553,7 +8553,7 @@ void game::checkHeroConsistency()
 VA(0x004caa70, 0x39C)
 DC_ADDRESS(0x0b69f4, 0x290)
 MAC_ADDRESS(0x0e2024, 0x1bc)  // DC name/order + retail map/vector/string shape
-void game::processOnMapTowns()
+void game::ProcessOnMapTowns()
 {
     int numMapLayers;
     town* currTown;
@@ -8565,7 +8565,7 @@ void game::processOnMapTowns()
     int townnum;
     int owner;
 
-    resetRandomTownNames();
+    ResetRandomTownNames();
 
     townPool.resize(townExtraPool.size());
 
@@ -8592,17 +8592,17 @@ void game::processOnMapTowns()
                     if (tempCell->type == RANDOM_TOWN) {
                         tempCell->type = TOWN;
                         tempCell->objectIndex = townExtra->townType;
-                        convertObject(tempCell);
+                        ConvertObject(tempCell);
                     }
 
                     if (townExtra->bCustomName)
                         currTown->m_name = townExtra->m_name;
                     else
                         currTown->m_name =
-                            getRandomTownName(townExtra->townType);
+                            GetRandomTownName(townExtra->townType);
 
                     currTown->initialize(townExtra);
-                    convertObject(tempCell);
+                    ConvertObject(tempCell);
                 }
             }
         }
@@ -8612,7 +8612,7 @@ void game::processOnMapTowns()
 VA(0x004cae10, 0x1B1)
 DC_ADDRESS(0x0b7204, 0x350)
 MAC_ADDRESS(0x0e21e0, 0x230)
-void game::processOnMapHeroes()
+void game::ProcessOnMapHeroes()
 {
     HeroExtra* heroExtra;
     hero* currHero;
@@ -8625,14 +8625,14 @@ void game::processOnMapHeroes()
         if (heroExtra->location.x >= 0) {
             townLoc = heroExtra->location;
             --townLoc.x;
-            townCell = getCell(townLoc);
+            townCell = get_cell(townLoc);
             if (townCell->type == TOWN && townCell->is_trigger
                 && heroAllocInfo[heroExtra->id]
                     != hero::HERO_AVAILABILITY_PRISON) {
                 --heroExtra->location.x;
             }
 
-            currHero = getHero(heroExtra->id);
+            currHero = GetHero(heroExtra->id);
             currHero->initialize(heroExtra);
 
             if (heroAllocInfo[heroExtra->id]
@@ -8645,7 +8645,7 @@ void game::processOnMapHeroes()
                               currHero->playerOwner, currHero->GetVisibility(), 1);
             }
         } else {
-            currHero = getHero(heroExtra->id);
+            currHero = GetHero(heroExtra->id);
             currHero->initialize(heroExtra);
         }
     }
@@ -8677,7 +8677,7 @@ void game::processOnMapHeroes()
 // Complete uses bool useGuaranteed: DC's unsigned char introduces a test/setne
 // conversion before the send loop that retail lacks (81.4869 control).
 // Array new in CreateMsg and removing the artificial send-only scope are
-// byte-flat. The three player scans use gpGame->getLocalPlayerGamePos(), but
+// byte-flat. The three player scans use gpGame->GetLocalPlayerGamePos(), but
 // access this->m_players; substituting global player-array reads was worse.
 // The first destroy-player path reloads its dpid across opaque calls; the
 // broadcast loop has a named killDPID, as DC also records. Preserve both.
@@ -8722,7 +8722,7 @@ void game::processOnMapHeroes()
 VA(0x004cafd0, 0xD14)
 DC_ADDRESS(0x0b7560, 0x1064)
 MAC_ADDRESS(0x0e2414, 0xd20)  // retail body + typed catch + continuation/tables
-int game::transmitSaveGame(int iToWho, int thisPlayerDead,
+int game::TransmitSaveGame(int iToWho, int thisPlayerDead,
                            bool inGame, bool makeOrig)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
@@ -8740,7 +8740,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->BVMessage(g_generalText->GetText(GENERAL_TEXT_SENDING_GAME));
 
-    saveGame(gConfig.cCurRemoteSend, false, false, !inGame, true);
+    SaveGame(gConfig.cCurRemoteSend, false, false, !inGame, true);
 
     char fileName[351];
     sprintf(fileName,
@@ -8792,7 +8792,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
     }
 
     if (makeOrig)
-        saveGame(DATA_COMPGEN(0x00660410, remoteOriginalSaveName,
+        SaveGame(DATA_COMPGEN(0x00660410, remoteOriginalSaveName,
                              "orig.dat"), false, false, false, true);
 
     int fileSize = ::FileSize(fileName);
@@ -8809,7 +8809,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
 
     // DC 10269 initializes pConfirmMsg before msg; 10274 saves iReturn.
     // The later destroy-player sends (10418/10437) each construct their
-    // message in the transmit call's full expression, after clearNetInfo.
+    // message in the transmit call's full expression, after ClearNetInfo.
     CNetMsg* pConfirmMsg = NULL;
     CGameTransmitInitMsg msg(fileSize, fullGameCRC, thisPlayerDead,
                              isDiff, makeOrig);
@@ -8915,7 +8915,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                         unsigned long killDPID = player[iToWho].dpid;
                         g_dPlay->DestroyPlayer(player[iToWho].dpid);
                         HandlePlayerDrop(player[iToWho].dpid);
-                        player[iToWho].clearNetInfo();
+                        player[iToWho].ClearNetInfo();
                         g_playerDrop = 1;
                         TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                NET_BROADCAST_DPID, false, true);
@@ -8923,12 +8923,12 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                     } else {
                         for (int i = 0; i < kNumPlayers; ++i) {
                             if (player[i].IsHuman() && !playerDone[i]
-                                    && i != gpGame->getLocalPlayerGamePos()) {
+                                    && i != gpGame->GetLocalPlayerGamePos()) {
                                 unsigned long killDPID =
                                     player[i].dpid;
                                 g_dPlay->DestroyPlayer(player[i].dpid);
                                 HandlePlayerDrop(player[i].dpid);
-                                player[iToWho].clearNetInfo();
+                                player[iToWho].ClearNetInfo();
                                 TransmitRemoteDataDPID(&CDestroyPlayerMsg(killDPID),
                                                        NET_BROADCAST_DPID, false, true);
                             }
@@ -8943,7 +8943,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
             dataTimeOutStart = GameTime::Get();
             for (int i = 0; i < kNumPlayers; ++i) {
                 if (player[i].IsHuman() && !playerDone[i]
-                        && i != gpGame->getLocalPlayerGamePos()) {
+                        && i != gpGame->GetLocalPlayerGamePos()) {
                     CGameTransmitEndMsg resendEnd(
                         giMonthType, giMonthTypeExtra,
                         giWeekType, giWeekTypeExtra, diffSize);
@@ -8983,7 +8983,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                 break;
 
             case RS_PLAYER_DROPPED:
-                if (getGamePosFromDPID(pConfirmMsg->m_dpidFrom) == iToWho) {
+                if (GetGamePosFromDPID(pConfirmMsg->m_dpidFrom) == iToWho) {
                     HandlePlayerDrop(pConfirmMsg->m_dpidFrom);
                     g_playerDrop = 1;
                     delete[] data;
@@ -9004,7 +9004,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
                     playerDone[pConfirmMsg->m_from] = 1;
                     for (int i = 0; i < kNumPlayers; ++i) {
                         if (player[i].IsHuman() && !playerDone[i]
-                                && i != gpGame->getLocalPlayerGamePos()) {
+                                && i != gpGame->GetLocalPlayerGamePos()) {
                             done = 0;
                             break;
                         }
@@ -9037,7 +9037,7 @@ int game::transmitSaveGame(int iToWho, int thisPlayerDead,
 VA(0x004cbd40, 0xA83)
 DC_ADDRESS(0x0b85c4, 0xe44)
 MAC_ADDRESS(0x0e31b0, 0xc0c)  // retail body +  source shape
-int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
+int game::ReceiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
                           unsigned char inGame, unsigned char isDiff)
 {
     CNetMsgHandlerPause netMsgHandlerPause;
@@ -9245,7 +9245,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
             }
 
             case RS_PLAYER_DROPPED:
-                if (getGamePosFromDPID(netMsg->m_dpidFrom) == iFromWho) {
+                if (GetGamePosFromDPID(netMsg->m_dpidFrom) == iFromWho) {
                     RemoteCleanup();
                     NormalDialog(
                         g_generalText->GetText(GENERAL_TEXT_PLAYER_LEFT_DURING_TRANSMISSION),
@@ -9375,7 +9375,7 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
     }
 
     if (inGame && playerDead[g_netLocalGamePos])
-        nextPlayer();
+        NextPlayer();
 
     return 1;
 }
@@ -9383,28 +9383,28 @@ int game::receiveSaveGame(int iFileSize, int iFullGameCRC, int iFromWho,
 VA(0x004cc7d0, 0x5FE)
 DC_ADDRESS(0x0b9408, 0x5c6)
 MAC_ADDRESS(0x0e3dbc, 0x4f0)
-void game::doNewTurn()
+void game::DoNewTurn()
 {
     int newHero;
     char sample[13];
     char temp[50];
 
     if (!g_currentPlayer->IsHuman()) {
-        checkForTimeEvent();
-        checkForTownEvent();
+        CheckForTimeEvent();
+        CheckForTownEvent();
         return;
     }
-    if (!g_currentPlayer->isLocalHuman())
+    if (!g_currentPlayer->IsLocalHuman())
         return;
 
     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
     sMapHeader.m_victoryCondition.CheckForTotalResources();
     sMapHeader.m_victoryCondition.checkForTimeSurvival();
     CheckEndGame(0);
-    checkForTimeEvent();
-    checkForTownEvent();
+    CheckForTimeEvent();
+    CheckForTownEvent();
 
-    if (g_currentPlayer->isLocalHuman())
+    if (g_currentPlayer->IsLocalHuman())
         gpSoundManager->m_playSounds = 1;
     gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     gpAdvManager->SetInitialMapOrigin();
@@ -9417,21 +9417,21 @@ void game::doNewTurn()
     if (g_currentPlayer->iDeathCountDown >= 0) {
         if (g_currentPlayer->iDeathCountDown == 1) {
             sprintf(gText, g_newTurn[1],
-                    g_currentPlayer->getName());
+                    g_currentPlayer->GetName());
         } else {
             sprintf(gText, g_newTurn[0],
-                    g_currentPlayer->getName(),
+                    g_currentPlayer->GetName(),
                     g_currentPlayer->iDeathCountDown);
         }
 
-        if (g_currentPlayer->isLocalHuman()) {
+        if (g_currentPlayer->IsLocalHuman()) {
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_COLOR, g_netLocalGamePos, -1, 0, -1, 0, -1, 0);
         }
     }
 
     gpAdvManager->DeactivateCurrHero(false);
-    newHero = g_currentPlayer->nextHero();
+    newHero = g_currentPlayer->NextHero();
     if (newHero >= 0) {
         gpAdvManager->SetHeroContext(newHero, 0, false, true);
     } else if (g_currentPlayer->numTowns > 0) {
@@ -9441,7 +9441,7 @@ void game::doNewTurn()
 
     if (day != 1
         || (month == 1 && week == 1)) {
-        turnOffAIMusic();
+        TurnOffAIMusic();
         return;
     }
     if (giWeekType == weekTypeInvalid)
@@ -9487,7 +9487,7 @@ void game::doNewTurn()
         }
     }
 
-    turnOffAIMusic();
+    TurnOffAIMusic();
     // Mac uses channel 2 here; Windows retail passes 3.
     launch_sample(sample, 30000, 3);
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
@@ -9500,7 +9500,7 @@ void game::doNewTurn()
 VA(0x004ccdd0, 0x56)
 DC_ADDRESS(0x0b99d0, 0x62)
 MAC_ADDRESS(0x0e42ac, 0x40)
-int game::getBoatsBuilt()
+int game::GetBoatsBuilt()
 {
     int count = 0;
     for (unsigned int i = 0; i < boatPool.size(); i++) {
@@ -9515,12 +9515,12 @@ int game::getBoatsBuilt()
 VA(0x004cce30, 0xB8)
 DC_ADDRESS(0x0b9a34, 0xf0)
 MAC_ADDRESS(0x0e42ec, 0xc4)
-int game::getNumThievesGuilds(int iWhichPlayer)
+int game::GetNumThievesGuilds(int iWhichPlayer)
 {
     int count = 0;
     for (int i = 0; i < player[iWhichPlayer].numTowns; i++) {
         const game& gameState = *gpGame;
-        const town* currentTown = gameState.getTown(player[iWhichPlayer].towns[i]);
+        const town* currentTown = gameState.GetTown(player[iWhichPlayer].towns[i]);
         if (currentTown->HasBuilding(TAVERN_ID, false) ||
             (currentTown->townType == TOWN_CASTLE &&
              currentTown->HasBuilding(EXTRA_1_ID, false))) {
@@ -9533,7 +9533,7 @@ int game::getNumThievesGuilds(int iWhichPlayer)
 VA(0x004ccef0, 0x23)
 DC_ADDRESS(0x0b9b24, 0x30)
 MAC_ADDRESS(0x0e43b0, 0x38)
-void game::setMapSize(int width, int height)
+void game::SetMapSize(int width, int height)
 {
     MAP_WIDTH = width;
     MAP_HEIGHT = height;
@@ -9542,7 +9542,7 @@ void game::setMapSize(int width, int height)
 
 // Original: game::HeroIDToHeroPos; game.cpp:11221
 DC_ADDRESS(0x0b9b54, 0x44)
-int game::heroIdToHeroPos(playerData* pPlayer, int id)
+int game::HeroIDToHeroPos(playerData* pPlayer, int id)
 {
     for (int i = 0; i < pPlayer->numHeroes; ++i) {
         if (pPlayer->heroes[i] == id)
@@ -9553,7 +9553,7 @@ int game::heroIdToHeroPos(playerData* pPlayer, int id)
 
 // Original: game::TownIDToTownPos; game.cpp:11231
 DC_ADDRESS(0x0b9b98, 0x6c)
-int game::townIdToTownPos(playerData* pPlayer, int id)
+int game::TownIDToTownPos(playerData* pPlayer, int id)
 {
     for (int i = 0; i < pPlayer->numTowns; ++i) {
         if (pPlayer->towns[i] == id)
@@ -9565,27 +9565,27 @@ int game::townIdToTownPos(playerData* pPlayer, int id)
 // Original: game::SetMarketArtifacts; game.cpp:11241
 DC_ADDRESS(0x0b9c04, 0xa6)
 MAC_ADDRESS(0x0e43e8, 0xa0)
-void game::setMarketArtifacts()
+void game::SetMarketArtifacts()
 {
-    marketArtifacts[0] = getRandomArtifactId(ArtifactClassTreasure);
-    marketArtifacts[1] = getRandomArtifactId(ArtifactClassTreasure);
-    marketArtifacts[2] = getRandomArtifactId(ArtifactClassTreasure);
-    marketArtifacts[3] = getRandomArtifactId(ArtifactClassMinor);
-    marketArtifacts[4] = getRandomArtifactId(ArtifactClassMinor);
-    marketArtifacts[5] = getRandomArtifactId(ArtifactClassMinor);
-    marketArtifacts[6] = getRandomArtifactId(ArtifactClassMajor);
+    marketArtifacts[0] = GetRandomArtifactId(ArtifactClassTreasure);
+    marketArtifacts[1] = GetRandomArtifactId(ArtifactClassTreasure);
+    marketArtifacts[2] = GetRandomArtifactId(ArtifactClassTreasure);
+    marketArtifacts[3] = GetRandomArtifactId(ArtifactClassMinor);
+    marketArtifacts[4] = GetRandomArtifactId(ArtifactClassMinor);
+    marketArtifacts[5] = GetRandomArtifactId(ArtifactClassMinor);
+    marketArtifacts[6] = GetRandomArtifactId(ArtifactClassMajor);
 }
 
 // Original: game::SetSummoningGenerators; game.cpp:11252
 DC_ADDRESS(0x0b9cac, 0xaa)
 MAC_ADDRESS(0x0e4488, 0xe4)
-void game::setSummoningGenerators()
+void game::SetSummoningGenerators()
 {
     for (int i = 0; i < kNumPlayers; ++i) {
         if (!playerDead[i]) {
             playerData* pPlayer = &player[i];
             for (int j = 0; j < pPlayer->numTowns; ++j) {
-                town* currentTown = getTown(pPlayer->towns[j]);
+                town* currentTown = GetTown(pPlayer->towns[j]);
                 if (currentTown->townType == TOWN_DUNGEON
                     && currentTown->HasBuilding(EXTRA_1_ID, false))
                     currentTown->SetSummoningGenerator();
@@ -9597,21 +9597,21 @@ void game::setSummoningGenerators()
 // Original: game::SetupNewRumour; game.cpp:11445
 DC_ADDRESS(0x0bac04, 0xa0)
 MAC_ADDRESS(0x0e4d38, 0x64)
-void game::setupNewRumour()
+void game::SetupNewRumour()
 {
     int rumourType = Random(1, 100);
     if (rumourType < g_rumourMapThreshold)
-        setCannedRumour();
+        SetCannedRumour();
     else if (rumourType < g_rumourSpecialThreshold)
-        setMapRumour();
+        SetMapRumour();
     else
-        setSpecialRumour();
+        SetSpecialRumour();
 }
 
 VA(0x004ccf20, 0x8E)
 DC_ADDRESS(0x0b9d58, 0x122)
 MAC_ADDRESS(0x0e456c, 0x1a4)
-void game::setCannedRumour()
+void game::SetCannedRumour()
 {
     int numValidRumours = 0;
     int x;
@@ -9633,7 +9633,7 @@ void game::setCannedRumour()
             seen++;
         if (seen == rumourIndex) {
             // Original bug: the text is taken by the roll, not by the slot
-            // x that was just marked (setMapRumour indexes with x). Row 0 is
+            // x that was just marked (SetMapRumour indexes with x). Row 0 is
             // never told, a roll of 256 reads one past the table, and the
             // used marks do not follow the rumours shown.
             rumourAllocInfo[x] = 1;
@@ -9646,14 +9646,14 @@ void game::setCannedRumour()
 VA(0x004ccfb0, 0x1BD)
 DC_ADDRESS(0x0b9e7c, 0x1c2)
 MAC_ADDRESS(0x0e4710, 0x12c)
-void game::setMapRumour()
+void game::SetMapRumour()
 {
     int rumourIndex;
     int x;
     int numValidRumours = 0;
 
     if (MapRumours.size() == 0) {
-        setCannedRumour();
+        SetCannedRumour();
         return;
     }
 
@@ -9686,13 +9686,13 @@ void game::setMapRumour()
 VA(0x004cd170, 0x59B)
 DC_ADDRESS(0x0ba040, 0xbc4)
 MAC_ADDRESS(0x0e483c, 0x4fc)
-void game::setSpecialRumour()
+void game::SetSpecialRumour()
 {
     // Original DC locals: iRoll, value, iRetries, index, two iRoll2,
     // iLoc, point and cell. The rolls are separate integer acquisitions
     // (11360/11362, 11401/11403), not floating-point threshold temporaries.
     int iRoll = Random(1, 100);
-    if (iRoll < g_specialRumourChance && getCurrentTurn() > 1) {
+    if (iRoll < g_specialRumourChance && get_current_turn() > 1) {
         long value[8];
         int iRetries;
         signed char index[8];
@@ -9709,24 +9709,24 @@ void game::setSpecialRumour()
                     sprintf(cCurRumour,
                             g_generalText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT),
-                            getPlayerName(index[0]));
+                            GetPlayerName(index[0]));
                 } else if (iRoll2
                            == g_specialRumourFirstCategory + 1) {
                     sprintf(cCurRumour,
                             g_generalText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 1),
-                            getPlayerName(index[0]));
+                            GetPlayerName(index[0]));
                 } else if (iRoll2
                            == g_specialRumourFirstCategory + 2) {
                     sprintf(cCurRumour,
                             g_generalText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 2),
-                            getPlayerName(index[0]));
+                            GetPlayerName(index[0]));
                 } else {
                     sprintf(cCurRumour,
                             g_generalText->GetText(
                                 GENERAL_TEXT_RUMOR_STANDINGS_FIRST_FORMAT + 3),
-                            getPlayerName(index[0]));
+                            GetPlayerName(index[0]));
                 }
                 return;
             }
@@ -9734,7 +9734,7 @@ void game::setSpecialRumour()
     }
 
     if (!ultimateValid) {
-        setCannedRumour();
+        SetCannedRumour();
         return;
     }
 
@@ -9806,7 +9806,7 @@ void game::setSpecialRumour()
 VA(0x004cd710, 0x200)
 DC_ADDRESS(0x0baca4, 0x20c)
 MAC_ADDRESS(0x0e4d9c, 0x2a8)
-void game::giveTimeEventReward(const TTimedEvent* thisEvent)
+void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
 {
     std::vector<type_dialog_resource> rewards;
     type_dialog_resource reward;
@@ -9836,19 +9836,19 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
         }
     }
 
-    if (g_currentPlayer->isLocalHuman()) {
+    if (g_currentPlayer->IsLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
         extended_dialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
 
         if (gbInCampaign) {
-            short currentTurn = getCurrentTurn();
+            short currentTurn = get_current_turn();
             if (currentTurn == g_campaignPopulationEventDay
                 && sCampaign.iCurrentCampaign
                     == g_campaignPopulationEventCampaign
                 && sCampaign.iCurMap
                     == g_campaignPopulationEventScenario) {
                 for (i = 0; i < g_currentPlayer->numTowns; ++i) {
-                    town* currentTown = getTown(g_currentPlayer->towns[i]);
+                    town* currentTown = GetTown(g_currentPlayer->towns[i]);
                     for (j = 0; j < 4; ++j) {
                         currentTown->population[j]
                             = currentTown->population[j] / 2;
@@ -9862,15 +9862,15 @@ void game::giveTimeEventReward(const TTimedEvent* thisEvent)
 }
 
 // Original: game::GiveTownEventReward; game.cpp:11499
-// Inlined in both date arms of checkForTownEvent: select the town, require
+// Inlined in both date arms of CheckForTownEvent: select the town, require
 // its owner to be local, then grant the two rewards.
 DC_ADDRESS(0x0baeb0, 0x44)
 MAC_ADDRESS(0x0e5044, 0x84)
-void game::giveTownEventReward(const TTownEvent& thisEvent)
+void game::GiveTownEventReward(const TTownEvent& thisEvent)
 {
-    town* thisTown = getTown(thisEvent.TownNum);
+    town* thisTown = GetTown(thisEvent.TownNum);
     if (g_netLocalGamePos == thisTown->playerOwner) {
-        giveTimeEventReward(&thisEvent);
+        GiveTimeEventReward(&thisEvent);
         thisTown->give_event_reward(thisEvent);
     }
 }
@@ -9878,13 +9878,13 @@ void game::giveTownEventReward(const TTownEvent& thisEvent)
 VA(0x004cd910, 0xF5)
 DC_ADDRESS(0x0baef4, 0xf8)
 MAC_ADDRESS(0x0e50c8, 0x10c)  // unique body/order + 0x34-byte TTimedEvent stride
-void game::checkForTimeEvent()
+void game::CheckForTimeEvent()
 {
-    int iDay = getCurrentTurn();
+    int iDay = get_current_turn();
 
     for (unsigned int i = 0; i < worldMap.TimedEventList.size(); ++i) {
         TTimedEvent* thisEvent = &worldMap.TimedEventList[i];
-        if (!(isHuman(g_netLocalGamePos)
+        if (!(IsHuman(g_netLocalGamePos)
                   ? thisEvent->m_applyToHuman
                   : thisEvent->ApplyToComputer)) {
             continue;
@@ -9893,11 +9893,11 @@ void game::checkForTimeEvent()
             continue;
 
         if (thisEvent->FirstTime == iDay) {
-            giveTimeEventReward(thisEvent);
+            GiveTimeEventReward(thisEvent);
         } else if (thisEvent->Interval && iDay > thisEvent->FirstTime
                    && (iDay - thisEvent->FirstTime) % thisEvent->Interval
                        == 0) {
-            giveTimeEventReward(thisEvent);
+            GiveTimeEventReward(thisEvent);
         }
     }
 }
@@ -9905,13 +9905,13 @@ void game::checkForTimeEvent()
 VA(0x004cda10, 0x164)
 DC_ADDRESS(0x0bafec, 0xf8)
 MAC_ADDRESS(0x0e51d4, 0x10c)
-void game::checkForTownEvent()
+void game::CheckForTownEvent()
 {
-    int iDay = getCurrentTurn();
+    int iDay = get_current_turn();
 
     for (unsigned int i = 0; i < worldMap.TownEventList.size(); ++i) {
         const TTownEvent& thisEvent = worldMap.TownEventList[i];
-        if (!(isHuman(g_netLocalGamePos)
+        if (!(IsHuman(g_netLocalGamePos)
                   ? thisEvent.m_applyToHuman
                   : thisEvent.ApplyToComputer)) {
             continue;
@@ -9920,10 +9920,10 @@ void game::checkForTownEvent()
             continue;
 
         if (thisEvent.FirstTime == iDay) {
-            giveTownEventReward(thisEvent);
+            GiveTownEventReward(thisEvent);
         } else if (thisEvent.Interval && iDay > thisEvent.FirstTime
                    && (iDay - thisEvent.FirstTime) % thisEvent.Interval == 0) {
-            giveTownEventReward(thisEvent);
+            GiveTownEventReward(thisEvent);
         }
     }
 }
@@ -9931,7 +9931,7 @@ void game::checkForTownEvent()
 VA(0x004cdb80, 0x231)
 DC_ADDRESS(0x0bb0e4, 0x2fc)
 MAC_ADDRESS(0x0e52e0, 0x2cc)
-bool game::getRandomLith(const std::vector<type_point>& points,
+bool game::get_random_lith(const std::vector<type_point>& points,
                                     type_point& result, long cell_type,
                                     long excluded) const
 {
@@ -9946,7 +9946,7 @@ bool game::getRandomLith(const std::vector<type_point>& points,
         exitCell = worldMap.cell(
             exitPoint.x, exitPoint.y, exitPoint.z);
         if (exitCell->type == HERO && exitCell->is_trigger
-            && !onSameTeam(
+            && !OnSameTeam(
                 heroPool[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
             ++openCount;
         } else if (exitCell->type == cell_type
@@ -9965,7 +9965,7 @@ bool game::getRandomLith(const std::vector<type_point>& points,
         exitCell = worldMap.cell(
             exitPoint.x, exitPoint.y, exitPoint.z);
         if (exitCell->type == HERO && exitCell->is_trigger
-            && !onSameTeam(
+            && !OnSameTeam(
                 heroPool[exitCell->m_extraInfo].playerOwner, g_netLocalGamePos)) {
             if (--openCount == 0) {
                 result = exitPoint;
@@ -9986,31 +9986,31 @@ bool game::getRandomLith(const std::vector<type_point>& points,
 VA(0x004cddc0, 0x22)
 DC_ADDRESS(0x0bb3e0, 0x3c)
 MAC_ADDRESS(0x0e55ac, 0x38)
-bool game::getRandomLithExit(long color, type_point& result) const
+bool game::get_random_lith_exit(long color, type_point& result) const
 {
-    return getRandomLith(getLithExits(color), result, LITH_ONEWAY_EXIT, -1);
+    return get_random_lith(get_lith_exits(color), result, LITH_ONEWAY_EXIT, -1);
 }
 
 VA(0x004cddf0, 0x24)
 DC_ADDRESS(0x0bb41c, 0x3e)
 MAC_ADDRESS(0x0e55e4, 0x3c)
-bool game::getRandomLith(long color, long excluded, type_point& result) const
+bool game::get_random_lith(long color, long excluded, type_point& result) const
 {
-    return getRandomLith(getLiths(color), result, LITH_TWOWAY, excluded);
+    return get_random_lith(get_liths(color), result, LITH_TWOWAY, excluded);
 }
 
 VA(0x004cde20, 0x1D)
 DC_ADDRESS(0x0bb45c, 0x32)
 MAC_ADDRESS(0x0e5620, 0x30)
-bool game::getRandomWhirlpool(long excluded, type_point& result) const
+bool game::get_random_whirlpool(long excluded, type_point& result) const
 {
-    return getRandomLith(getWhirlpools(), result, WHIRLPOOL, excluded);
+    return get_random_lith(get_whirlpools(), result, WHIRLPOOL, excluded);
 }
 
 VA(0x004cde40, 0xE0)
 DC_ADDRESS(0x0bb490, 0x19c)
 MAC_ADDRESS(0x0e5650, 0x134)
-type_point game::getUndergroundGateExit(const NewmapCell* cell) const
+type_point game::get_underground_gate_exit(const NewmapCell* cell) const
 {
     long exitGate = underground_gate_exits[cell->m_extraInfo];
     if (exitGate < 0)
@@ -10097,7 +10097,7 @@ game::~game()
 VA(0x004ce900, 0x3B)
 DC_ADDRESS(0x0bbe68, 0x7c)
 MAC_ADDRESS(0x0e6ba0, 0x54)
-boat* game::getHeroBoat(int id, bool occupied)
+boat* game::GetHeroBoat(int id, bool occupied)
 {
     for (boat* i = boatPool.begin(); i != boatPool.end(); i++) {
         if (i->allocated && i->occupying_hero == id && i->occupied == occupied)
@@ -10109,7 +10109,7 @@ boat* game::getHeroBoat(int id, bool occupied)
 VA(0x004ce940, 0x27)
 DC_ADDRESS(0x0bbee4, 0xe8)
 MAC_ADDRESS(0x0e6bf4, 0x48)
-bool game::isHuman(int gamePos) const
+bool game::IsHuman(int gamePos) const
 {
     if (gamePos >= kNumPlayers || gamePos < 0)
         gamePos = 0;
@@ -10119,31 +10119,31 @@ bool game::isHuman(int gamePos) const
 VA(0x004ce970, 0x3C)
 DC_ADDRESS(0x0bbfcc, 0x44)
 MAC_ADDRESS(0x0e6c3c, 0x4c)
-bool game::isLocalHuman(int gamePos) const
+bool game::IsLocalHuman(int gamePos) const
 {
     if (gamePos >= kNumPlayers || gamePos < 0)
         return false;
-    return player[gamePos].isLocalHuman();
+    return player[gamePos].IsLocalHuman();
 }
 
 VA(0x004ce9b0, 0x6A)
 DC_ADDRESS(0x0bc010, 0x28)
 MAC_ADDRESS(0x0e6c88, 0x3c)
-playerData* game::getLocalPlayer()
+playerData* game::GetLocalPlayer()
 {
-    return &player[getLocalPlayerGamePos()];
+    return &player[GetLocalPlayerGamePos()];
 }
 
 VA(0x004cea20, 0x4E)
 DC_ADDRESS(0x0bc038, 0x88)
 MAC_ADDRESS(0x0e6cc4, 0x90)
-int game::getLocalPlayerGamePos() const
+int game::GetLocalPlayerGamePos() const
 {
     if (iMPNetProtocol == MP_HOTSEAT) {
         int pos = g_netLocalGamePos;
         if (pos >= 0 && pos < kNumPlayers && player[pos].IsHuman())
             return pos;
-        return getLastHuman();
+        return GetLastHuman();
     }
     return giThisGamePos;
 }
@@ -10151,7 +10151,7 @@ int game::getLocalPlayerGamePos() const
 VA(0x004cea70, 0xE7)
 DC_ADDRESS(0x0bc0c0, 0x13a)
 MAC_ADDRESS(0x0e6d54, 0xe0)
-type_point game::getPuzzleOrigin() const
+type_point game::get_puzzle_origin() const
 {
     type_point result(ultimateX - 9,
                       ultimateY - 8,
@@ -10168,17 +10168,17 @@ type_point game::getPuzzleOrigin() const
 VA(0x004ceb60, 0xBD)
 DC_ADDRESS(0x0bc1fc, 0x40)
 MAC_ADDRESS(0x0e6e34, 0x48)
-char* game::getPlayerName(int gamePos)
+char* game::GetPlayerName(int gamePos)
 {
     if (gamePos >= kNumPlayers || gamePos < 0)
         gamePos = 0;
-    return player[gamePos].getName();
+    return player[gamePos].GetName();
 }
 
 VA(0x004cec20, 0x25)
 DC_ADDRESS(0x0bc23c, 0x7c)
 MAC_ADDRESS(0x0e6e7c, 0xe4)
-int game::getGamePosFromDPID(unsigned long dpid) const
+int game::GetGamePosFromDPID(unsigned long dpid) const
 {
     for (int i = 0; i < kNumPlayers; i++) {
         if (player[i].dpid == dpid)
@@ -10190,14 +10190,14 @@ int game::getGamePosFromDPID(unsigned long dpid) const
 VA(0x004cec50, 0x3E)
 DC_ADDRESS(0x0bc2b8, 0x46)
 MAC_ADDRESS(0x0e6f60, 0x64)
-bool game::isLastHuman(int gamePos) const
+bool game::IsLastHuman(int gamePos) const
 {
     int i = gamePos + 1;
 
     if (i >= kNumPlayers)
         return true;
     do {
-        if (isHuman(i))
+        if (IsHuman(i))
             return false;
     } while (++i < kNumPlayers);
     return true;
@@ -10206,7 +10206,7 @@ bool game::isLastHuman(int gamePos) const
 VA(0x004cec90, 0x18)
 DC_ADDRESS(0x0bc300, 0x20)
 MAC_ADDRESS(0x0e6fc4, 0x30)
-bool game::isMultiplayer() const
+bool game::IsMultiplayer() const
 {
     if (gbRemoteOn || iMPNetProtocol == MP_HOTSEAT)
         return true;
@@ -10219,12 +10219,12 @@ void game::resetGame(int difficulty, int campaignMap,
                      NewSMapHeader* defaultMapHeader)
 {
     for (int playerIndex = 0; playerIndex < kNumPlayers; ++playerIndex)
-        gpGame->player[playerIndex].init();
+        gpGame->player[playerIndex].Init();
 
     sSetup.bThisFileInitialized = 0;
     gbGameOver = 0;
     g_buildAllBuildings = 0;
-    setupOrigData();
+    SetupOrigData();
     InitNewGame(difficulty, campaignMap, defaultMapHeader, NULL);
     g_turnDuration.Clear();
     gbThisNetGotAdventureControl = 0;
@@ -10307,9 +10307,9 @@ MAC_COMPGEN_ADDRESS(0x0e96d4, 0x64, VECTOR_DTOR, TRumour)
 
 VA_COMPGEN(0x004cf800, 0x67, BITSET_REFERENCE_ASSIGN, Bitset5)
 
-// Retail's only caller is randomizeEvents' witch-hut arm (call at
+// Retail's only caller is RandomizeEvents' witch-hut arm (call at
 // 0x4c2083). This build expands that constructor there (and calls _Tidy),
-// so no body is emitted and the row stays unpaired until randomizeEvents'
+// so no body is emitted and the row stays unpaired until RandomizeEvents'
 // inline budget is recovered (see the notes beside it).
 VA_COMPGEN(0x004cf870, 0x53, BITSET_CTOR, Bitset28)
 
@@ -10446,25 +10446,25 @@ VA_COMPGEN(0x004d4fc0, 0x31, VECTOR_UFILL, generator)
 
 VA_COMPGEN(0x004d5000, 0xCB, BITSET_XRAN, Bitset128)
 
-// Mac retains the three contiguous-element loadVector specializations.
-// game::load calls the point body four times, then the long and university
+// Mac retains the three contiguous-element load_vector specializations.
+// game::Load calls the point body four times, then the long and university
 // bodies once each; Windows expands these calls in its caller.
 #if 0  // @carcass -- claim-only template instances
 
 MAC_ADDRESS(0x0e7688, 0x9c)
-bool loadVector(TAbstractFile* infile, std::vector<type_point>& destVector)
+bool load_vector(TAbstractFile* infile, std::vector<type_point>& destVector)
 {
     // @stub
 }
 
 MAC_ADDRESS(0x0e7724, 0xa0)
-bool loadVector(TAbstractFile* infile, std::vector<long>& destVector)
+bool load_vector(TAbstractFile* infile, std::vector<long>& destVector)
 {
     // @stub
 }
 
 MAC_ADDRESS(0x0e77c4, 0x9c)
-bool loadVector(TAbstractFile* infile,
+bool load_vector(TAbstractFile* infile,
                 std::vector<type_university>& destVector)
 {
     // @stub
@@ -10472,19 +10472,19 @@ bool loadVector(TAbstractFile* infile,
 
 // This body calls generator::load at 0xca1a4 for every element.
 MAC_ADDRESS(0x0e7a34, 0xbc)
-bool loadObjectVector(TAbstractFile* infile,
+bool load_object_vector(TAbstractFile* infile,
                       std::vector<generator>& destVector)
 {
     // @stub
 }
 #endif
 
-// Retained instantiation of the canonical loadObjectVector template above.
+// Retained instantiation of the canonical load_object_vector template above.
 #if 0  // @carcass -- claim-only template instance
 
 VA(0x004d2870, 0x24D)
 MAC_ADDRESS(0x0e7af0, 0xbc)
-bool loadObjectVector(TAbstractFile* infile,
+bool load_object_vector(TAbstractFile* infile,
                       std::vector<type_creature_bank>& destVector)
 {
     // @stub
@@ -10494,42 +10494,42 @@ bool loadObjectVector(TAbstractFile* infile,
 // The retained template instances share the active definitions above.
 #if 0  // @carcass -- claim-only template instances
 
-MAC_ADDRESS(0x0e7494, 0xbc)  // game::save generatorPool; elements call generator::save
-bool saveObjectVector(TAbstractFile* outfile, std::vector<generator>& srcVector)
+MAC_ADDRESS(0x0e7494, 0xbc)  // game::Save generatorPool; elements call generator::save
+bool save_object_vector(TAbstractFile* outfile, std::vector<generator>& srcVector)
 {
     // @stub
 }
 
 VA(0x004d2ac0, 0x60)
 MAC_ADDRESS(0x0e7550, 0x9c)  // point instance; retail folds long here
-bool saveVector(TAbstractFile* outfile, std::vector<type_point>& srcVector)
+bool save_vector(TAbstractFile* outfile, std::vector<type_point>& srcVector)
 {
     // @stub
 }
 
 MAC_ADDRESS(0x0e75ec, 0x9c)  // type_creature_bank artifact tail
-bool loadVector(TAbstractFile* infile, std::vector<TArtifact>& destVector)
+bool load_vector(TAbstractFile* infile, std::vector<TArtifact>& destVector)
 {
     // @stub
 }
 
 MAC_ADDRESS(0x0e7860, 0x9c)  // type_creature_bank artifact tail
-bool saveVector(TAbstractFile* outfile, std::vector<TArtifact>& srcVector)
+bool save_vector(TAbstractFile* outfile, std::vector<TArtifact>& srcVector)
 {
     // @stub
 }
 
-// Mac keeps the long-vector writer separate at game::save 0xd439c;
+// Mac keeps the long-vector writer separate at game::Save 0xd439c;
 // retail folds it into the point-vector body above.
 MAC_ADDRESS(0x0e78fc, 0x9c)
-bool saveVector(TAbstractFile* outfile, std::vector<long>& srcVector)
+bool save_vector(TAbstractFile* outfile, std::vector<long>& srcVector)
 {
     // @stub
 }
 
 VA(0x004d2b20, 0x60)
 MAC_ADDRESS(0x0e7998, 0x9c)  // university stride and sole Save call
-bool saveVector(TAbstractFile* outfile, std::vector<type_university>& srcVector)
+bool save_vector(TAbstractFile* outfile, std::vector<type_university>& srcVector)
 {
     // @stub
 }
@@ -10539,7 +10539,7 @@ bool saveVector(TAbstractFile* outfile, std::vector<type_university>& srcVector)
 
 VA(0x004d2b80, 0x102)
 MAC_ADDRESS(0x0e7bac, 0xbc)
-bool saveObjectVector(TAbstractFile* outfile,
+bool save_object_vector(TAbstractFile* outfile,
                       std::vector<type_creature_bank>& srcVector)
 {
     // @stub
@@ -10549,7 +10549,7 @@ bool saveObjectVector(TAbstractFile* outfile,
 // Original: game::GetLastHuman; game.cpp:11869
 DC_ADDRESS(0x0bc320, 0x64)
 MAC_ADDRESS(0x0e6ff4, 0x60)
-int game::getLastHuman() const
+int game::GetLastHuman() const
 {
     for (int i = kNumPlayers - 1; i >= 0; --i) {
         if (player[i].IsHuman())

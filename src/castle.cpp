@@ -105,7 +105,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     msg.id = MESSAGE_WIDGET;
     msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
     msg.codeY = 0;
-    msg.extra = gpGame->getLocalPlayerGamePos();
+    msg.extra = gpGame->GetLocalPlayerGamePos();
     g_castleWindow->BroadcastMessage(msg);
 
     for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
@@ -388,7 +388,7 @@ int THallWindow::windowHandler(message& msg)
             case DWELLING_4_UPG_ID:
             case DWELLING_5_UPG_ID:
             case DWELLING_6_UPG_ID:
-                if (gpGame->townAlreadyBuiltOn(gpTownManager->currTown->id)) {
+                if (gpGame->TownAlreadyBuiltOn(gpTownManager->currTown->id)) {
                     // Dreamcast castle.cpp:654 names TTextResource::operator[].
                     strcpy(gText, (*g_generalText)[GENERAL_TEXT_TOWN_ALREADY_BUILT_THIS_TURN]);
                 } else if (gpTownManager->currTown->HasBuilding(building, false)) {
@@ -396,7 +396,7 @@ int THallWindow::windowHandler(message& msg)
                             GetBuildingName(gpTownManager->currTown->townType, building));
                 } else if (!(gpTownManager->canBuildMask & bitNumber[building])) {
                     if (building == HALL_CAPITOL_ID) {
-                        if (gpGame->player[gpTownManager->currTown->playerOwner].hasCapitol()) {
+                        if (gpGame->player[gpTownManager->currTown->playerOwner].HasCapitol()) {
                             strcpy(gText, g_hallInfo[0]);
                             break;
                         }

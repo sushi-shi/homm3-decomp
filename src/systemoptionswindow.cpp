@@ -56,7 +56,7 @@ TSystemOptionsWindow::TSystemOptionsWindow()
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 481, 487, BACKGROUND_ID, "SysOpBck.pcx", 0x800);
-    backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+    backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     Widgets.push_back(new button(246, 298, 100, 48,
@@ -319,7 +319,7 @@ void TSystemOptionsWindow::DoModal()
     if (bPrefsChanged) {
         if (gbRemoteOn
                 && gConfig.QuickCombat != quickCombatSave) {
-            gpGame->getLocalPlayer()->quickCombat =
+            gpGame->GetLocalPlayer()->quickCombat =
                 gConfig.QuickCombat;
             CCombatTypeMsg msg(gConfig.QuickCombat);
             TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);

@@ -79,9 +79,9 @@ void game::InitNewGame(int difficulty, int campaignMap,
     if (mapHeader) {
         this->sMapHeader = *mapHeader;
     } else if (infile) {
-        this->sMapHeader.read(infile, campaignMap);
+        this->sMapHeader.Read(infile, campaignMap);
     } else {
-        this->sMapHeader.get(sSetup.m_path, sSetup.m_filename, campaignMap);
+        this->sMapHeader.Get(sSetup.m_path, sSetup.m_filename, campaignMap);
     }
 
     applyMapHeaderAvailability();
@@ -91,7 +91,7 @@ void game::InitNewGame(int difficulty, int campaignMap,
             && this->sMapHeader.iVersion != MAP_FORMAT_ARMAGEDDONS_BLADE)
         return;
 
-    setMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
+    SetMapSize(this->sMapHeader.Size, this->sMapHeader.Size);
 
     int slot;
     for (slot = 0; slot < kNumPlayers; slot++)
@@ -169,7 +169,7 @@ void game::GetLossConditionText(char* rText)
     if (loss.Type != -1) {
         switch (loss.Type) {
         case eLCLoseTown: {
-            town* targetTown = getTown(getTownId(
+            town* targetTown = GetTown(GetTownId(
                 loss.TownX, loss.TownY, loss.TownZ));
             const char* targetType;
             if (targetTown->IsCastle())
@@ -181,7 +181,7 @@ void game::GetLossConditionText(char* rText)
             break;
         }
         case eLCLoseHero: {
-            hero* targetHero = getHero(loss.HeroID);
+            hero* targetHero = GetHero(loss.HeroID);
             sprintf(rText, (*g_generalText)[GENERAL_TEXT_LOSS_CONDITION_LOSE_HERO_FORMAT], targetHero->name);
             break;
         }
@@ -210,7 +210,7 @@ void game::GetVictoryConditionText(char* rText)
     if (victory.Type != -1) {
         switch (victory.Type) {
         case eVCCaptureTown: {
-            town* targetTown = getTown(getTownId(
+            town* targetTown = GetTown(GetTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
             const char* targetType;
             if (targetTown->IsCastle())
@@ -222,7 +222,7 @@ void game::GetVictoryConditionText(char* rText)
             break;
         }
         case eVCDefeatHero: {
-            hero* targetHero = getHero(victory.HeroID);
+            hero* targetHero = GetHero(victory.HeroID);
             sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_DEFEAT_HERO_FORMAT], targetHero->name);
             break;
         }
@@ -239,7 +239,7 @@ void game::GetVictoryConditionText(char* rText)
                     gResourceNames[victory.ResourceType]);
             break;
         case eVCUpgradeTown: {
-            town* targetTown = getTown(getTownId(
+            town* targetTown = GetTown(GetTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
             sprintf(rText, (*g_generalText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->m_name.c_str());
             break;
@@ -248,7 +248,7 @@ void game::GetVictoryConditionText(char* rText)
             type_point townLoc(victory.TownX, victory.TownY, victory.TownZ);
             type_point anyTownLoc(-1, -1, -1);
             if (townLoc != anyTownLoc) {
-                town* targetTown = getTown(getTownId(
+                town* targetTown = GetTown(GetTownId(
                     victory.TownX, victory.TownY, victory.TownZ));
                 sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],
                         targetTown->m_name.c_str());
@@ -312,7 +312,7 @@ void game::GetVictoryConditionText(char* rText)
             strcpy(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_FLAG_MINES]);
             break;
         case eVCTransportArtifact: {
-            town* targetTown = getTown(getTownId(
+            town* targetTown = GetTown(GetTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
             sprintf(rText, (*g_generalText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],
                     akArtifactTraits[victory.ArtifactNum].m_name,

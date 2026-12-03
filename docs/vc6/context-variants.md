@@ -76,9 +76,9 @@ first budget test, turns H into O's exact bytes for 5 of the 21:
 
 | case | cost record set to its O value |
 | --- | --- |
-| customcampaign `SCampaign::completeCurrentMap` | `game::getHero` 41 |
+| customcampaign `SCampaign::completeCurrentMap` | `game::GetHero` 41 |
 | rmg `placeZoneTreasures`, `placeKeyTentGuard`, `assembleTreasureGroup` | `TRmgMap::getMapItem(int,int)` 41 |
-| victorylossconditions `CheckForArtifactWin` | `game::getHero` 41 and root 910 |
+| victorylossconditions `CheckForArtifactWin` | `game::GetHero` 41 and root 910 |
 
 A cost changes when the source of that callee, or of a declaration the
 function uses, changes. In customcampaign and victorylossconditions, the

@@ -264,7 +264,7 @@ A six-state family measured nineteen consumer TUs, yielding four reproduced
 objects. Const-byte is byte-flat; a byte reference loses four exact functions;
 promoted int/const-int temporaries lose nineteen. Direct reads improve nine
 callers, lower three non-exact callers (SetupThievesGuild, SetupDynamicStuff,
-perDay), and lose no exact caller. The full 68-TU checkpoint confirms the
+PerDay), and lose no exact caller. The full 68-TU checkpoint confirms the
 collateral and raises exact functions from 4036 to 4039. QuickHero improves
 96.8447% to 97.5654%, but forty follow-up index/coordinate states (eight objects)
 leave its remaining signed index induction unresolved. Inspect the canonical

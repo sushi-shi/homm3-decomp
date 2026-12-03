@@ -49,7 +49,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     Widgets.reserve(25);
 
     g_levelUpWindow = this;
-    if (gbRemoteOn && !g_currentPlayer->isLocalHuman())
+    if (gbRemoteOn && !g_currentPlayer->IsLocalHuman())
         giDialogTimeout = GameTime::Get() + 15000;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 

@@ -675,7 +675,7 @@ Original bugs and quirks marked:
 | `DrawGround` | the bottom border bounds `srcX` by `MAP_HEIGHT` |
 | `InsertSound`, `SetEnvironmentOrigin` | `m_touchedSounds` is a 32-bit mask indexed by sound ids up to 69; ids 32 and up alias lower bits |
 | `ComputeAdvNetControl` | the second seat walk advances before it tests: it skips the seat after the local one and tests the local seat last, so an enabled local human is always its result |
-| `SetInitialMapOrigin` | quirk: the last arm re-tests `isLocalHuman`, which is false there |
+| `SetInitialMapOrigin` | quirk: the last arm re-tests `IsLocalHuman`, which is false there |
 | `DoSystemOptions` | quirk: the remobilization is repeated |
 
 Rejected probe: `TrimLoopingSounds` with `soundId > invalid_sound`
@@ -743,7 +743,7 @@ fast build per image: game 4757/4830, h3maped 6212/6271, h3ccmped
 prints 0 for all three. The cleanliness board is unchanged (casts to enum
 types 32, reinterpret_casts 24, .cpp-local enums 48).
 
-## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to game::save)
+## Batch 11 (advmgr's remaining ranges, cspriteframe, game.cpp to game::Save)
 
 advmgr: the three ranges the batch-10 audit had not read line by line
 (330-600, 2640-3344, 3690-6992) are read; the whole file now has a
@@ -782,30 +782,30 @@ static or declaration was added, removed, renamed or moved.
 
 game.cpp, from the top to line 3100 (data and constants, generator, the
 pool loaders and savers, playerData, puzzle pieces, boats, the hero pickers, the
-string, rumour and vector serializers, setupShipyards, SavedGameHeader,
-`game::load`, `SGameSetupOptions`, up to the body of the `game::save`
-lever). The rest is not read. `loadMap`, `randomizeEvents`,
-`readMapPlayerSlot`, `validateVictoryLossConditions` (non-exact) and
-`transmitSaveGame` (CUR 99.98) lie beyond that line; the `volatile` lever
-in `setupPuzzlePieces` is untouched.
+string, rumour and vector serializers, setup_shipyards, SavedGameHeader,
+`game::Load`, `SGameSetupOptions`, up to the body of the `game::Save`
+lever). The rest is not read. `LoadMap`, `RandomizeEvents`,
+`readMapPlayerSlot`, `ValidateVictoryLossConditions` (non-exact) and
+`TransmitSaveGame` (CUR 99.98) lie beyond that line; the `volatile` lever
+in `SetupPuzzlePieces` is untouched.
 - `g_monType` spells its twelve creatures (the compiled object carries the
-  same twelve bytes); `generator::grow` tests `CREATURE_NONE`;
-  `playerData::addGarrisonHero` returns `false`/`true`.
+  same twelve bytes); `generator::Grow` tests `CREATURE_NONE`;
+  `playerData::add_garrison_hero` returns `false`/`true`.
 - Bug marks: `SGameSetupOptions::save` writes `m_color` twice and never
   `m_handicap` (retail pushes `this` and 8 twice), and `load` mirrors it:
-  the handicaps are not saved. `loadSignPool`/`saveSignPool` carry the
+  the handicaps are not saved. `LoadSignPool`/`SaveSignPool` carry the
   sign count in a signed char, so more than 127 signs resize to a
   negative count on load.
-  `setupShipyards` bounds y by `MAP_WIDTH` and x by `MAP_HEIGHT`
-  (square maps). Quirks: `playerData::nextTown` reads
-  `g_currentPlayer`'s selected town; `SavedGameHeader::save` writes its 32
+  `setup_shipyards` bounds y by `MAP_WIDTH` and x by `MAP_HEIGHT`
+  (square maps). Quirks: `playerData::NextTown` reads
+  `g_currentPlayer`'s selected town; `SavedGameHeader::Save` writes its 32
   reserved bytes and the file-name buffer's tail uninitialised.
 - Notes: `applySavedGameHeader`'s note had a sentence cut in the middle;
   the hourglass note described a second global that is not there;
   the stale "RandomizeEvents residual (87.01%)" block above the
   black-box constants is gone and its failed probes sit in that
-  function's note; `calculateProduction`, `playerData::save` and
-  `getNewHeroId` lose residual scores of functions that are exact now
+  function's note; `calculate_production`, `playerData::save` and
+  `GetNewHeroId` lose residual scores of functions that are exact now
   (`save`'s note names `writePackedBits`, which owns the statements it
   described).
 - Not applied: the file constants that copy header values
@@ -841,7 +841,7 @@ Proposals for lane A (headers, enum and constant names):
    3 in Complete). It indexes `g_gameContextFeatures` and
    `g_resourceArchiveContexts`, is sent as `CNetPlayerInfo::m_version`,
    rejects AB-format maps under value 2 (game.h), and in
-   `game::getNewHeroId` value 2 keeps Conflux heroes out of other towns'
+   `game::GetNewHeroId` value 2 keeps Conflux heroes out of other towns'
    pools. `EVideoGameState` (1..3, named after two video uses) and
    `SINGLE_SELECTION_CONTEXT_1..3` are the same domain.
 
@@ -859,7 +859,7 @@ buffer on a short read or write; the rumour serializers test the
 with `random(1, 0) - 1` when no hero is free; the black-market count is a
 signed char like the sign count.
 
-Remaining for this lane: game.cpp from `game::save` (line 3101); the shared sources
+Remaining for this lane: game.cpp from `game::Save` (line 3101); the shared sources
 resourcemanager, herodefs, artifact, objecttype (textresource, spelldefs
 and creaturetype have a recorded read by the first lane); rmg* and
 victor*; the final consistency pass.
@@ -872,27 +872,27 @@ take an existing enumerator for the same literal; nothing that could alter
 its bytes is touched. The four game.cpp bodies edited that way keep their
 scores to the last digit (below).
 
-game.cpp, from `game::save` (line 3101) to the end; the whole file is now
-read. `game::save` (lever) and `transmitSaveGame` (CUR below MAX in the
+game.cpp, from `game::Save` (line 3101) to the end; the whole file is now
+read. `game::Save` (lever) and `TransmitSaveGame` (CUR below MAX in the
 previous batch's builds) received comments only.
 
 - Bug marks:
-  - `setCannedRumour` takes the text by the roll (1..available), not by the
+  - `SetCannedRumour` takes the text by the roll (1..available), not by the
     slot it marks: row 0 is never told, a roll of 256 reads one past the
     256-row table, and the used marks do not follow the rumours shown. Its
     locals now carry Dreamcast's names (`numValidRumours`, `x`,
     `rumourIndex`), under which the bug reads as written.
-  - `setSpecialRumour`'s grail direction tests `m_ultimateArtifactX` in every
+  - `SetSpecialRumour`'s grail direction tests `m_ultimateArtifactX` in every
     arm and never reads y; only north-west, south-east and centre can be
     told (seerhut.cpp's monster direction chain is the intended shape).
-  - `perMonth` scans y by the width and x by the height, and its dwelling
+  - `PerMonth` scans y by the width and x by the height, and its dwelling
     loop runs `j <= 14`, one past the fourteen slots (harmless: building id
     44 does not exist).
-  - `randomizeHolyGrail` bounds y by `MAP_WIDTH`; with no diggable cell it
+  - `RandomizeHolyGrail` bounds y by `MAP_WIDTH`; with no diggable cell it
     rolls `random(0, -1)` on a flipped level.
-  - `getNewHero` returns `HERO_COUNT` when no hero of the class is free;
-    `setWeeklyRecruits` tests for -1.
-  - `createTownHeroes`: the campaign arm and the plain arm are the same call.
+  - `get_new_hero` returns `HERO_COUNT` when no hero of the class is free;
+    `set_weekly_recruits` tests for -1.
+  - `CreateTownHeroes`: the campaign arm and the plain arm are the same call.
 - Names in exact functions: `heroIdNone`, `ARTIFACT_NONE`,
   `VICTORY_CONDITION_NONE`, `hero::HERO_AVAILABILITY_TAVERN_POOL` (the 0x40
   and 64 stores into `m_heroAvailability`), `NET_MESSAGE_RECIPIENT_ALL`
@@ -901,18 +901,18 @@ previous batch's builds) received comments only.
   the three teleporter cell types, the `TAdventureMapWindow` button ids in
   `setComputerScreenWidgetsEnabled`, `1 << eTerrainWater` and
   `1 << eTerrainSubterranean` for two cartographer masks, `false`/`true`
-  in `getRandomLith`.
+  in `get_random_lith`.
 - Names in non-exact bodies (CUR equal to MAX before and after):
-  `randomizeEvents` 93.691956 and `randomizeTomb`, which it expands (the
+  `RandomizeEvents` 93.691956 and `randomize_tomb`, which it expands (the
   artifact class bits, `ARTIFACT_NONE`, `CREATURE_TROGLODYTE`, `MB_OK`);
-  `loadMap` 99.98594 (`SPELL_FLAG_DISABLED_BY_DEFAULT`); `readMapPlayerSlot`
-  96.58685 (`heroIdNone`); `validateVictoryLossConditions` 98.162964
+  `LoadMap` 99.98594 (`SPELL_FLAG_DISABLED_BY_DEFAULT`); `readMapPlayerSlot`
+  96.58685 (`heroIdNone`); `ValidateVictoryLossConditions` 98.162964
   (`VICTORY_CONDITION_NONE`, four stores).
-- Notes: stale field spellings (`f_1f698`, `field_1f644`) in `game::save`
-  and `getRandomMonster`; `NewSMapHeader::load`'s "Residual (98.41%)"
+- Notes: stale field spellings (`f_1f698`, `field_1f644`) in `game::Save`
+  and `GetRandomMonster`; `NewSMapHeader::Load`'s "Residual (98.41%)"
   sentence (the function is exact); evidence comments that sat between the
   address lines and the signature moved above them (`viewArmy`,
-  `computeDailyGold`, `perDay`, `transmitSaveGame`); detached paragraphs
+  `ComputeDailyGold`, `PerDay`, `TransmitSaveGame`); detached paragraphs
   joined to their functions.
 - Not applied: `std::fill_n(m_playerDisabled, 8, false)` (an enumerator
   changes `fill_n`'s deduced count type); `m_legalAlignments &= 0xfeff`
@@ -921,14 +921,14 @@ previous batch's builds) received comments only.
   radii 3/5/20, `m_ultimateRadius = 0x7f`, the 9/8 grail view offsets,
   `g_newTurn[0..7]`, the 256 rumours and the eight lith colours (no names);
   `m_heroId == -1` in the two condition records (`int` fields);
-  `m_armies[i] = -1` in `setRandomHeroArmies` (consistency pass).
+  `m_armies[i] = -1` in `SetRandomHeroArmies` (consistency pass).
 - Seen, not marked: `nextPlayer` counts `humans` and never reads it;
-  `readString` leaks its buffer on a short read; `giveTimeEventReward`'s
-  `j <= GOLD` is always true; `transmitSaveGame`'s single-recipient abort
+  `readString` leaks its buffer on a short read; `GiveTimeEventReward`'s
+  `j <= GOLD` is always true; `TransmitSaveGame`'s single-recipient abort
   returns without `delete[] data` and never destroys its main message;
-  `receiveSaveGame`'s dropped-player return leaks both buffers and a failed
-  open still writes; `getRandomArtifactId`'s recursion has no floor;
-  `processOnMapTowns` converts a random town's cell twice.
+  `ReceiveSaveGame`'s dropped-player return leaks both buffers and a failed
+  open still writes; `GetRandomArtifactId`'s recursion has no floor;
+  `ProcessOnMapTowns` converts a random town's cell twice.
 
 Shared sources (compiled by the editor images). Read whole:
 resourcemanager.cpp, artifact.cpp, objecttype.cpp and herodefs.cpp (its two
@@ -973,7 +973,7 @@ error codes, no names here), `_llseek` origins 0 and 2, `biBitCount == 1`
 beside `victorMonochrome` uses.
 
 Proposals for lane A:
-1. `perMonth`'s local `numcreaturemonthcreatures` is Dreamcast's
+1. `PerMonth`'s local `numcreaturemonthcreatures` is Dreamcast's
    `NUM_CREATURE_MONTH_CREATURES` (CodeView local constant of
    `game::PerMonth`).
 2. Hero id 45 has three names (`g_campaignArmyOverrideHero` in game.cpp,
@@ -981,11 +981,11 @@ Proposals for lane A:
    victorylossconditions.cpp) and a literal `getHero(45)` in `newMap`;
    Dreamcast's `THeroID::eHeroSolmyr` is the id.
 3. `g_savedHeroNone` (0xff) also tests the victory and loss type bytes in
-   `NewSMapHeader::read` and `load`: a "no condition" sentinel, not a hero.
-4. There is no `LOSS_CONDITION_NONE` (-1): `validateVictoryLossConditions`
-   (three stores), `NewSMapHeader::save` and the record's constructor
+   `NewSMapHeader::Read` and `load`: a "no condition" sentinel, not a hero.
+4. There is no `LOSS_CONDITION_NONE` (-1): `ValidateVictoryLossConditions`
+   (three stores), `NewSMapHeader::Save` and the record's constructor
    spell -1 beside `VICTORY_CONDITION_NONE`.
-5. `MonsterInfo::m_unused27` (mapcell.h) is used: `perWeek` keeps the
+5. `MonsterInfo::m_unused27` (mapcell.h) is used: `PerWeek` keeps the
    sixteenths of the weekly growth in it (`count = (m_qty << 4) + it`).
 6. `TArtifact` lacks 41 of 144 ids, among them 138 (game.cpp's
    `g_artifactWizardsWellId`), 140 and the disabled 141..143; with them
@@ -994,7 +994,7 @@ Proposals for lane A:
    cannot see; `THeroClassTraits::m_foundInTownType[9]` is
    `TOWN_TYPE_COUNT`.
 8. `g_mapHeaderPlayerCount` walks `m_players` in `nextPlayer`, and
-   `g_monthCreatureRollMax` bounds the month-name roll in `perMonth`: both
+   `g_monthCreatureRollMax` bounds the month-name roll in `PerMonth`: both
    constants are used outside the role their names give.
 
 Remaining for this lane: rmg.cpp and rmg_terrain.cpp (not read); the final
@@ -1212,7 +1212,7 @@ site), `EMagicTerrain` (above).
 Comment sweep of the batch 1-12 files: every comment that gives a score
 was matched against the function it sits on. Two present-tense residuals on
 exact functions were reworded (philai `GetTurnAIVars`, game
-`transmitSaveGame`). The rest are probe records, lever notes or describe
+`TransmitSaveGame`). The rest are probe records, lever notes or describe
 functions still below 100, and stay. No comment names a constant or
 enumerator that lane A retired.
 

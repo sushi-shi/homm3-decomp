@@ -133,7 +133,7 @@ public:
     unsigned long never_flee : 1;
     unsigned long dont_grow : 1;
     unsigned long index : 8;
-    // The weekly growth's fraction in sixteenths of a creature: perWeek
+    // The weekly growth's fraction in sixteenths of a creature: PerWeek
     // grows (m_qty << 4) + this by a tenth and keeps the low four bits.
     unsigned long m_growthRemainder : 4;
     unsigned long custom : 1;

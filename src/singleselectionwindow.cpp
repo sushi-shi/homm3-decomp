@@ -705,27 +705,27 @@ static inline unsigned char HasRandomHero(int gamePos)
 MAC_ADDRESS(0x16e420, 0x100)
 unsigned char GameSelectionHeadersStruct::read(TAbstractFile* infile)
 {
-    m_header.load(infile, 42);
+    m_header.Load(infile, 42);
     infile->read(&m_setup, sizeof(m_setup));
     infile->read(&m_wasHuman, sizeof(m_wasHuman));
     infile->read(&m_heroAvailability, sizeof(m_heroAvailability));
     infile->read(&m_title, sizeof(m_title));
     infile->read(&m_description, sizeof(m_description));
     infile->read(&m_fileTime, sizeof(m_fileTime));
-    return !m_saved.load(infile);
+    return !m_saved.Load(infile);
 }
 
 MAC_ADDRESS(0x16e520, 0xfc)
 unsigned char GameSelectionHeadersStruct::write(TAbstractFile* outfile)
 {
-    m_header.save(outfile);
+    m_header.Save(outfile);
     outfile->write(&m_setup, sizeof(m_setup));
     outfile->write(&m_wasHuman, sizeof(m_wasHuman));
     outfile->write(&m_heroAvailability, sizeof(m_heroAvailability));
     outfile->write(&m_title, sizeof(m_title));
     outfile->write(&m_description, sizeof(m_description));
     outfile->write(&m_fileTime, sizeof(m_fileTime));
-    return !m_saved.save(outfile);
+    return !m_saved.Save(outfile);
 }
 
 VA(0x00577880, 0xC2)
@@ -760,14 +760,14 @@ VA(0x00577A10, 0x1A)
 MAC_ADDRESS(0x16e748, 0x38)
 unsigned char CNewMapHeaderInfoMsg::read(TAbstractFile* infile)
 {
-    return !m_mapHeader.load(infile, 42);
+    return !m_mapHeader.Load(infile, 42);
 }
 
 VA(0x00577A30, 0x18)
 MAC_ADDRESS(0x16e780, 0x34)
 unsigned char CNewMapHeaderInfoMsg::write(TAbstractFile* outfile) const
 {
-    return !const_cast<NewSMapHeader&>(m_mapHeader).save(outfile);
+    return !const_cast<NewSMapHeader&>(m_mapHeader).Save(outfile);
 }
 
 // E:\gamedcs\singleselectionwindow.cpp:429
@@ -1162,7 +1162,7 @@ DATA(0x0069fda0) unsigned char notifyNoSaved;
 // The eight-seat table SetHumanSlot consults in network load mode before
 // the plain unassigned fill.
 // DC publishes g_wasHuman as an int array (segment 3, offset 0x1704c).
-// game::load also restores this table from SavedGameHeader::m_humanPlayer;
+// game::Load also restores this table from SavedGameHeader::m_humanPlayer;
 // its 0x4bcda0+0x1bf copy rules out the former file-static declaration.
 DATA(0x0069fda4) int g_wasHuman[kNumPlayers];
 // DC's `campaignMode` byte survives as this Complete cell.  The
@@ -2110,7 +2110,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
     int i;
     if (!saveGameMode) {
         for (i = 0; i < kNumPlayers; ++i)
-            gpGame->player[i].init();
+            gpGame->player[i].Init();
     }
 
     Widgets.reserve(111);
@@ -3051,7 +3051,7 @@ void TSingleSelectionWindow::SetupLoadGameMode()
         if (IsHost()) {
             SetNewPlayerSlot(&g_thisNetPlayerInfo);
         } else {
-            gpGame->setupOrigData();
+            gpGame->SetupOrigData();
             scenarioOptionsStarted = 1;
             if (chatShowing)
                 GetWidget(179)->hide();
@@ -3113,7 +3113,7 @@ void TSingleSelectionWindow::SetupNewGameMode()
         if (IsHost()) {
             SetNewPlayerSlot(&g_thisNetPlayerInfo);
         } else {
-            gpGame->setupOrigData();
+            gpGame->SetupOrigData();
             scenarioOptionsStarted = 1;
             if (chatShowing)
                 GetWidget(179)->hide();
@@ -3295,7 +3295,7 @@ void TSingleSelectionWindow::rebuildRandomMapPlayerSetup()
 {
     int i;
 
-    gpGame->setupOrigData();
+    gpGame->SetupOrigData();
 
     NewSMapHeader header;
     header.m_lossCondition.Type = eLCNone;
@@ -3439,7 +3439,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
         if (IsHost() || saveGameMode)
             GetHeaders(&m_headersA);
         else
-            gpGame->setupOrigData();
+            gpGame->SetupOrigData();
         scenarioOptionsStarted = 1;
         StopMouseThread();
     }
@@ -4117,7 +4117,7 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHe
     gpGame->sSetup.bThisFileInitialized = 0;
 
     if (!saveGameMode)
-        gpGame->setupOrigData();
+        gpGame->SetupOrigData();
 
     const SGameSetupOptions* setup;
     if (!loadMode && !saveGameMode) {
@@ -4127,7 +4127,7 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHe
         header->m_header = gpGame->sMapHeader;
         setup = &gpGame->sSetup;
     } else {
-        gameFileProblem = header->m_saved.load(NULL);
+        gameFileProblem = header->m_saved.Load(NULL);
         if (gameFileProblem)
             return 1;
         header->m_header = header->m_saved.m_mapHeader;
@@ -4221,7 +4221,7 @@ int TSingleSelectionWindow::GetHeader(char* dir, char* filename, GameSelectionHe
 // body agrees in all 80 instructions and shows no further call in the tail
 // (CodeWarrior expands such wrappers without a trace). Brace or declaration
 // corrections cannot stand in for them: the caller is below the 1000 floor,
-// and the costs of applyHeaderToGame (122) and assignData (64) are fixed by
+// and the costs of applyHeaderToGame (122) and AssignData (64) are fixed by
 // rebuildRandomMapPlayerSetup's exact decisions (67 refuses the first assign
 // there, 134 accepts the second).
 
@@ -4235,7 +4235,7 @@ void TSingleSelectionWindow::applyHeaderToGame(
     gpGame->sSetup = header->m_setup;
     memcpy(gpGame->heroAllocInfo, header->m_heroAvailability,
            sizeof(header->m_heroAvailability));
-    gpGame->sMapHeader.assignData(&header->m_header, header->m_title,
+    gpGame->sMapHeader.AssignData(&header->m_header, header->m_title,
                                  header->m_description);
     gpGame->sSetup.turnDuration = static_cast<signed char>(durationIndex);
     gpGame->sSetup.difficulty = static_cast<signed char>(lastDiff);
@@ -4296,9 +4296,9 @@ void TSingleSelectionWindow::UpdateGameVars()
 
     // Retail inlines less of applyHeaderToGame than this model: both random-
     // arm string assigns and the selected arm's _Eos stay calls. Spelling
-    // assignData's base copy as `CMapHeaderData::operator=(*data)` raises this
+    // AssignData's base copy as `CMapHeaderData::operator=(*data)` raises this
     // to 82.86% (selected arm exact) but perturbs string COMDATs in TUs that
-    // never call assignData (seerhut, adventuremapwindow), so it is rejected.
+    // never call AssignData (seerhut, adventuremapwindow), so it is rejected.
     if (loadMode) {
         // SetText can run widget code; retail resolves this row afterwards.
         GameSelectionHeadersStruct& loaded = SelectionHeaders[currentMap];
@@ -4994,7 +4994,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
         flagBack->Restore(0);
 
     if (saveGameMode) {
-        playerPos = gpGame->getLocalPlayerGamePos();
+        playerPos = gpGame->GetLocalPlayerGamePos();
     } else {
         player = GetThisPlayer();
         if (!player)
@@ -5014,7 +5014,7 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
 
-        if (gpGame->onSameTeam(i, playerPos)) {
+        if (gpGame->OnSameTeam(i, playerPos)) {
             flag = GetWidget(allyCount + 112);
             flag->send_message(widget::WIDGET_SET_STATUS,
                                widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
@@ -6334,14 +6334,14 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
             if (!pPlayer)
                 pPlayer = m_players.GetCompPlayerInPos(i);
             if (pPlayer && pPlayer->IsHuman()) {
-                gpGame->player[i].assignNetInfo(pPlayer);
+                gpGame->player[i].AssignNetInfo(pPlayer);
                 if (iMPNetProtocol == MP_HOTSEAT) {
                     gpGame->player[i].isLocal = 1;
                     gpGame->player[i].isHuman = 1;
                 }
                 ++giNumHumanPlayers;
             } else {
-                gpGame->player[i].clearNetInfo();
+                gpGame->player[i].ClearNetInfo();
             }
         }
         if (iMPNetProtocol != MP_HOTSEAT) {
@@ -6393,7 +6393,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
     }
 
     if (updateCurPlayer)
-        gpGame->setupFirstPlayer();
+        gpGame->SetupFirstPlayer();
 
     if (iMPNetProtocol == MP_HOTSEAT) {
         giCurWatchPlayer = g_netLocalGamePos;
@@ -6402,7 +6402,7 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
         giCurWatchPlayer = giThisGamePos;
         g_mapVisibilityBit = 1 << giThisGamePos;
     }
-    bShowIt = gpGame->isLocalHuman(g_netLocalGamePos);
+    bShowIt = gpGame->IsLocalHuman(g_netLocalGamePos);
 }
 
 VA(0x005887a0, 0x9ED)
@@ -6845,7 +6845,7 @@ bool TSingleSelectionWindow::OnNewMapHeaderInfo(CNetMsg* pNetMsg)
 {
     CNewMapHeaderInfoMsg msg;
     msg.readMessage(pNetMsg);
-    gpGame->setupOrigData();
+    gpGame->SetupOrigData();
     return true;
 }
 
@@ -6938,7 +6938,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     UpdatePlayerPositions(false);
 
-    int returnValue = gpGame->receiveSaveGame(
+    int returnValue = gpGame->ReceiveSaveGame(
         msg->m_fileSize, msg->m_fullGameCRC, msg->m_from,
         0, msg->m_isDiff);
     if (!returnValue) {
@@ -6956,8 +6956,8 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
     // Loads the received RMT%sRC.BIN file named in the preferences, then
     // saves the original-game snapshot as orig.dat, as
     // advManager::LoadRemote does.
-    gpGame->loadGame(gConfig.cCurRemoteReceive, 0, 1);
-    gpGame->saveGame(
+    gpGame->LoadGame(gConfig.cCurRemoteReceive, 0, 1);
+    gpGame->SaveGame(
         DATA_COMPGEN(0x00660410, remoteOriginalSaveName, "orig.dat"),
         false, false, false, true);
 
@@ -7774,7 +7774,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
     WeekType weekType = giWeekType;
     int weekTypeExtra = giWeekTypeExtra;
 
-    gpGame->loadGame(gpGame->sSetup.m_filename, 0, 0);
+    gpGame->LoadGame(gpGame->sSetup.m_filename, 0, 0);
 
     giMonthType = monthType;
     giMonthTypeExtra = monthTypeExtra;
@@ -7799,7 +7799,7 @@ bool TSingleSelectionWindow::BeginSavedGame()
     if (gbRemoteOn) {
         SendPlayerPositions(0);
         g_playerTurn = g_netLocalGamePos;
-        if (!gpGame->transmitSaveGame(0x7f, 0, false, true)) {
+        if (!gpGame->TransmitSaveGame(0x7f, 0, false, true)) {
             return 0;
         }
     }
@@ -7826,7 +7826,7 @@ bool TSingleSelectionWindow::BeginNewGame()
     else
         gameVersionClass = m_commonGameContext == GAME_CONTEXT_AB;
 
-    gpGame->setMapSize(gpGame->sMapHeader.Size, gpGame->sMapHeader.Size);
+    gpGame->SetMapSize(gpGame->sMapHeader.Size, gpGame->sMapHeader.Size);
     UpdateTurnDuration();
     UpdatePlayerPositions(true);
     IncProgressBar(true);
@@ -7836,7 +7836,7 @@ bool TSingleSelectionWindow::BeginNewGame()
         TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
     }
 
-    gpGame->setupOrigData();
+    gpGame->SetupOrigData();
     IncProgressBar(true);
 
     strcpy(gMapName, gpGame->sSetup.m_filename);
@@ -7847,7 +7847,7 @@ bool TSingleSelectionWindow::BeginNewGame()
             g_startingHeroOverrides[player->m_playerPos] =
                 THeroID(player->m_availableHeroes[player->m_heroIndex]);
     }
-    gpGame->newMap(gpGame->sSetup.m_path, gMapName, g_startingHeroOverrides,
+    gpGame->NewMap(gpGame->sSetup.m_path, gMapName, g_startingHeroOverrides,
                    gameVersionClass);
     IncProgressBar(true);
 
@@ -7859,7 +7859,7 @@ bool TSingleSelectionWindow::BeginNewGame()
         if (!SendPlayerPositions(0))
             return false;
         g_playerTurn = g_netLocalGamePos;
-        if (!gpGame->transmitSaveGame(0x7f, 0, false, true)) {
+        if (!gpGame->TransmitSaveGame(0x7f, 0, false, true)) {
             if (!g_playerDrop) {
                 return false;
             }

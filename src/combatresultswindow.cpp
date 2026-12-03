@@ -146,7 +146,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     Widgets.push_back(new bitmapBorder(
         0, 0, 470, 561, BACKGROUND_ID, "CPResult.pcx", 0x800));
     static_cast<bitmapBorder*>(Widgets.back())->SetPlayerPaletteColors(
-        gpGame->getLocalPlayerGamePos());
+        gpGame->GetLocalPlayerGamePos());
 
     Widgets.push_back(new textWidget(
         0, 290, 466, 100, (*g_generalText)[GENERAL_TEXT_BATTLEFIELD_CASUALTIES], "BigFont.fnt",

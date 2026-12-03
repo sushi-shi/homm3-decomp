@@ -808,7 +808,7 @@ show; the helper returns the complete factor including its additive one.
 
 ## Check loop entry and real operands before diagnosing register allocation
 
-`game::transmitSaveGame` (0x4cafd0) had matching branch counts but used a
+`game::TransmitSaveGame` (0x4cafd0) had matching branch counts but used a
 `do/while` where DC game.cpp:10382 tests `done` before entering the loop.
 Restoring `while (!done)` repairs the retail branch directions and cleanup
 placement. The combined null-message/timeout predicate at line 10391 is

@@ -472,7 +472,7 @@ void TViewArmyWindow::DoModal()
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
         GameTime::Get() + VIEW_ARMY_DELAY;
 
-    if (!g_currentPlayer->isLocalHuman()) {
+    if (!g_currentPlayer->IsLocalHuman()) {
         widget* action = GetWidget(UPGRADE_ID);
         if (action)
             action->enable(0);
@@ -708,7 +708,7 @@ void TViewArmyWindow::create_background_widget(const hero* this_hero)
     if (this_hero != NULL && this_hero->playerOwner >= 0) {
         plate->SetPlayerPaletteColors(this_hero->playerOwner);
     } else {
-        plate->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+        plate->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     }
     Widgets.push_back(plate);
 }

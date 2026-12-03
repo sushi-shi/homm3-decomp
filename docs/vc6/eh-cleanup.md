@@ -26,7 +26,7 @@ that a call we constant-fold is a call retail could throw from.
 
 ## Matching catch structure does not prove the try entry point
 
-PR #199 closes `game::newMap(const char*, ...)` at `0x004c0520` by moving
+PR #199 closes `game::NewMap(const char*, ...)` at `0x004c0520` by moving
 path-buffer construction before `try`. Only `TGzFile` construction, the
 stream-based `newMap` call and stream lifetime remain inside the typed
 `TOpenFailure` catch. The string operations, filename and helper calls are
@@ -56,11 +56,11 @@ VC6 comparison; editor scores are their committed ledgers, not new editor
 measurements. The inventory covers authored C++ `try` bodies in configured game
 and editor sources and headers. It excludes generated/runtime/STL exception
 machinery without an authored try body. The header-defined
-`SavedGameHeader::load` is already 100%.
+`SavedGameHeader::Load` is already 100%.
 
 | Image | Function | VA | MAX | Scope review |
 | --- | --- | --- | ---: | --- |
-| Game | `game::transmitSaveGame` | `0x004cafd0` | 97.4264% | Filename/preparation already precede the narrow `TGzFile` open/write catch; first instruction mismatch is later in transfer-init construction. |
+| Game | `game::TransmitSaveGame` | `0x004cafd0` | 97.4264% | Filename/preparation already precede the narrow `TGzFile` open/write catch; first instruction mismatch is later in transfer-init construction. |
 | Map editor | `TArtifactsDlg::_insertItem` | `0x00404e90` | 90.5556% | Nested catches roll back inserted list/slot state; recorded residual concerns component-iteration loop layout. |
 | Map editor | `ResourceManager::Open` | `0x004dbe40` | 99.9737% | Outer error conversion and inner archive cleanup have distinct scopes; the game copy is exact. No equivalent path-preparation error established. |
 | Campaign editor | `TCampaignScenarioMap::TCampaignScenarioMap` | `0x0040a1f0` | 99.9062% | Version preparation already precedes try; recorded residual is the stream wrapper's stack slot. |
@@ -68,7 +68,7 @@ machinery without an authored try body. The header-defined
 | Campaign editor | `TGzInflateBuf::TGzInflateBuf` | `0x00425700` | 93.4988% | Nested bool catches restore consumed magic bytes; buffer and zlib setup already precede them. Other image copies are exact. |
 | Campaign editor | `ResourceManager::Open` | `0x00444ea0` | 99.9737% | Same shared source as the map-editor row; no new scope fix claimed. |
 
-For `transmitSaveGame`, the fresh comparison has 122 matching CFG blocks,
+For `TransmitSaveGame`, the fresh comparison has 122 matching CFG blocks,
 63 matching branches, 101 matching call entries and 172 matching references.
 Its first difference is at caller offset `+0x31a`, in the later
 `CGameTransmitInitMsg` construction, rather than the compressed-file try block.
@@ -83,7 +83,7 @@ Targeted VC6 comparisons on 2026-11-03 measured the following six rows at 100%:
 
 | Image | Function | Recovered difference |
 | --- | --- | --- |
-| Game | `game::transmitSaveGame` | Dreamcast's `pConfirmMsg` initialization before the transfer-init message and named `iReturn`; both destroy-player messages are full-expression temporaries passed directly to the send call. |
+| Game | `game::TransmitSaveGame` | Dreamcast's `pConfirmMsg` initialization before the transfer-init message and named `iReturn`; both destroy-player messages are full-expression temporaries passed directly to the send call. |
 | Map editor | `TArtifactsDlg::_insertItem` | An explicit find/break/increment loop preserves the retail fall-through exit and back edge, with the existing iterator and predicate helpers. |
 | Map editor | `ResourceManager::Open` | The call at `Open+0x57` targets the 17-byte cdecl `std::_Construct<int>` at `0x004de4d0`; recover that linked copy's claim. |
 | Campaign editor | `ResourceManager::Open` | Placement incorrectly folded two archive finders referencing different members of the same table. Include relocation addends in folding identity to retain the table's proven extent. |

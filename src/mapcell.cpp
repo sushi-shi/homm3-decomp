@@ -32,7 +32,7 @@ void ExtraInfoUnion::SetCellVisited(short player)
         return;
 
     // DC mapcell.cpp:49 calls the canonical Game.h GetTeam member.
-    int team = gpGame->getTeam(player);
+    int team = gpGame->GetTeam(player);
 
     for (int x = 0; x < kNumPlayers; ++x) {
         if (gpGame->sMapHeader.teamInfo[x] == team)
@@ -351,7 +351,7 @@ NewmapCell* NewmapCell::get_trigger_cell()
 
     if (location.x < 0)
         return NULL;
-    return gpGame->getCell(location);
+    return gpGame->get_cell(location);
 }
 
 VA(0x004fcbd0, 0x5C)
@@ -360,11 +360,11 @@ MAC_ADDRESS(0x11e34c, 0x98)
 TAdventureObjectType NewmapCell::get_map_object() const
 {
     if (type == HERO) {
-        const hero* current_hero = gpGame->getHero(m_extraInfo);
+        const hero* current_hero = gpGame->GetHero(m_extraInfo);
         return current_hero->get_obscured_object();
     }
     if (type == BOAT) {
-        const boat* current_boat = gpGame->getBoat(m_extraInfo);
+        const boat* current_boat = gpGame->GetBoat(m_extraInfo);
         return current_boat->get_obscured_object();
     }
     return type;
@@ -376,9 +376,9 @@ MAC_ADDRESS(0x11e3e4, 0x70)
 unsigned long NewmapCell::get_map_extraInfo() const
 {
     if (type == HERO)
-        return gpGame->getHero(m_extraInfo)->get_obscured_extra_info();
+        return gpGame->GetHero(m_extraInfo)->get_obscured_extra_info();
     if (type == BOAT)
-        return gpGame->getBoat(m_extraInfo)->get_obscured_extra_info();
+        return gpGame->GetBoat(m_extraInfo)->get_obscured_extra_info();
     return m_extraInfo;
 }
 
@@ -389,11 +389,11 @@ MAC_ADDRESS(0x11e454, 0xc0)
 bool NewmapCell::cell_is_trigger() const
 {
     if (type == HERO) {
-        hero* current_hero = gpGame->getHero(m_extraInfo);
+        hero* current_hero = gpGame->GetHero(m_extraInfo);
         return current_hero->get_obscured_trigger();
     }
     if (type == BOAT) {
-        boat* current_boat = gpGame->getBoat(m_extraInfo);
+        boat* current_boat = gpGame->GetBoat(m_extraInfo);
         return current_boat->get_obscured_trigger();
     }
     return is_trigger;
@@ -431,11 +431,11 @@ MAC_ADDRESS(0x11e5f8, 0xb4)
 const bool NewmapCell::HasTriggerableEvent() const
 {
     if (type == EVENT) {
-        if (g_currentPlayer->isLocalHuman()
+        if (g_currentPlayer->IsLocalHuman()
             && ((m_extraInfo >> 10) & g_curPlayerBit))
             return true;
 
-        if (!g_currentPlayer->isLocalHuman()
+        if (!g_currentPlayer->IsLocalHuman()
             && (m_extraInfo & 0x40000)
             && ((m_extraInfo >> 10) & g_curPlayerBit))
             return true;
@@ -449,7 +449,7 @@ MAC_ADDRESS(0x11e6ac, 0x14c)
 TAdventureObjectType NewmapCell::get_special_terrain() const
 {
     if (type == HERO && (cellFlags & 0x1000)) {
-        const hero* ourHero = gpGame->getHero(m_extraInfo);
+        const hero* ourHero = gpGame->GetHero(m_extraInfo);
         if (ourHero->get_obscured_object() == GARRISON
                 && ourHero->obscured_is_trigger()
                 && objectIndex == 1)
@@ -1182,7 +1182,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
     int x;
     int y;
     boatObject->FindTrigger(x, y);
-    boatObject->m_extraInfo = gpGame->createBoat(
+    boatObject->m_extraInfo = gpGame->CreateBoat(
         x, y, boatObject->z, -1, true, boatType);
     return 0;
 }
@@ -1259,7 +1259,7 @@ int NewfullMap::readGeneratorData(
     tempGenerator.mapX = static_cast<unsigned char>(x);
     tempGenerator.mapY = static_cast<unsigned char>(y);
     tempGenerator.mapZ = generatorObject->z;
-    tempGenerator.initialize(owner);
+    tempGenerator.Initialize(owner);
 
     gpGame->generatorPool.push_back(tempGenerator);
     generatorObject->m_extraInfo = gpGame->generatorPool.size() - 1;
@@ -2892,7 +2892,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
             heroID = g_startingHeroOverrides[owner];
             g_startingHeroOverrides[owner] = eHeroNone;
         } else {
-            heroID = gpGame->getStartingHeroId(gpGame->sSetup.alignment[owner],
+            heroID = gpGame->GetStartingHeroId(gpGame->sSetup.alignment[owner],
                 owner, experience);
         }
     }
@@ -3165,7 +3165,7 @@ void NewfullMap::resolveRandomDwellings()
         newGenerator.mapX = static_cast<unsigned char>(x);
         newGenerator.mapY = static_cast<unsigned char>(triggerY);
         newGenerator.mapZ = dwelling.m_object->z;
-        newGenerator.initialize(dwelling.m_owner);
+        newGenerator.Initialize(dwelling.m_owner);
 
         gpGame->generatorPool.push_back(newGenerator);
         dwelling.m_object->m_extraInfo = gpGame->generatorPool.size() - 1;
@@ -4328,13 +4328,13 @@ void NewfullMap::CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
         return;
 
     if (thisCell->type == HERO) {
-        obscuringHero = gpGame->getHero(thisCell->m_extraInfo);
+        obscuringHero = gpGame->GetHero(thisCell->m_extraInfo);
         restoreHero = 1;
         obscuringHero->restore_cell();
     }
 
     if (thisCell->type == BOAT) {
-        obscuringBoat = gpGame->getBoat(thisCell->m_extraInfo);
+        obscuringBoat = gpGame->GetBoat(thisCell->m_extraInfo);
         restoreBoat = 1;
         obscuringBoat->restore_cell();
     }
@@ -4357,7 +4357,7 @@ void NewfullMap::CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
 // The two bounds tests are not the same test twice: the x test guards the
 // whole inner loop (it `continue`s the OUTER one) while the y test guards a
 // single cell.  Both compare against the world extents MAP_WIDTH/MAP_HEIGHT
-// that game::setMapSize writes.
+// that game::SetMapSize writes.
 VA(0x00505b20, 0x1F2)
 DC_ADDRESS(0x0f43e8, 0x356)
 MAC_ADDRESS(0x12850c, 0x1fc)

@@ -336,7 +336,7 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
     case kMostPowerfulHero: {
         for (int heroIndex = 0; heroIndex < player->numHeroes; ++heroIndex) {
             int heroId = player->heroes[heroIndex];
-            hero* candidate = gpGame->getHero(heroId);
+            hero* candidate = gpGame->GetHero(heroId);
             if (!best || hero_power(best) < hero_power(candidate))
                 best = candidate;
         }
@@ -347,11 +347,11 @@ hero* getCampaignBonusHero(int heroSelector, int whichPlayer)
             return NULL;
         if (player->heroes[0] == -1)
             return NULL;
-        return gpGame->getHero(player->heroes[0]);
+        return gpGame->GetHero(player->heroes[0]);
     case eHeroNone:
         return NULL;
     }
-    hero* chosen = gpGame->getHero(heroSelector);
+    hero* chosen = gpGame->GetHero(heroSelector);
     return chosen->playerOwner == whichPlayer ? chosen : NULL;
 }
 
@@ -396,7 +396,7 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
         int creature = m_creature;
         int faction = gpGame->getAlignment(creature);
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            town* garrison = gpGame->getTown(player->towns[townIndex]);
+            town* garrison = gpGame->GetTown(player->towns[townIndex]);
             if (garrison->townType == faction) {
                 garrison->get_army().Add(creature, m_count, -1);
                 return;
@@ -410,12 +410,12 @@ void TCampaignCreatureBonus::apply(int whichPlayer) const
         return;
     int i;
     for (i = 0; i < player->numHeroes; ++i) {
-        hero* other = gpGame->getHero(player->heroes[i]);
+        hero* other = gpGame->GetHero(player->heroes[i]);
         if (other->heroArmy.Add(m_creature, m_count, -1) != 0)
             return;
     }
     for (i = 0; i < player->numTowns; ++i) {
-        town* garrison = gpGame->getTown(player->towns[i]);
+        town* garrison = gpGame->GetTown(player->towns[i]);
         if (garrison->get_army().Add(m_creature, m_count, -1) != 0)
             return;
     }
@@ -511,20 +511,20 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
                                              g_buildingBonusAllTownsScenario)
         && m_building == 0) {
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-            town* each = gpGame->getTown(player->towns[townIndex]);
+            town* each = gpGame->GetTown(player->towns[townIndex]);
             each->BuildBuilding(m_building, false, false);
         }
         return;
     }
     town* target = NULL;
     if (slot->m_hasMainTown) {
-        int townId = gpGame->getTownId(slot->m_castleLoc.x, slot->m_castleLoc.y,
+        int townId = gpGame->GetTownId(slot->m_castleLoc.x, slot->m_castleLoc.y,
                                        slot->m_castleLoc.z);
         if (townId >= 0)
-            target = gpGame->getTown(townId);
+            target = gpGame->GetTown(townId);
     }
     if (target == NULL)
-        target = gpGame->getTown(player->towns[0]);
+        target = gpGame->GetTown(player->towns[0]);
     if (m_building >= g_buildingBonusFirstUpgrade)
         target->BuildBuilding(m_building - g_buildingBonusUpgradeStride, false, false);
     target->BuildBuilding(m_building, false, false);
@@ -1329,7 +1329,7 @@ TCampaignBrief::ScenarioStruct::~ScenarioStruct()
 // placement x to -1, and the availability table follows - the new id takes
 // the record's owner, the old one goes back to the tavern pool. Name
 // provisional.
-// setup.m_owner is read directly in the getNewHeroId call after the named
+// setup.m_owner is read directly in the GetNewHeroId call after the named
 // heroClass. The new slot is bound first and receives a copy of the indexed
 // original slot; Mac 0x942cc..0x94484 likewise forms the new slot's address
 // once and uses it for the copy and every later store.
@@ -1344,7 +1344,7 @@ void game::rehomeCampaignHeroSetup(int heroId)
         return;
 
     THeroClass heroClass = akHeroTraits[heroId].m_class;
-    int newHeroId = getNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
+    int newHeroId = GetNewHeroId(setup.Owner, kNumHeroClasses, true, heroClass);
     if (newHeroId == -1) {
         setup.location.x = -1;
         return;
@@ -1392,7 +1392,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     HeroPlaceholderData* placeholder, hero* sourceHero)
 {
     CObject* object = placeholder->m_object;
-    hero* currentHero = gpGame->getHero(sourceHero->id);
+    hero* currentHero = gpGame->GetHero(sourceHero->id);
     SCampaign* currentCampaign = &gpGame->sCampaign;
     currentHero->m_order = 0;
     currentHero->id = sourceHero->id;
@@ -1503,7 +1503,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
         }
     }
     if (currentHero->heroArmy.get_creature_total() == 0)
-        gpGame->setRandomHeroArmies(currentHero->id, 0, 0);
+        gpGame->SetRandomHeroArmies(currentHero->id, 0, 0);
 
     if (m_retainSpellbook) {
         currentHero->clearSpells();
@@ -1574,7 +1574,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
     if (heroLocation.x >= 0) {
-        NewmapCell* cell = gpGame->getCell(heroLocation);
+        NewmapCell* cell = gpGame->get_cell(heroLocation);
         if (cell->type == TOWN && cell->is_trigger)
             --currentHero->mapX;
     }
@@ -1599,7 +1599,7 @@ static void offerArtifactToPlayerHeroes(const type_artifact& artifact,
 {
     playerData& recipient = gpGame->player[player];
     for (int playerHero = 0; playerHero < recipient.numHeroes; ++playerHero) {
-        hero* target = gpGame->getHero(recipient.heroes[playerHero]);
+        hero* target = gpGame->GetHero(recipient.heroes[playerHero]);
         if (target->GiveArtifact(artifact, 0, 0))
             break;
     }
@@ -1620,7 +1620,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     int heroId = placeholder->m_heroId;
     int owner = static_cast<signed char>(placeholder->m_owner);
     if (heroId == -1) {
-        heroId = gpGame->getStartingHeroId(
+        heroId = gpGame->GetStartingHeroId(
             gpGame->sSetup.alignment[owner], owner, 0);
     } else {
         gpGame->rehomeCampaignHeroSetup(heroId);
@@ -1630,7 +1630,7 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
         gpGame->sSetup.startingHero[owner] = heroId;
 
     CObject* object = placeholder->m_object;
-    hero* currentHero = gpGame->getHero(heroId);
+    hero* currentHero = gpGame->GetHero(heroId);
     currentHero->initialize(static_cast<short>(heroId));
     currentHero->m_order = 0;
 
@@ -1641,14 +1641,14 @@ void TCampaignBrief::ScenarioStruct::placeStartingHero(
     currentHero->mapY = static_cast<short>(triggerY);
     currentHero->mapZ = object->z;
     currentHero->playerOwner = static_cast<signed char>(placeholder->m_owner);
-    gpGame->setRandomHeroArmies(currentHero->id, 0, false);
+    gpGame->SetRandomHeroArmies(currentHero->id, 0, false);
     currentHero->maxMobility = currentHero->currMobility
         = currentHero->GetMobility();
 
     type_point heroLocation = currentHero->get_location();
     --heroLocation.x;
     if (heroLocation.x >= 0) {
-        NewmapCell* cell = gpGame->getCell(heroLocation);
+        NewmapCell* cell = gpGame->get_cell(heroLocation);
         if (cell->type == TOWN && cell->is_trigger)
             --currentHero->mapX;
     }
@@ -1773,7 +1773,7 @@ void TCampaignBrief::ScenarioStruct::placeCrossoverHeroes()
         type_point lossHero(gpGame->sMapHeader.m_lossCondition.HeroX,
                             gpGame->sMapHeader.m_lossCondition.HeroY,
                             gpGame->sMapHeader.m_lossCondition.HeroZ);
-        NewmapCell* cell = gpGame->getCell(lossHero);
+        NewmapCell* cell = gpGame->get_cell(lossHero);
         if (!cell->is_trigger || cell->type != HERO) {
             for (placeholderIndex = 0; placeholderIndex < placeholders.size();
                  ++placeholderIndex) {
@@ -1872,7 +1872,7 @@ void TCampaignBrief::ScenarioStruct::loadMapHeader(
     stream->pubseekoff(m_offset, std::ios::beg, std::ios::in);
     TGzInflateBuf inflateBuf(stream);
     TStreamBufFile file(&inflateBuf);
-    mapHeader->read(&file, which);
+    mapHeader->Read(&file, which);
 }
 
 VA_COMPGEN(0x00487dd0, 0x23, SCALAR_DELETING_DTOR, TAbstractFile)
@@ -2121,12 +2121,12 @@ void TCampaignBrief::ScenarioStruct::startScenario(
     int i;
     MEMSET(playerHeroFaces, eHeroNone, sizeof(playerHeroFaces), i);
     playerHeroFaces[position] = THeroID(getStartOptions()->getStartingHeroId(option));
-    gpGame->setupFirstPlayer();
+    gpGame->SetupFirstPlayer();
 
     stream->pubseekoff(m_offset, std::ios::beg, std::ios::in);
     TGzInflateBuf inflateBuf(stream);
     TStreamBufFile file(&inflateBuf);
-    gpGame->newMap(&file, playerHeroFaces, this, -1);
+    gpGame->NewMap(&file, playerHeroFaces, this, -1);
 }
 
 // Complete's constructor and destructor live before their callers in this
@@ -2758,7 +2758,7 @@ void SCampaign::completeCurrentMap(
         return;
     }
 
-    scenario.m_days = gpGame->getCurrentTurn();
+    scenario.m_days = gpGame->get_current_turn();
     scenario.m_completed = true;
     scenario.m_score = gpGame->get_map_score();
     scenario.m_completeOrder = 0;
@@ -2809,35 +2809,35 @@ void SCampaign::completeCurrentMap(
 
     playerData* player = &gpGame->player[gamePos];
     for (index = 0; index < player->numHeroes; ++index) {
-        crossover.push_back(*gpGame->getHero(player->heroes[index]));
+        crossover.push_back(*gpGame->GetHero(player->heroes[index]));
     }
 
     for (index = 0; index < player->numTowns; ++index) {
-        town* thisTown = gpGame->getTown(player->towns[index]);
+        town* thisTown = gpGame->GetTown(player->towns[index]);
         if (thisTown->garrisonHero >= 0) {
-            crossover.push_back(*gpGame->getHero(thisTown->garrisonHero));
+            crossover.push_back(*gpGame->GetHero(thisTown->garrisonHero));
         }
     }
 
     if (iCurrentCampaign == CAMPAIGN_AB
         && iCurMap == g_campaignMapOrdinal06) {
-        if (gpGame->getHero(155)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->getHero(155));
+        if (gpGame->GetHero(155)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(155));
         }
     }
     if (iCurrentCampaign == CAMPAIGN_FINAL
         && iCurMap == g_campaignMapOrdinal07) {
-        if (gpGame->getHero(27)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->getHero(27));
+        if (gpGame->GetHero(27)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(27));
         }
-        if (gpGame->getHero(102)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->getHero(102));
+        if (gpGame->GetHero(102)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(102));
         }
-        if (gpGame->getHero(148)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->getHero(148));
+        if (gpGame->GetHero(148)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(148));
         }
-        if (gpGame->getHero(96)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->getHero(96));
+        if (gpGame->GetHero(96)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(96));
         }
     }
 
@@ -3508,7 +3508,7 @@ VA_COMPGEN(0x0048ece0, 0x37, BITSET_TEST, Bitset129)
 VA_COMPGEN(0x0048ed20, 0x25, BITSET_TIDY, Bitset129)
 
 // bitset<129>::reference::operator=, called by ScenarioStruct::read and
-// game::loadMap.
+// game::LoadMap.
 VA_COMPGEN(0x0048ead0, 0x6A, BITSET_REFERENCE_ASSIGN, Bitset129)
 
 VA_COMPGEN(0x0054c6f0, 0x39, VECTOR_ERASE, type_artifact)

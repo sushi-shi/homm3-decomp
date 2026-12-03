@@ -396,7 +396,7 @@ TBottomViewHero::TBottomViewHero(heroWindow* parent)
     Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatHr.pcx", 0x800));
 
-    hero* who = gpGame->getCurrHero();
+    hero* who = gpGame->GetCurrHero();
 
     Widgets.push_back(new bitmapBorder(3, 2, 58, 64,
         BOTTOM_VIEW_HERO_PORTRAIT_ID,
@@ -634,7 +634,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
     Widgets.push_back(new bitmapBorder(0, 0, 176, 166,
         BOTTOM_VIEW_BACKGROUND_ID, "AdStatCs.pcx", 0x800));
 
-    town* which = gpGame->getCurrTown();
+    town* which = gpGame->GetCurrTown();
 
     Widgets.push_back(new iconWidget(3, 2, 58, 64, 0x7d1, "itpt.def",
         which->GetPortraitFrame(false), 0, false, 0, 0x10));
@@ -770,7 +770,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     memset(townCount, 0, sizeof(townCount));
 
     for (i = 0; i < g_currentPlayer->numTowns; i++) {
-        town* which = gpGame->getTown(g_currentPlayer->towns[i]);
+        town* which = gpGame->GetTown(g_currentPlayer->towns[i]);
         if (which->HasBuilding(HALL_CAPITOL_ID, true))
             townCount[3]++;
         else if (which->HasBuilding(HALL_CITY_ID, true))
@@ -803,7 +803,7 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     allyX = enemyX = 67;
     for (i = 0; i < kNumPlayers; i++) {
         if (!gpGame->playerDead[i]) {
-            if (gpGame->onSameTeam(i, giCurWatchPlayer)) {
+            if (gpGame->OnSameTeam(i, giCurWatchPlayer)) {
                 Widgets.push_back(new iconWidget(allyX, 102, 15, 20, id++,
                     "itgflags.def", i, 0, false, 0,
                     iconWidget::ICON_STYLE_PLAIN));
@@ -918,7 +918,7 @@ long TBottomViewEnemyTurn::sum_mobility(long player_id)
     playerData* player = &gpGame->player[player_id];
     long total = 1000;
     for (int i = 0; i < player->numHeroes; i++)
-        total += gpGame->getHero(player->heroes[i])->GetMobility();
+        total += gpGame->GetHero(player->heroes[i])->GetMobility();
     return total;
 }
 
@@ -959,7 +959,7 @@ void TBottomViewEnemyTurn::animate()
     int movePointsLeft = 0;
     for (int i = 0; i < g_currentPlayer->numHeroes; i++)
         movePointsLeft +=
-            gpGame->getHero(g_currentPlayer->heroes[i])->currMobility;
+            gpGame->GetHero(g_currentPlayer->heroes[i])->currMobility;
 
     int total = m_mobility[g_netLocalGamePos];
     if (movePointsLeft > total)

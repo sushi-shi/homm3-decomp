@@ -318,7 +318,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         hero* startingHero = NULL;
         int startingHeroId = gpGame->sSetup.startingHero[i];
         if (startingHeroId != -1)
-            startingHero = gpGame->getHero(startingHeroId);
+            startingHero = gpGame->GetHero(startingHeroId);
         CScenarioPlayerInfoWidget* row = new CScenarioPlayerInfoWidget(
             TownPix, i + SCENARIO_INFO_PLAYER_ROW_FIRST_ID);
         row->setPlayerInfo(rowPosition, gpGame->player[i].cName,
@@ -411,7 +411,7 @@ void CScenarioPlayerInfoWidget::draw() const
         windowX + 59, windowY + m_playerPosition * 50 + 145,
         46, 24, font::WHITE,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
-    if (gpGame->isMultiplayer()) {
+    if (gpGame->IsMultiplayer()) {
         tinyFont->DrawBoundedString(
             m_handicapText, gpWindowManager->screenBitmap,
             windowX + 107, windowY + m_playerPosition * 50 + 145,
@@ -533,7 +533,7 @@ DC_ADDRESS(0x12ab20, 0x108)
 MAC_ADDRESS(0x160548, 0x158)
 void CScenarioInfoDlg::UpdateAllyEnemyFlags()
 {
-    int localPlayer = gpGame->getLocalPlayerGamePos();
+    int localPlayer = gpGame->GetLocalPlayerGamePos();
     widget* flag;
     int i = 0;
     int nextEnemy = SCENARIO_INFO_ENEMY_FIRST_ID;
@@ -546,7 +546,7 @@ void CScenarioInfoDlg::UpdateAllyEnemyFlags()
         flag->hide();
 
         if (gpGame->sSetup.playerPos[i] >= 0) {
-            if (gpGame->onSameTeam(i, localPlayer)) {
+            if (gpGame->OnSameTeam(i, localPlayer)) {
                 flag = GetWidget(nextAlly);
                 flag->show();
                 GetWidget(nextAlly)->send_message(
@@ -629,7 +629,7 @@ unsigned char CScenarioInfoDlg::processRightSelect(int id)
             CScenarioPlayerInfoWidget* row =
                 static_cast<CScenarioPlayerInfoWidget*>(GetWidget(
                     playerPosition + SCENARIO_INFO_PLAYER_ROW_FIRST_ID));
-            hero* startingHero = gpGame->getHero(heroId);
+            hero* startingHero = gpGame->GetHero(heroId);
             CHeroDlg dlg(false);
             dlg.CreateWin(row->m_heroPortrait, startingHero->name,
                           heroSpecificAbility, heroId,

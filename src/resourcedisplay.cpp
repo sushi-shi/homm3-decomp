@@ -43,7 +43,7 @@ TResourceDisplay::TResourceDisplay(heroWindow* parent, bool is_small)
     }
 
     BackgroundWidget->SetPlayerPaletteColors(
-        gpGame->getLocalPlayerGamePos());
+        gpGame->GetLocalPlayerGamePos());
     AddWidget(BackgroundWidget, -1);
 
     int textX;

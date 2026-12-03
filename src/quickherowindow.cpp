@@ -63,7 +63,7 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     if (thisHero->playerOwner >= 0)
         backgroundBorder->SetPlayerPaletteColors(thisHero->playerOwner);
     else
-        backgroundBorder->SetPlayerPaletteColors(gpGame->getLocalPlayerGamePos());
+        backgroundBorder->SetPlayerPaletteColors(gpGame->GetLocalPlayerGamePos());
     widgets.push_back(backgroundBorder);
 
     widgets.push_back(new bitmapBorder(

@@ -160,12 +160,12 @@ The final search adds these 25 removals:
 | `StampObject` | 1 | DC `mustCover`, references, coordinate/height locals and canonical map accessor |
 | Artifact capacity and equipping | 3 | Component-fit result and head-tested slot search with separate explicit-slot validation |
 | Recruitment handler | 1 | Shared unsigned-char abort result |
-| First-player selection | 1 | Canonical ordinary `getLocalPlayerGamePos`; removed forced-inline copy |
+| First-player selection | 1 | Canonical ordinary `GetLocalPlayerGamePos`; removed forced-inline copy |
 | **Total** | **25** | **14 functions** |
 
 The most useful distinction was between replacing a copied helper's exit and
-restoring the helper itself. `getLocalPlayer` with a direct caller return scores
-84.5588%; calling the existing ordinary `getLocalPlayerGamePos` preserves 100%.
+restoring the helper itself. `GetLocalPlayer` with a direct caller return scores
+84.5588%; calling the existing ordinary `GetLocalPlayerGamePos` preserves 100%.
 VC6 expands that helper even though its definition follows the caller.
 
 Likewise, `should_attack_now` had treated its first scan as caller source and
@@ -190,7 +190,7 @@ Dreamcast instead calls `get_simple_attack_effect`, `IsIncapacitated` and
 preserve 100%, including the fully structured caller.
 
 The six black-market, town and generator serializers remove all remaining
-failure labels in `game::load` and `game::save`. Canonical `clear`, `resize`,
+failure labels in `game::Load` and `game::Save`. Canonical `clear`, `resize`,
 indexing and element I/O now live in the ordinary helpers evidenced by
 Dreamcast. Their early returns preserve one caller cleanup boundary each;
 there are no copied container bodies or new inlining controls. The combined
@@ -238,12 +238,12 @@ inside a head-tested loop and putting explicit-slot validation in an `else`.
 Changing only the loop had missed that coupled scope. Its component-capacity
 predicate keeps 92.9185% with a separate fit result and outer `continue`.
 
-First-player setup calls `getLocalPlayerGamePos` at DC line 4495. Restoring
+First-player setup calls `GetLocalPlayerGamePos` at DC line 4495. Restoring
 that ordinary helper removes an unattested forced-inline copy, its declaration
 and its success goto. The helper's shared selected-result scope preserves the
 exact retained body and both exact expanded callers. Using its earlier direct
 returns instead loses 5.25 points in setup; a break-and-clamp form also lowers
-`getLocalPlayer` and the retained helper. This is why helper source, retained
+`GetLocalPlayer` and the retained helper. This is why helper source, retained
 body and each expansion must be measured together.
 
 ## Measured limits and negative controls
@@ -373,8 +373,8 @@ current scores are unchanged and twenty improve from the original audit baseline
 | --- | ---: | ---: |
 | `army::ValidPath` | 95.7377% | **100%** |
 | `type_AI_spellcaster::should_attack_now` | 86.6781% | **94.2671%** |
-| `game::load` | 60.5547% | **76.9004%** |
-| `game::save` | 76.9208% | **96.5761%** |
+| `game::Load` | 60.5547% | **76.9004%** |
+| `game::Save` | 76.9208% | **96.5761%** |
 | `army::do_attack` | 98.8868% | **99.9424%** |
 | `recruitUnit::Update` | 94.1574% | **99.9898%** |
 | Combat options handler | 83.3598% | **85.9186%** |
@@ -448,7 +448,7 @@ The destination's canonical map accessor, string I/O members, saved-header
 reset and popup ownership changes are retained. Against the isolated audit,
 13 current scores rise and 16 fall; those are separate from the destination
 comparison. The movement includes `DoAdvCommand` at 80.8250% (destination
-77.1728%, audit 84.9679%), `game::load` at 78.2645% (destination 64.2804%, audit
+77.1728%, audit 84.9679%), `game::Load` at 78.2645% (destination 64.2804%, audit
 76.9004%) and `army::do_attack` at 99.9040% (destination 98.8868%, audit 99.9424%).
 The earlier isolated percentages describe their own compiler context.
 
@@ -579,7 +579,7 @@ jumps, with three labels syntactically beginning a terminal return.
 | Main-menu handler | 1 | Confirmation result preserving the existing update assignments |
 | `TTradeResourceWindow::Update` | 1 | Ordinary `ComputeTradeRatios` and its three recovered output locals |
 | `checkSetMouseDirection` | 1 | One failure scope containing the separate quick/computer guards |
-| `validateVictoryLossConditions` | 1 | Direct final return for a valid loss-condition town |
+| `ValidateVictoryLossConditions` | 1 | Direct final return for a valid loss-condition town |
 | **Total** | **31** | **12 functions** |
 
 The widget results refute the earlier claimed return-merging limit. In
@@ -872,7 +872,7 @@ inlining control, dummy operation or release-budget adjustment.
 | `applyMoraleMagicTerrain` | 1 | Ordinary helper keeps the good-town adjustment after a do/continue switch | 2108 / 126 | 93.1409% |
 | `combatManager::PlaceLargeObstacle` | 1 | Matching pick arm owns placement and return | 264 / 9 | 100% |
 | `advManager::DoCombat` | 1 | Remote completion continues from a do scope, destroying the wait dialog before aftermath | 5444 / 220 | 98.5379% |
-| `game::validateVictoryLossConditions` | 2 | Failed town-team checks continue from one validation scope | 1791 / 5 | 90.0315% |
+| `game::ValidateVictoryLossConditions` | 2 | Failed town-team checks continue from one validation scope | 1791 / 5 | 90.0315% |
 | `EarlySetup` | 2 | Found result with the original two explicit head-tested scans | 1251 / 122 | 99.5994% |
 | `CreditsWait` | 1 | Normal frame in switch default continues the playback loop | 1032 / 57 | 100% |
 | `playFramedVideo` | 1 | Event-local done result checked after the switch | 248 / 17 | 100% |

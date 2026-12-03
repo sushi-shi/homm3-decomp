@@ -113,7 +113,7 @@ type_university_window::type_university_window(
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 465, 388, widgetId++, "univers1.pcx", 0x800);
     backgroundBorder->SetPlayerPaletteColors(
-        gpGame->getLocalPlayerGamePos());
+        gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
     selection_widgets.push_back(backgroundBorder);
 

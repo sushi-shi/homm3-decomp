@@ -651,7 +651,7 @@ int combatManager::open(int newPriority)
     in_second_phase = 0;
     if (InPlacementPhase && !IsQuickCombat()) {
         currControl = BattleTacticsAdvantage <= 0;
-        if (!gpGame->isLocalHuman(iPlayer[currControl])) {
+        if (!gpGame->IsLocalHuman(iPlayer[currControl])) {
             mainWindow->WidgetSetStatus(
                 TCombatWindow::COMBAT_RIGHT_COMMAND_1_ID,
                 widget::WIDGET_DIMMED | widget::WIDGET_UPDATE);
@@ -698,7 +698,7 @@ int combatManager::open(int newPriority)
            DATA_COMPGEN(0x0066fecc, combatManagerName, "combatManager"));
 
     if (InPlacementPhase
-            && gpGame->isLocalHuman(iPlayer[currControl])
+            && gpGame->IsLocalHuman(iPlayer[currControl])
             && gpGame->player[iPlayer[currControl]]
                    .placement_help_enabled
             && !IsQuickCombat()) {
@@ -1001,8 +1001,8 @@ void combatManager::SetupCombat(type_point point, hero* leftHero, armyGroup* lef
     ArmyGroups[1] = rightArmyGroup;
     for (int i = 0; i < 2; i++) {
         if (iPlayer[i] >= 0) {
-            IsHuman[i] = gpGame->isHuman(iPlayer[i]);
-            IsLocalHuman[i] = gpGame->isLocalHuman(iPlayer[i]);
+            IsHuman[i] = gpGame->IsHuman(iPlayer[i]);
+            IsLocalHuman[i] = gpGame->IsLocalHuman(iPlayer[i]);
             m_hasAngelicAlliance[i] =
                 gpGame->player[iPlayer[i]].hasGivenArtifact(eArtifactAngelicAlliance);
         } else {
@@ -1315,11 +1315,11 @@ void combatManager::DetermineCombatTerrain()
         terrain = eTerrainSubterranean;
     } else if (EventCell->get_map_object() == MINE
             && EventCell->is_trigger
-            && (gpGame->getMine(EventCell->get_map_extraInfo())->type
+            && (gpGame->GetMine(EventCell->get_map_extraInfo())->type
                     == GOLD
-                || gpGame->getMine(EventCell->get_map_extraInfo())->type
+                || gpGame->GetMine(EventCell->get_map_extraInfo())->type
                     == CRYSTAL
-                || gpGame->getMine(EventCell->get_map_extraInfo())->is_abandoned)) {
+                || gpGame->GetMine(EventCell->get_map_extraInfo())->is_abandoned)) {
         terrain = eTerrainSubterranean;
     } else if (EventCell->m_flags0011 & 0x200) {
         m_magicTerrain = 0;

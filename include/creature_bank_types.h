@@ -30,7 +30,7 @@ public:
     bool save(void* outfile);
     // Implicit vector cleanup: DC 0xbd58c has only the borrowed game.cpp:5595
     // line and vector<TArtifact> destruction. Retail 0x4c2420 owns the emitted
-    // destructor; loadObjectVector expands the temporary cleanup.
+    // destructor; load_object_vector expands the temporary cleanup.
 };
 SIZE(type_creature_bank, 0x6c);
 

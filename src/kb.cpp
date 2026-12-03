@@ -189,7 +189,7 @@ int giTestBlit = 0;
 DATA(0x00699534) int gbDoMemCheck = 0;
 // Dreamcast's gbAllBlack: retail reads this cell in drawShroud,
 // updateRadar, completeDraw, UpdBottomView, the locator updates and
-// game::showComputerScreen; Dreamcast's gbSkipIntro and gbDoMemCheck have no
+// game::ShowComputerScreen; Dreamcast's gbSkipIntro and gbDoMemCheck have no
 // reference at all.
 DATA(0x00699538) int gbAllBlack = 0;
 // Original DC name: gbDirectConnect; DoNewGame / DoLoadGame.
@@ -418,7 +418,7 @@ void PollSound()
 // The remaining declarations below are the ordinary free functions whose
 // bodies are claimed elsewhere but whose owner headers carry them only as
 // CODEVIEW comments.
-unsigned char initializeRandomTavernText();
+unsigned char InitializeRandomTavernText();
 unsigned char initialize_creature_bank_traits();
 unsigned char InitializeCreatureGeneratorNames();
 void InitializeAdvObjectTypeTraitsTable();
@@ -1115,7 +1115,7 @@ int oldmain()
         GlobalTimer.enable();
 
     for (int i = 0; i < kNumPlayers; ++i)
-        gpGame->player[i].init();
+        gpGame->player[i].Init();
 
     g_lobbyLaunched = TestIfLobbyLaunched();
     if (g_lobbyLaunched) {
@@ -1325,7 +1325,7 @@ int oldmain()
                 gpGame->player[playerPos].isLocal = 1;
                 giThisGamePos = playerPos;
                 IncProgressBar(true);
-                gpGame->setupFirstPlayer();
+                gpGame->SetupFirstPlayer();
                 campaignBrief.startScenario(currentMap, briefingChoice);
             } else {
                 for (int j = 0; j < kNumPlayers; ++j) {
@@ -1343,8 +1343,8 @@ int oldmain()
                 }
 
                 IncProgressBar(true);
-                gpGame->setupFirstPlayer();
-                gpGame->newMap(gpGame->sSetup.m_path, gpGame->sSetup.m_filename,
+                gpGame->SetupFirstPlayer();
+                gpGame->NewMap(gpGame->sSetup.m_path, gpGame->sSetup.m_filename,
                                g_startingHeroOverrides, gpGame->m_gameVersion);
             }
             IncProgressBar(true);
@@ -1392,7 +1392,7 @@ int oldmain()
 
                 if (gbRemoteOn) {
                     WaitForReadyToPlayMsg();
-                    gpGame->getLocalPlayer()->quickCombat = gConfig.QuickCombat;
+                    gpGame->GetLocalPlayer()->quickCombat = gConfig.QuickCombat;
                     CCombatTypeMsg combatTypeMsg(gConfig.QuickCombat);
                     TransmitRemoteData(&combatTypeMsg, 0x7f, false, true);
                 }
@@ -1405,8 +1405,8 @@ int oldmain()
                         DATA_COMPGEN(0x00660c80, oldMainNewDaySample,
                                      "newday.wav"),
                         30000, 3);
-                    gpGame->checkForTimeEvent();
-                    gpGame->checkForTownEvent();
+                    gpGame->CheckForTimeEvent();
+                    gpGame->CheckForTownEvent();
                 }
 
                 g_turnDuration.Start();
@@ -1429,7 +1429,7 @@ int oldmain()
             bShowIt = 1;
             gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
             sprintf(gcWinText, (*g_generalText)[GENERAL_TEXT_CAMPAIGN_COMPLETE_FORMAT],
-                    gpGame->getCurrentTurn());
+                    gpGame->get_current_turn());
 
             if (!giEndSequence) {
                 LostGame();
@@ -1620,9 +1620,9 @@ static int DoNewGame()
             }
             gpGame->sSetup.turnDuration = 10;
             giThisGamePos = 0;
-            gpGame->setupFirstPlayer();
+            gpGame->SetupFirstPlayer();
 
-            if (gpGame->newMap(gpGame->sSetup.m_path,
+            if (gpGame->NewMap(gpGame->sSetup.m_path,
                                gpGame->sSetup.m_filename, NULL, -1)) {
                 IncProgressBar(true);
                 IncProgressBar(true);
@@ -1800,7 +1800,7 @@ static int DoSinglePlayerWindow()
 
     case DIALOG_RETURN_OK: {
         game* currentGame = gpGame;
-        if (!currentGame->sMapHeader.get(currentGame->sSetup.m_path,
+        if (!currentGame->sMapHeader.Get(currentGame->sSetup.m_path,
                                         currentGame->sSetup.m_filename, 0)
             && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers)
             strcpy(gMapName, gpGame->sSetup.m_filename);
@@ -2282,14 +2282,14 @@ void PlayerDead(int iWhichPlayer)
     playerData* player = &gpGame->player[iWhichPlayer];
     gpGame->playerDead[iWhichPlayer] = 1;
 
-    for (level = 0; level < gpGame->getNumMapLevels(); level++) {
+    for (level = 0; level < gpGame->GetNumMapLevels(); level++) {
         for (y = 0; y < MAP_HEIGHT; y++) {
             for (x = 0; x < MAP_WIDTH; x++) {
                 NewmapCell* cell = gpGame->worldMap.cell(x, y, level);
 
                 if (cell->is_trigger && cell->m_typeValue == SHIPYARD &&
                     cell->m_shipyardInfo.owner == iWhichPlayer) {
-                    gpGame->claimShipyard(
+                    gpGame->ClaimShipyard(
                         type_point(static_cast<short>(x),
                                    static_cast<short>(y),
                                    static_cast<short>(level)), -1);
@@ -2300,21 +2300,21 @@ void PlayerDead(int iWhichPlayer)
 
     for (i = 0; i < gpGame->minePool.size(); i++) {
         if (gpGame->minePool[i].playerOwner == iWhichPlayer)
-            gpGame->claimMine(i, -1, const_normal_action);
+            gpGame->ClaimMine(i, -1, const_normal_action);
     }
 
     for (i = 0; i < gpGame->generatorPool.size(); i++) {
-        if (gpGame->generatorPool[i].getOwner() == iWhichPlayer)
-            gpGame->claimGenerator(i, -1);
+        if (gpGame->generatorPool[i].get_owner() == iWhichPlayer)
+            gpGame->ClaimGenerator(i, -1);
     }
 
     for (i = 0; i < gpGame->garrisonPool.size(); i++) {
         if (gpGame->garrisonPool[i].playerOwner == iWhichPlayer)
-            gpGame->claimGarrison(i, -1);
+            gpGame->ClaimGarrison(i, -1);
     }
 
     for (i = player->numHeroes - 1; i >= 0; i--)
-        gpGame->getHero(player->heroes[i])->Deallocate(true, false);
+        gpGame->GetHero(player->heroes[i])->Deallocate(true, false);
 
     for (i = 0; i < 2; i++) {
         int recruitId = player->recruits[i];
@@ -2324,7 +2324,7 @@ void PlayerDead(int iWhichPlayer)
     }
 
     if (gbRemoteOn) {
-        if (gpGame->isHuman(iWhichPlayer)) {
+        if (gpGame->IsHuman(iWhichPlayer)) {
             HandleRemoteDeadPlayerExit(iWhichPlayer, 0);
         } else {
             CMCDeadPlayer deadMsg(iWhichPlayer);
@@ -2364,34 +2364,34 @@ static void check_player_loss()
         if (player.numHeroes == 0
             && player.numTowns == 0) {
             PlayerDead(i);
-            if (i == gpGame->getLocalPlayerGamePos()) {
+            if (i == gpGame->GetLocalPlayerGamePos()) {
                 g_goSolo = false;
                 NormalDialog((*g_generalText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED], NORMAL_DIALOG_DEFAULT,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
                 const char* deadFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_DEFEATED_FORMAT];
-                sprintf(gText, deadFormat, gpGame->getPlayerName(i));
+                sprintf(gText, deadFormat, gpGame->GetPlayerName(i));
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_COLOR, i, -1, -1, -1, 5000, -1, 0);
             }
         } else if (player.numTowns == 0) {
             if (player.iDeathCountDown == -1) {
-                if (gpGame->isLocalHuman(i) && i == g_netLocalGamePos) {
+                if (gpGame->IsLocalHuman(i) && i == g_netLocalGamePos) {
                     const char* warnFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_LAST_TOWN_WARNING_FORMAT];
-                    sprintf(gText, warnFormat, gpGame->getPlayerName(i));
+                    sprintf(gText, warnFormat, gpGame->GetPlayerName(i));
                     NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                                  RES_COLOR, i, -1, 0, -1, 0, -1, 0);
                 }
                 player.iDeathCountDown = 7;
             } else if (player.iDeathCountDown == 0) {
                 PlayerDead(i);
-                if (gpGame->isLocalHuman(i) && i == g_netLocalGamePos) {
+                if (gpGame->IsLocalHuman(i) && i == g_netLocalGamePos) {
                     const char* localFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_BANISHED_FORMAT];
-                    sprintf(gText, localFormat, gpGame->getPlayerName(i));
+                    sprintf(gText, localFormat, gpGame->GetPlayerName(i));
                     g_goSolo = false;
                 } else {
                     const char* otherFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT];
-                    sprintf(gText, otherFormat, gpGame->getPlayerName(i));
+                    sprintf(gText, otherFormat, gpGame->GetPlayerName(i));
                 }
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                              RES_COLOR, i, -1, 0, -1, 0, -1, 0);
@@ -2413,7 +2413,7 @@ DC_ADDRESS(0x0e2808, 0x128)
 MAC_ADDRESS(0x112dd4, 0x294)
 unsigned char GetTeamNames(int player, char* sNames)
 {
-    unsigned short teamMask = gpGame->getTeamMask(player);
+    unsigned short teamMask = gpGame->GetTeamMask(player);
     int numPlayers = 0;
     int i;
 
@@ -2423,7 +2423,7 @@ unsigned char GetTeamNames(int player, char* sNames)
     }
 
     if (numPlayers == 1) {
-        strcpy(sNames, gpGame->getPlayerName(player));
+        strcpy(sNames, gpGame->GetPlayerName(player));
         return 0;
     }
 
@@ -2431,7 +2431,7 @@ unsigned char GetTeamNames(int player, char* sNames)
     int numPlayersAdded = 0;
     for (i = 0; i < kNumPlayers; ++i) {
         if ((teamMask & (1 << i)) && !gpGame->playerDead[i]) {
-            strcat(sNames, gpGame->getPlayerName(i));
+            strcat(sNames, gpGame->GetPlayerName(i));
             ++numPlayersAdded;
             if (numPlayersAdded < numPlayers) {
                 if (numPlayers == TEAM_NAMES_PAIR) {
@@ -2528,7 +2528,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
         break;
     case eVCAquireArtifact:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2551,7 +2551,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                 if (bGameWon) {
                     if (remoteCheck) {
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_ARTIFACT_VICTORY_FORMAT),
-                                gpGame->getPlayerName(
+                                gpGame->GetPlayerName(
                                     VictoryCondition.playerWinner),
                                 akArtifactTraits[
                                     VictoryCondition.ArtifactNum].m_name);
@@ -2589,7 +2589,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCAccumulateCreature:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2631,7 +2631,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCAccumulateResource:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2671,7 +2671,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCUpgradeTown:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2681,7 +2681,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             if (bGameWon) {
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_UPGRADE_TOWN_VICTORY_FORMAT),
-                            gpGame->getPlayerName(
+                            gpGame->GetPlayerName(
                                 VictoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_UPGRADE_TOWN_VICTORY));
@@ -2707,7 +2707,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCBuildHolyGrailStruct:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2717,7 +2717,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             if (bGameWon) {
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_BUILD_GRAIL_VICTORY_FORMAT),
-                            gpGame->getPlayerName(
+                            gpGame->GetPlayerName(
                                 VictoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_BUILD_GRAIL_VICTORY));
@@ -2743,11 +2743,11 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCDefeatHero:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_DEFEAT_HERO_VICTORY_FORMAT),
-                        gpGame->getHero(VictoryCondition.HeroID)->name);
+                        gpGame->GetHero(VictoryCondition.HeroID)->name);
                 if (!remoteCheck)
                     SendPlayerWon();
                 NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0,
@@ -2758,14 +2758,14 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCCaptureTown:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
                 bGameLost = 1;
             }
 
-            town* thisTown = gpGame->getTown(gpGame->getTownId(
+            town* thisTown = gpGame->GetTown(gpGame->GetTownId(
                 VictoryCondition.TownX, VictoryCondition.TownY,
                 VictoryCondition.TownZ));
             if (bGameWon) {
@@ -2784,7 +2784,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCDefeatMonster:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2794,7 +2794,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             if (bGameWon) {
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_KILL_MONSTER_VICTORY_FORMAT),
-                            gpGame->getPlayerName(
+                            gpGame->GetPlayerName(
                                 VictoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_KILL_MONSTER_VICTORY));
@@ -2841,7 +2841,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCFlagAllCreatureGenerators:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2871,7 +2871,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCFlagAllMines:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2901,7 +2901,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
 
     case eVCTransportArtifact:
         if (VictoryCondition.GameWon) {
-            if (gpGame->onSameTeam(gpGame->getLocalPlayerGamePos(),
+            if (gpGame->OnSameTeam(gpGame->GetLocalPlayerGamePos(),
                                    VictoryCondition.playerWinner)) {
                 bGameWon = 1;
             } else {
@@ -2911,7 +2911,7 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
             if (bGameWon) {
                 if (remoteCheck) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_ALLIED_TRANSPORT_ARTIFACT_VICTORY_FORMAT),
-                            gpGame->getPlayerName(
+                            gpGame->GetPlayerName(
                                 VictoryCondition.playerWinner));
                 } else {
                     strcpy(gText, g_generalText->GetText(GENERAL_TEXT_LOCAL_TRANSPORT_ARTIFACT_VICTORY));
@@ -2951,7 +2951,7 @@ MAC_ADDRESS(0x114754, 0x1d0)
 int GetEnemyCount()
 {
     int enemyCount = 0;
-    int teamMask = gpGame->getTeamMask(gpGame->getLocalPlayerGamePos());
+    int teamMask = gpGame->GetTeamMask(gpGame->GetLocalPlayerGamePos());
     for (int i = 0; i < kNumPlayers; ++i) {
         if (!gpGame->playerDead[i]) {
             int playerBit = 1 << i;
@@ -2984,16 +2984,16 @@ MAC_ADDRESS(0x114924, 0x3b8)  // decorated identity (kb.h) + anchor-caller (Chec
 bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                       int& bGameWon, int& bGameLost, bool remoteCheck)
 {
-    int localPos = gpGame->getLocalPlayerGamePos();
+    int localPos = gpGame->GetLocalPlayerGamePos();
     unsigned char showedEndMessage = 0;
 
     switch (LossCondition.Type) {
     case eLCLoseTown:
         if (LossCondition.GameLost) {
-            if (gpGame->onSameTeam(localPos, LossCondition.playerLoser)) {
+            if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
-                town* lostTown = gpGame->getTown(
-                    gpGame->getTownId(LossCondition.TownX,
+                town* lostTown = gpGame->GetTown(
+                    gpGame->GetTownId(LossCondition.TownX,
                                       LossCondition.TownY,
                                       LossCondition.TownZ));
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT), lostTown->m_name.c_str());
@@ -3013,17 +3013,17 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
 
     case eLCLoseHero:
         if (LossCondition.GameLost) {
-            if (gpGame->onSameTeam(localPos, LossCondition.playerLoser)) {
+            if (gpGame->OnSameTeam(localPos, LossCondition.playerLoser)) {
                 bGameLost = 1;
                 if (localPos == LossCondition.playerLoser) {
                     sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSE_HERO_DEFEAT_FORMAT),
-                            gpGame->getHero(LossCondition.HeroID)->name);
+                            gpGame->GetHero(LossCondition.HeroID)->name);
                 } else {
                     char* loserName =
-                        gpGame->getPlayerName(LossCondition.playerLoser);
+                        gpGame->GetPlayerName(LossCondition.playerLoser);
                     if (loserName)
                         sprintf(gText, g_generalText->GetText(GENERAL_TEXT_LOSS_HERO_DEFEATED_FORMAT), loserName,
-                                gpGame->getHero(LossCondition.HeroID)->name);
+                                gpGame->GetHero(LossCondition.HeroID)->name);
                 }
                 if (remoteCheck) {
                     gbGameOver = 1;
@@ -3120,14 +3120,14 @@ void CheckEndGame(int bForceWin)
         gameWon = 1;
         giEndSequence = 1;
         if (gbRemoteOn) {
-            CNormalWinMsg winMsg(gpGame->getLocalPlayerGamePos());
+            CNormalWinMsg winMsg(gpGame->GetLocalPlayerGamePos());
             TransmitRemoteData(&winMsg, NET_MESSAGE_RECIPIENT_ALL, false, true);
         }
         NormalDialog(g_generalText->GetText(GENERAL_TEXT_TEAM_VICTORY), NORMAL_DIALOG_DEFAULT, -1, -1,
                      -1, 0, -1, 0, -1, 0, -1, 0);
     } else {
         for (i = 0; i < kNumPlayers; i++)
-            if (!gpGame->playerDead[i] && gpGame->isLocalHuman(i))
+            if (!gpGame->playerDead[i] && gpGame->IsLocalHuman(i))
                 break;
         if (i == kNumPlayers) {
             gbGameOver = 1;
@@ -3343,7 +3343,7 @@ static unsigned char LoadGameData()
         return 0;
     if (!InitializeRandomSignText())
         return 0;
-    if (!initializeRandomTavernText())
+    if (!InitializeRandomTavernText())
         return 0;
     if (!InitializeCampaignRegionNames())
         return 0;
@@ -3373,7 +3373,7 @@ static unsigned char LoadGameData()
         return 0;
     if (!InitializeRandomSignText())
         return 0;
-    if (!initializeRandomTavernText())
+    if (!InitializeRandomTavernText())
         return 0;
     if (!InitializeCreatureTypeTraitsTable())
         return 0;
@@ -3660,9 +3660,9 @@ DC_ADDRESS(0x0e4298, 0x66)
 MAC_ADDRESS(0x115aec, 0xd0)
 short game::get_base_map_score() const
 {
-    short turn = getCurrentTurn();
-    playerData* pPlayer = gpGame->getLocalPlayer();
-    int gamePos = gpGame->getLocalPlayerGamePos();
+    short turn = get_current_turn();
+    playerData* pPlayer = gpGame->GetLocalPlayer();
+    int gamePos = gpGame->GetLocalPlayerGamePos();
 
     return static_cast<short>((iWhichPlayerFoundGrail == gamePos ? 25 : 0)
                               - (turn + 10) / (pPlayer->numTowns + 5)
@@ -3715,7 +3715,7 @@ static void ShowCongrats(int hsType)
     if (hsType == 1) {
         baseScore = gpGame->get_base_map_score();
         score = gpGame->get_map_score();
-        dayz = gpGame->getCurrentTurn();
+        dayz = gpGame->get_current_turn();
         rating = static_cast<int>(
             g_mapScoreDifficultyFactor[gpGame->sSetup.difficulty] * 100.0f);
         landName = gpGame->sMapHeader.Name.c_str();
@@ -3781,8 +3781,8 @@ DC_ADDRESS(0x0e49b0, 0x79c)
 int HandleAppSpecificMenuCommands(int idItem)
 {
     hero* currentHero = NULL;
-    if (g_currentPlayer && gpGame->getCurrHeroId() != -1)
-        currentHero = gpGame->getCurrHero();
+    if (g_currentPlayer && gpGame->GetCurrHeroId() != -1)
+        currentHero = gpGame->GetCurrHero();
 
     switch (idItem) {
     case APP_MENU_EXIT:
@@ -3809,7 +3809,7 @@ int HandleAppSpecificMenuCommands(int idItem)
 
     case APP_MENU_CHEAT_REVEAL: {
         markGameAsCheated();
-        for (int level = 0; level < gpGame->getNumMapLevels(); level++) {
+        for (int level = 0; level < gpGame->GetNumMapLevels(); level++) {
             gpGame->SetVisibility(APP_MENU_REVEAL_COORDINATE,
                                   APP_MENU_REVEAL_COORDINATE, level,
                                   g_netLocalGamePos, APP_MENU_REVEAL_RADIUS, 1);
@@ -3892,9 +3892,9 @@ int HandleAppSpecificMenuCommands(int idItem)
     default:
         if (idItem >= APP_MENU_ARMY_FIRST && idItem < APP_MENU_ARMY_LAST) {
             markGameAsCheated();
-            if (gpGame->getCurrHeroId() != -1) {
-                gpGame->giveArmy(
-                    &gpGame->getHeroReference(gpGame->getCurrHeroId()).heroArmy,
+            if (gpGame->GetCurrHeroId() != -1) {
+                gpGame->GiveArmy(
+                    &gpGame->getHeroReference(gpGame->GetCurrHeroId()).heroArmy,
                     idItem - APP_MENU_ARMY_FIRST, APP_MENU_ARMY_QUANTITY, -1);
                 gpAdvManager->UpdBottomView(true, true, true);
             }
@@ -4004,7 +4004,7 @@ int GetNextHumanPlayer(int start)
     int originalStart = start;
     start = (start + 1) % kNumPlayers;
 
-    while (!gpGame->isHuman(start) || gpGame->playerDead[start]) {
+    while (!gpGame->IsHuman(start) || gpGame->playerDead[start]) {
         start = (start + 1) % kNumPlayers;
         ++checked;
         if (checked >= kNumPlayers) {
@@ -4023,7 +4023,7 @@ MAC_ADDRESS(0x1164bc, 0x2c4)
 void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
 {
     if (gbRemoteOn) {
-        if (iDPGamePos == gpGame->getLocalPlayerGamePos()) {
+        if (iDPGamePos == gpGame->GetLocalPlayerGamePos()) {
             int nextPlayer = GetNextHumanPlayer(iDPGamePos);
             if (nextPlayer != -1) {
                 CPlayerDeadMsg deadMsg(iDPGamePos);
@@ -4046,7 +4046,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                     for (i = 0; i < 2; i++) {
                         if (gpGame->player[g_netLocalGamePos].recruits[i]
                             != -1) {
-                            hero* currentHero = gpGame->getHero(
+                            hero* currentHero = gpGame->GetHero(
                                 gpGame->player[g_netLocalGamePos]
                                     .recruits[i]);
                             currentHero->maxMobility = currentHero->currMobility =
@@ -4056,18 +4056,18 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                     for (i = 0;
                          i < gpGame->player[g_netLocalGamePos].numTowns;
                          i++) {
-                        town* currentTown = gpGame->getTown(
+                        town* currentTown = gpGame->GetTown(
                             gpGame->player[g_netLocalGamePos].towns[i]);
                         if (currentTown->garrisonHero >= 0) {
                             hero* currentHero =
-                                gpGame->getHero(currentTown->garrisonHero);
+                                gpGame->GetHero(currentTown->garrisonHero);
                             currentHero->maxMobility = currentHero->currMobility =
                                 currentHero->GetMobility();
                             currentHero->IsSleeping = 0;
                         }
                     }
                 }
-                if (!gpGame->transmitSaveGame(nextPlayer, 0, true, false))
+                if (!gpGame->TransmitSaveGame(nextPlayer, 0, true, false))
                     ShutDown(NULL);
             }
             RemoteCleanup();
@@ -4710,13 +4710,13 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
         MemError();
     }
 
-    playerData* localPlayer = gpGame->getLocalPlayer();
+    playerData* localPlayer = gpGame->GetLocalPlayer();
     if (localPlayer) {
         for (int id = g_normalDialogWindow->beginID;
              id <= g_normalDialogWindow->endID; ++id) {
             g_normalDialogWindow->BroadcastMessage(
                 MESSAGE_WIDGET, widget::WIDGET_SET_PLAYER_PALETTE_COLORS, id,
-                gpGame->getLocalPlayerGamePos());
+                gpGame->GetLocalPlayerGamePos());
         }
     }
 

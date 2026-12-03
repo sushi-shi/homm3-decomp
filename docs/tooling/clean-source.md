@@ -231,7 +231,7 @@ all 42 the code bytes are equal; only the order of static data in
 `.data`/`.bss` differs, and so the offsets the code's relocations use.
 
 **Different (3 units, 3 functions, 4 bytes each).** `game:game`
-`game::transmitSaveGame`, `game:kb` `oldmain` and `game:rmg`
+`game::TransmitSaveGame`, `game:kb` `oldmain` and `game:rmg`
 `type_random_map_generator::writeMapHeader` compile to the same instructions
 with two registers or two stack slots exchanged (`mov ebx,[ebp+8]` /
 `mov edi,[ebp-18h]` emitted in the other order; two saved registers in

@@ -32,9 +32,9 @@ and improvement result, not a claim that the Mac function is exact.
 ### #199
 
 All 79 scored game pairs are unchanged (38 exact). The changed filename
-`game::newMap` target at `0x004c0520` is **unavailable in both baseline and
+`game::NewMap` target at `0x004c0520` is **unavailable in both baseline and
 candidate**: `anonymous TOC literal '@7863' has 0 reviewed payload matches`.
-The other `game::newMap` overload at `0x004bfe70` is available, but its score
+The other `game::NewMap` overload at `0x004bfe70` is available, but its score
 is not evidence for this changed overload. The filename overload's Mac
 preservation remains unverified; an unchanged set of other scores does not
 establish it. Existing Mac scoring also excludes exception metadata.

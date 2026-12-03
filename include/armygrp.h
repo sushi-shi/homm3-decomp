@@ -761,7 +761,7 @@ enum ESpellTraitFlags {
     // Paralyze ...).
     SPELL_FLAG_NOT_ON_SIEGE_WEAPON = 0x1000,
     // The map loader turns this bit into a disabled spell on every map
-    // (game::loadMap's default m_spellDisabledInfo), and the random-map
+    // (game::LoadMap's default m_spellDisabledInfo), and the random-map
     // generator and the editors never offer such a spell.
     SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000,
     // An enchantment the AI casts on its own side at once, not only on the

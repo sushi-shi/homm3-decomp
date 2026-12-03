@@ -1806,7 +1806,7 @@ type_skeleton_window::type_skeleton_window(armyGroup* new_army)
     bitmapBorder* backgroundBorder = new bitmapBorder(
         0, 0, 600, 485, widgetId++, "SkTrnBk.pcx", 0x800);
     backgroundBorder->SetPlayerPaletteColors(
-        gpGame->getLocalPlayerGamePos());
+        gpGame->GetLocalPlayerGamePos());
     Widgets.push_back(backgroundBorder);
 
     // DC shows push_back; this is an end insert through a reference.

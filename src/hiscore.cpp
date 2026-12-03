@@ -459,7 +459,7 @@ int highScoreManager::AddScoreToHighScore(int iScore, int iDays,
 
     {
         CHSInputDlg hsDlg(40);
-        hsDlg.field1->setText(gpGame->getLocalPlayer()->getName());
+        hsDlg.field1->setText(gpGame->GetLocalPlayer()->GetName());
         hsDlg.doModal(false);
 
         memset(&scores[rank], 0, sizeof(scores[rank]));

@@ -28,7 +28,7 @@ The current Mac function manifests contain 64 admitted pairs across the
 shared starter manifest and twelve unit manifests. The full build scores all
 64: 13 are byte-exact and 53.29% of 57,860 compared bytes match. This is
 coverage of selected functions, not a claim about the rest of the Mac
-executable. GAME `convertObject` remains a proposal because its
+executable. GAME `ConvertObject` remains a proposal because its
 `vector<CObjectType>::push_back` relocation is not yet bound. The action queue
 has 506 unfinished tasks, 52 with current comparison evidence.
 
@@ -37,8 +37,8 @@ was introduced:
 
 | Function | Windows focused result | Mac status |
 | --- | --- | --- |
-| `game::processOnMapTowns` | 100%, 57/57 CFG blocks | Bounded proposal; GAME view incomplete |
-| `game::perDay` | 100%, 80/80 CFG blocks | Admitted; 98.98%, 15/15 calls |
+| `game::ProcessOnMapTowns` | 100%, 57/57 CFG blocks | Bounded proposal; GAME view incomplete |
+| `game::PerDay` | 100%, 80/80 CFG blocks | Admitted; 98.98%, 15/15 calls |
 | `hero::get_luck_description` | 100%, 110/110 CFG blocks | Admitted; 90.15%, 64/64 calls |
 | `NewfullMap::loadMapObjects` | 100%, 61/61 CFG blocks | Bounded proposal; MAPCELL view incomplete |
 | `town::can_build` | 100%, 15/15 CFG blocks | Admitted; 27.18% with current shared source |
@@ -390,7 +390,7 @@ it for the computer share, then adds it for the human share. Mac rose from
 focused PHILAI restore build confirms Windows stays 97.87%; a named numerator
 probe was flat there and worsened Mac, so the direct quotient remains.
 
-The game lane admitted `loadMinePool` at Mac code 0:0xcb404..0xcb6a8 and
+The game lane admitted `LoadMinePool` at Mac code 0:0xcb404..0xcb6a8 and
 resolved its vector resize and three `armyGroup` calls. All 13 retail and
 candidate calls agree in order. Dreamcast records a separate unsigned byte
 buffer; restoring it and the Mac-evidenced two legacy guard byte locals raised
@@ -404,7 +404,7 @@ regressed Windows to 98.87% and was reverted. A later focused `game` build
 confirmed the restored 99.98% Windows and 96.89% Mac results; no full
 checkpoint or test suite was run.
 
-The same lane admitted `getNewHeroId` at Mac code 0:0xce398..0xceb24
+The same lane admitted `GetNewHeroId` at Mac code 0:0xce398..0xceb24
 (1932 bytes) after independently checking its two weighted `random` calls,
 18-class arrays, Conflux restrictions, and final 156-hero scan. The declaration
 view now models the packed Mac hero stride and the game fields used by that
@@ -426,20 +426,20 @@ claiming an exact match.
 
 ## Subsequent focused matching wave
 
-`game::processOnMapTowns` is now Windows 100% (57/57 CFG blocks, 31 branches,
+`game::ProcessOnMapTowns` is now Windows 100% (57/57 CFG blocks, 31 branches,
 18/18 calls). The authored town-name table had a 17-pointer faction stride,
 while retail indexes it with a 16-pointer stride. The independent
 `InitializeTownNameText` declaration and loop also use 16; correcting the
 GAME declaration removed the extra index arithmetic. A focused GAME build
 exited successfully with all three previously admitted Mac comparisons
-available. Mac `processOnMapTowns` was independently bounded at
+available. Mac `ProcessOnMapTowns` was independently bounded at
 0:0xe2024..0xe21e0, with the same 16-pointer table and ordered town/map
 operations. Its reviewed proposal remains in ignored `build/mac/pairing/`
 until the broader GAME declaration view can compile that body.
 
-`game::perDay` is now Windows 100% (80/80 exact CFG blocks, 41 branches,
+`game::PerDay` is now Windows 100% (80/80 exact CFG blocks, 41 branches,
 18/18 calls), up from 96.23%. Dreamcast passes the town owner directly to
-`isHumanAlly`; that canonical helper maps the player to a team. The earlier
+`is_human_ally`; that canonical helper maps the player to a team. The earlier
 caller also mapped the player, so its candidate looked up the team twice,
 while retail performs one lookup. Removing the duplicate lookup closed the
 whole Windows body in a focused GAME build. Remaining relocation-name rows
@@ -454,7 +454,7 @@ Wizard's Well constant is shared at its original `game.cpp` position through
 one source fragment, so its target immediate 0x8a no longer needs a false
 external binding. The first Mac call report had 15 retail versus 28
 candidate calls and stopped at `vector<town>::operator[]`. Isolated O4
-output was byte-identical to O3; auto/deferred inlining left perDay's calls
+output was byte-identical to O3; auto/deferred inlining left PerDay's calls
 unchanged and damaged all three GAME controls, so O3 remains. The decisive
 fix was guarding two existing VC6 inline-depth pragmas from CodeWarrior;
 the Mac view then emits the target's 15 calls in exact order. Reviewed
@@ -464,7 +464,7 @@ official pair now has equal 1764-byte bodies and scores 97.22%
 `m_playerDisabled` byte was then corrected to the target's signed field;
 the candidate emits `extsb.` and rises to 97.39% (1718/1764 bytes), with
 the same 15 calls and body size. A focused GAME VC6 build
-confirmed the guarded perDay remains Windows exact at 1122 bytes; the other
+confirmed the guarded PerDay remains Windows exact at 1122 bytes; the other
 GAME Mac controls retained their prior focused results. Spelling the town
 loop's zero store before its decrement, consistent with Dreamcast lines
 8124/8126 and Mac retail block order, raises Mac again to 98.98%
@@ -600,7 +600,7 @@ one byte above VC6's observed inlining budget (72 against 71). A counted-loop
 Mac probe regressed the comparison and was reverted.
 
 `town::BuildBuilding` now passes the town owner directly to the canonical
-`game::isHumanAlly` helper, as Dreamcast line 1352 and the Mac retail body
+`game::is_human_ally` helper, as Dreamcast line 1352 and the Mac retail body
 show. The previous caller pre-mapped the owner to a team even though the
 helper performs that mapping, changing the semantics and compiled control
 flow. A focused Windows build raised the score from 96.70% to 99.58%, with
@@ -619,7 +619,7 @@ retained Mac pair currently scores 39.98% with 14/14 calls. The Mac-positive
 combined probe remains a documented port/compiler lead, not the shared source.
 
 `town::can_build` is now Windows 100% in a focused build after restoring the
-four Dreamcast-named helpers `townAlreadyBuiltOn`, `is_legal_building`,
+four Dreamcast-named helpers `TownAlreadyBuiltOn`, `is_legal_building`,
 `CanBuildDock` and `get_building_mask`, plus the typed `buildingMask` local.
 Mac retail independently retains the legal-building and dock helper calls.
 Its body is bounded and admitted at 0:0x1b67f8..0x1b6994. The TOWN Mac
@@ -721,7 +721,7 @@ skill-byte and by-value maximum operations, but the current Mac declaration
 view cannot compile its artifact types; it remains reference-only.
 
 `aiPlayer::purchaseBuilding` now uses the Dreamcast-named
-`game::townAlreadyBuiltOn` and `town::HasBuilding` helpers at all three
+`game::TownAlreadyBuiltOn` and `town::HasBuilding` helpers at all three
 reviewed sites. A focused Windows build raised it from 84.31% to 84.78%,
 with exact CFG blocks rising from 8 to 30 out of 102; Dreamcast audit
 findings fell to zero. The independently located Mac body at
@@ -795,7 +795,7 @@ ADVMGR build. The current Mac candidate is 504 bytes with one extra `limit`
 call from an incomplete inline declaration view; the pair remains a proposal
 until that view and its references resolve.
 
-An independent GAME `convertObject` Mac body resolved the order of two
+An independent GAME `ConvertObject` Mac body resolved the order of two
 previously ambiguous map-dimension data bindings. Its outer y/vertical
 comparison reads Mac storage 1+0x432f8, identifying height; the inner
 x/horizontal comparison reads 1+0x432f4, identifying width. The PHILAI
@@ -811,7 +811,7 @@ operand-order difference inside an inlined string helper.
 `game::SetupNewOverviewType` is independently bounded in Mac code at
 0:0x135d54..0x136128 (980 bytes). Its canonical body compiles through a
 minimal OVERVIEW view at -O3 to 1048 bytes, with title tables and the
-`getLocalPlayer` callee independently pinned. A linked byte score is not
+`GetLocalPlayer` callee independently pinned. A linked byte score is not
 available: eight same-unit uninitialized storage objects include pointers
 and arrays whose direct Mac TOC accesses cannot yet be modeled honestly.
 The pair and data coordinates remain ignored proposals; Windows is unchanged

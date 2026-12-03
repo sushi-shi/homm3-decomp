@@ -129,7 +129,7 @@ static int OnMySide(int iWhichPlayer)
 {
     if (iWhichPlayer < 0)
         return 0;
-    return gpGame->onSameTeam(iWhichPlayer, g_netLocalGamePos);
+    return gpGame->OnSameTeam(iWhichPlayer, g_netLocalGamePos);
 }
 
 VA(0x005242d0, 0x82)
@@ -248,11 +248,11 @@ DC_ADDRESS(0x10d5b4, 0x8c)
 MAC_ADDRESS(0x13d788, 0x7c)
 static void check_for_town(hero* current_hero)
 {
-    int townId = gpGame->getTownId(current_hero->mapX, current_hero->mapY,
+    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                     current_hero->mapZ);
     if (townId < 0)
         return;
-    AI_enter_town(current_hero, gpGame->getTown(townId));
+    AI_enter_town(current_hero, gpGame->GetTown(townId));
 }
 
 // E:\gamedcs\philai.cpp:207. Inlined into AI_enter_town. Dreamcast proves
@@ -413,7 +413,7 @@ MAC_ADDRESS(0x13ed50, 0x324)
 static void buy_special_building(const hero* current_hero, town* current_town)
 {
     if (current_hero->playerOwner != current_town->playerOwner
-        || gpGame->townAlreadyBuiltOn(current_town->id))
+        || gpGame->TownAlreadyBuiltOn(current_town->id))
         return;
     switch (current_town->townType) {
     case TOWN_TOWER: {
@@ -506,7 +506,7 @@ static const hero* get_best_hero(long player_id)
     int bestSkill = 0;
     playerData* player = &gpGame->player[player_id];
     for (int i = 0; i < player->numHeroes; ++i) {
-        hero* candidate = gpGame->getHero(player->heroes[i]);
+        hero* candidate = gpGame->GetHero(player->heroes[i]);
         int skill = candidate->get_primary_skill_total();
         if (skill >= bestSkill) {
             bestSkill = skill;
@@ -524,7 +524,7 @@ static unsigned char should_garrison_town(const hero* current_hero,
 {
     VictoryConditionStruct& victory = gpGame->sMapHeader.m_victoryCondition;
     if (victory.Type == eVCCaptureTown) {
-        int townId = gpGame->getTownId(victory.TownX, victory.TownY,
+        int townId = gpGame->GetTownId(victory.TownX, victory.TownY,
                                         victory.TownZ);
         if (townId >= 0 && townId == current_town->id) {
             const hero* bestHero = get_best_hero(g_netLocalGamePos);
@@ -552,7 +552,7 @@ static void mark_shipyards(playerData* player)
 
     for (int townIndex = 0; townIndex < player->numTowns;
          ++townIndex) {
-        town* currentTown = gpGame->getTown(
+        town* currentTown = gpGame->GetTown(
             player->towns[townIndex]);
         if (currentTown->boatX == town::TOWN_DOCK_SITE_NONE)
             continue;
@@ -579,7 +579,7 @@ static void mark_shipyards(playerData* player)
     for (unsigned int shipyardIndex = 0;
          shipyardIndex < player->shipyards.size(); ++shipyardIndex) {
         type_point shipyardPoint = player->shipyards[shipyardIndex];
-        NewmapCell* shipyard = gpGame->getCell(shipyardPoint);
+        NewmapCell* shipyard = gpGame->get_cell(shipyardPoint);
         const ShipyardInfo* info = static_cast<const ShipyardInfo*>(
             static_cast<const void*>(&shipyard->m_extraInfo));
         if (info->boatX == ShipyardInfo::NO_BOAT)
@@ -601,7 +601,7 @@ MAC_ADDRESS(0x140040, 0x198)
 static void clear_shipyards(playerData* player)
 {
     for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
-        town* currentTown = gpGame->getTown(player->towns[townIndex]);
+        town* currentTown = gpGame->GetTown(player->towns[townIndex]);
         if (currentTown->boatX < town::TOWN_DOCK_SITE_NONE
             && currentTown->boatY < town::TOWN_DOCK_SITE_NONE) {
             NewmapCell* cell = gpGame->worldMap.cell(
@@ -613,7 +613,7 @@ static void clear_shipyards(playerData* player)
 
     for (unsigned int shipyardIndex = 0;
          shipyardIndex < player->shipyards.size(); ++shipyardIndex) {
-        NewmapCell* shipyard = gpGame->getCell(
+        NewmapCell* shipyard = gpGame->get_cell(
             player->shipyards[shipyardIndex]);
         const ShipyardInfo* info = static_cast<const ShipyardInfo*>(
             static_cast<const void*>(&shipyard->m_extraInfo));
@@ -702,10 +702,10 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
     unsigned char destinationWasUnvisited =
         !(GetMapExtra(originalDestination)
           & g_curPlayerBit);
-    int townId = gpGame->getTownId(current_hero->mapX, current_hero->mapY,
+    int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                     current_hero->mapZ);
     if (townId != -1) {
-        gpGame->getTown(townId);
+        gpGame->GetTown(townId);
         if (rv < 75
             && gpGame->day == DAY_OF_WEEK_SUNDAY) {
             current_hero->IsSleeping = 1;
@@ -722,7 +722,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         g_aiPlayers[g_netLocalGamePos].reset_magus_hut_value();
         explore_mode = false;
         for (int i = 0; i < g_currentPlayer->numHeroes; ++i)
-            gpGame->getHero(g_currentPlayer->heroes[i])->IsSleeping = 0;
+            gpGame->GetHero(g_currentPlayer->heroes[i])->IsSleeping = 0;
     }
 }
 
@@ -775,11 +775,11 @@ static hero* DetermineHeroToMove(int player_id, unsigned char* is_last_hero)
     if (player->numHeroes < playerData::HERO_SLOT_COUNT) {
         for (short townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             short townId = player->towns[townIndex];
-            town* currentTown = gpGame->getTown(townId);
+            town* currentTown = gpGame->GetTown(townId);
             short garrisonHeroId = currentTown->garrisonHero;
             if (garrisonHeroId < 0 || currentTown->occupyingHero >= 0)
                 continue;
-            currentHero = gpGame->getHero(garrisonHeroId);
+            currentHero = gpGame->GetHero(garrisonHeroId);
             int creatureCount = currentHero->heroArmy.get_creature_total();
             if (!creatureCount)
                 continue;
@@ -1079,7 +1079,7 @@ DC_ADDRESS(0x110cf8, 0xbc)
 MAC_ADDRESS(0x142c74, 0x164)
 static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
 {
-    garrison* currentGarrison = gpGame->getGarrison(cell->m_extraInfo);
+    garrison* currentGarrison = gpGame->GetGarrison(cell->m_extraInfo);
     if (currentGarrison->playerOwner == current_hero->playerOwner
         && currentGarrison->m_removableTroops) {
         if (gbInCampaign && gpGame->sCampaign.iCurrentCampaign < CAMPAIGN_AB)
@@ -1094,7 +1094,7 @@ static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
             hasAngelicAlliance);
     }
 
-    if (gpGame->onSameTeam(currentGarrison->playerOwner,
+    if (gpGame->OnSameTeam(currentGarrison->playerOwner,
                            current_hero->playerOwner))
         return 0;
     return AI_value_of_combat(
@@ -1193,12 +1193,12 @@ static long value_of_hero_event(const hero* current_hero,
                                        NewmapCell* cell, short x, short y,
                                        short z, short move_cost)
 {
-    hero* secondHero = gpGame->getHero(cell->m_extraInfo);
+    hero* secondHero = gpGame->GetHero(cell->m_extraInfo);
     if (secondHero->playerOwner != current_hero->playerOwner) {
-        if (gpGame->onSameTeam(secondHero->playerOwner, current_hero->playerOwner))
+        if (gpGame->OnSameTeam(secondHero->playerOwner, current_hero->playerOwner))
             return 0;
 
-        short townId = static_cast<short>(gpGame->getTownId(x, y, z));
+        short townId = static_cast<short>(gpGame->GetTownId(x, y, z));
         long value = AI_value_of_combat(
             current_hero, secondHero, secondHero->heroArmy, NULL, cell);
         if (move_cost <= current_hero->currMobility)
@@ -1209,7 +1209,7 @@ static long value_of_hero_event(const hero* current_hero,
 
         if (townId < 0)
             return value;
-        town* currentTown = gpGame->getTown(townId);
+        town* currentTown = gpGame->GetTown(townId);
         if (value <= -500000000) {
             if (current_hero->get_player()->numTowns > 0)
                 return value;
@@ -1329,8 +1329,8 @@ DC_ADDRESS(0x1117d0, 0x36)
 MAC_ADDRESS(0x143b54, 0x80)
 static int ValueOfLighthouse(NewmapCell* cell)
 {
-    if (gpGame->onSameTeam(
-            gpGame->getMine(cell->m_extraInfo)->playerOwner,
+    if (gpGame->OnSameTeam(
+            gpGame->GetMine(cell->m_extraInfo)->playerOwner,
             g_netLocalGamePos))
         return 0;
     return 1000;
@@ -1829,7 +1829,7 @@ void consider_garrisoning(hero* current_hero, town* current_town)
 
     hero* secondHero = NULL;
     if (current_town->garrisonHero != -1)
-        secondHero = gpGame->getHero(current_town->garrisonHero);
+        secondHero = gpGame->GetHero(current_town->garrisonHero);
     if (secondHero
         && secondHero->get_primary_skill_total()
                >= current_hero->get_primary_skill_total())
@@ -1873,7 +1873,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
 
     hero* garrisonHero = NULL;
     if (current_town->garrisonHero != -1)
-        garrisonHero = gpGame->getHero(current_town->garrisonHero);
+        garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
     if (current_hero->playerOwner == current_town->playerOwner) {
         consider_garrisoning(current_hero, current_town);
@@ -1928,7 +1928,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
     if (garrisonHero)
         current_town->ApplySpecialBuildingEffect(garrisonHero);
     if (current_town->occupyingHero != -1) {
-        hero* visitingHero = gpGame->getHero(current_town->occupyingHero);
+        hero* visitingHero = gpGame->GetHero(current_town->occupyingHero);
         current_town->ApplySpecialBuildingEffect(visitingHero);
     }
 }
@@ -1945,7 +1945,7 @@ static void buy_artifacts(hero* current_hero, town* current_town)
     long marketCount = 0;
     for (long townIndex = 0; townIndex < g_currentPlayer->numTowns;
          ++townIndex) {
-        town* ownedTown = gpGame->getTown(
+        town* ownedTown = gpGame->GetTown(
             g_currentPlayer->towns[townIndex]);
         if (ownedTown->HasBuilding(MARKETPLACE_ID, true))
             ++marketCount;
@@ -2098,7 +2098,7 @@ void philAI::DoAI(int whichPlayer)
     gpAdvManager->UpdBottomView(false, true, true);
     if (!gbGameOver) {
         if (!giLimitPlayer || whichPlayer == giLimitPlayer) {
-            int mapSize = (MAP_WIDTH * MAP_HEIGHT) * gpGame->getNumMapLevels();
+            int mapSize = (MAP_WIDTH * MAP_HEIGHT) * gpGame->GetNumMapLevels();
             long* dangerZones = new long[mapSize];
             g_aiPlayers[whichPlayer].start_turn();
             GetTurnAIVars(whichPlayer);
@@ -2110,7 +2110,7 @@ void philAI::DoAI(int whichPlayer)
             delete [] dangerZones;
         }
     }
-    gpGame->checkHeroConsistency();
+    gpGame->CheckHeroConsistency();
     gpMouseManager->ShowPointer(true);
 }
 
@@ -2145,16 +2145,16 @@ static void MoveHero(hero* current_hero, long* danger_zones,
         else
             bShowIt = 0;
 
-        if (gpGame->getCurrHero() == current_hero) {
+        if (gpGame->GetCurrHero() == current_hero) {
             is_last_hero = 0;
         } else {
             gpAdvManager->DemobilizeCurrHero(false, true);
             gpAdvManager->SetHeroContext(current_hero->id, 1, false, true);
             memset(danger_zones, 0,
-                   MAP_WIDTH * MAP_HEIGHT * gpGame->getNumMapLevels()
+                   MAP_WIDTH * MAP_HEIGHT * gpGame->GetNumMapLevels()
                        * sizeof(long));
             if (gpGame->sSetup.difficulty > 0
-                || gpGame->isHumanAlly(g_netLocalGamePos))
+                || gpGame->is_human_ally(g_netLocalGamePos))
                 AI_mark_danger_zones(current_hero, danger_zones);
         }
 
@@ -2167,16 +2167,16 @@ static void MoveHero(hero* current_hero, long* danger_zones,
 
     if (current_hero->playerOwner >= 0
         && (current_hero->currMobility <= 0 || current_hero->IsSleeping)) {
-        int townId = gpGame->getTownId(current_hero->mapX, current_hero->mapY,
+        int townId = gpGame->GetTownId(current_hero->mapX, current_hero->mapY,
                                         current_hero->mapZ);
         if (townId >= 0) {
-            town* currentTown = gpGame->getTown(townId);
+            town* currentTown = gpGame->GetTown(townId);
             gpAdvManager->DemobilizeCurrHero(false, true);
             if (currentTown->playerOwner == current_hero->playerOwner) {
                 if (currentTown->garrisonHero < 0) {
-                    player->addGarrisonHero(currentTown);
+                    player->add_garrison_hero(currentTown);
                 } else {
-                    hero* garrisonHero = gpGame->getHero(
+                    hero* garrisonHero = gpGame->GetHero(
                         currentTown->garrisonHero);
                     if ((garrisonHero->currMobility > 0
                          && !garrisonHero->IsSleeping)
@@ -2594,7 +2594,7 @@ void philAI::GetTurnAIVars(int whichPlayer)
     for (int heroIndex = 0;
          heroIndex < g_currentPlayer->numHeroes; ++heroIndex) {
         AI_set_hero_bonuses(
-            gpGame->getHero(g_currentPlayer->heroes[heroIndex]));
+            gpGame->GetHero(g_currentPlayer->heroes[heroIndex]));
     }
 
     long artifactCount = 0;
@@ -2897,14 +2897,14 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
 {
     generator currentGenerator;
     long value = 0;
-    short generatorId = gpGame->getGeneratorId(x, y, z);
+    short generatorId = gpGame->GetGeneratorId(x, y, z);
     currentGenerator = gpGame->generatorPool[generatorId];
 
-    if (currentGenerator.getOwner() != g_netLocalGamePos
-        && gpGame->onSameTeam(currentGenerator.getOwner(),
+    if (currentGenerator.get_owner() != g_netLocalGamePos
+        && gpGame->OnSameTeam(currentGenerator.get_owner(),
                               g_netLocalGamePos))
         return 0;
-    if (currentGenerator.getOwner() != g_netLocalGamePos
+    if (currentGenerator.get_owner() != g_netLocalGamePos
         && currentGenerator.guards.HasCreatures()) {
         value = AI_value_of_combat(current_hero, NULL,
                                    currentGenerator.guards, NULL, cell);
@@ -2924,7 +2924,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
         g_currentPlayer->resources, hasAngelicAlliance);
 
     if (move_cost >= 400
-        && currentGenerator.getOwner() == g_netLocalGamePos
+        && currentGenerator.get_owner() == g_netLocalGamePos
         && purchaser.get_army_increase()
                < current_hero->heroArmy.get_AI_value() / 3)
         purchaseValue = 0;
@@ -2935,7 +2935,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
                 g_netLocalGamePos))
         && gpGame->sMapHeader.m_victoryCondition.Type
                == eVCFlagAllCreatureGenerators
-        && !gpGame->onSameTeam(currentGenerator.getOwner(),
+        && !gpGame->OnSameTeam(currentGenerator.get_owner(),
                                g_netLocalGamePos)
         && gpGame->getAlignment(currentGenerator.type[0]) != -1) {
         value += 5000000 / gpGame->generatorPool.size();
@@ -2955,7 +2955,7 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     playerData* player = current_hero->get_player();
     defendingHero = NULL;
     if (enemy_town->garrisonHero >= 0)
-        defendingHero = gpGame->getHero(enemy_town->garrisonHero);
+        defendingHero = gpGame->GetHero(enemy_town->garrisonHero);
 
     long townValue = 0;
     long combatValue = AI_value_of_combat(
@@ -3037,7 +3037,7 @@ DC_ADDRESS(0x111970, 0x12c)
 MAC_ADDRESS(0x143d3c, 0x184)
 static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
 {
-    mine* currentMine = gpGame->getMine(cell->m_extraInfo);
+    mine* currentMine = gpGame->GetMine(cell->m_extraInfo);
     long value = 0;
     int mineType = currentMine->type;
     int sameTeam = OnMySide(currentMine->playerOwner);
@@ -3181,7 +3181,7 @@ static long get_value_of_well(const hero* current_hero, unsigned short move_cost
     // DC records one target local; use the returned point directly.
     type_point target = current_hero->get_target();
     if (target.is_valid() && move_cost > 300) {
-        NewmapCell* cell = gpGame->getCell(target);
+        NewmapCell* cell = gpGame->get_cell(target);
         if (cell->type != MAGIC_WELL && cell->type != MAGIC_SPRING)
             return 0;
     }
@@ -3352,21 +3352,21 @@ DC_ADDRESS(0x112914, 0x4be)
 MAC_ADDRESS(0x145390, 0x500)
 static long value_of_town(const hero* current_hero, int x, int y, int z, short move_cost)
 {
-    short townId = static_cast<short>(gpGame->getTownId(x, y, z));
+    short townId = static_cast<short>(gpGame->GetTownId(x, y, z));
     type_point point(static_cast<short>(x), static_cast<short>(y),
                      static_cast<short>(z));
-    NewmapCell* cell = gpGame->getCell(point);
+    NewmapCell* cell = gpGame->get_cell(point);
     if (townId < 0)
         return 0;
 
-    town* currentTown = gpGame->getTown(townId);
+    town* currentTown = gpGame->GetTown(townId);
     if (currentTown->playerOwner != current_hero->playerOwner) {
         if (OnMySide(currentTown->playerOwner))
             return valueOfTownVisitBonuses(current_hero, currentTown);
 
         if (currentTown->occupyingHero >= 0) {
             hero* visitingHero =
-                gpGame->getHero(currentTown->occupyingHero);
+                gpGame->GetHero(currentTown->occupyingHero);
             AI_value_of_combat(current_hero, visitingHero,
                                visitingHero->heroArmy, NULL, cell);
         }
@@ -3419,7 +3419,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
 
     hero* garrisonHero = NULL;
     if (currentTown->garrisonHero >= 0)
-        garrisonHero = gpGame->getHero(currentTown->garrisonHero);
+        garrisonHero = gpGame->GetHero(currentTown->garrisonHero);
 
     if (garrisonHero) {
         for (int i = 0; i < 5; ++i) {
@@ -3462,7 +3462,7 @@ static long value_of_reinforcing(hero* current_hero, town* current_town, short m
 
     hero* garrisonHero = NULL;
     if (current_town->garrisonHero >= 0)
-        garrisonHero = gpGame->getHero(current_town->garrisonHero);
+        garrisonHero = gpGame->GetHero(current_town->garrisonHero);
 
     unsigned char hasAngelicAlliance =
         gpGame->player[current_hero->playerOwner].hasGivenArtifact(
@@ -3688,7 +3688,7 @@ static long get_value_of_spring(const hero* current_hero, const NewmapCell* cell
     type_point target;
     target = current_hero->get_target();
     if (target.is_valid() && move_cost > 300) {
-        NewmapCell* destination = gpGame->getCell(target);
+        NewmapCell* destination = gpGame->get_cell(target);
         if (destination->type != MAGIC_WELL
             && destination->type != MAGIC_SPRING)
             return 0;
@@ -3933,7 +3933,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
     case SHIPWRECK:
         return value_of_bank(current_hero, cell);
     case SHIPYARD:
-        if (gpGame->onSameTeam(
+        if (gpGame->OnSameTeam(
                 cell->m_shipyardInfo.owner, g_netLocalGamePos))
             return 0;
         return 1000;
@@ -4018,10 +4018,10 @@ void __cdecl AI_examine_map()
     long waterCells = 0;
     long extraMovement[3] = {0, 0, 0};
 
-    for (; point.z < gpGame->getNumMapLevels(); point.z++) {
+    for (; point.z < gpGame->GetNumMapLevels(); point.z++) {
         for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
             for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
-                NewmapCell* cell = gpGame->getCell(point);
+                NewmapCell* cell = gpGame->get_cell(point);
                 if ((cell->m_flags0011 & 0x40)
                         && cell->GroundSet != eTerrainRock) {
                     passableCells++;

@@ -10,7 +10,7 @@ HoMM3 domain or literal has been audited.
 
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
-| `include/artifact.h`'s `ArtifactClass*` | Canonical | `TArtifactTraits::m_class` stores the ARTRAITS.TXT `S/T/N/J/R` masks. The parser (`0x0044cd50`, DC helper `0x050058`) writes these masks; the sacrifice offering (`0x0055fc30`) reads the same field; `game::getRandomArtifactId` intersects that field with its class-mask argument. Preserve the existing names, including Loki-proven `ArtifactClassSpecial`. |
+| `include/artifact.h`'s `ArtifactClass*` | Canonical | `TArtifactTraits::m_class` stores the ARTRAITS.TXT `S/T/N/J/R` masks. The parser (`0x0044cd50`, DC helper `0x050058`) writes these masks; the sacrifice offering (`0x0055fc30`) reads the same field; `game::GetRandomArtifactId` intersects that field with its class-mask argument. Preserve the existing names, including Loki-proven `ArtifactClassSpecial`. |
 | `ESacrificeArtifactClass` | Reuse | Its four members duplicate the treasure/minor/major/relic artifact masks. Retire the enum and use `ArtifactClassTreasure/Minor/Major/Relic` in the offering switch. This is a shared trait encoding, not a window-local classification. |
 | Creature-bank level count | Retain separately | The retail constructor at `0x0047aad0` walks four `0x60` level records inside a `0x190` traits record. Name this array extent and use it for the loader's level countdown and the random selection's final-level fallback. Four levels are unrelated to four possible guard types. |
 | Creature-bank guard-type table width | Retain separately | Each loader row contains up to four creature types followed by `eCreatureNone`, hence five entries. This is not the seven-slot `armyGroup` capacity or the number of generated guard stacks. |
@@ -24,7 +24,7 @@ HoMM3 domain or literal has been audited.
   the corresponding existing names. Preserve the `R/J/N/T/S` branch order,
   the integer `m_class` field and the helper's signature.
 - Replace the four creature-bank reward masks with the same canonical names.
-  Preserve `getRandomArtifactId(int)` and its ability to accept combined masks.
+  Preserve `GetRandomArtifactId(int)` and its ability to accept combined masks.
 - Give the four-level bank extent one owner and couple its two traversal
   bounds to that declaration. Give the four guard-type spreadsheet entries
   one local count; use that count plus the sentinel for the lookup table and
@@ -33,7 +33,7 @@ HoMM3 domain or literal has been audited.
 
 ## Remaining leads
 
-`src/game.cpp` still passes raw class masks to `getRandomArtifactId`: single
+`src/game.cpp` still passes raw class masks to `GetRandomArtifactId`: single
 classes 2/4/8/16 and combined masks 6/14. The consumer proves these are
 artifact-class masks. A later caller-owned pass can replace single classes
 and express the combinations with `|`; it must also review the random level
@@ -121,7 +121,7 @@ callee's parameter or the written field fixes.
 
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
-| `ArtifactClass*` in `getRandomArtifactId` | Reuse (round-1 lead, done for exact callers) | Single classes 2/4/8/16 and the combined masks 6/14 in `game.cpp` 0x4bfe70, 0x4c0630, 0x4c9dd0, 0x4ccef0 and `hero.cpp` 0x4e3070 now use the class names and their ORs. `g_allRandomArtifactClasses` is the OR of the four ordinary classes and stays a separate named mask. `game::randomizeEvents` (0x4c0cc0) is non-exact and keeps its raw masks for the matching lane. |
+| `ArtifactClass*` in `GetRandomArtifactId` | Reuse (round-1 lead, done for exact callers) | Single classes 2/4/8/16 and the combined masks 6/14 in `game.cpp` 0x4bfe70, 0x4c0630, 0x4c9dd0, 0x4ccef0 and `hero.cpp` 0x4e3070 now use the class names and their ORs. `g_allRandomArtifactClasses` is the OR of the four ordinary classes and stays a separate named mask. `game::RandomizeEvents` (0x4c0cc0) is non-exact and keeps its raw masks for the matching lane. |
 | `g_rmgQuestArtifactClass` | Reuse (round-1 lead, done) | Its initializer is `ArtifactClassTreasure`; the two uses in the non-exact `placeSeerHutForArtifact` still read the file constant. Checked in game and h3maped (h3ccmped does not compile `rmg`). |
 | `EWindowFlags` | Reuse | `heroWindow::m_type` bits; the window constructors' `winType` and `university_window`'s `m_type` store. `0x12` = `SAVE_BACKGROUND \| SHADOWED`, `1` = `FIXED_LAYER`, `0` stays 0. |
 | `font::EJustify` | Reuse | `textWidget`'s `justify` and `DrawBoundedString`'s `justification`; 5 = `CENTER \| VERT_CENTER`. |
@@ -151,7 +151,7 @@ image that compiles them, no MAX change.
 | Domain | Decision | Evidence and disposition |
 | --- | --- | --- |
 | RoE creature-type count | Retain (attempted, reverted) | `kNumRoECreatureTypes = 118` in `armygrp.h` (DC `kNumCreatureTypes` = `eCreatureCatapult`) is the right owner, but any new identifier there shifts exact functions in exec and winmgr (see the code review). `RMG_ROE_CREATURE_TYPE_COUNT`, the editor's `kNumRoECreatures` and `quickherowindow`'s literal stay as they are. |
-| Hero boat flag | Retain (attempted, reverted) | `hero::HERO_FLAG_IN_BOAT = 0x40000` is the right name at the right owner, but the new identifier in `hero.h` lowers exact `game::transmitSaveGame`; the 44 sites stay literal. |
+| Hero boat flag | Retain (attempted, reverted) | `hero::HERO_FLAG_IN_BOAT = 0x40000` is the right name at the right owner, but the new identifier in `hero.h` lowers exact `game::TransmitSaveGame`; the 44 sites stay literal. |
 | Walk-speed bases | Canonical (new) | `TSystemOptionsWindow::HERO_SPEED_BASE_ID`/`AI_SPEED_BASE_ID`; retires the `MUSIC_TYPE_MIDI_ID` and `HERO_SPEED_GALLOP_ID` coincidences. |
 | Strip, quest-log ids | Canonical (new) | `EStripWidgetIds`; `TQuestLogWindow::QUEST_LOG_VISIBLE_ROWS/SLIDER_ID`. Names invented from the documented layouts. |
 | `EGameResource` in `NormalDialog` | Reuse | `resType1/2/3` select the dialog icon; `RES_*` names from `town.h`. `resExtra` operands stay numeric (they are frame or amount values). |
@@ -161,7 +161,7 @@ image that compiles them, no MAX change.
 | `TCombatWindow::EWidgetIds` | Reuse | combatcontrolsubwindow's bar ids; `0x7802` stays `COMBAT_PLACEMENT_COMMAND_1_ID`, not `DIALOG_RETURN_OK`. |
 | Vial of Dragon Blood | Retain (attempted, reverted) | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (NH3API) in `artifact_type.h` lowers exact winmgr functions (identifier-table shift); `hero.cpp`'s and `rmg.cpp`'s file constants stay the owners for now, and the editors lane keeps `kArtifactVialOfDragonBlood`. |
 | Per-edition artifact counts (127 RoE, 129 AB) | Retain (no game owner this round) | The editors lane now owns `kNumRoEArtifacts`/`kNumABArtifacts` in `include/editor/GameMap.h`; unscoped enumerators of the same names in `artifact_type.h` would collide in editor TUs, and the game's only 129 is `g_crossoverLegacyArtifactBits`, a bitset width. Revisit by moving the editor names to `artifact_type.h` in one change. |
-| Spell flag 0x2000 | Canonical (new) | `spelldefs.h` `SPELL_FLAG_DISABLED_BY_DEFAULT`: `game::loadMap` makes it the default `m_spellDisabledInfo`, the random-map generator (its rmg.cpp-local `RMG_SPELL_DISABLED_BY_DEFAULT`, not aliased because rmg.cpp does not include spelldefs.h) and the editors never offer such a spell. game.cpp's two uses sit in the non-exact `loadMap` and stay literal. |
+| Spell flag 0x2000 | Canonical (new) | `spelldefs.h` `SPELL_FLAG_DISABLED_BY_DEFAULT`: `game::LoadMap` makes it the default `m_spellDisabledInfo`, the random-map generator (its rmg.cpp-local `RMG_SPELL_DISABLED_BY_DEFAULT`, not aliased because rmg.cpp does not include spelldefs.h) and the editors never offer such a spell. game.cpp's two uses sit in the non-exact `LoadMap` and stay literal. |
 | AB movie count 57 | Retain (attempted, reverted) | `CAMPAIGN_MOVIE_COUNT_AB` beside `CAMPAIGN_MOVIE_COUNT` in `campaignmovie.h` shifts exact game functions through `game.h`'s include chain; its only consumer is the campaign editor's prologue page, which keeps the literal. |
 | Default campaign music 0x22 | Retain (attempted, reverted) | `CAMPAIGN_MUSIC_DEFAULT_CUE` in `campaignmusic.h` (an index into the 49-row cue table) shifts the same exact game functions; its only consumer is the campaign editor's `TScenario` constructor. |
 | `TCampaignVersion` vs `EGameVersion` | Retain separately | Equal values 0/1/2, but different producers: `TCampaignVersion` is the campaign editor's version of a campaign, `EGameVersion` the game's map/edition version (`gameversion.h`). No consumer converts one into the other in the reviewed code. The `eCampaignVersion*` spelling is the editor's own style and is not native-proven: it is in neither the Loki map editor's symbols and strings, nor the Loki game binary, nor h3ccmped's RTTI and strings (checked 2026-12-02; an earlier version of this row called it Loki-proven). The game reads campaign file versions up to 6 (`g_campaignVersionWideArtifacts`), so how the editor's 0..2 map onto the file's field is still to be read. |

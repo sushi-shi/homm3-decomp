@@ -749,7 +749,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
 
     int side = currentArmy->get_controlling_side();
     int player = iPlayer[side];
-    return player == -1 || !gpGame->isHuman(player);
+    return player == -1 || !gpGame->IsHuman(player);
 }
 
 // E:\gamedcs\command.cpp:1001. The retail identity is closed by the
@@ -1833,7 +1833,7 @@ void combatManager::DoVictory(int winningGroup)
         giDialogTimeout = GameTime::Get() + 2000;
 
     if (winningGroup != -1 && iPlayer[winningGroup] != -1
-        && gpGame->isLocalHuman(iPlayer[winningGroup])) {
+        && gpGame->IsLocalHuman(iPlayer[winningGroup])) {
         {
             TCombatResultsWindow resultsWindow(
                 Heroes[0], Heroes[1], winningGroup, winningGroup,
@@ -2059,7 +2059,7 @@ void combatManager::CheckGetAIMove()
 {
     unsigned char isHuman = 0;
     if (iPlayer[currControl] >= 0
-            && gpGame->isHuman(iPlayer[currControl]))
+            && gpGame->IsHuman(iPlayer[currControl]))
         isHuman = 1;
 
     if (!InPlacementPhase && AICheckRetreat()) {
@@ -2147,11 +2147,11 @@ void combatManager::GetControl()
     if (gbRemoteOn != zero
             && iPlayer[0] != -1
             && iPlayer[1] != -1
-            && gpGame->isHuman(iPlayer[1])
-            && (gpGame->isHuman(iPlayer[0]) || iPlayer[1] != zero)
+            && gpGame->IsHuman(iPlayer[1])
+            && (gpGame->IsHuman(iPlayer[0]) || iPlayer[1] != zero)
             && iPlayer[currControl] >= zero
-            && gpGame->isHuman(iPlayer[currControl])
-            && !gpGame->isLocalHuman(iPlayer[currControl]))
+            && gpGame->IsHuman(iPlayer[currControl])
+            && !gpGame->IsLocalHuman(iPlayer[currControl]))
         gbThisNetHasControl = zero;
     else
         gbThisNetHasControl = 1;
@@ -2168,7 +2168,7 @@ void combatManager::GetControl()
                     0x7d4, 0x10);
             }
         } else if (iPlayer[currControl] >= zero
-                && gpGame->isLocalHuman(iPlayer[currControl])) {
+                && gpGame->IsLocalHuman(iPlayer[currControl])) {
             mainWindow->BroadcastMessage(
                 MESSAGE_WIDGET, 0x0d,
                 0x7d0, iPlayer[currControl]);
@@ -2263,7 +2263,7 @@ void combatManager::ResetMouse()
         return;
 
     if (gbThisNetHasControl && iPlayer[currControl] >= 0
-            && gpGame->isHuman(iPlayer[currControl])) {
+            && gpGame->IsHuman(iPlayer[currControl])) {
         lastCellIndex = -1;
         if (mainWindow)
             mainWindow->ClearCombatMessages();
@@ -2394,8 +2394,8 @@ int combatManager::ProcessNextAction(message& msg, bool automaticTurn)
 
     if (gbThisNetHasControl && gbRemoteOn
             && iPlayer[0] >= 0 && iPlayer[1] >= 0
-            && gpGame->isHuman(iPlayer[1])
-            && gpGame->isHuman(iPlayer[0])) {
+            && gpGame->IsHuman(iPlayer[1])
+            && gpGame->IsHuman(iPlayer[0])) {
         int seed = GameTime::Get();
         SRand(seed);
         CCombatMainMsg combatMsg(giNextAction, giNextActionExtra, giNextActionGridIndex, giNextActionGridIndex2,
@@ -2796,7 +2796,7 @@ DC_ADDRESS(0x070820, 0xfe)
 MAC_ADDRESS(0x0885a4, 0x16c)
 bool combatManager::HandleCombatPlayerDrop(unsigned long dpid, message& msg)
 {
-    int gamePos = gpGame->getGamePosFromDPID(dpid);
+    int gamePos = gpGame->GetGamePosFromDPID(dpid);
     if (gamePos == -1)
         return false;
 

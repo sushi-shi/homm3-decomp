@@ -58,15 +58,15 @@ labels through its initialization delink. The final command
 | Target | Before MAX | After CUR / MAX |
 | --- | ---: | ---: |
 | All 14 emitted `winfile` functions | 100% each | 100% / 100% each |
-| `game::transmitSaveGame`, `0x004cafd0` | 97.4264% | 97.4264% / 97.4264% |
-| `game::receiveSaveGame`, `0x004cbd40` | 100% | 100% / 100% |
+| `game::TransmitSaveGame`, `0x004cafd0` | 97.4264% | 97.4264% / 97.4264% |
+| `game::ReceiveSaveGame`, `0x004cbd40` | 100% | 100% / 100% |
 
 The renamed predicates now have `_N` result types in their generated VC6 names;
 those generated names record the adopted declarations and are not the native
 evidence that justified them. `multiplayerwindow` also compiles with the shared
 header and reports no MAX change. There is no Mac function claim on the File
 bodies, and this cleanup did not use a Mac comparison to infer their types.
-The existing non-exact transmitSaveGame residual is unchanged.
+The existing non-exact TransmitSaveGame residual is unchanged.
 `homm3 status update --write-readme` migrated the four emitted predicate
 symbols, reported zero MAX resets, and preserved their 100% HIST values; the
 README score block remained unchanged.

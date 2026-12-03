@@ -115,7 +115,7 @@ hillfortwindow, combatcontrolsubwindow, scenarioinfo.
   CLEANUP"): untouched, including its literal `NormalDialog` types 1/2/4.
   Its long comment still says the reference form "lives on the levers
   branch"; it is in this branch now.
-- `seerhut.cpp`, `game.cpp` (`game::save`), `rmg.cpp`
+- `seerhut.cpp`, `game.cpp` (`game::Save`), `rmg.cpp`
   (`fillTreasureGroup`), `philai.cpp` (`GetTurnAIVars`),
   `singleselectionwindow.cpp`, `townmgr.cpp`: lever commits; not reviewed.
 - No `#pragma inline_depth`/`auto_inline` was found in the reviewed files.
@@ -145,7 +145,7 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 | `strip.h` | New `EStripWidgetIds` for the two widget-id families the strip comment documents; strip.cpp uses them. |
 | `questlogwindow.h` | `QUEST_LOG_VISIBLE_ROWS` (16) and `QUEST_LOG_SLIDER_ID` (17). |
 | `resourcedisplay.h` | `m_resourceWidgets`/`m_resourceIconWidgets` sized by `NUM_RESOURCES` (header now includes `armygrp.h`, the owner). |
-| `spelldefs.h` | New `ESpellTraitFlags::SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000` (editors-lane proposal 4) at the spell-traits owner; the editors reuse it. game.cpp's uses are in the non-exact `loadMap`; rmg.cpp keeps its local `RMG_SPELL_DISABLED_BY_DEFAULT` because it does not include spelldefs.h. |
+| `spelldefs.h` | New `ESpellTraitFlags::SPELL_FLAG_DISABLED_BY_DEFAULT = 0x2000` (editors-lane proposal 4) at the spell-traits owner; the editors reuse it. game.cpp's uses are in the non-exact `LoadMap`; rmg.cpp keeps its local `RMG_SPELL_DISABLED_BY_DEFAULT` because it does not include spelldefs.h. |
 
 ### Source changes
 
@@ -184,7 +184,7 @@ events 206, hero 139, tradpost 108, singleselectionwindow 88, ...).
 
 | Site | Finding | Reason |
 | --- | --- | --- |
-| `include/hero.h` | `hero::HERO_FLAG_IN_BOAT = 0x40000` for the documented boat bit of `m_flags` (44 raw sites) | reverted: the new enumerator alone lowers exact `game::transmitSaveGame` (100 -> 99.98%) and `advManager::ReceiveHeroTownData`; renaming to dodge that would be steering |
+| `include/hero.h` | `hero::HERO_FLAG_IN_BOAT = 0x40000` for the documented boat bit of `m_flags` (44 raw sites) | reverted: the new enumerator alone lowers exact `game::TransmitSaveGame` (100 -> 99.98%) and `advManager::ReceiveHeroTownData`; renaming to dodge that would be steering |
 | `include/artifact_type.h` | `ARTIFACT_VIAL_OF_DRAGON_BLOOD = 0x7f` (editors-lane proposal 1; NH3API name) | reverted: lowers exact `heroWindowManager::DoDialog`/`DoDialogDraw`/`DoQuickView` (99.96..99.97%); `hero.cpp`/`rmg.cpp` keep their file constants |
 | `include/artifact.h`, `include/creaturetype.h`, `include/campaignmovie.h` | owner declarations of `InitializeArtifactTraitsTable`, `InitializeCreatureTypeTraitsTable`, `initializeCampaignMovieTraitsTable` (editors-lane proposal 3) | reverted: the artifact.h one lowers exact `executive::CallManager` (100 -> 99.96%), the creaturetype.h and campaignmovie.h ones lower exact `std::basic_string::_Copy` (adventuremapwindow, 99.95%) and `advManager::ReceiveHeroTownData` (99.98%); kb.cpp and the editors keep their local declarations |
 | `include/campaignmovie.h`, `include/campaignmusic.h` | `CAMPAIGN_MOVIE_COUNT_AB = 57`, `CAMPAIGN_MUSIC_DEFAULT_CUE = 0x22` (editors-lane proposal 4) | reverted with the same campaign headers: same two exact dips; the values have no game consumer, only campaign-editor ones |
@@ -243,12 +243,12 @@ declaration of `InitializeArtifactTraitsTable` (both moved
 Unchanged-source CUR dips these headers cause, remeasured on the rebased
 tip (game, all-units fast build, MAX kept): `basic_string::_Copy`
 (adventuremapwindow) 99.9495, `advManager::ReceiveHeroTownData` 99.9825,
-`game::transmitSaveGame` 99.9778, `heroWindowManager::DoDialog` 99.9737,
+`game::TransmitSaveGame` 99.9778, `heroWindowManager::DoDialog` 99.9737,
 `DoDialogDraw` 99.9745, `DoQuickView` 99.9621,
 `executive::CallManager` 99.9635. The CallManager row is a dip, not a
 drop: exec.cpp is identical to main and the max-drops check prints 0.
 
-`transmitSaveGame`: 226aaba2a restored its retry dialog to the text main
+`TransmitSaveGame`: 226aaba2a restored its retry dialog to the text main
 had when it was written; main has since landed `NORMAL_DIALOG_YESNO`
 there, so after the rebase the restored text reset its MAX (100 -> 99.98,
 CHANGED-CUR). 3da36e2ba takes main's text again; the function is
@@ -445,7 +445,7 @@ only by these enumerator renames; its CUR held.
 | `hero.cpp` | `GiveResource`'s `gpGame->isHuman(m_owner);` and CheckLevel's `g_currentPlayer->isLocalHuman();` discard their results | retail shape |
 | `mapcell.cpp` `TTimedEvent::Save/Load` | literal widths 1/2 | Load's `MAC_ABSTRACTION_FROM` pins its token hash; the pair stays symmetric |
 | `mapcell.cpp` | `is_diggable` `m_flags0011 & 0x40` is `m_passable`; `get_special_terrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
-| `mapcell.cpp` | treasure/black-box index packing into `m_extraInfo` is hand-coded bit arithmetic (caps 4000/400); event extra-info masks; lighthouse mine type 100 (also hero's `mineTypesOwned(owner, 100)`) | no named view or constant |
+| `mapcell.cpp` | treasure/black-box index packing into `m_extraInfo` is hand-coded bit arithmetic (caps 4000/400); event extra-info masks; lighthouse mine type 100 (also hero's `MineTypesOwned(owner, 100)`) | no named view or constant |
 | `ai_tactical.cpp` | `m_flags & 0x200` (damage spells), `& 1`, `& 0x4000`, `& 0x70` (= the three spelldefs.h target flags) | spelldefs.h is not included; see the header proposal for `SPELL_FLAG_DAMAGE` |
 | `ai_tactical.cpp` `get_disease_value` | prices resistance with `SPELL_WEAKNESS`; `get_backlash_value` copies an army it never uses | retail |
 | `townmgr.cpp` SetCommandAndText | assignment inside the panorama condition; case labels inside if/else arms of the hall/castle icon cases | exact; control-flow change not attempted |
@@ -501,7 +501,7 @@ functions is not a gate, per the brief).
 
 | Header | Change | Evidence |
 | --- | --- | --- |
-| `hero.h` | `hero::EHeroFlags` covers the whole flag word: the visit marks (`HERO_FLAG_VISITED_*`, `_EMPTY_*`, the idol, temple and fountain variants), `HERO_FLAG_FLED_TO_TAVERN`, the three cheats | the event handler that sets each bit, `ApplyBattleWinTemps`, the morale and luck descriptions, the cheat handler, `deallocate`, `perDay`/`perWeek`/`nextPlayer`; no native enumerator exists |
+| `hero.h` | `hero::EHeroFlags` covers the whole flag word: the visit marks (`HERO_FLAG_VISITED_*`, `_EMPTY_*`, the idol, temple and fountain variants), `HERO_FLAG_FLED_TO_TAVERN`, the three cheats | the event handler that sets each bit, `ApplyBattleWinTemps`, the morale and luck descriptions, the cheat handler, `deallocate`, `PerDay`/`PerWeek`/`nextPlayer`; no native enumerator exists |
 | `winmgr.h` | `DIALOG_RETURN_CLOSE = 0x7800`; `DIALOG_RETURN_SPLIT_ACCEPT` and armygrp_split.h's `TSplitDialogReturn` retire into `DIALOG_RETURN_CLOSE/CANCEL/OK` | the split dialog's names had spread as the generic OK id of four other windows |
 | `recruit.h` | `ERecruitWidgetId` names every constructor id | constructor, `open`, `update`, quick view |
 | `smackmgr.h` | `VIDEO_ID_PAGE_TURN_LEFT/RIGHT`, `VIDEO_ID_PROGRESS_BAR` | rows 36, 37 and 63 of `g_videoDescriptors` |
@@ -528,7 +528,7 @@ changed only by the renamed `DIALOG_RETURN_OK` enumerator; its CUR held.
 | `advmgr.cpp` `SetRolloverText`, `QuickInfo` | hero visit bits (`visited = currHero->m_flags & ...`) | non-exact; second lane's file |
 | `bottomviewsubwindow.cpp` `TBottomViewTown` constructor | ids 0x7d1..0x7d9 follow `TQuickTownWindow` (portrait, name, hall level, castle level, gold per day, resource bonus, garrison hero, first army) | non-exact (98.76): no enumerators added without a user |
 | `campaignbrief.cpp` | ids 229..242 | the Dreamcast names do not fit (header note) |
-| `game.cpp` `loadMap` | `m_flags & 0x2000` is `SPELL_FLAG_DISABLED_BY_DEFAULT` | non-exact |
+| `game.cpp` `LoadMap` | `m_flags & 0x2000` is `SPELL_FLAG_DISABLED_BY_DEFAULT` | non-exact |
 | `rmg.cpp` | `ERmgSpellTraitFlags` looked unused | tools/homm3-rmg reads every `ERmg*` enum through bindgen; it stays, now aliasing the header flag, and the three generators use it |
 | `ai_combat.cpp`, `spells.cpp` | `g_artifactRecantersCloak` file constants | not part of this batch; `ARTIFACT_RECANTERS_CLOAK` exists |
 | `swapmgr.h`, `townmgr.h` | `kSwapTradeRequestDone`, class-scoped `EXIT_BUTTON_ID`/`CANCEL_BUTTON_ID` (0x7800) | window-local names of the same id; left |
@@ -543,7 +543,7 @@ changed only by the renamed `DIALOG_RETURN_OK` enumerator; its CUR held.
 - CUR movements seen on unchanged source (not a gate): rmg
   `type_quest_creature_def::generate` 99.73 and
   `CEnterNameEdit::onKeyPress`/`onKillFocus` 99.89/99.87, all MAX 100;
-  `game::transmitSaveGame` is back at 100.
+  `game::TransmitSaveGame` is back at 100.
 - Still to do in this lane: the game.cpp read (lines 1..330 were read
   for leads only), the shared sources (resourcemanager, herodefs,
   artifact, objecttype), rmg* and victor*, and the header pass.

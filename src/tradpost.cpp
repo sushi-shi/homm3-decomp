@@ -1348,7 +1348,7 @@ static void CountMarkets()
 {
     g_marketCount = 0;
     for (int i = 0; i < g_currentPlayer->numTowns; ++i) {
-        town* currentTown = gpGame->getTown(g_currentPlayer->towns[i]);
+        town* currentTown = gpGame->GetTown(g_currentPlayer->towns[i]);
         if (currentTown->HasBuilding(MARKETPLACE_ID, true))
             ++g_marketCount;
     }
@@ -1371,7 +1371,7 @@ void DoArtifactMerchants()
 
     g_marketArtifacts = gpGame->marketArtifacts;
     CountMarkets();
-    g_marketHero = gpGame->getHero(
+    g_marketHero = gpGame->GetHero(
         gpTownManager->currTown->occupyingHero);
     g_marketWindow = MARKET_WINDOW_BUY;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
@@ -1407,7 +1407,7 @@ void DoFreelancersGuild(town* currentTown)
 
     g_marketArtifacts = gpGame->marketArtifacts;
     CountMarkets();
-    g_marketHero = gpGame->getHero(currentTown->occupyingHero);
+    g_marketHero = gpGame->GetHero(currentTown->occupyingHero);
     g_marketWindow = MARKET_WINDOW_SELL_CREATURE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     DoMarket();
@@ -1420,7 +1420,7 @@ void DoMarketplace()
 {
     g_marketArtifacts = gpGame->marketArtifacts;
     CountMarkets();
-    g_marketHero = gpGame->getHero(
+    g_marketHero = gpGame->GetHero(
         gpTownManager->currTown->occupyingHero);
     g_marketWindow = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
@@ -1486,7 +1486,7 @@ static void DoMarket()
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
-            msg.extra = gpGame->getLocalPlayerGamePos();
+            msg.extra = gpGame->GetLocalPlayerGamePos();
             g_tradeWindow->BroadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1506,7 +1506,7 @@ static void DoMarket()
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
-            msg.extra = gpGame->getLocalPlayerGamePos();
+            msg.extra = gpGame->GetLocalPlayerGamePos();
             g_giveWindow->BroadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1534,7 +1534,7 @@ static void DoMarket()
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
-            msg.extra = gpGame->getLocalPlayerGamePos();
+            msg.extra = gpGame->GetLocalPlayerGamePos();
             g_buyWindow->BroadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1554,7 +1554,7 @@ static void DoMarket()
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
-            msg.extra = gpGame->getLocalPlayerGamePos();
+            msg.extra = gpGame->GetLocalPlayerGamePos();
             g_sellArtWindow->BroadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -1574,7 +1574,7 @@ static void DoMarket()
             msg.id = MESSAGE_WIDGET;
             msg.codeX = widget::WIDGET_SET_PLAYER_PALETTE_COLORS;
             msg.codeY = 0;
-            msg.extra = gpGame->getLocalPlayerGamePos();
+            msg.extra = gpGame->GetLocalPlayerGamePos();
             g_sellCreatureWindow->BroadcastMessage(msg);
             g_leftDenominated = 0;
             g_backpackStart = 0;
@@ -3294,7 +3294,7 @@ int TGiveResourceWindow::windowHandler(message& msg)
                 int color = m_slotPlayerColor[g_leftResource];
                 gpGame->player[color].resources[g_selectedArtifact] += g_rightAmount;
                 if (gbRemoteOn && gpGame->player[color].IsHuman()) {
-                    CGiftMsg m(gpGame->getLocalPlayerGamePos(),
+                    CGiftMsg m(gpGame->GetLocalPlayerGamePos(),
                                g_selectedArtifact, g_rightAmount);
                     TransmitRemoteData(&m, color, false, true);
                 }
@@ -3801,7 +3801,7 @@ int TSellCreatureWindow::windowHandler(message& msg)
         case widget::WIDGET_RIGHT_SELECT:
             if (msg.codeY >= MARKET_CREATURE_SLOT_0_ID
                 && msg.codeY <= MARKET_CREATURE_SLOT_6_ID) {
-                gpGame->viewArmy(
+                gpGame->ViewArmy(
                     g_marketHero->heroArmy,
                     msg.codeY - MARKET_CREATURE_SLOT_0_ID,
                     g_marketHero, NULL, 0x77, 0x14, false, true);

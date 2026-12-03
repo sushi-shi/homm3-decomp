@@ -151,7 +151,7 @@ void searchArray::enter_lith(const hero* current_hero,
     if (search_type >= const_AI_search && cell_type != LITH_TWOWAY) {
         for (int i = 0; i < count; i++) {
             type_point exitPoint = list[i];
-            NewmapCell* cell = gpGame->getCell(exitPoint);
+            NewmapCell* cell = gpGame->get_cell(exitPoint);
             if (cell->type == cell_type && cell->m_extraInfo != excluded
                 && cell->is_trigger) {
                 if (gpAdvManager->FindAdjacentMonster(
@@ -168,9 +168,9 @@ void searchArray::enter_lith(const hero* current_hero,
     pathCell exitCell = entry_point;
     for (int i = 0; i < count; i++) {
         type_point exitPoint = list[i];
-        NewmapCell* cell = gpGame->getCell(exitPoint);
+        NewmapCell* cell = gpGame->get_cell(exitPoint);
         if (cell->type == HERO) {
-            if (gpGame->onSameTeam(gpGame->getHero(cell->m_extraInfo)->playerOwner,
+            if (gpGame->OnSameTeam(gpGame->GetHero(cell->m_extraInfo)->playerOwner,
                                    current_hero->playerOwner))
                 continue;
         } else if (cell->type != cell_type || cell->m_extraInfo == excluded
@@ -205,12 +205,12 @@ MAC_ADDRESS(0x161d7c, 0x1b8)
 void searchArray::enter_gate(const pathCell& cell, const NewmapCell* map_cell,
                              long limit)
 {
-    type_point exitPoint = gpGame->getUndergroundGateExit(map_cell);
+    type_point exitPoint = gpGame->get_underground_gate_exit(map_cell);
     const int noGateExit = 0xff;
     if (exitPoint.x != noGateExit) {
         pathCell exitCell = cell;
         // DC search.cpp:251 names game::get_cell; inlined.
-        NewmapCell* exitMapCell = gpGame->getCell(exitPoint);
+        NewmapCell* exitMapCell = gpGame->get_cell(exitPoint);
         exitCell.x = exitPoint.x;
         exitCell.y = exitPoint.y;
         exitCell.z = exitPoint.z;
@@ -251,8 +251,8 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
                              const pathCell& path_cell, long limit,
                              type_search_type search_type)
 {
-    const town* ourTown = gpGame->getTown(start_town);
-    if (!gpGame->onSameTeam(ourTown->playerOwner, current_hero->playerOwner))
+    const town* ourTown = gpGame->GetTown(start_town);
+    if (!gpGame->OnSameTeam(ourTown->playerOwner, current_hero->playerOwner))
         return;
     if (ourTown->townType != TOWN_INFERNO)
         return;
@@ -283,7 +283,7 @@ void searchArray::enter_town(const hero* current_hero, long start_town,
         int townId = player->towns[i];
         if (townId == start_town)
             continue;
-        town* otherTown = gpGame->getTown(townId);
+        town* otherTown = gpGame->GetTown(townId);
         if (otherTown->townType != TOWN_INFERNO)
             continue;
         if (otherTown->occupyingHero >= 0)
@@ -385,7 +385,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         return true;
     }
     case HERO:
-        if (gpGame->onSameTeam(gpGame->heroAllocInfo[mapCell->m_extraInfo],
+        if (gpGame->OnSameTeam(gpGame->heroAllocInfo[mapCell->m_extraInfo],
                                current_hero->playerOwner))
             return false;
         if (search_type == const_AI_enemy_search)
@@ -395,8 +395,8 @@ bool searchArray::enter_trigger(const hero* current_hero,
         return false;
     case GARRISON: {
         garrison* currentGarrison =
-            gpGame->getGarrison(mapCell->m_extraInfo);
-        if (gpGame->onSameTeam(currentGarrison->playerOwner,
+            gpGame->GetGarrison(mapCell->m_extraInfo);
+        if (gpGame->OnSameTeam(currentGarrison->playerOwner,
                                current_hero->playerOwner))
             return true;
     }
@@ -423,20 +423,20 @@ bool searchArray::enter_trigger(const hero* current_hero,
     case LITH_ONEWAY_ENTRANCE:
         if (search_type < const_AI_enemy_search)
             return false;
-        enter_lith(current_hero, gpGame->getLithExits(mapCell->objectIndex),
+        enter_lith(current_hero, gpGame->get_lith_exits(mapCell->objectIndex),
                    LITH_ONEWAY_EXIT, -1, cell, limit, search_type);
         return false;
     case LITH_TWOWAY:
         if (search_type < const_AI_enemy_search)
             return false;
-        enter_lith(current_hero, gpGame->getLiths(mapCell->objectIndex),
+        enter_lith(current_hero, gpGame->get_liths(mapCell->objectIndex),
                    LITH_TWOWAY, mapCell->m_extraInfo, cell, limit,
                    search_type);
         return false;
     case WHIRLPOOL:
         if (search_type < const_AI_enemy_search)
             return false;
-        enter_lith(current_hero, gpGame->getWhirlpools(), WHIRLPOOL,
+        enter_lith(current_hero, gpGame->get_whirlpools(), WHIRLPOOL,
                    mapCell->m_extraInfo, cell, limit, search_type);
         return false;
     case TOWN:
@@ -472,8 +472,8 @@ static unsigned char check_summon_boat(const hero* current_hero)
         newPoint.y = point.y + normalDirTable[i].m_y;
         newPoint.z = point.z;
         if (newPoint.is_valid()
-            && gpGame->getCell(newPoint)->type == BOAT
-            && gpGame->getCell(newPoint)->is_trigger)
+            && gpGame->get_cell(newPoint)->type == BOAT
+            && gpGame->get_cell(newPoint)->is_trigger)
             return 0;
     }
     return 1;
@@ -499,7 +499,7 @@ void searchArray::check_town_portal(const hero* current_hero,
     int i;
     if (current_hero->get_spell_level(eSpellTownPortal) >= eMasteryAdvanced) {
         for (i = 0; i < player->numTowns; i++) {
-            town* currentTown = gpGame->getTown(player->towns[i]);
+            town* currentTown = gpGame->GetTown(player->towns[i]);
             if (currentTown->occupyingHero < 0)
                 destinations.push_back(currentTown->get_location());
         }
@@ -507,7 +507,7 @@ void searchArray::check_town_portal(const hero* current_hero,
         town* closestTown = NULL;
         long closest = 0;
         for (i = 0; i < player->numTowns; i++) {
-            town* currentTown = gpGame->getTown(player->towns[i]);
+            town* currentTown = gpGame->GetTown(player->towns[i]);
             if (currentTown->mapZ != start_cell.z)
                 continue;
             int deltaY = currentTown->mapY - start_cell.y;
@@ -553,7 +553,7 @@ void searchArray::enterStartTrigger(const hero* currentHero,
                                     long maxMobility,
                                     type_search_type searchType)
 {
-    NewmapCell* mapCell = gpGame->getCell(*startCell);
+    NewmapCell* mapCell = gpGame->get_cell(*startCell);
     if (mapCell->is_trigger
         && (mapCell->type == LITH_ONEWAY_ENTRANCE
             || mapCell->type == LITH_TWOWAY
@@ -652,13 +652,13 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         if (search_type == const_normal_search) {
             Clear(water_walk_level > eMasteryInvalid
                       || flight_level > eMasteryInvalid,
-                  0, gpGame->getNumMapLevels());
+                  0, gpGame->GetNumMapLevels());
         } else {
             Clear(water_walk_level > eMasteryInvalid
                       || flight_level > eMasteryInvalid
                       || can_cast_teleport || can_cast_flight
                       || can_cast_water_walk,
-                  0, gpGame->getNumMapLevels());
+                  0, gpGame->GetNumMapLevels());
         }
     }
 
@@ -701,7 +701,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         PushPoint(cell, cell, 2, 0, maxMobility, 0, monster, 0);
 
         if (search_type >= const_AI_enemy_search) {
-            int startTown = gpGame->getTownId(
+            int startTown = gpGame->GetTownId(
                 cell.x, cell.y, cell.z);
             if (startTown >= 0) {
                 enter_town(current_hero, startTown, cell, maxMobility,
