@@ -1804,9 +1804,9 @@ void hero::deallocate(bool gameLoaded, bool remoteMove)
     if (player->m_currHeroId == id) {
         player->m_currHeroId = -1;
         if (g_netLocalGamePos == playerOwner)
-            gpAdvManager->m_drawCursor = 0;
+            gpAdvManager->cursorVisible = 0;
         if (oldOwner == g_netLocalGamePos)
-            gpAdvManager->m_curHeroMobile = 0;
+            gpAdvManager->bCurHeroMobile = 0;
     }
     gpAdvManager->advWindow->updateHeroLocators(0, true, true);
     gpGame->m_heroAvailability[id] = -1;

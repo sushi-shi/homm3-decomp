@@ -793,7 +793,7 @@ public:
     // townManager::Close uses on its own CTownNetMsgHandler. Dreamcast
     // supplies the name and types the slot as the BASE pointer, which is
     // what retail's delete needs: the destructor is CNetMsgHandler's.
-    CNetMsgHandler* m_netMsgHandler;
+    CNetMsgHandler* pNetMsgHandler;
     unsigned char DebugShowFPS;  // +0x3c, DC name; retail FPS branch proves it
     unsigned char DebugViewAll;  // +0x3d, bypasses hover ownership checks
     // Dreamcast DebugShowFPS/DebugViewAll (+0x50/+0x51) is byte storage; retail
@@ -802,8 +802,8 @@ public:
     char m_paddingBeforeAdvCommand[2];
     int advCommand;  // +0x40, set by map-hover actions
     TAdventureMapWindow* advWindow;  // +0x44 (the button-status target)
-    unsigned short* m_routeArray;  // +0x48 (GetRouteArrayPtr)
-    int m_showRoute;  // +0x4c, gates both arrow draw passes
+    unsigned short* pRouteArray;  // +0x48 (GetRouteArrayPtr)
+    int bShowRoute;  // +0x4c, gates both arrow draw passes
     // Dreamcast supplies both names. Retail SeedTo independently proves the
     // pair at +0x50/+0x54: a zero seedingValid starts a fresh search, while a
     // set fullySeeded suppresses an attempted continuation.
@@ -887,7 +887,7 @@ public:
     CSprite* boatFrothIcons[3];  // +0x160, indexed by boat type
     CSprite* flagIcons[8];  // +0x16c, indexed by player owner
     CSprite* boatFlagIcons[3][8];  // +0x18c, [boat type][player owner]
-    unsigned char m_drawCursor;  // +0x1ec, gates map cursor overlays
+    unsigned char cursorVisible;  // +0x1ec, gates map cursor overlays
     // Dreamcast cursorVisible (+0x1f8) is byte storage; retail
     // retains it at +0x1ec. This gap aligns the following
     // original cursorType dword to four bytes.
@@ -908,13 +908,13 @@ public:
     int cursorFrameCount;  // +0x200
     int cursorTurning;  // +0x204
     int cursorDrawn;  // +0x208, cleared at the start of CompleteDraw
-    unsigned char m_curHeroMobile;  // +0x20c, DC name; Mobilize bails when set
+    unsigned char bCurHeroMobile;  // +0x20c, DC name; Mobilize bails when set
     // Dreamcast bCurHeroMobile (+0x218) is byte storage; retail
     // retains it at +0x20c. This gap aligns the following
     // original iShowMode dword to four bytes.
     char m_paddingBeforeShowMode[3];
-    int m_showMode;  // +0x210, DC name
-    int m_forceCompleteDraw;  // +0x214, DC name
+    int iShowMode;  // +0x210, DC name
+    int gbForceCompleteDraw;  // +0x214, DC name
     // The monster turned to face an attacking hero (Dreamcast
     // monAttackObjIndex/monAttackSpriteIndex/monAttackFlip): the object to
     // redraw, its sequence in monAttackSprites, and whether the hero
@@ -929,17 +929,17 @@ public:
     // horse00..horse10.wav, the hero walking sound per ground set, loaded
     // by getCursorSampleSet. Original Dreamcast cursorSamples and extent.
     sample* cursorSamples[11];  // +0x360
-    int m_heroLogoShowing;  // +0x38c, DC name
+    int bHeroLogoShowing;  // +0x38c, DC name
     // +0x390. SetHeroContext's tail gates the closing
     // ForceMouseMove/lastHoverX reset on Dreamcast's bHeroMoving byte.
-    unsigned char m_heroMoving;
+    unsigned char bHeroMoving;
     // Dreamcast bHeroMoving (+0x39c) is byte storage; retail
     // retains it at +0x390. This gap aligns the following
     // original CurrentBottomView dword to four bytes.
     char m_paddingBeforeBottomViewType[3];
     // +0x394: UpdBottomViewEnemyTurn compares this against 5 before
     // rebuilding the view, then stores 5 before installing the new window.
-    EBottomViewType m_bottomViewType;
+    EBottomViewType CurrentBottomView;
 
 private:
     EBottomViewType BottomViewOverride;  // +0x398

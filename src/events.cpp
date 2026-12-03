@@ -696,7 +696,7 @@ void advManager::doEventAnchor(hero* currentHero, bool humanPlayer)
         cursorType = HERO;
         cursorBaseFrame = 0;
         cursorSequence = currentHero->getStandSequence();
-        m_drawCursor = 1;
+        cursorVisible = 1;
         fizzleCenter(FIZZLE_SOUND_KILL_FADE);
 
         int foughtBattle;
@@ -1547,7 +1547,7 @@ void advManager::doEventBoat(hero* currentHero, NewmapCell* cell)
         cursorDirection = heroBoat->facing;
         cursorBaseFrame = 0;
         cursorSequence = heroBoat->getStandSequence();
-        m_drawCursor = 1;
+        cursorVisible = 1;
         completeDraw(false);
         updateScreen(0, 0);
     }

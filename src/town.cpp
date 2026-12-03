@@ -768,8 +768,8 @@ void town::swapHeroes()
     if (g_currentPlayer->m_currHeroId == visitingHero->id) {
         g_currentPlayer->m_currHeroId = -1;
         if (g_netLocalGamePos == visitingHero->playerOwner) {
-            gpAdvManager->m_drawCursor = 0;
-            gpAdvManager->m_curHeroMobile = 0;
+            gpAdvManager->cursorVisible = 0;
+            gpAdvManager->bCurHeroMobile = 0;
         }
     }
 

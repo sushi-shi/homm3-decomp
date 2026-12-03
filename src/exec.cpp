@@ -181,7 +181,7 @@ void executive::callManager(baseManager* newManager)
         if (saved == gpAdvManager) {
             gpAdvManager->status = baseManager::STATUS_SUSPENDED;
             gpAdvManager->advWindow->sleepAllWidgets(1);
-            gpAdvManager->m_heroLogoShowing = 0;
+            gpAdvManager->bHeroLogoShowing = 0;
         } else {
             removeManager(currentManager);
         }

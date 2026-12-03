@@ -302,7 +302,7 @@ CNetMsg* CAdvMgrNetMsgHandler::handleNetMsg(CNetMsg* netMsg)
         g_currentPlayer = &gpGame->player[pos];
         g_curPlayerBit = 1 << pos;
         if (!m_inPopup) {
-            gpAdvManager->m_bottomViewType = advManager::BVTYPE_NONE;
+            gpAdvManager->CurrentBottomView = advManager::BVTYPE_NONE;
             gpAdvManager->updBottomView(true, true, true);
         }
         if (g_currentPlayer->IsHuman()) {
@@ -539,10 +539,10 @@ advManager::advManager()
     animCtr = 0;
     flagFrame = 0;
     advCommand = -1;
-    m_drawCursor = 0;
+    cursorVisible = 0;
     DebugShowFPS = 0;
     DebugViewAll = 0;
-    m_heroMoving = 0;
+    bHeroMoving = 0;
 
     for (int i = 0; i < kNumTerrainTypes; i++) {
         groundTileset[i] = NULL;
@@ -576,16 +576,16 @@ advManager::advManager()
     MEMSET(loopedSample, 0, sizeof(loopedSample), looped);
     radarIcons = NULL;
     advWindow = NULL;
-    m_routeArray = NULL;
-    m_curHeroMobile = 0;
-    m_showMode = 0;
+    pRouteArray = NULL;
+    bCurHeroMobile = 0;
+    iShowMode = 0;
     bShowIt = 1;
     monAttackObjIndex = -1;
     monAttackSpriteIndex = -1;
     map = gpGame->getWorldMapData();
     cursorFrameCount = 0;
     cursorTurning = 0;
-    m_netMsgHandler = NULL;
+    pNetMsgHandler = NULL;
 }
 
 // E:\gamedcs\advmgr.cpp:837
@@ -619,21 +619,21 @@ int advManager::open(int newPriority)
     int i;
     int j;
 
-    m_bottomViewType = BVTYPE_NONE;
-    m_heroLogoShowing = 0;
+    CurrentBottomView = BVTYPE_NONE;
+    bHeroLogoShowing = 0;
     bShowIt = 0;
 
-    if (m_routeArray == NULL) {
-        m_routeArray = new unsigned short[(gpGame->getNumMapLevels())
+    if (pRouteArray == NULL) {
+        pRouteArray = new unsigned short[(gpGame->getNumMapLevels())
                                         * MAP_HEIGHT * MAP_WIDTH];
-        memset(m_routeArray, 0,
+        memset(pRouteArray, 0,
                (gpGame->getNumMapLevels()) * MAP_HEIGHT * MAP_WIDTH
                    * sizeof(unsigned short));
-        if (m_routeArray == NULL)
+        if (pRouteArray == NULL)
             memError();
     }
 
-    m_showRoute = 0;
+    bShowRoute = 0;
     fullySeeded = 0;
     seedingValid = 0;
     animCtrPaused = 0;
@@ -749,7 +749,7 @@ int advManager::open(int newPriority)
         gbBlackoutPlayer = 1;
         bShowIt = 1;
     }
-    m_bottomViewType = BVTYPE_NONE;
+    CurrentBottomView = BVTYPE_NONE;
     overrideBottomView(BVTYPE_NONE, -1);
     gpSoundManager->adjustSoundVolumes();
     gpGame->resetAllPlayerVisibility();
@@ -787,8 +787,8 @@ int advManager::open(int newPriority)
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     if (g_dPlay) {
-        m_netMsgHandler = new CAdvMgrNetMsgHandler();
-        g_dPlay->setNetMsgHandler(m_netMsgHandler);
+        pNetMsgHandler = new CAdvMgrNetMsgHandler();
+        g_dPlay->setNetMsgHandler(pNetMsgHandler);
     }
     if (g_currentPlayer->heroes[0] != -1)
         setHeroContext(g_currentPlayer->heroes[0], 0, false, true);
@@ -895,13 +895,13 @@ void advManager::close()
     gpWindowManager->removeWindow(advWindow);
     delete advWindow;
     advWindow = NULL;
-    if (m_routeArray)
-        delete[] m_routeArray;
-    m_routeArray = NULL;
+    if (pRouteArray)
+        delete[] pRouteArray;
+    pRouteArray = NULL;
     status = 0;
-    if (m_netMsgHandler) {
-        delete m_netMsgHandler;
-        m_netMsgHandler = NULL;
+    if (pNetMsgHandler) {
+        delete pNetMsgHandler;
+        pNetMsgHandler = NULL;
     }
 }
 
@@ -1035,11 +1035,11 @@ NewmapCell* advManager::doAdvCommand(type_point& triggerPoint)
         advWindow->setSleepImage(0);
 
         if (gpSearchArray->getPathSteps() > 0) {
-            savedShowRoute = m_showRoute;
+            savedShowRoute = bShowRoute;
             mobilizeCurrHero(1, false, false);
             if (gConfig.ShowRoute || savedShowRoute) {
                 showRoute(1, 0, 1);
-            } else if (m_showRoute && advCommand != ADV_COMMAND_WALK_ROUTE) {
+            } else if (bShowRoute && advCommand != ADV_COMMAND_WALK_ROUTE) {
                 hideRoute(1, 0, 1);
             }
 
@@ -1215,8 +1215,8 @@ int advManager::main(message& msg)
         return 0;
     }
 
-    if (m_netMsgHandler)
-        m_netMsgHandler->checkHandleNet(0, NULL);
+    if (pNetMsgHandler)
+        pNetMsgHandler->checkHandleNet(0, NULL);
 
     if ((!g_currentPlayer->IsHuman()
          || (g_goSolo && g_netLocalGamePos == g_soloPos))
@@ -1355,7 +1355,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         if (waitingPlayer)
             break;
 
-        if (!m_curHeroMobile) {
+        if (!bCurHeroMobile) {
             hideRoute(1, 0, 1);
             setHeroContext(localPlayer->m_currHeroId, 0, false, true);
         }
@@ -1526,7 +1526,7 @@ int advManager::processKeyPress(const message& msg, bool& exitFlag, type_point& 
         }
         if (localPlayer->m_currHeroId == -1)
             break;
-        if (m_curHeroMobile) {
+        if (bCurHeroMobile) {
             advCommand = ADV_COMMAND_VIEW_HERO;
             doAdvCommand(triggerPoint);
             break;
@@ -1798,7 +1798,7 @@ int advManager::processDeSelect(const message& msg, bool& exitFlag, type_point& 
             overrideBottomView(BVTYPE_NEW_TURN, -1);
         } else if (BottomViewOverride != BVTYPE_NONE) {
             overrideBottomView(BVTYPE_NONE, -1);
-        } else if (m_bottomViewType == BVTYPE_KINGDOM) {
+        } else if (CurrentBottomView == BVTYPE_KINGDOM) {
             overrideBottomView(BVTYPE_NEW_TURN, -1);
         } else {
             overrideBottomView(BVTYPE_KINGDOM, -1);
@@ -1952,7 +1952,7 @@ void advManager::processMapSelect(const message& msg, type_point& triggerPoint, 
         if (g_currentPlayer == player
             && lastHoverX == HERO_VIEW_TILE_X
             && lastHoverY == HERO_VIEW_TILE_Y
-            && gpGame->getCurrHeroId() != -1 && m_curHeroMobile) {
+            && gpGame->getCurrHeroId() != -1 && bCurHeroMobile) {
             objIndex = gpGame->getCurrHeroId();
             objType = HERO;
         } else {
@@ -4111,7 +4111,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
             drawAdvObjShadow(startX + x, startY + y, z, x, y);
     }
 
-    if (m_showRoute && !gbDrawingPuzzle) {
+    if (bShowRoute && !gbDrawingPuzzle) {
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
                 drawArrowShadow(startX + x, startY + y, z, x, y);
@@ -4123,7 +4123,7 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
             drawAdvObj(startX + x, startY + y, z, x, y);
     }
 
-    if (m_showRoute && !gbDrawingPuzzle) {
+    if (bShowRoute && !gbDrawingPuzzle) {
         for (y = -1; y <= drawheight; ++y) {
             for (x = -1; x <= drawwidth; ++x)
                 drawArrow(startX + x, startY + y, z, x, y);
@@ -4131,8 +4131,8 @@ void advManager::completeDraw(int startX, int startY, int z, bool forceDraw, boo
     }
 
     if (gpGame->getCurrHeroId() == -1)
-        m_drawCursor = false;
-    if (m_drawCursor)
+        cursorVisible = false;
+    if (cursorVisible)
         drawCursorAlpha();
 
     if (!gbDrawingPuzzle) {
@@ -4727,7 +4727,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             }
 
             if (row == OBJECT_DRAW_LAYER_HERO_BACK
-                && destY == CURSOR_DEST_Y0 && m_drawCursor && !gbDrawingPuzzle) {
+                && destY == CURSOR_DEST_Y0 && cursorVisible && !gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
                     drawCursor(0, 0);
                 else if (destX == CURSOR_DEST_X1)
@@ -4736,7 +4736,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     drawCursor(2, 0);
             } else if (row == OBJECT_DRAW_LAYER_HERO_FRONT
                        && destY == CURSOR_DEST_Y1
-                       && m_drawCursor && !gbDrawingPuzzle) {
+                       && cursorVisible && !gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
                     drawCursor(0, 1);
                 else if (destX == CURSOR_DEST_X1)
@@ -4766,7 +4766,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     }
 
     if (destY == CURSOR_DEST_Y0) {
-        if (m_drawCursor && !gbDrawingPuzzle) {
+        if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
                 drawCursor(0, 0);
             else if (destX == CURSOR_DEST_X1)
@@ -4775,7 +4775,7 @@ void advManager::drawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 drawCursor(2, 0);
         }
     } else if (destY == CURSOR_DEST_Y1) {
-        if (m_drawCursor && !gbDrawingPuzzle) {
+        if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
                 drawCursor(0, 1);
             else if (destX == CURSOR_DEST_X1)
@@ -4922,7 +4922,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
     }
 
     if (destY == CURSOR_DEST_Y0) {
-        if (m_drawCursor && !gbDrawingPuzzle) {
+        if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
                 drawCursorShadow(0, 0);
             else if (destX == CURSOR_DEST_X1)
@@ -4931,7 +4931,7 @@ void advManager::drawAdvObjShadow(int srcX, int srcY, int z, int destX, int dest
                 drawCursorShadow(2, 0);
         }
     } else if (destY == CURSOR_DEST_Y1) {
-        if (m_drawCursor && !gbDrawingPuzzle) {
+        if (cursorVisible && !gbDrawingPuzzle) {
             if (destX == CURSOR_DEST_X0)
                 drawCursorShadow(0, 1);
             else if (destX == CURSOR_DEST_X1)
@@ -5458,16 +5458,16 @@ void advManager::updateRadar(type_point origin, bool updateFlag,
     int brY = MAP_HEIGHT - 1;
     playerData* player = gpGame->getLocalPlayer();
 
-    if (!g_currentPlayer->IsHuman() && m_heroLogoShowing == 0
+    if (!g_currentPlayer->IsHuman() && bHeroLogoShowing == 0
         && (!gbRemoteOn || g_goSolo))
         gpGame->showHeroesLogo();
 
     if (!gbRemoteOn && !g_currentPlayer->IsHuman()
         && !g_goSolo)
         return;
-    if (m_heroLogoShowing && !g_currentPlayer->IsHuman())
+    if (bHeroLogoShowing && !g_currentPlayer->IsHuman())
         return;
-    m_heroLogoShowing = 0;
+    bHeroLogoShowing = 0;
 
     // DC advmgr.cpp:7085 and Mac 0x139cc..0x139fc recover this nullable
     // GetHero lookup; the helper owns the -1 sentinel check. DC's int
@@ -6974,7 +6974,7 @@ MAC_ADDRESS(0x0165c8, 0x38)
 void advManager::clearBottomView()
 {
     advWindow->clearBottomView();
-    m_bottomViewType = BVTYPE_NONE;
+    CurrentBottomView = BVTYPE_NONE;
 }
 
 VA(0x00415d60, 0x78)
@@ -7072,10 +7072,10 @@ bool advManager::updBottomViewEnemyTurn(bool forceUpdate)
 {
     bool changed = false;
 
-    if (m_bottomViewType != BVTYPE_ENEMY_TURN) {
+    if (CurrentBottomView != BVTYPE_ENEMY_TURN) {
         changed = true;
         clearBottomView();
-        m_bottomViewType = BVTYPE_ENEMY_TURN;
+        CurrentBottomView = BVTYPE_ENEMY_TURN;
         advWindow->setBottomView(new TBottomViewEnemyTurn(advWindow));
     }
 
@@ -7087,13 +7087,13 @@ DC_ADDRESS(0x018fc4, 0xd4)
 MAC_ADDRESS(0x0168ec, 0xa4)
 bool advManager::updBottomViewNewTurn(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BVTYPE_NEW_TURN) {
+    if (!forceUpdate && CurrentBottomView == BVTYPE_NEW_TURN) {
         advWindow->animateBottomView(0);
         return false;
     }
 
     clearBottomView();
-    m_bottomViewType = BVTYPE_NEW_TURN;
+    CurrentBottomView = BVTYPE_NEW_TURN;
     advWindow->setBottomView(new TBottomViewNewTurn(advWindow));
     advWindow->updateResourceDisplay(true, true);
     return true;
@@ -7119,11 +7119,11 @@ DC_ADDRESS(0x0190fc, 0x96)
 MAC_ADDRESS(0x016a1c, 0x94)
 bool advManager::updBottomViewResMsg(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BVTYPE_RESOURCE_MESSAGE)
+    if (!forceUpdate && CurrentBottomView == BVTYPE_RESOURCE_MESSAGE)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BVTYPE_RESOURCE_MESSAGE;
+    CurrentBottomView = BVTYPE_RESOURCE_MESSAGE;
     advWindow->setBottomView(new TBottomViewResourceMessage(
         advWindow, BottomViewResource, BottomViewResourceQty,
         &BottomViewText));
@@ -7146,11 +7146,11 @@ DC_ADDRESS(0x0191d0, 0xaa)
 MAC_ADDRESS(0x016b24, 0x8c)
 bool advManager::updBottomViewMessage(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BVTYPE_MESSAGE)
+    if (!forceUpdate && CurrentBottomView == BVTYPE_MESSAGE)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BVTYPE_MESSAGE;
+    CurrentBottomView = BVTYPE_MESSAGE;
     advWindow->setBottomView(
         new TBottomViewMessage(advWindow, &BottomViewText));
     return true;
@@ -7161,11 +7161,11 @@ DC_ADDRESS(0x01927c, 0x8e)
 MAC_ADDRESS(0x016bb0, 0x98)
 bool advManager::updBottomViewKingdom(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BVTYPE_KINGDOM)
+    if (!forceUpdate && CurrentBottomView == BVTYPE_KINGDOM)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BVTYPE_KINGDOM;
+    CurrentBottomView = BVTYPE_KINGDOM;
     advWindow->setBottomView(new TBottomViewKingdom(advWindow));
     advWindow->updateResourceDisplay(true, true);
     return true;
@@ -7176,11 +7176,11 @@ DC_ADDRESS(0x01930c, 0x7c)
 MAC_ADDRESS(0x016c48, 0x88)
 bool advManager::updBottomViewHero(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BVTYPE_HERO)
+    if (!forceUpdate && CurrentBottomView == BVTYPE_HERO)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BVTYPE_HERO;
+    CurrentBottomView = BVTYPE_HERO;
     advWindow->setBottomView(new TBottomViewHero(advWindow));
     return true;
 }
@@ -7190,11 +7190,11 @@ DC_ADDRESS(0x019388, 0x98)
 MAC_ADDRESS(0x016cd0, 0x88)
 bool advManager::updBottomViewTown(bool forceUpdate)
 {
-    if (!forceUpdate && m_bottomViewType == BVTYPE_TOWN)
+    if (!forceUpdate && CurrentBottomView == BVTYPE_TOWN)
         return false;
 
     clearBottomView();
-    m_bottomViewType = BVTYPE_TOWN;
+    CurrentBottomView = BVTYPE_TOWN;
     advWindow->setBottomView(new TBottomViewTown(advWindow));
     return true;
 }
@@ -7493,7 +7493,7 @@ void advManager::redrawAdvScreen(unsigned char update, unsigned char forceSaveBo
         bmp->Draw(0, 0, bmp->GetWidth(), bmp->GetHeight(),
                   gpWindowManager->screenBitmap, 0, 0, false);
         bmp->dispose();
-        m_heroLogoShowing = 0;
+        bHeroLogoShowing = 0;
     }
 
     advWindow->updateButtons(false, false);
@@ -7548,7 +7548,7 @@ void advManager::mobilizeCurrHero(int inMove, bool waitingPlayer, bool drawChang
 
     if (waitingPlayer)
         player = gpGame->getLocalPlayer();
-    else if (m_curHeroMobile)
+    else if (bCurHeroMobile)
         return;
 
     if (player->m_currHeroId == -1) {
@@ -7580,10 +7580,10 @@ void advManager::demobilizeCurrHero(bool waitingPlayer,
         return;
     if (gpGame->getCurrHeroId() == -1)
         return;
-    if (!m_curHeroMobile)
+    if (!bCurHeroMobile)
         return;
 
-    m_curHeroMobile = 0;
+    bCurHeroMobile = 0;
     hero* curr = gpGame->getCurrHero();
     stopCursor(true);
     curr->obscureCell();
@@ -7592,7 +7592,7 @@ void advManager::demobilizeCurrHero(bool waitingPlayer,
     NewmapCell* cell = getCell(point);
 
     curr->facing = cursorDirection;
-    m_drawCursor = 0;
+    cursorVisible = 0;
 
     if (!g_inViewWorld && drawChanges && bShowIt) {
         completeDraw(false);
@@ -7689,7 +7689,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
     if (waitingPlayer)
         player = gpGame->getLocalPlayer();
     else
-        m_curHeroMobile = 1;
+        bCurHeroMobile = 1;
 
     player->m_currHeroId = heroId;
 
@@ -7724,7 +7724,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
         if (drawChanges)
             bShowIt = 1;
         if (!waitingPlayer && drawChanges)
-            m_drawCursor = 1;
+            cursorVisible = 1;
         map_origin.x = curr->mapX - HERO_VIEW_TILE_X;
         map_origin.y = curr->mapY - HERO_VIEW_TILE_Y;
         map_origin.z = curr->mapZ;
@@ -7763,7 +7763,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
         updBottomView(true, true, false);
 
     if (g_currentPlayer->isLocalHuman())
-        m_drawCursor = 1;
+        cursorVisible = 1;
 
     if (drawChanges && bShowIt) {
         updateRadar(false, true, false, false, false);
@@ -7780,7 +7780,7 @@ void advManager::setHeroContext(int heroId, int inMove, bool waitingPlayer, bool
         gpSoundManager->switchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
     }
 
-    if (!m_heroMoving && drawChanges) {
+    if (!bHeroMoving && drawChanges) {
         gpInputManager->forceMouseMove();
         lastHoverX = 0;
     }
@@ -8254,10 +8254,10 @@ void advManager::showRoute(int updateScreen, int reseed, int changeButton)
     seedTo(curr->getTarget());
     steps = gpSearchArray->buildPath(curr, 59999);
     if (gpSearchArray->getPathSteps() > 0 && steps > 0) {
-        memset(m_routeArray, 0,
+        memset(pRouteArray, 0,
                gpGame->getNumMapLevels() * MAP_WIDTH * MAP_HEIGHT
                    * sizeof(unsigned short));
-        m_showRoute = 1;
+        bShowRoute = 1;
         testMobility = curr->currMobility;
         point = curr->getLocation();
         nativeTerrain = curr->heroArmy.getNativeTerrain();
@@ -8324,9 +8324,9 @@ void advManager::hideRoute(int updateScreen, int removeTarget,
         }
     }
 
-    if (!m_showRoute)
+    if (!bShowRoute)
         return;
-    m_showRoute = 0;
+    bShowRoute = 0;
     if (!updateScreen)
         return;
 
@@ -9051,7 +9051,7 @@ void advManager::doAdventureOptions()
     trimLoopingSounds(4);
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    unsigned char saveMobile = m_curHeroMobile;
+    unsigned char saveMobile = bCurHeroMobile;
     demobilizeCurrHero(false, true);
 
     {
@@ -9091,7 +9091,7 @@ bool advManager::doSystemOptions()
     trimLoopingSounds(4);
     gpMouseManager->setPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
-    unsigned char saveMobile = m_curHeroMobile;
+    unsigned char saveMobile = bCurHeroMobile;
     int walkSpeed = gConfig.walkSpeed[1];
     demobilizeCurrHero(false, true);
 
@@ -9202,7 +9202,7 @@ DC_ADDRESS(0x01eb78, 0x40)
 MAC_ADDRESS(0x01bcf8, 0x34)
 unsigned short advManager::getRouteArray(int x, int y, int z)
 {
-    return m_routeArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+    return pRouteArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
 }
 
 VA(0x0041b010, 0x27)
@@ -9210,7 +9210,7 @@ DC_ADDRESS(0x01ebb8, 0x3c)
 MAC_ADDRESS(0x01bd2c, 0x34)
 unsigned short* advManager::getRouteArrayPtr(int x, int y, int z)
 {
-    return &m_routeArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
+    return &pRouteArray[(z * MAP_HEIGHT + y) * MAP_WIDTH + x];
 }
 
 VA(0x0041b040, 0x9A)

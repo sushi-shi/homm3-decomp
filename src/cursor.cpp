@@ -219,7 +219,7 @@ void advManager::drawCursorAlpha()
                     curr->getHflip());
             }
 
-            if (m_heroMoving) {
+            if (bHeroMoving) {
                 cursorFrameCount = (cursorFrameCount + 1) % 8;
                 if (!cursorFrameCount && g_newWalkSample) {
                     gpSoundManager->stopSample(g_walkSample);
@@ -331,7 +331,7 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
 {
     scrollX = scrollY = 0;
     startCursor(direction);
-    m_heroMoving = 1;
+    bHeroMoving = 1;
 
     curr->mapX += xInc;
     curr->mapY += yInc;
@@ -343,7 +343,7 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
         map_origin.x = curr->mapX - 9;
         map_origin.y = curr->mapY - 8;
         map_origin.z = curr->mapZ;
-        m_forceCompleteDraw = 1;
+        gbForceCompleteDraw = 1;
 
         if (speedIndex == CURSOR_INSTANT_WALK_SPEED) {
             completeDraw(false);
@@ -381,7 +381,7 @@ void advManager::animateMove(hero* curr, int direction, int xInc, int yInc)
         }
     }
 
-    m_heroMoving = 0;
+    bHeroMoving = 0;
     g_unnamed6968e8 = 0;
 }
 
@@ -431,7 +431,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
     triggerPoint.z = curr->mapZ;
 
     bShowIt = getMoveShowIt(curr, direction);
-    if (m_netMsgHandler && m_netMsgHandler->isInPopup())
+    if (pNetMsgHandler && pNetMsgHandler->isInPopup())
         bShowIt = 0;
 
     // Dreamcast's two line groups preserve this source lookup separately
@@ -464,7 +464,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
 
     mobilizeCurrHero(0, false, true);
     if (bShowIt)
-        m_drawCursor = 1;
+        cursorVisible = 1;
     if (cursorDirection != direction)
         turnTo(direction);
     curr->facing = direction;
@@ -489,14 +489,14 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
         oldBoat->obscureCell();
         oldBoat->facing = curr->facing;
         oldBoat->occupied = 0;
-        m_drawCursor = 0;
+        cursorVisible = 0;
         becameBoat = 1;
         stopCursor(true);
         completeDraw(false);
         updateScreen(0, 0);
     }
 
-    if (m_showRoute)
+    if (bShowRoute)
         *getRouteArrayPtr(curr->mapX + xInc, curr->mapY + yInc, curr->mapZ) = 0;
 
     enteredBoat = 0;
@@ -523,7 +523,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
                     enteredBoat = 1;
                 } else {
                     stopCursor(true);
-                    m_drawCursor = 0;
+                    cursorVisible = 0;
                     fizzleCenter(0);
                 }
             }
@@ -599,7 +599,7 @@ NewmapCell* advManager::moveHero(int direction, bool standEnd, type_point& trigg
             & (1 << gpGame->getLocalPlayerGamePos())))
         updateRadar(true, true, false, false, false);
 
-    m_forceCompleteDraw = 1;
+    gbForceCompleteDraw = 1;
     if (gbRemoteOn && !g_followPlayerMode
         && !g_currentPlayer->isLocalHuman() && isRemoteMove) {
         curr->mapX += xInc;

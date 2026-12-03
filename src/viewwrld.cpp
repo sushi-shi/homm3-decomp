@@ -653,7 +653,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             // and each column independently, not as else-if chains.
             if (row == OBJECT_DRAW_LAYER_HERO_BACK
                 && destY == CURSOR_DEST_Y0
-                && this->m_drawCursor && !::gbDrawingPuzzle) {
+                && this->cursorVisible && !::gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
                     this->drawCursor(0, 0);
                 if (destX == CURSOR_DEST_X1)
@@ -663,7 +663,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             }
             if (row == OBJECT_DRAW_LAYER_HERO_FRONT
                 && destY == CURSOR_DEST_Y1
-                && this->m_drawCursor && !::gbDrawingPuzzle) {
+                && this->cursorVisible && !::gbDrawingPuzzle) {
                 if (destX == CURSOR_DEST_X0)
                     this->drawCursor(0, 1);
                 if (destX == CURSOR_DEST_X1)
@@ -699,7 +699,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             }
         }
 
-        if (destY == CURSOR_DEST_Y0 && this->m_drawCursor && explored) {
+        if (destY == CURSOR_DEST_Y0 && this->cursorVisible && explored) {
             if (destX == CURSOR_DEST_X0)
                 this->drawCursor(0, 0);
             if (destX == CURSOR_DEST_X1)
@@ -707,7 +707,7 @@ void advManager::vwDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             if (destX == CURSOR_DEST_X2)
                 this->drawCursor(2, 0);
         }
-        if (destY == CURSOR_DEST_Y1 && this->m_drawCursor && explored) {
+        if (destY == CURSOR_DEST_Y1 && this->cursorVisible && explored) {
             if (destX == CURSOR_DEST_X0)
                 this->drawCursor(0, 1);
             if (destX == CURSOR_DEST_X1)
@@ -836,7 +836,7 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     // DC 874..895 and Mac 0x2051d4..0x205298 test both cursor rows and each
     // column independently, not as else-if chains.
-    if (destY == CURSOR_DEST_Y0 && m_drawCursor && explored) {
+    if (destY == CURSOR_DEST_Y0 && cursorVisible && explored) {
         if (destX == CURSOR_DEST_X0)
             drawCursorShadow(0, 0);
         if (destX == CURSOR_DEST_X1)
@@ -844,7 +844,7 @@ void advManager::vwDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
         if (destX == CURSOR_DEST_X2)
             drawCursorShadow(2, 0);
     }
-    if (destY == CURSOR_DEST_Y1 && m_drawCursor && explored) {
+    if (destY == CURSOR_DEST_Y1 && cursorVisible && explored) {
         if (destX == CURSOR_DEST_X0)
             drawCursorShadow(0, 1);
         if (destX == CURSOR_DEST_X1)

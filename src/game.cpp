@@ -1145,8 +1145,8 @@ bool playerData::addGarrisonHero(town* ourTown)
     if (m_currHeroId == ourHero->id) {
         m_currHeroId = -1;
         if (g_netLocalGamePos == ourHero->playerOwner) {
-            gpAdvManager->m_drawCursor = 0;
-            gpAdvManager->m_curHeroMobile = 0;
+            gpAdvManager->cursorVisible = 0;
+            gpAdvManager->bCurHeroMobile = 0;
         }
     }
     --numHeroes;
@@ -2923,7 +2923,7 @@ int game::load(TAbstractFile* infile)
     if (!loadRecordedEvents(infile, saved.version))
         return -1;
 
-    gpAdvManager->m_curHeroMobile = 0;
+    gpAdvManager->bCurHeroMobile = 0;
     g_currentPlayer = &gpGame->player[g_netLocalGamePos];
     g_curPlayerBit = 1 << g_netLocalGamePos;
     if (!gbRemoteOn)
@@ -3375,7 +3375,7 @@ void game::setupOrigData()
 
     numObelisks = 0;
     advManager* manager = gpAdvManager;
-    manager->m_curHeroMobile = 0;
+    manager->bCurHeroMobile = 0;
     MEMSET(m_heroAvailability, -1, sizeof(m_heroAvailability), i);
 
     std::bitset<NUM_PLAYERS> allPlayers = ~std::bitset<NUM_PLAYERS>();
@@ -8451,10 +8451,10 @@ void game::showHeroesLogo()
             return;
     }
 
-    if (gpAdvManager->m_heroLogoShowing)
+    if (gpAdvManager->bHeroLogoShowing)
         return;
 
-    gpAdvManager->m_heroLogoShowing = 1;
+    gpAdvManager->bHeroLogoShowing = 1;
     heroLogo = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00677eb8, heroesLogoBitmapName, "aishield.pcx"));
     x = gpAdvManager->advWindow->RadarWidget->x;

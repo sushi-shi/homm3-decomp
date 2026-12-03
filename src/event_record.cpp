@@ -166,14 +166,14 @@ void type_record_move_hero::replay(bool draw)
     setPlayer(m_playerId);
 
     if (g_currentPlayer->m_currHeroId != m_currentHero->id
-        || !gpAdvManager->m_curHeroMobile) {
+        || !gpAdvManager->bCurHeroMobile) {
         gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
     }
 
     m_currentHero->facing = m_direction;
     bShowIt = draw && gpAdvManager->getMoveShowIt(m_currentHero, m_direction);
     if (bShowIt)
-        gpAdvManager->m_drawCursor = 1;
+        gpAdvManager->cursorVisible = 1;
 
     if (gpAdvManager->cursorDirection != m_direction)
         gpAdvManager->turnTo(m_direction);
@@ -737,7 +737,7 @@ void type_record_hide_hero::replay(bool draw)
     if (!m_townGarrison) {
         if (g_netLocalGamePos == m_prevOwner) {
             if (g_currentPlayer->m_currHeroId != m_currentHero->id
-                || !gpAdvManager->m_curHeroMobile) {
+                || !gpAdvManager->bCurHeroMobile) {
                 gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
             }
         }
@@ -747,8 +747,8 @@ void type_record_hide_hero::replay(bool draw)
 
     m_currentHero->playerOwner = m_newOwner;
     if (g_netLocalGamePos == m_prevOwner && !m_townGarrison) {
-        gpAdvManager->m_drawCursor = 0;
-        gpAdvManager->m_curHeroMobile = 0;
+        gpAdvManager->cursorVisible = 0;
+        gpAdvManager->bCurHeroMobile = 0;
     }
     if (draw) {
         gpAdvManager->completeDraw(false);
@@ -846,7 +846,7 @@ void type_record_show_hero::replay(bool draw)
     if (draw && (getMapExtra(m_location.x, m_location.y, m_location.z)
                  & g_mapVisibilityBit)) {
         if (g_currentPlayer->m_currHeroId != m_currentHero->id
-            || !gpAdvManager->m_curHeroMobile) {
+            || !gpAdvManager->bCurHeroMobile) {
             gpAdvManager->setHeroContext(m_currentHero->id, 1, false, draw);
         }
         gpAdvManager->completeDraw(false);
@@ -861,8 +861,8 @@ void type_record_show_hero::undo()
 {
     m_currentHero->restoreCell();
     if (g_netLocalGamePos == m_newOwner) {
-        gpAdvManager->m_drawCursor = 0;
-        gpAdvManager->m_curHeroMobile = 0;
+        gpAdvManager->cursorVisible = 0;
+        gpAdvManager->bCurHeroMobile = 0;
     }
     m_currentHero->playerOwner = m_prevOwner;
     m_currentHero->mapX = m_previousLocation.x;
