@@ -2923,14 +2923,14 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     if (charBuffer) {
         charBuffer = readValue<char>(infile);
         if (!isRandomHero || gbInCampaign) {
-            heroData->m_customPortraitNumber = 1;
+            heroData->bCustomPortraitNumber = 1;
             heroData->PortraitNumber = charBuffer;
         }
     }
 
     charBuffer = readValue<char>(infile);
     if (charBuffer) {
-        heroData->m_customSecondarySkills = 1;
+        heroData->bCustomSecondarySkills = 1;
         intBuffer = readLittleEndianValue<int>(infile);
         heroData->NumSecondarySkills = intBuffer;
         for (x = 0; x < heroData->NumSecondarySkills; ++x) {
@@ -2943,7 +2943,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     charBuffer = readValue<char>(infile);
     if (charBuffer) {
-        heroData->m_customArmies = 1;
+        heroData->bCustomArmies = 1;
         for (x = 0; x < armyGroup::ARMY_GROUP_SLOT_COUNT; ++x) {
             heroData->armies[x] =
                 readMapCreatureId(infile, mapVersion);
@@ -2958,7 +2958,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
 
     charBuffer = readValue<char>(infile);
     if (charBuffer) {
-        heroData->m_customArtifacts = 1;
+        heroData->bCustomArtifacts = 1;
 
         // Eighteen equipped positions before Shadow of Death, nineteen after.
         count = (gpGame->m_mapHeader.m_version

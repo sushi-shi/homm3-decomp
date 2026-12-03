@@ -300,11 +300,11 @@ void HeroExtra::reset(int heroId)
     PatrolRadius = -1;
     m_hasCustomName = 0;
     m_customExperience = 0;
-    m_customPortraitNumber = 0;
-    m_customSecondarySkills = 0;
-    m_customArmies = 0;
+    bCustomPortraitNumber = 0;
+    bCustomSecondarySkills = 0;
+    bCustomArmies = 0;
     GroupFormation = 0;
-    m_customArtifacts = 0;
+    bCustomArtifacts = 0;
     m_hasCustomBiography = 0;
     m_biography = std::string();
     m_sex = -1;
@@ -5204,7 +5204,7 @@ bool game::loadMap(TAbstractFile* mapFile)
             HeroExtra* setupRecord = &m_heroSetup[it->first];
             type_map_hero_info* headerRecord = &it->second;
             if (headerRecord->m_portrait != -1) {
-                setupRecord->m_customPortraitNumber = 1;
+                setupRecord->bCustomPortraitNumber = 1;
                 setupRecord->PortraitNumber = headerRecord->m_portrait;
             }
             if (!headerRecord->m_name.empty()) {
@@ -5253,7 +5253,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile)) {
-            heroRecord->m_customSecondarySkills = 1;
+            heroRecord->bCustomSecondarySkills = 1;
             heroRecord->NumSecondarySkills = readLittleEndianValue<int>(mapFile);
             for (int skill = 0;
                  skill < heroRecord->NumSecondarySkills; ++skill) {
@@ -5264,7 +5264,7 @@ void game::readMapHeroSetups(TAbstractFile* mapFile, int mapVersion)
         }
 
         if (readValue<char>(mapFile)) {
-            heroRecord->m_customArtifacts = 1;
+            heroRecord->bCustomArtifacts = 1;
             for (int equipped = 0; equipped < kNumArtifactSlots + 1; ++equipped) {
                 heroRecord->artifacts[equipped] =
                     // Complete map input stores a signed 16-bit artifact ordinal; the in-memory record retains DC's TArtifact constructor.

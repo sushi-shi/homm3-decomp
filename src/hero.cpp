@@ -1174,7 +1174,7 @@ void hero::initialize(const HeroExtra* setup)
         strncpy(name, setup->m_nameBuffer, sizeof(name));
         name[sizeof(name) - 1] = 0;
     }
-    if (setup->m_customPortraitNumber)
+    if (setup->bCustomPortraitNumber)
         portrait = setup->PortraitNumber;
 
     if (setup->m_customPrimarySkills) {
@@ -1182,7 +1182,7 @@ void hero::initialize(const HeroExtra* setup)
             setPrimarySkill(i, setup->m_primarySkills[i]);
     }
 
-    if (setup->m_customSecondarySkills) {
+    if (setup->bCustomSecondarySkills) {
         std::fill_n(SSLevel, sizeof(SSLevel), 0);
         std::fill_n(SSOrder, sizeof(SSOrder), 0);
         numSSs = 0;
@@ -1190,7 +1190,7 @@ void hero::initialize(const HeroExtra* setup)
             giveSS(setup->secondarySkill[i], setup->secondarySkillLevel[i]);
     }
 
-    if (setup->m_customArmies) {
+    if (setup->bCustomArmies) {
         for (i = 0; i < armyGroup::ARMY_GROUP_SLOT_COUNT; i++) {
             heroArmy.numTroops[i] = setup->numTroops[i];
             if (heroArmy.numTroops[i] > 0)
@@ -1208,7 +1208,7 @@ void hero::initialize(const HeroExtra* setup)
         }
     }
 
-    if (setup->m_customArtifacts) {
+    if (setup->bCustomArtifacts) {
         for (i = 0; i < kNumArtifactSlots + 1; i++) {
             if (equipped[i].type != eArtifactNone)
                 removeArtifact(i);

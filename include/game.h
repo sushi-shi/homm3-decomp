@@ -162,17 +162,17 @@ public:
     char m_nameBuffer[13];  // +0x0d - Complete strcpy destination
     unsigned char m_customExperience;  // +0x1a
     int Experience;  // +0x1c
-    unsigned char m_customPortraitNumber;  // +0x20
+    unsigned char bCustomPortraitNumber;  // +0x20
     unsigned char PortraitNumber;  // +0x21
-    unsigned char m_customSecondarySkills;  // +0x22
+    unsigned char bCustomSecondarySkills;  // +0x22
     int NumSecondarySkills;  // +0x24 - signed, the loop bound
     char secondarySkill[kNumSecSkillsPerHero];  // +0x28 - movsx, so plain char
     char secondarySkillLevel[kNumSecSkillsPerHero];  // +0x30
-    unsigned char m_customArmies;  // +0x38
+    unsigned char bCustomArmies;  // +0x38
     int armies[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x3c
     short numTroops[armyGroup::ARMY_GROUP_SLOT_COUNT];  // +0x58 - movsx word
     unsigned char GroupFormation;  // +0x66 - no retail body reads it
-    unsigned char m_customArtifacts;  // +0x67
+    unsigned char bCustomArtifacts;  // +0x67
     type_artifact artifacts[kNumArtifactSlots + 1];
     type_artifact backpack[HERO_BACKPACK_CAPACITY];
     #pragma pack(push, 1)
