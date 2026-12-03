@@ -241,7 +241,7 @@ void iconBackedTextWidget::draw() const
 
 // Original: bitmapBackedTextWidget::bitmapBackedTextWidget; textwdgt.cpp:319
 DC_ADDRESS(0x165184, 0x54)
-bitmapBackedTextWidget::bitmapBackedTextWidget() : m_image(NULL) {}
+bitmapBackedTextWidget::bitmapBackedTextWidget() : Background(NULL) {}
 
 VA_COMPGEN(0x005bc6a0, 0x21, SCALAR_DELETING_DTOR, bitmapBackedTextWidget)
 
@@ -260,7 +260,7 @@ bitmapBackedTextWidget::bitmapBackedTextWidget(
     int style)
     : textWidget(x, y, w, h, text, fontName, color, id, justify, 0, style)
 {
-    m_image = ResourceManager::GetBitmap816(backName);
+    Background = ResourceManager::GetBitmap816(backName);
 }
 
 // Claim-only home for the ordinary textWidget definition above. Retail
@@ -291,9 +291,9 @@ void bitmapBackedTextWidget::draw() const
 {
     int drawX = x + parentWindow->x;
     int drawY = y + parentWindow->y;
-    int blitWidth = min(m_image->GetWidth(), width);
-    int blitHeight = min(m_image->GetHeight(), height);
-    m_image->Draw(0, 0, blitWidth, blitHeight,
+    int blitWidth = min(Background->GetWidth(), width);
+    int blitHeight = min(Background->GetHeight(), height);
+    Background->Draw(0, 0, blitWidth, blitHeight,
                 gpWindowManager->screenBitmap, drawX, drawY, false);
     textWidget::draw();
 }

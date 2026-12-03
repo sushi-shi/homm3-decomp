@@ -83,7 +83,7 @@ public:
     // +0x50: the 11-argument constructor 0x5bc760 stores GetBitmap816's
     // result here, and Draw 0x5bc7f0 blits out of it after clamping the
     // widget extent against its +0x24/+0x28 Width/Height.
-    Bitmap816* m_image;
+    Bitmap816* Background;
     bitmapBackedTextWidget();
     bitmapBackedTextWidget(int x, int y, int w, int h, const char* text,
                            const char* fontName, const char* backName,
