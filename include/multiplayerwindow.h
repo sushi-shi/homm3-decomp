@@ -52,7 +52,7 @@ public:
         OKAY_ID = 519,
         BACK_ID = 520
     };
-    CHotSeatEdit* m_edit[8];  // +0x50
+    CHotSeatEdit* edit[8];  // +0x50
     textWidget* m_rollover;  // +0x70
     THelpText m_hotSeatHelp[20];
     CHotSeatDlg();

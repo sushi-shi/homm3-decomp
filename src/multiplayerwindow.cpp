@@ -323,7 +323,7 @@ int CHotSeatDlg::getPlayerCount()
 {
     int players = 0;
     for (int i = 0; i < 8; ++i) {
-        if (strlen(m_edit[i]->getText()))
+        if (strlen(edit[i]->getText()))
             ++players;
     }
     return players;
@@ -1594,21 +1594,21 @@ CHotSeatDlg::CHotSeatDlg()
 
     int sy = 178;
     for (int i = 0; i < 8; i++) {
-        m_edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
+        edit[i] = new CHotSeatEdit(277 - x, sy - y, 281, 18, 21, "",
                                    "smalfont.fnt", font::WHITE, 0, NULL, 0,
                                    FIRST_EDIT_ID + i, 0x100, 0, 7, 5);
-        m_edit[i]->setHelpText(g_mpHelp[1].m_text, g_mpHelp[1].m_rclick, false);
-        Widgets.push_back(m_edit[i]);
+        edit[i]->setHelpText(g_mpHelp[1].m_text, g_mpHelp[1].m_rclick, false);
+        Widgets.push_back(edit[i]);
         sy += 30;
     }
 
     int j;
     for (j = 0; j < 7; j++)
-        m_edit[j]->setNextEdit(m_edit[j + 1]);
+        edit[j]->setNextEdit(edit[j + 1]);
     for (j = 1; j < 8; j++)
-        m_edit[j]->setPrevEdit(m_edit[j - 1]);
-    m_edit[0]->setPrevEdit(m_edit[7]);
-    m_edit[7]->setNextEdit(m_edit[0]);
+        edit[j]->setPrevEdit(edit[j - 1]);
+    edit[0]->setPrevEdit(edit[7]);
+    edit[7]->setNextEdit(edit[0]);
 
     Widgets.push_back(new button(95, 338, 64, 32, OKAY_ID, "mubchck.def", 0, 1,
                                  false, 28, 2));
@@ -1621,10 +1621,10 @@ CHotSeatDlg::CHotSeatDlg()
     Widgets.push_back(m_rollover);
 
     addWidgetsToMessageStream();
-    m_edit[0]->setText(g_multiPlayerWindow->playerName->getText());
-    setFocus(m_edit[0]->id);
+    edit[0]->setText(g_multiPlayerWindow->playerName->getText());
+    setFocus(edit[0]->id);
     for (j = 0; j < 8; j++)
-        m_edit[j]->setAutoDraw(1);
+        edit[j]->setAutoDraw(1);
     widget* w = getWidget(OKAY_ID);
     w->setHelpText(g_mpHelp[2].m_text, NULL, false);
     w->enable(0);
@@ -1669,8 +1669,8 @@ unsigned char CHotSeatDlg::onOK()
     g_hotSeatMan = new CHotSeatMan;
 
     for (int i = 0; i < 8; ++i) {
-        if (strlen(m_edit[i]->getText()))
-            g_hotSeatMan->addPlayer(m_edit[i]->getText());
+        if (strlen(edit[i]->getText()))
+            g_hotSeatMan->addPlayer(edit[i]->getText());
     }
 
     return 1;
