@@ -3064,10 +3064,10 @@ void TSingleSelectionWindow::setupLoadGameMode()
             for (int i = 0; i < playerArray.GetCount(); ++i) {
                 CDPlayPlayer* curr = playerArray.Get(i);
                 std::auto_ptr<int> version(static_cast<int*>(
-                    g_dPlay->getPlayerData(curr->getId(), NULL, 0)));
+                    g_dPlay->GetPlayerData(curr->GetId(), NULL, 0)));
                 if (!version.get())
                     continue;
-                CNetPlayerInfo player(curr->getName(), curr->getId());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId());
                 setNewPlayerSlot(&player);
             }
         }
@@ -3126,10 +3126,10 @@ void TSingleSelectionWindow::setupNewGameMode()
             for (int i = 0; i < playerArray.GetCount(); ++i) {
                 CDPlayPlayer* curr = playerArray.Get(i);
                 std::auto_ptr<int> version(static_cast<int*>(
-                    g_dPlay->getPlayerData(curr->getId(), NULL, 0)));
+                    g_dPlay->GetPlayerData(curr->GetId(), NULL, 0)));
                 if (!version.get())
                     continue;
-                CNetPlayerInfo player(curr->getName(), curr->getId());
+                CNetPlayerInfo player(curr->GetName(), curr->GetId());
                 setNewPlayerSlot(&player);
             }
         }
@@ -7214,7 +7214,7 @@ bool TSingleSelectionWindow::isHost()
 {
     if (!gbRemoteOn)
         return true;
-    return g_dPlay->isHost();
+    return g_dPlay->IsHost();
 }
 
 // Dreamcast retains this member boundary; inlined in the chat slider wrapper
@@ -7736,7 +7736,7 @@ bool TSingleSelectionWindow::onBeginGame()
     gpMouseManager->SetPointer(ADV_WAIT_POINTER, mouseManager::ADVENTURE_SET);
 
     if (gbRemoteOn) {
-        DPSESSIONDESC2* sessionDesc = g_dPlay->getCurrSession();
+        DPSESSIONDESC2* sessionDesc = g_dPlay->GetCurrSession();
         sessionDesc->dwFlags |=
             DPSESSION_NEWPLAYERSDISABLED | DPSESSION_JOINDISABLED;
         g_dPlay->UpdateSessionDesc(sessionDesc);

@@ -204,7 +204,7 @@ public:
     // Inlined in ReceiveSystemMsg: the null-data sentinel and the payload's
     // first dword. The bytes are a DirectPlay message.
     DC_ADDRESS(0x08be38, 0x10)
-    unsigned long getId()
+    unsigned long GetId()
     {
         if (!pData)
             return 0xFFFFFFFF;
@@ -229,11 +229,11 @@ public:
     }
 
     DC_ADDRESS(0x14746c, 0xa)
-    char* getName() { return m_sName; }
+    char* GetName() { return m_sName; }
 
          // DC dxplay.h:210
     DC_ADDRESS(0x11f7ac, 0x8)
-    unsigned long getId() { return m_dpid; }
+    unsigned long GetId() { return m_dpid; }
 
 protected:
     // DC dxplay.h:211
@@ -305,7 +305,7 @@ public:
     virtual bool JoinSession(GUID* lpSessionGuid, char* pPassword);
     virtual bool StartSession(unsigned long groupId);
     virtual bool CloseSession();
-    virtual unsigned long createPlayer(char* sPlayerName, void* lpData,
+    virtual unsigned long CreatePlayer(char* sPlayerName, void* lpData,
         unsigned long dwSize, void* hEvent);
     virtual bool DestroyPlayer(unsigned long playerId);
     virtual unsigned long CreateGroup(char* sGroupName, void* pGroupData,
@@ -321,11 +321,11 @@ public:
         char* sShort, char* sLong, unsigned long dwFlags);
     virtual bool SetPlayerData(unsigned long playerId, void* pData,
         unsigned long dwDataSize, unsigned long dwFlags);
-    virtual void* getGroupData(unsigned long groupId, unsigned long* pdwSize,
+    virtual void* GetGroupData(unsigned long groupId, unsigned long* pdwSize,
         unsigned long dwFlags);
     virtual bool GetGroupName(unsigned long groupId, char* sShort,
         int maxShort, char* sLong, int maxLong);
-    virtual void* getPlayerData(unsigned long playerId, unsigned long* pdwSize,
+    virtual void* GetPlayerData(unsigned long playerId, unsigned long* pdwSize,
         unsigned long dwFlags);
     virtual bool GetPlayerName(unsigned long playerId,
         char* sShort, int maxShort, char* sLong, int maxLong);
@@ -337,7 +337,7 @@ public:
     virtual bool DeletePlayerFromGroup(unsigned long groupId,
         unsigned long playerId);
     virtual bool UpdateSessionDesc(DPSESSIONDESC2* lpSessionDesc);
-    virtual DPSESSIONDESC2* getCurrSession();
+    virtual DPSESSIONDESC2* GetCurrSession();
     virtual bool EnumConnections(
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool EnumSessions(CAutoArray<CDPlaySession>* pSessionArray,
@@ -351,37 +351,37 @@ public:
 
     VA(0x00496c70, 0x21)
     DC_ADDRESS(0x08bee8, 0x1c)
-    virtual void setGuid(GUID guid)
+    virtual void SetGuid(GUID guid)
     {
         m_guid = guid;
     }
 
     VA(0x00496ca0, 0x4)
     DC_ADDRESS(0x08bf04, 0x6)
-    virtual GUID* getGuid()
+    virtual GUID* GetGuid()
     {
         return &m_guid;
     }
 
     // E:\gamedcs\dxplay.h:375
     DC_ADDRESS(0x101d98, 0x6)
-    long getLastError() { return m_hRes; }
+    long GetLastError() { return m_hRes; }
     virtual bool Send(void* lpData, unsigned long dwSize,
         unsigned long idFrom, unsigned long idTo, bool guaranteed);
     virtual bool SendChat(char* sMsg, unsigned long idFrom,
         unsigned long idTo);
     virtual bool Receive(unsigned long* pFromID, unsigned long* pToID,
         CDPlayMsg* pMsg, unsigned long dwFlags);
-    virtual void getErrorDesc(long error, char* sDesc);
+    virtual void GetErrorDesc(long error, char* sDesc);
 
     VA(0x00496cb0, 0x4)
     DC_ADDRESS(0x08bf0c, 0x8)
-    virtual bool isHost()
+    virtual bool IsHost()
     {
         return m_isHost;
     }
     virtual bool FlushReceiveQueue();
-    virtual unsigned char* getPlayerAddress(
+    virtual unsigned char* GetPlayerAddress(
         unsigned long dpid, unsigned long* pSize);
     virtual bool GetCaps(DPCAPS* dpCaps, bool guaranteed);
     // Native publics use AAK0: two unsigned-long output references.
@@ -515,10 +515,10 @@ public:
     // reordering (vtable slots 58-61 are unchanged).
     // DC free enum callbacks 0x8bbc4..0x8bc28 call the protected virtuals;
     // retail 0x499e50..0x499ed0 preserves their address-taken stdcall ABI.
-    friend int __stdcall enumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext);
-    friend int __stdcall enumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
-    friend int __stdcall enumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
-    friend int __stdcall enumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall EnumSession(const DPSESSIONDESC2* lpDPSessionDesc, unsigned long* lpdwTimeOut, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall EnumConnectionsCallback(const GUID* lpguidSP, void* lpConnection, unsigned long dwConnectionSize, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall EnumGroupsCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
+    friend int __stdcall EnumPlayersCallback(unsigned long dpid, unsigned long dwPlayerType, const DPNAME* lpName, unsigned long dwFlags, void* lpContext);
 
 protected:
     // The DirectPlay enum trampolines are file-scope callbacks that forward to
@@ -549,15 +549,15 @@ public:
     virtual bool RegisterApp(
         char* appName, char* fileName, char* commandLine,
         GUID appGuid, char* executableName);
-    CDPlayConnection* createTCPIPConnection(
+    CDPlayConnection* CreateTCPIPConnection(
         char* sIPAddress, char* sName, CDPlayConnection* pConnAppend);
-    CDPlayConnection* createIPXConnection(
+    CDPlayConnection* CreateIPXConnection(
         char* sName, CDPlayConnection* pConnAppend);
-    CDPlayConnection* createModemConnection(
+    CDPlayConnection* CreateModemConnection(
         char* sName, char* sPhoneNbr, char* sModemString);
-    CDPlayConnection* createSerialConnection(
+    CDPlayConnection* CreateSerialConnection(
         char* sName, struct _DPCOMPORTADDRESS* comportInfo);
-    DPLCONNECTION* getConnectionSettings(
+    DPLCONNECTION* GetConnectionSettings(
         unsigned long dwAppId, unsigned long* pSize);
     bool SetConnectionSettings(
         unsigned long dwAppId, DPLCONNECTION* pConnection);
@@ -571,7 +571,7 @@ public:
         CAutoArray<CDPlayConnection>* pConnectionArray);
     virtual bool SetGroupConnectionSettings(
         unsigned long dpidGroup, DPLCONNECTION* pConnection);
-    virtual DPLCONNECTION* getGroupConnectionSettings(
+    virtual DPLCONNECTION* GetGroupConnectionSettings(
         unsigned long dpidGroup);
     virtual bool EnumGroupsInGroup(
         CAutoArray<CDPlayGroup>* pGroupArray,

@@ -133,7 +133,7 @@ The dispatcher and playback pass adds these 49 removals:
 | `doAdvCommand` | 9 | Guarded movement loop, inner event-loop break and landing scope; canonical `hideRoute`, flight and water-walking helpers |
 | `showCreatureSpellError` | 11 | Positive initial scope, direct target-rejection returns and spell-switch breaks |
 | `updateGrid`, `drawWallAt` | 2 | Canonical computer/controlling-side helpers and ordinary wall `if`/`else` |
-| `CDPlayLobby::connect` | 1 | Existing ordinary `getConnectionSettings(0, 0)` |
+| `CDPlayLobby::connect` | 1 | Existing ordinary `GetConnectionSettings(0, 0)` |
 | Scholar and town events | 5 | DC-named `ScholarAwards` fallback state; direct end-game call/return |
 | `getSpellWorkChance` | 1 | Direct Dispel success return |
 | Mouse input and turn-duration chat | 2 | Position-handled flag and positive display scope |

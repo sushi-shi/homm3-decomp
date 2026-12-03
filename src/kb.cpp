@@ -1212,7 +1212,7 @@ int oldmain()
                 normalDialog((*g_generalText)[GENERAL_TEXT_SESSION_CONNECTION_ERROR],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 unused = 1;
-            } else if (g_dPlay && g_dPlay->isHost()) {
+            } else if (g_dPlay && g_dPlay->IsHost()) {
                 VideoResume();
                 {
                     TMainMenu mainMenu;

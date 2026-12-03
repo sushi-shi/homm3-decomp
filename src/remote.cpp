@@ -72,7 +72,7 @@ void dpsd(int iDPErr, char* cFile, int iLine)
                DATA_COMPGEN(0x0067f5fc, remoteInitializationFailed,
                             "Initialization failed!"));
     else
-        g_dPlay->getErrorDesc(g_dPlay->getLastError(), cTemp);
+        g_dPlay->GetErrorDesc(g_dPlay->GetLastError(), cTemp);
 
     MessageBeep(0);
     MessageBeep(0);
@@ -137,7 +137,7 @@ DC_ADDRESS(0x11bad8, 0x48)
 bool CDPlayHeroes::SysMsgHost(DPMSG_GENERIC* pSysMsg,
                               unsigned long toID)
 {
-    unsigned char wasHost = isHost();
+    unsigned char wasHost = IsHost();
     if (!CDPlay::SysMsgHost(pSysMsg, toID))
         return false;
     if (!wasHost)
@@ -211,7 +211,7 @@ bool CDPlayHeroes::pollRemote()
 
     if (m_hRes != DPLAY_RECEIVE_ERROR_NO_MESSAGES) {
         char description[256];
-        getErrorDesc(m_hRes, description);
+        GetErrorDesc(m_hRes, description);
         logFile.log(DATA_COMPGEN(0x00682a98, dplayReceiveErrorLog,
                                 "DPlay Receive error [%s]"),
                     description);
@@ -459,17 +459,17 @@ bool CDPlayHeroes::sendIt(CNetMsg* pMsg, unsigned long dpidTo,
         sent = Send(pMsg, pMsg->m_size, g_thisNetPlayerInfo.dpid,
                     dpidTo, guaranteed);
         if ((!sent
-             && getLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER)
-            || getLastError() == DPLAY_SEND_ERROR_INVALID_PARAMETER) {
+             && GetLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER)
+            || GetLastError() == DPLAY_SEND_ERROR_INVALID_PARAMETER) {
             char errorDescription[256];
-            getErrorDesc(getLastError(), errorDescription);
+            GetErrorDesc(GetLastError(), errorDescription);
             logFile.log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
                                     "DPlay Send error [%s]"),
                         errorDescription);
             logFile.log(DATA_COMPGEN(0x00682abc, invalidSendPlayerLog,
                                     "Sending to invalid player? [%d]"),
                         dpidTo);
-            if (getLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER) {
+            if (GetLastError() == DPLAY_SEND_ERROR_INVALID_PLAYER) {
                 DestroyPlayer(dpidTo);
                 handlePlayerDrop(dpidTo);
             }
@@ -478,7 +478,7 @@ bool CDPlayHeroes::sendIt(CNetMsg* pMsg, unsigned long dpidTo,
 
         if (!sent) {
             char errorDescription[256];
-            getErrorDesc(getLastError(), errorDescription);
+            GetErrorDesc(GetLastError(), errorDescription);
             logFile.log(DATA_COMPGEN(0x00682adc, dplaySendErrorLog,
                                     "DPlay Send error [%s]"),
                         errorDescription);
@@ -1479,7 +1479,7 @@ void CWaitForReadyPlayersDlg::wait()
           akCreatureTypeTraits[creature].m_sprite_name, 0);
     doModal(false);
 
-    if (g_dPlay->isHost()) {
+    if (g_dPlay->IsHost()) {
         CAllReadyToPlayMsg msg;
         transmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
@@ -1537,7 +1537,7 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
     pollSound();
 
     if (GameTime::ElapsedSince(lastMsg) > 1000) {
-        if (!g_dPlay->isHost()) {
+        if (!g_dPlay->IsHost()) {
             CReadyToPlayMsg readyMsg;
             transmitRemoteData(&readyMsg, NET_MESSAGE_RECIPIENT_ALL,
                                false, true);
@@ -1567,7 +1567,7 @@ int CWaitForReadyPlayersDlg::handleMessage(message& msg)
 
                 case RS_READY_TO_PLAY:
                     playerReady[netMsg->m_from] = 1;
-                    if (allPlayersReady() && g_dPlay->isHost())
+                    if (allPlayersReady() && g_dPlay->IsHost())
                         return ExitDialog(msg);
                     break;
 
@@ -1603,7 +1603,7 @@ unsigned char createDPlayObject()
     if (!g_dPlay->Init())
         return 0;
 
-    g_dPlay->setGuid(guidHeroes3);
+    g_dPlay->SetGuid(guidHeroes3);
     logFile.log(DATA_COMPGEN(0x00682b58, remoteDPlayInitialized,
                              "DPlay initialized"));
     return 1;
@@ -1615,7 +1615,7 @@ unsigned char initConnection(char* IpAddressOrPhoneNbr,
                              _DPCOMPORTADDRESS* comportInfo)
 {
     if (!createDPlayObject()) {
-        dpsd(g_dPlay->getLastError(),
+        dpsd(g_dPlay->GetLastError(),
              DATA_COMPGEN(0x00682bb8, remoteSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"),
              1867);
@@ -1626,13 +1626,13 @@ unsigned char initConnection(char* IpAddressOrPhoneNbr,
     switch (iMPNetProtocol) {
         case MP_TCP:
             if (IpAddressOrPhoneNbr)
-                connection = g_dPlay->createTCPIPConnection(
+                connection = g_dPlay->CreateTCPIPConnection(
                     IpAddressOrPhoneNbr,
                     DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection,
                                  "TCP/IP Connection"),
                     NULL);
             else
-                connection = g_dPlay->createTCPIPConnection(
+                connection = g_dPlay->CreateTCPIPConnection(
                     "",
                     DATA_COMPGEN(0x00682ba4, remoteTCPIPConnection,
                                  "TCP/IP Connection"),
@@ -1640,14 +1640,14 @@ unsigned char initConnection(char* IpAddressOrPhoneNbr,
             break;
 
         case MP_IPX:
-            connection = g_dPlay->createIPXConnection(
+            connection = g_dPlay->CreateIPXConnection(
                 DATA_COMPGEN(0x00682b94, remoteIPXConnection,
                              "IPX Connection"),
                 NULL);
             break;
 
         case MP_MODEM:
-            connection = g_dPlay->createModemConnection(
+            connection = g_dPlay->CreateModemConnection(
                 DATA_COMPGEN(0x00682b80, remoteModemConnection,
                              "Modem Connection"),
                 IpAddressOrPhoneNbr,
@@ -1655,7 +1655,7 @@ unsigned char initConnection(char* IpAddressOrPhoneNbr,
             break;
 
         case MP_SERIAL:
-            connection = g_dPlay->createSerialConnection(
+            connection = g_dPlay->CreateSerialConnection(
                 DATA_COMPGEN(0x00682b6c, remoteSerialConnection,
                              "Serial Connection"),
                 comportInfo);
@@ -1663,7 +1663,7 @@ unsigned char initConnection(char* IpAddressOrPhoneNbr,
     }
 
     if (!connection) {
-        dpsd(g_dPlay->getLastError(),
+        dpsd(g_dPlay->GetLastError(),
              DATA_COMPGEN(0x00682bb8, remoteSourceFile,
                           "C:\\Dev\\Heroes 3 Exp 2\\Game\\Remote.cpp"),
              1898);
@@ -1796,7 +1796,7 @@ unsigned char handleMPlayerLaunch()
     initRemote(MP_TCP, gConfig.cNetName);
 
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
+    g_thisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!g_thisNetPlayerInfo.dpid)
         return 0;
@@ -1827,7 +1827,7 @@ unsigned char lobbyLaunchConnect()
     logFile.log(DATA_COMPGEN(0x00682d7c, lobbyGettingSettings,
                             "Getting connection settings..."));
     DPLCONNECTION* connection =
-        g_dPlay->getConnectionSettings(0, NULL);
+        g_dPlay->GetConnectionSettings(0, NULL);
     if (!connection)
         return 0;
 
@@ -1861,7 +1861,7 @@ unsigned char lobbyLaunchConnect()
         logFile.log(DATA_COMPGEN(0x00682ca0, lobbyConnectError,
                                 "Error connecting to lobby session!"));
         char description[256];
-        g_dPlay->getErrorDesc(g_dPlay->getLastError(), description);
+        g_dPlay->GetErrorDesc(g_dPlay->GetLastError(), description);
         logFile.log(DATA_COMPGEN(0x00682c90, lobbyLastError,
                                 "Last error=[%s]"), description);
         delete connection;
@@ -1885,7 +1885,7 @@ unsigned char lobbyLaunchConnect()
     iMPBaseType = 1;
     initRemote(MP_TCP, gConfig.cNetName);
     int version = g_videoGameState;
-    g_thisNetPlayerInfo.dpid = g_dPlay->createPlayer(
+    g_thisNetPlayerInfo.dpid = g_dPlay->CreatePlayer(
         gConfig.cNetName, &version, sizeof(version), NULL);
     if (!g_thisNetPlayerInfo.dpid)
         return 0;
@@ -1928,7 +1928,7 @@ inline unsigned char isValidHuman(
     CAutoArray<CDPlayPlayer>& playerArray, unsigned long dpid)
 {
     for (unsigned long i = 0; i < playerArray.GetCount(); ++i) {
-        if (playerArray.Get(i)->getId() == dpid)
+        if (playerArray.Get(i)->GetId() == dpid)
             return 1;
     }
     return 0;
@@ -1981,7 +1981,7 @@ void handlePlayerDrop(unsigned long dpid)
         g_netLocalGamePos = priorPlayer;
         g_playerTurn = priorPlayer;
 
-        if (g_dPlay->isHost()) {
+        if (g_dPlay->IsHost()) {
             if (g_netLocalGamePos == gpGame->getLocalPlayerGamePos()) {
                 logFile.log(DATA_COMPGEN(
                                 0x00682dc8, hostWasLastPlayerLog,
