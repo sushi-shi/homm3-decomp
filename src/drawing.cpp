@@ -1818,7 +1818,7 @@ void combatManager::cycleCombatScreen()
                         || (stack->currFrameType == cs_wait
                             && stack->stdIcon->GetNumFrames(cs_fidget) > 0
                             && GameTime::elapsedSince(stack->iLastFidgetTime)
-                                > stack->sMonFrameInfo.m_fidgetFrequency))) {
+                                > stack->sMonFrameInfo.iFidgetFrequency))) {
                 markCreatureEffect(side, slot);
                 cyclingCreatures = 1;
                 cycleMonster[side][slot] = 1;
@@ -1900,7 +1900,7 @@ void combatManager::cycleCombatScreen()
                     continue;
                 }
 
-                if (stack->sMonFrameInfo.m_fidgetFrequency
+                if (stack->sMonFrameInfo.iFidgetFrequency
                         && safeRandom(0, 100) >= 8)
                     stack->currFrameIndex++;
                 if (stack->currFrameIndex
@@ -1908,12 +1908,12 @@ void combatManager::cycleCombatScreen()
                     stack->currFrameType = cs_wait;
                     stack->currFrameIndex = 0;
                     stack->iLastFidgetTime = GameTime::get();
-                    if (stack->sMonFrameInfo.m_fidgetFrequency > 0) {
+                    if (stack->sMonFrameInfo.iFidgetFrequency > 0) {
                         stack->iLastFidgetTime = static_cast<unsigned long>(
                             stack->iLastFidgetTime
                             + (safeRandom(
-                                   0, stack->sMonFrameInfo.m_fidgetFrequency) * 0.5
-                               - stack->sMonFrameInfo.m_fidgetFrequency * 0.25));
+                                   0, stack->sMonFrameInfo.iFidgetFrequency) * 0.5
+                               - stack->sMonFrameInfo.iFidgetFrequency * 0.25));
                     }
                 }
             }

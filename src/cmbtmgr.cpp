@@ -1986,11 +1986,11 @@ void combatManager::keepAttack(int towerPos)
                 akCreatureTypeTraits[archer->m_type].cSamplePrefix);
         sample = loadPlaySample(gText);
 
-        const int frames = info->m_attackFrames > 0
-            ? info->m_attackFrames
+        const int frames = info->iAttackFrames > 0
+            ? info->iAttackFrames
             : archer->m_sprite->GetNumFrames(armyDir);
         archer->m_sequence = armyDir;
-        delay = info->m_attackStartCycleTime / frames;
+        delay = info->iAttackStartCycleTime / frames;
 
         resetLimitCreature();
         bArcherEffect[archerIndex] = 1;
@@ -2000,7 +2000,7 @@ void combatManager::keepAttack(int towerPos)
         if (archer->m_frame > 0)
             archer->m_frame--;
 
-        shootMissile(startX, startY, destX, destY, info->m_arrowAngle,
+        shootMissile(startX, startY, destX, destY, info->fArrowAngle,
                      archer->m_missile);
     }
 
@@ -3496,10 +3496,10 @@ void combatManager::getMissileStartingPosition(int armyType, int x, int y, int f
 {
     const SMonFrameInfo& monFrameInfo = g_monFrameInfo[armyType];
     if (!facing)
-        *startX = x - monFrameInfo.m_missileOffset[1][0];
+        *startX = x - monFrameInfo.iMissileOffset[1][0];
     else
-        *startX = x + monFrameInfo.m_missileOffset[1][0];
-    *startY = y + monFrameInfo.m_missileOffset[1][1];
+        *startX = x + monFrameInfo.iMissileOffset[1][0];
+    *startY = y + monFrameInfo.iMissileOffset[1][1];
 
     int deltaX = destX - *startX;
     int deltaY = destY - *startY;
@@ -3517,7 +3517,7 @@ void combatManager::getMissileStartingPosition(int armyType, int x, int y, int f
         int frames = missile->GetNumFrames(0);
         int frame = 1;
         while (frame < frames
-                && (monFrameInfo.m_arrowAngle[frame - 1] + monFrameInfo.m_arrowAngle[frame]) / 2.0f
+                && (monFrameInfo.fArrowAngle[frame - 1] + monFrameInfo.fArrowAngle[frame]) / 2.0f
                    >= angle)
             ++frame;
         *missileFrame = frame - 1;
@@ -3538,10 +3538,10 @@ void combatManager::getMissileStartingPosition(int armyType, int x, int y, int f
     }
 
     if (!facing)
-        *startX = x - monFrameInfo.m_missileOffset[offset][0];
+        *startX = x - monFrameInfo.iMissileOffset[offset][0];
     else
-        *startX = x + monFrameInfo.m_missileOffset[offset][0];
-    *startY = y + monFrameInfo.m_missileOffset[offset][1];
+        *startX = x + monFrameInfo.iMissileOffset[offset][0];
+    *startY = y + monFrameInfo.iMissileOffset[offset][1];
 }
 
 // E:\gamedcs\cmbtmgr.cpp:4669

@@ -126,20 +126,20 @@ static void initializeCreatureAnimationTraits(int id,
 {
     SMonFrameInfo& traits = g_monFrameInfoTable[id];
 
-    traits.m_fidgetFrequency = static_cast<int>(atof(row[0])
+    traits.iFidgetFrequency = static_cast<int>(atof(row[0])
         * DATA_COMPGEN(0x00640020, fidgetFrequencyScale, 9000.0));
-    traits.m_walkCycleTime = static_cast<int>(atof(row[1]) * 500.0);
-    traits.m_attackStartCycleTime = static_cast<int>(atof(row[2]) * 500.0);
-    traits.m_flightPixelSpan = static_cast<int>(atof(row[3])
+    traits.iWalkCycleTime = static_cast<int>(atof(row[1]) * 500.0);
+    traits.iAttackStartCycleTime = static_cast<int>(atof(row[2]) * 500.0);
+    traits.iFlightPixelSpan = static_cast<int>(atof(row[3])
         * DATA_COMPGEN(0x00640018, flightPixelScale, 115.0));
-    traits.m_missileOffset[0][0] = static_cast<short>(atoi(row[4]));
-    traits.m_missileOffset[0][1] = static_cast<short>(atoi(row[5]));
-    traits.m_missileOffset[1][0] = static_cast<short>(atoi(row[6]));
-    traits.m_missileOffset[1][1] = static_cast<short>(atoi(row[7]));
-    traits.m_missileOffset[2][0] = static_cast<short>(atoi(row[8]));
-    traits.m_missileOffset[2][1] = static_cast<short>(atoi(row[9]));
+    traits.iMissileOffset[0][0] = static_cast<short>(atoi(row[4]));
+    traits.iMissileOffset[0][1] = static_cast<short>(atoi(row[5]));
+    traits.iMissileOffset[1][0] = static_cast<short>(atoi(row[6]));
+    traits.iMissileOffset[1][1] = static_cast<short>(atoi(row[7]));
+    traits.iMissileOffset[2][0] = static_cast<short>(atoi(row[8]));
+    traits.iMissileOffset[2][1] = static_cast<short>(atoi(row[9]));
     { for (int i = 10; i < 22; ++i)
-        traits.m_arrowAngle[i - 10] = static_cast<float>(atof(row[i])); }
-    traits.m_extraNumTroopsXOffset = atoi(row[22]);
-    traits.m_attackFrames = atoi(row[23]);
+        traits.fArrowAngle[i - 10] = static_cast<float>(atof(row[i])); }
+    traits.iExtraNumTroopsXOffset = atoi(row[22]);
+    traits.iAttackFrames = atoi(row[23]);
 }

@@ -118,7 +118,7 @@ int army::flyTo(int destIndex, bool restoreFacing)
 }
 
 // The animation is a two-level loop: `steps` straight-line hops of
-// m_flightPixelSpan pixels each, and inside every hop one pass over the walk
+// iFlightPixelSpan pixels each, and inside every hop one pass over the walk
 // sequence's frames. The pixel geometry is the combat grid's own -
 // cells[hex].refX/refY are the hex's screen x/y, and the flight
 // distance is the plain euclidean one through `sqrt`.
@@ -164,9 +164,9 @@ int army::fly(int destIndex)
     long spanY = gpCombatManager->cell[destIndex].refY - startY;
     int ttlLoops = static_cast<int>(
         sqrt(static_cast<double>(spanX * spanX + spanY * spanY)));
-    if (sMonFrameInfo.m_flightPixelSpan > 0)
-        ttlLoops = (ttlLoops + sMonFrameInfo.m_flightPixelSpan / 2)
-                    / sMonFrameInfo.m_flightPixelSpan;
+    if (sMonFrameInfo.iFlightPixelSpan > 0)
+        ttlLoops = (ttlLoops + sMonFrameInfo.iFlightPixelSpan / 2)
+                    / sMonFrameInfo.iFlightPixelSpan;
     else
         ttlLoops = 1;
 
@@ -188,7 +188,7 @@ int army::fly(int destIndex)
         float x = static_cast<float>(startX);
         float y = static_cast<float>(startY);
         const int flyPeriod = static_cast<long>(
-            static_cast<float>(sMonFrameInfo.m_walkCycleTime)
+            static_cast<float>(sMonFrameInfo.iWalkCycleTime)
             * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(numFlapFrames));
 

@@ -13,14 +13,14 @@
 struct SMonFrameInfo {
     // Dreamcast iMissileOffset[3][2]: an x/y pair for each of the
     // upper, middle and lower missile directions.
-    short m_missileOffset[3][2];  // +0x00
-    float m_arrowAngle[12];       // +0x0c
-    int m_extraNumTroopsXOffset;  // +0x3c
-    int m_attackFrames;           // +0x40
-    int m_fidgetFrequency;        // +0x44
-    int m_walkCycleTime;          // +0x48
-    int m_attackStartCycleTime;   // +0x4c
-    int m_flightPixelSpan;        // +0x50
+    short iMissileOffset[3][2];  // +0x00
+    float fArrowAngle[12];       // +0x0c
+    int iExtraNumTroopsXOffset;  // +0x3c
+    int iAttackFrames;           // +0x40
+    int iFidgetFrequency;        // +0x44
+    int iWalkCycleTime;          // +0x48
+    int iAttackStartCycleTime;   // +0x4c
+    int iFlightPixelSpan;        // +0x50
 };
 SIZE(SMonFrameInfo, 84);
 

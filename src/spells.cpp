@@ -3599,11 +3599,11 @@ done:
         // frame before the pointer comes back, so the stack is not
         // left frozen mid-swing behind the bolt.
         army* currentArmy = getCurrentArmy();
-        if (currentArmy->sMonFrameInfo.m_attackFrames) {
+        if (currentArmy->sMonFrameInfo.iAttackFrames) {
             long frames;
             CSprite* icon = currentArmy->stdIcon;
             frames = icon->GetNumFrames(currentArmy->currFrameType);
-            long frameDelay = currentArmy->sMonFrameInfo.m_attackStartCycleTime / frames;
+            long frameDelay = currentArmy->sMonFrameInfo.iAttackStartCycleTime / frames;
             while (currentArmy->currFrameIndex < frames) {
                 if (currentArmy->currFrameIndex == frames - 1)
                     drawFrame(false, true, false, frameDelay, true, true);

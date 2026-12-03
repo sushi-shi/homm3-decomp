@@ -2646,10 +2646,10 @@ void combatManager::resetCycleTimers()
     for (int side = 0; side < 2; side++) {
         for (int slot = 0; slot < numArmies[side]; slot++) {
             army* stack = &Armies[side][slot];
-            if (stack->sMonFrameInfo.m_fidgetFrequency > 51) {
+            if (stack->sMonFrameInfo.iFidgetFrequency > 51) {
                 stack->iLastFidgetTime =
-                    now + 2 * random(50, stack->sMonFrameInfo.m_fidgetFrequency)
-                        - stack->sMonFrameInfo.m_fidgetFrequency;
+                    now + 2 * random(50, stack->sMonFrameInfo.iFidgetFrequency)
+                        - stack->sMonFrameInfo.iFidgetFrequency;
             }
         }
     }

@@ -262,9 +262,9 @@ void army::loadResources()
     if (gpCombatManager->isQuickCombat())
         return;
 
-    memcpy(sMonFrameInfo.m_missileOffset, &g_monFrameInfo[armyType],
+    memcpy(sMonFrameInfo.iMissileOffset, &g_monFrameInfo[armyType],
            sizeof(SMonFrameInfo));
-    origWalkCycleTime = sMonFrameInfo.m_walkCycleTime;
+    origWalkCycleTime = sMonFrameInfo.iWalkCycleTime;
 
     sample* s;
     if (!is(creatureSiegeWeapon)) {
@@ -688,7 +688,7 @@ void army::drawToBuffer(int x, int y, int numBoxOnly)
             xoff -= 0x25;
             yoff = -0xf;
         } else {
-            xoff += sMonFrameInfo.m_extraNumTroopsXOffset;
+            xoff += sMonFrameInfo.iExtraNumTroopsXOffset;
         }
         long numboxX = x + (facing == 0 ? -xoff : xoff);
         long numboxY = y + yoff;
@@ -1011,11 +1011,11 @@ void army::animateMissile(army* armyToAttack)
     playSample(SHOOT_SAMPLE);
 
     int frames;
-    if (sMonFrameInfo.m_attackFrames > 0)
-        frames = sMonFrameInfo.m_attackFrames;
+    if (sMonFrameInfo.iAttackFrames > 0)
+        frames = sMonFrameInfo.iAttackFrames;
     else
         frames = stdIcon->GetNumFrames(currFrameType);
-    long delay = sMonFrameInfo.m_attackStartCycleTime / frames;
+    long delay = sMonFrameInfo.iAttackStartCycleTime / frames;
     for (currFrameIndex = 0; currFrameIndex < frames; currFrameIndex++) {
         gpCombatManager->drawFrame(true, true, false, delay, true, true);
     }
@@ -3000,11 +3000,11 @@ void army::cancelIndividualSpell(int spell)
     case eSpellHaste:
         if (!is(creatureSiegeWeapon)) {
             sMonInfo.speed -= tailwindBonus;
-            sMonFrameInfo.m_walkCycleTime = origWalkCycleTime;
+            sMonFrameInfo.iWalkCycleTime = origWalkCycleTime;
         }
         break;
     case eSpellSlow:
-        sMonFrameInfo.m_walkCycleTime = origWalkCycleTime;
+        sMonFrameInfo.iWalkCycleTime = origWalkCycleTime;
         break;
     case eSpellAge:
         adjustHitpoints();
@@ -3177,7 +3177,7 @@ void army::setSpellInfluence(int spell, int power, int mastery,
                 tailwindBonus += castingHero->getHeroSpellBonus(
                     spell, sMonInfo.level, amount);
             sMonInfo.speed = sMonInfo.speed + tailwindBonus;
-            sMonFrameInfo.m_walkCycleTime =
+            sMonFrameInfo.iWalkCycleTime =
                 static_cast<long>(origWalkCycleTime * 0.65);
         }
         break;
@@ -3185,7 +3185,7 @@ void army::setSpellInfluence(int spell, int power, int mastery,
         if (!is(creatureSiegeWeapon)) {
             cancelIndividualSpell(eSpellHaste);
             slowPenalty = amount / 100.0;
-            sMonFrameInfo.m_walkCycleTime =
+            sMonFrameInfo.iWalkCycleTime =
                 static_cast<long>(origWalkCycleTime * 1.5);
         }
         break;
@@ -3654,12 +3654,12 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
     long startX;
     if (facing == 1)
         startX = gpCombatManager->cell[gridIndex].refX
-                 + sMonFrameInfo.m_missileOffset[1][0];
+                 + sMonFrameInfo.iMissileOffset[1][0];
     else
         startX = gpCombatManager->cell[gridIndex].refX
-                 - sMonFrameInfo.m_missileOffset[1][0];
+                 - sMonFrameInfo.iMissileOffset[1][0];
     int startY = gpCombatManager->cell[gridIndex].refY
-                 + sMonFrameInfo.m_missileOffset[1][1];
+                 + sMonFrameInfo.iMissileOffset[1][1];
 
     long dx = destX - startX;
     if (dx < 0)
@@ -3687,12 +3687,12 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
     }
     if (facing == 1)
         startX = gpCombatManager->cell[gridIndex].refX
-                 + sMonFrameInfo.m_missileOffset[pose][0];
+                 + sMonFrameInfo.iMissileOffset[pose][0];
     else
         startX = gpCombatManager->cell[gridIndex].refX
-                 - sMonFrameInfo.m_missileOffset[pose][0];
+                 - sMonFrameInfo.iMissileOffset[pose][0];
     startY = gpCombatManager->cell[gridIndex].refY
-             + sMonFrameInfo.m_missileOffset[pose][1];
+             + sMonFrameInfo.iMissileOffset[pose][1];
 
     sample* sample2b = ResourceManager::GetSample(
         levelsDestroyed == 0 ? DATA_COMPGEN(0x00660a84, wallMissSampleName,
@@ -3705,10 +3705,10 @@ void army::attackWall(TWallTargetId wall, long levelsDestroyed)
     ds_memsample* shootSample =
         gpSoundManager->memorySample(armySample[SHOOT_SAMPLE]);
 
-    const int numFrames = sMonFrameInfo.m_attackFrames <= 0
+    const int numFrames = sMonFrameInfo.iAttackFrames <= 0
                            ? stdIcon->GetNumFrames(currFrameType)
-                           : sMonFrameInfo.m_attackFrames;
-    long delay = sMonFrameInfo.m_attackStartCycleTime / numFrames;
+                           : sMonFrameInfo.iAttackFrames;
+    long delay = sMonFrameInfo.iAttackStartCycleTime / numFrames;
     for (currFrameIndex = 0; currFrameIndex < numFrames; currFrameIndex++) {
         gpCombatManager->drawFrame(true, true, false, delay, true, true);
     }
@@ -3985,7 +3985,7 @@ void army::playAnimation(int sequence, int nframes, int startFrame)
     int frameDelay;
     if (sequence == cs_walk)
         frameDelay = static_cast<int>(
-            static_cast<float>(sMonFrameInfo.m_walkCycleTime)
+            static_cast<float>(sMonFrameInfo.iWalkCycleTime)
             * combatManager::s_combatSpeedMod[gConfig.iCombatSpeed]
             / static_cast<float>(stdIcon->GetNumFrames(0)));
     else
@@ -4662,7 +4662,7 @@ void army::castSpell(long hex)
             frames = stdIcon->GetNumFrames(currFrameType);
         }
         playSample(SHOOT_SAMPLE);
-        long delay = sMonFrameInfo.m_attackStartCycleTime / frames;
+        long delay = sMonFrameInfo.iAttackStartCycleTime / frames;
         for (currFrameIndex = 0; currFrameIndex < frames;
              currFrameIndex++) {
             gpCombatManager->drawFrame(true, true, false, delay, true, true);
