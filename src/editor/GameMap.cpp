@@ -463,7 +463,7 @@ public:
     void addSecondLayer();
     void setVersion(EGameVersion newVersion);
     const TLinkableObject* getPLinkableObject(int linkID) const;
-    auto_ptr<TGameObject> createObject(const TObjectType& objType, TPlayer owner) const;
+    auto_ptr<TGameObject> createObject(const TObjectType& objType, TPlayer player) const;
     bool canCreate(const TObjectType& objType, TPlayer player) const;
     auto_ptr<TGameObject> reconstructObject(streambuf* pStreamBuf, int version) const;
     set<THeroID> getAvailableHeroesInClass(THeroClass heroClass) const;
@@ -1807,9 +1807,9 @@ const TLinkableObject* TGameMap::_TImpl::getPLinkableObject(int linkID) const
 // shared factory arm order: garrisons through shrines, then dwellings and
 // quest guards. Keep that source order even though VC6 reorders the blocks.
 VA(0x0042158c, 0x1118)
-auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType, TPlayer owner) const
+auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType, TPlayer player) const
 {
-    assert(owner >= ePlayerNone && owner < kNumPlayers);
+    assert(player >= ePlayerNone && player < kNumPlayers);
     assert(_m_pBookkeeping->m_numHeroes <= s_kMaxHeroesOnMap);
     assert(_m_pBookkeeping->m_numTowns <= s_kMaxTownsOnMap);
     EGameVersion requiredVersion = getRequiredVersion(objType);
@@ -1829,31 +1829,31 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
         {
             if (_m_pBookkeeping->m_numHeroes >= s_kMaxHeroesOnMap)
                 throw TCreateObjFailureTooManyHeroesOnMap();
-            if (owner == ePlayerNone)
+            if (player == ePlayerNone)
                 throw TCreateObjFailureNoOwnerForHero();
-            unsigned int numHeroes = _m_apPlayerBookkeeping[owner]->m_numHeroes;
-            if ((*_m_pProperties->m_paPlayer)[owner].getBGenerateHero())
+            unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+            if ((*_m_pProperties->m_paPlayer)[player].getBGenerateHero())
                 numHeroes++;
             if (numHeroes >= s_kMaxHeroesPerPlayer)
                 throw TCreateObjFailureTooManyHeroesForPlayer();
-            pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createHeroPlaceholder(objType, owner).release());
+            pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createHeroPlaceholder(objType, player).release());
         }
         break;
     case HERO:
         {
             if (_m_pBookkeeping->m_numHeroes >= s_kMaxHeroesOnMap)
                 throw TCreateObjFailureTooManyHeroesOnMap();
-            if (owner == ePlayerNone)
+            if (player == ePlayerNone)
                 throw TCreateObjFailureNoOwnerForHero();
-            unsigned int numHeroes = _m_apPlayerBookkeeping[owner]->m_numHeroes;
-            if ((*_m_pProperties->m_paPlayer)[owner].getBGenerateHero())
+            unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+            if ((*_m_pProperties->m_paPlayer)[player].getBGenerateHero())
                 numHeroes++;
             if (numHeroes >= s_kMaxHeroesPerPlayer)
                 throw TCreateObjFailureTooManyHeroesForPlayer();
             THeroID heroID = _pickRandomHero(THeroClass(objType.getExtra()));
             if (heroID == eHeroNone)
                 throw TCreateObjFailureNoAvailableHeroesInClass();
-            auto_ptr<TNonRandomHero> pHero = _s_pObjectFactory->createNonRandomHero(objType, owner, heroID);
+            auto_ptr<TNonRandomHero> pHero = _s_pObjectFactory->createNonRandomHero(objType, player, heroID);
             if (pHero.get() == NULL)
                 throw TAllocationFailure();
             _makeLinkIDUnique(*pHero);
@@ -1864,14 +1864,14 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
         {
             if (_m_pBookkeeping->m_numHeroes >= s_kMaxHeroesOnMap)
                 throw TCreateObjFailureTooManyHeroesOnMap();
-            if (owner == ePlayerNone)
+            if (player == ePlayerNone)
                 throw TCreateObjFailureNoOwnerForHero();
-            unsigned int numHeroes = _m_apPlayerBookkeeping[owner]->m_numHeroes;
-            if ((*_m_pProperties->m_paPlayer)[owner].getBGenerateHero())
+            unsigned int numHeroes = _m_apPlayerBookkeeping[player]->m_numHeroes;
+            if ((*_m_pProperties->m_paPlayer)[player].getBGenerateHero())
                 numHeroes++;
             if (numHeroes >= s_kMaxHeroesPerPlayer)
                 throw TCreateObjFailureTooManyHeroesForPlayer();
-            auto_ptr<TRandomHero> pHero = _s_pObjectFactory->createRandomHero(objType, owner);
+            auto_ptr<TRandomHero> pHero = _s_pObjectFactory->createRandomHero(objType, player);
             if (pHero.get() == NULL)
                 throw TAllocationFailure();
             _makeLinkIDUnique(*pHero);
@@ -1896,7 +1896,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
         assert(objType.getType() == RANDOM_TOWN || (objType.getExtra() >= 0 && objType.getExtra() < kNumTownTypes));
         if (_m_pBookkeeping->m_numTowns == s_kMaxTownsOnMap)
             throw TCreateObjFailureTooManyTownsOnMap();
-        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createTown(objType, owner).release());
+        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createTown(objType, player).release());
         break;
     case MONSTER:
     case RANDOM_MONSTER:
@@ -1917,14 +1917,14 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
         pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createSign(objType).release());
         break;
     case SHIPYARD:
-        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createFlaggable(objType, owner).release());
+        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createFlaggable(objType, player).release());
         break;
     case LIGHTHOUSE:
     case MINE:
     case ABANDONED_MINE:
         if ((objType.getType() != MINE && objType.getType() != ABANDONED_MINE)
             || objType.getExtra() < kNumGameResourceTypes)
-            pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createMine(objType, owner).release());
+            pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createMine(objType, player).release());
         else {
             assert(objType.getExtra() == kNumGameResourceTypes);
             pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createAbandonedMine(objType).release());
@@ -1932,7 +1932,7 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
         break;
     case GARRISON:
     case GARRISON2:
-        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createGarrison(objType, owner).release());
+        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createGarrison(objType, player).release());
         break;
     case ARTIFACT:
     case RANDOM_ARTIFACT:
@@ -1970,16 +1970,16 @@ auto_ptr<TGameObject> TGameMap::_TImpl::createObject(const TObjectType& objType,
         break;
     case CREATURE_GENERATOR_1:
     case CREATURE_GENERATOR_4:
-        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createGenerator(objType, owner).release());
+        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createGenerator(objType, player).release());
         break;
     case RANDOM_DWELLING_LVL:
-        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createRandomlyAlignedGenerator(objType, owner).release());
+        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createRandomlyAlignedGenerator(objType, player).release());
         break;
     case RANDOM_DWELLING_FACTION:
-        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createRandomlyLeveledGenerator(objType, owner).release());
+        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createRandomlyLeveledGenerator(objType, player).release());
         break;
     case RANDOM_DWELLING:
-        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createRandomGenerator(objType, owner).release());
+        pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createRandomGenerator(objType, player).release());
         break;
     case QUEST_GUARD:
         pObj = auto_ptr<TGameObject>(_s_pObjectFactory->createQuestGuard(objType).release());
