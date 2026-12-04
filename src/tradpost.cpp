@@ -31,14 +31,9 @@
 // retail keeps it out of line because six call sites reach it.
 static void DoMarket();
 
-// Market state the slider callbacks reach (defined ahead of them; the
-// rest of the file-static market state block follows the dialogs, where
-// its consumers start).
-// gRightAmount is the pending right-side quantity the resource-trade
-// handlers drive. The window pointers are the constructed dialog objects;
-// DoMarket news one per gMarketWindow value, keeps its pointer here for
-// the modal loop, and deletes it on close.
-DATA(0x006aaab0) static int g_rightAmount;
+// Each slider callback stores its selected number of trades before
+// refreshing the corresponding dialog. DoMarket owns the dialog pointers.
+DATA(0x006aaab0) static int g_tradeUnits;
 DATA(0x006aaab4) static TTradeResourceWindow* g_tradeWindow;
 DATA(0x006aaa8c) static TGiveResourceWindow* g_giveWindow;
 DATA(0x006aaabc) static TSellCreatureWindow* g_sellCreatureWindow;
@@ -53,7 +48,7 @@ DC_ADDRESS(0x181a34, 0x1a)
 MAC_ADDRESS(0x1e3560, 0x30)
 static void TradeResourceSlider(int state, heroWindow* parentWindow)
 {
-    g_rightAmount = state;
+    g_tradeUnits = state;
     g_tradeWindow->Update(true);
 }
 
@@ -62,7 +57,7 @@ DC_ADDRESS(0x181a50, 0x1a)
 MAC_ADDRESS(0x1e3590, 0x30)
 static void GiveResourceSlider(int state, heroWindow* parentWindow)
 {
-    g_rightAmount = state;
+    g_tradeUnits = state;
     g_giveWindow->Update(true);
 }
 
@@ -71,7 +66,7 @@ DC_ADDRESS(0x181a6c, 0x1a)
 MAC_ADDRESS(0x1e35c0, 0x30)
 static void SellCreatureSlider(int state, heroWindow* parentWindow)
 {
-    g_rightAmount = state;
+    g_tradeUnits = state;
     g_sellCreatureWindow->Update(true);
 }
 
@@ -1248,12 +1243,12 @@ TSellCreatureWindow::~TSellCreatureWindow()
 // --- the market entry points ------------------------------------------
 // Six thin setters seed one block of file-static market state and tail into
 // DoMarket 0x5ea130. Reading them side by side is what identifies them:
-//   0x5e9d20  gMarketWindow 2, gMarketSource 0, counts the player's markets
-//   0x5e9e60  gMarketWindow 4, gMarketSource 3, one pointer argument
-//   0x5e9ea0  gMarketWindow 4, gMarketSource 0, counts the player's markets
-//   0x5e9fe0  gMarketWindow 0, gMarketSource 0, counts the player's markets
-//   0x5ea0c0  gMarketWindow 0, gMarketSource 1, market count forced to 5
-//   0x5ea100  gMarketWindow 2, gMarketSource 2, market count forced to 5
+//   0x5e9d20  g_marketWindowId 2, g_marketSource 0, counts the player's markets
+//   0x5e9e60  g_marketWindowId 4, g_marketSource 3, one pointer argument
+//   0x5e9ea0  g_marketWindowId 4, g_marketSource 0, counts the player's markets
+//   0x5e9fe0  g_marketWindowId 0, g_marketSource 0, counts the player's markets
+//   0x5ea0c0  g_marketWindowId 0, g_marketSource 1, market count forced to 5
+//   0x5ea100  g_marketWindowId 2, g_marketSource 2, market count forced to 5
 // The window index runs in the order the five dialog classes are declared -
 // 0 trade resources, 1 give resources, 2 buy artifacts, 3 sell artifacts,
 // 4 sell creatures - so 0x5ea0c0 is DoTradingPost (resource trade with the
@@ -1272,35 +1267,26 @@ DATA(0x006aaa74) static TArtifact* g_marketArtifacts;
 DATA(0x006aaa78) static hero* g_marketHero;
 DATA(0x006aaa90) static int g_leftSelection;
 DATA(0x006aaa98) static int g_marketCount;
-DATA(0x006aaaa4) static int g_marketWindow;
+DATA(0x006aaaa4) static int g_marketWindowId;
 DATA(0x006aaac4) static int g_marketSource;
 
 // The remaining two constructed dialog objects (their trade/give/creature
-// siblings and gRightAmount are declared ahead of the dialog band above,
+// siblings and g_tradeUnits are declared ahead of the dialog band above,
 // where the slider callbacks reach them).
 DATA(0x006aaae4) static TBuyArtifactWindow* g_buyWindow;
 DATA(0x006aaac8) static TSellArtifactWindow* g_sellArtWindow;
 
-// The shared two-pane selection, reset before every window opens (DoMarket).
-// g_leftSelection is what the player gives up: a resource in the trade, give
-// and buy-artifact windows, an equipment or backpack position in the
-// sell-artifact window, an army slot in the freelancer's guild. It is always
-// ComputeTradeRatios' inLeftResource, and the trade deal subtracts it.
-// g_rightSelection is what he takes for it (or the recipient): a resource,
-// the m_slotPlayerColor recipient slot in the give window, the
-// g_marketArtifacts index in the buy-artifact window. It is always
-// inRightResource. gLeftDenominated is the ratio orientation flag.
-// Project spellings: they were g_leftSelection and g_rightSelection, the
-// second naming the wrong pane; no producer attests the originals.
-DATA(0x006aaaac) static int g_leftDenominated;
+// The left selection gives up a resource, equipped artifact, backpack item
+// or army slot. The right selection chooses the resource, recipient or
+// artifact received. Each successful deal sets the accepted-message flag.
+DATA(0x006aaaac) static int g_tradeAccepted;
 DATA(0x006aaacc) static int g_rightSelection;
 
-// Resource-trade computation state the resource handler seeds and the execute
-// arm consumes. gRatioInverted picks which side denominates the exchange rate;
-// gGiveQuantity is the units-per-trade ratio; gMaxTradeUnits caps the slider.
-DATA(0x006aaa80) static int g_ratioInverted;
+// ComputeTradeRatios writes the trade ratio, its denomination and the
+// slider limit through iInTradeRatio, bInLeftDenominated and iInMaxUnitsToTrade.
+DATA(0x006aaa80) static int g_leftDenominated;
 DATA(0x006aaa94) static int g_maxTradeUnits;
-DATA(0x006aaac0) static int g_giveQuantity;
+DATA(0x006aaac0) static int g_tradeRatio;
 
 // The window origin DoMarket stamps (0x64, 3) before constructing each dialog
 // and passes as the (x2, y2) constructor arguments.
@@ -1379,7 +1365,7 @@ void DoArtifactMerchants()
     CountMarkets();
     g_marketHero = gpGame->GetHero(
         gpTownManager->currTown->occupyingHero);
-    g_marketWindow = MARKET_WINDOW_BUY;
+    g_marketWindowId = MARKET_WINDOW_BUY;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     DoMarket();
 }
@@ -1391,7 +1377,7 @@ void doFreelancersGuild(hero* inHero)
     g_marketCount = 5;
     g_marketHero = inHero;
     g_marketArtifacts = gpGame->marketArtifacts;
-    g_marketWindow = MARKET_WINDOW_SELL_CREATURE;
+    g_marketWindowId = MARKET_WINDOW_SELL_CREATURE;
     g_marketSource = MARKET_SOURCE_FREELANCER;
     DoMarket();
 }
@@ -1414,7 +1400,7 @@ void DoFreelancersGuild(town* currentTown)
     g_marketArtifacts = gpGame->marketArtifacts;
     CountMarkets();
     g_marketHero = gpGame->GetHero(currentTown->occupyingHero);
-    g_marketWindow = MARKET_WINDOW_SELL_CREATURE;
+    g_marketWindowId = MARKET_WINDOW_SELL_CREATURE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     DoMarket();
 }
@@ -1428,7 +1414,7 @@ void DoMarketplace()
     CountMarkets();
     g_marketHero = gpGame->GetHero(
         gpTownManager->currTown->occupyingHero);
-    g_marketWindow = MARKET_WINDOW_TRADE;
+    g_marketWindowId = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_MARKETPLACE;
     DoMarket();
 }
@@ -1440,7 +1426,7 @@ void DoTradingPost()
 {
     g_marketCount = 5;
     g_marketArtifacts = gpGame->marketArtifacts;
-    g_marketWindow = MARKET_WINDOW_TRADE;
+    g_marketWindowId = MARKET_WINDOW_TRADE;
     g_marketSource = MARKET_SOURCE_TRADING_POST;
     DoMarket();
 }
@@ -1453,14 +1439,14 @@ void DoBlackMarket(hero* inHero, TArtifact* blackArtifacts)
     g_marketHero = inHero;
     g_marketArtifacts = blackArtifacts;
     g_marketCount = 5;
-    g_marketWindow = MARKET_WINDOW_BUY;
+    g_marketWindowId = MARKET_WINDOW_BUY;
     g_marketSource = MARKET_SOURCE_BLACK_MARKET;
     DoMarket();
 }
 
 // E:\gamedcs\tradpost.cpp:704
 // The shared marketplace modal loop every entry point tails into. It builds
-// the dialog gMarketWindow selects, seeds the shared trade selection, runs the
+// the dialog g_marketWindowId selects, seeds the shared trade selection, runs the
 // dialog modally, then follows gpWindowManager->dialogReturn from one pane to
 // the next until a window requests the exit command.
 // Dreamcast rows 738/768/793/818/843 prove the five modal calls and rows
@@ -1483,8 +1469,8 @@ static void DoMarket()
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpMouseManager->ShowPointer(true);
 
-    while (g_marketWindow != MARKET_COMMAND_ID) {
-        switch (g_marketWindow) {
+    while (g_marketWindowId != MARKET_COMMAND_ID) {
+        switch (g_marketWindowId) {
         case MARKET_WINDOW_TRADE:
             g_tradeWindow = new TTradeResourceWindow(g_marketWindowX, g_marketWindowY);
             if (g_tradeWindow == NULL)
@@ -1494,15 +1480,15 @@ static void DoMarket()
             msg.codeY = 0;
             msg.extra = gpGame->GetLocalPlayerGamePos();
             g_tradeWindow->BroadcastMessage(msg);
-            g_leftDenominated = 0;
+            g_tradeAccepted = 0;
             g_backpackStart = 0;
             g_leftSelection = -1;
             g_rightSelection = -1;
-            g_rightAmount = 0;
+            g_tradeUnits = 0;
             g_tradeWindow->Update(false);
             g_tradeWindow->DoModal(false);
             delete g_tradeWindow;
-            g_marketWindow = gpWindowManager->dialogReturn;
+            g_marketWindowId = gpWindowManager->dialogReturn;
             break;
 
         case MARKET_WINDOW_GIVE: {
@@ -1514,11 +1500,11 @@ static void DoMarket()
             msg.codeY = 0;
             msg.extra = gpGame->GetLocalPlayerGamePos();
             g_giveWindow->BroadcastMessage(msg);
-            g_leftDenominated = 0;
+            g_tradeAccepted = 0;
             g_backpackStart = 0;
             g_leftSelection = -1;
             g_rightSelection = -1;
-            g_rightAmount = 0;
+            g_tradeUnits = 0;
             g_giveWindow->m_recipientCount = 0;
             for (int i = 0; i < kNumPlayers; ++i) {
                 if (i != giCurPlayer && gpGame->playerDead[i] == 0) {
@@ -1529,7 +1515,7 @@ static void DoMarket()
             g_giveWindow->Update(false);
             g_giveWindow->DoModal(false);
             delete g_giveWindow;
-            g_marketWindow = gpWindowManager->dialogReturn;
+            g_marketWindowId = gpWindowManager->dialogReturn;
             break;
         }
 
@@ -1542,15 +1528,15 @@ static void DoMarket()
             msg.codeY = 0;
             msg.extra = gpGame->GetLocalPlayerGamePos();
             g_buyWindow->BroadcastMessage(msg);
-            g_leftDenominated = 0;
+            g_tradeAccepted = 0;
             g_backpackStart = 0;
             g_leftSelection = -1;
             g_rightSelection = -1;
-            g_rightAmount = 0;
+            g_tradeUnits = 0;
             g_buyWindow->Update(false);
             g_buyWindow->DoModal(false);
             delete g_buyWindow;
-            g_marketWindow = gpWindowManager->dialogReturn;
+            g_marketWindowId = gpWindowManager->dialogReturn;
             break;
 
         case MARKET_WINDOW_SELL_ARTIFACT:
@@ -1562,15 +1548,15 @@ static void DoMarket()
             msg.codeY = 0;
             msg.extra = gpGame->GetLocalPlayerGamePos();
             g_sellArtWindow->BroadcastMessage(msg);
-            g_leftDenominated = 0;
+            g_tradeAccepted = 0;
             g_backpackStart = 0;
             g_leftSelection = -1;
             g_rightSelection = -1;
-            g_rightAmount = 0;
+            g_tradeUnits = 0;
             g_sellArtWindow->Update(false);
             g_sellArtWindow->DoModal(false);
             delete g_sellArtWindow;
-            g_marketWindow = gpWindowManager->dialogReturn;
+            g_marketWindowId = gpWindowManager->dialogReturn;
             break;
 
         case MARKET_WINDOW_SELL_CREATURE:
@@ -1582,19 +1568,19 @@ static void DoMarket()
             msg.codeY = 0;
             msg.extra = gpGame->GetLocalPlayerGamePos();
             g_sellCreatureWindow->BroadcastMessage(msg);
-            g_leftDenominated = 0;
+            g_tradeAccepted = 0;
             g_backpackStart = 0;
             g_leftSelection = -1;
             g_rightSelection = -1;
-            g_rightAmount = 0;
+            g_tradeUnits = 0;
             g_sellCreatureWindow->Update(false);
             g_sellCreatureWindow->DoModal(false);
             delete g_sellCreatureWindow;
-            g_marketWindow = gpWindowManager->dialogReturn;
+            g_marketWindowId = gpWindowManager->dialogReturn;
             break;
 
         default:
-            g_marketWindow = MARKET_COMMAND_ID;
+            g_marketWindowId = MARKET_COMMAND_ID;
             break;
         }
     }
@@ -1842,11 +1828,11 @@ void TTradeResourceWindow::Update(bool bUpdate)
         int leftQty, rightQty;
         const char* wordLeft;
         const char* wordRight;
-        if (g_ratioInverted) {
-            leftQty = g_giveQuantity;
+        if (g_leftDenominated) {
+            leftQty = g_tradeRatio;
             rightQty = 1;
         } else {
-            rightQty = g_giveQuantity;
+            rightQty = g_tradeRatio;
             leftQty = 1;
         }
         wordRight = rightQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
@@ -1857,7 +1843,7 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 leftQty, wordLeft, gResourceNames[g_rightSelection],
                 rightQty, wordRight, gResourceNames[g_leftSelection]);
     } else {
-        if (g_leftDenominated)
+        if (g_tradeAccepted)
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
         else
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
@@ -1942,23 +1928,23 @@ void TTradeResourceWindow::Update(bool bUpdate)
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
                 msg.extra = reinterpret_cast<int>(gText);
-                if (g_ratioInverted)
+                if (g_leftDenominated)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            g_rightAmount);
+                            g_tradeUnits);
                 else
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            g_rightAmount * g_giveQuantity);
+                            g_tradeUnits * g_tradeRatio);
             } else {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = 0xb;
                 msg.extra = g_rightSelection;
                 BroadcastMessage(msg);
-                if (g_ratioInverted)
+                if (g_leftDenominated)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            g_rightAmount * g_giveQuantity);
+                            g_tradeUnits * g_tradeRatio);
                 else
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            g_rightAmount);
+                            g_tradeUnits);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0xc;
                 msg.extra = reinterpret_cast<int>(gText);
@@ -2049,7 +2035,7 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 gColors[
                     m_slotPlayerColor[g_rightSelection]]);
     } else {
-        if (g_leftDenominated)
+        if (g_tradeAccepted)
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_GIVE_MORE_PROMPT]);
         else
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_GIVE_INSTRUCTIONS]);
@@ -2125,17 +2111,17 @@ void TGiveResourceWindow::Update(bool bUpdate)
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
                 msg.extra = reinterpret_cast<int>(gText);
-                int quantityPerTrade = g_giveQuantity;
-                if (g_ratioInverted)
+                int quantityPerTrade = g_tradeRatio;
+                if (g_leftDenominated)
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_rightAmount);
+                            g_tradeUnits);
                 else
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_rightAmount * quantityPerTrade);
+                            g_tradeUnits * quantityPerTrade);
             } else {
                 msg.extra = m_slotPlayerColor[g_rightSelection];
                 msg.codeY = 13;
@@ -2249,7 +2235,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
 
     if (g_leftSelection != -1 && g_rightSelection != -1) {
-        int qty = g_ratioInverted ? 1 : g_giveQuantity;
+        int qty = g_leftDenominated ? 1 : g_tradeRatio;
         const char* word;
         if (qty > 1)
             word = (*GameText)[GENERAL_TEXT_UNITS];
@@ -2259,7 +2245,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 akArtifactTraits[g_marketArtifacts[g_rightSelection]].m_name,
                 qty, word, gResourceNames[g_leftSelection]);
     } else {
-        if (g_leftDenominated)
+        if (g_tradeAccepted)
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
         else
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
@@ -2299,7 +2285,7 @@ void TBuyArtifactWindow::Update(bool bUpdate)
         SetWidgetOff(0xc);
         SetWidgetOff(3);
     } else {
-        if (g_rightAmount != 0) {
+        if (g_tradeUnits != 0) {
             SetWidgetOn(MARKET_DEAL_ID);
         } else {
             SetWidgetDisabled(MARKET_DEAL_ID);
@@ -2331,19 +2317,19 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
                 msg.extra = reinterpret_cast<int>(gText);
-                if (g_ratioInverted)
+                if (g_leftDenominated)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            g_rightAmount);
+                            g_tradeUnits);
                 else
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            g_rightAmount * g_giveQuantity);
+                            g_tradeUnits * g_tradeRatio);
             } else {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = 8;
                 msg.extra = g_marketArtifacts[g_rightSelection];
                 BroadcastMessage(msg);
                 sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                        g_rightAmount);
+                        g_tradeUnits);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0xc;
                 msg.extra = reinterpret_cast<int>(gText);
@@ -2440,8 +2426,8 @@ void TSellArtifactWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
 
     if (g_leftSelection != -1 && g_rightSelection != -1) {
-        if (g_ratioInverted)
-            rightQty = g_giveQuantity;
+        if (g_leftDenominated)
+            rightQty = g_tradeRatio;
         else
             rightQty = 1;
         if (g_leftSelection < kNumArtifactSlots) {
@@ -2456,7 +2442,7 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 (rightQty > 1) ? GameText->GetText(GENERAL_TEXT_UNITS)
                                 : GameText->GetText(GENERAL_TEXT_UNIT),
                 gResourceNames[g_rightSelection], akArtifactTraits[art].m_name);
-    } else if (g_leftDenominated) {
+    } else if (g_tradeAccepted) {
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
     } else {
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
@@ -2517,21 +2503,21 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
                 msg.extra = reinterpret_cast<int>(gText);
-                if (g_ratioInverted)
-                    sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), g_rightAmount);
+                if (g_leftDenominated)
+                    sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), g_tradeUnits);
                 else
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            g_rightAmount * g_giveQuantity);
+                            g_tradeUnits * g_tradeRatio);
             } else {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.extra = g_rightSelection;
                 msg.codeY = 0xb;
                 BroadcastMessage(msg);
-                if (g_ratioInverted)
+                if (g_leftDenominated)
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            g_rightAmount * g_giveQuantity);
+                            g_tradeUnits * g_tradeRatio);
                 else
-                    sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), g_rightAmount);
+                    sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), g_tradeUnits);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 0xc;
                 msg.extra = reinterpret_cast<int>(gText);
@@ -2608,12 +2594,12 @@ void TSellCreatureWindow::Update(bool bUpdate)
     msg.id = MESSAGE_WIDGET;
 
     if (g_leftSelection != -1 && g_rightSelection != -1) {
-        if (g_ratioInverted) {
-            leftQty = g_giveQuantity;
+        if (g_leftDenominated) {
+            leftQty = g_tradeRatio;
             rightQty = 1;
         } else {
             leftQty = 1;
-            rightQty = g_giveQuantity;
+            rightQty = g_tradeRatio;
         }
         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_CREATURE_FOR_RESOURCE_FORMAT], leftQty,
                 leftQty > 1 ? (*GameText)[GENERAL_TEXT_UNITS]
@@ -2627,7 +2613,7 @@ void TSellCreatureWindow::Update(bool bUpdate)
                           g_marketHero->heroArmy.armies[g_leftSelection]]
                           .m_name);
     } else {
-        if (g_leftDenominated)
+        if (g_tradeAccepted)
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE]);
         else
             sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_INSTRUCTIONS]);
@@ -2691,31 +2677,31 @@ void TSellCreatureWindow::Update(bool bUpdate)
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 4;
                 msg.extra = reinterpret_cast<int>(gText);
-                if (g_ratioInverted)
+                if (g_leftDenominated)
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_rightAmount);
+                            g_tradeUnits);
                 else
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_rightAmount * g_giveQuantity);
+                            g_tradeUnits * g_tradeRatio);
             } else {
                 msg.codeX = widget::WIDGET_SET_ICON_FRAME;
                 msg.codeY = 11;
                 msg.extra = g_rightSelection;
                 BroadcastMessage(msg);
-                if (g_ratioInverted)
+                if (g_leftDenominated)
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_rightAmount * g_giveQuantity);
+                            g_tradeUnits * g_tradeRatio);
                 else
                     sprintf(gText,
                             DATA_COMPGEN(0x00660a1c, decimalFormat,
                                          "%d"),
-                            g_rightAmount);
+                            g_tradeUnits);
                 msg.codeX = widget::WIDGET_SET_TEXT;
                 msg.codeY = 12;
                 msg.extra = reinterpret_cast<int>(gText);
@@ -2996,9 +2982,9 @@ MAC_ADDRESS(0x1f8758, 0x64)
 void TTradeResourceWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
-        &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
+        &g_tradeRatio, &g_leftDenominated, &g_maxTradeUnits);
     m_resourceSlider->SetResolution(g_maxTradeUnits + 1);
-    g_rightAmount = 0;
+    g_tradeUnits = 0;
 }
 
 // Original: TGiveResourceWindow::SetupNewTrade; tradpost.cpp:2294
@@ -3007,9 +2993,9 @@ MAC_ADDRESS(0x1f87bc, 0x64)
 void TGiveResourceWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
-        &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
+        &g_tradeRatio, &g_leftDenominated, &g_maxTradeUnits);
     m_resourceSlider->SetResolution(g_maxTradeUnits + 1);
-    g_rightAmount = 0;
+    g_tradeUnits = 0;
 }
 
 // Original: TBuyArtifactWindow::SetupNewTrade; tradpost.cpp:2302
@@ -3018,9 +3004,9 @@ MAC_ADDRESS(0x1f8820, 0x6c)
 void TBuyArtifactWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
-        &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
-    g_rightAmount = gpCurPlayer->resources[g_leftSelection]
-        >= g_giveQuantity;
+        &g_tradeRatio, &g_leftDenominated, &g_maxTradeUnits);
+    g_tradeUnits = gpCurPlayer->resources[g_leftSelection]
+        >= g_tradeRatio;
 }
 
 // E:\gamedcs\tradpost.cpp:2312
@@ -3029,8 +3015,8 @@ MAC_ADDRESS(0x1f888c, 0x3c)
 void TSellArtifactWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
-        &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
-    g_rightAmount = 1;
+        &g_tradeRatio, &g_leftDenominated, &g_maxTradeUnits);
+    g_tradeUnits = 1;
 }
 
 // Original: TSellCreatureWindow::SetupNewTrade; tradpost.cpp:2319
@@ -3039,9 +3025,9 @@ MAC_ADDRESS(0x1f88c8, 0x64)
 void TSellCreatureWindow::SetupNewTrade()
 {
     ComputeTradeRatios(g_leftSelection, g_rightSelection,
-        &g_giveQuantity, &g_ratioInverted, &g_maxTradeUnits);
+        &g_tradeRatio, &g_leftDenominated, &g_maxTradeUnits);
     m_creatureSlider->SetResolution(g_maxTradeUnits + 1);
-    g_rightAmount = 0;
+    g_tradeUnits = 0;
 }
 
 // E:\gamedcs\tradpost.cpp:2327
@@ -3119,23 +3105,23 @@ int TTradeResourceWindow::WindowHandler(message& msg)
     case widget::WIDGET_DESELECT:
         switch (msg.codeY) {
         case MARKET_DEAL_ID:
-            if (g_rightAmount == 0)
+            if (g_tradeUnits == 0)
                 return 1;
-            if (g_ratioInverted) {
+            if (g_leftDenominated) {
                 gpCurPlayer->resources[g_rightSelection] +=
-                    g_giveQuantity * g_rightAmount;
-                gpCurPlayer->resources[g_leftSelection] -= g_rightAmount;
+                    g_tradeRatio * g_tradeUnits;
+                gpCurPlayer->resources[g_leftSelection] -= g_tradeUnits;
             } else {
                 gpCurPlayer->resources[g_leftSelection] -=
-                    g_giveQuantity * g_rightAmount;
-                gpCurPlayer->resources[g_rightSelection] += g_rightAmount;
+                    g_tradeRatio * g_tradeUnits;
+                gpCurPlayer->resources[g_rightSelection] += g_tradeUnits;
             }
-            g_leftDenominated = 1;
+            g_tradeAccepted = 1;
             g_rightSelection = -1;
             g_leftSelection = -1;
             break;
         case MARKET_MAX_ID:
-            g_rightAmount = g_maxTradeUnits;
+            g_tradeUnits = g_maxTradeUnits;
             m_resourceSlider->SetState(g_maxTradeUnits);
             break;
         case MARKET_TAB_GIVE_ID:
@@ -3145,7 +3131,7 @@ int TTradeResourceWindow::WindowHandler(message& msg)
             exit = 1;
             g_rightSelection = -1;
             g_leftSelection = -1;
-            g_leftDenominated = 0;
+            g_tradeAccepted = 0;
             break;
         default:
             return 1;
@@ -3300,25 +3286,25 @@ int TGiveResourceWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case MARKET_DEAL_ID: {
-                if (g_rightAmount == 0)
+                if (g_tradeUnits == 0)
                     break;
-                gpCurPlayer->resources[g_leftSelection] -= g_rightAmount;
+                gpCurPlayer->resources[g_leftSelection] -= g_tradeUnits;
                 int color = m_slotPlayerColor[g_rightSelection];
-                gpGame->player[color].resources[g_leftSelection] += g_rightAmount;
+                gpGame->player[color].resources[g_leftSelection] += g_tradeUnits;
                 if (gbRemoteOn && gpGame->player[color].IsHuman()) {
                     CGiftMsg m(gpGame->GetLocalPlayerGamePos(),
-                               g_leftSelection, g_rightAmount);
+                               g_leftSelection, g_tradeUnits);
                     TransmitRemoteData(&m, color, false, true);
                 }
                 updateFlag = 1;
-                g_leftDenominated = 1;
+                g_tradeAccepted = 1;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
                 break;
             }
             case MARKET_MAX_ID:
                 updateFlag = 1;
-                g_rightAmount = g_maxTradeUnits;
+                g_tradeUnits = g_maxTradeUnits;
                 m_resourceSlider->SetState(g_maxTradeUnits);
                 break;
             case MARKET_TAB_TRADE_ID:
@@ -3328,7 +3314,7 @@ int TGiveResourceWindow::WindowHandler(message& msg)
                 gpWindowManager->dialogReturn = msg.codeY - MARKET_TAB_TRADE_ID;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
-                g_leftDenominated = 0;
+                g_tradeAccepted = 0;
                 break;
             default:
                 break;
@@ -3418,21 +3404,21 @@ int TBuyArtifactWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case MARKET_DEAL_ID:
-                if (g_rightAmount == 0)
+                if (g_tradeUnits == 0)
                     return MESSAGE_DISPATCH_CONSUME;
-                if (g_ratioInverted) {
+                if (g_leftDenominated) {
                     gpCurPlayer->resources[g_rightSelection] +=
-                        g_giveQuantity * g_rightAmount;
+                        g_tradeRatio * g_tradeUnits;
                 } else {
                     gpCurPlayer->resources[g_leftSelection] -=
-                        g_giveQuantity * g_rightAmount;
+                        g_tradeRatio * g_tradeUnits;
                     type_artifact artifact(
                         g_marketArtifacts[g_rightSelection]);
                     g_marketHero->GiveArtifact(artifact, 1, 1);
                     g_marketArtifacts[g_rightSelection] =
                         eArtifactNone;
                 }
-                g_leftDenominated = 1;
+                g_tradeAccepted = 1;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
                 break;
@@ -3445,7 +3431,7 @@ int TBuyArtifactWindow::WindowHandler(message& msg)
                 exitFlag = 1;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
-                g_leftDenominated = 0;
+                g_tradeAccepted = 0;
                 break;
 
             default:
@@ -3671,11 +3657,11 @@ int TSellArtifactWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case MARKET_DEAL_ID:
-                if (g_rightAmount == 0)
+                if (g_tradeUnits == 0)
                     break;
-                if (g_ratioInverted) {
+                if (g_leftDenominated) {
                     gpCurPlayer->resources[g_rightSelection] +=
-                        g_giveQuantity * g_rightAmount;
+                        g_tradeRatio * g_tradeUnits;
                     if (g_leftSelection < kNumArtifactSlots)
                         g_marketHero->remove_artifact(g_leftSelection);
                     else
@@ -3683,7 +3669,7 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                             ((g_backpackStart & 0xff) + g_leftSelection - kNumArtifactSlots)
                             % g_marketHero->get_number_in_backpack(true));
                 }
-                g_leftDenominated = 1;
+                g_tradeAccepted = 1;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
                 updateFlag = 1;
@@ -3709,7 +3695,7 @@ int TSellArtifactWindow::WindowHandler(message& msg)
                 exitFlag = 1;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
-                g_leftDenominated = 0;
+                g_tradeAccepted = 0;
                 updateFlag = 1;
                 break;
 
@@ -3824,30 +3810,30 @@ int TSellCreatureWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case MARKET_DEAL_ID:
-                if (g_rightAmount == 0)
+                if (g_tradeUnits == 0)
                     return MESSAGE_DISPATCH_CONSUME;
-                if (g_ratioInverted) {
+                if (g_leftDenominated) {
                     gpCurPlayer->resources[g_rightSelection] +=
-                        g_giveQuantity * g_rightAmount;
+                        g_tradeRatio * g_tradeUnits;
                     g_marketHero->heroArmy.numTroops[g_leftSelection] -=
-                        g_rightAmount;
+                        g_tradeUnits;
                 } else {
                     g_marketHero->heroArmy.numTroops[g_leftSelection] -=
-                        g_giveQuantity * g_rightAmount;
+                        g_tradeRatio * g_tradeUnits;
                     gpCurPlayer->resources[g_rightSelection] +=
-                        g_rightAmount;
+                        g_tradeUnits;
                 }
                 if (g_marketHero->heroArmy.numTroops[g_leftSelection] == 0)
                     g_marketHero->heroArmy.armies[g_leftSelection] =
                         eCreatureNone;
-                g_leftDenominated = 1;
+                g_tradeAccepted = 1;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
                 break;
 
             case MARKET_MAX_ID:
-                g_rightAmount = g_maxTradeUnits;
-                m_creatureSlider->SetState(g_rightAmount);
+                g_tradeUnits = g_maxTradeUnits;
+                m_creatureSlider->SetState(g_tradeUnits);
                 break;
 
             case MARKET_TAB_TRADE_ID:
@@ -3857,7 +3843,7 @@ int TSellCreatureWindow::WindowHandler(message& msg)
                 switchWindow = 1;
                 g_rightSelection = -1;
                 g_leftSelection = -1;
-                g_leftDenominated = 0;
+                g_tradeAccepted = 0;
                 break;
 
             default:

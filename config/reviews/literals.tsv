@@ -119,7 +119,7 @@ include/townmgr.h	dimension	7	CSprite* MonPix[[]7];	one portrait per dwelling le
 include/townmgr.h	dimension	7	unsigned char currentDwellingIDOff[[]7];	one entry per dwelling level (TOWN_DWELLING_COUNT names the value; town.h is not visible in townmgr.h, see the panorama note)
 include/townmgr.h	dimension	44	townObject* objects[[]44];	one panorama object per building id (MAX_BUILDING_TYPE names the value; town.h is not visible in townmgr.h, see the panorama note)
 src/townmgr.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
-src/townmgr.cpp	bound	8	for (int i = 0; i < 8; i++) {	the eight resource slots of the resource bar (g_resourceHelpIndices, g_resourceIconPos; seven resources and the date)
+src/townmgr.cpp	bound	8	for (int i = 0; i < 8; i++) {	the constructor creates growth_bonus_icon[8] and growth_bonus_text[8] at its eight bonus_location points
 src/townmgr.cpp	bound	*	*codeY*	widget ids of the window: left to lane M, which maps them to the Dreamcast EWidgetIDs/EOtherWidgetIDs enumerators
 src/townmgr.cpp	bound	*	if (id >= * && id < *)	widget ids of the window: left to lane M, which maps them to the Dreamcast EWidgetIDs/EOtherWidgetIDs enumerators
 src/townmgr.cpp	bound	3	for (int i = 0; i < 3; ++i)	a three-row widget group of the window (retail layout)

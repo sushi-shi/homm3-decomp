@@ -19,7 +19,7 @@
 // Retail table initializers, in the layouts used by their named consumers.
 // The 64 single-bit building masks (Dreamcast bitNumber), indexed by
 // building id. castle.obj's .data opens with them: they end exactly where
-// g_townSpecStructScreen begins.
+// g_hallBuildingIds begins.
 DATA(0x0066cd98) __int64 bitNumber[64] = {
     0x0000000000000001i64, 0x0000000000000002i64, 0x0000000000000004i64, 0x0000000000000008i64, 0x0000000000000010i64, 0x0000000000000020i64, 0x0000000000000040i64, 0x0000000000000080i64,
     0x0000000000000100i64, 0x0000000000000200i64, 0x0000000000000400i64, 0x0000000000000800i64, 0x0000000000001000i64, 0x0000000000002000i64, 0x0000000000004000i64, 0x0000000000008000i64,
@@ -30,7 +30,7 @@ DATA(0x0066cd98) __int64 bitNumber[64] = {
     0x0001000000000000i64, 0x0002000000000000i64, 0x0004000000000000i64, 0x0008000000000000i64, 0x0010000000000000i64, 0x0020000000000000i64, 0x0040000000000000i64, 0x0080000000000000i64,
     0x0100000000000000i64, 0x0200000000000000i64, 0x0400000000000000i64, 0x0800000000000000i64, 0x1000000000000000i64, 0x2000000000000000i64, 0x4000000000000000i64, 0x8000000000000000i64
 };
-DATA(0x0066cf98) unsigned char g_townSpecStructScreen[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
+DATA(0x0066cf98) unsigned char g_hallBuildingIds[kNumTownTypes][CASTLE_HALL_SLOT_COUNT] = {
     { 30, 31, 32, 33, 34, 35, 36, 0, 5, 6, 14, 7, 10, 16, 18, 21, 0, 0 },
     { 30, 31, 32, 33, 34, 35, 36, 0, 5, 14, 7, 10, 16, 18, 24, 22, 17, 0 },
     { 30, 31, 32, 33, 34, 35, 36, 0, 5, 22, 14, 7, 10, 16, 18, 21, 23, 17 },
@@ -41,7 +41,7 @@ DATA(0x0066cf98) unsigned char g_townSpecStructScreen[kNumTownTypes][CASTLE_HALL
     { 30, 31, 32, 33, 34, 35, 36, 0, 5, 6, 14, 7, 10, 16, 18, 21, 17, 0 },
     { 30, 31, 32, 33, 34, 35, 36, 0, 5, 6, 14, 7, 10, 16, 18, 17, 21, 0 }
 };
-DATA(0x0066d03c) unsigned char g_numOfTownSpecStrScreen[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
+DATA(0x0066d03c) unsigned char g_hallBuildingCounts[kNumTownTypes] = { 16, 17, 18, 18, 18, 18, 18, 17, 17 };
 
 // File-local working state used by the hall page. All later references in
 // this function are relocations to these two bases plus source-array
@@ -49,7 +49,7 @@ DATA(0x0066d03c) unsigned char g_numOfTownSpecStrScreen[kNumTownTypes] = { 16, 1
 DATA(0x00694e60)
 static heroWindow* g_castleWindow;
 DATA(0x00694e70)
-static unsigned char g_castleBuildOrder[CASTLE_HALL_SLOT_COUNT];
+static unsigned char g_hallBuildingSlots[CASTLE_HALL_SLOT_COUNT];
 
 // Dreamcast public `cHallInfo`; Complete extends the same hall-page text
 // roster through the Conflux-era cases while retaining ten pointer slots.
@@ -108,19 +108,19 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     msg.extra = gpGame->GetLocalPlayerGamePos();
     g_castleWindow->BroadcastMessage(msg);
 
-    for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
-        g_castleBuildOrder[i] = g_townSpecStructScreen[currTown->townType][i];
+    for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
+        g_hallBuildingSlots[i] = g_hallBuildingIds[currTown->townType][i];
 
-        if (g_castleBuildOrder[i] >= DWELLING_0_ID) {
-            if (currTown->HasBuilding(g_castleBuildOrder[i], true))
-                g_castleBuildOrder[i] += TOWN_DWELLING_COUNT;
+        if (g_hallBuildingSlots[i] >= DWELLING_0_ID) {
+            if (currTown->HasBuilding(g_hallBuildingSlots[i], true))
+                g_hallBuildingSlots[i] += TOWN_DWELLING_COUNT;
         } else {
-            switch (g_castleBuildOrder[i]) {
+            switch (g_hallBuildingSlots[i]) {
             case CASTLE_FORT_ID:
                 if (currTown->HasBuilding(CASTLE_FORT_ID, false)) {
-                    g_castleBuildOrder[i] = CASTLE_CITADEL_ID;
+                    g_hallBuildingSlots[i] = CASTLE_CITADEL_ID;
                 } else if (currTown->HasBuilding(CASTLE_CITADEL_ID, true)) {
-                    g_castleBuildOrder[i] = CASTLE_CASTLE_ID;
+                    g_hallBuildingSlots[i] = CASTLE_CASTLE_ID;
                 }
                 break;
 
@@ -143,40 +143,40 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
                 // operand a HasBuilding chain overwrites" in
                 // docs/vc6/regalloc.md.
                 if (currTown->HasBuilding(HALL_VILLAGE_ID, false)) {
-                    g_castleBuildOrder[i] = HALL_TOWN_ID;
+                    g_hallBuildingSlots[i] = HALL_TOWN_ID;
                 } else if (currTown->HasBuilding(HALL_TOWN_ID, false)) {
-                    g_castleBuildOrder[i] = HALL_CITY_ID;
+                    g_hallBuildingSlots[i] = HALL_CITY_ID;
                 } else if (currTown->HasBuilding(HALL_CITY_ID, true)) {
-                    g_castleBuildOrder[i] = HALL_CAPITOL_ID;
+                    g_hallBuildingSlots[i] = HALL_CAPITOL_ID;
                 }
                 break;
 
             case MAGE_GUILD_ID:
                 if (currTown->HasBuilding(MAGE_GUILD_ID, false))
-                    g_castleBuildOrder[i] = MAGE_GUILD2_ID;
+                    g_hallBuildingSlots[i] = MAGE_GUILD2_ID;
                 else if (currTown->HasBuilding(MAGE_GUILD2_ID, false))
-                    g_castleBuildOrder[i] = MAGE_GUILD3_ID;
+                    g_hallBuildingSlots[i] = MAGE_GUILD3_ID;
                 else if (currTown->HasBuilding(MAGE_GUILD3_ID, false)) {
                     if (currTown->townType == TOWN_STRONGHOLD
                         || currTown->townType == TOWN_FORTRESS)
-                        g_castleBuildOrder[i] = MAGE_GUILD3_ID;
+                        g_hallBuildingSlots[i] = MAGE_GUILD3_ID;
                     else
-                        g_castleBuildOrder[i] = MAGE_GUILD4_ID;
+                        g_hallBuildingSlots[i] = MAGE_GUILD4_ID;
                 } else if (currTown->HasBuilding(MAGE_GUILD4_ID, true)) {
                     // DC lines 398..401 retain this as an if/else pair. VC6
                     // folds that source shape to the retail setne/add sequence;
                     // spelling the arithmetic directly narrows the add to DL.
                     if (currTown->townType == TOWN_CASTLE) {
-                        g_castleBuildOrder[i] = MAGE_GUILD4_ID;
+                        g_hallBuildingSlots[i] = MAGE_GUILD4_ID;
                     } else {
-                        g_castleBuildOrder[i] = MAGE_GUILD5_ID;
+                        g_hallBuildingSlots[i] = MAGE_GUILD5_ID;
                     }
                 }
                 break;
 
             case MARKETPLACE_ID:
                 if (currTown->HasBuilding(MARKETPLACE_ID, true))
-                    g_castleBuildOrder[i] = MARKETPLACE_SILO_ID;
+                    g_hallBuildingSlots[i] = MARKETPLACE_SILO_ID;
                 break;
             }
         }
@@ -185,59 +185,59 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     switch (currTown->townType) {
     case TOWN_CASTLE:
         if (currTown->HasBuilding(DWELLING_2_UPG_ID, true))
-            g_castleBuildOrder[14] = HORDE_UPG_ID;
+            g_hallBuildingSlots[14] = HORDE_UPG_ID;
         if (currTown->HasBuilding(TAVERN_ID, true))
-            g_castleBuildOrder[8] = EXTRA_1_ID;
+            g_hallBuildingSlots[8] = EXTRA_1_ID;
         if (currTown->HasBuilding(DOCK_ID, true))
-            g_castleBuildOrder[9] = SPECIAL_BUILDING_ID;
+            g_hallBuildingSlots[9] = SPECIAL_BUILDING_ID;
         break;
 
     case TOWN_RAMPART:
         if (currTown->HasBuilding(DWELLING_1_UPG_ID, true))
-            g_castleBuildOrder[13] = HORDE_UPG_ID;
+            g_hallBuildingSlots[13] = HORDE_UPG_ID;
         if (currTown->HasBuilding(DWELLING_4_UPG_ID, true))
-            g_castleBuildOrder[14] = HORDE_2_UPG_ID;
+            g_hallBuildingSlots[14] = HORDE_2_UPG_ID;
         if (currTown->HasBuilding(SPECIAL_BUILDING_ID, false)
             || currTown->HasBuilding(EXTRA_0_ID, false)) {
-            g_castleBuildOrder[16] = EXTRA_0_ID;
+            g_hallBuildingSlots[16] = EXTRA_0_ID;
         }
         break;
 
     case TOWN_TOWER:
         if (currTown->HasBuilding(DWELLING_1_UPG_ID, true))
-            g_castleBuildOrder[14] = HORDE_UPG_ID;
+            g_hallBuildingSlots[14] = HORDE_UPG_ID;
         break;
 
     case TOWN_INFERNO:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_castleBuildOrder[13] = HORDE_UPG_ID;
+            g_hallBuildingSlots[13] = HORDE_UPG_ID;
         if (currTown->HasBuilding(DWELLING_2_UPG_ID, true))
-            g_castleBuildOrder[17] = HORDE_2_UPG_ID;
+            g_hallBuildingSlots[17] = HORDE_2_UPG_ID;
         break;
 
     case TOWN_NECROPOLIS:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_castleBuildOrder[14] = HORDE_UPG_ID;
+            g_hallBuildingSlots[14] = HORDE_UPG_ID;
         break;
 
     case TOWN_DUNGEON:
     case TOWN_STRONGHOLD:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_castleBuildOrder[13] = HORDE_UPG_ID;
+            g_hallBuildingSlots[13] = HORDE_UPG_ID;
         break;
 
     case TOWN_FORTRESS:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_castleBuildOrder[14] = HORDE_UPG_ID;
+            g_hallBuildingSlots[14] = HORDE_UPG_ID;
         if (currTown->HasBuilding(EXTRA_0_ID, false)
             || currTown->HasBuilding(EXTRA_1_ID, false)) {
-            g_castleBuildOrder[15] = EXTRA_1_ID;
+            g_hallBuildingSlots[15] = EXTRA_1_ID;
         }
         break;
 
     case TOWN_CONFLUX:
         if (currTown->HasBuilding(DWELLING_0_UPG_ID, true))
-            g_castleBuildOrder[14] = HORDE_UPG_ID;
+            g_hallBuildingSlots[14] = HORDE_UPG_ID;
         break;
     }
 
@@ -247,33 +247,33 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
     else
         canBuildMask = currTown->get_buildable_mask();
 
-    for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
-        if (CanBuy(currTown, g_castleBuildOrder[i]))
-            canBuyMask |= bitNumber[g_castleBuildOrder[i]];
+    for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
+        if (CanBuy(currTown, g_hallBuildingSlots[i]))
+            canBuyMask |= bitNumber[g_hallBuildingSlots[i]];
     }
 
     msg.codeX = widget::WIDGET_SET_ICON_FRAME;
-    for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
+    for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_ICON_FIRST_ID + i;
-        msg.extra = g_castleBuildOrder[i];
+        msg.extra = g_hallBuildingSlots[i];
         g_castleWindow->BroadcastMessage(msg);
     }
 
     msg.codeX = widget::WIDGET_SET_TEXT;
-    for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
+    for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         msg.codeY = CASTLE_BUILD_NAME_FIRST_ID + i;
         msg.extra =
-            reinterpret_cast<int>(GetBuildingName(currTown->townType, g_castleBuildOrder[i]));
+            reinterpret_cast<int>(GetBuildingName(currTown->townType, g_hallBuildingSlots[i]));
         g_castleWindow->BroadcastMessage(msg);
     }
 
-    for (i = 0; i < g_numOfTownSpecStrScreen[currTown->townType]; ++i) {
+    for (i = 0; i < g_hallBuildingCounts[currTown->townType]; ++i) {
         int state = -1;
-        if (currTown->HasBuilding(g_castleBuildOrder[i], true))
+        if (currTown->HasBuilding(g_hallBuildingSlots[i], true))
             state = 0;
-        else if (!(canBuildMask & bitNumber[g_castleBuildOrder[i]]))
+        else if (!(canBuildMask & bitNumber[g_hallBuildingSlots[i]]))
             state = 1;
-        else if (!(canBuyMask & bitNumber[g_castleBuildOrder[i]]))
+        else if (!(canBuyMask & bitNumber[g_hallBuildingSlots[i]]))
             state = 2;
 
         if (state != -1) {
@@ -297,7 +297,7 @@ void townManager::SetupCastle(heroWindow* inCasWin, int bIsReset)
             msg.extra = 0;
         else if (state == -1)
             msg.extra = 1;
-        else if (currTown->can_ever_build(g_castleBuildOrder[i]))
+        else if (currTown->can_ever_build(g_hallBuildingSlots[i]))
             msg.extra = 2;
         else
             msg.extra = 3;
@@ -341,7 +341,7 @@ int THallWindow::WindowHandler(message& msg)
             building = msg.codeY - CASTLE_BUILD_BUTTON_FIRST_ID;
         }
         if (building != CASTLE_BUILDING_NONE)
-            building = g_castleBuildOrder[building];
+            building = g_hallBuildingSlots[building];
 
         if (hover) {
             if (gpTownManager->lastHover == msg.codeY)

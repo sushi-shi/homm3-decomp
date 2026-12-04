@@ -92,7 +92,7 @@ mac_section = 1
 mac_offset = 0x5a7c
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned static left-denominated ratio flag has zero-initialized storage in tradpost.cpp. Native TBuyArtifactWindow::Update uses direct TOC storage 1+0x5a7c: 0x1f6ca0 selects accepted/instructions text IDs 163/164. Same-TU UDATA identity only; this does not supply runtime values."
+evidence = "TBuyArtifactWindow::Update reads g_tradeAccepted in direct TOC storage 1+0x5a7c. The test at 0x1f6ca0 selects the accepted-trade or instructions text (IDs 163 and 164)."
 
 [[data]]
 retail_va = 0x6aaac4
@@ -235,7 +235,7 @@ mac_section = 1
 mac_offset = 0x5a78
 mac_size = 4
 sha256 = "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-evidence = "Source-owned g_marketWindow. Native doFreelancersGuild(hero*) stores its window4 selector into direct TOC storage1+5a78 at1f4d0c immediately before doMarket1f4f84. It is distinct from adjacent source3 and count5 cells; selector is a four-byte int, with pinned zero initial payload."
+evidence = "Source-owned g_marketWindowId. Native doFreelancersGuild(hero*) stores its window4 selector into direct TOC storage1+5a78 at1f4d0c immediately before doMarket1f4f84. It is distinct from adjacent source3 and count5 cells; selector is a four-byte int, with pinned zero initial payload."
 
 [[constants]]
 units = ["tradpost"]

@@ -47,9 +47,8 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// adventuremapwindow.obj owns this eight-byte rollover/right-click record;
-// Dreamcast supplies the public name and THelpText type. The fort page and
-// SetCommandAndText select its two columns through the shared building map.
+// townManager::Main maps each resource widget to its help-text index.
+// The hall window has a separate copy of the same eight indices.
 DATA(0x00642e70) const int g_resourceHelpIndices[8] = { 19, 20, 21, 22, 23, 24, 18, 25 };
 // The war machine each town's blacksmith sells, as a creature type
 // (146 Ballista, 147 First Aid Tent, 148 Ammo Cart). All seven references
@@ -60,7 +59,7 @@ DATA(0x00642e90) static const int g_blacksmithMachines[kNumTownTypes] = {
     eCreatureAmmoCart, eCreatureFirstAidTent, eCreatureBallista
 };
 // Retail initial data; dimensions follow the typed table consumers.
-DATA(0x00642eb4) const signed char g_townBuildOrder[kNumTownTypes][MAX_BUILDING_TYPE] = {
+DATA(0x00642eb4) const signed char g_townBuildingDrawOrder[kNumTownTypes][MAX_BUILDING_TYPE] = {
     {
     26, 23, 7, 8, 9, 0, 1, 2,
     3, 14, 15, 36, 43, 30, 37, 31,
@@ -217,13 +216,6 @@ DATA(0x00643694) const TTerrainType townManager::TownNativeTerrains[10] = {
     eTerrainGrass
 };
 DATA(0x006436bc) const char* const g_townMusic[kNumTownTypes] = { "CstleTown", "Rampart", "TowerTown", "InfernoTown", "necroTown", "dungeon", "StrongHold", "FortressTown", "ElemTown" };
-// The eight resource icons of the town screen's bottom bar, as x/y
-// pairs; the constructor's one loop walks them. Its single image-wide
-// reference is that loop, so this compiland owns it.
-DATA(0x006436e0) static const int g_resourceIconPos[8][2] = {
-    { 22, 459 }, { 77, 459 }, { 132, 459 }, { 187, 459 },
-    { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
-};
 // SetupThievesGuild's per-player crest sprite names (PRRed.pcx ..
 // PRRose.pcx, read from the image); its other name table, the personality
 // display names playerData::personality indexes, is text.cpp's 0x6a7794.
@@ -295,7 +287,7 @@ DATA(0x0068a378) unsigned char g_horde2DwellingSlot[kNumTownTypes][2] = {
 // record is THREE shorts and the constructor reads the SECOND and THIRD of
 // them - the first is read nowhere in the image (the only two references to
 // either table are the constructor's own). Names are provisional.
-DATA(0x0068a38c) const char* g_townObjectNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
+DATA(0x0068a38c) const char* g_townObjectMaskNames[kNumTownTypes][MAX_BUILDING_TYPE] = {
     { "TOCsMag1", "TOCsMag2", "TOCsM301", "TOCsM401", "", "TOCsTav1", "TOCsDkNN", "TOCsCas1", "TOCsCas2", "TOCsCas3", "TOCsH101",
       "TOCsH201", "TOCsH301", "TOCsH401", "TOCsMrk1", "TOCsMrk2", "TOCsBlak", "TOCsLt01", "TOCsGr1H", "TOCsGr2H", "TOCsDkNS", "TOCsCavM",
       "TOCsTav2", "", "", "", "TOCsHoly", "", "", "", "TOCsPik1", "TOCsCrs1", "TOCsGr1N",
@@ -782,7 +774,7 @@ DATA(0x006aa9ec) static heroWindow* g_tavernWindow;
 // Retail CRT initializer 0x5c2e00 default-constructs these eight groups and
 // runs directly before blacksmithArtifactType' (0x5c2e20): VC6 emits a unit's
 // dynamic initializers in definition order, so this definition precedes it.
-DATA(0x006aa660) armyGroup g_creatureArmies[8];
+DATA(0x006aa660) armyGroup g_bestCreatureArmies[8];
 // The artifact each blacksmith's war machine occupies once bought. advmgr's
 // town-event path (0x525903) reads it too, so it is a definition rather
 // than a file-static. It is a table of RECORDS, not of int pairs:
@@ -892,7 +884,7 @@ townObject::townObject(int iTownType, int iObjPos, const char* basename)
             MemError();
     }
 
-    const char* maskFileName = g_townObjectNames[iTownType][iObjPos];
+    const char* maskFileName = g_townObjectMaskNames[iTownType][iObjPos];
     if (maskFileName[0] != 0) {
         sprintf(maskName, DATA_COMPGEN(0x0068c1bc, townObjectMaskFormat,
                                        "%s.pcx"), maskFileName);
@@ -1164,13 +1156,18 @@ TTownScreenWindow::TTownScreenWindow()
         font::PRIMARY, 160,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
+    // Dreamcast's local bonus_location places each growth icon and its label.
+    DATA(0x006436e0) static const POINT bonus_location[8] = {
+        { 22, 459 }, { 77, 459 }, { 132, 459 }, { 187, 459 },
+        { 22, 507 }, { 77, 507 }, { 132, 507 }, { 187, 507 }
+    };
     for (int i = 0; i < 8; i++) {
         growth_bonus_icon[i] = new iconWidget(
-            g_resourceIconPos[i][0], g_resourceIconPos[i][1], 32, 32, 164 + i,
+            bonus_location[i].x, bonus_location[i].y, 32, 32, 164 + i,
             "cprsmall.def", 0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
         Widgets.push_back(growth_bonus_icon[i]);
         growth_bonus_text[i] = new textWidget(
-            g_resourceIconPos[i][0], g_resourceIconPos[i][1] + 32, 32, 20,
+            bonus_location[i].x, bonus_location[i].y + 32, 32, 20,
             "", "smalfont.fnt", font::WHITE, 172 + i,
             font::CENTER_JUSTIFIED, 0, 8);
         Widgets.push_back(growth_bonus_text[i]);
@@ -1892,7 +1889,7 @@ void townManager::SetupTown(bool fade)
         panorama = new bitmapBorder16(0, 0, 800, 374, 147, gText, 0x800);
         numObjects = 0;
         for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-            objToLoad = g_townBuildOrder[currTown->townType][i];
+            objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
             if (objToLoad != -1) {
                 objects[numObjects] = new townObject(
                     currTown->townType, objToLoad,
@@ -1917,7 +1914,7 @@ void townManager::SetupTown(bool fade)
     } else {
         numObjects = 0;
         for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
-            objToLoad = g_townBuildOrder[currTown->townType][i];
+            objToLoad = g_townBuildingDrawOrder[currTown->townType][i];
             if (objToLoad != -1) {
                 if (objects[numObjects]->objBorder) {
                     if (!(currTown->HasBuilding(objToLoad, false))) {
@@ -2733,10 +2730,10 @@ TThievesGuildWindow::~TThievesGuildWindow()
 // Eight player columns shared by the guild builder, rollover and click handler.
 // Retail folds HERO_P0/CREATURE_P0 into biased bases 0x6a9e00/0x6a98ec;
 // rebasing the widget id exposes the actual arrays at 0x6aa9b8/0x6aa634.
-DATA(0x006aa9b8) int g_heroWidgetMap[8];
+DATA(0x006aa9b8) int g_bestHeroIds[8];
 DATA(0x006aa634) int g_creatureWidgetMap1[8];
 // GetBuildingInfo's 400-byte buffer ends at the next datum, 0x6aa9b0.
-DATA(0x006aa820) char g_infoText[400];
+DATA(0x006aa820) char g_buildingInfoText[400];
 
 // E:\gamedcs\townmgr.cpp:4070
 VA(0x005c9710, 0x21F)
@@ -2747,12 +2744,12 @@ void TThievesGuildWindow::SetRolloverText(int codeY)
     switch (codeY) {
     case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
     case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
-        strcpy(gText, gpGame->GetHero(g_heroWidgetMap[codeY - HERO_P0])->name);
+        strcpy(gText, gpGame->GetHero(g_bestHeroIds[codeY - HERO_P0])->name);
         break;
     case CREATURE_P0: case CREATURE_P1: case CREATURE_P2: case CREATURE_P3:
     case CREATURE_P4: case CREATURE_P5: case CREATURE_P6: case CREATURE_P7:
         strcpy(gText, GetArmyName(
-            g_creatureArmies[codeY - CREATURE_P0].armies[
+            g_bestCreatureArmies[codeY - CREATURE_P0].armies[
                 g_creatureWidgetMap1[codeY - CREATURE_P0]], 2));
         break;
     case BEST_HERO_ATTACK_P0: case BEST_HERO_ATTACK_P1: case BEST_HERO_ATTACK_P2: case BEST_HERO_ATTACK_P3:
@@ -2837,14 +2834,14 @@ int TThievesGuildWindow::WindowHandler(message& msg)
                 case HERO_P0: case HERO_P1: case HERO_P2: case HERO_P3:
                 case HERO_P4: case HERO_P5: case HERO_P6: case HERO_P7:
                     if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - HERO_P0])
-                        HeroView(g_heroWidgetMap[msg.codeY - HERO_P0], 1, 0, 1);
+                        HeroView(g_bestHeroIds[msg.codeY - HERO_P0], 1, 0, 1);
                     return MESSAGE_DISPATCH_CONSUME;
                 case CREATURE_P0: case CREATURE_P1: case CREATURE_P2:
                 case CREATURE_P3: case CREATURE_P4: case CREATURE_P5:
                 case CREATURE_P6: case CREATURE_P7:
                     if (gpGame->GetLocalPlayerGamePos() == m_owners[msg.codeY - CREATURE_P0]) {
                         int player = msg.codeY - CREATURE_P0;
-                        gpGame->ViewArmy(g_creatureArmies[player],
+                        gpGame->ViewArmy(g_bestCreatureArmies[player],
                                          g_creatureWidgetMap1[player],
                                          NULL, NULL, 0x77, 0x14, false, true);
                     }
@@ -4622,18 +4619,18 @@ static char* GetBuildingInfo(const town* this_town, int buildingId, unsigned cha
             }
         }
     } else {
-        strcpy(g_infoText, gDwellingInfo[type][buildingId - DWELLING_0_ID]);
-        return g_infoText;
+        strcpy(g_buildingInfoText, gDwellingInfo[type][buildingId - DWELLING_0_ID]);
+        return g_buildingInfoText;
     }
 
     if (bIncludeTitle) {
-        sprintf(g_infoText, DATA_COMPGEN(0x0068c3b8, buildingTitleFormat, "{%s}\n\n"),
+        sprintf(g_buildingInfoText, DATA_COMPGEN(0x0068c3b8, buildingTitleFormat, "{%s}\n\n"),
                 GetBuildingName(type, buildingId));
-        strcat(g_infoText, buffer);
+        strcat(g_buildingInfoText, buffer);
     } else {
-        strcpy(g_infoText, buffer);
+        strcpy(g_buildingInfoText, buffer);
     }
-    return g_infoText;
+    return g_buildingInfoText;
 }
 
 // Inlined in doUniversity and the two EXTRA_0 arms.
@@ -8141,10 +8138,10 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
             }
         }
         if (iBestHero) {
-            g_heroWidgetMap[column] = iBestHero->id;
+            g_bestHeroIds[column] = iBestHero->id;
             // DC 9413/9414 re-fetch the hero by the recorded id before
             // reading its portrait; retail expands that getHero here.
-            int portrait = gpGame->GetHero(g_heroWidgetMap[column])->portrait;
+            int portrait = gpGame->GetHero(g_bestHeroIds[column])->portrait;
             Widgets.push_back(new bitmapBorder(
                 66 * column + 0x104, 0x168, 0x30, 0x20,
                 column + HERO_P0,
@@ -8219,7 +8216,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     iBestMonster = t->get_army().armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
                         t->get_army().armies[index2]].AI_value;
-                    g_creatureArmies[column] = t->get_army();
+                    g_bestCreatureArmies[column] = t->get_army();
                     g_creatureWidgetMap1[column] = index2;
                 }
             }
@@ -8235,7 +8232,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                     iBestMonster = h->heroArmy.armies[index2];
                     iBestMonsterValue = akCreatureTypeTraits[
                         h->heroArmy.armies[index2]].AI_value;
-                    g_creatureArmies[column] = h->heroArmy;
+                    g_bestCreatureArmies[column] = h->heroArmy;
                     g_creatureWidgetMap1[column] = index2;
                 }
             }

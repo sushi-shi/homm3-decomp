@@ -30,7 +30,7 @@ g_campaignSetRoeRect	no-native-counterpart		Complete 0x63bbf0 (const short[4]) i
 g_campaignSetCusRect	no-native-counterpart		Complete 0x63bbf8 (const short[4]) is referenced by 0x456ec0 TCampaignSetWindow::TCampaignSetWindow. Rectangle passed to the custom-campaign selection button. No paired DC reader identifies this object.
 g_campaignSetExitRect	no-native-counterpart		Complete 0x63bc00 (const short[4]) is referenced by 0x456ec0 TCampaignSetWindow::TCampaignSetWindow. Rectangle passed to the campaign-selection exit button. No paired DC reader identifies this object.
 g_campaignRegionTraits	only-count-differs	
-g_hallHelpIndices	no-compatible-dc-ref	
+g_hallHelpIndices	counterpart-unnamed		Windows 0x63bcc8 pairs with unnamed DC 0x1aef38. THallWindow::WindowHandler indexes its private eight resource-help entries. Its 32 bytes match, including the gold entry 18.
 g_moatHexes	proven	?moatCell@combatManager@@2QBEB
 g_innerMoatHexes	proven	?moat2Cell@combatManager@@2QBEB
 g_castleWallColumns	only-count-differs	
@@ -204,14 +204,14 @@ g_rmgSandPatternEntries	no-compatible-dc-ref		Retail 0x642a10, 192 bytes. The 24
 g_rmgWaterPatternEntries	no-compatible-dc-ref		Retail 0x642ad0, 264 bytes. The 33 pairs of ground shape and special flag match Loki 0x83afd00. Its initializer at 0x8183439 passes that private array to the TNormalTerrainTypeTraits constructor.
 g_rmgTerrainRules	no-compatible-dc-ref		Retail 0x642bd8, 40 bytes. The ten terrain-indexed trait pointers lead to nine normal objects and the rock object. The same ordered pointer array is private at Loki 0x83afe20.
 g_rmgReflectedNeighbours	no-compatible-dc-ref		Retail 0x642c00, 128 bytes. The terrain shape tests index their own 2x2x8 permutation. Loki terrain code at 0x817e5f2 uses the separate identical table at 0x83ae380.
-g_hordeBuildings	no-compatible-dc-ref	
-g_resourceHelpIndices	no-compatible-dc-ref	
-g_blacksmithMachines	no-compatible-dc-ref	
-g_townBuildOrder	no-compatible-dc-ref	
-g_townBackgroundPrefix	no-compatible-dc-ref	
-g_townBuildingSprites	no-compatible-dc-ref	
-g_townMusic	no-compatible-dc-ref	
-g_resourceIconPos	no-compatible-dc-ref	
+g_hordeBuildings	counterpart-unnamed		Windows 0x642e20 pairs with unnamed DC 0x1b3fd8. town::get_horde and create_building use the same four building IDs 18, 19, 24 and 25. hordeDwelling and hordeDwelling2 index creature tiers separately.
+g_resourceHelpIndices	counterpart-unnamed		Windows 0x642e70 pairs with unnamed DC 0x1b4024. townManager::Main uses a separate eight-entry resource-help table. Its 32 bytes match the hall copy at a distinct address.
+g_blacksmithMachines	counterpart-unnamed		Windows 0x642e90 pairs with unnamed DC 0x1b4044. DoBlacksmith and its window index the machine creature by faction. DC creature IDs 119, 120 and 121 correspond to Windows 146, 147 and 148. blacksmithArtifactType stores separate artifact records.
+g_townBackgroundPrefix	counterpart-unnamed		Windows 0x643040 pairs with unnamed DC 0x1b41c4. SetupTown formats the background filename with %sBack.pcx. The eight shared faction prefixes match after following the pointers.
+g_townBuildingSprites	counterpart-unnamed		Windows 0x643064 pairs with unnamed DC 0x1b41e4. SetupTown uses the building index to choose a sprite. All 352 entries of the eight shared faction rows agree. The named townBuildingSpriteNames supplies separate resource-icon artwork.
+g_townMusic	counterpart-unnamed		Windows 0x6436bc pairs with unnamed DC 0x1b4788. SetupTown chooses the town theme. All eight shared faction filenames agree through their respective pointers.
+g_resourceIconPos	proven	bonus_location	DC TTownScreenWindow declares local static const tagPOINT bonus_location[8] at 0x1b47c8. Its constructor reads X/Y for the creature-growth icon at dc 0x16aafe and the label 32 pixels below at dc 0x16ab5e. Windows does both with 0x6436e0.
+g_townBuildingDrawOrder	counterpart-unnamed		Windows 0x642eb4 pairs with unnamed DC 0x1b4064. SetupTown loads the buildings in drawing order. The first eight signed-byte rows of 44 entries agree exactly. Complete adds Conflux.
 g_topBarPositions	proven	top_bar_positions
 g_buttonPositions	proven	button_positions
 g_victorJpegCoefficientOffsets	no-native-counterpart		Windows 0x643e38. The 64 entries permute all 32-bit coefficient offsets 0 through 252 in steps of four.
@@ -281,19 +281,19 @@ g_evil1RegionTraits	no-native-counterpart
 g_evil2RegionTraits	no-native-counterpart	
 g_neutral1RegionTraits	no-native-counterpart	
 g_secret1RegionTraits	no-native-counterpart	
-g_brRegionTraits	no-native-counterpart	
-g_isRegionTraits	no-native-counterpart	
-g_krRegionTraits	no-native-counterpart	
-g_niRegionTraits	no-native-counterpart	
-g_taRegionTraits	no-native-counterpart	
-g_arRegionTraits	no-native-counterpart	
-g_hsRegionTraits	no-native-counterpart	
-g_bbRegionTraits	no-native-counterpart	
-g_nbRegionTraits	no-native-counterpart	
-g_elRegionTraits	no-native-counterpart	
-g_rnRegionTraits	no-native-counterpart	
-g_uaRegionTraits	no-native-counterpart	
-g_spRegionTraits	no-native-counterpart	
+g_brRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[8] associates BR_bg.pcx with 4 region records at 0x661a30. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_isRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[9] associates IS_bg.pcx with 4 region records at 0x661be0. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_krRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[10] associates KR_bg.pcx with 4 region records at 0x661d90. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_niRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[11] associates NI_bg.pcx with 4 region records at 0x661f40. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_taRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[12] associates TA_bg.pcx with 3 region records at 0x6620f0. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_arRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[13] associates AR_bg.pcx with 8 region records at 0x662238. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_hsRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[14] associates HS_bg.pcx with 4 region records at 0x662598. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_bbRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[15] associates BB_bg.pcx with 5 region records at 0x662748. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_nbRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[16] associates NB_bg.pcx with 4 region records at 0x662968. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_elRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[17] associates EL_bg.pcx with 4 region records at 0x662b18. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_rnRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[18] associates RN_bg.pcx with 4 region records at 0x662cc8. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_uaRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[19] associates UA_bg.pcx with 12 region records at 0x662e78. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
+g_spRegionTraits	no-native-counterpart		Windows aCampaignMapTraitsImp[20] associates SP_bg.pcx with 4 region records at 0x663388. The DC campaign map table has only eight entries, ending with aSecret1RegionTraits.
 g_campaignMapTraitsImp	only-count-differs	
 g_campaignMapTraits	only-count-differs	
 g_campaignMovieTraitsImp	no-native-counterpart		Complete 0x66b7d0 (TCampaignMovieTraits[101]) has no direct instruction relocation to the object in the retail inventory. The writable campaign movie descriptors receive names from the loader; a separate array-reference cell exposes them to consumers. No paired DC reader identifies this object.
@@ -303,9 +303,9 @@ g_campaignMusicTraits	no-native-counterpart		Complete 0x66c218 (const SCampaignM
 g_campaignPreviews	proven	CampaignSmacks	The campaign selector reads CampaignSmacks records. DC 0x1bc104 and Windows 0x66c498 begin with the same campaign IDs in order, and both constructors index the table per campaign.
 g_lastCampaignHoverId	no-compatible-dc-ref	
 g_campaignFileNames	no-native-counterpart	
-g_townSpecStructScreen	no-compatible-dc-ref	
-g_numOfTownSpecStrScreen	no-compatible-dc-ref	
 g_combatSeed	no-compatible-dc-ref		Complete 0x66d840 (int) is referenced by 0x4639f0 combatManager::SetupCombat. The combat initializer stores the battle's incoming seed in this cell. No matching named data reference in combatManager::SetupCombat (DC 0x5e464).
+g_hallBuildingIds	counterpart-unnamed		Windows 0x66cf98 pairs with unnamed DC 0x1bc5b4. SetupCastle copies the selected 18-slot building-ID row into its working array. All 144 bytes for the eight shared factions agree.
+g_hallBuildingCounts	counterpart-unnamed		Windows 0x66d03c pairs with unnamed DC 0x1bc644. SetupCastle bounds that copy by the selected faction’s count. All eight shared counts agree.
 g_combatResultMusic	proven	?combatMusicFile@@3PAPADA
 g_constCreatureBankTraits	no-compatible-dc-ref	
 g_creatureTypeTraitsStorage	no-compatible-dc-ref		Complete 0x6703b8 (TCreatureTypeTraits[150]) is referenced by 0x42ba60 type_AI_player::buy_creatures, 0x47b220 downgradedCreatureType. The native akCreatureTypeTraits is an array reference; the Complete trait loader mutates this backing array, distinct from its reference cell. No matching named data reference in game::ViewArmy (DC 0xb1c8c).
@@ -404,23 +404,23 @@ g_teleportHoverHex	proven	previous_hex
 g_boltGreenSpanColors	no-compatible-dc-ref		Complete 0x68833c (unsigned char[5][3]) is referenced by 0x5a5440 combatManager::DrawBolt. The lightning-bolt rasterizer uses this green span palette. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
 g_boltWhiteSpanColors	no-compatible-dc-ref		Complete 0x68834c (unsigned char[5][3]) is referenced by 0x5a5440 combatManager::DrawBolt. The lightning-bolt rasterizer uses this white span palette. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
 g_boltSpectrumColors	no-compatible-dc-ref		Complete 0x68835c (unsigned char[15][3]) is referenced by 0x5a5440 combatManager::DrawBolt. Full-spectrum color values read by the lightning effect. No matching named data reference in combatManager::DrawBolt (DC 0x154680).
-g_eventBuildingIds	no-compatible-dc-ref	
+g_eventBuildingIds	counterpart-unnamed		Windows 0x6888c0 pairs with unnamed DC 0x1d3814. give_event_reward and initialize_buildings translate event slots into building IDs. The 1,312 bytes of the eight shared 41-entry faction rows match.
 g_townInitArmyChance	no-compatible-dc-ref	
 g_townInitArmyLow	no-compatible-dc-ref	
 g_townInitArmyHigh	no-compatible-dc-ref	
-g_siloIncome	no-compatible-dc-ref	
-g_playerFlagSprites	no-compatible-dc-ref	
-g_townCastleDefNames	no-compatible-dc-ref	
-g_mageGuildDefNames	no-compatible-dc-ref	
-g_boatDefNames	only-count-differs	
+g_siloIncome	counterpart-unnamed		Windows 0x688eb4 pairs with unnamed DC 0x1d3d68. get_silo_income selects the seven daily resource yields for one faction. All eight shared 28-byte rows agree.
+g_playerFlagSprites	counterpart-unnamed		Windows 0x68a2d4 pairs with unnamed DC 0x1d3e9c. SetupThievesGuild loads the per-player crests. All eight PCX filenames agree through their pointers.
+g_townCastleDefNames	counterpart-unnamed		Windows 0x68a2f4 pairs with unnamed DC 0x1d3ebc. TCastleWindow selects the fort-page background using town type plus one. The leading neutral row and eight shared faction names agree.
+g_mageGuildDefNames	counterpart-unnamed		Windows 0x68a31c pairs with unnamed DC 0x1d3ee0. TMageGuildWindow selects its background by town type. The eight shared faction filenames agree.
+g_boatDefNames	counterpart-unnamed		Windows 0x68a340 pairs with unnamed DC 0x1d3f00. TShipWindow selects the boat image by town type. All eight shared filenames agree. hordeDwelling and hordeDwelling2 are separate creature-tier tables.
 g_hordeDwellingSlot	no-native-counterpart	
 g_horde2DwellingSlot	no-native-counterpart	
-g_townObjectNames	no-compatible-dc-ref	
-g_townObjectPositions	no-compatible-dc-ref	
-g_marketValues	no-compatible-dc-ref	
-g_artifactMarketValues	no-compatible-dc-ref	
-g_resourceValueWidgetY	no-compatible-dc-ref	
-g_creatureRowY	no-compatible-dc-ref	
+g_townObjectMaskNames	counterpart-unnamed		Windows 0x68a38c pairs with unnamed DC 0x1d3f40. townObject constructs the outline and hotspot PCX names from this mask basename. All 352 entries of the eight shared faction rows agree.
+g_townObjectPositions	counterpart-unnamed		Windows 0x68a9bc pairs with unnamed DC 0x1d44c0. townObject reads X and Y from the second and third shorts in each record. Screen sizes change the coordinates, including the first X of 559 on DC and 707 on Windows.
+g_marketValues	counterpart-unnamed		Windows 0x68c480 pairs with unnamed DC 0x1d6dd0. get_market_value skips a zero sentinel before the seven resource values. All sixteen bytes match.
+g_artifactMarketValues	counterpart-unnamed		Windows 0x68c490 pairs with unnamed DC 0x1d6de0. TBuyArtifactWindow::ComputeTradeRatios loads this second row at dc 0x18af08 to value the offered resource. All sixteen bytes match, including its initial zero and final gold value of one.
+g_resourceValueWidgetY	counterpart-unnamed		Windows 0x68c4a0 pairs with unnamed DC 0x1d6df0. TBuyArtifactWindow::Update loads a resource widget’s vertical position. The seventh resource row precedes the shared bottom-label Y of 497 in both layouts.
+g_creatureRowY	counterpart-unnamed		Windows 0x68c4c0 pairs with unnamed DC 0x1d6e10. The Windows creature-sale window places seven army choices and its bottom label using 0x68c4c0. At dc 0x18aa2e the creature window loads the resource row and adds 32 to reach seven Ys of 171 and the same final 518. Mac also contains the Windows layout at 1+0x58400.
 g_lastViewArmyHoverId	no-compatible-dc-ref	
 g_viewWorldScaleFloat	proven	?giViewWorldScaleFloat@@3MA
 g_viewWorldScale	proven	?giViewWorldScale@@3HA
@@ -484,11 +484,11 @@ g_campaignBriefReady	proven	bSetupFlash	Both campaign constructors set the latch
 g_campaignBriefViewFromGame	counterpart-unnamed		TCampaignBrief stores its bViewFromGame argument at unnamed DC 0x1bb038 (store dc 0x59528). bSetupFlash is written separately.
 g_campaignBriefFlashLeft	proven	flashLeft	The brief timer initializes the local flashLeft to six, then decrements it to stop flashing. currentTerritory is a separate selection index.
 g_campaignWindow	counterpart-unnamed		TCampaignWindow stores this at unnamed DC 0x1e17a0 (dc 0x5b5b4..0x5b5b8), also read by CampaignWindowHandler. CampaignSmacks contains the preview descriptors.
-g_castleWindow	no-compatible-dc-ref	
-g_castleBuildOrder	no-compatible-dc-ref	
+g_castleWindow	counterpart-unnamed		Windows 0x694e60 pairs with unnamed DC 0x1e17d4. SetupCastle stores the hall dialog pointer separately from its active building-ID slots at 0x1e17e4.
 g_combatOptionsWindow	no-compatible-dc-ref		Windows 0x694f90 (0x46e3f6, 0x46f726, 0x46f899). The constructor publishes this, CombatOptionsWindowHandler reads the window and the destructor clears it. Dreamcast 0x1e18d4 has no data name (0x66c9a, 0x67bb2).
 g_combatResultsWindow	no-compatible-dc-ref		Windows 0x694fbc (0x470322, 0x471a96). The results constructor stores this and its destructor clears the same slot. Both stores also survive in the Dreamcast image. Dreamcast 0x1e18e8 has no data name (0x683b4).
 g_combatWindow	no-compatible-dc-ref		Windows 0x695000 (0x472223, 0x47262a, 0x472769, 0x472811, 0x472a0d). The constructor stores this. CCombatChatEdit::OnKeyPress, SendChat and OnEscape read the slot. The destructor clears it. Dreamcast OnKeyPress is a four-byte stub, and its paired constructor and destructor do not access a corresponding slot.
+g_hallBuildingSlots	counterpart-unnamed		Windows 0x694e70 pairs with unnamed DC 0x1e17e4. SetupCastle copies the initial list into this 18-byte array and substitutes built upgrades. THallWindow maps a clicked slot back to this active building ID.
 g_combatResult	proven	?combatMusic@@3HA
 g_surrenderCost	no-compatible-dc-ref		Complete 0x695030 (long) is referenced by 0x474d80 combatManager::ProcessCombatMsg, 0x477ee0 combatManager::CheckGetAIMove. The combat dialog computes the current surrender price and copies it into giNextActionExtra when accepted. No matching named data reference in combatManager::CheckGetAIMove (DC 0x6ee60).
 g_creatureBankTraits	no-compatible-dc-ref		Complete 0x695038 (type_creature_bank_traits[11]) is referenced by 0x47ab30 initialize_creature_bank_traits. const_creature_bank_traits is a separate array-reference cell. The Complete loader initializes these mutable bank records directly. No matching named data reference in initialize_creature_bank_traits (DC 0x7112c).
@@ -729,41 +729,41 @@ g_secondarySkillLevelNames	no-compatible-dc-ref
 g_heroScreen	proven	?cHeroScreen@@3PAPBDA
 g_townViewActive	proven	?bEnteringTown@@3HA
 g_townGateWindow	no-compatible-dc-ref		Windows 0x6aa608 (0x5c1b17, 0x5c288a, 0x5c2986). The town-gate constructor stores this. WindowHandler and TownGateSliderCallback both consume the active window. Dreamcast 0x1efab8 has no data name (0x169126, 0x169b3c).
-g_blacksmithWindow	no-compatible-dc-ref	
-g_tavernHero	no-compatible-dc-ref	
-g_thievesGuildWindow	no-compatible-dc-ref	
+g_blacksmithWindow	counterpart-unnamed		Windows 0x6aa620 pairs with unnamed DC 0x1efad0. DoBlacksmith stores the newly constructed TBlacksmithWindow here, opens it modally and deletes it.
+g_tavernHero	counterpart-unnamed		Windows 0x6aa628 pairs with unnamed DC 0x1efad8. DoTavern publishes the selected recruit here for DoMapTavern. The town versus map selector is the separate integer at 0x1efef0.
+g_thievesGuildWindow	counterpart-unnamed		Windows 0x6aa62c pairs with unnamed DC 0x1efadc. The tavern handler constructs, opens and deletes its TThievesGuildWindow through this pointer, separate from the selected hero and map-tavern flag.
 g_creatureWidgetMap1	no-compatible-dc-ref	
-g_creatureArmies	no-compatible-dc-ref	
-g_infoText	no-compatible-dc-ref	
-g_shipWindow	no-compatible-dc-ref	
-g_heroWidgetMap	no-compatible-dc-ref	
-g_outlinedTownObjectId	no-compatible-dc-ref	
-g_tavernWindow	no-compatible-dc-ref	
+g_bestCreatureArmies	counterpart-unnamed		Windows 0x6aa660 pairs with unnamed DC 0x1efb10. SetupThievesGuild copies the army containing the best creature into each player column. WindowHandler passes that army and its separate army slot to ViewArmy.
+g_buildingInfoText	counterpart-unnamed		Windows 0x6aa820 pairs with unnamed DC 0x1efcd0. GetBuildingInfo returns this buffer after copying the dwelling description or formatting and appending the building title and text.
+g_shipWindow	counterpart-unnamed		Windows 0x6aa9b0 pairs with unnamed DC 0x1efe60. DoShipyard stores the constructed TShipWindow here at dc 0x17481c before checking for allocation failure.
+g_bestHeroIds	counterpart-unnamed		Windows 0x6aa9b8 pairs with unnamed DC 0x1efe68. SetupThievesGuild stores each column’s best hero ID, then its handler reads the ID for HeroView.
+g_outlinedTownObjectId	counterpart-unnamed		Windows 0x6aa9e8 pairs with unnamed DC 0x1efe98. SetCommandAndText and CycleOutline set the selected town object. townObject::Draw uses the same cell to decide which outline to render.
+g_tavernWindow	counterpart-unnamed		Windows 0x6aa9ec pairs with unnamed DC 0x1efe9c. The town manager clears the tavern window pointer on opening and DoTavern uses it for the modal chooser.
 g_blacksmithArtifacts	proven	?blacksmithArtifactType@@3QBUtype_artifact@@B
-g_mapTavern	no-compatible-dc-ref	
-g_currentTownIndex	no-compatible-dc-ref	
-g_recruitUnit	no-compatible-dc-ref	
+g_mapTavern	counterpart-unnamed		Windows 0x6aaa48 pairs with unnamed DC 0x1efef0. DoMapTavern enables adventure-map hiring. DoTavern and its window use the flag independently of the hero pointer at 0x1efad8.
+g_currentTownIndex	counterpart-unnamed		Windows 0x6aaa50 pairs with unnamed DC 0x1efef8. UpdateTownLocator indexes the owner’s town list by this row. The town manager initializes it and handles locator clicks.
+g_recruitUnit	counterpart-unnamed		Windows 0x6aaa54 pairs with unnamed DC 0x1efefc. DoPortalOfSummoning and TCastleWindow::Recruit open the selected recruitUnit dialog through this pointer.
 g_buildAllBuildings	proven	?townCheat@@3_NA
-g_backpackStart	no-compatible-dc-ref	
-g_marketArtifacts	no-compatible-dc-ref	
-g_marketHero	no-compatible-dc-ref	
-g_ratioInverted	no-compatible-dc-ref	
-g_giveWindow	no-compatible-dc-ref	
-g_leftSelection	no-compatible-dc-ref	
-g_maxTradeUnits	no-compatible-dc-ref	
-g_marketCount	no-compatible-dc-ref	
-g_marketWindowX	no-compatible-dc-ref	
-g_marketWindowY	no-compatible-dc-ref	
-g_marketWindow	no-compatible-dc-ref	
-g_leftDenominated	no-compatible-dc-ref	
-g_rightAmount	no-compatible-dc-ref	
-g_tradeWindow	no-compatible-dc-ref	
-g_sellCreatureWindow	no-compatible-dc-ref	
-g_giveQuantity	no-compatible-dc-ref	
-g_marketSource	no-compatible-dc-ref	
-g_sellArtWindow	no-compatible-dc-ref	
-g_rightSelection	no-compatible-dc-ref	
-g_buyWindow	no-compatible-dc-ref	
+g_backpackStart	counterpart-unnamed		Windows 0x6aaa70 pairs with unnamed DC 0x1eff08. DoMarket resets the scroll origin. Sell-artifact drawing adds it to the selected backpack slot.
+g_marketArtifacts	counterpart-unnamed		Windows 0x6aaa74 pairs with unnamed DC 0x1eff0c. DoArtifactMerchants stores the game’s inventory pointer. DoBlackMarket supplies its own inventory to the same cell.
+g_marketHero	counterpart-unnamed		Windows 0x6aaa78 pairs with unnamed DC 0x1eff10. DoArtifactMerchants stores the result of game::GetHero at dc 0x1884f8. The artifact and creature dialogs use that hero.
+g_leftDenominated	counterpart-unnamed		Windows 0x6aaa80 pairs with unnamed DC 0x1eff18. TTradeResourceWindow::SetupNewTrade passes this cell to ComputeTradeRatios as bInLeftDenominated. A completed deal updates the independent acceptance flag at 0x1eff44.
+g_giveWindow	counterpart-unnamed		Windows 0x6aaa8c pairs with unnamed DC 0x1eff24. GiveResourceSlider dispatches Update to this TGiveResourceWindow. The slider state is written to the separate 0x1eff48.
+g_leftSelection	counterpart-unnamed		Windows 0x6aaa90 pairs with unnamed DC 0x1eff28. SetupNewTrade passes this first selection as inLeftResource. Trade execution spends that resource or item.
+g_maxTradeUnits	counterpart-unnamed		Windows 0x6aaa94 pairs with unnamed DC 0x1eff2c. SetupNewTrade passes this address as iInMaxUnitsToTrade. The returned limit sets the slider range.
+g_marketCount	counterpart-unnamed		Windows 0x6aaa98 pairs with unnamed DC 0x1eff30. CountMarkets zeroes the count, counts owned towns with a marketplace and caps the efficiency index at ten. Map markets can supply a fixed count.
+g_marketWindowX	counterpart-unnamed		Windows 0x6aaa9c pairs with unnamed DC 0x1eff34. DoMarket uses this saved first constructor coordinate when constructing each modal window.
+g_marketWindowY	counterpart-unnamed		Windows 0x6aaaa0 pairs with unnamed DC 0x1eff38. DoMarket uses this saved second constructor coordinate when constructing each modal window.
+g_marketWindowId	counterpart-unnamed		Windows 0x6aaaa4 pairs with unnamed DC 0x1eff3c. DoArtifactMerchants sets selector 2 for the buy-artifact dialog at dc 0x1884fc. DoMarket dispatches the selector returned after each modal dialog.
+g_tradeAccepted	counterpart-unnamed		Windows 0x6aaaac pairs with unnamed DC 0x1eff44. DoMarket clears this flag when opening a dialog. A successful deal sets it. Update uses it to select GENERAL_TEXT_TRADE_ACCEPTED_MESSAGE when the two selections are empty.
+g_tradeUnits	counterpart-unnamed		Windows 0x6aaab0 pairs with unnamed DC 0x1eff48. Three native slider callbacks store their state into the same cell. The deal handler multiplies this number of trade units by the ratio on the denominated side.
+g_tradeWindow	counterpart-unnamed		Windows 0x6aaab4 pairs with unnamed DC 0x1eff4c. TradeResourceSlider dispatches Update through the TTradeResourceWindow pointer, independently of the slider-state integer.
+g_sellCreatureWindow	counterpart-unnamed		Windows 0x6aaabc pairs with unnamed DC 0x1eff54. SellCreatureSlider refreshes this TSellCreatureWindow after storing its slider state at 0x1eff48.
+g_tradeRatio	counterpart-unnamed		Windows 0x6aaac0 pairs with unnamed DC 0x1eff58. SetupNewTrade passes this cell as iInTradeRatio. The caller multiplies its selected number of units by that ratio.
+g_marketSource	counterpart-unnamed		Windows 0x6aaac4 pairs with unnamed DC 0x1eff5c. DoArtifactMerchants stores the venue selector at dc 0x188502. The trading-post, black-market and freelancers-guild entry points choose different modes.
+g_sellArtWindow	counterpart-unnamed		Windows 0x6aaac8 pairs with unnamed DC 0x1eff60. DoMarket stores the TSellArtifactWindow in this pointer before running the sell-artifact case.
+g_rightSelection	counterpart-unnamed		Windows 0x6aaacc pairs with unnamed DC 0x1eff64. SetupNewTrade supplies this second selection as inRightResource. The gift dialog interprets it as the recipient.
+g_buyWindow	counterpart-unnamed		Windows 0x6aaae4 pairs with unnamed DC 0x1eff7c. DoMarket stores the TBuyArtifactWindow in this pointer before running the buy-artifact case.
 g_viewMines	proven	iVWMines	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.
 g_vwTerrains	proven	?iVWTerrains@@3_NA
 g_viewResources	proven	iVWResources	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.

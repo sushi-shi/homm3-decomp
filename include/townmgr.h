@@ -161,7 +161,7 @@ enum ETownCommand {
 // gTownBuildOrder: `movsx esi,byte [i + type*44 + 0x642eb4]` - a signed
 // char [9][44] of type_building_id values in PANORAMA DRAW ORDER, each
 // row closed by -1 (Castle's is 26,23,7,8,9,0,... then six -1s).
-extern const signed char g_townBuildOrder[9][44];
+extern const signed char g_townBuildingDrawOrder[9][44];
 // gTownBackgroundPrefix: the "%sBack.pcx" stem, one per faction -
 // TBCs, TBRm, TBTw, TBIn, TBNc, TBDn, TBSt, TBFr, TBEl.
 extern const char* const g_townBackgroundPrefix[9];

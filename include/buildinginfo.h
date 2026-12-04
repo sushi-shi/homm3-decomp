@@ -9,6 +9,6 @@
 // 0x6a7e24, gBuildingInfoSpecial, ...).
 
 // The .bss scratch GetBuildingInfo assembles its result into and returns.
-extern char g_infoText[];                       // 0x6aa820
+extern char g_buildingInfoText[];                       // 0x6aa820
 
 #endif  // HOMM3_BUILDINGINFO_H
