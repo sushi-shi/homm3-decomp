@@ -267,14 +267,15 @@ void TRmgHalfEdge::flip()
 // endpoint distance at its test; forming the distances in the tests after
 // an edge local reproduces that (editor 87.12) but calls the edge first in
 // the game, so addSite fell to 95.43 (5bef41cd9, 070c3cd92).
-// Editor residual (59.01): VC6 /O1 keeps the endpoint differences ahead of
-// the edge where retail forward-substitutes them into their tests. Reversed
+// The editor's schedule comes from the distance helper, not from this
+// body: written as one expression (rmg.h) each endpoint distance is
+// forward-substituted into its test and the editor is exact. Measured here
+// while the helper still had dy and dx locals (editor 59.01): reversed
 // compares (edge < first) 56.66, two separate if statements 51.74 (and the
-// game's addSite 56.93), the origin reference bound first is identical;
-// const distance locals 59.01 (addSite 56.93), declarations ahead of the
-// snapshot and the getOppositeSitePosition() snapshot are byte-identical,
-// an opposite reference 63.54 (addSite 95.22). Retail's editor body is the
-// in-test form's exact schedule (edge, then each distance at its test).
+// game's addSite 56.93), const distance locals 59.01 (addSite 56.93), an
+// opposite reference 63.54 (addSite 95.22); the origin reference bound
+// first, declarations ahead of the snapshot and the
+// getOppositeSitePosition() snapshot are byte-identical.
 MAC_ADDRESS(0x25c3ec, 0xf8)
 unsigned char TRmgHalfEdge::isPointOnSegment(TRmgPoint point) const
 {
