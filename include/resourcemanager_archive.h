@@ -6,7 +6,35 @@
 
 #include "platform.h"
 
-struct SoundHeaderStruct;
+// Dreamcast SoundHeaderStruct proves filename[40], signed int offset/size
+// at +40/+44 and size 48. LoadSoundHeaders (0x5984a0) allocates
+// (3*count + 6) * 16 bytes and reads 48*count bytes. GetSoundFile
+// (0x55c130) independently uses the filename, offset and size fields.
+struct SoundHeaderStruct {
+    char filename[40];
+    int offset;
+    int size;
+};
+SIZE(SoundHeaderStruct, 0x30);
+
+// The sound archives' directories, counts and file handles. They are
+// ResourceManager's: resourcemanager.cpp defines them in all three images
+// (the editors link no smackmgr.obj), Dreamcast's six lie in
+// resourcemanager.obj's data, and Loki's map editor keeps them beside
+// ResourceManager's statics. The game's loader (LoadSoundHeaders,
+// smackmgr.cpp) fills them; GetSoundFile binds each header/count/handle
+// trio through its startup descriptor table.
+// Dreamcast decorates the handles ?SoundFile@@3PAXA; HANDLE is void* either
+// side of winnt.h's STRICT switch.
+extern SoundHeaderStruct* SoundHeader;
+extern SoundHeaderStruct* SoundHeaderCD;
+extern SoundHeaderStruct* g_discSoundHeaders;
+extern int numSound;
+extern int numSoundCD;
+extern int g_discSoundEntryCount;
+extern HANDLE SoundFile;
+extern HANDLE SoundFileCD;
+extern HANDLE g_discSoundFile;
 
 // The four state-selected rows at retail 0x69e538 contain three
 // (count, LOD-index-list) pairs. The first serves sprites, the second

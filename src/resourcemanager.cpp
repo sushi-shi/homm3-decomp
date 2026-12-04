@@ -30,8 +30,8 @@
 #include "resourcemanager_archive.h"
 #include "resourcemanager_sprite_headers.h"
 #include "sample.h"
-#include "smackmgr.h"
 #include "textresource.h"
+#include "videogamestate.h"
 
 namespace ResourceManager {
 

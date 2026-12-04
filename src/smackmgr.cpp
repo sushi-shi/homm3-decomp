@@ -20,6 +20,7 @@
 #include "message.h"
 #include "mousemgr.h"
 #include "prefs.h"
+#include "resourcemanager_archive.h"
 #include "soundmgr.h"
 #include "textresource.h"
 #include "wingraph.h"

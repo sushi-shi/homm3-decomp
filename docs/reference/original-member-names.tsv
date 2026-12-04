@@ -722,9 +722,9 @@ slider	m_scrolling	scrolling	normalized	renamed	DC CodeView member list of slide
 slider	m_sliderBitmap	sliderBitmap	normalized	renamed	DC CodeView member list of slider	include/slider.h:27	6	1	
 slider	m_sliderFunction	sliderFunction	normalized	renamed	DC CodeView member list of slider	include/slider.h:79	10	1	
 slider	m_sliderSprite	sliderSprite	normalized	renamed	DC CodeView member list of slider	include/slider.h:26	47	1	
-SoundHeaderStruct	m_filename	filename	normalized	renamed	DC CodeView member list of SoundHeaderStruct	include/smackmgr.h:61	2	1	
-SoundHeaderStruct	m_offset	offset	normalized	renamed	DC CodeView member list of SoundHeaderStruct	include/smackmgr.h:62	2	1	
-SoundHeaderStruct	m_size	size	normalized	renamed	DC CodeView member list of SoundHeaderStruct	include/smackmgr.h:63	2	1	
+SoundHeaderStruct	m_filename	filename	normalized	renamed	DC CodeView member list of SoundHeaderStruct	include/resourcemanager_archive.h:14	2	1	
+SoundHeaderStruct	m_offset	offset	normalized	renamed	DC CodeView member list of SoundHeaderStruct	include/resourcemanager_archive.h:15	2	1	
+SoundHeaderStruct	m_size	size	normalized	renamed	DC CodeView member list of SoundHeaderStruct	include/resourcemanager_archive.h:16	2	1	
 soundManager	m_ds	ds	normalized	renamed	DC CodeView member list of soundManager	include/soundmgr.h:122	27	5	
 soundManager	m_mp3Playing	MP3Playing	normalized	renamed	DC CodeView member list of soundManager	include/soundmgr.h:132	9	3	
 soundManager	m_sectionMp3Change	section_MP3_change	normalized	renamed	DC CodeView member list of soundManager	include/soundmgr.h:134	16	2	

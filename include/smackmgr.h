@@ -54,18 +54,6 @@ void SetPixelFormat(unsigned long red_mask, unsigned long green_mask,
                     unsigned long blue_mask);             // 0x598a40
 }
 
-// Dreamcast SoundHeaderStruct proves filename[40], signed int offset/size
-// at +40/+44 and size 48. LoadSoundHeaders (0x5984a0) allocates
-// (3*count + 6) * 16 bytes and reads 48*count bytes. GetSoundFile
-// (0x55c130) independently uses the filename, offset and size fields.
-// Shared with ResourceManager; the archive loader owns these records.
-struct SoundHeaderStruct {
-    char filename[40];
-    int offset;
-    int size;
-};
-SIZE(SoundHeaderStruct, 0x30);
-
 // LoadAnimHeaders (0x598210) allocates (11*count + 22) * 4 bytes
 // and reads 44*count. OpenSmackerTrack (0x598790) walks 0x2c-byte
 // records, compares the name at +0 and seeks to the offset at +0x28.
@@ -158,7 +146,7 @@ void DeleteAnimHeaders();      // 0x598440
 // _strcmpi's the member name at offset 0 against two .smk literals, which
 // is what fixes the name field's position and the whole extent. The
 // trailing dword is whatever LoadAnimHeaders' own reader puts there (the
-// record itself is defined once, above, next to SoundHeaderStruct).
+// record itself is defined once, above).
 SIZE(VideoHeaderStruct, 0x2c);
 
 // EarlySetup checks the disc directory for the intro movies. GetBinkFilePtr
@@ -177,17 +165,5 @@ extern int g_installedVideoEntryCount;
 extern void* g_expansionVideoFile;
 extern void* g_installedVideoFile;
 extern void* g_discVideoFile;
-
-// Archive state populated by the sound loader; ResourceManager binds each
-// header/count/handle trio in its startup descriptor table.
-extern SoundHeaderStruct* SoundHeader;
-extern SoundHeaderStruct* SoundHeaderCD;
-extern SoundHeaderStruct* g_discSoundHeaders;
-extern int numSound;
-extern int numSoundCD;
-extern int g_discSoundEntryCount;
-extern void* SoundFile;
-extern void* SoundFileCD;
-extern void* g_discSoundFile;
 
 #endif  /* HOMM3_SMACKMGR_H */
