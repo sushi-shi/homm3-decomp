@@ -248,7 +248,7 @@ extern int stables_bonus;
 
 // Data members carry their Dreamcast CodeView spellings (the four complete
 // hero records 0x1a6e/0x4d63/0x6311/0x71dc). The retail-only members
-// (m_order, m_artifactSlotCounts, m_sex, m_hasCustomBiography,
+// (m_order, m_lockedSlotCounts, m_sex, m_hasCustomBiography,
 // m_biography) have no native name and follow the project convention.
 class hero : public type_obscuring_object {
     // DC DoCombat (events.cpp:6569, dc 0x9bf56) and Loki's (0x080f9ca9)
@@ -573,11 +573,15 @@ private:
     type_artifact equipped[kNumArtifactSlots + 1];
 
 public:
-    // One byte per artifact slot class. remove_artifact decrements the
-    // component's class after dismantling a combination artifact, except
-    // for the first component occupying the assembled artifact's class.
-    // Project-inferred private boundary: UI asks whether a slot is reserved.
-    unsigned char m_artifactSlotCounts[15];  // +0x1c5
+    // Per slot class (TArtifactTraits::m_allowableSlotMask), the positions
+    // locked by assembled combination artifacts. Equipping a combination
+    // counts one position for every component except the first one of the
+    // assembled artifact's own class; remove_artifact uncounts the same.
+    // canEquipArtifactInEmptySlot refuses a class whose free positions the
+    // locks fill, and update_slot and swapManager::UpdateSlot draw that many
+    // empty positions of the class with the lock (artifact frame 0x91).
+    // Project spelling (retail-only member; was m_artifactSlotCounts).
+    unsigned char m_lockedSlotCounts[15];  // +0x1c5
 
 private:
     type_artifact backpack[HERO_BACKPACK_CAPACITY];

@@ -894,7 +894,7 @@ int hero::load(TAbstractFile* infile, int saveVersion)
     }
     infile->read(backpack, sizeof(backpack));
     if (saveVersion >= 32)
-        infile->read(m_artifactSlotCounts, sizeof(m_artifactSlotCounts));
+        infile->read(m_lockedSlotCounts, sizeof(m_lockedSlotCounts));
 
     IsSleeping = readValue<unsigned char>(infile) != 0;
 
@@ -983,7 +983,7 @@ int hero::save(TAbstractFile* outfile)
     outfile->write(available_spells, sizeof(available_spells));
     outfile->write(equipped, sizeof(equipped));
     outfile->write(backpack, sizeof(backpack));
-    outfile->write(m_artifactSlotCounts, sizeof(m_artifactSlotCounts));
+    outfile->write(m_lockedSlotCounts, sizeof(m_lockedSlotCounts));
 
     writeValue(outfile, static_cast<unsigned char>(IsSleeping));
 
@@ -1012,7 +1012,7 @@ hero::hero()
     name[0] = 0;
 
     std::fill_n(equipped, kNumArtifactSlots + 1, eArtifactNone);
-    std::fill_n(m_artifactSlotCounts, sizeof(m_artifactSlotCounts), static_cast<unsigned char>(0));
+    std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), static_cast<unsigned char>(0));
     std::fill_n(backpack, 64, eArtifactNone);
     TownSpecialGrantedMask.reset();
 
@@ -1059,7 +1059,7 @@ void hero::initialize(short index)
     short i;
     std::fill_n(equipped, kNumArtifactSlots + 1, eArtifactNone);
 
-    std::fill_n(m_artifactSlotCounts, sizeof(m_artifactSlotCounts), 0);
+    std::fill_n(m_lockedSlotCounts, sizeof(m_lockedSlotCounts), 0);
     std::fill_n(backpack, 64, eArtifactNone);
     backpack_count = 0;
     std::fill_n(SSLevel, sizeof(SSLevel), 0);
@@ -2309,7 +2309,7 @@ void THeroScreenWindow::update_slot(TArtifactSlot slot)
     TArtifact artifact = TArtifact(g_currentHero->get_artifact(slot).type);
     if (artifact == eArtifactNone) {
         int slotType = akArtifactSlotTraits[slot].m_type;
-        unsigned int remaining = g_currentHero->m_artifactSlotCounts[slotType];
+        unsigned int remaining = g_currentHero->m_lockedSlotCounts[slotType];
         if (remaining > 0) {
             int i = ARTIFACT_SLOT_COUNT;
             while (true) {
@@ -4742,9 +4742,9 @@ void hero::TransferArtifacts(hero* src)
 
 // The redundant-looking DOUBLE capacity check in each block is real. The
 // empty-mask fold at +0x321 (`test eax,eax / je <continue>`) only exists
-// because a FIRST `worn >= capacity` test precedes the `capacity -
+// because a FIRST `locked >= capacity` test precedes the `capacity -
 // occupied` one; with capacity 0 VC6 folds it to always-taken. Do not
-// simplify it away. `worn` is UNSIGNED - retail compares it with `jbe`
+// simplify it away. `locked` is UNSIGNED - retail compares it with `jbe`
 // and every later bound with `jae`, which is what bitset::count()'s
 // size_t return gives.
 
@@ -4794,11 +4794,11 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                 skipSlot = true;
             else {
                 int slotClass = akArtifactSlotTraits[slot].m_type;
-                unsigned int worn = m_artifactSlotCounts[slotClass];
-                if (worn > 0) {
+                unsigned int locked = m_lockedSlotCounts[slotClass];
+                if (locked > 0) {
                     std::bitset<kNumArtifactSlots + 1> classSlots = g_artifactSlotMasks[slotClass];
                     size_t capacity = classSlots.count();
-                    if (worn >= capacity)
+                    if (locked >= capacity)
                         skipSlot = true;
                     else {
                         int occupied = 0;
@@ -4807,7 +4807,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                                 get_artifact(TArtifactSlot(i)).type != eArtifactNone)
                                 occupied++;
                         }
-                        if (worn >= capacity - occupied)
+                        if (locked >= capacity - occupied)
                             skipSlot = true;
                     }
                 }
@@ -4816,9 +4816,9 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
                     int combination = akArtifactTraits[artifact].m_comboType;
                     if (combination != -1) {
                         int counts[15];
-                        const unsigned char* src = m_artifactSlotCounts;
+                        const unsigned char* src = m_lockedSlotCounts;
                         int* dst = counts;
-                        for (; src != m_artifactSlotCounts + 15; ++dst, ++src)
+                        for (; src != m_lockedSlotCounts + 15; ++dst, ++src)
                             *dst = *src;
 
                         const std::bitset<kNumArtifacts>& components =
@@ -4961,7 +4961,7 @@ bool hero::equip_artifact(const type_artifact& artifact, long slot)
                     && !keptSlot)
                     keptSlot = true;
                 else
-                    m_artifactSlotCounts[componentSlot]++;
+                    m_lockedSlotCounts[componentSlot]++;
             }
         }
     }
@@ -5015,7 +5015,7 @@ void hero::remove_artifact(long slot)
                     && !keptSlot)
                     keptSlot = true;
                 else
-                    m_artifactSlotCounts[componentSlot]--;
+                    m_lockedSlotCounts[componentSlot]--;
             }
         }
     }
