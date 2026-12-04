@@ -178,12 +178,18 @@ inline TRawOStream& writeFromIter(TRawOStream& stream, InputIterator first, Inpu
 }
 
 // Loki RawStream.h writes the cast vector size, then the half-open range.
+// The count is held in a local first: retail computes size() whole into EAX
+// and stores the cast copy once after loading the stream (0x43434a..0x434360);
+// casting size() in the statement, or a long local written directly, stores
+// from each arm of size() (96.12%). The campaign editor's option writers
+// hold their counts the same way (h3ccmped 0x411cc1).
 template <class T>
 // VA instance: writeContainer<TRumor>
 VA(0x00434342, 0x4a)
 void writeContainer(TRawOStream& stream, const std::vector<T>& aItem)
 {
-    stream << static_cast<long>(aItem.size());
+    unsigned int numItems = aItem.size();
+    stream << static_cast<long>(numItems);
     writeFromIter(stream, aItem.begin(), aItem.end());
 }
 
