@@ -324,7 +324,8 @@ the rule that produces these measurements is in the next section:
   ten each, 0x2c apart (`homm3 --image h3maped verify link-diff --detail
   initializer-list`). So the sources themselves reach `terrain.h` before
   their own code, and it is the game's build that precompiles it; the
-  candidate's editor objects of the six run no masks at present.
+  relocation targets of the first ten `.CRT$XCU` entries in every one of
+  the six editor objects now identify `kDirtMask` through `kRockMask`.
 
 So these six objects, all sources the game shares with the map editor,
 were compiled against a precompiled header that held `terrain.h` (and, for

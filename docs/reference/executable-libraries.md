@@ -221,20 +221,17 @@ base-vtable store. The reviewed section 45 and the `length_error` deleting
 destructor establish the latter owner; the census must not replace it with
 the former name, which the image already retains as a source COMDAT.
 
-### The editors' Libraries archive is another source snapshot
+### The editors' Libraries archive uses a different compiler profile
 
-The prebuilt `Libraries` archive both editors link (`C:\Dev\Heroes 3 Exp
-2\Libraries\`, the `libraries_*` profiles of `config/units.<editor>.toml`)
-was not compiled from the game's sources as they shipped. The game runs the
-32-byte `ctype<unsigned short>::id` guard of `<string>`'s locale state at
-the end of csequence (0x47b8d0), csprite (0x47c240), font (0x4b6190),
-palette (0x5235e0), resource (0x5587b0) and sample (0x566ea0); counted by
-body shape in the campaign editor, the archive's objects for the same six
-files run none, and only gamecontext, lodfile and textresource do (the map
-editor's initializer pairing finds no retail counterpart for the six
-either). Each of these files is one source
-for every image here, so the editors keep six guards retail does not have;
-the tree does not split them with a profile-conditional `#if`.
+The editors' prebuilt `Libraries` archive records its source directory as
+`C:\Dev\Heroes 3 Exp 2\Libraries\`. The game runs the 32-byte
+`ctype<unsigned short>::id` guard at the end of `csequence` (0x47b8d0),
+`csprite` (0x47c240), `font` (0x4b6190), `palette` (0x5235e0), `resource`
+(0x5587b0) and `sample` (0x566ea0). The same six sources each emit one
+initializer under the game's forced `<string>` profile and zero under
+both editors' `libraries_*` profiles, as in retail. The archive's
+`gamecontext`, `lodfile` and `textresource` members do run a guard.
+The header evidence and measurements are in the [runtime link reference](../vc6/runtime-link.md).
 
 ## Link readiness
 

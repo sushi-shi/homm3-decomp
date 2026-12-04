@@ -72,8 +72,8 @@ kept from the game's line.
   map editor's LIBCMT before LIBCPMT: the first object's `.drectve` decides.
   The map editor's first object includes `afx.h` first (`nafxcw`, `libcmt`,
   ...), the campaign editor's first object named `libcpmt` first (it reached
-  `<yvals.h>` before any MFC header, or included none). The candidate's
-  first campaign-editor object, `Army`, starts with `afx.h`. A diagnostic
+  `<yvals.h>` before any MFC header, or included none). `Army.cpp` now
+  omits MFC. Its `.drectve` names `libcpmt`, `LIBCMT`, then `OLDNAMES`. A diagnostic
   link with a first object whose `.drectve` names `libcpmt` first gives
   retail's plain `.text` order exactly (LIBCPMT, LIBCMT, imports, CTL3D32S,
   `appmodul`, victor) and lowers code-order from 165 to 151.
@@ -165,15 +165,16 @@ Campaign editor:
   `<string>`; it takes the campaign version enumerations from
   `campaign_editor/CampaignVersion.h` (a name of this tree; the original
   header is unknown).
-- `artifact` (shared with the game): retail's two table thunks sit behind
-  `makeArtifactSlotMask` and `makeArtifactComponentMask` (0x402490,
-  0x402770). Open.
-- The Libraries archive: `font`, `csprite`, `palette`, `sample`, `resource`
-  and `csequence` run a guard that retail's members do not, and the game's
-  objects of the same six sources do run one (0x4b6190, 0x47c240, 0x5235e0,
-  0x566ea0, 0x5587b0, 0x47b8d0). So the six sources do not reach `<istream>`
-  themselves; the game's build supplies it, as for the three bitmap units
-  (`game_o2_mt_gr_windows_string`). Open, with the game's profiles.
+- `artifact`'s two table thunks follow `makeArtifactSlotMask` and
+  `makeArtifactComponentMask` in retail (0x402490, 0x402770). Giving the
+  helpers external linkage restores their ordering in the shared source.
+  The campaign object emits the helpers in sections 6 and 56 and the table
+  thunks after both.
+- `font`, `csprite`, `palette`, `sample`, `resource` and `csequence` each
+  have one `<string>` guard in the game and none in either editor. The
+  six shared sources take `<string>` from the game compiler profile
+  `game_o2_mt_gr_windows_string`. All eighteen objects now have the
+  retail guard count. [Compiler evidence](../vc6/runtime-link.md)
 - Retail loads `gamecontext` right behind `lodfile` (0x44a660) and ahead of
   `font` and `palette`. Archive members load in the order of the undefined
   symbols of the object that needs them, and an object's undefined symbols
@@ -187,16 +188,12 @@ Campaign editor:
   A `static` function that is called is emitted behind its first caller
   instead, so the four are ordinary external functions; Mac keeps the first
   three in the same place. `src/resourcemanager.cpp` defines them so.
-- Left by the tooling: `wlocale`'s and `xlocale`'s single initializers
-  (0x44f33f, 0x44f360; h3maped 0x4f8422, 0x4f8443) and NAFXCW `app3d`'s second
-  one (0x47d508; 0x51ac85). Those members have no placed section beside the
-  initializer. Rows for them verify byte for byte
-  (`build/editor-link/mkrow.py`), but `homm3 verify library-code` then calls
-  them unresolved: their 12-byte `atexit` registrations are identical in every
-  LIBCPMT member, and `runtime-contributions.tsv` assigns those bodies to the
-  wrong members (0x44d1f0 and 0x44d1fc, directly behind `locale.obj`'s
-  initializer, are listed as `iostream.obj` and `iomanip.obj`). The rows need
-  that chain corrected first.
+- `wlocale` and `xlocale` each contribute one initializer (h3ccmped
+  0x44f33f and 0x44f360, h3maped 0x4f8422 and 0x4f8443). NAFXCW's
+  `app3d` contributes a second one at 0x47d508 and 0x51ac85. The initial
+  inventory assigned two of `locale.obj`'s identical 12-byte `atexit`
+  registrations to `iostream.obj` and `iomanip.obj`. The corrected member
+  chain verifies byte for byte in both editors. [Initializer identities](#the-librarys-own-initializers)
 
 Map editor:
 
@@ -234,8 +231,9 @@ Map editor:
   includes `<afxwin.h>` and `<afxcmn.h>`, `VictoryCondition.cpp` needs no MFC.
 - Retail runs the ten `terrain.h` masks directly before the first function
   of `objecttype` (0x48fde5), `rmg` (0x499bf6) and `rmg_terrain` (0x4ba6b0),
-  which the candidate's objects do not
-  ([runtime-link](../vc6/runtime-link.md)).
+  as well as `rmg_river`, `rmg_road` and `rmg_voronoi`. Each of the six
+  compiled objects now has the ten registrations first, from `kDirtMask`
+  through `kRockMask`. [Compiler evidence](../vc6/runtime-link.md)
 - `artifact`, the Libraries' guards and member order and the library
   initializers are as in the campaign editor.
 - The Libraries' `gamecontext`: retail runs its two table initializers at
@@ -456,8 +454,8 @@ orders follow the compiler's allocation history, not the header's content.
 - Linked (2026-12-04, the same tree with the 136 readers' objects with and
   without the header): code-order 514 -> 513; imports (408), code-exact,
   code-unplaced, code-absent, data, data-unplaced, initializers and rich
-  unchanged. h3maped's import difference (`EnableWindow` and the rest) is
-  not moved by the header.
+  unchanged. The later correction to `rmg.obj`'s link position restores the
+  pull order of all 444 surviving named imports (see below).
 
 ## Compile paths and seconds
 
@@ -561,25 +559,17 @@ to hold the bytes there):
   whose bytes differ) and, in the campaign editor,
   `g_creatureGenerator1Types` (320 B, no reader in that image).
 
-What is left has a layout of its own:
+The early single-object Victor reconstruction left 2,331 bytes per editor
+unplaced. The shared reconstruction now has fourteen library members. It
+restores the JPEG, TIFF, TGA and colour tables, both literals, four opaque
+byte ranges and the eight lock cleanups. The sixteen bit-mask bytes between
+the TIFF and colour tables locate the same boundary in all three images
+(game 0x644120, h3ccmped 0x493050, h3maped 0x54d490). Member assignments
+that retail leaves ambiguous are recorded with their evidence in the
+[Victor library reconstruction](../vc6/victor-library.md#library-members).
 
-- `src/victor.cpp`'s data (2,331 B per editor: its `.rdata` of 19 JPEG, TIFF
-  and dither tables, 1,544 B; its `.data` of 769 B; the two literals
-  `"Victor Image"` and `"JFIF"`). Retail holds every table, in the game's
-  relative layout, but not as this object's two sections: `victor_bits`'
-  sixteen bytes lie between `g_victorTiffTagDefaults` and
-  `g_victorRgbToVgaIndex` (game 0x644120, h3ccmped 0x493050, h3maped
-  0x54d490), and in `.data` `victor_loadpcx`'s palette and scratch rows
-  follow the cleanup table, then come 120 bytes nothing defines, the JFIF
-  block to the TIFF header (the IFD template is 312 bytes in retail, 240 in
-  the source), 232 undefined bytes before the TGA signature and 8 before
-  `g_victorLowBitMasks`; the two literals lie inside that section, not in
-  COMDATs. The real Victor objects are split differently and four stretches
-  have no definition. The game shows the same (`data` 623 B and 681 B for
-  the two sections, the literals unplaced): a Victor reconstruction fact for
-  all three images, not an editor placement.
-- the map editor's copy of `throw.obj`'s filter pointer (4 B): retail holds
-  eight more zero bytes around it (0x596038..0x596050) than the candidate.
+The map editor's layout around the four-byte `throw.obj` filter pointer
+(0x596038..0x596050) has eight additional zero bytes in retail.
 
 ## Resources
 
@@ -598,8 +588,37 @@ both scripts compile to every retail payload byte for byte; the links'
 `rsrc` and `headers` regions are 0 and the Rich header gains CVTRES's
 6/1735 object.
 
-## Not reconstructed yet
+## Loaded and discarded imports
 
-- The import thunk order inside a DLL (LINK sorts it with the C runtime's
-  `qsort`, whose result follows the order LINK first saw each import) and
-  fourteen import (1/0) and unmarked (0/0) Rich entries in each editor.
+The pinned retail executables and cached candidate links contain the same
+imports, including twelve ordinals in each editor. The cached link inputs,
+with the repaired `CampaignEditor.obj` and `rmg.obj` link order, also
+reproduce the order of every surviving named import in the retail hint/name
+table. The Rich `1/0` count includes short-format import members loaded
+before `/OPT:REF` discards their only callers.
+
+| Editor | Final import slots | Named pulls in retail order | Loaded short imports, retail / candidate | Discarded short imports, retail / candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Campaign | 410 | 398 / 398 | 504 / 490 | 108 / 94 |
+| Map | 456 | 444 / 444 | 526 / 514 | 85 / 73 |
+
+With the pinned import libraries, 396 campaign and 441 map slots come from
+short-format members. Subtracting these from the Rich counts gives the
+discarded counts above. The candidate's discarded short members come from
+GDI32, USER32, KERNEL32 and OLE32. The Rich `0/0` field separately counts
+80 unmarked members in each retail editor and 73 in each candidate. The
+shared Victor reconstruction accounts for fourteen of the 21 members inferred
+from the game. Retail preserves no callable bodies from the other seven.
+The counts cannot assign particular missing imports to those members.
+
+Every nonzero byte in the retail hint/name and DLL-name area belongs to a
+surviving record (h3ccmped 0x4a284c..0x4a43b7, h3maped 0x577554..0x5793ad,
+end exclusive). The final IAT preserves the effect of each discarded
+member's DLL and load position on LINK's unstable sort. Permuting discarded
+names from the same DLL leaves the Rich count and IAT unchanged. In both
+editors MFC's `wincore.obj` already pulls `GetVersion`, `GetProcAddress` and
+`LoadLibraryA`, the three named Victor leads from the game. The game's
+`winfile.obj` is absent from both editor link lines. Identifying the remaining
+fourteen campaign and twelve map imports requires an independent record of
+the discarded callers or their original objects. The sorting and counting
+experiments are described in the [link layout reference](link-layout.md#import-libraries-and-dropped-imports).
