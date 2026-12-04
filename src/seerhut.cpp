@@ -546,8 +546,11 @@ void type_skill_quest::save(TAbstractFile* file)
 // without them 174. Its own bytes are the same either way; its two callers
 // below decide. Retail's setDefaultText (0x56e0d0) and doProgressDialog
 // (0x56dad0) both need each call of this function budget-tested and charged
-// (see their notes), which C2 does only for a saved body. The loop's own
-// braces are not decided by either caller (172 is exact too).
+// (see their notes), which C2 does only for a saved body. This brace state
+// is decided by those callers' retail decisions, not by a native scope
+// record: the class is Complete-only (no Dreamcast scopes) and Mac's exact
+// body is brace-blind. The loop's own braces are not decided by either
+// caller (172 is exact too).
 VA(0x0056dfa0, 0x124)
 MAC_ADDRESS(0x1652cc, 0xc4)
 std::string type_skill_quest::skillRequirementText(
