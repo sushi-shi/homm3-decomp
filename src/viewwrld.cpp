@@ -1127,6 +1127,14 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
         VWScaleToScreenBuffer(baseX, baseY + 8);
 }
 
+// The border arm's frame assignments and the fallback frame are braced
+// bodies: Dreamcast records a coincident scope pair at each of lines 1201,
+// 1205, 1209, 1216, 1220, 1224, 1231, 1238 and 1244, on alternate lines
+// between their tests (1199, 1203, 1207, ...). The nine pairs are 18 IL
+// tuples: the root costs 663, inside the 650..706 retail's budget needs for
+// the last GetMap in the first VWScaleToScreenBuffer expansion (43 against
+// 45 without them, 96.78%). The two guard returns (1176, 1186) have one
+// scope each and stay unbraced.
 VA(0x005fa1e0, 0x41F)
 DC_ADDRESS(0x194fb0, 0x308)
 MAC_ADDRESS(0x206268, 0x574)
@@ -1152,29 +1160,34 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
         || srcY >= MAP_HEIGHT) {
         int frame = -1;
         if (srcX == -1) {
-            if (srcY == -1)
+            if (srcY == -1) {
                 frame = 16;
-            else if (srcY == MAP_HEIGHT)
+            } else if (srcY == MAP_HEIGHT) {
                 frame = 19;
-            else if (srcY >= 0 && srcY < MAP_HEIGHT)
+            } else if (srcY >= 0 && srcY < MAP_HEIGHT) {
                 frame = 32 + (srcY & 3);
+            }
         } else if (srcX == MAP_WIDTH) {
-            if (srcY == -1)
+            if (srcY == -1) {
                 frame = 17;
-            else if (srcY == MAP_HEIGHT)
+            } else if (srcY == MAP_HEIGHT) {
                 frame = 18;
-            else if (srcY >= 0 && srcY < MAP_HEIGHT)
+            } else if (srcY >= 0 && srcY < MAP_HEIGHT) {
                 frame = 24 + (srcY & 3);
+            }
         } else if (srcY == -1) {
-            if (srcX >= 0 && srcX < MAP_WIDTH)
+            if (srcX >= 0 && srcX < MAP_WIDTH) {
                 frame = 20 + (srcX & 3);
+            }
         } else if (srcY == MAP_HEIGHT) {
-            if (srcX >= 0 && srcX < MAP_HEIGHT)
+            if (srcX >= 0 && srcX < MAP_HEIGHT) {
                 frame = 28 + (srcX & 3);
+            }
         }
 
-        if (frame == -1)
+        if (frame == -1) {
             frame = (srcX + 16) % 4 + 4 * ((srcY + 16) % 4);
+        }
 
         memset(memoryBuffer->GetMap(0, 0), 0,
                memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
