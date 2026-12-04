@@ -971,11 +971,15 @@ void TScenarioCrossover::read(TRawIStream& stream, int version)
 // Editor target iterators and member inequality on the boolean source iterator
 // do not improve this boundary. Proxy-returning source iterators add calls
 // absent from retail; preserve the checked boolean read.
-// Inline trace: copy's children share 210; the proxy operator= (cb 43)
-// meets 63 after test (58) and the target dereference chain (48, 41)
-// spend theirs. Retail's call needs 21 more spent between test and
-// operator=, where only the shared bitset_iterator and library bodies sit;
-// a dearer const_bitset_iterator dereference starves test first instead.
+// Inline replay (2026-12-04): retail expands test<144>, the target's
+// operator* and operator[] in the copy and calls reference::operator=, so
+// the copy's children share 188 or 189 (now 210) and the root has 458..461
+// left before the copy (now 502). The three writeBitset expansions ahead of
+// it must then charge 156 each: the body plus its fill, now 99 + 43 (fill_n).
+// With fill_n that is a 113-tuple writer. A free fill (std::fill is 40,
+// memset no site) is excluded: the first expansion's _write would expand.
+// Measured writer bodies (homm3 vc6 cb): index before the loop 94, named
+// byte and bit 109, a mask local 108, bits.size() bound 105, x = x | m 106.
 VA(0x00408250, 0x1f0)
 void TScenarioCrossover::write(TRawOStream& stream, int version) const
 {
