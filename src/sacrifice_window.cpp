@@ -26,64 +26,6 @@ static void update_offering(iconWidget* artifact_widget,
                            textWidget* value_widget,
                            const type_artifact_offering& offering);
 
-// Complete adds the nineteenth SoD equipment slot to DC's 18-pair table.
-DATA(0x00641228) static const long g_slotDefinitions[kNumArtifactSlots + 1][2] = {
-    {143, 18}, {202, 230}, {143, 68}, {17, 57}, {196, 172},
-    {143, 119}, {65, 57}, {244, 172}, {149, 283}, {17, 131},
-    {33, 181}, {49, 232}, {65, 283}, {198, 18}, {244, 18},
-    {244, 64}, {244, 110}, {244, 299}, {15, 283}
-};
-
-DATA(0x006412c0) static const long g_rowStart[5][2] = {
-    {314, 50}, {314, 120}, {314, 190}, {314, 260}, {395, 330}
-};
-DATA(0x006412e8) static const long row_size[5] = {5, 5, 5, 5, 2};
-
-// Skeleton transformer targets, indexed by creature type; retail .rdata
-// 0x6412fc directly after the row sizes (read by update, creatureClick,
-// allCreatures and sacrifice).
-DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] = {
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureBoneDragon,
-    eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
-    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
-};
-
-DATA(0x006830a8) static long g_constCreatureSources[2][2] = {
-    {45, 109}, {128, 305}
-};
-DATA(0x006830b8) static long g_constSourceSizes[2][2] = {
-    {3, 2}, {1, 1}
-};
-DATA(0x006830c8) static long g_constCreatureOfferings[2][2] = {
-    {334, 109}, {417, 305}
-};
-
 // DC records const type_artifact& and TArtifactSlot.
 VA(0x0055fc30, 0xab)
 DC_ADDRESS(0x123e8c, 0x7c)
@@ -326,6 +268,18 @@ MAC_ADDRESS(0x155fc0, 0x1468)  // ctor caller + dc name/order/locals
 void type_sacrifice_window::create_artifact_widgets(
     long& widget_id, int cur_player)
 {
+    // Dreamcast's local statics slot_definitions, row_start and row_size.
+    // Complete adds the nineteenth SoD equipment slot to DC's 18-pair table.
+    DATA(0x00641228) static const long slot_definitions[kNumArtifactSlots + 1][2] = {
+        {143, 18}, {202, 230}, {143, 68}, {17, 57}, {196, 172},
+        {143, 119}, {65, 57}, {244, 172}, {149, 283}, {17, 131},
+        {33, 181}, {49, 232}, {65, 283}, {198, 18}, {244, 18},
+        {244, 64}, {244, 110}, {244, 299}, {15, 283}
+    };
+    DATA(0x006412c0) static const long row_start[5][2] = {
+        {314, 50}, {314, 120}, {314, 190}, {314, 260}, {395, 330}
+    };
+    DATA(0x006412e8) static const long row_size[5] = {5, 5, 5, 5, 2};
     artifact_widgets.reserve(80);
 
     bitmapBorder* backgroundBorder = new bitmapBorder(
@@ -345,8 +299,8 @@ void type_sacrifice_window::create_artifact_widgets(
         ? kNumArtifactSlots + 1 : kNumArtifactSlots;
     long i;
     for (i = 0; i < count; ++i) {
-        def.m_x = g_slotDefinitions[i][0];
-        def.m_y = g_slotDefinitions[i][1];
+        def.m_x = slot_definitions[i][0];
+        def.m_y = slot_definitions[i][1];
         def.slot = i;
 
         currentIconWidget = new iconWidget(
@@ -394,8 +348,8 @@ void type_sacrifice_window::create_artifact_widgets(
     textWidget* currentTextWidget;
     long j;
     for (j = 0; j < 5; ++j) {
-        long itemX = g_rowStart[j][0];
-        int itemY = g_rowStart[j][1];
+        long itemX = row_start[j][0];
+        int itemY = row_start[j][1];
         long textX = itemX - 2;
         long textY = itemY + 47;
         for (count = row_size[j]; count > 0; --count) {
@@ -486,6 +440,15 @@ MAC_ADDRESS(0x157428, 0x14c8)
 void type_sacrifice_window::create_creature_widgets(
     long& widget_id, int cur_player)
 {
+    DATA(0x006830a8) static long const_creature_sources[2][2] = {
+        {45, 109}, {128, 305}
+    };
+    DATA(0x006830b8) static long const_source_sizes[2][2] = {
+        {3, 2}, {1, 1}
+    };
+    DATA(0x006830c8) static long const_creature_offerings[2][2] = {
+        {334, 109}, {417, 305}
+    };
     std::string buffer;
     long count;
     creature_widgets.reserve(60);
@@ -536,10 +499,10 @@ void type_sacrifice_window::create_creature_widgets(
     long defIndex;
     for (defIndex = 0; defIndex < 2; ++defIndex) {
         count = create_creature_icons(
-            g_constCreatureSources[defIndex][0],
-            g_constCreatureSources[defIndex][1],
-            g_constSourceSizes[defIndex][0],
-            g_constSourceSizes[defIndex][1], itemNumber, widget_id,
+            const_creature_sources[defIndex][0],
+            const_creature_sources[defIndex][1],
+            const_source_sizes[defIndex][0],
+            const_source_sizes[defIndex][1], itemNumber, widget_id,
             newIconWidgets, selectionFrames, newTextWidgets, 1);
         for (long i = 0; i < count; ++i) {
             creature_offerings[itemNumber + i].m_iconWidget =
@@ -555,10 +518,10 @@ void type_sacrifice_window::create_creature_widgets(
     itemNumber = 0;
     for (defIndex = 0; defIndex < 2; ++defIndex) {
         count = create_creature_icons(
-            g_constCreatureOfferings[defIndex][0],
-            g_constCreatureOfferings[defIndex][1],
-            g_constSourceSizes[defIndex][0],
-            g_constSourceSizes[defIndex][1], itemNumber, widget_id,
+            const_creature_offerings[defIndex][0],
+            const_creature_offerings[defIndex][1],
+            const_source_sizes[defIndex][0],
+            const_source_sizes[defIndex][1], itemNumber, widget_id,
             newIconWidgets, selectionFrames, newTextWidgets, 0);
         for (long i = 0; i < count; ++i) {
             type_creature_offering& offering =
@@ -1770,6 +1733,43 @@ bool type_transformer_slot::handle_click(
     }
     return false;
 }
+
+// Skeleton transformer targets, indexed by creature type; retail .rdata
+// 0x6412fc directly after create_artifact_widgets' row_size (read by
+// update, creatureClick, allCreatures and sacrifice). Defined with the
+// transformer code: at the top of the file VC6 would place it ahead of
+// that function's local statics.
+DATA(0x006412fc) static const TCreatureType g_deathCreature[kNumCreatureTypes] = {
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureBoneDragon, eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureBoneDragon, eCreatureBoneDragon, eCreatureBoneDragon,
+    eCreatureBoneDragon, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton,
+    eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton, eCreatureSkeleton
+};
 
 // E:\gamedcs\sacrifice_window.cpp:1891
 // Inlined at both calls in the transformer icon grid.
