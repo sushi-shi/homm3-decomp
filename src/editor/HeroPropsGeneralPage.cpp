@@ -152,7 +152,7 @@ BOOL THeroPropsGeneralPage::OnInitDialog()
         _m_patrolCombo.SetItemData(_m_patrolCombo.AddString(akPatrolRadii[radiusIndex].m_name),
                                    akPatrolRadii[radiusIndex].m_radius);
     int index;
-    for (index = 0; int(_m_patrolCombo.GetItemData(index)) != _m_pNewHero->getPatrolRadius(); index++)
+    for (index = 0; int(_m_patrolCombo.GetItemData(index)) != _m_pNewHero->getPatrol(); index++)
         ;
     _m_patrolCombo.SetCurSel(index);
     return TRUE;
@@ -172,10 +172,10 @@ void THeroPropsGeneralPage::OnOK()
     int patrolRadius = _m_patrolCombo.GetItemData(_m_patrolCombo.GetCurSel());
     _m_pNewHero->setBCustomExperience(_m_bCustomExperience);
     _m_pNewHero->setExperience(_m_experience);
-    _m_pNewHero->setPatrolRadius(patrolRadius);
+    _m_pNewHero->setPatrol(patrolRadius);
     _m_bModified = _m_bModified || _m_pOldHero->getBCustomExperience() != _m_pNewHero->getBCustomExperience()
                    || _m_pNewHero->getExperience() != _m_pOldHero->getExperience()
-                   || _m_pNewHero->getPatrolRadius() != _m_pOldHero->getPatrolRadius();
+                   || _m_pNewHero->getPatrol() != _m_pOldHero->getPatrol();
 }
 
 VA(0x0044fe64, 0x11e)

@@ -532,7 +532,7 @@ void THero::read(TRawIStream* pIStream, int version)
         setArtifacts(THeroPrototype::TArtifactContainer(pIStream, version));
     signed char patrolRadius;
     *pIStream >> patrolRadius;
-    setPatrolRadius(patrolRadius);
+    setPatrol(patrolRadius);
     if (version >= 18) {
         *pIStream >> flag;
         if (_m_bCustomBiography = flag != 0) {
@@ -722,7 +722,7 @@ void THero::write(TRawOStream* pOStream, int version) const
     *pOStream << static_cast<signed char>(_m_bCustomArtifacts);
     if (_m_bCustomArtifacts)
         _m_artifacts.write(pOStream, version);
-    *pOStream << static_cast<signed char>(_m_patrolRadius);
+    *pOStream << static_cast<signed char>(getPatrol());
     if (version >= GAME_VERSION_AB) {
         *pOStream << static_cast<signed char>(_m_bCustomBiography);
         if (_m_bCustomBiography)

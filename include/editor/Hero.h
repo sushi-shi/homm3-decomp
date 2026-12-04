@@ -299,8 +299,10 @@ public:
     bool getBCustomExperience() const { return _m_bCustomExperience; }
     void setBCustomExperience(bool bCustomExperience) { _m_bCustomExperience = bCustomExperience; }
     int getExperience() const { return _m_experience; }
-    int getPatrolRadius() const { return _m_patrolRadius; }
-    void setPatrolRadius(int patrolRadius) { _m_patrolRadius = patrolRadius; }
+    // Loki THero::getPatrol/setPatrol (h3maped 0x8161a38/0x81617a0);
+    // Loki THero::write reads the radius through getPatrol.
+    int getPatrol() const { return _m_patrolRadius; }
+    void setPatrol(int patrolRadius) { _m_patrolRadius = patrolRadius; }
     int getSex() const { return _m_sex; }
     bool getBCustomSecondarySkills() const { return _m_bCustomSecondarySkills; }
     void setBCustomSecondarySkills(bool bCustomSecondarySkills) { _m_bCustomSecondarySkills = bCustomSecondarySkills; }
