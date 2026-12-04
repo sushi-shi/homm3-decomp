@@ -2096,8 +2096,8 @@ VA(0x005335C0, 0xB2)
 MAC_ADDRESS(0x230bb4, 0x78) // anchor-vtable 0x640ac4 slot 3; thiscall ret 8
 void type_resource_lump::write(TAbstractFile* outfile, int version)
 {
-    type_object::write(outfile, version);
-    writeValue<char>(outfile, 0);
+    // Mac calls the base type_random_artifact::write (0x230acc) here.
+    type_random_artifact::write(outfile, version);
     writeValue<int>(outfile, 0);
     writeValue<int>(outfile, 0);
 }
