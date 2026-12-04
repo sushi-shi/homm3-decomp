@@ -1102,6 +1102,9 @@ void TGameMap::_TImpl::streamObject(streambuf* pStreamBuf, const TGameObject& ob
 // A new map: one or two layers of plain water, and every hero the edition
 // does not offer, or that only campaigns use, disabled.
 // Retail selects the edition once (setge) before walking the hero traits.
+// Failed probe: the two flags as named fields m_availableOriginal (+0x38) and
+// m_availableExpansion (+0x39) with no member pointer keep a per-hero branch
+// (a ternary on a hoisted bool 91.54%, a per-hero ternary local 84.93%).
 VA(0x0041f21d, 0x133)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, bool bTwoLayer)
     : _m_pClient(pClient), _m_version(version), _m_size(size), _m_bTwoLayer(bTwoLayer)
@@ -1150,7 +1153,12 @@ TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, TSize size, boo
 // heroes (94.33), resize's default TRumor (unchanged), a _readTimedEvents
 // member holding the timed-event read (a call, 91.52), and a pointer
 // ternary `*(v >= AB ? &a : &b)` for the edition's flag (96.19, still a
-// per-hero branch, not retail's hoisted offset).
+// per-hero branch, not retail's hoisted offset). Timed-event resize: the trace
+// expands the vector handle's operator-> (cb 25, budget 1276, veto 3/9), whose
+// nested get() then follows the pushed arguments, as in the rumor resize;
+// retail calls that get() before the pushes. A non-const getTimedEvents()
+// accessor keeps the same order (96.59%; also in the loop 96.32%), and an
+// explicit .get() hoists it but expands (budget 1276 against cb 49, veto 6/9).
 VA(0x0041f350, 0xa6e)
 TGameMap::_TImpl::_TImpl(TClient* pClient, EGameVersion version, streambuf* pStreamBuf, int fileVersion)
     : _m_pClient(pClient), _m_version(version)
