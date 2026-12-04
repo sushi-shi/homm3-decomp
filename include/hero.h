@@ -753,8 +753,10 @@ public:
     // its luck and morale icon frames.
     void UpdateStats();
 
-    // 0x4e2550, RETAIL-ONLY (no DC row), `ret 8`: the actual equip
-    // attempt hero::canReplaceArtifactInSlot wraps. Name provisional.
+    // 0x4e2550, RETAIL-ONLY (no DC row), `ret 8`: the placement test
+    // hero::canReplaceArtifactInSlot wraps. It changes nothing: it answers
+    // whether `artifact` fits `slot` (any slot for -1), counting the
+    // positions combination artifacts lock. Name provisional.
     unsigned char canEquipArtifactInEmptySlot(long artifact, long slot);
     // 0x4e2840, RETAIL-ONLY (no DC row), `ret 8`: decides whether the
     // artifact being dragged may drop into an equipment slot.
