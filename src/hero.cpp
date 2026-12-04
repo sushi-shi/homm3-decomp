@@ -260,13 +260,6 @@ DATA(0x00679ca0) static char g_campaignDisabledSkills[kNumSecSkills] = {
     0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0,
     1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0
 };
-// The four magic schools as a table, retail .DATA 0x679cbc. NOT const:
-// get_skill_award walks it with a live `mov eax,[esi]` each iteration,
-// which a const array would let VC6 fold away.
-DATA(0x00679cbc) static TSecondarySkill schools[kNumSpellSchools] = {
-    eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
-    eSecSkillSchoolOfWaterMagic, eSecSkillSchoolOfEarthMagic
-};
 
 // Initial contents recovered from the pinned Complete image. One row per
 // artifact: the combination walks below read rows 0..143, and retail bounds
@@ -419,58 +412,15 @@ DATA(0x0063e758) const signed char g_artifactPrimarySkillBonuses[kNumArtifacts][
     { 0, 0, 0, 0 }
 };
 
-// The per-mastery specialty factor rows, one four-float .rdata run per
-// skill (retail 0x63e9f8 / 0x63ea08 / 0x63ea58 / 0x63ea88 / 0x63ea98,
-// read from the pinned image; they sit in one contiguous band of
-// four-float rows starting at 0x63e9e8, one row per factor getter in
-// this TU). File-static const, the kTown0Buildings precedent: retail
-// emits them into .rdata with no external name, and each is read only
-// by its own getter.
-// The two INT rows of the same band (0x63e9c8 and 0x63e9d8): mana per
-// day by Mysticism mastery and scouting radius in tiles.
-// Leadership's morale bonus by mastery (retail 0x63e9a8, the same
-// four-int band as the two rows below).
-// Luck's own mastery row (retail 0x63e998) and Leadership's (0x63e9a8),
-// the two four-int rows below the float band.
-DATA(0x0063e998) static const int luck_bonus[kNumMasteries] = { 0, 1, 2, 3 };
-DATA(0x0063e9a8) static const int leadership_bonus[kNumMasteries] = { 0, 1, 2, 3 };
-// Sorcery's spell-damage bonus by mastery (retail 0x63ea78).
-// Necromancy's raise-rate by mastery (retail 0x63e9b8, same band).
-DATA(0x0063e9b8) static const float SSNecromancyFactor[kNumMasteries] =
-    { 0.0f, 0.1f, 0.2f, 0.3f };
-DATA(0x0063e9c8) static const int mysticism_bonus[kNumMasteries] = { 1, 2, 3, 4 };
-DATA(0x0063e9d8) static const int SSScoutingRange[kNumMasteries] = { 5, 6, 7, 8 };
-DATA(0x0063e9e8) static const float SSArcheryMod[kNumMasteries] =
-    { 0.0f, 0.1f, 0.25f, 0.5f };
-DATA(0x0063e9f8) static const float offense_factor[kNumMasteries] =
-    { 0.0f, 0.1f, 0.2f, 0.3f };
-DATA(0x0063ea08) static const float defense_factor[kNumMasteries] =
-    { 0.0f, 0.05f, 0.1f, 0.15f };
-// Estates gold per day by mastery (retail 0x63ea18, the same band).
-DATA(0x0063ea18) static const int estates_bonus[kNumMasteries] = { 0, 125, 250, 500 };
-DATA(0x0063ea28) static const float SSEagleEyeChance[kNumMasteries] =
-    { 0.0f, 0.4f, 0.5f, 0.6f };
-DATA(0x0063ea38) static const float SSDiplomacyFactor[kNumMasteries] =
-    { 0.0f, 0.2f, 0.4f, 0.6f };
-DATA(0x0063ea48) static const float resistance_factor[kNumMasteries] =
-    { 0.0f, 0.05f, 0.1f, 0.2f };
-DATA(0x0063ea58) static const float learning_factor[kNumMasteries] =
-    { 0.0f, 0.05f, 0.1f, 0.15f };
-// Logistics' land-movement factor by mastery (retail .rdata 0x63ea68,
-// the same four-float band as the specialty rows above).
-DATA(0x0063ea68) static const float g_logisticsFactors[kNumMasteries] =
-    { 0.0f, 0.1f, 0.2f, 0.3f };
-DATA(0x0063ea78) static const float g_sorceryFactors[kNumMasteries] =
-    { 0.0f, 0.05f, 0.1f, 0.15f };
-DATA(0x0063ea88) static const float intelligence_factor[kNumMasteries] =
-    { 0.0f, 0.25f, 0.5f, 1.0f };
-DATA(0x0063ea98) static const float firstaid_factor[kNumMasteries] =
-    { 0.0f, 1.0f, 2.0f, 3.0f };
-// The two SPELL-specialty ladders GetHeroSpellBonus (0x4e5ff0) indexes
-// by the target creature's level, seven entries each: retail 0x63eaa8
-// (shared by the six buff spells) and 0x63eac4 (Slayer's own).
-DATA(0x0063eaa8) static const int spell_bonus[7] = { 3, 3, 2, 2, 1, 1, 0 };
-DATA(0x0063eac4) static const int slayer_bonus[7] = { 4, 3, 2, 1, 0, 0, 0 };
+// The per-mastery skill rows (luck_bonus .. firstaid_factor) and the two
+// spell-specialty ladders are function-local statics of their getters, as
+// Dreamcast declares them. VC6 emits these local statics in function order
+// behind the file-scope tables above, and retail's band
+// 0x63e998..0x63eae0 is exactly that run (luck_bonus first, right after
+// g_artifactPrimarySkillBonuses; slayer_bonus last). Dreamcast names the
+// logistics and sorcery rows logistics_factor and sorcery_factor too (its
+// GetLogisticsFactor/GetSorceryFactor do not read them); at file scope VC6
+// would place them ahead of luck_bonus.
 // markArtifactSpells' Spellbinder's Hat arm sweeps akSpellTraits for level
 // 5; no shared name carries the level.
 static const int g_fifthLevelSpell = 5;
@@ -2161,6 +2111,13 @@ DC_ADDRESS(0x0ccf78, 0x204)
 MAC_ADDRESS(0x0f66f0, 0x3d0)  // anchor-caller + arity
 static TSecondarySkill get_skill_award(const hero* current_hero, TSkillMastery min_level, TSkillMastery max_level, TSecondarySkill excluded)
 {
+    // Dreamcast's local static `schools`, retail .DATA 0x679cbc. NOT const:
+    // the loops below read it with a live `mov eax,[esi]` each iteration,
+    // which a const array would let VC6 fold away.
+    DATA(0x00679cbc) static TSecondarySkill schools[kNumSpellSchools] = {
+        eSecSkillSchoolOfFireMagic, eSecSkillSchoolOfAirMagic,
+        eSecSkillSchoolOfWaterMagic, eSecSkillSchoolOfEarthMagic
+    };
     const THeroClassTraits& classTraits =
         akHeroClassTraits[current_hero->hero_class];
     const char* skillDisabled = gpGame->m_ssDisabled;
@@ -5310,6 +5267,7 @@ MAC_ADDRESS(0x10434c, 0x300)
 int hero::GetLuck(const hero* otherHero, bool on_cursed_ground,
                   bool apply_limits) const
 {
+    DATA(0x0063e998) static const int luck_bonus[kNumMasteries] = { 0, 1, 2, 3 };
     if (!(flags & HERO_FLAG_CHEAT_LUCK)) {
         if (on_cursed_ground)
             return 0;
@@ -5363,6 +5321,7 @@ MAC_ADDRESS(0x10464c, 0x2b8)
 int hero::GetMorale(const hero* otherHero, bool on_cursed_ground,
                     bool apply_limits) const
 {
+    DATA(0x0063e9a8) static const int leadership_bonus[kNumMasteries] = { 0, 1, 2, 3 };
     int morale;
 
     if (on_cursed_ground)
@@ -5425,6 +5384,8 @@ DC_ADDRESS(0x0d4390, 0x112)
 MAC_ADDRESS(0x104988, 0x280)
 float hero::GetNecromancyFactor(unsigned char apply_limit) const
 {
+    DATA(0x0063e9b8) static const float SSNecromancyFactor[kNumMasteries] =
+        { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = SSNecromancyFactor[get_secondary_skill(eSecSkillNecromancy)];
     if (get_secondary_skill(eSecSkillNecromancy) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5464,6 +5425,7 @@ DC_ADDRESS(0x0d44a4, 0xbc)
 MAC_ADDRESS(0x104c08, 0x138)
 int hero::GetMysticismBonus() const
 {
+    DATA(0x0063e9c8) static const int mysticism_bonus[kNumMasteries] = { 1, 2, 3, 4 };
     int bonus = mysticism_bonus[get_secondary_skill(eSecSkillMysticism)];
     if (get_secondary_skill(eSecSkillMysticism) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5486,6 +5448,7 @@ DC_ADDRESS(0x0d4560, 0x78)
 MAC_ADDRESS(0x104d40, 0x11c)
 int hero::GetVisibility() const
 {
+    DATA(0x0063e9d8) static const int SSScoutingRange[kNumMasteries] = { 5, 6, 7, 8 };
     int visibility = SSScoutingRange[get_secondary_skill(eSecSkillScouting)];
     if (get_secondary_skill(eSecSkillScouting) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5504,6 +5467,8 @@ DC_ADDRESS(0x0d45d8, 0x8c)
 MAC_ADDRESS(0x104e5c, 0x114)
 float hero::GetArcheryFactor() const
 {
+    DATA(0x0063e9e8) static const float SSArcheryMod[kNumMasteries] =
+        { 0.0f, 0.1f, 0.25f, 0.5f };
     float factor = SSArcheryMod[get_secondary_skill(eSecSkillArchery)];
     if (get_secondary_skill(eSecSkillArchery) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5524,6 +5489,8 @@ DC_ADDRESS(0x0d4664, 0x44)
 MAC_ADDRESS(0x104f70, 0x90)
 float hero::GetOffenseFactor() const
 {
+    DATA(0x0063e9f8) static const float offense_factor[kNumMasteries] =
+        { 0.0f, 0.1f, 0.2f, 0.3f };
     float factor = offense_factor[get_secondary_skill(eSecSkillOffense)];
     if (get_secondary_skill(eSecSkillOffense) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5538,6 +5505,8 @@ DC_ADDRESS(0x0d46a8, 0x4e)
 MAC_ADDRESS(0x105000, 0xa8)
 float hero::GetDefenseFactor() const
 {
+    DATA(0x0063ea08) static const float defense_factor[kNumMasteries] =
+        { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = defense_factor[get_secondary_skill(eSecSkillDefense)];
     if (get_secondary_skill(eSecSkillDefense) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5554,6 +5523,7 @@ DC_ADDRESS(0x0d46f8, 0x6e)
 MAC_ADDRESS(0x1050a8, 0xf8)
 int hero::GetEstatesBonus() const
 {
+    DATA(0x0063ea18) static const int estates_bonus[kNumMasteries] = { 0, 125, 250, 500 };
     int bonus = estates_bonus[get_secondary_skill(eSecSkillEstates)];
     if (get_secondary_skill(eSecSkillEstates) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5571,6 +5541,8 @@ DC_ADDRESS(0x0d4768, 0xc4)
 MAC_ADDRESS(0x1051a0, 0x124)
 float hero::GetEagleEyeChance() const
 {
+    DATA(0x0063ea28) static const float SSEagleEyeChance[kNumMasteries] =
+        { 0.0f, 0.4f, 0.5f, 0.6f };
     float factor = SSEagleEyeChance[get_secondary_skill(eSecSkillEagleEye)];
     if (get_secondary_skill(eSecSkillEagleEye) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5593,6 +5565,8 @@ DC_ADDRESS(0x0d482c, 0x9a)
 MAC_ADDRESS(0x1052c4, 0x128)
 float hero::GetSurrenderCostFactor() const
 {
+    DATA(0x0063ea38) static const float SSDiplomacyFactor[kNumMasteries] =
+        { 0.0f, 0.2f, 0.4f, 0.6f };
     float factor = SSDiplomacyFactor[get_secondary_skill(eSecSkillDiplomacy)];
     if (get_secondary_skill(eSecSkillDiplomacy) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5615,6 +5589,8 @@ DC_ADDRESS(0x0d48c8, 0x96)
 MAC_ADDRESS(0x1053ec, 0x128)
 float hero::GetMagicResistanceFactor() const
 {
+    DATA(0x0063ea48) static const float resistance_factor[kNumMasteries] =
+        { 0.0f, 0.05f, 0.1f, 0.2f };
     float factor = resistance_factor[get_secondary_skill(eSecSkillMagicResistance)];
     if (get_secondary_skill(eSecSkillMagicResistance) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5637,6 +5613,8 @@ DC_ADDRESS(0x0d4960, 0x48)
 MAC_ADDRESS(0x105514, 0x98)
 float hero::GetExperienceBonusFactor() const
 {
+    DATA(0x0063ea58) static const float learning_factor[kNumMasteries] =
+        { 0.0f, 0.05f, 0.1f, 0.15f };
     float factor = learning_factor[get_secondary_skill(eSecSkillLearning)];
     if (get_secondary_skill(eSecSkillLearning) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5651,7 +5629,9 @@ DC_ADDRESS(0x0d49a8, 0x48)
 MAC_ADDRESS(0x1055ac, 0x98)
 float hero::GetLogisticsFactor() const
 {
-    float factor = g_logisticsFactors[get_secondary_skill(eSecSkillLogistics)];
+    DATA(0x0063ea68) static const float logistics_factor[kNumMasteries] =
+        { 0.0f, 0.1f, 0.2f, 0.3f };
+    float factor = logistics_factor[get_secondary_skill(eSecSkillLogistics)];
     if (get_secondary_skill(eSecSkillLogistics) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillLogistics)
@@ -5679,7 +5659,9 @@ DC_ADDRESS(0x0d4a40, 0x48)
 MAC_ADDRESS(0x1056d0, 0x98)
 float hero::GetSorceryFactor() const
 {
-    float factor = g_sorceryFactors[get_secondary_skill(eSecSkillSorcery)];
+    DATA(0x0063ea78) static const float sorcery_factor[kNumMasteries] =
+        { 0.0f, 0.05f, 0.1f, 0.15f };
+    float factor = sorcery_factor[get_secondary_skill(eSecSkillSorcery)];
     if (get_secondary_skill(eSecSkillSorcery) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
             && akHeroSpecificAbilities[id].m_skill == eSecSkillSorcery)
@@ -5693,6 +5675,8 @@ DC_ADDRESS(0x0d4a88, 0x80)
 MAC_ADDRESS(0x105768, 0x98)
 float hero::GetIntelligenceFactor() const
 {
+    DATA(0x0063ea88) static const float intelligence_factor[kNumMasteries] =
+        { 0.0f, 0.25f, 0.5f, 1.0f };
     float factor = intelligence_factor[get_secondary_skill(eSecSkillIntelligence)];
     if (get_secondary_skill(eSecSkillIntelligence) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -5707,6 +5691,8 @@ DC_ADDRESS(0x0d4b08, 0x48)
 MAC_ADDRESS(0x105800, 0x98)
 float hero::GetFirstAidFactor() const
 {
+    DATA(0x0063ea98) static const float firstaid_factor[kNumMasteries] =
+        { 0.0f, 1.0f, 2.0f, 3.0f };
     float factor = firstaid_factor[get_secondary_skill(eSecSkillFirstAid)];
     if (get_secondary_skill(eSecSkillFirstAid) > 0) {
         if (akHeroSpecificAbilities[id].m_type == eHeroAbilitySecondarySkill
@@ -6257,6 +6243,8 @@ DC_ADDRESS(0x0d5710, 0xf0)
 MAC_ADDRESS(0x106f98, 0x108)
 int hero::GetHeroSpellBonus(SpellID spell_id, int target_level, int value) const
 {
+    DATA(0x0063eaa8) static const int spell_bonus[7] = { 3, 3, 2, 2, 1, 1, 0 };
+    DATA(0x0063eac4) static const int slayer_bonus[7] = { 4, 3, 2, 1, 0, 0, 0 };
     assert(m_id >= 0);
     assert(m_id < sizeof(akHeroSpecificAbilities)
         / sizeof(akHeroSpecificAbilities[0]));
