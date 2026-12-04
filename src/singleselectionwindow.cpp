@@ -4255,6 +4255,11 @@ void TSingleSelectionWindow::UpdateGameVars()
     // never call AssignData (seerhut, adventuremapwindow), so it is rejected.
     if (loadMode) {
         // SetText can run widget code; retail resolves this row afterwards.
+        // Measured, not adopted (lane GM2): indexing SelectionHeaders
+        // [currentMap] in each copy below, with no `loaded` reference, gives
+        // 79.95% against 74.82% (one more trailing inline candidate; the
+        // removed saved-table accessors had supplied two more). Dreamcast
+        // rows 3916/3917 do not show which spelling the copies had.
         GameSelectionHeadersStruct& loaded = SelectionHeaders[currentMap];
         memcpy(gpGame->playerDead, loaded.m_saved.m_deadPlayer,
                sizeof(loaded.m_saved.m_deadPlayer));
