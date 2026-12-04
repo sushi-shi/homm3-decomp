@@ -390,13 +390,19 @@ void TScenarioStartingOptionsWriter::write(const TScenarioStartingOptions* pOpti
     }
 }
 
-// All three writers encode the vector size before visiting its choices.
+// All three writers hold the element count in a local before writing its
+// byte: retail computes the whole size_t and stores its low byte once
+// (0x411cc1..0x411cd8), where passing size() straight to writeValue narrows
+// in both arms of vector::size (82.47%). The same count local is in the
+// string writer (RawStream.h) and Loki's writeContainer (0x0835c728). The
+// option and choice getters stay: they expand to the same loads.
 VA(0x00411b80, 0xf7)
 void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsBonus& options)
 {
     writeValue<ubyte>(*m_pOStream, eOptionsBonus);
     writeValue<ubyte>(*m_pOStream, options.getPlayer());
-    writeValue<ubyte>(*m_pOStream, options.getBonuses().size());
+    unsigned int numBonuses = options.getBonuses().size();
+    writeValue<ubyte>(*m_pOStream, numBonuses);
     for (unsigned int i = 0; i < options.getBonuses().size(); i++)
         bonusWriter.write(*options.getBonuses()[i], *m_pOStream, m_version);
 }
@@ -405,7 +411,8 @@ VA(0x00411c80, 0x11e)
 void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsCrossoverScenario& options)
 {
     writeValue<ubyte>(*m_pOStream, eOptionsCrossoverScenario);
-    writeValue<ubyte>(*m_pOStream, options.getChoices().size());
+    unsigned int numChoices = options.getChoices().size();
+    writeValue<ubyte>(*m_pOStream, numChoices);
     for (unsigned int i = 0; i < options.getChoices().size(); i++) {
         const TScenarioOptionsCrossoverScenario::TChoice& choice = options.getChoices()[i];
         writeValue<ubyte>(*m_pOStream, choice.getPlayer());
@@ -417,7 +424,8 @@ VA(0x00411da0, 0x11e)
 void TScenarioStartingOptionsWriter::visit(const TScenarioOptionsStartingHero& options)
 {
     writeValue<ubyte>(*m_pOStream, eOptionsStartingHero);
-    writeValue<ubyte>(*m_pOStream, options.getChoices().size());
+    unsigned int numChoices = options.getChoices().size();
+    writeValue<ubyte>(*m_pOStream, numChoices);
     for (unsigned int i = 0; i < options.getChoices().size(); i++) {
         const TScenarioOptionsStartingHero::TChoice& choice = options.getChoices()[i];
         writeValue<ubyte>(*m_pOStream, choice.getPlayer());
