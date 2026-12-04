@@ -1911,35 +1911,32 @@ void combatManager::display_failure_reason(ESpellId spell, const char* msg,
                                  false, false);
 }
 
-// THE TWO-CLICK CASTS' PER-HANDLER STATE. The Dreamcast dump names every
-// one of these as a function-local static (`last_index` / `valid_target`
-// in the beneficiary picker, `last_index` / `index_is_valid` in the
-// sacrifice picker, `indexToCastOn` in the plain and wall casts,
-// `army_hex` / `previous_hex` in the teleport pick-up); retail's .data
-// run 0x68831c..0x688338 is the -1 initialisers in exactly that handler
-// order, with HandleGetTeleportDestination's pair (declared above) last.
-// They are spelled at file scope, like that pair, so the DATA claims can
-// name them; the storage and codegen are identical.
-DATA(0x0068831c)
-static long g_sacrificeBeneficiaryLastIndex = -1;
-DATA(0x006a3cd4)
-static unsigned char valid_target;
+// THE TWO-CLICK CASTS' PER-HANDLER STATE is each handler's own
+// function-local statics, as Dreamcast declares them (`last_index` /
+// `valid_target` in the beneficiary picker, `last_index` /
+// `index_is_valid` in the sacrifice picker, `indexToCastOn` in the plain
+// and wall casts, `army_hex` / `previous_hex` in the teleport pick-up,
+// `destination_hex` / `previous_hex` in the destination pick); retail's
+// .data run 0x68831c..0x688338 is their -1 initialisers in handler order.
+// The wall cast's stays at file scope (see HandleCastWallSpell).
 
 VA(0x005a2d00, 0x184)
 DC_ADDRESS(0x151e94, 0x1c6)
 MAC_ADDRESS(0x1932a8, 0x238)
 static int handle_sacrifice_beneficiary(message& msg)
 {
+    DATA(0x0068831c) static long last_index = -1;
+    DATA(0x006a3cd4) static unsigned char valid_target;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == g_sacrificeBeneficiaryLastIndex)
+        if (hex == last_index)
             break;
         TSkillMastery mastery = castingHero->get_spell_level(
             eSpellSacrifice, gpCombatManager->m_magicTerrain);
-        g_sacrificeBeneficiaryLastIndex = hex;
+        last_index = hex;
         if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
                                               gpCombatManager->currControl,
                                               true, 0)) {
@@ -1960,8 +1957,8 @@ static int handle_sacrifice_beneficiary(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (!valid_target)
             break;
-        gpCombatManager->giNextActionGridIndex = g_sacrificeBeneficiaryLastIndex;
-        g_sacrificeBeneficiaryLastIndex = -1;
+        gpCombatManager->giNextActionGridIndex = last_index;
+        last_index = -1;
         valid_target = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1971,7 +1968,7 @@ static int handle_sacrifice_beneficiary(message& msg)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
-        g_sacrificeBeneficiaryLastIndex = -1;
+        last_index = -1;
         valid_target = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -1980,26 +1977,23 @@ static int handle_sacrifice_beneficiary(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-DATA(0x00688320)
-static long g_sacrificeLastIndex = -1;
-DATA(0x006a3cd8)
-static int index_is_valid;
-
 VA(0x005a2e90, 0x1D4)
 DC_ADDRESS(0x15205c, 0x1e2)
 MAC_ADDRESS(0x1934e0, 0x270)
 static int HandleCastSacrifice(message& msg)
 {
+    DATA(0x00688320) static long last_index = -1;
+    DATA(0x006a3cd8) static int index_is_valid;
     hero* castingHero =
         gpCombatManager->Heroes[gpCombatManager->currControl];
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == g_sacrificeLastIndex)
+        if (hex == last_index)
             break;
         TSkillMastery mastery = castingHero->get_spell_level(
             eSpellSacrifice, gpCombatManager->m_magicTerrain);
-        g_sacrificeLastIndex = hex;
+        last_index = hex;
         if (gpCombatManager->ValidSpellTarget(eSpellSacrifice, mastery, hex,
                                               gpCombatManager->currControl,
                                               false, 0)
@@ -2022,8 +2016,8 @@ static int HandleCastSacrifice(message& msg)
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (!index_is_valid)
             break;
-        gpCombatManager->giNextActionGridIndex2 = g_sacrificeLastIndex;
-        g_sacrificeLastIndex = -1;
+        gpCombatManager->giNextActionGridIndex2 = last_index;
+        last_index = -1;
         index_is_valid = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -2033,7 +2027,7 @@ static int HandleCastSacrifice(message& msg)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
-        g_sacrificeLastIndex = -1;
+        last_index = -1;
         index_is_valid = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -2059,32 +2053,30 @@ static void clear_area_highlights()
     }
 }
 
-DATA(0x00688324)
-static long g_castSpellIndexToCastOn = -1;
-
 VA(0x005a3070, 0x1D8)
 DC_ADDRESS(0x152558, 0x262)
 MAC_ADDRESS(0x1937e0, 0x148)
 static int HandleCastSpell(message& msg)
 {
+    DATA(0x00688324) static long indexToCastOn = -1;
     gpCombatManager->do_animations();
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         if (gpInputManager->PeekEvent().id == MESSAGE_MOUSE_MOVE)
             break;
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex != g_castSpellIndexToCastOn)
-            g_castSpellIndexToCastOn = updateSpellTarget(hex);
+        if (hex != indexToCastOn)
+            indexToCastOn = updateSpellTarget(hex);
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
-        if (g_castSpellIndexToCastOn == -1)
+        if (indexToCastOn == -1)
             break;
-        gpCombatManager->giNextActionGridIndex = g_castSpellIndexToCastOn;
+        gpCombatManager->giNextActionGridIndex = indexToCastOn;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
         clear_area_highlights();
-        g_castSpellIndexToCastOn = -1;
+        indexToCastOn = -1;
         return MESSAGE_DISPATCH_FORWARD;
     case MESSAGE_KEY_DOWN:
         if (msg.codeX != KEYCODE_ESCAPE)
@@ -2093,13 +2085,19 @@ static int HandleCastSpell(message& msg)
         gpCombatManager->giNextAction = 0;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
-        g_castSpellIndexToCastOn = -1;
+        indexToCastOn = -1;
         clear_area_highlights();
         return MESSAGE_DISPATCH_FORWARD;
     }
     return MESSAGE_DISPATCH_CONSUME;
 }
 
+// Dreamcast declares this as HandleCastWallSpell's local static
+// `indexToCastOn` (retail .data 0x688328, in handler order with the other
+// handlers' statics). Kept at file scope: inside the handler its DATA claim
+// loses its label, because clang (the claim tooling's typer) rejects that
+// body (the UpdateMouseGrid call) and so cannot type the declaration. The
+// move itself measured neutral (code, data).
 DATA(0x00688328)
 static long g_castWallIndexToCastOn = -1;
 
@@ -2179,33 +2177,17 @@ static int HandleCastWallSpell(message& msg)
     return MESSAGE_DISPATCH_CONSUME;
 }
 
-DATA(0x0068832c)
-static long army_hex = -1;
-DATA(0x00688330)
-static long g_castTeleportPreviousHex = -1;
-// Retail .data 0x688334/0x688338, both initialised to -1 and each with
-// exactly FOUR references in the whole image, all eight of them inside
-// HandleGetTeleportDestination - so both are file-scope statics of this
-// TU. Names are provisional, from that one consumer: 0x688334 holds the
-// destination the pointer is currently standing on (the hex, or -1 when
-// the cell under the cursor is not a legal landing), and the left-click
-// arm hands exactly it to the pending order; 0x688338 is the hover
-// cache the mouse-move arm compares against first so a stationary
-// pointer does not re-issue the message every frame.
-DATA(0x00688334)
-static long destination_hex = -1;
-DATA(0x00688338)
-static long g_teleportHoverHex = -1;
-
 VA(0x005a3570, 0x184)
 DC_ADDRESS(0x152a14, 0x166)
 MAC_ADDRESS(0x193bd0, 0x228)
 static int HandleCastTeleport(message& msg)
 {
+    DATA(0x0068832c) static long army_hex = -1;
+    DATA(0x00688330) static long previous_hex = -1;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == g_castTeleportPreviousHex)
+        if (hex == previous_hex)
             break;
         hero* currentHero =
             gpCombatManager->Heroes[gpCombatManager->currControl];
@@ -2226,14 +2208,14 @@ static int HandleCastTeleport(message& msg)
                 eSpellTeleport, (*GameText)[GENERAL_TEXT_SELECT_SPELL_TARGET], hex);
             gpCombatManager->TurnOffHighlighter(true);
         }
-        g_castTeleportPreviousHex = hex;
+        previous_hex = hex;
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (army_hex == -1)
             break;
         gpCombatManager->giNextActionGridIndex = army_hex;
-        g_castTeleportPreviousHex = -1;
+        previous_hex = -1;
         army_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -2243,7 +2225,7 @@ static int HandleCastTeleport(message& msg)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
-        g_castTeleportPreviousHex = -1;
+        previous_hex = -1;
         army_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -2288,10 +2270,12 @@ DC_ADDRESS(0x152c80, 0x16c)
 MAC_ADDRESS(0x193f0c, 0x214)
 static int HandleGetTeleportDestination(message& msg)
 {
+    DATA(0x00688334) static long destination_hex = -1;
+    DATA(0x00688338) static long previous_hex = -1;
     switch (msg.id) {
     case MESSAGE_MOUSE_MOVE: {
         long hex = gpCombatManager->GetGridIndex(msg.codeX, msg.codeY);
-        if (hex == g_teleportHoverHex)
+        if (hex == previous_hex)
             break;
         long sourceHex = gpCombatManager->giNextActionGridIndex;
         const hexcell* sourceCell = &gpCombatManager->cell[sourceHex];
@@ -2308,14 +2292,14 @@ static int HandleGetTeleportDestination(message& msg)
             gpCombatManager->mainWindow->combat_message(
                 (*GameText)[GENERAL_TEXT_INVALID_TELEPORT_DESTINATION], false, false);
         }
-        g_teleportHoverHex = hex;
+        previous_hex = hex;
         break;
     }
     case MESSAGE_LEFT_BUTTON_DOWN:
         if (destination_hex == -1)
             break;
         gpCombatManager->giNextActionGridIndex2 = destination_hex;
-        g_teleportHoverHex = -1;
+        previous_hex = -1;
         destination_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -2326,7 +2310,7 @@ static int HandleGetTeleportDestination(message& msg)
             break;
     case MESSAGE_RIGHT_BUTTON_DOWN:
         gpCombatManager->giNextAction = 0;
-        g_teleportHoverHex = -1;
+        previous_hex = -1;
         destination_hex = -1;
         msg.id = MESSAGE_WIDGET;
         msg.codeX = widget::WIDGET_END_DIALOG;
@@ -2708,19 +2692,17 @@ void combatManager::mark_area_effect(long target_hex, long radius,
 
 // Berserk's own hex sweep, and the ONLY thing that separates it from the
 // generic collector above is where the radius comes from and that it
-// never spares the centre: the four-entry table below replaces the
+// never spares the centre: the local four-entry table replaces the
 // `radius` parameter, and there is no include_center test at the tail.
-
-// The table's values are the spell's own rule - none and Basic reach
-// only the target hex, Advanced one ring, Expert two.
-DATA(0x00642264) static const long radius[kNumMasteries] = { 0, 0, 1, 2 };
-
 VA(0x005a4430, 0x2B8)
 DC_ADDRESS(0x1537d8, 0xac)
 MAC_ADDRESS(0x194e48, 0x184)
 void combatManager::mark_berserk_area_effect(long hex, long mastery,
                                              std::vector<long>& hexes)
 {
+    // The spell's own rule - none and Basic reach only the target hex,
+    // Advanced one ring, Expert two.
+    DATA(0x00642264) static const long radius[kNumMasteries] = { 0, 0, 1, 2 };
     tagPOINT center = hex_to_point(hex);
     tagPOINT point;
     for (point.x = center.x - radius[mastery];
@@ -3660,31 +3642,6 @@ int combatManager::GetNextChainLightningTarget(army* lastTargetArmy,
     return bestIndex;
 }
 
-// How many stacks Chain Lightning reaches, by mastery: .rdata 0x642274,
-// read straight from the hash-verified image and referenced from exactly
-// two sites, both inside ChainLightning (the loop's entry test and its
-// back edge), which is what makes it spells.obj's own file static. The
-// bound is FOUR because the next dword, 0x642284, belongs to Earthquake
-// (0x5a7cef reaches it and nothing reaches it from here).
-DATA(0x00642274)
-static const int max_affected[kNumMasteries] = { 4, 4, 5, 5 };
-
-// Earthquake's screen-shake path, .rdata 0x642284: fifteen (dx, dy)
-// pairs the whole framebuffer is blitted back at, three times over.
-// Referenced from exactly two sites, both inside Earthquake (the loop's
-// reset and its back edge), so it is spells.obj's own file static, and
-// the dword AFTER the run belongs to a different table - which is what
-// bounds it at fifteen. Read straight from the hash-verified image.
-// Spelled as an int[15][2] rather than a record because a .cpp-local
-// struct definition is a cleanliness floor at zero; the stride and the
-// two loads are the same either way.
-DATA(0x00642284)
-static const int iOff[15][2] = {
-    {  2,  2 }, {  4,  1 }, {  3, -2 }, {  0, -6 }, {  2, -2 },
-    { -1,  3 }, { -5,  4 }, { -8,  6 }, { -4,  2 }, { -1,  1 },
-    { -3, -3 }, { -7, -5 }, { -5, -7 }, { -2, -3 }, {  0,  0 }
-};
-
 // The frame of the SGEXPL explosion at which Earthquake actually brings
 // the wall section down. Retail tests the animation counter against a
 // bare 5; named here because a literal in an `==` is a cleanliness floor
@@ -3724,6 +3681,9 @@ DC_ADDRESS(0x155664, 0x3a4)
 MAC_ADDRESS(0x197138, 0x46c)  // order-map+arity
 void combatManager::ChainLightning(int index, int level, int power)
 {
+    // How many stacks Chain Lightning reaches, by mastery (Dreamcast's local
+    // static; .rdata 0x642274, bounded by Earthquake's iOff behind it).
+    DATA(0x00642274) static const int max_affected[kNumMasteries] = { 4, 4, 5, 5 };
     ClearEffects();
     gpMouseManager->HidePointer();
 
@@ -4490,6 +4450,14 @@ DC_ADDRESS(0x156ec4, 0x490)
 MAC_ADDRESS(0x1991d0, 0x688)  // order-map+arity
 void combatManager::Earthquake(int level)
 {
+    // The screen-shake path (Dreamcast's local static; .rdata 0x642284):
+    // fifteen (dx, dy) pairs the framebuffer is blitted back at, three
+    // times over.
+    DATA(0x00642284) static const int iOff[15][2] = {
+        {  2,  2 }, {  4,  1 }, {  3, -2 }, {  0, -6 }, {  2, -2 },
+        { -1,  3 }, { -5,  4 }, { -8,  6 }, { -4,  2 }, { -1,  1 },
+        { -3, -3 }, { -7, -5 }, { -5, -7 }, { -2, -3 }, {  0,  0 }
+    };
     // DC records damage[8] at procedure scope; initialization follows the shake.
     int counts[kNumWallTargets];
     if (!IsQuickCombat()) {
