@@ -38,19 +38,19 @@
 // initializers inside the code: four behind TRmgTreasureGroup::canFitObject
 // (0x5357e0), tryAddObject (0x535970), then six, ahead of updateBounds
 // (0x535df0). The back end merges the precompiled stream and this file's by
-// body offset, so the first mask must stand 81,428 to 81,616 bytes of
-// function bodies into the block (tryAddObject is at 82,180 of this file's
+// body offset, so the first mask must stand 80,900 to 81,088 bytes of
+// function bodies into the block (tryAddObject is at 81,652 of this file's
 // stream, each mask is 188). The includes ahead of rmg.h give 80,405;
-// exceptions.h (1,193 here) stands for the 1,023 to 1,211 more, whose
-// original source is not known (docs/reference/link-layout.md, "Inferred
-// choices"). objecttype.cpp needs the same header at the same spot.
-#include "exceptions.h"
+// artifact.h, read here rather than with the generator's other game headers,
+// adds 597 and puts the first mask at 81,002. Which header the original read
+// at this spot is not known (docs/reference/link-layout.md, "Inferred
+// choices").
+#include "artifact.h"
 #include "rmg.h"
 
 #include "abstractfile.h"
 #include "advmgr_objects.h"
 #include "armygrp.h"
-#include "artifact.h"
 #include "hero.h"
 #include "mapcell.h"
 #include "objnames.h"
