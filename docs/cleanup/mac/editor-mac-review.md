@@ -102,7 +102,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x0041b040 | TOC symbol '__vt__9CAdvPopup' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0041b120 | TOC symbol '__vt__9CAdvPopup' needs one nonrelocatable emitted data payload |
 | hero | 0x004d71a0 | TOC symbol 'g_heroSpecificAbilitiesImp' has a truncated MWLink data listing; payload unavailable |
-| hero | 0x004d7220 | external TOC symbol 'g_heroSpecificAbilities' must have an IL reference and no emitted initializer |
+| hero | 0x004d7220 | external TOC symbol 'akHeroSpecificAbilities' must have an IL reference and no emitted initializer |
 | hero | 0x004d7240 | unreviewed UDATA symbol 'g_ballisticsTraits' |
 | hero | 0x004d7a20 | .load__4heroFP13TAbstractFilei: unresolved relocation HUNK_XREF_24BIT '.__ct__Q33std10bitset<48>9referenceFRQ23std10bitset<48>Ul' at 0x93c |
 | hero | 0x004d80c0 | .save__4heroFP13TAbstractFile: unresolved relocation HUNK_XREF_24BIT '.writeValue<c>__FP13TAbstractFilec' at 0x40 |
@@ -112,7 +112,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | hero | 0x004d8fb0 | TOC symbol 'gHeroBio' needs one nonrelocatable emitted data payload |
 | hero | 0x004d9110 | TOC symbol '@2226' needs one nonrelocatable emitted data payload |
 | hero | 0x004d9160 | TOC symbol '@2238' needs one nonrelocatable emitted data payload |
-| hero | 0x004d97f0 | external TOC symbol 'g_heroScreenArmyStripLive' must have an IL reference and no emitted initializer |
+| hero | 0x004d97f0 | external TOC symbol 'divideStatus' must have an IL reference and no emitted initializer |
 | hero | 0x004d9990 | TOC symbol 'gStatDesc' needs one nonrelocatable emitted data payload |
 | hero | 0x004d9b30 | anonymous TOC literal '@2649' has 0 reviewed payload matches |
 | hero | 0x004d9cc0 | anonymous TOC literal '@2649' has 0 reviewed payload matches |
@@ -121,43 +121,43 @@ PR197 preserves all available Mac scores and availability. The target function i
 | hero | 0x004dad00 | external TOC symbol 'g_campaignDisabledSkills' must have an IL reference and no emitted initializer |
 | hero | 0x004daf90 | unreviewed UDATA symbol 'g_currentHero' |
 | hero | 0x004db1f0 | unreviewed UDATA symbol 'g_currentHero' |
-| hero | 0x004db660 | unreviewed UDATA symbol 'g_heroScreenDraggedArtifact' |
+| hero | 0x004db660 | unreviewed UDATA symbol 'holding_artifact' |
 | hero | 0x004dbe80 | .hasCombinationArtifactComponents__4heroFi: unresolved relocation HUNK_XREF_24BIT '.set__Q23std11bitset<144>FUlb' at 0x90 |
 | hero | 0x004dbf30 | .assembleCombinationArtifact__4heroFil: unresolved relocation HUNK_XREF_24BIT '.set__Q23std11bitset<144>FUlb' at 0x98 |
 | hero | 0x004dc320 | .getMoraleDescription__4heroCFv: unresolved relocation HUNK_XREF_24BIT '.__vc__Q23std40__vector_imp<Pc,Q23std13allocator<Pc>,1>CFUl' at 0x58 |
 | hero | 0x004dcac0 | site-bounded Mac literal lacks one anonymous TOC reference |
 | hero | 0x004dd2d0 | unreviewed UDATA symbol 'g_heroScreenHeroPosition' |
 | hero | 0x004de710 | anonymous TOC literal '@6482' has 0 reviewed payload matches |
-| hero | 0x004e1550 | unreviewed UDATA symbol 'g_heroScreenDraggedArtifact' |
+| hero | 0x004e1550 | unreviewed UDATA symbol 'holding_artifact' |
 | hero | 0x004e1600 | unreviewed UDATA symbol 'g_heroScreenHeroPosition' |
 | hero | 0x004e16d0 | unreviewed UDATA symbol 'g_currentHero' |
-| hero | 0x004e1800 | unreviewed UDATA symbol 'g_heroScreenNoDismiss' |
+| hero | 0x004e1800 | unreviewed UDATA symbol 'gbNoDismiss' |
 | hero | 0x004e1a50 | unreviewed UDATA symbol 'g_currentHero' |
 | hero | 0x004e2550 | TOC symbol 'g_artifactSlotMasks' needs one nonrelocatable emitted data payload |
 | hero | 0x004e2840 | TOC symbol 'g_artifactSlotMasks' needs one nonrelocatable emitted data payload |
-| hero | 0x004e36c0 | unreviewed named TOC data 'g_luckBonuses' |
-| hero | 0x004e39b0 | unreviewed named TOC data 'g_leadershipBonuses' |
-| hero | 0x004e3cd0 | unreviewed named TOC data 'g_necromancyFactors' |
-| hero | 0x004e3f40 | unreviewed named TOC data 'g_mysticismBonuses' |
-| hero | 0x004e4070 | unreviewed named TOC data 'g_scoutingVisibility' |
-| hero | 0x004e4160 | unreviewed named TOC data 'g_archeryFactors' |
-| hero | 0x004e42b0 | unreviewed named TOC data 'g_offenseFactors' |
-| hero | 0x004e4310 | unreviewed named TOC data 'g_defenseFactors' |
-| hero | 0x004e4390 | unreviewed named TOC data 'g_estatesGold' |
-| hero | 0x004e4420 | unreviewed named TOC data 'g_eagleEyeFactors' |
-| hero | 0x004e4580 | unreviewed named TOC data 'g_diplomacyFactors' |
-| hero | 0x004e46e0 | unreviewed named TOC data 'g_magicResistanceFactors' |
-| hero | 0x004e4840 | unreviewed named TOC data 'g_learningFactors' |
-| hero | 0x004e48b0 | unreviewed named TOC data 'g_intelligenceFactors' |
-| hero | 0x004e4920 | unreviewed named TOC data 'g_firstAidFactors' |
+| hero | 0x004e36c0 | unreviewed named TOC data 'luck_bonus' |
+| hero | 0x004e39b0 | unreviewed named TOC data 'leadership_bonus' |
+| hero | 0x004e3cd0 | unreviewed named TOC data 'SSNecromancyFactor' |
+| hero | 0x004e3f40 | unreviewed named TOC data 'mysticism_bonus' |
+| hero | 0x004e4070 | unreviewed named TOC data 'SSScoutingRange' |
+| hero | 0x004e4160 | unreviewed named TOC data 'SSArcheryMod' |
+| hero | 0x004e42b0 | unreviewed named TOC data 'offense_factor' |
+| hero | 0x004e4310 | unreviewed named TOC data 'defense_factor' |
+| hero | 0x004e4390 | unreviewed named TOC data 'estates_bonus' |
+| hero | 0x004e4420 | unreviewed named TOC data 'SSEagleEyeChance' |
+| hero | 0x004e4580 | unreviewed named TOC data 'SSDiplomacyFactor' |
+| hero | 0x004e46e0 | unreviewed named TOC data 'resistance_factor' |
+| hero | 0x004e4840 | unreviewed named TOC data 'learning_factor' |
+| hero | 0x004e48b0 | unreviewed named TOC data 'intelligence_factor' |
+| hero | 0x004e4920 | unreviewed named TOC data 'firstaid_factor' |
 | hero | 0x004e4990 | external TOC symbol 'move_constants' must have an IL reference and no emitted initializer |
 | hero | 0x004e5400 | anonymous TOC literal '@8004' has 0 reviewed payload matches |
 | hero | 0x004e5550 | .canSummonBoat__4heroCFv: unresolved relocation HUNK_XREF_24BIT '.__ct__10type_pointFsss' at 0x58 |
 | hero | 0x004e5760 | anonymous TOC literal '@8123' has 0 reviewed payload matches |
 | hero | 0x004e59a0 | .fly__4heroFi: unresolved relocation HUNK_XREF_24BIT '.__ct__10type_pointFsss' at 0x30 |
-| hero | 0x004e5aa0 | external TOC symbol 'g_heroSpecificAbilities' must have an IL reference and no emitted initializer |
-| hero | 0x004e5ff0 | external TOC symbol 'g_heroSpecificAbilities' must have an IL reference and no emitted initializer |
-| hero | 0x004e6120 | external TOC symbol 'g_heroSpecificAbilities' must have an IL reference and no emitted initializer |
+| hero | 0x004e5aa0 | external TOC symbol 'akHeroSpecificAbilities' must have an IL reference and no emitted initializer |
+| hero | 0x004e5ff0 | external TOC symbol 'akHeroSpecificAbilities' must have an IL reference and no emitted initializer |
+| hero | 0x004e6120 | external TOC symbol 'akHeroSpecificAbilities' must have an IL reference and no emitted initializer |
 | questlogwindow | 0x0052d8c0 | anonymous TOC literal '@1448' has 0 reviewed payload matches |
 | questlogwindow | 0x0052e170 | unreviewed UDATA symbol 'g_questLogWindow' |
 | questlogwindow | 0x0052e1e0 | TOC symbol '__vt__15TQuestLogWindow' needs one nonrelocatable emitted data payload |
@@ -167,14 +167,14 @@ PR197 preserves all available Mac scores and availability. The target function i
 | swapmgr | 0x005ae430 | unreviewed UDATA symbol 'g_swapManager' |
 | swapmgr | 0x005ae500 | TOC symbol '__vt__11swapManager' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005ae5b0 | unreviewed UDATA symbol 'g_splitArmyMode' |
-| swapmgr | 0x005ae750 | TOC symbol 'g_heroScreenDraggedArtifact' needs one nonrelocatable emitted data payload |
+| swapmgr | 0x005ae750 | TOC symbol 'holding_artifact' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005aeb00 | unreviewed UDATA symbol 'g_swapManager' |
-| swapmgr | 0x005aed20 | TOC symbol 'g_heroScreenDraggedArtifact' needs one nonrelocatable emitted data payload |
+| swapmgr | 0x005aed20 | TOC symbol 'holding_artifact' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005aedc0 | unreviewed UDATA symbol 'g_splitArmyMode' |
 | swapmgr | 0x005aef00 | TOC symbol 'akArtifactSlotTraits' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005af2b0 | unreviewed UDATA symbol 'g_splitArmyMode' |
-| swapmgr | 0x005af590 | TOC symbol 'g_heroScreenDraggedArtifact' needs one nonrelocatable emitted data payload |
-| swapmgr | 0x005af990 | TOC symbol 'g_heroScreenDraggedArtifact' needs one nonrelocatable emitted data payload |
+| swapmgr | 0x005af590 | TOC symbol 'holding_artifact' needs one nonrelocatable emitted data payload |
+| swapmgr | 0x005af990 | TOC symbol 'holding_artifact' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005afbf0 | .sendHeroUpdate__11swapManagerFv: unresolved relocation HUNK_XREF_24BIT '.__ct__14CHeroUpdateMsgFP4heroP4hero' at 0x7c |
 | swapmgr | 0x005afdf0 | TOC symbol 'chatMan' needs one nonrelocatable emitted data payload |
 | swapmgr | 0x005b08b0 | anonymous TOC literal '@4579' has 0 reviewed payload matches |

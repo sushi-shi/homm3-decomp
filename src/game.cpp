@@ -604,10 +604,10 @@ void game::calculate_production()
             crystalDragonIncome[currHero.playerOwner] = 1;
         long (&production)[NUM_RESOURCES] =
             player[currHero.playerOwner].ai.turnProductionResource;
-        if (g_heroSpecificAbilities[i].m_type == eHeroAbilityResource) {
-            if (g_heroSpecificAbilities[i].m_skill >= WOOD
-                && g_heroSpecificAbilities[i].m_skill <= GEMS)
-                ++production[g_heroSpecificAbilities[i].m_skill];
+        if (akHeroSpecificAbilities[i].m_type == eHeroAbilityResource) {
+            if (akHeroSpecificAbilities[i].m_skill >= WOOD
+                && akHeroSpecificAbilities[i].m_skill <= GEMS)
+                ++production[akHeroSpecificAbilities[i].m_skill];
         }
     }
 
@@ -6788,7 +6788,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
 
     if (this_hero) {
         const THeroSpecificAbility& ability =
-            g_heroSpecificAbilities[this_hero->id];
+            akHeroSpecificAbilities[this_hero->id];
         if (ability.m_type == eHeroAbilityCreatureUpgrade) {
             if (armyType == ability.m_creature
                 || armyType == upgradedCreatureType(ability.m_creature)

@@ -3324,7 +3324,7 @@ static int ValueOfStables(const hero* current_hero, long& move_cost)
     int value = 0;
     if (!(current_hero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         short movementValue = static_cast<short>(
-            (8 - gpGame->day) * g_stablesMovementBonus / 2);
+            (8 - gpGame->day) * stables_bonus / 2);
         if (move_cost >= movementValue) {
             move_cost -= movementValue;
             value = 50;

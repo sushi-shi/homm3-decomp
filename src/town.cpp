@@ -482,8 +482,8 @@ void town::ApplySpecialBuildingEffect(hero* townHero)
     if (townType == TOWN_CASTLE && HasBuilding(EXTRA_0_ID, false)
         && !(townHero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         townHero->flags |= hero::HERO_FLAG_VISITED_STABLES;
-        townHero->maxMobility += g_stablesMovementBonus;
-        townHero->currMobility += g_stablesMovementBonus;
+        townHero->maxMobility += stables_bonus;
+        townHero->currMobility += stables_bonus;
         if (gpGame->IsLocalHuman(townHero->playerOwner))
             NormalDialog((*g_generalText)[GENERAL_TEXT_STABLES_VISIT], // Stables
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,

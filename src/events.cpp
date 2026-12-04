@@ -3359,8 +3359,8 @@ void advManager::DoEventStables(hero* current_hero, NewmapCell* cell,
 
     if (!(current_hero->flags & hero::HERO_FLAG_VISITED_STABLES)) {
         current_hero->flags |= hero::HERO_FLAG_VISITED_STABLES;
-        current_hero->maxMobility += g_stablesMovementBonus;
-        current_hero->currMobility += g_stablesMovementBonus;
+        current_hero->maxMobility += stables_bonus;
+        current_hero->currMobility += stables_bonus;
         if (human_player)
             advWindow->UpdateHeroLocators(-1, true, true);
         granted = STABLES_MOVEMENT;

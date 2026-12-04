@@ -244,7 +244,7 @@ extern int castleOpen;
 // visit as `(8 - dayOfWeek) * this / 2`; hero::GetMobility adds it on the
 // flag-bit-1 arm. The ballist.txt parser (0x4d7240) loads it with five
 // siblings at 0x698afc..0x698b0c; its definition is hero.cpp's.
-extern int g_stablesMovementBonus;
+extern int stables_bonus;
 
 // Data members carry their Dreamcast CodeView spellings (the four complete
 // hero records 0x1a6e/0x4d63/0x6311/0x71dc). The retail-only members
@@ -1252,7 +1252,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded,
 // and every artifact-drag path treats the pair as one artifact record.
 // The second is the selected army slot used by the hero-screen message
 // paths. Both spellings are role-derived because no retail symbols survive.
-extern type_artifact g_heroScreenDraggedArtifact;
+extern type_artifact holding_artifact;
 extern int giHeroScreenSrcIndex;
 extern hero* g_currentHero;
 // HeroView stores GetLocalPlayer()->FindHero(gpCurrentHero->id) here before
@@ -1262,7 +1262,7 @@ extern int g_heroScreenHeroPosition;
 // straight into this cell). SetupHeroView reads it as the "dismiss button
 // stays dead" latch, a full DWORD. The name is role-derived from
 // HeroView's own parameter and is PROVISIONAL.
-extern int g_heroScreenNoDismiss;
+extern int gbNoDismiss;
 // HeroView's FIRST argument, stashed on entry beside the one above
 // (0x4e1805 stores ECX straight into this cell). Role-derived from that
 // parameter and PROVISIONAL for the same reason.
@@ -1324,7 +1324,7 @@ public:
         MANA_ICON_ID = 0x78,
         FORMATION_LOOSE_ID = 0x7a, FORMATION_TIGHT_ID = 0x7c,
         TACTICS_ID = 0x7e,
-        // The split button: its deselect arm arms g_heroScreenArmyStripLive,
+        // The split button: its deselect arm arms divideStatus,
         // under which an army-slot click splits the selected stack.
         SPLIT_ID = 0x7f,
         QUEST_LOG_ID = 0x80,
@@ -1373,12 +1373,12 @@ SIZE(THeroScreenWindow, 0x68);
 // broadcasts through it - 49 retail references, all inside hero.obj's
 // hero-screen block plus hero::hero's clear. Spelling role-derived; no
 // public symbol survives for it.
-extern THeroScreenWindow* g_heroScreenWindow;
+extern THeroScreenWindow* heroWin;
 // Retail 0x698a44, the hero screen's "army strip is live" flag. HeroView
 // clears it on entry; the army repaint at 0x4d97f0 uses it three ways -
 // it decides whether an EMPTY slot's widget is drawn at all, and it
 // gates both selection-highlight arms of an occupied slot. Role
 // inferred from those three reads.
-extern int g_heroScreenArmyStripLive;
+extern int divideStatus;
 
 #endif  /* HOMM3_HERO_H */

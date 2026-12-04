@@ -1560,7 +1560,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
 
             case OVERVIEW_HERO_SPECIALTY_ID:
                 strcpy(gText,
-                       g_heroSpecificAbilities[currHero->id].m_longText);
+                       akHeroSpecificAbilities[currHero->id].m_longText);
                 NormalDialog(
                     gText,
                     bRightMouse ? hero::PRIMARY_STAT_QUICK_DIALOG_TYPE

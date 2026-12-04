@@ -56,7 +56,7 @@ mac_section = 1
 mac_offset = 0x44c08
 mac_size = 16
 sha256 = "9765073a388a5c1a4b1c678adde5d165f584c549f6dcf69dd0aa971f9475c916"
-evidence = "Mac get_skill_award loads TOC 1+0x2648 -> four live 32-bit school IDs 14,15,16,17 at 1+0x44c08, matching the source-owned initialized g_magicSchools table in order."
+evidence = "Mac get_skill_award loads TOC 1+0x2648 -> four live 32-bit school IDs 14,15,16,17 at 1+0x44c08, matching the source-owned initialized schools table in order."
 
 [[data]]
 retail_va = 0x00660b6c
