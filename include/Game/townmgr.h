@@ -884,6 +884,9 @@ public:
     // Main's two keyboard sites give no garrison window; the forwarding body
     // is inferred from them. Every function of the twelve units that include
     // this header keeps its bytes with it.
+    // The DC declaration survives, but no body source location does.
+    // Header ownership is provisional; no source order is claimed.
+    // @dc-declaration-only: 0x1baf
     void DoCommand(int inCommand, unsigned char isGarrison)
     {
         DoCommand(inCommand, isGarrison, NULL);

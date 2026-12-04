@@ -112,6 +112,9 @@ public:
     // and emits no body for it. combatManager::UpdateCombatArea's extent
     // overload is its caller here; every function of the 84 units that
     // include this header keeps its bytes with it.
+    // The DC declaration survives, but no body source location does.
+    // Header ownership is provisional; no source order is claimed.
+    // @dc-declaration-only: 0x1889
     void UpdateScreen(const SLimitData& limits)
     {
         UpdateScreen(limits.iMinX, limits.iMinY, limits.Width(), limits.Height());
