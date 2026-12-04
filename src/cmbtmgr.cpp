@@ -1270,8 +1270,8 @@ MAC_ADDRESS(0x06fbfc, 0x108)
 void combatManager::GenerateMap()
 {
     int y;
-    for (y = 0; y < 11; y++) {
-        for (int x = 0; x < 17; x++) {
+    for (y = 0; y < COMBAT_GRID_ROW_COUNT; y++) {
+        for (int x = 0; x < COMBAT_GRID_COLUMN_COUNT; x++) {
             hexcell* tcell = &GetCell(x, y);
             tcell->refX = static_cast<short>(
                 x * 44 + (RowIsOdd(y) ? 22 : 44) + 14);
@@ -1439,7 +1439,7 @@ int combatManager::GetGridIndex(int x, int y) const
             }
         }
     }
-    if (row < 0 || row >= 11 || col < 0 || col >= 17)
+    if (row < 0 || row >= COMBAT_GRID_ROW_COUNT || col < 0 || col >= COMBAT_GRID_COLUMN_COUNT)
         return -1;
     return GetHexIndex(col, row);
 }
@@ -2212,7 +2212,7 @@ void combatManager::SetupAndLoadObstacles()
             wallLevel[12]++;
         }
 
-        for (int row = 0; row < 11; row++)
+        for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++)
             cell[wallCell[row]].attributes |= hexcell::IS_BLOCKED;
 
         // A Tower's moat is a minefield. Row 5 is the gate hex and is
@@ -2221,7 +2221,7 @@ void combatManager::SetupAndLoadObstacles()
         // hero's Land Mine would do.
         if (fortificationLevel >= eFortificationCitadel
                 && combatTown->townType == TOWN_TOWER) {
-            for (int row = 0; row < 11; row++) {
+            for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
                 if (row == DRAWBRIDGE_HEX_Y)
                     continue;
                 int hex = moatCell[row];
@@ -2752,7 +2752,7 @@ bool combatManager::InLineOfSight(int sourceIndex, int destIndex) const
             if (iDoorStatus == DOOR_UP)
                 return false;
         } else {
-            for (int wall = 0; wall < 11; wall++) {
+            for (int wall = 0; wall < COMBAT_GRID_ROW_COUNT; wall++) {
                 if (hex == wallCell[wall]) {
                     if (cell[wallCell[wall]].attributes & hexcell::IS_BLOCKED)
                         return false;
@@ -3644,7 +3644,7 @@ MAC_ADDRESS(0x0764c4, 0xd4)
 bool combatManager::IsInMoat(int hex, int* index)
 {
     if (bMoatOn) {
-        for (int row = 0; row < 11; row++) {
+        for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
             if (moatCell[row] == hex
                     && (iDoorStatus == DOOR_UP
                         || hex != COMBAT_HEX_GATE_MOAT)) {
@@ -3654,7 +3654,7 @@ bool combatManager::IsInMoat(int hex, int* index)
             }
         }
         if (combatTown->townType == TOWN_FORTRESS) {
-            for (int row = 0; row < 11; row++) {
+            for (int row = 0; row < COMBAT_GRID_ROW_COUNT; row++) {
                 if (moat2Cell[row] == hex
                         && (iDoorStatus == DOOR_UP
                             || hex != COMBAT_HEX_OUTER_MOAT)) {

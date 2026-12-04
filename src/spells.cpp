@@ -2665,7 +2665,7 @@ long combatManager::point_to_hex(tagPOINT point)
     long col = (point.x + point.y + 1) / 2;
     long row = point.y - point.x;
     if (col > 0 && col < COMBAT_GRID_LAST_COLUMN && row >= 0
-            && row < COMBAT_GRID_CELLS / COMBAT_GRID_ROW_STRIDE)
+            && row < COMBAT_GRID_ROW_COUNT)
         return GetHexIndex(col, row);
     return -1;
 }

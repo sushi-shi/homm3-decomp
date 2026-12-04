@@ -51,6 +51,7 @@ enum ECombatWallDrawingConstants {
 enum ECombatGridDimensions {
     // The same geometry cmbtmgr.h's ECombatGrid names.
     COMBAT_GRID_COLUMN_COUNT = COMBAT_GRID_ROW_STRIDE,
+    COMBAT_GRID_ROW_COUNT = COMBAT_GRID_CELLS / COMBAT_GRID_ROW_STRIDE,
     COMBAT_GRID_RIGHT_BORDER_COLUMN = COMBAT_GRID_LAST_COLUMN,
     COMBAT_GRID_HEX_COUNT = COMBAT_GRID_CELLS
 };
