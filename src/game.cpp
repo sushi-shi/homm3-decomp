@@ -5258,112 +5258,77 @@ DC_ADDRESS(0x0adf38, 0x67a)
 MAC_ADDRESS(0x0d9320, 0x588)
 int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
 {
-    char charBuffer;
-
-    infile->read(&charBuffer, sizeof(charBuffer));
-    m_victoryCondition.AllowNormalVictory = charBuffer != 0;
-    infile->read(&charBuffer, sizeof(charBuffer));
-    m_victoryCondition.AppliesToComputer = charBuffer != 0;
+    m_victoryCondition.AllowNormalVictory = readValue<char>(infile) != 0;
+    m_victoryCondition.AppliesToComputer = readValue<char>(infile) != 0;
 
     switch (type) {
     case eVCAquireArtifact: {
         if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-            int intBuffer;
-            infile->read(&intBuffer, sizeof(char));
             m_victoryCondition.ArtifactNum =
-                static_cast<TArtifact>(intBuffer & 0xff); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(readValue<unsigned char>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         } else {
-            short shortBuffer;
-            infile->read(&shortBuffer, sizeof(shortBuffer));
             m_victoryCondition.ArtifactNum =
-                static_cast<TArtifact>(shortBuffer); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+                static_cast<TArtifact>(readLittleEndianValue<short>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         }
         break;
     }
 
     case eVCAccumulateCreature: {
         if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-            int intBuffer;
-            infile->read(&intBuffer, sizeof(char));
-            m_victoryCondition.CreatureType = TCreatureType(intBuffer & 0xff);
+            m_victoryCondition.CreatureType = TCreatureType(readValue<unsigned char>(infile));
         } else {
-            short shortBuffer;
-            infile->read(&shortBuffer, sizeof(shortBuffer));
-            m_victoryCondition.CreatureType = TCreatureType(shortBuffer);
+            m_victoryCondition.CreatureType = TCreatureType(readLittleEndianValue<short>(infile));
         }
-        m_victoryCondition.NumCreatures = readValue<int>(infile);
+        m_victoryCondition.NumCreatures = readLittleEndianValue<int>(infile);
         break;
     }
 
     case eVCAccumulateResource: {
         m_victoryCondition.ResourceType = readValue<char>(infile);
-        m_victoryCondition.NumResources = readValue<int>(infile);
+        m_victoryCondition.NumResources = readLittleEndianValue<int>(infile);
         break;
     }
 
     case eVCUpgradeTown: {
-        // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: 99.08)
-        {
-            int intBuffer;
-            infile->read(&intBuffer, sizeof(char));
-            m_victoryCondition.TownX = intBuffer & 0xff;
-            infile->read(&intBuffer, sizeof(char));
-            m_victoryCondition.TownY = intBuffer & 0xff;
-            infile->read(&intBuffer, sizeof(char));
-            m_victoryCondition.TownZ = intBuffer & 0xff;
-        }
+        m_victoryCondition.TownX = readValue<unsigned char>(infile);
+        m_victoryCondition.TownY = readValue<unsigned char>(infile);
+        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
         m_victoryCondition.HallLevel = readValue<char>(infile);
         m_victoryCondition.CastleLevel = readValue<char>(infile);
         break;
     }
 
     case eVCBuildHolyGrailStruct: {
-        int intBuffer;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownX = intBuffer & 0xff;
+        m_victoryCondition.TownX = readValue<unsigned char>(infile);
         if (m_victoryCondition.TownX == g_savedMapCoordinateNone)
             m_victoryCondition.TownX = -1;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownY = intBuffer & 0xff;
+        m_victoryCondition.TownY = readValue<unsigned char>(infile);
         if (m_victoryCondition.TownY == g_savedMapCoordinateNone)
             m_victoryCondition.TownY = -1;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownZ = intBuffer & 0xff;
+        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
         if (m_victoryCondition.TownZ == g_savedMapCoordinateNone)
             m_victoryCondition.TownZ = -1;
         break;
     }
 
     case eVCDefeatHero: {
-        int intBuffer;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.HeroX = intBuffer & 0xff;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.HeroY = intBuffer & 0xff;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.HeroZ = intBuffer & 0xff;
+        m_victoryCondition.HeroX = readValue<unsigned char>(infile);
+        m_victoryCondition.HeroY = readValue<unsigned char>(infile);
+        m_victoryCondition.HeroZ = readValue<unsigned char>(infile);
         break;
     }
 
     case eVCCaptureTown: {
-        int intBuffer;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownX = intBuffer & 0xff;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownY = intBuffer & 0xff;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownZ = intBuffer & 0xff;
+        m_victoryCondition.TownX = readValue<unsigned char>(infile);
+        m_victoryCondition.TownY = readValue<unsigned char>(infile);
+        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
         break;
     }
 
     case eVCDefeatMonster: {
-        int intBuffer;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.MonsterX = intBuffer & 0xff;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.MonsterY = intBuffer & 0xff;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.MonsterZ = intBuffer & 0xff;
+        m_victoryCondition.MonsterX = readValue<unsigned char>(infile);
+        m_victoryCondition.MonsterY = readValue<unsigned char>(infile);
+        m_victoryCondition.MonsterZ = readValue<unsigned char>(infile);
         break;
     }
 
@@ -5373,23 +5338,16 @@ int NewSMapHeader::readVictoryCondition(char type, TAbstractFile* infile)
         break;
 
     case eVCSurviveTime: {
-        int intBuffer;
-        infile->read(&intBuffer, sizeof(intBuffer));
-        m_victoryCondition.m_numDays = intBuffer;
+        m_victoryCondition.m_numDays = readLittleEndianValue<int>(infile);
         break;
     }
 
     case eVCTransportArtifact: {
-        int intBuffer;
-        infile->read(&intBuffer, sizeof(char));
         m_victoryCondition.ArtifactNum =
-            static_cast<TArtifact>(intBuffer & 0xff); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownX = intBuffer & 0xff;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownY = intBuffer & 0xff;
-        infile->read(&intBuffer, sizeof(char));
-        m_victoryCondition.TownZ = intBuffer & 0xff;
+            static_cast<TArtifact>(readValue<unsigned char>(infile)); /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
+        m_victoryCondition.TownX = readValue<unsigned char>(infile);
+        m_victoryCondition.TownY = readValue<unsigned char>(infile);
+        m_victoryCondition.TownZ = readValue<unsigned char>(infile);
         break;
     }
     }

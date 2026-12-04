@@ -236,11 +236,8 @@ void type_quest::save(TAbstractFile* file)
 {
     writeValue<unsigned char>(file, m_seerHut);
     writeValue<unsigned char>(file, static_cast<unsigned char>(m_textVariant));
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal: type_quest::save 99.22, the derived quest writers that inline it 97.69..99.49)
-    {
-        int extra = m_limit;
-        writeLittleEndianValue(file, extra);
-    }
+    int deadline = m_limit;
+    writeLittleEndianValue(file, deadline);
     writeText(file, m_proposalText);
     writeText(file, m_progressText);
     writeText(file, m_completionText);

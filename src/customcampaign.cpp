@@ -3201,53 +3201,40 @@ void SCampaign::save(TAbstractFile* outfile)
     writeValue<char>(outfile, m_crossoverArrayIndex);
     writeValue<char>(outfile, briefing_choice);
 
-    writeValue<int>(outfile, CampaignFilename.length());
+    writeLittleEndianValue<int>(outfile, CampaignFilename.length());
     outfile->write(CampaignFilename.c_str(), CampaignFilename.length());
     outfile->write(bCampaignCompleted, sizeof(bCampaignCompleted));
 
     writeValue<char>(outfile, m_mapScores.size());
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal of the four save scopes: 99.95)
-    {
-        for (index = 0; index < m_mapScores.size();
-             ++index) {
-            m_mapScores[index].write(outfile);
-        }
+    for (index = 0; index < m_mapScores.size();
+         ++index) {
+        m_mapScores[index].write(outfile);
     }
 
     writeValue<char>(outfile, carryover_pool.size());
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal of the four save scopes: 99.95)
-    {
-        for (index = 0; index < carryover_pool.size(); ++index) {
-            std::vector<hero>& heroPool = getCrossoverHeroes(index);
-            writeValue<char>(outfile, heroPool.size());
+    for (index = 0; index < carryover_pool.size(); ++index) {
+        std::vector<hero>& heroPool = getCrossoverHeroes(index);
+        writeValue<char>(outfile, heroPool.size());
 
-            for (unsigned int whichHero = 0;
-                 whichHero < heroPool.size(); ++whichHero)
-                heroPool[whichHero].save(outfile);
+        for (unsigned int whichHero = 0;
+             whichHero < heroPool.size(); ++whichHero)
+            heroPool[whichHero].save(outfile);
 
-            std::vector<type_artifact>& artifactPool = getCrossoverArtifacts(index);
-            // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal of the four save scopes: 99.95)
-            {
-                int intBuffer = artifactPool.size();
-                outfile->write(&intBuffer, 2);
-            }
-            for (unsigned int whichArtifact = 0;
-                 whichArtifact < artifactPool.size(); ++whichArtifact) {
-                writeValue<short>(
-                    outfile, artifactPool[whichArtifact].type);
-                writeValue<short>(outfile, artifactPool[whichArtifact].spell);
-            }
+        std::vector<type_artifact>& artifactPool = getCrossoverArtifacts(index);
+        writeLittleEndianValue<unsigned short>(outfile, artifactPool.size());
+        for (unsigned int whichArtifact = 0;
+             whichArtifact < artifactPool.size(); ++whichArtifact) {
+            writeLittleEndianValue<short>(
+                outfile, artifactPool[whichArtifact].type);
+            writeLittleEndianValue<short>(outfile, artifactPool[whichArtifact].spell);
         }
     }
 
     writeValue<char>(outfile, assigned_carryover.size());
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (removal of the four save scopes: 99.95)
-    {
-        for (index = 0; index < assigned_carryover.size();
-             ++index) {
-            writeValue<short>(
-                outfile, static_cast<short>(assigned_carryover[index]));
-        }
+    for (index = 0; index < assigned_carryover.size();
+         ++index) {
+        writeLittleEndianValue<short>(
+            outfile, static_cast<short>(assigned_carryover[index]));
     }
 }
 

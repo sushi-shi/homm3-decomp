@@ -158,3 +158,13 @@ byte and returns its read count. Mac 0x1698f8 and 0x169948 load separate
 byte slots in that order. Its score rises from 96.11% to 97.78%. The map
 reader reaches 100% on Mac (98.44% previously). Windows retains an exact
 map reader and measures 94.14% for the savegame reader.
+
+Six further staging scopes were removed from the victory reader, campaign
+writer and base quest writer. Mac 0x0d951c..0x0d9568 reads the three town
+coordinates into separate byte slots. The victory-condition formats with
+larger scalar fields use `lhbrx` or `lwbrx`. Windows remains 100% with
+the typed readers. The campaign writer stores its filename length with
+`stwbrx` at 0x099734 and its four 16-bit field sites with `sthbrx`.
+The corresponding little-endian writes measure 99.99% on Windows.
+The base quest writer still stages its deadline, with Windows at 99.22%.
+Its derived callers retain their banked MAX.
