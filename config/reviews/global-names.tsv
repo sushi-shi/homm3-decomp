@@ -1,6 +1,6 @@
 # Lane N's global-name census (h3-editor-link build/names-n/census.tsv, 2026-12-04): each project-named
 # g_ global's status against its native counterpart. homm3 debt splits the project-named-globals row by it.
-name	status	dc_name
+name	status	dc_name	evidence
 g_aiSleepHotkeys	no-compatible-dc-ref	
 g_soundVolumes	no-compatible-dc-ref	
 g_scrollSpeedInc	proven	akScrollSpeedInc
@@ -232,15 +232,15 @@ g_lastAdventureHover	no-compatible-dc-ref
 g_aszElevationIcons	no-compatible-dc-ref	
 g_aszSleepIcons	no-compatible-dc-ref	
 g_lastImHoverId	no-compatible-dc-ref	
-g_advCachedGraphicNames	ambiguous	
-g_groundTilesetNames	ambiguous	
-g_riverTilesetNames	ambiguous	
-g_roadTilesetNames	ambiguous	
-g_cursorIconNames	ambiguous	
-g_flagIconNames	ambiguous	
+g_advCachedGraphicNames	proven	CachedResourceFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
+g_groundTilesetNames	proven	TerrainFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
+g_riverTilesetNames	proven	RiverFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
+g_roadTilesetNames	proven	RoadFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
+g_cursorIconNames	proven	cursorFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
+g_flagIconNames	proven	flagFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
 g_boatFlagIconNames	no-compatible-dc-ref	
-g_boatIconNames	ambiguous	
-g_boatFrothIconNames	ambiguous	
+g_boatIconNames	proven	boatIconFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
+g_boatFrothIconNames	proven	boatFrothFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
 g_unnamed65f688	no-native-counterpart	
 g_unnamed65f68c	no-native-counterpart	
 g_completeDrawFpsFrame	no-compatible-dc-ref	
@@ -293,7 +293,7 @@ g_campaignMovieTraitsImp	no-native-counterpart
 g_campaignMovieTraits	no-native-counterpart	
 g_campaignMusicCues	no-native-counterpart	
 g_campaignMusicTraits	no-native-counterpart	
-g_campaignPreviews	ambiguous	
+g_campaignPreviews	proven	CampaignSmacks	The campaign selector reads CampaignSmacks records. DC 0x1bc104 and Windows 0x66c498 begin with the same campaign IDs in order, and both constructors index the table per campaign.
 g_lastCampaignHoverId	no-compatible-dc-ref	
 g_campaignFileNames	no-native-counterpart	
 g_townSpecStructScreen	no-compatible-dc-ref	
@@ -306,15 +306,15 @@ g_campaignBuildingIconNames	no-native-counterpart
 g_campaignVideoSounds	no-native-counterpart	
 g_recordCreators	proven	create_funcs
 g_masteryTerrainCost	proven	magic_costs
-g_resourceObjectDefs	ambiguous	
+g_resourceObjectDefs	proven	gResourceSpriteFilenames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
 g_artifactObjectDefFormat	proven	?gArtifactSpritePrefix@@3PBDB
 g_mineProduction	proven	mine_production
 g_productionHandicap	proven	handicap
 g_neutralTownLevelWeights	proven	level_weight
 g_tutorialStartingResources	proven	tutorial_resources
-g_townVillageObjectDefs	ambiguous	
-g_townFortObjectDefs	ambiguous	
-g_townCapitolObjectDefs	ambiguous	
+g_townVillageObjectDefs	proven	gTownSpriteNames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
+g_townFortObjectDefs	proven	gCastleSpriteNames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
+g_townCapitolObjectDefs	proven	gCapitolSpriteNames	Same ordered filenames in the Windows and named Dreamcast pointer tables. Complete's extra towns and hero classes follow the shared prefix.
 g_gameTypeBackgrounds	proven	?NewLoadPic@@3PAPADA
 g_lastImHoverId	no-compatible-dc-ref	
 g_heroSpecificAbilitiesImp	no-compatible-dc-ref	
@@ -442,11 +442,11 @@ g_soloPos	proven	?giSoloPos@@3HA
 g_completeDrawFpsLastTime	no-compatible-dc-ref	
 g_advMapViewLimits	proven	?mapLimits@advManager@@2USLimitData@@B
 g_saveGameSuffix	proven	?suffix@@3PADA
-g_globalInfoFlagNames	ambiguous	
+g_globalInfoFlagNames	proven	gExtraInfoText	The ExtraInfoText resource supplies the indexed char* rows stored in gExtraInfoText by advManager initialization.
 g_completeDrawFpsText	no-compatible-dc-ref	
 g_creatureGenerator1Text	proven	?CreatureGenerator_1_Names@@3PBVTTextResource@@B
 g_creatureGenerator4RolloverNames	proven	?gCreatureGenerator4Names@@3PAPBDA
-g_extraInfoText	no-compatible-dc-ref	
+g_extraInfoText	proven	ExtraInfoText	The ExtraInfoText resource supplies the indexed char* rows stored in gExtraInfoText by advManager initialization.
 g_completeDrawFpsTimes	no-compatible-dc-ref	
 g_creatureGenerator1RolloverNames	proven	?gCreatureGenerator1Names@@3PAPBDA
 g_creatureGenerator4Text	proven	?CreatureGenerator_4_Names@@3PBVTTextResource@@B
@@ -471,8 +471,8 @@ g_binkSound	no-compatible-dc-ref
 g_playingBinkActive	no-compatible-dc-ref	
 g_leftRightSave	no-compatible-dc-ref	
 g_campaignBriefFlashTime	proven	flashTime
-g_campaignBriefPlayerSlot	ambiguous	
-g_campaignBriefReady	ambiguous	
+g_campaignBriefPlayerSlot	proven	playerSlot	UpdateAllyEnemyFlags uses playerSlot when testing teams. Its currentTerritory indexes the scenario separately.
+g_campaignBriefReady	proven	bSetupFlash	Both campaign constructors set the latch after Select and SetPointer; CampaignBriefHandler tests and clears it to initialize the flash timer.
 g_campaignBriefViewFromGame	ambiguous	
 g_campaignBriefFlashLeft	ambiguous	
 g_campaignWindow	ambiguous	
@@ -505,7 +505,7 @@ g_randomTownNames	no-compatible-dc-ref
 g_randomTavernText	no-compatible-dc-ref	
 g_gameTypeWindow	no-compatible-dc-ref	
 g_heroScreenArmyStripLive	proven	?divideStatus@@3HA
-g_heroScreenHeroId	ambiguous	
+g_heroScreenHeroId	proven	iOrigHeroViewID	HeroView stores the entry hero ID into iOrigHeroViewID before initializing holding_artifact. The player roster index is computed later by FindHero.
 g_ballisticsTraits	no-compatible-dc-ref	
 g_heroScreenWindow	proven	?heroWin@@3PAVTHeroScreenWindow@@A
 g_heroScreenHeroPosition	ambiguous	
@@ -560,7 +560,7 @@ g_waterSlotTraits	no-native-counterpart
 g_swampSlotTraits	no-native-counterpart	
 g_dirtSlotTraits	no-native-counterpart	
 g_sandSlotTraits	no-native-counterpart	
-g_overviewItemCounts	ambiguous	
+g_overviewItemCounts	proven	giOverviewItems	Overview keeps its hero count in giOverviewItems[0] and its town count in giOverviewItems[1]. The separately indexed hero roster contains IDs.
 g_overviewBackpackStart	no-compatible-dc-ref	
 g_lastDynamicTop	proven	?iLastDynamicTop@@3HA
 g_overviewSlider	no-compatible-dc-ref	
@@ -611,14 +611,14 @@ g_seerHutTextA	no-compatible-dc-ref
 g_seerHutTextB	no-compatible-dc-ref	
 g_seerHutNames	no-compatible-dc-ref	
 g_seerHutNameList	no-compatible-dc-ref	
-g_turnDurationTextResource	no-compatible-dc-ref	
+g_turnDurationTextResource	proven	TurnDurationText	The duration loader populates eleven TurnDurations rows from TurnDurationText; both are named native objects.
 g_startingHeroOverrides	proven	?playerHeroFaces@@3PAW4THeroID@@A
-g_turnDurationText	ambiguous	
-g_victoryConditionDesc	no-compatible-dc-ref	
+g_turnDurationText	proven	TurnDurations	The duration loader populates eleven TurnDurations rows from TurnDurationText; both are named native objects.
+g_victoryConditionDesc	proven	VictoryText	The selected-scenario initialization copies text-resource rows: LCDescriptions supplies LossText and VCDescriptions supplies VictoryText.
 g_singleSelectionWindow	ambiguous	
-g_lossConditionText	ambiguous	
+g_lossConditionText	proven	LCDescriptions	The selected-scenario initialization copies text-resource rows: LCDescriptions supplies LossText and VCDescriptions supplies VictoryText.
 g_newMapStartingBonus	proven	?ArtifactGoldResource@@3PAHA
-g_lossConditionDesc	no-compatible-dc-ref	
+g_lossConditionDesc	proven	LossText	The selected-scenario initialization copies text-resource rows: LCDescriptions supplies LossText and VCDescriptions supplies VictoryText.
 g_victoryConditionText	proven	?VCDescriptions@@3PBVTTextResource@@B
 g_saveGameName	proven	?saved_game_filename@@3PADA
 g_selectionCampaignMode	ambiguous	
@@ -681,13 +681,13 @@ g_moraleInfo	proven	?cMoraleInfo@@3PAPBDA
 g_campaignRegionNamesResource	proven	?CampaignRegionNames@@3PBVTSpreadsheetResource@@B
 g_castleInfo	proven	?cCastleInfo@@3PAPBDA
 g_directions	proven	?cDirections@@3PAPBDA
-g_campaignDialog	ambiguous	
+g_campaignDialog	proven	cCampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.
 g_rumourTerrainDescriptions	proven	?cRumourTerrainDescriptions@@3PAPBDA
 g_generalText	proven	?GameText@@3PBVTTextResource@@B
 g_moatDamageMessages	ambiguous	
 g_townCommand	proven	?cTownCommand@@3PAPBDA
 g_tavernInfo	proven	?cTavernInfo@@3PAPBDA
-g_campaignDialogResource	no-compatible-dc-ref	
+g_campaignDialogResource	proven	CampaignDialog	SetupText stores column 1 of CampaignDialog rows in cCampaignDialog, matching the native spreadsheet pointer and string-pointer array.
 g_hallText	no-compatible-dc-ref	
 g_mineEventTextResource	proven	?mine_event_text@@3PBVTTextResource@@B
 g_specialBuildingText	no-compatible-dc-ref	
@@ -703,7 +703,7 @@ g_hallInfo	proven	?cHallInfo@@3PAPBDA
 g_creditsText	no-compatible-dc-ref	
 g_helpText	no-compatible-dc-ref	
 g_playerColors	no-compatible-dc-ref	
-g_borderColorNames	ambiguous	
+g_borderColorNames	proven	gBorderGuardColors	The tent-color resource fills eight rows. Paired adventure border-guard and keymaster-tent paths index gBorderGuardColors with the object color.
 g_ovText	no-compatible-dc-ref	
 g_castleText	no-compatible-dc-ref	
 g_terrainNamesResource	proven	?TerrainNames@@3PBVTTextResource@@B
@@ -756,26 +756,26 @@ g_marketSource	no-compatible-dc-ref
 g_sellArtWindow	no-compatible-dc-ref	
 g_rightSelection	no-compatible-dc-ref	
 g_buyWindow	no-compatible-dc-ref	
-g_viewMines	ambiguous	
+g_viewMines	proven	iVWMines	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.
 g_vwTerrains	proven	?iVWTerrains@@3_NA
-g_viewResources	ambiguous	
+g_viewResources	proven	iVWResources	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.
 g_viewHalfHeight	proven	?iVWCenterOffsetH@@3HA
 g_viewHalfWidth	proven	?iVWCenterOffsetW@@3HA
-g_viewArtifacts	ambiguous	
+g_viewArtifacts	proven	iVWArtifacts	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.
 g_vwLevel	no-native-counterpart	
-g_viewTowns	ambiguous	
+g_viewTowns	proven	iVWTowns	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.
 g_vwCenterOffsetW	no-compatible-dc-ref	
 g_vwCenterOffsetH	no-compatible-dc-ref	
-g_viewHeroes	ambiguous	
+g_viewHeroes	proven	iVWHeroes	The View Earth and View Air mastery arms set the corresponding named Dreamcast flags; the radar and per-object render arms consume the same flags in Windows.
 g_inViewWorld	proven	?gbInViewWorld@@3HA
 g_systemPalette	proven	?gGamePalette@@3PAVTPalette16@@A
 g_winGraphBusy	no-compatible-dc-ref	
 g_directDraw	proven	?lpDD@@3PAUIDirectDraw4@@A
-g_ddsPrimary	ambiguous	
-g_ddsBack	ambiguous	
-g_ddsMouseSurface	ambiguous	
-g_ddsMouseSaveSurface	ambiguous	
-g_ddsMouseScratchSurface	ambiguous	
+g_ddsPrimary	proven	lpFrontBuffer	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
+g_ddsBack	proven	lpBackBuffer	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
+g_ddsMouseSurface	proven	MouseSurface	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
+g_ddsMouseSaveSurface	proven	SaveMouseSurface	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
+g_ddsMouseScratchSurface	proven	MouseWorkSurface	DirectDraw front/back presentation and the color-keyed cursor, saved background and scratch-blit paths match the distinct roles and relative order of the native surface pointers.
 g_ddClipper	no-compatible-dc-ref	
 g_inDirectDrawError	proven	__inside__
 g_dialogNestCount	no-compatible-dc-ref	

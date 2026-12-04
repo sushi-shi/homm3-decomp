@@ -150,8 +150,8 @@ DATA(0x00699260) extern mouseManager* gpMouseManager;
 
 // The three DirectDraw surfaces owned and loaded by mousemgr.cpp. The
 // wingraph lifecycle releases the same cells during graphics shutdown.
-extern IDirectDrawSurface* g_ddsMouseSurface;         // 0x6aacc4
-extern IDirectDrawSurface* g_ddsMouseSaveSurface;     // 0x6aacc8
-extern IDirectDrawSurface* g_ddsMouseScratchSurface;  // 0x6aaccc
+extern IDirectDrawSurface* MouseSurface;         // 0x6aacc4
+extern IDirectDrawSurface* SaveMouseSurface;     // 0x6aacc8
+extern IDirectDrawSurface* MouseWorkSurface;  // 0x6aaccc
 
 #endif  /* HOMM3_MOUSEMGR_H */

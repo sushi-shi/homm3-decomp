@@ -286,7 +286,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         font::HEADING_HIGHLIGHT, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
     Widgets.push_back(new textWidget(
-        253, 550, 134, 18, g_turnDurationText[gpGame->sSetup.turnDuration],
+        253, 550, 134, 18, TurnDurations[gpGame->sSetup.turnDuration],
         "smalfont.fnt", font::WHITE, -1,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 

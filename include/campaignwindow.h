@@ -18,8 +18,8 @@ public:
     // Widget ids, byte-proven by the handler: the seven preview rows it
     // sweeps live at 101..107, and the campaign selector answers 108..127 -
     // twenty campaigns, exactly the twenty 0x50-byte rows of
-    // g_campaignPreviews (the handler's `lea edi,[edi+4*edi-0x21c]; shl
-    // edi,4` is &g_campaignPreviews[id - 108]).
+    // CampaignSmacks (the handler's `lea edi,[edi+4*edi-0x21c]; shl
+    // edi,4` is &CampaignSmacks[id - 108]).
     // The three plates and the backdrop all answer 100, and the
     // per-campaign completion check marks answer 128..134 - the
     // constructor's `i - firstCampaign + 0x80`, one per visible row.
@@ -138,7 +138,7 @@ struct SCampaignPreview {
     BinkManager::BinkManagerStruct m_binkState;
 };
 SIZE(SCampaignPreview, 0x50);
-extern SCampaignPreview g_campaignPreviews[20];
+extern SCampaignPreview CampaignSmacks[20];
 
 extern THelpText gCampaignWindowHelp[24];
 

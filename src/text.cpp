@@ -50,7 +50,7 @@ DATA(0x006a5c28)
 const char* cCastleInfo[7];
 
 DATA(0x006a5cc0)
-const char* g_campaignDialog[24];
+const char* cCampaignDialog[24];
 
 DATA(0x006a5d4c)
 const char* gAbbSecondarySkillLevels[3];
@@ -68,7 +68,7 @@ DATA(0x006a5e40)
 const char* cTavernInfo[8];
 
 DATA(0x006a5e60)
-TSpreadsheetResource* g_campaignDialogResource;
+TSpreadsheetResource* CampaignDialog;
 
 // The seerhut consumer also identifies retail 0x006a5e64; this definition
 // owns the full eight-pointer table, including the spare final cell.
@@ -141,7 +141,7 @@ DATA(0x006a751c)
 TTextResource* g_playerColors;
 
 DATA(0x006a7520)
-const char* g_borderColorNames[8];
+const char* gBorderGuardColors[8];
 
 DATA(0x006a7550)
 TTextResource* g_ovText;
@@ -767,12 +767,12 @@ DC_ADDRESS(0x161a50, 0x54)
 MAC_ADDRESS(0x1ae534, 0xa8)
 bool InitializeCampaignDialogText()
 {
-    g_campaignDialogResource = ResourceManager::GetSpreadsheet(
+    CampaignDialog = ResourceManager::GetSpreadsheet(
         DATA_COMPGEN(0x00688758, campaignDialogName, "CampDiag.txt"));
-    if (!g_campaignDialogResource)
+    if (!CampaignDialog)
         return false;
     for (int i = 0; i < 24; i++)
-        g_campaignDialog[i] = g_campaignDialogResource->GetRow(i)[1];
+        cCampaignDialog[i] = CampaignDialog->GetRow(i)[1];
     return true;
 }
 
@@ -799,7 +799,7 @@ unsigned char initializeTentColorText()
     if (!g_tentColorText)
         return 0;
     for (int i = 0; i < 8; i++)
-        g_borderColorNames[i] = g_tentColorText->GetText(i);
+        gBorderGuardColors[i] = g_tentColorText->GetText(i);
     return 1;
 }
 

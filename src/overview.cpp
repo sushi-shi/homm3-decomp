@@ -42,7 +42,7 @@
 // giOverviewItems, overviewBank, iLastDynamicTop, textWidgetTitle,
 // iOverviewItems, overWin, the five *Dynamic arrays, giOverviewType,
 // giOverviewTop and iLastDynamicType. The rest stay file-static.
-DATA(0x0069cbbc) int g_overviewItemCounts[2];
+DATA(0x0069cbbc) int giOverviewItems[2];
 // Retail UpdateBackpack indexes one byte per local-player hero slot. The
 // eight-byte extent is fixed by playerData::HERO_SLOT_COUNT and by the next
 // overview datum in this packed run.
@@ -256,7 +256,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
         int rowWidgetId = row * OVERVIEW_ROW_STRIDE + OVERVIEW_ROW_FIRST_ID;
 
         if (giOverviewTop[giOverviewType] + row
-                >= g_overviewItemCounts[giOverviewType])
+                >= giOverviewItems[giOverviewType])
             break;
 
         if (giOverviewType == 1) {
@@ -900,8 +900,8 @@ void game::SetupNewOverviewType(int iWhichType, bool bUpdate)
     if (giOverviewTop[giOverviewType] < 0)
         giOverviewTop[giOverviewType] = 0;
 
-    if (g_overviewItemCounts[giOverviewType] > 4) {
-        g_overviewSlider->SetResolution(g_overviewItemCounts[giOverviewType] - 3);
+    if (giOverviewItems[giOverviewType] > 4) {
+        g_overviewSlider->SetResolution(giOverviewItems[giOverviewType] - 3);
         g_overviewSlider->SetState(giOverviewTop[giOverviewType]);
     } else {
         g_overviewSlider->SetResolution(1);
@@ -1103,18 +1103,18 @@ void game::Overview()
     iLastDynamicType = -1;
     iLastDynamicTop = -1;
 
-    g_overviewItemCounts[0] = 0;
+    giOverviewItems[0] = 0;
     for (int heroSlot = 0;
          heroSlot < gpGame->GetLocalPlayer()->numHeroes; heroSlot++) {
-        g_overviewHeroIds[g_overviewItemCounts[0]] =
+        g_overviewHeroIds[giOverviewItems[0]] =
             gpGame->GetLocalPlayer()->heroes[heroSlot];
-        g_overviewItemCounts[0]++;
+        giOverviewItems[0]++;
     }
-    g_overviewItemCounts[1] = gpGame->GetLocalPlayer()->numTowns;
+    giOverviewItems[1] = gpGame->GetLocalPlayer()->numTowns;
 
-    if (g_overviewItemCounts[0] > 0) {
-        memset(g_overviewBackpackStart, 0, g_overviewItemCounts[0]);
-        memset(g_overviewHeroArtifactPage, 0, g_overviewItemCounts[0]);
+    if (giOverviewItems[0] > 0) {
+        memset(g_overviewBackpackStart, 0, giOverviewItems[0]);
+        memset(g_overviewHeroArtifactPage, 0, giOverviewItems[0]);
     }
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
@@ -1380,7 +1380,7 @@ int game::ProcessIconSelect(int codeY, bool bRightMouse)
         // Quirk: `>` admits the row one past the last item (DoRollover has
         // the same guard); harmless, as SetupDynamicStuff builds no widget
         // in that row.
-        if (giOverviewTop[giOverviewType] + iSlot > g_overviewItemCounts[giOverviewType])
+        if (giOverviewTop[giOverviewType] + iSlot > giOverviewItems[giOverviewType])
             return 0;
         codeY = (codeY - OVERVIEW_ROW_FIRST_ID) % OVERVIEW_ROW_STRIDE;
         selectedIndex = giOverviewTop[giOverviewType] + iSlot;
@@ -2146,7 +2146,7 @@ void TOverviewWindow::DoRollover(int codeY)
         int top;
         iSlot = (codeY - OVERVIEW_ROW_FIRST_ID) / OVERVIEW_ROW_STRIDE;
         if (giOverviewTop[giOverviewType] + iSlot
-                > g_overviewItemCounts[giOverviewType])
+                > giOverviewItems[giOverviewType])
             return;
         top = giOverviewTop[giOverviewType] + iSlot;
         codeY = (codeY - OVERVIEW_ROW_FIRST_ID) % OVERVIEW_ROW_STRIDE;
@@ -2856,9 +2856,9 @@ int TOverviewWindow::WindowHandler(message& msg)
         case KEYCODE_KP_3:
             giOverviewTop[giOverviewType] += 4;
             if (giOverviewTop[giOverviewType]
-                    > g_overviewItemCounts[giOverviewType] - 4)
+                    > giOverviewItems[giOverviewType] - 4)
                 giOverviewTop[giOverviewType] =
-                    g_overviewItemCounts[giOverviewType] - 4;
+                    giOverviewItems[giOverviewType] - 4;
             gpGame->SetupDynamicStuff(1, 0);
             break;
         case KEYCODE_KP_7:
@@ -2867,7 +2867,7 @@ int TOverviewWindow::WindowHandler(message& msg)
             break;
         case KEYCODE_KP_1:
             giOverviewTop[giOverviewType] =
-                g_overviewItemCounts[giOverviewType] - 4;
+                giOverviewItems[giOverviewType] - 4;
             gpGame->SetupDynamicStuff(1, 0);
             break;
         }

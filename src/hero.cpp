@@ -58,7 +58,7 @@ DATA(0x00698a94) int stables_bonus;
 DATA(0x00698b20) hero* g_currentHero;
 DATA(0x00698a84) int g_heroScreenHeroPosition;
 DATA(0x00698a90) int gbNoDismiss;
-DATA(0x00698a50) int g_heroScreenHeroId;
+DATA(0x00698a50) int iOrigHeroViewID;
 DATA(0x00698a78) THeroScreenWindow* heroWin;
 DATA(0x00698a44) int divideStatus;
 
@@ -4287,7 +4287,7 @@ MAC_ADDRESS(0x102330, 0x27c)
 int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuickView)
 {
     gbNoDismiss = bNoDismiss;
-    g_heroScreenHeroId = iHeroID;
+    iOrigHeroViewID = iHeroID;
     holding_artifact.type = eArtifactNone;
     divideStatus = 0;
     gpAdvManager->TrimLoopingSounds(4);

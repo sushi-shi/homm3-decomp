@@ -113,11 +113,11 @@ extern int giDebugLevel;
 extern int giShowComputerRoute;
 // Written at startup by InitializeExtraInfoText (28 rows of
 // xtrainfo.txt), so the ELEMENT is not const.
-extern const char* g_globalInfoFlagNames[];
+extern const char* gExtraInfoText[];
 // Role-derived retail tables used by SetRolloverText. The generator-name
 // semantics are corroborated by the DC public roster; the x86 bases and
 // owner-color consumer role are fixed directly by the retail switch blocks.
-extern const char* g_borderColorNames[];
+extern const char* gBorderGuardColors[];
 // Both written at startup by InitializeCreatureGeneratorNames (80 rows of
 // crgen1.txt and 2 of crgen4.txt), so the ELEMENT is not const.
 extern const char* gCreatureGenerator1Names[];

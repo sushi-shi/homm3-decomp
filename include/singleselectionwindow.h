@@ -81,7 +81,7 @@ extern int lastDiff;
 // Shared selection/scenario presentation tables. Retail scenarioinfo.obj
 // references the same addresses initialized and owned by
 // singleselectionwindow.obj, which proves external rather than file linkage.
-extern const char* g_turnDurationText[11];
+extern const char* TurnDurations[11];
 extern int g_difficultyRatingPercent[5];
 // Starting-bonus labels shared by the selection window and the Complete-only
 // scenario-info row renderer. No source symbol survives for the retail table.

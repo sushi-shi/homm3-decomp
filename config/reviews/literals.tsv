@@ -73,12 +73,12 @@ include/game.h	dimension	32	unsigned char InfoFlags[[]32];	the global info-flag 
 include/game.h	dimension	0x30	*	the obelisk pool's 48 entries (retail layout)
 include/game.h	dimension	6	extern int level_weight[[]6];	a retail data table's length, repeated from its definition in game.cpp
 src/advmgr.cpp	bound	80	for (x = 0; x < 80; x++)	the row count of the generator-name text, equal to gCreatureGenerator1Names' extent
-src/advmgr.cpp	bound	28	for (int x = 0; x < 28; x++)	the row count of the global info-flag text, equal to g_globalInfoFlagNames' extent
+src/advmgr.cpp	bound	28	for (int x = 0; x < 28; x++)	the row count of the global info-flag text, equal to gExtraInfoText' extent
 src/advmgr.cpp	bound	3	for (*oat* = 0; *oat* < 3; *oat*++) {	the three boat types (boatIcons, boatFrothIcons, boatFlagIcons); no native count name
 src/advmgr.cpp	bound	3	for (i = 0; i < 3; i++) {	the three boat types (boatIcons, boatFrothIcons); no native count name
 include/advmgr.h	dimension	3	*boat*[[]3]*	the three boat types; no native count name
 src/advmgr.cpp	dimension	3	*g_boat*[[]3]*	the three boat types; no native count name
-src/advmgr.cpp	size	38	CachedGraphics.reserve(38);	the length of g_advCachedGraphicNames, the files it caches
+src/advmgr.cpp	size	38	CachedGraphics.reserve(38);	the length of CachedResourceFilenames, the files it caches
 src/advmgr.cpp	bound	10	for (int i = 0; i <= 10; i++) {	the eleven movement sound files horse00..horse10 (cursorSamples)
 include/advmgr.h	dimension	11	sample* cursorSamples[[]11];*	the eleven movement sound files horse00..horse10
 src/advmgr.cpp	bound	3	*turns > 3*	the route cursor's turn-count frames: three or more turns share the last frame
@@ -186,7 +186,7 @@ src/overview.cpp	bound	3	*curButton < 3*	the three text buttons of one overview 
 src/overview.cpp	bound	3	for (item = 0; item < 3; item++)	the three text buttons of one overview row (textButtonDynamic holds four rows of three)
 src/overview.cpp	bound	4	for (row = 0; row < 4; row++) {	the four visible overview rows (the dynamic widget arrays hold four rows)
 src/overview.cpp	bound	70	for (item = 0; item < 70; item++) {	the seventy dynamic text widgets of one overview row (textWidgetDynamic holds four rows of seventy)
-src/overview.cpp	bound	4	*g_overviewItemCounts[[]giOverviewType] > 4*	the four visible overview rows: the slider appears past them
+src/overview.cpp	bound	4	*giOverviewItems[[]giOverviewType] > 4*	the four visible overview rows: the slider appears past them
 src/overview.cpp	bound	8	*< 8 && i*< lastBackpackIndex*	the eight backpack slots an overview row shows (OVERVIEW_HERO_BACKPACK_FIRST_ID onward)
 src/overview.cpp	bound	8	if (lastBackpackIndex > 8) {	the eight backpack slots an overview row shows (OVERVIEW_HERO_BACKPACK_FIRST_ID onward)
 src/overview.cpp	bound	999	*codeY <= 999*	the end of the per-row widget id band (OVERVIEW_ROW_FIRST_ID up to the help ids at 1001)

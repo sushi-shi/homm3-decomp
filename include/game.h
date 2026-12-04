@@ -1710,11 +1710,11 @@ public:
 // AVCcasx0..AVChforx (fort) and AVCcasz0..AVChforz (capitol), nine
 // entries each in TTownType order. Names are house placeholders - no DC
 // roster row covers any of the five.
-extern const char* g_resourceObjectDefs[NUM_RESOURCES];
+extern const char* gResourceSpriteFilenames[NUM_RESOURCES];
 extern const char* gArtifactSpritePrefix;
-extern const char* g_townVillageObjectDefs[kNumTownTypes];
-extern const char* g_townFortObjectDefs[kNumTownTypes];
-extern const char* g_townCapitolObjectDefs[kNumTownTypes];
+extern const char* gTownSpriteNames[kNumTownTypes];
+extern const char* gCastleSpriteNames[kNumTownTypes];
+extern const char* gCapitolSpriteNames[kNumTownTypes];
 // Calendar-state globals saved across advManager::LoadRemote. Dreamcast
 // supplies the names; retail fixes these four dword cells and their paired
 // reset/restore use around game::LoadGame.

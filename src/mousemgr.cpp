@@ -23,9 +23,9 @@ DATA(0x0069ca22) static unsigned char InUpdate;
 // (0x6014f0 +0x21d/+0x2bd/+0x310), without QueryInterface. They are v1
 // surfaces, matching LoadFrame's retail 108-byte DDSURFACEDESC. A v4 cast
 // was an incorrect cross-platform type bridge, not an SDK size exception.
-DATA(0x006aacc4) IDirectDrawSurface* g_ddsMouseSurface;
-DATA(0x006aacc8) IDirectDrawSurface* g_ddsMouseSaveSurface;
-DATA(0x006aaccc) IDirectDrawSurface* g_ddsMouseScratchSurface;
+DATA(0x006aacc4) IDirectDrawSurface* MouseSurface;
+DATA(0x006aacc8) IDirectDrawSurface* SaveMouseSurface;
+DATA(0x006aaccc) IDirectDrawSurface* MouseWorkSurface;
 
 // The pointer-set sprite table SetPointer indexes with field_4c: five
 // .DEF names in EPointerSet order (.data 0x67ff38). Dreamcast original:
@@ -328,7 +328,7 @@ void mouseManager::Update(bool bForceIt)
         DDSURFACEDESC surfaceDesc;
         memset(&surfaceDesc, 0, sizeof(surfaceDesc));
         surfaceDesc.dwSize = sizeof(surfaceDesc);
-        g_ddsPrimary->GetSurfaceDesc(&surfaceDesc);
+        lpFrontBuffer->GetSurfaceDesc(&surfaceDesc);
         if (frontRect.left < 0)
             frontRect.left = 0;
         if (frontRect.right > static_cast<long>(surfaceDesc.dwWidth))
@@ -340,8 +340,8 @@ void mouseManager::Update(bool bForceIt)
 
         newRect = frontRect;
         OffsetRect(&newRect, -windowOrigin.x, -windowOrigin.y);
-        SaveAndDraw(g_ddsPrimary,
-            g_ddsMouseScratchSurface, frontRect,
+        SaveAndDraw(lpFrontBuffer,
+            MouseWorkSurface, frontRect,
             ImageX + windowOrigin.x, ImageY + windowOrigin.y);
 
         OffsetRect(&LastDraw, windowOrigin.x, windowOrigin.y);
@@ -353,7 +353,7 @@ void mouseManager::Update(bool bForceIt)
             LastDraw.top = 0;
         if (LastDraw.bottom > static_cast<long>(surfaceDesc.dwHeight))
             LastDraw.bottom = surfaceDesc.dwHeight;
-        RestoreUnderlying(g_ddsPrimary,
+        RestoreUnderlying(lpFrontBuffer,
             LastDraw);
 
         RECT copyRect;
@@ -361,8 +361,8 @@ void mouseManager::Update(bool bForceIt)
         copyRect.top = 0;
         copyRect.right = newRect.right - newRect.left;
         copyRect.bottom = newRect.bottom - newRect.top;
-        DDBlit(g_ddsMouseSaveSurface, copyRect,
-            g_ddsMouseScratchSurface, copyRect, DDBLT_WAIT);
+        DDBlit(SaveMouseSurface, copyRect,
+            MouseWorkSurface, copyRect, DDBLT_WAIT);
         LastDraw = newRect;
     } else {
         RECT frontWorkRect;
@@ -378,7 +378,7 @@ void mouseManager::Update(bool bForceIt)
         DDSURFACEDESC surfaceDesc;
         memset(&surfaceDesc, 0, sizeof(surfaceDesc));
         surfaceDesc.dwSize = sizeof(surfaceDesc);
-        g_ddsPrimary->GetSurfaceDesc(&surfaceDesc);
+        lpFrontBuffer->GetSurfaceDesc(&surfaceDesc);
         if (frontWorkRect.left < 0)
             frontWorkRect.left = 0;
         if (frontWorkRect.right > static_cast<long>(surfaceDesc.dwWidth))
@@ -397,14 +397,14 @@ void mouseManager::Update(bool bForceIt)
         dstRect.top = 0;
         dstRect.right = frontWorkRect.right - frontWorkRect.left;
         dstRect.bottom = frontWorkRect.bottom - frontWorkRect.top;
-        DDBlit(g_ddsMouseScratchSurface, dstRect,
-            g_ddsPrimary,
+        DDBlit(MouseWorkSurface, dstRect,
+            lpFrontBuffer,
             frontWorkRect, DDBLT_WAIT);
 
         RECT oldRect;
         oldRect = LastDraw;
         OffsetRect(&oldRect, -workRect.left, -workRect.top);
-        RestoreUnderlying(g_ddsMouseScratchSurface, oldRect);
+        RestoreUnderlying(MouseWorkSurface, oldRect);
 
         if (newRect.left < -windowOrigin.x)
             newRect.left = -windowOrigin.x;
@@ -419,7 +419,7 @@ void mouseManager::Update(bool bForceIt)
 
         LastDraw = newRect;
         OffsetRect(&newRect, -workRect.left, -workRect.top);
-        SaveAndDraw(g_ddsMouseScratchSurface, g_ddsMouseSaveSurface,
+        SaveAndDraw(MouseWorkSurface, SaveMouseSurface,
             newRect, ImageX - workRect.left,
             ImageY - workRect.top);
 
@@ -429,8 +429,8 @@ void mouseManager::Update(bool bForceIt)
         srcRect.right = frontWorkRect.right - frontWorkRect.left;
         srcRect.bottom = frontWorkRect.bottom - frontWorkRect.top;
         DDBlit(
-            g_ddsPrimary,
-            frontWorkRect, g_ddsMouseScratchSurface, srcRect, DDBLT_WAIT);
+            lpFrontBuffer,
+            frontWorkRect, MouseWorkSurface, srcRect, DDBLT_WAIT);
     }
 
     InUpdate = 0;
@@ -466,7 +466,7 @@ void mouseManager::SaveAndDraw(
         OffsetRect(&src_rect, dstRect.left - x, dstRect.top - y);
         DDBlit(saveSurface, save_rect, dstSurface, dstRect, DDBLT_WAIT);
         if (iHideCount == 0)
-            DDBlit(dstSurface, dstRect, g_ddsMouseSurface, src_rect,
+            DDBlit(dstSurface, dstRect, MouseSurface, src_rect,
                 DDBLT_WAIT | DDBLT_KEYSRC);
     }
 }
@@ -484,7 +484,7 @@ void mouseManager::RestoreUnderlying(
         src_rect.top = 0;
         src_rect.right = dstRect.right - dstRect.left;
         src_rect.bottom = dstRect.bottom - dstRect.top;
-        DDBlit(surface, dstRect, g_ddsMouseSaveSurface, src_rect,
+        DDBlit(surface, dstRect, SaveMouseSurface, src_rect,
             DDBLT_WAIT);
     }
 }
@@ -587,12 +587,12 @@ void mouseManager::LoadFrame(int new_frame)
     memset(&fx, 0, sizeof(fx));
     fx.dwSize = sizeof(fx);
     fx.dwFillColor = RGBto16(0, 255, 255);
-    g_ddsMouseSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &fx);
+    MouseSurface->Blt(NULL, NULL, NULL, DDBLT_COLORFILL, &fx);
 
     DDSURFACEDESC surfaceDesc;
     memset(&surfaceDesc, 0, sizeof(surfaceDesc));
     surfaceDesc.dwSize = sizeof(surfaceDesc);
-    if (g_ddsMouseSurface->Lock(NULL,
+    if (MouseSurface->Lock(NULL,
             &surfaceDesc,
             DDLOCK_WAIT, NULL) == DD_OK) {
         Bitmap16Bit bitmap(0, 0);
@@ -601,7 +601,7 @@ void mouseManager::LoadFrame(int new_frame)
             static_cast<unsigned short*>(surfaceDesc.lpSurface));
         CSprite* sprite = Sprite;
         sprite->DrawPointer(new_frame, &bitmap, 0, 0, false);
-        g_ddsMouseSurface->Unlock(NULL);
+        MouseSurface->Unlock(NULL);
         Frame = new_frame;
     }
 }

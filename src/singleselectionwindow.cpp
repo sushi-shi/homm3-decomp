@@ -1114,13 +1114,13 @@ inline CNewPlayerMsg::CNewPlayerMsg(CNetPlayerInfo* pPlayerInfo,
 // VictoryText, LCDescriptions and LossText, and the duration resource as
 // TurnDurationText (`?TurnDurationText@@3PBVTTextResource@@B`).
 DATA(0x0069fc28) TTextResource* VCDescriptions;
-DATA(0x0069fb70) const char* g_victoryConditionDesc[14];
-DATA(0x0069fbf4) TTextResource* g_lossConditionText;
-DATA(0x0069fc18) const char* g_lossConditionDesc[4];
+DATA(0x0069fb70) const char* VictoryText[14];
+DATA(0x0069fbf4) TTextResource* LCDescriptions;
+DATA(0x0069fc18) const char* LossText[4];
 // External linkage is retail-proven: scenarioinfo.obj reads the same table
 // while constructing CScenarioInfoDlg.
-DATA(0x0069fb14) TTextResource* g_turnDurationTextResource;
-DATA(0x0069fb44) const char* g_turnDurationText[11];
+DATA(0x0069fb14) TTextResource* TurnDurationText;
+DATA(0x0069fb44) const char* TurnDurations[11];
 // Player colour letters for the per-slot "adopb2%c.def" buttons and the
 // constructor's panel/flag loaders. Retail keeps these eight bytes without a
 // terminator in .rdata at 0x641ae0 and indexes them from the constructor; the
@@ -1192,7 +1192,7 @@ bool InitializeVCDescriptions()
     if (!VCDescriptions)
         return false;
     for (int x = 0; x < 14; x++)
-        g_victoryConditionDesc[x] = VCDescriptions->GetText(x);
+        VictoryText[x] = VCDescriptions->GetText(x);
     return true;
 }
 
@@ -1201,12 +1201,12 @@ DC_ADDRESS(0x12ffa4, 0x62)
 MAC_ADDRESS(0x16e848, 0x94)
 bool InitializeLCDescriptions()
 {
-    g_lossConditionText = ResourceManager::GetText(
+    LCDescriptions = ResourceManager::GetText(
         DATA_COMPGEN(0x006834b8, lossConditionTextName, "lcdesc.txt"));
-    if (!g_lossConditionText)
+    if (!LCDescriptions)
         return false;
     for (int x = 0; x < 4; x++)
-        g_lossConditionDesc[x] = g_lossConditionText->GetText(x);
+        LossText[x] = LCDescriptions->GetText(x);
     return true;
 }
 
@@ -1215,12 +1215,12 @@ DC_ADDRESS(0x130008, 0x62)
 MAC_ADDRESS(0x16e8dc, 0x94)
 bool InitializeTurnDurationText()
 {
-    g_turnDurationTextResource = ResourceManager::GetText(
+    TurnDurationText = ResourceManager::GetText(
         DATA_COMPGEN(0x006834c4, turnDurationTextName, "turndur.txt"));
-    if (!g_turnDurationTextResource)
+    if (!TurnDurationText)
         return false;
     for (int x = 0; x < 11; x++)
-        g_turnDurationText[x] = g_turnDurationTextResource->GetText(x);
+        TurnDurations[x] = TurnDurationText->GetText(x);
     return true;
 }
 
@@ -4417,13 +4417,13 @@ MAC_ADDRESS(0x17bb54, 0xd0)
 void GetVCText(VictoryConditionStruct* vc, char* sText)
 {
     signed char vcType = vc->Type;
-    const char* desc = g_victoryConditionDesc[vcType + 1];
+    const char* desc = VictoryText[vcType + 1];
     strcpy(sText, desc);
     if (vcType != -1 && vc->AllowNormalVictory != 0)
         sprintf(sText,
                 DATA_COMPGEN(0x006837b4, vcOrFormat, "%s %s %s"),
                 desc,
-                GameText->GetText(GENERAL_TEXT_LEVEL_UP_OR), g_victoryConditionDesc[0]);
+                GameText->GetText(GENERAL_TEXT_LEVEL_UP_OR), VictoryText[0]);
     else
         strcpy(sText, desc);
 }
@@ -4434,7 +4434,7 @@ DC_ADDRESS(0x139ca4, 0x28)
 MAC_ADDRESS(0x17bc24, 0x3c)
 void GetLCText(LossConditionStruct* lc, char* sText)
 {
-    strcpy(sText, g_lossConditionDesc[lc->Type + 1]);
+    strcpy(sText, LossText[lc->Type + 1]);
 }
 
 VA(0x005840f0, 0x45C)
@@ -4653,7 +4653,7 @@ int TSingleSelectionWindow::Update()
                 GameText->GetText(GENERAL_TEXT_ADVANCED_OPTIONS_HELP), gpWindowManager->screenBitmap,
                 58, 48, 334, 34, font::WHITE, font::CENTER_JUSTIFIED, -1);
             smallFont->DrawBoundedString(
-                g_turnDurationText[gpGame->sSetup.turnDuration],
+                TurnDurations[gpGame->sSetup.turnDuration],
                 gpWindowManager->screenBitmap, 256, 556, 134, 18, font::WHITE, font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, -1);
             pos = 0;
             for (int i = 0; i < kNumPlayers; ++i) {

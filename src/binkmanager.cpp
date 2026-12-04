@@ -130,7 +130,7 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
         g_binkSound = 0;
 
     VideoClose();
-    g_surfaceType = BinkDDSurfaceType(g_ddsBack);
+    g_surfaceType = BinkDDSurfaceType(lpBackBuffer);
     playingBINK.id = id;
     playingBINK.paused = 0;
 

@@ -84,7 +84,7 @@ void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
 // The DD lifecycle (DDCreatePrimary/DDCreateSurface per the roster above)
 // lives in wingraph.cpp, which defines the pair. The forward declaration
 // keeps <ddraw.h> out of includers that never touch DirectDraw.
-extern IDirectDrawSurface* g_ddsPrimary;  // .bss 0x6aacbc
-extern IDirectDrawSurface* g_ddsBack;     // .bss 0x6aacc0
+extern IDirectDrawSurface* lpFrontBuffer;  // .bss 0x6aacbc
+extern IDirectDrawSurface* lpBackBuffer;     // .bss 0x6aacc0
 
 #endif  /* HOMM3_WINGRAPH_H */

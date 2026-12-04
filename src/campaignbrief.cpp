@@ -33,12 +33,10 @@ static int CampaignBriefHandler(message& msg);
 // it back to BackupGameHeaders when the load-game row has no current file.
 DATA(0x0069fdc4) game* saveHeader;
 
-// Complete keeps the current campaign-brief mode and construction-ready
-// latch in campaignbrief.obj.  The constructor, Select-family methods, and
-// handler all address these same cells; the names are role-based because no
-// surviving PC public names either private datum.
+// The constructor saves its mode separately from bSetupFlash. The handler
+// consumes the latter to start its flash timer on the first update.
 DATA(0x00694de8) static unsigned char g_campaignBriefViewFromGame;
-DATA(0x00694de0) static unsigned char g_campaignBriefReady;
+DATA(0x00694de0) static unsigned char bSetupFlash;
 
 void BackupGameHeaders(game* dest, game* src);
 
@@ -211,7 +209,7 @@ void TCampaignBrief::SetupCurrentTerritory()
 // retail .bss 0x694dcc. External linkage gives the retained Mac indirect TOC
 // access while VC6 still writes the same retail storage.
 DATA(0x00694dcc)
-int g_campaignBriefPlayerSlot;
+int playerSlot;
 
 // E:\gamedcs\campaignbrief.cpp:481. Complete retains the same source helper
 // immediately after Select; CampaignBriefHandler calls it at retail +0x4f9.
@@ -240,7 +238,7 @@ DC_ADDRESS(0x058a9c, 0x162)
 MAC_ADDRESS(0x064584, 0x19c)  // handler caller + DC source identity
 void TCampaignBrief::UpdateAllyEnemyFlags()
 {
-    g_campaignBriefPlayerSlot =
+    playerSlot =
         m_campaign->getScenario(m_selectedScenario)->getStartOptionPlayer(
             gpGame->sCampaign.briefing_choice);
     int enemyFlag = 0;
@@ -250,7 +248,7 @@ void TCampaignBrief::UpdateAllyEnemyFlags()
         GetWidget(i + ENEMY_FLAG1_ID)->hide();
         GetWidget(i + ALLY_FLAG1_ID)->hide();
         if (gpGame->sSetup.playerPos[i] >= 0) {
-            if (gpGame->OnSameTeam(i, g_campaignBriefPlayerSlot)) {
+            if (gpGame->OnSameTeam(i, playerSlot)) {
                 int id = ALLY_FLAG1_ID + allyFlag;
                 GetWidget(id)->show();
                 GetWidget(id)->send_message(widget::WIDGET_SET_ICON_FRAME, i);
@@ -827,7 +825,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
 
     Select(m_selectedScenario);
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    g_campaignBriefReady = 1;
+    bSetupFlash = 1;
 }
 
 // Complete retains these three by-value accessors adjacent to the campaign
@@ -1018,9 +1016,9 @@ static int CampaignBriefHandler(message& msg)
     TCampaignBrief* brief = static_cast<TCampaignBrief*>(msg.window);
     int exitFlag = 0;
 
-    if (g_campaignBriefReady) {
+    if (bSetupFlash) {
         flashLeft = 6;
-        g_campaignBriefReady = 0;
+        bSetupFlash = 0;
         flashTime =
             GameTime::NextFrameTime(GameTime::Get(), 125);
     }

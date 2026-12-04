@@ -16,7 +16,7 @@
 #include "widget.h"
 #include "winmgr.h"
 
-DATA(0x0066c498) SCampaignPreview g_campaignPreviews[20] = {
+DATA(0x0066c498) SCampaignPreview CampaignSmacks[20] = {
     { 7, 90, 72, 58, 192, 270, "campgd1s.pcx", 108, { NULL } },
     { 8, 42, 244, 8, 364, 270, "campgd2s.pcx", 109, { NULL } },
     { 10, 313, 244, 276, 364, 270, "campneus.pcx", 110, { NULL } },
@@ -72,7 +72,7 @@ VA(0x0045e7c0, 0x27A)
 MAC_ADDRESS(0x069dec, 0x190)
 void TCampaignWindow::openPreview(int campaignIndex)
 {
-    SCampaignPreview* preview = &g_campaignPreviews[campaignIndex];
+    SCampaignPreview* preview = &CampaignSmacks[campaignIndex];
 
     VideoOpen(preview->m_video, preview->m_x, preview->m_y, PREVIEW_WIDTH,
               PREVIEW_HEIGHT, 1, false, true);
@@ -224,7 +224,7 @@ TCampaignWindow::TCampaignWindow(unsigned char newGame, int newCampaign)
     }
 
     for (int campaign = m_firstCampaign; campaign <= last; ++campaign) {
-        SCampaignPreview* preview = &g_campaignPreviews[campaign];
+        SCampaignPreview* preview = &CampaignSmacks[campaign];
         if (gpGame->sCampaign.isCampaignCompleted(campaign))
             Widgets.push_back(new bitmapBorder(
                 preview->m_x + 6,
@@ -271,7 +271,7 @@ TCampaignWindow::~TCampaignWindow()
     // (6..19) never close the Bink handle openPreview left in them.
     for (int preview = 0; preview < 6; ++preview) {
         BinkManager::BinkManagerStruct* savedBinkState =
-            &g_campaignPreviews[preview].m_binkState;
+            &CampaignSmacks[preview].m_binkState;
         if (savedBinkState->bink) {
             BinkManager::playingBINK = *savedBinkState;
             BinkManager::CloseBink();
@@ -372,7 +372,7 @@ static int CampaignWindowHandler(message& msg)
                 // The row pointer, not the state block, stays live across
                 // the sweep.
                 SCampaignPreview* preview =
-                    &g_campaignPreviews[hoverID
+                    &CampaignSmacks[hoverID
                         - TCampaignWindow::CAMPAIGN_FIRST_ID];
                 g_campaignWindow->HideText();
                 g_campaignWindow->GetWidget(hoverID

@@ -259,7 +259,7 @@ void VideoRealignBuffers()
             gpWindowManager->screenBitmap->GetPitch(),
             gpWindowManager->screenBitmap->GetHeight(),
             gpWindowManager->screenBitmap->GetMap(0, 0), SmackManager::g_playingSmack.m_bufferFlags);
-    BinkManager::g_surfaceType = BinkDDSurfaceType(g_ddsBack);
+    BinkManager::g_surfaceType = BinkDDSurfaceType(lpBackBuffer);
     BinkManager::playingBINK.screen = gpWindowManager->screenBitmap->GetMap(
         BinkManager::playingBINK.x, BinkManager::playingBINK.y);
     BinkManager::playingBINK.pitch = gpWindowManager->screenBitmap->GetPitch();
@@ -562,12 +562,12 @@ void VideoDrawRects()
             src.top = 0;
             src.right = bnk->Width;
             src.bottom = bnk->Height;
-            if (g_ddsBack->Unlock(NULL) != 0)
+            if (lpBackBuffer->Unlock(NULL) != 0)
                 return;
-            g_ddsPrimary->Blt(&dst, g_ddsBack, &src, DDBLT_WAIT, NULL);
+            lpFrontBuffer->Blt(&dst, lpBackBuffer, &src, DDBLT_WAIT, NULL);
             memset(&ddsd, 0, sizeof(ddsd));
             ddsd.dwSize = sizeof(ddsd);
-            g_ddsBack->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
+            lpBackBuffer->Lock(NULL, &ddsd, DDLOCK_WAIT, NULL);
         }
     }
     BinkManager::g_needsUpdate = false;

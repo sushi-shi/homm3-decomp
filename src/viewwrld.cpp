@@ -50,10 +50,10 @@
 DATA(0x0068c6b8) float giViewWorldScaleFloat = 11.84f;
 DATA(0x0068c6bc) int giViewWorldScale = 11;
 DATA(0x006aab68)
-bool g_viewMines;
+bool iVWMines;
 DATA(0x006aab78) bool iVWTerrains;
 DATA(0x006aab79)
-bool g_viewResources;
+bool iVWResources;
 // The half-extents init derives from the two viewable dimensions and the
 // three view-world readers below consume. Only viewwrld.obj references
 // either address (four dir32 sites each: init writes both, and
@@ -66,19 +66,19 @@ DATA(0x006aab80)
 static int iVWCenterOffsetW;
 DATA(0x006aab84) int scaleLine[32];
 DATA(0x006aac08)
-bool g_viewArtifacts;
+bool iVWArtifacts;
 // Original DC name: eVWLevel. Unreferenced by retail and Dreamcast code; the
 // Dreamcast public sits between iVWArtifacts and iVWTowns at the same offsets
 // as these two retail flags.
 DATA(0x006aac10) TSkillMastery g_vwLevel;
 DATA(0x006aac14)
-bool g_viewTowns;
+bool iVWTowns;
 DATA(0x006aac18) int g_vwCenterOffsetW;
 DATA(0x006aac1c) int g_vwCenterOffsetH;
 DATA(0x006aac20) CSprite* csVWIcons;
 DATA(0x006aac28) Bitmap16Bit* memoryBuffer;
 DATA(0x006aac30)
-bool g_viewHeroes;
+bool iVWHeroes;
 
 // E:\gamedcs\viewwrld.cpp:100
 // The magic-number float-to-int conversion: the Dreamcast row is `static`,
@@ -474,28 +474,28 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
     case RANDOM_ARTIFACT_2:
     case RANDOM_ARTIFACT_3:
     case RANDOM_ARTIFACT_4:
-        if (g_viewArtifacts || explored)
+        if (iVWArtifacts || explored)
             VWDrawSprite(csVWIcons, thisCell, 2, baseX, baseY + 8, z);
         break;
     case HERO:
     case RANDOM_HERO:
-        if (g_viewHeroes || explored)
+        if (iVWHeroes || explored)
             VWDrawSprite(csVWIcons, thisCell, 1, baseX, baseY + 8, z);
         break;
     case MINE:
-        if (g_viewMines || explored)
+        if (iVWMines || explored)
             VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 5,
                          baseX, baseY + 8, z);
         break;
     case RANDOM_RESOURCE:
     case RESOURCE:
-        if (g_viewResources || explored)
+        if (iVWResources || explored)
             VWDrawSprite(csVWIcons, thisCell, thisCell->objectIndex + 12,
                          baseX, baseY + 8, z);
         break;
     case RANDOM_TOWN:
     case TOWN:
-        if (g_viewTowns || explored)
+        if (iVWTowns || explored)
             VWDrawSprite(csVWIcons, thisCell, 0, baseX, baseY + 8, z);
         break;
     }
@@ -1428,8 +1428,8 @@ int viewWorldSurfaceHandler(message& msg)
     window->m_undergroundButton->show();
     window->m_undergroundButton->Draw();
     window->draw_window();
-    gpAdvManager->UpdateRadar(window->origin, true, true, g_viewMines, g_viewHeroes,
-                              g_viewTowns);
+    gpAdvManager->UpdateRadar(window->origin, true, true, iVWMines, iVWHeroes,
+                              iVWTowns);
     gpWindowManager->UpdateScreen();
     return 1;
 }
@@ -1449,8 +1449,8 @@ int viewWorldUndergroundHandler(message& msg)
     window->m_undergroundButton->hide();
     window->m_surfaceButton->Draw();
     window->draw_window();
-    gpAdvManager->UpdateRadar(window->origin, true, true, g_viewMines, g_viewHeroes,
-                              g_viewTowns);
+    gpAdvManager->UpdateRadar(window->origin, true, true, iVWMines, iVWHeroes,
+                              iVWTowns);
     gpWindowManager->UpdateScreen();
     return 1;
 }
@@ -1461,43 +1461,43 @@ MAC_ADDRESS(0x209020, 0x27c)
 void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 {
     gbInViewWorld = 1;
-    g_viewArtifacts = false;
-    g_viewTowns = false;
-    g_viewHeroes = false;
-    g_viewResources = false;
+    iVWArtifacts = false;
+    iVWTowns = false;
+    iVWHeroes = false;
+    iVWResources = false;
     iVWTerrains = false;
-    g_viewMines = false;
+    iVWMines = false;
 
     switch (iWhatToDraw) {
     case eSpellViewEarth:
         switch (level) {
         case eMasteryAdvanced:
-            g_viewMines = true;
-            g_viewResources = true;
+            iVWMines = true;
+            iVWResources = true;
             break;
         case eMasteryExpert:
             iVWTerrains = true;
-            g_viewMines = true;
-            g_viewResources = true;
+            iVWMines = true;
+            iVWResources = true;
             break;
         default:
-            g_viewResources = true;
+            iVWResources = true;
             break;
         }
         break;
     case eSpellViewAir:
         switch (level) {
         case eMasteryAdvanced:
-            g_viewHeroes = true;
-            g_viewArtifacts = true;
+            iVWHeroes = true;
+            iVWArtifacts = true;
             break;
         case eMasteryExpert:
-            g_viewTowns = true;
-            g_viewHeroes = true;
-            g_viewArtifacts = true;
+            iVWTowns = true;
+            iVWHeroes = true;
+            iVWArtifacts = true;
             break;
         default:
-            g_viewArtifacts = true;
+            iVWArtifacts = true;
             break;
         }
         break;
@@ -1520,7 +1520,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
         viewWorldWindow.DoModal(false);
     }
     gbInViewWorld = 0;
-    UpdateRadar(false, true, g_viewMines, g_viewHeroes, g_viewTowns);
+    UpdateRadar(false, true, iVWMines, iVWHeroes, iVWTowns);
     gpWindowManager->colorCyclingOn = 0;
     RedrawAdvScreen(1, 0);
     giCycleType = 0;
@@ -1576,8 +1576,8 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
     g_vwCenterOffsetW = (608 - viewable_width * giViewWorldScale) >> 1;
     g_vwCenterOffsetH = (544 - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
-    gpAdvManager->UpdateRadar(origin, updateFlag, true, g_viewMines, g_viewHeroes,
-                              g_viewTowns);
+    gpAdvManager->UpdateRadar(origin, updateFlag, true, iVWMines, iVWHeroes,
+                              iVWTowns);
     if (gpGame->GetNumMapLevels() > 1) {
         if (origin.z == 1) {
             m_undergroundButton->hide();
@@ -1711,8 +1711,8 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     origin.y = min(static_cast<int>(origin.y),
                         MAP_HEIGHT - viewable_height);
 
-    gpAdvManager->UpdateRadar(origin, true, true, g_viewMines, g_viewHeroes,
-                              g_viewTowns);
+    gpAdvManager->UpdateRadar(origin, true, true, iVWMines, iVWHeroes,
+                              iVWTowns);
     draw_window();
     gpWindowManager->UpdateScreen(8, 8, 592, 544);
 }

@@ -71,22 +71,24 @@ DATA(0x00691268) char suffix[8];
 // The adventure manager's resource-name tables, retail .data local to
 // this TU, with the values read from the verified image (2026-08-20). In
 // the 38-entry cached-graphics list, entry 26 repeats entry 8's pskill.def.
-DATA(0x0065f4c4) const char* g_advCachedGraphicNames[38] = { "diboxbck.pcx", "dialgbox.def", "iokay.def", "icancel.def", "resource.def", "artifact.def", "spells.def", "crest58.def", "pskill.def", "twcrport.def", "secskill.def", "imrlb.def", "ilckb.def", "heroqvbk.pcx", "ilck22.def", "imrl22.def", "cprsmall.def", "townqvbk.pcx", "itpt.def", "itmtl.def", "itmcl.def", "CrStkPu.pcx", "iViewCr.def", "iViewCr2.def", "resour82.def", "spellScr.def", "pskill.def", "secsk82.def", "imrl82.def", "ilck82.def", "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def", "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def" };
-DATA(0x0065f55c) const char* g_groundTilesetNames[kNumTerrainTypes] = { "dirttl.def", "sandtl.def", "grastl.def", "snowtl.def", "swmptl.def", "rougtl.def", "subbtl.def", "lavatl.def", "watrtl.def", "rocktl.def" };
+// The Dreamcast pointer tables preserve these filenames in the same order.
+// Complete appends two hero classes to cursorFilenames.
+DATA(0x0065f4c4) const char* CachedResourceFilenames[38] = { "diboxbck.pcx", "dialgbox.def", "iokay.def", "icancel.def", "resource.def", "artifact.def", "spells.def", "crest58.def", "pskill.def", "twcrport.def", "secskill.def", "imrlb.def", "ilckb.def", "heroqvbk.pcx", "ilck22.def", "imrl22.def", "cprsmall.def", "townqvbk.pcx", "itpt.def", "itmtl.def", "itmcl.def", "CrStkPu.pcx", "iViewCr.def", "iViewCr2.def", "resour82.def", "spellScr.def", "pskill.def", "secsk82.def", "imrl82.def", "ilck82.def", "HALLCSTL.def", "HALLRAMP.def", "HALLtowr.def", "HALLINFR.def", "HALLNECR.def", "HALLDUNG.def", "HALLSTRN.def", "HALLFORT.def" };
+DATA(0x0065f55c) const char* TerrainFilenames[kNumTerrainTypes] = { "dirttl.def", "sandtl.def", "grastl.def", "snowtl.def", "swmptl.def", "rougtl.def", "subbtl.def", "lavatl.def", "watrtl.def", "rocktl.def" };
 // River and road tilesets are indexed by type; type 0 (none) names "".
 // Retail stores the empty-string pointer at 0x65f584 and 0x65f598 and the
 // loaders walk from entry 1 (0x65f588..0x65f598, 0x65f59c..0x65f5a8).
-DATA(0x0065f584) const char* g_riverTilesetNames[kNumRiverTypes] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
-DATA(0x0065f598) const char* g_roadTilesetNames[kNumRoadTypes] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
-DATA(0x0065f5a8) const char* g_cursorIconNames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
-DATA(0x0065f5f0) const char* g_flagIconNames[kNumPlayers] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
+DATA(0x0065f584) const char* RiverFilenames[kNumRiverTypes] = { "", "clrrvr.def", "icyrvr.def", "mudrvr.def", "lavrvr.def" };
+DATA(0x0065f598) const char* RoadFilenames[kNumRoadTypes] = { "", "dirtrd.def", "gravrd.def", "cobbrd.def" };
+DATA(0x0065f5a8) const char* cursorFilenames[kNumHeroClasses] = { "ah00_.def", "ah01_.def", "ah02_.def", "ah03_.def", "ah04_.def", "ah05_.def", "ah06_.def", "ah07_.def", "ah08_.def", "ah09_.def", "ah10_.def", "ah11_.def", "ah12_.def", "ah13_.def", "ah14_.def", "ah15_.def", "ah16_.def", "ah17_.def" };
+DATA(0x0065f5f0) const char* flagFilenames[kNumPlayers] = { "af00.def", "af01.def", "af02.def", "af03.def", "af04.def", "af05.def", "af06.def", "af07.def" };
 DATA(0x0065f610) const char* g_boatFlagIconNames[3][kNumPlayers] = {
     { "abf01l.def", "abf01g.def", "abf01r.def", "abf01d.def", "abf01b.def", "abf01p.def", "abf01w.def", "abf01k.def" },
     { "abf02l.def", "abf02g.def", "abf02r.def", "abf02d.def", "abf02b.def", "abf02p.def", "abf02w.def", "abf02k.def" },
     { "abf03l.def", "abf03g.def", "abf03r.def", "abf03d.def", "abf03b.def", "abf03p.def", "abf03w.def", "abf03k.def" }
 };
-DATA(0x0065f670) const char* g_boatIconNames[3] = { "ab01_.def", "ab02_.def", "ab03_.def" };
-DATA(0x0065f67c) const char* g_boatFrothIconNames[3] = { "abm01_.def", "abm02_.def", "abm03_.def" };
+DATA(0x0065f670) const char* boatIconFilenames[3] = { "ab01_.def", "ab02_.def", "ab03_.def" };
+DATA(0x0065f67c) const char* boatFrothFilenames[3] = { "abm01_.def", "abm02_.def", "abm03_.def" };
 // Dreamcast's advmgr.obj defines, right behind boatFrothFilenames and in this
 // order, gbLastCheaterState, gbLastDebugState, iSandAnim, an unnamed -1,
 // iCurHourGlassPhase and an unnamed 1 (dc 0x1b9430..0x1b9444), then the cloud
@@ -147,7 +149,7 @@ DATA(0x0065f694) unsigned char g_cloudType[256] = {
 
 // The 28 xtrainfo.txt entries include the Witch Hut and Tree of Knowledge
 // known-state strings (slots 12 and 18); all views share this storage.
-DATA(0x0069127c) const char* g_globalInfoFlagNames[28];
+DATA(0x0069127c) const char* gExtraInfoText[28];
 DATA(0x006914fc) const char* gCreatureGenerator1Names[80];
 DATA(0x00691354) const char* gCreatureGenerator4Names[2];
 DATA(0x0069136c) int g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
@@ -191,7 +193,7 @@ DATA(0x00696a04) unsigned char gbInReplay;
 // (`?ExtraInfoText@@3PBVTTextResource@@B`).
 DATA(0x00691350) TTextResource* CreatureGenerator_1_Names;
 DATA(0x0069163c) TTextResource* CreatureGenerator_4_Names;
-DATA(0x00691368) TTextResource* g_extraInfoText;
+DATA(0x00691368) TTextResource* ExtraInfoText;
 
 // COMDAT pairing: basic_string<char>::_Eos, 20 B against this compiland's
 // single 20-byte COMDAT.
@@ -234,12 +236,12 @@ DC_ADDRESS(0x0057cc, 0x62)
 MAC_ADDRESS(0x005ef4, 0xa0)
 bool InitializeExtraInfoText()
 {
-    g_extraInfoText = ResourceManager::GetText(
+    ExtraInfoText = ResourceManager::GetText(
         DATA_COMPGEN(0x00660284, extraInfoTextName, "xtrainfo.txt"));
-    if (g_extraInfoText == NULL)
+    if (ExtraInfoText == NULL)
         return false;
     for (int x = 0; x < 28; x++)
-        g_globalInfoFlagNames[x] = g_extraInfoText->GetText(x);
+        gExtraInfoText[x] = ExtraInfoText->GetText(x);
     return true;
 }
 
@@ -675,17 +677,17 @@ int advManager::Open(int newPriority)
     // unsigned counter (byte-neutral here).
     CachedGraphics.reserve(38);
     for (unsigned int cacheIndex = 0;
-         cacheIndex < sizeof(g_advCachedGraphicNames) / sizeof(g_advCachedGraphicNames[0]);
+         cacheIndex < sizeof(CachedResourceFilenames) / sizeof(CachedResourceFilenames[0]);
          cacheIndex++) {
         char reversed[16];
-        strcpy(reversed, g_advCachedGraphicNames[cacheIndex]);
+        strcpy(reversed, CachedResourceFilenames[cacheIndex]);
         strrev(reversed);
         if (strnicmp(reversed,
                       DATA_COMPGEN(0x00660328, defExtensionReversed, "fed"),
                       3) == 0) {
-            cacheGraphic(ResourceManager::GetSprite(g_advCachedGraphicNames[cacheIndex]));
+            cacheGraphic(ResourceManager::GetSprite(CachedResourceFilenames[cacheIndex]));
         } else {
-            cacheGraphic(ResourceManager::GetBitmap816(g_advCachedGraphicNames[cacheIndex]));
+            cacheGraphic(ResourceManager::GetBitmap816(CachedResourceFilenames[cacheIndex]));
         }
         if (cacheIndex == CACHED_GRAPHIC_TICK)
             IncProgressBar(true);
@@ -696,13 +698,13 @@ int advManager::Open(int newPriority)
         ResourceManager::GetSprite(DATA_COMPGEN(0x00660318, monAttackSpriteName,
                                "avwattak.def"));
     for (i = 0; i < kNumTerrainTypes; i++)
-        groundTileset[i] = ResourceManager::GetSprite(g_groundTilesetNames[i]);
+        groundTileset[i] = ResourceManager::GetSprite(TerrainFilenames[i]);
     IncProgressBar(true);
     for (i = 1; i < kNumRiverTypes; i++)
-        riverTileset[i] = ResourceManager::GetSprite(g_riverTilesetNames[i]);
+        riverTileset[i] = ResourceManager::GetSprite(RiverFilenames[i]);
     IncProgressBar(true);
     for (i = 1; i < kNumRoadTypes; i++)
-        roadTileset[i] = ResourceManager::GetSprite(g_roadTilesetNames[i]);
+        roadTileset[i] = ResourceManager::GetSprite(RoadFilenames[i]);
     IncProgressBar(true);
     borderTileset =
         ResourceManager::GetSprite(DATA_COMPGEN(0x00660310, borderTilesetName, "edg.def"));
@@ -722,21 +724,21 @@ int advManager::Open(int newPriority)
         ResourceManager::GetSprite(DATA_COMPGEN(0x006602bc, cloudIconsName, "tshre.def"));
     IncProgressBar(true);
     for (i = 0; i < kNumHeroClasses; i++) {
-        cursorIcons[i] = ResourceManager::GetSprite(g_cursorIconNames[i]);
+        cursorIcons[i] = ResourceManager::GetSprite(cursorFilenames[i]);
         if (i == CURSOR_ICON_TICK)
             IncProgressBar(true);
     }
     IncProgressBar(true);
     for (i = 0; i < 3; i++) {
-        boatIcons[i] = ResourceManager::GetSprite(g_boatIconNames[i]);
-        boatFrothIcons[i] = ResourceManager::GetSprite(g_boatFrothIconNames[i]);
+        boatIcons[i] = ResourceManager::GetSprite(boatIconFilenames[i]);
+        boatFrothIcons[i] = ResourceManager::GetSprite(boatFrothFilenames[i]);
         for (j = 0; j < kNumPlayers; j++)
             boatFlagIcons[i][j] =
                 ResourceManager::GetSprite(g_boatFlagIconNames[i][j]);
     }
     IncProgressBar(true);
     for (i = 0; i < kNumPlayers; i++)
-        flagIcons[i] = ResourceManager::GetSprite(g_flagIconNames[i]);
+        flagIcons[i] = ResourceManager::GetSprite(flagFilenames[i]);
     radarIcons =
         ResourceManager::GetSprite(DATA_COMPGEN(0x006602b0, radarIconsName, "radar.def"));
 
@@ -2523,14 +2525,14 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
     case BORDER_GUARD: {
         sprintf(gText, DATA_COMPGEN(
             0x00660344, rolloverBorderFormat, "%s %s"),
-            g_borderColorNames[testCell->objectIndex],
+            gBorderGuardColors[testCell->objectIndex],
             gQuickViewText[testCell->type]);
         break;
     }
     case BORDER_TENT: {
         sprintf(gText, DATA_COMPGEN(
             0x00660344, rolloverBorderFormat, "%s %s"),
-            g_borderColorNames[testCell->objectIndex],
+            gBorderGuardColors[testCell->objectIndex],
             gQuickViewText[testCell->type]);
         if (testCell->is_trigger) {
             visited = (gpGame->GuardFlags[testCell->objectIndex] & playerBit);
@@ -2551,7 +2553,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(BuoyInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[BuoyInfo]);
+                        gExtraInfoText[BuoyInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2574,7 +2576,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(CloverFieldInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[CloverFieldInfo]);
+                        gExtraInfoText[CloverFieldInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2650,7 +2652,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(DefenseTowerInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[DefenseTowerInfo]);
+                        gExtraInfoText[DefenseTowerInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2697,7 +2699,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(FaerieRingInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[FaerieRingInfo]);
+                        gExtraInfoText[FaerieRingInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2731,7 +2733,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(FountainOfFortuneInfo, thisPlayer);
             if (testCell->PlayerKnowsCell(giCurWatchPlayer)) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[FountainOfFortuneInfo]);
+                        gExtraInfoText[FountainOfFortuneInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2757,7 +2759,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(FountainOfYouthInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[FountainOfYouthInfo]);
+                        gExtraInfoText[FountainOfYouthInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2780,7 +2782,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(GardenOfRevelationInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[GardenOfRevelationInfo]);
+                        gExtraInfoText[GardenOfRevelationInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2804,7 +2806,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(HillFortInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[HillFortInfo]);
+                        gExtraInfoText[HillFortInfo]);
                 strcat(gText, tempText);
             }
         }
@@ -2819,7 +2821,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(IdolOfFortuneInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[IdolOfFortuneInfo]);
+                        gExtraInfoText[IdolOfFortuneInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2860,7 +2862,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(LibraryInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[LibraryInfo]);
+                        gExtraInfoText[LibraryInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2896,7 +2898,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(MagicSchoolInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[MagicSchoolInfo]);
+                        gExtraInfoText[MagicSchoolInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2920,7 +2922,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(MagicSpringInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[MagicSpringInfo]);
+                        gExtraInfoText[MagicSpringInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2944,7 +2946,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(MagicWellInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[MagicWellInfo]);
+                        gExtraInfoText[MagicWellInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2967,7 +2969,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(MercCampInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[MercCampInfo]);
+                        gExtraInfoText[MercCampInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -2990,7 +2992,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(MermaidInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[MermaidInfo]);
+                        gExtraInfoText[MermaidInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -3047,7 +3049,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(OasisInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[OasisInfo]);
+                        gExtraInfoText[OasisInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -3085,7 +3087,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(PowerSchoolInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[PowerSchoolInfo]);
+                        gExtraInfoText[PowerSchoolInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -3112,7 +3114,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(RallyFlagInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[RallyFlagInfo]);
+                        gExtraInfoText[RallyFlagInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -3190,7 +3192,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(TempleInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[TempleInfo]);
+                        gExtraInfoText[TempleInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -3217,7 +3219,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(TrainingGroundsInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[TrainingGroundsInfo]);
+                        gExtraInfoText[TrainingGroundsInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -3244,7 +3246,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(UniversityInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[UniversityInfo]);
+                        gExtraInfoText[UniversityInfo]);
                 strcat(gText, tempText);
             }
         }
@@ -3259,7 +3261,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(WarSchoolInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[WarSchoolInfo]);
+                        gExtraInfoText[WarSchoolInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -3288,7 +3290,7 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
             infolevel = gpGame->GetInfoFlag(WateringHoleInfo, thisPlayer);
             if (infolevel) {
                 sprintf(tempText, DATA_COMPGEN(0x0066034c, rolloverVisitedFormat, " %s"),
-                        g_globalInfoFlagNames[WateringHoleInfo]);
+                        gExtraInfoText[WateringHoleInfo]);
                 strcat(gText, tempText);
             }
             if (currHero) {
@@ -3431,7 +3433,7 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
         }
     } else if (knowsShrineType) {
         strcat(buffer, separator_1);
-        strcat(buffer, g_globalInfoFlagNames[type]);
+        strcat(buffer, gExtraInfoText[type]);
     }
 }
 
@@ -3453,7 +3455,7 @@ static void SetTreeHelpText(char* buffer, hero* current_hero, NewmapCell* cell, 
         strcat(buffer, const_wise_tree_price_text[price]);
     } else if (infolevel) {
         strcat(buffer, separator_1);
-        strcat(buffer, g_globalInfoFlagNames[TreeOfKnowledgeInfo]);
+        strcat(buffer, gExtraInfoText[TreeOfKnowledgeInfo]);
     }
 
     if (current_hero) {
@@ -3499,7 +3501,7 @@ static void set_witch_hut_help_text(char* buffer, hero* current_hero, NewmapCell
         }
     } else if (gpGame->GetInfoFlag(WitchHutInfo, giCurPlayer)) {
         strcat(buffer, separator_1);
-        strcat(buffer, g_globalInfoFlagNames[WitchHutInfo]);
+        strcat(buffer, gExtraInfoText[WitchHutInfo]);
     }
 }
 
@@ -6057,14 +6059,14 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
             case BORDER_GATE: {
                 sprintf(gText, DATA_COMPGEN(
                     0x00660344, rolloverBorderFormat, "%s %s"),
-                    g_borderColorNames[testCell->objectIndex],
+                    gBorderGuardColors[testCell->objectIndex],
                     gQuickViewText[testCell->type]);
                 break;
             }
             case BORDER_TENT: {
                 sprintf(gText, DATA_COMPGEN(
                     0x00660344, rolloverBorderFormat, "%s %s"),
-                    g_borderColorNames[testCell->objectIndex],
+                    gBorderGuardColors[testCell->objectIndex],
                     gQuickViewText[testCell->type]);
                 if (testCell->is_trigger) {
                     visited = gpGame->GuardFlags[
@@ -6089,7 +6091,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[BuoyInfo]);
+                                gExtraInfoText[BuoyInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6115,7 +6117,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[CloverFieldInfo]);
+                                gExtraInfoText[CloverFieldInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6196,7 +6198,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[DefenseTowerInfo]);
+                                gExtraInfoText[DefenseTowerInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6250,7 +6252,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[FaerieRingInfo]);
+                                gExtraInfoText[FaerieRingInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6277,7 +6279,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (testCell->PlayerKnowsCell(giCurWatchPlayer)) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                            g_globalInfoFlagNames[FountainOfFortuneInfo]);
+                            gExtraInfoText[FountainOfFortuneInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6311,7 +6313,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[FountainOfYouthInfo]);
+                                gExtraInfoText[FountainOfYouthInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6337,7 +6339,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[GardenOfRevelationInfo]);
+                                gExtraInfoText[GardenOfRevelationInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6364,7 +6366,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[HillFortInfo]);
+                                gExtraInfoText[HillFortInfo]);
                         strcat(gText, tempText);
                     }
                 }
@@ -6380,7 +6382,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[IdolOfFortuneInfo]);
+                                gExtraInfoText[IdolOfFortuneInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6428,7 +6430,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[LibraryInfo]);
+                                gExtraInfoText[LibraryInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6470,7 +6472,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[MagicSchoolInfo]);
+                                gExtraInfoText[MagicSchoolInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6497,7 +6499,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[MagicSpringInfo]);
+                                gExtraInfoText[MagicSpringInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6524,7 +6526,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[MagicWellInfo]);
+                                gExtraInfoText[MagicWellInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6550,7 +6552,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[MercCampInfo]);
+                                gExtraInfoText[MercCampInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6577,7 +6579,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[MermaidInfo]);
+                                gExtraInfoText[MermaidInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6625,7 +6627,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[OasisInfo]);
+                                gExtraInfoText[OasisInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6669,7 +6671,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[PowerSchoolInfo]);
+                                gExtraInfoText[PowerSchoolInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6699,7 +6701,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[RallyFlagInfo]);
+                                gExtraInfoText[RallyFlagInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6785,7 +6787,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[TempleInfo]);
+                                gExtraInfoText[TempleInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6814,7 +6816,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[TrainingGroundsInfo]);
+                                gExtraInfoText[TrainingGroundsInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6845,7 +6847,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[UniversityInfo]);
+                                gExtraInfoText[UniversityInfo]);
                         strcat(gText, tempText);
                     }
                 }
@@ -6861,7 +6863,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[WarSchoolInfo]);
+                                gExtraInfoText[WarSchoolInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {
@@ -6894,7 +6896,7 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     if (infolevel) {
                         sprintf(tempText,
                                 DATA_COMPGEN(0x006603c0, quickInfoKnownFormat, "\n%s"),
-                                g_globalInfoFlagNames[WateringHoleInfo]);
+                                gExtraInfoText[WateringHoleInfo]);
                         strcat(gText, tempText);
                     }
                     if (currHero) {

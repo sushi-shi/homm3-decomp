@@ -68,7 +68,9 @@ DATA(0x00677938) TCreatureType gCreatureGenerator4Types[2][4] = {
     { eCreatureStoneGolem, eCreatureIronGolem, eCreatureGoldGolem, eCreatureDiamondGolem }
 };
 // Retail table initializers, in the layouts used by their named consumers.
-DATA(0x00677958) const char* g_resourceObjectDefs[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
+// The native sprite-filename tables have the same ordered resource and
+// town graphics. Complete appends the Conflux to the three town tables.
+DATA(0x00677958) const char* gResourceSpriteFilenames[NUM_RESOURCES] = { "avtwood0.def", "avtmerc0.def", "avtore0.def", "avtsulf0.def", "avtcrys0.def", "avtgems0.def", "avtgold0.def" };
 DATA(0x00677974) const char* gArtifactSpritePrefix = "ava%04d.def";
 // Moved from kb.cpp: retail has it as the last object of game.obj's .bss
 // (0x6972b8; gametypewindow's begins at 0x6972bc), behind the name-ordered
@@ -7919,9 +7921,9 @@ DATA(0x006779e4) const char* HoleSpriteFilenames[kNumTerrainTypes] = {
     "avlhold0.def", "avlhlds0.def", "avlholg0.def", "avlhlsn0.def",
     "avlhols0.def", "avlholr0.def", "avlholx0.def", "avlholl0.def", "", ""
 };
-DATA(0x00677a0c) const char* g_townVillageObjectDefs[kNumTownTypes] = { "AVCcast0.def", "AVCramp0.def", "AVCtowr0.def", "AVCinft0.def", "AVCnecr0.def", "AVCdung0.def", "AVCstro0.def", "AVCftrt0.def", "AVChfor0.def" };
-DATA(0x00677a30) const char* g_townFortObjectDefs[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
-DATA(0x00677a54) const char* g_townCapitolObjectDefs[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
+DATA(0x00677a0c) const char* gTownSpriteNames[kNumTownTypes] = { "AVCcast0.def", "AVCramp0.def", "AVCtowr0.def", "AVCinft0.def", "AVCnecr0.def", "AVCdung0.def", "AVCstro0.def", "AVCftrt0.def", "AVChfor0.def" };
+DATA(0x00677a30) const char* gCastleSpriteNames[kNumTownTypes] = { "AVCcasx0.def", "AVCramx0.def", "AVCtowx0.def", "AVCinfx0.def", "AVCnecx0.def", "AVCdunx0.def", "AVCstrx0.def", "AVCftrx0.def", "AVChforx.def" };
+DATA(0x00677a54) const char* gCapitolSpriteNames[kNumTownTypes] = { "AVCcasz0.def", "AVCramz0.def", "AVCtowz0.def", "AVCinfz0.def", "AVCnecz0.def", "AVCdunz0.def", "AVCstrz0.def", "AVCforz0.def", "AVChforz.def" };
 
 // E:\gamedcs\game.cpp:9195
 // The materializer ProcessRandomObjects hands each rolled cell. It CLONES
@@ -7978,7 +7980,7 @@ void game::ConvertObject(NewmapCell* tempCell)
         type = tempCell->get_map_object();
         switch (type) {
         case RESOURCE:
-            strcpy(tempText, g_resourceObjectDefs[tempCell->objectIndex]);
+            strcpy(tempText, gResourceSpriteFilenames[tempCell->objectIndex]);
             break;
         case ARTIFACT:
             sprintf(tempText, gArtifactSpritePrefix, tempCell->GetArtifactIndex());
@@ -7996,12 +7998,12 @@ void game::ConvertObject(NewmapCell* tempCell)
         case TOWN: {
             town* thisTown = gpGame->GetTown(tempCell->get_map_extraInfo());
             if (thisTown->IsCapitol()) {
-                strcpy(tempText, g_townCapitolObjectDefs[tempCell->objectIndex]);
+                strcpy(tempText, gCapitolSpriteNames[tempCell->objectIndex]);
             } else {
                 if (thisTown->IsCastle())
-                    strcpy(tempText, g_townFortObjectDefs[tempCell->objectIndex]);
+                    strcpy(tempText, gCastleSpriteNames[tempCell->objectIndex]);
                 else
-                    strcpy(tempText, g_townVillageObjectDefs[tempCell->objectIndex]);
+                    strcpy(tempText, gTownSpriteNames[tempCell->objectIndex]);
             }
             break;
         }
