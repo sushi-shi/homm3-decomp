@@ -221,11 +221,8 @@ const int akLevelExperience[] = { 0, 1000, 2000, 3200, 4500, 6000, 7700, 9000, 1
 
 }
 
-// Retail reuses the portrait rectangles' stack homes for the later player
-// scan, which declaring them inside the client-DC block reproduces without
-// lifetime evidence.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
-// before the October review cleanup is restored; see git log for the cleaner form.
+// The rectangles belong to the portrait bitmap setup. Its client DC is
+// released before _setPortrait and the subsequent control updates.
 VA(0x004563c4, 0x591)
 BOOL THeroPrototypePropsGeneralPage::OnInitDialog()
 {

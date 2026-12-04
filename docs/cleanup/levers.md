@@ -174,3 +174,12 @@ Their editor scores are 97.51% for bonuses and 82.47% for each choice
 writer. The normalized target used anonymous-namespace hash names while
 VC6 emitted original file-qualified local names; pairing the corresponding
 25 names on a disposable target copy gave the three measurements.
+
+The map editor now serializes rumor counts, town event counts and secondary
+skills with the Loki scalar casts (96.12%, 98.84% and 99.95%). Monsters clear
+their two reserved bytes with Loki's fill_n (78.46%): VC6 currently leaves
+that library call out of line. The drawing pass clamps its first road row
+with max (99.98%). The treasure dialog converts the unsigned quantity to
+its signed %d argument before constructing the CString (99.72%). Both
+portrait pages keep their rectangles beside the client DC and release the
+DC before applying the portrait; no separate rectangle scope is needed.

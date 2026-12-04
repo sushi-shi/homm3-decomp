@@ -177,19 +177,13 @@ inline TRawOStream& writeFromIter(TRawOStream& stream, InputIterator first, Inpu
     return stream;
 }
 
-// Loki writes the cast size() (Loki RawStream.h writeContainer). Retail
-// computes the count into eax and stores it after loading the stream, where
-// VC6 stores the cast size() from each of size()'s branches; the named
-// size_type count reproduces retail's order.
+// Loki RawStream.h writes the cast vector size, then the half-open range.
 template <class T>
 // VA instance: writeContainer<TRumor>
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
-// before the October review cleanup is restored; see git log for the cleaner form.
 VA(0x00434342, 0x4a)
 void writeContainer(TRawOStream& stream, const std::vector<T>& aItem)
 {
-    typename std::vector<T>::size_type numItems = aItem.size();
-    stream << static_cast<long>(numItems);
+    stream << static_cast<long>(aItem.size());
     writeFromIter(stream, aItem.begin(), aItem.end());
 }
 

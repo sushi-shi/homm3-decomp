@@ -85,21 +85,15 @@ void THeroPrototype::TSecondarySkills::read(TRawIStream* pIStream, int version)
     }
 }
 
-// Loki writes each pair as two casts (Loki Hero.cpp 513); retail writes
-// them as separate statements and reuses one byte slot for both casts, as
-// the single reassigned byte local does. Chaining the two writes as Loki
-// does scores far lower.
-// FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the exact form from
-// before the October review cleanup is restored; see git log for the cleaner form.
+// Loki Hero.cpp:513 writes each pair as two byte casts. Complete passes
+// the original stream to both writes.
 VA(0x0044a301, 0x66)
 void THeroPrototype::TSecondarySkills::write(TRawOStream* pOStream, int version) const
 {
     *pOStream << static_cast<long>(size());
     for (const_iterator iter = begin(); iter != end(); ++iter) {
-        signed char value = static_cast<signed char>(iter->first);
-        *pOStream << value;
-        value = static_cast<signed char>(iter->second);
-        *pOStream << value;
+        *pOStream << static_cast<signed char>(iter->first);
+        *pOStream << static_cast<signed char>(iter->second);
     }
 }
 
