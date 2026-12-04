@@ -404,31 +404,27 @@ TAdventureMapWindow::TAdventureMapWindow()
         Widgets.push_back(m_heroLocators[i]);
         buttonY += 32;
     }
-    // FLAGGED FOR CLEANUP (accepted for 100%): per-column locals; reusing the outer buttonY/widgetId/remaining drops the exact constructor to 98.49
-    {
-        int buttonY = 213;
-        int widgetId = HERO_MOVEMENT_0_ID;
-        for (int remaining = NUM_HERO_BUTTONS; remaining; --remaining) {
-            Widgets.push_back(new iconWidget(
-                610, buttonY, 8, 32, widgetId,
-                DATA_COMPGEN(0x0065F348, adventureImobil, "imobil.def"),
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-            ++widgetId;
-            buttonY += 32;
-        }
+    // Mac 0x18b0, 0x1994 and 0x1bec start separate zero-based counters.
+    // Each column advances its widget ID by one and its row by 32 pixels.
+    buttonY = 213;
+    int widgetId = HERO_MOVEMENT_0_ID;
+    for (int movementSlot = 0; movementSlot < NUM_HERO_BUTTONS; ++movementSlot) {
+        Widgets.push_back(new iconWidget(
+            610, buttonY, 8, 32, widgetId,
+            DATA_COMPGEN(0x0065F348, adventureImobil, "imobil.def"),
+            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        ++widgetId;
+        buttonY += 32;
     }
-    // FLAGGED FOR CLEANUP (accepted for 100%): per-column locals (see above)
-    {
-        int buttonY = 213;
-        int widgetId = HERO_MANA_0_ID;
-        for (int remaining = NUM_HERO_BUTTONS; remaining; --remaining) {
-            Widgets.push_back(new iconWidget(
-                666, buttonY, 8, 32, widgetId,
-                DATA_COMPGEN(0x0065F33C, adventureImana, "imana.def"),
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-            ++widgetId;
-            buttonY += 32;
-        }
+    buttonY = 213;
+    widgetId = HERO_MANA_0_ID;
+    for (int manaSlot = 0; manaSlot < NUM_HERO_BUTTONS; ++manaSlot) {
+        Widgets.push_back(new iconWidget(
+            666, buttonY, 8, 32, widgetId,
+            DATA_COMPGEN(0x0065F33C, adventureImana, "imana.def"),
+            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        ++widgetId;
+        buttonY += 32;
     }
 
     Widgets.push_back(new button(
@@ -440,18 +436,15 @@ TAdventureMapWindow::TAdventureMapWindow()
         DATA_COMPGEN(0x0065F324, adventureIam015, "iam015.def"),
         0, 1, false, 0, 2));
 
-    // FLAGGED FOR CLEANUP (accepted for 100%): per-column locals (see above)
-    {
-        int buttonY = 212;
-        int widgetId = TOWN_0_ID;
-        for (int remaining = NUM_TOWN_BUTTONS; remaining; --remaining) {
-            Widgets.push_back(new iconWidget(
-                747, buttonY, 48, 32, widgetId,
-                DATA_COMPGEN(0x0065F318, adventureItpa, "itpa.def"),
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
-            ++widgetId;
-            buttonY += 32;
-        }
+    buttonY = 212;
+    widgetId = TOWN_0_ID;
+    for (int townSlot = 0; townSlot < NUM_TOWN_BUTTONS; ++townSlot) {
+        Widgets.push_back(new iconWidget(
+            747, buttonY, 48, 32, widgetId,
+            DATA_COMPGEN(0x0065F318, adventureItpa, "itpa.def"),
+            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN));
+        ++widgetId;
+        buttonY += 32;
     }
 
     RolloverWidget = new bitmapBackedTextWidget(
