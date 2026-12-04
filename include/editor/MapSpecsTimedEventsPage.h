@@ -16,9 +16,6 @@ class TGameMap;
 
 class TMapSpecsTimedEventsPage : public CPropertyPage {
 public:
-    // At most this many events (Loki's port allowed 50).
-    enum { s_kMaxNumEvents = 500 };
-
     TMapSpecsTimedEventsPage(const TGameMap& oldMap, TGameMap& newMap);
     virtual ~TMapSpecsTimedEventsPage();
 

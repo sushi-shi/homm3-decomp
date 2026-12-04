@@ -19,8 +19,6 @@ class TGameMap;
 
 class TTownPropsTimedEventsPage : public CPropertyPage {
 public:
-    enum { s_kMaxNumEvents = 500 };
-
     TTownPropsTimedEventsPage(const TGameMap& oldMap, TGameMap& newMap, bool bSecondLayer, unsigned int objID);
     virtual ~TTownPropsTimedEventsPage();
 

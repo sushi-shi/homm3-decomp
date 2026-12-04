@@ -45,7 +45,7 @@ assert-lead	TObjectPaletteWnd	(window, scroll bar)	_m_vAdjust, _m_hWnd	not renam
 assert-lead	TObjectPaletteWnd	(sizeof expression)	ELEMENTS	not renamed: port macro not declared by our headers	port macro not declared by our headers	src/editor/ObjectPaletteWnd.cpp:456
 assert-lead	TSelectHeroClassDlg	CListBox::GetCurSel	getCurrentSelection	not renamed: port	port: GTK list helper (member renamed _m_heroClassListBox)	src/editor/SelectHeroClassDlg.cpp:76
 assert-lead	TToolkitWnd	auto_ptr<TObjectPaletteWnd>	_m_pObjectPaletteWnd != NULL	not renamed: type	type: Loki compares a raw pointer; the name agrees	src/editor/ToolkitWnd.cpp:109
-assert-lead	TTown	TTownPropsTimedEventsPage::s_kMaxNumEvents	s_kMaxTimedEvents	not renamed: scope	scope: Loki keeps the constant in TTown; ours is the page's (a move, not a rename)	src/editor/Town.cpp:278
+assert-lead	TTown	TTownPropsTimedEventsPage::s_kMaxNumEvents	s_kMaxTimedEvents	restored	Loki names TTown in the add-event assertion and checks 50 in its setter. Complete checks 500 at 0x4c7f3c and 0x4c8125.	src/editor/Town.cpp:279
 assert-lead	TTownPropsGeneralPage	_m_pOldTown	_m_pTown	not renamed: era	era: Complete edits a copy of the map	src/editor/TownPropsGeneralPage.cpp:39
 assert-lead	TTownPropsTimedEventsPage	_m_eventList (CListBox)	_m_eventList->children	not renamed: port	port: GTK list children (member renamed _m_eventList)	src/editor/TownPropsTimedEventsPage.cpp:138
 function	TPlayerInfo	setMainTown	setMainTownRef	not renamed: era	Loki setMainTownRef only stores the ref; Complete also sets _m_bHasMainTown	src/editor/PlayerInfo.cpp

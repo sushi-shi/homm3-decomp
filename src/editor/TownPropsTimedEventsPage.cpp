@@ -114,7 +114,7 @@ BOOL TTownPropsTimedEventsPage::OnInitDialog()
     CPropertyPage::OnInitDialog();
     for (unsigned int i = 0; i < _m_events.size(); i++)
         _addToEventListBox(i);
-    _m_addButton.EnableWindow(_m_events.size() < s_kMaxNumEvents);
+    _m_addButton.EnableWindow(_m_events.size() < TTown::s_kMaxTimedEvents);
     _m_editButton.EnableWindow(FALSE);
     _m_removeButton.EnableWindow(FALSE);
     _m_removeAllButton.EnableWindow(_m_events.size() > 0);
@@ -144,7 +144,7 @@ void TTownPropsTimedEventsPage::OnAddEventButton()
         _m_events.push_back(sheet.getEvent());
         _m_eventList.SetCurSel(_addToEventListBox(newEventNum));
         OnSelChangeEventsList();
-        if (_m_eventList.GetCount() >= s_kMaxNumEvents)
+        if (_m_eventList.GetCount() >= TTown::s_kMaxTimedEvents)
             _m_addButton.EnableWindow(FALSE);
         _m_removeAllButton.EnableWindow(TRUE);
     }
@@ -176,7 +176,7 @@ void TTownPropsTimedEventsPage::OnRemoveEventButton()
     _m_eventList.DeleteString(curSel);
     int count = _m_eventList.GetCount();
     if (count > 0) {
-        if (count < s_kMaxNumEvents)
+        if (count < TTown::s_kMaxTimedEvents)
             _m_addButton.EnableWindow(TRUE);
         for (int i = 0; i < count; i++) {
             unsigned int itemEventNum = _m_eventList.GetItemData(i);

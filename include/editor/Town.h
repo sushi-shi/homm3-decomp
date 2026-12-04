@@ -81,6 +81,9 @@ class TTown : public TLinkableObject, public TPlayableObject {
 public:
     enum { s_kNumBuildings = kNumBuildings, s_kNumGeneratorTypes = 7 };
     enum { s_kMaxNameLen = 14 };
+    // Loki names this limit in the town setter and the add-event assertion.
+    // Complete compares the event count with 500 at 0x4c7f3c.
+    enum { s_kMaxTimedEvents = 500 };
 
     // A town type's creature generator (its enumerators are not recovered).
     enum TGeneratorType {

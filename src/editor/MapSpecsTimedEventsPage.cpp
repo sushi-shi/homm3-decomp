@@ -107,7 +107,7 @@ BOOL TMapSpecsTimedEventsPage::OnInitDialog()
     for (unsigned int i = 0; i < _m_events.size(); i++)
         _addToEventListBox(i);
     _m_eventsList.SetCurSel(-1);
-    _m_addButton.EnableWindow(_m_eventsList.GetCount() < s_kMaxNumEvents);
+    _m_addButton.EnableWindow(_m_eventsList.GetCount() < TGameMap::s_kMaxTimedEvents);
     _m_editButton.EnableWindow(FALSE);
     _m_removeButton.EnableWindow(FALSE);
     _m_removeAllButton.EnableWindow(_m_eventsList.GetCount() > 0);
@@ -133,7 +133,7 @@ void TMapSpecsTimedEventsPage::OnAddEventButton()
         _m_events.push_back(sheet.getEvent());
         _m_eventsList.SetCurSel(_addToEventListBox(newEventNum));
         OnSelChangeEventsList();
-        if (_m_eventsList.GetCount() >= s_kMaxNumEvents)
+        if (_m_eventsList.GetCount() >= TGameMap::s_kMaxTimedEvents)
             _m_addButton.EnableWindow(FALSE);
         _m_removeAllButton.EnableWindow(TRUE);
     }
@@ -162,7 +162,7 @@ void TMapSpecsTimedEventsPage::OnRemoveEventButton()
     _m_eventsList.DeleteString(curSel);
     int count = _m_eventsList.GetCount();
     if (count > 0) {
-        if (count < s_kMaxNumEvents)
+        if (count < TGameMap::s_kMaxTimedEvents)
             _m_addButton.EnableWindow(TRUE);
         for (int i = 0; i < count; i++) {
             unsigned int itemEventNum = _m_eventsList.GetItemData(i);

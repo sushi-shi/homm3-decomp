@@ -351,6 +351,10 @@ public:
         s_kNumDifficulties = 5
     };
 
+    // The map implementation checks this limit in setTimedEvents. The
+    // Complete map-event dialog compares with 500 at 0x4786a0.
+    enum { s_kMaxTimedEvents = 500 };
+
     class TLayer;
     class TObjectFactory;
 
