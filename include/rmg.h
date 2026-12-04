@@ -1223,7 +1223,8 @@ struct TRmgMapItem {
     }
 
     // RepairWaterZoneBorders tests this flag after truncating it to a byte
-    // at 0x53fe30, then tests passability directly as a dword bit.
+    // at 0x53fe30, then isPassable(), whose rock test folds into the
+    // caller's own and leaves the dword bit test.
     unsigned char hasObstacleFill() const
     {
         return m_tileData.m_obstacleFill;

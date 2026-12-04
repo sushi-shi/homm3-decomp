@@ -187,15 +187,25 @@ the artificial scope measures 99.77% for game key tent setup. The island
 painter and its level map retain a real lifetime boundary: both native
 destructors run before the second pass writes the obstacle mask.
 
-RMG's neighborhood scans expand the lower and exclusive upper bound for
-each axis independently. Mac river placement takes X/Y minima, then X/Y
-maxima, while water-zone repair takes Y first for both pairs. Thirteen
-rectangles now use those scalar operations in their native order. Recovered
-point, level and scan lifetimes remain in the caller; five artificial scopes
-are gone. Both whole-rectangle probes (by value and output reference)
-introduced a call in the editor that retail lacks. The scalar form keeps
-the editor's river and patch bodies exact and lifts water-zone repair from
-97.82% to 99.42%. The game repair scores 99.54%.
+RMG's neighborhood scans clip the lower and exclusive upper bound of each
+axis independently, in place: Mac river placement takes X/Y minima, then X/Y
+maxima, while water-zone repair takes Y first for both pairs. Recovered
+point, level and scan lifetimes remain in the caller; the five artificial
+scopes are gone. Lane RM2 (2026-12-04) removed the per-axis helpers
+(`getNearbyStart`/`getNearbyEnd`) an earlier pass had put under those
+thirteen rectangles: they have no native boundary, and in
+`repairWaterZoneBorders` both Windows images refute them (they pack the four
+limits onto the min/max argument slots, frame 0x7c against retail's 0x84).
+The rectangles are `max(c - r, 0)` and `min(c + r + 1, extent)` again; the
+generator's scans read the extent through `getWidth()`/`getHeight()` (what
+gives retail's frame in the repair, and CodeWarrior's better score in
+`markBorderObjectArea` and `openConnectionPath`), the map's own scans read
+the members (`openPathPatch` 74.35 against 50.65 on Mac). Both
+whole-rectangle probes (by value and output reference) introduced a call in
+the editor that retail lacks. With `isPassable()` restored in the repair's
+first scan (Mac materialises the predicate) the repair scores 99.95% in the
+game (was 99.54%) and its editor code is retail's (99.99%, was 99.41%; the
+rest is one unnamed call target). The river and patch bodies stay exact.
 
 The treasure group initializes its first position once and clears the
 failed selection when its third fit fails. The targeted game stays exact;
