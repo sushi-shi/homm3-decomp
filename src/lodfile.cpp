@@ -64,7 +64,11 @@ bool LODFile::exist(const char* item_name)
     return false;
 }
 
-// Mac retains both recursive calls.
+// Mac retains both recursive calls. The comparisons name the CRT's
+// `_strcmpi` itself, not the OLDNAMES alias `strcmpi` (Dreamcast calls a
+// `stricmp`): retail's LIBCMT pulls stricmp.obj at this object's place,
+// directly behind fread, in all three images; through the alias it loads
+// at the end of the first pass.
 VA(0x004fa660, 0x113)
 DC_ADDRESS(0x0e91c0, 0xf2)
 MAC_ADDRESS(0x11b6f0, 0x148)
@@ -77,7 +81,7 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
 
     unsigned half = (end - begin) / 2;
     unsigned i;
-    int order = strcmpi(item_name, subindex[begin + half].name);
+    int order = _strcmpi(item_name, subindex[begin + half].name);
     if (order == 0) {
         matchindex = begin + half;
         return;
@@ -87,7 +91,7 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
             Find(begin, begin + half, item_name);
         } else {
             for (i = begin; i < end; i++) {
-                if (strcmpi(item_name, subindex[i].name) == 0) {
+                if (_strcmpi(item_name, subindex[i].name) == 0) {
                     matchindex = i;
                     return;
                 }
@@ -99,7 +103,7 @@ void LODFile::Find(unsigned begin, unsigned end, const char* item_name)
             Find(begin + half, end, item_name);
         } else {
             for (i = begin; i < end; i++) {
-                if (strcmpi(item_name, subindex[i].name) == 0) {
+                if (_strcmpi(item_name, subindex[i].name) == 0) {
                     matchindex = i;
                     return;
                 }
@@ -206,8 +210,8 @@ int LODFile::open(const char* filename, int flags)
 DC_ADDRESS(0x0e9654, 0x12)
 int __cdecl compare(const void* arg1, const void* arg2)
 {
-    return strcmpi(static_cast<const LODEntry*>(arg1)->name,
-                    static_cast<const LODEntry*>(arg2)->name);
+    return _strcmpi(static_cast<const LODEntry*>(arg1)->name,
+                     static_cast<const LODEntry*>(arg2)->name);
 }
 
 // Original: LODFile::sort; lodfile.cpp:402
