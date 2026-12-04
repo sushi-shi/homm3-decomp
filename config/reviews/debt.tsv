@@ -29,14 +29,11 @@ members:unknown	include/rmg_terrain.h	u16 m_unknown14 : 2;	the packed terrain ce
 members:field	include/campaignbrief.h	int m_field68;	TCampaignBrief +0x68: no reader or writer in the game; the Dreamcast class has no member there (docs/cleanup/members.md)
 members:field	include/cmbtmgr.h	int m_field1c;	SBolt +0x1c inside the 0x78-byte bolt record: AddBolt and ResetBoltAngle fill its neighbours, nothing reads it (docs/cleanup/members.md)
 members:field	include/hero.h	widget* m_field64;	write-only: THeroScreenWindow's constructor stores Widgets.back() there and nothing reads it (docs/cleanup/members.md)
-members:field	include/hiscore.h	CHighScoreEdit* field1;	the high-score dialog's text entry, paired with header1 and FIELD1_ID as in the generic input dialog: a role name
 members:field	include/swapmgr.h	int m_field60;*	TSwapWindow's Complete-only tail, proven only by the allocation size (docs/cleanup/members.md)
 members:field	include/townmgr.h	int m_field60;*	THallWindow +0x60, proven only by the allocation size; neither constructor nor destructor touches it (docs/cleanup/members.md)
 members:field	include/townmgr.h	int m_field68;*	write-only: cleared by the constructor, never read (docs/cleanup/members.md)
 members:field	include/tradpost.h	int m_field80;*	TTradingPost +0x80, proven only by the 0x8c object size (docs/cleanup/members.md)
 members:reserved	include/victor.h	unsigned long m_reserved;	the TIFF default tag row's last dword: zero in every retail row, no reader (docs/cleanup/members.md)
-bare-blocks	src/adventuremapwindow.cpp	{ int buttonY = 213;	flagged lever: see the FLAGGED FOR CLEANUP note above the block (scope kept for an exact function's stack-slot reuse, or a helper lead with no native boundary)
-bare-blocks	src/adventuremapwindow.cpp	{ int buttonY = 212;	flagged lever: see the FLAGGED FOR CLEANUP note above the block (scope kept for an exact function's stack-slot reuse, or a helper lead with no native boundary)
 bare-blocks	src/advmgr.cpp	{ sample[*] sampleToPlay =	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
 bare-blocks	src/advmgr.cpp	{ playerData[*] viewingPlayer = gpGame->GetLocalPlayer();	case-arm scope: the arm's declarations follow its guard breaks, so later case labels must not jump past their initialization
 bare-blocks	src/advmgr.cpp	{ TSingleSelectionWindow selection(SINGLE_SELECTION_SAVE_GAME);	RAII scope: the object declared first is destroyed at the block's end, before the code that follows (its destructor point is in retail's object)
@@ -339,7 +336,6 @@ bool-returns	src/victorylossconditions.cpp	*VictoryConditionStruct::checkForTime
 bool-returns	src/victorylossconditions.cpp	*LossConditionStruct::heroKilled(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/viewwrld.cpp	*viewWorldSurfaceHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	src/viewwrld.cpp	*viewWorldUndergroundHandler(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
-bool-returns	include/abstractfile.h	*writeScalar(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/csprite.h	*IsValidSeq(*	Dreamcast public ?IsValidSeq@CSprite@@QBAHH@Z returns int (H): the interface is int
 bool-returns	include/packed_bits.h	*writePackedBits(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
 bool-returns	include/rmg.h	*isPlacementTouched(*	no Dreamcast counterpart (no DC_ADDRESS claim) and no other native interface evidence; bool unproven
