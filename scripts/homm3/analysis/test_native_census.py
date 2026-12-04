@@ -1,0 +1,140 @@
+"""Native symbol census: source index, classification and Loki parsing."""
+from pathlib import Path
+import tempfile
+import unittest
+
+from homm3.analysis import native_census as census
+
+
+SOURCE = """
+// DC FullUpdate was folded into its callers.
+class combatManager : public baseManager {
+public:
+    void DoCommand();
+    int m_killTime;
+    struct TArcher { int m_x; } archer;
+};
+enum TTownType { eTownCastle, eTownRampart };
+const char* text = "LoadTownPool";
+void loadTownPool();
+"""
+
+
+def _index():
+    index = census.SourceIndex()
+    index.add("include/cmbtmgr.h", SOURCE)
+    index.add("src/editor/Foo.cpp", "int editorOnly;", image="h3maped")
+    return index.finish()
+
+
+def _classify(item, claims=None, recorded=None, platform=frozenset()):
+    census.classify(item, _index(), claims=claims or {}, recorded=recorded or {},
+                    platform=set(platform))
+    return item.status, item.via, item.ours
+
+
+class KeyTest(unittest.TestCase):
+    def test_semantic_key_folds_prefixes(self):
+        self.assertEqual(census.semantic_key("m_killTime"), census.semantic_key("killTime"))
+        self.assertEqual(census.semantic_key("bIsTrigger"), census.semantic_key("m_isTrigger"))
+        self.assertEqual(census.semantic_key("cName"), census.semantic_key("m_name"))
+        self.assertNotEqual(census.semantic_key("count"), census.semantic_key("amount"))
+
+    def test_scopes_respect_templates(self):
+        name = "tree<std::pair<int,int> >::GetItem"
+        self.assertEqual(census.scopes(name), ["tree<std::pair<int,int> >"])
+        self.assertEqual(census.last_component(name), "GetItem")
+
+
+class IndexTest(unittest.TestCase):
+    def test_comments_and_strings_are_not_code(self):
+        index = _index()
+        self.assertNotIn("FullUpdate", index.code)
+        self.assertIn("FullUpdate", index.comments)
+        self.assertNotIn("LoadTownPool", index.code)
+
+    def test_class_bodies_and_images(self):
+        index = _index()
+        self.assertIn("DoCommand", index.body_tokens("combatManager"))
+        self.assertIn("m_x", index.body_tokens("TArcher"))
+        self.assertIsNone(index.body_tokens("TAdvMenu"))
+        self.assertEqual(index.code["editorOnly"], {"h3maped"})
+
+
+class ClassifyTest(unittest.TestCase):
+    def test_claim_wins(self):
+        item = census.Native("dreamcast", "procedure", "combatManager", "Lost", dc_offset=0x10)
+        self.assertEqual(_classify(item, claims={0x10: ["src/a.cpp:3"]})[0], "claimed")
+
+    def test_member_in_class_body(self):
+        item = census.Native("dreamcast", "member", "combatManager", "m_killTime")
+        self.assertEqual(_classify(item)[:2], ("used", "class body"))
+
+    def test_member_respelled_in_class_body(self):
+        item = census.Native("dreamcast", "member", "combatManager::TArcher", "X")
+        self.assertEqual(_classify(item), ("respelled", "class body", "m_x"))
+
+    def test_method_missing_from_present_class(self):
+        item = census.Native("dreamcast", "method", "combatManager", "FullUpdate")
+        status, via, _ = _classify(item)
+        self.assertEqual(status, "comment")
+
+    def test_absent_class(self):
+        item = census.Native("dreamcast", "procedure", "TAdvMenu", "InitAdvMenu", dc_offset=1)
+        self.assertEqual(_classify(item)[:2], ("unused", "class absent"))
+
+    def test_free_function_respelled(self):
+        item = census.Native("dreamcast", "procedure", "", "LoadTownPool", dc_offset=2)
+        self.assertEqual(_classify(item), ("respelled", "token", "loadTownPool"))
+
+    def test_recorded_unless_renamed(self):
+        item = census.Native("dreamcast", "data", "", "gOld")
+        self.assertEqual(_classify(item, recorded={"gOld": "x.tsv: not renamed: era"})[0],
+                         "recorded")
+        item = census.Native("dreamcast", "data", "", "gOld")
+        self.assertEqual(_classify(item, recorded={"gOld": "x.tsv: renamed"})[0], "unused")
+
+    def test_platform_and_generated(self):
+        item = census.Native("dreamcast", "class", "std", "vector<int>")
+        self.assertEqual(_classify(item)[0], "platform")
+        item = census.Native("dreamcast", "typedef", "", "DWORD")
+        self.assertEqual(_classify(item, platform={"DWORD"})[0], "platform")
+        item = census.Native("dreamcast", "procedure", "", "deflate", module="deflate.obj")
+        self.assertEqual(_classify(item)[0], "platform")
+
+    def test_enumerator_used(self):
+        item = census.Native("dreamcast", "enumerator", "TTownType", "eTownCastle")
+        self.assertEqual(_classify(item)[0], "used")
+
+    def test_module_against_file_layout(self):
+        index = _index()
+        index.files.add("src/cmbtmgr.cpp")
+        item = census.Native("dreamcast", "module", "", "cmbtmgr.obj")
+        census.classify(item, index, claims={}, recorded={}, platform=set())
+        self.assertEqual((item.status, item.ours), ("used", "src/cmbtmgr.cpp"))
+
+
+class LokiTest(unittest.TestCase):
+    def test_inventory(self):
+        text = ("# header\n"
+                "08100000\t10\tFUNC\tDoIt__6CMapEdi\tCMapEdit::DoIt(int)\n"
+                "08100010\t4\tOBJECT\tgCount\tgCount\n"
+                "08100020\t0\tNOTYPE\t_start\t_start\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "dynsym.tsv"
+            path.write_text(text)
+            items = census.loki_inventory(path)
+        self.assertEqual([(i.kind, i.scope, i.name) for i in items],
+                         [("procedure", "CMapEdit", "DoIt"), ("data", "", "gCount")])
+
+
+class SummaryTest(unittest.TestCase):
+    def test_counts(self):
+        items = [census.Native("dreamcast", "enum", "", "A", status="used"),
+                 census.Native("dreamcast", "enum", "", "B", status="unused")]
+        text = census.render_summary(census.summary(items))
+        self.assertIn("| dreamcast | enum | 2 | 0 | 1 |", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
