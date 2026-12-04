@@ -31,10 +31,10 @@ public:
     DC_ADDRESS(0x149674, 0x54)
     CAutoArray()
     {
-        m_step = 25;
-        m_size = 0;
-        m_allocSize = 0;
-        m_array = NULL;
+        step = 25;
+        size = 0;
+        allocSize = 0;
+        pArray = NULL;
     }
 
     // Mac retains this CDPlayPlayer instantiation of destroy;
@@ -59,16 +59,16 @@ public:
     DC_ADDRESS(0x149718, 0x88)
     void Destroy(unsigned char deleteData = 1)
     {
-        for (unsigned long i = 0; i < m_size; ++i) {
+        for (unsigned long i = 0; i < size; ++i) {
             T* element = Get(i);
             if (deleteData)
                 delete element;
         }
 
-        if (m_array)
-            delete [] m_array;
-        m_array = NULL;
-        m_size = m_allocSize = 0;
+        if (pArray)
+            delete [] pArray;
+        pArray = NULL;
+        size = allocSize = 0;
     }
 
     // The capacity test compares allocSize against size, allocSize grows
@@ -82,17 +82,17 @@ public:
     DC_ADDRESS(0x1497a0, 0xb0)
     virtual unsigned char Add(T* element)
     {
-        if (m_allocSize <= m_size) {
-            m_allocSize += m_step;
-            T** grown = new T*[m_allocSize];
-            if (m_array) {
-                memcpy(grown, m_array, m_size * sizeof(T*));
-                delete [] m_array;
+        if (allocSize <= size) {
+            allocSize += step;
+            T** grown = new T*[allocSize];
+            if (pArray) {
+                memcpy(grown, pArray, size * sizeof(T*));
+                delete [] pArray;
             }
-            m_array = grown;
+            pArray = grown;
         }
-        ++m_size;
-        return Put(m_size - 1, element);
+        ++size;
+        return Put(size - 1, element);
     }
 
     DC_ADDRESS(0x08c24c, 0x14)
@@ -101,9 +101,9 @@ public:
     DC_ADDRESS(0x149850, 0x26)
     virtual T* Get(unsigned long elementNbr)
     {
-        if (elementNbr >= m_size)
+        if (elementNbr >= size)
             return NULL;
-        return m_array[elementNbr];
+        return pArray[elementNbr];
     }
 
     DC_ADDRESS(0x08c260, 0x16)
@@ -112,9 +112,9 @@ public:
     DC_ADDRESS(0x149878, 0x2a)
     virtual unsigned char Put(unsigned long elementNbr, T* element)
     {
-        if (elementNbr >= m_size)
+        if (elementNbr >= size)
             return 0;
-        m_array[elementNbr] = element;
+        pArray[elementNbr] = element;
         return 1;
     }
 
@@ -126,11 +126,11 @@ public:
     DC_ADDRESS(0x1498a4, 0x64)
     virtual unsigned char Delete(unsigned long elementNbr)
     {
-        if (elementNbr >= m_size)
+        if (elementNbr >= size)
             return 0;
-        for (unsigned long index = elementNbr; index < m_size - 1; ++index)
-            m_array[index] = m_array[index + 1];
-        --m_size;
+        for (unsigned long index = elementNbr; index < size - 1; ++index)
+            pArray[index] = pArray[index + 1];
+        --size;
         return 1;
     }
 
@@ -140,11 +140,11 @@ public:
     DC_ADDRESS(0x149908, 0xa2)
     virtual unsigned char Insert(unsigned long nextElementNbr, T* element)
     {
-        if (nextElementNbr >= m_size)
+        if (nextElementNbr >= size)
             return 0;
-        T* lastElement = Get(m_size - 1);
-        for (unsigned long i = m_size - 1; i > nextElementNbr; --i)
-            m_array[i] = m_array[i - 1];
+        T* lastElement = Get(size - 1);
+        for (unsigned long i = size - 1; i > nextElementNbr; --i)
+            pArray[i] = pArray[i - 1];
         Put(nextElementNbr, element);
         Add(lastElement);
         return 1;
@@ -154,13 +154,13 @@ public:
     DC_ADDRESS(0x1031fc, 0x4)
     DC_ADDRESS(0x1200dc, 0x4)
     DC_ADDRESS(0x1499ac, 0xc)
-    virtual unsigned long GetCount() { return m_size; }
+    virtual unsigned long GetCount() { return size; }
 
 protected:
-    unsigned long m_step;       // +0x04
-    T** m_array;               // +0x08
-    unsigned long m_allocSize;  // +0x0c
-    unsigned long m_size;       // +0x10
+    unsigned long step;       // +0x04
+    T** pArray;               // +0x08
+    unsigned long allocSize;  // +0x0c
+    unsigned long size;       // +0x10
 };
 
 #endif  /* HOMM3_ARRAY_H */

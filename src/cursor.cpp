@@ -513,7 +513,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                 gpGame->record_hide_hero(curr, curr->playerOwner, 0);
                 // Mac 0x8fc38..0x8fc58 indexes the boat after recording the
                 // hero; DC records no boat local here.
-                gpGame->record_hide_boat(gpGame->GetBoat(destCell->m_extraInfo),
+                gpGame->record_hide_boat(gpGame->GetBoat(destCell->extraInfo),
                                        1, curr->id);
                 gpGame->record_show_hero(curr, curr->playerOwner,
                                        trigger_point, 1);
@@ -531,7 +531,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
         case HERO:
             if (curr->flags & hero::HERO_FLAG_IN_BOAT) {
-                hero* other = gpGame->GetHero(destCell->m_extraInfo);
+                hero* other = gpGame->GetHero(destCell->extraInfo);
                 if (!(other->flags & hero::HERO_FLAG_IN_BOAT))
                     return end_move_hero(curr, NULL, bIsRemoteMove,
                                        origX, origY, standEnd,
@@ -547,9 +547,9 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             // DC expands GetTown (game.h:1016..1018) once for the owner test
             // and again for HasGarrison; there is no town local.
             if (!gpGame->OnSameTeam(
-                    gpGame->GetTown(destCell->m_extraInfo)->playerOwner,
+                    gpGame->GetTown(destCell->extraInfo)->playerOwner,
                     giCurPlayer)
-                && gpGame->GetTown(destCell->m_extraInfo)->HasGarrison())
+                && gpGame->GetTown(destCell->extraInfo)->HasGarrison())
                 return handle_stop_on_trigger(
                     curr, destCell, bIsRemoteMove, standEnd,
                     bFoughtBattle, curMoveCost, nextMoveMinCost);
@@ -668,7 +668,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
                 && gpCurPlayer->IsHuman()
                 && gpGame->OnSameTeam(
                     giCurPlayer,
-                    gpGame->GetGarrison(eventCell->m_extraInfo)->playerOwner))
+                    gpGame->GetGarrison(eventCell->extraInfo)->playerOwner))
                 returnCell = NULL;
             break;
 
@@ -765,7 +765,7 @@ int advManager::ValidMoveWithEvent(hero* thisHero, int direction)
         return ValidMove(thisHero, direction, 1, false);
 
     if (thisHero->flags & hero::HERO_FLAG_IN_BOAT) {
-        hero* occupant = gpGame->GetHero(destCell->m_extraInfo);
+        hero* occupant = gpGame->GetHero(destCell->extraInfo);
         return (occupant->flags & hero::HERO_FLAG_IN_BOAT) ? 1 : 0;
     }
     return 1;
@@ -844,7 +844,7 @@ int advManager::ValidMove(const hero* currHero, int direction, int bWithEvent,
 
     if (destCell->type == HERO
             && destCell->get_map_object() == SANCTUARY) {
-        hero* occupant = gpGame->GetHero(destCell->m_extraInfo);
+        hero* occupant = gpGame->GetHero(destCell->extraInfo);
         if (occupant->playerOwner != currHero->playerOwner)
             return 0;
     }

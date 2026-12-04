@@ -6,6 +6,8 @@
 #   offset rows whose evidence ends "gap reviewed: ..." pair members inside an anchor gap whose counts differ (padding,
 #   Windows-only or Dreamcast-only members): each pairing reviewed class by class for type and role.
 # uses/files: references to the member in game and editor sources (libclang; uses for pilot rows were counted before the rename).
+# census rows (lane M, 2026-12-04): members the native census found respelled inside their own class body (nested and small
+#   structs the earlier pass skipped); uses/files count the changed lines and files of the rename.
 # collisions: in a member function of the class (or a derived class), a local/parameter of the Dreamcast
 #   spelling, or a reference to another entity of that spelling; another member of that name; a macro.
 class	current_member	dreamcast_member	source	status	evidence	declaration	uses	files	collisions
@@ -1559,3 +1561,107 @@ soundManager	m_changeSounds	bChangeSounds	offset	renamed	DC offset +0x44c (int b
 type_obscuring_object	m_obscuredType	type	offset	renamed	DC offset +0xc (TAdventureObjectType type) = Windows m_obscuredType +0xc between obscured_location and was_trigger; gap reviewed: TAdventureObjectType after obscured_location	include/hero.h:82			
 SCampaign	m_currentCampaign	iCurrentCampaign	offset	renamed	DC offset +0x1 (char iCurrentCampaign) = Windows int m_currentCampaign +0x4; gap reviewed: the member right after iCurMap in both (DC +0x0/+0x1, Windows +0x2/+0x4); the current campaign index (bCampaignCompleted[m_currentCampaign], campaign tests); Complete widens it to int	include/customcampaign.h:132			
 SCampaign	m_carryOverHeroes	carryover_pool	offset	renamed	DC offset +0x2988 (hero carryover_pool[2][8]) = Windows std::vector<std::vector<hero> > m_carryOverHeroes +0x3c; gap reviewed: the carry-over hero pools before carryover_artifact in both; Complete changes the container (as carryover_artifact and assigned_carryover), not the member	include/customcampaign.h:156			
+BinkManager::BinkManagerStruct	m_bink	bink	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:33	54	4	
+BinkManager::BinkManagerStruct	m_bink2	bink2	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:34	25	3	
+BinkManager::BinkManagerStruct	m_screen	screen	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:35	12	3	
+BinkManager::BinkManagerStruct	m_pitch	pitch	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:36	8	3	
+BinkManager::BinkManagerStruct	m_height	height	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:37	8	3	
+BinkManager::BinkManagerStruct	m_x	x	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:38	69	11	
+BinkManager::BinkManagerStruct	m_y	y	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:39	64	11	
+BinkManager::BinkManagerStruct	m_w	w	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:40	7	4	
+BinkManager::BinkManagerStruct	m_h	h	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:41	7	4	
+BinkManager::BinkManagerStruct	m_id	id	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:42	20	7	
+BinkManager::BinkManagerStruct	m_loop	loop	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:43	4	2	
+BinkManager::BinkManagerStruct	m_paused	paused	census	renamed	DC CodeView member list of BinkManager::BinkManagerStruct; lane M census (class-body pairing, clang-checked uses)	include/binkmanager.h:44	18	4	
+CAutoArray<CDPlayAddressElement>	m_step	step	census	renamed	DC CodeView member list of CAutoArray<CDPlayAddressElement>; lane M census (class-body pairing, clang-checked uses)	include/array.h:160	3	1	
+CAutoArray<CDPlayAddressElement>	m_array	pArray	census	renamed	DC CodeView member list of CAutoArray<CDPlayAddressElement>; lane M census (class-body pairing, clang-checked uses)	include/array.h:161	15	1	
+CAutoArray<CDPlayAddressElement>	m_allocSize	allocSize	census	renamed	DC CodeView member list of CAutoArray<CDPlayAddressElement>; lane M census (class-body pairing, clang-checked uses)	include/array.h:162	6	1	
+CAutoArray<CDPlayAddressElement>	m_size	size	census	renamed	DC CodeView member list of CAutoArray<CDPlayAddressElement>; lane M census (class-body pairing, clang-checked uses)	include/array.h:163	31	3	
+CChatManager::CChatStr	m_text	sText	census	renamed	DC CodeView member list of CChatManager::CChatStr; lane M census (class-body pairing, clang-checked uses)	include/remote.h:163	5	2	
+CChatManager::CChatStr	m_killTime	killTime	census	renamed	DC CodeView member list of CChatManager::CChatStr; lane M census (class-body pairing, clang-checked uses)	include/remote.h:164	16	2	
+CChatManager::CChatStr	m_isSystem	isSystem	census	renamed	DC CodeView member list of CChatManager::CChatStr; lane M census (class-body pairing, clang-checked uses)	include/remote.h:165	4	2	
+CMapHeaderData::TPlayerSlotAttributes	m_canBeHuman	CanBeHuman	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:328	33	6	
+CMapHeaderData::TPlayerSlotAttributes	m_canBeComputer	CanBeComputer	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:329	24	6	
+CMapHeaderData::TPlayerSlotAttributes	m_aiStrategy	AIStrategy	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:334	5	2	
+CMapHeaderData::TPlayerSlotAttributes	m_legalAlignments	legal_alignments	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:337	17	5	
+CMapHeaderData::TPlayerSlotAttributes	m_hasRandomAlignment	HasRandomAlignment	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:338	10	3	
+CMapHeaderData::TPlayerSlotAttributes	m_generateHero	GenerateHero	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:339	17	3	
+CMapHeaderData::TPlayerSlotAttributes	m_castleLoc	CastleLoc	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:356	16	3	
+CMapHeaderData::TPlayerSlotAttributes	m_hasRandomHero	hasRandomHero	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:357	10	3	
+CMapHeaderData::TPlayerSlotAttributes	m_nonRandomHeroId	nonRandomHeroId	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:361	17	3	
+CMapHeaderData::TPlayerSlotAttributes	m_nonRandomHeroCustomPortrait	nonRandomHeroCustomPortrait	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:362	12	3	
+CMapHeaderData::TPlayerSlotAttributes	m_nonRandomHeroCustomName	nonRandomHeroCustomName	census	renamed	DC CodeView member list of CMapHeaderData::TPlayerSlotAttributes; lane M census (class-body pairing, clang-checked uses)	include/game.h:363	11	3	
+ExtraInfoUnion	m_extraInfo	extraInfo	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:531	292	15	
+ExtraInfoUnion	m_shipyardInfo	shipyard_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:537	21	7	
+ExtraInfoUnion	m_artifactInfo	artifact_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:511	14	5	
+ExtraInfoUnion	m_creatureBankInfo	creature_bank_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:526	21	4	
+ExtraInfoUnion	m_leanToInfo	lean_to_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:514	7	1	
+ExtraInfoUnion	m_magicSpringInfo	magic_spring_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:515	6	1	
+ExtraInfoUnion	m_monsterInfo	monster_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:532	33	5	
+ExtraInfoUnion	m_pyramidInfo	pyramid_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:521	8	2	
+ExtraInfoUnion	m_customResourceInfo	custom_resource_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:527	5	2	
+ExtraInfoUnion	m_scholarInfo	scholar_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:535	10	2	
+ExtraInfoUnion	m_seaChestInfo	sea_chest_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:536	7	2	
+ExtraInfoUnion	m_skeletonInfo	skeleton_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:523	36	3	
+ExtraInfoUnion	m_shrineInfo	shrine_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:525	4	3	
+ExtraInfoUnion	m_treasureInfo	treasure_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:534	13	3	
+ExtraInfoUnion	m_treeInfo	tree_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:524	4	2	
+ExtraInfoUnion	m_universityInfo	university_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:528	3	2	
+ExtraInfoUnion	m_wagonInfo	wagon_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:522	21	3	
+ExtraInfoUnion	m_tombInfo	tomb_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:517	9	2	
+ExtraInfoUnion	m_waterWheelInfo	water_wheel_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:512	4	1	
+ExtraInfoUnion	m_windmillInfo	wind_mill_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:513	5	1	
+ExtraInfoUnion	m_witchHutInfo	witch_hut_info	census	renamed	DC CodeView member list of ExtraInfoUnion; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:518	4	1	
+NewmapCell::TObjectCell	m_objectIndex	ObjectIndex	census	renamed	DC CodeView member list of NewmapCell::TObjectCell; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:956	48	6	
+NewmapCell::TObjectCell	m_cellX	CellX	census	renamed	DC CodeView member list of NewmapCell::TObjectCell; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:960	24	5	
+NewmapCell::TObjectCell	m_cellY	CellY	census	renamed	DC CodeView member list of NewmapCell::TObjectCell; lane M census (class-body pairing, clang-checked uses)	include/mapcell.h:961	24	5	
+SGameSetupOptions	m_filename	cFilename	census	renamed	DC CodeView member list of SGameSetupOptions; lane M census (class-body pairing, clang-checked uses)	include/game.h:634	35	6	
+TSpellbookWindow::TSpellbookEntry	m_mastery	Mastery	census	renamed	DC CodeView member list of TSpellbookWindow::TSpellbookEntry; lane M census (class-body pairing, clang-checked uses)	include/spellbookwindow.h:106	5	2	
+TownExtra	m_name	cName	census	renamed	DC CodeView member list of TownExtra; lane M census (class-body pairing, clang-checked uses)	include/game.h:518	24	12	
+combatManager::SElevationOverlay	m_terrainMask	terrainMask	census	renamed	DC CodeView member list of combatManager::SElevationOverlay; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:442	3	2	
+combatManager::SElevationOverlay	m_x	x	census	renamed	DC CodeView member list of combatManager::SElevationOverlay; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:446	69	11	
+combatManager::SElevationOverlay	m_y	y	census	renamed	DC CodeView member list of combatManager::SElevationOverlay; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:447	64	11	
+combatManager::SElevationOverlay	m_blockedSquares	blockedSquares	census	renamed	DC CodeView member list of combatManager::SElevationOverlay; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:450	2	2	
+combatManager::SElevationOverlay	m_fileName	FileName	census	renamed	DC CodeView member list of combatManager::SElevationOverlay; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:451	2	2	
+combatManager::TArcher	m_type	type	census	renamed	DC CodeView member list of combatManager::TArcher; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:551	26	6	
+combatManager::TArcher	m_sprite	Sprite	census	renamed	DC CodeView member list of combatManager::TArcher; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:552	13	3	
+combatManager::TArcher	m_missile	Missile	census	renamed	DC CodeView member list of combatManager::TArcher; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:553	6	2	
+combatManager::TArcher	m_x	X	census	renamed	DC CodeView member list of combatManager::TArcher; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:554	20	3	
+combatManager::TArcher	m_y	Y	census	renamed	DC CodeView member list of combatManager::TArcher; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:555	13	3	
+combatManager::TArcher	m_facing	Facing	census	renamed	DC CodeView member list of combatManager::TArcher; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:556	11	3	
+combatManager::TArcher	m_sequence	Sequence	census	renamed	DC CodeView member list of combatManager::TArcher; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:557	9	3	
+combatManager::TArcher	m_frame	Frame	census	renamed	DC CodeView member list of combatManager::TArcher; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:558	14	3	
+combatManager::TArcherTraits	m_creatureType	CreatureType	census	renamed	DC CodeView member list of combatManager::TArcherTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:573	7	2	
+combatManager::TArcherTraits	m_mainBuildingX	MainBuildingX	census	renamed	DC CodeView member list of combatManager::TArcherTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:574	2	2	
+combatManager::TArcherTraits	m_mainBuildingY	MainBuildingY	census	renamed	DC CodeView member list of combatManager::TArcherTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:575	2	2	
+combatManager::TArcherTraits	m_lowerTowerX	LowerTowerX	census	renamed	DC CodeView member list of combatManager::TArcherTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:576	2	2	
+combatManager::TArcherTraits	m_lowerTowerY	LowerTowerY	census	renamed	DC CodeView member list of combatManager::TArcherTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:577	2	2	
+combatManager::TArcherTraits	m_upperTowerX	UpperTowerX	census	renamed	DC CodeView member list of combatManager::TArcherTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:578	2	2	
+combatManager::TArcherTraits	m_upperTowerY	UpperTowerY	census	renamed	DC CodeView member list of combatManager::TArcherTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:579	2	2	
+combatManager::TArcherTraits	m_missileName	MissileName	census	renamed	DC CodeView member list of combatManager::TArcherTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:580	4	2	
+combatManager::TObstacle	m_sprite	sprite	census	renamed	DC CodeView member list of combatManager::TObstacle; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:495	13	4	
+combatManager::TObstacle	m_owner	owner	census	renamed	DC CodeView member list of combatManager::TObstacle; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:503	34	13	
+combatManager::TObstacle	m_isVisible	is_visible	census	renamed	DC CodeView member list of combatManager::TObstacle; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:504	9	5	
+combatManager::TObstacle	m_damage	damage	census	renamed	DC CodeView member list of combatManager::TObstacle; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:510	7	4	
+combatManager::TObstacle	m_duration	duration	census	renamed	DC CodeView member list of combatManager::TObstacle; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:511	6	3	
+combatManager::TObstacle	m_dispelEffect	dispel_effect	census	renamed	DC CodeView member list of combatManager::TObstacle; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:512	9	4	
+combatManager::TObstacleInfo	m_width	width	census	renamed	DC CodeView member list of combatManager::TObstacleInfo; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:418	4	3	
+combatManager::TObstacleInfo	m_underlay	underlay	census	renamed	DC CodeView member list of combatManager::TObstacleInfo; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:420	3	2	
+combatManager::TWallTarget	m_targetHex	target_hex	census	renamed	DC CodeView member list of combatManager::TWallTarget; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:528	10	5	
+combatManager::TWallTarget	m_blockedRow	blocked_row	census	renamed	DC CodeView member list of combatManager::TWallTarget; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:529	3	1	
+combatManager::TWallTarget	m_hitX	hit_x	census	renamed	DC CodeView member list of combatManager::TWallTarget; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:530	3	3	
+combatManager::TWallTarget	m_hitY	hit_y	census	renamed	DC CodeView member list of combatManager::TWallTarget; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:531	3	3	
+combatManager::TWallTarget	m_wall	wall	census	renamed	DC CodeView member list of combatManager::TWallTarget; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:532	31	5	
+combatManager::TWallTraits	m_x	x	census	renamed	DC CodeView member list of combatManager::TWallTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:459	69	11	
+combatManager::TWallTraits	m_y	y	census	renamed	DC CodeView member list of combatManager::TWallTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:460	64	11	
+combatManager::TWallTraits	m_hex	hex	census	renamed	DC CodeView member list of combatManager::TWallTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:461	6	3	
+combatManager::TWallTraits	m_filenames	filenames	census	renamed	DC CodeView member list of combatManager::TWallTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:465	3	2	
+combatManager::TWallTraits	m_name	name	census	renamed	DC CodeView member list of combatManager::TWallTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:466	6	5	
+combatManager::TWallTraits	m_hitpoints	hitpoints	census	renamed	DC CodeView member list of combatManager::TWallTraits; lane M census (class-body pairing, clang-checked uses)	include/cmbtmgr.h:467	3	2	
+game::TRumour	m_unavailable	Unavailable	census	renamed	DC CodeView member list of game::TRumour; lane M census (class-body pairing, clang-checked uses)	include/game.h:960	8	2	
+pathCell	m_isTrigger	bIsTrigger	census	renamed	DC CodeView member list of pathCell; lane M census (class-body pairing, clang-checked uses)	include/findpath.h:55	3	3	
+town	m_name	cName	census	renamed	DC CodeView member list of town; lane M census (class-body pairing, clang-checked uses)	include/town.h:478	24	12	
+type_record_shroud::type_shroud_change	m_oldValue	old_value	census	renamed	DC CodeView member list of type_record_shroud::type_shroud_change; lane M census (class-body pairing, clang-checked uses)	include/event_record.h:295	5	2	
+type_record_shroud::type_shroud_change	m_newValue	new_value	census	renamed	DC CodeView member list of type_record_shroud::type_shroud_change; lane M census (class-body pairing, clang-checked uses)	include/event_record.h:296	5	2	
+TSpellbookWindow::TSpellbookEntry	m_id	Id	census	renamed	DC CodeView member list of TSpellbookWindow::TSpellbookEntry; lane M census (class-body pairing, clang-checked uses)	include/spellbookwindow.h:104	4	2	
+TSpellbookWindow::TSpellbookEntry	m_school	School	census	renamed	DC CodeView member list of TSpellbookWindow::TSpellbookEntry; lane M census (class-body pairing, clang-checked uses)	include/spellbookwindow.h:105	8	2	

@@ -160,7 +160,7 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
     if (tilew > 0 && tileh > 0) {
         int owner = -1;
         if (thisCell->type == HERO)
-            owner = gpGame->GetHero(thisCell->m_extraInfo)->playerOwner;
+            owner = gpGame->GetHero(thisCell->extraInfo)->playerOwner;
         else if (hasFlag(thisCell->type))
             owner = GetFlaggedObjectOwner(thisCell);
 
@@ -551,14 +551,14 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 if (objCell->m_layer == row) {
                     CObjectType* objType =
                         &map->ObjectTypes[
-                            map->Objects[objCell->m_objectIndex].TypeID];
+                            map->Objects[objCell->ObjectIndex].TypeID];
                     CSprite* sprPtr = map->Sprites[
-                        map->Objects[objCell->m_objectIndex].TypeID];
+                        map->Objects[objCell->ObjectIndex].TypeID];
                     // Dreamcast line 620 performs this third CObject lookup as a
                     // standalone source statement. Its value is optimized out of
                     // Complete, but the statement is part of the original shape.
                     unsigned short objectTypeIndex =
-                        map->Objects[objCell->m_objectIndex].TypeID;
+                        map->Objects[objCell->ObjectIndex].TypeID;
 
                     if (!explored
                         && (!iVWTerrains
@@ -566,8 +566,8 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         continue;
 
                     if (!objType->PlacementMask[
-                            CObjectType::_getBitPos(objCell->m_cellX,
-                                                    objCell->m_cellY)]
+                            CObjectType::_getBitPos(objCell->CellX,
+                                                    objCell->CellY)]
                         || objType->IsUnderlay)
                         continue;
 
@@ -575,28 +575,28 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                     if (hasFlag(objType->Type)) {
                         int triggerX;
                         int triggerY;
-                        map->Objects[objCell->m_objectIndex].FindTrigger(
+                        map->Objects[objCell->ObjectIndex].FindTrigger(
                             triggerX, triggerY);
                         int owner = GetFlaggedObjectOwner(
                             GetCell(type_point(triggerX, triggerY, z)));
 
                         sprPtr->DrawAdvObjWithFlag(
                             (animCtr
-                             + map->Objects[objCell->m_objectIndex]
+                             + map->Objects[objCell->ObjectIndex]
                                    .frameOffset)
                                 % sprPtr->GetNumFrames(0),
-                            (objType->Width - objCell->m_cellX - 1) * 32,
-                            (objType->Height - objCell->m_cellY - 1) * 32,
+                            (objType->Width - objCell->CellX - 1) * 32,
+                            (objType->Height - objCell->CellY - 1) * 32,
                             32, 32, memoryBuffer, 0, 0,
                             gGamePalette->Palette[64 + owner], false);
                     } else {
                         sprPtr->DrawAdvObj(
                             (animCtr
-                             + map->Objects[objCell->m_objectIndex]
+                             + map->Objects[objCell->ObjectIndex]
                                    .frameOffset)
                                 % sprPtr->GetNumFrames(0),
-                            (objType->Width - objCell->m_cellX - 1) * 32,
-                            (objType->Height - objCell->m_cellY - 1) * 32,
+                            (objType->Width - objCell->CellX - 1) * 32,
+                            (objType->Height - objCell->CellY - 1) * 32,
                             32, 32, memoryBuffer, 0, 0, false);
                     }
                 }
@@ -810,9 +810,9 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
         CObjectType* objType =
             &map->ObjectTypes[
-                map->Objects[objCell->m_objectIndex].TypeID];
+                map->Objects[objCell->ObjectIndex].TypeID];
         CSprite* sprPtr = map->Sprites[
-            map->Objects[objCell->m_objectIndex].TypeID];
+            map->Objects[objCell->ObjectIndex].TypeID];
 
         if (!explored
             && (!iVWTerrains
@@ -820,17 +820,17 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
             continue;
 
         if (!objType->ShadowMask[
-                CObjectType::_getBitPos(objCell->m_cellX, objCell->m_cellY)]
+                CObjectType::_getBitPos(objCell->CellX, objCell->CellY)]
             || objType->IsUnderlay)
             continue;
 
         drewSomething = 1;
         sprPtr->DrawAdvObjShadow(
             (animCtr
-             + map->Objects[objCell->m_objectIndex].frameOffset)
+             + map->Objects[objCell->ObjectIndex].frameOffset)
                 % sprPtr->GetNumFrames(0),
-            (objType->Width - objCell->m_cellX - 1) * 32,
-            (objType->Height - objCell->m_cellY - 1) * 32,
+            (objType->Width - objCell->CellX - 1) * 32,
+            (objType->Height - objCell->CellY - 1) * 32,
             32, 32, memoryBuffer, 0, 0, false);
     }
 
@@ -1101,20 +1101,20 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 
             CObjectType* objType =
                 &map->ObjectTypes[
-                    map->Objects[objCell->m_objectIndex].TypeID];
+                    map->Objects[objCell->ObjectIndex].TypeID];
             CSprite* sprPtr = map->Sprites[
-                map->Objects[objCell->m_objectIndex].TypeID];
+                map->Objects[objCell->ObjectIndex].TypeID];
 
             if (objType->IsUnderlay) {
                 drewSomething = 1;
 
                 sprPtr->DrawAdvObj(
                     (animCtr
-                     + map->Objects[objCell->m_objectIndex]
+                     + map->Objects[objCell->ObjectIndex]
                            .frameOffset)
                         % sprPtr->GetNumFrames(0),
-                    (objType->Width - objCell->m_cellX - 1) * 32,
-                    (objType->Height - objCell->m_cellY - 1) * 32,
+                    (objType->Width - objCell->CellX - 1) * 32,
+                    (objType->Height - objCell->CellY - 1) * 32,
                     32, 32, memoryBuffer, 0, 0, false);
             }
         }

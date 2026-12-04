@@ -475,7 +475,7 @@ public:
     // and three pointers at +0xc4..+0xd3; TQuickTownWindow's c_str() reader
     // independently proves the text pointer at +0xc8. Dreamcast names the
     // corresponding fixed-buffer field cName; Complete widened the storage.
-    std::string m_name;
+    std::string cName;
     // +0xd4..+0xdf. The spells this town's mage guild may never offer,
     // copied from the map's TownExtra::SpellDisabledMask; the guild roll
     // skips these and the game-wide disabled spells. The three-word

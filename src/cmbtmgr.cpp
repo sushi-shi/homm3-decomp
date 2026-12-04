@@ -568,8 +568,8 @@ unsigned char combatManager::LoadWallTraitsTable()
         for (int wall = 0; wall < kNumWallSections; wall++) {
             const TSpreadsheetResource::TStringVector& values =
                 sheet->GetRow(row);
-            s_wallTraits[townType][wall].m_name = values[0];
-            s_wallTraits[townType][wall].m_hitpoints =
+            s_wallTraits[townType][wall].name = values[0];
+            s_wallTraits[townType][wall].hitpoints =
                 static_cast<short>(atoi(values[1]));
             row++;
         }
@@ -765,9 +765,9 @@ void combatManager::LoadIcons()
                 if ((gpGame->m_gameVersion >= 2
                         || combatTown->townType != TOWN_STRONGHOLD
                         || wall != WALL_TRAITS_ROW_MOAT)
-                        && traits[wall].m_filenames[icon] != NULL)
+                        && traits[wall].filenames[icon] != NULL)
                     wallImages[wall][icon] = ResourceManager::GetBitmap816(
-                        traits[wall].m_filenames[icon]);
+                        traits[wall].filenames[icon]);
                 else
                     wallImages[wall][icon] = NULL;
             }
@@ -810,8 +810,8 @@ void combatManager::FreeIcons()
 
     for (TObstacle* obstacle = Obstacles.begin();
             obstacle != Obstacles.end(); ++obstacle) {
-        if (obstacle->m_sprite)
-            ResourceManager::Dispose(obstacle->m_sprite);
+        if (obstacle->sprite)
+            ResourceManager::Dispose(obstacle->sprite);
     }
     Obstacles.clear();
 
@@ -1860,7 +1860,7 @@ MAC_ADDRESS(0x071778, 0xac)
 TWallTargetId combatManager::GetTargetWallIndex(int grid_index)
 {
     for (int i = 0; i < kNumWallTargets; i++) {
-        if (combatManager::wallTargets[i].m_targetHex == grid_index)
+        if (combatManager::wallTargets[i].target_hex == grid_index)
             return TWallTargetId(i);
     }
     return TWallTargetId(-1);
@@ -1916,7 +1916,7 @@ void combatManager::DamageWall(TWallTargetId target_wall, int damage)
         }
     }
 
-    int wallId = wallTargets[target_wall].m_wall;
+    int wallId = wallTargets[target_wall].wall;
     wallLevel[wallId] = strength;
     if (strength == 0)
         wall_frame[wallId] = 0;
@@ -1965,7 +1965,7 @@ void combatManager::KeepAttack(int towerPos)
         break;
     }
     TArcher* archer = &Archers[archerIndex];
-    const SMonFrameInfo* info = &g_monFrameInfo[archer->m_type];
+    const SMonFrameInfo* info = &g_monFrameInfo[archer->type];
     army* target = &Armies[0][towerPos];
 
     SAMPLE2 sample;
@@ -1978,39 +1978,39 @@ void combatManager::KeepAttack(int towerPos)
         int destX = target->MidX();
         const int destY = target->MidY();
         int facing;
-        if (destX < archer->m_x)
+        if (destX < archer->X)
             facing = 0;
         else
             facing = 1;
-        archer->m_facing = facing;
+        archer->Facing = facing;
         int missileFrame;
-        GetMissileStartingPosition(archer->m_type, archer->m_x,
-                                   archer->m_y, archer->m_facing, destX,
-                                   destY, archer->m_missile,
+        GetMissileStartingPosition(archer->type, archer->X,
+                                   archer->Y, archer->Facing, destX,
+                                   destY, archer->Missile,
                                    &startX, &startY, &armyDir,
                                    &missileFrame);
         sprintf(gText,
                 DATA_COMPGEN(0x0066ffa4, towerShotSampleFormat,
                              "%sshot.82m"),
-                akCreatureTypeTraits[archer->m_type].cSamplePrefix);
+                akCreatureTypeTraits[archer->type].cSamplePrefix);
         sample = LoadPlaySample(gText);
 
         const int frames = info->iAttackFrames > 0
             ? info->iAttackFrames
-            : archer->m_sprite->GetNumFrames(armyDir);
-        archer->m_sequence = armyDir;
+            : archer->Sprite->GetNumFrames(armyDir);
+        archer->Sequence = armyDir;
         delay = info->iAttackStartCycleTime / frames;
 
         ResetLimitCreature();
         bArcherEffect[archerIndex] = 1;
-        for (archer->m_frame = 0; archer->m_frame < frames;
-                archer->m_frame++)
+        for (archer->Frame = 0; archer->Frame < frames;
+                archer->Frame++)
             DrawFrame(true, true, false, delay, true, true);
-        if (archer->m_frame > 0)
-            archer->m_frame--;
+        if (archer->Frame > 0)
+            archer->Frame--;
 
         ShootMissile(startX, startY, destX, destY, info->fArrowAngle,
-                     archer->m_missile);
+                     archer->Missile);
     }
 
     int damage = 0;
@@ -2037,15 +2037,15 @@ void combatManager::KeepAttack(int towerPos)
     PowEffect(eSpellEffectNone, 1);
 
     if (!IsQuickCombat()) {
-        while (archer->m_frame
-                < archer->m_sprite->GetNumFrames(armyDir) - 1) {
-            archer->m_frame++;
+        while (archer->Frame
+                < archer->Sprite->GetNumFrames(armyDir) - 1) {
+            archer->Frame++;
             DrawFrame(true, true, false, delay, true, true);
         }
     }
-    archer->m_facing = 0;
-    archer->m_sequence = cs_wait;
-    archer->m_frame = 0;
+    archer->Facing = 0;
+    archer->Sequence = cs_wait;
+    archer->Frame = 0;
     DrawFrame(true, false, false, 0, true, false);
 
     if (!IsQuickCombat())
@@ -2126,7 +2126,7 @@ unsigned char combatManager::place_obstacle(int obstacle_id)
         int row = GridY(hex);
         if (shape->m_minRow > row)
             continue;
-        if (GridX(hex) == 0 || shape->m_width + GridX(hex) > 15)
+        if (GridX(hex) == 0 || shape->width + GridX(hex) > 15)
             continue;
         if (cell[hex].attributes & hexcell::IS_OBSTACLIZED)
             continue;
@@ -2151,19 +2151,19 @@ unsigned char combatManager::place_obstacle(int obstacle_id)
             int wallColumn = wallCell[row];
             if (wallColumn == DOOR_GRIDINDEX)
                 wallColumn = 0x5d;
-            if (shape->m_width + hex >= wallColumn - 2)
+            if (shape->width + hex >= wallColumn - 2)
                 continue;
         }
 
         TObstacle obstacle;
-        obstacle.m_sprite = ResourceManager::GetSprite(shape->m_spriteName);
+        obstacle.sprite = ResourceManager::GetSprite(shape->m_spriteName);
         obstacle.m_shape = shape;
         obstacle.m_hex = static_cast<unsigned char>(hex);
-        obstacle.m_owner = -1;
-        obstacle.m_isVisible = 1;
-        obstacle.m_damage = 0;
-        obstacle.m_duration = 0;
-        obstacle.m_dispelEffect = eSpellEffectNone;
+        obstacle.owner = -1;
+        obstacle.is_visible = 1;
+        obstacle.damage = 0;
+        obstacle.duration = 0;
+        obstacle.dispel_effect = eSpellEffectNone;
         Obstacles.push_back(obstacle);
         int obstacleSlot = Obstacles.size() - 1;
         PlaceObstacle(obstacle, obstacleSlot, hex, hexcell::IS_BLOCKED);
@@ -2198,7 +2198,7 @@ void combatManager::SetupAndLoadObstacles()
     if (fortificationLevel > eFortificationNone) {
         for (int wall = 0; wall < kNumWallSections; wall++)
             wallLevel[wall] =
-                s_wallTraits[combatTown->townType][wall].m_hitpoints;
+                s_wallTraits[combatTown->townType][wall].hitpoints;
         wallLevel[17] = 1;
         wallLevel[16] = 1;
         wallLevel[15] = 1;
@@ -2250,15 +2250,15 @@ void combatManager::SetupAndLoadObstacles()
                 }
 
                 TObstacle newLandmine;
-                newLandmine.m_sprite =
+                newLandmine.sprite =
                     ResourceManager::GetSprite(s_landMineInfo[0].m_spriteName);
                 newLandmine.m_shape = &s_landMineInfo[0];
                 newLandmine.m_hex = static_cast<unsigned char>(hex);
-                newLandmine.m_owner = 1;
-                newLandmine.m_isVisible = 0;
-                newLandmine.m_damage = damage;
-                newLandmine.m_duration = 0;
-                newLandmine.m_dispelEffect = eSpellEffectDispelLandMine;
+                newLandmine.owner = 1;
+                newLandmine.is_visible = 0;
+                newLandmine.damage = damage;
+                newLandmine.duration = 0;
+                newLandmine.dispel_effect = eSpellEffectDispelLandMine;
                 Obstacles.push_back(newLandmine);
                 PlaceObstacle(newLandmine, Obstacles.size() - 1, hex,
                               hexcell::IS_LANDMINE);
@@ -2334,12 +2334,12 @@ int combatManager::PlaceLargeObstacle(unsigned terrainMask,
         int obstacleId = picker.Pick();
         if (obstacleId < 0)
             return 0;
-        if ((terrainMask & sElevationOverlay[obstacleId].m_terrainMask)
+        if ((terrainMask & sElevationOverlay[obstacleId].terrainMask)
                 || (magicTerrainMask
                     & sElevationOverlay[obstacleId].m_specialTerrainMask)) {
             int count = 0;
             int i = 0;
-            const short* hex = sElevationOverlay[obstacleId].m_blockedSquares;
+            const short* hex = sElevationOverlay[obstacleId].blockedSquares;
             for (; i < 25 && *hex != -1; ++i, ++hex) {
                 cell[*hex].attributes |= hexcell::IS_BLOCKED;
                 ++count;
@@ -2420,8 +2420,8 @@ void combatManager::RemoveObstacle(int index)
     hexcell& anchor = cell[obstacle->m_hex];
     anchor.attributes &= ~hexcell::IS_OBSTACLE_ORIGIN;
     anchor.obstacleIndex = -1;
-    ResourceManager::Dispose(obstacle->m_sprite);
-    obstacle->m_sprite = NULL;
+    ResourceManager::Dispose(obstacle->sprite);
+    obstacle->sprite = NULL;
 }
 
 VA(0x00466c50, 0x1A1)
@@ -2437,43 +2437,43 @@ void combatManager::InitializeArchers()
     const TArcherTraits& info = s_archerTraits[combatTown->townType];
     TArcherLoadState locals;
     locals.m_spriteName =
-        akCreatureTypeTraits[info.m_creatureType].m_sprite_name;
+        akCreatureTypeTraits[info.CreatureType].m_sprite_name;
 
-    archer->m_type = info.m_creatureType;
+    archer->type = info.CreatureType;
     locals.m_sprite = ResourceManager::GetSprite(locals.m_spriteName);
-    archer->m_sprite = locals.m_sprite;
-    locals.m_sprite = ResourceManager::GetSprite(info.m_missileName);
-    archer->m_missile = locals.m_sprite;
-    archer->m_x = info.m_mainBuildingX;
-    archer->m_y = info.m_mainBuildingY;
-    archer->m_facing = 0;
-    archer->m_sequence = cs_wait;
-    archer->m_frame = 0;
+    archer->Sprite = locals.m_sprite;
+    locals.m_sprite = ResourceManager::GetSprite(info.MissileName);
+    archer->Missile = locals.m_sprite;
+    archer->X = info.MainBuildingX;
+    archer->Y = info.MainBuildingY;
+    archer->Facing = 0;
+    archer->Sequence = cs_wait;
+    archer->Frame = 0;
 
     if (fortificationLevel != eFortificationCastle)
         return;
 
-    Archers[eArcherLowerTower].m_type = info.m_creatureType;
+    Archers[eArcherLowerTower].type = info.CreatureType;
     locals.m_sprite = ResourceManager::GetSprite(locals.m_spriteName);
-    Archers[eArcherLowerTower].m_sprite = locals.m_sprite;
-    locals.m_sprite = ResourceManager::GetSprite(info.m_missileName);
-    Archers[eArcherLowerTower].m_missile = locals.m_sprite;
-    Archers[eArcherLowerTower].m_x = info.m_lowerTowerX;
-    Archers[eArcherLowerTower].m_y = info.m_lowerTowerY;
-    Archers[eArcherLowerTower].m_facing = 0;
-    Archers[eArcherLowerTower].m_sequence = cs_wait;
-    Archers[eArcherLowerTower].m_frame = 0;
+    Archers[eArcherLowerTower].Sprite = locals.m_sprite;
+    locals.m_sprite = ResourceManager::GetSprite(info.MissileName);
+    Archers[eArcherLowerTower].Missile = locals.m_sprite;
+    Archers[eArcherLowerTower].X = info.LowerTowerX;
+    Archers[eArcherLowerTower].Y = info.LowerTowerY;
+    Archers[eArcherLowerTower].Facing = 0;
+    Archers[eArcherLowerTower].Sequence = cs_wait;
+    Archers[eArcherLowerTower].Frame = 0;
 
-    Archers[eArcherUpperTower].m_type = info.m_creatureType;
+    Archers[eArcherUpperTower].type = info.CreatureType;
     locals.m_sprite = ResourceManager::GetSprite(locals.m_spriteName);
-    Archers[eArcherUpperTower].m_sprite = locals.m_sprite;
-    locals.m_sprite = ResourceManager::GetSprite(info.m_missileName);
-    Archers[eArcherUpperTower].m_missile = locals.m_sprite;
-    Archers[eArcherUpperTower].m_x = info.m_upperTowerX;
-    Archers[eArcherUpperTower].m_y = info.m_upperTowerY;
-    Archers[eArcherUpperTower].m_facing = 0;
-    Archers[eArcherUpperTower].m_sequence = cs_wait;
-    Archers[eArcherUpperTower].m_frame = 0;
+    Archers[eArcherUpperTower].Sprite = locals.m_sprite;
+    locals.m_sprite = ResourceManager::GetSprite(info.MissileName);
+    Archers[eArcherUpperTower].Missile = locals.m_sprite;
+    Archers[eArcherUpperTower].X = info.UpperTowerX;
+    Archers[eArcherUpperTower].Y = info.UpperTowerY;
+    Archers[eArcherUpperTower].Facing = 0;
+    Archers[eArcherUpperTower].Sequence = cs_wait;
+    Archers[eArcherUpperTower].Frame = 0;
 }
 
 // E:\gamedcs\cmbtmgr.cpp:3299

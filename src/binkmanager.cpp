@@ -131,39 +131,39 @@ void BinkManager::OpenBink(int id, int x, int y, int w, int h, int loop,
 
     VideoClose();
     g_surfaceType = BinkDDSurfaceType(g_ddsBack);
-    playingBINK.m_id = id;
-    playingBINK.m_paused = 0;
+    playingBINK.id = id;
+    playingBINK.paused = 0;
 
     if (g_videoDescriptors[id].m_smkAudioStem != "") {
-        playingBINK.m_bink2 = BinkManager::GetBinkFilePtr(
+        playingBINK.bink2 = BinkManager::GetBinkFilePtr(
             g_videoDescriptors[id].m_smkAudioStem, BINKNOSKIP);
-        if (!playingBINK.m_bink2) {
+        if (!playingBINK.bink2) {
             BinkManager::CloseBink();
             return;
         }
     }
 
-    playingBINK.m_bink = BinkManager::GetBinkFilePtr(
+    playingBINK.bink = BinkManager::GetBinkFilePtr(
         g_videoDescriptors[id].m_smkStem,
         g_videoDescriptors[id].m_noFrameSkip ? BINKNOSKIP : 0);
-    if (!playingBINK.m_bink) {
+    if (!playingBINK.bink) {
         BinkManager::CloseBink();
         return;
     }
 
     g_updateScreen = useDirtyRects;
     if (w <= 0)
-        w = playingBINK.m_bink->Width;
+        w = playingBINK.bink->Width;
     if (h <= 0)
-        h = playingBINK.m_bink->Height;
-    playingBINK.m_loop = loop;
-    playingBINK.m_x = x;
-    playingBINK.m_y = y;
-    playingBINK.m_w = w;
-    playingBINK.m_h = h;
-    playingBINK.m_screen = gpWindowManager->screenBitmap->GetMap(x, y);
-    playingBINK.m_pitch = gpWindowManager->screenBitmap->GetPitch();
-    playingBINK.m_height = gpWindowManager->screenBitmap->GetHeight();
+        h = playingBINK.bink->Height;
+    playingBINK.loop = loop;
+    playingBINK.x = x;
+    playingBINK.y = y;
+    playingBINK.w = w;
+    playingBINK.h = h;
+    playingBINK.screen = gpWindowManager->screenBitmap->GetMap(x, y);
+    playingBINK.pitch = gpWindowManager->screenBitmap->GetPitch();
+    playingBINK.height = gpWindowManager->screenBitmap->GetHeight();
     g_playingBinkActive = true;
 }
 
@@ -174,16 +174,16 @@ DC_ADDRESS(0x050a88, 0x4)
 MAC_ADDRESS(0x25d848, 0xe8)
 void BinkManager::DrawCurrentBinkFrame()
 {
-    if (playingBINK.m_bink && g_playingBinkActive) {
-        if (playingBINK.m_bink->FrameNum == 1)
-            BinkDoFrame(playingBINK.m_bink);
-        BinkCopyToBuffer(playingBINK.m_bink, playingBINK.m_screen,
-            playingBINK.m_pitch, playingBINK.m_height, 0, 0, g_surfaceType);
-    } else if (playingBINK.m_bink2 && g_playingBinkActive) {
-        if (playingBINK.m_bink2->FrameNum == 1)
-            BinkDoFrame(playingBINK.m_bink2);
-        BinkCopyToBuffer(playingBINK.m_bink2, playingBINK.m_screen,
-            playingBINK.m_pitch, playingBINK.m_height, 0, 0, g_surfaceType);
+    if (playingBINK.bink && g_playingBinkActive) {
+        if (playingBINK.bink->FrameNum == 1)
+            BinkDoFrame(playingBINK.bink);
+        BinkCopyToBuffer(playingBINK.bink, playingBINK.screen,
+            playingBINK.pitch, playingBINK.height, 0, 0, g_surfaceType);
+    } else if (playingBINK.bink2 && g_playingBinkActive) {
+        if (playingBINK.bink2->FrameNum == 1)
+            BinkDoFrame(playingBINK.bink2);
+        BinkCopyToBuffer(playingBINK.bink2, playingBINK.screen,
+            playingBINK.pitch, playingBINK.height, 0, 0, g_surfaceType);
     }
 }
 
@@ -192,10 +192,10 @@ DC_ADDRESS(0x050a8c, 0x4)
 MAC_ADDRESS(0x25d930, 0x78)
 void BinkManager::RestartBink()
 {
-    if (playingBINK.m_bink) {
-        BinkGoto(playingBINK.m_bink, 1, 1);
-        BinkDoFrame(playingBINK.m_bink);
-        BinkCopyToBuffer(playingBINK.m_bink, playingBINK.m_screen, playingBINK.m_pitch, playingBINK.m_height,
+    if (playingBINK.bink) {
+        BinkGoto(playingBINK.bink, 1, 1);
+        BinkDoFrame(playingBINK.bink);
+        BinkCopyToBuffer(playingBINK.bink, playingBINK.screen, playingBINK.pitch, playingBINK.height,
                           0, 0, g_surfaceType);
     }
 }
@@ -209,32 +209,32 @@ DC_ADDRESS(0x050a90, 0x4)
 MAC_ADDRESS(0x25d9a8, 0x278)  // dc-order-map + caller (smackmgr VideoNextFrame)
 void BinkManager::NextBinkFrame()
 {
-    HBINK video = playingBINK.m_bink;
+    HBINK video = playingBINK.bink;
     if (!video)
-        video = playingBINK.m_bink2;
+        video = playingBINK.bink2;
     g_needsUpdate = video && g_playingBinkActive && !BinkWait(video);
     if (!g_needsUpdate)
         return;
-    if (playingBINK.m_paused)
+    if (playingBINK.paused)
         return;
 
     BinkDoFrame(video);
-    BinkCopyToBuffer(video, playingBINK.m_screen, playingBINK.m_pitch, playingBINK.m_height, 0, 0,
+    BinkCopyToBuffer(video, playingBINK.screen, playingBINK.pitch, playingBINK.height, 0, 0,
                       g_surfaceType);
 
     if (video->FrameNum == video->Frames) {
-        if (playingBINK.m_loop) {
-            if (playingBINK.m_bink && playingBINK.m_bink2) {
-                if (g_videoDescriptors[playingBINK.m_id].m_fadeOnAbort)
+        if (playingBINK.loop) {
+            if (playingBINK.bink && playingBINK.bink2) {
+                if (g_videoDescriptors[playingBINK.id].m_fadeOnAbort)
                     gpWindowManager->FadeScreen(1, 4, 0);
                 gpSoundManager->service_sounds();
-                BinkClose(playingBINK.m_bink);
-                playingBINK.m_bink = NULL;
-                video = playingBINK.m_bink2;
-                if (g_videoDescriptors[playingBINK.m_id].m_fadeInSecondTrack) {
+                BinkClose(playingBINK.bink);
+                playingBINK.bink = NULL;
+                video = playingBINK.bink2;
+                if (g_videoDescriptors[playingBINK.id].m_fadeInSecondTrack) {
                     BinkDoFrame(video);
-                    BinkCopyToBuffer(video, playingBINK.m_screen,
-                        playingBINK.m_pitch, playingBINK.m_height, 0, 0,
+                    BinkCopyToBuffer(video, playingBINK.screen,
+                        playingBINK.pitch, playingBINK.height, 0, 0,
                         g_surfaceType);
                     gpWindowManager->FadeScreen(0, 4, 0);
                 }
@@ -244,7 +244,7 @@ void BinkManager::NextBinkFrame()
         } else {
             BinkGetSummary(video, &BinkSummary);
             BinkManager::CloseBink();
-            if (g_videoDescriptors[playingBINK.m_id].m_fadeOnAbort)
+            if (g_videoDescriptors[playingBINK.id].m_fadeOnAbort)
                 gpWindowManager->FadeScreen(1, 4, 0);
             else
                 gpWindowManager->UpdateScreen();
@@ -263,17 +263,17 @@ DC_ADDRESS(0x050a94, 0x4)
 MAC_ADDRESS(0x25dc20, 0x9c)
 void BinkManager::CloseBink()
 {
-    if (playingBINK.m_bink) {
-        BinkPause(playingBINK.m_bink, 1);
-        BinkClose(playingBINK.m_bink);
+    if (playingBINK.bink) {
+        BinkPause(playingBINK.bink, 1);
+        BinkClose(playingBINK.bink);
     }
-    if (playingBINK.m_bink2) {
-        BinkPause(playingBINK.m_bink2, 1);
-        BinkClose(playingBINK.m_bink2);
+    if (playingBINK.bink2) {
+        BinkPause(playingBINK.bink2, 1);
+        BinkClose(playingBINK.bink2);
     }
-    playingBINK.m_bink2 = NULL;
-    playingBINK.m_bink = NULL;
-    playingBINK.m_paused = 0;
+    playingBINK.bink2 = NULL;
+    playingBINK.bink = NULL;
+    playingBINK.paused = 0;
     g_playingBinkActive = false;
     g_needsUpdate = false;
 }
@@ -294,7 +294,7 @@ int BinkManager::PlayBink(int id, int x, int y, int w, int h)
 {
     gpSoundManager->m_playSounds = 1;
     unsigned char result = playBinkCore(id, x, y, w, h);
-    playingBINK.m_paused = 0;
+    playingBINK.paused = 0;
     g_playingBinkActive = false;
     return result;
 }
@@ -314,31 +314,31 @@ static unsigned char playBinkCore(int id, int x, int y, int w, int h)
     vh = h;
     vw = w;
     BinkManager::OpenBink(id, x, y, vw, vh, 0, false);
-    if (!playingBINK.m_bink) {
+    if (!playingBINK.bink) {
         result = 0;
     } else {
         gpMouseManager->HidePointer();
         if (vw < 0)
-            vw = playingBINK.m_bink->Width;
+            vw = playingBINK.bink->Width;
         if (vh < 0)
-            vh = playingBINK.m_bink->Height;
+            vh = playingBINK.bink->Height;
         if (id != VIDEO_ID_OVERLAY_BLIT) {
-            playingBINK.m_x = x + (vw - playingBINK.m_bink->Width) / 2;
-            playingBINK.m_y = y + (vh - playingBINK.m_bink->Height) / 2;
-            updateX = playingBINK.m_x;
-            updateY = playingBINK.m_y;
+            playingBINK.x = x + (vw - playingBINK.bink->Width) / 2;
+            playingBINK.y = y + (vh - playingBINK.bink->Height) / 2;
+            updateX = playingBINK.x;
+            updateY = playingBINK.y;
         } else {
             updateX = 0;
             updateY = 0;
-            vw = playingBINK.m_bink->Width;
-            vh = playingBINK.m_bink->Height;
+            vw = playingBINK.bink->Width;
+            vh = playingBINK.bink->Height;
         }
-        playingBINK.m_screen = gpWindowManager->screenBitmap->GetMap(
-            playingBINK.m_x, playingBINK.m_y);
+        playingBINK.screen = gpWindowManager->screenBitmap->GetMap(
+            playingBINK.x, playingBINK.y);
         aborted = 0;
         gpInputManager->Flush();
         while (1) {
-            if (playingBINK.m_bink == NULL)
+            if (playingBINK.bink == NULL)
                 break;
             PollSound();
             Process1WindowsMessage();

@@ -655,7 +655,7 @@ void type_record_erase::undo()
 {
     gpGame->worldMap.PlaceObject(m_objectId, 0);
     NewmapCell* cell = gpGame->get_cell(m_location);
-    cell->m_extraInfo = m_extraInfo;
+    cell->extraInfo = m_extraInfo;
     cell->objectIndex = m_objectIndex;
 }
 
@@ -1025,8 +1025,8 @@ void type_record_shroud::add_change(int x, int y, int z,
     change.x = x;
     change.y = y;
     change.z = z;
-    change.m_oldValue = old_value;
-    change.m_newValue = new_value;
+    change.old_value = old_value;
+    change.new_value = new_value;
     m_changes.push_back(change);
 }
 
@@ -1039,11 +1039,11 @@ void type_record_shroud::replay(bool draw)
     int i = m_changes.size();
     while (i--) {
         type_shroud_change change = m_changes[i];
-        if ((giCurWatchPlayerBit & change.m_newValue)
-            != (giCurWatchPlayerBit & change.m_oldValue)) {
+        if ((giCurWatchPlayerBit & change.new_value)
+            != (giCurWatchPlayerBit & change.old_value)) {
             changed = 1;
         }
-        *GetMapExtraPtr(change.x, change.y, change.z) = change.m_newValue;
+        *GetMapExtraPtr(change.x, change.y, change.z) = change.new_value;
     }
     if (draw && changed) {
         gpAdvManager->CompleteDraw(false);
@@ -1059,7 +1059,7 @@ void type_record_shroud::undo()
     int i = m_changes.size();
     while (i--) {
         type_shroud_change change = m_changes[i];
-        *GetMapExtraPtr(change.x, change.y, change.z) = change.m_oldValue;
+        *GetMapExtraPtr(change.x, change.y, change.z) = change.old_value;
     }
 }
 
@@ -1095,7 +1095,7 @@ void game::record_erase_object(NewmapCell* cell, type_point point)
 {
     recorded_events.push_back(new type_record_erase(point,
                                                  cell->object_type_index,
-                                                 cell->m_extraInfo,
+                                                 cell->extraInfo,
                                                  cell->objectIndex));
 }
 

@@ -397,7 +397,7 @@ static long value_of_black_market(const hero* current_hero,
             == HERO_BACKPACK_CAPACITY)
         return 0;
 
-    const TBlackMarket& market = gpGame->BlackMarkets[cell->m_extraInfo];
+    const TBlackMarket& market = gpGame->BlackMarkets[cell->extraInfo];
     long value = 0;
     for (int artifact = 0; artifact < 7; ++artifact)
         value += get_artifact_purchase_value(
@@ -581,7 +581,7 @@ static void mark_shipyards(playerData* player)
         type_point shipyardPoint = player->shipyards[shipyardIndex];
         NewmapCell* shipyard = gpGame->get_cell(shipyardPoint);
         const ShipyardInfo* info = static_cast<const ShipyardInfo*>(
-            static_cast<const void*>(&shipyard->m_extraInfo));
+            static_cast<const void*>(&shipyard->extraInfo));
         if (info->boatX == ShipyardInfo::NO_BOAT)
             continue;
 
@@ -616,7 +616,7 @@ static void clear_shipyards(playerData* player)
         NewmapCell* shipyard = gpGame->get_cell(
             player->shipyards[shipyardIndex]);
         const ShipyardInfo* info = static_cast<const ShipyardInfo*>(
-            static_cast<const void*>(&shipyard->m_extraInfo));
+            static_cast<const void*>(&shipyard->extraInfo));
         if (info->boatX == ShipyardInfo::NO_BOAT)
             continue;
 
@@ -897,7 +897,7 @@ static inline int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
 
     if (info->IsDefendedArtifact()) {
         armyGroup monsters(info->GetArtifactDefender(),
-                           info->m_artifactInfo.guard_qty);
+                           info->artifact_info.guard_qty);
         return AI_value_of_combat(current_hero, NULL, monsters, NULL, cell) + value;
     }
 
@@ -1022,7 +1022,7 @@ static long value_of_bank(const hero* current_hero, NewmapCell* cell)
     ExtraInfoUnion* info = static_cast<ExtraInfoUnion*>(
         static_cast<void*>(cell));
     type_creature_bank& bank = info->get_creature_bank();
-    if (cell->m_extraInfo & 0x2000000)
+    if (cell->extraInfo & 0x2000000)
         return 0;
 
     value = AI_value_of_combat(current_hero, NULL, bank.guards, NULL, cell);
@@ -1064,7 +1064,7 @@ DC_ADDRESS(0x110c58, 0x36)
 MAC_ADDRESS(0x142b14, 0x84)
 static int ValueOfDefenseTower(const hero* current_hero, NewmapCell* cell)
 {
-    if (current_hero->DefenseTowerFlags & (1UL << cell->m_extraInfo))
+    if (current_hero->DefenseTowerFlags & (1UL << cell->extraInfo))
         return 0;
     return static_cast<int>(
         current_hero->GetExperienceIncrement()
@@ -1079,7 +1079,7 @@ DC_ADDRESS(0x110cf8, 0xbc)
 MAC_ADDRESS(0x142c74, 0x164)
 static long value_of_garrison(const hero* current_hero, NewmapCell* cell)
 {
-    garrison* currentGarrison = gpGame->GetGarrison(cell->m_extraInfo);
+    garrison* currentGarrison = gpGame->GetGarrison(cell->extraInfo);
     if (currentGarrison->playerOwner == current_hero->playerOwner
         && currentGarrison->m_removableTroops) {
         if (gbInCampaign && gpGame->sCampaign.iCurrentCampaign < CAMPAIGN_AB)
@@ -1161,7 +1161,7 @@ DC_ADDRESS(0x111004, 0x24)
 MAC_ADDRESS(0x142f84, 0x28)
 static int ValueOfGarden(const hero* current_hero, NewmapCell* cell)
 {
-    if (current_hero->GardenOfRevelationFlags & (1UL << cell->m_extraInfo))
+    if (current_hero->GardenOfRevelationFlags & (1UL << cell->extraInfo))
         return 0;
     return current_hero->get_value_of_knowledge();
 }
@@ -1193,7 +1193,7 @@ static long value_of_hero_event(const hero* current_hero,
                                        NewmapCell* cell, short x, short y,
                                        short z, short move_cost)
 {
-    hero* secondHero = gpGame->GetHero(cell->m_extraInfo);
+    hero* secondHero = gpGame->GetHero(cell->extraInfo);
     if (secondHero->playerOwner != current_hero->playerOwner) {
         if (gpGame->OnSameTeam(secondHero->playerOwner, current_hero->playerOwner))
             return 0;
@@ -1310,7 +1310,7 @@ DC_ADDRESS(0x11173c, 0x94)
 MAC_ADDRESS(0x143aa4, 0xb0)
 static int ValueOfLibrary(const hero* current_hero, NewmapCell* cell)
 {
-    if (current_hero->LibraryFlags & (1UL << cell->m_extraInfo))
+    if (current_hero->LibraryFlags & (1UL << cell->extraInfo))
         return 0;
     if (current_hero->Level
             + 2 * current_hero->get_secondary_skill(eSecSkillDiplomacy)
@@ -1330,7 +1330,7 @@ MAC_ADDRESS(0x143b54, 0x80)
 static int ValueOfLighthouse(NewmapCell* cell)
 {
     if (gpGame->OnSameTeam(
-            gpGame->GetMine(cell->m_extraInfo)->playerOwner,
+            gpGame->GetMine(cell->extraInfo)->playerOwner,
             giCurPlayer))
         return 0;
     return 1000;
@@ -1345,7 +1345,7 @@ MAC_ADDRESS(0x143cb8, 0x84)
 static int ValueOfMercenaryCamp(const hero* current_hero,
                                        NewmapCell* cell)
 {
-    if (current_hero->MercCampFlags & (1UL << cell->m_extraInfo))
+    if (current_hero->MercCampFlags & (1UL << cell->extraInfo))
         return 0;
     return static_cast<int>(
         current_hero->GetExperienceIncrement()
@@ -3019,7 +3019,7 @@ DC_ADDRESS(0x111834, 0xc4)
 MAC_ADDRESS(0x143bf4, 0xc4)
 static int ValueOfMagicSchool(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->m_extraInfo) & current_hero->MagicSchoolFlags)
+    if ((1 << cell->extraInfo) & current_hero->MagicSchoolFlags)
         return 0;
     playerData* player = current_hero->get_player();
     if (player->resources[GOLD] < 1000)
@@ -3037,7 +3037,7 @@ DC_ADDRESS(0x111970, 0x12c)
 MAC_ADDRESS(0x143d3c, 0x184)
 static int ValueOfMine(const hero* current_hero, NewmapCell* cell)
 {
-    mine* currentMine = gpGame->GetMine(cell->m_extraInfo);
+    mine* currentMine = gpGame->GetMine(cell->extraInfo);
     long value = 0;
     int mineType = currentMine->type;
     int sameTeam = OnMySide(currentMine->playerOwner);
@@ -3074,7 +3074,7 @@ static long value_of_monsters(const hero* current_hero, NewmapCell* cell, type_p
     typedCreature = cell->objectIndex;
     TCreatureType type = TCreatureType(typedCreature);
     armyGroup monsters(type,
-        static_cast<unsigned short>(cell->m_extraInfo) & 0xfff);
+        static_cast<unsigned short>(cell->extraInfo) & 0xfff);
     long value = AI_value_of_combat(current_hero, NULL, monsters, NULL, cell);
     if (value <= -500000000)
         return value;
@@ -3098,7 +3098,7 @@ DC_ADDRESS(0x111d68, 0xae)
 MAC_ADDRESS(0x1441e0, 0x104)
 static int value_of_obelisk(NewmapCell* cell, long player_id)
 {
-    if (gpGame->obeliskPool[cell->m_extraInfo] & (1 << player_id))
+    if (gpGame->obeliskPool[cell->extraInfo] & (1 << player_id))
         return 0;
     if (!gpGame->ultimateValid)
         return 0;
@@ -3120,7 +3120,7 @@ DC_ADDRESS(0x111e34, 0x6e)
 MAC_ADDRESS(0x1442f8, 0x28)
 static int ValueOfPowerSchool(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->m_extraInfo) & current_hero->PowerSchoolFlags)
+    if ((1 << cell->extraInfo) & current_hero->PowerSchoolFlags)
         return 0;
     return current_hero->get_value_of_power();
 }
@@ -3132,7 +3132,7 @@ static int ValueOfPrison(NewmapCell* cell, playerData* player)
 {
     if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT)
         return 0;
-    hero& prisoner = gpGame->heroPool[cell->m_extraInfo];
+    hero& prisoner = gpGame->heroPool[cell->extraInfo];
     long armyValue = prisoner.heroArmy.get_AI_value();
     return static_cast<int>(player->ai.resource_value[GOLD] * 2500.0
         + armyValue);
@@ -3214,7 +3214,7 @@ static int ValueOfRefugeeCamp(const hero* current_hero, NewmapCell* cell)
 {
     TCreatureType creature = H3_ENUM_DECODE(TCreatureType, cell->objectIndex);
     return value_of_recruiting(current_hero, creature,
-        static_cast<short>(cell->m_extraInfo));
+        static_cast<short>(cell->extraInfo));
 }
 
 VA(0x0052a710, 0xad)
@@ -3243,10 +3243,10 @@ static long ValueOfResource(const hero* current_hero, NewmapCell* cell, playerDa
     long amount;
     int resourceType = cell->objectIndex;
     if (!cell->IsCustomized()) {
-        amount = cell->m_extraInfo;
+        amount = cell->extraInfo;
     } else {
         TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
-        amount = cell->m_extraInfo & 0x7ffff;
+        amount = cell->extraInfo & 0x7ffff;
         if (treasure->HasCustomGuardians && treasure->Guardians.GetNumArmies())
             combatValue = AI_value_of_combat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
@@ -3284,13 +3284,13 @@ static int ValueOfScroll(const hero* current_hero, NewmapCell* cell)
     int value = 10;
     if (cell->IsCustomized()) {
         TreasureData* treasure = gpAdvManager->get_treasure_data(cell);
-        spell = cell->m_extraInfo & 0xff;
+        spell = cell->extraInfo & 0xff;
         if (treasure->HasCustomGuardians
                 && treasure->Guardians.GetNumArmies() != 0)
             value += AI_value_of_combat(current_hero, NULL,
                 treasure->Guardians, NULL, cell);
     } else
-        spell = cell->m_extraInfo;
+        spell = cell->extraInfo;
 
     type_artifact artifact(spell);
     if (!current_hero->SpellIsAvailable(spell))
@@ -3659,7 +3659,7 @@ DC_ADDRESS(0x113380, 0x10a)
 MAC_ADDRESS(0x145e0c, 0xb8)
 static int value_of_war_school(const hero* current_hero, NewmapCell* cell)
 {
-    if ((1 << cell->m_extraInfo) & current_hero->WarSchoolFlags)
+    if ((1 << cell->extraInfo) & current_hero->WarSchoolFlags)
         return 0;
     playerData* player = current_hero->get_player();
     if (player->resources[GOLD] < 1000)
@@ -3927,14 +3927,14 @@ long AI_value_of_event(const hero* current_hero, type_point point,
     case SEA_CHEST:
         return ValueOfSeaChest(current_hero, cell);
     case SEER:
-        return gpGame->worldMap.SeerHutList[cell->m_extraInfo].getValue(
+        return gpGame->worldMap.SeerHutList[cell->extraInfo].getValue(
             const_cast<hero*>(current_hero));
     case SEPULCHER:
     case SHIPWRECK:
         return value_of_bank(current_hero, cell);
     case SHIPYARD:
         if (gpGame->OnSameTeam(
-                cell->m_shipyardInfo.owner, giCurPlayer))
+                cell->shipyard_info.owner, giCurPlayer))
             return 0;
         return 1000;
     case SHRINE1:

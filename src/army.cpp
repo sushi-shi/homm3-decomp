@@ -1983,7 +1983,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
             succeeded = false;
             gpCombatManager->GetObstacle(
                 gpCombatManager->cell[nextCell].obstacleIndex)
-                .m_isVisible = 1;
+                .is_visible = 1;
         }
         if (Is(creatureDoubleWide)) {
             const int nextCell = GetAdjacentCellIndex(gridIndex, direction)
@@ -1997,7 +1997,7 @@ bool army::WalkTo(int destIndex, bool restore_facing)
                 succeeded = false;
                 gpCombatManager->GetObstacle(
                     gpCombatManager->cell[nextCell].obstacleIndex)
-                    .m_isVisible = 1;
+                    .is_visible = 1;
             }
         }
         Walk(gpSearchArray->get_step(i), i == stop, initialWalk);
@@ -3648,8 +3648,8 @@ void army::attack_wall(TWallTargetId wall, long levelsDestroyed)
         return;
     }
 
-    const int destX = combatManager::wallTargets[wall].m_hitX;
-    const int destY = combatManager::wallTargets[wall].m_hitY;
+    const int destX = combatManager::wallTargets[wall].hit_x;
+    const int destY = combatManager::wallTargets[wall].hit_y;
 
     long startX;
     if (facing == 1)

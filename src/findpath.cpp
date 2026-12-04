@@ -372,7 +372,7 @@ void searchArray::PushPoint(const pathCell& old_cell, pathCell& point,
     point.adjusted_cost = static_cast<unsigned short>(adjustedCost);
     point.barrier_value = barrier_value;
     point.danger_value = danger;
-    point.m_isTrigger = isTrigger;
+    point.bIsTrigger = isTrigger;
     point.monster = monster;
     point.visited = 1;
 
@@ -679,7 +679,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
         }
 
         if (destCell->type == HERO && destCell->is_trigger) {
-            hero* other = gpGame->GetHero(destCell->m_extraInfo);
+            hero* other = gpGame->GetHero(destCell->extraInfo);
             if (other->obscured_is_trigger() && other->get_obscured_type() == SANCTUARY
                     && other->playerOwner != current_hero->playerOwner) {
                 flyingRequired = 1;

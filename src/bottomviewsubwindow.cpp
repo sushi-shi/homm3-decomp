@@ -638,7 +638,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     Widgets.push_back(new iconWidget(3, 2, 58, 64, 0x7d1, "itpt.def",
         which->GetPortraitFrame(false), 0, false, 0, 0x10));
-    Widgets.push_back(new textWidget(66, 1, 107, 16, which->m_name.c_str(),
+    Widgets.push_back(new textWidget(66, 1, 107, 16, which->cName.c_str(),
         "smalfont.fnt", font::WHITE, 0x7d2, 0, 0, 8));
 
     int hallLevel = 0;

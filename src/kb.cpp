@@ -1338,7 +1338,7 @@ int oldmain()
                 for (int j = 0; j < kNumPlayers; ++j) {
                     if ((1 << alignment[j])
                         & gpGame->sMapHeader.PlayerSlotAttributes[j]
-                              .m_legalAlignments) {
+                              .legal_alignments) {
                         gpGame->sSetup.alignment[j] = alignment[j];
                         playerHeroFaces[j] =
                             THeroID(gpGame->sSetup.startingHero[j]);
@@ -1351,7 +1351,7 @@ int oldmain()
 
                 IncProgressBar(true);
                 gpGame->SetupFirstPlayer();
-                gpGame->NewMap(gpGame->sSetup.m_path, gpGame->sSetup.m_filename,
+                gpGame->NewMap(gpGame->sSetup.m_path, gpGame->sSetup.cFilename,
                                playerHeroFaces, gpGame->m_gameVersion);
             }
             IncProgressBar(true);
@@ -1607,7 +1607,7 @@ static int DoNewGame()
 
             strcpy(gpGame->sSetup.m_path,
                    DATA_COMPGEN(0x006772d0, oldMainMapsDir, "maps"));
-            strcpy(gpGame->sSetup.m_filename,
+            strcpy(gpGame->sSetup.cFilename,
                    DATA_COMPGEN(0x0067f6e8, oldMainTutorialMap,
                                 "tutorial.tut"));
             gConfig.bCombatShowMouseHex = 1;
@@ -1630,7 +1630,7 @@ static int DoNewGame()
             gpGame->SetupFirstPlayer();
 
             if (gpGame->NewMap(gpGame->sSetup.m_path,
-                               gpGame->sSetup.m_filename, NULL, -1)) {
+                               gpGame->sSetup.cFilename, NULL, -1)) {
                 IncProgressBar(true);
                 IncProgressBar(true);
                 exitNewGame = 1;
@@ -1808,9 +1808,9 @@ static int DoSinglePlayerWindow()
     case DIALOG_RETURN_OK: {
         game* currentGame = gpGame;
         if (!currentGame->sMapHeader.Get(currentGame->sSetup.m_path,
-                                        currentGame->sSetup.m_filename, 0)
+                                        currentGame->sSetup.cFilename, 0)
             && gpGame->sMapHeader.minNumHumanPlayers <= giNumHumanPlayers)
-            strcpy(gMapName, gpGame->sSetup.m_filename);
+            strcpy(gMapName, gpGame->sSetup.cFilename);
         break;
     }
     }
@@ -2295,7 +2295,7 @@ void PlayerDead(int iWhichPlayer)
                 NewmapCell* cell = gpGame->worldMap.cell(x, y, level);
 
                 if (cell->is_trigger && cell->m_typeValue == SHIPYARD &&
-                    cell->m_shipyardInfo.owner == iWhichPlayer) {
+                    cell->shipyard_info.owner == iWhichPlayer) {
                     gpGame->ClaimShipyard(
                         type_point(static_cast<short>(x),
                                    static_cast<short>(y),
@@ -2777,10 +2777,10 @@ bool DisplayVCWinLoss(VictoryConditionStruct& VictoryCondition,
                 VictoryCondition.TownZ));
             if (bGameWon) {
                 sprintf(gText, GameText->GetText(GENERAL_TEXT_LOCAL_CAPTURE_TOWN_VICTORY_FORMAT),
-                        thisTown->m_name.c_str());
+                        thisTown->cName.c_str());
             } else {
                 sprintf(gText, GameText->GetText(GENERAL_TEXT_ENEMY_CAPTURE_TOWN_VICTORY_FORMAT),
-                        thisTown->m_name.c_str());
+                        thisTown->cName.c_str());
             }
             if (!remoteCheck)
                 SendPlayerWon();
@@ -3003,7 +3003,7 @@ bool DisplayLCWinLoss(LossConditionStruct& LossCondition,
                     gpGame->GetTownId(LossCondition.TownX,
                                       LossCondition.TownY,
                                       LossCondition.TownZ));
-                sprintf(gText, GameText->GetText(GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT), lostTown->m_name.c_str());
+                sprintf(gText, GameText->GetText(GENERAL_TEXT_LOSE_TOWN_DEFEAT_FORMAT), lostTown->cName.c_str());
                 if (remoteCheck) {
                     gbGameOver = 1;
                 } else {
@@ -3238,7 +3238,7 @@ static void InitVars()
     gGameCommand = -1;
     gPalette = NULL;
     gpGame->viewFrame = 0;
-    strcpy(gpGame->sSetup.m_filename,
+    strcpy(gpGame->sSetup.cFilename,
            DATA_COMPGEN(0x0067f5c8, defaultScenarioName, "test.h3m"));
     gpGame->sSetup.bThisFileInitialized = 0;
     gbInNewGameSetup = 0;

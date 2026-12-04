@@ -52,7 +52,7 @@ enum EPathMobilityLimit {
 struct pathCell : public type_point {
 public:
     unsigned int visited : 1;
-    unsigned int m_isTrigger : 1;
+    unsigned int bIsTrigger : 1;
     unsigned int in_boat : 1;
     unsigned int magic_forbidden : 1;
     unsigned int flying : 1;

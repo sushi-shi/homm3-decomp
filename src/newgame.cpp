@@ -81,7 +81,7 @@ void game::InitNewGame(int difficulty, int campaignMap,
     } else if (infile) {
         this->sMapHeader.Read(infile, campaignMap);
     } else {
-        this->sMapHeader.Get(sSetup.m_path, sSetup.m_filename, campaignMap);
+        this->sMapHeader.Get(sSetup.m_path, sSetup.cFilename, campaignMap);
     }
 
     applyMapHeaderAvailability();
@@ -98,7 +98,7 @@ void game::InitNewGame(int difficulty, int campaignMap,
         sSetup.color[slot] = static_cast<signed char>(slot);
 
     for (slot = 0; slot < kNumPlayers; slot++) {
-        if (!this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+        if (!this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
             sSetup.handicap[slot] = -1;
             sSetup.alignment[slot] = eTownNeutral;
             sSetup.playerPos[slot] = -1;
@@ -107,21 +107,21 @@ void game::InitNewGame(int difficulty, int campaignMap,
             sSetup.handicap[slot] = 0;
 
             sSetup.alignment[slot] = pick_alignment(
-                this->sMapHeader.PlayerSlotAttributes[slot].m_legalAlignments, false);
+                this->sMapHeader.PlayerSlotAttributes[slot].legal_alignments, false);
             sSetup.playerPos[slot] = -1;
             sSetup.canFlipFromToComputer[slot] = -1;
         }
     }
 
     for (slot = 0; slot < kNumPlayers; slot++) {
-        if (this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+        if (this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && !this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
             sSetup.canFlipFromToComputer[slot] = 0;
             sSetup.playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
-        } else if (!this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+        } else if (!this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
             sSetup.playerPos[slot] = g_setupPlayerPosComputer;
             sSetup.canFlipFromToComputer[slot] = 0;
-        } else if (this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+        } else if (this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman && this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
             sSetup.canFlipFromToComputer[slot] = 1;
         }
     }
@@ -130,10 +130,10 @@ void game::InitNewGame(int difficulty, int campaignMap,
         if (sSetup.playerPos[slot] != -1)
             continue;
 
-        if (humanCount < giNumHumanPlayers && this->sMapHeader.PlayerSlotAttributes[slot].m_canBeHuman) {
+        if (humanCount < giNumHumanPlayers && this->sMapHeader.PlayerSlotAttributes[slot].CanBeHuman) {
             sSetup.playerPos[slot] = static_cast<signed char>(humanCount);
             humanCount++;
-        } else if (this->sMapHeader.PlayerSlotAttributes[slot].m_canBeComputer) {
+        } else if (this->sMapHeader.PlayerSlotAttributes[slot].CanBeComputer) {
             sSetup.playerPos[slot] = g_setupPlayerPosComputer;
         }
     }
@@ -177,7 +177,7 @@ void game::GetLossConditionText(char* rText)
             else
                 targetType = GameText->GetText(GENERAL_TEXT_ATTACK_TARGET_TOWN);
             sprintf(rText, GameText->GetText(GENERAL_TEXT_LOSS_CONDITION_LOSE_TOWN_FORMAT), targetType,
-                    targetTown->m_name.c_str());
+                    targetTown->cName.c_str());
             break;
         }
         case eLCLoseHero: {
@@ -218,7 +218,7 @@ void game::GetVictoryConditionText(char* rText)
             else
                 targetType = (*GameText)[GENERAL_TEXT_ATTACK_TARGET_TOWN];
             sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_CAPTURE_TOWN_FORMAT], targetType,
-                    targetTown->m_name.c_str());
+                    targetTown->cName.c_str());
             break;
         }
         case eVCDefeatHero: {
@@ -241,7 +241,7 @@ void game::GetVictoryConditionText(char* rText)
         case eVCUpgradeTown: {
             town* targetTown = GetTown(GetTownId(
                 victory.TownX, victory.TownY, victory.TownZ));
-            sprintf(rText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->m_name.c_str());
+            sprintf(rText, (*GameText)[GENERAL_TEXT_UPGRADE_FORMAT], targetTown->cName.c_str());
             break;
         }
         case eVCBuildHolyGrailStruct: {
@@ -251,7 +251,7 @@ void game::GetVictoryConditionText(char* rText)
                 town* targetTown = GetTown(GetTownId(
                     victory.TownX, victory.TownY, victory.TownZ));
                 sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_IN_TOWN_FORMAT],
-                        targetTown->m_name.c_str());
+                        targetTown->cName.c_str());
             } else {
                 strcpy(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_BUILD_GRAIL_ANYWHERE]);
             }
@@ -316,7 +316,7 @@ void game::GetVictoryConditionText(char* rText)
                 victory.TownX, victory.TownY, victory.TownZ));
             sprintf(rText, (*GameText)[GENERAL_TEXT_VICTORY_CONDITION_TRANSPORT_ARTIFACT_FORMAT],
                     akArtifactTraits[victory.ArtifactNum].m_name,
-                    targetTown->m_name.c_str());
+                    targetTown->cName.c_str());
             break;
         }
         }

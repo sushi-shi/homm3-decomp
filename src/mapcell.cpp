@@ -325,7 +325,7 @@ DC_ADDRESS(0x0ebf6c, 0x2c)
 MAC_ADDRESS(0x11e1fc, 0x20)
 CObject* NewmapCell::TObjectCell::get_object() const
 {
-    return &gpGame->worldMap.Objects[m_objectIndex];
+    return &gpGame->worldMap.Objects[ObjectIndex];
 }
 
 VA_COMPGEN(0x004fca60, 0x3E, IMPLICIT_DTOR, TreasureData)
@@ -360,11 +360,11 @@ MAC_ADDRESS(0x11e34c, 0x98)
 TAdventureObjectType NewmapCell::get_map_object() const
 {
     if (type == HERO) {
-        const hero* current_hero = gpGame->GetHero(m_extraInfo);
+        const hero* current_hero = gpGame->GetHero(extraInfo);
         return current_hero->get_obscured_object();
     }
     if (type == BOAT) {
-        const boat* current_boat = gpGame->GetBoat(m_extraInfo);
+        const boat* current_boat = gpGame->GetBoat(extraInfo);
         return current_boat->get_obscured_object();
     }
     return type;
@@ -376,10 +376,10 @@ MAC_ADDRESS(0x11e3e4, 0x70)
 unsigned long NewmapCell::get_map_extraInfo() const
 {
     if (type == HERO)
-        return gpGame->GetHero(m_extraInfo)->get_obscured_extra_info();
+        return gpGame->GetHero(extraInfo)->get_obscured_extra_info();
     if (type == BOAT)
-        return gpGame->GetBoat(m_extraInfo)->get_obscured_extra_info();
-    return m_extraInfo;
+        return gpGame->GetBoat(extraInfo)->get_obscured_extra_info();
+    return extraInfo;
 }
 
 // Original public: cell_is_trigger@NewmapCell@@QBA_NXZ.
@@ -389,11 +389,11 @@ MAC_ADDRESS(0x11e454, 0xc0)
 bool NewmapCell::cell_is_trigger() const
 {
     if (type == HERO) {
-        hero* current_hero = gpGame->GetHero(m_extraInfo);
+        hero* current_hero = gpGame->GetHero(extraInfo);
         return current_hero->get_obscured_trigger();
     }
     if (type == BOAT) {
-        boat* current_boat = gpGame->GetBoat(m_extraInfo);
+        boat* current_boat = gpGame->GetBoat(extraInfo);
         return current_boat->get_obscured_trigger();
     }
     return is_trigger;
@@ -432,12 +432,12 @@ const bool NewmapCell::HasTriggerableEvent() const
 {
     if (type == EVENT) {
         if (gpCurPlayer->IsLocalHuman()
-            && ((m_extraInfo >> 10) & giCurPlayerBit))
+            && ((extraInfo >> 10) & giCurPlayerBit))
             return true;
 
         if (!gpCurPlayer->IsLocalHuman()
-            && (m_extraInfo & 0x40000)
-            && ((m_extraInfo >> 10) & giCurPlayerBit))
+            && (extraInfo & 0x40000)
+            && ((extraInfo >> 10) & giCurPlayerBit))
             return true;
     }
     return false;
@@ -449,7 +449,7 @@ MAC_ADDRESS(0x11e6ac, 0x14c)
 TAdventureObjectType NewmapCell::get_special_terrain() const
 {
     if (type == HERO && (cellFlags & 0x1000)) {
-        const hero* ourHero = gpGame->GetHero(m_extraInfo);
+        const hero* ourHero = gpGame->GetHero(extraInfo);
         if (ourHero->get_obscured_object() == GARRISON
                 && ourHero->obscured_is_trigger()
                 && objectIndex == 1)
@@ -978,7 +978,7 @@ int NewfullMap::saveMapLayer(TAbstractFile* outfile, int size, int layer)
             if (count < sizeof(shortBuffer))
                 return -1;
 
-            ulongBuffer = thisCell->m_extraInfo;
+            ulongBuffer = thisCell->extraInfo;
             count = writeScalar(outfile, ulongBuffer);
             if (count < sizeof(ulongBuffer))
                 return -1;
@@ -1026,71 +1026,71 @@ void upgradeCellExtraInfo(NewmapCell* cell, int saveVersion)
 
     switch (cell->type) {
     case ARTIFACT:
-        legacy.m_value = cell->m_extraInfo;
-        cell->m_artifactInfo.custom = legacy.m_artifactInfo.m_custom;
-        if (!cell->m_artifactInfo.custom) {
-            cell->m_artifactInfo.guard =
+        legacy.m_value = cell->extraInfo;
+        cell->artifact_info.custom = legacy.m_artifactInfo.m_custom;
+        if (!cell->artifact_info.custom) {
+            cell->artifact_info.guard =
                 legacy.m_artifactInfo.m_guard;
-            cell->m_artifactInfo.resource_price =
+            cell->artifact_info.resource_price =
                 legacy.m_artifactInfo.m_resourcePrice;
-            cell->m_artifactInfo.guard_qty =
+            cell->artifact_info.guard_qty =
                 legacy.m_artifactInfo.m_guardQty;
         }
         break;
 
     case DEAD_GUY:
-        legacy.m_value = cell->m_extraInfo;
-        cell->m_skeletonInfo.m_artifact = legacy.m_skeletonInfo.m_artifact;
-        cell->m_skeletonInfo.m_hasTreasure =
+        legacy.m_value = cell->extraInfo;
+        cell->skeleton_info.m_artifact = legacy.m_skeletonInfo.m_artifact;
+        cell->skeleton_info.m_hasTreasure =
             legacy.m_skeletonInfo.m_hasTreasure;
-        cell->m_skeletonInfo.m_id = legacy.m_skeletonInfo.m_id;
+        cell->skeleton_info.m_id = legacy.m_skeletonInfo.m_id;
         break;
 
     case MONSTER:
-        legacy.m_value = cell->m_extraInfo;
-        cell->m_monsterInfo.qty = legacy.m_monsterInfo.m_qty;
-        cell->m_monsterInfo.disposition = legacy.m_monsterInfo.m_disposition;
-        cell->m_monsterInfo.never_flee = legacy.m_monsterInfo.m_neverFlee;
-        cell->m_monsterInfo.dont_grow = legacy.m_monsterInfo.m_dontGrow;
-        cell->m_monsterInfo.index = legacy.m_monsterInfo.m_index;
-        cell->m_monsterInfo.m_growthRemainder = 0;
-        cell->m_monsterInfo.custom = legacy.m_monsterInfo.m_custom;
+        legacy.m_value = cell->extraInfo;
+        cell->monster_info.qty = legacy.m_monsterInfo.m_qty;
+        cell->monster_info.disposition = legacy.m_monsterInfo.m_disposition;
+        cell->monster_info.never_flee = legacy.m_monsterInfo.m_neverFlee;
+        cell->monster_info.dont_grow = legacy.m_monsterInfo.m_dontGrow;
+        cell->monster_info.index = legacy.m_monsterInfo.m_index;
+        cell->monster_info.m_growthRemainder = 0;
+        cell->monster_info.custom = legacy.m_monsterInfo.m_custom;
         break;
 
     case PYRAMID:
-        legacy.m_value = cell->m_extraInfo;
-        cell->m_pyramidInfo.guarded = legacy.m_pyramidInfo.m_guarded;
+        legacy.m_value = cell->extraInfo;
+        cell->pyramid_info.guarded = legacy.m_pyramidInfo.m_guarded;
         cell->m_cellVisitedInfo.m_visited =
             legacy.m_pyramidInfo.m_visitedBits;
-        cell->m_pyramidInfo.spell = legacy.m_pyramidInfo.m_spell;
+        cell->pyramid_info.spell = legacy.m_pyramidInfo.m_spell;
         break;
 
     case TREASURE_CHEST:
-        legacy.m_value = cell->m_extraInfo;
-        cell->m_treasureInfo.artifact = legacy.m_treasureInfo.m_artifact;
-        cell->m_treasureInfo.m_hasArtifact =
+        legacy.m_value = cell->extraInfo;
+        cell->treasure_info.artifact = legacy.m_treasureInfo.m_artifact;
+        cell->treasure_info.m_hasArtifact =
             legacy.m_treasureInfo.m_isArtifact;
-        cell->m_treasureInfo.m_gold = legacy.m_treasureInfo.m_goldAmount;
+        cell->treasure_info.m_gold = legacy.m_treasureInfo.m_goldAmount;
         break;
 
     case WAGON:
-        legacy.m_value = cell->m_extraInfo;
-        cell->m_wagonInfo.artifact =
+        legacy.m_value = cell->extraInfo;
+        cell->wagon_info.artifact =
             legacy.m_wagonInfo.m_artifact;
-        cell->m_wagonInfo.full = legacy.m_wagonInfo.m_full;
-        cell->m_wagonInfo.has_artifact = legacy.m_wagonInfo.m_hasArtifact;
-        cell->m_wagonInfo.resource =
+        cell->wagon_info.full = legacy.m_wagonInfo.m_full;
+        cell->wagon_info.has_artifact = legacy.m_wagonInfo.m_hasArtifact;
+        cell->wagon_info.resource =
             legacy.m_wagonInfo.m_resource;
-        cell->m_wagonInfo.resource_amount =
+        cell->wagon_info.resource_amount =
             legacy.m_wagonInfo.m_resourceAmount;
         cell->m_cellVisitedInfo.m_visited = legacy.m_wagonInfo.m_visitedBits;
         break;
 
     case WARRIOR_TOMB:
-        legacy.m_value = cell->m_extraInfo;
-        cell->m_tombInfo.m_hasArtifact = legacy.m_tombInfo.m_full;
+        legacy.m_value = cell->extraInfo;
+        cell->tomb_info.m_hasArtifact = legacy.m_tombInfo.m_full;
         cell->m_cellVisitedInfo.m_visited = legacy.m_tombInfo.m_visitedBits;
-        cell->m_tombInfo.m_artifact = legacy.m_tombInfo.m_artifact;
+        cell->tomb_info.m_artifact = legacy.m_tombInfo.m_artifact;
         break;
     }
 }
@@ -1150,7 +1150,7 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             unsigned long extra;
             if (readValue(infile, extra) < sizeof(extra))
                 return -1;
-            thisCell->m_extraInfo = extra;
+            thisCell->extraInfo = extra;
 
             int count;
             if (readValue(infile, count) < sizeof(count))
@@ -1182,7 +1182,7 @@ int NewfullMap::readBoatData(TAbstractFile* infile, CObject* boatObject)
     int x;
     int y;
     boatObject->FindTrigger(x, y);
-    boatObject->m_extraInfo = gpGame->CreateBoat(
+    boatObject->extraInfo = gpGame->CreateBoat(
         x, y, boatObject->z, -1, true, boatType);
     return 0;
 }
@@ -1262,7 +1262,7 @@ int NewfullMap::readGeneratorData(
     tempGenerator.Initialize(owner);
 
     gpGame->generatorPool.push_back(tempGenerator);
-    generatorObject->m_extraInfo = gpGame->generatorPool.size() - 1;
+    generatorObject->extraInfo = gpGame->generatorPool.size() - 1;
     return 0;
 }
 
@@ -1298,7 +1298,7 @@ int NewfullMap::readShrineData(TAbstractFile* infile, CObject* shrineObject)
     count = readValue(infile, charBuffer);
     if (count < sizeof(charBuffer))
         return -1;
-    shrineObject->m_shrineInfo.spell = charBuffer;
+    shrineObject->shrine_info.spell = charBuffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
@@ -1423,7 +1423,7 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
     int treasureIndex = CustomTreasureList.size();
 
     unsigned char charBuffer;
-    artifactObject->m_extraInfo = 0;
+    artifactObject->extraInfo = 0;
     if (static_cast<unsigned>(infile->read(&charBuffer, 1)) < 1)
         return -1;
 
@@ -1432,8 +1432,8 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
         if (readTreasureData(infile, &tempTreasure) == 0) {
             if (treasureIndex < 4000) {
                 CustomTreasureList.push_back(tempTreasure);
-                artifactObject->m_extraInfo = ((treasureIndex | 0xfffff000) << 19)
-                    | (artifactObject->m_extraInfo & 0x7ffff);
+                artifactObject->extraInfo = ((treasureIndex | 0xfffff000) << 19)
+                    | (artifactObject->extraInfo & 0x7ffff);
                 return 1;
             }
         } else {
@@ -1452,7 +1452,7 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
 
     char charBuffer;
     int count;
-    scrollObject->m_extraInfo = 0;
+    scrollObject->extraInfo = 0;
     count = infile->read(&charBuffer, 1);
     if (static_cast<unsigned>(count) < 1)
         return -1;
@@ -1462,8 +1462,8 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
         if (readTreasureData(infile, &tempTreasure) == 0) {
             if (listSize < 4000) {
                 CustomTreasureList.push_back(tempTreasure);
-                scrollObject->m_extraInfo = ((listSize | 0xfffff000) << 19)
-                    | (scrollObject->m_extraInfo & 0x7ffff);
+                scrollObject->extraInfo = ((listSize | 0xfffff000) << 19)
+                    | (scrollObject->extraInfo & 0x7ffff);
             }
         } else {
             return -1;
@@ -1477,7 +1477,7 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
     count = infile->read(&charBuffer, 1);
     if (static_cast<unsigned>(count) < 1)
         return -1;
-    scrollObject->m_extraInfo ^= (scrollObject->m_extraInfo ^ charBuffer) & 0xff;
+    scrollObject->extraInfo ^= (scrollObject->extraInfo ^ charBuffer) & 0xff;
 
     unsigned char padding[3];
     count = infile->read(padding, 3);
@@ -1495,7 +1495,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
 
     unsigned char charBuffer;
     int count;
-    resourceObject->m_extraInfo = 0;
+    resourceObject->extraInfo = 0;
     count = infile->read(&charBuffer, 1);
     if (static_cast<unsigned>(count) < 1)
         return -1;
@@ -1505,8 +1505,8 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
         if (readTreasureData(infile, &tempTreasure) == 0) {
             if (listSize < 4000) {
                 CustomTreasureList.push_back(tempTreasure);
-                resourceObject->m_extraInfo = ((listSize | 0xfffff000) << 19)
-                    | (resourceObject->m_extraInfo & 0x7ffff);
+                resourceObject->extraInfo = ((listSize | 0xfffff000) << 19)
+                    | (resourceObject->extraInfo & 0x7ffff);
             }
         } else {
             return -1;
@@ -1517,7 +1517,7 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
     count = infile->read(&intBuffer, 4);
     if (static_cast<unsigned>(count) < 4)
         return -1;
-    resourceObject->m_extraInfo ^= (resourceObject->m_extraInfo ^ intBuffer) & 0x7ffff;
+    resourceObject->extraInfo ^= (resourceObject->extraInfo ^ intBuffer) & 0x7ffff;
 
     unsigned char padding[4];
     count = infile->read(padding, 4);
@@ -1763,7 +1763,7 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
 {
     int boxIndex = BlackBoxList.size();
 
-    blackboxObject->m_extraInfo = 0;
+    blackboxObject->extraInfo = 0;
 
     BlackBoxData tempBox;
     if (readBlackBox(infile, tempBox, mapVersion) != 0)
@@ -1771,7 +1771,7 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
 
     if (boxIndex < 400) {
         BlackBoxList.push_back(tempBox);
-        blackboxObject->m_extraInfo ^= (blackboxObject->m_extraInfo ^ boxIndex)
+        blackboxObject->extraInfo ^= (blackboxObject->extraInfo ^ boxIndex)
             & 0x3ff;
     }
     return 0;
@@ -2060,7 +2060,7 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
 {
     int boxIndex = BlackBoxList.size();
 
-    eventObject->m_extraInfo = 0;
+    eventObject->extraInfo = 0;
 
     BlackBoxData tempBox;
     if (readBlackBox(infile, tempBox, mapVersion) != 0)
@@ -2069,22 +2069,22 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
     unsigned char value;
     if (infile->read(&value, sizeof(value)) < sizeof(value))
         return -1;
-    eventObject->m_extraInfo = (eventObject->m_extraInfo & 0xfffc03ff)
+    eventObject->extraInfo = (eventObject->extraInfo & 0xfffc03ff)
         | ((value & 0xff) << 10);
 
     if (infile->read(&value, sizeof(value)) < sizeof(value))
         return -1;
-    eventObject->m_extraInfo = (eventObject->m_extraInfo & 0xfffbffff)
+    eventObject->extraInfo = (eventObject->extraInfo & 0xfffbffff)
         | ((value & 1) << 18);
 
     if (infile->read(&value, sizeof(value)) < sizeof(value))
         return -1;
-    eventObject->m_extraInfo = (eventObject->m_extraInfo & 0xfff7ffff)
+    eventObject->extraInfo = (eventObject->extraInfo & 0xfff7ffff)
         | ((value & 1) << 19);
 
     if (boxIndex < 400) {
         BlackBoxList.push_back(tempBox);
-        eventObject->m_extraInfo ^= (eventObject->m_extraInfo ^ boxIndex) & 0x3ff;
+        eventObject->extraInfo ^= (eventObject->extraInfo ^ boxIndex) & 0x3ff;
     }
 
     unsigned char padding[4];
@@ -2104,7 +2104,7 @@ int NewfullMap::readSeerData(TAbstractFile* infile, CObject* seerObject)
     TSeerHut seerData;
     seerData.read(infile);
     SeerHutList.push_back(seerData);
-    seerObject->m_extraInfo = SeerHutList.size() - 1;
+    seerObject->extraInfo = SeerHutList.size() - 1;
     if (seerData.m_quest)
         m_mapObjectData.push_back(static_cast<CMapObjectData*>(
             static_cast<void*>(seerData.m_quest)));
@@ -2123,7 +2123,7 @@ DC_ADDRESS(0x0efbb8, 0x26e)
 MAC_ADDRESS(0x122f6c, 0x318)
 int NewfullMap::readScholarData(TAbstractFile* infile, CObject* scholarObject)
 {
-    ScholarInfo* scholarInfo = &scholarObject->m_scholarInfo;
+    ScholarInfo* scholarInfo = &scholarObject->scholar_info;
 
     signed char value;
     int count;
@@ -2207,14 +2207,14 @@ int NewfullMap::readShipyardData(TAbstractFile* infile, CObject* shipyardObject)
     count = readValue(infile, charBuffer);
     if (count < sizeof(charBuffer))
         return -1;
-    shipyardObject->m_shipyardInfo.owner = charBuffer;
+    shipyardObject->shipyard_info.owner = charBuffer;
 
     char padding[3];
     count = infile->read(padding, sizeof(padding));
     if (count < sizeof(padding))
         return -1;
-    shipyardObject->m_shipyardInfo.boatX = 0xff;
-    shipyardObject->m_shipyardInfo.boatY = 0xff;
+    shipyardObject->shipyard_info.boatX = 0xff;
+    shipyardObject->shipyard_info.boatY = 0xff;
     return 0;
 }
 
@@ -2266,7 +2266,7 @@ void NewfullMap::initializeShipyardBoatPositions()
                                 continue;
                             ShipyardInfo* shipyardInfo =
                                 static_cast<ShipyardInfo*>(static_cast<void*>(
-                                    &shipyardCell->m_extraInfo));
+                                    &shipyardCell->extraInfo));
                             shipyardInfo->boatX = newPoint.x;
                             shipyardInfo->boatY = newPoint.y;
                         }
@@ -2307,7 +2307,7 @@ int NewfullMap::readMineData(TAbstractFile* infile, CObject* mineObject)
     tempMine.mapZ = mineObject->z;
 
     gpGame->minePool.push_back(tempMine);
-    mineObject->m_extraInfo = gpGame->minePool.size() - 1;
+    mineObject->extraInfo = gpGame->minePool.size() - 1;
     return 0;
 }
 
@@ -2357,7 +2357,7 @@ int NewfullMap::readAbandonedMineData(TAbstractFile* infile,
     tempMine.is_abandoned = 1;
 
     gpGame->minePool.push_back(tempMine);
-    mineObject->m_extraInfo = gpGame->minePool.size() - 1;
+    mineObject->extraInfo = gpGame->minePool.size() - 1;
     return 0;
 }
 
@@ -2373,7 +2373,7 @@ int NewfullMap::readSignData(TAbstractFile* infile, CObject* signObject)
         tempSign.hasText = 1;
 
     gpGame->signPool.push_back(tempSign);
-    signObject->m_extraInfo = gpGame->signPool.size() - 1;
+    signObject->extraInfo = gpGame->signPool.size() - 1;
 
     if (static_cast<unsigned>(infile->read(padding, 4)) < 4)
         return -1;
@@ -2410,7 +2410,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 {
     int customIndex = CustomMonsterList.size();
 
-    monsterObject->m_extraInfo = 0;
+    monsterObject->extraInfo = 0;
 
     int identifier;
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2425,7 +2425,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     short quantity;
     if (readLittleEndianValue(infile, quantity) < sizeof(quantity))
         return -1;
-    monsterObject->m_monsterInfo.qty = quantity;
+    monsterObject->monster_info.qty = quantity;
 
     // DC records unsigned char_buffer at line 2598, then the signed
     // disposition result separately across the switch arms at 2606..2630.
@@ -2455,7 +2455,7 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
     default:
         break;
     }
-    monsterObject->m_monsterInfo.disposition = disposition;
+    monsterObject->monster_info.disposition = disposition;
 
     if (readValue(infile, charBuffer)
         < sizeof(charBuffer))
@@ -2486,21 +2486,21 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
         if (customIndex < 4000) {
             CustomMonsterList.push_back(tempMonster);
-            monsterObject->m_monsterInfo.custom = 1;
-            monsterObject->m_monsterInfo.index = customIndex;
+            monsterObject->monster_info.custom = 1;
+            monsterObject->monster_info.index = customIndex;
         }
     }
 
     if (readValue(infile, charBuffer) < sizeof(charBuffer))
         return -1;
-    monsterObject->m_monsterInfo.never_flee = charBuffer & 1;
+    monsterObject->monster_info.never_flee = charBuffer & 1;
 
     if (readValue(infile, charBuffer) < sizeof(charBuffer))
         return -1;
     // Retail clears bits 27..30 in the same masked store as this flag
     // (bit 18; mask 0x87fbffff), hence the m_growthRemainder store.
-    monsterObject->m_monsterInfo.dont_grow = charBuffer & 1;
-    monsterObject->m_monsterInfo.m_growthRemainder = 0;
+    monsterObject->monster_info.dont_grow = charBuffer & 1;
+    monsterObject->monster_info.m_growthRemainder = 0;
 
     char padding[2];
     if (infile->read(padding, sizeof(padding)) < sizeof(padding))
@@ -2640,7 +2640,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
     char charBuffer;
     unsigned char spellBuf[9];
 
-    townObject->m_extraInfo = gpGame->townExtraPool.size();
+    townObject->extraInfo = gpGame->townExtraPool.size();
     tempTown.townType = ObjectTypes[townObject->TypeID].Extra;
 
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
@@ -2660,7 +2660,7 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
         return -1;
     tempTown.bCustomName = charBuffer;
     if (tempTown.bCustomName)
-        NewSMapHeader::readString(infile, tempTown.m_name);
+        NewSMapHeader::readString(infile, tempTown.cName);
 
     count = infile->read(&charBuffer, sizeof(charBuffer));
     if (count < sizeof(charBuffer))
@@ -2743,9 +2743,9 @@ int NewfullMap::readTownData(TAbstractFile* infile, CObject* townObject,
 
     if (ObjectTypes[townObject->TypeID].Type == RANDOM_TOWN) {
         if (alignmentPlayer != -1
-            && (gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer].m_canBeHuman
+            && (gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer].CanBeHuman
                 || gpGame->sMapHeader.PlayerSlotAttributes[alignmentPlayer]
-                       .m_canBeComputer)) {
+                       .CanBeComputer)) {
             tempTown.townType = gpGame->sSetup.alignment[alignmentPlayer];
         } else if (tempTown.playerOwner == -1) {
             // Eight town bits, widened to the ninth only for an
@@ -2903,7 +2903,7 @@ int NewfullMap::readHeroData(TAbstractFile* infile, CObject* heroObject,
     heroData->m_objRef = identifier;
     heroData->Owner = owner;
     heroData->id = heroID;
-    heroObject->m_extraInfo = heroID;
+    heroObject->extraInfo = heroID;
 
     // Complete has one customName guard, stores 1, then copies with strcpy;
     // DC's bounded copy and isRandomHero guard are DC-only.
@@ -3101,7 +3101,7 @@ int NewfullMap::readGarrisonData(TAbstractFile* infile, CObject* garrisonObject,
     newGarrison.mapZ = garrisonObject->z;
 
     gpGame->garrisonPool.push_back(newGarrison);
-    garrisonObject->m_extraInfo = gpGame->garrisonPool.size() - 1;
+    garrisonObject->extraInfo = gpGame->garrisonPool.size() - 1;
 
     unsigned char padding[8];
     if (infile->read(padding, sizeof(padding)) < sizeof(padding))
@@ -3168,7 +3168,7 @@ void NewfullMap::resolveRandomDwellings()
         newGenerator.Initialize(dwelling.m_owner);
 
         gpGame->generatorPool.push_back(newGenerator);
-        dwelling.m_object->m_extraInfo = gpGame->generatorPool.size() - 1;
+        dwelling.m_object->extraInfo = gpGame->generatorPool.size() - 1;
     }
 }
 
@@ -3180,7 +3180,7 @@ void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
     TQuestGuard tempGuard;
     tempGuard.read(infile);
     m_questGuardList.push_back(tempGuard);
-    tempObject->m_extraInfo = m_questGuardList.size() - 1;
+    tempObject->extraInfo = m_questGuardList.size() - 1;
     if (tempGuard.m_quest) {
         CMapObjectData* questData = static_cast<CMapObjectData*>(
             static_cast<void*>(tempGuard.m_quest));
@@ -3192,9 +3192,9 @@ MAC_ADDRESS(0x1257bc, 0x74)
 static void readWitchHutData(TAbstractFile* infile, CObject* tempObject)
 {
     if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
-        tempObject->m_extraInfo = 0xefbf;
+        tempObject->extraInfo = 0xefbf;
     } else {
-        tempObject->m_extraInfo = readValue<int>(infile);
+        tempObject->extraInfo = readValue<int>(infile);
     }
 }
 
@@ -4136,7 +4136,7 @@ void NewfullMap::StampObject(NewmapCell* thisCell,
     std::vector<NewmapCell::TObjectCell>& objectList = thisCell->ObjectCellList;
     std::vector<NewmapCell::TObjectCell>::iterator position
         = objectList.end();
-    CObject* newObject = &Objects[objectCell->m_objectIndex];
+    CObject* newObject = &Objects[objectCell->ObjectIndex];
 
     signed char heightMap[OBJECT_MASK_WIDTH][OBJECT_MASK_HEIGHT];
     GenerateHeightMap(newObject, heightMap);
@@ -4148,7 +4148,7 @@ void NewfullMap::StampObject(NewmapCell* thisCell,
 
         if (objectCell->m_layer == nextCellObjInfo.m_layer) {
             unsigned char mustCover = 0;
-            CObject* belowObject = &Objects[nextCellObjInfo.m_objectIndex];
+            CObject* belowObject = &Objects[nextCellObjInfo.ObjectIndex];
 
             RECT newRect;
             newRect.left = newObject->x - ObjectTypes[newObject->TypeID].Width + 1;
@@ -4186,7 +4186,7 @@ void NewfullMap::StampObject(NewmapCell* thisCell,
                         x, y, newObject->z);
                     std::vector<NewmapCell::TObjectCell>& onMapList = cell->ObjectCellList;
                     const NewmapCell::TObjectCell* scan = onMapList.begin();
-                    while (scan->m_objectIndex != nextCellObjInfo.m_objectIndex)
+                    while (scan->ObjectIndex != nextCellObjInfo.ObjectIndex)
                         ++scan;
                     int objOnMapHeight = scan->m_layer;
                     if (objOnMapHeight > objBeingPlacedHeight) {
@@ -4217,7 +4217,7 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
     if (setExtraInfo) {
         short storedIndex = thisCell->object_type_index;
         if (storedIndex >= 0 && storedIndex < Objects.size())
-            Objects[storedIndex].m_extraInfo = thisCell->m_extraInfo;
+            Objects[storedIndex].extraInfo = thisCell->extraInfo;
     }
 
     thisCell->IsBlocked = 0;
@@ -4235,43 +4235,43 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
 
     for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->m_objectIndex];
+        CObject* object = &Objects[it->ObjectIndex];
         if (Sprites[object->TypeID]->GetNumFrames(0) > 1)
             thisCell->Animated = 1;
     }
 
     for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->m_objectIndex];
+        CObject* object = &Objects[it->ObjectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
-        int row = it->m_cellY;
-        int col = it->m_cellX;
+        int row = it->CellY;
+        int col = it->CellX;
         if (objectType->TriggerMask.test(
                 CObjectType::_getBitPos(col, row))) {
-            thisCell->object_type_index = it->m_objectIndex;
+            thisCell->object_type_index = it->ObjectIndex;
             thisCell->m_typeValue = objectType->Type;
             thisCell->is_trigger = 1;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
-                thisCell->m_extraInfo = object->m_extraInfo;
+                thisCell->extraInfo = object->extraInfo;
             return;
         }
     }
 
     for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->m_objectIndex];
+        CObject* object = &Objects[it->ObjectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
         if (hasFlag(objectType->Type)) {
-            int row = it->m_cellY;
-            int col = it->m_cellX;
+            int row = it->CellY;
+            int col = it->CellX;
             if (!objectType->PassableMask.test(
                     CObjectType::_getBitPos(col, row))) {
-                thisCell->object_type_index = it->m_objectIndex;
+                thisCell->object_type_index = it->ObjectIndex;
                 thisCell->m_typeValue = objectType->Type;
                 thisCell->objectIndex = static_cast<short>(objectType->Extra);
                 if (setExtraInfo)
-                    thisCell->m_extraInfo = object->m_extraInfo;
+                    thisCell->extraInfo = object->extraInfo;
                 thisCell->Passable = 0;
                 thisCell->IsBlocked = 1;
                 return;
@@ -4281,17 +4281,17 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
 
     for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->m_objectIndex];
+        CObject* object = &Objects[it->ObjectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
-        int row = it->m_cellY;
-        int col = it->m_cellX;
+        int row = it->CellY;
+        int col = it->CellX;
         if (!objectType->PassableMask.test(
                 CObjectType::_getBitPos(col, row))) {
-            thisCell->object_type_index = it->m_objectIndex;
+            thisCell->object_type_index = it->ObjectIndex;
             thisCell->m_typeValue = objectType->Type;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
-                thisCell->m_extraInfo = object->m_extraInfo;
+                thisCell->extraInfo = object->extraInfo;
             thisCell->Passable = 0;
             thisCell->IsBlocked = 1;
             return;
@@ -4300,14 +4300,14 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
 
     for (it = thisCell->ObjectCellList.rbegin(); it != thisCell->ObjectCellList.rend();
          ++it) {
-        CObject* object = &Objects[it->m_objectIndex];
+        CObject* object = &Objects[it->ObjectIndex];
         CObjectType* objectType = &ObjectTypes[object->TypeID];
         if (objectType->Type == TERRAIN_HOLE) {
-            thisCell->object_type_index = it->m_objectIndex;
+            thisCell->object_type_index = it->ObjectIndex;
             thisCell->m_typeValue = objectType->Type;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
-                thisCell->m_extraInfo = object->m_extraInfo;
+                thisCell->extraInfo = object->extraInfo;
             return;
         }
     }
@@ -4328,13 +4328,13 @@ void NewfullMap::CalculateCellExtra(NewmapCell* thisCell, unsigned char setExtra
         return;
 
     if (thisCell->type == HERO) {
-        obscuringHero = gpGame->GetHero(thisCell->m_extraInfo);
+        obscuringHero = gpGame->GetHero(thisCell->extraInfo);
         restoreHero = 1;
         obscuringHero->restore_cell();
     }
 
     if (thisCell->type == BOAT) {
-        obscuringBoat = gpGame->GetBoat(thisCell->m_extraInfo);
+        obscuringBoat = gpGame->GetBoat(thisCell->extraInfo);
         restoreBoat = 1;
         obscuringBoat->restore_cell();
     }
@@ -4393,15 +4393,15 @@ int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
                     cell->IsBlocked = 0;
                     cell->is_trigger = 0;
                     cell->m_typeValue = EVENT;
-                    cell->m_extraInfo = object->m_extraInfo;
+                    cell->extraInfo = object->extraInfo;
                 }
                 continue;
             }
 
             NewmapCell::TObjectCell objectCell;
-            objectCell.m_objectIndex = static_cast<unsigned short>(ObjectIndex);
-            objectCell.m_cellX = col;
-            objectCell.m_cellY = row;
+            objectCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
+            objectCell.CellX = col;
+            objectCell.CellY = row;
             objectCell.m_layer = heightMap[col][row];
             StampObject(cell, &objectCell);
             CalculateCellExtra(cell, setExtraInfo);

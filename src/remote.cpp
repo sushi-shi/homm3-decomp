@@ -645,15 +645,15 @@ void CChatManager::AddChat(const char* cChatMsg, ...)
         atNewestMessage = true;
 
     if (msgCount >= 20) {
-        msgArray[currMsg].m_killTime = 0;
+        msgArray[currMsg].killTime = 0;
         currMsg = (currMsg + 1) % maxLines;
         --msgCount;
     }
 
     int msgNbr = GetNextFreeMsgNbr();
-    strncpy(msgArray[msgNbr].m_text, chatText, 127);
-    msgArray[msgNbr].m_killTime = 0;
-    msgArray[msgNbr].m_isSystem = isSysMsg;
+    strncpy(msgArray[msgNbr].sText, chatText, 127);
+    msgArray[msgNbr].killTime = 0;
+    msgArray[msgNbr].isSystem = isSysMsg;
     ++msgCount;
     if (atNewestMessage)
         position = msgCount - 1;
@@ -835,7 +835,7 @@ unsigned char CChatManager::HasOldChat()
 {
     if (msgCount == 0)
         return 0;
-    unsigned long killTime = msgArray[currMsg].m_killTime;
+    unsigned long killTime = msgArray[currMsg].killTime;
     return GameTime::ElapsedSince(killTime) > 20000;
 }
 
@@ -847,10 +847,10 @@ void CChatManager::KillOldChat()
     chatKilled = 0;
     if (msgCount != 0) {
         GameTime::Get();
-        unsigned long killTime = msgArray[currMsg].m_killTime;
+        unsigned long killTime = msgArray[currMsg].killTime;
         if (static_cast<unsigned long>(GameTime::ElapsedSince(killTime))
                 > 20000) {
-            msgArray[currMsg].m_killTime = 0;
+            msgArray[currMsg].killTime = 0;
             currMsg = GetNextMsgNbr(currMsg);
             --msgCount;
             changed = 1;
@@ -859,12 +859,12 @@ void CChatManager::KillOldChat()
             int msgNbr = currMsg;
             int i = 0;
             while (i < msgCount - 1) {
-                unsigned long nextKillTime = msgArray[msgNbr].m_killTime;
+                unsigned long nextKillTime = msgArray[msgNbr].killTime;
                 long elapsed = GameTime::ElapsedSince(nextKillTime);
                 if (elapsed <= 20000)
                     break;
-                if (!msgArray[msgNbr].m_isSystem)
-                    msgArray[msgNbr].m_killTime += 10000;
+                if (!msgArray[msgNbr].isSystem)
+                    msgArray[msgNbr].killTime += 10000;
                 msgNbr = GetNextMsgNbr(msgNbr);
                 i++;
             }
@@ -880,8 +880,8 @@ void CChatManager::UpdateNewChat()
 {
     int msgNbr = currMsg;
     for (int i = 0; i < msgCount; ++i) {
-        if (msgArray[msgNbr].m_killTime == 0)
-            msgArray[msgNbr].m_killTime = GameTime::Get();
+        if (msgArray[msgNbr].killTime == 0)
+            msgArray[msgNbr].killTime = GameTime::Get();
         msgNbr = GetNextMsgNbr(msgNbr);
     }
 }
@@ -910,7 +910,7 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
     int i;
     for (i = firstMsg; i <= lastMsg; i++) {
         lineCounts[lineNbr] =
-            widget->Font->LineLength(msgArray[msgNbr].m_text, widget->width);
+            widget->Font->LineLength(msgArray[msgNbr].sText, widget->width);
         msgNbr = GetNextMsgNbr(msgNbr);
         totalLines += lineCounts[lineNbr];
         lineNbr++;
@@ -925,7 +925,7 @@ void CChatManager::UpdateWidgetText(int numLines, textWidget* widget)
 
     msgNbr = (firstMsg + currMsg) % maxLines;
     for (i = firstMsg; i <= lastMsg;) {
-        strcat(widgetText, msgArray[msgNbr].m_text);
+        strcat(widgetText, msgArray[msgNbr].sText);
         if (i < lastMsg)
             strcat(widgetText, DATA_COMPGEN(0x006603bc, chatLineBreak, "\n"));
         i++;
@@ -949,8 +949,8 @@ MAC_ADDRESS(0x211f20, 0x78)
 void CChatManager::ResumeTimeOuts()
 {
     for (int i = 0; i < 20; i++) {
-        if (msgArray[i].m_killTime > 0)
-            msgArray[i].m_killTime += GameTime::ElapsedSince(pauseTime);
+        if (msgArray[i].killTime > 0)
+            msgArray[i].killTime += GameTime::ElapsedSince(pauseTime);
     }
     pauseTime = 0;
 }
@@ -970,7 +970,7 @@ void CChatManager::ClearChat()
     msgCount = 0;
     changed = 1;
     for (int i = 0; i < 20; i++)
-        msgArray[i].m_killTime = 0;
+        msgArray[i].killTime = 0;
 }
 
 // Original bug: the new size is never stored; both arrays are sized from the
@@ -1813,9 +1813,9 @@ VA(0x00555ef0, 0x3E4)
 DC_ADDRESS(0x11dbbc, 0x22c)
 unsigned char LobbyLaunchConnect()
 {
-    strcpy(gMapName, gpGame->sSetup.m_filename);
+    strcpy(gMapName, gpGame->sSetup.cFilename);
     gpGame->sMapHeader.Get(
-        gpGame->sSetup.m_path, gpGame->sSetup.m_filename, 0);
+        gpGame->sSetup.m_path, gpGame->sSetup.cFilename, 0);
 
     if (gbMPlayer) {
         if (HandleMPlayerLaunch())

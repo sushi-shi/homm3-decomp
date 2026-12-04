@@ -55,7 +55,7 @@ TQuickTownWindow::TQuickTownWindow(const town* thisTown, TQuickTownWindow::TView
         iconWidget::ICON_STYLE_PLAIN));
 
     Widgets.push_back(new textWidget(
-        75, 12, 107, 16, thisTown->m_name.c_str(), "smalfont.fnt",
+        75, 12, 107, 16, thisTown->cName.c_str(), "smalfont.fnt",
         font::WHITE, NAME_ID, font::LEFT_JUSTIFIED, 0, 8));
 
     std::string townSizeName;

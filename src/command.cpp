@@ -154,7 +154,7 @@ bool combatManager::automate_catapult()
 
 issueCatapultOrder:
     giNextAction = COMBAT_ACTION_CATAPULT_SHOOT;
-    giNextActionGridIndex = wallTargets[target].m_targetHex;
+    giNextActionGridIndex = wallTargets[target].target_hex;
     giNextActionExtra = -1;
     return true;
 }
@@ -1007,8 +1007,8 @@ int combatManager::ProcessCombatMsg(message& msg)
                             GetObstacle(cell[gridIndex].obstacleIndex);
                         sprintf(gText,
                                 "Obstacle name: %s, owner: %d, visible:%s",
-                                obstacle.m_shape->m_spriteName, obstacle.m_owner,
-                                obstacle.m_isVisible ? "true" : "false");
+                                obstacle.m_shape->m_spriteName, obstacle.owner,
+                                obstacle.is_visible ? "true" : "false");
                         mainWindow->combat_message(gText, false, false);
                         lastCellIndex = gridIndex;
                         return MESSAGE_DISPATCH_CONSUME;
@@ -1176,12 +1176,12 @@ void combatManager::ResetRound()
 
     for (TObstacle* obstacle = Obstacles.begin();
             obstacle != Obstacles.end(); ++obstacle) {
-        if (obstacle->m_duration > 0) {
-            obstacle->m_duration--;
-            if (obstacle->m_duration == 0) {
+        if (obstacle->duration > 0) {
+            obstacle->duration--;
+            if (obstacle->duration == 0) {
                 RemoveObstacle(obstacle - Obstacles.begin());
-                if (obstacle->m_dispelEffect != eSpellEffectNone)
-                    SpellEffect(obstacle->m_dispelEffect, obstacle->m_hex, 100, false);
+                if (obstacle->dispel_effect != eSpellEffectNone)
+                    SpellEffect(obstacle->dispel_effect, obstacle->m_hex, 100, false);
             }
         }
     }
@@ -1434,7 +1434,7 @@ int combatManager::GetCommand(int newIndex)
         // everywhere it is used.
         for (TWallTargetId wall = eTargetUpperTower; wall < kNumWallTargets;
                 wall = TWallTargetId(wall + 1)) {
-            if (newIndex == wallTargets[wall].m_targetHex) {
+            if (newIndex == wallTargets[wall].target_hex) {
                 if (valid_wall_target(wall)) {
                     currentArmy->indexToAttack = newIndex;
                     currentArmy->groupToAttack = -1;
@@ -1459,7 +1459,7 @@ int combatManager::GetCommand(int newIndex)
                                                          : SELECT_MOVE;
     }
 
-    if (newIndex == wallTargets[eTargetLowerTower].m_targetHex
+    if (newIndex == wallTargets[eTargetLowerTower].target_hex
             && fortificationLevel == eFortificationCastle)
         return const_select_tower_info;
     return SELECT_NULL;
@@ -1498,7 +1498,7 @@ int combatManager::RightClick(int newIndex)
         return 0;
     }
 
-    if (newIndex == wallTargets[eTargetMainBuilding].m_targetHex) {
+    if (newIndex == wallTargets[eTargetMainBuilding].target_hex) {
         ViewCastleBallista(1);
         return 0;
     }
@@ -1511,8 +1511,8 @@ int combatManager::RightClick(int newIndex)
         return 0;
     }
     if (fortificationLevel == eFortificationCastle
-        && (newIndex == wallTargets[eTargetUpperTower].m_targetHex
-            || newIndex == wallTargets[eTargetLowerTower].m_targetHex))
+        && (newIndex == wallTargets[eTargetUpperTower].target_hex
+            || newIndex == wallTargets[eTargetLowerTower].target_hex))
         ViewCastleBallista(1);
     return 0;
 }
@@ -2756,12 +2756,12 @@ std::string combatManager::get_tower_string(TWallSection wall, long archers,
     if (wallLevel[wall] <= 0) {
         return format_string(
             GameText->GetText(GENERAL_TEXT_COMBAT_WALL_DESTROYED_FORMAT),
-            s_wallTraits[combatTown->townType][wall].m_name);
+            s_wallTraits[combatTown->townType][wall].name);
     }
 
     return format_string(
         GameText->GetText(GENERAL_TEXT_COMBAT_WALL_STATUS_FORMAT),
-        s_wallTraits[combatTown->townType][wall].m_name,
+        s_wallTraits[combatTown->townType][wall].name,
         skill, archers * 2, archers * 3);
 }
 

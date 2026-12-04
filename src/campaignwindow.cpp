@@ -88,11 +88,11 @@ void TCampaignWindow::openPreview(int campaignIndex)
 
     VideoOpen(preview->m_video, preview->m_x, preview->m_y, PREVIEW_WIDTH,
               PREVIEW_HEIGHT, 1, false, true);
-    BinkManager::playingBINK.m_paused = 0;
-    BinkPause(BinkManager::playingBINK.m_bink, 0);
+    BinkManager::playingBINK.paused = 0;
+    BinkPause(BinkManager::playingBINK.bink, 0);
     memcpy(&preview->m_binkState, &BinkManager::playingBINK,
         sizeof(BinkManager::playingBINK));
-    BinkManager::playingBINK.m_bink = NULL;
+    BinkManager::playingBINK.bink = NULL;
 
     Widgets.push_back(new bitmapBorder16(preview->m_x, preview->m_y,
         PREVIEW_WIDTH, PREVIEW_HEIGHT, preview->m_widgetId, preview->m_image,
@@ -285,7 +285,7 @@ TCampaignWindow::~TCampaignWindow()
     for (int preview = 0; preview < 6; ++preview) {
         BinkManager::BinkManagerStruct* savedBinkState =
             &g_campaignPreviews[preview].m_binkState;
-        if (savedBinkState->m_bink) {
+        if (savedBinkState->bink) {
             memcpy(&BinkManager::playingBINK, savedBinkState,
                 sizeof(BinkManager::playingBINK));
             BinkManager::CloseBink();
@@ -327,8 +327,8 @@ static int CampaignWindowHandler(message& msg)
     if (BinkManager::g_needsUpdate) {
         g_campaignWindow->DrawWindow(false, TCampaignWindow::CHECK_FIRST_ID,
                                      TCampaignWindow::CHECK_FIRST_ID + 6);
-        gpWindowManager->UpdateScreen(BinkManager::playingBINK.m_x, BinkManager::playingBINK.m_y,
-            BinkManager::playingBINK.m_w, BinkManager::playingBINK.m_h);
+        gpWindowManager->UpdateScreen(BinkManager::playingBINK.x, BinkManager::playingBINK.y,
+            BinkManager::playingBINK.w, BinkManager::playingBINK.h);
     }
     if (msg.id == MESSAGE_WIDGET) {
         if (msg.codeX == widget::WIDGET_DESELECT) {
@@ -358,8 +358,8 @@ static int CampaignWindowHandler(message& msg)
                     id - TCampaignWindow::CAMPAIGN_FIRST_ID,
                     g_campaignFileNames[
                         id - TCampaignWindow::CAMPAIGN_FIRST_ID]);
-                BinkManager::playingBINK.m_paused = 1;
-                BinkPause(BinkManager::playingBINK.m_bink, 1);
+                BinkManager::playingBINK.paused = 1;
+                BinkPause(BinkManager::playingBINK.bink, 1);
                 exitFlag = 1;
                 break;
             case DIALOG_RETURN_CANCEL:
@@ -394,12 +394,12 @@ static int CampaignWindowHandler(message& msg)
                            - TCampaignWindow::PREVIEW_FIRST_ID))->show();
                 memcpy(&BinkManager::playingBINK, &preview->m_binkState,
                     sizeof(BinkManager::playingBINK));
-                BinkManager::playingBINK.m_paused = 0;
-                BinkPause(BinkManager::playingBINK.m_bink, 0);
+                BinkManager::playingBINK.paused = 0;
+                BinkPause(BinkManager::playingBINK.bink, 0);
                 BinkManager::RestartBink();
             } else {
-                BinkManager::playingBINK.m_paused = 1;
-                BinkPause(BinkManager::playingBINK.m_bink, 1);
+                BinkManager::playingBINK.paused = 1;
+                BinkPause(BinkManager::playingBINK.bink, 1);
                 g_campaignWindow->HideText();
             }
 

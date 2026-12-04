@@ -545,7 +545,7 @@ bool combatManager::choose_cyclops_action(long best_value, long side, type_AI_co
         }
     }
     giNextAction = 9;
-    giNextActionGridIndex = wallTargets[walls[target]].m_targetHex;
+    giNextActionGridIndex = wallTargets[walls[target]].target_hex;
     giNextActionExtra = -1;
     return true;
 }
@@ -1652,9 +1652,9 @@ void combatManager::mark_firewalls(const army* currentArmy, long* enemyAttacks, 
         if ((cell[i].attributes & hexcell::IS_FIREWALL) == 0)
             continue;
         TObstacle* obstacle = &GetObstacle(cell[i].obstacleIndex);
-        long base = obstacle->m_damage;
+        long base = obstacle->damage;
         long damage = ModifySpellDamage(base, eSpellFireWall,
-                                        Heroes[obstacle->m_owner],
+                                        Heroes[obstacle->owner],
                                         Heroes[estimate->get_group()],
                                         currentArmy, 0);
         enemyAttacks[i] -= currentArmy->get_loss_combat_value(

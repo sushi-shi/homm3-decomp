@@ -97,13 +97,13 @@ public:
         DC_ADDRESS(0x14d320, 0xa)
         TSpellbookEntry(SpellID id_, TSpellSchool school_,
                         TSkillMastery mastery_)
-            : m_id(id_), m_school(school_), m_mastery(mastery_)
+            : Id(id_), School(school_), Mastery(mastery_)
         {
         }
         bool operator<(const TSpellbookEntry& y) const;
-        SpellID m_id;
-        TSpellSchool m_school;
-        TSkillMastery m_mastery;
+        SpellID Id;
+        TSpellSchool School;
+        TSkillMastery Mastery;
     };
 
     TSpellbookWindow(const hero& h, const armyGroup* g,

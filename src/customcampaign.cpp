@@ -518,8 +518,8 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
     }
     town* target = NULL;
     if (slot->m_hasMainTown) {
-        int townId = gpGame->GetTownId(slot->m_castleLoc.x, slot->m_castleLoc.y,
-                                       slot->m_castleLoc.z);
+        int townId = gpGame->GetTownId(slot->CastleLoc.x, slot->CastleLoc.y,
+                                       slot->CastleLoc.z);
         if (townId >= 0)
             target = gpGame->GetTown(townId);
     }

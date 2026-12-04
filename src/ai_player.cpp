@@ -2898,7 +2898,7 @@ static void check_holy_grail(
         return;
     NewmapCell* mapCell = gpGame->get_cell(point);
     if (mapCell->type == HERO && mapCell->is_trigger
-        && mapCell->m_extraInfo
+        && mapCell->extraInfo
             != static_cast<unsigned long>(current_hero->id))
         return;
     if (!current_hero->is_in_patrol_radius(point))
@@ -3028,7 +3028,7 @@ static void unblock_lith(hero* current_hero,
         return;
     }
     if (cell->type == TOWN) {
-        town* currentTown = gpGame->GetTown(cell->m_extraInfo);
+        town* currentTown = gpGame->GetTown(cell->extraInfo);
         if (currentTown->playerOwner == current_hero->playerOwner) {
             if (wasOnMap)
                 current_hero->obscure_cell();
@@ -3352,7 +3352,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         if (protectingTown) {
             if (mapCell->type != HERO)
                 continue;
-            hero* other = gpGame->GetHero(mapCell->m_extraInfo);
+            hero* other = gpGame->GetHero(mapCell->extraInfo);
             if (gpGame->OnSameTeam(other->playerOwner, current_hero->playerOwner))
                 continue;
             if (static_cast<int>(cell->cost) > current_hero->currMobility)
@@ -4145,7 +4145,7 @@ static unsigned char get_map_shipyard(const playerData* player, long x,
         if (player->shipyards[i].z == z) {
             NewmapCell* cell = gpGame->get_cell(player->shipyards[i]);
             const ShipyardInfo* shipyard = static_cast<const ShipyardInfo*>(
-                static_cast<const void*>(&cell->m_extraInfo));
+                static_cast<const void*>(&cell->extraInfo));
             if (shipyard->boatX == x && shipyard->boatY == y)
                 return 1;
         }
@@ -4406,7 +4406,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
         pathCell* cell = search_array.get_cell(destination, false);
         NewmapCell* mapCell = gpAdvManager->GetCell(destination);
         if (mapCell->type == HERO && mapCell->is_trigger
-            && gpGame->GetHero(mapCell->m_extraInfo)->playerOwner == playerId) {
+            && gpGame->GetHero(mapCell->extraInfo)->playerOwner == playerId) {
             cell->barrier_value = destination.value;
         } else if (cell->barrier_value < 0
                    && cell->monster.x < 255) {

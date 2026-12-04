@@ -30,18 +30,18 @@ namespace BinkManager {
     // pitch, height, x, y, w, h, id, loop, paused. Retail's 48-byte state
     // at 0x694cb0 has the same offsets; campaign previews copy all 12 words.
     struct BinkManagerStruct {
-        HBINK m_bink;             // +0x00
-        HBINK m_bink2;            // +0x04
-        unsigned short* m_screen; // +0x08, DC T_32PUSHORT
-        int m_pitch;              // +0x0c, byte stride
-        int m_height;             // +0x10
-        int m_x;                  // +0x14
-        int m_y;                  // +0x18
-        int m_w;                  // +0x1c
-        int m_h;                  // +0x20
-        int m_id;                 // +0x24
-        int m_loop;               // +0x28
-        int m_paused;             // +0x2c
+        HBINK bink;             // +0x00
+        HBINK bink2;            // +0x04
+        unsigned short* screen; // +0x08, DC T_32PUSHORT
+        int pitch;              // +0x0c, byte stride
+        int height;             // +0x10
+        int x;                  // +0x14
+        int y;                  // +0x18
+        int w;                  // +0x1c
+        int h;                  // +0x20
+        int id;                 // +0x24
+        int loop;               // +0x28
+        int paused;             // +0x2c
     };
     extern BinkManagerStruct playingBINK;
     // DC SurfaceType, updateScreen, needsUpdate and PlayingBink.

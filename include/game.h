@@ -325,18 +325,18 @@ class CMapHeaderData {
 public:
     class TPlayerSlotAttributes {
     public:
-        unsigned char m_canBeHuman;
-        unsigned char m_canBeComputer;
+        unsigned char CanBeHuman;
+        unsigned char CanBeComputer;
         // +0x02..+0x03 is an UNNAMED alignment hole, byte-proven by retail's
         // synthesized copy ctor 0x45da70: it copies +0 and +1 as bytes and
         // then the dword at +4 directly. A named pad here adds a word copy
         // retail does not have.
-        int m_aiStrategy;
+        int AIStrategy;
         // Complete's InitNewGame expansion zero-extends this nine-town
         // mask (xor ebx,ebx; mov bx,[slot+8]), as do the lobby consumers.
-        unsigned short m_legalAlignments;
-        unsigned char m_hasRandomAlignment;
-        unsigned char m_generateHero;
+        unsigned short legal_alignments;
+        unsigned char HasRandomAlignment;
+        unsigned char GenerateHero;
         // +0x14. CreateTownHeroes (0x4ca040) walks the eight slots with a
         // 0x44-stride induction pointer and feeds three fields of this
         // dword to GetTownId: `word[+0x14] << 6 >> 6`, `word[+0x16] << 6
@@ -353,14 +353,14 @@ public:
         unsigned char m_hasMainTown;
         // +0x0d..+0x0f: alignment hole (0x45da70 goes +0x0c byte -> +0x10 dword).
         int m_mainTownType;
-        type_point m_castleLoc;
-        signed char m_hasRandomHero;
+        type_point CastleLoc;
+        signed char hasRandomHero;
         // +0x19..+0x1b: alignment hole (0x45da70 goes +0x18 byte -> +0x1c dword).
         // Original nonRandomHeroId and nonRandomHeroCustomPortrait both
         // have domain THeroID (DC class records 0x2457 and 0x68f8).
-        THeroID m_nonRandomHeroId;
-        THeroID m_nonRandomHeroCustomPortrait;
-        char m_nonRandomHeroCustomName[12];
+        THeroID nonRandomHeroId;
+        THeroID nonRandomHeroCustomPortrait;
+        char nonRandomHeroCustomName[12];
         int m_defaultPlaceholders;
         // Hero IDs and names read from the map player slot.
         std::vector<type_map_hero_identity> m_heroes;
@@ -370,16 +370,16 @@ public:
         MAC_ADDRESS(0x067194, 0x80)  // retained retail body
         TPlayerSlotAttributes()
         {
-            m_canBeHuman = 0;
-            m_canBeComputer = 0;
-            m_aiStrategy = -1;
-            m_legalAlignments = 0;
-            m_hasRandomAlignment = 0;
-            m_generateHero = 0;
-            m_hasRandomHero = 0;
-            m_nonRandomHeroId = eHeroNone;
-            m_nonRandomHeroCustomPortrait = eHeroNone;
-            m_nonRandomHeroCustomName[0] = 0;
+            CanBeHuman = 0;
+            CanBeComputer = 0;
+            AIStrategy = -1;
+            legal_alignments = 0;
+            HasRandomAlignment = 0;
+            GenerateHero = 0;
+            hasRandomHero = 0;
+            nonRandomHeroId = eHeroNone;
+            nonRandomHeroCustomPortrait = eHeroNone;
+            nonRandomHeroCustomName[0] = 0;
             m_defaultPlaceholders = 0;
         }
 
@@ -515,7 +515,7 @@ public:
     char bCustomArmies;
     armyGroup townArmy;
     char bCustomName;
-    std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_name;
+    std::basic_string<char, std::char_traits<char>, std::allocator<char> > cName;
     // A char in the Dreamcast record, a DWORD here: readTownData assigns it
     // from CObjectType::extra and from setup.alignment[], both int.
     int townType;
@@ -631,7 +631,7 @@ public:
     TTownType alignment[kNumPlayers];
     signed char playerPos[kNumPlayers];
     signed char difficulty;
-    char m_filename[251];
+    char cFilename[251];
     char m_path[100];
     // Dreamcast canFlipFromToComputer and bThisFileInitialized are signed
     // char; newgame stores -1 into an unflippable slot.
@@ -660,7 +660,7 @@ public:
         }
         difficulty = 0;
         turnDuration = 10;
-        memset(m_filename, 0, sizeof(m_filename));
+        memset(cFilename, 0, sizeof(cFilename));
         memset(m_path, 0, sizeof(m_path));
         curSelectedPlayer = 0;
         bThisFileInitialized = 0;
@@ -957,7 +957,7 @@ public:
     ~game();
     struct TRumour {
         std::basic_string<char, std::char_traits<char>, std::allocator<char> > m_text;
-        unsigned char m_unavailable;
+        unsigned char Unavailable;
     };
     // Dreamcast game::newGameWin is heroWindow* at +0; spellAllocInfo
     // follows at +4 in both builds. Retail preserves the four-byte slot
@@ -1678,7 +1678,7 @@ public:
     DC_ADDRESS(0x169c7c, 0x1c)
     const char* GetTownName(int iTownId) const
     {
-        return GetTown(iTownId)->m_name.c_str();
+        return GetTown(iTownId)->cName.c_str();
     }
 
     // Original: game::GetMine; Game.h:1036
@@ -1873,7 +1873,7 @@ inline int SavedGameHeader::Load(TAbstractFile* infile)
     int count;
 
     if (!inputWasProvided) {
-        openedName = gpGame->sSetup.m_filename;
+        openedName = gpGame->sSetup.cFilename;
         chdir("games");
         try {
             infile = new TGzFile(openedName.c_str(), "rb");
@@ -1934,7 +1934,7 @@ inline int SavedGameHeader::Load(TAbstractFile* infile)
     m_currentPlayer = readValue<int>(infile);
 
     if (!inputWasProvided)
-        strcpy(m_mapSetup.m_filename, openedName.c_str());
+        strcpy(m_mapSetup.cFilename, openedName.c_str());
     return 0;
 }
 

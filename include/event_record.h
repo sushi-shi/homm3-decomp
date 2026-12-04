@@ -292,8 +292,8 @@ public:
 class type_record_shroud : public type_event_record {
 public:
     struct type_shroud_change : public type_point {
-        unsigned short m_oldValue;
-        unsigned short m_newValue;
+        unsigned short old_value;
+        unsigned short new_value;
     };
 
     // Defined out of line ahead of create() in event_record.cpp (see there).

@@ -462,24 +462,24 @@ void TSpellbookWindow::GotoPage(int page)
     for (; widgetIndex < SPELLS_PER_PAGE && spellIndex < availableSpells.size();
          ++widgetIndex, ++spellIndex) {
         const TSpellbookEntry& entry = availableSpells[spellIndex];
-        SpellID displaySpell = entry.m_id;
+        SpellID displaySpell = entry.Id;
         SpellLevelWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         SpellLevelWidgets[widgetIndex]->SetSprite(
-            level_sprites[GetPositionFromSchool(entry.m_school)]);
-        SpellLevelWidgets[widgetIndex]->SetIconFrame(entry.m_mastery);
+            level_sprites[GetPositionFromSchool(entry.School)]);
+        SpellLevelWidgets[widgetIndex]->SetIconFrame(entry.Mastery);
 
         SpellIconWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         SpellIconWidgets[widgetIndex]->SetIconFrame(displaySpell);
 
-        if (entry.m_mastery > 0) {
+        if (entry.Mastery > 0) {
             sprintf(gText,
                     DATA_COMPGEN(0x00684bec, spellInfoWithMastery,
                                  "{%s}\n%s/%s\n%s: %d"),
                     akSpellTraits[displaySpell].m_name,
                     get_level_string(displaySpell),
-                    gAbbSecondarySkillLevels[entry.m_mastery - 1],
+                    gAbbSecondarySkillLevels[entry.Mastery - 1],
                     (*GameText)[GENERAL_TEXT_SPELL_POINTS_LABEL],
                     Hero.GetManaCost(
                         displaySpell, EnemyGroup, m_magicTerrain));
@@ -813,15 +813,15 @@ DC_ADDRESS(0x14d290, 0x90)
 MAC_ADDRESS(0x18d858, 0xa8)
 bool TSpellbookWindow::TSpellbookEntry::operator<(const TSpellbookEntry& y) const
 {
-    const TSpellTraits* traits = &akSpellTraits[m_id];
-    const TSpellTraits* yTraits = &akSpellTraits[y.m_id];
+    const TSpellTraits* traits = &akSpellTraits[Id];
+    const TSpellTraits* yTraits = &akSpellTraits[y.Id];
     if (traits->m_level < yTraits->m_level)
         return true;
     if (traits->m_level > yTraits->m_level)
         return false;
-    if (m_school < y.m_school)
+    if (School < y.School)
         return true;
-    if (m_school > y.m_school)
+    if (School > y.School)
         return false;
     return strcmpi(traits->m_name, yTraits->m_name) < 0;
 }

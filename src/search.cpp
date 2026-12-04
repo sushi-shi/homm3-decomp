@@ -152,7 +152,7 @@ void searchArray::enter_lith(const hero* current_hero,
         for (int i = 0; i < count; i++) {
             type_point exitPoint = list[i];
             NewmapCell* cell = gpGame->get_cell(exitPoint);
-            if (cell->type == cell_type && cell->m_extraInfo != excluded
+            if (cell->type == cell_type && cell->extraInfo != excluded
                 && cell->is_trigger) {
                 if (gpAdvManager->FindAdjacentMonster(
                         exitPoint, monster, entry_point.monster)) {
@@ -170,10 +170,10 @@ void searchArray::enter_lith(const hero* current_hero,
         type_point exitPoint = list[i];
         NewmapCell* cell = gpGame->get_cell(exitPoint);
         if (cell->type == HERO) {
-            if (gpGame->OnSameTeam(gpGame->GetHero(cell->m_extraInfo)->playerOwner,
+            if (gpGame->OnSameTeam(gpGame->GetHero(cell->extraInfo)->playerOwner,
                                    current_hero->playerOwner))
                 continue;
-        } else if (cell->type != cell_type || cell->m_extraInfo == excluded
+        } else if (cell->type != cell_type || cell->extraInfo == excluded
                    || !cell->is_trigger) {
             continue;
         }
@@ -372,7 +372,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         if (search_type < const_AI_search)
             return false;
         TQuestGuard* guard =
-            &gpGame->worldMap.m_questGuardList[mapCell->m_extraInfo];
+            &gpGame->worldMap.m_questGuardList[mapCell->extraInfo];
         if (!guard->m_quest || guard->m_quest->hasExpired())
             return false;
         if (!guard->playerHasInfo(current_hero->playerOwner))
@@ -385,7 +385,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         return true;
     }
     case HERO:
-        if (gpGame->OnSameTeam(gpGame->heroAllocInfo[mapCell->m_extraInfo],
+        if (gpGame->OnSameTeam(gpGame->heroAllocInfo[mapCell->extraInfo],
                                current_hero->playerOwner))
             return false;
         if (search_type == const_AI_enemy_search)
@@ -395,7 +395,7 @@ bool searchArray::enter_trigger(const hero* current_hero,
         return false;
     case GARRISON: {
         garrison* currentGarrison =
-            gpGame->GetGarrison(mapCell->m_extraInfo);
+            gpGame->GetGarrison(mapCell->extraInfo);
         if (gpGame->OnSameTeam(currentGarrison->playerOwner,
                                current_hero->playerOwner))
             return true;
@@ -430,21 +430,21 @@ bool searchArray::enter_trigger(const hero* current_hero,
         if (search_type < const_AI_enemy_search)
             return false;
         enter_lith(current_hero, gpGame->get_liths(mapCell->objectIndex),
-                   LITH_TWOWAY, mapCell->m_extraInfo, cell, limit,
+                   LITH_TWOWAY, mapCell->extraInfo, cell, limit,
                    search_type);
         return false;
     case WHIRLPOOL:
         if (search_type < const_AI_enemy_search)
             return false;
         enter_lith(current_hero, gpGame->get_whirlpools(), WHIRLPOOL,
-                   mapCell->m_extraInfo, cell, limit, search_type);
+                   mapCell->extraInfo, cell, limit, search_type);
         return false;
     case TOWN:
         if (search_type < const_AI_enemy_search)
             return false;
         if (check_adjacent_monster(current_hero, cell, search_type))
             return false;
-        enter_town(current_hero, mapCell->m_extraInfo, cell, limit,
+        enter_town(current_hero, mapCell->extraInfo, cell, limit,
                    search_type);
         return true;
     }
@@ -734,7 +734,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell.m_startAtTrigger = 0;
         long turnMobility = iCurTempMobility - cell.cost;
 
-        if (cell.m_isTrigger) {
+        if (cell.bIsTrigger) {
             if (!enter_trigger(current_hero, cell, maxMobility,
                                search_type))
                 continue;

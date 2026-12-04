@@ -233,10 +233,10 @@ int town::load(TAbstractFile* infile, int saveVersion)
         unsigned short nameLength = readLittleEndianValue<unsigned short>(infile);
         infile->read(gText, nameLength);
         gText[nameLength] = 0;
-        m_name = gText;
+        cName = gText;
     } else {
         infile->read(gText, g_townNameFixedLength);
-        m_name = gText;
+        cName = gText;
     }
 
     count = infile->read(population, sizeof(population));
@@ -357,9 +357,9 @@ int town::save(TAbstractFile* outfile)
         < sizeof(charBuffer))
         return -1;
 
-    unsigned short nameLength = m_name.size();
+    unsigned short nameLength = cName.size();
     outfile->write(&nameLength, sizeof(nameLength));
-    outfile->write(m_name.c_str(), m_name.size());
+    outfile->write(cName.c_str(), cName.size());
 
     if (outfile->write(population, sizeof(population)) < sizeof(population))
         return -1;
@@ -1226,7 +1226,7 @@ long town::get_legion_bonus(long dwelling) const
     } else {
         NewmapCell* cell = currentGame->get_cell(get_location());
         if (cell->type == HERO)
-            visitingHero = currentGame->GetHero(cell->m_extraInfo);
+            visitingHero = currentGame->GetHero(cell->extraInfo);
     }
 
     switch (tier) {
@@ -1384,7 +1384,7 @@ static void show_building_rewards(const town* this_town,
         text += GetBuildingName(this_town->townType, rewards[i].qualifier);
     }
     text = format_string(GameText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
-                         this_town->m_name.c_str(), text.c_str());
+                         this_town->cName.c_str(), text.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
         extended_dialog(text.c_str(), rewards, -1, -1, 0);
@@ -1415,7 +1415,7 @@ static void show_creature_rewards(const town* this_town,
     }
     long firstCount = rewards[0].qualifier >> 16;
     msg = format_string(GameText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
-                         firstCount, msg.c_str(), this_town->m_name.c_str());
+                         firstCount, msg.c_str(), this_town->cName.c_str());
     if (gpCurPlayer->IsLocalHuman()
         && giCurPlayer == this_town->playerOwner)
         extended_dialog(msg.c_str(), rewards, -1, -1, 0);

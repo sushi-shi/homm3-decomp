@@ -916,7 +916,7 @@ town_rollover: {
 
                 const town* mapTown = gpGame->GetTown(townID);
                 // basic_string::_Nullstr's byte: c_str().
-                const char* townName = mapTown->m_name.c_str();
+                const char* townName = mapTown->cName.c_str();
                 sprintf(gText, DATA_COMPGEN(
                     0x0065f3d4, adventureTownRolloverFormat, "%s, %s"),
                     townName, mapTown->GetTypeName());

@@ -404,10 +404,10 @@ void combatManager::CombatMessage(int command)
     case SELECT_ATTACK_WALL: {
         int wall;
         for (wall = 0; wall < kNumWallTargets; wall++) {
-            if (currentArmy->indexToAttack == wallTargets[wall].m_targetHex) {
+            if (currentArmy->indexToAttack == wallTargets[wall].target_hex) {
                 sprintf(gText, GameText->GetText(GENERAL_TEXT_COMBAT_ATTACK_FORMAT),
                         s_wallTraits[combatTown->townType]
-                                    [wallTargets[wall].m_wall].m_name);
+                                    [wallTargets[wall].wall].name);
                 break;
             }
         }
@@ -767,9 +767,9 @@ void combatManager::DrawBackground()
     if (index >= 0) {
         const SElevationOverlay* overlay = &sElevationOverlay[index];
         Bitmap816* bitmap = ResourceManager::GetBitmap816(
-            overlay->m_fileName);
+            overlay->FileName);
         bitmap->Draw(0, 0, bitmap->GetWidth(), bitmap->GetHeight(), SaveScreenPostGrid,
-                     overlay->m_x, overlay->m_y, true);
+                     overlay->x, overlay->y, true);
         ResourceManager::Dispose(bitmap);
     }
 
@@ -780,7 +780,7 @@ void combatManager::DrawBackground()
         if (bitmap) {
             bitmap->Draw(
                 0, 0, bitmap->GetWidth(), bitmap->GetHeight(), SaveScreenPostGrid,
-                traits->m_x, traits->m_y, true);
+                traits->x, traits->y, true);
         }
 
         traits = &s_wallTraits[combatTown->townType]
@@ -789,7 +789,7 @@ void combatManager::DrawBackground()
         if (bitmap) {
             bitmap->Draw(
                 0, 0, bitmap->GetWidth(), bitmap->GetHeight(), SaveScreenPostGrid,
-                traits->m_x, traits->m_y, true);
+                traits->x, traits->y, true);
         }
     }
 
@@ -1007,11 +1007,11 @@ void combatManager::DrawFrame(bool update,
             hexcell& tcell = cell[GetHexIndex(column, row)];
             if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
                 TObstacle& obstacle = GetObstacle(tcell.obstacleIndex);
-                if (obstacle.m_shape->m_underlay) {
-                    if (obstacle.m_isVisible
-                            || (obstacle.m_owner == currControl
+                if (obstacle.m_shape->underlay) {
+                    if (obstacle.is_visible
+                            || (obstacle.owner == currControl
                                 && IsLocalHuman[currControl])
-                            || (obstacle.m_owner != currControl
+                            || (obstacle.owner != currControl
                                 && !IsLocalHuman[currControl])
                             || DebugShowHiddenObjects) {
                         DrawObstacle(tcell);
@@ -1025,7 +1025,7 @@ void combatManager::DrawFrame(bool update,
         const TWallTraits& traits =
             s_wallTraits[combatTown->townType][eWallSectionBackWall];
         DrawObject(wallImages[eWallSectionBackWall][0],
-                   traits.m_x, traits.m_y);
+                   traits.x, traits.y);
     }
 
     if (Heroes[0]) {
@@ -1055,7 +1055,7 @@ void combatManager::DrawFrame(bool update,
             const TWallTraits& traits =
                 s_wallTraits[combatTown->townType][eWallSectionDoor];
             DrawObject(wallImages[eWallSectionDoor][iDoorStatus],
-                       traits.m_x, traits.m_y);
+                       traits.x, traits.y);
         }
 
         int xStart;
@@ -1098,7 +1098,7 @@ void combatManager::DrawFrame(bool update,
             const TWallTraits& traits =
                 s_wallTraits[combatTown->townType][eWallSectionDoorRope];
             DrawObject(wallImages[eWallSectionDoorRope][1],
-                       traits.m_x, traits.m_y);
+                       traits.x, traits.y);
         }
         PollSound();
     }
@@ -1144,11 +1144,11 @@ void combatManager::DrawObstacleAt(int hex_index)
     hexcell& tcell = cell[hex_index];
     if (tcell.attributes & hexcell::IS_OBSTACLE_ORIGIN) {
         TObstacle& obstacle = GetObstacle(tcell.obstacleIndex);
-        if (!obstacle.m_shape->m_underlay) {
-            if (obstacle.m_isVisible
-                    || (obstacle.m_owner == currControl
+        if (!obstacle.m_shape->underlay) {
+            if (obstacle.is_visible
+                    || (obstacle.owner == currControl
                         && IsLocalHuman[currControl])
-                    || (obstacle.m_owner != currControl
+                    || (obstacle.owner != currControl
                         && !IsLocalHuman[currControl])
                     || DebugShowHiddenObjects)
                 DrawObstacle(tcell);
@@ -1165,7 +1165,7 @@ void combatManager::DrawWallAt(int hex_index, int dx)
 
     for (int wall = eWallSectionDoor; wall < kNumWallSections; wall++) {
         const TWallTraits& traits = wtTable[wall];
-        int wallHex = traits.m_hex;
+        int wallHex = traits.hex;
         Bitmap816* image = wallImages[wall][wall_frame[wall]];
         if (wallHex == -1 || !image)
             continue;
@@ -1181,39 +1181,39 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                     == wallHex + dx * COMBAT_GRID_ROW_STRIDE
                         - RowIsOdd(GridY(wallHex))
                     || (hex_index == wallHex && !GridY(wallHex))) {
-                const int sw = cell[wallHex].hexULX - traits.m_x;
+                const int sw = cell[wallHex].hexULX - traits.x;
                 if (sw > 0)
                     DrawWall(image, 0, 0, sw, image->GetHeight(),
-                             traits.m_x, traits.m_y);
+                             traits.x, traits.y);
             } else if (hex_index
                     == wallHex - dx * COMBAT_GRID_ROW_STRIDE
                         - RowIsOdd(GridY(wallHex)) + 1) {
                 const hexcell& c = cell[wallHex];
-                const int sw = image->GetWidth() - c.hexULX + traits.m_x
+                const int sw = image->GetWidth() - c.hexULX + traits.x
                                - COMBAT_WALL_HEX_WIDTH;
                 if (sw > 0) {
-                    const int sx = c.hexULX - traits.m_x
+                    const int sx = c.hexULX - traits.x
                                    + COMBAT_WALL_HEX_WIDTH;
                     DrawWall(image, sx, 0, sw, image->GetHeight(),
-                             c.hexULX + COMBAT_WALL_HEX_WIDTH, traits.m_y);
+                             c.hexULX + COMBAT_WALL_HEX_WIDTH, traits.y);
                 }
             }
 
             if (hex_index == wallHex) {
                 int width = COMBAT_WALL_HEX_WIDTH;
                 const hexcell& c = cell[wallHex];
-                int sourceX = c.hexULX - traits.m_x;
+                int sourceX = c.hexULX - traits.x;
                 int destX = c.hexULX;
                 if (sourceX < 0) {
                     width += sourceX;
-                    destX = traits.m_x;
+                    destX = traits.x;
                     sourceX = 0;
                 }
                 int remainingWidth = image->GetWidth() - sourceX;
                 if (width > remainingWidth)
                     width = remainingWidth;
                 DrawWall(image, sourceX, 0, width, image->GetHeight(),
-                         destX, traits.m_y);
+                         destX, traits.y);
             }
         }
         else {
@@ -1231,38 +1231,38 @@ void combatManager::DrawWallAt(int hex_index, int dx)
                 else
                     archer = &Archers[eArcherUpperTower];
 
-                if (archer->m_sprite) {
+                if (archer->Sprite) {
                     int drawX;
-                    if (!archer->m_facing) {
-                        drawX = archer->m_x - archer->m_sprite->GetWidth();
+                    if (!archer->Facing) {
+                        drawX = archer->X - archer->Sprite->GetWidth();
                         drawX += army::OFFSET_X;
-                        if (akCreatureTypeTraits[archer->m_type].attributes
+                        if (akCreatureTypeTraits[archer->type].attributes
                                 & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                             drawX += COMBAT_WALL_HEX_WIDTH;
-                        if (archer->m_type == eCreatureMedusa)
+                        if (archer->type == eCreatureMedusa)
                             drawX -= 5;
                     } else {
-                        drawX = archer->m_x - army::OFFSET_X;
-                        if (akCreatureTypeTraits[archer->m_type].attributes
+                        drawX = archer->X - army::OFFSET_X;
+                        if (akCreatureTypeTraits[archer->type].attributes
                                 & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                             drawX -= COMBAT_WALL_HEX_WIDTH;
-                        if (archer->m_type == eCreatureMedusa)
+                        if (archer->type == eCreatureMedusa)
                             drawX += 5;
                     }
-                    int drawY = archer->m_y - army::OFFSET_Y;
+                    int drawY = archer->Y - army::OFFSET_Y;
 
                     DrawArcher(
-                        archer->m_sprite, archer->m_sequence, archer->m_frame,
+                        archer->Sprite, archer->Sequence, archer->Frame,
                         drawX, drawY, NULL,
-                        !archer->m_facing,
-                        archer->m_sequence == COMBAT_ARCHER_ACTIVE_SEQUENCE
+                        !archer->Facing,
+                        archer->Sequence == COMBAT_ARCHER_ACTIVE_SEQUENCE
                             && currArmyGroup == COMBAT_ARCHER_DEFENDING_SIDE
                             && currArmyIndex == archer->m_armySlot);
                 }
             }
 
             DrawWall(image, 0, 0, image->GetWidth(), image->GetHeight(),
-                     traits.m_x, traits.m_y);
+                     traits.x, traits.y);
         }
     }
 }
@@ -1543,8 +1543,8 @@ int combatManager::DrawObstacle(const hexcell& c)
     TObstacle& obstacle = GetObstacle(c.obstacleIndex);
     int yOffset = 42 * (obstacle.m_shape->m_minRow - 1);
     return DrawSpriteObject(
-        obstacle.m_sprite,
-        ObstacleAnimationFrame % obstacle.m_sprite->GetNumFrames(0),
+        obstacle.sprite,
+        ObstacleAnimationFrame % obstacle.sprite->GetNumFrames(0),
         c.hexULX, c.hexULY - yOffset, false);
 }
 
@@ -1620,9 +1620,9 @@ int combatManager::DrawMoatOverlay(int index)
         return 0;
 
     SLimitData imageExtent(
-        traits.m_x, traits.m_y,
-        traits.m_x + image->GetWidth() - 1,
-        traits.m_y + image->GetHeight() - 1);
+        traits.x, traits.y,
+        traits.x + image->GetWidth() - 1,
+        traits.y + image->GetHeight() - 1);
     moatExtent.Clip(imageExtent);
     if (moatExtent.IsEmpty())
         return 0;
@@ -1635,18 +1635,18 @@ int combatManager::DrawMoatOverlay(int index)
         return 0;
 
     int sourceX;
-    if (traits.m_x < moatExtent.iMinX)
-        sourceX = moatExtent.iMinX - traits.m_x;
+    if (traits.x < moatExtent.iMinX)
+        sourceX = moatExtent.iMinX - traits.x;
     else {
         sourceX = 0;
-        moatExtent.iMinX = traits.m_x;
+        moatExtent.iMinX = traits.x;
     }
     int sourceY;
-    if (traits.m_y < moatExtent.iMinY)
-        sourceY = moatExtent.iMinY - traits.m_y;
+    if (traits.y < moatExtent.iMinY)
+        sourceY = moatExtent.iMinY - traits.y;
     else {
         sourceY = 0;
-        moatExtent.iMinY = traits.m_y;
+        moatExtent.iMinY = traits.y;
     }
 
     image->Draw(sourceX, sourceY,
@@ -1691,7 +1691,7 @@ void combatManager::ComputeMaxExtent()
     if (Obstacles.size()) {
         for (TObstacle* obstacle = Obstacles.begin();
              obstacle != Obstacles.end(); obstacle++) {
-            CSprite* sprite = obstacle->m_sprite;
+            CSprite* sprite = obstacle->sprite;
             if (sprite && sprite->GetNumFrames(0) > 1) {
                 int yOffset = 42 * (obstacle->m_shape->m_minRow - 1);
                 ComputeExtent(
@@ -1704,30 +1704,30 @@ void combatManager::ComputeMaxExtent()
     }
 
     for (int archerIndex = 0; archerIndex < kNumArchers; archerIndex++) {
-        if (bArcherEffect[archerIndex] && Archers[archerIndex].m_sprite) {
+        if (bArcherEffect[archerIndex] && Archers[archerIndex].Sprite) {
             SaveBiggestExtent = true;
             ComputeExtentOnly = 1;
             TArcher& archer = Archers[archerIndex];
             int drawX;
-            if (!archer.m_facing) {
-                drawX = archer.m_x - archer.m_sprite->GetWidth()
+            if (!archer.Facing) {
+                drawX = archer.X - archer.Sprite->GetWidth()
                          + army::OFFSET_X;
-                if (akCreatureTypeTraits[archer.m_type].attributes
+                if (akCreatureTypeTraits[archer.type].attributes
                         & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                     drawX += COMBAT_WALL_HEX_WIDTH;
-                if (archer.m_type == eCreatureMedusa)
+                if (archer.type == eCreatureMedusa)
                     drawX -= 5;
             } else {
-                drawX = archer.m_x - army::OFFSET_X;
-                if (akCreatureTypeTraits[archer.m_type].attributes
+                drawX = archer.X - army::OFFSET_X;
+                if (akCreatureTypeTraits[archer.type].attributes
                         & COMBAT_ARCHER_DOUBLE_WIDE_ATTRIBUTE)
                     drawX -= COMBAT_WALL_HEX_WIDTH;
-                if (archer.m_type == eCreatureMedusa)
+                if (archer.type == eCreatureMedusa)
                     drawX += 5;
             }
-            DrawArcher(archer.m_sprite, archer.m_sequence, archer.m_frame,
-                       drawX, archer.m_y - army::OFFSET_Y, NULL,
-                       !archer.m_facing, 0);
+            DrawArcher(archer.Sprite, archer.Sequence, archer.Frame,
+                       drawX, archer.Y - army::OFFSET_Y, NULL,
+                       !archer.Facing, 0);
             ComputeExtentOnly = 0;
             SaveBiggestExtent = false;
         }

@@ -697,10 +697,10 @@ void type_obscuring_object::obscure_cell(TAdventureObjectType new_type, long id)
         valid = true;
         type = cell->type;
         was_trigger = cell->is_trigger;
-        extra_info = cell->m_extraInfo;
+        extra_info = cell->extraInfo;
         cell->is_trigger = 1;
         cell->type = new_type;
-        cell->m_extraInfo = id;
+        cell->extraInfo = id;
 
         if (type == TOWN && was_trigger)
             gpGame->GetTown(extra_info)->occupyingHero = id;
@@ -718,7 +718,7 @@ void type_obscuring_object::restore_cell()
         valid = false;
         cell->type = type;
         cell->is_trigger = was_trigger;
-        cell->m_extraInfo = extra_info;
+        cell->extraInfo = extra_info;
 
         if (type == TOWN && was_trigger)
             gpGame->GetTown(extra_info)->occupyingHero = -1;
@@ -6004,7 +6004,7 @@ DC_ADDRESS(0x0d5060, 0x12)
 MAC_ADDRESS(0x1063d8, 0x28)
 bool hero::VisitedArena(const NewmapCell* cell) const
 {
-    return (ArenaFlags & (1 << cell->m_extraInfo)) != 0;
+    return (ArenaFlags & (1 << cell->extraInfo)) != 0;
 }
 
 VA(0x004e53e0, 0x18)
@@ -6012,7 +6012,7 @@ DC_ADDRESS(0x0d5074, 0x2c)
 MAC_ADDRESS(0x106400, 0x1c)
 void hero::SetVisitedArena(const NewmapCell* cell)
 {
-    ArenaFlags |= 1 << cell->m_extraInfo;
+    ArenaFlags |= 1 << cell->extraInfo;
 }
 
 // Dreamcast hero.cpp:6173 calls GetPrimarySkill for attack and defense.

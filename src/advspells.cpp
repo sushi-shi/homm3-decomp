@@ -273,7 +273,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
         // (?get_map_center@advManager@@QBE...).
         boat& theBoat = *gpGame->GetBoat(
             GetCell(get_mouse_map_point())
-                ->m_extraInfo);
+                ->extraInfo);
         theBoat.restore_cell();
 
         // The fizzle covers the boat's sprite footprint: one cell of slack

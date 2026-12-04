@@ -695,16 +695,16 @@ bool combatManager::check_landmine(long hex, army* current_army,
     if (obstacle->IsVisible(current_army->get_owning_side()))
         return false;
 
-    if (SpellCastWorkChance(eSpellLandMine, obstacle->m_owner, current_army,
+    if (SpellCastWorkChance(eSpellLandMine, obstacle->owner, current_army,
                             false, true, 0) <= 0.0f)
         return false;
 
     if (is_walking)
         current_army->stop_sample(army::TSampleID(0));
 
-    long base = obstacle->m_damage;
+    long base = obstacle->damage;
     long damage = ModifySpellDamage(base, eSpellLandMine,
-                                    Heroes[obstacle->m_owner],
+                                    Heroes[obstacle->owner],
                                     current_army->get_controller(),
                                     current_army, 1);
     int deaths = current_army->Damage(damage);
@@ -745,16 +745,16 @@ bool combatManager::check_fire_wall(long hex, army* current_army,
 
     TObstacle* obstacle = &GetObstacle(cell[hex].obstacleIndex);
 
-    if (SpellCastWorkChance(eSpellFireWall, obstacle->m_owner, current_army,
+    if (SpellCastWorkChance(eSpellFireWall, obstacle->owner, current_army,
                             false, true, 0) <= 0.0f)
         return false;
 
     if (is_walking)
         current_army->stop_sample(army::TSampleID(0));
 
-    long base = obstacle->m_damage;
+    long base = obstacle->damage;
     long damage = ModifySpellDamage(base, eSpellFireWall,
-                                    Heroes[obstacle->m_owner],
+                                    Heroes[obstacle->owner],
                                     current_army->get_controller(),
                                     current_army, 1);
     int deaths = current_army->Damage(damage);
@@ -1513,11 +1513,11 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
 
             for (TObstacle* obstacle = Obstacles.begin();
                  obstacle != Obstacles.end(); ++obstacle) {
-                if (obstacle->m_sprite
+                if (obstacle->sprite
                     && (cell[obstacle->m_hex].attributes & hexcell::IS_MAGIC_OBSTACLE)) {
                     RemoveObstacle(obstacle - Obstacles.begin());
-                    if (obstacle->m_dispelEffect != -1)
-                        SpellEffect(obstacle->m_dispelEffect, obstacle->m_hex,
+                    if (obstacle->dispel_effect != -1)
+                        SpellEffect(obstacle->dispel_effect, obstacle->m_hex,
                                     100, false);
                 }
             }
@@ -1658,10 +1658,10 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     // helper boundaries; 1649/1652 call the SLimitData overloads with
     // m_extent, whose expansion matches retail's load order (97.43 ->
     // 97.64). Retail fixes both the cell's obstacle index and the
-    // obstacle's optional replacement effect (m_dispelEffect).
+    // obstacle's optional replacement effect (dispel_effect).
     case eSpellRemoveObstacle: {
         int obstacleIndex = cell[targetIndex].obstacleIndex;
-        int replacementEffect = GetObstacle(obstacleIndex).m_dispelEffect;
+        int replacementEffect = GetObstacle(obstacleIndex).dispel_effect;
         SpellEffect(traits->m_effect, targetIndex, 100, false);
         if (replacementEffect == -1) {
             SaveBiggestExtent = true;
@@ -4551,8 +4551,8 @@ void combatManager::Earthquake(int level)
             for (int i = 0; i < kNumWallTargets; i++) {
                 if (counts[i] == 0)
                     continue;
-                long x = wallTargets[i].m_hitX;
-                long y = wallTargets[i].m_hitY;
+                long x = wallTargets[i].hit_x;
+                long y = wallTargets[i].hit_y;
                 Extent = SLimitData(
                     x - blast->GetWidth() / 2,
                     y - blast->GetHeight() / 2,

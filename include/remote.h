@@ -160,9 +160,9 @@ public:
     ~CChatManager();
     class CChatStr {
     public:
-        char m_text[128];
-        unsigned long m_killTime;
-        unsigned char m_isSystem;
+        char sText[128];
+        unsigned long killTime;
+        unsigned char isSystem;
     // Dreamcast ends the 0x88-byte chat record with isSystem at +0x84.
     // The final three bytes align the record; retail uses the same stride.
         char m_paddingAfterIsSystem[3];
@@ -173,9 +173,9 @@ public:
         MAC_ADDRESS(0x212118, 0x14)
         CChatStr()
         {
-            m_text[0] = 0;
-            m_killTime = 0;
-            m_isSystem = 0;
+            sText[0] = 0;
+            killTime = 0;
+            isSystem = 0;
         }
     };
     void Init();

@@ -279,7 +279,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             g_overWin->AddWidget(iconWidgetDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
-            strcpy(gText, currTown->m_name.c_str());
+            strcpy(gText, currTown->cName.c_str());
             textWidgetDynamic[row * 70 + curText] = new textWidget(
                 96, row * 116 + 32, 132, 19, gText, "smalfont.fnt",
                 font::PRIMARY, rowWidgetId + 3,

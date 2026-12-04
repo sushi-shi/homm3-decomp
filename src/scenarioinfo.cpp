@@ -303,11 +303,11 @@ CScenarioInfoDlg::CScenarioInfoDlg()
 
         int playerType;
         // Retail +0xe19..+0xe37 addresses each attribute from gpGame.
-        if (gpGame->sMapHeader.PlayerSlotAttributes[i].m_canBeHuman)
+        if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeHuman)
             playerType =
-                gpGame->sMapHeader.PlayerSlotAttributes[i].m_canBeComputer
+                gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer
                     ? 0 : 1;
-        else if (gpGame->sMapHeader.PlayerSlotAttributes[i].m_canBeComputer)
+        else if (gpGame->sMapHeader.PlayerSlotAttributes[i].CanBeComputer)
             playerType = 2;
         else
             continue;
