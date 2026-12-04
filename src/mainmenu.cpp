@@ -32,7 +32,7 @@ DATA(0x00699660) static TMainMenu* mainMenu;
 // Set after the one-time missing-CD notice has been shown. The constructor
 // uses it only as the persistent suppression latch; the disk-space check has
 // its own static local in MainMenuHandler.
-DATA(0x00699674) static unsigned char g_cdMessageShown;
+DATA(0x00699674) static unsigned char bShowedMessage;
 // Despite the name, the lobby-launch timestamp: the constructor stamps it
 // when the game was started from a lobby, and MainMenuHandler starts a new
 // game once ten seconds have elapsed since then.
@@ -54,7 +54,7 @@ TMainMenu::TMainMenu()
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     mainMenu = this;
-    bShowCDMessage = gbNoCDRom && !g_cdMessageShown;
+    bShowCDMessage = gbNoCDRom && !bShowedMessage;
 
     Widgets.reserve(NWIDGETS);
     Widgets.push_back(new button(
@@ -201,7 +201,7 @@ static int MainMenuHandler(message& msg)
                 1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
 #endif
         }
-        g_cdMessageShown = 1;
+        bShowedMessage = 1;
         mainMenu->bShowCDMessage = 0;
     }
 
