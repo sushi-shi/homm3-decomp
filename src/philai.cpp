@@ -2220,9 +2220,9 @@ int AI_resource_cost(long player_id, const int* resources)
 // builtThisTurn; DC buy_building has no computer-owner trading path.
 VA(0x00526d20, 0x1e)
 MAC_ADDRESS(0x140df0, 0x2c)  // anchor-callee type_AI_player::trade_resources + sole caller town::buy_building 0x5bf3c0
-void tradePlayerResources(int playerId, int* costs, int flag)
+void tradePlayerResources(int playerId, int* costs, int number)
 {
-    AI_player[playerId].trade_resources(costs, flag);
+    AI_player[playerId].trade_resources(costs, number);
 }
 
 // The curve is defined here, with the class that reads it: retail's .rdata
