@@ -130,7 +130,7 @@ CScenarioInfoDlg::CScenarioInfoDlg()
     // the difficulty buttons through one reused pointer (DC lines 432..436
     // record one new/construct/push_back statement per button), inlining
     // the hotspot y (flat), and respelling the starting-hero id (98.55%).
-    char tempText[256];
+    char sTemp[256];
     char lossText[1024];
     char tempName[256];
     char victoryText[1024];
@@ -208,10 +208,10 @@ CScenarioInfoDlg::CScenarioInfoDlg()
         cDifficulty[mapHeader.iDifficulty], "smalfont.fnt",
         font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
-    sprintf(tempText, "%d%%",
+    sprintf(sTemp, "%d%%",
             g_difficultyRatingPercent[gpGame->sSetup.difficulty]);
     Widgets.push_back(new textWidget(
-        663, 448, 83, 48, tempText, "smalfont.fnt", font::WHITE, 100,
+        663, 448, 83, 48, sTemp, "smalfont.fnt", font::WHITE, 100,
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     gpGame->GetVictoryConditionText(victoryText);

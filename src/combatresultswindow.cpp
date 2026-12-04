@@ -269,10 +269,10 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         else
             strcpy(gText, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_VICTORY]);
         if (myHero) {
-            char temp[150];
-            sprintf(temp, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
+            char cTemp[150];
+            sprintf(cTemp, (*GameText)[GENERAL_TEXT_COMBAT_RESULT_EXPERIENCE_FORMAT],
                 myHero->name, experience);
-            strcat(gText, temp);
+            strcat(gText, cTemp);
         }
         if (is_siege && myHero == defender) {
             videoId = 4;

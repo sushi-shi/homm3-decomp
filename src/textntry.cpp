@@ -226,7 +226,7 @@ int textEntryWidget::OnKeyPress(message* msg)
     short xLoc = x + parentWindow->x;
     short yLoc = y + parentWindow->y;
     char core[600];
-    char temp[600];
+    char cTemp[600];
     char save[600];
 
     strcpy(core, Text.c_str());
@@ -244,8 +244,8 @@ int textEntryWidget::OnKeyPress(message* msg)
 
         case KEYCODE_KP_DECIMAL:
             if (cursorIndex < strlen(core)) {
-                strcpy(temp, &core[cursorIndex + 1]);
-                strcpy(&core[cursorIndex], temp);
+                strcpy(cTemp, &core[cursorIndex + 1]);
+                strcpy(&core[cursorIndex], cTemp);
             }
             break;
 
@@ -266,8 +266,8 @@ int textEntryWidget::OnKeyPress(message* msg)
             gpInputManager->AsciiConvert(msg);
             if (msg->codeX == KEYCODE_ASCII_BACKSPACE) {
                 if (cursorIndex > 0) {
-                    strcpy(temp, &core[cursorIndex]);
-                    strcpy(&core[cursorIndex - 1], temp);
+                    strcpy(cTemp, &core[cursorIndex]);
+                    strcpy(&core[cursorIndex - 1], cTemp);
                     cursorIndex--;
                     if (cursorIndex < displayOffset)
                         displayOffset = cursorIndex;
@@ -276,12 +276,12 @@ int textEntryWidget::OnKeyPress(message* msg)
                 strcpy(save, core);
                 char pressed = GetCharPressed(msg);
                 if (pressed) {
-                    strcpy(temp, Text.c_str());
+                    strcpy(cTemp, Text.c_str());
                     Text = core;
-                    temp[cursorIndex] = pressed;
-                    temp[cursorIndex + 1] = 0;
-                    strcat(temp, &core[cursorIndex]);
-                    strcpy(core, temp);
+                    cTemp[cursorIndex] = pressed;
+                    cTemp[cursorIndex + 1] = 0;
+                    strcat(cTemp, &core[cursorIndex]);
+                    strcpy(core, cTemp);
                     cursorIndex++;
                     if (type != FIELD_68_SCROLLED) {
                         if (Font->LineLength(Text.c_str(), textWidth) > textLines) {

@@ -5726,14 +5726,14 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
                     int fromWho;
                     hero* tleftHero;
                     armyGroup* tleftArmyGroup;
-                    int tempRightPlayer;
+                    int temp_right_player;
                     town* trightTown;
                     hero* trightHero;
                     armyGroup* trightArmyGroup;
                     signed char winnerId;
                     ReceiveHeroTownData(&dlg.m_combatInitMsg, &fromWho,
                                         point, &tleftHero, &tleftArmyGroup,
-                                        &tempRightPlayer, &trightTown,
+                                        &temp_right_player, &trightTown,
                                         &trightHero, &trightArmyGroup, &iSeed,
                                         &winnerId, &gbRetreatWin,
                                         &gbSurrenderWin);

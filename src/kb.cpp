@@ -3616,7 +3616,7 @@ static void ShowCongrats(int hsType)
     int score;
     int dayz;
     int rating;
-    char temp[30];
+    char cTemp[30];
 
     gpMouseManager->HidePointer();
     gpWindowManager->colorCyclingOn = 0;
@@ -3636,14 +3636,14 @@ static void ShowCongrats(int hsType)
     }
 
     int monType = highScoreManager::GetMonType(score, hsType);
-    sprintf(temp, GetArmyName(monType, 1));
+    sprintf(cTemp, GetArmyName(monType, 1));
     if (gpGame->bIsCheater)
-        strcpy(temp, (*GameText)[GENERAL_TEXT_CHEATER]);
-    temp[0] = static_cast<char>(toupper(temp[0]));
+        strcpy(cTemp, (*GameText)[GENERAL_TEXT_CHEATER]);
+    cTemp[0] = static_cast<char>(toupper(cTemp[0]));
     VideoOpen(0x23, 0, 0, 0, 0, 1, false, true);
     gpSoundManager->StartMP3(
         DATA_COMPGEN(0x0066c29c, congratsMusicName, "Win Scenario"), 0, 1);
-    CongratsWait(hsType, temp, baseScore, score, dayz);
+    CongratsWait(hsType, cTemp, baseScore, score, dayz);
     VideoClose();
     gpHighScoreManager->AddScoreToHighScore(score, dayz, rating, hsType,
                                            landName.c_str());

@@ -1429,10 +1429,10 @@ int NewfullMap::readArtifactData(TAbstractFile* infile, CObject* artifactObject)
         return -1;
 
     if (charBuffer) {
-        TreasureData tempTreasure;
-        if (readTreasureData(infile, &tempTreasure) == 0) {
+        TreasureData treasure;
+        if (readTreasureData(infile, &treasure) == 0) {
             if (treasureIndex < 4000) {
-                CustomTreasureList.push_back(tempTreasure);
+                CustomTreasureList.push_back(treasure);
                 artifactObject->extraInfo = ((treasureIndex | 0xfffff000) << 19)
                     | (artifactObject->extraInfo & 0x7ffff);
                 return 1;
@@ -1459,10 +1459,10 @@ int NewfullMap::readSpellScrollData(TAbstractFile* infile, CObject* scrollObject
         return -1;
 
     if (charBuffer) {
-        TreasureData tempTreasure;
-        if (readTreasureData(infile, &tempTreasure) == 0) {
+        TreasureData treasure;
+        if (readTreasureData(infile, &treasure) == 0) {
             if (listSize < 4000) {
-                CustomTreasureList.push_back(tempTreasure);
+                CustomTreasureList.push_back(treasure);
                 scrollObject->extraInfo = ((listSize | 0xfffff000) << 19)
                     | (scrollObject->extraInfo & 0x7ffff);
             }
@@ -1502,10 +1502,10 @@ int NewfullMap::readResourceData(TAbstractFile* infile, CObject* resourceObject)
         return -1;
 
     if (charBuffer) {
-        TreasureData tempTreasure;
-        if (readTreasureData(infile, &tempTreasure) == 0) {
+        TreasureData treasure;
+        if (readTreasureData(infile, &treasure) == 0) {
             if (listSize < 4000) {
-                CustomTreasureList.push_back(tempTreasure);
+                CustomTreasureList.push_back(treasure);
                 resourceObject->extraInfo = ((listSize | 0xfffff000) << 19)
                     | (resourceObject->extraInfo & 0x7ffff);
             }
@@ -1766,12 +1766,12 @@ int NewfullMap::readBlackBoxData(TAbstractFile* infile, CObject* blackboxObject,
 
     blackboxObject->extraInfo = 0;
 
-    BlackBoxData tempBox;
-    if (readBlackBox(infile, tempBox, mapVersion) != 0)
+    BlackBoxData thisBox;
+    if (readBlackBox(infile, thisBox, mapVersion) != 0)
         return -1;
 
     if (boxIndex < 400) {
-        BlackBoxList.push_back(tempBox);
+        BlackBoxList.push_back(thisBox);
         blackboxObject->extraInfo ^= (blackboxObject->extraInfo ^ boxIndex)
             & 0x3ff;
     }
@@ -2063,8 +2063,8 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
 
     eventObject->extraInfo = 0;
 
-    BlackBoxData tempBox;
-    if (readBlackBox(infile, tempBox, mapVersion) != 0)
+    BlackBoxData thisBox;
+    if (readBlackBox(infile, thisBox, mapVersion) != 0)
         return -1;
 
     unsigned char value;
@@ -2084,7 +2084,7 @@ int NewfullMap::readEventData(TAbstractFile* infile, CObject* eventObject,
         | ((value & 1) << 19);
 
     if (boxIndex < 400) {
-        BlackBoxList.push_back(tempBox);
+        BlackBoxList.push_back(thisBox);
         eventObject->extraInfo ^= (eventObject->extraInfo ^ boxIndex) & 0x3ff;
     }
 
@@ -2464,29 +2464,29 @@ int NewfullMap::readMonsterData(TAbstractFile* infile, CObject* monsterObject)
 
     if (charBuffer) {
         // The Artifact = eArtifactNone store is MonsterData's constructor.
-        MonsterData tempMonster;
-        NewSMapHeader::readString(infile, tempMonster.Message);
+        MonsterData monster;
+        NewSMapHeader::readString(infile, monster.Message);
 
         for (int i = 0; i < NUM_RESOURCES; ++i) {
             int quantityRead;
             if (readLittleEndianValue(infile, quantityRead)
                 < sizeof(quantityRead))
                 return -1;
-            tempMonster.ResQty[i] = quantityRead;
+            monster.ResQty[i] = quantityRead;
         }
 
         if (gpGame->sMapHeader.iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
             signed char narrow;
             infile->read(&narrow, sizeof(narrow));
-            tempMonster.Artifact = H3_ENUM_DECODE(TArtifact, narrow);
+            monster.Artifact = H3_ENUM_DECODE(TArtifact, narrow);
         } else {
             short wide;
             wide = readLittleEndianValue<short>(infile);
-            tempMonster.Artifact = H3_ENUM_DECODE(TArtifact, wide);
+            monster.Artifact = H3_ENUM_DECODE(TArtifact, wide);
         }
 
         if (customIndex < 4000) {
-            CustomMonsterList.push_back(tempMonster);
+            CustomMonsterList.push_back(monster);
             monsterObject->monster_info.custom = 1;
             monsterObject->monster_info.index = customIndex;
         }
@@ -3178,13 +3178,13 @@ void NewfullMap::resolveRandomDwellings()
 MAC_ADDRESS(0x1256d8, 0xe4)
 void NewfullMap::readQuestGuardData(TAbstractFile* infile, CObject* tempObject)
 {
-    TQuestGuard tempGuard;
-    tempGuard.read(infile);
-    m_questGuardList.push_back(tempGuard);
+    TQuestGuard questGuard;
+    questGuard.read(infile);
+    m_questGuardList.push_back(questGuard);
     tempObject->extraInfo = m_questGuardList.size() - 1;
-    if (tempGuard.m_quest) {
+    if (questGuard.m_quest) {
         CMapObjectData* questData = static_cast<CMapObjectData*>(
-            static_cast<void*>(tempGuard.m_quest));
+            static_cast<void*>(questGuard.m_quest));
         m_mapObjectData.push_back(questData);
     }
 }
@@ -3687,9 +3687,9 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
         return -1;
     tempObjectType.IsUnderlay = byteValue != 0;
 
-    char unused[16];
-    count = infile->read(unused, sizeof(unused));
-    if (count < sizeof(unused))
+    char padding[16];
+    count = infile->read(padding, sizeof(padding));
+    if (count < sizeof(padding))
         return -1;
     return usedDefaultMask ? READ_OBJECT_TYPE_DEFAULT_MASK : 1;
 }

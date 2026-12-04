@@ -10789,12 +10789,10 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     unsigned char canBeHuman[8];
     unsigned char canBeComputer[8];
     int legalAlignments[8];
-    unsigned char unusedPlayerFlags[8];
     TRmgMapPosition mainTowns[8];
     memset(canBeHuman, 0, sizeof(canBeHuman));
     memset(canBeComputer, 0, sizeof(canBeComputer));
     memset(legalAlignments, 0, sizeof(legalAlignments));
-    memset(unusedPlayerFlags, 0, sizeof(unusedPlayerFlags));
     memset(mainTowns, 0, sizeof(mainTowns));
     int generatedHumanTowns = 0;
     for (unsigned int zoneIndex = 0; zoneIndex < m_zones.size(); ++zoneIndex) {

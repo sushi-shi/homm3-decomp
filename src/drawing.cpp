@@ -862,7 +862,7 @@ void combatManager::DrawFrame(bool update,
     if (!bCombatShowIt)
         return;
 
-    SLimitData tempLimits;
+    SLimitData temp_limits;
 
     if (bLimitCreatureEffect) {
         ComputeMaxExtent();

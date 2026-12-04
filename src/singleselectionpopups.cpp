@@ -417,7 +417,7 @@ MAC_ADDRESS(0x16cbcc, 0x2b0)  // anchor-vtable
 bool CTeamAlignmentDlg::CreateWin()
 {
     int xStart;
-    char tempText[256];
+    char sTemp[256];
     int dialogHeight = ((teamCount * 50 + 56) / 64 + 1) * 64;
     if (!Setup(272, (WINDOW_SCREEN_HEIGHT - dialogHeight) / 2, 256,
                dialogHeight))
@@ -429,8 +429,8 @@ bool CTeamAlignmentDlg::CreateWin()
 
     for (int team = 0; team < teamCount; ++team) {
         int rowY = team * 50 + 56;
-        sprintf(tempText, GameText->GetText(GENERAL_TEXT_TEAM_NUMBER_FORMAT), team + 1);
-        Add(new textWidget(10, rowY, width - 20, 18, tempText,
+        sprintf(sTemp, GameText->GetText(GENERAL_TEXT_TEAM_NUMBER_FORMAT), team + 1);
+        Add(new textWidget(10, rowY, width - 20, 18, sTemp,
             "smalfont.fnt", font::PRIMARY, -1, font::CENTER_JUSTIFIED, 0, 8));
 
         int rowWidth = CountNumPlayers(team) * 18 - 3;

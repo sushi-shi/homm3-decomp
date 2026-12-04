@@ -1831,9 +1831,9 @@ DC_ADDRESS(0x188fa4, 0x602)
 MAC_ADDRESS(0x1f5ad8, 0x900)  // ordermap clean run + arity ret 4
 void TTradeResourceWindow::Update(bool bUpdate)
 {
-    int tempMaxUnitsToTrade;
-    int tempLeftDenominated;
-    int tempTradeRatio;
+    int iTempMaxUnitsToTrade;
+    int bTempLeftDenominated;
+    int iTempTradeRatio;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
@@ -2009,12 +2009,12 @@ void TTradeResourceWindow::Update(bool bUpdate)
                         sprintf(gText, (*GameText)[GENERAL_TEXT_TRADE_NOT_AVAILABLE]);
                     } else {
                         ComputeTradeRatios(g_leftSelection, i,
-                            &tempTradeRatio, &tempLeftDenominated,
-                            &tempMaxUnitsToTrade);
-                        if (tempLeftDenominated || tempTradeRatio == 1)
-                            sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), tempTradeRatio);
+                            &iTempTradeRatio, &bTempLeftDenominated,
+                            &iTempMaxUnitsToTrade);
+                        if (bTempLeftDenominated || iTempTradeRatio == 1)
+                            sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"), iTempTradeRatio);
                         else
-                            sprintf(gText, DATA_COMPGEN(0x0068c5dc, inverseRatioFormat, "1/%d"), tempTradeRatio);
+                            sprintf(gText, DATA_COMPGEN(0x0068c5dc, inverseRatioFormat, "1/%d"), iTempTradeRatio);
                     }
                 } else {
                     sprintf(gText, "");
@@ -2242,9 +2242,9 @@ DC_ADDRESS(0x189aac, 0x580)
 MAC_ADDRESS(0x1f6b6c, 0x774)  // ordermap clean run + arity ret 4
 void TBuyArtifactWindow::Update(bool bUpdate)
 {
-    int tempMaxUnitsToTrade;
-    int tempLeftDenominated;
-    int tempTradeRatio;
+    int iTempMaxUnitsToTrade;
+    int bTempLeftDenominated;
+    int iTempTradeRatio;
     message msg;
     msg.id = MESSAGE_WIDGET;
 
@@ -2389,9 +2389,9 @@ void TBuyArtifactWindow::Update(bool bUpdate)
                     BroadcastMessage(msg);
                     if (g_leftSelection != -1) {
                         ComputeTradeRatios(g_leftSelection, i,
-                            &tempTradeRatio, &tempLeftDenominated,
-                            &tempMaxUnitsToTrade);
-                        sprintf(gText, DATA_COMPGEN(0x0068c5dc, inverseRatioFormat, "1/%d"), tempTradeRatio);
+                            &iTempTradeRatio, &bTempLeftDenominated,
+                            &iTempMaxUnitsToTrade);
+                        sprintf(gText, DATA_COMPGEN(0x0068c5dc, inverseRatioFormat, "1/%d"), iTempTradeRatio);
                     } else {
                         sprintf(gText, "");
                     }
@@ -2431,9 +2431,9 @@ DC_ADDRESS(0x18a02c, 0x522)
 MAC_ADDRESS(0x1f72e0, 0x684)
 void TSellArtifactWindow::Update(bool bUpdate)
 {
-    int tempMaxUnitsToTrade;
-    int tempLeftDenominated;
-    int tempTradeRatio;
+    int iTempMaxUnitsToTrade;
+    int bTempLeftDenominated;
+    int iTempTradeRatio;
     message msg;
     int art;
     int rightQty;
@@ -2554,11 +2554,11 @@ void TSellArtifactWindow::Update(bool bUpdate)
                 msg.m_extraText = gText;
                 if (g_leftSelection != -1) {
                     ComputeTradeRatios(g_leftSelection, i,
-                                       &tempTradeRatio,
-                                       &tempLeftDenominated,
-                                       &tempMaxUnitsToTrade);
+                                       &iTempTradeRatio,
+                                       &bTempLeftDenominated,
+                                       &iTempMaxUnitsToTrade);
                     sprintf(gText, DATA_COMPGEN(0x00660a1c, decimalFormat, "%d"),
-                            tempTradeRatio);
+                            iTempTradeRatio);
                 } else {
                     sprintf(gText, "");
                 }
@@ -2599,9 +2599,9 @@ DC_ADDRESS(0x18a550, 0x63a)
 MAC_ADDRESS(0x1f7964, 0x7e0)  // ordermap clean run + arity ret 4
 void TSellCreatureWindow::Update(bool bUpdate)
 {
-    int tempMaxUnitsToTrade;
-    int tempLeftDenominated;
-    int tempTradeRatio;
+    int iTempMaxUnitsToTrade;
+    int bTempLeftDenominated;
+    int iTempTradeRatio;
     message msg;
     int rightQty;
     int leftQty;
@@ -2788,21 +2788,21 @@ void TSellCreatureWindow::Update(bool bUpdate)
                 msg.m_extraText = gText;
                 if (g_leftSelection != -1) {
                     ComputeTradeRatios(g_leftSelection, row,
-                                       &tempTradeRatio,
-                                       &tempLeftDenominated,
-                                       &tempMaxUnitsToTrade);
-                    if (!tempLeftDenominated && tempTradeRatio != 1)
+                                       &iTempTradeRatio,
+                                       &bTempLeftDenominated,
+                                       &iTempMaxUnitsToTrade);
+                    if (!bTempLeftDenominated && iTempTradeRatio != 1)
                         sprintf(gText,
                                 DATA_COMPGEN(0x0068c5dc,
                                              creatureInverseFormat,
                                              "1/%d"),
-                                tempTradeRatio);
+                                iTempTradeRatio);
                     else
                         sprintf(gText,
                                 DATA_COMPGEN(0x00660a1c,
                                              decimalFormat,
                                              "%d"),
-                                tempTradeRatio);
+                                iTempTradeRatio);
                 } else {
                     sprintf(gText, "");
                 }

@@ -2093,12 +2093,12 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     sprintf(gText, "gamselb%d.pcx", Random(1, 100) < 51);
     // Complete's separate 16-bit backdrop has no recorded DC local name.
-    bitmapBorder16* tempBack16 = new bitmapBorder16(
+    bitmapBorder16* backdrop = new bitmapBorder16(
         0, 0, 800, 600, 100, gText, 0x800);
-    Widgets.push_back(tempBack16);
-    tempBack16->borderBitmap16->Draw(0, 0, tempBack16->borderBitmap16->GetWidth(),
-        tempBack16->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
-        tempBack16->x + x, tempBack16->y + y, false);
+    Widgets.push_back(backdrop);
+    backdrop->borderBitmap16->Draw(0, 0, backdrop->borderBitmap16->GetWidth(),
+        backdrop->borderBitmap16->GetHeight(), gpWindowManager->screenBitmap,
+        backdrop->x + x, backdrop->y + y, false);
 
     // DC2072..2095 reuses bitmapBorder* tempBack for drawn AND hidden
     // backgrounds. Its stored owner is distinct from the handicap widget w.
@@ -4028,14 +4028,14 @@ void TSingleSelectionWindow::GetHeaders(
     chdir(DATA_COMPGEN(0x006755a0, parentDirectory, ".."));
 
     headers->clear();
-    GameSelectionHeadersStruct temp;
+    GameSelectionHeadersStruct mapHeader;
     dir = getHeaderDirectory();
     for (x = 0; x < count; ++x) {
-        gameFileProblem = GetHeader(dir, mapNames[x].name, &temp);
+        gameFileProblem = GetHeader(dir, mapNames[x].name, &mapHeader);
         if (!gameFileProblem) {
             if (!IsMultiPlayer()
-                    || temp.m_header.maxNumHumanPlayers >= 2)
-                headers->push_back(temp);
+                    || mapHeader.m_header.maxNumHumanPlayers >= 2)
+                headers->push_back(mapHeader);
         }
     }
     delete[] mapNames;
@@ -6702,17 +6702,17 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
 #if !defined(HOMM3_TARGET_MAC)
         chdir("..");
 #endif
-        GameSelectionHeadersStruct temp;
+        GameSelectionHeadersStruct mapHeader;
         GetHeader(getHeaderDirectory(),
-                  mapFileNameMsg->m_mapFileName, &temp);
-        if (memcmp(&temp.m_fileTime, &mapFileNameMsg->m_fileTime, sizeof(FileTime)) == 0) {
-            memcpy(temp.m_setup.alignment, mapFileNameMsg->m_townType,
+                  mapFileNameMsg->m_mapFileName, &mapHeader);
+        if (memcmp(&mapHeader.m_fileTime, &mapFileNameMsg->m_fileTime, sizeof(FileTime)) == 0) {
+            memcpy(mapHeader.m_setup.alignment, mapFileNameMsg->m_townType,
                    sizeof(mapFileNameMsg->m_townType));
             if (mapFileNameMsg->m_flag)
-                m_randomMapHeaders[mapFileNameMsg->m_nbr] = temp;
+                m_randomMapHeaders[mapFileNameMsg->m_nbr] = mapHeader;
             else
-                m_fileHeaders[mapFileNameMsg->m_nbr] = temp;
-            SelectionHeaders[mapFileNameMsg->m_nbr] = temp;
+                m_fileHeaders[mapFileNameMsg->m_nbr] = mapHeader;
+            SelectionHeaders[mapFileNameMsg->m_nbr] = mapHeader;
         } else {
             CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_nbr);
             TransmitRemoteDataDPID(&msg, mapFileNameMsg->m_dpidFrom, false, true);

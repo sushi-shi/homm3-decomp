@@ -1332,8 +1332,8 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
                                 long* fire_damage)
 {
     army* firstTarget = NULL;
-    int tempDamage;
-    int tempKilled;
+    int iTempDamage;
+    int iTempKilled;
     unsigned char mixedTypes = 0;
     for (int i = 0; i < COMBAT_DIRECTION_WIDE_LOWER + 1; i++) {
         if (attackMask & (1 << i))
@@ -1344,13 +1344,13 @@ void army::do_multi_head_attack(unsigned attackMask, int* damage, int* killed,
         army* target = gpCombatManager->cell[hex].get_army();
         if (!target || target->hitByCreature)
             continue;
-        long tempFire = DamageEnemy(target, &tempDamage, &tempKilled, false);
-        if (tempFire > 0) {
+        long fireShieldDamage = DamageEnemy(target, &iTempDamage, &iTempKilled, false);
+        if (fireShieldDamage > 0) {
             target->show_fire_shield = 1;
-            *fire_damage += tempFire;
+            *fire_damage += fireShieldDamage;
         }
-        *damage += tempDamage;
-        *killed += tempKilled;
+        *damage += iTempDamage;
+        *killed += iTempKilled;
         gpCombatManager->MarkCreatureEffect(target->group,
                                             target->index);
         target->hitByCreature = 1;

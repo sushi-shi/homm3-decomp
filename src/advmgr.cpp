@@ -3420,10 +3420,10 @@ static void SetShrineHelpText(char* buffer, hero* current_hero, NewmapCell* cell
     if (cell->PlayerKnowsCell(giCurPlayer)) {
         SpellID spell = cell->GetShrineSpell();
         strcat(buffer, separator_1);
-        char temp[500];
-        sprintf(temp, GameText->GetText(GENERAL_TEXT_SHRINE_SPELL_FORMAT),
+        char tempText[500];
+        sprintf(tempText, GameText->GetText(GENERAL_TEXT_SHRINE_SPELL_FORMAT),
                 akSpellTraits[spell].m_name);
-        strcat(buffer, temp);
+        strcat(buffer, tempText);
         if (current_hero && current_hero->SpellIsAvailable(spell)) {
             strcat(buffer, separator_2);
             strcat(buffer,

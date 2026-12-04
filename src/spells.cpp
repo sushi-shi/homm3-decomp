@@ -3166,8 +3166,6 @@ void combatManager::DrawBolt(SBolt* psBolt, int iDrawLength)
 {
     int useThicknessStopOffset;
     int remaining;
-    int unusedBoltWord6;
-    int unusedDrawWord1;
     int k;
     int x;
     int i;

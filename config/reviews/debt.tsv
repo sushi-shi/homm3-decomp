@@ -368,3 +368,13 @@ dead-declarations	include/campaignbrief.h	void ShowTerritorySmacker(unsigned cha
 dead-declarations	include/game.h	const char* GetCode() const;	Dreamcast TCheatCode field list, type 0x3dcb: public const char* GetCode() const
 dead-declarations	include/seerhut.h	static void SetRandomName(TSeerHut& thisHut);	Dreamcast TSeerHut field list, type 0x2657, and its static member body at 0x12d084
 dead-declarations	include/spellbookwindow.h	int GetPage() const;	Dreamcast TSpellbookWindow field list, type 0x1ef4: public int GetPage() const
+names:APP_MENU_COMBAT_ORDINAL_B79E	src/kb.cpp	case APP_MENU_COMBAT_ORDINAL_B79E:	Neither pinned Windows menu resource 113 names command 47006; the Complete jump table sends this slot directly to the return. Omitting its empty case changes the exact handler at 0x4f4350 to 97.77%.
+locals:unusedText	src/adventuremapwindow.cpp	std::string unusedText;	The 0x401510 constructor has this string lifetime across its portrait-widget loops. Removing it changes the exact retail constructor to 75.40%. The Dreamcast constructor only records this.
+locals:temp	src/advmgr.cpp	unsigned long temp = trigger_cell->get_map_extraInfo();	The Dreamcast UpdateRadar local is named temp.
+locals:temp_limits	src/drawing.cpp	SLimitData temp_limits;	Dreamcast DrawFrame records SLimitData temp_limits at the empty default construction.
+locals:temp_right_player	src/events.cpp	int temp_right_player;	Dreamcast DoCombat gives the right-player output in this call the name temp_right_player.
+locals:tempObjTypeTable	src/editor/GameMap.cpp	vector<TObjectType> tempObjTypeTable;	The Loki map editor assertion typeID < tempObjTypeTable.size() names the table used to look up each serialized object type.
+locals:temp	src/game.cpp	hero* temp = *	Dreamcast NextPlayer names its hero pointer temp in the mobility updates.
+locals:temp	src/game.cpp	unsigned char* temp =	Dreamcast ReceiveSaveGame names its replacement receive buffer temp.
+locals:temp	src/kb.cpp	char temp*;	Dreamcast CongratsWait names the score-display buffer temp.
+locals:temp	src/singleselectionwindow.cpp	widget* temp = GetWidget(101);	Dreamcast SetCurrentMap names this widget pointer temp.

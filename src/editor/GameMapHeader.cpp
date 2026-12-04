@@ -333,8 +333,8 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
         }
     }
     if (version < 9) {
-        signed char unused;
-        stream >> unused;
+        signed char legacyHeaderByte;
+        stream >> legacyHeaderByte;
     }
     _readVictoryCondition(m_vcData, stream, version);
     _readLossCondition(m_lcData, stream, version);

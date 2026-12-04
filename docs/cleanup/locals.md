@@ -18,18 +18,23 @@ allocate differently after an identifier change (behavior-catalog C12), so
 every renamed function is compared under VC6 before it is kept, and
 functions below their MAX are left to the matching lanes. Owner: lane D.
 
-## Dreamcast names (lane D2, 2026-12-04)
+## Native names and retail lifetimes
 
-`build/debt-d2/dclocals.py` looks each site up in its function's Dreamcast
-procedure (through the `DC_ADDRESS` claim) and compares the name with the
-procedure's CodeView locals. 46 of the 93 sites carry the Dreamcast local's
-own name (`tempCell`, `tempText`, `temp`, `dummy1`, ...): an original
-spelling, not a slot holder. 41 are kept with rows in
-`config/reviews/debt.tsv` (one per file and name, written only where every
-site of that name in the file is Dreamcast-named; the other five share a
-name with a site that is not).
+Dreamcast CodeView names identify the combat damage accumulators
+`iTempDamage` and `iTempKilled`, the trade-window outputs
+`iTempMaxUnitsToTrade`, `bTempLeftDenominated` and `iTempTradeRatio`,
+and the map loader's `treasure`, `thisBox`, `monster` and `padding`.
+The corresponding source uses those spellings. Complete-specific locals
+such as the 16-bit selection backdrop and the header read from a map file
+take their names from their uses.
 
-Of the rest, many are the Dreamcast name with its Hungarian prefix dropped
-(`iTempDamage` -> `tempDamage`, `cTemp` -> `temp`, `sTemp` -> `tempText`,
-`iTempMaxUnitsToTrade` -> `tempMaxUnitsToTrade`); restoring those spellings
-is a rename for the naming lanes. The open sites are the remainder.
+Some original local names start with `temp` or `dummy`. The specific
+Dreamcast procedure or Loki assertion is recorded in
+`config/reviews/debt.tsv`. The adventure-window constructor also retains
+a string whose original name is unavailable. Its construction and
+destruction around the hero widgets are present in retail. Removing it
+takes the constructor at 0x401510 from exact to 75.40%.
+
+The two unread integer declarations in `DrawBolt` and the zeroed,
+unread eight-byte array in `writeMapHeader` were removed. The targeted
+VC6 builds retain the same per-function retail scores.

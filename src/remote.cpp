@@ -264,12 +264,12 @@ bool CDPlayHeroes::HandleLowLevelMsg(CNetMsg* pNetMsg)
 
     case RS_PING_RESPONSE:
         {
-            char tempText[256];
-            sprintf(tempText,
+            char sTemp[256];
+            sprintf(sTemp,
                     GameText->GetText(GENERAL_TEXT_CHAT_PING_RESULT_FORMAT),
                     GameTime::ElapsedSince(
                         static_cast<CPingMsg*>(pNetMsg)->m_pingTime));
-            ReceiveChat(tempText, pNetMsg->m_from);
+            ReceiveChat(sTemp, pNetMsg->m_from);
         }
         break;
 

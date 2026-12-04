@@ -7257,12 +7257,12 @@ void game::PerDay()
             if (maxMana > currHero.mana)
                 currHero.mana = maxMana;
         } else {
-            int tempMana = currHero.mana;
-            tempMana += currHero.GetMysticismBonus();
-            if (tempMana > maxMana)
-                tempMana = maxMana;
-            if (tempMana > currHero.mana)
-                currHero.mana = tempMana;
+            int iTempMana = currHero.mana;
+            iTempMana += currHero.GetMysticismBonus();
+            if (iTempMana > maxMana)
+                iTempMana = maxMana;
+            if (iTempMana > currHero.mana)
+                currHero.mana = iTempMana;
         }
     }
 
@@ -9370,7 +9370,7 @@ void game::DoNewTurn()
 {
     int newHero;
     char sample[13];
-    char temp[50];
+    char cTemp[50];
 
     if (!gpCurPlayer->IsHuman()) {
         CheckForTimeEvent();
@@ -9440,10 +9440,10 @@ void game::DoNewTurn()
         if (giMonthType == g_monthEffectNormal) {
             sprintf(gText, cNewTurn[2], gMonthNames[giMonthTypeExtra]);
         } else if (giMonthType == g_monthEffectCreature) {
-            strcpy(temp, GetArmyName(giMonthTypeExtra, 1));
-            temp[0] = toupper(temp[0]);
+            strcpy(cTemp, GetArmyName(giMonthTypeExtra, 1));
+            cTemp[0] = toupper(cTemp[0]);
             sprintf(gText, cNewTurn[3],
-                    GetArmyName(giMonthTypeExtra, 1), temp);
+                    GetArmyName(giMonthTypeExtra, 1), cTemp);
         } else {
             strcpy(gText, cNewTurn[4]);
         }
@@ -9454,8 +9454,8 @@ void game::DoNewTurn()
             break;
 
         case weekTypeCreature:
-            strcpy(temp, GetArmyName(giWeekTypeExtra, 1));
-            sprintf(gText, cNewTurn[6], temp, temp);
+            strcpy(cTemp, GetArmyName(giWeekTypeExtra, 1));
+            sprintf(gText, cNewTurn[6], cTemp, cTemp);
             break;
 
         case weekTypeInfernoGrail:

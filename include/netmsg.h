@@ -350,13 +350,13 @@ public:
     {
         // DC netmsg.h:325..333 records pTemp first, then pMsg; neither the
         // removed `size` local nor a direct typed allocation exists there.
-        unsigned char* temp = static_cast<unsigned char*>(
+        unsigned char* pTemp = static_cast<unsigned char*>(
             ::operator new(sizeof(CGameTransmitMainMsg) + maxSize));
-        memset(temp, 0, sizeof(CGameTransmitMainMsg) + maxSize);
-        CGameTransmitMainMsg* msg =
-            static_cast<CGameTransmitMainMsg*>(static_cast<void*>(temp));
-        msg->m_subType = RS_GAME_TRANSMIT_MAIN;
-        return msg;
+        memset(pTemp, 0, sizeof(CGameTransmitMainMsg) + maxSize);
+        CGameTransmitMainMsg* pMsg =
+            static_cast<CGameTransmitMainMsg*>(static_cast<void*>(pTemp));
+        pMsg->m_subType = RS_GAME_TRANSMIT_MAIN;
+        return pMsg;
     }
 
     DC_ADDRESS(0x0bd184, 0x44)

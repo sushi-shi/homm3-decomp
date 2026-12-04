@@ -138,7 +138,7 @@ void TGameMapHeader::_readLossCondition(TLossConditionData& data, TRawIStream& s
 // int without unsigned-to-int reference temporaries.
 // Bind each hero identity before extracting its ID and retain that receiver
 // through the name read, as in the native record loop. The map editor
-// twin's `signed char unused; stream >> unused;` scores 72.33% here.
+// twin's `signed char legacyHeaderByte; stream >> legacyHeaderByte;` scores 72.33% here.
 // Retail calls string::end() in both name/description erases, which needs the
 // budget there at 40 (ours 44 and 41): about 95 less root cost or seven more
 // later sites. The map editor twin's spellings (heroes[i].m_name, a named
@@ -229,8 +229,8 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
         }
     }
     if (version < 9) {
-        char unused;
-        stream.read(&unused, sizeof(unused));
+        char legacyHeaderByte;
+        stream.read(&legacyHeaderByte, sizeof(legacyHeaderByte));
     }
     _readVictoryCondition(m_vcData, stream, version);
     _readLossCondition(m_lcData, stream, version);

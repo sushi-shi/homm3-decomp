@@ -434,23 +434,23 @@ void TCombatWindow::combat_message(const char* new_text,
         return;
     }
 
-    std::string temp(new_text);
-    unsigned int split = temp.find('\n');
+    std::string cTemp(new_text);
+    unsigned int split = cTemp.find('\n');
     m_combatMessageTime = GameTime::Get();
     m_combatMessageCount++;
 
     if (split == std::string::npos) {
-        m_combatMessages.push_back(new std::string(temp));
+        m_combatMessages.push_back(new std::string(cTemp));
     } else {
-        temp[split] = ' ';
+        cTemp[split] = ' ';
         if (smallFont->LineLength(
-                temp.c_str(), m_controlSubWindow->m_rolloverWidget->width) < 2) {
-            m_combatMessages.push_back(new std::string(temp));
+                cTemp.c_str(), m_controlSubWindow->m_rolloverWidget->width) < 2) {
+            m_combatMessages.push_back(new std::string(cTemp));
         } else {
             m_combatMessageCount++;
-            m_combatMessages.push_back(new std::string(temp.substr(0, split)));
+            m_combatMessages.push_back(new std::string(cTemp.substr(0, split)));
             m_combatMessages.push_back(new std::string(
-                temp.substr(split + 1, std::string::npos)));
+                cTemp.substr(split + 1, std::string::npos)));
         }
     }
 

@@ -116,7 +116,8 @@ enum EKbTeamNameCount {
 // come from the original HoMM2 source lineage; Complete retail independently
 // proves every retained value through its two jump tables and four range
 // guards. Combat menu 113 supplies the captions for the three debug toggles.
-// The empty 0xb79e arm has no entry in that menu.
+// Both Complete and Collector's Edition end menu 113 at 47005. Command
+// 47006 has its own empty arm in the Complete dispatch table.
 enum EAppMenuCommand {
     APP_MENU_FORCE_VICTORY = 0x9c7b,
     APP_MENU_FORCE_DEFEAT = 0x9c7c,

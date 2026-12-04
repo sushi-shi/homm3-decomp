@@ -899,12 +899,12 @@ CString getAutosavePathName(CDocTemplate* pTemplate)
 {
     CString ext;
     pTemplate->GetDocString(ext, CDocTemplate::filterExt);
-    CString tempPath;
-    DWORD length = GetTempPath(_MAX_PATH, tempPath.GetBuffer(_MAX_PATH));
-    tempPath.ReleaseBuffer();
+    CString systemTempDirectory;
+    DWORD length = GetTempPath(_MAX_PATH, systemTempDirectory.GetBuffer(_MAX_PATH));
+    systemTempDirectory.ReleaseBuffer();
     if (length == 0)
         return CString("autosave") + ext;
-    return tempPath + CString("autosave") + ext;
+    return systemTempDirectory + CString("autosave") + ext;
 }
 
 // The name of the mutex an editor holds while it owns the autosave file.
