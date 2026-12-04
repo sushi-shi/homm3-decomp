@@ -121,3 +121,15 @@ The CNetPlayerHandler accessors had made `OnPlayerPosClick` exact by
 raising `IsFaceTaken`'s cost. Dreamcast's own `IsFaceTaken` shape
 (`continue` on the excluded seat, a nested face test, a function-scope
 `pPlayer`) supplies that cost and keeps it exact without them.
+
+## Repeated shapes with no native boundary (2026-12-04)
+
+These recur across callers but neither Mac nor Dreamcast keeps a call or an
+inline line attribution for them, so they stay written in place:
+
+| shape | callers | native evidence of the in-place form |
+| --- | ---: | --- |
+| `msg.codeX == WIDGET_DESELECT && !(msg.qualifier & MESSAGE_MODIFIER_RIGHT)` left-release test | 28 button callbacks | Mac `campaignSetSodHandler` 0x21e638 tests `codeX == 13` and the 0x200 bit in place; DC combatwindow.cpp:477 is one row with two branches and no inline residue |
+| `msg.codeY = 10; msg.codeX = 10; return MESSAGE_DISPATCH_FORWARD;` dialog exit | 24 handlers | see `message::setDialogEndCodes` above (DC sacrifice_window.cpp:2294..2296) |
+| adventure-view tile clip (`tilex/tiley/tilew/tileh` against the view edges) | six `advManager::Draw*` | DC `DrawRiver` advmgr.cpp:6458..6486 is consecutive own-file rows; `inline-clues` finds no foreign rows |
+| RLE skip loops | about six `CSpriteFrame` draw bodies | `inline-clues` empty for `Draw`, `DrawCreatureImpl`, `DrawAdvObjImpl`; Mac `Draw` calls only `DrawTile`/`DrawAdvObjImpl` |
