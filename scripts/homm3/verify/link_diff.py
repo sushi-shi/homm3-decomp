@@ -60,7 +60,10 @@ the differing bytes of the aligned ones. The function scores are the same
 kind of alignment computed on the objects, in instructions and with partial
 credit; this one is computed on the linked candidate at retail's addresses,
 in bytes, so a relocated field is checked against retail's layout as well.
-Also informational: `raw-<section>`/`size` (the plain file
+Also informational: `imports-pull` of `imports-pull-of` (the named imports
+that stand in retail's load order, read from the hint/name records: the IAT
+slots `imports` compares are LINK's unstable sort of the whole load
+sequence, so they only agree once all of it does), `raw-<section>`/`size` (the plain file
 comparison, which becomes meaningful once the layout agrees),
 `initializers` (entries of the CRT's C++ initializer table that have no
 counterpart in the other image; `--detail initializers` lists them per
@@ -302,6 +305,8 @@ class Import:
     dll: str
     timestamp: int
     thunks: list[tuple[object, int, int]]   # (name or ordinal, hint, IAT rva)
+    #: each thunk's hint/name record RVA (None for an ordinal), in IAT order
+    records: list[int | None] = field(default_factory=list)
 
 
 def import_table(pe: Pe) -> list[Import]:
@@ -313,7 +318,7 @@ def import_table(pe: Pe) -> list[Import]:
             return out
         raw = pe.read_at(name, 64)
         dll = raw[:raw.index(b"\0")].decode("latin-1")
-        thunks = []
+        thunks, records = [], []
         table = lookup or iat
         slot = iat
         while True:
@@ -322,13 +327,15 @@ def import_table(pe: Pe) -> list[Import]:
                 break
             if entry & 0x80000000:
                 thunks.append((entry & 0xFFFF, -1, slot))
+                records.append(None)
             else:
                 record = pe.read_at(entry, 256)
                 hint = struct.unpack_from("<H", record)[0]
                 thunks.append((record[2:record.index(b"\0", 2)].decode("latin-1"), hint, slot))
+                records.append(entry)
             table += 4
             slot += 4
-        out.append(Import(dll, stamp, thunks))
+        out.append(Import(dll, stamp, thunks, records))
         rva += 20
 
 
@@ -358,6 +365,61 @@ def import_difference(expected: Pe, candidate: Pe, edits: Edits) -> tuple[int, l
             elif not zero and x[1] != y[1]:
                 rows.append(f"{a.dll}[{slot}] {x[0]}: hint {y[1]}, retail {x[1]}")
     return len(rows), rows
+
+
+def _matching_pairs(same: list[list[bool]]) -> list[tuple[int, int]]:
+    """Pair as many compatible positions as possible, in order on both sides."""
+    n, m = len(same), len(same[0]) if same else 0
+    best = [[0] * (m + 1) for _ in range(n + 1)]
+    for a in range(n - 1, -1, -1):
+        for b in range(m - 1, -1, -1):
+            best[a][b] = (best[a + 1][b + 1] + 1 if same[a][b]
+                          else max(best[a + 1][b], best[a][b + 1]))
+    matches = []
+    a = b = 0
+    while a < n and b < m:
+        if same[a][b] and best[a][b] == best[a + 1][b + 1] + 1:
+            matches.append((a, b))
+            a += 1
+            b += 1
+        elif best[a + 1][b] >= best[a][b + 1]:
+            a += 1
+        else:
+            b += 1
+    return matches
+
+
+def pull_order(imports: list[Import], edits: Edits | None = None) -> list[tuple[str, str]]:
+    """The imports by name in the order LINK loaded them: the order of their
+    hint/name records (`.idata$6` is laid out in load order), each as
+    (DLL as retail spells it, lower case; name)."""
+    spell = (lambda dll: edits.dll_names.get(dll.lower(), dll)) if edits else (lambda dll: dll)
+    named = [(record, spell(entry.dll).lower(), thunk[0])
+             for entry in imports for thunk, record in zip(entry.thunks, entry.records)
+             if record is not None]
+    return [(dll, name) for _record, dll, name in sorted(named)]
+
+
+def pull_order_difference(expected: Pe, candidate: Pe,
+                          edits: Edits) -> tuple[int, int, list[str]]:
+    """(imports in retail's pull order, retail's named imports, rows).
+
+    The IAT slot order the `imports` region compares is LINK's unstable
+    qsort over the whole load sequence (dropped imports included,
+    docs/reference/link-layout.md), so one import loaded elsewhere moves
+    slots in every DLL. The load order itself is what the objects and the
+    link line decide: this counts the imports that stand in retail's order
+    (the longest common subsequence) and lists the stretches that do not."""
+    want = pull_order(import_table(expected), edits)
+    got = pull_order(import_table(candidate), edits)
+    matches = _matching_pairs([[left == right for right in got] for left in want])
+    rows = []
+    left = right = 0
+    for i, j in [*matches, (len(want), len(got))]:
+        if i != left or j != right:
+            rows.append(f"retail #{left} {want[left:i]}, candidate #{right} {got[right:j]}")
+        left, right = i + 1, j + 1
+    return len(matches), len(want), rows
 
 
 # ------------------------------------------------------------ identities ---
@@ -1990,23 +2052,9 @@ def _align(mine: list[Contribution], pool: list[int], same: list[list[bool]],
            taken: set[int]) -> None:
     """Give `mine`, in order, the retail addresses of `pool` (in order) that
     `same` allows, as many as possible (a longest common subsequence)."""
-    n, m = len(mine), len(pool)
-    best = [[0] * (m + 1) for _ in range(n + 1)]
-    for a in range(n - 1, -1, -1):
-        for b in range(m - 1, -1, -1):
-            best[a][b] = (best[a + 1][b + 1] + 1 if same[a][b]
-                          else max(best[a + 1][b], best[a][b + 1]))
-    a = b = 0
-    while a < n and b < m:
-        if same[a][b] and best[a][b] == best[a + 1][b + 1] + 1:
-            mine[a].retail = pool[b]
-            taken.add(pool[b])
-            a += 1
-            b += 1
-        elif best[a + 1][b] >= best[a][b + 1]:
-            a += 1
-        else:
-            b += 1
+    for a, b in _matching_pairs(same):
+        mine[a].retail = pool[b]
+        taken.add(pool[b])
 
 
 def _import_table(c: Contribution) -> bool:
@@ -2282,6 +2330,8 @@ def measure(candidate_path: Path = CANDIDATE) -> Report:
     counts = raw_regions(expected, candidate)
     counts["rich"], details["rich"] = rich_difference(expected.data, candidate.data)
     counts["imports"], details["imports"] = import_difference(expected, candidate, edits)
+    counts["imports-pull"], counts["imports-pull-of"], details["imports-pull"] = \
+        pull_order_difference(expected, candidate, edits)
 
     symbols = read_map(candidate_path.with_suffix(".map"))
     from homm3.build.link import retail_line

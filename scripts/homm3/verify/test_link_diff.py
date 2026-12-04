@@ -606,6 +606,33 @@ class LinkDiffTest(unittest.TestCase):
         list(contribs.values())[1].section.characteristics = plain
         self.assertEqual(link_diff.place_between(contribs, expected, candidate), 0)
 
+    def test_pull_order_reads_the_hint_name_records_in_address_order(self):
+        # Two DLLs whose IAT order is the sort's, not the load order; an
+        # ordinal import has no record and no place in it.
+        kernel = link_diff.Import("KERNEL32.dll", 0, [("Sleep", 0, 0x10), ("GetVersion", 0, 0x14),
+                                                     (23, -1, 0x18)], [0x330, 0x300, None])
+        user = link_diff.Import("USER32.dll", 0, [("MoveWindow", 0, 0x20)], [0x310])
+        edits = _edits("import-dll-name\tKERNEL32.dll\t-\tKeRNeL32.dll\tKERNEL32.dll\tx\ty\n")
+        self.assertEqual(link_diff.pull_order([kernel, user], edits),
+                         [("kernel32.dll", "GetVersion"), ("user32.dll", "MoveWindow"),
+                          ("kernel32.dll", "Sleep")])
+
+    def test_pull_order_uses_a_longest_subsequence(self):
+        def imports(names):
+            thunks = [(name, 0, index * 4) for index, name in enumerate(names)]
+            return [link_diff.Import("game.dll", 0, thunks, list(range(len(names))))]
+
+        # A longest contiguous match can strand both C and E across B.
+        with mock.patch.object(link_diff, "import_table",
+                               side_effect=[imports("ABCDE"), imports("ACEDB")]):
+            count, total, rows = link_diff.pull_order_difference(None, None, _edits(""))
+        self.assertEqual((count, total), (3, 5))
+        self.assertEqual(rows, [
+            "retail #1 [('game.dll', 'B')], candidate #1 []",
+            "retail #3 [('game.dll', 'D')], candidate #2 []",
+            "retail #5 [], candidate #3 [('game.dll', 'D'), ('game.dll', 'B')]",
+        ])
+
     def test_a_unique_string_literal_is_placed_by_its_bytes(self):
         # Two literals only a non-exact function reads, a table, and a
         # literal whose bytes retail holds twice.
