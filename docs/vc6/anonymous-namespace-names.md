@@ -157,3 +157,40 @@ presented as the checkout under `C:\Dev\Heroes 3 Exp 2\`, and the clock of
 both stands at 2000-09-01T00:00:00Z, which is not retail's. Their names are
 therefore not retail's either (no image byte holds them); they are the same
 in every checkout and compile.
+
+### What retail's order of such statics can and cannot confirm
+
+Retail's `.bss` order of a unit's anonymous-namespace statics is evidence
+about the path and the compile second together, never about the path
+alone: the order follows the decorated names, and those hold both (the path
+as spelled, and the number drawn from the second and the path's CRC).
+
+Measured 2026-12-04 on the editors' units that have an anonymous namespace
+and no proven row (they are compiled from the tree spelling at the frozen
+second). Each was compiled under three spellings of its source and linked;
+`homm3 --image <image> verify link-diff --detail bss-layout` counts the
+symbols of an object's `.bss` that retail orders differently.
+
+| Spelling | Map editor: artifact, creaturetype, herodefs, spelldefs, rmg | Campaign editor: artifact, creaturetype, herodefs, spelldefs, Player, GameResource, PrimarySkillTraits, SkillMasteryTraits |
+| --- | --- | --- |
+| the tree's, flat (`...\src\artifact.cpp`, `...\src\editor\Player.cpp`) | 5/6, 3/4, 7/8, 3/4, 14/16 | 6/7, 3/4, 7/8, 3/4, 1/4, 2/3, 2/3, 1/3 |
+| the tree's, in project folders (`...\src\Game\artifact.cpp`, `...\src\Editor\rmg.cpp`) | 5/6, 3/4, 7/8, 2/4, 14/16 | 6/7, 3/4, 7/8, 1/4, 3/4, 2/3, 2/3, 2/3 |
+| retail's directories, tree file names (`Game\artifact.cpp`, `Editor\rmg.cpp`, `CampaignEditor\Player.cpp`) | 5/6, 0/4, 7/8, 2/4, 14/16 | 6/7, 3/4, 7/8, 3/4, 1/4, 2/3, 2/3, 2/3 |
+| retail's directories, original-cased names (`Game\Artifact.cpp`, `Game\CreatureType.cpp`, `Game\HeroDefs.cpp`, `Game\SpellDefs.cpp`, `Editor\Player.cpp`) | 5/6, 3/4, 7/8, 3/4, 14/16 | 6/7, 3/4, 7/8, 3/4, 1/4, 2/3, 2/3, 2/3 |
+
+Every spelling gives another pseudo-random order, none retail's, and the
+differences between them are one to three symbols either way. The one unit
+that comes out in retail's order (the map editor's `creaturetype` under
+`Game\creaturetype.cpp`, four statics) does not under the same spelling in
+the campaign editor, whose retail object was compiled at another second:
+chance, not confirmation. The gated regions do not see any of this:
+uninitialized data has no bytes, so `data`, `data-unplaced` and
+`bss-conflicts` are the same under all four spellings (map editor 18, 4, 0;
+campaign editor 0, 0, 0), as are `code-order`, `code-exact` and
+`code-unplaced`.
+
+So a candidate path for such a unit cannot be tested without its second.
+Recovering both from the order would be a search over the numbers a second
+can give (about 2^30) at one compile each, and nothing short of an image
+string holding the name (the 32 proven rows) fixes the second. The spelling
+of these units is therefore a convention, and the tree's is used.
