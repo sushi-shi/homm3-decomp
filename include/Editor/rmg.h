@@ -1506,6 +1506,18 @@ public:
     // expanded placeGuard copies, where
     // retail refuses this lookup but expands the cell's objects.size():
     // their nested budgets are 42..52 in retail, 54..107 here.
+    // Mac scales the column and the row index separately and adds the base
+    // last (addObject 0x242708..0x24271c: mulli x,44; mulli rows,44; add;
+    // add), which CodeWarrior emits only for
+    // `m_mapItems + point.m_x + (z * height + y) * width` (over the 194 rmg
+    // and Voronoi pairs 46 gain aligned instructions, stack offsets masked,
+    // and 3 lose; the index forms and `m_mapItems + rows + x` do not). That
+    // spelling leaves both retained Windows bodies byte-identical but costs
+    // cb 55, not 53: the game's connectZones (floodShipyardWater's nested
+    // lookup has budget 53) and floodWaterZoneDistances (the helper's
+    // position insert: 62 against 64) lose their exact state (96.86, 94.24);
+    // the editor is unchanged. Not adopted until those two budgets are
+    // explained.
     VA(0x005378E0, 0x27)
     VA_AT(h3maped, 0x0049eb6d, 0x20)
     TRmgMapItem* getMapItem(TRmgMapPosition point)

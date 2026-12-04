@@ -6253,12 +6253,14 @@ void type_random_map_generator::createWaterZoneIsland(const TRmgZoneBounds& boun
 // as each shorter distance is accepted, without testing terrain or objects.
 // Explicit 2/3 cost branches and public pop_back restore the 0x50 frame and
 // cost-addition order. Changing both costs to int is byte-identical, so
-// retain the original unsigned declarations. A copied TRmgPoint direction
-// matches retail reading both components before the current-position values;
-// references, pointers and reversed scalar additions do not. The seed
-// appends use push_back directly. Mac 0x2410ec..0x241124 copies the full
-// position and planar offset before forming a distinct result, matching the
-// canonical by-value operator+.
+// retain the original unsigned declarations. Retail reads both direction
+// components before the current-position values: operator+'s by-value
+// offset is that copy. Mac 0x2410ec..0x241124 copies the table entry once,
+// with the full position, before forming a distinct result; a named offset
+// ahead of the sum added a second copy there (CodeWarrior 216 instructions
+// against 212 without it; retail 214) and is byte-identical in both
+// Windows images, so the sum takes the entry directly. The seed appends
+// use push_back directly.
 // The neighbour bounds read through getX()/getY(), as in the identical
 // tests of addObject and the river floods (Mac reads y through the
 // neighbour's address in both). The four free accessor sites leave the
@@ -6280,8 +6282,7 @@ void type_random_map_generator::floodWaterZoneDistances(TRmgMapPosition position
         positions.pop_back();
         unsigned currentCost = m_map.getMapItem(position)->m_movement.m_zonePathCost;
         for (int direction = 0; direction < RMG_DIRECTION_COUNT; ++direction) {
-            TRmgPoint offset = g_rmgDirections[direction];
-            TRmgMapPosition next = position + offset;
+            TRmgMapPosition next = position + g_rmgDirections[direction];
             if (next.getX() < 0 || next.getX() >= m_map.getWidth()
                 || next.getY() < 0 || next.getY() >= m_map.getHeight())
                 continue;
@@ -6651,6 +6652,15 @@ void type_random_map_generator::repairWaterZoneBorders()
 // agreeing (not adopted: no evidence for that site). !positions.empty()
 // leaves 1256 (costs 69), byte-identical. Residual after it: the this/object
 // spills and the step-cost/direction slots.
+// Mac frame order is positions, costs, currentPosition, nextPosition, then
+// the step cost (0x98, 0x8c, 0x80, 0x74, 0x70): nextPosition is declared
+// ahead of the cost, which CodeWarrior reproduces with nextPosition declared
+// beside currentPosition and assigned in the loop. That form is
+// byte-identical in both Windows images and is not adopted without a
+// Windows reason. Mac compares the step cost with the cell's distance
+// unsigned (cmplw, 0x242960) and with costs[middle] signed (0x242998), as
+// both Windows images do; CodeWarrior promotes the 16-bit field and compares
+// signed, so one side is unsigned in the original by a spelling not found.
 VA(0x005402A0, 0x32A)
 MAC_ADDRESS(0x24260c, 0x434) // anchor-vtable + generator/map layouts; retail-only
 void type_random_map_generator::addObject(type_object* object, TRmgMapPosition position)
@@ -10269,8 +10279,27 @@ void type_random_map_generator::markRiverOutletTargets()
 // in the slot (0x1ac) that later holds the popped and drawn position, and
 // 0x24db88/0x24dbc0 read the level map's plane and the painter's start from
 // it: one position variable serves both roles.
-// Mac 0x24d9b0..0x24d9dc expands the generator bounds query on the
-// translated position before the tile lookup.
+// Mac 0x24d9b0..0x24d9dc tests the translated position's bounds before the
+// tile lookup with a branch per comparison (x read once, y through the
+// position's address), as createRiverToJoin's and addObject's in-place
+// accessor tests compile. With contains() CodeWarrior materialises the
+// partial results (li 1 / clrlwi.) and emits 718 instructions against
+// retail's 704; the in-place test gives 702. Not adopted: the in-place
+// form measures game 86.34 (caller cb 1616; contains()'s 74 no longer
+// charged), editor unchanged, so contains() stays until the budget below is
+// explained.
+// Game inline state with contains() (cb 1560, 2026-12-04): the call
+// sequence differs from retail in two decisions only. type_object's
+// constructor must expand clearPlacementMarks (nested budget 51 against cb
+// 52) and the delta's operator+ must refuse the position constructor (50
+// against 48); the step's already refuses it (47). Replay: with B the
+// depth-1 budget at the type_object constructor and n the depth-1 sites
+// left there, both hold only for n <= 14 and 96 + 52n <= B < 156 + 48n
+// (now n = 19, B = 1069; in-place bounds B = 1206). Retail therefore spends
+// about 290 more before the delta (430 with the Mac bounds form) and has
+// at least five fewer depth-1 sites after it. unsigned nextCost (Mac
+// compares it unsigned, 0x24da8c) adds two tuples and flips the step's
+// constructor (84.77).
 // The delta and the step follow Mac 0x24dd44..0x24de24: both translations
 // copy their by-value operator+ operands and store the sum into
 // nextPosition's slot (0x188), the delta before addObject reads it, and the
