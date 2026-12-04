@@ -1213,7 +1213,7 @@ void PollRemote()
     if (gbGameOver || !gbRemoteOn || !g_dPlay)
         return;
 
-    if (g_currentPlayer && g_currentPlayer->IsLocalHuman()) {
+    if (gpCurPlayer && gpCurPlayer->IsLocalHuman()) {
         if (lastActiveUpdate == 0) {
             lastActiveUpdate = GameTime::Get();
         } else if (GameTime::ElapsedSince(lastActiveUpdate)
@@ -2058,7 +2058,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
     }
 
     g_netLocalGamePos = gpGame->GetLocalPlayerGamePos();
-    g_currentPlayer = &gpGame->player[g_netLocalGamePos];
+    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
     giCurPlayerBit = 1 << g_netLocalGamePos;
 
     g_playerTurn = g_netLocalGamePos;
@@ -2102,7 +2102,7 @@ void HandlePlayerDead(int deadGuy, unsigned char showMsg)
 
         if (deadGuy == g_playerTurn) {
             int nextPlayer = GetNextHumanPlayer(deadGuy);
-            g_currentPlayer = &gpGame->player[nextPlayer];
+            gpCurPlayer = &gpGame->player[nextPlayer];
             g_netLocalGamePos = nextPlayer;
             g_playerTurn = nextPlayer;
         }
@@ -2668,7 +2668,7 @@ DC_ADDRESS(0x11f090, 0x78)
 MAC_ADDRESS(0x21570c, 0xac)
 bool CTurnDuration::IsExpired()
 {
-    if ((!g_currentPlayer || g_currentPlayer->IsLocalHuman())
+    if ((!gpCurPlayer || gpCurPlayer->IsLocalHuman())
             && IsOn()
             && m_pauseTime <= 0) {
         if (m_turnStartTime > 0
@@ -2698,9 +2698,9 @@ void CTurnDuration::CheckForWarning()
         return;
     if (m_lastWarned == 0)
         return;
-    if (g_currentPlayer == NULL)
+    if (gpCurPlayer == NULL)
         return;
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         return;
     if (m_pauseTime > 0)
         return;

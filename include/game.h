@@ -947,7 +947,7 @@ class game;
 // player's record). Names provisional. 2,264 dir32 references
 // image-wide make gpGame the central object.
 extern game* gpGame;
-extern playerData* g_currentPlayer;
+extern playerData* gpCurPlayer;
 
 // The game record. GetWorldMapData hands out the embedded map record at
 // +0x1fb70.
@@ -1641,7 +1641,7 @@ public:
     DC_ADDRESS(0x002f18, 0xc)
     int GetCurrHeroId()
     {
-        return g_currentPlayer->m_currHeroId;
+        return gpCurPlayer->m_currHeroId;
     }
 
     VA(0x0042ba30, 0x24)  // hd-crossbuild + exact body/callers x5
@@ -1669,7 +1669,7 @@ public:
 
     // Original: game::GetCurrTownId; game.h:1024
     DC_ADDRESS(0x01ff98, 0x14)
-    int GetCurrTownId() { return g_currentPlayer->currTown; }
+    int GetCurrTownId() { return gpCurPlayer->currTown; }
     bool TownAlreadyBuiltOn(int id) const;
 
     // DC `game::GetTownName` (?GetTownName@game@@QBAPBDH@Z), inline-only. DC

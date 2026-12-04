@@ -356,7 +356,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
             TCreatureType stateType = s.m_type;
             if (!gpGame->isBaseCreature(stateType)) {
                 s.m_state = UPGRADE_STATE_NONE;
-            } else if (CanAfford(s.m_cost, g_currentPlayer->resources)) {
+            } else if (CanAfford(s.m_cost, gpCurPlayer->resources)) {
                 s.m_state = UPGRADE_STATE_AFFORDABLE;
             } else {
                 s.m_state = UPGRADE_STATE_TOO_EXPENSIVE;
@@ -427,7 +427,7 @@ void THillFortWindow::Recalculate(unsigned char DrawDimmedButtons)
         }
     }
 
-    if (CanAfford(totalCost, g_currentPlayer->resources) && upgradeAllValid)
+    if (CanAfford(totalCost, gpCurPlayer->resources) && upgradeAllValid)
         UpgradeAllButtonState = UPGRADE_STATE_AFFORDABLE;
     else if (allUpgraded)
         UpgradeAllButtonState = UPGRADE_STATE_NONE;
@@ -463,7 +463,7 @@ void THillFortWindow::UpgradeSlot(int which, unsigned char show_message)
 
                 gpGame->GetCurrHero()->heroArmy.m_armies[which] = upgraded;
                 for (int i = 0; i < NUM_RESOURCES; i++)
-                    g_currentPlayer->resources[i] -= slot[which].m_cost[i];
+                    gpCurPlayer->resources[i] -= slot[which].m_cost[i];
             }
         }
         break;

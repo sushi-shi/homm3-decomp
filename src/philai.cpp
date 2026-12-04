@@ -209,7 +209,7 @@ DC_ADDRESS(0x10d518, 0x62)
 MAC_ADDRESS(0x13d688, 0x9c)
 static void IncrementHourGlass()
 {
-    int numHeroes = g_currentPlayer->numHeroes;
+    int numHeroes = gpCurPlayer->numHeroes;
     ++iCurHourGlassPhase;
     if (numHeroes == philAI::ONE_ACTIVE_HERO) {
         ++iCurHourGlassPhase;
@@ -293,7 +293,7 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
                 difference[resource] =
                     (upgradeCost[resource] - baseCost[resource]) * amount;
                 if (difference[resource]
-                        > g_currentPlayer->resources[resource])
+                        > gpCurPlayer->resources[resource])
                     break;
             }
 
@@ -301,7 +301,7 @@ static void upgrade_creatures(hero* current_hero, const town* current_town)
                 continue;
 
             for (int debitResource = 0; debitResource < NUM_RESOURCES; ++debitResource)
-                g_currentPlayer->resources[debitResource] -=
+                gpCurPlayer->resources[debitResource] -=
                     difference[debitResource];
             current_hero->heroArmy.armies[slot] = upgrade;
         }
@@ -327,7 +327,7 @@ static long get_artifact_purchase_value(
         static_cast<double>(AI_get_value_of_artifact(
             artifactItem, g_netLocalGamePos))
         - static_cast<double>(price)
-            * g_currentPlayer->ai.resource_value[resource]);
+            * gpCurPlayer->ai.resource_value[resource]);
     if (value < 0)
         value = 0;
     return value;
@@ -358,7 +358,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
             if (artifact_list[i] != eArtifactNone) {
                 long value = get_artifact_purchase_value(
                     artifact_list[i], market_count,
-                    g_currentPlayer->resources);
+                    gpCurPlayer->resources);
                 if (value > bestValue) {
                     bestValue = value;
                     bestArtifact = i;
@@ -369,7 +369,7 @@ static void buy_artifacts(hero* current_hero, TArtifact* artifact_list,
         if (bestArtifact >= 0) {
             long price = get_artifact_purchase_price(
                 artifact_list[bestArtifact], market_count, &resource);
-            g_currentPlayer->resources[resource] -= price;
+            gpCurPlayer->resources[resource] -= price;
 
             current_hero->GiveArtifact(artifact_list[bestArtifact], 1, 1);
             artifact_list[bestArtifact] = eArtifactNone;
@@ -401,7 +401,7 @@ static long value_of_black_market(const hero* current_hero,
     long value = 0;
     for (int artifact = 0; artifact < 7; ++artifact)
         value += get_artifact_purchase_value(
-            market.artifacts[artifact], 5, g_currentPlayer->resources);
+            market.artifacts[artifact], 5, gpCurPlayer->resources);
     return value;
 }
 
@@ -490,7 +490,7 @@ static void visit_war_factory(hero* current_hero, TArtifact engine)
         TCreatureType creature = siege_artifact_to_creature(engine);
         const int* costs = akCreatureTypeTraits[creature].cost;
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
-            g_currentPlayer->resources[resource] -= costs[resource];
+            gpCurPlayer->resources[resource] -= costs[resource];
 
         type_artifact artifact(engine);
         current_hero->GiveArtifact(artifact, 1, 1);
@@ -721,8 +721,8 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
             & giCurPlayerBit)) {
         AI_player[g_netLocalGamePos].reset_magus_hut_value();
         explore_mode = false;
-        for (int i = 0; i < g_currentPlayer->numHeroes; ++i)
-            gpGame->GetHero(g_currentPlayer->heroes[i])->IsSleeping = 0;
+        for (int i = 0; i < gpCurPlayer->numHeroes; ++i)
+            gpGame->GetHero(gpCurPlayer->heroes[i])->IsSleeping = 0;
     }
 }
 
@@ -802,7 +802,7 @@ static void move_all_heroes(long player_id, long* danger_zones)
 {
     unsigned char isLastHero = 0;
     bool exploreMode = true;
-    if (!gpGame->sSetup.difficulty || !g_currentPlayer->numTowns)
+    if (!gpGame->sSetup.difficulty || !gpCurPlayer->numTowns)
         exploreMode = false;
     hero* currentHero;
     while ((currentHero = DetermineHeroToMove(player_id, &isLastHero)) != NULL) {
@@ -988,7 +988,7 @@ static inline int ValueOfBlackBox(const hero* current_hero, NewmapCell* cell)
     }
 
     value += blackBox->Artifacts.size()
-        * g_currentPlayer->ai.turnValueOfAvgArtifact;
+        * gpCurPlayer->ai.turnValueOfAvgArtifact;
 
     if (current_hero->IsWieldingArtifact(
             eArtifactSpellbook)) {
@@ -1036,7 +1036,7 @@ static long value_of_bank(const hero* current_hero, NewmapCell* cell)
             * akCreatureTypeTraits[bank.reward_creature].AI_value;
 
     value = bank.artifacts.size()
-        * g_currentPlayer->ai.turnValueOfAvgArtifact + value;
+        * gpCurPlayer->ai.turnValueOfAvgArtifact + value;
     return value;
 }
 
@@ -1262,7 +1262,7 @@ static long value_of_hill_fort(const hero* current_hero,
                                       long move_cost)
 {
     int funds[NUM_RESOURCES];
-    memcpy(funds, g_currentPlayer->resources, sizeof(funds));
+    memcpy(funds, gpCurPlayer->resources, sizeof(funds));
     long cost[NUM_RESOURCES];
     long value = 0;
 
@@ -1390,7 +1390,7 @@ static int ValueOfSkeleton(const hero* current_hero, NewmapCell* cell)
     const ExtraInfoUnion* info = static_cast<const ExtraInfoUnion*>(
         static_cast<const void*>(cell));
     unsigned long visited = 1UL << info->GetItemId();
-    if (g_currentPlayer->DeadGuyFlags & visited)
+    if (gpCurPlayer->DeadGuyFlags & visited)
         return 0;
 
     playerData* player = current_hero->get_player();
@@ -1425,14 +1425,14 @@ static long get_artifact_purchase_price(TArtifact artifact, long marketCount,
         / fArtifactEfficency[marketCount]);
     long bestPrice = price;
     long bestValue = static_cast<long>(static_cast<double>(price)
-        * g_currentPlayer->ai.resource_value[GOLD]);
+        * gpCurPlayer->ai.resource_value[GOLD]);
 
     for (int i = WOOD; i < GOLD; i++) {
         EGameResource resource = H3_ENUM_DECODE(EGameResource, i);
         long amount = price * 2 / get_market_value(resource);
-        if (amount <= g_currentPlayer->resources[i]) {
+        if (amount <= gpCurPlayer->resources[i]) {
             long value = static_cast<long>(static_cast<double>(amount)
-                * g_currentPlayer->ai.resource_value[i]);
+                * gpCurPlayer->ai.resource_value[i]);
             if (value <= bestValue) {
                 bestValue = value;
                 bestPrice = amount;
@@ -1738,7 +1738,7 @@ void AI_visit_university(hero* currentHero, type_university* university)
 {
     if (currentHero->numSSs >= kNumSecSkillsPerHero)
         return;
-    if (g_currentPlayer->resources[GOLD] < 2000)
+    if (gpCurPlayer->resources[GOLD] < 2000)
         return;
 
     const THeroClassTraits& traits = akHeroClassTraits[currentHero->hero_class];
@@ -1762,8 +1762,8 @@ void AI_visit_university(hero* currentHero, type_university* university)
         if (bestSkill == -1)
             return;
         currentHero->GiveSS(bestSkill, 1);
-        g_currentPlayer->resources[GOLD] -= 2000;
-    } while (g_currentPlayer->resources[GOLD] >= 2000);
+        gpCurPlayer->resources[GOLD] -= 2000;
+    } while (gpCurPlayer->resources[GOLD] >= 2000);
 }
 
 VA(0x00524fc0, 0x156)
@@ -1804,10 +1804,10 @@ static long value_of_war_factory(const hero* current_hero,
     const int* costs = akCreatureTypeTraits[creature].cost;
     long resourceCost = 0;
     for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
-        if (g_currentPlayer->resources[resource] < costs[resource])
+        if (gpCurPlayer->resources[resource] < costs[resource])
             return 0;
         resourceCost += costs[resource]
-            * g_currentPlayer->ai.resource_value[resource];
+            * gpCurPlayer->ai.resource_value[resource];
     }
 
     if (move_cost <= 500)
@@ -1822,7 +1822,7 @@ DC_ADDRESS(0x10e334, 0xc2)
 MAC_ADDRESS(0x13f784, 0x158)
 void consider_garrisoning(hero* current_hero, town* current_town)
 {
-    if (g_currentPlayer->numHeroes < 2
+    if (gpCurPlayer->numHeroes < 2
         || !gpGame->sSetup.difficulty
         || current_town->threatening_heroes > 0)
         return;
@@ -1943,10 +1943,10 @@ static void buy_artifacts(hero* current_hero, town* current_town)
         return;
 
     long marketCount = 0;
-    for (long townIndex = 0; townIndex < g_currentPlayer->numTowns;
+    for (long townIndex = 0; townIndex < gpCurPlayer->numTowns;
          ++townIndex) {
         town* ownedTown = gpGame->GetTown(
-            g_currentPlayer->towns[townIndex]);
+            gpCurPlayer->towns[townIndex]);
         if (ownedTown->HasBuilding(MARKETPLACE_ID, true))
             ++marketCount;
     }
@@ -1963,7 +1963,7 @@ static void buy_artifacts(hero* current_hero, town* current_town)
         long funds[NUM_RESOURCES];
         for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
             funds[resource] =
-                g_currentPlayer->resources[resource] - costs[resource];
+                gpCurPlayer->resources[resource] - costs[resource];
             if (funds[resource] < 0)
                 return;
         }
@@ -1991,7 +1991,7 @@ static long valueOfUniversity(const hero* currentHero,
 {
     if (currentHero->numSSs >= kNumSecSkillsPerHero)
         return 0;
-    if (mustPay && g_currentPlayer->resources[GOLD] < 2000)
+    if (mustPay && gpCurPlayer->resources[GOLD] < 2000)
         return 0;
 
     const THeroClassTraits* traits =
@@ -2038,7 +2038,7 @@ static void buy_siege_engine(hero* current_hero, town* current_town,
         return;
 
     for (int resource = 0; resource < NUM_RESOURCES; ++resource) {
-        if (g_currentPlayer->resources[resource] < costs[resource])
+        if (gpCurPlayer->resources[resource] < costs[resource])
             return;
     }
 
@@ -2046,14 +2046,14 @@ static void buy_siege_engine(hero* current_hero, town* current_town,
         if (!current_town->buy_building(building))
             return;
         for (int checkResource = 0; checkResource < NUM_RESOURCES; ++checkResource) {
-            if (g_currentPlayer->resources[checkResource]
+            if (gpCurPlayer->resources[checkResource]
                     < costs[checkResource])
                 return;
         }
     }
 
     for (int costResource = 0; costResource < NUM_RESOURCES; ++costResource)
-        g_currentPlayer->resources[costResource] -= costs[costResource];
+        gpCurPlayer->resources[costResource] -= costs[costResource];
 
     current_hero->GiveArtifact(type_artifact(engine), 1, 1);
 }
@@ -2592,9 +2592,9 @@ void philAI::GetTurnAIVars(int whichPlayer)
     iSandAnim = 0;
 
     for (int heroIndex = 0;
-         heroIndex < g_currentPlayer->numHeroes; ++heroIndex) {
+         heroIndex < gpCurPlayer->numHeroes; ++heroIndex) {
         AI_set_hero_bonuses(
-            gpGame->GetHero(g_currentPlayer->heroes[heroIndex]));
+            gpGame->GetHero(gpCurPlayer->heroes[heroIndex]));
     }
 
     long artifactCount = 0;
@@ -2614,7 +2614,7 @@ void philAI::GetTurnAIVars(int whichPlayer)
     // reload ahead of the divisor's conversion, as in CombatMonsterEvent,
     // ResetBoltAngle and get_frenzy_value. It is not a developer spelling.
     double numerator;
-    g_currentPlayer->ai.turnValueOfAvgArtifact =
+    gpCurPlayer->ai.turnValueOfAvgArtifact =
         static_cast<float>((numerator = static_cast<double>(totalArtifactValue))
                            / static_cast<double>(artifactCount));
 
@@ -2658,7 +2658,7 @@ void AI_PurchaseCreatures(hero* current_hero, generator* current_generator)
             eArtifactAngelicAlliance);
     purchaser.do_purchase(&current_hero->heroArmy,
                           current_hero->GetMorale(NULL, false, true), NULL,
-                          g_currentPlayer->resources, true,
+                          gpCurPlayer->resources, true,
                           hasAngelicAlliance);
 }
 
@@ -2684,13 +2684,13 @@ void AI_visit_hill_fort(hero* current_hero)
 
         int resource;
         for (resource = 0; resource <= GOLD; resource++) {
-            if (cost[resource] > g_currentPlayer->resources[resource])
+            if (cost[resource] > gpCurPlayer->resources[resource])
                 break;
         }
 
         if (resource > GOLD) {
             for (resource = 0; resource <= GOLD; resource++)
-                g_currentPlayer->resources[resource] -= cost[resource];
+                gpCurPlayer->resources[resource] -= cost[resource];
             current_hero->heroArmy.armies[i] = upgrade;
         }
     }
@@ -2755,7 +2755,7 @@ void AI_RecruitRefugees(hero* currentHero, TCreatureType type, short* number)
             eArtifactAngelicAlliance);
     purchaser.do_purchase(&currentHero->heroArmy,
                           currentHero->GetMorale(NULL, false, true), NULL,
-                          g_currentPlayer->resources, true,
+                          gpCurPlayer->resources, true,
                           hasAngelicAlliance);
 }
 
@@ -2921,7 +2921,7 @@ static int ValueOfGenerator(const hero* current_hero, int x, int y, int z, Newma
     long purchaseValue = purchaser.get_purchase_value(
         &current_hero->heroArmy,
         current_hero->GetMorale(NULL, false, true), NULL,
-        g_currentPlayer->resources, hasAngelicAlliance);
+        gpCurPlayer->resources, hasAngelicAlliance);
 
     if (move_cost >= 400
         && currentGenerator.get_owner() == g_netLocalGamePos
@@ -3130,7 +3130,7 @@ DC_ADDRESS(0x111ea4, 0xae)
 MAC_ADDRESS(0x144320, 0xa0)
 static int ValueOfPrison(NewmapCell* cell, playerData* player)
 {
-    if (g_currentPlayer->numHeroes >= playerData::HERO_SLOT_COUNT)
+    if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT)
         return 0;
     hero& prisoner = gpGame->heroPool[cell->m_extraInfo];
     long armyValue = prisoner.heroArmy.get_AI_value();
@@ -3231,7 +3231,7 @@ static long value_of_recruiting(const hero* current_hero, TCreatureType creature
     return purchaser.get_purchase_value(
         &current_hero->heroArmy,
         current_hero->GetMorale(NULL, false, true), NULL,
-        g_currentPlayer->resources, hasAngelicAlliance);
+        gpCurPlayer->resources, hasAngelicAlliance);
 }
 
 VA(0x0052a7c0, 0xa8)
@@ -3431,7 +3431,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
         }
     }
 
-    if (g_currentPlayer->numHeroes > 1 && gpGame->sSetup.difficulty > 0
+    if (gpCurPlayer->numHeroes > 1 && gpGame->sSetup.difficulty > 0
         && (!garrisonHero
             || garrisonHero->get_primary_skill_total() * 5 / 4
                    < const_cast<hero*>(current_hero)
@@ -3506,7 +3506,7 @@ long valueOfTownVisitBonuses(const hero* currentHero, town* currentTown)
     if (currentTown->HasBuilding(MAGE_GUILD_ID, true)) {
         if (!currentHero->IsWieldingArtifact(
                 eArtifactSpellbook)) {
-            if (g_currentPlayer->resources[GOLD] >= 500)
+            if (gpCurPlayer->resources[GOLD] >= 500)
                 value += 1000;
         } else {
             for (int level = 0;
@@ -3617,12 +3617,12 @@ static int ValueOfTree(const hero* current_hero, NewmapCell* cell)
     if (cell->PlayerKnowsCell(current_hero->playerOwner)) {
         switch (cell->GetTreePrice()) {
         case const_tree_wants_gold:
-            if (g_currentPlayer->resources[GOLD] < 2000)
+            if (gpCurPlayer->resources[GOLD] < 2000)
                 return 0;
             return static_cast<int>(levelValue
                 - player->ai.resource_value[GOLD] * 2000.0);
         case const_tree_wants_gems:
-            if (g_currentPlayer->resources[GEMS] < 10)
+            if (gpCurPlayer->resources[GEMS] < 10)
                 return 0;
             return static_cast<int>(levelValue
                 - player->ai.resource_value[GEMS] * 10.0);
@@ -3650,7 +3650,7 @@ static int value_of_wagon(NewmapCell* cell, long player_id)
     int resourcePart =
         gpGame->player[player_id].ai.average_resource_value * 7 / 4;
     return static_cast<int>(
-        g_currentPlayer->ai.turnValueOfAvgArtifact * 2.0f / 5.0f
+        gpCurPlayer->ai.turnValueOfAvgArtifact * 2.0f / 5.0f
         + static_cast<float>(resourcePart));
 }
 
@@ -3986,7 +3986,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
         if (const_cast<hero*>(current_hero)
                 ->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
-        return static_cast<int>(g_currentPlayer->ai.turnValueOfAvgArtifact);
+        return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
     case WATER_WHEEL:
         if (cell->PlayerKnowsCell(g_netLocalGamePos))
             return static_cast<long>(
@@ -4000,7 +4000,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
         if (cell->PlayerKnowsCell(g_netLocalGamePos)
             && cell->get_windmill_amount() == 0)
             return 0;
-        return g_currentPlayer->ai.average_resource_value * 9 / 2;
+        return gpCurPlayer->ai.average_resource_value * 9 / 2;
     case WITCH_HUT:
         return value_of_witch_hut(current_hero, cell);
     }
@@ -4085,7 +4085,7 @@ void AI_join_decision(hero* current_hero, TCreatureType creature,
             eArtifactAngelicAlliance);
     purchaser.do_purchase(&current_hero->heroArmy,
                           current_hero->GetMorale(NULL, false, false), NULL,
-                          g_currentPlayer->resources, false,
+                          gpCurPlayer->resources, false,
                           hasAngelicAlliance);
 }
 

@@ -769,8 +769,8 @@ TBottomViewKingdom::TBottomViewKingdom(heroWindow* parent)
     int townCount[4];
     memset(townCount, 0, sizeof(townCount));
 
-    for (i = 0; i < g_currentPlayer->numTowns; i++) {
-        town* which = gpGame->GetTown(g_currentPlayer->towns[i]);
+    for (i = 0; i < gpCurPlayer->numTowns; i++) {
+        town* which = gpGame->GetTown(gpCurPlayer->towns[i]);
         if (which->HasBuilding(HALL_CAPITOL_ID, true))
             townCount[3]++;
         else if (which->HasBuilding(HALL_CITY_ID, true))
@@ -881,12 +881,12 @@ TBottomViewEnemyTurn::TBottomViewEnemyTurn(heroWindow* parent)
             m_mobility[i] = sum_mobility(i);
     }
 
-    if (g_currentPlayer->IsHuman()) {
+    if (gpCurPlayer->IsHuman()) {
         Widgets.push_back(new textWidget(0, 20, 176, 31,
             (*g_generalText)[GENERAL_TEXT_CURRENT_PLAYER_IS], "medfont.fnt", font::PRIMARY,
             -1, font::CENTER_JUSTIFIED, 0, 8));
         Widgets.push_back(new textWidget(0, 123, 176, 31,
-            g_currentPlayer->cName, "medfont.fnt", font::PRIMARY,
+            gpCurPlayer->cName, "medfont.fnt", font::PRIMARY,
             -1, font::CENTER_JUSTIFIED, 0, 8));
     }
 
@@ -942,7 +942,7 @@ void TBottomViewEnemyTurn::animate()
         m_crest->SetIconFrame(g_netLocalGamePos);
         m_crest->Draw();
         m_crest->force_update();
-        if (g_currentPlayer->IsHuman()) {
+        if (gpCurPlayer->IsHuman()) {
             m_hourGlass->set_visible(false);
             m_sand->set_visible(false);
             return;
@@ -953,13 +953,13 @@ void TBottomViewEnemyTurn::animate()
         m_step = 0;
     }
 
-    if (g_currentPlayer->IsHuman())
+    if (gpCurPlayer->IsHuman())
         return;
 
     int movePointsLeft = 0;
-    for (int i = 0; i < g_currentPlayer->numHeroes; i++)
+    for (int i = 0; i < gpCurPlayer->numHeroes; i++)
         movePointsLeft +=
-            gpGame->GetHero(g_currentPlayer->heroes[i])->currMobility;
+            gpGame->GetHero(gpCurPlayer->heroes[i])->currMobility;
 
     int total = m_mobility[g_netLocalGamePos];
     if (movePointsLeft > total)

@@ -157,7 +157,7 @@ Mac 41.4% to 96.8%. Every step was a source fact visible in the Mac code:
 
 1. `pieces.erase(it);` discards the result.
 2. The redundant `team >= 0 &&` goes; `IsHumanTeam` already guards.
-3. `!g_currentPlayer || playerDisabled[...]` is one guard.
+3. `!gpCurPlayer || playerDisabled[...]` is one guard.
 4. The combination search sits inside `if (comboIdx != -1) { … }`.
 5. `components.test(i)` and `h->hasArtifact(i)` are tested directly, with no
    local variables.

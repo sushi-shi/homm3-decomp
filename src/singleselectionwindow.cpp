@@ -6937,7 +6937,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
 
     ShowProgressBar();
     g_netLocalGamePos = msg->m_from;
-    g_currentPlayer = &gpGame->player[g_netLocalGamePos];
+    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
     UpdatePlayerPositions(false);
 
     int returnValue = gpGame->ReceiveSaveGame(

@@ -250,7 +250,7 @@ int TTownGateWindow::WindowHandler(message& msg)
             if (msg.codeY >= TOWN_0_ID && msg.codeY <= TOWN_8_ID) {
                 g_townGateWindow->selectedTown =
                     g_townGateWindow->topTown + msg.codeY - TOWN_0_ID;
-                if (g_currentPlayer->IsLocalHuman())
+                if (gpCurPlayer->IsLocalHuman())
                     GetWidget(DIALOG_RETURN_OK)->enable(1);
                 g_townGateWindow->UpdateTownLocators();
             }

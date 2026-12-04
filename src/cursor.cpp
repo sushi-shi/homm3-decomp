@@ -251,7 +251,7 @@ int advManager::GetMoveShowIt(hero* currHero, int direction)
     int xInc = normalDirTable[direction].m_x;
     int yInc = normalDirTable[direction].m_y;
 
-    if ((g_currentPlayer->IsLocalHuman()
+    if ((gpCurPlayer->IsLocalHuman()
          || !gConfig.BlackoutComputer)
         && (MapExtraPosAndAdjacentsSet(currHero->mapX, currHero->mapY,
                                        currHero->mapZ, giCurWatchPlayerBit)
@@ -287,7 +287,7 @@ NewmapCell* advManager::end_move_hero(hero* curr, NewmapCell* returnCell, bool b
         }
     }
 
-    if (g_currentPlayer->IsLocalHuman())
+    if (gpCurPlayer->IsLocalHuman())
         SetNoDialogMenus(1);
     return returnCell;
 }
@@ -338,7 +338,7 @@ void advManager::animate_move(hero* curr, int direction, int xInc, int yInc)
 
     if (bShowIt) {
         int speedIndex;
-        speedIndex = gConfig.walkSpeed[g_currentPlayer->IsLocalHuman()];
+        speedIndex = gConfig.walkSpeed[gpCurPlayer->IsLocalHuman()];
 
         map_origin.x = curr->mapX - 9;
         map_origin.y = curr->mapY - 8;
@@ -412,7 +412,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
     int origY;
     boat* oldBoat;
 
-    if (g_currentPlayer->IsLocalHuman())
+    if (gpCurPlayer->IsLocalHuman())
         SetNoDialogMenus(0);
 
     gbHitEvent = 0;
@@ -601,7 +601,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
     gbForceCompleteDraw = 1;
     if (gbRemoteOn && !gbFollowPlayerMode
-        && !g_currentPlayer->IsLocalHuman() && bIsRemoteMove) {
+        && !gpCurPlayer->IsLocalHuman() && bIsRemoteMove) {
         curr->mapX += xInc;
         curr->mapY += yInc;
         if (enteredBoat)
@@ -665,7 +665,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
         switch (eventCell->type) {
         case GARRISON:
             if (curr->get_target() != trigger_point
-                && g_currentPlayer->IsHuman()
+                && gpCurPlayer->IsHuman()
                 && gpGame->OnSameTeam(
                     g_netLocalGamePos,
                     gpGame->GetGarrison(eventCell->m_extraInfo)->playerOwner))
@@ -674,7 +674,7 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
 
         case BORDER_GATE:
             if (curr->get_target() != trigger_point
-                && g_currentPlayer->IsHuman())
+                && gpCurPlayer->IsHuman())
                 returnCell = NULL;
             break;
 
@@ -742,7 +742,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
         NewmapCell* monsterCell = GetCell(monster);
         GetCell(curr->get_location());
         DoEventWanderingMonster(monsterCell, curr, monster,
-                                g_currentPlayer->IsLocalHuman()
+                                gpCurPlayer->IsLocalHuman()
                                     && !gbGoSolo);
         *bFoughtBattle = 1;
     }

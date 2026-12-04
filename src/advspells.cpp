@@ -608,10 +608,10 @@ void advManager::TeleportTo(hero* who, type_point destination,
 
     SAMPLE2 teleportSample;
     teleportSample.playSample = NULL;
-    if (draw_changes || g_currentPlayer->IsLocalHuman()) {
+    if (draw_changes || gpCurPlayer->IsLocalHuman()) {
         teleportSample = LoadPlaySample(sample_name);
         CompleteDraw(false);
-        if (draw_changes && !g_currentPlayer->IsLocalHuman()) {
+        if (draw_changes && !gpCurPlayer->IsLocalHuman()) {
             if ((gConfig.BlackoutComputer == 0
                  && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
                                                giCurWatchPlayerBit))
@@ -628,7 +628,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
         HideRoute(1, 1, 1);
 
     if (!bIsRemoteMove) {
-        if (bShowIt || g_currentPlayer->IsLocalHuman()) {
+        if (bShowIt || gpCurPlayer->IsLocalHuman()) {
             // The map view is 19x17 cells, so the origin lands nine left
             // and eight up from the arrival square.
             map_origin.x = destination.x - 9;
@@ -647,7 +647,7 @@ void advManager::TeleportTo(hero* who, type_point destination,
                           g_netLocalGamePos, who->GetVisibility(),
                           bIsRemoteMove);
 
-    if ((bShowIt || g_currentPlayer->IsLocalHuman())
+    if ((bShowIt || gpCurPlayer->IsLocalHuman())
         && !bIsRemoteMove) {
         if (bShowIt) {
             gpWindowManager->SaveFizzleSourceX(8, 8, 0x250, 0x220);

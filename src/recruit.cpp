@@ -427,7 +427,7 @@ int recruitUnit::Open(int newPriority)
     g_recruitWindow->m_acceptButton->enable(0);
 
     GetMonsterCost(monsterType, resCost);
-    if (*numAvail == 0 || g_currentPlayer->resources[GOLD] < resCost[GOLD]) {
+    if (*numAvail == 0 || gpCurPlayer->resources[GOLD] < resCost[GOLD]) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
     }
@@ -441,7 +441,7 @@ int recruitUnit::Open(int newPriority)
     strcpy(cMgrName,
         DATA_COMPGEN(0x00682a18, recruitManagerName, "recruitManager"));
 
-    if (gbRemoteOn && !g_currentPlayer->IsLocalHuman()) {
+    if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
     }
@@ -575,9 +575,9 @@ void recruitUnit::Update(bool new_monster, long slot)
     msg.m_extraText = gText;
     g_recruitWindow->BroadcastMessage(msg);
 
-    long maxGold = g_currentPlayer->resources[GOLD] / goldPerTroop;
+    long maxGold = gpCurPlayer->resources[GOLD] / goldPerTroop;
     if (altResource != -1) {
-        int byResource = g_currentPlayer->resources[altResource] / resourcesPerTroop;
+        int byResource = gpCurPlayer->resources[altResource] / resourcesPerTroop;
         maxAvail = maxGold < byResource ? maxGold : byResource;
     } else {
         maxAvail = maxGold;
@@ -586,7 +586,7 @@ void recruitUnit::Update(bool new_monster, long slot)
         maxAvail = *numAvail;
     numberToBuy = min(numberToBuy, maxAvail);
 
-    if (gbRemoteOn && !g_currentPlayer->IsLocalHuman()) {
+    if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()) {
         g_recruitWindow->m_acceptButton->enable(0);
         g_recruitWindow->m_maximumButton->enable(0);
         g_recruitWindow->m_quantitySlider->enable(0);
@@ -945,10 +945,10 @@ int recruitUnit::Main(message& msg)
                     break;
                 }
 
-                g_currentPlayer->resources[GOLD] -=
+                gpCurPlayer->resources[GOLD] -=
                     goldPerTroop * numberToBuy;
                 if (altResource != -1)
-                    g_currentPlayer->resources[altResource] -=
+                    gpCurPlayer->resources[altResource] -=
                         resourcesPerTroop * numberToBuy;
                 *numAvail -= static_cast<short>(numberToBuy);
                 numberToBuy = 0;

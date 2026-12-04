@@ -751,7 +751,7 @@ void town::SwapHeroes()
 
     std::swap(currentTown->garrisonHero, currentTown->occupyingHero);
 
-    int rosterIndex = g_currentPlayer->FindHero(visitingHero->id);
+    int rosterIndex = gpCurPlayer->FindHero(visitingHero->id);
     gpGame->record_hide_hero(visitingHero, visitingHero->playerOwner, 0);
     visitingHero->restore_cell();
 
@@ -760,13 +760,13 @@ void town::SwapHeroes()
         SendMapChange(&hideHero);
     }
 
-    for (int i = rosterIndex; i < g_currentPlayer->numHeroes - 1; ++i)
-        g_currentPlayer->heroes[i] = g_currentPlayer->heroes[i + 1];
-    --g_currentPlayer->numHeroes;
-    g_currentPlayer->heroes[g_currentPlayer->numHeroes] = eHeroNone;
+    for (int i = rosterIndex; i < gpCurPlayer->numHeroes - 1; ++i)
+        gpCurPlayer->heroes[i] = gpCurPlayer->heroes[i + 1];
+    --gpCurPlayer->numHeroes;
+    gpCurPlayer->heroes[gpCurPlayer->numHeroes] = eHeroNone;
 
-    if (g_currentPlayer->m_currHeroId == visitingHero->id) {
-        g_currentPlayer->m_currHeroId = -1;
+    if (gpCurPlayer->m_currHeroId == visitingHero->id) {
+        gpCurPlayer->m_currHeroId = -1;
         if (g_netLocalGamePos == visitingHero->playerOwner) {
             gpAdvManager->cursorVisible = 0;
             gpAdvManager->bCurHeroMobile = 0;
@@ -1385,7 +1385,7 @@ static void show_building_rewards(const town* this_town,
     }
     text = format_string(g_generalText->GetText(GENERAL_TEXT_EVENT_BUILDINGS_FORMAT),
                          this_town->m_name.c_str(), text.c_str());
-    if (g_currentPlayer->IsLocalHuman()
+    if (gpCurPlayer->IsLocalHuman()
         && g_netLocalGamePos == this_town->playerOwner)
         extended_dialog(text.c_str(), rewards, -1, -1, 0);
     rewards.clear();
@@ -1416,7 +1416,7 @@ static void show_creature_rewards(const town* this_town,
     long firstCount = rewards[0].qualifier >> 16;
     msg = format_string(g_generalText->GetText(GENERAL_TEXT_EVENT_CREATURES_FORMAT),
                          firstCount, msg.c_str(), this_town->m_name.c_str());
-    if (g_currentPlayer->IsLocalHuman()
+    if (gpCurPlayer->IsLocalHuman()
         && g_netLocalGamePos == this_town->playerOwner)
         extended_dialog(msg.c_str(), rewards, -1, -1, 0);
     rewards.clear();

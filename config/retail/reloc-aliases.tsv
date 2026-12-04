@@ -1,7 +1,7 @@
 # MANUALLY MANAGED - vostok --reloc-alias-manifest (schema: src/reloc_alias_manifest.rs @ 1393e24).
 # Reviewed rows only; site_rva may be `*`; exact rows must declare occurrences=1.
 function_rva	target_rva	site_rva	owner	addend	occurrences
-0x00003bf0	0x0029ccb0	0x00003bfb	?g_currentPlayer@@3PAVplayerData@@A	0x0	1
+0x00003bf0	0x0029ccb0	0x00003bfb	?gpCurPlayer@@3PAVplayerData@@A	0x0	1
 0x0001a2e0	0x00299268	0x0001a2e1	?gpAdvManager@@3PAVadvManager@@A	0x0	1
 0x00031360	0x00260518	0x000313c3	?hero_limits@@3PAHA	0x0	1
 0x00031360	0x0026052c	0x0003141e	?global_limits@@3PAHA	0x0	1

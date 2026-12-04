@@ -755,7 +755,7 @@ line-by-line read. Comments only:
   for a large map is frame 10 at both the full and the far scale (frame 8
   is never selected); `QuickInfo` reads the four per-player visit masks
   (dead guy, lean-to, magic spring, mystical garden) from
-  `g_currentPlayer` where `SetRolloverText` reads the local player's, and
+  `gpCurPlayer` where `SetRolloverText` reads the local player's, and
   its lean-to line uses the rollover's format.
 - `DrawHeroPart`: `HeroCellY`/`HeroCellX` are the Dreamcast names; Y holds
   the column and X the row.
@@ -798,7 +798,7 @@ in `SetupPuzzlePieces` is untouched.
   negative count on load.
   `setup_shipyards` bounds y by `MAP_WIDTH` and x by `MAP_HEIGHT`
   (square maps). Quirks: `playerData::NextTown` reads
-  `g_currentPlayer`'s selected town; `SavedGameHeader::Save` writes its 32
+  `gpCurPlayer`'s selected town; `SavedGameHeader::Save` writes its 32
   reserved bytes and the file-name buffer's tail uninitialised.
 - Notes: `applySavedGameHeader`'s note had a sentence cut in the middle;
   the hourglass note described a second global that is not there;

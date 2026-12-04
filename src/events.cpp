@@ -2248,14 +2248,14 @@ static void exchange_spells(hero* first_hero, hero* second_hero)
                 if (!second_hero->is_in_spellbook(spell)
                     && akSpellTraits[spell].m_level <= secondSpellLevel) {
                     second_hero->AddSpell(spell);
-                    if (g_currentPlayer->IsLocalHuman())
+                    if (gpCurPlayer->IsLocalHuman())
                         spellsTaught.push_back(spell);
                 }
             } else if (second_hero->is_in_spellbook(spell)) {
                 if (!first_hero->is_in_spellbook(spell)
                     && akSpellTraits[spell].m_level <= firstSpellLevel) {
                     first_hero->AddSpell(spell);
-                    if (g_currentPlayer->IsLocalHuman())
+                    if (gpCurPlayer->IsLocalHuman())
                         spellsLearned.push_back(spell);
                 }
             }
@@ -2346,7 +2346,7 @@ void advManager::DoEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
             NormalDialog((*g_adventureEventText)[ADV_EVENT_TEXT_LEAN_TO_EMPTY],
                          NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0,
                          -1, 0);
-        g_currentPlayer->LeanToFlags |= 1 << itemId;
+        gpCurPlayer->LeanToFlags |= 1 << itemId;
     } else {
         int resource = cell->GetLeanToResource();
         if (humanPlayer)
@@ -2355,7 +2355,7 @@ void advManager::DoEventLeanTo(hero* currentHero, ExtraInfoUnion* cell,
                          -1, 0, -1, 0);
         currentHero->GiveResource(resource, amount);
         cell->SetLeanTo(itemId, 0, 0);
-        g_currentPlayer->LeanToFlags |= 1 << itemId;
+        gpCurPlayer->LeanToFlags |= 1 << itemId;
     }
 }
 
@@ -2413,7 +2413,7 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
 
     game* g = gpGame;
     g->SetInfoFlag(MagicSchoolInfo, g_netLocalGamePos);
-    if (g_currentPlayer->resources[GOLD] < 1000) {
+    if (gpCurPlayer->resources[GOLD] < 1000) {
         if (human_player)
             NormalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_MAGIC_SCHOOL_NO_GOLD],
@@ -2447,7 +2447,7 @@ void advManager::DoEventMagicSchool(hero* current_hero, NewmapCell* cell,
 
     current_hero->AdjustPrimarySkill(skill, 1);
     current_hero->MagicSchoolFlags |= 1 << cell->m_extraInfo;
-    g_currentPlayer->resources[GOLD] -= 1000;
+    gpCurPlayer->resources[GOLD] -= 1000;
 }
 
 VA(0x004a3590, 0x19C)
@@ -2459,7 +2459,7 @@ void advManager::DoEventMagicSpring(hero* currentHero, ExtraInfoUnion* cell,
     game* g = gpGame;
     g->SetInfoFlag(MagicSpringInfo, g_netLocalGamePos);
     short itemId = cell->GetItemId();
-    g_currentPlayer->MagicSpringFlags |= 1 << itemId;
+    gpCurPlayer->MagicSpringFlags |= 1 << itemId;
 
     if (!cell->MagicSpringIsFull()) {
         if (humanPlayer)
@@ -2622,7 +2622,7 @@ void advManager::DoEventMysticalGarden(hero* currentHero, ExtraInfoUnion* cell,
     // GetItemId call follows GiveResource on the reward path instead.
     short itemId = cell->GetItemId();
     EGameResource resource = cell->GetGardenResource();
-    g_currentPlayer->MysticalGardenFlags |= 1 << itemId;
+    gpCurPlayer->MysticalGardenFlags |= 1 << itemId;
 
     if (!cell->GardenIsFull()) {
         if (humanPlayer)
@@ -2708,7 +2708,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
         return;
     }
 
-    if (g_currentPlayer->numHeroes >= playerData::HERO_SLOT_COUNT) {
+    if (gpCurPlayer->numHeroes >= playerData::HERO_SLOT_COUNT) {
         if (human_player)
             NormalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_PRISON_HERO_LIMIT],
@@ -2734,9 +2734,9 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     prisoner->playerOwner = current_hero->playerOwner;
     gpGame->heroAllocInfo[heroID] = current_hero->playerOwner;
     gpGame->m_heroPoolMap[heroID][current_hero->playerOwner] = true;
-    g_currentPlayer->heroes[g_currentPlayer->numHeroes] =
+    gpCurPlayer->heroes[gpCurPlayer->numHeroes] =
         static_cast<THeroID>(heroID);
-    ++g_currentPlayer->numHeroes;
+    ++gpCurPlayer->numHeroes;
     prisoner->mapX = point.x;
     prisoner->mapY = point.y;
     prisoner->mapZ = point.z;
@@ -3160,7 +3160,7 @@ void advManager::DoEventSkeleton(hero* currentHero, ExtraInfoUnion* cell,
                          -1, 0);
     }
 
-    g_currentPlayer->DeadGuyFlags |= 1 << cell->GetItemId();
+    gpCurPlayer->DeadGuyFlags |= 1 << cell->GetItemId();
 }
 
 VA(0x004a5610, 0x346)
@@ -3561,7 +3561,7 @@ void advManager::DoEventTreeOfKnowledge(hero* currentHero,
                 -1, 0);
         break;
     case const_tree_wants_gold:
-        if (g_currentPlayer->resources[GOLD] < 2000) {
+        if (gpCurPlayer->resources[GOLD] < 2000) {
             if (humanPlayer)
                 NormalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_NO_GOLD],
@@ -3579,10 +3579,10 @@ void advManager::DoEventTreeOfKnowledge(hero* currentHero,
                                                     experience)) {
             return;
         }
-        g_currentPlayer->resources[GOLD] -= 2000;
+        gpCurPlayer->resources[GOLD] -= 2000;
         break;
     case const_tree_wants_gems:
-        if (g_currentPlayer->resources[GEMS] < 10) {
+        if (gpCurPlayer->resources[GEMS] < 10) {
             if (humanPlayer)
                 NormalDialog(
                     (*g_adventureEventText)[ADV_EVENT_TEXT_TREE_OF_KNOWLEDGE_NO_GEMS],
@@ -3600,7 +3600,7 @@ void advManager::DoEventTreeOfKnowledge(hero* currentHero,
                                                     experience)) {
             return;
         }
-        g_currentPlayer->resources[GEMS] -= 10;
+        gpCurPlayer->resources[GEMS] -= 10;
         break;
     }
 
@@ -4039,7 +4039,7 @@ void advManager::DoEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
 
     game* g = gpGame;
     g->SetInfoFlag(WarSchoolInfo, g_netLocalGamePos);
-    if (g_currentPlayer->resources[GOLD] < 1000) {
+    if (gpCurPlayer->resources[GOLD] < 1000) {
         if (humanPlayer)
             NormalDialog(
                 (*g_adventureEventText)[ADV_EVENT_TEXT_WAR_SCHOOL_NO_GOLD],
@@ -4076,7 +4076,7 @@ void advManager::DoEventWarSchool(hero* currentHero, ExtraInfoUnion* cell,
 
     currentHero->AdjustPrimarySkill(whichStat, 1);
     currentHero->WarSchoolFlags |= 1 << cell->m_value;
-    g_currentPlayer->resources[GOLD] -= 1000;
+    gpCurPlayer->resources[GOLD] -= 1000;
 }
 
 // The two guards on the AI arm are what the prompt replaces: it declines
@@ -4470,7 +4470,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
                 break;
             }
-            if (g_currentPlayer->resources[GOLD] < 1000) {
+            if (gpCurPlayer->resources[GOLD] < 1000) {
                 NormalDialog((*g_adventureEventText)[
                                  ADV_EVENT_TEXT_CARTOGRAPHER_NO_GOLD],
                              1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4495,7 +4495,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             }
             if (gpWindowManager->dialogReturn != DIALOG_RETURN_ACCEPT)
                 break;
-            g_currentPlayer->resources[GOLD] += -1000;
+            gpCurPlayer->resources[GOLD] += -1000;
             gpGame->MakeTerrainVisible(
                 g_netLocalGamePos,
                 gpGame->cartographerMask[cell->objectIndex]);
@@ -5105,7 +5105,7 @@ void advManager::HeroSwap(hero* leftHero, hero* rightHero)
         MemError();
 
     if (gbRemoteOn
-        && g_currentPlayer->IsLocalHuman()
+        && gpCurPlayer->IsLocalHuman()
         && gpGame->IsHuman(rightHero->playerOwner)
         && rightHero->playerOwner != leftHero->playerOwner)
     {
@@ -6382,7 +6382,7 @@ combatFinished:
 
     bShowIt = saveShowIt;
     g_netLocalGamePos = savePlayer;
-    if (!g_currentPlayer->IsHuman()) {
+    if (!gpCurPlayer->IsHuman()) {
         if (!gbRemoteOn)
             gpGame->ShowComputerScreen();
         gpGame->TurnOnAIMusic();

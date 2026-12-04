@@ -297,7 +297,7 @@ are image VAs; scores are CUR from full builds.
 
 ### Tried and dropped
 
-- **DoCombat, Loki only:** a discarded `g_currentPlayer->isLocalHuman()` call
+- **DoCombat, Loki only:** a discarded `gpCurPlayer->isLocalHuman()` call
   after the right hero's `CheckLevel` (0x080f9c3a). DC has none; adding it
   gives 92.59.
 - **`CAdventurMapChatEdit::SendChat` (0x4022e0), 77.17.** Loki's body

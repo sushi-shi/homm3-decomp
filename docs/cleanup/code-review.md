@@ -442,7 +442,7 @@ only by these enumerator renames; its CUR held.
 | `hero.cpp` | `fill_n(m_backpack, 64, ...)` keeps 64 | `fill_n` deduces the enum type of `HERO_BACKPACK_CAPACITY` and VC6 rejects `--` on it |
 | `hero.cpp` `GiveArtifact` | raw NormalDialog type 2/8, `m_owner < 8` beside `< NUM_PLAYERS` | FLAGGED lever, untouched |
 | `hero.cpp` handle_artifact_click/handle_backpack_click | `getGameVersion() >= 2` | inlined into the non-exact WindowHandler |
-| `hero.cpp` | `GiveResource`'s `gpGame->isHuman(m_owner);` and CheckLevel's `g_currentPlayer->isLocalHuman();` discard their results | retail shape |
+| `hero.cpp` | `GiveResource`'s `gpGame->isHuman(m_owner);` and CheckLevel's `gpCurPlayer->isLocalHuman();` discard their results | retail shape |
 | `mapcell.cpp` `TTimedEvent::Save/Load` | literal widths 1/2 | Load's `MAC_ABSTRACTION_FROM` pins its token hash; the pair stays symmetric |
 | `mapcell.cpp` | `is_diggable` `m_flags0011 & 0x40` is `m_passable`; `get_special_terrain` `m_cellFlags & 0x1000` is `m_isTrigger` read as a word | the masked spellings are the retail shape (header note) |
 | `mapcell.cpp` | treasure/black-box index packing into `m_extraInfo` is hand-coded bit arithmetic (caps 4000/400); event extra-info masks; lighthouse mine type 100 (also hero's `MineTypesOwned(owner, 100)`) | no named view or constant |

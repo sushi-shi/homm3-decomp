@@ -573,7 +573,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(oracleCode)) {
         cheatUsed = true;
-        g_currentPlayer->extraPuzzlePieces = 0x30;
+        gpCurPlayer->extraPuzzlePieces = 0x30;
         gpAdvManager->ViewPuzzle();
     } else if (code.compare(whatIsTheMatrixCode)) {
         cheatUsed = true;
@@ -593,7 +593,7 @@ static void CheckAdvCheatCode(std::string& chatString)
     } else if (code.compare(theConstructCode)) {
         cheatUsed = true;
         for (int resource = 0; resource < NUM_RESOURCES; resource++)
-            g_currentPlayer->resources[resource] +=
+            gpCurPlayer->resources[resource] +=
                 resource == GOLD ? 100000 : 100;
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     } else if (code.compare(bluePillCode)) {
@@ -1256,7 +1256,7 @@ void TAdventureMapWindow::UpdateSleepButton(const hero* thisHero)
     unsigned char enabled = 0;
     if (thisHero)
         enabled = 1;
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         enabled = 0;
 
     BroadcastMessage(MESSAGE_WIDGET,
@@ -1270,7 +1270,7 @@ MAC_ADDRESS(0x003944, 0x94)
 void TAdventureMapWindow::UpdateSpellButton(const hero* this_hero)
 {
     unsigned char enabled = 0;
-    if (g_currentPlayer->IsLocalHuman() && this_hero) {
+    if (gpCurPlayer->IsLocalHuman() && this_hero) {
         if (this_hero->playerOwner < 0)
             return;
         enabled = 1;

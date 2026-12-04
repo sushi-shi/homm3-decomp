@@ -67,7 +67,7 @@ static void set_player(char new_player)
         gpAdvManager->DeactivateCurrHero(false);
     }
     g_netLocalGamePos = new_player;
-    g_currentPlayer = &gpGame->player[new_player];
+    gpCurPlayer = &gpGame->player[new_player];
     giCurPlayerBit = 1 << new_player;
 }
 
@@ -165,7 +165,7 @@ void type_record_move_hero::replay(bool draw)
 {
     set_player(m_playerId);
 
-    if (g_currentPlayer->m_currHeroId != m_currentHero->id
+    if (gpCurPlayer->m_currHeroId != m_currentHero->id
         || !gpAdvManager->bCurHeroMobile) {
         gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
     }
@@ -736,7 +736,7 @@ void type_record_hide_hero::replay(bool draw)
 
     if (!m_townGarrison) {
         if (g_netLocalGamePos == m_prevOwner) {
-            if (g_currentPlayer->m_currHeroId != m_currentHero->id
+            if (gpCurPlayer->m_currHeroId != m_currentHero->id
                 || !gpAdvManager->bCurHeroMobile) {
                 gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
             }
@@ -845,7 +845,7 @@ void type_record_show_hero::replay(bool draw)
 
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
                  & giCurWatchPlayerBit)) {
-        if (g_currentPlayer->m_currHeroId != m_currentHero->id
+        if (gpCurPlayer->m_currHeroId != m_currentHero->id
             || !gpAdvManager->bCurHeroMobile) {
             gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
         }
@@ -1301,7 +1301,7 @@ MAC_ADDRESS(0x0c2ca4, 0x2f4)
 void game::play_recorded_events()
 {
     int savedPlayer = g_netLocalGamePos;
-    playerData* actingPlayer = g_currentPlayer;
+    playerData* actingPlayer = gpCurPlayer;
 
     town* currTown;
     hero* currHero = gpGame->GetCurrHero();

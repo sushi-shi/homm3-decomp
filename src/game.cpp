@@ -93,7 +93,7 @@ DATA(0x00677a54) const char* g_townCapitolObjectDefs[kNumTownTypes] = { "AVCcasz
 // gArtifactSpritePrefix and saveBuffer.
 DATA(0x006972b8) int gbGameOver = 0;
 
-DATA(0x0069ccb0) playerData* g_currentPlayer;
+DATA(0x0069ccb0) playerData* gpCurPlayer;
 DATA(0x0069cca8) int g_netLocalGamePos;
 
 DATA(0x0069fbf8) int ArtifactGoldResource[8];
@@ -1604,13 +1604,13 @@ DC_ADDRESS(0x0a5e0c, 0xa4)
 MAC_ADDRESS(0x0cd774, 0x94)
 int playerData::NextTown()
 {
-    // Retail quirk: the selected town is g_currentPlayer's, not this
+    // Retail quirk: the selected town is gpCurPlayer's, not this
     // player's.
     if (numTowns > 0) {
-        if (g_currentPlayer->currTown == -1)
+        if (gpCurPlayer->currTown == -1)
             return towns[0];
         for (int i = 0; i < numTowns; i++) {
-            if (g_currentPlayer->currTown == towns[i])
+            if (gpCurPlayer->currTown == towns[i])
                 return towns[(i + 1) % numTowns];
         }
     }
@@ -2917,7 +2917,7 @@ int game::Load(TAbstractFile* infile)
         return -1;
 
     gpAdvManager->bCurHeroMobile = 0;
-    g_currentPlayer = &gpGame->player[g_netLocalGamePos];
+    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
     giCurPlayerBit = 1 << g_netLocalGamePos;
     if (!gbRemoteOn)
         giCurWatchPlayer = g_netLocalGamePos;
@@ -3943,7 +3943,7 @@ void game::SetupFirstPlayer()
     }
 
     g_netLocalGamePos = startingPos;
-    g_currentPlayer = &player[startingPos];
+    gpCurPlayer = &player[startingPos];
     giCurPlayerBit = static_cast<unsigned char>(1 << startingPos);
 
     int localPlayer = GetLocalPlayerGamePos();
@@ -6827,7 +6827,7 @@ void game::ViewArmy(armyGroup& group, int iarmy, const hero* this_hero,
             long upgradeCost[NUM_RESOURCES];
             get_upgrade_cost(armyType, upgradeToType, numTroops, upgradeCost);
             for (int i = 0; i < NUM_RESOURCES; i++)
-                g_currentPlayer->resources[i] -= upgradeCost[i];
+                gpCurPlayer->resources[i] -= upgradeCost[i];
             group.m_armies[iarmy] = upgradeToType;
             break;
         }
@@ -6904,16 +6904,16 @@ void game::NextPlayer()
     giCurPlayerSave = g_netLocalGamePos;
 
     for (i = 0; i < 2; ++i) {
-        int recruitId = g_currentPlayer->recruits[i];
+        int recruitId = gpCurPlayer->recruits[i];
         if (recruitId != -1)
             heroPool[recruitId].flags &= ~hero::HERO_FLAG_FLED_TO_TAVERN;
     }
 
-    if (g_currentPlayer->IsLocalHuman())
+    if (gpCurPlayer->IsLocalHuman())
         g_turnDuration.Clear();
     iCurHourGlassPhase = 0;
 
-    if (g_currentPlayer->IsLocalHuman() && gConfig.AutoSave) {
+    if (gpCurPlayer->IsLocalHuman() && gConfig.AutoSave) {
         humans = 0;
         for (i = 0; i < kNumPlayers; ++i) {
             if (!playerDead[i] && IsHuman(i))
@@ -6982,10 +6982,10 @@ void game::NextPlayer()
         }
     }
 
-    g_currentPlayer = &gpGame->player[g_netLocalGamePos];
+    gpCurPlayer = &gpGame->player[g_netLocalGamePos];
     giCurPlayerBit = 1 << g_netLocalGamePos;
 
-    if (gbRemoteOn && !g_currentPlayer->IsHuman()) {
+    if (gbRemoteOn && !gpCurPlayer->IsHuman()) {
         CTurnUpdateMsg msg(g_netLocalGamePos);
         TransmitRemoteData(&msg, NET_MESSAGE_RECIPIENT_ALL, false, true);
     }
@@ -7010,7 +7010,7 @@ void game::NextPlayer()
         }
     }
 
-    if (!g_currentPlayer->IsLocalHuman()) {
+    if (!gpCurPlayer->IsLocalHuman()) {
         gpMouseManager->SetPointer(2, mouseManager::DEFAULT_SET);
         gpAdvManager->HideRoute(1, 0, 1);
         TurnOnAIMusic();
@@ -7036,7 +7036,7 @@ void game::NextPlayer()
             if (!save && gbPlayerDrop) {
                 g_netLocalGamePos = giCurPlayerSave;
                 gbPlayerDrop = 0;
-                g_currentPlayer = &gpGame->player[g_netLocalGamePos];
+                gpCurPlayer = &gpGame->player[g_netLocalGamePos];
                 giCurPlayerBit = 1 << g_netLocalGamePos;
                 NextPlayer();
                 return;
@@ -7055,20 +7055,20 @@ void game::NextPlayer()
             char textBuffer[256];
             sprintf(textBuffer, (*g_generalText)[
                         GENERAL_TEXT_PLAYER_TURN_FORMAT],
-                    g_currentPlayer->GetName());
+                    gpCurPlayer->GetName());
             WaitForPlayer(textBuffer, g_netLocalGamePos);
         }
 
-        if (g_currentPlayer->IsLocalHuman()
-            || (gbRemoteOn && g_currentPlayer->IsHuman())) {
+        if (gpCurPlayer->IsLocalHuman()
+            || (gbRemoteOn && gpCurPlayer->IsHuman())) {
             CancelComputerScreen();
         }
     }
 
-    if (g_currentPlayer->IsLocalHuman())
+    if (gpCurPlayer->IsLocalHuman())
         g_turnDuration.Start();
     DoNewTurn();
-    if (g_currentPlayer->IsLocalHuman())
+    if (gpCurPlayer->IsLocalHuman())
         gpAdvManager->ForceNewHover();
 }
 
@@ -8398,9 +8398,9 @@ void game::ShowComputerScreen()
 {
     setComputerScreenWidgetsEnabled(0);
 
-    if (gConfig.BlackoutComputer && !g_currentPlayer->IsHuman()) {
-        unsigned char iSavegbThisNetHumanPlayer = g_currentPlayer->IsLocalHuman();
-        g_currentPlayer->isLocal = 1;
+    if (gConfig.BlackoutComputer && !gpCurPlayer->IsHuman()) {
+        unsigned char iSavegbThisNetHumanPlayer = gpCurPlayer->IsLocalHuman();
+        gpCurPlayer->isLocal = 1;
         gbAllBlack = 1;
         gpAdvManager->CompleteDraw(true);
         gpAdvManager->advWindow->UpdateHeroLocators(-1, true, false);
@@ -8410,7 +8410,7 @@ void game::ShowComputerScreen()
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
         gpAdvManager->UpdateScreen(0, 1);
         gbAllBlack = 0;
-        g_currentPlayer->isLocal = iSavegbThisNetHumanPlayer;
+        gpCurPlayer->isLocal = iSavegbThisNetHumanPlayer;
     } else {
         gpAdvManager->advWindow->UpdateHeroLocators(-1, true, false);
         gpAdvManager->advWindow->UpdateTownLocators(-1, true, false);
@@ -8423,7 +8423,7 @@ void game::ShowComputerScreen()
             0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
     }
 
-    if (!g_currentPlayer->IsHuman())
+    if (!gpCurPlayer->IsHuman())
         ShowHeroesLogo();
 }
 
@@ -8470,7 +8470,7 @@ void game::WaitForPlayer(char* cText, int iPlayer)
 
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
     gbAllBlack = 1;
-    if (g_currentPlayer->IsLocalHuman())
+    if (gpCurPlayer->IsLocalHuman())
         gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, 9999999);
     else
         gpAdvManager->OverrideBottomView(advManager::BVTYPE_NONE, 9999999);
@@ -9390,12 +9390,12 @@ void game::DoNewTurn()
     char sample[13];
     char temp[50];
 
-    if (!g_currentPlayer->IsHuman()) {
+    if (!gpCurPlayer->IsHuman()) {
         CheckForTimeEvent();
         CheckForTownEvent();
         return;
     }
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         return;
 
     sMapHeader.m_lossCondition.CheckForTimeLimitExpired();
@@ -9405,7 +9405,7 @@ void game::DoNewTurn()
     CheckForTimeEvent();
     CheckForTownEvent();
 
-    if (g_currentPlayer->IsLocalHuman())
+    if (gpCurPlayer->IsLocalHuman())
         gpSoundManager->m_playSounds = 1;
     gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
     gpAdvManager->SetInitialMapOrigin();
@@ -9415,28 +9415,28 @@ void game::DoNewTurn()
     gpWindowManager->UpdateScreen(
         0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
 
-    if (g_currentPlayer->iDeathCountDown >= 0) {
-        if (g_currentPlayer->iDeathCountDown == 1) {
+    if (gpCurPlayer->iDeathCountDown >= 0) {
+        if (gpCurPlayer->iDeathCountDown == 1) {
             sprintf(gText, cNewTurn[1],
-                    g_currentPlayer->GetName());
+                    gpCurPlayer->GetName());
         } else {
             sprintf(gText, cNewTurn[0],
-                    g_currentPlayer->GetName(),
-                    g_currentPlayer->iDeathCountDown);
+                    gpCurPlayer->GetName(),
+                    gpCurPlayer->iDeathCountDown);
         }
 
-        if (g_currentPlayer->IsLocalHuman()) {
+        if (gpCurPlayer->IsLocalHuman()) {
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_COLOR, g_netLocalGamePos, -1, 0, -1, 0, -1, 0);
         }
     }
 
     gpAdvManager->DeactivateCurrHero(false);
-    newHero = g_currentPlayer->NextHero();
+    newHero = gpCurPlayer->NextHero();
     if (newHero >= 0) {
         gpAdvManager->SetHeroContext(newHero, 0, false, true);
-    } else if (g_currentPlayer->numTowns > 0) {
-        gpAdvManager->SetTownContext(g_currentPlayer->towns[0], false, true);
+    } else if (gpCurPlayer->numTowns > 0) {
+        gpAdvManager->SetTownContext(gpCurPlayer->towns[0], false, true);
     }
     gpAdvManager->CheckDimNextHeroBut();
 
@@ -9837,7 +9837,7 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
         }
     }
 
-    if (g_currentPlayer->IsLocalHuman()) {
+    if (gpCurPlayer->IsLocalHuman()) {
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
         extended_dialog(thisEvent->Message.c_str(), rewards, -1, -1, 0);
 
@@ -9848,8 +9848,8 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
                     == g_campaignPopulationEventCampaign
                 && sCampaign.iCurMap
                     == g_campaignPopulationEventScenario) {
-                for (i = 0; i < g_currentPlayer->numTowns; ++i) {
-                    town* currentTown = GetTown(g_currentPlayer->towns[i]);
+                for (i = 0; i < gpCurPlayer->numTowns; ++i) {
+                    town* currentTown = GetTown(gpCurPlayer->towns[i]);
                     for (j = 0; j < 4; ++j) {
                         currentTown->population[j]
                             = currentTown->population[j] / 2;

@@ -345,7 +345,7 @@ TViewArmyWindow::TViewArmyWindow(armyGroup* group, int iarmy,
         get_upgrade_cost(ArmyType,
                          TCreatureType(upgrade), ArmySize, cost);
         for (int i = 0; i < NUM_RESOURCES; i++) {
-            if (g_currentPlayer->resources[i] < cost[i]) {
+            if (gpCurPlayer->resources[i] < cost[i]) {
                 WidgetSetStatus(UPGRADE_ID, widget::WIDGET_DIMMED);
                 break;
             }
@@ -472,7 +472,7 @@ void TViewArmyWindow::DoModal()
     glTimers[GLOBAL_ADVENTURE_ANIMATION_TIMER_SLOT] =
         GameTime::Get() + VIEW_ARMY_DELAY;
 
-    if (!g_currentPlayer->IsLocalHuman()) {
+    if (!gpCurPlayer->IsLocalHuman()) {
         widget* action = GetWidget(UPGRADE_ID);
         if (action)
             action->enable(0);

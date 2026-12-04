@@ -3341,7 +3341,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         NewmapCell* mapCell = gpAdvManager->GetCell(*cell);
         if (!mapCell->is_trigger
             && ((GetMapExtra(*cell) & giCurPlayerBit)
-                || g_currentPlayer->numTowns == 0))
+                || gpCurPlayer->numTowns == 0))
             continue;
         if (!current_hero->is_in_patrol_radius(*cell))
             continue;
@@ -3376,7 +3376,7 @@ static long find_all_destinations(hero* current_hero, searchArray* search_array,
         if (hiring_hero)
             point.move_cost = 10000;
         if (!(GetMapExtra(point) & giCurPlayerBit)
-            && g_currentPlayer->numTowns > 0) {
+            && gpCurPlayer->numTowns > 0) {
             if (explore_mode) {
                 point.value = 100000;
             } else {
@@ -3456,8 +3456,8 @@ static long mark_destinations(hero* current_hero, long max_distance,
     search_array->get_cell(
         type_point(current_hero->mapX, current_hero->mapY, current_hero->mapZ), false);
 
-    for (int i = 0; i < g_currentPlayer->numHeroes; ++i) {
-        int heroId = g_currentPlayer->heroes[i];
+    for (int i = 0; i < gpCurPlayer->numHeroes; ++i) {
+        int heroId = gpCurPlayer->heroes[i];
         hero* friendly = gpGame->GetHero(heroId);
         if (friendly == current_hero)
             continue;
@@ -3677,7 +3677,7 @@ bool attempt_step(hero* current_hero, pathCell& path_cell,
             current_hero->currMobility = 0;
     } else {
         gpAdvManager->DoAIEvent(eventCell, current_hero, triggerPoint);
-        if (g_currentPlayer->m_currHeroId == -1)
+        if (gpCurPlayer->m_currHeroId == -1)
             return false;
         if (eventCell->get_map_object() == HUT_OF_MAGI
             && eventCell->cell_is_trigger())
@@ -3953,7 +3953,7 @@ void AI_AttemptMove(hero* current_hero, HeroDestination& best_point,
     // Dreamcast line 4188 groups both comparisons and all four accessors in
     // one short-circuit statement; retail likewise constructs get_target's
     // temporary before the second get_location temporary.
-    if (g_currentPlayer->puzzle_guess == current_hero->get_location()
+    if (gpCurPlayer->puzzle_guess == current_hero->get_location()
         && current_hero->get_location() == current_hero->get_target()) {
         if (current_hero->currMobility == current_hero->maxMobility)
             gpAdvManager->ProcessSearch(current_hero->mapX, current_hero->mapY,

@@ -3093,10 +3093,10 @@ void CheckEndGame(int bForceWin)
 
     tookLocalControl = 0;
     if (gbGoSolo && g_netLocalGamePos == giSoloPos
-        && !g_currentPlayer->isLocal) {
-        g_currentPlayer->isLocal = 1;
+        && !gpCurPlayer->isLocal) {
+        gpCurPlayer->isLocal = 1;
         tookLocalControl = 1;
-        g_currentPlayer->isHuman = 1;
+        gpCurPlayer->isHuman = 1;
     }
 
     gameWon = 0;
@@ -3161,8 +3161,8 @@ void CheckEndGame(int bForceWin)
     if (!gbGameOver) {
         if (gbGoSolo && g_netLocalGamePos == giSoloPos
             && tookLocalControl) {
-            g_currentPlayer->isLocal = 0;
-            g_currentPlayer->isHuman = 0;
+            gpCurPlayer->isLocal = 0;
+            gpCurPlayer->isHuman = 0;
         }
     }
     g_inCheckEndGame = 0;
@@ -3788,7 +3788,7 @@ DC_ADDRESS(0x0e49b0, 0x79c)
 int HandleAppSpecificMenuCommands(int idItem)
 {
     hero* currentHero = NULL;
-    if (g_currentPlayer && gpGame->GetCurrHeroId() != -1)
+    if (gpCurPlayer && gpGame->GetCurrHeroId() != -1)
         currentHero = gpGame->GetCurrHero();
 
     switch (idItem) {
@@ -3838,7 +3838,7 @@ int HandleAppSpecificMenuCommands(int idItem)
     case APP_MENU_CHEAT_RESOURCES: {
         markGameAsCheated();
         for (int resource = 0; resource < APP_MENU_RESOURCE_COUNT; resource++) {
-            g_currentPlayer->resources[resource] +=
+            gpCurPlayer->resources[resource] +=
                 resource == GOLD ? APP_MENU_GOLD_BONUS
                                  : APP_MENU_RESOURCE_BONUS;
         }
@@ -4040,7 +4040,7 @@ void HandleRemoteDeadPlayerExit(int iDPGamePos, unsigned char showMsg)
                     int i;
 
                     g_netLocalGamePos = nextPlayer;
-                    g_currentPlayer = &gpGame->player[nextPlayer];
+                    gpCurPlayer = &gpGame->player[nextPlayer];
                     giCurPlayerBit = 1 << nextPlayer;
                     for (i = 0;
                          i < gpGame->player[g_netLocalGamePos].numHeroes;

@@ -98,7 +98,7 @@ TAdventureOptionsWindow::TAdventureOptionsWindow()
         dig->enable(0);
     }
 
-    if (!g_currentPlayer->IsLocalHuman()) {
+    if (!gpCurPlayer->IsLocalHuman()) {
         widget* turn = GetWidget(REPLAY_ID);
         turn->enable(0);
         widget* dig = GetWidget(DIG_ID);

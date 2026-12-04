@@ -3498,7 +3498,7 @@ void townManager::handle_mage_guild_click()
     else
         currentHero = gpGame->GetHero(currTown->garrisonHero);
 
-    if (currentHero && !currentHero->HasArtifact(eArtifactSpellbook) && g_currentPlayer->IsLocalHuman()) {
+    if (currentHero && !currentHero->HasArtifact(eArtifactSpellbook) && gpCurPlayer->IsLocalHuman()) {
         if (gbInCampaign
             && currentHero->id == eHeroSolmyr
             && gpGame->sCampaign.iCurrentCampaign
@@ -3507,7 +3507,7 @@ void townManager::handle_mage_guild_click()
                 NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             return;
         }
-        if (g_currentPlayer->resources[GOLD] < 500) {
+        if (gpCurPlayer->resources[GOLD] < 500) {
             NormalDialog(
                 g_generalText->GetText(GENERAL_TEXT_SPELLBOOK_CANNOT_AFFORD),
                 NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 0, -1, 0, -1, 0,
@@ -3521,7 +3521,7 @@ void townManager::handle_mage_guild_click()
             return;
         type_artifact spellbook(eArtifactSpellbook);
         currentHero->GiveArtifact(spellbook, 1, 1);
-        g_currentPlayer->resources[GOLD] -= 500;
+        gpCurPlayer->resources[GOLD] -= 500;
     }
 
     dialogWindow = new TMageGuildWindow();
@@ -4157,7 +4157,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
             MemError();
     }
 
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         GetWidget(DIALOG_RETURN_OK)->enable(0);
     SetWinText(this, 25);
 
@@ -4321,7 +4321,7 @@ void DoBlacksmith(int heroID, int type)
     g_blacksmithWindow->DoModal(false);
     delete g_blacksmithWindow;
 
-    if (g_currentPlayer->IsLocalHuman()
+    if (gpCurPlayer->IsLocalHuman()
         && gpWindowManager->dialogReturn
                == DIALOG_RETURN_OK) {
         gpGame->GetHero(heroID)->GiveArtifact(
@@ -4329,7 +4329,7 @@ void DoBlacksmith(int heroID, int type)
         const int* cost =
             akCreatureTypeTraits[g_blacksmithMachines[type]].cost;
         for (int i = 0; i < NUM_RESOURCES; i++)
-            g_currentPlayer->resources[GOLD] -= cost[i];
+            gpCurPlayer->resources[GOLD] -= cost[i];
         sprintf(gText, cTownCommand[31],
                 akCreatureTypeTraits[g_blacksmithMachines[type]].m_name);
         NormalDialog(gText,
@@ -4398,7 +4398,7 @@ TShipWindow::TShipWindow(int townType)
             MemError();
     }
 
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         GetWidget(DIALOG_RETURN_OK)->enable(0);
     SetWinText(this, 12);
 
@@ -4755,7 +4755,7 @@ void townManager::handle_hall_click()
 
     if (townHero && townHero->HasArtifact(eArtifactHolyGrail)
         && !(currTown->HasBuilding(HOLY_GRAIL_ID, false))
-        && g_currentPlayer->IsLocalHuman()) {
+        && gpCurPlayer->IsLocalHuman()) {
         if (currTown->is_legal_building(HOLY_GRAIL_ID)) {
             NormalDialog(g_generalText->GetText(GENERAL_TEXT_GRAIL_HOME_PROMPT),
                 NORMAL_DIALOG_YESNO, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
@@ -4799,7 +4799,7 @@ DC_ADDRESS(0x176b88, 0x66)
 MAC_ADDRESS(0x1d207c, 0x74)
 void townManager::SwapHeroes()
 {
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         return;
 
     currTown->SwapHeroes();
@@ -5083,7 +5083,7 @@ int townManager::Main(message& msg)
             case MARKETPLACE_ID:
                 if (rclick)
                     goto building_popup;
-                else if (g_currentPlayer->IsLocalHuman()
+                else if (gpCurPlayer->IsLocalHuman()
                            && currTown->playerOwner == g_netLocalGamePos) {
                     DoMarketplace();
                     townBank->Update(true, true);
@@ -5228,7 +5228,7 @@ building_popup:
             case TTownScreenWindow::TOWN_1_ID:
             case TTownScreenWindow::TOWN_2_ID:
                 if (rclick) {
-                    int townId = g_currentPlayer->towns[
+                    int townId = gpCurPlayer->towns[
                         townWindow
                             ->topTown
                         + msg.codeY - TTownScreenWindow::TOWN_0_ID];
@@ -5615,7 +5615,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
             return;
         if (!destStrip)
             return;
-        if (g_currentPlayer->IsLocalHuman()) {
+        if (gpCurPlayer->IsLocalHuman()) {
             if (destStrip != srcStrip) {
                 armyGroup* destGroup = destStrip->m_group;
                 int creature = srcStrip->m_group->m_armies[srcIndex];
@@ -5638,7 +5638,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         break;
 
     case TOWN_COMMAND_SWAP_ARMY:
-        if (g_currentPlayer->IsLocalHuman()) {
+        if (gpCurPlayer->IsLocalHuman()) {
             srcStrip->m_group->Swap(srcIndex, destStrip->m_group, destIndex);
             ResetStrips();
         }
@@ -5660,7 +5660,7 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         break;
 
     case TOWN_COMMAND_SPLIT_ARMY:
-        if (g_currentPlayer->IsLocalHuman()) {
+        if (gpCurPlayer->IsLocalHuman()) {
             divideStatus = 0;
             srcStrip->m_group->SplitArmy(
                 srcIndex, destStrip->m_group, destIndex,
@@ -5673,21 +5673,21 @@ void townManager::DoCommand(int inCommand, unsigned char isGarrison,
         break;
 
     case TOWN_COMMAND_MOVE_HERO_TO_GARRISON:
-        if (g_currentPlayer->IsLocalHuman()) {
+        if (gpCurPlayer->IsLocalHuman()) {
             MoveHeroToGarrison();
             ResetStrips();
         }
         break;
 
     case TOWN_COMMAND_MOVE_HERO_FROM_GARRISON:
-        if (g_currentPlayer->IsLocalHuman()) {
+        if (gpCurPlayer->IsLocalHuman()) {
             MoveHeroFromGarrison();
             ResetStrips();
         }
         break;
 
     case TOWN_COMMAND_SWAP_HEROES:
-        if (g_currentPlayer->IsLocalHuman()) {
+        if (gpCurPlayer->IsLocalHuman()) {
             SwapHeroes();
             ResetStrips();
         }
@@ -5709,7 +5709,7 @@ void townManager::MoveHeroToGarrison()
 {
     playerData* player = &gpGame->player[currTown->playerOwner];
 
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         return;
 
     if (!player->add_garrison_hero(currTown)) {
@@ -5740,7 +5740,7 @@ void townManager::MoveHeroFromGarrison()
 {
     playerData* player = &gpGame->player[currTown->playerOwner];
 
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         return;
 
     if (player->numHeroes >= playerData::HERO_SLOT_COUNT) {
@@ -5885,7 +5885,7 @@ TBuyBuildWindow::TBuyBuildWindow(int x2, int y2, int Id)
             MemError();
     }
 
-    if (gbRemoteOn && !g_currentPlayer->IsLocalHuman()
+    if (gbRemoteOn && !gpCurPlayer->IsLocalHuman()
         || gpTownManager->currTown->playerOwner != g_netLocalGamePos)
         GetWidget(DIALOG_RETURN_OK)->enable(0);
 
@@ -6166,7 +6166,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_OK) {
             objToBuild = buildingId;
             for (i = 0; i < numResources; i++)
-                g_currentPlayer->resources[resources[i]] -= amounts[i];
+                gpCurPlayer->resources[resources[i]] -= amounts[i];
         }
     }
 
@@ -6572,10 +6572,10 @@ void TTavernWindow::SetRolloverText(int codeY)
         break;
 
     case HIRE_BUTTON_ID:
-        if (g_currentPlayer->IsLocalHuman()) {
-            if (g_currentPlayer->resources[GOLD] < gHeroGoldCost) {
+        if (gpCurPlayer->IsLocalHuman()) {
+            if (gpCurPlayer->resources[GOLD] < gHeroGoldCost) {
                 strcpy(gText, cTavernInfo[0]);
-            } else if (g_currentPlayer->numHeroes
+            } else if (gpCurPlayer->numHeroes
                        == playerData::HERO_SLOT_COUNT) {
                 sprintf(gText, cTavernInfo[1], playerData::HERO_SLOT_COUNT);
             } else if (!g_mapTavern
@@ -6805,7 +6805,7 @@ static unsigned char DoTavern()
     g_tavernWindow->BroadcastMessage(msg);
 
     msg.m_extraText = gText;
-    if (g_currentPlayer->IsLocalHuman()) {
+    if (gpCurPlayer->IsLocalHuman()) {
         sprintf(gText, (*g_generalText)[GENERAL_TEXT_TAVERN_RUMOR_FORMAT], gpGame->cCurRumour);
         msg.codeX = widget::WIDGET_SET_TEXT;
         msg.codeY = 2;
@@ -6872,7 +6872,7 @@ static unsigned char DoTavern()
     }
 
     // Both retail builds disable recruitment for nonlocal players.
-    if (!g_currentPlayer->IsLocalHuman())
+    if (!gpCurPlayer->IsLocalHuman())
         g_tavernWindow->GetWidget(TTavernWindow::HIRE_BUTTON_ID)->enable(0);
     g_tavernWindow->DoModal(false);
     delete g_tavernWindow;

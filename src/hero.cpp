@@ -1451,7 +1451,7 @@ void hero::UseSpell(int cost)
     int remainingMana = max(mana - cost, 0);
     mana = remainingMana;
     if (gpAdvManager->status == baseManager::STATUS_ACTIVE &&
-        g_currentPlayer->IsLocalHuman())
+        gpCurPlayer->IsLocalHuman())
         gpAdvManager->advWindow->UpdateHeroLocator(-1, true, true);
 }
 
@@ -2075,7 +2075,7 @@ void hero::CheckLevel()
                 gpGame->IsLocalHuman(playerOwner)) {
                 launch_sample("nwherolv.82m", -1, 3);
                 if (gbRemoteOn)
-                    g_currentPlayer->IsLocalHuman();
+                    gpCurPlayer->IsLocalHuman();
 
                 if (skills[0] == eSecSkillNone) {
                     TLevelUpWindow window(this, stat, -1, -1);
@@ -2716,7 +2716,7 @@ static void handle_artifact_click(long code, unsigned char right_mouse)
                     g_generalText->GetText(GENERAL_TEXT_CATAPULT_MUST_BE_EQUIPPED),
                     NORMAL_DIALOG_DEFAULT, -1, -1, RES_ARTIFACT, 3, -1, 0, -1,
                     0, -1, 0);
-            } else if (g_currentPlayer->IsLocalHuman()) {
+            } else if (gpCurPlayer->IsLocalHuman()) {
                 holding_artifact = oldArtifact;
                 g_currentHero->remove_artifact(slot);
                 g_currentHero->UpdateStats();
@@ -3197,7 +3197,7 @@ static void handle_backpack_click(long code, unsigned char right_mouse)
             return;
         }
 
-        if (!g_currentPlayer->IsLocalHuman())
+        if (!gpCurPlayer->IsLocalHuman())
             return;
         holding_artifact = oldArtifact;
         g_currentHero->remove_backpack_artifact(static_cast<short>(index));
@@ -4348,8 +4348,8 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
         MemError();
     SetWinText(heroWin, g_heroScreenWinText);
 
-    if (g_currentPlayer->IsLocalHuman()
-        && g_currentPlayer->m_currHeroId == g_currentHero->id) {
+    if (gpCurPlayer->IsLocalHuman()
+        && gpCurPlayer->m_currHeroId == g_currentHero->id) {
         type_point position = g_currentHero->get_location();
         NewmapCell* cell = gpAdvManager->GetCell(position);
         if (cell->type != HERO || !cell->is_trigger)
@@ -4578,7 +4578,7 @@ void THeroScreenWindow::SetupHeroView()
     msg.extra = widget::WIDGET_DIMMED_NODRAW;
     BroadcastMessage(msg);
 
-    if (!g_currentPlayer->IsLocalHuman()) {
+    if (!gpCurPlayer->IsLocalHuman()) {
         GetWidget(ARMY_SLOT_0_ID)->enable(0);
         GetWidget(ARMY_SLOT_1_ID)->enable(0);
         GetWidget(ARMY_SLOT_2_ID)->enable(0);
@@ -5299,7 +5299,7 @@ void hero::GiveResource(int whichRes, int howMuch)
             gpGame->player[playerOwner].resources[whichRes] = 0;
     }
 
-    if (&gpGame->player[playerOwner] == g_currentPlayer
+    if (&gpGame->player[playerOwner] == gpCurPlayer
         && gpAdvManager->status == baseManager::STATUS_ACTIVE)
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
 

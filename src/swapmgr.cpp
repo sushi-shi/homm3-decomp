@@ -2424,7 +2424,7 @@ void swapManager::OnWidgetDeselect(message& msg, int& exitFlag)
 
     case kSwapTradeRequestDone:
         if (gbRemoteOn
-            && g_currentPlayer->IsLocalHuman()
+            && gpCurPlayer->IsLocalHuman()
             && m_humanPlayerTrade)
         {
             TransmitRemoteData(&CTradeRequestDoneMsg(), GetOtherHero()->playerOwner, false, true);

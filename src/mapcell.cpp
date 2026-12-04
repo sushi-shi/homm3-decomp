@@ -431,11 +431,11 @@ MAC_ADDRESS(0x11e5f8, 0xb4)
 const bool NewmapCell::HasTriggerableEvent() const
 {
     if (type == EVENT) {
-        if (g_currentPlayer->IsLocalHuman()
+        if (gpCurPlayer->IsLocalHuman()
             && ((m_extraInfo >> 10) & giCurPlayerBit))
             return true;
 
-        if (!g_currentPlayer->IsLocalHuman()
+        if (!gpCurPlayer->IsLocalHuman()
             && (m_extraInfo & 0x40000)
             && ((m_extraInfo >> 10) & giCurPlayerBit))
             return true;
