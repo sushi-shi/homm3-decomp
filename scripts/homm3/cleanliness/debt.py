@@ -43,6 +43,7 @@ Usage
                                   keeping earlier verdicts
   homm3 debt --json               machine-readable rows
   homm3 debt --readme             the README section as rendered
+  homm3 debt --write-readme       splice only that section into README.md
 
 `homm3 status update --write-readme` renders the same section between the
 `reconstruction-debt` README sentinels.
@@ -203,6 +204,55 @@ def _union(*measures):
 # casts: every written named cast (the board bans C-style casts at 0)
 _NAMED_CAST = re.compile(r"\b(static|const|reinterpret|dynamic)_cast\s*<")
 
+_CAST_TARGET = re.compile(r"\b(static|const|reinterpret|dynamic)_cast\s*<")
+_NARROW = {"char", "signed char", "unsigned char", "short", "unsigned short", "short int",
+           "BYTE", "WORD", "SHORT", "USHORT", "UCHAR", "CHAR", "u8", "u16", "i8", "i16",
+           "uint8_t", "int8_t", "uint16_t", "int16_t"}
+_UNSIGNED = {"unsigned", "unsigned int", "unsigned long", "DWORD", "UINT", "ULONG",
+             "size_t", "u32", "uint32_t"}
+_SIGNED = {"int", "long", "signed", "signed int", "signed long", "LONG", "INT", "i32",
+           "int32_t", "__int64", "unsigned __int64"}
+_FLOATING = {"float", "double", "long double"}
+
+
+def _cast_kind(code: str, m, enums) -> str:
+    """The family of a written cast, from its target type: static casts by
+    target (enum, pointer/reference, narrowing, unsigned, int/long, floating,
+    bool, void discard, class or typedef), the others by their keyword."""
+    keyword = m.group(1)
+    if keyword != "static":
+        return keyword
+    depth, i = 1, m.end()
+    while i < len(code) and depth:
+        depth += {"<": 1, ">": -1}.get(code[i], 0)
+        i += 1
+    target = " ".join(code[m.end():i - 1].replace("const ", " ").split())
+    if target.endswith(("*", "&")):
+        return "static pointer"
+    base = target.split("::")[-1]
+    if base in enums or target in enums:
+        return "static enum"
+    for kinds, label in ((_NARROW, "static narrowing"), (_UNSIGNED, "static unsigned"),
+                         (_SIGNED, "static int/long"), (_FLOATING, "static floating")):
+        if target in kinds:
+            return label
+    if target == "bool":
+        return "static bool"
+    if target == "void":
+        return "static void"
+    return "static class/typedef"
+
+
+def _casts(tree):
+    enums = frozenset(name for src in tree for name in board._ENUM_DECL.findall(src.code))
+    out = []
+    for src in tree:
+        for m in _CAST_TARGET.finditer(src.code):
+            out.append(Site(src.rel, src.line(m.start()), src.text(m.start()),
+                            _cast_kind(src.code, m, enums)))
+    return out
+
+
 # unions: definitions, named or anonymous
 _UNION = re.compile(r"\bunion\b(?:\s+[A-Za-z_]\w*)?\s*\{")
 
@@ -316,12 +366,34 @@ def _placeholder_names(tree):
 _PROJECT_GLOBAL = re.compile(r"\bg_[A-Za-z]\w*")
 
 
-def _project_globals(tree):
+GLOBAL_NAMES = Path("config/reviews/global-names.tsv")
+
+
+def _global_statuses(root: Path) -> dict[str, str]:
+    """{name: status} from lane N's global-name census snapshot
+    (config/reviews/global-names.tsv: name, status, dc_name)."""
+    path = root / GLOBAL_NAMES
+    if not path.is_file():
+        return {}
+    out = {}
+    for line in path.read_text().splitlines():
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split("\t")
+        if len(fields) >= 2 and fields[0] != "name":
+            out[fields[0]] = fields[1]
+    return out
+
+
+def _project_globals(tree, root: Path | None = None):
+    statuses = _global_statuses(Path(root or REPO))
     seen = {}
     for src in tree:
         for m in _PROJECT_GLOBAL.finditer(src.code):
-            seen.setdefault(m.group(), Site(src.rel, src.line(m.start()), src.text(m.start()),
-                                            m.group()))
+            name = m.group()
+            if name not in seen:
+                seen[name] = Site(src.rel, src.line(m.start()), src.text(m.start()),
+                                  statuses.get(name, "not in census"))
     return sorted(seen.values(), key=lambda s: (s.rel, s.line))
 
 
@@ -413,6 +485,8 @@ def _inline_budget(tree):
         if src.rel == "include/va.h":
             continue        # the macro's own definition
         for m in _INLINE_BUDGET.finditer(src.code):
+            if re.match(r"\s*#\s*define\b", src.text(m.start())):
+                continue    # a compiler shim (the CodeWarrior prefix's spelling)
             word = m.group().split("(")[0].strip()
             kind = ("verify" if "VERIFY" in word else "forceinline" if "force" in word
                     else "pragma")
@@ -760,7 +834,9 @@ class Review:
     reason: str
 
     def keeps(self, site: Site) -> bool:
-        return (fnmatchcase(site.rel, self.file)
+        _category, _, kind = self.category.partition(":")
+        return ((not kind or fnmatchcase(site.kind, kind))
+                and fnmatchcase(site.rel, self.file)
                 and fnmatchcase(site.text, self.detail))
 
 
@@ -795,15 +871,16 @@ class Category:
     record: str          # docs path (repository-relative)
     what: str            # the README description: what is open and how it closes
     measure: Callable | None = None      # tree -> [Site]
-    lane: str = ""       # the lane working it, when not lane D
+    lane: str = "D"      # the lane working it
     kinds: bool = True   # print the per-kind breakdown
+    pending: str = ""    # why the row is not measured yet (shown as —)
 
 
 CATEGORIES = (
     Category("casts", "Casts", "docs/cleanup/casts.md",
              "every written named cast, until it has a verdict (needed at an ABI "
              "boundary, or the real type replaces it)",
-             _sites(_NAMED_CAST, kind=lambda m: m.group(1) + "_cast"), lane="C"),
+             _casts, lane="C2: enum, reinterpret; D: record"),
     Category("unions", "Unions", "docs/cleanup/unions.md",
              "union definitions; a member-resolution census per union, and no "
              "avoidable alternate views", _sites(_UNION, kind="union")),
@@ -811,18 +888,18 @@ CATEGORIES = (
              "goto statements, each justified against retail's CFG; no "
              "address-derived labels",
              _sites(_GOTO, kind=lambda m: "address label" if _ADDRESS_LABEL.search(m.group(1))
-                    else "goto"), lane="C"),
+                    else "goto"), lane="C2"),
     Category("members", "Placeholder and padding members", "docs/cleanup/members.md",
              "`m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `reserved*` declarations: "
              "name them from their readers or record why they are unused",
              _placeholder_members),
     Category("names", "Placeholder names", "docs/cleanup/naming-ownership.md",
              "other unknown-role, ordinal and address-derived identifiers (distinct names)",
-             _placeholder_names, lane="C", kinds=False),
+             _placeholder_names, lane="C2", kinds=False),
     Category("globals", "Project-named globals", "docs/cleanup/naming-ownership.md",
              "distinct `g_` names: a Dreamcast/Loki spelling where a native reference "
              "proves one (docs/reference/original-names.tsv), else a recorded reason",
-             _project_globals, lane="N", kinds=False),
+             _project_globals, lane="N"),
     Category("locals", "Reused and slot-holder locals", "docs/cleanup/locals.md",
              "locals with slot-holder or generic names (`temp*`, `tmp*`, `unused*`, "
              "`dummy*`, `value2`, ...): split a local reused for unrelated values, "
@@ -841,28 +918,29 @@ CATEGORIES = (
              _bool_returns),
     Category("literals", "Undecided literals", "docs/cleanup/enums-constants.md",
              "bare literals `homm3 constants --literals` ranks (score >= 2) that "
-             "are neither named nor kept", lane="C"),
+             "are neither named nor kept", lane="C2"),
     Category("enums", "Equal-valued enums", "docs/cleanup/enum-census.md",
              "duplicate enum blocks without a reuse/retain decision "
-             "(config/reviews/enum-reuse.tsv)"),
+             "(config/reviews/enum-reuse.tsv)", lane=""),
     Category("inline-budget", "Inline-budget devices", "docs/cleanup/inline-configuration.md",
              "`HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each "
-             "a recovered invariant or a lever to remove", _inline_budget, lane="C"),
+             "a recovered invariant or a lever to remove", _inline_budget, lane="C2"),
     Category("mfc", "MFC inline bodies by hand", "docs/cleanup/mfc-inline-helpers.md",
              "AFX*.INL member bodies written out in the editors instead of "
-             "`CWnd`/`CRect`/`CString`/`CButton` calls", _mfc_by_hand),
+             "`CWnd`/`CRect`/`CString`/`CButton` calls", _mfc_by_hand,
+             pending="the AFX*.INL inventory is not built yet"),
     Category("sdk", "SDK macros and constants by hand", "docs/cleanup/sdk-constants.md",
              "`LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, "
              "`WM_*`/`VK_*`/`MB_*` written as numbers", _sdk_by_hand),
     Category("bare-blocks", "Bare blocks", "docs/cleanup/control-flow.md",
              "`{ }` statement blocks with no control statement", _bare_blocks,
-             lane="C", kinds=False),
+             lane="C2", kinds=False),
     Category("if0", "`#if 0` regions", "docs/cleanup/control-flow.md",
              "disabled source (carcass copies of library instantiations included)",
-             _if0, lane="C"),
+             _if0, lane="C2"),
     Category("flagged", "Flagged levers", "docs/cleanup/levers.md",
              "`FLAGGED FOR CLEANUP` levers accepted for an exact match",
-             _flagged, lane="C", kinds=False),
+             _flagged, lane="C2", kinds=False),
     Category("negative-offsets", "Negative offsets", "docs/reconstruction/address-arithmetic-audit.md",
              "`[-N]` indexing, pointer steps back and container-of", _sites(_NEGATIVE),
              kinds=False),
@@ -912,6 +990,9 @@ def measure(root: Path | None = None, *, keys=None, literals: bool = True) -> li
     for cat in CATEGORIES:
         if keys and cat.key not in keys:
             continue
+        if cat.pending:
+            rows.append(Row(cat, None, None, f"not measured: {cat.pending}"))
+            continue
         if cat.key == "literals":
             if not literals:
                 rows.append(Row(cat, None, None, "not measured (--no-literals)"))
@@ -927,9 +1008,10 @@ def measure(root: Path | None = None, *, keys=None, literals: bool = True) -> li
             n, total, detail = _warning_count(root)
             rows.append(Row(cat, n, total, detail))
             continue
-        sites = (cat.measure(tree) if cat.key != "profiles"
-                 else _profile_variants(tree, root))
-        own = [r for r in reviews if r.category == cat.key]
+        sites = (_profile_variants(tree, root) if cat.key == "profiles"
+                 else _project_globals(tree, root) if cat.key == "globals"
+                 else cat.measure(tree))
+        own = [r for r in reviews if r.category.partition(":")[0] == cat.key]
         open_sites, kept = [], []
         for s in sites:
             row = next((r for r in own if r.keeps(s)), None)
@@ -966,13 +1048,13 @@ def readme_section(rows: list[Row] | None = None) -> list[str]:
              "measured where some have a recorded verdict), over `src/` and "
              "`include/`. A count is a review input, not a defect total. "
              "`homm3 debt` measures it (`--sites KEY` lists the sites).", ""]
-    table = [["", "Category", "Open", "What closes it", "Record"]]
+    table = [["", "Category", "Open", "Lane", "What closes it", "Record"]]
     for row in rows:
         mark = "x" if row.open == 0 else " "
         record = f"[{Path(row.category.record).stem}]({row.category.record})"
-        table.append([f"[{mark}]", row.category.label, _count(row), row.category.what, record])
-    lines += [_table_line(r) for r in table[:1]]
-    lines += ["| --- | --- | ---: | --- | --- |"]
+        table.append([f"[{mark}]", row.category.label, _count(row), row.category.lane or "—",
+                      row.category.what, record])
+    lines += [_table_line(table[0]), "| --- | --- | ---: | --- | --- | --- |"]
     lines += [_table_line(r) for r in table[1:]]
     lines += ["", README_END]
     return lines
@@ -1022,6 +1104,8 @@ def main(argv=None) -> int:
                         help="rewrite config/reviews/compiler-warnings.tsv from "
                              "`homm3 warnings --compiler clang` report directories")
     parser.add_argument("--readme", action="store_true", help="print the README section")
+    parser.add_argument("--write-readme", action="store_true",
+                        help="splice the section into README.md (nothing else changes)")
     parser.add_argument("--no-literals", action="store_true",
                         help="skip the literal scan (the slowest row)")
     args = parser.parse_args(argv)
@@ -1053,6 +1137,14 @@ def main(argv=None) -> int:
     if args.readme:
         print("\n".join(readme_section(rows)))
         return 0
+    if args.write_readme:
+        readme = REPO / "README.md"
+        text = readme.read_text()
+        new = splice_readme(text, readme_section(rows))
+        if new != text:
+            readme.write_text(new)
+        print(f"README.md reconstruction-debt section {'refreshed' if new != text else 'unchanged'}")
+        return 0
     if args.json:
         json.dump([{"key": r.category.key, "label": r.category.label, "lane": r.category.lane,
                     "open": r.open, "total": r.total, "detail": r.detail,
@@ -1061,7 +1153,7 @@ def main(argv=None) -> int:
         return 0
     width = max(len(r.category.label) for r in rows)
     for row in rows:
-        lane = f" [lane {row.category.lane}]" if row.category.lane else ""
+        lane = f" [{row.category.lane}]" if row.category.lane else ""
         print(f"{row.category.label:<{width}}  {_count(row):>13}  "
               f"{row.category.key}{lane}  {row.detail}")
     return 0

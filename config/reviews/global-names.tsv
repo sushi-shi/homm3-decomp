@@ -1,0 +1,792 @@
+# Lane N's global-name census (h3-editor-link build/names-n/census.tsv, 2026-12-04): each project-named
+# g_ global's status against its native counterpart. homm3 debt splits the project-named-globals row by it.
+name	status	dc_name
+g_aiSleepHotkeys	no-compatible-dc-ref	
+g_soundVolumes	no-compatible-dc-ref	
+g_scrollSpeedInc	proven	akScrollSpeedInc
+g_adventureObjectNameRows	no-native-counterpart	
+g_adventureObjectDecorationIds	no-native-counterpart	
+g_adventureObjectClearedOnVisitIds	no-native-counterpart	
+g_adventureObjectLandBlockedIds	no-native-counterpart	
+g_adventureObjectEnterableFromNorthIds	no-native-counterpart	
+g_castleWallGateTargets	no-compatible-dc-ref	
+g_aiArtifactEffectDefinitions	no-compatible-dc-ref	
+g_aiGoodMoraleValue	no-compatible-dc-ref	
+g_aiBadMoraleValue	no-compatible-dc-ref	
+g_aiGoodLuckValue	no-compatible-dc-ref	
+g_aiBadLuckValue	no-compatible-dc-ref	
+g_aiOddsLadder	proven	time_ratios
+g_chainLightningTargets	proven	max_affected
+g_artilleryFactors	proven	skill_value
+g_artilleryDoubleChances	proven	double_chance
+g_allTargets	proven	all_targets
+g_walls	only-count-differs	
+g_faerieDragonSpells	no-compatible-dc-ref	
+g_artifactSlotColumnBits	no-compatible-dc-ref	
+g_disabledArtifacts	no-compatible-dc-ref	
+g_spellGivingArtifacts	no-compatible-dc-ref	
+g_campaignSetRoeRect	no-native-counterpart	
+g_campaignSetCusRect	no-native-counterpart	
+g_campaignSetExitRect	no-native-counterpart	
+g_campaignRegionTraits	only-count-differs	
+g_hallHelpIndices	no-compatible-dc-ref	
+g_moatHexes	proven	?moatCell@combatManager@@2QBEB
+g_innerMoatHexes	proven	?moat2Cell@combatManager@@2QBEB
+g_castleWallColumns	only-count-differs	
+g_firstColumnHexes	no-native-counterpart	
+g_moatDamage	only-count-differs	
+g_combatHeroSprites	no-compatible-dc-ref	
+g_combatDeployHexes	proven	initial_positions
+g_combatDeploySurroundedHexes	proven	surrounded_positions
+g_combatDeploySpreadSlots	proven	spread_rows
+g_combatDeployGroupedSlots	proven	grouped_rows
+g_townCombatBackgrounds	ambiguous	
+g_magicTerrainCombatBackgrounds	ambiguous	
+g_terrainCombatBackgrounds	proven	CombatBkgNames
+g_boatBlockedHexes	proven	blocked_hexes
+g_creatureGenerator1Types	no-compatible-dc-ref	
+g_walkSpeedPixels	no-compatible-dc-ref	
+g_scrollDelayValues	no-compatible-dc-ref	
+g_campaignVideoIds	no-native-counterpart	
+g_legacyCampaignScenarioIndices	no-native-counterpart	
+g_terrainCost	proven	terrain_cost
+g_roadCostRow	proven	road_terrain_map
+g_diagonalCost	no-compatible-dc-ref	
+g_gamesDirectoryPrefix	no-compatible-dc-ref	
+g_resources	no-compatible-dc-ref	
+g_monType	proven	giMonType
+g_gameTypeButtonRects	no-compatible-dc-ref	
+g_gzMagic	no-native-counterpart	
+g_artifactPrimarySkillBonuses	no-compatible-dc-ref	
+g_luckBonuses	proven	luck_bonus
+g_leadershipBonuses	proven	leadership_bonus
+g_necromancyFactors	proven	SSNecromancyFactor
+g_mysticismBonuses	proven	mysticism_bonus
+g_scoutingVisibility	proven	SSScoutingRange
+g_archeryFactors	proven	SSArcheryMod
+g_offenseFactors	proven	offense_factor
+g_defenseFactors	proven	defense_factor
+g_estatesGold	proven	estates_bonus
+g_eagleEyeFactors	proven	SSEagleEyeChance
+g_diplomacyFactors	proven	SSDiplomacyFactor
+g_magicResistanceFactors	proven	resistance_factor
+g_learningFactors	proven	learning_factor
+g_logisticsFactors	no-compatible-dc-ref	
+g_sorceryFactors	no-compatible-dc-ref	
+g_intelligenceFactors	proven	intelligence_factor
+g_firstAidFactors	proven	firstaid_factor
+g_buffSpecialtyBonus	proven	spell_bonus
+g_slayerSpecialtyBonus	proven	slayer_bonus
+g_aszUpgradeIcons	no-compatible-dc-ref	
+g_aszUpgradeAllIcons	no-compatible-dc-ref	
+g_afUpgradeCostFactor	proven	?hill_fort_discount@@3QBMB
+g_town0Buildings	no-native-counterpart	
+g_town1Buildings	no-native-counterpart	
+g_town2Buildings	no-native-counterpart	
+g_town3Buildings	ambiguous	
+g_town4Buildings	no-native-counterpart	
+g_town5Buildings	no-native-counterpart	
+g_town6Buildings	no-native-counterpart	
+g_town7Buildings	no-native-counterpart	
+g_town8Buildings	no-native-counterpart	
+g_commonIncludeList	no-compatible-dc-ref	
+g_town0IncludeList	no-native-counterpart	
+g_town1IncludeList	no-native-counterpart	
+g_town2IncludeList	no-native-counterpart	
+g_town3IncludeList	no-native-counterpart	
+g_town4IncludeList	no-native-counterpart	
+g_town5IncludeList	no-native-counterpart	
+g_town6IncludeList	no-native-counterpart	
+g_town7IncludeList	no-native-counterpart	
+g_town8IncludeList	no-native-counterpart	
+g_rmgLineReflectedNeighbours	no-native-counterpart	
+g_rmgLineReflections	no-native-counterpart	
+g_mainMenuButtonRects	no-compatible-dc-ref	
+g_prefRegKey	no-compatible-dc-ref	
+g_prefWalkSpeed	no-compatible-dc-ref	
+g_prefComputerWalkSpeed	no-compatible-dc-ref	
+g_prefMusicVolume	no-compatible-dc-ref	
+g_prefSoundVolume	no-compatible-dc-ref	
+g_prefAutosave	no-compatible-dc-ref	
+g_prefShowRoute	no-compatible-dc-ref	
+g_prefMoveReminder	no-compatible-dc-ref	
+g_prefQuickCombat	no-compatible-dc-ref	
+g_prefVideoSubtitles	no-compatible-dc-ref	
+g_prefTownOutlines	no-compatible-dc-ref	
+g_prefAnimateSpellBook	no-compatible-dc-ref	
+g_prefWindowScrollSpeed	no-compatible-dc-ref	
+g_prefBlackoutComputer	no-compatible-dc-ref	
+g_prefLastMusicVolume	no-compatible-dc-ref	
+g_prefLastSoundVolume	no-compatible-dc-ref	
+g_prefBinkVideo	no-compatible-dc-ref	
+g_prefFirstTime	no-compatible-dc-ref	
+g_prefTestDecomp	no-compatible-dc-ref	
+g_prefTestRead	no-compatible-dc-ref	
+g_prefTestBlit	no-compatible-dc-ref	
+g_prefShowCombatGrid	no-compatible-dc-ref	
+g_prefShowCombatMouseHex	no-compatible-dc-ref	
+g_prefCombatShadeLevel	no-compatible-dc-ref	
+g_prefCombatArmyInfoLevel	no-compatible-dc-ref	
+g_prefCombatSpeed	no-compatible-dc-ref	
+g_prefCombatAutoCreatures	no-compatible-dc-ref	
+g_prefCombatAutoSpells	no-compatible-dc-ref	
+g_prefCombatCatapult	no-compatible-dc-ref	
+g_prefCombatBallista	no-compatible-dc-ref	
+g_prefCombatFirstAidTent	no-compatible-dc-ref	
+g_prefNetworkDefaultName	no-compatible-dc-ref	
+g_prefMainGameShowMenu	no-compatible-dc-ref	
+g_prefMainGameX	no-compatible-dc-ref	
+g_prefMainGameY	no-compatible-dc-ref	
+g_prefMainGameFullScreen	no-compatible-dc-ref	
+g_prefAppPath	no-compatible-dc-ref	
+g_prefCdDrive	no-compatible-dc-ref	
+g_prefUniqueSystemId	no-compatible-dc-ref	
+g_prefShowIntro	no-compatible-dc-ref	
+g_overviewHelpIds	no-native-counterpart	
+g_spellValueCurve	no-compatible-dc-ref	
+g_legionArtifacts	proven	legion_artifacts
+g_skillLoc	proven	skill_loc
+g_rmgMapObjectLimitOverrides	no-native-counterpart	
+g_rmgZoneObjectLimitOverrides	no-native-counterpart	
+g_rmgTownNativeTerrains	no-native-counterpart	
+g_rmgDecorationTypes	no-native-counterpart	
+g_rmgLandRiverDeltaIndex	no-native-counterpart	
+g_rmgSnowRiverDeltaIndex	no-native-counterpart	
+g_dplayRegistryKey	only-count-differs	
+g_icdName	no-compatible-dc-ref	
+g_executableName	proven	cEXECUTABLE_NAME
+g_resourceDisplayOrder	proven	slot_order
+g_context0Sprites	no-native-counterpart	
+g_context0Bitmaps	no-native-counterpart	
+g_context0Sounds	no-native-counterpart	
+g_context1Sprites	no-native-counterpart	
+g_context1Bitmaps	no-native-counterpart	
+g_context1Sounds	no-native-counterpart	
+g_context2Sprites	no-native-counterpart	
+g_context2Bitmaps	no-native-counterpart	
+g_context2Sounds	no-native-counterpart	
+g_context3Sprites	no-native-counterpart	
+g_context3Bitmaps	no-native-counterpart	
+g_context3Sounds	no-native-counterpart	
+g_rmgRiverPatterns	no-native-counterpart	
+g_rmgRoadPatterns	no-native-counterpart	
+g_slotDefinitions	no-compatible-dc-ref	
+g_rowStart	no-compatible-dc-ref	
+g_rowSize	proven	row_size
+g_deathCreature	no-compatible-dc-ref	
+g_playerColorLetters	no-compatible-dc-ref	
+g_turnDurationMinutes	no-compatible-dc-ref	
+g_levelSprites	proven	level_sprites
+g_schoolToTab	no-compatible-dc-ref	
+g_tabToSchool	no-compatible-dc-ref	
+g_magicArrowSprites	proven	bolt_files
+g_magicArrowAngles	ambiguous	
+g_quicksandCountByMastery	ambiguous	
+g_landMineCountByMastery	ambiguous	
+g_iceBoltSprites	proven	iceray_files
+g_iceBoltAngles	ambiguous	
+g_disruptingRaySprites	proven	ray_files
+g_disruptingRayAngles	only-count-differs	
+g_berserkRadius	proven	radius
+g_chainLightningTargets	proven	max_affected
+g_earthquakeShakeOffsets	proven	iOff
+g_rmgTerrainPatterns	no-native-counterpart	
+g_rmgLandPatternEntries	no-native-counterpart	
+g_rmgDirtPatternEntries	no-native-counterpart	
+g_rmgSandPatternEntries	no-native-counterpart	
+g_rmgWaterPatternEntries	no-native-counterpart	
+g_rmgTerrainRules	no-native-counterpart	
+g_rmgReflectedNeighbours	no-native-counterpart	
+g_hordeBuildings	no-compatible-dc-ref	
+g_resourceHelpIndices	no-compatible-dc-ref	
+g_blacksmithMachines	no-compatible-dc-ref	
+g_townBuildOrder	no-compatible-dc-ref	
+g_townBackgroundPrefix	no-compatible-dc-ref	
+g_townBuildingSprites	no-compatible-dc-ref	
+g_townMusic	no-compatible-dc-ref	
+g_resourceIconPos	no-compatible-dc-ref	
+g_topBarPositions	proven	top_bar_positions
+g_buttonPositions	proven	button_positions
+g_victorJpegCoefficientOffsets	no-native-counterpart	
+g_victorJpegZigzagOrder	no-native-counterpart	
+g_victorJpegLuminanceQuantizer	no-native-counterpart	
+g_victorJpegChrominanceQuantizer	no-native-counterpart	
+g_victorJpegDcLuminanceBits	no-native-counterpart	
+g_victorJpegDcLuminanceValues	no-native-counterpart	
+g_victorJpegDcChrominanceBits	no-native-counterpart	
+g_victorJpegDcChrominanceValues	no-native-counterpart	
+g_victorJpegAcLuminanceBits	no-native-counterpart	
+g_victorJpegAcLuminanceValues	no-native-counterpart	
+g_victorJpegAcChrominanceBits	no-native-counterpart	
+g_victorJpegAcChrominanceValues	no-native-counterpart	
+g_victorTiffTypeSizes	no-native-counterpart	
+g_victorTiffTagDefaults	no-native-counterpart	
+g_victorLeadingBits	no-native-counterpart	
+g_victorTrailingBits	no-native-counterpart	
+g_victorRgbToVgaIndex	no-native-counterpart	
+g_victorColorCubeIndices	no-native-counterpart	
+g_victorOrderedDither	no-native-counterpart	
+g_victorDivide51	no-native-counterpart	
+g_victorModulo51	no-native-counterpart	
+g_lastAdventureHover	no-compatible-dc-ref	
+g_aszElevationIcons	no-compatible-dc-ref	
+g_aszSleepIcons	no-compatible-dc-ref	
+g_lastImHoverId	no-compatible-dc-ref	
+g_advCachedGraphicNames	ambiguous	
+g_groundTilesetNames	ambiguous	
+g_riverTilesetNames	ambiguous	
+g_roadTilesetNames	ambiguous	
+g_cursorIconNames	ambiguous	
+g_flagIconNames	ambiguous	
+g_boatFlagIconNames	no-compatible-dc-ref	
+g_boatIconNames	ambiguous	
+g_boatFrothIconNames	ambiguous	
+g_unnamed65f688	no-native-counterpart	
+g_unnamed65f68c	no-native-counterpart	
+g_completeDrawFpsFrame	no-compatible-dc-ref	
+g_cloudType	no-compatible-dc-ref	
+g_loopingSoundNames	no-compatible-dc-ref	
+g_defenseEstimates	proven	defense_estimates
+g_constThresholds	no-native-counterpart	
+g_heroLimits	proven	hero_limits
+g_globalLimits	proven	global_limits
+g_constOneUseEvents	no-native-counterpart	
+g_constVisibilityValues	no-native-counterpart	
+g_hypnotizeTurns	proven	durations
+g_walkingFrom	proven	?giWalkingFrom@@3HA
+g_walkingFrom2	proven	?giWalkingFrom2@@3HA
+g_walkingTo	proven	?giWalkingTo@@3HA
+g_walkingTo2	proven	?giWalkingTo2@@3HA
+g_wideDirectionRingIndex	no-compatible-dc-ref	
+g_wideDirectionRingOrder	no-compatible-dc-ref	
+g_enchanterSpells	no-native-counterpart	
+g_combinationArtifacts	no-compatible-dc-ref	
+g_heroStatCoords	only-count-differs	
+g_heroArmyCoords	ambiguous	
+g_townArmyCoords	ambiguous	
+g_campaignSetHoverId	no-native-counterpart	
+g_lastIzHoverId	no-native-counterpart	
+g_lastImHoverId	no-native-counterpart	
+g_good1RegionTraits	no-native-counterpart	
+g_good2RegionTraits	no-native-counterpart	
+g_good3RegionTraits	no-native-counterpart	
+g_evil1RegionTraits	no-native-counterpart	
+g_evil2RegionTraits	no-native-counterpart	
+g_neutral1RegionTraits	no-native-counterpart	
+g_secret1RegionTraits	no-native-counterpart	
+g_brRegionTraits	no-native-counterpart	
+g_isRegionTraits	no-native-counterpart	
+g_krRegionTraits	no-native-counterpart	
+g_niRegionTraits	no-native-counterpart	
+g_taRegionTraits	no-native-counterpart	
+g_arRegionTraits	no-native-counterpart	
+g_hsRegionTraits	no-native-counterpart	
+g_bbRegionTraits	no-native-counterpart	
+g_nbRegionTraits	no-native-counterpart	
+g_elRegionTraits	no-native-counterpart	
+g_rnRegionTraits	no-native-counterpart	
+g_uaRegionTraits	no-native-counterpart	
+g_spRegionTraits	no-native-counterpart	
+g_campaignMapTraitsImp	only-count-differs	
+g_campaignMapTraits	only-count-differs	
+g_campaignMovieTraitsImp	no-native-counterpart	
+g_campaignMovieTraits	no-native-counterpart	
+g_campaignMusicCues	no-native-counterpart	
+g_campaignMusicTraits	no-native-counterpart	
+g_campaignPreviews	ambiguous	
+g_lastCampaignHoverId	no-compatible-dc-ref	
+g_campaignFileNames	no-native-counterpart	
+g_townSpecStructScreen	no-compatible-dc-ref	
+g_numOfTownSpecStrScreen	no-compatible-dc-ref	
+g_combatSeed	no-compatible-dc-ref	
+g_combatResultMusic	proven	?combatMusicFile@@3PAPADA
+g_constCreatureBankTraits	no-compatible-dc-ref	
+g_creatureTypeTraitsStorage	no-compatible-dc-ref	
+g_campaignBuildingIconNames	no-native-counterpart	
+g_campaignVideoSounds	no-native-counterpart	
+g_recordCreators	proven	create_funcs
+g_masteryTerrainCost	proven	magic_costs
+g_resourceObjectDefs	ambiguous	
+g_artifactObjectDefFormat	proven	?gArtifactSpritePrefix@@3PBDB
+g_mineProduction	proven	mine_production
+g_productionHandicap	proven	handicap
+g_neutralTownLevelWeights	proven	level_weight
+g_tutorialStartingResources	proven	tutorial_resources
+g_townVillageObjectDefs	ambiguous	
+g_townFortObjectDefs	ambiguous	
+g_townCapitolObjectDefs	ambiguous	
+g_gameTypeBackgrounds	proven	?NewLoadPic@@3PAPADA
+g_lastImHoverId	no-compatible-dc-ref	
+g_heroSpecificAbilitiesImp	no-compatible-dc-ref	
+g_heroSpecificAbilities	only-count-differs	
+g_experienceForLevel	no-compatible-dc-ref	
+g_campaignDisabledSkills	no-compatible-dc-ref	
+g_magicSchools	proven	schools
+g_heroTraitsStorage	no-compatible-dc-ref	
+g_heroClassTraits	no-compatible-dc-ref	
+g_hillFortHoverId	no-compatible-dc-ref	
+g_highScoreFileName	proven	?HISCORE_FILENAME@@3PADA
+g_highScoreRanks	proven	?iLastSpot@@3PAHA
+g_highScoreCreatureTable	no-compatible-dc-ref	
+g_highScoreCreatureTableDescending	no-native-counterpart	
+g_defaultGameContext	no-native-counterpart	
+g_mapScoreDifficultyFactor	proven	?diffPercent@@3PAMA
+g_appName	no-compatible-dc-ref	
+g_title	no-compatible-dc-ref	
+g_menuEnableStatus	no-compatible-dc-ref	
+g_otherImHoverId	no-native-counterpart	
+g_lastImHoverId	no-compatible-dc-ref	
+g_shipyardOffsets	no-native-counterpart	
+g_randomSeed	no-compatible-dc-ref	
+g_monFrameInfo	no-compatible-dc-ref	
+g_pointerSetSprites	proven	PointerSetResourceNames
+g_mouseHotSpots	only-count-differs	
+g_sessionKeepAlive	proven	?gbKeepAlive@@3_NA
+g_aiPathfindingMapFactor	no-compatible-dc-ref	
+g_aiWaterMapFraction	no-compatible-dc-ref	
+g_puzzleFilePrefixes	no-compatible-dc-ref	
+g_puzzleCoordinates	no-compatible-dc-ref	
+g_puzzlePieceOrder	no-compatible-dc-ref	
+g_lastImHoverId	no-native-counterpart	
+g_puzzleGuessThreshold	proven	minimum_percentage
+g_armyPos	proven	army_pos
+g_quickTownArmyPositions	proven	army_pos
+g_rmgGuardThresholdLow	no-native-counterpart	
+g_rmgGuardThresholdHigh	no-native-counterpart	
+g_rmgGuardScaleLow	no-native-counterpart	
+g_rmgGuardScaleHigh	no-native-counterpart	
+g_rmgTerrainTownChoices	no-native-counterpart	
+g_rmgCreatureValueByLevel	no-native-counterpart	
+g_rmgDirectionCosines	no-native-counterpart	
+g_rmgDirectionSines	no-native-counterpart	
+g_rmgWaterNames	no-native-counterpart	
+g_rmgPlayerNames	no-native-counterpart	
+g_rmgTownNames	no-native-counterpart	
+g_followPlayerMode	proven	?gbFollowPlayerMode@@3_NA
+g_soundFileCampaign	no-compatible-dc-ref	
+g_constCreatureSources	no-compatible-dc-ref	
+g_constSourceSizes	no-compatible-dc-ref	
+g_constCreatureOfferings	no-compatible-dc-ref	
+g_questTextA	no-compatible-dc-ref	
+g_questTextB	no-compatible-dc-ref	
+g_mapFileName	no-compatible-dc-ref	
+g_newGameFileName	no-compatible-dc-ref	
+g_difficultyRatingPercent	no-compatible-dc-ref	
+g_fileSpec	no-compatible-dc-ref	
+g_otherImHoverId	no-native-counterpart	
+g_lastImHoverId	no-compatible-dc-ref	
+g_archiveDriveLetter	no-compatible-dc-ref	
+g_videoDescriptors	no-compatible-dc-ref	
+g_soundSampleRate	no-compatible-dc-ref	
+g_soundBitsPerSample	no-compatible-dc-ref	
+g_soundOutputChannels	no-compatible-dc-ref	
+g_soundChannels	proven	?SCS@@3PAUSampleChannelStruct@@A
+g_terrainMusic	no-native-counterpart	
+g_lastSpellbookHeroId	proven	?LastPage@TSpellbookWindow@@0HA
+g_lastImHoverId	no-compatible-dc-ref	
+g_spellTraitsImp	no-compatible-dc-ref	
+g_sacrificeBeneficiaryLastIndex	proven	last_index
+g_sacrificeLastIndex	proven	last_index
+g_castSpellIndexToCastOn	proven	indexToCastOn
+g_castWallIndexToCastOn	proven	indexToCastOn
+g_castTeleportArmyHex	proven	army_hex
+g_castTeleportPreviousHex	proven	previous_hex
+g_teleportDestinationHex	proven	destination_hex
+g_teleportHoverHex	proven	previous_hex
+g_boltGreenSpanColors	no-compatible-dc-ref	
+g_boltWhiteSpanColors	no-compatible-dc-ref	
+g_boltSpectrumColors	no-compatible-dc-ref	
+g_eventBuildingIds	no-compatible-dc-ref	
+g_townInitArmyChance	no-compatible-dc-ref	
+g_townInitArmyLow	no-compatible-dc-ref	
+g_townInitArmyHigh	no-compatible-dc-ref	
+g_siloIncome	no-compatible-dc-ref	
+g_playerFlagSprites	no-compatible-dc-ref	
+g_townCastleDefNames	no-compatible-dc-ref	
+g_mageGuildDefNames	no-compatible-dc-ref	
+g_boatDefNames	only-count-differs	
+g_hordeDwellingSlot	no-native-counterpart	
+g_horde2DwellingSlot	no-native-counterpart	
+g_townObjectNames	no-compatible-dc-ref	
+g_townObjectPositions	no-compatible-dc-ref	
+g_marketValues	no-compatible-dc-ref	
+g_artifactMarketValues	no-compatible-dc-ref	
+g_resourceValueWidgetY	no-compatible-dc-ref	
+g_creatureRowY	no-compatible-dc-ref	
+g_lastViewArmyHoverId	no-compatible-dc-ref	
+g_viewWorldScaleFloat	proven	?giViewWorldScaleFloat@@3MA
+g_viewWorldScale	proven	?giViewWorldScale@@3HA
+g_desktopBitsPerPixel	no-compatible-dc-ref	
+g_desktopWidth	no-compatible-dc-ref	
+g_desktopHeight	no-compatible-dc-ref	
+g_victorModuleCleanups	no-native-counterpart	
+g_victorPcxDefaultPalette	no-native-counterpart	
+g_victorPcxScratchRows	no-native-counterpart	
+g_victorPcxUnidentifiedPairs	no-native-counterpart	
+g_victorJfifIdentifier	no-native-counterpart	
+g_victorJpegEndOfImage	no-native-counterpart	
+g_victorCcittWhiteCodes	no-native-counterpart	
+g_victorCcittBlackCodes	no-native-counterpart	
+g_victorCcittModeCodes	no-native-counterpart	
+g_victorTiffIfdTemplate	no-native-counterpart	
+g_victorTiffWriteDefaults	no-native-counterpart	
+g_victorTiffHeader	no-native-counterpart	
+g_victorTiffUnidentifiedRecords	no-native-counterpart	
+g_victorTgaSignature	no-native-counterpart	
+g_victorSoftwareName	no-native-counterpart	
+g_victorUnidentifiedBytes	no-native-counterpart	
+g_victorLowBitMasks	no-native-counterpart	
+g_goSoloTest	proven	?gbGoSoloTest@@3_NA
+g_goSolo	proven	?gbGoSolo@@3_NA
+g_soloPos	proven	?giSoloPos@@3HA
+g_completeDrawFpsLastTime	no-compatible-dc-ref	
+g_advMapViewLimits	proven	?mapLimits@advManager@@2USLimitData@@B
+g_saveGameSuffix	proven	?suffix@@3PADA
+g_globalInfoFlagNames	ambiguous	
+g_completeDrawFpsText	no-compatible-dc-ref	
+g_creatureGenerator1Text	proven	?CreatureGenerator_1_Names@@3PBVTTextResource@@B
+g_creatureGenerator4RolloverNames	proven	?gCreatureGenerator4Names@@3PAPBDA
+g_extraInfoText	no-compatible-dc-ref	
+g_completeDrawFpsTimes	no-compatible-dc-ref	
+g_creatureGenerator1RolloverNames	proven	?gCreatureGenerator1Names@@3PAPBDA
+g_creatureGenerator4Text	proven	?CreatureGenerator_4_Names@@3PBVTTextResource@@B
+g_updateScreenMessage	no-native-counterpart	
+g_lastMapScrollTime	no-compatible-dc-ref	
+g_lastCheaterState	proven	?gbLastCheaterState@@3HA
+g_lastDebugState	proven	?gbLastDebugState@@3HA
+g_sandAnim	proven	?iSandAnim@@3HA
+g_curHourGlassPhase	proven	?iCurHourGlassPhase@@3HA
+g_aiPlayers	proven	?AI_player@@3PAVtype_AI_player@@A
+g_oneUseEvents	no-compatible-dc-ref	
+g_walkingYMod	proven	?giWalkingYMod@@3HA
+g_splitWindow	no-compatible-dc-ref	
+g_artifactSlotMasks	no-compatible-dc-ref	
+g_combinationArtifactTable	no-native-counterpart	
+g_artifactTraitsStorage	no-compatible-dc-ref	
+g_surfaceType	no-compatible-dc-ref	
+g_updateScreen	no-compatible-dc-ref	
+g_playingBink	proven	?playingBINK@BinkManager@@3UBinkManagerStruct@1@A
+g_needsUpdate	proven	?campaignWhich@@3DA
+g_binkSound	no-compatible-dc-ref	
+g_playingBinkActive	no-compatible-dc-ref	
+g_leftRightSave	no-compatible-dc-ref	
+g_campaignBriefFlashTime	proven	flashTime
+g_campaignBriefPlayerSlot	ambiguous	
+g_campaignBriefReady	ambiguous	
+g_campaignBriefViewFromGame	ambiguous	
+g_campaignBriefFlashLeft	ambiguous	
+g_campaignWindow	ambiguous	
+g_castleWindow	no-compatible-dc-ref	
+g_castleBuildOrder	no-compatible-dc-ref	
+g_combatOptionsWindow	no-compatible-dc-ref	
+g_combatResultsWindow	no-compatible-dc-ref	
+g_combatWindow	no-compatible-dc-ref	
+g_combatResult	proven	?combatMusic@@3HA
+g_surrenderCost	no-compatible-dc-ref	
+g_creatureBankTraits	no-compatible-dc-ref	
+g_walkSample	proven	?hWalkSample@@3PAVds_memsample@@A
+g_unnamed6968e8	no-compatible-dc-ref	
+g_combatGridPosted	proven	?bGridWasShowing@@3HA
+g_coInitialized	no-compatible-dc-ref	
+g_completeDrawMessageBypass	proven	?gbInReplay@@3_NA
+g_adventureEventText	no-compatible-dc-ref	
+g_randomSignTextResource	no-compatible-dc-ref	
+g_artifactEventText	proven	?gArtifactEvent@@3PAPBDA
+g_artifactEventTextResource	no-compatible-dc-ref	
+g_randomSignText	proven	?cRandomSignText@@3PAPBDA
+g_immEffectEntries	no-native-counterpart	
+g_immWindowOrigin	no-native-counterpart	
+g_immWindow	no-native-counterpart	
+g_immDevice	no-native-counterpart	
+g_immProject	no-native-counterpart	
+g_immEffect	no-native-counterpart	
+g_cannedRumours	proven	?cRandomTavernText@@3PAPBDA
+g_randomTownNames	no-compatible-dc-ref	
+g_randomTavernText	no-compatible-dc-ref	
+g_gameTypeWindow	no-compatible-dc-ref	
+g_heroScreenArmyStripLive	proven	?divideStatus@@3HA
+g_heroScreenHeroId	ambiguous	
+g_ballisticsTraits	no-compatible-dc-ref	
+g_heroScreenWindow	proven	?heroWin@@3PAVTHeroScreenWindow@@A
+g_heroScreenHeroPosition	ambiguous	
+g_heroScreenDraggedArtifact	proven	?holding_artifact@@3Utype_artifact@@A
+g_heroScreenNoDismiss	proven	?gbNoDismiss@@3HA
+g_stablesMovementBonus	proven	?stables_bonus@@3JA
+g_currentHero	no-compatible-dc-ref	
+g_sSkillTraitsStorage	no-compatible-dc-ref	
+g_hillFortWindow	no-compatible-dc-ref	
+g_highScoreWindow	no-compatible-dc-ref	
+g_videoGameState	no-compatible-dc-ref	
+g_gameContextFeatures	no-compatible-dc-ref	
+g_normalDialogSelection	no-compatible-dc-ref	
+g_gameSelectBack	ambiguous	
+g_cdRomErr	no-compatible-dc-ref	
+g_runStartEventsOnEntry	no-compatible-dc-ref	
+g_inCheckEndGame	proven	__inside__
+g_inMemError	proven	__inside__
+g_normalDialogWindow	no-compatible-dc-ref	
+g_rcAppWindow	no-compatible-dc-ref	
+g_appWindowStyle	no-compatible-dc-ref	
+g_instance	proven	?hInstApp@@3PAXA
+g_inMessageLoop	proven	?insideProcessMessage@@3_NA
+g_currMenu	proven	?hmnuCurrent@@3PAXA
+g_commandLine	proven	?gcCommandLine@@3PADA
+g_activeMenu	proven	?hmnuApp@@3PAXA
+g_shutDownDone	proven	__inside__
+g_appDeactivated	no-compatible-dc-ref	
+g_gameEvent	proven	?gEventHandle@@3PAXA
+g_musicWasPlaying	no-compatible-dc-ref	
+g_menusSuppressed	proven	?gbNoDialogMenusOn@@3HA
+g_levelUpWindow	no-compatible-dc-ref	
+g_cdMessageShown	proven	?bShowedMessage@@3_NA
+g_lastDiskSpaceCheck	no-compatible-dc-ref	
+g_monFrameInfoTable	no-compatible-dc-ref	
+g_mouseSetPointerBusy	proven	__inside__
+g_mouseInUpdate	proven	InUpdate
+g_multiPlayerWindow	no-compatible-dc-ref	
+g_hotSeatMan	proven	?pHotSeatMan@@3PAVCHotSeatMan@@A
+g_roughSlotTraits	no-native-counterpart	
+g_lavaSlotTraits	no-native-counterpart	
+g_subterraneanSlotTraits	no-native-counterpart	
+g_allTerrainSlotTraits	no-native-counterpart	
+g_category3SlotTraits	no-native-counterpart	
+g_category2SlotTraits	no-native-counterpart	
+g_snowSlotTraits	no-native-counterpart	
+g_category5SlotTraits	no-native-counterpart	
+g_category4SlotTraits	no-native-counterpart	
+g_grassSlotTraits	no-native-counterpart	
+g_category1SlotTraits	no-native-counterpart	
+g_waterSlotTraits	no-native-counterpart	
+g_swampSlotTraits	no-native-counterpart	
+g_dirtSlotTraits	no-native-counterpart	
+g_sandSlotTraits	no-native-counterpart	
+g_overviewItemCounts	ambiguous	
+g_overviewBackpackStart	no-compatible-dc-ref	
+g_lastDynamicTop	proven	?iLastDynamicTop@@3HA
+g_overviewSlider	no-compatible-dc-ref	
+g_overviewFlaggableTop	no-compatible-dc-ref	
+g_lastDynamicType	proven	?iLastDynamicType@@3HA
+g_overviewHeroIds	ambiguous	
+g_overviewHeroArtifactPage	no-compatible-dc-ref	
+g_overviewItemCount	proven	?iOverviewItems@@3HA
+g_overWin	no-compatible-dc-ref	
+g_overviewType	proven	?giOverviewType@@3HA
+g_overviewTop	proven	?giOverviewTop@@3PAHA
+g_mainLoopInitFlags	no-compatible-dc-ref	
+g_netLocalGamePos	proven	?giCurPlayer@@3HA
+g_lastFrameRateTimer	proven	iLastFrameRateTimer
+g_currentPlayer	proven	?gpCurPlayer@@3PAVplayerData@@A
+g_mapVisibilityBit	proven	?giCurWatchPlayerBit@@3EA
+g_curPlayerBit	proven	?giCurPlayerBit@@3EA
+g_aiHeroMoveActive	proven	?giShowComputerRoute@@3HA
+g_unnamed69ccd8	no-native-counterpart	
+g_questLogWindow	no-compatible-dc-ref	
+g_rmgDirections	no-native-counterpart	
+g_rmgShipyardWaterOffsets	no-native-counterpart	
+g_rmgMapObjectLimits	no-native-counterpart	
+g_rmgZoneObjectLimits	no-native-counterpart	
+g_recruitWindow	no-compatible-dc-ref	
+g_recruitSavedMenu	proven	?hmnuRecruitSave@@3PAXA
+g_thisNetPlayerInfo	proven	?gsThisNetPlayerInfo@@3VCNetPlayerInfo@@A
+g_turnDuration	no-compatible-dc-ref	
+g_dPlay	proven	?pDPlay@@3PAVCDPlayHeroes@@A
+g_lobbyLaunched	ambiguous	
+g_playerDrop	proven	?gbPlayerDrop@@3_NA
+g_weMoved	no-compatible-dc-ref	
+g_playerTurn	no-compatible-dc-ref	
+g_inside	no-compatible-dc-ref	
+g_lastActiveUpdate	proven	lastActiveUpdate
+g_soundHeaderCampaign	no-compatible-dc-ref	
+g_resourceLodSlots	no-compatible-dc-ref	
+g_resourcePath	proven	?LODPath@ResourceManager@@3V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@A
+g_soundHeaderDescriptors	no-compatible-dc-ref	
+g_resourceCache	no-compatible-dc-ref	
+g_resourceArchiveContexts	no-compatible-dc-ref	
+g_soundCountCd	no-compatible-dc-ref	
+g_soundCount	no-compatible-dc-ref	
+g_soundCountCampaign	no-compatible-dc-ref	
+g_rmgRiverPatternTable	no-native-counterpart	
+g_rmgRoadPatternTable	no-native-counterpart	
+g_seerHutTextA	no-compatible-dc-ref	
+g_seerHutTextB	no-compatible-dc-ref	
+g_seerHutNames	no-compatible-dc-ref	
+g_seerHutNameList	no-compatible-dc-ref	
+g_turnDurationTextResource	no-compatible-dc-ref	
+g_startingHeroOverrides	proven	?playerHeroFaces@@3PAW4THeroID@@A
+g_turnDurationText	ambiguous	
+g_victoryConditionDesc	no-compatible-dc-ref	
+g_singleSelectionWindow	ambiguous	
+g_lossConditionText	ambiguous	
+g_newMapStartingBonus	proven	?ArtifactGoldResource@@3PAHA
+g_lossConditionDesc	no-compatible-dc-ref	
+g_victoryConditionText	proven	?VCDescriptions@@3PBVTTextResource@@B
+g_saveGameName	proven	?saved_game_filename@@3PADA
+g_selectionCampaignMode	ambiguous	
+g_wasHuman	no-compatible-dc-ref	
+g_scenarioListVisibleRows	proven	?iFileNumber@@3HA
+g_mouseThread	no-compatible-dc-ref	
+g_endMouseThreadEvent	proven	?hEndMouseThreadEvent@@3PAXA
+g_leftRightSave	proven	iLeftRightSave
+g_redBits	no-compatible-dc-ref	
+g_redShift	no-compatible-dc-ref	
+g_videoHeader2	ambiguous	
+g_videoCount1	no-compatible-dc-ref	
+g_blueShift	no-compatible-dc-ref	
+g_smackNum	no-native-counterpart	
+g_updateScreen	no-compatible-dc-ref	
+g_needsUpdate	no-compatible-dc-ref	
+g_playingSmack	no-compatible-dc-ref	
+g_videoHeader1	ambiguous	
+g_videoHeader3	ambiguous	
+g_greenBits	no-compatible-dc-ref	
+g_videoCount2	no-compatible-dc-ref	
+g_blueBits	no-compatible-dc-ref	
+g_videoCount3	no-compatible-dc-ref	
+g_greenShift	no-compatible-dc-ref	
+g_videoPauseCount	no-compatible-dc-ref	
+g_videoFile1	no-compatible-dc-ref	
+g_videoFile2	no-compatible-dc-ref	
+g_videoFile3	no-compatible-dc-ref	
+g_insideNextFrame	no-compatible-dc-ref	
+g_smackSound	no-native-counterpart	
+g_playingSmacker	no-compatible-dc-ref	
+g_soundWaveFormat	no-compatible-dc-ref	
+g_ailDriverState	no-compatible-dc-ref	
+g_mp3ResumePositions	no-compatible-dc-ref	
+g_sampleWorkerCount	no-compatible-dc-ref	
+g_sampleWasPlaying	no-compatible-dc-ref	
+g_mp3ResumePositionCount	no-compatible-dc-ref	
+g_spellbookWindow	no-compatible-dc-ref	
+g_teleportSourcePicked	no-compatible-dc-ref	
+g_sacrificeBeneficiaryValidTarget	proven	valid_target
+g_sacrificeIndexIsValid	proven	index_is_valid
+g_splitArmyMode	no-compatible-dc-ref	
+g_swapManager	no-compatible-dc-ref	
+g_rmgGrassRule	no-native-counterpart	
+g_rmgSnowRule	no-native-counterpart	
+g_rmgTerrainPatternRanges	no-native-counterpart	
+g_rmgSandRule	no-native-counterpart	
+g_rmgSwampRule	no-native-counterpart	
+g_rmgRockRule	no-native-counterpart	
+g_rmgDirtRule	no-native-counterpart	
+g_rmgRoughRule	no-native-counterpart	
+g_rmgWaterRule	no-native-counterpart	
+g_rmgLavaRule	no-native-counterpart	
+g_rmgSubterraneanRule	no-compatible-dc-ref	
+g_resourceNamesResource	proven	?ResourceNames@@3PBVTTextResource@@B
+g_luckInfo	proven	?cLuckInfo@@3PAPBDA
+g_mineNames	no-compatible-dc-ref	
+g_heroBioText	no-compatible-dc-ref	
+g_moraleInfo	proven	?cMoraleInfo@@3PAPBDA
+g_campaignRegionNamesResource	proven	?CampaignRegionNames@@3PBVTSpreadsheetResource@@B
+g_castleInfo	proven	?cCastleInfo@@3PAPBDA
+g_directions	proven	?cDirections@@3PAPBDA
+g_campaignDialog	ambiguous	
+g_rumourTerrainDescriptions	proven	?cRumourTerrainDescriptions@@3PAPBDA
+g_generalText	proven	?GameText@@3PBVTTextResource@@B
+g_moatDamageMessages	ambiguous	
+g_townCommand	proven	?cTownCommand@@3PAPBDA
+g_tavernInfo	proven	?cTavernInfo@@3PAPBDA
+g_campaignDialogResource	no-compatible-dc-ref	
+g_hallText	no-compatible-dc-ref	
+g_mineEventTextResource	proven	?mine_event_text@@3PBVTTextResource@@B
+g_specialBuildingText	no-compatible-dc-ref	
+g_arrayText	no-compatible-dc-ref	
+g_dwellingText	no-compatible-dc-ref	
+g_tentColorText	no-native-counterpart	
+g_townText	no-compatible-dc-ref	
+g_neutralBuildingText	no-compatible-dc-ref	
+g_primaryStatNames	no-compatible-dc-ref	
+g_advObjNames	no-compatible-dc-ref	
+g_customCampText	no-compatible-dc-ref	
+g_hallInfo	proven	?cHallInfo@@3PAPBDA
+g_creditsText	no-compatible-dc-ref	
+g_helpText	no-compatible-dc-ref	
+g_playerColors	no-compatible-dc-ref	
+g_borderColorNames	ambiguous	
+g_ovText	no-compatible-dc-ref	
+g_castleText	no-compatible-dc-ref	
+g_terrainNamesResource	proven	?TerrainNames@@3PBVTTextResource@@B
+g_personality	proven	?cPersonality@@3PAPBDA
+g_newTurn	proven	?cNewTurn@@3PAPBDA
+g_heroText	no-compatible-dc-ref	
+g_highScoreDefaults	no-compatible-dc-ref	
+g_difficulty	proven	?cDifficulty@@3PAPBDA
+g_townNameText	no-compatible-dc-ref	
+g_tavernText	no-compatible-dc-ref	
+g_mapSize	proven	?cMapSize@@3PAPBDA
+g_buildingInfoNeutral	proven	?cBuildingInfoNeutral@@3PAPBDA
+g_overviewText	proven	?cOverviewText@@3PAPBDA
+g_secondarySkillLevelNames	no-compatible-dc-ref	
+g_heroScreen	proven	?cHeroScreen@@3PAPBDA
+g_townViewActive	proven	?bEnteringTown@@3HA
+g_townGateWindow	no-compatible-dc-ref	
+g_blacksmithWindow	no-compatible-dc-ref	
+g_tavernHero	no-compatible-dc-ref	
+g_thievesGuildWindow	no-compatible-dc-ref	
+g_creatureWidgetMap1	no-compatible-dc-ref	
+g_creatureArmies	no-compatible-dc-ref	
+g_infoText	no-compatible-dc-ref	
+g_shipWindow	no-compatible-dc-ref	
+g_heroWidgetMap	no-compatible-dc-ref	
+g_outlinedTownObjectId	no-compatible-dc-ref	
+g_tavernWindow	no-compatible-dc-ref	
+g_blacksmithArtifacts	proven	?blacksmithArtifactType@@3QBUtype_artifact@@B
+g_mapTavern	no-compatible-dc-ref	
+g_currentTownIndex	no-compatible-dc-ref	
+g_recruitUnit	no-compatible-dc-ref	
+g_buildAllBuildings	proven	?townCheat@@3_NA
+g_backpackStart	no-compatible-dc-ref	
+g_marketArtifacts	no-compatible-dc-ref	
+g_marketHero	no-compatible-dc-ref	
+g_ratioInverted	no-compatible-dc-ref	
+g_giveWindow	no-compatible-dc-ref	
+g_selectedArtifact	no-compatible-dc-ref	
+g_maxTradeUnits	no-compatible-dc-ref	
+g_marketCount	no-compatible-dc-ref	
+g_marketWindowX	no-compatible-dc-ref	
+g_marketWindowY	no-compatible-dc-ref	
+g_marketWindow	no-compatible-dc-ref	
+g_leftDenominated	no-compatible-dc-ref	
+g_rightAmount	no-compatible-dc-ref	
+g_tradeWindow	no-compatible-dc-ref	
+g_sellCreatureWindow	no-compatible-dc-ref	
+g_giveQuantity	no-compatible-dc-ref	
+g_marketSource	no-compatible-dc-ref	
+g_sellArtWindow	no-compatible-dc-ref	
+g_leftResource	no-compatible-dc-ref	
+g_buyWindow	no-compatible-dc-ref	
+g_viewMines	ambiguous	
+g_vwTerrains	proven	?iVWTerrains@@3_NA
+g_viewResources	ambiguous	
+g_viewHalfHeight	proven	?iVWCenterOffsetH@@3HA
+g_viewHalfWidth	proven	?iVWCenterOffsetW@@3HA
+g_viewArtifacts	ambiguous	
+g_vwLevel	no-native-counterpart	
+g_viewTowns	ambiguous	
+g_vwCenterOffsetW	no-compatible-dc-ref	
+g_vwCenterOffsetH	no-compatible-dc-ref	
+g_viewHeroes	ambiguous	
+g_inViewWorld	proven	?gbInViewWorld@@3HA
+g_systemPalette	proven	?gGamePalette@@3PAVTPalette16@@A
+g_winGraphBusy	no-compatible-dc-ref	
+g_directDraw	proven	?lpDD@@3PAUIDirectDraw4@@A
+g_ddsPrimary	ambiguous	
+g_ddsBack	ambiguous	
+g_ddsMouseSurface	ambiguous	
+g_ddsMouseSaveSurface	ambiguous	
+g_ddsMouseScratchSurface	ambiguous	
+g_ddClipper	no-compatible-dc-ref	
+g_inDirectDrawError	proven	__inside__
+g_dialogNestCount	no-compatible-dc-ref	
+g_victorLock0	no-native-counterpart	
+g_victorLock1	no-native-counterpart	
+g_victorLock2	no-native-counterpart	
+g_victorLock3	no-native-counterpart	
+g_victorLock4	no-native-counterpart	
+g_victorLock5	no-native-counterpart	
+g_victorLock6	no-native-counterpart	
+g_victorLock7	no-native-counterpart	
+g_victorUseDibSection	no-native-counterpart	
+g_victorCreateDibSection	no-native-counterpart	
+g_victorSetDibColorTable	no-native-counterpart	

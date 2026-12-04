@@ -45,9 +45,33 @@ class Tree(unittest.TestCase):
 
     def test_casts_and_unions(self):
         self.write("include/a.h", "union U { int a; };\nstruct S { union { int b; }; };\n"
-                                  "inline int f(long x) { return static_cast<int>(x); }\n")
+                                  "enum EKind { A };\n"
+                                  "inline int f(long x) { return static_cast<int>(x); }\n"
+                                  "inline void g(long x) {\n  static_cast<unsigned char>(x);\n"
+                                  "  static_cast<EKind>(x);\n  static_cast<const S*>(p);\n"
+                                  "  static_cast<std::vector<int> >(v);\n  const_cast<S*>(q);\n"
+                                  "  static_cast<DWORD>(x);\n}\n")
         self.assertEqual(self.sites("unions").open, 2)
-        self.assertEqual(self.sites("casts").sites[0].kind, "static_cast")
+        self.assertEqual([s.kind for s in self.sites("casts").sites],
+                         ["static int/long", "static narrowing", "static enum", "static pointer",
+                          "static class/typedef", "const", "static unsigned"])
+
+    def test_family_verdicts_match_a_kind(self):
+        self.write("src/a.cpp", "void f() {\n  a = static_cast<char>(b);\n"
+                                "  c = static_cast<int>(d);\n}\n")
+        self.write("config/reviews/debt.tsv",
+                   "category\tfile\tdetail\treason\n"
+                   "casts:static narrowing\t*\t*\tbyte stores the retail field width\n")
+        row = self.sites("casts")
+        self.assertEqual((row.open, row.total), (1, 2))
+        self.assertEqual(row.sites[0].kind, "static int/long")
+
+    def test_globals_split_by_census_status(self):
+        self.write("src/a.cpp", "int g_alpha;\nint g_beta;\nvoid f() { g_alpha = g_beta; }\n")
+        self.write("config/reviews/global-names.tsv", "name\tstatus\tdc_name\n"
+                                                      "g_alpha\tambiguous\t\n")
+        self.assertEqual(sorted(s.kind for s in self.sites("globals").sites),
+                         ["ambiguous", "not in census"])
 
     def test_placeholder_members_skip_uses_and_find_reserved_locals(self):
         self.write("include/a.h", "struct S {\n  int m_unknown14;\n  char m_padding0[3];\n"
@@ -94,9 +118,10 @@ class Tree(unittest.TestCase):
         line = "void f() { ::EnableWindow(m_hWnd, TRUE); n = rc.right - rc.left; }\n"
         self.write("src/ed/a.cpp", line)
         self.write("src/a.cpp", line)
-        row = self.sites("mfc")
-        self.assertEqual(row.open, 2)
-        self.assertEqual({s.rel for s in row.sites}, {"src/ed/a.cpp"})
+        sites = debt._mfc_by_hand(debt.load_tree(self.root))
+        self.assertEqual(len(sites), 2)
+        self.assertEqual({s.rel for s in sites}, {"src/ed/a.cpp"})
+        self.assertIsNone(self.sites("mfc").open)       # pending its inventory
 
     def test_offsets_this_varargs(self):
         self.write("src/a.cpp",
@@ -191,9 +216,9 @@ class Readme(unittest.TestCase):
         self.assertEqual(block[0], debt.README_START)
         self.assertEqual(block[-1], debt.README_END)
         text = "\n".join(block)
-        self.assertIn("| [ ] | gotos | 3 / 5 |", text)
-        self.assertIn("| [x] | Equal-valued enums | 0 |", text)
-        self.assertIn("| [ ] | Compiler warnings | — |", text)
+        self.assertIn("| [ ] | gotos | 3 / 5 | C2 |", text)
+        self.assertIn("| [x] | Equal-valued enums | 0 | — |", text)
+        self.assertIn("| [ ] | Compiler warnings | — | D |", text)
         self.assertIn("(docs/reconstruction/goto-audit.md)", text)
 
     def test_splice_inserts_then_replaces(self):
