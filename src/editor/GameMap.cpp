@@ -2280,12 +2280,20 @@ TPlayerInfo::TTownTypes TGameMap::_TImpl::getDefaultTownTypes(TPlayer player) co
 // register; an end constructed at its position leaves neither (99.04%, with
 // the first iterator named). The timed-event count is held in a local before
 // its cast write, as RawStream.h's writeContainer holds its count: retail
-// computes size() whole and stores it once. Every block now matches; the
-// residue is frame size only (0x4b0 against retail's 0x498): retail's
-// 31-byte reserved array shares its slot with later block locals, as in the
-// reader, so its scope ends early (a bare block reproduces that but has no
-// other evidence). Temporary condition visitors, a by-value main-town
-// reference, implicit resize default arguments and naming the last
+// computes size() whole and stores it once. The main town's reference is
+// copied for the lookup and read again through the accessor for
+// _getObjectLoc: retail loads the copy's flag word whole (mov ecx,[ebx] at
+// 0x423c59, as getPLinkableObject's copy at 0x421549) and passes the
+// player's own member. Every block matches; the residue is the frame
+// (0x4b0 against retail's 0x498) and three scale-1 SIB operand orders
+// (0x4243d9, 0x42441b, 0x424575: retail's base is the stepped offset).
+// Retail's 31-byte reserved array shares its slot with the later block
+// locals and temporaries, as in the reader, so its scope ends at its write.
+// A bare block or a zero-filling temporary reproduces the frame exactly
+// (0x498, every offset); the reader's twin helper (fill_n and the write in
+// a one-argument function) is vetoed 13/9 and stays a call, and a second
+// argument only raises the limit to 12. Temporary condition visitors,
+// implicit resize default arguments and naming the last
 // or destination iterator score lower. Measured against the earlier 99.04%
 // form: a writer twin of readMapReserved (fill_n and the write in a
 // one-argument helper) is vetoed here (13/9, EH allowance spent) and stays a
@@ -2324,11 +2332,11 @@ void TGameMap::_TImpl::save(streambuf* pStreamBuf) const
         slot.m_bHasMainTown = playerInfo.getBHasMainTown();
         if (playerInfo.getBHasMainTown()) {
             slot.m_bGenerateHero = playerInfo.getBGenerateHero();
-            const TMapObjectRef& mainTownRef = playerInfo.getMainTownRef();
+            TMapObjectRef mainTownRef = playerInfo.getMainTownRef();
             const TLayer& mainTownLayer = getLayer(mainTownRef.getBSecondLayer());
             const TTown* pMainTown = dynamic_cast<const TTown*>(mainTownLayer.getPObject(mainTownRef.getObjectID()));
             slot.m_mainTownType = pMainTown->getType() != RANDOM_TOWN ? pMainTown->getTownType() : -1;
-            _getObjectLoc(mainTownRef, &slot.m_mainTownLoc);
+            _getObjectLoc(playerInfo.getMainTownRef(), &slot.m_mainTownLoc);
         }
         slot.m_bRandomHero = playerBookkeeping.m_numRandomHeroes > 0;
         if (playerBookkeeping.m_paHeroID->size() > 0) {
