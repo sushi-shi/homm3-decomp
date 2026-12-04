@@ -644,6 +644,15 @@ public:
     void _onRemovingTown(const TTown* pTown);
     void _onBasicHeroAdded(const TBasicHero* pHero, bool bSecondLayer, unsigned int objID);
     void _onRemovingBasicHero(const TBasicHero* pHero);
+    // The THero level of the family: a hero is linkable and a basic hero.
+    // Inferred (no native name; see docs/matching/inferred-helpers.md):
+    // retail calls both members from _onIdentifiedHeroAdded (0x4284e5,
+    // 0x4284fe), which only a refusal one inline level down gives.
+    void _onHeroAdded(const THero* pHero, bool bSecondLayer, unsigned int objID)
+    {
+        _registerLinkable(*pHero, bSecondLayer, objID);
+        _onBasicHeroAdded(pHero, bSecondLayer, objID);
+    }
     void _onHeroPlaceholderAdded(const THeroPlaceholder* pPlaceholder, bool bSecondLayer, unsigned int objID);
     void _onRemovingHeroPlaceholder(const THeroPlaceholder* pPlaceholder);
     void _onRandomHeroAdded(const TRandomHero* pHero, bool bSecondLayer, unsigned int objID);
@@ -3558,8 +3567,7 @@ void TGameMap::_TImpl::_onRemovingHeroPlaceholder(const THeroPlaceholder* pPlace
 VA(0x00428439, 0x51)
 void TGameMap::_TImpl::_onRandomHeroAdded(const TRandomHero* pHero, bool bSecondLayer, unsigned int objID)
 {
-    _registerLinkable(*pHero, bSecondLayer, objID);
-    _onBasicHeroAdded(pHero, bSecondLayer, objID);
+    _onHeroAdded(pHero, bSecondLayer, objID);
     _m_apPlayerBookkeeping[pHero->getOwner()]->m_numRandomHeroes++;
 }
 
@@ -3572,34 +3580,23 @@ void TGameMap::_TImpl::_onRemovingRandomHero(const TRandomHero* pHero)
 }
 
 // A specific hero is on the map once, where the map keeps it by its id.
-// A named TMapObjectRef leaves the residual unchanged; make_pair lowers the
-// match. Keep the value_type call.
-// Loki's class-traits accessor is preserved. Reading the owner once gives
-// retail's branch structure and call sequence (78.50 -> 82.05). Residual:
-// retail retains _registerLinkable; the C2 trace refuses its nested map
-// insert (budget 1000 / 18 sites against cb 64), so the copy survives the
-// veto. The solver fits only a root cb of 614+ or a lighter insert.
-// Equivalently retail's nested insert needs (1000 - 75) / remain >= 64, at
-// most 14 root sites after _registerLinkable where this body has 17. A
-// _TPlayerBookkeeping reference for the owner block (as _onTownAdded
-// spells it) removes two and scores 74.79. The on-map flag goes through the
-// bitset subscript proxy, Loki's idiom for these masks (82.05 -> 83.27).
-// A _registerHero member holding the hero-ref insert (a twin of
-// _registerLinkable) stays a call while _registerLinkable still expands
-// (56.91).
+// Loki's class-traits accessor is preserved, and the on-map flag goes
+// through the bitset subscript proxy, Loki's idiom for these masks
+// (m_heroesOnMap.set(heroID, true): 99.00).
+// Retail reads the owner again for the second player statement (0x4285ce).
+// The first two calls are _onHeroAdded's (see its declaration): written in
+// place, _registerLinkable expands here (68.73).
 VA(0x004284d0, 0x130)
 void TGameMap::_TImpl::_onIdentifiedHeroAdded(const TIdentifiedHero* pHero, bool bSecondLayer, unsigned int objID)
 {
-    _registerLinkable(*pHero, bSecondLayer, objID);
-    _onBasicHeroAdded(pHero, bSecondLayer, objID);
+    _onHeroAdded(pHero, bSecondLayer, objID);
     THeroID heroID = pHero->getHeroID();
     _m_pBookkeeping->m_paHeroRef->insert(map<THeroID, TMapObjectRef>::value_type(heroID,
                                                                                  TMapObjectRef(bSecondLayer, objID)));
     _m_pBookkeeping->m_heroesOnMap[heroID] = true;
-    TPlayer owner = pHero->getOwner();
-    if (owner != ePlayerNone) {
-        _m_apPlayerBookkeeping[owner]->m_paHeroID->insert(heroID);
-        _m_apPlayerBookkeeping[owner]->m_aNumHeroesOfType[pHero->getClassTraits().m_townType]++;
+    if (pHero->getOwner() != ePlayerNone) {
+        _m_apPlayerBookkeeping[pHero->getOwner()]->m_paHeroID->insert(heroID);
+        _m_apPlayerBookkeeping[pHero->getOwner()]->m_aNumHeroesOfType[pHero->getClassTraits().m_townType]++;
     }
 }
 
