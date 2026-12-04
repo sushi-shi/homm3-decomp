@@ -4365,6 +4365,26 @@ void game::match_underground_gates()
 // creature_bank_info.m_visitedBits (byte-flat). Failed probes: the DC form
 // without a lith pool pointer (93.50%), monster_info.m_qty for the 0xfff
 // test (93.20%).
+// 2026-12-04: DC 5212/5225/5238/5251 carry each special bank's destructor
+// call and its branch to the loop tail on one row inside the block (scope
+// depth 9), where CREATURE_BANK's destructor (5129) and break (5130, depth 8)
+// are two rows: the four special arms end in `break;` before their closing
+// brace (root cost +2 per arm, same bytes).
+// Dreamcast also braces 41 case and arm bodies this source leaves bare and
+// leaves UNDERGROUND_GATE and WATER_WHEEL bare (5044 ARENA at depth 9 against
+// 5050 ARTIFACT at 8, and so on for every one-statement arm; the black-box
+// and RESOURCE inner cases, the fountain arms and the survivor chain too).
+// Written that way the root costs 2996 and retail's seven decisions need
+// 2742..2761 (or one free trailing site with 2777..2803, two with 2823..2844,
+// three with 2870..2880): the witch hut then expands bitset::count as well
+// (92.62%, and count loses its body), so the braces are not adopted until
+// the 235..254 tuples are found (build/match-gm5/re-dc-braces.patch).
+// What the replay rules out as their source: type_creature_bank's
+// constructor at +94..101 or its destructor at 94..101 fit this root, but
+// load_object_vector<type_creature_bank> (exact) allows at most +25 before
+// its nested resize loses the first size(); the statement rows equal
+// Dreamcast's one for one (242 against 241); all 92 conversions together are
+// worth 92.
 // 2026-11-28 budget census (`predict-inline --tu game --root RandomizeEvents`
 // with --cb, --add, --cost, --solve; docs/vc6/inliner.md, "A shared inline's
 // cost is a constraint from every TU"). Retail keeps five calls we expand:
@@ -4588,8 +4608,8 @@ void game::RandomizeEvents()
                         initialize_creature_bank(bank,
                                                  const_derelict_bank);
                         creature_banks.push_back(bank);
+                        break;
                     }
-                    break;
 
                 case SEPULCHER:
                     {
@@ -4601,8 +4621,8 @@ void game::RandomizeEvents()
                         initialize_creature_bank(bank,
                                                  const_sepulcher_bank);
                         creature_banks.push_back(bank);
+                        break;
                     }
-                    break;
 
                 case SHIPWRECK:
                     {
@@ -4614,8 +4634,8 @@ void game::RandomizeEvents()
                         initialize_creature_bank(bank,
                                                  const_shipwreck_bank);
                         creature_banks.push_back(bank);
+                        break;
                     }
-                    break;
 
                 case DRAGON_CITY:
                     {
@@ -4627,8 +4647,8 @@ void game::RandomizeEvents()
                         initialize_creature_bank(bank,
                                                  const_dragon_bank);
                         creature_banks.push_back(bank);
+                        break;
                     }
-                    break;
 
                 case FLOTSAM:
                     tempCell->extraInfo = Random(0, 3);
