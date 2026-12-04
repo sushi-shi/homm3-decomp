@@ -17,7 +17,7 @@
 // The seven dwords are read as 0..6 and Update uses them to map
 // display slots onto playerData::resources.
 DATA(0x00641008)
-static const int g_resourceDisplayOrder[NUM_RESOURCES] = {
+static const int slot_order[NUM_RESOURCES] = {
     WOOD, MERCURY, ORE, SULFUR, CRYSTAL, GEMS, GOLD
 };
 
@@ -125,7 +125,7 @@ void TResourceDisplay::Update(bool drawRequested, bool update)
     playerData& player = gpGame->player[playerPos];
     BackgroundWidget->SetPlayerPaletteColors(playerPos);
     for (int i = 0; i < NUM_RESOURCES; ++i) {
-        sprintf(gText, "%d", player.resources[g_resourceDisplayOrder[i]]);
+        sprintf(gText, "%d", player.resources[slot_order[i]]);
         ResourceWidgets[i]->SetText(gText);
     }
 
