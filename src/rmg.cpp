@@ -10667,28 +10667,28 @@ static const int g_rmgArtifactVialOfDragonBlood = eArtifactVialOfDragonBlood;
 // assignments rather than direct set calls; Mac 0x24f694..0x24f6a4 forms
 // the legacy copy's end by adding 129 to a fresh zero-offset iterator,
 // which also restores retail's memory-held end owner in the copy loop.
-// Residual: retail's C2 budget still expands the artifact loop's _Xran and
-// the 28-bit writer's out_of_range constructor; a replay puts retail's
-// caller cb about 50 units above ours (2128), with no supported source
-// mass found. Probes: omitted iterator zero offsets are byte-flat. The
-// empty spell and skill masks are temporaries: h3maped retail homes the
+// The seven multibyte scalar writes use the little-endian writer. Mac
+// 0x24e840 and 0x24edd8 stage the version and alignment with reversed
+// stores. VC6 then expands the artifact proxy's range error and emits
+// retail's five string cleanups, including state 1 at 0x54a81d.
+// The empty spell and skill masks are temporaries: h3maped retail homes the
 // 28-bit mask where a named local takes a fresh slot (editor 99.88 ->
 // 99.99%; the game is byte-flat).
 VA(0x00549CB0, 0xE90)
 MAC_ADDRESS(0x24e7d4, 0x11ac)  // GenerateRandomMap caller chain; retail-only RMG
 void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 {
-    writeValue<int>(outfile, getSerializedMapVersion());
+    writeLittleEndianValue<int>(outfile, getSerializedMapVersion());
 
     writeValue<char>(outfile, 1);
 
-    writeValue<int>(outfile, m_map.getWidth());
+    writeLittleEndianValue<int>(outfile, m_map.getWidth());
 
     writeValue<char>(outfile, m_map.m_numberLevels > 1);
 
     std::string mapName(
         DATA_COMPGEN(0x00682900, rmgMapName, "Random Map"));
-    writeValue<int>(outfile, mapName.length());
+    writeLittleEndianValue<int>(outfile, mapName.length());
     outfile->write(mapName.c_str(), mapName.length());
 
     // Retail places description at [ebp-0x324] and mainTowns at
@@ -10772,7 +10772,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         }
     }
 
-    writeValue<int>(outfile, strlen(description));
+    writeLittleEndianValue<int>(outfile, strlen(description));
     outfile->write(description, strlen(description));
 
     writeValue<char>(outfile, 1);
@@ -10851,7 +10851,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         }
 
         if (m_mapVersion >= 1) {
-            writeValue<unsigned short>(outfile, legalAlignments[serializedPlayer]);
+            writeLittleEndianValue<unsigned short>(outfile, legalAlignments[serializedPlayer]);
         } else {
             writeValue<char>(outfile, legalAlignments[serializedPlayer]);
         }
@@ -10884,7 +10884,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 
         if (m_mapVersion >= 1) {
             writeValue<char>(outfile, 0);
-            writeValue<int>(outfile, 0);
+            writeLittleEndianValue<int>(outfile, 0);
         }
     }
 
@@ -10944,7 +10944,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     }
 
     if (m_mapVersion >= 1) {
-        writeValue<int>(outfile, 0);
+        writeLittleEndianValue<int>(outfile, 0);
     }
     if (m_mapVersion >= 2) {
         writeValue<char>(outfile, 0);
