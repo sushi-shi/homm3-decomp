@@ -135,6 +135,13 @@ Subcommands
         out by hand elsewhere, repeated statement shapes with no helper, and
         callees a caller's Mac or Dreamcast body calls more often than ours.
 
+  compgen-search [--family new,delete,guard,ctor,copy,conversion,eh,loop] [...]
+        Compiler output written out as source (homm3.analysis.compgen_search),
+        read from helper-search's trees: `new`/`delete` expansions, static
+        init guards, vftable stores and ctor calls in bodies, sizeof copies,
+        null-guarded adjustments and bool normalizations, EH state, and
+        guarded do-while and switch range tests.
+
   patterns <cc|flags|inline|loops|ctors|literals|rotation> [--images KEYS] [--json] [--limit N]
         Image-wide candidate lists for compiler mechanisms that closed a wall
         once (homm3.analysis.patterns): calling-convention signatures and
@@ -452,6 +459,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.patterns", *argv[1:])
     if argv and argv[0] == "helper-search":
         return run_module("homm3.analysis.helper_search", *argv[1:])
+    if argv and argv[0] == "compgen-search":
+        return run_module("homm3.analysis.compgen_search", *argv[1:])
     if argv and argv[0] == "clean":
         return run_module("homm3.clean", *argv[1:])
 
