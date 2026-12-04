@@ -5520,7 +5520,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
             rewardStrings.push_back(result);
         }
 
-        for (int j = 0; j <= 6; j++) {
+        for (int j = 0; j <= GOLD; j++) {
             if (bank.resources[j] > 0) {
                 resource.resource = j;
                 resource.qualifier = bank.resources[j];
@@ -5576,7 +5576,7 @@ int advManager::CreatureBankEvent(hero* who, NewmapCell* cell, char* cText, type
         who->GiveArtifact(artifact, 1, 1);
     }
 
-    for (int m = 0; m <= 6; m++)
+    for (int m = 0; m <= GOLD; m++)
         who->GiveResource(m, bank.resources[m]);
 
     // Windows and Mac retail both store the bit in place; no setter call.

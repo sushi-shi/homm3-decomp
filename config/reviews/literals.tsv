@@ -311,3 +311,30 @@ include/armygrp.h	dimension	4	*[[]4];*// +0x*	a per-mastery row of the spell tra
 include/armygrp.h	dimension	9	int m_townGetsItChance[[]9];	one weight per town type (kNumTownTypes names the value; town_type.h is not visible in armygrp.h)
 include/armygrp.h	dimension	10	extern const char* CreatureBackgroundNames[[]10];	neutral and the nine town alignments (kNumTownTypes + 1; town_type.h is not visible in armygrp.h)
 *	size	0x[Ff][Ff]	*memset(*, 0x[Ff][Ff], *	a memset fill byte, not a size: 0xFF makes every element -1 (the "none" sentinel)
+src/events.cpp	bound	25	for (int i = 0; i < 25; i++)	the row count of the random sign text resource this loader reads (cRandomSignText)
+src/events.cpp	bound	4	for (int i = 0; i < 4; i++) {	a creature generator's four creature slots (generator::type[4])
+src/events.cpp	bound	64	*GetBoatsBuilt() >= 64*	the capacity of the game's boat pool (64 boats); no named count
+src/events.cpp	bound	10	*resources[[]WOOD] < 10*	a boat's price in wood (the shipyard asks 1000 gold and 10 wood; game rule)
+src/events.cpp	bound	999	*999*	the hero's mana ceiling from a bonus (game rule)
+src/events.cpp	bound	10	*get_secondary_skill(eSecSkillDiplomacy) * 2 >= 10*	the level-plus-diplomacy threshold at which monsters offer to join (game rule)
+src/events.cpp	bound	*	*resources[[]*] < *	a Tree of Knowledge price (2000 gold or 10 gems; game rule)
+src/events.cpp	bound	[28]0	*chance [<>]= [28]0*	a band of a percentage roll (chance = Random(1, 100))
+src/ai.cpp	bound	4	*i < 4; i++*	the four wall sections the catapult AI weighs (local walls[4])
+src/ai.cpp	bound	4	for (; target < 4; target++) {	the four wall sections the catapult AI weighs (local walls[4])
+src/ai.cpp	bound	11	for (row = 0; row < 11; row++) {	the eleven rows of the combat grid: one moatCell/moat2Cell entry per row
+src/ai.cpp	bound	5	*get_AI_target_time() > 5*	a combat-AI horizon in turns (heuristic)
+src/monframeinfo.cpp	bound	*	*for (int t = 0; t < *; ++t) {	the creature rows of one town block in CRANIM.TXT this loader reads (fourteen per faction, fewer for the neutral blocks)
+src/monframeinfo.cpp	dimension	150	static SMonFrameInfo g_monFrameInfoTable[[]150];	one animation record per creature row (150 = kNumCreatureTypes plus the five war machines; retail extent 150 * 0x54)
+src/creaturetype.cpp	bound	*	*for (*i*< *; i++, id++, row++)	the creature rows of one town block in CRTRAITS.TXT this loader reads (fourteen per faction, fewer for the neutral blocks)
+src/creaturetype.cpp	bound	14	for (; id < 14; id++, row++)	the creature rows of one town block in CRTRAITS.TXT this loader reads (fourteen per faction)
+src/creaturetype.cpp	dimension	150	*[[]150]*	one row per creature type including the five war machines (150; kNumCreatureTypes stops at the war machines); retail data
+src/command.cpp	bound	4	*index < 4*	the four wall or tower targets the catapult command weighs (local walls[4], towers[4])
+src/command.cpp	bound	3	if (targetIndex >= 2 && targetIndex <= 3)	the attack-angle indices that aim upward (combat geometry)
+src/command.cpp	bound	6	if (distance > 6)	the six hex directions: an angle distance wraps past six
+src/command.cpp	bound	3	*turn_number >= 3)) {	the computer's placement-phase turn limit (tactics)
+src/command.cpp	bound	30	&& turn_number > 30)	the quick-combat round limit before auto-resolve
+src/command.cpp	bound	51	*iFidgetFrequency > 51*	the fidget-frequency floor below which a stack never fidgets (animation tuning)
+src/editor/Hero.cpp	bound	*	*version [<>=]*	a map-file format version number (the map format has no named versions)
+src/editor/Hero.cpp	bound	0x*	*portrait == 0x*	the two portraits older map formats number 0x80 and 0x81 (0x92 and 0x9c in later editions)
+src/editor/Hero.cpp	bound	0xff	*heroID != 0xff ?*	the byte the map format writes for "no hero" (eHeroNone as an unsigned byte)
+src/editor/Hero.cpp	template	3	std::bitset<3> gameVersions(0);	one bit per game version (GAME_VERSION_ROE, _AB, _SOD); the version enum has no count
