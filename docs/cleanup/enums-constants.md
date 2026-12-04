@@ -209,3 +209,46 @@ image that compiles them, no MAX change.
 | Spell effect 81 | Canonical (new) | `eSpellEffectAcidBreath`; `eSpellEffectPoof` is Complete's row 82. |
 | Window ids | Canonical (new or renamed) | recruit, high score (Dreamcast spellings), bottom view, overview count bands, `NORMAL_DIALOG_ICON_COUNT`. |
 
+
+## Bare literals (lane C, 2026-12-04)
+
+`homm3 constants --literals` ranks the literals coupled to a named
+quantity (score 2 or more: bounds, sizes, template widths and array
+dimensions). Each is decided one of three ways: replaced by the existing
+name of its domain, kept as a number with a row in
+`config/reviews/literals.tsv` (globs over file, context, spelling and
+source line, plus the reason; the tool hides kept literals, `--kept` lists
+them, `--stale-reviews` finds rows that keep nothing), or left open. Start:
+2,114 ranked. Now: 1,014 open, 1,034 kept, 66 replaced by names.
+
+Replaced (each object-identical in every unit of every image that compiles
+the file): text tables by primary skill, terrain and town type; the moat
+messages by town type; singleselectionwindow's map-format class and player
+flag row; game's player bitset, Sunday and the available-hero set;
+advmgr's adventure-view clip bounds and river/road tileset extents; RMG
+per-town, per-terrain, per-resource and per-player extents; town.h's
+per-town-type static tables and spell mask.
+
+Kept families, one reason each: struct padding, reserved, unknown and
+unused bytes; character buffer capacities; retail data table lengths
+(`DATA(...)` definitions and the generator's static tables); text-table
+row counts and their loader bounds; file read/write byte counts and packed
+record sizes; save-format and map-header stream versions (no named
+versions); percentage rolls; widget reservations; RMG template and
+generator layout extents.
+
+Measured constraints recorded on their rows: `text.h` keeps numeric
+externs because including `primaryskill.h`/`town_type.h` there changes
+`hero::GiveArtifact` (0x4e3070) to 99.91%; `townmgr.h` keeps its panorama
+extents (parsed before town.h, comment beside them); `rmg.h`'s 232-entry
+per-object-type members stay numeric because `objnames.h` is not visible
+at every includer; `advmgr.h`'s per-player flags wait for one player-count
+owner visible to h3maped's rmg; `town.h`'s inner extents stay numeric
+because `ETownConstants` follows the class.
+
+Left open on purpose: literals in non-exact functions or functions whose
+CUR is below MAX (218 of the 1,014; the matching lanes own those bodies),
+and widget ids, which lane M maps to the Dreamcast `EWidgetIDs` /
+`EOtherWidgetIDs` enumerators. The remaining ~800 open rows are in files
+not yet reviewed (largest: philai, army, overview, cspriteframe, editor
+GameMap, campaignmap, cmbtmgr, ai_player, hero, spells, palette).
