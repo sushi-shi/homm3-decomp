@@ -37,7 +37,7 @@ static int g_desktopHeight = 600;
 // DirectDraw's lifecycle cells. The primary/back surfaces are public because
 // the blitters consume them; the DirectDraw and clipper interfaces remain
 // private to this compiland.
-DATA(0x006aacb8) static IDirectDraw* g_directDraw;
+DATA(0x006aacb8) static IDirectDraw* lpDD;
 DATA(0x006aacbc) IDirectDrawSurface* g_ddsPrimary;
 DATA(0x006aacc0) IDirectDrawSurface* g_ddsBack;
 DATA(0x006aacd0) static IDirectDrawClipper* g_ddClipper;
@@ -115,7 +115,7 @@ static void DDSetupClipper()
 {
     HRESULT result;
     if (!gConfig.wc.bFullScreen) {
-        result = g_directDraw->CreateClipper(0, &g_ddClipper, NULL);
+        result = lpDD->CreateClipper(0, &g_ddClipper, NULL);
         if (result != DD_OK)
             DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -160,7 +160,7 @@ void RobAppBlit(tagRECT* comb_rect)
 {
     if (IsIconic(hwndApp))
         return;
-    if (!g_directDraw)
+    if (!lpDD)
         return;
     if (comb_rect->right <= comb_rect->left)
         return;
@@ -373,12 +373,12 @@ DC_ADDRESS(0x1990e4, 0x86)
 static void DDRestoreFrontBuffer(tagRECT& dst_rect)
 {
     if (gConfig.wc.bFullScreen) {
-        HRESULT result = g_directDraw->SetCooperativeLevel(
+        HRESULT result = lpDD->SetCooperativeLevel(
             hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x157);
-        result = g_directDraw->SetDisplayMode(800, 600, 16);
+        result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x15b);
@@ -410,12 +410,12 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect)
         SetWindowLongA(hwndApp, GWL_STYLE, WS_POPUP | WS_VISIBLE);
         SetWindowLongA(hwndApp, GWL_EXSTYLE, WS_EX_TOPMOST);
         KBChangeMenu(NULL);
-        result = g_directDraw->SetCooperativeLevel(
+        result = lpDD->SetCooperativeLevel(
             hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x17e);
-        result = g_directDraw->SetDisplayMode(800, 600, 16);
+        result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
             DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x182);
@@ -454,7 +454,7 @@ IDirectDrawSurface* DDCreateSurface(unsigned long width, unsigned long height,
         surfaceDesc.dwWidth = width;
     }
 
-    HRESULT result = g_directDraw->CreateSurface(&surfaceDesc, &surface, NULL);
+    HRESULT result = lpDD->CreateSurface(&surfaceDesc, &surface, NULL);
     if (result != DD_OK)
         DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -501,7 +501,7 @@ static void DDCreateMouseSurfaces()
         DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
     surfaceDesc.dwHeight = 64;
     surfaceDesc.dwWidth = 64;
-    result = g_directDraw->CreateSurface(
+    result = lpDD->CreateSurface(
         &surfaceDesc,
         &g_ddsMouseSurface,
         NULL);
@@ -523,7 +523,7 @@ static void DDCreateMouseSurfaces()
         DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
     surfaceDesc.dwHeight = 64;
     surfaceDesc.dwWidth = 64;
-    result = g_directDraw->CreateSurface(
+    result = lpDD->CreateSurface(
         &surfaceDesc,
         &g_ddsMouseSaveSurface,
         NULL);
@@ -540,7 +540,7 @@ static void DDCreateMouseSurfaces()
         DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY;
     surfaceDesc.dwHeight = 128;
     surfaceDesc.dwWidth = 128;
-    result = g_directDraw->CreateSurface(
+    result = lpDD->CreateSurface(
         &surfaceDesc,
         &g_ddsMouseScratchSurface,
         NULL);
@@ -585,8 +585,8 @@ static void DDSD(int iDDErr, char* cFile, int iLine)
         return;
 
     g_inDirectDrawError = 1;
-    if (g_directDraw)
-        g_directDraw->RestoreDisplayMode();
+    if (lpDD)
+        lpDD->RestoreDisplayMode();
 
     switch (iDDErr) {
     case DD_OK:
@@ -1225,7 +1225,7 @@ void ddInitGraphics()
     if (g_winGraphBusy)
         return;
 
-    HRESULT result = DirectDrawCreate(NULL, &g_directDraw, NULL);
+    HRESULT result = DirectDrawCreate(NULL, &lpDD, NULL);
     if (result != DD_OK)
         DDSD(result,
              DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -1233,21 +1233,21 @@ void ddInitGraphics()
              0x9a);
 
     if (gConfig.wc.bFullScreen) {
-        result = g_directDraw->SetCooperativeLevel(
+        result = lpDD->SetCooperativeLevel(
             hwndApp, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_ALLOWREBOOT);
         if (result != DD_OK)
             DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0xa0);
-        result = g_directDraw->SetDisplayMode(800, 600, 16);
+        result = lpDD->SetDisplayMode(800, 600, 16);
         if (result != DD_OK)
             DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0xa4);
     } else {
-        result = g_directDraw->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
+        result = lpDD->SetCooperativeLevel(hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
             DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
@@ -1301,8 +1301,8 @@ VA(0x006018a0, 0x100)  // wrapper tail-jump + DirectDraw release chain
 DC_ADDRESS(0x19a09c, 0x76)
 static void DDCleanUpWinGraphics()
 {
-    if (g_directDraw) {
-        g_directDraw->RestoreDisplayMode();
+    if (lpDD) {
+        lpDD->RestoreDisplayMode();
 
         if (g_ddClipper) {
             if (g_ddsPrimary) {
@@ -1327,15 +1327,15 @@ static void DDCleanUpWinGraphics()
         }
         DDReleaseMouseSurfaces();
 
-        HRESULT result = g_directDraw->SetCooperativeLevel(
+        HRESULT result = lpDD->SetCooperativeLevel(
             hwndApp, DDSCL_NORMAL);
         if (result != DD_OK)
             DDSD(result,
                  DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
                               "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"),
                  0x396);
-        g_directDraw->Release();
-        g_directDraw = NULL;
+        lpDD->Release();
+        lpDD = NULL;
     }
 }
 
