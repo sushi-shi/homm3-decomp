@@ -104,11 +104,6 @@ DATA(0x00681f64) short g_puzzlePieceOrder[kNumTownTypes][TPuzzleWindow::PUZZLE_P
       17, 11, 35, 5, 8, 30, 24, 13,
       34, 21, 16, 38, 22, 26, 29, 20 }
 };
-// Original DC name: lastIMHoverID, puzzlewindow.obj's only hover static
-// (-1 in both builds). No Windows code reads it; retail keeps it between the
-// two tables.
-DATA(0x006822c4) static int g_lastImHoverId = -1;
-DATA(0x006822c8) double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
 
 // E:\gamedcs\puzzlewindow.cpp:103
 DC_ADDRESS(0x114f14, 0x2a)
@@ -215,6 +210,9 @@ DC_ADDRESS(0x115328, 0x7e)
 MAC_ADDRESS(0x1478d0, 0xfc)  // vtable slot 9 + CAdvPopup delegation
 int TPuzzleWindow::WindowHandler(message& msg)
 {
+    // Dreamcast's local static (-1 in both builds). No Windows code reads
+    // it; retail keeps it between the tables.
+    DATA(0x006822c4) static int lastIMHoverID = -1;
     int result = CAdvPopup::WindowHandler(msg);
     if (result)
         return result;
@@ -467,6 +465,9 @@ DC_ADDRESS(0x115f64, 0x3e4)
 MAC_ADDRESS(0x1489fc, 0x428)  // anchor-caller
 type_point AI_attempt_puzzle_guess(long player)
 {
+    // Dreamcast's local static: the uncovered fraction the AI needs before
+    // guessing, by difficulty (1.1 on the easiest setting: it never guesses).
+    DATA(0x006822c8) static double minimum_percentage[5] = { 1.1, 0.5, 0.25, 0.0, 0.0 };
     int found = gpGame->SetupPuzzlePieces(player, 1);
     double uncovered =
         found / static_cast<double>(TPuzzleWindow::PUZZLE_PIECE_COUNT);

@@ -63,13 +63,6 @@ extern short g_puzzlePieceOrder[][TPuzzleWindow::PUZZLE_PIECE_COUNT];
 enum { PUZZLE_COORDINATE_X = 0, PUZZLE_COORDINATE_Y = 1 };
 extern short g_puzzleCoordinates[9][2][TPuzzleWindow::PUZZLE_PIECE_COUNT];
 extern const char* g_puzzleFilePrefixes[];
-// 0x6822c8: five doubles - 1.1, 0.5, 0.25, 0.0, 0.0 - read from the
-// image, indexed by SGameSetupOptions::difficulty and compared against
-// the fraction of the puzzle the AI has uncovered. 1.1 on the easiest
-// setting is unreachable, i.e. that AI never guesses. NAME PROVISIONAL:
-// nothing attests it, the table sits immediately below this TU's string
-// pool and only AI_attempt_puzzle_guess reads it.
-extern double minimum_percentage[];
 // Retail 0x52c9b0; CODEVIEW(E:\gamedcs\puzzlewindow.cpp:614, dc 0x115f64).
 // The explicit Dreamcast return-buffer marker is represented by C++'s normal
 // by-value return. Retail's call from playerData::guess_grail_location has the
