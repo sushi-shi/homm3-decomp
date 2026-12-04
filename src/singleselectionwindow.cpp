@@ -2202,20 +2202,18 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
         }
     }
 
-    {
-        for (i = 0; i < kNumPlayers; ++i) {
-            widget* w = new iconWidget(
-                460 + i * 15, 405, 15, 20, 112 + i, "itgflags.def",
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-            w->hide();
-            Widgets.push_back(w);
+    for (i = 0; i < kNumPlayers; ++i) {
+        widget* w = new iconWidget(
+            460 + i * 15, 405, 15, 20, 112 + i, "itgflags.def",
+            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+        w->hide();
+        Widgets.push_back(w);
 
-            w = new iconWidget(
-                640 + i * 15, 405, 15, 20, 120 + i, "itgflags.def",
-                0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
-            w->hide();
-            Widgets.push_back(w);
-        }
+        w = new iconWidget(
+            640 + i * 15, 405, 15, 20, 120 + i, "itgflags.def",
+            0, 0, false, 0, iconWidget::ICON_STYLE_PLAIN);
+        w->hide();
+        Widgets.push_back(w);
     }
 
     if (!saveGameMode && (!loadMode || IsMultiPlayer()))

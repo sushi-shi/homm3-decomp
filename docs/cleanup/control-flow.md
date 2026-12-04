@@ -124,10 +124,18 @@ Kept with a reason row:
 
 | Kind | Sites | Reason |
 | --- | ---: | --- |
-| RAII scope | 74 | a modal window, DC, GDI selector, file or resource pointer is destroyed at the block's end, before the following code; the destructor point is in retail's object |
+| RAII scope | 76 | a modal window, DC, GDI selector, file or resource pointer (or the editor's `TPrimarySkills` array) is destroyed at the block's end, before the following code; the destructor point is in retail's object |
 | case-arm scope | 8 | the arm's declarations follow guard `break`s, so later case labels must not jump past their initialization |
 | EH region / local static | 7 | editor scopes whose removal changes the unwind tables or a local static's scope-numbered decorated name |
 | Dreamcast lexical scope | 1 | `TSingleSelectionWindow` team headings (DC lines 2126..2143) |
 | separate locals | 2 | `TNewMapDlg`'s two `CRect rect` scopes |
-| flagged lever | 32 | a `FLAGGED FOR CLEANUP` note above the block gives the measured removal score of the exact function it keeps (seerhut quest loaders and writers, `readVictoryCondition`, `SCampaign::save`, the rmg object writers, `createWaterZoneIsland` 73.96, `TAdventureMapWindow`'s icon columns 98.49), or names a helper lead without a native boundary (rmg neighbourhood bounds) |
-| left to the matching lane | 3 | not measured alone, or lowering a non-exact function |
+| flagged lever | 31 | a `FLAGGED FOR CLEANUP` note above the block gives the measured removal score of the exact function it keeps (seerhut quest loaders and writers, `readVictoryCondition`, `SCampaign::save`, the rmg object writers, `createWaterZoneIsland` 73.96, `TAdventureMapWindow`'s icon columns 98.49), or names a helper lead without a native boundary (rmg neighbourhood bounds) |
+
+Lane RF (2026-12-04) settled the three blocks left to the matching lanes
+and one flagged lever: the `TSingleSelectionWindow` flag-icon loop's block
+went (object identical); `paintPoint`'s frame scope went (game
+99.62 -> 99.09, a non-exact function's natural form; h3maped's exact copy
+is identical); the editor's `initializeTraitsTable` primary-skill block
+(`TPrimarySkills` has a destructor) and the prologue page's `{ BITMAP bm;`
+block (its CDCs and selectors deselect the bitmaps before `SetBitmap`) are
+RAII scopes.

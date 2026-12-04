@@ -1024,24 +1024,23 @@ inline void computeAdjacentDirs(
 // constructor, are lower. The solver fits a root one tuple lighter (or a
 // callee 1..6 heavier); Loki's direct getCell(adjPt).getTerrainType() test
 // in place of isPaintTerrain drops the game to 90.23. Declaring the loop's
-// direction ahead of the loop (block or function scope) or dropping the
-// frame block meets that window: all 56 calls then agree with retail, but
+// direction ahead of the loop (block or function scope) meets that window,
+// as the unscoped frame does: all 56 calls then agree with retail, but
 // the offset walk takes ebx where retail uses edx and its x/y sums swap
 // registers (99.09, stable over 16 declaration offsets); the converting
 // constructor (90.57), point + offset (90.52), accessor origin (93.57) and
-// a named offset reference (back to 99.62) do not fix that. Also flat at
-// 99.62 (2026-12-03): the neighbour test as an enclosing block instead of
-// `continue`, and the loop point direct-initialised from the sum.
+// a named offset reference do not fix that. A bare block around the frame
+// (99.62) was dropped on 2026-12-04: it is not a source fact. Also flat at
+// 99.62 with that block (2026-12-03): the neighbour test as an enclosing
+// block instead of `continue`, and the loop point direct-initialised from
+// the sum.
 VA_AT(h3maped, 0x004bb74b, 0x2c8)
 VA(0x005b4b20, 0x5cb)
 MAC_ADDRESS(0x256014, 0x580) // anchor-callee 0x5b4960, 0x5b5440; thiscall, ret 4
 void TRmgTerrainPainter::paintPoint(const TTilePoint& point)
 {
-    // FLAGGED FOR CLEANUP (accepted for 100%): scope kept for VC6's stack-slot reuse (non-exact paintPoint: removal 99.09 against MAX 99.62)
-    {
-        s32 frame = selectBaseFrame(point, m_paintTerrain);
-        setTile(point, TRmgTerrainTile(m_paintTerrain, frame));
-    }
+    s32 frame = selectBaseFrame(point, m_paintTerrain);
+    setTile(point, TRmgTerrainTile(m_paintTerrain, frame));
 
     if (m_otherTerrainPoints.find(point) != m_otherTerrainPoints.end())
         m_otherTerrainPoints.erase(point);
