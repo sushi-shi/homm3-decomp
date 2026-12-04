@@ -3069,14 +3069,25 @@ TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TPrison* 
 }
 
 // The town cap, and the visiting hero's: a taken visitor becomes another of
-// its class or leaves. Retail expands the visitor's _assignUniqueLinkID
-// (keeping its find and assignNewLinkID calls); ours is cb 132, past the
-// /O1 candidate limit of 128. Spellings under the limit change the helper's
-// own exact body: a map reference local (cb 123, 80.79%), a single
-// `while (find != end)` test (51.68%) or `end != find` (cb 87, 73.06%).
-// Same-code spellings stay over it: `!(it == end)` (cb 132), a for loop
-// (135), direct-initialized iterator (140), iterator declared before a for
-// loop (141).
+// its class or leaves. Retail has the visitor's link-ID loop in the body
+// (0x42739d..0x4273da, calling find and assignNewLinkID) and calls
+// _assignUniqueLinkID for the town (0x4273e2); ours calls it twice (77.02%).
+// The helper's cost is not the cause: it is cb 132, past the /O1 candidate
+// limit of 128, but under the limit (a map reference local, cb 123) C2
+// admits it by budget at both sites (915 and 792) and the /O1
+// post-substitution veto reverts both copies, weighted total 30 against
+// the limit 12, as it does in the NonRandomHero and Prison overloads and
+// the two inline ones. The two sites here differ only in nested budget (396
+// against 669), which refuses no child (find 44, assignNewLinkID 50), so no
+// cost of this helper expands the first and keeps the second; the solver
+// finds no fit (nearest: no call at the first site), and
+// _makeLinkIDUnique(*pVisitingHero) there stays a call as well. The loop is
+// therefore not a call of 0x426fad: written in place it is exact (HIST
+// 100), or it is a helper whose expanded body totals 12 or less. Loki's RoE
+// _placeTown (0x0814ea6c) has no link IDs to compare. Spellings of the
+// helper under the limit also change its own exact body: the map reference
+// local 80.79%, a single `while (find != end)` test 51.68%, `end != find`
+// (cb 87) 73.06%.
 VA(0x004272a9, 0x16e)
 TMapLayerObjectID TGameMap::_TImpl::_placeNewObject(bool bSecondLayer, TTown* pTown, const TTilePoint& loc,
                                                    TTileExtent* pUpdatedExtent)
