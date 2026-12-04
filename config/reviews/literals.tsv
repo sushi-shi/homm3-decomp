@@ -324,7 +324,7 @@ src/campaignbrief.cpp	bound	4	*difficulty < 4 &&*	the hardest difficulty's index
 src/campaignbrief.cpp	bound	100	if (helpID < 100) {	the help-id band of the briefing's own strings (in a non-exact function: left to the matching lane)
 include/campaignbrief.h	dimension	3	* m_*Bonus*[[]3];	the three starting-bonus choices of a campaign briefing
 include/campaignbrief.h	dimension	5	button* m_difficultyButtons[[]5];	the five difficulty buttons (one per difficulty); the game has no named difficulty count
-include/campaignbrief.h	dimension	8	int m_heroesStatus[[]8];	one quota per player: kNumPlayers names the value, but campaignbrief.h does not include game.h, its owner
+include/campaignbrief.h	dimension	8	int m_crossoverHeroCounts[[]8];	one quota per player: kNumPlayers names the value, but campaignbrief.h does not include game.h, its owner
 src/hiscore.cpp	bound	11	*< 11; ++*	the eleven rows of a high-score table (gHighScoreStandardDefault, Creatures[2][11])
 src/hiscore.cpp	bound	10	*rank < 10*	the ten ranked entries a new score is placed among (the eleventh row is the score being entered)
 src/hiscore.cpp	bound	200	*<= 200)	the high-score creature animation's frame interval in milliseconds
