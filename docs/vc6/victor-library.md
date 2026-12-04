@@ -341,7 +341,11 @@ values are documented in the [LibTIFF tag reference](https://libtiff.gitlab.io/l
 
 The 120-byte PCX member data at 0x68d2d8, parts of the TIFF writer defaults
 at 0x68d628 and the eight bytes at 0x68d768 still have no surviving caller
-to establish their roles. Names throughout this inventory are inferred.
+to establish their roles. Each of these three ranges and the 232-byte TIFF
+range occurs once in each of 20 historical Windows map and campaign editors
+(RoE, AB, SoD and localized releases). Disassembly shows no direct code
+operand into any of the four ranges. The neighboring PCX palette has live
+code references in all 20 editors. Names throughout this inventory are inferred.
 
 VC5 starts every object's `.data`, `.rdata` and `.bss` 8-byte aligned and
 aligns a variable of eight bytes or more to 8, so the zero bytes behind an
