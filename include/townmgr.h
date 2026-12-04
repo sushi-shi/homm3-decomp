@@ -879,6 +879,15 @@ public:
     void SetCommandAndText(message& msg);
     void ShowText();
     void SetArmyCommand(int splitEnabled, unsigned char join_dialog);
+    // Dreamcast's townManager declares DoCommand(int, unsigned char) beside
+    // the three-parameter function (dc 0x176634) and emits no body for it.
+    // Main's two keyboard sites give no garrison window; the forwarding body
+    // is inferred from them. Every function of the twelve units that include
+    // this header keeps its bytes with it.
+    void DoCommand(int inCommand, unsigned char isGarrison)
+    {
+        DoCommand(inCommand, isGarrison, NULL);
+    }
     void DoCommand(int inCommand, unsigned char isGarrison,
                    type_garrison_base_window* garrisonWindow);
     void CycleOutline(const int objectIndex, const int x, const int y,
