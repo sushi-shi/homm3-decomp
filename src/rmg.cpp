@@ -7135,9 +7135,9 @@ unsigned char type_random_map_generator::createGroundConnection(
             + g_rmgDirections[item->m_tileData.m_connectionDirection];
 
         openConnectionPath(candidates[selected], connection->m_placeBorderObjects);
-        source->m_entrances.push_back(TRmgPoint(position.m_x, position.m_y));
+        source->addEntrance(TRmgPoint(position.m_x, position.m_y));
         openConnectionPath(otherPosition, connection->m_placeBorderObjects);
-        destination->m_entrances.push_back(TRmgPoint(otherPosition.m_x, otherPosition.m_y));
+        destination->addEntrance(TRmgPoint(otherPosition.m_x, otherPosition.m_y));
         candidates.erase(candidates.begin() + selected);
 
         if (connection->m_placeBorderObjects) {
@@ -7395,7 +7395,7 @@ unsigned char type_random_map_generator::createShipyardConnection(
          nearby.m_x <= position.m_x; ++nearby.m_x) {
         TRmgMapItem* item = m_map.getMapItem(nearby);
         item->setPathClearance(1);
-        source->m_entrances.push_back(TRmgPoint(nearby.m_x, nearby.m_y));
+        source->addEntrance(TRmgPoint(nearby.m_x, nearby.m_y));
     }
 
     floodShipyardWater(shipyard);
@@ -7565,9 +7565,8 @@ unsigned char type_random_map_generator::createSubterraneanGate(
     position.m_y -= trigger.m_y;
     otherPosition = position;
     otherPosition.m_z = destination->getLevelPosition().m_z;
-    source->m_entrances.push_back(TRmgPoint(position.m_x, position.m_y));
-    destination->m_entrances.push_back(
-        TRmgPoint(otherPosition.m_x, otherPosition.m_y));
+    source->addEntrance(TRmgPoint(position.m_x, position.m_y));
+    destination->addEntrance(TRmgPoint(otherPosition.m_x, otherPosition.m_y));
 
     int guardValue;
     if (connection->m_unguarded) {
@@ -7742,27 +7741,46 @@ unsigned char type_random_map_generator::placeMonolithBorderGuard(
 // the matched exit prototype as well, producing entrance/exit pairs in both
 // zones. Placement failures delete only the failed object and continue.
 // The retained border calls, four base-object allocations, property choices
-// and placement sequence agree. Named entrance points preserve the placement
-// order. Preserve the ordinary position, guard and value helpers; their
-// bodies are shared with the ground, shipyard and gate connections. The map
-// editor's copy 0x4a7605 clears the guard value after either border guard
-// succeeds and then tests it separately (je over the clear, no else jump);
-// game bytes are unchanged by that spelling. Its second two-way push_back
-// stays a call there, so end insertion in that registry is not used.
+// and placement sequence agree. Preserve the ordinary position, guard and
+// value helpers; their bodies are shared with the ground, shipyard and gate
+// connections. The map editor's copy 0x4a7605 clears the guard value after
+// either border guard succeeds and then tests it separately (je over the
+// clear, no else jump); game bytes are unchanged by that spelling. Its
+// second two-way push_back stays a call there, so end insertion in that
+// registry is not used.
 // placeGuard looks its cell up through the generator's by-value getMapItem
 // forwarder (nested one level deeper), which keeps the map-position call
 // out of line and expands the object-count test as retail does (89.3 ->
 // 95.1; also lifts the ground, gate and mine callers).
-// Residual: retail leaves the single-element vector insert out of line for
-// the first registry push and the two-way branch of the second, while
-// ours expands it; connection/exitProperties swap ebx/edi. Tried without
-// gain: insert(end()) spelling, pointer-selected registry, ternary guard
-// value, exitProperties declared later, TRmgPoint temporaries inline. Copying the
-// guard coordinate then incrementing y, or compound +=, does not help.
-// Mac 0x245cf4..0x245dcc expands two registry push_backs in the first
-// placement (an if/else on the exit prototype), while the editor keeps one
-// selected-vector call (0x4a770d..0x4a7727); the if/else spelling is
-// game-flat (89.25 -> 89.28) and lowers the editor 96.34 -> 95.07.
+// Each registry push is an if/else on the exit prototype: Mac
+// 0x245cf4..0x245dcc expands two push_backs in the first placement.
+// The entrance goes through the zone's by-value addEntrance and the
+// position's planar reference. Mac copies the object's x and y into a
+// temporary of its own at each of the four sites (0x245dd4 at 0x78,
+// 0x245ff0 at 0x5c, 0x246198 at 0x40, 0x246280 at 0x38), the copies of an
+// expanded by-value parameter, not one function-scope point. Both Windows
+// images load x and y before storing either (game 0x542e76, editor
+// 0x4a772f), the order of that parameter copy; the game's eight-byte
+// temporary shares [ebp-0x18] with the guard row (frame 0x1c). The two
+// calls are also the inline sites retail's budget counts. In the game the
+// first placement leaves both registry single-element inserts out of line
+// and expands the entrance's, and the second leaves only the two-way
+// registry's out of line; the editor expands the first placement's
+// push_backs around a retained insert and calls the later ones. With the
+// accessor and the helper as two free sites per entrance the root costs
+// 949 against a replayed window of 942..956; both images are exact.
+// Not known: the two names, and whether the accessor belonged to the
+// position or the object. Measured alternatives in the game: a
+// function-scope point filled field by field 97.68 (frame 0x24, editor
+// 95.06), push_back(TRmgPoint(x, y)) 94.82 (y loaded first), a by-value
+// type_object accessor into push_back 97.92 or into addEntrance 97.43
+// (every call agrees, the connection and the zero swap ebx/edi), a
+// const-reference type_object accessor 98.05 (root 941, one short), this
+// accessor returning by value 98.27 (root 961, five over),
+// addEntrance(object->m_position) 88.19 (root 953 over one site fewer).
+// The ground, shipyard and gate entrances pass TRmgPoint(x, y) to the same
+// helper byte-identically; the position accessor there lowers the
+// shipyard (game 97.61) and the ground connection (editor 99.80).
 VA(0x00542CE0, 0x554)
 MAC_ADDRESS(0x245bd4, 0x6e8) // anchor-caller 0x543240; Complete-only, thiscall ret 0xc
 void type_random_map_generator::createMonolithConnection(
@@ -7786,7 +7804,6 @@ void type_random_map_generator::createMonolithConnection(
     else
         guardValue = getRmgGuardValue(connection->m_value, m_monsterStrength);
 
-    TRmgPoint entrance;
     type_object* object = new type_object(properties);
     if (!placeObjectInZone(object, source)) {
         delete object;
@@ -7795,9 +7812,7 @@ void type_random_map_generator::createMonolithConnection(
             m_monolithsTwoWay.push_back(object);
         else
             m_monolithsOneWay.push_back(object);
-        entrance.m_x = object->m_position.m_x;
-        entrance.m_y = object->m_position.m_y;
-        source->m_entrances.push_back(entrance);
+        source->addEntrance(object->m_position.getPoint());
         if (connection->m_placeBorderObjects
             && placeMonolithBorderGuard(object->getPosition(), destination))
             guardValue = 0;
@@ -7812,9 +7827,7 @@ void type_random_map_generator::createMonolithConnection(
             m_monolithsTwoWay.push_back(object);
         else
             m_monolithsOneWay.push_back(object);
-        entrance.m_x = object->m_position.m_x;
-        entrance.m_y = object->m_position.m_y;
-        destination->m_entrances.push_back(entrance);
+        destination->addEntrance(object->m_position.getPoint());
         if (connection->m_placeBorderObjects
             && placeMonolithBorderGuard(object->getPosition(), source))
             guardValue = 0;
@@ -7827,18 +7840,14 @@ void type_random_map_generator::createMonolithConnection(
             delete object;
         } else {
             m_monolithsOneWay.push_back(object);
-            entrance.m_x = object->m_position.m_x;
-            entrance.m_y = object->m_position.m_y;
-            source->m_entrances.push_back(entrance);
+            source->addEntrance(object->m_position.getPoint());
         }
         object = new type_object(exitProperties);
         if (!placeObjectInZone(object, destination)) {
             delete object;
         } else {
             m_monolithsOneWay.push_back(object);
-            entrance.m_x = object->m_position.m_x;
-            entrance.m_y = object->m_position.m_y;
-            destination->m_entrances.push_back(entrance);
+            destination->addEntrance(object->m_position.getPoint());
         }
     }
 }

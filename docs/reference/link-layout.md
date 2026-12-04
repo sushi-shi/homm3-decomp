@@ -529,6 +529,8 @@ does not hold back a change that retail proves.
 | `oldmain` (0x4ee3e0, not exact) | game | 89.05 | 89.13 | lane DA (2026-12-04), `winmgr.h`: Dreamcast's `UpdateScreen(const SLimitData&)` overload restored in the class (one member more); `oldmain` calls neither form. The only one of 3,279 functions in the 84 includers that moves |
 | `type_random_map_generator::writeMapHeader` (0x549cb0, not exact) | game | 99.99 | 100 | measured by lane RM2 (2026-12-04), not committed: any two unreferenced `static inline` helpers ahead of it in `rmg.cpp`; `compile-m` gives 100 for 58 of its 158 states (declaration offsets), 99.99 for the tree's |
 | `type_random_map_generator::repairWaterZoneBorders` (0x53fcb0, not exact) | game | 99.95 | 99.99 | not reachable by a count: `compile-m` gives retail's bytes for phase 0 at every declaration offset and 99.95 for phase 1 at every offset ([phase flag](../vc6/phase-flag.md), the `AI_enter_town` case); the remaining 0.01 is the folded `insert` twin's name |
+| `CEnterNameEdit::OnKillFocus` (0x57cee0) | game | 100 | 99.87 | lane RM3 (2026-12-04), `rmg.h`: `TRmgMapPosition::getPoint` and `TRmgZone::addEntrance` (two members more), which make `createMonolithConnection` exact in both images; the same two-slot swap as 51df9ebc5's row. The only one of the game's nine `rmg.h` readers' functions that loses; the map editor's six show none |
+| `type_random_map_generator::writeMapHeader` (0x549cb0, not exact) | game | 99.99 | 100 | the same two members: one of the 58 exact declaration offsets `compile-m` listed for it |
 
 The same change was expected to move `advManager::ReceiveHeroTownData`
 (100 to 99.98 when a predecessor tried it); on this tree it stays exact.

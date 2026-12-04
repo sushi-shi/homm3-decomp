@@ -515,6 +515,10 @@ struct TRmgMapPosition : TRmgPoint {
     {
     }
 
+    // The planar part by reference, for a by-value TRmgPoint parameter:
+    // createMonolithConnection's four entrances (rmg.cpp has the evidence
+    // and the measured alternatives). Role-derived name.
+    const TRmgPoint& getPoint() const { return *this; }
     TRmgMapPosition& operator+=(const TRmgPoint& offset);
     TRmgMapPosition& operator-=(const TRmgPoint& offset);
 };
@@ -1623,6 +1627,11 @@ struct TRmgZone {
     {
         return m_terrain;
     }
+    // Mac copies each entrance into a temporary of its own before the
+    // out-of-line push_back (createMonolithConnection 0x245dd4, 0x245ff0,
+    // 0x246198, 0x246280): an expanded by-value parameter. Role-derived
+    // name; the ground, shipyard and gate connections call it too.
+    void addEntrance(TRmgPoint point) { m_entrances.push_back(point); }
     // Quest distance relaxation and placement read and store +0x40 through
     // these; see calculateQuestZoneDistances. Role-derived names.
     int getQuestPlacementScore() const
