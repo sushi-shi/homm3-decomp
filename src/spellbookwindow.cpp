@@ -46,11 +46,12 @@ DATA(0x00684b4c) static int g_lastImHoverId = -1;
 
 // Id of the hero used for the last spellbook instance.  The constructor
 // resets the remembered view when the spellbook changes heroes.
-DATA(0x00684b48) static int g_lastSpellbookHeroId = -1;
+// Dreamcast declares this as the static member TSpellbookWindow::LastPage; kept global here.
+DATA(0x00684b48) static int LastPage = -1;
 
 // Dreamcast names this table `level_sprites`; the retail .rdata relocation
 // run at 0x641d94 fixes both its order and its four literals.
-DATA(0x00641d94) static const char* const g_levelSprites[] = {
+DATA(0x00641d94) static const char* const level_sprites[] = {
     DATA_COMPGEN(0x00684b74, spellLevelAirSprite, "SPLEVA.def"),
     DATA_COMPGEN(0x00684b68, spellLevelFireSprite, "SPLEVF.def"),
     DATA_COMPGEN(0x00684b5c, spellLevelWaterSprite, "SPLEVW.def"),
@@ -93,7 +94,7 @@ void TSpellbookWindow::Reset()
     s_lastSchool = const_invalid_school;
     s_lastPage = -1;
     s_lastContext = eContextInvalid;
-    g_lastSpellbookHeroId = -1;
+    LastPage = -1;
 }
 
 // Dreamcast retains this source-private helper out of line, as does Mac;
@@ -175,11 +176,11 @@ TSpellbookWindow::TSpellbookWindow(const hero& h, const armyGroup* g, TSpellbook
     // DC181 names the cache hook; its Complete body is empty.
     ResourceManager::del_Spr_from_Cache();
 
-    if (h.id != g_lastSpellbookHeroId) {
+    if (h.id != LastPage) {
         s_lastPage = -1;
         s_lastSchool = const_invalid_school;
         s_lastContext = eContextInvalid;
-        g_lastSpellbookHeroId = Hero.id;
+        LastPage = Hero.id;
     }
     g_spellbookWindow = this;
 
@@ -465,7 +466,7 @@ void TSpellbookWindow::GotoPage(int page)
         SpellLevelWidgets[widgetIndex]->status |=
             widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN;
         SpellLevelWidgets[widgetIndex]->SetSprite(
-            g_levelSprites[GetPositionFromSchool(entry.m_school)]);
+            level_sprites[GetPositionFromSchool(entry.m_school)]);
         SpellLevelWidgets[widgetIndex]->SetIconFrame(entry.m_mastery);
 
         SpellIconWidgets[widgetIndex]->status |=
