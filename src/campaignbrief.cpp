@@ -272,22 +272,6 @@ void TCampaignBrief::AddBonusIcons()
 {
     int i;
 
-    static_cast<void>(sizeof(m_startBonusBorders));
-    static_cast<void>(sizeof(m_bitmapBonusImages));
-    static_cast<void>(sizeof(m_spriteBonusImages));
-    static_cast<void>(sizeof(m_difficultyButtons));
-    static_cast<void>(sizeof(m_difficultyDecrButton));
-    static_cast<void>(sizeof(m_difficultyIncrButton));
-    static_cast<void>(sizeof(Widgets));
-    static_cast<void>(sizeof(coloredBorderFrame));
-    static_cast<void>(sizeof(bitmapBorder));
-    static_cast<void>(sizeof(iconWidget));
-    static_cast<void>(sizeof(button));
-    static_cast<void>(sizeof(type_func_button));
-    static_cast<void>(sizeof(textWidget));
-    static_cast<void>(sizeof(widget));
-    static_cast<void>(sizeof(message));
-
     Widgets.push_back(new textWidget(
         476, 425, 194, 30, (*GameText)[GENERAL_TEXT_CAMPAIGN_CHOOSE_BONUS],
         DATA_COMPGEN(0x0065f2ec, campaignBonusMediumFont, "medfont.fnt"),

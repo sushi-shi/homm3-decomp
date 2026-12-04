@@ -5050,7 +5050,7 @@ long AI_get_value_of_artifact(type_artifact artifact, const hero* owner, unsigne
             eSecSkillBattlefieldBallistics) / 2;
         long armyValue =
             owner->heroArmy.get_AI_value()
-            * (const_cast<hero*>(owner)->get_primary_skill_total() + 40)
+            * (owner->get_primary_skill_total() + 40)
             / 40;
         return armyValue * value / (armyValue + value);
     }

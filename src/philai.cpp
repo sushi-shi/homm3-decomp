@@ -388,7 +388,7 @@ MAC_ADDRESS(0x13ddec, 0xac)
 static long value_of_black_market(const hero* current_hero,
                                   const NewmapCell* cell)
 {
-    if (const_cast<hero*>(current_hero)->get_number_in_backpack(true)
+    if (current_hero->get_number_in_backpack(true)
             == HERO_BACKPACK_CAPACITY)
         return 0;
 
@@ -876,7 +876,7 @@ DC_ADDRESS(0x110408, 0x16a)
 MAC_ADDRESS(0x142010, 0x1d8)
 static inline int ValueOfMapArtifact(const hero* current_hero, NewmapCell* cell)
 {
-    if (const_cast<hero*>(current_hero)->get_number_in_backpack(true)
+    if (current_hero->get_number_in_backpack(true)
             >= HERO_BACKPACK_CAPACITY)
         return 0;
 
@@ -1219,7 +1219,7 @@ static long value_of_hero_event(const hero* current_hero,
 
     type_AI_creature_swapper swapper;
     short currentSkill =
-        const_cast<hero*>(current_hero)->get_primary_skill_total();
+        current_hero->get_primary_skill_total();
     short secondSkill = secondHero->get_primary_skill_total();
     if (secondSkill < currentSkill) {
         unsigned char hasAngelicAlliance =
@@ -1389,7 +1389,7 @@ static int ValueOfSkeleton(const hero* current_hero, NewmapCell* cell)
         return 0;
 
     playerData* player = current_hero->get_player();
-    if (const_cast<hero*>(current_hero)->get_number_in_backpack(true)
+    if (current_hero->get_number_in_backpack(true)
             < HERO_BACKPACK_CAPACITY)
         return static_cast<int>(player->ai.turnValueOfAvgArtifact / 5.0f);
     return static_cast<int>(player->ai.resource_value[GOLD] * 200.0);
@@ -3259,7 +3259,7 @@ MAC_ADDRESS(0x144914, 0x8c)
 static int ValueOfSeaChest(const hero* current_hero, NewmapCell* cell)
 {
     playerData* player = current_hero->get_player();
-    if (const_cast<hero*>(current_hero)->get_number_in_backpack(true)
+    if (current_hero->get_number_in_backpack(true)
             < HERO_BACKPACK_CAPACITY)
         return static_cast<int>(player->ai.turnValueOfAvgArtifact / 10.0f
             + player->ai.resource_value[GOLD] * 1200.0);
@@ -3272,7 +3272,7 @@ MAC_ADDRESS(0x144a54, 0xe8)
 static int ValueOfScroll(const hero* current_hero, NewmapCell* cell)
 {
     SpellID spell;
-    if (const_cast<hero*>(current_hero)->get_number_in_backpack(true)
+    if (current_hero->get_number_in_backpack(true)
             >= HERO_BACKPACK_CAPACITY)
         return 0;
 
@@ -3303,7 +3303,7 @@ static int ValueOfSirens(const hero* current_hero)
     int experience = AI_VisitSirens(current_hero, army);
     int value = oldValue - army.get_AI_value();
     value = value
-        * (const_cast<hero*>(current_hero)->get_primary_skill_total() + 40)
+        * (current_hero->get_primary_skill_total() + 40)
         / 40;
     if (current_hero->turnExperienceToRVRatio == 0.0f)
         return -value;
@@ -3432,7 +3432,7 @@ static long value_of_town(const hero* current_hero, int x, int y, int z, short m
     if (gpCurPlayer->numHeroes > 1 && gpGame->sSetup.difficulty > 0
         && (!garrisonHero
             || garrisonHero->get_primary_skill_total() * 5 / 4
-                   < const_cast<hero*>(current_hero)
+                   < current_hero
                          ->get_primary_skill_total())
         && should_garrison_town(current_hero, currentTown)) {
         if (victory.Type == eVCCaptureTown
@@ -3981,7 +3981,7 @@ long AI_value_of_event(const hero* current_hero, type_point point,
             return 0;
         // An unvisited tomb shares the survivor appraisal below.
     case SHIPWRECK_SURVIVOR:
-        if (const_cast<hero*>(current_hero)
+        if (current_hero
                 ->get_number_in_backpack(true) >= HERO_BACKPACK_CAPACITY)
             return 0;
         return static_cast<int>(gpCurPlayer->ai.turnValueOfAvgArtifact);
