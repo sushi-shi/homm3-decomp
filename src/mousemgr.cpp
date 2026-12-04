@@ -18,7 +18,7 @@
 // provisional, no DC row for it).
 DATA(0x0069ca21) unsigned char g_mouseSetPointerBusy;
 // Dreamcast original: InUpdate, a file-static unsigned char of mousemgr.obj.
-DATA(0x0069ca22) static unsigned char g_mouseInUpdate;
+DATA(0x0069ca22) static unsigned char InUpdate;
 
 // LoadFrame's DirectDraw targets. Its channel masks belong to wingraph's
 // complete DDPIXELFORMAT object, shared through the RGBto16 helper.
@@ -34,7 +34,7 @@ DATA(0x006aaccc) IDirectDrawSurface* g_ddsMouseScratchSurface;
 // The pointer-set sprite table SetPointer indexes with field_4c: five
 // .DEF names in EPointerSet order (.data 0x67ff38). Dreamcast original:
 // PointerSetResourceNames, a file-static char*[5] of mousemgr.obj.
-DATA(0x0067ff38) static const char* g_pointerSetSprites[mouseManager::MAX_POINTER_SETS] = {
+DATA(0x0067ff38) static const char* PointerSetResourceNames[mouseManager::MAX_POINTER_SETS] = {
     DATA_COMPGEN(0x0068160c, pointerSpriteDefault, "crdeflt.DEF"),
     DATA_COMPGEN(0x006815fc, pointerSpriteAdventure, "cradvntr.DEF"),
     DATA_COMPGEN(0x006815ec, pointerSpriteCombat, "crcombat.DEF"),
@@ -44,7 +44,8 @@ DATA(0x0067ff38) static const char* g_pointerSetSprites[mouseManager::MAX_POINTE
 
 // Five pointer sets, 144 frames per set, one POINT per frame. The extent
 // closes exactly at the first pointer-name string at 0x6815d0.
-DATA(0x0067ff50) POINT g_mouseHotSpots[mouseManager::MAX_POINTER_SETS][144] = {
+// Dreamcast spells this iHotSpot (?iHotSpot@mouseManager@@0PAY0IB@UtagPOINT@@A); Complete changed the array length.
+DATA(0x0067ff50) POINT iHotSpot[mouseManager::MAX_POINTER_SETS][144] = {
     {
         { 0, 0 }, { 0, 0 }, { 10, 12 }
     },
@@ -230,7 +231,7 @@ void mouseManager::SetPointer(int new_frame, mouseManager::EPointerSet new_set)
         Set = new_set;
         if (Sprite)
             Sprite->dispose();
-        Sprite = ResourceManager::GetSprite(g_pointerSetSprites[Set]);
+        Sprite = ResourceManager::GetSprite(PointerSetResourceNames[Set]);
         Frame = -1;
     }
     if (new_frame < 0) {
@@ -268,35 +269,35 @@ void mouseManager::Update(bool bForceIt)
     // The new rectangle belongs to the outer procedure scope.
     RECT newRect;
 
-    if (g_mouseInUpdate)
+    if (InUpdate)
         return;
-    g_mouseInUpdate = 1;
+    InUpdate = 1;
 
     if (!bForceIt)
         GetPointerPosition();
 
     if (iHideCount > 0 && !bForceIt) {
-        g_mouseInUpdate = 0;
+        InUpdate = 0;
         return;
     }
     if (DisableCount > 0) {
-        g_mouseInUpdate = 0;
+        InUpdate = 0;
         return;
     }
 
     Busy++;
     if (!bForceIt
             && ImageX
-                == CurrentX - g_mouseHotSpots[Set][Frame].x
+                == CurrentX - iHotSpot[Set][Frame].x
             && ImageY
-                == CurrentY - g_mouseHotSpots[Set][Frame].y) {
-        g_mouseInUpdate = 0;
+                == CurrentY - iHotSpot[Set][Frame].y) {
+        InUpdate = 0;
         Busy--;
         return;
     }
 
-    ImageX = CurrentX - g_mouseHotSpots[Set][Frame].x;
-    ImageY = CurrentY - g_mouseHotSpots[Set][Frame].y;
+    ImageX = CurrentX - iHotSpot[Set][Frame].x;
+    ImageY = CurrentY - iHotSpot[Set][Frame].y;
 
     newRect.left = ImageX;
     newRect.top = ImageY;
@@ -433,7 +434,7 @@ void mouseManager::Update(bool bForceIt)
             frontWorkRect, g_ddsMouseScratchSurface, srcRect, DDBLT_WAIT);
     }
 
-    g_mouseInUpdate = 0;
+    InUpdate = 0;
     Busy--;
 }
 
