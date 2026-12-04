@@ -1847,7 +1847,7 @@ build build/objdiff/base/victor_pcx_kernels.obj: cl $
     config/units.toml config/project.toml $
     scripts/homm3/core/retail_source.py config/retail/source-paths.tsv $
     config/retail/compile-paths.tsv config/retail/include-paths.tsv
-  flags = /nologo /c /O2 /Og- /ML /Gd /D_WINDOWS /DNO_STRICT
+  flags = /nologo /c /O2 /Ob2 /Og- /ML /Gd /D_WINDOWS /DNO_STRICT
   unit = victor_pcx_kernels
   retail = --retail-source 'C:\Dev\Heroes 3 Exp $
       2\src\victor_pcx_kernels.cpp' --compiled 967766400

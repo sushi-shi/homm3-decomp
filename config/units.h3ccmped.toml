@@ -78,6 +78,7 @@ victor_kernels_o2_ogoff_ml_gd_windows = [
   "/nologo",
   "/c",
   "/O2",
+  "/Ob2",
   "/Og-",
   "/ML",
   "/Gd",

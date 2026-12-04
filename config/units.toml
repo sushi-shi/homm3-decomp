@@ -48,11 +48,13 @@ victor_o2_ml_gd_windows = [
 ]
 
 # The PCX kernels keep the RLE decoder's EBX save only with global
-# optimization off, under VC5 as under VC6.
+# optimization off, under VC5 as under VC6. They contain no inlineable
+# calls and use the same /Ob2 as the rest of the Victor archive.
 victor_kernels_o2_ogoff_ml_gd_windows = [
   "/nologo",
   "/c",
   "/O2",
+  "/Ob2",
   "/Og-",
   "/ML",
   "/Gd",

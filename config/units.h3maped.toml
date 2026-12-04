@@ -49,7 +49,10 @@
 #                               and the CRT; lodfile.cpp calls members, the
 #                               CRT and uncompress, and spells its qsort
 #                               callback `int __cdecl compare`, which only a
-#                               /Gr build needs.
+#                               /Gr build needs. TGzFile is another shared
+#                               source outside the editor PCH. Its plain
+#                               gzopen/gzread prototypes bind to @gzopen@8
+#                               and @gzread@12 in the same fastcall archive.
 
 # Reviewed comparison carriers for header inlines whose retail copy sits
 # in an object the image does not compile yet.
@@ -103,6 +106,7 @@ victor_kernels_o2_ogoff_ml_gd_windows = [
   "/nologo",
   "/c",
   "/O2",
+  "/Ob2",
   "/Og-",
   "/ML",
   "/Gd",
