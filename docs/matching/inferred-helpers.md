@@ -133,3 +133,14 @@ inline line attribution for them, so they stay written in place:
 | `msg.codeY = 10; msg.codeX = 10; return MESSAGE_DISPATCH_FORWARD;` dialog exit | 24 handlers | see `message::setDialogEndCodes` above (DC sacrifice_window.cpp:2294..2296) |
 | adventure-view tile clip (`tilex/tiley/tilew/tileh` against the view edges) | six `advManager::Draw*` | DC `DrawRiver` advmgr.cpp:6458..6486 is consecutive own-file rows; `inline-clues` finds no foreign rows |
 | RLE skip loops | about six `CSpriteFrame` draw bodies | `inline-clues` empty for `Draw`, `DrawCreatureImpl`, `DrawAdvObjImpl`; Mac `Draw` calls only `DrawTile`/`DrawAdvObjImpl` |
+
+## Helpers inferred from the inline budget (2026-12-04)
+
+A helper here has no native name or body. It is kept because retail's
+expand/call pattern at its sites fits one callee cost under the proven
+budget rule ([inliner](../vc6/inliner.md)) and no statement written in
+place gives that pattern.
+
+| helper | sites | arithmetic | in-place forms measured |
+| --- | --- | --- | --- |
+| `TScenarioCrossover::setBRetained(TRetained)` (`m_retained[retained] = true`, 43 tuples) | the constructor's four defaults, h3ccmped 0x407e90 | Retail expands bits 0, 2 and 3 and calls `bitset<5>::set` for bit 1 (0x407ecd). The root is at the 1000 floor (cb 109); the three bitset constructors leave 784. A setter of cost c hands `(B - c) / remaining` to `operator[]` (41), `reference::operator=` (43) and `set` (91), so a site expands `set` when that share is at least 175. Four identical sites give expand, call, expand, expand only for 4c + 609 <= 784 < 2c + 700 with 41 <= c <= 45: c = 43. The two-argument `setBRetained` is 46 (expand, call, expand, call; 84.07%). | `m_retained.set(e)` and `set(e, true)`: root cb 113, all four expand, 53.21%. `m_retained[e] = true`: root cb 145, all four expand, 53.21%. `m_retained.set(a).set(b)...` chained: 53.21%. `: m_retained(0x0f)`: calls `bitset(unsigned long)`, 0%. |

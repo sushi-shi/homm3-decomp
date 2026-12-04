@@ -904,16 +904,23 @@ bool TCampaign::getBDirectPrerequisite(int scenario, int prerequisite) const
     return _m_pImpl->getBDirectPrerequisite(scenario, prerequisite);
 }
 
-// Retail retains only the primary-skills bitset::set call; the
-// retained-property helper would also retain the spells call. Direct bitset::set
-// and a set/reset branch expand further; keep the common helper.
+// Retail expands the experience, secondary-skill and spell bits and calls
+// bitset<5>::set for the primary skills only (0x407ecd). The inline budget
+// decides each site in turn (docs/vc6/inliner.md): after the three bitset
+// constructors 784 of the 1000 remain, and four identical setter sites give
+// expand, call, expand, expand only for a setter of 41..45 tuples; at 784
+// only 43 fits. setBRetained(retained, bool) is 46 (expand, call, expand,
+// call: 84.07%); the same subscript assignment of a constant true is 43.
+// Written at the four sites, m_retained.set(e), set(e, true) and
+// m_retained[e] = true expand every bit (53.21%); the m_retained(0x0f)
+// initializer calls the unsigned long constructor (0%).
 VA(0x00407e90, 0x4c)
 TScenarioCrossover::TScenarioCrossover()
 {
-    setBRetained(eRetainExperience, true);
-    setBRetained(eRetainPrimarySkills, true);
-    setBRetained(eRetainSecondarySkills, true);
-    setBRetained(eRetainSpells, true);
+    setBRetained(eRetainExperience);
+    setBRetained(eRetainPrimarySkills);
+    setBRetained(eRetainSecondarySkills);
+    setBRetained(eRetainSpells);
 }
 
 // readBitset's mask test is retail's (each expansion tests the byte against

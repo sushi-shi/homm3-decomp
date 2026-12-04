@@ -484,6 +484,9 @@ public:
 
     bool getBRetained(TRetained retained) const { return m_retained[retained]; }
     void setBRetained(TRetained retained, bool bRetained) { m_retained[retained] = bRetained; }
+    // The constructor's defaults (h3ccmped 0x407e90). Inferred from the inline
+    // budget, with no native name: docs/matching/inferred-helpers.md.
+    void setBRetained(TRetained retained) { m_retained[retained] = true; }
     // The sets are read and replaced whole, as the crossover page does.
     const std::bitset<kNumCreatures>& getCreatures() const { return m_creatures; }
     const std::bitset<kNumArtifacts>& getArtifacts() const { return m_artifacts; }
