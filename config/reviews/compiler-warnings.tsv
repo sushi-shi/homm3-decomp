@@ -934,10 +934,10 @@ width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	248	implicit conve
 width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	249	implicit conversion loses integer precision: 'int' to 'short'	y = yPos;	
 width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	250	implicit conversion loses integer precision: 'int' to 'short'	width = pImage->GetWidth();	
 width	-Wimplicit-int-conversion	src/singleselectionpopups.cpp	251	implicit conversion loses integer precision: 'int' to 'short'	height = pImage->GetHeight();	
-sign	-Wsign-compare	src/singleselectionwindow.cpp	1578	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader < g_singleSelectionWindow->m_transferHeaders.size()) {	
-sign	-Wsign-compare	src/singleselectionwindow.cpp	1589	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader >= g_singleSelectionWindow->m_transferHeaders.size()) {	
-sign	-Wsign-compare	src/singleselectionwindow.cpp	1679	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader < g_singleSelectionWindow->m_headersA.size()) {	
-sign	-Wsign-compare	src/singleselectionwindow.cpp	1698	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader >= g_singleSelectionWindow->m_headersA.size()) {	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	1578	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader < g_singleSelectionWindow->m_randomMapHeaders.size()) {	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	1589	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader >= g_singleSelectionWindow->m_randomMapHeaders.size()) {	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	1679	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader < g_singleSelectionWindow->m_fileHeaders.size()) {	
+sign	-Wsign-compare	src/singleselectionwindow.cpp	1698	comparison of integers of different signs: 'int' and 'size_type' (aka 'unsigned int')	if (m_nextHeader >= g_singleSelectionWindow->m_fileHeaders.size()) {	
 sign	-Wsign-compare	src/singleselectionwindow.cpp	3128	comparison of integers of different signs: 'int' and 'unsigned long'	for (int i = 0; i < playerArray.GetCount(); ++i) {	
 width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3600	implicit conversion loses integer precision: 'int' to 'short'	townPrev->y = nextColor * 50 + 133;	
 width	-Wimplicit-int-conversion	src/singleselectionwindow.cpp	3601	implicit conversion loses integer precision: 'int' to 'short'	townNext->y = nextColor * 50 + 133;	

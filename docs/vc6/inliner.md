@@ -710,7 +710,7 @@ always counts `call` + tail `jmp`.
 13. **A zero-byte real statement can select the exact nested frontier
     (2026-09-01).** `TSingleSelectionWindow::~TSingleSelectionWindow` first
     reached 96.98% with 33/34 exact CFG blocks. Its only residual was the
-    final `HeadersA` member teardown: our caller retained
+    final `m_fileHeaders` member teardown: our caller retained
     `~GameSelectionHeadersStruct`, while retail expands that outer destructor
     and retains its nested `~SavedGameHeader` call. A cleanup-region
     `inline_depth(1)` probe overshot in the opposite direction (two outer

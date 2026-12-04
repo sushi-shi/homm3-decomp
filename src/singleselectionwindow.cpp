@@ -273,15 +273,15 @@ public:
     virtual unsigned char write(TAbstractFile* outfile) const;
 };
 
-// Complete's retail-only 1083 opener for TransferHeaders. It is the compact
+// Complete's retail-only 1083 opener for the random-map header list. It is the compact
 // count-only sibling of DC's original 1024 message above.
-class CTransferHeaderInfoInitMsg : public CNetMsg {
+class CRandomMapHeaderInfoInitMsg : public CNetMsg {
 public:
     unsigned long m_numMaps;  // +0x14
 
-    CTransferHeaderInfoInitMsg(unsigned long numMaps)
+    CRandomMapHeaderInfoInitMsg(unsigned long numMaps)
         : CNetMsg(RS_GAME_HEADER_INFO_INIT_EX,
-                  sizeof(CTransferHeaderInfoInitMsg))
+                  sizeof(CRandomMapHeaderInfoInitMsg))
     {
         m_numMaps = numMaps;
     }
@@ -310,7 +310,7 @@ public:
 };
 
 // Complete's derived map-list implementation for the added 1083
-// TransferHeaders protocol. Its separate vtable and constructor are
+// random-map header protocol. Its separate vtable and constructor are
 // retail-only.
 class t_map_list_update : public CNewPlayerUpdateProc {
 public:
@@ -1513,8 +1513,8 @@ MAC_ADDRESS(0x16f300, 0x68)  // anchor-vtable t_map_list_update vtbl 0x641d38 sl
 void t_map_list_update::Go()
 {
     TSingleSelectionWindow* win = g_singleSelectionWindow;
-    CTransferHeaderInfoInitMsg msg(
-        win->m_transferHeaders.size());
+    CRandomMapHeaderInfoInitMsg msg(
+        win->m_randomMapHeaders.size());
     TransmitRemoteDataDPID(&msg, m_dpid, false, true);
 }
 
@@ -1565,7 +1565,7 @@ inline void CNewPlayerUpdateProc::RequestConfirmation()
 }
 
 // Stream up to five header rows per throttle window at the joining
-// player. Complete adds this TransferHeaders override; the Dreamcast base
+// player. Complete adds this random-map header override; the Dreamcast base
 // Tick (singleselectionwindow.cpp:1283..1337) supplies the elapsed helper,
 // one initial count guard, bounded loop and request/confirmation boundaries.
 VA(0x00577DE0, 0x228)
@@ -1575,10 +1575,10 @@ void t_map_list_update::Tick()
     if (GameTime::ElapsedSince(m_lastSendTime) < 75)
         return;
 
-    if (m_nextHeader < g_singleSelectionWindow->m_transferHeaders.size()) {
+    if (m_nextHeader < g_singleSelectionWindow->m_randomMapHeaders.size()) {
         for (int k = 0; k < 5; ++k) {
             GameSelectionHeadersStruct& header =
-                g_singleSelectionWindow->m_transferHeaders[m_nextHeader];
+                g_singleSelectionWindow->m_randomMapHeaders[m_nextHeader];
             CMapFileNameMsg msg(
                 1, m_nextHeader, header.m_setup.cFilename,
                 header.m_setup.alignment, header.m_fileTime);
@@ -1586,7 +1586,7 @@ void t_map_list_update::Tick()
             ++m_nextHeader;
             if (m_requests.size() > 0)
                 HandleRequests();
-            if (m_nextHeader >= g_singleSelectionWindow->m_transferHeaders.size()) {
+            if (m_nextHeader >= g_singleSelectionWindow->m_randomMapHeaders.size()) {
                 RequestConfirmation();
                 break;
             }
@@ -1609,9 +1609,9 @@ inline void CNewPlayerUpdateProc::HandleRequests()
     for (int i = 0; i < count; ++i) {
         GameSelectionHeadersStruct* row;
         if (m_requests[i].m_flag)
-            row = &g_singleSelectionWindow->m_transferHeaders[m_requests[i].m_number];
+            row = &g_singleSelectionWindow->m_randomMapHeaders[m_requests[i].m_number];
         else
-            row = &g_singleSelectionWindow->m_headersA[m_requests[i].m_number];
+            row = &g_singleSelectionWindow->m_fileHeaders[m_requests[i].m_number];
         CGameHeaderInfoMsg msg(m_requests[i].m_flag,
                                m_requests[i].m_number, row);
         msg.sendToDPID(m_dpid, true, true);
@@ -1657,7 +1657,7 @@ void CNewPlayerUpdateProc::Go()
 {
     CGameHeaderInfoInitMsgEx initMsg(
         g_singleSelectionWindow->gameVersion,
-        g_singleSelectionWindow->m_headersA.size(),
+        g_singleSelectionWindow->m_fileHeaders.size(),
         g_singleSelectionWindow->loadMode);
     TransmitRemoteDataDPID(&initMsg, m_dpid, false, true);
 }
@@ -1676,16 +1676,16 @@ void CNewPlayerUpdateProc::Tick()
     if (GameTime::ElapsedSince(m_lastSendTime) < 75)
         return;
 
-    if (m_nextHeader < g_singleSelectionWindow->m_headersA.size()) {
+    if (m_nextHeader < g_singleSelectionWindow->m_fileHeaders.size()) {
         for (int i = 0; i < 5; ++i) {
             if (g_singleSelectionWindow->loadMode) {
                 CGameHeaderInfoMsg msg(
                     0, m_nextHeader,
-                    &g_singleSelectionWindow->m_headersA[m_nextHeader]);
+                    &g_singleSelectionWindow->m_fileHeaders[m_nextHeader]);
                 msg.sendToDPID(m_dpid, true, true);
             } else {
                 GameSelectionHeadersStruct& header =
-                    g_singleSelectionWindow->m_headersA[m_nextHeader];
+                    g_singleSelectionWindow->m_fileHeaders[m_nextHeader];
                 CMapFileNameMsg msg(
                     0, m_nextHeader, header.m_setup.cFilename,
                     header.m_setup.alignment, header.m_fileTime);
@@ -1695,7 +1695,7 @@ void CNewPlayerUpdateProc::Tick()
             ++m_nextHeader;
             if (m_requests.size() > 0)
                 HandleRequests();
-            if (m_nextHeader >= g_singleSelectionWindow->m_headersA.size()) {
+            if (m_nextHeader >= g_singleSelectionWindow->m_fileHeaders.size()) {
                 RequestConfirmation();
                 break;
             }
@@ -2801,142 +2801,142 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     Widgets.push_back(new textWidget(
         71, 133, 250, 16, GameText->GetText(GENERAL_TEXT_HUMAN_OR_COMPUTER_PLAYERS), "smalfont.fnt",
         font::PRIMARY, 0x11e, font::LEFT_JUSTIFIED, 0, 8));
-    m_filterCountAButtons[0] = new button(
+    m_humanPlayerButtons[0] = new button(
         70, 153, 30, 32, 0x11f, "RanNum1.def", 0, 1, false, 0, 2);
-    m_filterCountAButtons[1] = new button(
+    m_humanPlayerButtons[1] = new button(
         102, 153, 30, 32, 0x120, "RanNum2.def", 0, 1, false, 0, 2);
-    m_filterCountAButtons[2] = new button(
+    m_humanPlayerButtons[2] = new button(
         134, 153, 30, 32, 0x121, "RanNum3.def", 0, 1, false, 0, 2);
-    m_filterCountAButtons[3] = new button(
+    m_humanPlayerButtons[3] = new button(
         166, 153, 30, 32, 0x122, "RanNum4.def", 0, 1, false, 0, 2);
-    m_filterCountAButtons[4] = new button(
+    m_humanPlayerButtons[4] = new button(
         198, 153, 30, 32, 0x123, "RanNum5.def", 0, 1, false, 0, 2);
-    m_filterCountAButtons[5] = new button(
+    m_humanPlayerButtons[5] = new button(
         230, 153, 30, 32, 0x124, "RanNum6.def", 0, 1, false, 0, 2);
-    m_filterCountAButtons[6] = new button(
+    m_humanPlayerButtons[6] = new button(
         262, 153, 30, 32, 0x125, "RanNum7.def", 0, 1, false, 0, 2);
-    m_filterCountAButtons[7] = new button(
+    m_humanPlayerButtons[7] = new button(
         294, 153, 30, 32, 0x126, "RanNum8.def", 0, 1, false, 0, 2);
-    m_filterCountAButtons[8] = new button(
+    m_humanPlayerButtons[8] = new button(
         326, 153, 55, 32, 0x127, "RanRand.def", 0, 1, false, 0, 2);
     int i;
     for (i = 0; i < 9; ++i) {
-        m_filterCountAButtons[i]->setHighlightFrame(2);
-        m_filterCountAButtons[i]->set_disabled_frame(1);
-        Widgets.push_back(m_filterCountAButtons[i]);
+        m_humanPlayerButtons[i]->setHighlightFrame(2);
+        m_humanPlayerButtons[i]->set_disabled_frame(1);
+        Widgets.push_back(m_humanPlayerButtons[i]);
     }
 
     Widgets.push_back(new textWidget(
         71, 199, 250, 16, GameText->GetText(GENERAL_TEXT_HUMAN_OR_COMPUTER_TEAMS), "smalfont.fnt",
         font::PRIMARY, 0x128, font::LEFT_JUSTIFIED, 0, 8));
-    m_filterCountBButtons[0] = new button(
+    m_humanTeamButtons[0] = new button(
         70, 219, 30, 32, 0x129, "RanNum0.def", 0, 1, false, 0, 2);
-    m_filterCountBButtons[1] = new button(
+    m_humanTeamButtons[1] = new button(
         102, 219, 30, 24, 0x12a, "RanNum1.def", 0, 1, false, 0, 2);
-    m_filterCountBButtons[2] = new button(
+    m_humanTeamButtons[2] = new button(
         134, 219, 30, 24, 0x12b, "RanNum2.def", 0, 1, false, 0, 2);
-    m_filterCountBButtons[3] = new button(
+    m_humanTeamButtons[3] = new button(
         166, 219, 30, 32, 0x12c, "RanNum3.def", 0, 1, false, 0, 2);
-    m_filterCountBButtons[4] = new button(
+    m_humanTeamButtons[4] = new button(
         198, 219, 30, 32, 0x12d, "RanNum4.def", 0, 1, false, 0, 2);
-    m_filterCountBButtons[5] = new button(
+    m_humanTeamButtons[5] = new button(
         230, 219, 30, 32, 0x12e, "RanNum5.def", 0, 1, false, 0, 2);
-    m_filterCountBButtons[6] = new button(
+    m_humanTeamButtons[6] = new button(
         262, 219, 30, 32, 0x12f, "RanNum6.def", 0, 1, false, 0, 2);
-    m_filterCountBButtons[7] = new button(
+    m_humanTeamButtons[7] = new button(
         294, 219, 30, 32, 0x130, "RanNum7.def", 0, 1, false, 0, 2);
-    m_filterCountBButtons[8] = new button(
+    m_humanTeamButtons[8] = new button(
         326, 219, 55, 32, 0x131, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 9; ++i) {
-        m_filterCountBButtons[i]->setHighlightFrame(2);
-        m_filterCountBButtons[i]->set_disabled_frame(1);
-        Widgets.push_back(m_filterCountBButtons[i]);
+        m_humanTeamButtons[i]->setHighlightFrame(2);
+        m_humanTeamButtons[i]->set_disabled_frame(1);
+        Widgets.push_back(m_humanTeamButtons[i]);
     }
 
     Widgets.push_back(new textWidget(
         71, 265, 250, 16, GameText->GetText(GENERAL_TEXT_COMPUTER_ONLY_PLAYERS), "smalfont.fnt",
         font::PRIMARY, 0x132, font::LEFT_JUSTIFIED, 0, 8));
-    m_filterCountCButtons[0] = new button(
+    m_computerPlayerButtons[0] = new button(
         70, 285, 30, 32, 0x133, "RanNum0.def", 0, 1, false, 0, 2);
-    m_filterCountCButtons[1] = new button(
+    m_computerPlayerButtons[1] = new button(
         102, 285, 30, 32, 0x134, "RanNum1.def", 0, 1, false, 0, 2);
-    m_filterCountCButtons[2] = new button(
+    m_computerPlayerButtons[2] = new button(
         134, 285, 30, 32, 0x135, "RanNum2.def", 0, 1, false, 0, 2);
-    m_filterCountCButtons[3] = new button(
+    m_computerPlayerButtons[3] = new button(
         166, 285, 30, 32, 0x136, "RanNum3.def", 0, 1, false, 0, 2);
-    m_filterCountCButtons[4] = new button(
+    m_computerPlayerButtons[4] = new button(
         198, 285, 30, 32, 0x137, "RanNum4.def", 0, 1, false, 0, 2);
-    m_filterCountCButtons[5] = new button(
+    m_computerPlayerButtons[5] = new button(
         230, 285, 30, 32, 0x138, "RanNum5.def", 0, 1, false, 0, 2);
-    m_filterCountCButtons[6] = new button(
+    m_computerPlayerButtons[6] = new button(
         262, 285, 30, 32, 0x139, "RanNum6.def", 0, 1, false, 0, 2);
-    m_filterCountCButtons[7] = new button(
+    m_computerPlayerButtons[7] = new button(
         294, 285, 30, 32, 0x13a, "RanNum7.def", 0, 1, false, 0, 2);
-    m_filterCountCButtons[8] = new button(
+    m_computerPlayerButtons[8] = new button(
         326, 285, 55, 32, 0x13b, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 9; ++i) {
-        m_filterCountCButtons[i]->setHighlightFrame(2);
-        m_filterCountCButtons[i]->set_disabled_frame(1);
-        Widgets.push_back(m_filterCountCButtons[i]);
+        m_computerPlayerButtons[i]->setHighlightFrame(2);
+        m_computerPlayerButtons[i]->set_disabled_frame(1);
+        Widgets.push_back(m_computerPlayerButtons[i]);
     }
 
     Widgets.push_back(new textWidget(
         71, 331, 250, 16, GameText->GetText(GENERAL_TEXT_COMPUTER_ONLY_TEAMS), "smalfont.fnt",
         font::PRIMARY, 0x13c, font::LEFT_JUSTIFIED, 0, 8));
-    m_filterCountDButtons[0] = new button(
+    m_computerTeamButtons[0] = new button(
         70, 351, 30, 32, 0x13d, "RanNum0.def", 0, 1, false, 0, 2);
-    m_filterCountDButtons[1] = new button(
+    m_computerTeamButtons[1] = new button(
         102, 351, 30, 32, 0x13e, "RanNum1.def", 0, 1, false, 0, 2);
-    m_filterCountDButtons[2] = new button(
+    m_computerTeamButtons[2] = new button(
         134, 351, 30, 32, 0x13f, "RanNum2.def", 0, 1, false, 0, 2);
-    m_filterCountDButtons[3] = new button(
+    m_computerTeamButtons[3] = new button(
         166, 351, 30, 32, 0x140, "RanNum3.def", 0, 1, false, 0, 2);
-    m_filterCountDButtons[4] = new button(
+    m_computerTeamButtons[4] = new button(
         198, 351, 30, 32, 0x141, "RanNum4.def", 0, 1, false, 0, 2);
-    m_filterCountDButtons[5] = new button(
+    m_computerTeamButtons[5] = new button(
         230, 351, 30, 32, 0x142, "RanNum5.def", 0, 1, false, 0, 2);
-    m_filterCountDButtons[6] = new button(
+    m_computerTeamButtons[6] = new button(
         262, 351, 30, 32, 0x143, "RanNum6.def", 0, 1, false, 0, 2);
-    m_filterCountDButtons[7] = new button(
+    m_computerTeamButtons[7] = new button(
         326, 351, 55, 32, 0x144, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 8; ++i) {
-        m_filterCountDButtons[i]->setHighlightFrame(2);
-        m_filterCountDButtons[i]->set_disabled_frame(1);
-        Widgets.push_back(m_filterCountDButtons[i]);
+        m_computerTeamButtons[i]->setHighlightFrame(2);
+        m_computerTeamButtons[i]->set_disabled_frame(1);
+        Widgets.push_back(m_computerTeamButtons[i]);
     }
 
     Widgets.push_back(new textWidget(
         71, 398, 105, 16, GameText->GetText(GENERAL_TEXT_WATER_CONTENT), "smalfont.fnt",
         font::PRIMARY, 0x145, font::LEFT_JUSTIFIED, 0, 8));
-    m_filterWaterButtons[0] = new button(
+    m_waterContentButtons[0] = new button(
         70, 419, 83, 32, 0x146, "RanNone.def", 0, 1, false, 0, 2);
-    m_filterWaterButtons[1] = new button(
+    m_waterContentButtons[1] = new button(
         155, 419, 83, 32, 0x147, "RanNorm.def", 0, 1, false, 0, 2);
-    m_filterWaterButtons[2] = new button(
+    m_waterContentButtons[2] = new button(
         240, 419, 83, 32, 0x148, "RanIsld.def", 0, 1, false, 0, 2);
-    m_filterWaterButtons[3] = new button(
+    m_waterContentButtons[3] = new button(
         326, 419, 55, 32, 0x149, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 4; ++i) {
-        m_filterWaterButtons[i]->setHighlightFrame(2);
-        m_filterWaterButtons[i]->set_disabled_frame(1);
-        Widgets.push_back(m_filterWaterButtons[i]);
+        m_waterContentButtons[i]->setHighlightFrame(2);
+        m_waterContentButtons[i]->set_disabled_frame(1);
+        Widgets.push_back(m_waterContentButtons[i]);
     }
 
     Widgets.push_back(new textWidget(
         71, 465, 105, 16, GameText->GetText(GENERAL_TEXT_MONSTER_STRENGTH), "smalfont.fnt",
         font::PRIMARY, 0x14a, font::LEFT_JUSTIFIED, 0, 8));
-    m_filterStrengthButtons[0] = new button(
+    m_monsterStrengthButtons[0] = new button(
         70, 485, 83, 32, 0x14b, "RanWeak.def", 0, 1, false, 0, 2);
-    m_filterStrengthButtons[1] = new button(
+    m_monsterStrengthButtons[1] = new button(
         155, 485, 83, 32, 0x14c, "RanNorm.def", 0, 1, false, 0, 2);
-    m_filterStrengthButtons[2] = new button(
+    m_monsterStrengthButtons[2] = new button(
         240, 485, 83, 32, 0x14d, "RanStrg.def", 0, 1, false, 0, 2);
-    m_filterStrengthButtons[3] = new button(
+    m_monsterStrengthButtons[3] = new button(
         326, 485, 55, 32, 0x14e, "RanRand.def", 0, 1, false, 0, 2);
     for (i = 0; i < 4; ++i) {
-        m_filterStrengthButtons[i]->setHighlightFrame(2);
-        m_filterStrengthButtons[i]->set_disabled_frame(1);
-        Widgets.push_back(m_filterStrengthButtons[i]);
+        m_monsterStrengthButtons[i]->setHighlightFrame(2);
+        m_monsterStrengthButtons[i]->set_disabled_frame(1);
+        Widgets.push_back(m_monsterStrengthButtons[i]);
     }
 
     Widgets.push_back(new button(
@@ -3091,7 +3091,7 @@ void TSingleSelectionWindow::SetupLoadGameMode()
     }
 
     if (IsHost()) {
-        GetHeaders(&m_headersA);
+        GetHeaders(&m_fileHeaders);
         scenarioOptionsStarted = 1;
         HighlightFile(g_newGameFileName);
         SetCurrentMap(currentMap, false);
@@ -3153,7 +3153,7 @@ void TSingleSelectionWindow::SetupNewGameMode()
     }
 
     if (IsHost()) {
-        GetHeaders(&m_headersA);
+        GetHeaders(&m_fileHeaders);
         scenarioOptionsStarted = 1;
         HighlightFile(g_mapFileName);
         SetCurrentMap(currentMap, false);
@@ -3394,9 +3394,9 @@ void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
     if (m_randomMapMode != randomMaps) {
         m_randomMapMode = randomMaps;
         if (randomMaps) {
-            if (m_transferHeaders.size() == 0) {
+            if (m_randomMapHeaders.size() == 0) {
                 if (!gbRemoteOn || IsHost()) {
-                    GetHeaders(&m_transferHeaders);
+                    GetHeaders(&m_randomMapHeaders);
                 } else {
                     CNetMsg msg(RS_HEADERS_REQUEST, sizeof(CNetMsg));
                     TransmitRemoteDataDPID(&msg, NET_BROADCAST_DPID, false, true);
@@ -3439,7 +3439,7 @@ void TSingleSelectionWindow::SetupScenarioOptions(unsigned char randomMaps)
         this->Update();
         inScenarioOptions = 1;
         if (IsHost() || saveGameMode)
-            GetHeaders(&m_headersA);
+            GetHeaders(&m_fileHeaders);
         else
             gpGame->SetupOrigData();
         scenarioOptionsStarted = 1;
@@ -4504,7 +4504,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
             && (loadMode != 0 || saveGameMode != 0 || m_randomMapMode != 0)) {
 #if defined(HOMM3_TARGET_MAC)
         char dateBuf[100];
-        FileTime& st = m_headersA[currentMap].m_fileTime;
+        FileTime& st = m_fileHeaders[currentMap].m_fileTime;
         sprintf(dateBuf,
                 DATA_COMPGEN(0x006837c0, saveDateFormat,
                              "%d/%d/%d - %d:%02d"),
@@ -4513,7 +4513,7 @@ void TSingleSelectionWindow::DrawBasicMapInfo()
         _FILETIME localTime;
         _SYSTEMTIME st;
         char dateBuf[100];
-        FileTimeToLocalFileTime(&m_headersA[currentMap].m_fileTime,
+        FileTimeToLocalFileTime(&m_fileHeaders[currentMap].m_fileTime,
                                 &localTime);
         FileTimeToSystemTime(&localTime, &st);
         sprintf(dateBuf,
@@ -4895,8 +4895,8 @@ inline void TSingleSelectionWindow::OnSortMaps(int how)
     SetCurrentMap(0, true);
 }
 
-// Sort the source list (TransferHeaders in transfer mode, HeadersA
-// otherwise) by the picked column, refill SelectionHeaders through the
+// Sort the source list (m_randomMapHeaders in random-map mode,
+// m_fileHeaders otherwise) by the picked column, refill SelectionHeaders through the
 // size filter, broadcast the pick when hosting, and redraw. The sorts
 // are std::sort over the module-local per-column functors; the
 // refill is the vector erase/insert pair whose element operator= and
@@ -5156,7 +5156,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
                     && gpGame->sMapHeader.iVersion
                            != MAP_FORMAT_ARMAGEDDONS_BLADE)
                 w->enable(0);
-            else if (loadMode && m_headersA.size() == 0)
+            else if (loadMode && m_fileHeaders.size() == 0)
                 w->enable(0);
             else
                 w->enable(1);
@@ -5210,7 +5210,7 @@ void TSingleSelectionWindow::SetCurrentMap(int map, bool bUpdate)
 MAC_ADDRESS(0x17db20, 0x1c)
 std::vector<GameSelectionHeadersStruct>* TSingleSelectionWindow::getSourceHeaders()
 {
-    return m_randomMapMode ? &m_transferHeaders : &m_headersA;
+    return m_randomMapMode ? &m_randomMapHeaders : &m_fileHeaders;
 }
 
 VA(0x00585d90, 0x2C5)
@@ -6655,8 +6655,8 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
 {
     bool missing = false;
     unsigned int i;
-    for (i = 0; i < m_headersA.size(); ++i) {
-        if (m_headersA[i].m_setup.bThisFileInitialized == 0) {
+    for (i = 0; i < m_fileHeaders.size(); ++i) {
+        if (m_fileHeaders[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(0, i);
             TransmitRemoteDataDPID(&msg, dpidHost, false, true);
             logFile.Log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
@@ -6665,8 +6665,8 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
             missing = true;
         }
     }
-    for (i = 0; i < m_transferHeaders.size(); ++i) {
-        if (m_transferHeaders[i].m_setup.bThisFileInitialized == 0) {
+    for (i = 0; i < m_randomMapHeaders.size(); ++i) {
+        if (m_randomMapHeaders[i].m_setup.bThisFileInitialized == 0) {
             CMapHeaderRequestMsg msg(1, i);
             TransmitRemoteDataDPID(&msg, dpidHost, false, true);
             logFile.Log(DATA_COMPGEN(0x006838d8, missingHeaderLog,
@@ -6701,7 +6701,7 @@ bool TSingleSelectionWindow::CheckMissingHeaders(unsigned long dpidHost)
 // before one `return 1`) plus a single trailing `return 1` after the arms
 // (Mac joins both arms at 0x18125c before its one result) gives that
 // shrink-wrapped save (99.97%). That left one commuted
-// `lea edx, [eax + edi]` in the third byte-copy loop of the m_headersA row
+// `lea edx, [eax + edi]` in the third byte-copy loop of the m_fileHeaders row
 // assignment; reading the sender through the typed `mapFileNameMsg` at the
 // two request sends, like every other field, instead of through the
 // untyped parameter closes it (100%; either site alone does too).
@@ -6714,7 +6714,7 @@ DC_ADDRESS(0x140664, 0xa)
 MAC_ADDRESS(0x180c24, 0x668)  // anchor-callee HandleNetMsg's RS_MAP_FILE_NAME arm forwards the msg
 bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
 {
-    if (m_headersA.size() == 0 || !receivingMaps)
+    if (m_fileHeaders.size() == 0 || !receivingMaps)
         return true;
     CMapFileNameMsg* mapFileNameMsg = static_cast<CMapFileNameMsg*>(pNetMsg);
 #if defined(HOMM3_TARGET_MAC)
@@ -6741,9 +6741,9 @@ bool TSingleSelectionWindow::OnMapFileNameMsg(CNetMsg* pNetMsg)
             memcpy(temp.m_setup.alignment, mapFileNameMsg->m_townType,
                    sizeof(mapFileNameMsg->m_townType));
             if (mapFileNameMsg->m_flag)
-                m_transferHeaders[mapFileNameMsg->m_nbr] = temp;
+                m_randomMapHeaders[mapFileNameMsg->m_nbr] = temp;
             else
-                m_headersA[mapFileNameMsg->m_nbr] = temp;
+                m_fileHeaders[mapFileNameMsg->m_nbr] = temp;
             SelectionHeaders[mapFileNameMsg->m_nbr] = temp;
         } else {
             CMapHeaderRequestMsg msg(mapFileNameMsg->m_flag, mapFileNameMsg->m_nbr);
@@ -7151,12 +7151,12 @@ bool TSingleSelectionWindow::OnGameHeaderInfoInitMsg(CNetMsg* pNetMsg)
     receivingMaps = 1;
     int count = msg->m_numMaps;
     loadMode = msg->m_netGame;
-    m_headersA.clear();
-    m_headersA.resize(count);
+    m_fileHeaders.clear();
+    m_fileHeaders.resize(count);
     SelectionHeaders.clear();
     SelectionHeaders.resize(count);
     for (int i = 0; i < count; ++i)
-        m_headersA[i].m_setup.bThisFileInitialized = 0;
+        m_fileHeaders[i].m_setup.bThisFileInitialized = 0;
     return true;
 }
 
@@ -7164,17 +7164,17 @@ VA(0x0058A780, 0x2BA)
 MAC_ADDRESS(0x181ecc, 0x98)  // anchor-callee the 1083 arm's single call
 void TSingleSelectionWindow::onGameHeaderInfoInitMsgEx(CNetMsg* netMsg)
 {
-    CTransferHeaderInfoInitMsg* msg =
-        static_cast<CTransferHeaderInfoInitMsg*>(netMsg);
+    CRandomMapHeaderInfoInitMsg* msg =
+        static_cast<CRandomMapHeaderInfoInitMsg*>(netMsg);
     netPlayerHandler = 0;
     receivingMaps = 1;
     int count = msg->m_numMaps;
-    m_transferHeaders.clear();
-    m_transferHeaders.resize(count);
+    m_randomMapHeaders.clear();
+    m_randomMapHeaders.resize(count);
     SelectionHeaders.clear();
     SelectionHeaders.resize(count);
     for (int i = 0; i < count; ++i)
-        m_transferHeaders[i].m_setup.bThisFileInitialized = 0;
+        m_randomMapHeaders[i].m_setup.bThisFileInitialized = 0;
 }
 
 VA(0x0058AA40, 0x3AE)
@@ -7189,13 +7189,13 @@ bool TSingleSelectionWindow::OnGameHeaderInfoMsg(CNetMsg* pNetMsg)
                 msg.m_nbr);
     if (msg.m_flag) {
         if (static_cast<unsigned int>(msg.m_nbr)
-                >= m_transferHeaders.size())
+                >= m_randomMapHeaders.size())
             return false;
-        m_transferHeaders[msg.m_nbr] = msg.m_headerInfo;
+        m_randomMapHeaders[msg.m_nbr] = msg.m_headerInfo;
     } else {
-        if (static_cast<unsigned int>(msg.m_nbr) >= m_headersA.size())
+        if (static_cast<unsigned int>(msg.m_nbr) >= m_fileHeaders.size())
             return false;
-        m_headersA[msg.m_nbr] = msg.m_headerInfo;
+        m_fileHeaders[msg.m_nbr] = msg.m_headerInfo;
     }
     if (static_cast<unsigned int>(msg.m_nbr)
             < SelectionHeaders.size())
@@ -8508,13 +8508,13 @@ void TSingleSelectionWindow::OnDeleteFile()
     DeleteFileA(fileName);
     chdir("..");
     int i = 0;
-    while (static_cast<unsigned int>(i) < m_headersA.size()) {
-        if (strcmp(m_headersA[i].m_setup.cFilename, fileName) == 0)
+    while (static_cast<unsigned int>(i) < m_fileHeaders.size()) {
+        if (strcmp(m_fileHeaders[i].m_setup.cFilename, fileName) == 0)
             break;
         ++i;
     }
     SelectionHeaders.erase(SelectionHeaders.begin() + currentMap);
-    m_headersA.erase(m_headersA.begin() + i);
+    m_fileHeaders.erase(m_fileHeaders.begin() + i);
     fileSlider->SetResolution(SelectionHeaders.size() - g_scenarioListVisibleRows + 1);
     if (SelectionHeaders.size() != 0) {
         SortMaps(SORT_MAPS_BY_VERSION, true, true);
@@ -8910,8 +8910,8 @@ bool TSortMapsByLoss::operator()(const GameSelectionHeadersStruct& a,
 }
 
 // ---------------------------------------------------------------------------
-// The vector<GameSelectionHeadersStruct> machinery behind HeadersA /
-// TransferHeaders / SelectionHeaders.
+// The vector<GameSelectionHeadersStruct> machinery behind m_fileHeaders /
+// m_randomMapHeaders / SelectionHeaders.
 VA_COMPGEN(0x0058ea70, 0x3B, VECTOR_DTOR, GameSelectionHeadersStruct)
 
 VA_COMPGEN(0x0058eab0, 0x21, VECTOR_SIZE, GameSelectionHeadersStruct)

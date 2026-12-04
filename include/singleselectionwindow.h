@@ -515,7 +515,7 @@ public:
     // Before normalization (Dreamcast): saveGameMode.
     unsigned char saveGameMode;  // 0x65
     // Third mode byte of the run: SortMaps (0x585050) sorts and refills
-    // from TransferHeaders when it is set, HeadersA otherwise.
+    // from m_randomMapHeaders when it is set, m_fileHeaders otherwise.
     // SetupScenarioOptions assigns its randomMaps argument to this byte.
 
     unsigned char m_randomMapMode;  // 0x66
@@ -612,14 +612,17 @@ public:
     // 0x578440 and the _Destroy loop 0x58f080, and the out-of-line
     // size() COMDAT 0x58eab0 seventeen callers reach with ecx =
     // this+0x1050).
-    // HeadersA: scanned by CheckMissingHeaders with request-flag 0.
-    // TransferHeaders: counted by CNewPlayerUpdateProc::Go's init msg;
-    // the transfer path walks it. SortMaps sorts one of the two by
+    // m_fileHeaders: the map or saved-game files GetHeaders scans in
+    // "maps" or "games"; CheckMissingHeaders checks it with request-flag 0.
+    // m_randomMapHeaders: the generated maps GetHeaders scans in
+    // "random_maps" (getHeaderDirectory, m_randomMapMode). The Complete-only
+    // opcode-1083 messages send it to joining players
+    // (t_map_list_update). SortMaps sorts one of the two by
     // m_randomMapMode and refills SelectionHeaders from it through the
     // mapSizeFilter.
 
-    std::vector<GameSelectionHeadersStruct> m_headersA;  // 0x1030
-    std::vector<GameSelectionHeadersStruct> m_transferHeaders;  // 0x1040
+    std::vector<GameSelectionHeadersStruct> m_fileHeaders;  // 0x1030
+    std::vector<GameSelectionHeadersStruct> m_randomMapHeaders;  // 0x1040
 
 public:
     std::vector<GameSelectionHeadersStruct> SelectionHeaders;  // 0x1050
@@ -730,17 +733,21 @@ public:
     // aggregate lower rebuildRandomMapPlayerSetup from 97.69% to 94.97%; an
     // array or a nested struct both keep it, so the names live in a struct.
     RandomMapOptions m_randomMapOptions;  // 0x18a0
-    // Complete-only random-map filter controls. CreateFilterWidgets constructs
-    // each family explicitly, then walks these contiguous pointer arrays to
-    // select the disabled/highlight frames and register them with the window.
-    // The six loop bases and counts in retail prove every boundary below; the
-    // ordinal names avoid claiming meanings not present in the older DC UI.
-    button* m_filterCountAButtons[9];  // 0x18c0, ids 0x11f..0x127
-    button* m_filterCountBButtons[9];  // 0x18e4, ids 0x129..0x131
-    button* m_filterCountCButtons[9];  // 0x1908, ids 0x133..0x13b
-    button* m_filterCountDButtons[8];  // 0x192c, ids 0x13d..0x144
-    button* m_filterWaterButtons[4];  // 0x194c, ids 0x146..0x149
-    button* m_filterStrengthButtons[4];  // 0x195c, ids 0x14b..0x14e
+    // Complete-only random-map option rows. createRandomMapOptionWidgets
+    // constructs each family explicitly, then walks these contiguous pointer
+    // arrays to select the disabled/highlight frames and register them with
+    // the window. The six loop bases and counts in retail prove every
+    // boundary below. The rows follow their GENRLTXT labels: "Human or
+    // Computer Players" (1..8, random), "Human or Computer Teams" (0..7,
+    // random), "Computer Only Players" (0..7, random), "Computer Only Teams"
+    // (0..6, random), "Water Content" and "Monster Strength"; the window
+    // handler stores each into the matching m_randomMapOptions count.
+    button* m_humanPlayerButtons[9];  // 0x18c0, ids 0x11f..0x127
+    button* m_humanTeamButtons[9];  // 0x18e4, ids 0x129..0x131
+    button* m_computerPlayerButtons[9];  // 0x1908, ids 0x133..0x13b
+    button* m_computerTeamButtons[8];  // 0x192c, ids 0x13d..0x144
+    button* m_waterContentButtons[4];  // 0x194c, ids 0x146..0x149
+    button* m_monsterStrengthButtons[4];  // 0x195c, ids 0x14b..0x14e
 
 public:
     // Retail-only tail member (no DC counterpart - DC's roster ends at
