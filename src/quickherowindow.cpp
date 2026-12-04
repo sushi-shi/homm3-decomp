@@ -24,12 +24,12 @@
 // morale/luck sites; homm3_limit.h owns the integer reference selector.
 
 // DC static skill_loc (type 0x1ae5): const POINT[4].
-DATA(0x00640688) static const POINT g_skillLoc[kNumPrimarySkills] = {
+DATA(0x00640688) static const POINT skill_loc[kNumPrimarySkills] = {
     {74, 62}, {101, 62}, {129, 62}, {157, 62}
 };
 
 // DC static army_pos (type 0x3fa2): int[7][2].
-DATA(0x00682378) static int g_armyPos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+DATA(0x00682378) static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
     {45, 84}, {81, 84}, {117, 84}, {27, 132},
     {63, 132}, {99, 132}, {135, 132}
 };
@@ -79,8 +79,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
         for (int stat = 0; stat < kNumPrimarySkills; ++stat) {
             sprintf(gText, "%d", thisHero->GetPrimarySkill(stat));
             widgets.push_back(new textWidget(
-                g_skillLoc[stat].x,
-                g_skillLoc[stat].y,
+                skill_loc[stat].x,
+                skill_loc[stat].y,
                 23, 16, gText, "smalfont.fnt", font::WHITE,
                 widgetId, font::CENTER_JUSTIFIED, 0, 8));
             ++widgetId;
@@ -152,8 +152,8 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                 creature = disguiseCreature;
 
             widgets.push_back(new iconWidget(
-                g_armyPos[displaySlot][0],
-                g_armyPos[displaySlot][1], 32, 32, widgetId++,
+                army_pos[displaySlot][0],
+                army_pos[displaySlot][1], 32, 32, widgetId++,
                 "cprsmall.def", creature + 2, 0, false, 0,
                 iconWidget::ICON_STYLE_PLAIN));
 
@@ -170,16 +170,16 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
                     quantityText << count / 1000 << "k" << std::ends;
 
                 widgets.push_back(new textWidget(
-                    g_armyPos[displaySlot][0],
-                    g_armyPos[displaySlot][1] + 34, 32, 11,
+                    army_pos[displaySlot][0],
+                    army_pos[displaySlot][1] + 34, 32, 11,
                     quantityText.str(), "tiny.fnt", font::WHITE,
                     widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             } else {
                 quantityText << armyGroup::GetArmySizeName(count, 0)
                               << std::ends;
                 widgets.push_back(new textWidget(
-                    g_armyPos[displaySlot][0],
-                    g_armyPos[displaySlot][1] + 34, 32, 11,
+                    army_pos[displaySlot][0],
+                    army_pos[displaySlot][1] + 34, 32, 11,
                     quantityText.str(), "tiny.fnt", font::WHITE,
                     widgetId++, font::CENTER_JUSTIFIED, 0, 8));
             }
