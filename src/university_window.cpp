@@ -20,16 +20,6 @@
 #include "widget.h"
 #include "winmgr.h"
 
-// DC's two source-private POINT[4] globals retain their names in CodeView.
-// Retail preserves the same interleaved x/y tables immediately before this
-// TU's vtables; both arrays are read by the constructor's four-skill loop.
-DATA(0x00643b60) static const POINT top_bar_positions[4] = {
-    {26, 212}, {130, 212}, {234, 212}, {338, 212}
-};
-DATA(0x00643b80) static const POINT button_positions[4] = {
-    {54, 234}, {158, 234}, {261, 234}, {365, 234}
-};
-
 // InitializeHelpText fills four gUniversityWindowHelp rows. Buttons consume
 // rows 0/1; the skill description uses row 2's right-click format.
 
@@ -101,6 +91,14 @@ type_university_window::type_university_window(
     unsigned char townUniversity)
     : CAdvPopup(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
+    // Dreamcast's two local POINT[4] statics; the four-skill loop below
+    // reads both.
+    DATA(0x00643b60) static const POINT top_bar_positions[4] = {
+        {26, 212}, {130, 212}, {234, 212}, {338, 212}
+    };
+    DATA(0x00643b80) static const POINT button_positions[4] = {
+        {54, 234}, {158, 234}, {261, 234}, {365, 234}
+    };
     long widgetId = 100;
 
     current_hero = newHero;
