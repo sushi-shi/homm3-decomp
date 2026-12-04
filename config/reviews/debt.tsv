@@ -179,3 +179,29 @@ casts:const	*	*	a const view passed to an interface the native symbols give non-
 casts:static enum	src/mapcell.cpp	*static_cast<TAdventureObjectType>(*	decode point: the object-type record's saved int type and the traits table's int name row (docs/cleanup/casts.md)
 casts:static enum	src/newgame.cpp	*static_cast<TTownType>(i);*	int index over the town-type domain, tested against the legal-alignment bit mask (docs/cleanup/casts.md)
 casts:static enum	src/sacrifice_window.cpp	*static_cast<TArtifactSlot>(slot)*	decode point: the window's DC-proven long slot index (docs/cleanup/casts.md)
+locals	src/advmgr.cpp	*tempCell*	the Dreamcast local name in advManager::ScanForHeroOrBoat: an original spelling, not a slot holder
+locals	src/advmgr.cpp	*tempId*	the Dreamcast local name in advManager::ProcessMapSelect2: an original spelling, not a slot holder
+locals	src/advmgr.cpp	*tempText*	the Dreamcast local name in advManager::QuickInfo, advManager::SetRolloverText, set_witch_hut_help_text: an original spelling, not a slot holder
+locals	src/cursor.cpp	*dummy1*	the Dreamcast local name in advManager::OnMoveHero: an original spelling, not a slot holder
+locals	src/cursor.cpp	*dummy2*	the Dreamcast local name in advManager::OnMoveHero: an original spelling, not a slot holder
+locals	src/drawing.cpp	*dummy*	the Dreamcast local name in combatManager::ComputeExtent: an original spelling, not a slot holder
+locals	src/drawing.cpp	*temp_limit_data*	the Dreamcast local name in combatManager::DrawCreatureAlpha: an original spelling, not a slot holder
+locals	src/events.cpp	*tempArmies*	the Dreamcast local name in advManager::CombatMonsterEvent: an original spelling, not a slot holder
+locals	src/events.cpp	*tempNumTroops*	the Dreamcast local name in advManager::CombatMonsterEvent: an original spelling, not a slot holder
+locals	src/game.cpp	*tempCell*	the Dreamcast local name in game::InitRandomArtifacts, game::PerMonth, game::ProcessOnMapTowns, game::ProcessRandomObjects, game::RandomizeEvents, game::RandomizeHolyGrail, game:: an original spelling, not a slot holder
+locals	src/game.cpp	*tempName*	the Dreamcast local name in StartAITheme: an original spelling, not a slot holder
+locals	src/game.cpp	*tempSprite*	the Dreamcast local name in game::ConvertObject: an original spelling, not a slot holder
+locals	src/game.cpp	*tempText*	the Dreamcast local name in game::ConvertObject: an original spelling, not a slot holder
+locals	src/game.cpp	*tempTown*	the Dreamcast local name in playerData::BuildingsOwned: an original spelling, not a slot holder
+locals	src/kb.cpp	*unused*	the Dreamcast local name in oldmain: an original spelling, not a slot holder
+locals	src/mapcell.cpp	*dummy*	the Dreamcast local name in NewfullMap::readObjectType: an original spelling, not a slot holder
+locals	src/mapcell.cpp	*tempGenerator*	the Dreamcast local name in NewfullMap::readGeneratorData: an original spelling, not a slot holder
+locals	src/mapcell.cpp	*tempMine*	the Dreamcast local name in NewfullMap::readAbandonedMineData, NewfullMap::readMineData: an original spelling, not a slot holder
+locals	src/mapcell.cpp	*tempSign*	the Dreamcast local name in NewfullMap::readSignData: an original spelling, not a slot holder
+locals	src/mapcell.cpp	*tempText*	the Dreamcast local name in NewfullMap::readHeroData: an original spelling, not a slot holder
+locals	src/mapcell.cpp	*tempTown*	the Dreamcast local name in NewfullMap::readTownData: an original spelling, not a slot holder
+locals	src/scenarioinfo.cpp	*tempName*	the Dreamcast local name in CScenarioInfoDlg::CScenarioInfoDlg: an original spelling, not a slot holder
+locals	src/singleselectionwindow.cpp	*tempBack*	the Dreamcast local name in TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
+locals	src/singleselectionwindow.cpp	*tempName*	the Dreamcast local name in TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
+locals	src/singleselectionwindow.cpp	*tempText*	the Dreamcast local name in SaveValid, SavedGameExists, TSingleSelectionWindow::TSingleSelectionWindow: an original spelling, not a slot holder
+locals	src/winmgr.cpp	*tempRect*	the Dreamcast local name in heroWindowManager::BlitToScreenWithPointer, heroWindowManager::Open: an original spelling, not a slot holder
