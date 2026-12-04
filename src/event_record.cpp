@@ -955,6 +955,11 @@ VA_COMPGEN(0x0049bbd0, 0x21, SCALAR_DELETING_DTOR, type_record_shroud)
 
 // DC0x8f398 has only vector/base cleanup, supplied by the implicit
 // destructor: the change vector's _Tidy, then the base's vptr store.
+// Dreamcast writes this destructor in source (event_record.cpp:913, one line
+// behind the constructor); Complete does not. A written empty body makes VC6
+// open with `mov [esi], offset type_record_shroud::vftable`, which retail's
+// 0x49bc00 lacks (93.89% against 100% for the implicit one), and Mac keeps
+// its copy at 0xc26d0, away from the constructor at 0xc1634.
 VA_COMPGEN(0x0049bc00, 0x2C, IMPLICIT_DTOR, type_record_shroud)
 MAC_COMPGEN_ADDRESS(0x0c26d0, 0x7c, IMPLICIT_DTOR, type_record_shroud)
 
