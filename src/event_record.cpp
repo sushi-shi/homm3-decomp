@@ -1382,31 +1382,30 @@ unsigned char game::replay_available() const
     return 0;
 }
 
-// The record factory table, retail .data 0x6776b0. Eleven slots indexed by
-// the type byte load_recorded_events reads off the stream, in
-// type_event_record_type order, plus the unused zero slot; the retail
-// dispatch is `call dword ptr [ecx*4 + 0x6776b0]` after a 1..11 range check.
-DATA(0x006776b0)
-type_event_record* (*create_funcs[12])() = {
-    NULL,
-    type_record_move_hero::create,
-    type_record_teleport::create,
-    type_record_claim_mine::create,
-    type_record_claim_town::create,
-    type_record_hide_boat::create,
-    type_record_show_boat::create,
-    type_record_erase::create,
-    type_record_hide_hero::create,
-    type_record_show_hero::create,
-    type_record_player_death::create,
-    type_record_shroud::create
-};
-
 VA(0x0049dac0, 0x19C)
 DC_ADDRESS(0x08ead0, 0xf4)
 MAC_ADDRESS(0x0c2fe8, 0x19c)
 bool game::load_recorded_events(TAbstractFile* infile, int version)
 {
+    // The record factory table (Dreamcast's local static), retail .data
+    // 0x6776b0. Eleven slots indexed by the type byte read off the stream,
+    // in type_event_record_type order, plus the unused zero slot; the
+    // retail dispatch is `call dword ptr [ecx*4 + 0x6776b0]` after a 1..11
+    // range check.
+    DATA(0x006776b0) static type_event_record* (*create_funcs[12])() = {
+        NULL,
+        type_record_move_hero::create,
+        type_record_teleport::create,
+        type_record_claim_mine::create,
+        type_record_claim_town::create,
+        type_record_hide_boat::create,
+        type_record_show_boat::create,
+        type_record_erase::create,
+        type_record_hide_hero::create,
+        type_record_show_hero::create,
+        type_record_player_death::create,
+        type_record_shroud::create
+    };
     long count;
     if (infile->read(&count, sizeof(count)) != sizeof(count))
         return false;
