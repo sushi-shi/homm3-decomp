@@ -1016,6 +1016,15 @@ void TCampaignBrief::DoModal()
 // in this handler, so it is not an ordinary out-of-line helper either. One
 // free site inside NewSMapHeader() gives 95.58% here but rewrites the
 // retained 0x45a7a0 body (100 -> 41.11%).
+// Case order follows Dreamcast's line table: the start (OK) arm sits at
+// 1201..1267, before the video (1271), map (1309/1345) and choice
+// (1362..1374) arms, although x86 places its code last. With the CHOICE
+// arm's set_visible after it, the header constructor sees five remaining
+// sites and retail's whole constructor call set (vector<THeroID> called,
+// Victory expanded, Loss called): 91.03 -> 95.15%. The destructor tail
+// still expands ~_Tree and vector::_Destroy; the replay needs its body
+// budget at 456..566 (now 748), e.g. five or more free sites after
+// ~vector inside ~CMapHeaderData (solver, root cb 1447..1475).
 VA(0x0045b1e0, 0x8DB)
 DC_ADDRESS(0x05a324, 0x824)
 MAC_ADDRESS(0x0679f0, 0x838)  // DoModal address-take + full retail CFG
@@ -1114,6 +1123,43 @@ static int CampaignBriefHandler(message& msg)
     case TCampaignBrief::RESTART_ID:
         exitFlag = 1;
         break;
+
+    case DIALOG_RETURN_CANCEL:
+        exitFlag = 1;
+        break;
+
+    case DIALOG_RETURN_OK: {
+        int selected = brief->m_selectedScenario;
+        int choice = gpGame->sCampaign.briefing_choice;
+        int difficulty = gpGame->sSetup.difficulty;
+
+        gpGame->sCampaign.iCurMap = static_cast<signed char>(selected);
+        ResourceManager::del_Spr_from_Cache();
+        if (gpGame->sCampaign.iCurrentCampaign != CAMPAIGN_NEUTRAL1
+            || selected != GAME_SCENARIO_2)
+            gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
+
+        ShowProgressBar();
+        IncProgressBar(true);
+
+        NewSMapHeader mapHeader;
+        brief->m_campaign->loadScenario(selected, &mapHeader);
+        gpGame->resetGame(difficulty, selected, &mapHeader);
+        gpGame->sCampaign.applyBriefingChoice(choice);
+        memset(g_newMapStartingBonus, 3, sizeof(g_newMapStartingBonus));
+        IncProgressBar(true);
+
+        int gamePos = brief->m_campaign->getScenario(selected)
+                          ->getStartOptionPlayer(choice);
+        strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
+        giThisGamePos = gamePos;
+        brief->m_campaign->startScenario(selected, choice);
+        IncProgressBar(true);
+        gpSoundManager->StopMP3();
+        IncProgressBar(true);
+        exitFlag = 1;
+        break;
+    }
 
     case TCampaignBrief::VIDEO_ID:
         gpSoundManager->StopAllSamples(1);
@@ -1218,43 +1264,6 @@ static int CampaignBriefHandler(message& msg)
                               heroWindow::MAX_WIDGET_ID);
         }
         break;
-
-    case DIALOG_RETURN_CANCEL:
-        exitFlag = 1;
-        break;
-
-    case DIALOG_RETURN_OK: {
-        int selected = brief->m_selectedScenario;
-        int choice = gpGame->sCampaign.briefing_choice;
-        int difficulty = gpGame->sSetup.difficulty;
-
-        gpGame->sCampaign.iCurMap = static_cast<signed char>(selected);
-        ResourceManager::del_Spr_from_Cache();
-        if (gpGame->sCampaign.iCurrentCampaign != CAMPAIGN_NEUTRAL1
-            || selected != GAME_SCENARIO_2)
-            gpGame->sCampaign.playScenarioPrologue(brief->m_campaign);
-
-        ShowProgressBar();
-        IncProgressBar(true);
-
-        NewSMapHeader mapHeader;
-        brief->m_campaign->loadScenario(selected, &mapHeader);
-        gpGame->resetGame(difficulty, selected, &mapHeader);
-        gpGame->sCampaign.applyBriefingChoice(choice);
-        memset(g_newMapStartingBonus, 3, sizeof(g_newMapStartingBonus));
-        IncProgressBar(true);
-
-        int gamePos = brief->m_campaign->getScenario(selected)
-                          ->getStartOptionPlayer(choice);
-        strcpy(gpGame->player[gamePos].cName, gConfig.cNetName);
-        giThisGamePos = gamePos;
-        brief->m_campaign->startScenario(selected, choice);
-        IncProgressBar(true);
-        gpSoundManager->StopMP3();
-        IncProgressBar(true);
-        exitFlag = 1;
-        break;
-    }
     }
 
     if (exitFlag) {
