@@ -182,3 +182,17 @@ The key tent setup and shipyard search have ordinary loop locals. Removing
 the artificial scope measures 99.77% for game key tent setup. The island
 painter and its level map retain a real lifetime boundary: both native
 destructors run before the second pass writes the obstacle mask.
+
+RMG's neighborhood scans expand the lower and exclusive upper bound for
+each axis independently. Mac river placement takes X/Y minima, then X/Y
+maxima, while water-zone repair takes Y first for both pairs. Thirteen
+rectangles now use those scalar operations in their native order. Recovered
+point, level and scan lifetimes remain in the caller; five artificial scopes
+are gone. Both whole-rectangle probes (by value and output reference)
+introduced a call in the editor that retail lacks. The scalar form keeps
+the editor's river and patch bodies exact and lifts water-zone repair from
+97.82% to 99.42%. The game repair scores 99.54%.
+
+The treasure group initializes its first position once and clears the
+failed selection when its third fit fails. The targeted game stays exact;
+the editor scores 97.84% and the Mac pair rises from 22.12% to 55.76%.

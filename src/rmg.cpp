@@ -849,8 +849,21 @@ unsigned char type_random_map::hasConnectedOutline(
     return 1;
 }
 
+// Each axis is clipped independently. Mac openPathPatch (0x22e2d8)
+// takes the X minimum first; repairWaterZoneBorders (0x241f44) takes Y
+// first. Both use a half-open upper edge.
+static inline int getNearbyStart(int coordinate, int radius)
+{
+    return max(coordinate - radius, 0);
+}
+
+static inline int getNearbyEnd(int coordinate, int radius, int mapSize)
+{
+    return min(coordinate + radius + 1, mapSize);
+}
+
 VA(0x00531310, 0x14B)
-MAC_ADDRESS(0x22d778, 0x234)
+MAC_ADDRESS(0x22d778, 0x234) // MAC_ABSTRACTION_FROM(tokens1:e42507539cf1,11.1702): the per-axis clipped scan limits also expand in the river and water-zone scans; shared expressions change CodeWarrior stack homes.
 void type_random_map::markCoastalTiles()
 {
     TRmgMapPosition position;
@@ -860,10 +873,10 @@ void type_random_map::markCoastalTiles()
             for (position.m_x = 0; position.m_x < m_mapWidth; ++position.m_x, ++item) {
                 if (item->getLandType() == eTerrainWater) {
                     TRmgZoneBounds bounds;
-                    bounds.m_minimumX = max(position.m_x - 1, 0);
-                    bounds.m_minimumY = max(position.m_y - 1, 0);
-                    bounds.m_maximumX = min(position.m_x + 2, m_mapWidth);
-                    bounds.m_maximumY = min(position.m_y + 2, m_mapHeight);
+                    bounds.m_minimumX = getNearbyStart(position.m_x, 1);
+                    bounds.m_minimumY = getNearbyStart(position.m_y, 1);
+                    bounds.m_maximumX = getNearbyEnd(position.m_x, 1, m_mapWidth);
+                    bounds.m_maximumY = getNearbyEnd(position.m_y, 1, m_mapHeight);
                     for (int nearY = bounds.m_minimumY; nearY < bounds.m_maximumY; ++nearY) {
                         for (int nearX = bounds.m_minimumX; nearX < bounds.m_maximumX; ++nearX) {
                             TRmgMapItem* neighbor = getMapItem(nearX, nearY, position.m_z);
@@ -1073,17 +1086,17 @@ unsigned char type_random_map::isPlacementBlocked(
 // position restores the editor's 0x1c-byte frame; both Windows bodies are
 // exact.
 VA(0x00531AD0, 0x100)
-MAC_ADDRESS(0x22e284, 0x1d0)
+MAC_ADDRESS(0x22e284, 0x1d0) // MAC_ABSTRACTION_FROM(tokens1:251218142d30,74.3534): the shared per-axis clipping expressions preserve the native X/Y result order but change CodeWarrior operand homes.
 VA_AT(h3maped, 0x0049a85d, 0xd5)
 void type_random_map::openPathPatch(int x, int y, int level)
 {
     TRmgMapItem* item = getMapItem(x, y, level);
     item->setPathClearance(1);
     TRmgZoneBounds bounds;
-    bounds.m_minimumX = max(x - 1, 0);
-    bounds.m_minimumY = max(y - 1, 0);
-    bounds.m_maximumX = min(x + 2, m_mapWidth);
-    bounds.m_maximumY = min(y + 2, m_mapHeight);
+    bounds.m_minimumX = getNearbyStart(x, 1);
+    bounds.m_minimumY = getNearbyStart(y, 1);
+    bounds.m_maximumX = getNearbyEnd(x, 1, m_mapWidth);
+    bounds.m_maximumY = getNearbyEnd(y, 1, m_mapHeight);
     TRmgMapPosition nearbyPosition;
     nearbyPosition.m_z = level;
     for (nearbyPosition.m_y = bounds.m_minimumY; nearbyPosition.m_y < bounds.m_maximumY; ++nearbyPosition.m_y) {
@@ -1105,10 +1118,10 @@ void type_random_map::markObstacleFillPatch(TRmgMapPosition position)
     TRmgMapItem* item = getMapItem(position);
     item->setObstacleFill(1);
     TRmgZoneBounds bounds;
-    bounds.m_minimumX = max(position.m_x - 1, 0);
-    bounds.m_minimumY = max(position.m_y - 1, 0);
-    bounds.m_maximumX = min(position.m_x + 2, m_mapWidth);
-    bounds.m_maximumY = min(position.m_y + 2, m_mapHeight);
+    bounds.m_minimumX = getNearbyStart(position.m_x, 1);
+    bounds.m_minimumY = getNearbyStart(position.m_y, 1);
+    bounds.m_maximumX = getNearbyEnd(position.m_x, 1, m_mapWidth);
+    bounds.m_maximumY = getNearbyEnd(position.m_y, 1, m_mapHeight);
     TRmgMapPosition nearbyPosition;
     nearbyPosition.m_z = position.m_z;
     for (nearbyPosition.m_y = bounds.m_minimumY; nearbyPosition.m_y < bounds.m_maximumY; ++nearbyPosition.m_y) {
@@ -1425,33 +1438,26 @@ void type_river_map::setTile(const TTilePoint& point, const TRmgTerrainTile& til
     item.m_tileData.m_riverJoinTarget = present;
     if (tile.m_terrain != 0) {
         TRmgPoint nearby;
-        // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
-        {
-            TRmgZoneBounds bounds;
-            bounds.m_minimumX = max(static_cast<int>(point.m_x) - 1, 0);
-            bounds.m_minimumY = max(static_cast<int>(point.m_y) - 1, 0);
-            bounds.m_maximumX = min(static_cast<int>(point.m_x) + 2, m_map->m_mapWidth);
-            bounds.m_maximumY = min(static_cast<int>(point.m_y) + 2, m_map->m_mapHeight);
-            for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
-                for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                    TRmgMapItem& neighbour = *m_map->getMapItem(nearby);
-                    neighbour.m_tileData.m_nearRiver = 1;
-                }
+        TRmgZoneBounds bounds;
+        bounds.m_minimumX = getNearbyStart(point.m_x, 1);
+        bounds.m_minimumY = getNearbyStart(point.m_y, 1);
+        bounds.m_maximumX = getNearbyEnd(point.m_x, 1, m_map->m_mapWidth);
+        bounds.m_maximumY = getNearbyEnd(point.m_y, 1, m_map->m_mapHeight);
+        for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
+            for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
+                TRmgMapItem& neighbour = *m_map->getMapItem(nearby);
+                neighbour.m_tileData.m_nearRiver = 1;
             }
         }
-        // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
-        {
-            TRmgZoneBounds bounds;
-            bounds.m_minimumX = max(static_cast<int>(point.m_x) - 2, 0);
-            bounds.m_minimumY = max(static_cast<int>(point.m_y) - 2, 0);
-            bounds.m_maximumX = min(static_cast<int>(point.m_x) + 3, m_map->m_mapWidth);
-            bounds.m_maximumY = min(static_cast<int>(point.m_y) + 3, m_map->m_mapHeight);
-            for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
-                for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
-                    TRmgMapItem& neighbour = *m_map->getMapItem(nearby);
-                    if (neighbour.m_tile.m_riverType == 0) {
-                        neighbour.m_tileData.m_riverOutletTarget = 0;
-                    }
+        bounds.m_minimumX = getNearbyStart(point.m_x, 2);
+        bounds.m_minimumY = getNearbyStart(point.m_y, 2);
+        bounds.m_maximumX = getNearbyEnd(point.m_x, 2, m_map->m_mapWidth);
+        bounds.m_maximumY = getNearbyEnd(point.m_y, 2, m_map->m_mapHeight);
+        for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
+            for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
+                TRmgMapItem& neighbour = *m_map->getMapItem(nearby);
+                if (neighbour.m_tile.m_riverType == 0) {
+                    neighbour.m_tileData.m_riverOutletTarget = 0;
                 }
             }
         }
@@ -6399,10 +6405,10 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                 if (zoneIndex < 0 || current->getLandType() == eTerrainWater)
                     continue;
                 TRmgZoneBounds bounds;
-                bounds.m_minimumY = max(position.m_y - 1, 0);
-                bounds.m_minimumX = max(position.m_x - 1, 0);
-                bounds.m_maximumY = min(position.m_y + 2, m_map.m_mapHeight);
-                bounds.m_maximumX = min(position.m_x + 2, m_map.m_mapWidth);
+                bounds.m_minimumY = getNearbyStart(position.m_y, 1);
+                bounds.m_minimumX = getNearbyStart(position.m_x, 1);
+                bounds.m_maximumY = getNearbyEnd(position.m_y, 1, m_map.m_mapHeight);
+                bounds.m_maximumX = getNearbyEnd(position.m_x, 1, m_map.m_mapWidth);
                 TRmgZone* zone = m_zones[zoneIndex];
                 unsigned char found = 0;
                 int radius = 1;
@@ -6428,10 +6434,10 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                 if (!found)
                     continue;
                 current->setObstacleFill(1);
-                bounds.m_minimumY = max(position.m_y - radius + 1, 0);
-                bounds.m_minimumX = max(position.m_x - radius + 1, 0);
-                bounds.m_maximumY = min(position.m_y + radius, m_map.m_mapHeight);
-                bounds.m_maximumX = min(position.m_x + radius, m_map.m_mapWidth);
+                bounds.m_minimumY = getNearbyStart(position.m_y, radius - 1);
+                bounds.m_minimumX = getNearbyStart(position.m_x, radius - 1);
+                bounds.m_maximumY = getNearbyEnd(position.m_y, radius - 1, m_map.m_mapHeight);
+                bounds.m_maximumX = getNearbyEnd(position.m_x, radius - 1, m_map.m_mapWidth);
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         TRmgMapItem* item = getMapItem(nearby);
@@ -6440,10 +6446,10 @@ void type_random_map_generator::markZoneBoundaryObstacles()
                             item->setObstacleFill(1);
                     }
                 }
-                bounds.m_minimumY = max(position.m_y - radius, 0);
-                bounds.m_minimumX = max(position.m_x - radius, 0);
-                bounds.m_maximumY = min(position.m_y + radius + 1, m_map.m_mapHeight);
-                bounds.m_maximumX = min(position.m_x + radius + 1, m_map.m_mapWidth);
+                bounds.m_minimumY = getNearbyStart(position.m_y, radius);
+                bounds.m_minimumX = getNearbyStart(position.m_x, radius);
+                bounds.m_maximumY = getNearbyEnd(position.m_y, radius, m_map.m_mapHeight);
+                bounds.m_maximumX = getNearbyEnd(position.m_x, radius, m_map.m_mapWidth);
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         TRmgMapItem* item = getMapItem(nearby);
@@ -6491,17 +6497,10 @@ void type_random_map_generator::repairWaterZoneBorders()
 
                 unsigned char found = 0;
                 TRmgZoneBounds bounds;
-                // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
-                {
-                    int row = position.m_y;
-                    TRmgPoint lower(position.m_x - 1, row - 1);
-                    bounds.m_minimumY = max(lower.m_y, 0);
-                    bounds.m_minimumX = max(lower.m_x, 0);
-                    int height = m_map.m_mapHeight;
-                    bounds.m_maximumY = min(row + 2, height);
-                    int width = m_map.m_mapWidth;
-                    bounds.m_maximumX = min(position.m_x + 2, width);
-                }
+                bounds.m_minimumY = getNearbyStart(position.m_y, 1);
+                bounds.m_minimumX = getNearbyStart(position.m_x, 1);
+                bounds.m_maximumY = getNearbyEnd(position.m_y, 1, m_map.m_mapHeight);
+                bounds.m_maximumX = getNearbyEnd(position.m_x, 1, m_map.m_mapWidth);
                 nearby.m_z = position.m_z;
                 TRmgZone* zone = m_zones[zoneIndex];
                 for (nearby.m_y = bounds.m_minimumY;
@@ -6522,17 +6521,10 @@ void type_random_map_generator::repairWaterZoneBorders()
                 if (!found || zone->m_templateZone->findConnection(destinationZone))
                     continue;
 
-                // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
-                {
-                    int row = position.m_y;
-                    TRmgPoint lower(position.m_x - 1, row - 1);
-                    bounds.m_minimumY = max(lower.m_y, 0);
-                    bounds.m_minimumX = max(lower.m_x, 0);
-                    int height = m_map.m_mapHeight;
-                    bounds.m_maximumY = min(row + 2, height);
-                    int width = m_map.m_mapWidth;
-                    bounds.m_maximumX = min(position.m_x + 2, width);
-                }
+                bounds.m_minimumY = getNearbyStart(position.m_y, 1);
+                bounds.m_minimumX = getNearbyStart(position.m_x, 1);
+                bounds.m_maximumY = getNearbyEnd(position.m_y, 1, m_map.m_mapHeight);
+                bounds.m_maximumX = getNearbyEnd(position.m_x, 1, m_map.m_mapWidth);
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         TRmgMapItem* item = m_map.getMapItem(nearby);
@@ -6544,17 +6536,10 @@ void type_random_map_generator::repairWaterZoneBorders()
                     }
                 }
 
-                // FLAGGED FOR CLEANUP (accepted for 100%): neighbourhood bounds expanded in place: an inline helper with no Mac or Dreamcast boundary (RMG is Complete-only); the scope re-declares its locals
-                {
-                    int row = position.m_y;
-                    TRmgPoint lower(position.m_x - 2, row - 2);
-                    bounds.m_minimumY = max(lower.m_y, 0);
-                    bounds.m_minimumX = max(lower.m_x, 0);
-                    int height = m_map.m_mapHeight;
-                    bounds.m_maximumY = min(row + 3, height);
-                    int width = m_map.m_mapWidth;
-                    bounds.m_maximumX = min(position.m_x + 3, width);
-                }
+                bounds.m_minimumY = getNearbyStart(position.m_y, 2);
+                bounds.m_minimumX = getNearbyStart(position.m_x, 2);
+                bounds.m_maximumY = getNearbyEnd(position.m_y, 2, m_map.m_mapHeight);
+                bounds.m_maximumX = getNearbyEnd(position.m_x, 2, m_map.m_mapWidth);
                 for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
                     for (nearby.m_x = bounds.m_minimumX; nearby.m_x < bounds.m_maximumX; ++nearby.m_x) {
                         TRmgMapItem* item = m_map.getMapItem(nearby);
@@ -6803,10 +6788,10 @@ void type_random_map_generator::openConnectionPath(
         TRmgMapPosition previous = item->m_previousTile;
         if (!narrow) {
             TRmgZoneBounds bounds;
-            bounds.m_minimumX = max(position.m_x - 1, 0);
-            bounds.m_minimumY = max(position.m_y - 1, 0);
-            bounds.m_maximumX = min(position.m_x + 2, map.m_mapWidth);
-            bounds.m_maximumY = min(position.m_y + 2, map.m_mapHeight);
+            bounds.m_minimumX = getNearbyStart(position.m_x, 1);
+            bounds.m_minimumY = getNearbyStart(position.m_y, 1);
+            bounds.m_maximumX = getNearbyEnd(position.m_x, 1, map.m_mapWidth);
+            bounds.m_maximumY = getNearbyEnd(position.m_y, 1, map.m_mapHeight);
             TRmgMapPosition nearby;
             nearby.m_z = position.m_z;
             for (nearby.m_y = bounds.m_minimumY; nearby.m_y < bounds.m_maximumY; ++nearby.m_y) {
@@ -6959,10 +6944,10 @@ void type_random_map_generator::markBorderObjectArea(
     TRmgMapPosition position, int color)
 {
     TRmgZoneBounds bounds;
-    bounds.m_minimumX = max(position.m_x - 1, 0);
-    bounds.m_maximumX = min(position.m_x + 2, m_map.m_mapWidth);
-    bounds.m_minimumY = max(position.m_y - 1, 0);
-    bounds.m_maximumY = min(position.m_y + 2, m_map.m_mapHeight);
+    bounds.m_minimumX = getNearbyStart(position.m_x, 1);
+    bounds.m_maximumX = getNearbyEnd(position.m_x, 1, m_map.m_mapWidth);
+    bounds.m_minimumY = getNearbyStart(position.m_y, 1);
+    bounds.m_maximumY = getNearbyEnd(position.m_y, 1, m_map.m_mapHeight);
     TRmgMapPosition cell;
     cell.m_z = position.m_z;
     for (cell.m_y = bounds.m_minimumY; cell.m_y < bounds.m_maximumY; ++cell.m_y) {
@@ -9189,17 +9174,9 @@ type_object* type_random_map_generator::createTreasureObject(TRmgZone* zone,
 // map; later objects use the fit helper. Generation and fit have independent
 // three-attempt limits. Failed fits release the object before retrying;
 // accepted values accumulate until the target or a small remainder stops us.
-// Exact with the native group->addObject boundary (Mac call 0x24a670);
-// flattening that helper leaves centering loads and insertion scheduling
-// different. Keep distinct first/later object lifetimes; duplicate bounds
-// updates change CFG.
-// FLAGGED FOR CLEANUP (lever, owner's 2026-11-28 rule): the counted fit loop
-// that clears the deleted selection, with each creation loop's unspecified
-// position declared inside it, closes the editor's /O1 schedule
-// (97.84% -> 100%; game stays 100%) against Mac 0x24a584, which keeps the
-// third failed fit's deletion and null-selection exit and one shared
-// unspecified position (Mac 55.40% with that form, 22.12% with this one).
-// The best Mac-supported form scores editor 97.84%.
+// Mac 0x24a584 initializes the first position once before retrying creation.
+// Its third failed fit releases and deletes the object before clearing the
+// selection and leaving the loop; bounds are updated once after all attempts.
 VA(0x00546520, 0x1B6)
 MAC_ADDRESS(0x24a584, 0x22c) // anchor-callee 0x54678a; thiscall, ret 0x10
 VA_AT(h3maped, 0x004aa1db, 0x179)
@@ -9210,13 +9187,13 @@ int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
     int attempts;
     int total;
     type_object* selected;
+    TRmgMapPosition position;
+    position.m_x = -1;
+    position.m_y = -1;
+    position.m_z = -1;
     for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
-        TRmgMapPosition unspecified;
-        unspecified.m_x = -1;
-        unspecified.m_y = -1;
-        unspecified.m_z = -1;
         selected = createTreasureObject(zone, value / 4, value, &objectValue,
-            1, 1, compact, unspecified);
+            1, 1, compact, position);
         if (selected)
             break;
     }
@@ -9224,7 +9201,6 @@ int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
         return 0;
     TObjectType* prototype = selected->m_properties->m_prototype;
     type_object* object = selected;
-    TRmgMapPosition position;
     position.m_x = (group->m_map.m_mapWidth + static_cast<unsigned>(prototype->getWidth())) / 2;
     position.m_y = (group->m_map.m_mapHeight + static_cast<unsigned>(prototype->getHeight())) / 2;
     position.m_z = 0;
@@ -9235,7 +9211,7 @@ int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
         if (remainder < RMG_TREASURE_MINIMUM_REMAINDER && remainder < total / 2)
             break;
         type_object* nextObject;
-        for (attempts = 0; attempts < RMG_TREASURE_ATTEMPTS; ++attempts) {
+        for (attempts = 0; ; ) {
             int creationAttempts;
             for (creationAttempts = 0; creationAttempts < RMG_TREASURE_ATTEMPTS;
                  ++creationAttempts) {
@@ -9254,7 +9230,10 @@ int type_random_map_generator::fillTreasureGroup(TRmgZone* zone,
                 break;
             nextObject->releaseReservation();
             delete nextObject;
-            nextObject = NULL;
+            if (++attempts >= RMG_TREASURE_ATTEMPTS) {
+                nextObject = NULL;
+                break;
+            }
         }
         if (!nextObject)
             break;
