@@ -539,7 +539,7 @@ g_musicWasPlaying	no-compatible-dc-ref
 g_menusSuppressed	proven	?gbNoDialogMenusOn@@3HA
 g_levelUpWindow	no-compatible-dc-ref	
 g_cdMessageShown	proven	?bShowedMessage@@3_NA
-g_lastDiskSpaceCheck	no-compatible-dc-ref	
+g_lobbyLaunchTime	no-compatible-dc-ref	
 g_monFrameInfoTable	no-compatible-dc-ref	
 g_mouseSetPointerBusy	proven	__inside__
 g_mouseInUpdate	proven	InUpdate
@@ -741,7 +741,7 @@ g_marketArtifacts	no-compatible-dc-ref
 g_marketHero	no-compatible-dc-ref	
 g_ratioInverted	no-compatible-dc-ref	
 g_giveWindow	no-compatible-dc-ref	
-g_selectedArtifact	no-compatible-dc-ref	
+g_leftSelection	no-compatible-dc-ref	
 g_maxTradeUnits	no-compatible-dc-ref	
 g_marketCount	no-compatible-dc-ref	
 g_marketWindowX	no-compatible-dc-ref	
@@ -754,7 +754,7 @@ g_sellCreatureWindow	no-compatible-dc-ref
 g_giveQuantity	no-compatible-dc-ref	
 g_marketSource	no-compatible-dc-ref	
 g_sellArtWindow	no-compatible-dc-ref	
-g_leftResource	no-compatible-dc-ref	
+g_rightSelection	no-compatible-dc-ref	
 g_buyWindow	no-compatible-dc-ref	
 g_viewMines	ambiguous	
 g_vwTerrains	proven	?iVWTerrains@@3_NA
