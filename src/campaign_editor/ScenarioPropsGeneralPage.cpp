@@ -191,17 +191,27 @@ BOOL TScenarioPropsGeneralPage::OnInitDialog()
     return TRUE;
 }
 
-// Each setter acquires its own mutable scenario in retail. The comparison below
-// reads the original from the document and the edited scenario from the page.
+// Each setter acquires its own mutable scenario in retail. The colour and
+// difficulty setters read _m_scenario directly: retail loads the index into
+// EDX and the campaign into ECX before pushing the setter's argument
+// (0x42b824), where the inlined _getScenarioIndex() takes ECX and is pushed
+// first (87.91%). The description setter's index is in EAX, the getter's
+// register. The old scenario's lookup reads the member too: a getter there
+// is one more inline site after the string temporary and leaves its _Tidy
+// 141 of budget where retail's expansion needs 152 (91.07%).
+// Residual (99.92%): before 0x42b98e retail has the document in ECX and the
+// index in EAX, the registers of a getter or of a local snapshot taken
+// before the document is read; the direct read has them in EAX and EDX.
+// With the getter retail's _Tidy expansion needs a root cost of 544 (513).
 VA(0x0042b7c0, 0x34a)
 void TScenarioPropsGeneralPage::OnOK()
 {
     CPropertyPage::OnOK();
     const TScenario& scenario = _getScenario();
-    _m_pCampaign->modifyScenario(_getScenarioIndex())
+    _m_pCampaign->modifyScenario(_m_scenario)
         .setRegionColor(_m_regionColorCombo.GetItemData(_m_regionColorCombo.GetCurSel()));
     if (scenario.getMap() != NULL) {
-        _m_pCampaign->modifyScenario(_getScenarioIndex())
+        _m_pCampaign->modifyScenario(_m_scenario)
             .setDifficulty(_m_difficultyCombo.GetItemData(_m_difficultyCombo.GetCurSel()));
         CString regionDesc;
         _m_regionTextEdit.GetWindowText(regionDesc);
@@ -209,7 +219,7 @@ void TScenarioPropsGeneralPage::OnOK()
         _m_pCampaign->modifyScenario(_getScenarioIndex()).setRegionDesc(std::string(regionDesc));
     }
     const TCampaign* pOldCampaign = _m_pDoc->getCampaign();
-    const TScenario& oldScenario = pOldCampaign->getScenario(_getScenarioIndex());
+    const TScenario& oldScenario = pOldCampaign->getScenario(_m_scenario);
     const TScenario& newScenario = _getScenario();
     _m_bModified = _m_bModified || _m_bMapChanged || newScenario.getRegionColor() != oldScenario.getRegionColor();
     if (!_m_bModified && scenario.getMap() != NULL) {
