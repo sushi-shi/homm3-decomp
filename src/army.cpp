@@ -2275,13 +2275,6 @@ bool army::enemy_is_adjacent(const army* excluded) const
     return false;
 }
 
-// The Artillery multipliers get_unit_combat_value's ballista arm
-// indexes by the controller's skill level, at .rdata 0x63b7f0 -
-// {1.0, 1.5, 1.5, 2.0} read from the hash-verified image. Name is a
-// source-facing invention; no roster row reaches the table.
-DATA(0x0063b7f0)
-static const double skill_value[4] = { 1.0, 1.5, 1.5, 2.0 };
-
 // E:\gamedcs\army.cpp:2820
 // Dreamcast recovers the source boundaries: attack/defense modifiers,
 // defense-damage adjustment, can_shoot(0), three independent controller
@@ -2296,6 +2289,9 @@ double army::get_unit_combat_value(long lowest_attack, long lowest_defense,
                                    bool ranged,
                                    const army* excluded) const
 {
+    // The Artillery multipliers the ballista arm indexes by the
+    // controller's skill level (Dreamcast's local static; .rdata 0x63b7f0).
+    DATA(0x0063b7f0) static const double skill_value[4] = { 1.0, 1.5, 1.5, 2.0 };
     long attackDiff = get_attack_modifier(NULL, ranged) - lowest_attack;
     long defenseDiff = get_defense_modifier() - lowest_defense;
     double defense = ComputeDefenderDamageReduction(ranged);
@@ -2568,13 +2564,6 @@ int army::computeAttackerBonus(int baseDamage, bool isShooting,
     return total;
 }
 
-// The Artillery double-damage chance per mastery, at .rdata 0x63b810 -
-// {0, 50, 75, 100} read from the hash-verified image. Name is a
-// source-facing invention like skill_value above; no roster row
-// reaches the table.
-DATA(0x0063b810)
-static const int double_chance[4] = { 0, 50, 75, 100 };
-
 // Original DC public ?ComputeAttackerDamageBonuses@army@@QBAHH_NPAV1@0J@Z
 // proves both flags bool.
 VA(0x00443840, 0x344)
@@ -2586,6 +2575,9 @@ int army::ComputeAttackerDamageBonuses(int base_damage,
                                        bool simulate_only,
                                        long distance) const
 {
+    // The Artillery double-damage chance per mastery (Dreamcast's local
+    // static; .rdata 0x63b810).
+    DATA(0x0063b810) static const int double_chance[4] = { 0, 50, 75, 100 };
     int result = computeAttackerBonus(base_damage, is_shooting, defender,
                                         simulate_only == 0, distance);
     switch (armyType) {
@@ -3475,31 +3467,6 @@ bool army::move_to(int hex, bool restore_facing)
 
 #endif  // @carcass
 
-// Every segment, in order, at 0x63b820: the eight-entry run AttackWall
-// (0x445d30) re-aims over when the segment it was firing at falls, read
-// the same POINTER-RUN way as the four-entry table below - the loop
-// limit is the one-past address, which is why AttackWall's inlined
-// chooser steps `add edi,4 / cmp edi,0x63b840` and lands exactly on the
-// next table's base. NAME FROM THE DREAMCAST LINE TABLE: the static's
-// own S_LDATA32 is `all_targets` (dc 0x4aa0c hands it to
-// choose_wall_target with the count 8).
-DATA(0x0063b820)
-static const TWallTargetId all_targets[kNumWallTargets] = {
-    eTargetUpperTower, eTargetUpperWall, eTargetMidUpperWall, eTargetGate,
-    eTargetMidLowerWall, eTargetLowerWall, eTargetLowerTower, eTargetMainBuilding
-};
-
-// The four segments a missed catapult shot may be re-aimed at, at
-// 0x63b840. Read as a POINTER RUN, which is why the loop's limit is the
-// one-past address 0x63b850 in its own right: attack_wall (0x445ec0)
-// steps `add edi,4 / cmp edi,0x63b850`, and one more army body at
-// 0x447530 reads the same pair. NAME FROM THE DREAMCAST LINE TABLE
-// (dc 0x4aaac, `walls` with the count 4).
-DATA(0x0063b840)
-static const TWallTargetId g_walls[4] = {
-    eTargetUpperWall, eTargetMidUpperWall, eTargetLowerWall, eTargetMidLowerWall
-};
-
 // E:\gamedcs\army.cpp:4436
 // STATIC: no retail out-of-line copy; inlined at its one call site,
 // attack_wall.
@@ -3544,6 +3511,15 @@ DC_ADDRESS(0x04a97c, 0xc0)
 MAC_ADDRESS(0x051d54, 0x13c)
 void army::AttackWall(int iTargetGridIndex)
 {
+    // Every segment, in order, at 0x63b820 (Dreamcast's local static,
+    // handed to choose_wall_target with the count 8 at dc 0x4aa0c): the
+    // run re-aimed over when the segment being fired at falls. The
+    // inlined chooser's loop limit is the one-past address, which is why
+    // it steps `add edi,4 / cmp edi,0x63b840`.
+    DATA(0x0063b820) static const TWallTargetId all_targets[kNumWallTargets] = {
+        eTargetUpperTower, eTargetUpperWall, eTargetMidUpperWall, eTargetGate,
+        eTargetMidLowerWall, eTargetLowerWall, eTargetLowerTower, eTargetMainBuilding
+    };
     gpCombatManager->m_lastMovedArmy = NULL;
     gpCombatManager->TurnOffHighlighter(true);
     TWallTargetId wall;
@@ -3588,6 +3564,12 @@ MAC_ADDRESS(0x051e90, 0x114)
 void army::attack_wall(TWallTargetId wall,
                        const type_ballistics_traits& ballistics)
 {
+    // The four segments a missed catapult shot may be re-aimed at, at
+    // 0x63b840 (Dreamcast's local static, dc 0x4aaac with the count 4).
+    // Read as a pointer run: the loop steps `add edi,4 / cmp edi,0x63b850`.
+    DATA(0x0063b840) static const TWallTargetId walls[4] = {
+        eTargetUpperWall, eTargetMidUpperWall, eTargetLowerWall, eTargetMidLowerWall
+    };
     long levels;
     int roll = SRandom(1, 100);
     for (levels = 0; levels < 2; levels++) {
@@ -3615,7 +3597,7 @@ void army::attack_wall(TWallTargetId wall,
         break;
     }
     if (SRandom(1, 100) > chance) {
-        wall = choose_wall_target(wall, g_walls, 4);
+        wall = choose_wall_target(wall, walls, 4);
     }
     attack_wall(wall, levels);
 }
