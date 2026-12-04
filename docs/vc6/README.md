@@ -11,6 +11,7 @@ Wine remains the verdict. Do not use leaked compiler source as evidence.
 | Driver options and compiler passes | [Driver passes](driver-passes.md) |
 | Intermediate language | [IL format](il-format.md) |
 | Inlining | [Inliner](inliner.md), [inline-wall solver](inline-solver.md), [optimization scope](optimization-scope.md) |
+| Forwarding overload or default arguments (inline cost and site count) | [Inliner](inliner.md#a-forwarding-overload-is-not-a-default-argument-2026-12-04), [sweep](pattern-sweeps.md#default-arguments-and-overload-sets-2026-12-04) |
 | Why unchanged functions change (overview) | [Instability findings](instability-findings.md) |
 | Global optimizer phase flag (first-function effect) | [Phase flag](phase-flag.md) |
 | Period-64 declaration-count effect | [Handle period](handle-period.md) |

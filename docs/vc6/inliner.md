@@ -2301,6 +2301,103 @@ Two-register `/Gr` is not proof of a free function or a pointer parameter.
 The finite families and negative controls are documented in the
 [audit](../reconstruction/union-pragma-audit.md#serialization-locals-and-interface-recovery).
 
+## A forwarding overload is not a default argument (2026-12-04)
+
+Two declarations give callers the same short call:
+
+```cpp
+void UpdateScreen() { UpdateScreen(0, 0, 800, 600); }      // forwarding overload
+void UpdateScreen(int x, int y, int width, int height);
+
+void UpdateScreen(int x = 0, int y = 0, int width = 800, int height = 600);
+```
+
+They are one program and, to the inliner, different input. Measured with
+`homm3 vc6 cb` on a harness under the game profile (`W::U()` forwarding four
+constants, `W::D` with four defaults, `W::G()` forwarding one):
+
+| body | cb |
+|---|---:|
+| the forwarding overload `U()` itself (frame 12, `this` 5, the call) | 33 |
+| caller of `w->U()` (the overload) | 21 |
+| caller of `w->D()` (the defaults) | 29 |
+| caller of `w->U(0, 0, 800, 600)` (written out) | 29 |
+| the one-constant overload `G()` | 27 |
+| caller of `w->G()` / of `w->G(0)` | 21 / 23 |
+
+A defaulted argument is charged exactly as a written one: two tuples per
+constant, at the call. The declaration costs nothing. So against the default
+arguments a forwarding overload changes three inputs of the rule in section 2:
+
+1. **The caller's own `cb` is lower** by two tuples per constant per call.
+   Where that caller is itself a candidate elsewhere, its cost crosses
+   thresholds: the `cb <= 0x28` free class, the `budget < cb` test, and the
+   budget each expansion leaves for the sites behind it.
+2. **Each short call is one more candidate site.** The overload is an in-class
+   inline with a saved body of cost 27..33: below `0x28`, so it is always
+   expanded and never charged to the budget. It still counts in `n`, which
+   divides the budget of every nested expansion in that caller
+   (`budget / (n - k)`), and it adds its `cb` to `running`.
+3. **The real call sits one level deeper.** After the expansion the call to
+   the long function is a depth+1 site; where that function's body is visible
+   it competes for a nested budget instead of the caller's.
+
+The bytes at the call itself are the same either way, which is why an exact
+caller says nothing about the declaration. The difference shows in a third
+function. `swapManager::DrawSwapWin` holds one `UpdateScreen()`; it cost 47
+with the overload and 55 with the defaults, and retail's expansions inside
+`swapManager::OnWidgetDeselect` need it in 52..64 (`IsLeftHero` stays a call
+inside `GetOtherHero`, `CNetMsg`'s constructor expands). With the overload
+`OnWidgetDeselect` read 88.95%, `IsLeftHero` had no body and
+`advManager::SetHeroContext` read 96.65%; with the defaults all three are
+exact and the other 35 short callers keep their bytes (e4b1a5f69).
+
+### Evidence that decides which one the source had
+
+A cost that fits is arithmetic, not evidence. Before changing a declaration:
+
+- **Retail** has no body for the short form, and every caller of the short
+  spelling, in every unit of every image, passes the same constants to the
+  long function. One caller that passes something else, or a retail body, is
+  an overload.
+- **Dreamcast's CodeView method list** of the class names every *declared*
+  method, emitted or not (`homm3 default-args forwarders` prints it). Only
+  the long signature there means default arguments in that source. Both
+  signatures mean two declarations there, and the change then needs the
+  reason Complete differs: `UpdateScreen()` has a Dreamcast body (0x19b1f0)
+  that translates the console's combat viewport, code Complete does not
+  have. An overload listed without a Dreamcast body was inline there, or
+  declared and never defined.
+- **Loki** (`h3maped`, g++ 2.95) mangles each function's parameter types and
+  emits no symbol for a default argument: one symbol with the long signature
+  and none with the short one is default arguments, both symbols are two
+  functions. An inline overload leaves no symbol either, so read the callers.
+- **Mac** callers load the constants ahead of the call to the long function
+  (`homm3 mac calls <VA>`), as they would for either declaration; a Mac body
+  for the short form is an overload.
+
+The reverse holds too. Where the tree declares default arguments and a native
+build declares both signatures, or the tree writes at each call what a native
+inline overload held, the overload is the lead and its cost is missing from
+the callers (`homm3 default-args reverse` and `missing`).
+
+### Testing it
+
+Replace the overload with the defaults (call sites keep the short
+spelling), rebuild every unit that includes the header in every image and
+compare all of their functions: the callers of the short form, the callers
+of *those* (where the cost moved) and exact functions that call neither
+(CUR noise from the changed member count goes to
+[link-layout's count-sensitive table](../reference/link-layout.md)).
+`homm3 vc6 cb UNIT --fn NAME` reads a caller's cost under both declarations
+and `homm3 vc6 predict-inline <selector> --trace` the budget at the site
+that moved. A Dreamcast claim on the removed overload becomes a
+`config/source/dc_only.tsv` row, and its `owner_placements.tsv` row goes
+(411813804).
+
+The sweep, its tool and what it found are in
+[pattern sweeps](pattern-sweeps.md#default-arguments-and-overload-sets-2026-12-04).
+
 ## A callee's IL cost is a lever its own bytes cannot show
 
 `homm3 vc6 predict-inline <callee> --trace` prints the callee's C1 IL size

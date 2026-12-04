@@ -147,6 +147,13 @@ Subcommands
         written where it converts to a pointer (-> NULL), and `NULL` where
         the target is an integer, BOOL or character (-> 0, FALSE, '\\0').
 
+  default-args <extract|forwarders|uniform|reverse|missing|wrappers> [...]
+        Forwarding overloads that were default arguments
+        (homm3.analysis.default_args): one-call overloads of their own name
+        graded by Dreamcast and Loki overload sets, trailing parameters every
+        caller gives one constant, defaults where a native build has two
+        overloads, native overloads the tree lacks, and one-call wrappers.
+
   patterns <cc|flags|inline|loops|ctors|literals|rotation> [--images KEYS] [--json] [--limit N]
         Image-wide candidate lists for compiler mechanisms that closed a wall
         once (homm3.analysis.patterns): calling-convention signatures and
@@ -479,6 +486,8 @@ def _dispatch(argv: list[str]) -> int:
         return run_module("homm3.analysis.compgen_search", *argv[1:])
     if argv and argv[0] == "null-constants":
         return run_module("homm3.analysis.null_constants", *argv[1:])
+    if argv and argv[0] == "default-args":
+        return run_module("homm3.analysis.default_args", *argv[1:])
     if argv and argv[0] == "clean":
         return run_module("homm3.clean", *argv[1:])
     if argv and argv[0] == "projects":
@@ -521,6 +530,10 @@ def _dispatch(argv: list[str]) -> int:
     sub.add_parser("helper-search", add_help=False,
                    help="helper bodies pasted in other functions, repeated shapes and "
                         "native call deficits (homm3 helper-search --help)")
+    sub.add_parser("default-args", add_help=False,
+                   help="forwarding overloads that were default arguments, uniform "
+                        "trailing constants and native overload sets "
+                        "(homm3 default-args --help)")
     sub.add_parser("patterns", add_help=False,
                    help="image-wide sweeps: calling conventions, profile flags, /Ob1 "
                         "expansion, loop shapes, constructor stores (homm3 patterns --help)")

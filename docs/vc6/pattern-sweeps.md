@@ -111,6 +111,66 @@ differs. For src/rmg.cpp (2026-10-11, after the editor RMG became `__cdecl`):
   scored body, so no per-image include is adopted yet; the initializers
   stay unclaimed.
 
+## Default arguments and overload sets (2026-12-04)
+
+`heroWindowManager::UpdateScreen()` was an in-class overload forwarding to
+`UpdateScreen(0, 0, 800, 600)`; retail has the rectangle function's default
+arguments, and three functions could not match until the declaration said
+so ([the mechanism](inliner.md#a-forwarding-overload-is-not-a-default-argument-2026-12-04)).
+`homm3 default-args` (scripts/homm3/analysis/default_args.py) looks for the
+same question elsewhere. It parses every unit of the three images with
+libclang (`extract`, cached in `build/default-args/`), keeps each function
+declaration with its default arguments, the shape of each one-call body and
+every call site with the constants written there, and joins Dreamcast's
+CodeView method lists and procedures and Loki's g++ symbols. It edits
+nothing.
+
+| Command | Lists | Bytes can move |
+| --- | --- | --- |
+| `forwarders` | overloads whose body is one call to their own name: parameters first, constants after. Grade A: a native build declares only the long signature. B: no native symbol, no retail body. C: a native build declares both. D (`--all`): retail or Mac has the short body | yes: the overload is an inline candidate at every call |
+| `uniform` | functions whose trailing parameters get one constant from every caller in every image | no, unless an overload of the name or a caller that spells the default out is listed with it |
+| `reverse` | functions declared with default arguments where a native build declares the shorter signature too | yes: the native overload's site is missing |
+| `missing` | native signatures no overload of the tree accepts. `overload`: the native build has more overloads (an inline one shows `no body` in Dreamcast). `signature`: a parameter list changed | yes, where callers write the missing overload's body out |
+| `wrappers` | one-call bodies with constants or reshaped arguments that are not a trailing-constant overload; `--unproven` keeps those without a claim, a virtual slot or a native name | yes: each is an inline site an invented helper adds |
+
+Results over the tree at 411813804:
+
+- **Forwarding overloads: none left.** Run against e4b1a5f69's parent the
+  command lists exactly `UpdateScreen()` (grade C, with Dreamcast's
+  no-argument body). 57 other functions forward to an overload of their own
+  name with a computed argument (`SaveFizzleSource(const SLimitData&)`,
+  `CSprite::Draw*(..., Bitmap16Bit*, ...)`, `hero::GetManaCost(int)`); every
+  one has a retail body or is in a native overload set, except
+  `type_random_map::getMapItem(TRmgPoint)`.
+- **Default arguments are rare in the tree:** 36 functions declare one.
+  `uniform` lists 56 functions whose callers all write the same trailing
+  constant (`bitmapBorder`'s style `0x800` at 297 sites, `IncProgressBar(true)`
+  at 44, `army::OffsetToFront(-1)` at 39, `NormalDialogTimeOut`'s last five
+  arguments). Those are candidates for a default that would change no byte;
+  they are not rewritten.
+- **`reverse`: two rows.** `UpdateScreen` (the Dreamcast body above) and
+  `TMapDoc::SetModifiedFlag(BOOL = TRUE)`, which overrides MFC's virtual with
+  MFC's default; Loki's port has no MFC and emits `()` and `(bool)`.
+- **`missing --kind overload`: 14 Dreamcast names, 20 Loki names.** The
+  Dreamcast ones are inline overloads with no emitted body: `Bitmap16Bit::
+  Gray()` and `Colorize(float, float)` (whole-bitmap forms; no caller in the
+  tree passes a whole bitmap's rectangle), `CSprite::GetNumSeqs()` beside the
+  static `GetNumSeqs(int)` (`CSprite::dispose` writes
+  `GetNumSeqs(get_resType())`), the `Bitmap16Bit*` destination forms of six
+  `CSprite::Draw*Scaled25/50` and `DrawAdvObjWithFlagAlpha`, two short
+  `DrawTile` forms, `CDPlayPlayer::GetName(DPNAME*)`,
+  `heroWindowManager::UpdateScreen(const SLimitData&)`
+  (`combatManager::UpdateCombatArea(const SLimitData&)` writes its four
+  arguments out) and `townManager::DoCommand(int, unsigned char)` beside the
+  three-parameter body (two callers pass `NULL` third; Dreamcast's `Main`
+  shows no inline row for it, so it reads as a declaration left behind).
+  Loki adds `TMapEditWnd::brushMode()` beside `brushMode(const CSize&)`.
+- **`wrappers`: 208, four unproven:** three `TGameMap::_TImpl` tag-dispatch
+  overloads taking `TNoObjectTypes*` and `reportMissingSample`.
+
+`signature` rows mostly record Complete's later parameters against the
+older builds; read them when a function's interface is in question.
+
 ## Literals and register rotation (2026-11-29)
 
 Both sweeps came from matches other tooling had hidden.

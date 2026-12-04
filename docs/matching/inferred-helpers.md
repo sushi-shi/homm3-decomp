@@ -22,6 +22,15 @@ may lack. Each helper was checked against:
   over the normalized base/target objects): no helper in the list kept a call
   retail lacks except through the callers' inlining decisions.
 
+A forwarding overload is the same kind of object. `void f() { f(0, 0); }`
+written in a class to give callers a short spelling is an inline helper with
+its own cost and call site; where the original declared default arguments
+it is invented. `homm3 default-args forwarders` lists such overloads with
+the native overload sets that decide the question, and `wrappers --unproven`
+the one-call helpers no claim or native symbol names
+([mechanism](../vc6/inliner.md#a-forwarding-overload-is-not-a-default-argument-2026-12-04),
+[sweep](../vc6/pattern-sweeps.md#default-arguments-and-overload-sets-2026-12-04)).
+
 Classes: **proven** (native evidence names or retains the helper), **contradicted**
 (native evidence writes the operation in place; folded back), **unproven**
 (no native counterpart; folded when scores held, kept when the fold
