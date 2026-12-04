@@ -1961,6 +1961,10 @@ inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infil
 // the bonus constructor in [164, 302) (ours 549). An inline option factory
 // (cost 160) calls all three constructors (93.51%), and its single return
 // store contradicts retail's per-arm `mov [esi+0xa4]` stores; not kept.
+// Retail has two TCampaignStartOption base cleanups and calls the hero
+// option constructor. Wrapping the per-arm m_options stores in a setter
+// preserved the current score. None of the 20 dispatch and setter variants
+// reproduced both the cleanup count and the retained constructor call.
 VA(0x00487e40, 0x586)
 MAC_ADDRESS(0x0960b0, 0x6f4)  // anchor-caller(CampaignHeaderStruct::Load +0x379), retail-only
 void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,

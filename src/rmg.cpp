@@ -10235,6 +10235,11 @@ void type_random_map_generator::markRiverOutletTargets()
 // nested budgets 55 and 52 against its cb 48) and keeps vector<int>'s
 // _Destroy at the early return (63 against 49), which needs about 430 less
 // depth-1 budget by then (caller cb 1616, initial budget 3232).
+// Retail 0x630000 has seven unwind actions in the same destructor order
+// as the reconstructed object. The fourth destroys type_river_map at
+// [ebp-0x78]. VC6 placed it at [ebp-0x90] in the measured object, so
+// its lea needs a four-byte displacement. This accounts for the entire
+// 71 vs. 68 byte difference across the seven actions before the handler.
 VA(0x00548DF0, 0x99F)
 MAC_ADDRESS(0x24d4f0, 0xb00)  // water-wheel caller + river-delta object; retail-only
 void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
