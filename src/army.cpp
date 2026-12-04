@@ -182,7 +182,7 @@ void army::initialize(TCreatureType type, long number, const hero* owner,
     InitClean();
     armyType = type;
     numTroops = number;
-    iDrawPriority = DP_NORMAL;
+    iDrawPriority = combatManager::DP_NORMAL;
     TCreatureTypeTraits* traits = &sMonInfo;
     *traits = akCreatureTypeTraits[type];
     traits->townType = gpGame->getAlignment(type);
@@ -958,9 +958,9 @@ void army::Walk(int direction, bool end_walk, bool initial_walk)
     }
     walkDirection = direction;
     if (direction == COMBAT_DIRECTION_NORTHEAST || direction == COMBAT_DIRECTION_NORTHWEST)
-        iDrawPriority = DP_WALKING_UP;
+        iDrawPriority = combatManager::DP_WALKING_UP;
     if (direction == COMBAT_DIRECTION_SOUTHEAST || direction == COMBAT_DIRECTION_SOUTHWEST)
-        iDrawPriority = DP_WALKING_DOWN;
+        iDrawPriority = combatManager::DP_WALKING_DOWN;
     if (!gpCombatManager->IsQuickCombat()) {
         if (initial_walk) {
             play_sample(PRE_WALK_SAMPLE);
@@ -976,7 +976,7 @@ void army::Walk(int direction, bool end_walk, bool initial_walk)
     giWalkingFrom2 = -1;
     giWalkingTo = -1;
     giWalkingTo2 = -1;
-    iDrawPriority = DP_NORMAL;
+    iDrawPriority = combatManager::DP_NORMAL;
     if (end_walk)
         this->EndWalk();
 }
@@ -1852,7 +1852,7 @@ DC_ADDRESS(0x046fb0, 0x2c0)
 MAC_ADDRESS(0x04d8c0, 0x36c)
 void army::do_attack(int direction)
 {
-    iDrawPriority = DP_ATTACKING;
+    iDrawPriority = combatManager::DP_ATTACKING;
     int hex = get_adjacent_hex(direction);
     if (!gpCombatManager->ValidHex(hex))
         return;

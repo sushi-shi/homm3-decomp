@@ -178,22 +178,7 @@ enum ECombatSpellRestriction {
 enum ECombatGrid {
     COMBAT_GRID_CELLS = 0xbb,
     COMBAT_GRID_ROW_STRIDE = 0x11,
-    COMBAT_GRID_LAST_COLUMN = COMBAT_GRID_ROW_STRIDE - 1,
-    // The two hero-portrait pseudo-hexes GetGridIndex answers with when
-    // the cursor is over a hero panel rather than the field. RightClick
-    // (0x4769c0) is what pairs each with a side: 0xfc opens heroes[0]'s
-    // panel and 0xfd heroes[1]'s, which is also the order the four
-    // screen hit rectangles at 0x694ea8..0x694f08 are tested in.
-    // The pseudo-hex names are Dreamcast CodeView's combatManager
-    // constants (LEFT/RIGHT_GENERAL_GRIDINDEX, MAIN_BUILDING_GRIDINDEX,
-    // UPPER_TOWER_GRIDINDEX, LOWER_TOWER_DRAW_GRIDINDEX), declared at
-    // namespace scope here.
-    LEFT_GENERAL_GRIDINDEX = 0xfc,
-    RIGHT_GENERAL_GRIDINDEX = 0xfd,
-    MAIN_BUILDING_GRIDINDEX = 0xfe,
-    UPPER_TOWER_GRIDINDEX = 0xff
-    ,
-    LOWER_TOWER_DRAW_GRIDINDEX = 0xfb
+    COMBAT_GRID_LAST_COLUMN = COMBAT_GRID_ROW_STRIDE - 1
 };
 
 // The combat command domain: what a click on a combat hex means, and
@@ -269,24 +254,15 @@ enum TFortificationLevel {
     eFortificationCastle = 3
 };
 
-// Row 5's three special columns of the 11x17 combat grid, named from
-// the byte tables they are the fifth entry of: 0x60 is
-// gCastleWallColumns[5] (the gate itself), 0x5f gMoatColumns[5] and
-// 0x5e gOuterMoatColumns[5]. HexIsBlocked admits the first two,
-// should_lower_door all three, and IsInMoat excludes 0x5f from the
-// moat proper (0x5e from the Fortress row) while the bridge is down.
-// DRAWBRIDGE_HEX_Y and DOOR_GRIDINDEX are Dreamcast CodeView's
-// combatManager constants; the two moat names are bootstrap inventions.
+// Row 5's moat columns beside the gate (combatManager::DOOR_GRIDINDEX,
+// 0x60, gCastleWallColumns[5]), named from the byte tables they are the
+// fifth entry of: 0x5f gMoatColumns[5] and 0x5e gOuterMoatColumns[5].
+// HexIsBlocked admits the gate and 0x5f, should_lower_door all three,
+// and IsInMoat excludes 0x5f from the moat proper (0x5e from the
+// Fortress row) while the bridge is down. Bootstrap names.
 enum ECombatGateHex {
-    // The ROW those three columns are the fifth entry of, which is what
-    // SetupAndLoadObstacles compares against directly: it lays a mine in
-    // every moat row of a Tower except this one, and it tests the row
-    // INDEX before loading gMoatColumns rather than testing the column
-    // against COMBAT_HEX_GATE_MOAT afterwards.
-    DRAWBRIDGE_HEX_Y = 5,
     COMBAT_HEX_OUTER_MOAT = 0x5e,
-    COMBAT_HEX_GATE_MOAT = 0x5f,
-    DOOR_GRIDINDEX = 0x60
+    COMBAT_HEX_GATE_MOAT = 0x5f
 };
 
 // The eighteen combat hero animations, indexed [townType][sex]: DC's
@@ -484,11 +460,56 @@ public:
         // this enumerator changes command.obj's GetCommand when visible there.
         WALL_TRAITS_ROW_MOAT = 2
     };
-    // Dreamcast combatManager's unnamed enum (S_CONSTANT records): the
-    // stack slots of one side and the damage images of one wall section.
+    // Dreamcast combatManager's unnamed enum (LF_ENUM 0x432a).
     enum {
+        // The stack slots of one side and the damage images of one wall
+        // section.
         MAX_COMBAT_ARMIES = 20,
-        MAX_WALL_LEVELS = 5
+        MAX_WALL_LEVELS = 5,
+        // DrawFrame's passes DP_MIN .. DP_MAX (walls, corpses and
+        // obstacles first) and each army's iDrawPriority by animation,
+        // walking up 3 .. walking down 7. DrawOccupant draws every
+        // occupant for DP_ALL and skips the moat redraw for a stack
+        // walking down.
+        DP_MIN = 0,
+        DP_WALLS = 0,
+        DP_DEAD_ARMIES = 1,
+        DP_OBSTACLES = 2,
+        DP_WALKING_UP = 3,
+        DP_NORMAL = 4,
+        DP_WINCING = 5,
+        DP_ATTACKING = 6,
+        DP_WALKING_DOWN = 7,
+        DP_MAX = 7,
+        DP_ALL = 8,
+        // The war-machine hexes: the catapult stands at 119, attacker
+        // only; ballista, first-aid tent and ammo cart left and right.
+        LEFT_AMMOCART_GRIDINDEX = 18,
+        RIGHT_AMMOCART_GRIDINDEX = 32,
+        LEFT_BALLISTA_GRIDINDEX = 51,
+        RIGHT_BALLISTA_GRIDINDEX = 67,
+        LEFT_CATAPULT_GRIDINDEX = 119,
+        RIGHT_CATAPULT_GRIDINDEX = 135,
+        LEFT_FIRSTAID_GRIDINDEX = 153,
+        RIGHT_FIRSTAID_GRIDINDEX = 169,
+        // The hero-portrait and tower pseudo-hexes GetGridIndex answers
+        // with when the cursor is over a hero panel or a tower rather
+        // than the field. RightClick (0x4769c0) pairs the generals with
+        // a side: 0xfc opens heroes[0]'s panel and 0xfd heroes[1]'s,
+        // which is also the order the four screen hit rectangles at
+        // 0x694ea8..0x694f08 are tested in.
+        LEFT_GENERAL_GRIDINDEX = 0xfc,
+        RIGHT_GENERAL_GRIDINDEX = 0xfd,
+        MAIN_BUILDING_GRIDINDEX = 0xfe,
+        UPPER_TOWER_GRIDINDEX = 0xff,
+        LOWER_TOWER_DRAW_GRIDINDEX = 0xfb,
+        // The gate's row and hex. SetupAndLoadObstacles compares the row
+        // directly: it lays a mine in every moat row of a Tower except
+        // this one, testing the row index before loading gMoatColumns.
+        DRAWBRIDGE_HEX_Y = 5,
+        DOOR_GRIDINDEX = 0x60,
+        // The idle time before a combat hero fidgets (CycleCombatScreen).
+        COMBAT_HERO_FIDGET_TIME = 4500
     };
     // One placed obstacle. Stride 0x18 is byte-proven by RemoveObstacle
     // (0x466b30), which divides the manager's obstacle vector extent

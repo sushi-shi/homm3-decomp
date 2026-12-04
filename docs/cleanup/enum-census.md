@@ -409,8 +409,8 @@ Job 2 of round 18 (native respellings; each one commit):
 | csprite.h `CombatHeroSequence` | respelled `combat_hero_seqid` `chs_stand` .. `chs_cast` | NH3API; the members are the sequence strings, as Dreamcast's `hero_seqid`/`creature_seqid` members are |
 | cmbtmgr.h `CombatHeroFrameType` | retired into `combat_hero_seqid` | `cmbtHeroFrameType` is the sequence passed to `GetNumFrames`; EVENT_2/3 are the Doh/Yeah reactions, `chs_defeat`/`chs_victory` |
 | `EAIOrder` + command.cpp `g_combatAction*` | one domain `ECombatAction`, NH3API `COMBAT_ACTION_*` | both are `giNextAction`'s codes and `ProcessNextAction`'s labels; seven rungs stay command-local (`GetCommand` population wall, measured) |
-| drawing.h `ECombatDrawPriority`, army `iDrawPriority` literals | Dreamcast `DP_*` | `combatManager::__unnamed`; namespace scope in drawing.h (nested or in cmbtmgr.h it moves `GetCommand`) |
-| war-machine hexes, fidget time | Dreamcast `*_GRIDINDEX`, `COMBAT_HERO_FIDGET_TIME` | the same enum; in drawing.h for the same reason |
+| drawing.h `ECombatDrawPriority`, army `iDrawPriority` literals | Dreamcast `DP_*` | `combatManager::__unnamed`; restored to the class enum (type 0x432a). The five uses in army.cpp qualify the member names |
+| war-machine hexes, fidget time | Dreamcast `*_GRIDINDEX`, `COMBAT_HERO_FIDGET_TIME` | the same class enum as the draw priorities, hero-panel hexes and drawbridge |
 | `EWindowFlags`/`EWindowStates` | `heroWindow::TAttribute` (`BACKDROP`, `SAVEBACK`, `DROP_SHADOW`) / `heroWindow::TStatus` (`VISIBLE`) | Dreamcast CodeView; pure rename plus five `heroWindow::` qualifications |
 | literal extents | `kNumCreatureTypes` (`g_deathCreature`), `kNumHeroes` (herospec.h), `kNumPlayers` (`GiveArtifact` guard, `playerReady`) | arrays indexed by that id |
 
