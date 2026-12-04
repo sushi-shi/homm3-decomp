@@ -81,15 +81,13 @@ struct TSeerReward {
 public:
     int m_rewardType;
     union {
-        char m_payload[8];
-        int m_dwords[2];
+        int m_experience;
+        int m_mana;
+        int m_artifact;
+        int m_spell;
         struct {
             signed int m_bonus : 8;
         } m_signedLow;
-        struct {
-            int m_first;
-            signed int m_bonus : 8;
-        } m_signedHigh;
         struct {
             int m_skillType;
             int m_bonus;

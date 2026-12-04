@@ -40,6 +40,8 @@ or the one real type when every use agrees.
 | `NewmapCell::type` | raw integer alias | Record 0x6174 gives the field the type TAdventureObjectType. Only the serialized map value needs conversion. | mapcell, events, advspells, kb |
 ||||||| parent of 3039842c0 (Restore the native bitmap row pointers and byte-pitch arithmetic)
 | `Bitmap16MapPointer` and `Bitmap16ConstMapPointer` | 16-bit pixel, 32-bit pixel-pair and byte pointer views | Use the native pixel pointers. Convert to bytes for pitch arithmetic and to 32-bit pixel pairs in the screen fades. | Game bitmap16 and winmgr, both editors' bitmap16: identical VC6 code and relocation tables before and after. |
+| `THeroTraits` | word alias over three availability flags | Complete’s RMG and editor read individual booleans. The table’s 163 initializers reproduce all eight retail bytes at +0x38..+0x3f in each row. | herodefs and rmg, editor herodefs, Hero and GameMap |
+| `TSeerReward` | byte and word arrays over the reward payload | Each reward switch arm now names the selected quantity. There are no raw-array consumers. | seerhut 136/136 exact |
 
 Each passed a text or image-name pointer through `BroadcastMessage`'s
 `int extra` (a Dreamcast-proven `int` parameter); Dreamcast's
@@ -57,9 +59,8 @@ broadcasts already wrote `reinterpret_cast<int>`. The board's
 | `mapcell.h:509` | `m_value` and 25 per-object extra-info bit-field records | variant: the cell's object type selects one; `m_value` is the saved word | keep |
 | `mapcell.cpp:1002` `LegacyUpgradeExtraInfo` | `m_value` and seven legacy records | variant, the old map format's | keep |
 | `herospec.h:100` | `m_subject`, `m_skill`, `m_creature` | variant by `m_type`, plus the raw `m_subject` the initializer table writes | keep the variant; `m_subject` is an int view of the table's initializers |
-| `seerhut.h:83` | `m_payload`, `m_dwords` and six reward records | variant by `m_rewardType`; `m_payload`/`m_dwords` are byte and word views the save and the constructor use | keep the variant; the byte/word views are open |
+| `TSeerReward::m_value` | reward-specific scalars and records | The reward tag selects the interpretation. The save and load routines transfer the complete twelve-byte reward directly. | keep |
 | `NewmapCell::cellFlags` | packed word and thirteen named bits | Dreamcast records 0x6174 and 0x63b1 place both views at +0x0c. Retail reads the whole word and individual bits. | keep |
-| `herotraits.h:55` | `attributes` word, three `bool` flags | word/byte overlay (the editor copies the bytes, the loader writes the word) | open, as above |
 | `armygrp.h:693` | `TSpellSchool m_school`, `unsigned int m_schoolBits` | cast view: the loader ORs bits into the enum | enum cast (lane C2) |
 | `armygrp.h:920` | `int m_armies[7]`, `TCreatureType armies[7]` | cast view: int-typed slot writes, enum-typed reads | enum cast or retyped writers (lane C2); `armygrp.h` reaches most units |
 | `message_record.h:23` | `int extra`, `const char* m_extraText` | cast view: text messages carry a pointer in `extra` | `reinterpret_cast` at the 131 `m_extraText` uses, or keep |

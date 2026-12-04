@@ -66,24 +66,12 @@ public:
     // independently names the same +0x30 member m_small_portrait_name.
     const char* m_small_portrait_name;  // +0x30 image name for locator portraits
     const char* m_large_portrait_name;  // +0x34 image name for WIDGET_SET_IMAGE
-    // DC names/types the +0x38 word attributes (authored m_attributes).
-    // Complete's RMG constructor
-    // 0x537b10 independently reads +0x38/+0x39/+0x3a as original-map
-    // availability, expansion-map availability and special-hero exclusion.
-    // Preserve the proven word and expose the retail byte layout alongside
-    // it; the fourth byte's role remains unknown. These role-derived byte
-    // names and the union model are retail-supported, not recovered DC text.
-    // Map-editor 0x44a8b5 copies these flags directly to bool fields and
-    // bitset::set arguments; no unsigned-byte normalization is present.
-    union {
-        unsigned int attributes;
-        struct {
-            bool m_availableInOriginal;
-            bool m_availableInExpansion;
-            bool m_special;
-        };
-    };                                              // +0x38
-    char m_pad3c[4];  // +0x3c retail-only field
+    // Complete's RMG and map editor read three independent byte flags.
+    // The older Dreamcast record stores unsigned int attributes at +0x38.
+    bool m_availableInOriginal;   // +0x38
+    bool m_availableInExpansion;  // +0x39
+    bool m_special;               // +0x3a
+    unsigned int m_pad3c;         // +0x3c retail-only field
     // The hero's default name, Dreamcast m_name (+0x3c there; retail's
     // four-byte insertion above moves it). hero::getBiography strcmp's the
     // live hero name against this pointer, and InitializeHeroTraitsTable
