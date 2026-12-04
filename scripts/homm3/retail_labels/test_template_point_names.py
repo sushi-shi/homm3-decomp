@@ -51,6 +51,16 @@ class TemplatePointNamesTest(unittest.TestCase):
             clang.replace('VTRumor@@@@', 'VTEvent@@@@'), [vc6], 'example'))
         self.assertIsNone(vc6_function_name(clang, [vc6.replace('YAX', 'YAH')], 'example'))
 
+    def test_free_primitive_template_uses_the_same_const_reference(self):
+        clang = '??$t_limit@H@@YIABHABH00@Z'
+        vc6 = '?t_limit@@YIABHABH00@Z'
+        self.assertEqual(vc6_function_name(clang, [vc6], 'hero'), vc6)
+        for signature in ('YIABJABH00@Z', 'YIABHABJ00@Z', 'YIABHABH01@Z'):
+            self.assertIsNone(vc6_function_name('??$t_limit@H@@' + signature,
+                                                ['?t_limit@@' + signature], 'hero'))
+        self.assertIsNone(vc6_function_name(clang.replace('@H@@', '@I@@'), [vc6], 'hero'))
+        self.assertIsNone(vc6_function_name(clang, [vc6.replace('YI', 'YA')], 'hero'))
+
     def test_free_function_template_bridge_needs_arguments_the_signature_carries(self):
         # A primitive, pointer or non-type argument cannot be confirmed in
         # the signature: any instance would bridge to the one plain name.

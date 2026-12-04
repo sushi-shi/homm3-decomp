@@ -2943,10 +2943,11 @@ bool GetQueueSize(int toWho, unsigned long& numMsgs,
 VA_COMPGEN(0x00557fe0, 0xA0, DEQUE_DTOR, CNetMsg_ptr)
 
 // Both vtables (0x6400d8 and 0x640f24) point to this Add in slot 1.
-// The session and player specializations have identical bytes and relocations.
+// The session and player specializations have identical bytes and relocations;
+// the comparison target uses the session specialization as its representative.
 template
 VA(0x00558410, 0x7C)  // COMDAT pairing (ICF-folded CAutoArray<T>::Add)
-bool CAutoArray<CDPlayPlayer>::Add(CDPlayPlayer* element);
+bool CAutoArray<CDPlaySession>::Add(CDPlaySession* element);
 
 // E:\gamedcs\remote.cpp:3125
 // COMDAT pairing: deque<CNetMsg*>::push_back and its map-growth helper
