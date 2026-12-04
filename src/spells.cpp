@@ -816,10 +816,14 @@ void combatManager::animateMagicArrow(int x, int y, army* target)
 // directly at their block's depth, so the frame and side counters are
 // declared once and reused, which also puts them in retail's parameter
 // slots.
-// Residual (99.98%): the two frame loads ahead of the mass-damage
-// `ArmyEffected[group][index]` store come in the other order, and three
-// base+index operands in the mass Bloodlust loops are commuted. Hoisting
-// side and index declarations in any order is flat.
+// Death Ripple and Destroy Undead: DC CodeView names their counters
+// iGroup/iIndex and flags bAnyEffects/multiple_victims, and lists two
+// `const int damage` locals besides the two arm-level `int damage`: each
+// arm's fallback message declares its own const damage (99.98 -> 99.99%).
+// Residual (99.99%): the Destroy Undead `ArmyEffected[iGroup][iIndex]` store
+// adds the row pointer and iIndex in the other order, as does the inlined
+// MarkCreatureEffect in the mass Bloodlust loop. Local renames and hoisting
+// side and index declarations in any order are flat.
 VA(0x0059fe30, 0x2A4F)
 DC_ADDRESS(0x14f7dc, 0x2366)
 MAC_ADDRESS(0x190540, 0x29f4)  // retail largest-unadmitted row
@@ -1241,38 +1245,38 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellDeathRipple: {
         ShowSpellMessage(0, eSpellDeathRipple, NULL);
         ClearEffects();
-        unsigned char anyEffects = 0;
-        unsigned char multipleVictims = 0;
+        unsigned char bAnyEffects = 0;
+        unsigned char multiple_victims = 0;
         int damage;
-        for (int group = 0; group < 2; ++group) {
-            for (int index = 0; index < numArmies[group]; ++index) {
-                army* targetArmy = &Armies[group][index];
+        for (int iGroup = 0; iGroup < 2; ++iGroup) {
+            for (int iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
+                army* targetArmy = &Armies[iGroup][iIndex];
                 if (SpellCastWorks(eSpellDeathRipple, currControl,
                                    targetArmy, false, isMonsterSpell)) {
-                    ArmyEffected[group][index] = true;
+                    ArmyEffected[iGroup][iIndex] = true;
                     damage = ComputeSpellDamage(
                         eSpellDeathRipple, power, mastery,
                         castingHero, targetArmy->get_controller(),
                         targetArmy, 0);
                     targetArmy->Damage(damage);
-                    if (anyEffects)
-                        multipleVictims = 1;
-                    anyEffects = 1;
+                    if (bAnyEffects)
+                        multiple_victims = 1;
+                    bAnyEffects = 1;
                 }
             }
         }
         if (!IsQuickCombat()) {
-            if (!multipleVictims && anyEffects) {
+            if (!multiple_victims && bAnyEffects) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT), damage);
             } else {
-                damage = ComputeSpellDamage(
+                const int damage = ComputeSpellDamage(
                     eSpellDeathRipple, power, mastery,
                     castingHero, NULL, NULL, 0);
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DEATH_RIPPLE_DAMAGE_FORMAT), damage);
             }
             mainWindow->combat_message(gText, true, false);
         }
-        if (anyEffects)
+        if (bAnyEffects)
             ShowMassSpell(ArmyEffected, traits->m_effect, true);
         DrawFrame(true, false, false, 0, true, false);
         checkRebirth();
@@ -1282,34 +1286,34 @@ void combatManager::CastSpell(SpellID spellId, int targetIndex,
     case eSpellDestroyUndead: {
         ShowSpellMessage(0, eSpellDestroyUndead, NULL);
         ClearEffects();
-        unsigned char anyEffects = 0;
-        unsigned char multipleVictims = 0;
+        unsigned char bAnyEffects = 0;
+        unsigned char multiple_victims = 0;
         int damage;
-        for (int group = 0; group < 2; ++group) {
-            for (int index = 0; index < numArmies[group]; ++index) {
-                army* targetArmy = &Armies[group][index];
+        for (int iGroup = 0; iGroup < 2; ++iGroup) {
+            for (int iIndex = 0; iIndex < numArmies[iGroup]; ++iIndex) {
+                army* targetArmy = &Armies[iGroup][iIndex];
                 if (SpellCastWorks(eSpellDestroyUndead, currControl,
                                    targetArmy, false, isMonsterSpell)) {
-                    ArmyEffected[group][index] = true;
+                    ArmyEffected[iGroup][iIndex] = true;
                     damage = ComputeSpellDamage(
                         eSpellDestroyUndead, power, mastery,
                         castingHero, targetArmy->get_controller(),
                         targetArmy, 0);
                     targetArmy->Damage(damage);
-                    if (anyEffects)
-                        multipleVictims = 1;
-                    anyEffects = 1;
+                    if (bAnyEffects)
+                        multiple_victims = 1;
+                    bAnyEffects = 1;
                 }
             }
         }
-        if (anyEffects)
+        if (bAnyEffects)
             ShowMassSpell(ArmyEffected, traits->m_effect, true);
         if (!IsQuickCombat()) {
-            if (!multipleVictims && anyEffects) {
+            if (!multiple_victims && bAnyEffects) {
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,
                         damage);
             } else {
-                damage = ComputeSpellDamage(
+                const int damage = ComputeSpellDamage(
                     eSpellDestroyUndead, power, mastery,
                     castingHero, NULL, NULL, 0);
                 sprintf(gText, g_generalText->GetText(GENERAL_TEXT_DESTROY_UNDEAD_DAMAGE_FORMAT), traits->m_name,

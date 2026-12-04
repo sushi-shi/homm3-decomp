@@ -576,12 +576,12 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
                                int iCurTempMobility,
                                bool bSeedContinuation)
 {
-    TSkillMastery pathfinding =
+    TSkillMastery iPathfinding =
         current_hero->get_secondary_skill(eSecSkillPathfinding);
     this_turns_movement = iCurTempMobility;
     // Complete snapshots the validity byte directly (`mov dl,[hero+6]`).
     // The native bool accessor returns its bool field without normalization.
-    unsigned char wasOnMap = current_hero->is_on_map();
+    unsigned char was_on_map = current_hero->is_on_map();
     current_hero->restore_cell();
 
     limit_reached = 0;
@@ -714,8 +714,8 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             check_town_portal(current_hero, cell, maxMobility);
     }
 
-    pathCell nextCell;
-    TTerrainType nativeTerrain = current_hero->heroArmy.GetNativeTerrain();
+    pathCell next_cell;
+    TTerrainType native_terrain = current_hero->heroArmy.GetNativeTerrain();
 
     while (queue.size()) {
         cell = queue.back();
@@ -723,9 +723,9 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         cell = *get_cell(cell, !cell.can_stop);
 
         if (queue.size()) {
-            nextCell = queue.back();
-            if (nextCell == cell
-                && nextCell.can_stop == cell.can_stop)
+            next_cell = queue.back();
+            if (next_cell == cell
+                && next_cell.can_stop == cell.can_stop)
                 continue;
         }
 
@@ -761,7 +761,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
 
         TestPossibleDirections(current_hero, cell, turnMobility,
                                maxMobility, adjacentMonster, monster,
-                               pathfinding, search_type, nativeTerrain);
+                               iPathfinding, search_type, native_terrain);
 
         // Retail retains separate obscureCell expansions for this exit and
         // the exhausted queue because its loop keeps searchType in EDI (from
@@ -772,14 +772,14 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
         // calls reload the parameter and VC6 merges them. Six natural guard
         // forms leave VC6 sharing them.
         if (target.is_valid() && get_cell(target, false)->visited) {
-            if (wasOnMap)
+            if (was_on_map)
                 current_hero->obscure_cell();
             return;
         }
     }
 
     gpAdvManager->fullySeeded = 1;
-    if (wasOnMap)
+    if (was_on_map)
         current_hero->obscure_cell();
 }
 
