@@ -522,9 +522,10 @@ VA(0x00405ce0, 0x195)
 TCampaign::_TImpl::_TImpl(int type)
     : m_type(type), m_bDifficultyChoice(false), m_music(0x22)
 {
-    // Retail keeps the constructor parameter live for this lookup. The
-    // getter reads the same initialized campaign type as later callers.
-    unsigned int numScenarios = getNumScenarios();
+    // Retail indexes the traits with the parameter, still in EAX from the
+    // m_type store (0x405d54: shl eax, 4). getNumScenarios() reloads m_type
+    // from the object after the string members' stores (98.63%).
+    unsigned int numScenarios = akCampaignMapTraits[type].m_numRegions;
     m_scenarios.resize(numScenarios, TScenario(numScenarios));
 }
 
