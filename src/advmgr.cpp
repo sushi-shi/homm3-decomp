@@ -7760,6 +7760,9 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     if (draw_changes && bShowIt) {
         UpdateRadar(false, true, false, false, false);
         CompleteDraw(false);
+        // Dreamcast calls the full-screen heroWindowManager::UpdateScreen()
+        // here; spelling that call drops this function 100 -> 96.65 (the
+        // helper's depth-1 site), so the expanded arguments stay.
         gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                       WINDOW_SCREEN_HEIGHT);
     }
@@ -8991,8 +8994,7 @@ void advManager::ViewPuzzle()
     SAMPLE2 sample2 = LoadPlaySample("Obelisk.wav");
     puzzle.UpdatePuzzle(1);
     DrawAdventureMapGems();
-    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                  WINDOW_SCREEN_HEIGHT);
+    gpWindowManager->UpdateScreen();
 
     if (gpGame->numObelisks > 0) {
         gpWindowManager->SaveFizzleSourceX(8, 8, 592, 544);

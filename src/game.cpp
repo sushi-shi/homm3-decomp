@@ -8419,8 +8419,7 @@ void game::ShowComputerScreen()
         gpAdvManager->advWindow->UpdateResourceDisplay(true, true);
         gpAdvManager->advWindow->DrawWindow(
             true, heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-        gpWindowManager->UpdateScreen(
-            0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
+        gpWindowManager->UpdateScreen();
     }
 
     if (!gpCurPlayer->IsHuman())
@@ -8487,8 +8486,7 @@ void game::WaitForPlayer(char* cText, int iPlayer)
     gpAdvManager->advWindow->UpdateButtons(true, false);
     gpAdvManager->advWindow->ResourceDisplay->Clear();
     ShowHeroesLogo();
-    gpWindowManager->UpdateScreen(
-        0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
+    gpWindowManager->UpdateScreen();
 
     gbAllBlack = 0;
     NormalDialog(cText, NORMAL_DIALOG_DEFAULT, -1, -1, RES_COLOR, iPlayer,
@@ -9412,8 +9410,7 @@ void game::DoNewTurn()
     gpAdvManager->RedrawAdvScreen(0, 0);
     gpAdvManager->OverrideBottomView(advManager::BVTYPE_NEW_TURN, -1);
     gpAdvManager->UpdBottomView(true, true, false);
-    gpWindowManager->UpdateScreen(
-        0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT);
+    gpWindowManager->UpdateScreen();
 
     if (gpCurPlayer->iDeathCountDown >= 0) {
         if (gpCurPlayer->iDeathCountDown == 1) {

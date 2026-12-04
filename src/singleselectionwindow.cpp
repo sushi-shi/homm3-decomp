@@ -4571,8 +4571,7 @@ int TSingleSelectionWindow::Update()
         smallFont->DrawBoundedString(
             GameText->GetText(GENERAL_TEXT_RECEIVING_MAP_HEADERS), gpWindowManager->screenBitmap,
             433, 46, 210, 23, font::WHITE, font::VERT_CENTER_JUSTIFIED, -1);
-        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                      WINDOW_SCREEN_HEIGHT);
+        gpWindowManager->UpdateScreen();
         return 1;
     } else {
         DrawBasicMapInfo();
@@ -4726,8 +4725,7 @@ int TSingleSelectionWindow::Update()
             updateRandomMapOptionWidgets();
         }
     }
-    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                  WINDOW_SCREEN_HEIGHT);
+    gpWindowManager->UpdateScreen();
     return 1;
 }
 
@@ -5007,26 +5005,22 @@ void TSingleSelectionWindow::UpdateAllyEnemyFlags(bool update)
     widget* flag;
     for (int i = 0; i < kNumPlayers; ++i) {
         flag = GetWidget(i + 120);
-        flag->send_message(widget::WIDGET_CLEAR_STATUS,
-                           widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+        flag->hide();
         flag = GetWidget(i + 112);
-        flag->send_message(widget::WIDGET_CLEAR_STATUS,
-                           widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+        flag->hide();
 
         if (gpGame->sSetup.playerPos[i] < 0)
             continue;
 
         if (gpGame->OnSameTeam(i, playerPos)) {
             flag = GetWidget(allyCount + 112);
-            flag->send_message(widget::WIDGET_SET_STATUS,
-                               widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+            flag->show();
             GetWidget(allyCount + 112)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++allyCount;
         } else {
             flag = GetWidget(enemyCount + 120);
-            flag->send_message(widget::WIDGET_SET_STATUS,
-                               widget::WIDGET_ACTIVE | widget::WIDGET_DRAWN);
+            flag->show();
             GetWidget(enemyCount + 120)->send_message(
                 widget::WIDGET_SET_ICON_FRAME, i);
             ++enemyCount;

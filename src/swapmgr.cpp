@@ -828,6 +828,9 @@ int swapManager::DrawSwapWin()
 {
     m_parent->DrawWindow(false, heroWindow::MIN_WIDGET_ID,
                          heroWindow::MAX_WIDGET_ID);
+    // Dreamcast calls the full-screen heroWindowManager::UpdateScreen()
+    // here; spelling it changes this unit's inlining (IsLeftHero 100 -> 0,
+    // OnWidgetDeselect 100 -> 88.95), so the expanded arguments stay.
     gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
                                   WINDOW_SCREEN_HEIGHT);
     return 0;
@@ -926,8 +929,7 @@ int swapManager::Open(int newPriority)
     m_border = ResourceManager::GetBitmap816(
         DATA_COMPGEN(0x00688524, swapTradeSelectorBitmapName,
                      "TradeSel.pcx"));
-    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                  WINDOW_SCREEN_HEIGHT);
+    gpWindowManager->UpdateScreen();
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     id = 0x100;

@@ -332,8 +332,7 @@ void ShowProgressBar()
                         loadBar->GetHeight(),
                         gpWindowManager->screenBitmap, 0, 0, false);
         DrawProgressCount();
-        gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                      WINDOW_SCREEN_HEIGHT);
+        gpWindowManager->UpdateScreen();
     }
 }
 
@@ -1165,7 +1164,7 @@ int oldmain()
     }
 
     gpWindowManager->screenBitmap->FillRect(0, 0, 800, 600, 0);
-    gpWindowManager->UpdateScreen(0, 0, 800, 600);
+    gpWindowManager->UpdateScreen();
 
     if (!g_lobbyLaunched) {
         gpMouseManager->HidePointer();
@@ -1212,7 +1211,7 @@ int oldmain()
 
         if (g_lobbyLaunched) {
             g_runStartEventsOnEntry = 1;
-            gpWindowManager->UpdateScreen(0, 0, 800, 600);
+            gpWindowManager->UpdateScreen();
             VideoPause();
             if (!LobbyLaunchConnect()) {
                 RemoteCleanup();
@@ -3599,8 +3598,7 @@ void CongratsWait(int mode, char* rank, int iBase, int iScore, int iDayz)
                                            | font::VERT_CENTER_JUSTIFIED,
                                        -1);
     }
-    gpWindowManager->UpdateScreen(0, 0, WINDOW_SCREEN_WIDTH,
-                                  WINDOW_SCREEN_HEIGHT);
+    gpWindowManager->UpdateScreen();
     while (!smk && VideoPlaying()) {
         PollSound();
         Process1WindowsMessage();
