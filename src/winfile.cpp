@@ -137,7 +137,7 @@ bool File::SetAttribute(char* filename, FileAttribute fileAttribute)
 DC_ADDRESS(0x198548, 0x1e)
 FileAttribute File::GetAttribute(char* filename)
 {
-    FileAttribute attribute = static_cast<FileAttribute>(GetFileAttributesA(filename));
+    FileAttribute attribute = static_cast<FileAttribute>(GetFileAttributesA(filename)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
 
     if (attribute == faError) {
         UpdateError("Unable to get file attribute");

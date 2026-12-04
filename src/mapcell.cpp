@@ -3661,7 +3661,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
     count = readLittleEndianValue(infile, value);
     if (count < sizeof(value))
         return -1;
-    tempObjectType.Type = static_cast<TAdventureObjectType>(value);
+    tempObjectType.Type = static_cast<TAdventureObjectType>(value) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     if (usedDefaultMask) {
         sprintf(gText,
                 DATA_COMPGEN(0x0067fb10, readObjectTypeMissingMask,
@@ -3671,7 +3671,7 @@ int NewfullMap::readObjectType(TAbstractFile* infile,
         MessageBoxA(hwndApp, gText, "Error!", 0);
     }
 
-    tempObjectType.Type = static_cast<TAdventureObjectType>(
+    tempObjectType.Type = static_cast<TAdventureObjectType>(/* HOMM3_ENUM_CAST_REVISION_BOUNDARY */
         akAdvObjectTypeTraits[tempObjectType.Type].m_nameRow);
 
     count = readLittleEndianValue(infile, value);

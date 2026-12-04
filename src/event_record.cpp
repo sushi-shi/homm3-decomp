@@ -431,8 +431,8 @@ bool type_record_hide_boat::load(TAbstractFile* infile, int version)
         && (version <= 0x1e || version >= 0x23)) {
         m_previousOccupied = readValue<char>(infile) != 0;
         m_occupied = readValue<char>(infile) != 0;
-        m_previousOccupyingHero = static_cast<THeroID>(readValue<short>(infile));
-        m_occupyingHero = static_cast<THeroID>(readValue<short>(infile));
+        m_previousOccupyingHero = static_cast<THeroID>(readValue<short>(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
+        m_occupyingHero = static_cast<THeroID>(readValue<short>(infile)) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
     } else {
         m_previousOccupied = 0;
         m_occupied = 1;

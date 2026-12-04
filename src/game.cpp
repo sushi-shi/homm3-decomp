@@ -870,7 +870,7 @@ int game::LoadBoatPool(TAbstractFile* infile)
         count = infile->read(&ushort_buffer, sizeof(ushort_buffer));
         if (count < sizeof(ushort_buffer))
             return -1;
-        boatPool[x].occupying_hero = static_cast<THeroID>(ushort_buffer);
+        boatPool[x].occupying_hero = static_cast<THeroID>(ushort_buffer) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */;
 
         count = infile->read(&char_buffer, sizeof(char_buffer));
         if (count < sizeof(char_buffer))
