@@ -372,7 +372,7 @@ bool CFindFile::IsHidden()
     return false;
 }
 
-DC_ADDRESS(0x198840, 0x10)
+DC_ADDRESS(0x198840, 0x24)
 bool CFindFile::IsArchived()
 {
     if (m_findData.dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE)

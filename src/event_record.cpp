@@ -946,6 +946,8 @@ void type_record_player_death::undo()
 // type_record_player_death::undo and create). VC6 expands it at its three
 // callers, and /OPT:REF then drops the unreferenced body, which is why
 // retail has no bytes for it.
+// E:\gamedcs\event_record.cpp:912
+DC_ADDRESS(0x08dc24, 0x8c)
 MAC_ADDRESS(0x0c1634, 0x5c)
 type_record_shroud::type_record_shroud()
 {

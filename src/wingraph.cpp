@@ -264,6 +264,7 @@ static void DDRestoreFrontBuffer(tagRECT& dst_rect);
 // DDERR_WRONGMODE recovery re-origins it in place, and the primary is the
 // implied source, re-read at each use.
 // E:\gamedcs\wingraph.cpp:861
+DC_ADDRESS(0x19916c, 0x4)
 static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
                             const tagRECT& dstRect, tagRECT srcRect,
                             unsigned long flags)
