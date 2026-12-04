@@ -23,17 +23,6 @@
 // DC includes.h:134 supplies the shared limit wrapper called at both
 // morale/luck sites; homm3_limit.h owns the integer reference selector.
 
-// DC static skill_loc (type 0x1ae5): const POINT[4].
-DATA(0x00640688) static const POINT skill_loc[kNumPrimarySkills] = {
-    {74, 62}, {101, 62}, {129, 62}, {157, 62}
-};
-
-// DC static army_pos (type 0x3fa2): int[7][2].
-DATA(0x00682378) static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
-    {45, 84}, {81, 84}, {117, 84}, {27, 132},
-    {63, 132}, {99, 132}, {135, 132}
-};
-
 // Dreamcast locates the disguise scans in this constructor at
 // lines 94..129 and proves the separate primary-skill widget id, limit/t_limit
 // calls, and widget push_back operations. Complete replaces quantity_text's
@@ -54,6 +43,14 @@ TQuickHeroWindow::TQuickHeroWindow(hero* thisHero, TViewLevel view_level)
     : heroWindow(200, 200, 194, 186,
                  SAVEBACK | DROP_SHADOW)
 {
+    // Dreamcast's local statics skill_loc (const POINT[4]) and army_pos (int[7][2]).
+    DATA(0x00640688) static const POINT skill_loc[kNumPrimarySkills] = {
+        {74, 62}, {101, 62}, {129, 62}, {157, 62}
+    };
+    DATA(0x00682378) static int army_pos[armyGroup::ARMY_GROUP_SLOT_COUNT][2] = {
+        {45, 84}, {81, 84}, {117, 84}, {27, 132},
+        {63, 132}, {99, 132}, {135, 132}
+    };
     std::vector<widget*>& widgets = Widgets;
     widgets.reserve(NWIDGETS);
 
