@@ -12,6 +12,7 @@
 #include "kb.h"
 #include "kbwin.h"
 #include "prefs.h"
+#include "smackmgr.h"
 #include "terrain.h"
 #include "wingraph.h"
 
@@ -703,11 +704,6 @@ void WritePrefs()
 {
     WritePrefsToRegistry();
 }
-
-// smackmgr.cpp's: the drive letter of the selected install disc and the
-// path of its base video archive on that drive.
-extern char g_archiveDriveLetter;
-std::string getDriveArchivePath();
 
 // The drive root GetDriveTypeA classifies: IsCDDrive rewrites its letter.
 // Retail .data 0x67fb90, just ahead of g_randomSeed.
