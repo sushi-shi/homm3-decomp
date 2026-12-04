@@ -693,6 +693,10 @@ enum EAdventureViewBounds {
 // baseManager::status (+0x34) as its suspend/resume mode.
 class advManager : public baseManager {
 public:
+    // The clip rectangle of the adventure map view (DC public static
+    // ?mapLimits@advManager@@2USLimitData@@B).
+    static const SLimitData mapLimits;
+
     // Dreamcast CodeView's advManager::EBottomViewType. OverrideBottomView
     // proves the 0..8 range: NONE and HOLD set no deadline (HOLD is the
     // AI's turn), NEW_TURN .. TOWN default to 3 s and RESOURCE_MESSAGE to

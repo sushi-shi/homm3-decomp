@@ -243,8 +243,11 @@ unsigned char InitializeExtraInfoText()
 
 // Defined here: retail's static constructor 0x405db0 sits between
 // InitializeExtraInfoText (0x405d80) and ExtraInfoUnion::get_black_box (0x405de0).
-// Dreamcast declares this as the static member advManager::mapLimits; kept global here.
-DATA(0x00691250) SLimitData mapLimits(8, 8, 615, 551);
+// Retail .data 0x691250, the adventure map's on-screen viewport rectangle:
+// ONE SLimitData, which the dynamic initialiser builds through the
+// four-argument constructor as the map view's inclusive pixel bounds on the
+// 800x600 adventure screen. SummonBoat and SkuttleBoat clip against it.
+DATA(0x00691250) const SLimitData advManager::mapLimits(8, 8, 615, 551);
 
 VA(0x00405de0, 0xD)
 DC_ADDRESS(0x005864, 0x22)
