@@ -522,11 +522,9 @@ VA(0x00405ce0, 0x195)
 TCampaign::_TImpl::_TImpl(int type)
     : m_type(type), m_bDifficultyChoice(false), m_music(0x22)
 {
-    // Retail indexes the traits with the incoming type parameter.
-    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): reads the table
-    // directly instead of the class's getNumScenarios(), which reads m_type
-    // and measures 98.63%.
-    unsigned int numScenarios = akCampaignMapTraits[type].m_numRegions;
+    // Retail keeps the constructor parameter live for this lookup. The
+    // getter reads the same initialized campaign type as later callers.
+    unsigned int numScenarios = getNumScenarios();
     m_scenarios.resize(numScenarios, TScenario(numScenarios));
 }
 
@@ -914,9 +912,7 @@ TScenarioCrossover::TScenarioCrossover()
     setBRetained(eRetainExperience, true);
     setBRetained(eRetainPrimarySkills, true);
     setBRetained(eRetainSecondarySkills, true);
-    // FLAGGED FOR CLEANUP (accepted for 100%, 2026-11-28): the last bit is
-    // set directly; four setBRetained calls keep the spells call (84.07%).
-    m_retained.set(eRetainSpells, true);
+    setBRetained(eRetainSpells, true);
 }
 
 // readBitset's mask test is retail's (each expansion tests the byte against

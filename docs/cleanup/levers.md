@@ -161,3 +161,16 @@ inline and a late game.cpp inline erase the Windows setter and give zero
 calls in RandomizeEvents where retail has one. The one linked definition
 still matches 0x4c2360. VC6 diagnoses the remaining caller mismatch as
 inlining; neither experiment justifies changing its five source fields.
+
+The map editor again uses the existing link-ID helper for a visiting
+hero (77.02%) and the timed-event setters for both computer and human
+flags (95.65%). Loki names the computer setter; Complete adds the human
+flag in the immediately preceding slot. The campaign constructor reads
+its initialized type through getNumScenarios (98.63%). All four retained
+hero attributes use setBRetained (84.07%).
+
+The three campaign option writers use the public option and choice getters.
+Their editor scores are 97.51% for bonuses and 82.47% for each choice
+writer. The normalized target used anonymous-namespace hash names while
+VC6 emitted original file-qualified local names; pairing the corresponding
+25 names on a disposable target copy gave the three measurements.

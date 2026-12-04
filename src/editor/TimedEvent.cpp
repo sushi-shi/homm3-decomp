@@ -60,18 +60,9 @@ void TTimedEvent::setSubsequentInterval(unsigned int newInterval)
 // byte/short extraction slots, as the value-returning reads do. Keep the
 // player mask as an addressable byte: retail tests its stack slot each
 // iteration. Passing the flag reads without `!= 0` is byte-identical.
-// FLAGGED FOR CLEANUP (accepted for 100%): Loki's RoE operator>> (a friend)
-// goes through every setter, setBApplyToComputer included (RoE has no human
-// flag); this member assigns both flags directly. With Loki's subscript
-// setter, Complete's read() needs three fewer inline sites after the loop for
-// the player setter's proxy assignment to expand: through the three flag
-// setter calls its nested budget is (885 - 48) / 12 = 69, and operator[]
-// (41) leaves 28 for operator= (cost 43), which stays a call (below 97.66);
-// `.set` in the setter keeps retail's call but not its hoisted mask address
-// (97.66). Direct assignment is one way to remove the three sites. Not
-// tried: the flag setters defined out of line or after read(), or one
-// combined human/computer setter. A later pass should look for the original
-// spelling.
+// Loki's operator>> uses the event setters, including the computer flag.
+// Complete adds a versioned human flag before it. Both use the same path
+// as the player mask and occurrence fields.
 VA(0x004c025c, 0x150)
 void TTimedEvent::read(TRawIStream* pIStream, int version)
 {
@@ -88,11 +79,11 @@ void TTimedEvent::read(TRawIStream* pIStream, int version)
     for (unsigned int player = 0; player < kNumPlayers; player++)
         setBApplyToPlayer(TPlayer(player), (players & 1 << player) != 0);
     if (version >= 28) {
-        _m_bApplyToHuman = readValue<signed char>(*pIStream) != 0;
+        setBApplyToHuman(readValue<signed char>(*pIStream) != 0);
     } else {
-        _m_bApplyToHuman = true;
+        setBApplyToHuman(true);
     }
-    _m_bApplyToComputer = readValue<signed char>(*pIStream) != 0;
+    setBApplyToComputer(readValue<signed char>(*pIStream) != 0);
     setFirstOccurence(readValue<short>(*pIStream));
     setSubsequentInterval(readValue<short>(*pIStream));
     signed char aReserved[kNumTimedEventReserved];
