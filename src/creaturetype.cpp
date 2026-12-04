@@ -285,52 +285,42 @@ unsigned char InitializeCreatureTypeTraitsTable()
 
     int id = 0;
     int row = 2;
+    int i;
     for (; id < 14; id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 14; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 14; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 14; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 14; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 14; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 14; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 14; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 14; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 14; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 14; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 14; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 14; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 14; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 14; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 6; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 6; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 14; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 14; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 13; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 13; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    { for (int i = 0; i < 5; i++, id++, row++)
-            InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
-    }
+    for (i = 0; i < 5; i++, id++, row++)
+        InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     ResourceManager::Dispose(traitsSheet);
     return 1;
 }

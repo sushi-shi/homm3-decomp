@@ -43,77 +43,78 @@ unsigned char InitializeCreatureAnimationTraitsTable()
     }
     int id = 0;
     int row = 2;
-    { for (int t = 0; t < 14; ++t) {
+    int t;
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 14; ++t) {
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 14; ++t) {
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 14; ++t) {
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 14; ++t) {
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 14; ++t) {
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 14; ++t) {
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 14; ++t) {
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 6; ++t) {
+    for (t = 0; t < 6; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 14; ++t) {
+    for (t = 0; t < 14; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 13; ++t) {
+    for (t = 0; t < 13; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     row += 3;
-    { for (int t = 0; t < 4; ++t) {
+    for (t = 0; t < 4; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
-    } }
+    }
     ResourceManager::Dispose(sheet);
     return 1;
 }
@@ -138,8 +139,8 @@ static void InitializeCreatureAnimationTraits(int id,
     traits.iMissileOffset[1][1] = static_cast<short>(atoi(row[7]));
     traits.iMissileOffset[2][0] = static_cast<short>(atoi(row[8]));
     traits.iMissileOffset[2][1] = static_cast<short>(atoi(row[9]));
-    { for (int i = 10; i < 22; ++i)
-        traits.fArrowAngle[i - 10] = static_cast<float>(atof(row[i])); }
+    for (int i = 10; i < 22; ++i)
+        traits.fArrowAngle[i - 10] = static_cast<float>(atof(row[i]));
     traits.iExtraNumTroopsXOffset = atoi(row[22]);
     traits.iAttackFrames = atoi(row[23]);
 }
