@@ -256,6 +256,43 @@ void RobAppBlit(tagRECT* comb_rect)
 // the first caller in retail emission order.
 static void DDRestoreFrontBuffer(tagRECT& dst_rect);
 
+// The copy out of the primary surface. DC keeps it as a source-static
+// stub, DDBlitFromFront(IDirectDrawSurface4*, const tagRECT&, tagRECT,
+// unsigned long) at wingraph.cpp:861, called from DDBlit:971 when the
+// source is the primary; WinCE cannot read the front buffer, so its body is
+// empty there. The source rectangle arrives by value because the
+// DDERR_WRONGMODE recovery re-origins it in place, and the primary is the
+// implied source, re-read at each use.
+// E:\gamedcs\wingraph.cpp:861
+static void DDBlitFromFront(IDirectDrawSurface* dstSurface,
+                            const tagRECT& dstRect, tagRECT srcRect,
+                            unsigned long flags)
+{
+    GameTime::Get();
+    while (1) {
+        if (dstSurface->Blt(const_cast<RECT*>(&dstRect),
+                g_ddsPrimary,
+                &srcRect, flags, NULL)
+            != DDERR_SURFACELOST) {
+            return;
+        }
+        if (g_ddsPrimary->IsLost() == DDERR_SURFACELOST) {
+            HRESULT result = g_ddsPrimary->Restore();
+            if (result == DDERR_WRONGMODE)
+                DDRestoreFrontBuffer(srcRect);
+            else if (result != DD_OK)
+                DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1ef);
+        }
+        if (dstSurface->IsLost() == DDERR_SURFACELOST) {
+            HRESULT result = DDRestoreSurfaces();
+            if (result != DD_OK)
+                DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
+                              "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1f6);
+        }
+    }
+}
+
 // Every surface-to-surface copy in the game goes through here, and the
 // whole body is three copies of one retry loop: blit, and while DirectDraw
 // answers DDERR_SURFACELOST, restore whatever was lost and blit again. The
@@ -310,30 +347,8 @@ void DDBlit(IDirectDrawSurface* dstSurface, const tagRECT& dstRect,
     }
 
     if (srcSurface == g_ddsPrimary) {
-        RECT region = srcRect;
-        GameTime::Get();
-        while (1) {
-            if (dstSurface->Blt(const_cast<RECT*>(&dstRect),
-                    g_ddsPrimary,
-                    &region, flags, NULL)
-                != DDERR_SURFACELOST) {
-                return;
-            }
-            if (g_ddsPrimary->IsLost() == DDERR_SURFACELOST) {
-                HRESULT result = g_ddsPrimary->Restore();
-                if (result == DDERR_WRONGMODE)
-                    DDRestoreFrontBuffer(region);
-                else if (result != DD_OK)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                                  "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1ef);
-            }
-            if (dstSurface->IsLost() == DDERR_SURFACELOST) {
-                HRESULT result = DDRestoreSurfaces();
-                if (result != DD_OK)
-                    DDSD(result, DATA_COMPGEN(0x0068c87c, wingraphSourceFile,
-                                  "C:\\Dev\\Heroes 3 Exp 2\\Game\\WINGRAPH.CPP"), 0x1f6);
-            }
-        }
+        DDBlitFromFront(dstSurface, dstRect, srcRect, flags);
+        return;
     }
 
     GameTime::Get();
