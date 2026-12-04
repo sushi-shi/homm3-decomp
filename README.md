@@ -137,24 +137,25 @@ Source constructs a reconstruction introduces and the original probably did not 
 
 |  | Category | Open | Lane | What closes it | Record |
 | --- | --- | ---: | --- | --- | --- |
-| [ ] | Casts | 3,126 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
+| [ ] | Casts | 3,130 | C2: enum, reinterpret; D: record | every written named cast, until it has a verdict (needed at an ABI boundary, or the real type replaces it) | [casts](docs/cleanup/casts.md) |
 | [ ] | Unions | 12 / 18 | D | union definitions; a member-resolution census per union, and no avoidable alternate views | [unions](docs/cleanup/unions.md) |
 | [ ] | gotos | 36 | C2 | goto statements, each justified against retail's CFG; no address-derived labels | [goto-audit](docs/reconstruction/goto-audit.md) |
-| [ ] | Placeholder and padding members | 129 / 184 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `reserved*` declarations: name them from their readers or record why they are unused | [members](docs/cleanup/members.md) |
+| [ ] | Placeholder and padding members | 1 / 95 | D | `m_unknown*`, `m_unk*`, `m_field*`, `m_pad*`, `reserved*` declarations: name them from their readers or record why they are unused | [members](docs/cleanup/members.md) |
 | [ ] | Placeholder names | 4 | C2 | other unknown-role, ordinal and address-derived identifiers (distinct names) | [naming-ownership](docs/cleanup/naming-ownership.md) |
-| [ ] | Project-named globals | 790 | N | distinct `g_` names: a Dreamcast/Loki spelling where a native reference proves one (docs/reference/original-names.tsv), else a recorded reason | [naming-ownership](docs/cleanup/naming-ownership.md) |
+| [ ] | Project-named globals | 780 | N | distinct `g_` names: a Dreamcast/Loki spelling where a native reference proves one (docs/reference/original-names.tsv), else a recorded reason | [naming-ownership](docs/cleanup/naming-ownership.md) |
 | [ ] | Reused and slot-holder locals | 93 | D | locals with slot-holder or generic names (`temp*`, `tmp*`, `unused*`, `dummy*`, `value2`, ...): split a local reused for unrelated values, name a slot holder by its role | [locals](docs/cleanup/locals.md) |
 | [ ] | Compiler warnings | 1,075 | D | clang uninitialized-read, sequencing, width and sign diagnostics without a triage verdict | [compiler-warnings](docs/cleanup/compiler-warnings.md) |
 | [ ] | Per-TU compiler settings | 23 | D | units on a flag profile other than their image family's base (excluding precompiled headers): an original build setting or a fitting device | [inline-configuration](docs/cleanup/inline-configuration.md) |
 | [ ] | 0/1 `int` functions | 239 | D | integer functions whose every return is 0/1 or a comparison: bool, enum or range candidates (native mangling decides interfaces) | [boolean-types](docs/cleanup/boolean-types.md) |
-| [ ] | Undecided literals | 79 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](docs/cleanup/enums-constants.md) |
+| [ ] | Undecided literals | 99 | C2 | bare literals `homm3 constants --literals` ranks (score >= 2) that are neither named nor kept | [enums-constants](docs/cleanup/enums-constants.md) |
 | [x] | Equal-valued enums | 0 | — | duplicate enum blocks without a reuse/retain decision (config/reviews/enum-reuse.tsv) | [enum-census](docs/cleanup/enum-census.md) |
 | [ ] | Inline-budget devices | 10 | C2 | `HOMM3_RELEASE_VERIFY`, `__forceinline` and inline pragmas: each a recovered invariant or a lever to remove | [inline-configuration](docs/cleanup/inline-configuration.md) |
 | [ ] | MFC inline bodies by hand | 1 | D | AFX*.INL member bodies written out in the editors instead of `CWnd`/`CRect`/`CString`/`CButton` calls | [mfc-inline-helpers](docs/cleanup/mfc-inline-helpers.md) |
 | [x] | SDK macros and constants by hand | 0 / 3 | D | `LOWORD`/`HIWORD`/`MAKELONG`, `HRESULT_CODE`, `DDERR_*`/`DSERR_*`/`DPERR_*`, `WM_*`/`VK_*`/`MB_*` written as numbers | [sdk-constants](docs/cleanup/sdk-constants.md) |
-| [ ] | Bare blocks | 246 | C2 | `{ }` statement blocks with no control statement | [control-flow](docs/cleanup/control-flow.md) |
+| [ ] | Bare blocks | 129 | C2 | `{ }` statement blocks with no control statement | [control-flow](docs/cleanup/control-flow.md) |
 | [ ] | `#if 0` regions | 24 | C2 | disabled source (carcass copies of library instantiations included) | [control-flow](docs/cleanup/control-flow.md) |
-| [ ] | Flagged levers | 45 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](docs/cleanup/levers.md) |
+| [ ] | Flagged levers | 48 | C2 | `FLAGGED FOR CLEANUP` levers accepted for an exact match | [levers](docs/cleanup/levers.md) |
+| [ ] | Compiler expansions written as source | — | K | `homm3 compgen-search` sites of the compiler-shaped kinds (`new` + init, bit guards, vftable stores, `memset(this)`, constructor calls, null-guarded adjusts, `!!`, `_ftol`, EH state locals, `if`+`do`/`while`) outside functions with a FLAGGED FOR CLEANUP note: write the construct | [compiler-expansions](docs/cleanup/compiler-expansions.md) |
 | [ ] | Negative offsets | 14 | D | `[-N]` indexing, pointer steps back and container-of | [address-arithmetic-audit](docs/reconstruction/address-arithmetic-audit.md) |
 | [ ] | `this`-relative arithmetic | 2 | D | pointer arithmetic on `this` | [owner-pointer-audit](docs/reconstruction/owner-pointer-audit.md) |
 | [ ] | Manual varargs | 10 | D | `va_start` users and address-of-argument walks | [varargs](docs/cleanup/varargs.md) |
