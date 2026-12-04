@@ -18,7 +18,7 @@
 // Dreamcast names slider.obj's private left/right modifier latch. Retail's
 // Select stores the message mask here and Deselect consumes and clears it.
 DATA(0x0069fdd4)
-static int g_leftRightSave;
+static int iLeftRightSave;
 
 VA_COMPGEN(0x00596020, 0x21, SCALAR_DELETING_DTOR, slider)
 
@@ -391,7 +391,7 @@ int slider::Select(message* msg, unsigned char dragging)
     msg->codeX = WIDGET_SELECT;
     msg->codeY = id;
     glTimers[GLOBAL_BUTTON_REPEAT_TIMER_SLOT] = GameTime::Get() + 60;
-    g_leftRightSave = msg->qualifier & MESSAGE_MODIFIER_MASK;
+    iLeftRightSave = msg->qualifier & MESSAGE_MODIFIER_MASK;
 
     if (oldState != currentState) {
         oldState = currentState;
@@ -441,8 +441,8 @@ int slider::Deselect(message* msg)
     msg->id = MESSAGE_WIDGET;
     msg->codeY = id;
     msg->codeX = WIDGET_DESELECT;
-    msg->qualifier = g_leftRightSave;
-    g_leftRightSave = 0;
+    msg->qualifier = iLeftRightSave;
+    iLeftRightSave = 0;
 
     if (oldState != currentState) {
         oldState = currentState;
