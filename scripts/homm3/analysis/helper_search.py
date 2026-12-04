@@ -992,7 +992,10 @@ def call_arity(node) -> int:
     return len(node) - 2
 
 
-def helper_arity(function: Function) -> int:
+def helper_arity(function: Function) -> int | None:
+    """Operand count of calls to it; None for a variadic function."""
+    if "..." in function.display:
+        return None
     member = function.method and not function.static and function.kind != "CONSTRUCTOR"
     return len(function.params) + (1 if member else 0)
 
@@ -1006,7 +1009,7 @@ def count_calls(function: Function, helper: Function) -> int:
         node = stack.pop()
         if isinstance(node, tuple):
             if node[0] in ("call", "ctor") and node[1] == target \
-                    and call_arity(node) == arity:
+                    and arity in (None, call_arity(node)):
                 count += 1
             stack.extend(node[2:])
     return count
@@ -1531,7 +1534,8 @@ def find_deficits(functions: list[Function], evidence: "Evidence", *,
                 callee = table.get(target)
                 if callee is None or callee is caller:
                     continue
-                have = ours.get((callee.name, helper_arity(callee)), 0)
+                arity = helper_arity(callee)
+                have = ours.get(callee.name if arity is None else (callee.name, arity), 0)
                 if count <= have:
                     continue
                 rows.append({"caller": caller, "callee": callee, "side": side,
