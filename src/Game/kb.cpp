@@ -1268,9 +1268,11 @@ int oldmain()
                 int currentMap = gpGame->sCampaign.iCurMap;
                 campaignBrief.load();
                 gpGame->sCampaign.applyBriefingChoice(briefingChoice);
-                int playerPos =
-                    campaignBrief.m_scenarios[currentMap]
-                        ->getStartOptions()->getPlayer(briefingChoice);
+                // Mac +0x980 retains the scenario vector's storage call, as
+                // CampaignBriefHandler's getScenario does at Mac 0x67fa4;
+                // with the header accessors 89.05 -> 89.13%.
+                int playerPos = campaignBrief.getScenario(currentMap)
+                                    ->getStartOptionPlayer(briefingChoice);
                 gpGame->player[playerPos].isHuman = 1;
                 gpGame->player[playerPos].isLocal = 1;
                 giThisGamePos = playerPos;
