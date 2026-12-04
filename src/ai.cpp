@@ -318,7 +318,7 @@ bool combatManager::AICheckRetreat()
         return false;
     for (long side = 0; side < 2; side++) {
         combatValue = 0;
-        for (long i = 0; i < 20; i++) {
+        for (long i = 0; i < combatManager::MAX_COMBAT_ARMIES; i++) {
             army* sideArmy = &Armies[side][i];
             if (!sideArmy->IsActive())
                 continue;

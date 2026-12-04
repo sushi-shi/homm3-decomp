@@ -1,6 +1,7 @@
 #ifndef HOMM3_AI_PLAYER_H
 #define HOMM3_AI_PLAYER_H
 
+#include "playercount.h"
 #include "va.h"
 
 #include <vector>
@@ -123,7 +124,7 @@ protected:
 // recalculates the recipient's demand through this array before giving
 // resources to another computer player. Defined in ai_player.cpp.
 DATA(0x00692950)
-extern type_AI_player AI_player[8];
+extern type_AI_player AI_player[kNumPlayers];
 
 // Dreamcast records this exact 12-byte value object, and retail's
 // constructor at 0x4286b0 writes the same four fields at 0/4/8/10.

@@ -2,6 +2,7 @@
 #ifndef HOMM3_SAVEGAME_H
 #define HOMM3_SAVEGAME_H
 
+#include "playercount.h"
 #include "gzfile.h"
 
 // Retail .bss 0x699274. game::SaveGame formats it into "%s.GM%d" for an
@@ -12,6 +13,6 @@ extern int giNumHumanPlayers;
 
 // Retail 0x69fda4: saved human-player flags shared by game::Load and the
 // selection window's saved-game and lobby slot restoration.
-extern int g_wasHuman[8];
+extern int g_wasHuman[kNumPlayers];
 
 #endif  /* HOMM3_SAVEGAME_H */

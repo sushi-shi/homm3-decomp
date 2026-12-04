@@ -130,7 +130,7 @@ DATA(0x00675be8) const char* g_campaignVideoSounds[101] = { "g1a", "g1b", "g1c",
 // current variable-length CampaignScenarioInfo vector.
 // Pinned Windows 0x63d8c8 and Mac code 0x2a4698 contain the same
 // seven four-entry rows; these are initialized ordinals, not BSS.
-DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[7][4] = {
+DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4] = {
     {0, 0, 0, 0},
     {0, 0, 0, 0},
     {0, 1, 0, 0},
@@ -3084,7 +3084,7 @@ void SCampaign::load(TAbstractFile* infile, int saveVersion)
         memset(bCampaignCompleted, 0, sizeof(bCampaignCompleted));
         // Retail 0x48a406..0x48a41f copies 4+2+1 bytes: only the seven
         // built-in campaigns are promoted from the legacy eight-slot array.
-        memcpy(bCampaignCompleted, saved.m_campaignCompleted, 7);
+        memcpy(bCampaignCompleted, saved.m_campaignCompleted, CAMPAIGN_AB);
 
         m_mapScores.resize(saved.m_numScenarios);
         for (i = 0; i < saved.m_numScenarios; ++i) {

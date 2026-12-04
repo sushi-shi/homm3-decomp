@@ -673,7 +673,7 @@ TBottomViewTown::TBottomViewTown(heroWindow* parent)
 
     if (which->HasBuilding(MARKETPLACE_SILO_ID, true)) {
         int* income = which->get_silo_income();
-        EGameResource resource[3];
+        EGameResource resource[BOTTOM_VIEW_SILO_TWO_RESOURCES + 1];
         int found = 0;
         for (resource[0] = WOOD; resource[0] <= GOLD;
              resource[0] = static_cast<EGameResource>(resource[0] + 1) /* HOMM3_ENUM_CAST_REVISION_BOUNDARY */) {

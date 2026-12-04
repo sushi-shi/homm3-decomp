@@ -80,7 +80,7 @@ DATA(0x006972b8) int gbGameOver = 0;
 DATA(0x0069ccb0) playerData* gpCurPlayer;
 DATA(0x0069cca8) int giCurPlayer;
 
-DATA(0x0069fbf8) int ArtifactGoldResource[8];
+DATA(0x0069fbf8) int ArtifactGoldResource[kNumPlayers];
 DATA(0x0069fb24) THeroID playerHeroFaces[8];
 
 // randtvrn.txt itself, kept alive because cRandomTavernText points into it.
@@ -2867,7 +2867,7 @@ int game::Load(TAbstractFile* infile)
     if (count < mapExtraSize * sizeof(unsigned short))
         return -1;
 
-    int poolCount = saved.version >= 32 ? 8 : 3;
+    int poolCount = saved.version >= 32 ? MONOLITH_POOL_COUNT : LEGACY_MONOLITH_POOL_COUNT;
     for (i = 0; i < poolCount; ++i)
         load_vector(infile, two_way_liths[i]);
     for (i = 0; i < poolCount; ++i)
@@ -3176,11 +3176,11 @@ int game::Save(TAbstractFile* outfile)
     // Keep the canonical pool writers; retail retains all seven calls.
     // Only the two lith loops test the result: the last five writes are
     // unchecked.
-    for (i = 0; i < 8; ++i) {
+    for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         if (!save_vector(outfile, two_way_liths[i]))
             return -1;
     }
-    for (i = 0; i < 8; ++i) {
+    for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         if (!save_vector(outfile, lith_exits[i]))
             return -1;
     }
@@ -3359,7 +3359,7 @@ int game::LoadGame(const char* filename, int bIsOrigData, int bIsQuickLoad)
             buf, DATA_COMPGEN(0x00677d6c, gzReadMode, "rb"));
 
         int i;
-        for (i = 0; i < 8; ++i) {
+        for (i = 0; i < MONOLITH_POOL_COUNT; ++i) {
             two_way_liths[i].clear();
             lith_exits[i].clear();
         }
@@ -5158,7 +5158,7 @@ bool game::LoadMap(TAbstractFile* mapFile)
         readMapHeroSetups(mapFile, sMapHeader.iVersion);
     }
 
-    for (long i = 0; i < 8; ++i) {
+    for (long i = 0; i < MONOLITH_POOL_COUNT; ++i) {
         two_way_liths[i].clear();
         lith_exits[i].clear();
     }

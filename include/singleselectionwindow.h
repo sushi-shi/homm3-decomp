@@ -719,12 +719,12 @@ public:
     // random), "Computer Only Players" (0..7, random), "Computer Only Teams"
     // (0..6, random), "Water Content" and "Monster Strength"; the window
     // handler stores each into the matching m_randomMapOptions count.
-    button* m_humanPlayerButtons[9];  // 0x18c0, ids 0x11f..0x127
-    button* m_humanTeamButtons[9];  // 0x18e4, ids 0x129..0x131
-    button* m_computerPlayerButtons[9];  // 0x1908, ids 0x133..0x13b
-    button* m_computerTeamButtons[8];  // 0x192c, ids 0x13d..0x144
-    button* m_waterContentButtons[4];  // 0x194c, ids 0x146..0x149
-    button* m_monsterStrengthButtons[4];  // 0x195c, ids 0x14b..0x14e
+    button* m_humanPlayerButtons[SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST + 1];  // 0x18c0, ids 0x11f..0x127
+    button* m_humanTeamButtons[SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST + 1];  // 0x18e4, ids 0x129..0x131
+    button* m_computerPlayerButtons[SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST + 1];  // 0x1908, ids 0x133..0x13b
+    button* m_computerTeamButtons[SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST + 1];  // 0x192c, ids 0x13d..0x144
+    button* m_waterContentButtons[SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST + 1];  // 0x194c, ids 0x146..0x149
+    button* m_monsterStrengthButtons[SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST + 1];  // 0x195c, ids 0x14b..0x14e
 
 public:
     // Retail-only tail member (no DC counterpart - DC's roster ends at

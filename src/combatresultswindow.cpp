@@ -133,8 +133,8 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
 
     long amount;
     TCreatureType type;
-    int deadArmyTypes[2][20];
-    int deadArmyNumTroops[2][20];
+    int deadArmyTypes[2][combatManager::MAX_COMBAT_ARMIES];
+    int deadArmyNumTroops[2][combatManager::MAX_COMBAT_ARMIES];
 
     // The hero whose result the window narrates.
     const hero* const myHero = my_side == 0 ? attacker : defender;
@@ -173,7 +173,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         amount = 0;
         type = TCreatureType(0);
         int numMons = 0;
-        for (int slot = 0; slot < 20; slot++) {
+        for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             army& stack = gpCombatManager->Armies[0][slot];
             if (stack.armyType != eCreatureNone &&
                     stack.armyType != eCreatureArrowTower) {
@@ -214,7 +214,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
         amount = 0;
         type = TCreatureType(0);
         int numMons = 0;
-        for (int slot = 0; slot < 20; slot++) {
+        for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             army& stack = gpCombatManager->Armies[1][slot];
             if (stack.armyType != eCreatureNone &&
                     stack.armyType != eCreatureArrowTower) {
@@ -342,7 +342,7 @@ TCombatResultsWindow::TCombatResultsWindow(const hero* attacker,
     // BACKGROUND_ID rather than one of the Dreamcast-only LOSS ids.
     for (int side = 0; side < 2; side++) {
         ttlDeadArmies[side] = 0;
-        for (int slot = 0; slot < 20; slot++) {
+        for (int slot = 0; slot < combatManager::MAX_COMBAT_ARMIES; slot++) {
             type = gpCombatManager->Armies[side][slot].armyType;
             amount = gpCombatManager->Armies[side][slot].origNumTroops
                 - gpCombatManager->Armies[side][slot].numTroops;

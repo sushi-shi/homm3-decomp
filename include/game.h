@@ -1,6 +1,8 @@
 #ifndef HOMM3_GAME_H
 #define HOMM3_GAME_H
 
+#include "keycolor.h"
+#include "playercount.h"
 #include "va.h"
 
 #include <ctype.h>
@@ -33,16 +35,14 @@
 #include "town.h"
 #include "victorylossconditions.h"
 
-// Red through pink: the length of game::players and playerDead, of the map
-// header's per-player tables and of every per-player loop. No Dreamcast
-// enum carries it; the Loki map editor spells the same eight seats
-// kNumPlayers (its asserts and the mangled bitset<8> TPlayerMask), and the
-// map editor's own editor/Player.h declares it again for that program.
-// (NH3API spells it EPlayerColor::MAX_PLAYERS.)
-// Declared here rather than in a new header: adding a file to the include
-// set reschedules advManager::DoCombat.
-enum EPlayerCount {
-    kNumPlayers = 8
+// Both shipyards stop offering boats once this many are allocated.
+enum EBoatConstructionLimit { MAX_BUILT_BOATS = 64 };
+
+// Windows saves starting with version 32 contain all eight monolith pools.
+// Earlier saves carry the three original variants.
+enum EMonolithPoolCount {
+    LEGACY_MONOLITH_POOL_COUNT = 3,
+    MONOLITH_POOL_COUNT = 8
 };
 
 // The one decoded value of game::day shared by events.obj and
@@ -1054,7 +1054,7 @@ public:
 
     // Before normalization (Dreamcast): InfoFlags.
     unsigned char InfoFlags[32];
-    unsigned char GuardFlags[8]; // per EKeyColor (keycolor.h)
+    unsigned char GuardFlags[KEY_COLOR_COUNT];
     unsigned short cartographerMask[3];
     unsigned char cartographerFlags[3];
     // The three cartographerFlags bytes end at +0x4e375; retail places the
@@ -1110,8 +1110,8 @@ public:
     // LITH_TWOWAY cells, lith_exits from LITH_ONEWAY_EXIT cells and
     // whirlpools from WHIRLPOOL cells, storing each cell's pool index in
     // its extra info.
-    std::vector<type_point> two_way_liths[8];  // +0x4e67c
-    std::vector<type_point> lith_exits[8];  // +0x4e6fc
+    std::vector<type_point> two_way_liths[MONOLITH_POOL_COUNT];  // +0x4e67c
+    std::vector<type_point> lith_exits[MONOLITH_POOL_COUNT];  // +0x4e6fc
 
 private:
     std::vector<type_point> whirlpools;  // +0x4e77c

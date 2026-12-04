@@ -1,6 +1,7 @@
 #ifndef HOMM3_SINGLESELECTIONPOPUPS_H
 #define HOMM3_SINGLESELECTIONPOPUPS_H
 
+#include "playercount.h"
 #include "va.h"
 
 #include "dialogbox.h"
@@ -168,7 +169,7 @@ public:
 // [+0x78]).
 class CTeamAlignmentDlg : public CSingleSelPopup {
 public:
-    int teams[8];
+    int teams[kNumPlayers];
     int teamCount;
 
     CTeamAlignmentDlg(bool newGameMode);  // retail 0x5764d0

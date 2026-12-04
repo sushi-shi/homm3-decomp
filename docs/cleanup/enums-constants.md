@@ -220,7 +220,7 @@ name of its domain, kept as a number with a row in
 `config/reviews/literals.tsv` (globs over file, context, spelling and
 source line, plus the reason; the tool hides kept literals, `--kept` lists
 them, `--stale-reviews` finds rows that keep nothing), or left open. Start:
-2,114 ranked. Now (lane C2, 2026-12-04): 79 open (all in non-exact functions), 1,865
+2,114 ranked. At the lane C2 checkpoint: 79 open (all in non-exact functions), 1,865
 kept, 170 replaced by names. Every reviewed file is decided.
 
 Replaced (each object-identical in every unit of every image that compiles
@@ -256,18 +256,32 @@ RMG template and generator layout extents.
 Measured or structural constraints recorded on their rows: `townmgr.h` keeps its
 panorama extents (parsed before town.h, comment beside them); `rmg.h`'s
 232-entry per-object-type members stay numeric because `objnames.h` is not
-visible at every includer; `advmgr.h`'s per-player flags wait for one
-player-count owner visible to h3maped's rmg; `town.h`'s inner extents stay
-numeric because `ETownConstants` follows the class; `castle.h`'s externs
-precede `CASTLE_HALL_SLOT_COUNT`; headers that do not see the owning count
-(`armygrp.h`, `ai_player.h`, `campaignbrief.h`, `campaignmap.h`,
-`mapcell.h`, `puzzlewindow.h`, `savegame.h`, `spelldefs.cpp`, `terrain.h`)
-keep the number with the name in the reason.
+visible at every includer. The town class precedes the enum that owns its
+inner table extents, and the castle externs precede their slot count.
 
-Left open on purpose (79): literals in non-exact functions or functions
-whose CUR is below MAX (rmg 24, townmgr 15, ai_player 7, kb 6, game,
-combatresultswindow and others); the matching lanes own those bodies.
 Lane M's 18 were applied as Dreamcast `combatManager::MAX_COMBAT_ARMIES`
 and `MAX_WALL_LEVELS`; game.cpp's and rmg.cpp's `bitset<129>` became
 `kNumABArtifacts` and ai.cpp's backpack scan `HERO_BACKPACK_CAPACITY`
 (objects identical). Widget ids stay with lane M.
+
+
+### Complete game and shared editor sources, 2026-12-04
+
+The current literal scan has no open sites. Player-count consumers, including
+the map editor and the adventure flag sprites, share `playercount.h`.
+The keymaster flags use `KEY_COLOR_COUNT`. The two monolith pools follow a
+separate eight-colour domain with three variants in old saves. Both shipyards
+compare the same boat count against their construction limit.
+
+The combat results window uses the native army capacity and the moats have
+one entry per battlefield row. The random-map serializer uses its player
+count, original hero count, spell count and the object's mask dimensions.
+The creature animation and trait loaders share spreadsheet section widths.
+The animation sheet ends before the arrow tower. The Complete campaign briefing
+creates and selects the three bonus borders at 232..234, distinct from
+Dreamcast's highlight IDs.
+
+The remaining site-specific numerical decisions are recorded in
+`config/reviews/literals.tsv`. They include AI valuation thresholds, river
+outlet geometry, Bink timing percentages, the campaign stream version that
+introduced the music byte, and the one-fifth mana recovery of Familiars.

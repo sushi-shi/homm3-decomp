@@ -65,10 +65,10 @@
 // Dreamcast's public static members combatManager::moatCell/moat2Cell.
 // cmbtmgr.obj's .rdata opens with them (0x63bce8, 0x63bcf4), before the
 // wall-column table.
-DATA(0x0063bce8) const unsigned char combatManager::moatCell[11] = {
+DATA(0x0063bce8) const unsigned char combatManager::moatCell[COMBAT_GRID_ROW_COUNT] = {
     11, 28, 44, 61, 77, 95, 111, 129, 146, 164, 181
 };
-DATA(0x0063bcf4) const unsigned char combatManager::moat2Cell[11] = {
+DATA(0x0063bcf4) const unsigned char combatManager::moat2Cell[COMBAT_GRID_ROW_COUNT] = {
     10, 27, 43, 60, 76, 94, 110, 128, 145, 163, 180
 };
 // Initial contents recovered from the pinned Complete image, in retail order.

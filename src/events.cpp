@@ -158,7 +158,7 @@ void advManager::DoEventShipyard(NewmapCell* cell, type_point point, unsigned ch
 
     if (boatCell->is_trigger
         && (boatCell->type == BOAT || boatCell->type == HERO
-            || gpGame->GetBoatsBuilt() >= 64)) {
+            || gpGame->GetBoatsBuilt() >= MAX_BUILT_BOATS)) {
         NormalDialog((*GameText)[GENERAL_TEXT_BOAT_BUILD_BLOCKED],
                      NORMAL_DIALOG_DEFAULT, 208, 40, -1, 0, -1, 0, -1, 0,
                      -1, 0);

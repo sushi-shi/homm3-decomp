@@ -2,6 +2,7 @@
 #ifndef HOMM3_EDITOR_PLAYER_H
 #define HOMM3_EDITOR_PLAYER_H
 
+#include "playercount.h"
 #include <bitset>
 
 // TTimedEvent proves TPlayer is an enum (passed by value, compared signed);
@@ -10,10 +11,6 @@
 enum TPlayer {
     ePlayerNone = -1
 };
-
-// An enumerator, not a constant object: Player.cpp and its includers emit
-// no data for it.
-enum { kNumPlayers = 8 };
 
 // One bit per player: Loki's TEditTimedEventGeneralPage constructor prints
 // its parameter as "const TPlayerMask &" and mangles bitset<8, unsigned long>.

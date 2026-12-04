@@ -6945,15 +6945,15 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
 
     x = cellX * 32;
     y = cellY * 32;
-    if (x < 8)
-        x = 8;
-    if (y < 8)
-        y = 8;
-    if (x + width > 600) {
-        x = 600 - width;
+    if (x < ADVENTURE_VIEW_LEFT)
+        x = ADVENTURE_VIEW_LEFT;
+    if (y < ADVENTURE_VIEW_TOP)
+        y = ADVENTURE_VIEW_TOP;
+    if (x + width > ADVENTURE_VIEW_RIGHT) {
+        x = ADVENTURE_VIEW_RIGHT - width;
     }
-    if (y + height > 552) {
-        y = 552 - height;
+    if (y + height > ADVENTURE_VIEW_BOTTOM) {
+        y = ADVENTURE_VIEW_BOTTOM - height;
     }
 
     NormalDialog(gText, NORMAL_DIALOG_POPUP, x, y, -1, 0, -1, 0, -1, 0, -1,

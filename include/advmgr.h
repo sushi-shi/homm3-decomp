@@ -1,6 +1,7 @@
 #ifndef HOMM3_ADVMGR_H
 #define HOMM3_ADVMGR_H
 
+#include "playercount.h"
 #include "va.h"
 
 #include "basemgr.h"
@@ -876,8 +877,8 @@ public:
     CSprite* cursorIcons[18];  // +0x10c, indexed by hero class
     CSprite* boatIcons[3];  // +0x154, indexed by boat type
     CSprite* boatFrothIcons[3];  // +0x160, indexed by boat type
-    CSprite* flagIcons[8];  // +0x16c, indexed by player owner
-    CSprite* boatFlagIcons[3][8];  // +0x18c, [boat type][player owner]
+    CSprite* flagIcons[kNumPlayers];  // +0x16c, indexed by player owner
+    CSprite* boatFlagIcons[3][kNumPlayers];  // +0x18c, [boat type][player owner]
     unsigned char cursorVisible;  // +0x1ec, gates map cursor overlays
     // Dreamcast cursorVisible (+0x1f8) is byte storage; retail retains it at
     // +0x1ec.

@@ -1,4 +1,5 @@
 // 2 functions in link order.
+#include "creaturetablerows.h"
 #include "va.h"
 
 #include <stdlib.h>
@@ -44,73 +45,73 @@ unsigned char InitializeCreatureAnimationTraitsTable()
     int id = 0;
     int row = 2;
     int t;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 6; ++t) {
+    for (t = 0; t < ORIGINAL_NEUTRAL_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 14; ++t) {
+    for (t = 0; t < TOWN_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 13; ++t) {
+    for (t = 0; t < EXPANSION_NEUTRAL_CREATURE_ROWS; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;
     }
     row += 3;
-    for (t = 0; t < 4; ++t) {
+    for (t = 0; t < WAR_MACHINE_ROWS - 1; ++t) {
         InitializeCreatureAnimationTraits(id, sheet->GetRow(row));
         ++id;
         ++row;

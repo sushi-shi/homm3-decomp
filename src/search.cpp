@@ -607,8 +607,9 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
     if (search_type >= const_AI_search) {
         pay_transition_costs = 1;
         if (search_type == const_AI_search) {
+            const int manaReserve = 20;
             if (current_hero->SpellIsAvailable(eSpellDimensionDoor)
-                && current_hero->GetManaCost(eSpellDimensionDoor) + 20
+                && current_hero->GetManaCost(eSpellDimensionDoor) + manaReserve
                        <= current_hero->mana)
                 can_cast_teleport = 1;
 
@@ -619,7 +620,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             } else {
                 can_cast_flight =
                     current_hero->SpellIsAvailable(eSpellFly)
-                    && current_hero->GetManaCost(eSpellFly) + 20
+                    && current_hero->GetManaCost(eSpellFly) + manaReserve
                            <= current_hero->mana;
                 flight_level = current_hero->get_spell_level(eSpellFly);
             }
@@ -629,7 +630,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
             } else {
                 can_cast_water_walk =
                     current_hero->SpellIsAvailable(eSpellWaterWalk)
-                    && current_hero->GetManaCost(eSpellWaterWalk) + 20
+                    && current_hero->GetManaCost(eSpellWaterWalk) + manaReserve
                            <= current_hero->mana;
                 water_walk_level =
                     current_hero->get_spell_level(eSpellWaterWalk);
@@ -664,7 +665,7 @@ void searchArray::SeedPosition(hero* current_hero, type_point start,
 
     gpAdvManager->seedingValid = 1;
     // Both retail builds store 255 in X/Y and -1 in the four-bit Z field.
-    type_point monster(0xff, 0xff, -1);
+    type_point monster(NO_MONSTER_COORDINATE, NO_MONSTER_COORDINATE, -1);
     pathCell cell;
 
     if (!bSeedContinuation) {

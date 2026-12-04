@@ -221,6 +221,7 @@ public:
         GUILD_COUNT_2 = 2,
         GUILD_COUNT_3 = 3,
         GUILD_COUNT_4 = 4,
+        GUILD_COUNT_5 = 5,
         GUILD_PLAYER_COLUMNS = 8
     };
     // The DC field list's nested enum (LF_ENUM 0x71A1, 85 enumerators),

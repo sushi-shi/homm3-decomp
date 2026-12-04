@@ -1,6 +1,7 @@
 #ifndef HOMM3_MAPCELL_H
 #define HOMM3_MAPCELL_H
 
+#include "playercount.h"
 #include "va.h"
 #include "objectmask.h"
 
@@ -1292,7 +1293,7 @@ VA(0x00529690, 0x33)  // hd-crossbuild + anchor-callee x3
 DC_ADDRESS(0x01fa40, 0x40)
 inline bool ExtraInfoUnion::PlayerKnowsCell(short player) const
 {
-    if (player < 0 || player >= 8)
+    if (player < 0 || player >= kNumPlayers)
         return false;
     return (m_cellVisitedInfo.m_visited & (1 << player)) != 0;
 }

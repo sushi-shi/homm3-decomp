@@ -1,6 +1,7 @@
 #ifndef HOMM3_SCENARIOINFO_H
 #define HOMM3_SCENARIOINFO_H
 
+#include "playercount.h"
 #include "advmgr_popup.h"
 
 class CSprite;
@@ -33,8 +34,8 @@ public:
     CSprite* LossIcon;                 // +0x64
     CSprite* TownPix;                  // +0x68
     CSprite* bonusSprite;              // +0x6c
-    Bitmap816* Panels[8];              // +0x70
-    Bitmap816* Flags[8];               // +0x90
+    Bitmap816* Panels[kNumPlayers];              // +0x70
+    Bitmap816* Flags[kNumPlayers];               // +0x90
     CSprite* heroSpecificAbility;      // +0xb0
 
     CScenarioInfoDlg();

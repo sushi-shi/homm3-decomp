@@ -2537,7 +2537,7 @@ TSingleSelectionWindow::TSingleSelectionWindow(int gameMode)
 
     SetHelpText(gSingleSelectionHelp + 4, 104, 345, false);
     for (i = 0; i < kNumPlayers; ++i) {
-        ArtifactGoldResource[i] = 3;
+        ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
         playerHeroFaces[i] = eHeroNone;
     }
 
@@ -2792,7 +2792,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
     m_humanPlayerButtons[8] = new button(
         326, 153, 55, 32, 0x127, "RanRand.def", 0, 1, false, 0, 2);
     int i;
-    for (i = 0; i < 9; ++i) {
+    for (i = 0; i <= SSW_RANDOM_MAP_HUMANS_ANY - SSW_RANDOM_MAP_HUMANS_FIRST; ++i) {
         m_humanPlayerButtons[i]->setHighlightFrame(2);
         m_humanPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanPlayerButtons[i]);
@@ -2819,7 +2819,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         294, 219, 30, 32, 0x130, "RanNum7.def", 0, 1, false, 0, 2);
     m_humanTeamButtons[8] = new button(
         326, 219, 55, 32, 0x131, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < 9; ++i) {
+    for (i = 0; i <= SSW_RANDOM_MAP_HUMAN_TEAMS_ANY - SSW_RANDOM_MAP_HUMAN_TEAMS_FIRST; ++i) {
         m_humanTeamButtons[i]->setHighlightFrame(2);
         m_humanTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_humanTeamButtons[i]);
@@ -2846,7 +2846,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         294, 285, 30, 32, 0x13a, "RanNum7.def", 0, 1, false, 0, 2);
     m_computerPlayerButtons[8] = new button(
         326, 285, 55, 32, 0x13b, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < 9; ++i) {
+    for (i = 0; i <= SSW_RANDOM_MAP_COMPUTERS_ANY - SSW_RANDOM_MAP_COMPUTERS_FIRST; ++i) {
         m_computerPlayerButtons[i]->setHighlightFrame(2);
         m_computerPlayerButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerPlayerButtons[i]);
@@ -2871,7 +2871,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         262, 351, 30, 32, 0x143, "RanNum6.def", 0, 1, false, 0, 2);
     m_computerTeamButtons[7] = new button(
         326, 351, 55, 32, 0x144, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < 8; ++i) {
+    for (i = 0; i <= SSW_RANDOM_MAP_COMPUTER_TEAMS_ANY - SSW_RANDOM_MAP_COMPUTER_TEAMS_FIRST; ++i) {
         m_computerTeamButtons[i]->setHighlightFrame(2);
         m_computerTeamButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_computerTeamButtons[i]);
@@ -2888,7 +2888,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         240, 419, 83, 32, 0x148, "RanIsld.def", 0, 1, false, 0, 2);
     m_waterContentButtons[3] = new button(
         326, 419, 55, 32, 0x149, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i <= SSW_RANDOM_MAP_WATER_LAST - SSW_RANDOM_MAP_WATER_FIRST; ++i) {
         m_waterContentButtons[i]->setHighlightFrame(2);
         m_waterContentButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_waterContentButtons[i]);
@@ -2905,7 +2905,7 @@ void TSingleSelectionWindow::createRandomMapOptionWidgets()
         240, 485, 83, 32, 0x14d, "RanStrg.def", 0, 1, false, 0, 2);
     m_monsterStrengthButtons[3] = new button(
         326, 485, 55, 32, 0x14e, "RanRand.def", 0, 1, false, 0, 2);
-    for (i = 0; i < 4; ++i) {
+    for (i = 0; i <= SSW_RANDOM_MAP_MONSTERS_ANY - SSW_RANDOM_MAP_MONSTERS_FIRST; ++i) {
         m_monsterStrengthButtons[i]->setHighlightFrame(2);
         m_monsterStrengthButtons[i]->set_disabled_frame(1);
         Widgets.push_back(m_monsterStrengthButtons[i]);

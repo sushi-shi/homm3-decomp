@@ -177,7 +177,7 @@ DATA(0x006a7d90)
 TTextResource* g_tavernText;
 
 DATA(0x006a7df8)
-const char* gColors[8];
+const char* gColors[kNumPlayers];
 
 DATA(0x006a7e24)
 const char* cBuildingInfoNeutral[28];
@@ -289,7 +289,7 @@ DATA(0x006a57bc)
 const char* cMoraleInfo[42];
 
 DATA(0x006a5898)
-const char* gOwnedByColor[8];
+const char* gOwnedByColor[kNumPlayers];
 
 DATA(0x006a5bb8)
 const char* gArmySizeNames[9][3];

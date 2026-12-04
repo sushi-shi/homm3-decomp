@@ -5042,7 +5042,7 @@ int townManager::Main(message& msg)
                     gpWindowManager->BroadcastMessage(
                         MESSAGE_WIDGET, widget::WIDGET_SET_STATUS,
                         DIALOG_RETURN_CLOSE, 0x4008);
-                    if (gpGame->GetBoatsBuilt() < 0x40) {
+                    if (gpGame->GetBoatsBuilt() < MAX_BUILT_BOATS) {
                         DoShipyard(currTown->townType);
                         townBank->Update(true, true);
                         if (gpWindowManager->dialogReturn
@@ -6074,7 +6074,7 @@ DC_ADDRESS(0x1793b4, 0x54a)
 MAC_ADDRESS(0x1d35a4, 0x53c)  // arity(ret 0xc, 3 args) + anchor-callee TBuyBuildWindow ctor
 int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
 {
-    int resourceX[7][7] = {
+    int resourceX[NUM_RESOURCES][NUM_RESOURCES] = {
         { 164,   0,   0,   0,   0,   0,   0 },
         { 124, 204,   0,   0,   0,   0,   0 },
         {  84, 164, 244,   0,   0,   0,   0 },
@@ -6083,7 +6083,7 @@ int townManager::BuyBuild(int buildingId, int infoOnly, int bQuickView)
         {  84, 164, 244,  84, 164, 244,   0 },
         { 44, 124, 204, 284,  84, 164, 244 }
     };
-    int resourceY[7][7] = {
+    int resourceY[NUM_RESOURCES][NUM_RESOURCES] = {
         { 340,   0,   0,   0,   0,   0,   0 },
         { 340, 340,   0,   0,   0,   0,   0 },
         { 340, 340, 340,   0,   0,   0,   0 },
@@ -8029,7 +8029,7 @@ DC_ADDRESS(0x180204, 0xeaa)
 MAC_ADDRESS(0x1e1c44, 0x1140)  // order-map(SetupWell 0x5dd390 .. GetCategoryStats 0x5dee70) + anchor-callee(GetNumThievesGuilds/GetLocalPlayerGamePos) + arity(ret 4)
 void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
 {
-    int flagPosX[8][8] = {
+    int flagPosX[kNumPlayers][kNumPlayers] = {
         { 18, 0, 0, 0, 0, 0, 0, 0 },
         { 12, 24, 0, 0, 0, 0, 0, 0 },
         { 6, 18, 30, 0, 0, 0, 0, 0 },
@@ -8039,7 +8039,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         { 0, 12, 24, 36, 6, 18, 30, 0 },
         { 0, 12, 24, 36, 6, 18, 30, 42 }
     };
-    int flagPosY[8][8] = {
+    int flagPosY[kNumPlayers][kNumPlayers] = {
         { 1, 0, 0, 0, 0, 0, 0, 0 },
         { 1, 1, 0, 0, 0, 0, 0, 0 },
         { 1, 1, 1, 0, 0, 0, 0, 0 },
@@ -8058,7 +8058,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         iThievesGuilds = gpGame->GetNumThievesGuilds(gamePos);
 
     int numStats;
-    if (iThievesGuilds >= 5)
+    if (iThievesGuilds >= TTownScreenWindow::GUILD_COUNT_5)
         numStats = 9;
     else if (iThievesGuilds == TTownScreenWindow::GUILD_COUNT_4)
         numStats = 8;
@@ -8076,7 +8076,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
         if (gpGame->playerDead[i])
             numDeadPlayers++;
 
-    for (i = 7 - numDeadPlayers; i < 7; i++)
+    for (i = kNumPlayers - 1 - numDeadPlayers; i < kNumPlayers - 1; i++)
         BroadcastMessage(MESSAGE_WIDGET, widget::WIDGET_CLEAR_STATUS,
                          0x2bc + i, widget::WIDGET_DRAWN);
     for (i = kNumPlayers - numDeadPlayers; i < kNumPlayers; i++) {
@@ -8086,8 +8086,8 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                          0x2bc + i + 0xc8, widget::WIDGET_DRAWN);
     }
 
-    long value[8];
-    signed char index[8];
+    long value[kNumPlayers];
+    signed char index[kNumPlayers];
     for (int category = 0; category < numStats; category++) {
         GetCategoryStats(category, value, index);
         SortStats(value, index);
@@ -8203,7 +8203,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                 font::PRIMARY, column + 30, 2, 0, 8));
             AddWidget(Widgets.back(), -1);
         }
-        if (iThievesGuilds < 3)
+        if (iThievesGuilds < TTownScreenWindow::GUILD_COUNT_3)
             goto nextPlayer;
         strcpy(gText,
                cPersonality[gpGame->player[playerIndex].personality]);
@@ -8213,7 +8213,7 @@ void TThievesGuildWindow::SetupThievesGuild(int iThievesGuilds)
                          "smalfont.fnt"),
             font::PRIMARY, -1, 1, 0, 8));
         AddWidget(Widgets.back(), -1);
-        if (iThievesGuilds < 4)
+        if (iThievesGuilds < TTownScreenWindow::GUILD_COUNT_4)
             goto nextPlayer;
         iBestMonster = -1;
         iBestMonsterValue = 0;

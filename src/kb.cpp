@@ -965,7 +965,7 @@ void ShowCredits()
 }
 
 // E:\gamedcs\kb.cpp:962. Dreamcast proves the menu/helper boundaries,
-// playerSave lifetime, and TTownType alignment[8]; retail fixes the Complete
+// playerSave lifetime, and TTownType alignment[kNumPlayers]; retail fixes the Complete
 // commands and 0x1c04 extent. Its command table at +0x1bc0 sends NEW_GAME
 // to +0x834, LOAD_GAME to +0xb64, and RESTART to +0xddc. Successful new/load
 // helpers skip restart setup: new goes directly to cleanup (+0x142b), load
@@ -1273,7 +1273,7 @@ int oldmain()
             for (int i = 0; i < kNumPlayers; ++i)
                 playerSave[i] = gpGame->player[i];
 
-            TTownType alignment[8];
+            TTownType alignment[kNumPlayers];
             memcpy(alignment, gpGame->sSetup.alignment, sizeof(alignment));
 
             if (gbInCampaign)
@@ -1447,10 +1447,10 @@ int oldmain()
                 }
 
                 int nextCampaign;
-                if (campaign.iCurrentCampaign < 7)
+                if (campaign.iCurrentCampaign < CAMPAIGN_AB)
                     nextCampaign = 0;
                 else
-                    nextCampaign = (campaign.iCurrentCampaign >= 13) + 1;
+                    nextCampaign = (campaign.iCurrentCampaign >= CAMPAIGN_CRAG) + 1;
 
                 if (campaign.CampaignComplete()
                     && giEndSequence
@@ -1594,7 +1594,7 @@ static int DoNewGame()
             strcpy(gpGame->player[0].cName, gConfig.cNetName);
 
             for (int i = 0; i < kNumPlayers; ++i) {
-                ArtifactGoldResource[i] = 3;
+                ArtifactGoldResource[i] = NEW_MAP_BONUS_RANDOM;
                 gpGame->sSetup.startingBonus[i] = 3;
                 gpGame->sSetup.startingHero[i] = -1;
             }

@@ -1,6 +1,7 @@
 #ifndef HOMM3_CAMPAIGNMAP_H
 #define HOMM3_CAMPAIGNMAP_H
 
+#include "playercount.h"
 #include "va.h"
 
 #include "ownership.h"
@@ -15,9 +16,9 @@ struct TCampaignMapTraits {
         const char* m_name;
         int m_offsetX;
         int m_offsetY;
-        const char* m_enabledImageName[8];
-        const char* m_selectedImageName[8];
-        const char* m_conqueredImageName[8];
+        const char* m_enabledImageName[kNumPlayers];
+        const char* m_selectedImageName[kNumPlayers];
+        const char* m_conqueredImageName[kNumPlayers];
     };
 
     const char* m_name;

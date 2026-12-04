@@ -1,3 +1,4 @@
+#include "creaturetablerows.h"
 #include "va.h"
 
 #include <assert.h>
@@ -286,40 +287,40 @@ unsigned char InitializeCreatureTypeTraitsTable()
     int id = 0;
     int row = 2;
     int i;
-    for (; id < 14; id++, row++)
+    for (; id < TOWN_CREATURE_ROWS; id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 14; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 14; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 14; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 14; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 14; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 14; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 14; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 6; i++, id++, row++)
+    for (i = 0; i < ORIGINAL_NEUTRAL_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 14; i++, id++, row++)
+    for (i = 0; i < TOWN_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 13; i++, id++, row++)
+    for (i = 0; i < EXPANSION_NEUTRAL_CREATURE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     row += 3;
-    for (i = 0; i < 5; i++, id++, row++)
+    for (i = 0; i < WAR_MACHINE_ROWS; i++, id++, row++)
         InitializeCreatureTypeTraits(id, traitsSheet->GetRow(row));
     ResourceManager::Dispose(traitsSheet);
     return 1;

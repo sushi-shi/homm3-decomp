@@ -1,6 +1,7 @@
 #ifndef HOMM3_CAMPAIGNBRIEF_H
 #define HOMM3_CAMPAIGNBRIEF_H
 
+#include "playercount.h"
 #include <bitset>
 #include <string>
 #include <vector>
@@ -117,7 +118,7 @@ public:
         // Per-player crossover hero counts: applyCampaignMapHeader copies
         // each player slot's m_defaultPlaceholders here. External
         // initialization uses the setter; scenario queries own the reads.
-        int m_crossoverHeroCounts[8];
+        int m_crossoverHeroCounts[kNumPlayers];
 
     public:
         // Copied from CMapHeaderData; native 0x941e4 uses the same enum-vector
@@ -291,8 +292,8 @@ public:
     // pictures, but 229..231 are the sprite form of the same pictures,
     // 232..234 the selection frames, 235..239 the difficulty buttons,
     // 240 and 241 the difficulty arrows and 242 the caption. The Dreamcast
-    // names at 229..235 do not describe those widgets, so their sites stay
-    // numeric.
+    // names at 229..235 describe the older layout. ECompleteBonusBorderId
+    // describes the borders that AddBonusIcons gives to the Windows choices.
     enum EOtherWidgetIDs {
         BACKGROUND_ID = 100,
         CAMPAIGN_NAME_ID,
@@ -431,6 +432,11 @@ public:
         CAMPAIGN_DESCRIPTION_BUTTON_ID,
         SCENARIO_DESCRIPTION_ID
     };
+    enum ECompleteBonusBorderId {
+        FIRST_BONUS_BORDER_ID = 232,
+        SECOND_BONUS_BORDER_ID,
+        LAST_BONUS_BORDER_ID
+    };
     enum { NWIDGETS = 80 };
 
     unsigned short* zBuffer;
@@ -439,9 +445,9 @@ public:
     CampaignHeaderStruct* m_campaign;
     int m_field68;
     int m_selectedScenario;
-    coloredBorderFrame* m_startBonusBorders[3];
-    bitmapBorder* m_bitmapBonusImages[3];
-    iconWidget* m_spriteBonusImages[3];
+    coloredBorderFrame* m_startBonusBorders[CHOICE_3_ID - CHOICE_1_ID + 1];
+    bitmapBorder* m_bitmapBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
+    iconWidget* m_spriteBonusImages[CHOICE_3_ID - CHOICE_1_ID + 1];
     button* m_difficultyButtons[5];
     type_func_button* m_difficultyDecrButton;
     type_func_button* m_difficultyIncrButton;

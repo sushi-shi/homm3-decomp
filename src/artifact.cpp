@@ -30,14 +30,14 @@ static const int g_artifactSlotColumnBits[kNumArtifactSlots + 1] = {
 };
 
 DATA(0x0063b98c)
-static const int g_disabledArtifacts[3] = {
+static const int g_disabledArtifacts[] = {
     eArtifactDiplomatsSuit,
     eArtifactMiredInNeutrality,
     eArtifactIronfistOfTheOgre
 };
 
 DATA(0x0063b998)
-static const int g_spellGivingArtifacts[9] = {
+static const int g_spellGivingArtifacts[] = {
     eArtifactSpellScroll,
     eArtifactArmageddonsBlade,
     eArtifactSeaCaptainsHat,
@@ -363,13 +363,13 @@ bool InitializeArtifactTraitsTable()
     }
 
     unsigned artifactId;
-    for (artifactId = 0; artifactId < 3; ++artifactId)
+    for (artifactId = 0; artifactId < sizeof(g_disabledArtifacts) / sizeof(g_disabledArtifacts[0]); ++artifactId)
         g_artifactTraitsStorage[g_disabledArtifacts[artifactId]].m_disabled = 1;
-    for (artifactId = 0; artifactId < 9; ++artifactId)
+    for (artifactId = 0; artifactId < sizeof(g_spellGivingArtifacts) / sizeof(g_spellGivingArtifacts[0]); ++artifactId)
         g_artifactTraitsStorage[g_spellGivingArtifacts[artifactId]].m_givesSpells = 1;
 
     int combo;
-    for (combo = 0; combo < 12; ++combo) {
+    for (combo = 0; combo < static_cast<int>(sizeof(g_combinationArtifactTable) / sizeof(g_combinationArtifactTable[0])); ++combo) {
         const TCombinationArtifact& combination =
             g_combinationArtifacts[combo];
         TArtifactTraits& assembled =

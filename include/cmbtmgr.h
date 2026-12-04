@@ -181,6 +181,16 @@ enum ECombatGrid {
     COMBAT_GRID_LAST_COLUMN = COMBAT_GRID_ROW_STRIDE - 1
 };
 
+// Retail's battlefield indexing: eleven rows of seventeen cells, with the
+// first and last column reserved as off-grid borders.
+enum ECombatGridDimensions {
+    // The same geometry cmbtmgr.h's ECombatGrid names.
+    COMBAT_GRID_COLUMN_COUNT = COMBAT_GRID_ROW_STRIDE,
+    COMBAT_GRID_ROW_COUNT = COMBAT_GRID_CELLS / COMBAT_GRID_ROW_STRIDE,
+    COMBAT_GRID_RIGHT_BORDER_COLUMN = COMBAT_GRID_LAST_COLUMN,
+    COMBAT_GRID_HEX_COUNT = COMBAT_GRID_CELLS
+};
+
 // The combat command domain: what a click on a combat hex means, and
 // with it the frame of the combat pointer set that shows it. Dreamcast
 // CodeView publishes the enum as type_combat_cursor (type 0x40fd; each
@@ -331,8 +341,8 @@ public:
     // ?moatCell@combatManager@@2QBEB): the moat column of each row, one hex
     // left of wallCell (0x63bce8), and the Fortress's second ring one hex
     // further left (0x63bcf4).
-    static const unsigned char moatCell[11];
-    static const unsigned char moat2Cell[11];
+    static const unsigned char moatCell[COMBAT_GRID_ROW_COUNT];
+    static const unsigned char moat2Cell[COMBAT_GRID_ROW_COUNT];
 
     // Original public const statics. CombatAreaLimits_Visible has no
     // independently identified Complete storage; ScreenLimits is owned by

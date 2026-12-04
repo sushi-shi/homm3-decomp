@@ -1,6 +1,7 @@
 #ifndef HOMM3_TEXT_H
 #define HOMM3_TEXT_H
 
+#include "playercount.h"
 #include "primaryskill.h"
 #include "town_type.h"
 #include "window.h"
@@ -77,7 +78,7 @@ extern THelpText gSellCreatureWindowHelp[5];
 extern THelpText gUniversityWindowHelp[4];
 extern const char* cLuckInfo[25];
 extern const char* cMoraleInfo[42];
-extern const char* gOwnedByColor[8];
+extern const char* gOwnedByColor[kNumPlayers];
 extern const char* gArmySizeNames[9][3];
 extern const char* cDirections[9];
 extern const char* cRumourTerrainDescriptions[10];
@@ -92,7 +93,7 @@ extern const char* cDifficulty[5];
 extern const char* HandiText[3];
 extern const char* HumanCPU[3];
 extern const char* NewLoadSaveText[3];
-extern const char* gColors[8];
+extern const char* gColors[kNumPlayers];
 // The resource pile (0x4a4be0) strcpy's a resource's own name out of this
 // table and lower-cases its first letter before formatting the pickup line.
 extern const char* gResourceNames[8];

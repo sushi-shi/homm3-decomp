@@ -3605,7 +3605,7 @@ int t_abstract_random_generator::scoreObjectPlacement(
     TObjectType* prototype = properties->m_prototype;
     std::vector<type_object*> affected;
     unsigned char terrainSeen[kNumTerrainTypes];
-    unsigned int marks[10][8];
+    unsigned int marks[OBJECT_MASK_WIDTH + 2][OBJECT_MASK_HEIGHT + 2];
     TRmgMapPosition cell;
     type_object* object;
     int index;
@@ -10322,7 +10322,7 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
 
         mapItem = m_map.getMapItem(position);
         int positionCost = mapItem->m_movement.m_cost;
-        for (direction = 0; direction < 8; direction += 2) {
+        for (direction = 0; direction < RMG_DIRECTION_COUNT; direction += RMG_CARDINAL_DIRECTION_STEP) {
             nextPosition = position + g_rmgDirections[direction];
 
             if (nextPosition.getX() < 0 || nextPosition.getX() >= m_map.getWidth()
@@ -10379,7 +10379,7 @@ void type_random_map_generator::createRiverToOutlet(TRmgMapPosition source)
         &mapAdapter, riverType, TTilePoint(nextPosition.getX(), nextPosition.getY()));
 
     if (mapItem->m_tileData.m_blockedDirections) {
-        for (direction = 0; direction < 4; ++direction) {
+        for (direction = 0; direction < RMG_CARDINAL_DIRECTION_COUNT; ++direction) {
             if (mapItem->m_tileData.m_blockedDirections & (1 << direction))
                 break;
         }
@@ -10703,8 +10703,9 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 #if defined(HOMM3_RMG_HOTFIX)
     // With the name capped at 255 characters, a description fits in 1024.
     char description[1024];
-    if (m_templateName.size() > 255)
-        m_templateName.resize(255);
+    const unsigned int maxTemplateNameLength = 255;
+    if (m_templateName.size() > maxTemplateNameLength)
+        m_templateName.resize(maxTemplateNameLength);
 #else
     // Retail bug: unchecked sprintf/strcat can overflow this buffer.
     char description[500];
@@ -10748,7 +10749,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         break;
     }
 
-    for (int descriptionPlayer = 0; descriptionPlayer < 8;
+    for (int descriptionPlayer = 0; descriptionPlayer < RMG_PLAYER_COUNT;
          ++descriptionPlayer) {
         if (m_fixedHumanPlayers[descriptionPlayer]) {
             strcat(
@@ -10786,10 +10787,10 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
         writeValue<char>(outfile, 0);
     }
 
-    unsigned char canBeHuman[8];
-    unsigned char canBeComputer[8];
-    int legalAlignments[8];
-    TRmgMapPosition mainTowns[8];
+    unsigned char canBeHuman[RMG_PLAYER_COUNT];
+    unsigned char canBeComputer[RMG_PLAYER_COUNT];
+    int legalAlignments[RMG_PLAYER_COUNT];
+    TRmgMapPosition mainTowns[RMG_PLAYER_COUNT];
     memset(canBeHuman, 0, sizeof(canBeHuman));
     memset(canBeComputer, 0, sizeof(canBeComputer));
     memset(legalAlignments, 0, sizeof(legalAlignments));
@@ -10844,7 +10845,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     }
 #endif
 
-    for (int serializedPlayer = 0; serializedPlayer < 8;
+    for (int serializedPlayer = 0; serializedPlayer < RMG_PLAYER_COUNT;
          ++serializedPlayer) {
         writeValue<char>(outfile, canBeHuman[serializedPlayer]);
 
@@ -10941,9 +10942,9 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 
         writePackedBits(outfile, availableHeroes);
     } else {
-        std::bitset<128> availableHeroes;
-        std::transform(m_disabledHeroes, m_disabledHeroes + 128,
-            bitset_iterator<128>(availableHeroes, 0),
+        std::bitset<RMG_ROE_HERO_COUNT> availableHeroes;
+        std::transform(m_disabledHeroes, m_disabledHeroes + RMG_ROE_HERO_COUNT,
+            bitset_iterator<RMG_ROE_HERO_COUNT>(availableHeroes, 0),
             std::logical_not<unsigned char>());
 
         writePackedBits(outfile, availableHeroes);
@@ -10983,7 +10984,7 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     }
 
     if (m_mapVersion >= 2) {
-        writePackedBits(outfile, std::bitset<70>());
+        writePackedBits(outfile, std::bitset<kNumSpells>());
 
         writePackedBits(outfile, std::bitset<kNumSecSkills>());
 
@@ -11126,11 +11127,11 @@ void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
     int bit;
     int x;
     int y;
-    unsigned char mask[6];
+    unsigned char mask[OBJECT_MASK_HEIGHT];
     memset(mask, 0, sizeof(mask));
     bit = 0;
-    for (y = 6; y--;)
-        for (x = 7; x >= 0; --x) {
+    for (y = OBJECT_MASK_HEIGHT; y--;)
+        for (x = OBJECT_MASK_WIDTH - 1; x >= 0; --x) {
             if (prototype->getBCellPassable(x, y))
                 mask[bit / 8] |= 1 << (bit % 8);
             ++bit;
@@ -11138,8 +11139,8 @@ void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
     outfile->write(mask, sizeof(mask));
     memset(mask, 0, sizeof(mask));
     bit = 0;
-    for (y = 6; y--;)
-        for (x = 7; x >= 0; --x) {
+    for (y = OBJECT_MASK_HEIGHT; y--;)
+        for (x = OBJECT_MASK_WIDTH - 1; x >= 0; --x) {
             if (prototype->getBCellTrigger(x, y))
                 mask[bit / 8] |= 1 << (bit % 8);
             ++bit;

@@ -279,11 +279,11 @@ void TCampaignBrief::AddBonusIcons()
         font::CENTER_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
     m_startBonusBorders[0] = new coloredBorderFrame(
-        475, 454, 60, 66, 232, gGamePalette->Palette[45], 0x400);
+        475, 454, 60, 66, FIRST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
     m_startBonusBorders[1] = new coloredBorderFrame(
-        543, 454, 60, 66, 233, gGamePalette->Palette[45], 0x400);
+        543, 454, 60, 66, SECOND_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
     m_startBonusBorders[2] = new coloredBorderFrame(
-        611, 454, 60, 66, 234, gGamePalette->Palette[45], 0x400);
+        611, 454, 60, 66, LAST_BONUS_BORDER_ID, gGamePalette->Palette[45], 0x400);
 
     m_bitmapBonusImages[0] = new bitmapBorder(
         476, 455, 58, 64, CHOICE_1_ID, NULL, 0x800);
@@ -530,7 +530,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     : heroWindow(0, 0, WINDOW_SCREEN_WIDTH, WINDOW_SCREEN_HEIGHT, 0)
 {
     ResourceManager::del_Spr_from_Cache();
-    unsigned char bitMask[32];
+    unsigned char bitMask[MAP_SELECTED_32_ID - MAP_SELECTED_1_ID + 1];
     int numPreReqs;
     int mx;
     int my;
@@ -745,7 +745,7 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
                     font::WHITE, 100,
                     font::RIGHT_JUSTIFIED | font::VERT_CENTER_JUSTIFIED, 0, 8));
 
-    for (int flagIndex = 0; flagIndex < 8; ++flagIndex) {
+    for (int flagIndex = 0; flagIndex < kNumPlayers; ++flagIndex) {
         widget* flag = new iconWidget(
             526 + flagIndex * 15, 406, 15, 20,
             ALLY_FLAG1_ID + flagIndex,
@@ -783,8 +783,8 @@ TCampaignBrief::TCampaignBrief(bool newCampaign, bool bViewFromGame)
     m_campaign->startMusic();
 
     if (bViewFromGame) {
-        for (int buttonIndex = 0; buttonIndex < 3; ++buttonIndex) {
-            w = GetWidget(232 + buttonIndex);
+        for (int buttonIndex = 0; buttonIndex <= LAST_BONUS_BORDER_ID - FIRST_BONUS_BORDER_ID; ++buttonIndex) {
+            w = GetWidget(FIRST_BONUS_BORDER_ID + buttonIndex);
             // DC 970 calls widget::set_visible here.
             if (w)
                 w->set_visible(buttonIndex == gpGame->sCampaign.briefing_choice);
@@ -1131,7 +1131,7 @@ static int CampaignBriefHandler(message& msg)
         brief->m_campaign->loadScenario(selected, &mapHeader);
         gpGame->ResetGame(difficulty, selected, &mapHeader);
         gpGame->sCampaign.applyBriefingChoice(choice);
-        memset(ArtifactGoldResource, 3, sizeof(ArtifactGoldResource));
+        memset(ArtifactGoldResource, NEW_MAP_BONUS_RANDOM, sizeof(ArtifactGoldResource));
         IncProgressBar(true);
 
         int gamePos = brief->m_campaign->getScenario(selected)

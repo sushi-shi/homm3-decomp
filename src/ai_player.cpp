@@ -574,7 +574,7 @@ void type_AI_player::calculate_demand()
     // sum back to integer before the next resource, then divide by five.
     int resourceTotal = 0;
     int averageResource;
-    for (averageResource = 0; averageResource < 6; averageResource++)
+    for (averageResource = 0; averageResource < GOLD; averageResource++)
         resourceTotal = resourceTotal + resource_value[averageResource];
     player->ai.average_resource_value = resourceTotal / 5;
 }
@@ -4409,7 +4409,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
             && gpGame->GetHero(mapCell->extraInfo)->playerOwner == playerId) {
             cell->barrier_value = destination.value;
         } else if (cell->barrier_value < 0
-                   && cell->monster.x < 255) {
+                   && cell->monster.x < NO_MONSTER_COORDINATE) {
             monsterCell = search_array.get_cell(cell->monster, false);
             if (monsterCell->visited) {
                 monsters.push_back(monsterCell);
@@ -4437,7 +4437,7 @@ static long value_of_hiring(town* current_town, hero* candidate,
             if (cell->visited) {
                 ++heroesTouched;
                 long value = cell->barrier_value;
-                if (cell->monster.x < 255) {
+                if (cell->monster.x < NO_MONSTER_COORDINATE) {
                     monsterCell = search_array.get_cell(cell->monster, false);
                     if (monsterCell->barrier_value < 0)
                         value += monsterCell->barrier_value;

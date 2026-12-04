@@ -11,6 +11,7 @@
 #ifndef HOMM3_REMOTEDLG_H
 #define HOMM3_REMOTEDLG_H
 
+#include "playercount.h"
 #include "armygrp.h"
 #include "bitmap16.h"
 #include "dialogbox.h"
@@ -98,7 +99,7 @@ public:
     bool AllPlayersReady();
 
 protected:
-    unsigned char playerReady[8];  // +0x90
+    unsigned char playerReady[kNumPlayers];  // +0x90
 
     int OnPlayerDrop(CNetMsg* pNetMsg, message& msg);
 };
