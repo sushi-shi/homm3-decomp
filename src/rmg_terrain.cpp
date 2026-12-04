@@ -491,7 +491,7 @@ VA_COMPGEN(0x005b3da0, 0x16, STATIC_CTOR, g_rmgRockRule)
 VA_COMPGEN(0x005b3dc0, 0x0a, STATIC_DTOR, g_rmgRockRule)
 
 DATA(0x00642bd8)
-TTerrainTypeTraits* const g_rmgTerrainRules[10] = {
+TTerrainTypeTraits* const g_rmgTerrainRules[kNumTerrainTypes] = {
     &g_rmgDirtRule, &g_rmgSandRule, &g_rmgGrassRule, &g_rmgSnowRule,
     &g_rmgSwampRule, &g_rmgRoughRule, &g_rmgSubterraneanRule,
     &g_rmgLavaRule, &g_rmgWaterRule, &g_rmgRockRule

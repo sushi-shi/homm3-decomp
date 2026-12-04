@@ -543,7 +543,7 @@ DATA(0x00682438) int g_rmgGuardScaleHigh[RMG_GUARD_STRENGTH_COUNT] = {0, 2, 3, 4
 // scan is retained in the caller as retail code: it draws from all four
 // entries, so the terminator and the fill (Castle's value) are candidates too.
 DATA(0x00682450)
-int g_rmgTerrainTownChoices[9][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
+int g_rmgTerrainTownChoices[kNumTownTypes][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
     {TOWN_CASTLE, TOWN_RAMPART, TOWN_NECROPOLIS, eTownNeutral},   // dirt
     {TOWN_STRONGHOLD, eTownNeutral, 0, 0},                        // sand
     {TOWN_CASTLE, TOWN_RAMPART, eTownNeutral, 0},                 // grass
@@ -559,7 +559,7 @@ int g_rmgTerrainTownChoices[9][RMG_TERRAIN_TOWN_CHOICE_COUNT] = {
 // RMG table, not armygrp's native-terrain table at 0x643698. Role-derived
 // name: no Dreamcast RMG compiland or original global spelling exists.
 DATA(0x006408C8)
-static const int g_rmgTownNativeTerrains[9] = {
+static const int g_rmgTownNativeTerrains[kNumTownTypes] = {
     eTerrainGrass, eTerrainGrass, eTerrainSnow, eTerrainLava, eTerrainDirt,
     eTerrainDirt, eTerrainRough, eTerrainSwamp, eTerrainGrass
 };
@@ -628,7 +628,7 @@ static const char* g_rmgWaterNames[3] = {
 };
 
 DATA(0x0068270C)
-static const char* g_rmgPlayerNames[8] = {
+static const char* g_rmgPlayerNames[RMG_PLAYER_COUNT] = {
     DATA_COMPGEN(0x006827D8, rmgPlayerRed, "red"),
     DATA_COMPGEN(0x006827D0, rmgPlayerBlue, "blue"),
     DATA_COMPGEN(0x006827CC, rmgPlayerTan, "tan"),
@@ -640,7 +640,7 @@ static const char* g_rmgPlayerNames[8] = {
 };
 
 DATA(0x0068272C)
-static const char* g_rmgTownNames[9] = {
+static const char* g_rmgTownNames[kNumTownTypes] = {
     DATA_COMPGEN(0x0068279C, rmgTownCastle, "castle"),
     DATA_COMPGEN(0x00682794, rmgTownRampart, "rampart"),
     DATA_COMPGEN(0x0068278C, rmgTownTower, "tower"),

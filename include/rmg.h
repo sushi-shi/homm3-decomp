@@ -583,7 +583,7 @@ struct TRmgTemplateZone {
     int m_townPlacement[8];
     // Template column 22: preserve zone alignment for neutral towns.
     unsigned char m_neutralTownsMatchZone; // +0x40, provisional retail role
-    unsigned char m_allowedTowns[9];    // +0x41
+    unsigned char m_allowedTowns[kNumTownTypes];    // +0x41
     int m_mineCounts[7];
     int m_mineDensities[7];
     // chooseTerrain 0x532ab0 uses this template byte to prefer the aligned
@@ -875,7 +875,7 @@ struct TRmgBorderConnection {
 // These are Complete-only role names; no Dreamcast RMG records survive.
 struct TRmgObjectPlacementRule {
     int m_index;                         // +0x00
-    int m_terrainScores[10];             // +0x04
+    int m_terrainScores[kNumTerrainTypes];             // +0x04
     std::vector<int> m_adjacentScores;    // +0x2c
     std::vector<int> m_blockedScores;     // +0x3c
 };
@@ -1042,7 +1042,7 @@ SIZE(type_resource_lump, 0x1c);
 class type_black_box : public type_object {
 public:
     int m_experience;                  // +0x1c
-    int m_resources[7];                // +0x20, gold at +0x38
+    int m_resources[NUM_RESOURCES];                // +0x20, gold at +0x38
     int m_creatureType;                // +0x3c, -1 means no creature reward
     int m_creatureCount;               // +0x40
     std::vector<int> m_spells;         // +0x44
@@ -1924,7 +1924,7 @@ public:
     // 0x549bae clears nine alignment counts; 0x549be0..0x549c05 counts
     // zones with a primary town, both by their alignment (+4) and in the total.
     int m_primaryTownZoneCount;                        // +0x0f60
-    int m_primaryTownZoneCountsByAlignment[9];          // +0x0f64
+    int m_primaryTownZoneCountsByAlignment[kNumTownTypes];          // +0x0f64
     unsigned char m_disabledHeroes[kNumHeroes];               // +0x0f88
     // Role-derived names; original spellings unknown.
     // Ctor 0x537cc6 clears 144 bytes. Quest selection 0x54b490 excludes
