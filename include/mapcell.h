@@ -882,45 +882,10 @@ public:
     // Dreamcast gives RoadSet/RoadIndex eight bits each in the unit at +8,
     // then starts cellFlags at +0xc. NH3API confirms that +0xa and +0xb are
     // unused. Retain the retail-proven int allocation unit.
-    // +0x0c is the DC's cellFlags word. find_magus_hut_value tests bit
-    // 12 of it (`test byte ptr [cell + 0xd], 0x10`); the DC's flag list
-    // for this word has is_trigger thirteenth, so that is the name used
-    // here - provisional, the bit ORDER is inferred from listing order.
-    // Bit 6 is `Passable`, the seventh name on the same DC list, and
-    // CalcTerrainCost (0x4b1740) corroborates the position
-    // independently: it only lets a flier take min(ground cost, flight
-    // cost) on a tile whose bit 6 is set (`test byte [cell+0xc],
-    // 0x40`) and charges the flat flight cost everywhere else.
-    // NOT SLICED OUT: splitting this one bitfield into three named members
-    // (`flags_00_05:6 / Passable:1 / flags_07_11:5`) changes initialize.obj's
-    // initialize_game_data - the include-set sensitivity reaches the MEMBER
-    // population of this header's types, not only the count of type
-    // definitions. findpath spells the test `cell->flags_00_11 & 0x40`
-    // instead, which compiles to retail's `test byte ptr [cell+0xc], 0x40`.
-    // Retail check_shipyard_square reads this field as a whole word
-    // (`mov si, word ptr [cell+0xc]`), and get_special_terrain tests it
-    // with `test word ptr [cell+0xc], 0x1000`. Both use the canonical
-    // cellFlags overlay below.
+    // Dreamcast CodeView record 0x6174 puts cellFlags and all thirteen
+    // named bits at +0x0c. Retail reads the word in check_shipyard_square
+    // and updates individual bits in readMapLayer.
     union {
-        struct {
-            unsigned short m_flags0011 : 12;
-            unsigned short is_trigger : 1;
-            unsigned short m_flags1315 : 3;
-        };
-        // readMapLayer needs the low ten bits as individual declarators: it
-        // writes the six map-format flip flags ONE BIT AT A TIME (VC6 merges
-        // them into a single word RMW that preserves bits 6..15), and then
-        // sets Passable / IsBlocked / IsBeachBorder / Animated as separate
-        // single-bit stores - `or byte ptr [cell+0xd], 0x2` for
-        // IsBeachBorder is a 1-bit field write, not a word mask.
-
-        // The bit POSITIONS are stated Dreamcast evidence, not inferred from
-        // listing order: the CodeView LF_BITFIELD records 0x3E16..0x3E22
-        // each carry an explicit `starting position` (0, 1, ... 12), which
-        // retires the "bit ORDER is inferred from listing order" caveat
-        // above for the twelve bits named here. MoveHero's inlined
-        // mark_shipyards/clear_shipyards pair reaches bit 11 directly, so
-        // the DC `can_build_ship` name is now admitted as well.
         struct {
             unsigned short GroundFlippedHorizontal : 1;
             unsigned short GroundFlippedVertical : 1;
@@ -934,7 +899,7 @@ public:
             unsigned short IsBeachBorder : 1;
             unsigned short unused_bit : 1;
             unsigned short can_build_ship : 1;
-            unsigned short m_flags1215 : 4;
+            unsigned short is_trigger : 1;
         };
         unsigned short cellFlags;
     };
@@ -952,29 +917,15 @@ public:
         // Dreamcast objectIndex / ObjectIndex: the two spellings denoted the
         // same unsigned word, not alternative representations.
         unsigned short ObjectIndex;
-        union {
-            unsigned char m_offsets;
-            struct {
-                signed char CellX : 4;
-                signed char CellY : 4;
-            };
-        };
-        signed char m_layer;
+        signed char CellX : 4;
+        signed char CellY : 4;
+        char Height;
 
         CObject* get_object() const;
     };
     std::vector<TObjectCell> ObjectCellList;
-    // loadMapLayer stores the serialized object type as a FULL DWORD: the
-    // stream carries two bytes and retail widens them into all four of
-    // +0x1e..+0x21 (`mov ecx, dword; and ecx, 0xffff; mov dword [cell+0x1e],
-    // ecx`). Spelled as an overlay of the same proven field rather than a
-    // cast into the enum domain - the cellFlags word above is modelled the
-    // same way and for the same reason, and a cast here would be the tree's
-    // first cast into an enum.
-    union {
-        TAdventureObjectType type;  // +0x1e
-        unsigned long m_typeValue;
-    };
+    // loadMapLayer widens the serialized unsigned short into this enum.
+    TAdventureObjectType type;  // +0x1e
     short objectIndex;  // +0x22
     short object_type_index;  // +0x24
 
@@ -992,9 +943,7 @@ public:
         RiverIndex = 0;
         RoadSet = 0;
         RoadIndex = 0;
-        m_flags0011 = 0;
-        is_trigger = 0;
-        m_flags1315 = 0;
+        cellFlags = 0;
         type = NOTHING;
         objectIndex = -1;
         extraInfo = 0;

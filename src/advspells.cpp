@@ -173,7 +173,7 @@ void advManager::SummonBoat(TSkillMastery level)
         if (x >= 0 && x < MAP_WIDTH && y >= 0
             && y < MAP_HEIGHT) {
             NewmapCell* cell = GetCell(type_point(x, y, who->mapZ));
-            if (cell->m_typeValue == 0 && cell->GroundSet == eTerrainWater) {
+            if (cell->type == NOTHING && cell->GroundSet == eTerrainWater) {
                 foundWater = true;
                 break;
             }

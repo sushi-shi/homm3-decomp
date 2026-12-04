@@ -6164,7 +6164,7 @@ bool hero::can_land() const
         == ((flags & HERO_FLAG_IN_BOAT) == 0)) {
         return false;
     }
-    if (!(cell->m_flags0011 & 0x40))
+    if (!cell->Passable)
         return false;
     if (cell->is_trigger && akAdvObjectTypeTraits[cell->type].m_blocksLanding)
         return false;

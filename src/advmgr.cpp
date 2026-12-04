@@ -3732,7 +3732,7 @@ int advManager::ProcessHover(int mouseX, int mouseY)
                     return 1;
                 }
 
-                if (currCell->m_flags0011 & 0x100) {
+                if (currCell->IsBlocked) {
                     if (currCell->type == TOWN) {
                         currentTown = gpGame->GetTown(
                             currCell->get_trigger_cell()->get_map_extraInfo());
@@ -4607,7 +4607,7 @@ void advManager::DrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
             for (int numObj = 0; numObj < thisCell->ObjectCellList.size();
                  ++numObj) {
                 NewmapCell::TObjectCell* objCell = &thisCell->ObjectCellList[numObj];
-                if (objCell->m_layer == row) {
+                if (objCell->Height == row) {
                     CObjectType* objType = &map->ObjectTypes[
                         map->Objects[objCell->ObjectIndex].TypeID];
                     CSprite* sprite = map->Sprites[
@@ -5357,8 +5357,8 @@ void advManager::DrawGround(int srcX, int srcY, int z, int destX, int destY)
         groundTileset[thisCell->GroundSet]->DrawTile(
             thisCell->GroundIndex, tilex, tiley, tilew, tileh,
             gpWindowManager->screenBitmap, baseX, baseY + 8,
-            thisCell->m_flags0011 & 1,
-            (thisCell->m_flags0011 >> 1) & 1);
+            thisCell->GroundFlippedHorizontal,
+            thisCell->GroundFlippedVertical);
         return;
     }
 

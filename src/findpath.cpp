@@ -191,7 +191,7 @@ int CalcTerrainCost(const NewmapCell* cell, int dir, int pointsLeft,
     if (waterWalking >= 0 && terrain == eTerrainWater)
         cost = magic_costs[waterWalking];
     if (flying >= 0) {
-        if ((cell->m_flags0011 & 0x40) && terrain != eTerrainWater)
+        if (cell->Passable && terrain != eTerrainWater)
             // dc 0x9f034 row 196 calls `min` [dc 0x2da4], the includes.h
             // by-value wrapper, not the const-ref cppMin.
             cost = min(cost, magic_costs[flying]);
@@ -588,7 +588,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
             dest.water_walking = 0;
         }
 
-        if (destCell->m_flags0011 & 0x100) {
+        if (destCell->IsBlocked) {
             dest.can_stop = 0;
             flyingRequired = 1;
         }
@@ -751,7 +751,7 @@ void searchArray::TestPossibleDirections(const hero* current_hero, pathCell& sou
                 continue;
             if (!destCell->is_trigger
                     && ((can_summon_boat && !source.magic_forbidden)
-                        || (destCell->m_flags0011 & 0x800))) {
+                        || destCell->can_build_ship)) {
                 pathCell boatCell = dest;
                 boatCell.in_boat = 1;
                 boatCell.can_stop = 1;

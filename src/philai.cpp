@@ -4020,7 +4020,7 @@ void __cdecl AI_examine_map()
         for (point.x = 0; point.x < MAP_WIDTH; point.x++) {
             for (point.y = 0; point.y < MAP_HEIGHT; point.y++) {
                 NewmapCell* cell = gpGame->get_cell(point);
-                if ((cell->m_flags0011 & 0x40)
+                if (cell->Passable
                         && cell->GroundSet != eTerrainRock) {
                     passableCells++;
                     if (cell->GroundSet == eTerrainWater) {

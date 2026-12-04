@@ -408,7 +408,7 @@ bool NewmapCell::is_diggable() const
 {
     if (GroundSet == eTerrainWater || GroundSet == eTerrainRock)
         return false;
-    if (!(m_flags0011 & 0x40))
+    if (!Passable)
         return false;
 
     TAdventureObjectType object_type = get_map_object();
@@ -1136,7 +1136,7 @@ int NewfullMap::loadMapLayer(TAbstractFile* infile, int size, int layer,
             thisCell->cellFlags = wordValue;
             if (readValue(infile, wordValue) < sizeof(wordValue))
                 return -1;
-            thisCell->m_typeValue = wordValue;
+            thisCell->type = TAdventureObjectType(wordValue);
 
             unsigned short indexValue;
             if (readValue(infile, indexValue)
@@ -4140,10 +4140,10 @@ void NewfullMap::StampObject(NewmapCell* thisCell,
 
     while (position != objectList.begin()) {
         NewmapCell::TObjectCell& nextCellObjInfo = *(position - 1);
-        if (objectCell->m_layer > nextCellObjInfo.m_layer)
+        if (objectCell->Height > nextCellObjInfo.Height)
             break;
 
-        if (objectCell->m_layer == nextCellObjInfo.m_layer) {
+        if (objectCell->Height == nextCellObjInfo.Height) {
             unsigned char mustCover = 0;
             CObject* belowObject = &Objects[nextCellObjInfo.ObjectIndex];
 
@@ -4185,7 +4185,7 @@ void NewfullMap::StampObject(NewmapCell* thisCell,
                     const NewmapCell::TObjectCell* scan = onMapList.begin();
                     while (scan->ObjectIndex != nextCellObjInfo.ObjectIndex)
                         ++scan;
-                    int objOnMapHeight = scan->m_layer;
+                    int objOnMapHeight = scan->Height;
                     if (objOnMapHeight > objBeingPlacedHeight) {
                         mustCover = 1;
                         break;
@@ -4222,11 +4222,11 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
     if (thisCell->GroundSet == eTerrainRock)
         thisCell->IsBlocked = 1;
 
-    thisCell->m_typeValue = NOTHING;
+    thisCell->type = NOTHING;
     thisCell->is_trigger = 0;
     thisCell->Passable = 1;
     if (thisCell->IsBeachBorder && thisCell->GroundSet != eTerrainWater)
-        thisCell->m_typeValue = ANCHOR_POINT;
+        thisCell->type = ANCHOR_POINT;
 
     std::vector<NewmapCell::TObjectCell>::reverse_iterator it;
 
@@ -4246,7 +4246,7 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
         if (objectType->TriggerMask.test(
                 CObjectType::_getBitPos(col, row))) {
             thisCell->object_type_index = it->ObjectIndex;
-            thisCell->m_typeValue = objectType->Type;
+            thisCell->type = objectType->Type;
             thisCell->is_trigger = 1;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
@@ -4265,7 +4265,7 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
             if (!objectType->PassableMask.test(
                     CObjectType::_getBitPos(col, row))) {
                 thisCell->object_type_index = it->ObjectIndex;
-                thisCell->m_typeValue = objectType->Type;
+                thisCell->type = objectType->Type;
                 thisCell->objectIndex = static_cast<short>(objectType->Extra);
                 if (setExtraInfo)
                     thisCell->extraInfo = object->extraInfo;
@@ -4285,7 +4285,7 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
         if (!objectType->PassableMask.test(
                 CObjectType::_getBitPos(col, row))) {
             thisCell->object_type_index = it->ObjectIndex;
-            thisCell->m_typeValue = objectType->Type;
+            thisCell->type = objectType->Type;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
                 thisCell->extraInfo = object->extraInfo;
@@ -4301,7 +4301,7 @@ void NewfullMap::calc_cell_extra(NewmapCell* thisCell, unsigned char setExtraInf
         CObjectType* objectType = &ObjectTypes[object->TypeID];
         if (objectType->Type == TERRAIN_HOLE) {
             thisCell->object_type_index = it->ObjectIndex;
-            thisCell->m_typeValue = objectType->Type;
+            thisCell->type = objectType->Type;
             thisCell->objectIndex = static_cast<short>(objectType->Extra);
             if (setExtraInfo)
                 thisCell->extraInfo = object->extraInfo;
@@ -4389,7 +4389,7 @@ int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
                         CObjectType::_getBitPos(col, row))) {
                     cell->IsBlocked = 0;
                     cell->is_trigger = 0;
-                    cell->m_typeValue = EVENT;
+                    cell->type = EVENT;
                     cell->extraInfo = object->extraInfo;
                 }
                 continue;
@@ -4399,7 +4399,7 @@ int NewfullMap::PlaceObject(int ObjectIndex, unsigned char setExtraInfo)
             objectCell.ObjectIndex = static_cast<unsigned short>(ObjectIndex);
             objectCell.CellX = col;
             objectCell.CellY = row;
-            objectCell.m_layer = heightMap[col][row];
+            objectCell.Height = heightMap[col][row];
             StampObject(cell, &objectCell);
             CalculateCellExtra(cell, setExtraInfo);
         }

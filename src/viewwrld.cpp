@@ -548,7 +548,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                 // DC 614 opens the layer test's arm and 667 closes eleven
                 // scopes: the object body nests under the matching-layer
                 // test (a layer `continue` scores 98.62%).
-                if (objCell->m_layer == row) {
+                if (objCell->Height == row) {
                     CObjectType* objType =
                         &map->ObjectTypes[
                             map->Objects[objCell->ObjectIndex].TypeID];
@@ -1186,8 +1186,8 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 
         groundTileset[thisCell->GroundSet]->DrawTile(
             thisCell->GroundIndex, 0, 0, 32, 32, memoryBuffer, 0, 0,
-            thisCell->m_flags0011 & 1,
-            (thisCell->m_flags0011 >> 1) & 1);
+            thisCell->GroundFlippedHorizontal,
+            thisCell->GroundFlippedVertical);
 
         VWScaleToScreenBuffer(baseX, baseY + 8);
     }

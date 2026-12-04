@@ -2267,7 +2267,7 @@ void PlayerDead(int iWhichPlayer)
             for (x = 0; x < MAP_WIDTH; x++) {
                 NewmapCell* cell = gpGame->worldMap.cell(x, y, level);
 
-                if (cell->is_trigger && cell->m_typeValue == SHIPYARD &&
+                if (cell->is_trigger && cell->type == SHIPYARD &&
                     cell->shipyard_info.owner == iWhichPlayer) {
                     gpGame->ClaimShipyard(
                         type_point(static_cast<short>(x),

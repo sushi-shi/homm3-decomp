@@ -1011,7 +1011,7 @@ void advManager::HandleMapEvent(hero* current_hero, NewmapCell* cell,
     if (cell->extraInfo & 0x80000) {
         cell->cellFlags &= 0xefff;
         cell->extraInfo = 0;
-        cell->m_typeValue = NOTHING;
+        cell->type = NOTHING;
     }
     if (gpGame->sMapHeader.m_victoryCondition.CheckForTotalCreatures())
         CheckEndGame(0);
@@ -2257,7 +2257,7 @@ void advManager::DoEventPrison(hero* current_hero, NewmapCell* cell,
     prisoner->currMobility = prisoner->GetMobility();
     prisoner->maxMobility = prisoner->currMobility;
     cell->is_trigger = 0;
-    cell->m_typeValue = 0;
+    cell->type = NOTHING;
     prisoner->obscure_cell();
 
     FizzleCenter(FIZZLE_SOUND_PICKUP);

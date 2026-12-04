@@ -1302,7 +1302,7 @@ void combatManager::DetermineCombatTerrain()
                     == CRYSTAL
                 || gpGame->GetMine(EventCell->get_map_extraInfo())->is_abandoned)) {
         terrain = eTerrainSubterranean;
-    } else if (EventCell->m_flags0011 & 0x200) {
+    } else if (EventCell->IsBeachBorder) {
         m_magicTerrain = 0;
         terrain = eTerrainSand;
     } else {

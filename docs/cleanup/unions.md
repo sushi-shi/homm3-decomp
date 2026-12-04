@@ -36,6 +36,8 @@ or the one real type when every use agrees.
 | `swapmgr.cpp` rollover text | local `{char*; int m_payload}` | `reinterpret_cast<int>(gText)` | swapmgr: no MAX change |
 | `GetIPAddress` | `TIPv4SocketAddress` | Use the SDK’s `sockaddr_in` and pass its address to `bind` as `const sockaddr*`. | multiplayerwindow |
 | `TPalette16` | `Palette[256]` and `m_colors` | The single 256-word array supplies the player colors. RemapGraphics and SaturateGraphics call MSL memcpy at Mac 0x152598 and 0x1528cc. | palette, border, advmgr, resourcemanager |
+| `NewmapCell::TObjectCell` | unused raw offset byte | Dreamcast record 0x63fd contains only the two signed coordinate nibbles at +2 and Height at +3. | mapcell, viewwrld, advmgr |
+| `NewmapCell::type` | raw integer alias | Record 0x6174 gives the field the type TAdventureObjectType. Only the serialized map value needs conversion. | mapcell, events, advspells, kb |
 
 Each passed a text or image-name pointer through `BroadcastMessage`'s
 `int extra` (a Dreamcast-proven `int` parameter); Dreamcast's
@@ -54,10 +56,8 @@ broadcasts already wrote `reinterpret_cast<int>`. The board's
 | `mapcell.cpp:1002` `LegacyUpgradeExtraInfo` | `m_value` and seven legacy records | variant, the old map format's | keep |
 | `herospec.h:100` | `m_subject`, `m_skill`, `m_creature` | variant by `m_type`, plus the raw `m_subject` the initializer table writes | keep the variant; `m_subject` is an int view of the table's initializers |
 | `seerhut.h:83` | `m_payload`, `m_dwords` and six reward records | variant by `m_rewardType`; `m_payload`/`m_dwords` are byte and word views the save and the constructor use | keep the variant; the byte/word views are open |
-| `mapcell.h:906` | flag bit-fields, `cellFlags` word | word/bit-field overlay: retail reads the whole word (`mov si, word ptr [cell+0xc]`) and single bits | open: needs native evidence of the original spelling |
-| `mapcell.h:957` | `m_offsets` byte, `CellX`/`CellY` nibbles | byte/bit-field overlay | open, as above |
+| `NewmapCell::cellFlags` | packed word and thirteen named bits | Dreamcast records 0x6174 and 0x63b1 place both views at +0x0c. Retail reads the whole word and individual bits. | keep |
 | `herotraits.h:55` | `attributes` word, three `bool` flags | word/byte overlay (the editor copies the bytes, the loader writes the word) | open, as above |
-| `mapcell.h:976` | `TAdventureObjectType type`, `unsigned long m_typeValue` | cast view: the loader stores a full dword into the enum field | enum cast (lane C2's verdict) or keep |
 | `armygrp.h:693` | `TSpellSchool m_school`, `unsigned int m_schoolBits` | cast view: the loader ORs bits into the enum | enum cast (lane C2) |
 | `armygrp.h:920` | `int m_armies[7]`, `TCreatureType armies[7]` | cast view: int-typed slot writes, enum-typed reads | enum cast or retyped writers (lane C2); `armygrp.h` reaches most units |
 | `message_record.h:23` | `int extra`, `const char* m_extraText` | cast view: text messages carry a pointer in `extra` | `reinterpret_cast` at the 131 `m_extraText` uses, or keep |
