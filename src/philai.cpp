@@ -2978,7 +2978,7 @@ static long value_of_enemy_town(const hero* current_hero, const town* enemy_town
     if ((move_cost - current_hero->currMobility)
                 / current_hero->maxMobility
             + gpGame->day
-        >= 7)
+        >= DAY_OF_WEEK_SUNDAY)
         includeGrowth = 1;
     for (int dwelling = 0; dwelling < TOWN_DWELLING_SLOTS; dwelling++) {
         long population = enemy_town->population[dwelling];

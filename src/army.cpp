@@ -626,29 +626,29 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
         TPalette16 saved;
         unsigned char restore = 0;
         if (Is(creatureRedColoring)) {
-            memcpy(saved.Palette, stdIcon->GetPalette(), 0x200);
+            memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
             TPalette16 tinted(stdIcon->GetPalette());
             tinted.AdjustHSV(0, PaletteEffect, PaletteEffect + 1.0f,
                              PaletteEffect + 1.0f);
-            memcpy(stdIcon->GetPalette(), tinted.Palette, 0x200);
+            memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
             restore = 1;
         } else if (Is(creatureGreyColoring)) {
-            memcpy(saved.Palette, stdIcon->GetPalette(), 0x200);
+            memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
             TPalette16 tinted(stdIcon->GetPalette());
             tinted.AdjustSaturation(PaletteEffect);
-            memcpy(stdIcon->GetPalette(), tinted.Palette, 0x200);
+            memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
             restore = 1;
         } else if (spellInfluence[eSpellStone] > 0) {
-            memcpy(saved.Palette, stdIcon->GetPalette(), 0x200);
+            memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
             TPalette16 tinted(stdIcon->GetPalette());
             tinted.Gray();
-            memcpy(stdIcon->GetPalette(), tinted.Palette, 0x200);
+            memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
             restore = 1;
         } else if (Is(creatureClone)) {
-            memcpy(saved.Palette, stdIcon->GetPalette(), 0x200);
+            memcpy(saved.Palette, stdIcon->GetPalette(), sizeof(saved.Palette));
             TPalette16 tinted(stdIcon->GetPalette());
             tinted.AdjustHSV(0.67f, 1.0f, 2.0f, 2.0f);
-            memcpy(stdIcon->GetPalette(), tinted.Palette, 0x200);
+            memcpy(stdIcon->GetPalette(), tinted.Palette, sizeof(tinted.Palette));
             restore = 1;
         }
 
@@ -660,7 +660,7 @@ void army::DrawToBuffer(int x, int y, int bNumBoxOnly)
             gridIndex, facing == 0, gGamePalette->Palette[highlight]);
 
         if (restore)
-            memcpy(stdIcon->GetPalette(), saved.Palette, 0x200);
+            memcpy(stdIcon->GetPalette(), saved.Palette, sizeof(saved.Palette));
     }
 
     if (gpCombatManager->ComputeExtentOnly != 0
@@ -2069,9 +2069,9 @@ long army::get_adjusted_attack(const army* enemy,
             attack += bloodlustBonus;
     }
     if (spellInfluence[eSpellSlayer] && enemy) {
-        if ((enemy->Is(creatureKing1) && slayerLevel >= 0)
-            || (enemy->Is(creatureKing2) && slayerLevel >= 2)
-            || (enemy->Is(creatureKing3) && slayerLevel >= 3)) {
+        if ((enemy->Is(creatureKing1) && slayerLevel >= eMasteryNone)
+            || (enemy->Is(creatureKing2) && slayerLevel >= eMasteryAdvanced)
+            || (enemy->Is(creatureKing3) && slayerLevel >= eMasteryExpert)) {
             attack += 8;
             if (get_controller()) {
                 hero* castingHero = get_controller();

@@ -147,7 +147,6 @@ include/rmg.h	dimension	*	*	a retail template or generator layout extent (templa
 src/rmg*.cpp	dimension	*	static const *	a generator data table's length: its initializer fixes it
 src/rmg*.cpp	dimension	*	static *	a generator data table's length: its initializer fixes it
 src/rmg.cpp	dimension	7	int g_rmgCreatureValueByLevel[[]7]*	one value per creature level (seven levels)
-src/rmg.cpp	dimension	30	*	a generator data table's length: its initializer fixes it
 src/rmg.cpp	dimension	10	*	ten monster factions or object subtypes per type (generator layout)
 src/rmg.cpp	dimension	*	TRmgPoint offsets[[]5]*	a local offset table (five points)
 src/rmg.cpp	bound	*	*distance*	a distance ratio of the zone placement heuristics (retail factors)
@@ -157,6 +156,31 @@ src/rmg.cpp	bound	3	for (int pass = 1; pass < 3; ++pass) {	the second and third 
 src/rmg.cpp	bound	3	*3 * *ValuePerCell / 4*	the three-quarters value-per-cell comparison (arithmetic factor)
 src/rmg_support.cpp	bound	4	*reflection < 4*	the four line reflections of g_rmgLineReflections
 src/rmg_terrain.cpp	bound	4	for (i = 0; i < 4; ++i) {	the four flips or diagonal offsets of the terrain pattern tables it walks
-src/rmg_terrain.cpp	dimension	*	TTerrainTypeTraits*	a terrain rule table's length
-src/rmg_river.cpp	dimension	*	*	a generator data table's length: its initializer fixes it
-src/rmg_road.cpp	dimension	*	*	a generator data table's length: its initializer fixes it
+*	bound	*	*Random(1, 100) [<>]*	a percentage roll: the chance in percent of a game rule (creature ability, AI choice, sound cue); no domain names it
+src/army.cpp	bound	14	*iBodiesInHex < 14*	the capacity of a hex's corpse rows (hexcell::deadArmyGroup/deadArmyIndex/deadPartOfDouble[14]); no named count
+src/army.cpp	dimension	4	static const * skill_value[[]4]*	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+src/army.cpp	dimension	4	static const int double_chance[[]4]*	a retail data table's length (DATA on the line above): its initializer and the image's data layout fix it
+src/army.cpp	dimension	4	static const TWallTargetId g_walls[[]4]*	a retail data table's length (DATA on the line above; Dreamcast `walls` has the count 4)
+src/army.cpp	bound	10	if (num > 10) {	the damage roll's sample cap: a stack above ten rolls ten creatures and scales the sum (game rule)
+src/army.cpp	bound	10	for (int i = 0; i < 10; i++)	the damage roll's sample cap: a stack above ten rolls ten creatures and scales the sum (game rule)
+src/army.cpp	bound	50	long amount = heal > 50 ? 50 : heal;	the Elixir of Life's per-turn regeneration cap in hit points (game rule)
+src/philai.cpp	bound	7	for (*< 7*	the black market's seven artifact slots (TBlackMarket::artifacts[7], game::marketArtifacts[7]); no named count
+src/philai.cpp	bound	4	for (int i = 0; i < 4; i++) {	a university's four offered secondary skills (skills[4]); no named count
+src/philai.cpp	bound	5	for (int i = 0; i < 5; ++i) {	the length of the retail data table it walks (legion_artifacts[5], the Statue of Legion's five parts)
+src/philai.cpp	bound	3	for (int skill = 0; skill < 3; skill++)*	the three pathfinding levels below expert the AI map survey measures (g_aiPathfindingMapFactor[3], extraMovement[3]); no named count
+src/philai.cpp	dimension	3	*g_aiPathfindingMapFactor[[]3]*	the three pathfinding levels below expert the AI map survey measures (retail data table, DATA on the line above)
+src/philai.cpp	dimension	3	long extraMovement[[]3] = {0, 0, 0};	the three pathfinding levels below expert the AI map survey measures (g_aiPathfindingMapFactor[3])
+src/philai.cpp	dimension	3	static const int const*Value[[]3]*	a per-mastery retail data table (DATA on the line above), indexed by the skill level below expert
+src/philai.cpp	bound	1[34]	*times_castable >= 14*	the extent of the retail g_spellValueCurve[14] table the cast count indexes
+src/philai.cpp	bound	13	while (row < 13*	the extent of the retail g_spellValueCurve[14] table less its last row
+src/philai.cpp	bound	*	*resources[[]*] [<>]*	an adventure-AI price or reserve threshold in resource units (university fee 2000 gold, spellbook 500 gold, tree of knowledge price); no domain names it
+src/philai.cpp	bound	*	*move_cost [<>]*	an adventure-AI movement-cost threshold in movement points; no domain names it
+src/philai.cpp	bound	7	*totalDuration [<>] 7*	the AI spell valuation's seven-round duration cap (heuristic)
+src/philai.cpp	bound	15	*ElapsedSince(iLastFrameRateTimer) > 15*	the main loop's message-pump interval in milliseconds
+src/philai.cpp	bound	5	for (int attempt = 0; attempt < 5; ++attempt) {	the adventure AI's destination retry count (heuristic)
+src/philai.cpp	bound	75	if (rv < 75	an adventure-AI value threshold below which a Sunday move is skipped (heuristic)
+src/philai.cpp	bound	10	*value < 10*	an adventure-AI value floor (heuristic)
+src/philai.cpp	bound	10	*< 10)	the adventure AI's level-plus-diplomacy threshold for joining offers (heuristic)
+src/philai.cpp	bound	10	if (marketCount > 10)	the market-count cap of the trade-rate formula (game rule)
+src/philai.cpp	bound	3	if (luck + value > 3) {	the luck ceiling (+3); the editor's TBlackBox::s_kMaxLuckBonus is not visible in the game
+src/philai.cpp	bound	100	*-1, -1, -1, 0) <= 100)	the plain-terrain movement cost (100 points per step)
