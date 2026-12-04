@@ -537,9 +537,9 @@ void type_university_window::~type_university_window()
 // cRandomSignText (`?cRandomSignText@@3PAPBDA`).
 DATA(0x00696a18) TTextResource* g_adventureEventText;
 DATA(0x00696a1c) TTextResource* g_randomSignTextResource;
-DATA(0x00696a2c) const char* g_artifactEventText[kNumArtifacts];
+DATA(0x00696a2c) const char* gArtifactEvent[kNumArtifacts];
 DATA(0x00696c70) TTextResource* g_artifactEventTextResource;
-DATA(0x00696c74) const char* g_randomSignText[25];
+DATA(0x00696c74) const char* cRandomSignText[25];
 
 VA(0x0049e0e0, 0x15)
 DC_ADDRESS(0x09028c, 0x24)
@@ -563,7 +563,7 @@ bool InitializeArtifactEventText()
     if (!g_artifactEventTextResource)
         return false;
     for (int i = 0; i < kNumArtifacts; i++)
-        g_artifactEventText[i] = g_artifactEventTextResource->GetText(i);
+        gArtifactEvent[i] = g_artifactEventTextResource->GetText(i);
     return true;
 }
 
@@ -577,7 +577,7 @@ bool InitializeRandomSignText()
     if (!g_randomSignTextResource)
         return false;
     for (int i = 0; i < 25; i++)
-        g_randomSignText[i] = g_randomSignTextResource->GetText(i);
+        cRandomSignText[i] = g_randomSignTextResource->GetText(i);
     return true;
 }
 
@@ -797,7 +797,7 @@ void advManager::DoEventFreeArtifact(hero* current_hero,
 {
     if (human_player) {
         short artifact = cell->GetArtifactIndex();
-        NormalDialog(g_artifactEventText[artifact],
+        NormalDialog(gArtifactEvent[artifact],
                      NORMAL_DIALOG_DEFAULT, -1, -1,
                      RES_ARTIFACT, artifact, -1, 0, -1, 0, -1, 0);
     }
@@ -996,7 +996,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
         else
-            NormalDialog(g_artifactEventText[artifactId],
+            NormalDialog(gArtifactEvent[artifactId],
                          NORMAL_DIALOG_DEFAULT, -1, -1,
                          RES_ARTIFACT, artifactId, -1, 0, -1, 0, -1, 0);
     }
@@ -1007,7 +1007,7 @@ void advManager::DoCustomArtifact(hero* current_hero, NewmapCell* cell,
 // separate helper; Mac DoEventArtifact calls it twice; inlined at both
 // retail call sites.
 // Its success arm calls DoEventFreeArtifact and its refusal names a short
-// artifact; retail's skill-success dialogs read g_artifactEventText.
+// artifact; retail's skill-success dialogs read gArtifactEvent.
 DC_ADDRESS(0x090c58, 0xb8)
 MAC_ADDRESS(0x0aa2bc, 0xb0)
 void advManager::DoArtifactSkillRequirement(
@@ -4762,7 +4762,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             NormalDialog(gpGame->signPool[signIndex].signText.c_str(),
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
-            NormalDialog(g_randomSignText[point.x % 25],
+            NormalDialog(cRandomSignText[point.x % 25],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         EraseAndFizzle(cell, point, FIZZLE_SOUND_PICKUP);
@@ -4855,7 +4855,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
             NormalDialog(gpGame->signPool[signIndex].signText.c_str(),
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         } else {
-            NormalDialog(g_randomSignText[point.x % 25],
+            NormalDialog(cRandomSignText[point.x % 25],
                          1, -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
         }
         break;
