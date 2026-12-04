@@ -1,9 +1,14 @@
 """The Visual C++ 6 project files: format, evaluation, and the committed
 files against the generator and the configured build."""
+import contextlib
+import io
+import tempfile
 import unittest
+from pathlib import Path
 
 from homm3.core.common import HOMM3_DIR as ROOT
-from homm3.projects import check, dsp, model
+from homm3.projects import __main__ as command
+from homm3.projects import check, dsp, dsp2vcxproj, model
 from homm3.projects.model import APPLICATION, LIBRARY, Project, Unit, Workspace
 
 GAME = ("/nologo", "/c", "/O2", "/Ob2", "/Oy-", "/Op", "/MT", "/Gr", "/GX",
@@ -247,6 +252,53 @@ class CommittedFilesTest(unittest.TestCase):
         without = text.replace("# SUBTRACT CPP /YX /Yc /Yu\r\n", "", 1)
         self.assertEqual(len(problems(without)), 1)
         self.assertEqual(len(problems(text.replace(" /O1 ", " /O2 "))), len(units))
+
+
+class UpgradeTest(unittest.TestCase):
+    """`homm3 projects upgrade`: the stand-alone converter on the committed
+    files. Its own tests are homm3.projects.test_dsp2vcxproj."""
+
+    def test_both_readers_evaluate_every_unit_to_the_same_compiler_line(self):
+        """dsp2vcxproj reads the files with its own parser and its own rule
+        for a file's settings over its project's; homm3.projects.dsp is the
+        reader the build check uses. They share no code."""
+        workspace, projects, depends = check.read()
+        conversion = dsp2vcxproj.convert(str(ROOT / workspace))
+        compared = 0
+        for name, (_directory, read) in projects.items():
+            upgraded = conversion.project(name)
+            self.assertEqual(upgraded.references, depends[name])
+            base = upgraded.configuration("Release").options["CPP"]
+            for file in read.sources():
+                parsed = next(f for f in upgraded.dsp.files if f.path == file.path)
+                lines = [line for settings in parsed.settings(upgraded.configurations[0].vc6)
+                         for line in settings.tools]
+                options = dsp2vcxproj.evaluate(base, lines, "CPP")
+                flags = [f"/{option.name}{option.value}" for option in options]
+                expected = read.compile_flags(file) + [f"/I{path}" for path in read.includes]
+                self.assertTrue(dsp.same_flags(flags, expected), (name, file.path, flags))
+                compared += 1
+        self.assertGreater(compared, 300)
+
+    def test_command_writes_into_an_untracked_directory_by_default(self):
+        self.assertEqual(command.UPGRADE_OUT, "build/vs")
+        with tempfile.TemporaryDirectory() as directory, \
+                contextlib.redirect_stdout(io.StringIO()) as printed, \
+                contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(command.main(["upgrade", "--out", directory, "--report"]), 0)
+            written = sorted(path.relative_to(directory).as_posix()
+                             for path in Path(directory).rglob("*") if path.is_file())
+            solution = (Path(directory) / "Heroes3.sln").read_bytes()
+        self.assertEqual(written, [
+            "Heroes3.sln", "Heroes3.upgrade.md", "Heroes3.vcxproj", "Heroes3.vcxproj.filters",
+            "ResourceManager.vcxproj", "ResourceManager.vcxproj.filters",
+            "campaign_editor/Campaign Editor.vcxproj",
+            "campaign_editor/Campaign Editor.vcxproj.filters",
+            "editor/Map Editor.vcxproj", "editor/Map Editor.vcxproj.filters"])
+        self.assertTrue(solution.startswith(b"\xef\xbb\xbf\r\nMicrosoft Visual Studio "
+                                            b"Solution File, Format Version 12.00\r\n"))
+        self.assertIn("# Upgrade report: Heroes3.dsw -> Heroes3.sln", printed.getvalue())
+        self.assertIn("not a guaranteed build", printed.getvalue())
 
 
 if __name__ == "__main__":

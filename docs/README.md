@@ -37,7 +37,7 @@ iterate on a function.
 - [Mac tooling implementation report and current phase](tooling/mac-matching-report.md)
 - [Mac matching tooling rollout and worker readiness](tooling/mac-matching-roadmap.md)
 - [Executable libraries](reference/executable-libraries.md)
-- [Visual C++ 6 workspace and project files](reference/vc6-projects.md) (reconstructed)
+- [Visual C++ 6 workspace and project files](reference/vc6-projects.md) (reconstructed), and [upgrading them](reference/vc6-projects.md#upgrading-to-a-current-visual-studio), or any `.dsw`/`.dsp`, to a `.sln` with `.vcxproj` files: `homm3 projects upgrade`, the stand-alone `dsp2vcxproj.py`
 - [RMG undefined behavior](reference/rmg-undefined-behavior.md) and [Voronoi provenance](reference/rmg-voronoi-provenance.md)
 - [RMG terrain and line shapes](reference/rmg-terrain-shapes.md)
 

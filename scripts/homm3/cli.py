@@ -194,14 +194,18 @@ Subcommands
         `homm3 verify link-diff` compares it with retail region by region
         against config/link_diff.tsv; `homm3 build` gates on it.
 
-  projects <write|check [--order]|export>
+  projects <write|check [--order]|export|upgrade [SOURCE] [--out DIR]>
         The reconstructed Visual C++ 6 workspace (homm3.projects): `write`
         generates src/Heroes3.dsw and one .dsp per project from the unit
         manifests and the retail link lines; `check` fails when the files
         on disk are not the generator's output or evaluate to another
         compiler or link line than the configured build runs, and with
         --order lists the units whose file name does not sort into retail's
-        object slot. docs/reference/vc6-projects.md.
+        object slot. `upgrade` converts the workspace, or any .dsw/.dsp, to
+        a .sln with .vcxproj files for a current Visual Studio (build/vs by
+        default) and reports what had no exact equivalent; the converter,
+        scripts/homm3/projects/dsp2vcxproj.py, also runs alone.
+        docs/reference/vc6-projects.md.
 
   clean [--out DIR] [--constructs] [--verify [--unit [IMAGE:]UNIT ...]] [--publish BRANCH]
         Derive the clean source tree (homm3.clean): every source and header

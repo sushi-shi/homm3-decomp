@@ -28,7 +28,12 @@ homm3 projects write            # regenerate; removes its own files at old paths
 homm3 projects check            # files on disk vs generator and configured build
 homm3 projects check --order    # also: units out of retail's object slot
 homm3 projects export           # every unit's compiler line, as the files hold it
+homm3 projects upgrade          # a .sln and .vcxproj files for a current Visual Studio
 ```
+
+Visual Studio 2022 no longer opens these files.
+[Upgrading to a current Visual Studio](#upgrading-to-a-current-visual-studio)
+converts them.
 
 ## Where each part comes from
 
@@ -262,3 +267,184 @@ Until the tree's names are the originals, a build from these project files
 links those objects in another order than retail's. Our own build is not
 affected: it takes retail's order from the objects
 (`homm3.build.link_order`).
+
+## Upgrading to a current Visual Studio
+
+Microsoft's upgrader for `.dsw`/`.dsp` files was last part of Visual Studio
+2019. `homm3 projects upgrade` replaces it: it reads a workspace and its
+projects and writes a solution (`.sln`) and, per project, a `.vcxproj` and a
+`.vcxproj.filters`, with a report of everything that had no exact
+equivalent.
+
+```sh
+homm3 projects upgrade                    # src/Heroes3.dsw -> build/vs (not tracked)
+homm3 projects upgrade --report           # also build/vs/Heroes3.upgrade.md
+homm3 projects upgrade --in-place         # beside the .dsw and .dsp files
+homm3 projects upgrade --toolset v141_xp --sdk 7.0
+homm3 projects upgrade vendor/zlib-1.1.3/contrib/asm386/zlibvc.dsw --out build/zlib-vs
+```
+
+The converter is one file, `scripts/homm3/projects/dsp2vcxproj.py`, with no
+import from the rest of the tree (standard library only), so it can be
+copied and run alone on any Visual C++ 5 or 6 workspace:
+
+```sh
+python3 dsp2vcxproj.py Some.dsw --toolset v143 --out DIR --report
+python3 dsp2vcxproj.py One.dsp
+```
+
+The upgraded files of the game are **not committed**. They are generated
+output of generated files; whether to keep them in the tree, with a test
+that they are current as the `.dsp` files have, is undecided.
+
+### What it reads
+
+The file format as Developer Studio writes it, not the subset our generator
+uses: configuration blocks (`!IF "$(CFG)" == ...`, `!ELSEIF`, `!ENDIF`, also
+several names joined by `||`), `# PROP` lines, `# ADD`/`# SUBTRACT` for
+`CPP`, `RSC`, `MTL`, `BSC32`, `LINK32` and `LIB32`, groups with their
+`Default_Filter`, per-file settings inside and outside a configuration
+block, `Exclude_From_Build`, custom build steps of a file and of a project
+(with `USERDEP__` dependencies and multi-line `BuildCmds`), pre-link and
+post-build steps, and a workspace's projects, dependencies and
+source-control blocks. `# ADD BASE`/`# PROP BASE` (the wizard's values for
+the Reset button) and the cached header dependencies (`DEP_CPP_...`) do not
+describe the build and are skipped. A line that is not understood is
+skipped and named in the report.
+
+| In the `.dsp`/`.dsw` | In the upgraded files |
+| --- | --- |
+| `"Name - Win32 Release"` | configuration `Release\|Win32`; `"Name - Win32 Unicode Debug"` becomes `Unicode Debug\|Win32` |
+| a configuration based on another processor (`Win32 (ALPHA)`, Power Macintosh) | left out, reported |
+| TARGTYPE `0x0101`, `0x0103` / `0x0102` / `0x0104` / `0x010a` / `0x0106` | `Application` / `DynamicLibrary` / `StaticLibrary` / `Utility` / `Makefile` (`Cmd_Line` as the NMake command line) |
+| `Use_MFC` 0 / 1, 5 / 2, 6 | `UseOfMfc` false / `Static` / `Dynamic`; keyword `MFCProj` |
+| `/D "_MBCS"`; `_UNICODE` and `UNICODE` | `CharacterSet` `MultiByte`; `Unicode`. Anything else `NotSet`. The defines stay in the list |
+| `Output_Dir`, `Intermediate_Dir` | `OutDir`, `IntDir` |
+| `/out:"dir\name.ext"` inside the output directory | `TargetName`, `TargetExt`; elsewhere `OutputFile`, reported (MSBuild warns MSB8012) |
+| `/Od /O1 /O2 /Ox`, `/Ob0-2`, `/Oi`, `/Ot /Os`, `/Oy /Oy-` | `Optimization`, `InlineFunctionExpansion`, `IntrinsicFunctions`, `FavorSizeOrSpeed`, `OmitFramePointers`; switches without a level give `Optimization` `Custom`; a level behind a switch overrides it, as in CL |
+| `/MT /MTd /MD /MDd` | `RuntimeLibrary` |
+| `/Gd /Gr /Gz`, `/GR`, `/Zp`, `/J`, `/W0-4`, `/WX`, `/Zi /Z7 /ZI` | `CallingConvention`, `RuntimeTypeInfo`, `StructMemberAlignment`, `DefaultCharIsUnsigned`, `WarningLevel`, `TreatWarningAsError`, `DebugInformationFormat` |
+| `/D`, `/U`, `/I`, `/FI` | `PreprocessorDefinitions`, `UndefinePreprocessorDefinitions`, `AdditionalIncludeDirectories`, `ForcedIncludeFiles` |
+| `/Yc"h"`, `/Yu"h"`, `/Fp`, `/Fo`, `/Fd`, `/FR`, `/FA`, `/Fa` | `PrecompiledHeader` `Create`/`Use` with `PrecompiledHeaderFile`, `PrecompiledHeaderOutputFile`, `ObjectFileName`, `ProgramDataBaseFileName`, `BrowseInformation`, `AssemblerOutput`, `AssemblerListingLocation` |
+| linker: libraries, `/libpath`, `/subsystem`, `/base`, `/entry`, `/def`, `/map`, `/debug`, `/incremental`, `/opt:ref\|icf`, `/nodefaultlib[:name]`, `/machine`, `/stack`, `/heap`, `/pdb`, `/implib`, `/delayload`, `/include`, `/force`, `/fixed`, `/version`, `/release`, `/order` | the `Link` metadata of the same meaning (`LinkIncremental` is a property); `/dll` is the target type |
+| `LIB32` options; `RSC` `/l /d /i /fo`; `MTL` options; `BSC32` `/o` | `Lib`; `ResourceCompile` (`Culture`, ...); `Midl`; `Bscmake` |
+| a `.def` file among the sources | `ModuleDefinitionFile`: Developer Studio handed it to the linker without an option |
+| group, `Default_Filter` | filter with `Extensions` in `.vcxproj.filters` |
+| a file's `# ADD`/`# SUBTRACT` lines | metadata on the item, each with the configuration's `Condition` |
+| `# PROP Exclude_From_Build 1` | `ExcludedFromBuild` |
+| `# Begin Custom Build` on a file | a `CustomBuild` item: `Command`, `Message`, `Outputs`, `AdditionalInputs` |
+| `# Begin Custom Build` on the project; `PreLink_Cmds`, `PostBuild_Cmds` | `CustomBuildStep`; `PreLinkEvent`, `PostBuildEvent` |
+| `Project_Dep_Name` | a `ProjectReference` and the solution's `ProjectDependencies` |
+
+Options with no exact equivalent, all named in the report:
+
+| Option | Becomes | Difference |
+| --- | --- | --- |
+| `/GX` | `ExceptionHandling` `Sync` (`/EHsc`) | Visual C++ 6's `catch (...)` also caught structured exceptions; since Visual C++ 2005 `/EHsc` does not |
+| `/ML`, `/MLd`, no `/M` switch | `MultiThreaded`, `MultiThreadedDebug` | the single-threaded runtime no longer exists |
+| `/YX` | `PrecompiledHeader` `NotUsing` | automatic precompiled headers no longer exist |
+| `/Op` | `FloatingPointModel` `Strict` | the nearest; Microsoft names `/fp:precise`, the default, as the successor; neither is x87 code |
+| `/GZ` | `BasicRuntimeChecks` `EnableFastChecks` | the successor, `/RTC1` |
+| `/Gf`, `/Fr` | `StringPooling`, `BrowseInformation` | pooled strings are read-only; browse information includes locals |
+| `/G3`-`/G6`, `/Gm`, `/Gi`, `/FD`, `/Zd`, `/Yd`, `/Oa`, `/Ow`, `/pdb:none`, `/pdbtype`, `/debugtype`, `/opt:nowin98`, `/mapinfo:lines`, `/link50compat` | dropped | no longer exist or are ignored |
+| anything else (`/Og`, `/QIfist`, `/vmg`, `/swaprun`, an unknown switch) | verbatim in `AdditionalOptions` | |
+
+Decisions worth knowing:
+
+- **Visual C++ 6's defaults are written out where MSBuild's differ.** A
+  project without `/GX`, `/GR`, `/W`, `/Z7`, `/O` or `/debug` gets
+  `ExceptionHandling` false, `RuntimeTypeInfo` false, `WarningLevel`
+  `Level1`, `DebugInformationFormat` `None`, `Optimization` `Disabled` and
+  `GenerateDebugInformation` false, not what a new MSBuild project assumes.
+- **`AdditionalDependencies` does not inherit**: a Visual C++ 6 project
+  links the libraries it lists and nothing else, and MSBuild's inherited
+  value adds a dozen of its own.
+- **A file's options stand behind its project's**, as
+  `homm3.projects.dsp.apply` reads them: `# ADD CPP /FI"string"` under a
+  project's `/FI"new"` is `%(ForcedIncludeFiles);string`. A file that
+  removes an entry of a list (`# SUBTRACT CPP /D "NDEBUG"`) gets the whole
+  list without inheritance, which the report says.
+- **Build steps keep Developer Studio's macros as literal text**:
+  `$(InputPath)`, `$(InputName)`, `$(OutDir)`, `$(IntDir)`, `$(TargetPath)`,
+  `$(WkspDir)` are replaced by the values a `.dsp` gives them
+  (`.\parser.y`, `.\Release`), which are relative to the `.dsp`'s
+  directory. Other macros (`$(MSDEVDIR)`) stay and are reported.
+- **With `--out`, only the project files move.** Every path is respelled to
+  name the file it named in the `.dsp`, the output and intermediate
+  directories included; the `.dsp`'s directory heads the search paths of
+  the linker, the resource compiler and MIDL, which found files through the
+  current directory; build steps start with a `cd /d` to it. Without
+  `--out` (or with `--in-place`) the files lie beside their sources and
+  paths stay as written.
+- **GUIDs are uuid5 values** of the project's path in the workspace, the
+  filter's name and the solution's name, so a second run writes the same
+  bytes. The solution's platform is `Win32`, as an upgraded workspace has it.
+- **Encodings**: `.sln`, `.vcxproj` and `.vcxproj.filters` are UTF-8 with a
+  byte-order mark and CRLF; the `.sln` starts with an empty line. `v141` and
+  older write a `ToolsVersion` attribute, `v142` and `v143` none, as the
+  Visual Studio of each toolset does; `.filters` always has `4.0`.
+
+### The game's files, upgraded
+
+One solution, four projects, each with the one configuration
+`Release|Win32`. `Heroes3.vcxproj`: `Application`, `MaxSpeed` with
+`AnySuitable` inlining and `OmitFramePointers` false, `FastCall`,
+`MultiThreaded`, `ForcedIncludeFiles` `new`, the 23 libraries, `LIBC`
+ignored, `OptimizeReferences`. The editors: `UseOfMfc` `Static`,
+`PrecompiledHeader` `Use` with `editor/stdafx.h`, `TargetName` `h3maped` and
+`h3ccmped`, a reference to `ResourceManager.vcxproj`, whose `TargetName` is
+`Libraries`. The report for `src/Heroes3.dsw`:
+
+| Project | Reported |
+| --- | --- |
+| all four | `/GX` as `/EHsc` |
+| Heroes3, Campaign Editor | `/Op` as `/fp:strict` |
+| Heroes3 | `/YX` on six units: no equivalent, the units stay without a precompiled header; `/FI"string"` on nine units as `%(ForcedIncludeFiles);string` |
+| Map Editor, Campaign Editor | `PrecompiledHeader` `NotUsing` on 28 and 20 units (`CallingConvention` `FastCall` too on the `/Gr` units), `Create` on `StdAfx.cpp` |
+| ResourceManager | `CallingConvention` `FastCall` on `lodfile.cpp` |
+
+No option of the game's files is kept as text and none is dropped.
+
+### What the upgrade does not promise
+
+The result is a correct project description for browsing and for porting
+work, not a guaranteed build. A current compiler does not build Visual C++
+6 source unchanged: a `for` statement's variable was visible behind the
+loop, the pre-standard `<iostream.h>` headers are gone, `wchar_t` is a
+built-in type, MFC is no longer MFC 4.2, the single-threaded runtime and
+`LIBC.LIB` do not exist, and the linker adds randomized bases, a manifest
+and safe exception handlers that Visual C++ 6 never produced. The report
+prints this ahead of its findings. For this project the consequence is
+plain: the retail-matching build is the Visual C++ 6 one and stays so.
+
+### Tests and what is not verified
+
+`homm3.projects.test_dsp2vcxproj` (standard library only; it also runs
+beside the module, outside the tree) parses and converts hand-written
+projects for every construct listed above, the two Developer Studio 5
+workspaces of the tree's zlib 1.1.3 (`contrib/asm386`, `contrib/minizip`:
+five configurations, one for the Alpha, a workspace that names a project
+file zlib does not ship; they have no custom build step, the fixtures do)
+and the tree's own five files. It asserts on the parsed model and on the
+emitted XML: well-formed, the expected items and metadata, the `Condition`
+of every per-file value, encodings and line ends.
+`homm3.projects.test_projects` adds that this converter and the build
+check's reader (`homm3.projects.dsp`), which share no code, evaluate every
+one of the tree's units to the same compiler line.
+
+There is no Windows, Visual Studio or MSBuild on the machines that build
+this tree. Not verified:
+
+- that Visual Studio 2017, 2019 or 2022 opens the files, and does so
+  without a retarget or migration prompt;
+- that MSBuild evaluates them as intended: the metadata names and values
+  are written from the MSBuild C++ schema as remembered, not checked
+  against an installed `1033\cl.xml`/`link.xml`; `Library` and `Object`
+  items reaching the librarian; `%(Name);value` inheritance on an item;
+  `CustomBuild` and `CustomBuildStep` running when their inputs change;
+- that a build step behaves the same: commands are carried over as text
+  with literal macro values, and MSBuild batches and quotes differently
+  than Developer Studio's generated makefile;
+- any object or program built from the upgraded files;
+- that Developer Studio itself puts a file's added options behind its
+  project's (it is this tree's reading, the same as the build check's).
