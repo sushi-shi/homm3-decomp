@@ -41,7 +41,7 @@
 // broadcasts every widget refresh through it. Mac's direct TOC storage
 // confirms this pointer belongs to the TU rather than a public interface.
 DATA(0x0069d5e8) static TRecruitWindow* g_recruitWindow;
-DATA(0x0069d5f4) HMENU__* g_recruitSavedMenu;
+DATA(0x0069d5f4) HMENU__* hmnuRecruitSave;
 
 // recruit.cpp-owned rollover text pointers. Each has exactly one retail
 // reader, the SetRolloverText expansion in recruitUnit::Main; the adjacent
@@ -432,7 +432,7 @@ int recruitUnit::Open(int newPriority)
         g_recruitWindow->m_maximumButton->enable(0);
     }
 
-    g_recruitSavedMenu = hmnuCurrent;
+    hmnuRecruitSave = hmnuCurrent;
     KBChangeMenu(gDefaultMenu);
 
     priority = newPriority;
@@ -466,7 +466,7 @@ void recruitUnit::Close()
         gpTownManager->townBank->Update(true, false);
     }
     status = 0;
-    KBChangeMenu(g_recruitSavedMenu);
+    KBChangeMenu(hmnuRecruitSave);
 }
 
 // E:\gamedcs\recruit.cpp:492

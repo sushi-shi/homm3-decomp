@@ -117,7 +117,7 @@ SIZE(TRecruitWindow, 0x6c);
 // before switching to the default one, and the menu ::Close puts back.
 // Spelled through the HMENU handle tag rather than HMENU so this header
 // keeps its promise not to drag <windows.h> into its five consumers.
-extern struct HMENU__* g_recruitSavedMenu;
+extern struct HMENU__* hmnuRecruitSave;
 
 class TRecruitQuickWindow : public heroWindow {
 public:
