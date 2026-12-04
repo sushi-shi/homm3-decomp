@@ -7479,7 +7479,7 @@ void advManager::RedrawAdvScreen(unsigned char bUpdate, unsigned char bForceSave
     Bitmap816* const bmp = ResourceManager::GetBitmap816("AdvMap.pcx");
 
     if (bmp) {
-        SetPlayerPaletteColors(bmp->GetPalette().m_colors.m_data, playerId);
+        SetPlayerPaletteColors(bmp->GetPalette().Palette, playerId);
         bmp->Draw(0, 0, bmp->GetWidth(), bmp->GetHeight(),
                   gpWindowManager->screenBitmap, 0, 0, false);
         bmp->dispose();

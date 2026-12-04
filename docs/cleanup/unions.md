@@ -34,6 +34,8 @@ or the one real type when every use agrees.
 | `advmgr.cpp` `DrawRolloverText` | local `{char* m_pointer; int m_value;}` | `reinterpret_cast<int>(text)` | advmgr: no MAX change |
 | `hero.cpp` portrait locator (two functions) | local `{const char*; int}` | `reinterpret_cast<int>(portrait name)` | hero: no MAX change |
 | `swapmgr.cpp` rollover text | local `{char*; int m_payload}` | `reinterpret_cast<int>(gText)` | swapmgr: no MAX change |
+| `GetIPAddress` | `TIPv4SocketAddress` | Use the SDK’s `sockaddr_in` and pass its address to `bind` as `const sockaddr*`. | multiplayerwindow |
+| `TPalette16` | `Palette[256]` and `m_colors` | The single 256-word array supplies the player colors. RemapGraphics and SaturateGraphics call MSL memcpy at Mac 0x152598 and 0x1528cc. | palette, border, advmgr, resourcemanager |
 
 Each passed a text or image-name pointer through `BroadcastMessage`'s
 `int extra` (a Dreamcast-proven `int` parameter); Dreamcast's
@@ -41,7 +43,7 @@ Each passed a text or image-name pointer through `BroadcastMessage`'s
 broadcasts already wrote `reinterpret_cast<int>`. The board's
 `reinterpret_cast` floor rises 24 -> 28 in a separate reviewed commit.
 
-### Census of the remaining 18
+### Census of the remaining unions
 
 | Union | Members | Kind | Disposition |
 | --- | --- | --- | --- |
@@ -59,8 +61,6 @@ broadcasts already wrote `reinterpret_cast<int>`. The board's
 | `armygrp.h:693` | `TSpellSchool m_school`, `unsigned int m_schoolBits` | cast view: the loader ORs bits into the enum | enum cast (lane C2) |
 | `armygrp.h:920` | `int m_armies[7]`, `TCreatureType armies[7]` | cast view: int-typed slot writes, enum-typed reads | enum cast or retyped writers (lane C2); `armygrp.h` reaches most units |
 | `message_record.h:23` | `int extra`, `const char* m_extraText` | cast view: text messages carry a pointer in `extra` | `reinterpret_cast` at the 131 `m_extraText` uses, or keep |
-| `multiplayerwindow.h:26` `TIPv4SocketAddress` | `sockaddr_in`, `sockaddr` | cast view of a Winsock record for `bind` | `reinterpret_cast<sockaddr*>(&address)` at the one call |
-| `palette.h:78` | `unsigned short Palette[256]`, `palette m_colors` | cast view | open |
 | `bitmap16.h:13` `Bitmap16MapPointer` | `unsigned short*`, `unsigned int*`, `unsigned char*` | cast view: pixel, pixel-pair and byte-stride walks | `reinterpret_cast` at the uses (ratcheted) |
 | `bitmap16.h:20` `Bitmap16ConstMapPointer` | the `const` twin | cast view | as above |
 

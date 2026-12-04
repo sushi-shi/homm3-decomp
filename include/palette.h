@@ -75,10 +75,7 @@ private:
     static unsigned int blue_mask;
 
 public:
-    union {
-        unsigned short Palette[256];
-        palette m_colors;
-    };
+    unsigned short Palette[256];
     TPalette16();
     TPalette16(const unsigned short* data);
     TPalette16(const TPalette24& p24);

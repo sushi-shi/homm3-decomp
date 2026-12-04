@@ -1393,7 +1393,7 @@ unsigned char GetIPAddress(char* sIPAddress)
 {
     WSADATA wsaData;
     char hostName[256];
-    TIPv4SocketAddress address;
+    sockaddr_in address;
 
     if (WSAStartup(MAKEWORD(1, 1), &wsaData))
         return 0;
@@ -1402,10 +1402,10 @@ unsigned char GetIPAddress(char* sIPAddress)
     if (socketHandle == INVALID_SOCKET)
         return 0;
 
-    address.m_internet.sin_family = AF_INET;
-    address.m_internet.sin_port = htons(2000);
-    address.m_internet.sin_addr.s_addr = htonl(INADDR_ANY);
-    if (bind(socketHandle, &address.m_generic, sizeof(address.m_internet))
+    address.sin_family = AF_INET;
+    address.sin_port = htons(2000);
+    address.sin_addr.s_addr = htonl(INADDR_ANY);
+    if (bind(socketHandle, reinterpret_cast<const sockaddr*>(&address), sizeof(address))
         == SOCKET_ERROR)
         return 0;
     u_long nonBlocking = 1;

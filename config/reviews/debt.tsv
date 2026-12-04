@@ -157,6 +157,7 @@ casts:static enum	src/textscroller.cpp	*static_cast<widget::ECommands>(msg.codeX
 casts:reinterpret	*	*reinterpret_cast<int>(*	widget-message ABI: a text pointer travels in the message's int extra word (WIDGET_SET_TEXT and kin) (docs/cleanup/casts.md)
 casts:reinterpret	src/dxplay.cpp	*reinterpret_cast<void**>(&m_lp*	COM ABI: QueryInterface/CreateLobby/ConnectEx return the interface through void** (docs/cleanup/casts.md)
 casts:reinterpret	src/editor/MainFrame.cpp	*	Win32/MFC ABI: the profile's WINDOWPLACEMENT bytes (GetProfileBinary/WriteProfileBinary) and the TTN_NEEDTEXT NMHDR -> TOOLTIPTEXT notification (docs/cleanup/casts.md)
+casts:reinterpret	src/multiplayerwindow.cpp	*reinterpret_cast<const sockaddr*>(&address)*	Winsock bind accepts the IPv4 address through its generic sockaddr interface
 casts:reinterpret	src/gzinflatebuf.cpp	*reinterpret_cast<Bytef*>(*	zlib ABI: the stream buffers are char, z_stream's next_in/next_out are Bytef* (docs/cleanup/casts.md)
 casts:reinterpret	*RawStream.h	*reinterpret_cast<*char*>(&value)*	binary stream I/O: a scalar's bytes through streambuf sgetn/sputn (docs/cleanup/casts.md)
 casts:reinterpret	src/campaign_editor/CampaignDoc.cpp	*reinterpret_cast<char*>(&fileVersion)*	binary stream I/O: a scalar's bytes through istream::read (docs/cleanup/casts.md)

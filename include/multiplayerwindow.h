@@ -20,16 +20,6 @@ struct _DPCOMPORTADDRESS;
 extern int iMPExtendedType;
 extern int gbWaitForRemoteReceive;
 
-// Cast-free storage for the Winsock bind call in GetIPAddress. Both views are
-// the same 16-byte IPv4 socket-address record; keeping the union in the domain
-// header avoids a TU-local layout view.
-union TIPv4SocketAddress {
-public:
-    sockaddr_in m_internet;
-    sockaddr m_generic;
-};
-SIZE(TIPv4SocketAddress, 0x10);
-
 // The private edit hierarchy is defined in multiplayerwindow.cpp.
 class CHotSeatEdit;
 class bitmapBorder;

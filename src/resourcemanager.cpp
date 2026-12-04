@@ -583,7 +583,7 @@ void ResourceManager::RemapGraphics()
             TPalette16* destination = static_cast<TPalette16*>(value);
             std::auto_ptr<TPalette16> loaded(loadPalette(value->get_Name()));
             if (loaded.get())
-                destination->m_colors = loaded->m_colors;
+                memcpy(destination->Palette, loaded->Palette, sizeof(destination->Palette));
             break;
         }
         }
@@ -641,7 +641,7 @@ void ResourceManager::SaturateGraphics()
             TPalette16* destination = static_cast<TPalette16*>(value);
             std::auto_ptr<TPalette16> loaded(loadPalette(value->get_Name()));
             if (loaded.get())
-                destination->m_colors = loaded->m_colors;
+                memcpy(destination->Palette, loaded->Palette, sizeof(destination->Palette));
             break;
         }
         }
