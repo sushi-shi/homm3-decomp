@@ -781,27 +781,27 @@ VA(0x004983f0, 0xB1)
 DC_ADDRESS(0x08b1e0, 0xa4)
 void* CDPlay::GetGroupData(unsigned long groupId, unsigned long* pdwSize, unsigned long dwFlags)
 {
-    void* buf = NULL;
-    unsigned long dataSize = 0;
+    unsigned char* pData = NULL;
+    unsigned long dwSize = 0;
     if (pdwSize)
-        dataSize = *pdwSize;
-    m_hRes = m_lpDP->GetGroupData(groupId, NULL, &dataSize, dwFlags);
+        dwSize = *pdwSize;
+    m_hRes = m_lpDP->GetGroupData(groupId, NULL, &dwSize, dwFlags);
     if (m_hRes < 0) {
         if (m_hRes != DPERR_BUFFERTOOSMALL)
             return NULL;
         m_hRes = 0;
-        if (dataSize == 0)
+        if (dwSize == 0)
             return NULL;
-        buf = ::operator new(dataSize);
-        m_hRes = m_lpDP->GetGroupData(groupId, buf, &dataSize, dwFlags);
+        pData = static_cast<unsigned char*>(::operator new(dwSize));
+        m_hRes = m_lpDP->GetGroupData(groupId, pData, &dwSize, dwFlags);
         if (m_hRes < 0) {
-            ::operator delete(buf);
+            ::operator delete(pData);
             return NULL;
         }
     }
     if (pdwSize)
-        *pdwSize = dataSize;
-    return buf;
+        *pdwSize = dwSize;
+    return pData;
 }
 
 VA(0x004984b0, 0x4D)
@@ -863,27 +863,27 @@ VA(0x00498650, 0xB1)
 DC_ADDRESS(0x08b3ec, 0xa8)
 void* CDPlay::GetPlayerData(unsigned long playerId, unsigned long* pdwSize, unsigned long dwFlags)
 {
-    void* buf = NULL;
-    unsigned long dataSize = 0;
+    unsigned char* pData = NULL;
+    unsigned long dwSize = 0;
     if (pdwSize)
-        dataSize = *pdwSize;
-    m_hRes = m_lpDP->GetPlayerData(playerId, NULL, &dataSize, dwFlags);
+        dwSize = *pdwSize;
+    m_hRes = m_lpDP->GetPlayerData(playerId, NULL, &dwSize, dwFlags);
     if (m_hRes < 0) {
         if (m_hRes != DPERR_BUFFERTOOSMALL)
             return NULL;
         m_hRes = 0;
-        if (dataSize == 0)
+        if (dwSize == 0)
             return NULL;
-        buf = ::operator new(dataSize);
-        m_hRes = m_lpDP->GetPlayerData(playerId, buf, &dataSize, dwFlags);
+        pData = static_cast<unsigned char*>(::operator new(dwSize));
+        m_hRes = m_lpDP->GetPlayerData(playerId, pData, &dwSize, dwFlags);
         if (m_hRes < 0) {
-            ::operator delete(buf);
+            ::operator delete(pData);
             return NULL;
         }
     }
     if (pdwSize)
-        *pdwSize = dataSize;
-    return buf;
+        *pdwSize = dwSize;
+    return pData;
 }
 
 VA(0x00498710, 0x8C)
@@ -898,10 +898,10 @@ unsigned char* CDPlay::GetPlayerAddress(unsigned long dpid, unsigned long* pSize
         return NULL;
     if (pSize)
         *pSize = size;
-    unsigned char* buf = static_cast<unsigned char*>(::operator new(size));
+    unsigned char* buf = new unsigned char[size];
     m_hRes = m_lpDP->GetPlayerAddress(dpid, buf, &size);
     if (m_hRes < 0) {
-        ::operator delete(buf);
+        delete[] buf;
         return NULL;
     }
     return buf;
@@ -1199,16 +1199,16 @@ CDPlayConnection* CDPlayLobby::CreateTCPIPConnection(
         elements, count, NULL, &addressSize);
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return NULL;
-    void* address = ::operator new(addressSize);
+    unsigned char* address = new unsigned char[addressSize];
     m_hRes = m_lpLobby->CreateCompoundAddress(
         elements, count, address, &addressSize);
     if (m_hRes < 0) {
-        ::operator delete(address);
+        delete[] address;
         return NULL;
     }
     CDPlayConnection* connection = new CDPlayConnection(
         &DPSPGUID_TCPIP, addressSize, address, sName);
-    ::operator delete(address);
+    delete[] address;
     return connection;
 }
 
@@ -1238,14 +1238,14 @@ CDPlayConnection* CDPlayLobby::CreateIPXConnection(char* sName, CDPlayConnection
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &addressSize);
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return NULL;
-    void* address = ::operator new(addressSize);
+    unsigned char* address = new unsigned char[addressSize];
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, address, &addressSize);
     if (m_hRes < 0) {
-        ::operator delete(address);
+        delete[] address;
         return NULL;
     }
     CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_IPX, addressSize, address, sName);
-    ::operator delete(address);
+    delete[] address;
     return conn;
 }
 
@@ -1274,14 +1274,14 @@ CDPlayConnection* CDPlayLobby::CreateModemConnection(char* sName, char* sPhoneNb
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &addressSize);
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return NULL;
-    void* address = ::operator new(addressSize);
+    unsigned char* address = new unsigned char[addressSize];
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, address, &addressSize);
     if (m_hRes < 0) {
-        ::operator delete(address);
+        delete[] address;
         return NULL;
     }
     CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_MODEM, addressSize, address, sName);
-    ::operator delete(address);
+    delete[] address;
     return conn;
 }
 
@@ -1304,14 +1304,14 @@ CDPlayConnection* CDPlayLobby::CreateSerialConnection(char* sName, _DPCOMPORTADD
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, NULL, &addressSize);
     if (m_hRes != DPERR_BUFFERTOOSMALL)
         return NULL;
-    void* address = ::operator new(addressSize);
+    unsigned char* address = new unsigned char[addressSize];
     m_hRes = m_lpLobby->CreateCompoundAddress(elements, count, address, &addressSize);
     if (m_hRes < 0) {
-        ::operator delete(address);
+        delete[] address;
         return NULL;
     }
     CDPlayConnection* conn = new CDPlayConnection(&DPSPGUID_SERIAL, addressSize, address, sName);
-    ::operator delete(address);
+    delete[] address;
     return conn;
 }
 
@@ -1409,7 +1409,7 @@ bool CDPlayLobby::GetIPAddress(unsigned long dpid, char* sIPAddress)
             break;
         }
     }
-    ::operator delete(buf);
+    delete[] buf;
     if (!sIPAddress[0])
         return false;
     return true;

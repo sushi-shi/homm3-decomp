@@ -31,7 +31,7 @@ review against Dreamcast and Mac, not proof.
 | new | `p = new unsigned char[n]; if (p) ...` | 6 | Natural: the original's own null checks after a byte-block `new` (Bitmap24Bit, Bitmap816, CSpriteFrame, TFileVersionInfo). No allocate + null-test + constructor expansion exists. |
 | new | default `new T` then `if (p) p->Init(...)`; `operator new(n) ? init : 0` | 0 | - |
 | delete | explicit destructor call | 2 | Editor `TArray` placement-destroy (`p->~T()`): container code. ObjectSprites `TInitializer::~TInitializer` destroys and placement-constructs `apObjectSprite` to release its storage: a programmer's idiom, kept (the `vector<>().swap(...)` alternative measures 23.11). |
-| delete | `::operator delete(buf)` | 17 | Natural: pairs with `::operator new(size)` byte buffers for DirectPlay descriptors (dxplay.cpp, singleselectionwindow.cpp). |
+| delete | `::operator delete(buf)` | 17 | Ten releases now use the unsigned-byte array owned by the player address or a compound-address builder. Seven raw releases remain at the SDK descriptor and untyped player/group-data interfaces. |
 | guard | `if (!(g & 1)) { g \|= 1; ... }` | 0 | The 88 VC6 guards in the tree are `DATA_COMPGEN_GUARD` claims on local statics (lane N2 converted philai's `iLastFrameRateTimer`). |
 | guard | `if (!flag) { flag = 1; ... }` | 11 | Real program flags: re-entrancy (`gbInPollSound`, `bInShutDown`, `g_inMemError`), lazy loads (`loadBar`, `mainBack`, editor cursors and clipboard format), `g_coInitialized`, `lastActiveUpdate`, `g_tavernHero`. |
 | ctor | vftable/`__vfptr` stores, `memset(this)`, constructor calls as statements | 0 | The 156 `vtable` mentions are comments. |
@@ -60,6 +60,17 @@ review against Dreamcast and Mac, not proof.
 | `font::longest_word_length` | `if (*p) do {...} while (*p)` | `while (*p != 0)`; Dreamcast tests at the head (line 576) and closes at 591 | 100 -> 100 |
 | `TSingleSelectionWindow::Update` | `i = 0; if (rows > 0) do {...; ++i} while (i < rows)` | `for (int i = 0; i < rows; ++i)` | 100 -> 100 |
 | `hero::canEquipArtifactInEmptySlot` | `for (; src != end; ++dst, ++src) *dst = *src;` | `std::copy` (the Dinkumware loop) | 100 -> 100 |
+
+The SDK fills opaque session and connection descriptors whose size it
+supplies at runtime. Their successful calls transfer that raw allocation to
+the caller. The player and group data APIs likewise return `void*`.
+Dreamcast records `unsigned char* pData` for their working pointer. The
+game's load dialog takes player data into a scalar `std::auto_ptr<int>`.
+By contrast, `GetPlayerAddress` returns `unsigned char*`, and the four
+compound-address builders release their own temporary bytes after the
+`CDPlayConnection` constructor copies them. SH4 calls the same scalar
+allocation entry at 0x8b4e2 as a primitive array allocation at 0x526c0,
+so its runtime symbol alone cannot distinguish the source form.
 
 ## Additional recovered loops
 

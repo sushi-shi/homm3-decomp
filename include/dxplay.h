@@ -184,7 +184,7 @@ public:
         if (dSize < dataSize)
             return true;
         if (pData)
-            delete pData;
+            delete[] pData;
         pData = new unsigned char[dSize];
         dataSize = dSize;
         return true;
@@ -195,7 +195,7 @@ public:
     {
         if (!pData)
             return false;
-        delete pData;
+        delete[] pData;
         pData = NULL;
         dataSize = 0;
         return true;
