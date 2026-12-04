@@ -131,6 +131,12 @@ class LoopTests(unittest.TestCase):
                       block(("do", "", block(("dec", "", n)), ("<", "", ZERO, n)))))
         self.assertEqual(kinds(C.find_loop, body), ["if-do-while"])
 
+    def test_counter_initialized_before_do_while(self):
+        i = ("l", "i")
+        body = block(("=", "", i, ZERO),
+                     ("do", "", block(("call", "f", i)), ("<", "", ("++", "", i), ("i", "8"))))
+        self.assertEqual(kinds(C.find_loop, body), ["init-do-while"])
+
     def test_range_test_before_switch(self):
         v = ("l", "v")
         body = block(("if", "", ("<", "", ("i", "5"), v), ("return", "")),

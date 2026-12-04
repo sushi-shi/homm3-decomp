@@ -364,6 +364,20 @@ def find_loop(body, kind="") -> Iterator[Hit]:
                 yield Hit("loop", "if-do-while", render(sub))
     for stmts in blocks(body):
         for index in range(1, len(stmts)):
+            loop = stmts[index]
+            pair = assignment(stmts[index - 1])
+            if pair is None or not is_node(loop) or loop[0] != "do" or len(loop) < 4:
+                continue
+            counter = pair[0]
+            cond = loop[3]
+            tests = is_node(cond) and cond[0] in ("<", "<=") and len(cond) == 4 and (
+                counter in (cond[2], cond[3]) or
+                any(is_node(k) and k[0] in ("++", "--") and k[2] == counter
+                    for k in (cond[2], cond[3])))
+            if tests:
+                yield Hit("loop", "init-do-while", f"{render(stmts[index - 1])}; {render(loop)}")
+    for stmts in blocks(body):
+        for index in range(1, len(stmts)):
             value = _switch_value(stmts[index])
             previous = stmts[index - 1]
             if value is None or not is_node(previous) or previous[0] != "if":

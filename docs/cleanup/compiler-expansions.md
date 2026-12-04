@@ -1,0 +1,78 @@
+# Compiler expansions written out as source
+
+A decompiler-style reconstruction can transcribe what VC6 emitted for a C++
+construct instead of the construct: the allocation, null test and constructor
+call of a `new T(args)`, the destructor call and `operator delete` of a
+`delete p`, the guard bit of a function-local static, a vftable store in a
+constructor body, a rotated loop. The original programmer wrote the
+construct; the source restores it.
+
+Measured by `homm3 compgen-search` (`scripts/homm3/analysis/compgen_search.py`),
+which reads `homm3 helper-search extract`'s normalized libclang trees of the
+three images. `--summary` gives per-kind counts, `--family F --kind K` the
+sites, `--exact`/`--non-exact` filter by ledger MAX. Every row is a lead for
+review against Dreamcast and Mac, not proof.
+
+## Rule
+
+- Native evidence (a Dreamcast `new`/`delete`/initializer-list shape, its
+  line layout, a Mac call) decides the construct.
+- A rewrite is kept when the function keeps its MAX; an exact function stays
+  exact. If no natural variant holds 100%, the transcription stays with a
+  comment naming the construct and
+  `// FLAGGED FOR CLEANUP (accepted for 100%): compiler expansion written out to keep an exact function exact.`
+- A non-exact function's rewrite is adopted on native evidence even if its
+  score drops (MAX resets; HIST keeps the peak).
+
+## Census (2026-12-04, base af38461a9)
+
+| Family | Kind | Sites | Disposition |
+| --- | --- | ---: | --- |
+| new | `p = new unsigned char[n]; if (p) ...` | 6 | Natural: the original's own null checks after a byte-block `new` (Bitmap24Bit, Bitmap816, CSpriteFrame, TFileVersionInfo). No allocate + null-test + constructor expansion exists. |
+| new | default `new T` then `if (p) p->Init(...)`; `operator new(n) ? init : 0` | 0 | - |
+| delete | explicit destructor call | 2 | Editor `TArray` placement-destroy (`p->~T()`): container code. ObjectSprites `TInitializer::~TInitializer` destroys and placement-constructs `apObjectSprite` to release its storage: a programmer's idiom, kept (the `vector<>().swap(...)` alternative measures 23.11). |
+| delete | `::operator delete(buf)` | 17 | Natural: pairs with `::operator new(size)` byte buffers for DirectPlay descriptors (dxplay.cpp, singleselectionwindow.cpp). |
+| guard | `if (!(g & 1)) { g \|= 1; ... }` | 0 | The 88 VC6 guards in the tree are `DATA_COMPGEN_GUARD` claims on local statics (lane N2 converted philai's `iLastFrameRateTimer`). |
+| guard | `if (!flag) { flag = 1; ... }` | 11 | Real program flags: re-entrancy (`gbInPollSound`, `bInShutDown`, `g_inMemError`), lazy loads (`loadBar`, `mainBack`, editor cursors and clipboard format), `g_coInitialized`, `lastActiveUpdate`, `g_tavernHero`. |
+| ctor | vftable/`__vfptr` stores, `memset(this)`, constructor calls as statements | 0 | The 156 `vtable` mentions are comments. |
+| ctor | init helper called from a constructor | 37 | Native: Dreamcast calls the same helper after the base constructor (bitmapBorder: `border::border()` then `border::initialize`). |
+| copy | `memcpy(a, b, sizeof ...)` | 70 | Arrays and buffer (de)serialization are natural. 4 int-to-enum puns and 5 whole-object copies rewritten (below). |
+| copy | `memset(..., sizeof ...)` | 151 | Arrays and Win32 structures; natural. |
+| copy | zero loops | 26 | `sizeof a / sizeof a[0]` loops; natural. |
+| conversion | `p ? p + k : 0`, `!!x`, `_ftol` | 0 | - |
+| conversion | `c ? 1 : 0` | 21 | Idiomatic stores into int fields; left. |
+| eh | try-level/unwind locals | 0 | - |
+| eh | `__asm` | 3 | victor_pcx_kernels.cpp: the Victor library's hand-written kernels, not compiler output. |
+| loop | `if (c) { do ... while (c') }` | 4 | Rewritten or flagged (below). |
+| loop | counter set, then `do ... while (counter < n)` | 6 | Blitter and outline loops with real do/while semantics; hero's component loop is a recorded probe (do/while on purpose). |
+| loop | range test of a switch value before the switch | 9 | Real early-outs (`if (id < 0) return -1;` in convertID2HelpID and similar). |
+
+## Adopted
+
+| Function | Transcription | Construct | Result |
+| --- | --- | --- | --- |
+| `pick_alignment` | `memcpy(&alignment, &i, sizeof alignment)` | `static_cast<TTownType>(i)` | 100 -> 100 |
+| `type_sacrifice_window::update_slot` | `memcpy(&artifactSlot, &slot, ...)` | `static_cast<TArtifactSlot>(slot)` | 100 -> 100 |
+| `NewfullMap::readObjectType` (2 sites) | `memcpy(&tempObjectType.Type, &value, ...)` | `static_cast<TAdventureObjectType>(...)` | 100 -> 100 |
+| `isUsableRmgPrototype` (RMG hotfix only) | `memcpy(&mappedType, &...m_nameRow, ...)` | plain read | not in retail |
+| `army::LoadResources` | `memcpy(sMonFrameInfo.iMissileOffset, &g_monFrameInfo[t], sizeof(SMonFrameInfo))` | `sMonFrameInfo = g_monFrameInfo[t]` | 100 -> 100 |
+| `TCampaignWindow::openPreview`, `~TCampaignWindow` (2), `CampaignWindowHandler` | `memcpy` of `BinkManagerStruct` | struct assignment | 100 -> 100 |
+| `font::longest_word_length` | `if (*p) do {...} while (*p)` | `while (*p != 0)`; Dreamcast tests at the head (line 576) and closes at 591 | 100 -> 100 |
+| `TSingleSelectionWindow::Update` | `i = 0; if (rows > 0) do {...; ++i} while (i < rows)` | `for (int i = 0; i < rows; ++i)` | 100 -> 100 |
+| `hero::canEquipArtifactInEmptySlot` | `for (; src != end; ++dst, ++src) *dst = *src;` | `std::copy` (the Dinkumware loop) | 100 -> 100 |
+
+## Flagged (kept for 100%)
+
+| Function | Construct | Natural form measured |
+| --- | --- | --- |
+| `hero::canEquipArtifactInEmptySlot` slot scan | `for (; remaining != 0; ++slot, --remaining)` | 98.73 |
+| `type_random_map_generator::repairWaterZoneBorders` column scan | `for (nearby.m_x = min; nearby.m_x < max; ++nearby.m_x)` | 99.83 (game) |
+
+## Checklist row (proposal)
+
+Count the sites of `homm3 compgen-search` kinds that are transcriptions by
+construction, minus the reviewed natural ones: `new/*+if-init`, `new/new+init`,
+`new/assign?:`, `guard/bit-guard`, `ctor/vfptr-store`, `ctor/memset-this`,
+`ctor/ctor-call-stmt`, `conversion/null-guarded-adjust`, `conversion/not-not`,
+`conversion/ftol`, `eh/state-local`, and `loop/if-do-while` sites without a
+`FLAGGED FOR CLEANUP` comment in the function. Current value: 0 (2 flagged).
