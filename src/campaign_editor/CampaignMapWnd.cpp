@@ -83,7 +83,7 @@ void TCampaignMapWnd::initialUpdate()
         const TCampaignMapTraits::TRegionTraits& traits =
             pCampaign->getMapTraits().m_akRegionTraits[scenario];
         TRegionImages& images = _m_regionImages[scenario];
-        for (unsigned int color = 0; color < 8; color++) {
+        for (unsigned int color = 0; color < kNumPlayers; color++) {
             images.m_selected[color] =
                 TResourcePtr<Bitmap816>(ResourceManager::GetBitmap816(traits.m_selectedImageName[color]));
             if (images.m_selected[color].get() == NULL)
