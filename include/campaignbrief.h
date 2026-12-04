@@ -131,6 +131,7 @@ public:
         // deletes it. External setup mutates the option through its API;
         // callers never replace the owned pointer. Name/visibility inferred.
         TCampaignStartOption* m_options;
+        void readStartOption(TAbstractFile* infile);
 
     public:
         // Native callers repeatedly expand this pointer lookup before the

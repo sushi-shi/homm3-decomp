@@ -526,13 +526,12 @@ struct TCampaignHeroChoice {
 };
 
 // Vftable 0x63db0c. ScenarioStruct::Read calls the retained default
-// constructor at 0x4883d0. This Complete-only class has no CodeView source
-// counterpart; the written constructor below preserves that call boundary.
-// The implicit-form probe in customcampaign.cpp explains its current spelling.
+// implicit constructor at 0x4883d0. Mac 0x96734..0x96760 expands its
+// base and derived vptr stores and calls the vector constructor, in the
+// same pattern as the bonus and crossover arms.
 // This class overrides slot 7 and inherits slots 5 and 12 unchanged.
 class TCampaignStartHeroOption : public TCampaignStartOption {
 public:
-    TCampaignStartHeroOption();
     virtual bool usesBitmapIcon(int which) const;
     virtual int getCount() const;
     virtual const char* getIconResourceName(void* activeCampaign, int which) const;

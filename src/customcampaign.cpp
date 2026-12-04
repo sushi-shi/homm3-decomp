@@ -1940,6 +1940,30 @@ void TCampaignBrief::MapTextStruct::read(TAbstractFile* infile)
     m_subtitles = readLengthPrefixedString(infile);
 }
 
+// The tag selects the new record owned by this scenario. Mac 0x966cc..0x9676c
+// and retail store m_options in each switch arm. Its virtual read follows
+// the common null check. Keeping construction here recovers the three
+// allocation cleanups and the retained hero-option constructor. Retail
+// also expands the bonus and crossover constructors through their base.
+inline void TCampaignBrief::ScenarioStruct::readStartOption(TAbstractFile* infile)
+{
+    unsigned char optionType = readValue<unsigned char>(infile);
+    switch (optionType) {
+    case eOptionsBonus:
+        m_options = new TCampaignStartBonusOption;
+        break;
+    case eOptionsCrossoverScenario:
+        m_options = new TCampaignStartCrossoverOption;
+        break;
+    case eOptionsStartingHero:
+        m_options = new TCampaignStartHeroOption;
+        break;
+    default:
+        m_options = NULL;
+        break;
+    }
+}
+
 // Byte versus promoted result locals for color, difficulty and retention flags,
 // coupled with the size result lifetime: 36 states / 24 objects reproduce no
 // improvement over 84.5181%. Preserve the actual serialized widths and helpers.
@@ -2038,21 +2062,7 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
             bitset_iterator<g_crossoverArtifactBits>(m_crossoverArtifacts, 0));
     }
 
-    unsigned char optionType = readValue<unsigned char>(infile);
-    switch (optionType) {
-    case eOptionsBonus:
-        m_options = new TCampaignStartBonusOption;
-        break;
-    case eOptionsCrossoverScenario:
-        m_options = new TCampaignStartCrossoverOption;
-        break;
-    case eOptionsStartingHero:
-        m_options = new TCampaignStartHeroOption;
-        break;
-    default:
-        m_options = NULL;
-        break;
-    }
+    readStartOption(infile);
     // The guard reads the option through its accessor too, as the native
     // callers do before each virtual operation; that one more inline site
     // keeps the prerequisite push_back's insert out of line, as retail does.
@@ -2060,10 +2070,7 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
         getStartOptions()->read(infile);
 }
 
-VA(0x004883d0, 0x21)  // anchor-caller(ScenarioStruct::Read's type-3 arm)
-TCampaignStartHeroOption::TCampaignStartHeroOption()
-{
-}
+VA_COMPGEN(0x004883d0, 0x21, CLASS_CTOR, TCampaignStartHeroOption)
 
 VA_COMPGEN(0x00488400, 0x21, SCALAR_DELETING_DTOR, TCampaignStartCrossoverOption)
 
