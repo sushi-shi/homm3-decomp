@@ -743,10 +743,10 @@ public:
 
     // E:\gamedcs\swapmgr.cpp:512
     DC_ADDRESS(0x15f1e4, 0x44)
-    CSwapMgrNetMsgHandler() { m_field0c = 0; }
+    CSwapMgrNetMsgHandler() { m_exitRequested = 0; }
     virtual CNetMsg* HandleNetMsg(CNetMsg* pNetMsg) OVERRIDE;
 
-    unsigned char m_field0c;  // Prior provisional spelling: field_0c.
+    unsigned char m_exitRequested;  // set when the trade ends or the other owner drops; earlier spellings field_0c, m_field0c
     char m_paddingAfterExitRequested[3];
 };
 SIZE(CSwapMgrNetMsgHandler, 0x10);
@@ -964,7 +964,7 @@ CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
         int otherPlayer = g_swapManager->GetOtherHero()->playerOwner;
         if (gpGame->GetGamePosFromDPID(pNetMsg->m_dpidFrom)
             == otherPlayer)
-            m_field0c = 1;
+            m_exitRequested = 1;
         HandlePlayerDrop(pNetMsg->m_dpidFrom);
         break;
     }
@@ -979,7 +979,7 @@ CNetMsg* CSwapMgrNetMsgHandler::HandleNetMsg(CNetMsg* pNetMsg)
             m_pAbortPopupMsg = pNetMsg;
             return NULL;
         }
-        m_field0c = 1;
+        m_exitRequested = 1;
         break;
 
     case RS_CHAT_MSG:
@@ -1553,7 +1553,7 @@ int swapManager::Main(message& msg)
     if (gbRemoteOn)
     {
         m_netMsgHandler->CheckHandleNet(0, NULL);
-        if (static_cast<CSwapMgrNetMsgHandler*>(m_netMsgHandler)->m_field0c)
+        if (static_cast<CSwapMgrNetMsgHandler*>(m_netMsgHandler)->m_exitRequested)
         {
             if (IsLeftHero())
             {
