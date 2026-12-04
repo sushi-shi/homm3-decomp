@@ -39,7 +39,7 @@ src/singleselectionwindow.cpp	bound	11	*Type <= 11*	the last victory-condition i
 src/singleselectionwindow.cpp	dimension	*	DATA(*	a retail data table's length (its initializer and the image fix it)
 src/singleselectionwindow.cpp	dimension	8	TTownType m_townType[[]8];*	one town per player seat, as the original declares it (TTownType[8], noted beside the field)
 include/singleselectionwindow.h	dimension	*	extern *	a retail data table's length, repeated from its definition in singleselectionwindow.cpp
-src/game.cpp	*	256	*	the canned-rumour table's length (g_cannedRumours, rumourAllocInfo): the row count of the tavern rumour text
+src/game.cpp	*	256	*	the canned-rumour table's length (cRandomTavernText, rumourAllocInfo): the row count of the tavern rumour text
 src/game.cpp	bound	4	for (* = 0; * < 4; *) {	the four creature slots of a dwelling record (generator::type and population), or four level-up skill offers: retail extents with no native count name
 src/game.cpp	bound	4	*traits->level >= 4*	a creature level threshold (level index 4, the fifth level)
 src/game.cpp	bound	0x48	*	the 72-entry town table of a map (game::towns, signed char[0x48]), a retail layout extent
@@ -48,7 +48,7 @@ src/game.cpp	bound	8U	if (count < 8U)	retail's short-read threshold for the uniq
 src/game.cpp	bound	8	for (i = 0; i < 8; ++i) {	the eight monolith channels of two_way_liths and lith_exits (game layout, no native count name)
 include/game.h	dimension	8	std::vector<type_point> *liths*[[]8];*	the eight monolith channels (game layout, no native count name)
 include/game.h	dimension	8	std::vector<type_point> lith_exits[[]8];*	the eight monolith channels (game layout, no native count name)
-src/game.cpp	bound	6	*g_neutralTownLevelWeights*	the length of g_neutralTownLevelWeights, the table it walks
+src/game.cpp	bound	6	*level_weight*	the length of level_weight, the table it walks
 src/game.cpp	bound	4	*static_cast<unsigned short>(week) > 4*	four weeks per month (the calendar's own count)
 src/game.cpp	*	*	*[Vv]ersion*	saved-game or map format version numbers, compared as numbers by the reader
 include/game.h	bound	*	*[Vv]ersion*	saved-game format version numbers, compared as numbers by the reader
@@ -77,8 +77,8 @@ include/game.h	dimension	3	*[[]3];*	a three-entry retail layout field (attention
 include/game.h	dimension	32	unsigned char InfoFlags[[]32];	the global info-flag bytes (GlobalInfoFlags::MaxInfoFlags is in advmgr.h, which game.h does not see at this point)
 include/game.h	dimension	8	unsigned char GuardFlags[[]8];*	one flag per key-master colour (EKeyColor's KEY_COLOR_COUNT); game.h does not include keycolor.h
 include/game.h	dimension	0x30	*	the obelisk pool's 48 entries (retail layout)
-include/game.h	dimension	6	extern int g_neutralTownLevelWeights[[]6];	a retail data table's length, repeated from its definition in game.cpp
-src/advmgr.cpp	bound	80	for (x = 0; x < 80; x++)	the row count of the generator-name text, equal to g_creatureGenerator1RolloverNames' extent
+include/game.h	dimension	6	extern int level_weight[[]6];	a retail data table's length, repeated from its definition in game.cpp
+src/advmgr.cpp	bound	80	for (x = 0; x < 80; x++)	the row count of the generator-name text, equal to gCreatureGenerator1Names' extent
 src/advmgr.cpp	bound	28	for (int x = 0; x < 28; x++)	the row count of the global info-flag text, equal to g_globalInfoFlagNames' extent
 src/advmgr.cpp	bound	3	for (*oat* = 0; *oat* < 3; *oat*++) {	the three boat types (boatIcons, boatFrothIcons, boatFlagIcons); no native count name
 src/advmgr.cpp	bound	3	for (i = 0; i < 3; i++) {	the three boat types (boatIcons, boatFrothIcons); no native count name
