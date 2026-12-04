@@ -25,10 +25,43 @@ enum EObjectTypeTextIndex {
 class TRawIStream;
 class TRawOStream;
 
-enum EObjectSlotTraitsConstants {
-    OBJECT_SLOT_TRAITS_COUNT = 15
+// Loki types both the slot-traits constructor and the object setter as
+// TSlotCategory. Its assertions name the generic category and end sentinel.
+// Categories 1..5 follow the town, monster, hero, artifact and treasure
+// palette commands (h3maped 0x48398f, 0x4837f8, 0x483770, 0x4836a8,
+// 0x4839d3). These five enumerator spellings describe those commands.
+enum TSlotCategory {
+    eCategoryGeneric,
+    eCategoryTown,
+    eCategoryMonster,
+    eCategoryHero,
+    eCategoryArtifact,
+    eCategoryTreasure,
+    kNumSlotCategories
 };
 
+// The map editor's object palette slots: one per terrain but rock, the
+// all-terrain slot and one per non-generic category, in the order of
+// apObjectSlotTraits (Loki h3maped objecttype.h; the enumerator names
+// other than kNumObjectSlots and eSlotHeroes are not proven).
+enum TObjectSlot {
+    eSlotDirt,
+    eSlotSand,
+    eSlotGrass,
+    eSlotSnow,
+    eSlotSwamp,
+    eSlotRough,
+    eSlotSubterranean,
+    eSlotLava,
+    eSlotWater,
+    eSlotAllTerrain,
+    eSlotTowns,
+    eSlotMonsters,
+    eSlotHeroes,
+    eSlotArtifacts,
+    eSlotTreasures,
+    kNumObjectSlots
+};
 
 // Map-editor/RMG object template consumed by the retail-identical
 // CObjectType conversion constructor at 0x506080. The public names are from
@@ -36,17 +69,6 @@ enum EObjectSlotTraitsConstants {
 // every offset read by that constructor.
 struct TObjectType {
 public:
-    // Numeric slot identities shared with the Complete-only editor filter
-    // table (0x640288). The RMG selector at 0x546040 admits categories 4/5
-    // on non-water terrain without consulting the recommended mask. Their
-    // original semantic labels have not been recovered.
-    enum {
-        // RMG footprint checker 0x5318b0 treats zero specially when the
-        // recommended-terrain mask admits water; original role unresolved.
-        SLOT_CATEGORY_0 = 0,
-        SLOT_CATEGORY_4 = 4,
-        SLOT_CATEGORY_5 = 5
-    };
     // One image's mask file, cached by image number (Loki's
     // TObjectType::_TImageInfo).
     struct _TImageInfo {
@@ -93,7 +115,7 @@ private:
     std::bitset<kNumTerrainTypes> _m_recommendedTerrainMask;
     TAdventureObjectType _m_type;
     int _m_extra;
-    int _m_slotCategory;
+    TSlotCategory _m_slotCategory;
     unsigned char _m_bUnderlay;
     unsigned char _m_bHasTrigger;
     TTilePoint _m_triggerLoc;
@@ -190,7 +212,7 @@ public:
     TObjectType& setRecommendedTerrainMask(const std::bitset<kNumTerrainTypes>& mask);
     TObjectType& setType(TAdventureObjectType type);
     TObjectType& setExtra(int subtype);
-    TObjectType& setSlotCategory(int newSlotCategory);
+    TObjectType& setSlotCategory(TSlotCategory newSlotCategory);
     TObjectType& setBUnderlay(bool underlay);
 
     // Loki h3maped TObjectType::getRecommendedTerrainMask/getSlotCategory/
@@ -199,7 +221,7 @@ public:
     {
         return _m_recommendedTerrainMask;
     }
-    int getSlotCategory() const { return _m_slotCategory; }
+    TSlotCategory getSlotCategory() const { return _m_slotCategory; }
     // Loki h3maped TObjectType::hasTrigger; the stored byte type matches
     // getBUnderlay's.
     unsigned char hasTrigger() const { return _m_bHasTrigger; }
@@ -228,7 +250,7 @@ inline TObjectType::TObjectType()
       _m_recommendedTerrainMask(),
       _m_type(NOTHING),
       _m_extra(0),
-      _m_slotCategory(0),
+      _m_slotCategory(eCategoryGeneric),
       _m_bUnderlay(0),
       _m_bHasTrigger(0),
       _m_triggerLoc(kMaxObjWidth, kMaxObjHeight)
@@ -284,6 +306,6 @@ public:
 };
 
 // Loki h3maped apObjectSlotTraits.
-extern TObjectSlotTraits* const apObjectSlotTraits[OBJECT_SLOT_TRAITS_COUNT];
+extern TObjectSlotTraits* const apObjectSlotTraits[kNumObjectSlots];
 
 #endif  /* HOMM3_OBJECTTYPE_H */

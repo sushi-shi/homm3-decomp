@@ -553,23 +553,23 @@ g_mouseSetPointerBusy	proven	__inside__
 g_mouseInUpdate	proven	InUpdate
 g_multiPlayerWindow	no-compatible-dc-ref	
 g_hotSeatMan	proven	?pHotSeatMan@@3PAVCHotSeatMan@@A
-g_roughSlotTraits	no-native-counterpart	
-g_lavaSlotTraits	no-native-counterpart	
-g_subterraneanSlotTraits	no-native-counterpart	
-g_allTerrainSlotTraits	no-native-counterpart	
-g_category3SlotTraits	no-native-counterpart	
-g_category2SlotTraits	no-native-counterpart	
-g_snowSlotTraits	no-native-counterpart	
-g_category5SlotTraits	no-native-counterpart	
-g_category4SlotTraits	no-native-counterpart	
-g_grassSlotTraits	no-native-counterpart	
-g_category1SlotTraits	no-native-counterpart	
-g_waterSlotTraits	no-native-counterpart	
-g_swampSlotTraits	no-native-counterpart	
-g_dirtSlotTraits	no-native-counterpart	
-g_sandSlotTraits	no-native-counterpart	
+g_roughSlotTraits	no-native-counterpart		Slot 5 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x5143c2 loads 0x69cac8 for TTerrainSlotTraits(5); Loki 0x81a73f1 passes the unexported 0x850d39c to the same constructor.
+g_lavaSlotTraits	no-native-counterpart		Slot 7 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514422 loads 0x69cad0 for TTerrainSlotTraits(7); Loki 0x81a7415 passes the unexported 0x850d3ac to the same constructor.
+g_subterraneanSlotTraits	no-native-counterpart		Slot 6 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x5143f2 loads 0x69cad8 for TTerrainSlotTraits(6); Loki 0x81a7403 passes the unexported 0x850d3a4 to the same constructor.
+g_allTerrainSlotTraits	no-native-counterpart		Slot 9 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514480 loads 0x69cae0 for TAllTerrainSlotTraits(); Loki 0x81a7437 passes the unexported 0x850d3bc to the same constructor.
+g_snowSlotTraits	no-native-counterpart		Slot 3 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514362 loads 0x69caf8 for TTerrainSlotTraits(3); Loki 0x81a73cd passes the unexported 0x850d38c to the same constructor.
+g_grassSlotTraits	no-native-counterpart		Slot 2 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514332 loads 0x69cb10 for TTerrainSlotTraits(2); Loki 0x81a73bb passes the unexported 0x850d384 to the same constructor.
+g_waterSlotTraits	no-native-counterpart		Slot 8 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514452 loads 0x69cb20 for TTerrainSlotTraits(8); Loki 0x81a7427 passes the unexported 0x850d3b4 to the same constructor.
+g_swampSlotTraits	no-native-counterpart		Slot 4 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514392 loads 0x69cb28 for TTerrainSlotTraits(4); Loki 0x81a73df passes the unexported 0x850d394 to the same constructor.
+g_dirtSlotTraits	no-native-counterpart		Slot 0 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514282 loads 0x69cb30 for TTerrainSlotTraits(0); Loki 0x81a7397 passes the unexported 0x850d374 to the same constructor.
+g_sandSlotTraits	no-native-counterpart		Slot 1 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514302 loads 0x69cb38 for TTerrainSlotTraits(1); Loki 0x81a73a9 passes the unexported 0x850d37c to the same constructor.
 g_overviewItemCounts	proven	giOverviewItems	Overview keeps its hero count in giOverviewItems[0] and its town count in giOverviewItems[1]. The separately indexed hero roster contains IDs.
 g_overviewBackpackStart	no-compatible-dc-ref		Complete 0x69cbc4 (unsigned char[8]) is referenced by 0x51bd50 game::SetupDynamicStuff, 0x51e8d0 game::Overview. Backpack slot displayed first in the overview's artifact list. No matching named data reference in UpdateBackpack (DC 0x107668).
+g_heroSlotTraits	no-native-counterpart		Slot 12 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514582 loads 0x69cae8 for TCategorySlotTraits(3); Loki 0x81a746d passes the unexported 0x850d3d0 to the same constructor. Map editor 0x483770 selects the hero slot.
+g_monsterSlotTraits	no-native-counterpart		Slot 11 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x514552 loads 0x69caf0 for TCategorySlotTraits(2); Loki 0x81a745b passes the unexported 0x850d3c8 to the same constructor. Map editor 0x4837f8 selects the monster slot.
+g_treasureSlotTraits	no-native-counterpart		Slot 14 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x5145e2 loads 0x69cb00 for TCategorySlotTraits(5); Loki 0x81a7491 passes the unexported 0x850d3e0 to the same constructor. Map editor 0x4839d3 selects the treasure slot.
+g_artifactSlotTraits	no-native-counterpart		Slot 13 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x5145b2 loads 0x69cb08 for TCategorySlotTraits(4); Loki 0x81a747f passes the unexported 0x850d3d8 to the same constructor. Map editor 0x4836a8 selects the artifact slot.
+g_townSlotTraits	no-native-counterpart		Slot 10 of apObjectSlotTraits (Complete 0x640288, Loki 0x83b6fc0). Complete 0x5144f2 loads 0x69cb18 for TCategorySlotTraits(1); Loki 0x81a7449 passes the unexported 0x850d3c0 to the same constructor. Map editor 0x48398f selects the town slot.
 g_lastDynamicTop	proven	?iLastDynamicTop@@3HA
 g_overviewSlider	no-compatible-dc-ref		Complete 0x69cbd4 (slider *) is referenced by 0x51e330 game::SetupNewOverviewType, 0x51fa40 TOverviewWindow::TOverviewWindow. The overview's row navigation uses the slider pointed to here. No matching named data reference in game::SetupNewOverviewType (DC 0x1069fc).
 g_overviewFlaggableTop	no-compatible-dc-ref		Complete 0x69cbe4 (int) is referenced by 0x51e670 TOverviewWindow::UpdateFlaggableIcon, 0x51e7f0 TOverviewWindow::DoFlaggableButtons. First visible flaggable-item index; scrolling is bounded by the list length minus seven displayed rows. No matching named data reference in DoFlaggableButtons (DC 0x106dcc).

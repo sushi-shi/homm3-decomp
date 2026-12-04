@@ -118,15 +118,14 @@ class TCategorySlotTraits : public TObjectSlotTraits {
 public:
     VA(0x00514510, 0x15)
     VA_AT(h3maped, 0x004902a6, 0x12)
-    explicit TCategorySlotTraits(int category)
+    explicit TCategorySlotTraits(TSlotCategory category)
         : m_category(category)
     {
-        assert(category > TObjectType::SLOT_CATEGORY_0
-               && category <= TObjectType::SLOT_CATEGORY_5);
+        assert(category > eCategoryGeneric && category < kNumSlotCategories);
     }
     virtual bool contains(const TObjectType& objectType) const;
 
-    int m_category;
+    TSlotCategory m_category;
 };
 
 } // namespace
@@ -158,7 +157,7 @@ VA(0x005141B0, 0x6E)
 MAC_ADDRESS(0x223910, 0x74)
 bool TTerrainSlotTraits::contains(const TObjectType& objectType) const
 {
-    if (objectType.getSlotCategory() != 0)
+    if (objectType.getSlotCategory() != eCategoryGeneric)
         return false;
     const std::bitset<kNumTerrainTypes>& terrainMask =
         objectType.getRecommendedTerrainMask();
@@ -169,7 +168,7 @@ VA(0x00514220, 0x3D)
 MAC_ADDRESS(0x223984, 0x4c)
 bool TAllTerrainSlotTraits::contains(const TObjectType& objectType) const
 {
-    return objectType.getSlotCategory() == 0
+    return objectType.getSlotCategory() == eCategoryGeneric
         && objectType.getRecommendedTerrainMask().count() > 3;
 }
 
@@ -185,7 +184,7 @@ bool TCategorySlotTraits::contains(const TObjectType& objectType) const
 // here the first initializer of its class, ahead of that initializer's atexit
 // stub: 0x514280 g_dirtSlotTraits' initializer, 0x5142a0 the constructor,
 // 0x5142c0 the deleting destructor its vtable needs, 0x5142f0 the stub; and
-// 0x5144f0 g_category1SlotTraits', 0x514510 the constructor, 0x514540 the
+// 0x5144f0 g_townSlotTraits', 0x514510 the constructor, 0x514540 the
 // stub. An implicit constructor follows the stub instead: 0x514480
 // g_allTerrainSlotTraits' initializer, 0x5144a0 its stub, 0x5144b0 the
 // constructor, 0x5144c0 the deleting destructor. Defined out of line ahead of
@@ -220,11 +219,11 @@ DATA(0x0069cad8) TTerrainSlotTraits g_subterraneanSlotTraits(eTerrainSubterranea
 DATA(0x0069cad0) TTerrainSlotTraits g_lavaSlotTraits(eTerrainLava);
 DATA(0x0069cb20) TTerrainSlotTraits g_waterSlotTraits(eTerrainWater);
 DATA(0x0069cae0) TAllTerrainSlotTraits g_allTerrainSlotTraits;
-DATA(0x0069cb18) TCategorySlotTraits g_category1SlotTraits(1);
-DATA(0x0069caf0) TCategorySlotTraits g_category2SlotTraits(2);
-DATA(0x0069cae8) TCategorySlotTraits g_category3SlotTraits(3);
-DATA(0x0069cb08) TCategorySlotTraits g_category4SlotTraits(4);
-DATA(0x0069cb00) TCategorySlotTraits g_category5SlotTraits(5);
+DATA(0x0069cb18) TCategorySlotTraits g_townSlotTraits(eCategoryTown);
+DATA(0x0069caf0) TCategorySlotTraits g_monsterSlotTraits(eCategoryMonster);
+DATA(0x0069cae8) TCategorySlotTraits g_heroSlotTraits(eCategoryHero);
+DATA(0x0069cb08) TCategorySlotTraits g_artifactSlotTraits(eCategoryArtifact);
+DATA(0x0069cb00) TCategorySlotTraits g_treasureSlotTraits(eCategoryTreasure);
 
 } // namespace
 
@@ -316,15 +315,15 @@ TObjectType& TObjectType::setImageName(
 // order. Defined behind setImageName: retail's .rdata holds that function's
 // maskExtension (0x640280) between kMaxObjHeight (0x64027c) and this table.
 DATA(0x00640288)
-TObjectSlotTraits* const apObjectSlotTraits[OBJECT_SLOT_TRAITS_COUNT] = {
+TObjectSlotTraits* const apObjectSlotTraits[kNumObjectSlots] = {
     &g_dirtSlotTraits,         &g_sandSlotTraits,
     &g_grassSlotTraits,        &g_snowSlotTraits,
     &g_swampSlotTraits,        &g_roughSlotTraits,
     &g_subterraneanSlotTraits, &g_lavaSlotTraits,
     &g_waterSlotTraits,        &g_allTerrainSlotTraits,
-    &g_category1SlotTraits,    &g_category2SlotTraits,
-    &g_category3SlotTraits,    &g_category4SlotTraits,
-    &g_category5SlotTraits
+    &g_townSlotTraits,    &g_monsterSlotTraits,
+    &g_heroSlotTraits,    &g_artifactSlotTraits,
+    &g_treasureSlotTraits
 };
 
 VA(0x00514960, 0xAD)
@@ -410,10 +409,9 @@ TObjectType& TObjectType::setExtra(int subtype)
 }
 
 MAC_ADDRESS(0x223ea0, 0x8)
-TObjectType& TObjectType::setSlotCategory(int newSlotCategory)
+TObjectType& TObjectType::setSlotCategory(TSlotCategory newSlotCategory)
 {
-    assert(newSlotCategory >= TObjectType::SLOT_CATEGORY_0
-           && newSlotCategory <= TObjectType::SLOT_CATEGORY_5);
+    assert(newSlotCategory >= 0 && newSlotCategory < kNumSlotCategories);
     _m_slotCategory = newSlotCategory;
     return *this;
 }
@@ -464,7 +462,7 @@ std::istream& operator>>(std::istream& is, TObjectType& objectType)
         ._setTriggerMask(trigger).setTerrainMask(terrainRead.to_ulong())
         .setRecommendedTerrainMask(recommendedRead.to_ulong())
         .setType(TAdventureObjectType(typeRead)).setExtra(subtype)
-        .setSlotCategory(slotCategory).setBUnderlay(underlay != 0);
+        .setSlotCategory(TSlotCategory(slotCategory)).setBUnderlay(underlay != 0);
     return is;
 }
 
@@ -526,7 +524,7 @@ TRawIStream& operator>>(TRawIStream& stream, TObjectType& objectType)
         .setRecommendedTerrainMask(recommendedTerrainMask.to_ulong())
         .setType(TAdventureObjectType(type))
         .setExtra(extra)
-        .setSlotCategory(slotCategory)
+        .setSlotCategory(TSlotCategory(slotCategory))
         .setBUnderlay(bUnderlay != 0);
     return stream;
 }

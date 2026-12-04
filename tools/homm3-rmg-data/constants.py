@@ -158,13 +158,10 @@ def generate(sources):
                        and n.semantic_parent.spelling == 'ESpellId'),
                       'ESpellId::kNumSpells')
     values['HERO_SPELL_COUNT'] = str(spell_count.enum_value)
-    for category in ('0', '4', '5'):
-        entry = one((n for n in native.nodes
-                     if n.kind == cx.CursorKind.ENUM_CONSTANT_DECL
-                     and n.spelling == f'SLOT_CATEGORY_{category}'
-                     and n.semantic_parent.semantic_parent.spelling == 'TObjectType'),
-                    f'TObjectType::SLOT_CATEGORY_{category}')
-        values[f'OBJECT_SLOT_CATEGORY_{category}'] = str(entry.enum_value)
+    for alias, name in (('0', 'eCategoryGeneric'), ('4', 'eCategoryArtifact'),
+                        ('5', 'eCategoryTreasure')):
+        entry = native.declaration(cx.CursorKind.ENUM_CONSTANT_DECL, f'TSlotCategory::{name}')
+        values[f'OBJECT_SLOT_CATEGORY_{alias}'] = str(entry.enum_value)
 
     constructor = native.declaration(cx.CursorKind.CONSTRUCTOR,
                                      'type_random_map_generator::type_random_map_generator')

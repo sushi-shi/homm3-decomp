@@ -1067,10 +1067,10 @@ unsigned char type_random_map::isPlacementBlocked(
                     || item->isObjectEntrance() || item->m_zoneState.m_zone != zoneIndex)
                     return 1;
                 if (item->getLandType() == eTerrainWater) {
-                    if (prototype.getSlotCategory() != TObjectType::SLOT_CATEGORY_0
+                    if (prototype.getSlotCategory() != eCategoryGeneric
                         || !prototype.getRecommendedTerrainMask().test(eTerrainWater))
                         return 1;
-                } else if (prototype.getSlotCategory() == TObjectType::SLOT_CATEGORY_0
+                } else if (prototype.getSlotCategory() == eCategoryGeneric
                            && prototype.getRecommendedTerrainMask().test(eTerrainWater)) {
                     return 1;
                 }
@@ -9058,8 +9058,8 @@ TRmgObjectPropertiesRef* type_random_map_generator::selectObjectPrototype(
         const TObjectType* prototype = properties->m_prototype;
         if (prototype->getExtra() != subtype)
             continue;
-        if (prototype->getSlotCategory() == TObjectType::SLOT_CATEGORY_4
-            || prototype->getSlotCategory() == TObjectType::SLOT_CATEGORY_5) {
+        if (prototype->getSlotCategory() == eCategoryArtifact
+            || prototype->getSlotCategory() == eCategoryTreasure) {
             if (terrain == eTerrainWater)
                 continue;
         } else if (!prototype->getRecommendedTerrainMask().test(terrain)) {
@@ -11099,7 +11099,7 @@ void writeRmgObjectPrototype(TAbstractFile* outfile, TObjectType* prototype)
     outfile->write(terrainMask, sizeof(terrainMask));
     writeValue<int>(outfile, prototype->getType());
     writeValue<int>(outfile, prototype->getExtra());
-    writeValue<char>(outfile, prototype->getSlotCategory());
+    writeValue<char>(outfile, static_cast<char>(prototype->getSlotCategory()));
     writeValue<char>(outfile, prototype->getBUnderlay());
     int reserved[4];
     memset(reserved, 0, sizeof(reserved));
@@ -11512,8 +11512,8 @@ static bool isRmgSelectablePrototype(const TObjectType& prototype,
 {
     if (prototype.getSubtype() != subtype)
         return false;
-    if (prototype.getSlotCategory() == TObjectType::SLOT_CATEGORY_4
-        || prototype.getSlotCategory() == TObjectType::SLOT_CATEGORY_5)
+    if (prototype.getSlotCategory() == eCategoryArtifact
+        || prototype.getSlotCategory() == eCategoryTreasure)
         return terrain != eTerrainWater;
     return prototype.isRecommendedTerrain(terrain) != 0;
 }
