@@ -25,7 +25,7 @@ void DoEventGarrison(hero* inHero, garrison* thisGarrison);
 
 // Retail .data 0x691208; original DC public ?gbGoSoloTest@@3_NA.
 // DoCombat uses both GoSolo flags to select the replay path.
-extern bool g_goSoloTest;
+extern bool gbGoSoloTest;
 
 // DoCombat's two AI callees, declared HERE on the DoEventGarrison
 // precedent above: their owning headers cannot enter events.cpp's

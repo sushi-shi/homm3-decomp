@@ -70,9 +70,9 @@ void advManager::StopCursor(bool standEnd)
             cursorSequence = hs_stand_e;
 
         cursorFrameCount = 0;
-        if (g_walkSample)
-            gpSoundManager->StopSample(g_walkSample);
-        g_walkSample = NULL;
+        if (hWalkSample)
+            gpSoundManager->StopSample(hWalkSample);
+        hWalkSample = NULL;
         newWalkSample = NULL;
     }
     cursorTurning = 0;
@@ -222,8 +222,8 @@ void advManager::DrawCursorAlpha()
             if (bHeroMoving) {
                 cursorFrameCount = (cursorFrameCount + 1) % 8;
                 if (!cursorFrameCount && newWalkSample) {
-                    gpSoundManager->StopSample(g_walkSample);
-                    g_walkSample =
+                    gpSoundManager->StopSample(hWalkSample);
+                    hWalkSample =
                         gpSoundManager->MemorySample(newWalkSample);
                     newWalkSample = NULL;
                 }
@@ -254,11 +254,11 @@ int advManager::GetMoveShowIt(hero* currHero, int direction)
     if ((g_currentPlayer->IsLocalHuman()
          || !gConfig.BlackoutComputer)
         && (MapExtraPosAndAdjacentsSet(currHero->mapX, currHero->mapY,
-                                       currHero->mapZ, g_mapVisibilityBit)
+                                       currHero->mapZ, giCurWatchPlayerBit)
             || MapExtraPosAndAdjacentsSet(currHero->mapX + xInc,
                                           currHero->mapY + yInc,
                                           currHero->mapZ,
-                                          g_mapVisibilityBit)))
+                                          giCurWatchPlayerBit)))
         return 1;
     else
         return 0;
@@ -642,8 +642,8 @@ NewmapCell* advManager::MoveHero(int direction, bool standEnd, type_point& trigg
             newWalkSample = walkSample;
         } else {
             newWalkSample = NULL;
-            gpSoundManager->StopSample(g_walkSample);
-            g_walkSample = gpSoundManager->MemorySample(walkSample);
+            gpSoundManager->StopSample(hWalkSample);
+            hWalkSample = gpSoundManager->MemorySample(walkSample);
         }
     }
 
@@ -743,7 +743,7 @@ void advManager::CheckAdjacentMon(int* bFoughtBattle)
         GetCell(curr->get_location());
         DoEventWanderingMonster(monsterCell, curr, monster,
                                 g_currentPlayer->IsLocalHuman()
-                                    && !g_goSolo);
+                                    && !gbGoSolo);
         *bFoughtBattle = 1;
     }
 }

@@ -832,7 +832,7 @@ SIZE(TSingleSelectionWindow, 0x1970);
 //             game.h)
 //   0x697774  set to 1 the moment a save filename is committed
 extern char g_saveGameName[];
-extern char g_saveGameSuffix[];
+extern char suffix[];
 extern int bFreshSave;
 
 #endif  /* HOMM3_SINGLESELECTIONWINDOW_H */

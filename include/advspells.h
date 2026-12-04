@@ -27,6 +27,6 @@
 // is declared HERE, in advspells.obj's own narrow header, rather than in
 // advmgr.h - which twenty-odd translation units include. Name is a role
 // description; nothing attests a spelling.
-extern SLimitData g_advMapViewLimits;
+extern SLimitData mapLimits;
 
 #endif  /* HOMM3_ADVSPELLS_H */

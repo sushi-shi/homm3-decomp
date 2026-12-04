@@ -80,6 +80,6 @@ int viewWorldUndergroundHandler(message& msg);
 // defined in advmgr.cpp. advManager::ViewWorld raises it on entry and
 // drops it just before the closing UpdateRadar; 0x6aac3c sits inside
 // viewwrld.obj's own .bss run (0x6aab68 .. 0x6aac3c).
-extern int g_inViewWorld;
+extern int gbInViewWorld;
 
 #endif  /* HOMM3_VIEWWRLD_H */

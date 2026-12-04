@@ -64,7 +64,7 @@
 // write independent objects at 0x691270, 0x691274 and 0x691278, so the retail
 // slot ends eight bytes in. The observed suffixes need five bytes; the
 // remaining three could be buffer storage or alignment padding.
-DATA(0x00691268) char g_saveGameSuffix[8];
+DATA(0x00691268) char suffix[8];
 
 // The adventure manager's resource-name tables, retail .data local to
 // this TU, with the values read from the verified image (2026-08-20). In
@@ -95,16 +95,16 @@ DATA(0x0065f67c) const char* g_boatFrothIconNames[3] = { "abm01_.def", "abm02_.d
 // reads either unnamed value, and Dreamcast gives them no public name.
 // Original DC name: gbLastCheaterState; StartLocalPlayerTurn shows the
 // cheat-detected notice once.
-DATA(0x00691678) int g_lastCheaterState = 0;
+DATA(0x00691678) int gbLastCheaterState = 0;
 // Original DC name: gbLastDebugState; StartLocalPlayerTurn shows the
 // debug-level notice once.
-DATA(0x0069167c) int g_lastDebugState = 0;
+DATA(0x0069167c) int gbLastDebugState = 0;
 // Original DC name: iSandAnim; GetTurnAIVars resets it beside iCurHourGlassPhase.
-DATA(0x00691680) int g_sandAnim = 0;
+DATA(0x00691680) int iSandAnim = 0;
 DATA(0x0065f688) static int g_unnamed65f688 = -1;
 // Dreamcast public `iCurHourGlassPhase`: the hourglass animation phase;
 // game::NextPlayer and philAI write it.
-DATA(0x00691684) int g_curHourGlassPhase = 0;
+DATA(0x00691684) int iCurHourGlassPhase = 0;
 DATA(0x0065f68c) static int g_unnamed65f68c = 1;
 DATA(0x0065f690) int g_completeDrawFpsFrame = -1;
 // Retail initial data; dimensions follow the typed table consumers.
@@ -146,8 +146,8 @@ DATA(0x0065f694) unsigned char g_cloudType[256] = {
 // The 28 xtrainfo.txt entries include the Witch Hut and Tree of Knowledge
 // known-state strings (slots 12 and 18); all views share this storage.
 DATA(0x0069127c) const char* g_globalInfoFlagNames[28];
-DATA(0x006914fc) const char* g_creatureGenerator1RolloverNames[80];
-DATA(0x00691354) const char* g_creatureGenerator4RolloverNames[2];
+DATA(0x006914fc) const char* gCreatureGenerator1Names[80];
+DATA(0x00691354) const char* gCreatureGenerator4Names[2];
 DATA(0x0069136c) int g_completeDrawFpsTimes[COMPLETE_DRAW_FPS_FRAME_COUNT];
 // completeDraw formats "FPS:%10.2f" here. The next verified datum bounds
 // its zero-filled slot to 100 bytes, with a 97..100-byte array extent.
@@ -158,26 +158,26 @@ DATA(0x006912ec) char g_completeDrawFpsText[100];
 // An "adventure repaint suppressed" latch: DemobilizeCurrHero's draw gate,
 // ViewPuzzle's closing redraw and updateRadar (its in-popup early return
 // and its radar-icon frame select) read it.
-DATA(0x006aac3c) int g_inViewWorld;
+DATA(0x006aac3c) int gbInViewWorld;
 // Mac stores this file-local scalar in its TOC; every Windows reference is
 // in ScreenScroll or CheckScreenScroll.
 DATA(0x00691674) static unsigned long g_lastMapScrollTime;
 DATA(0x00691240) unsigned long g_completeDrawFpsLastTime;
 // Original DC name: gbGoSoloTest; the GoSolo combat-display gate.
 // Original DC public ?gbGoSoloTest@@3_NA proves this replay flag bool.
-DATA(0x00691208) bool g_goSoloTest;
-DATA(0x0069ccd4) int g_aiHeroMoveActive;
+DATA(0x00691208) bool gbGoSoloTest;
+DATA(0x0069ccd4) int giShowComputerRoute;
 // Original DC name: hWalkSample; StopCursor stops and clears this playback handle.
-DATA(0x006968e0) ds_memsample* g_walkSample;
+DATA(0x006968e0) ds_memsample* hWalkSample;
 // Original DC name: newWalkSample; StopCursor clears the queued sample resource.
 DATA(0x006968e4) sample* newWalkSample;
 // Original DC name: gbGoSolo; StartLocalPlayerTurn and StartMP3 corroborate the retail uses.
 // Original DC public ?gbGoSolo@@3_NA; Complete writers retain its 0/1 domain.
-DATA(0x00691209) bool g_goSolo;
+DATA(0x00691209) bool gbGoSolo;
 // Original DC name: giSoloPos; StartLocalPlayerTurn restores this player after GoSolo.
-DATA(0x0069120c) int g_soloPos;
-DATA(0x0069ccbc) unsigned char g_mapVisibilityBit;
-DATA(0x00696a04) unsigned char g_completeDrawMessageBypass;
+DATA(0x0069120c) int giSoloPos;
+DATA(0x0069ccbc) unsigned char giCurWatchPlayerBit;
+DATA(0x00696a04) unsigned char gbInReplay;
 
 // includes.h:134 supplies the shared limit calls below.
 
@@ -187,8 +187,8 @@ DATA(0x00696a04) unsigned char g_completeDrawMessageBypass;
 // evidence.tsv). Dreamcast publishes them as external globals of advmgr.obj:
 // CreatureGenerator_1_Names, CreatureGenerator_4_Names and ExtraInfoText
 // (`?ExtraInfoText@@3PBVTTextResource@@B`).
-DATA(0x00691350) TTextResource* g_creatureGenerator1Text;
-DATA(0x0069163c) TTextResource* g_creatureGenerator4Text;
+DATA(0x00691350) TTextResource* CreatureGenerator_1_Names;
+DATA(0x0069163c) TTextResource* CreatureGenerator_4_Names;
 DATA(0x00691368) TTextResource* g_extraInfoText;
 
 // COMDAT pairing: basic_string<char>::_Eos, 20 B against this compiland's
@@ -208,22 +208,22 @@ DC_ADDRESS(0x005714, 0xb6)
 MAC_ADDRESS(0x005e04, 0xe8)
 unsigned char InitializeCreatureGeneratorNames()
 {
-    g_creatureGenerator1Text = ResourceManager::GetText(
+    CreatureGenerator_1_Names = ResourceManager::GetText(
         DATA_COMPGEN(0x00660278, creatureGenerator1TextName, "crgen1.txt"));
-    if (g_creatureGenerator1Text == NULL)
+    if (CreatureGenerator_1_Names == NULL)
         return 0;
     int x;
     for (x = 0; x < 80; x++)
-        g_creatureGenerator1RolloverNames[x] =
-            g_creatureGenerator1Text->GetText(x);
+        gCreatureGenerator1Names[x] =
+            CreatureGenerator_1_Names->GetText(x);
 
-    g_creatureGenerator4Text = ResourceManager::GetText(
+    CreatureGenerator_4_Names = ResourceManager::GetText(
         DATA_COMPGEN(0x0066026c, creatureGenerator4TextName, "crgen4.txt"));
-    if (g_creatureGenerator4Text == NULL)
+    if (CreatureGenerator_4_Names == NULL)
         return 0;
     for (x = 0; x < 2; x++)
-        g_creatureGenerator4RolloverNames[x] =
-            g_creatureGenerator4Text->GetText(x);
+        gCreatureGenerator4Names[x] =
+            CreatureGenerator_4_Names->GetText(x);
     return 1;
 }
 
@@ -243,7 +243,8 @@ unsigned char InitializeExtraInfoText()
 
 // Defined here: retail's static constructor 0x405db0 sits between
 // InitializeExtraInfoText (0x405d80) and ExtraInfoUnion::get_black_box (0x405de0).
-DATA(0x00691250) SLimitData g_advMapViewLimits(8, 8, 615, 551);
+// Dreamcast declares this as the static member advManager::mapLimits; kept global here.
+DATA(0x00691250) SLimitData mapLimits(8, 8, 615, 551);
 
 VA(0x00405de0, 0xD)
 DC_ADDRESS(0x005864, 0x22)
@@ -1035,7 +1036,7 @@ NewmapCell* advManager::DoAdvCommand(type_point& trigger_point)
             if (currHero->IsFlying(false))
                 sampleToPlay = cursorSamples[10];
             sampleToPlay->memSample.memLooping = 0;
-            g_walkSample = gpSoundManager->MemorySample(sampleToPlay);
+            hWalkSample = gpSoundManager->MemorySample(sampleToPlay);
         }
 
         SeedTo(currHero->get_target());
@@ -1234,20 +1235,20 @@ int advManager::Main(message& msg)
         pNetMsgHandler->CheckHandleNet(0, NULL);
 
     if ((!g_currentPlayer->IsHuman()
-         || (g_goSolo && g_netLocalGamePos == g_soloPos))
+         || (gbGoSolo && g_netLocalGamePos == giSoloPos))
         && (!gbRemoteOn
             || gpGame->IsLastHuman(gpGame->GetLocalPlayerGamePos())
-            || (g_goSolo && g_netLocalGamePos == g_soloPos))) {
-        if (g_goSolo && g_netLocalGamePos == g_soloPos) {
+            || (gbGoSolo && g_netLocalGamePos == giSoloPos))) {
+        if (gbGoSolo && g_netLocalGamePos == giSoloPos) {
             g_currentPlayer->isHuman = 0;
             g_currentPlayer->isLocal = 0;
         }
         gpPhilAI->DoAI(g_netLocalGamePos);
-        if (g_goSolo && g_netLocalGamePos == g_soloPos) {
+        if (gbGoSolo && g_netLocalGamePos == giSoloPos) {
             g_currentPlayer->isHuman = 1;
             g_currentPlayer->isLocal = 1;
             if (!gbRemoteOn)
-                g_mapVisibilityBit = 0xff;
+                giCurWatchPlayerBit = 0xff;
         }
         gpGame->NextPlayer();
         return MESSAGE_DISPATCH_CONSUME;
@@ -2603,10 +2604,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         if (owner != -1) {
             sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
-                g_creatureGenerator1RolloverNames[generatorType],
+                gCreatureGenerator1Names[generatorType],
                 gOwnedByColor[owner]);
         } else {
-            strcpy(gText, g_creatureGenerator1RolloverNames[generatorType]);
+            strcpy(gText, gCreatureGenerator1Names[generatorType]);
         }
         break;
     }
@@ -2619,10 +2620,10 @@ void advManager::SetRolloverText(NewmapCell* testCell, int rx, int ry)
         if (owner != -1) {
             sprintf(gText, DATA_COMPGEN(
                 0x0066033c, rolloverOwnedObjectFormat, "%s - %s"),
-                g_creatureGenerator4RolloverNames[generatorType],
+                gCreatureGenerator4Names[generatorType],
                 gOwnedByColor[owner]);
         } else {
-            strcpy(gText, g_creatureGenerator4RolloverNames[generatorType]);
+            strcpy(gText, gCreatureGenerator4Names[generatorType]);
         }
         break;
     }
@@ -4069,7 +4070,7 @@ void advManager::CompleteDraw(int start_x, int start_y, int z, bool bForceDraw, 
         CNetMsgHandler* messageHandler =
             g_dPlay->GetNetMsgHandler();
         if (messageHandler && messageHandler->IsInPopup()
-            && !g_completeDrawMessageBypass && !gbDrawingPuzzle)
+            && !gbInReplay && !gbDrawingPuzzle)
             return;
     }
 
@@ -4205,46 +4206,46 @@ int advManager::GetCloudLookup(int srcX, int srcY, int z)
         iLookup |= 0x64;
 
     if (!iLookup) {
-        if (!(GetMapExtra(srcX, srcY - 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX, srcY - 1, z) & giCurWatchPlayerBit))
             iLookup = 1;
-        if (!(GetMapExtra(srcX + 1, srcY, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX + 1, srcY, z) & giCurWatchPlayerBit))
             iLookup |= 2;
-        if (!(GetMapExtra(srcX, srcY + 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX, srcY + 1, z) & giCurWatchPlayerBit))
             iLookup |= 4;
-        if (!(GetMapExtra(srcX - 1, srcY, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX - 1, srcY, z) & giCurWatchPlayerBit))
             iLookup |= 8;
-        if (!(GetMapExtra(srcX + 1, srcY - 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX + 1, srcY - 1, z) & giCurWatchPlayerBit))
             iLookup |= 0x10;
-        if (!(GetMapExtra(srcX + 1, srcY + 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX + 1, srcY + 1, z) & giCurWatchPlayerBit))
             iLookup |= 0x20;
-        if (!(GetMapExtra(srcX - 1, srcY + 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX - 1, srcY + 1, z) & giCurWatchPlayerBit))
             iLookup |= 0x40;
-        if (!(GetMapExtra(srcX - 1, srcY - 1, z) & g_mapVisibilityBit))
+        if (!(GetMapExtra(srcX - 1, srcY - 1, z) & giCurWatchPlayerBit))
             iLookup |= 0x80;
     } else {
         if (!(iLookup & 1)
-            && !(GetMapExtra(srcX, srcY - 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX, srcY - 1, z) & giCurWatchPlayerBit))
             iLookup |= 1;
         if (!(iLookup & 2)
-            && !(GetMapExtra(srcX + 1, srcY, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX + 1, srcY, z) & giCurWatchPlayerBit))
             iLookup |= 2;
         if (!(iLookup & 4)
-            && !(GetMapExtra(srcX, srcY + 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX, srcY + 1, z) & giCurWatchPlayerBit))
             iLookup |= 4;
         if (!(iLookup & 8)
-            && !(GetMapExtra(srcX - 1, srcY, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX - 1, srcY, z) & giCurWatchPlayerBit))
             iLookup |= 8;
         if (!(iLookup & 0x10)
-            && !(GetMapExtra(srcX + 1, srcY - 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX + 1, srcY - 1, z) & giCurWatchPlayerBit))
             iLookup |= 0x10;
         if (!(iLookup & 0x20)
-            && !(GetMapExtra(srcX + 1, srcY + 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX + 1, srcY + 1, z) & giCurWatchPlayerBit))
             iLookup |= 0x20;
         if (!(iLookup & 0x40)
-            && !(GetMapExtra(srcX - 1, srcY + 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX - 1, srcY + 1, z) & giCurWatchPlayerBit))
             iLookup |= 0x40;
         if (!(iLookup & 0x80)
-            && !(GetMapExtra(srcX - 1, srcY - 1, z) & g_mapVisibilityBit))
+            && !(GetMapExtra(srcX - 1, srcY - 1, z) & giCurWatchPlayerBit))
             iLookup |= 0x80;
     }
 
@@ -5181,7 +5182,7 @@ void advManager::DrawShroud(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     if (!gbAllBlack
-        && (GetMapExtra(srcX, srcY, z) & g_mapVisibilityBit))
+        && (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit))
         return;
 
     do {
@@ -5448,8 +5449,8 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
 
     if (gbRemoteOn && !g_currentPlayer->IsLocalHuman()) {
         CNetMsgHandler* pNetMsgHandler = g_dPlay->GetNetMsgHandler();
-        if (pNetMsgHandler && pNetMsgHandler->IsInPopup() && !g_completeDrawMessageBypass
-            && !g_inViewWorld)
+        if (pNetMsgHandler && pNetMsgHandler->IsInPopup() && !gbInReplay
+            && !gbInViewWorld)
             return;
     }
 
@@ -5460,11 +5461,11 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     playerData* player = gpGame->GetLocalPlayer();
 
     if (!g_currentPlayer->IsHuman() && bHeroLogoShowing == 0
-        && (!gbRemoteOn || g_goSolo))
+        && (!gbRemoteOn || gbGoSolo))
         gpGame->ShowHeroesLogo();
 
     if (!gbRemoteOn && !g_currentPlayer->IsHuman()
-        && !g_goSolo)
+        && !gbGoSolo)
         return;
     if (bHeroLogoShowing && !g_currentPlayer->IsHuman())
         return;
@@ -5533,7 +5534,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     // Flat or worse: the two-thirds declarations in either order, on one
     // line, chained, or ahead of the hero lookup (96.22..97.13), and the z
     // compare's operand order.
-    int playerBit = g_mapVisibilityBit;
+    int playerBit = giCurWatchPlayerBit;
     for (int y = ulY; y <= brY; y++) {
         curRadar = radarRowStart + xOffset;
         // DC's row pointer is unsigned short*, advanced by the byte pitch
@@ -5750,7 +5751,7 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
     int frame = -1;
     int bSkipMarkerDraw = 0;
     float fMultiplier;
-    if (g_inViewWorld) {
+    if (gbInViewWorld) {
         switch (MAP_HEIGHT) {
         case MAP_DIMENSION_SMALL:
             fMultiplier = 4.0f;
@@ -6145,11 +6146,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     sprintf(gText, DATA_COMPGEN(
                         0x006603b4, quickInfoOwnedObjectFormat,
                         "%s\n\n%s"),
-                        g_creatureGenerator1RolloverNames[type],
+                        gCreatureGenerator1Names[type],
                         gOwnedByColor[owner]);
                 } else {
                     strcpy(gText,
-                        g_creatureGenerator1RolloverNames[type]);
+                        gCreatureGenerator1Names[type]);
                 }
                 break;
             }
@@ -6160,11 +6161,11 @@ void advManager::QuickInfo(int cellX, int cellY, int z)
                     sprintf(gText, DATA_COMPGEN(
                         0x006603b4, quickInfoOwnedObjectFormat,
                         "%s\n\n%s"),
-                        g_creatureGenerator4RolloverNames[type],
+                        gCreatureGenerator4Names[type],
                         gOwnedByColor[owner]);
                 } else {
                     strcpy(gText,
-                        g_creatureGenerator4RolloverNames[type]);
+                        gCreatureGenerator4Names[type]);
                 }
                 break;
             }
@@ -7585,7 +7586,7 @@ void advManager::DemobilizeCurrHero(bool waitingPlayer,
     curr->facing = cursorDirection;
     cursorVisible = 0;
 
-    if (!g_inViewWorld && draw_changes && bShowIt) {
+    if (!gbInViewWorld && draw_changes && bShowIt) {
         CompleteDraw(false);
         UpdateScreen(0, 0);
     }
@@ -7696,11 +7697,11 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         cursorDirection = curr->facing;
         cursorSequence = curr->GetStandSequence();
         cursorFrameCount = 0;
-        if (gbRemoteOn && !g_followPlayerMode && !g_completeDrawMessageBypass) {
+        if (gbRemoteOn && !g_followPlayerMode && !gbInReplay) {
             if (g_currentPlayer->IsHuman()) {
                 if (!g_currentPlayer->IsLocalHuman())
                     return;
-            } else if (!g_goSolo) {
+            } else if (!gbGoSolo) {
                 if (!gpGame->IsLastHuman(gpGame->GetLocalPlayerGamePos()))
                     return;
             }
@@ -7711,7 +7712,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
     unsigned char screenRedrawn = 0;
     if ((player->IsLocalHuman() || !gConfig.BlackoutComputer)
         && MapExtraPosAndAdjacentsSet(curr->mapX, curr->mapY, curr->mapZ,
-                                      g_mapVisibilityBit)) {
+                                      giCurWatchPlayerBit)) {
         if (draw_changes)
             bShowIt = 1;
         if (!waitingPlayer && draw_changes)
@@ -7729,7 +7730,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
 
     if (waitingPlayer
         || (draw_changes && g_currentPlayer->IsLocalHuman()
-            && !g_completeDrawMessageBypass)) {
+            && !gbInReplay)) {
         advWindow->UpdateHeroLocators(found, draw_changes, false);
         advWindow->UpdateTownLocators(-1, draw_changes, false);
         advWindow->UpdateSpellButton(curr);
@@ -7750,7 +7751,7 @@ void advManager::SetHeroContext(int heroId, int bInMove, bool waitingPlayer, boo
         ShowRoute(0, 0, 1);
     }
 
-    if (player->IsLocalHuman() && draw_changes && !g_completeDrawMessageBypass)
+    if (player->IsLocalHuman() && draw_changes && !gbInReplay)
         UpdBottomView(true, true, false);
 
     if (g_currentPlayer->IsLocalHuman())
@@ -7795,10 +7796,10 @@ bool SaveGame(bool bCampaignWinMode)
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
 
     if (gbInCampaign)
-        sprintf(g_saveGameSuffix,
+        sprintf(suffix,
                 DATA_COMPGEN(0x006603f8, campaignSaveExtension, ".CGM"));
     else
-        sprintf(g_saveGameSuffix,
+        sprintf(suffix,
                 DATA_COMPGEN(0x006603f0, saveExtensionFormat, ".GM%d"),
                 humanCount);
 
@@ -7811,7 +7812,7 @@ bool SaveGame(bool bCampaignWinMode)
         gpAdvManager->RedrawAdvScreen(1, 0);
 
     if (strlen(g_saveGameName) != 0) {
-        strcat(g_saveGameName, g_saveGameSuffix);
+        strcat(g_saveGameName, suffix);
         bFreshSave = 1;
         int oldPos = g_netLocalGamePos;
         if (gbRemoteOn) {
@@ -8296,7 +8297,7 @@ void advManager::HideRoute(int bUpdateScreen, int bRemoveTarget,
                            int bChangeButton)
 {
     if (!g_currentPlayer->IsLocalHuman()
-        && (!giDebugLevel || !g_aiHeroMoveActive))
+        && (!giDebugLevel || !giShowComputerRoute))
         return;
 
     if (bChangeButton) {
@@ -8407,7 +8408,7 @@ void advManager::ForceNewHover()
 // The per-speed scroll step. Dreamcast advmgr.obj publishes the static
 // (S_LDATA32 akScrollSpeedInc); retail's ScreenScroll indexes the same
 // three-int row.
-DATA(0x0063a66c) static const int g_scrollSpeedInc[3] = { 1, 2, 3 };
+DATA(0x0063a66c) static const int akScrollSpeedInc[3] = { 1, 2, 3 };
 
 // E:\gamedcs\advmgr.cpp:10624
 VA(0x004195c0, 0x258)
@@ -8418,7 +8419,7 @@ void advManager::ScreenScroll(int iDir, int bChangeMouse)
     gConfig.WindowScrollSpeed =
         limit(0, gConfig.WindowScrollSpeed, 2);
 
-    int scrollInc = g_scrollSpeedInc[gConfig.WindowScrollSpeed];
+    int scrollInc = akScrollSpeedInc[gConfig.WindowScrollSpeed];
     int newMapOriginX = map_origin.x;
     int newMapOriginY = map_origin.y;
     g_lastMapScrollTime = GameTime::Get();
@@ -8623,7 +8624,7 @@ void PopupPlayerTurnInfo()
     gpSoundManager->m_playSounds = 1;
     SAMPLE2 sample2 = LoadPlaySample("SysMsg.wav");
 
-    if (!g_goSolo) {
+    if (!gbGoSolo) {
         char text[256];
         const char* format =
             g_generalText->GetText(GENERAL_TEXT_PLAYER_TURN_FORMAT);
@@ -8661,18 +8662,18 @@ void advManager::StartLocalPlayerTurn()
         ComputeAdvNetControl();
 
     if (g_currentPlayer->IsLocalHuman()) {
-        if (g_goSolo) {
-            g_goSolo = false;
+        if (gbGoSolo) {
+            gbGoSolo = false;
             NormalDialogTimeOut(g_generalText->GetText(GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE),
                                 NORMAL_DIALOG_YESNO, 2000, -1, -1,
                                 -1, 0, -1, 0, -1, -1, 0);
             if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
-                gpGame->player[g_soloPos].isHuman = 1;
-                gpGame->player[g_soloPos].isLocal = 1;
-                g_goSolo = false;
-                g_mapVisibilityBit = 1 << g_soloPos;
+                gpGame->player[giSoloPos].isHuman = 1;
+                gpGame->player[giSoloPos].isLocal = 1;
+                gbGoSolo = false;
+                giCurWatchPlayerBit = 1 << giSoloPos;
             } else {
-                g_goSolo = true;
+                gbGoSolo = true;
             }
         }
 
@@ -8705,15 +8706,15 @@ void advManager::StartLocalPlayerTurn()
     gpAdvManager->ForceNewHover();
 
     gpSoundManager->m_playSounds = 1;
-    if (gpGame->bIsCheater && !g_lastCheaterState) {
-        g_lastCheaterState = 1;
+    if (gpGame->bIsCheater && !gbLastCheaterState) {
+        gbLastCheaterState = 1;
         sprintf(gText, DATA_COMPGEN(0x0066040c, turnPopupLineFormat, "%s\n"),
                 g_generalText->GetText(GENERAL_TEXT_CHEAT_DETECTED));
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
     }
-    if (giDebugLevel > 0 && !g_lastDebugState) {
-        g_lastDebugState = 1;
+    if (giDebugLevel > 0 && !gbLastDebugState) {
+        gbLastDebugState = 1;
         sprintf(gText, "%s\n", g_generalText->GetText(GENERAL_TEXT_DEBUG_LEVEL_DETECTED));
         NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1, -1, 0, -1, 0,
                      -1, 0, -1, 0);
@@ -9011,7 +9012,7 @@ void advManager::ViewPuzzle()
     puzzle.DoModal(false);
     ClearMemSample(sample2);
 
-    if (!g_inViewWorld) {
+    if (!gbInViewWorld) {
         RedrawAdvScreen(1, 0);
         gpSoundManager->SwitchAmbientMusic(giTerrainToMusicTrack[lastTerrain]);
         SetEnvironmentOrigin(get_map_center(), 1);

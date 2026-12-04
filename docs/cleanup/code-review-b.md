@@ -621,7 +621,7 @@ and `QuickInfo` are non-exact and received comments only.
 
 Audit of the inherited work: every token change is a named constant in an
 exact function whose callee parameter or written field fixes the domain.
-Three comments were corrected (the `g_inViewWorld` note named the wrong
+Three comments were corrected (the `gbInViewWorld` note named the wrong
 readers; the `InMapArea` bug note sat between the address lines and the
 signature; the cached-graphics note). The uncommitted edit was reapplied
 whole after checking each site.
@@ -660,7 +660,7 @@ Adopted (exact functions only):
   probes (`open`, `DoAdvCommand`, `SetRolloverText`, `DrawAdvObj`,
   `QuickInfo`); `SetRolloverText`'s note no longer says its four helper
   arms stay direct (they call the helpers); orphaned notes moved onto
-  `gGameCommand`, `g_inViewWorld` and removed above `ScreenScroll`;
+  `gGameCommand`, `gbInViewWorld` and removed above `ScreenScroll`;
   stale claims fixed (`SetTownContext` caches the player; `SetHeroContext`
   has more than three callers; `CAdvPopup::WindowHandler` gates on
   `gbRemoteOn`; `ViewPuzzle`).

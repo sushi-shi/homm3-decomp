@@ -201,7 +201,7 @@ void advManager::SummonBoat(TSkillMastery level)
                 && theBoat->mapY < map_origin.y + 17) {
                 SLimitData boatLimits(32 * (theBoat->mapX - map_origin.x) - 32, 32 * (theBoat->mapY - map_origin.y) - 32,
                                       32 * ((theBoat->mapX - map_origin.x) + 3), 32 * ((theBoat->mapY - map_origin.y) + 2));
-                boatLimits.Clip(g_advMapViewLimits);
+                boatLimits.Clip(mapLimits);
                 gpWindowManager->SaveFizzleSourceX(boatLimits);
                 CompleteDraw(false);
                 gpWindowManager->FizzleForwardX(boatLimits, -1);
@@ -225,7 +225,7 @@ void advManager::SummonBoat(TSkillMastery level)
 
         SLimitData boatLimits(((x - map_origin.x) - 1) * 32, ((y - map_origin.y) - 1) * 32,
                               ((x - map_origin.x) + 3) * 32, ((y - map_origin.y) + 2) * 32);
-        boatLimits.Clip(g_advMapViewLimits);
+        boatLimits.Clip(mapLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boatLimits);
@@ -284,7 +284,7 @@ void advManager::SkuttleBoat(TSkillMastery level)
             32 * (theBoat.mapY - map_origin.y) - 32,
             32 * (theBoat.mapX - map_origin.x + 3),
             32 * (theBoat.mapY - map_origin.y + 2));
-        boatLimits.Clip(g_advMapViewLimits);
+        boatLimits.Clip(mapLimits);
 
         SAMPLE2 sample = LoadPlaySample(traits.m_sample);
         gpWindowManager->SaveFizzleSourceX(boatLimits);
@@ -614,10 +614,10 @@ void advManager::TeleportTo(hero* who, type_point destination,
         if (draw_changes && !g_currentPlayer->IsLocalHuman()) {
             if ((gConfig.BlackoutComputer == 0
                  && MapExtraPosAndAdjacentsSet(who->mapX, who->mapY, who->mapZ,
-                                               g_mapVisibilityBit))
+                                               giCurWatchPlayerBit))
                 || MapExtraPosAndAdjacentsSet(destination.x, destination.y,
                                               destination.z,
-                                              g_mapVisibilityBit)) {
+                                              giCurWatchPlayerBit)) {
                 bShowIt = 1;
             } else {
                 bShowIt = 0;

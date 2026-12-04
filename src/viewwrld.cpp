@@ -462,7 +462,7 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
         return;
 
     unsigned char explored =
-        (GetMapExtra(srcX, srcY, z) & g_mapVisibilityBit) != 0;
+        (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
 
     int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
     int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
@@ -1021,7 +1021,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     unsigned char drawShroud;
 
     if (!gbAllBlack
-        && ((GetMapExtra(srcX, srcY, z) & g_mapVisibilityBit)
+        && ((GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit)
             || gbDrawingPuzzle)) {
         drawShroud = false;
     } else {
@@ -1460,7 +1460,7 @@ DC_ADDRESS(0x195b48, 0x1e6)
 MAC_ADDRESS(0x209020, 0x27c)
 void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
 {
-    g_inViewWorld = 1;
+    gbInViewWorld = 1;
     g_viewArtifacts = false;
     g_viewTowns = false;
     g_viewHeroes = false;
@@ -1519,7 +1519,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
         gpWindowManager->colorCyclingOn = 1;
         viewWorldWindow.DoModal(false);
     }
-    g_inViewWorld = 0;
+    gbInViewWorld = 0;
     UpdateRadar(false, true, g_viewMines, g_viewHeroes, g_viewTowns);
     gpWindowManager->colorCyclingOn = 0;
     RedrawAdvScreen(1, 0);

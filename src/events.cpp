@@ -1699,9 +1699,9 @@ void advManager::DoEventCreatureGenerator(hero* current_hero, NewmapCell* cell,
     int index = cell->objectIndex;
     const char* generatorName;
     if (generatorCount == CREATURE_GENERATOR_1)
-        generatorName = g_creatureGenerator1RolloverNames[index];
+        generatorName = gCreatureGenerator1Names[index];
     else
-        generatorName = g_creatureGenerator4RolloverNames[index];
+        generatorName = gCreatureGenerator4Names[index];
 
     int generatorId = gpGame->GetGeneratorId(point.x, point.y, point.z);
     generator& currentGenerator = gpGame->generatorPool[generatorId];
@@ -4947,7 +4947,7 @@ void advManager::DispatchEvent(hero* current_hero, NewmapCell* cell, type_point 
         break;
     }
     case UNIVERSITY:
-        if (!human_player || g_goSolo) {
+        if (!human_player || gbGoSolo) {
             AI_visit_university(current_hero,
                                 cell->get_university());
         } else {
@@ -6044,9 +6044,9 @@ DC_ADDRESS(0x09ce40, 0x70)
 inline CTurnDurationPause::CTurnDurationPause()
 {
     g_turnDuration.Pause();
-    if (g_goSolo) {
-        gpGame->player[g_soloPos].isLocal = 1;
-        gpGame->player[g_soloPos].isHuman = 1;
+    if (gbGoSolo) {
+        gpGame->player[giSoloPos].isLocal = 1;
+        gpGame->player[giSoloPos].isHuman = 1;
     }
 }
 
@@ -6058,9 +6058,9 @@ MAC_ADDRESS(0x0bc600, 0xc0)
 inline CTurnDurationPause::~CTurnDurationPause()
 {
     g_turnDuration.Resume();
-    if (g_goSolo && g_netLocalGamePos == g_soloPos) {
-        gpGame->player[g_soloPos].isLocal = 0;
-        gpGame->player[g_soloPos].isHuman = 0;
+    if (gbGoSolo && g_netLocalGamePos == giSoloPos) {
+        gpGame->player[giSoloPos].isLocal = 0;
+        gpGame->player[giSoloPos].isHuman = 0;
     }
 }
 
@@ -6159,7 +6159,7 @@ int advManager::DoCombat(type_point point, hero* leftHero, armyGroup* leftArmyGr
     Reseed(0, 0);
 
     unsigned char replay = 0;
-    if (g_goSolo && g_goSoloTest)
+    if (gbGoSolo && gbGoSoloTest)
         replay = 1;
     if (!rightHuman && !leftHuman && !replay) {
         hero* loser;

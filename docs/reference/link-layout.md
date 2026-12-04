@@ -281,7 +281,7 @@ Applied (each object's initializers now pair with retail's):
   building, upper tower; 0x462610..0x462730).
 - `remote`: `chatMan`, `logFile`, `g_thisNetPlayerInfo`,
   `g_turnDuration` (0x5521c0..0x5522b0), all before `calc_crc_long`.
-- `advmgr`: `g_advMapViewLimits` (0x405db0) after
+- `advmgr`: `mapLimits` (0x405db0) after
   `InitializeExtraInfoText`, before `ExtraInfoUnion::get_black_box`.
 - `rmg`: `g_rmgDirections` (0x530da0) before `type_progress_bar`'s
   constructor; `g_rmgShipyardWaterOffsets` (0x541910) between

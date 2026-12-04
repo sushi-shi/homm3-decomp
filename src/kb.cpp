@@ -1419,7 +1419,7 @@ int oldmain()
                 g_turnDuration.Start();
                 gpExec->MainLoop();
                 gpSoundManager->m_playSounds = 1;
-                g_goSolo = false;
+                gbGoSolo = false;
                 gpSoundManager->StopAllSamples(1);
                 gpExec->RemoveManager(gpAdvManager);
                 gpWindowManager->FadeScreen(1, 4, false);
@@ -2357,11 +2357,11 @@ static void check_player_loss()
         return;
     unsigned char tookLocalControl;
     tookLocalControl = 0;
-    if (g_goSolo && g_netLocalGamePos == g_soloPos
-        && !gpGame->player[g_soloPos].isLocal) {
-        gpGame->player[g_soloPos].isHuman = 1;
+    if (gbGoSolo && g_netLocalGamePos == giSoloPos
+        && !gpGame->player[giSoloPos].isLocal) {
+        gpGame->player[giSoloPos].isHuman = 1;
         tookLocalControl = 1;
-        gpGame->player[g_soloPos].isLocal = 1;
+        gpGame->player[giSoloPos].isLocal = 1;
     }
 
     for (int i = 0; i < kNumPlayers; i++) {
@@ -2372,7 +2372,7 @@ static void check_player_loss()
             && player.numTowns == 0) {
             PlayerDead(i);
             if (i == gpGame->GetLocalPlayerGamePos()) {
-                g_goSolo = false;
+                gbGoSolo = false;
                 NormalDialog((*g_generalText)[GENERAL_TEXT_LOCAL_PLAYER_DEFEATED], NORMAL_DIALOG_DEFAULT,
                              -1, -1, -1, 0, -1, 0, -1, 0, -1, 0);
             } else {
@@ -2395,7 +2395,7 @@ static void check_player_loss()
                 if (gpGame->IsLocalHuman(i) && i == g_netLocalGamePos) {
                     const char* localFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_BANISHED_FORMAT];
                     sprintf(gText, localFormat, gpGame->GetPlayerName(i));
-                    g_goSolo = false;
+                    gbGoSolo = false;
                 } else {
                     const char* otherFormat = (*g_generalText)[GENERAL_TEXT_PLAYER_BANISHED_THIRD_PERSON_FORMAT];
                     sprintf(gText, otherFormat, gpGame->GetPlayerName(i));
@@ -2408,10 +2408,10 @@ static void check_player_loss()
         }
     }
 
-    if (g_goSolo && g_netLocalGamePos == g_soloPos
+    if (gbGoSolo && g_netLocalGamePos == giSoloPos
         && tookLocalControl) {
-        gpGame->player[g_soloPos].isHuman = 0;
-        gpGame->player[g_soloPos].isLocal = 0;
+        gpGame->player[giSoloPos].isHuman = 0;
+        gpGame->player[giSoloPos].isLocal = 0;
     }
 }
 
@@ -3092,7 +3092,7 @@ void CheckEndGame(int bForceWin)
     liveOpponents = GetEnemyCount();
 
     tookLocalControl = 0;
-    if (g_goSolo && g_netLocalGamePos == g_soloPos
+    if (gbGoSolo && g_netLocalGamePos == giSoloPos
         && !g_currentPlayer->isLocal) {
         g_currentPlayer->isLocal = 1;
         tookLocalControl = 1;
@@ -3159,7 +3159,7 @@ void CheckEndGame(int bForceWin)
         gameLost = 1;
     }
     if (!gbGameOver) {
-        if (g_goSolo && g_netLocalGamePos == g_soloPos
+        if (gbGoSolo && g_netLocalGamePos == giSoloPos
             && tookLocalControl) {
             g_currentPlayer->isLocal = 0;
             g_currentPlayer->isHuman = 0;
@@ -4677,7 +4677,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
 {
     if (!gbRemoteOn
             && !g_turnDuration.IsOn()
-            && !g_goSolo)
+            && !gbGoSolo)
         dialog_info.timeout = 0;
 
     if (dialog_info.timeout > 1 && dialog_info.timeout < 20000)
@@ -4938,7 +4938,7 @@ void DoNormalDialog(TNormalDialogInfo dialog_info)
     gpMouseManager->SetPointer(0, mouseManager::DEFAULT_SET);
 
     VideoPause();
-    if (g_goSolo)
+    if (gbGoSolo)
         giDialogTimeout = GameTime::Get() + 2000;
 
     if (dialog_info.iMBType == NORMAL_DIALOG_ORDINAL_6

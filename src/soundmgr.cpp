@@ -265,7 +265,7 @@ void soundManager::Close()
 {
     if (status == STATUS_ACTIVE) {
         gpSoundManager->m_playSounds = 1;
-        g_goSolo = false;
+        gbGoSolo = false;
         VideoShutDown();
 
         if (!gbNoSound) {
@@ -306,7 +306,7 @@ void soundManager::resumeSamples()
         return;
     if (!ds)
         return;
-    if (m_playSounds == 0 && !g_goSolo)
+    if (m_playSounds == 0 && !gbGoSolo)
         return;
     EnterCriticalSection(&section_sound_call);
     for (int i = 0; i < m_sampleNum; i++)
@@ -323,7 +323,7 @@ void soundManager::pauseSamples()
         return;
     if (!ds)
         return;
-    if (m_playSounds == 0 && !g_goSolo)
+    if (m_playSounds == 0 && !gbGoSolo)
         return;
     EnterCriticalSection(&section_sound_call);
     for (int i = 0; i < m_sampleNum; i++) {
@@ -352,7 +352,7 @@ void soundManager::StopAllSamples(int bStopMusicToo)
         return;
     if (!ds)
         return;
-    if (m_playSounds == 0 && !g_goSolo)
+    if (m_playSounds == 0 && !gbGoSolo)
         return;
     memset(g_sampleWasPlaying, 0, sizeof(g_sampleWasPlaying));
     EnterCriticalSection(&section_sound_call);
@@ -404,7 +404,7 @@ void soundManager::ModifySample(ds_memsample* inSample, short sFunction, long va
         return;
     if (!ds)
         return;
-    if (m_playSounds == 0 && !g_goSolo)
+    if (m_playSounds == 0 && !gbGoSolo)
         return;
     if (!m_samples)
         return;
@@ -467,7 +467,7 @@ void soundManager::AdjustSoundVolumes()
         return;
     if (!ds)
         return;
-    if (m_playSounds == 0 && !g_goSolo)
+    if (m_playSounds == 0 && !gbGoSolo)
         return;
     for (int i = 1; i < m_sampleNum; i++) {
         ds_memsample* handle = m_sampleHandles[i];
@@ -487,7 +487,7 @@ void soundManager::AdjustMusicVolumes()
 {
     if (gbNoSound)
         return;
-    if (m_playSounds == 0 && !g_goSolo)
+    if (m_playSounds == 0 && !gbGoSolo)
         return;
     SetMusicVolume();
 }
@@ -506,7 +506,7 @@ DC_ADDRESS(0x14b528, 0x11c)
 MAC_ADDRESS(0x218d54, 0x194)
 ds_memsample* soundManager::MemorySample(sample* sPtr)
 {
-    if (!gbNoSound && ds && (m_playSounds || g_goSolo) && gConfig.soundOn && sPtr
+    if (!gbNoSound && ds && (m_playSounds || gbGoSolo) && gConfig.soundOn && sPtr
         && m_samples && sPtr->memSample.memVolume) {
         SoundChannelRange* range = &g_soundChannels[sPtr->memSample.memCindex];
         EnterCriticalSection(&section_sound_call);
@@ -616,7 +616,7 @@ void launch_sample(const char* sample_name, int max_time, int channel)
         return;
     if (!gpSoundManager->ds)
         return;
-    if (gpSoundManager->m_playSounds == 0 && !g_goSolo)
+    if (gpSoundManager->m_playSounds == 0 && !gbGoSolo)
         return;
     if (!gConfig.soundOn)
         return;
@@ -816,7 +816,7 @@ void soundManager::StartMP3(const char* filename, int loopCount, unsigned char b
         return;
     if (!ds)
         return;
-    if (m_playSounds == 0 && !g_goSolo)
+    if (m_playSounds == 0 && !gbGoSolo)
         return;
     if (!gConfig.musicOn)
         return;

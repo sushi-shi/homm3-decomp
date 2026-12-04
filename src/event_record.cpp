@@ -306,7 +306,7 @@ void type_record_claim_mine::replay(bool draw)
     if (draw) {
         mine& claimed = *gpGame->GetMine(m_id);
         if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
-            & g_mapVisibilityBit) {
+            & giCurWatchPlayerBit) {
             gpAdvManager->CompleteDraw(false);
             gpAdvManager->UpdateScreen(0, 0);
         }
@@ -371,7 +371,7 @@ void type_record_claim_town::replay(bool draw)
     if (draw) {
         town& claimed = gpGame->townPool[m_id];
         if (GetMapExtra(claimed.mapX, claimed.mapY, claimed.mapZ)
-            & g_mapVisibilityBit) {
+            & giCurWatchPlayerBit) {
             gpAdvManager->CompleteDraw(false);
             gpAdvManager->UpdateScreen(0, 0);
         }
@@ -553,7 +553,7 @@ void type_record_show_boat::replay(bool draw)
     m_currentBoat->mapZ = m_location.z;
     m_currentBoat->obscure_cell();
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
-                 & g_mapVisibilityBit)) {
+                 & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
     }
@@ -641,7 +641,7 @@ void type_record_erase::replay(bool draw)
     gpAdvManager->MobilizeCurrHero(1, false, draw);
     gpAdvManager->EraseObj(cell, m_location, false);
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
-                 & g_mapVisibilityBit)) {
+                 & giCurWatchPlayerBit)) {
         gpAdvManager->CompleteDraw(false);
         gpAdvManager->UpdateScreen(0, 0);
     }
@@ -844,7 +844,7 @@ void type_record_show_hero::replay(bool draw)
         m_currentHero->flags &= ~hero::HERO_FLAG_IN_BOAT;
 
     if (draw && (GetMapExtra(m_location.x, m_location.y, m_location.z)
-                 & g_mapVisibilityBit)) {
+                 & giCurWatchPlayerBit)) {
         if (g_currentPlayer->m_currHeroId != m_currentHero->id
             || !gpAdvManager->bCurHeroMobile) {
             gpAdvManager->SetHeroContext(m_currentHero->id, 1, false, draw);
@@ -1039,8 +1039,8 @@ void type_record_shroud::replay(bool draw)
     int i = m_changes.size();
     while (i--) {
         type_shroud_change change = m_changes[i];
-        if ((g_mapVisibilityBit & change.m_newValue)
-            != (g_mapVisibilityBit & change.m_oldValue)) {
+        if ((giCurWatchPlayerBit & change.m_newValue)
+            != (giCurWatchPlayerBit & change.m_oldValue)) {
             changed = 1;
         }
         *GetMapExtraPtr(change.x, change.y, change.z) = change.m_newValue;
@@ -1207,7 +1207,7 @@ void game::SetVisibility(const int startX, const int startY, const int z,
         }
     }
 
-    if (!remote_move && record->get_change_count() != 0 && !g_completeDrawMessageBypass)
+    if (!remote_move && record->get_change_count() != 0 && !gbInReplay)
     {
         // Dreamcast line 1178 identifies the canonical source call.
         recorded_events.push_back(record);
@@ -1306,7 +1306,7 @@ void game::play_recorded_events()
     town* currTown;
     hero* currHero = gpGame->GetCurrHero();
 
-    g_completeDrawMessageBypass = 1;
+    gbInReplay = 1;
 
     if (actingPlayer->currTown >= 0)
         currTown = gpGame->GetTown(actingPlayer->currTown);
@@ -1355,7 +1355,7 @@ void game::play_recorded_events()
         }
     }
 
-    g_completeDrawMessageBypass = 0;
+    gbInReplay = 0;
     bShowIt = 1;
     set_player(savedPlayer);
 

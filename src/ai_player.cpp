@@ -4160,7 +4160,7 @@ DC_ADDRESS(0x035910, 0xfe)
 MAC_ADDRESS(0x035f7c, 0x14c)  // MAC_ABSTRACTION_FROM(tokens1:ecd84a2fe231,100.0000): HasBuilding preserves the get_building_mask accessor beneath the restored town-gate call; its expanded 64-bit return changes PPC allocation.
 void AI_build_ship(const hero* our_hero, long x, long y, long z)
 {
-    if (our_hero->belongs_to_human() && !g_goSolo)
+    if (our_hero->belongs_to_human() && !gbGoSolo)
         return;
 
     playerData* player = &gpGame->player[our_hero->playerOwner];

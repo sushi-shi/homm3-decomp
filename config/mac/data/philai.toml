@@ -59,7 +59,7 @@ mac_section = 1
 mac_offset = 0x52c084
 mac_size = 1
 sha256 = "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
-evidence = "Windows MoveHero passes the DATA-claimed g_mapVisibilityBit to MapExtraPosAndAdjacentsSet. Mac MoveHero loads one byte from storage 1+0x52c084 via TOC 1+0x5d0 at 0x140664 before that named call; the initialized byte is zero."
+evidence = "Windows MoveHero passes the DATA-claimed giCurWatchPlayerBit to MapExtraPosAndAdjacentsSet. Mac MoveHero loads one byte from storage 1+0x52c084 via TOC 1+0x5d0 at 0x140664 before that named call; the initialized byte is zero."
 
 [[data]]
 retail_va = 0x006783c8

@@ -264,7 +264,7 @@ int combatManager::Main(message& msg)
 
     bool automaticTurn = false;
     if (!IsQuickCombat()
-            && gbThisNetHasControl && (autoCombatOn || g_goSolo)) {
+            && gbThisNetHasControl && (autoCombatOn || gbGoSolo)) {
         if (is_computer_action()) {
             while (msg.id != MESSAGE_KEY_DOWN
                     && msg.id != MESSAGE_LEFT_BUTTON_DOWN
@@ -679,11 +679,11 @@ bool combatManager::is_computer_action()
 // SetDefaultCombatOptions initialises, which is what fixes the DEFAULT
 // arm's field as combatAutoCreatures rather than a catch-all.
 
-// The byte at 0x691209 is advmgr.cpp's g_goSolo. Nothing here
+// The byte at 0x691209 is advmgr.cpp's gbGoSolo. Nothing here
 // contradicts that TU's reading: the address is a one-byte
 // flag with two independent readers, and both do nothing but test it
 // non-zero (`mov al, byte [0x691209]; test al, al`). The sound guard's
-// `field_84 || g_goSolo` and this body's `g_goSolo && field_132b4`
+// `field_84 || gbGoSolo` and this body's `gbGoSolo && field_132b4`
 // are both consistent with a single global "an automated/attract mode is
 // running" latch; neither reader constrains the other, so the name
 // stays soundmgr's.
@@ -716,7 +716,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return true;
         if (owner->get_secondary_skill(eSecSkillBattlefieldBallistics) == 0)
             return true;
-        if (g_goSolo && gbThisNetHasControl)
+        if (gbGoSolo && gbThisNetHasControl)
             return true;
         break;
     case eCreatureCatapult:
@@ -726,7 +726,7 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return true;
         if (owner->get_secondary_skill(eSecSkillSiegeBallistics) == 0)
             return true;
-        if (g_goSolo && gbThisNetHasControl)
+        if (gbGoSolo && gbThisNetHasControl)
             return true;
         break;
     case eCreatureFirstAidTent:
@@ -736,13 +736,13 @@ bool combatManager::is_computer_action(const army* currentArmy)
             return true;
         if (owner->get_secondary_skill(eSecSkillFirstAid) == 0)
             return true;
-        if (g_goSolo && gbThisNetHasControl)
+        if (gbGoSolo && gbThisNetHasControl)
             return true;
         break;
     default:
         if (autoCombatOn && gConfig.AutoCreatures)
             return true;
-        if (g_goSolo && gbThisNetHasControl)
+        if (gbGoSolo && gbThisNetHasControl)
             return true;
         break;
     }
@@ -910,7 +910,7 @@ int combatManager::ProcessCombatMsg(message& msg)
 
     case MESSAGE_MOUSE_MOVE: {
         unsigned char pointerChanged = 0;
-        if ((autoCombatOn || g_goSolo)
+        if ((autoCombatOn || gbGoSolo)
                 && is_computer_action())
             break;
 
@@ -1081,7 +1081,7 @@ int combatManager::ProcessCombatMsg(message& msg)
         case KEYCODE_F:
             if (InPlacementPhase)
                 break;
-            if ((autoCombatOn || g_goSolo)
+            if ((autoCombatOn || gbGoSolo)
                     && is_computer_action())
                 break;
             {
@@ -1829,7 +1829,7 @@ void combatManager::DoVictory(int winningGroup)
         giDialogTimeout = 0;
         dialogtimeout = 0;
     }
-    if (g_goSolo)
+    if (gbGoSolo)
         giDialogTimeout = GameTime::Get() + 2000;
 
     if (winningGroup != -1 && iPlayer[winningGroup] != -1
@@ -1848,7 +1848,7 @@ void combatManager::DoVictory(int winningGroup)
             show_eagle_eye(winningGroup, dialogtimeout);
             show_looted_artifacts(lootedArtifacts, dialogtimeout);
         }
-    } else if (!g_goSolo) {
+    } else if (!gbGoSolo) {
         TCombatResultsWindow resultsWindow(
             Heroes[0], Heroes[1], lastAliveSideIndex, winningGroup,
             combatTown != NULL, 0);
@@ -2132,7 +2132,7 @@ void combatManager::GetControl()
     lastCellIndex = -1;
     lastCommand = -99;
 
-    if (!autoCombatOn && !g_goSolo)
+    if (!autoCombatOn && !gbGoSolo)
         gpInputManager->Flush();
 
     if (status == STATUS_ACTIVE
@@ -2157,7 +2157,7 @@ void combatManager::GetControl()
         gbThisNetHasControl = 1;
 
     if (mainWindow && mainWindow->m_controlSubWindow) {
-        if ((autoCombatOn != zero || g_goSolo)
+        if ((autoCombatOn != zero || gbGoSolo)
                 && is_computer_action()) {
             static_cast<type_combat_sub_window*>(
                 mainWindow->m_controlSubWindow)->DisableAllButtons();

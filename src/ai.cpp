@@ -2394,7 +2394,7 @@ bool combatManager::DoSpellAI()
         return false;
     if (iPlayer[currControl] >= 0
         && gpGame->IsHuman(iPlayer[currControl])
-        && !((autoCombatOn || g_goSolo)
+        && !((autoCombatOn || gbGoSolo)
              && gConfig.AutoSpells)
         && !IsQuickCombat())
         return false;

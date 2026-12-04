@@ -168,7 +168,7 @@ TLevelUpWindow::TLevelUpWindow(hero* thisHero, int gained_skill,
     if (g_turnDuration.IsOn()
             && g_turnDuration.IsClose(15000))
         giDialogTimeout = GameTime::Get() + 15000;
-    if (g_goSolo)
+    if (gbGoSolo)
         giDialogTimeout = GameTime::Get() + 2000;
 }
 

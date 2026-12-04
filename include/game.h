@@ -1809,10 +1809,10 @@ extern THeroID g_startingHeroOverrides[kNumPlayers];
 // Dreamcast public `iCurHourGlassPhase`; advmgr.cpp defines it (Dreamcast's
 // advmgr.obj and the tail of retail's advmgr .bss) and philAI::DoAI advances
 // it as computer heroes are processed.
-extern int g_curHourGlassPhase;
+extern int iCurHourGlassPhase;
 // Dreamcast public `iSandAnim`, defined beside it in advmgr.cpp; cleared with
 // the hourglass phase by philAI::GetTurnAIVars, with no other surviving reader.
-extern int g_sandAnim;
+extern int iSandAnim;
 // Retail .bss 0x69ccc4, and the SIBLING of advmgr.h's gMapVisibilityBit
 // (0x69ccbc) rather than an alias of it - it has 38 relocation sites of
 // its own, and advManager::ProcessHover gates fog on it with the same

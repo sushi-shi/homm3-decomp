@@ -2922,7 +2922,7 @@ int game::Load(TAbstractFile* infile)
     if (!gbRemoteOn)
         giCurWatchPlayer = g_netLocalGamePos;
     setup_shipyards();
-    g_mapVisibilityBit = 1 << giCurWatchPlayer;
+    giCurWatchPlayerBit = 1 << giCurWatchPlayer;
     bShowIt = gpGame->IsLocalHuman(g_netLocalGamePos);
     SetupAdjacentMons();
     AI_examine_map();
@@ -3948,7 +3948,7 @@ void game::SetupFirstPlayer()
 
     int localPlayer = GetLocalPlayerGamePos();
     giCurWatchPlayer = localPlayer;
-    g_mapVisibilityBit = static_cast<unsigned char>(1 << localPlayer);
+    giCurWatchPlayerBit = static_cast<unsigned char>(1 << localPlayer);
     g_playerTurn = startingPos;
 }
 
@@ -6911,7 +6911,7 @@ void game::NextPlayer()
 
     if (g_currentPlayer->IsLocalHuman())
         g_turnDuration.Clear();
-    g_curHourGlassPhase = 0;
+    iCurHourGlassPhase = 0;
 
     if (g_currentPlayer->IsLocalHuman() && gConfig.AutoSave) {
         humans = 0;
@@ -6957,7 +6957,7 @@ void game::NextPlayer()
         }
     } while (g_netLocalGamePos == -1);
 
-    if (g_goSolo && weekSave
+    if (gbGoSolo && weekSave
         && (!gbRemoteOn || giNumHumanPlayers == 1)) {
         gpAdvManager->DrawRolloverText(
             const_cast<char*>((*g_generalText)[GENERAL_TEXT_AUTOSAVING]));
@@ -6967,18 +6967,18 @@ void game::NextPlayer()
 
         int save = gbRemoteOn;
         gbRemoteOn = 1;
-        g_goSolo = false;
+        gbGoSolo = false;
         NormalDialogTimeOut(
             (*g_generalText)[GENERAL_TEXT_PRESS_ESC_TO_CANCEL_SOLO_MODE],
             NORMAL_DIALOG_YESNO, 2000, -1, -1, -1, 0, -1, 0, -1, -1, 0);
         gbRemoteOn = save;
         if (gpWindowManager->dialogReturn == DIALOG_RETURN_DECLINE) {
-            gpGame->player[g_soloPos].isHuman = 1;
-            gpGame->player[g_soloPos].isLocal = 1;
-            g_goSolo = false;
-            g_mapVisibilityBit = 1 << g_soloPos;
+            gpGame->player[giSoloPos].isHuman = 1;
+            gpGame->player[giSoloPos].isLocal = 1;
+            gbGoSolo = false;
+            giCurWatchPlayerBit = 1 << giSoloPos;
         } else {
-            g_goSolo = true;
+            gbGoSolo = true;
         }
     }
 
@@ -7048,7 +7048,7 @@ void game::NextPlayer()
     } else {
         SetNoDialogMenus(1);
         gpInputManager->Flush();
-        g_mapVisibilityBit = g_curPlayerBit;
+        giCurWatchPlayerBit = g_curPlayerBit;
         giCurWatchPlayer = g_netLocalGamePos;
 
         if (gbBlackoutPlayer && giNumHumanPlayers > 1) {

@@ -21,7 +21,7 @@ extern palette* gPalette;
 extern int gbUseWaveout;
 
 // The adventure-map complete-redraw latch (.bss 0x6989c0). CompleteDraw's
-// entry predicate (0x40f3f0) tests it beside g_completeDrawMessageBypass
+// entry predicate (0x40f3f0) tests it beside gbInReplay
 // (advmgr.h), and winmgr's fizzle pair (heroWindowManager::SaveFizzleSourceX
 // / ::FizzleForwardX) reads it before touching the screen surface.
 extern int bShowIt;

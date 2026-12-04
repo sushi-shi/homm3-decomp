@@ -514,7 +514,7 @@ MAC_ADDRESS(0x16dc00, 0x84)
 unsigned char SavedGameExists(char* filename)
 {
     char tempText[100];
-    sprintf(tempText, "%s%s", filename, g_saveGameSuffix);
+    sprintf(tempText, "%s%s", filename, suffix);
     chdir("games");
     // _open/_close, not the OLDNAMES aliases: retail's LIBCMT pulls open.obj
     // and close.obj behind fullpath/fprintf, where this object names them.
@@ -557,7 +557,7 @@ unsigned char SaveValid(const char* filename)
             strcpy(g_newGameFileName,
                    tempText);
             strcat(g_newGameFileName,
-                   g_saveGameSuffix);
+                   suffix);
         }
     }
     return exitFlag;
@@ -6399,10 +6399,10 @@ void TSingleSelectionWindow::UpdatePlayerPositions(bool updateCurPlayer)
 
     if (iMPNetProtocol == MP_HOTSEAT) {
         giCurWatchPlayer = g_netLocalGamePos;
-        g_mapVisibilityBit = 1 << g_netLocalGamePos;
+        giCurWatchPlayerBit = 1 << g_netLocalGamePos;
     } else {
         giCurWatchPlayer = giThisGamePos;
-        g_mapVisibilityBit = 1 << giThisGamePos;
+        giCurWatchPlayerBit = 1 << giThisGamePos;
     }
     bShowIt = gpGame->IsLocalHuman(g_netLocalGamePos);
 }
@@ -6968,7 +6968,7 @@ bool TSingleSelectionWindow::OnGameTransmitInitMsg(CNetMsg* pNetMsg)
     giWeekType = weekType;
     giWeekTypeExtra = weekTypeExtra;
     giCurWatchPlayer = giThisGamePos;
-    g_mapVisibilityBit = 1 << giThisGamePos;
+    giCurWatchPlayerBit = 1 << giThisGamePos;
     g_playerTurn = g_netLocalGamePos;
     UpdateTurnDuration();
     return true;

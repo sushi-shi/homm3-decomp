@@ -825,7 +825,7 @@ public:
     // DoCommand sets this pair in the surrender action before transferring gold.
     unsigned char SideSurrendered[2];  // +0x132b2
     // Read as a full dword by is_computer_action (0x474bf0) and paired
-    // there with the g_goSolo byte: when that byte is set and
+    // there with the gbGoSolo byte: when that byte is set and
     // this slot is non-zero the acting stack is computer-driven no
     // matter whose side it is on, whatever the per-machine options say.
     // Original Dreamcast gbThisNetHasControl (+0x12980): retail

@@ -210,20 +210,20 @@ MAC_ADDRESS(0x13d688, 0x9c)
 static void IncrementHourGlass()
 {
     int numHeroes = g_currentPlayer->numHeroes;
-    ++g_curHourGlassPhase;
+    ++iCurHourGlassPhase;
     if (numHeroes == philAI::ONE_ACTIVE_HERO) {
-        ++g_curHourGlassPhase;
-        ++g_curHourGlassPhase;
+        ++iCurHourGlassPhase;
+        ++iCurHourGlassPhase;
     }
     if (numHeroes == philAI::TWO_ACTIVE_HEROES
-        && g_curHourGlassPhase != philAI::ONE_ACTIVE_HERO)
-        ++g_curHourGlassPhase;
+        && iCurHourGlassPhase != philAI::ONE_ACTIVE_HERO)
+        ++iCurHourGlassPhase;
     if (numHeroes == philAI::THREE_ACTIVE_HEROES
-        && (g_curHourGlassPhase == philAI::THIRD_HOURGLASS_PHASE
-            || g_curHourGlassPhase == philAI::SIXTH_HOURGLASS_PHASE))
-        ++g_curHourGlassPhase;
-    if (g_curHourGlassPhase > philAI::LAST_HOURGLASS_PHASE)
-        g_curHourGlassPhase = philAI::LAST_HOURGLASS_PHASE;
+        && (iCurHourGlassPhase == philAI::THIRD_HOURGLASS_PHASE
+            || iCurHourGlassPhase == philAI::SIXTH_HOURGLASS_PHASE))
+        ++iCurHourGlassPhase;
+    if (iCurHourGlassPhase > philAI::LAST_HOURGLASS_PHASE)
+        iCurHourGlassPhase = philAI::LAST_HOURGLASS_PHASE;
 }
 
 // E:\gamedcs\philai.cpp:150
@@ -713,7 +713,7 @@ static void move_hero(hero* current_hero, unsigned char is_last_hero,
         }
     }
 
-    g_aiHeroMoveActive = 1;
+    giShowComputerRoute = 1;
     AI_AttemptMove(current_hero, destination, rawValue, explore_mode);
 
     if (destinationWasUnvisited && explore_mode
@@ -2134,13 +2134,13 @@ static void MoveHero(hero* current_hero, long* danger_zones,
     if (gbGameOver)
         return;
 
-    g_aiHeroMoveActive = 0;
+    giShowComputerRoute = 0;
     gpAdvManager->advWindow->animate_bottom_view(0);
     if (current_hero->currMobility > 0) {
         if (!gConfig.BlackoutComputer && !gbRemoteOn
             && MapExtraPosAndAdjacentsSet(
                 current_hero->mapX, current_hero->mapY, current_hero->mapZ,
-                g_mapVisibilityBit))
+                giCurWatchPlayerBit))
             bShowIt = 1;
         else
             bShowIt = 0;
@@ -2588,8 +2588,8 @@ DC_ADDRESS(0x110018, 0x15a)
 MAC_ADDRESS(0x141bf8, 0x1a0)  // anchor-callee
 void philAI::GetTurnAIVars(int whichPlayer)
 {
-    g_curHourGlassPhase = 0;
-    g_sandAnim = 0;
+    iCurHourGlassPhase = 0;
+    iSandAnim = 0;
 
     for (int heroIndex = 0;
          heroIndex < g_currentPlayer->numHeroes; ++heroIndex) {

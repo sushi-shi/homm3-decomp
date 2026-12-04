@@ -68,21 +68,21 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x0040e360 | .processHover__10advManagerFii: unresolved relocation HUNK_XREF_24BIT '.isValid__10type_pointCFv' at 0xfc |
 | advmgr | 0x0040ec90 | anonymous TOC literal '@5859' has 0 reviewed payload matches |
 | advmgr | 0x0040f3f0 | unreviewed UDATA symbol 'g_completeDrawFpsText' |
-| advmgr | 0x0040f8c0 | external TOC symbol 'g_mapVisibilityBit' must have an IL reference and no emitted initializer |
+| advmgr | 0x0040f8c0 | external TOC symbol 'giCurWatchPlayerBit' must have an IL reference and no emitted initializer |
 | advmgr | 0x0040fb30 | unreviewed UDATA symbol 'gbDrawingPuzzle' |
 | advmgr | 0x00410c00 | unreviewed UDATA symbol 'gbDrawingPuzzle' |
 | advmgr | 0x00411590 | unreviewed UDATA symbol 'gbDrawingPuzzle' |
 | advmgr | 0x00412220 | unreviewed UDATA symbol 'gbAllBlack' |
 | advmgr | 0x00412bd0 | .getCell__10advManagerF10type_point: unresolved relocation HUNK_XREF_24BIT '.isValid__10type_pointCFv' at 0x1c |
-| advmgr | 0x00412c40 | external TOC symbol 'g_goSolo' must have an IL reference and no emitted initializer |
+| advmgr | 0x00412c40 | external TOC symbol 'gbGoSolo' must have an IL reference and no emitted initializer |
 | advmgr | 0x004137c0 | anonymous TOC literal '@9329' has 0 reviewed payload matches |
 | advmgr | 0x00415de0 | TOC symbol '@9397' needs one nonrelocatable emitted data payload |
 | advmgr | 0x004167a0 | anonymous TOC literal '@9804' has 0 reviewed payload matches |
 | advmgr | 0x00416f80 | TOC symbol 'giCurWatchPlayer' needs one nonrelocatable emitted data payload |
 | advmgr | 0x00417150 | anonymous TOC literal '@3507' has 0 reviewed payload matches |
 | advmgr | 0x00417420 | anonymous TOC literal '@9924' has 0 reviewed payload matches |
-| advmgr | 0x00417680 | unreviewed UDATA symbol 'g_inViewWorld' |
-| advmgr | 0x00417b20 | external TOC symbol 'g_completeDrawMessageBypass' must have an IL reference and no emitted initializer |
+| advmgr | 0x00417680 | unreviewed UDATA symbol 'gbInViewWorld' |
+| advmgr | 0x00417b20 | external TOC symbol 'gbInReplay' must have an IL reference and no emitted initializer |
 | advmgr | 0x00418160 | TOC symbol 'g_saveGameName' needs one nonrelocatable emitted data payload |
 | advmgr | 0x004183d0 | unreviewed named TOC data 'g_soundVolumes' |
 | advmgr | 0x00418620 | TOC symbol '@10510' needs one nonrelocatable emitted data payload |
@@ -92,7 +92,7 @@ PR197 preserves all available Mac scores and availability. The target function i
 | advmgr | 0x004195c0 | unreviewed UDATA symbol 'g_lastMapScrollTime' |
 | advmgr | 0x00419820 | unreviewed UDATA symbol 'g_lastMapScrollTime' |
 | advmgr | 0x00419c80 | TOC symbol 'hwndApp' needs one nonrelocatable emitted data payload |
-| advmgr | 0x00419e00 | unreviewed UDATA symbol 'g_lastDebugState' |
+| advmgr | 0x00419e00 | unreviewed UDATA symbol 'gbLastDebugState' |
 | advmgr | 0x0041a100 | TOC symbol 'giMonthTypeExtra' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0041a1e0 | TOC symbol 'giHighMemBuffer' needs one nonrelocatable emitted data payload |
 | advmgr | 0x0041a660 | unreviewed UDATA symbol 'gbThisNetGotAdventureControl' |

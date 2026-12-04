@@ -109,7 +109,7 @@ extern int giCurWatchPlayer;
 extern int giDebugLevel;
 // Paired with giDebugLevel by every non-local adventure command gate.
 // The role is byte-proven; no surviving symbol attests a semantic name.
-extern int g_aiHeroMoveActive;
+extern int giShowComputerRoute;
 // Written at startup by InitializeExtraInfoText (28 rows of
 // xtrainfo.txt), so the ELEMENT is not const.
 extern const char* g_globalInfoFlagNames[];
@@ -119,8 +119,8 @@ extern const char* g_globalInfoFlagNames[];
 extern const char* g_borderColorNames[];
 // Both written at startup by InitializeCreatureGeneratorNames (80 rows of
 // crgen1.txt and 2 of crgen4.txt), so the ELEMENT is not const.
-extern const char* g_creatureGenerator1RolloverNames[];
-extern const char* g_creatureGenerator4RolloverNames[];
+extern const char* gCreatureGenerator1Names[];
+extern const char* gCreatureGenerator4Names[];
 // InitializeMineNames copies the eight lines of minename.txt here. The mine
 // help-text helper indexes 0..6 by mine type and uses row 7 for an abandoned
 // mine, independently fixing both the extent and the table's consumer role.
@@ -177,7 +177,7 @@ enum EAdvCommand {
 
 // Shared adventure state. Original names and retail evidence live beside
 // the owning definitions; configuration fields are accessed through gConfig.
-extern ds_memsample* g_walkSample;
+extern ds_memsample* hWalkSample;
 extern sample* newWalkSample;
 // Retail-only byte cleared after animate_move; original name and role unknown.
 extern unsigned char g_unnamed6968e8;
@@ -189,12 +189,12 @@ DATA(0x0069873c) extern int giOverviewReturnActionExtra;
 
 DATA(0x00682a38) extern unsigned char g_followPlayerMode;
 extern int gbBlackoutPlayer;
-extern bool g_goSolo;
+extern bool gbGoSolo;
 
-extern int g_soloPos;
+extern int giSoloPos;
 
-extern int g_lastCheaterState;
-extern int g_lastDebugState;
+extern int gbLastCheaterState;
+extern int gbLastDebugState;
 
 extern unsigned long giForceSwitchMusic;
 
@@ -446,7 +446,7 @@ extern unsigned char g_cloudType[256];
 // Retail .bss 0x69ccbc. GetCloudLookup tests this byte against the low byte
 // of every GetMapExtra result. Its role is proved by those xrefs; no public
 // retail name survives, so the spelling remains provisional.
-extern unsigned char g_mapVisibilityBit;
+extern unsigned char giCurWatchPlayerBit;
 
 // Retail .bss 0x6989f4, in global.obj's explicit-zero tail at the place of
 // Dreamcast global.obj's gbDrawingPuzzle (Dreamcast's gbInViewWorld is a
@@ -470,7 +470,7 @@ DATA(0x006983f8) extern int bSpecialHideCursor;
 extern unsigned char ColorCyclingEnabled;
 // CompleteDraw's retail-only gate beside bShowIt (global.h): the entry
 // predicate at 0x40f3f0 proves its role and width; spelling provisional.
-extern unsigned char g_completeDrawMessageBypass;
+extern unsigned char gbInReplay;
 
 // Six of these records are filled by ScanForHeroOrBoat. Retail writes the
 // fields at +0/+4/+8/+c with a 0x10 stride; the names and bool type are the

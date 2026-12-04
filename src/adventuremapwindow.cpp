@@ -473,9 +473,9 @@ void CAdventurMapChatEdit::SendChat(const char* sChat, int toWho)
 
     if (chatString == DATA_COMPGEN(0x0065f3cc, advChatGoSolo, "gosolo")) {
         if (!gbRemoteOn)
-            g_mapVisibilityBit = 0xff;
-        g_goSolo = true;
-        g_soloPos = gpGame->GetLocalPlayerGamePos();
+            giCurWatchPlayerBit = 0xff;
+        gbGoSolo = true;
+        giSoloPos = gpGame->GetLocalPlayerGamePos();
         gConfig.AutoBallista = 1;
         gConfig.AutoCatapult = 1;
         gConfig.AutoCreatures = 1;

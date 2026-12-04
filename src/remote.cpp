@@ -2064,7 +2064,7 @@ void OnPlayerDropUpdateMsg(unsigned long dpid)
     g_playerTurn = g_netLocalGamePos;
 
     giCurWatchPlayer = gpGame->GetLocalPlayerGamePos();
-    g_mapVisibilityBit = 1 << giCurWatchPlayer;
+    giCurWatchPlayerBit = 1 << giCurWatchPlayer;
 
     if (g_weMoved) {
         g_playerDrop = 1;
@@ -2093,7 +2093,7 @@ void HandlePlayerDead(int deadGuy, unsigned char showMsg)
         giEndSequence = 0;
         gbGameOver = 1;
     } else {
-        if (!g_goSolo && showMsg) {
+        if (!gbGoSolo && showMsg) {
             sprintf(gText, g_generalText->GetText(GENERAL_TEXT_PLAYER_DEFEATED_FORMAT),
                     gpGame->GetPlayerName(deadGuy));
             NormalDialog(gText, NORMAL_DIALOG_DEFAULT, -1, -1,
