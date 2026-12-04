@@ -86,6 +86,23 @@ def _selected_units(ninja_args: list[str]) -> set[str]:
     return {arg for arg in ninja_args if arg in manifest_units}
 
 
+def _targets_missing(pattern: str) -> bool:
+    """Whether the selected image has no delinked retail target yet."""
+    return not any((ROOT / _image_path("build/objdiff/target")).glob(pattern))
+
+
+def _delink_for(units: set[str], command: str) -> None:
+    """Delink an editor image that has no retail targets (a new worktree
+    sets up the game's only) after compiling the named units, instead of
+    refusing: the delink carves the whole image, and the named units' fresh
+    objects cast their relocation-pairing votes."""
+    from homm3.build import delink
+    named = sorted(units)
+    print(f"[build] retail targets missing: delinking them first "
+          f"(`{command} {' '.join(f'--unit {unit}' for unit in named)}`)", flush=True)
+    delink.run(named)
+
+
 def main(argv=None) -> int:
     argv = list(argv or [])
     from homm3.core import worktree_lock
@@ -185,22 +202,26 @@ def _image_main(fast: bool, ninja_args: list[str], write_placements: bool = Fals
     from homm3.core import paths
     from homm3.match import status
     key = paths.image_key()
-    if fast and not any((ROOT / _image_path("build/objdiff/target")).glob("*.obj")):
-        print(f"[build] {key}: retail targets missing; run `homm3 --image {key} build` "
-              "before `--fast`", file=sys.stderr)
+    selected = _selected_units(ninja_args) if fast else set()
+    untargeted = fast and _targets_missing("*.obj")
+    if untargeted and not selected:
+        print(f"[build] {key}: retail targets missing; name the units to compare "
+              f"(`homm3 --image {key} build --fast UNIT`) and their targets are "
+              "delinked first", file=sys.stderr)
         return 1
     try:
         inputs.stage_executable(inputs.RETAIL)
     except inputs.InputError as exc:
         print(f"[build] {exc}", file=sys.stderr)
         return 1
-    selected = _selected_units(ninja_args) if fast else set()
     configure.configure()
     if _run("ninja", *configure.ninja_selection(), *ninja_args):
         return 1
     failures = []
     context = None
     if fast:
+        if untargeted:
+            _delink_for(selected, f"homm3 --image {key} delink")
         normalize_objs.normalize_all(selected or None)
     else:
         from homm3.census import placements
@@ -311,8 +332,11 @@ def _main(argv: list[str]) -> int:
     from homm3.build import configure, normalize_objs
     from homm3.match import status
 
-    if fast and not any((ROOT / _image_path("build/objdiff/target")).glob("*.c.obj")):
-        print("[build] retail targets missing; run `homm3 build` before `--fast`",
+    if fast and _targets_missing("*.c.obj"):
+        # The game's worktrees are delinked when they are created; one
+        # without targets is not set up, so say how instead of guessing.
+        print("[build] retail targets missing; run `homm3 delink --unit UNIT` "
+              "(or set the tree up with `homm3 worktree new`) before `--fast`",
               file=sys.stderr)
         return 1
 

@@ -263,6 +263,24 @@ class BuildModeTest(unittest.TestCase):
         self.mocks["fast_max"].assert_called_once_with({}, {"cursor"}, ({}, {}))
         self.mocks["delink"].assert_not_called()
 
+    def test_editor_fast_build_delinks_missing_targets_for_its_units(self):
+        # A new worktree delinks the game only: an editor's first named-unit
+        # fast build compiles the units, then delinks, then compares.
+        from homm3.core import paths
+        self.enterContext(patch.object(paths, "is_game", return_value=False))
+        self.enterContext(patch.object(paths, "image_key", return_value="h3maped"))
+        self.enterContext(patch.object(build, "_image_path", side_effect=lambda p: p))
+        self.target.unlink()
+        self.assertEqual(build.main(["--fast", "cursor"]), 0)
+        self.assertEqual(self.events[:4], ["configure", "compile", "delink", "normalize"])
+        self.mocks["delink"].assert_called_once_with(["cursor"])
+        self.mocks["checkpoint"].assert_not_called()
+        self.events.clear()
+        self.mocks["delink"].reset_mock()
+        self.assertEqual(build.main(["--fast"]), 1)
+        self.assertEqual(self.events, [])
+        self.assertIn("name the units", self.stderr.getvalue())
+
     def test_fast_build_cannot_silently_bootstrap_a_delink(self):
         self.target.unlink()
         self.assertEqual(build.main(["--fast", "cursor"]), 1)
