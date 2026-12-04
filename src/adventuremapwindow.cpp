@@ -615,7 +615,7 @@ static void CheckAdvCheatCode(std::string& chatString)
         gpAdvManager->UpdBottomView(true, true, true);
     } else if (code.compare(zionCode)) {
         cheatUsed = true;
-        g_buildAllBuildings = !g_buildAllBuildings;
+        townCheat = !townCheat;
     } else if (code.compare(phisherPriceCode)) {
         ResourceManager::SaturatedGraphicsEasterEgg = !ResourceManager::SaturatedGraphicsEasterEgg;
         if (!ResourceManager::SaturatedGraphicsEasterEgg)

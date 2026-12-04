@@ -4,7 +4,7 @@
 // Claimed by townmgr.obj and toggled by the adventure-map "nwczion"
 // command; SetupExtraStuff is its reader. This narrow owner interface keeps
 // consumers from importing townmgr.h's UI closure merely to name one byte.
-extern unsigned char g_buildAllBuildings;
+extern unsigned char townCheat;
 
 // The thieves'-guild ranking pair is also consumed by game.cpp's special
 // rumor builder. Keep this narrow interface from importing townmgr.h's UI

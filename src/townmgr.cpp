@@ -752,7 +752,7 @@ DATA(0x0068a9bc) short g_townObjectPositions[kNumTownTypes][MAX_BUILDING_TYPE][3
 // Retail scalar state; startup initial values come from the pinned image.
 // Original DC name: castleOpen; DoTavern brackets the modal window lifetime.
 DATA(0x006aa9d8) int castleOpen;
-DATA(0x006aaa5c) unsigned char g_buildAllBuildings;
+DATA(0x006aaa5c) unsigned char townCheat;
 
 void StartMouseThread();
 void StopMouseThread();
@@ -780,7 +780,7 @@ DATA(0x006aa9e8) static int g_outlinedTownObjectId;
 DATA(0x006aa9ec) static heroWindow* g_tavernWindow;
 
 // Retail CRT initializer 0x5c2e00 default-constructs these eight groups and
-// runs directly before g_blacksmithArtifacts' (0x5c2e20): VC6 emits a unit's
+// runs directly before blacksmithArtifactType' (0x5c2e20): VC6 emits a unit's
 // dynamic initializers in definition order, so this definition precedes it.
 DATA(0x006aa660) armyGroup g_creatureArmies[8];
 // The artifact each blacksmith's war machine occupies once bought. advmgr's
@@ -792,7 +792,7 @@ DATA(0x006aa660) armyGroup g_creatureArmies[8];
 // Original: blacksmithArtifactType (const type_artifact[] in Dreamcast).
 // Retail CRT initializer 0x5c2e20 constructs these nine records, in town
 // order, with the ordinary artifact constructor's -1 extra field.
-DATA(0x006aa9f8) const type_artifact g_blacksmithArtifacts[kNumTownTypes] = {
+DATA(0x006aa9f8) const type_artifact blacksmithArtifactType[kNumTownTypes] = {
     eArtifactBallista, eArtifactFirstAidTent, eArtifactAmmoCart,
     eArtifactAmmoCart, eArtifactFirstAidTent, eArtifactBallista,
     eArtifactAmmoCart, eArtifactFirstAidTent, eArtifactBallista
@@ -1081,7 +1081,7 @@ DC_ADDRESS(0x16a644, 0xe8)
 MAC_ADDRESS(0x1b97d8, 0x174)
 void townManager::SetupExtraStuff()
 {
-    if (g_buildAllBuildings) {
+    if (townCheat) {
         for (int i = 0; i < MAX_BUILDING_TYPE; i++) {
             if (!(currTown->HasBuilding(i, true))
                 && (gTownEligibleBuildMask[currTown->townType] & bitNumber[i]))
@@ -4175,7 +4175,7 @@ TBlacksmithWindow::TBlacksmithWindow(int heroID, int townType)
 
     hero* visitor = gpGame->GetHero(gpTownManager->currTown->occupyingHero);
     if (gpGame->player[gpGame->GetLocalPlayerGamePos()].resources[GOLD] < cost
-        || visitor->HasArtifact(g_blacksmithArtifacts[m_townType].type)) {
+        || visitor->HasArtifact(blacksmithArtifactType[m_townType].type)) {
         msg.codeX = widget::WIDGET_SET_STATUS;
         msg.codeY = DIALOG_RETURN_OK;
         msg.extra = widget::WIDGET_DIMMED_NODRAW;
@@ -4208,7 +4208,7 @@ DC_ADDRESS(0x173a88, 0x78)
 MAC_ADDRESS(0x1cdf9c, 0x9c)
 void TBlacksmithWindow::SetRightClickText(int codeY)
 {
-    type_artifact artifact = g_blacksmithArtifacts[m_townType];
+    type_artifact artifact = blacksmithArtifactType[m_townType];
     NormalDialog(artifact.get_description().c_str(), NORMAL_DIALOG_POPUP, -1, 28,
                  -1, 0, -1, 0, -1, 0, -1, 0);
 }
@@ -4325,7 +4325,7 @@ void DoBlacksmith(int heroID, int type)
         && gpWindowManager->dialogReturn
                == DIALOG_RETURN_OK) {
         gpGame->GetHero(heroID)->GiveArtifact(
-            g_blacksmithArtifacts[type], 1, 1);
+            blacksmithArtifactType[type], 1, 1);
         const int* cost =
             akCreatureTypeTraits[g_blacksmithMachines[type]].cost;
         for (int i = 0; i < NUM_RESOURCES; i++)

@@ -169,7 +169,7 @@ inline bool artifactAllowedInSlot(TArtifact artifact, TArtifactSlot slot)
 // town-entry path. The record itself is completed by hero.h; an extern
 // array of unknown bound can retain that single owning declaration here.
 struct type_artifact;
-extern const type_artifact g_blacksmithArtifacts[];
+extern const type_artifact blacksmithArtifactType[];
 
 // Four signed primary-skill deltas per artifact (hero.cpp defines it: it
 // opens hero.obj's .rdata). remove_artifact walks all

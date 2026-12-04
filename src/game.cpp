@@ -10224,7 +10224,7 @@ void game::resetGame(int difficulty, int campaignMap,
 
     sSetup.bThisFileInitialized = 0;
     gbGameOver = 0;
-    g_buildAllBuildings = 0;
+    townCheat = 0;
     SetupOrigData();
     InitNewGame(difficulty, campaignMap, defaultMapHeader, NULL);
     g_turnDuration.Clear();

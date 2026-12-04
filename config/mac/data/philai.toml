@@ -108,7 +108,7 @@ mac_section = 1
 mac_offset = 0x552f60
 mac_size = 72
 sha256 = "834a709ba2534ebe3ee1397fd4f7bd288b2acc1d20a08d6c862dcd99b6f04400"
-evidence = "Source-owned g_blacksmithArtifacts[9] is a nine-record type_artifact table at Windows 0x6aa9f8. Mac AI_enter_town at 0x13fb4c loads TOC 1+0xdfc -> 1+0x552f60 and indexes it by signed town type times eight; its 72-byte storage is zero-filled before runtime initialization. Address-only binding."
+evidence = "Source-owned blacksmithArtifactType[9] is a nine-record type_artifact table at Windows 0x6aa9f8. Mac AI_enter_town at 0x13fb4c loads TOC 1+0xdfc -> 1+0x552f60 and indexes it by signed town type times eight; its 72-byte storage is zero-filled before runtime initialization. Address-only binding."
 
 [[data]]
 retail_va = 0x00640380

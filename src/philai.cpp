@@ -1909,7 +1909,7 @@ void AI_enter_town(hero* current_hero, town* current_town)
             }
 
             buy_siege_engine(current_hero, current_town, BLACKSMITH_ID,
-                           g_blacksmithArtifacts[current_town->townType].type);
+                           blacksmithArtifactType[current_town->townType].type);
             if (current_town->townType == TOWN_STRONGHOLD)
                 buy_siege_engine(current_hero, current_town, EXTRA_1_ID,
                                  eArtifactBallista);
