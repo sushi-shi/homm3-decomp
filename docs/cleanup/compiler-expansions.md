@@ -72,9 +72,14 @@ so its runtime symbol alone cannot distinguish the source form.
 
 ## Additional recovered loops
 
-The outer slot scan in `hero::canEquipArtifactInEmptySlot` now tests its
-remaining count in the loop header (98.73% Windows). Its inner component
-scan retains the native post-test. `repairWaterZoneBorders` uses its
+The outer slot scan in `hero::canEquipArtifactInEmptySlot` is a plain
+post-tested loop, `do { ... ++slot; } while (--remaining != 0);` (lane GM2,
+100% Windows): the count is 1 or 19, Mac 0x103238 enters the body with no
+entry test or branch to the latch, and retail's latch and return order
+follow. The count tested in a `for` header measured 98.73%; the earlier
+exact form had wrapped the same post-test in a redundant `if (remaining !=
+0)`. Its inner component scan retains the native post-test.
+`repairWaterZoneBorders` uses its
 rectangle's minimum and maximum x in the column loop header (99.83%
 game, 97.66% map-editor CUR). Finding the first eligible tile still
 breaks the column scan before incrementing its position.

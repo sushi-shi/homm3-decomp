@@ -4699,6 +4699,13 @@ void hero::TransferArtifacts(hero* src)
 // lifetime instead of a reference. Mac 0x103238/0x1032e4/0x10344c expands
 // the canonical equipped-record reader before each id load (vacancy plus
 // both capacity scans), hence getArtifact at these read-only sites.
+// The outer slot scan is post-tested too: `remaining` is 1 or 19, never 0.
+// Mac enters its body at 0x103238 straight from the count setup, with no
+// entry test and no branch to the latch (the inner `for` at 0x1032bc is
+// entered through `b 0x103300`), and closes at 0x1034b4..0x1034bc. Retail's
+// latch is `je <return 0>; jmp <body>` with the return-1 block ahead of the
+// return-0 block; a count tested in a `for` header rotates to `jne <body>`
+// and swaps the two returns (98.73%).
 // Failed probes (measured before the body matched): testing the exhausted
 // component index, a do/while or top-tested for(;;) outer loop with an
 // explicit break, and explicit outer-loop break/return exits all lose;
@@ -4718,7 +4725,7 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
     }
 
     bool found = false;
-    for (; remaining != 0; ++slot, --remaining) {
+    do {
         bool skipSlot = false;
         if (get_artifact(TArtifactSlot(slot)).type != eArtifactNone)
             skipSlot = true;
@@ -4797,7 +4804,8 @@ unsigned char hero::canEquipArtifactInEmptySlot(long artifact, long slot)
             found = true;
             break;
         }
-    }
+        ++slot;
+    } while (--remaining != 0);
     if (found)
         return 1;
     return 0;
