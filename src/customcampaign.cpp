@@ -244,6 +244,14 @@ bool CrossoverHeroStronger::operator()(hero& lhs, hero& rhs) const
 }
 
 // --- the eight campaign start bonuses ---
+// Mac emits this destructor after CrossoverHeroStronger. On Windows the
+// base deleting destructor precedes SpellBonus::read at 0x484020.
+VA(0x00485370, 0x7)
+MAC_ADDRESS(0x091df4, 0x48)
+TCampaignBonus::~TCampaignBonus()
+{
+}
+
 VA_COMPGEN(0x00484020, 0x23, SCALAR_DELETING_DTOR, TCampaignBonus)
 
 VA(0x00484050, 0x3D)
@@ -905,12 +913,6 @@ void TCampaignStartBonusOption::read(TAbstractFile* file)
 // The scalar deleting destructor the seven derived bonus classes share;
 // every derived vftable's slot 0 points here.
 VA_COMPGEN(0x00485340, 0x21, SCALAR_DELETING_DTOR, TCampaignSpellBonus)
-
-VA(0x00485370, 0x7)
-MAC_ADDRESS(0x091df4, 0x48)
-TCampaignBonus::~TCampaignBonus()
-{
-}
 
 VA(0x00485380, 0x32)
 MAC_ADDRESS(0x0936a8, 0x58)
