@@ -4,7 +4,14 @@
 #include "platform.h"
 #if defined(HOMM3_TARGET_MAC)
 #include <DateTimeUtils.h>
+// Files.h brings in the Toolbox's MemError (MacMemory.h, through OSUtils.h),
+// which the game's own MemError() in kb.h would illegally overload in every
+// unit that includes both. Mac retail calls the game's (0x115edc) from these
+// units; the adapter needs the file types only, so the Toolbox declaration
+// is renamed out of the way here.
+#define MemError MacToolboxMemError
 #include <Files.h>
+#undef MemError
 typedef DateTimeRec FileTime;
 
 // Mac retail 0:0x277b60..0x2781ec: state, fork handle and FSSpec.
