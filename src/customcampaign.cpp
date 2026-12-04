@@ -148,44 +148,10 @@ DATA(0x0063d8c8) static const int g_legacyCampaignScenarioIndices[CAMPAIGN_AB][4
 // widened from 129 bits to 144; ScenarioStruct::Read still reads and widens
 // the narrow plane below it.
 static const int g_campaignVersionWideArtifacts = 6;
-static const int g_crossoverCreatureBits = kNumCreatureTypes;
-static const int g_crossoverArtifactBits = kNumArtifacts;
-static const int g_crossoverLegacyArtifactBits = 129;
 
 static const int g_crossoverPrimaryArtifactSlots = 16;
-static const int g_crossoverEquippedArtifactSlots = 19;
-static const int g_crossoverPrimarySkills = 4;
-static const int g_crossoverSplitCampaign = CAMPAIGN_SLAYER;
-static const int g_crossoverSplitFirstScenario = 0;
-static const int g_crossoverSplitLastScenario = 1;
-static const int g_crossoverBonusCampaign = 8;
-static const int g_crossoverBonusScenario = 3;
-static const int g_crossoverBonusHero = 151;
-static const int g_crossoverBonusPortrait = 153;
 static const int g_crossoverBonusAmount = 4;
-static const int g_crossoverPatrolCampaign = CAMPAIGN_AB;
-static const int g_crossoverPatrolFirstScenario = 6;
-static const int g_crossoverPatrolLastScenario = 7;
-static const int g_crossoverPatrolHero = 155;
 static const int g_crossoverPatrolRadius = 10;
-static const int g_crossoverSecondarySkills = kNumSecSkills;
-static const int g_crossoverBackpackSlots = 64;
-
-// The three scenario overrides the bonus appliers carry, all four values
-// retail's: the creature bonus hands its stack to a faction-matching town
-// on campaign 1's first map and campaign 3's second, and the building
-// bonus grants a zero building index to EVERY town on campaign 1's fourth
-// map. Names are role inventions.
-static const int g_creatureBonusTownCampaignA = CAMPAIGN_GOOD2;
-static const int g_creatureBonusTownScenarioA = 0;
-static const int g_creatureBonusTownCampaignB = CAMPAIGN_GOOD3;
-static const int g_creatureBonusTownScenarioB = 1;
-static const int g_buildingBonusAllTownsCampaign = 1;
-static const int g_buildingBonusAllTownsScenario = 3;
-// Building indices from 0x25 up are the upgraded dwellings; granting one
-// also grants the base row seven slots below it.
-static const int g_buildingBonusFirstUpgrade = 0x25;
-static const int g_buildingBonusUpgradeStride = 7;
 
 // MapTextStruct::Play's own domain. Every value is retail's; the names are
 // ROLE inventions - no Dreamcast row survives for this Complete-only body.
@@ -210,9 +176,6 @@ static const int g_campaignSubtitleColor = 0x11f;
 static const int g_campaignScrollInterval = 0x8e;
 static const int g_campaignLingerMs = 3000;
 static const int g_campaignVideoLingerMs = 5000;
-static const int g_campaignSpeechSampleStatus = 4;
-// The one key the player may press without ending the sequence.
-static const int g_campaignSkipKey = 0x3e;
 
 // The TAbstractFile view of a streambuf: Read is sgetn, Write is sputn.
 // Size 8 is byte-proven by every stack instance (vftable, streambuf*).
@@ -252,7 +215,7 @@ int hero_power(hero* this_hero)
     int primary = this_hero->get_primary_skill_total();
     int skills = 0;
     // DC game.cpp:3281 reads the array in place.
-    for (int skill = 0; skill < g_crossoverSecondarySkills; ++skill)
+    for (int skill = 0; skill < kNumSecSkills; ++skill)
         skills += this_hero->SSLevel[skill];
     // DC line 3284 adds sec_skill to pri_skill.
     return primary + skills;
@@ -381,10 +344,10 @@ MAC_ADDRESS(0x0921ac, 0x218)
 void TCampaignCreatureBonus::apply(int whichPlayer) const
 {
     playerData* player = &gpGame->player[whichPlayer];
-    if ((gpGame->sCampaign.iCurrentCampaign == g_creatureBonusTownCampaignA &&
-         gpGame->sCampaign.iCurMap == g_creatureBonusTownScenarioA) ||
-        (gpGame->sCampaign.iCurrentCampaign == g_creatureBonusTownCampaignB &&
-         gpGame->sCampaign.iCurMap == g_creatureBonusTownScenarioB)) {
+    if ((gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_GOOD2 &&
+         gpGame->sCampaign.iCurMap == GAME_SCENARIO_0) ||
+        (gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_GOOD3 &&
+         gpGame->sCampaign.iCurMap == GAME_SCENARIO_1)) {
         int creature = m_creature;
         int faction = gpGame->getAlignment(creature);
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
@@ -490,8 +453,8 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
         &gpGame->sMapHeader.PlayerSlotAttributes[whichPlayer];
     if (player->numTowns == 0)
         return;
-    if (gpGame->sCampaign.isCurrentScenario(g_buildingBonusAllTownsCampaign,
-                                             g_buildingBonusAllTownsScenario)
+    if (gpGame->sCampaign.isCurrentScenario(CAMPAIGN_GOOD2,
+                                             GAME_SCENARIO_3)
         && m_building == 0) {
         for (int townIndex = 0; townIndex < player->numTowns; ++townIndex) {
             town* each = gpGame->GetTown(player->towns[townIndex]);
@@ -508,8 +471,8 @@ void TCampaignBuildingBonus::apply(int whichPlayer) const
     }
     if (target == NULL)
         target = gpGame->GetTown(player->towns[0]);
-    if (m_building >= g_buildingBonusFirstUpgrade)
-        target->BuildBuilding(m_building - g_buildingBonusUpgradeStride, false, false);
+    if (m_building >= DWELLING_0_UPG_ID)
+        target->BuildBuilding(m_building - TOWN_DWELLING_COUNT, false, false);
     target->BuildBuilding(m_building, false, false);
 }
 
@@ -1363,10 +1326,9 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->id = sourceHero->id;
     int slot;
 
-    if (currentCampaign->iCurrentCampaign == g_crossoverSplitCampaign
-        && (currentCampaign->iCurMap == g_crossoverSplitFirstScenario
-            || currentCampaign->iCurMap
-                == g_crossoverSplitLastScenario)
+    if (currentCampaign->iCurrentCampaign == CAMPAIGN_SLAYER
+        && (currentCampaign->iCurMap == GAME_SCENARIO_0
+            || currentCampaign->iCurMap == GAME_SCENARIO_1)
         && (currentCampaign->m_mapScores[0].m_completed
             || currentCampaign->m_mapScores[1].m_completed)) {
         m_crossoverCreatures.reset();
@@ -1397,7 +1359,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 currentHero->equip_artifact(artifact, slot);
         }
 
-        for (int skill = 0; skill < g_crossoverPrimarySkills; ++skill) {
+        for (int skill = 0; skill < kNumPrimarySkills; ++skill) {
             currentHero->SetPrimarySkill(
                 skill, sourceHero->GetPrimarySkill(skill));
         }
@@ -1436,10 +1398,10 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     currentHero->portrait = sourceHero->portrait;
 
     if (gbInCampaign) {
-        if (currentCampaign->iCurrentCampaign == g_crossoverBonusCampaign
-            && currentCampaign->iCurMap == g_crossoverBonusScenario
-            && sourceHero->id == g_crossoverBonusHero) {
-            currentHero->portrait = g_crossoverBonusPortrait;
+        if (currentCampaign->iCurrentCampaign == CAMPAIGN_BLOOD
+            && currentCampaign->iCurMap == GAME_SCENARIO_3
+            && sourceHero->id == eHeroMutare) {
+            currentHero->portrait = eHeroMutareDrake;
             currentHero->SetPrimarySkill(
                 0, currentHero->GetPrimarySkill(0)
                     + g_crossoverBonusAmount);
@@ -1447,12 +1409,10 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 1, currentHero->GetPrimarySkill(1)
                     + g_crossoverBonusAmount);
         }
-        if (currentCampaign->iCurrentCampaign == g_crossoverPatrolCampaign
-            && (currentCampaign->iCurMap
-                    == g_crossoverPatrolFirstScenario
-                || currentCampaign->iCurMap
-                    == g_crossoverPatrolLastScenario)
-            && sourceHero->id == g_crossoverPatrolHero) {
+        if (currentCampaign->iCurrentCampaign == CAMPAIGN_AB
+            && (currentCampaign->iCurMap == GAME_SCENARIO_6
+                || currentCampaign->iCurMap == GAME_SCENARIO_7)
+            && sourceHero->id == eHeroXeron) {
             currentHero->patrolRadius = g_crossoverPatrolRadius;
             currentHero->patrolX = static_cast<unsigned char>(triggerX);
             currentHero->patrolY = static_cast<unsigned char>(triggerY);
@@ -1487,12 +1447,12 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
     }
 
     if (m_retainArtifacts) {
-        for (slot = 0; slot < g_crossoverEquippedArtifactSlots; ++slot) {
+        for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
             type_artifact artifact = currentHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone)
                 currentHero->remove_artifact(slot);
         }
-        for (slot = 0; slot < g_crossoverEquippedArtifactSlots; ++slot) {
+        for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
             type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone)
                 currentHero->equip_artifact(artifact, slot);
@@ -1506,7 +1466,7 @@ void TCampaignBrief::ScenarioStruct::initializeCrossoverHero(
                 currentHero->add_to_backpack(sourceHero->get_backpack(slot), -1);
         }
     } else {
-        for (slot = 0; slot < g_crossoverEquippedArtifactSlots; ++slot) {
+        for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
             type_artifact artifact = sourceHero->get_artifact(TArtifactSlot(slot));
             if (artifact.type != eArtifactNone
                 && m_crossoverArtifacts[artifact.type]) {
@@ -1770,12 +1730,12 @@ static void collectCrossoverArtifacts(std::vector<type_artifact>& artifacts,
 {
     type_artifact artifact;
     int slot;
-    for (slot = 0; slot < g_crossoverEquippedArtifactSlots; ++slot) {
+    for (slot = 0; slot < kNumArtifactSlots + 1; ++slot) {
         artifact = sourceHero.get_artifact(TArtifactSlot(slot));
         if (artifact.type != eArtifactNone)
             artifacts.push_back(artifact);
     }
-    for (slot = 0; slot < g_crossoverBackpackSlots; ++slot) {
+    for (slot = 0; slot < HERO_BACKPACK_CAPACITY; ++slot) {
         artifact = sourceHero.get_backpack(slot);
         if (artifact.type != eArtifactNone)
             artifacts.push_back(artifact);
@@ -2050,16 +2010,16 @@ void TCampaignBrief::ScenarioStruct::read(TAbstractFile* infile,
     m_retainSpellbook = (flags & 8) != 0;
     m_retainArtifacts = (flags & 16) != 0;
 
-    m_crossoverCreatures = readPackedBits<g_crossoverCreatureBits>(infile);
+    m_crossoverCreatures = readPackedBits<kNumCreatureTypes>(infile);
 
     if (campaignVersion >= g_campaignVersionWideArtifacts) {
-        m_crossoverArtifacts = readPackedBits<g_crossoverArtifactBits>(infile);
+        m_crossoverArtifacts = readPackedBits<kNumArtifacts>(infile);
     } else {
-        std::bitset<g_crossoverLegacyArtifactBits> legacyArtifacts = readPackedBits<g_crossoverLegacyArtifactBits>(infile);
+        std::bitset<kNumABArtifacts> legacyArtifacts = readPackedBits<kNumABArtifacts>(infile);
         std::copy(
-            bitset_iterator<g_crossoverLegacyArtifactBits>(legacyArtifacts, 0),
-            bitset_iterator<g_crossoverLegacyArtifactBits>(legacyArtifacts, g_crossoverLegacyArtifactBits),
-            bitset_iterator<g_crossoverArtifactBits>(m_crossoverArtifacts, 0));
+            bitset_iterator<kNumABArtifacts>(legacyArtifacts, 0),
+            bitset_iterator<kNumABArtifacts>(legacyArtifacts, kNumABArtifacts),
+            bitset_iterator<kNumArtifacts>(m_crossoverArtifacts, 0));
     }
 
     readStartOption(infile);
@@ -2579,7 +2539,7 @@ void TCampaignBrief::MapTextStruct::play()
                 if (speech && !speechDone) {
                     speechDone = gpSoundManager->getSampleInfo(
                                       speech->memSample.memHSample,
-                                      g_campaignSpeechSampleStatus)
+                                      soundManager::SAMPLE_INFO_PLAYING)
                                   == 0;
                     if (speechDone)
                         speechEnd = GameTime::Get();
@@ -2614,7 +2574,7 @@ void TCampaignBrief::MapTextStruct::play()
         message msg = gpInputManager->GetEvent();
         switch (msg.id) {
         case MESSAGE_KEY_DOWN:
-            if (msg.codeX != g_campaignSkipKey)
+            if (msg.codeX != KEYCODE_F4)
                 finished = 1;
             break;
         case MESSAGE_LEFT_BUTTON_DOWN:
@@ -2709,11 +2669,6 @@ void SCampaign::selectCampaign(int campaignIndex, const char* filename)
     for (int scenarioIndex = 0; scenarioIndex < count; ++scenarioIndex)
         m_mapScores.push_back(blank);
 }
-
-// The map ordinals retail's end-of-map bookkeeping compares against
-// literally (the campaigns are ECampaignOrdinal's).
-const int g_campaignMapOrdinal06 = 6;
-const int g_campaignMapOrdinal07 = 7;
 
 // Complete retains this vector scan and oldmain calls it across translation
 // units. The older Dreamcast inline header body scans fixed arrays instead.
@@ -2815,24 +2770,24 @@ void SCampaign::completeCurrentMap(
     }
 
     if (iCurrentCampaign == CAMPAIGN_AB
-        && iCurMap == g_campaignMapOrdinal06) {
-        if (gpGame->GetHero(155)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->GetHero(155));
+        && iCurMap == GAME_SCENARIO_6) {
+        if (gpGame->GetHero(eHeroXeron)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(eHeroXeron));
         }
     }
     if (iCurrentCampaign == CAMPAIGN_FINAL
-        && iCurMap == g_campaignMapOrdinal07) {
-        if (gpGame->GetHero(27)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->GetHero(27));
+        && iCurMap == GAME_SCENARIO_7) {
+        if (gpGame->GetHero(eHeroGem)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(eHeroGem));
         }
-        if (gpGame->GetHero(102)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->GetHero(102));
+        if (gpGame->GetHero(eHeroCragHack)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(eHeroCragHack));
         }
-        if (gpGame->GetHero(148)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->GetHero(148));
+        if (gpGame->GetHero(eHeroGelu)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(eHeroGelu));
         }
-        if (gpGame->GetHero(96)->playerOwner != gamePos) {
-            crossover.push_back(*gpGame->GetHero(96));
+        if (gpGame->GetHero(eHeroYog)->playerOwner != gamePos) {
+            crossover.push_back(*gpGame->GetHero(eHeroYog));
         }
     }
 

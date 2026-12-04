@@ -10593,9 +10593,6 @@ unsigned char type_random_map_generator::generate()
     return 1;
 }
 
-// The generator's name for the Vial of Dragon Blood, the first SoD artifact.
-static const int g_rmgArtifactVialOfDragonBlood = eArtifactVialOfDragonBlood;
-
 // Complete's random-map pipeline calls this routine immediately before the
 // generated terrain/object stream is emitted.  The format switch, description
 // fragments, player records, team assignment, and packed availability masks
@@ -10889,9 +10886,9 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
 
         writePackedBits(outfile, availableHeroes);
     } else {
-        std::bitset<RMG_ROE_HERO_COUNT> availableHeroes;
-        std::transform(m_disabledHeroes, m_disabledHeroes + RMG_ROE_HERO_COUNT,
-            bitset_iterator<RMG_ROE_HERO_COUNT>(availableHeroes, 0),
+        std::bitset<kNumRoEHeroes> availableHeroes;
+        std::transform(m_disabledHeroes, m_disabledHeroes + kNumRoEHeroes,
+            bitset_iterator<kNumRoEHeroes>(availableHeroes, 0),
             std::logical_not<unsigned char>());
 
         writePackedBits(outfile, availableHeroes);
@@ -10915,8 +10912,8 @@ void type_random_map_generator::writeMapHeader(TAbstractFile* outfile)
     }
     // Retail 0x54a78d/0x54a790 sets bit 0 of word 4 and bit 31 of
     // word 3, relative to the bitset base at [ebp-0x64]: IDs 128 and 127.
-    disabledArtifacts[128] = true;
-    disabledArtifacts[g_rmgArtifactVialOfDragonBlood] = true;
+    disabledArtifacts[eArtifactArmageddonsBlade] = true;
+    disabledArtifacts[eArtifactVialOfDragonBlood] = true;
 
     if (m_mapVersion >= 2) {
         writePackedBits(outfile, disabledArtifacts);
@@ -11115,7 +11112,7 @@ int type_random_map_generator::selectPrisonHero()
 {
     int available = 0;
     int hero;
-    for (hero = (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? RMG_PRISON_HERO_COUNT : RMG_ROE_HERO_COUNT) - 1; hero >= 0; --hero) {
+    for (hero = (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? RMG_PRISON_HERO_COUNT : kNumRoEHeroes) - 1; hero >= 0; --hero) {
         if (!m_disabledHeroes[hero])
             ++available;
     }
@@ -11123,7 +11120,7 @@ int type_random_map_generator::selectPrisonHero()
         return eHeroNone;
 
     int selected = rand() % available;
-    for (hero = (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? RMG_PRISON_HERO_COUNT : RMG_ROE_HERO_COUNT) - 1; hero >= 0; --hero) {
+    for (hero = (m_mapVersion >= RMG_MAP_ARMAGEDDONS_BLADE ? RMG_PRISON_HERO_COUNT : kNumRoEHeroes) - 1; hero >= 0; --hero) {
         if (!m_disabledHeroes[hero]) {
             --selected;
             if (selected < 0)

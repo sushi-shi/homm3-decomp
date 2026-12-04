@@ -134,7 +134,6 @@ src/townmgr.cpp	bound	6	for (int slot = 0; slot < 6; slot++) {	the six spell slo
 src/*/GameMapHeader.cpp	bound	*	*version *	the map header stream's own format version, compared as a number by the reader (no named versions in the editors)
 src/*/GameMapHeader.cpp	bound	0xff	*	the stream's one-byte none marker (0xff) of a location, creature, hero or portrait field
 src/*/GameMapHeader.cpp	template	8	*	the RoE map format's eight town types (bitset<8>): TOWN_TYPE_ROE_COUNT is a game town.h name the editor sources do not see
-src/*/GameMapHeader.cpp	template	128	*	the RoE map format's 128-hero bitset width: no shared owner for the RoE hero count (RMG_ROE_HERO_COUNT is the generator's, g_mapHeaderLegacyHeroCount game.cpp's)
 include/rmg.h	dimension	232	*[[]232];*	one entry per adventure object type (ADVENTURE_OBJECT_TRAIT_COUNT names the value, but objnames.h is not visible where every rmg.h includer parses these members: the name does not compile)
 include/rmg.h	dimension	*	*	a retail template or generator layout extent (template columns, player slots, monster factions, treasure bands, corners, overlap priorities); the RMG records survive only in Complete, without native count names
 src/rmg*.cpp	dimension	*	static const *	a generator data table's length: its initializer fixes it

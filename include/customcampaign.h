@@ -116,7 +116,9 @@ public:
         ALIGNMENT_CHOICE_CAMPAIGN_B = CAMPAIGN_EVIL1,
         ALIGNMENT_CHOICE_MAP = 2,
         BRIEFING_CHOICE_FIRST = 0,
-        BRIEFING_CHOICE_SECOND = 1
+        BRIEFING_CHOICE_SECOND = 1,
+        // Both starting-hero paths in Dragon's Blood add five to Mutare's level.
+        MUTARE_START_LEVEL_BONUS = 5
     };
     // Compatibility spelling for the already reconstructed vector helpers;
     // as a typedef it still gives VC6 the authoritative global element type.

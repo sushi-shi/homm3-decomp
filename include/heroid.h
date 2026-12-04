@@ -192,7 +192,9 @@ enum THeroID {
     eHeroMutareDrake = 153,
     eHeroBoragus = 154,
     eHeroXeron = 155,
-    kNumHeroes = 156
+    kNumHeroes = 156,
+    // RoE map and save hero masks stop before the Conflux roster.
+    kNumRoEHeroes = eHeroPasis
 };
 
 #endif  /* HOMM3_HEROID_H */

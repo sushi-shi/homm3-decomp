@@ -21,6 +21,7 @@
 #include "terrain_type.h"
 #include "progress_bar.h"
 #include "rmg_request.h"
+#include "heroid.h"
 #include "Point.h"
 #include "terrainplacement.h"
 
@@ -29,7 +30,7 @@
 // the full roster is THeroID's kNumHeroes. Prisons in later formats hold
 // only the first RMG_PRISON_HERO_COUNT.
 enum ERmgHeroCount {
-    RMG_ROE_HERO_COUNT = 128,
+    RMG_ROE_HERO_COUNT = kNumRoEHeroes, // exported by the Rust data bindings
     RMG_PRISON_HERO_COUNT = 145
 };
 

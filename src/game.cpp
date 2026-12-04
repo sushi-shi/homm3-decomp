@@ -130,13 +130,7 @@ const int g_saveVersionMaxHeroLevel = 27;
 const int g_saveVersionWideAlignments = 28;
 const int g_saveVersionCustomHeroSetups = 30;
 const int g_saveVersionCustomHeroAvailability = 31;
-const int g_mapHeaderLegacyHeroCount = 128;
-const int g_mapHeaderCompleteLegacyHeroFirst = 128;
-const int g_mapHeaderCompleteLegacyHeroLast = 143;
 const int g_mapHeaderPaddingSize = 31;
-const int g_campaignVictoryOverrideFirst = CAMPAIGN_FESTIVAL;
-const int g_campaignVictoryOverrideSecond = CAMPAIGN_FOOL;
-const int g_campaignVictoryOverrideThird = CAMPAIGN_FIRE;
 const int g_campaignVictoryOverrideDays = 112;
 
 // saveGame and LoadGame share one .rdata copy (0x63e65c) ahead of this
@@ -171,31 +165,7 @@ DATA(0x00696d9c) const char* cRandomTavernText[256];
 
 const int g_allRandomArtifactClasses = ArtifactClassTreasure
     | ArtifactClassMinor | ArtifactClassMajor | ArtifactClassRelic;
-// game::GetRandomMonster gates the Conflux strike-out on
-// `campaign.currentCampaign >= 13`. Thirteen is where TCampaignWindow's
-// page seeds put the Shadow of Death set - page 0 covers rows 0-6 (Restoration
-// of Erathia), page 1 rows 7-12 (Armageddon's Blade), page 2 rows 13-19.
-// campaignwindow.h is not in this TU's closure, so the value lives here as a
-// local constant, exactly as CAMPAIGN_ARMY_OVERRIDE_CAMPAIGN does.
-const int g_firstShadowOfDeathCampaign = CAMPAIGN_CRAG;
-// game::CreateTownHeroes carries the SAME start-level override
-// hero.cpp's hero::initialize does, on the same campaign/scenario pair
-// and the same donor hero - both bodies spell `campaign == 8 &&
-// currentMap == 3` and then read gpGame + 0x4c893, which IS
-// heroes[151].level. The names mirror hero.cpp's kStartLevel* block so
-// the two readers of the pair stay recognisably one rule; the values are
-// retail's literals. The campaign's identity is now more than inference:
-// gCampaignFileNames at 0x66cadc holds 'blood.h3c' at ordinal 8 (IDA
-// names it aBlood_h3c), and hero.cpp's own kArtifactVialOfDragonBlood
-// sits in the same block - but the ordinal is what retail compares, so
-// the constants stay role-named rather than importing a title.
-const int g_startLevelCampaign = CAMPAIGN_BLOOD;
-const int g_startLevelScenario = 3;
-const int g_startLevelHeroId = 151;
-const int g_startLevelBonus = 5;
 
-const int g_campaignPopulationEventCampaign = CAMPAIGN_BLOOD;
-const int g_campaignPopulationEventScenario = 0;
 const int g_campaignPopulationEventDay = 36;
 
 const int g_specialRumourFirstCategory = 6;
@@ -204,7 +174,6 @@ const int g_specialRumourAttempts = 200;
 const int g_specialRumourChance = 80;
 const int g_specialRumourLocationChance = 50;
 
-const int g_firstArmageddonsBladeCampaign = CAMPAIGN_AB;
 // The map's full obelisk roster and the puzzle it uncovers are the same
 // 48: game::obeliskFlags is 0x30 entries, puzzlePiecesRemoved is a
 // std::bitset<48>, and GetNumObelisks scans exactly 48. The placement
@@ -1514,7 +1483,7 @@ int game::LoadHeroPool(TAbstractFile* infile, int saveVersion)
 {
     int heroCount = kNumHeroes;
     if (saveVersion < g_saveVersionCompleteHeroRoster)
-        heroCount = g_mapHeaderLegacyHeroCount;
+        heroCount = kNumRoEHeroes;
     for (int x = 0; x < heroCount; ++x) {
         int err = heroPool[x].load(infile, saveVersion);
         if (err < 0)
@@ -2757,10 +2726,10 @@ int game::Load(TAbstractFile* infile)
             return -1;
     } else {
         if (infile->read(heroAllocInfo,
-                         g_mapHeaderLegacyHeroCount * sizeof(heroAllocInfo[0]))
-            < g_mapHeaderLegacyHeroCount * sizeof(heroAllocInfo[0]))
+                         kNumRoEHeroes * sizeof(heroAllocInfo[0]))
+            < kNumRoEHeroes * sizeof(heroAllocInfo[0]))
             return -1;
-        std::fill(heroAllocInfo + g_mapHeaderLegacyHeroCount,
+        std::fill(heroAllocInfo + kNumRoEHeroes,
                   heroAllocInfo + kNumHeroes,
                   static_cast<signed char>(hero::HERO_AVAILABILITY_TAVERN_POOL));
     }
@@ -3651,9 +3620,9 @@ void game::NewMap(TAbstractFile* mapFile, THeroID* playerHeroFaces,
     if (gameVersion == -1 || gbInCampaign) {
         m_gameVersion = 2;
         if (gbInCampaign) {
-            if (sCampaign.iCurrentCampaign < g_firstArmageddonsBladeCampaign)
+            if (sCampaign.iCurrentCampaign < CAMPAIGN_AB)
                 m_gameVersion = 0;
-            else if (sCampaign.iCurrentCampaign < g_firstShadowOfDeathCampaign)
+            else if (sCampaign.iCurrentCampaign < CAMPAIGN_CRAG)
                 m_gameVersion = 1;
         }
     } else {
@@ -5917,21 +5886,21 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 
     if (gbInCampaign) {
         switch (gpGame->sCampaign.iCurrentCampaign) {
-        case g_campaignVictoryOverrideFirst:
+        case CAMPAIGN_FESTIVAL:
             if (campaignMap == GAME_SCENARIO_2) {
                 m_victoryCondition.Type = eVCDefeatAllMonsters;
                 m_victoryCondition.AllowNormalVictory = 0;
             }
             break;
 
-        case g_campaignVictoryOverrideSecond:
+        case CAMPAIGN_FOOL:
             if (campaignMap == GAME_SCENARIO_2) {
                 m_victoryCondition.Type = eVCSurviveTime;
                 m_victoryCondition.m_numDays = g_campaignVictoryOverrideDays;
             }
             break;
 
-        case g_campaignVictoryOverrideThird:
+        case CAMPAIGN_FIRE:
             if (campaignMap == GAME_SCENARIO_0) {
                 m_victoryCondition.Type = eVCDefeatAllMonsters;
                 m_victoryCondition.AllowNormalVictory = 1;
@@ -5961,19 +5930,19 @@ int NewSMapHeader::Read(TAbstractFile* infile, int campaignMap)
 
     if (iVersion == MAP_FORMAT_RESTORATION_OF_ERATHIA) {
         m_availableHeroes.reset();
-        std::bitset<g_mapHeaderLegacyHeroCount> availableHeroesMask =
-            readPackedBits<g_mapHeaderLegacyHeroCount>(infile);
+        std::bitset<kNumRoEHeroes> availableHeroesMask =
+            readPackedBits<kNumRoEHeroes>(infile);
 
         std::copy(
-            bitset_iterator<g_mapHeaderLegacyHeroCount>(
+            bitset_iterator<kNumRoEHeroes>(
                 availableHeroesMask, 0),
-            bitset_iterator<g_mapHeaderLegacyHeroCount>(
-                availableHeroesMask, g_mapHeaderLegacyHeroCount),
+            bitset_iterator<kNumRoEHeroes>(
+                availableHeroesMask, kNumRoEHeroes),
             bitset_iterator<kNumHeroes>(m_availableHeroes, 0));
 
         if (!gbInCampaign) {
-            for (int i = g_mapHeaderCompleteLegacyHeroFirst;
-                 i <= g_mapHeaderCompleteLegacyHeroLast; ++i)
+            for (int i = eHeroPasis;
+                 i <= eHeroGrindan; ++i)
                 m_availableHeroes[i] = true;
         }
     } else {
@@ -7670,7 +7639,7 @@ TCreatureType game::GetRandomMonster(int minLevel, int maxLevel)
         monsterOk[eCreatureEnchanter] = false;
         monsterOk[eCreatureSharpshooter] = false;
         if (gbInCampaign
-            && sCampaign.iCurrentCampaign >= g_firstShadowOfDeathCampaign) {
+            && sCampaign.iCurrentCampaign >= CAMPAIGN_CRAG) {
             monsterOk[eCreaturePixie] = false;
             monsterOk[eCreatureSprite] = false;
             monsterOk[eCreaturePsychicElemental] = false;
@@ -8187,11 +8156,11 @@ void game::CreateTownHeroes(THeroID* startingHeroIds)
         thisTown->GiveSpells(NULL);
 
         if (gbInCampaign
-            && gpGame->sCampaign.iCurrentCampaign == g_startLevelCampaign
-            && gpGame->sCampaign.iCurMap == g_startLevelScenario)
+            && gpGame->sCampaign.iCurrentCampaign == CAMPAIGN_BLOOD
+            && gpGame->sCampaign.iCurMap == GAME_SCENARIO_3)
             heroPool[heroId].GiveExperience(
-                hero::GetExperience(gpGame->GetHero(g_startLevelHeroId)->Level
-                                    + g_startLevelBonus),
+                hero::GetExperience(gpGame->GetHero(eHeroMutare)->Level
+                                    + SCampaign::MUTARE_START_LEVEL_BONUS),
                 1, false);
     }
 }
@@ -9758,10 +9727,8 @@ void game::GiveTimeEventReward(const TTimedEvent* thisEvent)
         if (gbInCampaign) {
             short currentTurn = get_current_turn();
             if (currentTurn == g_campaignPopulationEventDay
-                && sCampaign.iCurrentCampaign
-                    == g_campaignPopulationEventCampaign
-                && sCampaign.iCurMap
-                    == g_campaignPopulationEventScenario) {
+                && sCampaign.iCurrentCampaign == CAMPAIGN_BLOOD
+                && sCampaign.iCurMap == GAME_SCENARIO_0) {
                 for (i = 0; i < gpCurPlayer->numTowns; ++i) {
                     town* currentTown = GetTown(gpCurPlayer->towns[i]);
                     for (j = 0; j < 4; ++j) {

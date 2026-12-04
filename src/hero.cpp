@@ -424,20 +424,8 @@ DATA(0x0063e758) const signed char g_artifactPrimarySkillBonuses[kNumArtifacts][
 // markArtifactSpells' Spellbinder's Hat arm sweeps akSpellTraits for level
 // 5; no shared name carries the level.
 static const int g_fifthLevelSpell = 5;
-// HeroView's two remaining bare numbers. The hero screen's "dismiss"
-// result is the dismiss button's id, which windowHandler stores as the
-// dialogReturn; it is the only one that reaches hero::Deallocate. 6 is the
-// text bank SetWinText loads for this window.
-static const int g_dialogReturnDismissHero = THeroScreenWindow::DISMISS_ID;
+// SetWinText loads this text bank for the hero screen.
 static const int g_heroScreenWinText = 6;
-// hero::initialize's start-level override: one campaign/scenario pair
-// whose hero starts at another scenario hero's level plus five. The
-// displacements are exact (gpGame + 0x4c893 IS m_heroes[151].Level), but
-// the campaign's identity is inference, so the names stay role-based.
-static const int g_startLevelCampaign = CAMPAIGN_BLOOD;
-static const int g_startLevelScenario = 3;
-static const int g_startLevelHeroId = 151;
-static const int g_startLevelBonus = 5;
 // hero::applyCreatureStatBonuses's source-private values. The Vial of
 // Dragon Blood gives +5 attack and +5 defense to dragons (creatureDragon,
 // NH3API's CF_DRAGON); hero 155 is the one hero whose universal-creature
@@ -1192,10 +1180,9 @@ void hero::initialize(const HeroExtra* setup)
         // The one campaign that starts its hero at a level derived from
         // another scenario's hero.
         if (gbInCampaign
-            && gpGame->sCampaign.isCurrentScenario(g_startLevelCampaign,
-                                                    g_startLevelScenario)) {
-            int level = gpGame->GetHero(g_startLevelHeroId)->Level
-                       + g_startLevelBonus;
+            && gpGame->sCampaign.isCurrentScenario(CAMPAIGN_BLOOD, GAME_SCENARIO_3)) {
+            int level = gpGame->GetHero(eHeroMutare)->Level
+                       + SCampaign::MUTARE_START_LEVEL_BONUS;
             amount = GetExperience(level);
         }
         GiveExperience(amount, 1, false);
@@ -4319,7 +4306,7 @@ int HeroView(int iHeroID, int bNoDismiss, int bAlreadyFaded, unsigned char bQuic
     }
     delete heroWin;
 
-    if (gpWindowManager->dialogReturn == g_dialogReturnDismissHero) {
+    if (gpWindowManager->dialogReturn == THeroScreenWindow::DISMISS_ID) {
         g_currentHero->Deallocate(true, false);
         if (!bAlreadyFaded) {
             gpAdvManager->FizzleCenter(0);

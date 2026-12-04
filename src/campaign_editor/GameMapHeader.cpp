@@ -245,9 +245,9 @@ TGameMapHeader::TGameMapHeader(TRawIStream& stream, int version)
     if (version >= 16) {
         readBitset(stream, &m_availableHeroes);
     } else if (version >= 8) {
-        std::bitset<128> availableHeroes;
+        std::bitset<kNumRoEHeroes> availableHeroes;
         readBitset(stream, &availableHeroes);
-        std::copy(TBitsetIterator<128>(availableHeroes, 0), TBitsetIterator<128>(availableHeroes, 128),
+        std::copy(TBitsetIterator<kNumRoEHeroes>(availableHeroes, 0), TBitsetIterator<kNumRoEHeroes>(availableHeroes, kNumRoEHeroes),
                   TBitsetIterator<kNumHeroes>(m_availableHeroes, 0));
     }
     if (version >= 17) {
