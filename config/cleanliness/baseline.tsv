@@ -8,10 +8,10 @@ inline-depth pins	0
 end-position inserts	1
 std internal references	0
 cpp extern decls	0
-.cpp-local views	2
-.cpp-local enums	43
-casts to enum types	45
-magic case labels	0
+.cpp-local views	4
+.cpp-local enums	44
+casts to enum types	48
+magic case labels	4
 unnamed domain compares	0
 view preprocessor artifacts	0
 per-TU preprocessor scaffolds	0

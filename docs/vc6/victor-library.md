@@ -312,6 +312,14 @@ This is an ordinary declaration-ownership choice supported by the actual consume
 the original vendor header layout is not recovered. Equivalent rewrites of
 the final mask expression and the shared NO_STRICT define were byte-flat.
 
+The TIFF member's own layout types stay in `victor_tiff.cpp` for the same
+reason. `VictorTiffIfdImage`, and on 2026-12-04 `VictorTiffCompression`
+alone or with `VictorTiffCompressionOption` and `VictorTiffCodecOptions`,
+each return `victorInsertBits` to the DL form (100% to 99.54% in the game)
+when declared at the end of `victor.h`; no other section of the fourteen
+Victor objects changes. Only `victor_tiff.cpp` reads the four types, and the
+cleanliness board's `.cpp`-local floors admit them there.
+
 This is another reason to inspect a shared interface's consumers when a
 small register residual appears after unrelated work. It does not justify
 unused declarations, arbitrary header permutations, or changing a helper's
