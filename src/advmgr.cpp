@@ -5755,36 +5755,36 @@ void advManager::UpdateRadar(type_point origin, bool updateFlag,
         switch (MAP_HEIGHT) {
         case MAP_DIMENSION_SMALL:
             fMultiplier = 4.0f;
-            if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
+            if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
                 frame = 13;
             else
                 bSkipMarkerDraw = 1;
             break;
         case MAP_DIMENSION_MEDIUM:
             fMultiplier = 2.0f;
-            if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
+            if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
                 frame = 11;
-            else if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID)
+            else if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID)
                 frame = 12;
-            else if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FAR)
+            else if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FAR)
                 bSkipMarkerDraw = 1;
             break;
         case MAP_DIMENSION_LARGE:
             fMultiplier = 1.33f;
-            if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
+            if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
                 frame = 10;
-            else if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID)
+            else if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID)
                 frame = 9;
-            else if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FAR)
+            else if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FAR)
                 frame = 10;
             break;
         default:
             fMultiplier = 1.0f;
-            if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
+            if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FULL)
                 frame = 5;
-            else if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID)
+            else if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_MID)
                 frame = 6;
-            else if (g_viewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FAR)
+            else if (giViewWorldScaleFloat == VIEW_WORLD_TILE_SCALE_FAR)
                 frame = 7;
             break;
         }

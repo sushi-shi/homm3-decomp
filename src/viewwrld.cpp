@@ -46,12 +46,12 @@
 // same way in both. That correspondence is what fixes the two addresses
 // this file had no reader for until now.
 // Original DC name: giViewWorldScaleFloat; ViewWorld selects the floating
-// tile scale. viewwrld.obj's .data opens with it, beside g_viewWorldScale.
-DATA(0x0068c6b8) float g_viewWorldScaleFloat = 11.84f;
-DATA(0x0068c6bc) int g_viewWorldScale = 11;
+// tile scale. viewwrld.obj's .data opens with it, beside giViewWorldScale.
+DATA(0x0068c6b8) float giViewWorldScaleFloat = 11.84f;
+DATA(0x0068c6bc) int giViewWorldScale = 11;
 DATA(0x006aab68)
 bool g_viewMines;
-DATA(0x006aab78) bool g_vwTerrains;
+DATA(0x006aab78) bool iVWTerrains;
 DATA(0x006aab79)
 bool g_viewResources;
 // The half-extents init derives from the two viewable dimensions and the
@@ -61,9 +61,9 @@ bool g_viewResources;
 // what makes them file statics rather than shared globals. The names are
 // role-based house placeholders; neither CodeView corpus spells them.
 DATA(0x006aab7c)
-static int g_viewHalfHeight;
+static int iVWCenterOffsetH;
 DATA(0x006aab80)
-static int g_viewHalfWidth;
+static int iVWCenterOffsetW;
 DATA(0x006aab84) int scaleLine[32];
 DATA(0x006aac08)
 bool g_viewArtifacts;
@@ -132,7 +132,7 @@ DC_ADDRESS(0x192f4c, 0x140)
 MAC_ADDRESS(0x202fa4, 0x1ac)  // exhaustive dc-order-map inside the VWDrawAdvObj bracket
 void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int y, int z)
 {
-    int offset = (32.0f - g_viewWorldScaleFloat) / 2.0f;
+    int offset = (32.0f - giViewWorldScaleFloat) / 2.0f;
     int drawX = x - offset;
     int baseX = x - offset;
     int drawY = y - offset;
@@ -178,10 +178,10 @@ void VWDrawSprite(CSprite* srcIcon, NewmapCell* thisCell, int frame, int x, int 
 DC_ADDRESS(0x1968d0, 0x148)
 inline void VWClipScaleToScreenBuffer(int destX, int destY)
 {
-    if (destX + g_viewWorldScale < ADVENTURE_VIEW_LEFT
+    if (destX + giViewWorldScale < ADVENTURE_VIEW_LEFT
         || destX >= ADVENTURE_VIEW_RIGHT)
         return;
-    if (destY + g_viewWorldScale < ADVENTURE_VIEW_TOP
+    if (destY + giViewWorldScale < ADVENTURE_VIEW_TOP
         || destY >= ADVENTURE_VIEW_BOTTOM)
         return;
 
@@ -203,12 +203,12 @@ inline void VWClipScaleToScreenBuffer(int destX, int destY)
         gpWindowManager->screenBitmap->GetMap(screenX, screenY);
     unsigned short* sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
-    for (int y = 0; y < g_viewWorldScale; ++y) {
+    for (int y = 0; y < giViewWorldScale; ++y) {
         if (destY + y < ADVENTURE_VIEW_TOP || destY + y >= ADVENTURE_VIEW_BOTTOM)
             continue;
 
         unsigned short* screenBuffer = screenBufferLineStart;
-        for (int x = 0; x < g_viewWorldScale; ++x) {
+        for (int x = 0; x < giViewWorldScale; ++x) {
             if (destX + x >= ADVENTURE_VIEW_LEFT
                 && destX + x < ADVENTURE_VIEW_RIGHT) {
                 unsigned short* sourcePixel =
@@ -235,9 +235,9 @@ DC_ADDRESS(0x196a18, 0x100)
 inline void VWScaleToScreenBuffer(int destX, int destY)
 {
     if (destX < ADVENTURE_VIEW_LEFT
-        || destX + g_viewWorldScale >= ADVENTURE_VIEW_RIGHT
+        || destX + giViewWorldScale >= ADVENTURE_VIEW_RIGHT
         || destY < ADVENTURE_VIEW_TOP
-        || destY + g_viewWorldScale >= ADVENTURE_VIEW_BOTTOM) {
+        || destY + giViewWorldScale >= ADVENTURE_VIEW_BOTTOM) {
         VWClipScaleToScreenBuffer(destX, destY);
         return;
     }
@@ -248,9 +248,9 @@ inline void VWScaleToScreenBuffer(int destX, int destY)
         gpWindowManager->screenBitmap->GetMap(destX, destY);
     unsigned short* sourceBufferLineStart = memoryBuffer->GetMap(0, 0);
 
-    for (int y = 0; y < g_viewWorldScale; ++y) {
+    for (int y = 0; y < giViewWorldScale; ++y) {
         unsigned short* screenBuffer = screenBufferLineStart;
-        for (int x = 0; x < g_viewWorldScale; ++x) {
+        for (int x = 0; x < giViewWorldScale; ++x) {
             unsigned short* sourcePixel = sourceBufferLineStart + scaleLine[x];
             if (*sourcePixel)
                 *screenBuffer = *sourcePixel;
@@ -464,8 +464,8 @@ void advManager::VWDrawSymbols(int srcX, int srcY, int z, int destX, int destY)
     unsigned char explored =
         (GetMapExtra(srcX, srcY, z) & giCurWatchPlayerBit) != 0;
 
-    int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
+    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
 
     switch (thisCell->type) {
     case ARTIFACT:
@@ -525,8 +525,8 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
     // project's. One reassigned playerBit measured 96.50%.
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW,
-        baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW,
+        baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
@@ -561,7 +561,7 @@ void advManager::VWDrawAdvObj(int srcX, int srcY, int z, int destX, int destY)
                         map->Objects[objCell->m_objectIndex].TypeID;
 
                     if (!explored
-                        && (!g_vwTerrains
+                        && (!iVWTerrains
                             || !akAdvObjectTypeTraits[objType->Type].m_isDecoration))
                         continue;
 
@@ -791,8 +791,8 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
 
     int explored = GetMapExtra(srcX, srcY, z) & playerBit;
 
-    int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH,
-        baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
+    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH,
+        baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
 
     TDrawParts heroParts[6];
     TDrawParts boatParts[6];
@@ -815,7 +815,7 @@ void advManager::VWDrawAdvObjShadow(int srcX, int srcY, int z, int destX, int de
             map->Objects[objCell->m_objectIndex].TypeID];
 
         if (!explored
-            && (!g_vwTerrains
+            && (!iVWTerrains
                 || !akAdvObjectTypeTraits[objType->Type].m_isDecoration))
             continue;
 
@@ -897,14 +897,14 @@ void advManager::VWDrawRiver(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
+    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
         return;
 
     if (!thisCell->RiverSet)
         return;
 
-    int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
+    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -946,14 +946,14 @@ void advManager::VWDrawRoad(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
+    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
         return;
 
     if (!thisCell->RoadSet)
         return;
 
-    int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
+    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -1007,7 +1007,7 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
     if (!(playerBit & GetMapExtra(srcX, srcY, z))) {
-        if (!g_vwTerrains) {
+        if (!iVWTerrains) {
             return;
         }
     }
@@ -1015,8 +1015,8 @@ void advManager::VWDrawShroud(int srcX, int srcY, int z, int destX, int destY)
     int lookup = 0;
     bool hflip = false;
 
-    int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
+    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
 
     unsigned char drawShroud;
 
@@ -1084,11 +1084,11 @@ void advManager::VWDrawUnderlay(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
+    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
         return;
 
-    int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
+    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
 
     memset(memoryBuffer->GetMap(0, 0), 0,
            memoryBuffer->GetHeight() * memoryBuffer->GetPitch());
@@ -1136,11 +1136,11 @@ void advManager::VWDrawGround(int srcX, int srcY, int z, int destX, int destY)
 
     int playerBit = 1 << gpGame->GetLocalPlayerGamePos();
 
-    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !g_vwTerrains)
+    if (!(playerBit & GetMapExtra(srcX, srcY, z)) && !iVWTerrains)
         return;
 
-    int baseX = destX * g_viewWorldScale + g_vwCenterOffsetW;
-    int baseY = destY * g_viewWorldScale + g_vwCenterOffsetH;
+    int baseX = destX * giViewWorldScale + g_vwCenterOffsetW;
+    int baseY = destY * giViewWorldScale + g_vwCenterOffsetH;
 
     // Original quirk: the guard above already returned for every cell
     // outside the map, so this border arm never runs (and its last test
@@ -1465,7 +1465,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
     g_viewTowns = false;
     g_viewHeroes = false;
     g_viewResources = false;
-    g_vwTerrains = false;
+    iVWTerrains = false;
     g_viewMines = false;
 
     switch (iWhatToDraw) {
@@ -1476,7 +1476,7 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
             g_viewResources = true;
             break;
         case eMasteryExpert:
-            g_vwTerrains = true;
+            iVWTerrains = true;
             g_viewMines = true;
             g_viewResources = true;
             break;
@@ -1503,8 +1503,8 @@ void advManager::ViewWorld(int iWhatToDraw, TSkillMastery level)
         break;
     }
 
-    g_viewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
-    g_viewWorldScale = 11;
+    giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
+    giViewWorldScale = 11;
     csVWIcons = ResourceManager::GetSprite("VWsymbol.def");
     memoryBuffer = new Bitmap16Bit(64, 64);
     gpAdvManager->DemobilizeCurrHero(false, true);
@@ -1542,18 +1542,18 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
 {
     int i;
 
-    viewable_width = 608 / g_viewWorldScale;
-    viewable_height = 544 / g_viewWorldScale;
-    float skipLevel = 32.0f / g_viewWorldScaleFloat;
-    for (i = 0; i < g_viewWorldScale; i++)
+    viewable_width = 608 / giViewWorldScale;
+    viewable_height = 544 / giViewWorldScale;
+    float skipLevel = 32.0f / giViewWorldScaleFloat;
+    for (i = 0; i < giViewWorldScale; i++)
         scaleLine[i] = ftol(static_cast<float>(i) * skipLevel);
 
     if (viewable_width > MAP_WIDTH)
         viewable_width = MAP_WIDTH;
     if (viewable_height > MAP_HEIGHT)
         viewable_height = MAP_HEIGHT;
-    g_viewHalfWidth = viewable_width >> 1;
-    g_viewHalfHeight = viewable_height >> 1;
+    iVWCenterOffsetW = viewable_width >> 1;
+    iVWCenterOffsetH = viewable_height >> 1;
 
     origin.y = 0;
     origin.x = 0;
@@ -1573,8 +1573,8 @@ void TViewWorldWindow::init(type_point new_center, bool updateFlag)
             origin.y = MAP_HEIGHT - viewable_height;
     }
 
-    g_vwCenterOffsetW = (608 - viewable_width * g_viewWorldScale) >> 1;
-    g_vwCenterOffsetH = (544 - viewable_height * g_viewWorldScale) >> 1;
+    g_vwCenterOffsetW = (608 - viewable_width * giViewWorldScale) >> 1;
+    g_vwCenterOffsetH = (544 - viewable_height * giViewWorldScale) >> 1;
     gpMouseManager->SetPointer(ADV_ARROW_POINTER, mouseManager::ADVENTURE_SET);
     gpAdvManager->UpdateRadar(origin, updateFlag, true, g_viewMines, g_viewHeroes,
                               g_viewTowns);
@@ -1635,7 +1635,7 @@ void advManager::VWCompleteDraw(int startX, int startY, int z, int drawwidth,
         for (col = -1; col <= drawwidth; col++)
             VWDrawAdvObj(startX + col, startY + row, z, col, row);
     }
-    if (!g_vwTerrains) {
+    if (!iVWTerrains) {
         for (row = -1; row <= drawheight; row++) {
             for (col = -1; col <= drawwidth; col++)
                 VWDrawShroud(startX + col, startY + row, z, col, row);
@@ -1671,8 +1671,8 @@ void TViewWorldWindow::update_view_world(message& msg)
     msg2.extra = widget::WIDGET_HIGHLIGHTED;
     BroadcastMessage(msg2);
 
-    type_point center(origin.x + g_viewHalfWidth,
-                      origin.y + g_viewHalfHeight, origin.z);
+    type_point center(origin.x + iVWCenterOffsetW,
+                      origin.y + iVWCenterOffsetH, origin.z);
 
     init(center, true);
     draw_window();
@@ -1702,8 +1702,8 @@ void TViewWorldWindow::update_radar(int mrx, int mry, float fRadarDivisor)
     if (mry >= ry + rh)
         mry = ry + MAP_HEIGHT * 2 - 1;
 
-    origin.x = static_cast<int>((mrx - rx) / fRadarDivisor) - g_viewHalfWidth;
-    origin.y = static_cast<int>((mry - ry) / fRadarDivisor) - g_viewHalfHeight;
+    origin.x = static_cast<int>((mrx - rx) / fRadarDivisor) - iVWCenterOffsetW;
+    origin.y = static_cast<int>((mry - ry) / fRadarDivisor) - iVWCenterOffsetH;
     origin.x = max(static_cast<int>(origin.x), 0);
     origin.y = max(static_cast<int>(origin.y), 0);
     origin.x = min(static_cast<int>(origin.x),
@@ -1790,18 +1790,18 @@ int TViewWorldWindow::WindowHandler(message& msg)
         case widget::WIDGET_DESELECT:
             switch (msg.codeY) {
             case MAGNIFY_FAR_ID:
-                g_viewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_FAR;
-                g_viewWorldScale = 7;
+                giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_FAR;
+                giViewWorldScale = 7;
                 update_view_world(msg);
                 return MESSAGE_DISPATCH_CONSUME;
             case MAGNIFY_MID_ID:
-                g_viewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
-                g_viewWorldScale = 11;
+                giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_MID;
+                giViewWorldScale = 11;
                 update_view_world(msg);
                 return MESSAGE_DISPATCH_CONSUME;
             case MAGNIFY_FULL_ID:
-                g_viewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_FULL;
-                g_viewWorldScale = 16;
+                giViewWorldScaleFloat = VIEW_WORLD_TILE_SCALE_FULL;
+                giViewWorldScale = 16;
                 update_view_world(msg);
                 return MESSAGE_DISPATCH_CONSUME;
             case PUZZLE_ID:
@@ -1811,8 +1811,8 @@ int TViewWorldWindow::WindowHandler(message& msg)
                 gpAdvManager->RedrawAdvScreen(0, 0);
                 DrawWindow(false,
                     heroWindow::MIN_WIDGET_ID, heroWindow::MAX_WIDGET_ID);
-                center = type_point(origin.x + g_viewHalfWidth,
-                                    origin.y + g_viewHalfHeight, origin.z);
+                center = type_point(origin.x + iVWCenterOffsetW,
+                                    origin.y + iVWCenterOffsetH, origin.z);
                 init(center, false);
                 draw_window();
                 gpWindowManager->UpdateScreen();

@@ -228,7 +228,7 @@ enum EOverviewExit {
 // paired with. The only
 // three values UpdateRadar tests against are 16.0f, 11.84f and 7.68f -
 // 0x41800000, 0x413d70a4 and 0x40f5c28f exactly. No attested name.
-extern float g_viewWorldScaleFloat;
+extern float giViewWorldScaleFloat;
 
 // The four square map dimensions MAP_WIDTH/MAP_HEIGHT take, named so
 // UpdateRadar's three `switch (MAP_HEIGHT)` bodies case on a domain rather
@@ -244,7 +244,7 @@ enum EMapDimension {
     MAP_DIMENSION_EXTRA_LARGE = 144
 };
 
-// The only three values UpdateRadar tests g_viewWorldScaleFloat against. Retail
+// The only three values UpdateRadar tests giViewWorldScaleFloat against. Retail
 // compares the float's BIT PATTERN with integer `cmp` immediates
 // (0x41800000 / 0x413d70a4 / 0x40f5c28f) - VC6 folding an exact float
 // equality against a normal constant - and our CL folds a literal the same
