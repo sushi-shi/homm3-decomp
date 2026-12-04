@@ -4688,25 +4688,32 @@ void townManager::doUniversity()
 // strips have their current slot parked at -2, both live strips redraw
 // with nothing divided out, and the four selection members go back to
 // their idle values before the status widget is dimmed.
-// Retail keeps this body out of line in main, which needs a C1XX callee cost
-// above 175. Nested ifs (the strip test) and the named visiting-hero local
-// raise the estimate above that save limit, so main keeps the call.
+// Dreamcast townmgr.cpp:5709..5722 records the structure below: the
+// if/else arms are single unbraced statements (5709 -> 5710 and 5712, scope
+// depth 1 -> 2), the strip test is one braced `if` (5713 -> 5715, depth
+// 1 -> 3) and the window sits in its own block (5719..5722 at depth 1, the
+// destructor on 5722). Dreamcast's PollSound on 5726 is console code.
+// Open: retail keeps this body out of line in Main, whose budget at the site
+// is 8332, so C1 did not save it: Complete's body cost 175 tuples or more.
+// This form costs 167 and Main expands it (99.47 -> 96.51), so Complete's
+// body held at least 8 tuples that Dreamcast's does not and that leave no
+// bytes here or on Mac (exact with this form). Dreamcast-consistent
+// spellings measured: `srcStrip != NULL &&` 169, nested unbraced strip ifs
+// 170, a NULL initialiser 171, the first and third together 173. None is
+// evidenced, none reaches 175, none is adopted.
 VA(0x005d2f90, 0x132)
 DC_ADDRESS(0x174d1c, 0x84)
 MAC_ADDRESS(0x1cfd64, 0xd4)
 void townManager::DoSkeletonTransformer()
 {
     armyGroup* transformGroup;
-    if (currTown->occupyingHero >= 0) {
-        hero* visitor = gpGame->GetHero(currTown->occupyingHero);
-        transformGroup = &visitor->heroArmy;
-    } else
+    if (currTown->occupyingHero >= 0)
+        transformGroup = &gpGame->GetHero(currTown->occupyingHero)->heroArmy;
+    else
         transformGroup = &currTown->get_army();
 
-    if (srcStrip) {
-        if (srcStrip == garrisonStrip) {
-            transformGroup = &currTown->get_army();
-        }
+    if (srcStrip && srcStrip == garrisonStrip) {
+        transformGroup = &currTown->get_army();
     }
 
     {

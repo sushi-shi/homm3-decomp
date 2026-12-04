@@ -156,6 +156,42 @@ braced). The row of an `else if` test can print the depth left by the
 scopes just closed rather than its own, so take the body row's depth
 against the chain's first `if`.
 
+Four more row conventions, from the 2026-12-04 save-limit sweep (78 bodies
+read this way):
+
+- **A `for` row prints outside its own scope**: the initialiser runs before
+  the scope's first address. An inner `for` row one level below an outer
+  loop therefore means the outer loop has no block.
+  `combatManager::ResetCycleTimers` (dc 0x702bc): the inner `for` is
+  command.cpp:3800 at depth 1, its first body statement 3802 at depth 3 (for
+  scope and block), the test 3805 at depth 4 and its statement 3808 at depth
+  5: outer loop unbraced, inner braced, `if` unbraced.
+- **After a braced body the next statement's row can still print the
+  closing depth** (`army::Damage`, army.cpp:3454 and 3461 at depth 1 before
+  the close records). Read a body from its own rows, not from the row
+  after it.
+- **A `switch` is its scope and its substatement only**: the compound body
+  adds no coincident block (`combatManager::find_spell_target`, spells.cpp:
+  2612 at depth 1, the arms at depth 2). A case that prints one level deeper
+  and closes before the next label is a braced case block
+  (`hero::GetHeroSpellBonus`, hero.cpp:6453, 6465 and 6473 at depth 6 under
+  the switch row at 4).
+- **An `if` whose braced body emits nothing** leaves its row at the `if`'s
+  depth, a `[scope open; no breakpoint]` note and three closes with no row
+  between them (`hero::GiveResource`, hero.cpp:5148): statement, substatement
+  and block, all of zero length. The body's content is not recorded.
+
+Rows also show statement shape. A guard whose two scopes close before the
+following statements, which then sit at depth 0, is `if (c) return;` and not
+an `if (!c) { ... }` around them (`type_obscuring_object::obscure_cell`,
+hero.cpp:444/445 against 449). A final braced `if` at depth +2 after a
+flag store is the positive form, not a `return` guard
+(`advManager::HideRoute`, advmgr.cpp:10550 -> 10552). Two rows at one braced
+depth are two statements. Retail still decides: Dreamcast's
+`if (a) return 1; if (b) return 1; return 0;` tail of
+`TSingleSelectionWindow::CanChooseTown` compiles to 54% under VC6, where
+Complete has the `||` return.
+
 ## What the artifact proves about optimization
 
 It does **not** prove a `/Od`-equivalent build. The embedded object paths name
