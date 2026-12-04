@@ -1969,6 +1969,51 @@ def _base_authority_scan(unit: str) -> tuple:
     return {key: list(group) for key, group in groups.items()}, dict(digests)
 
 
+def _icf_digests(bodies: dict, relocs: dict) -> dict:
+    """`name -> digest` of each function's bytes and relocations, with a
+    relocation to another function of the same object read the way
+    /OPT:ICF compares it: through that function's own digest. Two
+    instantiations that differ only in WHICH identical helper they call
+    (CampaignDoc's two TChoice vectors: `_Construct`, `_Ufill` and `_Ucopy`
+    of either element) are one body; bodies whose targets really differ
+    (remote's two `CAutoArray` vftables, which are data) stay apart.
+
+    `bodies`: name -> section bytes (None: no body, digest ""); `relocs`:
+    name -> [(offset, type, target name)]. Partition refinement: round 0
+    digests each body with its in-object code targets blanked, and every
+    round appends the targets' previous digests, until a round splits no
+    class. Each round is linear in the relocations and the rounds are
+    bounded by the number of functions, so call chains and cycles cost
+    what their edges cost (a recursive expansion was exponential)."""
+    local = {name for name, body in bodies.items() if body is not None}
+    base = {}
+    for name in local:
+        stream = hashlib.sha1(bodies[name])
+        for offset, kind, target in relocs.get(name, ()):
+            shown = "=" if target in local else target
+            stream.update(f"|{offset:x},{kind:x},{shown}".encode())
+        base[name] = stream.hexdigest()
+    edges = {name: [target for _o, _k, target in relocs.get(name, ())
+                    if target in local] for name in local}
+    labels = dict(base)
+    classes = len(set(labels.values()))
+    for _round in range(len(local)):
+        refined = {}
+        for name in local:
+            stream = hashlib.sha1(base[name].encode())
+            for target in edges[name]:
+                stream.update(b"|" + labels[target].encode())
+            refined[name] = stream.hexdigest()
+        count = len(set(refined.values()))
+        labels = refined
+        if count == classes:
+            break
+        classes = count
+    digests = {name: "" for name, body in bodies.items() if body is None}
+    digests.update(labels)
+    return digests
+
+
 @lru_cache(maxsize=256)
 def _parse_base_authority(data: bytes) -> tuple:
     """Parse symbol authority once per distinct COFF object in this process."""
@@ -2033,36 +2078,11 @@ def _parse_base_authority(data: bytes) -> tuple:
     for section, key, name, content in sorted(ordered):
         groups.setdefault(key, []).append((name, content))
         sections[name] = section
-    # A relocation's target is read the way /OPT:ICF compares it: a code
-    # symbol this object defines stands for its own digest, so two
-    # instantiations that differ only in WHICH identical helper they call
-    # (CampaignDoc's two TChoice vectors: `_Construct`, `_Ufill` and
-    # `_Ucopy` of either element) are one body, while bodies whose targets
-    # really differ (remote's two `CAutoArray` vftables) stay apart.
-    digests: dict = {}
-
-    def digest(name: str, visiting: frozenset) -> str:
-        if name in digests:
-            return digests[name]
-        section = sections[name]
-        body = section_bytes.get(section)
-        if body is None:
-            digests[name] = ""
-            return ""
-        stream = hashlib.sha1(body)
-        for offset, symbol_index, kind in section_relocs.get(section, ()):
-            target = symname(symoff + symbol_index * 18)
-            if (target in sections and target not in visiting
-                    and section_bytes.get(sections[target]) is not None):
-                target = "=" + digest(target, visiting | {name})
-            stream.update(f"|{offset:x},{kind:x},{target}".encode())
-        value = stream.hexdigest()
-        if not visiting:
-            digests[name] = value
-        return value
-
-    for name in sections:
-        digest(name, frozenset())
+    bodies = {name: section_bytes.get(section) for name, section in sections.items()}
+    relocs = {name: [(offset, kind, symname(symoff + symbol_index * 18))
+                     for offset, symbol_index, kind in section_relocs.get(section, ())]
+              for name, section in sections.items()}
+    digests = _icf_digests(bodies, relocs)
     return groups, digests
 
 

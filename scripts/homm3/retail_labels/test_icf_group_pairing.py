@@ -46,6 +46,7 @@ overload groups: two claims decline, one name declines, and a group
 holding two DIFFERENT digests declines however tempting its shape.
 """
 
+import time
 import unittest
 import os
 from pathlib import Path
@@ -187,6 +188,65 @@ class BaseAuthorityDigestTest(unittest.TestCase):
     def test_the_groups_half_is_unchanged(self):
         self.assertEqual(source._base_authority_names("remote"),
                          source._base_authority_scan("remote")[0])
+
+
+class IcfDigestThroughCallsTest(unittest.TestCase):
+    """`_icf_digests` reads an in-object call target through its own digest,
+    as LINK's deep comparison does, in work linear in the calls per round:
+    the first version expanded every path and never finished on objects
+    whose helpers call each other through many paths."""
+
+    CALL = 0x14  # IMAGE_REL_I386_REL32
+
+    def bodies_and_relocs(self, edges, bodies=None):
+        names = set(edges) | {t for ts in edges.values() for t in ts}
+        bodies = bodies or {}
+        return ({n: bodies.get(n, b"\xe8\0\0\0\0\xc3") for n in names},
+                {n: [(1, self.CALL, t) for t in edges.get(n, ())] for n in names})
+
+    def test_twins_that_call_twin_helpers_are_one_body(self):
+        # insert<A> -> construct<A>, insert<B> -> construct<B>
+        bodies, relocs = self.bodies_and_relocs(
+            {"insA": ["conA"], "insB": ["conB"], "conA": [], "conB": []})
+        digests = source._icf_digests(bodies, relocs)
+        self.assertEqual(digests["insA"], digests["insB"])
+
+    def test_different_leaves_keep_callers_apart(self):
+        bodies, relocs = self.bodies_and_relocs(
+            {"insA": ["conA"], "insB": ["conB"], "conA": [], "conB": []},
+            {"conB": b"\x90\xc3"})
+        digests = source._icf_digests(bodies, relocs)
+        self.assertNotEqual(digests["insA"], digests["insB"])
+
+    def test_external_targets_still_separate(self):
+        bodies, relocs = self.bodies_and_relocs({"a": [], "b": []})
+        relocs["a"] = [(1, 6, "??_7X@@6B@")]
+        relocs["b"] = [(1, 6, "??_7Y@@6B@")]
+        digests = source._icf_digests(bodies, relocs)
+        self.assertNotEqual(digests["a"], digests["b"])
+
+    def test_cycles_and_many_paths_are_bounded(self):
+        # Two ladders of 200 rungs where every rung calls BOTH next rungs
+        # (2**200 paths), closed into a cycle, and a different last body in
+        # the third ladder: equal ladders fold, the odd one stays apart.
+        def ladder(tag, n):
+            edges = {}
+            for i in range(n):
+                nxt = [f"{tag}{i + 1}l", f"{tag}{i + 1}r"] if i + 1 < n else [f"{tag}0l"]
+                edges[f"{tag}{i}l"] = nxt
+                edges[f"{tag}{i}r"] = nxt
+            return edges
+        edges = {**ladder("a", 200), **ladder("b", 200), **ladder("c", 200)}
+        bodies, relocs = self.bodies_and_relocs(edges, {"c199l": b"\x90\xc3"})
+        started = time.monotonic()
+        digests = source._icf_digests(bodies, relocs)
+        self.assertLess(time.monotonic() - started, 5.0)
+        self.assertEqual(digests["a0l"], digests["b0l"])
+        self.assertNotEqual(digests["a0l"], digests["c0l"])
+
+    def test_a_missing_body_digests_empty(self):
+        digests = source._icf_digests({"a": None}, {"a": []})
+        self.assertEqual(digests, {"a": ""})
 
 
 if __name__ == "__main__":
