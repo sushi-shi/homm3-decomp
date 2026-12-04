@@ -590,7 +590,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             g_overWin->AddWidget(bitmapBorderDynamic[row * 70 + curIcon], -1);
             curIcon++;
 
-            for (item = 0; item < 4; item++) {
+            for (item = 0; item < kNumPrimarySkills; item++) {
                 sprintf(gText, "%d", currHero->GetPrimarySkill(item));
                 textWidgetDynamic[row * 70 + curText] = new textWidget(
                     item * 36 + 102, row * 116 + 82,
@@ -715,7 +715,7 @@ void game::SetupDynamicStuff(int bUpdate, int bForceUpdate)
             g_overWin->AddWidget(textWidgetDynamic[row * 70 + curText], -1);
             curText++;
 
-            for (item = 0; item < 8; item++) {
+            for (item = 0; item < kNumSecSkillsPerHero; item++) {
                 lookup = currHero->GetNthSS(item);
                 if (lookup != -1) {
                     offsetToSS = item * 36 + 433;

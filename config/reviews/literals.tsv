@@ -184,3 +184,22 @@ src/philai.cpp	bound	10	*< 10)	the adventure AI's level-plus-diplomacy threshold
 src/philai.cpp	bound	10	if (marketCount > 10)	the market-count cap of the trade-rate formula (game rule)
 src/philai.cpp	bound	3	if (luck + value > 3) {	the luck ceiling (+3); the editor's TBlackBox::s_kMaxLuckBonus is not visible in the game
 src/philai.cpp	bound	100	*-1, -1, -1, 0) <= 100)	the plain-terrain movement cost (100 points per step)
+src/cspriteframe.cpp	bound	3	while (count > 3) {	a four-pixel step: the decimating draw loop copies one of every four source pixels while four remain
+src/cspriteframe.cpp	bound	16	for (i = 0; i < 16; i++)	the bit width of a 16-bit colour channel mask it counts
+src/cspriteframe.cpp	bound	10	*source*[[]*] < 10 ? *	the general-RLE encoder's control-code range: palette indices below ten are control codes (Dreamcast-only encoder, not linked in retail)
+src/cspriteframe.cpp	bound	5	*source*[[]*] < 5 ? *	the tileset-RLE encoder's control-code range: palette indices below five are shadow codes (Dreamcast-only encoder, not linked in retail)
+src/cspriteframe.cpp	bound	5	if (map[[]i] < 5) {	the tileset-RLE encoder's control-code range: palette indices below five are shadow codes (Dreamcast-only encoder, not linked in retail)
+src/cspriteframe.cpp	bound	6	*ource*[[]*] < 6 ? *	the packed-RLE encoder's control-code range: palette indices below six are control codes (Dreamcast-only encoder, not linked in retail)
+src/overview.cpp	bound	3	*title < 3*	the three column titles of the overview (textWidgetTitle[3])
+src/overview.cpp	dimension	3	unsigned short title*[[]2][[]3] = {	the three column titles of the overview (textWidgetTitle[3]), per overview type
+src/overview.cpp	bound	3	*curButton < 3*	the three text buttons of one overview row (textButtonDynamic holds four rows of three)
+src/overview.cpp	bound	3	for (item = 0; item < 3; item++)	the three text buttons of one overview row (textButtonDynamic holds four rows of three)
+src/overview.cpp	bound	4	for (row = 0; row < 4; row++) {	the four visible overview rows (the dynamic widget arrays hold four rows)
+src/overview.cpp	bound	70	for (item = 0; item < 70; item++) {	the seventy dynamic text widgets of one overview row (textWidgetDynamic holds four rows of seventy)
+src/overview.cpp	bound	4	*g_overviewItemCounts[[]giOverviewType] > 4*	the four visible overview rows: the slider appears past them
+src/overview.cpp	bound	8	*< 8 && i*< lastBackpackIndex*	the eight backpack slots an overview row shows (OVERVIEW_HERO_BACKPACK_FIRST_ID onward)
+src/overview.cpp	bound	8	if (lastBackpackIndex > 8) {	the eight backpack slots an overview row shows (OVERVIEW_HERO_BACKPACK_FIRST_ID onward)
+src/overview.cpp	bound	999	*codeY <= 999*	the end of the per-row widget id band (OVERVIEW_ROW_FIRST_ID up to the help ids at 1001)
+src/overview.cpp	bound	7	for (*i < 7; ++i*	the seven flaggable-item icons of the overview side panel (OVERVIEW_FLAGGABLE_FIRST_ID + 0..6)
+src/overview.cpp	bound	80	if (itemType < 80) {	the creature-generator flaggable types come first: below 80 an item indexes g_creatureGenerator1Types; the other flaggables carry character codes (lighthouse, 'R', ...)
+src/overview.cpp	bound	6	*type <= 6)	the last mine resource type (in a non-exact function: left to the matching lane)
