@@ -31,25 +31,6 @@ enum EDPlayerType {
     DPLAY_PLAYER_TYPE_PLAYER = DPPLAYERTYPE_PLAYER
 };
 
-enum EDPlaySessionFlags {
-    DPLAY_SESSION_MIGRATE_HOST = 0x4,
-    DPLAY_SESSION_KEEP_ALIVE = 0x40
-};
-
-// The receive path's own SDK immediate, the one HRESULT its drain loop
-// treats as success: DPERR_NOMESSAGES, MAKE_DPHRESULT(190).
-// CDPlayHeroes::PollRemote compares m_hRes against it before deciding the
-// session is broken. Spelled DPERR_NOMESSAGES there, the comparison is
-// cheaper (no enum-to-long conversion), and VC6 then inlines the member
-// into its one caller, the global PollRemote (0x5546b0, exact), where
-// retail calls it out of line (measured 2026-12-04: the caller falls to
-// 0%; GetLastError() != DPERR_NOMESSAGES instead takes the member to
-// 53.71%). The original spelling that keeps the member out of line is not
-// recovered; this alias holds the measured cost.
-enum EDPlayReceiveError {
-    DPLAY_RECEIVE_ERROR_NO_MESSAGES = 0x887700be
-};
-
 // The Windows structure consumed here preserves the complete Dreamcast
 // value layout (E:\gamedcs\dxplay.h:57 for the constructor, :96 for
 // IsPasswordProtected).  HandleMPlayerLaunch's inlined Get(0) reaches

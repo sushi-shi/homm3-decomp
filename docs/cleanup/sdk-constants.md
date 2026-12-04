@@ -23,7 +23,7 @@ names nearly everywhere; the census found six sites.
 | `inputmgr.cpp` `MouseMessageHandler` | `static_cast<short>(lParam)`, `static_cast<short>(static_cast<unsigned long>(lParam) >> 16)` | `static_cast<short>(LOWORD(lParam))`, `static_cast<short>(HIWORD(lParam))` | `inputmgr` 12/12 exact |
 | `wingraph.cpp` `DDError` report | `iDDErr & 0xffff` | `HRESULT_CODE(iDDErr)` | `wingraph` 18/18 exact |
 | `cmbtmgr.cpp` combat setup | `CheckMenuItem(hmnuApp, 0xb798, 0)` and two more | the `EAppMenuCommand` enumerators and `MF_UNCHECKED`, as `kb.cpp` spells them | `cmbtmgr` 85/85 exact |
-| `dxplay.h` `EDPlaySendError`, `EDPlayReceiveError` | `0x80070057`, `0x88770096`, `0x887700be` | send pair: `DPERR_INVALIDPARAMS`, `DPERR_INVALIDPLAYER`; receive alias kept | see below |
+| `dxplay.h` `EDPlaySendError`, `EDPlayReceiveError` | `0x80070057`, `0x88770096`, `0x887700be` | `DPERR_INVALIDPARAMS`, `DPERR_INVALIDPLAYER`, `DPERR_NOMESSAGES` | see below |
 
 `dxplay.h`'s three aliases of `DPERR_INVALIDPARAMS`, `DPERR_INVALIDPLAYER`
 and `DPERR_NOMESSAGES` were first kept, with a row in
@@ -36,15 +36,13 @@ header's 35 game includers:
   (`army::do_attack(army*, int)` 100 -> 99.96, `oldmain`'s bytes; the
   earlier probe's winmgr and events dips are already present on the
   base tree), recorded in link-layout.md.
-- The receive alias stays. Spelled `m_hRes != DPERR_NOMESSAGES`,
-  `CDPlayHeroes::PollRemote` is unchanged but VC6 inlines it into the
-  global `PollRemote` (0x5546b0, exact), where retail calls it out of line:
-  the caller falls to 0% (real bytes, not a claim or label issue;
-  `homm3 vc6 predict-inline` reports the over-inline). The enum's
-  conversion is what keeps the member above VC6's single-call-site inline
-  cost. `GetLastError() != DPERR_NOMESSAGES` keeps the caller exact but
-  takes the member to 53.71% (its own callees stop inlining). The
-  original spelling is not recovered.
+- Dreamcast's receive loop calls `CDPlay::GetLastError()` at 0x11bbcc,
+  compares its result with 0x887700be, and returns success on an empty
+  queue. The error branch calls the accessor again to format the log
+  message. Putting both exits in the failed-receive arm lets the Windows
+  source use `DPERR_NOMESSAGES` and both accessor calls. VC6 preserves the
+  instruction bytes of the member and the global poller. The receive
+  flag and the session creation flags now also use their DirectPlay names.
 
 The census also counts menu-item calls with numeric command or flag
 arguments (`menu number`), which found the `cmbtmgr.cpp` site.

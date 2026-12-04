@@ -184,23 +184,32 @@ bool CDPlayHeroes::SysMsgCreatePlayerOrGroup(
 
 // Mac polls its native receive buffer here and calls the same low-level
 // dispatcher and queue helper; Windows uses DirectPlay receive/error state.
-// DC232/243 read the error through CDPlay::GetLastError; spelling either
-// m_hRes read as GetLastError() costs VC6's QueueMsg deque expansion here
-// (100% -> 43.5%, or 53.7% for the test alone), so the field read stays.
+// DC remote.cpp:232 and :243 read the error through CDPlay::GetLastError.
+// The no-message and logging paths both return inside the receive loop.
 VA(0x00552b60, 0x24B)
 DC_ADDRESS(0x11bb9c, 0xec)
 MAC_ADDRESS(0x210944, 0xa0)
 bool CDPlayHeroes::PollRemote()
 {
-    unsigned long fromId;
-    unsigned long toId;
+    unsigned long fromID;
+    unsigned long toID;
 
     while (1) {
-        if (!Receive(&fromId, &toId, &dpMsg, 1))
-            break;
-        if (fromId == gsThisNetPlayerInfo.dpid)
+        if (!Receive(&fromID, &toID, &dpMsg, DPRECEIVE_ALL)) {
+            switch (GetLastError()) {
+            case DPERR_NOMESSAGES:
+                return true;
+            default:
+                char sErr[256];
+                GetErrorDesc(GetLastError(), sErr);
+                logFile.Log(DATA_COMPGEN(0x00682a98, dplayReceiveErrorLog,
+                                        "DPlay Receive error [%s]"), sErr);
+                return false;
+            }
+        }
+        if (fromID == gsThisNetPlayerInfo.dpid)
             continue;
-        if (!fromId)
+        if (!fromID)
             continue;
         CNetMsg* netMsg =
             static_cast<CNetMsg*>(static_cast<void*>(dpMsg.pData));
@@ -208,16 +217,6 @@ bool CDPlayHeroes::PollRemote()
             continue;
         QueueMsg(netMsg);
     }
-
-    if (m_hRes != DPLAY_RECEIVE_ERROR_NO_MESSAGES) {
-        char description[256];
-        GetErrorDesc(m_hRes, description);
-        logFile.Log(DATA_COMPGEN(0x00682a98, dplayReceiveErrorLog,
-                                "DPlay Receive error [%s]"),
-                    description);
-        return false;
-    }
-    return true;
 }
 
 // DC names the network singleton pDPlay; retail's remote/front-end call
@@ -1850,7 +1849,7 @@ bool LobbyLaunchConnect()
 
     if (connection->dwFlags & DPLCONNECTION_CREATESESSION) {
         connection->lpSessionDesc->dwFlags |=
-            DPLAY_SESSION_MIGRATE_HOST | DPLAY_SESSION_KEEP_ALIVE;
+            DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE;
         logFile.Log(DATA_COMPGEN(0x00682d68, lobbyIsHost,
                                 "We are the host...."));
     } else {

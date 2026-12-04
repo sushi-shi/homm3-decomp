@@ -1,5 +1,4 @@
 category	file	detail	reason
-sdk:HRESULT number	include/dxplay.h	DPLAY_RECEIVE_ERROR_* = 0x*	DPERR_NOMESSAGES at CDPlayHeroes::PollRemote's comparison lets VC6 inline the member into the exact global PollRemote (0x5546b0, 100 -> 0; retail calls it out of line); the enum's conversion keeps it out (docs/cleanup/sdk-constants.md, 2026-12-04)
 unions	include/editor/GameMapHeader.h	*	variant: the map's victory or loss condition type selects one record (docs/cleanup/unions.md)
 unions	include/editor/MapDoc.h	*	variant: the update hint's m_type selects its parameters (docs/cleanup/unions.md)
 unions:GroundFlippedHorizontal	include/mapcell.h	*	Dreamcast 0x6174 and 0x63b1 place the unsigned short cellFlags and all thirteen named bit fields at +0x0c; retail reads both representations
